@@ -1953,6 +1953,41 @@ bumped and old campaign files are refused with a clear message (no migration; `R
 **Raids are PROVISIONAL:** the designer has not approved the raid rules or the raid screen; every doc says so until he rules.
 S0a findings that change PORT_SPEC section 2 are in `docs/design/campaign_b/S0_INVENTORY.md` (the old wheel schemas, firmware
 and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); the name map is a draft in `NAME_MAP.md`.
+### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
+- A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
+- Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
+- `GenomeCore.open_rooms`: what the model has where a room stands is not drawn when seen through that room's window. Nothing is open by default.
+- The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
+- The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
+- The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
+- Schema: `StreetRouteConfigData.world` has the key `helix`.
+
+### 2026-12-31 — Raid board: foam that reads as foam
+- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close small bubbles are drawn onto the great heads by the shader and its shadows are round; far heads lend half of theirs to those at the burst (`LENT`), the number of lumps is the same. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
+- Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
+- Flashes are measured with `tools/raid_board_lab/flash_limit.py FILM` (WCAG 2.3.1), the same for every sequence.
+- CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
+
+### 2026-12-31 — Raid board: one fire for every fire
+- `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close a street has one great clump to a mass, two middling ones and small ones before their feet (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
+- `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close every fourth hearth of a street is a mass, no two in a row as high (`MASS_STEPS`): one great clump, two middling ones and small ones before their feet; between masses it is low and the street is seen (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
+- Foam that burns catches along a torn edge, then is orange, facet by facet in three values with soot and glowing cracks, then a crust of dark red and black; its skin on the street is black.
+- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68).
+- The car of a CAR FIRE burns out of its bonnet and windows; the street before it burns low, so that the car is seen. Fire climbs a unit from one leg to one shoulder.
+- The car of a CAR FIRE stands on its corner up close before it burns, its sticker before it. STEP is not shown while the camera is down in the street. A loop round several machines leans as they stand.
+
+### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
+- A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
+- Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
+- `GenomeCore.open_rooms`: what the model has where a room stands is not drawn when seen through that room's window. Nothing is open by default.
+- The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
+- The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
+- The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
+- Schema: `StreetRouteConfigData.world` has the key `helix`.
+
 ### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
 - A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
 - Those it hits at the other end or streets away break after the ones under it.
@@ -21312,6 +21347,11 @@ Ruled by the orchestrator, 2026-12-31:
 - `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
 - Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
 
+## A lost fight in the joined game (2026-12-31)
+
+- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
+- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
+- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
 ## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
 - Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
 - `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
@@ -21327,6 +21367,11 @@ Ruled by the orchestrator, 2026-12-31:
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
+## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
+
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `content/config/b_levels_config.tres` (new schema `BLevelsConfigData`, rule 8, smoke check `_levels_config`; hand-written, because the importer rewrites `b_cell_config.tres`). The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
@@ -21379,6 +21424,10 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
+- While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
+- The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
+- The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.
 
 ## The hub's batches 19 and 20 in the joined tree (2026-12-31)
 

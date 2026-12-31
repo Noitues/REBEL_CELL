@@ -22,7 +22,7 @@ func _run(id: String, over: String) -> void:
 		_g.ss.street_death(o, {}, null)
 	_g._after_street(over)
 	if _g.c.screen == BCampaignState.SCREEN_NRWARD:
-		assert_eq(_g.c.levels, BCellConfigData.shipped().levels_won)
+		assert_eq(_g.c.levels, BLevelsConfigData.shipped().levels_won)
 		assert_true(bool(_g.move("nr:skip")["ok"]))
 
 

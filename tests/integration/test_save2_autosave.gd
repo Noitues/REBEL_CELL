@@ -120,26 +120,40 @@ func test_only_the_newest_ten_logs_stay() -> void:
 
 
 func test_a_save_that_fails_is_said_and_nobody_leaves_without_knowing_it() -> void:
+	RunManager.scene_switching_enabled = false  # the program stays for the test
 	game.new_campaign(2)
-	var left := [0]
-	game.leave_program = func() -> void: left[0] += 1
+	await wait_process_frames(1)
 	watch_signals(SignalBus)
-	game._confirm_quit()
-	game._quit_dialog.confirmed.emit()
-	assert_eq(left[0], 1, "saved: it goes")
+	game.open_menu()
+	var menu: PauseMenu = WorldPanels.layer().pause_menu
+	menu.confirm_quit()
+	var asked := menu.exit_dialog
+	asked.confirmed.emit()
 	assert_signal_not_emitted(SignalBus, "save_failed")
-	game._quit_dialog.free()
+	assert_eq(menu.exit_dialog, asked, "saved: it goes, nothing more is asked")
 	var good := FileAccess.get_file_as_string(SAVE)
 	DirAccess.make_dir_recursive_absolute(SAVE + BSaveFile.TMP_SUFFIX)  # a disk that takes nothing
-	game._confirm_quit()
-	var asked := game._quit_dialog
+	menu.confirm_quit()
+	asked = menu.exit_dialog
 	asked.confirmed.emit()
-	assert_eq(left[0], 1, "it stays")
 	assert_signal_emitted(SignalBus, "save_failed")
-	assert_ne(game._quit_dialog, asked)
-	assert_eq(game._quit_dialog.name, "NotSaved")
-	game._quit_dialog.confirmed.emit()
-	assert_eq(left[0], 2, "QUIT ANYWAY goes")
+	assert_ne(menu.exit_dialog, asked)
+	assert_eq(menu.exit_dialog.name, "NotSaved", "to the desktop: it says so and asks again")
+	asked = menu.exit_dialog
+	asked.decline()  # STAY
+	for i in 120:
+		if not is_instance_valid(asked):
+			break
+		await wait_process_frames(1)
+	assert_false(is_instance_valid(asked), "STAY closes it")
+	menu.quit_to_main()
+	assert_eq(menu.exit_dialog.name, "NotSaved", "to the title: the same")
+	assert_not_null(game.gs, "and it stays")
+	menu.exit_dialog.confirmed.emit()
+	assert_null(game.gs, "QUIT ANYWAY goes")
+	assert_false(WorldPanels.layer().standing())
+	assert_null(WorldPanels.place(), "the title has no panels")
 	assert_eq(FileAccess.get_file_as_string(SAVE), good, "the last good save is as it was")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + BSaveFile.TMP_SUFFIX))
 	Fx.saved_failed = false
+	RunManager.scene_switching_enabled = true

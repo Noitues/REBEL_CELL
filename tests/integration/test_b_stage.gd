@@ -62,7 +62,7 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			break
 		seen[c.screen] = true
 		assert_same(stage.view, street, "the same street all the way")
-		assert_null(WorldPanels.place(), "no second row of tabs over the bar")
+		assert_true(WorldPanels.place().node in [_game, stage.passage], "PAUSE, HQ and CREW know where they are")
 		assert_true(stage.visible)
 		if c.screen == BCampaignState.SCREEN_NETRUN:
 			assert_null(_game.view, "the page is gone in the street")
@@ -121,10 +121,10 @@ func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() ->
 	for screen: String in [BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT]:
 		await _play_to(screen)
 		_esc()
-		assert_not_null(_game.overlay, screen)
-		assert_true(_game.overlay != null and _game.overlay.name == "MenuOverlay")
+		assert_eq(WorldPanels.layer().current, &"pause", screen)
+		assert_null(_game.overlay, "and nothing else")
 		_esc()
-		assert_null(_game.overlay, "and closes it: " + screen)
+		assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not WorldPanels.layer().standing(), 5.0), "and closes it: " + screen)
 		assert_eq(_game.view is FwFightScreen, screen == BCampaignState.SCREEN_FIGHT, "the page is there as before")
 
 
@@ -135,9 +135,9 @@ func test_esc_lets_go_of_a_card_before_it_opens_the_menu() -> void:
 	assert_eq(fight.controller.picked, 0)
 	_esc()
 	assert_eq(fight.controller.picked, FwFightController.NO_SLOT, "the card is let go")
-	assert_null(_game.overlay, "and nothing else happens")
+	assert_false(WorldPanels.layer().standing(), "and nothing else happens")
 	_esc()
-	assert_not_null(_game.overlay, "with an empty hand it is the menu")
+	assert_eq(WorldPanels.layer().current, &"pause", "with an empty hand it is the menu")
 
 
 ## Loses the fight on show by the game's own rules (the dev move).

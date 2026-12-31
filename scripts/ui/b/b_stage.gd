@@ -292,8 +292,6 @@ func _begin(way: String) -> void:
 	if way == RoomPassage.OUT and is_instance_valid(lock):
 		lock.on_glass = false  # from the street the ring is seen through the window only
 	passage.start(view, run.current, way)
-	if passage != null:  # else it was over at once
-		WorldPanels.left(passage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2; the bar has its own
 
 
 func _on_page_due() -> void:
