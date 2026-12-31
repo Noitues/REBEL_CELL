@@ -61,15 +61,20 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ONE * look.rim, size - Vector2.ONE * look.rim * 2.0), look.night)
 
 
+## The letters of the sign: smaller on a small print.
+func _letters() -> int:
+	return clampi(roundi(size.x * 0.12), look.sign_least, look.sign_px)
+
+
 func _sign(on: Control) -> void:
 	var font := Palette.display()
-	var wide := font.get_string_size(job, HORIZONTAL_ALIGNMENT_LEFT, -1, look.sign_px).x
+	var wide := font.get_string_size(job, HORIZONTAL_ALIGNMENT_LEFT, -1, _letters()).x
 	on.draw_set_transform(Vector2(-6, 2), -0.07)
-	var r := Rect2(-6, -look.sign_px * 0.5, wide + 12, look.sign_px * 1.25)
+	var r := Rect2(-6, -_letters() * 0.5, wide + 12, _letters() * 1.25)
 	on.draw_rect(Rect2(r.position + Vector2(1, 3), r.size), Palette.SHADOW)
 	on.draw_rect(r.grow(2), look.paper)
 	on.draw_rect(r, look.fight_sign if job == FIGHT else look.raid_sign)
-	on.draw_string(font, Vector2(0, look.sign_px * 0.5), job, HORIZONTAL_ALIGNMENT_LEFT, -1, look.sign_px, look.sign_ink)
+	on.draw_string(font, Vector2(0, _letters() * 0.5), job, HORIZONTAL_ALIGNMENT_LEFT, -1, _letters(), look.sign_ink)
 
 
 # --- the wheel ---------------------------------------------------------------------------------------------------------------------------

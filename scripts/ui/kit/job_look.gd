@@ -10,6 +10,7 @@ const PATH := "res://content/config/job_look.tres"
 @export var night: Color = Palette.DESK_DARK
 @export var rim := 5.0
 @export var sign_px := 17
+@export var sign_least := 15
 @export var fight_sign: Color = Palette.CELL_PINK
 @export var raid_sign: Color = Palette.HEAT_FLAGGED
 @export var sign_ink: Color = Palette.VINYL_INK

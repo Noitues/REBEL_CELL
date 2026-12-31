@@ -370,6 +370,7 @@ const PATH := "res://content/config/notebook_look.tres"
 ## The same on a wheel in small: how dark the stencils, how hard the pen, how large the choice mark, and what a free place and the next one lie on.
 @export_range(0.0, 1.0) var pencil_small := 0.75
 @export var pencil_small_press := 2.6
+@export var pencil_small_grow := 1.35
 @export var pencil_small_mark := 0.8
 @export var highlight_free: Color
 @export var highlight_next: Color
