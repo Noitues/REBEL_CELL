@@ -1,3 +1,17 @@
+# e36c57b18: FINISHED (31 December) - batch 30 (3aed80c93) merged in, for batch 31
+
+Holds everything of the two entries below (left raid, PAUSE/HQ/CREW facts, the table under the pointer, the mast's free traps). Seven files had conflicts, all kept from both sides.
+
+- A raid that is left in the campaign's first raid keeps firstnight's PRESS when it goes on.
+- The table of streets now reckons with the large sign of the site they come for (walls); same answers as the old way.
+- A card lit by the mast says how many it gives; every other lit card at least 1, as in 30.
+
+**Tests:** my raid set, 61 scripts, 604 tests, 0 failing, 1 pending. Full suite and clean-up script not run.
+
+**Next, already begun:** somebody caught in about 4 s and 2.5 s; the third group black on the order in the city; from runend: KEEP's sticker half under the evidence bar.
+
+---
+
 # 8758f23b1: FINISHED (31 December) - on top of 436e3305a (entry below, not joined yet: take this hash); hub up to 2bf1d72aa merged in
 
 **1. What lies under the mouse** (doors' find): one question takes about 0.06 ms here, on the last raid's board. The streets' boxes and roadblock places are kept in a table (`RaidBoardBars`), made anew only when camera, size or raid change. Test: a grid of 576 points, old way against new, on two raids and with the camera closer, moved, turned and in perspective: the same street everywhere. I did not measure doors' own 12 ms case at the last boss; please have them measure it again.
