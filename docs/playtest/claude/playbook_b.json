@@ -1,3 +1,402 @@
 {
- "rules": []
+ "rules": [
+  {
+   "id": "combat-read-forecast",
+   "rule": "Read the forecast and wedge layout before sending a turn; sending blind or guessing at card placement led to repeated fight losses.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-guided-tutorial",
+   "rule": "The first fight is a guided Training Wheel tutorial that tells you which card to play on which wedge (AMP on ATTACK, take every wedge); following it wins in about 4 turns, though HP lost varies (0 to 10, ending near 5 HP in some runs).",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-lose-wedges",
+   "rule": "Red LOSE wedges or numbers on the wheel work against you and cost HP; a wheel full of them is dangerous, so put a card on a LOSE wedge before sending.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-defeat-not-hp",
+   "rule": "A fight can end in DEFEAT (wedges 0:12) even while operative HP looks healthy, so watch the wedge forecast rather than HP alone.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-energy-budget",
+   "rule": "Energy is 3 per turn and refills each turn; cards spend it, so budget it and use all of it before sending, because unspent energy appears wasted.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 4,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-send-it",
+   "rule": "Cards are played onto wedges (e.g. AMP, Range, Spike on ATTACK), then you press SEND IT to end the turn and resolve threats.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-needle-doubles",
+   "rule": "A needle on a wedge acts twice (doubles that wedge's effect), per the tutorial, so placement can matter more than once per turn.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-forecast-arrows",
+   "rule": "The forecast arrows show which threats and take/gain amounts land on each wedge, and the forecast score (yours vs the corp's) points to who wins the exchange.",
+   "category": "combat",
+   "certainty": "inferred",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-test-forecast",
+   "rule": "Playing a card on a wedge changes the forecast preview, so you can test cards such as Amp, Hot, Overclock and Spike and watch the numbers before committing.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-match-threats",
+   "rule": "Match cards to the specific threatened wedges instead of reusing one habit (e.g. RANGE on defend) or probing placements; commit to an attack/defend plan.",
+   "category": "combat",
+   "certainty": "inferred",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-intake-daemon",
+   "rule": "Intake Daemon killed a 15 HP operative in 4-5 turns in every blind attempt; it needs deliberate wedge coverage.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-hp-carryover",
+   "rule": "Operative HP appears to carry over between runs, so a damaged operative starts the next run weak; one session saw HP back at 15/15 on the street screen after the guided fight, so this is unclear.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 2,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "combat-unplayable-cards",
+   "rule": "Some cards (e.g. Range cards) can be unplayable in a given hand, so check playability before planning energy.",
+   "category": "combat",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "cards_and_pickups-drop-on-wedges",
+   "rule": "Cards such as Amp, Overclock, Range, Spike, Hot and Reflect are dropped onto wheel wedges, usually attack wedges, before sending the turn.",
+   "category": "cards_and_pickups",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "cards_and_pickups-lost-with-run",
+   "rule": "Cards carried on a run are lost with the run if it fails.",
+   "category": "cards_and_pickups",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "cards_and_pickups-sapper-start",
+   "rule": "Sapper starts with Bulwark Plate and was thought to be a forgiving pick, but it still lost to the Intake Daemon.",
+   "category": "cards_and_pickups",
+   "certainty": "inferred",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "heat-loss-extraction",
+   "rule": "Losing a fight extracts the operative via the Safety Net, adds about +13 Heat and costs crew; banked credits stay safe.",
+   "category": "heat",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "heat-persists",
+   "rule": "Heat rises as you lose and persists across the run; the campaign ended at Heat 26 after two losses, so avoid risky early fights.",
+   "category": "heat",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "heat-raid-marks",
+   "rule": "The Heat track has marks at 25 (RAID), 50, 75 and 100 (PURGE); track Heat against these.",
+   "category": "heat",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "raids-safety-net-once",
+   "rule": "Safety Net saves an operative from death only once; the next loss can wipe the crew.",
+   "category": "raids",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "economy-no-credits-no-rebuild",
+   "rule": "The HQ workshop (repair, build, recruit, deflect heat, safety net, city services) costs credits (about $18-$30; slot $30, weapons $2-4); with 0 credits nothing is affordable, so win credits first.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "economy-no-lone-retry",
+   "rule": "Do not send a lone, damaged operative into the same fight again with no credits; losing it ends the run.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "economy-banked-credits-safe",
+   "rule": "Banked credits are kept when a run is lost.",
+   "category": "economy",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-cell-terminated",
+   "rule": "When the whole cell is wiped, the campaign ends (even with HQ intact) with no Continue; only New Campaign is offered.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 6,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-crew-loss",
+   "rule": "Each lost fight removes crew members (crew fell to 1/6); with a crew of one you have no spare operatives.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 5,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-starter-picks",
+   "rule": "Seed and starter picks (Sapper, Fixer with Thorn Coat, Gunner with SMG and Marksman Chip, Hacker) differ per campaign, and the text on them can be read before choosing.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-territory-15",
+   "rule": "The campaign tracks territory held out of 15 sites, which was 0 after early losses.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-recruit-slots",
+   "rule": "Recruit slots at HQ refill a depleted crew between runs, but only if you have money.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "hq_and_campaign-archive-flavour",
+   "rule": "The HQ Archive/dossier tab is mostly flavour profiles of operatives (class HP and blurbs) rather than mechanical help.",
+   "category": "hq_and_campaign",
+   "certainty": "observed",
+   "confirmations": 2,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "map_and_nodes-unexplained-rooms",
+   "rule": "The map shows tier-1 sites (A1-E1) and streets with fight rooms 11/12/13 whose contents and difficulty are not previewed, so early choices are blind.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 7,
+   "contradictions": 0,
+   "builds": [
+    "65c48982",
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "map_and_nodes-t3-modifiers",
+   "rule": "Only tier-3 sites list modifiers or rewards; tier-1 sites show none.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "map_and_nodes-failed-site-unclaimed",
+   "rule": "A failed run at a site leaves it unclaimed, so you can retry it or pick another.",
+   "category": "map_and_nodes",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "controls-pause-menu",
+   "rule": "The pause menu offers New Seed, New Campaign, Restart (Same Seed), Save, Load, Open Log Folder, Options and Quit.",
+   "category": "controls",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  },
+  {
+   "id": "ui-banner-covers-wheel",
+   "rule": "The defeat/victory banner covers the wheel, so you cannot review the board after the result.",
+   "category": "ui",
+   "certainty": "observed",
+   "confirmations": 1,
+   "contradictions": 0,
+   "builds": [
+    "65c48982"
+   ]
+  },
+  {
+   "id": "ui-wedge-count-banner",
+   "rule": "The banner shows wedge counts such as 12:0 (victory) or 0:12 (defeat), which appear to be wedges won versus lost.",
+   "category": "ui",
+   "certainty": "inferred",
+   "confirmations": 3,
+   "contradictions": 0,
+   "builds": [
+    "085cfb10"
+   ]
+  }
+ ]
 }
