@@ -128,6 +128,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"button_refused", &"modal_in", &"modal_out",
 	# The panels always within reach (PanelLayer): one opens, turns over to another, closes.
 	&"panel_open", &"panel_switch", &"panel_close",
+	# H1b THE CLIMB: the stolen memo about the boss, laid beside the crown and pulled away.
+	&"boss_memo_in", &"boss_memo_out",
 	# HQ as a table of notebooks (HqTable): a book lifts under the pointer, slides to the middle and back.
 	&"hq_book_lift", &"hq_book_slide",
 	# ART-10 4C (ART_BIBLE v2 4.13, round 33 ui_chrome): the title's SIMULATE glitch and neon

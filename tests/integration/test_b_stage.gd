@@ -202,7 +202,7 @@ func test_a_ring_that_is_all_theirs() -> void:
 	assert_eq(var_to_str(wheel), before, "the fight's own board is not touched")
 
 
-func test_the_run_at_their_hq_goes_down_the_street_at_their_gate() -> void:
+func test_the_run_at_their_hq_goes_up_the_core() -> void:
 	var gs := BJumpDriver.reach(BJumpDriver.HQ_READY)
 	_driver.gs = gs
 	while gs.c.screen != BCampaignState.SCREEN_NETRUN:
@@ -215,8 +215,6 @@ func test_the_run_at_their_hq_goes_down_the_street_at_their_gate() -> void:
 	assert_not_null(stage.view)
 	assert_null(_game.view, "no page of the old street")
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return stage.view.rig.is_prepared(), 20.0), "the street stands")
-	var bays := {}
-	for id: String in stage.view.data.rooms():
-		bays[stage.view.data.rooms()[id]["bay"]] = id
-	assert_eq(bays.size(), gs.c.street.nodes().size(), "a bay for every room of the longer run")
+	assert_true(stage.view is HelixRouteView)
+	assert_eq(stage.view.data.rooms().size(), gs.c.street.nodes().size(), "a window for every room of the longer run")
 	assert_true(stage.view.overlay.visible, "the frames came with the street")

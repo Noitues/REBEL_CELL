@@ -18,6 +18,7 @@ const WHEEL_STEPS := 15
 const HUB := 0.26
 ## The lit edge of a hollow symbol (share of its radius).
 const HOLLOW_RIM := 0.36
+const HELD_RIM := 0.42
 ## The solid signs (raid_signs.py). Held here: a texture that is only drawn is freed before it is shown.
 const SIGNS := {
 	"BONFIRE": preload("res://assets/raid/signs/bonfire.png"),
@@ -72,8 +73,8 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 	return out
 
 
-## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way.
-static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false) -> void:
+## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads).
+static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR) -> void:
 	var ring := unit_shape(kind, at, r)
 	var under := PackedVector2Array()
 	for p in ring:
@@ -83,6 +84,8 @@ static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Colo
 	outline(ci, ring, Palette.VINYL_EXTRUDE, r * RIM * 3.0)
 	ci.draw_colored_polygon(ring, Palette.VINYL_INK if hollow else fill)
 	outline(ci, ring, fill if hollow else Palette.STICKER_DIE_CUT, r * (HOLLOW_RIM if hollow else RIM))
+	if held.a > 0.0:
+		outline(ci, unit_shape(kind, at, r * 1.12), held, r * HELD_RIM)
 	if kind == "BIKE":
 		for side: float in [-1.0, 1.0]:
 			ci.draw_circle(at + Vector2(side * WHEEL_AT * r, 0), r * HUB, fill if hollow else Palette.VINYL_EXTRUDE, true, -1.0, true)

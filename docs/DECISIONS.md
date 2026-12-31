@@ -1960,12 +1960,20 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
 - The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
 - The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- Seen by a run the Core is black glass with its light inside (`GenomeCore.set_glass`, off for everybody else), its halls have tanks with strands (`WorldRoom.set_tanks`), and up to `helix.low` metres the World is told a near look, so that the street's houses stand at its foot. The Core is the lamp of these pictures: bloom (`helix.lamp`), more of its light on the houses, its mirror in the wet plaza, a lit haze (`HelixGlow`) and two signs (`HelixSign`); red is only a thin line and turning lamps in the length we climb in, a length that is out has cracks in our lime; the crown burns on when DEEP is out, for the boss is still in it. A run with a street's shape (up to four rooms a step, several first rooms; the joined game's HQ run) climbs too: a step is two floors of the Core, its rooms the lower and upper windows of both strands, and one of the model's bridges lies between every two steps (`HelixRouteData.paired`, at most `helix.steps` steps and the crown).
+- A picked or hovered room dims the rest of the picture by a third at most (`hover.cut_level` 0.2 -> 0.68, `cut_desat` 0.7 -> 0.25), in streets and on the climb: the old power cut read as a black screen before every room.
+- The run at their HQ of the joined game goes up THE GENOME CORE: `RunWorld.route` gives the climb for `RunOnStreet.at_their_hq` and `BStage` shows it with `HelixRouteView`. The boss's
+  powers come from the campaign (`RunOnStreet.powers`: out while the site each hangs on is ours). At the crown the fight's lock is the last room's own. In the overview only the
+  rooms walked, on offer and the last have stickers, the others are dots until one is pointed at. A length that is out carries thin lines in our lime. Esc lets go of a picked room
+  for good (`node_selected("")`): it took one press instead of two to go in afterwards.
+- The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
+- The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
 ### 2026-12-31 — Raid board: foam that reads as foam
-- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close small bubbles are drawn onto the great heads by the shader and its shadows are round; far heads lend half of theirs to those at the burst (`LENT`), the number of lumps is the same. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
-- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
+- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close the great heads have facets, and small round bubbles sit in threes in the folds between them and at their feet; their open tops stay bare. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before. Its shadow lies on the street, the foam and the machines themselves (`rb_dropped` in `raid_board.gdshaderinc`), no sheet in the air.
 - Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
 - Flashes are measured with `tools/raid_board_lab/flash_limit.py FILM` (WCAG 2.3.1), the same for every sequence.
 - CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
@@ -1974,7 +1982,7 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close a street has one great clump to a mass, two middling ones and small ones before their feet (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
 - `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close every fourth hearth of a street is a mass, no two in a row as high (`MASS_STEPS`): one great clump, two middling ones and small ones before their feet; between masses it is low and the street is seen (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
 - Foam that burns catches along a torn edge, then is orange, facet by facet in three values with soot and glowing cracks, then a crust of dark red and black; its skin on the street is black.
-- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68).
+- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68). The last burst stays as high as it went up until its name is read (`LAST_HOLDS`).
 - The car of a CAR FIRE burns out of its bonnet and windows; the street before it burns low, so that the car is seen. Fire climbs a unit from one leg to one shoulder.
 - The car of a CAR FIRE stands on its corner up close before it burns, its sticker before it. STEP is not shown while the camera is down in the street. A loop round several machines leans as they stand.
 
@@ -21365,11 +21373,6 @@ Open questions for the designer:
 - `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
 - Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
 
-## A lost fight in the joined game (2026-12-31)
-
-- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
-- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
-- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
 ## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
 - Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
 - `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
@@ -21554,3 +21557,20 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   and works out the result; the board hands over none. It is refused, with nothing changed, when no raid waits or it is not over. A save is still its seed and its inputs.
 - Not yet told by such a raid: the campaign's list of raids (`BCampaignState.raids`), from which the armory draws its goods and the end page counts, and the milestone for held raids.
 - The runner's photo at a run's end showed the hacker's face for every class (`RunOnStreet.who` gave the class, not its portrait). Now it is their own, as in the city.
+
+## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
+
+- Choosing a room no longer blacks the street out (`hover.cut_level` 0.68, `cut_desat` 0.25, by rooms): what is not chosen steps back, the chosen room stays bright.
+- The way into a fight takes 1.9 s (it was 0.95): the camera goes through the window in 0.9 s and stands in the lit room; the door is open on the store and the ring hangs on its two halves. After half a second the halves run together, that is the lock, and only then the page fades in and the light falls. An elite's heartbeat comes after that; a rack's way is as long. A press skips it, as before.
+- The room of a fight stands in the corporation's colour (`rooms.lock.room`, Solace's green) and keeps 0.62 of its light behind the wheel (it was 0.42). The wheel stays the brightest.
+- Until the street of a run stands, the picture before it stays (`PictureHold`), then fades in 0.25 s. The city's slice brings its own way there; then this is only for a start without the city.
+- Each room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST ...; `RoomWords`). The port's names Router, Terminal, Mainframe stay on the pages. DECISION and OVERVIEW are two small kit stickers.
+- The reward's book lies in the middle of the picture and up to a third larger (`BRewardScreen._lay_book`), never larger than the screen is wide.
+- The fight gets no words on hover: the designer's "no tooltips" (PRT1, 2026-11-24) stands above the critics (orchestrator, 2026-12-31). Closed.
+- In the shop the implant's yellow note hangs on the free column of the pegboard, or lies on the counter when more than four stickers are for sale. It lay over the clerk's list.
+## PAUSE is a page of the notebook (confirmed by the designer, 2026-12-31)
+
+- "ok to start it now"; keeping the old menu was only to save work. The same book as CREW and HQ, no blue box: stickers with their key in marker beside them, the red two-press warnings in red pen, the questions (quit, not saved) on a taped note (`NoteConfirm`). Functions, keys and signals are the old ones.
+- OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
+- CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
+- Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.

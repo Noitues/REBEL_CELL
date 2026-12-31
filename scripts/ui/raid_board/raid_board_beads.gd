@@ -31,9 +31,16 @@ const SHRINKS := 0.09
 const FALLS := 0.55
 const TURNS := 0.35
 ## The way next: an arrow this far from the symbol (radii), so long and half so wide; as a bar, before a corner that is shut, so thick and half so wide.
-const TICK_AT := 2.1
-const TICK_LONG := 0.6
-const TICK_WIDE := 0.45
+const TICK_AT := 2.3
+const TICK_LONG := 0.76
+const TICK_WIDE := 0.54
+## Its dark rim (radii); who stands this near to the line it points along is passed first.
+const TICK_RIM := 0.17
+const TICK_CLEAR := 1.5
+## Whoever stands no further than this before it (radii) is passed too.
+const TICK_REACH := 3.0
+## And its tip stays so far from the middle of the next one (radii).
+const TICK_OFF := 1.35
 const BAR_THICK := 0.24
 const BAR_WIDE := 0.8
 ## The bolt beside the bead that POWER adds, and the light of it (bead sizes).
@@ -45,6 +52,7 @@ var look: RaidBoardLookData
 ## Somebody moves the clock (RaidBoardHold).
 var ticks := false
 var _marks: RaidBoardMarks
+var ticked := PackedVector2Array()  # where arrows are drawn in this picture (px)
 var _now: Dictionary = {}
 var _was: Dictionary = {}  # unit id -> the unit in the frame before; empty when this one was shown at once
 var _age := INF  # seconds since this frame came
@@ -242,7 +250,7 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 
 
 ## Where unit `u` at `at` (px), `r` big, goes next, unless it is held.
-func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
+func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array) -> void:
 	_turn()
 	var id := int(u["id"])
 	var held := _marks.held(u)
@@ -250,21 +258,40 @@ func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 		held = _was.get(id, held)
 	var free := _free_since(u)
 	if int(held["hold"]) <= 0 and int(u["next"]) >= 0 and _now["phase"] == "run" and not _marks.walking():
-		_tick(on, u, at, r, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
+		_tick(on, u, at, r, mates, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
 
 
 ## Where unit `u` goes next: an arrow, or a bar when nobody gets in there. `open` = how far it has unfolded.
-func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, open: float) -> void:
+func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVector2Array, open: float) -> void:
 	var way := _marks.model.path([int(u["corner"]), int(u["next"])])
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
 	var bar: float = _bars.get(int(u["id"]), _bar_goal(u))
 	var side := d.orthogonal() * r * open
-	var tip := at + d * r * TICK_AT
+	var past := 0.0
+	for turn in mates.size():  # past the first, then past whom it would lie on now
+		var was := past
+		for m in mates:
+			var on_way := (m - at).dot(d)
+			if absf((m - at).cross(d)) < r * TICK_CLEAR and on_way > past and on_way < past + r * TICK_REACH:
+				past = on_way
+		if past == was:
+			break
+	var goes := r * TICK_AT + past
+	for m in mates:  # nor does it touch the next one
+		if absf((m - at).cross(d)) < r * TICK_CLEAR and (m - at).dot(d) > past + r:
+			goes = minf(goes, (m - at).dot(d) - r * TICK_OFF)
+	var tip := at + d * goes
+	if Array(ticked).any(func(p: Vector2) -> bool: return p.distance_to(tip) < r):
+		return  # one arrow says it for all who go there
+	ticked.append(tip)
 	var foot := tip - d * r * lerpf(TICK_LONG, BAR_THICK, bar) * open
 	var wide := lerpf(TICK_WIDE, BAR_WIDE, bar)
 	var head := lerpf(0.02, BAR_WIDE, bar)
-	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT)
+	var rim := r * TICK_RIM * open
+	var over := d.orthogonal() * rim
+	on.draw_colored_polygon(PackedVector2Array([tip + side * head + d * rim * 1.6 + over * 0.4, tip - side * head + d * rim * 1.6 - over * 0.4, foot - side * wide - d * rim - over * 1.5, foot + side * wide - d * rim + over * 1.5]), Palette.VINYL_INK)
+	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT if int(u["id"]) == _marks.first else _marks._tint(u))  # white: only the nearest to the site
 
 
 ## A row of beads in the middle of `at` for unit `u`, held as `held` says: `gap` apart, `big` with a dark `rim` round each (px); `pops`: they come one by one.

@@ -26,7 +26,7 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 	var look: HqTableLook = load("res://content/config/hq_table_look.tres")
 	var ids := look.paint_of.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for i in ids.size():
 		var paint := "doc_" + String(look.paint_of[ids[i]])
 		var out := Image.create(AREA.x, AREA.y, false, Image.FORMAT_RGBA8)

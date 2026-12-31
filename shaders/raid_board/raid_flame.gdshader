@@ -11,6 +11,7 @@ uniform vec3 outer : source_color = vec3(0.97, 0.33, 0.03);
 uniform vec3 middle : source_color = vec3(1.0, 0.5, 0.05);
 uniform vec3 core : source_color = vec3(1.0, 0.7, 0.16);
 uniform vec3 near_size = vec3(0.42, 1.75, 0.1); // up close: of their own height, the few great ones so many times that, and how many of them
+uniform float last_holds = 0.0; // seconds the last of a flashover stays as high as it went up
 uniform vec3 near_high = vec3(0.0); // up close a small, a middling and a great one are so high (world units); 0: as `near_size` has it
 uniform vec3 flare = vec3(1.8, 2.7, 4.2); // seconds since the fire came: until then full, `flare_low` of it, `flare_rest` of it
 uniform float flare_low = 0.6;
@@ -19,6 +20,7 @@ uniform float over = 0.7; // up close it is drawn this far before what stands th
 uniform vec2 car_flare = vec2(1.7, 0.95); // the flames behind the car as it goes up: so much higher, for so long
 uniform vec3 car = vec3(0.0); // where it stands (world x, z), 1: there is one, and all of its fire is of its size
 uniform float front = 0.0;
+uniform float from_far = 0.55; // on the map the street burns as one band (raid_band.gdshader): only low tongues stand on it
 uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
@@ -57,6 +59,8 @@ void vertex() {
 	hot = in_boom && since > 0.0 ? 1.0 - smoothstep(peak.x, peak.y, since) : 0.0;
 	float hot_last = in_last && since_last > 0.0 ? 1.0 - smoothstep(peak.x, peak.y, since_last) : 0.0;
 	float high = max(blast * hot, last_blast * hot_last * (1.0 - 0.9 * smoothstep(0.35, 0.9, far_last / max(last.z, 0.001))));
+	float stays = in_last && since_last > 0.0 ? 1.0 - smoothstep(peak.x + last_holds, peak.y + last_holds, since_last) : 0.0; // as high as it went up, until its name is read
+	high = max(high, last_blast * stays * (1.0 - 0.9 * smoothstep(0.35, 0.9, far_last / max(last.z, 0.001))));
 	hot = max(hot, hot_last);
 	heart = (in_boom && since > 0.0 && since < 0.22 && far < boom.z * white) ? 1.0 : 0.0;
 	float map = smoothstep(0.55, 0.8, bulk);
@@ -66,7 +70,7 @@ void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 own = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	float mass = rb_hash(vec2(seed * 91.0, 9.0)), vary = fract(mass * 37.0);
-	vec2 from_above = own * bulk * step(seed, bulk + 0.05) * mix(1.0, 1.35, step(0.5, mass)) * (1.0 + 0.55 * (1.0 - smoothstep(0.5, 1.4, past)));
+	vec2 from_above = own * bulk * step(seed, bulk + 0.05) * mix(1.0, 1.35, step(0.5, mass)) * (1.0 + 0.55 * (1.0 - smoothstep(0.5, 1.4, past))) * from_far;
 	float down = past < flare.y ? mix(1.0, flare_low, smoothstep(flare.x, flare.y, past)) : mix(flare_low, flare_rest, smoothstep(flare.y, flare.z, past));
 	vec2 there = own * near_size.x * mix(0.85, 1.2, vary) * step(0.2, mass);
 	if (mass > 1.0 - near_size.z) there *= vec2(1.0, near_size.y) * mix(1.0, 1.25, vary); // a few tall tongues out of the low bed
@@ -94,11 +98,11 @@ void vertex() {
 			if (before > -0.15 * reach && beside < reach * 0.6 + size.x * 0.3) most = max(mix(0.2, 0.0, hot), (1.0 - 0.5 * hot) * before / reach * eye.y - mix(0.1, 0.25, hot)); // and none across it as it goes up
 			else most = mix(0.6, 2.4, smoothstep(0.9, 2.6, length(o) / reach)) + 9.0 * smoothstep(2.6, 5.0, length(o) / reach);
 			if (before > 0.0 && before < 16.0 * reach) most = min(most, before_most * mix(0.75, 1.0, vary));
-			else if (beside < reach * 2.6 && before > -4.0 * reach) size *= 1.0 + 0.45 * hot; // the wall of it stands behind
+			else if (beside < reach * 2.6 && before > -4.0 * reach) size *= 1.0 + 0.45 * max(hot, stays); // the wall of it stands behind
 			size *= min(1.0, most * reach / max(size.y, 0.001));
 		}
 	}
-	if (!of_car && map < 0.5) size *= min(1.0, grown * mix(1.1, 1.7, hot) * (kind > 2.5 ? 1.7 : 1.0) / max(size.y, 0.001)); // none a smooth giant among the others
+	if (!of_car && map < 0.5) size *= min(1.0, grown * mix(1.1, 1.7, max(hot, stays)) * (kind > 2.5 ? 1.7 : 1.0) / max(size.y, 0.001)); // none a smooth giant among the others
 	many = smoothstep(0.35, 1.0, size.y / grown) * (1.0 - map);
 	size.x = max(size.x, size.y * 0.8 * (1.0 - map)); // one that is held low stays a flame, one that shoots up no needle
 	shape = size.x / max(size.y, 0.001);

@@ -724,6 +724,8 @@ static func _after(game: BGame, rv: BRaidView) -> Array:
 
 static func _end(game: BGame) -> Dictionary:
 	var v: Control = game.view
+	if v != null and is_instance_valid(v) and v.has_method("press_new"):
+		return _title(game)  # BACK TO THE TITLE was pressed: the ended campaign is still the game's until another begins
 	if v == null or not is_instance_valid(v) or not v.has_signal("new_campaign"):
 		return {"screen": "end", "waiting": "the end screen is loading"}
 	var seed_next: int = game.gs.c.seed + 1

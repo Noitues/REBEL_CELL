@@ -616,7 +616,7 @@ func _middle_of(what: String) -> Vector2:
 
 
 ## Whether the player has seen what the event is about, though it still plays: its name is there, or, when it has none, it has reached all it
-## catches. Then STEP is there again, and a press goes on.
+## catches. Then a press anywhere goes on; STEP itself comes back with the map.
 func told() -> bool:
 	if not _scene or _waits:
 		return false
@@ -946,9 +946,20 @@ func _move_camera(delta: float) -> void:
 	stage.push(_seen(), smoothstep(0.0, 1.0, _in))
 
 
-## STEP rests while a frame plays, and is slapped on again when it is the player's turn.
+## Whether the camera is so near an event that the cards, the crew and STEP make way for it.
+func is_down() -> bool:
+	return _event and (_goal > 0.0 or _in > look.yield_until)
+
+
+## STEP rests while a frame plays on the map, is gone while the camera is down in the street, and is slapped on again when it is the player's turn.
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
+		return
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_down() else Control.MOUSE_FILTER_STOP
+	if is_down():
+		_rests = 0.0
+		_go_dim = true
+		go.modulate.a = 0.0 if Settings.reduce_motion else move_toward(go.modulate.a, 0.0, delta / look.go_fade)
 		return
 	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and not told()
 	_rests = 0.0 if plays else _rests + delta
@@ -976,7 +987,7 @@ func _light_panels(delta: float) -> void:
 func _make_way(delta: float) -> void:
 	if _leaving >= 0.0:
 		return
-	var to := 1.0 if _event and (_goal > 0.0 or _in > look.yield_until) or report.paper != null else 0.0  # nor do they lie under the report
+	var to := 1.0 if is_down() or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
@@ -1202,9 +1213,11 @@ func _place_go() -> void:
 func _say_go(word: String) -> void:
 	if go != null and go.text == word:
 		return
+	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
 	go = RaidSticker.new(word, UiTheme.DISPLAY)
+	go.modulate.a = light
 	go.name = "Go"
 	go.pressed.connect(func() -> void:
 		if _part_pressed():
@@ -1415,6 +1428,8 @@ func _gui_input(e: InputEvent) -> void:
 			land()
 			marks.finish()
 			take(meant)
+		elif told() and marks.named() and meant["what"] == "" and _frame["phase"] == "run":
+			go_pressed.emit()  # it has been read: on with the raid
 		elif _scene and (cues.running() or _waits):
 			finish()
 			take(meant)

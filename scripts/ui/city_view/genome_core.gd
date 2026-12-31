@@ -36,6 +36,7 @@ var _unit := 1.0  # metres of a plate unit
 var _slab := 0.0  # metres above the ground: floor 0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
 var _ours := Vector2.ZERO  # how far our light has climbed the strands, and the bridges
+var _near := Vector2.ONE  # how much more of its light falls on the houses, and how much farther, while it is seen from near
 var _mats: Array[ShaderMaterial] = []
 var _beam := ShaderMaterial.new()
 var _lit: Array[ShaderMaterial] = []
@@ -111,6 +112,37 @@ func set_alarm(shares: Array[float]) -> void:
 		list.append(shares[i] if i < shares.size() else 0.0)
 	for m in _mats:
 		m.set_shader_parameter(&"alarm", list)
+
+
+## Seen from near, by a run that climbs it: black glass with its light inside and lit rooms behind its windows; `shine` times as much of its light then falls
+## on the houses, `far` times as far. Off by default: the city's own tones.
+func set_glass(share: float, shine := 1.0, far := 1.0) -> void:
+	_near = Vector2(lerpf(1.0, shine, share), lerpf(1.0, far, share))
+	_shine()
+	for m in _mats:
+		m.set_shader_parameter(&"glass", share)
+		m.set_shader_parameter(&"storey", Vector3(_slab, FLOOR * _unit, WINDOW.y * _unit) * _metre)
+		m.set_shader_parameter(&"window_up", WINDOW_UP * _unit * _metre)
+		m.set_shader_parameter(&"helix", Vector3(deg_to_rad(START), deg_to_rad(TWIST), STRAND * _unit * _metre))
+
+
+## A pane of the crown's glass, `size` (metres) large, for whoever closes an opening of it while it is seen from near; `drop_pane` when it goes.
+func pane(size: Vector2) -> MeshInstance3D:
+	var out := MeshInstance3D.new()
+	out.name = "Pane"
+	var quad := QuadMesh.new()
+	quad.size = size * _metre
+	out.mesh = quad
+	var m := _mats[0].duplicate() as ShaderMaterial
+	m.set_shader_parameter(&"kind", 0)
+	out.material_override = m
+	_mats.append(m)
+	return out
+
+
+func drop_pane(node: MeshInstance3D) -> void:
+	_mats.erase(node.material_override)
+	node.queue_free()
 
 
 ## Metres of one plate unit of the model.
@@ -191,6 +223,11 @@ func strength() -> float:
 	return sum / POWERS
 
 
+## How much power there is `high` metres above the ground, 0 to 1.
+func power_at(high: float) -> float:
+	return minf(_levels[clampi(floori((high - look.plinth.y) / _high * POWERS), 0, POWERS - 1)], 1.0)
+
+
 ## Its light falls on what `material` draws, from now on. The material's shader includes `genome_core_glow.gdshaderinc` and adds `core_glow()`.
 func light_up(material: ShaderMaterial) -> void:
 	_lit.append(material)
@@ -204,7 +241,7 @@ func materials() -> Array[ShaderMaterial]:
 
 
 func _tell(material: ShaderMaterial) -> void:
-	var at := Vector4(position.x, position.z, look.reach * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses)
+	var at := Vector4(position.x, position.z, look.reach * _near.y * _metre, maxf(strength(), maxf(_ours.x * look.ours_share, _ours.y)) * look.on_houses * _near.x)
 	material.set_shader_parameter(&"core_at", at)
 	material.set_shader_parameter(&"core_ours", Vector2(_ours.y, look.city_ours))
 	material.set_shader_parameter(&"core_high", top() * 0.5 * _metre)

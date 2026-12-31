@@ -89,5 +89,6 @@ numbers = Dictionary[StringName, float]({
 &"PEAK_GONE": 0.55,
 &"LAST_WIDE": 195.0,
 &"LAST_HIGH": 1.5,
+&"LAST_HOLDS": 1.5,
 &"SOOT_DARK": 0.3
 })
