@@ -1,8 +1,11 @@
 # Panels: reports to the orchestrator, newest first
 
-## 2026-12-31, NOT finished yet: your two decisions, `claude/helper-panels` at bf3586a0a
-The hub bbf5a785b is merged in. Do not take the hash yet: I merge batch 25 when it is on the hub, take city's side in `b_city_page.gd`, and name the hash after that.
-Checked against bbf5a785b at 4b84b2e08: 520 selected tests, 0 failing, 15 pending; red only because two test scripts of mine left the mouse setting changed (the new SETTINGS LEAK rule). bf3586a0a mends that; both scripts pass and leak nothing.
+## 2026-12-31, finished, for batch 26: your two decisions, `claude/helper-panels` at 0cbef41d7
+The hub 561ea7fa9 (batch 25) is merged in, city's side taken in `b_city_page.gd`; 15 files differ from the hub.
+Checked against 561ea7fa9: parse, smoke and rules clean; 447 selected tests, 0 failing, 1 pending.
+Next, as its own commit on top of answer's dcf1f394e: the old HQ screen and the weapons screen go.
+
+Before that, against bbf5a785b at 4b84b2e08: 520 selected tests, 0 failing, 15 pending; red only because two test scripts of mine left the mouse setting changed (the new SETTINGS LEAK rule). bf3586a0a mends that; both scripts pass and leak nothing.
 
 - **RESTART THE CAMPAIGN works** (`films/pause_restart_and_sheets.jpg`): same seed, two presses, key S, red note after the first. Tried in the real game out of a fight: a new campaign with seed 2 stood at the first pick. The rows, signals and hooks for a fight or a raid are out. `b_game.gd` has the one line.
 - **The yellow MENU is gone from the whole city page** (`b_city_page.gd`, its place in `city_view_look_data.gd`), not only hidden in the raid's plan: it was the same sticker everywhere, and its Esc is the PAUSE tab's anyway.
