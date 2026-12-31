@@ -159,9 +159,11 @@ func _to_room(gs: BCampaignSession) -> void:
 		var way := _way_in(fight, fresh)
 		if fight:
 			_hang_lock(way)
+			_bake_hand(gs)
 		_begin(way)
 	elif fight and view.room_now() == null:
 		_hang_lock("in_fight")
+		_bake_hand(gs)
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
 	elif moving() and passage.way == RoomPassage.Way.IN:
 		pass  # its page comes with the camera, as it is then
@@ -175,6 +177,18 @@ func _to_room(gs: BCampaignSession) -> void:
 			_shut()  # the next one waits in the same room
 			_hang_lock("in_fight")
 		page_due.emit()
+
+
+## The faces of the first hand are drawn while the camera is on its way: the fight begins with its stickers, not with plain plates.
+func _bake_hand(gs: BCampaignSession) -> void:
+	var fw: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
+	if fw == null:
+		return
+	for id: String in fw.state.hand:
+		if not is_inside_tree():
+			return
+		if FwCardView.has_art(id):
+			await FwCardView.baked_texture(self, id)
 
 
 func _hang_lock(way: String) -> void:
