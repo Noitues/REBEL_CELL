@@ -37,7 +37,7 @@ patch_says = Dictionary[String, String]({
 "DOOR": "Jam turns them back, not trucks",
 "PASS": "False orders take others along",
 "NIGHT": "Blackout: 6 blocks for 10 steps",
-"DOUBLE": "Doubles traps each round",
+"DOUBLE": "Doubled traps: longer, further, slower",
 "MINUTE": "Held pieces go up while they walk",
 "WIRES": "One trap springs by itself",
 "LIFT": "Stronger combos with a container",
