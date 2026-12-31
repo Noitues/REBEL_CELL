@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RunWorld.forced = false
+	BCityPage.forced = false
 	AudioDirector.muted = false
 	World.of_session().drop_street()
 
@@ -126,6 +127,21 @@ func test_a_room_is_chosen_with_the_mouse() -> void:
 	if own != null:
 		(own as CanvasLayer).show()
 	assert_eq(String(street.selected_id), id, "the press reaches the house")
+
+
+## Found by the mouse that plays: opened from the NETWORK map, the table could only be left with Esc.
+func test_the_hq_tab_leaves_the_table_from_the_network_map_too() -> void:
+	BCityPage.forced = true
+	await _play_to(BCampaignState.SCREEN_MAP)
+	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
+	for network: bool in [false, true]:
+		_game.open_network(network)
+		_game.open_hq()
+		assert_not_null(_game.overlay, "the table stands")
+		WorldPanels.layer().toggle(&"hq")
+		assert_null(_game.overlay, "its tab puts it away (network map: %s)" % network)
+		assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
+	_game.open_network(false)
 
 
 func test_a_run_is_taken_up_again_in_its_room() -> void:

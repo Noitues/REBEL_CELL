@@ -39,6 +39,8 @@ func _ready() -> void:
 	player.out = String(args.get("out", ""))
 	add_child(game)
 	game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if from != "title":
+		player.first = (game.view as BTitleView).verbs[BTitleView.VERB_BREACH]
 	add_child(player)
 	await player.play()
 	var told := {"seed": seed, "from": from, "steps": player.step, "moves": player.moves, "seconds": roundi(player.clock), "been": player.been, "ends": player.ends, "findings": player.findings}
@@ -50,14 +52,20 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## A campaign its pilot has played to `screen` lies in the first slot.
-func _put(seed: int, screen: String, lose_boss: int) -> void:
-	var bot := BCampaignBot.new()
-	bot.enable()
-	bot.lose_boss = lose_boss
-	bot.gs = BCampaignSession.new_campaign(seed)
-	for i in BJumpDriver.MAX_MOVES:
-		if bot.gs.c.screen == screen or bot.is_state(screen):
-			break
-		bot.gs.move(bot.next_move(""))
-	BSaveFile.write_atomic(game.slots.path_of(1), BCampaignSave.to_text(BCampaignSave.save(bot.gs)))
+## A campaign its pilot has played to `where` lies in the first slot: a state to jump to (its own seed), or the first time the campaign stands on that screen.
+func _put(seed: int, where: String, lose_boss: int) -> void:
+	var gs: BCampaignSession
+	if where in BJumpDriver.STATES:
+		gs = BJumpDriver.reach(where)
+	else:
+		var bot := BCampaignBot.new()
+		bot.enable()
+		bot.lose_boss = lose_boss
+		bot.gs = BCampaignSession.new_campaign(seed)
+		for i in BJumpDriver.MAX_MOVES:
+			if bot.gs.c.screen == where:
+				break
+			bot.gs.move(bot.next_move(""))
+		gs = bot.gs
+	assert(gs != null and gs.c.screen != BCampaignState.SCREEN_END, "no running campaign stands at %s" % where)
+	BSaveFile.write_atomic(game.slots.path_of(1), BCampaignSave.to_text(BCampaignSave.save(gs)))

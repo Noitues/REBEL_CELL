@@ -58,6 +58,9 @@ func _take(c: Control, area: Rect2, clip: Rect2, alpha: float) -> void:
 		words.append(c)
 	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		return
+	if c.get_parent() is StreetRouteView and c == c.get_parent().get("_hit"):
+		_rooms(c, c.get_parent())
+		return
 	var board := _under(c)
 	if board.is_valid():
 		_search(c, area.intersection(clip), board)
@@ -108,8 +111,6 @@ func _under(c: Control) -> Callable:
 		return _in_raid.bind(c)
 	if c.get_parent() is FwFightView and c == (c.get_parent() as FwFightView).frame:
 		return _in_fight.bind(c.get_parent())
-	if c.get_parent() is StreetRouteView and c == c.get_parent().get("_hit"):
-		return _in_street.bind(c.get_parent())
 	if c is PanelTabs:
 		return func(p: Vector2) -> Variant:
 			var id := (c as PanelTabs).tab_at(p + c.global_position)
@@ -160,9 +161,23 @@ func _in_fight(p: Vector2, v: FwFightView) -> Variant:
 	return "wedge %d" % slot if s.picked_assist != "" or slot in s.controller.legal_slots(s.controller.picked) else null
 
 
-func _in_street(p: Vector2, v: StreetRouteView) -> Variant:
-	var id := v.overlay.node_at(p)
-	return "room %s" % id if id != "" and id in (v.run_state()["options"] as Array) else null
+## The rooms that can be chosen now, at their stickers and in their fronts: the street is slow to say what lies under a point, a net would take seconds.
+func _rooms(c: Control, v: StreetRouteView) -> void:
+	for id: String in v.run_state()["options"]:
+		var tries: Array[Vector2] = [v.overlay.sticker_pos(id)]
+		var front := v.overlay.rig.room_outline_px(id)
+		var mid := Vector2.ZERO
+		for p in front:
+			mid += p / front.size()
+		for p in front:
+			tries.append(p.lerp(mid, 0.4 + 0.4 * _shift.x))
+		var there: Array[Vector2] = []
+		for p in tries:
+			if p.is_finite() and _box.has_point(p) and v.overlay.node_at(p) == id:
+				there.append(p)
+		if not there.is_empty():
+			found.append({"key": "room %s [street]" % id, "words": "room", "at": there[0], "points": there, "on": c, "enabled": true, "board": true, "button": false,
+					"area": Rect2(there[0], Vector2.ZERO), "shown": 1.0, "scrolls": false})
 
 
 ## Every place of board `c`, each at the middle of what the net caught of it.

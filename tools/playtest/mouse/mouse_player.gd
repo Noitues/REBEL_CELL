@@ -7,8 +7,8 @@ signal over
 
 ## Never pressed: it ends the program, the campaign or the settings the run stands on.
 const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
-const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back"]
-const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "keep", "stay", "go", "jack in"]
+const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
+const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in"]
 const STUCK_AFTER := 40
 ## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.
 const PATIENCE := 30.0
@@ -27,6 +27,9 @@ var findings: Array[Dictionary] = []
 var steps_most := 400
 var helped := 0.85
 var out := ""
+var looked := 0  # microseconds spent looking
+## Pressed before anything else: the way into the save that was laid ready.
+var first: Control
 var step := 0
 var clock := 0.0
 ## Screens seen and how often something was pressed on each.
@@ -71,6 +74,7 @@ func _on_applied(move: String, answer: Dictionary) -> void:
 	_went_on()
 	if move.begins_with("send") or move == "fw:send":
 		_turns += 1
+	print("    -> %s" % move)
 	_last.append("    -> %s" % move)
 
 
@@ -128,9 +132,11 @@ func play() -> void:
 # --- looking ------------------------------------------------------------------------------------
 
 func _look() -> Array[Dictionary]:
+	var t0 := Time.get_ticks_usec()
 	_eyes.look(get_tree().root, get_viewport().get_visible_rect(), Vector2(rng.randf(), rng.randf()))
+	looked += Time.get_ticks_usec() - t0
 	var front := _front()
-	return _eyes.found.filter(func(f: Dictionary) -> bool: return bool(f["enabled"]) and (front == null or front.is_ancestor_of(f["on"])))
+	return _eyes.found.filter(func(f: Dictionary) -> bool: return bool(f["enabled"]) and (front == null or front.is_ancestor_of(f["on"]) or f["on"] is PanelTabs))
 
 
 ## The page that lies over everything else, if one does: what is under it is not meant to be pressed.
@@ -171,6 +177,8 @@ func _worth(f: Dictionary) -> float:
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
+	if f["on"] == first:
+		return 100.0
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
@@ -249,10 +257,13 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
+	if OS.has_environment("MOUSE_TIMES"):
+		print("     real %.1f s, of it looking %.1f s, frames %d" % [Time.get_ticks_msec() / 1000.0, looked / 1e6, Engine.get_process_frames()])
 	print(line)
 	_last.append(line)
 	while _last.size() > KEPT * 2:
 		_last.pop_front()
+	first = null
 	_button(true)
 	_button(false)
 
@@ -283,6 +294,8 @@ func _choose(from: Array) -> Dictionary:
 
 func _hear() -> void:
 	for e: Dictionary in ear.take():
+		if String(e["where"]).contains("rendering/dummy"):
+			continue  # a headless game has no pictures to read back
 		_find("ERROR", "%s\n%s\n%s" % [e["what"], e["where"], e["way"]], place(), "%s|%s" % [e["what"], e["where"]])
 
 

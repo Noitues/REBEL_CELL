@@ -304,7 +304,9 @@ func _tell_panels() -> void:
 	p.session = func() -> BCampaignSession: return gs
 	p.act = func(m: String) -> void: apply_intent(m)
 	p.look_up = _look_up
-	p.hq = _toggle_table if view is BCityPage and gs.c.adv.is_empty() and _city_or(view_of(gs.c.screen)) == BCityPage else Callable()
+	# also before the page stands, and on the NETWORK map: the table opens from there too, and its tab is the mouse's only way out of it
+	var on_city := BCityPage.is_on() and gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF]
+	p.hq = _toggle_table if on_city and gs.c.adv.is_empty() else Callable()
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
 	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
