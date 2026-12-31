@@ -2448,6 +2448,7 @@ func _raid_b() -> int:
 		fails += 1
 	var bad: RaidBData = d.duplicate()
 	bad.smash = 0
+	bad.haggle = -1
 	bad.troopers = PackedInt32Array([3])
 	bad.trap_reach = {"JAM": 0}
 	var nobody := RaidBClassData.new()
@@ -2455,7 +2456,7 @@ func _raid_b() -> int:
 	nothing.n = PackedInt32Array([1, 2])
 	var idle := RaidBTalentData.new()
 	idle.kind = "TRUCK"
-	print("The slow-burn raid, bad values (expect 6, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
-	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
+	print("The slow-burn raid, bad values (expect 7, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 7 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails
