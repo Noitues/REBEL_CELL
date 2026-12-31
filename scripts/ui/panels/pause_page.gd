@@ -11,6 +11,13 @@ func fill(_mode: StringName, _facts: PanelFacts) -> void:
 	menu.position = at.call() if at.is_valid() else ((get_viewport_rect().size - PauseMenu.book_size()) / 2.0).floor()
 	menu.lies_on_panels()
 	first.add_child(menu)
+	var gs := WorldPanels.session()
+	if gs != null:
+		var crew: Array[Dictionary] = []
+		for o in gs.c.crew:
+			crew.append({"cls": o.cls, "cs": o.cs})
+		menu.put_crew(crew)
+		menu.put_taken(TakenTicket.taken(gs))
 	if not at.is_valid():
 		menu.resized.connect(_in_the_middle)
 		_in_the_middle()

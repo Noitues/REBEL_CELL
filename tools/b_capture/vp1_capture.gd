@@ -201,29 +201,6 @@ func _run() -> void:
 		new1.append(BIconRow.of_talent(String(r["id"]), rk, false, Palette.TEXT_HI, TEXT_PX))
 	_page(_glass(_vbox(old1)), _glass(_vbox(new1)), "BEFORE: name and the whole line", "AFTER: a pictogram and the name (line on hover)")
 	await _shot("1  fight: Active from talents (%d rows)" % rows.size())
-	# 2 raid talent panels
-	var gr: BCampaignSession = BJumpDriver.reach(BJumpDriver.RAID_INCOMING, BCitySource.maker())
-	if gr != null:
-		gr.apply_levers(LEVERS)
-		gr.c.w2 = 1
-		for oo in gr.c.crew:
-			(oo as BOperativeState).wheel = wide.duplicate(true)
-		gr.move("deploy:0")
-		game.gs = gr
-		game.refresh()
-		var rv: BRaidView = game.view as BRaidView
-		await _wait_city(rv)
-		var st: BRaidState = rv.shown_state()
-		var pans: Array = BRaidTalentPanels.data(st, gr.RK)
-		var old2: Array = []
-		for p in pans:
-			old2.append(_old_label("%s  %s" % [String(p["cs"]).to_upper(), tr("ACTIVE FROM TALENTS")], Palette.CELL_ACID))
-			for r in p["rows"]:
-				var ln: String = TalentW2Text.raid(String(r["id"]))
-				old2.append(_old_label("%s: %s" % [TalentW2Text.name_of(String(r["id"])), ln if ln != "" else String(r["line"])], Palette.TEXT_HI))
-		var new2 := BRaidTalentPanels.new().setup(pans, Palette.CELL_ACID, GlassPanel.FILL, gr.RK)
-		_page(_glass(_vbox(old2)), new2, "BEFORE: raid talent panel", "AFTER: icons and names (raid line on hover)")
-		await _shot("2  raid: the talent panels of the stationed operatives")
 	# 3 the bench assists panel
 	var gf: BCampaignSession = _reach(func(d: BJumpDriver) -> bool: return d.is_state(BJumpDriver.NETRUN_BOSS), BJumpDriver.NETRUN_BOSS, true)
 	if gf != null:

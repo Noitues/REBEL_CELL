@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RunWorld.forced = false
+	BCityPage.forced = false
 	AudioDirector.muted = false
 	World.of_session().drop_street()
 
@@ -128,6 +129,48 @@ func test_a_room_is_chosen_with_the_mouse() -> void:
 	assert_eq(String(street.selected_id), id, "the press reaches the house")
 
 
+## Found by the mouse that plays: the table could only be left with Esc.
+func test_the_hq_tab_leaves_the_table() -> void:
+	BCityPage.forced = true
+	await _play_to(BCampaignState.SCREEN_MAP)
+	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
+	_game.open_hq()
+	assert_not_null(_game.overlay, "the table stands")
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "its tab puts it away")
+	assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
+
+
+## Found by the mouse that plays: the box of parts heard the mouse too far up and left, right over PATCH.
+func test_nothing_lies_over_what_a_store_sells() -> void:
+	await _play_to("safe")
+	var v := _game.view as BOfferView
+	await get_tree().process_frame
+	var hit := (v.find_child("BoxHit", true, false) as Control).get_global_rect()
+	for b: Button in v.find_children("Move_*", "Button", true, false):
+		if b.is_visible_in_tree() and not v.get_node("SeamCounter").is_ancestor_of(b):
+			assert_false(hit.intersects(b.get_global_rect()), "%s can be pressed" % b.name)
+
+
+## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
+func test_a_button_outlives_its_own_press() -> void:
+	await get_tree().process_frame
+	BView.free_buried()
+	var b := Button.new()
+	add_child(b)
+	BView.bury(b)
+	_game.apply_intent("no move at all")
+	assert_true(is_instance_valid(b), "a second move of the same press lets it be")
+	await get_tree().process_frame
+	_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(b), "the next press frees it")
+	var many := Node.new()
+	BView.bury(many)
+	for i in BView.MOVES_OF_A_PRESS + 1:
+		_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(many), "moves without a frame between them pile nothing up")
+
+
 func test_a_run_is_taken_up_again_in_its_room() -> void:
 	await _play_to(BCampaignState.SCREEN_FIGHT)
 	_game.stage.leave()
@@ -144,6 +187,39 @@ func _esc() -> void:
 		e.physical_keycode = KEY_ESCAPE
 		e.pressed = down
 		get_viewport().push_input(e, true)
+
+
+## The street lies under the pages of the game: a press on a room has to get down to it.
+func test_a_room_is_pressed_with_the_mouse_and_a_second_press_goes_in() -> void:
+	await _play_to(BCampaignState.SCREEN_NETRUN)
+	var gut := get_tree().root.find_child("GutLayer", true, false) as CanvasLayer
+	var shown := gut != null and gut.visible
+	if gut != null:
+		gut.visible = false  # the test's own window is over the game
+	var street := _game.stage.view
+	var id: String = _game.stage.run.options[0]
+	var at := Vector2.ZERO
+	var frame := street.rig.room_outline_px(id)
+	for p in frame:
+		at += p / frame.size()
+	_press_at(at)
+	assert_eq(street.selected_id, id, "the first press chooses")
+	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.GO, "and its sign says what the next one does")
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
+	_press_at(at)
+	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN, "the second goes in")
+	if gut != null:
+		gut.visible = shown
+
+
+func _press_at(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = down
+		b.position = at
+		b.global_position = at
+		get_viewport().push_input(b, true)
 
 
 func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() -> void:

@@ -43,6 +43,9 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 		same += 1
 	assert_eq(same, 69, "from the first post to the end")
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
+	var named: Array = live.model.frames[-1]["result"]["combos"]
+	assert_eq(named.map(func(q: Dictionary) -> Array: return [q["word"], int(q["times"])]), RaidBTally.of(RULES, live.raid.state.combos).map(func(t: RaidBTally) -> Array: return [t.combo.title, t.times]), "their report names every combo")
+	assert_gt(named.size(), 0)
 	live.play({"do": "step"})
 	await BoundedWait.until(get_tree(), func() -> bool: return live.model.frames.size() > same, PATIENCE)
 	var plays: Array = live.model.frames[-1].get("keep", [])
@@ -107,6 +110,8 @@ static func _bare(f: Dictionary) -> Dictionary:
 	for u: Dictionary in out["units"]:
 		for k: String in GONE if u["out"] else []:
 			u.erase(k)
+	(out.get("result", {}) as Dictionary).erase("combos")  # the report's lines on them are ours alone, see `named`
+	out.erase("trap_corners")  # not in the browser; test_raid_last_hand asks the rules
 	return out
 
 

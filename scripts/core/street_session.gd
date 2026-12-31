@@ -42,6 +42,8 @@ const OVER_DEAD := "dead"
 ## Page fight-config hacks of the HQ street (campaign.json hacks; their effects become data in slice S7).
 ## The HQ hack effects (BCampaignRulesData.hack_effects: the lever each feeds -> the hack id; no hack id in code).
 const HACK_POWER := "hackPower"
+## What a shop sells for the old fight only: no four-wedge fight knows an upgraded sticker or implant, nor the deck these change.
+const OLD_DECK_WARES: Array[String] = ["upgrade", "transform", "impup"]
 const HACK_VOLT := "hackRunHp"
 const HACK_ARMOR := "hackBossHp"
 const HACK_KILL := "hackEsc"
@@ -118,6 +120,7 @@ func start(d: StreetState, op_id: int, opt: Dictionary) -> StreetState:
 	s.deck0 = BOperativeState.clone_deck(o.deck)
 	var hb: int = K.lv("hackRunHp") if s.boss and c.hacks.has(hack_of(HACK_VOLT)) else 0
 	s.max_hp = run_max_hp(o) + hb
+	s.integrity_full = integrity_full(o, hb) if seam().health_counts else 0
 	s.hp = s.max_hp
 	c.street = s
 	c.screen = BCampaignState.SCREEN_NETRUN
@@ -137,15 +140,31 @@ static func _copy_district(d: StreetState, s: StreetState) -> void:
 	s.d_fights = d.d_fights.duplicate(true)
 
 
+## The seam between the street and its fights: that of this session, else the shipped one.
+func seam() -> FwSeamConfigData:
+	return fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+
+
+## The full integrity of `o` in a fight, `hack` more health from a hack: their class, levels and uniques each count by themselves.
+func integrity_full(o: BOperativeState, hack: int = 0) -> int:
+	var parts: Array[int] = [K.lv("runHp%s" % o.cls) - seam().health_even, K.lv("runHpPerLv") * maxi(0, o.lv - 1), hack]
+	for x in o.deck:
+		parts.append(-_health_cost(x))
+	return seam().integrity_of(parts)
+
+
+## What card `x` takes from the most health of whoever has it in the deck.
+func _health_cost(x: TakeoverCardState) -> int:
+	var d: BCardData = K.card(x.k)
+	var cost: Dictionary = d.unique_def.get("cost", {}) if d.unique else {}
+	return int(cost.get("n", 0)) if String(cost.get("k", "")) == UQ_COST_MAXHP else 0
+
+
 ## Page `runMaxHp(o)`: runHp<class> + runHpPerLv x (level - 1), minus the maxhp costs of the uniques in the deck; at least 1.
 func run_max_hp(o: BOperativeState) -> int:
 	var cut: int = 0
-	for x in o.deck:
-		var d: BCardData = K.card(x.k)
-		if d.unique:
-			var cost: Dictionary = d.unique_def.get("cost", {})
-			if String(cost.get("k", "")) == UQ_COST_MAXHP:
-				cut += int(cost.get("n", 0))
+	for x in ([] as Array[TakeoverCardState]) if c.fw_goods else o.deck:  # a unique costs what its four-wedge row says, inside the fight
+		cut += _health_cost(x)
 	return maxi(1, K.lv("runHp%s" % o.cls) + K.lv("runHpPerLv") * maxi(0, o.lv - 1) - cut)
 
 
@@ -216,7 +235,7 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 	var o := StreetOfferState.new()
 	if n.type == StreetNodeState.T_SHOP:
 		o.kind = StreetOfferState.K_SHOP
-		o.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
+		o.buy = FwLoot.roll_shop(c.rng, four_wedge()) if c.fw_goods else RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
 		o.free_ok = TakeoverFightConfig.proto_replay and s.d_st == 1 and not (s.street_no > 0)  # PTU1 MF5: the free move left the rules; only the page goldens keep it
 		var sale: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 		o.imp_sale = sale[0] if not sale.is_empty() else ""
@@ -363,7 +382,7 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
 		rack = FwRack.of_street(c.seed, street_ord, fw_content.cfg)
 	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
-		held, bench_classes(op), rack)
+		held, bench_classes(op), rack, s.integrity_full, _stolen_edge(n))
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
@@ -371,6 +390,14 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	c.fturns = 0
 	c.screen = BCampaignState.SCREEN_FIGHT
 	return _ok()
+
+
+## What the hacks take from the HQ's boss, as inputs of its fight: ARMOR its wedges' health, KILL the turn its enrage starts on.
+func _stolen_edge(n: StreetNodeState) -> Dictionary:
+	if not c.fw_goods or n.type != StreetNodeState.T_BOSS:
+		return {}
+	return {"corp_hp_bonus": -K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0,
+		"enrage_shift": -K.lv("hackEsc") if c.hacks.has(hack_of(HACK_KILL)) else 0}
 
 
 ## FWB37: the classes of the benched operatives (the crew but the runner, in operative id order): one assist each, once per fight.
@@ -527,12 +554,13 @@ func finish_fight() -> Dictionary:
 	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
 		s.done = true
 	var pp: bool = K.lv("bossPrep") > 0 and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth and not s.reclaim \
-		and not c.power_picked
+		and not c.power_picked and not c.fw_goods
 	if pp:
 		c.power_picked = true
 	var uq: Dictionary = {}
 	# SY32 (C8): at rarity5Rule 1 the separate tier 3 unique roll is skipped; the UNIQUE column of the offer table replaces it
-	if K.lv("rarity5Rule") == 0 and not s.reclaim and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth \
+	# (a four-wedge offer has no such column: there the roll is back)
+	if (K.lv("rarity5Rule") == 0 or c.fw_goods) and not s.reclaim and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth \
 			and not c.uq_sites.has(s.name):
 		uq = RewardRules.unique_roll(c, op, s.name, K)
 	var o := StreetOfferState.new()
@@ -623,7 +651,9 @@ func supply_offer(op: BOperativeState) -> void:
 	o.for_cls = op.cls
 	if K.lv("rarity5Rule") != 0:
 		o.tbl = {"type": RewardRules.OFFER_SUPPLY, "tier": RewardRules.tier_of(c)}
-	o.cards = RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0)), false,
+	if c.fw_goods:
+		o.loot = {"enemy": "", "elite": false}  # no enemy's table: every sticker weighs the same
+	o.cards = _roll_cards(o, 0) if c.fw_goods else RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0)), false,
 		K.lv("rewardClass"), K, o.tbl)
 	o.imp_taken = true
 	c.offer = o
@@ -765,10 +795,29 @@ func bank_run() -> void:
 
 ## Page `healRun(C, n)`: heals up to max run health; returns the health gained.
 func heal_run(n: int) -> int:
-	var s: StreetState = c.street
-	var h: int = maxi(0, mini(n, s.max_hp - s.hp))
-	s.hp += h
+	var h := _heal(n)
+	c.street.hp += h
 	return h
+
+
+## What a heal of `n` gives now, in the integrity the fight and the runner's card count: with it the bar goes up by exactly this.
+func heal_gives(n: int) -> int:
+	return integrity_at(c.street.hp + _heal(n)) - integrity_at(c.street.hp)
+
+
+## The integrity that the street's health `hp` is.
+func integrity_at(hp: int) -> int:
+	var s := c.street
+	return FwStreetAdapter.integrity_in(hp, s.max_hp, s.integrity_full if s.integrity_full > 0 else seam().integrity_scale)
+
+
+## The health a heal of `n` adds now.
+func _heal(n: int) -> int:
+	var s: StreetState = c.street
+	if s.integrity_full > 0:  # whole integrity: every full or begun `health_step` of a heal is 1
+		var had := FwStreetAdapter.integrity_in(s.hp, s.max_hp, s.integrity_full)
+		n = FwStreetAdapter.hp_of(mini(s.integrity_full, had + ceili(float(n) / seam().health_step)), s.max_hp, s.integrity_full) - s.hp
+	return maxi(0, mini(n, s.max_hp - s.hp))
 
 
 ## Page `nextFloor(C)`: after a node: bank at a rack (the mid rack heals), end the street when it is done or lost,
@@ -893,8 +942,9 @@ func _uniq_move(o: StreetOfferState, b: String) -> Dictionary:
 	if ro == null:
 		return _no(WHY_NOT_OFFERED)
 	ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
-	for j in RewardRules.unique_junk(b, K):
-		ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
+	if not c.fw_goods:  # its four-wedge row says which dead card it brings
+		for j in RewardRules.unique_junk(b, K):
+			ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
 	c.uq_found = b
 	o.uq["done"] = true
 	return _reward_done()
@@ -913,9 +963,8 @@ func _fw_elite_imps(n: StreetNodeState) -> PackedStringArray:
 ## else the Takeover roll. A reroll and a second PACK RAT offer go through here, so they roll the table of the same enemy.
 func _roll_cards(o: StreetOfferState, n: int) -> PackedStringArray:
 	if not o.loot.is_empty():
-		if fw_content == null:
-			fw_content = FwContent.shared()
-		return FwLoot.roll_offer(c.rng, FwLootConfigData.shipped(), fw_content, String(o.loot["enemy"]), bool(o.loot["elite"]))
+		return FwLoot.roll_offer(c.rng, FwLootConfigData.shipped(), four_wedge(), String(o.loot["enemy"]), bool(o.loot["elite"]),
+			int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0)) if c.fw_goods else 0)
 	return RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n, o.rich, K.lv("rewardClass"), K, o.tbl)
 
 
@@ -956,24 +1005,49 @@ func upgrade_sticker_why() -> Dictionary:
 ## PTU1: the un-upgraded stickers of `op`'s deck (the targets of an UPGRADE sticker), in deck order.
 func upgrade_targets(op: BOperativeState) -> Array:
 	var out: Array = []
+	if c.fw_goods:  # no four-wedge sticker can be upgraded
+		return out
 	for x in op.deck:
 		if (x as TakeoverCardState).up == 0:
 			out.append(x)
 	return out
 
 
+## The four-wedge content.
+func four_wedge() -> FwContent:
+	if fw_content == null:
+		fw_content = FwContent.shared()
+	return fw_content
+
+
+## The stickers `op` has won or bought for the four-wedge deck; the id of each is its place in `fw_cards`. Only these can be sold or removed, never what
+## the deck began with.
+func won_stickers(op: BOperativeState) -> Array[TakeoverCardState]:
+	var out: Array[TakeoverCardState] = []
+	for i in op.fw_cards.size():
+		out.append(TakeoverCardState.make(i, op.fw_cards[i], 0))
+	return out
+
+
+## What the shop asks for sticker `k`.
+func sticker_price(k: String) -> int:
+	return PriceRules.hag(c, PriceRules.fw_card_price(four_wedge().cards[k], K) if c.fw_goods else PriceRules.card_price(k, K))
+
+
 ## Page `mfWhy(C, w, x)`: why a MAINFRAME move is refused ({} = legal).
 func shop_why(w: String, x: String) -> Dictionary:
 	var op: BOperativeState = runner()
 	var o: StreetOfferState = c.offer
+	if c.fw_goods and OLD_DECK_WARES.has(w):
+		return _no(WHY_NOT_OFFERED, {"ware": w})
 	match w:
 		"leave":
 			return {}
 		"buy":
 			if not o.buy.has(x):
 				return _no(WHY_NOT_OFFERED, {"card": x})
-			if not _mf_free() and c.purse() < PriceRules.hag(c, PriceRules.card_price(x, K)):
-				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.card_price(x, K)), "have": c.purse()})
+			if not _mf_free() and c.purse() < sticker_price(x):
+				return _no(WHY_CREDITS, {"price": sticker_price(x), "have": c.purse()})
 			return {}
 		"buyimp":
 			if o.imp_sale != x or x == "":
@@ -1014,6 +1088,11 @@ func shop_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.transform_price(op, K)), "have": c.purse()})
 			return {}
 		"remove":
+			if c.fw_goods:
+				if not x.is_valid_int() or int(x) < 0 or int(x) >= op.fw_cards.size():
+					return _no(WHY_NO_CARD, {"card": x})
+				var pw: int = PriceRules.hag(c, PriceRules.remove_price(op, K))
+				return _no(WHY_CREDITS, {"price": pw, "have": c.purse()}) if c.purse() < pw else {}
 			var cr: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
 			if cr == null:
 				return _no(WHY_NO_CARD, {"card": x})
@@ -1068,8 +1147,11 @@ func shop_move(w: String, x: String) -> Dictionary:
 			if _mf_free():
 				o.free_used = true
 			else:
-				c.spend(PriceRules.hag(c, PriceRules.card_price(x, K)))
-			op.deck.append(TakeoverCardState.make(_uid(), x, 0))
+				c.spend(sticker_price(x))
+			if c.fw_goods:
+				op.fw_cards.append(x)
+			else:
+				op.deck.append(TakeoverCardState.make(_uid(), x, 0))
 			o.buy.remove_at(o.buy.find(x))
 		"buyimp":
 			c.spend(PriceRules.hag(c, PriceRules.implant_price(x, K)))
@@ -1103,7 +1185,10 @@ func shop_move(w: String, x: String) -> Dictionary:
 			else:
 				o.free_used = true
 			op.bump_use(BOperativeState.USE_REMOVE)
-			op.deck.erase(cr)
+			if c.fw_goods:
+				op.fw_cards.remove_at(int(x))
+			else:
+				op.deck.erase(cr)
 		"patch":
 			c.spend(PriceRules.patch_price(o.patches, K))
 			heal_run(K.lv("patchHeal"))

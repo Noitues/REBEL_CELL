@@ -9,7 +9,7 @@ extends Node
 const GAME := "res://scenes/b/b_game.tscn"
 const FRAMES := 40
 ## `-- --save`: puts a campaign that stands on the map (`BJumpDriver`) into slot 1 and ends. `--continue`: presses CONTINUE after `EARLY` pictures, stands
-## in the city for `STAY` seconds, opens NETWORK and waits for its city. `--network`: NETWORK as soon as it stands there.
+## in the city for `STAY` seconds.
 const EARLY := 3
 const STAY := 25.0
 const WORST := 1500  # ms: pictures that take longer are said
@@ -27,7 +27,7 @@ func _ready() -> void:
 	_say("made")
 	CityMeshes.of_session().far_ready.connect(_say.bind("far stands"))
 	CityMeshes.of_session().home_ready.connect(func(_at: Vector2) -> void: _say("home stands"))
-	if "--continue" in OS.get_cmdline_user_args() or "--network" in OS.get_cmdline_user_args():
+	if "--continue" in OS.get_cmdline_user_args():
 		BJumpDriver.enable()  # the campaign that was saved is one of its own
 	add_child.call_deferred(game)
 	await get_tree().process_frame
@@ -38,7 +38,7 @@ func _ready() -> void:
 		DirAccess.copy_absolute((game as BGame).save_path, (game as BGame).slots.path_of(1))
 		get_tree().quit()
 		return
-	var goes_on := "--continue" in args or "--network" in args
+	var goes_on := "--continue" in args
 	for i in EARLY if goes_on else FRAMES:
 		await RenderingServer.frame_post_draw
 		if i < 6 or Time.get_ticks_msec() - _last > 700:
@@ -47,11 +47,11 @@ func _ready() -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("user://cold_start.png")
 	if goes_on:
-		await _go_on(game as BGame, "--network" in args)
+		await _go_on(game as BGame)
 	get_tree().quit()
 
 
-func _go_on(game: BGame, network: bool) -> void:
+func _go_on(game: BGame) -> void:
 	_say("CONTINUE is pressed")
 	if not (game.view as BTitleView).load_slot(1):
 		_say("no campaign is saved: --save first")
@@ -63,19 +63,9 @@ func _go_on(game: BGame, network: bool) -> void:
 	_say("the campaign is there: the camera leaves")
 	await _until(func() -> bool: return game.view is BCityPage and RunBridge.under_way() == null)
 	_say("it stands in the city")
-	if not network:
-		var from := Time.get_ticks_msec()
-		await _until(func() -> bool: return Time.get_ticks_msec() - from > STAY * 1000.0)
-		_say("stood there; the old map's model is made: %s" % (CityModel.shared_if_built(CityView3D.CONFIG, BGame.city_seed_of(game.gs.c.seed)) != null))
-	game.open_network()
-	_say("NETWORK is open")
-	var map := game.view.find_children("*", "CityView3D", true, false)
-	await _until(func() -> bool: return map.is_empty() or (map[0] as CityView3D).model != null)
-	_say("its city's model stands")
-	for i in 5:
-		await RenderingServer.frame_post_draw
-	_say("5 pictures later")
-	get_viewport().get_texture().get_image().save_png("user://cold_network.png")
+	var from := Time.get_ticks_msec()
+	await _until(func() -> bool: return Time.get_ticks_msec() - from > STAY * 1000.0)
+	_say("stood there; the old map's model is made: %s" % (CityModel.shared_if_built(CityView3D.CONFIG, BGame.city_seed_of(game.gs.c.seed)) != null))
 
 
 func _until(done: Callable) -> void:

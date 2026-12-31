@@ -144,11 +144,11 @@ func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_s
 	lock.take_down()
 	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
 	var seen: Array[int] = []
-	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+	for of: Array in [["router", false], ["router", true], ["server_rack", false], ["router", false, 1], ["router", false, 2]]:
 		var kit := LockKit.new()
-		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE, of[2] if of.size() > 2 else 0)
 		var n := kit.commit().get_faces().size()
-		assert_does_not_have(seen, n, "every kind of room has its own")
+		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
 		seen.append(n)
 
 

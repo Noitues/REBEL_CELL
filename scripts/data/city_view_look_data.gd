@@ -144,9 +144,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var tabs_at: Vector2 = Vector2(40, 516)
 @export var tabs_px: int = 24
 ## In the campaign: HQ and MARKET (their left end, px, on their middle line) and the foot of the credits right of them.
-@export var doors_at: Vector2 = Vector2(34, 538)
+@export var doors_at: Vector2 = Vector2(40, 558)
 @export var doors_gap: float = 8.0
-@export var credits_at: Vector2 = Vector2(236, 548)
+@export var credits_at: Vector2 = Vector2(228, 568)
 ## The line that says what to do, the first time: from the upper right corner of the last photo; its letters.
 @export var hint_at: Vector2 = Vector2(26, 44)
 @export var hint_px: int = 26
@@ -168,11 +168,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var drag_from: float = 8.0
 ## Right edge and middle of the verb.
 @export var verb_at: Vector2 = Vector2(1236, 648)
-## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
-@export var network_at: Vector2 = Vector2(1256, 540)
-## The same corner while a raid is at hand: nobody is sent then, and the place of JACK IN is free.
+## The sticker of the raid at hand, its lower right corner: nobody is sent then, and the place of JACK IN is free.
 @export var raid_at: Vector2 = Vector2(1256, 700)
-@export var network_gap: float = 14.0
 ## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
 @export var pieces_gap: float = 16.0
 @export var pieces_over: float = 9.0
@@ -184,6 +181,12 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 @export_group("Heat line (px)")
 @export var heat_bar: Rect2 = Rect2(340, 22, 560, 20)
+## The tape under it: how far it reaches past the bar at the left, above and below, and at the right; its paper and ribs; a marker stroke's step; a raid's sticker.
+@export var heat_tape: Vector3 = Vector3(122, 8, 12)
+@export var heat_paper: Color
+@export var heat_rib: Color
+@export var heat_stroke: float = 11.0
+@export var heat_raid: float = 10.0
 
 @export_group("Times (s)")
 @export var lean_seconds: float = 0.45
@@ -206,6 +209,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var swap_out: float = 0.10
 @export var swap_in: Vector2 = Vector2(0.08, 0.25)
 @export var swap_step: float = 0.02
+## Down into a street: the chosen place keeps its light while the picture gets narrower from the first share of its width to the second; the photo leaves the place
+## and is on the runner's card at these shares of the way; seconds it takes to go into it.
+@export var goal_out: Vector2 = Vector2(0.5, 0.12)
+@export var down_photo: Vector2 = Vector2(0.25, 0.95)
+@export var down_lands: float = 0.25
 ## Bought: the card's flight, and what it changes.
 @export var buy_seconds: float = 0.30
 @export var gain_seconds: float = 0.20
@@ -223,9 +231,13 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "raid_at", "to_city_at", "doors_at", "credits_at"]:
+	for key in ["raid_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
+	if goal_out.y <= 0.0 or goal_out.x <= goal_out.y:
+		out.append("goal_out: must fall, and stay above 0")
+	if down_photo.y <= down_photo.x:
+		out.append("down_photo: must end after it starts")
 	if home_flicker.x + home_flicker.y < 1.0 / FlashLimiter.new().max_per_second:
 		out.append("home_flicker: more flashes a second than the limit")
 	if our_hues.is_empty():

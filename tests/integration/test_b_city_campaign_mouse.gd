@@ -2,8 +2,7 @@ extends GutTest
 ## SY6d flow test (CP-001.1, raids PROVISIONAL): a seeded campaign in CITY MODE (the game's real mode: the city map, the
 ## netrun streets on real buildings, raid routes from the real city route) played from the title by the on-screen
 ## controls only. A plain chooser (tests/helpers/b_flow_driver.gd for the map, street, fights, rewards, safehouse and
-## events; the raid's own buttons for the briefing, planning, playback and aftermath) picks each move from what the
-## screen shows, and the test presses its control. It plays until it has covered a netrun on a real street, a multi-stop
+## events) picks each move from what the screen shows, and the test presses its control. It plays until it has covered a netrun on a real street, a multi-stop
 ## raid on the city route, a city merge and an armory buy (or the campaign ends, or MAX_STEPS). A move with no enabled
 ## control on screen, or a screen the chooser has nothing for, is a dead end; the test lists them and fails. 0 orphans.
 ## test_b_campaign_mouse replays the golden campaign in golden mode (city route stops differ from the page's grid path).
@@ -106,8 +105,6 @@ func _press(m: String) -> bool:
 			ob.pressed.emit()
 		v = game.view
 	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
-	if v is BOfferView:
-		(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its UPGRADE / REMOVE / TRANSFORM
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
 		if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
@@ -196,59 +193,6 @@ func _map_step() -> String:
 	return Driver.next_move(gs)
 
 
-## One step on a raid screen (briefing, planning, playback, aftermath) through the raid view's own controls; "" when
-## the view shows nothing to press.
-func _raid_step() -> String:
-	var v := game.view as BRaidView
-	if v == null:
-		return ""
-	var gs: BCampaignSession = game.gs
-	match v.step():
-		BRaidView.STEP_PLAYBACK:
-			var done: Button = v.buttons.get("Primary")
-			if done == null:
-				return ""
-			done.pressed.emit()
-			return "@done"
-		BRaidView.STEP_PLAN:
-			if gs.c.rs.d.get("result") != null:
-				return "continue"
-			for o in gs.c.rs.d["ops"]:
-				if not (o.get("offers", []) as Array).is_empty():
-					return "talent:%d@0" % int(o["id"])
-			for pc in v.model.pieces():
-				if String(pc["kind"]) != BRaidPlaceModel.WEAPON or int(pc["at"]) >= 0:
-					continue
-				var pid: String = String(pc["id"])
-				var legal: Array[int] = v.model.targets(pid)
-				if legal.is_empty():
-					continue
-				var hb: Button = v.buttons.get("hold:" + pid)
-				if hb == null or hb.disabled:
-					continue
-				hb.pressed.emit()
-				v = game.view as BRaidView
-				var c0: int = legal[0]
-				for c in legal:
-					if v.model.replaces_support(pid, c):
-						c0 = c
-						cov["replace_support"] = int(cov.get("replace_support", 0)) + 1
-						break
-				return "@dock:%s@%d" % [pid, c0]
-			return "round"
-		BRaidView.STEP_AFTER:
-			var a: Dictionary = gs.c.after
-			if not (a.get("relics", []) as Array).is_empty() and not bool(a.get("relicTaken", false)):
-				return "relic:%s" % String(a["relics"][0])
-			for o in gs.c.crew:
-				if not o.offers.is_empty():
-					return "talent:%d@0" % o.id
-			return "continue"
-		BRaidView.STEP_BRIEF:
-			return String((v.buttons["Primary"] as Button).get_meta("move", "")) if v.buttons.has("Primary") else ""
-	return ""
-
-
 func _note_coverage(sc: String) -> void:
 	var gs: BCampaignSession = game.gs
 	if sc == BCampaignState.SCREEN_NETRUN and gs.c.street != null:
@@ -272,6 +216,7 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 	game.view.call("start_campaign", SEED)
 	assert_true(game.gs.c.city_mode, "the title starts a city-mode campaign")
 	assert_not_null(game.gs.city, "with its city map")
+	game.gs.old_raid_out = false  # a campaign of the old raid, as this test plays it: with weapons, merges and their armory
 	var steps: int = 0
 	while steps < MAX_STEPS and game.gs.c.screen != BCampaignState.SCREEN_END and not _covered():
 		steps += 1
@@ -279,7 +224,12 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 		var sc: String = gs.c.screen
 		var m: String = ""
 		if sc in [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]:
-			m = _raid_step()
+			# an old raid has no screen: the rules play it, the city shows today's
+			if not Driver.play_old_raid(gs, _note_coverage):
+				fail_test("step %d (%s): the raid did not play back to the map" % [steps, gs.c.screen])
+				break
+			game.refresh()
+			continue
 		elif sc == BCampaignState.SCREEN_MAP:
 			m = _map_step()
 		else:
@@ -287,21 +237,9 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 		if m == "":
 			dead.append("%d nothing to press (%s)" % [steps, sc])
 			break
-		if m == "@done":
-			continue
 		screens[sc] = int(screens.get(sc, 0)) + 1
 		var n0: int = gs.inputs.size()
-		var ok: bool = false
-		if m.begins_with("@dock:"):
-			var rest: String = m.substr(6)
-			var c: int = int(rest.get_slice("@", rest.get_slice_count("@") - 1))
-			var v := game.view as BRaidView
-			v.board.set_hover(c)
-			v.click_cell(c)
-			ok = true
-			m = "dock"
-		else:
-			ok = _press(m)
+		var ok: bool = _press(m)
 		if not ok:
 			dead.append("%d %s (%s)" % [steps, m, sc])
 			break
@@ -322,7 +260,7 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 	gut.p("dead ends: %s; orphans %d" % [", ".join(dead) if not dead.is_empty() else "none", orphans])
 	assert_eq(dead, PackedStringArray(), "every move had its control on screen")
 	assert_true(cov.has("street"), "a netrun on a real street")
-	assert_true(cov.has("later_stop"), "a multi-stop raid on the city route (a later stop briefed by mouse)")
+	assert_true(cov.has("later_stop"), "a multi-stop raid on the city route")
 	assert_true(cov.has("merge"), "a city merge by mouse")
 	assert_true(cov.has("buy"), "an armory buy by mouse")
 	assert_eq(orphans, 0, "no orphan nodes")

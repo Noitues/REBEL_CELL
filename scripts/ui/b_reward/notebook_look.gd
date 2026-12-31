@@ -367,6 +367,22 @@ const PATH := "res://content/config/notebook_look.tres"
 @export_range(0.0, 1.0) var pencil_share_middle := 0.44
 @export_range(0.0, 1.0) var pencil_share_large := 0.62
 @export var pencil_mark_out := 50.0
+## The same on a wheel in small: how dark the stencils, how hard the pen, how large the choice mark, and what a free place and the next one lie on.
+@export_range(0.0, 1.0) var pencil_small := 0.75
+@export var pencil_small_press := 2.6
+@export var pencil_small_grow := 1.35
+@export var pencil_small_mark := 0.8
+@export var highlight_free: Color
+@export var highlight_next: Color
+
+## The ticket of a place we took (TakenTicket): its size, the room between two, its letters, how askew they lie; the paper and the stub.
+@export var ticket := Vector2(214, 50)
+@export var ticket_gap := Vector2(14, 12)
+@export var ticket_px := 18
+@export var ticket_small := 15
+@export var ticket_tilts: Array[float] = [-1.6, 1.2, -0.7, 1.9, -2.1, 0.6]
+@export var ticket_paper: Color
+@export var ticket_stub: Color
 
 static var _shared: NotebookLook = null
 

@@ -301,22 +301,20 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map the streets somebody uses shine (1: they walk it; so much a turning off their way, one with a piece of ours, the last one before the site), and
-## change over so many seconds; the others keep this share of their line.
-@export_range(0.0, 1.0) var use_turning: float = 0.42
-@export_range(0.0, 1.0) var use_ours: float = 0.62
-@export_range(1.0, 2.0) var use_site: float = 1.7
+## On the map a street is in play or it is not: those they walk and those with a piece of ours shine (use_turning, a turning off their way, and use_site, the
+## last one before the site, can have a light of their own), and change over so many seconds; the others keep heed_least of their line.
+@export_range(0.0, 1.0) var use_turning: float = 0.0
+@export_range(0.0, 1.0) var use_ours: float = 1.0
+@export_range(1.0, 2.0) var use_site: float = 1.0
 @export var use_seconds: float = 0.35
-## What of the city would catch somebody is so much darker in a street nobody uses.
-@export_range(0.0, 1.0) var unused_dark: float = 0.5
-@export_range(0.0, 1.0) var heed_least: float = 0.26
+@export_range(0.0, 1.0) var heed_least: float = 0.15
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
 ## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
-## it takes its time (seconds).
+## it takes its time (seconds): at rest before the player's pointer has reached the next thing.
 @export var frame_air: Vector4 = Vector4(70, 120, 70, 70)
 @export var frame_least: float = 1300.0
 @export_range(0.0, 1.0) var frame_slack: float = 0.12
-@export var frame_seconds: float = 1.6
+@export var frame_seconds: float = 0.9
 ## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
 @export_range(0.0, 1.0) var look_worth: float = 0.8
 ## How wide (metres) what the player looks at is, a step of the wheel each.
@@ -381,21 +379,43 @@ const ZONES := 3
 @export var enemy: Color = Color("#ff4433")
 @export var unit_px: float = 15.0
 ## On the map the first of them is so many times as large, and whoever is a turn's walk or more behind it so many times, with so much less light.
-@export var front_size: float = 1.22
-@export var tail_size: float = 0.8
+@export var front_size: float = 1.5
+@export var tail_size: float = 0.95
 @export_range(0.0, 1.0) var tail_dark: float = 0.1
+@export var count_size: float = 1.3  ## The number of a stack, in the size of a label.
 ## Of the city view's light the city under the map has so much.
 @export_range(0.0, 1.0) var map_light: float = 0.5
 ## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
-@export_range(0.0, 1.0) var map_round: float = 0.25  ## In the World: the city round the raid's own quarters.
 @export_range(0.0, 1.0) var map_roads: float = 0.22
+## In the World: the city round the raid's own quarters. Our own are the brightest of all.
+@export_range(0.0, 1.0) var map_round: float = 0.7
+## So much of the roofs' own colours is seen under the map, away from the streets in play.
+@export_range(0.0, 1.0) var map_hues: float = 1.0
+## Under the map the city is so much darker along the streets in play, so much lighter round our places and so much redder round the site in their last turn;
+## how far each reaches (metres), and how much of the red comes and goes.
+@export_range(0.0, 1.0) var floor_quiet: float = 0.7
+@export var floor_ours: float = 2.2
+@export var floor_alarm: float = 3.0
+@export var floor_quiet_reach: float = 90.0
+@export var floor_ours_reach: float = 210.0
+@export var floor_alarm_reach: float = 460.0
+@export_range(0.0, 1.0) var floor_beat: float = 0.45
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0
+## The site they come for is so many times as large, and whoever holds it stands so far beside it (in its radius).
+@export var site_big: float = 1.8
+@export var site_beside: float = 2.15
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
 @export var step_seconds: float = 0.45
+## The double arrow at STEP, which can be held down (px, degrees, from the sticker's middle in shares of its size); how small STEP is while it runs, and how long it takes to go in (seconds).
+@export var run_on_px: float = 14.0
+@export var run_on_tilt: float = 6.0
+@export var run_on_at: Vector2 = Vector2(0.4, -0.33)
+@export var run_on_pressed: float = 0.92
+@export var run_on_seconds: float = 0.08
 @export var name_seconds: PackedFloat32Array = PackedFloat32Array([1.7, 1.2, 0.9])
 ## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
 ## roadblock under it.
@@ -537,4 +557,4 @@ func number(key: StringName) -> float:
 ## STEP while a frame plays (share of its strength), how fast it goes there (seconds), and how long nothing plays before it is slapped on again.
 @export_range(0.0, 1.0) var go_rest: float = 0.35
 @export var go_fade: float = 0.15
-@export var go_back: float = 0.2
+@export var go_back: float = 0.05

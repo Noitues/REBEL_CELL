@@ -28,9 +28,17 @@ var refused := -1
 var money := 0
 ## The hand is always the people: what is bought is bought elsewhere, and only the credits stand here. Else two words turn it over, CREW and MARKET.
 var only_people := false
+## Where the hint's arrow ends beside the place that is chosen (px).
+const HINT_AT_PLACE := Vector2(-30, 26)
+## With `only_people`: the page's doors stand over the photos, the credits behind them; without doors the credits begin the row.
+var doors := false:
+	set(on):
+		doors = on
+		queue_redraw()
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
-## What the run that is told now has changed of it: it stands beside the number.
+## What the run that is told now has changed of it: it stands over the number, so many of its lines higher.
+const EARNED_UP := 1.25
 var earned := 0
 var _stand: Array[String] = []
 var _from: Array[Vector4] = []
@@ -83,6 +91,17 @@ func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
 			goods[k].good = model.goods[k]
 			goods[k].poor = int(model.goods[k]["price"]) > model.money
 			goods[k].shut = goods[k].poor or not model.goods[k].get("can", true)
+
+
+## Where each one's photo lies on the screen, by name: its middle, its width (px) and its turn (degrees).
+func seats() -> Dictionary[String, Vector4]:
+	var out: Dictionary[String, Vector4] = {}
+	for p in photos:
+		if p.is_visible_in_tree() and p.modulate.a > 0.0:
+			var t := p.get_global_transform()
+			var mid := t * (p.size * 0.5)
+			out[String(p.person["sign"]).to_upper()] = Vector4(mid.x, mid.y, p.size.x * t.get_scale().x, rad_to_deg(t.get_rotation()))
+	return out
 
 
 ## Good `kind` flies to screen px `to`; `then` is called as it lands.
@@ -163,7 +182,7 @@ func arrange() -> void:
 		p.lit = i == held or i == choice.person
 		p.posted = where.begins_with("post")
 		p.hot = i == hot_posted
-		var home := model.post_of(i)
+		var home := _post_of(i)
 		p.post = String(model.sites[home]["kind"]) if home != CityViewModel.NOWHERE and not p.posted else ""
 		p.z_index = 2 if i == held else (1 if p.lit or p.hot else 0)
 		p.visible = where != "hand" or moves.at("p%d" % slot) > 0.0
@@ -188,6 +207,18 @@ func arrange() -> void:
 	queue_redraw()
 
 
+## The hand is seen by `k`, and the small photos on the map with it.
+func fade(k: float) -> void:
+	self_modulate.a = k
+	for p in pins:
+		p.modulate.a = k
+
+
+## Where person `i` is posted; who is down has no post.
+func _post_of(i: int) -> int:
+	return CityViewModel.NOWHERE if model.crew[i].get("lost", false) else model.post_of(i)
+
+
 ## Who is posted where: at the place, those of one place side by side.
 func _pin() -> void:
 	while pins.size() < photos.size():
@@ -198,7 +229,7 @@ func _pin() -> void:
 		pins.append(n)
 	var beside := {}
 	for i in pins.size():
-		var at := model.post_of(i) if i < photos.size() else CityViewModel.NOWHERE
+		var at := _post_of(i) if i < photos.size() else CityViewModel.NOWHERE
 		pins[i].visible = at != CityViewModel.NOWHERE and _stand[i] in ["hand", "up"]
 		if not pins[i].visible:
 			continue
@@ -288,7 +319,7 @@ func _tab(k: int) -> Rect2:
 func row_end() -> Vector2:
 	var wide := Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	if only_people:  # the page's own doors stand in the row, the credits beside them
-		return Vector2(look.credits_at.x + wide, look.doors_at.y)
+		return Vector2(_purse_at().x + wide, look.doors_at.y)
 	var last := _tab(1)
 	return Vector2(last.end.x + 28.0 + wide, last.get_center().y)
 
@@ -297,7 +328,7 @@ func _draw() -> void:
 	if model == null:
 		return
 	if only_people:
-		_credits(look.credits_at)
+		_credits(_purse_at())
 	else:
 		_words()
 	var in_hand := model.in_hand()
@@ -323,15 +354,19 @@ func _words() -> void:
 	_credits(_tab(1).end + Vector2(18, -8))
 
 
+func _purse_at() -> Vector2:
+	return look.credits_at if doors else Vector2(look.doors_at.x, look.credits_at.y)
+
+
 func _wide() -> float:
 	return Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 
 
-## The credits, and beside them what just came or went.
+## The credits, and over them what just came or went: beside them hang the answers of a run.
 func _credits(at: Vector2) -> void:
 	CityViewSigns.words(self, "$%d" % money, at, look.tabs_px, Palette.CELL_ACID)
 	if earned != 0:
-		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(_wide() + 22.0, 0), look.tabs_px, Palette.STICKER_SAFE)
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at - Vector2(0, look.tabs_px * EARNED_UP), look.tabs_px, Palette.STICKER_SAFE)
 
 
 ## Nobody is chosen yet, and somebody has to be told that this is how it goes.
@@ -352,14 +387,14 @@ func hint_tip(from: Vector2) -> Vector2:
 	return best.move_toward(from + Vector2(20, 14), look.coin + 12.0)
 
 
-## The line in marker beside the photos, underlined, with an arrow to a place.
+## The line in marker beside the photos, underlined, with an arrow to a place: to the one chosen, once there is one.
 func _hint(at: Vector2) -> void:
 	var font := Palette.hand()
 	var wide := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
 	draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
 	draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
 	var from := at + Vector2(wide + 8.0, 6)
-	var tip := hint_tip(from)
+	var tip := hint_tip(from) if choice.site == CityViewModel.NOWHERE else marks.px(choice.site) + HINT_AT_PLACE
 	var bend := PencilShapes.chaikin(PackedVector2Array([at + Vector2(0, 9), from, from + Vector2((tip.x - from.x) * 0.55, 4.0), tip]))
 	var back := (bend[-2] - tip).normalized() * 19.0
 	for w: Array in [[9.0, Palette.VINYL_EXTRUDE], [4.0, Palette.STICKER_SAFE]]:

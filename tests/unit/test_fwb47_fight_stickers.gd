@@ -110,3 +110,13 @@ func test_no_plate_label_is_clipped() -> void:
 		var l2: Label = v._labels[k]
 		var r2 := Rect2(l2.position, l2.get_minimum_size() * l2.scale)
 		assert_true(op.encloses(r2), "%s stays on the OPERATIVE paper (%s)" % [k, r2])
+
+
+func test_the_plate_names_who_fights_and_every_name_fits() -> void:
+	var v: FwFightView = await _open()
+	assert_eq(v._who.text, "OPERATIVE", "without a runner")
+	var op := Rect2(Vector2(46, 866), Vector2(312, 132))
+	for who in (load("res://content/b/campaign_rules/b_campaign_rules.tres") as BCampaignRulesData).callsigns:
+		v.show_name(who)
+		assert_eq(v._who.text, who.to_upper())
+		assert_true(op.encloses(Rect2(v._who.position, v._who.get_minimum_size() * v._who.scale)), who)

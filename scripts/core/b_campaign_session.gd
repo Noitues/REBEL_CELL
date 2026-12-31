@@ -23,6 +23,10 @@ const WHY_NO_ADVANCE := "no_advance"
 const WHY_CREDITS := "not_enough_credits"
 const WHY_CREW_FULL := "crew_full"
 const WHY_BENCH := "bench_refused"
+## What the workshop sells for the old raid alone, and the pool of a won netrun that is a raid weapon (`old_raid_out`).
+const WS_OLD_RAID: Array[String] = ["slot", "inv", "dev", "order", "depot", "vault"]
+const POOL_WEAPON := "wpn"
+const RULE_OLD_RAID := "old_raid"
 const WHY_NOT_OFFERED := "not_offered"
 const WHY_STATION := "station_refused"
 const WHY_PICK := "pick_two"
@@ -78,14 +82,20 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 		netrun_fight = v
 		if c != null:
 			c.fw_perks = fw_perks()
+			_goods_start()
 
 
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
-## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
-## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
-var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
+## The seam between the street and its fights, where it is not the shipped one (null).
+var fw_seam: FwSeamConfigData = null
+## Opened elsewhere than it was saved, for it was saved in a raid of the old kind (`BOldRaidSave`). Never saved.
+var left_old_raid: bool = false
+## What only served the old raid is left out, and raid upgrades are won in its place (`RaidBGains`): no page shows traits or raid weapons, nothing sells or
+## pays them, talents that do nothing any more are not offered. Set by `RaidBAfterData.upgrades_won` for a campaign in the city that begins now; the save says
+## it (format 15), and an older one is played on as it was.
+var old_raid_out: bool = false
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -122,7 +132,7 @@ var city_cfg: BCityConfigData = null
 ## RC1: with a valid `p_city_maker` and `city_mode` on in the city config, the campaign is in city mode: its own city
 ## seed, the config's corp (Solace; the pick draws no RNG, so no stream moves) and the city map built from the city.
 static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable(),
-		p_draft_signature: bool = true, p_fight: String = "") -> BCampaignSession:
+		p_draft_signature: bool = true, p_fight: String = "", p_goods: bool = true) -> BCampaignSession:
 	var g := BCampaignSession.new()
 	g.draft_signature = p_draft_signature  # FWB14: false only while a save made before drafting replays
 	g.city_cfg = load(BCityConfigData.CONFIG_PATH) as BCityConfigData
@@ -142,6 +152,10 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	var C := BCampaignState.new()
 	g.c = C
 	C.fw_perks = g.fw_perks()
+	if p_goods:  # false only while a campaign begun before the four-wedge goods is played again: the first implants depend on it
+		g._goods_start()
+	else:
+		g.fw_goods_from = NEVER
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
@@ -160,6 +174,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.city_seed = RngStreams.city_seed_for(C.seed)
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
+		g.old_raid_out = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
 	C.junk_glitch = g.cc.junk_glitch  # V58c: the fights of this session play its junkGlitch (apply_levers keeps it in step)
 	g.sync_talent_levers()
 	if g.paired():
@@ -257,6 +272,10 @@ var draft_signature: bool = true
 ## says its own, a test leaves it off). `guided_done` = the one street that had it has started (a replay rebuilds both).
 var guided_first: bool = false
 var guided_done: bool = false
+## From which input on the street's shop sells for the four-wedge deck (`FwSeamConfigData.shop_goods`): 0 in a new campaign, later in one begun before
+## there was such a shop (what was played before replays by the old rules), NEVER: not at all.
+var fw_goods_from: int = 0
+const NEVER := -1
 ## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
 var streets_started: int = 0
 
@@ -305,6 +324,16 @@ func sell_price(o: BOperativeState) -> int:
 	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
 
 
+## The integrity `o` starts a netrun's fights with.
+func full_integrity(o: BOperativeState) -> int:
+	var seam := fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+	if not seam.health_counts:
+		return seam.integrity_scale
+	var street := StreetSession.make(c, K)
+	street.fw_seam = seam
+	return street.integrity_full(o)
+
+
 ## The integrity of whoever is on a netrun ({hp, max}), {} outside one: on the fight's scale, live in a fight, the run health carried to that scale
 ## (FwStreetAdapter.integrity_in) everywhere else on the street.
 func run_health() -> Dictionary:
@@ -312,7 +341,8 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	var scale: int = c.street.integrity_full if c.street.integrity_full > 0 \
+		else (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
@@ -620,6 +650,10 @@ func move(m: String) -> Dictionary:
 	var fell: Dictionary = archive.whereabouts(self)
 	var lost0: int = c.lost_ops.size()
 	var r: Dictionary = move0(m)
+	if sc0 == BCampaignState.SCREEN_FIGHT and c.screen == sc0 and ss != null and ss.fw != null and FwStreetAdapter.is_move(m):
+		inputs.append(m)  # a card or SEND IT changes the fight alone: nothing the cell or the archive reads
+		_log_move(m, r, sc0, raids0)
+		return r
 	cell_step()
 	archive.sweep(self)
 	crew_book.sweep(self)
@@ -628,6 +662,7 @@ func move(m: String) -> Dictionary:
 			if not c.crew.has(o):
 				archive.add_lost(o, fell)
 	inputs.append(m)
+	goods_step()
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
 		restart_at = inputs.size()
@@ -670,6 +705,28 @@ func inject_raid(rec: Dictionary) -> void:
 	log.append({"n": inputs.size(), "move": "bot:raid_setup", "ok": true, "screen": c.screen})
 
 
+func _goods_start() -> void:
+	c.fw_goods = false
+	fw_goods_from = inputs.size() if fw_perks() and FwSeamConfigData.shipped().shop_goods else NEVER
+	goods_step()
+
+
+## Turns the campaign's goods to the four-wedge deck once `fw_goods_from` inputs are played. A shop that stands open then keeps its implant and its patch; its
+## stickers of the old deck are gone.
+func goods_step() -> void:
+	if c.fw_goods or fw_goods_from == NEVER or inputs.size() < fw_goods_from:
+		return
+	c.fw_goods = true
+	if c.offer != null and c.offer.kind == StreetOfferState.K_SHOP:
+		c.offer.buy = PackedStringArray()
+
+
+## A campaign begun before there was such a shop gets it from now on.
+func sell_four_wedge() -> void:
+	if fw_goods_from == NEVER:
+		_goods_start()
+
+
 ## Applies one recorded input (a move or an injection); false when a move is refused.
 func apply_input(inp: Variant) -> bool:
 	if inp is Dictionary:
@@ -690,8 +747,12 @@ func apply_input(inp: Variant) -> bool:
 func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
-	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
+	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight, fw_goods_from == 0)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
+	g2.old_raid_out = old_raid_out
+	g2.fw_goods_from = mini(fw_goods_from, restart_at)
+	g2.c.fw_goods = false
+	g2.goods_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)
@@ -761,6 +822,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBBag.BUY or a == RaidBBag.BACK:
 		var no := RaidBBag.move(self, a, b)
 		return _ok() if no == "" else _no(no)
+	if a == RaidBGains.MOVE:
+		var not_taken := RaidBGains.move(self, b)
+		return _ok() if not_taken == "" else _no(not_taken)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):
@@ -830,13 +894,17 @@ func holster_move(b: String) -> Dictionary:
 	return _ok()
 
 
+## The deck `op` brings into a four-wedge fight, without what implants add.
+func fw_deck(op: BOperativeState) -> PackedStringArray:
+	return FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), c.seed)["deck"]
+
+
 ## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
 ## unique cards) without the dead card (rarity J), sorted by id, each once.
 func fw_holster_keys(op: BOperativeState) -> Array:
 	var content: FwContent = FwContent.shared()
-	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
 	var seen: Dictionary = {}
-	for k in lo["deck"]:
+	for k in fw_deck(op):
 		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
 		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
 			seen[String(k)] = true
@@ -891,6 +959,7 @@ func _ops_move(a: String, b: String) -> Dictionary:
 					give_imp(c.cand_imp[ci])  # PRS1: the paired implant joins the cell
 		c.cand.clear()
 		c.cand_imp = PackedStringArray()
+		RaidBGains.begun(self)
 		to_city(false)
 		return _ok()
 	return _no(WHY_PICK if a == "start" else WHY_UNKNOWN)
@@ -966,6 +1035,8 @@ func shop_why(w: String, x: String) -> Dictionary:
 			var aim: Dictionary = cell.repair_why(x)  # PCW1: `hq:W` mends the /root wedge W first
 			return aim if not aim.is_empty() else _lack(shop_hq_cost())
 		"remove", "upgrade":
+			if c.fw_goods:
+				return _no(StreetSession.WHY_NOT_OFFERED, {"ware": w})
 			var f: Dictionary = c.find_card(int(x)) if x.is_valid_int() else {}
 			if f.is_empty():
 				return _no(StreetSession.WHY_NO_CARD, {"card": x})
@@ -1068,6 +1139,8 @@ func _lack(cost: int) -> Dictionary:
 
 ## Page `wsWhy(C, w, x)`: {} = the workshop buy is legal.
 func ws_why(w: String, x: String) -> Dictionary:
+	if old_raid_out and WS_OLD_RAID.has(w):
+		return _no(WHY_WS, {"rule": RULE_OLD_RAID, "item": w})
 	var u: Dictionary = c.up
 	match w:
 		"slot":
@@ -1450,7 +1523,7 @@ func enter_site(id: String, op_id: int) -> Dictionary:
 		st = maxi(1, st - RK.cfg.reclaim_ease)
 	c.district = {"site": s["id"], "st": st, "name": s["name"], "seed": s["seed"], "streetNo": int(s["tries"]) - 1, "boss": is_hq, "reclaim": reclaim}
 	c.offer = null
-	if is_hq and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
+	if is_hq and not c.fw_goods and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
 		for k in RewardRules.roll_powers(c, K.lv("hackPower"), K):
 			o.deck.append(TakeoverCardState.make(c.uid, k, 0))
 			c.uid += 1
@@ -1469,6 +1542,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.fw_seam = fw_seam
 	ss.RK = RK
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick
@@ -1505,6 +1579,7 @@ func _after_street(kind: String) -> void:
 	if rewarded:
 		if cell.on():
 			levels.won()
+		RaidBGains.won_site(self, int(s["tier"]))
 		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
@@ -1540,6 +1615,8 @@ func _open_nr() -> void:
 func roll_netrun_reward() -> void:
 	var entries: Array = []
 	for pool in sc.reward_pools:
+		if old_raid_out and pool == POOL_WEAPON:
+			continue
 		var e: Dictionary = _nr_entry(String(pool))
 		if not e.is_empty():
 			entries.append(e)
@@ -1575,6 +1652,8 @@ func _nr_entry(pool: String) -> Dictionary:
 			var got: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.hag(c, PriceRules.implant_price(got[0], K))}
 		"impup":
+			if c.fw_goods:  # no fight reads an implant's upgrade
+				return {}
 			var held: Array = []
 			for k in c.imps:
 				if not c.imp_up.has(k):
@@ -1598,6 +1677,8 @@ func _nr_entry(pool: String) -> Dictionary:
 			var items: Array = []
 			for it in sc.reward_upgrades:
 				var item: String = String(it)
+				if old_raid_out and WS_OLD_RAID.has(item):
+					continue
 				if item == "slot":
 					for o in c.crew:
 						var arg: String = "slot:%d" % o.id
@@ -1824,6 +1905,8 @@ func digest() -> Dictionary:
 	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
 		out["cell"] = cell.digest()
 		out["levels"] = c.levels
+	if old_raid_out:
+		out["raid_up"] = [Array(c.raid_b.upgrades), c.raid_wins.owed, Array(c.raid_wins.offer), c.raid_wins.dealt] if c.raid_wins != null else []
 	if not c.boss_retry.is_empty():  # SY34: absent until the first boss loss (every golden reads boss1Camp 0)
 		var br: Dictionary = c.boss_retry.duplicate()
 		out["boss_retry"] = br

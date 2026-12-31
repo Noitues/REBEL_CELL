@@ -225,7 +225,7 @@ func test_from_the_fallen_hq_to_the_case_file() -> void:
 	assert_false(file.file.new_campaign_button.disabled)
 	assert_signal_not_emitted(_round, "free")
 	assert_null(_round.find_child("HqLost", false, false))
-	assert_eq(WorldPanels.place().mode, &"city", "PAUSE, HQ and CREW are within reach over the file")
+	assert_eq(WorldPanels.place().mode, &"over", "only PAUSE is within reach over the file: the campaign is over")
 	WorldPanels.left(file)
 	assert_null(WorldPanels.place(), "and go with it: the title has none")
 

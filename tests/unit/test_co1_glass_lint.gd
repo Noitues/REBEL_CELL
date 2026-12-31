@@ -15,7 +15,7 @@ const LOOK_WORDS: Array[String] = ["style_chip", "add_theme_stylebox_override", 
 	"_kit_chip", "_style_key", "_undo_style", "_row_look", "StyleBoxEmpty", "_pick_button", "_look(", "BuyButton", "_style_tile",
 	"TideFx.style_", "ChoiceSticker.theme_for"]  # ChoiceSticker.theme_for: the kit sticker theme (all-empty boxes, the plate drawn by ChoiceSticker)
 ## file -> reason: its buttons are never drawn (an invisible seam for tests and bots).
-const NEVER_DRAWN := {"scripts/ui/raid/b_raid_shelf.gd": "the placed pieces' hold / LIFT seam is `visible = false`"}
+const NEVER_DRAWN := {}
 const BUTTON_NEW := "(?<![A-Za-z])Button\\.new\\("
 ## file -> reason: a corner radius that is not glass.
 const ALLOWED := {

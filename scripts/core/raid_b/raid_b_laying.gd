@@ -37,6 +37,38 @@ static func kit_at(s: RaidBState, n: int, kind: String) -> int:
 	return v
 
 
+## The corners that take a new trap of each kind now, where that is not the same for all: {kind: corners}. In the last raid every place has its own traps, and the
+## RADIO MAST gives any kind for the DMZ, whatever is in hand. Else empty.
+static func corners_by_kind(s: RaidBState) -> Dictionary:
+	var out := {}
+	if s.phase != Phase.PLAN and s.phase != Phase.RUN or not s.is_last() and s.radio < 1:
+		return out
+	for kind in RaidBState.TRAPS:
+		out[kind] = range(s.map.zone.size()).filter(func(n: int) -> bool: return RaidBTraps.at(s, n) == null and no_new_trap(s, n, kind) == "")
+	return out
+
+
+## Why no trap of this kind can be laid on the empty corner `n` now, or "".
+static func no_new_trap(s: RaidBState, n: int, kind: String) -> String:
+	var run := s.phase == Phase.RUN
+	if run and s.live_trap and not s.has_upgrade("MINUTE") and not _is_quick(s, n, kind) and s.live_hand < 1:
+		return RaidBPlacing.THEY_WALK
+	var free := _from_mast(s, n, kind)
+	if s.hand_traps < 1 and not free:
+		return "You held no trap back when you planned: only those you did not lay then can go up now." if run else "No trap left to set. Click a new one to take it back."
+	var no := no_trap(s, n, kind)
+	if no != "":
+		return no
+	if not s.kit.has(kind):
+		return "Pick a trap first."
+	return _no_kit(s, n, kind) if kit_at(s, n, kind) < 1 and not free else ""
+
+
+## QUICK DRAW: every JAM held back.
+static func _is_quick(s: RaidBState, n: int, kind: String) -> bool:
+	return kind == "JAM" and RaidBTalents.at(s, "QUICK", n)
+
+
 ## A trap of this kind on corner `n`: while we plan, or once a round one held back. Again on a new one: takes it back (planning only).
 static func trap(s: RaidBState, n: int, kind: String) -> String:
 	var run := s.phase == Phase.RUN
@@ -45,22 +77,13 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 	var old := RaidBTraps.at(s, n)
 	if old != null:
 		return _take_back(s, old)
-	# QUICK DRAW: every JAM held back; FOREMAN: the trap that came back
-	var quick := kind == "JAM" and RaidBTalents.at(s, "QUICK", n)
-	if run and s.live_trap and not s.has_upgrade("MINUTE") and not quick and s.live_hand < 1:
-		return RaidBPlacing.THEY_WALK
-	# the RADIO MAST gives any kind the crew brings, in the DMZ
-	var out := n >= 0 and n < s.map.zone.size() and s.map.zone[n] != RaidBHold.YOURS
-	var free: bool = s.radio > 0 and out and s.map.zone[n] == RaidBHold.DMZ and (s.kit.get(kind, 0) > 0 or RaidBCrew.kinds(s).has(kind))
-	if s.hand_traps < 1 and not free:
-		return "You held no trap back when you planned: only those you did not lay then can go up now." if run else "No trap left to set. Click a new one to take it back."
-	var no := no_trap(s, n, kind)
+	var no := no_new_trap(s, n, kind)
 	if no != "":
 		return no
-	if not s.kit.has(kind):
-		return "Pick a trap first."
-	if kit_at(s, n, kind) < 1 and not free:
-		return _no_kit(s, n, kind)
+	# FOREMAN: the trap that came back
+	var quick := _is_quick(s, n, kind)
+	var out := s.map.zone[n] != RaidBHold.YOURS
+	var free := _from_mast(s, n, kind)
 	if run:
 		if s.live_trap and quick:
 			RaidBTalents.note(s, "QUICK", "one more goes up", n)
@@ -361,6 +384,11 @@ static func _add_own(s: RaidBState, i: int, kind: String, n: int) -> void:
 	own[i] = own[i].duplicate()
 	own[i][kind] += n
 	s.own = own
+
+
+## Whether the RADIO MAST gives a trap of this kind for corner `n`: any kind the crew brings, in the DMZ.
+static func _from_mast(s: RaidBState, n: int, kind: String) -> bool:
+	return s.radio > 0 and n >= 0 and n < s.map.zone.size() and s.map.zone[n] == RaidBHold.DMZ and (s.kit.get(kind, 0) > 0 or RaidBCrew.kinds(s).has(kind))
 
 
 ## Why no trap of this kind is left for corner `n`: in the last raid whose streets these are.

@@ -63,7 +63,7 @@ func _win() -> void:
 func _told() -> void:
 	_page().round.view.end_motion()
 	for i in 600:
-		if _page().sign_of(&"network") != null or _page().sign_of(&"back") != null:
+		if _page().sign_of(&"hq") != null or _page().sign_of(&"back") != null:
 			return
 		await get_tree().process_frame
 
@@ -95,7 +95,7 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	var won := CityCampaign.place_of(String(_game.gs.c.adv["site"])).x
 	assert_true(won in _page().round.view.model.ours)
 	assert_true(_page().asking(), "the city waits for the answer")
-	assert_null(_page().sign_of(&"network"))
+	assert_null(_page().sign_of(&"hq"))
 	assert_not_null(_page().sign_of(&"back"))
 	var out := _page().facts.lost_by_moving()
 	assert_gt(out.size(), 0, "who moves in starts from there")
@@ -108,7 +108,7 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page().asking())
 	assert_eq(CityCampaign.post_of(_game.gs.c.station_of(_game.gs.c.crew[0].id)), won)
-	assert_not_null(_page().sign_of(&"network"))
+	assert_not_null(_page().sign_of(&"hq"))
 	var model := _page().round.view.model
 	for place in out:
 		assert_false(place in model.places())
@@ -116,6 +116,14 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
+	var hand := _page().round.view.hand
+	assert_ne(hand.photos[0].post, "", "with its sign on their photo")
+	hand.model.crew[0]["lost"] = true
+	hand.arrange()
+	assert_false(hand.pins[0].visible, "who is down has no post")
+	assert_eq(hand.photos[0].post, "")
+	hand.model.crew[0]["lost"] = false
+	hand.arrange()
 	assert_gt(_page().round.view.model.places().size(), 0)
 	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
 	assert_true(_page().round.view.hand.photos.size() > 0)
@@ -158,11 +166,10 @@ func test_the_tabs_wait_for_the_news() -> void:
 	assert_eq(WorldPanels.place().node, _game)
 
 
-func test_network_is_the_ports_own_map_and_back() -> void:
-	_page().sign_of(&"network").pressed.emit()
-	assert_true(_shows(BCampaignState.SCREEN_MAP))
-	_game._to_city.pressed.emit()
-	assert_not_null(_page())
+func test_nothing_leads_from_the_city_to_the_old_map() -> void:
+	assert_null(_page().sign_of(&"network"))
+	for word in _page().find_children("*", "RaidSticker", true, false):
+		assert_ne((word as RaidSticker).text, "NETWORK")
 
 
 func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
@@ -176,12 +183,19 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	var way: PackedVector2Array = _page().round.view.model.raid["way"]
 	assert_gt(way.size(), 2, "the map shows the way they really take")
 	var page := _page()
+	assert_true(WorldPanels.place().hq.is_valid(), "HQ is the table before it")
 	page.sign_of(&"raid").pressed.emit()
 	assert_true(page.holds(), "the raid has the city")
+	assert_false(WorldPanels.place().hq.is_valid(), "no table and no MARKET over a raid")
+	page.round.view.waiting_pressed.emit(CityViewModel.HOME)
+	page.round.view.market_pressed.emit()
+	assert_null(_game.overlay, "not from the map either")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
 	assert_eq(page.round.view.model.raid["way"], way, "the same one as before DEFEND")
+	assert_true(page.raid.trip.coming.hand.said, "the city has said it: its line goes solid, no other is drawn")
+	assert_eq(page.raid.trip.coming.hand._lines[0].at(0.0), RaidLine.even(way), "and lies in the streets from the start")
 	raid.trip.coming.to_the_posts.emit()
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)
@@ -198,9 +212,10 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_true(await BoundedWait.until(get_tree(), over, 120.0), "the city is the player's again")
 	assert_false(page.holds())
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_MAP, "and the raid is over for the rules")
+	assert_true(WorldPanels.place().hq.is_valid(), "the table is there again")
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
 	assert_eq(page.facts.model.raid, {}, "none waits")
-	assert_not_null(page.sign_of(&"network"))
+	assert_not_null(page.sign_of(&"hq"))
 
 
 func test_no_level_sign_stays_over_a_raid() -> void:
@@ -208,7 +223,7 @@ func test_no_level_sign_stays_over_a_raid() -> void:
 	_game.gs.maybe_raid()
 	_game.refresh()
 	var look := _page().round.view.look
-	assert_almost_eq(_page().sign_of(&"network").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
+	assert_almost_eq(_page().sign_of(&"raid").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
 	assert_true(_page().round.view.signs.visible)
 	await wait_until(func() -> bool: return _page().raid != null and _page().raid.waits != null, 20.0)
 	_page().play_raid()
@@ -297,6 +312,16 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_true(view.choice.market)
 	assert_eq(view.model.goods.size(), 1 + RaidBData.TRAPS.size())
+	view.hand.hot = 0
+	pile._explain()
+	assert_eq([pile.tip.title, pile.tip.visible], ["ROADBLOCK", true], "what it does is told before it is paid for")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not _page().raid.trap_words().is_empty(), 60.0), "their streets are found")
+	view.hand.hot = 1
+	pile._explain()
+	assert_eq(pile.tip._words, _page().raid.trap_words()["JAM"], "in the raid's own words")
+	view.hand.hot = -1
+	pile._explain()
+	assert_false(pile.tip.visible)
 	var cost := RaidBBag.price(g, RaidBShop.ROADBLOCK)
 	view._buy(0)
 	assert_eq(RaidBBag.count(g, RaidBShop.ROADBLOCK), 1)
