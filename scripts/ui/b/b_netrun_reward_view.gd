@@ -413,12 +413,6 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 	return h
 
 
-## The taped piece of offer `i` on the sheet; null: it is not there.
-func piece_of(i: int) -> Control:
-	var row := find_child("Offer_%d" % i, true, false)
-	return row.get_child(0) as Control if row != null else null
-
-
 ## The two jobs of `o` on the paper of their offer, and, where nobody of ours does one of them, that in pen with an arrow to it.
 func _jobs_of(row: Control, o: BOperativeState, x: float) -> void:
 	var lack := ""
@@ -445,6 +439,12 @@ func _jobs_of(row: Control, o: BOperativeState, x: float) -> void:
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arrow.draw.connect(func() -> void: NotebookInk.arrow(arrow, from, tip, LACK_BOW, NotebookPieces.PEN, NotebookLook.shared().mark_px, 7.0))
 	row.add_child(arrow)
+
+
+## The taped piece of offer `i` on the sheet; null: it is not there.
+func piece_of(i: int) -> Control:
+	var row := find_child("Offer_%d" % i, true, false)
+	return row.get_child(0) as Control if row != null else null
 
 
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).
