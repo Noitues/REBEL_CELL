@@ -43,11 +43,8 @@ const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
-## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
-const WORKSHOP_PATHS: Dictionary = {
-	"talents": "res://scripts/ui/b_hq/b_talents_screen.gd",
-	"dossier": "res://scripts/ui/b_hq/b_dossier_screen.gd",
-}
+## The ARCHIVE as a screen of its own.
+const DOSSIER_PATH := "res://scripts/ui/b_hq/b_dossier_screen.gd"
 
 
 ## PERF4: the script of session screen `screen` (the pending page for a screen with none).
@@ -92,8 +89,7 @@ func _warm_screens() -> void:
 	for p: String in VIEW_PATHS.values():
 		if not paths.has(p):
 			paths.append(p)
-	for p: String in WORKSHOP_PATHS.values():
-		paths.append(p)
+	paths.append(DOSSIER_PATH)
 	for p: String in paths:
 		if not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_request(p)
@@ -1114,8 +1110,7 @@ func open_market() -> void:
 		overlay.call("to_market")  # by name: this script is loaded before the screens' looks are
 
 
-## SC1: opens one of the HQ workshop screens (BWorkshopScreen.TAB_TALENTS / TAB_DOSSIER; TAB_WEAPONS = the ARMORY of HQ) over the
-## shown screen (the map: its CREW / MARKET doors). Its moves go through the session and come back to it as
+## SC1: opens the ARCHIVE over the shown screen; for BWorkshopScreen.TAB_WEAPONS the ARMORY of HQ. Its moves go through the session and come back to it as
 ## `show_result`; a sibling tab opens that screen, the DEFENSE door the HQ upgrades (`open_hq`), ESC closes; a move that
 ## leaves the screen (a raid called, say) closes it.
 func open_workshop(tab: String) -> void:
@@ -1125,7 +1120,7 @@ func open_workshop(tab: String) -> void:
 		open_market()
 		return
 	_close_overlay()
-	var sc: Script = _res(String(WORKSHOP_PATHS.get(tab, WORKSHOP_PATHS[BWorkshopScreen.TAB_DOSSIER]))) as Script
+	var sc: Script = _res(DOSSIER_PATH) as Script
 	var ws: BWorkshopScreen = sc.new()
 	ws.name = "WorkshopOverlay"
 	_open_overlay(ws)

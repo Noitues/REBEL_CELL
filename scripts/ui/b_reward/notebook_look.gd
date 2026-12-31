@@ -357,6 +357,16 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var post_it_tilt_deg: float = 2.2
 @export var trace_px: float = 2.6
 @export var trace_glow_px: float = 7.0
+## The pencil in the empty places of a talent wheel: how dark a stencil and a word are, the letters, and in the kit's px how much room the
+## middle and a large place give, what share of it one of several takes there, how far out the choice mark stands.
+@export_range(0.0, 1.0) var pencil := 0.3
+@export_range(0.0, 1.0) var pencil_word := 0.5
+@export var pencil_px := 20
+@export var pencil_middle := 96.0
+@export var pencil_large := 88.0
+@export_range(0.0, 1.0) var pencil_share_middle := 0.44
+@export_range(0.0, 1.0) var pencil_share_large := 0.62
+@export var pencil_mark_out := 50.0
 
 static var _shared: NotebookLook = null
 

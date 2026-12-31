@@ -1,8 +1,5 @@
 extends Node
-## SC1 capture pack: the HQ workshop screens (Recruit, Weapons + roster, Talents + dossier) and the map's STAY / GO
-## advance stickers in their main states (B-107 plates' States lists), on golden seed 2 sessions replayed headless and
-## shown in BGame. The states that need a value the golden does not reach (no credits, no offer) set it on the shown
-## session (a capture tool, never game code). Windowed only, through
+## SC1 capture: the map's STAY / GO advance stickers, on the golden seed 2 session replayed headless and shown in BGame. Windowed only, through
 ## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_sc1_capture.tscn -- --out=<dir>`.
 
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
@@ -65,35 +62,8 @@ func _at(m: String, nth: int = 0) -> int:
 
 
 func _run() -> void:
-	var g: BCampaignSession = Golden.replay(FILE, [], _at("recruit:"))["session"]
-	await _show(g)
-	# Talents: on the map (the dossier, no pick waiting or a pick waiting greyed), then at an aftermath with a pick
-	g = Golden.replay(FILE, [], _at("recruit:", 1))["session"]
-	await _show(g)
-	game.open_workshop(BWorkshopScreen.TAB_TALENTS)
-	await _shot("07_talents_map")
-	for rec in Golden.raids_of(FILE):
-		# SC3b: the golden's raid records changed shape in SY6 (v47 stops); skip a record without its aftermath index
-		if not (rec.get("after") is Dictionary) or not (rec["after"] as Dictionary).has("at"):
-			continue
-		var g2: BCampaignSession = Golden.replay(FILE, [], int(rec["after"]["at"]) + 1)["session"]
-		var who: BOperativeState = null
-		for o in g2.c.crew:
-			if not o.offers.is_empty():
-				who = o
-				break
-		if who == null or g2.c.screen != BCampaignState.SCREEN_AFTER:
-			continue
-		game.gs = g2
-		game.refresh()
-		await _frames(30)
-		game.open_workshop(BWorkshopScreen.TAB_TALENTS)
-		(game.overlay as BTalentsScreen).select_move("talent:%d@1" % who.id)
-		await _shot("08_talents_pick_waiting")
-		break
 	# Advance: STAY / GO on the map after a won netrun
-	game._close_overlay()
-	g = Golden.replay(FILE, [], _at("advance:yes", 1))["session"]
+	var g: BCampaignSession = Golden.replay(FILE, [], _at("advance:yes", 1))["session"]
 	await _show(g)
 	await _shot("09_advance_stay_go")
 	get_tree().quit()

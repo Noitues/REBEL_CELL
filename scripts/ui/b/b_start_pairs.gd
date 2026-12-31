@@ -19,6 +19,10 @@ const START_PX := 26.0
 const TILTS: Array[float] = [-1.4, 0.9, -0.6, 1.2]
 const PICKED_SCALE := 1.04
 const SHADOW_A := 0.28
+## START lies on a strip of paper of its own, beside what is still to do.
+const STRIP := Vector2(420.0, 82.0)
+const START_W := 168.0
+const STRIP_PX := 22
 
 var gs: BCampaignSession = null
 
@@ -50,8 +54,22 @@ func setup(p_gs: BCampaignSession) -> BStartPairs:
 	start.set_meta("move", "start")
 	start.disabled = c.pick.size() != gs.pick_n()
 	start.pressed.connect(func() -> void: intent.emit("start"))
-	add_child(start)
-	start.position = Vector2(CENTER_X - start.size.x * 0.5, 58.0 + SHEET.y + 36.0)
+	var strip := Control.new()
+	strip.name = "StartStrip"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.position = Vector2(CENTER_X - STRIP.x * 0.5, 58.0 + SHEET.y + 30.0)
+	strip.rotation_degrees = TILTS[2]
+	strip.draw.connect(func() -> void:
+		strip.draw_rect(Rect2(Vector2(4.0, 6.0), STRIP), Color(Palette.SHADOW, SHADOW_A))
+		strip.draw_rect(Rect2(Vector2.ZERO, STRIP), Palette.PAPER))
+	add_child(strip)
+	var who := c.cand.filter(func(o: BOperativeState) -> bool: return c.pick.has(o.cls)).map(func(o: BOperativeState) -> String: return o.cs.to_upper())
+	var note := NotebookPieces.pen("PICK SOMEBODY FIRST" if start.disabled else " + ".join(who), STRIP_PX, STRIP.x - START_W - 34.0)
+	note.name = "StartNote"
+	note.position = Vector2(20.0, (STRIP.y - note.size.y) * 0.5)
+	strip.add_child(note)
+	BVerb.seat(start, Vector2(STRIP.x - START_W - 8.0, 10.0), Vector2(START_W, STRIP.y - 20.0))
+	strip.add_child(start)
 	return self
 
 

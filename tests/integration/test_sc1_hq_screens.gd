@@ -1,9 +1,6 @@
 extends GutTest
-## SC1 flow test (CP-001.1: one flow test per screen): the three HQ workshop screens (Recruit, Weapons + roster, Talents
-## + dossier) and the map's STAY / GO advance stickers, driven through BGame and the on-screen controls on seeded
-## Campaign B sessions. Each screen opens from its map door, shows its states, sends only the rules' moves, greys a
-## refused primary with the rules' reason before the press (preview == result: the refusal sent anyway comes back with
-## the same code), fits 1280 x 720 at text 1.0, and closes with ESC.
+## SC1 flow test (CP-001.1: one flow test per screen): the HQ's doors, the archive and the map's STAY / GO advance stickers, driven through BGame and the on-screen controls on seeded
+## Campaign B sessions.
 
 const SCENE := "res://scenes/b/b_game.tscn"
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
@@ -37,23 +34,6 @@ func _use(g: BCampaignSession) -> void:
 	game.refresh()
 
 
-## The sticker that sends `m` now (null when the screen shows none).
-func _sticker(s: BWorkshopScreen, m: String) -> Button:
-	var b: Variant = s.buttons.get(m)
-	return b as Button if b is Button and is_instance_valid(b) else null
-
-
-## Preview == result: the refused sticker's rule code is the code the session answers when the move is sent anyway.
-func _refused_like_preview(s: BWorkshopScreen, m: String, why: Dictionary) -> void:
-	var b: Button = _sticker(s, m)
-	assert_not_null(b, "a control for %s" % m)
-	assert_true(b.disabled, "%s greys before the press" % m)
-	var r: Dictionary = game.apply_intent(m)
-	assert_false(bool(r["ok"]), "%s is refused" % m)
-	assert_eq(String(r.get("why", "")), String(why.get("why", "")), "%s: preview %s, result %s" % [m, why, r])
-	assert_eq(String(r.get("rule", "")), String(why.get("rule", "")), "%s: the same rule" % m)
-
-
 func _inside(c: Control, what: String) -> void:
 	assert_true(VIEW.encloses(c.get_global_rect()), "%s inside 1280 x 720: %s" % [what, str(c.get_global_rect())])
 
@@ -71,75 +51,6 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 	assert_null(game.overlay.find_child("EmptyStamp", true, false), "no NO OFFER stamp anywhere")
 	(game.overlay as BWorkshopScreen).tab_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 	assert_true(game.overlay is HqTable, "MARKET leads to the ARMORY of HQ")
-
-
-func test_talents_dossier_and_a_pick_at_the_aftermath() -> void:
-	_map_game(4)
-	var g0: BCampaignSession = game.gs
-	game.open_workshop(BWorkshopScreen.TAB_TALENTS)
-	var s := game.overlay as BTalentsScreen
-	assert_not_null(s, "the Talents screen")
-	var o0: BOperativeState = s.shown_op()
-	assert_eq(s.find_child("LevelUp", true, false) != null, not o0.offers.is_empty(), "LEVEL UP shows only with a pick waiting")
-	var expect: int = 0
-	for k in g0.RK.talents:
-		var td: BTalentData = g0.RK.talents[k]
-		if td.class_id == "" or td.class_id.to_upper() == o0.cls.to_upper():
-			expect += 1
-	var shown: int = 0
-	for n in s.find_child("Dossier", true, false).get_children():
-		if String(n.name).begins_with("Entry_"):
-			shown += 1
-	assert_eq(shown, expect, "the dossier lists every talent the operative could get")
-	# a pick waiting at a raid's aftermath (golden seed 2)
-	var found: bool = false
-	for rec in Golden.raids_of(FILE):
-		if not rec.has("after"):
-			continue  # v47: a raid record that ends without an aftermath (the route fell)
-		var rp: Dictionary = Golden.replay(FILE, [], int(rec["after"]["at"]) + 1)
-		var g: BCampaignSession = rp["session"]
-		if g.c.screen != BCampaignState.SCREEN_AFTER:
-			continue
-		for o in g.c.crew:
-			if o.offers.is_empty():
-				continue
-			_use(g)
-			game.open_workshop(BWorkshopScreen.TAB_TALENTS)
-			s = game.overlay as BTalentsScreen
-			var m: String = "talent:%d@0" % o.id
-			assert_true(s.select_move(m), "the offer is picked")
-			assert_not_null(s.find_child("LevelUp", true, false), "LEVEL UP: PICK 1")
-			var b: Button = _sticker(s, m)
-			assert_not_null(b, "TAKE")
-			assert_false(b.disabled, "TAKE is live at the aftermath")
-			await get_tree().process_frame
-			_inside(b, "TAKE")
-			var t0: int = o.tal.size() + o.traits.size()
-			b.pressed.emit()
-			assert_gt(o.tal.size() + o.traits.size(), t0, "the operative gains the talent")
-			found = true
-			break
-		if found:
-			break
-	if not found:
-		pending("no golden aftermath of %s leaves a talent offer" % FILE)
-
-
-func test_take_on_the_map_says_aftermath() -> void:
-	_map_game(4)
-	var o: BOperativeState = game.gs.c.crew[0]
-	o.offers = [[{"k": String(game.gs.RK.talents.keys()[0])}]]
-	game.open_workshop(BWorkshopScreen.TAB_TALENTS)
-	var s := game.overlay as BTalentsScreen
-	assert_true(s.select_move("talent:%d@0" % o.id))
-	var b: Button = _sticker(s, "talent:%d@0" % o.id)
-	assert_not_null(b, "TAKE drawn with a pick waiting")
-	assert_true(b.disabled, "TAKE greys on the map")
-	var why: Label = s.find_child("Why_" + b.name, true, false)
-	assert_not_null(why, "the reason under it")
-	assert_true(why.text.contains("aftermath"), "the reason in words: %s" % why.text)
-	var r: Dictionary = game.apply_intent("talent:%d@0" % o.id)
-	assert_false(bool(r["ok"]), "the rules refuse it on the map too")
 
 
 func _advance_session() -> BCampaignSession:

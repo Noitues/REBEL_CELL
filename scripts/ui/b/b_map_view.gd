@@ -11,8 +11,8 @@ extends BView
 ## (`g.city.route_polyline(path)`) as a line on the city. Golden mode (no city): the site grid as a diagram.
 
 ## SC1 (B-107): the doors of the map page (CREW / MARKET / DEFENSE) open the HQ screens over the map; recruit, the city
-## armory, the city merges and talents live on those screens (BTalentsScreen), the HQ
-## upgrades behind DEFENSE (HqTable). After a won netrun the advance choice is two stickers on the map: STAY over the
+## armory, the city merges and talents live there, the HQ
+## upgrades behind DEFENSE too (HqTable). After a won netrun the advance choice is two stickers on the map: STAY over the
 ## operative's station, GO over the site just taken (keys S / G); GO alone is left out when the rules would refuse it.
 
 ## The player asked for the HQ upgrades (the DEFENSE door; BGame opens HqTable over the map; not a move).
