@@ -20,7 +20,7 @@
 
 **Checked on exactly this commit:** 748 tests in 75 scripts, 0 failing, 8 pending. Schema smoke and content validation pass, with the same 9 script errors about the autoload Fx as before.
 A first, wider run (the whole fast tier in 4 processes, because the hub touched the sticker class) was killed for lack of memory at about 5 GB a process, so **the fast tier as a whole has not been run**. Four scripts measured alone take the same memory before and after my work, e.g. `test_world_route` 1.00 GB both; `test_city_open_underground` takes 2.15 GB by itself, both.
-A frame at 1280x720 on this machine's software renderer, old and new in turn, twice each: 902 and 806 ms before, 923 and 935 after; the other view 962 and 918 before, 933 and 936 after. That is about 1 to 9 % and inside what the same version differs from run to run; only a real card can say more.
+A frame at 1280x720 on this machine's software renderer, old and new in turn, twice each: 902 and 806 ms before, 923 and 935 after; the other view 962 and 918 before, 933 and 936 after. On average the first view is 9 % slower and the second 1 % faster. The old version alone differs by 12 % from run to run in the first view, so this does not settle it; only a real card can.
 **Not checked:** a real graphics card, a lost fight, an event that turns into a fight.
 
 **To world**
