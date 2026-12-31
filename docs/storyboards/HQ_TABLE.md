@@ -51,6 +51,12 @@ The desk is baked once into a picture when HQ opens: drawn live it is several hu
 
 Six are the kit's, LEAK is the drop alone (DV8), five are new: beacon, parachute crate, closed case, long bench, house with a keyhole. Source: `port_panels/doctrine_stencils.gd.txt`.
 
+## As built
+Steps 1 and 2 stand (`scripts/ui/hq_table/`, `HqTable`; test `test_hq_table.gd`), not mounted in the game until step 5. Film: `tools/hq_table/hq_table_lab.tscn -- --book=0..3 [--stay]`.
+- The twelve wedges are pictures, painted once with the fight's own paper and spray: `tools/hq_table/bake_wedges.gd`.
+- The painted wheel has 8 places, the rules' `/root` 20 wedges. Each place stands for one wedge, those with a doctrine and then the lowest free ones, in the rules' order. Where two places do not touch in the rules, and so make no combo, the chalk line between them is thick.
+- For the answer group `HqTable` has the same calls as `BHqScreen`: `root_rect`, `wedge_middle`, `wedge_outline`, `root_picture`, `root_visible`, `picked`, `closed`.
+
 ## Ruled on 31 Dec
 The wheel shows the doctrine places; health is the strip HQ 20/20 plus cracks in the paint. The port's numbers stay as they are.
 

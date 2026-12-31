@@ -3,6 +3,9 @@ extends Resource
 ## Look of HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md). Pixels are those of a 1280 x 720 screen, turns are degrees. The four
 ## books stand in one order everywhere: /root, ROSTER, ARCHIVE, WAR CHEST.
 
+## The screen the numbers are for.
+@export var area := Vector2(1280, 720)
+
 @export_group("Books")
 @export var titles := PackedStringArray(["/root", "ROSTER", "ARCHIVE", "WAR CHEST"])
 ## Where the middle of each closed book lies, how far it is turned and how large it is.
@@ -27,12 +30,49 @@ extends Resource
 @export_range(0.0, 0.5) var wheel_radius := 0.44
 @export_range(0.0, 1.0) var hub := 0.37
 @export var hub_px := 21
+## The hub radius `hub_px` is meant for: the letters grow with the wheel.
+@export var hub_at := 45.0
 ## The stencil on a wedge: its size and how far out it sits (shares of the radius).
 @export_range(0.0, 1.0) var stencil := 0.33
 @export_range(0.0, 1.0) var stencil_out := 0.69
+## The paint of each doctrine: six colours, two doctrines each, the stencil tells them apart.
+@export var paint_of := {"discipline": "blue", "ghost": "violet", "hardline": "amber", "leak": "teal", "open_source": "lime", "scorched": "orange",
+	"entrench": "blue", "early_warning": "violet", "supply_lines": "amber", "black_budget": "teal", "deep_bench": "lime", "safehouse": "orange"}
+## How many places the painted wheel has.
+@export var wheel_places := 8
+## The painted wedges (tools/hq_table/bake_wedges.gd): where the wheel's middle lies in each picture, and the wheel's radius there.
+@export var wedge_middle := Vector2(170, 420)
+@export var wedge_radius := 372.0
+@export var wheel_ink := Color(0.03, 0.03, 0.05)
+@export var wheel_paper := Color(0.93, 0.92, 0.88)
+## The chalk between two places; it is thick where the two do not touch on the rules' wheel.
+@export var wheel_line := Color(0.93, 0.92, 0.88, 0.5)
+@export var wheel_marble := Color(0.62, 0.62, 0.66)
+## What is left of the light on a cracked wedge: its doctrine is off until it is mended.
+@export_range(0.0, 1.0) var cracked_light := 0.45
 ## REPAIR: its size, and how far its middle lies from the cover's lower right corner.
 @export var repair := Vector2(112, 38)
 @export var repair_in := Vector2(62, 27)
+
+@export_group("Open /root")
+## The open wheel's radius and its middle on the left page (shares of the page's width and height).
+@export_range(0.0, 0.5) var open_wheel := 0.45
+@export_range(0.0, 1.0) var open_wheel_down := 0.44
+## REPAIR on the open page: its middle down the page, and where the price stands from there.
+@export_range(0.0, 1.0) var open_repair_down := 0.9
+@export var price_from := Vector2(84, 0)
+## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
+@export var rows_at := Vector2(34, 92)
+@export var row_offer := 158.0
+@export var row_ours := 84.0
+@export var piece := Vector2(140, 140)
+@export var piece_ours := Vector2(72, 72)
+@export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
+@export var words_gap := 18.0
+@export var name_px := 22
+@export var rule_px := 16
+@export var head_px := 26
+@export var head_at := Vector2(34, 30)
 
 @export_group("Desk")
 ## Ruled 1 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
@@ -45,12 +85,21 @@ extends Resource
 ## The light on the desk and the other books while one is open.
 @export_range(0.0, 1.0) var desk_open := 0.3
 
+@export var desk_boards := PackedColorArray([Color("231e28"), Color("2b2430")])
+@export var desk_gap := Color("17141c")
+@export var desk_near_white := Color(0.93, 0.92, 0.9)
+@export var pen := Color(0.92, 0.9, 0.84, 0.85)
+@export var pen_px := 4.0
+
 @export_group("Strips")
 ## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
 @export var strip_high := 38.0
 @export var strip_px := 24
+@export var strip_tape := Color("16161a")
+@export var strip_edge := Color(0.914, 0.902, 0.863, 0.75)
+@export var strip_ink := Color("f2efe6")
 @export var strip_turns := PackedFloat32Array([-1.0, 0.8, -0.6, 1.0])
 
 @export_group("Picking up")

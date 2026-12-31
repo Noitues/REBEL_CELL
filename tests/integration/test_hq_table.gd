@@ -1,0 +1,150 @@
+extends GutTest
+## HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): one flow from the four closed books through each of them and back.
+
+var table: HqTable
+var g: BCampaignSession
+
+
+func before_each() -> void:
+	g = BCampaignSession.new_campaign(2)
+	for i in 2:
+		g.move("op:" + g.cr.op_classes[i])
+	g.move("start")
+	table = HqTable.new()
+	var over := CanvasLayer.new()  # above the test runner's own window
+	over.layer = 200
+	add_child_autofree(over)
+	over.add_child(table)
+	table.setup(g)
+	table.intent.connect(func(m: String) -> void: table.show_result(m, g.move(m)))
+	await wait_process_frames(2)
+
+
+func after_each() -> void:
+	BView.free_buried()
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = down
+		get_viewport().push_input(e, true)
+
+
+func _click(at: Vector2) -> void:
+	var to := InputEventMouseMotion.new()
+	to.position = at
+	to.global_position = at
+	get_viewport().push_input(to, true)
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = at
+		e.global_position = at
+		e.pressed = down
+		get_viewport().push_input(e, true)
+
+
+func _settled() -> void:
+	await wait_process_frames(3)
+	table.finish()
+	await wait_process_frames(3)
+
+
+func test_each_book_opens_and_goes_back() -> void:
+	var lay := {}
+	for b in table.books:
+		lay[b] = [b.position, b.rotation_degrees, b.get_index()]
+	for i in 4:
+		if i % 2 == 0:
+			table.books[i].grab_focus()
+			_key(KEY_ENTER)
+		else:
+			_click(table.books[i].get_global_transform() * Vector2(150, 70))
+		assert_eq(table.picked_place, i, "%s is taken" % table.books[i].title)
+		assert_false(table.pick((i + 1) % 4), "one at a time")
+		await _settled()
+		assert_eq(table.stage.state, NotebookStage.State.OPEN)
+		assert_true(table.page.is_visible_in_tree())
+		assert_true(Rect2(Vector2.ZERO, HqTable.LOOK.area).encloses(table.page.paper()), "%s: %s" % [table.books[i].title, table.page.paper()])
+		_key(KEY_ESCAPE)
+		await _settled()
+		assert_eq(table.picked_place, -1, "%s is back" % table.books[i].title)
+	for b in table.books:
+		assert_eq([b.position, b.rotation_degrees, b.get_index()], lay[b], "%s lies as it did" % b.title)
+	watch_signals(table)
+	_key(KEY_ESCAPE)
+	assert_signal_emitted(table, "closed")
+
+
+func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
+	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
+	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
+	assert_eq(HqWheel.seats({}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 7] as Array[int])
+	assert_eq(HqWheel.seats({11: "leak", 3: "ghost"}, 8, 20), [0, 1, 2, 3, 4, 5, 6, 11] as Array[int], "a doctrine is never left out")
+	var w := HqWheel.new()
+	autofree(w)
+	w.size = Vector2(300, 300)
+	w.show_state({11: "leak", 3: "ghost"}, [11] as Array[int], [], 20)
+	assert_true(w.touching(0))
+	assert_false(w.touching(6), "6 and 11 lie side by side here, not in the rules")
+	assert_false(w.touching(7), "nor the last and the first")
+	for p in 8:
+		assert_eq(w.place_at(w.size * 0.5 + Vector2.UP.rotated(w.turn_of(p)) * w.radius() * 0.7), p)
+
+
+func test_every_doctrine_has_its_paint_and_stencil() -> void:
+	for id: String in BCellDoctrine.ids():
+		assert_true(HqTable.LOOK.paint_of.has(HqStickerKit.motif_key(id)), id)
+		assert_not_null(HqWheel.paint_of(id), id)
+	var twice := {}
+	for paint: String in HqTable.LOOK.paint_of.values():
+		twice[paint] = int(twice.get(paint, 0)) + 1
+	assert_eq(twice.values(), [2, 2, 2, 2, 2, 2], "six colours, two doctrines each")
+
+
+func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
+	g.c.doc_runs = 5
+	g.c.hq_hp -= 3
+	g.c.credits = 200
+	g.cell_step()
+	table.refresh()
+	assert_eq(g.c.doc_offer.size(), 3, "three wait")
+	table.pick(HqTable.ROOT)
+	await _settled()
+	var page := table.page as HqRootPage
+	assert_eq(page.pieces.size(), 3)
+	watch_signals(table)
+	_click(table.wedge_middle(2))
+	assert_signal_not_emitted(table, "intent", "nothing is picked up yet")
+	var id := g.c.doc_offer[1]
+	var piece := page.pieces[1] as HqPiece
+	var from := piece.get_global_transform() * (piece.size * 0.5)
+	_click(from)
+	assert_eq(page.held, 1)
+	assert_true(Geometry2D.is_point_in_polygon(table.wedge_middle(2), table.wedge_outline(2)))
+	_click(table.wedge_middle(2))
+	assert_eq(g.c.doc.get(2), id, "it lies where it was put")
+	assert_signal_emitted(table, "picked")
+	var said: Array = get_signal_parameters(table, "picked")
+	assert_eq([said[0], said[1]], [1, 2])
+	assert_almost_eq((said[2] as Vector2).distance_to(from), 0.0, 1.0)
+	assert_eq(page.pieces.size(), 0, "no other waits: what the wheel does is written there")
+	assert_eq(page.wheel.doc, g.c.doc)
+	var hp := g.c.hq_hp
+	page.repair.pressed.emit()
+	assert_gt(g.c.hq_hp, hp, "mended")
+	assert_eq(page.wheel.dmg, g.c.root_dmg)
+	assert_eq(table.strips[1].words, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max])
+	g.c.credits = 0
+	table.refresh()
+	assert_true(page.repair.disabled, "no money, no repair")
+
+
+func test_two_of_one_colour_lie_apart() -> void:
+	var a := PackedStringArray(["b_cell_doctrine_ghost", "b_cell_doctrine_early_warning", "b_cell_doctrine_leak"])
+	assert_eq(HqRootPage.apart(a), [0, 2, 1] as Array[int])
+	assert_eq(HqRootPage.apart(PackedStringArray([a[2], a[0], a[1]])), [1, 0, 2] as Array[int])
+	assert_eq(HqRootPage.apart(PackedStringArray([a[0], a[1]])), [0, 1] as Array[int], "it cannot be avoided")
