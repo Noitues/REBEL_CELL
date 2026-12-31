@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: FULL PAGES, AND ONE CAMPAIGN FOR THE WHOLE SHEET, `claude/helper-panels` at a467b5ca5
+Your (4): the critics' 18, 21 and 22; and what "end" passed on from you. On top of 34b2732b1. Pictures: `films/pages_full.jpg` (left as in the sheet, right the other cases), `films/one_campaign.jpg`.
+- **ROSTER (18).** What the cell has DONE lies in it: lime ticket stubs of the places taken, called and signed as on the city, with who took them; one the corporation has back is under a black bar, LOST AGAIN. With people on both pages the newest stubs lie along the foot. While the right page has nobody, it is TAKEN SO FAR: the stubs, dashed places for the next ones, and netruns, raids and hacks kept with pen strokes. Somebody alone has the whole left page, the wheel beside the photo. "AT A3" now reads as the city's name.
+- **DOCTRINE (21).** The doctrines still to win are sketched in pencil, sign and name, the rule under the pointer. What brings the next one stands in two columns with 5/10 instead of "(5 so far)". REPAIR is large, and when it is locked the page says why.
+- **PAUSE (22).** Three even bands on both pages. OPTIONS and CODEX side by side, and at the foot TAKEN SO FAR opposite OUR CELL.
+- **The run's report** names the place as the city does (RAVEN MAST, not SLATE STREET AT NINTH CROSS). `test_prs1_screens` asked for the old name and was changed with it.
+- **One campaign:** panels, raid and end now all show the campaign the bot plays, stopped at four places for the first two. Roster and case file show the same four people. The raid chapter now ends LOST with this campaign; before it was another raid.
+- **Repaired:** `test_old_raid_out` failed at 34b2732b1 through my own small wheels of an earlier commit (WEAPONS / TRAITS had no room for somebody alone); it passes. It also left pages behind at its end, on your batch 28 too: it now frees them as BGame does.
+- **Checked:** 22 scripts that touch these pages, each by itself; at the end 0 failing. The last commit was followed by 8 of them, not all 22. The panels, raid and end chapters ran in the joined game: 10 of 10 pictures. No wide run, no full suite.
+- **Not done / to know:** no new sizes were asked of "hold"; I used the notebook's own (15 to 26 px, stickers 42 and 50 px): if their table says otherwise, both are in the look files. The end chapter was filmed before the last commit, which does not touch it. For the 15 MB limit the clips and stills of HQ, ROSTER and PAUSE from this morning are deleted here.
+
 ## 2026-12-31, finished: TAPE EVERYWHERE, NO BAR OVER THE FIRST OPERATIVE, `claude/helper-panels` at 34b2732b1
 Your (2) and (3), and the two wishes. On top of 1a48fd728 and 83ab90494.
 - **HQ's tags** are pieces of the same torn paper tape with the numbers in our hand; "CREDITS 64" is now "$64" in our lime. **RAID AT 25** stands on the Heat tape itself; when a raid comes, the red words stay under it, by its sticker. **A tab's corner peels** under the pointer. Picture: `films/tape_everywhere.jpg` (the title boxes of the books are empty there only because that picture was taken with half-loaded scripts; the names are unchanged).
