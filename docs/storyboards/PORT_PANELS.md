@@ -63,7 +63,7 @@ This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and s
 
 ## As built (slice 2, 2026-12-31)
 - **CREW** is `PanelRosterPage` round `BRosterBook`, **HQ** is `PanelArchivePage` round `BDossierScreen` at OUR CELL. Both read `PanelPlace.session`; a move goes to `PanelPlace.act`. Without a session (raid board, labs) the old pages stand.
-- `BGame._tell_panels` says the mode at every refresh. `BHudBooks` and `BMenuScreen` are no longer made by the game; their files and tests are still there.
+- `BGame._tell_panels` says the mode at every refresh. `BHudBooks` and `BMenuScreen` are gone, with their tests.
 - Leaving through PAUSE saves first (`PanelPlace.save`); when that fails it says so and asks again, for the title as for the desktop.
 - **Mended:** BENCH and SELL are grey where the campaign refuses them (`crew_why`); who is out reads OUT with the fight's own HP; everybody else on the same scale; Slap Stack only on the map; ENEMIES lists the machines of the four-wedge fight and fills as they are met; a right-click on a wedge of theirs opens its page; looking at a person writes nothing to them; post-it words 15 px (one long name 14 in the ROSTER: Micro-Missile Pod); cream tape; no weapon stickers in the ARCHIVE.
 - **LOST** is a leaf of the ROSTER once somebody is lost: `BArchiveLog.lost` keeps the person, the street and the machine. It is in the save, not in the digest; an old save's replay finds them again.
