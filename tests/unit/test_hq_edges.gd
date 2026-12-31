@@ -228,17 +228,17 @@ func test_the_stamp_covers_no_word_and_only_pause_is_left() -> void:
 		assert_true(f.get_rect().size.x + 30.0 >= stamp.end.x, "it is on the sheet")
 		var words: Array[Node] = e.find_children("*", "VinylSticker", false, false)
 		assert_eq(words.size(), 1 if d.won else 0, "won: one word of ours, lost: none")
-		for w: Control in words:
+		for w: VinylSticker in words:
 			for sheet: Control in e.find_children("*", "LooseSheet", false, false):
-				assert_eq(Geometry2D.intersect_polygons(_outline(sheet), _outline(w)).size(), 0, "it lies on the city, on no paper of theirs")
+				assert_eq(Geometry2D.intersect_polygons(_outline(sheet, Rect2(Vector2.ZERO, sheet.size)), _outline(w, w.body_rect)).size(), 0, "it lies on the city, on no paper of theirs")
 		assert_eq(WorldPanels.layer().tabs.shown, [&"pause"] as Array[StringName])
 		WorldPanels.layer().open(&"crew")
 		assert_false(WorldPanels.layer().standing(), "nobody is left to look at but in the file")
 
 
-## The four corners of `c` as it lies.
-func _outline(c: Control) -> PackedVector2Array:
-	return c.get_transform() * PackedVector2Array([Vector2.ZERO, Vector2(c.size.x, 0), c.size, Vector2(0, c.size.y)])
+## The four corners of `r`, what is drawn of `c`, as it lies.
+func _outline(c: Control, r: Rect2) -> PackedVector2Array:
+	return c.get_transform() * PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
 func test_no_stand_on_a_way_is_under_the_ground_or_in_a_house() -> void:
