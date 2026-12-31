@@ -4,7 +4,7 @@ extends Node3D
 
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ARROWS_OVER := 60.0
-## No more than so many on a way: they say where to, the violet symbols say who.
+## No more than so many on a way: they say where to, the hollow symbols say who.
 const MOST := 6
 const ALL := 1.0e6
 
@@ -71,7 +71,7 @@ func lay(turned: Array) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = ARROW
 	mat.render_priority = RaidBoardProps.ORDER - 1
-	mat.set_shader_parameter(&"tone", look.orders)
+	mat.set_shader_parameter(&"tone", look.enemy)
 	mat.set_shader_parameter(&"over", _arrow_over())
 	mat.set_shader_parameter(&"written", minf(written, ALL))
 	_arrows.material_override = mat

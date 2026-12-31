@@ -195,6 +195,16 @@ func _sent_back(n: int) -> bool:
 	return (_marks.frame()["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["corner"]) == n and not u["out"] and int(u["back"]) > 0)
 
 
+## How far (px) `p` is from the nearest way they still have before them on the map; INF without one.
+func off(p: Vector2) -> float:
+	var out := INF
+	for q in _lines:
+		var px := _pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"])))
+		for i in range(1, px.size()):
+			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, px[i - 1], px[i])))
+	return out
+
+
 func _pixels(way: Array) -> PackedVector2Array:
 	var px := PackedVector2Array()
 	for p in _marks.model.path(way):

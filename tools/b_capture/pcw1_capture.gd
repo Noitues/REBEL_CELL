@@ -77,18 +77,18 @@ func _run() -> void:
 	game._close_overlay()
 	await _frames(10)
 	var bo: BOperativeState = gs.c.crew[gs.c.crew.size() - 1]
-	game.books.open_roster()
+	WorldPanels.layer().open(&"crew")
 	await _frames(60)
-	if game.books.roster != null:
-		game.books.roster.open_op(bo.id)
+	if WorldPanels.layer().page() is PanelRosterPage:
+		(WorldPanels.layer().page() as PanelRosterPage).book.open_op(bo.id)
 	await _shot("roster_bench", 90)
-	game.books.close_now()
+	WorldPanels.layer().close_now()
 	await _frames(10)
-	game.books.open_archive()
+	WorldPanels.layer().open(&"hq")
 	await _frames(60)
-	game.books.dossier.show_section(BDossierScreen.SEC_CELL)
+	(WorldPanels.layer().page() as PanelArchivePage).book.show_section(BDossierScreen.SEC_CELL)
 	await _shot("archive_cell", 60)
-	game.books.close_now()
+	WorldPanels.layer().close_now()
 	print("pcw1_capture: done")
 	get_tree().quit()
 

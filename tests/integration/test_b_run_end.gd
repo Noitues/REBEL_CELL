@@ -83,7 +83,8 @@ func _at_rest() -> void:
 	assert_false(stage.waiting(), "nothing is asked twice")
 	assert_true(stage.verb.visible)
 	assert_false(_game.hud.visible)
-	assert_null(WorldPanels.place(), "no tabs that know nothing of this game")
+	assert_same(WorldPanels.place().node, _game, "PAUSE, HQ and CREW are the game's, over the end too")
+	assert_same(WorldPanels.session(), _game.gs, "and tell of this campaign")
 
 
 ## The city has the screen and has told all.

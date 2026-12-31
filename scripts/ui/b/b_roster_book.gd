@@ -29,8 +29,8 @@ const HEAD_H := 44.0
 ## the circuit's box in the right page, the chip's die.
 const BIG_PHOTO_W := 214.0
 const NOTES_X := 252.0
-const WEAPON_POST := Vector2(112.0, 38.0)
-const WEAPONS_Y := 418.0
+const WEAPON_POST := Vector2(147.0, 86.0)
+const WEAPONS_Y := 396.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
 const CIRCUIT_SIZE := Vector2(490.0, 296.0)
 ## PTT2b: the wheel's top on the right page (under its heading).
@@ -44,7 +44,18 @@ const RULE_PAD := 12.0
 ## The circuit's leaves per group at most (the taken ones first, then the ones open to pick).
 const LEAVES_MAX := 5
 const SCRIM_A := 0.55
+## A lost person's cell (px), and the black bar over their photo: how far it stands out at each side, its height, its place as a share of the width.
+const LOST_CELL_H := 252.0
+const REDACTED_OVER := 5.0
+const REDACTED_H := 22.0
+const REDACTED_AT := 0.5
 
+## Off where the book lies on a page that darkens the screen itself.
+var own_scrim: bool = true
+## The Slap Stack can be laid out from here.
+var decks: bool = true
+## The leaf of those who did not come back is open instead of the crew's.
+var lost_leaf: bool = false
 var gs: BCampaignSession = null
 ## The operative whose spread is open (-1 = the crew page).
 var op_id: int = -1
@@ -100,8 +111,9 @@ func open_op(id: int) -> bool:
 
 ## Back to the crew page (true), or out of the book when already there (false; `closed` was sent).
 func back() -> bool:
-	if op_id >= 0:
+	if op_id >= 0 or lost_leaf:
 		op_id = -1
+		lost_leaf = false
 		_turned(&"sheet_back", 1, _rebuild)
 		return true
 	closed.emit()
@@ -150,6 +162,7 @@ func _rebuild() -> void:
 	scrim.color = Color(BMapLook.GLASS, SCRIM_A)
 	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	scrim.visible = own_scrim
 	add_child(scrim)
 	_stage = Control.new()
 	_stage.name = "Stage"
@@ -160,6 +173,8 @@ func _rebuild() -> void:
 	_stage.add_child(_book)
 	if op_id >= 0 and gs.c.op(op_id) != null:
 		_spread(gs.c.op(op_id))
+	elif lost_leaf:
+		_lost_pages()
 	else:
 		op_id = -1
 		_crew_pages()
@@ -171,13 +186,7 @@ func _rebuild() -> void:
 func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
 	var slots: int = maxi(gs.roster_cap(), crew.size())
-	var head: Label = NotebookPieces.pen(tr("ROSTER"), 26)
-	head.name = "Header"
-	head.position = PAGE_PAD
-	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
-	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
-	_book.left_page.add_child(sw)
-	_book.left_page.add_child(head)
+	_heading(_book.left_page, tr("ROSTER"))
 	var i: int = 0
 	var per_page: int = ceili(float(slots) / 2.0)
 	for page in [_book.left_page, _book.right_page]:
@@ -194,6 +203,108 @@ func _crew_pages() -> void:
 				pg.add_child(_empty_cell(origin, i))
 			i += 1
 	_back_sticker(false)
+	if not gs.archive.lost.is_empty():
+		var b: VerbSticker = BVerb.sticker("LOST", VerbSticker.Fill.WHITE, 15.0, 0.0)
+		b.name = "LostSticker"
+		BVerb.seat(b, Vector2(160.0, book_size().y - 52.0), Vector2(100.0, 32.0))
+		b.pressed.connect(open_lost)
+		_stage.add_child(b)
+
+
+## Turns to those who did not come back.
+func open_lost() -> void:
+	lost_leaf = true
+	_turned(&"page_turn", -1, _rebuild)
+
+
+## Those who did not come back, the last one first: the photo under a black bar, who they were, where it was and who was there.
+func _lost_pages() -> void:
+	var gone: Array[Dictionary] = gs.archive.lost.duplicate()
+	gone.reverse()
+	_heading(_book.left_page, "LOST")
+	var at: int = 0
+	for pg: Control in [_book.left_page, _book.right_page]:
+		var cols: int = maxi(1, floori(pg.size.x / CREW_CELL.x))
+		var rows: int = maxi(1, floori((pg.size.y - PAGE_PAD.y - HEAD_H - CREW_TOP) / LOST_CELL_H))
+		var x0: float = (pg.size.x - cols * CREW_CELL.x) * 0.5
+		for n in cols * rows:
+			if at >= gone.size():
+				break
+			@warning_ignore("integer_division")
+			pg.add_child(_lost_cell(gone[at], Vector2(x0 + (n % cols) * CREW_CELL.x, PAGE_PAD.y + HEAD_H + CREW_TOP + (n / cols) * LOST_CELL_H)))
+			at += 1
+	_back_sticker(true)
+
+
+func _lost_cell(e: Dictionary, origin: Vector2) -> Control:
+	var o: BOperativeState = BArchiveLog.person_of(e)
+	var cell := Control.new()
+	cell.name = "Lost_%d" % o.id
+	cell.position = origin
+	cell.size = Vector2(CREW_CELL.x, LOST_CELL_H)
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), CREW_PHOTO_W, o.id, _tilt(o.id))
+	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
+	cell.add_child(ph)
+	var bar := ColorRect.new()
+	bar.name = "Redacted"
+	bar.color = Palette.INK
+	bar.size = Vector2(CREW_PHOTO_W + REDACTED_OVER * 2.0, REDACTED_H)
+	bar.position = ph.position + Vector2(-REDACTED_OVER, CREW_PHOTO_W * REDACTED_AT)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var word := Label.new()
+	word.text = "REDACTED"
+	word.add_theme_font_override("font", Palette.mono())
+	word.add_theme_font_size_override("font_size", NotebookLook.shared().note_px)
+	word.add_theme_color_override("font_color", Palette.PAPER)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	word.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bar.add_child(word)
+	cell.add_child(bar)
+	var foe := FwContent.shared().enemies.get(String(e["enemy"])) as FwEnemyData
+	var y: float = ph.position.y + ph.size.y + 8.0
+	for ln: String in ["%s  LV%d" % [_class_name(o.cls).to_upper(), o.lv], String(e["place"]).to_upper(), foe.display_name if foe != null else ""]:
+		if ln == "":
+			continue
+		var l: Label = NotebookPieces.pen(ln, 15, CREW_CELL.x - 12.0)
+		l.position = Vector2(8.0, y)
+		cell.add_child(l)
+		y += l.size.y + 2.0
+	return cell
+
+
+## The word at the top of page `pg`, on a swipe of the highlighter.
+func _heading(pg: Control, words: String) -> void:
+	var head: Label = NotebookPieces.pen(words, 26)
+	head.name = "Header"
+	head.position = PAGE_PAD
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
+	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
+	pg.add_child(sw)
+	pg.add_child(head)
+
+
+## True for whoever is on the netrun now.
+func is_out(o: BOperativeState) -> bool:
+	return gs.c.street != null and gs.c.street.op == o.id
+
+
+## Where `o` is: at a post of the map, or out on a street.
+func where_words(o: BOperativeState) -> String:
+	if is_out(o):
+		return "OUT: %s" % gs.c.street.name.to_upper()
+	return BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])
+
+
+## The health of `o`: as it is now while they are out; else what they set out with. With the four-wedge fight both are on that fight's scale.
+func health_words(o: BOperativeState) -> String:
+	if is_out(o):
+		var now: Dictionary = gs.run_health()
+		return "HP %d / %d" % [now["hp"], now["max"]]
+	var full: int = FwSeamConfigData.shipped().integrity_scale if gs.fw_perks() \
+		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
+	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
 
 
 func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
@@ -206,8 +317,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
 	cell.add_child(ph)
 	var y: float = ph.position.y + ph.size.y + 8.0
-	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
-			BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])]:
+	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
 		var l: Label = NotebookPieces.pen(String(ln), 14, CREW_CELL.x - 12.0)
 		l.position = Vector2(8.0, y)
 		cell.add_child(l)
@@ -227,7 +337,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	cell.add_child(hit)
 	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
 	var benched: bool = gs.is_benched(o.id)
-	var tag: Label = NotebookPieces.pen(tr("BENCH") if benched else tr("ACTIVE"), 15, CREW_CELL.x - 12.0)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), 15, CREW_CELL.x - 12.0)
 	tag.name = "Tag_%d" % o.id
 	tag.position = Vector2(8.0, y)
 	cell.add_child(tag)
@@ -236,6 +346,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
 	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
 	sw.set_meta("move", swm)
+	sw.lock_outside = true
 	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
 	sw.pressed.connect(func() -> void: intent.emit(swm))
 	BVerb.seat(sw, Vector2(0.0, y), Vector2(58.0, 34.0))
@@ -244,6 +355,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	sl.name = "Move_sell_%d" % o.id
 	var slm: String = "sell:%d" % o.id
 	sl.set_meta("move", slm)
+	sl.lock_outside = true
 	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
 	var who: String = o.cs.to_upper()
 	var price: int = gs.sell_price(o)
@@ -287,10 +399,8 @@ func _spread(o: BOperativeState) -> void:
 	var look: NotebookLook = NotebookLook.shared()
 	var y: float = PAGE_PAD.y + 26.0
 	var nw: float = L.size.x - NOTES_X - 14.0
-	var hp: int = gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
 	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
-		BHqWhy.tr_fmt(TextDb.mark("HP %d"), [hp]),
-		BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])]
+		health_words(o), where_words(o)]
 	var ai: int = 0
 	for ln in lines:
 		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
@@ -360,6 +470,12 @@ func _spread(o: BOperativeState) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
 
 
+## Where the photo of the person whose spread is open stands on the screen; empty in the crew's list.
+func photo_rect() -> Rect2:
+	var ph := _book.left_page.get_node_or_null("BigPhoto") as Control if _book != null and is_instance_valid(_book) else null
+	return ph.get_global_rect() if ph != null else Rect2()
+
+
 ## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.
 func _wheel_page(o: BOperativeState, R: Control) -> void:
 	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
@@ -369,7 +485,7 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	sw.position = head.position + Vector2(-6.0, head.size.y * 0.2)
 	R.add_child(sw)
 	R.add_child(head)
-	var rec: Dictionary = gs.raid.op_record(o)
+	var rec: Dictionary = gs.raid.op_seen(o)
 	var wv := TalentWheelView.new()
 	wv.name = "Wheel"
 	wv.position = Vector2(0.0, WHEEL_TOP)
@@ -417,6 +533,8 @@ func circuit_groups(o: BOperativeState) -> Array:
 
 func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
+	if not decks:
+		return
 	var dk: VerbSticker = BVerb.sticker(tr("Slap Stack"), VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
 	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))

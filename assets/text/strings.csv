@@ -5,8 +5,12 @@ keys,en
 #%s-%d closed,#%s-%d closed
 $%d,$%d
 $%d each,$%d each
+%+d%%,%+d%%
+"%d   (%d clean, %d damaged)","%d   (%d clean, %d damaged)"
+%d   (%d operatives lost),%d   (%d operatives lost)
 %d + %d ?,%d + %d ?
 %d / %d,%d / %d
+%d / %d extracted,%d / %d extracted
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
 %d ENTRIES,%d ENTRIES
@@ -15,12 +19,15 @@ $%d each,$%d each
 %d SLOTS,%d SLOTS
 %d credits,%d credits
 %d fps,%d fps
+%d held,%d held
 %d leaked,%d leaked
 %d lost,%d lost
+%d netruns,%d netruns
 %d of %d hacks extracted. The corp HQ street was breached at Heat %d.,%d of %d hacks extracted. The corp HQ street was breached at Heat %d.
 %d of %d held,%d of %d held
 %d payloads,%d stickers
 %d sectors at once,%d sectors at once
+%d still at large.,%d still at large.
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
 %d turns,%d turns
 %d units reach our HQ this round: HQ -%d.,%d units reach our HQ this round: HQ -%d.
@@ -30,13 +37,15 @@ $%d each,$%d each
 %dc,%dc
 %s    lv %d,%s    lv %d
 %s  %s  lv %d  deck %d  @ %s,%s  %s  lv %d  deck %d  @ %s
+%s  //  AUDIT %d,%s  //  AUDIT %d
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
+%s  //  NOTICE,%s  //  NOTICE
 %s  //  SECURITY OPS  //  INTRUSION TRACE,%s  //  SECURITY OPS  //  INTRUSION TRACE
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 "%s  wedge %d, %s","%s  wedge %d, %s"
+%s (%d%% WON BACK),%s (%d%% WON BACK)
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
-DMG %d . SHOTS %d . REACH %d,DMG %d . SHOTS %d . REACH %d
 %s . LV%d . at %s,%s . LV%d . at %s
 %s CITY GRID   //   SEED %d   //   CAMPAIGN OVER,%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER
 %s FELL,%s FELL
@@ -50,10 +59,12 @@ DMG %d . SHOTS %d . REACH %d,DMG %d . SHOTS %d . REACH %d
 %s falls back,%s falls back
 %s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.,%s is at HQ and runs only the sites next to HQ: station an operative at a claimed site next to %s first.
 "%s is lost for good, with everything unbanked:","%s is lost for good, with everything unbanked:"
+%s is offline. who signed off on this?,%s is offline. who signed off on this?
 %s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.,%s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.
 "%s turns it back, %s forward.","%s turns it back, %s forward."
 %s x%d,%s x%d
 %s's locker is full (%d spare weapons).,%s's locker is full (%d spare weapons).
+"%s, %d runs","%s, %d runs"
 "%s, then %s","%s, then %s"
 %s-strength fight.,%s-strength fight.
 %s.,%s.
@@ -88,6 +99,7 @@ Integrity %d → %d"
 -1,-1
 // %s // RANK %d,// %s // RANK %d
 /root,/root
+0% LEFT,0% LEFT
 1 PAYLOAD UPGRADED,1 STICKER UPGRADED
 1 turn,1 turn
 1 weapon will not fire. Send anyway?,1 weapon will not fire. Send anyway?
@@ -119,6 +131,7 @@ ABANDON RUN,ABANDON RUN
 ACTIVE,ACTIVE
 ACTIVE FROM TALENTS,ACTIVE FROM TALENTS
 ACTIVE IN RAIDS,ACTIVE IN RAIDS
+ACTIVITY,ACTIVITY
 AEGIS WALKER: shield soaks first,AEGIS WALKER: shield soaks first
 AFTER,AFTER
 AFTER-ACTION REPORT,AFTER-ACTION REPORT
@@ -126,6 +139,9 @@ AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
 AIRMAIL,AIRMAIL
 ALL,ALL
+ALL BURNED,ALL BURNED
+ANNEX A  //  RECOVERED INTERCEPTS,ANNEX A  //  RECOVERED INTERCEPTS
+ANNEX B  //  RESIDUAL RISK,ANNEX B  //  RESIDUAL RISK
 ANY CLASS,ANY CLASS
 ARCHIVE,ARCHIVE
 ARE YOU SURE?,ARE YOU SURE?
@@ -136,9 +152,14 @@ ARMORY: %d weapons,ARMORY: %d weapons
 ASSAULT REPELLED,ASSAULT REPELLED
 AT %s,AT %s
 AT HQ,AT HQ
+AT LARGE,AT LARGE
+AT LARGE  (%s offline),AT LARGE  (%s offline)
+AT LARGE (reserve),AT LARGE (reserve)
+AT LARGE (stationed: %s),AT LARGE (stationed: %s)
 ATTACHMENT A,ATTACHMENT A
 ATTACHMENTS,ATTACHMENTS
 ATTACK,ATTACK
+AUDIT REPORT,AUDIT REPORT
 AUTHORIZED,AUTHORIZED
 AUTO,AUTO
 AUTOCLAVE  PHASE %d,AUTOCLAVE  PHASE %d
@@ -612,6 +633,7 @@ BJunkData.b_junk_leak.display_name,LEAK
 BJunkData.b_junk_leak.text,"Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
 BJunkData.b_junk_toll.display_name,TOLL
 BJunkData.b_junk_toll.text,"Junk. Cannot be played. While it is in your hand each of your other stickers costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
+BLACKOUT,BLACKOUT
 BLCK,BLCK
 BLOCK,BLOCK
 BLOCK SERVER,BLOCK SERVER
@@ -655,6 +677,7 @@ BModData.b_mod_solo.text,"+2 damage a hit while no other operator stands within 
 BModData.b_mod_splash.display_name,Scatter Round
 BModData.b_mod_splash.text,"Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
 BOSS,BOSS
+BOSS LOSES,BOSS LOSES
 BOSSES ON FILE,BOSSES ON FILE
 BOUGHT,BOUGHT
 BPlanStepData.b_plan_step_bn.display_name,DUMP BURN
@@ -695,6 +718,7 @@ BRBuildData.b_rbuild_nest.display_name,Sniper nest
 BRBuildData.b_rbuild_tall.display_name,Merge-tall carry
 BRBuildData.b_rbuild_wide.display_name,Go wide
 BRING INTO THE RAID CREW,BRING INTO THE RAID CREW
+BRINGS A RAID,BRINGS A RAID
 BROKEN,BROKEN
 BRaidLevelData.b_raid_level_easy.display_name,Easy
 BRaidLevelData.b_raid_level_hard.display_name,Hard
@@ -1193,12 +1217,12 @@ B_B1_AC_REGROW,REGROWTH
 B_B1_QUARANTINED,QUARANTINED
 B_WEDGE_SEALED,SEALED
 Back,Back
+Back to the title screen.,Back to the title screen.
 Barriers,Barriers
 Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.,Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.
 Blocked,Blocked
 Borderless,Borderless
 Bring at most %d credits.,Bring at most %d credits.
-C,C
 CACHE,CACHE
 CAMPAIGN LOST,CAMPAIGN LOST
 CAMPAIGN OVER,CAMPAIGN OVER
@@ -1206,16 +1230,22 @@ CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
 CANCEL,CANCEL
 CANNOT UNDO,CANNOT UNDO
 CAPTURED,CAPTURED
+CAR FIRE,CAR FIRE
 CARDS,CARDS
 CARGO RECLAIMED,CARGO RECLAIMED
 CARRIES: %s,CARRIES: %s
 CASE CLOSED,CASE CLOSED
 CASE SB-2210/QUARANTINE,CASE SB-2210/QUARANTINE
+CAUGHT,CAUGHT
 CAUSE,CAUSE
 CELL,CELL
+CELL %02d  //  %d RUNS,CELL %02d  //  %d RUNS
 CELL %d    RETAKEN %d    - %d    (%d sites),CELL %d    RETAKEN %d    - %d    (%d sites)
+CELL HOLDS,CELL HOLDS
+CELL HQ,CELL HQ
 CELL HQ INTEGRITY,CELL HQ INTEGRITY
 CELL TERMINATED,CELL TERMINATED
+CELL-%02d / %s,CELL-%02d / %s
 CELL-WIDE: DOCTRINE,CELL-WIDE: DOCTRINE
 CELL-WIDE: nothing yet,CELL-WIDE: nothing yet
 CENTRAL SERVER // EXPLOITS %d/%d,CENTRAL SERVER // EXPLOITS %d/%d
@@ -1224,7 +1254,6 @@ CHARGE %d,CHARGE %d
 CHEAP,CHEAP
 CITY,CITY
 CITY GRID,CITY GRID
-CITY VIEW  [C],CITY VIEW  [C]
 CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE,CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE
 CLAIMED,CLAIMED
 CLASS . %d HP,CLASS . %d HP
@@ -1232,10 +1261,12 @@ CLASSIFIED,CLASSIFIED
 CLEAR FIRST,CLEAR FIRST
 CLEARED,CLEARED
 CLOSE,CLOSE
+CLOSED,CLOSED
 CLOSED  //  BETWEEN RAIDS,CLOSED  //  BETWEEN RAIDS
 CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBO,COMBO
+COMBOS,COMBOS
 COMMIT,COMMIT
 COMMIT FORECAST,COMMIT FORECAST
 COMMIT REPLAY  step %s of %d,COMMIT REPLAY  step %s of %d
@@ -1244,6 +1275,7 @@ COMPLIANCE DIVISION,COMPLIANCE DIVISION
 CONFIRM,CONFIRM
 CONNECTING,CONNECTING
 CONNECTING TO,CONNECTING TO
+CONTAINER,CONTAINER
 CONTAINMENT OFFICE,CONTAINMENT OFFICE
 CONTINUE,CONTINUE
 COOL,COOL
@@ -1252,6 +1284,7 @@ CORE,CORE
 CORE %d / %d,CORE %d / %d
 "CORE %d / %d: this raid's pool, not HQ integrity","CORE %d / %d: this raid's pool, not HQ integrity"
 CORP  %d segments  integrity %d,CORP  %d segments  integrity %d
+CORP DOWN,CORP DOWN
 CORP ORDER,CORP ORDER
 CORPORATE,CORPORATE
 CORPORATE SECURITY DIVISION,CORPORATE SECURITY DIVISION
@@ -1313,7 +1346,10 @@ Crew: operatives alive (captured ones count) of the crew places.,Crew: operative
 Cycle target,Cycle target
 Cycles,Cycles
 DAEMON,DAEMON
+DARK,DARK
 DE-ORBITED,DE-ORBITED
+DECEASED,DECEASED
+DECISION,DECISION
 DECK,DECK
 DEFEND,DEFEND
 DEFENDS,DEFENDS
@@ -1335,8 +1371,11 @@ DISPATCH // ECHO 00,DISPATCH // ECHO 00
 DISPATCH HAS YOUR CELL,DISPATCH HAS YOUR CELL
 DISPOSITION,DISPOSITION
 DISRUPTED %d ticks: robots can't act,DISRUPTED %d ticks: robots can't act
+DMG %d . SHOTS %d . REACH %d,DMG %d . SHOTS %d . REACH %d
 DONE,DONE
 DOSSIER . %s . %s,DOSSIER . %s . %s
+DOUBLE,DOUBLE
+DOUBLE UP,DOUBLE UP
 DOWN,DOWN
 DRONE FEED,DRONE FEED
 DROP,DROP
@@ -1372,6 +1411,7 @@ EVACUATE,EVACUATE
 EVENT,EVENT
 EVERY OPERATIVE BRINGS,EVERY OPERATIVE BRINGS
 EVERY OPERATIVE OF THE CELL IS GONE,EVERY OPERATIVE OF THE CELL IS GONE
+EVIDENCE FOUND,EVIDENCE FOUND
 EXHIBIT B,EXHIBIT B
 EXHIBIT C,EXHIBIT C
 EXPLOSIVE,EXPLOSIVE
@@ -1396,6 +1436,7 @@ Exploit,Exploit
 Exploit Site,Exploit Site
 Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.,Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.
 FALLS,FALLS
+FALSE ORDERS,FALSE ORDERS
 FAST MENDING,FAST MENDING
 FELL,FELL
 FELL BACK,FELL BACK
@@ -1411,6 +1452,7 @@ FIGHTS,FIGHTS
 FILED,FILED
 FILES,FILES
 FINAL TARGET  %s,FINAL TARGET  %s
+FIRE,FIRE
 FIRED,FIRED
 FIREWALL,FIREWALL
 FIRMWARE,FIRMWARE
@@ -1419,13 +1461,16 @@ FLAGGED,FLAGGED
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
 FLOOR,FLOOR
+FOAM,FOAM
 FORTIFY  %dc,FORTIFY  %dc
 FREE CELLS,FREE CELLS
 FREE CELLS %d/%d,FREE CELLS %d/%d
 FREE LOSSES,FREE LOSSES
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
+FREIGHT,FREIGHT
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
+FROM,FROM
 FROZEN %d ticks: slowed unit stuck,FROZEN %d ticks: slowed unit stuck
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
 Field Operations,Field Operations
@@ -1705,11 +1750,13 @@ FwTargetData.fw_target_tg_weak_corp_wedge.text,a corp wedge with health below CF
 G,G
 G  GO,G  GO
 G  GO     move up to %s,G  GO     move up to %s
+GET OUT,GET OUT
 GIVES  %s,GIVES  %s
 GO,GO
 GO     not possible now,GO     not possible now
 GO  %s,GO  %s
 GOOD,GOOD
+GOT AWAY,GOT AWAY
 GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING,GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING
 GROWTH,GROWTH
 GUNNER,GUNNER
@@ -1732,18 +1779,21 @@ HEAT %d · %s,HEAT %d · %s
 HEAT %d · %s (%d+),HEAT %d · %s (%d+)
 HEAT %s pending  -  %s,HEAT %s pending  -  %s
 HEAT & BANKING,HEAT & BANKING
+"HEAT (subject's exposure), at closure %d:","HEAT (subject's exposure), at closure %d:"
 HEAT +%d,HEAT +%d
 HEAT AT CLOSURE,HEAT AT CLOSURE
 "HEAT GLITCH PREVIEW (HUNTED, 82)","HEAT GLITCH PREVIEW (HUNTED, 82)"
 HEAVY,HEAVY
 HELD,HELD
+HELD OUT,HELD OUT
+HERE UNTIL AFTER THE NEXT RAID,HERE UNTIL AFTER THE NEXT RAID
 HFIX,HFIX
 HIRE,HIRE
 HIRE: %d SCHEMATICS,HIRE: %d SCHEMATICS
 HOLDS,HOLDS
-HOLO VIEW  [C],HOLO VIEW  [C]
 HOME,HOME
 HOME SERVER,HOME SERVER
+HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d,HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d
 HOME SERVER: your network's heart; if its integrity reaches 0 the campaign is lost.,HOME SERVER: your network's heart; if its integrity reaches 0 the campaign is lost.
 HOTFIX,HOTFIX
 HOVER: SHOW ALL,HOVER: SHOW ALL
@@ -1839,19 +1889,21 @@ Instant (results at once),Instant (results at once)
 Interface skin (terminal colors only; meanings and layout stay),Interface skin (terminal colors only; meanings and layout stay)
 It counts as a lost campaign.,It counts as a lost campaign.
 JACK IN,JACK IN
+JAM,JAM
 JAM 2 on a corp wedge,JAM 2 on a corp wedge
 Jack in,Jack in
 KEEP,KEEP
 KEEP GOING,KEEP GOING
+KEEP NOTHING,KEEP NOTHING
 KEYS,KEYS
 KEY_1,KEY_1
-KEY_C,KEY_C
 KEY_ENTER,KEY_ENTER
 KEY_ESCAPE,KEY_ESCAPE
 KEY_G,KEY_G
 KEY_SPACE,KEY_SPACE
 KEY_T,KEY_T
 KEY_TAB,KEY_TAB
+KEY_V,KEY_V
 KEY_W,KEY_W
 KEY_Z,KEY_Z
 KILLED,KILLED
@@ -2281,6 +2333,8 @@ MORE,MORE
 MORE ABOVE,MORE ABOVE
 MORE BELOW,MORE BELOW
 MORE WEAPON STORAGE,MORE WEAPON STORAGE
+MOST TROUBLESOME -> %s,MOST TROUBLESOME -> %s
+Main menu,Main menu
 Mainframe,Mainframe
 Mainframe: spend Cycles,Mainframe: spend Cycles
 Mainframe: the cyber shop,Mainframe: the cyber shop
@@ -2298,6 +2352,7 @@ Music volume,Music volume
 NEED %d,NEED %d
 NEED %d · HAVE %d,NEED %d · HAVE %d
 NETRUN,NETRUN
+NETWORK AT CLOSURE,NETWORK AT CLOSURE
 NEVER SLEEP,NEVER SLEEP
 NEW CAMPAIGN,NEW CAMPAIGN
 NEW FIGHT,NEW FIGHT
@@ -2305,7 +2360,9 @@ NEW IMPLANT,NEW IMPLANT
 NEW OPERATIVE,NEW OPERATIVE
 NEXT,NEXT
 NEXT TURN %d,NEXT TURN %d
+NO DAMAGE,NO DAMAGE
 NO RAID,NO RAID
+NO ROOM. PEEL ONE OFF.,NO ROOM. PEEL ONE OFF.
 NO SIGNAL,NO SIGNAL
 NOT DOCKED,NOT DOCKED
 NOT DOCKED: WILL NOT FIRE,NOT DOCKED: WILL NOT FIRE
@@ -2321,12 +2378,11 @@ Needs %d RAM.,Needs %d RAM.
 Needs %d credits (you have %d).,Needs %d credits (you have %d).
 Needs at least 1 RAM.,Needs at least 1 RAM.
 Needs more than %d health.,Needs more than %d Integrity.
+New campaign,New campaign
 Next,Next
 No Daemons installed (D 0: the badge counts them). Opens the tray.,No Daemons installed (D 0: the badge counts them). Opens the tray.
 No armory there: station an operative there first.,No armory there: station an operative there first.
 No boss of theirs met yet.,No boss of theirs met yet.
-No campaign is running.,No campaign is running.
-No campaign is running: nothing to save.,No campaign is running: nothing to save.
 No campaign is saved yet: OVERTHROW starts one.,No campaign is saved yet: OVERTHROW starts one.
 No defense slot there.,No defense slot there.
 No documents taken yet.,No documents taken yet.
@@ -2336,7 +2392,6 @@ No operatives yet.,No operatives yet.
 No raid is on.,No raid is on.
 No relic to take now.,No relic to take now.
 No reroll in the Resupply: only the round 1 Field Supply rerolls.,No reroll in the Resupply: only the round 1 Field Supply rerolls.
-No save found.,No save found.
 No save yet.,No save yet.
 No segment it can target.,No segment it can target.
 No such payload.,No such sticker.
@@ -2348,6 +2403,7 @@ No wedge to use it on.,No wedge to use it on.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
 Nobody evacuates in this raid.,Nobody evacuates in this raid.
+Nobody walks through it. A truck rams it open.,Nobody walks through it. A truck rams it open.
 Not a cell. Click a lit one.,Not a cell. Click a lit one.
 Not a slot: only street cells take a piece here.,Not a slot: only street cells take a piece here.
 Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).,Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).
@@ -2386,10 +2442,10 @@ ON THE BENCH,ON THE BENCH
 ONWARD,ONWARD
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
-OPEN LOG FOLDER,OPEN LOG FOLDER
 OPEN ROSTER,OPEN ROSTER
 OPENED BY,OPENED BY
 OPENS,OPENS
+OPERATIONS,OPERATIONS
 OPERATIVE,OPERATIVE
 OPERATIVE EXTRACTED,OPERATIVE EXTRACTED
 OPERATIVE LOST,OPERATIVE LOST
@@ -2398,6 +2454,7 @@ OPTIONS,OPTIONS
 ORDER,ORDER
 ORDER $%d,ORDER $%d
 ORDERED,ORDERED
+ORDERS,ORDERS
 OTHER,OTHER
 OUR CELL,OUR CELL
 OUR HQ,OUR HQ
@@ -2408,6 +2465,8 @@ OVERCLOCKED,OVERCLOCKED
 OVERFLOW,OVERFLOW
 "OVERRUN, CELL SURVIVED","OVERRUN, CELL SURVIVED"
 "OVERRUN, HQ LOST","OVERRUN, HQ LOST"
+OVERTHROWN,OVERTHROWN
+OVERVIEW,OVERVIEW
 OVERWRITTEN,OVERWRITTEN
 OVFL,OVFL
 OWNED,OWNED
@@ -2437,6 +2496,7 @@ PAUSED,PAUSED
 PAY AT THE WINDOW,PAY AT THE WINDOW
 PAYLOADS,STICKERS
 PERFECT,PERFECT
+PERSONNEL  //  IDENTIFIED OPERATIVES,PERSONNEL  //  IDENTIFIED OPERATIVES
 PHASE %d OF 3,PHASE %d OF 3
 PICK,PICK
 PICK TALENT,PICK TALENT
@@ -2450,6 +2510,7 @@ POWER payloads,POWER stickers
 PREV,PREV
 PROCESSED,PROCESSED
 PROFILE // THE CELL,PROFILE // THE CELL
+PULL OUT  +%d HEAT,PULL OUT  +%d HEAT
 PURGE,PURGE
 Pad button glyphs,Pad button glyphs
 Padlock: a locked link. An Intel Exploit or an objective opens it.,Padlock: a locked link. An Intel Exploit or an objective opens it.
@@ -2494,6 +2555,7 @@ RACK,RACK
 RACK TAKEN,RACK TAKEN
 RAID,RAID
 RAID ASSETS,RAID ASSETS
+RAID AT %d,RAID AT %d
 RAID AT %d u00b7 %d AWAY,RAID AT %d u00b7 %d AWAY
 RAID BREACHED,RAID BREACHED
 RAID BUDGET %d,RAID BUDGET %d
@@ -2501,6 +2563,7 @@ RAID FORECAST,RAID FORECAST
 RAID HELD,RAID HELD
 RAID INCOMING,RAID INCOMING
 RAID PENDING,RAID PENDING
+RAID REPORT,RAID REPORT
 RAID SHOP DEPOT SLOT,RAID SHOP DEPOT SLOT
 RAID UNIT . SPD %d,RAID UNIT . SPD %d
 RAID WEAPON,RAID WEAPON
@@ -2515,8 +2578,10 @@ REACH,REACH
 "READOUTS (HP, RAM and the chips)","READOUTS (Integrity, RAM and the chips)"
 READY,READY
 READY . GOES,READY . GOES
+REBEL_CELL  (cell %02d),REBEL_CELL  (cell %02d)
 REBEL_CELL v%s // cell uplink,REBEL_CELL v%s // cell uplink
 RECLAIMED,RECLAIMED
+RECRUIT,RECRUIT
 RECYCLE BIN,RECYCLE BIN
 REDACTED,REDACTED
 REF HC-7718/CELL,REF HC-7718/CELL
@@ -2529,6 +2594,7 @@ REPAIR HQ +%d,REPAIR HQ +%d
 REPAIR THE HQ,REPAIR THE HQ
 REROLL,REROLL
 REROLL $%d,REROLL $%d
+REROUTE,REROUTE
 RESISTANCE,RESISTANCE
 RESOLUTION,RESOLUTION
 RESOLVE SPEED AFTER SEND IT,RESOLVE SPEED AFTER SEND IT
@@ -2536,15 +2602,14 @@ RESOLVING...,RESOLVING...
 REST,REST
 RESTART FIGHT,RESTART FIGHT
 RESTART RAID,RESTART RAID
-RESTART THE CAMPAIGN (SAME SEED),RESTART THE CAMPAIGN (SAME SEED)
-RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
 RESTATION %s,RESTATION %s
 RESTORE %d,RESTORE %d
 RESULT,RESULT
-RESUME,RESUME
 RESUPPLY,RESUPPLY
 RETAKEN,RETAKEN
+REWIRE,REWIRE
 RND,RND
+ROADBLOCK,ROADBLOCK
 ROSTER,ROSTER
 "ROSTER FULL. Sell an operative to make room, or skip.","ROSTER FULL. Sell an operative to make room, or skip."
 ROUND %d / %d,ROUND %d / %d
@@ -2643,6 +2708,7 @@ SLICES (on the wheels),SLICES (on the wheels)
 SLOT +1  $%d,SLOT +1  $%d
 SLOWED,SLOWED
 SLOWED %d ticks: every %dth step,SLOWED %d ticks: every %dth step
+SOLACE HQ,SOLACE HQ
 SOLD,SOLD
 SPACE,SPACE
 SPIN %s,SPIN %s
@@ -2655,10 +2721,14 @@ STASH,STASH
 STATIONED,STATIONED
 STATUS,STATUS
 STATUSES (on a slice),STATUSES (on a slice)
+STAY,STAY
+STAYED BEHIND,STAYED BEHIND
+STEP,STEP
 STEP -- / %d,STEP -- / %d
 STICKERS,STICKERS
 STILL AT LARGE,STILL AT LARGE
 STOLEN GOODS,STOLEN GOODS
+STOOD DOWN  (operations abandoned),STOOD DOWN  (operations abandoned)
 STOP,STOP
 STOP %d of %d,STOP %d of %d
 STOP %d/%d,STOP %d/%d
@@ -2667,14 +2737,13 @@ STREET  -,STREET  -
 STRIKE %d,STRIKE %d
 STUNNED %d ticks: ranged can't act,STUNNED %d ticks: ranged can't act
 SUBJECT,SUBJECT
+SUBJECT: REBEL_CELL,SUBJECT: REBEL_CELL
 "SUBJECT: unauthorized incursion, %s.","SUBJECT: unauthorized incursion, %s."
 SUPPLY LINES: %s takes one payload before the netrun starts,SUPPLY LINES: %s takes one sticker before the netrun starts
 SUSPECTED CONSPIRATORS,SUSPECTED CONSPIRATORS
 SWITCHES,SWITCHES
 SYSTEM,SYSTEM
-Save loaded.,Save loaded.
 Saved.,Saved.
-"Saved: seed %d, move %d.","Saved: seed %d, move %d."
 Schematics,Schematics
 Schematics already banked at a Server Rack stay banked.,Schematics already banked at a Server Rack stay banked.
 Scramble a corp wedge,Scramble a corp wedge
@@ -2857,6 +2926,7 @@ Slices,Slices
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 Space,Space
 "Spend credits on payloads, implants and upgrades.","Spend credits on stickers, implants and upgrades."
+Start a new campaign.,Start a new campaign.
 Start a new campaign: the seed is asked first.,Start a new campaign: the seed is asked first.
 Statuses & precision,Statuses & precision
 Steam Deck,Steam Deck
@@ -2895,6 +2965,7 @@ THE SITE,THE SITE
 THE TAGS,THE TAGS
 THE VAULT,THE VAULT
 THE WHEEL,THE WHEEL
+THEIR FILE,THEIR FILE
 THEN,THEN
 THEN +%d  wedges %s,THEN +%d  wedges %s
 THIS PAGE,THIS PAGE
@@ -2909,6 +2980,8 @@ TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO %s,TO %s
 TO %s (%s),TO %s (%s)
 TO FIELD SUPPLY,TO FIELD SUPPLY
+TO THE CITY,TO THE CITY
+TO THE POSTS,TO THE POSTS
 TO THE STOP,TO THE STOP
 TRACE BURNED,TRACE BURNED
 TRACK KEY,TRACK KEY
@@ -2919,6 +2992,7 @@ TRAITS,TRAITS
 TRANSFORM,TRANSFORM
 TREATED,TREATED
 TRIGGERED,TRIGGERED
+TRIPWIRES,TRIPWIRES
 TRJN,TRJN
 TROJAN,TROJAN
 TRY THIS,TRY THIS
@@ -2981,8 +3055,6 @@ The round cannot start.,The round cannot start.
 The round's weapon and device offers.,The round's weapon and device offers.
 The runner on this netrun.,The runner on this netrun.
 The safety net is ready.,The safety net is ready.
-The save could not be read.,The save could not be read.
-The save could not be written (%s).,The save could not be written (%s).
 The save could not be written.,The save could not be written.
 The slot is that kind already.,The slot is that kind already.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
@@ -3022,10 +3094,11 @@ UNIQUE,UNIQUE
 UNIQUE  -  pick 1 of %d,UNIQUE  -  pick 1 of %d
 UNIT STATES,UNIT STATES
 UNITS,UNITS
+UNPICKED STICKERS FALL OFF,UNPICKED STICKERS FALL OFF
 UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
-USED,USED
+UPGRADES // PICK 1 OF %d,UPGRADES // PICK 1 OF %d
 Undo,Undo
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unique card: already found,Unique card: already found
@@ -3034,6 +3107,7 @@ Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 Use on wedge %d,Use on wedge %d
 Used up this fight.,Used up this fight.
+V,V
 V-sync,V-sync
 VAULT,VAULT
 VIEW LOADOUT,VIEW LOADOUT
@@ -3042,6 +3116,7 @@ VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
 Video,Video
 "Video, sound, keys, effects.","Video, sound, keys, effects."
 W A S D,W A S D
+WALL,WALL
 WANTED,WANTED
 WE GOT OUT.,WE GOT OUT.
 WEAK,WEAK
@@ -3050,7 +3125,10 @@ WEAPONS,WEAPONS
 WEAPONS KEPT,WEAPONS KEPT
 WHEEL,WHEEL
 WHEEL TAKEN,WHEEL TAKEN
+WIPE IN,WIPE IN
 WIPED,WIPED
+WIRE,WIRE
+WIRES,WIRES
 WORK ORDER,WORK ORDER
 WORKSHOP,WORKSHOP
 Weapon order,Weapon order
@@ -3066,9 +3144,11 @@ Windowed,Windowed
 Wiped: %s,Wiped: %s
 Workshop: refit a wheel slice for Cycles,Workshop: refit a wheel slice for Cycles
 Xbox,Xbox
+YARD,YARD
 YES,YES
 YOU,YOU
 YOU ARE HERE,YOU ARE HERE
+YOU CARRY,YOU CARRY
 YOUR CELL HAS BEEN PROCESSED,YOUR CELL HAS BEEN PROCESSED
 YOUR CELL HAS BEEN TREATED,YOUR CELL HAS BEEN TREATED
 You are here.,You are here.
@@ -3084,6 +3164,7 @@ Your stats and achievements stay.,Your stats and achievements stay.
 Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink has been reassigned to the commons. Burn-up in progress.
 Yours: %s.,Yours: %s.
 Z,Z
+Z flips between OVERVIEW and DECISION.,Z flips between OVERVIEW and DECISION.
 [ENTER],[ENTER]
 a POWER payload can appear,a POWER sticker can appear
 a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it),a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)
@@ -3111,6 +3192,7 @@ before round 1,before round 1
 boss,boss
 breached %d,breached %d
 bring %d credits,bring %d credits
+cards,cards
 "case officer: %s, security ops","case officer: %s, security ops"
 cleared,cleared
 closed,closed
@@ -3122,9 +3204,12 @@ credits + raid assets banked,credits + raid assets banked
 credits stolen,credits stolen
 crew_%s_%s,crew_%s_%s
 daemon,daemon
+decryption is not offered.  your station is no longer yours.,decryption is not offered.  your station is no longer yours.
 depowered,depowered
 difficulty %d of %d,difficulty %d of %d
+done,done
 done %s,done %s
+double,double
 down,down
 elite,elite
 elite pool,elite pool
@@ -3133,7 +3218,9 @@ every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class,every talent %s could get: %d %s + %d any class
 exact,exact
 exploit,exploit
+exploits,exploits
 fights %d,fights %d
+"filed by: %s, AUDIT %d","filed by: %s, AUDIT %d"
 filed by: security ops,filed by: security ops
 firmware,firmware
 flagged,flagged
@@ -3141,6 +3228,8 @@ for %s,for %s
 form TA-3,form TA-3
 free,free
 full,full
+gain,gain
+gained,gained
 good aim,good aim
 hack,hack
 hacker's log,hacker's log
@@ -3152,18 +3241,25 @@ health %d / %d kept for the street,Integrity %d / %d kept for the street
 heat,heat
 heat obj.,heat obj.
 heat raised,heat raised
+heat reached %d. why weren't we told?,heat reached %d. why weren't we told?
 held %d,held %d
+held %d   down %d   taken %d,held %d   down %d   taken %d
 hold %s,hold %s
 hold the door if they get through,hold the door if they get through
 holds the site,holds the site
+home server  %d / %d,home server  %d / %d
 hunted,hunted
 implant: %s,implant: %s
 integrity lost,integrity lost
+jack --to %s_HQ,jack --to %s_HQ
+keep,keep
 keep fighting [ESC],keep fighting [ESC]
 keep running [ESC],keep running [ESC]
+kept,kept
 kills,kills
 last seen %s,last seen %s
 legal,legal
+level,level
 lives (back to HQ),lives (back to HQ)
 locked,locked
 locked link,locked link
@@ -3175,6 +3271,7 @@ mini,mini
 move up,move up
 move up to %s,move up to %s
 need %d,need %d
+netruns,netruns
 next,next
 next page,next page
 next seed %d,next seed %d
@@ -3184,10 +3281,13 @@ no fight,no fight
 no fight: no Heat,no fight: no Heat
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
+no names. who ran this cell?,no names. who ran this cell?
 no power,no power
 no reroll,no reroll
 no target,no target
+nobody is left to answer.,nobody is left to answer.
 none,none
+none left at large.,none left at large.
 not in this fight,not in this fight
 not now,not now
 not yet,not yet
@@ -3210,16 +3310,21 @@ peel 1 payload,peel 1 sticker
 perfect aim,perfect aim
 pick a card,pick a card
 pips,pips
+plan,plan
 press a key...,press a key...
 previous page,previous page
 purge,purge
+raids,raids
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
 recalled to HQ,recalled to HQ
 recovered after raid %d,recovered after raid %d
+recruit,recruit
 recruit at HQ,recruit at HQ
 regular,regular
+repair,repair
 repair it . build it out . stock the next raid,repair it . build it out . stock the next raid
 replace support,replace support
+reroute,reroute
 restore the net,restore the net
 restore: +%d run health,restore: +%d Integrity
 restored,restored
@@ -3228,9 +3333,11 @@ round %d . no reroll,round %d . no reroll
 "routed: %s, legal, archive","routed: %s, legal, archive"
 routing ... building street_%s,routing ... building street_%s
 routing via border link ... ok,routing via border link ... ok
+run,run
 run health %d > %d / %d,Integrity %d > %d / %d
 salvage kept,salvage kept
 saved to profile,saved to profile
+schematics,schematics
 scripts/ui/b/b_fight_view.gd,scripts/ui/b/b_fight_view.gd
 scripts/ui/b/b_street_view.gd,scripts/ui/b/b_street_view.gd
 scripts/ui/b_hq/b_hq_screen.gd,scripts/ui/b_hq/b_hq_screen.gd
@@ -3239,14 +3346,17 @@ sealed corp wedges mend twice as fast,sealed corp wedges mend twice as fast
 seals last one turn longer,seals last one turn longer
 security ops,security ops
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
+sites,sites
 slot 1,slot 1
 slot cost %d   supply %d,slot cost %d   supply %d
 slots on our server,slots on our server
 sold,sold
 star %d . $%d,star %d . $%d
+start,start
 sticker on sticker,sticker on sticker
 stock full,stock full
 stock on our server,stock on our server
+"subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."
 supports,supports
 system,system
 take 1 implant,take 1 implant
@@ -3258,7 +3368,10 @@ the 9 o'clock barrier is up from the start,the 9 o'clock barrier is up from the 
 the claim's Heat,the claim's Heat
 the corp HQ unlocks at %d hacks,the corp HQ unlocks at %d hacks
 the crew's last note,the crew's last note
+the next %s campaign may start up to ICE %d.,the next %s campaign may start up to ICE %d.
 the whole deck,the whole deck
+they walked away at heat %d. nobody walks away.,they walked away at heat %d. nobody walks away.
+they'll be back. flag ICE %d.,they'll be back. flag ICE %d.
 threat,threat
 threat route,threat route
 to NOT PLACED,to NOT PLACED
@@ -3271,6 +3384,7 @@ upgrade,upgrade
 upgrade 1 payload,upgrade 1 sticker
 upgrade a card,upgrade a card
 upgrade a random card,upgrade a random card
+upgrades,upgrades
 used (once),used (once)
 w2.AFTER.name,AFTERSHOCK
 w2.AFTER.netrun,Your late actions ignore block.
@@ -3479,10 +3593,13 @@ w2.W_WRECK.raid,+1 damage per hit and one more action on tick 1.
 walked,walked
 weapon slot +1 for %s . %d bought,weapon slot +1 for %s . %d bought
 wheel,wheel
+who,who
+wire,wire
 x%d,x%d
 x%d . acts on one copy,x%d . acts on one copy
 x%d carried,x%d carried
 x2,x2
+yard,yard
 yes,yes
 you %d/%d,you %d/%d
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.

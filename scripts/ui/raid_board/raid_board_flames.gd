@@ -11,6 +11,8 @@ const WIDE := 0.8
 const LOW := 0.42
 ## The last so much of its life a fire dies down.
 const DIES := 0.45
+## One is great, the next ones small or middling, and so on (shares of the height asked for).
+const UNEVEN: Array[float] = [1.45, 0.55, 0.8, 0.4, 1.1, 0.5]
 
 var look: RaidBoardLookData
 var _fires: Array[Dictionary] = []  # {node, mat, t, lives}
@@ -39,7 +41,7 @@ func run(way: PackedVector2Array, takes: float, high: float, lives: float, each:
 	for i in maxi(2, ceili(long / each)):
 		var d := long * i / maxf(1.0, ceili(long / each) - 1.0)
 		var p := RaidBoardMarks.along(way, d) + Vector2(RaidBoardEffects.luck(i + 3) - 0.5, RaidBoardEffects.luck(i + 17) - 0.5) * each
-		list.append([p, high * lerpf(0.7, 1.4, RaidBoardEffects.luck(i + 5)), takes * d / maxf(1.0, long)])
+		list.append([p, high * UNEVEN[i % UNEVEN.size()] * lerpf(0.85, 1.15, RaidBoardEffects.luck(i + 5)), takes * d / maxf(1.0, long)])
 	_light(list, lives, 0.0)
 
 
@@ -48,7 +50,7 @@ func burst(at: Vector2, wide: float, high: float, lives: float, count: int) -> v
 	var list: Array[Array] = []
 	for i in count:
 		var out := sqrt(float(i) / count)
-		list.append([at + Vector2.RIGHT.rotated(i * 2.4) * wide * out, high * lerpf(1.0, 0.45, out) * lerpf(0.8, 1.2, RaidBoardEffects.luck(i + 9)), 0.0])
+		list.append([at + Vector2.RIGHT.rotated(i * 2.4) * wide * out, high * lerpf(1.0, 0.6, out) * UNEVEN[i % UNEVEN.size()] * lerpf(0.85, 1.15, RaidBoardEffects.luck(i + 9)), 0.0])
 	_light(list, lives, look.metre)
 
 
