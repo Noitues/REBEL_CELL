@@ -21,7 +21,7 @@ const HEADS: Dictionary = {
 	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "op": "first operative: op:CLASS", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
-	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
+	"op": "start pick: op:CLASS", "start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
 	"upgrade": "shop, event, HQ: upgrade:CARD",
 }
 
