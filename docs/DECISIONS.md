@@ -21664,3 +21664,19 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 ### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
 
 - In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.
+
+## 2026-12-31: The GDD's raid is the browser's raid (J2.13); loading a save plays raids again without looking ahead
+
+- **What changed:** GDD chapter 7 is written anew, from `RAID_RULES.md` and the rules as they stand in `scripts/core/raid_b/`. Out: the port's grid raid (rounds of 8 ticks,
+  weapons, routes, evacuation, retakes). In: evidence that must burn, three groups in the streets, posts, traps and combos, STAY BEHIND, one play that may stay. With it 1.3, 3.1 to 3.4, 11
+  and 13: a raid costs the site always and changes no Heat, our HQ loses health only for evidence that is left, a boss fight lost calls raid 4 instead of ending the campaign.
+- **Why:** the designer ruled on 2026-12-29 that the browser's raid replaces the old one, and the campaign now calls it. The entry of that day said GDD 7 stays until the raid is adopted; the
+  orchestrator ordered the chapter now. The designer has not played the raid in the game yet: the GDD says so.
+- **What the port added to the browser's rules:** the campaign calls the raid (a Heat mark, or a lost boss fight) and only raid 4 is HARD; one play may stay after each raid, only in that raid's
+  own streets; no upgrades yet. Where `RAID_RULES.md` and the data have other numbers (STAY BEHIND 10%, `wave_evidence`), the GDD has the data's.
+- **Open for the designer:** weapons and the Armory have no use in the new raid (GDD 13).
+- **Loading:** a raid of a save is played again (`RaidBState.again`) without reports, and nobody asks before every step whether it is decided; what a play cost them is counted only for the kinds
+  that stayed. `RaidBJudge` plays every recorded raid both ways and wants the same end and the same plays. The districts of the one city are drawn once (`RaidBFought.city`), and the search for
+  raid 4's streets drops a try as soon as the first group does not fit. Ten late raids (`time_replay.gd`): 0.6 s with nothing kept (it was 2.6 to 3), 1.1 to 1.3 s with a play kept after each (it was 5.9).

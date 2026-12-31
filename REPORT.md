@@ -4,6 +4,10 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 
 ## 2026-12-31: RUN's stops say whom they are about (asked for by cityraid)
 
+**Green hash for batch 25: `452c0bf0d`** (in place of `ddc310e0c` below), hub `bbf5a785b` merged. cityraid has the names.
+
+**The search for RUN's stops** stays as it is. In the 13 longest recorded raids it takes 0.13 s a step on average and 1.1 s at most; the worst ever seen is 6 s, once, in a late campaign raid. I tried ending the second search early: no gain, since nearly all the time goes into steps where nothing is found. Going further would mean leaving something out of the search, and then RUN would stop elsewhere than in the browser. I need nothing decided; tell me what you want next.
+
 `RaidBStop.units` is filled for NEAR (all who are close), MOVE (who would turn round), VOICE (who is freed) and DOOR (who walks in). New beside it: MOVE has `block` and `block_to` (the roadblock and its new street), DOOR has `pieces` (what would still win a step). `use` stays empty for these four. When RUN stops, where, and the words are as before. Checked on 188 such stops in the 56 recorded raids; the judge asks for it in every raid from now on.
 
 ## 2026-12-31: What the board says before a click (RAID_RULES 12.2)

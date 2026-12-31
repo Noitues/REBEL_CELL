@@ -13,10 +13,14 @@ const AFTER: Array[String] = ["keep", "nothing"]
 
 ## Does all of `moves` up to the end of the raid in `raid`, which was just opened. Returns "" or what went wrong, and with which.
 static func replay(raid: RaidB, moves: Array[Dictionary]) -> String:
-	for i in moves.size():
+	var last := moves.size() - 1
+	while last >= 0 and moves[last]["do"] in AFTER:
+		last -= 1
+	for i in last + 1:
 		var move := moves[i]
 		if move["do"] in AFTER:
 			break
+		raid.state.again = i < last
 		var q := act(raid, move)
 		if q.is_empty() or q[1] != "":
 			return "move %d, %s: %s" % [i, move["do"], "unknown" if q.is_empty() else q[1]]

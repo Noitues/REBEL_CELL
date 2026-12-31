@@ -42,6 +42,17 @@ static func close(next: RaidBNext, data: RaidBAfterData, stand: RaidBStand, s: R
 	return out
 
 
+## Counts the plays that would leave a work of one of these `kinds`: a raid that was played again (`RaidBInput.replay`) left that for later.
+static func count(data: RaidBAfterData, s: RaidBState, kinds: Array[String]) -> void:
+	for p in s.plays:
+		if p.piece in data.leaves and kinds.has(_kind(data, p)):
+			RaidBPlaying.count_later(s.rules, p)
+
+
+static func _kind(data: RaidBAfterData, p: RaidBPlay) -> String:
+	return data.leaves_door if p.piece == "JAM" and p.door else data.leaves[p.piece]
+
+
 ## The plays of a raid that cost them something, best first.
 static func best_of(data: RaidBAfterData, s: RaidBState) -> Array[RaidBOffer]:
 	var out: Array[RaidBOffer] = []
@@ -50,7 +61,7 @@ static func best_of(data: RaidBAfterData, s: RaidBState) -> Array[RaidBOffer]:
 			continue
 		var o := RaidBOffer.new()
 		o.play = p
-		o.kind = data.leaves_door if p.piece == "JAM" and p.door else data.leaves[p.piece]
+		o.kind = _kind(data, p)
 		o.score = p.lost + data.play_out * p.out
 		o.number = out.size()
 		o.title = ("%s and " % _piece(data, s.rules, p.helper, p.helper_who) if p.helper != "" else "") + _piece(data, s.rules, p.piece, p.who)
