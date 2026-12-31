@@ -1,5 +1,6 @@
 extends Control
-## Films the end of a campaign in the joined game (`BGame`), from its last fight to the title: `won`, `nobody` (lost at their HQ, nobody is left), `stopped`.
+## Films the end of a campaign in the joined game (`BGame`), from its last fight to the title: `won`, `nobody` (lost at their HQ, nobody is left), `stopped` or `street`
+## (another campaign over it).
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_end_lab.tscn -- won
 ## Its campaign is played by the pilot; the last fight is won or lost by the test key. Dev tool.
 
@@ -80,6 +81,27 @@ func _file() -> void:
 	(game.view as BEndPage).title_pressed.emit()
 	await _until(func() -> bool: return RunBridge.under_way() != null)
 	await _until(func() -> bool: return RunBridge.under_way() == null)
+
+
+## A new campaign over the one that runs: from the city, or (`street`) from the climb.
+func _stopped() -> void:
+	await _stop(false)
+
+
+func _street() -> void:
+	await _stop(true)
+
+
+func _stop(street: bool) -> void:
+	game.gs = ClimbStand.campaign() if street else BJumpDriver.reach(BJumpDriver.HQ_READY)
+	game.view.hide()
+	game.refresh()
+	await _until(func() -> bool: return (game.stage.view != null and game.stage.view.rig.is_prepared()) if street else game.view is BCityPage)
+	await _wait(LOOK * 3.0)
+	(WorldPanels.first_of(&"restart_campaign") as Callable).call()
+	await _until(func() -> bool: return RunBridge.under_way() != null)
+	await _until(func() -> bool: return RunBridge.under_way() == null)
+	await _wait(LOOK * 2.0)
 
 
 func _wait(seconds: float) -> void:

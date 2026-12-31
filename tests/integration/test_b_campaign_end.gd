@@ -132,3 +132,19 @@ func test_the_title_takes_the_end_away_with_it() -> void:
 	_game.show_title()
 	assert_null(_game.last.showing())
 	assert_true(_game.view is BTitleView)
+
+
+func test_a_new_campaign_over_a_running_one_puts_our_lights_out_first() -> void:
+	_game.gs = BJumpDriver.reach(BJumpDriver.HQ_READY)
+	_game.refresh()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BCityPage and World.of_session().shown() != null, LONG), "the city stands")
+	var before := _game.gs
+	var living: int = before.c.crew.size()
+	assert_eq(EndCampaign.living(before).size(), living)
+	(WorldPanels.first_of(&"restart_campaign") as Callable).call()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() != null, LONG))
+	assert_eq((RunBridge.under_way()._stopped["people"] as Array).size(), living, "everybody who is left goes")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, LONG), "and it goes on by itself")
+	assert_ne(_game.gs, before)
+	assert_eq(_game.gs.c.seed, before.c.seed)
+	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_END, "no file for it: another campaign begins")

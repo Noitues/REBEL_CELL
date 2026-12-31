@@ -660,11 +660,14 @@ func _bring(key: String, fresh: bool) -> bool:
 	if _veil != null:
 		_veil.queue_free()
 		_veil = null
+	var stopped := {}
+	if fresh and gs != null and gs.c.screen != BCampaignState.SCREEN_END and TitleCity.stands():
+		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs)}
 	var why := take_campaign(loader.take(key), save_path, fresh)
 	if why != "":
 		_msg.text = why
 		return false
-	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh):
+	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh, stopped):
 		refresh()
 	return true
 
