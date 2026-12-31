@@ -45,13 +45,29 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 3.0) var water_life: float = 0.8
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.25
-## The beam on their HQ once it can be taken is green, and so much weaker than the others: their tower stands in it.
-@export_range(0.0, 1.0) var their_beam: float = 0.6
+## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff9d26"), Color("#ff4f9a"), Color("#ff4a22"), Color("#ffd48c")])
+@export var quarter_ink: float = 16.0
+## The line of light round all that is ours: its width (px) and that of its glow, how strong the glow.
+@export var our_line: Vector2 = Vector2(2.0, 7.0)
+@export_range(0.0, 1.0) var our_line_glow: float = 0.22
+## Their HQ can be taken: how much darker all the rest is while it waits; its disc (px) and where that hangs from the tower's foot; its name.
+@export_range(0.0, 1.0) var finale_dark: float = 0.25
+@export var finale_coin: float = 33.0
+@export var finale_at: Vector2 = Vector2(0, 40)
+@export var finale_text: int = 30
+## The shaft of light round the tower: from so far to so far beside its middle (px), how strong its inner and its outer band.
+@export var shaft: Vector2 = Vector2(17, 52)
+@export var shaft_light: Vector2 = Vector2(0.5, 0.28)
+## How far its light lies on the ground against a lamp's.
+@export var finale_reach: float = 1.9
 ## The warmth round our HQ on the first evening: reach (metres) and strength; it is gone when so many places are ours.
 @export var our_glow: Vector2 = Vector2(1400, 2.0)
 @export var our_glow_until: int = 7
 ## A lamp's reach on the ground (metres); how bright the lamps of places not picked stay; how much brighter one shines that is pointed at.
 @export var lamp_reach: float = 330.0
+## Round every place the city is quiet for so many metres, so that its pin reads.
+@export var calm_reach: float = 230.0
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
@@ -89,6 +105,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
 @export var next_ring: Vector2 = Vector2(6.0, 2.5)
 @export var coin_home: float = 17.0
+## Our HQ's health: one of its ten blocks, and the gap to the next; from so many tenths down it flickers: seconds red, seconds pink.
+@export var home_bar: Vector2 = Vector2(8, 12)
+@export var home_gap: float = 3.0
+@export var home_low: int = 3
+@export var home_flicker: Vector2 = Vector2(0.42, 0.26)
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
 @export var drop_reach: float = 95.0
@@ -200,7 +221,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["metre", "distance", "least_wide", "lamp_reach", "alarm_reach", "alarm_seconds", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "alarm_reach", "alarm_seconds", "quarter_ink", "finale_coin", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
 			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
@@ -211,6 +232,10 @@ func validate() -> Array[String]:
 	for key in ["network_at", "raid_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
+	if home_flicker.x + home_flicker.y < 1.0 / FlashLimiter.new().max_per_second:
+		out.append("home_flicker: more flashes a second than the limit")
+	if our_hues.is_empty():
+		out.append("our_hues: at least one")
 	if heat_bar.end.x > 915.0:
 		out.append("heat_bar: must end by 915, the panels' stickers hang right of it")
 	return out

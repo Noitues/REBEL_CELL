@@ -10,6 +10,7 @@ var mass: ArrayMesh
 var soil: ArrayMesh
 var road: ArrayMesh
 var blocks: CityBlockMap
+var quarters: CityQuarters
 
 
 ## Builds it from `p_city`. Runs on any thread.
@@ -18,6 +19,7 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	out.city = p_city
 	out.blocks = CityBlockMap.build(p_city, look.metre)
 	var guides := CityGuides.of(p_city)
+	out.quarters = CityQuarters.build()
 	var bare := RaidBoardModel.new()
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}

@@ -1013,6 +1013,10 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_card_minute.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_card_icons.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -1734,6 +1738,10 @@
 			"tier": "full"
 		},
 		"res://tests/unit/test_fw_wedge_store.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_quarters.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
 		},

@@ -354,8 +354,8 @@ func _deal() -> void:
 	if _calls:
 		round.view.call_out()
 	_calls = false
-	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
 	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
+	var net := _sticker(&"network", NETWORK, RaidSticker.WHITE if raided else RaidSticker.YELLOW, -2.0, network_requested.emit)
 	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
 	net.position = corner - net.size
 	var at := look.doors_at
@@ -368,7 +368,7 @@ func _deal() -> void:
 			raid = RaidOfCampaign.new(self)
 			raid.known.connect(_raid_known)
 			add_child(raid)
-		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
+		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
 		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
 		_pieces_sign()
 
@@ -422,8 +422,8 @@ func _put_answers() -> void:
 		_says.position = (first.position - Vector2(0, _says.size.y + look.stay_gap)).clamp(Vector2.ZERO, size - _says.size)
 
 
-func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable) -> RaidSticker:
-	var s := RaidSticker.new(word, UiTheme.HEADING, fill, tilt)
+func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable, step: int = UiTheme.HEADING) -> RaidSticker:
+	var s := RaidSticker.new(word, step, fill, tilt)
 	s.focus_mode = Control.FOCUS_NONE
 	s.pressed.connect(pressed)
 	add_child(s)
