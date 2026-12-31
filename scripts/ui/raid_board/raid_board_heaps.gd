@@ -45,6 +45,11 @@ const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Ve
 const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
 const STAR_BIG := 1.33
+## A symbol that stands for more than one is so many times as large, where it has room.
+const MORE_BIG := 1.22
+## Where a second kind may stand beside the first, whole, when the street has no room: so far apart (in the radius of each), the first free one.
+const BESIDE := 1.4
+const BESIDE_WAYS: Array[Vector2] = [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]
 ## And takes so many times their length of a street, its row of marks so many times as low.
 const STAR_LONG := 1.45
 const STAR_AT := 1.2
@@ -65,6 +70,8 @@ const KNOT := 1.4
 var goes: Dictionary = {}
 ## Corners where even that is not enough for kinds side by side.
 var tight: Dictionary = {}
+## Corners where a symbol for more than one is no larger than the others: there is no room.
+var plain: Dictionary = {}
 ## Name of a site they are after -> the side of its sign it is written on.
 var names: Dictionary = {}
 var _from: Dictionary = {}  # the same as the frame came
@@ -136,12 +143,14 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 		boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	for c: int in stacks:
 		if (kinds[c] as Array).size() > 1 and (marks.heaps.tight.has(c) or not _room(c, boxes)):
-			out[c] = _pile(marks, c, kinds[c], r)
+			var beside := _beside(marks, c, kinds[c], r, boxes)
+			out[c] = beside if not beside.is_empty() else _pile(marks, c, kinds[c], r)
+			boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	return out
 
 
-static func _big(q: Array) -> float:
-	return STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0
+static func _big(marks: RaidBoardMarks, c: int, q: Array) -> float:
+	return (STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0) * (MORE_BIG if q.size() > 1 and not marks.heaps.plain.has(c) else 1.0)
 
 
 ## The kinds `l` of corner `c` one behind another along the street the first of them came by.
@@ -155,7 +164,7 @@ static func _file(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	for i in l.size():
 		if i > 0:
 			far += (_half_of(l[i - 1]) + _half_of(l[i])) * r
-		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(l[i]), l[i]])
+		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(marks, c, l[i]), l[i]])
 	return out
 
 
@@ -187,6 +196,35 @@ static func _back(marks: RaidBoardMarks, c: int, u: Dictionary) -> PackedVector2
 	return best
 
 
+## Two kinds `l` of corner `c` side by side, the second one as large as ever, at the first place that is free of the other heaps (`boxes`: corner -> where they
+## are, px), of what is yours and of the first one's way on. Empty: there is none, or there are more of them.
+static func _beside(marks: RaidBoardMarks, c: int, l: Array, r: float, boxes: Dictionary) -> Array:
+	if l.size() != 2:
+		return []
+	var ahead := Vector2.ZERO
+	if int(l[0][0]["next"]) >= 0:
+		ahead = marks._at(c).direction_to(marks._at(int(l[0][0]["next"]))) * (-1.0 if int(l[0][0]["back"]) > 0 else 1.0)
+	var taken := marks.heaps.ours()
+	for t in (marks.model.data["targets"] as Array).size():
+		taken.append(marks.heaps.name_box(marks.target_pixel(t), marks.model.data["targets"][t]["name"]))
+	for i in (marks.model.data["sites"] as Array).size():
+		taken.append(_square(marks.site_pixel(i), marks.ring_r(i)))
+	for o: int in boxes:
+		if o != c:
+			taken.append_array(boxes[o])
+	for way in BESIDE_WAYS:
+		if way.dot(ahead) > DOWN:
+			continue
+		var first := _big(marks, c, l[0]) * marks._size_of(l[0][0]) * (HELD_STEP if way == Vector2.DOWN and int(l[0][0]["hold"]) > 0 else 1.0)
+		var far := BESIDE * r * (first + _big(marks, c, l[1]) * marks._size_of(l[1][0]))
+		var second := [l[1][0], l[1].size(), way * far, _big(marks, c, l[1]), l[1]]
+		var box := marks.heaps._boxes([second])[0]
+		box.position += marks._at(c)
+		if Rect2(Vector2.ZERO, marks.size).encloses(box) and not taken.any(func(q: Rect2) -> bool: return q.intersects(box)):
+			return [second, [l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]]]
+	return []
+
+
 ## The kinds `l` of corner `c` where they have no room: the first as large as ever, the others small.
 static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	var heap: Array = []
@@ -205,7 +243,7 @@ static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 			first_at = Vector2(MARK_BESIDE * star * r, 0.0)  # or beside it
 	for i in range(1, l.size()):
 		heap.append([l[i][0], l[i].size(), first_at + Vector2((i - 1) * MARK_STEP * MARK * r, 0.0), MARK, l[i]])
-	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(l[0]), l[0]])
+	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]])
 	return heap
 
 
@@ -349,6 +387,7 @@ func _settle() -> void:
 	goes = {}
 	var units := (_marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and not _marks._told(u).has("at"))
 	tight.clear()
+	plain.clear()
 	var heaps := laid(_marks, units)
 	var order := heaps.keys()
 	IdSort.sort_ids(order)
@@ -365,7 +404,9 @@ func _settle() -> void:
 	for c: int in order:  # with its kinds side by side it still covers something: then as one symbol with marks
 		if (heaps[c] as Array).size() > 1 and float(left[c]) > FREE * _marks.k():
 			tight[c] = true
-	if not tight.is_empty():
+		if float(left[c]) > FREE * _marks.k():
+			plain[c] = true
+	if not tight.is_empty() or not plain.is_empty():
 		heaps = laid(_marks, units)
 		_place(heaps, order, mine)
 	for c: int in order:  # where a heap still lies on a name, the name makes way

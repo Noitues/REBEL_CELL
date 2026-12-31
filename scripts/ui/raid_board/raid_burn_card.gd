@@ -15,6 +15,10 @@ const NAME_AT := 104.0
 const FLAMES := 7
 const FLAME := 15.0
 const SWAY := 9.0
+## Its upper edge is scorched like the stack it feeds: in so many bites, so deep (px, least and most), a glowing line so wide under them.
+const BITES := 11
+const BITE := Vector2(4, 13)
+const GLOW := 2.5
 
 var id: String
 ## How far (px) it stands out of the edge; the row eases it there.
@@ -82,8 +86,22 @@ func _draw() -> void:
 		while px > UiTheme.CAPTION and font.get_string_size(tr(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 			px -= 1
 		draw_string(font, Vector2(BORDER * 2.0, NAME_AT), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI)
+	_scorched(left)
 	if ash >= 0.0 or ready_to_burn:
 		_flames(left)
+
+
+## Its upper edge, eaten by fire, as far down as `y`.
+func _scorched(y: float) -> void:
+	if y < BITE.y + BORDER:
+		return
+	var edge := PackedVector2Array()
+	for i in BITES + 1:
+		edge.append(Vector2(SIZE.x * i / BITES, lerpf(BITE.x, BITE.y, RaidBoardEffects.luck(i * 5 + _word.length()))))
+	var black := edge.duplicate()
+	black.append_array([Vector2(SIZE.x, -1), Vector2(0, -1)])
+	draw_colored_polygon(black, Palette.VINYL_INK)
+	draw_polyline(edge, Palette.HEAT_FLAGGED, GLOW, true)
 
 
 ## Fire along its foot, at height `y`.

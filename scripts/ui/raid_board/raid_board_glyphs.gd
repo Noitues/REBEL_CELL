@@ -80,11 +80,19 @@ static func tip(ci: CanvasItem, shape: PackedVector2Array, r: float, fill: Color
 	ci.draw_colored_polygon(shape, fill)
 
 
+## Symbol `ring` and the `point` on its edge (px) as one shape with one edge; where they do not meet the symbol stays as it is.
+static func pointed(ring: PackedVector2Array, point: PackedVector2Array) -> PackedVector2Array:
+	var one := Geometry2D.merge_polygons(ring, point)
+	return one[0] if one.size() == 1 and not Geometry2D.triangulate_polygon(one[0]).is_empty() else ring
+
+
 ## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads). `point`: a piece of its edge (px) that says where it goes.
 static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR, point: PackedVector2Array = PackedVector2Array()) -> void:
 	var ring := unit_shape(kind, at, r)
-	if not point.is_empty():
-		tip(ci, point, r, Palette.STICKER_DIE_CUT if hollow else fill)
+	if not point.is_empty() and not hollow:
+		ring = pointed(ring, point)
+	elif not point.is_empty():
+		tip(ci, point, r, Palette.STICKER_DIE_CUT)
 	var under := PackedVector2Array()
 	for p in ring:
 		under.append(p + Vector2(0, r * 0.22))

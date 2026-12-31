@@ -858,3 +858,67 @@ func test_the_red_way_points_at_the_site() -> void:
 					assert_gt((px[-1] - px[-2]).normalized().dot((mid - px[-1]).normalized()), 0.999, "%s %d: it points at it" % [q[0], f])
 					assert_almost_eq(px[-1].distance_to(mid), view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * RaidBoardRoute.OFF_RING * marks.k(), 0.5, "%s %d: on its ring" % [q[0], f])
 	assert_gt(seen, 20)
+
+
+## A symbol that stands for more than one is larger, and where it goes is part of its shape: one outline that reaches further that way.
+func test_a_stack_is_one_larger_piece_with_its_direction() -> void:
+	var marks := _view("late", 56).marks
+	marks.heaps.plain = {7: true}
+	var two := [{"kind": "CAR"}, {"kind": "CAR"}]
+	assert_gt(RaidBoardHeaps._big(marks, 3, two), RaidBoardHeaps._big(marks, 3, [two[0]]))
+	assert_eq(RaidBoardHeaps._big(marks, 7, two), RaidBoardHeaps._big(marks, 7, [two[0]]), "where it has no room it is as large as the others")
+	var ring := RaidBoardGlyphs.unit_shape("CAR", Vector2.ZERO, 20.0)
+	var point := PackedVector2Array([Vector2(40, 1), Vector2(40, -1), Vector2(8, -12), Vector2(8, 12)])
+	var both := RaidBoardGlyphs.pointed(ring, point)
+	assert_almost_eq(PencilShapes.bounds(both).end.x, 40.0, 0.1)
+	assert_almost_eq(PencilShapes.bounds(both).position.x, PencilShapes.bounds(ring).position.x, 0.1)
+	assert_false(Geometry2D.triangulate_polygon(both).is_empty())
+	var off := PackedVector2Array([Vector2(90, 1), Vector2(90, -1), Vector2(70, -12), Vector2(70, 12)])
+	assert_eq(RaidBoardGlyphs.pointed(ring, off), ring, "one that does not touch it changes nothing")
+
+
+## Two kinds that have no room along the street stand side by side, both whole, where a place is free: off all other heaps and off what is yours.
+func test_a_second_kind_stands_beside_the_first() -> void:
+	var seen := 0
+	for q: Array in [["middle", 43], ["late", 56], ["late", 65], ["panic", 6], ["marketday", 5], ["last", 37]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		var units: Array = (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+		var laid := RaidBoardHeaps.laid(marks, units)
+		for c: int in laid:
+			if (laid[c] as Array).size() != 2:
+				continue
+			var l := [laid[c][1][4], laid[c][0][4]]
+			var alone := RaidBoardHeaps._beside(marks, c, l, marks.look.unit_px * marks.k(), {})
+			if alone.is_empty():
+				continue
+			seen += 1
+			assert_false(RaidBoardHeaps.is_mark(alone[0][3]), "it is no small mark")
+			var box: Rect2 = marks.heaps._boxes([alone[0]])[0]
+			box.position += marks._at(c)
+			assert_true(Rect2(Vector2.ZERO, view.size).encloses(box))
+			for o in marks.heaps.ours():
+				assert_false(o.intersects(box), "%s %d: not on what is yours" % q)
+			var full := {}
+			for way in 4:
+				full[1000 + way] = [Rect2(marks._at(c) - Vector2.ONE * 300.0, Vector2.ONE * 600.0)]
+			assert_true(RaidBoardHeaps._beside(marks, c, l, marks.look.unit_px * marks.k(), full).is_empty(), "no place, then it is a mark as before")
+	assert_gt(seen, 0)
+
+
+## Who holds a site at the upper edge stands beside its sign, all of them in the picture under the bar.
+func test_a_light_at_the_upper_edge_stands_beside_its_sign() -> void:
+	var view := _view("late", 56)
+	var marks := view.marks
+	var other := -1
+	for i in (view.model.data["sites"] as Array).size():
+		if marks.aimed_at(i) < 0:
+			other = i
+			break
+	assert_gte(other, 0)
+	var mid := view.size * 0.5
+	assert_almost_eq(marks.foot_of(other, mid).x, mid.x, 0.01, "over it, where there is room")
+	var high := Vector2(mid.x, marks._post_room().position.y + 20.0 * marks.k())
+	var foot := marks.foot_of(other, high)
+	assert_gt(absf(foot.x - high.x), marks.site_r(other))
+	assert_gte(foot.y - marks.look.beacon_px * marks.k() * RaidBoardHeaps.LAMP.y, marks._post_room().position.y - 0.01, "none of it is under the bar")

@@ -1176,7 +1176,8 @@ func target_pixel(t: int) -> Vector2:
 func foot_of(i: int, at: Vector2) -> Vector2:
 	var r := site_r(i)
 	if aimed_at(i) < 0 or _over_now or _now["phase"] == "crew" or stage.near() > 0.5:
-		return at - Vector2(0, look.site_px * k() * 0.6)
+		var side := _aside_of(i, at)
+		return at - Vector2(0, look.site_px * k() * 0.6) if side == 0.0 else Vector2(at.x + side * (site_r(i) * 1.3 + look.beacon_px * k() * heaps.LAMP.x * 0.5), _low_foot(i, at))
 	if not is_same(_sided, _now):
 		_sided = _now
 		_sides.clear()
@@ -1206,11 +1207,31 @@ func foot_of(i: int, at: Vector2) -> Vector2:
 	return at + (_sides[i] as Vector2) * k()
 
 
+## How low (px) the foot of a light beside the sign of site `i` at `at` (px) is: all of it stays under the bar at the top.
+func _low_foot(i: int, at: Vector2) -> float:
+	return maxf(at.y + site_r(i), _post_room().position.y + look.beacon_px * k() * heaps.LAMP.y)
+
+
+## The side (1 right, -1 left) on which whoever holds site `i`, its sign at `at` (px), stands beside it: over it the bar at the top would cut them. 0: over it.
+func _aside_of(i: int, at: Vector2) -> float:
+	var tall := look.beacon_px * k()
+	if stage.near() > 0.5 or at.y - look.site_px * k() * 0.6 - tall * heaps.LAMP.y >= _post_room().position.y:
+		return 0.0
+	for side: float in [1.0, -1.0]:
+		var wide := site_r(i) * 1.3 + tall * heaps.LAMP.x
+		var box := Rect2(at.x - (0.0 if side > 0.0 else wide), _low_foot(i, at) - tall * heaps.LAMP.y, wide, tall * heaps.LAMP.y)
+		if Rect2(Vector2.ZERO, size).encloses(box) and not keep_clear.any(func(q: Rect2) -> bool: return q.intersects(box)):
+			return side
+	return 0.0
+
+
 ## Where the name of whoever holds site `i` is written, their light at `foot` (px) and its sign so far (px) to the right of it: beside the light, on its outer
 ## side by the large site.
 func tag_of(i: int, foot: Vector2, beside: float) -> Vector2:
 	if aimed_at(i) >= 0 and site_r(i) > look.site_px * k() * 1.01:
 		return _tag_box(i, foot, 1.0 if foot.x >= site_pixel(i).x else -1.0, beside).get_center()
+	if foot.x < site_pixel(i).x - site_r(i):  # beside its sign, on the left
+		return _tag_box(i, foot, -1.0, 0.0).get_center()
 	return foot + Vector2(beside + (look.site_px * 1.35 + 22.0) * k(), -RaidBeaconLayer.FRAME_PX.y / 100.0 * look.beacon_px * k() * 0.45)
 
 
