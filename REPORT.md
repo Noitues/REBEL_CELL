@@ -1,5 +1,37 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
+Contains `claude/helper-fight` 29a047df4 and `claude/helper-answer` feb471115. Checked against the join (78a6ed18d): parse, content and rule checks clean; 258 selected tests, 0 failing, 16 pending. No full run.
+
+**51aa9deff is not to be taken by itself:** its wider check had three failures, all because the game now opens the table (the mouse campaign and the test bot did not know its books; books could not be opened by Enter). They are mended in this hash: the whole golden campaign is played by mouse through the table, and the keys 1 to 4 open the books from left to right.
+
+**PAUSE, OPTIONS, CODEX** (`films/pause_page.jpg`, `pause_options`, `pause_codex`)
+- One book with CREW and HQ, the same tabs, the same opening. Red two-press notes in pencil, the unsaved question on a taped note. Keys and functions as they were.
+- OPTIONS shows the title's list. The rows of the retired game are gone: nothing in the campaign reads them.
+- CODEX tells this campaign's rules and statuses. The old one told the retired game's.
+- `test_visual_merge` and `test_pause_page` looked for the blue box; they look for the notebook now. One line in `fx_e_seams.gd` keeps a headless run from taking a still.
+
+**The table** (`films/hq_table_closed.jpg`)
+- **Eight places are enough.** The rules give one doctrine for each of six milestones, six at most (`slots_max`). A test holds that.
+- The mouse on a thick line says "These two do not work together here".
+- The desk is much darker and calmer, with one warm lamp over the books. DOCTRINE stands in the middle of its hub, the "/" is long and leaning, the strips lie over an open book and are fully seen.
+
+**ROSTER** (`films/roster_full.jpg`, `films/roster_person_level.jpg`)
+- Photos, BENCH and SELL are larger; below them each person's weapons with stars, talents and traits.
+- **Runs and raids held are not there:** the campaign counts them for the cell, not for a person. A count of each person's would be new state in the rules.
+- LEVEL UP on a person's page gives a level of answer's pool, grey with the reason when there is none. The test bot can do it too.
+
+**One bar, one set of tabs:** in the joined map only my tabs are left; MENU and the ROSTER / ARCHIVE dock are gone. The map's own three doors at the lower left (CREW, MARKET, DEFENSE) still stand. They are the city map's.
+
+**For others**
+- **runend:** EARLY WARNING says "The raid's wave preview shows one round further ahead." That is the port's raid. The browser raid has beacons, so the line and what it does need a match there. The words are generated content; I did not touch them.
+- **end:** `docs/handoff/ends_port/end_campaign.gd` and its test name `BCrewBook`, which is only in their own folder. The parse check fails on them whenever they are in the diff, so I checked from the join (78a6ed18d) onward and not from 51aa9deff.
+
+**Questions**
+1. `BHqScreen`: my pick stays, I delete it with its tests once answer has moved to the table. Has answer moved?
+2. The map's MARKET door: my pick is that it opens WAR CHEST at ARMORY.
+3. The map's doors CREW and DEFENSE both open the table now, and they are the map's way to it. My pick: one door, HQ, in their place; the city group makes it.
+
 ## 2026-12-31, NOT finished yet: HQ is the table of notebooks, `claude/helper-panels` at 51aa9deff
 Pushed; its own tests are green (`test_hq_table`, 9; `test_b_screens_flow` and `test_sc1_hq_screens`, 20). The wider check is running. I put the result here; do not take the hash before that.
 
