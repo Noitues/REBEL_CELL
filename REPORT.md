@@ -1,3 +1,25 @@
+# 7dc4b7dd7: FINISHED (31 December) - the board on live rules
+
+On top of f894d0a48 (waiting for review). The joined game e6828fa4b is merged in.
+
+- **Proof 1:** the recorded late raid, its inputs played through the rules: all 69 frames are the same (`test_raid_live_replay`). Not compared: four fields of units that are already out.
+- **Proof 2:** a whole live raid with the mouse, from the first post to the paper: `films/bh4_live_raid.mp4`. Three other raids were played the same way without a picture. No script errors; what the rules refused was told on the board.
+- **The seam:** `RaidLive` takes `RaidBoardView.played(move)` and `go_pressed`, does the move in `RaidB`, appends the next frame to `model.frames` and shows it. A recording gives the board the same `model`. The next frame and what stops them are worked out beside the picture. Mine: `scripts/ui/raid_board`, `scripts/ui/raid_live`. raidend's: `scripts/core/raid_b`, `scripts/state/raid_b_*`.
+- **STEP** is one step; held down, they walk until the rules say stop. **START** takes no step for the player when there is something to do first.
+- **Words** only for "why they stopped" and "why not".
+- Also fixed: the raised corner of a roadblock (error at random in tests), `Settings.snapshot` without `by_mouse`.
+- **Tests:** 9 scripts, 135 tests, 0 failing. The full suite was not run.
+
+**Questions**
+1. What a trap did ("5 units lose 5 steps between them") is ready as a sentence, but not shown, because of "no hints in the raid". Right?
+2. KEEP: the rules may offer a place outside this raid's streets. The board cannot draw it, so today it is left out. My proposal: `RaidBKeep` looks for a place in this raid's streets first. That is runend's file.
+
+**WIP, c240597bf:** from the city map into a live raid and back (`RaidFromCity`), with the report from the campaign's rules and KEEP. Test green, film is being made. Next: into the game, at the place city named (`BCityPage.raid_requested`).
+
+L4 waits for your choice between Walls' small marks and the fan.
+
+---
+
 # f894d0a48: FINISHED (31 December) - L5, L6, L7
 
 On top of e5e9d4491 (approved). Based on hub batch 18.
