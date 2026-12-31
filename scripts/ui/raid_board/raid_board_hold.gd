@@ -16,6 +16,25 @@ func opening(_model: RaidBoardModel) -> void:
 	_owes.clear()
 
 
+## Of a JAM the "victim" are all it holds near the first one, its "maker" the last cars of the queue towards that one; the crossing, when that one stands in the jam.
+func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	var n := int(view.what().get("trap", -1))
+	if not what in ["victim", "maker"] or not RaidBoardEvent.is_jam(frame, n) or view.what().get("what", &"") != RaidBoardEvent.TRAP:
+		return PackedVector2Array()
+	var at := view.model.corners[n]
+	var held := view.marks.held_at()
+	if what == "victim":
+		var near := PackedVector2Array()
+		for p in held:
+			if p.distance_to(held[0]) < view.look.number(&"JAM_TOGETHER"):
+				near.append(p)
+		return near
+	var queue := view.look.jam_queue * RaidBoardJam.QUEUE
+	if held.is_empty() or held[0].distance_to(at) < queue:
+		return PackedVector2Array([at])
+	return PackedVector2Array([at.move_toward(held[0], queue * view.look.number(&"JAM_TAIL"))])
+
+
 ## Beside the trap it cuts; a hop as it is free.
 func symbol(u: Dictionary) -> Dictionary:
 	var by := view.marks.beads.off(u)

@@ -35,23 +35,23 @@ lists = Dictionary[StringName, Array]({
 {"on": "sprung", "after": 0.8, "do": "out"}
 ],
 &"JAM": [
-{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
+{"on": "called", "do": "look", "look": "victim+maker", "wide": 140.0, "at": Vector2(0.48, 0.6), "to": 0.6},
 {"on": "there", "do": "spring"},
-{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
 {"on": "sprung", "after": 1.8, "do": "leave", "to": 0.6},
 {"on": "sprung", "after": 1.8, "do": "out"}
 ],
 &"JAM_LATER": [
-{"on": "called", "do": "look", "look": "both", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.5},
+{"on": "called", "do": "look", "look": "victim+maker", "wide": 140.0, "at": Vector2(0.48, 0.6), "to": 0.5},
 {"on": "there", "do": "spring"},
-{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
 {"on": "sprung", "after": 1.1, "do": "leave", "to": 0.6},
 {"on": "sprung", "after": 1.1, "do": "out"}
 ],
 &"JAM_ALONE": [
 {"on": "called", "do": "look", "look": "trap+near", "wide": 260.0, "at": Vector2(0.46, 0.56), "to": 0.6},
 {"on": "there", "do": "spring"},
-{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.4, "round": 80.0},
+{"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
 {"on": "sprung", "after": 1.2, "do": "leave", "to": 0.6},
 {"on": "sprung", "after": 1.2, "do": "out"}
 ]
@@ -59,6 +59,8 @@ lists = Dictionary[StringName, Array]({
 numbers = Dictionary[StringName, float]({
 &"NEAR": 200.0,
 &"JAM_CONTACT": 0.65,
+&"JAM_TOGETHER": 130.0,
+&"JAM_TAIL": 0.7,
 &"JAM_CONTACT_MAP": 0.45,
 &"JAM_WET": 30.0,
 &"SET_UP_WIDE": 330.0,

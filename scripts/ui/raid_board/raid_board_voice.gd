@@ -78,6 +78,8 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_t = 0.0
 		var line := in_turn(view.model, now, int(q["corner"]), q["us"])
 		_panics = view.at_event() and String(view.what().get("name", "")) == PANIC
+		if _panics:  # the board stands in the middle of them, and they part round it
+			view.stage.props.told["ORDERS%d" % int(q["corner"])] = {"big": _n(&"PANIC_BOARD"), "kerb": 0.0}
 		for pack in packs(view.model, now):
 			if pack.all(func(id: int) -> bool: return line.has(id)) and _pack.is_empty():
 				_pack = pack

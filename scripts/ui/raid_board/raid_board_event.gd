@@ -119,8 +119,16 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
+	if q["what"] == TRAP and q["name"] == &"DARK" and _far_from(before, now, trap) > look.number(&"BOX_NEAR"):
+		q["dives"] = false  # no picture has both the power box and one it takes the light from: that is told on the map
 	q["list"] = _list_of(q, before, now)
 	return q
+
+
+## How far (metres) the nearest that the trap at corner `n` gets stands from it; 0 when it gets nobody.
+func _far_from(before: Dictionary, now: Dictionary, n: int) -> float:
+	var ids := caught_in(_model, before, now)
+	return 0.0 if ids.is_empty() else _model.corners[int(RaidBoardRams.unit_of(now, ids[0])["corner"])].distance_to(_model.corners[n])
 
 
 ## Where the truck comes from that rams street `e` in frame `f`: half way from its corner to the wall.
