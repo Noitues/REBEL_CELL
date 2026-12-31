@@ -560,6 +560,8 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
 	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
+	if wv.is_w2():
+		wv.add_child(TalentPencil.new(wv, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty()))
 	_level_sticker(o, R)
 
 
