@@ -1,3 +1,22 @@
+# 3d5d2b6c5: FINISHED (31 December) - the campaign remembers what its raids have shown; on hub 32 (9cb1183fc)
+
+**Runend's 36784a73b is merged in** (one commit): it opened the way for the list, I fill it. One conflict, in `raid_live.gd`, kept from both sides. If you join theirs separately, nothing meets.
+
+- **Kept:** names of combos, kinds of traps, the opening, and firstnight's PRESS. Saved the moment something is shown.
+- **Older save:** loads and has seen nothing. Only the opening is short from its second raid on (runend's rule).
+- **Left half-way:** keeps what was shown. A combo already shown in that raid stays on the map after CONTINUE too.
+- **New campaign:** empty. A seeded restart keeps the list: my choice, the player has seen it.
+- **Practice:** it is one fight and has no raid, so there is nothing to keep. The test only shows that a board outside a campaign leaves no trace in one.
+- **Rules:** none reads the list; the digest is the same with and without it. Added key `raid_seen`, no new format number.
+
+**In the real game** (one raid by hand, seed 2) the campaign then held: OPENING, DARK, PRESS, FIRE, FOAM, WALL. I did not play a second raid by hand to time it; that a known name gets the shorter length is tested.
+
+**Tests:** 25 scripts, 272 tests, 0 failing. Full suite not run. New tests set up their state, none plays for it or looks for a seed.
+
+**Nothing open.**
+
+---
+
 # 30322001f: FINISHED (31 December) - take this one instead of 989654888 for the next batch
 
 The caught scene and KEEP's sticker are done (entry below). Only change since: the third group on the city's order is now firstnight's line word for word, and my note on it in DECISIONS is gone, so the two join cleanly. One comment and one line of text: parse check only, no tests run again.
