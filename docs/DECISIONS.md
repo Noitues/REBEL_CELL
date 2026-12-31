@@ -21515,3 +21515,5 @@ Open questions for the designer:
 - Cards still in the draw pile are painted ahead too, one a picture: no plate stands in for a card on a new turn.
 - Shop, layout untouched: the counter goes on to the window's edges under warm, cyan and magenta light; the clerk's lines are larger, whole and lighter. Who carries an implant is said as "works for OZZY".
 - Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
+- No people in the run's street either (A-213): the figures before the shops (`world_people.gdshader`, `person_high`) and the "somebody" in lit windows are gone.
+- A street's windows are lit more often (`window_lit` 0.42 -> 0.55) and in real colours: most of a house in one of two ambers, now and then cyan, orange or pink; no grey-white rooms.
