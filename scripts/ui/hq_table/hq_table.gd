@@ -23,6 +23,8 @@ var stage: NotebookStage
 ## What the open book shows.
 var page: HqTablePage
 var _desk: TextureRect
+## The raids its picture shows.
+var _held := 0
 ## Where the open book is drawn before it is shown.
 var _press: SubViewport
 var _note := HqStrip.new()
@@ -56,10 +58,7 @@ func show_result(_move: String, r: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_desk = HqDesk.baked(LOOK.area)
-	_desk.modulate = _grey(LOOK.level(false))
-	_desk.gui_input.connect(_beside)
-	add_child(_desk)
+	_lay_desk()
 	for i in 4:
 		var s := HqStrip.new()
 		s.rotation_degrees = LOOK.strip_turns[i]
@@ -84,9 +83,25 @@ func _ready() -> void:
 		refresh()
 
 
+## The table with a stroke in it for each raid held off; its picture is made anew only when there is one more.
+func _lay_desk() -> void:
+	var held := gs.c.doc_held if gs != null else 0
+	if _desk != null:
+		if _held == held:
+			return
+		_desk.queue_free()
+	_held = held
+	_desk = HqDesk.baked(LOOK.area, held)
+	_desk.modulate = _grey(LOOK.level(picked_place >= 0))
+	_desk.gui_input.connect(_beside)
+	add_child(_desk)
+	move_child(_desk, 0)
+
+
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
+	_lay_desk()
 	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "$%d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])

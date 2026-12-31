@@ -357,3 +357,19 @@ func test_every_doctrine_has_a_place_and_a_thick_line_says_why() -> void:
 		assert_eq(wheel._get_tooltip(on_line) == HqWheel.APART, not wheel.touching(p), "line %d" % p)
 		told += int(not wheel.touching(p))
 	assert_gt(told, 0)
+
+
+func test_the_carvings_are_straight_and_the_tally_counts_the_raids_held_off() -> void:
+	var look := HqTable.LOOK
+	for c in look.carved:
+		var points: PackedVector2Array = look.carved_shapes[c["what"]]
+		assert_eq(points.size() % 2, 0, "%s: two points for each cut" % c["what"])
+		assert_between(points.size() / 2, 4, 9, "%s: 4 to 9 cuts" % c["what"])
+	var wood := table._desk
+	table.refresh()
+	assert_same(table._desk, wood, "the table is painted once")
+	g.c.doc_held += 1
+	table.refresh()
+	assert_ne(table._desk, wood, "one more raid held off is one more stroke")
+	assert_eq(table._desk.get_index(), 0, "under the books")
+	assert_eq((table._desk.get_node("Bake").get_child(0) as HqSurface).held, g.c.doc_held)

@@ -6,9 +6,6 @@ extends ClosedNotebook
 const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
 const LETTERS_SHARE := 0.86
 const GLOW := 1.6
-const SHADE_PX := 20
-const SHADE_AT := Vector2(3, 8)
-const SHADE_A := 0.62
 const CLOTH_A := 0.3
 
 ## Its place in the look file: 0 /root, 1 ROSTER, 2 ARCHIVE, 3 WAR CHEST.
@@ -70,10 +67,9 @@ func _draw() -> void:
 	draw_set_transform(up)
 	var shade := StyleBoxFlat.new()
 	shade.bg_color = Color(Palette.SHADOW, 0.01)
-	var dark := LOOK.desk == HqTableLook.Desk.TAGGED  # on a lighter table a book lies in a wider, softer shadow
-	shade.shadow_color = Color(Palette.SHADOW, SHADE_A if dark else LOOK.top_shade)
-	shade.shadow_size = roundi((SHADE_PX if dark else LOOK.top_shade_px) * (1.0 + lift * 0.4))
-	shade.shadow_offset = (SHADE_AT if dark else LOOK.top_shade_at).rotated(-rotation) - up * 0.6
+	shade.shadow_color = Color(Palette.SHADOW, LOOK.top_shade)
+	shade.shadow_size = roundi(LOOK.top_shade_px * (1.0 + lift * 0.4))
+	shade.shadow_offset = LOOK.top_shade_at.rotated(-rotation) - up * 0.6
 	draw_style_box(shade, Rect2(Vector2.ZERO, size))
 	var on := front()
 	on.position += up

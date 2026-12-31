@@ -167,58 +167,51 @@ extends Resource
 @export var service_step := 15.0
 
 @export_group("Desk")
-## What the notebooks lie on: the dark tagged boards, old wood or brushed steel.
-enum Desk { TAGGED, WOOD, STEEL }
-@export var desk := Desk.WOOD
-## Wood and steel: the light on them, and while a book is open; how much darker their corners are; how much finer than the layout they are drawn.
+## The table is old wood. The light on it, and while a book is open; how much darker its corners are; how much finer than the layout it is drawn.
 @export var top_level: Vector2 = Vector2(1.0, 0.65)
 @export_range(0.0, 1.0) var top_corners := 0.35
 @export var top_fine := 1.5
-## From the darkest tone to the lightest, the ink, the two tones of a burn and of rust, what a glass left, how much of the street's neon the steel mirrors.
+## From the darkest tone to the lightest, the ink, the two tones of a burn, what a glass left.
 @export var wood_tones: PackedColorArray
 @export var wood_ink: Color
 @export var wood_burn: PackedColorArray
 @export var wood_stain: Color
-@export var steel_tones: PackedColorArray
-@export var steel_ink: Color
-@export var steel_rust: PackedColorArray
-@export var steel_stain: Color
-@export_range(0.0, 1.0) var steel_neon := 0.24
-## Where a few of our words and stickers are on them, and how many at each place.
+## Where a few of our words and stickers are on it, and how many at each place.
 @export var tags_at: PackedVector2Array
 @export var tags_each := 4
-## A book's shadow on wood and steel: how wide, how strong, how far off.
+## A book's shadow on it: how wide, how strong, how far off.
 @export var top_shade_px := 30
 @export_range(0.0, 1.0) var top_shade := 0.55
 @export var top_shade_at := Vector2(6, 14)
-## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
-@export_range(0.0, 1.0) var desk_colour := 0.4
-@export_range(0.0, 1.0) var desk_light := 0.7
-@export_range(0.0, 1.0) var desk_wash := 0.14
-@export_range(0.0, 1.0) var desk_corners := 0.2
-## The light on the finished desk: low enough that the four titles are read first.
-@export_range(0.0, 1.0) var desk_level := 0.5
-## The light on the desk and the other books while one is open.
-@export_range(0.0, 1.0) var desk_open := 0.3
 
-## One lamp hangs over the books: the middle and half the size of its pool (shares of the screen), what is left of the light outside it, its colour.
-@export var lamp_at := Vector2(0.5, 0.52)
-@export var lamp_size := Vector2(0.56, 0.66)
-@export_range(0.0, 1.0) var lamp_dark := 0.22
-@export var lamp: Color
+@export_group("Carvings")
+## Our signs as straight cuts: two points for each, from -1 to 1, y down. Redraw one here; a curve cannot be cut.
+@export var carved_shapes: Dictionary[String, PackedVector2Array] = {}
+## Where each is: the middle, half its height, its turn in degrees, and how fresh it is (0 worn and full of dirt, 1 cut today).
+@export var carved: Array[Dictionary] = []
+## A cut: its width at the deepest, how far beside it its lit edge lies, where that edge is (the light comes from the upper left, as for the books'
+## shadows, and reaches the far wall), the wood under the surface.
+@export var cut_wide := 6.4
+@export var cut_edge := 2.0
+@export var cut_light := Vector2(0.45, 0.9)
+@export var cut_pale: Color
+## What makes one cut different from the next, taken in turn: how far the knife ran on (shares of its length), how deep it went, and where along it the
+## wood splintered (0: nowhere). Every so many cuts one is cut twice.
+@export var cut_runs_on := PackedFloat32Array([0.09, 0.02, 0.13, 0.05, 0.0, 0.11, 0.04])
+@export var cut_depths := PackedFloat32Array([1.0, 0.6, 0.85, 0.45, 0.95, 0.7, 0.35, 0.8])
+@export var cut_splinters := PackedFloat32Array([0.3, 0.0, 0.82, 0.55, 0.0, 0.2, 0.68, 0.0, 0.42, 0.9, 0.0])
+@export var cut_twice := 4
+## A stroke for each raid held off: where they start, from one to the next, how high, how many at most.
+@export var tally_at := Vector2(34, 560)
+@export var tally_step := 11.0
+@export var tally_high := 38.0
+@export var tally_most := 15
 
-@export var desk_boards: PackedColorArray
-@export var desk_gap: Color
-@export var desk_near_white: Color
-@export var pen: Color
-@export var pen_px := 4.0
 
-
-## The light on the desk, whatever it is made of.
+## The light on the table.
 func level(book_open: bool) -> float:
-	if desk == Desk.TAGGED:
-		return desk_open if book_open else desk_level
 	return top_level.y if book_open else top_level.x
+
 
 @export_group("Strips")
 ## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.

@@ -22133,6 +22133,9 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 ## 2026-12-31: The table of notebooks is not black (designer)
 - "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
 - Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.
+- **Picked, same day:** "table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- Built: steel and the black boards are gone, code and values. Seven of our signs are cut in (home, prompt, mast, heart, roadblock, bolt, anchor), each from straight cuts listed in `hq_table_look.tres`. The bomb was left out: in straight strokes it looked like a molecule.
+- Ours, not ruled: a tally with a stroke for each raid held off (`doc_held`), the newest one pale.
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
