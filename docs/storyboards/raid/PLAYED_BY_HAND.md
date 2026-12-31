@@ -47,8 +47,8 @@ What cannot be read at a glance, worst first:
 | L2 | 40.0, 94.1 | The small white number belongs to one kind on the corner, but stands between two symbols: it is not clear which one it counts. | Symbols (Walls) |
 | L3 | 36-60, 94-97 | Violet = walks back the wrong way. Nothing on the board says so, and the violet of FALSE ORDERS is the same while BLACKOUT causes it too. | Symbols (Walls), orchestrator |
 | L4 | 94.1, 96.4 | The yellow ring of who a trap reaches lies on the symbols it means and covers their edge. In a crowd one ring holds one and a half symbols. | Board (cityraid) with L1 |
-| L5 | 8.0-34 | The red route runs through the crew's beacon (HEX) and its corner, which are drawn over it: the way looks broken there. | Board (cityraid) |
-| L6 | 22, 38 | The red ring with the number of the next group lies on a roadblock. | Board (cityraid) |
+| L5 | 8.0-34 | The red route runs through the crew's beacon (HEX) and its corner, which are drawn over it: the way looks broken there. **Mended: the beacon leans aside.** | Board (cityraid) |
+| L6 | 22, 38 | The red ring with the number of the next group lies on a roadblock. **Mended: it moves off it.** | Board (cityraid) |
 | L7 | 89.6 | In the close shot of a dropped container the road sticker of a trap that is only LAID lies under STEP. The rule for the sprung one does not cover it. **Mended the same day.** | Board (cityraid) |
 
 Good: the lost corner of the plan, the fire, the blackout, the one-way street, whose turn it is, and the close shots are clear even at 22 units.
