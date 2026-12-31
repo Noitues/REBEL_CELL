@@ -234,7 +234,7 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 func test_the_way_into_a_fight_shows_the_room_before_the_ring_shuts() -> void:
 	for way: String in ["in_fight", "in_elite", "in_rack"]:
 		var plan: Dictionary = StreetRouteConfigData.shipped().passages[way]
-		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.44, way + ": the camera stands in the lit room first")
+		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.14, way + ": the camera stands in the lit room first")
 		assert_gte(float(plan["page"]), float(plan["shut"][1]), way + ": the page comes on the shut lock")
 		assert_gte(float(plan["dim"][0]), float(plan["shut"][0]), way + ": the light stays until the ring shuts")
 	var lock := RoomLock.hang(_view, "L3_1", StreetRouteConfigData.shipped().passages["in_fight"])

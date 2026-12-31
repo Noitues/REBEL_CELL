@@ -148,6 +148,11 @@ func _find_hidden() -> void:
 	pass
 
 
+func passage_shine(k: float) -> void:
+	if room_now() != null:
+		room_now().set_shine(k)
+
+
 ## The camera at share `u` of the way in: to the window, then straight through it. One way, both ways the same.
 func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:

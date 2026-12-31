@@ -111,6 +111,18 @@ func test_the_thread_builds_what_a_direct_call_builds() -> void:
 	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
 
 
+func test_the_masses_in_tiles_are_the_masses_in_one() -> void:
+	var far := _holder.borrow_far()
+	assert_gt(far.masses.size(), 20)
+	var one := _verts(CityViewMesher.new(_look.metre).masses(far.city, far.blocks))
+	var tiled := _verts(far.mass)
+	one.sort()
+	tiled.sort()
+	assert_true(one == tiled, "nothing lost, nothing twice")
+	for t in far.masses:
+		assert_lt(maxf(t.get_aabb().size.x, t.get_aabb().size.z), 2.0 * CityViewMesher.TILE * _look.metre)
+
+
 func test_a_great_block_is_one_pyramid() -> void:
 	var city := _holder.borrow_far().city
 	var g := CityGreatBlock.all(city)[1]

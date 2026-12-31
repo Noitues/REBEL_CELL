@@ -585,9 +585,11 @@ func _levels() -> void:
 		if street.is_done():
 			street.fronts.root.visible = run > 0.0
 			street.road.visible = run > 0.0
+			var high := _eye.position.y / look.metre
+			street.fronts.show_seen(falls(wide, numbers.wet) * here > 0.0 and high < numbers.mirrors_to, high < numbers.cars_to)
 			lists.append(street.mats)
 			var foot := street.plan.point(0.0, 20.0) * look.metre
-			var rises := falls(wide, numbers.houses) * here
+			var rises := falls(wide, numbers.houses) * here * smoothstep(numbers.houses_to.y, numbers.houses_to.x, high)
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
 	var sees := lerpf(SEES.x, SEES.y, smoothstep(CLEARS.x, CLEARS.y, _eye.position.y / look.metre))
