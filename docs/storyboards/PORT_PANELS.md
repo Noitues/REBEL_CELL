@@ -2,7 +2,7 @@
 
 Read from `port-campaign-b` at f5b1b990b (2026-12-31), beside `claude/helper-panels` at d8352cb03. Pictures: `port_panels/`, taken from the running port (seed 7; levels, talents and three of the four people were put in by the capture script). Read in code unless it says **seen**.
 
-**In short:** take the port's two books, keep our one mount. CREW opens its ROSTER, HQ opens its ARCHIVE at OUR CELL, PAUSE stays. The port's HQ screen is a place of the city map, not a panel.
+**In short:** take the port's two books, keep our one mount. CREW opens its ROSTER, HQ opens its ARCHIVE at OUR CELL, PAUSE is a page of the same book (designer, 31 Dec). The port's HQ screen is a place of the city map, not a panel.
 
 ## Which page replaces which
 | Tab | Ours | The port's | Picture |
@@ -14,7 +14,7 @@ Read from `port-campaign-b` at f5b1b990b (2026-12-31), beside `claude/helper-pan
 | HQ | `HqPage` FOR THE RAID | nothing in the book; what we own is bought and laid in HQ, the briefing and the raid | 13 |
 | HQ | (we have none) | ARCHIVE: FILES (8 kinds) and INCIDENT REPORTS | 05-12, 04 |
 | | `PanelOffer`, picking on HQ | doctrine pick on `BHqScreen` (**seen**); talent picks in the raid's plan or aftermath | 13 |
-| PAUSE (Esc) | `PausePage` with `PauseMenu` | `BMenuScreen`: **not taken**, pause stays as it is | |
+| PAUSE (Esc) | `PausePage` with `PauseMenu` | `BMenuScreen`: **not taken**; its look is a spread of the notebook (`PauseLook`) | |
 
 `BHqScreen` (13) and `BWeaponsScreen` (14) buy and change things. They stay screens opened from the map. `BTalentsScreen` (15) no longer has a tab: leave it out.
 
@@ -55,7 +55,7 @@ Everything after a "+" is **not shown by the port today**.
 ## Ruled (orchestrator, 2026-12-31)
 1. The HQ tab opens the ARCHIVE at OUR CELL. The port's HQ and weapons screens are places opened from the city map.
 2. The page for lost crew stays; the state must then keep the person, not only the name.
-3. The boss's paper becomes a page of the ARCHIVE. PAUSE stays as it is.
+3. The boss's paper becomes a page of the ARCHIVE. PAUSE is a page of the same book since 31 Dec.
 4. In a fight or a run CREW shows who is out with their real health, and offers no move the game refuses.
 5. ENEMIES fills as they are met. No weapon stickers in the ARCHIVE. Light tape on the photos. Prices on HQ in paper ink.
 

@@ -21310,3 +21310,10 @@ Ruled by the orchestrator, 2026-12-31:
 - The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
 - The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.
+
+## PAUSE is a page of the notebook (confirmed by the designer, 2026-12-31)
+
+- "ok to start it now"; keeping the old menu was only to save work. The same book as CREW and HQ, no blue box: stickers with their key in marker beside them, the red two-press warnings in red pen, the questions (quit, not saved) on a taped note (`NoteConfirm`). Functions, keys and signals are the old ones.
+- OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
+- CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
+- Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.

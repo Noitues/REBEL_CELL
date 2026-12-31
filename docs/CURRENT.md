@@ -75,7 +75,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
 | Raid: named combos | All twelve have a scene of their own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT, CRUSH, BUSY HANDS, BACKFIRE, SPILL, ROADBLOCK FOR GOOD, MARKET DAY. All others stay silent by the rules | 31 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; approved, but FLASHOVER (7.5, 7.5, 7 of 10) gets a last round: one new fire for the whole raid; then the foam (five of five critics: looks like boulders). BACKFIRE, BUSY HANDS, STAMPEDE, BLIND PANIC mended after two blind critics |
 | Our HQ falls | The camera goes to our own house, its lamps go out, up over the dark city, their file comes down | 30 Dec | `CityRound.close_file` (`HqLost`, `HqCaseFile`) | in the labs |
-| Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
+| Pause menu's look | A page of the notebook, the same book as CREW and HQ; OPTIONS and CODEX are spreads of it, questions a taped note. No blue box | 31 Dec | `PauseMenu`, `content/config/pause_look.tres` | confirmed by the designer, 31 Dec; built |
 | City of a campaign | **One fixed city for every campaign**, the drawn one (the browser's seed 1); what differs is who sits where. Solace's HQ stands where its tower is drawn | 31 Dec | orchestrator | the raid's rules follow it |
 
 ## Where the code is
@@ -124,7 +124,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 
 ## Settled by the designer, 30 December
 1. **The raid's city:** "Your new raid view is newer and approved." The real night city stays; RAID_R9 (a) of 12 December is retired.
-2. **The pause menu:** "keep pause as is". No notebook page.
+2. **The pause menu:** "keep pause as is" was only to save work. A notebook page after all (confirmed by the designer, 31 Dec: "ok to start it now").
 3. **Weapon and device stickers** (NF34 to NF38): "Ditch the weapon stickers."
 4. **Who decides what:** "Only the netrun related areas, UI panels, etc should be approved elsewhere. You have authority otherwise." So the look of the netrun and of the panels comes from the art session's approved work and is not redesigned here; the raid, the city, the transitions and everything else are decided by the orchestrator of this branch.
 5. **Input and language:** "no gamepad support and no other language but english support". New work adds neither. What the game has of both is taken out in one go once the designer's branches are joined (list below), so that it does not collide with them.
