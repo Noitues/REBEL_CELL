@@ -20,16 +20,18 @@ lists = Dictionary[StringName, Array]({
 {"on": "turned", "after": 0.6, "do": "out"}
 ],
 &"DARK": [
-{"on": "called", "do": "look", "look": "both", "wide": 210.0, "at": Vector2(0.46, 0.6), "to": 0.55},
-{"on": "there", "after": 0.1, "do": "spring"},
-{"on": "sprung", "after": 2.15, "do": "leave", "to": 0.6},
-{"on": "sprung", "after": 2.15, "do": "out"}
+{"on": "called", "do": "look", "behind": true, "look": "box", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "there", "after": 0.15, "do": "spring"},
+{"on": "sprung", "after": 0.75, "do": "look", "behind": true, "look": "gropes", "wide": 88.0, "at": Vector2(0.52, 0.56), "to": 0.8},
+{"on": "sprung", "after": 2.45, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 2.45, "do": "out"}
 ],
 &"DARK_LATER": [
-{"on": "called", "do": "look", "look": "both", "wide": 210.0, "at": Vector2(0.46, 0.6), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "look": "box", "wide": 84.0, "at": Vector2(0.5, 0.56), "to": 0.55},
 {"on": "there", "do": "spring"},
-{"on": "sprung", "after": 1.3, "do": "leave", "to": 0.55},
-{"on": "sprung", "after": 1.3, "do": "out"}
+{"on": "sprung", "after": 0.6, "do": "look", "behind": true, "look": "gropes", "wide": 88.0, "at": Vector2(0.52, 0.56), "to": 0.7},
+{"on": "sprung", "after": 1.8, "do": "leave", "to": 0.55},
+{"on": "sprung", "after": 1.8, "do": "out"}
 ],
 &"DARK_ALONE": [
 {"on": "called", "do": "look", "look": "trap", "wide": 1300.0, "at": Vector2(0.5, 0.52), "to": 0.55},
@@ -290,6 +292,15 @@ numbers = Dictionary[StringName, float]({
 &"BOX_BIG": 1.9,
 &"BOX_KERB": 0.75,
 &"BOX_WHITE": 0.18,
+&"BOX_FITS": 0.17,
+&"BOX_LIGHT": 5.0,
+&"BOX_REACH": 90.0,
+&"BOX_LIT_HIGH": 12.0,
+&"BOX_STREET": 0.4,
+&"BOX_BACK": 5.0,
+&"DARK_FACED": 120.0,
+&"DARK_ASIDE": 22.0,
+&"DARK_HIGH": 1.35,
 &"PANIC_BOARD": 1.55,
 &"PANIC_KERB": 0.8,
 &"DARK_MAP": 0.5,
@@ -299,8 +310,20 @@ numbers = Dictionary[StringName, float]({
 &"TORCH_APART": 0.15,
 &"TORCH_ALL": 0.4,
 &"TORCH_ON": 0.12,
+&"TORCH_LIT": 0.75,
+&"TORCH_SWINGS": 0.75,
+&"TORCH_SWEEP": 1.5,
+&"TORCH_MISSES": 0.7,
+&"TORCH_SMALL": 1.6,
+&"TORCH_FLARE": 7.5,
+&"TORCH_LONG": 60.0,
+&"TORCH_FALLS": 0.22,
+&"TORCH_BEAM": 0.3,
+&"TORCH_PALE": 0.8,
+&"TORCH_HOT": 1.3,
 &"FEEL_AFTER": 0.3,
 &"FEEL_TAKES": 0.5,
 &"FEEL_STAYS": 0.7,
-&"FEEL_FAR": 0.5
+&"FEEL_STOOP": 0.28,
+&"FEEL_FAR": 0.3
 })
