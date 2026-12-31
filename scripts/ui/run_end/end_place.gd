@@ -54,6 +54,11 @@ func home_box() -> Rect2:
 	return Rect2()
 
 
+## Where our mark is on that house now (px); empty without one.
+func mark_box() -> Rect2:
+	return Rect2()
+
+
 ## The way home, 0 .. 1: the place gets its own light back.
 func leave(_share: float) -> void:
 	pass

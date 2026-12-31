@@ -21737,6 +21737,12 @@ Open questions for the designer:
 ### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
 
 - In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
+
+### A netrun without the blue bar (orchestrator's order, 2026-12-31)
+
+- In a netrun and at its end the bar is gone, and every page has the whole picture. The runner's card of the fight stands at the fight's place in the lower left on every other page (`BRunnerCard`): integrity, free losses, and the credits beside it in the city's lime; what is not banked yet stands small behind them. Heat is told on the city and in the run's end, the crew in its book. The reward's two small lines (place, pending Heat) are gone.
+- Reward: the book at its own size, the open store lit behind it. Stash: TAKE IT beside the box. Overview: TARGET twice as large.
+- Shop's counter: the SLAP STACK lies open on it with the deck's stickers (a press brings it up), the box of parts and the first-aid kit stand there; the implant's note is in the clerk's window beside its name. The med patch counts in the integrity of the runner's card (was the street's own 30).
 - Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 
@@ -21758,9 +21764,24 @@ Open questions for the designer:
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+
+### The netrun as one hand, second round (orchestrator's order, 2026-12-31)
+
+- What the netrun shows of health is counted in the fight's integrity everywhere (`FwStreetAdapter.integrity_per_health`): the log's loss, the rack's and the terminal's gain, an event's heal, the med patch. The rules heal as before. Texts made from the export (a unique's "max health is 3 lower", the campaign's "+8 operative health") still count the street's health.
+- Prices of the incident report, the events and a sale are red or plain "$N" like everywhere, never "CR" or "c". What is given (a new operative) has no price.
+- Incident report: the photo of the site is clipped to the free half of the left sheet (`SitePhoto`). It is the street itself, taken as TAKEN comes to rest and cut out round our mark: a grey print, only our lime keeps its colour. Where no street stood (a save loaded on that page), a street of the city with the mark sprayed over it. TAKE and SKIP are as large as the stash's sticker.
+- Shop: who carries no implant that could be upgraded sees the implant for sale over the whole clerk's window.
+- Street: one white sticker names the other view, OVERVIEW or STREET, with its key [Z]; the word DECISION is gone from the screen.
+- TARGET's word and arrow in the street have a dark rim four times as wide (`GreasePencilMark.rim`), for they lie over lit walls.
 - While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
 - A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
 - Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
   `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+### The netrun as one hand, third round (2026-12-31)
+- An event keeps its paper over the street (C4) and the camera goes into no room. New: it moves along the street until the event's own window, the only one with its light on, stands free beside the page (`passages.in_page.room_at`), and the street behind is no longer blurred (`BRewardLook.EVENT_DIM`, `EVENT_BLUR`): it goes on living there.
+- The shop stands in the rooms group's back room. A page of a netrun has the whole picture since the bar went, so `ShopRoom.share` counts in the whole picture.
+- The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
+- The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.
