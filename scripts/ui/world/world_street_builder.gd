@@ -622,10 +622,13 @@ func _room(id: String) -> void:
 		(q["back"] as Array).append([p[0], float(p[1]) - ROOM_BACK, p[2]])
 	var told: Dictionary = _kinds.get(id, {})
 	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
-	var c: Array = _room_look["colors"][kind]
+	var what := RoomWhat.of_room(told.merged({"kind": kind}, true))
+	var c: Color = RoomMaterial.rgb(_room_look["colors"][kind]) if what == null else what.key
 	var node := MeshInstance3D.new()
 	node.name = "room_" + id
-	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), Color(c[0], c[1], c[2]), _room_look)
+	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null)
+	if what != null:
+		RoomWindow.add(node.mesh, q, what, RoomMaterial.rgb(_room_look["prop"]))
 	node.material_override = _room_lit
 	(_holders[r["bld_uid"]] as Node3D).add_child(node)
 	rooms[id] = node

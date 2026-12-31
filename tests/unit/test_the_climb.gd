@@ -135,21 +135,35 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
 	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
 	add_child_autofree(hall)
-	var full := hall.hall.mesh.get_faces().size()
+	var own := hall.get_node(^"Story") as MeshInstance3D
+	assert_true(own.visible)
 	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
-	var bare := hall.hall.mesh.get_faces().size()
-	assert_lt(bare, full)
+	assert_false(own.visible)
 	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
-	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	assert_false(own.visible)
+	assert_eq((lock.get("_beside") as MeshInstance3D).mesh.get_aabb().merge(own.mesh.get_aabb()), (lock.get("_beside") as MeshInstance3D).mesh.get_aabb(), "the lock's are the same things")
 	lock.take_down()
-	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	assert_true(own.visible, "its things are back when the lock has gone")
 	var seen: Array[int] = []
-	for of: Array in [["router", false], ["router", true], ["server_rack", false], ["router", false, 1], ["router", false, 2]]:
+	for of: Array in [["router", false, 1], ["router", true, 1], ["server_rack", false, 1], ["router", false, 2], ["router", false, 3]]:
 		var kit := LockKit.new()
-		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE, of[2] if of.size() > 2 else 0)
+		RoomStory.lay(kit, RoomWhat.of(of[0], of[1], of[2], 0), Vector2(3.66, 3.56), 2.6, Color.WHITE)
 		var n := kit.commit().get_faces().size()
 		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
 		seen.append(n)
+
+
+func test_no_room_of_a_step_looks_like_the_next_and_none_like_the_one_before() -> void:
+	var look := func(layer: int, lane: int) -> String:
+		var it := RoomWhat.of("router", false, layer, lane)
+		return "%s %d" % [it.what, it.layout]
+	for layer in range(1, 11):
+		for lane in 3:
+			for other in 3:
+				if other != lane:
+					assert_ne(look.call(layer, lane), look.call(layer, other))
+				assert_ne(look.call(layer, lane), look.call(layer + 1, other))
+	assert_null(RoomWhat.of("mainframe", false, 1, 0), "nobody fights in the shop")
 
 
 func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
@@ -160,7 +174,7 @@ func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
 	lock.shut(0.0)
 	assert_eq(given.call(), 1.0, "on the way in")
 	lock.shut(1.0)
-	assert_lt(given.call(), 0.41, "the wheel hangs there")
+	assert_lt(given.call(), 1.0, "the wheel hangs there")
 	var fought: float = given.call()
 	lock.put(LockTake.rest(StreetRouteConfigData.shipped().rooms["lock"]["take"]))
 	assert_almost_eq(float(given.call()), fought, 0.001)

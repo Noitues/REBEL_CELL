@@ -62,7 +62,7 @@ static func kinds_of(graph: Dictionary) -> Dictionary:
 	var bays := bays_of(graph)
 	var out := {}
 	for n: Dictionary in graph["nodes"]:
-		out[bays[String(n["id"])]] = {"kind": n["type"], "elite": n["elite"]}
+		out[bays[String(n["id"])]] = {"kind": n["type"], "elite": n["elite"], "layer": int(n["layer"]), "lane": int(n["index"])}
 	return out
 
 
@@ -79,7 +79,7 @@ func _place() -> void:
 		var corners := PackedVector3Array()
 		for p: Array in q["front"]:
 			corners.append((q["place"] as Transform3D) * Vector3(p[0], p[2], -float(p[1])))
-		rooms[id] = {"bay": bays[id], "bld": q["house"], "front": q["front"], "back": q["back"], "corners": corners, "u": q["u"], "kind": n["type"], "elite": n["elite"], "layer": int(n["layer"])}
+		rooms[id] = {"bay": bays[id], "bld": q["house"], "front": q["front"], "back": q["back"], "corners": corners, "u": q["u"], "kind": n["type"], "elite": n["elite"], "layer": int(n["layer"]), "lane": int(n["index"])}
 	var edges: Array = []
 	for e: Dictionary in run_graph["edges"]:
 		edges.append({"a": e["a"], "b": e["b"], "path": _link(rooms[e["a"]]["corners"], rooms[e["b"]]["corners"])})

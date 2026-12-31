@@ -27,6 +27,7 @@ uniform float door_open = 0.0;
 uniform vec3 store_light : source_color = vec3(1.0, 0.72, 0.36);
 uniform float store_gain = 1.0;
 uniform float store_depth = 0.45;
+uniform int store_fill = 0; // what is kept in it, see `shelves`
 uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crest_k = 0.0;
 uniform float drain = 0.0;
@@ -103,6 +104,12 @@ uniform float print_mid = 0.0;
 uniform vec3 livery : source_color = vec3(0.6);
 uniform float livery_k = 0.0;
 
+// The one light a fight room is known by, beside its largest thing: where, its colour, and how strong it is on the walls, on the edges of the things, how far it
+// reaches (BU). It stays when the room steps back behind the wheel.
+uniform vec3 key_at = vec3(0.0);
+uniform vec3 key_col : source_color = vec3(1.0);
+uniform vec3 key = vec3(0.0, 0.0, 1.0);
+
 varying flat vec4 face;
 varying vec3 v_w;
 // Where a mesh that hangs in the hall stands, in the hall's own axes (`RoomLock`): the hall's lamp and window are counted in them.
@@ -159,53 +166,77 @@ float lamp_bands(vec2 f, vec2 uv, vec2 lamp, float reach) {
 	return d < 0.42 ? 1.5 : (d < 0.78 ? 0.95 : 0.46);
 }
 
-// The store behind the open door, seen through the wall at `uv` along `ray` (x along the wall, y up, z into it): shelves with what
-// they keep, lit from its ceiling. `half_w` = half its width, `deep` = its depth (BU).
+// What stands on the shelves of a store: `at` on their front (from its middle, up, BU), `cw` how wide a place is, `board` how high a shelf, `glow` the light there.
+// `store_fill`: 0 crates, 1 drums, 2 machines with small lights.
+vec3 shelves(vec2 at, float cw, float board, float glow, float px, float turn) {
+	vec3 c = store_light * glow * 0.50;
+	c *= 1.0 - 0.32 * step(0.60, rcl_vnoise2(vec2(at.x * 11.0, at.y * 1.6)));
+	float row = floor(at.y / board), v = at.y - row * board;
+	float cx = at.x / cw + 0.37 * row + turn, col = floor(cx);
+	float h = rcl_hash12(vec2(col + 7.0, row + 3.0 + turn)), h2 = rcl_hash12(vec2(col + 31.0, row + 11.0));
+	float tall = board * (store_fill == 1 ? 0.62 + 0.14 * h : (store_fill == 2 ? 0.80 : 0.34 + 0.44 * h));
+	float hw = cw * (store_fill == 1 ? 0.36 : (store_fill == 2 ? 0.44 : 0.30 + 0.15 * h2));
+	float dx = (fract(cx) - 0.5) * cw, has = step(store_fill == 0 ? 0.18 : 0.10, h) * step(row, 2.0);
+	float edge = max(abs(dx) - hw, v - tall);
+	vec3 body = store_light * glow * mix(vec3(0.30, 0.26, 0.34), vec3(0.16, 0.24, 0.30), step(0.5, h2));
+	if (store_fill == 1) { // round: light on one side, two hoops, a coloured band
+		float round_at = dx / hw;
+		body = store_light * glow * (h2 > 0.6 ? vec3(0.44, 0.17, 0.10) : vec3(0.17, 0.30, 0.34)) * (round_at < -0.62 ? 0.7 : (round_at < -0.1 ? 1.9 : (round_at < 0.5 ? 1.1 : 0.6)));
+		body = mix(body, ink, max(line(v - tall * 0.33, 0.008, px), line(v - tall * 0.67, 0.008, px)));
+		body = mix(body, vec3(0.86, 0.80, 0.62) * glow * 0.6, step(abs(v - tall * 0.5), tall * 0.10) * step(0.4, h));
+	} else if (store_fill == 2) { // slots one over the other, some of them alive
+		float slot = floor(v / tall * 6.0), sf = fract(v / tall * 6.0), on = rcl_hash12(vec2(col * 7.0 + slot, row + 5.0));
+		body = store_light * glow * vec3(0.12, 0.14, 0.20) * (sf > 0.8 ? 0.5 : 1.0 + 0.5 * step(0.5, on));
+		body += (on > 0.7 ? vec3(1.0, 0.45, 0.12) : vec3(0.25, 0.95, 0.75)) * step(0.35, on) * step(abs(dx + hw * 0.55), hw * 0.22) * step(abs(sf - 0.4), 0.16);
+	} else {
+		body *= dx < -hw * 0.35 ? 1.35 : 1.0;
+		body = mix(body, vec3(0.72, 0.80, 0.84) * glow * 0.6, step(abs(dx + hw * 0.1), hw * 0.42) * step(abs(v - tall * 0.5), tall * 0.13) * step(0.45, h2));
+	}
+	body = mix(body, body * 2.4, step(tall - 0.035, v));
+	c = mix(c, body, has * step(edge, 0.0));
+	c = mix(c, ink, has * line(edge, 0.010, px) * step(v, tall + 0.03));
+	c = mix(c, ink * 2.5, line(v - 0.014, 0.020, px));
+	return c + store_light * 0.5 * line(v - 0.042, 0.005, px) * glow;
+}
+
+// The store behind the open door, seen through the wall at `uv` along `ray` (x along the wall, y up, z into it): two racks stand forward on its sides, one at its
+// end, a lamp hangs between them. `half_w` = half its width, `deep` = its depth (BU).
 vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
-	float x = uv.x - size.x * 0.5;
-	float top = size.y * 0.965;
-	vec3 r = vec3(ray.xy, max(ray.z, 0.001));
-	float tz = deep / r.z;
+	float x = uv.x - size.x * 0.5, top = size.y * 0.965, board = top * 0.27;
+	vec3 r = vec3(ray.xy, max(ray.z, 0.001)), o = vec3(x, uv.y, 0.0);
+	float inner = half_w * 0.52, fore = deep * 0.34;
+	float tf = fore / r.z, tz = deep / r.z;
 	float tx = abs(r.x) < 0.0001 ? 1e6 : ((r.x > 0.0 ? half_w : -half_w) - x) / r.x;
 	float ty = abs(r.y) < 0.0001 ? 1e6 : ((r.y > 0.0 ? top : 0.0) - uv.y) / r.y;
-	float t = min(tz, min(tx, ty));
-	vec3 at = vec3(x, uv.y, 0.0) + r * t;
-	// One tube under its ceiling: hard steps of light downwards, brushed at their borders.
-	float far = length(vec2(at.x / half_w * 0.55, (top - at.y) / top)) + (rcl_vnoise2(vec2(at.x, at.y) * 3.0) - 0.5) * 0.18;
-	float glow = far < 0.28 ? 1.15 : (far < 0.58 ? 0.72 : (far < 0.88 ? 0.42 : 0.24));
-	vec3 c = store_light * glow;
-	float grime = rcl_vnoise2(vec2(at.x * 11.0, at.y * 1.6));
-	c *= 1.0 - 0.32 * step(0.60, grime);
-	if (t == tz) {
-		// Three boards on two posts; crates and drums on them, each with a lid, a label and an ink edge.
-		float board = top * 0.27;
-		float row = floor(at.y / board);
-		float v = at.y - row * board;
-		float cw = half_w * 0.40;
-		float cx = at.x / cw + 0.37 * row;
-		float col = floor(cx);
-		float h = rcl_hash12(vec2(col + 7.0, row + 3.0));
-		float h2 = rcl_hash12(vec2(col + 31.0, row + 11.0));
-		float tall = board * (0.34 + 0.44 * h);
-		float hw = cw * (0.30 + 0.15 * h2);
-		float dx = (fract(cx) - 0.5) * cw;
-		float has = step(0.18, h) * step(row, 2.0);
-		float edge = max(abs(dx) - hw, v - tall);
-		float crate = has * step(edge, 0.0);
-		vec3 body = store_light * glow * mix(vec3(0.30, 0.26, 0.34), vec3(0.16, 0.24, 0.30), step(0.5, h2));
-		body *= dx < -hw * 0.35 ? 1.35 : 1.0;
-		body = mix(body, body * 2.4, step(tall - 0.035, v));
-		body = mix(body, vec3(0.72, 0.80, 0.84) * glow * 0.6, step(abs(dx + hw * 0.1), hw * 0.42) * step(abs(v - tall * 0.5), tall * 0.13) * step(0.45, h2));
-		c *= 0.72;
-		c = mix(c, body, crate);
-		c = mix(c, ink, has * line(edge, 0.010, px) * step(v, tall + 0.03));
-		c = mix(c, ink * 2.5, line(v - 0.014, 0.020, px));
-		c += store_light * 0.5 * line(v - 0.042, 0.005, px) * glow;
-		c = mix(c, ink, line(abs(at.x) - half_w * 0.94, 0.022, px));
+	vec3 front = o + r * tf;
+	bool rack = abs(front.x) > inner && tf < min(tx, ty);
+	float ti = abs(r.x) < 0.0001 ? 1e6 : ((r.x > 0.0 ? inner : -inner) - x) / r.x; // the forward racks' sides, down the aisle
+	bool flank = !rack && ti > tf && ti < min(tz, ty);
+	float t = rack ? tf : (flank ? ti : min(tz, min(tx, ty)));
+	vec3 at = o + r * t;
+	float far = length(vec2(at.x / half_w * 0.62, (top - at.y) / top)) + (rcl_vnoise2(at.xy * 3.0 + at.z) - 0.5) * 0.18;
+	float glow = far < 0.28 ? 1.25 : (far < 0.58 ? 0.78 : (far < 0.88 ? 0.44 : 0.24));
+	vec3 c;
+	if (rack) {
+		c = shelves(vec2(at.x + board * 0.4, at.y + board * 0.45 * step(0.0, at.x)), half_w * 0.36, board, glow * 0.85, px, 2.0); // the right one's boards hang lower
+		c = mix(c, ink, line(abs(at.x) - inner - 0.02, 0.022, px));
+	} else if (flank) {
+		float v = fract((at.y + board * 0.45 * step(0.0, at.x)) / board) * board;
+		c = mix(store_light * glow * (0.12 + 0.10 * step(0.5, fract(at.z * 2.2))), store_light * glow * 0.5, line(v - 0.03, 0.02, px));
+	} else if (t == tz) {
+		c = shelves(at.xy, half_w * 0.34, board, glow * 1.15, px, 0.0);
 	} else if (t == tx) {
-		c *= 0.34 + 0.10 * step(0.5, fract(at.z * 3.0));
+		c = store_light * glow * (0.17 + 0.05 * step(0.5, fract(at.z * 3.0)));
 	} else {
-		c *= r.y > 0.0 ? 0.30 : 0.55;
+		c = store_light * glow * (r.y > 0.0 ? 0.18 : 0.34);
+	}
+	// the lamp, half way in
+	vec3 lamp = o + r * (deep * 0.62 / r.z);
+	if (!rack && abs(lamp.x) < inner * 0.86) {
+		float ly = lamp.y - top * 0.80;
+		c += store_light * 0.16 * step(ly, 0.0) * step(abs(lamp.x), inner * 0.30 - ly * 0.30);
+		c = mix(c, ink, step(abs(ly - 0.05), 0.045) * step(abs(lamp.x), inner * 0.42) + line(abs(lamp.x) - inner * 0.3, 0.008, px) * step(0.05, ly));
+		c = mix(c, mix(store_light, vec3(1.0), 0.6) * 1.9, step(abs(ly + 0.012), 0.022) * step(abs(lamp.x), inner * 0.36));
 	}
 	return c * store_gain;
 }
@@ -262,6 +293,7 @@ void fragment() {
 	float px = max(max(length(dFdx(uv)), length(dFdy(uv))), 0.00001);
 	float fine = 1.0 - smoothstep(0.012, 0.045, px);
 	bool in_store = false;
+	float rim = 0.0;  // a thing's edge, for the key light
 	vec3 shine = vec3(0.0);  // what glows by itself on a locked door: no lamp and no dark changes it
 	vec2 duvx = dFdx(UV);
 	vec2 duvy = dFdy(UV);
@@ -304,10 +336,10 @@ void fragment() {
 	} else if (surf == 5) {
 		// A screen or a tube: a hot middle, scan lines, an ink rim.
 		vec2 e = min(uv, size - uv);
-		float rim = 1.0 - smoothstep(0.008, 0.008 + px, min(e.x, e.y));
+		float inked = 1.0 - smoothstep(0.008, 0.008 + px, min(e.x, e.y));
 		c *= 1.25 + 0.5 * step(0.3, f.y) * step(f.y, 0.75);
 		c *= mix(1.0, 0.75 + 0.25 * step(0.4, fract(uv.y * 22.0)), fine * step(size.x, 8.5)); // glass and what is wet has none (`RoomStory.NO_RIM`)
-		c = mix(c, ink, rim * fine);
+		c = mix(c, ink, inked * fine);
 	} else if (surf == 4) {
 		// A prop: dark metal with facets, a lit top edge, panel cuts, small lights, grime.
 		float side = face.w > 4.5 ? 2.6 : (face.w > 1.5 ? 0.55 : 1.0);
@@ -318,6 +350,7 @@ void fragment() {
 		float cut = max(line(q.x, 0.005, px), line(q.y, 0.005, px));
 		metal = mix(metal, ink, cut * fine);
 		float edge = max(line(size.y - uv.y, 0.018, px), 0.6 * max(line(uv.x, 0.010, px), line(size.x - uv.x, 0.010, px)));
+		rim = edge;
 		metal += vec3(0.16, 0.15, 0.24) * edge * (side < 0.9 ? 0.4 : 1.0) * (0.5 + 0.5 * fine);
 		vec2 id = floor(uv / cell) + seed;
 		float on = step(0.80, rcl_hash12(id));
@@ -511,7 +544,7 @@ void fragment() {
 		vec3 along = normalize((dwx * duvy.y - dwy * duvx.y) / (abs(det) < 1e-12 ? 1e-12 : det));
 		vec3 eye = normalize(v_w - CAMERA_POSITION_WORLD);
 		vec3 into = normalize(cross(vec3(0.0, 1.0, 0.0), along));
-		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.40, size.x * store_depth, px);
+		c = store(UV, vec3(dot(eye, along), eye.y, abs(dot(eye, into))), size, size.x * 0.46, size.x * store_depth, px);
 		c = mix(c, walked_light * rcl_luma(c) * 1.1, walked_k * 0.45);
 	}
 	vec4 open = vec4(0.0);
@@ -561,6 +594,11 @@ void fragment() {
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	c *= energy * tint * given;
+	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
+		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
+		float band = d < 0.34 ? 1.0 : (d < 0.62 ? 0.55 : (d < 1.0 ? 0.24 : 0.07));
+		c += key_col * energy * (1.0 - walked_k * 0.7) * band * ((0.05 + rcl_luma(c)) * key.x + rim * key.y);
+	}
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
 		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));

@@ -146,7 +146,7 @@ func open_hall(id: String) -> WorldRoom:
 		return hall
 	close_hall()
 	var r: Dictionary = data.rooms()[id]
-	hall = WorldRoom.behind(world.street, r["bay"], r["kind"], r["elite"], data.corp_id)
+	hall = WorldRoom.behind(world.street, r["bay"], r["kind"], r["elite"], data.corp_id, RoomWhat.of_room(r))
 	if hall != null:
 		_hall_id = id
 		hall.open_in(world)
@@ -221,13 +221,15 @@ func set_room_drain(id: String, k: float) -> void:
 var asks := false
 var _doors: Dictionary = {}
 var _drain := 0.0
+## How far the camera is inside its hall: a won room stands in our lime for who is in it; from the street only its frame says that it is ours.
+var inside := 1.0
 
 
 func _show_room(id: String) -> void:
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	if id == _hall_id and is_instance_valid(hall):
 		hall.set_light(lit, _drain)
-		hall.set_walked(room_walked_of(id))
+		hall.set_walked(room_walked_of(id) * inside)
 		hall.set_door(room_door_of(id))
 	if _built:
 		world.street.fronts.choose(data.rooms()[id]["bay"], clampf(lit, 0.0, 1.0))
