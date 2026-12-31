@@ -21264,6 +21264,11 @@ Ruled by the orchestrator, 2026-12-31:
 - `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
 - Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
 
+## A lost fight in the joined game (2026-12-31)
+
+- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
+- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
+- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
 ## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
 - Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
 - `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
@@ -21314,3 +21319,10 @@ Ruled by the orchestrator, 2026-12-31:
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
 - The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
 - The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.
+
+## The hub's batches 19 and 20 in the joined tree (2026-12-31)
+
+- "Smooth edges" and "3D picture" stand on the Video page of the port's options, and RESET puts them back.
+- Nothing lies on a street that is not built yet: its frames come in over 0.2 s once it stands (`BStage`).
+- The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map with its bridges, while the port's HQ run is a street like every other. Its test and its lab played the old run and are left out.
+- `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.

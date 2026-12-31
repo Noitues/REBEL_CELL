@@ -3,6 +3,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
 ## `--want=<kind>`: goes into such a room wherever there is one.
+## `--lose`: the first fight is lost instead.
 ## `--out=<dir>`: pictures of the moments instead, `--short`: only the last of each way in; `--boss`: straight to the last room of a tier 3 street.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
@@ -10,6 +11,7 @@ const LOOKS := 0.8
 ## Seconds of the ways that are kept as pictures.
 const WAY_IN: Array[float] = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
 const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
+const DRAINS: Array[float] = [0.05, 0.15, 0.3, 0.45]
 ## The last picture of a way in, this long before its end (s).
 const JUST_BEFORE := 0.02
 const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
@@ -94,21 +96,23 @@ func _room() -> void:
 		if fight != null and fight.controller.outcome() != "":
 			await _wait(LOOKS)
 			await _still("over")
-		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
-		await _opens()
+		var lose := fight != null and fight.controller.outcome() == "" and _args.has("lose")
+		_game.apply_intent(BJumpDriver.DEV_LOSE if lose else _pilot.next_move(BJumpDriver.NETRUN_BOSS))
+		await _moves()
 	await _way(WAY_OUT, "out")
 
 
-## The lock of a won fight breaks.
-func _opens() -> void:
-	var o := _game.stage.opening
+## The lock of a won fight breaks; that of a lost one becomes all theirs.
+func _moves() -> void:
+	var o: LockMove = _game.stage.opening if _game.stage.opening != null else _game.stage.losing
 	if o == null or not o.playing:
 		return
 	if _out != "":
+		var at := OPENS if o is LockOpening else DRAINS
 		o.set_process(false)
-		for t in OPENS.slice(0, 0 if _args.has("short") else OPENS.size()):
+		for t in at.slice(0, 0 if _args.has("short") else at.size()):
 			o._process(t - o._t)
-			await _still("opens_%03d" % int(t * 100.0))
+			await _still("%s_%03d" % ["opens" if o is LockOpening else "drains", int(t * 100.0)])
 		o.set_process(true)
 	while is_instance_valid(o) and o.playing:
 		await get_tree().process_frame
