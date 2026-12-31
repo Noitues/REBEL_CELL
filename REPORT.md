@@ -1,5 +1,30 @@
 # Report: fight (newest first)
 
+## 2026-12-31, later: netrun pages, first round of mending: `1add86faf`
+
+Before and after, side by side: `films/netrun_before_after.jpg`. Pushed on `claude/helper-fight`, on top of hub batch 24. Not a full run: 90-odd related scripts, one red (note height) fixed and its group run again green.
+
+My own numbers (blind critics have not seen them):
+
+| Page | was | now | what still holds it down |
+|---|---|---|---|
+| Shop | 5 | 7 | small labels of the clerk; the counter is wide and has only the book on it |
+| Overview | 5 | 6 | the empty dark road in the lower third |
+| Won | 5.5 | 7.5 | - |
+| Stash | 6 | 7 | TAKE IT stands far from the box |
+| Reward | 6.5 | 7.5 | the lower half of the left page |
+| Street | 6 | 6.5 | windows in rows all alike; darker upper left |
+| Way out after the last room | 6.5 | 7.5 | - |
+
+What was wrong and is now right:
+- The wall beside the last room's window was missing (one looked into the house), and the ring hung over it. A house is now open only where one looks through the window. This is in the World's street shaders (`ws_hole`), so rooms and city: please know it.
+- No grey plates in place of cards on a new turn, in the runs I filmed: the draw pile is painted ahead.
+- CONTINUE is a sticker; the black box under VICTORY is gone, and so is its line "Turn 2, wedges 6 : 6".
+- Rooms' words no longer cover each other in the overview.
+- Shop: layout untouched, only light, text size and background. "active when Ozzy runs the street" is now "works for Ozzy", also on rewards: it ran out of its frame.
+
+Next, from the worst up: overview's road, street, then shop's small labels. No answer needed.
+
 ## 31 Dec, 07:59: the netrun as one picture: sheet and list (batch 24 merged, c006c9525)
 
 Sheet: `films/netrun_sheet.jpg`, 19 pictures at 1280 from the real game (seed 2, first street; their HQ for the climb), numbers as below. Made with `stage_lab.tscn -- --want=new --rooms=8`, `--lose`, `--hq=street`. The scores are mine, not a blind critic's: use them for the order of work, not as proof.
