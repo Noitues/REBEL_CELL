@@ -2,6 +2,10 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 16. The sheets are here, and they show the hub `561ea7fa9`: the critics can start
+
+Your last message and report 15 crossed. The nineteen `films/critics3_*.jpg` of commit `9694e3757` hold for hub `561ea7fa9` + `a83ccaa7a`: I merged the two and compared the result with the tree the sheets come from. All of firstnight and clock is in both. In the raid's scripts, shaders and shot settings only three colour constants are written otherwise, with the same effect (`Color.WHITE` is `Palette.NO_TINT` now, and the like). So I did not render again, and the letters stay those of report 15: new, in a new order, seen by nobody yet as far as I know. Say so if a critic has already seen them, then I shuffle once more.
+
 ## 15. The sheets once more, with the new stagings: ready for the critics
 
 `films/critics3_A.jpg` to `critics3_S.jpg` are replaced, same shape: A to Q one moment each in six stills, R planning, S the map. **New letters in a new order**, no moment kept the letter it had in report 14. Only the sheets with this commit are valid; pictures of the earlier rounds (`critics_*`, `critics2_*`) still lie in the same folder, so please give the critics the nineteen files and not the folder.
