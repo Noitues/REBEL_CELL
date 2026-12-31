@@ -32,6 +32,7 @@ func _press(host: Control, word: String, move: String, at: Vector2, why: Diction
 	b.disabled = not why.is_empty()
 	UiTip.note(b, "" if why.is_empty() else BHqWhy.text(why))
 	b.pressed.connect(func() -> void: intent.emit(move))
+	b.set_meta(&"move", move)
 	host.add_child(b)
 	buttons[move] = b
 	if cost >= 0:
@@ -75,12 +76,11 @@ func _pickable(host: Control, r: Rect2, tip: String, on_press: Callable, call: S
 	c.name = call
 	c.position = r.position
 	c.size = r.size
-	c.focus_mode = Control.FOCUS_ALL
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	UiTip.note(c, tip)
 	c.gui_input.connect(func(e: InputEvent) -> void:
 		var click := e as InputEventMouseButton
-		if e.is_action_pressed(&"ui_accept") or (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT):
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			c.accept_event()
 			on_press.call())
 	host.add_child(c)

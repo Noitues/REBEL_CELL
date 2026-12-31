@@ -36,7 +36,7 @@ static func baked(area: Vector2) -> TextureRect:
 	var wash := ShaderMaterial.new()
 	wash.shader = WASH
 	for of: Array in [[&"colour", LOOK.desk_colour], [&"light", LOOK.desk_light], [&"wash", LOOK.desk_wash], [&"corners", LOOK.desk_corners],
-			[&"near_white", LOOK.desk_near_white]]:
+			[&"near_white", LOOK.desk_near_white], [&"lamp_at", LOOK.lamp_at], [&"lamp_size", LOOK.lamp_size], [&"lamp_dark", LOOK.lamp_dark], [&"lamp", LOOK.lamp]]:
 		wash.set_shader_parameter(of[0], of[1])
 	out.material = wash
 	desk.rest.connect(func() -> void: port.render_target_update_mode = SubViewport.UPDATE_ONCE)

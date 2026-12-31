@@ -1,6 +1,6 @@
 extends Control
 ## Lab for HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): a campaign on the map, the table over it, one book opened and put back.
-##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3] [--leaf=0..2] [--stay]
+##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3, -1: none] [--leaf=0..2] [--crew=CLASS,CLASS] [--stay]
 
 const SEED := 2
 const READ_S := 1.4
@@ -12,11 +12,14 @@ func _ready() -> void:
 	var place := 1
 	var stay := false
 	var leaf := 0
+	var crew := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--book="):
 			place = int(a.trim_prefix("--book="))
 		if a.begins_with("--leaf="):
 			leaf = int(a.trim_prefix("--leaf="))
+		if a.begins_with("--crew="):
+			crew = a.trim_prefix("--crew=")
 		stay = stay or a == "--stay"
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var g := BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
@@ -33,6 +36,10 @@ func _ready() -> void:
 	for i in range(1, 4):
 		g.c.sites[i]["state"] = "claimed"
 	g.c.safety_net = false
+	var used := {}
+	for cls in crew.split(",", false):
+		var o := g.add_op(cls, g.roll_op(cls, used, g.c.crew.size() + 40))
+		o.keep = [{"k": g.c.crew[0].starters[0], "st": 3}]
 	g.cell_step()
 	table = HqTable.new()
 	add_child(table)
@@ -40,6 +47,9 @@ func _ready() -> void:
 	table.intent.connect(func(m: String) -> void: table.show_result(m, g.move(m)))
 	await _wait(READ_S)
 	print("TABLE from frame %d" % Engine.get_process_frames())
+	if place < 0:
+		get_tree().quit()
+		return
 	table.pick(place)
 	while table.moving():
 		await get_tree().process_frame

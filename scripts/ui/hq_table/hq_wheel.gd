@@ -10,6 +10,9 @@ const MARBLE_SEED := 7
 const LINE := 2.0
 const RIM := 5.0
 const HUB_WORD := "DOCTRINE"
+## Its width at most, a share of the hub.
+const HUB_WIDE := 0.84
+const APART := "These two do not work together here"
 
 signal wedge_pressed(wedge: int)
 ## The pointer is on `wedge` now, -1 for none.
@@ -109,6 +112,22 @@ func outline(p: int) -> PackedVector2Array:
 	return HqStickerKit.sector(size * 0.5, radius() * LOOK.hub, radius(), rad_to_deg(turn_of(p)), rad_to_deg(span()), HqStickerKit.W_ARC_STEPS)
 
 
+## Whether `at` is on the thick line between two places that do not touch in the rules.
+func on_gap(at: Vector2) -> bool:
+	var v := at - size * 0.5
+	if v.length() > radius() or v.length() < radius() * LOOK.hub:
+		return false
+	for p in wedge_of.size():
+		var along := Vector2.UP.rotated((p + 1) * span())
+		if not touching(p) and v.dot(along) > 0.0 and absf(v.cross(along)) <= LOOK.line_near:
+			return true
+	return false
+
+
+func _get_tooltip(at: Vector2) -> String:
+	return APART if on_gap(at) else tooltip_text
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_point(place_at((event as InputEventMouseMotion).position))
@@ -203,5 +222,8 @@ func _hub(c: Vector2, r: float) -> void:
 		draw_circle(c + Vector2.from_angle(rng.randf() * TAU) * r * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, LOOK.wheel_ink)
 	var px := roundi(LOOK.hub_px * r / LOOK.hub_at)
 	var wide := NotebookPieces.graffiti_font().get_string_size(HUB_WORD, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	GraffitiPaint.paint(self, c + Vector2(-wide * 0.47, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, Palette.PAPER, Palette.PAPER)
+	if wide > r * 2.0 * HUB_WIDE:
+		px = floori(px * r * 2.0 * HUB_WIDE / wide)
+		wide = r * 2.0 * HUB_WIDE
+	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, Palette.PAPER, Palette.PAPER)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

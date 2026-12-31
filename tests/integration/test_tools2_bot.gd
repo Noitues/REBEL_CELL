@@ -225,7 +225,9 @@ func _manage() -> void:
 	assert_eq(await _act("open_hq"), "")
 	listing = _listing()
 	assert_eq(String(listing["screen"]), "hq")
-	assert_ne(GameMoves.find(listing, "tab:weapons"), {}, "the HQ lists the weapons tab")
+	for book in ["tab:chest", "tab:roster"]:
+		assert_ne(GameMoves.find(listing, book), {}, "the HQ lists its books")
+		assert_eq(await _act(book), "", "%s opens over the one before" % book)
 	assert_eq(await _act("back"), "")
 
 ## The pilot (model moves; its fights pass with dev:win) drives the campaign to `state`; every screen it passes is read through the listing

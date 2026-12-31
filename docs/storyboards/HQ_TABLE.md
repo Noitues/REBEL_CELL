@@ -10,7 +10,7 @@ The still is drawn by the engine from the port's own kit: its covers, marble, fi
 - Four closed books in a fan, full screen: `/root` upright in front, ROSTER left, ARCHIVE straight behind, WAR CHEST right. No neon panels.
 - One small title box on every book, no lines in it. WAR CHEST climbs. ROSTER and ARCHIVE keep the game's covers; the ROSTER's skulls stay, no new ones.
 - `/root`: title, wheel and REPAIR sticker, nothing else. The hub reads DOCTRINE. REPAIR lies clear of the wheel.
-- The desk is tagged all over with stickers, grease pen and graffiti, darkened (saturation 0.75, value 0.8, vignette 0.2) under a 24 % near-white wash. No props. No people, no red.
+- The desk is tagged all over with stickers, grease pen and graffiti, dark and calm since 31 December (saturation 0.4, 14 % near-white, `desk_level`), with one warm lamp over the four books (`lamp_*`). No props. No people, no red.
 - A picked book slides to the centre and opens there.
 - The numbers are label-maker strips. A change slaps a new strip on, a little askew; the old one goes to binary bits.
 
@@ -28,7 +28,7 @@ Weapons (order, slots, the weapons screen) are a spread of WAR CHEST, on post-it
 
 ## How it plays
 1. From the city map the camera comes down on our HQ; the desk lies under it. The way in and out belongs to the city group.
-2. The mouse on a book lifts it a little. A click slides it to the centre while it turns upright, then it opens (`NotebookStage`). The others stay on the desk, darker.
+2. The mouse on a book lifts it a little; the keys 1 to 4 open the books from left to right. A click slides it to the centre while it turns upright, then it opens (`NotebookStage`). The others stay on the desk, darker.
 3. Esc closes it: it goes back to its place. Esc on the table goes back to the map. PAUSE, HQ and CREW stay at the top; the same books open there, read only where the game refuses moves.
 4. A doctrine: the offered pieces lie torn on the page beside the wheel, one goes on an empty wedge. The answer group gets where `/root` stands, and picked / closed.
 
@@ -57,7 +57,7 @@ Steps 1 to 4 stand and the game opens the table (`BGame.open_hq`, over the whole
 - The strips lie over an open book, so credits can be read while buying. A new number is slapped on, the old strip goes to bits.
 - The map's MARKET door still opens the port's weapons screen, which sells the same as ARMORY.
 - The twelve wedges are pictures, painted once with the fight's own paper and spray: `tools/hq_table/bake_wedges.gd`.
-- The painted wheel has 8 places, the rules' `/root` 20 wedges. Each place stands for one wedge, those with a doctrine and then the lowest free ones, in the rules' order. Where two places do not touch in the rules, and so make no combo, the chalk line between them is thick.
+- The painted wheel has 8 places, the rules' `/root` 20 wedges. Each place stands for one wedge, those with a doctrine and then the lowest free ones, in the rules' order. Where two places do not touch in the rules, and so make no combo, the chalk line between them is thick. A campaign holds six doctrines at most (`BCellDoctrine`: one pick for each of the six milestones, `slots_max` 6), so none is ever unseen; `test_hq_table` checks it. The mouse on a thick line says "These two do not work together here".
 - For the answer group `HqTable` has the same calls as `BHqScreen`: `root_rect`, `wedge_middle`, `wedge_outline`, `root_picture`, `root_visible`, `picked`, `closed`.
 
 ## Ruled on 31 Dec

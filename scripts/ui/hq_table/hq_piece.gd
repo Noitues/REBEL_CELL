@@ -21,12 +21,10 @@ func _init(p_id: String, p_size: Vector2, takes_press: bool) -> void:
 	pivot_offset = size * 0.5
 	_paint = HqWheel.paint_of(id)
 	mouse_filter = MOUSE_FILTER_STOP if takes_press else MOUSE_FILTER_IGNORE
-	focus_mode = FOCUS_ALL if takes_press else FOCUS_NONE
+	focus_mode = FOCUS_NONE
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	if takes_press:
 		fx = StickerFx.wear(self, _put)
-		focus_entered.connect(fx.focus_enter)
-		focus_exited.connect(fx.focus_exit)
 
 
 ## Picked up, or laid back down.
@@ -36,7 +34,7 @@ func take(on: bool) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if event.is_action_pressed(&"ui_accept") or (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT):
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		pressed.emit()
 

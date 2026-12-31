@@ -100,11 +100,11 @@ func _repair_row() -> void:
 	BVerb.seat(repair, Vector2(page.x * 0.5, page.y * LOOK.open_repair_down) - LOOK.repair * 0.5, LOOK.repair)
 	repair.disabled = not why.is_empty()
 	UiTip.note(repair, "" if why.is_empty() else BHqWhy.text(why))
-	repair.pressed.connect(func() -> void:
-		if free:
-			intent.emit("mend:%d" % (wheel.aim if wheel.aim >= 0 else gs.c.root_dmg[0]))
-		else:
-			intent.emit("ws:repair" if aim == "" else "ws:repair:" + aim))
+	var move := "ws:repair" if aim == "" else "ws:repair:" + aim
+	if free:
+		move = "mend:%d" % (wheel.aim if wheel.aim >= 0 else gs.c.root_dmg[0])
+	repair.set_meta(&"move", move)
+	repair.pressed.connect(intent.emit.bind(move))
 	_left.add_child(repair)
 	BCostPen.attach(_left, BCostPen.credit_text(0 if free else gs.ws_cost("repair")), repair.position + repair.size * 0.5 + LOOK.price_from, 0.0, GreasePencilMark.Ink.CREDIT)
 
