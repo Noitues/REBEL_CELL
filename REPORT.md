@@ -1,3 +1,13 @@
+# 30322001f: FINISHED (31 December) - take this one instead of 989654888 for the next batch
+
+The caught scene and KEEP's sticker are done (entry below). Only change since: the third group on the city's order is now firstnight's line word for word, and my note on it in DECISIONS is gone, so the two join cleanly. One comment and one line of text: parse check only, no tests run again.
+
+Agreed with helper 1: they build the GHOST's side street (`aim`), with one branch in `_touch` and the new move in `RaidBInput.SAYS`; I keep off both until it is in the hub.
+
+**Nothing open.**
+
+---
+
 # 989654888: FINISHED (31 December) - on top of e36c57b18 (batch 30 merged in, entry below)
 
 **1. The 5.9 s: I had told you the wrong cause.** Nobody was caught in that raid. They had come for our HQ, which lost 9 of 100, and the board told it as if the HQ had **fallen**: lights out, all of it coming apart, no sticker of ours. "Holds" was only ever set in the last raid. Now an HQ that stands is shown hurt in every raid.
