@@ -2,7 +2,7 @@
 
 ## 2026-12-31, THE SHOP IS ENTERED THROUGH ITS WINDOW, the small ones, and a lit city under the climb
 
-**`bcd1cbe22`** on `claude/helper-rooms`, on batch 22 (61e6c9cd4).
+**Take `6361931eb`** on `claude/helper-rooms`: it has batch 23 (6e97064a9) in it. The film was made on `bcd1cbe22`, before that merge.
 **Film:** `films/rooms_shop.mp4` (the climb: in at the shop's window, the shop, out again). **Stills:** `stills/rooms_shop_sheet.jpg`, `stills/rooms_stories_street.jpg`, `stills/rooms_city_lit.jpg` (before, after).
 
 **The shop:** it was entered without a cut already, but its page was there from one frame to the next while the camera still moved. Now the camera comes to rest before the alley, then the page comes on over it (0.25 s, the bar with it). It uses the room's own alley and no longer brings a second one; the MAINFRAME sign hangs clear of the bar and the counter.
@@ -14,10 +14,12 @@
 
 **Found on the way:** the climb's second and third choice looked out on dark roofs without windows. My limit for the near houses was too high (`helix.low` 260 -> 125 m); from the second choice on the city is lit. The first keeps the near street.
 
-**Tests** on exactly this commit against 61e6c9cd4: 347 tests, 1 failing, 2 pending; schema smoke test passed. The one is `test_b_city_page` line 73, which you have mended in 23.
+**Tests** on exactly `6361931eb` against 6e97064a9: 143 tests, 0 failing, 1 pending, PASSED; schema smoke test passed. (`bcd1cbe22` against 61e6c9cd4: 347 tests, 1 failing, `test_b_city_page` line 73; it passes since batch 23.)
+**Merge:** one conflict in `street_route.tres`, both sides kept (your sign's `px`, my `last`). Batch 23 as published still leaked the three locks, so the run ended red without a failing test; I put in your own line of batch 24 (`lock.free()` in `RoomLock.hang`), word for word.
 **New test:** the shop's page brings no alley of its own. **Shared files touched:** `b_offer_view.gd`, `mainframe_facade.gd` (`sign_share`), `room_passage.gd`.
 **Not checked:** the shop in a street run with these changes (same code), cost on a real graphics card, the title and back in mid-climb.
-**Next:** batch 23 when its hash comes.
+**Pictures:** in `rooms_stories_street.jpg` the first row is the orange trial, the rest are street runs.
+**Next:** batch 24 when its hash comes. Now your four points from fight's sheet: quieter tanks in a fight, words in the overview, the ground under the strands, the glass.
 
 ## 2026-12-31, EVERY FIGHT'S ROOM TELLS WHAT WAS DONE IN IT; your points 1 to 5 (on batch 22, 61e6c9cd4)
 
