@@ -63,8 +63,8 @@ const PHOTO_W := 140.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(142.0, 94.0)
 ## A weapon or a machine: its name and its numbers, readable without the pointer.
-const CELL_WIDE := Vector2(225.0, 104.0)
-const POST_WIDE := Vector2(212.0, 90.0)
+const CELL_WIDE := Vector2(218.0, 104.0)
+const POST_WIDE := Vector2(206.0, 90.0)
 ## M11HQ (HQ8): a talent's cell (the wheel kit's look: family spray, stencil picto, name in pen), its spray / picto box, the pen sizes.
 const CELL_TALENT := Vector2(150.0, 154.0)
 const TALENT_ART := 100.0

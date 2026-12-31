@@ -255,7 +255,7 @@ func _lost_cell(e: Dictionary, origin: Vector2) -> Control:
 	var word := Label.new()
 	word.text = "REDACTED"
 	word.add_theme_font_override("font", Palette.mono())
-	word.add_theme_font_size_override("font_size", 15)
+	word.add_theme_font_size_override("font_size", NotebookLook.shared().note_px)
 	word.add_theme_color_override("font_color", Palette.PAPER)
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

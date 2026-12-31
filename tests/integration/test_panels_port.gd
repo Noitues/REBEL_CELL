@@ -251,3 +251,16 @@ func test_a_right_click_opens_the_archive_there() -> void:
 	assert_eq(layer.current, &"hq")
 	assert_eq(_archive().kind, BDossierScreen.KIND_STICKERS)
 	assert_eq(String(_archive().rows(_archive().kind)[_archive().picked]["id"]), k)
+
+
+func test_the_archives_post_its_are_readable_and_stand_two_by_two() -> void:
+	var d := BDossierScreen.new()
+	autofree(d)
+	d.gs = BCampaignSession.new_campaign(2)
+	var pad: float = BDossierScreen.POST_WIDE.x * 0.07
+	for k: String in [BDossierScreen.KIND_WEAPONS, BDossierScreen.KIND_ENEMIES]:
+		assert_eq(int((d.pages(k)[0] as Dictionary)["count"]), 8, "%s: two columns of four on a page" % k)
+		for r: Dictionary in d.rows(k):
+			var px: int = NbPostIt.fit_px(Palette.hand(), String(r["name"]).to_upper() + "\n" + String(r["kind"]), BDossierScreen.POST_WIDE.x - pad * 2.0,
+					BDossierScreen.POST_WIDE.y - pad * 1.6, NotebookLook.shared().note_px)
+			assert_gte(px, 15, "%s can be read" % r["name"])
