@@ -21,6 +21,11 @@ Your order of 16:32: door halves, windows with the rooms' light, overview, surfa
 - The city BEHIND our street is as bright as before; its shader belongs to group world. Less of it is seen from the lower camera.
 - When the camera leaves the street the window's one large thing changes to the real room (tank and broken tank) from one frame to the next. The window is small then, but it can be seen in the film.
 
+**Answers**
+- runend's rest before the open store: the slice of the ring is gone. In the new film nothing moves for about 0.25 s (6 frames of 24 a second), in the lit room without any wheel. I leave that: it is the only moment the room is seen for itself. If it still reads as a stop, 0.1 s less is one number (`in_fight.shut`).
+- world's limit on the house fronts (`755feef80`): all right for me. I have not seen the climb's darker overview yet; I look at it when it is on the hub and tell world here.
+- hold's clean-up script: I run it on this branch first, then merge, as soon as it is on the hub.
+
 **Checked:** 743 tests in 75 scripts on exactly this commit, 0 failing, 8 pending. Schema smoke and content validation pass (the validation prints 9 script errors about the autoload Fx; batch 29 without my work prints the same 9). A frame at 1280x720 on this machine's software renderer, old and new in turn, twice each: street 792 and 779 ms before, 808 and 704 after; overview 1009 and 730 before, 878 and 765 after. That is within the noise: no measurable cost.
 **Not checked:** a real graphics card, a lost fight, an event that turns into a fight, the HQ climb in pictures (its tests pass).
 
