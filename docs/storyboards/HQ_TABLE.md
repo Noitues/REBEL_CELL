@@ -52,7 +52,10 @@ The desk is baked once into a picture when HQ opens: drawn live it is several hu
 Six are the kit's, LEAK is the drop alone (DV8), five are new: beacon, parachute crate, closed case, long bench, house with a keyhole. Source: `port_panels/doctrine_stencils.gd.txt`.
 
 ## As built
-Steps 1 and 2 stand (`scripts/ui/hq_table/`, `HqTable`; test `test_hq_table.gd`), not mounted in the game until step 5. Film: `tools/hq_table/hq_table_lab.tscn -- --book=0..3 [--stay]`.
+Steps 1 to 4 stand and the game opens the table (`BGame.open_hq`, over the whole screen): `scripts/ui/hq_table/`, `HqTable`; tests `test_hq_table.gd`, `test_b_screens_flow.gd`. Step 5 is half done: nothing opens `BHqScreen` any more, but its file, scene and tests stay until the answer group has moved to the table. Films: `tools/hq_table/hq_table_game.tscn -- --book=0..3` (in the game), `hq_table_lab.tscn -- --book=0..3 [--leaf=0..2] [--stay]`.
+- Books with leaves (`HqLeavesPage`, `HqLeaf`) turn with the stickers on the right page or the keys 1, 2, 3. ROSTER: CREW, POSTS (with the safety net), and HOLSTER while somebody's wheel holds SECOND HOLSTER. WAR CHEST: WORKSHOP, ORDER, ARMORY.
+- The strips lie over an open book, so credits can be read while buying. A new number is slapped on, the old strip goes to bits.
+- The map's MARKET door still opens the port's weapons screen, which sells the same as ARMORY.
 - The twelve wedges are pictures, painted once with the fight's own paper and spray: `tools/hq_table/bake_wedges.gd`.
 - The painted wheel has 8 places, the rules' `/root` 20 wedges. Each place stands for one wedge, those with a doctrine and then the lowest free ones, in the rules' order. Where two places do not touch in the rules, and so make no combo, the chalk line between them is thick.
 - For the answer group `HqTable` has the same calls as `BHqScreen`: `root_rect`, `wedge_middle`, `wedge_outline`, `root_picture`, `root_visible`, `picked`, `closed`.

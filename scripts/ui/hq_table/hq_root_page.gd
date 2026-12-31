@@ -126,6 +126,10 @@ func _offers() -> void:
 
 func _ours() -> void:
 	_head("DOCTRINE")
+	if gs.c.doc.is_empty():
+		var none := NotebookPieces.pen("None yet", LOOK.name_px)
+		none.position = LOOK.rows_at
+		_right.add_child(none)
 	var row := 0
 	for w in wheel.wedge_of:
 		if gs.c.doc.has(w):

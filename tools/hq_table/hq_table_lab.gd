@@ -30,6 +30,9 @@ func _ready() -> void:
 	g.c.root_dmg = [3, 12] as Array[int]
 	g.c.doc_runs = 5
 	g.c.credits = 200
+	for i in range(1, 4):
+		g.c.sites[i]["state"] = "claimed"
+	g.c.safety_net = false
 	g.cell_step()
 	table = HqTable.new()
 	add_child(table)
@@ -40,10 +43,13 @@ func _ready() -> void:
 	table.pick(place)
 	while table.moving():
 		await get_tree().process_frame
-	if table.page is HqChestPage:
-		var chest := table.page as HqChestPage
-		(chest.leaves[2] as HqChestArmory).index = 0
-		chest.turn(leaf)
+	if table.page is HqLeavesPage:
+		if place == HqTable.CHEST:
+			((table.page as HqLeavesPage).leaves[2] as HqChestArmory).index = 0
+		(table.page as HqLeavesPage).turn(leaf)
+		await _wait(READ_S)
+		g.c.credits -= 18
+		table.refresh()
 	await _wait(READ_S)
 	if not stay:
 		table.put_back()

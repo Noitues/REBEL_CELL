@@ -34,6 +34,11 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
+## Paints what the four covers need while the game loads. Returns how many pictures.
+static func warm() -> int:
+	return HqClosedBook.prewarm_all()
+
+
 ## Call Down: the campaign this table shows (read only).
 func setup(session: BCampaignSession) -> void:
 	gs = session
@@ -230,6 +235,8 @@ func _open() -> void:
 	stage.fx_event = &"table"
 	stage.closed.connect(_home)
 	move_child(_note, -1)
+	for s in strips:
+		move_child(s, -1)
 	stage.open()
 
 
@@ -268,13 +275,17 @@ func _lie() -> void:
 ## Darkens the desk and the other books while one is picked.
 func _light(dark: bool) -> void:
 	var rest: Array[Control] = [_desk]
-	rest.append_array(strips)
 	rest.append_array(books)
 	for c in rest:
 		var full := LOOK.desk_level if c == _desk else 1.0
 		var to := _grey(full * (LOOK.desk_open / LOOK.desk_level if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
 		if Motion.run(&"hq_book_slide", c, ^"modulate", to) == null:
 			c.modulate = to
+
+
+## Why the rules did not take the last move; empty when they did.
+func refusal() -> String:
+	return _note.words if _note.visible else ""
 
 
 func _say(words: String) -> void:

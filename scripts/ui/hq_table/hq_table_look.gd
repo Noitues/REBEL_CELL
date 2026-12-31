@@ -43,11 +43,11 @@ extends Resource
 ## The painted wedges (tools/hq_table/bake_wedges.gd): where the wheel's middle lies in each picture, and the wheel's radius there.
 @export var wedge_middle := Vector2(170, 420)
 @export var wedge_radius := 372.0
-@export var wheel_ink := Color(0.03, 0.03, 0.05)
-@export var wheel_paper := Color(0.93, 0.92, 0.88)
+@export var wheel_ink: Color
+@export var wheel_paper: Color
 ## The chalk between two places; it is thick where the two do not touch on the rules' wheel.
-@export var wheel_line := Color(0.93, 0.92, 0.88, 0.5)
-@export var wheel_marble := Color(0.62, 0.62, 0.66)
+@export var wheel_line: Color
+@export var wheel_marble: Color
 ## What is left of the light on a cracked wedge: its doctrine is off until it is mended.
 @export_range(0.0, 1.0) var cracked_light := 0.45
 ## REPAIR: its size, and how far its middle lies from the cover's lower right corner.
@@ -75,15 +75,17 @@ extends Resource
 @export var head_at := Vector2(34, 30)
 
 @export_group("Open WAR CHEST")
-## The three stickers that turn the leaves, at the head of the left page.
+## The three stickers that turn the leaves, at the head of the right page.
 @export var leaf_tab := Vector2(130, 40)
-@export var leaf_tab_y := 14.0
-@export var chest_head := Vector2(34, 62)
+@export var leaf_tab_y := 24.0
+@export var chest_head := Vector2(34, 66)
 ## Where the rows start, how far apart they are, and where the middle of their sticker stands.
 @export var chest_top := 104.0
 @export var chest_row_device := 76.0
 @export var chest_row_hq := 104.0
 @export var crew_row := 96.0
+## Between two people, or two places, on the ROSTER's leaf POSTS.
+@export var post_row := 62.0
 @export var chest_buy_x := 360.0
 @export var chest_icon := Vector2(44, 44)
 @export var buy := Vector2(124, 42)
@@ -116,10 +118,10 @@ extends Resource
 ## The light on the desk and the other books while one is open.
 @export_range(0.0, 1.0) var desk_open := 0.3
 
-@export var desk_boards := PackedColorArray([Color("231e28"), Color("2b2430")])
-@export var desk_gap := Color("17141c")
-@export var desk_near_white := Color(0.93, 0.92, 0.9)
-@export var pen := Color(0.92, 0.9, 0.84, 0.85)
+@export var desk_boards: PackedColorArray
+@export var desk_gap: Color
+@export var desk_near_white: Color
+@export var pen: Color
 @export var pen_px := 4.0
 
 @export_group("Strips")
@@ -128,9 +130,11 @@ extends Resource
 @export var strip_gap := 14.0
 @export var strip_high := 38.0
 @export var strip_px := 24
-@export var strip_tape := Color("16161a")
-@export var strip_edge := Color(0.914, 0.902, 0.863, 0.75)
-@export var strip_ink := Color("f2efe6")
+## How askew a new one lies when a number changes.
+@export var strip_askew := 1.8
+@export var strip_tape: Color
+@export var strip_edge: Color
+@export var strip_ink: Color
 @export var strip_turns := PackedFloat32Array([-1.0, 0.8, -0.6, 1.0])
 
 @export_group("Picking up")

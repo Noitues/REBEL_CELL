@@ -1,7 +1,7 @@
-class_name HqChestLeaf
+class_name HqLeaf
 extends RefCounted
-## One leaf of the WAR CHEST: a left and a right page, laid anew after every move. Each press is a move of the campaign (`ws:`, `shop:`, `arm:`,
-## `lmerge:`); what is refused is grey and says why.
+## One leaf of a book on the table of HQ: a left and a right page, laid anew after every move. Each press is a move of the campaign; what is refused is
+## grey and says why.
 
 const LOOK := HqTable.LOOK
 
@@ -12,6 +12,11 @@ signal changed
 var gs: BCampaignSession
 ## The stickers on show, by their move.
 var buttons: Dictionary = {}
+
+
+## The word on the sticker that turns to it.
+func title() -> String:
+	return ""
 
 
 ## Lays the leaf on the two empty pages.

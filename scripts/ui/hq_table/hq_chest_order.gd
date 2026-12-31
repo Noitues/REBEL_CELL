@@ -1,10 +1,14 @@
 class_name HqChestOrder
-extends HqChestLeaf
+extends HqLeaf
 ## WAR CHEST, second leaf: every weapon the workshop can order on a post-it, the picked one with its stars and price on the right. It comes with the
 ## next raid.
 
 var key := ""
 var star := 1
+
+
+func title() -> String:
+	return "ORDER"
 
 
 func lay(left: Control, right: Control) -> void:

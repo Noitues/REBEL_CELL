@@ -1,5 +1,5 @@
 class_name HqChestArmory
-extends HqChestLeaf
+extends HqLeaf
 ## WAR CHEST, third leaf: what the armories of the city sell, on post-its, and who buys it; a slot more for an operative, two weapons made one.
 
 var station := ""
@@ -7,6 +7,10 @@ var station := ""
 var kind := BCampaignArmory.KIND_W
 var index := -1
 var buyer := -1
+
+
+func title() -> String:
+	return "ARMORY"
 
 
 func lay(left: Control, right: Control) -> void:

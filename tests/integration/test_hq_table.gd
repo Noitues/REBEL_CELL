@@ -202,8 +202,74 @@ func test_the_war_chest_sells_what_the_neon_screen_sells() -> void:
 		assert_true((shop.buttons[m] as VerbSticker).disabled, m + ": no money")
 
 
-func _buys(leaf: HqChestLeaf, move: String) -> void:
+func _buys(leaf: HqLeaf, move: String) -> void:
 	assert_true(leaf.buttons.has(move), move)
 	if leaf.buttons.has(move):
 		assert_false((leaf.buttons[move] as VerbSticker).disabled, move + " can be pressed")
 		(leaf.buttons[move] as VerbSticker).pressed.emit()
+
+
+func test_the_roster_posts_people_and_keeps_the_net() -> void:
+	var site := g.c.sites.filter(func(s: Dictionary) -> bool: return String(s["id"]) != BCampaignState.HQ)[0] as Dictionary
+	site["state"] = "claimed"
+	g.c.safety_net = false
+	g.c.credits = 200
+	table.refresh()
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	assert_true(page.roster.visible)
+	assert_eq(page.tabs.size(), 2, "no second holster, no leaf for it")
+	page.roster.open_op(g.c.crew[0].id)
+	assert_false(page.tabs[1].visible, "one person's pages have no leaves over them")
+	page.roster.back()
+	assert_true(page.tabs[1].visible)
+	_key(KEY_2)
+	assert_eq(page.leaf, 1)
+	assert_false(page.roster.visible)
+	var posts := page.leaves[1]
+	_buys(posts, "shop:net")
+	assert_true(g.c.safety_net)
+	assert_true((posts.buttons["shop:net"] as VerbSticker).disabled)
+	var o := g.c.crew[0]
+	var there := String(site["id"])
+	var go := ""
+	for w in HqRosterPosts.PAYS:
+		var why := g.station_why(o, there, w)
+		if why.is_empty():
+			go = "station:%d@%s:%s" % [o.id, there, w]
+			assert_true(posts.buttons.has(go), "every way the rules take is there: " + w)
+	if go == "":
+		assert_true((posts.buttons["station:%d@%s:free" % [o.id, there]] as VerbSticker).disabled)
+		pass_test("the rules move nobody now")
+		return
+	_buys(posts, go)
+	assert_eq(g.c.station_of(o.id), there)
+
+
+func test_a_second_holster_has_its_leaf() -> void:
+	g.c.w2 = 1
+	var o := g.c.crew[0]
+	o.wheel = TalentWheel2.empty()
+	(o.wheel["seg"] as Array)[0] = TalentWheel2.HOLSTER
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	assert_eq(page.tabs.size(), 3)
+	page.turn(2)
+	var keys := g.fw_holster_keys(o)
+	assert_gt(keys.size(), 1)
+	_click((page.find_child("Holster_" + String(keys[-1]), true, false) as Control).get_global_rect().get_center())
+	assert_eq(o.fw_holster, String(keys[-1]))
+
+
+func test_a_new_number_is_slapped_on() -> void:
+	await _settled()
+	var strip := table.strips[2]
+	var before := table.get_child_count()
+	g.c.credits += 7
+	table.refresh()
+	assert_eq(strip.words, "CREDITS %d" % g.c.credits)
+	assert_eq(table.get_child_count(), before + 1, "the old one is still there, going to bits")
+	await wait_until(func() -> bool: return table.get_child_count() == before, 5.0)
+	assert_eq(table.get_child_count(), before)

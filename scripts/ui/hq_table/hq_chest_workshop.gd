@@ -1,6 +1,10 @@
 class_name HqChestWorkshop
-extends HqChestLeaf
+extends HqLeaf
 ## WAR CHEST, first leaf: a star for each device on the left; on the right what makes HQ larger, and what the city's services do for it.
+
+
+func title() -> String:
+	return "WORKSHOP"
 
 
 func lay(left: Control, right: Control) -> void:
