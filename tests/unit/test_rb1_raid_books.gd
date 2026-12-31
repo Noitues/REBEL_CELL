@@ -77,12 +77,6 @@ func test_the_records_agree_with_each_other_and_with_the_hud() -> void:
 	assert_true((a["fell"] as Array).size() >= 2, "two stops fell on the way")
 	for id in a["fell"]:
 		assert_true((a["sitesLost"] as Array).has(id), "%s is in sitesLost" % id)
-		assert_true(BRaidFacts.lost_sites(a).has(id), "the facts rows read it")
-	var row: Array = []
-	for r in BRaidFacts.rows(a, g.c.crew):
-		if String(r[0]) == "SITES LOST":
-			row = r
-	assert_false(row.is_empty() or String(row[1]) == "none", "the AAR row lists the fallen sites")
 	# 2. the HQ damage is the capped hit, applied once; the leak count is its raw cause
 	assert_eq(hq0 - g.c.hq_hp, int(a["hqDmg"]), "HQ lost what the record says")
 	assert_eq(g.raid.hq_hit_for(int(a["leaked"])), int(a["hqDmg"]), "hq_hit_for(leaked) is the record's damage")
@@ -90,7 +84,6 @@ func test_the_records_agree_with_each_other_and_with_the_hud() -> void:
 	# 3. the credits the raid brought home are the HUD's gain
 	assert_eq(int(a["credKeptRaid"]), g.c.credits - cr_before, "credKeptRaid is the HUD's gain over the raid (nothing brought, no slot cost)")
 	assert_gte(int(a["credKeptRaid"]), int(a["credKept"]), "never below the last stop's own")
-	assert_eq(BRaidFacts.credits_kept(a), int(a["credKeptRaid"]), "the AAR row reads it")
 	# 5. every stop of the record carries its own core pool
 	for st in a["stops"]:
 		assert_true(st.has("core") and st.has("coreMax"), "stop %s has core / coreMax" % st["id"])

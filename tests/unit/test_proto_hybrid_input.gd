@@ -29,7 +29,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Settings.by_mouse = false  # the clicks set it
+	Settings.by_mouse = false
 
 
 ## A known board: hand `hand`, energy 9, one enemy in every lane, a SHIELD in lane 1.

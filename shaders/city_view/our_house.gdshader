@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "city_view.gdshaderinc"
 uniform float home_k = 0.0;
+uniform float lights_out = 0.0; // the lights go out for good: the wall sinks into the dark its neighbours sink into (world_house.gdshaderinc)
 varying flat vec4 face;
 varying vec3 at;
 varying vec3 way;
@@ -57,5 +58,6 @@ void fragment() {
 		float ink = 1.0 - smoothstep(max(px * 0.7, 0.07), max(px * 1.6, 0.12), min(e.x, e.y));
 		col = mix(col, side > 4.5 ? col * 1.9 : vec3(0.004, 0.004, 0.01), ink);
 	}
+	col = mix(col, vec3(0.0035, 0.004, 0.009), 0.96 * lights_out);
 	ALBEDO = cv_haze(col, 1.0 - SCREEN_UV.y, at.xz);
 }

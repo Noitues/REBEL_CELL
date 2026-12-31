@@ -1,4 +1,7 @@
 # burn_card: one card, for good
+## 0. KILL SWITCH as built (31 Dec 2026)
+The camera and the map stay. While the card burns, whoever it ends **rises out of its own sign**, large over the map (`RaidBoardLooming`, two fifths of the picture high). It sees the ash come and throws an arm up; the ash strikes its chest; 0.3 s without any light on it; then it breaks from the head down into 0s and 1s. Its sign, their line and the mark on the order go as before. With reduced motion there is none of it.
+
 ## 1. Idea
 The player destroys something they own to change this raid. Its ash flies to where it acts: the cause is seen touching the effect.
 

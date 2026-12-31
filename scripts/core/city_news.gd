@@ -58,7 +58,7 @@ static func _next(out: Array[CityNewsItem], before: CityShown, now: CityShown, l
 	if now.hq_open and not before.hq_open:
 		item = CityNewsItem.new(CityNewsItem.Kind.HQ_OPEN, look.hq_open)
 	elif now.tier > before.tier:
-		item = CityNewsItem.new(CityNewsItem.Kind.TIER, look.tier)
+		item = CityNewsItem.new(CityNewsItem.Kind.TIER, look.tier_alone if lamps.is_empty() else look.tier)
 	elif not lamps.is_empty():
 		item = CityNewsItem.new(CityNewsItem.Kind.LAMPS, look.lamps + (look.rest if rest_moves else 0.0))
 	if item != null:

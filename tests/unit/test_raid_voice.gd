@@ -814,3 +814,40 @@ func test_the_camera_turns_to_the_backs_of_a_squad() -> void:
 	assert_true(listened)
 	simulate(view, 80, 0.05)
 	assert_eq(view.stage.stand if view.stage.near() > 0.0 else Vector2.ZERO, Vector2.ZERO)
+
+
+## A BLACKOUT from close is about one of them from the way down to the end: the box blows before it, its torch is the first to come on, and the
+## camera has it whole when it does. No lamp of it stays on the map.
+func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
+	for how: String in ["first", "later", "press"]:
+		var view := _view("panic", 2)
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
+		view.show_frame(3)
+		var dark: RaidBoardDark = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardDark)[0]
+		var who := dark.subject(view.marks.coming(), int(view.what()["corner"]))
+		assert_eq(RaidBoardRams.unit_of(view.marks.coming(), who)["kind"], "TROOPER", "one with a face")
+		var seen := false
+		var t := 0.0
+		while view.at_event() and t < 9.0:
+			simulate(view, 1, 0.02)
+			t += 0.02
+			if dark._t == INF:
+				continue
+			assert_eq(dark._feels, who, "always the same one")
+			for id: int in dark._torches:
+				assert_gte(float(dark._torches[id]), float(dark._torches[who]), "its light is the first")
+			if dark._t > float(dark._torches[who]) + 0.5 and view.stage.near() > 0.99:
+				seen = true
+				var at: Vector2 = view.marks.spots()[who]
+				var room := Rect2(Vector2.ZERO, view.size)
+				for p in dark.points("gropes"):
+					assert_true(room.has_point(view.stage.pixel(p)), "all of it is in the picture")
+				assert_gt(view.stage.px(view.look.body_high * view.stage.bulk), view.size.y * 0.3, "and large")
+				assert_true(at.is_finite())
+				if how == "press":
+					view.finish()
+		assert_true(seen, how)
+		simulate(view, 60, 0.05)
+		assert_null(dark._lamps)
+		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
+		assert_false(view.stage.lamps.has(&"box"))

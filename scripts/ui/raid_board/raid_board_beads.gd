@@ -499,7 +499,9 @@ func trap(on: CanvasItem, t: Dictionary, at: Vector2, r: float, color: Color, li
 static func bitten(on: CanvasItem, kind: String, at: Vector2, r: float, color: Color, bites: int, way: Vector2) -> void:
 	for q: Array in [[EDGE, 0.0, Vector2(0.1, 0.16), Color(Palette.VINYL_EXTRUDE, 0.6)], [EDGE, 0.0, Vector2.ZERO, Palette.STICKER_DIE_CUT], [PRINT, EDGE - PRINT, Vector2.ZERO, color]]:
 		for part in _gnawed(sheet(r * float(q[0])), r, bites, way, float(q[1])):
-			on.draw_colored_polygon(Transform2D(0.0, at + (q[2] as Vector2) * r) * part, q[3])
+			var there := Transform2D(0.0, at + (q[2] as Vector2) * r) * part
+			if not Geometry2D.triangulate_polygon(there).is_empty():  # a torn-off sliver has no inside
+				on.draw_colored_polygon(there, q[3])
 	RaidBoardGlyphs.piece(on, kind, at - way * GIVES_WAY * bites * r, r * (0.62 - SHRINKS * bites), Palette.VINYL_INK)
 
 

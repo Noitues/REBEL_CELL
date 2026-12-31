@@ -1,7 +1,7 @@
 class_name RoomStory
 extends RefCounted
 ## What was done in a room of theirs, told by the things along its side walls while it is fought in, left and right of the ring (storyboard group "rooms"): two
-## tanks, one burst and its tenant gone; a cage bent open from inside and a stretcher with torn straps; a wall of samples with a drawer out and half of it gone.
+## tanks, one burst and its tenant gone, or cold lockers with one door torn off, or shelves of eggs and one row hatched (the fights of a street take turns); a cage bent open from inside and a stretcher with torn straps; a wall of samples with a drawer out and half of it gone.
 ## Built with `LockKit` in the lock's frame (BU, y up from the floor, z from the back wall to the window), so the room's own material dresses it.
 ## Pure geometry, the same every time. Colours: `rooms.lock.story`.
 
@@ -33,10 +33,13 @@ var _prop: Color
 var _glow: Color
 var _cloth: Color
 var _strap: Color
+var _frost: Color
+var _egg: Color
 
 
-## Lays the things of a `kind` room into `kit`; `wall` the back wall's size, `depth` how far the things may stand from it, `prop` the metal of the rooms.
-static func lay(kit: LockKit, kind: String, elite: bool, wall: Vector2, depth: float, prop: Color) -> void:
+## Lays the things of a `kind` room into `kit`; `wall` the back wall's size, `depth` how far the things may stand from it, `prop` the metal of the rooms. `turn`: the how manyth
+## room of its street it is; two fights one after the other never stand in the same room.
+static func lay(kit: LockKit, kind: String, elite: bool, wall: Vector2, depth: float, prop: Color, turn: int = 0) -> void:
 	var s := RoomStory.new()
 	var look: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
 	s._kit = kit
@@ -46,12 +49,17 @@ static func lay(kit: LockKit, kind: String, elite: bool, wall: Vector2, depth: f
 	s._glow = RoomMaterial.rgb(look["glow"])
 	s._cloth = RoomMaterial.rgb(look["cloth"])
 	s._strap = RoomMaterial.rgb(look["strap"])
+	s._frost = RoomMaterial.rgb(look["frost"])
+	s._egg = RoomMaterial.rgb(look["egg"])
 	if kind == "server_rack":
 		s._samples()
 	elif elite:
 		s._cage()
 	else:
-		s._tanks()
+		match posmod(turn, 3):
+			0: s._tanks()
+			1: s._lockers()
+			2: s._eggs()
 
 
 ## Before the left wall (-1) or the right one: `out` from it, `z` from the back, both in BU.
@@ -176,6 +184,117 @@ func _pool(at: Vector3, r: float, tone: Color) -> void:
 			var a := TAU * n / ROUND
 			q.append(at + Vector3(sin(a), 0.0, cos(a) * 0.7) * r * (0.62 + SHARDS[n] * 0.8))
 		_kit.quad(q, [tone, tone, tone, tone], LIT, 0.0, Vector2.ONE, NO_RIM)
+
+
+## Cold lockers from floor to ceiling on both sides, frost light behind their panes. One door is torn off and leans there; what lay in it went over the floor.
+func _lockers() -> void:
+	var wide := _wall.x * 0.225
+	var tall := _wall.y * 0.80
+	var deep := _depth * 0.34
+	var rows := 3
+	var high := tall / rows
+	for side: float in [-1.0, 1.0]:
+		var at := _spot(side, wide * 0.5, _depth * 0.24)
+		var front := at + Vector3(0.0, 0.0, deep * 0.5)
+		_kit.box(at + Vector3.UP * tall * 0.5, Vector3(wide, tall, deep), _prop, PROP)
+		for row in rows:
+			var mid := front + Vector3.UP * (row + 0.5) * high
+			if side > 0.0 and row == 1:
+				_flat(_square(mid + Vector3(0.0, 0.0, 0.02), wide * 0.84, high * 0.84), _frost)  # open: nothing but its light
+				for k in 3:
+					_kit.box(mid + Vector3((k - 1.0) * wide * 0.20, high * (0.30 - 0.09 * (k % 2)), 0.05), Vector3(0.05, high * (0.24 + 0.16 * (k % 2)), 0.04), _frost * 1.2, LIT)  # ice hangs in it
+				_flat(_square(mid + Vector3(0.0, -high * 0.36, 0.04), wide * 0.84, high * 0.10), _prop * 0.4)
+				continue
+			_kit.box(mid + Vector3(0.0, 0.0, 0.03), Vector3(wide * 0.90, high * 0.90, 0.06), _prop * 1.7, PROP)
+			var pane := mid + Vector3(0.0, high * 0.10, 0.075)
+			_flat(_square(pane, wide * 0.56, high * 0.46), _frost * (0.42 + 0.22 * float((row * 2 + int(side > 0.0)) % 3)))
+			var rim := _frost.lerp(Palette.NO_TINT, 0.4)
+			var low := pane + Vector3(-wide * 0.28, -high * 0.23, 0.006)
+			for k in 6:  # frost grows up from the pane's edge
+				var x := wide * 0.56 * k / 6.0
+				_flat([low + Vector3(x, 0.0, 0.0), low + Vector3(x + wide * 0.56 / 6.0, 0.0, 0.0), low + Vector3(x + wide * 0.06, high * 0.30 * SHARDS[k + row], 0.0), low + Vector3(x + wide * 0.04, high * 0.34 * SHARDS[k + row], 0.0)], rim)
+			_kit.box(mid + Vector3(-side * wide * 0.33, -high * 0.27, 0.10), Vector3(0.05, high * 0.24, 0.05), _prop * 3.0, PROP)
+	# The door leans against the lockers it came from.
+	var lies := _spot(1.0, wide * 0.62, _depth * 0.24 + deep * 0.5 + 0.30)
+	var top := Vector3(0.10, high * 0.88, -0.22)
+	var half := Vector3(wide * 0.42, 0.0, 0.0)
+	var q := PackedVector3Array([lies - half, lies + half, lies + half + top, lies - half + top])
+	_kit.quad(q, [_prop * 1.9, _prop * 1.9, _prop * 1.9, _prop * 1.9], PROP)
+	var on := lies + top * 0.56 + Vector3(0.0, 0.0, 0.02)
+	_flat([on - half * 0.6 - top * 0.22, on + half * 0.6 - top * 0.22, on + half * 0.6 + top * 0.22, on - half * 0.6 + top * 0.22], _frost * 0.30)
+	for t: Array in [[0.58, 0.62, 0.20], [0.40, 0.48, 0.13], [0.24, 0.40, 0.11], [0.08, 0.26, 0.09]]:
+		_pool(Vector3(float(t[0]) * _wall.x * 0.5, 0.012, float(t[1]) * _depth), float(t[2]), _frost * 0.8)
+
+
+## A square round `mid` facing the window.
+func _square(mid: Vector3, wide: float, high: float) -> Array:
+	var x := Vector3(wide * 0.5, 0.0, 0.0)
+	var y := Vector3(0.0, high * 0.5, 0.0)
+	return [mid - x - y, mid + x - y, mid + x + y, mid - x + y]
+
+
+## Shelves of eggs on both sides, each lit from below. On the left a whole row has hatched: open shells, and what came out went over the edge.
+func _eggs() -> void:
+	var wide := _wall.x * 0.235
+	var tall := _wall.y * 0.80
+	var deep := _depth * 0.30
+	var rows := 4
+	var high := tall / rows
+	for side: float in [-1.0, 1.0]:
+		var at := _spot(side, wide * 0.5, _depth * 0.24)
+		_kit.box(at + Vector3(0.0, tall * 0.5, -deep * 0.5), Vector3(wide, tall, 0.04), _prop, PROP)
+		for x: float in [-0.5, 0.5]:
+			_kit.box(at + Vector3(x * wide, tall * 0.5, deep * 0.5), Vector3(0.05, tall, 0.05), _prop * 2.0, PROP)
+		for row in rows + 1:
+			_kit.box(at + Vector3.UP * row * high, Vector3(wide, 0.07, deep), _prop * 1.6, PROP)
+			if row < rows:
+				_kit.box(at + Vector3(0.0, row * high + 0.05, deep * 0.5 - 0.02), Vector3(wide * 0.92, 0.035, 0.03), _egg * 0.9, LIT)
+		for row in rows:
+			var hatched := side < 0.0 and row == 1
+			for i in 3:
+				var foot := at + Vector3((i - 1.0) * wide * 0.29, row * high + 0.08, deep * 0.22)
+				_one_egg(foot, wide * 0.135, high * 0.66, hatched or side > 0.0 and row == 2 and i == 0, row * 3 + i)
+	var edge := _spot(-1.0, wide * 0.5, _depth * 0.24 + deep * 0.5 + 0.03) + Vector3.UP * (high + 0.02)
+	for i in 5:  # it ran down over the shelf below
+		var x := (i / 4.0 - 0.5) * wide * 0.8
+		var w := 0.035 + 0.03 * SHARDS[i]
+		_flat([edge + Vector3(x, -high * (0.35 + SHARDS[i + 2]), 0.0), edge + Vector3(x, -high * (0.35 + SHARDS[i + 2]), 0.0), edge + Vector3(x + w, 0.0, 0.0), edge + Vector3(x - w, 0.0, 0.0)], _egg * 0.8)
+	for t: Array in [[-0.60, 0.56, 0.17], [-0.44, 0.60, 0.10], [-0.36, 0.44, 0.10], [-0.26, 0.50, 0.08], [-0.17, 0.34, 0.08], [-0.08, 0.38, 0.07], [-0.02, 0.2, 0.06]]:
+		_pool(Vector3(float(t[0]) * _wall.x * 0.5, 0.012, float(t[1]) * _depth), float(t[2]), _egg * 0.7)
+
+
+## An egg on `foot`, `r` broad to each side and `tall`; light shines through it, and something lies curled up in it. `open`: only its lower half, broken.
+func _one_egg(foot: Vector3, r: float, tall: float, open: bool, n: int) -> void:
+	var skin := _egg * (0.55 + 0.15 * (n % 3))
+	var steps := 10
+	for i in steps:
+		var a := float(i) / steps
+		var b := float(i + 1) / steps
+		if open and b > 0.5:
+			var w := _egg_wide(a) * r
+			for k in 5:  # the torn edge
+				var x := (k / 5.0 * 2.0 - 1.0) * w
+				var up := foot + Vector3(x, a * tall, 0.01)
+				_flat([up, up + Vector3(w * 0.4, 0.0, 0.0), up + Vector3(w * 0.22, tall * 0.30 * SHARDS[(k + n) % ROUND], 0.0), up + Vector3(w * 0.18, tall * 0.30 * SHARDS[(k + n) % ROUND], 0.0)], _egg.lerp(Palette.NO_TINT, 0.35))
+			_flat(_square(foot + Vector3(0.0, a * tall, 0.012), w * 1.5, tall * 0.05), _egg * 0.12)
+			return
+		var p := _egg_wide(a) * r
+		var q := _egg_wide(b) * r
+		_flat([foot + Vector3(-p, a * tall, 0.0), foot + Vector3(p, a * tall, 0.0), foot + Vector3(q, b * tall, 0.0), foot + Vector3(-q, b * tall, 0.0)], skin)
+		_flat([foot + Vector3(p * 0.62, a * tall, 0.004), foot + Vector3(p, a * tall, 0.004), foot + Vector3(q, b * tall, 0.004), foot + Vector3(q * 0.62, b * tall, 0.004)], skin * 0.62)
+	for i in 7:  # curled up in it
+		var a := TAU * (0.12 + 0.62 * i / 7.0) + n
+		var b := TAU * (0.12 + 0.62 * (i + 1) / 7.0) + n
+		var mid := foot + Vector3(-r * 0.08, tall * 0.42, 0.01)
+		var p := Vector3(cos(a) * r, sin(a) * tall * 0.36, 0.0) * 0.62
+		var q := Vector3(cos(b) * r, sin(b) * tall * 0.36, 0.0) * 0.62
+		var thin := 0.42 + 0.06 * i
+		_flat([mid + p * thin, mid + p, mid + q, mid + q * (thin + 0.06)], _egg * 0.16)
+
+
+## How broad an egg is at height `k` of it (0 to 1).
+func _egg_wide(k: float) -> float:
+	return sqrt(maxf(0.0, 1.0 - pow(absf(k - 0.40) / (0.40 if k < 0.40 else 0.60), 2.0)))
 
 
 func _cage() -> void:

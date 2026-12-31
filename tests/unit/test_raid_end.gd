@@ -113,6 +113,13 @@ func _values(r: RaidBoardReport) -> Array:
 	return r._rows.map(func(q: Dictionary) -> String: return (q["value"] as Label).text)
 
 
+func test_the_report_has_a_line_for_each_combo() -> void:
+	var r := _report()
+	r.open(&"solace", "RADIO MAST", _result({"combos": [{"word": "CAR FIRE", "times": 2}, {"word": "FLOAT", "times": 1}]}), Vector2(300, 360), true)
+	assert_eq(_values(r), ["47", "-53%", "CAUGHT", "×2", "×1"])
+	assert_eq(((r._rows[3]["row"] as Control).get_child(0) as Label).text, "CAR FIRE")
+
+
 func test_the_last_report_names_every_person_and_target() -> void:
 	var r := _report()
 	r.open(&"solace", "HQ", _result({"share": 30, "back": 5, "holds": true, "hq": {"before": 80, "after": 55}, "people": [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": false}],

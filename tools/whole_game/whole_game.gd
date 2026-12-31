@@ -14,7 +14,7 @@ const PLAYED := 2
 const TURNS := 40
 ## How long a page rests before its picture (s), and how long something may take (s of the clock on the wall: cities are built beside the picture).
 const REST := 1.6
-const LONGEST := 200.0
+const LONGEST := 500.0
 const QUALITY := 0.93
 const WATCHED := 640
 ## Places won before the panels and the raid, and people in the crew then.
@@ -81,10 +81,14 @@ func _start() -> void:
 	await _shot("options")
 	game.view.call("close_options")
 	await _wait(0.5)
-	game.view.call("press_new")
-	await _wait(REST * 2.0)  # down to our own block, where the page opens
-	game.view.call("start_campaign", SEED)
-	await _until("the first operative", func() -> bool: return game.gs != null and game.gs.c.screen == BCampaignState.SCREEN_OPS and not game.loading())
+	var title := game.view as BTitleView
+	title.press_new()
+	await _until("the page of a new campaign", func() -> bool: return title.page_name == BTitleView.NEW)
+	await _wait(REST * 2.0)
+	await _shot("new_campaign")
+	title.start_campaign(SEED)
+	await _until("the first operative", func() -> bool:
+		return game.gs != null and game.gs.c.screen == BCampaignState.SCREEN_OPS and not game.loading() and RunBridge.under_way() == null)
 	game.gs.guided_first = false  # the fight as it is from the second on: the first one is led by an arrow
 	await _wait(0.5)
 	game.apply_intent("op:" + game.gs.c.cand[0].cls)
@@ -92,6 +96,9 @@ func _start() -> void:
 	await _shot("first_operative")
 	game.apply_intent("start")
 	await _city()
+	await _until("the end of the night", func() -> bool:
+		var night := FirstNight.under_way(_page().round)
+		return night == null or not night.motion_running())
 	await _wait(REST * 2.0)
 	await _shot("city_first_evening")
 	var view := _page().round.view
@@ -353,7 +360,8 @@ func _end() -> void:
 	var bot := BCampaignBot.new()
 	print("BOT ", bot.play(SEED, {}, BCitySource.maker()))
 	await _show_campaign(bot.gs)
-	await _wait(REST * 4.0)
+	await _until("the file", func() -> bool: return not game.view is BEndPage or (game.view as BEndPage).view.file != null)
+	await _wait(REST * 3.0)
 	await _shot("campaign_file")
 
 

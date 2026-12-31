@@ -87,3 +87,30 @@ func test_every_ending_is_left_without_a_jump_of_the_camera() -> void:
 		Motion.force_live = false
 		board.free()
 		city.free()
+
+
+## Found by the mouse that plays: a raid that took the last of the crew ended the campaign, and the way back to the city failed for want of people.
+func test_the_way_back_stands_when_nobody_is_left() -> void:
+	var before := _facts(52, [0, 7, 10], [], 7)
+	assert_gt(before.crew.size(), 0)
+	var after := _facts(52, [0, 7, 10], [], 7)
+	after.crew.clear()
+	var city := _city(before)
+	var model := RaidBoardModel.read(FIX + "raid_found.json", RaidBoardCity.read(FIX + "city.json"), RaidBoardBook.read(FIX + "book.json"))
+	var board := RaidBoardView.new()
+	add_child(board)
+	board.size = city.size
+	board.open(model, 0)
+	CityMeshes.of_session().prepare_near("found", model)
+	var over := RaidOver.new()
+	add_child(over)
+	over.size = city.size
+	Motion.force_live = true
+	over.play(city, board, "found", before, after, {int((model.data["targets"] as Array).back()["id"]): RaidOver.Mark.CROSS} as Dictionary[int, RaidOver.Mark])
+	over.show_at(over.seconds() * 0.99)
+	assert_eq(city.hand.photos.size(), 2, "both photos hang there")
+	assert_true(city.hand.photos.all(func(p: Control) -> bool: return bool(p.get("person").get("lost", false))), "everybody is shown as taken")
+	over.complete_motion()
+	over.free()
+	board.free()
+	city.free()

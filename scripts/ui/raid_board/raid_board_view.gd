@@ -149,7 +149,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
 	marks.raid_over.connect(_over)
 
@@ -309,7 +309,7 @@ func _go_from_board(delta: float) -> void:
 		var from: Vector2 = _homes[c]
 		var to := Vector2(size.x + EDGE, from.y)
 		if c == crew:
-			to = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, from.y)
+			to = Vector2(-crew.covers().x - EDGE * 2.0, from.y)
 		elif c in [_paper, fuse]:
 			to = Vector2(from.x, -c.size.y - EDGE * 2.0)
 		c.position = from.lerp(to, out)
@@ -1057,7 +1057,7 @@ func _make_way(delta: float) -> void:
 			_homes[c] = c.position
 		var by := Vector2(size.x - _hand_x() + EDGE, 0)
 		if c == crew:
-			by = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, 0)
+			by = Vector2(-crew.covers().x - EDGE * 2.0, 0)
 		elif c == _extra:
 			by.x = size.x - (_homes[c] as Vector2).x + EDGE
 		elif c == _paper:
@@ -1118,6 +1118,12 @@ func land() -> void:
 		_lay_down(false)
 
 
+## Roadblocks there are to place. While they walk the MARKET throws one that is not in the stock: a card that is lit never says 0.
+func _roadblocks() -> int:
+	var n := int(_frame["stock"]["roadblocks"])
+	return maxi(n, 1) if _frame["phase"] == "run" and not _frame["used_up"]["roadblock"] else n
+
+
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
@@ -1127,7 +1133,7 @@ func _lay_down(jump: bool) -> void:
 	for kind: String in cards:
 		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
-		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
+		card.set_count(_roadblocks() if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
@@ -1256,7 +1262,7 @@ func _build_hud() -> void:
 		_explain(crew.rows[q["sign"]], String(cls.get("name", "")), String(cls.get("says", "")))
 	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
 	crew.size = Vector2.ZERO
-	crew.position = Vector2(EDGE, size.y - EDGE - (RaidBoardCrew.ROW.y + 2.0) * crew.rows.size())
+	crew.position = Vector2(EDGE, size.y - EDGE - crew.covers().y)
 	_hud.add_child(crew)
 	go = null
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(hand.position, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
@@ -1320,7 +1326,11 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.drop()
 	else:
 		tip.clear = Rect2(fuse.position, fuse.size)
-		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
+		var at := Rect2(on.global_position - global_position, on.size)
+		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
+			at.position.x = crew.position.x
+			at.size.x = crew.covers().x
+		tip.tell(at, tr(title), tr(words))
 
 
 ## With nothing in hand: whoever stands under the pointer, or the site a person could go to.

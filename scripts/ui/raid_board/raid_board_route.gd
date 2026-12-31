@@ -13,6 +13,8 @@ const ROUTE_GRAIN := 0.6
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
 const HEAD := 20.0
+## Half the stroke across it where a turn ends (px).
+const TURN_R := 17.0
 
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
@@ -170,6 +172,8 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
 			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
 			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+	if _marks.stage.near() <= 0.5 and _next_in <= 0.0 and old.is_empty():
+		_write_turns(pencil, i, way.slice(ahead), walked)
 	if strokes.is_empty():
 		return
 	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
@@ -178,6 +182,17 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 
 ## From where to where (shares of its first `long` px) route `way` is not what the other one is: past the `kept.x` corners they share at the
 ## start, before the `kept.y` at the end.
+## A short stroke across way `i` wherever a turn ends for who walks it: as many as they still need turns, less one.
+func _write_turns(pencil: PencilSet, i: int, way: Array, walked: float) -> void:
+	if walked > 0.0 and _marks.walking():
+		return  # they come with the next frame
+	for k in _marks.stage.in_use.turns_on(way, _marks.frame()):
+		var n := int(way[k])
+		var at := _marks.stage.pixel(_marks.model.corners[n])
+		var on := (_marks.stage.pixel(_marks.model.corners[int(way[k + 1])]) - _marks.stage.pixel(_marks.model.corners[int(way[k - 1])])).normalized().orthogonal() * TURN_R * _marks.k()
+		pencil.stroke("turn%d_%d" % [i, n], [PackedVector2Array([at - on, at + on])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, i + n)
+
+
 func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
 	return (Vector2(_length(way, maxi(0, kept.x - 1)), _length(way, way.size() - maxi(1, kept.y))) / long).clamp(Vector2.ZERO, Vector2.ONE)
 

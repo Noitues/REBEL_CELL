@@ -25,6 +25,7 @@ func before_each() -> void:
 func after_each() -> void:
 	RunWorld.forced = false
 	BCityPage.forced = false
+	TitleCity.forced = false
 	AudioDirector.muted = false
 	World.of_session().drop_street()
 
@@ -34,20 +35,27 @@ func after_all() -> void:
 	CityMeshes.of_session().close()
 
 
-## In the fight of the room after `steps` rooms (-1: the last room); somebody else is left at home.
-func _fight_after(steps: int, net: bool = false) -> void:
+## Before the choice after `steps` rooms (-1: the last room); somebody else is left at home, or nobody.
+func _stand_after(steps: int, net: bool = false, alone: bool = false) -> void:
 	var gs := ClimbStand.campaign()
 	_driver.gs = gs
 	ClimbStand.put(gs, steps if steps >= 0 else gs.c.street.depth - 1)
-	if gs.c.crew.size() < 2:
+	if alone:
+		gs.c.crew.assign([gs.c.op(gs.c.street.op)])
+	elif gs.c.crew.size() < 2:
 		gs.add_op(gs.c.crew[0].cls, gs.c.crew[0].copy())
 		gs.c.crew.back().cs = "OTHER"
 	gs.c.safety_net = net
 	_game.gs = gs
 	_game.refresh()
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.stage.view != null and _game.stage.view.rig.is_prepared(), 60.0), "the Core stands")
+
+
+## In the fight of that room.
+func _fight_after(steps: int, net: bool = false, alone: bool = false) -> void:
+	await _stand_after(steps, net, alone)
 	for i in MOVES:
-		if gs.c.screen == BCampaignState.SCREEN_FIGHT:
+		if _game.gs.c.screen == BCampaignState.SCREEN_FIGHT:
 			return
 		_game.apply_intent(_driver.next_move(BJumpDriver.NETRUN_BOSS))
 	fail_test("no fight")
@@ -147,3 +155,36 @@ func test_left_standing_the_core_still_opens_only_the_windows_that_look_at_the_e
 	take_down.call()
 	await get_tree().process_frame
 	assert_null(world.get_node_or_null("HelixWindows"))
+
+
+func test_who_dies_there_outside_a_fight_falls_from_where_the_camera_is() -> void:
+	await _stand_after(3)
+	var before := _eye().x
+	var st := _game.gs.c.street
+	_game.gs.ss.street_death(_game.gs.c.op(st.op), {}, st.node(st.cur))
+	_game.refresh()
+	assert_eq(_game.ending.stage.edge, RunEndStage.DOWN_STREET)
+	assert_false((_game.stage.view as HelixRouteView).powers.visible, "no name of the boss's powers hangs over it")
+	assert_null(_game.view)
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.ending.stage.verb.visible, 5.0), "it is told")
+	assert_lt(_eye().x, before, "it fell")
+	assert_true(_clear_of_the_core())
+	await _city()
+
+
+func test_nobody_left_goes_on_to_the_campaigns_end_from_the_same_picture() -> void:
+	TitleCity.forced = true
+	await _fight_after(3, false, true)
+	_lose()
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_END)
+	var stage := _game.ending.stage
+	var at := World.of_session().camera.transform().origin
+	stage.verb.pressed.emit()
+	assert_null(_game.ending.stage)
+	assert_not_null(_game.last.lights, "who is gone comes first")
+	assert_true(_game.last.lights.is_ancestor_of(stage), "with the picture of the run")
+	assert_true(EyePose.seeing(_game.last.lights.ground.from).eye.is_equal_approx(at), "the camera sets off from where it is")
+	assert_not_null(World.of_session().get_node_or_null("HelixWindows"), "and the Core still stands as the run saw it")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BEndPage and (_game.view as BEndPage).view.file != null, 30.0), "the case file")
+	assert_false(is_instance_valid(stage))
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return World.of_session().get_node_or_null("HelixWindows") == null, 20.0), "nothing of the run is left")
