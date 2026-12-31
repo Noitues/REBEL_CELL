@@ -35,7 +35,7 @@ const OFF_WAYS := 16
 const BAR_ROOM := 0.6
 ## A crowd at a corner is so much wider than one unit: the plate leaves room for it.
 const CROWD_ROOM := 1.6
-## What a px of plate or person outside the picture costs, against a px of way: more than all else.
+## What a px of plate or person outside the picture costs, or of a roadblock under the plate, against a px of way: more than all else.
 const CUT_COSTS := 40.0
 ## Its stem, so wide at the sign (in its size).
 const STEM := 0.2
@@ -1122,7 +1122,7 @@ func _plate_costs(at: Vector2, called: String, bars: Array[Vector2], others: Arr
 	for b in bars:
 		var half := look.barrier_px * BAR_ROOM * k()
 		if plate.grow(half).has_point(b):
-			out += minf(b.y - plate.position.y + half, minf(b.x - plate.position.x, plate.end.x - b.x) + half) * 6.0
+			out += minf(b.y - plate.position.y + half, minf(b.x - plate.position.x, plate.end.x - b.x) + half) * CUT_COSTS
 	for o in others:
 		var over := plate.intersection(Rect2(o, Vector2.ZERO).grow(look.unit_px * CROWD_ROOM * k())).size
 		out += minf(over.x, over.y) * 6.0
