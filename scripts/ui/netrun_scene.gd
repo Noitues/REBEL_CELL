@@ -2042,6 +2042,9 @@ var _zoom_in_wanted := false
 
 ## NA-25b (D6): the street's GRID VIEW zooms out by playing the dive backwards to the Grid's framing, then shows the Grid page.
 func _zoom_out_to_grid() -> void:
+	if street_view is WorldRouteView and is_instance_valid(street_view):
+		look_at_city()
+		return
 	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
 		await play_entry(true, EntryBeats.ZOOM_BEATS)
 		_set_entry_ui(1.0)
@@ -2049,6 +2052,32 @@ func _zoom_out_to_grid() -> void:
 			return
 	_grid_zoomed = true
 	_show_map()
+
+
+## GRID VIEW while it is open: the World's city, only looked at.
+var city_look: RunCityLook = null
+
+
+## Up out of the World's street to the city view, and back to the same choice at a press. The run and its page stay as they are.
+func look_at_city() -> void:
+	if city_look != null or passage != null or street_view.entry_active or not street_view.rig.is_prepared():
+		return
+	var street := street_view as WorldRouteView
+	street.leave_for_city()
+	city_look = RunCityLook.new(street.ground().world)
+	add_child(city_look)
+	move_child(city_look, scrim.get_index() + 1)  # under the bar and the page
+	city_look.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	city_look.faded.connect(func(share: float) -> void:
+		street.fade_signs(share)
+		_set_entry_ui(share)
+		_panel_host.visible = share > 0.0)
+	city_look.left.connect(func() -> void:
+		city_look = null
+		_panel_host.visible = true
+		_set_entry_ui(1.0)
+		street.back_from_city())
+	city_look.open(CityCampaignMap.now(), CityCampaign.place_of(RunManager.corporation, RunManager.netrun.run.site_id))
 
 
 ## NA-25: the first entry plays once the street's city is drawn (the jack's cover waits for it: `arrival_ready`), so no beat of the dive

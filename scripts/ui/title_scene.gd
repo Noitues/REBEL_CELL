@@ -237,6 +237,8 @@ func _ready() -> void:
 		show_stats()
 	else:
 		show_main()
+	if NoVulkanLine.due():
+		add_child(NoVulkanLine.new())
 	add_to_group(Fx.LIGHTS)
 	FirstNight.waits = false
 	if city != null:

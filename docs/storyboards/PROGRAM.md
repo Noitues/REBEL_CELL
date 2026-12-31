@@ -104,7 +104,7 @@ G2 approved: our house on the map IS the wheel of `/root`. A sticker comes befor
 
 ## The designer's four rulings of 2026-12-30, evening. They go before everything above
 1. **The first corp is Solace.** Their HQ is THE GENOME CORE, the double helix (`plates/solace_hq_*.jpg`). Every board, still and film that shows a corp shows Solace.
-2. **A netrun fight is the four-wedge fight** of the browser build: ONE ring of 12 wedges, mostly 4 ours and 8 theirs at the start (each enemy has its layout), four kinds, three needles (rules: `plates/browser_four_wedge_fight.jpg`; LOOK: `plates/fight_*.jpg`, confirmed; the Godot screen exists on `port-campaign-b`). The two wheels are over; no new work on them. Group "fight" makes its look.
+2. **A netrun fight is the four-wedge fight** of the browser build: ONE ring of 12 wedges, 6 ours and 6 theirs at the start (AUTOCLAVE: 4 to 8), four kinds, three needles (rules: `plates/browser_four_wedge_fight.jpg`; LOOK: `plates/fight_*.jpg`, confirmed; the Godot screen exists on `port-campaign-b`). The two wheels are over; no new work on them. Group "fight" makes its look.
 3. **The bar for polish is the netrun plates** (`plates/`), for the street, the HQ, the city and the raid alike. A film is judged beside its plate.
 4. **No cut anywhere.** From the title to the raid it is one camera in one real city: it flies out of and into real streets and buildings. Nothing fades, wipes, shuts, collapses or fogs over to load something else.
 

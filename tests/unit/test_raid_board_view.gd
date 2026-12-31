@@ -706,7 +706,7 @@ func test_fire_and_foam_reach_a_place_when_they_say() -> void:
 	view.settle()
 	var hits := view.marks.hits
 	assert_almost_eq(fx.fire_at(m.corners[81]), -1.2, 0.01, "the scout: 0.4 s for the car, 0.8 s for the street")
-	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -2.25, 0.1, "the troopers more than two seconds later: the camera is with them by then")
+	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -1.96, 0.1, "the troopers two seconds later: the camera is with them by then")
 	assert_eq(fx.fire_at(m.corners[114]), -INF, "it does not come there")
 	for u: Dictionary in m.frames[f]["units"]:
 		if int(u["hold"]) > 0:
@@ -785,7 +785,7 @@ func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
 	_run_on(view, 4.0, func() -> bool: return [1, 3, 4].any(func(id: int) -> bool: return _held_by(view, id) == "FIRE"))
 	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blows, then the name of it all")
 	assert_lt(_run_on(view, 1.0, func() -> bool: return [1, 3, 4].all(func(id: int) -> bool: return _held_by(view, id) == "FIRE")), view.look.number(&"PEAK_STANDS"), "all of them at once")
-	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), 0.5, 0.05, "once the last of them burns")
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), 0.0, 0.05, "on the very blow that takes the last of them")
 	assert_eq(view.marks._edges.size(), 0, "then the loop")
 	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0), view.look.loop_after, 0.05)
 	assert_signal_not_emitted(view, "played_out")

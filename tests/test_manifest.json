@@ -145,6 +145,14 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_b_ground.gd": {
+			"seconds": 14.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_run_end_to_city.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_tide_raid_waits.gd": {
 			"seconds": 8.0,
 			"tier": "fast"
@@ -1643,6 +1651,10 @@
 		},
 		"res://tests/unit/test_aaa_street_look.gd": {
 			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_gl_light.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_shaders.gd": {

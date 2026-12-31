@@ -20,6 +20,7 @@ func run() -> int:
 		+ _raid_board_look() \
 		+ _run_end_look() \
 		+ _city_news_look() \
+		+ _opening_look() \
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
@@ -27,6 +28,7 @@ func run() -> int:
 		+ _genome_core_look() \
 		+ _world() \
 		+ _first_night_look() \
+		+ _raid_b_ground() \
 		+ _practice_look() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
@@ -1471,6 +1473,15 @@ func _city_news_look() -> int:
 	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
 
 
+## OpeningLookData (a new tier, their HQ opens): the shipped one validates, a beat that ends before it begins is refused.
+func _opening_look() -> int:
+	var lk: OpeningLookData = load(OpeningLookData.CONFIG_PATH)
+	var bad := OpeningLookData.new()
+	bad.back = Vector2(1.0, 0.5)
+	print("Opening look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
 ## RunEndLookData (how a run ends): the shipped one validates, bad values are refused by name.
 func _run_end_look() -> int:
 	var fails := 0
@@ -1647,3 +1658,18 @@ func _practice_look() -> int:
 	bad.eye_back = bad.deep
 	print("Practice look, bad values (expect 2): ", bad.validate().size())
 	return fails + (0 if bad.validate().size() == 2 else 1)
+
+
+## RaidBGroundData (the ground of the slow-burn raid): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_ground() -> int:
+	var fails := 0
+	var d: RaidBGroundData = load(RaidBGroundData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad := RaidBGroundData.new()
+	bad.way = Vector2i(18, 12)
+	bad.nearest = 0
+	print("Ground of the raid, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails

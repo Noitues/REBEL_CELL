@@ -76,6 +76,8 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var taken_peel := Vector2(7.75, 8.0)
 @export var way_out := Vector2(7.8, 9.7)
 @export var front := Vector2(9.85, 12.3)
+## The edge of that light: warm as our lamps, not white (linear light).
+@export var front_light := Color(0.62, 0.32, 0.08)
 @export var row_at := Vector2(12.45, 14.0)
 ## At most so long between two photos of the row.
 @export var row_step: float = 0.12

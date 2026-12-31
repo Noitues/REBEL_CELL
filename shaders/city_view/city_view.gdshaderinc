@@ -11,6 +11,7 @@ uniform float front_wide = 15.0; // one step of its edge
 uniform float front_cluster = 14.0;
 uniform float front_late = 2.0; // the last houses follow this many steps behind the street
 uniform float front_hot = 2.4;
+uniform vec3 front_first = vec3(1.0, 0.97, 0.9); // the edge itself, linear
 uniform vec4 seed_spot = vec4(0.0, 0.0, 0.0, -1.0); // x, z, reach, district: lit whatever its front does
 uniform int keep_id = -1; // this district stays lit when all goes dark
 uniform float all_dark = 0.0;
@@ -81,7 +82,7 @@ vec3 cv_hot(vec2 p) {
 	vec4 f = id < 0 ? front_rest : fronts[id];
 	if (f.w < 0.5 || f.w > 1.5) return vec3(0.0);
 	float past = cv_past(p, f);
-	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.45, 0.315, 0.16)) * front_hot;
+	return past < 0.0 || past > 2.0 ? vec3(0.0) : (past < 1.0 ? front_first : vec3(0.45, 0.315, 0.16)) * front_hot;
 }
 
 // How dark the hush makes `p`: not where the light of a place is, nor in the district that is kept.
