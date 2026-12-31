@@ -308,10 +308,11 @@ func test_an_ending_is_told_before_the_report() -> void:
 	_until(view, RaidBoardPart.REPORT)
 	assert_not_null(view.report.paper)
 	assert_eq(view.marks.houses[ends._target]["still"], "")
-	assert_eq(ends._wax._marks.size(), 1)
+	assert_true(ends.motion_running(), "the report is written while the house still burns")
 	assert_false(view.go.visible, "not before it has told all")
-	view.report.complete_motion()
-	assert_true(view.go.visible)
+	ends.complete_motion()
+	assert_eq(ends._wax._marks.size(), 1)
+	assert_true(view.go.visible, "one press ends both")
 
 
 func test_a_press_shows_the_end_of_it_with_their_report() -> void:

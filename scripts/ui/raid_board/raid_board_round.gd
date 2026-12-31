@@ -23,6 +23,7 @@ var _counts: Dictionary = {}  # card kind -> how many the round gives, held back
 var _heard: RaidBoardCard  # one of the cards whose press is heard
 var _held_for := 0.0  # seconds STEP has been held down
 var _ran := false  # it walked on by itself: letting go is no press
+var _arrow: RaidBoardRunOn
 var _news := false  # this frame has something to decide
 ## The rules themselves say when there is something to decide (`decide`), not the frames.
 var ruled := false
@@ -92,6 +93,7 @@ func advance(delta: float) -> void:
 			_knocks.erase(i)
 			view.marks.crosses.erase(i)
 	_run_on(delta)
+	_show_run_on(delta)
 
 
 func cue(q: Dictionary) -> void:
@@ -241,6 +243,23 @@ func _run_on(delta: float) -> void:
 		return
 	_ran = true
 	view.go_pressed.emit()
+
+
+## STEP says that it can be held as long as nobody is near one of our pieces or the site and nothing is asked; it stays pressed in while they walk on.
+func _show_run_on(delta: float) -> void:
+	if view.go == null:
+		return
+	if _arrow == null or not is_instance_valid(_arrow) or _arrow.get_parent() != view.go:
+		_arrow = RaidBoardRunOn.new(view.go, view.look)
+		view.go.add_child(_arrow)
+	var frame := view.marks.frame()
+	_arrow.visible = view.phase == RUN and not _news and is_quiet(frame) and _near(frame).is_empty()
+	_arrow.press_in(_ran and _go_down() and not _news, delta)
+
+
+## Whether nothing can be decided in frame `f`: none of our pieces would catch somebody, and nobody is asked anything.
+static func is_quiet(f: Dictionary) -> bool:
+	return not f.is_empty() and f["phase"] == "run" and (f["reaches"] as Array).is_empty() and (f["ask"] as Dictionary).is_empty()
 
 
 ## Whether STEP is held down.
