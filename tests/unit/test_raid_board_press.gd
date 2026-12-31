@@ -92,4 +92,5 @@ func test_a_press_on_the_grey_card_itself_is_heard() -> void:
 	assert_true(card.disabled, "it stays as it is")
 	assert_true(why.visible)
 	assert_eq(why.text, "NONE LEFT")
-	assert_false(why.get_rect().intersects(Rect2(card.global_position - view.global_position, card.size)), "beside the card")
+	for c: RaidBoardCard in view.cards.values():
+		assert_false(why.get_rect().intersects(Rect2(c.global_position - view.global_position, c.size)), "on no card: %s" % c.kind)

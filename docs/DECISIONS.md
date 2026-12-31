@@ -21919,6 +21919,9 @@ were won, and the Heat raised to 25, by dev moves). Mended:
   no button anywhere, not on the old map either: who joins comes from STOLEN GOODS. The old map stays the page of a game whose city is switched off.
 - A sticker of the kit whose word changes while it is lifted under the pointer stays in sight (`VinylSticker._rebuild`): GO IN was there for the keys only, never for the mouse.
 
+- Raid, a campaign's first one only: PRESS in marker beside the first trap that would catch somebody, for as long as that one can go off, never again (orchestrator's ruling). A card that is grey says
+  why when it is pressed, left of the hand, in every raid: POST YOUR CREW FIRST, NONE LEFT, ONE TRAP A TURN, ONE ROADBLOCK A TURN. Words are proposals. `RaidBoardPress` is a part of the board.
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:

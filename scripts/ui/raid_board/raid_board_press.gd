@@ -9,6 +9,8 @@ const NONE := "NONE LEFT"
 const ONE: Dictionary[bool, String] = {true: "ONE ROADBLOCK A TURN", false: "ONE TRAP A TURN"}
 ## The word follows its trap when that has moved so far (px).
 const MOVED := 0.5
+## Between a word and the cards (px).
+const GAP := 14.0
 
 ## The campaign's first raid: PRESS may be said.
 var learns := false
@@ -70,7 +72,11 @@ func _on_card(e: InputEvent, card: RaidBoardCard) -> void:
 	var b := e as InputEventMouseButton
 	if b == null or not b.pressed or b.button_index != MOUSE_BUTTON_LEFT or not card.disabled:
 		return
-	why.write(card.global_position - view.global_position + Vector2(0, card.size.y * 0.5), reason(view.marks.frame(), card.kind), Palette.PENCIL_THREAT)
+	var left := INF  # beside all the cards: on none of them
+	for c: RaidBoardCard in view.cards.values():
+		left = minf(left, c.global_position.x - view.global_position.x)
+	why.write(Vector2(left, card.global_position.y - view.global_position.y + card.size.y * 0.5), reason(view.marks.frame(), card.kind), Palette.PENCIL_THREAT)
+	why.position.x = left - why.size.x - GAP
 
 
 ## Why the card of `kind` cannot be taken up in frame `f`; "" when there is nothing to say.
