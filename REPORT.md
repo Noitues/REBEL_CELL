@@ -1,5 +1,19 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB in motion
+
+**`e401b92c`** on `claude/helper-rooms`. Wide run on exactly this commit: 1353 tests, 0 failing, 63 pending; schema smoke test passed.
+**Film:** `films/rooms_H1b.mp4` (17 s, powers FEED, SHORT and DEEP out): gate and first room; a shop, out of it and up to the next choice, overview; last
+choice, memo, the lock before the boss. The two jumps between these parts are the film's, not the game's.
+
+- **From low to high choices** (after the shop): the city's lights rise while the camera flies; I see no jump in it.
+- **Your four small points are in:** signs clear of the bridge, TARGET left of its circle, the column with a mint core and rungs, glass behind it.
+- **My own change:** the crown burns on when DEEP is out. With all powers out it was the darkest picture of the run, though the boss is still up there.
+- **Seen, not mended:** the shop's page is still the old one, and it shrinks into its window as a flat picture; fight's port brings the new one.
+
+**Next**, from your two messages: calmer lines and rooms on offer that stand out, then a sketch still of a step with FOUR rooms (two windows on each
+tower) before I build anything for the port's run, then one thing with a story for each kind of room.
+
 ## 2026-12-31, THE CLIMB, second look: the light
 
 **`56d2cebc`** on `claude/helper-rooms` (still hub `559139e1`). Wide run on exactly this commit: 1353 tests, 0 failing, 63 pending; schema smoke test
