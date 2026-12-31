@@ -7,6 +7,7 @@ const FIGHT := &"FIGHT"
 const RAID := &"RAID"
 ## What somebody does in a raid who brings no trap of their own: a used one is ready again.
 const AGAIN := "AGAIN"
+const FAMILIES := "res://content/fourwedge/family/"
 const WEDGES := 5
 const OURS := 2
 
@@ -55,6 +56,17 @@ static func raid_of(cls: String) -> String:
 	return AGAIN if brings.is_empty() else String(brings[0])
 
 
+## Its one word: what the family of cards or the trap is called where it is met.
+func word() -> String:
+	if job == FIGHT:
+		for file in DirAccess.get_files_at(FAMILIES):
+			var family := load(FAMILIES + file.trim_suffix(".remap")) as FwFamilyData
+			if family != null and family.proto_id == what:
+				return family.display_name
+		return ""
+	return (load(RaidBData.CONFIG_PATH) as RaidBData).trap_titles.get(what, "TRAP AGAIN")
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(2, 4), size), Palette.SHADOW)
 	draw_rect(Rect2(Vector2.ZERO, size), look.paper)
@@ -97,7 +109,9 @@ func _wheel(on: Control) -> void:
 		on.draw_polyline(ring, look.paper if i < OURS else look.theirs_rim, 2.0, true)
 	var drawn: Dictionary[String, int] = {}
 	for step in look.fight.get(what, PackedStringArray()):
-		if step.contains(">"):
+		if step.begins_with("shots@"):
+			_shots(on, int(step.get_slice("@", 1)))
+		elif step.contains(">"):
 			var n: int = drawn.get(step, 0)
 			drawn[step] = n + 1
 			_arrow(on, int(step.get_slice(">", 0)), int(step.get_slice(">", 1)), n)
@@ -128,6 +142,17 @@ func _arrow(on: Control, from: int, to: int, n: int) -> void:
 	_tip(on, b, (b - way[10]).normalized(), Palette.VINYL_INK, 11.0)
 	on.draw_polyline(way, ink, 3.0, true)
 	_tip(on, b, (b - way[10]).normalized(), ink, 8.0)
+
+
+## Three shots from our wedge into the same one of theirs, each heavier than the one before.
+func _shots(on: Control, to: int) -> void:
+	for n in 3:
+		var a := _middle(1, 0.42 + 0.2 * n)
+		var b := _middle(to, 0.42 + 0.21 * n)
+		var px := 2.5 + 1.5 * n
+		on.draw_line(a, b, Palette.VINYL_INK, px + 3.0, true)
+		on.draw_line(a, b, look.act, px, true)
+		_mark(on, "burst", b, _outer * (0.07 + 0.045 * n))
 
 
 func _tip(on: Control, at: Vector2, dir: Vector2, ink: Color, r: float) -> void:
@@ -200,8 +225,10 @@ func _street(on: Control) -> void:
 	match what:
 		"FOAM":
 			_truck(on, at + Vector2(-2, 2), u, -0.12)
+			var lather: Array[Vector3] = []
 			for q: Vector3 in [Vector3(-34, 14, 13), Vector3(-14, 17, 12), Vector3(8, 16, 14), Vector3(30, 15, 15), Vector3(47, 9, 12), Vector3(42, -7, 10), Vector3(-44, 5, 9), Vector3(56, 17, 9)]:
-				_blob(on, at + Vector2(q.x, q.y) * u, q.z * u, tone)
+				lather.append(Vector3(at.x + q.x * u, at.y + q.y * u, q.z * u))
+			_lather(on, lather, tone)
 		"FIRE":
 			_truck(on, at, u, 0.0)
 			for q: Vector3 in [Vector3(46, 2, 17), Vector3(58, 6, 13), Vector3(-6, -24, 12), Vector3(18, -22, 9)]:
@@ -238,11 +265,16 @@ func _tone() -> Color:
 	return (load(RaidBoardLookData.CONFIG_PATH) as RaidBoardLookData).trap_color(what)
 
 
-## A foam bubble in two hard tones.
-func _blob(on: Control, at: Vector2, r: float, tone: Color) -> void:
-	on.draw_colored_polygon(_star(at, r * 1.08, 12, 0.96), tone.darkened(0.45))
-	on.draw_colored_polygon(_star(at, r * 0.96, 12, 0.96), tone)
-	on.draw_colored_polygon(_star(at + Vector2(-0.25, -0.3) * r, r * 0.42, 10, 0.95), tone.lightened(0.6))
+## Foam as it lies in the raid: one pale heap of lumps, dark at its edge and in hard steps below, no bubbles.
+func _lather(on: Control, lumps: Array[Vector3], tone: Color) -> void:
+	var pale := tone.lerp(look.foam_pale, 0.6)
+	for coat: Array in [[1.14, 0.0, tone.darkened(0.62)], [1.0, 0.0, pale.darkened(0.28)], [0.84, -0.16, pale]]:
+		for i in lumps.size():
+			var q := lumps[i]
+			var ring := PackedVector2Array()
+			for k in 9:
+				ring.append(Vector2(q.x, q.y + q.z * float(coat[1])) + Vector2.from_angle(TAU * k / 9.0 + i) * q.z * float(coat[0]) * (0.9 + 0.16 * absf(sin(i * 2.3 + k * 1.7))))
+			on.draw_colored_polygon(ring, coat[2])
 
 
 ## The corporation's truck from the side, nose to the right (or `back` the way it came).

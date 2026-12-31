@@ -52,11 +52,22 @@ static func tags(d: BImplantData) -> PackedStringArray:
 static func description(d: BImplantData) -> String:
 	if d == null:
 		return ""
+	var now := _in_the_fight(d.proto_id)
+	if now != "":
+		return now
 	var txt: String = TextDb.t(d, TakeoverTrig2.text_field(d, TakeoverContent.shared()))
 	var nm: String = TextDb.t(d, "display_name")
 	if nm != "" and txt.to_lower().begins_with(nm.to_lower() + ":"):
 		return txt.substr(nm.length() + 1).strip_edges()
 	return txt
+
+
+## What implant `id` does in the fight of today (four wedges), in that fight's words; "" while the old fight is played, or when it says nothing of it.
+static func _in_the_fight(id: String) -> String:
+	if FwSeamConfigData.shipped().netrun_fight != FwSeamConfigData.FIGHT_FOUR_WEDGE:
+		return ""
+	var row: FwPerkData = FwContent.shared().perks.get(FwCampaignMapData.shipped().implants.get(id, ""))
+	return row.line if row != null and row.state == FwPerkData.STATE_FIGHT else ""
 
 
 ## PTD1 RW14: the description cut to its first clause, at most BRIEF_WORDS words (an ellipsis when cut).
@@ -141,6 +152,7 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 	th = maxf(th, float(l.get_line_count() * l.get_line_height()))  # POLISH1 M10: and never shorter than its own lines (its minimum size is of another width)
 	l.size = Vector2(inner_w, th)
 	l.custom_minimum_size = l.size
+	th = maxf(th, l.size.y)  # a very short text: the label keeps the height it had before it was given its width
 	var h: float = th + POST_PAD * 2.0 + tuck_y
 	var p := Panel.new()
 	p.name = POST_NAME

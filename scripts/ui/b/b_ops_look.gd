@@ -64,8 +64,8 @@ static var _shared: BOpsLook = null
 @export var slot_px: float = 44.0
 
 @export_group("Start in the notebook")
-## Left page: the head, the rows of people (photo, class, the pictures of both jobs, a scrawl); the picked one's class lies on the marker and an
-## arrow leads over to the right page.
+## Left page: the head, the rows of people (photo, class, the pictures of both jobs); the picked one's class lies on the marker and a
+## ring is round them.
 @export var start_head := Vector2(24, 18)
 @export var start_head_px := 26
 @export var start_top := 66.0
@@ -75,10 +75,15 @@ static var _shared: BOpsLook = null
 @export var start_tilts: Array[float] = [-1.8, 1.4, -0.8, 2.2]
 @export var start_class_at := Vector2(156, 2)
 @export var start_class_px := 22
-@export var start_arrow := Rect2(300, 20, 180, -6)
-@export var start_jobs := Rect2(152, 44, 160, 122)
+## The ring round the picked one's photo and name, its pen and how long it is drawn; the sign that the others can be picked.
+@export var start_ring := Rect2(6, 0, 142, 178)
+@export var start_ring_px := 4.0
+@export var start_ring_s := 0.35
+@export var start_mark_at := Vector2(134, 18)
+@export var start_mark := 1.1
+@export var start_jobs := Rect2(156, 38, 158, 112)
+@export var start_job_px := 17
 @export var start_jobs_gap := 12.0
-@export var start_scrawl := Rect2(276, 7, 34, 22)
 @export var start_photo_over := 1.05
 ## Right page: the large photo, class and implant beside it, the cards, START.
 @export var start_big := 270.0

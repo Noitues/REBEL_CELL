@@ -51,6 +51,7 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 		var raid := row.find_child("Job_RAID", true, false) as JobPrint
 		assert_true(JobLook.shared().fight.has(fight.what), "what %s's cards do on the wheel has a picture" % o.cls)
 		assert_eq(raid.what, JobPrint.raid_of(o.cls), "and what they do in a raid")
+		assert_ne(fight.word(), "", "with its word")
 	var pick: String = game.gs.c.cand[2].cls
 	_button_for(game.view, "op:" + game.gs.c.cand[1].cls).pressed.emit()
 	_button_for(game.view, "op:" + pick).pressed.emit()
@@ -58,6 +59,8 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 	assert_eq(Array(game.gs.c.pick), [pick], "a press on another takes the place of the first")
 	_button_for(game.view, "op:" + pick).pressed.emit()
 	assert_eq(Array(game.gs.c.pick), [pick], "a second press on them changes nothing")
+	assert_eq(game.view.find_children("Ring", "", true, false).size(), 1, "a ring round whoever is picked")
+	assert_eq(game.view.find_children("Choose", "", true, false).size(), game.gs.c.cand.size() - 1, "and the sign that the others can be")
 	assert_not_null(game.view.find_child("DeckRow", true, false), "the cards they bring lie on the right page")
 	_button_for(game.view, "start").pressed.emit()
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP)

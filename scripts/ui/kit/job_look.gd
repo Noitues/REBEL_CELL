@@ -25,6 +25,7 @@ const PATH := "res://content/config/job_look.tres"
 @export var fight: Dictionary[String, PackedStringArray] = {}
 @export_group("The street")
 @export var road: Color = Palette.TERMINAL_EDGE
+@export var foam_pale: Color = Palette.PAPER
 @export var truck: Color = Palette.PAPER
 ## The light that stops them.
 @export var stop: Color = Palette.SIGN_RED

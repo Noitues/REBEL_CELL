@@ -15,12 +15,16 @@ var _shown := -1
 ## Who is still to be picked, and whether the campaign begins then, by the page that is laid after this one (`_take`).
 static var _wanted := ""
 static var _leaves := false
+## Round whom the ring is drawn already.
+static var _ringed := ""
 
 
 ## Builds the page from the session.
 func setup(p_gs: BCampaignSession) -> BStartPairs:
 	gs = p_gs
 	name = "StartPairs"
+	if gs.c.pick.is_empty():
+		_ringed = ""
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var area := Vector2(1280, 720)
@@ -74,21 +78,49 @@ func _row(i: int) -> void:
 	row.mouse_exited.connect(ph.set_scale.bind(Vector2.ONE))
 	row.add_child(ph)
 	var called := _word(gs.K.classes[o.cls]).to_upper()
-	if i == _picked():
+	if gs.c.pick.has(o.cls):
 		PauseSpread.head(row, called, look.start_class_at, look.start_class_px)
-		row.add_child(NotebookPieces.arrow(look.start_arrow.position, look.start_arrow.end, 0.2, 0))
+		row.add_child(_ring(o.cls))
 	else:
 		PauseSpread.pen(row, called, look.start_class_at, look.start_class_px)
-		var scrawl := NotebookPieces.doodle(i, look.start_scrawl.size, i + 1)
-		scrawl.position = look.start_scrawl.position
-		row.add_child(scrawl)
+		var mark := Control.new()
+		mark.name = "Choose"
+		mark.mouse_filter = MOUSE_FILTER_IGNORE
+		mark.position = look.start_mark_at
+		mark.draw.connect(func() -> void: ChoiceMark.draw(mark, Vector2.ZERO, look.start_mark))
+		row.add_child(mark)
 	var tilts := look.start_tilts
 	var at := look.start_jobs
 	for job in [JobPrint.new(JobPrint.FIGHT, JobPrint.fight_of(gs, o), at.size, tilts[(i + 1) % tilts.size()]),
 			JobPrint.new(JobPrint.RAID, JobPrint.raid_of(o.cls), at.size, tilts[(i + 2) % tilts.size()])] as Array[JobPrint]:
 		job.position = at.position
 		row.add_child(job)
+		var word := NotebookPieces.pen(job.word(), look.start_job_px)
+		word.position = Vector2(at.get_center().x - word.size.x * 0.5, at.end.y + 1.0)
+		row.add_child(word)
 		at.position.x += at.size.x + look.start_jobs_gap
+
+
+## The pen ring round the photo and the name of whoever is picked; it is drawn as they are picked, and stands when the page is laid again.
+func _ring(cls: String) -> Control:
+	var ring := Control.new()
+	ring.name = "Ring"
+	ring.mouse_filter = MOUSE_FILTER_IGNORE
+	var at := look.start_ring
+	var ink := NotebookLook.shared()
+	var turn := func(share: float) -> void:
+		ring.set_meta(&"share", share)
+		ring.queue_redraw()
+	turn.call(1.0)
+	ring.draw.connect(func() -> void:
+		var share: float = ring.get_meta(&"share")
+		if share > 0.0:
+			NotebookInk.circle(ring, at.get_center(), at.size * 0.5, NotebookPieces.PEN, look.start_ring_px, ink.circle_turns * share, 7, ink))
+	if _ringed != cls:
+		_ringed = cls
+		turn.call(0.0)
+		ring.ready.connect(func() -> void: ring.create_tween().tween_method(turn, 0.0, 1.0, look.start_ring_s))
+	return ring
 
 
 ## Puts `cls` on the right page, the one before goes back first; then, if `leave`, the campaign begins. One move at a time: every move lays this
@@ -120,6 +152,7 @@ func _ready() -> void:
 func _start() -> void:
 	var start := BVerb.sticker("START", VerbSticker.Fill.YELLOW, look.start_go_px)
 	start.name = "Move_start"
+	start.ambient_sweep = false  # a coloured stripe across the word reads as struck out
 	start.set_meta("move", "start")
 	start.pressed.connect(func() -> void: _take(gs.c.cand[_picked()].cls, true))
 	BVerb.seat(start, look.start_go.position, look.start_go.size)
