@@ -1,5 +1,13 @@
 # Reports of group "end", newest first
 
+## 905ec8cb0: FINISHED (on a59c3df4c), after the two blind critics
+
+- **One word on their paper.** AT LARGE, red, stays alone on the report. Our yellow word is **OURS** and lies on the lit city under the Core, on no paper; it goes down with the papers on the way home. A test holds it clear of both sheets. Lost keeps their CASE CLOSED. The word is my choice: say so if you want another. Still: `file_ours.jpg`.
+- **JINX and NELL: two different campaigns, no mistake.** `whole_game` shows the panels with a campaign it builds itself and the end with one the bot plays, both from seed 2. In the first JINX is Gunner and NELL Fixer, in the second the other way round. I printed the crew from the rules beside the file for both: every name has the same class. A test now holds name, class and level of the file against the roster. If the critics shall not stumble over it again, the tool needs one campaign for both chapters.
+- **LV** in the file instead of R. Two more places in the code say R: `crew_card.gd`, which nothing uses any more, and the old map `b_map_view.gd`. Neither is mine, I left both.
+
+**Checked**: test_hq_edges 15, test_end_campaign 10, test_file_leaves 6, test_b_campaign_end 7, test_b7_end_screen 15, test_suite_integrity 8: all pass. Film of won to the title: no script errors. No wide run.
+
 ## a59c3df4c: FINISHED (on 5327d6388), "we stop" has faces
 
 - The crew's photos come up whole and stay while our ground goes dark. By the light of our HQ alone they are turned face down, one after another; then that light goes out; then the photos are taken off and the new campaign's ground comes on. 5.1 s, it was 5.0. I took "face down", not the notebook: one move, no new object.
