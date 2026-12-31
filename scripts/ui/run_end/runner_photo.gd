@@ -19,8 +19,7 @@ var _card: CityHandPhoto = null
 func _init(who: Dictionary) -> void:
 	caption = String(who.get("name", ""))
 	class_id = StringName(who.get("class_id", &""))
-	var trade: Variant = CityHandPhoto.FACES.find_key(class_id)
-	_card = CityHandPhoto.new({"cls": trade if trade != null else CityHandPhoto.FACES.keys()[0], "sign": caption.to_upper()},
+	_card = CityHandPhoto.new({"cls": class_id if class_id != &"" else CityHandPhoto.FACES.keys()[0], "sign": caption.to_upper()},
 		load(CityViewLookData.CONFIG_PATH) as CityViewLookData)
 	_card.pivot_offset = Vector2.ZERO
 	add_child(_card)
