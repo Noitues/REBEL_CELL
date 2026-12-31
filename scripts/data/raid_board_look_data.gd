@@ -116,8 +116,8 @@ const ZONES := 3
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.0) var foam_lump: float = 0.85
-@export_range(0.1, 1.5) var foam_hollow: float = 0.6
-@export_range(0.0, 1.0) var foam_knee: float = 0.2
+@export_range(0.1, 1.5) var foam_hollow: float = 0.26
+@export_range(0.0, 1.0) var foam_knee: float = 0.8
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
 @export var foam_crown: float = 26.0
 @export var foam_crown_wide: float = 34.0

@@ -2054,6 +2054,15 @@ func _in_the_way() -> Array:
 	return all.filter(func(p: Vector2) -> bool: return seen.has_point(stage.pixel(p)))
 
 
+## Where the tall ones stand (city metres): foam comes up to their hips, but no higher than the feet of the others.
+func _tall() -> Array:
+	var out: Array = _doomed.filter(func(q: Dictionary) -> bool: return RaidBoardFigures.TALL.has(q["unit"]["kind"])).map(func(q: Dictionary) -> Vector2: return q["from"])
+	for u: Dictionary in _now["units"]:
+		if RaidBoardFigures.TALL.has(u["kind"]) and _spots.has(int(u["id"])):
+			out.append(_spots[int(u["id"])])
+	return out
+
+
 ## Puts the models where their units are now: on the walk, at rest, or on the run at a wall.
 func _stand(delta: float) -> void:
 	var out := {}
@@ -2130,7 +2139,7 @@ func _stand(delta: float) -> void:
 	var shine := stage.figures.torches.duplicate()
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
-	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [])
+	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall())
 
 
 ## The way `way` for one who stands at `from` and will stand at `to`: beside its corners, and never back to a corner it has passed.

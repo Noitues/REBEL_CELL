@@ -33,7 +33,7 @@ const MODELS := {
 ## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
 ## Under a container a unit is pressed so much wider, and is seen for so many seconds as it lands.
 const SPREAD := 1.25
-const UNDER_FOR := 0.16
+const UNDER_FOR := 0.36
 const STAND_TURN := 0.12
 ## And stands half turned, one this way, one that.
 const STAND_ASIDE := 0.42
@@ -54,6 +54,8 @@ const BEHIND_IT := 0.01
 const BURNS_BEFORE := 1.2
 const BURN_SIZE := Vector2(0.24, 0.36)
 ## A low machine has them lower.
+## Foam comes up to the hips of these; round the others it stays low, or it would bury them.
+const TALL: Array[String] = ["TROOPER", "COMMANDER"]
 const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
 const LEAN := 0.5
@@ -65,6 +67,8 @@ const TURN := 9.0
 ## Those of a kind this near to each other (metres) stand together.
 const TOGETHER := 150.0
 const UNDER_BOX := 4
+## Who lies there pressed flat is seen so long before the digits fly (seconds).
+const SEEN_FOR := 0.2
 const AT_REST := 0.6
 ## Seconds an act takes to have a unit, or to leave it to itself.
 const ACT_TAKES := 0.12
@@ -277,7 +281,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 			at = b.global_position + out * look.box_size.x * lerpf(0.62, 0.8, RaidBoardEffects.luck(i + 29)) * bulk * look.metre
 			thrown = Vector2(out.dot(facing.x), out.dot(facing.y)) * lerpf(0.55, 1.6, RaidBoardEffects.luck(i + 37))
 			paint = Color(tint, 0.5) if i % (UNDER_BOX * 2) == 0 else paint
-		var after := RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
+		var after := SEEN_FOR + RaidBoardEffects.luck(i + 5) * 0.05 if flat < 1.0 else look.break_flash + look.break_seconds * (clampf(own.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i))
 		if not falls.is_empty():  # each stays on the road where it came off
 			var share := clampf((goes * own).x, 0.0, 1.0) * 0.7 + 0.3 * RaidBoardEffects.luck(i)
 			after = takes * share

@@ -34,6 +34,12 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — Raid board: foam that reads as foam
+- Foam is round bubbles in clusters on greater heads, pale mint on top, with flat tongues at its edges. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
+- Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
+- CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
+
 ### 2026-12-31 — Raid board: one fire for every fire
 - `raid_flame.gdshader`: a card is one body of fire (a few curved tongues that flow together, a small yellow heart, deep orange, red tips, a dark foot), no longer a heap of equal licks. Up close a street has one great flame to a mass, two middling ones beside it and a few small ones (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
 - Foam that burns is white for a blink at the front, then orange, then a crust of dark red and black; its skin on the street is black.

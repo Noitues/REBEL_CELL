@@ -43,18 +43,22 @@ const BEHIND := 0.35
 const PYRE_BEHIND := 1.3
 const SCORCH := preload("res://shaders/raid_board/raid_scorch.gdshader")
 const UNDER := 2
-const FOAM_ROWS := 10
+const FOAM_ROWS := 21
 const FLAT_ROWS := 2
 const HEAD_ROWS := 7
-const SMALL_ROWS := 9
+## So many of the small ones sit in clusters on the heads, so big (shares of theirs), so far out from its middle; the rest lies at the edges.
+const CLUSTER := 9
+const CLUSTER_BIG := Vector2(0.2, 0.42)
+const CLUSTER_OUT := 0.62
+const SMALL_ROWS := 19
 ## One head in so many is a great one; how big those are and the others (shares of the greatest bubble).
 const GREAT_HEADS := 0.42
 const GREAT := Vector2(1.0, 1.25)
 const LESSER := Vector2(0.42, 0.68)
 ## A tongue thrown out at the edge: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
-const SPLASH := Vector3(1.75, 0.6, 0.95)
+const SPLASH := Vector3(1.9, 0.26, 1.1)
 const SPLASH_BIG := Vector2(0.65, 1.0)
-const SPLASHES := 0.45
+const SPLASHES := 0.8
 const SPLASH_ALONG := 0.9
 ## Fire along a street stands in masses: so many of the hearths are one, a few of them great; how high the others and those are, and how far they stand out
 ## of line (shares of a hearth's step). So many of its flames are its middle, this near to it, and between them it is low.
@@ -448,6 +452,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var from := model.corners[int(z["at"])]
 	var mat: ShaderMaterial = q["mat"]
 	var spots := PackedVector2Array()
+	var heads: Array[Vector4] = []  # of this point: aside (x, y), up, size
 	for i in pts.size() * rows:
 		var kind := i % rows
 		var side := Vector2(luck(i) - 0.5, luck(i + 991) - 0.5) * 2.0 * look.foam_wide
@@ -470,6 +475,13 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				out_way = (out_way + (pts[i / rows] - from).normalized() * SPLASH_ALONG).normalized()
 				r = most * lerpf(SPLASH_BIG.x, SPLASH_BIG.y, luck(i + 37)) if luck(i + 61) < SPLASHES else 0.01
 				turned = Basis(Vector3.UP, atan2(-out_way.y, out_way.x)).scaled_local(SPLASH)
+			elif kind < HEAD_ROWS + CLUSTER and kind >= HEAD_ROWS:  # bubbles on bubbles
+				var on := heads[kind % heads.size()]
+				var turn := TAU * luck(i + 83)
+				var rise := lerpf(0.15, 1.3, luck(i + 53))
+				r = on.w * lerpf(CLUSTER_BIG.x, CLUSTER_BIG.y, pow(luck(i + 37), 1.5))
+				side = Vector2(on.x, on.y) + Vector2.RIGHT.rotated(turn) * on.w * CLUSTER_OUT * cos(rise)
+				up = on.z + on.w * CLUSTER_OUT * sin(rise)
 			elif kind >= HEAD_ROWS:  # small ones out at its edges
 				r = lerpf(look.foam_bubble.x, most * 0.4, pow(luck(i + 37), 1.7))
 				side = Vector2.RIGHT.rotated(TAU * luck(i + 83)) * look.foam_wide * lerpf(0.95, 1.45, luck(i + 53))
@@ -477,6 +489,9 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				var size := GREAT if luck(i + 47) < GREAT_HEADS else LESSER
 				r = most * lerpf(size.x, size.y, luck(i + 37))
 				up = most * high * 0.24
+				if kind == FLAT_ROWS:
+					heads.clear()
+				heads.append(Vector4(side.x, side.y, up, r))
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))

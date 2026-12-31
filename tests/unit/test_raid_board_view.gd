@@ -264,6 +264,16 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	assert_eq(RaidBoardBits.surface_of(truck.get_children(), 40).size(), 40)
 
 
+func test_foam_is_deep_only_round_what_is_tall() -> void:
+	var view := _open("crush")
+	view.show_frame(7, true)
+	var tall := view.marks._tall()
+	assert_gt(tall.size(), 0)
+	for u: Dictionary in view.model.frames[7]["units"]:
+		if view.marks._spots.has(int(u["id"])):
+			assert_eq(tall.has(view.marks._spots[int(u["id"])]), ["TROOPER", "COMMANDER"].has(u["kind"]), "unit %d, %s" % [int(u["id"]), u["kind"]])
+
+
 func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_truck() -> void:
 	var view := _open("wall")
 	var fs := view.model.frames

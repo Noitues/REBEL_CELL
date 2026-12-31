@@ -12,7 +12,7 @@ uniform float front = 0.0;
 uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
-uniform vec4 stands[12]; // units (world x, z, reach): it is trodden down and grey round them
+uniform vec4 stands[12]; // units (world x, z, reach, 1: tall): it is trodden down round them, and deep round the tall ones only
 uniform vec4 last = vec4(0.0); // the same of the last it takes
 uniform vec2 peak = vec2(0.3, 0.52); // seconds a flashover stands at its height, and until it has fallen from it
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
@@ -21,7 +21,10 @@ uniform float metre = 0.1; // world units
 uniform float crown = 0.0; // so high (world units)
 uniform vec2 shut = vec2(0.2, 0.6); // from when to when it closes round the legs of what stands in it
 uniform float hollow = 0.6;
-uniform float knee = 0.2; // how high it stands there (share of a unit's reach)
+uniform float knee = 0.2; // how high it stands round a tall one (share of its reach)
+uniform float low_knee = 0.14; // and round what is low
+uniform float low_hollow = 2.3; // so much wider is the hollow there
+uniform float round_as = 0.8; // 0: lumps as they were cut, 1: bubbles
 uniform float lump = 0.5; // the size of its lumps up close, over what `bulk` makes of them
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
@@ -70,6 +73,8 @@ void vertex() {
 	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / mix(0.75, 1.3, close), 0.0, 1.0);
 	bite = burnt < 0.0 ? -1.0 : eaten;
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
+	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * length(VERTEX), 0.35);
+	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * 0.94, round_as * (1.0 - flat_one)); // bubbles are round: no stone's corners in their outline
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
 	VERTEX *= pow(bulk, 0.5) * least * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.3, 1.0, heat)));
 	float lengthy = length(MODEL_MATRIX[0].xyz) / length(MODEL_MATRIX[2].xyz);
@@ -96,8 +101,9 @@ void vertex() {
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = at.xz - stands[i].xy;
 		float before = max(0.0, dot(o, eye));
-		float room = smoothstep(1.0, 1.9, length(o - eye * before * 0.5) / (stands[i].z * shuts));
-		at.y = mix(min(at.y, stands[i].z * knee), at.y, room);
+		float room = smoothstep(1.0, 1.9, length(o - eye * before * 0.5) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
+		float top = stands[i].z * mix(low_knee, knee, stands[i].w);
+		at.y = mix(mix(top * at.y / (max(at.y, 0.0) + top), min(at.y, top), stands[i].w), at.y, room); // pressed, but no two lumps to the same height: those would tear
 		open_most = min(open_most, room);
 		clear = min(clear, smoothstep(0.5, 0.85, length(foot.xz - stands[i].xy) / stands[i].z));
 	}
@@ -115,18 +121,19 @@ void fragment() {
 	// and light and shade run over all of it: it is one body, no heap of stones
 	float e = 0.9, here = swell(at.xz);
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
-	vec3 own_way = normalize(mix(way, normalize(round_way), mix(0.5, 0.72, close)));
-	float lit = dot(normalize(mix(own_way, hill, 0.4 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 held = lit > 0.66 ? vec3(1.02, 1.06, 1.03) : (lit > 0.34 ? vec3(0.34, 0.48, 0.49) : vec3(0.085, 0.16, 0.2));
+	vec3 own_way = normalize(mix(way, normalize(round_way), mix(0.5, 0.86, close)));
+	float lit = dot(normalize(mix(own_way, hill, 0.18 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
+	vec3 held = lit > 0.58 ? vec3(1.22, 1.24, 1.2) : (lit > 0.12 ? vec3(0.46, 0.66, 0.66) : vec3(0.13, 0.25, 0.3));
 	vec3 col = tone * mix(lit > 0.66 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
 	col *= mix(0.8 + 0.4 * each, 0.9 + 0.2 * each, close); // no two facets alike, some of them cream
 	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
+	if (dot(normalize(round_way), normalize(vec3(-0.42, 0.86, 0.3))) > 0.955 && flat_one < 0.5) col = mix(col, vec3(1.35, 1.4, 1.38), close); // a wet glint on every bubble
 	float low = smoothstep(0.5, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, mix(0.5, 0.85, close), low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), max(step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4, mix(0.5, 0.15, close) * step(0.55, low)));
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
-	col += (beside > 0.0 ? vec3(1.0, 0.28, 0.2) : rb_neon(0.6)) * 0.11 * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
+	col += (beside > 0.0 ? vec3(1.0, 0.28, 0.2) : rb_neon(0.6)) * mix(0.11, 0.2, close) * step(0.5, abs(beside)) * step(0.5, rb_noise(at.xz * 0.12 + 5.0)) * (1.0 - rb_dark(at.xz)) * (1.0 - heat);
 	col = mix(col, tone * (lit > 0.7 ? 1.05 : (lit > 0.3 ? 0.6 : 0.26)), young * 0.8); // fresh foam is wet and bright
 	// where it burns: facet by facet from white-hot at the front to orange, deep red and char, on the same heap
 	float own_heat = heat + (each - 0.5) * 0.12 + (rb_noise(at.xz * 2.2) - 0.5) * 0.08, shade = lit > 0.62 ? 1.25 : (lit > 0.2 ? 0.8 : 0.42);
@@ -149,11 +156,11 @@ void fragment() {
 	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.62 ? 1.0 : 0.8 * shone; // what glows is as bright far off, and beside a quiet city
 	col += rb_fire(at.xz, rc_time(TIME)) * mix(0.3, 0.05, close) * step(-0.15, lit) * (1.0 - glows);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
-	col *= mix(vec3(1.0), vec3(0.36, 0.47, 0.54), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
+	col *= mix(vec3(1.0), mix(vec3(0.36, 0.47, 0.54), vec3(0.58, 0.72, 0.78), close), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
-		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts));
+		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}
-	col *= near + (each - 0.5) * 0.5 < 1.05 ? 0.36 : (near + (each - 0.5) * 0.6 < 1.5 ? 0.66 : 1.0);
+	col *= near + (each - 0.5) * 0.5 < 1.05 ? mix(0.36, 0.72, close) : (near + (each - 0.5) * 0.6 < 1.5 ? mix(0.66, 0.88, close) : 1.0);
 	ALBEDO = col * mix(0.9, 1.0, young) * mix(rb_hush(at.xz), 1.0, glows) * mix(1.0, 0.45, rb_dark(at.xz));
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }
