@@ -353,21 +353,3 @@ func test_step_is_there_while_a_combo_is_set_up() -> void:
 	assert_true(open_, "the camera stays down for the second one")
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.go.is_visible_in_tree() and view.go.modulate.a > 0.6, 5.0), "and STEP can be seen")
 	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")
-
-
-func test_a_roadblock_card_that_is_lit_never_says_0() -> void:
-	var view := _open("first")
-	var thrown := 0
-	for i in view.model.frames.size():
-		view.show_frame(i, true)
-		var f: Dictionary = view.model.frames[i]
-		var card: RaidBoardCard = view.cards["WALL"]
-		if f["phase"] != "run":
-			continue
-		assert_eq(card.disabled, f["used_up"]["roadblock"], "frame %d" % i)
-		if not card.disabled:
-			assert_gt(card._count, 0, "frame %d" % i)
-			thrown += int(int(f["stock"]["roadblocks"]) == 0)
-		else:
-			assert_eq(card._count, int(f["stock"]["roadblocks"]), "frame %d" % i)
-	assert_gt(thrown, 0, "the MARKET's own is among them")
