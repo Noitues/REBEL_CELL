@@ -1,5 +1,30 @@
 # Reports of group "answer", newest first
 
+## 1 Jan, 00:00 UTC: the pairs are ready
+
+**The finished hash is still `983131548`** (entry below). All pairs show hub `1df95d010` against it: the same raid, turn and second, no captions. They are in `films/pairs/`; which is which is in `films/pairs_key.md`.
+
+| | First moment | Second moment |
+|---|---|---|
+| BLACKOUT | `blackout_1_lights_out` | `blackout_2_search` |
+| JAM | `jam_1_contact` | `jam_2_stuck` |
+| KILL SWITCH | `kill_switch_1_hit` | `kill_switch_2_falls` |
+| FALSE ALARM | `false_alarm_1_light` | `false_alarm_2_they_turn` |
+
+The stills are 1920x1080. There are two film pairs as well: `false_alarm_film` and `roadblock_film` (1280x720, the film tool makes no larger ones). A ROADBLOCK set down is all movement, a still hardly shows it.
+
+**Before you give them to the critics**
+- **The camera is not the same in BLACKOUT, JAM and FALSE ALARM.** My version changed where it stands. The second and the place are the same.
+- **The pairs are not quite blind.** The old version has the old edge of the screen (names as a list, not as photos).
+- **FALSE ALARM, second moment:** the old version was over after 1.2 s, so its picture is the map at rest; mine is at 3.6 s.
+
+**What I see myself**
+- BLACKOUT, the search: the box and the scout that set it off are out of the picture by then; only the walker with its torch is in it.
+- JAM: the dots over the cars still stand on black pills. That is in clock's hands.
+- ROADBLOCK set down stays small: it is on the wide map, without a camera move, as ruled.
+
+**Next:** I wait for your judging. No question open.
+
 ## 31 Dec, 23:10 UTC: `983131548` is finished, for batch 32
 
 **Take `983131548` (claude/helper-answer).** Batches 30 and 31 (b568aae30) are merged into it, plainly.
