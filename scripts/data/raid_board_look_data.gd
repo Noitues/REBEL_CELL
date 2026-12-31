@@ -179,6 +179,8 @@ const ZONES := 3
 ## The dust of concrete: its colour, how far it rolls (metres), how long it hangs (seconds), how many clouds.
 ## The light of a heavy landing, and the ink round a small stone (world units).
 @export var impact: Color = Color("#ffe9c0")
+## The light of a shot and of its tracer.
+@export var shot_color: Color = Color("#ffc46b")
 @export var chip_line: float = 0.06
 @export var dust_color: Color = Color("#a3968a")
 @export var dust_wide: float = 88.0

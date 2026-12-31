@@ -10,6 +10,7 @@ uniform vec4 door_at = vec4(0.0); // the searchers' light out of a house (RaidBo
 uniform vec3 door_color = vec3(0.0);
 uniform float hot = 0.0;
 uniform float hollow = 0.0; // 1: turned round, its symbol is lit only at its edge
+const float hollow_rim = 2.4, hollow_face = 0.5; // what is left of its light then: a glowing frame round deep red
 uniform vec3 rim_color : source_color = vec3(1.0, 0.66, 0.26);
 uniform float dim = 1.0; // what a blackout leaves of its paint
 uniform float seen = 1.0; // of a thing that only a symbol stands for on the map (rb_unseen)
@@ -103,8 +104,9 @@ void fragment() {
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
 		paint *= dim;
+		paint += (bare * 1.1 + 0.05) * rb_struck(at, way);
 		paint = mix(paint, vec3(1.0, 0.4, 0.07) * (0.5 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by an orange rim
-		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (0.3 + bright);
+		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (1.0 + 0.9 * hollow) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
 		paint += vec3(0.07, 0.1, 0.13) * step(0.74, edge) * step(-0.1, way.y); // a cold line of sky light
 		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
@@ -117,9 +119,9 @@ void fragment() {
 		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us
 		col += rim_color * hot * (step(0.56, dot(way, beyond)) + 0.6 * step(0.62, edge) * step(-0.1, way.y)) * (0.62 + bare * 0.3);
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
-	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45) * mix(vec3(1.0), vec3(1.5, 0.75, 0.75), rb_dark(at.xz)) * mix(1.0, 0.04, hollow); // the symbol is a lamp: it shines the same in any light
-	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot) * mix(vec3(1.0), 0.45 + 0.9 * sign_color, rb_dark(at.xz)) * mix(1.0, 0.04, hollow);
-	else col = mix(rb_linear(sign_color), vec3(1.0), mix(0.6, 0.08, hollow)) * (3.4 - 1.9 * hot); // no glow over the red while it burns
+	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45) * mix(vec3(1.0), vec3(1.5, 0.75, 0.75), rb_dark(at.xz)) * mix(1.0, hollow_rim, hollow); // the symbol is a lamp: it shines the same in any light
+	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot) * mix(vec3(1.0), 0.45 + 0.9 * sign_color, rb_dark(at.xz)) * mix(1.0, hollow_face, hollow);
+	else col = mix(rb_linear(sign_color), vec3(1.0), mix(0.6, 0.16, hollow)) * (3.4 + 3.0 * hollow - 1.9 * hot); // no glow over the red while it burns
 	if (gone > 0.0 && left < 0.16) { // what is next to come off is 0s and 1s already, white on dark, a digit a block
 		vec3 flat_way = abs(cross(dFdx(fig), dFdy(fig)));
 		vec3 in_block = fract(fig * 15.0);
