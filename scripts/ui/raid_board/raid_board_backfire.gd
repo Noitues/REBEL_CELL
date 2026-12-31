@@ -15,7 +15,6 @@ const SHOVES := 9.0
 const ASIDE := 3.2
 ## The one behind leans so far (radians) when the first comes down on its nose.
 const KNOCKED := 0.22
-const TRAIL_POINTS := 12
 ## The jet, from the outside in: how wide (shares of FLIP_JET), how far it goes towards white.
 const JET: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.62, 0.5), Vector2(0.28, 1.0)]
 const JET_POINTS := 9
@@ -25,27 +24,27 @@ const JET_SWAYS := 0.05
 ## It comes out on our side of the truck (own heights from its middle), so that it is seen.
 const JET_NEAR := 0.42
 const JET_FARTHEST := 3.4
-## What burns on it as it flies (own heights): its two rear corners.
-const BURNS: Array[Vector3] = [Vector3(-0.32, 0.3, 0.7), Vector3(0.32, 0.3, 0.7)]
+## At so many points along its flight no lamp post stands before it.
+const BARED := 8
+## Where it smokes from as it flies (own heights): its tail.
+const SMOKES := Vector3(0.0, 0.3, -0.8)
 
 var flames: RaidBoardFlames
-var trails := RaidBoardTrails.new()
 var jet := RaidBoardTrails.new()
 var _flip: RaidBoardBackflip
 var _run: Dictionary = {}  # what is on: {frame, us: ids, the one at the roadblock first, from: id -> city point, way: the way it rams, wall: city point, line: the way of the fire}
 var _t := -1.0  # seconds since the car went up, less than 0 before
 var _done: Dictionary = {}
-var _base := Transform3D.IDENTITY  # where the model of the first stands (world)
 var _over := false
 var _shoved := 0.0
+var _puffs := 0  # clouds of smoke it has left in the air
 var _lit := false  # the jet lights the truck
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for ribbons: RaidBoardTrails in [trails, jet]:
-			if is_instance_valid(ribbons) and ribbons.get_parent() == null:  # no city was built: it never got there
-				ribbons.free()
+		if is_instance_valid(jet) and jet.get_parent() == null:  # no city was built: it never got there
+			jet.free()
 
 
 func built(stage: RaidBoardStage) -> void:
@@ -53,7 +52,6 @@ func built(stage: RaidBoardStage) -> void:
 	if flames == null:
 		flames = RaidBoardFlames.new(view.look)
 		stage.add_to_city(flames)
-		stage.add_to_city(trails)
 		jet.on_street = true
 		stage.add_to_city(jet)
 
@@ -77,11 +75,13 @@ func _clear() -> void:
 	_t = -1.0
 	_done.clear()
 	_over = false
+	_puffs = 0
+	if view != null and view.stage != null:
+		view.stage.bared = PackedVector2Array()
 	_put_out()
 
 
 func _put_out() -> void:
-	trails.clear()
 	jet.clear()
 	if view != null and view.stage != null and _lit:
 		view.stage.figures.glow_at = Vector4.ZERO
@@ -184,6 +184,10 @@ func cue(q: Dictionary) -> void:
 		return
 	_clear()
 	_run = _plan(view.marks.coming())
+	if not _run.is_empty():  # no lamp post stands before its flight
+		var near := _eye() * _high() * 0.8
+		for k in BARED:
+			view.stage.bared.append((_run["wall"] as Vector2).lerp(_run["ends"], k / float(BARED - 3)) + near)
 
 
 func _blast() -> float:
@@ -254,6 +258,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 		q["at"] = _run["from"][us[i]]
 		q["look"] = _run["way"] if i == 0 else (_ahead(q["at"]))
 		q["ram"] = 0.0
+		if i == 0:
+			q["soot"] = smoothstep(0.0, 1.0, (t + _n(&"FLIP_RUNS")) / _n(&"FLIP_RUNS")) if t < 0.0 else 1.0  # it blackens in the jet
 		if i == 0 and t < 0.0:
 			q["ram"] = 0.5 + 0.5 * sin(_shoved * SHOVES * PI)
 			q["place"] = _lifted(smoothstep(0.0, 1.0, (_t - _n(&"FLIP_CAR") - _n(&"JET_TAKES")) / (_n(&"FLIP_RUNS") - _n(&"JET_TAKES"))) * (1.0 + 0.12 * sin(_shoved * 60.0)))
@@ -314,10 +320,15 @@ func advance(delta: float) -> void:
 	var metre := view.look.metre
 	var debris := view.stage.props.debris
 	if _t >= _n(&"FLIP_CAR") and _once("runs"):
+		debris.flash(_world(at - (_run["way"] as Vector2) * _high() * 0.9), _n(&"FLIP_FLASH") * 0.6, view.look.lamp)  # where it comes from: under its tail
 		flames.run(_run["line"], _n(&"FLIP_RUNS"), _n(&"FLIP_LOW") * _high() * metre, _n(&"FLIP_RUNS") + _n(&"FLIP_GLOWS"), _n(&"FLIP_EACH"))
 	if _t >= _n(&"FLIP_CAR") + _n(&"JET_TAKES") and _once("jet"):  # it breaks at the plough
 		flames.burst(at + (_run["way"] as Vector2) * _high() * UNDER + _eye() * _high() * JET_NEAR, _high() * 0.22, _n(&"JET_BREAKS") * _high() * metre, _n(&"FLIP_RUNS") * 1.6, 6)
+	if _t >= _blast() - _n(&"FLIP_RUNS") * 0.5 and _once("nose"):  # its plough digs into the road
+		debris.sparks(_world(at + (_run["way"] as Vector2) * _high() * 0.95), int(_n(&"FLIP_SPARKS")) / 3, back)
 	if _t >= _blast() and _once("blast"):
+		for share: float in [0.15, 0.5, 0.85]:  # low fire on our side of its flight: it is in the fire, not before it
+			flames.burst(at.lerp(_run["ends"], share) + _eye() * _high() * 0.75, _high() * 0.3, _n(&"FLIP_FRONT") * _high() * metre, _n(&"FLIP_TAKES") * 1.2, 4)
 		flames.burst(at, _high() * _n(&"FLIP_WIDE"), _n(&"FLIP_TALL") * _high() * metre, _n(&"FLIP_LIVES"), int(_n(&"FLIP_FLAMES")))
 		view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"FLIP_KNOCK"))
 		debris.flash(_world(at), _n(&"FLIP_FLASH"), view.look.fire)
@@ -326,11 +337,15 @@ func advance(delta: float) -> void:
 		debris.ring(_world(at), _high() * 2.0 * metre, view.look.lamp)
 	if _t >= _lands() and _once("down"):
 		view.marks.hits.knock(Vector2(0.0, 1.0), _n(&"FLIP_LANDS"))
-		debris.sparks(_world(_run["ends"]), int(_n(&"FLIP_SPARKS")) / 2, back)
+		var struck := (_run["ends"] as Vector2) + (_run["way"] as Vector2) * RaidBoardBackflip.SCRAPES * _high()
+		debris.sparks(_world(struck), int(_n(&"FLIP_SPARKS")), back)
+		debris.ring(_world(struck), _high() * 2.2 * metre, view.look.dust_color)  # it presses the fire flat
+		debris.dust(_world(struck), 0.5, view.look.soot_stain)
+	if _t >= _rests() - 0.1 and _once("burns"):
 		for side: float in [-1.0, 0.0, 1.0]:  # it burns behind and at both ends: its square stays clear
-			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _flip.rests() - _flip.lands() + _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
+			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
 	_draw_jet(at)
-	_draw_fire(first, _t - _blast())
+	_smoke(first, _t - _blast())
 
 
 ## True the first time it is asked for `what`.
@@ -371,23 +386,24 @@ func _draw_jet(at: Vector2) -> void:
 		view.stage.figures.glow_at = Vector4(from.x, from.y, from.z, _high() * 3.0 * metre)
 		view.stage.figures.glow_color = view.look.fire.srgb_to_linear() * _n(&"JET_LIGHT")
 		_lit = true
+	elif _t >= _blast() and _t < _lands():  # the fire under it lights it from below all the way
+		var body: Node3D = view.stage.figures._bodies.get(_run["us"][0])
+		if body != null:
+			var under := at.lerp(_run["ends"], clampf((_t - _blast() - _flip.still) / _flip.takes, 0.0, 1.0))
+			view.stage.figures.glow_at = Vector4(under.x * metre, 0.0, under.y * metre, _high() * 3.4 * metre)
+			view.stage.figures.glow_color = view.look.fire.srgb_to_linear() * _n(&"JET_LIGHT")
+			_lit = true
 	elif _lit:
 		view.stage.figures.glow_at = Vector4.ZERO
 		_lit = false
 
 
-## The truck draws its fire through the air behind it.
-func _draw_fire(id: int, t: float) -> void:
+## The truck leaves smoke in the air behind its tail, and smokes on as it lies.
+func _smoke(id: int, t: float) -> void:
 	var body: Node3D = view.stage.figures._bodies.get(id)
-	if body != null and t < _flip.lands():
-		var way: Vector2 = _run["way"]
-		_base = Transform3D(Basis(Vector3.UP, atan2(way.x, way.y)).scaled(Vector3.ONE * _high() * view.look.metre), body.position)
-	for i in BURNS.size():
-		var pts := PackedVector3Array()
-		for k in TRAIL_POINTS:
-			var then := t - _n(&"FLIP_TRAIL") * k / float(TRAIL_POINTS - 1)
-			if then >= _flip.still and then <= _flip.lands():
-				pts.append(_base * (_flip.place(then) * BURNS[i]))
-		var wide := _n(&"FLIP_TRAIL_WIDE") * _high() * view.look.metre
-		trails.draw("%d out" % i, pts, wide, view.look.fire, view.stage.figures.facing.z)
-		trails.draw("%d in" % i, pts, wide * 0.45, view.look.lamp, view.stage.figures.facing.z, 1)
+	if body == null or t < _flip.still or t > _flip.lands() or t < _flip.still + _puffs * _n(&"FLIP_PUFFS"):
+		return
+	_puffs += 1
+	var way: Vector2 = _run["way"]
+	var base := Transform3D(Basis(Vector3.UP, atan2(way.x, way.y)).scaled(Vector3.ONE * _high() * view.look.metre), body.position)
+	view.stage.props.debris.dust(base * (_flip.place(t, _side()) * SMOKES), _n(&"FLIP_SMOKE"), view.look.soot_stain)

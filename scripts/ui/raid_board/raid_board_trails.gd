@@ -49,6 +49,7 @@ func draw(key: String, points: PackedVector3Array, wide: float, tone: Color, eye
 		node.material_override = mat
 		add_child(node)
 		_ribbons[key] = node
+	(node.material_override as StandardMaterial3D).albedo_color = tone
 	node.mesh = strip(points, wide, eye)
 
 
