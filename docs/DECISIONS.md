@@ -21877,3 +21877,7 @@ Open questions for the designer:
 - The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
 - A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
 - Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31: We stop: the faces stay until our last light (storyboard H5)
+- A new campaign over a running one: the crew's photos come up whole and stay while our ground goes dark. By the light of our HQ alone they are turned face down, one after another; then that light goes out, and the photos are taken
+  off. Before, they had left first, and the end was a dark map that said nothing of who had stopped. Orchestrator's order; about as long as before (5.1 s for 5.0 s).

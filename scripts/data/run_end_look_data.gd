@@ -173,10 +173,15 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var city_close := 0.2
 ## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
 @export var last_row_at := 0.15
-## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
+## We stop: the photos of the living, their scale where there is room, the share of the width the whole row may take, and where it lies (share of
+## the height): over the corporation's ground, not ours.
+@export var stop_scale := 0.95
+@export_range(0.1, 1.0) var stop_wide := 0.8
+@export var stop_row_at := 0.3
+## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is in its middle.
 @export var last_house_px := Vector2(10, 17)
-@export var last_halo_px := 80.0
-@export var last_halo := 0.16
+@export var last_halo_px := 120.0
+@export var last_halo := 0.7
 
 @export_group("Out of the Core")
 ## Air round the window as the camera is out of it.
