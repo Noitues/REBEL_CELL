@@ -7,7 +7,7 @@ signal over
 
 ## Never pressed: it ends the program, the campaign or the settings the run stands on.
 const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
-const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
+const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
 const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in", "defend", "to the posts", "step"]
 const STUCK_AFTER := 40
 ## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.

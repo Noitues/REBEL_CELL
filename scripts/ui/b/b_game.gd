@@ -367,8 +367,6 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
-	if _to_city != null:
-		_to_city.hide()  # it hangs over everything: not over the way home, nor over the title
 	if view is BEndPage and (view as BEndPage).home(show_title):
 		return
 	if stage.view != null and RunBridge.home(self, stage.view, show_title):
@@ -440,8 +438,6 @@ func _unhandled_key_input(e: InputEvent) -> void:
 ## The title. No campaign is on show there: what was is in its file.
 func show_title() -> void:
 	gs = null
-	network_open = false
-	_to_city_sign()
 	session_log = null
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
@@ -760,7 +756,8 @@ func join_city(p_seed: int) -> void:
 func _prefetch_after(cs: int) -> void:
 	if cs == 0:
 		return
-	map_ahead.ask(cs, not BCityPage.is_on())
+	if not BCityPage.is_on():  # nothing leads from the city to the old map: its model is not made for nobody
+		map_ahead.ask(cs, true)
 	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
@@ -976,46 +973,16 @@ func refresh() -> void:
 	(view as BView).refresh(gs)
 	if sc == BCityPage:
 		hud.visible = false  # the city has its own Heat line and tabs
-	_to_city_sign()
 	_refresh_log()
 
 
 ## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
 var _ground: ColorRect = null
-## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
-var network_open: bool = false
-var _to_city: RaidSticker = null
-const TO_CITY := "TO THE CITY"
-
-
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if gs.c.screen != BCampaignState.SCREEN_MAP:
-		network_open = false
-	if not BCityPage.is_on() or network_open:
+	if not BCityPage.is_on():
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
-
-
-func open_network(on: bool = true) -> void:
-	network_open = on
-	if on and map_ahead.is_waiting():
-		map_ahead.ask(city_seed_of(gs.c.seed), true)
-	refresh()
-
-
-func _to_city_sign() -> void:
-	if _to_city != null:
-		_to_city.visible = network_open and overlay == null  # the HQ table takes the whole picture
-		return
-	if not network_open:
-		return
-	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
-	_to_city.focus_mode = Control.FOCUS_NONE
-	_to_city.pressed.connect(open_network.bind(false))
-	add_child(_to_city)
-	_to_city.reset_size()
-	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
@@ -1266,7 +1233,6 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	add_child(c)
 	fit_under_bar(c, under_bar and not _barless())  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
-	_to_city_sign()
 
 
 func _close_overlay() -> void:
@@ -1310,7 +1276,6 @@ func _set_view(sc: Script) -> void:
 		if view.has_signal("workshop_requested"):
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
-			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(func() -> void:
 				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
 				(view as BCityPage).play_raid())

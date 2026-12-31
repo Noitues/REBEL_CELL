@@ -129,34 +129,16 @@ func test_a_room_is_chosen_with_the_mouse() -> void:
 	assert_eq(String(street.selected_id), id, "the press reaches the house")
 
 
-## Found by the mouse that plays: opened from the NETWORK map, the table could only be left with Esc.
-func test_the_hq_tab_leaves_the_table_from_the_network_map_too() -> void:
+## Found by the mouse that plays: the table could only be left with Esc.
+func test_the_hq_tab_leaves_the_table() -> void:
 	BCityPage.forced = true
 	await _play_to(BCampaignState.SCREEN_MAP)
 	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
-	for network: bool in [false, true]:
-		_game.open_network(network)
-		assert_eq(_game._to_city != null and _game._to_city.visible, network)
-		_game.open_hq()
-		assert_not_null(_game.overlay, "the table stands")
-		assert_false(_game._to_city != null and _game._to_city.visible, "TO THE CITY does not lie over it")
-		WorldPanels.layer().toggle(&"hq")
-		assert_null(_game.overlay, "its tab puts it away (network map: %s)" % network)
-		assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
-	_game.open_network(false)
-
-
-## Found by the mouse that plays: it hung over the title, and a press on it broke the way into the campaign.
-func test_to_the_city_does_not_hang_over_the_title() -> void:
-	BCityPage.forced = true
-	await _play_to(BCampaignState.SCREEN_MAP)
-	_game.open_network()
-	assert_true(_game._to_city.visible)
-	_game._to_title()
-	assert_false(_game._to_city.visible, "not on the way home")
-	_game.show_title()
-	assert_false(_game._to_city.visible, "nor there")
-	assert_false(_game.network_open, "the city comes back as the city")
+	_game.open_hq()
+	assert_not_null(_game.overlay, "the table stands")
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "its tab puts it away")
+	assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
 
 
 ## Found by the mouse that plays: the box of parts heard the mouse too far up and left, right over PATCH.

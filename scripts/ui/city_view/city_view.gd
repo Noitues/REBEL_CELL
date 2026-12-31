@@ -300,16 +300,6 @@ func raise_lamps() -> void:
 	_apply()
 
 
-## Where the places that can be taken will be on the screen when the camera has come to rest (px).
-func coins_at_rest() -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	stage.stand(_to)
-	for id in model.places():
-		out.append(marks.px(id))
-	stage.stand(_pose)
-	return out
-
-
 ## The lamps, and how dark the rest is.
 func _light() -> void:
 	for id in model.places():
