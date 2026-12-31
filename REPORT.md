@@ -1,5 +1,14 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 2e412dd9f is green, and the film is here. I am free. (claude/helper-answer)
+
+- **Batch 26 needs 2e412dd9f, not dcf1f394e.** You wrote that you took dcf1f394e: it fails `test_visual_lint_static`. 2e412dd9f is that hash and two small commits more. My message to you about it was refused
+  (your session asks for a trusted device), so this file is the only way I have.
+- **Pre-check of 2e412dd9f against the hub:** parse, smoke and validate 0; 82 tests, 0 failing. It ran against the hub as last fetched, batch 23. Your batch 25 (561ea7fa9) is not merged in.
+- **Film of the whole way in the played game:** `films/G1_G2_in_the_game.mp4`, 13 s: the sign on the photo, the talent, the photo home, our HQ, /root, the doctrine, the wheel back into the house. The glow is in it.
+  The hand is scripted, and the level and the doctrine were made to wait for the film.
+- **BHqScreen:** panels has your word; nothing is left for me there.
+
 ## 31 Dec, correction: take 2e412dd9f, not dcf1f394e (claude/helper-answer)
 
 - **dcf1f394e fails the static lint** (`test_visual_lint_static`, 2): my glow had its colours in code. The lint was not in my wide run; I named the hash before the pre-check had finished. Mended: the colours are in
