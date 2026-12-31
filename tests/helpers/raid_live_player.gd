@@ -17,7 +17,7 @@ static func next(live: RaidLive) -> Dictionary:
 		"crew":
 			return _post(live, f)
 		"plan":
-			return _place(f)
+			return _place(live, f)
 		"run":
 			for r: Dictionary in f["reaches"]:
 				if (r["us"] as Array).size() >= ENOUGH and (r.has("trap") or r.has("feature")):
@@ -42,7 +42,7 @@ static func _post(live: RaidLive, f: Dictionary) -> Dictionary:
 	return {}
 
 
-static func _place(f: Dictionary) -> Dictionary:
+static func _place(live: RaidLive, f: Dictionary) -> Dictionary:
 	var placed: Dictionary = f["placed"]
 	var way: Array = f["routes"][0] if not (f["routes"] as Array).is_empty() else []
 	if (placed["traps"] as Array).size() < PIECES:
@@ -50,6 +50,18 @@ static func _place(f: Dictionary) -> Dictionary:
 			for kind: String in f["stock"]["traps"]:
 				if int(f["stock"]["traps"][kind]) > 0 and (f["slots"] as Array).has(n):
 					return {"do": "trap", "corner": int(n), "kind": kind}
-	if int(f["stock"]["roadblocks"]) > 0 and (placed["roadblocks"] as Array).size() < PIECES and not (f["open_streets"] as Array).is_empty():
-		return {"do": "wall", "street": int(f["open_streets"][0])}
+	if int(f["stock"]["roadblocks"]) > 0 and (placed["roadblocks"] as Array).size() < PIECES:
+		var e := _on_their_way(live, f, way)
+		if e >= 0:
+			return {"do": "wall", "street": e}
 	return {"do": "go"}
+
+
+## The street of `way` nearest to the site that a roadblock may go in, or -1.
+static func _on_their_way(live: RaidLive, f: Dictionary, way: Array) -> int:
+	for i in range(way.size() - 1, 0, -1):
+		for e: float in f["open_streets"]:
+			var q: Dictionary = live.model.data["streets"][int(e)]
+			if [q["a"], q["b"]] == [way[i], way[i - 1]] or [q["b"], q["a"]] == [way[i], way[i - 1]]:
+				return int(e)
+	return -1
