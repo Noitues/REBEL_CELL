@@ -1,5 +1,14 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, correction: take 2e412dd9f, not dcf1f394e (claude/helper-answer)
+
+- **dcf1f394e fails the static lint** (`test_visual_lint_static`, 2): my glow had its colours in code. The lint was not in my wide run; I named the hash before the pre-check had finished. Mended: the colours are in
+  `hq_table_look.tres`.
+- **The film found a fault, mended too:** after the doctrine was placed, CHOOSE stayed beside our HQ until the mouse moved. It now stands only where something still waits (`AnswerNews.word_at`, with a test).
+- **Checks on 2e412dd9f:** 45 tests nearest to the last change pass, the lint among them; the table's own test passed one commit earlier. The wide run is still the one on 4abc6714e (1 of 1212 failing, mended since).
+  The pre-check against the hub is running again; its result comes here.
+- **Film:** the whole way in the played game works from the level to the doctrine and back. I film it again without the fault and put that one here.
+
 ## 31 Dec, the hash to take: dcf1f394e (claude/helper-answer), for batch 25
 
 - **Take dcf1f394e.** It has your 6e97064a9 (batch 23), the levels, /root on the table, and your note: the free place under the pointer glows in the colour of the piece in hand.
