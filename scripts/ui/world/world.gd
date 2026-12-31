@@ -333,6 +333,15 @@ func warm_up() -> void:
 	_early = _first != null and not _open
 
 
+## Draws one picture nobody sees, of what is open now: what is drawn for the first time in it is not in the first one that is shown.
+func draw_unseen() -> void:
+	if visible:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+
+
 ## Nothing is left of what is done once while the camera stands, or before.
 func is_warm() -> bool:
 	return _first == null

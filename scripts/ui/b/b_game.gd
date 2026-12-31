@@ -101,6 +101,10 @@ func _warm_screens() -> void:
 	for step in books.dock.cover.warm_steps():  # at the size and scale it has here: `warm_covers` knows neither
 		step.call()
 		await get_tree().process_frame
+	while RunWorld.is_on() and gs == null and not RunWorld.is_prepared():
+		await get_tree().process_frame
+	if RunWorld.is_on() and gs == null:
+		RunWorld.open_ahead(stage.size)
 
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and

@@ -69,9 +69,9 @@ func _done() -> void:
 ## As long as a player needs to read the title: what is prepared under it gets done (`RunWorld.prepare`).
 func _title_stands() -> void:
 	var from := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - from < TITLE_MS and not (CityMeshes.of_session().is_far_ready() and World.of_session().is_warm()):
+	while Time.get_ticks_msec() - from < TITLE_MS and not World.of_session().is_open():
 		await get_tree().process_frame
-	print("TITLE stood %.1f s, far %s, warm %s" % [(Time.get_ticks_msec() - from) / 1000.0, CityMeshes.of_session().is_far_ready(), World.of_session().is_warm()])
+	print("TITLE stood %.1f s, the World is open: %s" % [(Time.get_ticks_msec() - from) / 1000.0, World.of_session().is_open()])
 
 
 ## Plays on without pictures to the street of run `n`.
