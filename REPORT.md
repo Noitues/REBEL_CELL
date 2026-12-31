@@ -1,5 +1,56 @@
 # Report of group runend (newest first)
 
+## Report 20: one whole evening walked, joint by joint; three faults mended
+
+`claude/helper-runend` is at **9d888d9987**, still on batch 29: batch 30 was not on the hub when I looked.
+
+**What was walked.** The real game with the mouse, eight rooms (six fights, an event, a shop), then a second evening that ends in a raid. It is filmed on the state I joined here myself (firstnight 11b984f01, helper-1 a9180cccb, fight 7db1eef1c), because batch 30 is not out. The state before the mends: `films/evening_run.mp4`, `films/evening_raid.mp4`, 1280x720, 12 fps. Times are read from 12 fps, so they are good to about 0.1 s.
+
+**Faults, worst on top:**
+
+| # | Where | What one sees | Whose | State |
+|---|---|---|---|---|
+| 1 | KEEP -> city | The picture jumps to the whole city for 0.8 s, then back to the raid, then goes up. A cut. | mine | mended |
+| 2 | KEEP | The offered play lies half under the evidence bar, HQ's coin on it: hard to see and to press | cityraid | told |
+| 3 | run won -> city, raid announced | A red way comes from SOLACE HQ; after MOVE IN another one, the real one, from the other side | mine | mended |
+| 4 | raid over -> city | The runner's small photo stands in the water for 2 s, then is gone | nobody's | mended |
+| 5 | raid over -> city | The runner's card keeps the sign of the lost place until all is over | nobody's | mended |
+| 6 | event | The STASH box is there, and gone, from one frame to the next; every other room has a way in | rooms | told |
+| 7 | shop -> street | One goes in between blue walls and comes out between green ones | rooms | told |
+| 8 | reward page | SKIP needs a second press, CONTINUE; by design (RW11) | fight | your decision, below |
+| 9 | HQ table, ROSTER | Two BACK side by side; POSTS directly under the corner signs | panels | told |
+
+**Seconds until one can act:**
+
+| Joint | Seconds |
+|---|---|
+| last pick -> the run's report (TAKEN lies between) | 5.2 |
+| report -> the city can be answered | 5.1 to 5.5 |
+| TO THE POSTS -> START | 4.0 |
+| KEEP -> the city is mine again | 4.0 before the mend |
+| the raid's last step -> NEXT | 3.8 |
+| DEFEND -> TO THE POSTS | 2.7 |
+| pick -> street | 2.0, after every fight |
+| ENTER -> fight | 1.5 to 1.6 |
+| NEXT -> KEEP | 1.4 |
+| fight won -> reward page | 1.3 |
+| street -> shop, and back | 0.9, 1.0 |
+| street -> event, and back | 0.8, 0.8 |
+| HQ table, a book closed, back to the city | 0.3, 0.9, 0.3 |
+
+I shortened none of these. A press ends the long ones at once; the walk did not press.
+
+**The mends, and what is checked:**
+- #1: `RaidFromCity._leave` gave the city the one camera back before the board had gone. The new check fails on the old code and passes now.
+- #3: the news now say which place they want and draw no way until the rules have found it. The city at rest did so already.
+- #4, #5: `CityHand.pin`, used by `RaidOver`.
+- Passing, 0 failing: test_raid_from_city 1, test_cityraid_joined 4, test_b_city_page 14, test_raid_left 2. **No wide check of this hash yet**; I run it against batch 30.
+- An "after" film of the raid evening is rendering now. Until it is in the next report, the mends are proven by tests, not by pictures.
+
+**Seen on the side:** test_raid_from_city can turn red by chance: once in five runs the engine could not draw a trap's sticker as it peels off (`raid_board_glyphs.gd:141`). It is the raid board's; cityraid is told.
+
+**Question for you:** #8, should SKIP on the reward page go on at once? It saves a press after every skipped fight. I would say yes; fight changes nothing until you answer.
+
 ## Report 19: wide check of 5a468f4c85 green, for batch 30
 
 **5a468f4c85 against 1a3cbdab0:** 459 tests in 8 batches, 0 failing, 1 pending; parse, smoke and content clean. It can go into 30.
