@@ -130,15 +130,15 @@ static func _map(game: BGame) -> Dictionary:
 	var c: BCampaignState = gs.c
 	var moves: Array = []
 	if not c.adv.is_empty():
-		moves.append(_intent("advance:yes", "ADVANCE the cell to the claimed site", game, "advance:yes"))
-		moves.append(_intent("advance:no", "STAY where the cell is", game, "advance:no"))
+		moves.append(_intent("advance:yes", "MOVE IN at the claimed site", game, "advance:yes"))
+		moves.append(_intent("advance:no", "BACK to where they were", game, "advance:no"))
 		return {"screen": "map", "moves": moves}
 	for s in c.sites:
 		if gs.site_state(s) != "open":
 			continue
 		for o in c.crew:
 			if gs.site_why(String(s["id"]), o.id).is_empty():
-				moves.append(_intent("site:%s@%d" % [s["id"], o.id], "RUN site %s (tier %d) with %s" % [s["id"], int(s["tier"]), o.cs], game,
+				moves.append(_intent("site:%s@%d" % [s["id"], o.id], "JACK IN at site %s (tier %d) with %s" % [s["id"], int(s["tier"]), o.cs], game,
 					"site:%s@%d" % [s["id"], o.id]))
 	var dests: Array = [BCampaignState.HQ]
 	dests.append_array(gs.claimed_ids())
