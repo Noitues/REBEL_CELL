@@ -6,6 +6,8 @@ extends RefCounted
 
 var city: RaidBCity
 var rules: RaidBGroundData
+## The corp's HQ stands where the seed puts it, as in the browser, and not at its drawn tower: only to compare with the browser.
+var corp_by_seed: bool = false
 
 
 func _init(from: RaidBCity, numbers: RaidBGroundData) -> void:
@@ -21,7 +23,7 @@ func world_of(seed_number: int) -> RaidBWorld:
 		w = _try_world(r)
 	w.seed_number = seed_number
 	_give_kinds(w, RaidBDice.new(seed_number * 103 + 17))
-	w.corp = _corp_of(w)
+	w.corp = _corp_of(w) if corp_by_seed else _corp_drawn()
 	return w
 
 
@@ -158,7 +160,35 @@ func _has(d: RaidBDistrict, kind: int) -> bool:
 	return false
 
 
-## Where the corp's HQ stands: outside of the last ground anybody can take, in the far part of the city.
+## The one city every campaign is played on.
+func the_city() -> RaidBWorld:
+	return world_of(rules.city_seed)
+
+
+## The corp's HQ at its tower: the place, and the nearest corner a site could stand at for its ways.
+func _corp_drawn() -> RaidBDistrict:
+	var best: RaidBPlace = null
+	var least := INF
+	for p in city.places:
+		var d := RaidBCity.length(p.x - rules.corp_at.x, p.y - rules.corp_at.y)
+		if d < least:
+			least = d
+			best = p
+	return _corp_at(best)
+
+
+func _corp_at(p: RaidBPlace) -> RaidBDistrict:
+	var out := RaidBDistrict.new()
+	out.id = RaidBDistrict.CORP_ID
+	out.site = p.corner
+	out.house = p.house
+	out.x = p.x
+	out.y = p.y
+	out.kind = RaidBDistrict.CORP
+	return out
+
+
+## Where the browser has the corp's HQ: outside of the last ground anybody can take, in the far part of the city.
 func _corp_of(w: RaidBWorld) -> RaidBDistrict:
 	var home := w.our_hq()
 	var own := PackedByteArray()
@@ -179,15 +209,7 @@ func _corp_of(w: RaidBWorld) -> RaidBDistrict:
 	if l.is_empty():
 		return null
 	l.sort()
-	var p := city.places[l[RaidBDice.new(w.seed_number * 137 + 5).below(ceili(float(l.size()) / rules.corp_part))][2]]
-	var out := RaidBDistrict.new()
-	out.id = RaidBDistrict.CORP_ID
-	out.site = p.corner
-	out.house = p.house
-	out.x = p.x
-	out.y = p.y
-	out.kind = RaidBDistrict.CORP
-	return out
+	return _corp_at(city.places[l[RaidBDice.new(w.seed_number * 137 + 5).below(ceili(float(l.size()) / rules.corp_part))][2]])
 
 
 ## Whose everything is when we hold these districts. `open`: sites lost with nothing in them, contested ground now.

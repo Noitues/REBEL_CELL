@@ -33,7 +33,13 @@ const CONFIG_PATH := "res://content/config/raid_b_ground.tres"
 ## Blocks with a corner at most so many streets from our ground are DMZ.
 @export var dmz: int = 0
 
-@export_group("The corp's HQ")
+@export_group("The one city")
+## Every campaign is played on the city of this seed, the one the game draws (orchestrator, 2026-12-31).
+@export var city_seed: int = 1
+## Where the tower of the corp's HQ is drawn: the rules have it there too, at the nearest corner a site could stand at.
+@export var corp_at: Vector2 = Vector2(-3141, -950)
+
+@export_group("The corp's HQ as the browser places it")
 ## Blocks outside of the last ground anybody can take; it stands in the farthest of so many parts of those places.
 @export var corp_out: Vector2i = Vector2i(3, 5)
 @export var corp_part: int = 3

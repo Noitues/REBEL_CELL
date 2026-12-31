@@ -45,13 +45,19 @@ func test_the_blocks_are_those_of_the_city_the_board_draws() -> void:
 			assert_true(drawn.has(city.corners[n]), "block %d, corner %d" % [b.id, n])
 
 
-func test_the_city_views_districts_are_the_campaign_of_seed_1() -> void:
-	var t := RaidBTiers.of(check.ground, 1, 5)
+func test_the_city_views_districts_are_the_one_city_of_the_rules() -> void:
+	var ground := RaidBGround.new(check.ground.city, RaidBGroundCheck.RULES)  # as the game plays, not as the browser
+	var t := RaidBTiers.of(ground, RaidBGroundCheck.RULES.city_seed, 5)
 	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DISTRICTS))
 	assert_eq(Array(t.world.start), Array(file["start"]).map(func(v: float) -> int: return int(v)))
 	for s: Dictionary in file["sites"]:
 		if s["kind"] == RaidBDistrict.CORP:
-			continue # its tower was placed by hand for the picture; the rules have a place of their own for it (DECISIONS)
+			assert_eq(RaidBGroundCheck.RULES.corp_at, Vector2(s["x"], s["y"]), "their HQ is where its tower is drawn")
+			assert_lt(Vector2(t.world.corp.x, t.world.corp.y).distance_to(RaidBGroundCheck.RULES.corp_at), 150.0, "and its corner is beside it")
+			for d in t.world.districts:
+				for k in d.blocks:
+					assert_false(ground.city.blocks[k].corners.has(t.world.corp.site), "it stands on nobody's ground")
+			continue
 		var d := t.world.at(int(s["id"]))
 		assert_eq([d.x, d.y, d.kind], [s["x"], s["y"], s["kind"]], "district %d" % d.id)
 		assert_eq(Array(d.next), Array(s["next"]).map(func(v: float) -> int: return int(v)), "the districts beside it")
@@ -82,3 +88,19 @@ func test_no_work_may_leave_them_no_way() -> void:
 	assert_true(check.search.draws.corners_of(b, RaidBWorks.new(city.ends.size(), wall)).is_empty(), "a site walled in: this cannot be built")
 	var gates: Array[Dictionary] = [{"kind": "STEEL", "all": round}]
 	assert_true(check.search.draws.corners_of(b, RaidBWorks.new(city.ends.size(), gates)).is_empty(), "nor steel gates all round: only a truck gets through")
+
+
+func test_when_all_is_ours_they_still_come_from_their_tower() -> void:
+	var ground := RaidBGround.new(check.ground.city, RaidBGroundCheck.RULES)
+	var w := ground.the_city()
+	var held := PackedInt32Array()
+	for d in w.districts:
+		if d.id != w.home:
+			held.append(d.id)
+	var search := RaidBSearch.new(ground)
+	for kind in 4:
+		var found := search.find(w, held, [], w.seed_number * 10 + kind, w.start[0], kind == 3)
+		assert_not_null(found, "raid of kind %d" % kind)
+		if found != null:
+			assert_eq(found.streets.start, RaidBDistrict.CORP_ID)
+			assert_eq(found.streets.from, w.corp.site)
