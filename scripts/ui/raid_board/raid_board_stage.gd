@@ -28,6 +28,8 @@ const FURTHER := 1.1
 const OVERDRAW := 160.0
 ## The blueprint is out of the picture when so much of the city is what it is made of.
 const PLAN_GONE := 0.9
+## From this much `stuff` on there are lights in the wet (`raid_mirror.gdshader`).
+const WET_FROM := 0.01
 ## On the way in from the city the blueprint comes up in this last share of it.
 const PLAN_RISES := 0.31
 ## In `hush_in` seconds the city is there but for e to the minus this.
@@ -201,6 +203,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	if near != null:
 		houses.mesh = null
 		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
+		_fit_houses()
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
 		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads, "mirror": near.mirrors}
@@ -469,6 +472,14 @@ func _on_screen(pts: PackedVector2Array) -> Rect2:
 	return PencilShapes.bounds(on)
 
 
+## What stands on roofs and hangs on walls, and the lights in the wet, are drawn only as far down as their shaders show them.
+func _fit_houses() -> void:
+	var stuff: Variant = (_mats["building"] as ShaderMaterial).get_shader_parameter(&"stuff")
+	var much: float = stuff if stuff is float else 0.0
+	CityNear.fit(_meshes["building"], much)
+	(_meshes["mirror"] as Node3D).visible = much >= WET_FROM
+
+
 ## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
 ## it, and the city `stuff` of the way from the map's colours to what it is made of.
 func _sink(share: float, small: float, stuff: float = 1.0) -> void:
@@ -487,6 +498,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	(_air.material as ShaderMaterial).set_shader_parameter(&"low", share)
 	(_air.material as ShaderMaterial).set_shader_parameter(&"size", size)
 	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
+	_fit_houses()
 	props.low = share
 	figures.low = share
 	props.bulk = bulk

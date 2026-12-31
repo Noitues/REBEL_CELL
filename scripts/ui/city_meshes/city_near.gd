@@ -8,9 +8,15 @@ const RIM := 40.0
 ## A block that is left out stands here, so that every other one keeps its number.
 const AWAY := Vector2(1e6, 1e6)
 const TILE := 320.0
+## What stands on roofs and hangs on walls (`raid_building.gdshader`: UV2.y between these) is only drawn from this much `stuff` on. From further up the
+## shader throws all of it away, so there it is not even handed over.
+const FITTED := 0.1
+const FITS := Vector2(3.5, 8.5)
 
 ## The houses, whole houses to a tile of `TILE` metres: what is not in the picture is not drawn.
 var tiles: Array[ArrayMesh] = []
+## Rails, stairs, tanks, machines of the same houses, tile by tile.
+var fittings: Array[ArrayMesh] = []
 var shades: ArrayMesh
 var ground: ArrayMesh
 var streets: ArrayMesh
@@ -61,8 +67,9 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
 	return out
 
 
-## The buildings `mesher` has just made, cut between houses into tiles `wide` units across; what stands in a yard is a tile of its own.
-static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
+## The buildings `mesher` has just made, cut between houses into tiles `wide` units across; what stands in a yard is a tile of its own. [the houses,
+## their fittings].
+static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[Array]:
 	var parts: Dictionary[Vector2i, RaidBoardMesher] = {}
 	var order: Array[Vector2i] = []
 	var whose := mesher._whose
@@ -98,18 +105,75 @@ static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
 		var part := parts[tile_of[starts.bsearch(mesher._index[i], false) - 1]]
 		for k in 3:
 			part._index.append(to[mesher._index[i + k]])
-	var out: Array[ArrayMesh] = []
+	var bare: Array[ArrayMesh] = []
+	var fine: Array[ArrayMesh] = []
 	for key in order:
-		out.append(parts[key]._mesh())
+		var two := _parted(parts[key])
+		if not two[0]._index.is_empty():
+			bare.append(two[0]._mesh())
+		if not two[1]._index.is_empty():
+			fine.append(two[1]._mesh())
+	return [bare, fine]
+
+
+## Tile `part` as [the houses, their fittings].
+static func _parted(part: RaidBoardMesher) -> Array[RaidBoardMesher]:
+	var out: Array[RaidBoardMesher] = [RaidBoardMesher.new(part.look), RaidBoardMesher.new(part.look)]
+	var to := PackedInt32Array()
+	to.resize(part._verts.size())
+	var from := 0
+	while from < part._verts.size():
+		var fits := _fits(part._uv2[from])
+		var end := from + 1
+		while end < part._verts.size() and _fits(part._uv2[end]) == fits:
+			end += 1
+		var into := out[int(fits)]
+		var shift := into._verts.size() - from
+		for i in range(from, end):
+			to[i] = i + shift
+		into._verts.append_array(part._verts.slice(from, end))
+		into._normals.append_array(part._normals.slice(from, end))
+		into._colors.append_array(part._colors.slice(from, end))
+		into._uv.append_array(part._uv.slice(from, end))
+		into._uv2.append_array(part._uv2.slice(from, end))
+		into._light.append_array(part._light.slice(from, end))
+		into._whose.append_array(part._whose.slice(from * 4, end * 4))
+		from = end
+	for i in range(0, part._index.size(), 3):
+		var into := out[int(_fits(part._uv2[part._index[i]]))]
+		for k in 3:
+			into._index.append(to[part._index[i + k]])
 	return out
+
+
+static func _fits(uv2: Vector2) -> bool:
+	return uv2.y > FITS.x and uv2.y < FITS.y
 
 
 ## All its houses as one mesh, for who has to look at each of them.
 func whole() -> ArrayMesh:
 	var out := ArrayMesh.new()
-	for t in tiles:
+	var all := []
+	var form := 0
+	for t: ArrayMesh in tiles + fittings:
 		for i in t.get_surface_count():
-			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(i), [], {}, t.surface_get_format(i))
+			var a := t.surface_get_arrays(i)
+			form = t.surface_get_format(i)
+			if all.is_empty():
+				all = a
+				continue
+			var index: PackedInt32Array = all[Mesh.ARRAY_INDEX]
+			var base := (all[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			for n: int in a[Mesh.ARRAY_INDEX]:
+				index.append(base + n)
+			all[Mesh.ARRAY_INDEX] = index
+			for k in Mesh.ARRAY_INDEX:
+				if a[k] != null:
+					var one: Variant = all[k]
+					one.append_array(a[k])
+					all[k] = one
+	if not all.is_empty():
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all, [], {}, form)
 	return out
 
 
@@ -123,7 +187,22 @@ func stand(named: String, material: Material) -> Node3D:
 
 ## The same under `place`.
 func hang(place: Node3D, material: Material) -> void:
-	for mesh in tiles:
+	_put(tiles, place, material)
+	var fine := Node3D.new()
+	fine.name = "Fittings"
+	place.add_child(fine)
+	_put(fittings, fine, material)
+
+
+## `stuff` of the material of the houses hung under `place` has changed: their fittings are drawn or not.
+static func fit(place: Node3D, stuff: float) -> void:
+	var fine := place.get_node_or_null(^"Fittings") as Node3D
+	if fine != null:
+		fine.visible = stuff >= FITTED
+
+
+static func _put(list: Array[ArrayMesh], place: Node3D, material: Material) -> void:
+	for mesh in list:
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
 		node.material_override = material
@@ -151,7 +230,9 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]
 	var made := mesher.buildings(part, box)
-	tiles = _tiles(mesher, TILE * look.metre)
+	var two := _tiles(mesher, TILE * look.metre)
+	tiles = two[0]
+	fittings = two[1]
 	shades = made[1]
 	var filled := {}  # a block no house was left in keeps its masses
 	for i in range(0, mesher._whose.size(), 4):
