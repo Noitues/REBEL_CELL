@@ -1971,6 +1971,8 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - What was done in a room stands along its side walls while it is fought in (`RoomStory`, laid by `RoomLock`): a fight's room two tanks, one burst and its worm gone; an elite's and the
   boss's a cage bent open from inside and a stretcher with torn straps; a rack's a wall of samples, one drawer out. Nothing of a human shape. A hall with a lock in it stays bare of its kind's
   own things, also when the camera's hall is opened anew: they stood before the ring in the climb.
+- Only the first choice of the climb sees the near houses of the street; from the second on the city's far lights are on (`helix.low` 260 -> 125 m): the choices after it looked out on dark roofs.
+- A shop's page comes on over its alley once the camera stands (`in_shop.show`, 0.25 s, and the bar with it); it was there from one frame to the next while the camera still moved.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
