@@ -4,6 +4,9 @@ extends RefCounted
 ## (`RunWorld`, `RunBridge`, `WorldRouteView`). They know nothing else of the rules; another set of rules only has to fill this.
 
 const VERSION := 1
+## The room of the guided first fight (`StreetSession.guided`): the rules know none for it. In the picture it is one more house, the first of its street, and
+## the ways to the run's first rooms begin there.
+const DOOR := "door"
 
 var site := ""
 var tier := 1
@@ -53,7 +56,22 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 			r.who = {"class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "name": o.cs}
 	if st.boss:
 		r._read_boss(s)
+	elif s.ss != null and (s.ss.guided or s.guided_done and s.ss.street_ord == 0):
+		r._put_door()
 	return r
+
+
+## The run has been to the `DOOR` or is in there; its own rooms all stand one step further on.
+func _put_door() -> void:
+	for n: Dictionary in graph["nodes"]:
+		if int(n["layer"]) == 1:
+			graph["edges"].append({"a": DOOR, "b": n["id"]})
+		n["layer"] = int(n["layer"]) + 1
+	graph["nodes"].push_front({"id": DOOR, "layer": 1, "index": 0, "type": RoomMaterial.FIGHT_KIND, "elite": false})
+	graph["layers"] = int(graph["layers"]) + 1
+	visited.push_front(DOOR)
+	if current == "":
+		current = DOOR
 
 
 ## Each power is out while the site it hangs on is ours.
