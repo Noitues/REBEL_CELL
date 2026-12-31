@@ -10971,3 +10971,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 ## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
 - `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
+
+## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
+- The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
+- `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
+- The port keeps only the callsign of a lost operative. `BCrewBook` (hand-over, not in the game yet) notes who won which site and who fell where; it is swept after each move, outside rules and digest.
+
+### Open questions for the designer
+- Which picture when the safety net catches somebody at their HQ; whether NEW CAMPAIGN over a running one plays "we stop" (the port has no way to give up); our folder or the port's page as the last paper (going on with our folder).
