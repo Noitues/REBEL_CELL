@@ -1,0 +1,63 @@
+class_name RaidBoardLaydown
+extends RefCounted
+## How a BIKE goes down on its side as it brakes for a roadblock (SPILL): docs/storyboards/raid/spill.md. Its front dips, its back wheel steps out, it
+## falls over and slides sideways until it lies. It never leaves the road. Pure: the same second gives the same place. In the unit's own heights, as
+## its model is built (it faces +z, the street is at 0); seconds count from the moment it brakes.
+
+const MIDDLE := RaidBoardTumble.MIDDLE
+const LIES_HIGH := RaidBoardTumble.LIES_HIGH
+## How far (radians) its front dips, its back steps out while it brakes, it is turned as it lies, and lies over.
+const DIPS := 0.2
+const STEPS_OUT := 0.4
+const TURNED := 1.25
+const LIES := 1.38
+## Seconds from upright to its side.
+const DROPS := 0.2
+## Its path bows out so far to the side (metres).
+const BOW := 5.0
+
+var brakes := 0.0  # seconds it brakes on its wheels
+var slides := 0.0  # seconds it slides on its side
+var far := 0.0  # metres it needs from the first to the last
+
+
+func _init(look: RaidBoardLookData) -> void:
+	brakes = look.number(&"SPILL_BRAKES")
+	slides = look.number(&"SPILL_SLIDES")
+	far = look.number(&"SPILL_FAR")
+
+
+## Seconds until it is on its side, and until it lies still.
+func down() -> float:
+	return brakes + DROPS * 0.6
+
+
+func stops() -> float:
+	return brakes + slides
+
+
+## How fast (metres a second) it comes.
+func speed() -> float:
+	return 2.0 * far / stops()
+
+
+## Metres it still has to go `t` seconds after it braked; before that it comes at full speed.
+func left(t: float) -> float:
+	return far - speed() * t if t < 0.0 else far * pow(1.0 - clampf(t / stops(), 0.0, 1.0), 2.0)
+
+
+## Where it is then: `to` where it will lie, `way` the way it goes (city metres).
+func at(t: float, to: Vector2, way: Vector2) -> Vector2:
+	var gone := clampf(left(t) / far, 0.0, 1.0)
+	return to - way * left(t) + way.orthogonal() * BOW * 4.0 * gone * (1.0 - gone)
+
+
+## How it stands or lies; `up` (0 to 1) = how far it has got up again.
+func place(t: float, up: float = 0.0) -> Transform3D:
+	if t <= 0.0:
+		return Transform3D.IDENTITY
+	var brake := smoothstep(0.0, 1.0, t / brakes)
+	var fall := pow(clampf((t - brakes) / DROPS, 0.0, 1.0), 2.0) * (1.0 - up)
+	var turn := lerpf(STEPS_OUT * brake, TURNED, smoothstep(0.0, 1.0, (t - brakes) / (slides * 0.7))) * (1.0 - up)
+	var way := Basis(Vector3.UP, turn) * Basis(Vector3.BACK, LIES * fall) * Basis(Vector3.RIGHT, DIPS * brake * (1.0 - fall) * (1.0 - up))
+	return Transform3D(way, Vector3(0.0, lerpf(MIDDLE.y, LIES_HIGH, fall), 0.0) - way * MIDDLE)

@@ -73,31 +73,41 @@ func test_the_scouts_hull_stays_level_and_shows_its_symbol() -> void:
 	pass_test("level")
 
 
-func test_three_troopers_do_three_things_one_after_another() -> void:
+func test_three_troopers_are_thrown_from_the_fire_and_do_three_things() -> void:
 	var seen := {}
 	for id in [4, 5, 6]:
-		seen[RaidBoardActs.named("TROOPER", "FIRE", id)] = true
+		var key := RaidBoardActs.named("TROOPER", "FIRE", id)
+		seen[key] = true
+		assert_gt(float(RaidBoardActs.pose(key, -0.1, {}, id)["look"]), 0.9, "%s looks up at it before it is there" % key)
+		for t: float in [0.08, 0.16, 0.24]:
+			var pose := RaidBoardActs.pose(key, t, {}, id)
+			assert_between(rad_to_deg(float(pose["lean"])), 25.0, 35.0, "%s is thrown, and that is held (%.2f s)" % [key, t])
+			assert_gt(float(pose["slide"]) + float(pose["retreat"]), 0.25, "and a foot slides")
+		assert_lt(rad_to_deg(float(RaidBoardActs.end_pose(key, id)["lean"])), 10.0, "then it is over its feet again")
 	assert_eq(seen.size(), 3)
-	assert_almost_eq(RaidBoardActs.settles("TROOPER_FIRE", 1, 0.0) - RaidBoardActs.settles("TROOPER_FIRE", 0, 0.0), 0.2, 0.001)
 
 
-func test_the_scout_struggles_as_long_as_it_burns() -> void:
-	for from: float in [0.5, 1.5, 3.0, 5.0]:  # from the blow on it never lies still for long
-		var low := INF
-		var high := -INF
-		for n in 30:
-			var hip: Vector3 = RaidBoardActs.pose("SCOUT_FIRE", from + n * 0.05, {}, 1)["hip"]
-			low = minf(low, hip.y)
-			high = maxf(high, hip.y)
-		assert_gt(high - low, 0.1, "from %.1f s" % from)
+func test_no_trooper_crosses_its_legs_in_the_fire() -> void:
+	var rest := _built("TROOPER")
+	for id in 3:
+		var key := RaidBoardActs.named("TROOPER", "FIRE", id)
+		for n in 60:
+			var places := RaidBoardRig.solve("TROOPER", rest, RaidBoardPoses.rest().merged({"act": 1.0}, true), RaidBoardActs.pose(key, n * 0.05 - 0.5, {}, id), 0.8, 0)
+			var gap := (places["shin1"] as Transform3D).origin.x - (places["shin0"] as Transform3D).origin.x
+			if gap < 0.1:
+				fail_test("%s at %.2f s: %.2f between its knees" % [key, n * 0.05 - 0.5, gap])
+	pass_test("feet planted")
 
 
-func test_one_trooper_stumbles_two_steps_back_and_catches_himself() -> void:
-	var key := "TROOPER_FIRE_BACK"
-	var caught := RaidBoardActs.end_pose(key, 0)
-	assert_lt((caught["rear"] as Vector3).z, -0.2)
-	assert_lt((caught["lead"] as Vector3).z, (caught["rear"] as Vector3).z, "the second step is further back")
-	assert_gt((caught["turn"] as Vector3).x, 0.2, "he ends bent forward")
+func test_the_scout_lies_where_it_was_thrown_and_one_leg_kicks() -> void:
+	var low := INF
+	var high := -INF
+	for n in 60:
+		var pose := RaidBoardActs.pose("SCOUT_FIRE", 1.0 + n * 0.05, {}, 1)
+		assert_lt((pose["hip"] as Vector3).y, -0.25, "its hull stays on the street")
+		low = minf(low, (pose["rear"] as Vector3).y)
+		high = maxf(high, (pose["rear"] as Vector3).y)
+	assert_gt(high - low, 0.2)
 
 
 func test_a_unit_sees_the_fire_come_and_stays_low_when_it_has() -> void:

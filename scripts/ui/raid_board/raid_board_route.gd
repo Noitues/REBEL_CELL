@@ -24,6 +24,7 @@ var _marks: RaidBoardMarks
 var _lines: Array[Dictionary] = []
 var _next: Array = []  # the ways it turns to
 var _next_in := 0.0  # in so many seconds; 0: it has
+var _was: Array[Dictionary] = []  # what it was before it turned last
 
 
 func _init(p_marks: RaidBoardMarks) -> void:
@@ -56,6 +57,15 @@ func turn_to(ways: Array, jump: bool, wait: float = 0.0) -> void:
 	_turn(ways, jump)
 
 
+## What it has just turned to waits `wait` seconds more, with the old ones there until then: what shuts the way is seen first.
+func hold_back(wait: float) -> void:
+	if _next_in > 0.0 or wait <= 0.0 or not _lines.any(func(q: Dictionary) -> bool: return not (q["old"] as Array).is_empty()):
+		return
+	_next = _lines.map(func(q: Dictionary) -> Array: return q["way"])
+	_next_in = wait
+	_lines = _was
+
+
 ## What it waited with happens now.
 func _change() -> void:
 	if _next_in > 0.0:
@@ -65,6 +75,7 @@ func _change() -> void:
 
 func _turn(ways: Array, jump: bool) -> void:
 	var before := _lines
+	_was = _lines
 	_lines = []
 	for i in ways.size():
 		var now: Array = (ways[i] as Array).slice(0, MAX_WAY)

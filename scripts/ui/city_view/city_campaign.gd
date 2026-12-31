@@ -10,6 +10,9 @@ extends RefCounted
 ## Chain -> for each tier [the city's place, which stretch of its street].
 const PLACES := "res://content/city/port_places.json"
 const HQ := BCampaignState.HQ
+## Who waits in their HQ, and which of our sites takes which ability from them.
+const BOSSES := "res://content/fourwedge/fw_boss.tres"
+const BOSS := "autoclave"
 ## The words under the sign of a picked place.
 const LESS_HEAT := "LESS HEAT"
 const HACK := "HACK"
@@ -97,14 +100,27 @@ func _read(places: Dictionary, way: Callable) -> void:
 	for l in _rules.cr.heat_mark_levers:
 		model.lines.append(_rules.K.lv(l))
 	IdSort.sort_ids(model.lines)
-	model.choices = c.doc_q + (0 if c.doc_offer.is_empty() else 1)
+	model.choices = c.doc_q + c.mend_q + (0 if c.doc_offer.is_empty() else 1)
+	_boss()
 	_ground()
 	_crew()
 	_free(way)
 	if not c.rctx.is_empty():
 		var sr: Variant = c.rctx.get("sr")
 		model.raid = _line(post_of(String(sr["target"])) if sr is Dictionary else CityViewModel.HOME, way)
+	elif not c.raid_q.is_empty() and c.street == null:  # due, and waits only for the answer where the runner stays
+		var hit: Variant = _rules.raid.route_for(c.raid_q[0]).get("sr")
+		model.raid = _line(post_of(String(hit["target"])) if hit is Dictionary else CityViewModel.HOME, way)
 	model.goods = [{"do": "repair", "price": _rules.ws_cost("repair"), "can": c.hq_hp < c.hq_max}]
+
+
+## The boss's five abilities as bars on their tower, in the order of their data, from the foot up: each is off while its site is ours.
+func _boss() -> void:
+	var boss: Dictionary = (load(BOSSES) as FwBossData).bosses[BOSS]
+	model.powers.clear()
+	for key in boss["abilities"]:
+		var id := String((boss["sites"] as Dictionary).find_key(key))
+		model.powers.append(String(_rules.c.site(id).get("state", "")) != "claimed")
 
 
 func _ground() -> void:
@@ -134,7 +150,7 @@ func _ground() -> void:
 func _crew() -> void:
 	for o in _rules.c.crew:
 		people.append(o.id)
-		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls.to_lower(), "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
+		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls, "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
 			"lost": false, "level": not o.offers.is_empty(), "pull_out": 0})
 
 

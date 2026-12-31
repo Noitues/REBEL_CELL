@@ -221,6 +221,8 @@ func _home(at: Vector2) -> void:
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
+	if strength <= 0.0 or not get_viewport_rect().grow(look.lamp_reach).has_point(at):  # so far off that a polygon cannot be told from a line
+		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))

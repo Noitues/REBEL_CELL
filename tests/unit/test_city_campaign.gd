@@ -44,6 +44,8 @@ func test_the_first_ring_is_open_and_the_moves_are_the_rules_own() -> void:
 	assert_eq(now.model.ours, [CityViewModel.HOME] as Array[int])
 	assert_false(now.model.open)
 	assert_eq(now.model.at_hand().size(), _g.c.crew.size())
+	for p in now.model.crew:
+		assert_true(p["cls"] in ["SAPPER", "HACKER", "GUNNER", "FIXER"], "the names the photos know")
 	var place: int = now.model.places()[0]
 	assert_eq(now.why_not(place, 0), {})
 	assert_true(bool(_g.move(now.run_move(place, 0))["ok"]))
@@ -108,6 +110,28 @@ func test_their_hq_opens_with_the_hacks() -> void:
 	assert_true(now.model.open)
 	assert_eq(now.runs[CityViewModel.THEIRS], BCampaignState.HQ)
 	assert_eq(now.model.free[CityViewModel.THEIRS]["gives"], [])
+
+
+func test_the_bars_on_their_tower_are_what_the_boss_fight_reads() -> void:
+	assert_eq(_now().model.powers, [true, true, true, true, true] as Array[bool])
+	for i in 5:
+		_g.c.site("ABCDE"[i] + "3")["state"] = "claimed"
+		assert_eq(_now().model.powers.count(false), i + 1)
+		assert_eq(TakeoverBoss1.held_ids(_g.c.sites, _g.K, BCampaignSession.TIERS).size(), i + 1)
+	_g.c.site("C3")["state"] = "taken"
+	assert_eq(_now().model.powers.count(true), 1, "lost ground gives it back")
+
+
+func test_a_raid_that_is_due_stands_there_while_the_runner_is_asked_where_to_stay() -> void:
+	_win("A1")
+	_g.c.adv = {"op": _g.c.crew[0].id, "site": "A1"}
+	_g.heat_add(_g.K.lv(_g.cr.heat_mark_levers[0]))
+	var shown := _now().model
+	assert_false(shown.raid.is_empty())
+	assert_eq(shown.places(), [] as Array[int])
+	assert_true(bool(_g.move("advance:yes")["ok"]))
+	assert_eq(_g.c.screen, BCampaignState.SCREEN_BRIEF)
+	assert_eq(int(_now().model.raid["to"]), int(shown.raid["to"]))
 
 
 func test_reading_changes_nothing() -> void:

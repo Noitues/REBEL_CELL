@@ -107,7 +107,10 @@ func test_the_last_room_goes_with_its_sequence() -> void:
 	assert_eq(room.lock.state["lime"], 1.0, "the room is ours")
 	e.seek(HqEdge.LOOK.way_down.x)
 	assert_false(room.visible, "we are out of it")
+	var ground := e.world._mats[0]
+	assert_not_null(ground.get_shader_parameter(&"front_first"), "its light runs with a warm edge")
 	e.free()
+	assert_null(ground.get_shader_parameter(&"front_first"), "every other front has its own again")
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(room))
 

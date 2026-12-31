@@ -4,6 +4,8 @@ extends RefCounted
 ## several things happen at once. Rules only, no node and no camera: the view asks, and does it.
 
 ## A combo's close look may be this much wider: it is about more than one of them.
+## A list of this end is for a container that puts out only those who stand streets away.
+const FAR := "_FAR"
 const COMBO_ROOM := 1.35
 ## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
 const CROWD_ROOM := 1.15
@@ -120,6 +122,9 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
 	q["list"] = _list_of(q, before, now)
+	if String(q["list"]).ends_with(FAR) and not RaidBoardDrops.fits(_model, street, look.number(&"DROP_IN"), look.number(&"DROP_FITS")):
+		q["dives"] = false  # no picture from close shows both what falls and whom it hits: the map does
+		q["list"] = &"AGAIN"
 	return q
 
 
@@ -148,8 +153,8 @@ func _list_of(q: Dictionary, before: Dictionary, now: Dictionary) -> StringName:
 		return StringName(own + "_AGAIN") if look.has_list(StringName(own + "_AGAIN")) else &"AGAIN"
 	if q["what"] == TRAP and caught_in(_model, before, now).is_empty():
 		own = StringName(own + "_ALONE")  # nobody to look at
-	if q["what"] == NAME and int(q["street"]) >= 0 and look.has_list(StringName(own + "_FAR")) and RaidBoardDrops.under(_model, int(q["street"])).is_empty():
-		own = StringName(own + "_FAR")  # all it hits stand streets away
+	if q["what"] == NAME and int(q["street"]) >= 0 and look.has_list(StringName(own + FAR)) and RaidBoardDrops.under(_model, int(q["street"])).is_empty():
+		own = StringName(own + FAR)  # all it hits stand streets away
 	if q["length"] == Length.LATER and look.has_list(StringName(own + "_LATER")):
 		return StringName(own + "_LATER")
 	return own if look.has_list(own) else &"TRAP"

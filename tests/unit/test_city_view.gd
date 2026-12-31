@@ -9,6 +9,7 @@ var _campaign: CityLabCampaign
 
 
 func after_all() -> void:
+	World.of_session().free()  # it stands on the meshes that go
 	CityMeshes.of_session().close()
 
 
