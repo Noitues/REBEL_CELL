@@ -235,6 +235,19 @@ func light_up(material: ShaderMaterial) -> void:
 	_tell(material)
 
 
+## The stalls on its square throw their light on the ground: where each stands (metres from the middle, 8 at most), its light, and how wide (x) and how long
+## towards the eye (y) that lies there (metres). None: no stall, as ever.
+func set_stalls(at := PackedVector2Array(), lights := PackedColorArray(), wide := Vector2.ONE) -> void:
+	var tones := PackedVector3Array()
+	for c in lights:
+		tones.append(Vector3(c.r, c.g, c.b))
+	for m in _mats:
+		m.set_shader_parameter(&"stalls", at.size())
+		m.set_shader_parameter(&"stall_at", at)
+		m.set_shader_parameter(&"stall_light", tones)
+		m.set_shader_parameter(&"stall_wide", wide)
+
+
 ## Its materials, for the numbers a whole world shares.
 func materials() -> Array[ShaderMaterial]:
 	return _mats

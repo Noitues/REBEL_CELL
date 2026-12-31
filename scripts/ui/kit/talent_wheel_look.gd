@@ -337,6 +337,12 @@ static func core_paint_texture(family: String) -> Texture2D:
 	return _textures[key]
 
 
+## The kit's stencil of talent `id` by itself, black on nothing; null when the kit has none.
+static func stencil(id: String) -> Texture2D:
+	var pm: Dictionary = (data().get("pictos", {}) as Dictionary).get(key_of(id), {})
+	return texture(String(pm["png"])) if pm.has("png") else null
+
+
 ## KVG6: the kit picto of talent `id` for the core slot as {tex, rect}, rect in game px from the cut's centre; {} when the kit has none.
 static func core_picto(id: String) -> Dictionary:
 	var pm: Dictionary = (data().get("pictos", {}) as Dictionary).get(key_of(id), {}) as Dictionary

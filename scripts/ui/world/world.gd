@@ -41,6 +41,8 @@ var _pose: WorldPose
 var _open := false
 ## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
 var air_from := 0.0
+## The air of a run that climbs over the city.
+var air := ClimbAir.new()
 ## Our own house, once `build_house` put it here.
 var our_house: OurHouse
 var _borrowers: Array[Node] = []
@@ -62,6 +64,10 @@ var _state := {}
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
+## What is done while the camera stands, so that it does not have to be done in a flight. Null: all done, or there is no screen.
+var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
+var _stood: WorldPose
+var _early := false  # it may be done before the city is open, too
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -104,6 +110,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
@@ -323,12 +330,40 @@ func _down(p: WorldPose, goal: WorldPose) -> void:
 	show_from(p)
 
 
+## Does what it can before it is open, under a screen that stands: the first uses of its shaders. Nobody sees it.
+func warm_up() -> void:
+	_early = _first != null and not _open
+
+
+## Draws one picture nobody sees, of what is open now: what is drawn for the first time in it is not in the first one that is shown.
+func draw_unseen() -> void:
+	if visible:
+		return
+	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+
+
+## Nothing is left of what is done once while the camera stands, or before.
+func is_warm() -> bool:
+	return _first == null
+
+
 func _process(delta: float) -> void:
 	if not _open:
+		if _early:
+			_early = not _first.step()
+			if not _early:
+				_first = null
+			_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _early else SubViewport.UPDATE_WHEN_VISIBLE
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
+	if air.go(delta / numbers.air_seconds if DisplayServer.get_name() != "headless" and not Settings.reduce_effects else 1.0):
+		_levels()
 	if street == null or street.is_done():
+		if _first != null and _stands() and _first.step():
+			_first = null
 		return
 	if street.work(numbers.build_ms):
 		_joined()
@@ -337,6 +372,13 @@ func _process(delta: float) -> void:
 	elif is_instance_valid(_run) and _run.running() and not _run.motion_running():  # it waits
 		_turned += numbers.wait_turn * delta
 		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
+
+
+## The camera is where it was a frame ago, whoever moves it.
+func _stands() -> bool:
+	var stood := _stood
+	_stood = shown()
+	return stood != null and _stood != null and stood.same_as(_stood)
 
 
 ## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
@@ -394,6 +436,7 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 		if RaidBoardView.LOOK.get(key) != null:
 			m.set_shader_parameter(key, RaidBoardView.LOOK.get(key))
 	m.set_shader_parameter(&"metre", look.metre)
+	m.set_shader_parameter(&"roofs_lit", numbers.roofs_lit)
 	_mats.append(m)
 	_shared.append(m)
 	return m
@@ -484,10 +527,12 @@ func _levels() -> void:
 	if street != null and street.is_done():
 		var off := (Vector2(_pose.target.x, _pose.target.z) / look.metre).distance_to(street.plan.at)
 		here = 1.0 - smoothstep(wide * numbers.at_street.x + numbers.at_street.y + numbers.run_long, wide * numbers.off_street.x + numbers.off_street.y + numbers.run_long, off)
+		if air.is_there():
+			here = 1.0
 	var deep := smoothstep(34.0, 12.0, _pose.pitch) if _pose.lens > 0.0 else 0.0
 	var low := falls(wide, numbers.low) * here
 	var run := falls(wide, numbers.fronts) * here
-	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
+	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / air.reach_now(air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
 	_sky.set_shader_parameter(&"low", low)
@@ -513,19 +558,29 @@ func _levels() -> void:
 			var rises := falls(wide, numbers.houses) * here
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
+	var far := air.haze_now()
 	for list: Array[ShaderMaterial] in lists:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
-		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
+		_give(list, &"lead", Vector3(air.lead.x * air.share, air.lead.y, air.lead.z))
+		_give(list, &"street_eye", Vector2(maxf(camera.eye_distance(), far.x) if _pose.lens > 0.0 else look.distance, far.y))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
 		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
-		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
+		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch) * _across(), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
 		for id: int in _state:  # the light on the chosen place goes out as the eye comes down into it
 			var q: Vector4 = _state[id]
-			ground[id] = Vector4(q.x, q.y, q.z, q.w * (1.0 - falls(wide, numbers.spot_out)))
+			ground[id] = Vector4(q.x, q.y, q.z, q.w * maxf(air.spot * air.share, 1.0 - falls(wide, numbers.spot_out)))
 		super.set_ground(ground)
+
+
+## How much the camera looks across the street (1) and not along it (0): only then the houses of its near side stand in the way.
+func _across() -> float:
+	if street == null or not street.is_done():
+		return 1.0
+	var yaw := deg_to_rad(_pose.yaw)
+	return smoothstep(numbers.bow_across.x, numbers.bow_across.y, Vector2(cos(yaw), -sin(yaw)).dot(street.plan.far))
 
 
 ## 0 while the picture is wider than `pair.x` metres, 1 when it is narrower than `pair.y`; even in how often it halves.
@@ -536,7 +591,10 @@ static func falls(wide: float, pair: Vector2) -> float:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
+	if _first != null:
+		_first.stop()
 	if _session == self:
 		_session = null
+		CityMeshes.of_session().rest()
 	if is_instance_valid(_ink) and _ink.get_parent() == null:
 		_ink.free()  # let go before it was ever on the screen

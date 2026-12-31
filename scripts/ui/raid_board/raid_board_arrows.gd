@@ -5,7 +5,7 @@ extends Node3D
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ARROWS_OVER := 60.0
 ## No more than so many on a way: they say where to, the hollow symbols say who.
-const MOST := 6
+const MOST := 13
 const ALL := 1.0e6
 
 var look: RaidBoardLookData

@@ -30,6 +30,8 @@ const OUT := 3.0
 var look: RaidBoardLookData
 ## Corner -> {node, mat, spots: its cars as in pile(), front: metres it has run, age: seconds since the trap went off, contact: when its first cars touch, dying, left}.
 var piles: Dictionary = {}
+## Headlights that a part has flare up (as headlights()).
+var glare := PackedVector4Array()
 var _props: RaidBoardProps
 var _model: RaidBoardModel
 ## The parked cars, in tiles: what is out of the picture is not drawn. They share one material.
@@ -124,7 +126,7 @@ func lamp(n: int) -> Color:
 
 ## The headlights of the cars that stand in a JAM: world x, z and the way they shine, each.
 func headlights() -> PackedVector4Array:
-	var out := PackedVector4Array()
+	var out := glare.duplicate()  # they come first: only so many light the street
 	for q: Dictionary in piles.values():
 		if not q["dying"] and float(q["front"]) > look.car_step * 3.0:
 			var on := lerpf(LAMP_LEAST, 1.0, smoothstep(0.0, LAMPS_COME, float(q["front"]) - look.car_step * 3.0))  # they do not all light at once
@@ -189,6 +191,30 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	add_child(node)
 	return {"node": node, "spots": spots, "mat": mat, "shine": shine, "front": RaidBoardProps.ALL if jump else -look.hit_hold * look.spread_speed, "age": RaidBoardProps.ALL if jump else 0.0, "contact": contact(), "dying": false, "left": RaidBoardProps.POP}
+
+
+## Cars at `spots` (as in pile()) that stand already, for a part that has some of its own.
+func stand_still(spots: Array[Array]) -> MultiMeshInstance3D:
+	if _car == null:
+		_car = RaidBoardDebris.mesh_of(SEDAN)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = _car
+	GlLight.fill(mm, spots.size())
+	for i in spots.size():
+		mm.set_instance_transform(i, stands(spots[i]))
+		mm.set_instance_custom_data(i, told(spots[i], i))
+	var mat := ShaderMaterial.new()
+	mat.shader = CAR
+	mat.render_priority = RaidBoardProps.ORDER
+	mat.set_shader_parameter(&"hazard", look.jam)
+	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.material_override = mat
+	node.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	return node
 
 
 ## How the car at `spot` (as in pile()) stands in the world.

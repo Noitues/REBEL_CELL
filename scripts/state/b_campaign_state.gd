@@ -183,7 +183,7 @@ var ghost_arm: int = 0
 var ghost_live: int = 0
 ## SY29 (page `C.impOwn`): implant id -> the operative id that carries it (scope2; empty = none recorded).
 var imp_own: Dictionary = {}
-## What the last raid left (`RaidBCampaign.take`); null before the first. Never saved: a save is replayed.
+## What the last raid left (`RaidBCampaign.take`) and what is bought for the next (`RaidBBag`); null before the first of either. Never saved: a save is replayed.
 var raid_b: RaidBStand = null
 
 

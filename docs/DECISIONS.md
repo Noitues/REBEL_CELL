@@ -1996,7 +1996,8 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - While there is a wheel, the things beside it (`RoomStory`) give a quarter of their light (`rooms.lock.story.beside_wheel`), so that nothing beside the wheel is brighter than about 40 % of it; they have it all on the way in and when the door is open. The worm is dark green, no longer black.
 - From afar the names of the boss's powers stand in one column right of the Core, each with a thin line to its length (`helix.powers.column`).
 - The Core's plinth is a lit square while a run climbs over it, whatever burns above: its lamps do not hang on the lowest power then, its lines are ours where that power is out, the wet stone shows both, and planters and low lights stand on it (`HelixSquare`, `helix.square`). In the city view it stays as it was.
-- A shop's page comes on over its alley once the camera stands (`in_shop.show`, 0.25 s, and the bar with it); it was there from one frame to the next while the camera still moved. The page brings no alley of its own then: the room's is behind it.
+- What juts out of the Core before the window one flies to is not drawn over it (`in_room` in `genome_core.gdshader`): the camera went through a slab of stone there, and the room came from one frame to the next.
+- The shop is a room of its own in both kinds of run (`ShopRoom`, `at_rest.mainframe.shop`), no longer a window on an alley with houses: forty floors up there is none. A dark back room with nothing of the corporation in it, lit blue by the MAINFRAME sign on its wall and pink from the other side; pegboard, hatch and counter are where the page draws them; behind the half-shut hatch is only night. The page comes on over it once the camera stands (`in_shop.show`, 0.25 s, and the bar with it) and brings no street of its own then.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
@@ -2041,6 +2042,16 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
 - The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
 - The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- Seen by a run the Core is black glass with its light inside (`GenomeCore.set_glass`, off for everybody else), its halls have tanks with strands (`WorldRoom.set_tanks`), and up to `helix.low` metres the World is told a near look, so that the street's houses stand at its foot. The Core is the lamp of these pictures: bloom (`helix.lamp`), more of its light on the houses, its mirror in the wet plaza, a lit haze (`HelixGlow`) and two signs (`HelixSign`); red is only a thin line and turning lamps in the length we climb in, a length that is out has cracks in our lime; the crown burns on when DEEP is out, for the boss is still in it. A run with a street's shape (up to four rooms a step, several first rooms; the joined game's HQ run) climbs too: a step is two floors of the Core, its rooms the lower and upper windows of both strands, and one of the model's bridges lies between every two steps (`HelixRouteData.paired`, at most `helix.steps` steps and the crown).
+- A picked or hovered room dims the rest of the picture by a third at most (`hover.cut_level` 0.2 -> 0.68, `cut_desat` 0.7 -> 0.25), in streets and on the climb: the old power cut read as a black screen before every room.
+- The run at their HQ of the joined game goes up THE GENOME CORE: `RunWorld.route` gives the climb for `RunOnStreet.at_their_hq` and `BStage` shows it with `HelixRouteView`. The boss's
+  powers come from the campaign (`RunOnStreet.powers`: out while the site each hangs on is ours). At the crown the fight's lock is the last room's own. In the overview only the
+  rooms walked, on offer and the last have stickers, the others are dots until one is pointed at. A length that is out carries thin lines in our lime. Esc lets go of a picked room
+  for good (`node_selected("")`): it took one press instead of two to go in afterwards.
+- The boss's room at the crown has a light of its own (`helix.last`: white-mint, the brightest room, `RoomLock.light_room`) over the one every fight has. A rack on the way says RACK, only a
+  run's last one TARGET; the crown says BOSS. The memo asks GO IN (BREACH is an enemy's wheel). The bridges of a length that is out carry its thin lime line.
+- The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
+- The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
@@ -21356,7 +21367,7 @@ Ruled by the orchestrator, 2026-12-31:
 ## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
 
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
@@ -21442,6 +21453,18 @@ Open questions for the designer:
 - The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
 - BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
 
+## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
+
+- FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
+- Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
+## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
+- With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
+
+## 2026-12-31 - DISPATCH on an abandoned campaign, and the light of a title that was dark (storyboard group "doors", orchestrator)
+- An abandoned campaign has lines of its own, the same for every corporation (`content/voice/dispatch_any.tres`): "We stop here. Lie low.", and with "Nobody was lost." only when everybody in the roster is alive (`hq_scene.end_line`). No later version for DISPATCH's drift yet.
+- A run taken up from the title of an ended campaign brings the city's light on the whole way down, so that nothing changes when that run is left for the title.
+- What a run's page left in the street (its room, shutters, the Bloom) and the light of the house it ended in stay until the camera has left them (`EndWorld.stands_with`, `RunBridge.keeper`), also when the campaign ends straight out of a run.
 ## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
@@ -21452,6 +21475,29 @@ Open questions for the designer:
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `content/config/b_levels_config.tres` (new schema `BLevelsConfigData`, rule 8, smoke check `_levels_config`; hand-written, because the importer rewrites `b_cell_config.tres`). The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
+- **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
+
+## 2026-12-31 - The city's answer is ready for the port's facts (group "answer")
+
+- `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
+- A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
+- What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
+
+## 2026-12-31 - The title is the port's menu, with three slots (storyboard group "doors", slice 5; orchestrator)
+
+- **Slots:** `campaign_b_1.save` to `_3.save`, each in the port's own format (`BSaveSlots`). The single `campaign_b.save` of before goes into the first free slot once and is never deleted; with all slots taken it waits, and the slots page says so.
+- **Words and paper:** the sticker is the button. BREACH says CONTINUE beside it, OVERTHROW says NEW CAMPAIGN, both in marker. MORE, the campaign saved last and the choice of the city are pages of the cell's notebook (`TitlePaper`, cobalt pen, highlighter under the pointer). No terminal frame is left on the title.
+- **No cut:** START, CONTINUE, MAIN MENU and RESTART CAMPAIGN are flights (`RunBridge`). The page that asks for the first operative lies over the city, not over the painted safehouse, because title, page and map are one picture then.
+- **No wait over the roofs:** the street of a run that is open is built while the player looks at the title.
+- **The end of a campaign** (screen `end`) is `CampaignEndView` with the adapter `EndCampaign`; the port's own end page stays for a computer that cannot draw the city. NEW CAMPAIGN on the file takes the next free slot, or its own when there is none.
+- **RESTART THE CAMPAIGN** keeps the slot and the seed. A fight or a raid is not started again: that would undo the dice (orchestrator).
+- The first pick lies over the live city (orchestrator, 31 Dec: yes).
+
+## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
+
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
@@ -21471,7 +21517,11 @@ Open questions for the designer:
 - No forecast and no outcome in words (orchestrator, on the designer's ruling "no hints in the raid"): when they stop because a piece of ours could act, the piece pulses and those in its reach are ringed. Written are only what changed (TRUCK BROKE THROUGH) and why a move is refused, one marker line that goes by itself. What is pointed at is explained on a post-it, no blue box on the board.
 - A trap has a close picture only when somebody stands in it.
 - The yellow ring goes round all that is on a corner and lies under the symbols.
-- Open: the rules also stop them when they are close to the site, at its door, or when a commander frees somebody. No piece belongs to these stops, so nothing is shown yet.
+- The picture from above is about the raid (`RaidBoardFraming`, orchestrator): in planning the site, their ways and our posts and traps; while they walk, them, their ways and the site. It draws nearer slowly and only when it is worth it. One turn of the wheel outwards shows the whole raid until it is turned back.
+- The city has its houses to the edge of the picture, beside the panels too (`detail_far`, `far_light`).
+- The city shows their real way before DEFEND as soon as it is found, and none before that.
+- While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
+- The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
 - STEP is one step. Held down they walk on until the rules say something is worth a stop (`RaidB.outlook`), and stop there; there is no RUN button beside it. In a live raid these stops count, not the board's own guess from the recordings (`RaidBoardRound.ruled`).
@@ -21540,6 +21590,18 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
+
+- Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
+## No stutter in the flights (group world, 2026-12-31)
+
+- What a run needs for the first time is done while the title stands, unseen: the far city, the first drawing of every shader, the opening of the World. It costs memory from the title on that a run would take anyway.
+- The wheel's wedges are painted in the pool, ahead where the next ring is known. Same pixels as before (compared by hash: 48 wedges, 740 layers of card faces); only the time changed.
+- Card faces may come some pictures later than the page when somebody is very fast; until then the plain plate stands, as it did before.
+- A wheel hands its paint on with its model (`FwWheelView.painted_model`): the breaking lock shows the splashes of the fight and paints nothing anew.
+- The kept wedges of batch 23 and the painting in the pool are one store now (`FwWedgeStore`); the ring on a room's door comes when its paint is ready, some pictures after the camera has left.
+- `stage_lab` lets the title stand until all that is done when it counts frames (`--frames`, `--title`).
 ## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
 
 - `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
@@ -21568,6 +21630,9 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
 - The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.
+
+- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
+- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
 
 ## 2026-12-31: the campaign told to the raid (`RaidBCampaign`)
@@ -21643,14 +21708,57 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+
+## The first item of threaded work runs alone (`FirstRun`, 2026-12-31)
+
+- **Why.** Godot 4.7.2 (its current master too) is not safe when two threads run a line for the first time that compares or calculates with a value of
+  unknown type: it marks its cache as filled before the function pointer is in it, and the second thread calls an empty pointer (signal 11). `x == null`
+  is such a line, for a `Variant` and for every object. It took down a test in the city's plots (`CityParcels`), and the game lays out its city the same way.
+- **What.** `FirstRun.run(what, work, i)`: the first item of each kind of work in a process runs alone, the others wait for it, later ones run freely.
+  `CityParallel.map` and the four groups of worker tasks (city records, chunks, bake slices, the fight's backdrop) go through it. No plot changes.
+- **What it leaves.** A line that the first item does not reach can still meet its first run on two threads. In threaded code: known types,
+  `is Vector2` instead of `!= null` on a `Variant`. Single worker tasks beside the main thread are not covered.
+
+## The end of a campaign in the played game (group "end", 2026-12-31)
+
+- **Their boss beaten:** the last fight itself becomes the picture: its papers fall, its ring parts with the door, then H3 as on the board, and the file (`BCampaignEnd`).
+- **A lost fight at the head of the Core** ends there: the room goes dark and the camera backs out of it until the Core stands behind the photo, burning as before (`EndCrown`). It used to cut to a house in the street.
+- **Nobody left:** what the climb had lit goes dark while the camera rises, then our own ground from the edge inward, our HQ last.
+- **We stop:** RESTART CAMPAIGN is the only way to a new campaign over a running one, so it plays there, short, and without a file: another campaign follows at once.
+- The file says again why the campaign closed, how each raid went and who was caught; an older copy of the adapter had been joined.
+- **Our HQ falls in a raid:** from the black house on the raid's board up over the city (`HqLost`, `CityRound.rise_from_hq`), then the same file as at every end. Whoever is the last
+  one lost in a raid that our HQ survives: the raid is told on the map first, then our ground goes dark as at "nobody left".
 - Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
+
+## The first night and practice are in the game (slice 5, 2026-12-31)
+
+- **START of a new campaign plays the first night** (A3): the power goes out on the way home from their tower, US, THEIRS, up to the city. Then the game's own first question, who goes first (`BOpsView`), in the place of the
+  board's first upgrade: this campaign has none. When the map opens, the morning is played on it: the ways out, START HERE, END THERE, the hand. So one take is played by two `FirstNight`s: `RunBridge.first_night` (`rise`) and `FirstNight.over` (`dawn`).
+- **First or later:** the long one (about 8 s) is for whoever has no other campaign in a slot, everybody else gets the short one (about 1.5 s). It is not remembered: with all slots deleted it is a first night again.
+- After an ended campaign START keeps the way it had (the light comes back on the way up); the morning is played there too. RESTART CAMPAIGN has neither.
+- MENU, NETWORK and the hint at the photo come when the morning is over (`BCityPage._open`).
+- **Practice** (A6) is a line in MORE, "Practice", key P. SIMULATE stays off the title (A-217). It plays the rules' guided fight (`FwGuideData`), the same seed every time, in our own room (`BPracticePage`), over the title: there is no session, so nothing
+  can be saved, earned or lost. SKIP GUIDE, ESC and CONTINUE lead home, won or lost. The tag says PRACTICE.
+- The camera in our room stands so that the fight screen's ring lies exactly on the one on the wall (`practice_look.tres` `eye_back`, `eye_up`).
+- Our house stands in the title's city from the start (`TitleCity.open`) and goes dark with the rest when the game is left.
+- `PracticeFlight.LESSONS` are not used in the game: the guided fight brings its own words.
+- Both switches (`first_night_look.tres`, `practice_look.tres`: `on`) are on.
+
+Open questions for the designer:
+- The first run of a campaign opens with the same guided fight. Whoever has practised plays it twice. Default: it stays; it has SKIP GUIDE.
+- The words US, THEIRS, START HERE, END THERE and PRACTICE are proposals.
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
 
+## Raid board: MARKET DAY shows what the stall does (2026-12-31)
+- The stall is dark and shut until the trap goes off, then its strings and small stands close round whoever stands nearest to it; it is caught 0.3 s before the name. `RaidBoardBazaar`; numbers `BAZAAR_*`, `STAND_*`, `STRING_*`, `SNAP_*`, `MARCH_*` in `content/config/raid_shots/above.tres`. The last car of the first version is gone.
+- No crowd of light figures, though the order had one: A-213 (no people in the city views) stands. No digits: a JAM or FOAM only holds.
+- Bulbs are drawn as lamps with a socket on a wire of visible width, no longer as dots with a halo.
+- Two answers a part can give: `RaidBoardPart.named_over` (whom the name of a combo hangs over) and `loop_leans` (the loop leans as its points lie).
 ### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
 
 - The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks down on the street from higher (`overview_pitch` 4 -> 14, `overview_up` 95): city up to the bar and roofs in front instead of empty sky and road.
@@ -21662,7 +21770,119 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
 - Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
+
+## 2026-12-31 - The street's picture: lit windows, signs over the road, a wet road with traffic (storyboard group "rooms", orchestrator's order after the designer's "lit building windows, neon signs, bright neon light coming from store windows")
+- Windows (`WorldStreetWindows`, `world_window.gdshader`): every floor has its own order (one to a place, pairs, wide ones, tall ones with a rail), no two rows alike; about half are lit, in warm, cold and pink light, and behind each is something: a lamp, curtains, plants, a screen that flickers, a shelf, small lights on a string, a blind, a neon tube. Some dark ones are shut. Nobody stands behind any of them (no people in art). The run's rooms stay the brightest thing.
+- Boards hang on arms out over the pavement, turned a little to the street (`WorldStreetSigns.add_hanging`, `hanging_free`): every 17 m where a wall has room, never before a room, no two in a row in one colour, rather above the path than behind it. They keep their own colour, pink too, and light the wall round them (`hang_*` in `WorldLookData`).
+- The shops' and signs' light lies long on the wet road, brighter in puddles; cars drive in five lanes, two one way and three back, each with its light on the ground (`ws_lane`, `ws_car`: the road and the cars read the same lines). Under reduced effects they stand.
+- The choice looks a little lower (`world.decision_up` 25 m instead of 31), or none of the road would be seen.
+- No people in the run's street either (A-213): the figures before the shops (`world_people.gdshader`, `person_high`) and the "somebody" in lit windows are gone.
+- A street's windows are lit more often (`window_lit` 0.42 -> 0.55) and in real colours: most of a house in one of two ambers, now and then cyan, orange or pink; no grey-white rooms.
+- The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
+- One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+- A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+
+### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
+
+- In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
+
+### A netrun without the blue bar (orchestrator's order, 2026-12-31)
+
+- In a netrun and at its end the bar is gone, and every page has the whole picture. The runner's card of the fight stands at the fight's place in the lower left on every other page (`BRunnerCard`): integrity, free losses, and the credits beside it in the city's lime; what is not banked yet stands small behind them. Heat is told on the city and in the run's end, the crew in its book. The reward's two small lines (place, pending Heat) are gone.
+- Reward: the book at its own size, the open store lit behind it. Stash: TAKE IT beside the box. Overview: TARGET twice as large.
+- Shop's counter: the SLAP STACK lies open on it with the deck's stickers (a press brings it up), the box of parts and the first-aid kit stand there; the implant's note is in the clerk's window beside its name. The med patch counts in the integrity of the runner's card (was the street's own 30).
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.
+
+## 2026-12-31: The GDD's raid is the browser's raid (J2.13); loading a save plays raids again without looking ahead
+
+- **What changed:** GDD chapter 7 is written anew, from `RAID_RULES.md` and the rules as they stand in `scripts/core/raid_b/`. Out: the port's grid raid (rounds of 8 ticks,
+  weapons, routes, evacuation, retakes). In: evidence that must burn, three groups in the streets, posts, traps and combos, STAY BEHIND, one play that may stay. With it 1.3, 3.1 to 3.4, 11
+  and 13: a raid costs the site always and changes no Heat, our HQ loses health only for evidence that is left, a boss fight lost calls raid 4 instead of ending the campaign.
+- **Why:** the designer ruled on 2026-12-29 that the browser's raid replaces the old one, and the campaign now calls it. The entry of that day said GDD 7 stays until the raid is adopted; the
+  orchestrator ordered the chapter now. The designer has not played the raid in the game yet: the GDD says so.
+- **What the port added to the browser's rules:** the campaign calls the raid (a Heat mark, or a lost boss fight) and only raid 4 is HARD; one play may stay after each raid, only in that raid's
+  own streets; no upgrades yet. Where `RAID_RULES.md` and the data have other numbers (STAY BEHIND 10%, `wave_evidence`), the GDD has the data's.
+- **Open for the designer:** weapons and the Armory have no use in the new raid (GDD 13).
+- **Loading:** a raid of a save is played again (`RaidBState.again`) without reports, and nobody asks before every step whether it is decided; what a play cost them is counted only for the kinds
+  that stayed. `RaidBJudge` plays every recorded raid both ways and wants the same end and the same plays. The districts of the one city are drawn once (`RaidBFought.city`), and the search for
+  raid 4's streets drops a try as soon as the first group does not fit. Ten late raids (`time_replay.gd`): 0.6 s with nothing kept (it was 2.6 to 3), 1.1 to 1.3 s with a play kept after each (it was 5.9).
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+### The netrun as one hand, second round (orchestrator's order, 2026-12-31)
+
+- What the netrun shows of health is counted in the fight's integrity everywhere (`FwStreetAdapter.integrity_per_health`): the log's loss, the rack's and the terminal's gain, an event's heal, the med patch. The rules heal as before. Texts made from the export (a unique's "max health is 3 lower", the campaign's "+8 operative health") still count the street's health.
+- Prices of the incident report, the events and a sale are red or plain "$N" like everywhere, never "CR" or "c". What is given (a new operative) has no price.
+- Incident report: the photo of the site is clipped to the free half of the left sheet (`SitePhoto`). It is the street itself, taken as TAKEN comes to rest and cut out round our mark: a grey print, only our lime keeps its colour. Where no street stood (a save loaded on that page), a street of the city with the mark sprayed over it. TAKE and SKIP are as large as the stash's sticker.
+- Shop: who carries no implant that could be upgraded sees the implant for sale over the whole clerk's window.
+- Street: one white sticker names the other view, OVERVIEW or STREET, with its key [Z]; the word DECISION is gone from the screen.
+- TARGET's word and arrow in the street have a dark rim four times as wide (`GreasePencilMark.rim`), for they lie over lit walls.
+
+## 2026-12-31 - The climb's square in the street's light (storyboard group "rooms", orchestrator's order: "both runs look like one city")
+- The houses of a street's near side go down only when the camera looks ACROSS it (`WorldLookData.bow_across`). At THE GENOME CORE it looks along its street,
+  and half the city behind the square was missing.
+- Near houses have the same living rooms behind their windows as the street's fronts (`wh_room`, `rooms_lit` 0.6): no people.
+- Eight lit stalls with neon boards on masts stand on the square (`HelixStalls`, `helix.stalls`), their light long on the wet ground
+  (`GenomeCore.set_stalls`; none by default, so the city view and their HQ's other pictures have none). Nobody stands at them.
+- Two old faults of the far city, seen from low down everywhere: a mass's own number wavered from pixel to pixel in perspective, so its windows and signs were
+  noise (now flat, as near houses had it), and Solace's cross on a roof was ten times too large and covered it whole.
+- The city beyond our ground is lit (orchestrator, 2026-12-31), always a step below ours and cold: Solace's quarter glows green-white from its tower and sinks with its powers, main streets carry traffic, a few quarters burn in blue, violet or teal neon, the bank lies in the water (`CityViewLookData.core_quarter`, `neon_life`, `traffic_life`, `bank_life`). Our own ground is warmest on the first evening (`our_glow`, gone at 7 places). The beam on their HQ is green and weaker, and lengths of the tower without power stand in dim green once it is open. No new draw call.
+
+## 2026-12-31: Talents say what the raid of today does with them; winning upgrades is ported and switched off
+
+- **Words:** ROSTER, ARCHIVE and the talents at HQ told what a talent did with weapons in the old raid. They now say NETRUN and RAID, the raid half from `RaidBData.talent_words` (signatures and
+  majors, minor ones with their number, `crew_texts` for PACK RAT, new field). A talent without a rule there has no RAID line. The old raid's own pages keep the old words (`TalentW2Text.old_raid`).
+- **Upgrades:** `RaidBUpgrades` and `RaidBWins` (offers of three, picks after a raid and for a site of tier 2 or 3, four carried, three ranks) do what `raid_rules.js` does over eight recorded
+  campaigns. The switch `upgrades_won` in `raid_b_after.tres` is **off**, and the campaign does not call them: no save and no golden changes. New fields in `RaidBAfterData`, checked by the smoke test.
+- **Open for the designer:** whether upgrades come into the game and whether anything but raids and sites gives them; what becomes of the 18 traits, which do nothing any more
+  (`docs/storyboards/PORT_WEAPONS.md`).
+
+## The guided first fight has a house in the street (slice 5, 2026-12-31)
+
+- It stood on a black ground with a cut, because the rules know no room for it. Now the picture of its street (`RunOnStreet`) has one more house before the run's first rooms, id `door`: in by the window, the ring on
+  the door, out into the same street, and the pencil's ways to the first rooms begin there. The rules, the seeds and the saves are as they were; nothing of the house is saved.
+- Our own room before one leaves was the other choice. The street costs less (every flight was there already), and the fight comes after JACK IN.
+- Won, its ring breaks like any other and the store behind it stands open. Nothing is given: the guided fight pays nothing. Left by SKIP GUIDE or lost, the page goes off the ring and the door stays shut (`LockStays`).
+- The house counts as walked afterwards, also when the guide was skipped: it is where the run comes from.
+- Every won or lost fight in the street: the ring that breaks or drains is the one after the last turn (`BStage._ring_now`). It was the one before it, and it took the page's own ring away while that faded.
+- A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
+  lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
+- What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.
+- In the last room of their HQ the fight's own ring says that we are in it (`BStage`): it is no hall of the street, and every refresh had gone into it anew and lost the ring.
+- Seen at arm's length that city has shapes (same order, second round): the windows on ground that is not ours keep together, blocks lit and blocks dark (`their_blocks`); five main roads (`CityGuides`, picked from the city itself: the longest straight runs between houses) shine as guides, white-green on theirs, warm on ours (`guide_life`); the water holds more light (`water_life`), and our ground is lifted over all of it (`our_gain`).
+- **The same switch takes the old raid's rest out** (orchestrator's order, prepared for a "yes" of the designer): on, no page shows traits or raid weapons, and the two talents that do nothing at all
+  (`talents_out`: FAST LEARNER, TRAINER) are not offered. All dice are drawn as before. Off, nothing changes.
+- **The four classes in the ARCHIVE** say what they bring to the raid of today. The words were changed in the page (`campaign_auto.html`), exported and imported; the browser's goldens replay the same.
+
+## 2026-12-31: Saves made in an old raid open without its screens
+- **In the middle of one** (also between two of its stops): the campaign opens at the brief before that raid, with nothing of it done; the raid is played as one of today. **On the page after one:** the
+  rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
+- **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
+- **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.
+
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
+
+## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
+- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
+  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
+- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
+  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
+- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
+- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
+  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
+- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
+- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
+- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.

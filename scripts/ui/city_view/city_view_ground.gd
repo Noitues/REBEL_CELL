@@ -25,6 +25,10 @@ var _sites: Dictionary = {}
 var _map: Image
 var _map_from := 0.0
 var _map_wide := 1.0
+## Every fourth point of the district map (metres), by the district it is in.
+var _ground: Dictionary[int, Array] = {}
+## The same, only where houses are.
+var _built: Dictionary[int, Array] = {}
 var _fronts := PackedVector4Array()
 var _reach: Dictionary = {}
 ## Their HQ.
@@ -86,6 +90,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		node.material_override = m
 		_view.add_child(node)
 	_all(&"their_life", look.their_life)
+	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
+		_all(key, look.get(key))
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
@@ -105,12 +111,15 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
+	var small := 1.0 - clampf((model.ours.size() - 1.0) / (look.our_glow_until - 1.0), 0.0, 1.0)
+	var home := self.at(CityViewModel.HOME) * look.metre
+	_all(&"our_glow", Vector4(home.x, home.y, look.our_glow.x * look.metre, look.our_glow.y * small))
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
-	for i in look.smokes:
+	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
 			var turn := RaidBoardEffects.luck(i + 5) * TAU
@@ -178,6 +187,11 @@ func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> vo
 	_all(&"fronts", _fronts)
 
 
+## Whether anything of district `id` is lit by a front that has run there.
+func has_front(id: int) -> bool:
+	return _fronts[id].w == 1.0 and _fronts[id].z > 0.0
+
+
 ## One front over many districts: the power of all `ids` has come `metres` far from `from`. `rest`: also over the ground that is nobody's (the whole city is won);
 ## without it that stays dark (only what was ours goes out).
 func set_wide_front(ids: Array[int], from: Vector2, metres: float, rest: bool = true) -> void:
@@ -209,20 +223,19 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 ## Their HQ: which of its five lengths burn, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
+	var strong := lerpf(look.core_least, 1.0, tower.strength()) if tower.strength() > 0.0 else 0.0
+	_all(&"core_quarter", Vector4(GenomeCore.SITE.x, GenomeCore.SITE.y, look.core_quarter.x, 0.0) * look.metre + Vector4(0, 0, 0, look.core_quarter.y * strong))
 
 
 ## How far (metres) from `from` a front stands when `share` of district `id`'s built ground lies behind it (1: all of it).
 func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 	var key := Vector3(id, from.x, from.y)
 	if not _reach.has(key):
-		var all: Array[float] = []
-		var step := _map_wide / _map.get_width()
-		for y in range(0, _map.get_height(), 4):
-			for x in range(0, _map.get_width(), 4):
-				var c := _map.get_pixel(x, y)
-				if c.g > 0.5 and roundi(c.r * 255.0) == id + 1:  # where houses are
-					all.append(from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
-		IdSort.sort_ids(all)
+		_read_map()
+		var all := PackedFloat32Array()
+		for q: Vector2 in _built.get(id, []):
+			all.append(from.distance_to(q))
+		all.sort()  # numbers, no ids
 		var cuts := PackedFloat32Array()
 		for i in SHARES + 1:
 			cuts.append(0.0 if i == 0 or all.is_empty() else all[(all.size() - 1) * i / SHARES])
@@ -234,14 +247,28 @@ func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 
 ## The spot of district `id` (metres) that is nearest to `p`.
 func edge_towards(id: int, p: Vector2) -> Vector2:
+	_read_map()
 	var best := at(id)
+	var least := p.distance_squared_to(best)
+	for q: Vector2 in _ground.get(id, []):
+		if p.distance_squared_to(q) < least:
+			least = p.distance_squared_to(q)
+			best = q
+	return best
+
+
+func _read_map() -> void:
+	if not _ground.is_empty():
+		return
 	var step := _map_wide / _map.get_width()
 	for y in range(0, _map.get_height(), 4):
 		for x in range(0, _map.get_width(), 4):
-			var q := Vector2(_map_from + x * step, _map_from + y * step)
-			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id + 1:
-				best = q
-	return best
+			var c := _map.get_pixel(x, y)
+			var whose := roundi(c.r * 255.0) - 1
+			var here := Vector2(_map_from + x * step, _map_from + y * step)
+			(_ground.get_or_add(whose, []) as Array).append(here)
+			if c.g > 0.5:
+				(_built.get_or_add(whose, []) as Array).append(here)
 
 
 ## Light on places: `spots` = (x, z in metres, reach in metres, strength), at most LAMPS.
@@ -251,6 +278,13 @@ func set_spots(spots: Array) -> void:
 		list.append(Vector4(s.x * look.metre, s.y * look.metre, s.z * look.metre, s.w))
 	list.resize(LAMPS)
 	_all(&"spots", list)
+
+
+## The red light on place `id`, which they want, `strength` of it (NOWHERE: none).
+func set_alarm(id: int, strength: float) -> void:
+	var p := at(id) if id != CityViewModel.NOWHERE else Vector2.ZERO
+	_all(&"alarm_tint", Palette.SIGN_RED)
+	_all(&"alarm", Vector4(p.x * look.metre, p.y * look.metre, look.alarm_reach * look.metre, strength if id != CityViewModel.NOWHERE else 0.0))
 
 
 ## Fires that still burn: `list` = (x, z in metres, reach in metres, strength), at most FIRES.

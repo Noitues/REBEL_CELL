@@ -272,7 +272,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_now = f
 	_late = {}
 	_walk_each = 0.0
-	rings = _rings_of(f)
+	rings = to_come(f)
 	_walks.clear()
 	_cleared = false
 	_walked = 1.0
@@ -646,6 +646,10 @@ func _put_name() -> void:
 		return
 	_name_by = _loop_ids[0]
 	var at := Vector2(loop.get_center().x, loop.position.y)
+	for p in parts:
+		var whom := p.named_over(c)
+		if stage.near() > 0.5 and whom != Vector2.INF:
+			at.x = clampf(stage.pixel(whom).x, loop.position.x + _named.size.x * 0.5, loop.end.x - _named.size.x * 0.5)
 	var bar := TOP_BAR * (k() if stage.near() < 0.5 else size.y / 1080.0)
 	if at.y - _named.size.y * 0.8 < bar * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
 		at.y = loop.end.y + _named.size.y * 0.3
@@ -715,6 +719,10 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 					pts[i] = stage.pixel(pts[i])
 				_loop_since = PackedFloat32Array([INF])
 				_loop_ids = [0]
+				if p.loop_leans():
+					for i in pts.size():
+						pts[i].y -= body * 0.4
+					return [_clear_of(pts)]
 				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
@@ -1059,7 +1067,7 @@ func ring_at(g: int) -> Vector2:
 
 
 ## The groups that are still to come and that the player knows of.
-func _rings_of(f: Dictionary) -> Array[int]:
+func to_come(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var known: Array = f.get("groups_known", [])
 	for u: Dictionary in f["units"]:
@@ -1493,8 +1501,8 @@ func _work(kind: String, on: int, from: int = -1, open: bool = false) -> void:
 		"RUBBLE":
 			var m := model.middle(on)
 			for i in 5:
-				var at := stage.pixel(m[0] + m[1] * (i - 2) * 13.0) + Vector2(RaidBoardEffects.luck(i) - 0.5, RaidBoardEffects.luck(i + 9) - 0.5) * 12.0 * s
-				var r := (4.0 + 3.0 * RaidBoardEffects.luck(i + 4)) * s
+				var at := stage.pixel(m[0] + m[1] * (i - 2) * 17.0) + Vector2(RaidBoardEffects.luck(i) - 0.5, RaidBoardEffects.luck(i + 9) - 0.5) * 14.0 * s
+				var r := (7.0 + 4.0 * RaidBoardEffects.luck(i + 4)) * s
 				var stone := PackedVector2Array([at + Vector2(-r, r * 0.6), at + Vector2(-r * 0.4, -r), at + Vector2(r, -r * 0.4), at + Vector2(r * 0.7, r * 0.8)])
 				RaidBoardGlyphs.outline(_under, stone, Palette.VINYL_EXTRUDE, 3.0 * s)
 				_under.draw_colored_polygon(stone, look.stone)

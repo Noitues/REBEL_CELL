@@ -19,6 +19,7 @@ const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
 	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
 	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"), "road": preload("res://shaders/raid_board/raid_road.gdshader"),
+	"mirror": preload("res://shaders/raid_board/raid_mirror.gdshader"),
 }
 ## Camera width used to measure the raid before it is fitted.
 const MEASURE := 1000.0
@@ -54,6 +55,8 @@ var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
 var _home_ortho := MEASURE
 var _home := Vector3.ZERO
+var _whole_ortho := MEASURE  # the whole raid's picture; `_home` is the part of it the raid is about now (RaidBoardFraming)
+var _whole := Vector3.ZERO
 var _hush := Vector4.ZERO
 var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
@@ -125,6 +128,11 @@ func _init(p_look: RaidBoardLookData) -> void:
 		_view.add_child(node)
 		_meshes[key] = node
 	(_mats["shadow"] as ShaderMaterial).render_priority = -1
+	var mirror := _mats["mirror"] as ShaderMaterial
+	mirror.render_priority = -2  # under every shadow and all that lies on the street
+	mirror.set_shader_parameter(&"metre", look.metre)
+	mirror.set_shader_parameter(&"road_half", look.road_lane)
+	mirror.set_shader_parameter(&"walk_half", look.road_half)
 	_all(&"torch_far", look.torch_far * look.metre)
 	(_mats["plan"] as ShaderMaterial).render_priority = 1
 	effects = RaidBoardEffects.new(look)
@@ -187,7 +195,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
-		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads, "mirror": near.mirrors}
 		for key: String in made:
 			(_meshes[key] as MeshInstance3D).mesh = made[key]
 	else:
@@ -220,6 +228,7 @@ func _build(mesher: RaidBoardMesher, area: Rect2) -> void:
 	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
 	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
 	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+	(_meshes["mirror"] as MeshInstance3D).mesh = mesher.mirrors.mesh()
 
 
 ## All that stands in this city hangs under `place` from now on, in another view with a camera of its own that follows `aimed`; the stage itself draws
@@ -370,10 +379,80 @@ func _fit(screen: Vector2) -> void:
 		pts.append(pixel(c))
 	camera.target = camera.unproject(screen * 0.5 + PencilShapes.bounds(pts).get_center() - room.get_center())
 	_eye.far = look.distance * 2.0
+	_whole_ortho = camera.ortho
+	_whole = camera.target
 	_home_ortho = camera.ortho
 	_home = camera.target
 	_sink(0.0, 0.0)
 	_aim()
+
+
+## The picture from above that has every corner of the raid: [camera target, how much it shows].
+func whole() -> Array:
+	return [_whole, _whole_ortho]
+
+
+## The picture from above as it is now.
+func home() -> Array:
+	return [_home, _home_ortho]
+
+
+## From now on the picture from above is this one; whoever calls it lets the camera follow (`push`, `arrive`).
+func set_home(target: Vector3, ortho: float) -> void:
+	_home = target
+	_home_ortho = ortho
+
+
+## The picture from above that has all of `pts` (city metres) and the air round them in the room beside the panels: no wider than the whole raid, no
+## narrower than the look allows.
+func framed(pts: PackedVector2Array) -> Array:
+	var was := camera
+	camera = _from_above(Vector3.ZERO, MEASURE)
+	var air := look.frame_air * camera.viewport.y / 1080.0
+	var room := _home_room()
+	var free := Rect2(room.position + Vector2(air.x, air.y), room.size - Vector2(air.x + air.z, air.y + air.w))
+	var box := _on_screen(pts)
+	var ortho := MEASURE * maxf(box.size.x / free.size.x, box.size.y / free.size.y)
+	var least := MEASURE * look.frame_least * look.metre / camera.bu_per_px() / room.size.x
+	camera.ortho = clampf(ortho, minf(least, _whole_ortho), _whole_ortho)
+	var out: Array = whole()
+	if camera.ortho < _whole_ortho:
+		out = [camera.unproject(camera.viewport * 0.5 + _on_screen(pts).get_center() - free.get_center()), camera.ortho]
+	camera = was
+	return out
+
+
+## Whether all of `pts` are in the room beside the panels in picture `pose`.
+func holds(pts: PackedVector2Array, pose: Array) -> bool:
+	var was := camera
+	camera = _from_above(pose[0], pose[1])
+	var air := look.frame_air * 0.5 * camera.viewport.y / 1080.0
+	var room := _home_room()
+	var out := Rect2(room.position + Vector2(air.x, air.y), room.size - Vector2(air.x + air.z, air.y + air.w)).encloses(_on_screen(pts))
+	camera = was
+	return out
+
+
+func _from_above(target: Vector3, ortho: float) -> CityIsoCamera:
+	var out := camera.copy()
+	out.yaw_deg = look.yaw_deg
+	out.pitch_deg = look.pitch_deg
+	out.distance = look.distance
+	out.target = target
+	out.ortho = ortho
+	return out
+
+
+func _home_room() -> Rect2:
+	var k := camera.viewport.y / 1080.0
+	return Rect2(look.safe.x * k, look.safe.y * k, camera.viewport.x - (look.safe.x + look.safe.z) * k, camera.viewport.y - (look.safe.y + look.safe.w) * k)
+
+
+func _on_screen(pts: PackedVector2Array) -> Rect2:
+	var on := PackedVector2Array()
+	for p in pts:
+		on.append(pixel(p))
+	return PencilShapes.bounds(on)
 
 
 ## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
@@ -474,7 +553,7 @@ func push(area: Rect2, share: float) -> void:
 	for p: Vector2 in [area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)]:
 		on.append(pixel(p))
 	var box := PencilShapes.bounds(on)
-	var closest := minf(1.0, maxf(box.size.x / room.size.x, box.size.y / room.size.y))
+	var closest := clampf(maxf(box.size.x / room.size.x, box.size.y / room.size.y), 0.0001, 1.0)  # nothing to look at yet: no share of the way there
 	camera.ortho = _home_ortho * closest
 	var there := camera.target + camera.unproject(pixel(area.get_center())) - camera.unproject(room.get_center())
 	camera.ortho = _home_ortho * pow(closest, share)
@@ -527,12 +606,22 @@ func arrive(share: float) -> void:
 
 ## How much closer the camera is than the whole raid.
 func zoom() -> float:
+	return _whole_ortho / camera.ortho
+
+
+## How much closer the camera is than the picture from above it comes from.
+func nearer() -> float:
 	return _home_ortho / camera.ortho
+
+
+## How many metres of the city lie between the panels in the picture from above.
+func home_wide() -> float:
+	return _home_room().size.x * camera.bu_per_px() * _home_ortho / camera.ortho / look.metre
 
 
 ## How close the camera is: 0 the map with its symbols, 1 the street with its models.
 func near() -> float:
-	return minf(smoothstep(look.near_zoom.x, look.near_zoom.y, zoom()), 1.0 - smoothstep(look.near_wide.y, look.near_wide.x, size.x / maxf(px(1.0), 0.0001)))
+	return minf(smoothstep(look.near_zoom.x, look.near_zoom.y, nearer()), 1.0 - smoothstep(look.near_wide.y, look.near_wide.x, size.x / maxf(px(1.0), 0.0001)))
 
 
 ## What hides the event at `at` sinks to its foot `reach` metres round it, `share` of the way.
@@ -567,6 +656,12 @@ func hush_round(at: Vector2, reach: float, share: float) -> void:
 	if _hush.w <= 0.0:
 		_hush = Vector4(_hush_goal.x, _hush_goal.y, _hush_goal.z, 0.0)
 	_hush_kept = true
+
+
+## What steps back for `hush_round` comes forth again: `left` (1 to 0) of it is left. For whoever holds the board and tells its last seconds.
+func hush_left(left: float) -> void:
+	_hush.w = _hush_goal.w * left
+	_all(&"hush", _hush)
 
 
 ## Something is hit at city point `at`: its light, of colour `tone`, falls on the street, the walls and whoever stands within `reach` metres and is gone

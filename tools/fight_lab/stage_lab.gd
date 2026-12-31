@@ -18,6 +18,8 @@ const DRAINS: Array[float] = [0.05, 0.15, 0.3, 0.45]
 const JUST_BEFORE := 0.02
 const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
 
+const TITLE_MS := 90000
+
 var _args := {}
 var _game: BGame
 var _pilot: BJumpDriver
@@ -36,16 +38,22 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(_out)
 	AudioDirector.muted = true
 	BJumpDriver.enable()
+	FrameWatch.start(get_tree())
+	FrameWatch.part("the title")
 	await get_tree().process_frame
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child(_game)
+	if FrameWatch.is_on() or _args.has("title"):
+		await _title_stands()
 	_pilot = BJumpDriver.new()
 	var to := BJumpDriver.CAMPAIGN_BOSS if _args.has("hq") else BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
 	_pilot.gs = BJumpDriver.reach(to) if to != "" else BCampaignSession.new_campaign(int(_args.get("seed", "2")), null, null, Callable(), true)
 	if _args.get("hq", "") == "street":
 		_pilot.gs = _hq_street()
 	_pass_over(int(_args.get("run", "0")), to != "")
+	await get_tree().process_frame  # what came before is not the game's
+	FrameWatch.part("the game comes")
 	_game.gs = _pilot.gs
 	_game.refresh()
 	while _game.stage.view == null or not _game.stage.view.rig.is_prepared() or _game.stage.moving():
@@ -53,6 +61,7 @@ func _ready() -> void:
 	await _look("street" if to == "" else "again")
 	if _args.get("want", "") == "new":
 		_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _wait(LOOKS * 3.0)  # the TARGET is written by then
 		await _look("overview")
 		_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
 		await _wait(LOOKS)
@@ -66,7 +75,19 @@ func _ready() -> void:
 			break
 	await _look("end")
 	print("STAGE DONE")
+	_done()
+
+
+func _done() -> void:
 	get_tree().quit()
+
+
+## As long as a player needs to read the title: what is prepared under it gets done (`RunWorld.prepare`).
+func _title_stands() -> void:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < TITLE_MS and not World.of_session().is_open():
+		await get_tree().process_frame
+	print("TITLE stood %.1f s, the World is open: %s" % [(Time.get_ticks_msec() - from) / 1000.0, World.of_session().is_open()])
 
 
 ## The run at their HQ, before its first choice.
@@ -127,6 +148,7 @@ func _room() -> void:
 
 ## The lock of a won fight breaks; that of a lost one becomes all theirs.
 func _moves() -> void:
+	FrameWatch.part("after a move")
 	var o: LockMove = _game.stage.opening if _game.stage.opening != null else _game.stage.losing
 	if o == null or not o.playing:
 		return
@@ -143,6 +165,7 @@ func _moves() -> void:
 
 ## The camera's way, with its pictures.
 func _way(moments: Array[float], what: String) -> void:
+	FrameWatch.part("way " + what)
 	var at := moments.duplicate()
 	var p := _game.stage.passage
 	if p == null:
@@ -162,6 +185,7 @@ func _way(moments: Array[float], what: String) -> void:
 
 
 func _look(what: String) -> void:
+	FrameWatch.part("at " + what)
 	await _wait(LOOKS)
 	await _still(what)
 

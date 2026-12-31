@@ -244,14 +244,31 @@ func _off_road(view: RaidBoardView, at: Vector2) -> float:
 	return least
 
 
-func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() -> void:
+func _stampede(length: RaidBoardEvent.Length) -> RaidBoardView:
 	var view := _view("stampede", 7)
-	view.event.force = RaidBoardEvent.Length.FIRST
-	watch_signals(view)
+	view.event.force = length
 	view.show_frame(8)
+	return view
+
+
+func _body(view: RaidBoardView, id: int) -> Vector2:
+	return view.stage.figures._states[id]["at"]
+
+
+## Plays until `is_it` holds; false when it never did.
+func _until(view: RaidBoardView, is_it: Callable) -> bool:
+	for k in 400:
+		simulate(view, 1, 0.02)
+		if is_it.call():
+			return true
+	return false
+
+
+func test_a_stampede_turns_from_the_light_and_all_of_them_run_down_the_street() -> void:
+	var view := _stampede(RaidBoardEvent.Length.FIRST)
+	watch_signals(view)
 	var part := _voice(view)
 	var order: Array[int] = []
-	var ran := {}
 	var named_at := INF
 	var roofs := false
 	var seen := 0
@@ -261,69 +278,92 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 		if view.stage.near() < 1.0 or view._goal < 1.0:
 			continue
 		for id: int in [5, 6, 7, 8, 9]:
-			var at: Vector2 = view.stage.figures._states[id]["at"]
-			assert_lt(_off_road(view, at), 2.0 if id == 6 else 9.0, "%d keeps its feet in the street" % id)
+			assert_lt(_off_road(view, _body(view, id)), view.look.road_half - (18.0 if id == 6 else 7.0), "%d keeps its feet in the street" % id)
 			if part._t == INF:
 				continue
 			if part._pack.has(id) and view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), id)) and not order.has(id):
 				order.append(id)
-			var gone := part.ran(id, part._t - part.turned())
 			if part._t < part.turned():
-				assert_eq(gone, 0.0, "nobody runs before the last has turned")
-			ran[id] = gone
+				assert_eq(part.ran(id, part._t - part.turned()), 0.0, "nobody runs before the light has hit all of them")
 		roofs = roofs or part._roofs == 1.0
 		if view.marks.named() and view.marks._word_wait <= 0.0 and named_at == INF:
 			named_at = part._t
 			assert_true(part.running(), "the name comes while they run")
+			assert_gt(named_at, part.falls_at(), "and one of them is down")
 	assert_true(roofs, "the roofs beside them are lit")
+	for id: int in part._pack:
+		assert_gt(part.ran(id, 9.0), 80.0, "all of them run, back where they came from")
 	simulate(view, 40, 0.05)
 	assert_eq(part._roofs, 0.0, "and dark on the map")
-	assert_lt(seen, 280)
+	assert_lt(seen, 330)
 	assert_eq(order.size(), 5)
 	assert_eq(order[0], 5, "from the block backwards")
-	for id: int in ran:
-		assert_gt(float(ran[id]), 80.0, "all of them run, back where they came from")
 	assert_lt(named_at, INF)
 
 
-func test_a_stampede_shows_the_jam_and_the_run_in_one_picture() -> void:
+## The picture before the name: what they run from and all of them, close together, and every one of them has its eyes on it.
+func test_before_its_name_a_stampede_has_the_lamps_in_the_faces_of_all_of_them() -> void:
 	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
-		var view := _view("stampede", 7)
-		view.event.force = length
-		view.show_frame(8)
+		var view := _stampede(length)
 		var part := _voice(view)
-		var jam := part.looks("maker", view.model.frames[8])
-		assert_eq(jam.size(), 1)
-		assert_almost_eq(jam[0].distance_to((view.model.corners[19] + view.model.corners[20]) * 0.5), 0.0, 0.1, "half way down the street that is shut")
-		var pressed := false
-		var room := Rect2(Vector2.ZERO, view.size)
-		for k in 300:
-			simulate(view, 1, 0.02)
+		var pressed := [false]
+		assert_true(_until(view, func() -> bool:
 			if part._t == INF and view.stage.near() >= 0.5 and view.stage.figures._states.has(5):
-				pressed = pressed or (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]) > 1.0
-			if part._t < INF and part._t > part.turned() + 1.0:
-				break
-		assert_true(pressed, "they shove at it before they hear the order")
-		assert_true(room.has_point(view.stage.pixel(jam[0])), "what held them is still in the picture")
-		for id: int in [5, 6, 7]:
-			assert_true(room.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d too" % id)
-			assert_eq(float(view.stage.figures._states[id]["run"]), 1.0, "%d runs" % id)
-		assert_gt(part.ran(7, part._t - part.turned()), 30.0, "away from it")
+				pressed[0] = pressed[0] or _body(view, 5).distance_to(view.marks.spots()[5]) > 1.0
+			return part._t < INF and part._t > part.turned() - 0.15))
+		assert_true(pressed[0], "they shove at it before they hear the order")
+		assert_gt(view.marks._word_wait, 0.0, "no name yet")
+		assert_eq(part._glare.flares, 1.0, "the lamps are full in their faces")
+		assert_gt(view.stage.figures.glow_at.w, 0.0, "and light them")
+		var block := part._block_way(RaidBoardRams.unit_of(view.marks.frame(), 5))
+		var room := Rect2(Vector2.ZERO, view.size)
+		var lamps := view.model.corners[20] + block * view.look.number(&"GLARE_FIRST")
+		assert_true(room.has_point(view.stage.pixel(lamps)), "what holds them is in the picture")
+		var nearest := INF
+		for id: int in [5, 6, 7, 8, 9]:
+			assert_true(room.has_point(view.stage.pixel(_body(view, id))), "%d too" % id)
+			nearest = minf(nearest, _body(view, id).distance_to(lamps))
+			var yaw: float = view.stage.figures._states[id]["yaw"]
+			assert_gt(Vector2(sin(yaw), cos(yaw)).dot(block), 0.5, "%d faces the light" % id)
+		assert_lt(nearest, view.look.body_high * view.look.low_bulk * 1.2, "they stand right before it")
 
 
-func test_the_loop_of_a_stampede_holds_the_end_of_the_jam_and_the_crowd() -> void:
-	var view := _view("stampede", 7)
-	view.event.force = RaidBoardEvent.Length.FIRST
-	view.show_frame(8)
-	for k in 300:
-		simulate(view, 1, 0.02)
-		if view.marks.named() and view.marks._named.visible and view._pan >= 1.0:
-			break
-	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
-	var from := view.model.corners[19]
-	assert_true(loop.has_point(view.stage.pixel(from.move_toward(view.model.corners[20], 30.0))), "the first cars of the jam")
-	for id: int in [5, 6, 7]:
-		assert_true(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d" % id)
+func test_the_name_and_the_loop_of_a_stampede_are_on_the_one_that_fell() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _stampede(length)
+		var part := _voice(view)
+		assert_true(_until(view, func() -> bool: return view.marks.named() and view.marks._named.visible and view._pan >= 1.0))
+		var room := Rect2(Vector2.ZERO, view.size)
+		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+		var first := RaidBoardRams.unit_of(view.marks.frame(), part._pack[0])
+		var lamps := view.model.corners[20] + part._block_way(first) * view.look.number(&"LOOP_TO")
+		assert_true(loop.has_point(view.stage.pixel(lamps)), "the lamps")
+		assert_true(loop.has_point(view.stage.pixel(_body(view, part._pack[0]))), "the one that lies in their light")
+		assert_true(room.encloses(loop), "whole in the picture")
+		assert_almost_eq(view.marks._named.get_rect().get_center().x, view.stage.pixel(part._lies()).x, view.marks._named.size.x * 0.5, "its name over it")
+		var fell := _body(view, part._pack[0])
+		simulate(view, 10, 0.02)
+		assert_almost_eq(_body(view, part._pack[0]).distance_to(fell), 0.0, 0.5, "it lies while the name is read")
+		assert_gt(part.ran(part._pack[4], part._t - part.turned()), 8.0, "the others are off")
+
+
+## The cars that turn their noses to the crowd stand where cars of the jam stood: those come back.
+func test_after_a_stampede_the_jam_has_all_its_cars_again() -> void:
+	for pressed: bool in [false, true]:
+		var view := _stampede(RaidBoardEvent.Length.FIRST)
+		var part := _voice(view)
+		assert_true(_until(view, func() -> bool: return part._glare != null and view.stage.near() >= 1.0))
+		var hidden: Array = part._glare._hidden.duplicate()
+		assert_gt(hidden.size(), 0)
+		for q: Array in hidden:
+			assert_eq((q[0] as MultiMesh).get_instance_custom_data(q[1]).a, 1.0, "gone while others stand there")
+		if pressed:
+			view.finish()
+			view._leave(0.2)
+		assert_true(_until(view, func() -> bool: return part._glare == null))
+		for q: Array in hidden:
+			assert_eq((q[0] as MultiMesh).get_instance_custom_data(q[1]), q[2], "back as it was")
+		assert_eq(view.stage.props.jam.glare.size(), 0)
 
 
 ## A look may be seen from another side; the next event is seen from where the camera always stands.
@@ -342,18 +382,6 @@ func test_the_camera_turns_for_a_stampede_and_only_for_that() -> void:
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01, "back over the map")
 	view._go_close(view.stage.area_round(PackedVector2Array([view.model.corners[19]]), 200.0, Vector2(0.5, 0.5)), false)
 	assert_eq(view.stage.stand, Vector2.ZERO)
-
-
-func test_the_camera_turns_so_that_they_run_across() -> void:
-	var look := RaidBoardLookData.new()
-	for k in 8:
-		var way := Vector2.RIGHT.rotated(k * PI * 0.25 + 0.1)
-		var most := {}
-		for side: int in [1, -1]:
-			var yaw := deg_to_rad(look.yaw_deg + look.low_turn + 34.0 * side)
-			most[side] = absf(way.dot(Vector2(sin(yaw), cos(yaw))))
-		var side := RaidBoardVoice.across(way, look)
-		assert_gt(maxf(most[side], 0.8), most[-side] - 0.2, "%d" % k)
 
 
 func test_who_runs_takes_longer_strides_bent_forward() -> void:
@@ -389,7 +417,7 @@ func test_the_step_after_takes_the_crowd_up_where_it_ran_to() -> void:
 				assert_lt((view.stage.figures._states[id]["at"] as Vector2).distance_to(was[id]), 30.0, "%s: %d is not thrown back" % [raid[0], id])
 
 
-func test_only_the_last_to_leave_stumbles_and_nobody_runs_backwards() -> void:
+func test_only_the_last_to_leave_falls_and_nobody_runs_backwards() -> void:
 	var view := _view("stampede", 7)
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.show_frame(8)
@@ -401,7 +429,7 @@ func test_only_the_last_to_leave_stumbles_and_nobody_runs_backwards() -> void:
 			var now := part.ran(part._pack[i], k * 0.03)
 			assert_true(now >= was - 0.01, "always on")
 			was = now
-	assert_lt(part.ran(part._pack[0], 1.05), part.ran(part._pack[1], 1.05) - 6.0, "he falls behind")
+	assert_lt(part.ran(part._pack[0], 1.4), part.ran(part._pack[1], 1.4) - 6.0, "it falls behind")
 
 
 func test_whom_they_meet_turns_at_the_touch() -> void:
@@ -715,7 +743,7 @@ func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
 			assert_true(view.stage.lamps.has(&"loose"))
 		if view.marks.named() and view.marks._word_wait <= 0.0:
 			named = minf(named, t)
-	assert_almost_eq(named, burst, 0.25, "under the name")
+	assert_between(named - burst, 0.2, 1.0, "they are off, one is down, then the name")
 	simulate(view, 80, 0.05)
 	assert_eq(view.stage.lamps.size(), 0, "and dark on the map")
 	assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
@@ -738,3 +766,46 @@ func test_a_squad_listens_and_turns_about_as_one() -> void:
 			if "LISTENS" in String(st["does"]) or st["kind"] != "TROOPER":
 				listened[id] = true
 	assert_eq(listened.size(), 3, "all of them have listened first")
+
+
+## Of those next to the sign it looks at the pair whose backs it sees best, and the sign does not stand where they march off to.
+func test_the_squad_shown_is_the_one_seen_from_behind() -> void:
+	for at: Array in [["found", 2], ["orders", 8], ["boomerang", 4], ["boomerang", 6]]:
+		var view := _view(at[0], 1)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		view.show_frame(at[1])
+		var voice := _voice(view)
+		var us := voice._squad()
+		assert_gt(us.size(), 0, str(at))
+		var turn := voice.behind()
+		assert_between(turn, -60.0, 60.0, str(at))
+		var plain := voice._shows_back(voice._way_of(us[0]), 0.0)
+		assert_gte(voice._shows_back(voice._way_of(us[0]), turn), minf(plain, cos(deg_to_rad(voice._n(&"BEHIND_ASIDE")))) - 0.001, "%s: the turn shows no less of them" % [at])
+		var way := voice._way_of(us[0])
+		var yaw := deg_to_rad(view.look.yaw_deg + view.look.low_turn + turn)
+		assert_gte(way.dot(Vector2(sin(yaw), cos(yaw))) * voice._sign_at(), 0.0, "%s: the sign is not in their way" % [at])
+		gut.p("%s: turn %d, backs %.2f (without the turn %.2f), %d shown" % [at, turn, voice._shows_back(way, turn), plain, us.size()])
+
+
+## The camera of FALSE ORDERS turns as far as it may (BEHIND_MOST) to the side from which more of their backs is seen, on the two next to the sign, and they look at the sign as they listen.
+func test_the_camera_turns_to_the_backs_of_a_squad() -> void:
+	var view := _view("found", 1)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(2)
+	var voice := _voice(view)
+	assert_eq(voice._squad().size(), 2)
+	assert_between(voice.behind(), -voice._n(&"BEHIND_MOST"), voice._n(&"BEHIND_MOST"))
+	var u: Dictionary = voice._squad()[0]
+	var way := (view.model.corners[int((u["way_back"] as Array)[0])] - view.model.corners[int(u["corner"])]).normalized()
+	var plain := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var before := way.dot(-Vector2(cos(plain), -sin(plain)))  # how much they would come at the camera without a turn
+	var listened := false
+	for i in 130:
+		simulate(view, 1, 0.02)
+		if voice._t < INF and view.stage.near() >= 0.999:
+			var eye := view.stage.figures.facing.z  # from the city to the camera
+			assert_lt(way.dot(Vector2(eye.x, eye.z).normalized()), minf(before - 0.4, 0.3), "they do not come at us")
+			listened = listened or "LISTENS" in String(view.stage.figures._states[int(u["id"])]["does"])
+	assert_true(listened)
+	simulate(view, 80, 0.05)
+	assert_eq(view.stage.stand if view.stage.near() > 0.0 else Vector2.ZERO, Vector2.ZERO)

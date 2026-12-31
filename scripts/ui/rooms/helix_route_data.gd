@@ -160,11 +160,6 @@ func is_gate(id: String) -> bool:
 	return not paired and int(rooms().get(id, {}).get("layer", 0)) == 1
 
 
-## Whether the street at the gate is near in the picture for who stands at `current` ("": before the gate).
-func is_low(current: String) -> bool:
-	return current == "" or height_of(float(rooms()[current]["layer"]) + 1.0) <= float(helix()["low"][0])
-
-
 ## Whether `id` is the boss's room.
 func is_crown(id: String) -> bool:
 	return int(rooms().get(id, {}).get("layer", 0)) == _last
