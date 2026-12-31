@@ -1,0 +1,87 @@
+extends "res://tools/raid_b/city_raid_by_hand.gd"
+## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
+## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1]
+##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
+
+var _game := BGame.new()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	BCityPage.forced = true
+	await get_tree().process_frame
+	_game.autosave = false
+	_game.session_log_on = false
+	_game.save_path = "user://game_raid_by_hand.json"
+	add_child(_game)
+	_game.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_pointer = Control.new()
+	_pointer.mouse_filter = MOUSE_FILTER_IGNORE
+	_pointer.z_index = 100
+	_pointer.draw.connect(_draw_pointer)
+	add_child(_pointer)
+	_campaign(_number("--seed=", 2), _number("--sites=", 3), _number("--raid=", 1))
+	await _until(func() -> bool: return _game.view is BCityPage)
+	var page := _game.view as BCityPage
+	await _until(func() -> bool: return page.sign_of(&"raid") != null and page.round.view.stands())
+	page.raid_done.connect(func() -> void: _home = true)
+	await _wait(2.0)
+	_say("a raid waits: Heat %d, ours %s" % [_game.gs.c.heat, page.facts.model.ours])
+	await _hit("DEFEND", _middle.bind(func() -> Control: return page.sign_of(&"raid")), page.holds)
+	await _until(func() -> bool: return page.raid.trip != null)
+	trip = page.raid.trip
+	_live = trip.live
+	_live.refused.connect(_on_refused)
+	var arrived := [false, false]
+	trip.ready_to_go.connect(func() -> void: arrived[0] = true)
+	trip.at_the_posts.connect(func() -> void: arrived[1] = true)
+	trip.over.connect(func(a: RaidBAftermath) -> void: _say("OVER: hq %d, lost %s, gone %s" % [a.stand.hq, a.lost, a.people]))
+	await _until(func() -> bool: return arrived[0] or trip.coming.hand.verb.is_visible_in_tree())
+	_say("their order is here")
+	await _hit("TO THE POSTS", _middle.bind(func() -> Control: return trip.coming.hand.verb), func() -> bool: return trip.board != null)
+	_view = trip.board
+	await _until(func() -> bool: return arrived[1])
+	_say("at the posts")
+	if OS.get_cmdline_user_args().has("--quick"):
+		await _by_itself()
+	else:
+		await _play()
+	await _home_again()
+	await _wait(3.0)
+	var c := _game.gs.c
+	_say("screen %s, HQ %d of %d, raids %d, crew %s" % [c.screen, c.hq_hp, c.hq_max, c.raid_b.raids if c.raid_b != null else -1, c.crew.map(func(o: BOperativeState) -> String: return o.cs)])
+	print("BY HAND DONE %.1f" % _t)
+	get_tree().quit()
+
+
+static func _number(name_: String, otherwise: int) -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(name_):
+			return a.trim_prefix(name_).to_int()
+	return otherwise
+
+
+## A campaign with `sites` places won by its own rules, and raid `raid` called by its Heat.
+func _campaign(seed_: int, sites: int, raid: int) -> void:
+	_game.gs = BCampaignSession.new_campaign(seed_)
+	var g := _game.gs
+	g.guided_first = false
+	for i in g.pick_n():
+		_game.apply_intent("op:%s" % g.c.cand[0].cls)
+	_game.apply_intent("start")
+	for i in sites:
+		var facts := BCityPage.facts_of(g)
+		_game.gs.move(facts.run_move(facts.model.places()[0], facts.model.at_hand()[0]))
+		g.claim_site(g.c.site(String(g.c.district["site"])), g.c.street)
+		g.to_city(true)
+	while g.c.crew.size() < 4 and not g.c.ops.is_empty():
+		var rest := Array(g.cr.op_classes).filter(func(k: String) -> bool: return not g.c.ops.has(k))
+		if rest.is_empty():
+			break
+		g.add_op(rest[0], g.roll_set(PackedStringArray([rest[0]]))[0])
+	for i in raid:
+		g.c.raid_q.clear()
+		g.heat_add(g.K.lv(g.cr.heat_mark_levers[i]) - g.c.heat)
+	g.maybe_raid()
+	_game.refresh()
