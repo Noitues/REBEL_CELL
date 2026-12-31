@@ -44,6 +44,8 @@ extends Resource
 @export var arc: float = 40.0
 ## The city is the player's again: this long after the last one is home.
 @export var ends_after: float = 0.1
+## From the campaign's second raid on all of it runs so many times as fast.
+@export var pace_again: float = 1.75
 ## Our pencil on the place: half the cross, the loop's radii.
 @export var cross: float = 24.0
 @export var loop: Vector2 = Vector2(44, 34)
@@ -58,6 +60,8 @@ func validate() -> PackedStringArray:
 			errors.append("Raid over: %s must end after it starts." % key)
 	if minf(minf(down, still), minf(back, near_wide)) <= 0.0:
 		errors.append("Raid over: down, still, back and near_wide must be above 0.")
+	if pace_again < 1.0:
+		errors.append("Raid over: a later raid must not take longer than the first (pace_again).")
 	if up < 0.0:
 		errors.append("Raid over: up must not be below 0.")
 	if light.y > dies.x or dies.y > down + still:

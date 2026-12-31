@@ -53,6 +53,8 @@ static func save(gs: BCampaignSession) -> Dictionary:
 	var d: Dictionary = _save0(gs)
 	if not gs.raid_left.is_empty():
 		d["raid_left"] = gs.raid_left.duplicate()  # an added key: a save without it begins the waiting raid at its beginning
+	if not gs.raid_seen.is_empty():
+		d["raid_seen"] = gs.raid_seen.duplicate()  # an added key: a save without it has seen nothing
 	if has_dev_input(gs.inputs):
 		d["dev"] = true  # JS1: a jump start's save; only a build with the dev gate on loads it
 	return d
@@ -187,6 +189,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		gs.ensure_signatures()
 	if d.get("raid_left") is Dictionary and gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		gs.raid_left = d["raid_left"]
+	if d.get("raid_seen") is Array:
+		gs.raid_seen.assign((d["raid_seen"] as Array).filter(func(x: Variant) -> bool: return x is String))
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 

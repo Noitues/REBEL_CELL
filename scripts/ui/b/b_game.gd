@@ -1295,6 +1295,10 @@ func _set_view(sc: Script) -> void:
 				gs.raid_left = left
 				if autosave:
 					save_game(true))
+			(view as BCityPage).raid_saw.connect(func(seen: Array[String]) -> void:
+				gs.raid_seen = seen
+				if autosave:
+					save_game(true))
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).round.sent.connect(_runner_goes)
