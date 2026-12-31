@@ -21568,3 +21568,12 @@ Open questions for the designer:
 - The choice looks a little lower (`world.decision_up` 25 m instead of 31), or none of the road would be seen.
 - No people in the run's street either (A-213): the figures before the shops (`world_people.gdshader`, `person_high`) and the "somebody" in lit windows are gone.
 - A street's windows are lit more often (`window_lit` 0.42 -> 0.55) and in real colours: most of a house in one of two ambers, now and then cyan, orange or pink; no grey-white rooms.
+
+## 2026-12-31 - The climb's square in the street's light (storyboard group "rooms", orchestrator's order: "both runs look like one city")
+- The houses of a street's near side go down only when the camera looks ACROSS it (`WorldLookData.bow_across`). At THE GENOME CORE it looks along its street,
+  and half the city behind the square was missing.
+- Near houses have the same living rooms behind their windows as the street's fronts (`wh_room`, `rooms_lit` 0.6): no people.
+- Eight lit stalls with neon boards on masts stand on the square (`HelixStalls`, `helix.stalls`), their light long on the wet ground
+  (`GenomeCore.set_stalls`; none by default, so the city view and their HQ's other pictures have none). Nobody stands at them.
+- Two old faults of the far city, seen from low down everywhere: a mass's own number wavered from pixel to pixel in perspective, so its windows and signs were
+  noise (now flat, as near houses had it), and Solace's cross on a roof was ten times too large and covered it whole.
