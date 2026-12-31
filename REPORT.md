@@ -1,5 +1,23 @@
 # Reports of the raid-clock helper, newest first
 
+## FINISHED for batch 31: `404d7bb76` (CRUSH, ROADBLOCK FOR GOOD, MUTINY, SPILL)
+The whole raid set ran on exactly this hash: **715 tests, none failing, 1 pending**. It holds your hub `3aed80c93` (batch 30, merged plainly, one conflict in `raid_board_look_data.gd`: your numbers for the streets in use, my typed list for the foam) and hold's `1ccac8503`, taken over as a single commit.
+
+- **CRUSH**: the container lies on the walker, no longer beside it; foam blown off the place; brown dust back; ring round all of it. Still open: a few lumps of dust lie on the container's lower edge in 01b, and there is no hard flash at the contact in 01a (the flash comes as it lands, just after that still).
+- **ROADBLOCK FOR GOOD**: near end of the container in the frame, the truck's roof light goes dark at the hit, larger dust behind, the robot at the left a band darker.
+- **MUTINY**: no black disc, brightest star at the wound, no dust lumps, no sign or lamp post before the walker (one post stands free at the left in 09a), one warm light joins both, ring round both.
+- **SPILL**: warm lamps on the breaking stall, those that come down go out; the wet is now long broken streaks with soft ends (it was my own mesh, not world's shader); ring round front wheel, cloth and post. Still open: **no lit shop front in the picture**, and SPILL before a plain roadblock is not filmed.
+
+Hooks: gunfire (a star where a shot strikes), props (a corner's signs unseen), figures (a unit darker), marks and part (`keeps_clear`: no lamp post there), boxes, wreck, parts.
+
+## 07 MARKET DAY and 05 BLIND PANIC are built (WIP, not in the hash above)
+- **MARKET DAY**: a cart's cable of bulbs is wound round the leg and tight (left); the cart has pulled the leg from under it, the cable still fast and taut (right). Two carts, no thrown goods, the old traffic light goes as the cart rolls over it.
+- **BLIND PANIC**: two machines in the dark, one short shot into the other's back (left); it bows round the hit, arms up, and the shooter's torch falls on it (right). The others' torches are out, a dead street lamp hangs behind them. The old collision of two is gone, so its test is replaced by one for the shot. A lit skylight of a house still shows at the lower edge.
+
+`test_raid_voice` 35 of 35 (before the shot was moved 0.03 s earlier). `test_raid_above` had 1 of 27 failing (the new look "caught" was not on the list of looks); it is on the list now, **not run again yet**. The whole raid set has not run on these two.
+
+All stills: `films/round5/after/` 01, 02, 04, 08, 09, 11, filmed anew after the merge. **For hold**: the way through the foam works in CRUSH, bare road with torn pale edges. Next: 03 WIPEOUT.
+
 ## 04 SPILL is built (WIP, 7b4e90286)
 Left still: the front wheel is in the post of the stall, the post is bent and breaking, no gap between them. Right still: the bike lies on its side, the striped cloth lies on its nose, the next post sticks through the cloth. The camera now stands beside the road (it turns for this combo), so nothing is before the contact. The long plate and the lying post are out.
 The stall that breaks is `RaidBoardBrokenStall`; it stands in for the stall of the MARKET only while the camera is there. Before a plain roadblock the bike strikes and falls without a cloth (not filmed yet). `test_raid_blast` 27 of 27 alone. The whole raid set has not run yet. Stills: `films/round5/after/04a, 04b`. Next: 07 MARKET DAY.
