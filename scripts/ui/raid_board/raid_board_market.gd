@@ -41,6 +41,7 @@ var _piles: Array[int] = []  # corners with cars of ours
 var _mesh: ArrayMesh
 var _cloth: ArrayMesh
 var _stuck := -1  # who stands nearest to the stall
+var _hides := -1  # the corner whose signs are not seen
 var _slams := INF  # when the strings snap tight round it
 var _slammed := false
 var _bazaar: RaidBoardBazaar  # what springs open round it
@@ -216,6 +217,8 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 
 ## "ahead": the stall and who is stuck nearest to it, or will be.
 func points(what: String) -> PackedVector2Array:
+	if what == "caught" and _bazaar != null:
+		return _held_by()
 	if what != "ahead" or _t == INF and of(view.marks.coming()).is_empty():
 		return PackedVector2Array()
 	if _t == INF:
@@ -236,9 +239,16 @@ func _both() -> PackedVector2Array:
 		spot - right * tall * 0.4, spot + right * tall * 0.4, spot - near * tall * 1.1 * behind])
 
 
+## Who is caught, whole, and the cart that pulls.
+func _held_by() -> PackedVector2Array:
+	var near := Vector2(view.stage.figures.facing.z.x, view.stage.figures.facing.z.z).normalized()
+	var up := view.look.body_high * view.look.low_bulk / tan(deg_to_rad(view.look.low_pitch))
+	return PackedVector2Array([_spot(), _spot() - near * up * _n(&"LOOP_HEAD"), _bazaar.puller() + _bazaar.sides[0] * _n(&"LOOP_CART")])
+
+
 ## They stand aslant in the picture, and so does the line round them.
 func loop_leans() -> bool:
-	return _stuck >= 0 and _t < INF
+	return _stuck >= 0 and _t < INF and _bazaar == null
 
 
 ## The name is on who is caught, not on the stall.
@@ -264,6 +274,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	if e < 0:
 		return
 	_us = c["us"]
+	_hides = n
 	_stall = view.model.middle(e)[0]
 	var area: Array[int] = [n]
 	for key: String in ["jams", "foams"]:
@@ -318,7 +329,7 @@ func _find_stuck(now: Dictionary) -> void:
 			_stuck = id
 
 
-## The stands and strings that will close round it, folded away yet.
+## The carts and strings that will come for it, folded away yet.
 func _raise() -> void:
 	if _stuck < 0:
 		return
@@ -327,9 +338,10 @@ func _raise() -> void:
 	_bazaar.raise(view.look, view.marks.spots()[_stuck], _stall, view.look.body_high * view.stage.figures.bulk, Vector2(facing.x.x, facing.x.z).normalized(), Vector2(facing.z.x, facing.z.z).normalized())
 	view.stage.add_to_city(_bazaar)
 	_slams = _starts + _bazaar.snaps()
+	_loop = _held_by()
 
 
-## Who stands nearest marches up the road before the trap goes off, in sight of the dark stall; then the market closes round it.
+## Who stands nearest marches up the road before the trap goes off, in sight of the dark stall; then the market has it.
 func stands(units: Dictionary, delta: float) -> void:
 	if Settings.reduce_motion or not view.at_event():
 		return
@@ -373,36 +385,29 @@ func _marches(q: Dictionary) -> void:
 	q["pose"] = UPRIGHT.merged({"gun": Vector3(0.35, 0.0, 0.0), "head": Vector3(0.0, sin(_comes * 5.0) * 0.6, 0.0)}, true)
 
 
-## It throws its arm before its eyes as the strings come, turns to each stand that springs open and is bumped off by it to the next, its rifle up; then
-## the strings pull it to the stall by the chest, and it strains against them.
+## It turns to the cart that rolls at it, its rifle up; the cable winds itself round its leg and is tight; then the leg is pulled from under it and it is
+## down on a knee, its body the other way.
 func _struggles(q: Dictionary) -> void:
 	var since := _t - _starts
-	var spot: Vector2 = q["at"]
-	var to := (_stall - spot).normalized()
-	var by := Vector2.ZERO
-	var jolt := 0.0
-	for i in _bazaar.sides.size():
-		var since_it := since - _bazaar.opens(i)
-		if since_it < 0.0:
-			break
-		to = _bazaar.sides[i]
-		jolt = (1.0 - exp(-since_it * 22.0)) * exp(-since_it * 4.5)
-		by -= to * _n(&"STAND_BUMPS") * jolt
-	var after := _t - _slams
-	var hit := 1.0 - exp(-maxf(0.0, after) * 16.0)
-	var pull := (_stall - spot).normalized()
-	by += pull * _n(&"SNAP_SHOVES") * hit * lerpf(0.55, 1.0, exp(-maxf(0.0, after) * 3.0))
-	var strains := hit * sin(after * 9.0) * exp(-maxf(0.0, after) * 0.8)
-	var sees := smoothstep(0.0, 0.15, since) * (1.0 - smoothstep(0.35, 0.6, since))
-	var up := smoothstep(0.4, 0.65, since) * (1.0 - hit)
-	q["at"] = spot + by
-	q["look"] = to if after < 0.0 else Vector2(view.stage.figures.facing.z.x, view.stage.figures.facing.z.z).normalized()  # we see what it is tied by
+	var right := view.stage.figures.facing.x
+	var pull := _bazaar.puller() - (q["at"] as Vector2)
+	var side := signf(Vector2(right.x, right.z).dot(pull))
+	var tight := smoothstep(-0.05, 0.05, _t - _slams)
+	var down := _bazaar.pulled(since)
+	var sees := smoothstep(0.0, 0.15, since) * (1.0 - tight)
+	q["at"] = (q["at"] as Vector2) + pull.normalized() * _n(&"YANK_SHOVES") * down
+	q["look"] = Vector2(view.stage.figures.facing.z.x, view.stage.figures.facing.z.z).normalized()  # we see what it is tied by
 	q["aims"] = true
-	q["white"] = after >= 0.0 and after < view.look.hit_hold
-	q["pose"] = UPRIGHT.merged({"shield": maxf(sees, 0.5 * hit), "gun": Vector3(-0.55 * up + 0.5 * hit, 0.0, 0.0), "head": Vector3(-0.25 * hit, 0.5 * sin(since * 11.0) * up, 0.0),
-		"whole": Vector3(-0.12 * hit, 0.0, 0.2 * jolt * (1.0 if to.x > 0.0 else -1.0) + 0.09 * strains), "turn": Vector3(-0.2 * jolt - 0.2 * hit, 0.22 * strains, 0.0),
-		"hip": Vector3(0.0, -0.08 * jolt - 0.07 * hit, 0.0), "lead": Vector3(0.05, 0.06, 0.16) * jolt, "rear": Vector3(0.08, 0.0, -0.14) * hit}, true)
-	_bazaar.follows(spot + by)
+	var yanked := since - _bazaar.yanks()
+	q["white"] = yanked >= 0.0 and yanked < view.look.hit_hold
+	var tied := Vector3(_n(&"LEG_OUT") * down + 0.05 * tight, 0.04 * down, 0.12 * down)
+	var other := Vector3(0.02, 0.0, -_n(&"LEG_BACK") * down)
+	var leads := int(view.stage.figures._states[_stuck]["lead"]) == int(side > 0.0) if view.stage.figures._states.has(_stuck) else true
+	var strains := down * sin(yanked * 9.0) * exp(-maxf(0.0, yanked) * 1.5)
+	q["pose"] = UPRIGHT.merged({"gun": Vector3(-0.45 * sees - 0.3 * tight, 0.0, 0.0), "head": Vector3(0.35 * tight * (1.0 - down) - 0.2 * down, 0.5 * side * sees + 0.45 * side * tight, 0.0),
+		"turn": Vector3(0.12 * tight, 0.0, side * (_n(&"KNEE_TIPS") * down + 0.06 * strains) - side * 0.08 * tight * (1.0 - down)), "hip": Vector3(side * 0.08 * down, -_n(&"KNEE_LOW") * down - 0.03 * tight, 0.0),
+		"stands": tight, "lead": tied if leads else other, "rear": other if leads else tied}, true)
+	_bazaar.ties(view.stage.figures.ankle(_stuck, int(side > 0.0)))
 
 
 ## The stall is dark and shut until its strings set off; then its cloth springs open.
@@ -603,7 +608,7 @@ func _light() -> void:
 func facts() -> Dictionary:
 	if _t >= FULL or _corners.is_empty():
 		return {}
-	return {"settled": (_slams if _bazaar != null else _lights_there() + _n(&"LIGHTS_REST")) - _t}
+	return {"settled": (_starts + _bazaar.yanks() if _bazaar != null else _lights_there() + _n(&"LIGHTS_REST")) - _t}
 
 
 ## When the lights have reached the last of them.
@@ -653,6 +658,8 @@ func _play(delta: float) -> void:
 		_dims += delta
 	var gone := clampf(_dims / _n(&"BAZAAR_GOES"), 0.0, 1.0)
 	var since := _t - _starts
+	if since >= _bazaar.opens(0) and view.stage.near() > 0.3:  # the cart rolls over the old light, that would stand before it
+		view.stage.props.unseen = _hides
 	_bazaar.play(since if view.stage.near() > 0.3 else 0.0, gone)
 	var spot: Vector2 = view.marks.spots()[_stuck]
 	for i in _bazaar.sides.size():
@@ -667,7 +674,12 @@ func _play(delta: float) -> void:
 	if _t >= _slams and not _slammed:
 		_slammed = true
 		view.stage.strike(spot, _n(&"SNAP_REACH"), Palette.CELL_PINK, _n(&"SNAP_LIGHT"))
-		view.stage.props.debris.sparks(there + Vector3.UP * view.look.body_high * view.stage.figures.bulk * view.look.metre * 0.5, FLUNG * 2, Vector3.ZERO)
+	if since >= _bazaar.yanks() and since - delta < _bazaar.yanks():
+		var leg := view.stage.figures.ankle(_stuck, int(Vector2(facing.x.x, facing.x.z).dot(_bazaar.puller() - spot) > 0.0))
+		var way := _bazaar.puller() - spot
+		view.stage.props.debris.flash(leg, 0.7, view.look.impact)
+		view.stage.props.debris.sparks(leg, FLUNG, Vector3(way.x, 0.0, way.y), 0.7)
+		view.stage.figures.hit(_stuck, leg, Vector3(way.x, 0.0, way.y), 0.45, false)
 
 
 ## All of it has happened: the lights are at the ends of their streets, the cars stand.
@@ -689,5 +701,6 @@ func _end_bazaar() -> void:
 	if _bazaar != null:
 		_bazaar.queue_free()
 		view.stage.figures.glow_at = Vector4.ZERO
+		view.stage.props.unseen = -1
 	_bazaar = null
 	view.stage.lamps.erase(&"bazaar")
