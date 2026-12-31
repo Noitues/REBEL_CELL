@@ -11,6 +11,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // How a run ends: whose lights burn in one house (hp_box empty = the shader as before).
 #include "res://shaders/city/house_power.gdshaderinc"
 // The id pass (PIPELINE_SPEC 12.0) draws the flat `id_color` (R = class 5, G = room index, B = layer, bytes / 255).
+uniform float still = 1.0; // how light the picture is behind a page or a fight, as a share of the screen's own tones
+uniform float hero_k = 0.52; // how bright the one lit thing of a room is
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
@@ -27,6 +29,7 @@ uniform float door_open = 0.0;
 uniform vec3 store_light : source_color = vec3(1.0, 0.72, 0.36);
 uniform float store_gain = 1.0;
 uniform float store_depth = 0.45;
+uniform int wall_of = 0; // what its side walls are, see `other_wall`; 0 = steel plates as everywhere
 uniform int store_fill = 0; // what is kept in it, see `shelves`
 uniform sampler2D crest : source_color, filter_linear_mipmap, repeat_disable;
 uniform float crest_k = 0.0;
@@ -241,6 +244,49 @@ vec3 store(vec2 uv, vec3 ray, vec2 size, float half_w, float deep, float px) {
 	return c * store_gain;
 }
 
+// The one other large surface of a room, on its side walls: 1 tiles, 2 ice, 3 brick, 4 cables, 5 slats. `lit` = the wall's colour in its light.
+vec3 other_wall(vec2 uv, vec2 size, vec3 lit, float px, float fine) {
+	float l = rcl_luma(lit);
+	if (wall_of == 1) { // small tiles, some broken out
+		vec2 g = uv / 0.27, id = floor(g), q = fract(g);
+		float h = rcl_hash12(id + 3.0);
+		vec3 c = mix(lit, vec3(l), 0.35) * (h > 0.90 ? 0.4 : 1.25 + 0.6 * h) * (q.x + q.y > 1.25 ? 1.22 : 1.0);
+		c *= 1.0 - 0.4 * step(0.64, rcl_vnoise2(vec2(uv.x * 5.0, uv.y * 0.8)));
+		return mix(c, ink, max(line(min(q.x, 1.0 - q.x) * 0.27, 0.008, px), line(min(q.y, 1.0 - q.y) * 0.27, 0.008, px)));
+	}
+	if (wall_of == 2) { // ice over everything, in planes, and it hangs from the ceiling
+		vec2 g = vec2(uv.x + uv.y * 0.35, uv.y - uv.x * 0.22) / vec2(0.85, 0.62), id = floor(g), q = fract(g);
+		float half_of = step(q.x, q.y), h = rcl_hash12(id + half_of * 17.0);
+		float tone = h < 0.25 ? 0.6 : (h < 0.55 ? 1.0 : (h < 0.85 ? 1.5 : 2.2));
+		vec3 c = mix(lit, vec3(0.62, 0.92, 1.0) * l * 1.3, 0.75) * tone;
+		float crack_at = min(abs(q.x - q.y) * 0.5, min(min(q.x, 1.0 - q.x) * 0.85, min(q.y, 1.0 - q.y) * 0.62));
+		c = mix(c, vec3(0.70, 0.95, 1.0) * l * 2.6, line(crack_at, 0.007, px));
+		float t = uv.x * 2.6, tooth = 1.0 - abs(fract(t) * 2.0 - 1.0), hang = size.y * (0.05 + 0.26 * rcl_hash12(vec2(floor(t), 8.0)) * tooth);
+		float over = size.y - uv.y - hang;
+		c = over < 0.0 ? vec3(0.75, 0.97, 1.0) * (0.06 + l * 2.6) * (fract(t) < 0.5 ? 1.0 : 0.6) : c;
+		return mix(c, ink, line(over, 0.012, px));
+	}
+	if (wall_of == 3) { // old brick
+		float row = floor(uv.y / 0.17);
+		vec2 g = vec2(uv.x / 0.40 + 0.5 * mod(row, 2.0), uv.y / 0.17), id = floor(g), q = fract(g);
+		float h = rcl_hash12(id + 9.0);
+		vec3 c = vec3(1.55, 0.80, 0.50) * l * (0.65 + 0.9 * h) * (q.y > 0.8 ? 1.3 : 1.0) * (h > 0.94 ? 0.3 : 1.0);
+		return mix(c, ink * 1.5, max(line(min(q.x, 1.0 - q.x) * 0.40, 0.011, px), line(min(q.y, 1.0 - q.y) * 0.17, 0.011, px)));
+	}
+	if (wall_of == 4) { // cables from floor to ceiling, tied in bundles
+		float x = uv.x + 0.05 * sin(uv.y * 1.9 + floor(uv.x / 0.6) * 2.3), id = floor(x / 0.12), q = fract(x / 0.12), bundle = floor(x / 0.6);
+		float h = rcl_hash12(vec2(id, 4.0));
+		vec3 c = (h > 0.80 ? mix(lit, key_col * l * 2.0, 0.8) : lit * (0.6 + 0.9 * h)) * (q < 0.22 ? 0.8 : (q < 0.52 ? 1.9 : (q < 0.8 ? 1.0 : 0.5)));
+		c = mix(c, ink, line(min(q, 1.0 - q) * 0.12, 0.009, px));
+		float tie = abs(fract(uv.y / 0.95 + rcl_hash12(vec2(bundle, 7.0))) - 0.5) * 0.95;
+		return tie < 0.035 ? lit * (tie < 0.012 ? 2.6 : 1.5) : mix(c, ink, line(tie - 0.035, 0.010, px));
+	}
+	float s = fract(uv.y / 0.24); // slats
+	vec3 c = lit * (s > 0.76 ? 1.9 : (s > 0.3 ? 1.05 : 0.45));
+	c = mix(c, ink, line(min(s, 1.0 - s) * 0.24, 0.010, px));
+	return mix(c, ink, line(abs(fract(uv.x / 1.3) - 0.5) * 1.3, 0.022, px));
+}
+
 // What is seen through the back wall at `at` (from its middle, BU) by an eye at `eye` (from the same point): alpha 0 = the wall itself.
 vec4 through_wall(vec2 at, vec3 eye, float px) {
 	vec2 mid = (gate.xy + gate.zw) * 0.5;
@@ -412,6 +458,9 @@ void fragment() {
 			float len = step(abs(fract(along) - 0.5), 0.12 + 0.34 * rcl_hash12(vec2(row, 9.0)));
 			c += lit * 0.75 * has * len * line(at / 2.3, 0.0022, px) * fine;
 		}
+		if (surf == 3 && wall_of > 0) {
+			c = other_wall(uv, size, lit, px, fine);
+		}
 		if (surf == 1) {
 			// The wet floor: the bright wall stands in it, broken by the tiles.
 			float wet = step(0.45, rcl_vnoise2(vec2(uv.x * 2.2, uv.y * 5.0)));
@@ -422,9 +471,10 @@ void fragment() {
 			float hx = size.x * 0.46 - (locked ? 0.0 : door_open) * size.x;
 			if (door == 1) {
 				// Two leaves: the seam, a warning edge on both sides of it, a bar to pull on each.
-				float band = step(abs(mid), 0.15) * step(0.025, abs(mid));
+				float band = step(abs(mid), on_leaf ? 0.20 : 0.15) * step(0.025, abs(mid));
 				float strip = step(0.5, fract((uv.y + abs(mid)) * 3.2));
-				c = mix(c, mix(ink * 2.0, vec3(0.95, 0.62, 0.05) * (0.35 + rcl_luma(lit)), strip), band * 0.85);
+				vec3 warn = vec3(0.95, 0.62, 0.05) * (on_leaf ? (0.55 + rcl_luma(lit)) / max(tint, vec3(0.4)) : vec3(0.35 + rcl_luma(lit)));
+				c = mix(c, mix(ink * 2.0, warn, strip), band * (on_leaf ? 1.0 : 0.85));
 				c = mix(c, ink, line(mid, 0.016, px));
 				// Light from the store stands in the seam and at the foot of the shut door.
 				float leak = max(line(mid, 0.004, px * 0.7), line(uv.y - 0.012, 0.006, px * 0.7) * step(abs(mid), hx));
@@ -560,6 +610,8 @@ void fragment() {
 			c *= 1.0 - ink_of.a;
 		}
 	}
+	bool hero = surf == 5 && face.w > 11.5; // the one lit thing of the room: `RoomStory.HERO`
+	vec3 own = c;
 	if (lamp_k > 0.0 && !in_store) {
 		float near = lamp_k * (1.0 - smoothstep(lamp_far.x, lamp_far.y, length(CAMERA_POSITION_WORLD - v_w) / v_bu));
 		vec3 to = v_l - lamp_at;
@@ -593,11 +645,12 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	c *= energy * tint * given;
+	float rests = pow(still, 2.2);
+	c = hero ? own * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : c * energy * tint * given * rests;
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
 		float band = d < 0.34 ? 1.0 : (d < 0.62 ? 0.55 : (d < 1.0 ? 0.24 : 0.07));
-		c += key_col * energy * (1.0 - walked_k * 0.7) * band * ((0.05 + rcl_luma(c)) * key.x + rim * key.y);
+		c += rests * key_col * energy * (1.0 - walked_k * 0.7) * band * ((0.05 + rcl_luma(c)) * key.x + rim * key.y);
 	}
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);

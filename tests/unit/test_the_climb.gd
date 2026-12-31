@@ -447,3 +447,45 @@ func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> v
 	assert_true(move.lock.on_glass, "it still fades with the page")
 	move._state(move._seconds())
 	assert_false(move.lock.on_glass, "a tank before the wall stands before the wheel")
+
+
+func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall() -> void:
+	for of: Array in [["router", false, 1], ["router", false, 2], ["router", false, 3], ["router", false, 4], ["router", true, 1], ["server_rack", false, 1]]:
+		var what := RoomWhat.of(of[0], of[1], of[2], 0)
+		var wall := Vector2(3.66, 3.56)
+		var hall := _lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, wall, 2.6, Color.WHITE))
+		var window := _lit_box(func(kit: LockKit) -> void: RoomStory.show_in_window(kit, what, wall, 2.6, Color.WHITE))
+		assert_eq(hall[1], window[1], "%s: the same faces" % what.what)
+		assert_gt(int(hall[1]), 0)
+		var there: Rect2 = hall[0]
+		var side := -1.0 if what.layout == 1 else 1.0
+		assert_gt(there.get_center().x * side, wall.x * 0.25, "beside the ring")
+		assert_gt((window[0] as Rect2).get_center().x * side, 0.0, "on the same side of the window")
+		assert_between(there.size.y, wall.y * 0.2, wall.y * 0.36, "under the icons and over SEND IT")
+
+
+## [the box, how many corners] of what shines of the lit thing.
+func _lit_box(build: Callable) -> Array:
+	var kit := LockKit.new()
+	build.call(kit)
+	var a := kit.commit().surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var marks: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var out := Rect2()
+	var n := 0
+	for i in at.size():
+		if marks[i * 4 + 3] == RoomStory.HERO:
+			out = Rect2(at[i].x, at[i].y, 0.0, 0.0) if n == 0 else out.expand(Vector2(at[i].x, at[i].y))
+			n += 1
+	return [out, n]
+
+
+func test_behind_a_fight_the_hall_goes_dark_by_itself_and_not_the_whole_picture() -> void:
+	var view := await _stand_after(2)
+	var id := String((view.run_state()["options"] as Array)[0])
+	view.ground().open_hall(id)
+	view.stand_in_light(0.6)
+	assert_eq(view.modulate, Color.WHITE)
+	assert_almost_eq(float(view.room_now().hall.material_override.get_shader_parameter(&"still")), 0.6, 0.001)
+	assert_almost_eq(view.light_now(), 0.6, 0.001)
+	view.stand_in_light(1.0)

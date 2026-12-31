@@ -149,7 +149,8 @@ func _tell() -> void:
 	_story.position = _wall + Vector3.DOWN * size.y * 0.5
 	add_child(_story)
 	_story.set_instance_shader_parameter(&"seat", _story.position)
-	var side := -1.0 if (what.layout == 1) != (what.what == RoomWhat.CAGE) else 1.0
+	_mat.set_shader_parameter(&"wall_of", RoomWhat.WALLS[what.what])
+	var side := -1.0 if what.layout == 1 else 1.0
 	var at: Array = told["key_at"]  # shares of the wall: out from its middle, up; BU off it
 	_mat.set_shader_parameter(&"key_at", _wall + Vector3(side * float(at[0]) * size.x, float(at[1]) * size.y, float(at[2])))
 	_mat.set_shader_parameter(&"key_col", what.key)
@@ -343,6 +344,11 @@ func is_elite() -> bool:
 func wall_corners() -> PackedVector3Array:
 	var h := Vector2(float(look["wide"]), float(look["high"])) * 0.5
 	return global_transform * PackedVector3Array([_wall + Vector3(-h.x, -h.y, 0), _wall + Vector3(h.x, -h.y, 0), _wall + Vector3(h.x, h.y, 0), _wall + Vector3(-h.x, h.y, 0)])
+
+
+## The room stands behind a page or a fight that needs `level` of its light (1: all of it).
+func set_still(level: float) -> void:
+	_mat.set_shader_parameter(&"still", level)
 
 
 ## The hall's light: `level` of its own (its page dims it), `drain` of its colour out.

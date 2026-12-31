@@ -467,7 +467,7 @@ func press_escape() -> int:
 func passage_begin(room: String, way_in: bool, stand: Dictionary = {}) -> void:
 	passage_active = true
 	if way_in:
-		modulate = Palette.NO_TINT
+		stand_in_light(1.0)
 	_pass_room = room
 	_pass_in = way_in
 	rig.keep_clear(room)
@@ -641,6 +641,16 @@ func complete_motion() -> void:
 		_show_won(1.0)
 
 
+## How light the picture is behind a page or a fight (1: as it is).
+func stand_in_light(level: float) -> void:
+	modulate = Color(level, level, level)
+
+
+## That, as it is now.
+func light_now() -> float:
+	return modulate.r
+
+
 ## The room at share `u` of being won.
 func _show_won(u: float) -> void:
 	var look: Dictionary = _cfg().passages["common"]["won"]
@@ -648,7 +658,7 @@ func _show_won(u: float) -> void:
 	var k := 0.0 if u < float(steps[0]) else (0.5 if u < float(steps[1]) else 1.0)
 	rig.set_room_walked(_stood_in, float(_cfg().rooms["walked_k"]) * k)
 	var level := lerpf(float(_cfg().passages["in_fight"]["still_level"]), float(look["level"]), k)
-	modulate = Color(level, level, level)
+	stand_in_light(level)
 	passage_pool(1.0 - k)
 	var open: Array = look["door"]
 	rig.set_room_door(_stood_in, smoothstep(0.0, 1.0, clampf(inverse_lerp(float(open[0]), float(open[1]), u), 0.0, 1.0)))
@@ -724,7 +734,7 @@ func passage_end_street() -> void:
 	rig.set_near_cut(0.0)
 	rig.keep_clear("")
 	passage_pool(0.0)
-	modulate = Palette.NO_TINT
+	stand_in_light(1.0)
 	for id: String in rig.room_ids():
 		rig.set_room_props(id, 1.0)
 	if _hit != null:
@@ -763,7 +773,7 @@ func stand_behind(level: float) -> void:
 		_hit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _toggle_box != null:
 		_toggle_box.visible = false
-	modulate = Color(level, level, level)
+	stand_in_light(level)
 
 
 ## The street as a picture (the run's end stands on it): no toggle, no presses on rooms.
