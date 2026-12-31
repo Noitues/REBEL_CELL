@@ -1,5 +1,34 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: THE WHOLE GAME AS ONE SHEET, `claude/helper-panels` at 8d37ac033
+Your hub 814cab38e is merged in (batch 27 was not on it yet). Pictures of today: `films/critics_game_sheet_1.jpg`, `films/critics_game_sheet_2.jpg`. **These are a trial, not for the critics:** the real ones come when you tell me 27 is out.
+
+**One command:** `source tools/cloud/setup.sh; python3 tools/whole_game/whole_game.py --out <dir>`. It plays the joined game in five chapters and writes `critics_game_01.jpg` to `_26.jpg` at 1920x1080 and both sheets. 26 rather than 18: your list, plus options, what a run brought, and `/root`'s own page. The whole of it took 18 minutes here, about 42 s a picture, two chapters at a time. `--only raid` takes one chapter again and keeps the others.
+A picture that does not come is named, leaves a gap in the numbers, and the exit code is 1.
+
+- What you see is played by the rules, except: the campaign with four people (crew, HQ, raid) is set up by dev moves, the shop, stash and way out are entered directly, and the fights on the way to the campaign's file are the bot's. The fight itself is won by its rules, in turn 3.
+- **One bug found and mended, in the shared kit** (`sticker_fx.gd`, `_refresh`): a hand card that is picked was lifted before it was in the tree, which is a script error each time a card is picked with a real window. Headless never saw it, because there nothing is drawn. With a test. Fight should know.
+- **A red test of mine from 3067e4b2b, mended:** without `BTalentsScreen`, `test_tools2_move_coverage` no longer found the talent move, which the CREW page still sends. My check of that commit had not picked this test. **If 27 closes with 3067e4b2b alone, that one test is red**: take this hash, or the commit "Move coverage finds the talent move" by itself. While there: the old raid's `dock` move is not in the testers' list; I left it, it is not mine.
+- Checked against 814cab38e: parse and rules clean; 680 selected tests, 1 failing (the one above), 2 pending; after mending it that script was run alone and passes. The full suite was not run.
+
+**What looks wrong to my own eye, worst first** (numbers are the pictures')
+1. **26, the campaign's file is not the one the end group made.** The game still opens the port's THREAT ASSESSMENT: grey desk, no city, words on top of each other (tiers over CELL, "containment office" over the initials, "security ops" under the signature), a cut-off sheet of people, an old photo of the old city. The last picture of the game is its weakest.
+2. **01, the title stands over the old violet city**, blurred, with the old Core in a green field. The next picture with a city is another city. The neon sign, the cyan window and the radio line belong to neither city nor notebook.
+3. **Three different top bars.** Cyan neon with boxes (03, 06, 07, 11 to 15, 26), the bare Heat line (04, 16, 22), evidence (23 to 25); the fight has none. The cyan one is the port's, lies over half the pictures, and in 14 cuts through the Heat line of the city behind it. This costs the most cohesion for the least work.
+4. **12, the shop** is a neon page of the port: violet pegboard, cyan terminal, a third of the picture an empty desk. No room of ours looks like that.
+5. **15, what the run brought:** words overlap (post-its over SUSPECTED CONSPIRATORS, 10 CR on NEW), "CR" where the rule is a red "$", the left sheet half empty, and the place is called THE SITE.
+6. **The same person has two faces.** Ozzy has a mohawk and a beige photo in the city, the raid and on the way out (04, 14, 16, 22), and is bald on violet in CREW and the first pick (03, 17, 18).
+7. **13, the stash** hangs over a blurred street instead of standing in its room. 11, the reward, does the same over a blurred room.
+8. **04 and 16, the city from high up** is an even speckle: no quarter, no main road tells itself apart, and the eye finds only the yellow signs. In 16 "$46" floats beside MOVE IN as if it were its price.
+9. **07, the overview:** the row of rooms takes a fifth of the height, sky and roofs the rest. DECISION and OVERVIEW lie on shop windows in 06 and can hardly be read.
+10. **09, the fight:** dark smudges behind some numbers on painted wedges look like dirt; the key at the top right and the small labels are too small to read at 1080p.
+11. **10, VICTORY** covers the wheel that was won, and CONTINUE lies on its numbers.
+12. **23, planning:** many thin cyan streets of equal weight; the crew list at the lower left is a terminal, not paper.
+13. **Mine:** 17 has two empty frames and nothing in the lower third, 21 much empty paper, 18 says CARRIES and WEAPONS on two post-its of different kinds. In 20 the right page is mostly empty. I can take these next.
+14. 03: the implant's post-it covers its name, START floats. Both are mended already (34f3a2ab9 and 3067e4b2b) and this picture is from before the merge.
+
+The strongest: 05, 24, 14, 19. If the critics see the game in this order, 01 and 26 are the first and the last thing they see; I would mend those two and the top bar before the next round.
+
 ## 2026-12-31, finished, for batch 27: talents in pencil, START, the talents screen gone, `claude/helper-panels` at 3067e4b2b
 On top of 0bd91fa41, with answer's 2e412dd9f. Picture: `films/talents_in_pencil_and_start.jpg`.
 Checked: 8fad16142 against 0bd91fa41, 473 selected tests, 0 failing, 1 pending; the last commit against 8fad16142, 112 tests, 0 failing.
