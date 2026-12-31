@@ -424,6 +424,10 @@ func test_the_full_map_has_everything_on_it() -> void:
 	assert_eq(kinds.size(), 5)
 	var called := view.stage.props.sign_names().map(func(key: String) -> String: return key.get_slice(" ", 0))
 	assert_true(called.has("ORDERS") and called.has("DARK"), str(called))
+	var at := {}
+	for q: Dictionary in view.stage.props._signs.values():
+		at[String((q["node"] as Node).name).left(4)] = view.stage.camera.project((q["node"] as Node3D).position)
+	assert_gt(absf((at["ORDE"] as Vector2).x - (at["DARK"] as Vector2).x), 30.0, "beside each other, not one tower")
 	for t in 24:
 		view.marks._process(0.1)
 	var laid := RaidBoardHeaps.laid(view.marks, (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
