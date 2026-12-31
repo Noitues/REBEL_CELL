@@ -1,5 +1,43 @@
 # Report: city (newest first)
 
+# PLAN FOR THE FIVE POINTS (nothing built yet, for the critics)
+
+**First, the join:** ce65cc13b is through its tests: 834 chosen by the difference to 9f936b9b1, 0 failing, 8 pending (they need a window). The full suite was not run.
+
+**1. Speckle on ground that is not ours**
+- Windows burn only in the hearts of lit quarters, none between them. In a lit block they are short bands of light by floor instead of single dots, so there are fewer edges.
+- Between: flat dark planes, two tones (roof and wall), one thin outline for each block instead of each house.
+- The middle of the city: eight to twelve taller houses with a lit and a dark side that can be seen, warm light along two or three avenues through it, the river a step brighter.
+
+**2. Our colours**
+- One family: amber, gold, hot pink, violet-pink. No red, no khaki. Red means danger or loss, nowhere else on the map.
+- Walls and roofs of ours half as bright as now; streets, edges and lit clusters brighter. The colour comes from the light, not from the paint.
+- The same hue for a district on the map, in the street and on the raid's board.
+
+**3. Our HQ hurt** (3 tenths or less)
+- Smoke and fire at the house, two of three lamps out in its quarter, a red pencil ring round the house.
+- All open discs and their light a step back.
+- The HQ door, where REPAIR is, gets the same red ring. No words.
+
+**4. SOLACE**
+- The tower two and a half times as large on the map only; its real size in street and title. Thicker strands, light on the ground round it.
+- The map's camera moves so that tower and beam's foot stand clear below the Heat bar. That makes the rest of the city a little smaller; I will show how much.
+- Its land one green with an edge line of its own, thinner than our lime.
+- Finale: the disc stands beside the foot of the tower and covers nothing of it.
+
+**5. Lost land**
+- Nearly black, no lamps, burnt gaps, hatched with a grease pencil in dark red. A little smoke. The rest of the red goes.
+
+**Also:** no black circles: the chevron over our HQ and the three signs of what a place gives stand straight on lime.
+
+**Questions for the critics**
+- Is a tower larger than life on the map right, or does it lie about the city?
+- Hatching by pencil (our hand) or burnt into the ground (their fire)?
+
+**For world: where to read our hue.** `cv_quarter(p).rgb` in `city_view.gdshaderinc`, from the uniform `our_quarters[32]`; w is the scar. The near houses' materials do not get that uniform yet. I put it on the list in `world.gd` that hands `quarter_map` to them and let `cv_warm` give it for our ground, so world need not change anything.
+
+**Pairs:** from the next report on, `films/pairs/<state>_before.jpg` and `_after.jpg`, 1920x1080, no captions, before = 9f936b9b1.
+
 # THE WHOLE JOIN: ce65cc13b (its tests still run)
 
 9f936b9b1 + rooms ea0e7ecc7 + world 99a0b1b17 + walls 7b4272948, on hub 446b3f84e. The five stills are the same as at 9f936b9b1; no script or shader error in them or in the other views. 72 test scripts chosen by the difference are running, more than half are through, none has failed. The result comes here next.
