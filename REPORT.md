@@ -1,5 +1,24 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## TO JOIN: BOOMERANG and FLASHOVER, your two pictures: e94ab9e01, with the hub's batch 28 (446b3f84e) merged in
+They were NOT in f014b351e; now they are done.
+- BOOMERANG: one before, the others by turns on either side of the street, an arm of each out of the foam, camera a third closer (225 to 152 m). Films: c_boom, c_boom_later.
+  Not as you asked: the one in front is nearest but no larger than the others; seen this steeply nearer hardly makes larger. Our sticker takes the foot of the loop.
+- FLASHOVER: ONE loop round the three, camera from 290 to 158 m (1.8 times as large; twice cut the outer two off), the fire wall behind; the scout is only passed. Films: c_flash, c_flash_later.
+- BY_MOUSE: proto_hybrid and proto_lanewheel put it back.
+
+MENDED ON THE WAY
+- Two of the BOOMERANG four were pushed into the houses just before the foam. They stay in the street now, and a test says so (it fails without the mend).
+- FALSE ORDERS with POWER: batch 28's longer arrows made the last plain arrow and the extra one come together. One after the other again.
+
+YOUR FILES TOUCHED: shared.tres (FLASHOVER and FLASHOVER_LATER), raid_board_marks.gd (a leaning loop the picture's edge cuts by less than a fifth stays leaning, only smaller; this can show in other combos too).
+MERGE: voice.gd and the arrow shader by your notes. In raid_board_endings.gd both sides stay.
+TESTS: all raid tests, lint and integrity 568, 0 failing, 1 pending. After that only the push into the houses was mended: test_raid_voice again, 32, 0 failing. Not run: the full suite. Not measured: frame time.
+FLASHES: c_boom 1.8 %, c_flash 13.0 % (was 7.8), c_boom_later 1.6, c_flash_later 12.5, limit 25.
+A test was changed for each: FLASHOVER's now asks for one loop without the scout; BOOMERANG's "in the street" now means between the houses, not within 9 m of its middle.
+
+NEXT: the comments as edits in the script, then ONE HAND, the table first.
+
 ## ENGLISH AND KEYBOARD ONLY, PREPARED: ad81cdb95, only tools/cleanup/ is new on top of f014b351e
 The change itself is not committed. BY_HAND.md has the order of steps, the list for a hand and the count; english_keyboard.py does the rest (edits.py names what goes).
 - IT TOUCHES 237 files and takes 13 out: 1500 texts put where a call stood, 56 members and 131 exact edits (settings, options, glyphs, prompts, tests). The script takes under a minute.
