@@ -1,5 +1,27 @@
 # Report of group runend (newest first)
 
+## Report 15: nobody left, with the run's own picture AND the photos of all the lost; who is down has no post
+
+`claude/helper-runend` is at **44e3a656bc**.
+
+**The two fit together.** I merged my branch with end 765fed077 on trial (here only, not pushed) and filmed it: `films/port_core_nobody_all.mp4` (sheet .jpg). At their HQ the camera stays where the run left it, FLINT and MOTH come in to OZZY's photo, then it rises past the Core with its halls still open, our ground goes dark, the photos fall, the file comes. No cut. In a street it joins the same way; I looked at that without the others' photos.
+
+**One thing to change, in end's file:** the Heat line vanished at once when their stage began. `RunEndStage.hand_over` can now let it fall with the word. In `scripts/ui/b/b_campaign_end.gd`, `_last_lights`, `told.hand_over()` has to become **`told.hand_over(false)`**. The film has it. I have written that to end. Until it is in, all works as before.
+
+**How I solved the three conflicts of that trial**, if it is of use to you for 28 and 29:
+
+- `b_game.gd`, `_show_end`: `end.setup(gs, last.hand_over())`, and after it my `take_over` for the case that `ending.stage` is still there.
+- `b_stage.gd`: end's `not view.has_room()`; in `_shut` my branch for the last room's lock, asked only when `not lock.stays`.
+- `helix_route_rig.gd`: mine whole (`HelixWindows`), so end's `_put_out` and its fading of the climb's haze are not in. With mine first in `BRunEnd._place`, end's `EndCrown` is not reached for a run lost in the last room.
+
+**Who is down has no post:** no sign on the crossed photo and no small one at the place, from the moment the loss shows (`city_hand.gd`, test in test_b_city_page). City knows.
+
+**Giving up:** understood, nothing is added.
+
+**Checks on 44e3a656bc:** parse of the whole tree clean; test_run_end_stage 7, test_b_run_end_at_hq 7, test_b_city_page 12 tests, 0 failing. The wide check against 8a4df26e3 runs now; its result comes in the next report. The trial merge itself had its parse check and the films, no tests.
+
+**Next:** that result; then hub 28 when you tell me it is out. WON and LOST wait for the portraits.
+
 ## Report 14: 27 merged; the last runner lost joins the campaign's end; the tiny photo is gone
 
 `claude/helper-runend` is at **4e2068aa19**, with hub 8a4df26e3 merged in. Ready for you to take.
