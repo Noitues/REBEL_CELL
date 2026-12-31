@@ -54,7 +54,7 @@ post_says = Dictionary[String, String]({
 "MARKET": "A roadblock right at them",
 "POWER": "Traps last longer",
 "GARAGE": "One more roadblock a round",
-"RADIO": "More traps for the DMZ"
+"RADIO": "More traps on their way"
 })
 cut_pale = Color(0.86, 0.69, 0.48, 1)
 tags_at = PackedVector2Array(-60, 330, 1090, 60, 900, 470, 60, 60)

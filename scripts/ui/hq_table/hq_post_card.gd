@@ -1,7 +1,7 @@
 class_name HqPostCard
 extends Control
 ## One place on POSTS: a torn ticket with the city's sign for it, its name, what it does for a raid, the places a netrun can start at from here, and who
-## stands there. What it does counts only with somebody there: without, sign and words are grey. A place not ours yet is a dashed ticket. View only.
+## stands there. What it does counts only with somebody there: without, the stub has no colour and the photo is a dashed frame. A place not ours yet is a dashed ticket in grey. View only.
 
 const LOOK := HqTable.LOOK
 
@@ -43,7 +43,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var paper := NotebookLook.shared()
-	var ink := paper.pen if works() else paper.grey_pen
+	var ink := paper.pen if fact["ours"] else paper.grey_pen
 	var stub := minf(size.y, LOOK.post_stub)
 	if fact["ours"]:
 		draw_rect(Rect2(Vector2(2, 3), size), Palette.SHADOW)

@@ -402,7 +402,7 @@ func test_posts_says_what_a_place_does_and_who_is_there() -> void:
 	var cards := page.find_children("Place_*", "HqPostCard", true, false)
 	assert_eq(cards.size(), HqTable.LOOK.post_rows, "HQ, ours, and those to take next")
 	assert_eq(cards.filter(func(c: HqPostCard) -> bool: return c.fact["ours"]).size(), 2)
-	assert_false((cards[1] as HqPostCard).works(), "nobody is there: grey")
+	assert_false((cards[1] as HqPostCard).works(), "nobody is there: no colour on its stub")
 	for c: HqPostCard in cards:
 		assert_true(String(c.fact["says"]).split(" ").size() in range(2, 7), "what it does, in few words: " + c.fact["name"])
 	g.c.stn_at[o.id] = "A1"
