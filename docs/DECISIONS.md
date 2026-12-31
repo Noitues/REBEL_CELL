@@ -21407,6 +21407,9 @@ new raid without a table of its own. Read, never written:
   as there is room), our HQ loses the same share of its health, whoever stood on lost ground falls back to our HQ. Heat stays: only runs move it. What only
   the raids know is kept in `BCampaignState.raid_b`; it is not saved, because a save is replayed.
 
+- EARLY WARNING says what it does in this raid, in J2.13's own words: "A raid shows all its groups from the start." The old raid, as long as it is played,
+  still only shows one round more.
+
 Open questions for the designer (answered for now by the orchestrator, the designer can overturn both):
 - The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet. For now: none in the first joined version, the raid takes an empty list.
 - The campaign starts with no district of ours, the browser build with three. For now: a raid goes for our HQ then, that is the pressure wanted; but none may
