@@ -6,6 +6,10 @@ const START := Vector2(1800, 2100)
 const PLACE := Vector2(2380, 1100)
 
 
+func after_each() -> void:
+	Settings.by_mouse = false
+
+
 func test_the_order_of_the_beats_and_the_end() -> void:
 	assert_eq(Array(LOOK.validate()), [])
 	for first: bool in [true, false]:

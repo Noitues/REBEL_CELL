@@ -1,8 +1,8 @@
 class_name RaidBoardBackfire
 extends RaidBoardPart
 ## BACKFIRE (docs/storyboards/raid/backfire.md), package 7 of the raid board: a TRUCK is half way through our roadblock as the car behind it goes up. The
-## fire runs along the road and under it, and the blast throws it backwards off the roadblock, over its tail onto its roof, where it falls to 0s and
-## 1s. The roadblock stands. View only; its clock runs from the moment the car goes up.
+## fire runs along the road and under it, and the blast throws it backwards off the roadblock, over its tail onto its roof and its side. It burns there
+## under its name, then it falls to 0s and 1s. The roadblock stands. View only; its clock runs from the moment the car goes up.
 
 ## It comes apart from its tail to its nose (own heights).
 const FROM_TAIL: Array[Vector3] = [Vector3(0.0, 0.3, -0.8), Vector3(0.0, 0.3, 0.8)]
@@ -12,6 +12,8 @@ const UNDER := 0.6
 const SHOVES := 9.0
 ## Who is so near to the way they came (own heights) is in their way.
 const ASIDE := 3.2
+## The one behind leans so far (radians) when the first comes down on its nose.
+const KNOCKED := 0.22
 const TRAIL_POINTS := 12
 ## What burns on it as it flies (own heights): its two rear corners.
 const BURNS: Array[Vector3] = [Vector3(-0.32, 0.3, 0.7), Vector3(0.32, 0.3, 0.7)]
@@ -146,13 +148,28 @@ func _lands() -> float:
 	return _blast() + _flip.lands()
 
 
+## Second when all of them lie or stand still.
+func _rests() -> float:
+	return _blast() + _flip.rests()
+
+
+## The side of the first (its own x) that looks to the camera.
+func _side() -> float:
+	return 1.0 if Vector2(_run["way"].y, -_run["way"].x).dot(_eye()) >= 0.0 else -1.0
+
+
+## The way to the camera over the ground.
+func _eye() -> Vector2:
+	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	return Vector2(-cos(eye), sin(eye))
+
+
 func falls(u: Dictionary, frame: Dictionary) -> Dictionary:
 	var id := int(u["id"])
 	if _run.is_empty() or not is_same(frame, _run["frame"]) or not (_run["us"] as Array).has(id):
 		return {}
 	_t = maxf(0.0, _t)
-	var first: bool = id == _run["us"][0]
-	return {"in": maxf(0.0, _lands() - _t), "to": -_run["way"] * _n(&"FLIP_SLIDE") * _high() if first else Vector2.ZERO, "takes": _n(&"FLIP_FALLS"), "bits": int(_n(&"FLIP_BITS")), "lasts": _n(&"FLIP_LASTS"), "way": FROM_TAIL}
+	return {"in": maxf(0.0, _rests() + _n(&"FLIP_LIES") - _t), "to": Vector2.ZERO, "takes": _n(&"FLIP_FALLS"), "bits": int(_n(&"FLIP_BITS")), "lasts": _n(&"FLIP_LASTS"), "way": FROM_TAIL}
 
 
 func shown(_before: Dictionary, frame: Dictionary, _jump: bool) -> void:
@@ -160,19 +177,20 @@ func shown(_before: Dictionary, frame: Dictionary, _jump: bool) -> void:
 		_clear()
 
 
-## When the blast is, and when the last bit of it lies.
+## When the blast is, and when it lies there and burns.
 func facts() -> Dictionary:
 	if _run.is_empty() or _t < 0.0:
 		return {}
-	return {"contact": _blast() - _t, "settled": _lands() + _n(&"FLIP_FALLS") - _t}
+	return {"contact": _blast() - _t, "settled": _rests() - _t}
 
 
-## It goes round what they did not break.
+## It goes round the one that burns.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "BACKFIRE":
 		return PackedVector2Array()
-	var from: Vector2 = _run["from"][_run["us"][0]]
-	return PackedVector2Array([from.lerp(_run["ends"], _n(&"FLIP_LOOP")), _run["ends"]])  # round the fire and what is left of them in it
+	var at := view.stage.city_point(view.stage.pixel(_run["ends"]) + Vector2.UP * view.stage.px(_high()) * _n(&"FLIP_RISEN"))
+	var r := _high() * _n(&"FLIP_LOOP")
+	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r)])
 
 
 func stands(units: Dictionary, _delta: float) -> void:
@@ -193,10 +211,15 @@ func stands(units: Dictionary, _delta: float) -> void:
 		if i == 0 and t < 0.0:
 			q["ram"] = 0.5 + 0.5 * sin(_shoved * SHOVES * PI)
 		elif i == 0:
-			q["place"] = _flip.place(t)
+			q["place"] = _flip.place(t, _side())
+			if t >= _flip.lands():
+				q["unit"] = (q["unit"] as Dictionary).merged({"by": "FIRE", "hold": 1}, true)  # it burns as everybody does who is held in a fire
 			q["white"] = t < _flip.still
 			var straight: Vector2 = q["at"] - _run["way"] * _flip.reach() * _high()
 			q["at"] += (_run["ends"] - straight) * clampf((t - _flip.still) / _flip.takes, 0.0, 1.0)  # where the street bends it comes down on the street
+		else:  # it is knocked over to one side by the one that comes down before it
+			var over := smoothstep(0.0, 1.0, (t - _flip.lands()) / RaidBoardBackflip.ROLLS_FOR)
+			q["place"] = Transform3D(Basis(Vector3.BACK, -_side() * KNOCKED * over), Vector3(0.0, 0.0, -0.3 * over))
 
 
 ## The way ahead of who stands at `at` on the way they came.
@@ -242,11 +265,14 @@ func advance(delta: float) -> void:
 		flames.burst(at, _high() * _n(&"FLIP_WIDE"), _n(&"FLIP_TALL") * _high() * metre, _n(&"FLIP_LIVES"), int(_n(&"FLIP_FLAMES")))
 		view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"FLIP_KNOCK"))
 		debris.flash(_world(at), _n(&"FLIP_FLASH"), view.look.fire)
+		view.stage.strike(at, _n(&"FLIP_LIGHT"), view.look.fire, _n(&"STRIKE_FADES") * 1.6)
 		debris.sparks(_world(at), int(_n(&"FLIP_SPARKS")), back)
 		debris.ring(_world(at), _high() * 2.0 * metre, view.look.lamp)
 	if _t >= _lands() and _once("down"):
 		view.marks.hits.knock(Vector2(0.0, 1.0), _n(&"FLIP_LANDS"))
 		debris.sparks(_world(_run["ends"]), int(_n(&"FLIP_SPARKS")) / 2, back)
+		for side: float in [-1.0, 0.0, 1.0]:  # it burns behind and at both ends: its square stays clear
+			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _flip.rests() - _flip.lands() + _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
 	_draw_fire(first, _t - _blast())
 
 

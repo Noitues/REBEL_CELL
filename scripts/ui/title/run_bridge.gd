@@ -154,8 +154,8 @@ static func home_from_city(screen: Control, facts: CityViewModel, change: Callab
 	return true
 
 
-## From the last picture of a campaign, `end`, home to the title of `city`'s light: the scene changes under the paper, then it leaves (`FileLeaves`).
-## `change` puts up the title; `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
+## From the last picture of a campaign, `end`, home to the title of `city`'s light: `change` puts it up under the paper, then it leaves (`FileLeaves`).
+## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
 static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: String = "") -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
@@ -172,6 +172,7 @@ static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, cha
 	end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	end.reparent(b)
 	b._end = end
+	b._to_title = true
 	b._change(change, b._file_goes)
 	b._picture.modulate = b._world.modulate
 	return true

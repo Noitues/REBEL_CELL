@@ -58,7 +58,8 @@ func _round(moves_in: bool) -> void:
 	await _wait(LOOK * 1.5)
 	await _room()
 	_win()
-	await _wait(LOOK)
+	await _until(func() -> bool: return game.view is BNetrunRewardView)  # the street is taken, then the loot lies over it
+	await _wait(LOOK * 2.0)
 	game.apply_intent("nr:skip")
 	await _until(func() -> bool: return _page() != null and (_page().sign_of(&"back") != null or _page().sign_of(&"network") != null))
 	await _wait(LOOK * 2.0)

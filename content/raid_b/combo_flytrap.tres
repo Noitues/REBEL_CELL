@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "FLYTRAP"
+title = "FLYTRAP"
+needs = "FOAM + JAM on neighboring corners"
+text = "Whoever bumps into the stuck is stuck as long as they are, and {n} more."
+by = Array[String](["FOAM", "JAM"])
+with = Array[String](["JAM", "FOAM"])
+family = "GLUE"
+state = "NEIGHBORS"
+effect = "STICK"
+n = PackedInt32Array(1, 2, 3, 3)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

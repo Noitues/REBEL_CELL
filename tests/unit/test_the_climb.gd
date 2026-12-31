@@ -132,13 +132,36 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 	assert_eq(view.room_now(), (view.rig as HelixRouteRig).halls[id])
 
 
+func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var full := hall.hall.mesh.get_faces().size()
+	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	var bare := hall.hall.mesh.get_faces().size()
+	assert_lt(bare, full)
+	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
+	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	lock.take_down()
+	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	var seen: Array[int] = []
+	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+		var kit := LockKit.new()
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		var n := kit.commit().get_faces().size()
+		assert_does_not_have(seen, n, "every kind of room has its own")
+		seen.append(n)
+
+
 func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> void:
 	var view := await _stand_after(_last())
 	var crown := String(_options()[0])
 	assert_true(view.climb().is_crown(crown))
+	assert_eq(view._words.says(crown), HelixRouteView.BOSS)
+	for id: String in view.climb().rooms():
+		assert_ne(view._words.says(id), "TARGET", "a rack on the way is not what we came for")
 	assert_null(view.last_room)
 	view.select(crown)
-	view.memo.breach.pressed.emit()
+	view.memo.go_in.pressed.emit()
 	assert_true(_game.view is FwFightScreen)
 	assert_not_null(view.last_room)
 	assert_true(view.last_room.visible)
@@ -151,7 +174,7 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 			break
 		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_FIGHT, "a lost last fight goes on to its page")
-	assert_not_null(_game.view)
+	assert_true(_game.view != null or _game.ending.stage != null, "its page, or the end of the run in the picture")
 
 
 func test_out_of_the_last_room_again_it_is_gone() -> void:
@@ -189,7 +212,7 @@ func test_the_bosss_memo_lies_beside_the_crown_while_it_is_picked() -> void:
 	assert_eq(view.selected_id, "")
 	view.select(crown)
 	watch_signals(view)
-	view.memo.breach.pressed.emit()
+	view.memo.go_in.pressed.emit()
 	assert_signal_emitted_with_parameters(view, "node_confirmed", [crown])
 
 

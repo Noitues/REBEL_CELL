@@ -64,6 +64,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_group("Marks (px)")
 @export var coin: float = 20.0
 @export var coin_ours: float = 12.0
+## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
+@export var next_ring: Vector2 = Vector2(6.0, 2.5)
 @export var coin_home: float = 17.0
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
@@ -119,7 +121,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var network_at: Vector2 = Vector2(1256, 540)
 @export var network_gap: float = 14.0
 ## MENU while the panels' tabs are not there: its upper left corner.
-@export var menu_at: Vector2 = Vector2(24, 20)
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0
@@ -167,7 +168,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "to_city_at", "menu_at"]:
+	for key in ["network_at", "to_city_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

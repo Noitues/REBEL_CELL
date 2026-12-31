@@ -43,10 +43,10 @@ static func abandon_campaign(p: Dictionary, corporation: String) -> AbandonDialo
 	return d
 
 
-## Quit (not destructive): the game saves where it is and the title's BREACH (Continue) picks it up; `in_run` names the run in the body.
+## Quit (not destructive): the game saves where it is and the title's CONTINUE picks it up; `in_run` names the netrun in the body.
 static func quit(in_run: bool) -> ConfirmDialog:
 	var d := NoteConfirm.new("Quit REBEL_CELL?", "SAVE & QUIT", "KEEP GOING",
-		"Your %s is saved: BREACH on the title picks it up." % ("run" if in_run else "campaign"), false)
+		"Your %s is saved: CONTINUE on the title picks it up." % ("netrun" if in_run else "campaign"), false)
 	d.name = "QuitConfirm"
 	return d
 

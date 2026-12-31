@@ -20,16 +20,20 @@ static func bar(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, stripe
 	RaidBoardWallMarks.bar(ci, at, way, length, stripes, stripes, color, k)
 
 
+## A raised corner smaller than this (px) is not drawn: it would have no area.
+const SEEN := 1.0
+
+
 ## The raised corner of a roadblock that lies at `at` across a street along `dir`: `curl` (0 to 1) of it stands up.
 static func fold(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, curl: float, k: float) -> void:
-	if curl <= 0.0:
+	var far := length * FOLD * curl
+	if far < SEEN:
 		return
 	var along := dir.orthogonal()
 	if along.x < 0.0:
 		along = -along
 	var down := dir if dir.y >= 0.0 else -dir
 	var tip := at + along * (length * 0.5 + EDGE * k * 0.5) + down * (length * RaidBoardWallMarks.DEEP + EDGE * k * 0.5)
-	var far := length * FOLD * curl
 	var a := tip - along * far
 	var b := tip - down * far
 	ci.draw_colored_polygon(PackedVector2Array([tip + along * k, a, b]), Palette.VINYL_EXTRUDE)

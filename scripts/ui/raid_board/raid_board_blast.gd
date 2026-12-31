@@ -146,15 +146,20 @@ func falls(u: Dictionary, frame: Dictionary) -> Dictionary:
 	var id := int(u["id"])
 	if _run.is_empty() or not is_same(frame, _run["frame"]) or not _run["meets"].has(id):
 		return {}
-	return {"in": maxf(0.0, _run["meets"][id] + _tumble.lands() - _t), "to": _run["way"][id] * _tumble.slide * _high(), "takes": _tumble.slides, "bits": int(_n(&"WIPE_BITS")), "lasts": _n(&"WIPE_LASTS"), "way": FROM_TAIL}
+	return {"in": maxf(0.0, _run["meets"][id] + _rests() + _n(&"WIPE_LIES") - _t), "to": Vector2.ZERO, "takes": _n(&"WIPE_FALLS"), "bits": int(_n(&"WIPE_BITS")), "lasts": _n(&"WIPE_LASTS"), "way": FROM_TAIL}
 
 
-## When the first of them is met, and when the last bit of it lies.
+## So long after the foam has its wheel one lies still: broken, but whole enough to be known.
+func _rests() -> float:
+	return _tumble.lands() + _tumble.slides
+
+
+## When the first of them is met, and when it lies still.
 func facts() -> Dictionary:
 	if _run.is_empty():
 		return {}
 	var meets: float = _run["meets"][_run["us"][0]]
-	return {"contact": meets - _t, "settled": meets + _tumble.lands() + _tumble.slides - _t}
+	return {"contact": meets - _t, "settled": meets + _rests() - _t}
 
 
 ## Round what is left of them: along where they slid, a little over the road.
@@ -172,7 +177,7 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	return out
 
 
-func stands(units: Dictionary, delta: float) -> void:
+func stands(units: Dictionary, _delta: float) -> void:
 	if _run.is_empty() or _over or view.stage.near() < 0.01:
 		return
 	for id: int in _run["us"]:
@@ -183,7 +188,7 @@ func stands(units: Dictionary, delta: float) -> void:
 		var s := clampf(1.0 + t / _n(&"WIPE_BOLTS"), 0.0, 1.0)
 		q["at"] = (_run["from"][id] as Vector2).lerp(_met_at(_run, id), s * s)
 		q["look"] = _run["way"][id]
-		q["place"] = RaidBoardTumble.bolt(s) if t < 0.0 else _tumble.place(_tumble.lands() if t + delta * 2.0 >= _tumble.lands() else t)  # down two pictures early rather than apart in the air
+		q["place"] = RaidBoardTumble.bolt(s) if t < 0.0 else _tumble.place(t)
 
 
 func advance(delta: float) -> void:
@@ -212,6 +217,7 @@ func advance(delta: float) -> void:
 			view.marks.hits.knock(Vector2(0.3, 1.0), _n(&"WIPE_LANDS") / (1.0 + (_run["us"] as Array).find(id)))
 			stage.props.debris.sparks(at, int(_n(&"WIPE_SPARKS")), along)
 			stage.props.debris.flash(at, LANDS_WIDE, view.look.lamp)
+			stage.strike(_end_of(_run, id) - way * _tumble.slide * _high(), _n(&"WIPE_LIGHT"), view.look.lamp, _n(&"STRIKE_FADES"))
 		_draw_rings(id, _t - meets)
 
 
