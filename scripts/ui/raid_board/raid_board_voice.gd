@@ -260,6 +260,8 @@ func _seen_along(u: Dictionary) -> Vector2:
 ## The camera turns, no further than BEHIND_MOST, so that a squad which turns about marches away from it, a little to one side.
 func behind() -> float:
 	var now := view.marks.coming() if _t == INF else view.marks.frame()
+	if String(view.what().get("list", &"")).begins_with(RaidBoardMutiny.WORD):  # that part turns it
+		return INF
 	if not looks("maker", now).is_empty():
 		var ahead := _seen_along(RaidBoardRams.unit_of(now, packs(view.model, now)[0][0]))
 		return wrapf(rad_to_deg(atan2(-ahead.y, ahead.x)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
