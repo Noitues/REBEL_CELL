@@ -10925,3 +10925,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
 
 - CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
+
+## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
+
+- **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
+- **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
+- **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?

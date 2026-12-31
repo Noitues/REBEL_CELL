@@ -5,5 +5,7 @@ Written against `port-campaign-b` f5b1b990b. Hidden from Godot, because this bra
 
 | Here | In the joined tree |
 |---|---|
+| `b_levels.gd` | `scripts/core/` |
+| `levels.patch` | `git apply`: 17 lines in `b_campaign_session.gd`, `b_campaign_state.gd`, `b_cell_config_data.gd`, `b_cell_config.tres` |
 | `city_answer.gd` | `scripts/ui/city_view/` |
-| `test_city_answer.gd` | `tests/unit/`, and into `tests/test_manifest.json` (tier fast) |
+| `test_b_levels.gd`, `test_city_answer.gd` | `tests/unit/`, and into `tests/test_manifest.json` (tier fast) |
