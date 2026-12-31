@@ -13,6 +13,7 @@ static var _made: Array[Array] = []  # what the thread painted: [key, image, tru
 ## Paints `covers`, each [seed, size, label's height]. One go at a time: a second one waits for the first.
 static func start(covers: Array[Array]) -> void:
 	finish()
+	NbMotifs.count()  # the motifs are looked up on this thread: scripts are not loaded beside the screen
 	_task = WorkerThreadPool.add_task(_paint.bind(covers), false, "NbCoversAhead")
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.process_frame.connect(_frame)

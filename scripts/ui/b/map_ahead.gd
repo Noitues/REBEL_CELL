@@ -14,7 +14,10 @@ var _calm := 0.0
 func _init(p_game: BGame) -> void:
 	game = p_game
 	name = "MapAhead"
-	set_process(false)
+
+
+func _ready() -> void:
+	set_process(_seed != 0)
 
 
 ## The campaign on show has the city `city_seed` (0: none). `now`: the map is shown at once.

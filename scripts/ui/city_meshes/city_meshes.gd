@@ -144,7 +144,8 @@ func _written() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		_written()
+		for task in _writes:  # not `_written`: whoever goes cannot call himself any more
+			WorkerThreadPool.wait_for_task_completion(task)
 		for kind: String in _jobs:
 			_end(_jobs[kind][0])
 

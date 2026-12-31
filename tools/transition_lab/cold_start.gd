@@ -27,6 +27,8 @@ func _ready() -> void:
 	_say("made")
 	CityMeshes.of_session().far_ready.connect(_say.bind("far stands"))
 	CityMeshes.of_session().home_ready.connect(func(_at: Vector2) -> void: _say("home stands"))
+	if "--continue" in OS.get_cmdline_user_args() or "--network" in OS.get_cmdline_user_args():
+		BJumpDriver.enable()  # the campaign that was saved is one of its own
 	add_child.call_deferred(game)
 	await get_tree().process_frame
 	_say("in the tree: the title is set up")
@@ -51,11 +53,13 @@ func _ready() -> void:
 
 func _go_on(game: BGame, network: bool) -> void:
 	_say("CONTINUE is pressed")
-	BJumpDriver.enable()  # the campaign that was saved is one of its own
 	if not (game.view as BTitleView).load_slot(1):
 		_say("no campaign is saved: --save first")
 		return
-	await _until(func() -> bool: return game.gs != null)
+	await _until(func() -> bool: return game.gs != null or not game._msg.text.is_empty())
+	if game.gs == null:
+		_say("refused: " + game._msg.text)
+		return
 	_say("the campaign is there: the camera leaves")
 	await _until(func() -> bool: return game.view is BCityPage and RunBridge.under_way() == null)
 	_say("it stands in the city")

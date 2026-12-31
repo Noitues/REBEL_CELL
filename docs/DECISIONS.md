@@ -21793,3 +21793,21 @@ Open questions for the designer:
 ### 2026-12-31: the raid board costs what the street costs (world)
 - What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
 - Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+### 2026-12-31 - The start of the game: the city from the first second (branch claude/helper-world)
+
+Measured from outside with `tools/transition_lab/cold_start.tscn` (a cloud machine, software drawing, 1280 x 720).
+
+- **The engine's start picture is the title's own city** (`assets/title/boot_splash.png`, taken with `tools/transition_lab/splash_shot.tscn`, no longer
+  the old violet plate). It is there about half a second after the start; the real city takes its place where it stands. `World.show_before` keeps it
+  while the card draws its first picture (3 to 4 s here); before, that time was an empty dark screen. **Take it again whenever the city's look, the
+  title's stand or its light changes.**
+- **`CityShelf`**: the far city and the houses round our HQ are kept in `user://world` (4.7 MB), named by a hash of the scripts and content they are made
+  from and the engine. 5.0 s of building become 0.4 s of reading. No file, a broken one or another build's: it is built, as before. Only the game's own
+  city; tests keep nothing.
+- **The notebooks' covers** (2.7 s on the main thread before the title) are painted by a thread once the title is seen (`NbCoversAhead`); whoever opens a
+  notebook earlier waits for them.
+- **The old map's model** belongs to NETWORK alone: `MapAhead` has it made once the player has stood in the city for 3 s, or at once when NETWORK is
+  opened. CONTINUE itself stops waiting for it with `BCityStore` (branch claude/helper-1).
+- Open: 13 to 15 s of every start are the engine reading 338,000 lines of scripts on one thread, before the first line of the game runs. The heavy
+  autoloads, the World and the title hang together in one knot of 1,189 files.

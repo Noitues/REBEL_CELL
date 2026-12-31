@@ -36,7 +36,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
-## Paints what the four covers need while the game loads. Returns how many pictures.
+## The four covers as `NbCoversAhead` paints them.
 static func covers() -> Array[Array]:
 	return HqClosedBook.covers()
 
