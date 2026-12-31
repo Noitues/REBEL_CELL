@@ -10,6 +10,7 @@ func title() -> String:
 func lay(left: Control, right: Control) -> void:
 	_head(left, "FOR ONE RAID", LOOK.chest_head)
 	_head(right, "BOUGHT", Vector2(LOOK.places_at.x, LOOK.chest_head.y))
+	var whys := PackedStringArray()
 	for n in RaidBoardView.CARDS.size():
 		var kind: String = RaidBoardView.CARDS[n][0]
 		@warning_ignore("integer_division")
@@ -17,7 +18,13 @@ func lay(left: Control, right: Control) -> void:
 		var why := RaidBBag.why(gs, kind)
 		var says := RaidBoardCard.says(gs, kind)
 		_card(left, n, at, "%s:%s" % [RaidBBag.BUY, kind], why, "%s\n%s" % [says, why] if why != "" else says)
-		_price(left, RaidBBag.price(gs, kind), at + LOOK.piece_price)
+		_price(left, RaidBBag.price(gs, kind), at + LOOK.piece_price, why != "")
+		var sort := "ROADBLOCKS" if kind == RaidBShop.ROADBLOCK else "TRAPS"
+		var short := "" if why == "" else sort + " FULL" if RaidBBag.count_of_sort(gs, kind) >= RaidBBag.most(kind) else sort + ": NOT ENOUGH $" if why == RaidBShop.WHY_POOR else why
+		if short != "" and not whys.has(short):
+			whys.append(short)
+	for i in whys.size():
+		_pen(left, whys[i], LOOK.why_at + Vector2(0, i * LOOK.why_row), LOOK.name_px).name = "Why%d" % i
 	var top := LOOK.places_at
 	for q: Array in [[RaidBShop.ROADBLOCK, "ROADBLOCKS"], [RaidBData.TRAPS[0], "TRAPS"]]:
 		_places(right, top, q[0], q[1])
@@ -26,7 +33,7 @@ func lay(left: Control, right: Control) -> void:
 
 ## A place for every piece of a sort one raid may have; what is bought lies in it.
 func _places(right: Control, top: Vector2, sort: String, word: String) -> void:
-	_pen(right, word, top + Vector2(0, LOOK.places_word), LOOK.rule_px)
+	_pen(right, "%s  %d OF %d" % [word, RaidBBag.count_of_sort(gs, sort), RaidBBag.most(sort)], top + Vector2(0, LOOK.places_word), LOOK.rule_px)
 	var lies: Array[int] = []
 	for n in RaidBoardView.CARDS.size():
 		var kind: String = RaidBoardView.CARDS[n][0]

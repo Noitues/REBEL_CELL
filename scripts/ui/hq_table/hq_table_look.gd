@@ -144,11 +144,15 @@ extends Resource
 @export var places_at := Vector2(56, 140)
 @export var places_row := 224.0
 @export var places_word := -32.0
+## Why something cannot be bought, once for its whole sort, under the offers; a price nobody can pay now is in grey pen, so large.
+@export var why_at := Vector2(34, 556)
+@export var why_row := 28.0
+@export var price_grey_px := 26
 ## The raid upgrades we carry as patches of cloth: where they start, how far apart, how large, how askew.
 @export var patches_at := Vector2(40, 116)
 @export var patches_across := 2
 @export var patch_step := Vector2(214, 246)
-@export var patch := Vector2(184, 176)
+@export var patch := Vector2(176, 152)
 @export var patch_turns := PackedFloat32Array([-2.0, 1.6, 1.2, -1.8])
 @export var patch_seam := 9.0
 @export_range(0.0, 1.0) var patch_weave := 0.3
@@ -157,7 +161,12 @@ extends Resource
 ## A stitch for a rank: how long and thick, the gap between two, how far over the lower edge.
 @export var patch_stitch := Vector2(38, 11)
 @export var patch_stitch_gap := 12.0
-@export var patch_stitch_up := 32.0
+@export var patch_stitch_up := 28.0
+## What each raid upgrade does, in a handful of words under its patch; the whole rule is on the note under the mouse.
+@export var patch_says: Dictionary[String, String] = {}
+@export var patch_says_px := 16
+## Every patch but the newest is this much quieter.
+@export_range(0.0, 1.0) var patch_quiet := 0.38
 ## What the city does for HQ, each on a card: where the first starts, to the next, the card, the free paper in it, its tape, one stroke of Heat.
 @export var services_at := Vector2(62, 146)
 @export var service_row := 262.0

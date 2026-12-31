@@ -233,15 +233,24 @@ func _seam(of: Array, c: Vector2, r: float) -> void:
 
 
 func _hub(c: Vector2, r: float) -> void:
+	if on_paper:  # the word in ink on the paper, no disc
+		draw_circle(c, r, LOOK.wheel_paper, true, -1.0, true)
+		draw_arc(c, r, 0.0, TAU, 48, NotebookLook.shared().grey_pen, 1.6, true)
+		_hub_word(c, r, LOOK.wheel_ink)
+		return
 	draw_circle(c, r, LOOK.wheel_ink, true, -1.0, true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12
 	for i in 70:
 		draw_circle(c + Vector2.from_angle(rng.randf() * TAU) * r * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, LOOK.wheel_ink)
+	_hub_word(c, r, Palette.PAPER)
+
+
+func _hub_word(c: Vector2, r: float, ink: Color) -> void:
 	var px := roundi(LOOK.hub_px * r / LOOK.hub_at)
 	var wide := NotebookPieces.graffiti_font().get_string_size(HUB_WORD, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if wide > r * 2.0 * HUB_WIDE:
 		px = floori(px * r * 2.0 * HUB_WIDE / wide)
 		wide = r * 2.0 * HUB_WIDE
-	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, Palette.PAPER, Palette.PAPER)
+	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, ink, ink)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

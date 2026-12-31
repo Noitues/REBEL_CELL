@@ -99,3 +99,9 @@ func test_no_page_promises_health() -> void:
 	dossier.refresh()
 	for word in _words(book) + _words(dossier):
 		assert_false(word.contains(" HP"), word)
+
+
+func test_every_upgrade_has_its_few_words_for_the_patch() -> void:
+	for q: Dictionary in RaidBoardBook.read(RaidBoardBook.PATH).upgrades:
+		var says: String = HqTable.LOOK.patch_says.get(q["id"], "")
+		assert_between(says.split(" ", false).size(), 2, 7, "%s: %s" % [q["id"], says])

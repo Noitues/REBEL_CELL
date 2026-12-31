@@ -10,11 +10,15 @@ const AGAIN := "AGAIN"
 const FAMILIES := "res://content/fourwedge/family/"
 const WEDGES := 5
 const OURS := 2
+## The radius the marks' lines are drawn for.
+const STRONG_AT := 11.0
 
 var job: StringName
 ## The family of cards, or the kind of trap (AGAIN for none).
 var what: String
 var look := JobLook.shared()
+## The size of the letters on its sign, 0 for what fits the print.
+var sign_px := 0
 var _pic := Rect2()
 var _hub := Vector2.ZERO
 var _inner := 0.0
@@ -92,8 +96,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ONE * look.rim, size - Vector2.ONE * look.rim * 2.0), look.night)
 
 
-## The letters of the sign: smaller on a small print.
+## The letters of the sign: smaller on a small print, or `sign_px`.
 func _letters() -> int:
+	if sign_px > 0:
+		return sign_px
 	return clampi(roundi(size.x * 0.12), look.sign_least, look.sign_px)
 
 
@@ -112,6 +118,13 @@ func _sign(on: Control) -> void:
 
 func _wheel(on: Control) -> void:
 	var s := _pic.size
+	if size.x < look.small and look.strong.has(what):
+		on.draw_rect(_pic, look.strong_paper)
+		var r := s.y * look.strong_size
+		on.draw_set_transform(s * 0.5, 0.0, Vector2.ONE * r / STRONG_AT)  # thicker lines too
+		_mark(on, look.strong[what], Vector2.ZERO, STRONG_AT)
+		on.draw_set_transform(Vector2.ZERO)
+		return
 	_outer = s.x * 0.7
 	_inner = _outer * 0.26
 	_hub = Vector2(s.x * 0.5, _outer + s.y * 0.07)
@@ -225,6 +238,15 @@ func _mark(on: Control, kind: String, at: Vector2, r: float) -> void:
 				on.draw_arc(at, r, from, from + PI * 0.7, 12, look.sign_ink, 3.5, true)
 				var end := from + PI * 0.7
 				_tip(on, at + Vector2.from_angle(end) * r, Vector2.from_angle(end + PI * 0.5), look.sign_ink, r * 0.55)
+		"links":
+			for side: float in [-1.0, 1.0]:
+				_lines(on, at + Vector2(side * 0.55, 0) * r, r, look.sign_ink, 4.0, [Vector2(-0.8, -0.5), Vector2(0.8, -0.5), Vector2(0.8, -0.5), Vector2(0.8, 0.5), Vector2(0.8, 0.5), Vector2(-0.8, 0.5), Vector2(-0.8, 0.5), Vector2(-0.8, -0.5)])
+		"bars":
+			for n in 3:
+				on.draw_rect(Rect2(at + Vector2(-1.2 + 0.85 * n, 0.9 - 0.65 * (n + 1)) * r, Vector2(0.62, 0.65 * (n + 1)) * r), look.hit)
+		"aim":
+			_tip(on, at + Vector2(0, 0.1) * r, Vector2.DOWN, look.sign_ink, r * 1.1)
+			on.draw_rect(Rect2(at + Vector2(-0.3, -1.2) * r, Vector2(0.6, 1.4) * r), look.sign_ink)
 		"dots":
 			for p: Vector2 in [Vector2(-0.6, 0.4), Vector2(0.6, 0.35), Vector2(0, -0.6)]:
 				on.draw_colored_polygon(_star(at + p * r, r * 0.62, 7, 0.62), look.hit)

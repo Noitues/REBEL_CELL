@@ -135,7 +135,7 @@ func _offers() -> void:
 
 
 func _ours() -> void:
-	_head("DOCTRINE")
+	_head("%d OF %d PICKED" % [gs.c.doc.size(), gs.cell.slots()])  # the word DOCTRINE stands in the wheel
 	if gs.c.doc.is_empty():
 		var none := NotebookPieces.pen("None yet", LOOK.name_px)
 		none.position = LOOK.rows_at
@@ -196,7 +196,7 @@ func _sketches(y: float, foot: float) -> void:
 		@warning_ignore("integer_division")
 		s.position = Vector2(LOOK.rows_at.x + (i % across) * wide / across, y + (i / across) * high)
 		UiTip.note(s, "%s\n%s" % [d.display_name, gs.cell.text_of(d)])
-		var word := NotebookPieces.pen(d.display_name, LOOK.sketch_px)
+		var word := NotebookPieces.pen(d.display_name, LOOK.sketch_px, 0.0, grey)
 		word.position = Vector2((s.size.x - word.size.x) * 0.5, sign + 4.0)
 		s.add_child(word)
 		var mark := Rect2((s.size.x - sign) * 0.5, 0, sign, sign)

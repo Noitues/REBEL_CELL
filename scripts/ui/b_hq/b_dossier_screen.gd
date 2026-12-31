@@ -42,7 +42,7 @@ const SEEN_DARKEN := 0.2
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
 ## PCW1: the OUR CELL doctrine wheel's side (px, at most).
-const CELL_WHEEL_PX := 224.0
+const CELL_WHEEL_PX := 250.0
 const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
@@ -60,16 +60,21 @@ const FOOT_H := 40.0
 ## A class: across the page, two on each. With the old raid out its jobs stand beside the photo: a print for each trap it brings, then one for each family of
 ## cards it may fight with; their places from the cell's corner.
 const CELL_PHOTO := Vector2(388.0, 218.0)
-const CLASS_JOBS_X := 138.0
-const CLASS_RAID := Vector2(112.0, 72.0)
-const CLASS_FIGHT := Vector2(76.0, 56.0)
+const CLASS_PHOTO := 146.0
+const CLASS_TILT := 2.6
+const CLASS_JOBS_X := 166.0
+const CLASS_RAID := Vector2(104.0, 70.0)
+const CLASS_FIGHT := Vector2(68.0, 56.0)
+const CLASS_SIGN_PX := 19
 const CLASS_ROW := 102.0
 const CLASS_GAP := 8.0
 const CLASS_WORD_PX := 15
 ## The crew in OUR CELL: a photo's width, and from one to the next.
 const MATE_W := 108.0
 const MATE_STEP := Vector2(134.0, 196.0)
-const MATES_ACROSS := 3
+const MATE_GAP := 12.0
+## The foot of the right page: how much of our city we hold, and the tickets of what we took last.
+const CELL_LAND := 150.0
 const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(150.0, 104.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
@@ -542,7 +547,7 @@ func _foot(p: Control) -> void:
 		p.add_child(nx)
 	var c: Label = NotebookPieces.pen("%d / %d" % [spread + 1, n], 16)
 	c.name = "PageCount"
-	c.position = Vector2(BOOK_AT.x + 1080.0 * 0.5 - c.size.x * 0.5, y + 6.0)
+	c.position = Vector2(BOOK_AT.x + BOOK_W * 0.75 - c.size.x * 0.5, y + 6.0)  # on the right page, out of the spine
 	p.add_child(c)
 
 
@@ -571,8 +576,8 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	var tilt: float = _tilt(String(r["id"]))
 	match kind:
 		KIND_OPERATIVES:
-			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), PHOTO_W, idx, tilt)
-			ph.position = Vector2(2.0, 10.0)
+			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), CLASS_PHOTO, idx, tilt * CLASS_TILT)
+			ph.position = Vector2(2.0, 8.0)
 			cell.add_child(ph)
 			if gs.old_raid_out and gs.fw_perks():
 				_class_jobs(cell, String(r["id"]))
@@ -645,7 +650,8 @@ func _class_jobs(cell: Control, cls: String) -> void:
 		var x := CLASS_JOBS_X
 		var one: Vector2 = row[2]
 		for i in (row[1] as PackedStringArray).size():
-			var job := JobPrint.new(row[0], row[1][i], one, [-1.2, 1.0, -0.6][i % 3])
+			var job := JobPrint.new(row[0], row[1][i], one, [-2.4, 1.8, -1.2][i % 3])
+			job.sign_px = CLASS_SIGN_PX
 			job.position = Vector2(x, y)
 			job.get_node("Sign").visible = i == 0
 			cell.add_child(job)
@@ -791,7 +797,7 @@ func _show_rule() -> void:
 ## PHB1: the place of an entry the cell has not met, in a cell of `c` px: a frame taped to the page with nothing in it yet.
 func _silhouette(c: Vector2) -> Control:
 	var person := kind == KIND_OPERATIVES
-	var box := Vector2(PHOTO_W, PHOTO_W * 1.12) if person else Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
+	var box := Vector2(CLASS_PHOTO, CLASS_PHOTO * 1.12) if person else Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
 	var s := Control.new()
 	s.name = "Unknown"
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -858,20 +864,20 @@ func _cell_pages() -> void:
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
 	_head_on(lp, tr("OUR CELL"))
-	for i in c.crew.size():
-		var o := c.crew[i]
-		@warning_ignore("integer_division")
-		var at := Vector2(PAGE_PAD.x, PAGE_PAD.y + HEAD_H + 6.0) + Vector2(i % MATES_ACROSS, i / MATES_ACROSS) * MATE_STEP
-		var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), MATE_W, o.id, _tilt(o.cs))
-		ph.name = "Mate_%d" % o.id
-		ph.position = at
-		lp.add_child(ph)
-		var under := NotebookPieces.pen("LV%d%s" % [o.lv, "  BENCH" if gs.is_benched(o.id) else ""], CLASS_WORD_PX)
-		under.position = at + Vector2((MATE_W - under.size.x) * 0.5, ph.size.y + 2.0)
-		lp.add_child(under)
-	if c.crew.size() <= MATES_ACROSS:  # under one row of faces there is room for what they took
-		var top := PAGE_PAD.y + HEAD_H + 6.0 + MATE_STEP.y
-		TakenTicket.lay(lp, TakenTicket.taken(gs).slice(0, 4), Rect2(PAGE_PAD.x, top + 14.0, lp.size.x - PAGE_PAD.x * 2.0, lp.size.y - top - 100.0), 4)
+	var seats := gs.active_max()
+	var benched: Array[BOperativeState] = []
+	for o in c.crew:
+		if gs.is_benched(o.id):
+			benched.append(o)
+	var top := PAGE_PAD.y + HEAD_H + 6.0
+	_mates(lp, gs.active_crew(), mini(seats, gs.roster_cap()), top)
+	if gs.roster_cap() > seats or not benched.is_empty():
+		top += MATE_STEP.y
+		var word := NotebookPieces.pen("BENCH", LINE_PX)
+		word.name = "Bench"
+		word.position = Vector2(PAGE_PAD.x, top - 8.0)
+		lp.add_child(word)
+		_mates(lp, benched, gs.roster_cap() - seats, top + word.size.y)
 	var open: VerbSticker = BVerb.sticker(tr("OPEN ROSTER"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 	open.name = "OpenRoster"
 	BVerb.seat(open, Vector2(PAGE_PAD.x + 8.0, lp.size.y - 70.0), TAB_SLOT + Vector2(40.0, 0.0))
@@ -891,10 +897,34 @@ func _cell_pages() -> void:
 	ry = _line(rp, tr("SLAP STACK: %d stickers") % stack, ry)
 	if not gs.old_raid_out:
 		ry = _line(rp, tr("ARMORY: %d weapons") % weapons, ry)
-	for ln in [tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
-			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
-		ry = _line(rp, String(ln), ry)
 	_cell_wide(rp, ry + 10.0)
+	var held := NotebookPieces.pen("TERRITORY: %d / %d sites" % [claimed, c.sites.size()], LINE_PX)
+	held.position = Vector2(PAGE_PAD.x + 8.0, rp.size.y - CELL_LAND)
+	rp.add_child(held)
+	TakenTicket.lay(rp, TakenTicket.taken(gs).slice(0, 4), Rect2(PAGE_PAD.x + 8.0, held.position.y + held.size.y + 6.0, rp.size.x - PAGE_PAD.x * 2.0, CELL_LAND - held.size.y - 20.0))
+
+
+## A row of photos with class and level under each, and an empty frame for each of the `seats` nobody has.
+func _mates(page: Control, crew: Array[BOperativeState], seats: int, y: float) -> void:
+	var n := maxi(crew.size(), seats)
+	var step := minf(MATE_STEP.x, (page.size.x - PAGE_PAD.x * 2.0) / maxi(1, n))
+	var wide := minf(MATE_W, step - MATE_GAP)
+	for i in n:
+		var at := Vector2(PAGE_PAD.x + i * step, y)
+		if i >= crew.size():
+			var free := DashedFrame.new(Vector2(wide, wide * 1.12))
+			free.name = "Free"
+			free.position = at
+			page.add_child(free)
+			continue
+		var o := crew[i]
+		var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), wide, o.id, _tilt(o.cs) * CLASS_TILT)
+		ph.name = "Mate_%d" % o.id
+		ph.position = at
+		page.add_child(ph)
+		var under := NotebookPieces.pen("%s  LV%d" % [o.cls, o.lv], CLASS_WORD_PX)
+		under.position = at + Vector2((wide - under.size.x) * 0.5, ph.size.y + 2.0)
+		page.add_child(under)
 
 
 ## PCW1 OUR CELL cell-wide: the wheel of /root as on its cover (HqWheel; read only), the doctrine
@@ -904,14 +934,14 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var w: float = rp.size.x - PAGE_PAD.x * 2.0
 	var on: bool = gs.cell != null and gs.cell.on()
 	var head: String = tr("CELL-WIDE: nothing yet") if not on else \
-		"%s %d / %d" % [tr("CELL-WIDE: DOCTRINE"), c.doc.size(), gs.cell.slots()]
+		"%s %d / %d" % [tr("CELL-WIDE:"), c.doc.size(), gs.cell.slots()]
 	var slot: Label = NotebookPieces.pen(head, LINE_PX - 4, w)
 	slot.name = "CellWideSlot"
 	slot.position = Vector2(PAGE_PAD.x + 8.0, y0)
 	rp.add_child(slot)
 	if not on:
 		return
-	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0)
+	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0 - CELL_LAND)
 	var wheel := HqWheel.new()  # as painted on the cover of /root
 	wheel.name = "CellWheel"
 	wheel.on_paper = true

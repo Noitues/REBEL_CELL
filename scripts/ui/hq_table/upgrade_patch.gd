@@ -1,21 +1,29 @@
 class_name UpgradePatch
 extends Control
 ## A raid upgrade we carry as a patch of cloth in the WAR CHEST: the raid's own sign (`RaidBoardGlyphs`) on the colour of the piece it changes, sewn on with
-## thread. Every rank is one thick stitch; for those still to be won the holes of the needle are there. An empty `id`: a place that is free. View only.
+## thread. Every rank is one thick stitch; those still to be won are the same shape, empty. An empty `id`: a place that is free. View only.
 
 const LOOK := HqTable.LOOK
 
 var id: String
 var rank: int
 var ranks: int
-var _tone: Color
+## Not the newest one: its colour is a little washed out.
+var quiet := false:
+	set(on):
+		quiet = on
+		queue_redraw()
+var _dye: Color
+var _tone: Color:
+	get:
+		return _dye.lerp(Palette.PAPER.darkened(0.25), LOOK.patch_quiet) if quiet else _dye
 
 
 func _init(p_id: String, p_rank: int, p_ranks: int, tone: Color, tilt: float) -> void:
 	id = p_id
 	rank = p_rank
 	ranks = p_ranks
-	_tone = tone
+	_dye = tone
 	size = LOOK.patch
 	pivot_offset = size * 0.5
 	rotation_degrees = tilt
@@ -29,7 +37,6 @@ func _draw() -> void:
 		var at: Array[Vector2] = [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]
 		for i in 4:
 			draw_dashed_line(at[i], at[(i + 1) % 4], NotebookLook.shared().grey_pen, 1.6, 6.0, true, true)
-		_ranks(NotebookLook.shared().grey_pen)
 		return
 	draw_rect(Rect2(Vector2(3, 5), size), Palette.SHADOW)
 	_threads(r)
@@ -60,16 +67,17 @@ func _threads(r: Rect2) -> void:
 		draw_line(Vector2(r.end.x - 2.0, i), Vector2(r.end.x + 6.0 - out, i), _tone.darkened(0.2), 1.2)
 
 
-## A stitch for every rank there is: sewn, or only its two holes.
+## A stitch for every rank there is: sewn, or its empty place.
 func _ranks(hole: Color) -> void:
 	var one := LOOK.patch_stitch
 	for i in ranks:
 		var mid := Vector2(size.x * 0.5 + (i - (ranks - 1) * 0.5) * (one.x + LOOK.patch_stitch_gap), size.y - LOOK.patch_stitch_up)
 		var a := mid - Vector2(one.x * 0.5, -2.0)
 		var b := mid + Vector2(one.x * 0.5, -2.0)
-		for p: Vector2 in [a, b]:
-			draw_rect(Rect2(p - Vector2.ONE * 2.5, Vector2.ONE * 5.0), hole)
-		if i < rank:
+		if i >= rank:
+			draw_line(a, b, hole, one.y + 3.0, true)
+			draw_line(a, b, _tone.darkened(0.12), one.y - 1.0, true)
+		else:
 			draw_line(a + Vector2(0, 2), b + Vector2(0, 2), Palette.SHADOW, one.y + 3.0, true)
 			draw_line(a, b, Palette.VINYL_INK, one.y + 3.0, true)
 			draw_line(a, b, Palette.PAPER, one.y, true)

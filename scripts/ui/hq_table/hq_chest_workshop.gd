@@ -20,11 +20,13 @@ func lay(left: Control, right: Control) -> void:
 		_services(right)
 
 
-## The raid upgrades we carry, each a patch of cloth with a stitch for every rank; what it does stands on the note under the mouse.
+## The raid upgrades we carry, each a patch of cloth with a stitch for every rank and what it does in a few words; the whole rule stands on
+## the note under the mouse.
 func _upgrades(left: Control) -> void:
 	_head(left, "RAID UPGRADES", LOOK.chest_head)
 	var book := RaidBoardBook.read(RaidBoardBook.PATH)
 	var have := RaidBGains.carried(gs)
+	var newest := gs.c.raid_b.upgrades[-1] if not have.is_empty() else ""
 	for n in maxi(book.most, have.size()):
 		@warning_ignore("integer_division")
 		var at := LOOK.patches_at + Vector2(n % LOOK.patches_across, n / LOOK.patches_across) * LOOK.patch_step
@@ -32,6 +34,7 @@ func _upgrades(left: Control) -> void:
 		var rank := int(have[n]["rank"]) if n < have.size() else 0
 		var patch := UpgradePatch.new(id, rank, book.ranks, RaidBoardView.LOOK.upgrade_color(StringName(id)), LOOK.patch_turns[n % LOOK.patch_turns.size()] if id != "" else 0.0)
 		patch.position = at
+		patch.quiet = id != newest
 		left.add_child(patch)
 		if id != "":
 			UiTip.note(patch, book.upgrade_words(id, rank))
@@ -40,13 +43,14 @@ func _upgrades(left: Control) -> void:
 			while px > LOOK.note_px and Palette.hand().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > LOOK.patch.x + 8.0:
 				px -= 1
 			_under(left, called, at, px)
+			_under(left, LOOK.patch_says.get(id, ""), at + Vector2(0, LOOK.name_px * 1.2), LOOK.patch_says_px)
 		elif n == have.size():
 			_under(left, NEXT, at, LOOK.rule_px)
 
 
 ## `words` in pen under the patch at `at`, in its middle.
 func _under(left: Control, words: String, at: Vector2, px: int) -> void:
-	var l := _pen(left, words, at + Vector2(0, LOOK.patch.y + 8.0) - Vector2(8, 0), px, LOOK.patch.x + 16.0)
+	var l := _pen(left, words, at + Vector2(-12, LOOK.patch.y + 6.0), px, LOOK.patch.x + 24.0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
