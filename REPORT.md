@@ -1,5 +1,18 @@
 # Reports of group "doors" (newest first)
 
+# doors: one more for batch 29 — 9d2f5eaf8 (31 Dec, 17:30 UTC)
+
+On top of d53945a68, small. **PATCH cannot be bought with the mouse in any store** since the counter was rebuilt: the hit area of the box of parts lay too far
+up and left, right over it (`b_offer_view.gd`, fight's). Mended, with a test (red without, green with it). The tests that touch the change: 6 scripts, 41 tests, 0 failing.
+
+**Long runs on the merged state** (d53945a68): eight runs of up to 900 presses, from the title, raids, HQ, the last boss. No crash, no freeze, nobody stuck, no script error.
+3 won, 2 lost, 3 unfinished (each time the raid that begins again after CONTINUE: your answer is read, thank you; cityraid and raidend build it).
+
+**A correction**: I wrote that a seed gives the same presses again. Nearly, not always: what is loaded beside the game takes its own time. So a find is
+repeated from its save (`--save=<file>`), not from its seed. `docs/TEST_SUITE.md` says so now.
+
+Next: the picture check (`--window`), the store and NEW CAMPAIGN after an end on purpose, then the parts of batch 30.
+
 # doors: the mouse that plays, ready to join — d53945a68 (31 Dec)
 
 Stands on hub 1df95d010 (batch 28 and the HQ table's BACK).
