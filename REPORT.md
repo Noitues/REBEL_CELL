@@ -1,5 +1,26 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: WAR CHEST, ARCHIVE, the last small remarks, `claude/helper-panels` at 5711c1733
+**First, the merge:** 668d65554 is older than raidend's WAR CHEST (it still has three leaves). I merged a9180cccb, which their own report calls finished, and fight's 3bb48578f. That brings batch 29 and `upgrades_won = true` with it. Conflicts, please look when you join: `b_campaign_save` and `b_campaign_session` (`restart`) keep both keys, fight's `shopGoods` and raidend's `raidUpgrades`; `b_offer_view` is fight's, with raidend's `BCardText.of` in it; `ImplantChipDress` is fight's, mine is gone.
+
+**Pairs**, `films/pairs/<name>_before.jpg` / `_after.jpg`, 1920x1080, no captions. DOCTRINE, PAUSE, ROSTER: out of the running game. The others: the real pages in a test scene with the same campaign.
+| Pair | What changed |
+|---|---|
+| `war_chest_workshop` | Raid upgrades as patches with the raid's own sign; a thick stitch for each rank, empty needle holes for those to come; the rule is under the mouse only. REPAIR and DEFLECT each show what they would change |
+| `war_chest_armory` | A dashed place for each of 3 roadblocks and 2 traps; what is bought lies in it. One press buys, one gives back; what one cannot buy is grey |
+| `archive_classes` | Two large entries a page: photo, a RAID print for each trap, a FIGHT print for each kind of deck. A class has three, a person gets one of them, so one FIGHT print would have been wrong |
+| `archive_not_met` | An empty taped frame instead of a black block, no figure |
+| `archive_our_cell` | The crew as photos instead of a list; with up to three people the places taken lie under them |
+| `doctrine` | Free wedges are paper with a dashed line, names to be won in blue. The closed cover keeps its black marble; the answer group's flight from `root_picture` follows by itself |
+| `pause` | [X] is left of the margin line; red stroke and red words at RESTART |
+| `roster` | Only what is not normal is said. The two people changed faces and names between the pictures: batch 29, not this change |
+
+**Checked:** 34 test scripts after the merges or the changes, each by itself, 0 failing; not all of them again after the last commit. Start, run and panels chapters of the real game: all pictures there, no script error; panels once more at 5711c1733. No raid and no end chapter, no wide run, no full suite.
+**Weak spots:** what an upgrade does is only seen under the mouse; WORKSHOP before the first upgrade is four empty places.
+**Pictures taken away for size:** the older pairs of the table and ROSTER, `top_edge.jpg`, `switch_on/`; they are in the branch's history.
+
+**Everything of your list is done.** Open: wood or steel for the table (asked, no answer; wood is set).
+
 ## 2026-12-31, finished: somebody new after a run, two small things in ROSTER, `claude/helper-panels` at a44eae3f4
 **Pair:** `films/pairs/new_hire_before.jpg` / `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on in my throwaway copy).
 - **New hire:** class, both prints with their word, "NOBODY OF US DOES THIS" in blue pen with an arrow to the job the cell lacks (the raid one first, where it lacks both), the price in red under TAKE (here it costs nothing, so there is none). It is on runend's page: only the row of an operative changed (`_jobs_of` in `b_netrun_reward_view.gd`), the photo is still the first child; compared with runend's branch of 17:56, the changed places do not overlap.
