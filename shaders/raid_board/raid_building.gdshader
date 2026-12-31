@@ -271,4 +271,5 @@ void fragment() {
 	}
 	vec3 walls = rb_fire_on(at, normalize(out_dir), rc_time(TIME));
 	ALBEDO = mix(col + rb_fire(at.xz, rc_time(TIME)) * glow, rb_by_fire(col + near_fire, rb_on_wall(walls)), stuff);
+	ALBEDO += (min(col, vec3(0.2)) * 2.4 + 0.05) * rb_struck(at, normalize(out_dir)) * stuff;
 }

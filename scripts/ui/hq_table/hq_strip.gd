@@ -36,6 +36,7 @@ func _slap(old: String) -> void:
 	gone.say(old)
 	gone.position = position
 	gone.rotation_degrees = rotation_degrees
+	gone.scale = scale
 	add_sibling(gone)
 	gone._wear()
 	gone.fx.dissolved.connect(gone.queue_free)

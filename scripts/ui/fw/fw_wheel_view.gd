@@ -157,16 +157,21 @@ func _assemble_wedges() -> void:
 			continue
 		var idx: int = int(w["index"])
 		live.append(idx)
-		var key: String = "%s|%s|%s" % [_centre, float(w["angle_deg"]), String(w["type"])]
 		var hit: Dictionary = _wedge_cache.get(idx, {})
-		if hit.is_empty() or String(hit["key"]) != key:
-			hit = _painted_wedge(_centre, w, key)
+		if hit.is_empty() or hit["centre"] != _centre or String(hit["type"]) != String(w["type"]):
+			hit = _painted_wedge(_centre, w)
 			_wedge_cache[idx] = hit
-		_bakes[idx] = hit["bake"]
-		_under.append_array(hit["under"] as Array[Dictionary])
+		# painted once where it stood then, and turned with its wedge from there on
+		var turn: Transform2D = _turned(float(w["angle_deg"]) - float(hit["angle_deg"]))
+		_bakes[idx] = {"tex": hit["bake"]["tex"], "off": hit["bake"]["off"], "turn": turn}
+		for u: Dictionary in hit["under"]:
+			var uu: Dictionary = u.duplicate()
+			uu["pos"] = turn * (u["pos"] as Vector2)
+			_under.append(uu)
 		for d: Dictionary in hit["drips"]:
 			var dd: Dictionary = d.duplicate()  # the paint is shared, whose it is now is not
 			dd["wedge"] = idx
+			dd["turn"] = turn
 			_drips.append(dd)
 	for k in _wedge_cache.keys():
 		if not live.has(int(k)):
@@ -174,12 +179,13 @@ func _assemble_wedges() -> void:
 
 
 ## The paint of `w` at its place, from an earlier turn or fight if there is one.
-static func _painted_wedge(centre: Vector2, w: Dictionary, key: String) -> Dictionary:
+static func _painted_wedge(centre: Vector2, w: Dictionary) -> Dictionary:
+	var key: String = "%s|%s|%s" % [centre, float(w["angle_deg"]), String(w["type"])]
 	if not _painted.has(key):
 		if _painted.size() >= PAINTED_MAX:
 			_painted.erase(_painted.keys()[0])  # the oldest
 		_painted[key] = _bake_wedge(centre, w)
-		_painted[key]["key"] = key
+		_painted[key].merge({"centre": centre, "type": String(w["type"]), "angle_deg": float(w["angle_deg"])})
 	return _painted[key]
 
 
@@ -191,7 +197,7 @@ static func forget_painted() -> void:
 static func _bake_wedge(centre: Vector2, w: Dictionary) -> Dictionary:
 	var angle: float = float(w["angle_deg"])
 	var place: int = posmod(roundi((angle + 90.0) / 30.0), 12)  # a wedge's own number when a fight starts
-	var bk: Dictionary = FwWedgePaint.bake(centre, angle, String(w["type"]), SEED_BASE + place * 31, place % 4)
+	var bk: Dictionary = FwWedgePaint.bake(centre, angle, String(w["type"]), SEED_BASE + place * 31, place % 4, false)
 	bk["tex"] = ImageTexture.create_from_image(bk["image"])
 	var drips: Array[Dictionary] = []
 	drips.assign(FwDripPass.for_wedge(bk, SEED_BASE + place * 77))
@@ -322,8 +328,12 @@ func _draw() -> void:
 			if String(w["side"]) == "ours":
 				var bk: Dictionary = _bakes.get(int(w["index"]), {})
 				if not bk.is_empty():
+					draw_set_transform_matrix(spin_xf * _camera_xf() * (bk["turn"] as Transform2D))
 					draw_texture(bk["tex"] as Texture2D, Vector2(bk["off"]))
+					draw_set_transform_matrix(spin_xf * _camera_xf())
+					FwWedgePaint.draw_mist(self, _centre, float(w["angle_deg"]), String(w["type"]))
 		for d in _drips:
+			draw_set_transform_matrix(spin_xf * _camera_xf() * (d["turn"] as Transform2D))
 			FwDripPass.draw_drip(self, d, drip_k)
 		draw_set_transform_matrix(spin_xf)
 	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
@@ -341,9 +351,13 @@ func _draw() -> void:
 
 ## FWB8: the playback's wheel turn (spin_deg about the wheel centre); identity at rest.
 func _spin_xf() -> Transform2D:
-	if spin_deg == 0.0:
+	return _turned(spin_deg)
+
+
+func _turned(deg: float) -> Transform2D:
+	if deg == 0.0:
 		return Transform2D.IDENTITY
-	return Transform2D(0.0, _centre) * Transform2D(deg_to_rad(spin_deg), Vector2.ZERO) * Transform2D(0.0, -_centre)
+	return Transform2D(0.0, _centre) * Transform2D(deg_to_rad(deg), Vector2.ZERO) * Transform2D(0.0, -_centre)
 
 
 func _draw_layer(role: String) -> void:
