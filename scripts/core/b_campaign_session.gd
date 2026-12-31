@@ -83,6 +83,9 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
+## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
+var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -309,16 +312,21 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	return {"hp": shown_health(c.street.hp), "max": _integrity_scale()}
+	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
-## The run health `hp` of the netrun going on as every page says it: on the fight's scale, like the bar (`run_health`). 0 outside a netrun.
-func shown_health(hp: int) -> int:
-	return FwStreetAdapter.integrity_in(hp, c.street.max_hp, _integrity_scale()) if c.street != null else 0
-
-
-func _integrity_scale() -> int:
-	return (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+## The losses that cost the runner nothing: what is left of them in a fight, else what the next fight begins with (FwFight.new_fight).
+func free_losses() -> int:
+	if ss == null or c.street == null:
+		return 0
+	if ss.fw != null and ss.fw.state != null:
+		return ss.fw.state.integrity_shields
+	var content: FwContent = ss.fw_content if ss.fw_content != null else FwContent.shared()
+	var op: BOperativeState = ss.runner()
+	var seam: FwSeamConfigData = ss.fw_seam if ss.fw_seam != null else FwSeamConfigData.shipped()
+	var perks: Array = FwStreetAdapter.loadout(op, c.run_imps(op.id, K.lv("scope2") != 0), 0, seam, content, FwCampaignMapData.shipped(), c.seed)["perks"] if op != null else []
+	return content.cfg.int_block + (FwPerks.n1(content, "I_BALLAST") if perks.has("I_BALLAST") else 0)
 
 
 ## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.

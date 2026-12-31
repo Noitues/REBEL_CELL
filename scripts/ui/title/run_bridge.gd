@@ -40,6 +40,8 @@ var ending := TitleCity.Ending.NONE
 var last_light := 1.0
 ## Whether the streets glow again where power comes, once this is over; the end of a campaign says for itself.
 var glows_after := true
+## We stop (storyboard H5): the campaign that was still running when another took its place, as `up` got it. Empty: none was.
+var _stopped := {}
 ## The slot whose next campaign is chosen right after the title is reached (-1: none).
 var again := -1
 
@@ -122,13 +124,15 @@ static func home(screen: Control, view: StreetRouteView, change: Callable) -> bo
 
 
 ## From wherever the campaign on `screen` is up to the city view of the new one `facts`, which starts in its place; `change` puts its first page up there.
-## `view`: the street the camera is in (null: in none). False: the caller goes the old way.
-static func up(screen: Control, view: StreetRouteView, facts: CityViewModel, change: Callable) -> bool:
+## `view`: the street the camera is in (null: in none). `stopped`: the campaign that still ran and is given up for it: `model` of its city, its living `people`
+## (`EndCampaign.living`); its lights go out first. False: the caller goes the old way.
+static func up(screen: Control, view: StreetRouteView, facts: CityViewModel, change: Callable, stopped: Dictionary = {}) -> bool:
 	if under_way() != null or not TitleCity.takes() or World.of_session().shown() == null:
 		return false
 	var there := view as WorldRouteView
 	var b := _begin(screen, TitleCity.new())
 	b._city.world = b._world
+	b._stopped = stopped
 	var rise := b._rise.bind(facts, change)
 	if there != null and there.visible and there.rig.is_prepared():
 		b._out_of(screen, there, rise)
@@ -147,11 +151,11 @@ func _out_of(screen: Control, there: WorldRouteView, then: Callable) -> void:
 	_small = create_tween()
 	var t := _small
 	t.tween_property(_picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
-	if there.room_now() != null or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
+	if there.has_room() or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
 		_leaves = there
 		_left_light = Color(there.modulate, 1.0)
 		_left_cut = there.power_cut_now()
-		_left_at = there.passage_at() if there.room_now() != null else 0.0
+		_left_at = there.passage_at() if there.has_room() else 0.0
 		_show_leaving(0.0)
 		t.tween_method(_show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
 	t.tween_callback(_in_street.bind(there))
@@ -406,9 +410,36 @@ func _rise(facts: CityViewModel, change: Callable) -> void:
 	_picture.visible = true
 	_picture.modulate = Palette.NO_TINT
 	_leaves = null
-	_city.take(facts)
+	_city.take(facts if _stopped.is_empty() else _stopped["model"])
 	_run = CameraRun.start(self, _city.run_to_rest(_route.site) if _route != null else _city.to_rest(), _city.show_from)
-	_run.ended.connect(func(_skipped: bool) -> void: _change(change, _across), CONNECT_ONE_SHOT)
+	_run.ended.connect(func(_skipped: bool) -> void:
+		if _stopped.is_empty():
+			_change(change, _across)
+		else:
+			_stop(facts, change), CONNECT_ONE_SHOT)
+
+
+## Our people leave, our ground goes dark; then the ground of the new campaign comes on under the same camera.
+func _stop(facts: CityViewModel, change: Callable) -> void:
+	var look := RunEndLookData.shipped()
+	var lights := LastLightsStage.new()
+	add_child(lights)
+	lights.setup(LastLightsStage.STOP, LastGround.new(_world, _stopped["model"], look), _stopped["people"])
+	lights.rested.connect(func() -> void:
+		lights.queue_free()
+		var stands := _world.shown()
+		_city.take(facts)
+		_world.show_from(stands)
+		var ground := LastGround.new(_world, facts, look)  # each campaign has its own stand
+		_world.glow_front(true)
+		var come := func(k: float) -> void:
+			ground.rise(smoothstep(0.0, 1.0, k))
+			ground.set_out(1.0 - k)
+		come.call(0.0)
+		_small = create_tween()
+		_small.tween_method(come, 0.0, 1.0, look.new_ground if Motion.animating() else 0.0)
+		_small.tween_callback(_change.bind(change, _across)), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	lights.play()
 
 
 func _file_goes() -> void:

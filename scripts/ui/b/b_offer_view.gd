@@ -22,10 +22,9 @@ const CLERK := Rect2(874, 66, 394, 358)
 const COUNTER := Rect2(0, 432, 1280, 254)
 ## PTE1 MF1: the SLAP STACK notebook: closed on the counter (its place in the counter's px), open over the pegboard (the cover's
 ## rect, the page's inset in it), and inside the page the tabs row, the sticker roll and the action strip (page px).
-const BOOK_AT := Vector2(36.0, 16.0)
-## The closed notebook on the counter: its size and its title scale.
-const BOOK_SIZE := Vector2(360.0, 222.0)
-const BOOK_WORD := 2.6
+const BOOK_AT := Vector2(372.0, 16.0)
+## How long it takes up from the counter and back down.
+const BOOK_SECONDS := 0.24
 const BOOK := Rect2(16, 66, 1248, 366)
 const BOOK_INSET := 8.0
 const ROLL := Rect2(6, 50, 1220, 226)
@@ -64,18 +63,26 @@ const IMP_CHIP_PX := 56.0
 ## PTE1 MF6: the implant box of parts in the clerk window: its area (clerk px), its scale over BStashLook's box, its place in
 ## the area, the offered chip's drop on the box's mouth, the right-hand column (name, ISSUE, red price) from x.
 const BOX_AREA := Rect2(12.0, 26.0, 370.0, 138.0)
-const BOX_SCALE := 0.34
-const BOX_AT := Vector2(104.0, 68.0)
+const BOX_SCALE := 0.46
+## On the counter: the middle of the box of parts, the first-aid kit.
+const BOX_AT := Vector2(954.0, 122.0)
+const KIT_AT := Vector2(96.0, 34.0)
+const KIT_SIZE := Vector2(124.0, 92.0)
 const BOX_CHIP_DY := -14.0
-const BOX_COL_X := 240.0
-## The implant's post-it, beside its box and never over the list under it: on the pegboard's third column (free up to so many stickers), else on the counter.
-const NOTE_AT := Vector2(490.0, 150.0)
-const NOTE_COUNTER := Vector2(560.0, 452.0)
-const NOTE_W := 178.0
-const NOTE_BOARD_MAX := 4
+const BOX_COL_X := 0.0
+const BOX_COL_W := 146.0
+## The implant's post-it, beside its name in the clerk's window.
+const NOTE_AT := Vector2(152.0, 0.0)
+const NOTE_W := 216.0
 const HEART_PX := 46.0
 ## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
 const FACE_X := 12.0
+## Nothing carried that could be upgraded: the implant for sale has the whole window. Its chip (px, where), its note there and how much larger.
+const WIDE_CHIP := 128.0
+const WIDE_AT := Vector2(6.0, 92.0)
+const WIDE_NOTE_AT := Vector2(152.0, 86.0)
+const WIDE_NOTE := 1.45
+const WIDE_COL_W := 300.0
 const FACE_Y := 26.0
 const UP_RULE_Y := 170.0
 const UP_TOP := 192.0
@@ -106,7 +113,6 @@ var _arming: bool = false
 var _book_open: bool = false
 ## PNC1 (2.4): the SLAP STACK was opened by a press on its closed cover (it slides up and folds open through the notebook stage), and the stage.
 var _book_anim: bool = false
-var _book_stage: NotebookStage = null
 var _keep_arm: bool = false
 ## The selected deck sticker (its group key "k|up", "" = none) and the roll's kind filter (FILTER_ALL = every kind).
 var _sel: String = ""
@@ -269,13 +275,14 @@ func _open_book(on: bool) -> void:
 	_rebuild()
 
 
-## Closes the open SLAP STACK (its CLOSE sticker): through the stage's close motion when the book opened through it.
+## Closes the open SLAP STACK (its CLOSE sticker): it goes back down to the counter.
 func _close_book() -> void:
-	if _book_stage != null and is_instance_valid(_book_stage) and _book_stage.state == NotebookStage.State.OPEN:
-		_book_stage.closed.connect(func() -> void: _open_book(false), CONNECT_ONE_SHOT)
-		_book_stage.close()
-		return
-	_open_book(false)
+	var cover := find_child("SlapStack", true, false) as Control
+	var way := _grow_book(cover, false) if cover != null else null
+	if way == null:
+		_open_book(false)
+	else:
+		way.finished.connect(_open_book.bind(false))
 
 
 ## True when roll group key `ck` ("k|up") is an un-upgraded sticker.
@@ -316,9 +323,51 @@ func _seat(b: Control, at: Vector2) -> void:
 	BVerb.seat(b, at, b.get_meta(SLOT_META) as Vector2)
 
 
-## PTE1 MF6: the implant for sale in a cardboard box of parts (BStashLook's box, scaled down) in the clerk window: loose chips in its
-## mouth, the offered implant on top with its post-it, its name, the ISSUE sticker and its red "$N" tag. The mouse on the box: a pen loop.
+## The implant for sale, in the clerk's window: its name, its post-it, who would carry it, the ISSUE sticker and its red "$N" tag. It lies
+## on top of the box of parts on the counter (`_counter_box`).
 func _implant_box(host: Control, o: StreetOfferState) -> void:
+	if o.imp_sale == "":
+		return
+	var id: String = o.imp_sale
+	var d: BImplantData = gs.K.implants.get(id) as BImplantData
+	var why: Dictionary = gs.ss.shop_why("buyimp", id)
+	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
+	var wide := gs.c.imps.is_empty()
+	var col := WIDE_COL_W if wide else BOX_COL_W
+	if d != null:  # what it does, beside its name
+		var says := ImplantChipDress.loose_note(d, WIDE_NOTE_AT if wide else NOTE_AT, (host.size.x - WIDE_NOTE_AT.x) / WIDE_NOTE if wide else NOTE_W)
+		if wide:
+			says.scale = Vector2.ONE * WIDE_NOTE
+			host.add_child(_chip(d, WIDE_CHIP, WIDE_AT, shade))
+		host.add_child(says)
+	# its name, the build line, ISSUE and the red price
+	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.HEADING if wide else UiTheme.LABEL), Palette.TEXT_HI)
+	nm.name = "ImplantName"
+	nm.position = Vector2(BOX_COL_X, 0.0)
+	nm.size = Vector2(col, 0.0)
+	nm.clip_text = true
+	host.add_child(nm)
+	var sub := BRewardLook.text("%s . %s" % [d.rarity if d != null else "common", d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	sub.position = Vector2(BOX_COL_X, nm.get_minimum_size().y + UiTheme.SP_XS)
+	host.add_child(sub)
+	var carrier: String = BCarrierLine.offered(gs)  # AV1 (SV1): who would carry it
+	if carrier != "":
+		var cl := BRewardLook.text(carrier, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+		cl.name = "ImplantCarrier"
+		cl.position = Vector2(BOX_COL_X, sub.position.y + sub.get_minimum_size().y + UiTheme.SP_XS)
+		cl.size = Vector2(col, 0.0)
+		cl.clip_text = true
+		host.add_child(cl)
+	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.implant_price(id, gs.K)), false, why, o.buy.size())
+	var bw: float = BOX_COL_W - tag.size.x - UiTheme.SP_S
+	var b: Button = _issue_button("buyimp", id, bw, why)
+	_seat(b, Vector2(BOX_COL_X, host.size.y - ISSUE_H - UiTheme.SP_M))
+	host.add_child(b)
+	_hang(host, tag, Vector2(BOX_COL_W, host.size.y - ISSUE_H - UiTheme.SP_M + UiTheme.SP_XS))
+
+
+## The implants' box of parts standing on the counter, the one for sale on top of it (its name, its note and ISSUE are in the clerk's window).
+func _counter_box(host: Control, o: StreetOfferState) -> void:
 	var box: Control = BStashLook.box("")  # no printed word on the mainframe box
 	box.scale = Vector2.ONE * BOX_SCALE
 	box.position = BOX_AT - BStashLook.BOX_SIZE * 0.5
@@ -333,8 +382,8 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	host.add_child(box)
 	var hit := Control.new()
 	hit.name = "BoxHit"
-	hit.position = Vector2.ZERO
-	hit.size = Vector2(BOX_COL_X - UiTheme.SP_S, host.size.y)
+	hit.position = box.position
+	hit.size = Vector2(BStashLook.BOX_SIZE.x * BOX_SCALE, BStashLook.BOX_SIZE.y * BOX_SCALE)
 	hit.mouse_filter = Control.MOUSE_FILTER_PASS
 	hit.mouse_entered.connect(func() -> void: BStashLook.hover(hit, PackedStringArray()))
 	hit.mouse_exited.connect(func() -> void: BStashLook.unhover(hit))
@@ -343,53 +392,41 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 		return
 	var id: String = o.imp_sale
 	var d: BImplantData = gs.K.implants.get(id) as BImplantData
-	var why: Dictionary = gs.ss.shop_why("buyimp", id)
-	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
-	# the offered chip on top of the pile (the notebook's chip with its brief post-it and tape tags, ImplantChipDress)
+	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not gs.ss.shop_why("buyimp", id).is_empty() else Palette.NO_TINT
+	host.add_child(_chip(d, IMP_CHIP_PX, BOX_AT + (Vector2(BStashLook.MOUTH.get_center().x, BStashLook.MOUTH.get_center().y) - BStashLook.BOX_SIZE * 0.5) * BOX_SCALE \
+		- Vector2.ONE * IMP_CHIP_PX * 0.5 + Vector2(0.0, BOX_CHIP_DY), shade))
+
+
+## The notebook's chip of implant `d` with its tape, `px` large at `at`.
+func _chip(d: BImplantData, px: float, at: Vector2, shade: Color) -> Control:
 	var die := Control.new()
 	die.name = "ImplantChip"
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	die.size = Vector2.ONE * IMP_CHIP_PX
-	die.position = BOX_AT + (Vector2(BStashLook.MOUTH.get_center().x, BStashLook.MOUTH.get_center().y) - BStashLook.BOX_SIZE * 0.5) * BOX_SCALE \
-		- die.size * 0.5 + Vector2(0.0, BOX_CHIP_DY)
+	die.size = Vector2.ONE * px
+	die.position = at
 	var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 	var rarity: String = d.rarity if d != null else "common"
 	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false, d.id if d != null else ""))
 	die.modulate = shade
-	host.add_child(die)
 	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, false)
-	if d != null:  # its note hangs where nothing is: on the pegboard's free column, or on the counter when the board is full
-		add_child(ImplantChipDress.loose_note(d, NOTE_AT if o.buy.size() <= NOTE_BOARD_MAX else NOTE_COUNTER, NOTE_W))
-	# the right-hand column: its name, the build line, ISSUE and the red price
-	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
-	nm.name = "ImplantName"
-	nm.position = Vector2(BOX_COL_X, 0.0)
-	nm.size = Vector2(host.size.x - BOX_COL_X, 0.0)
-	nm.clip_text = true
-	host.add_child(nm)
-	var sub := BRewardLook.text("%s . %s" % [rarity, d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-	sub.position = Vector2(BOX_COL_X, nm.get_minimum_size().y + UiTheme.SP_XS)
-	host.add_child(sub)
-	var carrier: String = BCarrierLine.offered(gs)  # AV1 (SV1): who would carry it
-	if carrier != "":
-		var cl := BRewardLook.text(carrier, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-		cl.name = "ImplantCarrier"
-		cl.position = Vector2(BOX_COL_X, sub.position.y + sub.get_minimum_size().y + UiTheme.SP_XS)
-		cl.size = Vector2(host.size.x - BOX_COL_X, 0.0)
-		cl.clip_text = true
-		host.add_child(cl)
-	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.implant_price(id, gs.K)), false, why, o.buy.size())
-	var bw: float = host.size.x - BOX_COL_X - tag.size.x - UiTheme.SP_S
-	var b: Button = _issue_button("buyimp", id, bw, why)
-	_seat(b, Vector2(BOX_COL_X, host.size.y - ISSUE_H - UiTheme.SP_M))
-	host.add_child(b)
-	_hang(host, tag, Vector2(host.size.x, host.size.y - ISSUE_H - UiTheme.SP_M + UiTheme.SP_XS))
+	return die
+
+
+## The med patch as a thing: the first-aid kit on the counter; the mouse on it has the clerk tell of it.
+func _counter_kit(host: Control) -> void:
+	var kit: Control = BStashLook.medkit(KIT_SIZE)
+	kit.position = KIT_AT
+	kit.mouse_filter = Control.MOUSE_FILTER_PASS
+	kit.mouse_entered.connect(func() -> void: BStashLook.hover(kit, PackedStringArray()))
+	kit.mouse_exited.connect(func() -> void: BStashLook.unhover(kit))
+	host.add_child(kit)
+	_hover_read(kit, "patch", "")
 
 
 ## The med-patch roll: the heart on its dispenser, +N run health, your health, what the next patches add, PATCH.
 func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	board.add_child(BShopLook.header_tag(tr("MED PATCH"), Vector2(IMP_X, PATCH_TOP - UiTheme.SP_XL)))
-	var s: StreetState = gs.c.street
+	var health: Dictionary = gs.run_health()
 	var heart := Control.new()
 	heart.name = "PatchHeart"
 	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -398,11 +435,11 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	heart.draw.connect(func() -> void: BShopLook.draw_heart(heart, Rect2(Vector2.ZERO, heart.size)))
 	board.add_child(heart)
 	var tx: float = IMP_X + HEART_PX + UiTheme.SP_S
-	var head := BRewardLook.text(tr("+%d RUN HEALTH") % gs.shown_health(gs.K.lv("patchHeal")), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	var head := BRewardLook.text(tr("+%d RUN HEALTH") % _patch_gives(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	head.position = Vector2(tx, PATCH_TOP)
 	board.add_child(head)
 	var step: int = PriceRules.patch_price(o.patches + 1, gs.K) - PriceRules.patch_price(o.patches, gs.K)
-	var info := BRewardLook.text(tr("you %d/%d") % [gs.shown_health(s.hp), gs.shown_health(s.max_hp)] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
+	var info := BRewardLook.text(tr("you %d/%d") % [health["hp"], health["max"]] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
 		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
 	board.add_child(info)
@@ -416,6 +453,11 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 
 
 ## "Need 20 Credits" (the real price, designer ruling) for a credits refusal, else "".
+## What a patch heals, in the integrity the runner's card and the fight count.
+func _patch_gives() -> int:
+	return roundi(gs.K.lv("patchHeal") * FwStreetAdapter.integrity_per_health(gs.c.street))
+
+
 func _need(why: Dictionary) -> String:
 	if String(why.get("why", "")) != StreetSession.WHY_CREDITS:
 		return ""
@@ -458,9 +500,8 @@ func _read_of(w: String, x: String) -> Dictionary:
 			return {"name": tr("UPGRADE"), "sub": tr("sticker on sticker"), "text": tr("Slap it on any un-upgraded sticker of your deck; it upgrades at once."),
 				"price": PriceRules.hag(gs.c, PriceRules.upgrade_sticker_price(gs.ss.runner(), K)), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
 		"patch":
-			var s: StreetState = gs.c.street
-			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [gs.shown_health(s.hp), gs.shown_health(s.max_hp)],
-				"text": tr("+%d RUN HEALTH") % gs.shown_health(K.lv("patchHeal")), "price": PriceRules.patch_price(gs.c.offer.patches, K),
+			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [gs.run_health()["hp"], gs.run_health()["max"]],
+				"text": tr("+%d RUN HEALTH") % _patch_gives(), "price": PriceRules.patch_price(gs.c.offer.patches, K),
 				"free": false, "need": _need(gs.ss.shop_why("patch", ""))}
 	return {}
 
@@ -523,7 +564,7 @@ func _clerk(o: StreetOfferState) -> void:
 	offer.name = "ImplantBox"  # PTE1 MF6: the idle block is the implants' box
 	offer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	offer.position = BOX_AREA.position
-	offer.size = BOX_AREA.size
+	offer.size = BOX_AREA.size if not gs.c.imps.is_empty() else Vector2(BOX_AREA.size.x, CLERK.size.y - BOX_AREA.position.y - UiTheme.SP_S)
 	p.add_child(offer)
 	_implant_box(offer, o)  # PTE1 MF6: the implants' cardboard box stands where the free-move block was
 	_read_box = Control.new()
@@ -539,6 +580,8 @@ func _clerk(o: StreetOfferState) -> void:
 	t2.name = "PayAtWindow"
 	t2.position = Vector2(CLERK.size.x - FACE_X - t2.get_minimum_size().x, UiTheme.SP_S)
 	p.add_child(t2)
+	if gs.c.imps.is_empty():
+		return
 	var rule := ColorRect.new()
 	rule.color = Color(cy, 0.5)
 	rule.position = Vector2(FACE_X, UP_RULE_Y - UiTheme.SP_XS)
@@ -664,11 +707,12 @@ func _counter() -> void:
 	var ctr: Control = BShopLook.counter(COUNTER)
 	ctr.name = "SeamCounter"
 	add_child(ctr)
+	_counter_kit(ctr)
+	_counter_box(ctr, gs.c.offer)
 	if _book_open:
 		return
-	var nb := ClosedNotebook.new(tr("SLAP STACK"))
+	var nb := ShopC2OpenBook.new(_groups, func(k: String) -> BCardData: return gs.K.card(k))
 	nb.name = "SlapStackNotebook"
-	nb.fit(BOOK_SIZE, BOOK_WORD)
 	nb.position = BOOK_AT
 	nb.pressed.connect(func() -> void:
 		_book_anim = true
@@ -731,21 +775,24 @@ func _book(op: BOperativeState) -> void:
 	_strip.size = STRIP.size
 	page.add_child(_strip)
 	_fill_strip()
-	_book_stage = null
 	if _book_anim:
 		_book_anim = false
-		# PNC1 (2.4): the closed book slides up from the counter, parks over the pegboard and opens folded back to one page
-		var home_cover := ClosedNotebook.new(tr("SLAP STACK"))
-		home_cover.fit(BOOK_SIZE, BOOK_WORD)
-		home_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		home_cover.focus_mode = Control.FOCUS_NONE
-		var stage := NotebookStage.new()
-		var rest := Rect2(COUNTER.position + BOOK_AT, BOOK_SIZE)
-		stage.attach(home_cover, cover, NotebookStage.style_of(&"SLAP_STACK_SHOP"), rest,
-			Rect2(BOOK.position + (BOOK.size - BOOK_SIZE) * 0.5, BOOK_SIZE))
-		add_child(stage)
-		_book_stage = stage
-		stage.open()
+		_grow_book(cover, true)
+
+
+## The SLAP STACK comes up from the counter to its place over the pegboard, or (not `up`) goes back down.
+func _grow_book(cover: Control, up: bool) -> Tween:
+	if not Motion.animating():
+		return null
+	var low := COUNTER.position + BOOK_AT
+	var small := Vector2.ONE * (ShopC2OpenBook.SMALL * NotebookLook.shared().book_rect.size.x / BOOK.size.x)
+	if up:
+		cover.position = low
+		cover.scale = small
+	var way := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if up else Tween.EASE_IN)
+	way.tween_property(cover, ^"position", BOOK.position if up else low, BOOK_SECONDS)
+	way.tween_property(cover, ^"scale", Vector2.ONE if up else small, BOOK_SECONDS)
+	return way
 
 
 ## The sticker roll: a horizontal scroll of a two-row grid on the backing paper, one sticker per kind and upgrade level.

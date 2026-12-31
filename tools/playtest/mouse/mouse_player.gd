@@ -1,0 +1,331 @@
+class_name MousePlayer
+extends Node
+## Plays the game with nothing but a mouse: looks what can be pressed (`MouseEyes`), chooses by a seeded stream, moves the pointer there and presses, as
+## the engine would. Notes where it is stuck, what fails, and what cannot be pressed though it is shown.
+
+signal over
+
+## Never pressed: it ends the program, the campaign or the settings the run stands on.
+const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
+const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back"]
+const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "keep", "stay", "go", "jack in"]
+const STUCK_AFTER := 40
+## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.
+const PATIENCE := 30.0
+const RESTS := 4.0
+const LOOKS := 0.2
+const HASTY := 0.06
+const WHOLE := 0.7  # of the screen: what covers that much is a page, not a sign in the way
+const KEPT := 10
+## A fight that is helped is won for the player after this many turns (chance does not win many).
+const HELP_AFTER := 3
+
+var game: BGame
+var rng := RandomNumberGenerator.new()
+var ear := ErrorEar.new()
+var findings: Array[Dictionary] = []
+var steps_most := 400
+var helped := 0.85
+var out := ""
+var step := 0
+var clock := 0.0
+## Screens seen and how often something was pressed on each.
+var been: Dictionary = {}
+var moves := 0
+var ends: Array[String] = []
+var _eyes := MouseEyes.new()
+var _last: Array[String] = []
+var _since := 0  # presses since the campaign went on
+var _tried: Dictionary = {}
+var _told: Dictionary = {}
+var _odd: Dictionary = {}  # what looked wrong at the last look
+var _swept: Dictionary = {}
+var _place := ""
+var _in_page := 0  # presses in the open notebook: it gets enough of reading
+var _turns := 0
+var _helps := false
+var _at := Vector2(640, 400)
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS  # an open page stops the game, not the hand
+	OS.add_logger(ear)
+	game.applied.connect(_on_applied)
+
+
+func _exit_tree() -> void:
+	OS.remove_logger(ear)
+	_eyes.done()
+
+
+func _process(delta: float) -> void:
+	clock += delta
+	if DisplayServer.get_name() == "headless":
+		RenderingServer.frame_post_draw.emit()  # nobody draws, and the game waits for a drawn frame at some places
+
+
+func _on_applied(move: String, answer: Dictionary) -> void:
+	if not bool(answer.get("ok", false)):
+		return
+	moves += 1
+	_went_on()
+	if move.begins_with("send") or move == "fw:send":
+		_turns += 1
+	_last.append("    -> %s" % move)
+
+
+func _went_on() -> void:
+	_since = 0
+	_tried.clear()
+
+
+## Where the player is, in one word.
+func place() -> String:
+	var at := "title"
+	if game.gs != null:
+		at = String(game.gs.c.screen)
+	elif game.view is BTitleView:
+		at = "title/%s" % (game.view as BTitleView).page_name
+	var layer := WorldPanels.layer()
+	return at + ("+%s" % layer.current if layer != null and layer.current != &"" else "") + ("+overlay" if game.overlay != null else "")
+
+
+func play() -> void:
+	while step < steps_most:
+		var seen := await _rest()
+		_hear()
+		if OS.has_environment("MOUSE_SEES"):
+			print("     sees ", seen.map(func(f: Dictionary) -> String: return "%s (%.2f)" % [f["key"], _worth(f)]))
+		if seen.is_empty():
+			_find("STUCK", "nothing can be pressed for %d s" % PATIENCE, place())
+			break
+		var at := place()
+		if at != _place:
+			if at.begins_with("end") and game.gs != null:
+				ends.append(String(game.gs.c.result))
+			if at.get_slice("+", 0) != _place.get_slice("+", 0):
+				_went_on()
+				_turns = 0
+				_helps = rng.randf() < helped
+			_place = at
+		await _check(seen)
+		if at == "fight" and _helps and _turns >= HELP_AFTER:
+			_turns = 0
+			_last.append("    (helped: the fight is won)")
+			game.apply_intent(BJumpDriver.DEV_WIN)
+			continue
+		if not await _press_one(seen):
+			_since += 1
+		if _since >= STUCK_AFTER or _in_page >= STUCK_AFTER * 2:
+			_find("STUCK", "%d presses and nothing goes on" % maxi(_since, _in_page), at)
+			break
+		if ends.size() > 0 and _place.begins_with("title"):
+			break  # a whole campaign, and home again
+	_hear()
+	over.emit()
+
+
+# --- looking ------------------------------------------------------------------------------------
+
+func _look() -> Array[Dictionary]:
+	_eyes.look(get_tree().root, get_viewport().get_visible_rect(), Vector2(rng.randf(), rng.randf()))
+	var front := _front()
+	return _eyes.found.filter(func(f: Dictionary) -> bool: return bool(f["enabled"]) and (front == null or front.is_ancestor_of(f["on"])))
+
+
+## The page that lies over everything else, if one does: what is under it is not meant to be pressed.
+func _front() -> Node:
+	var layer := WorldPanels.layer()
+	if layer != null and layer.standing():
+		return layer
+	return game.overlay if is_instance_valid(game.overlay) else null
+
+
+func _wait(seconds: float) -> void:
+	var until := clock + seconds
+	while clock < until:
+		await get_tree().process_frame
+
+
+## What can be pressed when the picture has come to rest, or at once now and then.
+func _rest() -> Array[Dictionary]:
+	var from := clock
+	var before := ""
+	var hasty := rng.randf() < HASTY
+	while clock - from < PATIENCE:
+		await _wait(LOOKS)
+		var seen := _look().filter(func(f: Dictionary) -> bool: return _worth(f) > 0.0)
+		var now := ",".join(seen.map(func(f: Dictionary) -> String: return "%s%s" % [f["key"], "" if f["board"] else str((f["at"] as Vector2).snappedf(4.0))]))
+		if seen.all(func(f: Dictionary) -> bool: return f["on"] is PanelTabs) and clock - from < PATIENCE * 0.5:
+			before = now  # the tabs are always there: the place itself is not ready
+			continue
+		if not seen.is_empty() and (hasty or now == before or clock - from > RESTS):
+			return seen
+		before = now
+	return []
+
+
+## How much it likes to press `f`.
+func _worth(f: Dictionary) -> float:
+	var says := String(f["words"]).to_lower()
+	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
+		return 0.0
+	var w := 1.0
+	if f["on"] is PanelTabs:
+		w = 0.3 if _front() == null else 0.6 * _in_page
+	elif f["board"]:
+		w = 2.5
+	elif f["on"] is FwHandCard:
+		var s := game.view as FwFightScreen
+		w = 3.0 if s != null and s.controller != null and s.controller.picked < 0 and s.controller.playable((f["on"] as FwHandCard).index) else 0.05
+	elif f["on"] is FwSendSticker:
+		var s := game.view as FwFightScreen
+		var could := false
+		if s != null and s.controller != null and s.controller.state != null:
+			could = range(s.controller.state.hand.size()).any(func(h: int) -> bool: return s.controller.playable(h))
+		w = 0.3 if could else 8.0
+	elif not f["button"]:
+		w = 0.2 if _front() == null else 0.6
+	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
+		w = 2.5 if _since < STUCK_AFTER / 2 else 6.0
+	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
+		w = 0.12 if _since < STUCK_AFTER / 2 else 1.0
+	return w / (1.0 + 2.0 * float(_tried.get(f["key"], 0)))
+
+
+# --- pressing -----------------------------------------------------------------------------------
+
+func _point(at: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = at
+	m.global_position = at
+	m.relative = at - _at
+	_at = at
+	get_viewport().push_input(m, true)
+
+
+func _button(down: bool) -> void:
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_LEFT
+	b.pressed = down
+	b.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	b.position = _at
+	b.global_position = _at
+	get_viewport().push_input(b, true)
+
+
+## The pointer is over `c` when it is at `at`: null, or what is there instead.
+func _in_the_way(c: Control, at: Vector2) -> Control:
+	_point(at)
+	var top := get_viewport().gui_get_hovered_control()
+	return null if top == c or (top != null and c.is_ancestor_of(top)) else top if top != null else c
+
+
+func _press_one(seen: Array[Dictionary]) -> bool:
+	var left := seen.duplicate()
+	while not left.is_empty():
+		var f := _choose(left)
+		left.erase(f)
+		if not is_instance_valid(f["on"]):
+			continue
+		for at: Vector2 in f["points"]:
+			if get_viewport().get_visible_rect().has_point(at) and _in_the_way(f["on"], at) == null:
+				await get_tree().process_frame
+				await get_tree().process_frame
+				_do(f, at)
+				await get_tree().process_frame
+				return true
+		if OS.has_environment("MOUSE_SEES"):
+			var top := _in_the_way(f["on"], f["at"])
+			print("     cannot press %s: %s" % [f["key"], str(top.get_path()) if top != null else "outside"])
+	return false
+
+
+func _do(f: Dictionary, at: Vector2) -> void:
+	step += 1
+	_in_page = _in_page + 1 if _front() != null else 0
+	if _in_page == 0:
+		_since += 1  # reading is no standstill
+	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
+	been[_place] = int(been.get(_place, 0)) + 1
+	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
+	print(line)
+	_last.append(line)
+	while _last.size() > KEPT * 2:
+		_last.pop_front()
+	_button(true)
+	_button(false)
+
+
+func _kin(f: Dictionary) -> Variant:
+	return f["on"] if f["board"] else f["words"]
+
+
+func _choose(from: Array) -> Dictionary:
+	var alike: Dictionary = {}  # the places of one board, and signs that say the same, count as one
+	for f: Dictionary in from:
+		alike[_kin(f)] = int(alike.get(_kin(f), 0)) + 1
+	var sum := 0.0
+	var worth: Array[float] = []
+	for f: Dictionary in from:
+		var w := _worth(f) / float(alike[_kin(f)])
+		worth.append(w)
+		sum += w
+	var at := rng.randf() * sum
+	for i in from.size():
+		at -= worth[i]
+		if at <= 0.0:
+			return from[i]
+	return from[-1]
+
+
+# --- what is wrong ------------------------------------------------------------------------------
+
+func _hear() -> void:
+	for e: Dictionary in ear.take():
+		_find("ERROR", "%s\n%s\n%s" % [e["what"], e["where"], e["way"]], place(), "%s|%s" % [e["what"], e["where"]])
+
+
+## Signs that are not where they can be pressed, words that are cut: told when it is so at two looks in a row.
+func _check(seen: Array[Dictionary]) -> void:
+	var now: Dictionary = {}
+	for f in _eyes.found:
+		if f["button"] and not f["scrolls"] and float(f["shown"]) < 0.6:
+			now["OUTSIDE|%s" % f["key"]] = "%d %% of it is in the picture: %s" % [roundi(float(f["shown"]) * 100.0), f["area"]]
+	for c in _eyes.words:
+		if is_instance_valid(c) and MouseEyes.is_cut(c):
+			now["CUT OFF|%s" % _eyes._key(c)] = "\"%s\" in %d px" % [c.get("text"), c.size.x]
+	var state := "%s:%s" % [_place, ",".join(seen.map(func(f: Dictionary) -> String: return f["key"] if not f["board"] else ""))]
+	if not _swept.has(state):
+		_swept[state] = true
+		var most := get_viewport().get_visible_rect().get_area() * WHOLE
+		for f in seen:
+			if not f["button"] or not is_instance_valid(f["on"]):
+				continue
+			var under: Array[Control] = []
+			for at: Vector2 in f["points"]:
+				var top := _in_the_way(f["on"], at)
+				if top != null and top != f["on"] and (top.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, top.size)).get_area() < most:
+					under.append(top)
+			if under.size() >= 3:
+				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s" % [under.size(), _eyes._key(under[0])]
+				_swept.erase(state)
+	for k: String in now:
+		if _odd.has(k):
+			_find(k.get_slice("|", 0), "%s: %s" % [k.get_slice("|", 1), now[k]], _place, k)
+	_odd = now
+	await get_tree().process_frame
+
+
+func _find(kind: String, what: String, at: String, once: String = "") -> void:
+	if once != "" and _told.has(once):
+		_told[once]["times"] += 1
+		return
+	var f := {"kind": kind, "what": what, "place": at, "step": step, "clock": snappedf(clock, 0.1), "times": 1, "last": _last.slice(-KEPT * 2), "picture": ""}
+	if out != "" and DisplayServer.get_name() != "headless":
+		f["picture"] = "%s_%03d.png" % [kind.to_lower().replace(" ", "_"), findings.size()]
+		get_viewport().get_texture().get_image().save_png(out.path_join(f["picture"]))
+	if once != "":
+		_told[once] = f
+	findings.append(f)
+	print("FOUND %s at step %d in %s: %s" % [kind, step, at, what])

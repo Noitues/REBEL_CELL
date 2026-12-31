@@ -68,6 +68,19 @@ func test_it_starts_where_the_end_stood_and_lands_on_the_title() -> void:
 		await wait_process_frames(1)
 
 
+func test_the_cars_over_the_city_stay_while_the_file_changes_its_place_and_go_with_it() -> void:
+	var e := _end(HqCaseFile.End.WON)
+	var cars := e.cars
+	var other := Control.new()
+	_screen.add_child(other)
+	e.reparent(other)  # as on the way home in the game
+	await wait_process_frames(2)
+	assert_true(is_instance_valid(cars) and cars.visible)
+	e.free()
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(cars))
+
+
 func test_their_folder_goes_with_its_stamp_on() -> void:
 	var e := _end(HqCaseFile.End.LOST)
 	var f := FileLeaves.start(e, _city)

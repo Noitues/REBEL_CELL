@@ -55,7 +55,7 @@ const ACTS := {
 		"keys": [
 			[0.0, "", {}],
 			[0.1, "out", {"hip": Vector3(0, 0.02, -0.03), "turn": Vector3(-0.1, 0, 0), "feet": 0.2, "head": Vector3(-0.2, 0, 0)}],
-			[0.26, "both", {"turn": Vector3(0.02, 0.15, 0.1), "head": Vector3(0.1, 0.35, 0.22), "free": 1.0, "hand": EAR, "gun": Vector3(0.65, 0.1, 0)}],
+			[0.26, "both", {"turn": Vector3(0.02, 0.15, 0.1), "look": 1.0, "head": Vector3(0.1, 0.0, 0.22), "free": 1.0, "hand": EAR, "gun": Vector3(0.65, 0.1, 0)}],
 		],
 		"breath": {"head": Vector3(0.05, 0.12, 0)},
 	},
@@ -63,7 +63,7 @@ const ACTS := {
 		"keys": [
 			[0.0, "", {}],
 			[0.12, "out", {"hip": Vector3(0, -0.06, 0), "turn": Vector3(0.1, 0, 0), "gun": Vector3(0.3, 0, 0), "head": Vector3(0.3, 0, 0)}],
-			[0.32, "both", {"hip": Vector3(0, 0, 0), "turn": Vector3(-0.05, -0.4, 0), "head": Vector3(-0.25, -0.5, 0), "gun": Vector3(0.75, 0.25, 0), "free": 0.7, "hand": Vector3(0.55, 0.62, 0.12)}],
+			[0.32, "both", {"hip": Vector3(0, 0, 0), "turn": Vector3(-0.05, -0.4, 0), "look": 1.0, "head": Vector3(-0.25, 0.0, 0), "gun": Vector3(0.75, 0.25, 0), "free": 0.7, "hand": Vector3(0.55, 0.62, 0.12)}],
 		],
 		"breath": {"head": Vector3(0.05, 0.15, 0)},
 	},
@@ -71,7 +71,7 @@ const ACTS := {
 		"keys": [
 			[0.0, "", {}],
 			[0.1, "out", {"hip": Vector3(0, 0.03, 0), "feet": 0.4, "turn": Vector3(-0.12, 0, 0), "gun": Vector3(-0.95, 0.35, 0), "head": Vector3(-0.15, 0, 0)}],
-			[0.3, "both", {"turn": Vector3(-0.06, 0.1, 0), "head": Vector3(-0.1, 0.5, -0.1)}],
+			[0.3, "both", {"turn": Vector3(-0.06, 0.1, 0), "look": 1.0, "head": Vector3(-0.1, 0.0, -0.1)}],
 		],
 		"breath": {"head": Vector3(0, 0.2, 0)},
 	},

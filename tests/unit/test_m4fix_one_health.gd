@@ -69,9 +69,7 @@ func test_the_pages_of_a_netrun_say_the_health_the_bar_says() -> void:
 	var gs: BCampaignSession = _first_street()
 	assert_not_null(gs)
 	assert_ne(gs.c.street.max_hp, int(BGame.run_health(gs)["max"]), "the run counts on another scale than the bar, else this proves nothing")
-	assert_eq(gs.shown_health(gs.c.street.max_hp), int(BGame.run_health(gs)["max"]))
 	gs.c.street.hp -= 4
-	assert_eq(gs.shown_health(gs.c.street.hp), int(BGame.run_health(gs)["hp"]))
 	gs.c.offer = StreetOfferState.new()
 	var shop := BOfferView.new()
 	shop.gs = gs

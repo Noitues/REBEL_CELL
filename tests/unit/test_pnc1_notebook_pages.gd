@@ -154,3 +154,62 @@ func test_the_netrun_complete_page_is_the_stolen_documents() -> void:
 	assert_true(has_op, "an operative is always offered")
 	assert_not_null(v.find_child("Move_nr_skip", true, false), "SKIP stays")
 	BView.free_buried()
+
+
+func test_the_stolen_goods_cost_red_dollars_and_what_is_given_has_no_price() -> void:
+	var g := _session()
+	g.c.credits = 500
+	g.roll_netrun_reward()
+	var v := BNetrunRewardView.new()
+	v.size = Vector2(1280, 720)
+	add_child_autofree(v)
+	v.refresh(g)
+	for i in g.c.nr.size():
+		var price := int((g.c.nr[i] as Dictionary)["price"])
+		var shown := v.find_child("Offer_%d" % i, true, false).find_child("Price", true, false) as Label
+		if price > 0:
+			assert_eq(shown.text, "$%d" % price)
+		else:
+			assert_null(shown, "offer %d is given: no price" % i)
+	BView.free_buried()
+
+
+func test_the_report_carries_the_photo_of_the_site_on_free_paper() -> void:
+	var g := _session()
+	g.roll_netrun_reward()
+	var v := BNetrunRewardView.new()
+	v.size = Vector2(1280, 720)
+	add_child_autofree(v)
+	v.refresh(g)
+	var sheet := v.find_child("ReportSheet", true, false) as Control
+	var photo := v.find_child("SitePhoto", true, false) as SitePhoto
+	var words := v.find_child("Ledger", true, false) as Control
+	assert_gt(photo.position.y, words.position.y + words.size.y, "under the last line")
+	assert_lt(photo.position.y + photo.size.y, sheet.size.y, "on the sheet")
+	assert_gt(photo.position.x, (v.find_child("Move_nr_skip", true, false) as Control).position.x + 60.0, "beside SKIP")
+	var print_of := photo.get_node("Print") as TextureRect
+	assert_gt(float((print_of.material as ShaderMaterial).get_shader_parameter(&"mark")), 0.0, "a street of elsewhere has our mark sprayed over it")
+	var street := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGB8))
+	v.show_site(street)
+	photo = (v.find_child("ReportSheet", true, false) as Control).find_child("SitePhoto", true, false)
+	print_of = photo.get_node("Print")
+	assert_eq(print_of.texture, street)
+	assert_eq(float((print_of.material as ShaderMaterial).get_shader_parameter(&"mark")), 0.0, "the house itself wears it already")
+	BView.free_buried()
+
+
+func test_the_site_photo_is_cut_round_the_mark_and_stays_in_the_picture() -> void:
+	var on := Rect2(0, 90, 1280, 630)
+	var r := SitePhoto.cut(Rect2(400, 100, 80, 80), on, Vector2(300, 200))
+	assert_true(r.encloses(Rect2(400, 100, 80, 80)))
+	assert_almost_eq(r.size.x / r.size.y, 1.5, 0.01)
+	assert_true(on.encloses(SitePhoto.cut(Rect2(0, 0, 80, 80), on, Vector2(300, 200))))
+
+
+func test_healing_is_told_in_the_integrity_the_fight_counts() -> void:
+	var s := StreetState.new()
+	s.max_hp = 30
+	var one := FwStreetAdapter.integrity_per_health(s)
+	assert_almost_eq(one, FwSeamConfigData.shipped().integrity_scale / 30.0, 0.0001)
+	assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}, one), "heal %d" % roundi(6 * one))
+	assert_eq(BEventPage.effect_text({"verb": "CREDITS", "n": 6}, one), "+$6")

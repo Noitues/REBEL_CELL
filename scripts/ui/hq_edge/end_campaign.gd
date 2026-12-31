@@ -7,6 +7,7 @@ extends RefCounted
 ## the old rule (lever boss1Camp at 0).
 enum At { GOES_ON, THROWN_BACK, WON, NOBODY_LEFT, HQ_FELL, REPELLED }
 
+const CLOSED_BY := {At.NOBODY_LEFT: "no operative left", At.HQ_FELL: "HQ LOST", At.REPELLED: "attack REPELLED"}
 const ENDS := {"won": At.WON, "cell": At.NOBODY_LEFT, "hq": At.HQ_FELL, "boss": At.REPELLED}
 
 
@@ -54,6 +55,25 @@ static func hq(gs: BCampaignSession, places: Dictionary) -> HqFacts:
 	return f
 
 
+## The prints of everybody we lost, in the order they went.
+static func lost(gs: BCampaignSession) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cs: String in gs.c.lost_ops:
+		for p in gs.crew_book.people:
+			if p["cs"] == cs and p["fate"] == BCrewBook.LOST:
+				out.append(print_of(p))
+				break
+	return out
+
+
+## The prints of those who are left, for the end we choose ourselves.
+static func living(gs: BCampaignSession) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for o in gs.c.crew:
+		out.append(print_of(gs.crew_book.person(o.id)))
+	return out
+
+
 ## One of the crew as our photos take them; the face is the one the port's own pages show. {} gives an empty print.
 static func print_of(p: Dictionary) -> Dictionary:
 	return {"name": p.get("cs", ""), "class_id": BHqLook.CLASS_BUST.get(p.get("cls", ""), &""), "id": StringName(p.get("cs", "")),
@@ -66,6 +86,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 	var d := DossierFacts.new()
 	var corp := load("res://content/corporations/%s.tres" % c.corp.to_lower()) as CorporationData
 	d.won = c.result == "won"
+	d.closed_by = CLOSED_BY.get(at(gs), "")
 	d.corporation_id = corp.id
 	d.corporation_name = corp.display_name
 	d.corporation_letterhead = corp.letterhead_name
@@ -86,6 +107,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 			d.raids_lost += 1
 		else:
 			d.raids_won += 1
+		d.raid_log.append({"heat": int(r["heat"]), "words": _raid_words(r, d.heat_max)})
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ:
 			d.held += 1 if s["state"] == "claimed" else 0
@@ -99,11 +121,25 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 		var row := print_of(p)
 		row.merge({"class_name": String(p["cls"]).capitalize(), "rank": p["lv"], "alive": not lost, "runs": p["runs"],
 			"post": "" if post in ["", BCampaignState.HQ] else String(places[CityCampaign.place_of(post).x]["name"])})
+		if at(gs) == At.HQ_FELL and post == BCampaignState.HQ:
+			row["caught"] = true
+		elif not d.won and row["post"] != "":
+			row["seen"] = row["post"]
 		d.crew.append(row)
 		d.deaths += 1 if lost else 0
 		if d.most_troublesome.is_empty() or row["runs"] > d.most_troublesome["runs"]:
 			d.most_troublesome = row
 	return d
+
+
+## How one raid went, in the words of the port's own page.
+static func _raid_words(r: Dictionary, purge: int) -> String:
+	var words := "HELD"
+	if r["grade"] == BCampaignRaid.GRADE_REACHED:
+		words = "HQ HIT, HELD"
+	elif r["grade"] == BCampaignRaid.GRADE_OVERRUN:
+		words = "OVERRUN, HQ LOST" if int(r["hqAfter"]) <= 0 else "OVERRUN, CELL SURVIVED"
+	return ("PURGE: " if int(r["heat"]) >= purge else "") + words
 
 
 static func _boss() -> Dictionary:
