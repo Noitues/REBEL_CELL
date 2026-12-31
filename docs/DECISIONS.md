@@ -21403,5 +21403,5 @@ new raid without a table of its own. Read, never written:
 - What stands in the streets, whom they came for and how many raids there were comes from the stand the last raid left.
 
 Open questions for the designer:
-- The four upgrades of the raid's traps have no source in this campaign yet: a raid gets none.
+- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet: a raid gets none.
 - The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
