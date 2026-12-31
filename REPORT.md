@@ -1,4 +1,37 @@
-# Reports of group city, newest first
+# Report: city (newest first)
+
+## 31 Dec, 03:35: slice 3, first part. `claude/helper-city` at fdc3f054e
+
+The city is the map of the joined game. The branch is a real merge of fight's c9ce90689 with ours; it does not contain slice 1 or the hub's batches 13 and later.
+
+**Film:** `films/city_round_joined.mp4` (28 s, the real `BGame`): place, person, JACK IN, down, the port's street page, its reward page, up, the news, MOVE IN. The rooms are left out: the run is won by a call of the rules' own end of a street. It replaces `port_rounds.mp4`, which was made from recorded facts.
+
+**What works**
+- `BCityPage` (`scripts/ui/b/b_city_page.gd`) stands for the screens `map` and `brief`. Every press is a move of the port's rules.
+- MOVE IN / BACK TO … hang at the place just won. Nothing else can be pressed until then, as in the rules.
+- A called raid stands in the city as DEFEND and opens the port's raid page.
+- NETWORK opens the port's own map (moving people between posts, HQ, workshop); TO THE CITY leads back.
+- A run taken up from a save is told from the save on (written, not tested).
+
+**Tests:** selection against c9ce90689: 689 tests, 0 failing, 9 pending. Schema check passes. Not run: full suite, precommit.
+
+**Not there yet**
+- The street page is the port's, so there is a cut at the bottom of the way down and before the way up. Slice 1 closes it: `BStage` should take over at `BCityPage.in_street`, and give me the run's end for `round.run_over`.
+- The run at Solace's HQ: the port's page comes at once.
+- Title to city: a cut, the title is still the port's (slice 5).
+- A length of the Core lighting up again after a raid: waits for `EndCampaign` in the tree.
+- MENU is a sticker of mine only until the panels know the campaign (slice 2). Credits are seen under MARKET only.
+- The answer's level rule is not in: I took their adapter from before it (0fa1dc182).
+- Nothing shows at which place somebody is posted; the hand looks the same.
+
+**Seen in the port's rules, for the designer:** a run starts from the runner's post. After MOVE IN with only one operative, Crane Yard and North Mast are out of reach and their lamps go out. That is right by the rules, but the city does not say why. My proposal: tell it on the MOVE IN sticker's hover. Shall I?
+
+**Files of others I touched**
+- fight: `b_game.gd` (choice of the page, the ground under the screens, NETWORK), `run_world.gd` (street from `CityCampaign.place_of`), `run_bridge.gd` (page changes as callbacks for the three ways of batch 12).
+- answer: `city_answer.gd` moved in, one function added; `tier` in `city_view_model.gd`.
+
+**Next:** when slice 1 is up I merge it and join both ends of the street, then Solace's HQ.
+
 
 ## 31 Dec: to the group "end", about the five lengths of the Core
 - **Already in:** since 8ac0adca7 (claude/helper-city) `CityCampaign` fills `powers` from the port's boss table, A3 to E3, from the foot up; the README's wrong line is gone. I read your `EndCampaign.powers` (claude/helper-end): same table, same order, same rule, so city and H1 / H3 agree today.
