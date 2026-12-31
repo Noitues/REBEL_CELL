@@ -102,6 +102,8 @@ func test_the_scout_sees_every_change_of_the_stand() -> void:
 		var then := s.copy()
 		changes[k].call(then)
 		assert_ne(scout._plain(then), was, k)
+	RaidBShop.buy(s, RaidBShop.ROADBLOCK)
+	assert_eq(scout._plain(s), was, "what we buy does not make them look for other streets")
 
 
 func test_the_raid_it_draws_up_can_be_fought() -> void:
