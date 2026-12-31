@@ -163,18 +163,22 @@ static func draw_pips(ci: CanvasItem, have: int, total: int) -> void:
 			ci.draw_arc(c, float(e["r"]), 0.0, TAU, 32, col, float(e["w"]), true)
 
 
-## Signed distance (px, negative inside) of `p` to a convex quad.
-static func quad_dist(q: PackedVector2Array, p: Vector2) -> float:
+## The outward normals of the sides of a convex quad, side i from corner i.
+static func quad_normals(q: PackedVector2Array) -> PackedVector2Array:
 	var area: float = 0.0
 	for i in q.size():
 		area += q[i].cross(q[(i + 1) % q.size()])
 	var sgn: float = 1.0 if area > 0.0 else -1.0
-	var d: float = -INF
+	var out := PackedVector2Array()
 	for i in q.size():
-		var a: Vector2 = q[i]
-		var e: Vector2 = q[(i + 1) % q.size()] - a
-		d = maxf(d, (p - a).dot(Vector2(e.y, -e.x).normalized() * sgn))
-	return d
+		var e: Vector2 = q[(i + 1) % q.size()] - q[i]
+		out.append(Vector2(e.y, -e.x).normalized() * sgn)
+	return out
+
+
+## Signed distance (px, negative inside) of `p` to a convex quad with `normals` (`quad_normals`).
+static func quad_dist(q: PackedVector2Array, normals: PackedVector2Array, p: Vector2) -> float:
+	return maxf(maxf((p - q[0]).dot(normals[0]), (p - q[1]).dot(normals[1])), maxf((p - q[2]).dot(normals[2]), (p - q[3]).dot(normals[3])))
 
 
 static func _over(dst: Color, src: Color) -> Color:
@@ -247,11 +251,13 @@ static func operative_look() -> Dictionary:
 	var img := Image.create(rb.size.x, rb.size.y, false, Image.FORMAT_RGBA8)
 	var paper: Color = FwKit.col(String(o["paper"]))
 	var dark: Color = FwKit.col(String(o["panel"]))
+	var rim_n := quad_normals(rim)
+	var field_n := quad_normals(field)
 	for y in rb.size.y:
 		for x in rb.size.x:
 			var p: Vector2 = Vector2(rb.position) + Vector2(x + 0.5, y + 0.5)
-			var px: Color = Color(paper, clampf(0.5 - quad_dist(rim, p) / AA_PX, 0.0, 1.0))
-			var a: float = clampf(0.5 - quad_dist(field, p) / AA_PX, 0.0, 1.0)
+			var px: Color = Color(paper, clampf(0.5 - quad_dist(rim, rim_n, p) / AA_PX, 0.0, 1.0))
+			var a: float = clampf(0.5 - quad_dist(field, field_n, p) / AA_PX, 0.0, 1.0)
 			if a > 0.0:
 				px = _over(px, Color(dark, a))
 			if px.a > 0.0:

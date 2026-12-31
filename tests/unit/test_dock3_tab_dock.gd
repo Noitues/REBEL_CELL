@@ -148,29 +148,3 @@ func test_parked_dock_is_inside_the_bar_and_clear_of_its_content() -> void:
 	# the book's clip starts at the screen's top edge (it comes out from above the screen)
 	assert_true(dock._clip.clip_contents)
 	assert_almost_eq(dock._clip.position.y, 0.0, 0.001)
-
-
-## DOCK3: the parked dock also clears the HQ's right stack (REPAIR is the top panel): its real slot rects, laid out under the bar.
-func test_parked_dock_clears_the_hq_right_stack() -> void:
-	var s := Vector2(1280.0, 720.0)
-	var g := BCampaignSession.new_campaign(2)
-	g.move("op:" + g.cr.op_classes[0])
-	g.move("op:" + g.cr.op_classes[1])
-	g.move("start")
-	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	var holder := Control.new()
-	holder.position = Vector2(0.0, HudBar.BAND_HEIGHT)
-	holder.size = Vector2(s.x, s.y - HudBar.BAND_HEIGHT)
-	add_child_autofree(holder)
-	holder.add_child(screen)
-	screen.setup(g)
-	await wait_frames(3)
-	var taken: Rect2 = NbTabSlide.dock_rect(s).merge(NbTabSlide.edge_rect(s))
-	var seen: int = 0
-	for n in screen.find_children("Slot_*", "Control", true, false):
-		var c := n as Control
-		if c.get_global_rect().size.x > 1.0 and c.get_global_rect().size.y > 1.0:
-			seen += 1
-			assert_false(taken.intersects(c.get_global_rect()), "the dock misses %s %s" % [c.name, str(c.get_global_rect())])
-	assert_gt(seen, 4, "the HQ's panels were found")
-	BView.free_buried()

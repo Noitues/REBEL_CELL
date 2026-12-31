@@ -1,6 +1,7 @@
 extends Control
 ## Films how a run ends in the campaign as it is played (`BGame`, `BRunEnd`), pressed by itself: the room, its fight, the end, up to the city and what it tells.
 ##   --edge=LOST: the first fight lost (D3)     --edge=NET: the same, and the safety net catches them     --edge=WON: the last room won (D4), its reward skipped
+##   --edge=BUY: a raid waits, and pieces are bought for it on the city
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/runend_b.tscn -- --edge=LOST
 ## Prints "RUNEND <what> frame <n>" at every joint.
 
@@ -28,6 +29,11 @@ func _ready() -> void:
 	add_child(_game)
 	var gs := BCampaignSession.new_campaign(2, null, null, Callable(), true)
 	_pilot.gs = gs
+	if edge == "BUY":
+		await _buy(gs)
+		print("RUNEND DONE")
+		get_tree().quit()
+		return
 	while not _starts(gs, edge == "WON"):
 		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 	gs.c.safety_net = edge == "NET"
@@ -51,6 +57,33 @@ func _ready() -> void:
 	await _end()
 	print("RUNEND DONE")
 	get_tree().quit()
+
+
+func _buy(gs: BCampaignSession) -> void:
+	while gs.c.screen != BCampaignState.SCREEN_MAP:
+		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
+	gs.c.claim_seq += 1
+	gs.c.site("C1")["state"] = "claimed"
+	gs.c.site("C1")["claimedAt"] = gs.c.claim_seq
+	gs.c.credits = 48
+	gs.heat_add(gs.K.lv(gs.cr.heat_mark_levers[0]))
+	gs.maybe_raid()
+	_game.gs = gs
+	_game.refresh()
+	await _until(func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).sign_of(&"pieces") != null, "the city")
+	var city := _game.view as BCityPage
+	await _wait(TAIL)
+	_say("the hand")
+	city.sign_of(&"pieces").pressed.emit()
+	await _wait(READ)
+	for slot: int in [0, 1, 0, 2]:
+		city.round.view._buy(slot)
+		await _wait(READ)
+	_say("no more")
+	city._pieces.card_of("JAM").pressed.emit()
+	await _wait(READ)
+	city.sign_of(&"pieces").pressed.emit()
+	await _wait(TAIL)
 
 
 ## Before the first room's fight, or before the last one's.

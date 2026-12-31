@@ -23,7 +23,7 @@ const ALLOWED: Array[String] = [
 	"nr_zoom.gd:rows", "nr_zoom.gd:hs",  # ART nr_zoom capture tool: [-height, label] rows / heights (floats)
 	"heat_rules.gd:out", "map_graph.gd:targets", "netrun_session.gd:ids",
 	"raid_resolver.gd:steps", "campaign_config_data.gd:out", "netrun_art_export.gd:bids",
-	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks",
+	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks", "end_campaign.gd:heat_marks",
 	"bit_path.gd:out", "flash_limiter.gd:sorted", "hq_scene.gd:from", "city_layout.gd:key",
 	"combat_fx_layer.gd:out", "mainframe_sign.gd:names", "bits_path.gd:out", "motion.gd:out",
 	"text_db.gd:out", "netrun_scene.gd:kids", "city_perf_probe.gd:sorted", "na25_e2e_lab.gd:sorted", "profile_frames.gd:_times",
@@ -36,6 +36,7 @@ const ALLOWED: Array[String] = [
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
 	"raid_b_build.gd:near",  # the same: corners at a corner (PackedInt32Array)
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
+	"city_view_ground.gd:all", "world_cost.gd:took",  # metres, milliseconds (floats)
 	"hq_wheel.gd:out",  # places on the wheel (ints)
 	"raid_b_map.gd:jam", "raid_b_map.gd:es", "raid_b_map.gd:l", "raid_b_map.gd:ns",  # the same (PackedInt32Array)
 	"raid_b_laying.gd:out", "raid_b_picture.gd:keys", "raid_b_picture.gd:out", "raid_b_placing.gd:from", "raid_b_placing.gd:out", "raid_b_shapes.gd:out", "raid_b_traps.gd:out", "raid_b_turning.gd:blocks", "raid_b_warnings.gd:blocks",  # the same: corners, streets, groups (ints)

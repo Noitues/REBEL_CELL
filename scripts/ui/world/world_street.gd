@@ -153,6 +153,10 @@ func _join() -> void:
 	var wet := ShaderMaterial.new()
 	wet.shader = ROAD
 	mats.append(wet)
+	wet.set_shader_parameter(&"wall_light", fronts.thrown)
+	wet.set_shader_parameter(&"shop_throw", _look.shop_throw)
+	wet.set_shader_parameter(&"shop_reach", _look.shop_reach)
+	wet.set_shader_parameter(&"car_long", _look.car_long)
 	road.name = "Wet"
 	road.mesh = _ground()
 	road.material_override = wet

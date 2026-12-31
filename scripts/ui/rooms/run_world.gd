@@ -27,6 +27,28 @@ static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	return WorldRouteData.of_graph(world, run.place.x, run.graph, run.corp, run.place.y)
 
 
+## While the title stands: starts what the first run of a session would wait for, the city's far picture and the first uses of the World's shaders.
+static func prepare() -> void:
+	if is_on():
+		CityMeshes.of_session().open(String(StreetRouteConfigData.shipped().world["city"]), RaidBoardView.LOOK)
+		World.of_session().warm_up()
+
+
+## True when `open_ahead` would wait for nothing.
+static func is_prepared() -> bool:
+	return is_on() and CityMeshes.of_session().is_far_ready() and World.of_session().is_warm()
+
+
+## Opens the World for a screen of `size` px before the first run asks for it, and draws the city once, unseen.
+static func open_ahead(size: Vector2) -> void:
+	var world := World.of_session()
+	if world.is_open():
+		return
+	_open(world, size)
+	world.stand(world.rest(_model()))
+	world.draw_unseen()
+
+
 static func _districts() -> Dictionary:
 	if _sites.is_empty():
 		_sites = JSON.parse_string(FileAccess.get_file_as_string(String(StreetRouteConfigData.shipped().world["districts"])))

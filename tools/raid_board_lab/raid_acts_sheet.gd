@@ -2,6 +2,7 @@ extends Control
 ## The raid's machines as they act (RaidBoardActs), without the city: each runs in, stops, FOAM catches it, then the fire that runs along the foam.
 ## The camera is that of a close look.
 ##   tools/run_windowed.py ... -- --resolution 1280x720 --fixed-fps 12 --write-movie <avi> res://tools/raid_board_lab/raid_acts_sheet.tscn -- [--kinds=SCOUT,TROOPER] [--wide=230]
+##   or, as pictures: --kinds=TROOPER --does=ABOUT,LOOKS --out=<path>
 
 const APART := 44.0
 const RUN := 90.0
@@ -17,6 +18,8 @@ var _kinds: PackedStringArray = ["SCOUT", "TROOPER", "BIKE", "TRUCK", "COMMANDER
 var _t := 0.0
 var _foamed := false
 var _lit := false
+var _does: PackedStringArray = []
+var _out := ""
 
 
 func _ready() -> void:
@@ -24,6 +27,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--kinds="):
 			_kinds = a.trim_prefix("--kinds=").split(",")
+		elif a.begins_with("--does="):
+			_does = a.trim_prefix("--does=").split(",")
+		elif a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
 		elif a.begins_with("--wide="):
 			wide = a.trim_prefix("--wide=").to_float()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -45,13 +52,43 @@ func _ready() -> void:
 	_figures.facing = eye.basis
 	add_child(_figures)
 	_process(0.0)
+	if not _does.is_empty():
+		await _shoot()
+		return
 	await get_tree().create_timer(RUN_SECONDS + STOPS + FOAMS + FIRE_IN + BURNS).timeout
 	print("MOCK DONE")
 	get_tree().quit()
 
 
+## Pictures of the acts --does, each by three troopers, at a few moments: one PNG for each moment.
+func _shoot() -> void:
+	for i in 5:
+		while _t < [0.12, 0.32, 0.6, 1.2, 2.0][i]:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [_out, i])
+	print("MOCK DONE")
+	get_tree().quit()
+
+
+## Three of a kind do each act of --does: one act a row, three rows to a column.
+func _plays(delta: float) -> void:
+	var units := {}
+	var right := Vector2(_figures.facing.x.x, _figures.facing.x.z)
+	var down := Vector2(-right.y, right.x)
+	for n in _does.size():
+		for k in 3:
+			var id := n * 3 + k
+			var spot := right * (k * 30.0 - 30.0 + (floori(n / 3.0) - 0.5) * 110.0) + down * ((n % 3) - 1) * 62.0
+			units[id] = {"unit": {"id": id, "kind": _kinds[0] if _kinds.size() == 1 else "TROOPER", "hold": 0, "by": "", "dark": false, "back": 0}, "at": spot, "tint": _look.enemy, "look": (down + right * 0.4).normalized(), "does": _does[n], "since": _t}
+	_figures.place(units, 1.0, delta)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if not _does.is_empty():
+		_plays(delta)
+		return
 	var right := Vector2(_figures.facing.x.x, _figures.facing.x.z)
 	var way := Vector2(-right.y, right.x).rotated(0.7) if _kinds.size() > 1 else -right.rotated(-0.75)
 	var foams := _t >= RUN_SECONDS + STOPS
