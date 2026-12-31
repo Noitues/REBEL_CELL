@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "CITY"
+title = "CITY BLACKOUT"
+needs = "BLACKOUT + BLACKOUT, touching"
+text = "They join and last as long as the longer one[, and {n} more]."
+by = Array[String](["DARK"])
+with = Array[String](["DARK"])
+family = "LIGHTS"
+state = "TOUCHING"
+effect = "JOIN"
+n = PackedInt32Array(0, 3, 5, 5)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

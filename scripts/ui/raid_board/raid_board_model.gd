@@ -35,6 +35,11 @@ static func read(path: String, p_city: RaidBoardCity, p_book: RaidBoardBook = nu
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if p_city == null or not d is Dictionary or not (d as Dictionary).has("frames"):
 		return null
+	return of(d, p_city, p_book)
+
+
+## The raid `d`: its ground, with its frames so far in `frames`; a live raid adds to those as it goes on.
+static func of(d: Dictionary, p_city: RaidBoardCity, p_book: RaidBoardBook = null) -> RaidBoardModel:
 	var m := RaidBoardModel.new()
 	m.city = p_city
 	if p_book != null:

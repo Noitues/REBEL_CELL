@@ -13,6 +13,8 @@ var d: PackedInt32Array = []
 var cost: PackedInt32Array = []
 ## Undisturbed walks from a corner (RaidBAhead).
 var strolls: Dictionary[int, RaidBStroll] = {}
+## The same for bikes, which stop at ready traps: by the corner and those traps.
+var rides: Dictionary[Array, RaidBStroll] = {}
 
 var _next: PackedInt32Array = []
 # the map's own lists: holding the map itself, which remembers this, would keep both for ever
@@ -81,7 +83,7 @@ func enters(n: int, i: int) -> bool:
 static func smash(s: RaidBState, e: int) -> int:
 	if s.map.steel[e]:
 		return s.rules.steel
-	return s.rules.smash + s.rules.parked * int(s.sites.get("GARAGE", 0))
+	return s.rules.smash + s.rules.parked * int(s.sites.get("GARAGE", 0)) + RaidBTalents.more_on(s, "TRUCK", e)
 
 
 func _price(s: RaidBState, truck: bool, bike: bool) -> void:

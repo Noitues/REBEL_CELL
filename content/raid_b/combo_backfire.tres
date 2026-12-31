@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "BACKFIRE"
+title = "BACKFIRE"
+needs = "CAR FIRE + truck smashing"
+text = "The truck is out[, and those within 1 block are stuck {n}]."
+hint = "First let it start on the roadblock, then CAR FIRE beside it."
+by = Array[String](["FIRE"])
+with = Array[String]([])
+family = "GAS"
+state = "SMASHING"
+effect = "OUT"
+n = PackedInt32Array(0, 5, 8, 8)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()
