@@ -2380,8 +2380,9 @@ func _raid_over_look() -> int:
 	var bad := RaidOverLook.new()
 	bad.home = Vector2(1.0, 1.0)
 	bad.dies = Vector2(0.2, 1.0)
-	print("Raid over look, bad values (expect 2): ", bad.validate().size())
-	if bad.validate().size() != 2:
+	bad.pace_again = 0.5
+	print("Raid over look, bad values (expect 3): ", bad.validate().size())
+	if bad.validate().size() != 3:
 		fails += 1
 	return fails
 

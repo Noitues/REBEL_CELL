@@ -9,6 +9,8 @@ signal intent(id: String)
 signal known
 ## What the campaign must keep of the raid in case the player leaves in the middle of it (`RaidLive.left_off`).
 signal noted(left: Dictionary)
+## A raid has shown something for the first time in this campaign; `seen`: all it has seen by now.
+signal saw(seen: Array[String])
 ## The board stands with a hand of its own.
 signal at_the_posts
 ## The city is the player's again, or, `lost`, the campaign is over with our HQ.
@@ -131,6 +133,8 @@ func _announce() -> void:
 	trip.over.connect(_over)
 	trip.at_the_posts.connect(_at_the_posts)
 	trip.live.noted.connect(func() -> void: noted.emit(trip.live.left_off()))
+	trip.seen = gs.raid_seen.duplicate()
+	trip.live.saw.connect(saw.emit)
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
 	_page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: ended.emit(true), CONNECT_ONE_SHOT)
 	if _resumes:

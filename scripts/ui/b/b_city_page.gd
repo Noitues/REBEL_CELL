@@ -9,6 +9,8 @@ signal in_street
 signal raid_requested
 ## The raid at hand has come so far: the campaign keeps it, should the player leave (`RaidLive.left_off`).
 signal raid_noted(left: Dictionary)
+## A raid has shown a combo or a trap for the first time in this campaign, which keeps `seen`.
+signal raid_saw(seen: Array[String])
 ## A raid is over and told: the screen of the rules may come.
 signal raid_done
 signal workshop_requested(tab: String)
@@ -264,6 +266,7 @@ func play_raid() -> void:
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
 	raid.noted.connect(raid_noted.emit)
+	raid.saw.connect(raid_saw.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()

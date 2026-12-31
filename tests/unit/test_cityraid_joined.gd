@@ -247,3 +247,28 @@ func test_from_the_house_the_way_back_starts_where_the_ending_stood() -> void:
 	over.complete_motion()
 	assert_eq(city.marks.modulate.a, 1.0)
 	assert_null((city.stage as World).raid)
+
+
+## From the second raid on the way back is the same picture by picture, only faster: with the board's own going it stays under three seconds.
+func test_a_later_raid_gives_the_city_back_sooner() -> void:
+	var before := _facts(52, [0, 7, 10], [], 7)
+	var raid := RaidBoardModel.read(FIX + "raid_held.json", RaidBoardCity.read(FIX + "city.json"), RaidBoardBook.read(FIX + "book.json"))
+	var city := _city(before)
+	var board := RaidBoardView.new()
+	add_child_autofree(board)
+	board.size = city.size
+	board.open(raid, 0)
+	board.show_frame(raid.frames.size() - 1, true)
+	CityMeshes.of_session().prepare_near("held", raid)
+	var over := RaidOver.new()
+	add_child_autofree(over)
+	over.size = city.size
+	Motion.force_live = true
+	over.again = true
+	over.play(city, board, "held", before, before, {0: RaidOver.Mark.LOOP} as Dictionary[int, RaidOver.Mark])
+	over._process(0.01)
+	assert_almost_eq(over._t, 0.01 * RaidOver.LOOK.pace_again, 0.0001)
+	var longest := RaidOver.LOOK.home.y + RaidOver.LOOK.next + RaidOver.LOOK.ends_after
+	assert_lt(longest / RaidOver.LOOK.pace_again + RaidBoardEndings.LOOK.leave_over, 2.7, "from above the raid, two on their way home")
+	assert_lt((longest + RaidOver.LOOK.up) / RaidOver.LOOK.pace_again + RaidBoardEndings.LOOK.leave_panels, 2.7, "from the street of the raided house")
+	over.complete_motion()

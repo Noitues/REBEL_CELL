@@ -15,6 +15,8 @@ signal reported(report: RaidBReport)
 signal moved
 ## What is kept of the raid until it is over (`left_off`) is another now.
 signal noted
+## The board has shown something this campaign had not seen (`RaidBoardEvent.seen`): a combo, a kind of trap.
+signal saw(seen: Array[String])
 ## Nothing more can happen; the raid's result is in its state.
 signal finished
 ## The player goes on from the raid's last picture: the board may be left.
@@ -79,10 +81,12 @@ func prepare(p_raid: RaidB, city: RaidBoardCity, book: RaidBoardBook, known: Pac
 	model = RaidBoardModel.of(as_read(data), city, book)
 
 
-## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already.
-func show_on(p_view: RaidBoardView, near: CityNear = null) -> void:
+## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already; `seen`: what the campaign has seen in raids before.
+func show_on(p_view: RaidBoardView, near: CityNear = null, seen: Array[String] = []) -> void:
 	view = p_view
-	view.open(model, model.frames.size() - 1, false, [], near)
+	view.event.learned.connect(saw.emit)
+	view.open(model, model.frames.size() - 1, false, seen, near)
+	view.event.tell_again(model.frames)
 	for p in view.parts():
 		if p is RaidBoardRound:
 			_round = p

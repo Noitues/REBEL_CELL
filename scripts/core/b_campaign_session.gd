@@ -117,6 +117,8 @@ var inputs: Array = []
 ## The waiting raid as far as the player has come in it, when they left it in the middle (`RaidLive.left_off`): {"moves": the moves as JSON, "asked"}; empty:
 ## not begun. No input of the campaign: that is the whole raid, once it is over.
 var raid_left: Dictionary = {}
+## The combos and kinds of traps its raids have shown: later they are shown shorter. Pictures only: no rule reads it, and it is no part of the digest.
+var raid_seen: Array[String] = []
 ## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},
 ## plus fact records {k: raid | aftermath | end | restart, ...}.
 var log: Array[Dictionary] = []
@@ -758,6 +760,7 @@ func restart() -> Variant:
 	g2.goods_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
+	g2.raid_seen = raid_seen.duplicate()  # what the player has seen, they have seen
 	g2.log = log.duplicate(true)
 	g2.log.append({"k": "restart", "at": restart_at, "screen": g2.c.screen})
 	return g2
