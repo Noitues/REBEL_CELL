@@ -232,7 +232,7 @@ func rows(k: String) -> Array:
 				var tag: String = TalentWheel.tag_of(String(id), gs.RK)
 				var fam: String = talent_family(String(id), tag)
 				out.append({"id": id, "name": TextDb.t(t, "display_name"), "family": fam, "tag": tag,
-					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TextDb.t(t, "text")})
+					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TalentW2Text.words(String(id), t)})
 			# the wheel kit's own talents (AFTERSHOCK, BAD WIRING ...) that no raid talent file carries: name, family and rule from the kit
 			var have: Dictionary = {}
 			for r0 in out:
@@ -242,7 +242,7 @@ func rows(k: String) -> Array:
 					continue
 				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
 				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
-					"kind": tr("ANY CLASS"), "text": String(kt.get("rule", ""))})
+					"kind": tr("ANY CLASS"), "text": _kit_rule(key, kt)})
 			out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				var fa: int = FAMILY_ORDER.find(String(a["family"]))
 				var fb: int = FAMILY_ORDER.find(String(b["family"]))
@@ -868,6 +868,12 @@ func _cell_wide(rp: Control, y0: float) -> void:
 				var tal: BTalentData = gs.RK.talents.get(t, null)
 				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t
 				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + tr("ACTIVE") + ")"], x, y, lw)
+
+
+## The rule of a talent only the wheel's kit knows, with what it does in a raid.
+func _kit_rule(key: String, kit: Dictionary) -> String:
+	var words: String = TalentW2Text.text(key)
+	return words if words != "" else String(kit.get("rule", ""))
 
 
 ## A pen line at (x, y) `w` wide; returns the y under it.

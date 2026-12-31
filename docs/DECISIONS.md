@@ -21794,3 +21794,12 @@ Open questions for the designer:
 - Two old faults of the far city, seen from low down everywhere: a mass's own number wavered from pixel to pixel in perspective, so its windows and signs were
   noise (now flat, as near houses had it), and Solace's cross on a roof was ten times too large and covered it whole.
 - The city beyond our ground is lit (orchestrator, 2026-12-31), always a step below ours and cold: Solace's quarter glows green-white from its tower and sinks with its powers, main streets carry traffic, a few quarters burn in blue, violet or teal neon, the bank lies in the water (`CityViewLookData.core_quarter`, `neon_life`, `traffic_life`, `bank_life`). Our own ground is warmest on the first evening (`our_glow`, gone at 7 places). The beam on their HQ is green and weaker, and lengths of the tower without power stand in dim green once it is open. No new draw call.
+
+## 2026-12-31: Talents say what the raid of today does with them; winning upgrades is ported and switched off
+
+- **Words:** ROSTER, ARCHIVE and the talents at HQ told what a talent did with weapons in the old raid. They now say NETRUN and RAID, the raid half from `RaidBData.talent_words` (signatures and
+  majors, minor ones with their number, `crew_texts` for PACK RAT, new field). A talent without a rule there has no RAID line. The old raid's own pages keep the old words (`TalentW2Text.old_raid`).
+- **Upgrades:** `RaidBUpgrades` and `RaidBWins` (offers of three, picks after a raid and for a site of tier 2 or 3, four carried, three ranks) do what `raid_rules.js` does over eight recorded
+  campaigns. The switch `upgrades_won` in `raid_b_after.tres` is **off**, and the campaign does not call them: no save and no golden changes. New fields in `RaidBAfterData`, checked by the smoke test.
+- **Open for the designer:** whether upgrades come into the game and whether anything but raids and sites gives them; what becomes of the 18 traits, which do nothing any more
+  (`docs/storyboards/PORT_WEAPONS.md`).
