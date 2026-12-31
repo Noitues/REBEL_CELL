@@ -10987,3 +10987,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
 - `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
 - `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.
+
+## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
+- `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
