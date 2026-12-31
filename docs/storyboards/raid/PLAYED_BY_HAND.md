@@ -4,7 +4,7 @@ Two rounds. **Second round (31 Dec), below, is how it stands now.** The first on
 
 ## Second round: the same five raids after the changes
 
-Films `bh2_<raid>.mp4` on `claude/helper-cityraid-films` (`bh2_first_end`: the end of "first", from step 45). The first round's are `bh_<raid>.mp4`.
+Films `bh2_<raid>.mp4` on `claude/helper-cityraid-films`, on the hub of batch 16, each to its end. The first round's are `bh_<raid>.mp4`.
 
 | # | Now | Where to see it |
 |---|---|---|
@@ -30,7 +30,8 @@ dim; tags of the held hung over empty ground at the door.
 
 Still there:
 - A click on a trap while the opening or the way back to the map runs only ends that; the trap needs a second one (two 1.9 and 5.9).
-- "first" and "two" are recordings: what a wrong press does can only be tried with the live rules.
+- The big sticker of a trap that is just sprung can touch STEP (first 44.0, FOAM); nobody caught stands under it.
+- The five raids are recordings: what a wrong press does can only be tried with the live rules.
 
 ---
 
