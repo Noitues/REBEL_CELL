@@ -21906,3 +21906,14 @@ Open questions for the designer:
 - The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
 - A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
 - Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31 - Uniques, healing and the exported game (group "raidend", orchestrator's order of 15:30)
+- A unique in the campaign's deck is shown as the four-wedge fight plays it, everywhere: that fight's card, rule and price (`UniqueCard`, `BCardText.of`). No rule changed.
+- `StreetSession.heal_gives(n)` says what a heal gives now, in the integrity the bar shows; the shop, SERVER RACK, first aid and events show it. At full health it is 0.
+  A room that is still ahead (`BStreetInfo`) keeps the usual number, for nobody knows the health on arrival.
+- An exported game showed none of 1,327 of the kit's pictures (the boss's paper, fight header, guide, weapon cards, talent wheel): it holds them only as the
+  engine imported them, and `FwKit.load_png` read the file itself. It now takes the imported picture when there is no file; they are imported without loss.
+- All three export presets ship the same files, the fonts' licences among them, as those licences ask.
+- `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
+- The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
+- START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
