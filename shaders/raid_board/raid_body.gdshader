@@ -11,6 +11,7 @@ uniform vec3 door_color = vec3(0.0);
 uniform float hot = 0.0;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.66, 0.26);
 uniform float dim = 1.0; // what a blackout leaves of its paint
+uniform float seen = 1.0; // of a thing that only a symbol stands for on the map (rb_unseen)
 uniform float sunk = -100.0; // what stands in the foam does not show
 uniform float blink = 0.0; // its lamps blink
 uniform mat4 from_world = mat4(1.0); // world -> the figure as it stands, for what stands in the foam
@@ -65,7 +66,7 @@ vec2 patches(vec3 p) {
 }
 
 void fragment() {
-	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
+	if (up < sunk || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
 	float left = rb_left(fig, gone_way) - gone;
 	if (gone > 0.0 && left < 0.0) discard;
 	vec3 col;

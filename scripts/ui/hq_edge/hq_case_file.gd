@@ -95,7 +95,7 @@ func _open_story() -> void:
 func _folder() -> void:
 	world.core.set_ours(0.0)
 	world.drop_fronts(HqFacts.everywhere())
-	world.set_wide_front(facts.ours, GenomeCore.SITE, 0.0)  # nothing is ours any more
+	world.set_wide_front(facts.ours, GenomeCore.SITE, 0.0, false)  # nothing is ours any more
 	_dust = Control.new()
 	_dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dust.draw.connect(_draw_dust)
