@@ -5,7 +5,8 @@ const RAID := "res://tests/fixtures/raid_b/raids/alone_96_0.json"
 const BOARD := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
 const MOST_MOVES := 400
-const PATIENCE := 600
+## Seconds of game time a wait for the rules may take: they are asked beside the picture, and a busy machine is slow. It costs nothing when they are there.
+const PATIENCE := 120.0
 
 var _view: RaidBoardView
 var _live: RaidLive
@@ -25,12 +26,12 @@ func before_each() -> void:
 
 ## Until the board shows how the raid stands; while they walk by themselves each frame is over at once.
 func _settled() -> void:
-	for i in PATIENCE:
+	await BoundedWait.until(get_tree(), func() -> bool:
 		if not _live.is_busy() and not _live.is_running():
-			return
+			return true
 		if not _live.is_busy():
 			_view.finish()
-		await get_tree().process_frame
+		return false, PATIENCE)
 
 
 func test_a_whole_raid_is_played_on_the_board() -> void:
@@ -113,11 +114,9 @@ func test_the_first_step_waits_when_there_is_something_to_do_before_it() -> void
 		_live.play(move)
 		await _settled()
 	_live.play({"do": "step"})
-	for i in PATIENCE:
-		if not _live.is_busy() and _view.go.visible:
-			break
+	await BoundedWait.until(get_tree(), func() -> bool:
 		_view._process(0.1)
-		await get_tree().process_frame
+		return not _live.is_busy() and _view.go.visible, PATIENCE)
 	assert_eq(_live.model.frames[-1]["did"], "start")
 	assert_eq(_live.raid.state.steps, 0, "ONYX's BLACKOUT reaches them already: nobody walks before the player says so")
 	assert_true(_view.go.visible)
@@ -126,17 +125,17 @@ func test_the_first_step_waits_when_there_is_something_to_do_before_it() -> void
 func test_why_they_stopped_and_why_not_is_told_until_the_next_move() -> void:
 	_live.play({"do": "wall", "street": 0})
 	assert_true(_live.hud.words.visible, "why not")
-	assert_eq(_live.hud.words.title, RaidLiveHud.REFUSED)
+	assert_ne(_live.hud.words.text, "")
 	await _walk()
-	assert_ne(_live.hud.words.title, RaidLiveHud.REFUSED, "the next move wipes it")
+	assert_false(_live.hud.words.visible, "the next move wipes it")
 	for i in MOST_MOVES:
 		_live.play({"do": "go"})
 		await _settled()
-		if _live.hud._stop != null or _live.hud.words.title == RaidLiveHud.STOP:
+		if not _view.marks.hinted.is_empty() or _live.hud._stop != null and _live.hud._stop.use != null:
 			break
-	for i in PATIENCE:
-		if _live.hud._stop == null:
-			break
+	await BoundedWait.until(get_tree(), func() -> bool:
 		_view.finish()
-		await get_tree().process_frame
-	assert_eq(_live.hud.words.title, RaidLiveHud.STOP)
+		return _live.hud._stop == null, PATIENCE)
+	assert_false(_view.marks.hinted.is_empty(), "a piece is worth a look: it pulses")
+	assert_false((_view.marks.hinted["us"] as Array).is_empty(), "with those in its reach")
+	assert_false(_live.hud.words.visible, "and nothing is written about it")

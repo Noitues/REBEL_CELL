@@ -10,6 +10,8 @@ const JAGS := 6
 const SMALL := " small"
 ## The spark and the arc have another shape so many times a second.
 const FLICKERS := 24.0
+## Later the arc takes another shape so many times a second: slowly, for the eye.
+const JUMPS := 2.5
 ## Heights over the street of what runs down it, and of the cutters (own heights).
 const LOW := 0.06
 const CUTTERS := 0.16
@@ -17,6 +19,12 @@ const CUTTERS := 0.16
 const BODY := 0.62
 const LEAPS := 1.1
 const ALONG := 12
+
+## How near (own heights) to the trap that goes off somebody has to stand to have done it, and how he does: bent, his gun down on it.
+const BY_IT := 2.4
+## He stays there until the scout goes to pieces, then he is off to where he is by the rules in so many seconds.
+const GOES_ON := 0.5
+const HACKS := {"hip": Vector3(0.0, -0.12, 0.04), "turn": Vector3(0.4, 0.0, 0.0), "gun": Vector3(0.45, 0.0, 0.0), "head": Vector3(0.3, 0.0, 0.0), "lead": Vector3(0.0, 0.0, 0.14)}
 ## Bent over its work; and as the spark goes through it.
 const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
 const STIFF := {"hip": Vector3(0, 0.24, -0.02), "turn": Vector3(-0.16, 0, 0), "feet": -0.42, "loose": 0.5, "lead": Vector3(0.12, 0.34, 0.16), "rear": Vector3(0.12, 0.26, -0.16), "others": Vector3(0.12, 0.3, 0), "head": Vector3(-0.5, 0, 0), "whip": Vector3(-0.9, 0, 0), "shake": 0.09}
@@ -49,7 +57,10 @@ func opening(_model: RaidBoardModel) -> void:
 
 func leave(phase: StringName) -> void:
 	if phase == EVENT:
+		var saved: Array = _run.get("saved", {}).values() if _t >= 0.0 else []
 		_clear()
+		for n: int in saved:
+			view.stage.stickers.glint(n)
 
 
 func finishes() -> void:
@@ -190,12 +201,12 @@ func shown(_before: Dictionary, frame: Dictionary, _jump: bool) -> void:
 		_spring()
 
 
-## When the spark is in its cutters; its digits lie a little later.
+## When the spark is in its cutters, and when it stands stiff in it: so it is named. It goes to pieces after that.
 func facts() -> Dictionary:
 	if _run.is_empty() or _t < 0.0:
 		return {}
 	var hit: float = _run["hits"][_run["us"][0]] - _t
-	return {"contact": hit, "settled": hit + _n(&"BUSY_STIFF") + _n(&"BUSY_FALLS")}
+	return {"contact": hit, "settled": hit + _n(&"BUSY_JOLTS")}
 
 
 func loop_round(combo: Dictionary) -> PackedVector2Array:
@@ -203,7 +214,44 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var at: Vector2 = view.model.corners[_run["saved"][_run["us"][0]]]
 	var r := _high() * _n(&"BUSY_LOOP")
+	at = view.stage.city_point(view.stage.pixel(at) + Vector2.UP * view.stage.px(_high()) * _n(&"BUSY_RISEN"))  # round the scout, that stands over it
 	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r)])
+
+
+## Whoever stands nearest to the trap that goes off has it at his gun's end until the scout goes to pieces: it was he.
+func _by_it(units: Dictionary) -> void:
+	var from: Vector2 = (_run["way"][_run["us"][0]] as PackedVector2Array)[0]
+	if not _run.has("by"):
+		_run["by"] = _nearest(units, from)
+		if units.has(_run["by"]):
+			_run["by_at"] = units[_run["by"]]["at"]
+	if not units.has(_run["by"]):
+		return
+	var q: Dictionary = units[_run["by"]]
+	var gone := (_t - float(_run["hits"][_run["us"][0]]) - _n(&"BUSY_STIFF")) / GOES_ON
+	if gone >= 1.0:
+		return
+	q["at"] = (_run["by_at"] as Vector2).lerp(q["at"], smoothstep(0.0, 1.0, gone))
+	if gone > 0.0:
+		return
+	var off := from - (q["at"] as Vector2)
+	if off.length() > 1.0:
+		q["look"] = off.normalized()
+	q["pose"] = HACKS
+
+
+## The trooper nearest to `from`, no further off than BY_IT; -1 = nobody.
+func _nearest(units: Dictionary, from: Vector2) -> int:
+	var best := -1
+	var least := _high() * BY_IT
+	var ids := units.keys()
+	IdSort.sort_ids(ids)
+	for id: int in ids:
+		var off := from.distance_to(units[id]["at"])
+		if units[id]["unit"]["kind"] == "TROOPER" and not _run["saved"].has(id) and off < least:
+			best = id
+			least = off
+	return best
 
 
 func stands(units: Dictionary, _delta: float) -> void:
@@ -220,6 +268,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 					units[id]["at"] = view.model.corners[n] + (off.normalized() if off.length() > 0.1 else Vector2.RIGHT) * room
 	if _over:
 		return
+	if _t >= 0.0:
+		_by_it(units)
 	for id: int in _run["us"]:
 		if not units.has(id):
 			continue
@@ -262,11 +312,16 @@ func advance(delta: float) -> void:
 		if hit >= 0.0 and not _done.has("%d hit" % id):
 			_done["%d hit" % id] = true
 			view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"BUSY_KNOCK"))
+			view.stage.strike(at, _n(&"BUSY_LIGHT"), _blue(), _n(&"STRIKE_FADES"))
+			_hide(_run["saved"][id])
 			view.stage.props.debris.flash(_world(at, 0.0), _n(&"BUSY_FLASH"), _blue())
-		if hit >= _n(&"BUSY_STIFF") + _n(&"BUSY_FALLS") and not _done.has("%d saved" % id):
-			_done["%d saved" % id] = true
-			_heal()
-			view.stage.stickers.glint(_run["saved"][id])
+
+
+## The trap under scout and arc is not seen: who was on it is what this is about. It is there again as the camera leaves.
+func _hide(n: int) -> void:
+	if _bitten.has(n):
+		_bitten[n] = {"key": "hidden" + SMALL, "draw": func(_on: Control, _at: Vector2, _r: float) -> void: pass}
+		view.stage.stickers.own[n] = _bitten[n]
 
 
 ## The trap they cut is whole again. It stays small while this is on: who was on it is what this is about.
@@ -350,7 +405,9 @@ func _spark(id: int, beat: int) -> void:
 
 ## The bolt in its body, that runs down into the road in three branches.
 func _arc(id: int, at: Vector2, beat: int, hit: float) -> void:
-	var on := hit >= 0.0 and hit < _n(&"BUSY_ARC")
+	var on := hit >= 0.0 and hit < _n(&"BUSY_STIFF")
+	if hit > _n(&"BUSY_ARC"):  # it stands in the air then, and jumps seldom
+		beat = floori(hit * JUMPS) * 7
 	for i in BRANCHES:
 		var pts := PackedVector3Array()
 		if on:

@@ -16,6 +16,8 @@ signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.
 signal person_opened(person: int)
+## The market is asked for, which is not in the hand (`CityHand.only_people`).
+signal market_pressed
 
 const GO := "JACK IN" # TR
 const PULL_OUT := "PULL OUT  +%d HEAT" # TR
@@ -306,6 +308,13 @@ func _light() -> void:
 ## The raid to be shown: the one at hand, else the one the picked place would bring (empty: none).
 func _raid() -> Dictionary:
 	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
+
+
+## The way of the raid at hand is known now: it is drawn from its start.
+func draw_way_again() -> void:
+	_route_of = CityViewModel.NOWHERE
+	moves.put("raid", 0.0)
+	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
 
 
 ## Somebody else draws the raid at hand: its way, its ring, the name.
@@ -731,7 +740,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			undo()
 		KEY_TAB:
-			show_market(not choice.market)
+			if hand.only_people:
+				market_pressed.emit()
+			else:
+				show_market(not choice.market)
 		KEY_LEFT, KEY_RIGHT:
 			pick_site(choice.next_site(model, -1 if k.keycode == KEY_LEFT else 1))
 		_:

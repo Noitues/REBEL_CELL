@@ -1,0 +1,114 @@
+class_name RaidFromCity
+extends Control
+## A raid of the campaign from the city map and back to it, one camera all the way: it comes to hand over the city (RaidAtHandCity), the
+## map tips down to the posts (RaidToPosts), it is played by its rules (RaidLive), and the round takes the camera back up (CityRound).
+## It works out no rule and changes no campaign: `over` hands up what the raid did, and the owner answers with the city after it.
+
+## The order is there and waits for the player.
+signal ready_to_go
+## The board is the player's.
+signal at_the_posts
+## The player leaves the board: the campaign as the raid leaves it. Before the camera moves.
+signal over(aftermath: RaidBAftermath)
+
+var live := RaidLive.new()
+var coming: RaidAtHandCity
+var board: RaidBoardView
+var posts: RaidToPosts
+var _round: CityRound
+## func(record: RaidOverRecord) -> CityViewModel: the city after the raid (CityRound.raid_on).
+var _city_after: Callable
+var _id := ""
+var _site := 0
+var _sites: Array[int] = []
+var _ways: Array[PackedVector2Array] = []
+
+
+func _init(round_: CityRound, city_after: Callable) -> void:
+	name = "RaidFromCity"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_round = round_
+	_city_after = city_after
+	add_child(live)
+	live.left.connect(_leave)
+
+
+## `prepare` and `play` in one.
+func announce(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: RaidBStand, comes: Callable, city: CityViewModel, map: RaidBoardCity, book: RaidBoardBook,
+		heat: float, first: bool, won: int = CityViewModel.NOWHERE, known: PackedStringArray = [], extra: bool = false) -> void:
+	prepare(ground, order, rules, stand, comes, map, book, known, extra)
+	play(city, heat, first, won)
+
+
+## Makes the raid of `order`, before anything of it is shown. `stand`: the campaign it was made from; `comes`: see RaidLiveAfter.
+func prepare(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: RaidBStand, comes: Callable, map: RaidBoardCity, book: RaidBoardBook,
+		known: PackedStringArray = [], extra: bool = false) -> void:
+	live.after = RaidLiveAfter.new(ground, stand, comes, extra)
+	live.prepare(RaidB.open(order, ground, rules), map, book, known)
+	var model := live.model
+	_id = "live %d %d" % [stand.raids, order.seed_number]
+	CityMeshes.of_session().prepare_near(_id, model)
+	var sites: Array[int] = []
+	for g: Dictionary in model.data["targets"]:
+		sites.append(int(g["id"]))
+	_sites = sites
+	_site = sites.back()
+	_ways = []
+	for way: Array in model.frames[0]["routes"]:
+		_ways.append(model.path(way))
+
+
+## Where they go and how, as the map shows a raid (CityViewModel.raid).
+func line() -> Dictionary:
+	return {"to": _site, "way": _ways.back() if _ways.size() == _sites.size() else PackedVector2Array()}
+
+
+## The prepared raid is announced. `city`: how the map shows the campaign now; `heat`: before what brought the raid; `first`: the campaign's first;
+## `won`: what a run has just won, if it brought it.
+func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewModel.NOWHERE) -> void:
+	var model := live.model
+	coming = RaidAtHandCity.new(_round.view)
+	add_child(coming)
+	coming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	coming.set_raid(city, model.corners[int(model.data["entry"])], _sites, _ways, _paper(model))
+	coming.ready_to_go.connect(ready_to_go.emit)
+	coming.to_the_posts.connect(_down, CONNECT_ONE_SHOT)
+	coming.play(first, heat, won)
+
+
+## The map tips until it is the raid's table.
+func _down() -> void:
+	board = RaidBoardView.new()
+	add_child(board)
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var opening := RaidBoardOpening.new()
+	opening.from_city = true
+	board.join(opening)
+	var near := CityMeshes.of_session().borrow_near(_id)
+	live.show_on(board, near)
+	posts = RaidToPosts.new()
+	add_child(posts)
+	posts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	posts.ended.connect(at_the_posts.emit)
+	posts.play(coming, board, near, _round.view.stage.at(_site))
+
+
+func _leave() -> void:
+	over.emit(live.after.aftermath)
+	_round.free.connect(queue_free, CONNECT_ONE_SHOT)
+	coming.let_go(_round.view.model)
+	_round.raid_on(board, _id, _city_after)
+	live.let_go()
+	board.go_pressed.emit()
+
+
+## Their order, without its stamp.
+func _paper(model: RaidBoardModel) -> RaidPaper:
+	var paper := RaidPaper.new(RaidBoardView.LOOK.corporation, model.data["targets"].back()["name"])
+	paper.custom_minimum_size = Vector2(RaidBoardView.PAPER_W, 0)
+	paper.add_row("FROM", model.data["start"])
+	var column := RaidBoardColumn.new(RaidBoardView.LOOK)
+	paper.body.add_child(column)
+	column.show_units(model.frames[0]["units"], 0)
+	return paper

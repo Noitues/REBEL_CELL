@@ -49,9 +49,15 @@ func _wait() -> void:
 		_task = -1
 
 
-## Everything `stand` says as plain values, to tell whether two are the same: every field, so a new one cannot be forgotten here.
+## Everything `stand` says as plain values, to tell whether two are the same: every field, so a new one cannot be forgotten here. Only what
+## was bought is no question: it changes nothing of the streets (`RaidBShop.hand_over`).
 func _plain(stand: RaidBStand) -> String:
-	return var_to_str(_values(stand))
+	var s := stand.copy()
+	s.bag_blocks = 0
+	s.bag_traps = []
+	s.bought_blocks = 0
+	s.bought_traps = 0
+	return var_to_str(_values(s))
 
 
 static func _values(of: Variant) -> Variant:

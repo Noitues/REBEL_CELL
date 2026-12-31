@@ -116,6 +116,9 @@ func _name(i: int) -> void:
 	var at := _px(foot + Vector3.UP * (l.x + l.y) * 0.5 + side)
 	if not at.is_finite():
 		return
+	if _all:
+		_in_column(i, at)
+		return
 	var free: Array = _look()["free"]
 	var text := String(facts.powers[i].get("name", ""))
 	var half := PencilSet.word_size(text, UiTheme.HEADING) * 0.5
@@ -125,6 +128,24 @@ func _name(i: int) -> void:
 	if not burns(i):
 		var r := half.y * 0.55
 		_pencil.cross("out%d" % i, Rect2(at - Vector2(half.x + r * 3.2, r), Vector2.ONE * r * 2.0), GreasePencilMark.Ink.PLAN)
+
+
+## From afar the names stand under each other right of the Core, each with a thin line to its length: over it they would lie on the rooms and on each other.
+func _in_column(i: int, length: Vector2) -> void:
+	var look: Dictionary = _look()["column"]
+	var text := String(facts.powers[i].get("name", ""))
+	var ink := GreasePencilMark.Ink.THREAT if burns(i) else GreasePencilMark.Ink.PLAN
+	var half := PencilSet.word_size(text, UiTheme.BODY) * float(look["size"]) * 0.5
+	var y := clampf(length.y, (float(look["from"]) + float(look["apart"]) * (LENGTHS - 1 - i)) * size.y, float(_look()["free"][3]) * size.y - (float(look["apart"]) * i) * size.y)
+	var left := float(look["at"]) * size.x
+	var air := float(look["air"])
+	var k := clampf(_since / FADE_S, 0.0, 1.0)
+	var from := left
+	if not burns(i):
+		from = left - half.y * 1.6
+		_pencil.cross("out%d" % i, Rect2(from, y - half.y * 0.5, half.y, half.y), ink)
+	_pencil.word("power%d" % i, text, Vector2(left + half.x, y), UiTheme.BODY, ink, float(look["size"]), k, 0.0, 0.0)
+	_pencil.stroke("to%d" % i, [PackedVector2Array([length, Vector2(from - air, y)])], ink, k, 0.0, false, i + 1, false, float(look["line"]))
 
 
 func _px(metres: Vector3) -> Vector2:

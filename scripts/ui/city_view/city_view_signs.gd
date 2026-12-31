@@ -32,6 +32,11 @@ var why := PackedVector2Array()
 var held := false
 ## Places that can be taken but are not shown yet (the first night lights them one after another).
 var veiled: Array[int] = []
+## Places whose lamp would go out by what is pointed at (MOVE IN): shown as they would be.
+var loses: Array[int] = []:
+	set(v):
+		loses = v
+		queue_redraw()
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -94,6 +99,8 @@ func _draw() -> void:
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
+		if id in loses:
+			continue
 		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
@@ -113,6 +120,9 @@ func _draw() -> void:
 	for id in model.places():
 		var c := px(id)
 		if _here(id) <= 0.0:
+			continue
+		if id in loses:
+			_coin(id, c, look.coin_ours, Palette.DISABLED)
 			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
@@ -179,9 +189,14 @@ func _label(id: int, c: Vector2) -> void:
 		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 62.0, 12.0), 7.0)
 
 
+## True when a sign at `at` can be on the screen. Too far off it a polygon cannot be told from a line, and the engine complains.
+func _seen(at: Vector2) -> bool:
+	return get_viewport_rect().grow(look.lamp_reach).has_point(at)
+
+
 ## A disc with the place's sign.
 func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
-	if r < 2.0:  # it only begins to come up: its sign has no area yet
+	if r < 2.0 or not _seen(at):  # it only begins to come up: its sign has no area yet
 		return
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
@@ -234,6 +249,8 @@ func _gives(at: Vector2) -> void:
 
 ## Our HQ: a pink house, its health as blocks under it.
 func _home(at: Vector2) -> void:
+	if not _seen(at):
+		return
 	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
 	var r := look.coin_home
@@ -255,7 +272,7 @@ func _home(at: Vector2) -> void:
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
-	if strength <= 0.0 or not get_viewport_rect().grow(look.lamp_reach).has_point(at):  # so far off that a polygon cannot be told from a line
+	if strength <= 0.0 or not _seen(at):
 		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)

@@ -1,7 +1,7 @@
 # What the city answers after a run, on the port's campaign
 
-In the joined tree since 31 Dec: the rule `scripts/core/b_levels.gd`, the adapter `scripts/ui/city_view/city_answer.gd`, both with tests. **Nothing calls the adapter yet**: the city as the
-map (slice 3) does. The rule already runs: every won netrun puts a level into the pool, and no page shows it yet.
+In the joined tree since 31 Dec: the rule `scripts/core/b_levels.gd`, the adapter `scripts/ui/city_view/city_answer.gd`, both with tests. The city as
+the map (`BCityPage`) calls the adapter. Levels are given on CREW's page (`LevelWay`), doctrines on `/root` (`RootWay`), both reached from the city and back to it.
 
 ## Levels (ruled by the orchestrator, 31 Dec; open for the designer)
 
@@ -41,6 +41,9 @@ map (slice 3) does. The rule already runs: every won netrun puts a level into th
 1. `CityAnswer.leaving(gs, places, way, site, op)` **before** `site:ID@OP` is applied: from the map, which sends that move (fight). In a resumed run: without site and op.
 2. When `ready()` is true (map or briefing, the reward settled): `CityRound.run_over(answer.turn(places, way), end)`.
 3. `AnswerView.waiting_pressed(place)` and `level_pressed(person)`: `CityAnswer.asks(gs, place)` says which page, for whom, and why the rules refuse it now.
+4. **`/root`:** `BGame.open_hq` does it when the city is the map: `RootWay.over(hq, view)` after the table is in the tree and **before** the other `hq.closed.connect`. It hides the wheel, flies, opens `/root` when a doctrine waits, plays the slap,
+   closes the table when nothing waits any more, and frees itself. Lab: `tools/transition_lab/root_way_lab.tscn`.
+   What a city view raises (a photo in the hand, the sign of what waits) has `z_index` up to 2, so any other page over it needs 3, as `RootWay` gives the table.
 
 ## In the view already (this branch, lab run `answer_lab --run=port`)
 
@@ -54,6 +57,6 @@ map (slice 3) does. The rule already runs: every won netrun puts a level into th
 
 - A place that holds two sites of a chain is shown as theirs again when the second one is told, although its first stretch is ours. Agreed with city for now; half and half would be truer,
   once the ground is not lit by district.
-- The way to the port's two pages and back, and the films in the game itself.
+- Films: `b_city_lab.tscn -- choices` plays a level and a doctrine in the game itself.
 
 Not covered: a lost fight at their HQ (the port then sends a raid) is told like any other loss; a won one is the campaign's end and not ours.

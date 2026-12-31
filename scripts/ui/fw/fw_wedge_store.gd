@@ -1,13 +1,13 @@
 class_name FwWedgeStore
 extends RefCounted
-## The painted wedges of all fights. Painting one takes a tenth of a second, a ring of six took two seconds of one frame, and a spin moves every wedge: so
-## the paint belongs to the place on the ring and its type, not to the wedge, and is kept; and it is made in the pool, for a ring that will be shown soon
-## (`ahead`: the way into a fight, the boards of a SEND IT) before it is needed. The pixels are those of `FwWedgePaint.bake`. Main thread only.
+## The painted wedges of all fights. Painting one takes a tenth of a second, a ring of six took two seconds of one frame, so the
+## paint of a type at a place on the ring is kept (a wheel turns it with its wedge from there on); and it is made in the pool, for a ring that will be shown soon
+## (`ahead`: the way into a fight, the boards of a SEND IT) before it is needed. The pixels are those of `FwWedgePaint.bake` without its icon. Main thread only.
 
 ## 12 places by 5 types and NULL fit in.
 const MOST := 72
 
-## "centre|angle|type" -> what is known of it: `task` and `box` while it is painted; then `key`, `bake`, `drips`, `under`.
+## "centre|angle|type" -> what is known of it: `task` and `box` while it is painted; then `centre`, `type`, `angle_deg`, `bake`, `drips`, `under`.
 static var _made: Dictionary[String, Dictionary] = {}
 static var _ends := false  # `clear` is called when the program ends
 
@@ -64,30 +64,30 @@ static func start(centre: Vector2, wedge: Dictionary) -> void:
 	var place := place_of(wedge)
 	var angle := float(wedge["angle_deg"])
 	var type := String(wedge["type"])
-	var kit := FwWedgePaint.sheets(type, place % 4)
+	var kit := FwWedgePaint.sheets(type, place % 4, false)
 	var box: Array[Dictionary] = []
 	_made[key] = {"box": box, "task": WorkerThreadPool.add_task(func() -> void:
 		box.append(FwWedgePaint.paint(centre, angle, type, FwWheelView.SEED_BASE + place * 31, kit)))}
 
 
-## The painted wedge, waited for: `key`, `bake` (its "tex" too), `drips`, `under`. It is shared: nobody changes it.
+## The painted wedge, waited for: `centre`, `type`, `angle_deg` (as it was painted), `bake` (its "tex" too), `drips`, `under`. It is shared: nobody changes it.
 static func take(centre: Vector2, wedge: Dictionary) -> Dictionary:
 	start(centre, wedge)
 	var key := key_of(centre, wedge)
 	var job := _made[key]
 	if job.has("task"):
 		WorkerThreadPool.wait_for_task_completion(job["task"])
-		_made[key] = _finished(key, (job["box"] as Array[Dictionary])[0], centre, wedge)
+		_made[key] = _finished((job["box"] as Array[Dictionary])[0], centre, wedge)
 	return _made[key]
 
 
-static func _finished(key: String, bake: Dictionary, centre: Vector2, wedge: Dictionary) -> Dictionary:
+static func _finished(bake: Dictionary, centre: Vector2, wedge: Dictionary) -> Dictionary:
 	var place := place_of(wedge)
 	bake["tex"] = ImageTexture.create_from_image(bake["image"])
 	var drips := FwDripPass.for_wedge(bake, FwWheelView.SEED_BASE + place * 77)
 	for heavy: String in ["image", "rgba", "paper", "paint"]:
 		bake.erase(heavy)  # only the texture is drawn
-	return {"key": key, "bake": bake, "drips": drips,
+	return {"centre": centre, "type": String(wedge["type"]), "angle_deg": float(wedge["angle_deg"]), "bake": bake, "drips": drips,
 			"under": FwWedgePaint.under_splats(centre, float(wedge["angle_deg"]), String(wedge["type"]), FwWheelView.SEED_BASE + place * 53)}
 
 

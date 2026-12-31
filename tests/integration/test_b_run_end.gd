@@ -153,6 +153,8 @@ func test_a_won_run_is_taken_then_paid_then_told() -> void:
 		assert_false((page.get_node("Dim") as Control).visible, "the street is behind it, not a picture of its own")
 		assert_null(page.get_node_or_null("Backdrop"))
 		assert_gt(stage.photo.position.x, stage.size.x - 1.0, "the photo has made room")
+		assert_eq(_game.hud.heat_gauge.heat, stage.heat_before(), "the bar waits for the city to count")
+		assert_gt(_game.gs.c.heat, stage.heat_before(), "the run made us hotter")
 		_game.apply_intent("nr:skip")
 		assert_ne(_game.view, page, "the papers are on their way out")
 	else:

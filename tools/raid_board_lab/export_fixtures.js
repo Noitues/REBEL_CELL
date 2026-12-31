@@ -97,7 +97,7 @@ function ask(s, m) {
   return a ? { who: a.who, target: a.i, burns: a.burns, lost_anyway: false } : { who: s.who, target: end, burns: Math.min(s.ev, S.stayBurns(s)), lost_anyway: !!S.choice(s).leave.gone };
 }
 
-/** What else is in hand: DOUBLE UP and TRIPWIRES (left, and the traps they may go on), a container of the FREIGHT YARD (its streets, and which roadblock has to go for one that would leave no way), REROUTE (each trap and where it may go), traps the FIXER can set again, cards that can still be burned, steps that burn double. */
+/** What else is in hand: DOUBLE UP and TRIPWIRES (left, and the traps they may go on), a container of the FREIGHT YARD (its streets, and which roadblock has to go for one that would leave no way), REROUTE (each trap and where it may go), traps the FIXER can set again, cards that can still be burned, steps that burn double, traps the RADIO MAST still gives for the DMZ (a trap laid with one is `free`). */
 function extras(s, m) {
   const on = s.phase === 'plan' || s.phase === 'run', run = s.phase === 'run', E = m.edges.map(e => e.i), N = m.nodes.map(n => n.i), may = f => s.traps.filter(t => { const c = S.copy(s); c.ghost = true; return !f(c, t.n); }).map(t => t.n), opens = e => S.inYard(s, e) ? S.openers(s, e) : [];
   const yard = run && s.yard > 0 ? E.filter(e => !S.why(s, { yard: e }) || opens(e).length) : [], again = run && S.canAgain(s) ? S.sprungAt(s) : [];
@@ -105,7 +105,7 @@ function extras(s, m) {
     double: { left: on ? s.twin || 0 : 0, corners: on && s.twin > 0 ? may(S.twin) : [] }, wire: { left: on ? s.wires || 0 : 0, corners: on && s.wires > 0 ? may(S.wire) : [] },
     yard: { left: s.yard || 0, streets: yard, instead: yard.filter(e => S.why(s, { yard: e })).map(e => [e, opens(e)]) },
     reroute: { left: s.rewire || 0, from: run && s.rewire > 0 ? s.traps.filter(t => !t.cool).map(t => [t.n, N.filter(n => { const c = S.copy(s); c.ghost = true; return !S.rewire(c, t.n, n); })]).filter(q => q[1].length) : [] },
-    again: again.map(n => [n, (s.traps.find(t => t.n === n) || s.fired.filter(t => t.n === n).slice(-1)[0]).kind]), cards: run && !s.sacrificed ? s.cards.slice() : [], fast: s.fast || 0,
+    again: again.map(n => [n, (s.traps.find(t => t.n === n) || s.fired.filter(t => t.n === n).slice(-1)[0]).kind]), cards: run && !s.sacrificed ? s.cards.slice() : [], fast: s.fast || 0, radio: { left: on ? s.radio || 0 : 0 },
   };
 }
 
@@ -160,7 +160,7 @@ function frame(s, ev, did) {
     ...(did9.length ? { by: did9 } : {}), ...(along.length ? { along } : {}), ...(boat ? { boat: { took: boat.by, round: s.round } } : {}), ...(thrown.length ? { thrown } : {}), ...((s.thrown || []).length ? { stalls: s.thrown.slice() } : {}),
     groups_known: [...new Set(S.known(Object.assign({}, s, { units: s.units.map(u => Object.assign({}, u, { out: false })) })).map(u => u.from))].sort(),
     phase: s.phase, round: s.round, step: s.steps, evidence: s.ev, stock: { roadblocks: S.blocksLeft(s), traps: Object.assign({}, s.kit) }, routes: heads.map(u => S.route(s, u)),
-    units: s.units.map(where), roadblocks: s.blocks.slice(), traps: s.traps.map(t => ({ corner: t.n, kind: t.kind, wired: !!t.wired, cool: t.cool || 0, twin: !!t.twin, found: !!t.found })), used: s.used.slice(), wrecks: s.wrecks.slice(), containers: s.shut.slice(),
+    units: s.units.map(where), roadblocks: s.blocks.slice(), traps: s.traps.map(t => ({ corner: t.n, kind: t.kind, wired: !!t.wired, cool: t.cool || 0, twin: !!t.twin, found: !!t.found, ...(t.free ? { free: true } : {}) })), used: s.used.slice(), wrecks: s.wrecks.slice(), containers: s.shut.slice(),
     closed_corners: shut(s.closedN), closed_streets: shut(s.closedE), jams: areas(s.jams.concat(s.doors)), foams: areas(s.foams), fires: areas(s.fires), dark: areas(s.dark).map((z, i) => Object.assign(z, { left: z.left - (s.dark[i].age || 0) })),
     slots: s.phase === 'plan' || RICH && s.phase === 'run' && !S.noHand(s, 'trap') ? m.nodes.filter(n => !s.traps.some(t => t.n === n.i) && !S.noTrap(s, n.i, 'FOAM')).map(n => n.i) : [], open_streets: s.phase === 'plan' || RICH && s.phase === 'run' && !S.noHand(s, 'block') ? m.edges.filter(e => !S.noNewBlock(s, e.i)).map(e => e.i) : [],
     gates: s.gates.map(g => ({ streets: g.es, open: g.open, may: !S.noGate(s, g.es[0]) })), posts: s.crew.filter(q => s.at[q.sign] !== undefined).map(q => [q.sign, mineOf.indexOf(s.at[q.sign])]), ask: ask(s, m),

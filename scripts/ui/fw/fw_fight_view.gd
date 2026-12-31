@@ -20,6 +20,7 @@ const FRAME := Vector2(1920, 1080)
 const HAND_AT := Vector2(704, 878)
 const HAND_GAP := 12
 const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
+const END_LETTERS := 68.0  ## of the sticker under the stamp (px of the frame)
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
@@ -46,7 +47,7 @@ var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guid
 var hand_box: HBoxContainer = null
 var send_button: FwSendSticker = null
 ## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
-var end_button: Button = null
+var end_button: VerbSticker = null
 var end_panel: PanelContainer = null
 ## FWB19: the VICTORY / DEFEAT stencil stamp over the wheel.
 var end_stamp: FwEndStamp = null
@@ -213,13 +214,13 @@ func _build_panels() -> void:
 	end_panel = _panel(END_RECT, you, plate)
 	end_panel.visible = false
 	end_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	end_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())  # the stamp says how it went: one sticker under it, no box
 	var endv := VBoxContainer.new()
 	endv.alignment = BoxContainer.ALIGNMENT_CENTER
 	end_panel.add_child(endv)
-	_label("EndSub", endv, 18, dim).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var again := Button.new()
+	var again := VerbSticker.new(TextDb.mark("NEW FIGHT"), VerbSticker.Fill.PINK, END_LETTERS, BNotebookLook.VERB_TILT)
 	again.name = "NewFight"
-	again.text = TextDb.mark("NEW FIGHT")
+	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.focus_mode = Control.FOCUS_NONE
 	again.pressed.connect(func() -> void: new_fight_pressed.emit())
 	endv.add_child(again)
@@ -421,7 +422,7 @@ func _on_playback_finished() -> void:
 
 
 ## Call Down: the panels' numbers. Keys: enemy_name, turn, corp_wedges, enemy_sig (the signature status), integrity, shields, energy, energy_max, hand
-## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""), end_sub; FWB37: assists
+## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""); FWB37: assists
 ## (FwBossModel.assist_rows), assist_picked (the class waiting for its wedge), boss (FwBossModel.boss_panel), marks (FwBossModel.marks).
 func show_hud(d: Dictionary) -> void:
 	header.show_state(String(d.get("enemy_name", "")), int(d.get("turn", 1)), int(d.get("corp_wedges", 0)), String(d.get("enemy_sig", "")))
@@ -446,7 +447,6 @@ func show_hud(d: Dictionary) -> void:
 	send_button.disabled = outcome != "" or is_playing() or not _send_ok
 	end_panel.visible = outcome != "" and not is_playing()
 	_show_stamp()
-	(_labels["EndSub"] as Label).text = String(d.get("end_sub", ""))
 	overlay.queue_redraw()
 	_show_hand(d.get("hand", []), int(d.get("picked", -1)))
 

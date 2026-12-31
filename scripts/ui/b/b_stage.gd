@@ -100,7 +100,7 @@ func leave(keep: bool = false) -> void:
 ## The fight on show is `fight`: it stands in the room and its ring is the lock.
 func stage_fight(fight: FwFightScreen) -> void:
 	fight.view.wheel.clear = true
-	_wheel = fight.view.wheel.state
+	_wheel = fight.view.wheel.painted_model()
 
 
 ## True once the room's lock has been broken.
@@ -233,7 +233,7 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		return
 	await get_tree().process_frame
 	if is_inside_tree():
-		_bake_faces(fw.state.hand)
+		_bake_faces(fw.state.hand + fw.state.draw_pile)  # the cards of the next turns too
 
 
 ## The ring comes on the door as soon as it is painted: the camera is still far away.

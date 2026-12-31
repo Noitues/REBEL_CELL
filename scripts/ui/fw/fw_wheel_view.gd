@@ -147,24 +147,54 @@ func _assemble_wedges() -> void:
 	_bakes.clear()
 	_drips.clear()
 	_under.clear()
+	_wedge_cache.merge(state.get("paint", {}))
 	var live: Array[int] = []
-	FwWedgeStore.ahead([state])  # all that is missing at once, before the first is waited for
+	paint_ahead([state])  # all that is missing at once, before the first is waited for
 	for w in FwWedgeStore.ours(state):
 		var idx: int = int(w["index"])
 		live.append(idx)
 		var hit: Dictionary = _wedge_cache.get(idx, {})
-		if hit.is_empty() or String(hit["key"]) != FwWedgeStore.key_of(_centre, w):
+		if not _has_paint(hit, w):
 			hit = FwWedgeStore.take(_centre, w)
 			_wedge_cache[idx] = hit
-		_bakes[idx] = hit["bake"]
-		_under.append_array(hit["under"] as Array[Dictionary])
+		# painted once where it stood then, and turned with its wedge from there on
+		var turn: Transform2D = _turned(float(w["angle_deg"]) - float(hit["angle_deg"]))
+		_bakes[idx] = {"tex": hit["bake"]["tex"], "off": hit["bake"]["off"], "turn": turn}
+		for u: Dictionary in hit["under"]:
+			var uu: Dictionary = u.duplicate()
+			uu["pos"] = turn * (u["pos"] as Vector2)
+			_under.append(uu)
 		for d: Dictionary in hit["drips"]:
 			var dd: Dictionary = d.duplicate()  # the paint is shared, whose it is now is not
 			dd["wedge"] = idx
+			dd["turn"] = turn
 			_drips.append(dd)
 	for k in _wedge_cache.keys():
 		if not live.has(int(k)):
 			_wedge_cache.erase(k)
+
+
+## The model as it stands, with its paint: another wheel built from it shows the same splashes, and paints nothing.
+func painted_model() -> Dictionary:
+	var out := state.duplicate()
+	out["paint"] = _wedge_cache.duplicate()
+	return out
+
+
+## True when `hit` (of `_wedge_cache`) is still the paint of `w`, wherever that has turned to.
+func _has_paint(hit: Dictionary, w: Dictionary) -> bool:
+	return not hit.is_empty() and hit["centre"] == _centre and String(hit["type"]) == String(w["type"])
+
+
+## Starts to paint what this wheel lacks for `models`, shown one after the other: wedges that come new or change their type.
+func paint_ahead(models: Array) -> void:
+	var has: Dictionary = {}
+	for m: Dictionary in models:
+		for w in FwWedgeStore.ours(m):
+			var idx: int = int(w["index"])
+			if String(has.get(idx, "")) != String(w["type"]) and not _has_paint(_wedge_cache.get(idx, {}), w):
+				FwWedgeStore.start(_centre, w)
+			has[idx] = String(w["type"])
 
 
 ## No painted wedge is kept from before (tests that count them).
@@ -293,8 +323,12 @@ func _draw() -> void:
 			if String(w["side"]) == "ours":
 				var bk: Dictionary = _bakes.get(int(w["index"]), {})
 				if not bk.is_empty():
+					draw_set_transform_matrix(spin_xf * _camera_xf() * (bk["turn"] as Transform2D))
 					draw_texture(bk["tex"] as Texture2D, Vector2(bk["off"]))
+					draw_set_transform_matrix(spin_xf * _camera_xf())
+					FwWedgePaint.draw_mist(self, _centre, float(w["angle_deg"]), String(w["type"]))
 		for d in _drips:
+			draw_set_transform_matrix(spin_xf * _camera_xf() * (d["turn"] as Transform2D))
 			FwDripPass.draw_drip(self, d, drip_k)
 		draw_set_transform_matrix(spin_xf)
 	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
@@ -312,9 +346,13 @@ func _draw() -> void:
 
 ## FWB8: the playback's wheel turn (spin_deg about the wheel centre); identity at rest.
 func _spin_xf() -> Transform2D:
-	if spin_deg == 0.0:
+	return _turned(spin_deg)
+
+
+func _turned(deg: float) -> Transform2D:
+	if deg == 0.0:
 		return Transform2D.IDENTITY
-	return Transform2D(0.0, _centre) * Transform2D(deg_to_rad(spin_deg), Vector2.ZERO) * Transform2D(0.0, -_centre)
+	return Transform2D(0.0, _centre) * Transform2D(deg_to_rad(deg), Vector2.ZERO) * Transform2D(0.0, -_centre)
 
 
 func _draw_layer(role: String) -> void:

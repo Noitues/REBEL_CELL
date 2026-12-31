@@ -41,10 +41,15 @@ const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
-const BIG_PHOTO_W := 214.0
-const NOTES_X := 252.0
-const WEAPON_POST := Vector2(147.0, 86.0)
-const WEAPONS_Y := 396.0
+const BIG_PHOTO_W := 246.0
+const NOTES_X := 290.0
+const WEAPON_POST := Vector2(147.0, 76.0)
+## The post-it of one or two weapons, which have the row to themselves, and its letters; the one that says what they carry, beside the photo.
+const WEAPON_LARGE := Vector2(222.0, 124.0)
+const WEAPON_LARGE_PX := 26
+const CARRY_POST := Vector2(196.0, 64.0)
+const CARRY_AT := Vector2(296.0, 262.0)
+const WEAPONS_Y := 440.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
 const CIRCUIT_SIZE := Vector2(490.0, 296.0)
 ## PTT2b: the wheel's top on the right page (under its heading).
@@ -407,16 +412,21 @@ func _known(cell: Control, o: BOperativeState, y: float) -> void:
 		y = l.position.y + l.size.y + 6.0
 
 
+## Stars in pen, one for each.
+static func _stars(count: int) -> String:
+	return "★".repeat(maxi(1, count))
+
+
 ## The weapons `o` carries, with their stars where they have more than one.
 func _arms(o: BOperativeState) -> Array:
 	var out: Array = []
 	var stars: Array = o.sst if o.sst is Array else []
 	for j in o.starters.size():
 		var st: int = int(stars[j]) if j < stars.size() and stars[j] != null else 1
-		out.append(_weapon_name(o.starters[j]) + (" " + BHqLook.stars(st) if st > 1 else ""))
+		out.append(_weapon_name(o.starters[j]) + (" " + _stars(st) if st > 1 else ""))
 	for kp: Dictionary in o.keep:
 		var st2: int = int(kp.get("st", 1))
-		out.append(_weapon_name(String(kp["k"])) + (" " + BHqLook.stars(st2) if st2 > 1 else ""))
+		out.append(_weapon_name(String(kp["k"])) + (" " + _stars(st2) if st2 > 1 else ""))
 	return out
 
 
@@ -492,25 +502,27 @@ func _spread(o: BOperativeState) -> void:
 		ws.append([String(k), 0])
 	for kp in o.keep:
 		ws.append([String(kp["k"]), int(kp.get("st", 1))])
-	var cols: int = maxi(1, floori((L.size.x - PAGE_PAD.x * 2.0) / (WEAPON_POST.x + 6.0)))
+	var large: bool = ws.size() <= 2
+	var post: Vector2 = WEAPON_LARGE if large else WEAPON_POST
+	var cols: int = maxi(1, floori((L.size.x - PAGE_PAD.x * 2.0) / (post.x + 6.0)))
 	for n in mini(ws.size(), cols * 2):
 		var k: String = String(ws[n][0])
 		var st: int = int(ws[n][1])
-		var text: String = _weapon_name(k).to_upper() + ("\n" + BHqLook.stars(st) if st > 0 else "")
-		var p: Control = NotebookPieces.post_it(text, WEAPON_POST, n + 1, _tilt(n + o.id) * 2.0)
+		var text: String = _weapon_name(k).to_upper() + ("\n" + _stars(st) if st > 0 else "")
+		var p: Control = NotebookPieces.post_it(text, post, n + 1, _tilt(n + o.id) * 2.0, WEAPON_LARGE_PX if large else 0)
 		p.name = "Weapon_%d" % n
-		var at := Vector2(PAGE_PAD.x + (n % cols) * (WEAPON_POST.x + 6.0), WEAPONS_Y + (n / cols) * (WEAPON_POST.y + 8.0))
+		var at := Vector2(PAGE_PAD.x + (n % cols) * (post.x + 6.0), WEAPONS_Y + (n / cols) * (post.y + 8.0))
 		p.position = at
 		L.add_child(p)
-		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
+		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, post), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
 	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
 	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
 		var d: Resource = gs.K.implants.get(k, null)
 		return TextDb.t(d, "display_name") if d != null else k)
 	if carry != "":
-		var cl: Label = NotebookPieces.pen(carry, 14, L.size.x - PAGE_PAD.x * 2.0)
+		var cl: Control = NotebookPieces.post_it(carry, CARRY_POST, 2, _tilt(o.id + 1) * 2.0, WEAPON_LARGE_PX - 4)
 		cl.name = "CarriesLine"
-		cl.position = Vector2(PAGE_PAD.x, WEAPONS_Y + 2.0 * (WEAPON_POST.y + 8.0) + 4.0)
+		cl.position = CARRY_AT
 		L.add_child(cl)
 	_deck_and_back(o)
 	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.

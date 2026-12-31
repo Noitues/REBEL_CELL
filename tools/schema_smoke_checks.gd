@@ -10,6 +10,8 @@ func run() -> int:
 		+ _raid_board_look() \
 		+ _raid_end_look() \
 		+ _levels_config() \
+		+ _root_way_look() \
+		+ _level_way_look() \
 		+ _city_news_look() \
 		+ _run_end_look() \
 		+ _opening_look() \
@@ -2211,6 +2213,34 @@ func _raid_board_look() -> int:
 	return fails
 
 
+func _level_way_look() -> int:
+	var fails := 0
+	var lk := LevelWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := LevelWayLookData.new()
+	bad.home = 0.0
+	bad.print_over = Vector2.ONE
+	print("Level way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _root_way_look() -> int:
+	var fails := 0
+	var lk := RootWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RootWayLookData.new()
+	bad.slam = 0.0
+	bad.house = Vector2.ONE
+	print("Root way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 func _levels_config() -> int:
 	var fails := 0
 	var cfg: BLevelsConfigData = load(BLevelsConfigData.CONFIG_PATH)
@@ -2463,6 +2493,8 @@ func _raid_b() -> int:
 		fails += 1
 	var bad: RaidBData = d.duplicate()
 	bad.smash = 0
+	bad.haggle = -1
+	bad.wall_worth = 0
 	bad.troopers = PackedInt32Array([3])
 	bad.trap_reach = {"JAM": 0}
 	var nobody := RaidBClassData.new()
@@ -2470,7 +2502,7 @@ func _raid_b() -> int:
 	nothing.n = PackedInt32Array([1, 2])
 	var idle := RaidBTalentData.new()
 	idle.kind = "TRUCK"
-	print("The slow-burn raid, bad values (expect 6, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
-	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
+	print("The slow-burn raid, bad values (expect 8, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 8 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails

@@ -4,6 +4,14 @@
 
 [resource]
 script = ExtResource("1")
+paint_glow = {
+"blue": Color(0.298, 0.5529, 0.9412, 1),
+"violet": Color(0.5608, 0.3098, 0.902, 1),
+"amber": Color(0.949, 0.7412, 0.2588, 1),
+"teal": Color(0.1843, 0.7216, 0.7059, 1),
+"lime": Color(0.6, 0.8392, 0.1961, 1),
+"orange": Color(0.9098, 0.5294, 0.2353, 1)
+}
 wheel_ink = Color(0.03, 0.03, 0.05, 1)
 wheel_paper = Color(0.93, 0.92, 0.88, 1)
 wheel_line = Color(0.93, 0.92, 0.88, 0.5)

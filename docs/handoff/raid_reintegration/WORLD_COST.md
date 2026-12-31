@@ -53,7 +53,7 @@ What keeps it so:
   done waits as before.
 - **A new shader or a new layout of mesh in the World**: `FrameWatch` prints "new in the picture" with its name and number. Put both into `FirstUses.DRAWN`.
 - **The wheel's paint** is made in the pool by `FwWedgeStore`: the first ring while the camera flies in, the rings of a turn while it plays. The pixels are the old
-  ones; they belong to the place on the ring and the type, and are kept for all fights. A page that will show a ring soon calls `FwWedgeStore.ahead([model])`.
+  ones; they are kept for all fights, and a wheel turns them with its wedges. A page that will show a ring soon calls `FwWedgeStore.ahead([model])`.
 - **Card faces** share five milliseconds of a picture (`FwCardView.LAYERS_US`; a face draws nothing until its layers are there), and those of a reward are made while the lock opens.
 
 ## The table

@@ -7,13 +7,15 @@
   const MINOR = { SKEET: 4.1, W_TRACER: 3.9, DMG: 3.7, STAR: 3.3, FAR: 2.7, W_ACID: 2.5, W_SPIKE: 2.1, STEADY: 1.6, TANK: 1.5, W_EDGE: 1.5, REACH: 1.4, SHOT: 1.4, DEEP: 0.6, W_SANDBAG: 0.4, REDLINE: 0.4, RETOOL: 0.2, W_PATCH: 0.2 };
   /** Stickers, the best first. */
   const STICKERS = ['SAFEHOUSE', 'OPEN', 'DISCIPLINE', 'SUPPLY', 'GHOST', 'BENCH', 'ENTRENCH', 'HARDLINE', 'BUDGET', 'SCORCHED', 'EARLY', 'LEAK'], KEEP = { repair: 6, recruit: 0 };
+  /** HQ health (%) a piece bought for a raid saves, by kind of raid, as measured (bal_buy.js): the first, second and third roadblock, and a trap of each kind. */
+  const PIECE = { WALL: [[0.2, 0.7, 3, 1], [0.1, 0.5, 2.2, 0.7], [0.1, 0.4, 1.6, 0.5]], ORDERS: [0.3, 1, 3, 1.5], JAM: [0.5, 1.5, 5, 2], FOAM: [0.5, 1.5, 4.5, 2], FIRE: [0.5, 1.5, 5.5, 2.5], DARK: [0.6, 2, 6.5, 3], second: 0.7 };
   /** How strong somebody is: levels, implants, cards more than the starter deck. */
   const strength = o => 0.8 * (o.level - 1) + 0.25 * o.imps.length + 0.07 * (o.deck.length - 10), turn = (o, C) => (o.id + C.seed) % 4, byStrength = C => C.crew.slice().sort((a, b) => strength(b) - strength(a) || turn(a, C) - turn(b, C) || a.id - b.id), pickRunner = C => byStrength(C)[0];
   /**
    * The plans it can follow. hqAt: tries the corp HQ after so many tier 3 netruns won, or when a raid is coming that the HQ may not stand; who: 'plan' sends whoever is worth most with every netrun up to the next raid in view, 'best' always the strongest, 'spread' whoever ran least; somebody locked is pulled out when that is worth the Heat;
    * levels: 'two' everybody to level 2, then the strongest, 'stack' the strongest first, 'spread' whoever has the fewest; repair: 'early' whenever there are credits, 'late' only for an HQ in danger; more: netruns of tier 1 won before tier 2 is tried; bench: how many people are brought on, one netrun after the other; hold: what it is worth to have somebody free when a raid comes; back: what the levels of those who help are worth to a runner.
    */
-  const PLAN = { hqAt: 5, who: 'plan', levels: 'two', repair: 'early', more: 2, bench: 4, hold: 1, later: 0.97, back: 0.5, out: 0.8, sure: 0.7, loss: 9, core: 'deal' /* the talent of level 2 goes by the seed: they are worth about the same, and so all of them are played; 'best' takes the one measured best */ };
+  const PLAN = { hqAt: 5, who: 'plan', levels: 'two', repair: 'early', more: 2, bench: 4, hold: 1, later: 0.97, back: 0.5, out: 0.8, sure: 0.7, loss: 9, buy: true, least: 0.03, core: 'deal' /* the talent of level 2 goes by the seed: they are worth about the same, and so all of them are played; 'best' takes the one measured best */ };
   /** The three to compare (J2.6). star: one runner for everything, pulled out every time, all levels to them; crew: nobody is pulled out as long as anybody is free, levels to whoever has the fewest; mixed: free choice, planned up to the next raid. */
   const PLANS = { star: { who: 'best', levels: 'stack', bench: 1 }, crew: { out: 99, levels: 'spread' }, mixed: {} };
   /** How strong somebody has to be for an even chance on a street of tier 1 to 3 and at the corp HQ, and how much more or less changes it: read off played campaigns, as a player learns it by playing. */
@@ -70,9 +72,17 @@
     let want = null; // who was chosen together with the netrun
     /** Who runs the netrun that was chosen. */
     const who = () => { const l = G.free(); if (G.isLast()) return pickRunner(G.game.C).cs; if (want && l.some(o => o.cs === want)) return want; const q = G.game.c.runs[G.game.pend.i], w = runWorth(q); return l.slice().sort((a, b) => value(b, q, w) - value(a, q, w) || a.id - b.id)[0].cs; };
+    /** At the stop before a raid: what gives the most HQ health for a credit, a repair or a piece for the raid at hand; null when there is nothing worth it. saved: the most a piece can save, no more than the raid is likely to cost. */
+    function stopBuy() {
+      const j = G.game, c = j.c, kind = G.coming().kind, have = j.C.credits - (c.crew.length < 3 ? G.recruitPrice() : 0), l = [], bag = G.game.bag; if (!G.noRepair() && have >= G.repairPrice()) l.push({ m: ['repair'], v: Math.min(GR.HEAL, S.LEVERS.HQ - c.hq) / G.repairPrice() });
+      if (P.buy) { if (!G.noBuy('WALL') && have >= G.buyPrice('wall')) l.push({ m: ['buy', 'WALL'], v: (PIECE.WALL[bag.blocks] || [])[kind] / G.buyPrice('wall') }); if (have >= G.buyPrice('trap')) S.KINDS.forEach(k => { if (!G.noBuy(k)) l.push({ m: ['buy', k], v: PIECE[k][kind] * Math.pow(PIECE.second, bag.traps.length) * (bag.traps.includes(k) ? 0.9 : 1) / G.buyPrice('trap') }); }); }
+      const b = l.filter(x => x.v > P.least).sort((x, y) => y.v - x.v)[0]; return b ? b.m : null;
+    }
+    /** What is kept back on the map for those pieces. */
+    const forPieces = () => P.buy && G.repairPrice() > G.buyPrice('trap') ? G.buyPrice('trap') : 0;
     function atMap() {
-      const j = G.game, c = j.c, l = levels(); if (l) return l; const m = mend(); if (m) return m; if (!G.noRecruit() && (c.crew.length < 3 || j.C.credits >= G.recruitPrice() + 12)) return ['recruit']; if (!G.noRepair() && (c.hq <= 60 || P.repair === 'early') && j.C.credits >= G.repairPrice() + (c.crew.length < 3 ? G.recruitPrice() : KEEP.repair)) return ['repair'];
-      if (G.phase() === 'stop') return ['stand']; if (goes() || !c.runs.length) { const o = pickRunner(j.C); return G.lockOf(o.cs) ? ['pull', o.cs] : ['hq']; } const b = best(); want = b.o.cs; return G.lockOf(want) ? ['pull', want] : ['run', b.i];
+      const j = G.game, c = j.c, l = levels(); if (l) return l; const m = mend(); if (m) return m; if (!G.noRecruit() && (c.crew.length < 3 || j.C.credits >= G.recruitPrice() + 12)) return ['recruit']; if (G.phase() === 'stop') { const b = stopBuy(); return b || ['stand']; } if (!G.noRepair() && (c.hq <= 60 || P.repair === 'early') && j.C.credits >= G.repairPrice() + (c.crew.length < 3 ? G.recruitPrice() : KEEP.repair) + (c.hq > 40 ? forPieces() : 0)) return ['repair'];
+      if (goes() || !c.runs.length) { const o = pickRunner(j.C); return G.lockOf(o.cs) ? ['pull', o.cs] : ['hq']; } const b = best(); want = b.o.cs; return G.lockOf(want) ? ['pull', want] : ['run', b.i];
     }
     /** Does the next thing outside a raid and a street; the name of the phase it was. */
     function step() {
