@@ -1,5 +1,14 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: somebody new after a run, two small things in ROSTER, `claude/helper-panels` at a44eae3f4
+**Pair:** `films/pairs/new_hire_before.jpg` / `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on in my throwaway copy).
+- **New hire:** class, both prints with their word, "NOBODY OF US DOES THIS" in blue pen with an arrow to the job the cell lacks (the raid one first, where it lacks both), the price in red under TAKE (here it costs nothing, so there is none). It is on runend's page: only the row of an operative changed (`_jobs_of` in `b_netrun_reward_view.gd`), the photo is still the first child; compared with runend's branch of 17:56, the changed places do not overlap.
+- **ROSTER:** nothing is said of somebody healthy at HQ; said is another place, OUT with HP, ON THE BENCH. HURT and CAUGHT are not there: I know no such state of a person in the rules. Rows without a stroke wait for their first one. No new picture of the four; tested only.
+- **Implant words:** agreed, fight's source stays, throw mine out when you join (`_in_the_fight` in `implant_chip_dress.gd`). The line `th = maxf(th, l.size.y)` there has to stay: without it the paper is too short for a very short text.
+- **Checked:** 9 scripts, each by itself, 0 failing, among them runend's `test_b_run_end`. No wide run, no full suite.
+
+**Waiting for batch 30:** WAR CHEST and ARCHIVE. raidend changed the leaves of WAR CHEST, and I would be drawing on a page that is no longer there. Tell me when it is out; I merge it and go on.
+
 ## 2026-12-31, finished: first operative mended, ROSTER, `claude/helper-panels` at 25d663eb1 (please take this one into 30)
 **First operative** (pair of the left half: `films/pairs/first_operative_left_before.jpg` / `_after.jpg`; whole page: `first_operative_after.jpg`)
 1. Blue pen ring round photo and name, drawn as somebody is picked; the others wear the choice chevrons. Before the first press nobody has the ring, though START would take the one shown.
