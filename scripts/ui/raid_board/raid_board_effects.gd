@@ -51,7 +51,7 @@ const HEAD_ROWS := 7
 ## So many of the small ones sit in threes on the heads: each of a three so big (shares of the head), so far out from its middle; the rest lies at the edges.
 const CLUSTER := 9
 const CLUSTER_BIG: Array[float] = [0.36, 0.25, 0.17]
-const CLUSTER_OUT := 0.95
+const CLUSTER_OUT := 1.14
 ## They sit so close to one another (1: they only touch).
 const TOUCH := 0.8
 ## Of those that many lie at its foot, the others in the fold where it meets the next head; its open top stays bare.
@@ -485,6 +485,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var from := model.corners[int(z["at"])]
 	var mat: ShaderMaterial = q["mat"]
 	var spots := PackedVector2Array()
+	var drawn := sqrt(look.low_bulk) * look.foam_lump  # so large is a head up close, where froth is seen (raid_foam.gdshader)
 	var heads: Array[Vector4] = []  # of this point: aside (x, y), up, size
 	for i in pts.size() * rows:
 		var kind := i % rows
@@ -514,9 +515,9 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				var on := heads[g % rows % heads.size()]
 				var next := heads[(g % rows + 1 + int(luck(g + 91) * (heads.size() - 1))) % heads.size()]
 				r = on.w * CLUSTER_BIG[one] * lerpf(0.8, 1.2, luck(i + 37))
-				var place := _froth(on, next, luck(g + 83), luck(g + 53), luck(g + 59) < AT_FOOT)
+				var place := _froth(Vector4(on.x, on.y, on.z, on.w * drawn), Vector4(next.x, next.y, next.z, next.w * drawn), luck(g + 83), luck(g + 53), luck(g + 59) < AT_FOOT)
 				if one > 0:
-					place += Vector3.RIGHT.rotated(Vector3.BACK, TAU * luck(i + 97)).rotated(Vector3.UP, luck(i + 101) - 0.5) * on.w * (CLUSTER_BIG[0] + CLUSTER_BIG[one]) * TOUCH
+					place += Vector3.RIGHT.rotated(Vector3.BACK, TAU * luck(i + 97)).rotated(Vector3.UP, luck(i + 101) - 0.5) * on.w * drawn * (CLUSTER_BIG[0] + CLUSTER_BIG[one]) * TOUCH
 				side = Vector2(place.x, place.y)
 				up = place.z
 			elif kind >= HEAD_ROWS:  # small ones out at its edges
