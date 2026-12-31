@@ -285,6 +285,7 @@ func _tell_panels() -> void:
 	p.look_up = _look_up
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
+	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
 	p.show_deck = _show_deck if gs.c.screen == BCampaignState.SCREEN_MAP and not mounts.has(gs.c.screen) else Callable()
 
 
@@ -1197,7 +1198,6 @@ func _set_view(sc: Script) -> void:
 			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(_take_raid)
 			(view as BCityPage).in_street.connect(refresh)
-			(view as BCityPage).menu_requested.connect(toggle_menu)
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 

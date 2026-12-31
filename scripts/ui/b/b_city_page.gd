@@ -10,10 +10,8 @@ signal network_requested
 signal raid_requested
 signal workshop_requested(tab: String)
 signal hq_requested
-signal menu_requested
 
 const NETWORK := "NETWORK"
-const MENU := "MENU"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
 const STARTS_HERE := "RUNS START HERE."
@@ -254,7 +252,7 @@ func _arrived(_site: int, _person: int) -> void:
 
 # --- The stickers ---------------------------------------------------------------------------------
 
-## What can be pressed besides the city itself: MENU, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+## What can be pressed besides the city itself: NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
 func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
@@ -265,12 +263,6 @@ func _deal() -> void:
 	if _away or _telling:
 		return
 	var look := round.view.look
-	var menu := _sticker(&"menu", MENU, RaidSticker.YELLOW, -2.0, menu_requested.emit)
-	menu.position = look.menu_at
-	menu.shortcut = Shortcut.new()
-	var key := InputEventKey.new()
-	key.keycode = KEY_ESCAPE
-	menu.shortcut.events = [key]
 	var asks := facts.asks()
 	if not asks.is_empty():
 		_ask(asks)
