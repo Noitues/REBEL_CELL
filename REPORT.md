@@ -21,6 +21,25 @@ On batch 23 (6e97064a9), with panels b29ad80f1 merged in. For batch 25.
 - An earlier run before batch 23 (140 scripts, stopped with one of three shards unfinished) had three red scripts: test_tools1_bot, test_no_bare_id_sort (panels had mended both) and test_b_run_end (I took runend's own two lines). All three are green now.
 - The wide run on b692360b1 is going; its result comes here.
 - Not seen on film: the table of notebooks opened from the city, and the flare after a raid (waits for cityraid). Full suite not run.
+# STICKER DOORS, WHAT MOVE IN SHOWS, A RAID FROM THE CITY: 2648d58c7
+
+On batch 24 (bbf5a785b), with cityraid d1add5bb3 merged in. **Its wide run is going; take it only when the result stands here.**
+
+**The wide run on b692360b1 (119 scripts) was not green.** Take 2648d58c7 instead. What it found:
+- test_b_city_page: the sign of our HQ was drawn far off the screen and the engine complained. Mended: signs off the screen are not drawn.
+- test_the_climb: (a) runend's end of a run took over a fight lost on the climb, which its own comment rules out ("their HQ has no street"); one condition added in `b_run_end.gd`. (b) a lock left behind: your own line of batch 24.
+- One shard broke off while test_b_city_page ran; its other scripts passed alone. Cause not found; it may be the crash you gave to end.
+
+**Films:** `films/city_doors.mp4` (HQ, MARKET, the table; 12 s) and `films/city_round_joined.mp4` (new).
+
+**Done**
+- HQ and MARKET are white stickers, the corner peels, credits in lime beside them.
+- **Key H:** the HQ tab at the top has the same key and opened the ARCHIVE. On the city both now open the table of notebooks (the ARCHIVE is one of them) and close it again. Two small additions in panels' files (`PanelPlace.hq`, `PanelLayer.open`).
+- MOVE IN: only RUNS START HERE. The places were not hollow yet while it was pointed at; now their lamps go out then.
+- The way up ends with any press, as before (test_b_city_page's flows end it that way).
+- City to raid and back: in cityraid's film (`bh6_raid_in_the_game.mp4`) there is no cut on the way home, the places come up again and flare. Next cityraid gives the map the real start and way, so the red way is the same before and after DEFEND.
+
+**Tests so far on this state's parts:** city page 10, climb 13, each 0 failing, both before batch 24 was merged.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
