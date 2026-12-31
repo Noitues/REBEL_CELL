@@ -50,11 +50,18 @@ func show_cards(book: RaidBoardBook, ids: Array, jump: bool) -> void:
 		c.burned.connect(func(it: String) -> void: burned.emit(it))
 		c.mouse_entered.connect(_say.bind(c))
 		c.mouse_exited.connect(func() -> void: told.emit(null, "", ""))
+		c.tree_exiting.connect(_left.bind(id, c.get_instance_id()))
 		cards[id] = c
 		add_child(c)
 	_seat()
 	if jump:
 		_process(10.0)
+
+
+## A card that has burned out frees itself, maybe long before the board shows what comes next.
+func _left(id: String, which: int) -> void:
+	if cards.has(id) and (cards[id] as RaidBurnCard).get_instance_id() == which:
+		cards.erase(id)
 
 
 func _say(c: RaidBurnCard) -> void:

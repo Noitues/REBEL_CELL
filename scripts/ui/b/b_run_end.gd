@@ -150,6 +150,24 @@ func drop() -> void:
 		stage = null
 
 
+## The campaign is left: nothing of the run's end stays, wherever it was. What comes next may be another campaign.
+func forget() -> void:
+	if _loot != null:
+		if is_instance_valid(_loot.page) and is_ancestor_of(_loot.page):
+			_loot.page.queue_free()
+		_loot.queue_free()
+		_loot = null
+	if stage != null:
+		stage.queue_free()
+		stage = null
+	_sheet = null
+	_site = null
+	_holds = false
+	_pays = false
+	_lost_page = false
+	let_go()
+
+
 func _begin(gs: BCampaignSession, room: BStage) -> void:
 	var before := BCityPage.stood()
 	var c := gs.c

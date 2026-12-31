@@ -41,6 +41,14 @@ var clock := 0.0
 var been: Dictionary = {}
 var moves := 0
 var ends: Array[String] = []
+## So many campaigns, one after the other: after the first a new one is begun at the title.
+var campaigns := 1
+## Signs that were pressed and nothing was different afterwards: key -> [pressed, without an answer].
+var answers: Dictionary = {}
+var _over := false  # this campaign is
+var _asked := ""
+var _stood := 0
+var _shown: Dictionary = {}  # signs whose picture was looked at
 var _eyes := MouseEyes.new()
 var _last: Array[String] = []
 var _since := 0  # presses since the campaign went on
@@ -137,8 +145,12 @@ func play() -> void:
 			break
 		var at := place()
 		if at != _place:
-			if at.begins_with("end") and ends.is_empty() and game.gs != null:
+			if at.begins_with("end") and not _over and game.gs != null:
 				ends.append(String(game.gs.c.result))
+				_over = true
+			elif _over and not at.begins_with("end") and not at.begins_with("title"):
+				_over = false
+				_home = step
 			if at.get_slice("+", 0) != _place.get_slice("+", 0):
 				_went_on()
 				_turns = 0
@@ -155,6 +167,7 @@ func play() -> void:
 		if _eyes.raid != _raid:
 			_raid = _eyes.raid
 			_went_on()
+		_answer(seen)
 		await _check(seen)
 		if at == "fight" and _helps and _turns >= HELP_AFTER:
 			_turns = 0
@@ -166,7 +179,7 @@ func play() -> void:
 		if _since >= STUCK_AFTER or _in_page >= STUCK_AFTER * 2:
 			_find("STUCK", "%d presses and nothing goes on" % maxi(_since, _in_page), at)
 			break
-		if ends.size() > 0 and _place.begins_with("title"):
+		if ends.size() >= campaigns and _place.begins_with("title"):
 			break  # a whole campaign, and home again
 	_hear()
 	over.emit()
@@ -222,7 +235,7 @@ func _worth(f: Dictionary) -> float:
 		var says := String(f["words"]).to_lower()
 		if _front() != null or game.overlay != null:  # out of the page again, sooner or later
 			return likes * (12.0 if says.contains("back") or says.contains("resume") or says.contains("main menu") else 1.0)
-		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and ends.is_empty() and _board() == null:
+		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and not _over and _board() == null:
 			return 40.0  # it is time to go home
 		if f["on"] is PanelTabs or f["on"] is RaidBoardPageTab:
 			return likes * 0.2
@@ -234,12 +247,12 @@ func _worth(f: Dictionary) -> float:
 func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
 	if says.contains("main menu"):
-		return 6.0 if step - _home > LEAVES and ends.is_empty() and not ((brisk or _told.has("raid")) and _board() != null) else 0.0
+		return 6.0 if step - _home > LEAVES and not _over and not ((brisk or _told.has("raid")) and _board() != null) else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
 	if f["on"] == first or (_left != "" and String(f["key"]).contains("/Breach]")):
-		return 100.0
+		return 1.0e6
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
@@ -340,6 +353,7 @@ func _do(f: Dictionary, at: Vector2) -> void:
 		_since += 1  # reading is no standstill
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
 	_pressed = f["key"]
+	_asked = f["key"]
 	if String(f["words"]).to_lower().contains("main menu"):
 		_home = step
 		_fought = _board() != null
@@ -416,7 +430,39 @@ func _check(seen: Array[Dictionary]) -> void:
 		if _odd.has(k):
 			_find(k.get_slice("|", 0), "%s: %s" % [k.get_slice("|", 1), now[k]], _place, k)
 	_odd = now
+	if DisplayServer.get_name() != "headless":
+		await _look_at_pictures(seen)
 	await get_tree().process_frame
+
+
+## Did the last press change anything: the place, the campaign, what can be pressed and where, any word?
+func _answer(seen: Array[Dictionary]) -> void:
+	var stands := hash([_place, moves, _eyes.raid, seen.map(func(f: Dictionary) -> Array: return [f["key"], Vector2i(f["at"]) if not f["button"] else _box(f["on"])] if is_instance_valid(f["on"]) else []),
+			_eyes.words.map(func(c: Control) -> Variant: return c.get("text") if is_instance_valid(c) else null)])
+	if _asked != "":
+		var told: Array = answers.get_or_add(_asked, [0, 0])
+		told[0] += 1
+		told[1] += 1 if stands == _stood else 0
+	_asked = ""
+	_stood = stands
+
+
+## Every sign once: is it in the picture at all? And what looks like a sign and is none?
+func _look_at_pictures(seen: Array[Dictionary]) -> void:
+	for f in seen:
+		var c: Control = f["on"] if is_instance_valid(f["on"]) else null
+		if c == null or not f["button"] or f["board"] or _shown.has(f["key"]) or not c.is_visible_in_tree():
+			continue
+		_shown[f["key"]] = true
+		var much := await MousePicture.share(c)
+		if much >= 0.0 and much < MousePicture.LEAST:
+			_find("NOT SEEN", "%s: %d %% of its place is drawn by it, %s" % [f["key"], roundi(much * 100.0), _box(c) if is_instance_valid(c) else Rect2i()], _place, "NOT SEEN|%s" % f["key"])
+	for c: VerbSticker in get_tree().root.find_children("*", "VerbSticker", true, false):
+		var key := _eyes._key(c)
+		if _shown.has("dead " + key) or not c.is_visible_in_tree() or _eyes.found.any(func(f: Dictionary) -> bool: return is_instance_valid(f["on"]) and (f["on"] == c or (f["on"] as Node).is_ancestor_of(c))):
+			continue
+		_shown["dead " + key] = true
+		_find("NO SIGN", "%s looks like one and takes no press, %s" % [key, _box(c)], _place, "NO SIGN|%s" % key)
 
 
 func _find(kind: String, what: String, at: String, once: String = "") -> void:

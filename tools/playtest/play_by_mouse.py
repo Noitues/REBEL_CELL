@@ -18,15 +18,48 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCENE = "res://tools/playtest/mouse/mouse_play.tscn"
 FPS = "20"
+LOOKS_S = 2
+STILL_S = 150  # longer than the player's own patience, after which it says STUCK
+GOES_S = 20
 BAD = ("STUCK", "ERROR", "NOT FINISHED", "NOT THE SAME")
+
+
+def watch(game: subprocess.Popen, log: Path, args: argparse.Namespace) -> str:
+    """Waits for the game to end. When it stands still it is made to say where (Godot prints its script's backtrace), and why it was ended is told."""
+    begun = moved = time.monotonic()
+    size = -1
+    while True:
+        try:
+            game.wait(LOOKS_S)
+            return ""
+        except subprocess.TimeoutExpired:
+            pass
+        now = time.monotonic()
+        if log.exists() and log.stat().st_size != size:
+            size = log.stat().st_size
+            moved = now
+        if now - begun < args.timeout and (args.window or now - moved < STILL_S):
+            continue
+        why = f"still playing after {args.timeout} s" if now - begun >= args.timeout else f"FROZEN: nothing for {STILL_S} s"
+        if os.name == "posix" and not args.window:
+            game.send_signal(signal.SIGSEGV)
+            try:
+                game.wait(GOES_S)
+            except subprocess.TimeoutExpired:
+                pass
+        game.kill()
+        game.wait()
+        return why
 
 
 def play(run: str, args: argparse.Namespace, out: Path) -> dict:
@@ -37,7 +70,11 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
     user.mkdir(parents=True)
     env = dict(os.environ, XDG_DATA_HOME=str(user), APPDATA=str(user))
     game = ["--resolution", "1280x720", "--fixed-fps", FPS, SCENE, "--", f"--seed={seed}", f"--steps={args.steps}", f"--out={here}",
-            f"--from={where or 'title'}", f"--helped={args.helped}"]
+            f"--from={where or 'title'}", f"--helped={args.helped}", f"--campaigns={args.campaigns}"]
+    if args.brisk:
+        game.append("--brisk=1")
+    if args.save:
+        game.append(f"--save={Path(args.save).resolve()}")
     if args.window:
         cmd = [sys.executable, str(ROOT / "tools/run_windowed.py"), "--allow-main-checkout", "--timeout", str(args.timeout), "--log", str(here / "log.txt"),
                "--", *game]
@@ -47,19 +84,20 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
         cmd = [args.godot, "--headless", "--path", str(ROOT), *game]
     why = ""
     with open(here / ("log.txt" if not args.window else "start.txt"), "w", encoding="utf-8") as log:
-        try:
-            subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout + 60)
-        except subprocess.TimeoutExpired:
-            why = f"still playing after {args.timeout} s"
-    shutil.rmtree(user, ignore_errors=True)
+        game_runs = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+        why = watch(game_runs, here / "log.txt", args)
     told = here / "played.json"
+    if not told.exists():  # the campaign as it was last saved: the find is played again from there (--save=)
+        for save in user.rglob("campaign_b_*.save"):
+            shutil.copy(save, here / save.name)
+    shutil.rmtree(user, ignore_errors=True)
     if told.exists():
         res = json.loads(told.read_text(encoding="utf-8"))
     else:
         lines = (here / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines() if (here / "log.txt").exists() else []
         presses = [ln for ln in lines if ln[:4].strip().isdigit()]
         res = {"steps": len(presses), "moves": 0, "back": 0, "been": {}, "ends": [], "findings": [
-            {"kind": "NOT FINISHED", "what": why or "the game went away", "place": "", "step": len(presses), "last": presses[-10:] + lines[-6:], "times": 1, "picture": ""}]}
+            {"kind": "NOT FINISHED", "what": why or "the game went away", "place": "", "step": len(presses), "last": presses[-10:] + [ln for ln in lines if ln.strip().startswith("[") and "res://" in ln] + lines[-6:], "times": 1, "picture": ""}]}
     res["run"] = run
     print(f"{run}: {res['steps']} presses, {res['moves']} moves, ended {res['ends'] or 'not'}, {len(res['findings'])} findings", flush=True)
     return res
@@ -73,7 +111,7 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "COVERED", "OUTSIDE", "CUT OFF"]
+    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF"]
     text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))
@@ -93,6 +131,9 @@ def main() -> int:
     p.add_argument("--helped", type=float, default=0.85, help="share of the fights that are won for the player after three turns")
     p.add_argument("--timeout", type=int, default=1500, help="seconds for one run")
     p.add_argument("--window", action="store_true")
+    p.add_argument("--brisk", action="store_true", help="look into few pages")
+    p.add_argument("--campaigns", type=int, default=1, help="after an end, begin a new campaign at the title")
+    p.add_argument("--save", default="", help="go on from this save")
     p.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     p.add_argument("--out", type=Path, default=ROOT / "build" / "by_mouse")
     args = p.parse_args()
