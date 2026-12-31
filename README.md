@@ -15,12 +15,15 @@
 | jam_empty_first_old_new | orders 6 |
 | flashover_camera_stays | turn, from START to the end (raid_turn_mock --part=run): the camera stays between foam and fire; a trial, the lines are not on the branch yet |
 | flashover_acting_old_new | the same, left the hub 217e5bf with the camera that stays, right the new acting and times |
-| flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code b1c57cfc on hub 45d1446d |
-| flashover_street | the same take without the map before and after |
+| flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code a26ee850 |
+| flashover_street | the take of b1c57cfc without the map before and after |
 | flashover_peak, flashover_last, flashover_troopers (jpg) | stills of that take: the scout's peak 7.2 s, the last burst 9.2 s, the three with name and loop 10.2 s |
-| crush_first | 1920x1080: crush 8, first |
+| crush_first | 1920x1080: crush 7-8, first, code a26ee850 |
 | crush_later | 1920x1080: crush 8, later |
 | crush_drop | 1920x1080: drop 4, first (all it hits stand streets away: CRUSH_FAR in one picture), code fc173d3d |
 | good_first, good_later | 1920x1080: good 3, first and later, code fc173d3d, with --parts=RaidBoardForGood |
 | carfire | 1920x1080: first 36, first, code b1c57cfc |
 | backfire | 1920x1080: backfire 8, first, code b1c57cfc |
+| foam | 1920x1080: two 0-1, first, code a26ee850 |
+| foam_wipeout | 1920x1080: first 32-33, first, code a26ee850 |
+| foam_boomerang | 1920x1080: boomerang 8-9, first, code a26ee850 |

@@ -1,5 +1,17 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## FOAM THAT READS AS FOAM, and who dies in CRUSH: a26ee850
+Films: foam.mp4, foam_wipeout.mp4, foam_boomerang.mp4, crush_first.mp4, flashover_whole.mp4 (all new). flashover_street.mp4 and the three flashover stills still show the old foam.
+- FOAM: round bubbles in clusters on greater heads, pale mint tops, flat tongues at the edges, a little neon. One mesh, one shader, so all five have it. It closes over the hips of troopers and the commander; round scouts, bikes, trucks and cars it stays low and open (at one depth for all it buried the scouts).
+- A container presses the foam down as it lands, not a third of a second before.
+- CRUSH: whoever lies pressed flat beside the container is seen for 0.2 s, then the digits fly. Those wholly under it cannot be seen; their last sight is before it lands.
+- CAR FIRE, NOT DONE, a question to you: alone it burns nobody. trap_fire.md: "holds nobody and burns nobody ... A unit shown in flames here would lie", and in every fixture nobody stands in a CAR FIRE without foam. So "nobody sees who burns" is the rule, not a fault of the picture. What the board has instead is the column that stops before the fire on the next steps. If you want more, say which: that stop made clearer, or a rule change (the designer's). I go on without it.
+- STILL SEEN: when foam bursts, a flying bubble can pass before a trooper's chest for some pictures. A foam street has about twice as many lumps as before (21 a point, was 10); I have not measured what that costs on a real graphics card.
+- FLASH LIMIT for FLASHOVER, same script: worst window with more than three flashes 14.4 % light (was 8.0: the foam is paler), 9.4 % red (limit 25 %).
+- Touched outside my files: raid_board_marks.gd (`_tall`), raid_board_stage.gd (`stand_in` has a second argument), raid_board_figures.gd (TALL, SEEN_FOR, UNDER_FOR), raid_board_boxes.gd, raid_board_look_data.gd (foam_knee, foam_hollow), DECISIONS.md.
+- Tests: raid hold, blast, above, parts, event, end, clock, walls, board_view: 178, 0 failing. Before them board_acts, suite_integrity, gl_light pass; visual_lint has the same two failures from the hub's gl_light.gd:126. No full suite.
+- NEXT: the sites, FREIGHT first.
+
 ## THE FIRE CAN BE TAKEN, and FLASHOVER's last round is done: b1c57cfc
 Hub f964f916 is merged in. Films: flashover_whole.mp4, flashover_street.mp4, stills flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s); the same fire in carfire.mp4 and backfire.mp4.
 - 1 FOAM: white edge at the front (one frame where all goes up at once, two where it runs), then saturated orange, then a crust of dark red and black facet by facet. Three bands and ink stay. No beige: foam the fire only shines on turns orange facet by facet. Its skin on the street is black.
