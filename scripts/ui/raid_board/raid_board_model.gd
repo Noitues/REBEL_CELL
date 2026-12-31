@@ -56,12 +56,17 @@ static func _key(a: int, b: int) -> Vector2i:
 
 ## Whose ground city block `i` is.
 func block_zone(i: int) -> Zone:
-	return int(data["blocks"][i]) as Zone
+	return (int(data["blocks"][i]) if i < (data["blocks"] as Array).size() else 0) as Zone  # the shore's blocks (WorldCityLayerData) are nobody's
 
 
 ## The course of raid street `i` in metres, from its corner a to its corner b.
 func course(i: int) -> PackedVector2Array:
 	return city.courses[int(data["streets"][i]["city"])]
+
+
+## The street between corners `a` and `b`, -1 when none joins them.
+func street_between(a: int, b: int) -> int:
+	return int(_street_of.get(_key(a, b), -1))
 
 
 ## The way through the corners `way`, along the streets' real course.

@@ -1,0 +1,542 @@
+{
+ "note": "Corp-side axis boss_ability (template section 9): each HQ boss ability carries the same tags as everything else; growers read the tags, never a boss by name. v61 (BOSS1): the five AUTOCLAVE abilities, one per tier 3 site (switched_off_by = the site; a HELD site switches its ability OFF). hook = {trigger, filters, verb, scaler} in hooks.json words; target_state / segment_state = state_id words; punishes_family = template families the ability works against. The other four bosses of HQ_BOSSES.md come later.",
+ "schema": [
+  "id",
+  "boss",
+  "name",
+  "body",
+  "speed",
+  "layer",
+  "reach",
+  "approach",
+  "entry",
+  "focus",
+  "group",
+  "armor",
+  "shield",
+  "hp",
+  "damage_type",
+  "target_state",
+  "segment_state",
+  "punishes_family",
+  "switched_off_by",
+  "site_name",
+  "text",
+  "levers",
+  "hook"
+ ],
+ "rows": [
+  {
+   "id": "AC_BARRIER2",
+   "boss": "AUTOCLAVE",
+   "name": "SECOND BARRIER",
+   "damage_type": null,
+   "target_state": [
+    "INFECTED",
+    "EXPOSED",
+    "MARKED",
+    "WEAKENED",
+    "CORRODE",
+    "STUN",
+    "GUARDED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "VIRUS",
+    "MARK",
+    "REFLECT"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "a second barrier at 9 o'clock from the first turn",
+   "levers": [
+    "boss1B2"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AC_LONGSEAL",
+   "boss": "AUTOCLAVE",
+   "name": "LONG SEALS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "quarantine seals last one turn longer",
+   "levers": [
+    "boss1LongSeal"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AC_REGROW",
+   "boss": "AUTOCLAVE",
+   "name": "REGROWTH",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "VIRUS",
+    "DELAY"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "a corp segment that crosses a barrier regains half its integrity",
+   "levers": [
+    "boss1Regain"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "MULTIPLY"
+   }
+  },
+  {
+   "id": "AC_FASTMEND",
+   "boss": "AUTOCLAVE",
+   "name": "FAST MENDING",
+   "damage_type": null,
+   "target_state": [
+    "SEALED"
+   ],
+   "segment_state": [],
+   "punishes_family": [],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "sealed corp segments mend twice as fast",
+   "levers": [
+    "boss1RepX"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": "MULTIPLY"
+   }
+  },
+  {
+   "id": "AC_DEFUSE",
+   "boss": "AUTOCLAVE",
+   "name": "DEFUSING BARRIER",
+   "damage_type": null,
+   "target_state": [
+    "CHARGED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "DELAY"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "a barrier defuses the delayed charges on a segment that crosses it",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_EXTRABUD",
+   "boss": "THE BLOOM",
+   "name": "ONE MORE BUD",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "DELAY"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "divide makes one more bud",
+   "levers": [
+    "boss2ExtraBud"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_FULLHEAL",
+   "boss": "THE BLOOM",
+   "name": "FULL HEAL",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "VIRUS"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "an absorbed segment heals the mass to full",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "BL_SHORTREST",
+   "boss": "THE BLOOM",
+   "name": "SHORT REST",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "VIRUS",
+    "DELAY"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "the mass rests only every second cycle",
+   "levers": [
+    "boss2RestEvery"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_BUDSHIELD",
+   "boss": "THE BLOOM",
+   "name": "SHIELDED BUDS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [
+    "BLAST",
+    "DELAY"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "buds are shielded on the turn they appear",
+   "levers": [
+    "boss2Shield"
+   ],
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_DEEPREACH",
+   "boss": "THE BLOOM",
+   "name": "DEEP REACH",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "REFLECT"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "consume reaches two segments deep",
+   "levers": [
+    "boss2Deep"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CAPTURE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_MOREPATIENT",
+   "boss": "THE WARD",
+   "name": "ONE MORE PATIENT",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "REFLECT"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "one more patient per wave",
+   "levers": [
+    "boss3Extra"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_WIDESPREAD",
+   "boss": "THE WARD",
+   "name": "WIDE SPREAD",
+   "damage_type": null,
+   "target_state": [
+    "INFECTED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "VIRUS",
+    "FOLLOW-UP"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "virus spreads two segments",
+   "levers": [
+    "boss3SpreadWide"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "SPREAD",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_FEWERTRIAGE",
+   "boss": "THE WARD",
+   "name": "FEWER TRIAGE",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "ENERGY"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "one triage payload fewer in the deck",
+   "levers": [
+    "boss3CardsFewer"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_SHIELDEDPATIENT",
+   "boss": "THE WARD",
+   "name": "SHIELDED PATIENTS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [
+    "BLAST",
+    "DELAY"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "patients arrive with a shield",
+   "levers": [
+    "boss3Shield"
+   ],
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_READMIT",
+   "boss": "THE WARD",
+   "name": "READMISSION",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "HOT"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "a discharged patient is readmitted once",
+   "levers": [
+    "boss3Readmit"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_SHORTHAND",
+   "boss": "INFORMED CONSENT",
+   "name": "SHORT HAND",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "DRAW",
+    "FOLLOW-UP"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "one payload fewer in your hand",
+   "levers": [
+    "boss4Short"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_COPAY",
+   "boss": "INFORMED CONSENT",
+   "name": "COPAY",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "ENERGY",
+    "HOT"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "the first payload you play each turn costs 1 more",
+   "levers": [
+    "boss4Copay"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_SEDATION",
+   "boss": "INFORMED CONSENT",
+   "name": "SEDATION",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "REFLECT"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "one segment of yours sleeps each turn, in a fixed order",
+   "levers": [
+    "boss4Step",
+    "boss4KeepLast"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RINSE",
+   "boss": "INFORMED CONSENT",
+   "name": "RINSE",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "REWIRE",
+    "REFLECT"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "your statuses are wiped every rotation",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RESTRAINT",
+   "boss": "INFORMED CONSENT",
+   "name": "RESTRAINT",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "AIM"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "spin and pointer payloads move one step less",
+   "levers": [
+    "boss4Rest"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_PAPERWORK",
+   "boss": "INFORMED CONSENT",
+   "name": "PAPERWORK",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "DRAW"
+   ],
+   "switched_off_by": null,
+   "site_name": null,
+   "text": "a FORM payload that does nothing joins your hand each turn",
+   "levers": [
+    "boss4Form"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  }
+ ]
+}

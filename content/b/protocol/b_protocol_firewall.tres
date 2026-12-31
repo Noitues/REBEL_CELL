@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 4
+glyph = "F"
+fire_text = "Shields its own-side neighbors (they take 1 less per hit). Fires for you: +1 integrity to each of your neighbors."
+protocol_name = "SCRUB"
+protocol_text = "Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor."
+ops = {
+"fire": [{
+"n": 1,
+"op": "heal",
+"sel": "self_own_nb"
+}],
+"passive": [{
+"add": -1,
+"op": "damage_mod",
+"sel": "corp_fw_nb",
+"src": "any",
+"stage": "hit0_shield"
+}],
+"proto": [{
+"op": "clear_virus",
+"sel": "self_and_corp_nb"
+}, {
+"n": {
+"cfg": "pro.fw"
+},
+"op": "heal",
+"sel": "self_corp_nb"
+}]
+}
+raid_role = "BARRICADE device (the column loses a street)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "CLEAR"
+}
+id = &"b_protocol_firewall"
+proto_id = "FIREWALL"

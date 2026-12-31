@@ -11,6 +11,8 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var bow: Vector2 = Vector2(2300, 750)
 @export var fronts: Vector2 = Vector2(1000, 260)
 @export var low: Vector2 = Vector2(1300, 380)
+## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.
+@export var wet: Vector2 = Vector2(560, 300)
 ## Metres the eye is above the ground when the houses round our HQ begin and end to go back to masses, and how many metres of blocks change at once.
 @export var home_eye: Vector2 = Vector2(900, 260)
 @export var home_turn: float = 160.0
@@ -59,6 +61,20 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var corp_word: String = "SOLACE"
 ## The share of the pink and violet signs that stay so.
 @export var pink_share: float = 0.2
+## A front's windows: metres from one to the next (least, most), the share that is lit, the share of floors lit all along, and their lights.
+@export var window_gap: Vector2 = Vector2(6.5, 9.5)
+@export var window_lit: float = 0.42
+@export var window_floor: float = 0.12
+@export var window_lights: PackedColorArray = PackedColorArray([Color(0.95, 0.56, 0.2), Color(0.95, 0.72, 0.38), Color(0.85, 0.42, 0.16), Color(0.36, 0.72, 0.8), Color(0.8, 0.8, 0.66)])
+## What a lit window throws on its wall, and how far (metres).
+@export var window_throw: float = 0.3
+@export var window_reach: float = 11.0
+## While the run asks where to go the windows round its rooms lose this much of their light and of their warmth, over so many seconds.
+@export var window_back: Vector2 = Vector2(0.42, 0.45)
+@export var window_back_seconds: float = 0.4
+## The share of houses with a fire escape, and how wide it is (metres).
+@export var stair_share: float = 0.6
+@export var stair_wide: float = 9.0
 ## Metres long, and from one to the next.
 @export var car_long: float = 10.5
 @export var car_gap: float = 58.0
@@ -75,7 +91,7 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["houses", "stuff", "bow", "fronts", "low", "spot_out", "home_eye", "screen_out"]:
+	for key in ["houses", "stuff", "bow", "fronts", "low", "wet", "spot_out", "home_eye", "screen_out"]:
 		var v: Vector2 = get(key)
 		if v.y <= 0.0 or v.x <= v.y:
 			out.append("%s: must begin wider than it ends" % key)

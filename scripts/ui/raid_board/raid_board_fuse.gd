@@ -8,6 +8,7 @@ const HEIGHT := 20.0
 const NUMBER_ROOM := 66.0
 const HEART := 7.0
 const EMBER := 6.0
+const BEAD := 4.0
 ## A burned page drops off the bar: how far (px), how large, for how long.
 const PAGE := Vector2(20, 27)
 const PAGE_FALL := 74.0
@@ -31,6 +32,7 @@ var _t := 0.0
 var _pace := 0.0  # sheets a second, 0 = by how many are due
 var _due := 0.0
 var _fast := false  # it burns double
+var _doubled := 0  # for so many steps
 var _alight := 0  # so many more sheets would burn now
 var _lit := false  # it burns, though no sheet is gone yet
 var _flare := INF  # seconds since the match was at it
@@ -87,6 +89,18 @@ func put_out() -> void:
 func set_fast(on: bool) -> void:
 	_fast = on
 	queue_redraw()
+
+
+## So many steps it still burns double: a bead for each hangs under the flame.
+func set_doubled(steps: int) -> void:
+	_doubled = steps
+	queue_redraw()
+
+
+## `n` sheets come off the bar at the flame.
+func drop(n: int) -> void:
+	for i in n if not Settings.reduce_motion else 0:
+		_pages.append(Vector2(1.0 - _shown / _all, -0.12 * i))
 
 
 ## Sets the next `n` sheets alight: what the choice the player points at would burn.
@@ -149,6 +163,10 @@ func _draw() -> void:
 			var r := EMBER * (2.0 if _fast else 1.0) * (1.0 + up) * (0.7 + 0.35 * sin(_t * 8.0 + i * 1.9))
 			draw_circle(Vector2(x, y), r, Color(Palette.HEAT_FLAGGED, 0.55), true, -1.0, true)
 			draw_circle(Vector2(x + 1, y), r * 0.5, Palette.RESIST_GOLD, true, -1.0, true)
+	for i in _doubled:
+		var at := Vector2(x + (i - (_doubled - 1) * 0.5) * BEAD * 2.7, HEIGHT + BEAD * 2.6)
+		draw_circle(at, BEAD + 2.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
+		draw_circle(at, BEAD, Palette.HEAT_FLAGGED, true, -1.0, true)
 	for p in _pages:
 		if p.y > 0.0:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)

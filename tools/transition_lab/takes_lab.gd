@@ -104,7 +104,6 @@ func _p2() -> void:
 	SaveService.save_dir = "user://saves/takes_lab"
 	RunManager.scene_switching_enabled = false
 	Fx.hold_saved(true)  # SAVED is said at our house, not in the corner
-	RunManager.new_campaign(7)
 	_sign.modulate.a = 0.0
 	for w: String in _words:
 		_words[w].modulate.a = 0.0
@@ -114,7 +113,7 @@ func _p2() -> void:
 	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	view.open(city.look.city, CityLabCampaign.MAP, campaign.from, campaign.to, campaign.model())
 	process_mode = PROCESS_MODE_ALWAYS
-	var panels := PanelLayer.mount(self, func() -> StringName: return &"city")
+	var panels := WorldPanels.layer()
 	await _wait(0.8)
 	panels.open(&"pause")
 	await _wait(1.2)
@@ -150,6 +149,9 @@ func _p2() -> void:
 ## BREACH with a run open: over our roofs and down into the street where they stand. Their photo is what one looks at all the way.
 func _a5() -> void:
 	var site := campaign.model().free.keys().filter(func(id: int) -> bool: return campaign.sites[id]["kind"] != "HARBOR")[0] as int
+	for one in OS.get_cmdline_user_args():
+		if one.begins_with("--site="):
+			site = int(one.trim_prefix("--site="))
 	var w := city.world
 	w.prepare_street(site, 7)
 	while not w.has_street(site):  # while the title is read
@@ -162,7 +164,7 @@ func _a5() -> void:
 	await _wait(1.0)
 	_leave_menu("BREACH")
 	StickerUsed.play(self, _words["BREACH"])
-	var goal := w.street_pose(w.numbers.first_stand)
+	var goal := w.first_pose()
 	var at := w.at(site) * w.look.metre
 	var high := WorldPose.new(Vector3(at.x, 0.0, at.y), goal.yaw, 34.0, 700.0 * w.look.metre, city.look.lens)
 	var path := CameraPath.new(w.shown()).to(high, 1.2, &"fall").to(goal, 1.4, &"land")

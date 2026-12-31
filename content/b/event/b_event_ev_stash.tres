@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="BEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_event_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+label = "Dead drop"
+tiers = [1, 2, 3, "HQ"]
+weight = 10
+pick = "FIXED"
+event_kind = "DECISION"
+requires = {}
+once = false
+new_1201 = false
+options = [{
+"cost": {
+"verb": "NONE"
+},
+"gain": [{
+"lever": "termHeal",
+"verb": "HEAL"
+}],
+"id": "heal",
+"label": "Patch up",
+"loss": [],
+"needs": ["STREET", "HURT"]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [{
+"n": 1,
+"verb": "IMPLANT"
+}],
+"id": "implant",
+"label": "Take the implant",
+"loss": [],
+"needs": ["IMPLANT_OFFER"]
+}, {
+"choose": "CARD",
+"cost": {
+"verb": "NONE"
+},
+"gain": [{
+"n": 1,
+"verb": "UPGRADE_CARD"
+}],
+"id": "upgrade",
+"label": "Free upgrade",
+"loss": [],
+"needs": ["UPGRADEABLE"]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [],
+"id": "leave",
+"label": "Move on",
+"loss": [],
+"needs": ["NOTHING_ELSE"]
+}]
+id = &"b_event_ev_stash"
+proto_id = "EV_STASH"

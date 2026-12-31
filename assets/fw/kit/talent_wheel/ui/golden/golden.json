@@ -1,0 +1,35 @@
+{
+ "note": "NF32: two mid-drag frames composed from ui/ kit files only (png px, 1216 x 1362; game px = png px * 0.5286 on this screen layout). No reference render exists: the check is reproduction.",
+ "frames": {
+  "major": {
+   "png": "golden/frame_major.png",
+   "crc": 3210294769,
+   "held": "AP stencil cut over r0_0",
+   "lit": [
+    "r0_0",
+    "r0_2"
+   ],
+   "tray": [
+    "BANK",
+    "COMBO",
+    "SKEET",
+    "W_TILL"
+   ]
+  },
+  "minor": {
+   "png": "golden/frame_minor.png",
+   "crc": 532650114,
+   "held": "W_RELAY sticker over r2_0",
+   "lit": [
+    "r2_0",
+    "r1_2"
+   ],
+   "tray": [
+    "BANK",
+    "COMBO",
+    "SKEET",
+    "W_TILL"
+   ]
+  }
+ }
+}

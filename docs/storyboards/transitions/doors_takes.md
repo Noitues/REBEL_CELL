@@ -24,7 +24,7 @@ Raid houses stand within 350 m of our HQ, masses everywhere else. In the lab a b
 
 **P3 Resume in a room, fight or raid:** the end of A5 goes on through the room's window or door ("rooms"), or from REST by the raid's tilt ("cityraid"). What was done before is never played again.
 
-**H7 The file closes.** Lost: the folder shuts over the **living** city, small enough that the city is seen round it, and is taken away; our light goes out. Won: our sheets slide off. Then in both the camera flies from the end's far pose to TITLE, about 1.2 s, and the sign comes on when it has landed. So the end may keep its own far pose, and the sign never has to stand in front of the tower. From group end (2026-12-30, on `claude/helper-end`): the far pose is `HqPose.far()`, as a `CityPose` `HqPose.city_pose()`; it may still move when the real Genome Core stands there, so read it, never copy it. `HqCaseFile` is one Control without a city, so the sheets slide off as they are.
+**H7 The file closes.** Lost: the folder shuts over the **living** city, CASE CLOSED hits its cover (it stays on the report until the cover falls over it), and they pull it off to the right; the camera is already leaving. It flies from the end's far pose (`HqPose.far()`, read, never copied) to TITLE in 1.2 s, with the same mix of stands as the end's own moves, so the Core never leaves the picture. There our last light goes out, houses and all, and the sign is the only thing of ours that burns. Won: our sheets slide down, the city stays as we made it. The sign comes on when the camera has landed; OVERTHROW last. `FileLeaves` (`scripts/ui/title/file_leaves.gd`), a function of one clock; numbers in `title_city_look.tres`, "After a campaign". **Not in the game yet:** the end sequences H3 and H6 are not either; the title must then open lit or dark by how the last campaign ended, and grey BREACH out for an ended one.
 
 **A1 Launch.** The program starts on a picture of TITLE with every light out, made from the same city. The real city takes its place behind it, still dark, at the same pose, so nothing is seen to change. Then the lights come on from our feet to the Core, the sign strikes, the stickers slap on. If the city is late the dark picture stays and the menu works.
 
@@ -51,6 +51,8 @@ Measured on the filming machine, once per session, in the background: whole city
 4. The plates are far richer: wet streets, signs, light trails, beams. This is a proof of the move, not of the look.
 5. The page in A2 was a stand-in in the lab. In the game since the evening of 2026-12-30: `CampaignPage`.
 6. The first TITLE had our own HQ below the picture's edge. Now house and Core are both in it, as A3 needs.
+
+**In the game since 2026-12-30** (`scripts/ui/title/run_bridge.gd`), where runs are played on the World: A5 and P2 from the run's street. If the street is not built when the camera is high over it, the camera waits there. The photo goes to the CREW tab. From the old HQ page P2 is still a cut. P3: the same flight, then in at the window of the room the run was left in (`NetrunScene._resume_in_room`).
 
 ## 6. Questions, both answered on 2026-12-30: the defaults, yes
 1. P4, quitting: the night still closes over the picture before the window shuts. It hides no load, but it is a curtain. **Default: change it: the city's lights go out from the Core to our feet, 0.45 s, ours last.** Built on the title the same evening.

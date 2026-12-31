@@ -125,7 +125,7 @@ const ZONES := 3
 ## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
 @export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
 ## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
-@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.4, 325.0)]
+@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.7, 265.0), Vector2(4.4, 335.0)]
 @export var fire_start_speed: float = 60.0
 @export var fire_ball: float = 16.0
 ## Metres of foam before the running fire that glow already.

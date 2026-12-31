@@ -25,6 +25,7 @@ func room_now() -> WorldRoom:
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
 	_fit()
 	super(current, visited, options, animate)
+	ground().asks = not options.is_empty()
 
 
 func _on_resized() -> void:
@@ -41,9 +42,15 @@ func _fit() -> void:
 		(data as WorldRouteData).set_picture(size, overlay.usable)
 
 
-## The Bloom's look belongs to the old street's surfaces.
-func set_bloom(_b: BloomState, _campaign_cfg: CampaignConfigData) -> Dictionary:
-	return {}
+## The Bloom as it grows on the World's street (`WorldBloom`); the same words in the answer as on the old street, `front` in layers of the run.
+func set_bloom(b: BloomState, campaign_cfg: CampaignConfigData) -> Dictionary:
+	bloom = BloomLook.off()
+	if b != null and b.enabled:
+		bloom["strength"] = 1.0
+		bloom["band"] = int(BloomRules.band_for_gap(BloomRules.gap_milli(b), campaign_cfg))
+		bloom["front"] = float(b.front_milli) / 1000.0
+	ground().show_bloom(bloom["front"], bloom["band"], bloom["strength"])
+	return bloom
 
 
 func _move(st: Dictionary, seconds: float) -> void:
@@ -55,12 +62,17 @@ func _keep_street_stand(way_in: bool) -> void:
 
 
 func _find_inside(stand: Dictionary) -> void:
+	if bool(stand.get("stays", false)):
+		_room_stand = _street_stand
+		_window_stand = _street_stand
+		return
 	var hall := ground().open_hall(_pass_room)
 	if hall == null:
 		_room_stand = _street_stand
 		_window_stand = _street_stand
 		return
 	var aspect := size.x / maxf(size.y, 1.0)
+	hall.show_alley("%s %s" % [ground().data.corp_id, _pass_room], size, Vector2i((size * get_viewport().get_final_transform().get_scale()).round()))
 	_window_stand = hall.window_pose(aspect, float(hall.look["air"]))
 	_room_stand = hall.ring_pose(aspect) if stand.has("ring") else hall.whole_pose(aspect)
 
@@ -77,7 +89,13 @@ func _find_hidden() -> void:
 func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
-	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"])))
+	# Without a hall the whole way is from one stand in the street to another.
+	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"]) if room_now() != null else 1.0))
+
+
+## Where the middle of `room` is in the World's own picture (0..1 each way): there the event page's CAM looks.
+func room_uv(room: String) -> Vector2:
+	return rig.room_box_px(room).get_center() / size
 
 
 func passage_wall() -> Rect2:

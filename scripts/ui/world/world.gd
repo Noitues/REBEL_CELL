@@ -26,6 +26,8 @@ const POWER_ALL := 1000000.0
 
 static var _session: World
 
+var _path := ""  # of the city's file, once open
+
 var numbers: WorldLookData = load(WorldLookData.CONFIG_PATH)
 var layer: WorldCityLayerData = load(WorldCityLayerData.CONFIG_PATH)
 var core: GenomeCore
@@ -34,10 +36,15 @@ var raid: WorldRaid
 var _far: CityFar
 var _pose: WorldPose
 var _open := false
+## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
+var air_from := 0.0
+## Our own house, once `build_house` put it here.
+var our_house: OurHouse
 var _borrowers: Array[Node] = []
 var _shared: Array[ShaderMaterial] = []  # all that take the World's numbers
 var _house: ShaderMaterial
 var _home_house: ShaderMaterial
+var _harbour: ShaderMaterial
 var _home := Vector2.INF
 var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
@@ -88,6 +95,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
 	_far = CityMeshes.of_session().borrow_far()
@@ -101,6 +109,9 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_harbour = _house_like(_mats[0])
+	_harbour.shader = WorldHarbour.SHADER
+	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
 	core = tower
 	_shared.append_array(core.materials())
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
@@ -150,7 +161,15 @@ func keep_home(at: Vector2) -> void:
 	if _home == at:
 		return
 	_home = at
+	_meshes_stand()
 	CityMeshes.of_session().prepare_home(at, numbers.home_reach)
+
+
+## The session's meshes may have been closed since we opened: they are opened again, and a street that waits for the old ones goes.
+func _meshes_stand() -> void:
+	if _path != "" and not CityMeshes.of_session().is_open():
+		drop_street()
+		CityMeshes.of_session().open(_path, RaidBoardView.LOOK)
 
 
 ## Starts to build the street of the run at `site`, whose place the city view has set (`set_places`); as soon as it is picked, not when it is needed.
@@ -158,6 +177,7 @@ func keep_home(at: Vector2) -> void:
 ## `stretch`: which of the streets that share the place (0 to 2, `WorldCityLayerData.others`). A street with other rooms than the one that stands is built anew.
 ## `kinds`: what stands in the rooms, id ("r<step>_<lane>") -> {kind (StreetRoomKit), elite}; where the run has none the front stays whole. None at all: by column.
 func prepare_street(site: int, art_seed: int, kinds: Dictionary = {}, stretch: int = 0) -> void:
+	_meshes_stand()
 	var which := layer.street_of(site, stretch)
 	if which.x < 0 or street != null and street.site == site and street.stretch == stretch and (kinds.is_empty() or street.kinds == kinds):
 		return
@@ -298,6 +318,20 @@ func _process(delta: float) -> void:
 		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
 
 
+## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
+func build_house() -> OurHouse:
+	if our_house == null:
+		our_house = OurHouse.new(load(PracticeLookData.CONFIG_PATH), look.metre)
+		var p := (at(CityViewModel.HOME) + our_house.look.stands) * look.metre
+		our_house.position = Vector3(p.x, 0, p.y)
+		for m in our_house.materials:
+			m.set_shader_parameter(&"metre", look.metre)
+			m.set_shader_parameter(&"home_tint", Palette.CELL_PINK)
+			_mats.append(m)
+		add_place(our_house)
+	return our_house
+
+
 ## Waits for the houses round our HQ, for who cannot do without them (a film, a still).
 func finish_home() -> void:
 	if _home != Vector2.INF and not _view.has_node("Home"):
@@ -346,9 +380,15 @@ func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	return m
 
 
-## The game ends: from now on near houses go dark with the front of their ground as well. Never taken back.
-func end_of_lights() -> void:
-	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", 1.0)
+## The game ends, or a campaign was lost: from now on near houses go dark with the front of their ground as well. `share`: how dark; 0 takes it
+## back, after a power cut that was not the end (the first night).
+func end_of_lights(share: float = 1.0) -> void:
+	_give([_house, _home_house] as Array[ShaderMaterial], &"lights_out", share)
+
+
+## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
+func glow_front(on: bool) -> void:
+	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
@@ -417,7 +457,7 @@ func _levels() -> void:
 	var deep := smoothstep(34.0, 12.0, _pose.pitch) if _pose.lens > 0.0 else 0.0
 	var low := falls(wide, numbers.low) * here
 	var run := falls(wide, numbers.fronts) * here
-	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / camera.eye_distance()
+	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
 	_sky.set_shader_parameter(&"low", low)
@@ -443,7 +483,8 @@ func _levels() -> void:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
-		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
+		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
+		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
@@ -459,5 +500,9 @@ static func falls(wide: float, pair: Vector2) -> float:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _session == self:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if _session == self:
 		_session = null
+	if is_instance_valid(_ink) and _ink.get_parent() == null:
+		_ink.free()  # let go before it was ever on the screen

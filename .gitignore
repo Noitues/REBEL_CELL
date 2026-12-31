@@ -36,3 +36,6 @@ batches/
 # Local junk
 *.stackdump
 __pycache__/
+
+# FwKit reads its files raw at runtime: the keep-importer sidecars ship (EXPORT1)
+!assets/fw/kit/**/*.import

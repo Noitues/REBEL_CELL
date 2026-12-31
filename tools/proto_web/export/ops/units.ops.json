@@ -1,0 +1,204 @@
+{
+ "note": "Unit ops (slice S1x): engine rules by flag, never by unit id.",
+ "units": {
+  "T": {
+   "engine": [
+    "UNITS.T L1772 (row fields only)"
+   ],
+   "ops": []
+  },
+  "B": {
+   "engine": [
+    "UNITS.B L1773 (row fields only)"
+   ],
+   "ops": []
+  },
+  "H": {
+   "engine": [
+    "UNITS.H L1774; dmgOf L2504 armor"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_armor",
+     "n": 1
+    }
+   ]
+  },
+  "R": {
+   "engine": [
+    "UNITS.R L1775; dmgOf L2504 armor"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_armor",
+     "n": 2
+    }
+   ]
+  },
+  "D": {
+   "engine": [
+    "UNITS.D L1776; move L2543"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_air",
+     "n": 1
+    }
+   ]
+  },
+  "S": {
+   "engine": [
+    "UNITS.S L1777",
+    "rangedPhase L2514-2520"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_ranged",
+     "n": 1,
+     "tag": "snipe"
+    }
+   ]
+  },
+  "W": {
+   "engine": [
+    "UNITS.W L1778; move L2540"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_wreck",
+     "n": {
+      "lv": "wreckDmg"
+     }
+    }
+   ]
+  },
+  "M": {
+   "engine": [
+    "UNITS.M L1779",
+    "rangedPhase L2514-2520"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_ranged",
+     "n": 1,
+     "tag": "mortar"
+    }
+   ]
+  },
+  "F": {
+   "engine": [
+    "UNITS.F L1780; round setup L2462-2464, move L2539; rangedPhase L2514-2520"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_flank",
+     "n": {
+      "lv": "flankBack"
+     }
+    },
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_ranged",
+     "n": 1,
+     "tag": "flank"
+    }
+   ],
+   "text_fixed": {
+    "2": "round numbers of the flank entry (first raid round 2, later round 3; L2462-2464)",
+    "3": "round numbers of the flank entry (L2462-2464)",
+    "4": "cells before the Safehouse (flankBack)"
+   }
+  },
+  "E": {
+   "engine": [
+    "UNITS.E L1781; move L2543; rangedPhase L2514-2520"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_air",
+     "n": 1
+    },
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_ranged",
+     "n": 1,
+     "tag": "emp"
+    }
+   ]
+  },
+  "A": {
+   "engine": [
+    "UNITS.A; hit: shAbs (shield pool before hp)"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_shield",
+     "n": {
+      "lv": "shA"
+     }
+    }
+   ]
+  },
+  "Z": {
+   "engine": [
+    "UNITS.Z; tick start: reveal; inR: hidden units are no target"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_stealth",
+     "n": {
+      "lv": "stealthR"
+     }
+    }
+   ],
+   "text_levers": [
+    "stealthR"
+   ]
+  },
+  "K": {
+   "engine": [
+    "UNITS.K; move: every slowEvery-th step"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_slow",
+     "n": {
+      "lv": "slowEvery"
+     }
+    }
+   ],
+   "text_levers": [
+    "slowEvery"
+   ]
+  },
+  "N": {
+   "engine": [
+    "UNITS.N; round setup: swarmPack bodies a wave entry"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_swarm",
+     "n": {
+      "lv": "swarmPack"
+     }
+    }
+   ],
+   "text_levers": [
+    "swarmPack",
+    "HPN"
+   ]
+  }
+ }
+}

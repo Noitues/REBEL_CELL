@@ -10,6 +10,10 @@ Denies, with a reason that says what to do instead:
   - a prompt over MAX_PROMPT_CHARS: briefs reference docs/process/agent_rules/<area>.md and let
     the agent slice; they never inline source or rule blocks
   - more than MAX_WORKTREE_AGENTS agent worktrees alive at once (git worktree list)
+  - judge / critic / lens / score / review work on anything but the read-only `judge` (Sonnet) or `auditor` type
+    (2026-11-18 review: 313 critic/judge spawns ran as Opus general-purpose or as writable worktree agents)
+  - an OPUS-BECAUSE line whose reason is under 30 characters ("keep it lean" is not a reason)
+  - an Agent call from inside a sub-agent (nested fan-out: the S10 triage parts ran ~2 h each), except Explore
 Read-only agents (Explore, Plan, claude-code-guide) pass. Never raises: on any problem it allows.
 
 Written as a file on purpose: never run Python from stdin on this machine.
@@ -34,7 +38,10 @@ PINNED = {
     "fix-rules": ("sonnet", "medium"),  # Opus via model override + OPUS-BECAUSE (designer 2026-10-18)
     "auditor": ("opus", "medium"),
     "playtester": ("sonnet", "medium"),
+    "judge": ("sonnet", "medium"),
 }
+JUDGE_WORDS = re.compile(r"\b(judge|critic|lens|rescore|score|scoring|blind|review|rank|verdict)\b", re.I)
+JUDGE_TYPES = {"judge", "auditor", "Explore", "playtester"}
 PASS_THROUGH = {"Explore", "Plan", "claude-code-guide", "statusline-setup"}
 EFFORT_RANK = {"low": 0, "medium": 1, "high": 2, "xhigh": 3, "max": 4}
 FAMILY_RANK = {"haiku": 0, "sonnet": 1, "opus": 2, "fable": 3}
@@ -64,11 +71,22 @@ def main() -> int:
     model = str(inp.get("model", "") or "").lower()
     effort = str(inp.get("effort", "") or "").lower()
     prompt = str(inp.get("prompt", "") or "")
+    desc = str(inp.get("description", "") or "")
+    if data.get("agent_id") and stype != "Explore":
+        deny("Agent routing: sub-agents do not spawn sub-agents (nested fan-out ran for hours and bypassed the caps). "
+             "Finish your item and report; list follow-up work as `NEXT:` lines for the orchestrator. Explore is allowed.")
+        return 0
     if stype in PASS_THROUGH:
+        return 0
+    if JUDGE_WORDS.search(desc) and stype not in JUDGE_TYPES:
+        deny(f"Agent routing: '{desc}' reads like judge/critic/review work. Use subagent_type=judge (Sonnet, read-only, no "
+             "worktree) or auditor for gate audits; for N options x one rubric use the Batch API (tools/batch/). "
+             "Do not re-label read-only work as a fix-* type.")
         return 0
     if stype not in PINNED:
         deny("Agent routing (docs/process/02 §3): spawn only a pinned type: fix-visual (Sonnet), fix-mechanical (Sonnet), "
-             "code-cleanup (Haiku), fix-rules (Sonnet; Opus with OPUS-BECAUSE), auditor (Opus), playtester (Sonnet), or a read-only Explore/Plan. "
+             "code-cleanup (Haiku), fix-rules (Sonnet; Opus with OPUS-BECAUSE), auditor (Opus), playtester (Sonnet), "
+             "judge (Sonnet, read-only), or a read-only Explore/Plan. "
              f"Got subagent_type={stype or 'none'}. The type carries the model and effort; do not pick them per call.")
         return 0
     fam, max_eff = PINNED[stype]
@@ -77,8 +95,10 @@ def main() -> int:
         if m == "fable":
             deny("Agent routing: no Fable-class sub-agents; the orchestrator is the only Fable context (and should itself run on Opus for orchestration).")
             return 0
-        if m and FAMILY_RANK[m] > FAMILY_RANK[fam] and not re.search(r"^OPUS-BECAUSE:\s*\S", prompt, re.M):
-            deny(f"Agent routing: {stype} is pinned to {fam}. To use {m} add a line 'OPUS-BECAUSE: <reason>' to the brief; "
+        why = re.search(r"^OPUS-BECAUSE:\s*(.+)$", prompt, re.M)
+        if m and FAMILY_RANK[m] > FAMILY_RANK[fam] and (not why or len(why.group(1).strip()) < 30):
+            deny(f"Agent routing: {stype} is pinned to {fam}. To use {m} add a line 'OPUS-BECAUSE: <reason, 30+ chars: what "
+                 f"{fam} would get wrong>' to the brief; "
                  "the reason is reported in the gate retrospective. Otherwise drop the model override.")
             return 0
     if effort and EFFORT_RANK.get(effort, 0) > EFFORT_RANK[max_eff]:

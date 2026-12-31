@@ -1,0 +1,188 @@
+{
+ "note": "v76 BOSS3 (page v76-1): THE WARD: TRIAGE, the third Solace HQ boss, a dev prototype and, with bossPick boss3, the campaign's HQ fight (docs/design/campaign_b/HQ_BOSSES.md section 3; ENGINE_ORDER.md section AM). Everything here is read from the page; the numbers are the levers boss3* in levers.json (domain netrun) and boss3Proto / bossPick (campaign). Readings marked mine are the prototype's, not the designer's.",
+ "id": "THE WARD: TRIAGE",
+ "corp": "SOLACE",
+ "master_lever": "boss3Proto",
+ "pick_lever": "bossPick",
+ "wheel_base": "boss (the BLOCK SERVER's wheel, setup, spins and enrage; the corp plan steps and the stub's phase effects are OFF)",
+ "model": {
+  "reading": "mine",
+  "text": "you own every segment except boss3Start patients (corp segments with boss3PatHp integrity, ids 3 and then every N / boss3Start); the HQ has boss3Hp health; win = HQ 0; loss = run health 0 as in any fight; a patient never lands on your last segment (boss3KeepLast), so a full wheel of patients is not a loss",
+  "state": "s.b3 = {held, hq, hqMax, plan {turn: [{w, re}]}, gen, cur, blk [wedges blocked this turn], tri (triage cards played this turn), pat {wedge: {re}}, free, p2at, p3at}"
+ },
+ "hq": {
+  "health": 60,
+  "damage": {
+   "only_source": "triage cards",
+   "per_card": 5,
+   "all_blocked_multiplier": 2,
+   "dealt": "at END TURN, before the phase check",
+   "discharge": {
+    "lever": "boss3Discharge",
+    "value": 0,
+    "reading": "mine: a discharge only returns the wedge"
+   }
+  }
+ },
+ "patients": {
+  "landing": "END TURN, after the counterattack and before bossCheck: a wedge of yours becomes a corp wedge keeping its type, boss3PatHp integrity, every status / mark / guard / charge gone; its protocol and counterattack then run under the existing wedge rules",
+  "no_health_loss": "the landed wedge is in s.b3.free and not counted by healthTick",
+  "turned_away": [
+   "a triage card blocked it",
+   "the wedge is no longer yours (bed taken)",
+   "the wedge is sealed by your own card",
+   "it would be your last wedge (boss3KeepLast 1)"
+  ],
+  "discharge": "killing the corp wedge is the ordinary take-over: the wedge is yours again (flip)",
+  "look": "a marker on the rim at the wedge (a gurney tag), no people"
+ },
+ "plan": {
+  "order": {
+   "reading": "mine",
+   "rule": "a cursor starts at segment 0 and steps boss3Step segments around the ring after each patient named; a patient names the first segment from the cursor that is yours, has integrity and is not already named by a pending arrival; a pure function of the board and the turn, never of the deck, the build or a stream"
+  },
+  "shown": "this END TURN's patients are on the rim all turn; phase 2 rushes are made and shown boss3Ahead turns earlier; readmitted patients are on the plan for the next END TURN the moment the discharge happens",
+  "per_phase": {
+   "phase1": {
+    "patients_per_end_turn": 1
+   },
+   "phase2": {
+    "quiet_turns": "every END TURN except every boss3WaveLen-th after the phase began",
+    "rush": 3,
+    "rush_every": 3,
+    "ahead_turns": 1,
+    "virus_per_patient_on_wheel": 1
+   },
+   "phase3": {
+    "patients_per_end_turn": 3,
+    "virus_per_patient_on_wheel": 1
+   }
+  }
+ },
+ "triage_card": {
+  "id": "TRIAGE",
+  "new_1201": true,
+  "cost": 1,
+  "target": "OURS: a wedge of yours a patient heads for this END TURN",
+  "in_deck": "only in this fight: boss3Cards cards (one fewer with ability 3) join the deck before the fight's one shuffle (ids 900001..); the fight plays its own copy, the campaign deck is untouched",
+  "exhaust": false,
+  "junk": false,
+  "rarity": "unique (never offered)"
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "starts_at_hq_pct": 100
+  },
+  {
+   "phase": 2,
+   "starts_at_hq_pct": 66
+  },
+  {
+   "phase": 3,
+   "starts_at_hq_pct": 33
+  }
+ ],
+ "abilities": [
+  {
+   "id": "WD_MOREPATIENT",
+   "site": "A3",
+   "name": "ONE MORE PATIENT",
+   "text": "one more patient per wave"
+  },
+  {
+   "id": "WD_WIDESPREAD",
+   "site": "B3",
+   "name": "WIDE SPREAD",
+   "text": "virus spreads two segments"
+  },
+  {
+   "id": "WD_FEWERTRIAGE",
+   "site": "C3",
+   "name": "FEWER TRIAGE",
+   "text": "one triage payload fewer in the deck"
+  },
+  {
+   "id": "WD_SHIELDEDPATIENT",
+   "site": "D3",
+   "name": "SHIELDED PATIENTS",
+   "text": "patients arrive with a shield"
+  },
+  {
+   "id": "WD_READMIT",
+   "site": "E3",
+   "name": "READMISSION",
+   "text": "a discharged patient is readmitted once"
+  }
+ ],
+ "sites": {
+  "names": {
+   "A3": "Static Alley at Ward Gate",
+   "B3": "Ember Drive at Ward Gate",
+   "C3": "Copper Row at Ward Gate",
+   "D3": "Gantry Way at Ward Gate",
+   "E3": "Vector Road at Ward Gate"
+  },
+  "default_held": [
+   "A3",
+   "B3",
+   "C3"
+  ]
+ },
+ "ability_rule": "ability k is ON when its tier 3 site is NOT held (boss_abilities.json rows WD_*)",
+ "assists": {
+  "note": "G3 / G4 bench assists (once per class per fight, everyone but the runner; the engine's own effects)",
+  "incoming_patient": "none can touch it (the wedge is yours); FIXER's guard on that wedge does not turn it away; only a triage card blocks",
+  "on_the_wheel": {
+   "GUNNER": "a hit on the patient (a kill discharges it)",
+   "SAPPER": "a delayed charge on it",
+   "HACKER": "scramble: that patient does not spread virus this END TURN (and its protocol does not run)",
+   "FIXER": "guard on a wedge of yours beside it: the counterattack's first hit does nothing; the virus is not a hit"
+  },
+  "hq": "no class damages the HQ",
+  "sealed": "a SHIELDED PATIENT refuses every class"
+ },
+ "campaign": {
+  "lever": "bossPick",
+  "default": "boss1",
+  "values": [
+   "boss1",
+   "boss2",
+   "boss3"
+  ],
+  "needs": [
+   "boss1Camp 1",
+   "boss3Proto 1"
+  ],
+  "pool": "boss_pool.json stays [boss1]: no draw, the pick is the designer's switch later",
+  "loss_line": "THE WARD HOLDS. SOLACE STRIKES BACK: defend the HQ."
+ },
+ "levers": {
+  "boss3P2": 66,
+  "boss3P3": 33,
+  "boss3Hp": 60,
+  "boss3Cards": 6,
+  "boss3TriageDmg": 5,
+  "boss3Double": 2,
+  "boss3PatHp": 8,
+  "boss3Start": 2,
+  "boss3Trickle": 1,
+  "boss3WaveLen": 3,
+  "boss3Rush": 3,
+  "boss3Ahead": 1,
+  "boss3Mass": 3,
+  "boss3Extra": 1,
+  "boss3Virus": 1,
+  "boss3SpreadWide": 2,
+  "boss3CardsFewer": 1,
+  "boss3Shield": 1,
+  "boss3Readmit": 1,
+  "boss3Step": 5,
+  "boss3Discharge": 0,
+  "boss3KeepLast": 1
+ },
+ "levers_campaign": {
+  "boss3Proto": 1,
+  "bossPick": "boss1"
+ }
+}

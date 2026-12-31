@@ -38,8 +38,12 @@ var playing := false
 ## The controls whose press leaves a way out running (the top bar: its menus open over a standing camera).
 var hold_for: Control = null
 
+## How much of the pencil was there when it began (none behind a page).
+var _left_marks := 1.0
 ## The light the room was left in (a way out starts from it).
 var _left_light := Palette.NO_TINT
+## How much of the street's power was gone when we left.
+var _left_cut := 0.0
 var _plan: Dictionary = {}
 var _common: Dictionary = {}
 var _t := 0.0
@@ -61,8 +65,11 @@ func _init() -> void:
 	MotionSkip.register(self)
 
 
-## The passage into a room of derive kind `kind` ("" = none).
-static func way_in_of(kind: String, elite: bool) -> String:
+## The passage into a room of derive kind `kind` ("" = none). In the World (`in_world`) a terminal has one too: its page lies over the street, the
+## camera stays where it is (`stays`), only this room keeps its light.
+static func way_in_of(kind: String, elite: bool, in_world: bool = false) -> String:
+	if in_world and kind == "terminal":
+		return "in_page"
 	return "in_elite" if elite and kind == "router" else String(IN_OF.get(kind, ""))
 
 
@@ -81,6 +88,8 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_plan = cfg.passages[id]
 	_common = cfg.passages["common"]
 	_left_light = view.modulate
+	_left_cut = view.power_cut_now()
+	_left_marks = view.overlay.modulate.a
 	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)
@@ -88,6 +97,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_total = Motion.seconds(StringName(_plan["motion"]))
 	_scale = _total / maxf(Motion.entry(StringName(_plan["motion"])).duration, 0.001)  # keyframes are at 1x speed
 	playing = true
+	WorldPanels.here(self, &"moving")  # it goes with this node
 	_apply()
 
 
@@ -192,17 +202,21 @@ func _apply() -> void:
 func _apply_in() -> void:
 	var ui := _span("ui")
 	ui_changed.emit(1.0 if _page_sent else 1.0 - ui)  # the same host holds the street's windows and then the room's page
-	view.passage_marks(1.0 - ui, 1.0, 1.0)
+	view.passage_marks(minf(_left_marks, 1.0 - ui), 1.0, 1.0)
 	var u := RoomPath.go_in(_span("camera"))
 	view.passage_camera(u)
-	view.passage_power(lerpf(1.0, float(_common["push_power"]), minf(1.0, u * 3.0)))
+	# The street loses its power behind us; a room that is a place of its own (`cut`) stands in all of its colour in the end.
+	var push := float(_common["push_power"])
+	view.passage_power(lerpf(lerpf(1.0, push, minf(1.0, u * 3.0)), float(_plan.get("cut", push)), smoothstep(0.6, 1.0, u)))
 	view.passage_light(lerpf(float(_common["answer_energy"]), float(_common["arrive_energy"]), NetrunCameraRig.ease(u)))
 	if _plan.has("floors"):
 		# The building goes on floor by floor from the street up, in hard steps.
 		view.passage_floors(_span("floors"))
 	var d := _span("dim")
 	var still := float(_plan.get("still_level", _common["still_level"]))
-	var level := 1.0 if d <= 0.0 else (lerpf(1.0, still, 0.6) if d < 0.5 else still)
+	# From a page over the street the light comes back as the camera sets off.
+	var whole := lerpf(_left_light.r, 1.0, minf(1.0, u * 3.0))
+	var level := whole if d <= 0.0 else (lerpf(whole, still, 0.6) if d < 0.5 else still)
 	view.modulate = Color(level, level, level)
 	view.passage_pool(d if _plan.has("ring") else 0.0)
 	if _plan.has("dark"):
@@ -237,7 +251,7 @@ func _apply_out() -> void:
 	view.modulate = _left_light.lerp(Palette.NO_TINT, _span("pool"))
 	# The street's power comes back in two hard steps.
 	var p := _span("power")
-	view.passage_power(float(_common["push_power"]) * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
+	view.passage_power(_left_cut * (1.0 if p <= 0.0 else (0.5 if p < 1.0 else 0.0)))
 	ui_changed.emit(_span("ui"))
 	var pop := _span("pop")
 	view.passage_marks(1.0 if _t >= _at("ring", 0) else 0.0, _span("link"), 0.0 if pop <= 0.0 else minf(1.0, pop * 1.6) * (1.0 + 0.25 * sin(PI * pop)))
@@ -292,6 +306,9 @@ func _finish(skipped: bool) -> void:
 			var still := float(_plan.get("still_level", _common["still_level"]))
 			view.modulate = Color(still, still, still)
 			view.passage_pool(1.0 if _plan.has("ring") else 0.0)
+			# A press may end the way in anywhere: the room stands in the light it would have had.
+			view.passage_power(float(_plan.get("cut", _common["push_power"])))
+			view.passage_light(float(_common["arrive_energy"]))
 		view.passage_end()
 	ui_changed.emit(1.0)
 	ended.emit(skipped)

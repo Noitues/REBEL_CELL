@@ -4,15 +4,14 @@ extends Control
 ## H1_first (two boards out), H1_none, H1_again (two fell here); H3 (two lost), H3_last (the winner is the last alive).
 ## H6_won, H6_lost, H6_stop.
 
-const LATE: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13]
+const LATE: Array[int] = [0, 1, 2, 3, 6, 7, 8, 9, 11]
 const TWO_OUT := [true, true, false, false, true]
 ## Name, whose bust stands in for the photo (the four classes have none yet), class.
 const CREW := [["Hex", &"breaker", "HACKER"], ["Drift", &"ghost", "GUNNER"], ["Flint", &"rigger", "FIXER"], ["Onyx", &"wrecker", "SAPPER"], ["Moth", &"phantom", "GUNNER"], ["Rook", &"breaker", "SAPPER"]]
 const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
 const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
-## Stands in for the fight screen: a plate, with what hangs before the ring (px) taken off it.
-const FIGHT := "res://docs/storyboards/plates/fight_boss_midturn.jpg"
-const HUNG: Array[Rect2i] = [Rect2i(20, 10, 270, 440), Rect2i(20, 570, 225, 100), Rect2i(365, 585, 595, 110), Rect2i(1025, 30, 150, 130), Rect2i(936, 170, 344, 425), Rect2i(970, 585, 260, 110)]
+## The fight lab's screen stands in for the fight's: its last picture of this recorded fight, all twelve wedges ours.
+const FIGHT := "solace_boss"
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -32,7 +31,7 @@ func _ready() -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	var ground := {}
-	for id in range(1, 25):
+	for id in range(CityViewGround.MOST):
 		ground[id] = Vector4(1, 0, 0, 0) if id in LATE else Vector4(0, 0, 0, 0)
 	world.set_ground(ground)
 	world.set_spots([])
@@ -46,18 +45,31 @@ func _ready() -> void:
 
 
 func _h1_first() -> void:
-	await _play(HqApproach.new(), _facts([2, 3]))
+	await _to(_facts([2, 3]))
 
 
 func _h1_none() -> void:
-	await _play(HqApproach.new(), _facts([]))
+	await _to(_facts([]))
 
 
 func _h1_again() -> void:
 	var f := _facts([1, 2, 3])
 	f.fallen.assign([_one(0, true), _one(3, true)])
 	f.powers[1]["seen"] = false
-	await _play(HqApproach.new(), f)
+	await _to(f)
+
+
+## To the gate, and on to the first rooms.
+func _to(f: HqFacts) -> void:
+	var e := HqApproach.new()
+	add_child(e)
+	e.setup(world, f)
+	await _wait(0.4)
+	e.play()
+	await e.rested
+	e.go_in()
+	await e.rested
+	await _wait(1.0)
 
 
 func _h3() -> void:
@@ -70,14 +82,41 @@ func _h3_last() -> void:
 
 func _won(f: HqFacts) -> void:
 	var e := HqWon.new()
-	var door := Image.load_from_file(ProjectSettings.globalize_path(FIGHT))
-	door.convert(Image.FORMAT_RGBA8)
-	var hung := Image.create(door.get_width(), door.get_height(), false, Image.FORMAT_RGBA8)
-	for r in HUNG:
-		hung.blit_rect(door, r, r.position)
-		door.fill_rect(r, door.get_pixel(320, 540))
-	e.from_fight(ImageTexture.create_from_image(door), ImageTexture.create_from_image(hung), Rect2(560, 230, 160, 160))
+	var take := FightTake.new(FightRecord.new(FIGHT, FightRecord.turns_of(FIGHT)))
+	var end := FightTake.all_ours(take.at(take.send + FightTake.PRESS + take.acting_s() + FightTake.REST * 0.9))
+	for w: Dictionary in end["wedges"]:
+		w["us"] = true
+		w["asleep"] = false
+		w["statuses"] = {}
+		w["tags"] = []
+	end["ours"] = 12
+	end["health"] = 5
+	var face := FightFace.new()
+	face.show_it = end
+	var glass := FightScreen.new()
+	glass.show_it = end
+	glass.phase = 3
+	world.visible = false  # nothing is shown before the fight is drawn
+	e.from_fight(await _drawn(face, Vector2i(1000, 1000)), await _drawn(glass, Vector2i(1280, 720)), Rect2(FightScreen.HUB - Vector2(80, 80), Vector2(160, 160)))
+	world.visible = true
 	await _play(e, f)
+
+
+## `what` as a picture.
+func _drawn(what: Control, px: Vector2i) -> Texture2D:
+	var port := SubViewport.new()
+	port.size = px
+	port.transparent_bg = true
+	port.msaa_2d = Viewport.MSAA_4X
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	what.size = px
+	port.add_child(what)
+	add_child(port)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var out := ImageTexture.create_from_image(port.get_texture().get_image())
+	port.queue_free()
+	return out
 
 
 func _h6_won() -> void:
@@ -155,7 +194,7 @@ func _facts(out: Array, lost: Array = []) -> HqFacts:
 	f.ours.assign(LATE)
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD))
 	f.boss = BOSSES[world["boss"]]
-	var takes: Array = world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] != "")
+	var takes: Array = CityLabCampaign.POWERS.map(func(p: String) -> Dictionary: return world["districts"].filter(func(d: Dictionary) -> bool: return d["takes"] == p)[0])
 	for i in 5:
 		var p := _one(i, false)
 		f.powers.append({"name": takes[i]["takes"], "out": i in out, "by": p["name"] if i in out else "", "class_id": p["class_id"], "id": p["id"], "place": takes[i]["name"], "seen": true})

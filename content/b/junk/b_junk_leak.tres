@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="BJunkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_junk_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LEAK"
+cost = 0
+text = "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
+why = "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor)."
+lever_burn_hp = ""
+levers = "leakDmg, leakFloor, junkLeak"
+playable_junk = false
+exhaust_rank = 1
+removed_1130 = false
+removed_note = ""
+ops = {
+"base": [{
+"on": "end.hand",
+"op": "trigger",
+"then": [{
+"hp_over": {
+"lv": "leakFloor"
+},
+"keep": {
+"lv": "leakFloor"
+},
+"max": {
+"lv": "leakDmg"
+},
+"op": "spend_hp",
+"sel": "ours_weakest_any",
+"skip_sealed": true
+}]
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray("JUNK", "UNPLAYABLE")
+card_target = "NONE"
+lifetime = "FIGHT"
+origin = "CORP"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+}
+id = &"b_junk_leak"
+proto_id = "LEAK"

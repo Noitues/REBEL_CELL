@@ -63,16 +63,6 @@ var _pass_street: NetrunPose = null
 var _pass_inside: NetrunPose = null
 
 
-## The data of the run `session` on the game's city, or a data object with `error` set. The city model is the shared one (built on
-## this thread when no scene has built it yet).
-static func build_data(session: NetrunSession, corp: CorporationData) -> StreetRouteData:
-	var cfg := CityView3D.CONFIG
-	var model := CityModel.shared(cfg, CityPlan.current_seed())
-	var out := StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
-	out.corp_id = String(corp.id)
-	return out
-
-
 ## Builds the view for `p_data`; call once, after adding to the tree. `current` / `visited` / `options` are the run's position.
 func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: Array, options: Array) -> void:
 	data = p_data
@@ -154,13 +144,18 @@ func _sync_toggle() -> void:
 	_toggle_ov.set_pressed_no_signal(base_view == StreetRouteRules.View.OVERVIEW)
 
 
+## The part of a screen of `on` px that the page's windows leave free.
+static func usable_of(on: Vector2) -> Rect2:
+	var f := StreetRouteConfigData.shipped().frame
+	var kk := on.y / float(f["ref_h"])
+	return Rect2(Vector2(float(f["left_px"]) * kk, float(f["top_px"]) * kk),
+		Vector2(on.x - (float(f["left_px"]) + float(f["right_px"])) * kk, on.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+
+
 func _on_resized() -> void:
 	if rig == null:
 		return
-	var kk := size.y / float(_cfg().frame["ref_h"])
-	var f := _cfg().frame
-	overlay.usable = Rect2(Vector2(float(f["left_px"]) * kk, float(f["top_px"]) * kk),
-		Vector2(size.x - (float(f["left_px"]) + float(f["right_px"])) * kk, size.y - (float(f["top_px"]) + float(f["bottom_px"])) * kk))
+	overlay.usable = usable_of(size)
 	overlay.mark_dirty()
 	var ms := float(_cfg().hover["mask_scale"])
 	var want := Vector2i(maxi(2, int(size.x * ms)), maxi(2, int(size.y * ms)))
@@ -540,6 +535,16 @@ func passage_power(k: float) -> void:
 	_hover_t = 1.0
 	_branch = [_pass_room]
 	_push_grade()
+
+
+## How much of the street's power is gone now, whoever took it (a room under the pointer too).
+func power_cut_now() -> float:
+	return _hover_k
+
+
+## How far the street round the passage's room is without power now.
+func passage_power_now() -> float:
+	return _hover_k if _pass_room != "" else 0.0
 
 
 ## The passage's room answers: `k` times its resting light.

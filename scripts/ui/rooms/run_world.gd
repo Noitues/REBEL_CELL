@@ -6,49 +6,38 @@ extends RefCounted
 
 ## Tests and labs: played on the World whatever the look data says.
 static var forced := false
-static var _kinds: Dictionary = {}
+## Tests of the old street: it stays, whatever the look data says. It goes with that street.
+static var refused := false
 
 
 ## True when runs are played on the World (`StreetRouteConfigData.world.on`).
 static func is_on() -> bool:
-	return forced or bool(StreetRouteConfigData.shipped().world["on"])
+	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
-## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
-static func route(session: NetrunSession, corp: CorporationData, size: Vector2) -> WorldRouteData:
+## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
+static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
-	var site := place_of(corp, session.run.site_id).x
-	var graph := NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run))
-	var kinds := WorldRouteData.kinds_of(graph)
-	if world.street != null and _kinds != kinds:
-		world.drop_street()  # another run at the same place has other rooms
-	_kinds = kinds
-	world.prepare_street(site, hash(String(session.run.site_id)), kinds)
-	return WorldRouteData.of_graph(world, site, graph, String(corp.id))
+	var place := place_of(run.tier, run.order)
+	world.prepare_street(place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), place.y)
+	return WorldRouteData.of_graph(world, place.x, run.graph, run.corp, place.y)
 
 
-## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the
-## nearest tier that has any; the sites of a tier go round its places in the order of their ids, so two in one district take different stretches.
-static func place_of(corp: CorporationData, id: StringName) -> Vector2i:
-	var mine := corp.city_grid.get_site(id)
+## Where the `order`th campaign site of `tier` lies in the city: (the city's place, which stretch of its street, from 0): a place of its own tier, or
+## the outermost tier that has any; the sites of a tier go round its places, so two in one district take different stretches.
+static func place_of(tier: int, order: int) -> Vector2i:
 	var places := {}  # tier of the campaign -> the city's places
 	for s: Dictionary in _districts()["sites"]:
 		if not int(s["id"]) in [CityViewModel.HOME, CityViewModel.THEIRS]:
-			var tier := maxi(1, int(s["tier"]))  # the city counts from 0, its first two are the first ring
-			if not places.has(tier):
-				places[tier] = []
-			(places[tier] as Array).append(int(s["id"]))
-	var tier := clampi(mine.tier if mine != null else 1, 1, int(places.keys().max()))
-	var here: Array = places[tier]
+			var t := maxi(1, int(s["tier"]))  # the city counts from 0, its first two are the first ring
+			if not places.has(t):
+				places[t] = []
+			(places[t] as Array).append(int(s["id"]))
+	var here: Array = places[clampi(tier, 1, int(places.keys().max()))]
 	IdSort.sort_ids(here)
-	var ids: Array = []
-	for s in corp.city_grid.sites:
-		if mine != null and s.tier == mine.tier:
-			ids.append(String(s.id))
-	IdSort.sort_ids(ids)
-	var i := maxi(0, ids.find(String(id)))
-	return Vector2i(here[i % here.size()], i / here.size())
+	@warning_ignore("integer_division")
+	return Vector2i(here[order % here.size()], order / here.size())
 
 
 static func _districts() -> Dictionary:

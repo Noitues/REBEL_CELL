@@ -145,10 +145,10 @@ vec3 rb_linear(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(2.2)); // at an edge a tone can come in below 0, and one bad pixel blooms white
 }
 
-// When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: from the ground up, in blocks.
-float rb_left(vec3 p) {
+// When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: along `way` (dot(xyz, p) + w runs from 0 to 1), in blocks.
+float rb_left(vec3 p, vec4 way) {
 	vec3 cell = floor(p * 15.0);
-	return clamp(p.y / 1.35, 0.0, 1.0) * 0.7 + 0.3 * rb_hash(cell.xy + cell.z * 7.3);
+	return clamp(dot(way.xyz, p) + way.w, 0.0, 1.0) * 0.7 + 0.3 * rb_hash(cell.xy + cell.z * 7.3);
 }
 
 // How busy the city is at `p` (world), 0 to 1 in steps: people and lamps gather in some quarters and along the streets between them.

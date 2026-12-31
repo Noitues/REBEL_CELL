@@ -42,6 +42,20 @@ func test_every_node_has_a_bay_of_its_own() -> void:
 	assert_true(_view.rig.is_prepared())
 
 
+func test_no_front_hides_the_back_wall_of_a_room() -> void:
+	for id: String in _view.data.rooms():
+		var bay: MeshInstance3D = _world.street.fronts.rooms[_view.data.rooms()[id]["bay"]]
+		var skin := bay.get_parent().get_node("bld_" + String(_view.data.rooms()[id]["bld"])) as MeshInstance3D
+		var box := bay.mesh.get_aabb()
+		var hidden := 0
+		var tris := skin.mesh.generate_triangle_mesh()
+		for i in 15:
+			var at := Vector2(box.position.x + box.size.x * (i % 5 + 0.5) / 5.0, box.position.y + box.size.y * (i / 5 + 0.5) / 3.0)
+			if not tris.intersect_segment(Vector3(at.x, at.y, box.end.z), Vector3(at.x, at.y, box.position.z)).is_empty():
+				hidden += 1
+		assert_lt(hidden, 5, "%s: a pipe may cross it, a wall may not (%d of 15)" % [id, hidden])
+
+
 func test_what_can_be_chosen_is_in_the_free_part_of_the_picture() -> void:
 	for id: String in ["L2_1", "L3_0", "L3_1", "L3_2"]:
 		assert_true(_view.overlay.usable.encloses(_view.rig.room_box_px(id)), "%s %s in %s" % [id, _view.rig.room_box_px(id), _view.overlay.usable])
@@ -62,6 +76,45 @@ func test_shutters_are_down_where_the_run_cannot_go() -> void:
 		assert_eq(up.call(id), 1.0, id)
 	for id: String in ["L2_0", "L4_1", "L8_0"]:
 		assert_lt(up.call(id), 0.5, id)
+
+
+func test_the_shutters_come_down_one_after_another() -> void:
+	var some := WorldShutters.new(_world.street, {})
+	assert_eq(some.up_of("r7_1"), 1.0, "rolled up when the street comes into sight")
+	for i in 3:
+		some.roll(0.05, false)
+	assert_lt(some.up_of("r0_0"), 1.0, "the first falls")
+	assert_eq(some.up_of("r7_1"), 1.0, "the last still waits")
+	var rest := WorldShutters.new(_world.street, {})
+	rest.roll(0.0, true)
+	for i in 60:
+		some.roll(0.05, false)
+	for bay: String in _world.street.fronts.rooms:
+		assert_eq(some.up_of(bay), rest.up_of(bay), "both end shut: " + bay)
+	some.clear()
+	rest.clear()
+
+
+func test_the_bloom_overgrows_what_its_front_has_passed() -> void:
+	var b := BloomState.new()
+	b.enabled = true
+	b.front_milli = 1500
+	b.layer_milli = 3000
+	var cfg := load("res://content/config/campaign_config.tres") as CampaignConfigData
+	var look := _view.set_bloom(b, cfg)
+	assert_eq(look["strength"], 1.0)
+	assert_eq(look["band"], int(BloomRules.band_for_gap(1500, cfg)))
+	var passed := func(id: String) -> bool: return _view.ground().bloom.has_passed(_view.data.rooms()[id]["u"])
+	assert_true(passed.call("L1_0"), "behind the front")
+	assert_false(passed.call("L4_1"), "ahead of it")
+	b.front_milli = 4500
+	_view.set_bloom(b, cfg)
+	assert_false(passed.call("L4_1"), "it creeps there")
+	_view.rig._process(0.05)
+	assert_true(passed.call("L4_1"), "without motion it is there at once")
+	b.enabled = false
+	assert_eq(_view.set_bloom(b, cfg)["strength"], 0.0, "another corporation has none")
+	assert_false(passed.call("L1_0"))
 
 
 func test_the_way_into_a_fight_ends_where_the_ring_hangs() -> void:
@@ -99,6 +152,24 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
+	var rest: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]["at_rest"]
+	for kind: String in rest:
+		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
+		assert_not_null(hall, kind)
+		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
+		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
+		if hall.alley != null:
+			# The page finds the sign where the old shop page has it.
+			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
+			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		var word: RoomPicture = null
+		for c in hall.get_children():
+			word = c if c.name == &"Word" else word
+		assert_eq(word != null, kind == "cache", "OURS NOW stands on the cache's wall: " + kind)
+		hall.free()
+
+
 func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	var cfg: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]
 	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_fight"]
@@ -131,16 +202,14 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 
 
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
-	var corp: CorporationData = load("res://content/corporations/solace.tres")
 	var seen := {}
-	for s in corp.city_grid.sites:
-		var there := RunWorld.place_of(corp, s.id)
-		assert_eq(there, RunWorld.place_of(corp, s.id))
-		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
-		assert_true(_world.layer.streets.has(there.x))
-		var key := "%d %s" % [mini(s.tier, 3), there]
-		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
-		seen[key] = s.id
+	for tier in range(1, 4):
+		for order in 5:  # the campaign has five sites of each tier
+			var there := RunWorld.place_of(tier, order)
+			assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
+			assert_gte(_world.layer.street_of(there.x, there.y).x, 0, "%d of tier %d has a street" % [order, tier])
+			assert_false(seen.has(there), "%d of tier %d and %s" % [order, tier, seen.get(there)])
+			seen[there] = "%d of tier %d" % [order, tier]
 
 
 func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:

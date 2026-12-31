@@ -35,8 +35,8 @@ extends Resource
 ## How far (0 to 1) a fire's light on the road goes from `flame` to `amber`.
 @export var flame_pale: float = 0.5
 ## Its flames: how much larger than its window one is (across, up), and how many of its windows have one (0 to 1). Its smoke: how high (metres), how many clouds, their colour.
-@export var flame_size: Vector2 = Vector2(1.9, 2.7)
-@export var flame_some: float = 0.7
+@export var flame_size: Vector2 = Vector2(3.3, 5.2)
+@export var flame_some: float = 0.8
 @export var smoke_high: float = 62.0
 @export var smoke_clouds: int = 22
 @export var smoke_tone: Color = Color("#3b3233")
@@ -101,7 +101,10 @@ extends Resource
 @export var hq_out: float = 1.4
 @export var hq_falls: float = 1.8
 @export var hq_falling: float = 1.0
-@export var hq_over: float = 3.0
+@export var hq_over: float = 3.4
+## As the HQ falls: how many bursts of digits, from the ground up, and how high one digit is (share of half its width).
+@export var hq_rings: int = 9
+@export var hq_digit: float = 0.42
 ## Burned: the windows blow out, how long the fire takes hold, our loop, the report. `burned_lit`: how much of it burns before.
 @export var burned_blow: float = 0.3
 @export var burned_takes: float = 0.4
@@ -124,6 +127,39 @@ extends Resource
 @export var end_cross: float = 0.34
 ## The choice stands this far from the house (px).
 @export var choice_gap: float = 36.0
+
+## Burned while they were on their way: when the first comes, how long it runs and from how far (metres), the next so much later, how many
+## are seen; then our loop, the report.
+@export var late_comes: float = 0.6
+@export var late_runs: float = 0.5
+@export var late_from: float = 60.0
+@export var late_next: float = 0.2
+@export var late_seen: int = 3
+@export var late_loop: float = 1.5
+@export var late_report: float = 1.9
+## A place that falls while the last raid goes on, once the camera is over the map: their cross, their stamp on the order, how long that takes, all of it.
+@export var fell_cross: float = 0.1
+@export var fell_stamp: float = 0.5
+@export var fell_lands: float = 0.16
+@export var fell_over: float = 0.9
+## The board is left: the report down, the panels out, when the blueprint goes and is gone, all of it.
+@export var leave_report: float = 0.2
+@export var leave_panels: float = 0.35
+@export var leave_plan: float = 0.3
+@export var leave_planned: float = 0.7
+@export var leave_over: float = 0.9
+## The border of the blueprint as it goes (metres).
+@export var leave_soft: float = 400.0
+
+## The HQ fell, up to the case file: from the door to the map, on to the far stand, from which share of the way up the raid's asphalt is left out, when what stands in the
+## streets sinks, the raid's light runs home, our ground goes out, all of it (seconds: from, to).
+@export var lost_up: Vector2 = Vector2(0.2, 1.2)
+@export var lost_far: Vector2 = Vector2(1.2, 3.4)
+@export_range(0.0, 1.0) var lost_road: float = 0.5
+@export var lost_things: Vector2 = Vector2(0.8, 1.2)
+@export var lost_light: Vector2 = Vector2(1.0, 2.1)
+@export var lost_dark: Vector2 = Vector2(1.9, 3.6)
+@export var lost_over: float = 3.9
 
 @export_group("Report")
 ## Their report on the raid (px at 1280 x 720): how wide, how high a row, its label and its value.
@@ -196,7 +232,7 @@ func validate() -> Array[String]:
 		out.append("report times are not in order")
 	if keep_turn + keep_flip > keep_dealt or keep_flip <= 0.0 or keep_slap <= 0.0:
 		out.append("keep times are not in order")
-	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report:
+	if found_turn + found_takes > found_cross or found_cross >= found_report or hq_turn + hq_takes > hq_report or burned_loop >= burned_report or held_loop >= held_report or late_loop >= late_report or fell_cross >= fell_stamp or fell_stamp + fell_lands > fell_over or lost_far.x < lost_up.y or maxf(maxf(lost_far.y, lost_light.y), lost_dark.y) > lost_over or leave_plan >= leave_planned or maxf(leave_panels, leave_planned) > leave_over:
 		out.append("ending times are not in order")
 	if report_again < 1.0:
 		out.append("report_again")

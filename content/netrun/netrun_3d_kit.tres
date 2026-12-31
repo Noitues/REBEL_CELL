@@ -1,0 +1,1736 @@
+[gd_resource type="Resource" script_class="NetrunKit3dDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/netrun_kit3d_def.gd" id="1_n3d"]
+
+[resource]
+script = ExtResource("1_n3d")
+seed = 1
+dims = {
+"ac_share": 0.3,
+"bridge": {
+"backs": 4,
+"bands_always": ["clay"],
+"frame_step": 7,
+"ladder_share": 0.3,
+"wear_street": {
+"boards_per": 2,
+"mess_span_m": 2.6,
+"mess_y_m": 1.4,
+"puddles": 3
+},
+"corp_types": ["corp_tower", "office_tower", "office_slab"],
+"rock_beds": [{
+"m": 1.6,
+"mat": "stratum_rock",
+"name": "rock"
+}, {
+"m": 0.9,
+"mat": "stratum_shale",
+"name": "shale"
+}, {
+"m": 2.2,
+"mat": "stratum_rock",
+"name": "rock"
+}, {
+"m": 0.5,
+"mat": "stratum_water",
+"name": "seep"
+}, {
+"m": 1.8,
+"mat": "stratum_shale",
+"name": "shale"
+}],
+"steam_n": 3,
+"up_shaft_head_m": 2.2,
+"variants": 8,
+"vol_shift_m": 1.6,
+"lane_lock": true,
+"lane_min_span_m": 2.0,
+"footing_inset_m": 1.0,
+"vol_shift_tries": 8,
+"band_mat": {
+"clay": "stratum_clay",
+"fill": "stratum_fill",
+"rock": "stratum_rock",
+"water_table": "stratum_water"
+},
+"blade_share": 0.9,
+"blade_words": PackedStringArray("TEA", "RAMEN", "BAR", "PHARM", "HOTEL"),
+"cable_ys": [-1.5, -5.4],
+"car_every_m": 16.0,
+"gallery_depth_m": 4.5,
+"gap_px": 120.0,
+"kind_fallback": "terminal",
+"no_blade_types": ["corp_tower", "office_tower", "office_slab"],
+"route_lift_m": 0.3,
+"rubble_bands": [Vector2(-0.8, -1.3), Vector2(-5.0, -6.6), Vector2(-11.5, -16.0)],
+"rubble_per_m": 0.12,
+"atrium_min_m": 2.5,
+"atrium_slab_m": 0.3,
+"infill": {
+"type": "walkup",
+"family": "brick",
+"min_m": 0.4,
+"narrow_m": 2.5,
+"over_m": 0.6,
+"age": 0.6,
+"storeys": 3
+},
+"strata_dress": {
+"seg_m": 14.0,
+"seg_jitter": 0.35,
+"pillar_m": 1.4,
+"deep_styles": [{
+"kind": "service_corridor",
+"style": ""
+}, {
+"kind": "metro",
+"style": ""
+}, {
+"kind": "conduit_run",
+"style": "conduit"
+}],
+"bands": [Vector2(-8.3, -11.1)],
+"pad_m": 0.6,
+"gap_m": Vector2(2.0, 5.0),
+"feat_max": 5,
+"feats": [{
+"as": "sewer",
+"h_m": 1.5,
+"len_m": 14.0
+}, {
+"as": "gallery",
+"kind": "pipe_gallery",
+"style": "",
+"h_m": 2.0,
+"w_m": Vector2(3.5, 6.5),
+"depth_m": 3.0
+}, {
+"as": "cables",
+"n": 5,
+"h_m": 0.8,
+"w_m": Vector2(4.0, 9.0)
+}, {
+"as": "gallery",
+"kind": "conduit_run",
+"style": "conduit",
+"h_m": 2.0,
+"w_m": Vector2(3.0, 5.5),
+"depth_m": 2.4
+}]
+},
+"shaft_open_z1": 4.0,
+"shaft_z0": 1.0,
+"shop_max_m": 6.5,
+"shop_min_m": 2.4,
+"shop_share": 0.75,
+"shop_words": PackedStringArray("NOODLES 24H", "RAMEN", "NOODLES", "KARAOKE", "DUMPLINGS", "NOODLES 24H"),
+"strata_m": {
+"clay": 3.5,
+"fill": 2.8,
+"paving": 0.6,
+"water_table": 1.6
+},
+"type_family": {
+"_": "concrete",
+"corp_tower": "panel_clean",
+"factory": "concrete",
+"office_slab": "panel",
+"office_tower": "panel_clean",
+"res_slab": "concrete",
+"res_tower": "panel",
+"rowhouse": "brick",
+"shed": "metal_dirty",
+"walkup": "brick",
+"warehouse": "brick"
+},
+"type_wealth": {
+"_": 0.4,
+"corp_tower": 0.85,
+"factory": 0.2,
+"office_slab": 0.55,
+"office_tower": 0.7,
+"res_slab": 0.3,
+"res_tower": 0.4,
+"rowhouse": 0.25,
+"shed": 0.15,
+"walkup": 0.2,
+"warehouse": 0.2
+}
+},
+"cable_glow_k": 2.4,
+"room_life": {
+"drip": {"col": Color(0.55, 0.85, 1, 1), "every_s": 1.7, "fall_share": 0.45, "k": 3.0, "pipe_drop_m": 0.35, "size_m": 0.05},
+"fallback": ["flicker"],
+"fan": {"blades": 4, "radius_m": 0.4, "speed": 4.0},
+"flicker": {"flick_k": 0.6, "col": Color(0.9, 0.85, 0.7, 1), "depth": 0.75, "dip_s": 0.4, "fixture_k": 5.0, "light_e": 0.8, "share": 0.4, "slot_s": 2.4},
+"kinds": {
+"atrium": ["flicker", "steam"],
+"cache": ["flicker", "sign"],
+"corp": ["flicker", "fan"],
+"courier_hall": ["flicker", "sign"],
+"gallery": ["flicker", "drip"],
+"lab": ["flicker", "steam"],
+"mainframe": ["fan", "flicker"],
+"rail": ["flicker", "fan"],
+"router": ["flicker", "fan"],
+"server_rack": ["fan", "flicker"],
+"sewer": ["drip", "flicker"],
+"shaft": ["drip", "flicker"],
+"terminal": ["flicker", "sign"],
+"tunnel_room": ["drip", "fan", "flicker"],
+"vault": ["flicker", "sign"],
+"workshop": ["flicker", "steam"]
+},
+"sign": {"cols": [Color(0.3, 0.9, 1, 1), Color(1, 0.4, 0.75, 1), Color(0.95, 0.85, 0.35, 1)], "depth": 0.92, "dip_s": 0.5, "k": 4.0, "share": 0.55, "size": Vector2(0.9, 0.24), "slot_s": 1.6},
+"steam": {"bob_m": 0.18, "h_m": 1.6, "rate": 1.1, "sway_m": 0.15, "z_m": 1.2},
+"under_add": ["drip"]
+},
+"room_look": {
+"cold": Color(0.7, 0.86, 1, 1),
+"dim_k": [1.0, 0.55, 0.28],
+"key_side_at": [0.12, 0.88, 0.5],
+"side_reach": 0.75,
+"soffit_m": 0.85,
+"window_col": Color(0.55, 0.7, 1, 1),
+"window_k": 1.4,
+"corp_floor": "floor_epoxy",
+"corp_wall": "panel_clean",
+"kind_props": {
+"cache": ["cache", "router"],
+"mainframe": ["mainframe", "server_rack"],
+"router": ["router", "terminal", "cache", "router", "terminal", "router", "cache", "terminal"],
+"server_rack": ["server_rack", "mainframe"],
+"terminal": ["terminal", "router", "terminal", "cache"],
+"vault": ["vault"]
+},
+"screen_mix": 0.45,
+"warm": Color(1, 0.66, 0.38, 1),
+"work_grime": 0.6
+},
+"stairwell_depth_m": 2.6,
+"state_light_k": {
+"ahead": 0.45,
+"current": 1.1,
+"next": 1.0,
+"walked": 0.6
+},
+"game": {
+"ground_floor_m": 4.575,
+"storey_m": 3.25
+},
+"ink3d": {
+"alpha": 0.85,
+"col": Color(0.04, 0.03, 0.07, 1),
+"depth_hi": 0.7,
+"depth_lo": 0.3,
+"depth_rel": 0.01,
+"normal_hi": 0.6,
+"normal_lo": 0.3,
+"px": 1.3,
+"px_by_view": [Vector2(12, 1.6), Vector2(18.4, 2.0), Vector2(26.5, 2.6)]
+},
+"tags": {
+"pick": {
+"ax": 0.0,
+"ay": 0.0,
+"cut_px": 4.0,
+"pad": 6.0,
+"min_k": 0.8,
+"side": "inside",
+"tilt": -3.5
+},
+"vault": {
+"ax": 0.0,
+"ay": 0.0,
+"corner": 1,
+"curl": 0.08,
+"fill": 3,
+"pad": 6.0,
+"seed": 9,
+"min_k": 0.8,
+"side": "inside",
+"step": 22,
+"text": "THE VAULT",
+"tilt": 3.0
+},
+"you": {
+"ax": 0.0,
+"ay": 0.0,
+"corner": 1,
+"curl": 0.15,
+"fill": 2,
+"pad": 6.0,
+"seed": 3,
+"min_k": 0.8,
+"side": "inside",
+"step": 26,
+"text": "YOU",
+"tilt": -5.0
+}
+},
+"crown_inset_m": 1.2,
+"crown_m": 2.2,
+"fin_m": 0.28,
+"graffiti_k": 0.55,
+"graffiti_m": 1.3,
+"graffiti_w": 0.06,
+"mast_m": 5.0,
+"graffiti_cols": PackedColorArray(1, 0.3, 0.65, 1, 0.3, 0.85, 1, 1, 0.83, 1, 0, 1, 1, 0.62, 0.15, 1, 0.75, 0.45, 1, 1),
+"ink": {
+"alpha": 0.0,
+"alpha_edge": 1.0,
+"col": Color(0.04, 0.03, 0.07, 1),
+"hi": 0.18,
+"lo": 0.06,
+"px": 1.4
+},
+"poster_cols": PackedColorArray(0.92, 0.86, 0.7, 1, 0.95, 0.5, 0.7, 1, 0.5, 0.8, 0.95, 1, 0.95, 0.85, 0.3, 1),
+"rail_m": 0.09,
+"rim_m": 0.06,
+"status_col": Color(0.3, 1, 0.6, 1),
+"tape_col": Color(1, 0.8, 0.1, 1),
+"car_beam_e": 1.6,
+"steam_k": 0.16,
+"steam_puffs": 7,
+"tail_col": Color(1, 0.55, 0.12, 1),
+"cone_k": 0.22,
+"cone_cols": 8,
+"cone_rows": 6,
+"cone_w_m": 5.0,
+"halo_k": 0.28,
+"wet_k": 0.75,
+"aim_z": 4.0,
+"band_m": 0.28,
+"band_proud_m": 0.12,
+"bay_corp_m": 4.5,
+"bay_m": 2.3,
+"blade_w": 1.1,
+"bld_depth_m": 10.0,
+"cam_dist_m": 30.0,
+"cloth_cols": PackedColorArray(0.95, 0.9, 0.8, 1, 0.3, 0.85, 1, 1, 1, 0.45, 0.7, 1, 1, 0.75, 0.3, 1, 0.55, 0.85, 0.5, 1, 0.75, 0.7, 0.95, 1),
+"curb_h": 0.15,
+"cut_z": 10.0,
+"deck_m": 0.6,
+"flight_m": 2.0,
+"fog_begin_m": 45.0,
+"fog_end_m": 160.0,
+"facade_fill": {
+"corp_kinds": ["lobby", "louvre", "lobby"],
+"max_flat_share": 0.15,
+"work_kinds": ["shutter", "bricked", "sign", "ac", "flat"]
+},
+"interior": {
+"back_gap_m": 0.5,
+"big_emit_k": 0.0,
+"emit_cap": 0.025,
+"support_n": [2, 3],
+"lod_close_m": 22.0,
+"body": {
+"sat_k": 0.22,
+"tone_mix": 0.55,
+"tone_rig_k": 0.45,
+"neutral": Color(0.36, 0.37, 0.42, 1),
+"val_lo": 0.09,
+"val_hi": 0.36,
+"val_ref": 0.6,
+"val_gamma": 0.5,
+"grime": 0.35,
+"var_k": 0.22,
+"rough": 0.75
+},
+"glow_row_m": 0.09,
+"glow_row_dark": 0.45,
+"big_emit_m2": 0.3,
+"lit_gain": 2.0,
+"back_row_m": 1.2,
+"corp_kinds": ["terminal"],
+"corp_sets": ["lobby", "records_office", "lobby"],
+"stub_kinds": ["terminal", "vault"],
+"emit_k": 1.2,
+"front_gap_m": 0.4,
+"gap_m": 0.15,
+"head_m": 0.3,
+"hero_share": 1.0,
+"rig": {
+"wash_e": 6.5,
+"wash_temp_mix": 0.3,
+"wash_y_k": 0.55,
+"wash_z_m": 1.1,
+"wash_reach_k": 0.75,
+"front_e": 1.9,
+"front_reach_k": 1.1,
+"front_z_m": 0.9,
+"front_mix": 0.2,
+"cols": {
+"server_room": Color(1.0, 0.68, 0.32, 1),
+"records_office": Color(1.0, 0.78, 0.5, 1),
+"lobby": Color(0.62, 0.5, 1.0, 1),
+"bio_lab": Color(0.35, 0.85, 0.9, 1),
+"greenhouse": Color(0.7, 0.95, 0.45, 1),
+"event_room": Color(0.95, 0.42, 0.85, 1),
+"shop": Color(1.0, 0.72, 0.42, 1),
+"vault": Color(0.55, 0.7, 1.0, 1),
+"cache": Color(1.0, 0.8, 0.4, 1),
+"terminal_ops": Color(0.4, 0.8, 1.0, 1),
+"loot_store": Color(1.0, 0.62, 0.3, 1),
+"utility": Color(1.0, 0.82, 0.45, 1),
+"router_hub": Color(0.55, 0.75, 1.0, 1),
+"router": Color(0.45, 0.85, 1.0, 1),
+"courier_hall": Color(1.0, 0.74, 0.42, 1),
+"courier": Color(1.0, 0.66, 0.36, 1),
+"workshop": Color(1.0, 0.7, 0.38, 1),
+"tunnel_room": Color(0.95, 0.78, 0.45, 1),
+"tunnel": Color(0.6, 0.95, 0.6, 1),
+"lab": Color(0.4, 0.9, 0.95, 1),
+"mainframe_hall": Color(0.7, 0.55, 1.0, 1),
+"mainframe": Color(0.6, 0.7, 1.0, 1),
+"server": Color(0.45, 0.8, 1.0, 1),
+"lab_b": Color(1.0, 0.9, 0.74, 1),
+"mainframe_b": Color(0.5, 0.82, 1.0, 1)
+},
+"families": {
+"cool": Color(0.5, 0.8, 1.0, 1),
+"sodium": Color(1.0, 0.72, 0.42, 1),
+"white": Color(0.95, 0.9, 0.8, 1),
+"violet": Color(0.68, 0.56, 1.0, 1)
+},
+"set_families": {
+"router_hub": ["cool", "white", "sodium"],
+"router_b": ["cool", "sodium", "violet"],
+"router_c": ["white", "cool", "sodium"],
+"server_room": ["sodium", "cool", "white"],
+"server_b": ["cool", "white", "sodium"],
+"mainframe_hall": ["violet", "cool", "white"],
+"mainframe_b": ["cool", "white", "violet"],
+"terminal_ops": ["cool", "white", "sodium"],
+"records_office": ["sodium", "white"],
+"lobby": ["violet", "white"]
+},
+"run_max": 2
+},
+"kind_sets": {
+"router": ["router_hub", "router_b", "router_c"],
+"courier_hall": ["courier_hall", "courier_b"],
+"workshop": ["workshop", "workshop_b"],
+"tunnel_room": ["tunnel_room", "tunnel_b"],
+"lab": ["bio_lab", "lab_b"],
+"mainframe": ["mainframe_hall", "mainframe_b"],
+"server_rack": ["server_room", "server_b"],
+"terminal": ["terminal_ops", "records_office", "event_room"],
+"vault": ["vault", "vault_b"],
+"cache": ["cache", "loot_store"],
+"_": ["records_office", "utility"]
+},
+"open_gap_m": 0.5,
+"open_h_m": 1.5,
+"open_spacing_m": 0.6,
+"pal": {
+"ink": Color(0.04314, 0.02745, 0.08627, 1),
+"sky": Color(0.102, 0.05882, 0.1725, 1),
+"haze": Color(0.2275, 0.1373, 0.3451, 1),
+"lime": Color(0.5882, 1, 0.2745, 1),
+"lime_d": Color(0.3216, 0.7098, 0.1725, 1),
+"lime_dd": Color(0.1725, 0.4314, 0.1804, 1),
+"lime_p": Color(0.8745, 1, 0.7216, 1),
+"teal": Color(0.1647, 0.4784, 0.4392, 1),
+"teal_d": Color(0.1098, 0.3333, 0.3765, 1),
+"teal_dd": Color(0.07059, 0.2118, 0.251, 1),
+"pink": Color(1, 0.2745, 0.5882, 1),
+"pink_d": Color(0.6275, 0.1647, 0.3882, 1),
+"cyan": Color(0.2471, 0.902, 1, 1),
+"cyan_d": Color(0.1176, 0.5608, 0.6902, 1),
+"amber": Color(1, 0.7255, 0.2196, 1),
+"violet": Color(0.4784, 0.2941, 0.8392, 1),
+"metal": Color(0.3373, 0.4118, 0.4863, 1),
+"metal_d": Color(0.1804, 0.2314, 0.2902, 1),
+"metal_dd": Color(0.1098, 0.1412, 0.1882, 1),
+"white": Color(0.9098, 0.9569, 0.9176, 1),
+"dark": Color(0.06275, 0.08235, 0.1216, 1),
+"floor_a": Color(0.1412, 0.3451, 0.3529, 1),
+"floor_b": Color(0.1176, 0.298, 0.3137, 1),
+"slab": Color(0.1765, 0.2, 0.3137, 1),
+"slab_d": Color(0.1216, 0.1412, 0.2196, 1),
+"soil": Color(0.2275, 0.1647, 0.1647, 1),
+"wood": Color(0.5412, 0.3529, 0.2275, 1),
+"wood_l": Color(0.6627, 0.4784, 0.3216, 1),
+"paper": Color(0.8471, 0.8235, 0.7216, 1),
+"glass": Color(0.4353, 0.8392, 0.8784, 1)
+},
+"rough": 0.7,
+"sets": {
+"server_room": {
+"clutter": ["cable_run", "box_small", "crate"],
+"hero": "core_tower_low",
+"open": ["console", "ups", "kvm_cart", "cable_tray"],
+"wall": ["rack_row", "rack", "cooling", "patch_panel", "rack"]
+},
+"records_office": {
+"clutter": ["box_small", "crate", "crate_stack"],
+"hero": "archive_tower",
+"open": ["desk", "copier", "cabinet", "box_pile", "water_cooler"],
+"wall": ["shelf_stack", "cabinet", "filing_row", "shelf_stack"]
+},
+"lobby": {
+"clutter": ["box_small"],
+"hero": "emblem_sculpture",
+"open": ["reception", "seats", "turnstile", "foliage_pot"],
+"wall": ["info_wall", "kiosk", "foliage_pot", "seats"]
+},
+"bio_lab": {
+"clutter": ["cable_run", "box_small"],
+"hero": "helix_tank_low",
+"open": ["bench", "centrifuge", "incubator_pod"],
+"wall": ["vat_bank", "vat", "fume_hood", "sample_fridge", "bench"]
+},
+"greenhouse": {
+"clutter": ["crate", "barrel"],
+"hero": "seed_tree",
+"open": ["planter", "potting_bench", "grow_lamp", "cistern"],
+"wall": ["seed_wall", "plant_tank", "water_tank", "cistern"]
+},
+"event_room": {
+"clutter": ["cable_run", "box_small"],
+"hero": "scanner_arch",
+"open": ["exam_bed", "folding_chairs", "trestle", "iv_stand"],
+"wall": ["privacy_screen", "med_cabinet", "privacy_screen"]
+},
+"shop": {
+"clutter": ["crate", "crate_stack"],
+"hero": "display_island",
+"open": ["gondola", "counter", "checkout", "basket_rack"],
+"wall": ["shelf_unit", "cooler", "vending"]
+},
+"shop_b": {
+"clutter": ["crate", "basket_rack"],
+"hero": "shelf_unit",
+"open": ["counter", "gondola", "checkout"],
+"wall": ["cooler", "vending", "cooler"]
+},
+"vault": {
+"clutter": ["box_small", "crate"],
+"hero": "vault_door",
+"open": ["cash_cart", "strongbox"],
+"wall": ["deposit_wall", "strongbox"]
+},
+"vault_b": {
+"clutter": ["box_small", "cash_cart"],
+"hero": "deposit_wall",
+"open": ["strongbox", "cash_cart"],
+"wall": ["cage_locker", "strongbox"]
+},
+"cache": {
+"clutter": ["barrel", "crate_stack"],
+"hero": "cage_locker",
+"open": ["pallet_stack", "parts_bin"],
+"wall": ["drum_rack", "pallet_stack"]
+},
+"terminal_ops": {
+"clutter": ["cable_run", "box_small"],
+"hero": "wall_screens",
+"open": ["op_desk", "kvm_cart"],
+"wall": ["server_tower", "cabinet"]
+},
+"loot_store": {
+"clutter": ["crate", "barrel"],
+"hero": "bin_shelf",
+"open": ["parts_bin", "pallet_stack"],
+"wall": ["pallet_stack", "drum_rack"]
+},
+"utility": {
+"clutter": ["barrel", "cable_run"],
+"hero": "manifold",
+"open": ["pump", "pressure_tank"],
+"wall": ["breaker_panel", "pressure_tank"]
+},
+"utility_b": {
+"clutter": ["barrel", "crate"],
+"hero": "breaker_panel",
+"open": ["pump"],
+"wall": ["pressure_tank", "drum_rack", "pressure_tank"]
+},
+"router_hub": {
+"clutter": ["cable_run", "box_small"],
+"hero": "router_core",
+"open": ["console", "ups"],
+"wall": ["fibre_wall", "rack", "switch_stack"]
+},
+"router_c": {
+"clutter": ["cable_run", "box_small"],
+"hero": "patch_panel",
+"open": ["kvm_cart", "op_desk"],
+"wall": ["cable_drum", "cooling"]
+},
+"router_b": {
+"clutter": ["cable_run", "crate"],
+"hero": "switch_stack",
+"open": ["ups", "console"],
+"wall": ["fibre_wall", "cooling"]
+},
+"courier_hall": {
+"clutter": ["box_small", "crate"],
+"hero": "parcel_sorter",
+"open": ["conveyor", "crate_stack"],
+"wall": ["pigeonhole_wall", "roll_cage"]
+},
+"courier_b": {
+"clutter": ["box_small", "crate_stack"],
+"hero": "locker_bank",
+"open": ["conveyor", "pallet_stack"],
+"wall": ["roll_cage", "pigeonhole_wall"]
+},
+"workshop": {
+"clutter": ["barrel", "crate"],
+"hero": "gantry_hoist",
+"open": ["workbench", "parts_bin"],
+"wall": ["tool_wall", "drill_press"]
+},
+"workshop_b": {
+"clutter": ["crate", "cable_run"],
+"hero": "lathe",
+"open": ["workbench", "parts_bin"],
+"wall": ["tool_wall", "drum_rack"]
+},
+"tunnel_room": {
+"clutter": ["barrel", "cable_run"],
+"hero": "bulkhead_door",
+"open": ["rail_cart", "pipe_bundle"],
+"wall": ["signal_cabinet", "cable_drum"]
+},
+"tunnel_b": {
+"clutter": ["crate", "cable_run"],
+"hero": "signal_cabinet",
+"open": ["rail_cart", "pipe_bundle"],
+"wall": ["pressure_tank", "cable_drum"]
+},
+"lab_b": {
+"clutter": ["box_small", "cable_run"],
+"hero": "clean_hood",
+"open": ["bench", "centrifuge"],
+"wall": ["sample_fridge", "fume_hood"]
+},
+"mainframe_hall": {
+"clutter": ["cable_run", "box_small"],
+"hero": "mainframe_bank",
+"open": ["console", "ups"],
+"wall": ["tape_library", "cooling"]
+},
+"mainframe_b": {
+"clutter": ["cable_run", "box_small"],
+"hero": "cryo_core",
+"open": ["console", "kvm_cart"],
+"wall": ["tape_library", "server_tower"]
+},
+"server_b": {
+"clutter": ["cable_run", "box_small"],
+"hero": "cold_aisle",
+"open": ["ups", "kvm_cart"],
+"wall": ["rack", "cooling", "patch_panel"]
+}
+}
+},
+"gallery_lamp_m": 5.0,
+"rail": {
+"bed_m": 0.45,
+"edge_k": 1.4,
+"track_z_m": 1.4,
+"kinds": ["metro", "tunnel"],
+"lamp_col": Color(1, 0.8, 0.55, 1),
+"lamp_k": 7.0,
+"lamp_m": 8.0,
+"lamp_size": Vector2(1.1, 0.3),
+"light_e": 2.6,
+"lining": "tower_dark",
+"pool_k": 0.42,
+"rail": "metal_rail",
+"rib_depth": 0.14,
+"rib_m": 4.0,
+"rib_mat": "cut_edge",
+"rib_w": 0.45,
+"sleeper": "concrete_cut",
+"sleeper_m": 0.9
+},
+"lip": {
+"w_m": 0.3,
+"proud_m": 0.1,
+"reveal_m": 0.07,
+"rock_m": 0.9,
+"mat": "concrete_cut",
+"rock": "stratum_rock"
+},
+"atrium": {
+"wall": "concrete_wall",
+"floor": "grating",
+"landing_k": 0.5,
+"landing_depth_k": 0.45,
+"stanchion_m": 1.2,
+"cables": 4,
+"lamp_col": Color(0.82, 0.7, 1, 1),
+"lamp_k": 4.0,
+"light_e": 3.2,
+"reach_k": 1.2,
+"grime": 0.15,
+"floor_e": 2.4,
+"fill_e": 1.2,
+"door_col": Color(1, 0.78, 0.5, 1),
+"door_w_m": 1.0,
+"door_h_m": 2.1,
+"door_k": 1.6,
+"door_e": 1.8,
+"door_reach_m": 4.0
+},
+"gallery_styles": {
+"conduit": {
+"pipes": [{
+"mat": "cable",
+"r": 0.07,
+"y": 0.35,
+"z": 0.35
+}, {
+"mat": "cable",
+"r": 0.07,
+"y": 0.55,
+"z": 0.35
+}, {
+"mat": "pipe_gas",
+"r": 0.12,
+"y": 0.85,
+"z": 0.4
+}, {
+"mat": "cable",
+"r": 0.09,
+"y": 1.15,
+"z": 0.3
+}, {
+"mat": "cable",
+"r": 0.09,
+"y": 1.35,
+"z": 0.3
+}],
+"lamp_k": 1.6,
+"lamp_col": Color(1, 0.74, 0.45, 1),
+"box_m": 2.6
+}
+},
+"gallery_pipes": [{
+"mat": "pipe_water",
+"r": 0.32,
+"y": 0.55,
+"z": 1.0
+}, {
+"mat": "pipe_gas",
+"r": 0.18,
+"y": 1.35,
+"z": 0.7
+}, {
+"mat": "pipe_steam",
+"r": 0.42,
+"y": 1.25,
+"z": 2.2
+}, {
+"mat": "cable",
+"r": 0.1,
+"y": 2.05,
+"z": 0.5
+}, {
+"mat": "cable",
+"r": 0.1,
+"y": 2.05,
+"z": 0.8
+}],
+"ground_floor_m": 3.8,
+"lamp_h": 6.5,
+"landing_m": 1.0,
+"mullion_every_m": 1.5,
+"parapet_m": 0.9,
+"pier_m": 0.45,
+"rain_fall_mps": 14.0,
+"rain_len_m": 0.9,
+"rain_slant": 0.12,
+"rain_w_m": 0.022,
+"ribbon_h_m": 2.0,
+"ribbon_sill_m": 0.7,
+"riser_m": 0.18,
+"road_m": 6.0,
+"room_depth_m": 6.0,
+"route_lift_m": 0.25,
+"route_w_m": 0.12,
+"sill_m": 0.85,
+"slab_m": 0.3,
+"splash_m": 1.6,
+"storey_m": 3.2,
+"strata_back_m": 24.0,
+"streak_per_m": 0.9,
+"tag_pixel_m": 0.01,
+"ug_room_depth_m": 7.0,
+"walk_m": 4.0,
+"wall_m": 0.3,
+"win_h": 1.6,
+"win_spill_e": 0.5,
+"win_spill_r": 4.0,
+"win_spill_share": 0.25,
+"win_w": 1.25
+}
+materials = {
+"stratum_shale": {
+"albedo": Color(0.16, 0.12, 0.2, 1),
+"contrast": 1.8,
+"stain": 0.6,
+"pattern": 7,
+"rough": 0.85,
+"scale": Vector2(3.2, 2.2)
+},
+"metal_fin": {
+"albedo": Color(0.2, 0.22, 0.28, 1),
+"metal": 0.6,
+"pattern": 9,
+"rough": 0.4,
+"scale": Vector2(1, 1)
+},
+"cone_paint": {
+"albedo": Color(1, 0.55, 0.1, 1),
+"rough": 0.6
+},
+"conduit": {
+"albedo": Color(0.6, 0.62, 0.66, 1),
+"metal": 0.5,
+"rough": 0.5
+},
+"paper": {
+"albedo": Color(0.9, 0.86, 0.75, 1),
+"rough": 0.95
+},
+"plank": {
+"albedo": Color(0.45, 0.33, 0.22, 1),
+"rough": 0.9
+},
+"puddle": {
+"albedo": Color(0.03, 0.04, 0.06, 1),
+"metal": 0.3,
+"rough": 0.02,
+"var_k": 0.0
+},
+"rubber": {
+"albedo": Color(0.05, 0.05, 0.06, 1),
+"rough": 0.8
+},
+"car_a": {
+"albedo": Color(0.16, 0.2, 0.26, 1),
+"metal": 0.6,
+"rough": 0.25
+},
+"car_b": {
+"albedo": Color(0.42, 0.4, 0.36, 1),
+"metal": 0.5,
+"rough": 0.3
+},
+"car_c": {
+"albedo": Color(0.22, 0.32, 0.3, 1),
+"metal": 0.5,
+"rough": 0.3
+},
+"car_glass": {
+"albedo": Color(0.04, 0.05, 0.08, 1),
+"metal": 0.3,
+"rough": 0.08
+},
+"cloth_a": {
+"albedo": Color(0.3, 0.33, 0.45, 1),
+"rough": 0.9
+},
+"cloth_b": {
+"albedo": Color(0.5, 0.32, 0.22, 1),
+"rough": 0.9
+},
+"cup": {
+"albedo": Color(0.85, 0.83, 0.78, 1),
+"rough": 0.4
+},
+"asphalt": {
+"albedo": Color(0.1, 0.1, 0.12, 1),
+"pattern": 8,
+"rough": 0.45,
+"scale": Vector2(1, 1)
+},
+"awning": {
+"albedo": Color(0.25, 0.55, 0.45, 1),
+"rough": 0.7
+},
+"box_a": {
+"albedo": Color(0.55, 0.42, 0.28, 1),
+"rough": 0.9
+},
+"box_b": {
+"albedo": Color(0.25, 0.35, 0.42, 1),
+"rough": 0.8
+},
+"box_c": {
+"albedo": Color(0.5, 0.48, 0.42, 1),
+"rough": 0.85
+},
+"brick": {
+"albedo": Color(0.5, 0.3, 0.22, 1),
+"pattern": 1,
+"rough": 0.9,
+"scale": Vector2(1, 1)
+},
+"brick_sewer": {
+"albedo": Color(0.4, 0.27, 0.2, 1),
+"pattern": 1,
+"rough": 0.55,
+"scale": Vector2(1, 1),
+"wet": 0.3
+},
+"cable": {
+"albedo": Color(0.05, 0.05, 0.06, 1),
+"rough": 0.6
+},
+"cloth": {
+"albedo": Color(0.9, 0.85, 0.75, 1),
+"rough": 0.95
+},
+"concrete": {
+"albedo": Color(0.42, 0.42, 0.44, 1),
+"pattern": 0,
+"rough": 0.9
+},
+"concrete_cut": {
+"albedo": Color(0.3, 0.3, 0.33, 1),
+"pattern": 0,
+"rough": 0.95,
+"var_k": 0.1
+},
+"concrete_step": {
+"albedo": Color(0.46, 0.45, 0.43, 1),
+"rough": 0.85
+},
+"concrete_wall": {
+"albedo": Color(0.36, 0.37, 0.38, 1),
+"pattern": 2,
+"rough": 0.9,
+"scale": Vector2(1.5, 1.2)
+},
+"corp_glass": {
+"albedo": Color(0.18, 0.22, 0.32, 1),
+"metal": 0.5,
+"pattern": 2,
+"rough": 0.18,
+"scale": Vector2(1.5, 1.6),
+"var_k": 0.06
+},
+"cut_edge": {
+"albedo": Color(0.62, 0.64, 0.7, 1),
+"rough": 0.8
+},
+"desk": {
+"albedo": Color(0.12, 0.13, 0.15, 1),
+"metal": 0.2,
+"rough": 0.6
+},
+"floor_epoxy": {
+"albedo": Color(0.25, 0.27, 0.3, 1),
+"pattern": 10,
+"rough": 0.35,
+"scale": Vector2(2, 2)
+},
+"glass": {
+"albedo": Color(0.05, 0.07, 0.12, 1),
+"refl": Color(0.42, 0.5, 0.78, 1),
+"refl_k": 0.16,
+"dim_k": 0.05
+},
+"kerb": {
+"albedo": Color(0.5, 0.5, 0.5, 1),
+"rough": 0.7
+},
+"lane_paint": {
+"albedo": Color(0.75, 0.72, 0.6, 1),
+"rough": 0.4
+},
+"grating": {
+"albedo": Color(0.2, 0.2, 0.23, 1),
+"metal": 0.5,
+"pattern": 9,
+"rough": 0.6
+},
+"metal_rail": {
+"albedo": Color(0.55, 0.55, 0.6, 1),
+"metal": 0.9,
+"rough": 0.25
+},
+"metal_dark": {
+"albedo": Color(0.12, 0.12, 0.14, 1),
+"metal": 0.6,
+"rough": 0.5
+},
+"metal_dirty": {
+"albedo": Color(0.35, 0.36, 0.36, 1),
+"metal": 0.4,
+"pattern": 9,
+"rough": 0.7
+},
+"metal_rust": {
+"albedo": Color(0.42, 0.26, 0.16, 1),
+"metal": 0.2,
+"pattern": 9,
+"rough": 0.85
+},
+"panel": {
+"albedo": Color(0.34, 0.5, 0.46, 1),
+"pattern": 2,
+"rough": 0.85,
+"scale": Vector2(1, 1)
+},
+"panel_clean": {
+"albedo": Color(0.4, 0.42, 0.48, 1),
+"metal": 0.3,
+"pattern": 2,
+"rough": 0.4,
+"var_k": 0.04
+},
+"paving": {
+"albedo": Color(0.36, 0.36, 0.38, 1),
+"pattern": 3,
+"rough": 0.45,
+"wet": 0.35
+},
+"pipe_gas": {
+"albedo": Color(0.85, 0.7, 0.2, 1),
+"metal": 0.3,
+"rough": 0.5
+},
+"pipe_steam": {
+"albedo": Color(0.6, 0.6, 0.62, 1),
+"metal": 0.5,
+"rough": 0.6
+},
+"pipe_water": {
+"albedo": Color(0.2, 0.4, 0.6, 1),
+"metal": 0.3,
+"rough": 0.5
+},
+"plaster": {
+"albedo": Color(0.55, 0.53, 0.5, 1),
+"rough": 0.9
+},
+"plaster_cool": {
+"albedo": Color(0.42, 0.46, 0.52, 1),
+"rough": 0.9
+},
+"rack": {
+"albedo": Color(0.08, 0.09, 0.11, 1),
+"metal": 0.4,
+"rough": 0.5
+},
+"seam": {
+"albedo": Color(0.08, 0.08, 0.09, 1),
+"rough": 1.0
+},
+"sewer_water": {
+"albedo": Color(0.04, 0.08, 0.07, 1),
+"metal": 0.2,
+"rough": 0.03,
+"var_k": 0.05
+},
+"shutter": {
+"albedo": Color(0.38, 0.4, 0.42, 1),
+"metal": 0.5,
+"pattern": 9,
+"rough": 0.6
+},
+"sign_box": {
+"albedo": Color(0.06, 0.06, 0.08, 1),
+"metal": 0.3,
+"rough": 0.6
+},
+"stratum_clay": {
+"albedo": Color(0.31, 0.225, 0.175, 1),
+"contrast": 1.5,
+"pattern": 5,
+"rough": 0.95,
+"scale": Vector2(1, 1)
+},
+"stratum_fill": {
+"albedo": Color(0.34, 0.305, 0.255, 1),
+"contrast": 1.5,
+"pattern": 4,
+"rough": 0.95,
+"scale": Vector2(1, 1)
+},
+"stratum_paving": {
+"albedo": Color(0.42, 0.41, 0.4, 1),
+"pattern": 3,
+"rough": 0.9
+},
+"stratum_rock": {
+"albedo": Color(0.23, 0.16, 0.25, 1),
+"contrast": 1.8,
+"stain": 0.8,
+"pattern": 7,
+"rough": 0.9,
+"scale": Vector2(4.5, 3.6)
+},
+"stratum_water": {
+"albedo": Color(0.105, 0.1, 0.2, 1),
+"contrast": 1.6,
+"stain": 0.5,
+"pattern": 6,
+"rough": 0.2,
+"scale": Vector2(1, 1)
+},
+"tile": {
+"albedo": Color(0.46, 0.46, 0.48, 1),
+"pattern": 10,
+"rough": 0.5
+},
+"tower_dark": {
+"albedo": Color(0.05, 0.05, 0.08, 1),
+"rough": 0.9
+}
+}
+light_presets = {
+"cache": {
+"accent": Color(0.83, 1, 0, 1),
+"accent_e": 1.6,
+"desk_y": 0.8,
+"fill_e": 0.5,
+"floor": "tile",
+"grime": 0.4,
+"key": Color(1, 0.75, 0.45, 1),
+"key_e": 2.0,
+"screen": Color(0.9, 1, 0.4, 1),
+"traces_at": 0.5,
+"traces_z": 0.6,
+"wall": "plaster"
+},
+"mainframe": {
+"accent": Color(0.75, 0.45, 1, 1),
+"accent_e": 2.4,
+"desk_y": 0.9,
+"fill_e": 0.6,
+"floor": "floor_epoxy",
+"grime": 0.2,
+"key": Color(0.7, 0.5, 1, 1),
+"key_e": 2.6,
+"screen": Color(0.8, 0.55, 1, 1),
+"traces_at": 0.8,
+"traces_z": 0.7,
+"wall": "concrete_wall"
+},
+"vault": {
+"accent": Color(1, 0.3, 0.65, 1),
+"accent_e": 2.6,
+"desk_y": 0.9,
+"fill_e": 0.5,
+"floor": "floor_epoxy",
+"grime": 0.1,
+"key": Color(0.4, 0.95, 1, 1),
+"key_e": 2.8,
+"screen": Color(1, 0.4, 0.75, 1),
+"traces_at": 0.9,
+"traces_z": 0.7,
+"wall": "concrete_wall"
+},
+"router": {
+"accent": Color(0.35, 0.85, 1, 1),
+"accent_e": 2.0,
+"desk_y": 0.8,
+"fill_e": 0.6,
+"floor": "floor_epoxy",
+"grime": 0.35,
+"key": Color(0.8, 0.45, 1, 1),
+"key_e": 2.4,
+"screen": Color(1, 0.45, 0.8, 1),
+"traces_at": 0.3,
+"traces_z": 0.55,
+"wall": "concrete_wall"
+},
+"corp": {
+"key": Color(0.549, 0.482, 1, 1)
+},
+"gallery": {
+"key": Color(0.85, 0.92, 1, 1),
+"key_e": 3.2
+},
+"server_rack": {
+"accent": Color(0.35, 0.85, 1, 1),
+"accent_e": 2.0,
+"desk_y": 0.9,
+"traces_at": 1.0,
+"traces_z": 0.75,
+"fill_e": 0.6,
+"floor": "floor_epoxy",
+"grime": 0.2,
+"key": Color(1, 0.68, 0.32, 1),
+"key_e": 2.5,
+"screen": Color(1, 0.72, 0.3, 1),
+"wall": "concrete_wall"
+},
+"sewer": {
+"key": Color(0.35, 0.95, 0.6, 1),
+"key_e": 1.5
+},
+"shaft": {
+"key": Color(0.95, 0.95, 0.85, 1),
+"key_e": 1.4
+},
+"terminal": {
+"accent": Color(0.35, 0.85, 1, 1),
+"accent_e": 2.5,
+"desk_y": 0.8,
+"traces_at": 0.3,
+"traces_z": 0.55,
+"fill_e": 0.8,
+"floor": "tile",
+"grime": 0.3,
+"key": Color(1, 0.72, 0.45, 1),
+"key_e": 3.0,
+"screen": Color(0.45, 0.9, 1, 1),
+"wall": "plaster_cool"
+},
+"courier_hall": {
+"accent": Color(1, 0.7, 0.35, 1),
+"accent_e": 1.8,
+"desk_y": 0.8,
+"traces_at": 0.4,
+"traces_z": 0.6,
+"fill_e": 0.6,
+"floor": "tile",
+"grime": 0.4,
+"key": Color(1, 0.76, 0.48, 1),
+"key_e": 2.6,
+"screen": Color(1, 0.8, 0.45, 1),
+"wall": "plaster"
+},
+"workshop": {
+"accent": Color(1, 0.6, 0.3, 1),
+"accent_e": 1.8,
+"desk_y": 0.9,
+"traces_at": 0.5,
+"traces_z": 0.6,
+"fill_e": 0.6,
+"floor": "tile",
+"grime": 0.5,
+"key": Color(1, 0.7, 0.4, 1),
+"key_e": 2.6,
+"screen": Color(1, 0.75, 0.4, 1),
+"wall": "plaster"
+},
+"tunnel_room": {
+"accent": Color(0.55, 1, 0.55, 1),
+"accent_e": 1.8,
+"desk_y": 0.8,
+"traces_at": 0.6,
+"traces_z": 0.6,
+"fill_e": 0.5,
+"floor": "tile",
+"grime": 0.5,
+"key": Color(0.95, 0.8, 0.5, 1),
+"key_e": 2.4,
+"screen": Color(0.6, 1, 0.6, 1),
+"wall": "concrete_wall"
+},
+"lab": {
+"accent": Color(0.35, 0.9, 0.95, 1),
+"accent_e": 2.2,
+"desk_y": 0.9,
+"traces_at": 0.7,
+"traces_z": 0.7,
+"fill_e": 0.7,
+"floor": "floor_epoxy",
+"grime": 0.15,
+"key": Color(0.75, 0.92, 1, 1),
+"key_e": 2.8,
+"screen": Color(0.4, 0.95, 1, 1),
+"wall": "concrete_wall"
+}
+}
+window_cols = {
+"emit_k": {
+"office_slab": 0.42
+},
+"families": {
+"cool": Color(0.82, 0.9, 1, 1),
+"corp_pale": Color(0.66, 0.74, 1, 1),
+"neutral": Color(1, 0.85, 0.6, 1),
+"pink": Color(1, 0.42, 0.72, 1),
+"tv": Color(0.45, 0.6, 1, 1),
+"warm": Color(1, 0.68, 0.36, 1)
+},
+"lit_share": {
+"office_slab": 0.45,
+"rowhouse": 0.45,
+"walkup": 0.5
+},
+"office_slab": {
+"corp_pale": 1.0
+},
+"rowhouse": {
+"neutral": 0.15,
+"tv": 0.1,
+"warm": 0.75
+},
+"walkup": {
+"neutral": 0.22,
+"pink": 0.08,
+"tv": 0.15,
+"warm": 0.55
+}
+}
+sign_cols = PackedColorArray(0.3, 0.85, 1, 1, 1, 0.3, 0.65, 1, 1, 0.62, 0.15, 1, 0.75, 0.45, 1, 1, 0.4, 1, 0.6, 1)
+grime_rule = {
+"age_k": 1.1,
+"clutter_span": 0.4,
+"clutter_w": 0.6
+}
+grime_k = 1.0
+window_emit = 1.7
+sign_emit = 5.0
+route_emit = 2.2
+key_color = Color(0.62, 0.7, 1, 1)
+key_energy = 0.55
+key_angle = Vector2(-30, -55)
+ambient_color = Color(0.2, 0.2, 0.3, 1)
+ambient_energy = 0.28
+sky_top = Color(0.02, 0.03, 0.08, 1)
+sky_horizon = Color(0.22, 0.1, 0.3, 1)
+room_light_k = 1.0
+lamp_energy = 6.0
+lamp_color = Color(1, 0.62, 0.25, 1)
+tonemap = 4
+exposure = 1.05
+glow_intensity = 0.7
+glow_bloom = 0.08
+glow_threshold = 0.9
+ssao_intensity = 2.0
+ssr_on = true
+fog_density = 0.6
+fog_color = Color(0.36, 0.22, 0.52, 1)
+vol_fog_density = 0.0015
+vol_fog_albedo = Color(0.55, 0.55, 0.75, 1)
+adjust_sat = 1.08
+adjust_contrast = 1.12
+tilt_deg = 6.0
+pose_wide = {
+"centre": Vector2(0, 0.6),
+"size": 29.5
+}
+pose_close = {
+"centre": Vector2(6.0, -5.3),
+"size": 11.8
+}
+rain_n = 900
+rain_color = Color(0.55, 0.65, 0.95, 0.35)
+layers = {
+"rooms": {
+"ambient_energy": 0.25,
+"close_m": 21.0,
+"res_k": 1.0,
+"res_k_close": 1.0,
+"contrast": 1.1,
+"exposure": 1.0,
+"glow_intensity": 0.25,
+"glow_threshold": 1.1,
+"key_energy": 0.15,
+"sat": 1.2
+},
+"sky": {
+"exposure": 1.1,
+"res_k": 0.5,
+"far_neon_k": 3.5,
+"far_neon_n": 12,
+"fog_begin": 45.0,
+"fog_color": Color(0.42, 0.18, 0.55, 1),
+"fog_density": 0.6,
+"fog_end": 170.0,
+"glow_intensity": 0.9,
+"lanes_n": 3,
+"sat": 1.35,
+"sky_k": 1.3
+},
+"street": {
+"ambient_color": Color(0.2, 0.18, 0.32, 1),
+"ambient_energy": 0.3,
+"contrast": 1.12,
+"exposure": 1.1,
+"glow_bloom": 0.03,
+"glow_intensity": 0.38,
+"glow_threshold": 0.9,
+"key_angle": Vector2(-30, -55),
+"key_color": Color(0.6, 0.68, 1, 1),
+"key_energy": 0.5,
+"sat": 1.3,
+"ssao": 2.0,
+"vol_fog": 0.0006
+},
+"under": {
+"ambient_color": Color(0.3, 0.2, 0.36, 1),
+"ambient_energy": 0.14,
+"contrast": 1.15,
+"exposure": 0.8,
+"glow_intensity": 0.0,
+"key_angle": Vector2(-25, -35),
+"key_color": Color(0.88, 0.72, 1, 1),
+"key_energy": 0.28,
+"spill_cols": [Color(1, 0.72, 0.42, 1), Color(1, 0.35, 0.7, 1), Color(0.4, 0.85, 1, 1)],
+"spill_e": 0.6,
+"spill_every_m": 8.0,
+"spill_r": 4.5,
+"ramp": Vector3(-0.5, -16, 0.75),
+"fill_col": Color(0.75, 0.35, 0.85, 1),
+"fill_e": 0.3,
+"rim_col": Color(1, 0.4, 0.8, 1),
+"rim_k": 0.0,
+"solid_k": 0.55,
+"sat": 1.3
+}
+}
+slice = {
+"blades": [{
+"col": Color(0.3, 0.85, 1, 1),
+"h": 4.2,
+"id": "bl1",
+"x": -10.0,
+"y0": 4.8,
+"text": "TEA",
+"yaw": -35.0
+}],
+"buildings": [{
+"age": 0.15,
+"family": "brick",
+"id": "bL",
+"storeys": 3,
+"trim": "concrete",
+"type": "walkup",
+"wealth": 0.2,
+"x0": -30.0,
+"x1": -10.5
+}, {
+"age": 0.4,
+"family": "panel",
+"id": "bM",
+"storeys": 3,
+"trim": "concrete",
+"type": "walkup",
+"wealth": 0.4,
+"x0": -10.5,
+"x1": 6.5
+}, {
+"age": 0.9,
+"family": "corp_glass",
+"id": "bR",
+"storeys": 5,
+"trim": "panel_clean",
+"type": "office_slab",
+"wealth": 0.9,
+"x0": 6.5,
+"x1": 30.0
+}],
+"drones": [{
+"at": Vector3(8.5, 7.6, 6.5),
+"col": Color(0.3, 0.85, 1, 1),
+"id": "d1"
+}],
+"gallery": {
+"depth": 4.5,
+"x0": -9.5,
+"x1": -2.0,
+"y0": -4.4,
+"y1": -1.9
+},
+"lamp_x": -12.6,
+"sewer": {
+"hw": 2.1,
+"len": 14.0,
+"r": 1.5,
+"x": -17.5,
+"y": -5.2
+},
+"shaft": {
+"open_z1": 4.0,
+"x0": 0.6,
+"x1": 4.3,
+"y_bot": -10.0,
+"z0": 1.0
+},
+"shops": [{
+"col": Color(1, 0.3, 0.65, 1),
+"id": "noodle",
+"text": "NOODLES 24H",
+"x0": -1.2,
+"x1": 5.6
+}],
+"steam": [{
+"at": Vector3(-16, 0, 6.5),
+"h": 3.5,
+"id": "v1"
+}, {
+"at": Vector3(12, 0, 8.4),
+"h": 2.6,
+"id": "v2"
+}],
+"strata": [{
+"mat": "stratum_paving",
+"name": "paving",
+"y0": -0.35,
+"y1": -0.7
+}, {
+"mat": "stratum_fill",
+"name": "fill",
+"y0": -0.7,
+"y1": -3.0
+}, {
+"mat": "stratum_clay",
+"name": "clay",
+"y0": -3.0,
+"y1": -7.2
+}, {
+"mat": "stratum_water",
+"name": "water_table",
+"y0": -7.2,
+"y1": -8.6
+}, {
+"mat": "stratum_rock",
+"name": "rock",
+"y0": -8.6,
+"y1": -16.0
+}],
+"edge_tags": [{
+"at": Vector3(22.8, -4.4, 10),
+"corner": 3,
+"curl": 0.08,
+"fill": 3,
+"kind": "vault",
+"seed": 9,
+"side": "right",
+"step": 22,
+"text": "THE VAULT",
+"tilt": 3.0
+}],
+"neon_spill": [{
+"at": Vector3(-15, 6.5, 2.2),
+"col": Color(1, 0.3, 0.65, 1),
+"e": 3.0,
+"r": 9.0
+}, {
+"at": Vector3(2.5, 8.0, 2.0),
+"col": Color(0.3, 0.85, 1, 1),
+"e": 2.4,
+"r": 8.0
+}, {
+"at": Vector3(-23, 2.4, 1.6),
+"col": Color(0.75, 0.45, 1, 1),
+"e": 2.2,
+"r": 6.0
+}],
+"rooms": [{
+"id": 0,
+"kind": "terminal",
+"lived": true,
+"state": "current",
+"up": true,
+"x0": -9.2,
+"x1": -2.6,
+"y0": 0.15,
+"y1": 3.5
+}, {
+"id": 1,
+"kind": "server_rack",
+"n": 1,
+"name": "Server rack",
+"lived": true,
+"state": "next",
+"up": false,
+"x0": 4.6,
+"x1": 12.0,
+"y0": -10.0,
+"y1": -6.6
+}, {
+"id": 2,
+"kind": "router",
+"n": 2,
+"name": "Router",
+"lived": true,
+"state": "next",
+"up": false,
+"x0": -6.4,
+"x1": 0.0,
+"y0": -10.0,
+"y1": -6.8
+}],
+"route": [{
+"pts": [Vector3(-30, 0.4, 2.2), Vector3(-8.2, 0.4, 2.2), Vector3(-8.2, 0.4, -2.6), Vector3(-6.2, 0.4, -2.6)],
+"state": "walked"
+}, {
+"post": [Vector3(3.8, -9.75, 6.5), Vector3(7.0, -9.75, 6.5)],
+"pts": [Vector3(-6.2, 0.4, -2.6), Vector3(-3.3, 0.4, -2.6), Vector3(-3.3, 0.4, 2.2), Vector3(1.1, 0.4, 2.2), Vector3(1.1, 0.4, 3.0)],
+"state": "next",
+"via_shaft": true
+}, {
+"pts": [Vector3(2.0, -9.75, 7.8), Vector3(-3.2, -9.75, 6.5)],
+"state": "next"
+}, {
+"pts": [Vector3(11.6, -9.0, 7.0), Vector3(15.5, -9.0, 7.0), Vector3(19.5, -5.6, 7.0), Vector3(22.0, -5.6, 7.0)],
+"state": "ahead"
+}],
+"turmoil": {
+"barricades": [{
+"id": "bz1",
+"x0": 6.6,
+"x1": 11.6,
+"z": 3.2
+}],
+"graffiti": [{
+"id": "g1",
+"x": -24.0,
+"y": 1.7
+}, {
+"id": "g2",
+"x": -16.5,
+"y": 2.4
+}, {
+"id": "g3",
+"x": -12.2,
+"y": 1.2
+}, {
+"id": "g4",
+"x": 8.8,
+"y": 1.6
+}],
+"patches": [{
+"h": 1.1,
+"id": "pt1",
+"w": 1.6,
+"x": 4.2,
+"y": 5.4
+}, {
+"h": 0.9,
+"id": "pt2",
+"w": 1.2,
+"x": -7.6,
+"y": 8.6
+}, {
+"h": 1.3,
+"id": "pt3",
+"w": 2.0,
+"x": -19.5,
+"y": 6.6
+}],
+"posters": [{
+"id": "ps1",
+"x": -20.5,
+"y": 1.9
+}, {
+"id": "ps2",
+"x": -19.6,
+"y": 2.1
+}, {
+"id": "ps3",
+"x": -0.6,
+"y": 2.0
+}],
+"shutters": [{
+"id": "sh1",
+"x0": -29.0,
+"x1": -25.0
+}, {
+"id": "sh2",
+"x0": -22.0,
+"x1": -17.2
+}]
+},
+"under_dress": {
+"boxes": [{
+"at": Vector3(-12.5, -1.6, 10.14),
+"id": "ub1",
+"kind": 0
+}, {
+"at": Vector3(14.0, -2.0, 10.12),
+"id": "ub2",
+"kind": 1
+}, {
+"at": Vector3(16.5, -6.4, 10.1),
+"id": "ub3",
+"kind": 2
+}],
+"cables": [{
+"id": "cr1",
+"n": 3,
+"x0": -30.0,
+"x1": -19.8,
+"y": -1.5
+}, {
+"id": "cr2",
+"n": 2,
+"x0": -15.2,
+"x1": -9.9,
+"y": -1.3
+}, {
+"id": "cr3",
+"n": 4,
+"x0": 4.6,
+"x1": 30.0,
+"y": -1.6
+}, {
+"id": "cr4",
+"n": 2,
+"x0": -15.2,
+"x1": 0.2,
+"y": -5.4
+}, {
+"id": "cr5",
+"n": 3,
+"x0": 12.5,
+"x1": 30.0,
+"y": -5.0
+}],
+"foundations": [{
+"id": "fd1",
+"x": -26.0,
+"y": -0.7
+}, {
+"id": "fd2",
+"x": -10.5,
+"y": -0.7
+}, {
+"id": "fd3",
+"x": 22.0,
+"y": -0.7
+}],
+"rubble": [{
+"id": "rb1",
+"n": 70,
+"x0": -30.0,
+"x1": 30.0,
+"y0": -0.9,
+"y1": -2.9
+}, {
+"id": "rb2",
+"n": 30,
+"x0": -30.0,
+"x1": 30.0,
+"y0": -3.2,
+"y1": -7.0
+}, {
+"id": "rb3",
+"n": 26,
+"x0": -30.0,
+"x1": 30.0,
+"y0": -9.0,
+"y1": -15.5
+}]
+},
+"vehicles": [{
+"id": "c1",
+"right": false,
+"x": 15.5,
+"z": 6.0
+}, {
+"id": "c2",
+"right": true,
+"x": -21.0,
+"z": 8.2
+}],
+"x0": -30.0,
+"x1": 30.0
+}

@@ -1,7 +1,7 @@
 class_name PanelLayer
 extends CanvasLayer
-## The panels always within reach: PAUSE, HQ and CREW over whatever is going on, in every mode but the title. One class, mounted by each
-## scene (`mount`); the scene only says which mode it is in. While one is open the game stands still under a photo of its last frame and
+## The panels always within reach: PAUSE, HQ and CREW over whatever is going on, in every mode but the title. There is one, kept by WorldPanels;
+## a place of the game only says which mode it is (`WorldPanels.here`). While one is open the game stands still under a photo of its last frame and
 ## goes on from there (GameClock). Boards: docs/storyboards/transitions/PA_open.md, PB_switch.md, PC_close.md.
 
 signal opened(id: StringName)
@@ -11,12 +11,13 @@ signal picked(of: StringName, at: Variant, id: String)
 ## A sticker of /root was moved (PanelSheet.moved): the same.
 signal moved(from: int, to: int)
 
-## Every mounted layer: a scene change closes what is open.
+## The layer, for who must not know its owner: a scene change closes what is open.
 const GROUP := &"panel_layers"
 const LOOK := preload("res://content/config/panel_look.tres")
 ## Over every scene's own layers, under Fx (100).
 const LAYER := 95
-const MODES: Array[StringName] = [&"city", &"street", &"fight", &"raid"]
+## `moving`: a flight between two places. The pages say what the place it came from said, and nothing can be chosen.
+const MODES: Array[StringName] = [&"city", &"run", &"fight", &"raid", &"moving"]
 const OPEN := &"panel_open"
 const SWITCH := &"panel_switch"
 const CLOSE := &"panel_close"
@@ -27,17 +28,9 @@ static var wanted: StringName = &""
 var current: StringName = &""
 var pause_menu: PauseMenu = null
 var tabs: PanelTabs
-## The mode now (one of MODES), asked on every opening.
-var mode_of := func() -> StringName: return &"street"
-## Where the pause menu stands; empty: in the middle.
-var pause_at := Callable()
-## Called when the player leaves for the title (the panel is gone by then).
-var leave := Callable()
-## (mode) -> PanelFacts: what the pages say; the lab puts the browser rules' facts in here.
-var facts_of := Callable()
-## False: neither tabs nor keys (a scene that is not a mode of play yet).
-var usable := func() -> bool: return true
 
+## The place that stands still under the open panel.
+var _held: PanelPlace = null
 var _photo := TextureRect.new()
 var _scrim := GlassScrim.new()
 var _wall := Control.new()
@@ -51,26 +44,6 @@ var _focus: Control = null
 var _mouse := 0
 ## The SAVED stamp lies over everything (Fx): it waits too.
 var _stamp := false
-
-
-## Puts the panels over `scene`. The scene owns the layer.
-static func mount(scene: Node, mode: Callable) -> PanelLayer:
-	var p := PanelLayer.new()
-	p.mode_of = mode
-	scene.add_child(p)
-	scene.child_order_changed.connect(p._stay_last, CONNECT_DEFERRED)
-	return p
-
-
-## The layer that serves `node`: its own scene's or that of a scene around it. Null when there is none.
-static func of(node: Node) -> PanelLayer:
-	var n := node
-	while n != null:
-		for c in n.get_children():
-			if c is PanelLayer:
-				return c
-		n = n.get_parent()
-	return null
 
 
 ## Keeps the panel a press asks for until a cover is gone. True when it was one of the keys.
@@ -104,13 +77,36 @@ func _init() -> void:
 
 
 func _exit_tree() -> void:
+	get_parent().child_entered_tree.disconnect(_came)
 	close_now()
 
 
-## First in the order of input among the scene's children: a key of ours is never a press for what plays.
-func _stay_last() -> void:
-	if is_inside_tree() and get_index() != get_parent().get_child_count() - 1:
-		get_parent().move_child(self, -1)
+func _enter_tree() -> void:
+	get_parent().child_entered_tree.connect(_came)
+	stay_last.call_deferred()
+
+
+func _came(node: Node) -> void:
+	if node != self:
+		stay_last.call_deferred()
+
+
+## First in the order of input: a key of ours is never a press for what plays. Only the gate of a jack hears it before us.
+func stay_last() -> void:
+	if not is_inside_tree():
+		return
+	var last := get_parent().get_child_count() - 1
+	if get_parent().get_child(last) is JackInputGate:
+		last -= 1
+	if get_index() < last:
+		get_parent().move_child(self, last)
+
+
+## `now` has the screen (WorldPanels). What is open over another place closes.
+func place_is(now: PanelPlace) -> void:
+	if standing() and _held != now:
+		close_now()
+	tabs.visible = standing() or now != null
 
 
 ## True while the game stands under a panel, also while it lifts off.
@@ -128,7 +124,7 @@ func toggle(id: StringName) -> void:
 
 ## Opens `id` over the game, or turns over to it from the open one. `at` is where on it: a person's id for CREW, &"root" or &"upgrade" for HQ.
 func open(id: StringName, at: Variant = null) -> void:
-	if not is_inside_tree() or not bool(usable.call()):
+	if not is_inside_tree() or WorldPanels.place() == null:
 		return
 	if Fx.transitioning():
 		wanted = id
@@ -148,12 +144,12 @@ func open(id: StringName, at: Variant = null) -> void:
 	add_child(_page)
 	move_child(tabs, -1)
 	UiTheme.apply(_page)
-	var mode: StringName = mode_of.call()
+	var mode := _held.mode
 	if _page is PanelSheet:
 		(_page as PanelSheet).start = at
 		(_page as PanelSheet).picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
 		(_page as PanelSheet).moved.connect(func(a: int, b: int) -> void: moved.emit(a, b))
-	_page.fill(mode, _facts(mode))
+	_page.fill(mode, WorldPanels.read(mode))
 	_play(OPEN if from_game or _phase == CLOSE else SWITCH)
 	opened.emit(id)
 
@@ -169,15 +165,11 @@ func close() -> void:
 	_play(CLOSE)
 
 
-func _facts(mode: StringName) -> PanelFacts:
-	return facts_of.call(mode) if facts_of.is_valid() else PanelFacts.of_game(get_parent())
-
-
 ## Reads the facts again for the open page: something was chosen.
 func refresh() -> void:
 	if _page is PanelSheet:
 		var sheet := _page as PanelSheet
-		sheet.facts = _facts(sheet.mode)
+		sheet.facts = WorldPanels.read(sheet.mode)
 		sheet.build()
 
 
@@ -208,6 +200,9 @@ func close_now() -> void:
 		c.visible = false
 	_photo.texture = null
 	Fx.saved_label.visible = _stamp
+	if _held != null and _held.hold.is_valid():
+		_held.hold.call(false)
+	_held = null
 	if is_inside_tree() or GameClock.standing():
 		GameClock.go(Engine.get_main_loop() as SceneTree)
 	if is_inside_tree():
@@ -221,12 +216,11 @@ func _make(id: StringName) -> PanelPage:
 		pause_menu = p.menu
 		p.menu.resumed.connect(close)
 		p.menu.quit_to_title.connect(func() -> void:
+			var leave := WorldPanels.first_of(&"leave")
 			close_now()
 			if leave.is_valid():
-				leave.call()
-			else:
-				RunManager.go_to_title())
-		p.at = pause_at
+				leave.call())
+		p.at = WorldPanels.first_of(&"pause_at")
 		return p
 	return HqPage.new() if id == &"hq" else CrewPage.new()
 
@@ -243,6 +237,9 @@ func _stop_game() -> void:
 	_stamp = Fx.saved_label.visible
 	Fx.saved_label.visible = false
 	GameClock.stop(get_tree())
+	_held = WorldPanels.place()
+	if _held.hold.is_valid():
+		_held.hold.call(true)
 
 
 ## The hand is where it was: the focus, and a drag whose button was let go over the panel.
@@ -270,11 +267,11 @@ func _play(phase: StringName) -> void:
 
 
 func _process(delta: float) -> void:
-	if wanted != &"" and not Fx.transitioning() and bool(usable.call()):
+	if wanted != &"" and not Fx.transitioning() and WorldPanels.place() != null:
 		var id := wanted
 		wanted = &""
 		open(id)
-	tabs.visible = standing() or bool(usable.call())
+	tabs.visible = standing() or WorldPanels.place() != null
 	if _phase == &"":
 		return
 	# The replay of a turn may run the engine's clock faster; a panel keeps its own time.
@@ -306,7 +303,7 @@ func _show() -> void:
 	else:
 		_phase = &""
 		# All is quiet when the page has landed: the pencil is done writing too.
-		MotionSkip.complete_all(_page, null)
+		_page.be_still()
 
 
 func _dark(dim: float) -> void:
@@ -376,16 +373,25 @@ func _input(event: InputEvent) -> void:
 
 
 func _input_closed(event: InputEvent) -> void:
-	if not bool(usable.call()):
+	var place := WorldPanels.place()
+	if place == null:
 		return
 	var id := _asked(event)
 	if id == &"":
 		return
 	# Esc belongs to the scene first (a dialog, a card in hand, the last play taken back), but it never skips what plays.
-	if id == &"pause" and not event is InputEventMouseButton and MotionSkip.running(get_parent()).is_empty():
+	if id == &"pause" and not event is InputEventMouseButton and MotionSkip.running(place.node).is_empty():
 		return
 	_take(event)
 	open(id)
+
+
+## Esc over a place that has no use for it itself.
+func _unhandled_input(event: InputEvent) -> void:
+	var place := WorldPanels.place()
+	if not standing() and place != null and not place.own_esc and _asked(event) == &"pause":
+		_take(event)
+		open(&"pause")
 
 
 func _take(event: InputEvent) -> void:

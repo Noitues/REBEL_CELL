@@ -21,6 +21,8 @@ const DOWN_STREET := &"down_street"
 
 const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN"} # TR
 const VERB := "TO THE CITY" # TR
+const WORD_OFF := Tween.TRANS_QUAD
+const WORD_OFF_EASE := Tween.EASE_IN
 const VERB_WAIT := "CONTINUE" # TR
 
 var edge: StringName = TAKEN
@@ -173,7 +175,6 @@ func _hold() -> void:
 	_waiting = true
 	seek(_wait_at())
 	_go.visible = true
-	_go.grab_focus()
 
 
 func _rest() -> void:
@@ -181,7 +182,6 @@ func _rest() -> void:
 	_asked = true
 	seek(_look.length(_row()))
 	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
-	verb.grab_focus()
 	rested.emit()
 
 
@@ -190,6 +190,31 @@ func leave(k: float) -> void:
 	modulate.a = 1.0 - k
 	if place != null:
 		place.leave(k)
+
+
+## Enter and space press the one button there is (no control takes focus: FOCUS1).
+static func _accept() -> Shortcut:
+	var key := InputEventAction.new()
+	key.action = &"ui_accept"
+	var out := Shortcut.new()
+	out.events = [key]
+	return out
+
+
+## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
+## The word falls off; the verb is gone with its press.
+func hand_over() -> Vector4:
+	var c := photo.position + photo.size * 0.5
+	var out := Vector4(c.x, c.y, photo.size.y / photo.card_size().y, photo.rotation_degrees)
+	photo.visible = false
+	gauge.visible = false
+	if _instant():
+		word.visible = false
+		return out
+	var away := create_tween().set_parallel()
+	away.tween_property(word, "position:y", word.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
+	away.tween_property(word, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
+	return out
 
 
 ## Shows the edge at `t` seconds.
@@ -210,6 +235,7 @@ func clock() -> float:
 
 
 func _ready() -> void:
+	WorldPanels.here(self, &"run")
 	set_process(_playing)
 
 
@@ -348,14 +374,14 @@ func _build_words() -> void:
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
-	verb.sticker.outlined = false
+	verb.shortcut = _accept()
 	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
 	verb.sticker.fit_fold_room(verb.sticker.text)  # (in the tree only) its corner lifts under the focus: never over a letter
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
 	_go.name = "GoOn"
 	_go.visible = false
-	_go.sticker.outlined = false
+	_go.shortcut = _accept()
 	_go.pressed.connect(go_on)
 	add_child(_go)
 	_go.sticker.fit_fold_room(_go.sticker.text)

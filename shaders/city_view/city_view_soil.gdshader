@@ -23,8 +23,21 @@ void fragment() {
 	vec2 m = at.xz / metre;
 	float spot = cv_spot(at.xz), power = state.x, time = rc_time(TIME);
 	vec3 col = mix(vec3(0.004, 0.005, 0.011), vec3(0.02, 0.017, 0.028), power);
-	vec2 q = fract(m / vec2(31.0, 27.0)) - 0.5; // lamps in the yards
-	col += vec3(1.0, 0.55, 0.2) * step(length(q * vec2(31.0, 27.0)), 4.0) * step(0.7, rb_hash(floor(m / vec2(31.0, 27.0)))) * power * 0.7;
+	bool yard = at.y < -0.05 && !sea; // the open ground at the water: slabs, lanes between what stands there (WorldHarbour.CELL), lamps where they cross
+	vec2 lane = abs(fract(m / 36.0) - 0.5) * 36.0, cell = floor(m / 36.0 + 0.5);
+	if (yard) {
+		vec2 slab = floor(m / 9.0);
+		col = mix(vec3(0.004, 0.005, 0.011), vec3(0.026, 0.024, 0.036) * (0.8 + 0.4 * rb_hash(slab)), power);
+		float road = step(14.6, max(lane.x, lane.y));
+		col = mix(col, vec3(0.05, 0.036, 0.034) * power + col * 0.4, road);
+		float cross_lamp = length(18.0 - lane), burns = step(0.6, rb_hash(cell));
+		col += vec3(1.0, 0.56, 0.2) * (step(cross_lamp, 1.5) * 0.9 + 0.12 * smoothstep(16.0, 2.0, cross_lamp)) * burns * power;
+		float rim = inland(at.xz + vec2(0.6, 0.0)) && inland(at.xz - vec2(0.6, 0.0)) && inland(at.xz + vec2(0.0, 0.6)) && inland(at.xz - vec2(0.0, 0.6)) ? 0.0 : 1.0;
+		col = mix(col, mix(vec3(0.03, 0.035, 0.05), vec3(0.95, 0.6, 0.26) * (0.25 + 0.75 * step(0.6, fract((m.x + m.y) / 16.0))), power), rim); // the quay's edge
+	} else {
+		vec2 q = fract(m / vec2(31.0, 27.0)) - 0.5; // lamps in the yards
+		col += vec3(1.0, 0.55, 0.2) * step(length(q * vec2(31.0, 27.0)), 4.0) * step(0.7, rb_hash(floor(m / vec2(31.0, 27.0)))) * power * 0.7;
+	}
 	col = mix(col, vec3(0.5, 0.38, 0.19), spot * 0.85);
 	if (UV2.x > 3.5) col = mix(vec3(0.03, 0.04, 0.07), vec3(0.8, 0.42, 0.14), power * step(0.4, fract((m.x + m.y) / 34.0)));
 	else if (UV2.x > 2.5 || sea) { // what stands on the bank lies in the water, drawn long towards the eye
@@ -42,7 +55,7 @@ void fragment() {
 		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(sea ? 0.66 : 0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
 	}
 	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.5, state.z * (1.0 - spot));
-	if (!sea) col += cv_hot(at.xz) * 0.12;
-	col = cv_haze(col * (1.0 + 0.8 * state.w), 1.0 - SCREEN_UV.y, at.xz);
+	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);
+	col = cv_haze(col * (1.0 + 0.8 * state.w * step(home_light.w, 0.0)), 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7;
 }

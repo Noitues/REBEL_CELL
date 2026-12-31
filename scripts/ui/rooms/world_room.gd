@@ -4,6 +4,9 @@ extends Node3D
 ## the window and flies into. It stands in its house's own holder, so it has the house's place and scale; every hall has the same size, whatever
 ## its window. It gives the poses of the camera in it; it never moves the camera and changes no state. Local axes: BU, x along the street, y up, -z into the house.
 
+## The page the rooms' own numbers are written for.
+const PAGE := Vector2(1280, 720)
+
 ## The hall's shape, `passages.common.hall`.
 var look: Dictionary = {}
 var kind := ""
@@ -11,6 +14,10 @@ var _elite := false
 ## The hall's mesh with its material (`route_room.gdshader`): the back wall is in it.
 var hall: MeshInstance3D = null
 var _room: Dictionary = {}
+## What makes a room that is not fought in a place of its own (`look.at_rest[kind]`); {} for the others.
+var rest: Dictionary = {}
+## The shop's back alley behind its opening; null in every other room.
+var alley: RoomPicture = null
 ## World's name of its bay, "r<step>_<lane>".
 var id := ""
 var _mat: ShaderMaterial = null
@@ -37,11 +44,22 @@ static func behind(street: WorldStreet, p_id: String, p_kind: String, elite: boo
 	return out
 
 
+## A hall of its own, in no house of a street: a `p_kind` room of `corp_id` that whoever asks for it places. It has no window, and no hole in the World.
+static func alone(p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+	var out := WorldRoom.new()
+	out.name = "Hall"
+	out._build(AABB(Vector3.ONE * -0.5, Vector3.ONE), p_kind, elite, corp_id)
+	out._mat.set_shader_parameter(&"window_half", Vector2.ZERO)
+	out.get_node(^"Window").free()
+	return out
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
 	kind = p_kind
 	_elite = elite
+	rest = (look["at_rest"] as Dictionary).get(kind, {})
 	window = Vector3(bay.get_center().x, bay.get_center().y, bay.end.z)
 	window_size = Vector2(bay.size.x, bay.size.y)
 	var w := float(look["wide"])
@@ -63,10 +81,11 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	_mat.set_shader_parameter(&"lamp_at", _wall + Vector3(0, h * float(look["lamp_up"]), 0))
 	_mat.set_shader_parameter(&"lamp_rest", float(look["lamp_rest"]))
 	_mat.set_shader_parameter(&"lamp_gain", float((look["lamp_gain_of"] as Dictionary).get(kind, look["lamp_gain"])))
-	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, elite))
+	_mat.set_shader_parameter(&"lamp_tint", _light())
 	_room = {"front": front, "back": back}
 	hall = MeshInstance3D.new()
 	hall.name = "Hall"
+	_furnish()
 	set_bare(false)
 	hall.material_override = _mat
 	hall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -81,14 +100,99 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 
 ## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them.
 func set_bare(bare: bool) -> void:
-	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), bare)
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare)
 
 
 func _kit_look() -> Dictionary:
 	var rooms := StreetRouteConfigData.shipped().rooms.duplicate(true)
 	rooms["frame_bu"] = 0.0
 	rooms["prop_depth"] = float(look["props"])
+	if rest.has("things"):
+		rooms["things"] = (rest["things"] as Array).map(_thing)
 	return rooms
+
+
+## The colour of the hall's own light.
+func _light() -> Color:
+	return RoomMaterial.rgb(rest["light"]) if rest.has("light") else RoomMaterial.color_of(kind, _elite)
+
+
+## How broad the picture is at the back wall in the room's own pose, BU.
+func _across() -> float:
+	return float(look["wide"]) * float(rest.get("margin", StreetRouteConfigData.shipped().passages["common"]["margin"]))
+
+
+## `at` (shares of the picture at rest, y down) on the back wall, from its middle, BU.
+func _on_wall(at: Vector2) -> Vector2:
+	return (at - Vector2(0.5, 0.5)) * Vector2(1.0, -1.0) * _across() * Vector2(1.0, PAGE.y / PAGE.x)
+
+
+## One thing of `rest.things` ([left, top, right, foot in shares of the picture at rest, how far it stands from the back wall: from, to (BU), what it is
+## made of, its colour]) as `StreetRoomKit` builds it.
+func _thing(t: Array) -> Array:
+	var a := _on_wall(Vector2(t[0], t[3]))
+	var b := _on_wall(Vector2(t[2], t[1]))
+	var size := Vector2(look["wide"], look["high"])
+	var deep := float(look["deep"])
+	return [a.x / size.x, b.x / size.x, maxf(0.0, a.y / size.y + 0.5), b.y / size.y + 0.5, 1.0 - float(t[5]) / deep, 1.0 - float(t[4]) / deep,
+		StreetRoomKit.Surface[String(t[6]).to_upper()], RoomMaterial.rgb(t[7])]
+
+
+## Its light, the opening in its back wall and what is written there.
+func _furnish() -> void:
+	if rest.is_empty():
+		return
+	var at: Array = rest["light_at"]
+	var spot := _on_wall(Vector2(at[0], at[1]))
+	_mat.set_shader_parameter(&"hall_wall", _wall.z)
+	_mat.set_shader_parameter(&"glow_at", _wall + Vector3(spot.x, spot.y, float(at[2])))
+	_mat.set_shader_parameter(&"glow_col", _light())
+	_mat.set_shader_parameter(&"glow_k", float(rest["light_gain"]))
+	_mat.set_shader_parameter(&"glow_reach", float(rest["light_reach"]))
+	_mat.set_shader_parameter(&"glow_rest", float(rest["light_rest"]))
+	_mat.set_shader_parameter(&"lamp_gain", 0.0)
+	_mat.set_shader_parameter(&"mark_k", 0.0)
+	if rest.has("ours_at"):
+		_mat.set_shader_parameter(&"mark_b_at", Vector2(rest["ours_at"][0], rest["ours_at"][1]))
+	if rest.has("opening"):
+		_open_wall(rest["opening"])
+	if rest.has("word"):
+		var w: Dictionary = rest["word"]
+		var word := RoomPicture.of_word(String(w["text"]), int(w["step"]), float(w["tilt"]))
+		add_child(word)
+		var mid := _on_wall(Vector2(w["at"][0], w["at"][1]))
+		var wide := float(w["wide"]) * _across()
+		_mat.set_shader_parameter(&"note_tex", word.get_texture())
+		_mat.set_shader_parameter(&"note", Vector4(mid.x, mid.y, wide, wide * float(word.size.y) / float(word.size.x)))
+
+
+func _open_wall(o: Dictionary) -> void:
+	var a := _on_wall(Vector2(o["at"][0], o["at"][3]))
+	var b := _on_wall(Vector2(o["at"][2], o["at"][1]))
+	var deep := float(o["deep"])
+	_mat.set_shader_parameter(&"gate", Vector4(a.x, a.y, b.x, b.y))
+	_mat.set_shader_parameter(&"gate_kind", 2 if o.has("store") else 1)
+	_mat.set_shader_parameter(&"gate_bars", Vector2(o["panes"][0], o["panes"][1]))
+	_mat.set_shader_parameter(&"gate_wall", float(o["thick"]))
+	_mat.set_shader_parameter(&"view_deep", deep)
+	_mat.set_shader_parameter(&"view_gain", float(o["gain"]))
+	if o.has("store"):
+		_mat.set_shader_parameter(&"store_light", RoomMaterial.rgb(o["store"]))
+		return
+	# The picture behind it fills the page in the room's own pose, so its parts stand where they stood on the page.
+	var eye := _across() * 0.5 / tan(deg_to_rad(float(look["lens"]) * 0.5))
+	_mat.set_shader_parameter(&"view_half", Vector2(1.0, PAGE.y / PAGE.x) * _across() * 0.5 * (1.0 + deep / eye))
+	if o.has("picture"):
+		_mat.set_shader_parameter(&"view_tex", load(String(o["picture"])))
+
+
+## The shop's back alley of visit `key` behind the opening, on a page `page` large, `pixels` of the screen.
+func show_alley(key: String, page: Vector2, pixels: Vector2i) -> void:
+	if alley != null or not (rest.get("opening", {}) as Dictionary).has("alley"):
+		return
+	alley = RoomPicture.of_alley(key, page, pixels)
+	add_child(alley)
+	_mat.set_shader_parameter(&"view_tex", alley.get_texture())
 
 
 ## Asks `world` for the hole this hall stands in. `World` keeps one; the hall gives it back when it leaves.
@@ -113,7 +217,7 @@ func ring_pose(aspect: float) -> WorldPose:
 
 ## The pose of every other room: square to the back wall, all of it in the picture.
 func whole_pose(aspect: float) -> WorldPose:
-	return _square(minf(float(look["wide"]), float(look["high"]) * aspect) * float(StreetRouteConfigData.shipped().passages["common"]["margin"]), 0.0)
+	return _square(minf(_across(), float(look["high"]) * aspect), 0.0)
 
 
 ## The pose before the window, on the way in and out: square to it, all of it in the picture with `air` round it. From there on the way is straight.
@@ -130,6 +234,16 @@ func _square(wide: float, up: float) -> WorldPose:
 func _pose(at: Vector3, wide: float) -> WorldPose:
 	var into := (global_basis * Vector3.FORWARD).normalized()
 	return WorldPose.new(global_transform * at, rad_to_deg(atan2(-into.z, into.x)), 0.0, wide * global_basis.x.length(), float(look["lens"]))
+
+
+## The middle of the back wall, local.
+func wall_middle() -> Vector3:
+	return _wall
+
+
+## Whether an elite is fought in it.
+func is_elite() -> bool:
+	return _elite
 
 
 ## The four corners of the back wall, in the world.
@@ -153,7 +267,8 @@ func set_pool(k: float) -> void:
 ## The hall stands in the walked rooms' lime by `k`.
 func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"walked_k", k)
-	_mat.set_shader_parameter(&"lamp_tint", RoomMaterial.color_of(kind, _elite).lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
+	_mat.set_shader_parameter(&"glow_col", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
+	_mat.set_shader_parameter(&"lamp_tint", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
 ## A fight room's door stands open by `k` (0 to 1).
@@ -162,9 +277,20 @@ func set_door(k: float) -> void:
 		_mat.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
 
 
-## Our light in the hall goes out by `share`; what glows by itself in its walls stays.
-func dark(share: float) -> void:
-	_mat.set_shader_parameter(&"energy", lerpf(float(StreetRouteConfigData.shipped().rooms["energy_lit"]), float(look["dark"]), share))
+## Our light in the hall goes out by `share`, from `lit` (none: as a room we are in has it); what glows by itself in its walls stays.
+func dark(share: float, lit: float = -1.0) -> void:
+	_mat.set_shader_parameter(&"energy", lerpf(lit if lit >= 0.0 else float(StreetRouteConfigData.shipped().rooms["energy_lit"]), float(look["dark"]), share))
+
+
+## The hall's light as it is now, for `dark`.
+func light() -> float:
+	return float(_mat.get_shader_parameter(&"energy"))
+
+
+## How far the hall stands in our lime now.
+func walked() -> float:
+	var k: Variant = _mat.get_shader_parameter(&"walked_k")
+	return float(k) if k != null else 0.0
 
 
 ## From where the camera stands in `world` straight back out of the window, then to `to`.

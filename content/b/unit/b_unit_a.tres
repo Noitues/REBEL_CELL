@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Aegis Walker"
+color = "#4dd0e1"
+hp_lever = "HPA"
+hp_value = 10
+spd = 1
+br = 2
+smash = 2
+armor = 0
+air = false
+flank = false
+fast = false
+wreck = false
+rng = ""
+shield = "shA"
+shield_lever = "shA"
+shield_value = 5
+stealth = 0
+slow_n = 0
+swarm = 0
+text = "A two-legged walker under a field emitter: a shield pool soaks hits before its hp (ENERGY is absorbed twice; PIERCE passes, SONIC and DISRUPT break it). It does not regrow. Smashes a barricade for 2."
+tell = ""
+ops = {
+"base": [{
+"n": {
+"lv": "shA"
+},
+"op": "rule_mod",
+"rule": "r_unit_shield"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unit_a"
+proto_id = "A"

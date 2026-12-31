@@ -1,0 +1,324 @@
+{
+ "note": "v35: six junk kinds. BURN costs burnHp health at END TURN for each BURN in hand (healthTick); LEAK takes leakDmg integrity from the weakest segment per LEAK in hand at END TURN (never below leakFloor, resolve()); TOLL adds +1 (cap tollMax) to the cost of every other non-answer card while in hand (cost0); HANDSHAKE (playable_junk) must be played before any other non-answer card (playable / why); DEAD CODE and GLITCH only fill the hand (GLITCH is exhausted at END TURN). Junk is dumped by plan steps (plans.json: dc, lk, tl, hs, gl, bn). Answers (CARDS with ans:true: RECYCLE, SWEEP, DEFRAG) exhaust junk worst-first (JUNKPRI); the implant FILTER exhausts the first junk drawn each fight (draw1).",
+ "junk": [
+  {
+   "id": "BURN",
+   "name": "BURN",
+   "cost": 0,
+   "text": "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads.",
+   "why": "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN.",
+   "lever_burnHp": "burnHp",
+   "levers": "burnHp",
+   "playable_junk": false,
+   "exhaust_rank": 0,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 0,
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "add",
+        "n": {
+         "lv": "burnHp"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DEADCODE",
+   "name": "DEAD CODE",
+   "cost": 0,
+   "text": "Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again.",
+   "lever_burnHp": null,
+   "levers": "junkDead",
+   "playable_junk": false,
+   "exhaust_rank": 4,
+   "ops": {
+    "base": []
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
+  },
+  {
+   "id": "FORM",
+   "name": "FORM",
+   "cost": 0,
+   "text": "INFORMED CONSENT fight only. Paperwork: does nothing, cannot be played. It is exhausted (gone for the fight) when you end a turn holding it. SWEEP, DEFRAG and RECYCLE turn it into value.",
+   "why": "FORM: paperwork, cannot be played. It is exhausted at END TURN. SWEEP, DEFRAG and RECYCLE clear it.",
+   "lever_burnHp": null,
+   "levers": null,
+   "playable_junk": false,
+   "exhaust_rank": -1,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.clean",
+      "then": [
+       {
+        "op": "junk_exhaust",
+        "n": 1,
+        "all": false
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE_CARD",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GLITCH",
+   "name": "GLITCH",
+   "cost": 0,
+   "text": "Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.",
+   "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and payloads.",
+   "lever_burnHp": null,
+   "levers": null,
+   "playable_junk": false,
+   "exhaust_rank": 5,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.clean",
+      "then": [
+       {
+        "op": "junk_exhaust",
+        "n": 1,
+        "all": false
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [
+    "U_BLOCK",
+    "U_PLAGUE"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE_CARD",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HANDSHAKE",
+   "name": "HANDSHAKE",
+   "cost": 1,
+   "text": "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other payload this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played.",
+   "why": "HANDSHAKE: play it (1 energy, no effect) before any other payload this turn.",
+   "lever_burnHp": null,
+   "levers": "junkHand",
+   "playable_junk": true,
+   "exhaust_rank": 2,
+   "ops": {
+    "base": [
+     {
+      "op": "play_lock",
+      "except_tag": "answer"
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST",
+    "JUNK"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LEAK",
+   "name": "LEAK",
+   "cost": 0,
+   "text": "Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor).",
+   "lever_burnHp": null,
+   "levers": "leakDmg, leakFloor, junkLeak",
+   "playable_junk": false,
+   "exhaust_rank": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.hand",
+      "then": [
+       {
+        "op": "spend_hp",
+        "sel": "ours_weakest_any",
+        "skip_sealed": true,
+        "hp_over": {
+         "lv": "leakFloor"
+        },
+        "keep": {
+         "lv": "leakFloor"
+        },
+        "max": {
+         "lv": "leakDmg"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "TOLL",
+   "name": "TOLL",
+   "cost": 0,
+   "text": "Junk. Cannot be played. While it is in your hand each of your other payloads costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "TOLL: junk, cannot be played. While it is in your hand every other payload you play costs 1 more.",
+   "lever_burnHp": null,
+   "levers": "tollMax, junkToll",
+   "playable_junk": false,
+   "exhaust_rank": 3,
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "all_but_answers",
+      "add": 1,
+      "per_copy_in_hand": true,
+      "cap_total": {
+       "lv": "tollMax"
+      }
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ],
+ "uqJunk": "$fn:TK.uqJunk"
+}

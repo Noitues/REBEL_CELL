@@ -45,7 +45,7 @@ var raid_next: Dictionary = {}:
 var interactive: bool = false:
 	set(v):
 		interactive = v
-		focus_mode = Control.FOCUS_ALL if v else Control.FOCUS_NONE
+		focus_mode = Control.FOCUS_NONE if v else Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if v else Control.CURSOR_ARROW
 		queue_redraw()
 var look: HeatGaugeLook = LOOK
@@ -58,8 +58,6 @@ func _init() -> void:
 	custom_minimum_size = gauge_size()
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 
 
 func _ready() -> void:
@@ -97,7 +95,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
-	if click or (has_focus() and event.is_action_pressed(&"ui_accept") and not event.is_echo()):
+	if click:
 		pressed.emit()
 		accept_event()
 
@@ -136,6 +134,9 @@ func banner_room_wide() -> Rect2:
 func chip_words() -> String:
 	if raid_next.is_empty():
 		return ""
+	if raid_next.has("words"):  # v1c: a v2 campaign's countdown names its cause (RaidCountdown.describe)
+		var args: Array = raid_next.get("args", [])
+		return tr(String(raid_next["words"])) % args if not args.is_empty() else tr(String(raid_next["words"]))
 	return tr(RAID_NEXT) % [int(raid_next["at"]), int(raid_next["away"])]
 
 
@@ -209,7 +210,7 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var col := band_color()
 	HudSkin.draw_terminal_panel(self, r, col, HudSkin.TERMINAL_BG)
-	if interactive and (_hot or has_focus()):
+	if interactive and _hot:
 		draw_rect(r.grow(-2.0), Color(col, look.hover_alpha))
 	var mono := HudSkin.mono()
 	var disp := Palette.display()
@@ -248,7 +249,7 @@ func _draw() -> void:
 	_draw_strip(strip, g)
 	if not raid_next.is_empty() and mpx > 0:
 		# RAID-FIX D5: the top row carries only "(24)" after "/max"; the words hang under the bar at the tick.
-		var compact := RAID_AWAY_COMPACT % int(raid_next["away"])
+		var compact := RAID_AWAY_COMPACT % int(raid_next["away"]) if int(raid_next["away"]) > 0 else ""
 		var mw2 := mono.get_string_size(max_text, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx).x
 		var cw := mono.get_string_size(compact, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx).x
 		HighContrast.draw_text(self, mono, Vector2(strip.end.x - mw2 - cw - look.pad.x * g * 0.5, look.pad.y * g + mono.get_ascent(mpx)), compact, HORIZONTAL_ALIGNMENT_LEFT, -1, mpx, Palette.HARM)

@@ -29,7 +29,7 @@ func _lies_open(p: PanelSheet) -> bool:
 
 func test_the_book_is_thrown_on_opens_turns_and_shuts() -> void:
 	var look := PanelLayer.LOOK
-	var hq := _page(HqPage.new(), &"street")
+	var hq := _page(HqPage.new(), &"run")
 	hq.arrive(0.0, look)
 	assert_true(hq.shut.visible and not hq.first.visible and not hq.rest.visible, "it comes shut")
 	assert_ne(hq.shut.position.y, NotebookKit.look.book.position.y)
@@ -37,7 +37,7 @@ func test_the_book_is_thrown_on_opens_turns_and_shuts() -> void:
 	assert_eq(hq.shut.scale, Vector2.ONE, "it lies on the right half")
 	hq.arrive(1.0, look)
 	assert_true(_lies_open(hq))
-	var crew := _page(CrewPage.new(), &"street")
+	var crew := _page(CrewPage.new(), &"run")
 	for onward: bool in [true, false]:
 		PanelSheet.turn_over(hq, crew, 0.25, onward)
 		assert_eq([crew.first.visible, crew.rest.visible], [not onward, onward], "the page below lies there already")
@@ -53,7 +53,7 @@ func test_the_book_is_thrown_on_opens_turns_and_shuts() -> void:
 
 func test_a_leaf_and_another_person_move_and_a_press_ends_it() -> void:
 	Motion.force_live = true
-	var crew := _page(CrewPage.new(), &"street") as CrewPage
+	var crew := _page(CrewPage.new(), &"run") as CrewPage
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
@@ -66,7 +66,7 @@ func test_a_leaf_and_another_person_move_and_a_press_ends_it() -> void:
 	assert_true(crew.ends(press), "and for the leaf")
 	assert_eq(crew._turning, [])
 	assert_true(_lies_open(crew))
-	var hq := _page(HqPage.new(), &"street")
+	var hq := _page(HqPage.new(), &"run")
 	for leaf: int in [HqPage.RAID, HqPage.OURS]:
 		hq.turn_to(leaf)
 		assert_eq([hq.first.scale, hq._turning[0].visible], [Vector2.ONE, false], "the cover stays")
@@ -74,16 +74,16 @@ func test_a_leaf_and_another_person_move_and_a_press_ends_it() -> void:
 
 
 func test_a_talent_has_its_place_by_its_level() -> void:
-	var core := {"name": "A", "says": "", "sign": {"of": "talent", "id": "W_DEADSHOT"}, "size": TalentWheel.CORE}
-	var major := core.merged({"size": TalentWheel.MAJOR}, true)
-	var minor := core.merged({"size": TalentWheel.MINOR}, true)
+	var core := {"name": "A", "says": "", "sign": {"of": "talent", "id": "W_DEADSHOT"}, "size": PanelTalentWheel.CORE}
+	var major := core.merged({"size": PanelTalentWheel.MAJOR}, true)
+	var minor := core.merged({"size": PanelTalentWheel.MINOR}, true)
 	for q: Array in [
 		[[], [], [[0, 0]]],
 		[[core], [[0, 0]], [[1, 0], [2, 0], [3, 0]]],
 		[[core, major, minor, minor], [[0, 0], [1, 0], [3, 0], [2, 0]], [[1, 1], [2, 1], [3, 1]]],
 		[[core, major, minor, minor, major, minor, minor, major, minor, minor], [[0, 0], [1, 0], [1, 1], [1, 2], [3, 0], [2, 0], [3, 1], [2, 1], [3, 2], [2, 2]], []],
 	]:
-		var w := TalentWheel.new(q[0], true, 100.0)
+		var w := PanelTalentWheel.new(q[0], true, 100.0)
 		assert_eq(w.filled().map(func(f: Array) -> Array: return f.slice(1)), q[1])
 		assert_eq(w.opens(), q[2], "the next level's places")
 		w.open = false

@@ -1,0 +1,257 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=16 format=3]
+
+; FX3-C glass_shatter: option A (FX1b split) per event; fade_share = the share of the split the halves are gone by
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"glass_split"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 400.0
+anchor = &"at"
+count = 28
+size_px = 2.2
+spread_px = 30.0
+cone_deg = 24.0
+color = Color(0.8, 0.95, 1.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("1_fx")
+kind = &"glow_pop"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 110.0
+anchor = &"at"
+count = 0
+size_px = 5.0
+spread_px = 24.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("2_ev")
+id = &"glass_shatter_shatter_plank"
+budget_motion = &"psa1_shatter"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 70.0
+hitstop_ms = 60.0
+impact_ms = 100.0
+settle_ms = 170.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 5.0
+shake_hz = 26.0
+shake_decay = 20.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("f2")])
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("1_fx")
+kind = &"glass_split"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 400.0
+anchor = &"at"
+count = 24
+size_px = 2.2
+spread_px = 26.0
+cone_deg = 36.0
+color = Color(0.8, 0.95, 1.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"glow_pop"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 100.0
+anchor = &"at"
+count = 0
+size_px = 5.0
+spread_px = 22.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_ev")
+id = &"glass_shatter_shatter_seal"
+budget_motion = &"psa1_shatter"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 60.0
+hitstop_ms = 60.0
+impact_ms = 100.0
+settle_ms = 180.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 4.0
+shake_hz = 26.0
+shake_decay = 22.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f4"), SubResource("f5")])
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("1_fx")
+kind = &"glass_split"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 400.0
+anchor = &"at"
+count = 32
+size_px = 2.5
+spread_px = 36.0
+cone_deg = 20.0
+color = Color(0.8, 0.95, 1.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f8"]
+script = ExtResource("1_fx")
+kind = &"glow_pop"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 120.0
+anchor = &"at"
+count = 0
+size_px = 6.0
+spread_px = 28.0
+cone_deg = 0.0
+color = Color(0.360784, 0.882353, 1.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("2_ev")
+id = &"glass_shatter_shatter_wall"
+budget_motion = &"psa1_shatter"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 70.0
+hitstop_ms = 60.0
+impact_ms = 100.0
+settle_ms = 170.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 6.0
+shake_hz = 26.0
+shake_decay = 20.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f7"), SubResource("f8")])
+
+[sub_resource type="Resource" id="f10"]
+script = ExtResource("1_fx")
+kind = &"glass_split"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 30
+size_px = 2.4
+spread_px = 34.0
+cone_deg = 30.0
+color = Color(0.8, 0.95, 1.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.36
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="f11"]
+script = ExtResource("1_fx")
+kind = &"glow_pop"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 110.0
+anchor = &"at"
+count = 0
+size_px = 5.0
+spread_px = 24.0
+cone_deg = 0.0
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.35
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("2_ev")
+id = &"glass_shatter_block_break"
+budget_motion = &"psa1_block"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 80.0
+hitstop_ms = 50.0
+impact_ms = 120.0
+settle_ms = 250.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 5.0
+shake_hz = 24.0
+shake_decay = 18.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f10"), SubResource("f11")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"glass_shatter"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e3"), SubResource("e6"), SubResource("e9"), SubResource("e12")])

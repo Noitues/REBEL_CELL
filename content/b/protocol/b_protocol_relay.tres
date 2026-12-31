@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 4
+glyph = "R"
+fire_text = "Fires for you: +2 integrity to each of your neighbors."
+protocol_name = "REPAIR"
+protocol_text = "+2 integrity to each corp neighbor."
+ops = {
+"fire": [{
+"n": 2,
+"op": "heal",
+"sel": "self_own_nb"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"cfg": "pro.relay"
+},
+"op": "heal",
+"sel": "self_corp_nb"
+}]
+}
+raid_role = "hacked junction (one free fork switch)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "BLOCK"
+}
+id = &"b_protocol_relay"
+proto_id = "RELAY"

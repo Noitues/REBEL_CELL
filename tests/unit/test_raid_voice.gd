@@ -29,13 +29,11 @@ func after_each() -> void:
 	Settings.reduce_motion = false
 
 
-## The board with this package's part, at frame `at` of recorded raid `raid`.
+## The board, which has this package's parts, at frame `at` of recorded raid `raid`.
 func _view(raid: String, at: int) -> RaidBoardView:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
 	view.size = Vector2(1280, 720)
-	view.join(RaidBoardVoice.new())
-	view.join(RaidBoardDark.new())
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
 
@@ -204,3 +202,344 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 		elif torches.is_empty() or n > torches[-1]:
 			torches.append(n)
 	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
+
+
+## How far (metres) city point `at` is from the middle of the nearest street.
+func _off_road(view: RaidBoardView, at: Vector2) -> float:
+	var least := INF
+	for i in (view.model.data["streets"] as Array).size():
+		var line := view.model.course(i)
+		for k in line.size() - 1:
+			least = minf(least, Geometry2D.get_closest_point_to_segment(at, line[k], line[k + 1]).distance_to(at))
+	return least
+
+
+func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(8)
+	var part := _voice(view)
+	var order: Array[int] = []
+	var ran := {}
+	var named_at := INF
+	var roofs := false
+	var seen := 0
+	while get_signal_emit_count(view, "played_out") == 0 and seen < 500:
+		simulate(view, 1, 0.02)
+		seen += 1
+		if view.stage.near() < 1.0 or view._goal < 1.0:
+			continue
+		for id: int in [5, 6, 7, 8, 9]:
+			var at: Vector2 = view.stage.figures._states[id]["at"]
+			assert_lt(_off_road(view, at), 2.0 if id == 6 else 9.0, "%d keeps its feet in the street" % id)
+			if part._t == INF:
+				continue
+			if part._pack.has(id) and view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
+				order.append(id)
+			var gone := part.ran(id, part._t - part.turned())
+			if part._t < part.turned():
+				assert_eq(gone, 0.0, "nobody runs before the last has turned")
+			ran[id] = gone
+		roofs = roofs or part._roofs == 1.0
+		if view.marks.named() and view.marks._word_wait <= 0.0 and named_at == INF:
+			named_at = part._t
+			assert_true(part.running(), "the name comes while they run")
+	assert_true(roofs, "the roofs beside them are lit")
+	simulate(view, 40, 0.05)
+	assert_eq(part._roofs, 0.0, "and dark on the map")
+	assert_lt(seen, 280)
+	assert_eq(order.size(), 5)
+	assert_eq(order[0], 5, "from the block backwards")
+	for id: int in ran:
+		assert_gt(float(ran[id]), 80.0, "all of them run, back where they came from")
+	assert_lt(named_at, INF)
+
+
+func test_the_step_after_takes_the_crowd_up_where_it_ran_to() -> void:
+	for raid: Array in [["stampede", 8, [5, 6, 7, 8, 9]], ["mutiny", -1, []]]:
+		var at: int = raid[1]
+		var view := _view(raid[0], maxi(0, at - 1))
+		if at < 0:
+			at = view.model.frames.find_custom(func(f: Dictionary) -> bool: return not RaidBoardMutiny.of(f).is_empty())
+			view.show_frame(at - 1)
+		if at + 1 >= view.model.frames.size() or view.model.frames[at + 1]["did"] != "step":
+			continue
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(at)
+		assert_lt(_plays(view), 9.0, "it plays to its end")
+		var was := {}
+		for u: Dictionary in view.marks.frame()["units"]:
+			if int(u["back"]) > 0 and view.stage.figures._states.has(int(u["id"])):
+				was[int(u["id"])] = view.stage.figures._states[int(u["id"])]["at"]
+		view.show_frame(at + 1)
+		simulate(view, 1, 0.03)
+		assert_gt(was.size(), 0, raid[0])
+		for id: int in was:
+			if view.stage.figures._states.has(id):
+				assert_lt((view.stage.figures._states[id]["at"] as Vector2).distance_to(was[id]), 30.0, "%s: %d is not thrown back" % [raid[0], id])
+
+
+func test_only_the_last_to_leave_stumbles_and_nobody_runs_backwards() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 60, 0.02)
+	var part := _voice(view)
+	for i in part._pack.size():
+		var was := 0.0
+		for k in 100:
+			var now := part.ran(part._pack[i], k * 0.03)
+			assert_true(now >= was - 0.01, "always on")
+			was = now
+	assert_lt(part.ran(part._pack[0], 1.05), part.ran(part._pack[1], 1.05) - 6.0, "he falls behind")
+
+
+func test_whom_they_meet_turns_at_the_touch() -> void:
+	var view := _view("stampede", 8)
+	view.show_frame(9)
+	var red := {}
+	for i in 60:
+		simulate(view, 1, 0.02)
+		for id: int in [2, 10, 11]:
+			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.enemy:
+				red[id] = i
+	assert_eq(red.keys().size(), 3, "all three set out red")
+	for id: int in red:
+		assert_between(red[id], 3, 40, "%d turns on the way, neither at once nor never" % id)
+	assert_eq(view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), 5)), view.look.orders)
+
+
+func _boomerang(view: RaidBoardView) -> RaidBoardBoomerang:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardBoomerang)[0]
+
+
+func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> void:
+	for raid: Array in [["boomerang", 8, 156, 146], ["stay", 3, 50, 49]]:
+		var view := _view(raid[0], int(raid[1]) - 1)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(raid[1])
+		var part := _boomerang(view)
+		var away := false
+		var t := 0.0
+		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+			simulate(view, 1, 0.02)
+			t += 0.02
+			if part._t == INF:
+				continue
+			if part._t < part._contact - 0.03:
+				assert_true(part.flown() == 0.0 and not part._flung, "nothing goes off before somebody steps on it")
+				for q: Dictionary in view.stage.effects._foams.values():
+					assert_lt(float(q["age"]), 0.05, "no foam yet")
+			away = away or view.stage.stickers.own.has(raid[2])
+			for p in part.curve():
+				assert_true(Rect2(Vector2.ZERO, view.size).has_point(p), "the line stays in the picture")
+				if not Rect2(Vector2.ZERO, view.size).has_point(p):
+					return
+			if view.marks.named() and view.marks._word_wait <= 0.0:
+				assert_eq(part.flown(), 1.0, "first the loop, then the name")
+		assert_lt(t, 5.0, raid[0])
+		assert_true(away, "it flew")
+		var trap: Vector2 = view.model.corners[raid[2]]
+		var from: Vector2 = view.model.corners[raid[3]]
+		for id: int in part._us:
+			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
+				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
+				assert_lt(_off_road(view, view.marks.spots()[id]), 9.0, "and in the street")
+		assert_false(view.stage.stickers.own.has(raid[2]), "and lies there again")
+		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
+
+
+func test_a_press_brings_the_boomerang_back_at_once() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.finish()
+	assert_eq(_boomerang(view).flown(), 1.0)
+	assert_false(view.stage.stickers.own.has(156))
+
+
+func test_whoever_is_held_does_not_run_on() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 110, 0.02)
+	var was: Vector2 = view.stage.figures._states[8]["at"]
+	simulate(view, 60, 0.02)
+	assert_lt((view.stage.figures._states[8]["at"] as Vector2).distance_to(was), 1.0)
+
+
+func test_in_the_dark_an_order_makes_them_panic_and_run_before_the_name() -> void:
+	var view := _view("panic", 4)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(5)
+	var voice: RaidBoardVoice = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardVoice)[0]
+	var yaws: Array[float] = []  # the truck's, while we are close
+	var most := {}
+	var ran := false
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		assert_null(view.stage.props.arrows._arrows, "no arrow shines in the dark")
+		if view.stage.near() >= 0.999 and view.stage.figures._states.has(2) and not voice._backing.is_empty():
+			yaws.append(float(view.stage.figures._states[2]["yaw"]))
+		if voice._t == INF:
+			continue
+		assert_true(voice._panics)
+		for id: int in [9, 10, 11]:
+			most[id] = maxf(most.get(id, 0.0), absf(voice.swing(id, voice._t - float(voice._hears[id]))))
+		ran = ran or (not view.marks._crept.is_empty() and view.marks._word_wait > 0.0)
+	assert_lt(t, 5.2)
+	assert_true(ran, "they are off before it has a name")
+	for id: int in [9, 10, 11]:
+		assert_gt(float(most[id]), deg_to_rad(80.0), "its torch flies about")
+		assert_eq(voice.swing(id, 10.0), 0.0, "and then it is steady")
+	assert_gt(yaws.size(), 50)
+	assert_lt((yaws.max() as float) - (yaws.min() as float), 0.1, "a truck never turns in the street")
+
+
+func test_a_blackout_that_catches_nobody_is_short_and_seen_from_above() -> void:
+	var view := _view("site_harbor", 3)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(4)
+	assert_eq(view.what().get("list", &""), &"DARK_ALONE")
+	var nearest := 0.0
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		nearest = maxf(nearest, view.stage.near())
+	assert_lt(t, 1.8)
+	assert_lt(nearest, 1.0, "never down in the empty street")
+
+
+## How bright torches make the street at world point `p`, as rb_torch (raid_board.gdshaderinc) has it, in its steps.
+func _torchlight(torches: PackedVector4Array, reach_of_one: float, p: Vector2) -> int:
+	var most := 0.0
+	for q in torches:
+		var d := Vector2(q.z, q.w)
+		if d.length_squared() < 0.25:
+			continue
+		var reach := reach_of_one * d.length_squared()
+		var o := (p - Vector2(q.x, q.y)) / reach
+		var along := o.dot(d.normalized())
+		if along < 0.03 or along > 1.0:
+			continue
+		var edge := minf(1.1, absf(o.dot(d.normalized().orthogonal())) / (0.05 + along * 0.42))
+		most = maxf(most, (1.0 if d.length_squared() < 0.9 else 1.05) * (1.0 - along) * (1.0 - edge * edge * 0.85))
+	return 4 if most > 0.84 else 3 if most > 0.68 else 2 if most > 0.4 else 1 if most > 0.14 else 0
+
+
+## It is safe to look at: the torches make no spot of the street brighter and darker again more than three times in any second. One step of their
+## light is hardly to be seen; two are a tenth of full brightness and more.
+func test_no_spot_flashes_more_than_three_times_a_second() -> void:
+	for raid: Array in [["panic", 5], ["panic", 3], ["dark", 1], ["mutiny", 8]]:
+		var view := _view(raid[0], int(raid[1]) - 1)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(raid[1])
+		var ends := {}  # spot -> how bright it was where it last began to grow brighter or darker
+		var goes := {}  # spot -> 1 brighter, -1 darker
+		var turns := {}  # spot -> when it began to do the other thing
+		var worst := 0
+		var t := 0.0
+		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+			simulate(view, 1, 1.0 / 30.0)
+			t += 1.0 / 30.0
+			if view.stage.near() < 0.999:
+				continue
+			var torches: PackedVector4Array = (view.stage._mats["street"] as ShaderMaterial).get_shader_parameter(&"torches")
+			var room := view.stage.room()
+			for x in 24:
+				for y in 14:
+					var spot := Vector2i(x, y)
+					var at := view.stage.city_point(room.position + room.size * Vector2(x + 0.5, y + 0.5) / Vector2(24.0, 14.0)) * view.look.metre
+					var now := _torchlight(torches, view.look.torch_far * view.look.metre, at)
+					var was: int = ends.get_or_add(spot, now)
+					var way: int = goes.get(spot, 0)
+					if absi(now - was) >= 2 and signi(now - was) != way:
+						goes[spot] = signi(now - was)
+						ends[spot] = now
+						var when: Array = (turns.get(spot, []) as Array).filter(func(s: float) -> bool: return t - s < 1.0)
+						when.append(t)
+						turns[spot] = when
+						worst = maxi(worst, when.size() / 2)
+					elif way != 0 and signi(now - was) == way:
+						ends[spot] = now
+		assert_gt(turns.size(), 0, "%s has torches" % raid[0])
+		assert_lte(worst, 3, "%s %d: so many flashes in its worst second" % raid)
+
+
+func _mutiny(view: RaidBoardView) -> RaidBoardMutiny:
+	return view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardMutiny)[0]
+
+
+func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
+	var view := _view("mutiny", 7)
+	view.model.frames.resize(9)  # the one after it would keep the camera down
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(8)
+	var part := _mutiny(view)
+	var raised := 0.0
+	var shone := Color.BLACK
+	var blinks := 0
+	var near_to := INF
+	var turned: Array[int] = []  # in turn
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		if part._star >= 0 and part._t == INF:
+			raised += 0.02
+		if part._t == INF:
+			continue
+		for u: Dictionary in view.marks.frame()["units"]:
+			var id := int(u["id"])
+			if int(u["back"]) > 0 and not turned.has(id) and view.marks._tint(u) == view.look.orders:
+				turned.append(id)
+		if view.marks._word_wait > 0.0:
+			assert_true(turned.all(func(id: int) -> bool: return id == 6 or part._near.has(id)), "before the name only those round the star have turned")
+		for id: int in [5, 6]:
+			if view.stage.near() >= 0.999:
+				assert_lt(_off_road(view, view.stage.figures._states[id]["at"]), 9.0, "%d stays in the street" % id)
+		var star: Color = view.stage.figures._states[6]["mat"].get_shader_parameter(&"sign_color")
+		if star != shone:
+			shone = star
+			blinks += 1
+		if view.marks.named() and view.marks._word_wait <= 0.0 and view.stage.near() >= 0.999:
+			near_to = minf(near_to, (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.stage.figures._states[6]["at"]))
+			assert_gt((view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]), 20.0, "it has run at the commander")
+			assert_gt(part._rearing(), 0.99, "which has shied back")
+			assert_eq(star, view.look.orders, "its star is yours")
+			var c := RaidBoardMutiny.of(view.marks.frame())
+			assert_eq(view.marks._met_by(c).size(), 1, "the loop is round the star and nobody else")
+	assert_lt(t, 6.1)
+	assert_eq(blinks, 4, "red, violet, red, violet")
+	assert_between(near_to, part._n(&"AIM_FROM") - 5.0, part._n(&"AIM_FROM") + 25.0, "it stops before it")
+	assert_gt(raised, 0.2, "it points on before they have their orders")
+	assert_eq(turned.slice(0, part._near.size() + 1), [5, 6] as Array[int], "the one next to it, then the star itself")
+	simulate(view, 100, 0.02)
+	for u: Dictionary in view.marks.frame()["units"]:
+		if int(u["back"]) > 0:
+			assert_eq(view.marks._tint(u), view.look.orders, "in the end all of them")
+
+
+func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
+	var view := _view("mutiny", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.finish()
+	assert_eq(_mutiny(view)._t, INF)
+	simulate(view, 40, 0.02)
+	assert_eq(_mutiny(view)._spared, 0.0, "and no window stays lit in the dark")
+	for u: Dictionary in view.marks.frame()["units"]:
+		if int(u["back"]) > 0:
+			assert_eq(view.marks._tint(u), view.look.orders)

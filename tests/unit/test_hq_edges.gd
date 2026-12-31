@@ -60,12 +60,56 @@ func test_to_their_hq() -> void:
 	var first := HqApproach.new()
 	await _play(first, _facts())
 	assert_false(first.again)
+	assert_eq(WorldPanels.place().mode, &"city", "PAUSE, HQ and CREW are within reach here too")
 	var f := _facts()
 	f.fallen.append(f.crew[0])
 	var second := HqApproach.new()
 	await _play(second, f)
 	assert_true(second.again)
 	assert_lt(second.length(), first.length() * 0.5, "the second time is short")
+
+
+func test_from_the_gate_it_goes_on_to_where_a_run_begins() -> void:
+	var e := HqApproach.new()
+	await _play(e, _facts())
+	assert_true(_world.shown().same_as(HqPose.gate().world_pose()), "it rests at the gate")
+	e.go_in()
+	await wait_process_frames(3)
+	assert_signal_emit_count(e, "rested", 2)
+	assert_true(_world.shown().same_as(_world.first_pose()), "before the first rooms: a run starts here without a jump")
+	var share := 0.0
+	while share < 0.8:  # the last bit stands in the row across, which bows out of the World's line of sight
+		e.seek(e.length() - HqEdge.LOOK.in_seconds * (1.0 - share))
+		var at := _world.camera.eye() / _world.look.metre
+		assert_false(_inside(Vector2(at.x, at.z), at.y), "share %.2f: %s" % [share, at])
+		share += 0.04
+
+
+func test_a_won_city_is_lit_to_the_shore_and_the_next_campaign_begins_dark() -> void:
+	var won := HqWon.new()
+	await _play(won, _facts())
+	for id in HqFacts.everywhere():
+		assert_eq(_world._fronts[id].w > 0.0, not id in _facts().ours, "a front runs through all that was not ours: %d" % id)
+	await _play(HqApproach.new(), _facts())
+	assert_eq(_world.core.ours(), Vector2.ZERO)
+	assert_true(HqFacts.everywhere().all(func(id: int) -> bool: return _world._fronts[id] == Vector4.ZERO), "no light of the last one is left")
+
+
+func test_the_last_room_goes_with_its_sequence() -> void:
+	var e := HqWon.new()
+	add_child(e)
+	e.setup(_world, _facts())
+	var room := e._room
+	assert_true(room.visible, "the fight was in a room")
+	assert_true(room.hall.hall.material_override.get_shader_parameter(&"night_behind"), "one looks out, there is no store")
+	e.seek(HqEdge.LOOK.leaves.y)
+	assert_eq(room.lock.state["open"], 1.0)
+	assert_eq(room.lock.state["lime"], 1.0, "the room is ours")
+	e.seek(HqEdge.LOOK.way_down.x)
+	assert_false(room.visible, "we are out of it")
+	e.free()
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(room))
 
 
 func test_won_ends_on_one_verb() -> void:

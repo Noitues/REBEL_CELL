@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Riot"
+color = "#ff7eb6"
+hp_lever = "HPR"
+hp_value = 11
+spd = 1
+br = 2
+smash = 2
+armor = 2
+air = false
+flank = false
+fast = false
+wreck = false
+rng = ""
+shield = ""
+shield_lever = ""
+shield_value = 0
+stealth = 0
+slow_n = 0
+swarm = 0
+text = "Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2."
+tell = ""
+ops = {
+"base": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "r_unit_armor"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unit_r"
+proto_id = "R"

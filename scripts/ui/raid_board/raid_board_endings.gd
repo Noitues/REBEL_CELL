@@ -12,7 +12,6 @@ const BAR_FOOT := 14.0
 ## The report's middle, in shares of the screen, before it makes room for the house.
 const PAPER_AT := Vector2(0.25, 0.52)
 const DIGIT_SEED := 900
-const RINGS := 5  # bursts of digits, from the ground up, when the HQ falls
 
 var houses: Dictionary = {}  # target -> RaidBoardHouse
 var spoils: RaidBoardSpoils
@@ -26,11 +25,16 @@ var _late := 0.0  # what the person's end takes before the rest begins
 var _thrown := 0  # bursts of digits so far from the HQ
 var _person_gone := false
 var _told := false
+var _told_live := false  # it was played, not just shown
 var _dealt := false
 var _fresh := false  # stickers are to be dealt once the camera is over the map
 var _chosen := -1
 var _wax: PencilSet
 var _over: Control
+var _runners: Array[Dictionary] = []  # who comes round the corner when all has burned: {id, from: so far off its place}
+var _told_fallen: Dictionary = {}  # target -> it fell while the raid goes on, and that has been told
+var _falling: Array[int] = []
+var _falls := INF  # seconds since that is told
 
 
 func _enter_tree() -> void:
@@ -46,6 +50,9 @@ func opening(model: RaidBoardModel) -> void:
 	_age = INF
 	_told = false
 	_result = {}
+	_told_fallen.clear()
+	_falling.clear()
+	_falls = INF
 	_join_layers()
 	_over.hide()
 	spoils.clear()
@@ -142,7 +149,7 @@ func enter(phase: StringName, frame: Dictionary, jump: bool) -> void:
 func _stand(frame: Dictionary, door: bool) -> void:
 	for i: int in houses:
 		var house: RaidBoardHouse = houses[i]
-		var fell: bool = i < (frame["fell"] as Array).size() and int(frame["fell"][i]) > 0
+		var fell := _told_fallen.has(i)
 		house.hear(&"gone", 0.0)
 		house.set_sign(true)
 		house.end_dark(door)  # no BLACKOUT hides how it ends
@@ -202,9 +209,40 @@ func ending_seconds(frame: Dictionary) -> float:
 ## Sets what is told with `result`; returns how long it takes until the report.
 func _begin(result: Dictionary) -> float:
 	_result = result
+	_pick_runners(view._frame["units"])
 	_how = how(result, houses[_target])
 	_late = LOOK.person_takes if result["stayed"] else 0.0
-	return _late + [LOOK.found_report, LOOK.hq_report, LOOK.hq_over, LOOK.burned_report, LOOK.held_report][_how]
+	return _late + [LOOK.found_report, LOOK.hq_report, LOOK.hq_over, LOOK.late_report if _too_late() and not _runners.is_empty() else LOOK.burned_report, LOOK.held_report][_how]
+
+
+## Whether all burned while they were still on their way: then nobody stands at the fire yet.
+func _too_late() -> bool:
+	return not _result.is_empty() and _result.get("late", false) and _result["clean"] and not _result.get("holds", false) and not _result["stayed"]
+
+
+## Those who come round the corner to watch: the first few who have come by a street of the raid.
+func _pick_runners(units: Array) -> void:
+	_runners.clear()
+	for u: Dictionary in units:
+		if u["out"] or int(u["corner"]) < 0 or int(u["came"]) < 0 or int(u["came"]) == int(u["corner"]) or _runners.size() >= LOOK.late_seen:
+			continue
+		_runners.append({"id": int(u["id"]), "from": (view.model.corners[int(u["came"])] - view.model.corners[int(u["corner"])]).limit_length(LOOK.late_from)})
+
+
+func stands(units: Dictionary, _delta: float) -> void:
+	if not houses.has(_target) or not view.phase in [DOOR, ENDING, REPORT, GAIN] or not _too_late() or view._frame["phase"] == "stay":
+		return
+	var comes := {}
+	for i in _runners.size():
+		var id := int(_runners[i]["id"])
+		if units.has(id) and view.phase != DOOR and (_age == INF or _age >= LOOK.late_comes + i * LOOK.late_next):
+			comes[id] = units[id]
+			var run := _part(LOOK.late_comes + i * LOOK.late_next, LOOK.late_runs)
+			var from: Vector2 = _runners[i]["from"]
+			units[id]["at"] = (units[id]["at"] as Vector2) + from * (1.0 - run) * (1.0 - run)
+			units[id]["look"] = -from.normalized()
+	units.clear()
+	units.merge(comes)
 
 
 func _end(frame: Dictionary, jump: bool) -> void:
@@ -212,6 +250,7 @@ func _end(frame: Dictionary, jump: bool) -> void:
 		return
 	_begin(frame["result"])
 	_told = false
+	_told_live = not jump and not Settings.reduce_motion
 	_thrown = 0
 	_person_gone = false
 	(houses[_target] as RaidBoardHouse).end_dark(true)
@@ -224,12 +263,14 @@ func _end(frame: Dictionary, jump: bool) -> void:
 
 ## MotionSkip: true while it is shown how it ended.
 func motion_running() -> bool:
-	return view != null and view.phase == ENDING and _age != INF
+	return view != null and (view.phase == ENDING and _age != INF or view.leaving())
 
 
 ## MotionSkip: all of it has happened, and their report lies there.
 func complete_motion() -> void:
-	if motion_running():
+	if view.leaving():
+		view.leave_now()
+	elif motion_running():
 		_age = INF
 		_show()
 		view.tell_now()
@@ -241,12 +282,99 @@ func _input(event: InputEvent) -> void:
 
 
 func advance(delta: float) -> void:
+	_tell_fallen(delta)
 	if view.phase == ENDING and _age != INF:
 		_age += delta
 		_show()
 	if view.stage.near() > 0.5 and houses.has(_target):
 		(houses[_target] as RaidBoardHouse).shine_on(view.stage.figures)
 	_mark()
+
+
+# --- a place falls, and the last raid goes on -----------------------------------------------
+
+func shows(_before: Dictionary, now: Dictionary, jump: bool) -> void:
+	_falling.clear()
+	_falls = INF
+	var fell: Array = now["fell"]
+	var asked := int((now["ask"] as Dictionary).get("target", -1))  # the one at the door is asked first
+	for i: int in houses:
+		var down := i < fell.size() and int(fell[i]) > 0
+		if not down:
+			_told_fallen.erase(i)
+		elif jump or Settings.reduce_motion:
+			if i != asked:
+				_told_fallen[i] = true
+		elif not _told_fallen.has(i) and i != asked and now["phase"] == "run":
+			_falling.append(i)
+			_falls = 0.0
+		elif now["phase"] != "run" and i != asked:
+			_told_fallen[i] = true
+		view.marks.houses[i]["wait"] = down and not _told_fallen.has(i)
+		if i < view.stamps.size():
+			view.stamps[i].share = 1.0 if _told_fallen.has(i) else 0.0
+
+
+func finishes() -> void:
+	if _falls != INF:
+		_falls = LOOK.fell_over
+		_tell_fallen(0.0)
+
+
+## Their cross on the map, then their stamp on the order: one after the other, once the camera is over the map and they are there.
+func _tell_fallen(delta: float) -> void:
+	if _falls == INF or _falls < LOOK.fell_over and (view._in > 0.0 or view.marks._walked < 1.0):
+		return
+	_falls += delta
+	for i in _falling:
+		if _falls >= LOOK.fell_cross and not _told_fallen.has(i):
+			_told_fallen[i] = true
+			view.marks.houses[i]["wait"] = false
+			view.marks.lay_again()
+			(houses[i] as RaidBoardHouse).light(RaidBoardHouse.Light.COLD)
+		if i < view.stamps.size():
+			view.stamps[i].share = clampf((_falls - LOOK.fell_stamp) / LOOK.fell_lands, 0.0, 1.0)
+	if _falls >= LOOK.fell_over:
+		_falls = INF
+
+
+# --- the board is left ----------------------------------------------------------------------
+
+func leaves_board() -> void:
+	spoils.clear()
+	_age = INF
+
+
+## At the house the mark is as large as the house.
+func hands_over(record: RaidOverRecord) -> void:
+	if view._goal <= 0.0 or not houses.has(_target) or record.marks.is_empty():
+		return
+	var q: Dictionary = record.marks.back()
+	if q["kind"] == RaidOverRecord.Mark.NONE:
+		return
+	var on := _on_screen(houses[_target])
+	q["half"] = _half(on, q["kind"] == RaidOverRecord.Mark.LOOP) * 720.0 / view.size.y
+	q["under"] = view.stage.city_point(on.get_center())
+
+
+## Half the size of the mark on a house that takes `on` of the screen.
+func _half(on: Rect2, ours: bool) -> Vector2:
+	return Vector2(maxf(on.size.x * 0.6, on.size.y * 0.5), on.size.y * LOOK.end_loop) if ours else Vector2.ONE * on.size.y * LOOK.end_cross
+
+
+## Their crosses and our loop at the size they have on the map: they stay when all else goes.
+func _mark_map() -> void:
+	_wax.begin()
+	for q in RaidOverRecord.of(view.model, {}).marks:
+		var i := (view.model.data["targets"] as Array).find_custom(func(g: Dictionary) -> bool: return g["name"] == q["name"])
+		var at := view.stage.pixel((_lots[i] as RaidBoardLot).middle() if _lots.has(i) else view.model.target_at(i))
+		var ours: bool = q["kind"] == RaidOverRecord.Mark.LOOP
+		var half := view.marks.mark_size(ours)
+		if ours:
+			_wax.circle("back", at, half, GreasePencilMark.Ink.PLAN, 4, 1.0, true)
+		elif q["kind"] == RaidOverRecord.Mark.CROSS:
+			_wax.cross("lost%d" % i, Rect2(at - half, half * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1, 1.0)
+	_wax.end()
 
 
 ## How much (0 to 1) of what starts `from` seconds in and `takes` so long is done.
@@ -279,14 +407,13 @@ func _show() -> void:
 			house.turn(was, RaidBoardHouse.Light.COLD, house.floor_share(float(_result["share"]) / 100.0) * _part(_late + LOOK.hq_turn, LOOK.hq_takes))
 		How.HQ_FELL:
 			var dark := _part(_late + LOOK.hq_out, 0.1) >= 1.0
-			var falls := _part(_late + LOOK.hq_falls, LOOK.hq_falling)
+			var falls := _part(_late + LOOK.hq_falls, LOOK.hq_falling)  # all that was in it leaves; its walls stay, black
 			house.set_sign(not dark)
 			if dark:
 				house.light(RaidBoardHouse.Light.OFF)
 			else:
 				house.turn(was, RaidBoardHouse.Light.COLD, _part(_late + LOOK.hq_turn, LOOK.hq_takes))
 			if hq_gone(_result):
-				house.hear(&"gone", falls)
 				_throw_house(house, falls)
 		How.BURNED:
 			var burns := _part(_late + LOOK.burned_blow, LOOK.burned_takes)
@@ -314,10 +441,10 @@ func _throw_person() -> void:
 func _throw_house(house: RaidBoardHouse, share: float) -> void:
 	if share <= 0.0 or _age == INF or Settings.reduce_effects:
 		return
-	while _thrown < RINGS and share >= float(_thrown) / RINGS:
-		var up := house.size.y * (float(_thrown) + 0.5) / RINGS
+	while _thrown < LOOK.hq_rings and share >= float(_thrown) / LOOK.hq_rings:
+		var up := house.size.y * (float(_thrown) + 0.5) / LOOK.hq_rings
 		var r := house.size.x * 0.5 * view.look.metre
-		_burst(house.global_transform * Vector3(0, up, 0), r, LOOK.hq_sign if _thrown % 2 == 1 else Palette.STICKER_DIE_CUT, _thrown, r, r * 2.5)
+		_burst(house.global_transform * Vector3(0, up, 0), r, LOOK.hq_sign if _thrown % 2 == 1 else Palette.STICKER_DIE_CUT, _thrown, r * LOOK.hq_digit, r * 3.0)
 		_thrown += 1
 
 
@@ -332,19 +459,23 @@ func size_k() -> float:
 
 ## Their cross or our loop on the house, once it is time; it stays through the report and the pick.
 func _mark() -> void:
+	if view._leaving >= 0.0 and view._goal <= 0.0:
+		_over.visible = view._in <= 0.0
+		if _over.visible:
+			_mark_map()
+		return
 	if _over == null or not _over.visible or not houses.has(_target) or _result.is_empty():
 		return
 	var on := _on_screen(houses[_target])
-	var high := on.size.y
 	_wax.begin()
 	match _how:
 		How.FOUND:
 			if _part(_late + LOOK.found_cross, 0.01) >= 1.0:
-				var half := Vector2.ONE * high * LOOK.end_cross
+				var half := _half(on, false)
 				_wax.cross("lost", Rect2(on.get_center() - half, half * 2.0), GreasePencilMark.Ink.THREAT, 0.0, 1)
 		How.BURNED, How.HELD:
-			if _part(_late + (LOOK.burned_loop if _how == How.BURNED else LOOK.held_loop), 0.01) >= 1.0:
-				_wax.circle("ours", on.get_center(), Vector2(maxf(on.size.x * 0.6, high * 0.5), high * LOOK.end_loop), GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
+			if _part(_late + ((LOOK.late_loop if _too_late() and not _runners.is_empty() else LOOK.burned_loop) if _how == How.BURNED else LOOK.held_loop), 0.01) >= 1.0:
+				_wax.circle("ours", on.get_center(), _half(on, true), GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
 	_wax.end()
 
 
@@ -367,6 +498,9 @@ func _report(jump: bool) -> void:
 	_mark()
 	_told = jump or Settings.reduce_motion or hq_gone(_result)
 	if hq_gone(_result):
+		if _how == How.HQ_FELL and _told_live:  # the campaign's end goes on from this picture
+			_told = false
+			_go_on.call_deferred()
 		return
 	var r := view.report
 	var names: Array = (view.model.data["targets"] as Array).map(func(g: Dictionary) -> String: return g["name"])

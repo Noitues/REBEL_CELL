@@ -1,0 +1,271 @@
+{
+ "id": "BLAST",
+ "family": "UNIQUE",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/BLAST/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/BLAST/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/BLAST/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/BLAST/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 19,
+   "file": "refs/vector/cards/BLAST/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/BLAST/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/BLAST/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/BLAST/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "icons",
+   "leaves": 19
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@PSWORD",
+     "/",
+     "@RANGECARD"
+    ],
+    "x": 0,
+    "y": -46.75,
+    "s": 62
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "PSWORD",
+    "x": -47.42999999999999,
+    "y": -46.75,
+    "s": 62
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "RANGECARD",
+    "x": 47.43000000000001,
+    "y": -46.75,
+    "s": 62
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "#MAX 3"
+    ],
+    "x": 0,
+    "y": 30.75,
+    "s": 62
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "word",
+   "args": {
+    "text": "MAX 3",
+    "x": 0,
+    "y": 30.75,
+    "fs": 37.199999999999996
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "BLAST",
+    "fs": 52,
+    "col": "#ffd21f",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    224.9472
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-0.0,-135.1 L18.4,-78.5 L58.5,-115.5 L53.3,-64.2 L92.6,-67.9 L73.5,-31.9 L104.0,-16.6 L66.5,4.1 L122.5,42.4 L61.5,38.5 L68.5,73.3 L32.3,57.5 L26.5,103.4 L-0.0,72.2 L-25.2,98.4 L-33.4,59.6 L-67.7,72.4 L-61.1,38.2 L-107.5,36.8 L-78.5,5.5 L-113.6,-17.8 L-60.2,-26.8 L-102.2,-74.5 L-42.0,-51.4 L-53.1,-105.2 L-15.7,-67.8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M29.8,-80.5 L26.8,-36.8 L63.7,-45.0 L43.3,-15.4 L75.9,0.3 L39.9,11.5 L54.1,40.2 L26.2,36.7 L17.8,63.5 L-2.7,43.7 L-23.3,55.9 L-24.4,25.9 L-66.2,38.6 L-36.9,5.7 L-80.4,-8.6 L-46.9,-22.3 L-51.7,-46.2 L-24.2,-41.7 L-19.5,-77.9 L2.5,-47.7Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/BLAST.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

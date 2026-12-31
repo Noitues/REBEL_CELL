@@ -1,0 +1,367 @@
+# Power Growth Audit v2 notes: one line per object, read by scripts/audit_v2_build.py.
+# id | role | gap ("-" = none) | proposal (first word = pattern) | extra builds (optional, comma list)
+# role: SETUP (makes a state or position), PAYOFF (reads one), ENGINE (both), SCALER (grows with a count),
+#   FINISHER, ANSWER (beats a counter or corp attack), UTILITY, CORE (signature), SIG+ / OP+ / START / BENCH / ECON (talents), STRATEGY (doctrines)
+# patterns (designer A5, 2026-12-01): KEEP, ENHANCE, EXTEND, CHANGE, ADD TAG, BRIDGE (change how two tags interact), CUT, DATA (tag or mapping fix, no play change)
+
+## CARDS: GUARD (BLOCK build, FIXER)
+ABLATIVE | SETUP | PLATING has no reader | KEEP; gains a reader through FIREBREAK |
+AEGIS | PAYOFF | - | KEEP |
+BARBED | SETUP | THORNS has no reader | KEEP; gains a reader through COUNTERMEASURE |
+BARRICADE | SETUP | - | KEEP |
+BASTION | FINISHER | - | KEEP |
+BREAKWATER | ENGINE | SEALED has no reader | KEEP; it and SANCTUARY are the player's own quarantine, the answer to AUTOCLAVE (ruling B2) |
+BULKHEAD | SETUP | WALL has no reader | KEEP |
+BULWARK | UTILITY | - | KEEP |
+COUNTERMEASURE | PAYOFF | - | EXTEND: "+1 per THORNS stack on you", so THORNS (BARBED, MIRRORPLATE, THORNCOAT) has a payoff |
+DEBUG | ANSWER | - | KEEP |
+FIELDREPAIR | ANSWER | same verb as FORTIFY / PATCH / SANDBAG (+integrity) | KEEP as the small DEBUG |
+FIREBREAK | SETUP | 1 of 6 plain "+integrity" cards | BRIDGE: "+2 integrity to each of your segments touching a corp segment; each one with PLATING also deals 1 per PLATING stack to that neighbor" (PLATING gets a payoff) |
+FORTIFY | SETUP | - | KEEP (starter) |
+GUARD | SETUP | - | KEEP |
+IRONCURTAIN | SETUP | - | KEEP |
+LEECH | UTILITY | - | KEEP |
+MIRRORPLATE | SETUP | THORNS / SHROUD have no reader | KEEP; COUNTERMEASURE reads its THORNS |
+PATCH | SETUP | - | KEEP |
+SANCTUARY | ANSWER | SEALED has no reader | KEEP; name it on the AUTOCLAVE counter sheet (quarantine your own) |
+SANDBAG | SETUP | - | KEEP |
+SPILLWAY | FINISHER | - | KEEP |
+## CARDS: JAM (DISABLE build, HACKER)
+BLACKOUT | ANSWER | - | KEEP |
+CORDON | SETUP | WALL has no reader | KEEP (counts as a disable card, ruling B5) |
+DEADLOCK | PAYOFF | STUN read by name list, not by state | DATA: read "switched off" as the states SCRAMBLED / STUN / JAMMED so the census counts it |
+DISARM | SETUP | - | KEEP |
+FACTORYRESET | ANSWER | - | KEEP |
+FLATLINE | SETUP | - | KEEP |
+HIJACK | PAYOFF | in JAM but reads EXPOSED (a CORRODE state) | CHANGE: "Take a corp segment [NEXT] with 7 or less integrity whose protocol is switched off this END TURN" (third JAM payoff; JAM makers 13 : payoffs 2 today) |
+JAM | SETUP | - | KEEP |
+LOCKDOWN | SETUP | - | KEEP |
+SCRAMBLE | SETUP | - | KEEP |
+SHOCK | SETUP | STUN read only by DEADLOCK's name list | KEEP; DEADLOCK DATA fix covers it |
+SHRED | ENGINE | WEAKENED is made by 6 objects and read by none | EXTEND: "+2 damage if it is already WEAKENED", the first WEAKENED payoff |
+SIGNALLOSS | SETUP | - | KEEP |
+SOFTSPOT | PAYOFF | - | KEEP |
+SPOOF | SETUP | SCRAMBLE at 0 with EXHAUST | KEEP (cost curve) |
+STALL | SETUP | - | KEEP |
+WEAKEN | SETUP | WEAKENED has no reader | KEEP; reader through SHRED |
+## CARDS: CORRODE (VIRUS build, SAPPER)
+ACIDRAIN | ENGINE | - | KEEP (bridge: reads EXPOSED) |
+CASCADE | SCALER | - | KEEP |
+CONTAGION | PAYOFF | - | KEEP |
+DISSOLVE | PAYOFF | - | KEEP |
+INCUBATE | SETUP | - | KEEP |
+NECROSIS | PAYOFF | - | KEEP |
+OUTBREAK | SETUP | - | KEEP |
+PANDEMIC | SCALER | - | KEEP |
+PAYLOAD | PAYOFF | - | KEEP |
+ROOTKIT | SETUP | a rare with a common's effect (1 virus everywhere) | BRIDGE: make it a POWER: "at every END TURN the corp segment with the most virus gives 1 to each corp neighbor" (CORRODE x RIG; one unique rule, not a bigger number) |
+ROT | SETUP | - | KEEP |
+SPORE | ENGINE | - | KEEP |
+TOXIN | SCALER | - | KEEP |
+VIRUS | SETUP | - | KEEP |
+WORM | SETUP | - | KEEP |
+## CARDS: BLAST (SPLASH build, SAPPER)
+BARRAGE | SETUP | - | KEEP |
+EXPOSE | SETUP | EXPOSED is mapped to CORRODE, so BLAST shows almost no readers | DATA: EXPOSED is a bridge state of BLAST and CORRODE (count readers for both) |
+FALLOUT | PAYOFF | - | KEEP |
+FEINT | SETUP | - | KEEP |
+FIRESTORM | FINISHER | - | KEEP |
+OPENWIDE | SETUP | - | KEEP |
+OVERLOAD | UTILITY | area cards are found by a name list (TAG_READS item 5) | DATA: add the keyword AREA to every area payload (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL, DOMINO, BROADCAST, GUNLINE) |
+SCATTER | SETUP | - | KEEP |
+SHOCKWAVE | PAYOFF | - | KEEP |
+SHRAPNEL | UTILITY | - | KEEP |
+## CARDS: HUNT (MARK build, HACKER)
+AUDIT | PAYOFF | - | KEEP (the one card that sums every status: a good cross-family reader) |
+COLLECTOR | PAYOFF | - | KEEP |
+DEATHWARRANT | PAYOFF | - | KEEP |
+DEEPSCAN | SETUP | - | KEEP |
+DETONATE | PAYOFF | - | KEEP |
+DOSSIER | SETUP | - | KEEP |
+EXECUTE | PAYOFF | - | KEEP |
+EXPLOIT | PAYOFF | - | KEEP |
+FALSEFLAG | ENGINE | - | KEEP |
+HUNTER | ENGINE | - | KEEP |
+KILLLIST | FINISHER | - | KEEP |
+PROFILE | SETUP | - | KEEP |
+SPLICE | UTILITY | - | KEEP |
+SPOTLIGHT | ENGINE | - | KEEP |
+TAG | SETUP | - | KEEP |
+TETHERLINE | SETUP | - | KEEP |
+## CARDS: FUSE (DELAY build, SAPPER)
+ACIDCHARGE | PAYOFF | "carries one of your charges" not mapped to IF_CHARGED (CHARGED counts as an orphan state) | DATA: map it to IF_CHARGED |
+CLUSTER | SETUP | no card scales with the number of charges | EXTEND: "each goes off for 3, +1 for every other charge on the wheel" (PER_COUNT charges; the first charge-count payoff) |
+DEADLINE | PAYOFF | - | KEEP |
+RUSTBOMB | SETUP | in FUSE but places no charge (it is a CORRODE maker) | BRIDGE: "DELAYED: in 2 END TURNs CORRODE 3 on it and on its corp neighbors" (a real charge that pays out in CORRODE) |
+SHORTFUSE | SCALER | - | KEEP |
+SLOWBURN | SETUP | - | KEEP |
+TIMEBOMB | SETUP | - | KEEP |
+TIMELOCK | SETUP | - | KEEP |
+TRIPWIRE | ENGINE | - | KEEP (bridge: reads EXPOSED) |
+## CARDS: STEER (POINTER build, GUNNER)
+ANCHOR | PAYOFF | - | KEEP |
+CALIBRATE | ENGINE | - | KEEP |
+CROSSHAIR | PAYOFF | - | KEEP |
+NUDGE | SETUP | - | KEEP (starter) |
+ORBITAL | PAYOFF | "a pointer will land on it" is not counted as a STEER read (STEER shows 1 reader) | DATA: count IF_POINTER_WILL_LAND as a STEER reader (fixes the census for 7 cards) |
+PINCER | PAYOFF | in the POINTER build but reads no pointer (it reads "both neighbors yours") | CHANGE: "+3 more if both its neighbors are yours or a pointer will land on it" |
+PINPOINT | PAYOFF | - | KEEP |
+REVERSE | SETUP | - | KEEP |
+SHOVE | SETUP | - | KEEP |
+SIGHTLINE | PAYOFF | - | KEEP |
+TRIANGULATE | PAYOFF | - | KEEP |
+LASERSIGHT | SETUP | in STEER but makes FOCUS (SURGE's state) | DATA: family SURGE (it stays in the POINTER deck list) |
+## CARDS: FLOW (ENERGY build, FIXER)
+BATTERY | SETUP | FLOW has 11 makers and 2 payoffs (DISCHARGE, SURGE) | BRIDGE: "+1 energy next turn, +1 more if you end this turn with 2 or more energy unspent" (reads leftover energy, like CAPACITOR / LEDGERCHIP / OVERCHARGE) |
+BUFFER | SETUP | - | CHANGE: "+1 energy. At END TURN, SHROUD 1 per unspent energy (at most 3)" (FLOW x GUARD: unspent energy becomes protection) |
+DISCHARGE | FINISHER | - | KEEP |
+DYNAMO | SETUP | - | KEEP |
+FLYWHEEL | SCALER | - | KEEP (bridge: hand size) |
+GRIDTIE | SCALER | - | KEEP (bridge: segments owned) |
+OVERDRIVE | SETUP | - | KEEP |
+REACTOR | SETUP | - | KEEP |
+SALVAGE | SCALER | - | KEEP (bridge: takes) |
+SIPHON | SCALER | - | KEEP (reads segment type) |
+SURGE | FINISHER | - | KEEP |
+## CARDS: INTEL (DRAW build, HACKER)
+ARCHIVE | SCALER | - | KEEP |
+BOOTSTRAP | SETUP | - | KEEP |
+BROADCAST | PAYOFF | - | KEEP |
+DATASPIKE | PAYOFF | - | KEEP |
+DEFRAG | ANSWER | in no reference build | KEEP: answers need a counter, not a build (rule for the census) |
+HOTBOOT | SETUP | - | KEEP |
+MINDMELD | SETUP | - | KEEP |
+PROBE | SETUP | - | KEEP |
+RECURSION | UTILITY | - | KEEP |
+RECYCLE | ANSWER | - | KEEP |
+SKIM | SETUP | - | KEEP |
+SWEEP | ANSWER | in no reference build | KEEP: answers need a counter, not a build |
+## CARDS: SURGE (FIRE build, GUNNER)
+BURST | SETUP | - | KEEP |
+CALIBRATION | SETUP | FOCUS + PLATING for the fight: the opening-bonus shape | KEEP (a card you choose to spend a turn on, not a free start) |
+COVERFIRE | ENGINE | - | KEEP |
+CROSSFIRE | SETUP | - | KEEP |
+FOCUSEDFIRE | PAYOFF | - | KEEP |
+GUNLINE | PAYOFF | - | KEEP |
+HARDPOINT | SETUP | - | KEEP |
+KILLZONE | SCALER | PILOTLIGHT implant does exactly this | KEEP; change PILOTLIGHT |
+LOCKON | SETUP | - | KEEP |
+OVERCLOCK | SETUP | - | KEEP |
+REDLINE | SETUP | - | KEEP |
+SALVO | PAYOFF | - | KEEP |
+SUPPRESSION | FINISHER | - | KEEP |
+## CARDS: MOMENTUM (CHAIN build, GUNNER)
+BREACH | SETUP | - | KEEP (starter) |
+DAISY | ENGINE | - | KEEP |
+DOMINO | PAYOFF | - | KEEP |
+FOLLOWUP | PAYOFF | - | KEEP |
+FRACTURE | SETUP | - | KEEP |
+MOMENTUM | ENGINE | - | KEEP |
+OPPORTUNIST | PAYOFF | - | KEEP |
+RAMPAGE | FINISHER | - | KEEP |
+RICOCHET | PAYOFF | - | KEEP |
+SLEDGE | UTILITY | - | KEEP (bridge: reads EXPOSED) |
+SNOWBALL | PAYOFF | - | KEEP |
+WARPATH | PAYOFF | - | KEEP |
+## CARDS: RIG (POWER build, FIXER)
+CATALYST | PAYOFF | "POWERs in play" is not counted as a RIG read (RIG shows 2 readers) | DATA: count PER_COUNT(powers in play) as a RIG reader (CATALYST, CONVERGENCE, FEEDBACK, OVERWATCH, OVERSEER implant) |
+CONVERGENCE | PAYOFF | the build's only listed payoff, capped at +1 | ENHANCE: raise the cap from 1 to 3 (shape only; the number waits for tuning, ruling B6) |
+FEEDBACK | PAYOFF | - | KEEP |
+FOOTHOLD | ENGINE | - | KEEP (bridge: takes) |
+FUSION | SETUP | - | KEEP |
+METRONOME | SETUP | same rule as the ZERODAY implant (first payload each turn costs 1 less) | CHANGE: "the first payload each turn of a family you have not played this fight costs 1 less" (rewards a mixed deck, a reader of families) |
+OVERFLOW | SETUP | - | KEEP |
+OVERWATCH | PAYOFF | - | KEEP |
+SLIPSTREAM | ENGINE | - | KEEP (bridge: takes) |
+SYSCALL | UTILITY | - | KEEP |
+TEMPOENGINE | PAYOFF | - | KEEP |
+TWIN | PAYOFF | reads BREACH by name (a starter card) | CHANGE: "your first MOMENTUM payload each turn hits 2 times" (tag read; BREACH still qualifies) |
+
+## UNIQUES (one per build; each has a cost)
+U_BLOCK | SCALER | - | KEEP | BLOCK
+U_CHAIN | SCALER | - | KEEP | CHAIN
+U_DEAD | PAYOFF | - | KEEP | SPLASH
+U_DISABLE | PAYOFF | - | KEEP | DISABLE
+U_DOUBLE | SCALER | - | KEEP | DELAY
+U_ECHO | SCALER | - | KEEP | POWER
+U_ENERGY | SETUP | - | KEEP | ENERGY
+U_FIRE | SCALER | - | KEEP | FIRE
+U_KEY | PAYOFF | no family; reads SPLICE by name | DATA: family HUNT; CHANGE: "your take payloads (SPLICE, HUNTER, HIJACK) take a segment of any integrity" | MARK
+U_MARK | SCALER | - | KEEP | MARK
+U_PLAGUE | BRIDGE | - | KEEP (CORRODE x SURGE: virus ticks count as hits) | VIRUS
+U_PTR | PAYOFF | - | KEEP | POINTER
+U_SPLASH | BRIDGE | - | KEEP (BLAST x CORRODE) | SPLASH
+U_TWICE | SCALER | - | KEEP | DRAW
+
+## IMPLANTS (netrun only; one carrier; "single unique triggers", ruling 2A)
+ACIDTIP | ENGINE | - | KEEP |
+ANTIBODY | ANSWER | - | KEEP |
+AUTODOC | ANSWER | - | KEEP |
+AUTOLOADER | SCALER | - | KEEP |
+BACKDOOR | UTILITY | reads 5 cards by name | CHANGE: "your [NEXT] payloads can also target any corp segment with virus" (tag read) |
+BLASTDOORS | SCALER | - | KEEP |
+BUFFERED | SCALER | - | KEEP |
+CAPACITOR | ENGINE | - | KEEP (leftover energy; partner of BATTERY / BUFFER changes) |
+CHAINRX | SCALER | - | KEEP |
+CLUSTERPACK | ENGINE | "area payload" read by name list | DATA: read the AREA keyword |
+CORTEX | START | opening bonus: FOCUS 1 at fight start (pattern rejected, ruling A1) | CHANGE: "the first time in a fight one of your segments fires twice in one turn, FOCUS 1" (a trigger the FIRE deck earns) |
+DEADMAN | ENGINE | - | KEEP |
+DEEPWELL | START | opening bonus: +1 energy on turn 1 (same as minor W_TRIGGER) | CHANGE (netrun rule): "when you skip a payload reward, your next fight starts with +2 energy" (a street choice) |
+DEMOLITIONS | SCALER | - | KEEP |
+DOSSIERCHIP | START | opening bonus: 2 segments start MARKED | BRIDGE: "the first corp segment a pointer lands on in each fight is MARKED" (STEER x HUNT) |
+EMITTER | START | opening bonus: SHROUD 2 at fight start | CHANGE: "when the corp takes one of your segments, SHROUD 1" (a trigger, not a start) |
+ETCHING | SCALER | in FUSE but reads CORRODE | DATA: family CORRODE |
+FAILSAFE | ANSWER | - | KEEP |
+FILTER | ANSWER | - | KEEP |
+FUSEWIRE | SCALER | - | KEEP |
+GHOSTPTR | SETUP | - | KEEP |
+GYROSTAB | PAYOFF | reads NUDGE by name | CHANGE: "a payload that moves the spin draws 1 (once a turn)" (NUDGE, CALIBRATE, SHOVE, REVERSE) |
+HAIRTRIGGER | START | opening bonus, but with a cost (TRACED) | KEEP (the cost makes it a choice) |
+HEATSINK | ANSWER | - | KEEP |
+HOLLOWPOINT | PAYOFF | - | KEEP |
+HOTSTREAK | PAYOFF | - | KEEP |
+IRONHIDE | START | opening bonus, but with a cost (hand -1) | KEEP (the cost makes it a choice) |
+LEDGERCHIP | ENGINE | - | KEEP |
+LENS | SCALER | - | KEEP (an EXTEND-a-tag implant: the model for the rest) |
+LIVEWIRE | ENGINE | - | KEEP |
+LONGNUDGE | SCALER | reads NUDGE by name | CHANGE: "payloads that move the spin move it 1 more" |
+MARKSMAN | PAYOFF | - | KEEP |
+MOMCELL | SCALER | - | KEEP |
+NEURAL | UTILITY | - | KEEP |
+OVERCHARGE | ENGINE | - | KEEP |
+OVERSEER | PAYOFF | shares its name with the FIXER signature OVERSEER | DATA: rename the implant (for example FOREMAN CHIP) so the two never meet on one screen |
+OVERVOLT | SETUP | - | KEEP |
+PARALLAX | PAYOFF | - | KEEP |
+PILOTLIGHT | SETUP | the same rule as the rare card KILLZONE | CHANGE: "the first TURRET or NODE you take in each fight fires at every END TURN" (one segment, earned by a take) |
+PLAGUE | SCALER | - | KEEP |
+PLATED | START | opening bonus: PLATING 1 at fight start (same as minor W_RIG) | CHANGE (bench): "when a bench assist is used, PLATING 1" (the carrier's assists feed the BLOCK deck) |
+POWERCELL | SCALER | - | KEEP |
+PRIMED | PAYOFF | - | KEEP |
+PYRE | SCALER | - | KEEP |
+REGULATOR | UTILITY | - | KEEP |
+ROOTACCESS | PAYOFF | reads 5 cards by name | CHANGE: "a JAM payload draws 1 (once a turn)" |
+SHAPED | SCALER | reads 8 cards by name | DATA: read the AREA keyword |
+SLEEPER | SETUP | in SURGE but it is a board position (a free segment) | DATA: family MOMENTUM |
+SNAPNUDGE | PAYOFF | reads NUDGE by name | CHANGE: read every spin-moving payload |
+SNARE | ENGINE | reads 3 cards by name | CHANGE: "a corp segment you switch off is WEAKENED 2" (any JAM payload) |
+THORNCOAT | START | opening bonus: THORNS 1 at fight start | BRIDGE: "when a GUARD blocks a hit, that segment gets THORNS 1 for the fight" (GUARD x THORNS) |
+TRACKER | PAYOFF | - | KEEP |
+VIRALLOAD | ENGINE | - | KEEP |
+ZERODAY | UTILITY | - | KEEP (METRONOME changes instead) |
+
+## TALENTS: SIGNATURES (class ability: netrun form + raid form)
+CQB | CORE | netrun: [NEXT] payloads already hit wedges that touch yours, so +2 is always on and asks for no choice | CHANGE netrun: "+2 to a corp wedge that touches two of your wedges" (rewards surrounding; partners PINCER, FALSEFLAG) | BRAWLER
+SHRAPNEL | CORE | - | KEEP (reads CHARGED: a FUSE payoff in the netrun, BLAST in the raid) | DELAY,KILLZONE
+W_WRECK | CORE | serves no build (a turn-1 double of anything); SAPPER's VIRUS build has no signature | BRIDGE netrun: "on turn 1 the first payload you play is played twice; a virus payload's copy also spreads 1 virus to each neighbor" | VIRUS
+STATIC | CORE | - | KEEP | DISABLE,LOCKDOWN
+SWARMTAC | CORE | - | KEEP (two builds: MARK in netruns, WIDE in raids) | MARK,WIDE
+W_GHOST | CORE | same builds as STATIC (DISABLE, LOCKDOWN); HACKER's DRAW build has no signature | BRIDGE netrun: "a disabled corp wedge cannot counterattack and counts as MARKED for your payloads" (JAM x HUNT) | DISABLE,MARK,LOCKDOWN
+RANGEFINDER | CORE | makes SCOPE and the BACKDOOR implant dead on its runner | KEEP; SCOPE note | POINTER,NEST
+VETHANDS | CORE | - | KEEP | TALL
+W_DEADSHOT | CORE | GUNNER's FIRE build has no signature | KEEP (FIRE gets the GUNNER assist instead) | CHAIN,NEST
+HAGGLE | CORE | no fight effect (street prices only) | KEEP (designer 1B) | BANK
+OVERSEER | CORE | - | KEEP | POWER,ENGINEER
+W_FOREMAN | CORE | - | KEEP | BLOCK,FORTRESS
+## TALENTS: MAJORS (thick ring, 3 slots)
+AP | OP+ | an operative-wide rule, not a change to the signature | KEEP (Q1 open: the designer reviews it first) |
+BANK | BENCH | - | KEEP | BANK
+COMBO | OP+ | the two faces do different things (netrun: next payload costs 1 less; raid: acts once more) | CHANGE netrun: "after you take a wedge, the signature acts once more" (one rule in both modes, and it is a signature change). ON HOLD: Q1 open |
+EXEC | SIG | - | KEEP (DEADSHOT threshold rule as ruled) | CHAIN,NEST
+FORT | OP+ | - | KEEP | BLOCK,FORTRESS
+HEAD | ECON | - | KEEP | BANK
+HOLSTER | OP+ | - | KEEP | WIDE
+LEARN | BENCH | - | KEEP (with DEEP BENCH and CELL DISCIPLINE: the bench strategy) |
+MENDER | BENCH | - | KEEP; it becomes key once the /root wheel splits into doctrine sub-wedges (designer: "make repair very valuable") | FORTRESS
+OVERRIDE | OP+ | - | KEEP (an EXTEND-a-tag talent: a disable pays when it ends) | LOCKDOWN,DISABLE
+PACK | ECON | - | KEEP | TALL
+PIERCE | OP+ | - | KEEP | KILLZONE,LOCKDOWN
+QUICK | OP+ | - | KEEP | BRAWLER,WIDE,POINTER
+RESON | OP+ | - | KEEP | KILLZONE,SPLASH
+SCOPE | OP+ | dead on a RANGE FINDER runner (it already targets anything) | CHANGE: on a runner that can already reach every wedge, SCOPE gives +1 damage to wedges 2 or more away | NEST
+TRAINER | BENCH | - | KEEP | BANK
+CT_CQB | SIG | - | CHANGE: follows the new CQB line at half |
+CT_HAGGLE | SIG | - | KEEP |
+CT_OVERSEER | SIG | - | KEEP |
+CT_RANGEFINDER | SIG | - | KEEP |
+CT_SHRAPNEL | SIG | - | KEEP |
+CT_STATIC | SIG | - | KEEP |
+CT_SWARMTAC | SIG | - | KEEP |
+CT_VETHANDS | SIG | - | KEEP |
+CT_W_DEADSHOT | SIG | - | KEEP |
+CT_W_FOREMAN | SIG | - | KEEP |
+CT_W_GHOST | SIG | - | CHANGE: follows the new W_GHOST line (the MARKED half stays whole) |
+CT_W_WRECK | SIG | no netrun face | CHANGE: half of W_WRECK's new line ("on turn 1 the first payload costs 0") |
+## TALENTS: MINORS (two thin rings, 6 slots)
+REACH | SIG+ | - | KEEP |
+SHOT | SIG+ | - | KEEP |
+STAR | SIG+ | - | KEEP |
+W_ACID | SIG+ | - | KEEP |
+W_SPIKE | SIG+ | - | KEEP |
+W_TRACER | SIG+ | - | KEEP |
+DMG | OP+ | - | KEEP |
+W_EDGE | OP+ | close to DMG | KEEP |
+SKEET | OP+ | - | KEEP (FAST tag added, designer) |
+TANK | OP+ | - | KEEP |
+SIGNAL | OP+ | - | KEEP (EXTEND a tag) |
+W_FUSE | OP+ | the faces serve different families (netrun FUSE charges, raid BLAST splash) | CHANGE raid: "its traps and delayed hits deal +1" (THERM, WIRE, mines: FUSE in both modes) |
+W_PATCH | OP+ | - | KEEP |
+W_SANDBAG | OP+ | - | KEEP |
+W_TILL | ECON | - | KEEP |
+W_RIG | START | opening bonus: PLATING 1 at fight start (same as the PLATED implant) | ADD TAG: "+DOT: what the signature hits burns 1 a turn / a tick for 2" (a damage tag on the signature). ON HOLD: Q2 open, the designer reviews it first |
+W_TRIGGER | START | opening bonus: +1 energy on turn 1 (same as the DEEPWELL implant) | ADD TAG: "+DELAYED: the signature also leaves a charge that goes off in 2 for its number (raid: a trap on the cell)" (FUSE bridge). ON HOLD: Q2 open, the designer reviews it first |
+W_RELAY | START | opening bonus: draw +1 on turn 1 | ADD TAG: "+SPLIT: the signature's number is split between its target and one more in reach". ON HOLD: Q2 open, the designer reviews it first |
+
+## CELL DOCTRINES (campaign rules only, ruling 5A; "build" = the campaign strategy)
+BLACK_BUDGET | STRATEGY | - | KEEP | WAR CHEST
+DEEP_BENCH | STRATEGY | - | KEEP (more benched operatives = more assists) | BENCH
+CELL_DISCIPLINE | STRATEGY | - | KEEP | BENCH
+EARLY_WARNING | STRATEGY | - | KEEP | INTEL
+ENTRENCH | STRATEGY | - | KEEP | FRONTLINE
+GHOST_PROTOCOL | STRATEGY | tagged INFO but it is a Heat rule | DATA: campaign tag WAR | FRONTLINE
+HARDLINE | STRATEGY | - | KEEP; with MENDER the core of the /root repair game | WAR CHEST
+LEAK | STRATEGY | - | KEEP | INTEL
+OPEN_SOURCE | STRATEGY | overlaps SUPPLY LINES (both: more payload choices) | KEEP; SUPPLY LINES changes | DECK
+SAFEHOUSE | STRATEGY | - | KEEP | BENCH,FRONTLINE
+SCORCHED_EARTH | STRATEGY | - | KEEP | FRONTLINE
+SUPPLY_LINES | STRATEGY | tagged WAR but it is a reward rule; overlaps OPEN SOURCE | CHANGE: "at the start of a netrun the runner picks an implant offer at half price" (an implant rule: the bot buys no implants at 24-36, G4 counts) | DECK
+
+## ASSISTS (one per class, netrun only, a free move once per fight)
+b_assist_sapper | SETUP | family and hook empty in the data | DATA: family FUSE, hook ON_ASSIST_USED > APPLY(CHARGED) | DELAY
+b_assist_hacker | SETUP | family and hook empty in the data | DATA: family JAM, hook ON_ASSIST_USED > PREVENT(protocol) | DISABLE
+b_assist_gunner | UTILITY | no family: plain 4 damage serves no build; GUNNER's FIRE build has no signature | CHANGE: "one of your TURRET or NODE segments fires twice" (FIRE) | FIRE
+b_assist_fixer | SETUP | family and hook empty in the data | DATA: family GUARD, hook ON_ASSIST_USED > BLOCK | BLOCK
+
+## WEAPONS (raid)
+BARRIER | SETUP | - | KEEP |
+BLADE | PAYOFF | - | KEEP |
+BOUNTYG | ENGINE | - | KEEP |
+BULWARK | SETUP | - | KEEP |
+CHARGE | ENGINE | - | KEEP |
+COIL | PAYOFF | - | KEEP |
+CROSS | PAYOFF | - | KEEP |
+CRYO | SETUP | in no raid build | KEEP; add to LOCKDOWN (a slow is a softer jam; COIL / OVERRIDE read it once SLOWED counts as JAM) | LOCKDOWN
+DRONES | UTILITY | no family (plain shots) | KEEP (colorless is allowed) |
+EMP | SETUP | in no raid build | KEEP; add to LOCKDOWN (machines) | LOCKDOWN
+FLAK | PAYOFF | - | KEEP |
+FLAMER | SETUP | damage type KINETIC on a flamer | DATA: damage type BURN, so BURN has two carriers (THERM, FLAMER) |
+GAUSS | PAYOFF | in no raid build | KEEP; add to NEST (line + pierce from far back) | NEST
+GL | SETUP | - | KEEP |
+JAMMER | SETUP | - | KEEP |
+LANCE | PAYOFF | - | KEEP |
+LANEG | UTILITY | no family | KEEP |
+LONG | PAYOFF | - | KEEP |
+MARKS | PAYOFF | - | KEEP |
+MORTAR | PAYOFF | - | KEEP |
+NAIL | SETUP | - | KEEP |
+PISTOL | UTILITY | no family | KEEP |
+PRISM | SCALER | in no raid build | KEEP; add to TALL (one unit, one beam, RAMP) | TALL
+PULSE | PAYOFF | - | KEEP |
+RAIL | PAYOFF | - | KEEP |
+SHOTGUN | PAYOFF | - | KEEP |
+SLICK | SETUP | - | KEEP |
+SMG | UTILITY | no family | KEEP |
+SONIC | SETUP | in no raid build | KEEP; add to WIDE (aura, no aim) | WIDE
+TESLA | SCALER | in no raid build | KEEP; add to WIDE (AUTO + CHAIN) | WIDE
+THERM | SETUP | in no raid build; no raid build for traps | KEEP; new raid build TRAPLINE (THERM, WIRE, CHARGE, mines; W_FUSE raid line) | TRAPLINE
+WIRE | ENGINE | - | KEEP | TRAPLINE
+WORMP | ENGINE | in no raid build | KEEP; add to LOCKDOWN (TECH, machines) | LOCKDOWN

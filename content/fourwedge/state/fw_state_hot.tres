@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FwStateData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_state_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+id = &"fw_state_hot"
+means = "each action after the first +2, +3, +4"
+order = 5
+proto_id = "HOT"
+when = "holds HOT"

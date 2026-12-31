@@ -41,11 +41,22 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var again_slap: float = 1.1
 @export var again_end: float = 1.6
 
+@export_group("H1: from the gate to the first rooms")
+## How long the way back along the street is, past every room between them and the gate.
+@export var in_seconds: float = 1.2
+## At which share of it we are highest, and how high (metres): over every house on the way.
+@export var in_over: float = 0.45
+@export var in_high: float = 100.0
+## The photos by the gate are gone when they are so much smaller.
+@export var in_least: float = 0.3
+
 @export_group("H3: won")
 @export var hero_out := Vector2(0.1, 0.65)
 ## The papers and cards before the ring fall as bits; then the ring breaks along the door's middle and the leaves run apart.
 @export var fight_falls := Vector2(0.4, 1.15)
 @export var leaves := Vector2(0.85, 1.4)
+## Out through the open door; it ends where the way down begins.
+@export var way_through: float = 1.15
 ## From the Core's head down to the street, behind the dark.
 @export var way_down := Vector2(1.65, 3.6)
 @export var lengths_out: float = 1.7
@@ -62,14 +73,14 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var bridges := Vector2(5.9, 6.3)
 @export var hero_slap := Vector2(6.3, 6.5)
 @export var taken_slap := Vector2(6.65, 6.83)
-@export var taken_peel := Vector2(7.25, 7.5)
-@export var way_out := Vector2(7.3, 9.2)
-@export var front := Vector2(9.35, 11.8)
-@export var row_at := Vector2(11.95, 13.5)
+@export var taken_peel := Vector2(7.75, 8.0)
+@export var way_out := Vector2(7.8, 9.7)
+@export var front := Vector2(9.85, 12.3)
+@export var row_at := Vector2(12.45, 14.0)
 ## At most so long between two photos of the row.
 @export var row_step: float = 0.12
-@export var overthrown := Vector2(13.9, 14.1)
-@export var verb := Vector2(14.8, 15.0)
+@export var overthrown := Vector2(14.4, 14.6)
+@export var verb := Vector2(15.3, 15.5)
 
 @export_group("H6: the case file")
 @export var words_go := Vector2(0.0, 0.35)
@@ -91,6 +102,10 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var dust_seconds: float = 0.3
 
 @export_group("Sizes")
+## How dark the photo of somebody we lost is (0 to 1).
+@export_range(0.0, 1.0) var lost_dim: float = 0.55
+## How far the door of the last fight's room is (metres).
+@export var room_before: float = 12.0
 ## Half the width of the cross over a dead length, against the Core's width; the winner's photo hangs in the street at this height (metres).
 @export var length_wide: float = 0.5
 @export var hero_up: float = 420.0

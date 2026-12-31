@@ -66,7 +66,7 @@ static func at_front(front_layers: float, band: int, layout: Dictionary, view: S
 
 # --- Street ----------------------------------------------------------------------------------------------------------------
 
-## The street layout from a street derive (`StreetRouteData.derive`): the street frame, the layer columns' positions along it and the
+## The street layout from a street derive (the retired street derive): the street frame, the layer columns' positions along it and the
 ## keep-out boxes (route rooms +10 %, jamb, frame ring; the links), all in the street frame (x = frame0.x - along, y = frame0.y + across).
 static func street_layout(derive: Dictionary) -> Dictionary:
 	var cfg := config()

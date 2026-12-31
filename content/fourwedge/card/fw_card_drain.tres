@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "DRAIN"
+exhaust = false
+face = {
+"attack": "HEAL SELF",
+"defend": "BLOCK HEALS",
+"duration": "",
+"heal": "HURT FOES",
+"line": "",
+"multiplier": "",
+"rewrites": "",
+"status": "MOVE",
+"timing": ""
+}
+family = "DRAIN"
+id = &"fw_card_drain"
+is_status = false
+kind = "KIND_SIGNATURE"
+only_on = ""
+plays_as = "buff"
+proto_id = "DRAIN"
+rarity = "C"
+readings = PackedStringArray("heals itself", "block heals", "damages foes", "moves statuses")
+rule_text = "The action goes to the other side."
+tags = PackedStringArray("UNIQUE")
+target = "TG_OWN_WEDGE"

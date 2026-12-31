@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flamer"
+abbr = "FLM"
+type_tags = PackedStringArray("EXPLOSIVE", "AUTO")
+rarity = "common"
+cost = 2
+shots = 2
+damage = 1
+reach = 1
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray("SAPPER")
+text = "2 bursts at reach 1; each hits every unit on the cell."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = true
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "napalm"
+star4_rider_text = "★4 NAPALM: every unit its bursts hit skips its next 1 move (partners: DEMOLITION, RESONANCE, a TAR pile-up)."
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "slick",
+"mode": "max",
+"n": {
+"lv": "s4Slow"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "SAPPER"
+fire_pattern = PackedStringArray("AUTO")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_flamer"
+proto_id = "FLAMER"

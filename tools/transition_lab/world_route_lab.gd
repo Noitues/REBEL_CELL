@@ -1,9 +1,13 @@
 extends Control
 ## The run's street page on the World (group "rooms"), without a run: a graph of its own. Stills of a state or of a passage at a time.
-##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=1] [--room=<id>]
+##   ... world_route_lab.tscn -- --out=<dir> --stills=street,hover,overview,in_fight:0.3,out:0.2 [--site=1] [--room=<id>] [--bloom=<layers>:<band>]
+##   --measure=1: the time of a frame without THE BLOOM and with it (as --bloom says), by turns.
 
 const KINDS := [["router"], ["router", "cache", "router"], ["terminal", "router", "rest"], ["mainframe", "router", "router"], ["rest", "server_rack"],
 	["router", "workshop", "router"], ["router", "rest"], ["server_rack"]]
+
+const MEASURE_TURNS := 4
+const MEASURE_FRAMES := 12
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -32,6 +36,13 @@ func _ready() -> void:
 	while not world.has_street(site):
 		await get_tree().process_frame
 	await get_tree().process_frame
+	if arg.has("bloom"):
+		var told := String(arg["bloom"]).split(":")
+		view.ground().show_bloom(float(told[0]), int(told[1]), 1.0)
+	if arg.has("measure"):
+		await _measure(String(arg.get("bloom", "3.4:4")).split(":"))
+		get_tree().quit()
+		return
 	for s: String in String(arg.get("stills", "street")).split(","):
 		await _show(s, String(arg.get("room", "L3_1")))
 		await RenderingServer.frame_post_draw
@@ -74,6 +85,23 @@ func _show(s: String, room: String) -> void:
 	view.rig._process(5.0)
 	for i in 3:
 		await get_tree().process_frame
+
+
+func _measure(told: PackedStringArray) -> void:
+	for v: int in [StreetRouteRules.View.DECISION, StreetRouteRules.View.OVERVIEW]:
+		view.set_base_view(v)
+		view.rig.complete_move()
+		var sums := [0.0, 0.0]
+		for turn in MEASURE_TURNS:
+			for on in 2:
+				view.ground().show_bloom(float(told[0]), int(told[1]), float(on))
+				for i in 4:
+					await get_tree().process_frame
+				var from := Time.get_ticks_usec()
+				for i in MEASURE_FRAMES:
+					await get_tree().process_frame
+				sums[on] += (Time.get_ticks_usec() - from) / 1000.0 / MEASURE_FRAMES
+		print("MEASURE view %d: without %.1f ms a frame, with %.1f ms, ratio %.3f" % [v, sums[0] / MEASURE_TURNS, sums[1] / MEASURE_TURNS, sums[1] / sums[0]])
 
 
 ## A run of eight steps, every kind of room in it.

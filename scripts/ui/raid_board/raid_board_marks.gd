@@ -28,7 +28,7 @@ const HELD_STEP := 1.6
 const COMBO_R := 54.0
 ## A loop round one machine, in shares of its height.
 const RING_R := 0.95
-## No loop comes nearer to the picture's edge than this (px).
+## The loop of a whole event comes no nearer to the picture's edge than this (px); one round those who stand there leaves the picture with them.
 const RING_EDGE := 12.0
 ## A fire at a site wants a lot this wide each way (metres), and is looked for in so many directions; houses further off than this are not asked.
 const LOT := 11.0
@@ -126,6 +126,7 @@ var missing: Array[StringName] = []
 var sizes: Dictionary = {}
 ## The groups whose ring says where they will come in; each frame sets it to those the player knows of.
 var rings: Array[int] = []
+var _hot := ""  # what the pencil has its ring or slash on
 ## Raided site (its place in `targets`) -> how large its crosshair is; who is not in it wears it as ever.
 var crosses: Dictionary = {}
 var _late: Dictionary = {}  # unit id -> seconds it sets off after the first
@@ -152,7 +153,7 @@ var _cleared := false  # parked cars are out of the way of this frame's walks
 var _crept: Dictionary = {}  # id -> how far (metres) one that was turned round has already run
 var _huddle: Array[int] = []  # who will be under the container the camera goes down to: they stand close together, at `_huddle_at` (city metres)
 var _huddle_at := Vector2.INF
-var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed}
+var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed, falls: what a part says of it}
 var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
 var _lost: Array[int] = []  # the targets that are gone
@@ -188,11 +189,13 @@ var parts: Array[RaidBoardPart] = []
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 var own_plays := true
-## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over}. Up close it says what the site's sign says on the map.
+## The house of target `i`: {middle: city point, roof: where whoever holds it stands (world units), still: who has not gone yet though the raid is over, wait: it is lost, but that has not been told yet}. Up close it says what the site's sign says on the map.
 var houses: Dictionary = {}
 ## The cue list says when the combo of the next frame is named (`name_now`), not the blow.
 var cued := false
 var _is_cued := false
+var _loop_ids := PackedInt32Array()  # which of the combo's units each loop begins with: a loop keeps its line when another leaves the picture
+var _name_by := -1  # the loop the name was put to
 var _word_wait := 0.0  # seconds until a combo is named: what made it is down first
 
 
@@ -389,8 +392,14 @@ func end_combo() -> void:
 	if _now.is_empty():
 		return
 	_lay_pencil()
-	if _named != null and _named.visible:
-		_named.peel()
+	if _named != null and _named.visible and _name_by != GONE:
+		_drop_name()
+
+
+## The name peels off by itself; the loops stay.
+func _drop_name() -> void:
+	_name_by = GONE
+	_named.peel()
 
 
 # --- when it reaches whom ------------------------------------------------------------------
@@ -409,6 +418,11 @@ func expect(before: Dictionary, now: Dictionary) -> void:
 		_huddle_at = RaidBoardDrops.spot(model, box, look.number(&"DROP_IN"))
 	caught = caught_in(before, now)
 	_due = now
+
+
+## The frame that is on the board, or is about to be.
+func coming() -> Dictionary:
+	return _due
 
 
 ## Where those `caught` stand, or will (city metres), in that order.
@@ -506,6 +520,8 @@ func finish() -> void:
 	still = true
 	_walked = 1.0
 	hits.clear()
+	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return not q.has("falls"))  # they are gone
+	stage.figures.fallen()
 	stage.effects.show_frame(_now, true)
 	_stand(0.0)
 	route.finish()
@@ -541,6 +557,7 @@ func _name_combo(jump: bool) -> void:
 		_named.queue_free()
 	_named = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.YELLOW, -5.0).stamp_only()
 	_named.name = "ComboName"
+	_name_by = -1
 	add_child(_named)
 	_named.reset_size()
 	_put_name()
@@ -552,6 +569,10 @@ func _name_combo(jump: bool) -> void:
 
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
+## Or this far (of its own width) beside it.
+const BESIDE := 0.06
+## `_name_by` once the name has peeled off.
+const GONE := -2
 
 
 ## The combo's word goes on the upper edge of its loop, where the camera has it now.
@@ -560,15 +581,24 @@ func _put_name() -> void:
 	if c.is_empty():
 		return
 	var loop := _loops_of(c)[0]
+	if _name_by >= 0 and _named.visible and _loop_ids[0] != _name_by:
+		_drop_name()  # its loop has left the picture
+	if _name_by == GONE:
+		return
+	_name_by = _loop_ids[0]
 	var at := Vector2(loop.get_center().x, loop.position.y)
 	var bar := TOP_BAR * (k() if stage.near() < 0.5 else size.y / 1080.0)
 	if at.y - _named.size.y * 0.8 < bar * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
 	var goes := at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)
+	var over := bar + _named.size.y - loop.position.y  # so far it would lie on its loop
+	if stage.near() > 0.5 and over > 0.0:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
+		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
+		goes.x = lerpf(goes.x, beside, smoothstep(0.1, 0.6, over / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
-		end_combo()  # it has been read, and what it names leaves the picture: it does not slide along the edge
+		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
 		return
 	_named.position = stays
 
@@ -595,28 +625,46 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 	var turned: bool = (_now["units"] as Array).any(func(u: Dictionary) -> bool: return (c["us"] as Array).has(u["id"]) and int(u["back"]) > 0)
 	var units: Array = (_now["units"] as Array).duplicate()
 	units.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return since(a) > since(b) if not is_equal_approx(since(a), since(b)) and since(a) != since(b) else int(a["id"]) < int(b["id"]))
+	var alone: bool = c["word"] == RaidBoardMutiny.WORD  # it is about the commander, and nobody is with it
 	for u: Dictionary in units:
+		if alone and (u["kind"] != "COMMANDER" or int(u["corner"]) != int(c["corner"])):
+			continue
 		var too: bool = turned and int(u["back"]) > 0 and stage.near() >= 0.5 and _spots.has(int(u["id"])) and stage.room().grow(stage.px(look.body_high * stage.bulk)).has_point(stage.pixel(_spots[int(u["id"])]))
-		if ((c["us"] as Array).has(u["id"]) or too) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
+		if ((c["us"] as Array).has(u["id"]) or too or alone) and int(u["corner"]) >= 0 and not u["out"]:  # and whoever else turned round with them
 			_met_since.append(since(u))
 			var chest := Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 			if stage.near() < 0.5 or not _spots.has(int(u["id"])):
 				pts.append(_at(int(u["corner"])) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
+			if alone or _taken(RaidBoardPart.CROWD):
+				pts.append(stage.pixel(at + (_crept.get(int(u["id"]), Vector2.ZERO) as Vector2)) - chest)
+				continue
 			pts.append(stage.pixel(at + _runs_to(u) * 0.6) - chest)  # the most of the way they run lies round this
 	return pts
 
 
 ## The pencil loops (px) of combo `c`: one round all of it, or one round each group when they stand so far apart that it would go round houses.
 func _loops_of(c: Dictionary) -> Array[Rect2]:
+	_loop_ids = [0]
+	if stage.near() >= 0.5:
+		for p in parts:
+			var pts := p.loop_round(c)
+			if not pts.is_empty():
+				var body := stage.px(look.body_high * stage.bulk)
+				for i in pts.size():
+					pts[i] = stage.pixel(pts[i])
+				_loop_since = PackedFloat32Array([INF])
+				_loop_ids = [0]
+				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
 	var r := stage.px(look.body_high * stage.bulk) * RING_R
-	if stage.near() < 0.5 or int(c["street"]) >= 0 or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
+	if stage.near() < 0.5 or int(c["street"]) >= 0 or _taken(RaidBoardPart.CROWD) or (whole.size.x < r * 6.0 and PencilShapes.bounds(_met_by(c)).size.x < r * 4.0):
 		return [whole]
 	var out: Array[Rect2] = []
 	var due := PackedFloat32Array()
+	var ids := PackedInt32Array()
 	var pts := _met_by(c)
 	for n in pts.size():
 		var ring := Rect2(pts[n] - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
@@ -632,12 +680,12 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 		if not joined:
 			out.append(ring)
 			due.append(_met_since[n])
-	for i in out.size():
-		out[i] = out[i].intersection(Rect2(Vector2.ZERO, size).grow(-RING_EDGE))
+			ids.append(n)
 	if out.is_empty():
 		out.append(whole)
 	else:
 		_loop_since = due
+		_loop_ids = ids
 	return out
 
 
@@ -684,6 +732,12 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
 		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": look.drop_seconds if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
+		if box < 0 and stage.near() > 0.5:
+			for p in parts:
+				var falls := p.falls(stood[id], f)
+				if not falls.is_empty():
+					_doomed[-1]["falls"] = falls
+					_doomed[-1]["hit"] = float(falls["in"])
 	if box >= 0:
 		_doom_far(box)
 
@@ -739,7 +793,7 @@ func _fall(delta: float) -> void:
 ## Up close the model comes apart, from afar the symbol.
 func _break(q: Dictionary) -> void:
 	var u: Dictionary = q["unit"]
-	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0):
+	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0, q.get("falls", {})):
 		return
 	var r := look.unit_px * k() / stage.px(1.0) * look.metre
 	stage.bits.burst(stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"])), r * look.symbol_bit_high, r * look.symbol_bit_far)
@@ -790,6 +844,8 @@ func _lay_end() -> void:
 		return  # up close it stands on the house, once it is told
 	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0)
 	for i in _lost:
+		if _waits(i):
+			continue
 		var at := stage.pixel(houses[i]["middle"]) if houses.has(i) and _over_now else _at(int(model.data["targets"][i]["corner"])) + _lift()
 		_call.cross("lost%d" % i, Rect2(at - Vector2.ONE * r, Vector2.ONE * r * 2.0), GreasePencilMark.Ink.THREAT, 0.0, i + 1)
 	if _over_now and _now["result"]["clean"]:
@@ -799,6 +855,20 @@ func _lay_end() -> void:
 		if houses.has(last):
 			at = stage.pixel(houses[last]["middle"])
 		_call.circle("back", at, Vector2(1.0, 0.85) * stage.px(FLAMES_HIGH) * 1.25 if burns else Vector2.ONE * r * 1.4, GreasePencilMark.Ink.PLAN, 4, PencilSet.AUTO, true)
+
+
+func _waits(target: int) -> bool:
+	return houses.has(target) and houses[target].get("wait", false)
+
+
+## The marks on what is lost are laid anew: one that waited has been told.
+func lay_again() -> void:
+	_lay_pencil()
+
+
+## How large the mark on a site is on the map (px, half): their cross, or our loop.
+func mark_size(ours: bool) -> Vector2:
+	return Vector2.ONE * look.site_px * 1.8 * k() * (1.4 if ours else 1.0)
 
 
 ## Site `i` (in the raid's `sites`) says that something came from it, or to it: one beat of its sign and of whoever holds it.
@@ -995,10 +1065,18 @@ func _lay_pencil() -> void:
 		var begun := _edges.keys()
 		_edges.clear()
 		for i in loops.size():
-			if loops[i].has_area() and (still or begun.has("combo%d" % i)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
-				_edges["combo%d" % i] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + i)
-				_call.circle("combo%d" % i, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + i, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+			var n := _loop_ids[i]
+			if loops[i].has_area() and not _taken(RaidBoardPart.LOOP) and (still or _taken(RaidBoardPart.CROWD) or begun.has("combo%d" % n)) and _word_wait <= -look.loop_after and _loop_since[i] >= look.loop_next:  # after the name, and when all in it are reached
+				_edges["combo%d" % n] = PencilShapes.hand_circle(loops[i].get_center(), loops[i].size * 0.5, 3 + n)
+				_call.circle("combo%d" % n, loops[i].get_center(), loops[i].size * 0.5, GreasePencilMark.Ink.PLAN, 3 + n, PencilSet.AUTO, stage.near() > 0.5)  # on the map a finer line: the ring is small there
+	for p in parts:
+		p.pencils(_call)
 	_lay_end()
+	var here := "%s%d" % [pointed["what"], int(pointed["id"])]
+	if here != _hot:  # one ring at a time: the last one is gone at once
+		_hot = here
+		_call.drop("hot")
+		_call.drop("bad")
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
 		if pointed["ok"]:
@@ -1445,9 +1523,14 @@ func _draw_edges() -> void:
 		if m == null or not m.visible:
 			continue
 		var line: PackedVector2Array = _edges[key]
-		var part := PencilShapes.trim(line, 0.0, PencilShapes.length_of(line) * m.progress)
+		var part := PencilShapes.trim(line, PencilShapes.length_of(line) * m.wiped_share, PencilShapes.length_of(line) * m.progress)
 		if part.size() > 1:
 			_over.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
+
+
+## Mark `key` of a part's pencil runs along `line` (px): the dark under it.
+func edge(key: String, line: PackedVector2Array) -> void:
+	_edges[key] = line
 
 
 ## The kind of the trap on `corner` ("" = none).
@@ -1502,7 +1585,7 @@ func _sites() -> void:
 	var with_house := {}
 	for i in (model.data["targets"] as Array).size():
 		var g: Dictionary = model.data["targets"][i]
-		targets[model.corners[int(g["corner"])]] = _lost.has(i)
+		targets[model.corners[int(g["corner"])]] = _lost.has(i) and not _waits(i)
 		which[model.corners[int(g["corner"])]] = i
 		if houses.has(i):
 			with_house[model.corners[int(g["corner"])]] = houses[i]
@@ -1689,7 +1772,8 @@ func _walker(u: Dictionary) -> void:
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.
 func _tint(u: Dictionary) -> Color:
-	if hits.coming(int(u["id"])):
+	var ran := int((_was.get(int(u["id"]), {}) as Dictionary).get("back", 0)) > 0  # it had its orders before
+	if (hits.coming(int(u["id"])) and not ran) or _told(u).get("waits", false):
 		return look.enemy
 	if int(u["back"]) > 0:
 		return look.orders
@@ -1758,7 +1842,26 @@ func _spread() -> Dictionary:
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
+	for q in parts:
+		q.places(out, _now)
 	return out
+
+
+## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.
+func way_in(u: Dictionary) -> PackedVector2Array:
+	return model.walked(_was.get(int(u["id"]), {}), u)
+
+
+## Seconds the walk of the frame at hand still takes, 0 when nobody walks.
+func walk_left() -> float:
+	return _walk_seconds * (1.0 - _walked)
+
+
+## A part has moved unit `id` so far (city metres) from its spot: the walk that follows takes it up. Once that walk has begun, its spot is
+## another one, and what it had run stays as it was.
+func crept_to(id: int, by: Vector2) -> void:
+	if _walked >= 1.0:
+		_crept[id] = by
 
 
 ## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.
@@ -1849,7 +1952,7 @@ func _keep_apart(out: Dictionary) -> void:
 			for b in range(a + 1, ids.size()):
 				var p: Dictionary = out[ids[a]]
 				var q: Dictionary = out[ids[b]]
-				if p.has("flat") or q.has("flat"):
+				if p.has("flat") or q.has("flat") or (p.has("packed") and q.has("packed")):  # a crowd stands shoulder to shoulder
 					continue
 				var d: Vector2 = q["at"] - p["at"]
 				var room := look.body_gap * stage.bulk * PASSING * (float(look.girth.get(StringName(p["unit"]["kind"]), 1.0)) + float(look.girth.get(StringName(q["unit"]["kind"]), 1.0))) * 0.5
@@ -1919,7 +2022,7 @@ func _stand(delta: float) -> void:
 			var to := int((u["way_back"] as Array)[0])
 			if to != int(u["corner"]):
 				ahead = (model.corners[to] - model.corners[int(u["corner"])]).normalized()
-				if stage.near() > 0.5 and not Settings.reduce_motion and _word_wait <= 0.0:  # and are off, not all at once
+				if stage.near() > 0.5 and not Settings.reduce_motion and (_word_wait <= 0.0 or _taken(RaidBoardPart.RUNS)) and int(u["hold"]) <= 0:  # and are off, not all at once
 					var ran: Vector2 = _crept.get(id, Vector2.ZERO)
 					if _t - _turned > CREEP_WAIT * (id % 4) and ran.length() < CREEP:  # into the street, whichever side of the corner they stood on
 						if floori(ran.length() / STRIDE) != floori((ran.length() - delta * CREEP_SPEED) / STRIDE):  # at every few steps

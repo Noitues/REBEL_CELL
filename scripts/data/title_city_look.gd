@@ -45,14 +45,43 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export_range(0.0, 1.0) var quit_core: float = 0.3
 @export var quit_says_at: Vector2 = Vector2(0.54, 0.84)
 
+@export_group("Into a run")
+## High over the run's street: metres across the picture, and degrees down. Seconds: the fall to there, the landing before the rooms; the way back up and home.
+@export var run_wide: float = 700.0
+@export var run_pitch: float = 34.0
+@export var run_fall: float = 1.2
+@export var run_land: float = 1.4
+@export var run_up: float = 1.1
+@export var run_home: float = 1.3
+## The runner's photo: how high it stands in the middle (share of the screen), and the seconds it takes there, and from there to its place.
+@export_range(0.0, 1.0) var photo_high: float = 0.23
+@export var photo_in: float = 0.45
+@export var photo_out: float = 0.4
+
+@export_group("After a campaign")
+## Seconds [from, to] of the way from the last picture of a campaign to the title. Lost: the folder shuts, CASE CLOSED hits it, they take it away; won: our sheets go down.
+## The camera flies; lost: our last light goes out.
+@export var file_shuts := Vector2(0.0, 0.35)
+## The stamp on the shut cover: where (shares of the cover), and from how much bigger it comes down.
+@export var stamp_on := Vector2(0.5, 0.45)
+@export var stamp_from: float = 1.9
+@export var stamp_hits := Vector2(0.34, 0.44)
+@export var file_goes := Vector2(0.55, 0.95)
+@export var sheets_go := Vector2(0.15, 0.6)
+@export var end_flies := Vector2(0.7, 1.9)
+@export var last_light := Vector2(2.0, 2.45)
+
 
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core"]:
+	for key in ["lens", "to_over", "from_core", "to_rest", "from_rest", "page_before", "out_from", "out_by", "out_slow", "quit_seconds", "quit_core", "run_wide", "run_pitch", "run_fall", "run_land", "run_up", "run_home", "photo_high", "photo_in", "photo_out"]:
 		if float(get(key)) <= 0.0:
 			out.append("title_city_look.%s: more than 0" % key)
 	for key in ["title_eye", "over_eye", "core_eye"]:
 		if (get(key) as Vector3).distance_to(core) < 100.0:
 			out.append("title_city_look.%s: too near the Core" % key)
+	for key in ["file_shuts", "stamp_hits", "file_goes", "sheets_go", "end_flies", "last_light"]:
+		if (get(key) as Vector2).x < 0.0 or (get(key) as Vector2).y <= (get(key) as Vector2).x:
+			out.append("title_city_look.%s: it ends after it begins" % key)
 	return out

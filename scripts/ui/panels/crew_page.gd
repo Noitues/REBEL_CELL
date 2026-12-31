@@ -12,7 +12,6 @@ const BESIDE := 336.0
 const BESIDE_W := 252.0
 const TALENTS_AT := Vector2(346, 516)
 const TALENTS_R := 164.0
-const WHEEL_SCALE := 2.1
 const CARDS_AT := Vector2(694, 134)
 const CARDS_W := 494.0
 const DECK_H := 246.0
@@ -34,7 +33,7 @@ const LOST_PHOTO := Vector2(136, 168)
 
 ## The one shown large.
 var chosen: StringName = &""
-var _talent_wheel: TalentWheel = null
+var _talent_wheel: PanelTalentWheel = null
 ## Person id -> {"node", "rect", "scale"}: where their photo lies.
 var _spots: Dictionary = {}
 
@@ -139,15 +138,13 @@ func _person(q: Dictionary) -> void:
 		var brings := String(q["says"])
 		if brings != "":
 			NotebookKit.read(first, "At a place, in a raid: %s" % brings, Vector2(BESIDE + 2, 288), BESIDE_W, 3))
-	if not (q["wheel"] as Dictionary).is_empty():
-		_wheel(q["wheel"], TALENTS_AT)
-	elif not (q["talents"] as Array).is_empty() or q.get("open", false):
+	if not (q["talents"] as Array).is_empty() or q.get("open", false):
 		_talents(q)
 
 
 
 func _talents(q: Dictionary) -> void:
-	_talent_wheel = TalentWheel.new(q["talents"], q.get("open", false), TALENTS_R)
+	_talent_wheel = PanelTalentWheel.new(q["talents"], q.get("open", false), TALENTS_R)
 	_talent_wheel.position = TALENTS_AT - _talent_wheel.size * 0.5
 	first.add_child(_talent_wheel)
 	for t: Array in _talent_wheel.filled():
@@ -192,30 +189,6 @@ func _implants(all: Array) -> void:
 			NotebookKit.tape(rest, Vector2(paper.position.x + 166, paper.position.y), -8.0)
 			NotebookKit.chip(rest, all[i], at + Vector2(CHIP_R, 34), CHIP_R))
 		target(Rect2(at, Vector2(paper.end.x - at.x, paper.size.y)), all[i])
-
-
-## Today's wheel of slices.
-func _wheel(w: Dictionary, mid: Vector2) -> void:
-	var slices: Array[StringName] = []
-	slices.assign(w["slices"])
-	var chips: Array[StringName] = []
-	chips.assign(w["firmware"])
-	var lookup := RunManager.lookup()
-	var mini_wheel := SpinnerMini.new(slices, chips, lookup)
-	mini_wheel.scale = Vector2.ONE * WHEEL_SCALE
-	first.add_child(mini_wheel)
-	var at := mid - mini_wheel.get_combined_minimum_size().max(mini_wheel.size) * WHEEL_SCALE * 0.5
-	mini_wheel.position = at
-	for k in slices.size():
-		var s := lookup.get_content(slices[k]) as SliceData
-		if s == null:
-			continue
-		var words := TextDb.t(s, "description")
-		var chip := lookup.get_content(chips[k]) as FirmwareData if k < chips.size() and chips[k] != &"" else null
-		if chip != null:
-			words += "\n%s: %s" % [TextDb.t(chip, "display_name"), TextDb.t(chip, "description")]
-		var pad := mini_wheel.pad(k)
-		target(Rect2(at + pad.position * WHEEL_SCALE, pad.size * WHEEL_SCALE), {"sign": {}, "name": TextDb.t(s, "display_name"), "says": words}, first)
 
 
 func _others() -> void:
@@ -332,15 +305,32 @@ func _tape(at: Vector2, tilt: float, box: Control, s: float = 1.0) -> void:
 
 # --- pieces ------------------------------------------------------------------------------------
 
+## The name on the white under photo `f`, as on the map: large, by hand, in the middle. `s`: how small the photo is shown.
+func _name_under(on: Control, f: Polaroid, who: String, s: float) -> void:
+	var edge := Polaroid.CAPTION_INSET
+	var foot: float = edge + f.caption_layout()["image"]
+	var room := f.size.x - edge
+	var px := roundi(maxf(NotebookKit.WORDS_PX / s, f.size.x * NotebookKit.look.name_share))
+	var hand := Palette.hand()
+	while hand.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room and px * s > NotebookKit.WORDS_PX:
+		px -= 1
+	var base := (foot + f.size.y + hand.get_ascent(px) - hand.get_descent(px)) * 0.5
+	on.draw_string(hand, Vector2(edge * 0.5, base), who, HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.INK)
+
+
 func _photo(q: Dictionary, at: Vector2, of: Vector2, tilt: float, box: Control) -> Polaroid:
 	var f := Polaroid.new(String(q["name"]), "", tilt)
 	f.set_operative(q["face"], q["id"])
-	f.caption = String(q["name"])
+	f.caption = ""  # the name is ours to write
 	f.position = at
 	var least := f.custom_minimum_size
 	var s := minf(1.0, of.x / least.x)
 	f.custom_minimum_size = of / s
 	f.size = of / s
+	var over := Control.new()  # what a photo draws itself would cover it
+	over.mouse_filter = MOUSE_FILTER_IGNORE
+	over.draw.connect(_name_under.bind(over, f, String(q["name"]), s))
+	f.add_child(over)
 	if s < 1.0:  # it is never smaller than its own least size: so it is scaled, about a corner of its own
 		f.position = Vector2.ZERO
 		var small := Control.new()

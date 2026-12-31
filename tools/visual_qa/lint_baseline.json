@@ -8,13 +8,16 @@
 		"font_size_assign"
 	],
 	"files": {
-		"res://scripts/ui/combat_scene.gd": {
-			"font_const": 1
-		},
-		"res://scripts/ui/hq_scene.gd": {
+		"res://scripts/ui/fw/fw_drip_pass.gd": {
 			"color": 1
 		},
-		"res://scripts/ui/kit/asset_card.gd": {
+		"res://scripts/ui/fw/fw_knock_halo.gd": {
+			"color": 1
+		},
+		"res://scripts/ui/fw/fw_svg_text.gd": {
+			"color": 1
+		},
+		"res://scripts/ui/fw/fw_torn_ring.gd": {
 			"color": 1
 		},
 		"res://scripts/ui/kit/asset_icon.gd": {
@@ -41,9 +44,6 @@
 		"res://scripts/ui/kit/graffiti_scrawl.gd": {
 			"font_size_assign": 1
 		},
-		"res://scripts/ui/kit/grid_map_view.gd": {
-			"font_const": 3
-		},
 		"res://scripts/ui/kit/heat_poster.gd": {
 			"color": 3,
 			"draw_size": 2,
@@ -69,25 +69,11 @@
 			"color": 23,
 			"draw_size": 1
 		},
-		"res://scripts/ui/kit/netrun_map_view.gd": {
-			"draw_size": 3
-		},
 		"res://scripts/ui/kit/portrait_art.gd": {
 			"color": 16
 		},
-		"res://scripts/ui/kit/raid_fx_layer.gd": {
-			"color": 5
-		},
 		"res://scripts/ui/kit/ram_bar.gd": {
 			"color": 1
-		},
-		"res://scripts/ui/kit/spinner_mini.gd": {
-			"color": 1
-		},
-		"res://scripts/ui/kit/spinner_view.gd": {
-			"color": 4,
-			"draw_size": 5,
-			"font_const": 1
 		},
 		"res://scripts/ui/kit/stat_icon.gd": {
 			"color": 2
@@ -99,7 +85,7 @@
 			"color": 1
 		},
 		"res://scripts/ui/kit/ui_theme.gd": {
-			"color": 12
+			"color": 11
 		},
 		"res://scripts/ui/kit/zine_card.gd": {
 			"color": 8,
@@ -110,11 +96,6 @@
 		},
 		"res://scripts/ui/kit/zine_panel.gd": {
 			"draw_size": 1
-		},
-		"res://scripts/ui/wheel_view.gd": {
-			"color": 3,
-			"draw_size": 2,
-			"font_const": 2
 		}
 	}
 }

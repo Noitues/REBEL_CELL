@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "RECURSION"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "uncommon"
+kind = "DRAW"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DRAW")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Shuffle your discard pile into your draw pile, then [DRAW|draw] 2."
+text_up1 = "Shuffle your discard pile into your draw pile, then [DRAW|draw] 3."
+text_up2 = "Shuffle your discard pile into your draw pile, then [DRAW|draw] 3. ++: +1 energy."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "shuffle_discard"
+}, {
+"n": {
+"add": 0,
+"lv": "drawRecur"
+},
+"op": "draw"
+}],
+"up1": [{
+"op": "shuffle_discard"
+}, {
+"n": {
+"add": 1,
+"lv": "drawRecur"
+},
+"op": "draw"
+}],
+"up2": [{
+"op": "shuffle_discard"
+}, {
+"n": {
+"add": 1,
+"lv": "drawRecur"
+},
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "en"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MOVE_CARD"
+}
+id = &"b_card_recursion"
+proto_id = "RECURSION"

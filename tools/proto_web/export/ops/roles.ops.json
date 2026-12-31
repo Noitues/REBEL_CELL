@@ -1,0 +1,89 @@
+{
+ "note": "Role rows carry no behavior (slice S1x).",
+ "roles": {
+  "BLOCK": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "BOMBARD": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "DAMAGE": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "ECON": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "MEND": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "REDIRECT": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "SHRED": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "SLOW": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "SNIPE": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "SUPPORT": {
+   "engine": [
+    "ROLES L1870, crewRoles L1906"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady L1906-1915) reads these role names, the role itself has no effect"
+  },
+  "TRAP": {
+   "engine": [
+    "ROLES, crewRoles (C6): counts only with the raid lever rWeapon6"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady) reads these role names, the role itself has no effect"
+  },
+  "RATE": {
+   "engine": [
+    "ROLES, crewRoles (C6): counts only with the raid lever rWeapon6"
+   ],
+   "ops": [],
+   "note": "label only: the chain readiness test (crewRoles / chainsReady) reads these role names, the role itself has no effect"
+  }
+ }
+}

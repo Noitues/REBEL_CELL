@@ -45,9 +45,11 @@ func framed(eye: Vector3, on: Vector2) -> WorldPose:
 
 
 ## Opens the city under `screen` at the title's stand. `model`: the campaign that is saved (null: none yet).
-func open(screen: Control, model: CityViewModel = null) -> void:
+## `stay`: the camera is on its way here (`RunBridge`) and stands where it is.
+func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> void:
 	world = World.of_session()
 	world.lend(screen)
+	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
 	_model = model
@@ -59,9 +61,10 @@ func open(screen: Control, model: CityViewModel = null) -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
+	world.end_of_lights(0.0)
 	var r := world.rest(_model)
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
-	show_from(title)
+	show_from(now)
 
 
 ## The camera stands at `pose`, and the city has the light that belongs to it.
@@ -118,3 +121,25 @@ func to_rest() -> CameraPath:
 ## Home again, from wherever the camera is.
 func to_title() -> CameraPath:
 	return CameraPath.new(world.shown()).to(title, look.from_rest if world.shown().pitch > look.out_from else look.from_core)
+
+
+## Down to `goal` in the street of the run at `site`: past the city view, high over the street for a moment, and there.
+func to_run(site: int, goal: WorldPose) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, goal), look.run_fall, &"fall").to(goal, look.run_land, &"land")
+
+
+## Up out of the street of `site` and home.
+func from_run(site: int) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(title, look.run_home, &"land")
+
+
+func _high(site: int, turned: CityPose) -> WorldPose:
+	var at := world.at(site) * world.look.metre
+	return WorldPose.new(Vector3(at.x, 0.0, at.y), turned.yaw, look.run_pitch, look.run_wide * world.look.metre, look.lens)
+
+
+## The title's stand as the end of a campaign knows stands (`HqPose`): the same picture.
+func stand() -> HqPose:
+	var yaw := deg_to_rad(title.yaw)
+	var pitch := deg_to_rad(title.pitch)
+	return HqPose.new(look.title_eye, Vector3(cos(yaw) * cos(pitch), -sin(pitch), -sin(yaw) * cos(pitch)), look.lens, look.title_eye.distance_to(look.core))
