@@ -37,8 +37,19 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The light round their tower while all its powers burn: reach (metres) and strength; it sinks to this share of it with the last power.
 @export var core_quarter: Vector2 = Vector2(2300, 1.35)
 @export_range(0.0, 1.0) var core_least: float = 0.3
+## The same while their HQ waits for us, however few of its powers burn.
+@export_range(0.0, 1.0) var core_open: float = 0.55
 ## The neon of a few of their quarters, the traffic on their main streets, their lights in the water: how strong.
 @export_range(0.0, 3.0) var neon_life: float = 1.5
+## On the map the neon of nobody's ground keeps to a few small groups (`CityNeon`): how far each reaches, how far apart they are, how far off every place (metres); the letters of its signs and how high they stand (metres), their colours.
+@export var neon_reach: float = 350.0
+@export var neon_apart: float = 1000.0
+@export var neon_off: float = 560.0
+@export var neon_word: float = 95.0
+## A sign is so far off every place, so that nobody reads it with a place's name (metres).
+@export var neon_word_off: float = 690.0
+@export var neon_high: float = 190.0
+@export var neon_words: PackedColorArray = PackedColorArray([Color("#9cc8ff"), Color("#c9b0ff")])
 @export_range(0.0, 2.0) var traffic_life: float = 1.0
 @export_range(0.0, 2.0) var bank_life: float = 0.6
 ## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
@@ -47,8 +58,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.5
-## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one warm family, amber, gold, a dark bronze and a warm white, which stands alone; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff8a14"), Color("#ffbc3e"), Color("#9c5a2a"), Color("#f4c48c")])
+## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one window-gold in four brightnesses; the shader gives each brightness its own grain of windows; so wide (metres) is half the ink between two of them.
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ffb443"), Color("#de9d3a"), Color("#b88230"), Color("#956927")])
 @export var quarter_ink: float = 16.0
 ## Our HQ's own quarter is so much brighter than the rest of ours, once there is more of it.
 @export_range(1.0, 2.5) var home_gain: float = 1.6
@@ -60,11 +71,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var finale_outside: float = 0.2
 @export_range(0.0, 1.0) var raid_outside: float = 0.28
 ## The place won last keeps a warmer edge until the next one: so wide (metres), so strong.
-@export var fresh_edge: Vector2 = Vector2(150, 5.0)
+@export var fresh_edge: Vector2 = Vector2(150, 1.6)
 ## And its border a light of its own: how wide (px), how strong.
 @export var fresh_line: Vector2 = Vector2(4.5, 0.9)
 @export var finale_coin: float = 33.0
-@export var finale_at: Vector2 = Vector2(58, 14)
+@export var finale_at: Vector2 = Vector2(-62, -4)
 @export var finale_light: Vector3 = Vector3(38, 60, 0.12)
 @export var finale_text: int = 30
 ## How far its light lies on the ground against a lamp's.
@@ -122,9 +133,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
 @export var home_burnt: float = 260.0
 @export var home_smoke: float = 2.7
-@export var home_lift: Vector2 = Vector2(62, -26)
-## And its health is drawn so much smaller, so that the quarter is seen.
-@export_range(0.3, 1.0) var home_shrinks: float = 0.68
+@export var home_lift: Vector2 = Vector2(112, -2)
 ## The word HQ while it burns: scorched, and in the light of the fire, by turns.
 @export_range(0.0, 1.0) var door_soot: float = 0.3
 @export var door_burnt: Color = Color("#e0c8b8")
@@ -259,6 +268,8 @@ func validate() -> Array[String]:
 			out.append("%s: must lie on the screen" % key)
 	if home_flicker.x + home_flicker.y < 1.0 / FlashLimiter.new().max_per_second:
 		out.append("home_flicker: more flashes a second than the limit")
+	if neon_words.size() != 2:
+		out.append("neon_words: one for blue, one for violet")
 	if our_hues.is_empty():
 		out.append("our_hues: at least one")
 	if heat_bar.end.x > 915.0:

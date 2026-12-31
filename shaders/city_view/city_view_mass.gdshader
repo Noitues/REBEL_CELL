@@ -19,7 +19,7 @@ varying flat float their_core; // these three are the same on all of a house
 varying flat vec3 their_neon;
 varying flat float their_block;
 varying flat vec4 their_heart; // the light of the shops there, 1 = in the heart of a quarter
-varying flat vec2 whose; // 1 = round their tower; how dark it is out there
+varying flat vec4 whose; // 1 = round their tower; how dark it is out there; how bright our quarter is; the neon on nobody's ground (cv_neon_group)
 varying flat vec3 newest; // the light on the place won last
 varying flat vec3 our_shine;
 varying flat vec4 our_hue;
@@ -36,7 +36,7 @@ void vertex() {
 	their_block = cv_blocks(house.xy);
 	their_heart = vec4(cv_shops(house.xy), cv_heart(house.xy));
 	our_shine = cv_glow(house.xy, evening);
-	whose = vec2(cv_theirs(house.xy), cv_outside(house.xy, cv_state(house.xy).x));
+	whose = vec4(cv_theirs(house.xy), cv_outside(house.xy, cv_state(house.xy).x), cv_level(house.xy), cv_neon_group(house.xy));
 	newest = cv_fresh(house.xy, cv_state(house.xy).x);
 	our_hue = cv_quarter(house.xy);
 	number = UV2;
@@ -51,11 +51,11 @@ void fragment() {
 	bool roof = number.y > 0.5;
 	float life = their_life * (1.0 - cv_cut(house.xy));
 	float left = way.x < -0.4 ? 1.0 : 0.0; // the side the moon is on
-	vec3 warm = mix(cv_warm(lights.y), our_hue.rgb, on_map), neon = mix(cv_neon(lights.y), warm, 0.85 * on_map), tube = one > 0.9 ? mix(cv_neon(fract(one * 57.0)), warm, 0.6 * on_map) : (one > 0.55 ? warm : neon), street = neon;
+	vec3 warm = mix(cv_warm(lights.y), our_hue.rgb, on_map), neon = mix(cv_neon(lights.y), warm, on_map), tube = one > 0.9 ? mix(cv_neon(fract(one * 57.0)), warm, on_map) : (one > 0.55 ? warm : neon), street = neon;
 	vec3 cold_one = cv_cold(lights.y, 0.0), cold_two = cv_cold(lights.y, 1.0);
 	// what it is built of
 	vec3 stone = rb_quarter_stone(house.xy, one);
-	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.046, 0.024, 0.018), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075 + 0.05 * cv_family(our_hue.rgb), 0.058, cv_gold(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
+	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.030, 0.021, 0.022), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075, 0.085 * whose.z, cv_family(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
 	cold = mix(cold, vec3(0.0110, 0.0138, 0.0262) * (0.8 + 0.4 * floor(two * 3.0) / 2.0), on_map); // from above no plane of theirs is black
@@ -70,8 +70,9 @@ void fragment() {
 	vec3 tubes_of = their_neon * (1.0 - power), night = CV_CORE * core * (0.5 + 0.5 * two); // what lies on their houses
 	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
 	// nobody's ground: fine dim windows, here and there one tower that burns in a colour of its own
-	float single = on_map * (1.0 - whose.x) * max(high * step(0.5, two), max(mid, their_heart.w) * step(mix(0.93, 0.62, their_heart.w), two));
-	vec3 own_light = one < 0.4 ? vec3(0.10, 0.50, 1.0) : (one < 0.68 ? vec3(0.17, 0.30, 1.0) : (one < 0.92 ? vec3(0.46, 0.20, 1.0) : vec3(0.55, 0.68, 0.85)));
+	float neon_here = step(0.0, whose.w); // small groups of them, and calm between
+	float single = on_map * (1.0 - whose.x) * mix(high * step(0.9, two), step(0.35, two), neon_here);
+	vec3 own_light = neon_here < 0.5 ? vec3(0.34, 0.50, 0.80) : (one > 0.85 ? vec3(0.55, 0.68, 0.95) : ((one > 0.7) != (whose.w > 0.5) ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.42, 1.0)));
 	vec3 board_light = mix(CV_THEIRS, own_light, on_map * (1.0 - whose.x)); // no green outside their own ground
 	night += (their_heart.rgb * 0.34 + 0.03) * mix(0.42, 1.0, whose.x) * their_heart.w * on_map * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4) * (!roof && wall.z < 1.0 && up < 22.0 ? mix(6.0, 10.0, whose.x) : 1.0); // a heart glows, most at its shops
 	float guide = smoothstep(0.1, 0.9, fract(UV2.y) * 4.0) * guide_life; // the light of a main road: white-green on theirs, warm on ours
@@ -85,8 +86,12 @@ void fragment() {
 		float mine = rb_hash(floor(UV / pitch) * 1.7 + seed), side = left > 0.5 ? 1.0 : 0.7;
 		col *= mix(1.0, mix(0.4, 1.0, smoothstep(2.0, 30.0, up)) * (left > 0.5 ? 1.0 : 0.75), power * on_map); // between the houses it is dark
 		vec3 lamp = (mine > 0.86 ? neon * 1.1 : (mine > 0.4 ? mix(warm + vec3(0.0, 0.16, 0.12), warm * 1.25, on_map) : mix(vec3(1.0, 0.76, 0.42), warm + 0.1, on_map))) * side;
-		float fine = cv_gold(our_hue.rgb) * on_map; // the pale quarters have many windows, the amber ones few and strong
-		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud * (1.0 + 0.5 * fine) * mix(1.0, 0.9, on_map), seed, w) * lit * (1.3 - 0.15 * fine); // the main roads carry the light, not the windows
+		float kin = cv_family(our_hue.rgb) * on_map, floors = kin * step(0.6, whose.z) * step(whose.z, 0.85), sparse = kin * step(whose.z, 0.4); // the grain: windows close together, whole floors, few
+		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud * mix(1.0, sparse > 0.5 ? 0.6 : 1.3, kin) * (1.0 - floors), seed, w) * lit * 1.25;
+		if (floors > 0.0) {
+			vec2 band = vec2(38.0, 19.0), bw = vec2(px, py) / band, cell = floor(UV / band), f = UV / band - cell;
+			col += warm * side * 0.95 * step(1.0 - (0.12 + 0.4 * lively) * loud, rb_hash(cell * 1.3 + seed)) * cv_in(f.x, 0.05, 0.92, bw.x) * cv_in(f.y, 0.2, 0.75, bw.y) * lit;
+		}
 		float few = cv_grain(UV / pitch, mix((0.018 + 0.05 * max(high, great) + 0.16 * from_low + (0.12 + 0.36 * life) * lively) * loud, (0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life) * their_block, on_map), seed, w);
 		if (on_map > 0.0) { // seen from above a lit floor is a band of light, not a row of dots
 			vec2 band = vec2(46.0, 21.0), bw = vec2(px, py) / band, cell = floor(UV / band), f = UV / band - cell;
@@ -95,7 +100,7 @@ void fragment() {
 			few = mix(few, mix(few * (0.5 + 0.75 * their_heart.w), 0.9 * burns * cv_in(f.x, 0.05, 0.92, bw.x) * cv_in(f.y, 0.2, 0.75, bw.y), bands), on_map);
 			mine = mix(mine, rb_hash(cell * 1.7 + seed), step(0.5, on_map * bands));
 		}
-		lamp = mix(lamp, mix(mine > 0.93 ? vec3(0.62, 0.36, 0.15) : (mine > 0.6 ? cold_two : cold_one + vec3(0.12, 0.14, 0.14)), mix(mix(cv_cool(floor(UV / pitch), seed), vec3(0.24, 0.80, 0.56), whose.x), mix(their_heart.rgb * 1.25 + 0.14, own_light * 1.2 + 0.08, single), max(their_heart.w * whose.x, single) * step(mine, 0.8)), on_map) * side, life);
+		lamp = mix(lamp, mix(mine > 0.93 ? vec3(0.62, 0.36, 0.15) : (mine > 0.6 ? cold_two : cold_one + vec3(0.12, 0.14, 0.14)), mix(mix(cv_cool(floor(UV / pitch), seed), vec3(0.24, 0.80, 0.56), whose.x), mix(their_heart.rgb * 1.25 + 0.14, own_light * (1.2 + 0.5 * neon_here) + 0.08, single), max(their_heart.w * whose.x, single) * step(mine, 0.8)), on_map) * side, life);
 		col += lamp * few * awake * (1.15 + 0.4 * life);
 		asleep = lamp * few * (0.55 + 0.65 * life);
 		// in the heart of a quarter its light lies on the walls, more the lower they are
@@ -126,7 +131,7 @@ void fragment() {
 			float reach = 38.0;
 			float glow = up < reach * 0.42 ? 1.0 : (up < reach ? 0.3 : 0.0);
 			glow *= 0.95;
-			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + (0.55 + 0.1 * cv_gold(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
+			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + 0.55 * mix(1.0, whose.z, cv_family(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
 		}
 		// a tall sign down a wall
 		float where = wall.x * (0.2 + 0.6 * three), wide = max(5.0, px * 1.3);
@@ -185,7 +190,9 @@ void fragment() {
 	col *= mix(1.0, mix(0.45, 0.8, on_map), state.z * (1.0 - spot));
 	col += asleep * state.z * (1.0 - cv_cut(house.xy)) * (1.0 + 0.9 * core) + night;
 	col = col * (1.0 + 0.75 * evening * power) * mix(1.0, our_gain * mix(home_gain, 1.0, max(cv_family(our_hue.rgb), min(evening, 1.0))), power * on_map) + vec3(0.2, 0.1, 0.035) * guide * power * (left > 0.5 || roof ? 1.0 : 0.4) + our_shine * (roof ? 0.045 : (left > 0.5 ? 0.09 : 0.035)) * (0.6 + 0.4 * one);
+	col *= mix(1.0, 0.34 + 0.86 * whose.z, cv_family(our_hue.rgb) * power * on_map); // quarters are told apart by how bright they are
 	col *= 1.0 + 0.8 * state.w;
+	col += own_light * neon_here * on_map * (1.0 - whose.x) * (1.0 - power) * life * (roof ? 0.045 : (up < 26.0 ? 0.30 : 0.07)) * (left > 0.5 || roof ? 1.0 : 0.5); // the neon lies on its street and its walls
 	if (great > 0.5) col += our_hue.rgb * power * on_map * (roof ? 0.05 : (left > 0.5 ? 0.11 : 0.05) + 1.3 * cv_in(top - up, 0.0, 9.0, fwidth(up)));
 	col = col * whose.y + newest * (roof ? 0.10 : (left > 0.5 ? 0.24 : 0.10)) * (0.7 + 0.6 * two);
 	col = cv_scar(col, house.xy + vec2(up * 0.02), our_hue.w, roof ? 0.8 : (left > 0.5 ? 1.0 : 0.5));

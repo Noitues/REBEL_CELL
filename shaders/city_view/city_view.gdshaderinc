@@ -123,15 +123,15 @@ float cv_pair(vec2 p) {
 	return id >= 0 ? 2.0 + float(id) : rb_quarter_number(p);
 }
 
-// Ours: the hue of its district, on the map, in the street and on the raid's board alike; and the one accent.
-vec3 cv_warm(float pair) {
-	if (pair > 1.5) return our_quarters[int(pair - 1.5)].rgb;
-	return rb_quarter_warm(pair);
+// A quarter's own colour without how bright it is: ours all burn in one gold.
+vec3 cv_pure(vec3 hue) {
+	return hue / max(max(hue.r, max(hue.g, hue.b)), 0.001);
 }
 
-// How much a hue is the pale gold: a wall in it looks like sand, so there the light carries more of it and the stone less.
-float cv_gold(vec3 hue) {
-	return smoothstep(0.42, 0.62, hue.g / max(hue.r, 0.001));
+// Ours: the hue of its district, on the map, in the street and on the raid's board alike; and the one accent.
+vec3 cv_warm(float pair) {
+	if (pair > 1.5) return cv_pure(our_quarters[int(pair - 1.5)].rgb);
+	return rb_quarter_warm(pair);
 }
 
 // 1 for the warm hues of what we took, 0 for the pink of our home.
@@ -229,12 +229,21 @@ float cv_heart(vec2 p) {
 	return step(0.58, rb_lively(p));
 }
 
+uniform vec4 neon_groups[12]; // where a night burns in neon on nobody's ground: x, z, reach (0: none), 0 = blue, 1 = violet (CityNeon)
+
+// The colour of the group of neon at `p`: 0 blue, 1 violet, below 0: calm.
+float cv_neon_group(vec2 p) {
+	float torn = 0.75 + 0.5 * rb_noise(p * 0.09 + 17.0);
+	for (int i = 0; i < 12; i++) if (distance(p, neon_groups[i].xy) * torn < neon_groups[i].z) return neon_groups[i].w;
+	return -1.0;
+}
+
 // The light of such a heart, of its shops and its windows. A colour belongs to an owner: their green round their tower, elsewhere it is nobody's, a pale night.
 vec3 cv_shops(vec2 p) {
 	float n = rb_quarter_number(p);
 	vec3 pale = n < 0.4 ? vec3(0.27, 0.42, 0.50) : (n < 0.75 ? vec3(0.30, 0.38, 0.54) : vec3(0.38, 0.42, 0.48));
-	float k = rb_hash(floor(p / (75.0 * metre)) + 3.0); // a street corner, a house or two: a whole quarter in it would be somebody's
-	if (k > 0.55) pale = k > 0.82 ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.36, 1.0);
+	float group = cv_neon_group(p);
+	pale = group < 0.0 ? pale * 0.6 : (group > 0.5 ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.36, 1.0));
 	return mix(pale, n < 0.5 ? vec3(0.10, 0.80, 0.46) : vec3(0.05, 0.70, 0.54), cv_theirs(p));
 }
 
@@ -261,7 +270,13 @@ vec3 cv_fresh(vec2 p, float power) {
 // The hue of the quarter of ours at `p`; w = scarred.
 vec4 cv_quarter(vec2 p) {
 	int id = cv_id(p);
-	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : our_quarters[id];
+	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : vec4(cv_pure(our_quarters[id].rgb), our_quarters[id].w);
+}
+
+// How bright the quarter of ours at `p` is, up to 1: with the grain of its houses that is all that tells two of them apart.
+float cv_level(vec2 p) {
+	int id = cv_id(p);
+	return id < 0 ? 1.0 : max(our_quarters[id].r, max(our_quarters[id].g, our_quarters[id].b));
 }
 
 // 1 where two quarters of ours meet: ink, laid over streets, walls and roofs.
@@ -285,7 +300,7 @@ vec3 cv_fire(vec2 p) {
 vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
 	float hurt = cv_hurt(p);
 	scar = max(scar, hurt);
-	if (home_hurt.w > 0.5 && cv_family(cv_quarter(p).rgb) > 0.5 && distance(p, home_hurt.xy) < home_hurt.z * (1.7 + 0.5 * rb_noise(p * 0.1))) col *= 0.42; // a band darker beside the fire
+	if (home_hurt.w > 0.5 && cv_family(cv_quarter(p).rgb) > 0.5) col *= distance(p, home_hurt.xy) < home_hurt.z * (1.7 + 0.5 * rb_noise(p * 0.1)) ? 0.42 : 0.8; // a band darker beside the fire, a little everywhere: the fire is the brightest
 	if (scar <= 0.0) return col;
 	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4, run = (p.x - p.y * 0.3) / 7.5 + (rb_noise(p * 0.05 + 21.0) - 0.5) * 0.9, line = abs(fract(run) - 0.5);
 	float was = dot(col, vec3(0.3, 0.5, 0.2));

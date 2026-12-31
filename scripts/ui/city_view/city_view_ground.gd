@@ -45,11 +45,16 @@ var map_share := 0.0
 var outline: CityOutline
 ## Their HQ.
 var tower: GenomeCore
+## The neon of nobody's ground, on the map.
+var neon: CityNeon
+var _lit_ids: Array[int] = []
+var _outside := 0.0
 
 
 func _init(p_look: CityViewLookData) -> void:
 	look = p_look
 	tower = GenomeCore.new(look.metre)
+	neon = CityNeon.new(look)
 	_fronts.resize(MOST)
 	name = "Stage"
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -71,6 +76,7 @@ func _init(p_look: CityViewLookData) -> void:
 	_eye.keep_aspect = Camera3D.KEEP_WIDTH
 	_view.add_child(_eye)
 	_view.add_child(tower)
+	_view.add_child(neon)
 	_view.add_child(_smoke)
 	camera.yaw_deg = look.yaw_deg
 	camera.pitch_deg = look.pitch_deg
@@ -150,6 +156,14 @@ func set_places(model: CityViewModel) -> void:
 	if pins != _pins:
 		_pins = pins
 		_all(&"quarter_map", CityMeshes.of_session().borrow_far().quarters.texture(pins, look.calm_reach))
+		neon.lay(CityMeshes.of_session().borrow_far().city, pins, self.at(CityViewModel.THEIRS), camera.transform().basis)
+		var list := PackedVector4Array()
+		for g in neon.groups:
+			list.append(Vector4(g.x * look.metre, g.y * look.metre, g.z * look.metre, g.w))
+		list.resize(CityNeon.MOST)
+		_all(&"neon_groups", list)
+	_lit_ids = model.ours.duplicate()
+	_show_neon()
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
@@ -184,6 +198,11 @@ func set_places(model: CityViewModel) -> void:
 func set_on_map(share: float) -> void:
 	map_share = share
 	_all(&"on_map", share)
+	_show_neon()
+
+
+func _show_neon() -> void:
+	neon.show_signs(map_share, func(p: Vector2) -> bool: return whose(p) in _lit_ids, _outside)
 
 
 ## The hue of each district as light.
@@ -290,7 +309,7 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
 	var strong := lerpf(look.core_least, 1.0, tower.strength()) if tower.strength() > 0.0 else 0.0
-	_all(&"core_quarter", Vector4(GenomeCore.SITE.x, GenomeCore.SITE.y, look.core_quarter.x, 0.0) * look.metre + Vector4(0, 0, 0, look.core_quarter.y * strong))
+	_all(&"core_quarter", Vector4(GenomeCore.SITE.x, GenomeCore.SITE.y, look.core_quarter.x, 0.0) * look.metre + Vector4(0, 0, 0, look.core_quarter.y * maxf(strong, gate * look.core_open)))
 
 
 ## How far (metres) from `from` a front stands when `share` of district `id`'s built ground lies behind it (1: all of it).
@@ -371,6 +390,8 @@ func set_fires(list: Array) -> void:
 ## The ground that is not ours `share` darker: one thing on the map counts now.
 func set_outside(share: float) -> void:
 	_all(&"outside_dark", share)
+	_outside = share
+	_show_neon()
 
 
 ## All of the city `share` darker, but for what stands in a light.

@@ -23,11 +23,11 @@ void fragment() {
 	float high = smoothstep(1.3, 3.4, pixel); // 1: seen from high up
 	vec4 quarter = cv_quarter(at.xz);
 	vec3 cold = cv_cold(pair, 0.0), warm = mix(cv_warm(pair), quarter.rgb, on_map), hue = mix(warm, cv_neon(pair), big > 0.5 ? 0.0 : 0.6 * step(0.5, lively) * (1.0 - on_map));
-	hue = mix(hue, vec3(1.0, 0.5, 0.17), 0.6 * big);
+	hue = mix(hue, vec3(1.0, 0.5, 0.17), 0.6 * big * (1.0 - on_map));
 	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : max(0.04 + 1.5 * lively, 0.8 * on_map); // the main roads are the rivers, all others creeks
 	float busy = step(0.66, rb_noise(at.xz * 0.055 + 3.0)) * step(0.75, lively); // the busiest crossings: so bright that they bloom
 	strong *= 1.0 + 0.7 * busy;
-	strong *= mix(1.0, 0.8, big * on_map) * (1.0 + 0.1 * cv_gold(quarter.rgb) * on_map);
+	strong *= mix(1.0, 0.8, big * on_map) * mix(1.0, 0.55 + 0.5 * cv_level(at.xz), on_map * cv_family(quarter.rgb));
 	hue = mix(hue, hue + vec3(0.12, 0.07, 0.03), busy);
 	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
 	col = mix(col, mix(vec3(0.09, 0.05, 0.03), mix(vec3(1.25, 0.56, 0.18), vec3(0.46, 0.55, 0.80), on_map * (1.0 - power)), max(power, 0.6 * max(awake, state.z * (1.0 - cv_cut(at.xz))))) * (y < 0.5 ? 1.0 : 0.35), deck);

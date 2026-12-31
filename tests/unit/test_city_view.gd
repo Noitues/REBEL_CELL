@@ -384,6 +384,32 @@ func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
 	assert_false(m.running())
 
 
+## Neon keeps to a few groups on nobody's ground, off every place and far from their tower; a sign over ground that is ours is gone.
+func test_neon_keeps_to_a_few_groups_off_every_place() -> void:
+	var view := _open()
+	var neon := view.stage.neon
+	var look := view.look
+	assert_between(neon.groups.size(), 6, CityNeon.MOST)
+	for g in neon.groups:
+		var at := Vector2(g.x, g.y)
+		assert_gte(at.distance_to(view.stage.at(CityViewModel.THEIRS)), look.core_quarter.x)
+		for id: int in view.model.sites:
+			assert_gte(at.distance_to(view.stage.at(id)), look.neon_off)
+		for other in neon.groups:
+			if other != g:
+				assert_gte(at.distance_to(Vector2(other.x, other.y)), look.neon_apart)
+	assert_gt(neon._signs.size(), 1)
+	for i in neon._of:
+		for id: int in view.model.sites:
+			assert_gte(Vector2(neon.groups[i].x, neon.groups[i].y).distance_to(view.stage.at(id)), look.neon_word_off, "not read with a place's name")
+	neon.show_signs(1.0, func(_p: Vector2) -> bool: return false, 0.0)
+	assert_true(neon._signs[0].visible)
+	neon.show_signs(1.0, func(_p: Vector2) -> bool: return true, 0.0)
+	assert_false(neon._signs[0].visible, "no word over our ground")
+	neon.show_signs(0.5, func(_p: Vector2) -> bool: return false, 0.0)
+	assert_false(neon._signs[0].visible, "on the map only")
+
+
 ## The main roads that lead the eye are the same every time, run through the houses, and light what stands beside them and nothing far off.
 func test_the_main_roads_lead_the_eye() -> void:
 	var city := RaidBoardCity.read(RaidBFought.CITY)
@@ -433,7 +459,10 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 	for id in range(1, 15):
 		assert_ne(ground._quarters[id], ground._quarters[CityViewModel.HOME], "the pink is our home's alone: %d" % id)
 	assert_gt(all, 0)
-	assert_eq(pairs, 0, "no two side by side have one hue")
+	assert_eq(pairs, 0, "no two side by side are equally bright")
+	for id in range(1, 15):
+		var c := Color(ground._quarters[id].x, ground._quarters[id].y, ground._quarters[id].z).linear_to_srgb()
+		assert_almost_eq(c.h, ground.look.our_hues[1].h, 0.01, "ours is one gold: %d" % id)
 	var picture := CityHues.picture(ground.look.our_hues, CityViewGround.MOST).get_image()
 	assert_eq(CityHues.at(1.0), Vector2(ground._map_from, ground._map_wide), "it lies over the same square")
 	for y in range(6, CityHues.WIDE, 12):  # the street and the raid's board read the same hue there
@@ -465,6 +494,10 @@ func test_a_raid_is_seen_to_come_from_their_hq_round_our_ground() -> void:
 	for p in view._lead_way:
 		ours += 1 if view.stage.whose(p) in m.ours else 0
 	assert_lt(ours, view._lead_way.size() / 10, "it keeps off our ground")
+	var long := 0.0
+	for i in range(1, view._lead_way.size()):
+		long += view._lead_way[i].distance_to(view._lead_way[i - 1])
+	assert_lt(long, view._lead_way[0].distance_to(start) * 1.5, "and makes no detour")
 	assert_eq(view._lead_way[-1], start)
 
 

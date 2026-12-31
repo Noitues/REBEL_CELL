@@ -229,7 +229,8 @@ func _here(id: int) -> float:
 
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
-		words(self, tr(THEIR_HQ), c + Vector2(look.finale_coin + 14.0, look.finale_text * 0.36), look.finale_text, Palette.STICKER_SAFE)
+		var wide := Palette.display().get_string_size(tr(THEIR_HQ), HORIZONTAL_ALIGNMENT_LEFT, -1, look.finale_text).x
+		words(self, tr(THEIR_HQ), c + Vector2(look.finale_coin + 14.0 if look.finale_at.x > 0.0 else -look.finale_coin - 14.0 - wide, look.finale_text * 0.36), look.finale_text, Palette.STICKER_SAFE)
 		return
 	words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
 	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 21.0), look.text_name, Palette.STICKER_SAFE)
@@ -333,9 +334,8 @@ func _home(at: Vector2, foot: Vector2) -> void:
 	draw_circle(at, r, tint, true, -1.0, true)
 	RaidBoardGlyphs.site(self, "HQ", at, r * 0.62, Palette.VINYL_INK)
 	var most := 10
-	var k := look.home_shrinks if at != foot.round() and hurt() else 1.0
 	for i in most:
-		var box := Rect2(at + Vector2(((i - most * 0.5) * (look.home_bar.x + look.home_gap) + look.home_gap * 0.5) * k, r + 10.0), look.home_bar * k)
+		var box := Rect2(at + Vector2((i - most * 0.5) * (look.home_bar.x + look.home_gap) + look.home_gap * 0.5, r + 10.0), look.home_bar)
 		draw_rect(box.grow(2.0), Palette.VINYL_EXTRUDE)
 		var full := i < health
 		draw_rect(box, tint.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
