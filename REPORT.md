@@ -1,5 +1,32 @@
 # Reports of group "doors" (newest first)
 
+# doors: stores, NEW CAMPAIGN, the picture check — 54db77f26 (31 Dec, 19:00 UTC)
+
+On hub 1a3cbdab0 (batch 29), with 9d2f5eaf8 (PATCH) in it.
+
+**Found and mended, worst first**
+1. **Left for the title from the end of a won run, the campaign comes back broken**: while the picture of the run's end has the screen, CONTINUE shows no page at all;
+   on the loot page it was a script error in every frame. That picture outlived the way home (`b_run_end.gd`, runend's). Test: red without, green with it. 0528043c3
+2. **A netrun card burned in a raid**: once it had burned out, the row of cards still asked it, a script error in every frame until the next step
+   (`raid_burn_row.gd`, cityraid's file, one handler added). Test: red without, green with it. 0528043c3
+
+**(b) On purpose**
+- Stores: nine visits with $454: stickers, PATCH, UPGRADE, implants, REMOVE, TRANSFORM, all bought with the mouse. Nothing found (PATCH was the one before).
+- NEW CAMPAIGN after an end: four runs went on into a second campaign, three of them to its end too (won, then lost). Nothing found.
+- Ten more long runs of up to 500 presses beside these. No crash, nobody stuck.
+
+**(a) The picture check**: one short run in a window, 60 presses: title, new campaign, crew, city, HQ table, first fight. Each sign is taken away for a frame; if nothing changes
+in its place, nobody could see it. Every sign it could press was in the picture (the check itself is proven: a drawn button 100 %, an empty and a covered one 0 %).
+The other way round, "looks like a sign and takes no press": only headings and what is greyed out. **Not looked at yet with a window**: raid, street, loot, CREW's pages, the end.
+In no log of the long runs was there a sign that was pressed more than once and never answered.
+
+**For cityraid, no fault, a number**: late in a campaign (raid at the last boss) asking the board what lies under the mouse takes long: about 200 places took 2.5 to 3 s, so roughly
+12 ms for each move of the mouse on this machine (`RaidBoardHands.aim` → `_street` → `bar_at` for every street, each against every site). Early raids: far less.
+
+**Checks**: the tests that touch what changed against the hub: 49 scripts, 343 tests, 0 failing, 1 pending (on f459bdb49; after it only the tool changed, its short test is green).
+
+Next: the picture check for raid, street and loot; then batch 30.
+
 # doors: one more for batch 29 — 9d2f5eaf8 (31 Dec, 17:30 UTC)
 
 On top of d53945a68, small. **PATCH cannot be bought with the mouse in any store** since the counter was rebuilt: the hit area of the box of parts lay too far
