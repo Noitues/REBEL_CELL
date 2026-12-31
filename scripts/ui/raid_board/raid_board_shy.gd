@@ -121,9 +121,10 @@ func stands(units: Dictionary, _delta: float) -> void:
 		if since < 0.0:
 			continue
 		var up := smoothstep(0.0, _n(&"SHY_STARTS"), since)
-		var side := 1.0 if i % 2 == 0 else -1.0
 		var sways := 0.0 if Settings.reduce_effects else sin(TAU * since / _n(&"SHY_SWAYS") + id * 2.1)
 		if q["unit"]["kind"] == "SCOUT":  # low, away from it, a front leg up before its eyes
 			q["pose"] = {"away": 0.24 * up, "lean": (0.2 + 0.03 * sways) * up, "hip": Vector3(0.0, 0.05, 0.0) * up, "lead": Vector3(-0.12, 0.42 + 0.05 * sways, 0.1) * up, "head": Vector3(0.0, 0.3 * sways, 0.0) * up}
-		else:  # an arm before the face, the gun down, turned aside
-			q["pose"] = {"shield": up, "lean": 0.22 * up, "away": 0.07 * up, "hip": Vector3(0.0, -0.08, 0.0) * up, "turn": Vector3(0.06, side * 0.35 + 0.05 * sways, 0.0) * up, "gun": Vector3(0.45, -0.5, 0.0) * up, "head": Vector3(0.15, side * 0.3, 0.0) * up}
+		else:
+			q["does"] = "DAZZLED"
+			q["since"] = since
+			q["from"] = _way[0]

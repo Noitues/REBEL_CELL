@@ -210,6 +210,9 @@ func stands(units: Dictionary, _delta: float) -> void:
 				var share := smoothstep(_n(&"CALL_LATE"), _n(&"CALL_LATE") + _n(&"CALL_TURN"), _turns)
 				units[id]["look"] = (_hears[id] as Vector2).rotated(PI * _n(&"CALL_FROM") * (1.0 - share))
 				units[id]["aims"] = true
+				if _turns >= _n(&"CALL_LATE"):
+					units[id]["does"] = "ABOUT"
+					units[id]["since"] = _turns - _n(&"CALL_LATE")
 		return
 	if _t == INF or _way.size() < 2:
 		return
