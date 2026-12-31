@@ -11021,3 +11021,6 @@ Ruled by the orchestrator, 2026-12-31:
 
 - With the city as the map, every third won run (`hq_event_every_runs`) stayed on its last picture for good: the HQ page went on to the event at once, while the bridge from the run waited for the HQ page. The same after CONTINUE at the title. Now the city comes first and tells what the run changed, then the event opens (`HqScene._open_owed_event`).
 - A run after which the campaign is over: its last picture goes as the campaign's end page comes, not in one frame.
+
+## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
+- With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
