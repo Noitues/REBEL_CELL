@@ -228,7 +228,7 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var peel_motion: StringName = &"loot_peel"
 @export var fly_motion: StringName = &"bits_flight"
 ## The page waits for that flight after every fight: there it runs so much faster than its two motions say.
-@export var pick_pace: float = 2.2
+@export var pick_pace: float = 3.0
 @export var land_motion: StringName = &"flight_land_pulse"
 @export var tether_bend: float = 0.18
 

@@ -38,9 +38,9 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var breath: float = 0.15
 ## After every run but the campaign's first: the flight is this long, the ground just won begins to light up so long before its end, and the news run so much
 ## faster. What opens once in a campaign (new places of a tier, their HQ) keeps its time.
-@export var rise_again: float = 1.45
-@export var early_again: float = 0.5
-@export var pace_again: float = 1.35
+@export var rise_again: float = 1.35
+@export var early_again: float = 0.37
+@export var pace_again: float = 1.6
 ## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
 @export var light_reach: Vector2 = Vector2(130, 480)
 ## The word under the photo goes in this time (seconds).

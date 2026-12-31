@@ -154,7 +154,7 @@ const PATH := "res://content/config/run_end_look.tres"
 ## Before it comes TAKEN stands alone this long after its last beat (s).
 @export var page_after := 0.7
 ## The same after every run but the campaign's first; its rows of `times` end in `AGAIN`, and the papers come and go in `aside_again_s`, the piece in `tuck_again_s`.
-@export var page_after_again := 0.45
+@export var page_after_again := 0.65
 @export var aside_again_s := 0.35
 @export var tuck_again_s := 0.2
 @export_range(0.0, 1.0) var aside_dark := 0.34
