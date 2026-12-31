@@ -147,11 +147,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var drag_from: float = 8.0
 ## Right edge and middle of the verb.
 @export var verb_at: Vector2 = Vector2(1236, 648)
-## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
-@export var network_at: Vector2 = Vector2(1256, 540)
-## The same corner while a raid is at hand: nobody is sent then, and the place of JACK IN is free.
+## The sticker of the raid at hand, its lower right corner: nobody is sent then, and the place of JACK IN is free.
 @export var raid_at: Vector2 = Vector2(1256, 700)
-@export var network_gap: float = 14.0
 ## The sign FOR THIS RAID right of the row over the hand, and how high over the pieces it is said how many there may be.
 @export var pieces_gap: float = 16.0
 @export var pieces_over: float = 9.0
@@ -202,7 +199,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "raid_at", "to_city_at", "doors_at", "credits_at"]:
+	for key in ["raid_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

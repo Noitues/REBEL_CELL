@@ -59,7 +59,7 @@ func _first() -> void:
 		game.apply_intent("op:%s" % game.gs.c.cand[i].cls)
 		await _wait(LOOK)
 	game.apply_intent("start")
-	await _until(func() -> bool: return _page() != null and _page().sign_of(&"network") != null)
+	await _until(func() -> bool: return _page() != null and _page().sign_of(&"hq") != null)
 	await _wait(LOOK * 2.5)
 	var view := _page().round.view
 	view.pick_site(view.model.places()[0])

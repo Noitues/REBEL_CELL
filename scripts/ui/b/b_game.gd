@@ -957,44 +957,16 @@ func refresh() -> void:
 	(view as BView).refresh(gs)
 	if sc == BCityPage:
 		hud.visible = false  # the city has its own Heat line and tabs
-	_to_city_sign()
 	_refresh_log()
 
 
 ## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
 var _ground: ColorRect = null
-## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
-var network_open: bool = false
-var _to_city: RaidSticker = null
-const TO_CITY := "TO THE CITY"
-
-
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if gs.c.screen != BCampaignState.SCREEN_MAP:
-		network_open = false
-	if not BCityPage.is_on() or network_open:
+	if not BCityPage.is_on():
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
-
-
-func open_network(on: bool = true) -> void:
-	network_open = on
-	refresh()
-
-
-func _to_city_sign() -> void:
-	if _to_city != null:
-		_to_city.visible = network_open
-		return
-	if not network_open:
-		return
-	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
-	_to_city.focus_mode = Control.FOCUS_NONE
-	_to_city.pressed.connect(open_network.bind(false))
-	add_child(_to_city)
-	_to_city.reset_size()
-	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
@@ -1264,7 +1236,6 @@ func _set_view(sc: Script) -> void:
 		if view.has_signal("workshop_requested"):
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
-			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)

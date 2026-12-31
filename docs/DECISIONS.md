@@ -21866,6 +21866,11 @@ were won, and the Heat raised to 25, by dev moves). Mended:
 - FOR THIS RAID: a card that is pointed at says what it does, in the raid's own words (`RaidBTrapWords`), before it is paid for.
 - QUIT: the wall of our house sinks into the dark like those beside it (`OurHouse.set_dark`). It kept its brick because only the city's own houses knew that the light goes for good.
 
+- NETWORK is gone from the city (orchestrator's ruling: if a player needs none of the old map, take the sticker away). What the old map still sends in this campaign is on the city (JACK IN, MOVE IN,
+  BACK TO HQ, MARKET, DEFEND) or in HQ (posts, bench, sale, second holster, talents, doctrines, mending). SCRUB, DAEMONS, boosts and ring segments belong to the campaign before this one. RECRUIT has
+  no button anywhere, not on the old map either: who joins comes from STOLEN GOODS. The old map stays the page of a game whose city is switched off.
+- A sticker of the kit whose word changes while it is lifted under the pointer stays in sight (`VinylSticker._rebuild`): GO IN was there for the keys only, never for the mouse.
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:
@@ -21874,7 +21879,6 @@ Open questions for the designer:
   first run never sees it in the fights that follow, and nothing says so. Default: it sells four-wedge stickers, as the reward after a fight does.
 - **A trap on the road springs only when it is pressed**, and nothing says so: a JAM was bought, laid, driven over, and did nothing. Default: in the first raid the word PRESS in marker beside the ring the
   first time somebody stands in reach.
-- **NETWORK** opens the port's old map (E3.T3, READY . GOES), another game to a newcomer. Default: hidden in the first campaign until its last uses are on the city.
 - ISSUE on the wares of the MAINFRAME. Default: BUY.
 - A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
   lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
