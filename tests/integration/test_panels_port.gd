@@ -194,7 +194,7 @@ func test_a_move_made_on_the_crew_page_is_made_and_the_page_reads_again() -> voi
 	for pencil: TalentPencil in _roster().find_children("TalentPencil", "", true, false):
 		assert_ne(pencil.next_place, "", "the place the next level fills is marked")
 		assert_eq(pencil.marked, "", "no level waits")
-	assert_eq(_roster().find_children("Empty_*", "", true, false).size(), g.roster_cap() - g.c.crew.size(), "and the places still free")
+	assert_eq(_roster().find_children("Empty_*", "", true, false).size(), mini(1, g.roster_cap() - g.c.crew.size()), "and one dashed place while somebody may still come")
 	(_roster().find_child("Move_bench_%d" % id, true, false) as VerbSticker).pressed.emit()
 	assert_true(g.is_benched(id))
 	await _frames(2)

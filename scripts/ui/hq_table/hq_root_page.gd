@@ -230,7 +230,8 @@ func _row(p: HqPiece, id: String, row: int, high: float, state: String) -> void:
 	var x := p.position.x + p.size.x + LOOK.words_gap
 	var wide := book.right_page.size.x - x - LOOK.words_gap
 	var called := NotebookPieces.pen(d.display_name, LOOK.name_px, wide)
-	var rule := NotebookPieces.pen(gs.cell.text_of(d) if state == "" else state, LOOK.rule_px, wide)
+	var says := gs.cell.text_of(d) if state == "" else state
+	var rule := NotebookPieces.pen(says, LOOK.rule_px, _even(says, LOOK.rule_px, wide))
 	called.position = Vector2(x, p.position.y + maxf(0.0, (p.size.y - called.size.y - rule.size.y) * 0.5))
 	rule.position = called.position + Vector2(0, called.size.y)
 	_right.add_child(called)
@@ -248,6 +249,18 @@ func _press_on(p: HqPiece, at: Rect2) -> Control:
 	out.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	out.gui_input.connect(p.take_press)
 	return out
+
+
+## The narrowest width, `wide` at most, at which `words` take no more lines than there: so the last line is never one word alone.
+static func _even(words: String, px: int, wide: float) -> float:
+	var f := Palette.hand()
+	var high := f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y
+	if high <= f.get_height(px) * 1.5:
+		return wide
+	var w := wide
+	while w > wide * 0.5 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, w - 6.0, px).y <= high:
+		w -= 6.0
+	return w
 
 
 func _head(words: String) -> void:
