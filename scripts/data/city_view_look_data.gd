@@ -59,6 +59,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_group("Marks (px)")
 @export var coin: float = 20.0
 @export var coin_ours: float = 12.0
+## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
+@export var next_ring: Vector2 = Vector2(6.0, 2.5)
 @export var coin_home: float = 17.0
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
