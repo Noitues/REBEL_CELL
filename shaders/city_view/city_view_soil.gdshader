@@ -57,6 +57,7 @@ void fragment() {
 		col = mix(vec3(0.002, 0.007, 0.016), vec3(0.004, 0.027, 0.041), smoothstep(0.35, 0.75, broad));
 		col += vec3(0.008, 0.055, 0.068) * (0.85 * smoothstep(0.03, 0.0, net) + 0.55 * smoothstep(0.16, 0.0, net) * step(0.3, rb_noise(m * 0.05 + time * 0.1))) * smoothstep(0.45, 0.75, broad);
 		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(sea ? 0.66 : 0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
+		col *= 1.0 + water_life;
 		if (theirs > 0.0) { // theirs lie in it too: cold, thinner, green before their tower
 			vec2 bank = at.xz - to_eye * 24.0;
 			vec3 cool = mix(rb_hash(vec2(slab, 8.0)) > 0.8 ? vec3(0.62, 0.36, 0.15) : vec3(0.16, 0.5, 0.56), CV_CORE, min(1.0, cv_core(bank) * 1.6)) + cv_neon(bank);
