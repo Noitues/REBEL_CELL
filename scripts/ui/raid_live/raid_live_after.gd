@@ -68,6 +68,11 @@ func offers(s: RaidBState) -> Array[Dictionary]:
 	return out
 
 
+## The number in the last `offers` of the play the rules know as `work`, -1: none of them.
+func find(work: Dictionary) -> int:
+	return _shown.find_custom(func(o: RaidBOffer) -> bool: return o.at == work)
+
+
 ## Lets play `i` of `offers` stay. Returns what was built in the board's words, with the rules' own in `work`, or why not ({"why"}).
 func keep(s: RaidBState, i: int) -> Dictionary:
 	var o := _shown[i]

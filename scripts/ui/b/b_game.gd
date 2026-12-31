@@ -1280,6 +1280,10 @@ func _set_view(sc: Script) -> void:
 			(view as BCityPage).raid_requested.connect(func() -> void:
 				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
 				(view as BCityPage).play_raid())
+			(view as BCityPage).raid_noted.connect(func(left: Dictionary) -> void:
+				gs.raid_left = left
+				if autosave:
+					save_game(true))
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).round.sent.connect(_runner_goes)
