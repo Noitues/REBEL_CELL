@@ -2,13 +2,13 @@
 
 **Two faults a player hits, please take them soon:**
 1. **RADIO MAST:** its traps could not be laid once the crew's own of that kind were gone: the card was grey. That is just when they are wanted.
-2. **Raid on HQ:** each place has its own traps there, but the board lit every free corner for every trap, and the rules then refused. In one raid that was 37 presses for nothing.
+2. **Raid on HQ:** each place has its own traps there, but the board lit every free corner for every trap, and the rules then refused. In one raid my tool tried 56 pieces instead of 18 because of it.
 
 Now only corners that take the trap in hand are lit; a press on another tells whose streets they are.
 
 **Seconds waited per turn (your point 4), before and after:**
 
-| raid | placing a roadblock or trap | STEP, middle | raid as a whole |
+| raid | placing a roadblock or trap | STEP, middle | until the last step |
 |---|---|---|---|
 | on HQ (seed 9) | 2.8 -> 1.1 | 2.5 -> 1.4 | 228 -> 76 |
 | the other four | 0.9 to 1.4 | 1.2 to 1.3 | 38 to 113 |
@@ -29,7 +29,7 @@ These are headless and include about 0.8 s of the tool's own pointer. The cause 
 - One event a raid costs about 3 s before STEP is back; a press ends it.
 - After the last step, 5 to 10 s until the first offer.
 
-**Tests:** 12 raid scripts and 2 of the checks, all green at the end, among them the raid by hand, won and lost, on this state. One was red on the way: the browser's recording does not know the new list of corners; it is left out there and has its own test (`test_raid_last_hand`). Not run: raid_b_raid_long, the full suite.
+**Tests:** 11 raid scripts and 2 checks green, among them the raid by hand, won and lost. Three of them (above, walls, b_next) ran before the last change, the one for the RADIO MAST, and not again. One was red on the way: the browser's recording does not know the new list of corners; it is left out there and has its own test (`test_raid_last_hand`). Not run: raid_b_raid_long, the full suite.
 
 ---
 
