@@ -22,7 +22,7 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 @export_group("Lasting works")
 @export var titles: Dictionary[String, String] = {}
 ## Those that stand on a corner; the others take a street.
-@export var on_corner: PackedStringArray = []
+@export var on_corner: PackedStringArray = PackedStringArray()
 @export var wreck_title: String = "a container on a truck"
 ## Streets in a row of a ONE WAY, corners of a GRIDLOCK.
 @export var one_run: int = 4

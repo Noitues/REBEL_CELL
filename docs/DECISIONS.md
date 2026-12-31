@@ -21811,3 +21811,15 @@ Measured from outside with `tools/transition_lab/cold_start.tscn` (a cloud machi
   opened. CONTINUE itself stops waiting for it with `BCityStore` (branch claude/helper-1).
 - Open: 13 to 15 s of every start are the engine reading 338,000 lines of scripts on one thread, before the first line of the game runs. The heavy
   autoloads, the World and the title hang together in one knot of 1,189 files.
+
+### 2026-12-31 - An exported game was broken in two ways (branch claude/helper-world)
+
+Found by raidend, checked with `godot --export-pack` and the pack played beside the editor.
+
+- `scripts/city3d/id_capture.gd` used `Png16` from `tools/`, which no export holds: that script, and with it RunManager and 28 more loads, did not
+  compile. `png16.gd` lies in `scripts/city3d` now.
+- `@export var x: PackedInt32Array = []` loses the values its .tres gives it when the project is exported: 65 lists in 33 files came empty, all the
+  raid's numbers per raid and all combo values. Written `= PackedInt32Array()` they arrive (43 declarations in 7 scripts, no value changed). All 46,204
+  stored values of content, scenes and assets are now the same in the pack as in the editor.
+- `test_export_whole.gd` watches both. After a change of a script's exported lists, `.godot/exported` must be deleted before an export: Godot keeps the
+  converted files and does not notice.

@@ -17,10 +17,10 @@ extends Resource
 @export var state: String = ""
 @export var effect: String = ""
 ## Its numbers, without that upgrade and at rank I, II and III: steps or blocks, blocks round it, times, and a second one. Empty: it has none.
-@export var n: PackedInt32Array = []
-@export var r: PackedInt32Array = []
-@export var x: PackedInt32Array = []
-@export var b: PackedInt32Array = []
+@export var n: PackedInt32Array = PackedInt32Array()
+@export var r: PackedInt32Array = PackedInt32Array()
+@export var x: PackedInt32Array = PackedInt32Array()
+@export var b: PackedInt32Array = PackedInt32Array()
 
 
 ## What is wrong with it, in words; empty when nothing is.
