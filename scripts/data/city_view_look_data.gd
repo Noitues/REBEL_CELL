@@ -81,7 +81,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var gives_aside: Vector2 = Vector2(-44, 0)
 @export var sent_at: Vector2 = Vector2(100, 10)
 ## The name of the place they want, from its sign (px): its middle, under the ring.
-@export var wanted_at: Vector2 = Vector2(0, 46)
+@export var wanted_at: Vector2 = Vector2(0, 53)
 ## How far from the sign of the place they want their way ends (px): outside the ring round it.
 @export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
