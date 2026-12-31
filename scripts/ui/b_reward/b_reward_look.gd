@@ -10,6 +10,9 @@ const BACKDROP_DIM := 0.34
 ## Behind a won fight's book stands the open store, lit: this little darker, this little out of focus (px).
 const STORE_DIM := 0.1
 const STORE_BLUR := 1.5
+## Over the street behind an event's page: hardly any, the event's lit window is the picture.
+const EVENT_DIM := 0.12
+const EVENT_BLUR := 0.0
 ## Lime terminal glass (T4 W5): the pick panels.
 const GLASS := Color(Palette.NET_BG_INNER, 0.9)
 const LIME := Palette.CELL_ACID
