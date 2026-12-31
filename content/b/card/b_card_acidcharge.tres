@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ACID CHARGE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "uncommon"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray("DELAY")
+price_credits = 12
+text_base = "CORRODE 2 on every corp segment that carries one of your charges. Partners: TIME BOMB, SLOW BURN, ROT."
+text_up1 = "CORRODE 3 on every corp segment that carries one of your charges. Partners: TIME BOMB, SLOW BURN, ROT."
+text_up2 = "CORRODE 3 on every corp segment that carries one of your charges. Partners: TIME BOMB, SLOW BURN, ROT. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = true
+nm = "ACID CHARGE"
+ops = {
+"base": [{
+"n": 2,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}],
+"up1": [{
+"n": 3,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}],
+"up2": [{
+"n": 3,
+"op": "status",
+"sel": "corp_with_bomb",
+"st": "CORRODE"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_with_bomb"
+}], [{
+"c": "exists",
+"sel": "corp_with_bomb"
+}], [{
+"c": "exists",
+"sel": "corp_with_bomb"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "no charge of yours sits on a corp segment"
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_acidcharge"
+proto_id = "ACIDCHARGE"

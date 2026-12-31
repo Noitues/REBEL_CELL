@@ -1,0 +1,527 @@
+{
+ "note": "Talents: fight / street (COMBO, its netrun half), raid acts, and the campaign economy rules (slice S1x).",
+ "talents": {
+  "AP": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "ap",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc L2379 r.ap (o.tal AP)"
+   ]
+  },
+  "BANK": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_interest_cap",
+     "n": {
+      "lv": "bankInt"
+     }
+    }
+   ],
+   "engine": [
+    "imaxOf L2451 (once per crew)"
+   ]
+  },
+  "CQB": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "near_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "cqbDmg"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc cqb L2433; dmgOf L2493"
+   ],
+   "text_fixed": {
+    "1": "near radius: within 1 cell (dmgOf L2493)"
+   }
+  },
+  "CROSS": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_extra_trait",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "rollOffer / pickTalent L2328"
+   ]
+  },
+  "DMG": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc tc(o,DMG) L2379"
+   ]
+  },
+  "EXEC": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "exec",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc exec; hit L2511"
+   ]
+  },
+  "FORT": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "walls",
+     "radius": 1,
+     "field": "wall_hp",
+     "mode": "add",
+     "n": 3
+    }
+   ],
+   "engine": [
+    "round setup L2474 (fort within 1 of its spot)"
+   ]
+  },
+  "HAGGLE": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_shop_discount",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "haggle / modCostS L2341 (once per crew)"
+   ]
+  },
+  "HEAD": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "head_pay",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc head; kill L2488"
+   ]
+  },
+  "HOLSTER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "slots",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "slots L2232"
+   ]
+  },
+  "MENDER": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "walls",
+     "radius": 2,
+     "field": "wall_mend",
+     "mode": "max",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "tick_end L2559 mend"
+   ]
+  },
+  "OVERRIDE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "vs_jam_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "overrideDmg"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc override; dmgOf L2492"
+   ]
+  },
+  "OVERSEER": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "devices",
+     "radius": {
+      "lv": "tinkReach"
+     },
+     "field": "tinker",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "tink L2465 (counts once with TINKER)"
+   ],
+   "text_fixed": {
+    "1": "TINKER reach 1 cell"
+   },
+   "text_levers": [
+    "devTinkMine",
+    "devTinkShock",
+    "devTinkTar",
+    "devTinkSentry"
+   ]
+  },
+  "PACK": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_keep_extra",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "keptOf L2334"
+   ]
+  },
+  "PIERCE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "pierce_behind",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc pierce; shot L2534"
+   ]
+  },
+  "QUICK": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "t1extra",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc t1extra L2379"
+   ]
+  },
+  "RANGEFINDER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "band_pct",
+     "mode": "max",
+     "n": 0
+    }
+   ],
+   "engine": [
+    "wCalc L2433 bandP max 0"
+   ]
+  },
+  "REACH": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "opCalc rb L2361 tc(o,REACH)"
+   ]
+  },
+  "RESON": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "reson",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc reson; hit L2530"
+   ],
+   "text_levers": [
+    "resonMax"
+   ]
+  },
+  "SCOPE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "far_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "longShotDmg"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc scope; dmgOf L2492 (distance >= longShotMin)"
+   ],
+   "text_known_stale": {
+    "base": {
+     "2": "page TALENTS text says +2; lever longShotDmg = 3 (dmgOf L2492). Q designer: page text stale",
+     "4": "page TALENTS text says 4 or more nodes; lever longShotMin = 3. Q designer: page text stale"
+    }
+   }
+  },
+  "SHOT": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "shots",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc tc(o,SHOT) L2379"
+   ]
+  },
+  "SHRAPNEL": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "splash_add",
+     "mode": "add",
+     "n": {
+      "lv": "shrapnelAdd"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "blast",
+     "mode": "add",
+     "n": {
+      "lv": "shrapnelAdd"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "blast"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2432, L2437"
+   ]
+  },
+  "SIGNAL": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "jam",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "jam"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "jam"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc jam branch L2382"
+   ]
+  },
+  "STAR": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "star_add",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc st L2372 tc(o,STAR)"
+   ]
+  },
+  "STATIC": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "jam_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "staticDmg"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "jam"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2438"
+   ]
+  },
+  "SWARMTAC": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "shots",
+     "mode": "add",
+     "n": {
+      "count": "r_auto_ops_near",
+      "radius": 2,
+      "cap": {
+       "lv": "swarmTacMax"
+      }
+     },
+     "if": {
+      "c": "r_tag",
+      "tag": "AUTO"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc swarmtac L2434-2435"
+   ]
+  },
+  "TANK": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "tank_dmg",
+     "mode": "add",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc tank; dmgOf L2492"
+   ]
+  },
+  "SKEET": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "skeet_dmg",
+     "mode": "add",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc skeet; dmgOf L2492"
+   ]
+  },
+  "VETHANDS": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "count": "r_star_above_1",
+      "mul": {
+       "lv": "vetDmg"
+      }
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2436"
+   ],
+   "text_fixed": {
+    "2": "example: star 3 weapon",
+    "3": "example: star 3 / star 4",
+    "4": "example: star 4 weapon"
+   }
+  },
+  "LEARN": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_xp_mul",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "round end XP L2576"
+   ]
+  },
+  "TRAINER": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_xp_team",
+     "n": {
+      "lv": "trainerXp"
+     }
+    }
+   ],
+   "engine": [
+    "round end XP L2576"
+   ]
+  },
+  "COMBO": {
+   "ops": [
+    {
+     "op": "start_mod",
+     "field": "chain_energy",
+     "n": {
+      "lv": "chainTalent"
+     },
+     "per": "holder"
+    },
+    {
+     "op": "r_act",
+     "field": "vs_hurt_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "comboRaidDmg"
+     }
+    }
+   ],
+   "engine": [
+    "fightCfg0 L793 (chain_energy)",
+    "dmgOf L2492 (combo, vs a unit already hit)"
+   ],
+   "text_slots": [
+    "netrun",
+    "raid"
+   ]
+  }
+ }
+}

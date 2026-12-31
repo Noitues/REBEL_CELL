@@ -10,51 +10,18 @@ static var forced := false
 static var refused := false
 
 
-## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
+## True when runs are played on the World (`StreetRouteConfigData.world.on`).
 static func is_on() -> bool:
-	return not refused and (forced or CityCampaignMap.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
-## The route of `session`'s run on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
-static func route(session: NetrunSession, corp: CorporationData, size: Vector2) -> WorldRouteData:
+## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
+static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
-	var place := place_of(corp, session.run.site_id)
-	var graph := NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run))
-	world.prepare_street(place.x, hash(String(session.run.site_id)), WorldRouteData.kinds_of(graph), place.y)
-	return WorldRouteData.of_graph(world, place.x, graph, String(corp.id), place.y)
-
-
-## The climb of `session`'s run at their HQ, on THE GENOME CORE; the street that runs at its gate is asked for with it. `error` as in `route`.
-static func climb(session: NetrunSession, corp: CorporationData, size: Vector2) -> HelixRouteData:
-	var world := World.of_session()
-	_open(world, size)
-	world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)
-	return HelixRouteData.of_ladder(world, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), String(corp.id),
-		HqLadderWords.kind_overrides(session.run.map))
-
-
-## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the
-## nearest tier that has any; the sites of a tier go round its places in the order of their ids, so two in one district take different stretches.
-static func place_of(corp: CorporationData, id: StringName) -> Vector2i:
-	var mine := corp.city_grid.get_site(id)
-	var places := {}  # tier of the campaign -> the city's places
-	for s: Dictionary in _districts()["sites"]:
-		if not int(s["id"]) in [CityViewModel.HOME, CityViewModel.THEIRS]:
-			var tier := maxi(1, int(s["tier"]))  # the city counts from 0, its first two are the first ring
-			if not places.has(tier):
-				places[tier] = []
-			(places[tier] as Array).append(int(s["id"]))
-	var tier := clampi(mine.tier if mine != null else 1, 1, int(places.keys().max()))
-	var here: Array = places[tier]
-	IdSort.sort_ids(here)
-	var ids: Array = []
-	for s in corp.city_grid.sites:
-		if mine != null and s.tier == mine.tier:
-			ids.append(String(s.id))
-	IdSort.sort_ids(ids)
-	var i := maxi(0, ids.find(String(id)))
-	return Vector2i(here[i % here.size()], i / here.size())
+	var art := HqEdge.ART if run.at_their_hq else hash(run.site)  # the way to their gate shows the same houses
+	world.prepare_street(run.place.x, art, WorldRouteData.kinds_of(run.graph), run.place.y)
+	return WorldRouteData.of_graph(world, run.place.x, run.graph, run.corp, run.place.y)
 
 
 static func _districts() -> Dictionary:

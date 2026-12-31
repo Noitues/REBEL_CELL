@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "HARDLINE"
+text = "/root repairs cost half (rounded up)."
+tags = PackedStringArray("WAR")
+effect = "root_repair_half"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+new_1129 = false
+object_type = "CELL_DOCTRINE"
+scope = "CAMPAIGN"
+family = PackedStringArray()
+campaign_tag = "WAR"
+text_old = "Barricades +1 hp."
+effects = [{
+"amount": 1,
+"effect": "root_repair_half",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+page_rule = "HQ: ws:repair and shop:hq (/root repairs) cost ceil(price / 2), after BLACK BUDGET"
+effect_v53 = "raid_lever"
+amount_v53 = 1
+lever_v53 = "devBarHp"
+id = &"b_cell_doctrine_hardline"
+proto_id = "HARDLINE"

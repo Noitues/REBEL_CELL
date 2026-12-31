@@ -1,0 +1,170 @@
+{
+ "note": "statuses = counts on a wedge (w.st), cap status_cap each. helps 1 = a state that helps its wedge (THORNS): not a harmful status, so EXPLOIT and AUTO-DOC do not count it. CHARGED is a wedge state (TIME BOMB), not a count. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
+ "status_cap": 9,
+ "statuses": {
+  "VIRUS": {
+   "reading": 1,
+   "family": "VIRUS",
+   "leaves": "-1 per tick",
+   "hook": "ON_TICK",
+   "sides": "BOTH"
+  },
+  "JAM": {
+   "reading": 1,
+   "family": "JAM",
+   "leaves": "-1 per skipped action",
+   "hook": "ON_ACT",
+   "sides": "BOTH"
+  },
+  "MARK": {
+   "reading": 1,
+   "family": "MARK",
+   "leaves": "-1 per hit taken",
+   "hook": "ON_HIT",
+   "sides": "BOTH"
+  },
+  "HAYWIRE": {
+   "reading": 0,
+   "family": "HAYWIRE",
+   "leaves": "-1 per action",
+   "hook": "ON_ACT",
+   "sides": "CORP"
+  },
+  "WEAKENED": {
+   "reading": 1,
+   "family": "JAM",
+   "leaves": "-1 per action it takes",
+   "hook": "ON_ACT",
+   "sides": "BOTH"
+  },
+  "TOXIN": {
+   "reading": 1,
+   "family": "DRAIN",
+   "leaves": "-1 per heal turned",
+   "hook": "ON_HEAL",
+   "sides": "BOTH"
+  },
+  "EXPOSED": {
+   "reading": 1,
+   "family": "MARK",
+   "leaves": "-1 per tick",
+   "hook": "ON_HIT, ON_TICK",
+   "sides": "BOTH"
+  },
+  "CORRODE": {
+   "reading": 1,
+   "family": "VIRUS",
+   "leaves": "-1 per tick",
+   "hook": "ON_BLOCK_GAIN, ON_TICK",
+   "sides": "BOTH"
+  },
+  "THORNS": {
+   "reading": 0,
+   "helps": 1,
+   "family": "REFLECT",
+   "leaves": "-1 per tick",
+   "hook": "ON_HIT, ON_TICK",
+   "sides": "BOTH"
+  }
+ },
+ "reading_statuses": [
+  "VIRUS",
+  "JAM",
+  "MARK",
+  "WEAKENED",
+  "TOXIN",
+  "EXPOSED",
+  "CORRODE"
+ ],
+ "wedge_states": [
+  {
+   "id": "BLOCK",
+   "when": "w.blk > 0",
+   "means": "soaks damage"
+  },
+  {
+   "id": "IMMUNE",
+   "when": "w.res has a key",
+   "means": "that status cannot land on it"
+  },
+  {
+   "id": "FORTIFIED",
+   "when": "w.blk > 0 and (w.kb > 0 or BULWARK on a wedge of yours)",
+   "means": "its block does not clear"
+  },
+  {
+   "id": "EMPOWERED",
+   "when": "holds AMP, or corp offensive wedge while enrage > 0",
+   "means": "its action is +n"
+  },
+  {
+   "id": "HASTED",
+   "when": "holds OVERCLOCK",
+   "means": "acts once more"
+  },
+  {
+   "id": "HOT",
+   "when": "holds HOT",
+   "means": "each action after the first +2, +3, +4"
+  },
+  {
+   "id": "LATE",
+   "when": "holds DELAY",
+   "means": "acts once more in the late step"
+  },
+  {
+   "id": "LOCKED_ON",
+   "when": "holds LOCKON",
+   "means": "counts as under a needle"
+  },
+  {
+   "id": "CONVERTED",
+   "when": "info(s,i).t differs from w.t (a mode card, or w.sd)",
+   "means": "acts as another wedge type this turn"
+  },
+  {
+   "id": "THREAT",
+   "when": "corp wedge under a needle",
+   "means": "acts twice and adds the enemy's signature status"
+  },
+  {
+   "id": "UNDER_NEEDLE",
+   "when": "pos(s,i) is a needle slot",
+   "means": "acts twice"
+  },
+  {
+   "id": "JUST_TAKEN",
+   "when": "w.fl",
+   "means": "changed sides this turn; sits out until the next turn"
+  },
+  {
+   "id": "REFLECTING",
+   "when": "w.rf (REFLECT on the DEFEND that guarded it)",
+   "means": "the damage its block stops goes back to the attacker"
+  },
+  {
+   "id": "COUNTER",
+   "when": "w.cm (COUNTERMEASURE on the DEFEND that guarded it)",
+   "means": "a wedge that hits it gets JAM 1"
+  },
+  {
+   "id": "MIRROR",
+   "when": "w.mir (REFLECT on a STATUS wedge: the wedge itself)",
+   "means": "a status aimed at it goes back to the sender"
+  },
+  {
+   "id": "LEECH",
+   "when": "w.dr (DRAIN on the DEFEND that guarded it)",
+   "means": "it restores health equal to the damage its block stops"
+  },
+  {
+   "id": "CHARGED",
+   "when": "w.b holds ARMED (the wedge held TIME BOMB and sat out last turn; either side)",
+   "means": "its next action counts double"
+  }
+ ],
+ "other_flags": {
+  "hw": "HARDWIRE: its buffs are not used up",
+  "sd": "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (HEAL), 3 = TURRET MODE (ATTACK), 4 = SIGNAL MODE (STATUS)"
+ }
+}

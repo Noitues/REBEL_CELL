@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "KILL LIST"
+cost = 3
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "rare"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Needs TAG, PROFILE."
+text_up1 = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Costs 2. Needs TAG, PROFILE."
+text_up2 = "Every MARKED corp segment, lowest index first: take it (+1 energy) if it has 5 or less integrity, else 3 damage. Clears all marks. Costs 2. Needs TAG, PROFILE. ++: costs 1."
+has_ok_rule = true
+has_why = false
+nm = "KILL LIST"
+ops = {
+"base": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}],
+"up1": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}],
+"up2": [{
+"args": {
+"dmg": {
+"lv": "markKillDmg"
+},
+"hp": {
+"lv": "markKillHp"
+},
+"refund": {
+"lv": "markExecRefund"
+}
+},
+"id": "kill_list",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}], [{
+"c": "exists",
+"sel": "corp_marked_any"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_killlist"
+proto_id = "KILLLIST"

@@ -1,0 +1,197 @@
+<title>Rebel Cell Revolver</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the cylinder on the left, the corp units and their printed intents on the right, the timeline under both. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+h2{font-family:var(--display);font-size:14px;margin:0 0 6px;letter-spacing:.04em}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}.top .sp{flex:1}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#cyl{width:100%;max-width:420px;height:auto;display:block}
+.box{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel);min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.foes{display:flex;flex-wrap:wrap;gap:8px}
+.foe{width:190px;text-align:left;display:flex;flex-direction:column;gap:4px;padding:8px}
+.foe.focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.foe .nm{font-family:var(--display);font-size:15px;color:var(--corp)}
+.bar{height:6px;background:#222;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bad)}
+.intents{display:flex;gap:4px;flex-wrap:wrap}
+.int{font-size:11px;padding:2px 5px;border-radius:3px;background:#222c3a}
+.int.now{background:#3a1720;color:#ffb3bb;font-weight:600}
+.int.atk{color:#ff8f9a}.int.def{color:#9fe8de}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:120px;min-height:86px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:70ch}
+table.tl{border-collapse:collapse;font-size:11px;width:100%}
+.tl td,.tl th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+.tl th{color:var(--dim);font-weight:400}
+.tlwrap{overflow-x:auto}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:56px}
+</style>
+
+<div class="top"><h1>Revolver</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy: Brute + Swarm</option><option value="mid">Mid: Brute + Sniper</option><option value="hard">Hard: Brute + Guard + Sniper</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button><span class="sp"></span></div>
+<p class="note">Your rig is a six-chamber cylinder. Load cards into chambers; each END TURN the top <b id="spt">2</b> chambers fire, then the cylinder turns so the next ones come up. Every corp unit prints its next moves. Plan which round fires on which turn.</p>
+<div class="wrap">
+  <div>
+    <svg id="cyl" viewBox="0 0 420 420" role="img" aria-label="Cylinder"></svg>
+    <div class="row" style="justify-content:center">
+      <button id="spinL">↺ turn back</button><button id="spinR">turn ahead ↻</button>
+    </div>
+    <p class="note" id="spinNote" style="text-align:center"></p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <div id="banner"></div>
+    <div class="stats"><span>HP <b id="hp"></b></span><span>Block <b id="blk"></b></span><span>Energy <b id="en"></b></span><span>Turn <b id="turn"></b></span></div>
+    <div class="hint" id="hint"></div>
+    <div class="box"><h2>Corp units (click to focus your aimed rounds)</h2><div class="foes" id="foes"></div></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+  </div>
+</div>
+<div class="box" style="margin-top:12px"><h2>Timeline: what happens if you load nothing more</h2><div class="tlwrap" id="tl"></div></div>
+<div class="box" style="margin-top:12px"><h2>Log</h2><div class="log" id="log"></div></div>
+<details class="box" style="margin-top:12px"><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+
+<script>
+"use strict";
+const CARDS={
+  SHOT:{cost:1,aim:true,tx:"Fires: 6 damage to the focused unit."},
+  SCATTER:{cost:1,tx:"Fires: 3 damage to every unit."},
+  BRACE:{cost:1,tx:"Fires: +10 block for this turn's corp moves."},
+  BREACH:{cost:1,aim:true,tx:"Fires: 5 damage that ignores armor, and strips it."},
+  AMP:{cost:1,tx:"Fires: the next round to fire does double."},
+  ECHO:{cost:1,tx:"Fires: repeats the round that fired just before it."},
+  STUN:{cost:2,aim:true,tx:"Fires: the focused unit skips its move this turn."},
+  RELOAD:{cost:0,tx:"Fires: +2 energy next turn."}
+};
+const KINDS={
+  BRUTE:{n:"Brute",hp:26,moves:[["ATK",4],["ATK",4],["CHARGE",0],["ATK",5]]},
+  GUARD:{n:"Guard",hp:18,moves:[["ARMOR",4],["ATK",3],["ARMOR",4],["ATK",3]]},
+  SWARM:{n:"Swarm",hp:12,moves:[["MULTI",1,3],["ATK",1],["MULTI",1,3]]},
+  SNIPER:{n:"Sniper",hp:12,moves:[["AIM",0],["AIM",0],["SHOOT",11]]}
+};
+const FIGHTS={easy:["BRUTE","SWARM"],mid:["BRUTE","SNIPER"],hard:["BRUTE","GUARD","SNIPER"]};
+const BASE={hp:36,energy:3,hand:4,shots:2,freeSpin:1,spinCost:1,roundsStay:false,lookahead:3,
+  deck:{SHOT:4,SCATTER:1,BRACE:3,BREACH:1,AMP:1,ECHO:1,STUN:1,RELOAD:1}};
+const LEVERS=[["hp","Your HP",1,99],["energy","Energy per turn",1,6],["hand","Hand size",1,7],["shots","Chambers fired per turn",1,3],["freeSpin","Free turns of the cylinder per turn",0,3],["spinCost","Energy per extra turn",0,3],["lookahead","Intents shown ahead",1,4]];
+let cfg=JSON.parse(JSON.stringify(BASE));
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* ---------- engine ---------- */
+function newFight(seed,fight){
+  const s={rng:(seed*2654435761)|0,hp:cfg.hp,block:0,energy:cfg.energy,bonus:0,spent:0,net:0,turn:1,ch:Array(6).fill(null),foes:[],hand:[],draw:[],discard:[],uid:1,focus:0,outcome:"",log:[],amp:0,lastFired:null};
+  FIGHTS[fight].forEach((k,i)=>s.foes.push({id:i,k,hp:KINDS[k].hp,max:KINDS[k].hp,armor:0,mi:(i*1)%KINDS[k].moves.length,charged:false,stun:false}));
+  for(const [k,n] of Object.entries(cfg.deck))for(let i=0;i<n;i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+const live=s=>s.foes.filter(f=>f.hp>0);
+function avail(s){return cfg.energy+s.bonus-s.spent-Math.max(0,Math.abs(s.net)-cfg.freeSpin)*cfg.spinCost}
+function load(s,hi,chamber){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(d.cost>avail(s))return false;
+  if(s.ch[chamber])s.discard.push({id:s.ch[chamber].id,k:s.ch[chamber].k});
+  s.ch[chamber]={id:c.id,k:c.k,target:d.aim?s.focus:null};s.spent+=d.cost;s.hand.splice(hi,1);return true}
+function spin(s,dir){if(s.outcome)return false;const n=s.net+dir;if(Math.abs(n)>5)return false;const old=s.net;s.net=n;if(avail(s)<0){s.net=old;return false}
+  s.ch=dir>0?[...s.ch.slice(1),s.ch[0]]:[s.ch[5],...s.ch.slice(0,5)];return true}
+function hit(s,f,d,ignoreArmor){if(!f||f.hp<=0)return 0;const a=ignoreArmor?0:f.armor;const dealt=Math.max(0,d-a);f.hp-=dealt;return dealt}
+function tgt(s,id){const f=s.foes.find(x=>x.id===id&&x.hp>0);return f||live(s)[0]}
+function fire(s,round,ev){if(!round)return;const mult=s.amp?2:1;let used=true;
+  const k=round.k;
+  if(k==="SHOT"){const f=tgt(s,round.target);const d=hit(s,f,6*mult);ev.push(`SHOT ${f?KINDS[f.k].n:""} ${d}`)}
+  else if(k==="SCATTER"){for(const f of live(s))hit(s,f,3*mult);ev.push("SCATTER")}
+  else if(k==="BRACE"){s.block+=10*mult;ev.push(`BRACE +${10*mult}`)}
+  else if(k==="BREACH"){const f=tgt(s,round.target);const d=hit(s,f,5*mult,true);if(f)f.armor=0;ev.push(`BREACH ${f?KINDS[f.k].n:""} ${d}`)}
+  else if(k==="AMP"){used=false;s.amp=1;ev.push("AMP");s.lastFired=round;return}
+  else if(k==="ECHO"){if(s.lastFired&&s.lastFired.k!=="ECHO"){ev.push("ECHO →");fire(s,s.lastFired,ev);return}ev.push("ECHO (nothing)")}
+  else if(k==="STUN"){const f=tgt(s,round.target);if(f)f.stun=true;ev.push(`STUN ${f?KINDS[f.k].n:""}`)}
+  else if(k==="RELOAD"){s.nextBonus=(s.nextBonus||0)+2*mult;ev.push("RELOAD")}
+  if(used)s.amp=0;s.lastFired=round}
+function foeMove(s,f,ev){const m=KINDS[f.k].moves[f.mi];const t=m[0];
+  if(f.stun){f.stun=false;ev.push(`${KINDS[f.k].n} stunned`);return}
+  const dmg=(v)=>{const b=Math.min(s.block,v);s.block-=b;s.hp-=v-b;return v-b};
+  if(t==="ATK"){const v=m[1]*(f.charged?2:1);f.charged=false;const l=dmg(v);ev.push(`${KINDS[f.k].n} hits ${v}${l<v?` (${v-l} blocked)`:""}`)}
+  else if(t==="MULTI"){let l=0;for(let i=0;i<m[2];i++)l+=dmg(m[1]);ev.push(`${KINDS[f.k].n} ${m[2]}×${m[1]}`)}
+  else if(t==="SHOOT"){const l=dmg(m[1]);ev.push(`${KINDS[f.k].n} shoots ${m[1]}`)}
+  else if(t==="CHARGE"){f.charged=true;ev.push(`${KINDS[f.k].n} charges`)}
+  else if(t==="ARMOR"){f.armor=m[1];ev.push(`${KINDS[f.k].n} armor ${m[1]}`)}
+  else ev.push(`${KINDS[f.k].n} aims`)}
+function resolve(s){const ev=[];const hp0=s.hp;
+  for(let i=0;i<cfg.shots;i++){const r=s.ch[i];fire(s,r,ev);if(r&&!cfg.roundsStay){s.discard.push({id:r.id,k:r.k});s.ch[i]=null}}
+  for(const f of s.foes)if(f.hp<=0&&!f.dead){f.dead=true;ev.push(`${KINDS[f.k].n} destroyed`)}
+  for(const f of live(s)){if(KINDS[f.k].moves[f.mi][0]!=="ARMOR"&&f.armorTurns!==undefined){}foeMove(s,f,ev)}
+  for(const f of live(s)){const m=KINDS[f.k].moves[f.mi];if(m[0]!=="ARMOR")f.armor=0;f.mi=(f.mi+1)%KINDS[f.k].moves.length}
+  s.block=0;
+  // the cylinder turns: fired chambers move away, the next come to the top
+  for(let i=0;i<cfg.shots;i++)s.ch=[...s.ch.slice(1),s.ch[0]];
+  const lost=hp0-s.hp;
+  if(s.hp<=0)s.outcome="lost";else if(!live(s).length)s.outcome="won";
+  return{ev,lost}}
+function endTurn(s){const r=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];s.spent=0;s.net=0;s.bonus=s.nextBonus||0;s.nextBonus=0;
+  if(!s.outcome){s.turn++;draw(s)}return r}
+function timeline(s,n){const t=clone(s);t.hand=[];const rows=[];for(let i=0;i<n&&!t.outcome;i++){const fires=t.ch.slice(0,cfg.shots).map(r=>r?r.k:"·");const intents=live(t).map(f=>KINDS[f.k].n+": "+mv(f,KINDS[f.k].moves[f.mi]));const turn=t.turn;const r=resolve(t);t.turn++;t.spent=0;t.net=0;rows.push({turn,fires,intents,lost:r.lost,hp:t.hp,foes:live(t).map(f=>KINDS[f.k].n+" "+f.hp).join(", "),out:t.outcome})}return rows}
+function mv(f,m){const t=m[0];return t==="ATK"?`hit ${m[1]*(f&&f.charged?2:1)}`:t==="MULTI"?`${m[2]}×${m[1]}`:t==="SHOOT"?`shoot ${m[1]}`:t==="CHARGE"?"charge (next hit ×2)":t==="ARMOR"?`armor ${m[1]}`:"aim"}
+
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=-1,log=[];
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return}render()}
+function start(){S=newFight(+$("seed").value||1,$("fight").value);undo=[];sel=-1;log=["Fight start."];render()}
+function render(){
+  $("spt").textContent=cfg.shots;
+  $("hp").textContent=Math.max(0,S.hp)+"/"+cfg.hp;$("blk").textContent=S.block;$("en").textContent=avail(S)+"/"+(cfg.energy+S.bonus);$("turn").textContent=S.turn;
+  renderCyl();
+  const fb=$("foes");fb.innerHTML="";
+  for(const f of S.foes){const b=el("button","foe"+(S.focus===f.id?" focus":""));if(f.hp<=0){b.disabled=true}
+    const ms=KINDS[f.k].moves;let ints="";for(let i=0;i<cfg.lookahead;i++){const m=ms[(f.mi+i)%ms.length];const cls=(m[0]==="ATK"||m[0]==="MULTI"||m[0]==="SHOOT")?"atk":m[0]==="ARMOR"?"def":"";ints+=`<span class="int ${i===0?"now":""} ${cls}">${i===0?"now: ":"+"+i+": "}${mv(i===0?f:null,m)}</span>`}
+    b.innerHTML=`<span class="nm">${KINDS[f.k].n}${f.hp<=0?" ✕":""}</span><span>${Math.max(0,f.hp)}/${f.max} HP${f.armor?` · armor ${f.armor}`:""}${f.charged?" · CHARGED":""}${f.stun?" · stunned":""}</span><div class="bar"><i style="width:${Math.max(0,f.hp)/f.max*100}%"></i></div><div class="intents">${ints}</div>`;
+    b.onclick=()=>{S.focus=f.id;render()};fb.append(b)}
+  const h=$("hand");h.innerHTML="";S.hand.forEach((c,i)=>{const d=CARDS[c.k];const b=el("button","card"+(i===sel?" sel":""));b.innerHTML=`<span class="nm">${i+1}. ${c.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${d.tx}</span>`;if(d.cost>avail(S))b.style.opacity=.5;b.onclick=()=>{sel=sel===i?-1:i;render()};h.append(b)});
+  const n=S.net;const nx=(dir)=>{const v=Math.max(0,Math.abs(n+dir)-cfg.freeSpin)-Math.max(0,Math.abs(n)-cfg.freeSpin);return v>0?v*cfg.spinCost+"⚡":v<0?"refund":"free"};
+  $("spinL").textContent=`↺ turn back (${nx(-1)})`;$("spinR").textContent=`turn ahead ↻ (${nx(1)})`;$("spinNote").textContent="Turning moves every chamber one step. Top "+cfg.shots+" fire at END TURN.";
+  $("hint").textContent=S.outcome?"":sel>=0?`Click a chamber to load ${S.hand[sel].k}${CARDS[S.hand[sel].k].aim?" (aimed at the focused unit: "+KINDS[(tgt(S,S.focus)||{k:"BRUTE"}).k].n+")":""}.`:"Pick a card, then a chamber. Space ends the turn.";
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Won":"Lost"} on turn ${S.turn}. HP ${Math.max(0,S.hp)}/${cfg.hp}. R restarts.</div>`:"";
+  const rows=timeline(S,5);let t=`<table class="tl"><tr><th>turn</th><th>you fire</th><th>corp moves</th><th>HP lost</th><th>HP after</th><th>corp left</th></tr>`;
+  for(const r of rows)t+=`<tr><td>${r.turn}</td><td>${r.fires.join(" + ")}</td><td>${r.intents.join(" · ")}</td><td style="color:${r.lost?"var(--bad)":"var(--good)"}">${r.lost?"−"+r.lost:"0"}</td><td>${Math.max(0,r.hp)}</td><td>${r.foes||"none"}${r.out?" · "+r.out.toUpperCase():""}</td></tr>`;
+  $("tl").innerHTML=t+"</table>";
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n")}
+function renderCyl(){const svg=$("cyl");const cx=210,cy=210,R=140;let o=`<circle cx="${cx}" cy="${cy}" r="${R+44}" fill="#10151d" stroke="#283241" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="34" fill="#151b24" stroke="#36d6c3"/>`;
+  o+=`<text x="${cx}" y="20" text-anchor="middle" fill="#ffe066" font-family="Oxanium" font-size="13">▼ FIRING ▼</text>`;
+  for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const r=S.ch[i];const firing=i<cfg.shots;const turnIn=Math.floor(i/cfg.shots);
+    o+=`<g data-ch="${i}" style="cursor:${sel>=0?"pointer":"default"}"><circle cx="${x}" cy="${y}" r="50" fill="${r?"#123c39":"#0a0e13"}" stroke="${firing?"#ffe066":sel>=0?"#36d6c3":"#335066"}" stroke-width="${firing?4:2}"${sel>=0?' stroke-dasharray="6 4"':""}/>`;
+    o+=`<text x="${x}" y="${y-4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="16" fill="${r?"#36d6c3":"#3e4b5c"}">${r?r.k:"empty"}</text>`;
+    if(r&&r.target!=null){const f=S.foes.find(q=>q.id===r.target);o+=`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="#c792ea">→ ${f?KINDS[f.k].n:""}</text>`}
+    o+=`<text x="${x}" y="${y+28}" text-anchor="middle" font-size="10" fill="#7d8b9c">${turnIn===0?"fires now":"fires in "+turnIn}</text></g>`}
+  svg.innerHTML=o}
+$("cyl").addEventListener("click",e=>{const g=e.target.closest("[data-ch]");if(!g||sel<0)return;const i=+g.dataset.ch;const hi=sel;sel=-1;act(()=>{const ok=load(S,hi,i);if(ok)log.unshift(`T${S.turn}: loaded ${S.ch[i].k} in chamber ${i+1}.`);return ok})});
+$("spinL").onclick=()=>act(()=>spin(S,-1));$("spinR").onclick=()=>act(()=>spin(S,1));
+$("endBtn").onclick=()=>{if(S.outcome)return;sel=-1;const r=endTurn(S);undo=[];log.unshift(`T${S.turn-(S.outcome?0:1)}: ${r.ev.join(" · ")}${r.lost?` — you lose ${r.lost}`:""}`);render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();sel=-1;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("fight").onchange=start;$("seed").onchange=start;
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,a,z] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type="number";i.min=a;i.max=z;i.value=cfg[k];i.id="lv_"+k;lb.append(i);b.append(lb)}
+  const rs=el("label","");rs.append(document.createTextNode("Rounds stay after firing"));const ck=el("input");ck.type="checkbox";ck.checked=cfg.roundsStay;ck.id="lv_roundsStay";rs.append(ck);b.append(rs);
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,a,z] of LEVERS)cfg[k]=Math.max(a,Math.min(z,+$("lv_"+k).value||0));cfg.roundsStay=$("lv_roundsStay").checked;for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="q"||k==="arrowleft"){e.preventDefault();$("spinL").click()}else if(k==="e"||k==="arrowright"){e.preventDefault();$("spinR").click()}
+  else if(k==="escape"){sel=-1;render()}else if(/^[1-7]$/.test(k)){const i=+k-1;if(i<S.hand.length){sel=sel===i?-1:i;render()}}});
+buildLevers();start();
+window.RV={get S(){return S},newFight,load,spin,endTurn,resolve,timeline,clone,cfg:()=>cfg,setCfg:c=>{cfg=c},CARDS};
+</script>

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "AIM"
+exhaust = false
+face = {
+"attack": "NEEDLES",
+"defend": "NEEDLES",
+"duration": "",
+"heal": "NEEDLES",
+"line": "",
+"multiplier": "",
+"rewrites": "",
+"status": "NEEDLES",
+"timing": ""
+}
+family = "AIM"
+id = &"fw_card_aim"
+is_status = false
+kind = "KIND_SIGNATURE"
+only_on = ""
+plays_as = "buff"
+proto_id = "AIM"
+rarity = "C"
+readings = PackedStringArray("threats", "pointed", "pointed", "threats")
+rule_text = "Reaches the wedges under the needles instead of its neighbors."
+tags = PackedStringArray("INDIRECT", "UNIQUE")
+target = "TG_OWN_WEDGE"

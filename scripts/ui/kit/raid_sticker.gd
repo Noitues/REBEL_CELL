@@ -16,6 +16,8 @@ var step: int = UiTheme.HEADING
 var fill: StringName = PINK
 var tilt_deg: float = -2.0
 var vinyl: VinylSticker
+## The mouse is over the sticker.
+var _hovered: bool = false
 
 
 func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringName = PINK, p_tilt: float = -2.0) -> void:
@@ -25,8 +27,8 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	tilt_deg = p_tilt
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
-	add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # focus = the vinyl's rainbow sheen and curl, no brackets
+	focus_mode = Control.FOCUS_NONE
+	add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # A-219.2: no focus look (hover is the curl)
 	for key in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(key, StyleBoxEmpty.new())
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
@@ -41,10 +43,8 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	vinyl.text = shown_text()
 	vinyl.seed = absi(p_text.hash()) % 997
 	add_child(vinyl, false, Node.INTERNAL_MODE_FRONT)
-	mouse_entered.connect(_state)
-	mouse_exited.connect(_state)
-	focus_entered.connect(_state)
-	focus_exited.connect(_state)
+	mouse_entered.connect(_hover.bind(true))
+	mouse_exited.connect(_hover.bind(false))
 	_fit()
 	MotionSkip.register_passive(self)  # B3: the result stamp-down lands with any press that ends a motion
 
@@ -97,12 +97,18 @@ func _notification(what: int) -> void:
 		_place()
 
 
+## The mouse on (true) or off the sticker (A-219.2: hover is the only live state).
+func _hover(on: bool) -> void:
+	_hovered = on
+	_state()
+
+
 func _state() -> void:
 	if vinyl == null:
 		return
 	if disabled:
 		vinyl.set_state(VinylSticker.State.DISABLED)
-	elif is_hovered() or has_focus():
+	elif _hovered:
 		vinyl.set_state(VinylSticker.State.HOVER)
 	else:
 		vinyl.set_state(VinylSticker.State.REST)

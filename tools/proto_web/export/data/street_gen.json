@@ -1,0 +1,2971 @@
+{
+ "note": "Street = CL.streetDepth layers of 1..4 nodes (rows 0-3), links forward; seed = Math.imul(seed,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593 (stream 'street', see rng.json). The generation order (streetGen in code_only 'street.streetGen') is part of the contract: shuffles and chance() calls must happen in that order for identical streets. Node types: fight (ROUTER), elite, event (TERMINAL), shop (MAINFRAME), rack (SERVER RACK), boss. Rewards per node type: see the street flow in ENGINE_ORDER.md.",
+ "levers": {
+  "archMax": 2,
+  "counterAimPct": 0,
+  "counterPct": 35,
+  "eliteFrom": 3,
+  "elitePct": 85,
+  "eliteTo": 6,
+  "hpLossT1": 2,
+  "linkExtraPct": 45,
+  "mfExtraPct": 10,
+  "mfFreeMove": 0,
+  "mfFrom": 3,
+  "mfTo": 5,
+  "patchCost": 6,
+  "patchHeal": 6,
+  "patchStep": 3,
+  "rackHeal": 6,
+  "rackMid": 4,
+  "rewardClass": 2,
+  "rewardOfferN": 3,
+  "rewardPools": "op,imp,impup,wpn,upg",
+  "rewardUpgrades": "slot,inv,depot,vault,repair",
+  "runHpFIXER": 33,
+  "runHpGUNNER": 30,
+  "runHpHACKER": 27,
+  "runHpPerLv": 2,
+  "runHpSAPPER": 30,
+  "stTier1a": 1,
+  "stTier1b": 3,
+  "stTier1c": 3,
+  "stTier2a": 2,
+  "stTier2b": 4,
+  "stTier2c": 4,
+  "stTier3a": 5,
+  "stTier3b": 6,
+  "stTier3c": 6,
+  "stTier4a": 5,
+  "stTier4b": 6,
+  "stTier4c": 6,
+  "streetBranch": 1,
+  "streetDepth": 8,
+  "streetMax": 4,
+  "streetMaxLinks": 2,
+  "streetMin": 2,
+  "streetSeedMul": 7919,
+  "streetStarts": 3,
+  "streetsPerDistrict": 2,
+  "termHeal": 5,
+  "terminalPct": 25
+ },
+ "node_labels": {
+  "boss": "BLOCK SERVER",
+  "elite": "ELITE",
+  "event": "TERMINAL",
+  "fight": "ROUTER",
+  "rack": "SERVER RACK",
+  "shop": "MAINFRAME"
+ },
+ "room_labels": {
+  "boss": "BOSS",
+  "elite": "ELITE",
+  "event": "EVENT",
+  "fight": "FIGHT",
+  "rack": "SERVER RACK",
+  "safe": "SAFEHOUSE",
+  "shop": "MAINFRAME"
+ },
+ "story_labels": [
+  "ground floor",
+  "2nd floor",
+  "3rd floor",
+  "top floor"
+ ],
+ "places_mid": [
+  "lobby",
+  "parking deck",
+  "loading dock",
+  "3rd floor offices",
+  "atrium",
+  "skybridge",
+  "server floor",
+  "maintenance shaft",
+  "sublevel archive",
+  "courier hall",
+  "cafeteria",
+  "security desk"
+ ],
+ "arch_pool_tier1": [
+  "firewall",
+  "swarm",
+  "gyro"
+ ],
+ "arch_pool_tier2plus": [
+  "firewall",
+  "swarm",
+  "gyro",
+  "bunker",
+  "berserk",
+  "mimic",
+  "immune",
+  "phoenix",
+  "tracer",
+  "noise",
+  "landfill",
+  "shatter",
+  "warden",
+  "citadel",
+  "vault",
+  "piledriver",
+  "tsunami"
+ ],
+ "counter_wheels": [
+  "purge",
+  "firebreak",
+  "defuse",
+  "breach",
+  "quar",
+  "null",
+  "gyrolock",
+  "drain",
+  "failover",
+  "mirror",
+  "throttle"
+ ],
+ "asset_keys": [
+  "TURRET",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE",
+  "FIREWALL"
+ ],
+ "asset_cap": 3,
+ "implant_exclusive": [
+  [
+   "LONGNUDGE",
+   "SNAPNUDGE"
+  ]
+ ],
+ "card_rarity_weights": {
+  "rwC0": 62,
+  "rwC1": 40,
+  "rwC2": 28,
+  "rwR0": 8,
+  "rwR1": 18,
+  "rwR2": 30,
+  "rwU0": 30,
+  "rwU1": 42,
+  "rwU2": 42
+ },
+ "implant_rarity_weights": {
+  "iwC1": 50,
+  "iwC2": 30,
+  "iwR1": 15,
+  "iwR2": 28,
+  "iwU1": 35,
+  "iwU2": 42
+ },
+ "offer_rules": "rollOffer(R,classes,n,rich,nClass): n cards, at least nClass from the class pools, rest neutral; weights rwC/rwU/rwR + tr where tr = 0 normal, 1 rich (street tier < 3) or 2 rich (tier 3); POWER kind only when rich. rollImps: weights iwC/U/R + 1 or 2 (tier 3).",
+ "samples": [
+  {
+   "seed": 1,
+   "site_tier": 1,
+   "depth": 8,
+   "places": [
+    "street level",
+    "server floor",
+    "skybridge",
+    "atrium",
+    "parking deck",
+    "sublevel archive",
+    "courier hall",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       22,
+       23
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       23
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       31,
+       32
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 2,
+      "type": "event",
+      "arch": null,
+      "tier": 1,
+      "links": [
+       32
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       32
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       41
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 2,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       42,
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 1,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       52
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "rack",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       53
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "elite",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "shop",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       62,
+       63,
+       64
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       63,
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 3,
+      "type": "fight",
+      "arch": "gyrolock",
+      "tier": 3,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 2,
+      "type": "rack",
+      "arch": "firewall",
+      "tier": 3,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 2,
+   "site_tier": 1,
+   "depth": 8,
+   "places": [
+    "street level",
+    "loading dock",
+    "sublevel archive",
+    "courier hall",
+    "3rd floor offices",
+    "skybridge",
+    "lobby",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       21,
+       22
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       32,
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 1,
+      "links": [
+       41
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 1,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       42,
+       43,
+       44
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       44
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       51
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 2,
+      "type": "rack",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       52
+      ]
+     },
+     {
+      "id": 44,
+      "layer": 4,
+      "row": 3,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 3,
+      "links": [
+       52
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 3,
+      "type": "elite",
+      "arch": "throttle",
+      "tier": 3,
+      "links": [
+       63,
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "elite",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 1,
+      "type": "fight",
+      "arch": "mirror",
+      "tier": 3,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 3,
+      "type": "rack",
+      "arch": "firewall",
+      "tier": 3,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "site_tier": 1,
+   "depth": 8,
+   "places": [
+    "street level",
+    "atrium",
+    "server floor",
+    "cafeteria",
+    "lobby",
+    "security desk",
+    "skybridge",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 1,
+      "links": [
+       23
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 1,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       31,
+       32
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 3,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       31,
+       32
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 1,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 3,
+      "type": "elite",
+      "arch": "firewall",
+      "tier": 1,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "rack",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 2,
+      "type": "elite",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       52,
+       53
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "elite",
+      "arch": "mirror",
+      "tier": 3,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 3,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "shop",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       62,
+       63
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "shop",
+      "arch": null,
+      "tier": 3,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "fight",
+      "arch": "firebreak",
+      "tier": 3,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "elite",
+      "arch": "firewall",
+      "tier": 3,
+      "links": [
+       71,
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 1,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 3,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 1,
+      "type": "rack",
+      "arch": "swarm",
+      "tier": 3,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 1,
+   "site_tier": 2,
+   "depth": 8,
+   "places": [
+    "street level",
+    "skybridge",
+    "3rd floor offices",
+    "parking deck",
+    "cafeteria",
+    "security desk",
+    "sublevel archive",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 2,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "berserk",
+      "tier": 2,
+      "links": [
+       22,
+       23
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "fight",
+      "arch": "phoenix",
+      "tier": 2,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 2,
+      "links": [
+       32,
+       33
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 3,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 2,
+      "links": [
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 1,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 2,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 2,
+      "type": "elite",
+      "arch": "citadel",
+      "tier": 2,
+      "links": [
+       42
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 3,
+      "type": "event",
+      "arch": null,
+      "tier": 2,
+      "links": [
+       42,
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "fight",
+      "arch": "landfill",
+      "tier": 4,
+      "links": [
+       51
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 2,
+      "type": "elite",
+      "arch": "mimic",
+      "tier": 4,
+      "links": [
+       52,
+       53
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "rack",
+      "arch": "tracer",
+      "tier": 4,
+      "links": [
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 4,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "shop",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       62,
+       63
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "tsunami",
+      "tier": 4,
+      "links": [
+       63,
+       64
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 4,
+      "links": [
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 4,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 4,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 4,
+      "links": [
+       73
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 1,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 73,
+      "layer": 7,
+      "row": 2,
+      "type": "fight",
+      "arch": "tsunami",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 0,
+      "type": "rack",
+      "arch": "warden",
+      "tier": 4,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 2,
+   "site_tier": 2,
+   "depth": 8,
+   "places": [
+    "street level",
+    "server floor",
+    "skybridge",
+    "sublevel archive",
+    "courier hall",
+    "maintenance shaft",
+    "lobby",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "tracer",
+      "tier": 2,
+      "links": [
+       21
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "vault",
+      "tier": 2,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 2,
+      "links": [
+       23
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 2,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "vault",
+      "tier": 2,
+      "links": [
+       32,
+       33
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "tracer",
+      "tier": 2,
+      "links": [
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 2,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 2,
+      "type": "elite",
+      "arch": "swarm",
+      "tier": 2,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 3,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 2,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 4,
+      "links": [
+       51
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 2,
+      "type": "rack",
+      "arch": "phoenix",
+      "tier": 4,
+      "links": [
+       52,
+       53
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "elite",
+      "arch": "mimic",
+      "tier": 4,
+      "links": [
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 4,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "elite",
+      "arch": "drain",
+      "tier": 4,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 4,
+      "links": [
+       63
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "shop",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "berserk",
+      "tier": 4,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "elite",
+      "arch": "mimic",
+      "tier": 4,
+      "links": [
+       71,
+       72,
+       73
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "citadel",
+      "tier": 4,
+      "links": [
+       73
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 2,
+      "type": "fight",
+      "arch": "noise",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 73,
+      "layer": 7,
+      "row": 3,
+      "type": "fight",
+      "arch": "breach",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 3,
+      "type": "rack",
+      "arch": "firewall",
+      "tier": 4,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "site_tier": 2,
+   "depth": 8,
+   "places": [
+    "street level",
+    "lobby",
+    "3rd floor offices",
+    "skybridge",
+    "server floor",
+    "parking deck",
+    "security desk",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "noise",
+      "tier": 2,
+      "links": [
+       21
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "defuse",
+      "tier": 2,
+      "links": [
+       22
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 2,
+      "links": [
+       21,
+       22
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "mirror",
+      "tier": 2,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "tracer",
+      "tier": 2,
+      "links": [
+       32
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "elite",
+      "arch": "shatter",
+      "tier": 2,
+      "links": [
+       41
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 2,
+      "type": "fight",
+      "arch": "firebreak",
+      "tier": 2,
+      "links": [
+       42,
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "rack",
+      "arch": "firewall",
+      "tier": 4,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 1,
+      "type": "fight",
+      "arch": "defuse",
+      "tier": 4,
+      "links": [
+       53,
+       54
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "fight",
+      "arch": "vault",
+      "tier": 4,
+      "links": [
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "elite",
+      "arch": "noise",
+      "tier": 4,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "landfill",
+      "tier": 4,
+      "links": [
+       62,
+       63
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "fight",
+      "arch": "swarm",
+      "tier": 4,
+      "links": [
+       63,
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "phoenix",
+      "tier": 4,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "elite",
+      "arch": "tsunami",
+      "tier": 4,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 4,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "event",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 1,
+      "type": "shop",
+      "arch": null,
+      "tier": 4,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 2,
+      "type": "fight",
+      "arch": "mirror",
+      "tier": 4,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 2,
+      "type": "rack",
+      "arch": "swarm",
+      "tier": 4,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 1,
+   "site_tier": 3,
+   "depth": 8,
+   "places": [
+    "street level",
+    "maintenance shaft",
+    "loading dock",
+    "parking deck",
+    "skybridge",
+    "security desk",
+    "server floor",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "phoenix",
+      "tier": 5,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 5,
+      "links": [
+       23
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "defuse",
+      "tier": 5,
+      "links": [
+       23,
+       24
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "fight",
+      "arch": "mimic",
+      "tier": 5,
+      "links": [
+       31,
+       32
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       32
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "berserk",
+      "tier": 5,
+      "links": [
+       32
+      ]
+     },
+     {
+      "id": 24,
+      "layer": 2,
+      "row": 3,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "fight",
+      "arch": "null",
+      "tier": 5,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 1,
+      "type": "elite",
+      "arch": "landfill",
+      "tier": 5,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 2,
+      "type": "shop",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "elite",
+      "arch": "drain",
+      "tier": 6,
+      "links": [
+       51
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 2,
+      "type": "rack",
+      "arch": "swarm",
+      "tier": 6,
+      "links": [
+       52,
+       53,
+       54
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "fight",
+      "arch": "warden",
+      "tier": 6,
+      "links": [
+       53,
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       61,
+       62,
+       63
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 6,
+      "links": [
+       62,
+       63
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "fight",
+      "arch": "firewall",
+      "tier": 6,
+      "links": [
+       64
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 6,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 6,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 2,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 64,
+      "layer": 6,
+      "row": 3,
+      "type": "elite",
+      "arch": "gyro",
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 1,
+      "type": "fight",
+      "arch": "mimic",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 3,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 1,
+      "type": "rack",
+      "arch": "bunker",
+      "tier": 6,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 2,
+   "site_tier": 3,
+   "depth": 8,
+   "places": [
+    "street level",
+    "security desk",
+    "parking deck",
+    "courier hall",
+    "skybridge",
+    "atrium",
+    "server floor",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 0,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 5,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "bunker",
+      "tier": 5,
+      "links": [
+       22
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 5,
+      "links": [
+       23
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 5,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "landfill",
+      "tier": 5,
+      "links": [
+       32
+      ]
+     },
+     {
+      "id": 23,
+      "layer": 2,
+      "row": 2,
+      "type": "fight",
+      "arch": "gyro",
+      "tier": 5,
+      "links": [
+       32,
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 1,
+      "type": "fight",
+      "arch": "phoenix",
+      "tier": 5,
+      "links": [
+       41,
+       42
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 2,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 5,
+      "links": [
+       42,
+       43
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 3,
+      "type": "fight",
+      "arch": "berserk",
+      "tier": 5,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "elite",
+      "arch": "phoenix",
+      "tier": 6,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 1,
+      "type": "rack",
+      "arch": "berserk",
+      "tier": 6,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 2,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 6,
+      "links": [
+       53
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "elite",
+      "arch": "mimic",
+      "tier": 6,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 6,
+      "links": [
+       63
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 1,
+      "type": "fight",
+      "arch": "mimic",
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 2,
+      "type": "elite",
+      "arch": "citadel",
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "null",
+      "tier": 6,
+      "links": [
+       72,
+       73
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 73,
+      "layer": 7,
+      "row": 3,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 2,
+      "type": "rack",
+      "arch": "landfill",
+      "tier": 6,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 3,
+   "site_tier": 3,
+   "depth": 8,
+   "places": [
+    "street level",
+    "parking deck",
+    "skybridge",
+    "maintenance shaft",
+    "cafeteria",
+    "sublevel archive",
+    "loading dock",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 5,
+      "links": [
+       21
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "noise",
+      "tier": 5,
+      "links": [
+       22
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "breach",
+      "tier": 5,
+      "links": [
+       31,
+       32
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 3,
+      "type": "fight",
+      "arch": "shatter",
+      "tier": 5,
+      "links": [
+       33,
+       34
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       41
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 1,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       42,
+       43
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 2,
+      "type": "fight",
+      "arch": "noise",
+      "tier": 5,
+      "links": [
+       42
+      ]
+     },
+     {
+      "id": 34,
+      "layer": 3,
+      "row": 3,
+      "type": "elite",
+      "arch": "firewall",
+      "tier": 5,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 0,
+      "type": "elite",
+      "arch": "immune",
+      "tier": 6,
+      "links": [
+       51
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 1,
+      "type": "fight",
+      "arch": "berserk",
+      "tier": 6,
+      "links": [
+       52,
+       53
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "rack",
+      "arch": "bunker",
+      "tier": 6,
+      "links": [
+       52,
+       53
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 1,
+      "type": "elite",
+      "arch": "tsunami",
+      "tier": 6,
+      "links": [
+       61,
+       62
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 2,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       62,
+       63
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 3,
+      "type": "fight",
+      "arch": "null",
+      "tier": 6,
+      "links": [
+       63
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "elite",
+      "arch": "warden",
+      "tier": 6,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 3,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 6,
+      "links": [
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "fight",
+      "arch": "null",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 2,
+      "type": "fight",
+      "arch": "immune",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 1,
+      "type": "rack",
+      "arch": "warden",
+      "tier": 6,
+      "links": []
+     }
+    ]
+   ]
+  },
+  {
+   "seed": 1,
+   "site_tier": 4,
+   "hq": true,
+   "depth": 8,
+   "places": [
+    "street level",
+    "lobby",
+    "skybridge",
+    "parking deck",
+    "3rd floor offices",
+    "atrium",
+    "loading dock",
+    "roof relay"
+   ],
+   "layers": [
+    [
+     {
+      "id": 11,
+      "layer": 1,
+      "row": 1,
+      "type": "fight",
+      "arch": "landfill",
+      "tier": 5,
+      "links": [
+       21
+      ]
+     },
+     {
+      "id": 12,
+      "layer": 1,
+      "row": 2,
+      "type": "fight",
+      "arch": "piledriver",
+      "tier": 5,
+      "links": [
+       21,
+       22
+      ]
+     },
+     {
+      "id": 13,
+      "layer": 1,
+      "row": 3,
+      "type": "fight",
+      "arch": "breach",
+      "tier": 5,
+      "links": [
+       21,
+       22
+      ]
+     }
+    ],
+    [
+     {
+      "id": 21,
+      "layer": 2,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       31
+      ]
+     },
+     {
+      "id": 22,
+      "layer": 2,
+      "row": 1,
+      "type": "fight",
+      "arch": "null",
+      "tier": 5,
+      "links": [
+       32,
+       33
+      ]
+     }
+    ],
+    [
+     {
+      "id": 31,
+      "layer": 3,
+      "row": 0,
+      "type": "event",
+      "arch": null,
+      "tier": 5,
+      "links": [
+       41
+      ]
+     },
+     {
+      "id": 32,
+      "layer": 3,
+      "row": 1,
+      "type": "fight",
+      "arch": "noise",
+      "tier": 5,
+      "links": [
+       42
+      ]
+     },
+     {
+      "id": 33,
+      "layer": 3,
+      "row": 2,
+      "type": "elite",
+      "arch": "quar",
+      "tier": 5,
+      "links": [
+       43
+      ]
+     }
+    ],
+    [
+     {
+      "id": 41,
+      "layer": 4,
+      "row": 1,
+      "type": "rack",
+      "arch": "vault",
+      "tier": 6,
+      "links": [
+       51,
+       52
+      ]
+     },
+     {
+      "id": 42,
+      "layer": 4,
+      "row": 2,
+      "type": "fight",
+      "arch": "mimic",
+      "tier": 6,
+      "links": [
+       53
+      ]
+     },
+     {
+      "id": 43,
+      "layer": 4,
+      "row": 3,
+      "type": "elite",
+      "arch": "citadel",
+      "tier": 6,
+      "links": [
+       53,
+       54
+      ]
+     }
+    ],
+    [
+     {
+      "id": 51,
+      "layer": 5,
+      "row": 0,
+      "type": "fight",
+      "arch": "tracer",
+      "tier": 6,
+      "links": [
+       61
+      ]
+     },
+     {
+      "id": 52,
+      "layer": 5,
+      "row": 1,
+      "type": "elite",
+      "arch": "warden",
+      "tier": 6,
+      "links": [
+       61,
+       62,
+       63
+      ]
+     },
+     {
+      "id": 53,
+      "layer": 5,
+      "row": 2,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       62
+      ]
+     },
+     {
+      "id": 54,
+      "layer": 5,
+      "row": 3,
+      "type": "fight",
+      "arch": "tsunami",
+      "tier": 6,
+      "links": [
+       62,
+       63
+      ]
+     }
+    ],
+    [
+     {
+      "id": 61,
+      "layer": 6,
+      "row": 0,
+      "type": "fight",
+      "arch": "failover",
+      "tier": 6,
+      "links": [
+       71
+      ]
+     },
+     {
+      "id": 62,
+      "layer": 6,
+      "row": 1,
+      "type": "elite",
+      "arch": "bunker",
+      "tier": 6,
+      "links": [
+       72
+      ]
+     },
+     {
+      "id": 63,
+      "layer": 6,
+      "row": 3,
+      "type": "event",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       71,
+       72
+      ]
+     }
+    ],
+    [
+     {
+      "id": 71,
+      "layer": 7,
+      "row": 0,
+      "type": "shop",
+      "arch": null,
+      "tier": 6,
+      "links": [
+       81
+      ]
+     },
+     {
+      "id": 72,
+      "layer": 7,
+      "row": 1,
+      "type": "fight",
+      "arch": "firebreak",
+      "tier": 6,
+      "links": [
+       81
+      ]
+     }
+    ],
+    [
+     {
+      "id": 81,
+      "layer": 8,
+      "row": 1,
+      "type": "boss",
+      "arch": "boss",
+      "tier": 6,
+      "links": []
+     }
+    ]
+   ]
+  }
+ ]
+}

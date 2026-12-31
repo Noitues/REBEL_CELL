@@ -41,25 +41,6 @@ static func place(corporation_id: StringName, boss: bool, day: bool, site_id: St
 	return {"corp": corp, "kind": KIND_HQ if boss else KIND_SITE, "day": day and not NIGHT_ONLY.has(corp), "site": site_id}
 
 
-## Whether this campaign's current run plays by day (see DAY_EVERY); no campaign: night.
-static func is_day(campaign: CampaignState) -> bool:
-	return campaign != null and posmod(campaign.runs_started, DAY_EVERY) == DAY_REMAINDER
-
-
-## The place of a fight against `enemies` (EnemyData of each foe that is not a satellite) in
-## `campaign`: the corporation is the campaign's, else the first enemy's.
-static func place_for(campaign: CampaignState, enemies: Array[EnemyData], site_id: StringName = &"") -> Dictionary:
-	var corp: StringName = campaign.corporation_id if campaign != null else &""
-	var boss := false
-	for e in enemies:
-		if e == null:
-			continue
-		boss = boss or e.is_boss
-		if corp == &"":
-			corp = e.corporation_id
-	return place(corp, boss, is_day(campaign), site_id)
-
-
 ## The file name stem of `p` (corp_kind_time).
 static func stem(p: Dictionary) -> String:
 	return "%s_%s_%s" % [String(p["corp"]), String(p["kind"]), "day" if bool(p["day"]) else "night"]
@@ -356,7 +337,9 @@ static func landmark_box(cfg: CityConfig, path: String, lot: Vector2, corp: Stri
 	if not _fit_boxes.has(key):
 		_fit_boxes[key] = _body_box(path, keep)
 	var b: AABB = _fit_boxes[key]
-	b.position += CityIsoCamera.lot_to_world(cfg, lot)
+	var k := HqCompoundStage.hq_scale(cfg, corp)  # S9e.5: the landmark stands at cfg.hq_scale_by_corp (scaled about its own origin, as HqCompoundStage.place)
+	b.position = b.position * k + CityIsoCamera.lot_to_world(cfg, lot)
+	b.size *= k
 	return b
 
 

@@ -235,3 +235,14 @@ func _play(k: int, s: float, wedges: Array[Dictionary], lines: Array[Dictionary]
 			on["hp"] = int(x["health"][1])
 			on["good"] = int(x["health"][1]) > int(x["health"][0])
 
+
+## The recording's end: all twelve ours.
+static func all_ours(end: Dictionary) -> Dictionary:
+	var d := end.duplicate(true)
+	for w: Dictionary in d["wedges"]:
+		w["us"] = shown_ours(w)
+		w["turned"] = 0.0
+		for key: String in ["hot", "dim", "hit", "threat"]:
+			w[key] = 0.0
+	d["lines"] = []
+	return d

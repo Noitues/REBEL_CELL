@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "HACKER"
+counter_enemy = ""
+display_name = "HAYWIRE"
+grow = PackedStringArray("PUPPET", "FEEDBACK")
+id = &"fw_family_haywire"
+idea = "their wedges hit their own side"
+proto_id = "haywire"
+signature = "HAYWIRE"

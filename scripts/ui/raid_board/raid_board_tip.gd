@@ -12,6 +12,7 @@ const LIST := 0.2
 var title := ""
 ## What no tip lies over (screen px): the evidence.
 var clear := Rect2()
+var _words := ""
 var _age := INF
 var _on := Rect2()
 
@@ -25,7 +26,7 @@ func _init() -> void:
 
 ## Explains what is at `on` (screen px): `p_title` and `words`; `rest` waits until the pointer rests on it.
 func tell(on: Rect2, p_title: String, words: String, rest: bool = false) -> void:
-	if p_title == title:
+	if p_title == title and words == _words:
 		_on = on
 		if visible:
 			_place()
@@ -34,6 +35,7 @@ func tell(on: Rect2, p_title: String, words: String, rest: bool = false) -> void
 	if words == "":
 		return
 	title = p_title
+	_words = words
 	_on = on
 	for c in get_children():
 		remove_child(c)

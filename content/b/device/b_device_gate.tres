@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Gate"
+abbr = "GATE"
+color = "#c3a6ff"
+cost_lever = "dcGate"
+hp_lever = "devHp"
+job = "redirects at a crossing"
+rar = 3
+text = "Goes on a CROSSING road cell (where two paths meet). Every ground unit that steps onto it is sent down the path with the MOST cells left to the Safehouse (it jumps onto that path at the crossing; if its own path is the longest it stays). Stays all raid. Partners: any build with reach on the long road, TAR beyond it, FORTRESS. Drones fly over."
+roles = PackedStringArray("REDIRECT")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_dev_gate"
+}]
+}
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray("DEVICES")
+applies = PackedStringArray("PULLED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_gate"
+proto_id = "GATE"

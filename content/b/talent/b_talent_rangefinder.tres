@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "RANGE FINDER"
+text = "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT."
+class_id = "GUNNER"
+ops = {
+"base": [{
+"field": "band_pct",
+"mode": "max",
+"n": 0,
+"op": "r_act"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "GUNNER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_rangefinder"
+proto_id = "RANGEFINDER"

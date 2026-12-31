@@ -1,0 +1,305 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 56
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("2_ev")
+id = &"refuse_default"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e1")])
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 56
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v4"]
+script = ExtResource("2_ev")
+id = &"refuse_card"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e3")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 64
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v6"]
+script = ExtResource("2_ev")
+id = &"refuse_wedge"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e5")])
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 56
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v8"]
+script = ExtResource("2_ev")
+id = &"refuse_place"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e7")])
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2
+spread_px = 36
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v10"]
+script = ExtResource("2_ev")
+id = &"refuse_price"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e9")])
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2
+spread_px = 40
+cone_deg = 1
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v14"]
+script = ExtResource("2_ev")
+id = &"refuse_disabled_reason"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e13")])
+
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("1_fx")
+kind = &"rf_cross"
+phase = 0
+clock = 1
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 2.5
+spread_px = 56
+cone_deg = 2
+color = Color(1, 0.239216, 0.658824, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v16"]
+script = ExtResource("2_ev")
+id = &"refuse_move"
+budget_motion = &"button_refused"
+tier = &"fx_whisper"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 0
+settle_ms = 0
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 0
+impact_ease = 0
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e15")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"refuse"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("v2"), SubResource("v4"), SubResource("v6"), SubResource("v8"), SubResource("v10"), SubResource("v14"), SubResource("v16")])

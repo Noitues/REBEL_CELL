@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ETCHING ACID"
+rarity = "common"
+price_credits = 26
+text = "Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, DELAY)."
+plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
+spike = false
+build = "DELAY"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"add": {
+"lv": "etchAdd"
+},
+"op": "damage_mod",
+"src": "virus",
+"stage": "corrode_tick"
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_etching"
+proto_id = "ETCHING"

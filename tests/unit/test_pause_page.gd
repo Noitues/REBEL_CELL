@@ -8,7 +8,6 @@ func before_each() -> void:
 	_live = Motion.force_live
 	Motion.force_live = true
 	RunManager.scene_switching_enabled = false
-	RunManager.new_campaign(51)
 
 
 func after_each() -> void:
@@ -36,4 +35,4 @@ func test_no_sticker_or_halo_is_cut_off() -> void:
 		scroll = scroll.get_parent() as Control
 	var room := scroll.get_global_rect()
 	for b: Control in menu._stickers:
-		assert_true(room.encloses(b.get_global_rect().grow(VinylSticker.FOCUS_HALO_PX)), "%s with its halo" % b.name)
+		assert_true(room.encloses(b.get_global_rect().grow(PauseMenu.PEEL_ROOM)), "%s with its peel" % b.name)

@@ -21,6 +21,12 @@ extends Control
 
 signal resumed
 signal quit_to_title
+## The second press on a restart row (`offer_restarts`).
+signal restart_fight_pressed
+signal restart_campaign_pressed
+
+## `func() -> bool`: saves the campaign before the player leaves for the title or the desktop (PanelPlace.save).
+var save_first := Callable()
 
 var settings_panel: SettingsPanel = null
 ## Parity CODEX-01: the Codex open from the menu (the title's book), or null.
@@ -52,8 +58,6 @@ var resume_button: HoloSticker
 var abandon_run_button: Button = null
 var abandon_campaign_button: Button = null
 var exit_dialog: ConfirmDialog = null
-## Who had focus before the menu opened (the combat hand); it gets it back on close.
-var _return_focus: Control = null
 
 
 ## Menu size: wide enough for the Controls grid and Accessibility switches at text scale
@@ -65,7 +69,9 @@ const RESUME_PX := 34
 const ROW_PX := 22
 const STICKER_SCALE_MAX := 1.5
 ## Room round the stickers inside the scroll (px).
-const STICKER_ROOM := int(VinylSticker.FOCUS_HALO_PX + ConfirmDialog.FOCUS_ROOM * 0.5)
+## Round a sticker (px): its corner peels over the edge.
+const PEEL_ROOM := 5.0
+const STICKER_ROOM := int(PEEL_ROOM + ConfirmDialog.FOCUS_ROOM * 0.5)
 ## The grease-pencil notes: type step and tilt (deg) under Resume, the abandon sticker and quit.
 const NOTE_STEP := UiTheme.LABEL
 const RESUME_NOTE_TILT := -2.0
@@ -132,7 +138,7 @@ func _init() -> void:
 	resume_chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	resume_hint = InputPrompt.chip_label(resume_chip)
 	var resume_box := resume_cell.get_parent().get_parent()  # the cell: [sticker + note beside], hint, note below
-	resume_box.add_theme_constant_override(&"separation", int(VinylSticker.FOCUS_HALO_PX))  # the key hint clear of the halo
+	resume_box.add_theme_constant_override(&"separation", int(PEEL_ROOM))  # the key hint clear of the halo
 	resume_box.add_child(resume_chip)
 	_resume_beside = _notes[0]
 	_resume_below = PencilWords.new(_resume_beside.words, RESUME_NOTE_TILT)
@@ -148,21 +154,11 @@ func _init() -> void:
 	_cell(_left, "Codex", tr("Codex"), VinylSticker.Fill.WHITE, ROW_PX, show_codex)
 	# ABANDON-QUIT: in a run, abandon it; at HQ (a live campaign, no run), abandon the campaign.
 	# Same slot (top right), same rules and dialogs (ExitDialogs, hold to confirm).
-	if RunManager.has_active_run():
-		abandon_run_button = _cell(_right, "AbandonRun", tr("Abandon run"), VinylSticker.Fill.PINK, ROW_PX, confirm_abandon_run,
-			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
-	elif RunManager.has_campaign():
-		abandon_campaign_button = _cell(_right, "AbandonCampaign", tr("Abandon campaign"), VinylSticker.Fill.PINK, ROW_PX, confirm_abandon_campaign,
-			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
 	_gap_under_abandon()
-	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, func() -> void:
-		if RunManager.campaign != null and RunManager.autosave() != OK:
-			_open_exit(ExitDialogs.not_saved(), quit_to_title.emit)
-			return
-		quit_to_title.emit())
+	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, quit_to_main)
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
 		tr("Come Back Soon"), Palette.PENCIL_PLAN, QUIT_NOTE_TILT)
-	_link_columns()
+	_bind_keys()
 	# H24 S11 / PAUSE-02: the campaign's share code in a mono field with a copy button (it
 	# read like debug output on the HQ's Pirate Radio note, then as a plain line here).
 	var code := share_code()
@@ -179,7 +175,7 @@ func _init() -> void:
 		row.add_child(head)
 		code_field = CodeField.new(code, true, tr("Copy the campaign code"))
 		code_field.name = "SeedLine"
-		code_field.tooltip_text = UiTip.fold(tr("Share this code: Start from code on the new campaign screen starts this campaign again."))
+		UiTip.note(code_field, UiTip.fold(tr("Share this code: Start from code on the new campaign screen starts this campaign again.")))
 		code_field.field.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		code_field.copy_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		row.add_child(code_field)
@@ -305,37 +301,23 @@ const FIT_MARGIN := 12.0
 ## in a run, HQ in a campaign) and the corporation, translated.
 static func header_text() -> String:
 	var parts := PackedStringArray([TranslationServer.translate("PAUSED")])
-	if RunManager.has_active_run():
-		parts.append(TranslationServer.translate("NETRUN"))
-	elif RunManager.has_campaign():
-		parts.append(TranslationServer.translate("HQ"))
-	if RunManager.corporation != null and (RunManager.has_active_run() or RunManager.has_campaign()):
-		parts.append(TextDb.t(RunManager.corporation, "display_name"))
 	return "  //  ".join(parts)
 
 
 ## The campaign's share code alone ("" without a campaign).
 static func share_code() -> String:
-	var c := RunManager.campaign
-	if c == null or RunManager.corporation == null:
-		return ""
-	return CampaignCode.of(c, c.start_class_id)
+	return ""  # G5B: the old campaign's share code retired with it
 
 
 ## The words over the code field, in the player's language.
 static func code_heading() -> String:
-	return TranslationServer.translate("Campaign code (share it: it starts this campaign)") + (
-		TranslationServer.translate(" (local: REBEL_CELL is built from your profile)") if RunManager.corporation != null and RunManager.corporation.generated_from_profile else "")
+	return TranslationServer.translate("Campaign code (share it: it starts this campaign)")
 
 
 ## The campaign's share code as a line (H24 S11), in the player's language; "" without a
 ## campaign.
 static func code_line() -> String:
-	var c := RunManager.campaign
-	if c == null or RunManager.corporation == null:
-		return ""
-	return TranslationServer.translate("Campaign code (share it: it starts this campaign): %s%s") % [CampaignCode.of(c, c.start_class_id),
-		TranslationServer.translate(" (local: REBEL_CELL is built from your profile)") if RunManager.corporation.generated_from_profile else ""]
+	return ""
 
 
 ## The menu's glass.
@@ -357,16 +339,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY:
 		if is_visible_in_tree():
 			_cover_screen.call_deferred()
-			var owner := UiFocus.owner_of(self)
-			if owner != null and not is_ancestor_of(owner):
-				_return_focus = owner
-			UiFocus.trap.call_deferred(self)
-			UiFocus.focus_first(_menu)
-		elif _return_focus != null and is_instance_valid(_return_focus) and _return_focus.is_visible_in_tree():
-			_return_focus.grab_focus.call_deferred()
-	elif what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
-		if _return_focus != null and is_instance_valid(_return_focus) and _return_focus.is_inside_tree():
-			_return_focus.grab_focus.call_deferred()
 
 
 ## The menu lies on the layer of the panels, which keeps the picture behind dark: its own backdrop only stops the clicks.
@@ -405,7 +377,8 @@ func _cell(col: VBoxContainer, p_name: String, word: String, fill: int, px: int,
 	var b := HoloSticker.verb_word(word.to_upper(), fill, minf(Settings.text_scale, STICKER_SCALE_MAX), px)  # (it divides by the text scale itself)
 	b.name = p_name
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.pressed.connect(on_pressed)
+	if on_pressed.is_valid():
+		b.pressed.connect(on_pressed)
 	var row: Container = cell
 	if beside:
 		row = HBoxContainer.new()
@@ -422,6 +395,19 @@ func _cell(col: VBoxContainer, p_name: String, word: String, fill: int, px: int,
 		row.add_child(n)
 		_notes.append(n)
 	return b
+
+
+## F5 (PB-V2-005 B8): every row has a key, printed on it and working (Resume's is Esc, its chip). The keys rest while a confirm
+## or the Options / Codex page is open (their own keys, A / B in a confirm, Esc, take over).
+func _bind_keys() -> void:
+	for row in [["Options", KEY_O], ["Codex", KEY_X], ["AbandonRun", KEY_A], ["AbandonCampaign", KEY_A], ["QuitMain", KEY_M], ["Quit", KEY_Q]]:
+		var b := find_child(String(row[0]), true, false) as Control
+		if b != null:
+			KeyBind.attach(self, b, int(row[1]) as Key).active = _idle
+
+
+func _idle() -> bool:
+	return (exit_dialog == null or not is_instance_valid(exit_dialog)) and settings_panel == null and codex_note == null
 
 
 ## C6 (PB-PT-003b): the destructive row stands apart from the quit rows: a blank gap under its cell.
@@ -446,50 +432,72 @@ func _gap_under_abandon() -> void:
 	_right.get_child(_right.get_child_count() - 1).add_child(gap)
 
 
-## Left / Right cross the columns on the same row; Up / Down walk a column (focus order: the left
-## column top-down, the right column top-down, then the code field).
-func _link_columns() -> void:
-	var l := _left.get_children().map(func(c: Node) -> Control: return c.get_child(0) as Control)
-	var r := _right.get_children().map(func(c: Node) -> Control: return c.get_child(0) as Control)
-	for i in l.size():
-		if r.is_empty():
-			break
-		var other: Control = r[mini(i, r.size() - 1)]
-		(l[i] as Control).focus_neighbor_right = (l[i] as Control).get_path_to(other)
-	for i in r.size():
-		var other: Control = l[mini(i, l.size() - 1)]
-		(r[i] as Control).focus_neighbor_left = (r[i] as Control).get_path_to(other)
-
-
 ## Abandon run: the abandon dialog with the run's costs (RunManager.abandon_run_preview); BURN IT
 ## kills the operative (RunManager.abandon_run; the netrun scene shows the run's end).
 func confirm_abandon_run() -> void:
-	var p := RunManager.abandon_run_preview()
-	if p.is_empty():
-		return
-	_open_exit(ExitDialogs.abandon_run(p), func() -> void:
-		resumed.emit()
-		RunManager.abandon_run())
+	return  # G5B: the old run's abandon retired with the old shell
 
 
 ## Abandon campaign: the abandon dialog with the campaign's costs; BURN IT ends it
 ## (RunManager.abandon_campaign) and HQ opens again on the campaign's end page.
 func confirm_abandon_campaign() -> void:
-	var p := RunManager.abandon_campaign_preview()
-	if p.is_empty():
+	return  # G5B: the old campaign's abandon retired with the old shell
+
+
+## Puts the restart rows on top of the right column: RESTART THIS `word` (FIGHT or RAID; "" for none) and, with `campaign`, RESTART THE CAMPAIGN.
+## Each wants two presses: the first shows its red note and takes the other's back.
+func offer_restarts(word: String, campaign: bool) -> void:
+	var rows: Array[HoloSticker] = []
+	if word != "":
+		rows.append(_restart_row("RestartFight", "RESTART THIS %s" % word, KEY_G, restart_fight_pressed))
+	if campaign:
+		rows.append(_restart_row("RestartCampaign", "RESTART THE CAMPAIGN (SAME SEED)", KEY_S, restart_campaign_pressed))
+	for i in rows.size():
+		_right.move_child(rows[i].get_parent(), i)
+		_restart_notes[i].modulate.a = 0.0
+		rows[i].pressed.connect(_press_restart.bind(i))
+
+
+## The notes of the restart rows and the signal each sends; the row pressed once, or -1.
+var _restart_notes: Array[PencilWords] = []
+var _restart_signals: Array[Signal] = []
+var _restart_armed := -1
+
+
+func _restart_row(p_name: String, word: String, key: Key, sends: Signal) -> HoloSticker:
+	var b := _cell(_right, p_name, word, VinylSticker.Fill.WHITE, ROW_PX, Callable(), "Press again: what you did since is gone", Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
+	_restart_notes.append(_notes[-1])
+	_restart_signals.append(sends)
+	KeyBind.attach(self, b, key).active = _idle
+	return b
+
+
+func _press_restart(i: int) -> void:
+	if _restart_armed == i:
+		_restart_signals[i].emit()
 		return
-	var corp := TextDb.t(RunManager.corporation, "display_name") if RunManager.corporation != null else String(p.get("corporation", ""))
-	_open_exit(ExitDialogs.abandon_campaign(p, corp), func() -> void:
-		resumed.emit()
-		RunManager.abandon_campaign()
-		if not (CityCampaignMap.is_on() and RunBridge.across(get_tree().current_scene, RunManager.HQ_SCENE)):
-			RunManager.change_scene(RunManager.HQ_SCENE))
+	_restart_armed = i
+	for k in _restart_notes.size():
+		_restart_notes[k].modulate.a = 1.0 if k == i else 0.0
+
+
+## Quit to Main Menu: saves the campaign, then asks the screen for the title (its sticker's press, and GA1's `act`).
+func quit_to_main() -> void:
+	if _saved():
+		quit_to_title.emit()
+	else:
+		_open_exit(ExitDialogs.not_saved(), quit_to_title.emit)
+
+
+## The campaign of the place that opened the menu is safe, or there is none.
+func _saved() -> bool:
+	return not save_first.is_valid() or bool(save_first.call())
 
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
 func confirm_quit() -> void:
-	_open_exit(ExitDialogs.quit(RunManager.has_active_run()), func() -> void:
-		if not RunManager.quit_game():
+	_open_exit(ExitDialogs.quit(false), func() -> void:
+		if not _saved() or not RunManager.quit_game():  # not saved: it says so and asks again
 			_open_exit(ExitDialogs.not_saved(), RunManager.quit_game.bind(true)))
 
 
@@ -567,7 +575,6 @@ func show_options() -> void:
 	_close_sub(false)
 	settings_panel = SettingsPanel.new()
 	settings_panel.closed.connect(_close_sub)
-	settings_panel.trap_focus = true
 	settings_panel.context = tr("PAUSED")
 	settings_panel.max_height = sub_room().y - settings_panel.sticker_rise()
 	settings_panel.max_width = sub_room().x
@@ -585,15 +592,14 @@ func show_codex() -> void:
 	codex_note.name = "Codex"
 	box.add_child(codex_note)
 	var back := Button.new()
+	back.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	back.text = tr("Back")
 	back.name = "CodexBack"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(_close_sub)
 	box.add_child(back)
 	codex_note.max_height = room.y - back.get_combined_minimum_size().y - UiTheme.SP_S
-	codex_note.section_shown.connect(func(_n: String) -> void: UiFocus.trap(box))
 	_open_sub(box)
-	back.grab_focus.call_deferred()
 
 
 ## Shows `page` centred over the scrim, the sticker menu hidden, focus held inside it.
@@ -612,8 +618,6 @@ func _open_sub(page: Control) -> void:
 	_place_sub_host()
 	_panel.visible = false
 	UiWrap.fit(page)
-	UiFocus.trap.call_deferred(page)
-	UiFocus.focus_first(page)
 
 
 ## While a page is open its room follows the screen's subtitles' band (a screen docks it a frame
@@ -674,8 +678,6 @@ func _close_sub(back_to_menu: bool = true) -> void:
 		_sub_host.visible = false
 	if _panel != null:
 		_panel.visible = true
-	UiFocus.trap.call_deferred(self)
-	UiFocus.focus_first(_menu)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -686,8 +688,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if settings_panel == null and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings")):
+		get_viewport().set_input_as_handled()  # first: who hears it may take the menu out of the tree
 		resumed.emit()
-		get_viewport().set_input_as_handled()
 		return
 	# While the menu is open no hotkey reaches the game behind it (Space ending a turn,
 	# 1-9 entering a map node): it is the last child, so it sees unhandled input first.

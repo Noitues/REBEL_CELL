@@ -74,16 +74,16 @@ func test_a_leaf_and_another_person_move_and_a_press_ends_it() -> void:
 
 
 func test_a_talent_has_its_place_by_its_level() -> void:
-	var core := {"name": "A", "says": "", "sign": {"of": "talent", "id": "W_DEADSHOT"}, "size": TalentWheel.CORE}
-	var major := core.merged({"size": TalentWheel.MAJOR}, true)
-	var minor := core.merged({"size": TalentWheel.MINOR}, true)
+	var core := {"name": "A", "says": "", "sign": {"of": "talent", "id": "W_DEADSHOT"}, "size": PanelTalentWheel.CORE}
+	var major := core.merged({"size": PanelTalentWheel.MAJOR}, true)
+	var minor := core.merged({"size": PanelTalentWheel.MINOR}, true)
 	for q: Array in [
 		[[], [], [[0, 0]]],
 		[[core], [[0, 0]], [[1, 0], [2, 0], [3, 0]]],
 		[[core, major, minor, minor], [[0, 0], [1, 0], [3, 0], [2, 0]], [[1, 1], [2, 1], [3, 1]]],
 		[[core, major, minor, minor, major, minor, minor, major, minor, minor], [[0, 0], [1, 0], [1, 1], [1, 2], [3, 0], [2, 0], [3, 1], [2, 1], [3, 2], [2, 2]], []],
 	]:
-		var w := TalentWheel.new(q[0], true, 100.0)
+		var w := PanelTalentWheel.new(q[0], true, 100.0)
 		assert_eq(w.filled().map(func(f: Array) -> Array: return f.slice(1)), q[1])
 		assert_eq(w.opens(), q[2], "the next level's places")
 		w.open = false

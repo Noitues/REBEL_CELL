@@ -1,0 +1,416 @@
+{
+ "note": "Hand-scripted fights (S0b item 2): fixed seeds and scripted moves, not the random policy. Step grammar: see the comment above scriptedFight() in export_proto.js. A step that has no legal move aborts the export (fix the script).",
+ "fights": [
+  {
+   "id": "sf-hacker-control",
+   "purpose": "SHOCK (STUN), WEAKEN, SPOTLIGHT, CORDON (YOUR WALL)",
+   "spec": {
+    "kind": "fight",
+    "seed": 7101,
+    "arch": "firewall",
+    "cls": "HACKER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "deck": [
+     "SHOCK",
+     "SHOCK",
+     "WEAKEN",
+     "WEAKEN",
+     "TAG",
+     "TAG",
+     "SPOTLIGHT",
+     "SPOTLIGHT",
+     "CORDON",
+     "CORDON",
+     "PROBE",
+     "PROBE"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-sapper-burn",
+   "purpose": "OPENWIDE, CASCADE, TRIPWIRE, ACIDRAIN, DISSOLVE",
+   "spec": {
+    "kind": "fight",
+    "seed": 7102,
+    "arch": "firewall",
+    "cls": "SAPPER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "deck": [
+     "OPENWIDE",
+     "OPENWIDE",
+     "CASCADE",
+     "CASCADE",
+     "TRIPWIRE",
+     "TRIPWIRE",
+     "ACIDRAIN",
+     "ACIDRAIN",
+     "DISSOLVE",
+     "DISSOLVE",
+     "ROT",
+     "TOXIN"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-fixer-plating",
+   "purpose": "ABLATIVE, BARBED, MIRRORPLATE, FIREBREAK, FIELDREPAIR, BREAKWATER",
+   "spec": {
+    "kind": "fight",
+    "seed": 7103,
+    "arch": "firewall",
+    "cls": "FIXER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "deck": [
+     "ABLATIVE",
+     "ABLATIVE",
+     "BARBED",
+     "BARBED",
+     "MIRRORPLATE",
+     "MIRRORPLATE",
+     "FIREBREAK",
+     "FIREBREAK",
+     "FIELDREPAIR",
+     "FIELDREPAIR",
+     "BREAKWATER",
+     "BREAKWATER"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-neutral-utility",
+   "purpose": "AUDIT, DEBUG, DEFRAG, SWEEP, SALVAGE, FACTORYRESET, FALSEFLAG, HIJACK",
+   "spec": {
+    "kind": "fight",
+    "seed": 7104,
+    "arch": "firewall",
+    "cls": "GUNNER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "deck": [
+     "AUDIT",
+     "DEBUG",
+     "DEFRAG",
+     "SWEEP",
+     "SALVAGE",
+     "FACTORYRESET",
+     "FALSEFLAG",
+     "FALSEFLAG",
+     "HIJACK",
+     "HIJACK",
+     "EXPOSE",
+     "EXPOSE",
+     "DEEPSCAN",
+     "PROBE"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-dead-hand",
+   "purpose": "U_DEAD (DEAD HAND) played and its power fired",
+   "spec": {
+    "kind": "fight",
+    "seed": 7105,
+    "arch": "firewall",
+    "cls": "SAPPER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "unique": "DEAD HAND",
+    "deck": [
+     "OVERLOAD",
+     "OVERLOAD",
+     "SHRAPNEL",
+     "SHRAPNEL",
+     "FIRESTORM",
+     "SALVO",
+     "EXPOSE",
+     "ROT"
+    ]
+   },
+   "script": [
+    "turns:8"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-piledriver-elite",
+   "purpose": "plan step SIGNATURE: CRUSH (an elite piledriver: every 3rd turn the signature crush is added)",
+   "spec": {
+    "kind": "fight",
+    "seed": 7106,
+    "arch": "piledriver",
+    "cls": "FIXER",
+    "level": 3,
+    "tier": 5,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE"
+    ],
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN+",
+     "LEECH",
+     "SANDBAG",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "type": "elite"
+   },
+   "script": [
+    "turns:8"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-openwide-tripwire",
+   "purpose": "OPENWIDE, TRIPWIRE",
+   "spec": {
+    "kind": "fight",
+    "seed": 7108,
+    "arch": "firewall",
+    "cls": "SAPPER",
+    "level": 3,
+    "tier": 2,
+    "implants": [],
+    "deck": [
+     "OPENWIDE",
+     "TRIPWIRE",
+     "EXPOSE",
+     "PROBE",
+     "HIJACK"
+    ]
+   },
+   "script": [
+    "p:OPENWIDE",
+    "end",
+    "p:TRIPWIRE",
+    "turns:4"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-cordon",
+   "purpose": "HIJACK takes a segment so two of ours touch, then CORDON raises YOUR WALL (PWALL); WALL from the citadel plan. SY5 (v45 fight plans): on the citadel:1 plan the script opens with one END TURN, else CORDON finds no two touching segments of ours",
+   "spec": {
+    "kind": "fight",
+    "seed": 7107,
+    "arch": "citadel",
+    "cls": "HACKER",
+    "level": 3,
+    "tier": 1,
+    "implants": [],
+    "deck": [
+     "EXPOSE",
+     "HIJACK",
+     "CORDON",
+     "CORDON",
+     "BULKHEAD"
+    ]
+   },
+   "script": [
+    "end",
+    "p:EXPOSE",
+    "p:HIJACK",
+    "end",
+    "p:CORDON",
+    "turns:4"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-factoryreset",
+   "purpose": "FACTORYRESET clears ADAPT (mimic wheel) / ENRAGE",
+   "spec": {
+    "kind": "fight",
+    "seed": 7110,
+    "arch": "mimic",
+    "cls": "GUNNER",
+    "level": 3,
+    "tier": 1,
+    "implants": [],
+    "deck": [
+     "FACTORYRESET",
+     "FACTORYRESET",
+     "BREACH",
+     "SHRED",
+     "SANCTUARY",
+     "PROBE"
+    ]
+   },
+   "script": [
+    "turns:8"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-debug-tracer",
+   "purpose": "DEBUG clears TRACED (tracer wheel at a planned tier)",
+   "spec": {
+    "kind": "fight",
+    "seed": 7112,
+    "arch": "tracer",
+    "cls": "FIXER",
+    "level": 3,
+    "tier": 5,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE"
+    ],
+    "deck": [
+     "DEBUG",
+     "DEBUG",
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN+",
+     "LEECH",
+     "SANDBAG",
+     "SPILLWAY"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-wall-citadel",
+   "purpose": "WALL raised by the citadel plan (planned tier)",
+   "spec": {
+    "kind": "fight",
+    "seed": 7113,
+    "arch": "citadel",
+    "cls": "FIXER",
+    "level": 3,
+    "tier": 5,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE"
+    ],
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN+",
+     "LEECH",
+     "SANDBAG",
+     "SPILLWAY"
+    ]
+   },
+   "script": [
+    "turns:4"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  },
+  {
+   "id": "sf-junk-utility",
+   "purpose": "DEFRAG and SWEEP with junk in hand",
+   "spec": {
+    "kind": "fight",
+    "seed": 7114,
+    "arch": "berserk",
+    "cls": "GUNNER",
+    "level": 3,
+    "tier": 1,
+    "implants": [],
+    "deck": [
+     "DEFRAG",
+     "SWEEP",
+     "BURN",
+     "LEAK",
+     "GLITCH",
+     "BREACH",
+     "SHRED"
+    ]
+   },
+   "script": [
+    "turns:6"
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
+  }
+ ],
+ "unreachable": {}
+}

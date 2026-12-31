@@ -4,7 +4,7 @@ Read from the browser build (fw.js, street.js, growth.js, fight_ui.js; line numb
 the build's. What the build does not have is said so.
 
 ## The wheel
-- 12 wedges. 4 are yours and 8 the corp's at the start (each enemy's `layout`, fw.js:299). A wedge has a side, a kind (ATTACK, DEFEND, HEAL, STATUS), health, block, statuses and buffs.
+- 12 wedges. At the start 6 are yours and 6 the corp's; only one enemy of the game's 18 starts with 4 against 8 (`layout_owner` of its content file; the copy this page was read from had 4 against 8 for all, fw.js:299). A wedge has a side, a kind (ATTACK, DEFEND, HEAL, STATUS), health, block, statuses and buffs.
 - Three needles stand at places 0, 4 and 8 (fw.js:5). Wedge i stands at place (i + turns of the wheel) mod 12 (fw.js:856).
 - A wedge under a needle acts once more (twice with no other change) (fw.js:942). A corp wedge under a needle is a THREAT; it also puts the enemy's signature status on what it reaches.
 - After SEND IT the wheel turns by the enemy's next number in `spins` (negative = the other way), unless ANCHOR holds it (fw.js:863, fw.js:1152).

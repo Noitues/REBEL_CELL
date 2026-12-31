@@ -1,0 +1,479 @@
+{
+ "by_variant": {
+  "1 sites / high Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 70.0,
+    "heat_delta_mean": -5.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 11.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 74.33,
+    "heat_delta_mean": -0.67,
+    "home_lost_mean": 3.67,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -16.92,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 1,
+     "HOLDS": 11,
+     "SITES LOST": 0
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 70.0,
+    "heat_delta_mean": -5.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 11.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   }
+  },
+  "1 sites / low Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 0.0,
+    "heat_delta_mean": 0.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 1.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 0.67,
+    "heat_delta_mean": 0.67,
+    "home_lost_mean": 8.67,
+    "home_lost_p90": 26,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -61.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 4,
+     "HOLDS": 8,
+     "SITES LOST": 0
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 0.0,
+    "heat_delta_mean": 0.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 3.25,
+    "sites_lost_mean": 0.25,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   }
+  },
+  "1 sites / mid Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 45.0,
+    "heat_delta_mean": -5.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 8.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 49.42,
+    "heat_delta_mean": -0.58,
+    "home_lost_mean": 6.5,
+    "home_lost_p90": 26,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -43.58,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 3,
+     "HOLDS": 9,
+     "SITES LOST": 0
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 1.0,
+    "done": 12,
+    "heat_after_mean": 45.0,
+    "heat_delta_mean": -5.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 8.0,
+    "sites_lost_mean": 1.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 12,
+     "SITES LOST": 0
+    }
+   }
+  },
+  "2 sites / high Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 0.0,
+    "done": 12,
+    "heat_after_mean": 80.0,
+    "heat_delta_mean": 5.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -11.0,
+    "sites_lost_mean": 2.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 0,
+     "SITES LOST": 12
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 0.0,
+    "done": 12,
+    "heat_after_mean": 80.0,
+    "heat_delta_mean": 5.0,
+    "home_lost_mean": 14.67,
+    "home_lost_p90": 44,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -157.67,
+    "sites_lost_mean": 2.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 4,
+     "HOLDS": 0,
+     "SITES LOST": 8
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 0.25,
+    "done": 12,
+    "heat_after_mean": 79.75,
+    "heat_delta_mean": 4.75,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -7.75,
+    "sites_lost_mean": 1.75,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 3,
+     "SITES LOST": 9
+    }
+   }
+  },
+  "2 sites / low Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 0.917,
+    "done": 12,
+    "heat_after_mean": 1.08,
+    "heat_delta_mean": 1.08,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 0.83,
+    "sites_lost_mean": 0.58,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 11,
+     "SITES LOST": 1
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 0.167,
+    "done": 12,
+    "heat_after_mean": 3.0,
+    "heat_delta_mean": 3.0,
+    "home_lost_mean": 13.0,
+    "home_lost_p90": 26,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -137.83,
+    "sites_lost_mean": 1.83,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 6,
+     "HOLDS": 2,
+     "SITES LOST": 4
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 0.917,
+    "done": 12,
+    "heat_after_mean": 1.08,
+    "heat_delta_mean": 1.08,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": 0.83,
+    "sites_lost_mean": 0.58,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 11,
+     "SITES LOST": 1
+    }
+   }
+  },
+  "2 sites / mid Heat": {
+   "greedy": {
+    "campaign_lost": 0,
+    "clean_rate": 0.333,
+    "done": 12,
+    "heat_after_mean": 54.0,
+    "heat_delta_mean": 4.0,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -7.0,
+    "sites_lost_mean": 1.67,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 4,
+     "SITES LOST": 8
+    }
+   },
+   "novice": {
+    "campaign_lost": 0,
+    "clean_rate": 0.0,
+    "done": 12,
+    "heat_after_mean": 55.42,
+    "heat_delta_mean": 5.42,
+    "home_lost_mean": 6.5,
+    "home_lost_p90": 26,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -76.42,
+    "sites_lost_mean": 2.0,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 3,
+     "HOLDS": 0,
+     "SITES LOST": 9
+    }
+   },
+   "search": {
+    "campaign_lost": 0,
+    "clean_rate": 0.583,
+    "done": 12,
+    "heat_after_mean": 53.75,
+    "heat_delta_mean": 3.75,
+    "home_lost_mean": 0.0,
+    "home_lost_p90": 0,
+    "infected_mean": 0.0,
+    "raids": 12,
+    "score_delta_mean": -4.5,
+    "sites_lost_mean": 1.42,
+    "taken_mean": 0.0,
+    "tiers": {
+     "BREACHED": 0,
+     "CITY LOST": 0,
+     "DAMAGED": 0,
+     "HOLDS": 7,
+     "SITES LOST": 5
+    }
+   }
+  }
+ },
+ "classes_by_variant": {
+  "1 sites / high Heat": {
+   "plan": {
+    "dominant": 2,
+    "tied": 10
+   },
+   "response": {
+    "open": 12
+   }
+  },
+  "1 sites / low Heat": {
+   "plan": {
+    "tied": 12
+   },
+   "response": {
+    "tied": 12
+   }
+  },
+  "1 sites / mid Heat": {
+   "plan": {
+    "dominant": 3,
+    "tied": 9
+   },
+   "response": {
+    "open": 12
+   }
+  },
+  "2 sites / high Heat": {
+   "plan": {
+    "tied": 12
+   },
+   "response": {
+    "dominant": 1,
+    "open": 6,
+    "tied": 5
+   }
+  },
+  "2 sites / low Heat": {
+   "plan": {
+    "open": 3,
+    "tied": 9
+   },
+   "response": {
+    "open": 11,
+    "tied": 1
+   }
+  },
+  "2 sites / mid Heat": {
+   "plan": {
+    "open": 2,
+    "tied": 10
+   },
+   "response": {
+    "dominant": 2,
+    "open": 2,
+    "tied": 8
+   }
+  }
+ },
+ "plan_matters_by_variant": {
+  "1 sites / high Heat": {
+   "search_vs_greedy": 0.0,
+   "search_vs_novice": 27.92
+  },
+  "1 sites / low Heat": {
+   "search_vs_greedy": 2.25,
+   "search_vs_novice": 64.25
+  },
+  "1 sites / mid Heat": {
+   "search_vs_greedy": 0.0,
+   "search_vs_novice": 51.58
+  },
+  "2 sites / high Heat": {
+   "search_vs_greedy": 3.25,
+   "search_vs_novice": 149.92
+  },
+  "2 sites / low Heat": {
+   "search_vs_greedy": 0.0,
+   "search_vs_novice": 138.67
+  },
+  "2 sites / mid Heat": {
+   "search_vs_greedy": 2.5,
+   "search_vs_novice": 71.92
+  }
+ }
+}

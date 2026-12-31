@@ -8,6 +8,9 @@ extends RefCounted
 ## deferred` runs them). A mixed script gates just those cases with `deferred()` / `scales()`.
 ## To bring them all back: set DEFERRED to false (and move the scripts back to fast / full).
 
+## The pending message of a case that pins UI focus, pad focus reach or a focus owner (FOCUS1).
+const NO_FOCUS_REASON := "deferred: designer 2026-11-19 A-219.2: no UI focus"
+
 ## True while the deferred checks are switched off.
 const DEFERRED := true
 ## The pending message of a gated case.
