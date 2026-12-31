@@ -1,0 +1,58 @@
+# The port's panels against ours
+
+Read from `port-campaign-b` at f5b1b990b (2026-12-31), beside `claude/helper-panels` at d8352cb03. Pictures: `port_panels/`, taken from the running port (seed 7; levels, talents and three of the four people were put in by the capture script). Read in code unless it says **seen**.
+
+**In short:** take the port's two books, keep our one mount. CREW opens its ROSTER, HQ opens its ARCHIVE at OUR CELL, PAUSE stays. The port's HQ screen is a place of the city map, not a panel.
+
+## Which page replaces which
+| Tab | Ours | The port's | Picture |
+|---|---|---|---|
+| CREW (C) | `CrewPage` US | `BRosterBook`: everyone, then one person's spread with the talent wheel | 01, 02 |
+| CREW | `CrewPage` LOST | **nothing**: the state keeps only the names (`c.lost_ops`) | |
+| HQ (H) | `HqPage` OURS | `BDossierScreen` OUR CELL: crew, numbers, small `/root`; read only | 03 |
+| HQ | the boss's paper, `PanelMemo` | nothing in a book: tapes on the map's tier 3 sites (`BBossTape`), a readout in the boss fight (`Boss1Panel`) | 16 |
+| HQ | `HqPage` FOR THE RAID | nothing in the book; what we own is bought and laid in HQ, the briefing and the raid | 13 |
+| | (we have none) | ARCHIVE: FILES (8 kinds) and INCIDENT REPORTS | 05-12, 04 |
+| | `PanelOffer`, picking on HQ | doctrine pick on `BHqScreen` (**seen**); talent picks in the raid's plan or aftermath | 13 |
+| PAUSE (Esc) | `PausePage` with `PauseMenu` | `BMenuScreen`: **not taken**, pause stays as it is | |
+
+`BHqScreen` (13) and `BWeaponsScreen` (14) buy and change things. They stay screens opened from the map. `BTalentsScreen` (15) no longer has a tab: leave it out.
+
+## How they are mounted
+1. `WorldPanels`, `PanelPlace`, `PanelLayer`, `PanelTabs`, `RaidPanels._hold` stay: one row of tabs, one owner, nothing on the title, the game stands still under an open panel. The port's own closed books: 16 on the map, 17 in a fight. `BHudBooks` is not created; its opening (`NbTabDock.set_pose`, 0 to 1) can become our opening.
+2. `CrewPage` and `HqPage` become thin `PanelPage`s around `BRosterBook.setup(session, id)` and `BDossierScreen` (`embedded = true`, `setup(session)`, `show_section("cell")`).
+3. A place hands over the session: `PanelPlace.facts` returns the `BCampaignSession` in place of `PanelFacts`. A page's `intent(move)` goes up through `PanelLayer` to the one place that applies moves.
+4. Right-click look-up (`ArchiveLookup.tag`, `BHudBooks.lookup`) moves into `PanelLayer`: HQ opens at that entry.
+5. Keys stay Esc, H, C. The port uses R and V for its books, and **C in the raid** for HOLO / CITY: that one needs another key.
+
+## What each page needs, by mode
+| | Map | Run | Fight | Raid |
+|---|---|---|---|---|
+| CREW: everyone | `c.crew`, `c.bench`, `roster_cap()`, `station_of()`, `sell_price()`, `crew_why()` | the same + who is out: `c.street.op` | as run | the same + who holds which post |
+| CREW: one person | `lv`, `traits`, `starters`, `keep`, `wheel`, `offers`, implants carried | + health now: `c.street.hp / max_hp` | + `ss.fw.state`: `integrity`, `hand`, `draw_pile`, `discard_pile` | + what they brought (`c.rs`) |
+| HQ: OUR CELL | `c.heat`, `credits`, `hq_hp / hq_max`, `sites`, `carry`, `doc`, `root_dmg` | the same | the same | + health of the HQ as the raid stands (`c.rs`) |
+| HQ: FILES, REPORTS | `gs.archive`, content | the same | the same | the same |
+
+Everything after a "+" is **not shown by the port today**.
+
+## To mend when they go in
+- **BENCH and SELL look live where they are refused.** Seen in a fight: `crew_why` has no objection, the move answers `play_refused`. Allowed only on the map, the briefing and the netrun reward: grey them elsewhere.
+- Seen in a fight: the person who is out reads AT HQ and HP 36, while the fight shows 5 / 15.
+- "Slap Stack" on a person opens only on the map; elsewhere the press does nothing.
+- FILES / ENEMIES stays "???" (seen after a whole netrun): `BArchiveLog.sweep` reads `c.fight`, which is empty in the four-wedge fight. `FwFightView` has no `lookup_at` either, so a right-click on a wedge finds nothing.
+- Opening a person can write to the state: `op_record` gives an operative without a wheel one. Do that when they join.
+- **Against the rulings:** weapon stickers in FILES / WEAPONS (07) and `BWeaponsScreen`: use the post-its of the ROSTER. Dark tape on the photos (`photo_tape`): cream. Prices on HQ in red pencil: red is for warnings. FILES has no rarity halo; `RarityHalo` is there for the loot pages. Weapon names on the post-its are under 15 px.
+- `/root` is the slate platter on both, not the painted wheel of `notebook_root_wheel.jpg`. Of that art only the marble is on the branch.
+- Text goes through `tr` / `TextDb`: leave it, no new keys.
+
+## What of ours goes
+**Goes with the pages:** `notebook_look` (+ `.tres`), `notebook_kit`, `notebook_cover`, `talent_wheel`, `root_wheel`, `root_sign`, `sticker_hand`, `buff_card` (+ look), `panel_sheet`, `panel_lens`, and `panel_facts` once the raid and the labs no longer read it. **Stays until ruled:** `panel_memo` (the boss's paper), `panel_offer`, `choice_mark`, and `panel_kit` (the first night draws with it).
+
+**Clashes on the day of the join:** `NotebookLook`, `NotebookCover` and `TalentWheel` are class names on both sides, and `content/config/notebook_look.tres` is the same path with other contents. Two classes of one name do not load: ours must be renamed before the join. I can do that now, on my branch, without merging.
+
+**Order:** rename ours; join; session through `PanelPlace`; CREW; HQ; look-up; mend the list; delete ours.
+
+## To rule
+1. HQ tab = the ARCHIVE at OUR CELL (**my pick**), or the port's HQ screen, read only outside the map?
+2. LOST page: keep it as a third spread of CREW (**my pick**; the state must then keep the person, not only the name), or drop it?
+3. The boss's paper: a page of the ARCHIVE (**my pick**), or drop it?
