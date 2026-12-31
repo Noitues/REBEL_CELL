@@ -1,7 +1,7 @@
 extends Control
 ## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
 ## fight won at once; then the run is won by the rules' own end of a street.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out]
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out] [lost: a run that is lost, with credits]
 
 const SEED := 2
 const LOOK := 1.2
@@ -28,6 +28,9 @@ func _ready() -> void:
 			rounds = int(a)
 	if "hq" in OS.get_cmdline_user_args():
 		await _their_hq()
+		rounds = 0
+	if "lost" in OS.get_cmdline_user_args():
+		await _lost()
 		rounds = 0
 	for i in rounds:
 		await _round(i % 2 == 0)
@@ -71,6 +74,29 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+## Somebody does not come back, and 30 of the credits are gone with them.
+func _lost() -> void:
+	var g := game.gs
+	g.add_op(g.c.crew[0].cls, g.c.crew[0])
+	g.c.credits = 40
+	game.refresh()
+	await _wait(LOOK * 1.5)
+	var view := _page().round.view
+	view.pick_site(view.model.places()[0])
+	view.send_person(view.model.at_hand()[0])
+	await _wait(LOOK)
+	view.go()
+	await _until(func() -> bool: return _page() == null)
+	await _wait(LOOK)
+	var o := g.c.op(g.c.street.op)  # as `StreetSession` does it
+	g.c.lost_ops.append(o.cs)
+	g.c.crew.erase(o)
+	g.c.credits = 10
+	g.to_city(true)
+	game.refresh()
+	await _until(func() -> bool: return _page() != null and _page().sign_of(&"network") != null)
 
 
 func _their_hq() -> void:

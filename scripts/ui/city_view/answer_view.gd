@@ -203,7 +203,8 @@ func stands() -> bool:
 
 
 func seconds() -> float:
-	return way_seconds() + CityNews.seconds(told.news)
+	var counts := tell.money_seconds + tell.money_stays if case.after.money != case.before.money else 0.0
+	return way_seconds() + maxf(CityNews.seconds(told.news), counts)
 
 
 func play() -> void:
@@ -379,6 +380,7 @@ func _give_over() -> void:
 	world().drop_street()
 	stage.set_seed(NOWHERE)
 	news = false
+	hand.earned = 0
 	for p in hand.photos:
 		p.modulate.a = 1.0
 	choice.site = NOWHERE
@@ -435,6 +437,9 @@ func show_at(t: float) -> void:
 	var ring := 0.0
 	moves.put("heat", case.before.heat)
 	moves.put("heat+", 1.0)
+	moves.put("money", lerpf(case.before.money, case.after.money, clampf((t - way_seconds()) / tell.money_seconds, 0.0, 1.0)))
+	hand.earned = case.after.money - case.before.money if begun else 0
+	hand.queue_redraw()
 	line.add = case.after.heat - case.before.heat
 	line.due = false
 	line.next = _crossed
