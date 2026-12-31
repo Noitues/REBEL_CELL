@@ -323,6 +323,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	elif k != null and k.pressed and not k.echo and k.keycode == KEY_F5 and dev_strip and BCampaignSession.dev_allowed:
 		apply_intent("dev:win")  # JUMPFIX: the fight on screen is won (a jump start / dev run only; refused otherwise)
 		accept_event()
+	elif k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE and stage.view != null and not stage.moving():
+		toggle_menu()  # nothing on show had a use for it
+		accept_event()
 	elif k != null and k.pressed and not k.echo and (k.keycode == KEY_F2 or k.keycode == KEY_F3):
 		set_dev_strip(not dev_strip)
 		accept_event()

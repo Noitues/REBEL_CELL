@@ -102,3 +102,23 @@ func test_a_run_is_taken_up_again_in_its_room() -> void:
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.stage.view.room_now() != null, 10.0), "the camera is in the room again")
 	assert_true(_game.view is FwFightScreen)
 	assert_eq(_game.stage.view.rig.room_door_of(_game.stage.run.current), 0.0, "and its door is shut")
+
+
+func _esc() -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ESCAPE
+		e.physical_keycode = KEY_ESCAPE
+		e.pressed = down
+		get_viewport().push_input(e, true)
+
+
+func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() -> void:
+	for screen: String in [BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT]:
+		await _play_to(screen)
+		_esc()
+		assert_not_null(_game.overlay, screen)
+		assert_true(_game.overlay != null and _game.overlay.name == "MenuOverlay")
+		_esc()
+		assert_null(_game.overlay, "and closes it: " + screen)
+		assert_eq(_game.view is FwFightScreen, screen == BCampaignState.SCREEN_FIGHT, "the page is there as before")
