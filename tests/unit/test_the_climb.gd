@@ -152,6 +152,17 @@ func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_s
 		seen.append(n)
 
 
+func test_the_shops_page_lies_over_the_rooms_own_alley() -> void:
+	var view := await _stand_after(2)
+	var id := String(_options().filter(func(o: String) -> bool: return view.climb().rooms()[o]["kind"] == "mainframe")[0])
+	view.select(id)
+	view.select(id)
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_SAFE)
+	assert_not_null((view.rig as HelixRouteRig).halls[id].alley)
+	assert_null(_game.view.find_child("SeamSign", true, false), "it brings none of its own")
+	assert_eq(_game.view.modulate.a, 1.0)
+
+
 func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> void:
 	var view := await _stand_after(_last())
 	var crown := String(_options()[0])
