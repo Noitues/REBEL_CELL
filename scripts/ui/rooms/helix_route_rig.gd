@@ -6,6 +6,9 @@ extends WorldRouteRig
 ## Points of the line round an oval window.
 const OUTLINE := 40
 
+## Its page goes and the Core stays as it is: nobody of the run puts it back any more.
+signal left_standing
+
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
@@ -112,6 +115,7 @@ func _hang_signs() -> void:
 func leave_standing() -> Callable:
 	hall = null
 	_hall_id = ""
+	left_standing.emit()
 	if _windows != null:
 		_windows.stay()
 	return _take_from()

@@ -127,8 +127,12 @@ func test_the_net_holds_who_would_fall() -> void:
 func test_left_standing_the_core_still_opens_only_the_windows_that_look_at_the_eye() -> void:
 	await _fight_after(3)
 	var world := World.of_session()
+	var burns: PackedFloat32Array = (world.core.get(&"_levels") as PackedFloat32Array).duplicate()
+	assert_true(0.0 in burns, "some of its powers are out")
 	var take_down := _game.stage.view.ground().leave_standing()
 	_game.stage.leave(true)
+	await get_tree().process_frame
+	assert_eq(world.core.get(&"_levels"), burns, "nobody lights them again when the page goes")
 	var left := world.get_node("HelixWindows") as HelixWindows
 	assert_false(left.halls.is_empty())
 	for high: float in [80.0, 900.0]:
