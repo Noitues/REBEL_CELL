@@ -1180,8 +1180,9 @@ func _set_panel(p: Control, name: String) -> void:
 	_scroll_to_top.call_deferred()
 	# Worlds (STYLE_GUIDE 1): the room is a cyberdeck, the Grid and raids are wireframe.
 	var net := name in ["hq", "raid", "raid_playout", "raid_summary", "raid_tide", "end_lock"] or name.begins_with("city")
-	background.visible = not net and not (CityCampaignMap.is_on() and name in [CITY_PAGE, END_CITY_PAGE])  # not even for a moment: it would wake its city
-	wireframe.visible = net
+	var in_world := CityCampaignMap.is_on() and name in [CITY_PAGE, END_CITY_PAGE]  # neither of them, not even for a moment: it would wake its city
+	background.visible = not net and not in_world
+	wireframe.visible = net and not in_world
 	AudioDirector.play_music("raid" if name.begins_with("raid") else "hq",
 		RunManager.campaign.corporation_id if RunManager.campaign != null else &"")
 	if RunManager.campaign != null:

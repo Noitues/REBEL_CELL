@@ -62,6 +62,8 @@ var _state := {}
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
+## What is done while the camera stands, so that it does not have to be done in a flight. Null: all done, or there is no screen.
+var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -329,6 +331,8 @@ func _process(delta: float) -> void:
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
 	if street == null or street.is_done():
+		if _first != null and not (is_instance_valid(_run) and _run.running()) and _first.step():
+			_first = null
 		return
 	if street.work(numbers.build_ms):
 		_joined()

@@ -25,6 +25,7 @@ const ALLOWED: Array[String] = [
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
+	"city_view_ground.gd:all",  # metres (floats)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 ]
 

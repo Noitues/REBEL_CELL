@@ -721,6 +721,11 @@ func warm(scene_path: String) -> void:
 		_warmed[scene_path] = true
 
 
+## False while the scene that `warm` has asked for is still being read: a change now would hold the picture until it is there.
+func is_warm(scene_path: String) -> bool:
+	return not _warmed.has(scene_path) or ResourceLoader.load_threaded_get_status(scene_path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+
 ## The scenes `warm` has asked for and `change_scene` has not taken yet.
 var _warmed: Dictionary = {}
 

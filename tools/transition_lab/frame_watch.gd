@@ -8,6 +8,8 @@ extends Node
 const TOLD := 3
 ## Nothing under this many ms is told.
 const SHORT := 4.0
+## A frame with so many first uses while drawing is told too, however short.
+const MANY := 3
 const NAMES := 6
 ## With `--dig=<ms>` and the engine's own `--debug --profiling`: the profiler tells function by function what a frame of over a second did, so one with more
 ## than so many ms of ours is held for this long.
@@ -24,8 +26,10 @@ var _parts: Dictionary[String, Array] = {}
 var _order: Array[String] = []
 var _came: PackedStringArray = []
 var _late := 0
+var _flat := 0
 var _early := 0
 var _main := 0.0
+var _seen: Dictionary[String, bool] = {}
 var _dig := 0.0
 
 
@@ -69,13 +73,43 @@ func _node(n: Node) -> void:
 
 func _note(whole: float) -> void:
 	var late := _sum(LATE)
+	var flat := _sum([LATE[1]] as Array[Performance.Monitor])
 	var early := _sum(EARLY)
 	if not _parts.has(_part):
 		_parts[_part] = []
 		_order.append(_part)
-	_parts[_part].append({"n": Engine.get_process_frames() - 1, "main": _main, "whole": whole, "late": late - _late, "early": early - _early, "came": _names(), "nodes": _came.size()})
+	var fresh := _fresh() if late - _late >= MANY else PackedStringArray()
+	_parts[_part].append({"fresh": fresh, "n": Engine.get_process_frames() - 1, "main": _main, "whole": whole, "late": late - _late, "flat": flat - _flat, "early": early - _early, "came": _names(), "nodes": _came.size()})
 	_late = late
+	_flat = flat
 	_early = early
+
+
+## What is in the picture now and was not when this was last asked: kind of node, shader, the mesh's format.
+func _fresh() -> PackedStringArray:
+	var out := PackedStringArray()
+	for n: Node in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if not (n as GeometryInstance3D).is_visible_in_tree():
+			continue
+		var g := n as GeometryInstance3D
+		var mesh: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else (g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null else null
+		for i in mesh.get_surface_count() if mesh != null else 0:
+			var m: Material = g.material_override
+			if m == null and g is MeshInstance3D:
+				m = (g as MeshInstance3D).get_surface_override_material(i)
+			if m == null:
+				m = mesh.surface_get_material(i)
+			var called := "none"
+			if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+				var s := (m as ShaderMaterial).shader
+				called = s.resource_path.get_file() if s.resource_path != "" else "made:" + str(WorldShaders._made.find_key(s))
+			elif m != null:
+				called = m.get_class()
+			var key := "%s %s %d" % [g.get_class().left(9), called, (mesh as ArrayMesh).surface_get_format(i) if mesh is ArrayMesh else -1]
+			if not _seen.has(key):
+				_seen[key] = true
+				out.append(key)
+	return out
 
 
 static func _sum(list: Array[Performance.Monitor]) -> int:
@@ -104,12 +138,17 @@ static func table(by: String) -> PackedStringArray:
 		var list: Array = _now._parts[p]
 		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a[by] > b[by])
 		var late := 0
+		var flat := 0
 		for f: Dictionary in list:
 			late += f["late"]
-		out.append("%-34s %4d frames, longest %7.1f ms, first uses while drawing %d" % [p, list.size(), list[0][by], late])
-		for f: Dictionary in list.slice(0, TOLD):
-			if f[by] >= SHORT:
+			flat += f["flat"]
+		out.append("%-34s %4d frames, usual %5.1f, longest %7.1f ms, first uses while drawing %d (%d flat)" % [p, list.size(), list[list.size() / 2][by], list[0][by], late, flat])
+		for i in list.size():
+			var f: Dictionary = list[i]
+			if i < TOLD and f[by] >= SHORT or f["late"] >= MANY:
 				out.append("    frame %5d  main %7.1f  whole %7.1f  first uses %d+%d  nodes %d: %s" % [f["n"], f["main"], f["whole"], f["late"], f["early"], f["nodes"], f["came"]])
+				if not (f["fresh"] as PackedStringArray).is_empty():
+					out.append("        new in the picture: " + ", ".join(f["fresh"]))
 	return out
 
 

@@ -60,6 +60,7 @@ var _left_light := Palette.NO_TINT
 var _left_cut := 0.0
 var _left_at := 1.0
 var _pressed := false
+var _reads := false  # the next scene is still being read
 var _small: Tween  # what moves besides the camera: the photo, the cover
 
 
@@ -390,7 +391,16 @@ func _change(scene: String, then: Callable) -> void:
 	_then = then
 	if scene == RunManager.TITLE_SCENE:
 		_say_saved()
-	RunManager.change_scene(scene)
+	RunManager.warm(scene)
+	_go_over()
+
+
+## Changes the scene once it has been read: until then the World's picture goes on.
+func _go_over() -> void:
+	_reads = Motion.animating() and not RunManager.is_warm(_to)
+	if _reads:
+		return
+	RunManager.change_scene(_to)
 	if not RunManager.scene_switching_enabled:
 		queue_free()
 
@@ -398,7 +408,9 @@ func _change(scene: String, then: Callable) -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(_run) and _run.running() and _route != null and _goal != null and _city.world.street.is_done():
 		_run.go_on()
-	if _to != "":
+	if _reads:
+		_go_over()
+	elif _to != "":
 		_waited += delta
 		if not _there():
 			return

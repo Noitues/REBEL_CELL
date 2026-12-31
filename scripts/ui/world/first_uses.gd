@@ -1,0 +1,170 @@
+class_name FirstUses
+extends RefCounted
+## What would otherwise happen in the frame in which something is shown for the first time, done before, a small piece in each frame in which the World's
+## camera stands. Shaders are compiled when a material takes them, all of a raid's in the frame it opens; and the card's driver makes its program when a
+## shader is first drawn with a mesh of a certain layout, all of a street's in the frame it appears (docs/handoff/raid_reintegration/WORLD_COST.md).
+## The files are read in the background; each pair of shader and layout is drawn once, a triangle without size.
+
+## The shaders of the places a flight can end in; more are made by `WorldShaders`.
+const FOLDERS: Array[String] = ["res://shaders/raid_board", "res://shaders/run_end", "res://shaders/street_r2", "res://shaders/world"]
+## Shader (a file, or a part of `WorldShaders`) and the mesh layouts (`Mesh.ArrayFormat`) it is drawn with; `PLAIN`: Godot's own planes and boxes.
+## Measured: `FrameWatch` names what is still drawn for the first time in a flight ("new in the picture").
+const PLAIN := -1
+const DRAWN: Dictionary[String, Array] = {
+	"res://shaders/world/world_ink.gdshader": [PLAIN],
+	"res://shaders/world/world_skin.gdshader": [34359738383, 34359795801, 34896613391],
+	"res://shaders/world/world_sign.gdshader": [34359742487],
+	"res://shaders/world/world_window.gdshader": [34359738425],
+	"res://shaders/world/world_steam.gdshader": [PLAIN],
+	"res://shaders/world/world_car.gdshader": [34359799935],
+	"res://shaders/world/world_people.gdshader": [PLAIN],
+	"res://shaders/world/world_road.gdshader": [34359738385],
+	"res://shaders/world/world_shutter.gdshader": [PLAIN],
+	"house": [34360201471],
+	"raid_ground": [34359742527],
+	"raid_building": [34360201471],
+	"raid_shadow": [34359742527],
+	"raid_street": [34359742527],
+	"raid_plan": [34359742527],
+	"raid_road": [34359742527],
+	"res://shaders/raid_board/raid_house.gdshader": [34363924991, PLAIN],
+	"res://shaders/raid_board/raid_house_light.gdshader": [34359738385],
+	"res://shaders/raid_board/raid_foam.gdshader": [34359799935],
+	"res://shaders/raid_board/raid_body.gdshader": [34359799935],
+	"res://shaders/raid_board/raid_arrow.gdshader": [34359738385],
+	"res://shaders/raid_board/raid_crack.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_pool.gdshader": [PLAIN],
+	"res://shaders/run_end/house_ours.gdshader": [34359787585],
+	"res://shaders/run_end/house_tube.gdshader": [PLAIN],
+	"res://shaders/run_end/house_tube_air.gdshader": [PLAIN],
+	"res://shaders/street_r2/route_room.gdshader": [34359795801],
+}
+## The custom channels' flags and where their kinds stand in a layout.
+const CUSTOM: Array[int] = [Mesh.ARRAY_FORMAT_CUSTOM0, Mesh.ARRAY_FORMAT_CUSTOM1, Mesh.ARRAY_FORMAT_CUSTOM2, Mesh.ARRAY_FORMAT_CUSTOM3]
+const CUSTOM_AT: Array[int] = [Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT]
+## Floats a corner has in a float channel, by its kind (`Mesh.ARRAY_CUSTOM_R_FLOAT` onwards).
+const FLOATS: Array[int] = [1, 2, 3, 4]
+const BYTES := 4
+const CORNERS := 3
+## It is in every picture.
+const EVERYWHERE := AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
+
+static var _kept: Array[Shader] = []
+
+var _view: Node
+var _asked := false
+var _files: Array[String] = []
+var _parts: Array[String] = []
+var _draws: Array[Array] = []  # shader's name, layout
+var _drawn: MeshInstance3D
+
+
+func _init(view: Node) -> void:
+	_view = view
+
+
+## One piece. True when nothing is left.
+func step() -> bool:
+	if not _asked:
+		_asked = true
+		_ask()
+		return false
+	if not _files.is_empty():
+		var file := _files[0]
+		if ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+		_files.pop_front()
+		var shader := ResourceLoader.load_threaded_get(file) as Shader
+		if shader != null:
+			shader.get_rid()  # this compiles it
+			_kept.append(shader)
+		return false
+	if not _parts.is_empty():
+		WorldShaders.of(_parts.pop_front()).get_rid()
+		return false
+	if _drawn != null:
+		_drawn.queue_free()
+		_drawn = null
+	if _draws.is_empty():
+		return true
+	var next: Array = _draws.pop_front()
+	_drawn = _draw(next[0], next[1])
+	_view.add_child(_drawn)
+	return false
+
+
+func _ask() -> void:
+	for folder in FOLDERS:
+		for file in ResourceLoader.list_directory(folder):
+			if file.get_extension() == "gdshader" and ResourceLoader.load_threaded_request(folder.path_join(file)) == OK:
+				_files.append(folder.path_join(file))
+	for key: String in RaidBoardStage.SHADERS:
+		_parts.append("raid_" + key)
+	for key in DRAWN:
+		for layout: int in DRAWN[key]:
+			_draws.append([key, layout])
+
+
+static func _draw(key: String, layout: int) -> MeshInstance3D:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(key) if key.begins_with("res://") else WorldShaders.of(key)
+	var node := MeshInstance3D.new()
+	node.name = "FirstUse"
+	node.mesh = mesh_of(layout)
+	node.material_override = mat
+	node.custom_aabb = EVERYWHERE
+	node.layers = World.CITY
+	return node
+
+
+## A mesh of one triangle (or a plane) without size whose corners are laid out as `layout`.
+static func mesh_of(layout: int) -> Mesh:
+	if layout == PLAIN:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ZERO
+		return plane
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var p := PackedVector3Array()
+	p.resize(CORNERS)
+	a[Mesh.ARRAY_VERTEX] = p
+	if layout & Mesh.ARRAY_FORMAT_NORMAL:
+		var up := PackedVector3Array()
+		up.resize(CORNERS)
+		up.fill(Vector3.UP)
+		a[Mesh.ARRAY_NORMAL] = up
+	if layout & Mesh.ARRAY_FORMAT_TANGENT:
+		var along := PackedFloat32Array()
+		for i in CORNERS:
+			along.append_array([1.0, 0.0, 0.0, 1.0])
+		a[Mesh.ARRAY_TANGENT] = along
+	if layout & Mesh.ARRAY_FORMAT_COLOR:
+		var tint := PackedColorArray()
+		tint.resize(CORNERS)
+		a[Mesh.ARRAY_COLOR] = tint
+	for uv: Array in [[Mesh.ARRAY_FORMAT_TEX_UV, Mesh.ARRAY_TEX_UV], [Mesh.ARRAY_FORMAT_TEX_UV2, Mesh.ARRAY_TEX_UV2]]:
+		if layout & int(uv[0]):
+			var at := PackedVector2Array()
+			at.resize(CORNERS)
+			a[uv[1]] = at
+	var kinds := layout & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+	for i in CUSTOM.size():
+		if layout & CUSTOM[i]:
+			var kind := (layout >> CUSTOM_AT[i]) & Mesh.ARRAY_FORMAT_CUSTOM_MASK
+			kinds |= kind << CUSTOM_AT[i]
+			a[Mesh.ARRAY_CUSTOM0 + i] = _channel(kind)
+	if layout & Mesh.ARRAY_FORMAT_INDEX:
+		a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, kinds)
+	return mesh
+
+
+static func _channel(kind: int) -> Variant:
+	if kind >= Mesh.ARRAY_CUSTOM_R_FLOAT:
+		var floats := PackedFloat32Array()
+		floats.resize(CORNERS * FLOATS[kind - Mesh.ARRAY_CUSTOM_R_FLOAT])
+		return floats
+	var bytes := PackedByteArray()
+	bytes.resize(CORNERS * BYTES * (2 if kind == Mesh.ARRAY_CUSTOM_RGBA_HALF else 1))
+	return bytes
