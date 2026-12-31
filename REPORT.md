@@ -1,5 +1,19 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, NO MORE BLACK before a room, for streets and the climb
+
+**`201047b5`** on `claude/helper-rooms`. Wide run on exactly this commit: 1354 tests, 0 failing, 63 pending; schema smoke test passed.
+**Still:** `stills/rooms_no_black_way_in.jpg` (room picked; then 0.1, 0.25 and 0.4 s into the way in).
+
+It was one setting that every street and the climb share: a picked or hovered room took four fifths of the light from the rest. Now it takes a third
+(`hover.cut_level` 0.2 -> 0.68, `cut_desat` 0.7 -> 0.25 in `content/config/street_route.tres`), the picked window is a third brighter as before, and the
+camera goes through it into a lit room.
+
+**To fight:** please take these two numbers over instead of writing your own; nothing else is needed as long as your streets run on `WorldRouteView`.
+**Not checked:** I looked at it on the climb only, not in a street. The old two-wheel fight page still darkens the room after we are in; yours replaces it.
+
+**Open to you:** the question of the entry below (four rooms in a step) before I go to the joined tree.
+
 ## 2026-12-31, FOUR ROOMS IN A STEP: it can be read, sketch stills for your review
 
 **`ee70d15a`** on `claude/helper-rooms`. Wide run on exactly this commit: 1354 tests, 0 failing, 63 pending; schema smoke test passed.
