@@ -65,7 +65,7 @@ void fragment() {
 	float core = their_core * (1.0 - power);
 	vec3 tubes_of = their_neon * (1.0 - power), night = CV_CORE * core * (0.5 + 0.5 * two); // what lies on their houses
 	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
-	night += (their_heart.rgb * 0.34 + 0.03) * their_heart.w * on_map * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4) * (!roof && wall.z < 1.0 && up < 24.0 ? 7.0 : 1.0); // a heart glows, most at its shops
+	night += (their_heart.rgb * 0.34 + 0.03) * their_heart.w * on_map * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4) * (!roof && wall.z < 1.0 && up < 22.0 ? 10.0 : 1.0); // a heart glows, most at its shops
 	float guide = smoothstep(0.1, 0.9, fract(UV2.y) * 4.0) * guide_life; // the light of a main road: white-green on theirs, warm on ours
 	night += vec3(1.1, 1.5, 1.45) * guide * (1.0 - power) * life * (roof ? 0.5 : (left > 0.5 ? 1.0 : 0.4)) * (roof ? 1.0 : (up < 40.0 ? 1.0 : 0.5));
 	night = night * 0.12 + tubes_of * (roof ? 0.055 : (left > 0.5 ? 0.075 : 0.03)) * (wall.z < 1.0 && up < 30.0 && !roof ? 4.0 : 1.0);
@@ -79,12 +79,12 @@ void fragment() {
 		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
 		float few = cv_grain(UV / pitch, mix((0.018 + 0.05 * max(high, great) + 0.16 * from_low + (0.12 + 0.36 * life) * lively) * loud, (0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life) * their_block, on_map), seed, w);
 		if (on_map > 0.0) { // seen from above a lit floor is a band of light, not a row of dots
-			vec2 band = vec2(52.0, 17.0), bw = vec2(px, py) / band, cell = floor(UV / band), f = UV / band - cell;
-			float burns = step(1.0 - (0.2 + 0.16 * max(mid, great)) * loud * max(their_heart.w, 0.12 * high), rb_hash(cell * 1.3 + seed));
-			few = mix(few, 0.8 * burns * cv_in(f.x, 0.06, 0.9, bw.x) * cv_in(f.y, 0.25, 0.7, bw.y), on_map);
+			vec2 band = vec2(46.0, 21.0), bw = vec2(px, py) / band, cell = floor(UV / band), f = UV / band - cell;
+			float burns = step(1.0 - (0.3 + 0.3 * max(mid, great)) * loud * max(their_heart.w, 0.15 * high), rb_hash(cell * 1.3 + seed));
+			few = mix(few, 0.9 * burns * cv_in(f.x, 0.05, 0.92, bw.x) * cv_in(f.y, 0.2, 0.75, bw.y), on_map);
 			mine = mix(mine, rb_hash(cell * 1.7 + seed), step(0.5, on_map));
 		}
-		lamp = mix(lamp, mix(mine > 0.93 ? vec3(0.62, 0.36, 0.15) : (mine > 0.6 ? cold_two : cold_one + vec3(0.12, 0.14, 0.14)), cv_cool(floor(UV / pitch), seed), on_map) * side, life);
+		lamp = mix(lamp, mix(mine > 0.93 ? vec3(0.62, 0.36, 0.15) : (mine > 0.6 ? cold_two : cold_one + vec3(0.12, 0.14, 0.14)), mix(cv_cool(floor(UV / pitch), seed), their_heart.rgb * 1.25 + 0.14, their_heart.w * step(mine, 0.8)), on_map) * side, life);
 		col += lamp * few * awake * (1.15 + 0.4 * life);
 		asleep = lamp * few * (0.55 + 0.65 * life);
 		// in the heart of a quarter its light lies on the walls, more the lower they are

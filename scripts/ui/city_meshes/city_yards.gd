@@ -4,20 +4,20 @@ extends RefCounted
 ## floodlights. Boxes as `WorldHarbour` draws them: [middle of the foot (x, up, y), size, kind, luck, turn], in metres. Pure: the same city gives the same.
 
 ## A yard is laid out in fields this big (metres), with lanes between.
-const FIELD := Vector2(104, 72)
-const LANE := 16.0
+const FIELD := Vector2(170, 120)
+const LANE := 26.0
 ## From a block's edge (the middle of its street) to its first field.
 const EDGE := 22.0
 ## A bare piece smaller than this (square metres) stays bare.
-const LEAST := 4500.0
+const LEAST := 7000.0
 ## A pit is this big (metres), one in a yard of at least so many square metres, in this share of them.
 const PIT := Vector2(230, 150)
 const PIT_FROM := 90000.0
 const PITS := 0.55
 const CELL := 120.0
 ## A mast's light on the ground is so wide (metres), and stands in one lane crossing of so many.
-const POOL := 62.0
-const POOLS := 0.3
+const POOL := 110.0
+const POOLS := 0.16
 
 
 ## All boxes of `city`'s yards: of its empty blocks, and of the `bare` pieces of others (CityViewMesher.bare). On any thread.
@@ -117,20 +117,20 @@ static func _field(out: Array[Array], field: Rect2, at: Callable, n: int, salt: 
 	var kind := _luck(n, salt, 6)
 	var luck := _luck(n, salt, 7)
 	var mid := field.get_center()
-	if kind < 0.46:  # rows of containers, two to four high
-		var rows := maxi(1, int(field.size.y / 15.0))
+	if kind < 0.34:  # rows of containers, two to four high
+		var rows := maxi(1, int(field.size.y / 34.0))
 		for i in rows:
 			var one := _luck(n, salt * 8 + i, 8)
 			if one < 0.16:
 				continue
 			var long := field.size.x * lerpf(0.55, 1.0, _luck(n, salt * 8 + i, 9))
 			var y := field.position.y + (i + 0.5) * field.size.y / rows
-			_put(out, at.call(Vector2(field.position.x + long * 0.5, y)), 0.0, Vector3(long, 5.6 * (1 + int(one * 3.4)), 9.5), WorldHarbour.Kind.STACK, one, turn)
-	elif kind < 0.74:  # a long shed, its ridge and its lean-to
-		var size := Vector3(field.size.x * 0.94, lerpf(12.0, 20.0, luck), field.size.y * lerpf(0.5, 0.72, luck))
+			_put(out, at.call(Vector2(field.position.x + long * 0.5, y)), 0.0, Vector3(long, 8.0 * (1 + int(one * 2.6)), 21.0), WorldHarbour.Kind.STACK, one, turn)
+	elif kind < 0.6:  # a long shed, its ridge and its lean-to
+		var size := Vector3(field.size.x * 0.94, lerpf(16.0, 28.0, luck), field.size.y * lerpf(0.5, 0.72, luck))
 		_put(out, at.call(mid), 0.0, size, WorldHarbour.Kind.SHED, luck, turn)
-		_put(out, at.call(mid), size.y, Vector3(size.x * 0.86, 4.0, 11.0), WorldHarbour.Kind.SHED, luck, turn)
-	elif kind < 0.9:  # a house that is being built
+		_put(out, at.call(mid), size.y, Vector3(size.x * 0.86, 5.0, 18.0), WorldHarbour.Kind.SHED, luck, turn)
+	elif kind < 0.74:  # a house that is being built
 		var high := lerpf(26.0, 72.0, luck)
 		_put(out, at.call(mid), 0.0, Vector3(field.size.x * 0.5, high, field.size.y * 0.7), WorldHarbour.Kind.FRAME, luck, turn)
 		if luck > 0.3:
@@ -140,8 +140,8 @@ static func _field(out: Array[Array], field: Rect2, at: Callable, n: int, salt: 
 static func _crane(out: Array[Array], at: Vector2, high: float, luck: float, turn: float) -> void:
 	var swing := turn + (0.0 if luck < 0.5 else PI / 2.0)
 	var jib := Vector2.from_angle(swing)
-	_put(out, at, 0.0, Vector3(4.0, high, 4.0), WorldHarbour.Kind.CRANE, luck, turn)
-	_put(out, at + jib * 20.0, high, Vector3(76.0, 3.6, 3.6), WorldHarbour.Kind.CRANE, luck, swing)
+	_put(out, at, 0.0, Vector3(6.0, high, 6.0), WorldHarbour.Kind.CRANE, luck, turn)
+	_put(out, at + jib * 20.0, high, Vector3(86.0, 5.0, 5.0), WorldHarbour.Kind.CRANE, luck, swing)
 	_put(out, at - jib * 16.0, high - 5.0, Vector3(9.0, 6.0, 7.0), WorldHarbour.Kind.CRANE, luck, swing)
 	_put(out, at, high + 3.0, Vector3(3.6, 13.0, 3.6), WorldHarbour.Kind.CRANE, luck, turn)
 

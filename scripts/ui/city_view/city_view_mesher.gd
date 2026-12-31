@@ -34,7 +34,10 @@ const TALLEST := 210.0
 const SKYLINES: Array[Vector2] = [Vector2(297, -3300), Vector2(640, -1150), Vector2(-1650, -1450), Vector2(3000, 2050)]
 const SKYLINE := 640.0
 const TOWERS := Vector2(0.5, 0.03)
-const LOW := 50.0
+const LOW := 38.0
+## In the heart of every quarter (CityQuarters) stands a small group of higher ones, so high (metres), each quarter its own; near the Core less.
+const HEARTS := Vector2(58, 132)
+const CORE_CLEAR := Vector2(520, 62)
 
 var metre := 0.1
 ## The pieces without a house in blocks that have some elsewhere: yards and squares (metres; CityYards).
@@ -178,6 +181,11 @@ func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> bool:
 	for p in SKYLINES:
 		crowd = maxf(crowd, 1.0 - box.get_center().distance_to(p) / SKYLINE)
 	up = minf(up, LOW if crowd <= 0.0 else TOWER - 1.0)
+	var heart := CityQuarters.build().heart(box.get_center())
+	if heart.x > 0.0:
+		up = maxf(up, lerpf(HEARTS.x, HEARTS.y, heart.y * heart.y) * lerpf(0.55, 1.0, heart.x) * lerpf(0.6, 1.15, RaidBoardEffects.luck(n + 9)))
+		if box.get_center().distance_to(GenomeCore.SITE) < CORE_CLEAR.x:
+			up = minf(up, CORE_CLEAR.y)
 	if tall > 1.25 and RaidBoardEffects.luck(n + 41) < (TOWERS.x if crowd > 0.0 else TOWERS.y):
 		up = minf(TALLEST, 80.0 * tall * lerpf(0.9, 1.4, RaidBoardEffects.luck(n + 9)))
 	for poly in Geometry2D.offset_polygon(_turned(piece), -GAP, Geometry2D.JOIN_MITER):

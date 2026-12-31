@@ -58,7 +58,7 @@ static func build(places: PackedVector3Array, metre: float, mat: ShaderMaterial,
 	for i in list.size():
 		var size: Vector3 = list[i][1]
 		many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -float(list[i][4]) if list[i].size() > 4 else 0.0) * Basis.from_scale(size * metre), (list[i][0] as Vector3 + Vector3(0, size.y * 0.5, 0)) * metre))
-		many.set_instance_custom_data(i, Color(float(list[i][2]), float(list[i][3]), 0, 0))
+		many.set_instance_custom_data(i, Color(float(list[i][2]), float(list[i][3]), 1.0 if list[i].size() > 4 else 0.0, 0))
 	var node := MultiMeshInstance3D.new()
 	node.name = "Harbour"
 	node.multimesh = many
