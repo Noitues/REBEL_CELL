@@ -34,6 +34,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
+- A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
+- Those it hits at the other end or streets away break after the ones under it.
+
 ### 2026-12-30 — Designer: raid view approved, pause stays, no weapon stickers, who approves what
 - The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
 - The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
