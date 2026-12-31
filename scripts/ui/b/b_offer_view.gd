@@ -68,6 +68,11 @@ const BOX_SCALE := 0.34
 const BOX_AT := Vector2(104.0, 68.0)
 const BOX_CHIP_DY := -14.0
 const BOX_COL_X := 240.0
+## The implant's post-it, beside its box and never over the list under it: on the pegboard's third column (free up to so many stickers), else on the counter.
+const NOTE_AT := Vector2(490.0, 150.0)
+const NOTE_COUNTER := Vector2(560.0, 452.0)
+const NOTE_W := 178.0
+const NOTE_BOARD_MAX := 4
 const HEART_PX := 46.0
 ## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
 const FACE_X := 12.0
@@ -351,7 +356,9 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false, d.id if d != null else ""))
 	die.modulate = shade
 	host.add_child(die)
-	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, true, BOX_COL_X - die.position.x - die.size.x - UiTheme.SP_S, true, UiTheme.SP_XS, true, 0.0, true)
+	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, false)
+	if d != null:  # its note hangs where nothing is: on the pegboard's free column, or on the counter when the board is full
+		add_child(ImplantChipDress.loose_note(d, NOTE_AT if o.buy.size() <= NOTE_BOARD_MAX else NOTE_COUNTER, NOTE_W))
 	# the right-hand column: its name, the build line, ISSUE and the red price
 	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	nm.name = "ImplantName"

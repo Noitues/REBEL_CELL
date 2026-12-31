@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "HAGGLE"
+title = "HAGGLER"
+cls = "FIXER"
+signature = true
+at_post = true
+kind = ""
+text = "The FIXER does not make a trap ready: once a raid they turn a ready one into another kind."

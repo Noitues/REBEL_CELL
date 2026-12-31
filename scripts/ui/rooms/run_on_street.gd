@@ -10,7 +10,7 @@ var tier := 1
 ## Where in the city its site lies (`CityCampaign.place_of`): (the city's place, which stretch of its street, from 0).
 var place := Vector2i(CityViewModel.NOWHERE, 0)
 var corp := ""
-## The run at their HQ: its street is the one that runs at THE GENOME CORE.
+## The run at their HQ: its street is the one at their gate.
 var at_their_hq := false
 ## {nodes: [{id, layer, index, type, elite}], edges: [{a, b}]}; ids are strings.
 var graph: Dictionary = {}

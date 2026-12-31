@@ -215,7 +215,7 @@ static func code_word(code: String) -> String:
 		"site_claimed": return _t(TranslationServer.translate("Already yours."))
 		"no_such_operative": return _t(TranslationServer.translate("Pick an operative first."))
 		"out_of_reach": return _t(TranslationServer.translate("Out of reach from where this operative is stationed."))
-		"advance_pending": return _t(TranslationServer.translate("Choose stay or advance first."))
+		"advance_pending": return "First choose: MOVE IN or BACK."
 		"no_advance": return _t(TranslationServer.translate("Nothing to advance into."))
 		"crew_full": return _t(TranslationServer.translate("The crew is full."))
 		"not_offered": return _t(TranslationServer.translate("Not on offer."))

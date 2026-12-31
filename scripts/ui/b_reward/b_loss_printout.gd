@@ -54,7 +54,7 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 		_row(String(r[0]), String(r[1]), r[2], mono, px, x0, y)
 		y += ROW_H
 	y += UiTheme.SP_S
-	_line(tr("LOST WITH THE RUN") if saved else tr("LOST WITH THE OPERATIVE"), Palette.mono(), px, ink, Vector2(x0, y))
+	_line("LOST WITH THE NETRUN" if saved else tr("LOST WITH THE OPERATIVE"), Palette.mono(), px, ink, Vector2(x0, y))
 	y += ROW_H + 2.0
 	var lost: Array = []
 	lost.append([tr("DECK"), tr("as at the last bank") if saved else tr("the whole deck"), ink])

@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // The ring of a lost fight: from the top down both sides it changes from TEXTURE (as the fight left it) to `theirs` (LockLosing).
 
 uniform sampler2D theirs : source_color, filter_linear;
