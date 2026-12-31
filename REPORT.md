@@ -2,6 +2,19 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 6. A question: crowds in a late raid (nothing changed)
+
+cityraid played a late, hard raid with up to 22 units out and could not read my symbols at a glance (L1 to L4 in their `PLAYED_BY_HAND.md`). I looked at frames 58, 64, 65 and 66 of their recording on `cad5f09d` at 1280: **they are right**. `films/late_crowd_1280.jpg`. The fullest map I judged has 23 units, but standing far apart; this one has them on neighbouring corners about 40 px apart, and heaps make way for what is yours, not for each other.
+
+You told me to rest on the raid's look, so I have not started. What I would do:
+
+1. **One heap, one symbol, where there is no room:** the weightiest kind in full size, with the number of all units there on its corner; the other kinds as small marks in a row under it. Where there is room, all kinds side by side as now. What it costs: in a crowd the number of each kind is no longer on the map, only when you point at the heap.
+2. **The commander** always on top and about a third larger, in every heap.
+3. **The number** fixed on the lower right corner of the symbol it counts, over its neighbour, never between two.
+4. **Violet:** it means "walks back the wrong way", whether from FALSE ORDERS or BLACKOUT, and nothing says so. I would add one line when you point at a violet unit. Whether it needs more than that (a tutorial line, a different colour for BLACKOUT) is for you or the designer.
+
+**I need from you:** yes or no to 1 to 4, and whether before or after the third blind reading. I advise before: the critics would otherwise read symbols that change afterwards. cityraid fits their yellow ring once the size is settled.
+
 ## 5. Two signs, the broken gate, the third blind reading: work `cad5f09d`
 
 **Tests:** raid regression on this state, 323 of 323. Not run: full suite, schema smoke test, content validation.
