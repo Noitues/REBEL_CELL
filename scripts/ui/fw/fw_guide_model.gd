@@ -5,7 +5,8 @@ extends RefCounted
 
 ## The 1920x1080 frame points the fixed targets sit at (the kit's layout: FwFightView's constants).
 const SEND_AT := Vector2(1643, 960)
-const LEGEND_AT := Vector2(1530, 118)
+## How far out on a wedge its number is that the pencil strikes, from the hub to the rim.
+const NUMBER_K: float = 0.24
 const NEEDLE_R_PAD: float = 4.0
 const WEDGE_DEG: float = 30.0
 const TOP_DEG: float = -90.0
@@ -54,7 +55,7 @@ static func anchor(at: String, s: FwState, c: FwContent, picked: int, centre: Ve
 		"send":
 			return SEND_AT
 		"forecast":
-			return LEGEND_AT
+			return _struck(s, c, centre, lerpf(r0, r1, NUMBER_K))
 		"needle":
 			return Vector2(centre.x, centre.y - r1 - NEEDLE_R_PAD)
 		"taken":
@@ -75,6 +76,17 @@ static func card_point(h: int) -> Vector2:
 static func wedge_point(pos: int, centre: Vector2, r: float) -> Vector2:
 	var a: float = deg_to_rad(TOP_DEG + pos * WEDGE_DEG)
 	return centre + Vector2(cos(a), sin(a)) * r
+
+
+## The pencilled number beside the wedge that the last forced card went on: a wedge of theirs that it hits.
+static func _struck(s: FwState, c: FwContent, centre: Vector2, r: float) -> Vector2:
+	var from: int = int((c.guide.steps[maxi(0, s.gi - 1)] as Dictionary).get("i", 0))
+	var many: int = s.wedges.size()
+	for by: int in [-1, 1]:
+		var i: int = posmod(from + by, many)
+		if s.wedges[i].o == FwFight.OWNER_CORP:
+			return wedge_point(s.pos(i, c.cfg), centre, r)
+	return wedge_point(s.pos(from, c.cfg), centre, r)
 
 
 ## Was slot `i` a corp wedge when the fight began (the enemy's layout)?

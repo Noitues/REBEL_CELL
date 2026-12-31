@@ -121,7 +121,7 @@ func _until_it_leaves(key: StringName) -> float:
 
 
 func test_each_trap_takes_as_long_as_its_board_says() -> void:
-	var boards := {&"FOAM": 3.1, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 3.2, &"FIRE_ALONE_LATER": 2.5, &"JAM": 3.0, &"JAM_LATER": 2.2, &"JAM_ALONE": 2.4}
+	var boards := {&"FOAM": 3.1, &"FOAM_LATER": 2.3, &"FIRE_ALONE": 3.2, &"FIRE_ALONE_LATER": 2.5, &"JAM": 3.4, &"JAM_LATER": 2.7, &"JAM_ALONE": 2.4}
 	for key: StringName in boards:
 		assert_almost_eq(_until_it_leaves(key), boards[key], 0.01, key)
 
@@ -389,6 +389,44 @@ func test_a_trap_is_looked_at_only_with_somebody_in_the_picture() -> void:
 	for u: Dictionary in alone["units"]:
 		u["corner"] = -1
 	assert_false(view.event.of(before, alone)["dives"], "an empty street stays on the map")
+
+
+## A JAM alone is about one of those it holds: it stands in the middle of the picture between two cars, the second stops after the first has struck
+## it, nothing hits it before that, and neither the cars nor their light stay on the map.
+func test_a_jam_has_one_of_them_between_two_bumpers() -> void:
+	for how: String in ["first", "later", "press"]:
+		var view := _open("jamheld", 3)
+		view.event.off = false
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
+		view.show_frame(4)
+		var pinch: RaidBoardPinch = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPinch)[0]
+		var struck := false
+		var beats := false
+		var t := 0.0
+		while view.at_event() and t < 9.0:
+			simulate(view, 1, 0.02)
+			t += 0.02
+			if pinch._cars.size() < 2:
+				continue
+			var room := Rect2(Vector2.ZERO, view.size)
+			var q: Dictionary = view.stage.figures._states[pinch._who]
+			if pinch.since() < 0.0:
+				assert_eq(pinch._touched, 0, "no spark before a bumper touches")
+			elif pinch.since() > 0.4 and view.stage.near() > 0.99:
+				struck = true
+				assert_eq(pinch._touched, 2)
+				assert_true(room.has_point(view.stage.pixel(pinch._spot)), "it is in the picture")
+				for car in pinch._cars:
+					assert_true(room.has_point(view.stage.pixel(car["to"])), "and so are both cars")
+				beats = beats or String(q["act"]["name"]).contains("BANGS") if q["act"] is Dictionary and q["act"].has("name") else beats
+				if how == "press":
+					view.finish()
+		assert_true(struck, how)
+		simulate(view, 60, 0.05)
+		assert_true(pinch._cars.is_empty(), "%s: the two cars are away" % how)
+		assert_true(pinch._hidden.is_empty(), "the jam has its own back")
+		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
+		assert_true(view.stage.props.jam.glare.is_empty())
 
 
 func test_a_bitten_sticker_loses_no_more_than_slivers() -> void:

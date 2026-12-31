@@ -33,10 +33,9 @@ static func mesh(look: Dictionary, size: Vector2, across: float, eye: float) -> 
 	return s._kit.commit()
 
 
-## Page px of the shop (`BOfferView`) as shares of the whole picture: the page lies under the run's bar.
+## Page px of the shop (`BOfferView`) as shares of the whole picture: a page of a netrun has all of it.
 static func share(px: Vector2) -> Vector2:
-	var k := (WorldRoom.PAGE.y - BGame.BODY_TOP) / WorldRoom.PAGE.y
-	return (px * k + Vector2(0.0, BGame.BODY_TOP)) / WorldRoom.PAGE
+	return px / WorldRoom.PAGE
 
 
 ## Where `px` of the page is `z` before the back wall.

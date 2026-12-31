@@ -143,8 +143,13 @@ func _show_word(t: float) -> void:
 	if _opening.hq:
 		at = marks.px(CityViewModel.THEIRS) + _opening.look.hq_word_at
 	else:
-		for id in _opening.places:
-			at += marks.px(id) / _opening.places.size()
+		var alone := _opening.places.is_empty()  # no new place can be reached yet: it hangs above all those that can, clear of their names
+		var over := case.after.places() if alone else _opening.places
+		for id in over:
+			at += marks.px(id) / over.size()
+		if alone:
+			for id in over:
+				at.y = minf(at.y, marks.px(id).y)
 		at += _opening.look.word_at
 	_word.position = at.clamp(_word.size * 0.5 + Vector2(20, 90), size - _word.size * 0.5 - Vector2(20, 20)) - _word.size * 0.5
 
@@ -540,8 +545,9 @@ func show_at(t: float) -> void:
 	choice.site = case.site if won and not "p" in key else NOWHERE
 	choice.person = case.runner if choice.site != NOWHERE else NOBODY
 	marks.picked = NOWHERE
+	var rests: Variant = _opening.way.last() if _opening != null else _back.last()  # the last move of the camera: names that came before it would go again
 	for id in model.places():  # one that is only in the background: while it is close no names are read
-		if won and up > 0.0 and pose != _back.last() and not "l" in key and not "x" in key:
+		if won and up > 0.0 and pose != rests and not "l" in key and not "x" in key:
 			marks.picked = id if id != case.site else marks.picked
 	stage.keep(wanted)
 	var dies := case.lost and _dying(t - _dies_at) >= 0
@@ -566,7 +572,7 @@ func show_at(t: float) -> void:
 	_here = _opening.map(opens) if opens >= 0.0 else 1.0
 	state["here"] = _here * seen
 	marks.modulate.a = seen
-	hand.self_modulate.a = seen * _here
+	hand.fade(seen * _here)
 	signs.show_state(state)
 	_runner(photo, pop, locked, seen)
 

@@ -391,6 +391,9 @@ func _begin(way: String) -> void:
 	passage.door_shuts.connect(func(k: float) -> void:
 		if lock != null:
 			lock.shut(k))
+	passage.beats.connect(func(k: float) -> void:
+		if lock != null:
+			lock.beat(k))
 	passage.page_shows.connect(func(k: float) -> void: page_fades.emit(k))
 	passage.ended.connect(func(_skipped: bool) -> void:
 		if passage.way == RoomPassage.Way.OUT:
