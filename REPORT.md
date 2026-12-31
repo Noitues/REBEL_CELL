@@ -1,5 +1,24 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB IN THE STREET'S LIGHT
+
+**Take `1607165f8`** on `claude/helper-rooms` (on top of `aba8a25cd`).
+**Sheet:** `stills/rooms_climb_before_after.jpg` (first choice, second choice, overview; before on the left). **Film:** `films/rooms_climb_light.mp4`.
+
+1. **The city stands behind the square again.** Half of it was missing: the World lowers the houses of a street's near side so that they hide nothing, and did so here too, although the camera looks along this street and not across it (`bow_across`).
+2. **The square:** eight lit stalls with neon boards on masts (NOODLE, TEA, 24 H, RAMEN ...), their light long on the wet, darker ground. Nobody at them. They stand only while a run climbs.
+3. **Near houses** have living rooms behind their windows like the street's fronts: warm, cold, pink, mint; 60 % lit.
+4. **Two old faults of the far city, mended for every screen that sees it from low down:** its windows and signs were noise (each house's own number wavered from pixel to pixel), now they are windows; and Solace's cross on the roofs was ten times too large and covered them whole.
+
+**For the others:** 1, 3 and 4 also change pictures of group "end" (the way to their HQ) and may change the title and the city. I compared the way to their HQ before and after: only better (pink and cold windows). **The title I have not looked at.** `world_shaders.gd`, `world.gd`, `world_house.gdshaderinc`, `world_low.gdshaderinc` and `genome_core.gd/.gdshader` are touched: group world should know.
+
+**Cost** against `aba8a25cd`, same machine, one after the other, no graphics card: street choice 868 -> 854 ms, low over the street 885 -> 869, Core 357 -> 320, city 544 -> 511: no dearer. The climb itself, with its stalls, is not in that tool and not measured.
+
+**Tests** on exactly this commit against 561ea7fa9: 720 tests, 0 failing, 10 pending, PASSED; schema smoke test passed. Two new: the stalls stand free and their light goes with them; no house goes down where the eye looks along the street.
+
+**Your two small ones:** the line over 24 H is not done yet, it goes with my next change to the signs. TARGET's dark edge: the words are fight's since 09:35, so please give it to fight, or tell me to do it.
+**firstnight:** nobody has asked yet; I am ready.
+
 ## 2026-12-31, THE STREET'S PICTURE
 
 **Take `aba8a25cd`** on `claude/helper-rooms`: batch 25 and fight's `df6490e08` are in it (fight's newer `881dac4d8` is not).
