@@ -1,10 +1,10 @@
 extends GutTest
 ## TOOLS2 (alpha audit S7): every move head a Campaign B screen can issue is named in MovesB.HEADS, so a screen that gains a move the
 ## testers' listing lacks fails here. The heads are read from the screens' scripts (intent.emit, the move meta of a sticker, the move
-## argument of a row, chip or sticker builder).
+## argument of a row, chip or sticker builder; and what the level wheel sends: `TalentPickPanel.move_text`).
 
 const UI_DIR := "res://scripts/ui"
-const PATTERN := "(?:intent\\.emit\\(|set_meta\\(\"move\",\\s*|_row_button\\([^\\n]*?,\\s*|move_chip\\([^\\n]*?,\\s*|move_sticker\\([^\\n]*?,\\s*)\"([a-z_0-9]+)(?::|\")"
+const PATTERN := "(?:intent\\.emit\\(|set_meta\\(\"move\",\\s*|_row_button\\([^\\n]*?,\\s*|move_chip\\([^\\n]*?,\\s*|move_sticker\\([^\\n]*?,\\s*|func move_text\\(\\) -> String:[\\s\\S]*?return (?=\"[a-z_0-9]+:))\"([a-z_0-9]+)(?::|\")"
 
 
 func _scripts(dir: String, out: Array[String]) -> void:
