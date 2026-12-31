@@ -116,6 +116,14 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
+	var hand := _page().round.view.hand
+	assert_ne(hand.photos[0].post, "", "with its sign on their photo")
+	hand.model.crew[0]["lost"] = true
+	hand.arrange()
+	assert_false(hand.pins[0].visible, "who is down has no post")
+	assert_eq(hand.photos[0].post, "")
+	hand.model.crew[0]["lost"] = false
+	hand.arrange()
 	assert_gt(_page().round.view.model.places().size(), 0)
 	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
 	assert_true(_page().round.view.hand.photos.size() > 0)
@@ -187,6 +195,8 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
 	assert_eq(page.round.view.model.raid["way"], way, "the same one as before DEFEND")
+	assert_true(page.raid.trip.coming.hand.said, "the city has said it: its line goes solid, no other is drawn")
+	assert_eq(page.raid.trip.coming.hand._lines[0].at(0.0), RaidLine.even(way), "and lies in the streets from the start")
 	raid.trip.coming.to_the_posts.emit()
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)
@@ -303,6 +313,16 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_true(view.choice.market)
 	assert_eq(view.model.goods.size(), 1 + RaidBData.TRAPS.size())
+	view.hand.hot = 0
+	pile._explain()
+	assert_eq([pile.tip.title, pile.tip.visible], ["ROADBLOCK", true], "what it does is told before it is paid for")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not _page().raid.trap_words().is_empty(), 60.0), "their streets are found")
+	view.hand.hot = 1
+	pile._explain()
+	assert_eq(pile.tip._words, _page().raid.trap_words()["JAM"], "in the raid's own words")
+	view.hand.hot = -1
+	pile._explain()
+	assert_false(pile.tip.visible)
 	var cost := RaidBBag.price(g, RaidBShop.ROADBLOCK)
 	view._buy(0)
 	assert_eq(RaidBBag.count(g, RaidBShop.ROADBLOCK), 1)

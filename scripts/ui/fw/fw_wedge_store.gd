@@ -67,7 +67,7 @@ static func start(centre: Vector2, wedge: Dictionary) -> void:
 	var kit := FwWedgePaint.sheets(type, place % 4, false)
 	var box: Array[Dictionary] = []
 	_made[key] = {"box": box, "task": WorkerThreadPool.add_task(func() -> void:
-		box.append(FwWedgePaint.paint(centre, angle, type, FwWheelView.SEED_BASE + place * 31, kit)))}
+		FirstRun.run(&"wedge", func(_i: int) -> void: box.append(FwWedgePaint.paint(centre, angle, type, FwWheelView.SEED_BASE + place * 31, kit)), 0))}
 
 
 ## The painted wedge, waited for: `centre`, `type`, `angle_deg` (as it was painted), `bake` (its "tex" too), `drips`, `under`. It is shared: nobody changes it.

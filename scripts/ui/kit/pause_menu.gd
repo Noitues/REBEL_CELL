@@ -144,6 +144,21 @@ func offer_restart() -> void:
 	_panel.right_page.add_child(_restart_note)
 
 
+## Tapes the photos of `crew` ([{"cls", "cs"}]) along the foot of the right page.
+func put_crew(crew: Array[Dictionary]) -> void:
+	if crew.is_empty():
+		return
+	var page := _panel.right_page
+	PauseSpread.head(page, "OUR CELL", look.crew_at, look.head_px)
+	var wide := minf(look.crew_photo, (page.size.x - look.crew_photos.x * 2.0 + look.crew_gap) / crew.size() - look.crew_gap)
+	for i in crew.size():
+		var cs := String(crew[i]["cs"])
+		var ph := NotebookPieces.photo(String(crew[i]["cls"]), cs, cs.to_upper(), wide, i, look.crew_tilts[i % look.crew_tilts.size()])
+		ph.name = "Crew%d" % i
+		ph.position = look.crew_photos + Vector2(i * (wide + look.crew_gap), 0)
+		page.add_child(ph)
+
+
 func _press_restart() -> void:
 	if _restart_note.visible:
 		restart_campaign_pressed.emit()

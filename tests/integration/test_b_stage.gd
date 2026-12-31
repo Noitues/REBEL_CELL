@@ -207,6 +207,39 @@ func _esc() -> void:
 		get_viewport().push_input(e, true)
 
 
+## The street lies under the pages of the game: a press on a room has to get down to it.
+func test_a_room_is_pressed_with_the_mouse_and_a_second_press_goes_in() -> void:
+	await _play_to(BCampaignState.SCREEN_NETRUN)
+	var gut := get_tree().root.find_child("GutLayer", true, false) as CanvasLayer
+	var shown := gut != null and gut.visible
+	if gut != null:
+		gut.visible = false  # the test's own window is over the game
+	var street := _game.stage.view
+	var id: String = _game.stage.run.options[0]
+	var at := Vector2.ZERO
+	var frame := street.rig.room_outline_px(id)
+	for p in frame:
+		at += p / frame.size()
+	_press_at(at)
+	assert_eq(street.selected_id, id, "the first press chooses")
+	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.GO, "and its sign says what the next one does")
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
+	_press_at(at)
+	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN, "the second goes in")
+	if gut != null:
+		gut.visible = shown
+
+
+func _press_at(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = down
+		b.position = at
+		b.global_position = at
+		get_viewport().push_input(b, true)
+
+
 func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() -> void:
 	for screen: String in [BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT]:
 		await _play_to(screen)

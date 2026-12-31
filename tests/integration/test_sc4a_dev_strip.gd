@@ -47,7 +47,8 @@ func test_dev_strip_defaults_from_the_config_and_f3_toggles_it() -> void:
 	assert_false(status.text.contains("SEED"), "no SEED in the player view")
 	# HUD1: the Heat / HQ / credits facts are the HUD bar's now; the label only carries the dev SEED words
 	assert_eq(status.text, "", "the status label is empty without the dev strip")
-	assert_true(game.hud.visible and game.hud.stats.items.size() >= 3, "the HUD bar carries HQ, credits and crew")
+	assert_true(game.hud.stats.items.size() >= 3, "the HUD bar carries HQ, credits and crew")
+	assert_false(game.hud.visible, "but not over the page of the first operative: it is whole")
 	assert_true(status.is_inside_tree(), "the status label still anchors the credit flights")
 	assert_eq(game._reward_targets(), before, "the flights land at the same purse")
 	game._unhandled_key_input(f3)

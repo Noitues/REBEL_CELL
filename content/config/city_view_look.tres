@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1")
 on = true
+heat_paper = Color(0.93, 0.89, 0.78, 1)
+heat_rib = Color(0.62, 0.56, 0.42, 0.22)

@@ -82,17 +82,3 @@ func place(t: float) -> Transform3D:
 	at.z += slide * (1.0 - pow(1.0 - clampf((t - lands()) / slides, 0.0, 1.0), 2.0))
 	var way := Basis(Vector3.BACK, LIES * smoothstep(1.0 - ROLLS, 1.0, s)) * Basis(Vector3.RIGHT, lerpf(LEAVES, TAU, s))
 	return Transform3D(way, at - way * MIDDLE)
-
-
-## Where ring `i` (0 the front one) has been in the last `takes` seconds before `t`, the newest first; never from before it went over.
-func trail(i: int, t: float, takes: float, points: int) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	var last := minf(t, lands())
-	for k in points:
-		var then := t - takes * k / float(points - 1)
-		if then > last:
-			continue
-		if then < grip:
-			break
-		out.append(place(then) * RINGS[i])
-	return out
