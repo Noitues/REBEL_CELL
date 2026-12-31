@@ -1063,3 +1063,21 @@ func test_with_reduced_motion_a_frame_is_there_at_once_and_plays_out_too() -> vo
 	_run_on(view, view.look.tick_seconds + 0.1)
 	assert_signal_emit_count(view, "played_out", 1)
 	Settings.reduce_motion = was
+
+
+func test_a_roadblock_card_that_is_lit_never_says_0() -> void:
+	var view := _open("first")
+	var thrown := 0
+	for i in view.model.frames.size():
+		view.show_frame(i, true)
+		var f: Dictionary = view.model.frames[i]
+		var card: RaidBoardCard = view.cards["WALL"]
+		if f["phase"] != "run":
+			continue
+		assert_eq(card.disabled, f["used_up"]["roadblock"], "frame %d" % i)
+		if not card.disabled:
+			assert_gt(card._count, 0, "frame %d" % i)
+			thrown += int(int(f["stock"]["roadblocks"]) == 0)
+		else:
+			assert_eq(card._count, int(f["stock"]["roadblocks"]), "frame %d" % i)
+	assert_gt(thrown, 0, "the MARKET's own is among them")
