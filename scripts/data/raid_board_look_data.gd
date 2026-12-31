@@ -383,9 +383,12 @@ const ZONES := 3
 ## On the map the first of them is so many times as large, and whoever is a turn's walk or more behind it so many times, with so much less light.
 @export var front_size: float = 1.22
 @export var tail_size: float = 0.8
-@export_range(0.0, 1.0) var tail_dark: float = 0.42
+@export_range(0.0, 1.0) var tail_dark: float = 0.1
 ## Of the city view's light the city under the map has so much.
 @export_range(0.0, 1.0) var map_light: float = 0.5
+## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
+@export_range(0.0, 1.0) var map_round: float = 0.25  ## In the World: the city round the raid's own quarters.
+@export_range(0.0, 1.0) var map_roads: float = 0.22
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0

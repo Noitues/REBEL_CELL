@@ -161,6 +161,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"map_light", look.map_light)
+	_all(&"map_roads", look.map_roads)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
 	_all(&"quarter_map", CityQuarters.build().texture())  # the same quarters as the city view's
