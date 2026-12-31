@@ -1,5 +1,45 @@
 # Report: fight (newest first)
 
+## The deck fault: every place that touches the old deck (read in the code at ff5542b7a, live settings of a new campaign)
+
+**Your larger worry is not so: the stickers after a fight reach the four-wedge deck.** `card:` puts them into `op.fw_cards` whenever the page comes from a four-wedge fight, and `FwStreetAdapter.loadout` reads them. REROLL and PACK RAT's second page roll the same table.
+
+| Where | What it gives or changes | In the four-wedge fight |
+|---|---|---|
+| Page after a fight, elite, rack: stickers, REROLL, PACK RAT | `op.fw_cards` | **works** |
+| Implants (elite, stash, events, shop, HQ page) | `c.imps` | **works**; two exceptions: REGULATOR has no effect there and is still offered; an implant UPGRADE (next row) |
+| Implant UPGRADE (shop, page after a netrun) | `c.imp_up` | **no.** No fight reads it, the old one did not either |
+| Shop: stickers | `op.deck` | **no** |
+| Shop: UPGRADE, CALIBRATE, REMOVE | `op.deck` | **no.** The engine knows no upgraded sticker |
+| Shop: MED PATCH | run health | **works** |
+| Page after the last rack of a tier 3 street, once per campaign ("boss prep") | a POWER sticker into `op.deck`, **in place of** the four-wedge offer | **no**, and it costs the player the real offer |
+| Uniques | read from `op.deck`, their cards do come into the fight | fight side **works**, but nobody can win one: the old separate roll is off, and the four-wedge tables hold none. Only the old tables (SUPPLY LINES' first page, the black market) still can |
+| Doctrine SUPPLY LINES: a sticker before the first room | `op.deck` | **no** (except a unique) |
+| Doctrine OPEN SOURCE: one more sticker to choose from | asked for, but the four-wedge offer always rolls 3 | **no** |
+| The other ten doctrines | raid, HQ, crew, Heat | **not concerned** |
+| Event BLACK MARKET: buy a sticker for $8 / sell one for $5 | `op.deck` | buy: **no**. Sell: gives money for a sticker that never comes up |
+| Event CRATE: one of its four outcomes is an upgrade | `op.deck` | **no** (credits, Heat, implant work) |
+| Stash: UPGRADE | `op.deck` | **no** (heal and implant work) |
+| HQ boss hacks: "1 POWER card" and "boss integrity -2" | `op.deck`, the old boss | **no**, both |
+| Heat 50 and the HQ's Heat make the corp's wheel tougher | the old fight only | **no**: Heat changes nothing in a four-wedge fight |
+| Talents | the wheel | **works**, all of today's (five of them act on the street, not in the fight). SECOND HOLSTER: `fwholster:` works, the old `holster:` still stands beside it |
+| Moves `shop:upgrade`, `shop:remove` at HQ | `op.deck` | **no**; no page shows them, the testers' list does |
+| What shows the deck: SLAP STACK on the page after a fight, the book on the shop's counter, SLAP STACK at the runner's choice, the count in HQ's log, ARCHIVE's marks | `op.deck` | **no**: they show a deck the player never plays |
+
+**My proposals for the rows you decide** (the shop's stickers, UPGRADE and CALIBRATE I mend now, as ordered):
+1. **Implant UPGRADE: out** of the shop and of the page after a netrun. The player pays $10 and more for nothing.
+2. **Boss prep: out.** The page gives its four-wedge offer like any other rack.
+3. **Uniques:** the page after a tier 3 street's last rack offers one again, by the old rule (one per campaign), now that boss prep leaves the place free. The four-wedge fight has their cards already.
+4. **SUPPLY LINES and the black market's "buy":** roll the four-wedge offer (as in the shop) into `op.fw_cards`.
+5. **OPEN SOURCE:** the four-wedge offer rolls one more.
+6. **Black market "sell" and the shop's REMOVE:** a sticker the player has won (`op.fw_cards`), never one of the starter deck. If you would rather not: out.
+7. **Stash UPGRADE, CRATE's upgrade:** the stash loses the row; CRATE pays its fallback ($9), which the event has already.
+8. **Hacks:** "1 POWER card" out, "boss integrity -2" onto AUTOCLAVE. **Heat in the fight:** the designer's question, I would leave it.
+9. **REGULATOR:** not offered any more.
+10. **What shows the deck:** all of it shows the four-wedge deck. I do the shop's counter now, the rest with the next step.
+
+All behind one switch and one value in the save, so a running campaign keeps what it has.
+
 ## e76f28c64: batch 28 is in, and `test_fw_wheel_parts` passes in any order
 
 - **Batch 28 (446b3f84e) merged.** It holds raidend's save fix already, so the worry below about `load_game` is gone. Only two deleted files met: `b_raid_talent_panels.gd` and `test_b_raid_flow.gd`. They stay deleted: do the same in 29.
