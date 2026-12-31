@@ -1,6 +1,6 @@
 extends Node
 ## Settings autoload: accessibility (GDD 9.6, STYLE_GUIDE 6), display, audio, key
-## bindings, language and onboarding flags, persisted to user://settings.json. Views
+## bindings and onboarding flags, persisted to user://settings.json. Views
 ## read these and listen to `changed`; nothing here touches game state.
 
 signal changed

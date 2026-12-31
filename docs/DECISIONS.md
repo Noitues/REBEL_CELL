@@ -22271,3 +22271,10 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31: English, mouse and keyboard only: translation and gamepad are out of the code (designer 2026-12-30)
+- "no gamepad support and no other language but english support". Taken out in one go by `tools/cleanup/english_keyboard.py`: the word list (`strings.csv`), `TextDb`, `tr()` and its marks, the Language tab, pad input, glyphs and prompts, their tests. Every word stands where it is said, as the player read it before; the content's words come from the content (`ContentText`), so the importer writes sticker and Integrity itself.
+- Keyboard keys, their hints and their rebinding stay. An old settings file may still hold a language or a glyph set: it is read without a complaint and not written again.
+- The Steam Deck's own first-start settings go with it: it is a pad machine.
+- The merge driver for `strings.csv` is gone: run `python tools/git/merge_drivers.py install` once more, or remove `merge.rc-csvkeys` from `.git/config`; leaving it does no harm.
+- `tools/cleanup` stays until every open branch has run it, then it goes.

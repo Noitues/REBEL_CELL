@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "BURN"
 cost = 0
-text = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads."
+text = "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 Integrity, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
 why = "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN."
 lever_burn_hp = "burnHp"
 levers = "burnHp"

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "OPEN SOURCE"
-text = "One extra payload choice on every reward page."
+text = "One extra sticker choice on every reward page."
 tags = PackedStringArray("INFO")
 effect = "reward_cards"
 amount = 1
