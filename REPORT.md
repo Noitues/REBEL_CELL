@@ -1,5 +1,63 @@
 # World: reports (newest first)
 
+## a89724b67 - FINISHED: no stutter in the flights; the flights in the card's file (2026-12-31)
+
+Batch 24 is merged in (bbf5a785b). Counted without a card: the game's own work in the longest picture, in ms, on a slow processor.
+
+| flight of the real game | before | now | what it was |
+|---|---|---|---|
+| title -> street, the press | about 2,400 | 60 | the far city was built only then, the World opened |
+| the street appears | 42 shaders used for the first time in one picture | 3 to 7 | nothing had been drawn yet |
+| into a room | 306 | 275, second time 155 | lock, its ring as a picture |
+| the fight's page comes | 2,608 | 280, second time 155 | our wedges, painted pixel by pixel |
+| the wheel after SEND IT | 2,162 | 140 | the same wedges at new places |
+| the move that wins | 2,082 | 34 | the same, and the reward's faces |
+| the reward's page | 282 | 1.4 | card faces |
+| out of a room | 101 | 99 | the route's pencil lines |
+
+| labs' round | before | now |
+|---|---|---|
+| title -> city | 990 | 62 (before batch 24) |
+| city -> street | 1,716 | 49 |
+| street -> room | 5,627 | 108 |
+| street -> city | 103 | 92 |
+| city -> raid | 447, then 1,736 in the first pictures | 102 |
+| end -> title | 234 | 110 (before batch 24) |
+
+"Before" is my branch before this work. Batch 23 had already lowered part of the wheel's share by itself.
+
+**How:** while the title stands, unseen, the far city is built in the pool, every shader of the World is drawn once, and the World is opened. Whoever presses
+sooner waits as before (here it took about 50 s without a card; how long on a card I do not know). A new shader in the World: `FrameWatch` names it, put it into `FirstUses.DRAWN`.
+
+**For the designer, one run for both** (unchanged):
+
+    python tools/run_windowed.py --allow-main-checkout --log world_cost.log -- --resolution 1920x1080 res://tools/transition_lab/world_cost.tscn -- --card
+
+`world_cost_card.txt` now ends with the flights and their longest pictures. It takes longer than the first version: a run and a round are played.
+Without a card it took 8:41 here, to its end. Not tried on Windows.
+
+**Files of the fight group I changed; please tell them:**
+- Batch 23's kept wedges (`FwWheelView._painted`) and my painting in the pool are now one: `FwWedgeStore`. A place and a type keep their seed as in batch 23. `forget_painted()` stays.
+  Whoever will show a ring soon calls `FwWedgeStore.ahead([model])`.
+- `fw_wedge_paint.gd`: I kept my faster version instead of batch 23's `_near`.
+- `b_stage.gd`: the ring on the door comes when its paint is ready, some pictures after the camera has left. `films/fight_after_flights.jpg`: it hangs there in the
+  first picture kept of the way (0.3 s).
+- `fw_card_view.gd`: a face draws nothing until its layers are there, 5 ms of them in a picture. `fw_kit.gd`, `fw_card_tex.gd`, `fw_fight_ui.gd`, `fw_sendit_player.gd`: faster or ahead only.
+- Pixels compared by hash with the old ones: 48 wedges and 740 layers of faces, none differs.
+- `stage_lab.gd`: `--frames` and `--title` let the title stand first. `GlLight.FILES`: four shaders of our HQ, which its test now asks for.
+
+**What remains:** the fight's page itself (its nodes, svg layers, fonts), 140 to 280 ms; the route's pencil lines, about 100 ms. Neither is waited for by anything I could move.
+
+**Checked:** the diff's own tests, 136 scripts: parse and rules clean. **Not green as a whole:**
+- `test_city_pg2` is red, on the hub bbf5a785b too, with the same hashes. Whose it is I do not know.
+- One of four shards was killed by this machine for memory (6 GB in one process). Its scripts were rerun alone and pass. The scripts nearest to my change need as much memory as the hub's (1.18 GB both);
+  what fills the shards I did not find.
+- The full suite was not run.
+
+At the end of the program: 22 leaked objects (26 or so on the hub before batch 24), and "4 resources still in use" after the card run; I did not look into the latter.
+
+**Row of CURRENT.md:** none changed by this.
+
 ## a5bd72fd - FINISHED: two graphics rows, measuring on one's own card, the raid in tiles (2026-12-31)
 
 Batch 19 is merged in (559139e1).
