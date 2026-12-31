@@ -1,5 +1,26 @@
 # Report: city (newest first)
 
+# HQ AND MARKET, THE TABS, AND PAINT THAT TRAVELS: b692360b1
+
+On batch 23 (6e97064a9), with panels b29ad80f1 merged in. For batch 25.
+
+**Films:** `films/city_round_joined.mp4` (a whole round with the new row; made at 3777e7d1f, before the paint and batch 23) and `films/wedge_paint_spin.mp4` (two turns of the four-wedge fight, b692360b1; the wheel spins at about 0:10).
+
+**What is new**
+- Lower left: HQ and MARKET are doors, the credits stand beside them. HQ opens the table of notebooks, MARKET opens it at WAR CHEST. The hand is always the people. The MENU sticker is gone.
+- PAUSE, HQ and CREW come only when the news of a run are told.
+- Leaving says "CONTINUE on the title picks it up", no BREACH.
+- **Paint:** a wedge of ours is painted once, where it stands then; blots, torn edge, splashes and drips turn with it. No jump, at most the number of pictures of before. The blurred icon under the sign stays upright.
+
+**Questions**
+1. The drips turn with the wedge, as dried paint, so after a spin they no longer run down; pools can stand at the outer rim. I would keep it: running them anew would be the jump again. Fine?
+2. Seen in the spin film, old, not from this change: **the numbers and our icons stand still while the wedges turn below them**, and jump over at the end. Cause: `FwSvgText.draw_item` sets the drawing back to no turn after each text, and the crisp icons drawn after it lose the turn too. Mending it changes the look of the fight (the hub must then be kept still), so I left it to fight and told them.
+
+**Tests**
+- 8 scripts (city page, run's end, the bot, wheel paint, fight flow, id sort, suite): 50 tests, 0 failing. Schema smoke test: exit 0.
+- An earlier run before batch 23 (140 scripts, stopped with one of three shards unfinished) had three red scripts: test_tools1_bot, test_no_bare_id_sort (panels had mended both) and test_b_run_end (I took runend's own two lines). All three are green now.
+- The wide run on b692360b1 is going; its result comes here.
+- Not seen on film: the table of notebooks opened from the city, and the flare after a raid (waits for cityraid). Full suite not run.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
