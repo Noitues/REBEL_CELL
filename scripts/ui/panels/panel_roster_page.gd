@@ -33,14 +33,17 @@ func again() -> void:
 ## Lays the waiting level of the open person over the page (TalentPickPanel). False when nobody is open or nothing waits.
 func open_pick() -> bool:
 	var o := gs.c.op(book.op_id)
-	if o == null or o.offers.is_empty() or not gs.wheel_on():
+	if o == null or not gs.wheel_on() or (o.offers.is_empty() and not gs.levels.why(o.id).is_empty()):
 		return false
-	TalentPickPanel.open(book, gs.RK, gs.raid.op_seen(o), func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+	var rec := gs.raid.op_seen(o)
+	if o.offers.is_empty():  # a level of the pool that they could take (BLevels)
+		rec["offers"] = [gs.levels.offer(o.id)]
+	TalentPickPanel.open(book, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
 			TalentWheel.sheet_full_of(gs.cc), func(move: String) -> void:
-				var waiting := o.offers.size()
+				var waiting := o.offers.size() + gs.c.levels
 				_act(move)
 				var now := WorldPanels.session().c.op(o.id)
-				if now != null and now.offers.size() < waiting:  # else the rules refused it
+				if now != null and now.offers.size() + WorldPanels.session().c.levels < waiting:  # else the rules refused it
 					picked.emit(&"talent", o.id, move))
 	return true
 

@@ -15,6 +15,8 @@ var model: CityViewModel
 var choice: CityViewChoice
 var photos: Array[CityHandPhoto] = []
 var goods: Array[CityGood] = []
+## A small photo at the place where somebody is posted, one for each of the crew, seen while they are in the hand.
+var pins: Array[CityHandPhoto] = []
 ## Who hangs from the pointer, where, and how fast it goes (px a second).
 var held := CityViewChoice.NOBODY
 var pointer := Vector2.ZERO
@@ -24,6 +26,8 @@ var hot := -1
 var hot_posted := -1
 var refused := -1
 var money := 0
+## What the run that is told now has changed of it: it stands beside the number.
+var earned := 0
 var _stand: Array[String] = []
 var _from: Array[Vector4] = []
 var _flights: Array[Dictionary] = []
@@ -155,9 +159,12 @@ func arrange() -> void:
 		p.lit = i == held or i == choice.person
 		p.posted = where.begins_with("post")
 		p.hot = i == hot_posted
+		var home := model.post_of(i)
+		p.post = String(model.sites[home]["kind"]) if home != CityViewModel.NOWHERE and not p.posted else ""
 		p.z_index = 2 if i == held else (1 if p.lit or p.hot else 0)
 		p.visible = where != "hand" or moves.at("p%d" % slot) > 0.0
 		p.queue_redraw()
+	_pin()
 	for k in goods.size():
 		var g := goods[k]
 		var up := moves.at("g%d" % k)
@@ -175,6 +182,29 @@ func arrange() -> void:
 			n.queue_free()
 			(f["then"] as Callable).call()
 	queue_redraw()
+
+
+## Who is posted where: at the place, those of one place side by side.
+func _pin() -> void:
+	while pins.size() < photos.size():
+		var n := CityHandPhoto.new(model.crew[pins.size()], look)
+		n.name = "Pin%d" % pins.size()
+		add_child(n)
+		move_child(n, 0)
+		pins.append(n)
+	var beside := {}
+	for i in pins.size():
+		var at := model.post_of(i) if i < photos.size() else CityViewModel.NOWHERE
+		pins[i].visible = at != CityViewModel.NOWHERE and _stand[i] in ["hand", "up"]
+		if not pins[i].visible:
+			continue
+		var k := int(beside.get(at, 0))
+		beside[at] = k + 1
+		pins[i].person = photos[i].person
+		pins[i].modulate.a = self_modulate.a
+		var to := marks.px(at) + look.pin_at + Vector2(k * look.card_size.x * look.pin_scale, 0)
+		pins[i].stand(to, look.pin_scale, -4.0 if k % 2 == 0 else 3.0)
+		pins[i].queue_redraw()
 
 
 func _shake() -> float:
@@ -201,11 +231,19 @@ func _goal(i: int, slot: int, where: String) -> Vector4:
 		return Vector4(at.x, at.y, look.posted_scale, 3.0 if site % 2 == 0 else -3.0)
 	var home := _hand_at(slot)
 	home.y += UNDER * (1.0 - moves.at("p%d" % slot, 1.0))
-	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
-		home.y -= look.lift
-	else:
-		home.y -= look.ask_lift * moves.at("ask")
+	home.y -= _raised(i, slot, where)
 	return home
+
+
+func _raised(i: int, slot: int, where: String) -> float:
+	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
+		return look.lift
+	return look.ask_lift * moves.at("ask")
+
+
+## How far photo `i` is raised out of its row now (px), because it is pointed at or somebody is asked for.
+func raised(i: int) -> float:
+	return _raised(i, model.in_hand().find(i), _stand[i]) if _stand[i] in ["hand", "up"] else 0.0
 
 
 ## The card of the hand at px `p`: its slot, or -1.
@@ -245,16 +283,19 @@ func _draw() -> void:
 		return
 	var on := moves.at("tab")
 	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
-	if on > 0.0:
-		room.size.x += 62.0 * on
+	var sum := "$%d" % money
+	var wide := Palette.display().get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	room.size.x += 18.0 + wide
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
 		CityViewSigns.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, 24), line.size), Palette.CELL_PINK)
-	if on > 0.5:
-		CityViewSigns.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
+	var at := _tab(1).end + Vector2(18, -7)
+	CityViewSigns.words(self, sum, at, look.text_name, Palette.CELL_ACID)
+	if earned != 0:
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(wide + 22.0, 0), look.text_name, Palette.STICKER_SAFE)
 	var in_hand := model.in_hand()
 	for s in in_hand.size():  # where somebody was taken from
 		var i := in_hand[s]

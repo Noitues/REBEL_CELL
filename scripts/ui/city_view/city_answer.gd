@@ -48,6 +48,11 @@ static func abilities() -> Array[Dictionary]:
 	return out
 
 
+## Whether this is a run of campaign `rules`.
+func of_campaign(rules: BCampaignSession) -> bool:
+	return _rules == rules
+
+
 ## Whether the campaign shows the city again, so that it can be told. The reward of the run comes first; a lost campaign has its own end.
 func ready() -> bool:
 	return _rules.c.street == null and _rules.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF]
