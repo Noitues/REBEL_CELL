@@ -598,10 +598,13 @@ func _middle_of(what: String) -> Vector2:
 	return _event_rect.get_center() if pts.is_empty() else PencilShapes.bounds(pts).get_center()
 
 
-## Whether the player has seen what the event is about, though it still plays: it has reached all it catches, and its name is down. Then STEP is
-## there again, and a press goes on.
+## Whether the player has seen what the event is about, though it still plays: its name is there, or, when it has none, it has reached all it
+## catches. Then STEP is there again, and a press goes on.
 func told() -> bool:
-	return _scene and not _waits and cues.is_so("last") and cues.last_of("name").is_empty() and cues.last_of("spring").is_empty()
+	if not _scene or _waits:
+		return false
+	var named := look.list(_what["list"]).any(func(q: Dictionary) -> bool: return q["do"] == "name")
+	return cues.last_of("name").is_empty() if named else cues.is_so("last")
 
 
 ## Whether the camera is at an event, or on its way there.

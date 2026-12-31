@@ -1,7 +1,7 @@
 class_name RaidBoardOpening
 extends RaidBoardPart
 ## The board arrives (board raid_open): the city turns into their table with only the raided site marked, then one thing after another says who
-## comes, on which way, for which site and what they are after; last the crew slides in. Its cue lists and numbers are in
+## comes, on which way, for which site and what they are after. The crew and the hand slide in with the order: a click on them shows all and takes it. Its cue lists and numbers are in
 ## content/config/raid_shots/clock.tres. A press shows the end state, and does nothing else. It plays when the board is opened with `arrive`, or
 ## after `from_city`; else the board is simply there.
 
@@ -330,8 +330,18 @@ func _clear() -> void:
 
 ## Any button of the mouse, or the wheel: a press.
 func _on_shield(e: InputEvent) -> void:
-	if not view.held and e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-		pressed()
+	if view.held or not e is InputEventMouseButton or not (e as InputEventMouseButton).pressed:
+		return
+	pressed()
+	if (e as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
+		return
+	for c in _sliding():  # somebody who knows what they want takes it with the same click
+		for b: BaseButton in c.find_children("*", "BaseButton", true, false):
+			if b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_point((e as InputEventMouseButton).global_position):
+				if b.toggle_mode:
+					b.set_pressed_no_signal(not b.button_pressed)
+				b.pressed.emit()
+				return
 
 
 func _n(key: StringName) -> float:
