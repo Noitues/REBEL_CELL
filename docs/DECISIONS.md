@@ -21667,3 +21667,7 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
 - The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
 - The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
+
+## Raid board: BACKFIRE is one shot in one line (2026-12-31)
+- Seen from the side: roadblock, truck, car. The car shoots a jet of fire under the truck while it still shoves and lifts it by its tail (0.8 s); that is the picture before the name. The truck is thrown back on to the car: name on it, loop round both, digits after.
+- The second truck waits farther back, so that it covers nothing.

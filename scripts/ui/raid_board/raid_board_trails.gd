@@ -7,6 +7,8 @@ const ORDER := 8
 
 ## Whether they are seen through whatever stands or lies on them.
 var over := false
+## Whether what lies on the street stays under them (what stands before them still hides them).
+var on_street := false
 var _ribbons: Dictionary = {}  # key -> MeshInstance3D
 
 
@@ -41,9 +43,9 @@ func draw(key: String, points: PackedVector3Array, wide: float, tone: Color, eye
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mat.albedo_color = tone
 		mat.render_priority = ORDER + above
-		if over:
+		if over or on_street:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mat.no_depth_test = true
+			mat.no_depth_test = over
 		node.material_override = mat
 		add_child(node)
 		_ribbons[key] = node
