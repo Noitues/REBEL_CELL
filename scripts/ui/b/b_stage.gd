@@ -19,6 +19,8 @@ signal stands
 
 ## The pages whose things stay lying in the room when we leave it.
 const LEFT_IN_ROOM: Array[String] = [BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE]
+## The signs of the street come in once it stands (s).
+const SIGNS_S := 0.2
 
 var view: WorldRouteView = null
 var passage: RoomPassage = null
@@ -119,11 +121,17 @@ func _open(now: RunOnStreet, key: String) -> bool:
 	view.node_selected.connect(_on_selected)
 	view.node_confirmed.connect(_go)
 	view.ready_to_show.connect(_stands)
+	if not view.rig.is_prepared():
+		view.fade_signs(0.0)  # no frames and no pencil on bare walls
 	return true
 
 
 ## The street stands now: a run that was taken up again in a room goes in there.
 func _stands() -> void:
+	if Motion.animating() and run != null and not run.in_room:
+		view.create_tween().tween_method(view.fade_signs, 0.0, 1.0, SIGNS_S)
+	else:
+		view.fade_signs(1.0)
 	if run != null and run.in_room and not _in_room:
 		stands.emit()
 

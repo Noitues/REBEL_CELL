@@ -5,6 +5,7 @@ render_mode unshaded, cull_front, shadows_disabled, depth_draw_always;
 #include "raid_board.gdshaderinc"
 uniform float width = 0.16;
 uniform float back = 0.15; // a little behind the figure (world units)
+uniform float seen = 1.0;
 uniform float sunk = -100.0;
 uniform mat4 from_world = mat4(1.0);
 uniform float whole = 0.0;
@@ -26,7 +27,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (up < sunk || rb_decked(at, deck, deck_size.x, deck_size.y) || (gone > 0.0 && rb_left(fig, gone_way) < gone)) discard;
+	if (up < sunk || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y) || (gone > 0.0 && rb_left(fig, gone_way) < gone)) discard;
 	ALBEDO = ink;
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

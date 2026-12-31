@@ -8,6 +8,7 @@
 "campaigns_lost": 0,
 "campaigns_won": 0,
 "cell_number": 2,
+"closed_by": "home server BREACHED",
 "corporation_id": &"solace",
 "corporation_letterhead": "SOLACE BIO",
 "corporation_name": "Solace Biosystems",
@@ -30,7 +31,8 @@
 "name": "Dice",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 3
+"runs": 3,
+"seen": "DYNAMO STATION"
 }, {
 "alive": true,
 "class_id": &"rigger",
@@ -40,9 +42,11 @@
 "name": "Jinx",
 "post": "PEPPER MARKET",
 "rank": 1,
-"runs": 1
+"runs": 1,
+"seen": "PEPPER MARKET"
 }, {
 "alive": true,
+"caught": true,
 "class_id": &"breaker",
 "class_name": "Gunner",
 "id": &"Nell",
@@ -75,6 +79,13 @@
 "runs": 7
 },
 "next_ice": -1,
+"raid_log": Array[Dictionary]([{
+"heat": 100,
+"words": "PURGE: OVERRUN, CELL SURVIVED"
+}, {
+"heat": 100,
+"words": "PURGE: OVERRUN, HQ LOST"
+}]),
 "raids_lost": 2,
 "raids_won": 0,
 "runs_completed": 0,
@@ -173,6 +184,7 @@
 "campaigns_lost": 0,
 "campaigns_won": 0,
 "cell_number": 2,
+"closed_by": "",
 "corporation_id": &"solace",
 "corporation_letterhead": "SOLACE BIO",
 "corporation_name": "Solace Biosystems",
@@ -185,7 +197,8 @@
 "name": "Ozzy",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 6
+"runs": 6,
+"seen": "DYNAMO STATION"
 }, {
 "alive": true,
 "class_id": &"ghost",
@@ -195,7 +208,8 @@
 "name": "Dice",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 3
+"runs": 3,
+"seen": "DYNAMO STATION"
 }, {
 "alive": true,
 "class_id": &"rigger",
@@ -205,7 +219,8 @@
 "name": "Jinx",
 "post": "PEPPER MARKET",
 "rank": 1,
-"runs": 1
+"runs": 1,
+"seen": "PEPPER MARKET"
 }, {
 "alive": true,
 "class_id": &"breaker",
@@ -237,9 +252,11 @@
 "name": "Ozzy",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 6
+"runs": 6,
+"seen": "DYNAMO STATION"
 },
 "next_ice": -1,
+"raid_log": Array[Dictionary]([]),
 "raids_lost": 0,
 "raids_won": 0,
 "runs_completed": 0,
@@ -333,6 +350,7 @@
 "campaigns_lost": 0,
 "campaigns_won": 0,
 "cell_number": 2,
+"closed_by": "",
 "corporation_id": &"solace",
 "corporation_letterhead": "SOLACE BIO",
 "corporation_name": "Solace Biosystems",
@@ -345,7 +363,8 @@
 "name": "Ozzy",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 7
+"runs": 7,
+"seen": "DYNAMO STATION"
 }, {
 "alive": true,
 "class_id": &"ghost",
@@ -355,7 +374,8 @@
 "name": "Dice",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 3
+"runs": 3,
+"seen": "DYNAMO STATION"
 }, {
 "alive": true,
 "class_id": &"rigger",
@@ -365,7 +385,8 @@
 "name": "Jinx",
 "post": "PEPPER MARKET",
 "rank": 1,
-"runs": 1
+"runs": 1,
+"seen": "PEPPER MARKET"
 }, {
 "alive": true,
 "class_id": &"breaker",
@@ -397,9 +418,14 @@
 "name": "Ozzy",
 "post": "DYNAMO STATION",
 "rank": 1,
-"runs": 7
+"runs": 7,
+"seen": "DYNAMO STATION"
 },
 "next_ice": -1,
+"raid_log": Array[Dictionary]([{
+"heat": 100,
+"words": "PURGE: OVERRUN, CELL SURVIVED"
+}]),
 "raids_lost": 1,
 "raids_won": 0,
 "runs_completed": 0,
@@ -493,6 +519,7 @@
 "campaigns_lost": 0,
 "campaigns_won": 0,
 "cell_number": 2,
+"closed_by": "",
 "corporation_id": &"solace",
 "corporation_letterhead": "SOLACE BIO",
 "corporation_name": "Solace Biosystems",
@@ -560,6 +587,7 @@
 "runs": 6
 },
 "next_ice": -1,
+"raid_log": Array[Dictionary]([]),
 "raids_lost": 0,
 "raids_won": 0,
 "runs_completed": 0,

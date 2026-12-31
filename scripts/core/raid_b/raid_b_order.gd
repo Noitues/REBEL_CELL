@@ -1,0 +1,27 @@
+class_name RaidBOrder
+extends RefCounted
+## What a raid is made from. The campaign fills it in; it stays as it is all raid long.
+
+var seed_number: int = 0
+## 0 to 3 (the last one, for our HQ), and whether it is a HARD one.
+var raid: int = 0
+var hard: bool = false
+## Whose ground it is, which districts are ours, which lie open, where it is fought.
+var world: RaidBWorld = null
+var held: PackedInt32Array = []
+var open: PackedInt32Array = []
+var streets: RaidBStreets = null
+## The lasting works, as RaidBWorks takes them.
+var lasting: Array[Dictionary] = []
+## Call signs and classes, in the order of the roster.
+var crew: Array[RaidBPerson] = []
+## Upgrades in the order they were gained, one entry a rank.
+var upgrades: PackedStringArray = []
+## Who cannot leave their site: {call sign: district}; who holds the raided one, when that is settled.
+var locks: Dictionary[String, int] = {}
+var who: String = ""
+## Health our HQ has left. Evidence on top of the raid's own. Cards burned in earlier raids, and cards dealt on top.
+var hq: int = 0
+var more: int = 0
+var burned: PackedStringArray = []
+var dealt: int = 0

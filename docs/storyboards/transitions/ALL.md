@@ -93,8 +93,8 @@ In the game 10, lab only 72, missing 28. "In the game": the game plays it today.
 | H3 | Won | lab only | two lost, the last one alive |  |
 | H4 | Our HQ falls, their file, home to the title: one take | lab only | now |  |
 | H3t | The last fight, H3, the file, home to the title: one take | lab only | now |  |
-| H6 | The case file: won | lab only | now |  |
-| H6l | The case file: lost | lab only | lost, we stopped |  |
+| H6 | The case file: won | in the game | now |  |
+| H6l | The case file: lost | in the game | lost, we stopped |  |
 
 ## Panels, always within reach
 | Id | What | State | Versions | Note |

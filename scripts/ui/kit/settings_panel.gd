@@ -71,7 +71,7 @@ const RESETS := {
 		[&"heat_glitch", &"set_heat_glitch"], [&"high_contrast", &"set_high_contrast"], [&"subtitles", &"set_subtitles"],
 		[&"subtitle_typing", &"set_subtitle_typing"], [&"assist_mode", &"set_assist_mode"], [&"text_scale", &"set_text_scale"],
 		[&"colorblind_mode", &"set_colorblind_mode"], [&"resolve_speed", &"set_resolve_speed"]],
-	"Display": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"show_fps", &"set_show_fps"],
+	"Display": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"smooth_edges", &"set_smooth_edges"], [&"picture_3d", &"set_picture_3d"], [&"show_fps", &"set_show_fps"],
 		[&"map_legend", &"set_map_legend"], [&"system_log", &"set_system_log"],
 		[&"palette_skin", &"set_palette_skin"]],
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
@@ -79,9 +79,12 @@ const RESETS := {
 	"Language": [[&"language", &"set_language"]]}
 ## OPTS1: what RESET ALL TABS puts back in the Campaign B panel (its tabs' settings only).
 const B_RESETS := {
-	"Video": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"show_fps", &"set_show_fps"]],
+	"Video": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"],
+		[&"smooth_edges", &"set_smooth_edges"], [&"picture_3d", &"set_picture_3d"], [&"show_fps", &"set_show_fps"]],
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
 	"Effects": [[&"reduce_effects", &"set_reduce_effects"], [&"reduce_motion", &"set_reduce_motion"], [&"flash_limiter", &"set_flash_limiter"]]}
+const EDGES_WORDS := ["4x", "2x", "OFF"]
+const PICTURE_WORDS := ["100 %", "85 %", "70 %"]
 const COLORBLIND_HEADING := "Color-blind correction (patterns and glyphs stay the main cue)" # TR
 const RESOLVE_SPEED_HEADING := "Resolve speed after SEND IT (hold Fast-forward to speed it up)" # TR
 const GLYPH_HEADING := "Pad button glyphs" # TR
@@ -154,6 +157,8 @@ var sfx_slider: HSlider
 var mode_option: OptionButton
 var resolution_option: OptionButton
 var vsync_check: CheckButton
+var edges_option: OptionButton
+var picture_option: OptionButton
 var fps_check: CheckButton
 var legend_check: CheckButton
 var log_check: CheckButton
@@ -285,6 +290,8 @@ func _init(b_mode: bool = false) -> void:
 			resolution_option.select(i)
 	resolution_option.item_selected.connect(func(i: int) -> void: Settings.set_resolution(Settings.RESOLUTIONS[i]))
 	vsync_check = _check(tr("V-sync"), Settings.vsync, Settings.set_vsync)
+	edges_option = _choice("EdgesOption", EDGES_WORDS, Settings.SMOOTH_EDGES, Settings.smooth_edges, Settings.set_smooth_edges)
+	picture_option = _choice("PictureOption", PICTURE_WORDS, Settings.PICTURE_3D, Settings.picture_3d, Settings.set_picture_3d)
 	fps_check = _check(tr("Show frame rate"), Settings.show_fps, Settings.set_show_fps)
 	legend_check = _check(tr("Map legend on the city views"), Settings.map_legend, Settings.set_map_legend)
 	legend_check.name = "LegendCheck"
@@ -408,7 +415,8 @@ func show_section(name: String) -> void:
 	_key_buttons.clear()
 	match name:
 		"Video":
-			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check, fps_check]:
+			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check,
+					_heading("Smooth edges"), edges_option, _heading("3D picture"), picture_option, fps_check]:
 				_body.add_child(w)
 		"Effects":
 			for w in [_heading(tr("EFFECTS & MOTION")), reduce_check, reduce_motion_check, flash_check]:
@@ -436,7 +444,8 @@ func show_section(name: String) -> void:
 			cols.add_child(right)
 			_body.add_child(cols)
 		"Display":
-			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check, fps_check, legend_check, log_check,
+			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check,
+					_heading("Smooth edges"), edges_option, _heading("3D picture"), picture_option, fps_check, legend_check, log_check,
 					_heading(tr(SKIN_HEADING)), skin_option]:
 				_body.add_child(w)
 		"Audio":
@@ -553,7 +562,7 @@ func _sync_scale() -> void:
 ## The widgets built once in _init (they move between the body and off the tree).
 func _persistent() -> Array[Control]:
 	return [reduce_check, flash_check, heat_glitch_check, subtitles_check, typing_check, assist_check, master_slider, music_slider,
-		sfx_slider, mode_option, resolution_option, vsync_check, fps_check, legend_check, log_check, language_option,
+		sfx_slider, mode_option, resolution_option, vsync_check, edges_option, picture_option, fps_check, legend_check, log_check, language_option,
 		reduce_motion_check, high_contrast_check, colorblind_tiles, resolve_tiles, glyph_option, _scale_block, glitch_preview, skin_option]
 
 
@@ -655,6 +664,7 @@ func sync_widgets() -> void:
 		(pair[0] as HSlider).set_value_no_signal(float(pair[1]))
 	_sync_scale()
 	for pair in [[colorblind_option, Settings.COLORBLIND_MODES, Settings.colorblind_mode], [resolve_speed_option, Settings.RESOLVE_SPEEDS, Settings.resolve_speed],
+			[edges_option, Settings.SMOOTH_EDGES, Settings.smooth_edges], [picture_option, Settings.PICTURE_3D, Settings.picture_3d],
 			[skin_option, Settings.PALETTE_SKINS, Settings.palette_skin], [glyph_option, Settings.PAD_GLYPH_SETS, Settings.pad_glyph_set]]:
 		(pair[0] as OptionButton).select(maxi(0, (pair[1] as Array).find(pair[2])))
 	for t in [colorblind_tiles, resolve_tiles]:

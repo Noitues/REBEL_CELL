@@ -15,6 +15,8 @@ const POP := 0.3
 const ALL := 100000.0
 ## A sign stands on the pavement of its corner, this many half roads from the middle.
 const KERB := 1.3
+## Two signs on the map are so far apart at least (of their height), if there is a side of the corner where they are.
+const SIGN_ROOM := 1.0
 
 var look: RaidBoardLookData
 var facing := Basis.IDENTITY
@@ -172,6 +174,27 @@ func world(p: Vector2, y: float = 0.0) -> Vector3:
 	return Vector3(p.x, y, p.y) * look.metre
 
 
+## The signs that stand and stay ("KIND corner").
+func sign_names() -> Array:
+	return _signs.keys().filter(func(key: String) -> bool: return not _signs[key]["dying"])
+
+
+## The corners (world) of each sign that stands, as large as it is once it is up.
+func sign_boxes() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for key: String in sign_names():
+		var q: Dictionary = _signs[key]
+		var node := q["node"] as MeshInstance3D
+		_lean(node, int(q["at"]), 1.0)
+		var box := node.mesh.get_aabb()
+		var pts := PackedVector3Array()
+		for i in 8:
+			pts.append(node.transform * box.get_endpoint(i))
+		out.append(pts)
+		_grow(q)
+	return out
+
+
 ## Where sign `called` (its node's name) stands in the world; INF: there is none.
 func sign_at(called: String) -> Vector3:
 	for q: Dictionary in _signs.values():
@@ -190,7 +213,27 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 	if kind == "JAM":
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.old_paint)
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
+	node.set_meta("side", _side_of(n))
 	return node
+
+
+## On which side of corner `n` a new sign stands on the map: where it always does (1), or on the other (-1) when it would stand before one that
+## is there and has room there.
+func _side_of(n: int) -> float:
+	var out := 1.0
+	var most := -1.0
+	for side: float in [1.0, -1.0]:
+		var at := _model.corners[n] + Vector2(facing.x.x, facing.x.z) * look.prop_side * side
+		var room := INF
+		for q: Dictionary in _signs.values():
+			if not q["dying"]:
+				room = minf(room, at.distance_to(_model.corners[int(q["at"])] + Vector2(facing.x.x, facing.x.z) * look.prop_side * float((q["node"] as Node).get_meta("side"))))
+		if room >= look.prop_high * SIGN_ROOM:
+			return side
+		if room > most:
+			most = room
+			out = side
+	return out
 
 
 ## Sign `node` stands by corner `n`, turned to the camera, `tall` of its height.
@@ -202,7 +245,7 @@ func _lean(node: Node3D, n: int, tall: float, says: Dictionary = {}) -> void:
 	var share := lerpf(bulk * bulk, minf(bulk * bulk, look.low_sign), low) * lerpf(1.0, says.get("big", 1.0), low)
 	((node as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"flash", float(says.get("flash", 0.0)))
 	node.basis = Basis(turned).scaled(Vector3.ONE * tall * look.prop_high * share * look.metre)
-	node.position = world(_model.corners[n]) + facing.x * lerpf(look.prop_side * share, -look.road_half * float(says.get("kerb", KERB)), low) * look.metre + ahead()
+	node.position = world(_model.corners[n]) + facing.x * lerpf(look.prop_side * share * float(node.get_meta("side", 1.0)), -look.road_half * float(says.get("kerb", KERB)), low) * look.metre + ahead()
 
 
 # --- the way back --------------------------------------------------------------------------

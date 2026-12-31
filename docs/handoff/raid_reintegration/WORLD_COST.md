@@ -1,0 +1,90 @@
+# What the World costs to draw (group "world", 2026-12-31)
+
+Nobody has measured the World on a real graphics card yet. What can be counted is counted here. `tools/transition_lab/world_cost.tscn` counts it again on any
+computer: on a real card it prints that card's milliseconds in the last column (options in the head of `world_cost.gd`; run it through
+`tools/run_windowed.py`).
+
+## Measure it on your own card
+
+Close the game and other heavy programs, open a terminal in the project's folder and give this one line:
+
+    python tools/run_windowed.py --allow-main-checkout --log world_cost.log -- --resolution 1920x1080 res://tools/transition_lab/world_cost.tscn -- --card
+
+(If it cannot find `godot`: add `--godot "C:/path/to/Godot.exe"` before `--log`.) No editor is needed, no window comes to the front, nothing makes a sound. It
+walks all ten stands and measures the three dearest again with less smooth edges and a coarser 3D picture. That is about a minute of measuring and some
+loading. Then **`world_cost_card.txt`** lies in the project's folder: that is the file to send. It names the graphics card, the processor and the system,
+and nothing else about you or the computer.
+
+What to look at: the column "middle" for `run`, `choice` and `raid_map`. 16.6 is 60 pictures a second, 33 is 30.
+
+(On a computer without a graphics card it takes about four minutes, and 2x there is the same as OFF.)
+
+## The table
+
+llvmpipe (the processor plays the graphics card), picture 1280 x 720, smooth edges 4x as in the game. Before -> after what was lowered below.
+
+| stand | draws of the World | draws of the page (2D) | thousand triangles | layers over one another | of them see-through | time, city view before = 1.00 |
+|---|---|---|---|---|---|---|
+| city view | 17 -> 15 | 3 | 555 -> 247 | 2.5 -> 2.4 | 0.03 | 1.00 -> 0.98 |
+| title | 17 -> 57 | 3 | 563 -> 551 | 6.0 | 0.37 | 1.06 -> 1.04 |
+| Genome Core | 16 -> 27 | 3 | 510 -> 363 | 2.5 | 0.23 | 0.67 -> 0.62 |
+| half height | 218 -> 237 | 3 | 507 -> 435 | 7.0 | 0.55 | 1.46 -> 1.47 |
+| low over the street | 226 -> 246 | 3 | 499 -> 430 | 13.2 | 0.42 | 1.53 -> 1.52 |
+| street | 218 -> 238 | 3 | 500 -> 426 | 13.4 | 0.41 | 1.52 -> 1.42 |
+| street, a choice open | 231 -> 246 | 497 | 492 -> 382 | 12.7 | 0.21 | 1.54 -> 1.47 |
+| **room (a fight)** | 225 -> 15 | 113 | **472 -> 0.2** | **9.6 -> one** | 0 | **1.37 -> 0.31** |
+| raid map | 18 -> 101 | 733 | 756 -> 748 | 5.1 | 0.78 | 1.80 |
+| raid, closest look | 10 -> 22 | 571 | 1,090 -> 390 | 7.3 | 1.53 | 0.94 -> 0.78 |
+
+- **Lights: 0. Shadows: 0**, at every stand. All light is painted in the shaders; the raid's shadows are flat shapes.
+- **Memory**: textures 102 to 119 MB (155 MB for a moment while a street is built), buffers 105 MB, with a raid 175 MB. In all 210 to 295 MB at 1280 x 720.
+  The part of it that is the picture itself grows with the window: at 1920 x 1080 2.25 times as much.
+- **Times are to be read to about 5 %.** Differences smaller than that (title, half height, low) are none.
+
+How to read it, and what it cannot say:
+
+- "Layers" is how often a spot of the picture is covered by geometry on average, whether or not it is worked out there: a card skips what lies behind
+  something already drawn. It is the worst case, and it stops counting at 25. In the room the count gave 0.36, less than the walls that fill the picture;
+  it probably leaves out walls seen from their inner side. Read it as one.
+- llvmpipe is far worse than a card at working out pixels, and does not mind many draws. Its times say something about pixels and nothing about draws.
+- Where the time goes on llvmpipe, found by hiding one part at a time. City view: masses 1/2, smooth edges 1/4. Street: near houses 1/2, smooth edges 1/4,
+  fronts 1/5.
+
+## What was lowered, without a visible change
+
+`world_cost --still` stops all moving light, so that two pictures can be laid over one another. At eight stands no pixel differs. On the two raid pages
+about 230 pixels do, and as many between two runs of the same code. Sheet: `films/world_cost.jpg` on the films branch, before on the left of each pair.
+
+1. **In a room the city is not drawn.** While the eye stands inside the closed hall its walls are all there is to see. All that is city lies on its own
+   render layer (`World.CITY`), and the camera leaves that layer out (`WorldRoom.holds`). What nobody marked is still drawn, so a thing added later cannot
+   go missing. Compared for all seven kinds of room, in the pose of a visit and of a fight: no pixel differs.
+2. **Near houses that lie flat in the ground are not drawn**: the street's over the city view, those round our HQ when the camera is far from them.
+3. **Near houses stand in tiles of 320 m** instead of one mesh, so those outside the picture are left out. That costs up to 40 draws and saves up to
+   150,000 triangles. Tiles of 160 m gave 108 pieces and little more.
+4. **The near houses' shader drops fewer single pixels**: what is known at the corners of a face is decided there. The hole for a room's window is still
+   cut pixel by pixel. This showed no gain on llvmpipe beyond the noise.
+
+5. **The raid's houses and its parked cars stand in the same tiles** (`CityNear.tiles`, `RaidBoardJam`). In the closest look 7 of 84 tiles of houses are drawn
+   (474,000 -> 36,000 triangles) and 7 lots of cars (356,000 -> 96,000). On the map all of it is in the picture, so there it saves nothing and costs 83 draws.
+   Sheet: `films/world_cost_raid.jpg`. (Godot's own counter counts the cars of one lot once; the table's two numbers for this stand are put together by hand.)
+
+## What the player can choose (Options, Display)
+
+- **SMOOTH EDGES**: 4x (as before), 2x, OFF. **3D PICTURE**: 100 % (as before), 85 %, 70 % of the window's pixels each way. Both at once, saved with the other
+  settings (`PictureQuality` puts them on a view). Only the 3D picture gets softer: the pages over it keep every pixel (`films/world_quality.jpg`: 100, 85, 70 %,
+  then OFF).
+- On llvmpipe at 1920 x 1080 the street took 1,155 ms at 4x, 718 at 70 %, 368 without smooth edges. How much a real card gains only the card can say.
+
+## What I would worry about on a middling laptop card
+
+In this order. None of it is measured on a card; it is what the counts point to.
+
+1. **Pixels in the street, not triangles.** Up to 13 layers and long shaders on nearly all of them, and at 1920 x 1080 2.25 times the pixels counted here.
+   If a laptop struggles anywhere, it is in the street and at the choice. The two rows above are for that.
+2. **The 500 to 730 draws of the pages** at the choice and on the raid map: two to forty times those of the World. They cost the processor, not the card.
+   The raid map's belong to the raid board, the choice's to the street page. Worth joining before anything in the World is.
+3. **The cars of a JAM** still carry their whole model (1,600 triangles each) on the map, where one is ten pixels long. A plainer car would need a model of
+   its own: its ink lines are drawn from numbers in the mesh, so it cannot simply be thinned out.
+4. **Memory**: about 300 MB at the most at 1280 x 720. No worry on a card with 2 GB; the least sure on a laptop whose graphics share the computer's memory.
+
+I would not worry about lights and shadows (none), see-through layers (1.5 at the most), the World's own 10 to 250 draws, or half a million triangles.
