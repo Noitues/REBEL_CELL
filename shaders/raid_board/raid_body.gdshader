@@ -16,6 +16,7 @@ uniform float dim = 1.0; // what a blackout leaves of its paint
 uniform float seen = 1.0; // of a thing that only a symbol stands for on the map (rb_unseen)
 uniform float sunk = -100.0; // what stands in the foam does not show
 uniform float blink = 0.0; // its lamps blink
+uniform float dark = 0.0; // 1: its lamps are off
 uniform mat4 from_world = mat4(1.0); // world -> the figure as it stands, for what stands in the foam
 uniform float whole = 0.0; // 1: the mesh is one part of a figure, so its height comes from `from_world`
 uniform vec3 sign_color : source_color = vec3(1.0, 0.27, 0.2);
@@ -118,7 +119,7 @@ void fragment() {
 		vec3 eye = INV_VIEW_MATRIX[2].xyz;
 		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us
 		col += rim_color * hot * (step(0.56, dot(way, beyond)) + 0.6 * step(0.62, edge) * step(-0.1, way.y)) * (0.62 + bare * 0.3);
-	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
+	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(1.9, 0.05, dark) * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
 	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45) * mix(vec3(1.0), vec3(1.5, 0.75, 0.75), rb_dark(at.xz)) * mix(1.0, hollow_rim, hollow); // the symbol is a lamp: it shines the same in any light
 	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot) * mix(vec3(1.0), 0.45 + 0.9 * sign_color, rb_dark(at.xz)) * mix(1.0, hollow_face, hollow);
 	else col = mix(rb_linear(sign_color), vec3(1.0), mix(0.6, 0.16, hollow)) * (3.4 + 3.0 * hollow - 1.9 * hot); // no glow over the red while it burns

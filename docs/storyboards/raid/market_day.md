@@ -47,3 +47,16 @@ Needs the MARKET in the raid: about one raid in four, then once or twice, becaus
 
 ## 9. Test entry
 `fixtures/raid_marketday.json`, frame 4, then 5 (three held one block off).
+
+## 10. The second version (31 December): what the stall does to the machine
+The blind critics (6.3 / 6.8): "floating light balls look like bokeh; nothing says what the stall does to the trooper". Shots 1 to 6 are now:
+
+1. The trooper marches up to the crossing; the stall beside it is dark, its cloth down. Both are in the picture from here to the end.
+2. The stall springs open. Bulbs on wires, warm and pink, shoot across the road.
+3. Small stands fold out round the machine, one after another, each from the other side. Each bumps it on to the next.
+4. The strings snap tight round it and pull it towards the stall: a white and pink light. 0.3 s later the name comes, over the machine. The loop leans round both.
+5. The lights go out one by one and the stands fold away. The machine stays, held. The star of lights down the streets stays on the map as before.
+
+**No crowd.** The order asked for people of light. The designer ruled "no people in the netrun or city views" (A-213, pillar 6), so the market itself is what it cannot get through.
+**No digits.** A JAM and a FOAM hold; whoever is held does not go to pieces.
+Gone: the last car with its wreck. In the code: `RaidBoardBazaar`, called by `RaidBoardMarket`.
