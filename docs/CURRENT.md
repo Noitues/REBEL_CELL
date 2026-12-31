@@ -20,7 +20,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/joined2/` (here since 30 Dec, byte for byte from `claude/recursing-bhabha-971500` at ed8da4f0; read only, J2.13 is being built there) | confirmed |
 | First corporation | **Solace** (Solace Biosystems). Its HQ is the Genome Core, the double helix | 30 Dec | `storyboards/plates/solace_hq_*.jpg` | confirmed |
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
-| Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
+| Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 6 ours and 6 theirs at the start (AUTOCLAVE: 4 to 8), four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
 | Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules in words: `design/raid_breach/RAID_RULES.md`, in code: `tools/proto_web/joined2/raid_rules.js`; gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
 | Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
 | Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
@@ -80,7 +80,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `claude/helper-*` | Parts of this work, joined one by one | current |
 | `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **on GitHub since 30 Dec** (f5b1b990b, nothing half done); takes the old game out and brings its own (`scenes/b/b_game.tscn`); being joined, led by `claude/helper-fight` |
 | `port-b/s8f` | Player text, the street staged as one run | on GitHub (b25b7027b); already inside `port-campaign-b` |
-| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub (396bd811, 30 Dec); never fetch it whole (2.7 GB). Its `docs/APPROVED_PLATES.md` and `DESIGN_PILLARS.md` are drafts, not confirmed |
+| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub in full (6f2961bc, 31 Dec); 5.6 GB: **never fetch it whole**, take single files. Fight plates and kits: `docs/handoff/art_fw1/port/refs/` (`wheel/`, `fight_header/`, `fight_ui/`, `boss_doc/`, `sticker_fx/`, `rarity_halo/`, `perks/`, `fight_guide/`, `bench_assist/`). `docs/APPROVED_PLATES.md` has rows still TO CONFIRM |
 | `vertical-slice-wip` | Session tools, onboarding, a review of 2 Nov; no game rules | on GitHub (cf3837f6), not joined |
 | `art/fw1`, `art/wv1` | Named in the log | not in the clone we asked (31 Dec) |
 | `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
@@ -88,6 +88,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 ## Retired: do not use as a guide
 | Retired | Replaced by | Still shown in |
 |---|---|---|
+| Raid look "BREACH" (isometric blueprint grid, `docs/concepts/raid_breach_r9/BPC_50_*` on `art-pass`, approved 12 Dec) | The top-down raid board of this branch: "Your new raid view is newer and approved" (designer, 30 Dec) | `docs/APPROVED_PLATES.md` on `art-pass` |
 | Two wheels, 30 ticks, enemy wheel and pointer | Four-wedge fight | `CLAUDE.md`, `GDD.md`, `MILESTONES.md`, `TECH_SPEC.md`, `STYLE_GUIDE.md`, `ART_BIBLE.md`, the game on `main` |
 | "Deface v3", the 12-wedge takeover plates (15 Nov) | plates `fight_*.jpg` | the art session's log |
 | The browser's fight picture as a look | It shows **rules only** | `plates/browser_*.jpg` |
