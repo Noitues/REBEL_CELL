@@ -83,6 +83,7 @@ func _at_rest() -> void:
 	assert_false(stage.waiting(), "nothing is asked twice")
 	assert_true(stage.verb.visible)
 	assert_false(_game.hud.visible)
+	assert_null(WorldPanels.place(), "no tabs that know nothing of this game")
 
 
 ## The city has the screen and has told all.
