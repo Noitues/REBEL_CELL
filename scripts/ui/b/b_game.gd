@@ -443,6 +443,7 @@ func show_title() -> void:
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
 	last.drop()
+	ending.forget()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
