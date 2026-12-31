@@ -166,6 +166,33 @@ static func _ahead(s: RaidBState) -> Dictionary:
 	return {"at": at, "eta": p.eta, "falls": p.falls, "val": p.value, "burns": RaidBAhead.burn_time(s)}
 
 
+## What the board draws, numbers with a point as thousandths; the known combos belong to the campaign.
+static func board(o: Dictionary) -> Dictionary:
+	o.erase("known")
+	return plain(_fine(o))
+
+
+static func _fine(v: Variant) -> Variant:
+	if v is Dictionary:
+		var o := {}
+		for k: Variant in v:
+			o[k] = _fine(v[k])
+		return o
+	if v is Array:
+		return (v as Array).map(_fine)
+	return "x%d" % roundi(v * 1000.0) if v is float and v != roundf(v) else v
+
+
+## The words of an act: [line, news, spared, bought], or null.
+static func report(r: RaidBReport) -> Variant:
+	return null if r == null else plain([r.line, r.news, r.spared, r.bought])
+
+
+## What talents did: [which, whose, the words, step, corner, street], or null.
+static func worked(list: Array[RaidBWorked]) -> Variant:
+	return null if list.is_empty() else plain(list.map(func(w: RaidBWorked) -> Array: return [w.id, w.who, w.text, w.step, w.corner, w.street]))
+
+
 ## What RUN stops for: [what, where, the words]; a combo's words belong to the report.
 static func stops(list: Array[RaidBStop]) -> Array:
 	var out := []

@@ -67,6 +67,7 @@ static func _pin(s: RaidBState, moves: Array[RaidBMove]) -> void:
 			if z.area.has(g.unit.corner) and not z.area.has(g.from):
 				if g.unit.stick(z.pin, "JAM"):
 					g.unit.firm = z.firm
+					RaidBTalents.note(s, "PIERCE", "held too", g.unit.corner)
 				break
 
 
@@ -95,6 +96,7 @@ static func _hand_over(s: RaidBState, a: RaidBUnit, u: RaidBUnit, n: int, wave: 
 	u.caught = caught
 	RaidBTurning.turn(s, [u], n, wave, true, run)
 	u.passes = true
+	RaidBTalents.note(s, "HANDOFF", "passed on", u.corner)
 
 
 ## STICKY: whoever walked into somebody held is held as long.

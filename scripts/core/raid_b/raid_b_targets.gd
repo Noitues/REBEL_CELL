@@ -233,7 +233,7 @@ static func onward(s: RaidBState, n: int) -> int:
 	var best: RaidBUnit = us[0]
 	var there := us.filter(func(u: RaidBUnit) -> bool: return u.corner == n)
 	if there.is_empty():
-		there = us.filter(func(u: RaidBUnit) -> bool: return _usual(s, u).has(n))
+		there = us.filter(func(u: RaidBUnit) -> bool: return usual(s, u).has(n))
 	if not there.is_empty():
 		best = there[0]
 	var i := s.map.field(s, best.way_key()).next(n)
@@ -399,7 +399,7 @@ static func _is_heading(s: RaidBState, e: int) -> bool:
 
 
 ## The next corners of a unit's usual way, as if nothing were shut for a while.
-static func _usual(s: RaidBState, u: RaidBUnit) -> PackedInt32Array:
+static func usual(s: RaidBState, u: RaidBUnit) -> PackedInt32Array:
 	var f := s.map.field(s, u.way_key())
 	var out := PackedInt32Array([u.spot()])
 	for k in s.rules.soon:

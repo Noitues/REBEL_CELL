@@ -17,6 +17,9 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var cards: PackedStringArray = []
 @export var card_titles: Dictionary[String, String] = {}
 @export var trap_titles: Dictionary[String, String] = {}
+## The upgrade that makes each trap last longer or reach further, and what that is called.
+@export var trap_upgrades: Dictionary[String, String] = {}
+@export var upgrade_titles: Dictionary[String, String] = {}
 
 @export_group("Evidence")
 ## Evidence to burn, more in a HARD raid, more for every block they walk before our border.
@@ -267,7 +270,7 @@ func validate() -> PackedStringArray:
 	if smash < 1 or steel < 1 or rubble < 1 or gridlock < 0:
 		errors.append("raid: nothing is smashed or crossed in no time")
 	for k in TRAPS:
-		if not trap_length.has(k) or not trap_reach.has(k) or not trap_titles.has(k):
+		if not trap_length.has(k) or not trap_reach.has(k) or not trap_titles.has(k) or not upgrade_titles.has(trap_upgrades.get(k, "")):
 			errors.append("raid: trap %s needs a length, a reach and a name" % k)
 	if gaps.is_empty() or horizon < 1:
 		errors.append("raid: gaps and horizon must not be empty")

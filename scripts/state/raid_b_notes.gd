@@ -12,6 +12,8 @@ var move_round: int = -1
 var swap: bool = false
 var freed: PackedInt32Array = []
 var door_step: int = -1
+## Combos of which a near miss was told.
+var missed: PackedStringArray = []
 
 
 ## What the note on a piece is kept under: a kind of piece (RaidBUse.What) and its number.
@@ -29,4 +31,5 @@ func copy() -> RaidBNotes:
 	c.swap = swap
 	c.freed = freed
 	c.door_step = door_step
+	c.missed = missed
 	return c

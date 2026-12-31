@@ -149,6 +149,13 @@ static func halts(s: RaidBState) -> PackedInt32Array:
 	return out
 
 
+## Minor talents make a truck need longer for this roadblock.
+static func _note_slow(s: RaidBState, e: int) -> void:
+	var v := RaidBTalents.more_on(s, "TRUCK", e)
+	if v and not s.map.steel[e]:
+		RaidBTalents.note(s, "TRUCK", "+%d" % v, NONE, e)
+
+
 ## Whom a commander's voice frees in this step: looked at before anybody moves.
 static func _shaken_off(s: RaidBState) -> Array[RaidBUnit]:
 	var out: Array[RaidBUnit] = []
@@ -299,6 +306,7 @@ static func _walk_on(s: RaidBState, u: RaidBUnit, plans: Dictionary[int, RaidBPl
 		var e := m.by[i]
 		if s.blocks.has(e):
 			u.start_smashing(e, RaidBField.smash(s, e) - 1)
+			_note_slow(s, e)
 			if events != null:
 				events.append({"type": "smash", "e": e, "u": u.id})
 			if not u.smash_left:
@@ -326,6 +334,7 @@ static func _arrive_at(s: RaidBState, g: RaidBMove, lights: RaidBZone) -> void:
 	if u.aim_street >= 0 and not u.back:
 		if u.corner == u.aim_corner and s.blocks.has(u.aim_street):
 			u.start_smashing(u.aim_street, RaidBField.smash(s, u.aim_street))
+			_note_slow(s, u.aim_street)
 		u.aim_street = NONE
 		u.aim_corner = NONE
 	if u.corner == g.from:
@@ -395,7 +404,10 @@ static func _cut(s: RaidBState, u: RaidBUnit, events: Variant) -> void:
 	if u.cut:
 		return
 	var here := s.traps.filter(func(t: RaidBTrap) -> bool: return t.corner == u.corner)
-	if here.is_empty() or RaidBTalents.is_fort(s, u.corner):
+	if here.is_empty():
+		return
+	if RaidBTalents.is_fort(s, u.corner):
+		RaidBTalents.note(s, "FORT", "cannot be cut", u.corner)
 		return
 	if events != null:
 		events.append({"type": "gone", "n": u.corner, "u": u.id, "kinds": here.map(func(t: RaidBTrap) -> String: return t.kind), "who": here[0].who})

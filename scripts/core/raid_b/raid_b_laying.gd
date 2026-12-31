@@ -62,6 +62,8 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 	if kit_at(s, n, kind) < 1 and not free:
 		return _no_kit(s, n, kind)
 	if run:
+		if s.live_trap and quick:
+			RaidBTalents.note(s, "QUICK", "one more goes up", n)
 		if s.live_trap and not quick and s.live_hand > 0:
 			s.live_hand -= 1
 		s.live_trap = true
@@ -169,6 +171,7 @@ static func rearm(s: RaidBState, n: int) -> String:
 		s.hand_traps += 1
 		s.bag = s.bag + ([RaidBPiece.new(t.kind, t.who, NONE)] as Array[RaidBPiece])
 		s.live_hand += 1
+		RaidBTalents.note(s, "W_FOREMAN", "back in hand", n)
 	s.forget(n)
 	_has_mended(s, n)
 	return ""
@@ -190,12 +193,11 @@ static func sprung(s: RaidBState) -> PackedInt32Array:
 	return out
 
 
-## REROUTE, or FIELD REFIT to the next corner: puts the ready trap of corner `n` on corner `to` while they walk, by the rules for laying one.
-static func rewire(s: RaidBState, n: int, to: int) -> String:
+## Why the ready trap of corner `n` cannot go to corner `to` now, by REROUTE or FIELD REFIT, or "".
+static func no_rewire(s: RaidBState, n: int, to: int) -> String:
 	var t := RaidBTraps.at(s, n)
 	var fits := can_refit(s, t)
-	var refit := fits and to >= 0 and to < s.map.zone.size() and s.map.street_between(n, to) >= 0
-	if not refit and (s.phase != Phase.RUN or s.rewire < 1):
+	if not (fits and _is_next(s, n, to)) and (s.phase != Phase.RUN or s.rewire < 1):
 		return "FIELD REFIT: only to the next corner." if fits else "Burn the card REROUTE first."
 	if t == null:
 		return "No trap here."
@@ -205,14 +207,23 @@ static func rewire(s: RaidBState, n: int, to: int) -> String:
 		return "A trap stands here already."
 	if s.is_last() and t.place >= 0 and RaidBCrew.place_at(s, to) != RaidBCrew.place_now(s, t.place):
 		return "It stays in the streets of the %s." % RaidBNames.place(s, RaidBCrew.place_now(s, t.place))
-	var counts := not s.sites.has("RADIO")
-	var out := 1 if counts and s.map.zone[n] != RaidBHold.YOURS and s.outside > 0 else 0
+	# as if it lay nowhere while it is on its way
+	var out := _counts_outside(s, n)
 	s.outside -= out
 	var no := no_trap(s, to, t.kind)
+	s.outside += out
+	return no
+
+
+## REROUTE, or FIELD REFIT to the next corner: puts the ready trap of corner `n` on corner `to` while they walk, by the rules for laying one.
+static func rewire(s: RaidBState, n: int, to: int) -> String:
+	var no := no_rewire(s, n, to)
 	if no != "":
-		s.outside += out
 		return no
-	if counts and s.map.zone[to] != RaidBHold.YOURS:
+	var t := RaidBTraps.at(s, n)
+	var refit := can_refit(s, t) and _is_next(s, n, to)
+	s.outside -= _counts_outside(s, n)
+	if not s.sites.has("RADIO") and s.map.zone[to] != RaidBHold.YOURS:
 		s.outside += 1
 	s.traps = s.traps.filter(func(q: RaidBTrap) -> bool: return q != t)
 	lay(s, t.moved(to))
@@ -223,9 +234,24 @@ static func rewire(s: RaidBState, n: int, to: int) -> String:
 	s.forget(to)
 	if refit:
 		s.live_refit = true
+		RaidBTalents.note(s, "REFIT", "moved here", to)
 	else:
 		s.rewire -= 1
 	return ""
+
+
+static func _is_next(s: RaidBState, n: int, to: int) -> bool:
+	return to >= 0 and to < s.map.zone.size() and s.map.street_between(n, to) >= 0
+
+
+## 1 when the trap on corner `n` is one of those counted outside our ground.
+static func _counts_outside(s: RaidBState, n: int) -> int:
+	return 1 if not s.sites.has("RADIO") and s.map.zone[n] != RaidBHold.YOURS and s.outside > 0 else 0
+
+
+## Whether a trap could be laid while they walk.
+static func has_one(s: RaidBState) -> bool:
+	return s.hand_traps > 0 and (not s.live_trap or s.has_upgrade("MINUTE"))
 
 
 ## FIELD REFIT: whether trap `t` may move to the next corner now; once a round.
@@ -265,6 +291,7 @@ static func retool(s: RaidBState, n: int, kind: String) -> String:
 	if kind == t.kind:
 		return "It is one already."
 	_swap(s, t, t.turned_into(kind))
+	RaidBTalents.note(s, "HAGGLE", "now " + s.rules.trap_titles[kind], n)
 	s.forget(n)
 	_has_mended(s, n)
 	return ""
@@ -290,6 +317,8 @@ static func _take_back(s: RaidBState, old: RaidBTrap) -> String:
 	if s.phase == Phase.RUN or placed < 0 and not again:
 		return "This one stays where it is."
 	RaidBPlacing.save(s)
+	if again:
+		RaidBTalents.note(s, "TRANSF", "back in hand", old.corner)
 	if old.free:
 		s.radio += 1
 	else:

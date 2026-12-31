@@ -19,10 +19,12 @@ static func fire(s: RaidBState, x: RaidBUse) -> String:
 	if x.what == What.TRAP:
 		play = RaidBPlaying.new(s, "", "", x.number, NONE)
 		play.of_trap(s, RaidBTraps.at(s, x.number))
+		play.tells(s, x)
 	else:
 		var e := x.number if x.what == What.YARD else s.map.spans[x.number]
 		var box := x.what == What.YARD or s.map.kinds[e] == RaidBoardCity.Kind.OVERPASS
 		play = RaidBPlaying.new(s, _YARD if x.what == What.YARD else _DROP if box else _BRIDGE, "BOX" if box else "BRIDGE", NONE, e)
+		play.tells(s, x)
 	spring(s, x)
 	play.done(s)
 	return ""
@@ -62,6 +64,7 @@ static func _spring_trap(s: RaidBState, n: int, wide: PackedInt32Array, keep: bo
 			wide = RaidBTraps.reach(s, lies)
 	var t := lies if wide.is_empty() else lies.covering(wide)
 	var hit := PackedInt32Array()
+	RaidBTalents.note_trap(s, t)
 	if RaidBShapes.is_fused(s, t):
 		hit = _numbers(RaidBTargets.reached(s, t))
 		var id := _use_up(s, lies, keep)

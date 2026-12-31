@@ -36,7 +36,7 @@ static func reach(s: RaidBState, t: RaidBTrap) -> PackedInt32Array:
 ## Steps trap `t` works, or blocks it sends them back.
 static func length(s: RaidBState, t: RaidBTrap) -> int:
 	var r := s.rules
-	var v := _usual(s, t.kind, t.twin)
+	var v := usual(s, t.kind, t.twin)
 	if not s.talented:
 		return v
 	v += RaidBTalents.more_at(s, t.kind, t.corner)
@@ -118,7 +118,7 @@ static func joined(lists: Array[PackedInt32Array]) -> PackedInt32Array:
 
 
 ## The same without talents.
-static func _usual(s: RaidBState, kind: String, twin: bool) -> int:
+static func usual(s: RaidBState, kind: String, twin: bool) -> int:
 	var r := s.rules
 	var v: int = r.trap_length[kind]
 	if kind == "JAM" and s.has_upgrade("DOOR"):

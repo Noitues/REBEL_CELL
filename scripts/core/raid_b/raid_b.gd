@@ -276,6 +276,11 @@ func outlook(when: RaidBOutlook.When, events: Array[Dictionary] = []) -> RaidBOu
 	return v
 
 
+## Whose ground is whose.
+func hold() -> RaidBHold:
+	return _ground.hold(_order.world, _order.held, _order.open)
+
+
 ## Takes over what RUN told beside this raid, if nothing was done to it since.
 func take(v: RaidBOutlook) -> void:
 	if v.notes != null:

@@ -18,6 +18,10 @@ var looks: int = 0
 var longest: float = 0.0
 var stopping: float = 0.0
 var stopped: int = 0
+## The same for the board's frames.
+var longest_frame: float = 0.0
+var drawing: float = 0.0
+var drawn_frames: int = 0
 var clock: Callable = func() -> int: return 0
 
 var _worlds: Dictionary[int, RaidBWorld] = {}
@@ -34,18 +38,23 @@ func play(path: String) -> void:
 	var want: Dictionary = f["first"]
 	if _differs(f["name"], "before the first move", want, RaidBTold.of(raid.state)):
 		return
+	var picture := RaidBPicture.new()
+	var frame: Dictionary = f.get("frame", {})
+	if f.has("ground"):
+		var o := raid.state.order
+		if _differs(f["name"], "the ground", f["ground"], RaidBTold.board(picture.ground(raid.state, ground.hold(o.world, o.held, o.open)))) or _differs(f["name"], "the first frame", frame, RaidBTold.board(picture.frame(raid.state))):
+			return
 	var list: Array = f["moves"]
+	# places that fell just before somebody was asked: the recorder has them told after the answer
+	var fell: Array[Dictionary] = []
 	for i in list.size():
 		var then: Dictionary = f["then"][i]
 		var events: Array[Dictionary] = []
+		var had := raid.state.combos.size()
 		var no := move(raid, list[i], events)
 		moves += 1
 		var place := "move %d %s" % [i, list[i]]
-		for k: String in then["was"]:
-			if then["was"][k] == null:
-				want.erase(k)
-			else:
-				want[k] = then["was"][k]
+		_change(want, then["was"])
 		if no != str(then.get("no", "")):
 			wrong.append("%s, %s: said '%s', the browser '%s'" % [f["name"], place, no, then.get("no", "")])
 			return
@@ -68,13 +77,39 @@ func play(path: String) -> void:
 			return
 		if then.has("stops"):
 			from = clock.call()
-			var stops := raid.stops(events) if list[i][0] in ["step", "stay"] else raid.stops_at_start() if list[i][0] == "start" else raid.stops_before_run()
+			var stops := raid.stops(fell + events if list[i][0] == "stay" else events) if list[i][0] in ["step", "stay"] else raid.stops_at_start() if list[i][0] == "start" else raid.stops_before_run()
+			if f.get("words", false) and (list[i][0] == "step" or raid.state.phase != RaidBState.Phase.STAY):
+				fell = events.filter(func(e: Dictionary) -> bool: return e["type"] == "fell" and list[i][0] == "step")
 			var time: float = (clock.call() - from) / 1000.0
 			longest = maxf(longest, time)
 			stopping += time
 			stopped += 1
 			if _differs(f["name"], place + " stops", {"l": then["stops"]}, {"l": RaidBTold.stops(stops)}):
 				return
+		if f.get("words", false) and (_differs(f["name"], place + " words", {"l": then.get("say")}, {"l": RaidBTold.report(raid.state.report)}) or _differs(f["name"], place + " talents", {"l": then.get("works")}, {"l": RaidBTold.worked(raid.state.worked)})):
+			return
+		if then.has("frame"):
+			_change(frame, then["frame"])
+			for c in raid.state.combos.slice(had) if not list[i][0] in ["step", "stay"] else []:
+				events.append({"type": "combo", "combo": c})
+			from = clock.call()
+			var drawn := picture.frame(raid.state, events)
+			drawing += (clock.call() - from) / 1000.0
+			longest_frame = maxf(longest_frame, (clock.call() - from) / 1000.0)
+			drawn_frames += 1
+			if _differs(f["name"], place + " frame", frame, RaidBTold.board(drawn)):
+				return
+		raid.state.report = null
+		raid.state.worked = []
+
+
+## Fields that changed; null: gone.
+static func _change(all: Dictionary, now: Dictionary) -> void:
+	for k: String in now:
+		if now[k] == null:
+			all.erase(k)
+		else:
+			all[k] = now[k]
 
 
 ## What the game would give the raid of file `f`.
@@ -225,6 +260,15 @@ func _differs(name: String, place: String, want: Dictionary, have: Dictionary) -
 		var b: Variant = have.get(k)
 		if typeof(a) == typeof(b) and a == b:
 			continue
+		# inside lists and tables only what differs
+		while a is Array and b is Array and a.size() == b.size() or a is Dictionary and b is Dictionary and a.has_all(b.keys()) and b.has_all(a.keys()):
+			for i: Variant in a if a is Dictionary else range(a.size()):
+				if typeof(a[i]) != typeof(b[i]) or a[i] != b[i]:
+					k += "[%s]" % i
+					var inner: Variant = a[i]
+					b = b[i]
+					a = inner
+					break
 		wrong.append("%s, %s: %s is %s, in the browser %s" % [name, place, k, JSON.stringify(b).left(300), JSON.stringify(a).left(300)])
 		return true
 	return false

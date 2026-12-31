@@ -24,7 +24,7 @@ static func undo(s: RaidBState) -> String:
 ## What street `e` says to a new roadblock now: "" when it can go up.
 static func no_block(s: RaidBState, e: int) -> String:
 	var no := _none_left(s, e)
-	return no if no != "" else _no_new_block(s, e, _nearest(s, e))
+	return no if no != "" else no_room(s, e)
 
 
 ## A roadblock on street `e`: while we plan, or, once a round, one held back while they walk. Again on a new one: takes it back (planning only).
@@ -40,12 +40,17 @@ static func block(s: RaidBState, e: int) -> String:
 	var thrown := run and s.market > 0
 	var play := RaidBPlaying.new(s, "the MARKET" if thrown else "a held ROADBLOCK", "WALL", RaidBMap.NONE, e) if run else null
 	var pass_by := passing(s, e) if run else ([] as Array[RaidBPassing])
+	if run and not s.quiet:
+		play.nearly(RaidBMisses.of_block(s, e, pass_by))
 	if thrown:
 		s.thrown = _with(s.thrown, e, false)
 		_hold_beside(s, e, s.rules.thrown_hold)
 	elif run:
 		# COUNTERWEIGHT: right behind them, and as often as they like
-		s.live_block = s.live_block or not RaidBTalents.is_behind(s, e)
+		if RaidBTalents.is_behind(s, e):
+			RaidBTalents.note(s, "W_COUNTER", "behind them", RaidBMap.NONE, e)
+		else:
+			s.live_block = true
 	else:
 		save(s)
 	s.blocks = _with(s.blocks, e)
@@ -85,16 +90,14 @@ static func no_move(s: RaidBState, e: int) -> String:
 	return _no_moves_left(s)
 
 
-## Puts the roadblock of street `e` on street `to`, while they walk; as far from them as any other.
-static func drive(s: RaidBState, e: int, to: int) -> String:
-	var r := s.rules
+## Why the roadblock of street `e` cannot go to street `to` now, or "". As far from them as any other.
+static func no_drive(s: RaidBState, e: int, to: int) -> String:
 	var most := moves(s)
 	if s.phase != Phase.RUN or most < 1:
 		return "Roadblocks move only while they walk."
 	if s.moved >= most:
 		return "You have moved %d this round." % most
-	var gunner := _gunner_for(s, e, to)
-	if s.is_last() and gunner.is_empty() and _free_moves(s) < 1:
+	if s.is_last() and _gunner_for(s, e, to).is_empty() and _free_moves(s) < 1:
 		return _no_moves_left(s)
 	if not s.blocks.has(e):
 		return "No roadblock here."
@@ -104,21 +107,29 @@ static func drive(s: RaidBState, e: int, to: int) -> String:
 		return _BLOCKED
 	if to < 0 or to >= s.map.ends.size():
 		return "No such street."
-	var loose := s.has_upgrade("LOOSE")
 	var far := drive_far(s)
 	if apart(s.map, e, to) > far:
 		return "Too far: a roadblock moves %d blocks at most." % far
-	var play := RaidBPlaying.new(s, "a moved ROADBLOCK", "WALL", RaidBMap.NONE, to)
+	# as if it stood nowhere while it is on its way
 	var was := s.blocks
-	var out := 1 if s.map.lane[e] != RaidBHold.YOURS and s.outside > 0 else 0
+	var out := _counts_outside(s, e)
 	s.blocks = _without(was, e)
 	s.outside -= out
-	var hold := r.at_rank(r.loose_hold, s.rank("LOOSE")) if loose else 0
-	var no := _no_new_block(s, to, 0 if hold else _nearest(s, to))
+	var no := _no_new_block(s, to, 0 if _loose_hold(s) else _nearest(s, to))
+	s.blocks = was
+	s.outside += out
+	return no
+
+
+## Puts the roadblock of street `e` on street `to`, while they walk.
+static func drive(s: RaidBState, e: int, to: int) -> String:
+	var no := no_drive(s, e, to)
 	if no != "":
-		s.blocks = was
-		s.outside += out
 		return no
+	var gunner := _gunner_for(s, e, to)
+	var play := RaidBPlaying.new(s, "a moved ROADBLOCK", "WALL", RaidBMap.NONE, to)
+	s.outside -= _counts_outside(s, e)
+	s.blocks = _without(s.blocks, e)
 	var pass_by := passing(s, to)
 	s.blocks = _with(s.blocks, to)
 	for u in s.units:
@@ -131,11 +142,26 @@ static func drive(s: RaidBState, e: int, to: int) -> String:
 		var gunned := s.gunned.duplicate()
 		gunned.append(gunner)
 		s.gunned = gunned
+	var hold := _loose_hold(s)
 	if hold:
 		_hold_beside(s, to, hold)
 	_slam(s, to, pass_by, "moved")
 	play.done(s)
 	return ""
+
+
+static func _loose_hold(s: RaidBState) -> int:
+	return s.rules.at_rank(s.rules.loose_hold, s.rank("LOOSE")) if s.has_upgrade("LOOSE") else 0
+
+
+## 1 when the roadblock on street `e` is one of those counted in the DMZ.
+static func _counts_outside(s: RaidBState, e: int) -> int:
+	return 1 if s.map.lane[e] != RaidBHold.YOURS and s.outside > 0 else 0
+
+
+## Why street `e` can take no new roadblock, whether or not one is left, or "".
+static func no_room(s: RaidBState, e: int) -> String:
+	return _no_new_block(s, e, _nearest(s, e))
 
 
 ## Why the STEEL GATE on street `e` cannot be opened or shut now, or "".
@@ -158,6 +184,19 @@ static func no_gate(s: RaidBState, e: int) -> String:
 	if s.phase == Phase.PLAN and near < s.rules.ahead:
 		return too_near(s, near)
 	return _SEALED if _sealed_with(s, g.streets) != null else ""
+
+
+## Whether a roadblock could go up while they walk: thrown by the MARKET, or one held back.
+static func has_one(s: RaidBState) -> bool:
+	return s.market > 0 or left(s) > 0 and (not s.live_block or s.has_upgrade("MINUTE"))
+
+
+## Roadblocks in hand, those of the SAPPERs among them.
+static func left(s: RaidBState) -> int:
+	var n := s.hand_blocks
+	for v in s.bricks:
+		n += v
+	return n
 
 
 ## Opens or shuts the STEEL GATE on street `e`, all its streets at once. One a truck broke open stays open.

@@ -304,7 +304,7 @@ static func _happened(s: RaidBState, events: Array[Dictionary]) -> Array[RaidBSt
 				var c: RaidBCombo = e["combo"]
 				if s.rules.combo_of(c.kind).hint == "":
 					continue
-				out.append(RaidBStop.at_corner(What.COMBO, c.corner, "") if c.corner >= 0 else RaidBStop.at_street(What.COMBO, c.street, ""))
+				out.append(RaidBStop.at_corner(What.COMBO, c.corner, RaidBTales.combo(s, c)) if c.corner >= 0 else RaidBStop.at_street(What.COMBO, c.street, RaidBTales.combo(s, c)))
 				out[-1].combo = c
 			"sprung":
 				var title: String = s.rules.trap_titles[e["kinds"][0]]

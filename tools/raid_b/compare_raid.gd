@@ -11,11 +11,17 @@ func _init() -> void:
 	var began := Time.get_ticks_msec()
 	var raids := 0
 	for name in DirAccess.get_files_at(folder):
+		var from := Time.get_ticks_msec()
+		var moves := judge.moves
+		var stopping := judge.stopping
 		judge.play(folder.path_join(name))
 		raids += 1
+		printerr("%s: %d moves, %.1f s, %.1f of them for what RUN stops for" % [name, judge.moves - moves, (Time.get_ticks_msec() - from) / 1000.0, (judge.stopping - stopping) / 1000.0])
 	for l in judge.wrong.slice(0, 30):
 		print(l)
 	print("%d raids, %d moves, %d raids differ; a look ahead takes %.1f ms on average, %.0f at most; %.0f s in all" % [
 		raids, judge.moves, judge.wrong.size(), judge.looking / maxi(1, judge.looks), judge.slowest, (Time.get_ticks_msec() - began) / 1000.0])
 	print("what RUN stops for takes %.0f ms on average, %.0f at most (%d times)" % [judge.stopping / maxi(1, judge.stopped), judge.longest, judge.stopped])
+	if judge.drawn_frames:
+		print("a frame of the board takes %.0f ms on average, %.0f at most (%d frames)" % [judge.drawing / judge.drawn_frames, judge.longest_frame, judge.drawn_frames])
 	quit(1 if judge.wrong.size() > 0 else 0)

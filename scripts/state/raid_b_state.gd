@@ -139,6 +139,9 @@ var springs: int = 0
 var did: Array[RaidBDeed] = []
 var combos: Array[RaidBCombo] = []
 var plays: Array[RaidBPlay] = []
+## What the last act did, in words, or null; what talents did, the newest last.
+var report: RaidBReport = null
+var worked: Array[RaidBWorked] = []
 ## Everybody was too late, and all burns.
 var safe: bool = false
 var result: RaidBResult = null
@@ -241,6 +244,8 @@ func copy() -> RaidBState:
 	c.did = did
 	c.combos = combos
 	c.plays = plays
+	c.report = report
+	c.worked = worked
 	c.safe = safe
 	c.result = result
 	c.notes = notes

@@ -4,6 +4,10 @@ extends RefCounted
 ## one does is written where it changes something. RAID_RULES.md, "talents in a raid".
 
 
+## Talents that do nothing to a trap when it springs: they have done it before, or do it after.
+const _QUIET: Array[String] = ["QUICK", "EXEC", "OVERRIDE", "TRANSF", "REFIT", "FORT", "OVERSEER"]
+
+
 ## Works out who is posted where and what follows from it: again whenever a post changes, a place falls or somebody stays behind.
 static func settle(s: RaidBState) -> void:
 	if not s.order.has_talents():
@@ -77,6 +81,42 @@ static func is_fort(s: RaidBState, n: int) -> bool:
 	return at(s, "FORT", n) and RaidBTraps.at(s, n) != null
 
 
+## Notes that a talent has just done something at corner `n` or street `e`; `id`: the talent, or what a minor one adds to. Its owner: whoever has it with a post that reaches there, else the first who has it.
+static func note(s: RaidBState, id: String, text: String, n: int, e: int = -1) -> void:
+	if s.quiet or not s.order.has_talents():
+		return
+	var w := RaidBWorked.new()
+	w.id = id
+	w.text = text
+	w.step = s.steps
+	w.corner = n
+	w.street = e
+	var ends: Array[int] = [n]
+	if e >= 0:
+		ends = [s.map.ends[e].x, s.map.ends[e].y]
+	var owners := s.crew.filter(func(q: RaidBPerson) -> bool: return Array(_of(s, q.sign)).any(func(k: String) -> bool: return k == id or s.rules.minors.get(k, "") == id))
+	for q: RaidBPerson in owners:
+		if w.who == "" and s.at.has(q.sign) and ends.any(func(i: int) -> bool: return _area(s, q).works[i] == 1):
+			w.who = q.sign
+	if w.who == "" and not owners.is_empty():
+		w.who = owners[0].sign
+	s.worked = s.worked + ([w] as Array[RaidBWorked])
+
+
+## Notes everything talents do to trap `t`, which springs now.
+static func note_trap(s: RaidBState, t: RaidBTrap) -> void:
+	if s.quiet or s.lines.is_empty() and s.small.is_empty():
+		return
+	var q := s.person(t.who) if t.who != "" else null
+	for talent in s.rules.talents:
+		var fits := talent.kind == t.kind or talent.kind == "ANY" or talent.kind == "COPY" and q != null and q.kind == "FIXER" or talent.id == "RESON" and t.kind == "FIRE"
+		if fits and not _QUIET.has(talent.id) and at(s, talent.id, t.corner):
+			note(s, talent.id, talent.title, t.corner)
+	var more := more_at(s, t.kind, t.corner)
+	if more:
+		note(s, t.kind, "+%d" % more, t.corner)
+
+
 ## OVERSEER: every copied trap that lies ready turns into the kind that has just sprung.
 static func follow(s: RaidBState, kind: String) -> void:
 	if not s.lines.has("OVERSEER"):
@@ -88,6 +128,7 @@ static func follow(s: RaidBState, kind: String) -> void:
 		return q != null and q.kind == "FIXER"
 	for t in s.traps:
 		if turns.call(t):
+			note(s, "OVERSEER", "now " + s.rules.trap_titles[kind], t.corner)
 			s.forget(t.corner)
 	if s.traps.any(turns):
 		s.traps = RaidBTraps.changed(s.traps, func(t: RaidBTrap) -> RaidBTrap: return t.turned_into(kind) if turns.call(t) else t)
