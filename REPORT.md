@@ -1,5 +1,27 @@
 # Reports of group "end", newest first
 
+## 765fed077: FINISHED for batch 28, merged once with hub batch 27 (8a4df26e3)
+
+**A correction first.** On 32a5f5948 I told you our HQ falls "without a cut". That was wrong: my own film `joined_fell.mp4` shows the dark city map for 3 frames between the black house and the rise. It is mended here (when the raid stands in the World already, nothing waits any more) and I looked at every frame from the black house to the rise, at 10 a second: `fell_house.mp4`.
+
+**Done**
+- Our HQ's last look (`fell_house.mp4`, `fell_house.jpg`): the quarter steps back, the camera comes a little closer, their machines run in and stand round it, cold light climbs, then the floors go out one by one from the street up, our pink sign burns alone, blinks once and goes last, black for a good second, then up.
+- Words on the file: STATUS TREATED (HQ LOST), photo "HQ 0/20", row "HQ 0 / 20"; a raid that hit the HQ without taking it reads "HQ HIT, HELD". The stamp sits higher: it covered "(HQ LOST)".
+- The notes on the folder (and the loose sheets when we won) stir a little in gusts, one after another. Larger MAIN MENU / NEW CAMPAIGN were in 88a9eda68.
+
+**Found on the merged tree and mended: there were two HQs of ours in every raid.** Since 27 the title builds our house (`OurHouse`) into the World for good, and the raid's city has its own; the World's stood right in front of the raid's. While the raid's front is over it the World's own is hidden. City and doors should know.
+
+**Files outside my group**: `raid_board_endings.gd`, `raid_board_view.gd` (`come_closer`, `open_on`), `raid_board_stage.gd` (`hush_left`), `raid_end_look_data.gd`, `world_raid.gd` (the two houses), `hq_lost.gd`.
+
+**Conflicts**: 5. Hub's side for CURRENT.md's HQ and title rows, TEST_SUITE.md, the manifest (plus my two scripts) and a uid; in `b_city_page.gd` the hub's lines, `places()` stays public because the end asks for it. CURRENT.md: the rows on the end of a campaign and on our HQ falling are mine.
+
+**My slip**: commit 6b1c144e1 carried a film frame (`d.png`, 1.4 MB) in the root. It is out of the tree since the merge, but it stays in the branch's history.
+
+**Checked**
+- On 765fed077: test_raid_end 27 pass; films `fell`, `won`, `nobody` from start to title without a script error.
+- On the merge just before (65939949a): test_b_campaign_end 7, test_city_round 10, test_file_leaves 6, test_end_to_title 4, test_end_campaign 10, test_hq_edges 14, test_suite_integrity 8, all pass.
+- **Not yet**: a wide run on batch 27. It is starting now, two at a time; its result comes here. `stopped` was not filmed again after the merge.
+
 ## 2026-12-31, FINISHED on hub batch 26, waiting for batch 27: `88a9eda68` on claude/helper-end (your small points on the last file)
 **Your message "do not merge 26 now" reached me after I had merged it.** `32a5f5948` (below) already holds 26, the crash fix and our HQ falling in a raid. I merge 27 once you say it is out, and give you the hash for 28. Nothing to join before that.
 
