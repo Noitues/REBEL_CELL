@@ -1,5 +1,19 @@
 # World: reports (newest first)
 
+## 50794ae00 - FINISHED, for batch 27: fight's turning wedge and my store in one (2026-12-31)
+
+Hub 814cab38e and fight 881dac4d8 are merged in, and fight's b89f1ecdb (one line, the colour rule was red without it). Please take this instead of d6b7d1ab2.
+
+- **Both kept:** wedges are painted once, without their icon, in the pool (`FwWedgeStore`); the wheel turns the paint with its wedge, `draw_mist` draws the icon upright. The draw pile's cards are baked ahead too.
+- **The key:** the store's key still names the place where a wedge was *first* painted, because the splashes are cut for that place. A turn never asks for it again: the wheel knows its paint by wedge and type.
+- **Pixels:** 48 bakes against fight's painter, with and without the icon: none differs. `spin_lab`: `rest` against `none` differs by rounding (up to 8 of 255), and more only in one pixel.
+- **Times** as below: into a room 270, the fight's page 240, after SEND IT 139, the winning move 33.
+- **Mended on the way:** fight's branch deletes `world_people.gdshader`, which my warm-up loaded; that gave load errors in every game.
+- **Tests:** fight's `test_fw_wheel_parts` and thirteen more scripts round wheel, stage and World pass, the quick check too. The larger run below was made on d6b7d1ab2, not again.
+
+**Where I stand with the rest:** I read your messages of 04:11 to 09:47 only now, all at once. Not begun: the city lit by district, the middle of the dive, the far city behind the near
+street for THE CLIMB. I begin with the district light, stills first. rooms' files I leave alone.
+
 ## d6b7d1ab2 - FINISHED: no stutter in the flights; the flights in the card's file (2026-12-31)
 
 Batch 26 is merged in (814cab38e). This replaces a89724b67, which stood here before and does not join with batch 26. Counted without a card: the game's own work in the longest picture, in ms, on a slow processor.
