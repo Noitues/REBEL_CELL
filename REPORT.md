@@ -2,6 +2,21 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 25. The map's four open points
+
+Work branch `claude/helper-raid-walls`, HEAD `3a197a3ae`, on top of `14ce58341`. None of the seven files of the merge is touched. New pictures from the real game: `films/critics_map3_sheet.jpg` (one by one `critics_map3_1.jpg` to `_3.jpg`). The sheet your critics have now (`critics_map2_sheet.jpg`) is unchanged.
+
+1. **Roadblocks and the site sign.** A block moves along its street until it is free of the sign and its ring. Where the street is too short for that, the sign steps off its corner, and a stem leads back to it. At RAVEN MAST that frees both blocks, left and top. It is pointed at where it is seen. While a round is planned the sign can jump a little when a block is laid beside it.
+2. **Arrowhead.** The last piece now leaves its street, runs straight at the sign and ends on its ring, however short the street is. A tunnel or bridge sign no longer stands on that last piece, unless the player can use it right now.
+3. **Right-hand city.** It is our own quarters round the HQ, which the darkening had never reached. They go down now like the rest, and all of the city beside the raid keeps 40 percent of the light it had there. It is no longer the brightest thing. It is one even darkening, not a gradient. The 0.4 is a constant in `world_raid.gd` (`MAP_LEFT`), because `raid_board_look_data.gd` is one of the seven; at the merge it should go into `map_round` (0.25 becomes 0.1).
+4. **Spent cards.** The glue spots are smaller and at 30 percent of their strength. The pictures stay.
+
+Also: a site's name can now stand at a slant from its sign too, so it no longer covers the upper roadblock at RAVEN MAST. Its hearts are close to the lower edge of the screen there.
+
+**Tests.** Two new ones: no block under the large sign, and the red way points at the site and ends on its ring (over four recorded raids). Raid, world and city regression with the visual lint: 427 of 427. Not run: full suite, schema smoke test, content validation. The files changed outside the raid board are `world_shaders.gd` and `world_raid.gd`, a few lines each; please tell world.
+
+I wait for the hash of batch 30 and then solve the seven conflicts there.
+
 ## 24. Combo sheets for the critics, and the map's six points
 
 ### The combo sheets (they wait for these)
