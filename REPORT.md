@@ -7,7 +7,7 @@
 - 152 files, 20,334 lines out. Seven scripts in `scripts/ui/raid` stay, because the map, the class pick and HQ use them.
 - `SCREEN_BRIEF` without a city (tests only, there is no renderer): a stand-in page. I read "go straight on" so that the game does not decide a raid by itself. Say so if you meant that it should.
 - The black-box testers' move list says "the raid waits in the city" on an old raid.
-- Tests: about 270 scripts, everything with a raid in it plus my usual list. Three failed at first, all because they pressed the old screens' buttons (the two listing bots, the city campaign). They now let the rules play the raid, and all are green. Content check passes; the schema smoke test prints the same as before the commit, with its old compile errors.
+- Tests: 225 scripts, everything with a raid in it plus my usual list. Three failed at first, all because they pressed the old screens' buttons (the two listing bots, the city campaign). They now let the rules play the raid, and all are green. Content check passes; the schema smoke test prints the same as before the commit, with its old compile errors.
 - One check is weaker than before: in the pilot bot's test the cell now loses its raid, so the test asks only that the raid ended (map or end). Its HQ check runs before the raid.
 
 **Rules of `test_b_raid_flow` held elsewhere:** undo within a round, refusals, slots (`test_raid_plan`, `test_raid_brief_api`, `test_raid_dock`), records and HQ damage (`test_rb1_raid_books`).
