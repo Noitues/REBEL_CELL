@@ -95,11 +95,6 @@ func _shots(gs: BCampaignSession) -> void:
 	gs.c.credits = 200
 	game.refresh()
 	await _shot("1_mainframe")
-	var hit: Control = game.view.find_child("BoxHit", true, false) as Control
-	if hit != null:
-		hit.mouse_entered.emit()
-		await _shot("5_box_hover")
-		hit.mouse_exited.emit()
 	game.view.call("_open_book", true)
 	await _shot("2_slap_stack_open")
 	game.view.call("_set_arming", false)

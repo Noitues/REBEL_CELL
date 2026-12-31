@@ -557,6 +557,18 @@ func _leave_legal() -> bool:
 	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and not gs.c.offer.ev_new and gs.ss.stash_leave_why().is_empty()
 
 
+## The stash holds one thing only: it is chosen from the start, TAKE IT takes it. "" where there is a choice.
+func _only_thing() -> String:
+	if gs.c.offer == null or kind() != K_TERMINAL or gs.c.offer.ev_new or not gs.c.fw_goods:
+		return ""
+	var there := PackedStringArray()
+	if gs.c.offer.imp != "":
+		there.append("implant")
+	if gs.c.street.hp < gs.c.street.max_hp:
+		there.append("heal")
+	return there[0] if there.size() == 1 else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
@@ -582,7 +594,7 @@ func _rebuild() -> void:
 		sel_card = ""
 		sel_imp = ""
 		sel_uq = ""
-		sel_term = ""
+		sel_term = _only_thing()
 		sel_upg = 0
 		_pix = &""
 	if c.offer == null:
@@ -772,15 +784,10 @@ func _build_confirm(k: StringName) -> void:
 func _build_left(k: StringName) -> void:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
-	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var log_l: Label = BNotebookLook.small(("loot log" if k == K_TERMINAL else "hacker's log"), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	log_l.name = "LootLog"
 	log_l.position = Vector2(BNotebookLook.LEFT_X, LOG_Y)
 	_left.add_child(log_l)
-	if n != null:
-		var at: Label = BNotebookLook.small("- node %d, %s" % [n.layer, BWords.node_word(n.type).to_lower()], UiTheme.font_px(UiTheme.BODY))
-		at.position = log_l.position + Vector2(log_l.get_minimum_size().x + UiTheme.SP_S, 4.0)
-		_left.add_child(at)
 	_build_pocket(k)
 	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(HLOG_Y)
 	if k == K_RACK_MID or k == K_RACK_FINAL:
@@ -943,7 +950,7 @@ func _build_pocket(k: StringName) -> void:
 	_pocket.visible = false
 	p.visible = false
 	var mouth_in_p: Vector2 = _pocket.position + Vector2(_pocket.size.x * 0.5, _pocket.size.y - NotebookLook.shared().pocket_size.y)
-	var tab := DogEarTab.new("Slap Stack", false)
+	var tab := DogEarTab.new("Deck", false)
 	tab.name = "SlapStackTab"
 	tab.position = STACK_TAB_AT
 	tab.pressed.connect(open_stack)
@@ -1038,7 +1045,6 @@ func _build_bank(y: float) -> float:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(p)
 	items["bank"] = p
-	p.add_child(BNotebookLook.section("SERVER RACK  >  BANK", Vector2.ZERO))
 	var amt: Label = BNotebookLook.word("%d CREDITS" % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
@@ -1280,8 +1286,6 @@ func _build_reward(k: StringName) -> void:
 	var note: String = ""
 	if o.power_pick:
 		note = "POWER stickers"
-	elif o.rich:
-		note = "%s  -  %s" % ["elite pool", "a POWER sticker can appear"]
 	# SV1 (SY29 SUPPLY LINES): the page before the first node says who takes the payload; the ordinary moves (card:K / card:skip / reroll) stand
 	# AV1: the sentence sits on the note line under the head (on the head's own line it ran off the page)
 	if o.supply:

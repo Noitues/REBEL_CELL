@@ -501,7 +501,7 @@ func _build_stack_sheet() -> void:
 	var vs: Vector2 = _vs()
 	sh.size = Vector2(BMapLook.STACK_W, vs.y - BMapLook.TOP_H - BMapLook.STACK_MARGIN * 2.0)
 	sh.position = Vector2((vs.x - sh.size.x) * 0.5, BMapLook.TOP_H + BMapLook.STACK_MARGIN)
-	sh.setup("Slap Stack", StickerSheet.of_deck(gs, op), _stack_page)
+	sh.setup("Deck", StickerSheet.of_deck(gs, op), _stack_page)
 	sh.back_pressed.connect(close_stack)
 	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
 	add_child(sh)

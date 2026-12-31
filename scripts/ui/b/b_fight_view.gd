@@ -350,7 +350,7 @@ func _build_page(s: TakeoverState) -> void:
 	page.refresh_ink()
 	if replay == null:
 		var corner: Rect2 = HandPage.page_rect()
-		var stack := DogEarTab.new("Slap Stack", false)  # CB8: every sticker in the deck
+		var stack := DogEarTab.new("Deck", false)  # CB8: every sticker in the deck
 		stack.name = "SlapStackTab"
 		stack.position = corner.position
 		stack.pressed.connect(open_sheet.bind(SHEET_STACK))
@@ -604,7 +604,7 @@ func _build_sheet() -> void:
 	var sh := StickerSheet.new()
 	sh.position = Vector2(PAGE_POS.x, SHEET_TOP)
 	sh.size = Vector2(HandPage.BOARD_SIZE.x, maxf(size.y - SHEET_TOP, SHEET_MIN_H))
-	sh.setup("Deleted" if _sheet_mode == SHEET_DELETED else "Slap Stack", sheet_entries(_sheet_mode), _sheet_page)
+	sh.setup("Deleted" if _sheet_mode == SHEET_DELETED else "Deck", sheet_entries(_sheet_mode), _sheet_page)
 	sh.back_pressed.connect(close_sheet)
 	sh.page_turned.connect(func(p: int) -> void: _sheet_page = p)
 	add_child(sh)
