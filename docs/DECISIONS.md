@@ -21982,3 +21982,23 @@ Plan and brief updated: `CAMPAIGN_GROWTH_PLAN.md` sections 3 to 5, `BRIEF_JOINED
 - "Replace the joined campaign link with this one": done, the joined campaign artifact holds J2.12 (version 1798480046-f71b). Saves of J2.11 do not load.
 - **Calls (designer may overrule):** HAGGLER takes the "generate more credits" form: its REFLECT pays credits for what it blocks, with a limit a fight so that stalling does not pay, and the credits are lost with a lost netrun like all others; in raids traps that spring in its area pay credits, in place of its FIXER's re-ready. A sleeping wedge that is an enemy's own rule (WAITING ROOM) stays. Bought pieces are for one raid; prices rise for the rest of the campaign. The other FIXER talents are only made stronger if the class is still behind once the corp acts from turn 1, because block is worth more then. The critics' list of texts and small bugs goes into the same build.
 - Brief: docs/design/raid_breach/BRIEF_JOINED2_J213.md.
+
+## 2026-12-30 J2.13 built and checked; push approved (designer)
+
+Designer: "Yes, push J2.13 once it's finished and checked" (branch claude/recursing-bhabha-971500 only; nothing to main).
+
+Built after the rulings of 2026-12-28: the corp acts from turn 1 of every fight (`CORP_WAITS` 0), credits buy roadblocks
+and traps for the raid at hand, HAGGLER earns credits. Rules, tables and ten calls: `tools/proto_web/joined2/README.md`,
+"What J2.13 changed".
+
+- **Acting from turn 1 alone:** crew plan 31% to 18%, mixed 25% to 29%, star 13% to 0% (small samples). Fights did not
+  get longer or shorter.
+- **Final, fresh seeds:** crew 24 of 100, mixed 12 of 60, star 3 of 40. Tier 3 won 54% and 57%.
+- **Missed:** star 8% (about 17% wanted). Classes: SAPPER 83%, HACKER 82%, FIXER 62%, GUNNER 59%; at tier 3 GUNNER 19%,
+  FIXER 13%. Ten sets of enemy numbers did not close that gap.
+- **Calls (designer to confirm):** HAGGLER pays 1 credit for each damage blocked, at most 8 a fight (1 for 3 up to 6 paid
+  only 1.5 credits a netrun), 4 credits a trap in their area, and a MAINFRAME offers them two cards and one implant more;
+  roadblock 8 +4 (at most 3 a raid), trap 20 +10 (at most 2); last two raids carry 64 and 50 evidence (68, 56).
+
+**Open question:** may cards or talents of GUNNER and FIXER be strengthened to close the class gap? HELIX is now decided
+in three or four turns; only a lower health is open there (ruling of 2026-12-27).

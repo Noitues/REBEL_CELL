@@ -26,7 +26,7 @@ Until now every corp wedge was jammed in turn 1. Now every corp wedge acts from 
 
 | rule that began in turn 2 | now | why |
 | --- | --- | --- |
-| WAITING ROOM: its sleepers | unchanged, the first wakes in turn 3 | its own rule (ruling of 2026-12-30) |
+| WAITING ROOM: its sleepers | unchanged, the first wakes in turn 3 | its own rule (call in the brief) |
 | RAPID RESPONSE: its first claim | from turn 1, was turn 2 | it waited only because nothing of the corp acted before |
 | NIGHT SHIFT rests in odd turns, IRON LUNG is at half strength in odd turns | unchanged, so turn 1 is their quiet one | their own rhythm |
 | the empty first line of every script | unchanged: in turn 1 the corp acts plain, its buffs come from turn 2 on | it is a script, not a pause; filling it in would be a new rule for every enemy |
