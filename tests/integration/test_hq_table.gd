@@ -140,6 +140,8 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	assert_eq([said[0], said[1]], [1, 2])
 	assert_almost_eq((said[2] as Vector2).distance_to(from), 0.0, 1.0)
 	assert_eq(page.pieces.size(), 0, "no other waits: what the wheel does is written there")
+	var deeds := page.find_children("Next*", "Label", true, false).size() - 1
+	assert_eq(deeds, g.cell.cfg.milestones.size() - g.c.doc_ms.size(), "and under it what still brings another")
 	assert_eq(page.wheel.doc, g.c.doc)
 	var hp := g.c.hq_hp
 	page.repair.pressed.emit()
