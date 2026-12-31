@@ -1,5 +1,32 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31: SHEETS OF BATCH 28, and THE TOP EDGE for you to look at, `claude/helper-panels` at 1a48fd728
+**The sheets** (hub 446b3f84e, nothing of mine added to the game): `films/critics_game_sheet_1.jpg` (01 to 14), `films/critics_game_sheet_2.jpg` (15 to 27), numbers only; single pictures `films/critics_game_01.jpg` to `27`; `critics_game_list.txt` is ours, not for them. All 27 were taken.
+
+**Wrong or odd for a reason of the tool, not of the game:**
+- 01: CONTINUE is grey because the tool has no saved game.
+- 11, 12: the fight is won by the dev move, so VICTORY comes with stickers still in the hand and the log says "integrity lost: none".
+- 13: "+$30" beside $0 is money the tool gives so that prices can be seen.
+- 18 to 21: crew, levels, $64 and the two doctrines are handed out, not played for; Heat 0 with four people cannot happen like that.
+- 23 to 26: the pilot brings the campaign to Heat 25 and defends badly on purpose of the combo; the raid is LOST for that.
+- 27: the campaign is won by a jump: 0 raids and 3 of 5 exploits are the jump's.
+
+**Real, and already mended in 29 or on my branch:** 04 (first operative), 16 (THE SITE, "CORPORATE SECURITY DIVISION"), 18, 22, the black discs in 17.
+**Real and open:** 27: CASE CLOSED covers lines of the file (end has it in 42211d8a9). 20, 21: HEAT, HQ, CREDITS and CREW as black boxes in the old look; mine, after the top edge.
+
+**The top edge** (`films/top_edge.jpg`: city, street, raid, fight, from the joined game; `films/top_edge_close.jpg`): Heat is filled in by orange marker on a strip of torn paper tape, number in our hand, raids as small red stickers; what a choice adds is open marker strokes. PAUSE, HQ and CREW are three small stickers cut to their own signs, whole, key small beside. HQ, MARKET and $ now stand directly on the photos as one group; without the two doors the $ goes to the left over the first photo.
+- It is **one piece of code for all places**, so it is in all of them at once; if you want it otherwise, it is changed in one place, or leave 1a48fd728 out.
+- **Street, fight and raid show no Heat**, as before (the raid has its own bar there); I added none.
+- "Here you may choose" is now one sign everywhere, chevrons without a disc: two calls changed in answer's `answer_news.gd` and firstnight's `first_night.gd`.
+- **Not there:** hover makes a tab larger and lifts it, no corner peels.
+- 1a48fd728 has batch 28 and end's 42211d8a9 merged in. Checked: 11 scripts that touch it, each by itself, 0 failing. No wide run. The pictures were taken before those merges.
+
+**Finished before it: 13299781a** (the run's report on SOLACE BIO's own paper, the $ in our lime on a dark rim, chevrons without a black disc on the wheels).
+
+**Next, at once:** the way back from the HQ table with the mouse alone, as its own small commit.
+
+*Older films and stills of slice 2 are deleted here to keep the folder small.*
+
 ## 2026-12-31, finished: THE RUN'S REPORT, THE EMPTY WHEELS, `claude/helper-panels` at 72dcf0e2a
 **It contains fight's a40d41531**, which is not on the hub yet: they had already done most of the report (red $, the site's photo, larger TAKE and SKIP, notes that cover nothing). I built on theirs, so take them first or together. The merge had no conflict.
 
