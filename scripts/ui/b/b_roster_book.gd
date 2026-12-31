@@ -842,6 +842,8 @@ func _deck_and_back(o: BOperativeState) -> void:
 
 
 func _back_sticker(in_spread: bool) -> void:
+	if on_table:  # the table has one, and it does the same
+		return
 	var b: VerbSticker = BVerb.sticker("BACK", VerbSticker.Fill.WHITE, 15.0, 0.0)
 	b.name = "BackSticker"
 	b.set_meta(&"in_spread", in_spread)
