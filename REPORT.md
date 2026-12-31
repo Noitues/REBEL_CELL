@@ -1,3 +1,23 @@
+# 989654888: FINISHED (31 December) - on top of e36c57b18 (batch 30 merged in, entry below)
+
+**1. The 5.9 s: I had told you the wrong cause.** Nobody was caught in that raid. They had come for our HQ, which lost 9 of 100, and the board told it as if the HQ had **fallen**: lights out, all of it coming apart, no sticker of ours. "Holds" was only ever set in the last raid. Now an HQ that stands is shown hurt in every raid.
+
+| | until NEXT | to the first offer | together |
+|---|---|---|---|
+| that raid (seed 3, no places), played by hand again | 2.0 s (was 4.7) | 1.2 s | **3.2 s** (was 5.9) |
+
+**2. Somebody really caught,** as you ordered: the catch keeps its 0.9 s, all round it goes faster. On the recorded raid, from STAY to the first offer: **2.3 s** the first time, **1.8 s** later (was 4.0). "First time" is the campaign's first raid. The camera never goes more than twice as fast, so nothing looks cut.
+
+**3. The order in the city** blacks out the same groups as the board. Not looked at in a picture.
+
+**4. KEEP** (runend's find): the offers lie clear of the evidence bar, NEXT, the signs and whoever stands there (`films/bh12_keep.png`). If one has to make way, a thin line leads to its place.
+
+**5. The polygon without area** was still there after batch 30, in a third place: the stripes of a roadblock seen from its edge (`raid_board_wall_marks.gd`, walls' file: one guard). The new test is red on the old code.
+
+**Tests:** 17 scripts, 183 tests: 1 failed, that polygon. Mended; the scripts with it and the board run again: 57 tests, 0 failing. Full suite not run.
+
+---
+
 # e36c57b18: FINISHED (31 December) - batch 30 (3aed80c93) merged in, for batch 31
 
 Holds everything of the two entries below (left raid, PAUSE/HQ/CREW facts, the table under the pointer, the mast's free traps). Seven files had conflicts, all kept from both sides.
