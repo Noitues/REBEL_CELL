@@ -112,7 +112,7 @@ func _draw_photo(b: Button, q: Dictionary) -> void:
 	b.draw_rect(Rect2(all.position + SHADE * (2.0 if up else 1.0), all.size), Color(Palette.VINYL_EXTRUDE, 0.6))
 	b.draw_rect(all, Palette.PAPER.darkened(1.0 - light))
 	var pic := Rect2(all.position + Vector2.ONE * 4.0, Vector2(all.size.x - 8.0, all.size.y - FOOT))
-	face(b, pic, String(q["cls"]), light)
+	face(b, pic, String(q["cls"]), String(q["sign"]), light)
 	var px := UiTheme.font_px(UiTheme.LABEL)
 	b.draw_string(Palette.hand(), Vector2(all.position.x, all.end.y - 4.5), q["sign"], HORIZONTAL_ALIGNMENT_CENTER, all.size.x, px, Palette.INK)
 	if state == Is.DOWN:
@@ -134,9 +134,9 @@ func _sticker(b: Button, at: Vector2, tone: Color) -> void:
 	b.draw_circle(at, STICKER - STICKER_RIM, tone, true, -1.0, true)
 
 
-## The face of a `cls` into `pic`: the photo the city has of them. The one place that knows where faces come from.
-static func face(ci: CanvasItem, pic: Rect2, cls: String, light: float) -> void:
-	var at := PortraitBust.print_texture(CityHandPhoto.FACES.get(cls, StringName(cls)), 0) as AtlasTexture
+## The face of `sign`, a `cls`, into `pic`: the photo everybody has of them (PersonFace).
+static func face(ci: CanvasItem, pic: Rect2, cls: String, sign: String, light: float) -> void:
+	var at := PersonFace.photo(StringName(cls), sign)
 	if at == null:
 		return
 	var region := PortraitBust.square_region(at.region)
