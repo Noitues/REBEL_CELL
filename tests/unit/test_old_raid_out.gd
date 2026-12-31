@@ -95,6 +95,7 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		assert_eq(silent.size(), 0 if out else 2, "ARCHIVE, talents")
 		archive.show_section(BDossierScreen.SEC_CELL)
 		assert_eq(_words(archive).contains("ARMORY"), not out)
+		BView.free_buried()  # the pages turned away: in the game BGame does it
 
 
 func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
