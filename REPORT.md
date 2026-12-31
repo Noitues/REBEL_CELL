@@ -1,5 +1,29 @@
 # Report of group runend (newest first)
 
+## Report 12: a run lost at their HQ falls out over the lit city; the word on 16ba4eb0d; one question about a World shader
+
+**The run lost at their HQ** is on `claude/helper-runend` at **16639632a8**. Films, each with its sheet (.jpg): `films/port_core.mp4` (lost in a room of the climb), `films/port_core_last.mp4` (in the last room), `films/port_core_net.mp4` (safety net).
+
+- From a room: photo, DOWN, the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the lit city. The city takes over from there, no cut.
+- From the last room: its door opens, the Core stands behind it, and the camera falls out there.
+- Caught by the net: it stays before the window, SAFETY NET USED.
+- Taking their HQ stays the campaign's end, as before.
+- **Two faults in the running game mended on the way:** (1) in the last room's fight every refresh of the screen went into the room anew and lost the ring (`b_stage.gd`). (2) When a run at their HQ handed over to the city, the whole Core lit up for one picture (`helix_powers.gd`).
+- **Files of others I changed:** `scripts/ui/b/b_stage.gd`, `scripts/ui/rooms/helix_route_rig.gd`, `scripts/ui/rooms/helix_powers.gd`. New: `helix_windows.gd` (what opened the halls in the rig, moved out so that it goes on until the city has the picture), `end_core.gd`.
+- Not filmed: giving up at their HQ, and the last runner lost there.
+- Known, small: in port_core a tiny crossed photo shows for one picture (1/12 s) as the city takes over. Not explained yet.
+
+**Question: may World's shader get one number changed?** The Core's window is torn when the camera is close: parts of the strand stand before the opening. It is so on the way IN on the climb too, today, not only in my end. Cause: `shaders/city_view/genome_core.gdshader`, `in_room()`, clears the strand only `h.x * 0.5` before the window; with `h.x * 0.9` it is whole. Picture: `films/core_window_before_after.jpg` (left today, right with 0.9; above on the way in, below the choice). It also makes the windows on the climb larger, which was approved as it is.
+I had this change in my own tree for some renders before I remembered that World's shaders are not mine to edit. I took it out again before the commit: it was never pushed, and the three films are made with the shader as it is, so they show the torn window. Whoever owns it can put it in, or tell me to.
+
+**Checks**
+
+- **16ba4eb0d (batch 26): no test failed.** All eight batches ran, 0 failing in each; parse, smoke, import, validate clean. But batch 8 ended with exit 1: `SETTINGS LEAK test_hq_table.gd: by_mouse`. The hub 561ea7fa9 without my work does the same when that script runs alone, so it is not from this branch. It keeps the runner from saying green until somebody resets `Settings.by_mouse` there, as test_pause_page does.
+- **For batch 27, no word yet.** The full check runs on 20eb2e6a92, which has 53adc9571 in it. So far parse, smoke, import, validate clean; batch 1: 125 tests, batch 2: 176, batch 3: 207 (1 pending), 0 failing. Five batches to go.
+- 16639632a8 is that hash plus the one-line light fix. On it: parse check of the whole tree clean, test_b_run_end_at_hq 5 tests, 0 failing; test_the_climb 14, 0 failing. Before it, on the tree of 20eb2e6a92: test_b_run_end 9, test_b_stage 9, test_run_end_stage 7, test_no_bare_id_sort 2, test_suite_integrity 8, 0 failing.
+
+**Next:** the word for batch 27, then WON and LOST filmed again with the right face in the photo.
+
 ## Report 11: buying before a raid is there; the full check so far
 
 **Buying before a raid** is on `claude/helper-runend` at 53adc9571c. Film `films/port_buy.mp4`, picture `films/port_buy.jpg`.
