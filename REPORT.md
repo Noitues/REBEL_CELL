@@ -1,30 +1,38 @@
-# Acting in the raid's close shots: F, G, H, I, K
+# Raid close shots F, G, H, I, K: second round
 
-Branch `claude/helper-firstnight` at 04a72e045 (from the clock branch 3675084d, with walls c1129bfd and hub batch 20 joined).
+Branch `claude/helper-firstnight` at 0d4068160. It holds clock d4ffa6dc and the hub up to 61e6c9cd4.
 
 - `films/combos/names.jpg`: all five at the name; one still each beside it (`*_name.jpg`)
-- `films/combos/five_combos_old_new.mp4`: before | now
+- `films/combos/five_combos_old_new.mp4`: before the first round | now
 - `films/combos/five_combos_first.mp4`, `five_combos_later.mp4`: the first time, and every time after
 
-| | what happens now | name, first (before) | close shot ends (before) |
-|---|---|---|---|
-| I MUTINY | a trooper shoots at its own commander, muzzle and tracer light both, the commander rears back | 2.25 s (2.92) | 4.17 s (6.17) |
-| G BOOMERANG | they skid into the foam inside one lit line; sticker and "12" badges away until the camera leaves | 2.00 s (2.67) | 3.92 s (4.83) |
-| H BLIND PANIC | torches whirl, two collide in a shower of sparks, one shoots into the air; one loop round all | 1.83 s (2.50) | 3.58 s (4.67) |
-| F STAMPEDE | closer; bent forward and jostling; dust, litter and light burst from the corner as they break loose | 2.17 s (2.33) | 4.17 s (4.33) |
-| K MARKET DAY | the stall lights the street; push in; one last car slams in, the trooper is knocked back | 2.92 s (3.00) | 4.83 s (4.83) |
+## What was asked
+1. Symbols: those of turned machines glow now, a bright rim round lit red, inside the dimming too.
+2. BOOMERANG: one loop drawn by hand, tilted, uneven, its ends cross.
+3. The violet stickers are away during BLIND PANIC and MUTINY, and back after it.
+4. MARKET DAY: no bulb hangs before the trooper. The taxi is spun round and tipped, its bonnet stands up, glass flies. The bonnet is small in the picture (see the still).
+5. STEP: nothing done, as you said.
+6. `flash_limit.py`, share of the worst window; the limit is 25 %. All pass.
 
-## Not as asked, or open
-- F: the camera is closer, not lower. Its pitch is one number for the whole board (`low_pitch`).
-- G: the line is a closed loop round the street, not an open arc. In a raid where it would leave the picture it is kept inside.
-- H: a false-orders sticker still lies at the lower right, partly under STEP.
-- F: the roofs left and right still fill much of the picture and are dull.
-- No blind critic has scored these yet.
+| | first: light | first: red | later: light | later: red |
+|---|---|---|---|---|
+| STAMPEDE | 3.4 % | 0.1 % | 3.8 % | 0.0 % |
+| BOOMERANG | 1.2 % | 0.0 % | 1.0 % | 0.0 % |
+| BLIND PANIC | 1.4 % | 0.0 % | 1.6 % | 0.0 % |
+| MUTINY | 4.6 % | 0.5 % | 3.5 % | 0.2 % |
+| MARKET DAY | 3.6 % | 0.0 % | 0.4 % | 0.0 % |
+
+STAMPEDE keeps clock's camera from the side; bent bodies, dust and burst are in it. Times at the name and at the end are those of the first round.
+
+## Found on the way
+- With the hub joined, `test_no_spot_flashes_more_than_three_times_a_second` failed in BLIND PANIC: 4 flashes at one spot. Mended in the shot, the test is as it was: the glance before the whirl is 28 degrees instead of 65, and torches swing into the whirl instead of jumping. It is now at 3, which is the limit, not under it.
 
 ## Checks
-- Schema smoke, content validation, parse check: pass.
-- Tests selected against the hub (batch 20): 1226 tests, 1 failing, 37 pending. The failing one is `test_no_bare_id_sort`: `tools/transition_lab/world_cost.gd` uses `took.sort()`. That file is the same in the hub; it was not touched here.
-- The boomerang test was changed on purpose: it now wants sticker and badges away while the shot is on. Three tests are new.
-- `test_no_spot_flashes_more_than_three_times_a_second` passes; it counts the torches only. `flash_limit.py` was not run on these films.
-- Schema: `shot_color` in `RaidBoardLookData`. No row of docs/CURRENT.md changes.
+- Parse check, schema smoke, content validation: pass.
+- Tests selected against the hub, on 98bb14d33: 96 scripts, all ran, 2 with a failure. One was the flash test above. After mending it: voice, above, walls, no_bare_id_sort and suite_integrity, 78 tests, 0 failing. The other 91 scripts were not run again after that change.
+- Still failing, not from here: `test_art1_material_kit`. The hub's `shaders/kit/lock_drain.gdshader` is not in the kit register and does not include rc_common.
+- One of two shards was killed for memory (8.4 GB) at `test_city_lint_sweep`; its 48 scripts then ran one by one.
 
+## For joining
+- helper-raid-hold 3f5423b11 conflicts with this branch in `raid_board_view.gd`, `raid_car.gdshader` and `test_raid_above.gd`. Not resolved here.
+- No row of docs/CURRENT.md has to change. No blind critic has scored this round.
