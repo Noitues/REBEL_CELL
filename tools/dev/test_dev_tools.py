@@ -66,20 +66,10 @@ class LogSum(unittest.TestCase):
 
 
 class MergeDrivers(unittest.TestCase):
-    def test_csv_and_manifest(self):
+    def test_manifest(self):
         md = ROOT / "tools" / "git" / "merge_drivers.py"
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)
-            (p / "b.csv").write_text("keys,en\na,A\nb,B\nc,C\n", encoding="utf-8")
-            (p / "o.csv").write_text("keys,en\na,A1\nb,B\nc,C\nd,D\n", encoding="utf-8")
-            (p / "t.csv").write_text("keys,en\na,A\nc,C2\ne,E\n", encoding="utf-8")
-            r = run([md, "csvkeys", p / "b.csv", p / "o.csv", p / "t.csv", p / "x.csv"])
-            self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual((p / "o.csv").read_text(encoding="utf-8"), "keys,en\na,A1\nc,C2\nd,D\ne,E\n")
-            (p / "t2.csv").write_text("keys,en\na,A9\nb,B\nc,C\n", encoding="utf-8")
-            (p / "o2.csv").write_text("keys,en\na,A1\nb,B\nc,C\n", encoding="utf-8")
-            r = run([md, "csvkeys", p / "b.csv", p / "o2.csv", p / "t2.csv", str(p / "y.csv")])
-            self.assertEqual(r.returncode, 1)  # same key edited on both sides
             base = {"about": "x", "scripts": {"s1": {"seconds": 3, "tier": "fast"}, "s2": {"seconds": 1, "tier": "fast"}}}
             ours = {"about": "x", "scripts": {"s1": {"seconds": 4, "tier": "fast"}, "s2": {"seconds": 1, "tier": "fast"},
                                               "s3": {"seconds": 2, "tier": "fast"}}}
@@ -94,7 +84,7 @@ class MergeDrivers(unittest.TestCase):
 
     def test_real_files_round_trip(self):
         md = ROOT / "tools" / "git" / "merge_drivers.py"
-        for sub, rel in (("csvkeys", "assets/text/strings.csv"), ("manifest", "tests/test_manifest.json")):
+        for sub, rel in (("manifest", "tests/test_manifest.json"),):
             src = ROOT / rel
             with tempfile.TemporaryDirectory() as d:
                 copies = []

@@ -105,8 +105,6 @@ func _press(m: String) -> bool:
 			ob.pressed.emit()
 		v = game.view
 	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
-	if v is BOfferView:
-		(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its UPGRADE / REMOVE / TRANSFORM
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
 		if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
@@ -218,6 +216,7 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 	game.view.call("start_campaign", SEED)
 	assert_true(game.gs.c.city_mode, "the title starts a city-mode campaign")
 	assert_not_null(game.gs.city, "with its city map")
+	game.gs.old_raid_out = false  # a campaign of the old raid, as this test plays it: with weapons, merges and their armory
 	var steps: int = 0
 	while steps < MAX_STEPS and game.gs.c.screen != BCampaignState.SCREEN_END and not _covered():
 		steps += 1

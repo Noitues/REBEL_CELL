@@ -47,7 +47,7 @@ func test_it_is_one_body_over_its_street() -> void:
 func test_fire_tells_each_knot_when_it_comes() -> void:
 	var foam := _foam(_street())
 	var end := Vector2(11 * LOOK.foam_step, 0.0)
-	foam.burn(end, func(far: float) -> float: return far * 0.01, func(far: float) -> float: return far * 0.02)
+	foam.burn(end, func(far: float) -> float: return far * 0.02)
 	var arrays := foam._body.mesh.surface_get_arrays(0)
 	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var when: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]

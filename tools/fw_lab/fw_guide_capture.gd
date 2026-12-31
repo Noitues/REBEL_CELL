@@ -37,6 +37,9 @@ func _ready() -> void:
 	await _shot(dir, "step4")
 	ctl.send_it()
 	await _shot(dir, "free_play")
+	ctl.pick(s.hand.find("RANGE"))
+	await _shot(dir, "free_play_range")
+	ctl.pick(-1)
 	print("fw_guide_capture: gi ", s.gi, " turn ", s.turn, " outcome ", ctl.outcome(), " line ", _screen.guide.line)
 	get_tree().quit(0)
 

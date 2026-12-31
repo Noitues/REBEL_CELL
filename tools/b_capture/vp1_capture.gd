@@ -194,8 +194,8 @@ func _run() -> void:
 	var rk: RaidContent = gk.RK
 	# 1 fight "Active from talents": before / after
 	var rows: Array = TalentWheel2.fight_list({"wheel": wide, "holster": ""})
-	var old1: Array = [_old_label(tr("ACTIVE FROM TALENTS"), Palette.CELL_ACID)]
-	var new1: Array = [_old_label(tr("ACTIVE FROM TALENTS"), Palette.CELL_ACID)]
+	var old1: Array = [_old_label("ACTIVE FROM TALENTS", Palette.CELL_ACID)]
+	var new1: Array = [_old_label("ACTIVE FROM TALENTS", Palette.CELL_ACID)]
 	for r in rows:
 		old1.append(_old_label("%s: %s" % [TalentW2Text.name_of(String(r["id"])), TalentW2Text.netrun(String(r["id"]))], Palette.TEXT_HI))
 		new1.append(BIconRow.of_talent(String(r["id"]), rk, false, Palette.TEXT_HI, TEXT_PX))
@@ -205,7 +205,7 @@ func _run() -> void:
 	var gf: BCampaignSession = _reach(func(d: BJumpDriver) -> bool: return d.is_state(BJumpDriver.NETRUN_BOSS), BJumpDriver.NETRUN_BOSS, true)
 	if gf != null:
 		var s: TakeoverState = gf.ss.fs.s
-		var old3: Array = [_old_label(tr("BENCH ASSISTS"), Palette.CELL_ACID)]
+		var old3: Array = [_old_label("BENCH ASSISTS", Palette.CELL_ACID)]
 		for r in BFightAssistPanel.data(s):
 			old3.append(_old_label("%s  %s  %d/%d" % [String(r["cs"]).to_upper(), String(r["cls"]), int(r["left"]), int(r["uses"])], Palette.TEXT_HI))
 			old3.append(_old_label(String(r["line"]), Palette.TEXT_LO))

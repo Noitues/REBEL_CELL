@@ -14,7 +14,7 @@ static func label(site: SiteData, home_site_id: StringName = &"") -> String:
 		return CityMapOverlay.kind_word(CityMapOverlay.KIND_HOME)
 	match site.objective:
 		RC.SiteObjective.CENTRAL_SERVER:
-			return TextDb.t(site, "display_name")
+			return ContentText.t(site, "display_name")
 		RC.SiteObjective.EXPLOIT:
 			return CityMapOverlay.kind_word(CityMapOverlay.KIND_EXPLOIT)
 		RC.SiteObjective.HEAT_REDUCTION:
@@ -39,14 +39,14 @@ static func tiered(site: SiteData, home_site_id: StringName = &"") -> String:
 ## W0 GRIDCARD: the word for the Site's objective, which the reward header, the combat address line
 ## and the Site card's title say instead of the type: "Exploit", "Heat sink", "Site" (no objective),
 ## HOME SERVER for the home Site, the translated name for the Central Server Site.
-const HEAT_SINK_WORD := "Heat sink" # TR
+const HEAT_SINK_WORD := "Heat sink"
 
 
 static func objective_word(site: SiteData, home_site_id: StringName = &"") -> String:
 	if site == null:
 		return ""
 	if site.objective == RC.SiteObjective.HEAT_REDUCTION and not (home_site_id != &"" and site.id == home_site_id):
-		return CityMapOverlay.tr_word(HEAT_SINK_WORD)
+		return String(HEAT_SINK_WORD)
 	return label(site, home_site_id)
 
 

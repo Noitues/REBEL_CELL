@@ -26,6 +26,8 @@ var r0: float = 146.0
 var r1: float = 372.0
 ## Wheel positions (0 = top needle, clockwise) to outline, and the one under the mouse (-1 = none).
 var legal_pos: Array[int] = []
+## Those of them where the picked card would change nothing.
+var idle_pos: Array[int] = []
 var hover_pos: int = -1
 var energy: int = 0
 var energy_max: int = 0
@@ -109,11 +111,11 @@ func _draw_boss_marks(wv: Dictionary) -> void:
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], corp, OUTLINE_BOSS_PX, DASH_PX)
 	for p: int in charge.keys():
-		_tag(font, _mid(p, 0.88), TextDb.mark("CHARGE %d") % int(charge[p]), ink, you_colour(wv))
+		_tag(font, _mid(p, 0.88), "CHARGE %d" % int(charge[p]), ink, you_colour(wv))
 	for b: int in bars:
 		_draw_barrier(b, md["barrier"], ink)
 	for p: int in sealed.keys():
-		_draw_seal_tag(_mid(p, 0.5), TextDb.mark("SEALED %d") % int(sealed[p]), md["sealed"]["tag"])
+		_draw_seal_tag(_mid(p, 0.5), "SEALED %d" % int(sealed[p]), md["sealed"]["tag"])
 
 
 ## One barrier: a dark underlay (so the wheel's art under it does not show), the cyan rule tiled along the boundary, and the tag kept upright beyond the rim.
@@ -137,7 +139,7 @@ func _draw_barrier(b: int, d: Dictionary, ink: Color) -> void:
 	var tt: Texture2D = FwNf44.tex(MARKS, "barrier_tag")
 	_draw_tag_art(tt, tg["nine_slice_margin"], at, size)
 	var t: Dictionary = tg["text"]
-	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), TextDb.mark("BARRIER"), t, FwNf44.colour(t["colour"]))
+	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), "BARRIER", t, FwNf44.colour(t["colour"]))
 
 
 func _draw_seal_tag(at: Vector2, word: String, tg: Dictionary) -> void:
@@ -184,6 +186,12 @@ func _mark_text(at: Vector2, size_kit: Vector2, x_kit: float, word: String, t: D
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## A wedge the card may go on but would change nothing is as dark as those it cannot go on; only its outline says that it may.
+func _draw_idle(wv: Dictionary) -> void:
+	for p in idle_pos:
+		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
+
+
 func you_colour(wv: Dictionary) -> Color:
 	return Color(String(wv["you"]))
 
@@ -211,6 +219,7 @@ func _draw() -> void:
 	if hover_pos >= 0:
 		draw_colored_polygon(sector(hover_pos), Color(FwKit.WHITE, HOVER_ALPHA))
 	_draw_boss_marks(wv)
+	_draw_idle(wv)
 	for p in 12 if not legal_pos.is_empty() else 0:
 		if p not in legal_pos:
 			draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))

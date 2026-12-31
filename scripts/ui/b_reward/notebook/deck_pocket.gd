@@ -176,13 +176,13 @@ func _draw() -> void:
 	# the count, written on the pocket
 	var f: Font = Palette.hand()
 	var y: float = top + h * HEAD_ROW
-	var head: String = TranslationServer.translate("DECK")
+	var head: String = "DECK"
 	draw_string(f, Vector2(TEXT_INSET.x, y), head, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_head_px, L.pen)
 	NotebookInk.underline(self, TEXT_INSET.x - 1.0, TEXT_INSET.x + f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_head_px).x + 3.0,
 		y + L.mark_px * 2.5, L.pen, L.mark_px, 6, L)
 	var y2: float = top + h * SUM_ROW
 	if to_n != from_n and provisional:
-		var pencil_sum: String = TranslationServer.translate("%d + %d ?") % [from_n, to_n - from_n]
+		var pencil_sum: String = "%d + %d ?" % [from_n, to_n - from_n]
 		draw_string(f, Vector2(TEXT_INSET.x, y2), pencil_sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px, Color(L.pen, PENCIL_ALPHA))
 	elif to_n != from_n:
 		var sum: String = "%d + %d = " % [from_n, to_n - from_n]
@@ -190,5 +190,5 @@ func _draw() -> void:
 		var sx: float = TEXT_INSET.x + f.get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px).x
 		draw_string(f, Vector2(sx, y2 + 2.0), str(to_n), HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_total_px, L.pen)
 	else:
-		draw_string(f, Vector2(TEXT_INSET.x, y2), TranslationServer.translate("%d payloads") % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		draw_string(f, Vector2(TEXT_INSET.x, y2), "%d stickers" % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			L.pocket_sum_px, L.pen)

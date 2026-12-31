@@ -169,6 +169,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_all(&"fire_color", look.fire)
 	_all(&"quarter_map", CityQuarters.build().texture())  # the same quarters as the city view's
 	_all(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
+	_all(&"hue_map", CityHues.picture((load(CityViewLookData.CONFIG_PATH) as CityViewLookData).our_hues, CityViewGround.MOST))  # and the same hues of ours
+	_all(&"hue_at", CityHues.at(look.metre))
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"hatch", look.border_dmz)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
@@ -803,7 +805,8 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
-	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
+	_all(&"dark_block", look.number(&"DARK_BLOCK") * look.metre)
+	_all(&"dark_runs", float((f.get("dark", []) as Array).any(func(z: Dictionary) -> bool: return props.dark_told.has(int(z["at"])) and props.dark_front(int(z["at"])) < reach_of(z))))
 	_all(&"fire_spots", _glow(f.get("fires", [])))
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
@@ -864,7 +867,9 @@ func _spots(list: Array) -> PackedVector4Array:
 	for z: Dictionary in list:
 		var at := model.corners[int(z["at"])]
 		var r := minf(reach_of(z), props.dark_front(int(z["at"])))
-		if out.size() < SPOTS:
+		if out.size() < SPOTS and near() < 0.3:  # on the map whole blocks go
+			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 2.0))
+		elif out.size() < SPOTS:
 			out.append(Vector4(at.x * look.metre, at.y * look.metre, maxf(r * look.metre, 0.01), 1.0 if r >= reach_of(z) or props.dark_told.has(int(z["at"])) or fmod(r, look.dark_blink) < look.dark_blink * 0.6 else 0.35))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)

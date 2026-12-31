@@ -45,6 +45,7 @@ const SPARK := 1.0
 ## Hard streaks in three flat tones: hardly any of it blooms.
 const SPARK_LIGHT: Array[float] = [1.15, 0.8, 0.45]
 
+static var _meshes: Dictionary[PackedScene, Mesh] = {}  # `mesh_of`
 var look: RaidBoardLookData
 ## What things are of their size on the map: smaller down in the street.
 var bulk := 1.0
@@ -70,10 +71,11 @@ func clear() -> void:
 
 ## The mesh of a model that is one piece.
 static func mesh_of(scene: PackedScene) -> Mesh:
-	var root := scene.instantiate()
-	var mesh := (root.get_child(0) as MeshInstance3D).mesh
-	root.free()
-	return mesh
+	if not _meshes.has(scene):
+		var root := scene.instantiate()
+		_meshes[scene] = (root.get_child(0) as MeshInstance3D).mesh
+		root.free()
+	return _meshes[scene]
 
 
 ## Dust rolls out from world point `at`; `share` = how much of a container's.

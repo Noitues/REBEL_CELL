@@ -47,6 +47,7 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 		p_playable: bool, tex: Texture2D) -> void:
 	index = p_index
 	card_id = p_id
+	ArchiveLookup.tag(self, ArchiveLookup.STICKERS, p_id)  # a right click looks it up
 	display_name = p_name
 	cost = p_cost
 	kind = p_kind

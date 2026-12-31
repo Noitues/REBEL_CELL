@@ -84,7 +84,7 @@ func _frame(d: Array) -> void:
 	var took := 0.0
 	for k in range(i, i + n, 5):
 		took += float(d[k + 2])
-	if took > _most:
+	if took > _most and _pictures > 1:  # the first one after `--native` came on has times that are none
 		_most = took
 		_longest = d.slice(i, i + n)
 		_longest_no = _pictures

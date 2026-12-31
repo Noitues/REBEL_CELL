@@ -10,8 +10,8 @@ extends Control
 ## plays (the end state is the raid page). MotionSkip: `complete_motion` ends it. View only.
 
 const MOTION := &"raid_incoming"
-## The word (a key, translated once where drawn).
-const WORD := "INCOMING" # TR
+## The word.
+const WORD := "INCOMING"
 ## Share of the run the plate takes to fade in (and out at the end).
 const EDGE_SHARE := 0.25
 ## The plate's height as a share of the word's, its ink's alpha, the word's keyline (px at
@@ -73,9 +73,9 @@ static func envelope(u: float) -> float:
 	return clampf(minf(u, 1.0 - u) / EDGE_SHARE, 0.0, 1.0)
 
 
-## The word as drawn (translated).
+## The word as drawn.
 static func word() -> String:
-	return TranslationServer.translate(WORD)
+	return String(WORD)
 
 
 ## The plate's rect (local px) for lettering `px`.

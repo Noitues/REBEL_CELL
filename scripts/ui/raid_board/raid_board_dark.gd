@@ -4,6 +4,7 @@ extends RaidBoardPart
 ## moment there are only their symbols; then their torches click on, one after another, and one of them feels its way a step. From close it is about
 ## one of them (`subject`): the power box blows before its face, and later its torch swings into our eyes. Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
+const STROKES := 9
 const DARK := "DARK"
 ## Who has a face, an arm to hold before it and a torch in its hand.
 const FACED := "TROOPER"
@@ -15,6 +16,9 @@ const EDGE := 1.3
 const FLICKS := 1.5
 const SPARKS := 16
 
+var _clock := 0.0
+var _line: Array = []  # on the map: whom it gets, until they stand
+var _pair := {}  # on the map: who walks into whom
 var _t := INF  # seconds since the trap was sprung; INF: all of it has happened
 var _corner := -1
 var _far := 0.0  # metres the dark runs until it is over the units
@@ -39,6 +43,8 @@ func _rest() -> void:
 	_t = INF
 	_torches.clear()
 	_feels = -1
+	_pair = {}
+	_line = []
 	if _corner >= 0:
 		_box(0.0)
 		view.stage.props.dark_done(_corner)
@@ -181,6 +187,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			var there := _takes * clampf(on.distance_to(view.model.corners[_corner]) * EDGE / maxf(_far, 1.0), 1.0 / _n(&"DARK_STEPS"), 1.0) if not view.at_event() else _takes
 			view.marks.hits.meet(line[i], there, view.marks.spots().get(line[i], on))
 			_torches[line[i]] = _takes + _n(&"BLACK") + minf(_n(&"TORCH_APART"), _n(&"TORCH_ALL") / line.size()) * i
+		_line = [] if view.at_event() else line
 		_tell()
 		if view.at_event():
 			_lamps = RaidBoardTorches.new(view.look)
@@ -199,7 +206,90 @@ func run(t: float) -> float:
 	var steps := _n(&"DARK_STEPS")
 	if t < _takes:
 		return _far * floorf(t / _takes * steps) / steps
-	return minf(_whole, _far + (_whole - _far) * (t - _takes) / _n(&"DARK_ON"))
+	return minf(_whole, _far + (_whole - _far) * (t - _takes) / _n(&"DARK_ON" if view.at_event() else &"DARK_ON_MAP"))
+
+
+## The torch of a sign at `at` (px) of the map, along `way` (px): two hard steps of light on the street before it.
+static func cone(on: Control, at: Vector2, way: Vector2, look: RaidBoardLookData) -> void:
+	for q: Array in [[1.0, look.number(&"SIGN_WIDE"), 0.32], [0.72, look.number(&"SIGN_WIDE") * 0.55, 0.6]]:
+		var fan := PackedVector2Array([at])
+		for i in 7:
+			fan.append(at + way.rotated(float(q[1]) * (i / 3.0 - 1.0)) * float(q[0]))
+		on.draw_colored_polygon(fan, Color(Palette.STICKER_DIE_CUT, q[2]))
+
+
+## On the map: whoever stands in the dark has a torch and looks about with it. As the lights go it stops, its torch flickers on, it sways, and one of
+## them walks into another.
+func symbol(u: Dictionary) -> Dictionary:
+	if not u["dark"] or int(u["corner"]) < 0 or view.at_event() or view.stage.near() > 0.5:
+		return {}
+	var id := int(u["id"])
+	var k := view.marks.k()
+	var since := INF if _t == INF else (_t - float(_torches[id]) if _torches.has(id) else (INF if _t > _takes else -1.0))
+	if since < 0.0 or since < _n(&"TORCH_ON") and fmod(since / _n(&"TORCH_ON") * FLICKS, 1.0) > 0.5:
+		return {}
+	var out := {"torch": _sign_way(u) * _n(&"SIGN_TORCH") * k}
+	if not Settings.reduce_motion:
+		out["torch"] = (out["torch"] as Vector2).rotated(_n(&"SIGN_SWEEP") * sin(_clock * TAU / _n(&"SIGN_SWEEPS") + id * 2.1))
+	if since < INF:
+		out["by"] = _strays(id)
+	return out
+
+
+## The way (px, 1 long) unit `u` would go on by on the map.
+func _sign_way(u: Dictionary) -> Vector2:
+	var at := view.stage.pixel(view.model.corners[int(u["corner"])])
+	var ahead_at := view.model.corners[int(u["next"])] if int(u["next"]) >= 0 else view.model.corners[int(u["corner"])]
+	var way := view.stage.pixel(ahead_at) - at
+	return way.normalized() if way.length() > 1.0 else Vector2.DOWN
+
+
+## How far (px) the sign of unit `id` is off its place while they grope.
+func _strays(id: int) -> Vector2:
+	var k := view.marks.k()
+	var t := _t - _takes - _n(&"BLACK") - _n(&"STRAY_AFTER")
+	var on := clampf(t / _n(&"STRAY_TAKES"), 0.0, 1.0)
+	var after := t - _n(&"STRAY_TAKES")
+	if _pair.is_empty() or not (id in _pair["who"] or id in _pair["whom"]):
+		return Vector2.ZERO if t < 0.0 else Vector2(sin(t * 7.0 + id), 0.4 * sin(t * 9.0 + id)) * _n(&"STRAY_SWAY") * k * maxf(0.0, 1.0 - t / _n(&"STRAY_ALL"))
+	var way: Vector2 = _pair["way"]
+	var back := exp(-maxf(after, 0.0) * 5.0)
+	if id in _pair["who"]:
+		return way * float(_pair["far"]) * (on * on if after < 0.0 else back * cos(after * 9.0))
+	return Vector2.ZERO if after < 0.0 else way * _n(&"STRAY_KNOCK") * k * back * sin(minf(after * 14.0, PI))
+
+
+## Of those the dark gets, the two signs that stand nearest to each other: one walks into the other. {who, whom: the units of each, way (1 long), far
+## (px) until they touch}. Empty: none is near enough.
+func _choose_pair(ids: Array, now: Dictionary) -> Dictionary:
+	var at := {}
+	for id: int in ids:
+		var slot := view.marks.heaps.slot(id, 1.0)
+		at[id] = view.marks.heaps.at(int(RaidBoardRams.unit_of(now, id)["corner"])) + Vector2(slot.x, slot.y)
+	var room := view.look.unit_px * 1.7 * view.marks.k()
+	var best := {}
+	var least := _n(&"STRAY_REACH") * view.marks.k()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			var way: Vector2 = at[ids[j]] - at[ids[i]]
+			if way.length() > room * 0.5 and way.length() < least:
+				least = way.length()
+				best = {"who": ids.filter(func(id: int) -> bool: return (at[id] as Vector2).distance_to(at[ids[i]]) < 4.0), "whom": ids.filter(func(id: int) -> bool: return (at[id] as Vector2).distance_to(at[ids[j]]) < 4.0),
+					"way": way.normalized(), "far": maxf(way.length() - room, room * 0.3), "at": (at[ids[i]] as Vector2) + way.normalized() * (maxf(way.length() - room, room * 0.3) + room * 0.5)}
+	return best
+
+
+## Where one has just walked into another: a burst of short strokes.
+func draws(layer: StringName, on: Control) -> void:
+	if layer != &"symbols" or _t == INF or _pair.is_empty() or view.at_event() or Settings.reduce_motion:
+		return
+	var t := (_t - _takes - _n(&"BLACK") - _n(&"STRAY_AFTER") - _n(&"STRAY_TAKES")) / _n(&"STRAY_BURST")
+	if t < 0.0 or t > 1.0:
+		return
+	var k := view.marks.k()
+	for i in STROKES:
+		var way := Vector2.UP.rotated(TAU * (i + 0.3 * (i % 2)) / STROKES)
+		on.draw_line(_pair["at"] + way * lerpf(8.0, 26.0, t) * k, _pair["at"] + way * lerpf(22.0, 32.0, t) * k, Palette.STICKER_DIE_CUT, 4.0 * k * (1.0 - t * 0.6), true)
 
 
 func _tell() -> void:
@@ -211,9 +301,13 @@ func facts() -> Dictionary:
 
 
 func advance(delta: float) -> void:
+	_clock += delta
 	if _t == INF:
 		return
 	_t += delta
+	if not _line.is_empty() and _t > _takes:  # by now they stand where they will stand
+		_pair = _choose_pair(_line, view.marks.frame())
+		_line = []
 	_tell()
 	_box(1.0 - smoothstep(0.0, _n(&"BOX_WHITE"), _t))
 	_spits()

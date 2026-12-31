@@ -21,7 +21,7 @@ const AT_THEM_START := -1.48
 ## Metres: how far a street may be from its site, how long the run is, half the width of their HQ's plinth and what is kept free round it.
 const AWAY := 260.0
 const RUN := 420.0
-const PLINTH := 118.0
+const PLINTH := 165.0
 const METRE := 0.1
 const STEPS := 8.0
 const GOOD := 12.0

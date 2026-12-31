@@ -19,7 +19,10 @@ func _begin(_wheel: Dictionary) -> void:
 
 
 func _state(at: float) -> Dictionary:
-	return LockTake.won(_take, at)
+	var out := LockTake.won(_take, at)
+	if float(out["open"]) > 0.0 and lock.on_glass:
+		lock.on_glass = false  # from here on it is on the door: what stands before the wall stands before it
+	return out
 
 
 func _seconds() -> float:

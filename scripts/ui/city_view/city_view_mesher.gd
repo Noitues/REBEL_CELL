@@ -29,10 +29,19 @@ const TILE := 1000.0
 ## From this height on (metres) a mass is a tower on a foot.
 const TOWER := 95.0
 const TALLEST := 210.0
-## Of the places high enough for a tower, how many get one: a skyline needs low roofs round it.
-const TOWERS := 0.16
+## The high houses keep together: round each of these places (metres), over so many metres. Of the spots high enough for a tower so many get one there,
+## and so many elsewhere; a house elsewhere is at most so high. A skyline needs low roofs round it.
+const SKYLINES: Array[Vector2] = [Vector2(297, -3300), Vector2(640, -1150), Vector2(-1650, -1450), Vector2(3000, 2050)]
+const SKYLINE := 640.0
+const TOWERS := Vector2(0.5, 0.03)
+const LOW := 38.0
+## In the heart of every quarter (CityQuarters) stands a small group of higher ones, so high (metres), each quarter its own; near the Core less.
+const HEARTS := Vector2(58, 132)
+const CORE_CLEAR := Vector2(520, 62)
 
 var metre := 0.1
+## The pieces without a house in blocks that have some elsewhere: yards and squares (metres; CityYards).
+var bare: Array[PackedVector2Array] = []
 var _v := PackedVector3Array()
 var _n := PackedVector3Array()
 var _uv := PackedVector2Array()
@@ -111,7 +120,8 @@ func _build(city: RaidBoardCity, map: CityBlockMap, guides: CityGuides) -> void:
 		for poly in lots:
 			for piece in _cut(poly, b * 37 + n, 0):
 				n += 1
-				_mass(piece, houses, b * 53 + n)
+				if not _mass(piece, houses, b * 53 + n):
+					bare.append(piece)
 
 
 ## Polygon `poly` in pieces, cut across its long side again and again.
@@ -151,8 +161,8 @@ func _cut(poly: PackedVector2Array, salt: int, deep: int) -> Array[PackedVector2
 	return out
 
 
-## One mass on `piece`, as high as the houses that stand there.
-func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> void:
+## One mass on `piece`, as high as the houses that stand there; false: none do.
+func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> bool:
 	var found: Array[float] = []
 	var box := PencilShapes.bounds(piece)
 	var from := Vector2i((box.position / CELL).floor())
@@ -163,11 +173,20 @@ func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> void:
 				if Geometry2D.is_point_in_polygon(h[0], piece):
 					found.append(h[1])
 	if found.is_empty():
-		return  # a yard, a square
+		return false  # a yard, a square
 	IdSort.sort_ids(found)
 	var tall := found[int(found.size() * 0.8)] / 60.0
 	var up := 12.0 + 24.0 * tall * lerpf(0.45, 1.5, RaidBoardEffects.luck(n + 9))
-	if tall > 1.25 and RaidBoardEffects.luck(n + 41) < TOWERS:
+	var crowd := 0.0
+	for p in SKYLINES:
+		crowd = maxf(crowd, 1.0 - box.get_center().distance_to(p) / SKYLINE)
+	up = minf(up, LOW if crowd <= 0.0 else TOWER - 1.0)
+	var heart := CityQuarters.build().heart(box.get_center())
+	if heart.x > 0.0:
+		up = maxf(up, lerpf(HEARTS.x, HEARTS.y, heart.y * heart.y) * lerpf(0.55, 1.0, heart.x) * lerpf(0.6, 1.15, RaidBoardEffects.luck(n + 9)))
+		if box.get_center().distance_to(GenomeCore.SITE) < CORE_CLEAR.x:
+			up = minf(up, CORE_CLEAR.y)
+	if tall > 1.25 and RaidBoardEffects.luck(n + 41) < (TOWERS.x if crowd > 0.0 else TOWERS.y):
 		up = minf(TALLEST, 80.0 * tall * lerpf(0.9, 1.4, RaidBoardEffects.luck(n + 9)))
 	for poly in Geometry2D.offset_polygon(_turned(piece), -GAP, Geometry2D.JOIN_MITER):
 		if absf(_area(poly)) < SCRAP * 0.6:
@@ -183,6 +202,7 @@ func _mass(piece: PackedVector2Array, houses: Dictionary, n: int) -> void:
 		var slim := _set_back(poly, foot, up, 0.2)
 		if slim.size() > 2 and up > 140.0:
 			_set_back(slim, up, up + 26.0, 0.22)
+	return true
 
 
 ## A corporation's great block: steps, each smaller.
@@ -340,7 +360,9 @@ func _mesh() -> ArrayMesh:
 	a[Mesh.ARRAY_CUSTOM1] = _c1
 	var kind := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	var flags := (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+	CityShelf.remember(mesh, a, flags)
 	return mesh
 
 

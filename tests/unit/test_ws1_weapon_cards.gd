@@ -66,7 +66,7 @@ func _card(id: String, price: int, need: int, selected: bool = false) -> FwWeapo
 	var res: Resource = (_k.weapons.get(id) as Resource) if _k.weapons.has(id) else (_k.devices.get(id) as Resource)
 	var c := FwWeaponCard.new()
 	add_child_autofree(c)
-	c.setup(id, res, _k.cfg, TextDb.t(res, "display_name"), price, need, selected, TextDb.t(res, "text"))
+	c.setup(id, res, _k.cfg, ContentText.t(res, "display_name"), price, need, selected, ContentText.t(res, "text"))
 	return c
 
 
@@ -74,7 +74,7 @@ func test_the_price_shown_is_the_price_given() -> void:
 	for price in [1, 3, 12, 40]:
 		var c: FwWeaponCard = _card("TESLA", price, 0)
 		assert_eq(c.shown()["price"], price)
-		assert_eq(c.shown()["price_text"], TranslationServer.translate("$%d") % price, "the tag reads the market price")
+		assert_eq(c.shown()["price_text"], "$%d" % price, "the tag reads the market price")
 
 
 func test_cant_afford_state_iff_a_shortfall() -> void:
@@ -83,7 +83,7 @@ func test_cant_afford_state_iff_a_shortfall() -> void:
 	assert_eq(ok.shown()["need_text"], "")
 	var poor: FwWeaponCard = _card("SHOTGUN", 5, 5)
 	assert_true(poor.shown()["poor"])
-	assert_eq(poor.shown()["need_text"], (TranslationServer.translate("Need %d Credits") % 5).to_upper(), "NEED n CREDITS")
+	assert_eq(poor.shown()["need_text"], ("Need %d Credits" % 5).to_upper(), "NEED n CREDITS")
 
 
 func test_hover_and_selected_lift_the_card() -> void:
@@ -122,7 +122,7 @@ func test_no_word_on_a_face_is_cut() -> void:
 			if not FwWeaponCardModel.has_art(pid):
 				continue
 			var res: Resource = table[pid]
-			var name_up: String = TextDb.t(res, "display_name").to_upper()
+			var name_up: String = ContentText.t(res, "display_name").to_upper()
 			assert_ne(name_up, "", "%s has a name" % pid)
 			assert_false(name_up.contains("..."), "%s: no ellipsis" % pid)
 			var px: float = float(P["banner"]["font_px"])
@@ -136,7 +136,7 @@ func test_no_word_on_a_face_is_cut() -> void:
 			assert_ne(FwWeaponCardModel.family_word(fam), "", "%s: chip word" % pid)
 			seen += 1
 	assert_gt(seen, 40)
-	var strip: float = anton.get_string_size((TranslationServer.translate("Need %d Credits") % 12).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1,
+	var strip: float = anton.get_string_size(("Need %d Credits" % 12).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1,
 		int(round(float(P["poor"]["font_px"]) * ss))).x / ss
 	assert_lt(strip + float(P["poor"]["strip_pad"]), 178.0, "NEED 12 CREDITS fits across the card")
 	assert_gt(tag_w, 0.0)
@@ -209,7 +209,7 @@ func test_every_kind_has_a_strip_anchor_and_it_clears_the_face_on_every_card() -
 		var K: Dictionary = (kj["kinds"] as Dictionary)[String(e["kind"])]
 		assert_true(K.has("strip") and (K["strip"] as Array).size() == 3, "%s: kind %s has a strip anchor [x, y, angle]" % [id, e["kind"]])
 		var st: Array = K["strip"]
-		var need_up: String = (TranslationServer.translate("Need %d Credits") % int(e["price"])).to_upper()
+		var need_up: String = ("Need %d Credits" % int(e["price"])).to_upper()
 		var sw: float = anton.get_string_size(need_up, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(float(P["poor"]["font_px"]) * ss))).x / ss + float(P["poor"]["strip_pad"])
 		var strip: Dictionary = _obb(Vector2(float(st[0]), float(st[1])), Vector2(sw, float(P["poor"]["strip_h"])) * 0.5, float(st[2]))
 		# the big number: the ink box round the anchor (cap height = 2 * ink_mid_em)
@@ -228,7 +228,7 @@ func test_every_kind_has_a_strip_anchor_and_it_clears_the_face_on_every_card() -
 			assert_false(_obb_hits_disc(strip, Vector2(px, py), float(BN["picto_r"]) + float(BN["disc_w"])), "%s: the strip clears the number picto" % id)
 		var g: Array = K["glyph"]
 		assert_false(_obb_hits_disc(strip, Vector2(float(g[0]), float(g[1])), float(g[2]) + float(GL["disc_extra"]) + float(GL["disc_w"])), "%s: the strip clears the glyph" % id)
-		var title: String = TextDb.t(res, "display_name").to_upper()
+		var title: String = ContentText.t(res, "display_name").to_upper()
 		var bpx: float = float(B["font_px"])
 		var bw: float = anton.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(bpx * ss))).x / ss
 		if bw > float(B["max_w"]):

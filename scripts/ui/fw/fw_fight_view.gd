@@ -167,8 +167,8 @@ func _build_panels() -> void:
 	_who = _plate_text("OperativeTitle", frame, op.get("title", {}))
 	show_name("")
 	_plate_text("Integrity", frame, op.get("value", {}))
-	_plate_text("FreeLosses", frame, op.get("free", {})).text = TextDb.mark("FREE LOSSES")
-	_plate_text("HandTitle", frame, en.get("hand", {})).text = TextDb.mark("HAND")
+	_plate_text("FreeLosses", frame, op.get("free", {})).text = "FREE LOSSES"
+	_plate_text("HandTitle", frame, en.get("hand", {})).text = "HAND"
 	_plate_text("Energy", frame, en.get("label", {}))
 	overlay.heart_at = FwFightUi.vec(op.get("heart", {}).get("at", [102, 952]))
 	overlay.shields_at = FwFightUi.vec(op.get("shield", {}).get("at", [236, 960]))
@@ -189,7 +189,7 @@ func _build_panels() -> void:
 	reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	send_button = FwSendSticker.new()
 	send_button.name = "SendIt"
-	send_button.text = TextDb.mark("SEND IT")
+	send_button.text = "SEND IT"
 	send_button.position = SEND_RECT.position
 	send_button.size = SEND_RECT.size
 	send_button.pressed.connect(func() -> void: send_it_pressed.emit())
@@ -201,7 +201,7 @@ func _build_panels() -> void:
 	var endv := VBoxContainer.new()
 	endv.alignment = BoxContainer.ALIGNMENT_CENTER
 	end_panel.add_child(endv)
-	var again := VerbSticker.new(TextDb.mark("NEW FIGHT"), VerbSticker.Fill.PINK, END_LETTERS, BNotebookLook.VERB_TILT)
+	var again := VerbSticker.new("NEW FIGHT", VerbSticker.Fill.PINK, END_LETTERS, BNotebookLook.VERB_TILT)
 	again.name = "NewFight"
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.focus_mode = Control.FOCUS_NONE
@@ -260,7 +260,7 @@ func _build_assist_sheet() -> void:
 	assist_panel.add_child(FwNf44.nine("fight_guide", "note_tape", gn["nine_slice_margin"], tr_.size, tr_.position))
 	var tt := FwNf44Text.new()
 	tt.name = "AssistTitle"
-	tt.setup(TextDb.mark("BENCH ASSIST"), "PermanentMarker-Regular", float(ti["px"]), float(ti["px"]) * 0.7, FwNf44.colour(ti["colour"]), 0.0, 0.0)
+	tt.setup("BENCH ASSIST", "PermanentMarker-Regular", float(ti["px"]), float(ti["px"]) * 0.7, FwNf44.colour(ti["colour"]), 0.0, 0.0)
 	tt.position = Vector2(tr_.position.x + (tr_.size.x - tt.line_w()) * 0.5, tr_.position.y + (tr_.size.y - tt.height()) * 0.5)
 	assist_panel.add_child(tt)
 	assist_hint = FwNf44Text.new()
@@ -356,7 +356,7 @@ func _show_assists(rows: Array, picked: String) -> void:
 		assist_box.add_child(b)
 		assist_buttons[cls] = b
 	_assist_picked = picked
-	_set_assist_hint(TextDb.mark("Press one, then the wedge it goes on.") if picked == "" else FwBossModel.line_of(picked))
+	_set_assist_hint("Press one, then the wedge it goes on." if picked == "" else FwBossModel.line_of(picked))
 
 
 var _assist_picked: String = ""
@@ -410,11 +410,12 @@ func _on_playback_finished() -> void:
 func show_hud(d: Dictionary) -> void:
 	header.show_state(String(d.get("enemy_name", "")), int(d.get("turn", 1)), int(d.get("corp_wedges", 0)), String(d.get("enemy_sig", "")))
 	(_labels["Integrity"] as Label).text = str(int(d.get("integrity", 0)))
-	(_labels["Energy"] as Label).text = TextDb.mark("ENERGY %d / %d") % [int(d.get("energy", 0)), int(d.get("energy_max", 0))]
+	(_labels["Energy"] as Label).text = "ENERGY %d / %d" % [int(d.get("energy", 0)), int(d.get("energy_max", 0))]
 	overlay.energy = int(d.get("energy", 0))
 	overlay.energy_max = int(d.get("energy_max", 0))
 	overlay.shields = int(d.get("shields", 0))
 	overlay.legal_pos.assign(d.get("legal_pos", []))
+	overlay.idle_pos.assign(d.get("idle_pos", []))
 	var mk: Dictionary = d.get("marks", {})
 	overlay.bars.assign(mk.get("bars", []))
 	overlay.outlined.assign(mk.get("outlined", []))

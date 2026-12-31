@@ -1,6 +1,6 @@
 extends Control
 ## One campaign played with the mouse alone (`MousePlayer`); see tools/playtest/play_by_mouse.py, which starts it.
-##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--save=<a save to go on from>]
+##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--everywhere=1] [--campaigns=2] [--save=<a save to go on from>]
 
 const DIR := "user://by_mouse"
 
@@ -38,6 +38,8 @@ func _ready() -> void:
 	player.game = game
 	player.rng.seed = seed
 	player.steps_most = int(args.get("steps", "400"))
+	player.campaigns = int(args.get("campaigns", "1"))
+	player.everywhere = args.has("everywhere")
 	player.brisk = args.has("brisk")
 	player.helped = String(args.get("helped", str(player.helped))).to_float()
 	player.out = String(args.get("out", ""))
@@ -47,11 +49,16 @@ func _ready() -> void:
 		player.first = (game.view as BTitleView).verbs[BTitleView.VERB_BREACH]
 	add_child(player)
 	await player.play()
-	var told := {"seed": seed, "from": from, "steps": player.step, "moves": player.moves, "seconds": roundi(player.clock), "been": player.been, "back": player.back, "ends": player.ends, "findings": player.findings}
+	var told := {"seed": seed, "from": from, "steps": player.step, "moves": player.moves, "seconds": roundi(player.clock), "been": player.been, "back": player.back, "ends": player.ends, "answers": player.answers, "findings": player.findings}
 	if player.out != "":
 		var file := FileAccess.open(player.out.path_join("played.json"), FileAccess.WRITE)
 		file.store_string(JSON.stringify(told, "\t"))
 		file.close()
+	for key: String in player.answers:
+		if player.answers[key][1] > 1 and player.answers[key][1] == player.answers[key][0]:
+			print("NO ANSWER %s: pressed %d times" % [key, player.answers[key][0]])
+	if player.everywhere:
+		print("LEFT FROM %s" % JSON.stringify(player.pages))
 	print("PLAYED %s" % JSON.stringify({"steps": player.step, "moves": player.moves, "been": player.been, "ends": player.ends, "found": player.findings.size()}))
 	get_tree().quit()
 

@@ -117,13 +117,13 @@ static func clear(holder: Node) -> void:
 		bury(ch)
 
 
-## The display name of a Campaign B card key (content text through TextDb).
+## The display name of a Campaign B card key (content text).
 func card_name(k: String) -> String:
 	var d: BCardData = gs.K.card(k) if gs != null else null
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 ## The display name of an implant id.
 func implant_name(k: String) -> String:
 	var d: Resource = gs.K.implants.get(k, null) if gs != null else null
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k

@@ -48,12 +48,19 @@ var _gift := 0.0  # seconds it still shows its colour, for what has come to it w
 const TILT := 1.6
 
 
+## What a piece of `kind` does in a raid of the campaign `session`, before there is one.
+static func says(session: BCampaignSession, kind: String) -> String:
+	if kind == RaidBShop.ROADBLOCK:
+		return RaidBoardView.WALL_SAYS
+	return RaidBTrapWords.at_home(load(RaidBData.CONFIG_PATH) as RaidBData, session.c.raid_b.upgrades if session.c.raid_b != null else PackedStringArray(), kind)
+
+
 func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	kind = p_kind
 	_tone = p_tone
 	name = "Card_" + p_kind
 	_word = p_name  # drawn, not the button's text: it would widen the card
-	accessibility_name = tr(p_name)
+	accessibility_name = String(p_name)
 	flat = true
 	set_process(false)
 	toggle_mode = true
@@ -178,9 +185,9 @@ func _sticker(n: int, off: bool, lift: float) -> void:
 	var font := Palette.display()
 	var px := UiTheme.font_px(UiTheme.LABEL)
 	var room := size.x - BORDER * 4.0
-	while px > UiTheme.CAPTION and font.get_string_size(tr(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+	while px > UiTheme.CAPTION and font.get_string_size(String(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
-	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
+	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), String(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
 	var here := 0  # those that have come in, the last one with its hop
 	var hop := 0.0
 	for i in n:

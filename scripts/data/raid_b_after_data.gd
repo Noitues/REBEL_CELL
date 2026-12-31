@@ -22,7 +22,7 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 @export_group("Lasting works")
 @export var titles: Dictionary[String, String] = {}
 ## Those that stand on a corner; the others take a street.
-@export var on_corner: PackedStringArray = []
+@export var on_corner: PackedStringArray = PackedStringArray()
 @export var wreck_title: String = "a container on a truck"
 ## Streets in a row of a ONE WAY, corners of a GRIDLOCK.
 @export var one_run: int = 4
@@ -43,16 +43,16 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 ## too (`BCampaignSession.old_raid_out`): no page shows traits or raid weapons, and the talents in `talents_out` are not offered.
 @export var upgrades_won: bool = false
 ## Talents that do nothing any more: not in a fight, not on a netrun, not in a raid.
-@export var talents_out: PackedStringArray = []
+@export var talents_out: PackedStringArray = PackedStringArray()
 ## Every upgrade, in the order they are dealt from; only for a crew with somebody of this class, or who brings one of these traps. Names and words are in the raid's book.
-@export var upgrades: PackedStringArray = []
+@export var upgrades: PackedStringArray = PackedStringArray()
 @export var upgrade_class: Dictionary[String, String] = {}
 @export var upgrade_needs: Dictionary[String, PackedStringArray] = {}
 ## Upgrades to choose from; different ones carried at most; picks before the first raid; picks for a site won, by its tier (1 first).
 @export var offered: int = 3
 @export var carried: int = 4
 @export var first_picks: int = 1
-@export var site_picks: PackedInt32Array = []
+@export var site_picks: PackedInt32Array = PackedInt32Array()
 
 @export_group("Pieces bought for one raid")
 ## The price of the first, how much every one bought in this campaign adds, how many for one raid.

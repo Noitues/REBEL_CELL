@@ -498,7 +498,7 @@ func _signs(called: String) -> void:
 	if kind == HQ:
 		_letters(HQ_WORD, 8.0, 31.0, Vector3(0, size.y + 6.4, -0.9), LOOK.hq_sign, true)
 	else:
-		_letters(tr(called), 3.6, size.x * 0.74, Vector3(size.x * 0.04, _floor.x + 1.1, 1.75), trade[0], false)
+		_letters(String(called), 3.6, size.x * 0.74, Vector3(size.x * 0.04, _floor.x + 1.1, 1.75), trade[0], false)
 	var kit := RaidHouseKit.new(0.0)
 	kit.use(RaidHouseKit.Part.IRON)
 	var x := -size.x * 0.5 - 0.4

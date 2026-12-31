@@ -97,8 +97,6 @@ const FLAT := 0.22
 const PAST_BAR := 15.0
 ## What the city has of its own shows on their way, and this near to the pointer (px).
 const FEATURE_NEAR := 90.0
-## A roadblock that a site covers is tried every so many metres along its street, and lies so far from its ends at least.
-const BAR_STEP := 12.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
 const SLAP_FROM := 1.9
 const GROW := 0.42
@@ -149,6 +147,8 @@ var hold_words := false
 var pointed: Dictionary = RaidBoardHands.NOTHING
 ## What is in hand.
 var hands := RaidBoardHands.new(self)
+var _bars := RaidBoardBars.new()
+var _bars_in := Vector2i(-1, -1)  # the picture and the camera they were asked for last
 ## Who would be lost by the choice the player points at ("" = nobody).
 var struck := ""
 ## Where the pointer carries the held sticker (none while INF).
@@ -190,13 +190,11 @@ var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark 
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _walks: Dictionary = {}  # unit id -> its way (city metres)
-var _bars: Dictionary = {}  # street -> `bar_at`, for the camera and the signs as `_bars_for` has them
-var _bars_for: Array = []
-var _bars_in := -1
-var _bars_with := -1
 var _aimed: Dictionary = {}  # `aimed_at`, of model `_aimed_in`
 var _aimed_in: RaidBoardModel
 var _faces: Dictionary = {}  # unit id -> [what `_down_street` was asked for it, what it said]
+var _ways_at: Dictionary = {}  # `_streets_of`, of model `_ways_in`
+var _ways_in: RaidBoardModel
 var _stirs := 0.0  # seconds all of the map is still drawn in every picture (`stir`)
 var _drawn_for: Array = []  # what it was drawn for last
 var _afresh := true  # everything on the map lies elsewhere than in the picture before, or is another frame's
@@ -257,6 +255,7 @@ var name_seconds := 0.0
 var parts: Array[RaidBoardPart] = []
 var _sayers: Dictionary = {}  # `_who_say`
 var _sayers_of := -1
+static var _own_words: Dictionary = {}  # script of a part -> its functions, how often each is written
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 ## The camera is where the raid ends.
@@ -315,7 +314,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	model = p_model
 	_before = _now
 	_now = f
-	_bars.clear()
+	_bars_in.x = -1
 	_late = {}
 	_walk_each = 0.0
 	rings = to_come(f)
@@ -650,7 +649,7 @@ func _show_name() -> void:
 
 ## A combo's name slaps on as a sticker over the units it caught.
 func _name_combo(jump: bool) -> void:
-	var word := tr(String(_circled().get("word", "")))
+	var word := String(_circled().get("word", ""))
 	if word == "":
 		return
 	if _named != null:
@@ -982,7 +981,7 @@ func _end(jump: bool) -> void:
 	_ending = false
 	var was := _lost
 	_lost = model.lost(_now)
-	_bars.clear()
+	_bars_in.x = -1
 	for i in _lost:
 		if not own_pyre or was.has(i) or jump or Settings.reduce_motion or Settings.reduce_effects:
 			continue
@@ -1627,6 +1626,15 @@ func _taken(what: StringName) -> bool:
 	return false
 
 
+static func _says_itself(script: Script, what: StringName) -> bool:
+	if not _own_words.has(script):
+		var words := {}
+		for m: Dictionary in script.get_script_method_list():  # RaidBoardPart's own are among them
+			words[m["name"]] = int(words.get(m["name"], 0)) + 1
+		_own_words[script] = words
+	return int((_own_words[script] as Dictionary).get(what, 0)) != 1
+
+
 ## The parts that have an answer of their own to `what` (a function of RaidBoardPart): some are asked for every unit in every picture.
 func _who_say(what: StringName) -> Array[RaidBoardPart]:
 	if _sayers_of != parts.size():
@@ -1635,10 +1643,7 @@ func _who_say(what: StringName) -> Array[RaidBoardPart]:
 	if not _sayers.has(what):
 		var out: Array[RaidBoardPart] = []
 		for p in parts:
-			var said := 0
-			for m: Dictionary in (p.get_script() as Script).get_script_method_list():  # RaidBoardPart's own is among them
-				said += int(m["name"] == what)
-			if said != 1:
+			if _says_itself(p.get_script(), what):
 				out.append(p)
 		_sayers[what] = out
 	return _sayers[what]
@@ -1851,48 +1856,25 @@ func feature_at(i: int) -> Vector2:
 ## Where a roadblock lies in street `e` on the map (px), and the way its street runs there: in its middle, or as near to it as the sign of no site
 ## covers it; where the whole street is under one, as far from it as it goes.
 func bar_at(e: int) -> Array[Vector2]:
-	var here := [stage.camera.version, size, _over_now, _lost.size()] if _bars_in != Engine.get_process_frames() or _bars_with != stage.camera.version else _bars_for
-	_bars_in = Engine.get_process_frames()
-	_bars_with = stage.camera.version
-	if here != _bars_for:
-		_bars_for = here
-		_bars.clear()
-	if not _bars.has(e):
-		_bars[e] = _bar_at(e)
-	return (_bars[e] as Array[Vector2]).duplicate()
+	return bars().at(e)
 
 
-func _bar_at(e: int) -> Array[Vector2]:
-	var m := model.middle(e)
-	var clear := (look.site_px + look.barrier_px * 0.5) * k()
-	var most := minf(off_sites(stage.pixel(m[0])), clear)
-	if most < clear:
-		var line := model.course(e)
-		var middle := m[0]
-		var best := 0.0
-		for i in range(1, line.size()):
-			var steps := maxi(1, ceili(line[i - 1].distance_to(line[i]) / BAR_STEP))
-			for j in steps + 1:
-				var p := line[i - 1].lerp(line[i], float(j) / steps)
-				if minf(p.distance_to(line[0]), p.distance_to(line[-1])) < BAR_STEP:
-					continue
-				var off := minf(off_sites(stage.pixel(p)), clear)
-				var d := p.distance_to(middle)
-				if off > most or (off == most and d < best):
-					most = off
-					best = d
-					m = [p, line[i - 1].direction_to(line[i])]
-	var at := stage.pixel(m[0])
-	return [at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
+## The roadblocks' places in the picture as it is now.
+func bars() -> RaidBoardBars:
+	var now := Vector2i(Engine.get_process_frames(), stage.camera.version)
+	if now == _bars_in:
+		return _bars
+	_bars_in = now
+	var rings := PackedFloat32Array()
+	for i in (model.data["sites"] as Array).size():
+		rings.append(ring_r(i))
+	_bars.on(model, stage, look, k(), rings)
+	return _bars
 
 
 ## How far pixel `p` is from the nearest site, a large one as if it were one of the others.
 func off_sites(p: Vector2) -> float:
-	var out := INF
-	for i in (model.data["sites"] as Array).size():
-		var q: Dictionary = model.data["sites"][i]
-		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - ring_r(i) + look.site_px * k())
-	return out
+	return bars().off_sites(p)
 
 
 func _burns(corner: int) -> bool:
@@ -2302,6 +2284,7 @@ func _units() -> void:
 	var at := PackedVector2Array()
 	var shown: Array[Array] = []  # [unit, how many, how large]
 	var loose: Array[bool] = []  # a part holds it: it stands apart from the others there
+	var sways := RaidBoardLayer.SETTLES  # BEATS: one of them looks about with a torch
 	for c: int in laid:
 		for q: Array in laid[c]:
 			var here: Array = (q[4] as Array).filter(func(u: Dictionary) -> bool: return not going.has(u))
@@ -2311,9 +2294,11 @@ func _units() -> void:
 			shown.append([here[0], here.size(), q[3]])
 			at.append(stage.pixel(told["at"]) if told.has("at") else heaps.at(c) + q[2])
 			loose.append(told.has("at"))
+			if told.has("torch"):
+				sways = RaidBoardLayer.BEATS
 	at = _aside(at, look.unit_px * STACK_STEP * k(), loose)
 	var beat := shown.find_custom(func(q: Array) -> bool: return int(q[0]["id"]) == first)  # it breathes
-	for part: Array in [[0, shown.size(), RaidBoardLayer.SETTLES]] if beat < 0 else [[0, beat, RaidBoardLayer.SETTLES], [beat, beat + 1, RaidBoardLayer.BEATS], [beat + 1, shown.size(), RaidBoardLayer.SETTLES]]:
+	for part: Array in [[0, shown.size(), sways]] if beat < 0 else [[0, beat, sways], [beat, beat + 1, RaidBoardLayer.BEATS], [beat + 1, shown.size(), sways]]:
 		if part[0] < part[1]:
 			_icons.sheet(_standing.bind(shown, at, part[0], part[1]), part[2])
 	_icons.sheet(_counts.bind(shown, at))
@@ -2531,15 +2516,26 @@ func crept_to(id: int, by: Vector2) -> void:
 		_crept[id] = by
 
 
+## How the streets at corner `n` run.
+func _streets_of(n: int) -> Array[PackedVector2Array]:
+	if not is_same(_ways_in, model):
+		_ways_in = model
+		_ways_at.clear()
+	if not _ways_at.has(n):
+		var out: Array[PackedVector2Array] = []
+		for i in (model.data["streets"] as Array).size():
+			var s: Dictionary = model.data["streets"][i]
+			if int(s["a"]) == n or int(s["b"]) == n:
+				out.append(model.course(i))
+		_ways_at[n] = out
+	return _ways_at[n]
+
+
 ## `p`, or the nearest place to it on the roadway of a street of corner `n`: a machine does not stand among the houses.
 func _on_street(p: Vector2, n: int) -> Vector2:
 	var best := p
 	var least := INF
-	for i in (model.data["streets"] as Array).size():
-		var s: Dictionary = model.data["streets"][i]
-		if int(s["a"]) != n and int(s["b"]) != n:
-			continue
-		var line := model.course(i)
+	for line in _streets_of(n):
 		for k in line.size() - 1:
 			var on := Geometry2D.get_closest_point_to_segment(p, line[k], line[k + 1])
 			if on.distance_to(p) < least:
@@ -2806,6 +2802,8 @@ func _unit(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array = P
 	var small := RaidBoardHeaps.is_mark(big)
 	if not small:  # a small mark stays in its row, also when it cuts a trap
 		at += told.get("by", Vector2.ZERO)
+		if told.has("torch"):
+			RaidBoardDark.cone(_icons.pen, at, told["torch"], look)
 	if id == first:  # it is the first at the site: the only one that shines
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		if stage.near() < 0.5:

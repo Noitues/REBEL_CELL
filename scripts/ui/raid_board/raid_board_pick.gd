@@ -12,10 +12,10 @@ signal over
 
 const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
 
-const SHEET := "UPGRADES // PICK 1 OF %d" # TR
-const FOOT := "UNPICKED STICKERS FALL OFF" # TR
-const FULL := "NO ROOM. PEEL ONE OFF." # TR
-const CARRY := "YOU CARRY" # TR
+const SHEET := "UPGRADES // PICK 1 OF %d"
+const FOOT := "UNPICKED STICKERS FALL OFF"
+const FULL := "NO ROOM. PEEL ONE OFF."
+const CARRY := "YOU CARRY"
 const GAP := 22
 const UNDER := 30.0
 const STRIP := Vector2(420, 82)
@@ -88,7 +88,7 @@ func open(book: RaidBoardBook, f: Dictionary, jump: bool) -> void:
 	var took: Dictionary = f.get("took", {})
 	var list: Array = f["offer"]
 	var moves := not jump and not Settings.reduce_motion
-	sheet = LootSheet.new(tr(SHEET) % list.size(), "", tr(FOOT))
+	sheet = LootSheet.new(String(SHEET) % list.size(), "", String(FOOT))
 	sheet.row.add_theme_constant_override("separation", GAP)
 	add_child(sheet)
 	for i in list.size():
@@ -163,7 +163,7 @@ func _draw_strip() -> void:
 	sb.shadow_size = 6
 	_strip.draw_style_box(sb, Rect2(Vector2.ZERO, STRIP))
 	var px := UiTheme.font_px(UiTheme.LABEL)
-	_strip.draw_string(Palette.mono(), Vector2(18, STRIP.y * 0.5 + px * 0.35), tr(CARRY), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)
+	_strip.draw_string(Palette.mono(), Vector2(18, STRIP.y * 0.5 + px * 0.35), String(CARRY), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)
 	for i in _book.most:
 		var r := Rect2(_seat(i), RaidUpgradeSticker.SMALL)
 		_strip.draw_rect(r, Color(Palette.TEXT_LO, 0.55), false, 1.5)
@@ -179,7 +179,7 @@ func _choose(id: String) -> void:
 		b.set_pressed_no_signal(other == _chosen)
 		b.modulate.a = 1.0 if _chosen in ["", other] else 0.45
 		b.queue_redraw()
-	sheet.foot_text = tr(FOOT if _chosen == "" else FULL)
+	sheet.foot_text = String(FOOT if _chosen == "" else FULL)
 	sheet.queue_redraw()
 
 

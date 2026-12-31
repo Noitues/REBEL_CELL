@@ -86,10 +86,10 @@ func test_start_leads_through_the_night_to_the_morning_on_the_map() -> void:
 	assert_not_null(page)
 	var night := FirstNight.under_way(page.round)
 	assert_not_null(night, "the map opens with the morning")
-	assert_null(page.sign_of(&"network"), "nothing to press before it is over")
+	assert_null(page.sign_of(&"hq"), "nothing to press before it is over")
 	await wait_process_frames(3)
 	assert_eq(night.part, FirstNight.Part.WORDS)
-	assert_not_null(page.sign_of(&"network"))
+	assert_not_null(page.sign_of(&"hq"))
 	assert_true(page.round.view.hand.visible)
 	assert_false(FirstNight.waits, "once")
 	assert_true(page.round.view.pick_site(page.facts.model.places()[0]), "the city is the player's")
@@ -129,3 +129,29 @@ func test_practice_is_a_fight_at_home_that_leaves_no_trace() -> void:
 
 func test_every_practice_is_the_same_fight() -> void:
 	assert_eq(FwFight.digest(BPracticePage.guided().state), FwFight.digest(BPracticePage.guided().state))
+
+
+## A newcomer is not asked for a number; START is there from the first frame on, and the file is out of the picture when the page is.
+func test_the_file_of_a_new_campaign() -> void:
+	var first := CampaignPage.new(7, true)
+	var later := CampaignPage.new(7)
+	for p: CampaignPage in [first, later]:
+		add_child_autofree(p)
+		p.size = Vector2(1200, 680)
+		assert_eq(p.plan(), {"seed": 7})
+		assert_true(Rect2(Vector2.ZERO, p.size).encloses(p.start.get_rect()), "all of START can be seen")
+		p.enter()
+		assert_true(p.start.visible and not p.start.disabled)
+		p.complete_motion()
+		assert_eq([p.file.laid, p.file.drawn], [1.0, 1.0])
+		assert_eq(p.file.stamped, 0.0)
+	assert_false(first.city_seed.visible)
+	assert_true(later.city_seed.visible)
+	watch_signals(later)
+	later.start.pressed.emit()
+	assert_signal_emitted_with_parameters(later, "start_pressed", [{"seed": 7}])
+	later.leave()
+	assert_eq(later.file.stamped, 1.0)
+	later.complete_motion()
+	assert_false(later.visible)
+	assert_eq(later.start.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it cannot be pressed twice")

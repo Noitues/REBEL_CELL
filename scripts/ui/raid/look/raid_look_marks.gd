@@ -300,11 +300,11 @@ static func chain_pill(look: RaidLook, nm: String, n: int) -> Dictionary:
 static func report_marks(a: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if int(a.get("killed", 0)) > 0:
-		out.append({"row": String(TranslationServer.translate("KILLED")), "kind": MARK_CIRCLE})
+		out.append({"row": "KILLED", "kind": MARK_CIRCLE})
 	if int(a.get("leaked", 0)) == 0:
-		out.append({"row": String(TranslationServer.translate("LEAKED")), "kind": MARK_TICK})
+		out.append({"row": "LEAKED", "kind": MARK_TICK})
 	if int(a.get("hqDmg", 0)) == 0:
-		out.append({"row": String(TranslationServer.translate("HQ DAMAGE")), "kind": MARK_HEART_TICK})
+		out.append({"row": "HQ DAMAGE", "kind": MARK_HEART_TICK})
 	return out
 
 

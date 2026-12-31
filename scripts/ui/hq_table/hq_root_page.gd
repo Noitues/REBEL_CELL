@@ -32,6 +32,7 @@ func lay() -> void:
 	wheel.size = Vector2(r, r) * 2.0
 	wheel.position = Vector2(page.x * 0.5, page.y * LOOK.open_wheel_down) - Vector2(r, r)
 	wheel.pickable = true
+	wheel.on_paper = true
 	wheel.wedge_pressed.connect(_on_wedge)
 	wheel.pointed.connect(_tell)
 	book.left_page.add_child(wheel)
@@ -96,10 +97,10 @@ func _repair_row() -> void:
 	var free := gs.c.mend_q > 0 and not gs.c.root_dmg.is_empty()
 	var aim := str(wheel.aim) if wheel.aim >= 0 else ""
 	var why := {} if free else gs.ws_why("repair", aim)
-	repair = BVerb.sticker("MEND" if free else "REPAIR", VerbSticker.Fill.PINK, float(LOOK.name_px), 0.0)
+	repair = BVerb.sticker("MEND" if free else "REPAIR", VerbSticker.Fill.PINK, LOOK.open_repair_px, 0.0)
 	repair.name = "Repair"
 	var page := book.left_page.size
-	BVerb.seat(repair, Vector2(page.x * 0.5, page.y * LOOK.open_repair_down) - LOOK.repair * 0.5, LOOK.repair)
+	BVerb.seat(repair, Vector2(page.x * 0.5, page.y * LOOK.open_repair_down) - LOOK.open_repair * 0.5, LOOK.open_repair)
 	repair.disabled = not why.is_empty()
 	UiTip.note(repair, "" if why.is_empty() else BHqWhy.text(why))
 	var move := "ws:repair" if aim == "" else "ws:repair:" + aim
@@ -108,6 +109,13 @@ func _repair_row() -> void:
 	repair.set_meta(&"move", move)
 	repair.pressed.connect(intent.emit.bind(move))
 	_left.add_child(repair)
+	if not why.is_empty():
+		var said := NotebookPieces.pen(BHqWhy.text(why), LOOK.rule_px, 0.0, NotebookLook.shared().grey_pen)
+		said.name = "Why"
+		said.position = Vector2((page.x - said.size.x) * 0.5, repair.position.y + repair.size.y)
+		_left.add_child(said)
+	if gs.c.root_dmg.is_empty():
+		return  # nothing to pay for
 	BCostPen.attach(_left, BCostPen.credit_text(0 if free else gs.ws_cost("repair")), repair.position + repair.size * 0.5 + LOOK.price_from, 0.0, GreasePencilMark.Ink.CREDIT)
 
 
@@ -127,13 +135,14 @@ func _offers() -> void:
 
 
 func _ours() -> void:
-	_head("DOCTRINE")
+	_head("%d OF %d PICKED" % [gs.c.doc.size(), gs.cell.slots()])  # the word DOCTRINE stands in the wheel
 	if gs.c.doc.is_empty():
 		var none := NotebookPieces.pen("None yet", LOOK.name_px)
 		none.position = LOOK.rows_at
 		_right.add_child(none)
 	var top := _next()
-	var high := clampf((top - LOOK.rows_at.y) / maxf(1.0, gs.c.doc.size()), LOOK.row_ours, LOOK.row_ours_most)
+	var high := clampf((top - LOOK.rows_at.y - LOOK.sketch_gap * 2.0 - LOOK.sketch.y) / maxf(1.0, gs.c.doc.size()), LOOK.row_ours, LOOK.row_ours_most)
+	_sketches(LOOK.rows_at.y + maxf(high * gs.c.doc.size(), LOOK.next_row) + LOOK.sketch_gap, top - LOOK.sketch_gap)
 	var row := 0
 	for w in wheel.wedge_of:
 		if gs.c.doc.has(w):
@@ -148,16 +157,51 @@ func _next() -> float:
 	for m in gs.cell.cfg.milestones:
 		if not gs.c.doc_ms.has(m):
 			open.append(_deed(m))
-	var y := book.right_page.size.y - LOOK.next_foot - (open.size() + 1) * LOOK.next_row
+	var y := book.right_page.size.y - LOOK.next_foot - (ceilf(open.size() / 2.0) + 1.0) * LOOK.next_row
 	if open.is_empty() or gs.c.doc.size() >= gs.cell.cfg.slots_max:
 		return book.right_page.size.y - LOOK.next_foot
 	open.push_front("ANOTHER ONE FOR")
 	for i in open.size():
 		var l := NotebookPieces.pen(open[i], LOOK.next_px, 0.0, NotebookLook.shared().grey_pen if i == 0 else Palette.NO_TINT)
 		l.name = "Next%d" % i
-		l.position = Vector2(LOOK.rows_at.x, y + i * LOOK.next_row)
+		l.position = Vector2(LOOK.rows_at.x, y)
+		if i > 0:  # two beside each other
+			@warning_ignore("integer_division")
+			l.position += Vector2((i - 1) % 2 * (book.right_page.size.x - LOOK.rows_at.x) * 0.5, ((i - 1) / 2 + 1) * LOOK.next_row)
 		_right.add_child(l)
 	return y
+
+
+## The doctrines the cell does not have, small in pencil from `y` down to `foot`: what else there is to win.
+func _sketches(y: float, foot: float) -> void:
+	var ids: Array[String] = []
+	for id: String in BCellDoctrine.docs():
+		if gs.cell.offered(id) and not gs.c.doc.values().has(id):
+			ids.append(id)
+	IdSort.sort_ids(ids)
+	var wide := book.right_page.size.x - LOOK.rows_at.x * 2.0
+	var across := floori(wide / LOOK.sketch.x)
+	var down := floori((foot - y) / LOOK.sketch.y)
+	if down < 1 or ids.is_empty():
+		return
+	down = mini(down, ceili(ids.size() / float(across)))
+	var high := minf((foot - y) / down, LOOK.sketch_most)
+	var sign := high - (LOOK.sketch.y - LOOK.sketch_sign)
+	var grey := NotebookLook.shared().grey_pen
+	for i in mini(ids.size(), across * down):
+		var d := BCellDoctrine.doc_of(ids[i])
+		var s := Control.new()
+		s.name = "Sketch_" + HqStickerKit.motif_key(ids[i])
+		s.size = Vector2(LOOK.sketch.x, high)
+		@warning_ignore("integer_division")
+		s.position = Vector2(LOOK.rows_at.x + (i % across) * wide / across, y + (i / across) * high)
+		UiTip.note(s, "%s\n%s" % [d.display_name, gs.cell.text_of(d)])
+		var word := NotebookPieces.pen(d.display_name, LOOK.sketch_px, 0.0, grey)
+		word.position = Vector2((s.size.x - word.size.x) * 0.5, sign + 4.0)
+		s.add_child(word)
+		var mark := Rect2((s.size.x - sign) * 0.5, 0, sign, sign)
+		s.draw.connect(func() -> void: DoctrineStencil.paint(s, HqStickerKit.motif_key(String(d.id)), mark, Color(grey, LOOK.sketch_ink)))
+		_right.add_child(s)
 
 
 ## Milestone `m` ("kind:n", BCellConfigData) in words, with how far the cell is.
@@ -175,7 +219,7 @@ func _deed(m: String) -> String:
 
 
 static func _so_far(one: String, many: String, done: int, n: int) -> String:
-	return one if n == 1 else (many % n) + "  (%d so far)" % done
+	return one if n == 1 else (many % n) + "  %d/%d" % [done, n]
 
 
 ## One doctrine: its piece, its name and what it does.
@@ -187,7 +231,8 @@ func _row(p: HqPiece, id: String, row: int, high: float, state: String) -> void:
 	var x := p.position.x + p.size.x + LOOK.words_gap
 	var wide := book.right_page.size.x - x - LOOK.words_gap
 	var called := NotebookPieces.pen(d.display_name, LOOK.name_px, wide)
-	var rule := NotebookPieces.pen(gs.cell.text_of(d) if state == "" else state, LOOK.rule_px, wide)
+	var says := gs.cell.text_of(d) if state == "" else state
+	var rule := NotebookPieces.pen(says, LOOK.rule_px, _even(says, LOOK.rule_px, wide))
 	called.position = Vector2(x, p.position.y + maxf(0.0, (p.size.y - called.size.y - rule.size.y) * 0.5))
 	rule.position = called.position + Vector2(0, called.size.y)
 	_right.add_child(called)
@@ -205,6 +250,18 @@ func _press_on(p: HqPiece, at: Rect2) -> Control:
 	out.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	out.gui_input.connect(p.take_press)
 	return out
+
+
+## The narrowest width, `wide` at most, at which `words` take no more lines than there: so the last line is never one word alone.
+static func _even(words: String, px: int, wide: float) -> float:
+	var f := Palette.hand()
+	var high := f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y
+	if high <= f.get_height(px) * 1.5:
+		return wide
+	var w := wide
+	while w > wide * 0.5 and f.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, w - 6.0, px).y <= high:
+		w -= 6.0
+	return w
 
 
 func _head(words: String) -> void:
