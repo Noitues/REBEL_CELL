@@ -227,7 +227,7 @@ func _corner(p: Vector2) -> int:
 func _feature(p: Vector2) -> int:
 	var l: Array = _marks.model.data["features"]
 	for i in l.size():
-		if _marks.stage.pixel(_marks.model.middle(int(l[i]["street"]))[0]).distance_to(p) < _reach() * CATCH:
+		if _marks.feature_at(i).distance_to(p) < _reach() * CATCH:
 			return i
 	return -1
 
@@ -237,7 +237,7 @@ func _street(p: Vector2) -> int:
 	var best := -1
 	var most := _reach() * CATCH_STREET
 	for e in (_marks.model.data["streets"] as Array).size():
-		var d := _marks.stage.pixel(_marks.model.middle(e)[0]).distance_to(p)
+		var d := _marks.bar_at(e)[0].distance_to(p)
 		if d < most:
 			most = d
 			best = e

@@ -316,7 +316,7 @@ func resume() -> void:
 func arrival_ready() -> bool:
 	if _panel == null or not is_instance_valid(_panel) or not _panel.is_inside_tree():
 		return false
-	if panel_name == CITY_PAGE:
+	if panel_name in [CITY_PAGE, END_CITY_PAGE]:
 		return true
 	var city: NeonCity = background.city if background.visible else wireframe.city
 	if city != null and city.is_visible_in_tree():
@@ -1162,7 +1162,7 @@ func _set_panel(p: Control, name: String) -> void:
 	# ANIM-R3 B5: the raid playout goes on from the raid setup's map: it shows whole at once
 	# (a page entrance showed a dim, half-drawn map for its first frames).
 	# ART-11 4D: the campaign's end plays its own motion (the lock, the dossier's cover).
-	if entering and not name in ["raid_playout", "raid_tide", "end_lock", "end"]:
+	if entering and not name in ["raid_playout", "raid_tide", "end_lock", "end", END_CITY_PAGE]:
 		if _panel_host.theme_type_variation == &"" and name != "start":
 			PageTransition.glass_is_windows(p)  # ANIM-R1 M11: the roll band crosses the windows only
 		if Fx.cover_opaque():
@@ -1900,6 +1900,9 @@ var city_map: CityCampaignMap = null
 ## The old HQ page is open over the city: NETWORK, or the raid's setup. What is done there stays there until TO THE CITY.
 var network_open := false
 const CITY_PAGE := "city_map"
+## The campaign is over, on the same city.
+const END_CITY_PAGE := "city_end"
+var city_end: CampaignEndView = null
 const TO_CITY := "TO THE CITY"
 
 
@@ -2019,15 +2022,20 @@ func _to_title() -> void:
 		return
 	if panel_name == CITY_PAGE and RunBridge.home_from_city(self, city_map.facts.model):
 		return
+	if panel_name == END_CITY_PAGE and _home_from_end():
+		return
 	RunManager.go_to_title()
 
 
 ## The city's page has neither the old backgrounds nor the top bar; every other page has them, and the way back to the city where it belongs.
 func _dress_for_city() -> void:
-	var on := panel_name == CITY_PAGE
-	if not on and city_map != null:
+	var on := panel_name in [CITY_PAGE, END_CITY_PAGE]
+	if panel_name != CITY_PAGE and city_map != null:
 		city_map.queue_free()
 		city_map = null
+	if panel_name != END_CITY_PAGE and city_end != null:
+		city_end.queue_free()
+		city_end = null
 	scrim.visible = not on
 	subtitle_strip.visible = not on
 	pad_prompts.visible = not on
@@ -6979,12 +6987,47 @@ func show_end() -> void:
 	if subtitle_strip != null and is_instance_valid(subtitle_strip):
 		subtitle_strip.set_lines(END_SUBTITLE_LINES)  # before the line is paged for the band
 	Dialogue.speak("win" if won else "loss", RC.Voice.DISPATCH, c.corporation_id, &"", c.campaign_seed)
-	if c.outcome == CampaignState.Outcome.LOST and RansomLock.plays_now():
+	if CityCampaignMap.is_on():
+		_show_end_in_city()
+	elif c.outcome == CampaignState.Outcome.LOST and RansomLock.plays_now():
 		_show_end_lock()
 	elif DisplayServer.get_name() != "headless" and RansomLock.plays_now():
 		_show_end_shot()
 	else:
 		show_dossier([] as Array[Dictionary])
+
+
+## The end in the city (`CampaignEndView`): the camera goes up from where it is, and the file comes down.
+func _show_end_in_city() -> void:
+	if not panel_name in ["", CITY_PAGE] and RunBridge.under_way() == null:
+		HeldPicture.hold(self)  # out of an old page, which has no camera in the city
+	var model := CityCampaignMap.now().model
+	var facts := HqFacts.new()
+	facts.boss = model.boss
+	facts.ours = model.ours
+	facts.corp_name = TextDb.t(RunManager.corporation, "display_name")
+	for on in model.powers:
+		facts.powers.append({"out": not on})
+	var ends := {CampaignState.Outcome.WON: HqCaseFile.End.WON, CampaignState.Outcome.ABANDONED: HqCaseFile.End.STOPPED}
+	_set_panel(Control.new(), END_CITY_PAGE)
+	var view := CampaignEndView.new()
+	city_end = view
+	view.main_menu_pressed.connect(_to_title)
+	view.new_campaign_pressed.connect(func() -> void:
+		if not _home_from_end(RunManager.save_slot):
+			_on_end_new_campaign())
+	add_child(view)
+	move_child(view, scrim.get_index() + 1)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.open(ends.get(RunManager.campaign.outcome, HqCaseFile.End.LOST), model, facts, _dossier_facts(), end_photos)
+
+
+## From the file home to the title; `slot`: the next campaign is chosen there at once. False: the file does not lie yet.
+func _home_from_end(slot: String = "") -> bool:
+	if city_end == null or city_end.file == null or not RunBridge.home_from_end(self, city_end.file, city_end.city, slot):
+		return false
+	Dialogue.clear()
+	return true
 
 
 ## B5 (review Q8): a won or abandoned campaign's prints are shot from the unified city at its final state, as the
@@ -7209,18 +7252,21 @@ func show_dossier(photos: Array[Dictionary]) -> void:
 
 ## The audit dossier on the campaign's end, its buttons connected (not mounted).
 func _build_dossier(photos: Array[Dictionary]) -> AuditDossier:
-	var c := RunManager.campaign
 	if photos.is_empty():
 		photos = end_photos(null, [])
-	var beats: Array[Dictionary] = []
-	for b in CampaignRules.revealed_beats(c, RunManager.corporation):
-		beats.append({"title": TextDb.t(b, "title"), "text": TextDb.t(b, "text")})
-	var facts := DossierFacts.build(c, RunManager.corporation, RunManager.profile, RunManager.config(), site_name, _class_name,
-		beats, RunManager.ice_cap(c.corporation_id))
-	var d := AuditDossier.new(facts, photos)
+	var d := AuditDossier.new(_dossier_facts(), photos)
 	d.new_campaign_pressed.connect(_on_end_new_campaign)
 	d.main_menu_pressed.connect(RunManager.go_to_title)
 	return d
+
+
+func _dossier_facts() -> DossierFacts:
+	var c := RunManager.campaign
+	var beats: Array[Dictionary] = []
+	for b in CampaignRules.revealed_beats(c, RunManager.corporation):
+		beats.append({"title": TextDb.t(b, "title"), "text": TextDb.t(b, "text")})
+	return DossierFacts.build(c, RunManager.corporation, RunManager.profile, RunManager.config(), site_name, _class_name,
+		beats, RunManager.ice_cap(c.corporation_id))
 
 
 func _on_end_new_campaign() -> void:

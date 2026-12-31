@@ -2,6 +2,47 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: state of the port of the raid's rules (you asked for it)
+
+Your messages of 03:16 and 04:17 reached me only at 04:36.
+
+**Can the branch be merged now?** Yes. Hub batch 20 is merged in and the only conflict (DECISIONS.md) is settled. Nothing in the game opens the live raid yet; only the lab does.
+
+**Checks of this merge:** 443 of 444 selected tests pass. The failing one came with the hub: `test_anim_r6_rules` misses `Settings.by_mouse` (since 505762bc7) in `Settings.snapshot()`, and the hub's own head still has it. Before the merge (`b11d8e36f`): 402 of 403; `test_raid_live` failed once and passed alone, because the folded corner of a roadblock sometimes has no area (`raid_board_hand_marks.gd:35`), which Godot reports as an error. Both lie in cityraid's files; I have written to them.
+
+**R1, a raid from the first post to its end, runs whole in Godot.** By chapter of RAID_RULES.md:
+
+| Chapter | State |
+|---|---|
+| 3 one raid step by step, 4 units, 5 traps and roadblocks, 6 classes, 7 sites, 8 combos (all 30) | done |
+| 9 upgrades, talents, pieces left from earlier raids, lasting works as the raid meets them | done |
+| 11 the last raid | done |
+| 12.1 when RUN stops, the reports in words, the board's picture | done |
+| 2 aim and orders, the order of play around a raid | runend, on the hub; compared by them |
+| 12.2 warnings before a click | why something is refused: done. What a click would do, shown beforehand (who is not caught, which combo it would make, who is silenced): open |
+| 10 what stays for good after a raid; what a raid's end changes in the campaign | open, runend's |
+| J2.13 (bought pieces, HAGGLER credits) | not begun, by your order |
+
+**Against the browser, after every single move:**
+
+| What | Raids | Moves | Differ |
+|---|---|---|---|
+| Everything the rules know, RUN's stops too (slice 9) | 278, 139 of them whole campaigns | 25,731 | 0 |
+| The same again with all words (slice 10) | 80 | 7,583 | 0 |
+| The board's picture (slice 11) | 16 | 1,405 | 0 |
+
+52 recorded raids run in the tests.
+
+**Left, in order**
+1. The live raid on the real board: cityraid. The seam is written to them: they own `scripts/ui/raid_board` and `scripts/ui/raid_live`, I own the rules and the frame.
+2. `RaidBNext.order` has to fill talents, pieces left and `early`: runend knows the names. Until then a raid drawn by the campaign comes without them.
+3. The campaign after a raid, and what stays for good: runend.
+4. Words before a click (12.2): mine next, unless you give it away.
+
+**What another group could take:** number 4. It stands alone, touches no file of others, and `raid_record.js` with the judge shows whether it is right. The functions in `raid_rules.js` are `notFor`, `notSay`, `partners`, `silenced`, `tally`, `placesOf`. The speed of the search for a roadblock worth moving (`RaidBHalt._big_move`) could go as well: same result, faster.
+
+**New with this commit:** upgrade EARLY in the picture (`RaidBOrder.early`), which I had missed; compared on 3 raids. And `test_no_bare_id_sort` was red on my branch: the diff-selected tests never chose it for me. The 13 sorts it named are all of plain numbers and are on its list now, with one of the hub's (`world_cost.gd`, frame times).
+
 ## 2026-12-31: a live raid on the board, and slices 10 and 11 (words, the board's picture)
 
 - **Finished at:** `b8e4324c3` slices 10 and 11, `3eeea7122` the live raid; the commit after it works the next step out early.

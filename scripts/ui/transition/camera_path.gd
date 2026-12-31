@@ -28,10 +28,18 @@ func _init(from: RefCounted) -> void:
 
 ## Adds a move to `pose` over `seconds`. Returns the path.
 func to(pose: RefCounted, seconds: float, ease: StringName = &"travel") -> CameraPath:
-	assert(pose.get_script() == _from.get_script(), "CameraPath: one kind of pose in a path")
+	assert(_kin(pose, _from) or _kin(_from, pose), "CameraPath: one kind of pose in a path")
 	assert(ease in EASES, "CameraPath: no ease called %s" % ease)
 	_steps.append({"pose": pose, "seconds": maxf(0.0, seconds), "ease": ease})
 	return self
+
+
+## True when `a` is of `b`'s kind or of one made from it (an `EyePose` is a `WorldPose`): the two can be mixed.
+static func _kin(a: RefCounted, b: RefCounted) -> bool:
+	var kind: Script = a.get_script()
+	while kind != null and kind != b.get_script():
+		kind = kind.get_base_script()
+	return kind != null
 
 
 ## Adds a stop of `seconds`. Returns the path.

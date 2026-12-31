@@ -1,0 +1,245 @@
+extends Control
+## Still: HQ as a table of notebooks (designer 2026-12-01, art-pass DV10 to DV14). Look only, drawn with the port's own kit: covers, marble,
+## torn paper and spray of the fight's wedges, sticker words. Nothing here is a rule and nothing is wired.
+
+const S := Vector2(1280, 720)
+const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
+const ST := preload("res://tools/b_capture/doctrine_stencils.gd")
+const HUES := {
+	"doc_blue": ["#2f7be8", "#4cc3ff", "#6a5cf0", "#22e0d0"], "doc_violet": ["#8a4be0", "#b070ff", "#4c6cf0", "#ff6ad0"],
+	"doc_amber": ["#f2b021", "#ffd84a", "#ff8a2a", "#c8e04a"], "doc_teal": ["#1fb9b4", "#38e0e8", "#3a8cf0", "#7af0a0"],
+	"doc_lime": ["#8fd62e", "#d2f24a", "#38c878", "#ffe05a"], "doc_orange": ["#f07a1e", "#ffb03a", "#e8508a", "#ffd84a"]}
+const DOCS := [["doc_blue", "discipline"], ["doc_violet", "ghost"], ["doc_amber", "hardline"], ["doc_teal", "leak"], ["doc_lime", "open_source"],
+	["doc_orange", "scorched"]]
+
+const FACES := ["drone_eye", "binary_eye", "eye", "skull", "cyborg_skull", "rig_skull", "gargoyle_bot", "robot", "mech", "goggles", "astro_helmet", "wanted_poster", "spray_stencil"]
+
+var _wedges: Array[Dictionary] = []
+
+
+## No people, eyes or skulls on what is new (the ROSTER keeps its own cover).
+static func faceless(e: Dictionary) -> bool:
+	if e["kind"] == &"motif":
+		return not FACES.has(NbMotifs.name_of(int(e["motif"])))
+	return e["kind"] == &"word" or e["kind"] == &"stamp" or int(e.get("key", 0)) % 5 != 1
+
+
+## A closed book with the shared title box: smaller than the port's, no lines, the title may climb.
+class Book extends Control:
+	var title := ""
+	var cover := 1
+	var climb := 0.0
+	var plain := false
+	var may := func(_e: Dictionary) -> bool: return true
+
+	func _ready() -> void:
+		NbFontWarm.attach(self)
+
+	func _draw() -> void:
+		var look := NotebookLook.shared()
+		var spine := look.closed_spine_w * NotebookCover.SPINE_WIDEN_K
+		var sh := StyleBoxFlat.new()
+		sh.bg_color = Color(0, 0, 0, 0.01)
+		sh.shadow_color = Color(0, 0, 0, 0.62)
+		sh.shadow_size = 20
+		sh.shadow_offset = Vector2(3, 8)
+		draw_style_box(sh, Rect2(Vector2.ZERO, size))
+		var body := size - Vector2(spine, 0)
+		var none: Array[Dictionary] = []
+		NotebookCover.paint(self, Vector2(spine, 0), body, cover, none if plain else NotebookCover.layout(cover, body, true, 1.0).filter(may))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_rect(Rect2(0, 0, spine, size.y), look.closed_spine)
+		draw_texture_rect(load(look.cloth_path), Rect2(0, 0, spine, size.y), true, Color(look.closed_spine, 0.6))
+		if plain:
+			wheel()
+		var label := Rect2(Vector2(spine + (body.x - LOOK.box.x) * 0.5, LOOK.box_down), LOOK.box)
+		for g: Array in [[look.cover_glow_b, look.cover_glow_px * 1.6, 0.7], [look.cover_glow, look.cover_glow_px, 0.75]]:
+			var b := StyleBoxFlat.new()
+			b.bg_color = look.paper
+			b.set_corner_radius_all(6)
+			b.shadow_color = Color(g[0], g[2])
+			b.shadow_size = roundi(g[1])
+			b.set_border_width_all(2)
+			b.border_color = look.cover_glow
+			draw_style_box(b, label)
+		var px := LOOK.title_px if climb == 0.0 else roundi(LOOK.title_px * LOOK.climb_letters)
+		var ww := NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if ww > LOOK.box.x * 0.86:
+			px = floori(px * LOOK.box.x * 0.86 / ww)
+			ww = LOOK.box.x * 0.86
+		var xf := Transform2D(deg_to_rad(-climb), label.get_center())
+		GraffitiPaint.paint(self, Vector2(-ww * 0.47, px * 0.36), title, px, -1, 3, GraffitiPaint.Style.FULL, GraffitiTitle.COLOR_TOP, GraffitiTitle.COLOR_BOTTOM, xf)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	func wheel() -> void:
+		pass
+
+
+
+## The desk under everything: dark boards, tagged edge to edge with the covers' own words and stickers, and grease pen.
+class Desk extends Control:
+	var may: Callable
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, S), Color("17141c"))
+		for i in 9:
+			draw_rect(Rect2(0, i * 82, S.x, 80), Color("231e28").lerp(Color("2b2430"), 0.5 + 0.5 * sin(i * 2.3)))
+		var tile := Vector2(300, 400)
+		for layer in 2:
+			for ix in range(-1, 5):
+				for iy in range(-1, 3):
+					var at := Vector2(ix * 285.0, iy * 330.0) + Vector2(layer * 150, layer * 190) + Vector2(20 * sin(ix * 3.0 + iy), 14 * cos(iy * 2.0 + ix))
+					for e in NotebookCover.layout(41 + ix * 7 + iy * 31 + layer * 101, tile, true, 1.0):
+						if may.call(e):
+							NotebookCover._paint_element(self, e, at, tile.x / NotebookCover.DESIGN_SIZE.x)
+					draw_set_transform_matrix(Transform2D.IDENTITY)
+		var pen := Color(0.92, 0.9, 0.84, 0.85)
+		for t: Array in [[Vector2(70, 640), 5], [Vector2(1130, 130), 5], [Vector2(1010, 668), 3]]:
+			for k: int in t[1]:
+				var a: Vector2 = t[0] + Vector2(k * 12, 0)
+				draw_line(a, a + Vector2(-3, 34) if k < 4 else a + Vector2(-52, 30), pen, 4.0, true)
+		draw_arc(Vector2(118, 200), 58, 0.3, TAU + 0.6, 40, pen, 4.5, true)
+		draw_arc(Vector2(1176, 540), 66, 1.0, TAU + 1.4, 40, pen, 4.5, true)
+		draw_polyline(PackedVector2Array([Vector2(168, 236), Vector2(214, 300), Vector2(206, 272), Vector2(214, 300), Vector2(188, 290)]), pen, 4.0, true)
+
+
+## The /root book: plain marble, the title box, the doctrine wheel. No words, no splats.
+class RootBook extends Book:
+	var wedges: Array[Dictionary] = []
+
+	func _init() -> void:
+		plain = true
+		title = "/root"
+		cover = 7
+
+	func wheel() -> void:
+		var spine := NotebookLook.shared().closed_spine_w * NotebookCover.SPINE_WIDEN_K
+		var c := Vector2(spine + (size.x - spine) * 0.5, size.y * LOOK.wheel_down)
+		var r := (size.x - spine) * LOOK.wheel_radius
+		draw_circle(c, r + 5, Color(0.93, 0.92, 0.88))
+		draw_circle(c, r + 2.5, Color(0.06, 0.06, 0.08))
+		draw_circle(c, r, Color(0.06, 0.06, 0.08, 1))
+		var tex := NotebookCover.marble_texture(7)
+		var ring := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for i in 64:
+			var p := Vector2.from_angle(TAU * i / 64.0)
+			ring.append(c + p * r)
+			uv.append(Vector2(0.5, 0.5) + p * 0.42)
+		draw_colored_polygon(ring, Color(0.62, 0.62, 0.66), uv, tex)
+		for i in 8:
+			draw_line(c, c + Vector2.from_angle(TAU * i / 8.0) * r, Color(0.05, 0.05, 0.07), 2.0, true)
+		var k := r / 372.0
+		for i in wedges.size():
+			var w := wedges[i]
+			draw_set_transform(c, 0.0, Vector2.ONE * k)
+			for q: Dictionary in FwWedgePaint.under_splats(Vector2.ZERO, w["deg"], w["type"], 900 + i):
+				draw_circle(q["pos"], q["r"], Color(q["col"], q["a"]))
+			draw_texture(w["tex"], Vector2(w["off"]))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var m := r * LOOK.stencil
+			var at := c + Vector2.from_angle(deg_to_rad(w["deg"])) * r * LOOK.stencil_out
+			var sq := Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m))
+			if ST.has_key(w["doc"]):
+				ST.paint(self, w["doc"], sq, Color(0.03, 0.03, 0.05, 0.94))
+				continue
+			HqStickerKit.motif(self, w["doc"], Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), Color(0.03, 0.03, 0.05), Color(0.03, 0.03, 0.05), 0.94)
+		var hub := r * LOOK.hub
+		draw_circle(c, hub, Color(0.03, 0.03, 0.05))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 12
+		for i in 70:
+			var d := Vector2.from_angle(rng.randf() * TAU)
+			draw_circle(c + d * hub * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, Color(0.03, 0.03, 0.05))
+		var word := "DOCTRINE"
+		var px := LOOK.hub_px
+		var ww := NotebookPieces.graffiti_font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		GraffitiPaint.paint(self, c + Vector2(-ww * 0.47, px * 0.36), word, px, -1, 2, GraffitiPaint.Style.SPRAY, Color.WHITE, Color.WHITE)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## A label-maker strip: white letters pressed into black tape.
+class Tape extends Control:
+	var word := ""
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2(2, 4), size), Color(0, 0, 0, 0.5))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("16161a"))
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), Color("e9e6dc", 0.75), false, 1.5)
+		draw_string(Palette.display(), Vector2(12, size.y * 0.5 + 9), word, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.strip_px, Color("f2efe6"))
+
+
+func _book(i: int, cover: int, b: Book) -> void:
+	b.title = LOOK.titles[i]
+	b.cover = cover
+	b.climb = LOOK.climbs[i]
+	if i == 3:
+		b.may = faceless
+	b.size = LOOK.sizes[i]
+	b.pivot_offset = b.size * 0.5
+	b.position = LOOK.places[i] - b.size * 0.5
+	b.rotation_degrees = LOOK.turns[i]
+	add_child(b)
+
+
+func _ready() -> void:
+	size = S
+	var j: Dictionary = FwKit.params()
+	var wj: Dictionary = j["wheel"]
+	for k: String in HUES:
+		(wj["dv8_spray_hues"] as Dictionary)[k] = HUES[k]
+	for q: Array in [["paint_half_angle_deg", 20.6], ["die_cut_half_angle_deg", 21.8]]:
+		var was: Variant = wj["wedges"].get(q[0])
+		if was is Dictionary:
+			was["value"] = q[1]
+		else:
+			wj["wedges"][q[0]] = q[1]
+	var desk := Desk.new()
+	desk.may = faceless
+	add_child(desk)
+	NbFontWarm.attach(desk)
+	var back := BackBufferCopy.new()
+	back.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(back)
+	var wash := ColorRect.new()
+	wash.size = S
+	var sm := ShaderMaterial.new()
+	sm.shader = Shader.new()
+	sm.shader.code = "shader_type canvas_item; uniform sampler2D s : hint_screen_texture; void fragment(){ vec3 c = texture(s, SCREEN_UV).rgb; float g = dot(c, vec3(.3,.59,.11)); c = mix(vec3(g), c, COL) * LIGHT; c = mix(c, vec3(.93,.92,.9), WASH); float v = length((UV - .5) * vec2(1.2, 1.0)) * 1.3; c *= (1. - CORNERS * smoothstep(.3, .9, v)); COLOR = vec4(c * float(DARK), 1.); }".replace("float(DARK)", "%.3f" % LOOK.desk_level).replace("COL)", "%.3f)" % LOOK.desk_colour).replace("LIGHT", "%.3f" % LOOK.desk_light).replace("WASH", "%.3f" % LOOK.desk_wash).replace("CORNERS", "%.3f" % LOOK.desk_corners)
+	wash.material = sm
+	add_child(wash)
+	var i := 0
+	for d: Array in DOCS:
+		var deg := -90.0 + 22.5 + i * 45.0
+		var bk := FwWedgePaint.bake(Vector2.ZERO, deg, d[0], 7001 + i * 13, i % 4)
+		_wedges.append({"tex": ImageTexture.create_from_image(bk["image"]), "off": bk["off"], "deg": deg, "type": d[0], "doc": d[1]})
+		i += 1
+	var root := RootBook.new()
+	root.wedges = _wedges
+	for b in LOOK.stack:
+		_book(b, 7 if b == 0 else NotebookCover.seed_for(LOOK.titles[b], b == 2), root if b == 0 else Book.new())
+	var rep := BVerb.sticker("REPAIR", VerbSticker.Fill.PINK, 24.0, 0.0)
+	BVerb.seat(rep, root.position + root.size - LOOK.repair_in - LOOK.repair * 0.5, LOOK.repair)
+	add_child(rep)
+	rep.set_process(false)
+	var x := LOOK.strips_at.x
+	var words := ["HEAT 9", "HQ 20/20", "CREDITS 56", "CREW 4/6"]
+	for k in words.size():
+		var t := Tape.new()
+		t.word = words[k]
+		t.size = Vector2(Palette.display().get_string_size(t.word, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.strip_px).x + 24, LOOK.strip_high)
+		t.position = Vector2(x, LOOK.strips_at.y)
+		t.rotation_degrees = LOOK.strip_turns[k]
+		x += t.size.x + LOOK.strip_gap
+		add_child(t)
+	for f in 8:
+		await get_tree().process_frame
+	for ch in get_children():
+		if ch is Book or ch is Desk:
+			(ch as Control).queue_redraw()
+	for f in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT"))
+	print("STILL done")
+	get_tree().quit()

@@ -29,6 +29,10 @@
 			"seconds": 25.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_the_climb.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_world_run_flow.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
@@ -59,6 +63,10 @@
 		},
 		"res://tests/unit/test_held_pose.gd": {
 			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_to_title.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_file_leaves.gd": {
@@ -143,6 +151,22 @@
 		},
 		"res://tests/unit/test_tide_fx_seam.gd": {
 			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_next.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid.gd": {
+			"seconds": 65.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_live.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_aside.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_ground.gd": {
@@ -812,6 +836,10 @@
 		"res://tests/unit/test_raid_extras.gd": {
 			"seconds": 0.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left.gd": {
+			"seconds": 55.0,
+			"tier": "full"
 		},
 		"res://tests/unit/test_raid_outcome.gd": {
 			"seconds": 0.0,
@@ -1980,22 +2008,6 @@
 		"res://tests/unit/test_panels_raid.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 65.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_live.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_b_aside.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_left.gd": {
-			"seconds": 55.0,
-			"tier": "full"
 		},
 		"res://tests/unit/test_raid_live_replay.gd": {
 			"seconds": 12.0,

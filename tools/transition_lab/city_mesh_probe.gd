@@ -139,9 +139,9 @@ func _holder(raid: String, look: RaidBoardLookData) -> void:
 			last = Time.get_ticks_usec()
 		print("HOLDER %s ready after %.0f ms, longest frame meanwhile %.1f ms" % [part[0], (Time.get_ticks_usec() - t) / 1000.0, longest / 1000.0])
 	var near := holder.borrow_near(raid)
-	var made: Array = [near.houses, near.shades, near.ground, near.streets, near.plan, near.roads]
+	var made: Array = [near.whole(), near.shades, near.ground, near.streets, near.plan, near.roads]
 	_count("near, all", func() -> Array: return made)
-	_count("spot", func() -> Array: return [holder.borrow_spot(at).houses, holder.borrow_spot(at).shades])
+	_count("spot", func() -> Array: return [holder.borrow_spot(at).whole(), holder.borrow_spot(at).shades])
 	print("quarter: %d blocks, spot: %d" % [near.quarter.size(), holder.borrow_spot(at).quarter.size()])
 	holder.close()
 	get_tree().quit()

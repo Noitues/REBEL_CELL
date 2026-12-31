@@ -12,6 +12,8 @@ signal frozen(on: bool)
 const SPOTS := 12
 ## As many places can make the streets round them shine.
 const HEEDS := 24
+## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
+const GATE_SEEN := 0.5
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
@@ -76,7 +78,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.name = "City"
-	_view.msaa_3d = Viewport.MSAA_4X
+	PictureQuality.follow(_view)
 	_view.own_world_3d = true
 	add_child(_view)
 	texture = _view.get_texture()
@@ -164,10 +166,15 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	_fit(screen)
 	var area := _seen(screen)
 	var mesher := RaidBoardMesher.new(look)
+	var houses: MeshInstance3D = _meshes["building"]
+	for tile in houses.get_children():
+		tile.free()
 	if near != null:
+		houses.mesh = null
+		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
-		var made := {"ground": near.ground, "building": near.houses, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
 		for key: String in made:
 			(_meshes[key] as MeshInstance3D).mesh = made[key]
 	else:
@@ -538,6 +545,7 @@ func unhush() -> void:
 
 
 func _process(delta: float) -> void:
+	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
