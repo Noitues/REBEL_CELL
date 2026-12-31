@@ -160,6 +160,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().node_added.connect(_on_node_added_sound)  # M1AUDIO: a press on any button of the game clicks
 	var bg := ColorRect.new()
+	_ground = bg
 	bg.color = Palette.NIGHT_SKY
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -370,6 +371,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The title screen (new campaign with a seed, continue from the save).
 func show_title() -> void:
+	_ground.show()
 	stage.leave()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
@@ -768,7 +770,7 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, _view_script != TITLE_VIEW and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
+		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
 		if overlay != null and is_instance_valid(overlay):
 			fit_under_bar(overlay, true)
 
@@ -857,6 +859,10 @@ func refresh() -> void:
 		return
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
+	if view is BCityPage and (view as BCityPage).holds():  # somebody is on the way down: the city stays until the camera stands in the street
+		return
+	if c.street != null and not view is BCityPage:
+		BCityPage.remember(gs)
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
@@ -864,7 +870,9 @@ func refresh() -> void:
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
-	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)
+	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
+	_ground.visible = not on_city
+	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
 	if stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
@@ -880,7 +888,7 @@ func refresh() -> void:
 		_show_fw()
 		_refresh_log()
 		return
-	var sc: Script = view_of(c.screen)
+	var sc: Script = _city_or(view_of(c.screen))
 	if _street_flow(sc):
 		_refresh_log()
 		return
@@ -891,7 +899,54 @@ func refresh() -> void:
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
 		view.set("dev", dev_strip)  # BOSSUI1: the boss panel's site toggles are dev only
 	(view as BView).refresh(gs)
+	if sc == BCityPage:
+		hud.visible = false  # the city has its own Heat line and tabs
+	_to_city_sign()
 	_refresh_log()
+
+
+## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
+var _ground: ColorRect = null
+## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
+var network_open: bool = false
+var _raid_open: bool = false
+var _to_city: RaidSticker = null
+const TO_CITY := "TO THE CITY"
+
+
+## The view of the screen that is on, `sc`: the city's page where the city stands for it.
+func _city_or(sc: Script) -> Script:
+	if not RAID_SCREENS.has(gs.c.screen):
+		_raid_open = false
+	if gs.c.screen != BCampaignState.SCREEN_MAP:
+		network_open = false
+	if not BCityPage.is_on() or network_open or _raid_open:
+		return sc
+	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
+
+
+func open_network(on: bool = true) -> void:
+	network_open = on
+	refresh()
+
+
+func _take_raid() -> void:
+	_raid_open = true
+	refresh()
+
+
+func _to_city_sign() -> void:
+	if _to_city != null:
+		_to_city.visible = network_open
+		return
+	if not network_open:
+		return
+	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
+	_to_city.focus_mode = Control.FOCUS_NONE
+	_to_city.pressed.connect(open_network.bind(false))
+	add_child(_to_city)
+	_to_city.reset_size()
+	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
@@ -1100,6 +1155,11 @@ func _set_view(sc: Script) -> void:
 			view.connect("hq_requested", open_hq)
 		if view.has_signal("workshop_requested"):
 			view.connect("workshop_requested", open_workshop)
+		if view is BCityPage:
+			(view as BCityPage).network_requested.connect(open_network)
+			(view as BCityPage).raid_requested.connect(_take_raid)
+			(view as BCityPage).in_street.connect(refresh)
+			(view as BCityPage).menu_requested.connect(toggle_menu)
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 

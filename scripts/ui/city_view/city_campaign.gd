@@ -16,6 +16,11 @@ const BOSS := "autoclave"
 ## The words under the sign of a picked place.
 const LESS_HEAT := "LESS HEAT"
 const HACK := "HACK"
+## Why a run cannot start: the rules' reach, told by the names of the posts.
+const TOO_FAR := "TOO FAR FROM %s"
+const TAKEN_POST := "NOBODY STARTS FROM %s: IT IS TAKEN"
+const AND := " AND "
+const OURS_NAME := "HQ"
 const HEALTH_STEPS := 10
 
 var model := CityViewModel.new()
@@ -63,6 +68,22 @@ func run_move(place: int, person: int) -> String:
 	return "site:%s@%d" % [runs.get(place, ""), people[person]]
 
 
+## What the way to their HQ tells of this campaign when the operative `op` goes there. Who won which site and who fell there is not known here: those
+## photos stay away.
+func their_hq(op: int) -> HqFacts:
+	var out := HqFacts.new()
+	out.corp_name = _rules.c.corp
+	out.boss = BOSS.to_upper()
+	for a in CityAnswer.abilities():
+		out.powers.append({"name": a["name"], "out": String(_rules.c.site(a["site"]).get("state", "")) == "claimed",
+			"place": model.sites[place_of(a["site"]).x]["name"]})
+	out.ours.assign(model.ours)
+	out.tries = int(_rules.c.boss_retry.get("n", 0))
+	var o := _rules.c.op(op)
+	out.who = {"name": o.cs, "class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "id": StringName(o.cs)}
+	return out
+
+
 ## Why `person` cannot go to `place` now, as the rules answer a move ({}: they can).
 func why_not(place: int, person: int) -> Dictionary:
 	return _rules.site_why(runs.get(place, ""), people[person])
@@ -89,6 +110,44 @@ func raid_to(place: int, person: int) -> int:
 			s["state"] = "claimed"
 			s["claimedAt"] = c.claim_seq + 1
 	return post_of(String(RaidSiteBuilder.target(then)["id"]))
+
+
+## The question that a won run leaves: does its runner move into the site just won, or go back to their post? {} : none is open;
+## else {person, place, from, can} (`can`: the site has room for them).
+func asks() -> Dictionary:
+	var c := _rules.c
+	if c.adv.is_empty():
+		return {}
+	var id := String(c.adv["site"])
+	var room := String(c.site(id).get("state", "")) == "claimed" and _rules.occupants(id).size() < _rules.K.lv("stationCap")
+	return {"person": people.find(int(c.adv["op"])), "place": place_of(id).x, "from": post_of(c.station_of(int(c.adv["op"]))), "can": room}
+
+
+## The places a run could go to if the last runner went back, and not if they move into the site just won. Nothing is changed by asking.
+func lost_by_moving() -> Array[int]:
+	var out: Array[int] = []
+	var c := _rules.c
+	if c.adv.is_empty():
+		return out
+	var op := int(c.adv["op"])
+	var then := c.stn_at.duplicate()
+	c.stn_at[op] = String(c.adv["site"])
+	for place in runs:
+		if not people.any(func(p: int) -> bool: return _rules.site_why(runs[place], p).is_empty()):
+			out.append(place)
+	c.stn_at = then
+	IdSort.sort_ids(out)
+	return out
+
+
+## The name of place `place`, as it is said in a sentence.
+func name_of(place: int) -> String:
+	return OURS_NAME if place == CityViewModel.HOME else String(model.sites[place]["name"]).to_upper()
+
+
+## The answer to it.
+static func answer_move(moves_in: bool) -> String:
+	return "advance:yes" if moves_in else "advance:no"
 
 
 func _read(places: Dictionary, way: Callable) -> void:
@@ -151,7 +210,7 @@ func _crew() -> void:
 	for o in _rules.c.crew:
 		people.append(o.id)
 		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls, "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
-			"lost": false, "level": not o.offers.is_empty(), "pull_out": 0})
+			"lost": false, "far": {}, "level": not o.offers.is_empty(), "pull_out": 0})
 
 
 func _free(way: Callable) -> void:
@@ -164,17 +223,43 @@ func _free(way: Callable) -> void:
 		var place := place_of(id).x
 		if place == CityViewModel.NOWHERE or runs.has(place):
 			continue
-		var who := people.find_custom(func(p: int) -> bool: return _rules.site_why(id, p).is_empty())
+		var whys: Array[Dictionary] = []
+		for p in people:
+			whys.append(_rules.site_why(id, p))
+		var who := whys.find_custom(func(w: Dictionary) -> bool: return w.is_empty())
 		if who < 0:
+			if not whys.is_empty() and String(whys[0]["why"]) == BCampaignSession.WHY_REACH and not model.far.has(place):
+				model.far[place] = _why_far(whys)
 			continue
+		model.far.erase(place)
 		runs[place] = id
+		for i in people.size():
+			if not whys[i].is_empty():
+				model.crew[i]["far"][place] = _why_far([whys[i]])
 		var s := c.site(id)
 		var gives: Array[String] = []
 		if id != HQ:
-			gives.append("place")
+			gives.assign(["place", "level"])
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
 		var hit := raid_to(place, who)
 		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
+		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
+		if power >= 0:
+			gives.append("boss")
+			model.free[place]["power"] = power
+
+
+## The rules' refusals `whys` in few words: from where it is too far.
+func _why_far(whys: Array[Dictionary]) -> String:
+	var posts: Array[int] = []
+	for w in whys:
+		var at := post_of(String(w.get("from", HQ)))
+		if String(w.get("rule", "")) == "disabled_site":
+			return TAKEN_POST % name_of(at)
+		if not at in posts:
+			posts.append(at)
+	IdSort.sort_ids(posts)
+	return TOO_FAR % AND.join(posts.map(name_of))
 
 
 func _line(to: int, way: Callable) -> Dictionary:
