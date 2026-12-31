@@ -1,5 +1,20 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, MARKET DAY: the carts at 1.0 s are gone, take `90f1d0300` (one small commit on ecc789457)
+
+- **What it was:** for one frame after they were built, the stands were visible before the scene's clock hid them. It happened in the later version too.
+- **Test:** no stand may show before the stall springs open, in the first, the later and the cut-short version. It failed on the old code in all three and passes now.
+- **Checks:** `test_raid_above` 24 of 24, visual lint 8 of 8. The other raid tests and the pre-check were run on ecc789457, not again on this commit. `films/market_day.mp4` is new.
+
+**STAMPEDE and BACKFIRE: not begun.** I asked clock whether it has begun on them, no answer yet. walls' branch also rewrites large parts of `raid_board_voice.gd` and `voice.tres`, where STAMPEDE lives, so I will build on batch 28 once it is on the hub.
+
+**Plan for STAMPEDE** (tell me if you want it otherwise):
+1. Large: the crowd pressed against the last cars of the jam, their backs to the open road.
+2. The order goes out: all headlights of the jam flare up in their faces. They recoil, look straight into it, arms up. This is the picture before the name: block and crowd, touching.
+3. They break away, the last one still looking back into the light and stumbling: the name on that one, the loop round the jam's end and the crowd.
+- Where a fire or a raised bridge shuts the way, that flares or looms in place of the headlights.
+- **No digits:** STAMPEDE only drives them back, nobody is destroyed by it (CURRENT.md, row 27). In BACKFIRE somebody can be, so digits come there.
+
 ## 31 Dec, MARKET DAY is finished: take `ecc789457` (claude/helper-answer)
 
 - **Film:** `films/market_day.mp4`, 24 frames a second, the first time and then the later, shorter version. **New sheet:** `films/market_day_sheet.jpg` (replaces the first one).
