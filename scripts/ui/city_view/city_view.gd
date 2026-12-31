@@ -509,7 +509,7 @@ func _draw_plan() -> void:
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":
 			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
-		else:
+		elif model.goods[hand.hot]["do"] == "recruit":
 			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
 		_pencil.stroke("why", _dashed(marks.why[0], marks.why[1]), GreasePencilMark.Ink.PLAN, 1.0, 0.0, false, 7, false)
@@ -755,7 +755,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var used := true
 	match k.keycode:
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			var slot := k.keycode - KEY_1
 			if choice.market:
 				_buy(slot)

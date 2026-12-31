@@ -25,6 +25,10 @@ uniform float metre = 0.1; // for the plinth's ground: world units
 uniform vec2 lamps[8]; // metres from the middle
 uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
 uniform vec2 bay = vec2(6.4, 74.0);
+uniform int stalls = 0; // on its square while a run climbs over it (`GenomeCore.set_stalls`)
+uniform vec2 stall_at[8]; // metres from the middle
+uniform vec3 stall_light[8];
+uniform vec2 stall_wide = vec2(16.0, 60.0); // how far round it, how long towards the eye its light lies on the wet ground
 uniform vec3 bloom_up = vec3(0.0, 40.0, 0.0); // THE BLOOM climbs it: how high its front stands, metres below it until all is overgrown, strength (0: none)
 uniform float glass = 0.0; // seen from near, by a run that climbs it: 1 = black glass with its light inside, lit rooms behind the windows
 uniform vec3 storey = vec3(0.0, 3.0, 0.4); // world units: where floor 0 is, how high a floor, half a window's height
@@ -74,12 +78,16 @@ bool in_room(vec3 p, vec3 eye) {
 	for (int i = 0; i < rooms; i++) {
 		vec3 q = (room_into[i] * vec4(p, 1.0)).xyz;
 		vec4 h = room_half[i];
-		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 0.5) continue;
+		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 2.0) continue;
 		vec3 e = (room_into[i] * vec4(eye, 1.0)).xyz;
 		vec2 w = q.xy;
 		if (q.z < 0.0) {
 			if (e.z <= 0.0) return true; // the eye is in the room
 			w = mix(q.xy, e.xy, q.z / (q.z - e.z));
+		} else if (e.z > q.z) {
+			w = mix(e.xy, q.xy, e.z / (e.z - q.z)); // stone that juts out before the window: one looks and flies in through it
+		} else {
+			continue;
 		}
 		w /= h.xy;
 		if (h.w > 0.5 ? dot(w, w) < 1.0 : max(abs(w.x), abs(w.y)) < 1.0) return true;
@@ -205,6 +213,20 @@ vec3 wet_ground(vec3 p, vec3 d, float lit, vec3 light) {
 	return sum * puddle * lit;
 }
 
+// What the stalls throw on the ground at `p` (metres from the middle) for an eye that looks along `d`: round them, and long in the wet towards the eye.
+vec3 stall_ground(vec2 p, vec2 d) {
+	vec2 to = -normalize(d + vec2(0.0001)), across = vec2(-to.y, to.x);
+	float torn = (ws_noise(p * 0.14 + 3.0) - 0.5) * 5.0 + (ws_noise(p * 0.5) - 0.5) * 3.0, puddle = 0.4 + 0.6 * step(0.42, ws_noise(p * 0.055 + 20.0));
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < stalls; i++) {
+		vec2 q = p - stall_at[i];
+		float r = length(q) / stall_wide.x, along = dot(q, to) / stall_wide.y, side = abs(dot(q, across) + torn) / 7.0;
+		float hit = along > 0.0 && along < 1.0 && side < 1.0 ? (1.0 - along) * (side < 0.55 ? 1.0 : 0.5) : 0.0;
+		sum += stall_light[i] * ((r < 0.45 ? 0.42 : (r < 0.7 ? 0.2 : (r < 1.0 ? 0.08 : 0.0))) + 1.0 * floor(hit * 5.0 + 0.7) / 5.0 * puddle);
+	}
+	return sum;
+}
+
 // The near look: `kind` as above, `n` its outward side, `d` the way the eye looks, `light` the power's colour, `on` how much of it is there; `red`: alarm.
 vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool bridge, bool crown, float red, float in_it, float fifth) {
 	float grazing = 1.0 - abs(dot(n, d));
@@ -300,11 +322,14 @@ void fragment() {
 		float lamps_on = max(taken, min(levels[0], 1.0)); // while a run climbs here its square is lit whatever burns above: ours where theirs is out
 		glow = mix(glow, mix(mix(LIME, SOLACE, min(levels[0], 1.0)), glow, taken), glass);
 		lamps_on = max(lamps_on, glass);
-		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, lamps_on, glow);
+		bool floor_of = ground && own.g > 0.12 && own.g < 0.24;
+		if (stalls > 0 && ground) own.rgb *= 1.0 - 0.45 * glass * own.a; // wet stone is darker
+		col = deck(p, own.rgb, 1.0 - own.a, tone, floor_of, lamps_on, glow);
 	}
 	if (glass > 0.0 && ground && (kind == 4 || at.y < foot + 0.02) && ours.x <= 0.0) {
 		float first = min(levels[0], 1.0);
 		col += glass * wet_ground(at, normalize(at - CAMERA_POSITION_WORLD), 0.62, SOLACE);
+		if (stalls > 0) col += glass * stall_ground((at.xz - middle) / metre, at.xz - CAMERA_POSITION_WORLD.xz);
 		for (int t = 0; t < 2; t++) { // and what falls down round their feet
 			float d = distance(at.xz, middle + vec2(sin(helix.x), -cos(helix.x)) * helix.z * (t == 0 ? 1.0 : -1.0));
 			col += glass * mix(LIME * 0.7, SOLACE, first) * (d < 3.4 ? 0.30 : (d < 5.4 ? 0.14 : (d < 9.0 ? 0.05 : 0.0)));

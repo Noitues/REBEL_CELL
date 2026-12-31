@@ -14,11 +14,17 @@ const PHOTO_W := 128.0
 const CHIP_DIE := 62.0
 const PEN_PX := 16
 const NAME_PX := 20
-const PICK_PX := 20.0
+const PICK_PX := 26.0
+## Right of the post-it.
+const PICK_W := 136.0
 const START_PX := 26.0
 const TILTS: Array[float] = [-1.4, 0.9, -0.6, 1.2]
 const PICKED_SCALE := 1.04
 const SHADOW_A := 0.28
+## START lies on a strip of paper of its own, beside what is still to do.
+const STRIP := Vector2(420.0, 82.0)
+const START_W := 168.0
+const STRIP_PX := 22
 
 var gs: BCampaignSession = null
 
@@ -50,8 +56,22 @@ func setup(p_gs: BCampaignSession) -> BStartPairs:
 	start.set_meta("move", "start")
 	start.disabled = c.pick.size() != gs.pick_n()
 	start.pressed.connect(func() -> void: intent.emit("start"))
-	add_child(start)
-	start.position = Vector2(CENTER_X - start.size.x * 0.5, 58.0 + SHEET.y + 36.0)
+	var strip := Control.new()
+	strip.name = "StartStrip"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.position = Vector2(CENTER_X - STRIP.x * 0.5, 58.0 + SHEET.y + 30.0)
+	strip.rotation_degrees = TILTS[2]
+	strip.draw.connect(func() -> void:
+		strip.draw_rect(Rect2(Vector2(4.0, 6.0), STRIP), Color(Palette.SHADOW, SHADOW_A))
+		strip.draw_rect(Rect2(Vector2.ZERO, STRIP), Palette.PAPER))
+	add_child(strip)
+	var who := c.cand.filter(func(o: BOperativeState) -> bool: return c.pick.has(o.cls)).map(func(o: BOperativeState) -> String: return o.cs.to_upper())
+	var note := NotebookPieces.pen("PICK SOMEBODY FIRST" if start.disabled else " + ".join(who), STRIP_PX, STRIP.x - START_W - 34.0)
+	note.name = "StartNote"
+	note.position = Vector2(20.0, (STRIP.y - note.size.y) * 0.5)
+	strip.add_child(note)
+	BVerb.seat(start, Vector2(STRIP.x - START_W - 8.0, 10.0), Vector2(START_W, STRIP.y - 20.0))
+	strip.add_child(start)
 	return self
 
 
@@ -91,7 +111,7 @@ func _sheet(i: int) -> Control:
 		l.position = Vector2(x, y)
 		slot.add_child(l)
 		y += l.size.y + 6.0
-	# the paired implant: its taped chip with the description on a post-it tucked under it
+	# the paired implant: its taped chip with a post-it that says its name and what it does
 	var imp_y: float = 26.0 + ph.size.y + 14.0
 	var tag: Label = NotebookPieces.pen(tr("STARTING IMPLANT"), PEN_PX, 0.0, Palette.PAPER_INK_SOFT)
 	tag.position = Vector2(22.0, imp_y)
@@ -102,15 +122,12 @@ func _sheet(i: int) -> Control:
 		chip.name = "Implant_" + d.id
 		chip.position = Vector2(22.0, imp_y + 26.0)
 		slot.add_child(chip)
-		var nm: Label = NotebookPieces.pen(_word(d).to_upper(), PEN_PX + 2, SHEET.x - 44.0)
-		nm.position = Vector2(22.0, imp_y + 26.0 + CHIP_DIE * 1.6)
-		slot.add_child(nm)
 	var move: String = "op:" + o.cls
 	var b: VerbSticker = BVerb.sticker(tr("DROP") if on else tr("PICK"), VerbSticker.Fill.WHITE if on else VerbSticker.Fill.YELLOW, PICK_PX)
 	b.name = "Move_" + move.replace(":", "_")
 	b.set_meta("move", move)
 	b.pressed.connect(func() -> void: intent.emit(move))
-	BVerb.seat(b, Vector2(0.0, SHEET.y - 62.0), Vector2(SHEET.x, 52.0))
+	BVerb.seat(b, Vector2(SHEET.x - PICK_W, SHEET.y - 72.0), Vector2(PICK_W, 52.0))
 	slot.add_child(b)
 	return slot
 

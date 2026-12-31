@@ -19,6 +19,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	super(p_data, model, current, visited, options)
 	_words = RoomWords.new(overlay)
 	overlay.add_child(_words)
+	overlay.covers = ground().boards_px
 	node_confirmed.connect(_words.take)
 
 
@@ -103,7 +104,7 @@ func _find_inside(stand: Dictionary) -> void:
 		_window_stand = _street_stand
 		return
 	var aspect := size.x / maxf(size.y, 1.0)
-	hall.show_alley("%s %s" % [ground().data.corp_id, _pass_room], size, Vector2i((size * get_viewport().get_final_transform().get_scale()).round()))
+	hall.show_sign("%s %s" % [ground().data.corp_id, _pass_room], Vector2i((size * get_viewport().get_final_transform().get_scale()).round()))
 	_window_stand = hall.window_pose(aspect, float(hall.look["air"]))
 	_room_stand = hall.ring_pose(aspect) if stand.has("ring") else hall.whole_pose(aspect)
 

@@ -174,12 +174,9 @@ func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
 	for kind: String in rest:
 		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
 		assert_not_null(hall, kind)
-		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
-		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
-		if hall.alley != null:
-			# The page finds the sign where the old shop page has it.
-			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
-			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		hall.show_sign("a visit", Vector2i(1280, 720))
+		assert_eq(hall.sign != null, kind == "mainframe", "only the shop has the sign: " + kind)
+		assert_eq(hall.get_node_or_null(^"Shop") != null, kind == "mainframe")
 		var word: RoomPicture = null
 		for c in hall.get_children():
 			word = c if c.name == &"Word" else word
@@ -312,3 +309,14 @@ func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
 	assert_ne(by, Vector2.ZERO, "it lay on a room")
 	assert_eq(by.x, 0.0, "along its edge")
 	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
+
+
+func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
+	var board: Array[PackedVector2Array] = [PackedVector2Array([Vector2(40, -10), Vector2(60, -10), Vector2(60, 10), Vector2(40, 10)])]
+	var parts := StreetRouteOverlay._uncovered(PackedVector2Array([Vector2(0, 0), Vector2(100, 0)]), board)
+	assert_eq(parts.size(), 2, "it is seen on both sides")
+	for part in parts:
+		for p in part:
+			assert_true(p.x <= 40.1 or p.x >= 59.9, "and not on the board")
+	assert_gt(_view.ground().boards_px().size(), 3, "the street has such boards")
+	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")

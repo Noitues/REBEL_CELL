@@ -423,8 +423,8 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 	var ground := view.stage
 	for y in range(8, 1024, 8):
 		for x in range(8, 1024, 8):
-			var a := CityQuarters.district(ground._map, x, y)
-			var b := CityQuarters.district(ground._map, x - 8, y)
+			var a := CityHues.district(ground._map, x, y)
+			var b := CityHues.district(ground._map, x - 8, y)
 			if a != b and a >= 0 and b >= 0 and a < 15 and b < 15 and ground._quarters[a] == ground._quarters[b]:
 				fail_test("%d and %d have one hue" % [a, b])
 				return

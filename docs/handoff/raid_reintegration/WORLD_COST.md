@@ -11,13 +11,50 @@ Close the game and other heavy programs, open a terminal in the project's folder
     python tools/run_windowed.py --allow-main-checkout --log world_cost.log -- --resolution 1920x1080 res://tools/transition_lab/world_cost.tscn -- --card
 
 (If it cannot find `godot`: add `--godot "C:/path/to/Godot.exe"` before `--log`.) No editor is needed, no window comes to the front, nothing makes a sound. It
-walks all ten stands and measures the three dearest again with less smooth edges and a coarser 3D picture. That is about a minute of measuring and some
-loading. Then **`world_cost_card.txt`** lies in the project's folder: that is the file to send. It names the graphics card, the processor and the system,
+first plays the flights by itself (a run of the real game, then once round through title, city and a raid), then
+walks all ten stands and measures the three dearest again with less smooth edges and a coarser 3D picture. That takes some minutes. Then **`world_cost_card.txt`** lies in the project's folder: that is the file to send. It names the graphics card, the processor and the system,
 and nothing else about you or the computer.
 
 What to look at: the column "middle" for `run`, `choice` and `raid_map`. 16.6 is 60 pictures a second, 33 is 30.
+For the flights: "longest" against "usual" in each line. A picture that took many times the usual one is a stutter; the lines under it say what came in it.
 
-(On a computer without a graphics card it takes about four minutes, and 2x there is the same as OFF.)
+(On a computer without a graphics card it takes about ten minutes, and 2x there is the same as OFF.)
+
+## The flights: no picture may take much longer than the others
+
+Counted by `FrameWatch` without a card: **main** = milliseconds of the game's own work in one picture (320 x 180, a slow processor; a desktop is some times
+faster), and how many shaders were drawn for the first time in it. `stage_lab.tscn -- --frames` (folder `tools/fight_lab`) plays a run of the real game,
+`whole_loop.tscn -- --auto --frames` the labs' round. Longest picture of each, before -> now:
+
+| flight of the real game | before | now | what it was |
+|---|---|---|---|
+| title -> street, the press | about 2,400 (2,000 of it waiting) | 60 | the far city was built only now; the World opened; the dock's notebook was painted (gone since batch 24) |
+| title -> street, the street appears | 42 first uses in one picture | 3 | every shader of the street drawn for the first time |
+| into a room, on the way | 306 | 275 (second time 155) | the lock and its ring as a picture, the page made beside it |
+| into a room, the fight's page comes | 2,608 | 280 (second time 155) | our wedges painted, pixel by pixel; the rest is the page itself |
+| the wheel after SEND IT | 2,162 | 140 | the same six wedges at their new places |
+| the move that wins | 2,082 | 34 | the same, and the faces of the reward |
+| the reward's page | 282 | 1.5 | three card faces |
+| out of a room | 101 | 98 | the route's pencil lines are laid anew |
+
+| flight of the labs' round | before | now |
+|---|---|---|
+| title -> city | 990 | 62 |
+| city -> street | 1,716 | 49 |
+| street -> room | 5,627 | 108 |
+| street -> city | 103 | 92 |
+| city -> raid | 447, then 1,736 in the first pictures | 102 |
+| end -> title | 234 | 110 |
+
+What keeps it so:
+
+- **While the title stands** (`BGame._warm_screens`, `RunWorld.prepare`, `open_ahead`): the far city is built in the pool, `FirstUses` compiles the shaders and
+  draws each once with each layout of mesh it meets, one piece in a picture; then the World is opened and drawn once, unseen. Whoever presses before it is
+  done waits as before.
+- **A new shader or a new layout of mesh in the World**: `FrameWatch` prints "new in the picture" with its name and number. Put both into `FirstUses.DRAWN`.
+- **The wheel's paint** is made in the pool by `FwWedgeStore`: the first ring while the camera flies in, the rings of a turn while it plays. The pixels are the old
+  ones; they are kept for all fights, and a wheel turns them with its wedges. A page that will show a ring soon calls `FwWedgeStore.ahead([model])`.
+- **Card faces** share five milliseconds of a picture (`FwCardView.LAYERS_US`; a face draws nothing until its layers are there), and those of a reward are made while the lock opens.
 
 ## The table
 
@@ -88,3 +125,19 @@ In this order. None of it is measured on a card; it is what the counts point to.
 4. **Memory**: about 300 MB at the most at 1280 x 720. No worry on a card with 2 GB; the least sure on a laptop whose graphics share the computer's memory.
 
 I would not worry about lights and shadows (none), see-through layers (1.5 at the most), the World's own 10 to 250 draws, or half a million triangles.
+
+## The city lit by district (2026-12-31)
+
+`world_lab --measure`, llvmpipe, 1280 x 720, ms a picture, one run each; two runs of the same state differ by up to about 10 %. Draws, triangles and memory are the same.
+
+| stand | before | now |
+|---|---|---|
+| city | 399 | 358 |
+| the Core from the city | 334 | 315 |
+| down, 2.5 s | 276 | 253 |
+| down, 4.0 s | 569 | 568 |
+| down, 5.2 s | 667 | 623 |
+| the street | 598 | 563 |
+
+So it is not dearer. The first version was (city 465): it went through 32 places for every point. The quiet round a place is now in the quarters' map.
+That map (208 x 208) takes 58 ms in the pool once, and 0.3 ms on the main thread when the places change. THE CLIMB's own stands were not measured.

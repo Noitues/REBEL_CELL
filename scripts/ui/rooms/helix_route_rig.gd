@@ -8,9 +8,8 @@ const OUTLINE := 40
 
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
-## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
-var on_street := false
 var _square: HelixSquare
+var _stalls: HelixStalls
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
@@ -26,7 +25,7 @@ func climb() -> HelixRouteData:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.is_open() and (not on_street or world.has_street(CityViewModel.THEIRS)):
+	if not _built and world.is_open() and world.has_street(CityViewModel.THEIRS):
 		_built = true
 		_raise()
 		prepared.emit()
@@ -43,10 +42,19 @@ func _raise() -> void:
 	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]))
 	world.set_glow(1.0, float(lamp["bloom"]), float(lamp["from"]))
 	var metre := world.look.metre
+	var helix := HelixRouteData.helix()
+	var lead: Array = helix["lead"]
+	world.air.haze = Vector2(helix["haze"][0], helix["haze"][1]) * metre
+	world.air.reach = float(helix["reach"]) * metre
+	world.air.spot = float(helix["spot"])
+	world.air.lead = Vector3(lead[0], float(lead[1]) * metre, float(lead[2]) * metre)
+	world.air.rise(self)
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
 	_square = HelixSquare.new(world.core, metre)
 	world.add_place(_square)
+	_stalls = HelixStalls.new(world.core, metre)
+	world.add_place(_stalls)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -146,15 +154,21 @@ func _exit_tree() -> void:
 		_glow.queue_free()
 	if is_instance_valid(_square):
 		_square.queue_free()
+	if is_instance_valid(_stalls):
+		_stalls.queue_free()
 	_signs.clear()
+	if is_instance_valid(world) and world.air.of != self and world.air.of != null:
+		return
 	if is_instance_valid(world) and is_instance_valid(world.core):
 		if is_instance_valid(_pane):
 			world.core.drop_pane(_pane)
 		world.core.open_rooms([], PackedVector3Array(), [])
 		world.core.set_bloom(0.0, 1.0, 0.0)
 		world.core.set_glass(0.0)
+		world.core.set_stalls()
 	if is_instance_valid(world):
 		world.set_glow(0.0, 0.0, 1.0)
+		world.air.fall(self)
 
 
 func open_hall(id: String) -> WorldRoom:
@@ -193,11 +207,11 @@ func _show_room(id: String) -> void:
 	halls[id].set_door(room_door_of(id))
 
 
-## How much brighter than in a street a room is from out here; one with a lit view behind it (the shop's) has light enough of its own.
+## How much brighter than in a street a room is from out here; the shop's sign has light enough of its own.
 func _shine_of(id: String) -> float:
 	var on := HelixRouteData.helix()
 	var k := float(on["offered"] if id in _offered else on["shine"])
-	return k * float(on["view"]) if halls[id].alley != null else k
+	return k * float(on["view"]) if halls[id].rest.has("shop") else k
 
 
 func set_room_bare(id: String, bare: bool) -> void:

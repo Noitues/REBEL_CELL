@@ -124,6 +124,13 @@ func close() -> void:
 	_path = ""
 
 
+## Waits until nothing is being built: the program ends, and a job must not outlive what it reads.
+func rest() -> void:
+	while not _jobs.is_empty():
+		_want.clear()  # nothing new after these
+		_wait(_jobs.keys()[0])
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for kind: String in _jobs:
@@ -185,8 +192,9 @@ func _start(kind: String, build: Callable) -> void:
 	var nr := _asked
 	var task := -1
 	if on_threads():
+		var what := &"city far" if kind == "far" else &"city near"  # near, home and spot are built by the same lines
 		task = WorkerThreadPool.add_task(func() -> void:
-			box.append(build.call())
+			FirstRun.run(what, func(_i: int) -> void: box.append(build.call()), 0)
 			_tell.call_deferred(id, kind, nr))
 	else:
 		box.append(build.call())

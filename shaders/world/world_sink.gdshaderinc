@@ -30,6 +30,11 @@ bool ws_open(vec2 p) { // the wet street lies here instead
 	return s.y < 15.9 && s.y > -street_near && street_wet > abs(s.x - street_front.z) && abs(s.x) < 900.0;
 }
 
+// How much the street's own dark paving lies at `p`: round the street; far off are the river and the city's own ground.
+float ws_paved(vec2 p) {
+	return street_front.w * smoothstep(1500.0, 700.0, length(ws_uv(p)));
+}
+
 vec3 ws_paving(vec2 p) {
 	vec2 m = p * 10.0, slab = abs(fract(m / 9.0) - 0.5) * 9.0;
 	vec3 c = vec3(0.012, 0.012, 0.02) * (0.65 + 0.7 * ws_noise(m * 0.06)) * (0.85 + 0.3 * step(0.5, ws_hash(floor(m / 9.0))));

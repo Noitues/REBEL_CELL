@@ -155,6 +155,8 @@ var result: RaidBResult = null
 var notes := RaidBNotes.new()
 ## Only in a copy that looks ahead: no combos are noted; the places of the last raid stand whatever happens.
 var quiet: bool = false
+## This raid was played before and its next move is known (`RaidBInput.replay`): no reports, nobody asks whether it is decided already, and what a play bought is only counted on demand (`RaidBPlaying.count_later`). What happens is the same.
+var again: bool = false
 var stone: bool = false
 ## The ways as the streets stand, by RaidBUnit.way_key; made anew when a roadblock, a container or a site changes.
 var fields: Dictionary[int, RaidBField] = {}

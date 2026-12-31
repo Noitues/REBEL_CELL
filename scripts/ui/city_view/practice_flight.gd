@@ -4,7 +4,8 @@ extends Control
 ## to the ring on the wall, and the same way back. One camera in the one city; the room was behind the glass all the while.
 ##
 ## Use: put it over a `World`; `go_in`; on `arrived` the fight may deal; `go_home` when it is over; on `home` the
-## start page takes over. A press ends the move that runs. While it stands inside, SIMULATE hangs top left as a tag: nothing here counts.
+## start page takes over. A press ends the move that runs. While it stands inside, what was pressed hangs top left as a tag: nothing here counts.
+## In the game `BPracticePage` plays it.
 
 ## The camera stands before the ring; `skipped`: a press ended it.
 signal arrived(skipped: bool)
@@ -28,8 +29,6 @@ const LESSONS := {
 
 ## Tests and labs: flown whatever the look data says.
 static var forced := false
-## The player is in our room: the title that opens next begins there and flies home.
-static var away := false
 
 var look: PracticeLookData = load(PracticeLookData.CONFIG_PATH)
 var part := Part.NONE
@@ -50,16 +49,9 @@ func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## True when SIMULATE flies home to our ring (`PracticeLookData.on`).
+## True when the title offers practice (`PracticeLookData.on`).
 static func is_on() -> bool:
 	return forced or (load(PracticeLookData.CONFIG_PATH) as PracticeLookData).on
-
-
-## Practice was left and the start page stands again: from before the ring back to its place `to`.
-func come_home(world: World, to: WorldPose) -> void:
-	_take(world, to)
-	part = Part.INSIDE
-	go_home()
 
 
 func _take(world: World, from: WorldPose) -> void:

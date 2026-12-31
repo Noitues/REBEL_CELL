@@ -81,6 +81,8 @@ var target_word := Vector2(TARGET_FONT, -0.12)
 var target_left := false
 ## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
 var behind := Callable()
+## Gives what hangs before the paths, as outlines in px: a line goes on behind them. None: nothing does.
+var covers := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -385,6 +387,7 @@ func _collect_links(kk: float, r: float) -> Array:
 		var st := StreetRouteRules.link_state(data.run_graph, String(e["a"]), String(e["b"]), cur, state["visited"], state["options"])
 		keyed.append([order[st], "%s>%s" % [e["a"], e["b"]], st, e])
 	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else IdSort.less(a[1], b[1]))
+	var before: Array = covers.call() if covers.is_valid() else []
 	for row: Array in keyed:
 		var e: Dictionary = row[3]
 		var st: String = row[2]
@@ -404,6 +407,13 @@ func _collect_links(kk: float, r: float) -> Array:
 			var lit := lit_all or (branch.has(String(e["a"])) and branch.has(String(e["b"])))
 			dim = 1.0 if lit else DIM_IDLE
 		var col := _color(style["color"], float(style["alpha"]) * dim)
+		if not behind.is_valid() and not _fits(pts):
+			if (not intro or reveal_s >= 0.0) and (st != StreetRouteRules.LINK_OPTION or next_k > 0.0):
+				var runs: Array[PackedVector2Array] = []
+				for piece in _in_sight(pts):
+					runs.append_array(_runs_clear(_wobbled(PencilShapes.resample(piece, SAMPLE_PX), String(row[1]), wob), r + pad, blocks))
+				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": runs})
+			continue
 		var rs := PencilShapes.resample(pts, SAMPLE_PX)
 		if arched and across_keys.has(row[1]):
 			rs = _arched(rs)
@@ -420,12 +430,37 @@ func _collect_links(kk: float, r: float) -> Array:
 			for part in _seen_parts(e["path"], rs):
 				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
 			continue
-		var wobbled := PackedVector2Array()
-		for i in rs.size():
-			var j := _wobble(String(row[1]), i) * wob
-			wobbled.append(rs[i] + Vector2(j, -j * 0.6))
-		out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(wobbled, r + pad, blocks)})
+		for part in _uncovered(_wobbled(rs, String(row[1]), wob), before):
+			out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
 	return out
+
+
+## `pts` as a hand draws them: each a little off, by up to `wob` px.
+static func _wobbled(pts: PackedVector2Array, key: String, wob: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in pts.size():
+		var j := _wobble(key, i) * wob
+		out.append(pts[i] + Vector2(j, -j * 0.6))
+	return out
+
+
+## So many times the screen's diagonal a link may be long before only what is in sight of it is drawn: the camera goes through a front into a room, and
+## what it passes has points a million px away, which nobody can draw step by step in one frame.
+const LONGEST := 4.0
+## What counts as in sight (px round the screen).
+const ROUND := 200.0
+
+
+func _fits(pts: PackedVector2Array) -> bool:
+	var total := 0.0
+	for i in range(1, pts.size()):
+		total += pts[i - 1].distance_to(pts[i])
+	return total <= size.length() * LONGEST or size == Vector2.ZERO
+
+
+func _in_sight(pts: PackedVector2Array) -> Array[PackedVector2Array]:
+	var box := Rect2(Vector2.ZERO, size).grow(ROUND)
+	return Geometry2D.intersect_polyline_with_polygon(pts, PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]))
 
 
 ## `pts` as a bridge arc: the chord between the link's two ends (the street path's own bends are dropped), sampled densely (one point per ACROSS_STEP_PX, at least
@@ -450,6 +485,21 @@ static func _arched(pts: PackedVector2Array) -> PackedVector2Array:
 		var t := float(i) / float(n - 1)
 		out.append(from + chord * t + norm * lift * sin(PI * t))
 	return out
+
+
+## The parts of the line `pts` (px) that lie in none of the outlines `before`.
+static func _uncovered(pts: PackedVector2Array, before: Array) -> Array[PackedVector2Array]:
+	if before.is_empty():
+		return [pts]
+	var out: Array[PackedVector2Array] = []
+	var parts: Array[PackedVector2Array] = [pts]
+	for area: PackedVector2Array in before:
+		out = []
+		for part in parts:
+			if part.size() > 1:
+				out.append_array(Geometry2D.clip_polyline_with_polygon(part, area))
+		parts = out
+	return parts
 
 
 ## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.
