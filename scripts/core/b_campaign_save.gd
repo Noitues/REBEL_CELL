@@ -106,6 +106,17 @@ static func why_not(d: Variant) -> Dictionary:
 ## city; the replay must land on the saved city seed.
 ## `seen` (Callable(BCampaignSession, int)) is called after each input that is made again, with its place among them.
 static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, city_maker: Callable = Callable(), seen: Callable = Callable()) -> Variant:
+	if not d is Dictionary or (d as Dictionary).has("raidsFrom"):
+		return _load(d, K, RK, city_maker, seen)
+	# up to batch 31 raids were made another way than in batch 32, and neither says so in its saves: the way that leads to where the save stood is the right one
+	var out: Variant = _load((d as Dictionary).merged({"raidsFrom": BCampaignSession.NEVER}), K, RK, city_maker, seen)
+	if out is BCampaignSession or (out as Dictionary)["why"] != WHY_DRIFT:
+		return out
+	return _load((d as Dictionary).merged({"raidsFrom": 0}), K, RK, city_maker, seen)
+
+
+## `load_save` of a save that says from which input on its raids were made as today.
+static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: Callable, seen: Callable) -> Variant:
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
@@ -132,7 +143,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	gs.fw_goods_from = goods_from
 	gs.c.fw_goods = false
 	gs.goods_step()
-	gs.raids_from = int(d.get("raidsFrom", BCampaignSession.NEVER))  # a save without the key had fought its raids without signatures and with the browser's evidence
+	gs.raids_from = int(d["raidsFrom"]) if d.has("raidsFrom") else BCampaignSession.NEVER  # NEVER: without signatures and with the browser's evidence
 	gs.raids_step()
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}

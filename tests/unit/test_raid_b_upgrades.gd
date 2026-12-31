@@ -195,6 +195,18 @@ func test_a_campaign_with_two_raids_behind_it_opens_and_has_the_new_ones_from_th
 	BCampaignSession.dev_allowed = was
 
 
+func test_a_campaign_whose_raids_were_fought_as_today_opens_too_though_it_does_not_say_so() -> void:
+	var was := BCampaignSession.dev_allowed
+	BCampaignSession.dev_allowed = true
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/raid_b/saved_in_batch_32.json"))
+	assert_false(d.has("raidsFrom"))
+	var opened: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
+	assert_true(opened is BCampaignSession, str(opened).left(300))
+	if opened is BCampaignSession:
+		assert_eq([(opened as BCampaignSession).c.raids.size(), (opened as BCampaignSession).raids_from], [2, 0])
+	BCampaignSession.dev_allowed = was
+
+
 func test_the_second_raid_has_our_evidence_and_only_what_is_compared_with_the_browser_has_its_own() -> void:
 	var ground := RaidBFought.ground()
 	var stand := RaidBStand.new()
