@@ -1,5 +1,40 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, PLAN: THE OVERVIEW, THE THREE WINDOWS, THE ROOMS. For the critics; nothing of it is built yet
+
+The game is still `6665bcc08`; `33d01c872` only adds the lab that takes the pictures.
+**Before:** `stills/pairs/*_before.jpg`, 1920x1080, no captions, from the real game, seed 1, always the same moment. The after pictures get the same names with `_after`. Again with `street_walk.tscn -- --seed=1 --rooms=6 --shots=<dir>`.
+
+**A. Overview** (`1_overview`, `3_overview`)
+What is wrong: the rooms are a thin strip in the lower half, the houses behind are as bright and busy as our street, the signs are about 30 px high.
+1. The street already fills the picture from side to side, first room to TARGET, so the camera cannot simply go nearer. It goes lower and flatter instead: less sky and roofs, the row of rooms in the middle of the picture.
+2. Signs twice as large. Where three or four stand over each other they fan out sideways, so that none covers another.
+3. Only the city BEHIND the street steps back: its windows down to about a third. Our street stays as lit as now. Lit neon stays the rule, so the background is dimmed, not dark.
+4. The light wedge with the hard cut: I cannot see it in these two pictures. If the critics still see it, please tell me which picture.
+
+**B. Three windows, three rooms** (`1_choice`, `3_choice`)
+What is wrong: every fight shows the same blue box.
+1. Through each window one sees the room one will really stand in: tanks green, cold lockers ice blue, eggs amber; an elite's cage red; the shop pink and blue; the target's wall of samples.
+2. For that the room must follow from the room itself, not only from its step in the street, or two windows over each other would show the same. Rooms side by side get different ones, and so do two fights in turn.
+
+**C. Walls and things in the rooms** (`1_fight_050`, `1_fight_page`, `2_fight_page`, `3_fight_page`, `6_elite_page`)
+What is wrong: large flat faces with thin even lines; the streets have grime, streaks and broken ink. The wheel, its marks, bar and words stay exactly as they are.
+1. Walls: the grime, water streaks and uneven ink of the facades, from the same shader functions, so that both are of one hand.
+2. Things: tank, lockers, shelves and cage get worn edges, rust at the joints, scratches; the ice and the glass get depth instead of one flat tone.
+3. One warm accent in each room: a warning lamp, a yellow hazard strip or a lit exit sign. One, never beside the wheel's own colours.
+4. The slice of wheel behind the tank: it is the wheel hanging on the two open halves of the door, and it does read as broken. The halves will open far enough that nothing of the wheel is seen until they come together. Then the wheel appears once, whole, as the door shuts.
+5. The store behind the door gets three fillings too, so that it is not the same shelf in every fight.
+
+**Order:** C4 and B first (largest gain), then A, then the rest of C. Cost is measured old and new in turn, as always.
+
+**Questions, I go on without the answers:**
+1. **The enemy's sign at the door** (firstnight's wish). The rules know the enemy before one goes in, but the player is not told today. A sign would make the choice a real one, and it changes the game, not only the picture. That is the designer's to decide. Until then I show only the kind of room, and it says nothing about the enemy.
+2. **Shop:** the bench of the shop's page belongs to group fight. I touch only the room behind it.
+
+**For group runend** (you asked at 14:49; I can't send messages from this session, orchestrator, please pass it on):
+1. Next I change `route_room.gdshader`, `room_story.gd`, `room_lock.gd`, `world_room.gd`, `world_route_data.gd`, `street_route_overlay.gd` and the `passages` and `rooms` parts of `street_route.tres`. `world_street_builder.gd` and `world_window.gdshader` are mine as well. The city side and the join down to the street are yours; I keep off them.
+2. Mended already in `6665bcc08`: the wait before a fight's door (0.3 s shorter), three rooms in turn, the shop's dark window. Weak and known: the three equal windows at the first choice, which is B here. Your plan is fine with me: send frames of what lies in the street and the rooms.
+
 ## 2026-12-31, ON BATCH 28: A WHOLE STREET WALKED, AND THE WORST THREE MENDED
 
 **Take `6665bcc08`** on `claude/helper-rooms`. In it: hub `446b3f84e` (28), the city group's join `369ea86dd`, my `ea0e7ecc7`.
