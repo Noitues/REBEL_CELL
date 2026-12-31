@@ -17,7 +17,7 @@ const TARGETED: Array[String] = ["adj", "ours", "corp", "corpv"]
 const KIND_POWER := "POWER"
 const KIND_CHAIN := "CHAIN"
 const KIND_MARK := "MARK"
-## Why a card cannot be played (the `why` code; the screen words it through TextDb).
+## Why a card cannot be played (the `why` code; the screen words it).
 const WHY_OVER := "fight_over"
 const WHY_JUNK := "junk"
 const WHY_LOCKED := "play_lock"
@@ -190,7 +190,7 @@ func can_target(c: TakeoverCardState, i: int) -> bool:
 	return false
 
 
-## Target refusal codes of one wedge (S8 view API, A-119 / B-091; the screen words them through TextDb, `rule`
+## Target refusal codes of one wedge (S8 view API, A-119 / B-091; the screen words them, `rule`
 ## with the card's own `why` text).
 const TW_NOT_CORP := "not_corp"
 const TW_NOT_OURS := "not_ours"

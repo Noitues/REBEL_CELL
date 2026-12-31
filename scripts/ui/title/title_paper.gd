@@ -43,7 +43,6 @@ func _init(head: String, wide: float, lie: int) -> void:
 ## `words` in the pen of the page; `soft`: said beside something else.
 static func pen(words: String, px: int, soft: bool = false) -> Label:
 	var l := NotebookPieces.pen(words, px, 0.0, Color(NotebookPieces.PEN, SOFT) if soft else NotebookPieces.PEN)
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return l
 
 
@@ -52,8 +51,6 @@ static func line(words: String, key: String = "", px: int = WORD_PX) -> Button:
 	var b := Button.new()
 	b.text = words
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	b.set_meta(UiFocus.META_NO_SCALE, true)
 	as_line(b, px)
 	if key != "":
 		var k := pen(key, SMALL_PX, true)

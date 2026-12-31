@@ -250,7 +250,7 @@ func _rebuild() -> void:
 func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
 	var slots: int = maxi(gs.roster_cap(), crew.size())
-	_heading(_book.left_page, tr("ROSTER"))
+	_heading(_book.left_page, "ROSTER")
 	if gs.c.op(_at) == null and not crew.is_empty():
 		_at = crew[0].id
 	var i: int = 0
@@ -427,7 +427,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	var x: float = ph.position.x + photo_w + 12.0 if beside else 8.0
 	var y: float = ph.position.y + (MATE_NOTES if beside else ph.size.y + 8.0)
 	var notes: float = ALONE_NOTES - 6.0 if alone else room.x - x - 4.0
-	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv])]
+	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt("LV%d", [o.lv])]
 	if is_out(o):
 		said.append("OUT")
 	elif gs.c.station_of(o.id) != BCampaignState.HQ:  # at home is as it should be: nothing to say
@@ -576,7 +576,7 @@ func _carried(cell: Control, o: BOperativeState, y: float, x := 0.0) -> float:
 			break
 		var d := chips[i]
 		chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), d.build.substr(0, 1) if d.build != "" else "I", d.rarity, false, d.id))
-		UiTip.note(chip, "%s\n%s" % [TextDb.t(d, "display_name"), ImplantChipDress.description(d)])
+		UiTip.note(chip, "%s\n%s" % [ContentText.t(d, "display_name"), ImplantChipDress.description(d)])
 		cell.add_child(chip)
 	return y + wide + CARRY_GAP + (CARRY_CHIP + CARRY_GAP if below and not chips.is_empty() else 0.0)
 
@@ -634,7 +634,7 @@ func _spread(o: BOperativeState) -> void:
 	var look: NotebookLook = NotebookLook.shared()
 	var y: float = PAGE_PAD.y + 26.0
 	var nw: float = L.size.x - NOTES_X - 14.0
-	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
+	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt("LV%d", [o.lv]),
 		health_words(o), where_words(o)]
 	var ai: int = 0
 	for ln in lines.filter(func(words: String) -> bool: return words != ""):
@@ -666,7 +666,7 @@ func _spread(o: BOperativeState) -> void:
 	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
 	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
 		var d: Resource = gs.K.implants.get(k, null)
-		return TextDb.t(d, "display_name") if d != null else k)
+		return ContentText.t(d, "display_name") if d != null else k)
 	if carry != "":
 		var cl: Control = NotebookPieces.post_it(carry, CARRY_POST, 2, _tilt(o.id + 1) * 2.0, WEAPON_LARGE_PX - 4)
 		cl.name = "CarriesLine"
@@ -712,7 +712,7 @@ func _brings(o: BOperativeState, L: Control) -> void:
 
 ## The raid weapons of `o` on post-its, on the left page `L`.
 func _weapons(o: BOperativeState, L: Control) -> void:
-	var wh: Label = NotebookPieces.pen(tr("WEAPONS"), 18)
+	var wh: Label = NotebookPieces.pen("WEAPONS", 18)
 	wh.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
 	var wsw: ColorRect = NotebookPieces.highlight(Vector2(wh.size.x + 16.0, wh.size.y * 0.7), 1, -1.0)
 	wsw.position = wh.position + Vector2(-6.0, wh.size.y * 0.2)
@@ -746,7 +746,7 @@ func photo_rect() -> Rect2:
 
 ## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.
 func _wheel_page(o: BOperativeState, R: Control) -> void:
-	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
+	var head: Label = NotebookPieces.pen("TALENTS", 20)
 	head.name = "WheelHeader"
 	head.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
 	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 0, -1.0)
@@ -813,7 +813,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 		var taken: bool = o.tal.has(String(id))
 		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
 		var bench: String = BHqLook.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
-		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
+		var leaf: Dictionary = {"text": ContentText.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
 			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:
 			own.append(leaf)
@@ -825,7 +825,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 	if not own.is_empty():
 		out.append({"name": _class_name(o.cls).to_upper(), "ink": 1, "leaves": own.slice(0, LEAVES_MAX)})
 	if not any.is_empty():
-		out.append({"name": tr("ANY CLASS"), "ink": 0, "leaves": any.slice(0, LEAVES_MAX)})
+		out.append({"name": "ANY CLASS", "ink": 0, "leaves": any.slice(0, LEAVES_MAX)})
 	return out
 
 
@@ -833,7 +833,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
 	if not decks:
 		return
-	var dk: VerbSticker = BVerb.sticker(tr("Slap Stack"), VerbSticker.Fill.YELLOW, 15.0, 0.0)
+	var dk: VerbSticker = BVerb.sticker("Slap Stack", VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
 	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
 	var oid: int = o.id
@@ -842,7 +842,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 
 
 func _back_sticker(in_spread: bool) -> void:
-	var b: VerbSticker = BVerb.sticker(tr("BACK"), VerbSticker.Fill.WHITE, 15.0, 0.0)
+	var b: VerbSticker = BVerb.sticker("BACK", VerbSticker.Fill.WHITE, 15.0, 0.0)
 	b.name = "BackSticker"
 	b.set_meta(&"in_spread", in_spread)
 	BVerb.seat(b, Vector2(40.0, book_size().y - 52.0), Vector2(100.0, 32.0))
@@ -888,24 +888,24 @@ func _tilt(k: int) -> float:
 
 func _class_name(k: String) -> String:
 	var d: Resource = gs.K.classes.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func _weapon_name(k: String) -> String:
 	var w: BWeaponData = gs.RK.weapons.get(k)
-	return TextDb.t(w, "display_name") if w != null else k
+	return ContentText.t(w, "display_name") if w != null else k
 
 
 func _weapon_text(k: String) -> String:
 	var w: BWeaponData = gs.RK.weapons.get(k)
-	return TextDb.t(w, "text") if w != null else ""
+	return ContentText.t(w, "text") if w != null else ""
 
 
 func _talent_name(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
 	if d == null:
 		d = gs.RK.traits.get(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 func _talent_text(k: String) -> String:
@@ -913,4 +913,4 @@ func _talent_text(k: String) -> String:
 	if d != null:
 		return TalentW2Text.words(k, d)
 	d = gs.RK.traits.get(k)
-	return TextDb.t(d, "text") if d != null else ""
+	return ContentText.t(d, "text") if d != null else ""

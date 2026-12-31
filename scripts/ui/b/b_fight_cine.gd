@@ -250,7 +250,7 @@ func _start_book() -> void:
 	if _book != null:
 		return
 	var r: Rect2 = _book_rest()
-	_book = ClosedNotebook.new(tr("SLAP STACK"))
+	_book = ClosedNotebook.new("SLAP STACK")
 	_book.fit(r.size, 1.0)
 	_book.rotation_degrees = 0.0
 	_book.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -4,11 +4,11 @@ extends RefCounted
 ## motion, and what happens to such a press.
 ##
 ## - **A press** (`is_press`): a key going down (not an auto-repeat echo), mouse button 1-3
-##   going down (left, right, middle; the wheel's buttons are scrolling, not presses) or a
-##   pad button going down. Motion, drags and joystick axes are never presses.
+##   going down (left, right, middle; the wheel's buttons are scrolling, not presses).
+##   Motion and drags are never presses.
 ## - **The consume rule**: a press that completes a motion is consumed and does nothing
 ##   else. The helper ends its motion (the end state shows at once) and marks the event
-##   handled, so no control, page or scene behind it sees the press (a B that ends a
+##   handled, so no control, page or scene behind it sees the press (an Esc that ends a
 ##   viewer's landing never also leaves the Mainframe; a click that ends SEND IT's replay never
 ##   ends a second turn). A press when no motion plays is untouched.
 ##
@@ -78,7 +78,7 @@ const PANEL_STICKERS := &"panel_stickers"
 ## The group of every helper whose motion one press completes (ANIM-R5).
 const GROUP := &"motion_skip_helpers"
 
-## Focus-move actions (a menu's D-pad / arrows / Tab).
+## Focus-move actions (a menu's arrows / Tab).
 const FOCUS_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 ## The group every open PauseMenu is in (presses belong to it while it is open).
 const PAUSE_GROUP := &"pause_menu"
@@ -174,7 +174,7 @@ static func is_press(event: InputEvent) -> bool:
 	return pressed(event) and not jacking() and not opens_panel(event)
 
 
-## True when `event` is a key, a mouse button (not the wheel) or a pad button going down, whatever plays.
+## True when `event` is a key or a mouse button (not the wheel) going down, whatever plays.
 static func pressed(event: InputEvent) -> bool:
 	if event == null or not event.is_pressed() or event.is_echo():
 		return false
@@ -182,7 +182,7 @@ static func pressed(event: InputEvent) -> bool:
 	# it never completes a motion.
 	if InputMap.has_action(Motion.FAST_FORWARD_ACTION) and event.is_action(Motion.FAST_FORWARD_ACTION):
 		return false
-	if event is InputEventKey or event is InputEventJoypadButton:
+	if event is InputEventKey:
 		return true
 	if event is InputEventMouseButton:
 		var b := (event as InputEventMouseButton).button_index
@@ -209,8 +209,7 @@ static func opens_panel(event: InputEvent) -> bool:
 
 
 ## Consumes `event` for `node`'s viewport (the consume rule). Call it after the motion
-## has been completed. ANIM-R3 A4: Settings sees the press first (a pad press that ends a
-## motion still switches the prompts to the pad; Settings' own _input never gets it).
+## has been completed. ANIM-R3 A4: Settings sees the press first (`by_mouse`): its own _input never gets it.
 static func consume(node: Node, event: InputEvent = null) -> void:
 	if node == null or not node.is_inside_tree():
 		return
@@ -272,7 +271,7 @@ static func kept(b: Node, keep: Array) -> bool:
 	return false
 
 
-## True when `event` is a focus move (arrows, D-pad, Tab).
+## True when `event` is a focus move (arrows, Tab).
 static func is_focus_move(event: InputEvent) -> bool:
 	for a in FOCUS_ACTIONS:
 		if event.is_action(a):

@@ -86,10 +86,10 @@ static func _lay_forecast(v: Control, pen: PencilSet, s: TakeoverState, fc: Dict
 	var ev: TakeoverEvent = fc["ev"]
 	var after: TakeoverState = fc["state"]
 	for i in ev.b1x:
-		pen.word("b1_fw_%d" % int(i), TranslationServer.translate("WIPED"), v.rim_tag(int(i), 0), TAG_STEP, GreasePencilMark.Ink.BLOCK, 1.0, pa)
+		pen.word("b1_fw_%d" % int(i), "WIPED", v.rim_tag(int(i), 0), TAG_STEP, GreasePencilMark.Ink.BLOCK, 1.0, pa)
 	for i in after.sealed:
 		if not s.sealed.has(i):
-			pen.word("b1_fs_%d" % int(i), TranslationServer.translate("SEALS"), v.rim_tag(int(i), 1), TAG_STEP, GreasePencilMark.Ink.ARCANE, 1.0, pa)
+			pen.word("b1_fs_%d" % int(i), "SEALS", v.rim_tag(int(i), 1), TAG_STEP, GreasePencilMark.Ink.ARCANE, 1.0, pa)
 	if not after.b1.is_empty():
 		for i in after.b1["out"]:
-			pen.word("b1_fn_%d" % int(i), TranslationServer.translate("NEXT"), v.rim_tag(int(i), 2), TAG_STEP, GreasePencilMark.Ink.GRAY, 1.0, pa)
+			pen.word("b1_fn_%d" % int(i), "NEXT", v.rim_tag(int(i), 2), TAG_STEP, GreasePencilMark.Ink.GRAY, 1.0, pa)

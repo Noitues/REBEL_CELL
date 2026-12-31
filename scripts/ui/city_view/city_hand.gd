@@ -4,7 +4,7 @@ extends Control
 ## that is not in it: on its way, beside the place picked, at the place they hold.
 
 const CREW := "CREW"
-const MARKET := "MARKET" # TR
+const MARKET := "MARKET"
 ## How far below its place a card waits that is not in the hand (px).
 const UNDER := 170.0
 
@@ -311,7 +311,7 @@ func tab_at(p: Vector2) -> int:
 func _tab(k: int) -> Rect2:
 	var font := Palette.display()
 	var first := font.get_string_size(CREW, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
-	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var wide := first if k == 0 else font.get_string_size(String(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
 
@@ -348,7 +348,7 @@ func _words() -> void:
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
-		CityViewSigns.words(self, [CREW, tr(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+		CityViewSigns.words(self, [CREW, String(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
 	_credits(_tab(1).end + Vector2(18, -8))

@@ -75,8 +75,8 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 	for out: bool in [false, true]:
 		var gs := _campaign(out)
 		var first: BOperativeState = gs.c.cand[0]
-		var trait_word: String = TextDb.t(gs.RK.traits[first.traits[0]], "display_name").to_upper()
-		var weapon_word: String = TextDb.t(gs.RK.weapons[first.starters[0]], "display_name").to_upper()
+		var trait_word: String = ContentText.t(gs.RK.traits[first.traits[0]], "display_name").to_upper()
+		var weapon_word: String = ContentText.t(gs.RK.weapons[first.starters[0]], "display_name").to_upper()
 		var start: BStartPairs = add_child_autofree(BStartPairs.new().setup(gs))
 		assert_eq(_words(start).contains(trait_word), not out, "START: " + trait_word)
 		assert_eq(_words(start).contains(weapon_word), not out, "START: " + weapon_word)

@@ -9,7 +9,7 @@ const SMALL_PX := 13.0
 const TILT := -1.5
 
 
-## A sticker for `word` (already translated) with its fill, lettering `px` and `tilt`.
+## A sticker for `word` with its fill, lettering `px` and `tilt`.
 static func sticker(word: String, fill: int = VerbSticker.Fill.WHITE, px: float = SMALL_PX, tilt: float = TILT) -> VerbSticker:
 	var s := VerbSticker.new(word, fill, px, tilt)
 	s.pre_translated = true

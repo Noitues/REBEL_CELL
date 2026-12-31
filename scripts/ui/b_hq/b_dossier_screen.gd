@@ -75,7 +75,7 @@ const FAMILY_OTHER := "OTHER"
 const FAMILY_ORDER: Array[String] = ["ATTACK", "DEFEND", "HEAL", "STATUS", FAMILY_OTHER]
 ## The family of a wheel tag for a talent the kit does not draw (data: the kit folder's tag_family.json).
 const TAG_FAMILY_JSON := "res://assets/fw/kit/talent_wheel/tag_family.json"
-## The strings.csv key of the page's title (a label key, not a content id).
+## The page's title.
 const TITLE_KEY := "ARCHIVE"
 const CHIP_DIE := 92.0
 const RULE_W := 210.0
@@ -111,7 +111,7 @@ func tab() -> String:
 
 
 func _title() -> String:
-	return tr(TITLE_KEY)
+	return String(TITLE_KEY)
 
 
 func _subtitle() -> String:
@@ -227,19 +227,19 @@ func rows(k: String) -> Array:
 		KIND_OPERATIVES:
 			for id in _sorted(gs.K.classes):
 				var d: BClassData = gs.K.classes[id]
-				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": "",
-					"text": TextDb.t(d, "raid_role_text"), "cls": true})
+				out.append({"id": id, "name": ContentText.t(d, "display_name"), "kind": "",
+					"text": ContentText.t(d, "raid_role_text"), "cls": true})
 		KIND_TRAITS:
 			for id in _sorted(gs.RK.traits):
 				var t: Resource = gs.RK.traits[id]
-				out.append({"id": id, "name": TextDb.t(t, "display_name"), "kind": tr("TRAIT"), "text": TextDb.t(t, "text")})
+				out.append({"id": id, "name": ContentText.t(t, "display_name"), "kind": "TRAIT", "text": ContentText.t(t, "text")})
 		KIND_TALENTS:
 			for id in _sorted(gs.RK.talents):
 				var t: BTalentData = gs.RK.talents[id]
 				var tag: String = TalentWheel.tag_of(String(id), gs.RK)
 				var fam: String = talent_family(String(id), tag)
-				out.append({"id": id, "name": TextDb.t(t, "display_name"), "family": fam, "tag": tag,
-					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TalentW2Text.words(String(id), t)})
+				out.append({"id": id, "name": ContentText.t(t, "display_name"), "family": fam, "tag": tag,
+					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else "ANY CLASS", "text": TalentW2Text.words(String(id), t)})
 			# the wheel kit's own talents (AFTERSHOCK, BAD WIRING ...) that no raid talent file carries: name, family and rule from the kit
 			var have: Dictionary = {}
 			for r0 in out:
@@ -249,7 +249,7 @@ func rows(k: String) -> Array:
 					continue
 				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
 				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
-					"kind": tr("ANY CLASS"), "text": _kit_rule(key, kt)})
+					"kind": "ANY CLASS", "text": _kit_rule(key, kt)})
 			if gs.old_raid_out:
 				var silent := (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).talents_out
 				out = out.filter(func(r: Dictionary) -> bool: return not silent.has(String(r["id"]).trim_prefix("b_talent_").to_upper()))
@@ -260,9 +260,9 @@ func rows(k: String) -> Array:
 		KIND_WEAPONS:
 			for id in _sorted(gs.RK.weapons):
 				var w: BWeaponData = gs.RK.weapons[id]
-				out.append({"id": id, "name": TextDb.t(w, "display_name"),
-					"kind": tr("DMG %d . SHOTS %d . REACH %d") % [w.damage, w.shots, w.reach],
-					"text": TextDb.t(w, "text"), "rarity": w.rarity})
+				out.append({"id": id, "name": ContentText.t(w, "display_name"),
+					"kind": "DMG %d . SHOTS %d . REACH %d" % [w.damage, w.shots, w.reach],
+					"text": ContentText.t(w, "text"), "rarity": w.rarity})
 		KIND_STICKERS when gs.c.fw_goods:
 			var fw := FwContent.shared().cards
 			for id in _sorted(fw):
@@ -274,19 +274,19 @@ func rows(k: String) -> Array:
 				var c: BCardData = gs.K.cards[id]
 				if c.junk:
 					continue
-				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": c.kind.to_upper(),
+				out.append({"id": id, "name": ContentText.t(c, "display_name"), "kind": c.kind.to_upper(),
 					"text": BCardText.of(c), "rarity": c.rarity})
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": ImplantChipDress.description(m),
+				out.append({"id": id, "name": ContentText.t(m, "display_name"), "kind": "IMPLANT", "text": ImplantChipDress.description(m),
 					"rarity": m.rarity})
 		KIND_ENEMIES when gs.fw_perks():  # the netrun's fights are four-wedge: the page fills with the machines met there
 			var foes: Dictionary = FwContent.shared().enemies
 			for id in _sorted(foes):
 				var fe: FwEnemyData = foes[id]
 				var does: String = "%s: %s." % [fe.power, fe.power_text] if fe.power != "" else ""
-				out.append({"id": id, "name": TextDb.t(fe, "display_name"), "kind": "%s . %d HP A WEDGE" % [fe.tier, fe.wedge_hp],
+				out.append({"id": id, "name": ContentText.t(fe, "display_name"), "kind": "%s . %d HP A WEDGE" % [fe.tier, fe.wedge_hp],
 					"text": ("%s Leaves %s." % [does, fe.signature_status]).strip_edges()})
 		KIND_ENEMIES:
 			var protos: Dictionary = {}
@@ -295,12 +295,12 @@ func rows(k: String) -> Array:
 				protos[pd.proto_id] = pd
 			for id in _sorted(protos):
 				var pd2: BProtocolData = protos[id]
-				out.append({"id": id, "name": pd2.protocol_name if pd2.protocol_name != "" else String(id), "kind": tr("ENEMY WEDGE . %d HP") % pd2.hp,
+				out.append({"id": id, "name": pd2.protocol_name if pd2.protocol_name != "" else String(id), "kind": "ENEMY WEDGE . %d HP" % pd2.hp,
 					"text": "%s %s" % [pd2.fire_text, pd2.protocol_text]})
 		KIND_UNITS:
 			for id in _sorted(gs.RK.units):
 				var u: BUnitData = gs.RK.units[id]
-				out.append({"id": id, "name": TextDb.t(u, "display_name"), "kind": tr("RAID UNIT . SPD %d") % u.spd, "text": TextDb.t(u, "text")})
+				out.append({"id": id, "name": ContentText.t(u, "display_name"), "kind": "RAID UNIT . SPD %d" % u.spd, "text": ContentText.t(u, "text")})
 	return out
 
 
@@ -327,11 +327,11 @@ static func _tag_family() -> Dictionary:
 ## M11HQ: the family's word on the page.
 static func family_word(fam: String) -> String:
 	match fam:
-		"ATTACK": return TranslationServer.translate("ATTACK")
-		"DEFEND": return TranslationServer.translate("DEFEND")
-		"HEAL": return TranslationServer.translate("HEAL")
-		"STATUS": return TranslationServer.translate("STATUS")
-	return TranslationServer.translate("OTHER")
+		"ATTACK": return "ATTACK"
+		"DEFEND": return "DEFEND"
+		"HEAL": return "HEAL"
+		"STATUS": return "STATUS"
+	return "OTHER"
 
 
 ## M11HQ: the spray colour of a family: the kit's paint palette, its middle tone (a neutral grey for OTHER).
@@ -519,13 +519,13 @@ func _foot(p: Control) -> void:
 		return
 	var y: float = BOOK_AT.y + BOOK_H - 70.0
 	if spread > 0:
-		var pv: VerbSticker = BVerb.sticker(tr("PREV"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+		var pv: VerbSticker = BVerb.sticker("PREV", VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 		pv.name = "Prev"
 		BVerb.seat(pv, Vector2(BOOK_AT.x + 40.0, y), TAB_SLOT)
 		pv.pressed.connect(func() -> void: turn_to(spread - 1))
 		p.add_child(pv)
 	if spread < n - 1:
-		var nx: VerbSticker = BVerb.sticker(tr("NEXT"), VerbSticker.Fill.YELLOW, TAB_PX, 0.0)
+		var nx: VerbSticker = BVerb.sticker("NEXT", VerbSticker.Fill.YELLOW, TAB_PX, 0.0)
 		nx.name = "Next"
 		BVerb.seat(nx, Vector2(BOOK_AT.x + 1080.0 - 40.0 - TAB_SLOT.x, y), TAB_SLOT)
 		nx.pressed.connect(func() -> void: turn_to(spread + 1))
@@ -538,14 +538,14 @@ func _foot(p: Control) -> void:
 
 static func _kind_word(k: String) -> String:
 	match k:
-		KIND_OPERATIVES: return TranslationServer.translate("OPERATIVES")
-		KIND_TALENTS: return TranslationServer.translate("TALENTS")
-		KIND_TRAITS: return TranslationServer.translate("TRAITS")
-		KIND_WEAPONS: return TranslationServer.translate("WEAPONS")
-		KIND_STICKERS: return TranslationServer.translate("STICKERS")
-		KIND_ENEMIES: return TranslationServer.translate("ENEMIES")
-		KIND_UNITS: return TranslationServer.translate("UNITS")
-	return TranslationServer.translate("IMPLANTS")
+		KIND_OPERATIVES: return "OPERATIVES"
+		KIND_TALENTS: return "TALENTS"
+		KIND_TRAITS: return "TRAITS"
+		KIND_WEAPONS: return "WEAPONS"
+		KIND_STICKERS: return "STICKERS"
+		KIND_ENEMIES: return "ENEMIES"
+		KIND_UNITS: return "UNITS"
+	return "IMPLANTS"
 
 
 ## One entry in its cell on the page: the thing itself (a taped photo, a post-it, a die-cut sticker, a taped chip) and a hit area
@@ -584,7 +584,7 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			nt.position = Vector2(3.0, STICKER_BOX.y + 2.0)
 			cell.add_child(nt)
 			if idx % 3 == 0:  # a pen note between the stickers, as the reference's margins carry
-				var words: Array[String] = [tr("KEEP"), tr("TRY THIS"), tr("COMBO"), tr("CHEAP")]
+				var words: Array[String] = ["KEEP", "TRY THIS", "COMBO", "CHEAP"]
 				var pn: Label = NotebookPieces.pen(words[(idx / 3) % words.size()], 12, 0.0)
 				pn.rotation_degrees = -8.0
 				pn.position = Vector2(c.x - pn.size.x - 4.0, 2.0)
@@ -788,9 +788,9 @@ func _sections_row(p: Control) -> void:
 
 static func _section_word(sec: String) -> String:
 	match sec:
-		SEC_CELL: return TranslationServer.translate("OUR CELL")
-		SEC_REPORTS: return TranslationServer.translate("INCIDENT REPORTS")
-	return TranslationServer.translate("FILES")
+		SEC_CELL: return "OUR CELL"
+		SEC_REPORTS: return "INCIDENT REPORTS"
+	return "FILES"
 
 
 ## One pen line on `pg` at `y`; returns the y under it.
@@ -807,21 +807,21 @@ func _cell_pages() -> void:
 	var c: BCampaignState = gs.c
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
-	_head_on(lp, tr("OUR CELL"))
+	_head_on(lp, "OUR CELL")
 	var y: float = PAGE_PAD.y + HEAD_H
 	var act: Array[BOperativeState] = gs.active_crew()
-	y = _line(lp, "%s (%d)" % [tr("CREW ACTIVE"), act.size()], y)
+	y = _line(lp, "%s (%d)" % ["CREW ACTIVE", act.size()], y)
 	for o in act:
-		y = _line(lp, "%s . %s . %s %d" % [o.cs.to_upper(), o.cls.to_upper(), tr("LV"), o.lv], y, LINE_PX - 4)
+		y = _line(lp, "%s . %s . %s %d" % [o.cs.to_upper(), o.cls.to_upper(), "LV", o.lv], y, LINE_PX - 4)
 	var bench: int = 0
 	for o in c.crew:
 		if not act.has(o):
 			bench += 1
-	y = _line(lp, "%s (%d)" % [tr("BENCH"), bench], y + 6.0)
+	y = _line(lp, "%s (%d)" % ["BENCH", bench], y + 6.0)
 	for o in c.crew:
 		if not act.has(o):
 			y = _line(lp, "%s . %s" % [o.cs.to_upper(), o.cls.to_upper()], y, LINE_PX - 4)
-	var open: VerbSticker = BVerb.sticker(tr("OPEN ROSTER"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+	var open: VerbSticker = BVerb.sticker("OPEN ROSTER", VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 	open.name = "OpenRoster"
 	BVerb.seat(open, Vector2(PAGE_PAD.x + 8.0, lp.size.y - 70.0), TAB_SLOT + Vector2(40.0, 0.0))
 	open.pressed.connect(func() -> void: roster_requested.emit())
@@ -837,11 +837,11 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	ry = _line(rp, tr("SLAP STACK: %d stickers") % stack, ry)
+	ry = _line(rp, "SLAP STACK: %d stickers" % stack, ry)
 	if not gs.old_raid_out:
-		ry = _line(rp, tr("ARMORY: %d weapons") % weapons, ry)
-	for ln in [tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
-			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
+		ry = _line(rp, "ARMORY: %d weapons" % weapons, ry)
+	for ln in ["TERRITORY: %d / %d sites" % [claimed, c.sites.size()],
+			"%s: %d" % ["HEAT", c.heat], "%s: %d / %d" % ["HQ INTEGRITY", c.hq_hp, c.hq_max], "%s: %d" % ["CREDITS", c.credits]]:
 		ry = _line(rp, String(ln), ry)
 	_cell_wide(rp, ry + 10.0)
 
@@ -852,8 +852,8 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var c: BCampaignState = gs.c
 	var w: float = rp.size.x - PAGE_PAD.x * 2.0
 	var on: bool = gs.cell != null and gs.cell.on()
-	var head: String = tr("CELL-WIDE: nothing yet") if not on else \
-		"%s %d / %d" % [tr("CELL-WIDE: DOCTRINE"), c.doc.size(), gs.cell.slots()]
+	var head: String = "CELL-WIDE: nothing yet" if not on else \
+		"%s %d / %d" % ["CELL-WIDE: DOCTRINE", c.doc.size(), gs.cell.slots()]
 	var slot: Label = NotebookPieces.pen(head, LINE_PX - 4, w)
 	slot.name = "CellWideSlot"
 	slot.position = Vector2(PAGE_PAD.x + 8.0, y0)
@@ -875,18 +875,18 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	for k in ws:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(c.doc[k]))
 		if d != null:
-			y = _line_at(rp, "%s%s" % [TextDb.t(d, "display_name"), (" (" + tr("OFF") + ")") if c.root_dmg.has(int(k)) else ""], x, y, lw)
+			y = _line_at(rp, "%s%s" % [ContentText.t(d, "display_name"), (" (" + "OFF" + ")") if c.root_dmg.has(int(k)) else ""], x, y, lw)
 	for cb in c.doc_combos:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(cb["id"]))
 		if d != null:
-			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
+			y = _line_at(rp, "%s: %s" % ["COMBO", ContentText.t(d, "display_name")], x, y, lw)
 	for o in c.crew:
 		for t in o.tal:
 			var bt: String = BHqLook.bench_text(gs.cell.bench_of(t))
 			if bt != "":
 				var tal: BTalentData = gs.RK.talents.get(t, null)
-				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t
-				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + tr("ACTIVE") + ")"], x, y, lw)
+				var nm: String = ContentText.t(tal, "display_name").to_upper() if tal != null else t
+				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + "ACTIVE" + ")"], x, y, lw)
 
 
 ## The rule of a talent only the wheel's kit knows, with what it does in a raid.
@@ -907,11 +907,11 @@ func _line_at(page: Control, words: String, x: float, y: float, w: float) -> flo
 func _report_pages() -> void:
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
-	_head_on(lp, tr("INCIDENT REPORTS"))
+	_head_on(lp, "INCIDENT REPORTS")
 	var rs: Array[Dictionary] = gs.archive.reports if gs.archive != null else ([] as Array[Dictionary])
 	var y: float = PAGE_PAD.y + HEAD_H
 	if rs.is_empty():
-		var none: Label = NotebookPieces.pen(tr("No documents taken yet."), LINE_PX, lp.size.x - PAGE_PAD.x * 2.0)
+		var none: Label = NotebookPieces.pen("No documents taken yet.", LINE_PX, lp.size.x - PAGE_PAD.x * 2.0)
 		none.name = "NoReports"
 		none.position = Vector2(PAGE_PAD.x + 8.0, y)
 		lp.add_child(none)
@@ -935,15 +935,15 @@ func _report_pages() -> void:
 		return
 	var rr: Dictionary = rs[pick]
 	var py: float = PAGE_PAD.y + 8.0
-	for ln in [tr("CORPORATE SECURITY DIVISION"), tr("INCIDENT REPORT // CONFIDENTIAL"), tr("SUBJECT: unauthorized incursion, %s.") % String(rr["name"]).to_upper(),
-			tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
-			tr("Everything of value in the building has been taken. The inventory is attached.")]:
+	for ln in ["CORPORATE SECURITY DIVISION", "INCIDENT REPORT // CONFIDENTIAL", "SUBJECT: unauthorized incursion, %s." % String(rr["name"]).to_upper(),
+			"The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold.",
+			"Everything of value in the building has been taken. The inventory is attached."]:
 		py = _line(rp, String(ln), py, LINE_PX - 4)
 
 
 ## The paper stolen from the boss (FwBossDoc), the last thing in the list: on page `rp` when it was asked for or nothing else is there.
 func _boss_paper(lp: Control, rp: Control, boss: FwState, y: float, alone: bool) -> void:
-	var words: String = TextDb.t(FwContent.shared().enemies[boss.enemy_id], "display_name")
+	var words: String = ContentText.t(FwContent.shared().enemies[boss.enemy_id], "display_name")
 	var on: bool = alone or report_picked == BOSS_PAPER
 	var b: VerbSticker = BVerb.sticker(words, VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.PINK, TAB_PX, 0.0)
 	b.name = "BossPaper"

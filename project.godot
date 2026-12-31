@@ -37,10 +37,6 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
-[internationalization]
-
-locale/translations=PackedStringArray("res://assets/text/strings.en.translation")
-
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/rc_look/plugin.cfg")

@@ -626,7 +626,7 @@ func _show_name() -> void:
 
 ## A combo's name slaps on as a sticker over the units it caught.
 func _name_combo(jump: bool) -> void:
-	var word := tr(String(_circled().get("word", "")))
+	var word := String(_circled().get("word", ""))
 	if word == "":
 		return
 	if _named != null:

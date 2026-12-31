@@ -158,7 +158,7 @@ func _draw() -> void:
 			if bool(leaf.get("bench", false)):
 				# PCW1: the BENCH tag sticker on the leaf's top right corner (yellow paper, ink border, the word)
 				# HQ1: now a die-cut sticker with a bench pictogram (HqStickerKit)
-				var bw: String = tr("BENCH")
+				var bw: String = "BENCH"
 				var bs: Vector2 = HqStickerKit.bench_tag_size(Palette.display(), bw, BENCH_PX)
 				var br := Rect2(Vector2(lr.end.x - bs.x * 0.7, lr.position.y - bs.y * 0.6), bs)
 				HqStickerKit.bench_tag(self, br, bw, Palette.display(), BENCH_PX)

@@ -3,9 +3,7 @@ extends StickerButton
 ## A shop item's buy button (H23 S8: the Mainframe's price tags and the BUY / SHRED notes on
 ## its sign did not read as buttons): a taped yellow sticker at the foot of the item's
 ## card or tile reading "BUY ⊙45" (the coin drawn), "BUY ⊙100-150" when the price depends
-## on the slot, and the pad button that presses it ("A") while its item has focus and a
-## pad is in use. The item stays the focus stop (pad focus walks the items as before);
-## pressing the sticker presses the item. Its lettering follows the item's text size and
+## on the slot. Pressing the sticker presses the item. Its lettering follows the item's text size and
 ## shrinks to the item's width. View only.
 
 ## Lettering and height at the item's text scale 1.0 (px), the least lettering (px), and
@@ -75,17 +73,10 @@ func _ready() -> void:
 	refit()
 
 
-## The words on the sticker: "BUY 45", and the pad button while its item has focus
-## ("BUY 45  A").
+## The words on the sticker: "BUY 45".
 func label_text() -> String:
-	var t := ("%s %s" % [tr(verb), host.price_words() if host != null else ""]).strip_edges()
-	var key := pad_key()
-	return ("%s  %s" % [t, key]) if key != "" else t
-
-
-## The pad button that buys (shown while the item has focus and a pad is in use).
-func pad_key() -> String:
-	return ""  # A-219: no focus, so no pad key on the focused item
+	var t := ("%s %s" % [String(verb), host.price_words() if host != null else ""]).strip_edges()
+	return t
 
 
 func _scale() -> float:
@@ -147,15 +138,14 @@ func _needed(fs: int, s: float) -> float:
 ## The width the tag needs to letter its words at the item's full text size on one line (px).
 func full_width() -> float:
 	var s := _scale()
-	# the price alone (the pad button shown while focused may shrink it: the item never resizes on focus)
+	# the price alone
 	return _needed_lines(PackedStringArray([host.price_words() if host != null else ""]), roundi(BUY_FONT * s), s)
 
 
-## The words on the tag: the price (and the pad button while its item has focus).
+## The words on the tag: the price.
 func tag_words() -> String:
 	var t := host.price_words() if host != null else ""
-	var key := pad_key()
-	return ("%s  %s" % [t, key]) if key != "" else t
+	return t
 
 
 ## The width the sticker needs for `lines` at lettering `fs` (the widest line).

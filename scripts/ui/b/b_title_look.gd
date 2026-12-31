@@ -6,7 +6,7 @@ extends Resource
 ## Verb id -> the baked sticker's key under VerbSticker.ART_DIR (`<key>.png`, `<key>_burst_N.png`). A key with no file
 ## falls back to the kit's drawn sticker.
 @export var verb_art: Dictionary = {&"breach": "breach", &"overthrow": "overthrow"}
-## Verb id -> {"word": the sticker's word}; it goes through tr() where it is shown.
+## Verb id -> {"word": the sticker's word}.
 @export var verb_words: Dictionary = {}
 ## The blurred 3D city's look (CityBackdropLook) and the corporation whose HQ it frames (Solace only).
 @export var city_look: CityBackdropLook = null

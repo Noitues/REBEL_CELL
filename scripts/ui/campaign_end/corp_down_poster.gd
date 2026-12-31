@@ -42,7 +42,7 @@ const STICKER_HANG := 0.5
 const STICKER_SEED := 7
 
 var style: CorpHouseStyle = null
-## The house name and the boss as printed (translated).
+## The house name and the boss as printed.
 var house_shown: String = ""
 var boss_name: String = ""
 var pencil: GreasePencilMark = null
@@ -72,7 +72,7 @@ func _init(corporation_id: StringName = &"", display_name: String = "", p_boss_n
 	add_child(pencil)
 	sticker = VinylSticker.new()
 	sticker.name = "CorpDown"
-	sticker.text = tr("CORP DOWN")
+	sticker.text = "CORP DOWN"
 	sticker.fill = VinylSticker.Fill.YELLOW
 	# It grows with the text as far as the poster does (GROW_MAX).
 	sticker.font_step = roundi(STICKER_STEP * minf(1.0, GROW_MAX / maxf(Settings.text_scale, 0.01)))
@@ -184,7 +184,7 @@ func _draw() -> void:
 	# The boss's name and the house's division, whole words, centred on the seal's line (above
 	# the sticker's hang).
 	var lines := HeatPoster.wrap_words(head, boss_name.to_upper(), hs, room)
-	var div := HeatPoster.wrap_words(mono, tr(style.division), fs, room)
+	var div := HeatPoster.wrap_words(mono, String(style.division), fs, room)
 	var block := lines.size() * head.get_height(hs) + div.size() * mono.get_height(fs)
 	var y := b.position.y + PAD * k + maxf(0.0, (b.size.y * WORDS_SHARE - PAD * k - block) * 0.5) + head.get_ascent(hs)
 	for line in lines:

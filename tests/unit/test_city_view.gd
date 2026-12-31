@@ -244,7 +244,7 @@ func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
 	var e := InputEventMouseMotion.new()
 	e.position = photo.get_center()
 	view._gui_input(e)
-	assert_eq(view._tip, view.tr(CityView.LOCKED))
+	assert_eq(view._tip, String(CityView.LOCKED))
 
 
 func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:

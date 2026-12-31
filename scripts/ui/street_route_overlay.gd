@@ -130,7 +130,7 @@ func _ready() -> void:
 	add_child(_arrow_word)
 	_arrow_mark.visible = false
 	_arrow_word.visible = false
-	_arrow_word.text = CityMapOverlay.tr_word(WORD_TARGET)
+	_arrow_word.text = String(WORD_TARGET)
 
 
 ## The overlay follows `p_rig`'s camera.
@@ -838,7 +838,7 @@ func _lay_target() -> void:
 	var kk := k()
 	_clip.visible = not intro or (mark_s >= 0.0 and EntryBeats.target_on(mark_s))
 	_pencil.begin()
-	var tword := CityMapOverlay.tr_word(WORD_TARGET)
+	var tword := String(WORD_TARGET)
 	var at := sticker_pos(tid)  # not `_stick_px`: that is the picture before this one
 	if _share > 0.0 and at.is_finite():
 		var c := at - origin

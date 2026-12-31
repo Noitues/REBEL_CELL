@@ -33,4 +33,4 @@ static func carries(gs: BCampaignSession, op_id: int, name_of: Callable) -> Stri
 	for k in gs.c.imps:
 		if gs.c.carrier_of(String(k)) == op_id:
 			names.append(String(name_of.call(String(k))))
-	return "" if names.is_empty() else TranslationServer.translate("CARRIES: %s") % ", ".join(names)
+	return "" if names.is_empty() else "CARRIES: %s" % ", ".join(names)
