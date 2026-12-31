@@ -160,6 +160,25 @@ func test_what_a_campaign_does_not_keep_is_not_in_the_file() -> void:
 		assert_true(words.contains(there), there)
 
 
+func test_the_file_tells_how_it_ended() -> void:
+	var d := DossierFacts.new()
+	d.corporation_id = &"solace"
+	d.closed_by = "no operative left"
+	d.raid_log = [{"heat": 25, "words": "HELD"}, {"heat": 50, "words": "OVERRUN, HQ LOST"}]
+	d.crew = [{"name": "Ozzy", "class_id": &"wrecker", "class_name": "Sapper", "rank": 1, "alive": false, "runs": 2, "post": ""},
+		{"name": "Dice", "class_id": &"ghost", "class_name": "Hacker", "rank": 1, "alive": true, "runs": 1, "post": "", "caught": true}]
+	assert_eq(d.at_large(), 0)
+	for won: bool in [false, true]:
+		d.won = won
+		var file := AuditDossier.new(d)
+		add_child_autofree(file)
+		assert_true(file.has_annex())
+		assert_not_null(file.annex.find_child("Raid2", true, false))
+		assert_eq("\n".join(file.report_lines()).contains("no operative left"), not won)
+		assert_eq((file.personnel.find_child("Operative_Dice", true, false).find_child("Fate", true, false) as Label).text, "CAPTURED")
+		assert_eq(file.personnel.find_children("*", "ForTheLost", true, false).size(), 1 if won else 0, "only after a win, only for the dead")
+
+
 func test_case_file() -> void:
 	for end: HqCaseFile.End in [HqCaseFile.End.WON, HqCaseFile.End.LOST, HqCaseFile.End.STOPPED]:
 		var d := DossierFacts.new()

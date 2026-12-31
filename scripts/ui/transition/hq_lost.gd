@@ -89,7 +89,7 @@ func show_at(t: float) -> void:
 	board.fuse.modulate.a = 1.0 - _part(t, Vector2(0.0, LOOK.lost_up.x))
 	_raid.things(1.0 - _part(t, LOOK.lost_things))
 	_raid.front(_at, ALL * ease(1.0 - _part(t, LOOK.lost_light), FRONT))
-	world.set_wide_front(_ours, _at, ALL * (1.0 - CameraPath.eased(&"travel", _part(t, LOOK.lost_dark))))
+	world.set_wide_front(_ours, _at, ALL * (1.0 - CameraPath.eased(&"travel", _part(t, LOOK.lost_dark))), false)
 
 
 ## MotionSkip: it runs.

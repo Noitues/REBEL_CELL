@@ -278,6 +278,7 @@ func test_the_board_opens_one_thing_after_another() -> void:
 	_run(view, 0.3)
 	assert_true(view._paper.visible, "their order")
 	assert_false(view._paper.paper.stamp_slot.visible, "not stamped yet")
+	assert_true(view.crew.visible and view._hand.visible, "the crew and the hand come with it")
 	_run(view, 0.3)
 	assert_true(view._paper.paper.stamp_slot.visible)
 	assert_eq(float(view.marks.sizes[0]), 0.0, "nobody yet")
@@ -292,11 +293,45 @@ func test_the_board_opens_one_thing_after_another() -> void:
 	_run(view, 0.7)
 	assert_true(view.fuse.visible, "what they are after")
 	assert_lt(view.fuse._filled, 1.0)
-	assert_false(view.crew.visible)
 	assert_signal_not_emitted(view, "played_out")
 	_run(view, 1.1)
 	assert_signal_emitted(view, "played_out", "5 seconds in all")
 	_assert_all_there(view, "played out")
+
+
+func test_a_click_on_a_trap_opens_the_board_and_springs_it() -> void:
+	var view := _opened("two", RaidBoardEvent.Length.FIRST)
+	var trap := RaidBoardHands.target("corner", int(view.model.frames[0]["reaches"][0]["trap"]))
+	for i in 200:
+		if not view.marks.missing.has(RaidBoardMarks.PIECES):
+			break
+		view._process(0.05)
+	assert_true(view.cues.running(), "it still plays")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = view.marks.spot_of(trap)
+	watch_signals(view)
+	for part: RaidBoardPart in view._parts:
+		if part is RaidBoardOpening:
+			(part as RaidBoardOpening)._on_shield(click)
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "spring", "trap": int(trap["id"])}])
+
+
+func test_a_click_on_a_card_opens_the_board_and_takes_it() -> void:
+	var view := _opened("first", RaidBoardEvent.Length.FIRST)
+	_run(view, 1.3 + 0.1 + view.look.number(&"SLIDE_SECONDS") + TICK)
+	assert_lt(1.3 + 0.1 + view.look.number(&"SLIDE_SECONDS"), 2.5)
+	var card: RaidBoardCard = view.cards["WALL"]
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.global_position = card.get_global_rect().get_center()
+	for part: RaidBoardPart in view._parts:
+		if part is RaidBoardOpening:
+			(part as RaidBoardOpening)._on_shield(press)
+	assert_false(view.cues.running(), "all of it is there")
+	assert_eq(view.marks.hands.held, "WALL")
 
 
 func test_later_raids_open_in_three_seconds() -> void:

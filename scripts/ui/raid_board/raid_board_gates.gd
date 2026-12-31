@@ -134,7 +134,7 @@ func finishes() -> void:
 
 ## The bars of the gates on the map.
 func draws(layer: StringName, on: Control) -> void:
-	if layer != &"under" or _now.is_empty() or view.stage.near() >= 0.5:
+	if layer != &"pieces" or _now.is_empty() or view.stage.near() >= 0.5:
 		return
 	for g: Dictionary in _now["gates"]:
 		for n: float in g["streets"]:
@@ -143,7 +143,8 @@ func draws(layer: StringName, on: Control) -> void:
 				continue
 			var q := view.stage.works.gate(e)
 			var m := view.model.middle(e)
-			var at := view.stage.pixel(m[0])
+			var place := view.marks.bar_at(e)
+			var at := place[0]
 			var blow: Vector2 = q["blow"]
-			var push := (view.stage.pixel(m[0] + blow * 10.0) - at).normalized() if blow != Vector2.ZERO else Vector2.ZERO
-			RaidBoardWallMarks.gate(on, at, (view.stage.pixel(m[0] + m[1] * 10.0) - at).normalized(), push, view.look.barrier_px * view.marks.k(), q["open"], q["bent"], q["torn"], view.look.steel, view.look.border, q["lit"], view.marks.k())
+			var push := (view.stage.pixel(m[0] + blow * 10.0) - view.stage.pixel(m[0])).normalized() if blow != Vector2.ZERO else Vector2.ZERO
+			RaidBoardWallMarks.gate(on, at, place[1], push, view.look.barrier_px * view.marks.k(), q["open"], q["bent"], q["torn"], view.look.steel, view.look.border, q["lit"], view.marks.k())

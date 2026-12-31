@@ -84,9 +84,10 @@ func test_who_put_a_length_out_hangs_on_it() -> void:
 func test_the_net_catches_the_first_who_loses_up_there() -> void:
 	var gs := _play(func(g: BCampaignSession) -> bool: return EndCampaign.at(g) != EndCampaign.At.GOES_ON, 1)
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.THROWN_BACK)
-	assert_true(gs.c.offer.saved)
+	assert_true(EndCampaign.net_caught(gs))
 	gs = _play(_over, 1)
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.WON)
+	assert_false(EndCampaign.net_caught(gs))
 	var f := EndCampaign.hq(gs, _places())
 	assert_eq(f.tries, 1)
 	assert_eq(f.fallen, [] as Array[Dictionary])
@@ -104,6 +105,15 @@ func test_one_falls_up_there_and_then_our_hq() -> void:
 	var d := EndCampaign.file(gs, _places())
 	assert_eq([d.won, d.home_now, d.deaths], [false, 0, 1])
 	assert_gt(d.raids_lost, 0)
+	assert_eq(d.closed_by, "home server BREACHED")
+	var page := BEndScreen.new()
+	page.gs = gs
+	assert_eq(d.raid_log.map(func(r: Dictionary) -> String: return r["words"]), page.raid_rows().map(func(r: Dictionary) -> String: return r["word"]))
+	assert_eq(d.raid_log.map(func(r: Dictionary) -> int: return r["heat"]), page.raid_rows().map(func(r: Dictionary) -> int: return r["heat"]))
+	page.free()
+	for o in gs.c.crew:
+		var row: Dictionary = d.crew.filter(func(r: Dictionary) -> bool: return r["name"] == o.cs)[0]
+		assert_eq(row.get("caught", false), gs.c.station_of(o.id) == BCampaignState.HQ, o.cs)
 
 
 func test_the_last_one_falls_up_there() -> void:
@@ -114,8 +124,10 @@ func test_the_last_one_falls_up_there() -> void:
 			gs.c.crew.erase(o)
 	var last := gs.c.crew[0].cs
 	assert_true(bool(gs.move(BJumpDriver.DEV_LOSE)["ok"]))
+	assert_false(EndCampaign.net_caught(gs), "there was no net left")
 	assert_true(bool(gs.move(BJumpDriver.MOVE_CONTINUE)["ok"]))
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.NOBODY_LEFT)
+	assert_eq(EndCampaign.file(gs, _places()).closed_by, "no operative left")
 	assert_eq(_names(EndCampaign.hq(gs, _places()).crew), [last], "who left before is not among them")
 
 
@@ -145,7 +157,8 @@ func test_the_file_says_what_the_campaign_says() -> void:
 		var d := EndCampaign.file(gs, _places())
 		assert_eq(d.won, page.is_won())
 		assert_eq(d.home_now, page.hq_integrity())
-		assert_eq(d.at_large(), page.crew_alive())
+		var caught := d.crew.filter(func(r: Dictionary) -> bool: return r.get("caught", false)).size()
+		assert_eq(d.at_large(), page.crew_alive() - caught)
 		assert_eq(d.crew.size(), page.personnel().size())
 		assert_eq([d.held, d.taken], [page.territory().values().count("CELL"), page.territory().values().count("RETAKEN")])
 		assert_eq(d.raids_won + d.raids_lost, page.raid_rows().size())

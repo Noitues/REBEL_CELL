@@ -72,8 +72,8 @@
 			{"id": "H3", "name": "Won", "state": "lab", "note": "", "versions": [{"name": "two lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3"]}, {"name": "the last one alive", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3_last"]}]},
 			{"id": "H4", "name": "Our HQ falls, their file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/lost_to_title.tscn", "args": ["--edge=lost_title"]}]},
 			{"id": "H3t", "name": "The last fight, H3, the file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_to_title.tscn", "args": ["--edge=won_title"]}]},
-			{"id": "H6", "name": "The case file: won", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_won"]}]},
-			{"id": "H6l", "name": "The case file: lost", "state": "lab", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
+			{"id": "H6", "name": "The case file: won", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_won"]}]},
+			{"id": "H6l", "name": "The case file: lost", "state": "game", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
 		]},
 		{"name": "Panels, always within reach", "entries": [
 			{"id": "P1", "name": "Pause, options, codex", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
