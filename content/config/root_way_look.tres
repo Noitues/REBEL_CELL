@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RootWayLookData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/root_way_look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+grow = 0.35
+house = Vector2(0.55, 1)
+page = 0.6
+slam = 0.1
+lift = 1.35
+stop = 0.05
+give = 6.0
+turn = 3.0
+knock = 4.0
+swing = 0.3
+swings = 1.5
+stand = 0.35
+home = 0.35
