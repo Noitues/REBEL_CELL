@@ -21495,3 +21495,5 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.

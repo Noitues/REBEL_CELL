@@ -1,6 +1,6 @@
 extends SceneTree
 ## Measures what a played raid costs when a save is loaded: ten late raids on a full board, each played again as the campaign's input (`RaidBFought`).
-## godot --headless --path . -s tools/raid_b/time_replay.gd [-- <raids>]
+## godot --headless --path . -s tools/raid_b/time_replay.gd [-- <raids> [keep]]     keep: after every raid its best play stays
 
 const SITES: Array[String] = ["A1", "B1", "C1", "D1", "E1", "A2", "B2", "C2"]
 const CREW := 6
@@ -41,6 +41,9 @@ func _initialize() -> void:
 		RaidBInput.replay(again, moves)
 		var played := _since(began)
 		began = Time.get_ticks_usec()
+		if args.size() > 1:
+			moves.append_array(_kept(g, next, raid, now, reads))
+			began = Time.get_ticks_usec()
 		var answer := g.move("%s:%s" % [RaidBFought.MOVE, JSON.stringify(moves)])
 		var all := _since(began)
 		whole += all
@@ -48,6 +51,18 @@ func _initialize() -> void:
 			now.stand.held.size(), moves.size(), all, streets, played, "" if answer["ok"] else answer["why"]])
 	print("all: %d ms" % whole)
 	quit()
+
+
+## Its best play stays, if there is one.
+func _kept(g: BCampaignSession, next: RaidBNext, raid: RaidB, now: RaidBWaiting, reads: RaidBCampaign) -> Array[Dictionary]:
+	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
+	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
+	if after.is_over():
+		return []
+	var then := reads.following(g, next.rules.last_kind)
+	var order := next.order(next.ground.the_city(), after.stand, then.kind, then.hard)
+	var keep := RaidBKeep.new(next.ground, numbers, raid.state.rules, after, order, 0, raid.state.map)
+	return [] if keep.offers.is_empty() else [{"do": RaidBFought.KEEP, "work": keep.offers[0].at}]
 
 
 ## The sites are ours again, our HQ is whole, and the last kind of raid is called.
