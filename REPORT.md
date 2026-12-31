@@ -1,5 +1,15 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 8: on the hub's batch 23. `claude/helper-runend` 7c887ed7e (NOT green yet: its one precommit against 6e97064a9 is running, alone)
+
+- **Hub 6e97064a9 merged.** Import clean, parse check of the whole tree clean; `run_tests:` test_b_run_end 4, test_suite_integrity 8, test_run_on_street 3, test_raid_b_fought 3, test_b_stage 9, all 0 failing. Two conflicts: one line of `run_on_street.gd` (both sides kept) and the test manifest (the hub's `test_hq_table` put in again).
+- **A finished raid is one input of the campaign** (`gs.move("raid_b:" + the player's moves)`), as agreed with cityraid. The campaign plays the raid again from what the player did and works out the result itself; the board hands over none. Refused, with nothing changed, when no raid waits or it is not over.
+- **Which raid waits and which follows** (`RaidBCampaign.waiting`, `following`): a crossed Heat mark's first, then the one after a lost boss, which is the last kind and comes for our HQ.
+- **KEEP IT HERE** offers only places in the streets of the raid just fought (your ruling with cityraid).
+- **Films of the won and the lost run looked at, not published:** the loot lies over the street as you ordered, no violet, the three tabs cover nothing. But the runner's photo had the wrong face: every class was shown as the hacker, up to the moment the city took the photo over. Mended and tested; the films are made again after the precommit.
+- **Still open, mine, next:** a raid of the new kind does not count in the campaign's list of raids yet (the armory's fresh goods and the end page's count hang on it) nor for the milestone of held raids. Then buying before a raid.
+- Not measured: how long loading a save takes with several such raids in it; every one is played again and its streets are searched again.
+
 ## 2026-12-31, 7: on the hub's batch 22. `claude/helper-runend` c54688a61 (NOT green yet: precommit comes after the film)
 
 - **294dc0838 on its own: given up.** You want one green hash on this hub, so I stopped both of its unfinished checks. It never got a line. (One half had been killed for lack of memory, because I ran a test of my own beside it. No failing test had shown up in what had run.)
