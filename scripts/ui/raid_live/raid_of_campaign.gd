@@ -21,6 +21,7 @@ var _page: BCityPage
 var _reads := RaidBCampaign.in_the_city()
 var _scout: RaidBScout
 var _goes := false
+var _bag: Array = []  # what of the MARKET is in the raid as it is made now
 
 
 ## The raid that waits in the campaign of `page`; its streets are looked for at once.
@@ -48,7 +49,12 @@ static func _map() -> RaidBoardCity:
 ## The player takes it up: it is announced as soon as its streets are found.
 func play() -> void:
 	_goes = true
-	if trip != null:
+	waits = _reads.waiting(gs, GROUND.last_kind)  # the player may have been to the MARKET since; the streets stay as they are
+	if trip != null and _bag != _bag_of(waits.stand):
+		trip.queue_free()
+		trip = null
+		_prepare()
+	elif trip != null:
 		_announce()
 
 
@@ -61,6 +67,10 @@ func line() -> Dictionary:
 static func to_of(session: BCampaignSession) -> int:
 	var ground := RaidBFought.ground()
 	return RaidBNext.new(ground).aim(ground.the_city(), RaidBCampaign.in_the_city().stand(session.c, session.c.raid_b))
+
+
+static func _bag_of(stand: RaidBStand) -> Array:
+	return [stand.bag_blocks, Array(stand.bag_traps)]
 
 
 func _process(_delta: float) -> void:
@@ -76,6 +86,7 @@ func _prepare() -> void:
 		ended.emit(false)
 		return
 	RaidBShop.hand_over(waits.stand, order)
+	_bag = _bag_of(waits.stand)
 	trip = RaidFromCity.new(_page.round, _city_after)
 	add_child(trip)
 	trip.prepare(_scout.next.ground, order, RULES, waits.stand, _comes, _map(), RaidBoardBook.read(BOOK), [], waits.is_extra)
@@ -89,7 +100,7 @@ func _announce() -> void:
 	trip.over.connect(_over)
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
 	_page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: ended.emit(true), CONNECT_ONE_SHOT)
-	trip.play(model, model.heat, gs.c.raid_b == null)
+	trip.play(model, model.heat, waits.stand.raids == 0)
 
 
 ## [kind, hard] of the raid after this one.

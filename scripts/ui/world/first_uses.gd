@@ -19,7 +19,6 @@ const DRAWN: Dictionary[String, Array] = {
 	"res://shaders/world/world_window.gdshader": [34359738425],
 	"res://shaders/world/world_steam.gdshader": [PLAIN],
 	"res://shaders/world/world_car.gdshader": [34359799935],
-	"res://shaders/world/world_people.gdshader": [PLAIN],
 	"res://shaders/world/world_road.gdshader": [34359738385],
 	"res://shaders/world/world_shutter.gdshader": [PLAIN],
 	"house": [34360201471],
