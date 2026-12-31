@@ -394,8 +394,8 @@ func test_a_card_that_is_spent_peels_off() -> void:
 	Settings.reduce_motion = false
 
 
-## In their last turn STEP is red.
-func test_step_is_red_in_the_last_turn() -> void:
+## STEP is ours: pink in their last turn too, red is theirs.
+func test_step_stays_pink_in_the_last_turn() -> void:
 	var view := _open("late")
 	var seen := {}
 	for i in range(1, view.model.frames.size()):
@@ -404,5 +404,5 @@ func test_step_is_red_in_the_last_turn() -> void:
 			continue
 		seen[view.model.last_stand(f).is_empty()] = true
 		view.show_frame(i, true)
-		assert_eq(view.go.fill, RaidSticker.PINK if view.model.last_stand(f).is_empty() else RaidSticker.RED, "frame %d" % i)
+		assert_eq(view.go.fill, RaidSticker.PINK, "frame %d" % i)
 	assert_eq(seen.size(), 2)
