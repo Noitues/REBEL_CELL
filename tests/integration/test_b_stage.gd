@@ -79,7 +79,7 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 				assert_false(stage.is_open(), "its door is shut")
 				assert_not_null(stage.lock, "with a lock on it")
 			if c.screen == BCampaignState.SCREEN_EVENT:
-				assert_null(_game.view.find_child("Floor", true, false), "the World is its ground")
+				assert_null(_game.view.find_child("StashFloor", true, false), "the World is its ground")
 			if c.screen == BCampaignState.SCREEN_REWARD:
 				assert_true(stage.is_open(), "it was won: its door is open")
 				assert_eq(float(stage.lock.state["open"]), 1.0)
