@@ -36,7 +36,7 @@ func find(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array, seed_nu
 
 
 func _look(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array, seed_number: int, aim: int, last: bool, lasting: Array[Dictionary], corp_too: bool) -> RaidBFound:
-	var hold := draws.ground.hold(w, held, open)
+	var hold := draws.hold_of(w, held, open)
 	var works := RaidBWorks.new(draws.city.ends.size(), lasting)
 	# per district: how far the corp sites lie
 	var from: Dictionary[int, PackedInt32Array] = {}

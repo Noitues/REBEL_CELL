@@ -14,6 +14,7 @@ const WHY_NOT_OVER := "The raid is not over."
 const WHY_AFTER := "This is not said after a raid."
 
 static var _ground: RaidBGround = null
+static var _city: RaidBWorld = null
 
 
 ## The ground of the one city, made once and never changed after that.
@@ -22,6 +23,13 @@ static func ground() -> RaidBGround:
 		var rules := load(RaidBGroundData.CONFIG_PATH) as RaidBGroundData
 		_ground = RaidBGround.new(RaidBCity.new(RaidBoardCity.read(CITY), rules), rules)
 	return _ground
+
+
+## The districts of the one city, drawn once and never changed after that.
+static func city() -> RaidBWorld:
+	if _city == null:
+		_city = ground().the_city()
+	return _city
 
 
 ## Moves as the raid takes them, from their text: JSON knows only floats, a raid only whole numbers.
@@ -43,7 +51,7 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 	var now := reads.waiting(gs, last)
 	if now == null:
 		return WHY_NONE
-	var w := ground().the_city()
+	var w := city()
 	var order := next.order(w, now.stand, now.kind, now.hard)
 	if order == null:
 		return WHY_NO_WAY
