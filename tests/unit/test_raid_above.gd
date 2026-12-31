@@ -288,6 +288,7 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 		var least := INF
 		var t := 0.0
 		var together := false
+		var early := 0
 		while view.at_event() and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
@@ -298,6 +299,8 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 				assert_lt(market._bazaar.opens(market._bazaar.sides.size() - 1), market._bazaar.snaps())
 				for side in market._bazaar.sides:
 					least = minf(least, (market._spot() + side * view.look.number(&"BAZAAR_ROUND")).distance_to(market._stall))
+				if market._bazaar != null and market._t < market._starts and market._bazaar.visible:
+					early += 1
 				if market._bazaar != null and market._t < 0.2:
 					for q: Dictionary in view.stage.props.jam.piles.values():
 						var mm := (q["node"] as MultiMeshInstance3D).multimesh
@@ -315,6 +318,7 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 				snapped = minf(snapped, t)
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
+		assert_eq(early, 0, "%s: no stand is there before the stall springs open" % how)
 		assert_true(together, "%s: the stall and who it will have are in one picture" % how)
 		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it has one that is held")
 		assert_gte(least, view.look.number(&"BAZAAR_CLEAR"), "no stand in the stall")

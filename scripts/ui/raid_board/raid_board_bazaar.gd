@@ -53,6 +53,7 @@ func _n(key: StringName) -> float:
 func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float, right: Vector2, near: Vector2) -> void:
 	look = p_look
 	name = "Bazaar"
+	visible = false  # until play() has it for the first time
 	_spot = spot
 	_high = high
 	_from = stall
