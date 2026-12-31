@@ -1,5 +1,27 @@
 # Report: city (newest first)
 
+# ALL FIVE POINTS DONE: d2247e70a
+
+New pairs in `films/pairs/`, before = 9f936b9b1, 1920x1080, no captions. Hub 1a3cbdab0 is merged in, its `ChoiceMark` is used.
+
+- **Their land:** lights in clusters, each in its quarter's colour: towers with window bands, shop streets, a skyline right of the middle. Yards are fewer, larger, one cool paint.
+- **Home is pink** on map, street and title. The title is pink night again.
+- **Gold:** walls less yellow, the light sits in streets and shops.
+- **Solace: 1.5 times, not 1.7.** At 1.7 its base would lie on two or three more streets. 1.5 is the largest that fits. It is the same everywhere: map, street, title, climb. On the first evening its top clears the Heat bar.
+- **Finale:** yellow shafts out, marker beside the foot. In the late picture the top of the tower still touches the Heat bar; clearing it there means pulling the camera back. Your call.
+- **Our HQ hurt:** no pencil ring; the disc lifts off, fire, a tall leaning smoke column, the block round it dark, the HQ sticker scorched and flickering. The upgrade badge is hidden meanwhile.
+- **PUT SOMEONE ON A PLACE:** never crosses a coin, a "gives" sign or our HQ's bar; it goes round. I looked at all five places of seed 2.
+- **No black circles** left on the badge or the "gives" signs.
+- **Title camera:** I aimed two title stands a little higher, or the taller tower lost its ring at the top edge.
+
+**Tests:** 69 scripts chosen by the change against the hub: 668 tests, 0 failing, 9 pending, on d6e808a1d. After that only three camera numbers of the title changed (d2247e70a); I ran 8 scripts round the title and the way into the game again, all pass. The fast tier and the full suite have NOT been run: the fast tier did not finish here in useful time, so I stopped it. That is for your gate.
+
+**Cost** (software renderer, so only the comparison counts): the city takes 671 ms a picture, 707 before.
+
+**Looked at:** the five states, title, approach to Solace, crown, climb, raid map. **Not looked at in motion:** the ending after Solace falls, the end of a campaign, the dive film.
+
+**World:** the skyline patch goes on d2247e70a. Start picture once, at the very end.
+
 # PAIRS FOR POINTS 1, 2 AND 3 (speckle, our colours, lost land): 37a85623f
 
 The `_after.jpg` in `films/pairs/` are new. Still old in them: the tower, HQ hurt, the black badge.
