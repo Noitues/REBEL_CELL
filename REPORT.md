@@ -1,5 +1,61 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 16:30: boards for the critics (plans, nothing built yet)
+
+One line per moment. "Left" is the still just before the name, "right" the one with the name. Rough stills are the present pictures in `films/round5/before/` (`63278eb5b`, untouched from now on); every "after" will be filmed at the same place, 1280x720, no caption.
+
+**1. Consequence, shared by all.** One blow has a place, a direction and a force. At the touch, in this order:
+1. The struck side is pushed in: a dark dent with a bright bent rim. It stays as long as the picture does.
+2. One to three plates of its own armour tear off at that spot, fly in the direction of the blow, bounce once, and lie on the road.
+3. Bits of whatever hit it go the same way, in a narrow fan, not in a ring.
+4. The body goes back along the blow, then leans; it does not stand as before.
+
+It stays alive by the rules: no missing limbs. The thing that struck shows it too: the stall's post is broken, the container has a buckled edge.
+
+**2. WIPEOUT** (`03a`, `03b`)
+- Touch: the front wheel loses its grip in the foam, the bike is on its side at once.
+- Slide: it ploughs a trench through the foam as wide as itself, about four bikes long, walls of foam to both sides, wet black road in the bottom.
+- Left: still sliding; at its front a bow wave of foam and sparks under the frame; trench behind it, whole length in the picture.
+- Right: it lies at the end of the trench, front wheel bent, one plate beside it, the wave falling. Loop round bike and trench end.
+- Out of the picture: the troopers, the parked car.
+
+**3. SPILL** (`04a`, `04b`)
+- Road: one glossy smear across the street before the stall, neon in it in long streaks; not many small ovals.
+- Slide: one skid cuts through the smear as a dull dark line, splashes to both sides.
+- Left: the bike strikes the stall with its wheels: the near post snaps, the awning drops on that side, crates tip away from the blow, wet spray on both.
+- Right: the bike lies half under the hanging awning, the stall leans the way the blow went. Loop round both.
+- Out: the car behind the bike.
+
+**4. CRUSH** (`01a`, `01b`)
+- Left: the container touches: its lower edge is on the commander's shell and the trooper's back, both bent down under it, knees out to the sides.
+- Right: it lies ON them, tilted on the shell; legs stick out under the long edge, one plate has burst off forward, the edge of the container is buckled over the shell.
+- The foam steps back from the spot, so that the ground under them can be seen.
+
+**5. ROADBLOCK FOR GOOD** (`02a`, `02b`)
+- Left: the nose runs into the container: bonnet folds up, windscreen goes white, rear wheels come off the road, the container shifts a hand's width.
+- Right: the rear is down again, the bonnet stays folded, steam, both headlamps out, bits lie on the far side of the container. Out: the lamp post and the trooper beside it.
+
+**6. MUTINY** (`09a`, `09b`)
+- Left: the burst hits the shield, cracks run from the hit, the first piece breaks out.
+- Right: the shield is in pieces that fly away from the shooter, the commander is pushed back a step on scraping feet with a dent in the shell.
+
+**7. MARKET DAY** (`11a`, `11b`)
+- Left: carts come in from three sides, tilted by their own speed, the first is against the leg, the light cables pull taut across the body.
+- Right: dragged down on one knee by the cables, carts on their sides against it, goods in the direction they came from. Fewer lanterns, warm light only from below: a trap, not a feast.
+
+**8. BLIND PANIC** (`08a`, `08b`; your D, if I read the letters right)
+- Camera turned so that shooter, line of fire and victim lie across the picture.
+- Left: the muzzle flash on one side, tracers all the way, the victim turning to the wrong side.
+- Right: it is hit from behind, plate off, stumbles forward. Our sign stands behind the line, not over it.
+
+**Loop, all.** Never in the left still. Thinner than now (about two thirds), tight round trap and victim together, drawn behind flying bits.
+
+**Who touches what, my proposal:** I: the consequence helper, `raid_board_spill.gd`, `raid_board_laydown.gd`, the WIPE / CRUSH / BLOCK parts in `raid_board_blast.gd`, `raid_board_boxes.gd`. hold: foam and sparks. answer: BUSY HANDS, STAMPEDE, the lightning. Not settled: `raid_board_market.gd` (MARKET DAY was answer's), and MUTINY and BLIND PANIC. I take them unless you say otherwise. For the trench I need one thing of hold's foam: a strip on the road where it does not stand.
+
+**Order:** helper, WIPEOUT, SPILL. I start with the helper now and build the pictures after your critics have read this.
+
+**Since the last hash:** your four decisions are built and pushed as `2cfba861e`, **WIP until the raid tests are through** (one failure is being looked at).
+
 ## 2026-12-31, 15:00: the film of all twelve and the 24 stills are pushed
 
 `films/round4/` on this branch, filmed on `63278eb5b`. Your four decisions (BACKFIRE_LATER, the walk, the cutter, `bitten`) are being done now; the next entry has their hash.
