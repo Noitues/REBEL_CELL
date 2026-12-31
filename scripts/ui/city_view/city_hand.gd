@@ -15,6 +15,8 @@ var model: CityViewModel
 var choice: CityViewChoice
 var photos: Array[CityHandPhoto] = []
 var goods: Array[CityGood] = []
+## A small photo at the place where somebody is posted, one for each of the crew, seen while they are in the hand.
+var pins: Array[CityHandPhoto] = []
 ## Who hangs from the pointer, where, and how fast it goes (px a second).
 var held := CityViewChoice.NOBODY
 var pointer := Vector2.ZERO
@@ -155,9 +157,12 @@ func arrange() -> void:
 		p.lit = i == held or i == choice.person
 		p.posted = where.begins_with("post")
 		p.hot = i == hot_posted
+		var home := model.post_of(i)
+		p.post = String(model.sites[home]["kind"]) if home != CityViewModel.NOWHERE and not p.posted else ""
 		p.z_index = 2 if i == held else (1 if p.lit or p.hot else 0)
 		p.visible = where != "hand" or moves.at("p%d" % slot) > 0.0
 		p.queue_redraw()
+	_pin()
 	for k in goods.size():
 		var g := goods[k]
 		var up := moves.at("g%d" % k)
@@ -175,6 +180,29 @@ func arrange() -> void:
 			n.queue_free()
 			(f["then"] as Callable).call()
 	queue_redraw()
+
+
+## Who is posted where: at the place, those of one place side by side.
+func _pin() -> void:
+	while pins.size() < photos.size():
+		var n := CityHandPhoto.new(model.crew[pins.size()], look)
+		n.name = "Pin%d" % pins.size()
+		add_child(n)
+		move_child(n, 0)
+		pins.append(n)
+	var beside := {}
+	for i in pins.size():
+		var at := model.post_of(i) if i < photos.size() else CityViewModel.NOWHERE
+		pins[i].visible = at != CityViewModel.NOWHERE and _stand[i] in ["hand", "up"]
+		if not pins[i].visible:
+			continue
+		var k := int(beside.get(at, 0))
+		beside[at] = k + 1
+		pins[i].person = photos[i].person
+		pins[i].modulate.a = self_modulate.a
+		var to := marks.px(at) + look.pin_at + Vector2(k * look.card_size.x * look.pin_scale, 0)
+		pins[i].stand(to, look.pin_scale, -4.0 if k % 2 == 0 else 3.0)
+		pins[i].queue_redraw()
 
 
 func _shake() -> float:

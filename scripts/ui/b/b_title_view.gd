@@ -330,6 +330,7 @@ func _set_off(from: Vector2) -> void:
 		game.refresh()
 		return
 	city.begins = true
+	BCityPage.remember(game.gs)
 	var run := RunOnStreet.of(game.gs) if game.gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if run != null and RunBridge.down(self, city, from, run, game.refresh, game.stage.is_ready):
 		return
@@ -340,7 +341,7 @@ func _set_off(from: Vector2) -> void:
 				bridge.ending = city.ending
 				bridge.last_light = city.home_light
 			return
-	elif RunBridge.to_city(self, city, game.city_model(), game.refresh):
+	elif RunBridge.to_city(self, city, BCityPage.facts_of(game.gs).model, game.refresh):
 		return
 	game.refresh()
 

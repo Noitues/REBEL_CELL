@@ -32,6 +32,9 @@ static var _shipped: BCellConfigData = null
 @export var pick_n: int = 3
 ## The milestones in order ("kind:n", kinds MS_KINDS); each opens a slot and offers a pick.
 @export var milestones: PackedStringArray = PackedStringArray(["tier:1", "held:1", "hack:1", "netruns:5", "tier:2", "netruns:10"])
+## Levels a won netrun puts into the pool, and the highest level somebody can be given (J2.12 LEVELS_WON, MAX_LEVEL).
+@export var levels_won: int = 1
+@export var level_max: int = 5
 ## BENCH talents: talent proto id -> {effect: BENCH_EFFECTS, n: int}.
 @export var bench_talents: Dictionary = {}
 
@@ -50,6 +53,8 @@ func validate() -> PackedStringArray:
 		errors.append("BCellConfigData: slots_max must be 1 or more")
 	if pick_n < 1:
 		errors.append("BCellConfigData: pick_n must be 1 or more")
+	if levels_won < 0 or level_max < 1:
+		errors.append("BCellConfigData: levels_won must be 0 or more and level_max 1 or more")
 	if milestones.size() > slots_max:
 		errors.append("BCellConfigData: more milestones than slots_max")
 	for m in milestones:

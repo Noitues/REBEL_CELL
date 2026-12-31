@@ -6,7 +6,9 @@ extends RefCounted
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
-##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat)}]
+##   far     id -> why nobody can go there now, in the player's words: open ground without a lamp
+##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat)}]; from: the place they are posted at and start
+##           from (HOME: none), far: id -> why this one cannot go there, asked: it is still to be said where they stay
 ##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
 ##   goods   [{do: "repair" | "recruit", price}]
 
@@ -19,6 +21,7 @@ const THEIRS := 30
 var sites: Dictionary = {}
 var ours: Array[int] = []
 var free: Dictionary = {}
+var far: Dictionary = {}
 var gone: Array[int] = []
 var fires: Array[int] = []
 ## Ground that can be fought over this campaign: the rest lies darker still.
@@ -39,6 +42,7 @@ var raid: Dictionary = {}
 ## Who waits in their HQ, one of five by the campaign's number; the powers they still have, as bars of light on the tower, from the foot up.
 var boss := ""
 var powers: Array[bool] = [true, true, true, true, true]
+var power_names: Array[String] = Opening.POWERS.duplicate()
 
 
 ## Who can be sent, as places in `crew`.
@@ -71,6 +75,17 @@ func places() -> Array[int]:
 ## Whether a run can go to place `id` now.
 func can_take(id: int) -> bool:
 	return raid.is_empty() and free.has(id)
+
+
+## Why person `i` cannot go to place `id`, which can be taken ("": they can).
+func too_far(i: int, id: int) -> String:
+	return String((crew[i].get("far", {}) as Dictionary).get(id, ""))
+
+
+## Where person `i` is posted (NOWHERE: at our HQ).
+func post_of(i: int) -> int:
+	var at := int(crew[i].get("from", HOME))
+	return NOWHERE if at == HOME else at
 
 
 ## The next Heat at which they come.
