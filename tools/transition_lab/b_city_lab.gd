@@ -5,7 +5,7 @@ extends Control
 ##   [choices: a level is given and a doctrine put on /root, by a hand]
 
 const SEED := 2
-const LOOK := 1.2
+const LOOK := 0.9
 const LONGEST := 60.0
 
 var game := BGame.new()

@@ -193,3 +193,15 @@ func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> vo
 	assert_true(World.of_session().shown().same_as(there), "no jump from the way to the street's page")
 	RunWorld.forced = false
 	_game.stage.leave()
+
+
+func test_a_new_campaign_says_once_that_somebody_is_put_on_a_place() -> void:
+	var hand := _page().round.view.hand
+	assert_true(hand.hinting())
+	_send()
+	assert_false(hand.hinting(), "somebody is on their way")
+	await wait_until(func() -> bool: return not _game.view is BCityPage, 10.0)
+	_win()
+	await wait_until(func() -> bool: return _page() != null and _page().asking(), 10.0)
+	_page().sign_of(&"back").pressed.emit()
+	assert_false(_page().round.view.hand.hinting(), "and it is known from then on")

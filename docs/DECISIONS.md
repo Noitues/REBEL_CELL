@@ -21199,6 +21199,7 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - The run at Solace's own HQ plays storyboard H1: up THE GENOME CORE, our struck lengths and their burning ones, to the gate, then on to its first rooms. Until the climb (H1b) is in
   the game these rooms lie in the street that runs at the Core. Who won a site and who fell there is not shown before the crew book is in.
 - The city's credits always stand beside MARKET. What a run changed of them is counted there once the camera is up, with the difference beside it (`money_seconds`, `money_stays`).
+- Until the first run has started the hand says PUT SOMEONE ON A PLACE (a blind critic did not find JACK IN). The tab SEND is called CREW: "send" is the fight's SEND IT. When the city is the player's again, every open place flares once.
 - A picked place says what the run gives by the rules: the place, a level (`BLevels`), and in tier 3 which power the boss loses.
 - **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
 
