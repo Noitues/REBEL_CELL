@@ -1,13 +1,16 @@
 class_name RaidBoardMutiny
 extends RaidBoardPart
-## Package 5 of the raid board, MUTINY: in our dark the commander points on, and those round it turn on it: they run at it, stop and aim at it; it
-## rears back a step, its forelegs up, and its star flickers and is yours, last of all. One light is on them. When the camera leaves, everybody else turns too, from the star
+## Package 5 of the raid board, MUTINY: in our dark the commander points on, and those round it turn on it: they run at it, plant their feet and shoot at
+## it; the shots light up both, sparks fly off its armour, and it rears back, its forelegs up. Its star flickers and is hollow, last of all. Nobody is hurt: that is for the rules. When the camera leaves, everybody else turns too, from the star
 ## outwards. Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const WORD := "MUTINY"
 const NEVER := 1.0e4
 ## Its star is hollow, full, hollow and stays so: far from three flashes a second.
 const BLINKS := 2
+## A shot strikes the commander this far from its middle to who shoots (its heights).
+const STRUCK_AT := 0.32
+const SPARKS := 16
 
 var _t := INF  # seconds since the order went out; INF: none is on
 var _star := -1
@@ -19,6 +22,7 @@ var _spared := 0.0  # so many of the windows round it are lit in the dark
 var _spared_at := Vector2.ZERO
 var _steps: Dictionary = {}  # unit id -> its dust so far
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
+var _sparked := 0  # how many showers of sparks have flown off it
 
 
 func _n(key: StringName) -> float:
@@ -38,6 +42,7 @@ func _end() -> void:
 	_rest_of.clear()
 	_ahead.clear()
 	_steps.clear()
+	_sparked = 0
 
 
 ## That combo of frame `now`, empty when it has none.
@@ -107,11 +112,16 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_hears[_near[i]] = _n(&"BACK_FIRST") + i * _n(&"BACK_APART")
 	for id in _rest_of:
 		_hears[id] = NEVER
-	_hears[_star] = (float(_hears[_near[-1]]) if not _near.is_empty() else 0.0) + _n(&"BACK_TURN") + _n(&"CHARGE_TAKES") + _n(&"STAR_AFTER") if view.at_event() else 0.0
+	_hears[_star] = _fires() + _n(&"STAR_AFTER") if view.at_event() else 0.0
 	for id in line:  # nobody waits for the last of them: the name is the star's
 		view.marks.hits.meet(id, minf(float(_hears[id]), float(_hears[_star])) if view.at_event() else 0.0, view.marks.spots().get(id, there))
 	if not view.at_event():  # on the map it all goes out from the star
 		_outwards(_n(&"WIDE_APART"))
+
+
+## Seconds after the order at which the first of them shoots.
+func _fires() -> float:
+	return float(_hears[_near[0]]) + _n(&"BACK_TURN") + _n(&"CHARGE_TAKES") + _n(&"FIRE_AFTER") if not _near.is_empty() else 0.0
 
 
 func facts() -> Dictionary:
@@ -126,8 +136,28 @@ func advance(delta: float) -> void:
 	if _t == INF:
 		return
 	_t += delta
+	_shoot()
 	if view.stage.near() <= 0.01 and _t > float(_hears.values().max()) + 1.0:
 		_end()
+
+
+## Whoever turned on it shoots at it as long as it rears, and the shots strike sparks off its armour.
+func _shoot() -> void:
+	var since := _t - _fires()
+	var left := _n(&"FIRE_LASTS") - since
+	if _near.is_empty() or not view.at_event() or view.stage.near() < 0.9 or since < 0.0 or left <= 0.0:
+		return
+	var figures := view.stage.figures
+	var from := figures.muzzle(_near[0])
+	var middle := figures.chest(_star)
+	if from == Vector3.INF or middle == Vector3.INF:
+		return
+	var high := view.look.body_high * view.stage.bulk * view.look.metre
+	var to := middle + (from - middle).normalized() * high * STRUCK_AT
+	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing)
+	if since >= _sparked * _n(&"SPARK_EVERY"):
+		_sparked += 1
+		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized())
 
 
 func finishes() -> void:
@@ -181,12 +211,20 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 				_steps[id] = steps
 				view.stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * view.look.metre, _n(&"WAKE"))
 	q["at"] = at
-	q["look"] = (star - at).normalized()
+	q["look"] = (star + (view.marks._crept.get(_star, Vector2.ZERO) as Vector2) - at).normalized()
 	q["torch"] = q["look"]
 	q["lit"] = 1.0
 	view.marks.crept_to(id, at - spot)
+	var ran := (since - _n(&"BACK_TURN")) / _n(&"CHARGE_TAKES")
+	q["aims"] = true
+	q["runs"] = 1.0 if ran > 0.0 and ran < 0.8 else 0.0
 	var aims := smoothstep(0.0, _n(&"AIM_TAKES"), since - _n(&"BACK_TURN") - _n(&"CHARGE_TAKES") * 0.7)
-	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP"), -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.06, 0.05) * aims, "turn": Vector3(0.1, 0.0, 0.0) * aims}
+	if aims <= 0.0:
+		return
+	var fires := _t - _fires()
+	var kick := 0.0 if fires < 0.0 or fires > _n(&"FIRE_LASTS") or Settings.reduce_effects else 0.5 + 0.5 * cos(TAU * fires / _n(&"KICK_EVERY"))
+	q["pose"] = {"gun": Vector3(-_n(&"AIM_UP") - 0.1 * kick, -_n(&"AIM_ROUND"), 0.0) * aims, "hip": Vector3(0.0, -0.1, 0.02 - 0.05 * kick) * aims,
+		"turn": Vector3(_n(&"AIM_BENT") - 0.1 * kick, 0.0, 0.0) * aims, "lead": Vector3(0.06, 0.0, 0.2) * aims, "rear": Vector3(0.08, 0.0, -0.22) * aims, "head": Vector3(-0.05, 0.0, 0.0)}
 
 
 ## The commander before those who turned on it: a step back, up on its hind legs, and it does not come all the way down again.
@@ -199,6 +237,7 @@ func _rears(q: Dictionary) -> void:
 		if first.length() > 1.0:
 			to = first.normalized()
 		by = -to * _n(&"STEP_BACK") * _rearing()
+		q["white"] = _t >= _fires() and _t < _fires() + view.look.hit_hold
 		q["lit"] = smoothstep(0.0, 0.2, _t - float(_hears[_near[0]]))
 	q["at"] = spot + by
 	q["look"] = to
@@ -207,7 +246,7 @@ func _rears(q: Dictionary) -> void:
 
 ## How far (0 to 1) the commander has shied back.
 func _rearing() -> float:
-	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - float(_hears[_star]) + _n(&"REAR_BEFORE"))
+	return 0.0 if _near.is_empty() or _t == INF else smoothstep(0.0, _n(&"REAR_TAKES"), _t - _fires())
 
 
 ## The commander's gestures: a foreleg up and on; then both of them up, against its own.
