@@ -328,11 +328,14 @@ func _look_up(at: Vector2) -> PackedStringArray:
 	var h: Variant = view.get("held") if view != null else null
 	if (h is int and int(h) >= 0) or (h is String and String(h) != ""):
 		return PackedStringArray()  # something is in the hand: this press puts it back
+	var fw: bool = view != null and view.get_meta("mounted", "") == FW_MOUNT
+	if fw and (view.get("controller") as FwFightController).picked >= 0:
+		return PackedStringArray()  # the same there
 	var hov: Control = get_viewport().gui_get_hovered_control()
 	var out: PackedStringArray = ArchiveLookup.find(hov) if hov != null else PackedStringArray()
 	if out.size() != 2 and view != null and view.has_method("lookup_at"):
 		out = view.call("lookup_at", at)
-	elif out.size() != 2 and view != null and view.get_meta("mounted", "") == FW_MOUNT:
+	elif out.size() != 2 and fw:
 		out = _fw_look_up()
 	return out
 
@@ -342,8 +345,7 @@ func _fw_look_up() -> PackedStringArray:
 	var fight: FwFightView = view.get("view")
 	var s: FwState = gs.ss.fw.state
 	var pos: int = fight.overlay.pos_at(fight.frame_mouse(), true)
-	if (view.get("controller") as FwFightController).picked >= 0 or pos == -1 \
-			or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
+	if pos == -1 or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
 		return PackedStringArray()
 	return PackedStringArray([ArchiveLookup.ENEMIES, gs.ss.fw.enemy_id])
 

@@ -13,6 +13,7 @@ const DEFAULT_FAMILY := "virus"
 const DEFAULT_MODE := "core"
 const STARTER_DECK: Array[String] = ["AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE", "VIRUS"]
 const NO_SLOT: int = -1
+const REACH := "RANGE"
 
 var content: FwContent = null
 var state: FwState = null
@@ -68,6 +69,26 @@ func legal_slots(h: int) -> Array[int]:
 		if FwPlay.can_play(state, content, h, i):
 			out.append(i)
 	return out
+
+
+## Those of them where the card would change nothing: a RANGE with which the turn goes as it goes without it.
+func idle_slots(h: int) -> Array[int]:
+	var out: Array[int] = []
+	if h < 0 or h >= state.hand.size() or state.hand[h] != REACH:
+		return out
+	var plain := _after(state.copy())
+	for i in legal_slots(h):
+		var then := state.copy()
+		FwPlay.play(then, content, h, i)
+		if _after(then) == plain:
+			out.append(i)
+	return out
+
+
+## The board after the turn of `s`, a copy, and what is left of the operative.
+func _after(s: FwState) -> Array:
+	FwResolver.end_turn(s, content)
+	return [FwFight.board_of(s), s.integrity, s.integrity_shields, s.life]
 
 
 ## The energy hand card `h` costs now.

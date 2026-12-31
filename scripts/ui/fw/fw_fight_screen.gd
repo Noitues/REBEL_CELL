@@ -121,6 +121,9 @@ func _show_guide() -> void:
 	var picked: int = controller.picked
 	guide.show_moment(seq, FwGuideModel.key(s, c), func(at: String) -> Vector2:
 		return FwGuideModel.anchor(at, s, c, picked, ov.centre, ov.r0, ov.r1))
+	guide.tell_sides(ov.centre if FwGuideModel.tells_sides(s, c) else Vector2.INF)
+	var fresh := FwGuideModel.new_card(s, c)
+	guide.mouse.teach(FwGuideModel.card_point(fresh) if fresh >= 0 else Vector2.INF)
 
 
 ## SKIP on the guided fight: goes up as a campaign move (the street leaves the fight for its first room).
@@ -148,7 +151,7 @@ func hud_data() -> Dictionary:
 	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
 		"turn": s.turn, "corp_wedges": s.owned("C"), "enemy_sig": sig,
 		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
-		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
+		"picked": controller.picked, "legal_pos": legal, "idle_pos": controller.idle_slots(controller.picked).map(func(slot: int) -> int: return s.pos(slot, c.cfg)), "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
 		"assists": FwBossModel.assist_rows(s, c), "assist_picked": picked_assist, "boss": FwBossModel.boss_panel(s, c), "marks": FwBossModel.marks(s, c)}
 
 
