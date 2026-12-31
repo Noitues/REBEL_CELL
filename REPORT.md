@@ -1,5 +1,35 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## TO JOIN: THE SITES, FOAM TOUCH-UPS, BURNT HOUSE: 858c18f93, on hub bbf5a785 (batch 24)
+FREIGHT, OVERPASS, HARBOR, what was left of MARKET, RADIO. Package 6 is through but for POWER (package 5) and GARAGE (walls).
+- FREIGHT and OVERPASS (3f5423b1), 1.33 s: marker beats, crane light turns, shadow opens, container lands at 0.7, dust, digits. Stays on the map in every mode. Films: freight, overpass.
+- HARBOR (22c28482), 1.1 s: once the round is told and the new group stands, the boat takes two sheets from the fuse at 0.4 and is gone at the next bridge. Nothing waits for it. Films: harbor, harbor_river.
+- MARKET, 0.8 s: the stall now looks like one on the map (lime and white awning over its bar, bulbs), as long as it stands. Marker at the click, awning 0.1 to 0.28, bulbs from 0.3, beads from 0.45, nearest first. The 3D stall is untouched. Film: market.
+- RADIO, 0.65 s: once START is there the mast beats and two small cards with a mast fly into the hand; START can be pressed all the while. A trap laid with one keeps a little mast (tested by nobody yet: no recording has such a trap, so that mast has not been seen in a picture). No cyan ring. Film: radio.
+- FOAM, your two points: the lamp that hides a unit now goes with its whole post; froth sits against the heads as they are drawn up close. foam_close.jpg and crush_first are new. A few small balls still lie at the outer edge, on the ground or against a lobe.
+- BURNT HOUSE with the one fire: burnt_house (film, still). Not mine, but seen: at the end one trooper stands half behind the low house in front, and a scout lies with its legs in the air.
+- carfire and backfire filmed anew.
+
+DEVIATIONS from the board
+- RADIO shows no two trap cards: the rules give "2 more traps each round for the DMZ" of any kind the crew brings, so no kind can be shown. One mast card for each that is left.
+- Every container on the map has the lime ribbed sign, not only FREIGHT's. OVERPASS has no beam. The boat leaves from the marker over the houses where panels hide the river; a marker the map leaves out is drawn for the beat. The bridge that waits a notch a step is not built.
+
+NEEDS YOU
+- The game's own frames must say `extras.radio.left` and `free` on a trap, or RADIO shows only the marker's beat. export_fixtures.js writes both now, but I could not run it: the browser build is not in the repo (growth.js is missing). In raid_works.json I filled in `radio.left` = 2 by hand, from the rules (one mast with somebody at it, round 0, no trap laid). The export will replace it.
+- The hub's test_raid_at_hand.gd leaks `Settings.by_mouse`, so the runner says FAILED although no test does. I left it alone.
+
+CHECKS
+- All raid scripts, visual_lint, suite_integrity on the merged tree: 524 tests, 0 failing, 1 pending; the runner still ends in FAILED for the leak above. No full suite. Frame time not measured.
+- A failure on the way, fixed: my beads came too early for the bike of a SPILL that a stall makes.
+- Flash limit: burnt_house 0 / 0 %, carfire 0.3 / 0.5 %, backfire 7.2 / 0.5 % (light / red, limit 25 %).
+- The films are of the code before the merge of batch 23 and 24; not filmed again after it.
+- DECISIONS: "Raid board: what our sites do, on the map", six points.
+
+TOUCHED outside my files
+- raid_board_view.gd (four parts in the list), raid_board_marks.gd (`_doom`, `_break`), raid_board_hits.gd, raid_board_fuse.gd (`keep`, `give`), raid_board_opening.gd (`plays()`), raid_board_stage.gd, raid_board_mesher.gd and raid_road.gdshader (lamps), raid_shot_film.gd (waits 1.6 s at the end), export_fixtures.js, raid_works.json.
+
+NEXT: nothing left on my list. I wait for your word.
+
 ## NAME HOLD, FOAM UP CLOSE, CONTAINER'S SHADOW: 40af474e
 Your orders of 04:30 and 04:42, on hub 45702a2c. The still: foam_close.jpg (CRUSH, the closest, shadow falling).
 - NAME HOLD: the masses behind the troopers stay as high as they went up for 1.5 s (`LAST_HOLDS` in raid_shots/hold.tres), while the name is read; then they fall. flashover_troopers.jpg is 1.1 s after the burst.

@@ -18,13 +18,20 @@
 | flashover_whole | 1920x1080: turn, from START to the end (raid_turn_mock --part=run), code 40af474e |
 | flashover_street | the same take without the map before and after |
 | flashover_peak, flashover_last, flashover_troopers (jpg) | stills of that take: the scout's peak, the last burst, the three with name and loop |
-| crush_first | 1920x1080: crush 7-8, first, code 40af474e |
+| crush_first | 1920x1080: crush 7-8, first, code 0fbf90e2 |
 | foam_close (jpg) | still of crush_first: the closest foam |
 | crush_later | 1920x1080: crush 8, later |
 | crush_drop | 1920x1080: drop 4, first (all it hits stand streets away: CRUSH_FAR in one picture), code fc173d3d |
 | good_first, good_later | 1920x1080: good 3, first and later, code fc173d3d, with --parts=RaidBoardForGood |
-| carfire | 1920x1080: first 36-37, first, code 47460c02 |
-| backfire | 1920x1080: backfire 7-8, first, code 47460c02 |
+| carfire | 1920x1080: first 36-37, first, code bdfceb63 |
+| backfire | 1920x1080: backfire 7-8, first, code bdfceb63 |
 | foam | 1920x1080: two 0-1, first, code 40af474e |
 | foam_wipeout | 1920x1080: first 32-33, first, code 40af474e |
 | foam_boomerang | 1920x1080: boomerang 8-9, first, code 40af474e |
+| freight | 1920x1080: site_freight 4-5, later, code bdfceb63 |
+| overpass | 1920x1080: grid 5, map, code bdfceb63 |
+| harbor | 1920x1080: site_harbor 5, map, code bdfceb63 |
+| harbor_river | 1920x1080: jamheld 5, map: the boat on the river, code bdfceb63 |
+| market | 1920x1080: site_market 4, map, code bdfceb63 |
+| radio | 1920x1080: works 0, the opening (raid_clock_film, later), code bdfceb63 |
+| burnt_house | 1920x1080: burned 6, first (still: burnt_house.jpg), code bdfceb63 |
