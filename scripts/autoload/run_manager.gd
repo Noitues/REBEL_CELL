@@ -705,10 +705,7 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
 		if _warmed.erase(scene_path):
-			# Asked in turns, never taken before it is there: a load may need the thread that waits for it, and asking lets it go on.
-			while ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				OS.delay_msec(1)
-			var scene := ResourceLoader.load_threaded_get(scene_path) as PackedScene
+			var scene := _take_warmed(scene_path)
 			if scene != null:
 				get_tree().change_scene_to_packed(scene)
 				return
@@ -719,6 +716,20 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 func warm(scene_path: String) -> void:
 	if scene_switching_enabled and not _warmed.has(scene_path) and ResourceLoader.load_threaded_request(scene_path) == OK:
 		_warmed[scene_path] = true
+
+
+## Asked in turns, never taken before it is there: a load may need the thread that waits for it, and asking lets it go on.
+func _take_warmed(scene_path: String) -> PackedScene:
+	while ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		OS.delay_msec(1)
+	return ResourceLoader.load_threaded_get(scene_path) as PackedScene
+
+
+## The game quits: a scene that was warmed and never opened is taken all the same, or it leaks.
+func _exit_tree() -> void:
+	for scene_path: String in _warmed:
+		_take_warmed(scene_path)
+	_warmed.clear()
 
 
 ## The scenes `warm` has asked for and `change_scene` has not taken yet.
