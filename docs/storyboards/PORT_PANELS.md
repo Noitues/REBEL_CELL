@@ -69,3 +69,6 @@ This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and s
 
 ## After slice 2: the port's HQ screen (orchestrator, 2026-12-31)
 Panels owns `BHqScreen` too: a place opened from the city map, mounted like the books. For the answer group, both it and the talent wheel page get a call that says where `/root` or the person's photo stands, and signals for picked and closed. The port takes `talent:` only in the raid and its aftermath; a ruling for the map is asked for, until then the page only shows the offer there.
+
+## Two rows for PAUSE, once the port's campaign is in (agreed with doors, 2026-12-31)
+RESTART THIS FIGHT / RAID and RESTART THE CAMPAIGN (SAME SEED), two presses each. `PauseMenu` owns the rows and sends `restart_fight_pressed` and `restart_campaign_pressed`; doors does what follows. A place says through `PanelPlace`, beside `leave`, whether it can start again and which word it is; otherwise there is no row. SAVE and LOAD of the port's menu are not taken.
