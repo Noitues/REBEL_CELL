@@ -42,6 +42,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var call_step: float = 0.07
 @export var call_grows: float = 0.45
 @export var call_light: float = 0.6
+## A raid is announced: once their way has reached the place they want, red light flares on it once. Reach (metres), seconds, strength; its sign grows by `call_grows`.
+@export var alarm_reach: float = 520.0
+@export var alarm_seconds: float = 1.1
+@export var alarm_light: float = 1.7
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
@@ -76,6 +80,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var gives_gap: float = 74.0
 @export var gives_aside: Vector2 = Vector2(-44, 0)
 @export var sent_at: Vector2 = Vector2(100, 10)
+## The name of the place they want, from its sign (px): its middle, under the ring.
+@export var wanted_at: Vector2 = Vector2(0, 46)
+## How far from the sign of the place they want their way ends (px): outside the ring round it.
+@export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
 @export var dash: Vector2 = Vector2(15, 18)
 
@@ -165,7 +173,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## What is wrong with these numbers, by name (empty when all is well).
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key in ["metre", "distance", "least_wide", "lamp_reach", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
+	for key in ["metre", "distance", "least_wide", "lamp_reach", "alarm_reach", "alarm_seconds", "front_edge", "front_cluster", "coin", "coin_ours", "coin_home", "hand_step", "lean_seconds", "shift_seconds",
 			"take_seconds", "fly_seconds", "land_seconds", "home_seconds", "swap_out", "buy_seconds", "gain_seconds", "shake_seconds", "dark_seconds"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s: must be more than 0" % key)
