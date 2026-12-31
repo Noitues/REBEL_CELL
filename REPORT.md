@@ -1,8 +1,54 @@
 # Reports of the raid-clock helper, newest first
 
-## 2026-12-31, 13:40: note: CRUSH, ROADBLOCK FOR GOOD, WIPEOUT, SPILL, BUSY HANDS and the tempo stand; the merge is still to do
+## 2026-12-31: cause before name in my five combos, and the raid's tempo: finished
 
-`51fa02620` on `claude/helper-raid-clock` is tested (675 raid tests, 0 failing), but it is still on batch 25. **WIP: do not join it yet.** I read your messages of 09:00 to 13:13 only now, sorry. I am merging `claude/helper-answer` (`cff2440a0`): theirs leads for MARKET DAY, STAMPEDE and BACKFIRE. The finished hash follows in the next entry.
+**Finished hash: `63278eb5b`** on `claude/helper-raid-clock`. The hub `64addcd7c` (batch 27) and answer's `cff2440a0` are merged in. It replaces the WIP `51fa02620`.
+
+**Joining to batch 28:** one conflict, `raid_board_look_data.gd`, `heed_reach` / `heed_least`. Take the hub's 170 and 0.26; that side is not mine.
+
+I read your messages of 09:00 to 13:13 only at 13:36, sorry. MARKET DAY, STAMPEDE and BACKFIRE are answer's version, mine are dropped. From now on: a short report after each piece.
+
+### Trap and victim in one picture before the name
+- **SPILL.** One camera on the wet road, stall and bike in it from the start. The bike slides up to the stall and stops against it. Long broken neon reflections in the wet.
+- **BUSY HANDS.** The scout stands at an open box, cutter in hand. The current runs along a cable you can see and jumps from that box into it. No lightning out of the traffic light. The hacked trooper holds a cutter too.
+- **CRUSH, ROADBLOCK FOR GOOD.** The container hangs on hook and cables for half a second, its shadow on them, then falls. In CRUSH the commander lies under it too and no longer vanishes. The dead truck's square goes out in steps and stays out.
+- **WIPEOUT.** No ribbons. The bike flies less and slides more, and leaves a black track on the foam.
+
+### Tempo
+Meter: `tools/raid_board_lab/raid_tempo.tscn` plays whole recorded raids and presses as soon as STEP is back. Seconds of waiting per round (your three: easy = `first`, middle, late):
+
+| Raid | Until the first press | Round 1 | Round 2 | Round 3 to the report | In all |
+|---|---|---|---|---|---|
+| easy | 5.1 | 11.7 → 8.5 | 16.0 → 13.4 | 7.9 → 7.6 | 40.6 → 34.7 |
+| middle | 3.0 | 9.3 → 6.3 | 17.6 → 15.1 | 41.1 → 36.3 | 71.0 → 60.7 |
+| late | 1.3 | 16.3 → 14.4 | 12.2 → 8.4 | 27.2 → 23.2 | 57.1 → 47.3 |
+
+A press while they walk, or once a name has been read, goes on sooner than this. The table counts only waiting for the button.
+
+What was cut:
+- STEP is back 0.05 s after a step, not 0.2 (90 steps in the three raids).
+- A trap with nobody near it stays on the map: answer's rule, mine was weaker and is dropped.
+- A container without a name: the camera leaves 1.6 s after the trap goes off (4.2 → 2.6 s in all).
+- The end of a round: 1.8 → 1.25 s, the last one 1.2 → 0.95. Same order of things.
+- CRUSH, WIPEOUT and BUSY HANDS, later length: they now leave about 1.4 s after the name begins to land, like the others (before: 1.8 to 1.9). WIPEOUT and BUSY HANDS break up a little earlier, so that this is still in the picture. A test holds that.
+
+Left as it is: the opening, the report, the first length of every combo.
+
+### NEXT under the report
+It faded out and could not be clicked. I found and fixed it, and so did cityraid in batch 27, with the same line. Theirs is in; I added a test.
+
+### Checks
+Import clean. All raid tests on the merged tree: 709, 0 failing, 1 pending. The settings leak is gone. No full suite.
+
+### For you to decide
+1. BACKFIRE_LATER (answer's) still leaves 1.9 s after the name. By your 1.2 s rule it could be half a second shorter. I left it alone.
+2. The plain walk (0.55 s a step) is now the largest part of the waiting. Shorter would mean faster walking on the map, which is a matter of feel, so I did not touch it.
+3. The cutter in the hacked trooper's hand is small.
+4. `raid_board_beads.gd:488` (`bitten`) prints "Invalid polygon data" now and then in the middle raid. It was there before; not mine, not touched.
+
+**Hooks, own commits:** boxes, hook and wreck (`f7d6485f5`); view, NEXT (`cfbdfa8a1`); event, clock, shared and `go_back` (`8957a5cea`).
+
+**Films:** `films/round4/twelve_first.mp4` and the 24 numbered stills follow in the next push. They are being filmed again on this hash, because three combos are answer's now.
 
 ## 2026-12-31: WIPEOUT and BUSY HANDS polished: finished, for the next critics' round
 
