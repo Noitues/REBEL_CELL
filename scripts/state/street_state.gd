@@ -41,6 +41,8 @@ var dead: bool = false
 var banked: Array[int] = []
 var max_hp: int = 0
 var hp: int = 0
+## The full integrity of the runner's fights on this street (`FwSeamConfigData.health_counts`); 0 = that of everybody. Not in the digest.
+var integrity_full: int = 0
 ## Run health on entering each layer (page `R.hpAt`): layer -> health.
 var hp_at: Dictionary = {}
 var fight_n: int = 0

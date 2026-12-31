@@ -49,6 +49,7 @@ func test_a_raid_in_the_middle_opens_at_its_brief() -> void:
 		assert_eq(gs.c.raids.size(), was.c.raids.size())
 		for site: String in was.c.rctx["fell"]:
 			assert_eq(String(gs.c.site(site)["state"]), "claimed", "a site that fell in it is ours again")
+		assert_true(gs.left_old_raid)
 		_goes_round(gs)
 
 
@@ -85,7 +86,9 @@ func test_a_relic_nobody_answered_is_left() -> void:
 func test_other_saves_open_as_they_are() -> void:
 	var before: BCampaignSession = _open(_save("raid"))
 	var d := BCampaignSave.save(before)
-	assert_eq((_open(d) as BCampaignSession).inputs, before.inputs)
+	var again: BCampaignSession = _open(d)
+	assert_eq(again.inputs, before.inputs)
+	assert_false(again.left_old_raid)
 	d["seed"] = 99
 	assert_eq(_open(d)["ok"], false, "one that cannot be loaded says so")
 

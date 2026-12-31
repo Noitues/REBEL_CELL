@@ -26,6 +26,8 @@ const EVERYTHING := (1 << 20) - 1
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
+## Metres it climbs for one along the street: house after house lights up whole, no strip of them.
+const STEEP := 12.0
 ## How far the street's haze lets see (world units): from the street, and from over the roofs, between these heights of the eye (metres).
 const SEES := Vector2(24.0, 130.0)
 const CLEARS := Vector2(38.0, 110.0)
@@ -567,6 +569,10 @@ func _levels() -> void:
 	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
 	_home_house.set_shader_parameter(&"stuff", deep)
 	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
+	if _home_node != null:
+		CityNear.fit(_home_node, deep)
+	if street != null and street.houses != null:
+		CityNear.fit(street.houses, falls(wide, numbers.stuff))
 	if _home != Vector2.INF:
 		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
 		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
@@ -589,7 +595,7 @@ func _levels() -> void:
 	var sees := lerpf(SEES.x, SEES.y, smoothstep(CLEARS.x, CLEARS.y, _eye.position.y / look.metre))
 	var far := air.haze_now(Vector2(0.0, sees))
 	for list: Array[ShaderMaterial] in lists:
-		_give(list, &"street_front", Vector4(RUN_LIGHT * pow(smoothstep(CLIMBS.x, CLIMBS.y, run), 2.0) if run < 1.0 else RUN_LIGHT, 0.3, 0.0, low))
+		_give(list, &"street_front", Vector4(RUN_LIGHT * pow(smoothstep(CLIMBS.x, CLIMBS.y, run), 2.0) if run < 1.0 else RUN_LIGHT, STEEP, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"lead", Vector3(air.lead.x * air.share, air.lead.y, air.lead.z))
 		_give(list, &"street_eye", Vector2(maxf(camera.eye_distance(), far.x) if _pose.lens > 0.0 else look.distance, far.y))

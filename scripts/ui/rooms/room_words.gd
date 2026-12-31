@@ -5,6 +5,8 @@ extends Control
 
 const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
 const RACK := "RACK"
+## What a room says once it is chosen: the next press goes in.
+const GO := "GO IN"
 const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
 ## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
 const LETTERS := 28
@@ -36,6 +38,8 @@ static func word_of(kind: String) -> String:
 
 ## What room `id` says. Only the last rack of a run is its target.
 func says(id: String) -> String:
+	if id != "" and id == _overlay.selected and (_overlay.state["options"] as Array).has(id):
+		return GO
 	if own.has(id):
 		return own[id]
 	var kind := _overlay.kind_name(id)

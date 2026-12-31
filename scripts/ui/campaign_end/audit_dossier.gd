@@ -368,7 +368,7 @@ func _build_personnel() -> void:
 		names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(names)
 		var alive: bool = r["alive"]
-		var head := _typed("%s  R%d" % [String(r["name"]).to_upper(), int(r["rank"])], FIELD_PX, true)
+		var head := _typed("%s  LV%d" % [String(r["name"]).to_upper(), int(r["rank"])], FIELD_PX, true)
 		head.name = "Name"
 		if not alive:
 			head.draw.connect(_strike.bind(head))
@@ -671,8 +671,10 @@ var page_top: float = 0.0
 var stamped: bool = false
 ## H6: a note may hang so far over the folder's right edge (px at 1.0), clear of the stamp.
 const NOTE_OVER := Vector2(72, 34)
-## H6: the stamp sits so much higher (px at 1.0): how it ended is to be read.
-const STAMP_UP := 58.0
+## H6: the folder's tab stands so much further left (px at 1.0), clear of PAUSE.
+const TAB_ASIDE := 206.0
+## H6: the stamp's middle lies so many lines under NETWORK AT CLOSURE, where the sheet is empty beside it.
+const STAMP_LINES := 0.7
 
 
 ## Where motion `id` stands now, 0..1 (1 at once when it does not play).
@@ -746,6 +748,8 @@ func _rect_in_self(c: Control) -> Rect2:
 ## beside the values of the report's head lines (SUBJECT, OPERATIONS, STATUS), over their
 ## bracketed tails as the concept inks it, never over a value; centred on those lines.
 func stamp_spot() -> Vector2:
+	if over_city and fields != null and fields.is_inside_tree():
+		return free_spot(self)
 	var rep := _rect_in_self(report)
 	if fields == null or not fields.is_inside_tree():
 		return rep.position + rep.size * STAMP_AT - case_stamp.size * 0.5
@@ -759,7 +763,7 @@ func stamp_spot() -> Vector2:
 	var line_h := f.get_height(fs) + fields.get_theme_constant(&"line_spacing")
 	var mid_y := at.position.y + line_h * head.size() * 0.5
 	var x := at.position.x + reach + STAMP_GAP * Settings.text_scale
-	return Vector2(x, mid_y - case_stamp.size.y * 0.5 - (STAMP_UP * Settings.text_scale if over_city else 0.0))
+	return Vector2(x, mid_y - case_stamp.size.y * 0.5)
 
 
 ## A typed field's line up to its value (the bracketed tail, "  (...)", cut off).
@@ -821,6 +825,15 @@ func _place_overlays() -> void:
 	left_page.modulate.a = 1.0 if fold <= 0.0 else 0.0
 	if cover.visible:
 		cover.queue_redraw()
+
+
+## H6: where the stamp covers no word (its top-left in `within`): right of the short lines on the network.
+func free_spot(within: Control) -> Vector2:
+	var f := fields.get_theme_font(&"font")
+	var line_h := f.get_height(fields.get_theme_font_size(&"font_size")) + fields.get_theme_constant(&"line_spacing")
+	var row := report_lines().find(tr("NETWORK AT CLOSURE")) + 0.5 + STAMP_LINES
+	var to := within.get_global_transform().affine_inverse() * fields.get_global_transform()
+	return to * Vector2(fields.size.x - case_stamp.size.x * 0.5, line_h * row) - case_stamp.size * 0.5
 
 
 ## How far a tilted control's corners reach past its untilted rect sideways (px).
@@ -903,7 +916,7 @@ func _draw_folder() -> void:
 	var r := Rect2(Vector2(0, TAB.y * s), folder.size - Vector2(0, TAB.y * s))
 	folder.draw_rect(Rect2(r.position + Vector2(6, 10) * s, r.size), Palette.SHADOW)
 	# The file tab, its words typed on it.
-	var tab := Rect2(Vector2(r.end.x - (TAB.x + TAB_INSET) * s, 0), Vector2(TAB.x * s, TAB.y * s + 2.0))
+	var tab := Rect2(Vector2(r.end.x - (TAB.x + TAB_INSET + (TAB_ASIDE if over_city else 0.0)) * s, 0), Vector2(TAB.x * s, TAB.y * s + 2.0))
 	_manila(folder, tab, Palette.NO_TINT)
 	var f := EndFaces.typed_bold()
 	var fs := UiTheme.font_px(UiTheme.BODY)

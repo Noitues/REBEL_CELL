@@ -427,10 +427,14 @@ func _collect_links(kk: float, r: float) -> Array:
 			var lit := lit_all or (branch.has(String(e["a"])) and branch.has(String(e["b"])))
 			dim = 1.0 if lit else DIM_IDLE
 		var col := _color(style["color"], float(style["alpha"]) * dim)
-		if not behind.is_valid() and not _fits(pts):
+		if not _fits(pts):
 			if (not intro or reveal_s >= 0.0) and (st != StreetRouteRules.LINK_OPTION or next_k > 0.0):
 				var runs: Array[PackedVector2Array] = []
 				for piece in _in_sight(pts):
+					if behind.is_valid():
+						for part in _seen_parts(e["path"], PencilShapes.resample(piece, SAMPLE_PX), true):
+							runs.append_array(_runs_clear(part, r + pad, blocks))
+						continue
 					runs.append_array(_runs_clear(_wobbled(PencilShapes.resample(piece, SAMPLE_PX), String(row[1]), wob), r + pad, blocks))
 				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": runs})
 			continue
@@ -522,12 +526,34 @@ static func _uncovered(pts: PackedVector2Array, before: Array) -> Array[PackedVe
 	return parts
 
 
-## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.
-func _seen_parts(path: Array, pts: PackedVector2Array) -> Array[PackedVector2Array]:
+## The points (px) in sight where the World hides the straight way from `a` to `b`: halved until the steps are short, what is out of sight left out at once.
+func _dark_in_sight(a: Vector3, b: Vector3, dark: PackedVector2Array) -> void:
+	var box := Rect2(Vector2.ZERO, size).grow(ROUND)
+	var parts: Array[Array] = [[a, b, rig.to_screen([a.x, a.y, a.z]), rig.to_screen([b.x, b.y, b.z])]]
+	while not parts.is_empty():
+		var q: Array = parts.pop_back()
+		var from: Vector2 = q[2]
+		var to: Vector2 = q[3]
+		if not box.intersects(Rect2(from, Vector2.ZERO).expand(to), true):
+			continue
+		var mid: Vector3 = (q[0] as Vector3).lerp(q[1], 0.5)
+		var at := rig.to_screen([mid.x, mid.y, mid.z])
+		if from.distance_to(to) > HIDE_STEP_PX and mid != q[0] and mid != q[1]:
+			parts.append([q[0], mid, from, at])
+			parts.append([mid, q[1], at, to])
+		elif behind.call(mid):
+			dark.append(at)
+
+
+## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there. `far`: it goes far out of sight.
+func _seen_parts(path: Array, pts: PackedVector2Array, far: bool = false) -> Array[PackedVector2Array]:
 	var dark := PackedVector2Array()
 	for i in path.size() - 1:
 		var a := Vector3(path[i][0], path[i][1], path[i][2])
 		var b := Vector3(path[i + 1][0], path[i + 1][1], path[i + 1][2])
+		if far:
+			_dark_in_sight(a, b, dark)
+			continue
 		var n := maxi(1, ceili(rig.to_screen(path[i]).distance_to(rig.to_screen(path[i + 1])) / HIDE_STEP_PX))
 		for j in n + 1:
 			var p := a.lerp(b, float(j) / n)

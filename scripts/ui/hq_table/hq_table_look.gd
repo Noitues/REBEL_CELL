@@ -17,6 +17,10 @@ extends Resource
 ## The order in which they are laid down, the lowest first.
 @export var stack := PackedInt32Array([2, 1, 3, 0])
 
+## BACK: free of the books, open and closed; the size of its letters.
+@export var back_at := Rect2(18, 650, 82, 40)
+@export var back_px := 20.0
+
 @export_group("Title box")
 ## One box for all: its size, how far under the cover's top edge it sits, and the size of the letters.
 @export var box := Vector2(204, 84)
@@ -74,9 +78,15 @@ extends Resource
 ## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
 @export var rows_at := Vector2(34, 92)
 @export var row_offer := 158.0
+## Those on the wheel share the page: a row is at least and at most so high, its piece so much of it.
 @export var row_ours := 84.0
+@export var row_ours_most := 150.0
+@export_range(0.0, 1.0) var piece_ours := 0.86
 @export var piece := Vector2(140, 140)
-@export var piece_ours := Vector2(72, 72)
+## What brings the next one: under them, from the foot of the page up.
+@export var next_px := 18
+@export var next_row := 30.0
+@export var next_foot := 24.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
 @export var name_px := 22
@@ -141,7 +151,7 @@ extends Resource
 @export var pen_px := 4.0
 
 @export_group("Strips")
-## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
+## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
 ## Beside an open book they stand one below the other: where, how far apart, and how large.

@@ -37,6 +37,8 @@ const HOLDS := "CELL HOLDS" # TR
 const HELD_OUT := "HELD OUT" # TR
 const BEHIND := "STAYED BEHIND" # TR
 const NOTHING_LEFT := "0% LEFT" # TR
+## How often a combo was made.
+const TIMES := "×%d"
 const BACK := "%s (%d%% WON BACK)" # TR
 
 var paper: RaidPaper
@@ -200,6 +202,8 @@ func _tell(result: Dictionary, targets: Array) -> void:
 	for q: Dictionary in result.get("places", []):
 		if q["name"] in targets:
 			_row(q["name"], tr(LOST_WORD) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
+	for q: Dictionary in result.get("combos", []):  # what we did to them, by its name
+		_row(q["word"], TIMES % int(q["times"]), true, then)
 
 
 func _row(label: String, value: String, good: bool, at: float) -> Label:

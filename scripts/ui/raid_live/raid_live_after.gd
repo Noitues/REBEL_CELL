@@ -113,5 +113,8 @@ func _facts(s: RaidBState) -> Dictionary:
 	var people: Array = []
 	for sign in aftermath.people:
 		people.append({"who": sign, "gone": not s.stayed.any(func(x: RaidBLeft) -> bool: return x.sign == sign)})
-	return {"hq": {"before": _stand.hq, "cost": s.result.cost, "back": s.result.back, "after": then.hq}, "lost_upgrade": aftermath.upgrade,
+	var combos: Array[Dictionary] = []
+	for t in RaidBTally.of(s.rules, s.combos):
+		combos.append({"word": t.combo.title, "times": t.times})
+	return {"combos": combos, "hq": {"before": _stand.hq, "cost": s.result.cost, "back": s.result.back, "after": then.hq}, "lost_upgrade": aftermath.upgrade,
 		"places": places, "holds": not s.goals.is_empty() and then.hq > 0, "people": people}

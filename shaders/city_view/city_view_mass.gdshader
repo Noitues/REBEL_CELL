@@ -45,12 +45,10 @@ void fragment() {
 	bool roof = number.y > 0.5;
 	float life = their_life * (1.0 - cv_cut(house.xy));
 	float left = way.x < -0.4 ? 1.0 : 0.0; // the side the moon is on
-	vec3 warm = mix(cv_warm(lights.y), our_hue.rgb, on_map), neon = cv_neon(lights.y), tube = one > 0.9 ? cv_neon(fract(one * 57.0)) : (one > 0.55 ? warm : neon), street = neon;
+	vec3 warm = mix(cv_warm(lights.y), our_hue.rgb, on_map), neon = mix(cv_neon(lights.y), warm, 0.85 * on_map), tube = one > 0.9 ? mix(cv_neon(fract(one * 57.0)), warm, 0.6 * on_map) : (one > 0.55 ? warm : neon), street = neon;
 	vec3 cold_one = cv_cold(lights.y, 0.0), cold_two = cv_cold(lights.y, 1.0);
 	// what it is built of
-	vec3 stone = mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one));
-	float quarter = floor(rb_noise(house.xy * 0.022 + 77.0) * 2.99); // two or three tones, one to a quarter
-	stone = mix(stone, quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
+	vec3 stone = rb_quarter_stone(house.xy, one);
 	stone = mix(stone, our_hue.rgb * (0.14 + 0.22 * lively), 0.85 * on_map);
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);

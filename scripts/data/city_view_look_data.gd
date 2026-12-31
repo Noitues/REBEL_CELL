@@ -144,9 +144,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var tabs_at: Vector2 = Vector2(40, 516)
 @export var tabs_px: int = 24
 ## In the campaign: HQ and MARKET (their left end, px, on their middle line) and the foot of the credits right of them.
-@export var doors_at: Vector2 = Vector2(34, 538)
+@export var doors_at: Vector2 = Vector2(40, 558)
 @export var doors_gap: float = 8.0
-@export var credits_at: Vector2 = Vector2(236, 548)
+@export var credits_at: Vector2 = Vector2(228, 568)
 ## The line that says what to do, the first time: from the upper right corner of the last photo; its letters.
 @export var hint_at: Vector2 = Vector2(26, 44)
 @export var hint_px: int = 26
@@ -184,6 +184,12 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 @export_group("Heat line (px)")
 @export var heat_bar: Rect2 = Rect2(340, 22, 560, 20)
+## The tape under it: how far it reaches past the bar at the left, above and below, and at the right; its paper and ribs; a marker stroke's step; a raid's sticker.
+@export var heat_tape: Vector3 = Vector3(122, 8, 12)
+@export var heat_paper: Color
+@export var heat_rib: Color
+@export var heat_stroke: float = 11.0
+@export var heat_raid: float = 10.0
 
 @export_group("Times (s)")
 @export var lean_seconds: float = 0.45

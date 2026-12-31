@@ -107,6 +107,8 @@ func _init() -> void:
 	round.view.hand.only_people = true
 	round.view.market_pressed.connect(_to_market)
 	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if _away:
+			return  # a raid or a run has the screen, though its places can still be pressed
 		if site == CityViewModel.HOME:
 			hq_requested.emit()
 		else:
@@ -116,6 +118,7 @@ func _init() -> void:
 	add_child(round)
 	_pieces = RaidPieces.new(round.view)
 	_pieces.intent.connect(intent.emit)
+	_pieces.words = func() -> Dictionary: return raid.trap_words() if raid != null else {}
 	round.view.bought.connect(func(what: String) -> void:
 		_pieces.fly(what)
 		intent.emit(what))
@@ -138,10 +141,14 @@ func _init() -> void:
 
 ## CREW at `person` of the model; `level`: with the level that waits laid open.
 func _open_person(person: int, level: bool) -> void:
+	if _away:
+		return
 	LevelWay.open(round.view, person, facts.people[person], level)
 
 
 func _to_market() -> void:
+	if _away:
+		return
 	workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 
 
@@ -243,6 +250,7 @@ func play_raid() -> void:
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
+	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()
 
 
@@ -332,6 +340,7 @@ func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
+	round.view.hand.doors = false
 	_says.hide()
 	round.view.marks.loses = []
 	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
@@ -356,6 +365,7 @@ func _deal() -> void:
 	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
 	net.position = corner - net.size
 	var at := look.doors_at
+	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap

@@ -161,7 +161,19 @@ func test_a_spot_and_letting_go() -> void:
 	assert_gt(_verts(spot.whole()).size(), 1000)
 	var mesher := CityNear.new()._houses(_bare(holder.borrow_far().city), _look, holder.borrow_far(), spot.quarter)
 	assert_gt(spot.tiles.size(), 1)
-	assert_true(_corners(spot.tiles) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	assert_true(_corners(spot.tiles + spot.fittings) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	for two: Array in [[spot.tiles, false], [spot.fittings, true]]:
+		var wrong := 0
+		for mesh: ArrayMesh in two[0]:
+			for uv2: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+				wrong += int((uv2.y > 3.5 and uv2.y < 8.5) != two[1])
+		assert_eq(wrong, 0, "what the shader throws away from above is in the fittings, and nothing else is")
+	var place := spot.stand("Houses", null)
+	CityNear.fit(place, 0.0)
+	assert_false((place.get_node("Fittings") as Node3D).visible)
+	CityNear.fit(place, 0.1)
+	assert_true((place.get_node("Fittings") as Node3D).visible)
+	place.free()
 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
 	holder.drop_spot(SITE + Vector2(900, 0))
 	var kept: WeakRef = weakref(spot)

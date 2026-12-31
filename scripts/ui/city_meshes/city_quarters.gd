@@ -1,6 +1,6 @@
 class_name CityQuarters
 extends RefCounted
-## Where the far city's light keeps together: quarters with a lit heart and dark ground between them, as a picture the shaders read (`cv_quarter`).
+## Where the far city's light keeps together: quarters with a lit heart and dark ground between them, as a picture the shaders read (`rb_lively`; city view, street and raid board alike).
 ## A texel holds: R how far it is inside its quarter (metres), G how much light the quarter has, B the number its two colours come from,
 ## A how little is quiet here for the sake of a place's pin (`texture`). Building runs on any thread.
 
@@ -13,10 +13,19 @@ const LIGHTS: Array[float] = [0.12, 0.6, 0.8, 1.0, 1.0]
 ## From this share of the reach on the city comes back.
 const LOUD_FROM := 0.6
 
+static var _one: CityQuarters
+
 var _bytes := PackedByteArray()
 
 
+## The city's, made once and kept: it is always the same. On any thread.
 static func build() -> CityQuarters:
+	if _one == null:
+		_one = _make()
+	return _one
+
+
+static func _make() -> CityQuarters:
 	var out := CityQuarters.new()
 	var step := CityBlockMap.WIDE / TEXELS
 	var cells := ceili(CityBlockMap.WIDE / CELL) + 2

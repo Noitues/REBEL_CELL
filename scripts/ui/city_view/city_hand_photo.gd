@@ -2,7 +2,7 @@ class_name CityHandPhoto
 extends Control
 ## One of the crew as a photo: in the hand, on the way, beside the place they go to, or at the place they hold.
 
-const FACES := {"HACKER": &"ghost", "GUNNER": &"breaker", "SAPPER": &"wrecker", "FIXER": &"rigger"}
+const FACES := PersonFace.SETS
 
 var look: CityViewLookData
 var person: Dictionary
@@ -41,6 +41,11 @@ func area() -> Rect2:
 	return Rect2(position + size * 0.5 - s * 0.5, s)
 
 
+## The face on it.
+func face() -> AtlasTexture:
+	return PersonFace.photo(StringName(person["cls"]), person["sign"])
+
+
 func _draw() -> void:
 	if not back.is_empty():
 		CityGood.paint(self, look, back, true, false, false)
@@ -52,7 +57,7 @@ func _draw() -> void:
 		draw_rect(all.grow(4.0 if lit else 6.0), Palette.STICKER_SAFE)
 	draw_rect(all, Palette.PAPER)
 	var pic := Rect2(Vector2(6, 6), Vector2(size.x - 12.0, size.y - 32.0))
-	var at := PortraitBust.print_texture(FACES.get(person["cls"], StringName(person["cls"])), 0) as AtlasTexture
+	var at := face()
 	var region := PortraitBust.square_region(at.region)
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)

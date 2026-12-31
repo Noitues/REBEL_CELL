@@ -293,3 +293,60 @@ float rb_level(vec2 m) {
 float rb_wet(vec2 m) {
 	return step(0.5, rb_level(m));
 }
+
+// The quarters of the city, by where one stands: the city view (cv_...) and the map of a raid have them from here, so that it is the same city.
+// Light keeps together by one map (CityQuarters): R how far in one is, G how much light a quarter has, B the number of its colours, A how little is quiet for a pin.
+uniform sampler2D quarter_map : filter_linear, repeat_disable, hint_default_black;
+uniform vec2 quarter_at = vec2(-650.0, 1300.0); // where it begins (world x and z), how wide it is
+
+// How busy a quarter is, 0 to 1 in steps with a torn edge: the dark between two is some streets wide. Round a place it is quiet.
+float rb_lively(vec2 p) {
+	vec2 uv = (p - quarter_at.x) / quarter_at.y;
+	vec4 here = texture(quarter_map, uv);
+	float inside = here.r * 255.0 - 46.0 * (rb_noise(p * 0.11) - 0.35);
+	float own = texelFetch(quarter_map, ivec2(uv * vec2(textureSize(quarter_map, 0))), 0).g;
+	return own * here.a * (inside > 78.0 ? 1.0 : (inside > 38.0 ? 0.55 : 0.0));
+}
+
+// The number a quarter's colours come from.
+float rb_quarter_number(vec2 p) {
+	return texelFetch(quarter_map, ivec2((p - quarter_at.x) / quarter_at.y * vec2(textureSize(quarter_map, 0))), 0).b;
+}
+
+// How many windows burn there, against an even grain: whole blocks lit, whole blocks dark.
+float rb_block_lit(vec2 p) {
+	float n = rb_lively(p);
+	return n > 0.7 ? 1.45 : (n > 0.3 ? 0.6 : 0.05);
+}
+
+// Its two colours: a warm light and a neon one.
+vec3 rb_quarter_warm(float pair) {
+	return pair < 0.25 ? vec3(1.0, 0.42, 0.07) : (pair < 0.5 ? vec3(1.0, 0.6, 0.16) : (pair < 0.75 ? vec3(1.0, 0.24, 0.16) : vec3(1.0, 0.5, 0.1)));
+}
+
+vec3 rb_quarter_glow(float pair) {
+	return pair < 0.25 ? vec3(1.0, 0.07, 0.42) : (pair < 0.5 ? vec3(0.05, 0.66, 0.95) : (pair < 0.75 ? vec3(0.62, 0.16, 1.0) : vec3(0.12, 0.85, 0.5)));
+}
+
+// The colour of a tube: the neon one, the warm one in one house of three; one house in ten has its own.
+vec3 rb_pair_tube(float pair, float own) {
+	float mine = own > 0.9 ? fract(own * 57.0) : pair;
+	return own > 0.55 && own < 0.9 ? rb_quarter_warm(mine) : rb_quarter_glow(mine);
+}
+
+vec3 rb_quarter_tube(vec2 p, float own) {
+	return rb_pair_tube(rb_quarter_number(p), own);
+}
+
+// The neon that lies over a quarter: nothing in most, violet, blue or teal in a few.
+vec3 rb_quarter_neon(vec2 p) {
+	float n = rb_noise(p * 0.0125 + 311.0) + (rb_noise(p * 0.09) - 0.5) * 0.16, h = rb_noise(p * 0.006 + 57.0);
+	float k = n > 0.72 ? 1.0 : (n > 0.65 ? 0.45 : 0.0);
+	return (h < 0.42 ? vec3(0.08, 0.32, 1.0) : (h < 0.58 ? vec3(0.42, 0.14, 1.0) : vec3(0.02, 0.72, 0.78))) * k;
+}
+
+// What the houses of a quarter are built of: two or three tones, one to a quarter.
+vec3 rb_quarter_stone(vec2 p, float one) {
+	float quarter = floor(rb_noise(p * 0.022 + 77.0) * 2.99);
+	return mix(mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)), quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
+}

@@ -482,3 +482,14 @@ func test_the_arrow_of_the_hint_ends_at_a_place() -> void:
 	var tip := view.hand.hint_tip(Vector2(300, 600))
 	var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(tip))
 	assert_almost_eq(float(near.min()), view.look.coin + 12.0, 0.5)
+
+
+func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
+	var stage: RaidBoardStage = autofree(RaidBoardStage.new(RaidBoardView.LOOK))
+	var view := _open()
+	for key: String in ["building", "road", "plan"]:
+		var there: Texture2D = stage._mats[key].get_shader_parameter(&"quarter_map")
+		assert_not_null(there, key)
+		assert_eq(there.get_size(), (view.stage._mats[0].get_shader_parameter(&"quarter_map") as Texture2D).get_size())
+		assert_eq(stage._mats[key].get_shader_parameter(&"quarter_at"), view.stage._mats[0].get_shader_parameter(&"quarter_at"))
+	assert_same(CityQuarters.build(), CityMeshes.of_session().borrow_far().quarters)

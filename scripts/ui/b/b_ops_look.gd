@@ -63,6 +63,33 @@ static var _shared: BOpsLook = null
 @export var tray_edge: Color = Palette.CLEAR
 @export var slot_px: float = 44.0
 
+@export_group("Start in the notebook")
+## Left page: the head, the rows of people (photo, class, implant, PICK) ; the class of whoever is picked lies on the marker.
+@export var start_head := Vector2(24, 18)
+@export var start_head_px := 26
+@export var start_top := 66.0
+@export var start_row := 190.0
+@export var start_photo := 104.0
+@export var start_photo_at := Vector2(26, 12)
+@export var start_tilts: Array[float] = [-1.4, 0.9, -0.6, 1.2]
+@export var start_class_at := Vector2(152, 12)
+@export var start_class_px := 22
+@export var start_chip := 60.0
+@export var start_chip_at := Vector2(154, 50)
+@export var start_pick := Rect2(366, 66, 124, 56)
+@export var start_pick_px := 28.0
+## Right page: the large photo, the words beside it, the cards, START with the note on its left.
+@export var start_big := 206.0
+@export var start_big_at := Vector2(48, 26)
+@export var start_words_at := Vector2(284, 50)
+@export var start_brings_at := Vector2(56, 356)
+@export var start_cards_at := Vector2(34, 404)
+@export var start_card := Vector2(88, 100)
+@export var start_go := Rect2(318, 566, 170, 66)
+@export var start_go_px := 38.0
+@export var start_note_x := 56.0
+@export var start_note_px := 20
+
 
 ## The shared look (loaded once).
 static func shared() -> BOpsLook:

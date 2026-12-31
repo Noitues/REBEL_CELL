@@ -7,7 +7,7 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 
 @export_group("What stands there, by metres across")
 @export var houses: Vector2 = Vector2(4300, 1500)
-@export var stuff: Vector2 = Vector2(1700, 700)
+@export var stuff: Vector2 = Vector2(2300, 900)
 @export var bow: Vector2 = Vector2(2300, 750)
 ## How much the camera has to look across the street (0 along it, 1 straight at its far side) before the houses of the near side go down, and for all of them.
 @export var bow_across: Vector2 = Vector2(0.25, 0.6)

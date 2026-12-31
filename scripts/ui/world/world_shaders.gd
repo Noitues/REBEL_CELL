@@ -40,6 +40,10 @@ const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.7 + ws_paving(
 
 ## The raid's own shaders: a house comes up out of the ground, all flat things begin where the front has been, the blueprint can sink into its streets.
 const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"
+## What of a raid's house is left out, by its corners too: the depth pass would else work out every pixel of every wall once more. A billboard before what
+## happens goes as a whole, by where its house stands; what stands in a yard by where it is.
+const RAID_PLACED := "\tat = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
+const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && (sunk > 0.6 || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
 const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
 const RAID_PLAN := "\tALPHA *= raid_plan;\n"
@@ -79,6 +83,9 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
 		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
 		code = _swap(code, "uniform float metre = 0.1;\n", "", shader)
+	if vertex == RAID_HOUSE:
+		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
+		code = _swap(code, RAID_PLACED, RAID_LEFT_OUT + RAID_PLACED, shader)
 	if after == SOIL:
 		code = _swap(_swap(_swap(code, WATER, WATER_LOW, shader), LONG, LONG_LOW, shader), BANK, BANK_CALM, shader)
 	for i in 2:  # a shader without a file cannot follow a relative include
