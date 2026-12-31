@@ -37,8 +37,7 @@ func turn(n: int) -> void:
 func again() -> void:
 	for on in _pages:
 		for n in on.get_children():
-			on.remove_child(n)
-			n.queue_free()
+			BView.bury(n)
 	leaves[leaf].buttons.clear()
 	leaves[leaf].lay(_pages[0], _pages[1])
 	_tabs()

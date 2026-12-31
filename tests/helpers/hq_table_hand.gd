@@ -12,15 +12,32 @@ static func reach(table: HqTable, m: String, find: Callable) -> Button:
 		for n in leaves:
 			if leaves > 1:
 				(table.page as HqLeavesPage).tabs[n].pressed.emit()
-			if m.begins_with("station:"):
-				# the way there belongs to the picked person: a click on them first
-				var click := InputEventMouseButton.new()
-				click.button_index = MOUSE_BUTTON_LEFT
-				click.pressed = true
-				for who: Control in table.page.find_children("Crew_%d" % int(m.substr(8).get_slice("@", 0)), "Control", true, false):
-					if who.is_visible_in_tree() and not who.is_queued_for_deletion():
-						who.gui_input.emit(click)
+			for call: String in _first_clicks(m):
+				_click(table.page, call)
 			var b: Button = find.call(table.page, m) as Button
 			if b != null:
 				return b
 	return null
+
+
+## What the player clicks before the sticker of `m` is on the page: who is posted, or the armory, the offer and the buyer.
+static func _first_clicks(m: String) -> PackedStringArray:
+	var parts := m.split(":")
+	match parts[0]:
+		"station":
+			return ["Crew_%s" % parts[1].get_slice("@", 0)]
+		"arm":
+			var out: PackedStringArray = ["Place_" + parts[2], "Offer_%s_%s" % [parts[1], parts[3].get_slice("@", 0)]]
+			if parts[3].contains("@"):
+				out.append("Crew_%s" % parts[3].get_slice("@", 1))
+			return out
+	return []
+
+
+static func _click(page: Control, call: String) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	for on: Control in page.find_children(call, "Control", true, false):
+		if on.is_visible_in_tree() and not on.is_queued_for_deletion():
+			on.gui_input.emit(click)
