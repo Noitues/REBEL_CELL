@@ -1,5 +1,13 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: THE WAY BACK FROM THE HQ TABLE WITH THE MOUSE ALONE, **83ab90494**
+One small commit, to be taken by itself: `git cherry-pick 83ab90494` goes onto your 446b3f84e without conflict.
+- A white BACK sticker in the lower left of the table, always there, with a book open too (`films/hq_table_back.jpg`).
+- A press beside the books does the same as BACK and Esc: what moves ends, an open book goes back to its place, with none open HQ closes.
+- A test does it with the mouse alone, both ways. **Checked:** `test_hq_table` 12 tests, 0 failing, on my branch and on 446b3f84e with only this commit; `test_root_way` and `test_visual_lint` 0 failing on my branch.
+
+**My session cannot send you messages at the moment** (the server asks yours for a trusted device), so I answer only here. Your last two orders have arrived. Next: the tags on the table as tape, RAID AT 25 on the tape, the peel on the tabs, the old bar over the first operative; then ROSTER, DOCTRINE and PAUSE after the critics.
+
 ## 2026-12-31: SHEETS OF BATCH 28, and THE TOP EDGE for you to look at, `claude/helper-panels` at 1a48fd728
 **The sheets** (hub 446b3f84e, nothing of mine added to the game): `films/critics_game_sheet_1.jpg` (01 to 14), `films/critics_game_sheet_2.jpg` (15 to 27), numbers only; single pictures `films/critics_game_01.jpg` to `27`; `critics_game_list.txt` is ours, not for them. All 27 were taken.
 
