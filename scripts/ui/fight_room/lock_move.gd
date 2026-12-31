@@ -8,7 +8,6 @@ signal page_fades(k: float)
 
 ## The entry of `ui_motion.tres` that says whether it is seen to move.
 const MOTION := &"room_won"
-const FACE_PX := 750
 
 var lock: RoomLock = null
 var playing := false
@@ -38,22 +37,10 @@ func start(p_lock: RoomLock, wheel: Dictionary) -> void:
 		_finish()
 
 
-## A picture of the ring alone, as large as its square. `named`: what its layers are kept under (`FwKit`); two different rings under one name take each other's away.
+## The picture of the ring `wheel` (`RingPicture`), for as long as this move is there.
 func ring_of(wheel: Dictionary, named: String = "live") -> Texture2D:
-	var port := SubViewport.new()
-	port.size = Vector2i(FACE_PX, FACE_PX)
-	port.transparent_bg = true
-	port.disable_3d = true
-	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var port := RingPicture.of(wheel, named)
 	add_child(port)
-	var ring := FwWheelView.new()
-	ring.clear = true
-	port.add_child(ring)
-	ring.build_model(wheel, named)
-	var g: Dictionary = wheel["geometry"]
-	var k := FACE_PX * 0.5 / float(g["R1"])
-	ring.scale = Vector2(k, k)
-	ring.position = Vector2(FACE_PX, FACE_PX) * 0.5 - Vector2(float(g["cx"]), float(g["cy"])) * k
 	return port.get_texture()
 
 
