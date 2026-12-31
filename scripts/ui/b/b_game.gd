@@ -205,6 +205,7 @@ func _ready() -> void:
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the street stands behind it: what is no page lets the press through
 	add_child(_body)
 	fit_under_bar(_body, true)
 	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
