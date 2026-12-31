@@ -1,5 +1,16 @@
 # Report of group runend (newest first)
 
+## Report 17: wide check of 8d1709373b; one red test that is panels', for 29
+
+`claude/helper-runend` is at **2944d190f0**: what was taken goes round **under** our mark now. test_b_run_end 11 tests, 0 failing; not filmed yet.
+
+**Wide check of 8d1709373b against 8a4df26e3:** 1719 tests, **1 failing**, 4 pending; parse, smoke and content clean.
+
+- **For 29:** the failing one is `test_tools2_move_coverage.gd`, `test_every_move_head_...`: "move head 'op' (b_start_pairs.gd) is not named in MovesB.HEADS". It fails alone too. It came in with panels 13299781a5, not with my changes, and is still so on their 34b2732b1a. One line in `scripts/ui/kit/moves_b.gd` should mend it. Panels are told; I did not touch it.
+- `test_shared_transitions.gd` left a mouse setting behind; batch 28 names a fix for that.
+
+**The way in** (city, photo to a place, down into the street, first room): being filmed now. I have asked rooms which files they are in.
+
 ## Report 16: the way out of a won run, its three weakest places mended
 
 `claude/helper-runend` is at **8d1709373b**, with panels 13299781a5 merged in (portraits, their finished report). Hub 28 is not in it: I wait for your 29.
