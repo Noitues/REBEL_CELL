@@ -29,6 +29,8 @@ var lock: RoomLock = null
 var opening: LockOpening = null
 ## What a lost fight leaves on the door: the ring, all of it theirs, and an empty hub.
 var losing: LockLosing = null
+## The page going off a door that stays shut.
+var staying: LockStays = null
 ## `func(gs: BCampaignSession) -> RunEndStage`: makes the picture a run ends with, already played, when its fight was just lost; null: the page of the screen comes
 ## instead. Empty until the run's end is joined (slice 5).
 var end_of_run := Callable()
@@ -41,6 +43,7 @@ var _kept := false
 var _screen := ""
 var _in_room := false
 var _wheel: Dictionary = {}
+var _fight: FwFightScreen = null
 var _pick := ""
 var _left_screen := ""
 var _held: PictureHold = null
@@ -110,6 +113,7 @@ func _drop_kept() -> void:
 func stage_fight(fight: FwFightScreen) -> void:
 	fight.view.wheel.clear = true
 	_wheel = fight.view.wheel.state
+	_fight = fight
 
 
 ## True once the room's lock has been broken.
@@ -184,11 +188,32 @@ func _go(id: String) -> void:
 func _to_street() -> void:
 	_pick = ""
 	if _in_room:
-		_in_room = false
-		_begin(RoomPassage.OUT)
+		if staying != null or opening != null and opening.playing:
+			pass  # it goes out when the page is off the door
+		elif _left_screen == BCampaignState.SCREEN_FIGHT and lock != null and opening == null:
+			_off_the_door()
+		else:
+			_go_out()
 	elif not moving():
 		page_leaves.emit(false)
 		view.set_run_state(run.current, run.visited, run.options)
+
+
+func _go_out() -> void:
+	_in_room = false
+	_begin(RoomPassage.OUT)
+
+
+## A fight that pays nothing is over (the guided one): won, its ring breaks as any other; else the page goes and the ring stays on the door. Then out.
+func _off_the_door() -> void:
+	if is_instance_valid(_fight) and _fight.controller.state.outcome == "win":
+		_open_lock(_go_out)
+		return
+	staying = LockStays.new()
+	staying.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
+	staying.gone.connect(_go_out)
+	add_child(staying)
+	staying.start(lock, _wheel)
 
 
 # --- The rooms --------------------------------------------------------------------------------
@@ -253,10 +278,10 @@ func _hang_lock(way: String) -> void:
 	lock = RoomLock.hang(view, run.current, StreetRouteConfigData.shipped().passages[way])
 
 
-func _open_lock() -> void:
+func _open_lock(then: Callable = page_due.emit) -> void:
 	opening = LockOpening.new()
 	opening.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
-	opening.opened.connect(func() -> void: page_due.emit())
+	opening.opened.connect(then)
 	add_child(opening)
 	opening.start(lock, _wheel)
 
@@ -283,6 +308,9 @@ func _shut() -> void:
 	if losing != null:
 		losing.queue_free()
 		losing = null
+	if staying != null:
+		staying.queue_free()
+		staying = null
 	if is_instance_valid(lock):
 		lock.take_down()
 	lock = null
