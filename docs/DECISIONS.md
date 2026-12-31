@@ -21316,3 +21316,19 @@ Open questions for the designer:
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
+
+- `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
+- Numbers and names are in the new schema `RaidBAfterData` (`content/config/raid_b_after.tres`), the browser's. The least evidence a raid begins with is J2.13's: `wave_evidence` 16, 62, 64, 50.
+- Held against browser build J2.13: `tools/raid_b/after_fixture.js`, 19 raids of 6 campaigns. Every other raid is recorded as if everything had burned, because the browser's bot hardly ever does that.
+- One difference on purpose: a work says from which raid it is by the number of raids fought. The browser counts the lines of the Heat bar there, so its last raids are all called 3.
+- ENTRENCH counts with the health our HQ has after the raid, SCORCHED EARTH with the health before it, as in the browser.
+
+### Open questions for the designer
+J2.13 changed the browser's netrun fight. The port keeps its own rules; each of these would be a change here:
+- **`CORP_WAITS` 0:** the corp's wedges act from turn 1. In the port they would no longer be jammed in the first turn: the first SEND IT hurts, block and JAM in turn 1 are worth far more, cards that only pay later less.
+- **`STREET`:** corp health and damage by tier: tier 2 health 8 to 5, tier 3 health 16 to 8 and damage 1 to 4, their HQ health 19 to 11 and damage 1 to 4. In the port: enemies that fall sooner and hit harder from tier 3 on. Made for a corp that acts in turn 1; without that it is only easier.
+- **`FOE`:** more health for four bosses, in percent: AUTOCLAVE 210 to 240, THE BLOOM 600 to 700, TRIAGE 18 to 22, INFORMED CONSENT 420 to 540; HELIX stays. In the port: longer boss fights.
+- **`HAGGLE_SHOP`:** a MAINFRAME offers a HAGGLER two cards and one implant more. In the port: a bigger shop for one talent of the FIXER, which is only worth it if REFLECT earns (next line).
+- **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
+- **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
