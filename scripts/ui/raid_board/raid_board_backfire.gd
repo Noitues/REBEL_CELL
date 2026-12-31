@@ -15,6 +15,7 @@ const ASIDE := 3.2
 ## The one behind leans so far (radians) when the first comes down on its nose.
 const KNOCKED := 0.22
 const TRAIL_POINTS := 12
+const GLASS := 14
 ## What burns on it as it flies (own heights): its two rear corners.
 const BURNS: Array[Vector3] = [Vector3(-0.32, 0.3, 0.7), Vector3(0.32, 0.3, 0.7)]
 
@@ -218,7 +219,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 			var straight: Vector2 = q["at"] - _run["way"] * _flip.reach() * _high()
 			q["at"] += (_run["ends"] - straight) * clampf((t - _flip.still) / _flip.takes, 0.0, 1.0)  # where the street bends it comes down on the street
 		else:  # it is knocked over to one side by the one that comes down before it
-			var over := smoothstep(0.0, 1.0, (t - _flip.lands()) / RaidBoardBackflip.ROLLS_FOR)
+			var over := smoothstep(0.0, 1.0, (t - _flip.lands()) / (_flip.hits + RaidBoardBackflip.ROLLS_FOR))
 			q["place"] = Transform3D(Basis(Vector3.BACK, -_side() * KNOCKED * over), Vector3(0.0, 0.0, -0.3 * over))
 
 
@@ -270,7 +271,13 @@ func advance(delta: float) -> void:
 		debris.ring(_world(at), _high() * 2.0 * metre, view.look.lamp)
 	if _t >= _lands() and _once("down"):
 		view.marks.hits.knock(Vector2(0.0, 1.0), _n(&"FLIP_LANDS"))
-		debris.sparks(_world(_run["ends"]), int(_n(&"FLIP_SPARKS")) / 2, back)
+		var against: Vector2 = _run["ends"]
+		if (_run["us"] as Array).size() > 1:  # on the nose of the one behind
+			against = against.lerp(_run["from"][_run["us"][1]], 0.5)
+			debris.glass(_world(against), GLASS, back)
+		debris.sparks(_world(against), int(_n(&"FLIP_SPARKS")), back)
+		debris.flash(_world(against), _n(&"FLIP_FLASH") * 0.7, view.look.impact)
+		view.stage.strike(against, _n(&"FLIP_LIGHT") * 0.7, view.look.lamp, _n(&"STRIKE_FADES"))
 		for side: float in [-1.0, 0.0, 1.0]:  # it burns behind and at both ends: its square stays clear
 			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _flip.rests() - _flip.lands() + _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
 	_draw_fire(first, _t - _blast())

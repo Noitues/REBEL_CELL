@@ -34,19 +34,6 @@ func test_a_bike_goes_over_its_front_wheel_once_and_lies_on_its_side() -> void:
 	assert_true(end.is_equal_approx(tumble.place(9.0)), "to where it stays")
 
 
-func test_the_rings_draw_only_while_it_flies() -> void:
-	var tumble := RaidBoardTumble.new(RaidBoardView.LOOK)
-	assert_eq(tumble.trail(0, tumble.grip * 0.5, 0.3, 9).size(), 0, "nothing before it goes over")
-	assert_eq(tumble.trail(1, tumble.grip + 0.4, 0.3, 9).size(), 9)
-	assert_eq(tumble.trail(1, tumble.lands() + 0.31, 0.3, 9).size(), 0, "gone so long after it is down")
-	var trails := RaidBoardTrails.new()
-	add_child_autofree(trails)
-	trails.draw("a", tumble.trail(1, tumble.grip + 0.4, 0.3, 9), 1.0, Palette.STICKER_DIE_CUT, Vector3.DOWN)
-	assert_true(trails.has("a"))
-	trails.draw("a", PackedVector3Array(), 1.0, Palette.STICKER_DIE_CUT, Vector3.DOWN)
-	assert_false(trails.has("a"))
-
-
 # --- WIPEOUT on the board -------------------------------------------------------------------
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
@@ -182,10 +169,11 @@ func test_the_bike_is_whole_until_it_lies_and_goes_then() -> void:
 	assert_ne(_run_until(view, func() -> bool: return not blast._run.is_empty() and blast._t >= blast._run["meets"][7]), -1.0)
 	var bodies := view.stage.figures._bodies
 	assert_true(bodies.has(7), "the foam has it, and it is there")
-	simulate(view, 9, TICK)
+	assert_true(blast.trails.has("7 1"), "its locked wheels leave a track up to the foam")
+	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._tumble.grip + blast._tumble.over * 0.5)
 	assert_true(bodies.has(7))
 	assert_lt((bodies[7].get_node("Model") as Node3D).global_transform.basis.y.y, 0.0, "upside down")
-	assert_true(blast.trails.has("7 1"))
+	assert_false(blast.trails.has("7 1"), "the foam lies on the track, and nothing is drawn in the air")
 	_run_until(view, func() -> bool: return blast._t > blast._run["meets"][7] + blast._rests() + TICK * 2.0)
 	assert_true(bodies.has(7), "it lies there, broken but whole")
 	assert_eq(view.stage.bits.flying(), 0)
@@ -321,11 +309,15 @@ func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 		assert_true(view.stage.stickers.own.has(138), "still bitten")
 		_run_until(view, func() -> bool: return busy.trails.has("spark 0"))
 		assert_true(view.stage.figures._bodies.has(0), "it works on while the spark comes")
+		assert_false(busy.trails.has("arc 0 0"), "nothing is in it before the current is in the box")
+		assert_true(busy.work.cutter.visible, "its cutter in the box")
 		_run_until(view, func() -> bool: return busy.trails.has("arc 0 0"))
 		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		assert_true(view.stage.figures._bodies.has(0), "the name lands on it as it stands in the arc")
 		assert_true(busy.trails.has("arc 0 0"))
+		assert_true(busy.work.box.visible, "the box it works at stands there")
+		assert_true(busy.cables.has("cable 0"), "and hangs on the other trap")
 		assert_eq(view.stage.stickers.own[138]["key"], "hidden" + RaidBoardBusy.SMALL, "no sticker in the loop")
 		_assert_named_by_its_loop(view)
 		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]

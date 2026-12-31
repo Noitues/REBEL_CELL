@@ -15,6 +15,7 @@ const ROLLS := 1.95
 const ROLLS_FOR := 0.28
 const ON_SIDE := 0.44
 
+var hits := 0.0  # seconds it hangs on what it comes down on
 var still := 0.0  # seconds it hangs there in the light of the blast
 var takes := 0.0  # seconds of the flight
 var high := 0.0  # so high above a straight line its middle flies
@@ -23,6 +24,7 @@ var far := 0.0  # truck lengths back
 
 func _init(look: RaidBoardLookData) -> void:
 	still = look.number(&"FLIP_STILL")
+	hits = look.number(&"FLIP_HITS")
 	takes = look.number(&"FLIP_TAKES")
 	high = look.number(&"FLIP_HIGH")
 	far = look.number(&"FLIP_FAR")
@@ -40,7 +42,7 @@ func reach() -> float:
 
 ## When it lies still.
 func rests() -> float:
-	return lands() + ROLLS_FOR
+	return lands() + hits + ROLLS_FOR
 
 
 ## Where the whole of it is; `side` = to which side of it (1 or -1, its own x) the roof looks in the end.
@@ -51,7 +53,7 @@ func place(t: float, side: float = 1.0) -> Transform3D:
 	var away := clampf((s - RISES) / (1.0 - RISES), 0.0, 1.0)
 	var at := MIDDLE.lerp(Vector3(0.0, LIES_HIGH, -reach()), away) + Vector3.UP * high * 4.0 * s * (1.0 - s)
 	var way := Basis(Vector3.RIGHT, -PI * (1.0 - pow(1.0 - s, 1.5)))
-	var rolled := clampf((t - lands()) / ROLLS_FOR, 0.0, 1.0)
+	var rolled := clampf((t - lands() - hits) / ROLLS_FOR, 0.0, 1.0)
 	at.y += (ON_SIDE - LIES_HIGH) * rolled + 0.16 * sin(PI * rolled)
 	way = Basis(Vector3.BACK, side * ROLLS * rolled * (2.0 - rolled)) * way
 	return Transform3D(way, at - way * MIDDLE)
