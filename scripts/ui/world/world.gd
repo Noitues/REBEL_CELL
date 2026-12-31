@@ -24,6 +24,8 @@ const EVERYTHING := (1 << 20) - 1
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
+## Between these shares of the way (`fronts`) the light climbs the street's fronts: late and quickly, or they stand there half made.
+const CLIMBS := Vector2(0.14, 0.62)
 ## `set_street_power`: as ever.
 const POWER_ALL := 1000000.0
 
@@ -59,6 +61,8 @@ var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
 var _ink_mat := ShaderMaterial.new()
 var _state := {}
+var _spots: Array = []
+var _spot_share := -1.0
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
@@ -426,7 +430,7 @@ func _hand_map() -> Vector4:
 func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WorldShaders.of("house")
-	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide"]:
+	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at"]:
 		m.set_shader_parameter(key, like.get_shader_parameter(key))
 	for key: String in ["rust", "neon", "warm", "cool"]:
 		if RaidBoardView.LOOK.get(key) != null:
@@ -461,6 +465,21 @@ static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) 
 func set_ground(state: Dictionary) -> void:
 	_state = state
 	super(state)
+
+
+## See CityViewGround. The light on a place goes out as the eye comes down to it: from close by it would be pale slabs.
+func set_spots(spots: Array) -> void:
+	_spots = spots
+	_spot_share = -1.0
+	_fade_spots()
+
+
+func _fade_spots() -> void:
+	var share := 1.0 if _pose == null else 1.0 - falls(_pose.wide / look.metre, numbers.spot_out)
+	if share == _spot_share:
+		return
+	_spot_share = share
+	super.set_spots(_spots.map(func(s: Vector4) -> Vector4: return Vector4(s.x, s.y, s.z, s.w * share)))
 
 
 ## See CityViewGround: the city view's own stand, on the slant.
@@ -552,12 +571,13 @@ func _levels() -> void:
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
 	for list: Array[ShaderMaterial] in lists:
-		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
+		_give(list, &"street_front", Vector4(RUN_LIGHT * pow(smoothstep(CLIMBS.x, CLIMBS.y, run), 2.0) if run < 1.0 else RUN_LIGHT, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
 		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
+	_fade_spots()
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
 		for id: int in _state:  # the light on the chosen place goes out as the eye comes down into it

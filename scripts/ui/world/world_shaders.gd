@@ -32,8 +32,8 @@ const OUT_BEFORE := "\tif (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w >
 const HOLE := "\tif (ws_hole(at, CAMERA_POSITION_WORLD)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at) || wr_ground(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
-const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n"
-const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving(at.xz) * 0.5, street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, raid_round * 0.6, wr_turn(at.xz));\n"
+const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), UV2.x > 2.5 && UV2.x < 3.5 ? pow(street_front.w, 4.0) : street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n"
+const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.7 + ws_paving(at.xz) * 0.25, street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, raid_round * 0.6, wr_turn(at.xz));\n"
 
 ## The raid's own shaders: a house comes up out of the ground, all flat things begin where the front has been, the blueprint can sink into its streets.
 const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"

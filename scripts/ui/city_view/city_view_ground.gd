@@ -22,6 +22,7 @@ var _mats: Array[ShaderMaterial] = []
 
 var _smoke := MultiMeshInstance3D.new()
 var _sites: Dictionary = {}
+var _pins: PackedVector2Array = []
 var _map: Image
 var _map_from := 0.0
 var _map_wide := 1.0
@@ -83,6 +84,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		m.set_shader_parameter(&"map_from", from * look.metre)
 		m.set_shader_parameter(&"map_wide", (to - from) * look.metre)
 		m.set_shader_parameter(&"metre", look.metre)
+		m.set_shader_parameter(&"quarter_map", far.quarters.texture())
+		m.set_shader_parameter(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
 		_mats.append(m)
 		var node := MeshInstance3D.new()
 		node.name = key.capitalize()
@@ -110,6 +113,12 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
+	var pins: PackedVector2Array = []  # round every place the city is quiet: its pin has to read
+	for id: int in _sites:
+		pins.append(self.at(id))
+	if pins != _pins:
+		_pins = pins
+		_all(&"quarter_map", CityMeshes.of_session().borrow_far().quarters.texture(pins, look.calm_reach))
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:

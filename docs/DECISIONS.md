@@ -21672,3 +21672,10 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 ### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
 
 - In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
+
+## The city lit by district, the middle of the dive (group world, 2026-12-31, orchestrator's order)
+
+- Light keeps together: quarters about 430 m wide with a lit heart, dark ground between, two colours each (`CityQuarters`, `cv_lively`, `cv_pair`). A campaign district has one pair of colours, nobody's ground one per quarter. On our ground a warm light and a neon one, on theirs two cold ones: warm stays ours.
+- Main roads on their ground are cold veins now, no longer low orange ones, for the same reason. The highway stays orange everywhere.
+- For 230 m round every place the city is quiet (`calm_reach`), so that its pin reads. The light on a place that can be taken is a faint warm patch instead of pale slabs, and goes out as the camera comes down.
+- From the middle height a road is dark wet asphalt with lamps, lane marks and what shines in it. The fronts of the run's street come later on the way down and climb faster.

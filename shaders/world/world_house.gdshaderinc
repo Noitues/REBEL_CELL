@@ -13,10 +13,10 @@ vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, f
 		vec2 cell = floor(uv / vec2(23.0, 19.0)), f = fract(uv / vec2(23.0, 19.0));
 		float pane = step(0.22, f.x) * step(f.x, 0.7) * step(0.25, f.y) * step(f.y, 0.72), h = rb_hash(cell + seed);
 		col = base * (left > 0.5 ? 0.95 : 0.42);
-		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.14 - 0.26 * high - 0.16 * lively, h) * power * step(16.0, ws_up);
+		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.05 - 0.15 * high - 0.5 * lively, h) * power * step(16.0, ws_up);
 		col += street * glow * 0.8 * power;
 		// on their ground the windows the mass had go on burning
-		col += cv_cool(cell, seed) * (left > 0.5 ? 1.0 : 0.7) * pane * step(16.0, ws_up) * step(1.0 - 0.26 - 0.14 * high - 0.06 * lively, h) * (1.0 - power) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life;
+		col += cv_cool(cell, seed) * (left > 0.5 ? 1.0 : 0.7) * pane * step(16.0, ws_up) * step(1.0 - 0.05 - 0.08 * high - 0.42 * lively, h) * (1.0 - power) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life;
 	} else if (part > 2.5 && part < 3.5) {
 		col = mix(vec3(0.046, 0.058, 0.1), base * 2.8, power);
 		col = mix(col, cv_tube(house, one) * 1.15, step(1.0 - 0.03 - 0.13 * lively - 0.3 * high, rb_hash(vec2(seed, 51.0))) * power);
@@ -30,7 +30,7 @@ vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, f
 		// a wall is darker the higher it goes; what shines in it stays. The street climbs the lowest storeys.
 		float shines = smoothstep(0.16, 0.34, max(now.r, max(now.g, now.b)));
 		now *= mix(mix(1.0, 0.5, smoothstep(12.0, 60.0, ws_up)), 1.0, shines);
-		now += street * (ws_up < 11.0 ? 0.13 : (ws_up < 22.0 ? 0.055 : 0.0)) * (0.3 + 0.7 * power) * (1.0 - shines);
+		now += street * (ws_up < 11.0 ? 0.17 : (ws_up < 22.0 ? 0.09 : (ws_up < 40.0 ? 0.035 : 0.012))) * (0.7 + 0.3 * power) * (0.6 + 0.8 * lively) * (1.0 - shines);
 		if (tall_m > 52.0 && two > 0.45) {
 			// a fire escape: landings with rails, the stairs between them to and fro
 			float x = uv.x - 13.0, y = ws_up - 9.0, storey = floor(y / 11.0), f = fract(y / 11.0) * 11.0, w = max(fwidth(uv.x), 0.05);
