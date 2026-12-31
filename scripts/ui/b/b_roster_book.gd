@@ -611,7 +611,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 		var taken: bool = o.tal.has(String(id))
 		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
 		var bench: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
-		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text") + ("\n" + bench if bench != "" else ""),
+		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
 			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:
 			own.append(leaf)
@@ -708,6 +708,7 @@ func _talent_name(k: String) -> String:
 
 func _talent_text(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
-	if d == null:
-		d = gs.RK.traits.get(k)
+	if d != null:
+		return TalentW2Text.words(k, d)
+	d = gs.RK.traits.get(k)
 	return TextDb.t(d, "text") if d != null else ""

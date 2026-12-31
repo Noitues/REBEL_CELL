@@ -54,7 +54,7 @@ func setup(panels: Array, edge: Color, glass: Color, k: RaidContent = null) -> B
 		for r in p["rows"]:
 			# VP1 (3A): a pictogram and the sticker's name; the raid line is the hover
 			var row: BIconRow = BIconRow.of_talent(String(r["id"]), k, true, Palette.TEXT_HI, TEXT_PX)
-			if TalentW2Text.raid(String(r["id"])) == "":
+			if TalentW2Text.old_raid(String(r["id"])) == "":
 				row.tooltip_text = "%s\n%s" % [TalentW2Text.name_of(String(r["id"])), String(r["line"])]
 			row.name = "Talent_%s" % String(r["id"])
 			v.add_child(row)

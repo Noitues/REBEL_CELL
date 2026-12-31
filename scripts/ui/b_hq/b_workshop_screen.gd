@@ -327,8 +327,9 @@ func class_word(k: String) -> String:
 ## A talent's (or a trait's) [name, one-line effect].
 func talent_words(k: String) -> Array:
 	var d: Resource = gs.RK.talents.get(k)
-	if d == null:
-		d = gs.RK.traits.get(k)
+	if d != null:
+		return [TextDb.t(d, "display_name"), TalentW2Text.words(k, d)]
+	d = gs.RK.traits.get(k)
 	if d == null:
 		return [k, ""]
 	return [TextDb.t(d, "display_name"), TextDb.t(d, "text")]

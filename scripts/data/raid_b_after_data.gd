@@ -38,6 +38,19 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 ## Health it has at most.
 @export var whole: int = 100
 
+@export_group("Upgrades won")
+## The switch: off, nothing pays an upgrade and none is offered. The game still plays without them.
+@export var upgrades_won: bool = false
+## Every upgrade, in the order they are dealt from; only for a crew with somebody of this class, or who brings one of these traps. Names and words are in the raid's book.
+@export var upgrades: PackedStringArray = []
+@export var upgrade_class: Dictionary[String, String] = {}
+@export var upgrade_needs: Dictionary[String, PackedStringArray] = {}
+## Upgrades to choose from; different ones carried at most; picks before the first raid; picks for a site won, by its tier (1 first).
+@export var offered: int = 3
+@export var carried: int = 4
+@export var first_picks: int = 1
+@export var site_picks: PackedInt32Array = []
+
 @export_group("Pieces bought for one raid")
 ## The price of the first, how much every one bought in this campaign adds, how many for one raid.
 @export var roadblock: Vector3i = Vector3i(8, 4, 3)
@@ -47,7 +60,7 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 ## What is wrong with these numbers, by name.
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for key: String in ["plays", "keeps", "play_least", "one_run", "gridlock", "whole"]:
+	for key: String in ["plays", "keeps", "play_least", "one_run", "gridlock", "whole", "offered", "carried"]:
 		if int(get(key)) <= 0:
 			out.append("%s: must be more than 0" % key)
 	for key: String in ["roadblock", "trap"]:
@@ -60,6 +73,11 @@ func validate() -> Array[String]:
 	for kind in on_corner:
 		if not titles.has(kind):
 			out.append("on_corner: %s has no title" % kind)
+	if first_picks < 0 or site_picks.is_empty():
+		out.append("site_picks: a number for each tier, and first_picks not below 0")
+	for id: String in upgrade_class.keys() + upgrade_needs.keys():
+		if not upgrades.has(id):
+			out.append("upgrades: %s is asked for something but is none" % id)
 	return out
 
 

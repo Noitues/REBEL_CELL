@@ -2,6 +2,18 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: The talents' words; the 18 traits; winning upgrades, switched off
+
+**Green hash: `c0911eb28`** (on `2d1675fe5`, hub batch 26). The commit after it is only this report. Pre-commit check in full: parse, smoke, validate, rules pass, 268 tests, 0 failing, 1 pending. Not run: the whole fast tier (too slow in this container).
+
+- **Talents:** the ROSTER, the ARCHIVE and the talents at HQ now say NETRUN and RAID, the raid half as the raid of today plays it. Looked at in a picture: the longest text fits its note. The level-up sheet gets the same words. The old raid's own pages keep theirs. panels knows the three files we both change.
+- **Talents on the wheel that do nothing in the new raid** (no RAID line): BANKER, CHAIN RUNNER, HEADHUNTER, SECOND HOLSTER, LEARN, MENDER, LONG SHOT, TRAINER, WARM and the twelve cross-trained ones. The browser no longer offers most of these. PACK RAT deals its card more, but does not allow a second one to be burned, as it did in the browser. EXPOSED LINES and COUNTERWEIGHT have a raid rule here, but the game's wheel does not have them.
+- **Traits:** all 18 do nothing, in a fight, on a netrun and in the new raid. They only decide which starter weapon can be drawn, and that has no use either. The start page, ROSTER and ARCHIVE still promise what they did in the old raid. List: end of `docs/storyboards/PORT_WEAPONS.md`. Nothing changed.
+- **Upgrades:** offers of three, picks after a raid and for a site of tier 2 or 3, four carried, three ranks, replacing one. Eight recorded campaigns of the browser, 92 offers with refused picks among them: the same offers, answers and upgrades. The switch is `upgrades_won` in `content/config/raid_b_after.tres`, **off**; the campaign does not call it, so no save and no golden changes. To join it: call it after a netrun, a raid and at the start, keep `RaidBWins` with the campaign, save format 15, the sheet to pick from (`RaidBoardPick` is there).
+
+**For the designer, when it suits:** what becomes of the traits (a rule each, or out)? And of the talents above that do nothing in a raid?
+**Also wrong, not touched:** the ARCHIVE's lines on the four classes ("mans gun nests in raids") are the old raid's. They are imported content, so the import has to change. Say if I shall.
+
 ## 2026-12-31: One page on weapons and upgrades; your three corrections; hub batch 26
 
 **Green hash: `2d1675fe5`**, hub `814cab38e` merged; it contains `ab8aae731` (RADIO MAST) and `903eb5771`. **REPORT.md is not in it**: it comes back in the commit after it, which is the one not to merge. 158 tests, 0 failing (raid rules, live raid, board, save, campaign, run end, city page).

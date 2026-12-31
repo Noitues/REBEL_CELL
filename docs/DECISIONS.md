@@ -21671,3 +21671,12 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+
+## 2026-12-31: Talents say what the raid of today does with them; winning upgrades is ported and switched off
+
+- **Words:** ROSTER, ARCHIVE and the talents at HQ told what a talent did with weapons in the old raid. They now say NETRUN and RAID, the raid half from `RaidBData.talent_words` (signatures and
+  majors, minor ones with their number, `crew_texts` for PACK RAT, new field). A talent without a rule there has no RAID line. The old raid's own pages keep the old words (`TalentW2Text.old_raid`).
+- **Upgrades:** `RaidBUpgrades` and `RaidBWins` (offers of three, picks after a raid and for a site of tier 2 or 3, four carried, three ranks) do what `raid_rules.js` does over eight recorded
+  campaigns. The switch `upgrades_won` in `raid_b_after.tres` is **off**, and the campaign does not call them: no save and no golden changes. New fields in `RaidBAfterData`, checked by the smoke test.
+- **Open for the designer:** whether upgrades come into the game and whether anything but raids and sites gives them; what becomes of the 18 traits, which do nothing any more
+  (`docs/storyboards/PORT_WEAPONS.md`).
