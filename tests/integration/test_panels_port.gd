@@ -362,3 +362,20 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	assert_eq(by_bot.size(), g.levels.offer(o.id).size(), "the test bot can give it too")
 	assert_eq(str((by_bot[0]["run"] as Callable).call({})), "")
 	assert_eq([o.lv, g.c.levels], [was + 2, 0])
+
+
+func test_no_hq_and_no_crew_before_the_first_operative() -> void:
+	game.gs = BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
+	game.refresh()
+	await _frames(3)
+	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_OPS)
+	assert_eq(layer.tabs.shown, [&"pause"] as Array[StringName], "nobody and nothing is ours yet")
+	for k: int in [KEY_H, KEY_C]:
+		_key(k)
+		await _frames(2)
+		assert_false(layer.standing(), "its key opens nothing")
+	assert_true(bool(game.gs.move("op:" + game.gs.c.cand[0].cls)["ok"]))
+	game.gs.move("start")
+	game.refresh()
+	await _frames(3)
+	assert_eq(layer.tabs.shown, PanelTabs.IDS, "with the first operative all three")
