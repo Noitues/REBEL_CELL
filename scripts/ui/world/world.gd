@@ -10,6 +10,8 @@ extends CityViewGround
 signal street_ready(site: int)
 
 ## Under every screen of the game.
+## The picture is the map while it is wider than this (metres), and no more of it is when it is narrower than that.
+const MAP_ENDS := Vector2(4200, 2200)
 const LAYER := -100
 const SKY := preload("res://shaders/world/world_sky.gdshader")
 const INK := preload("res://shaders/world/world_ink.gdshader")
@@ -490,6 +492,7 @@ func _levels() -> void:
 	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
+	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
 	_ink_mat.set_shader_parameter(&"low", low)

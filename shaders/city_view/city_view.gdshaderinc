@@ -142,6 +142,10 @@ uniform float their_blocks = 0.0; // how far their windows keep together: blocks
 uniform float guide_life = 0.0; // the few main roads that lead the eye
 uniform float water_life = 0.0; // how much of the night's light the water holds
 uniform float our_gain = 1.0; // our ground, as the brightest of all
+// Our ground on the map: only there (`on_map`, 0 to 1), the streets and the title keep their own light.
+uniform float on_map = 0.0;
+uniform vec4 our_quarters[32]; // per district: the hue its lights keep to, 1 = just lost: a scar
+uniform float quarter_ink = 1.6; // half the ink between two of them
 uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
 const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
 
@@ -156,6 +160,37 @@ float cv_core(vec2 p) {
 float cv_blocks(vec2 p) {
 	float n = rb_noise(p * 0.017 + 71.0) * 0.72 + rb_noise(p * 0.05 + 17.0) * 0.28;
 	return mix(1.0, n > 0.56 ? 1.45 : (n > 0.5 ? 0.35 : 0.03), their_blocks);
+}
+
+// The hue of the quarter of ours at `p`; w = scarred.
+vec4 cv_quarter(vec2 p) {
+	int id = cv_id(p);
+	return id < 0 ? vec4(1.0, 0.6, 0.25, 0.0) : our_quarters[id];
+}
+
+// How many of its small lights burn on our ground: clusters too, a third to a half fewer than an even grain, and never quite dark.
+float cv_our_blocks(vec2 p) {
+	float n = rb_noise(p * 0.03 + 131.0) * 0.7 + rb_noise(p * 0.08 + 7.0) * 0.3;
+	return mix(1.0, n > 0.55 ? 1.25 : (n > 0.46 ? 0.45 : 0.12), on_map);
+}
+
+// 1 where two quarters of ours meet: ink, laid over streets, walls and roofs.
+float cv_ink(vec2 p, float power) {
+	if (on_map <= 0.0 || power < 0.5) return 0.0;
+	int id = cv_id(p);
+	for (int i = 0; i < 4; i++) {
+		vec2 q = p + (i < 2 ? vec2(float(i) * 2.0 - 1.0, 0.0) : vec2(0.0, float(i) * 2.0 - 5.0)) * quarter_ink;
+		if (cv_id(q) != id && cv_state(q).x > 0.5) return on_map;
+	}
+	return 0.0;
+}
+
+// Ground they have just burnt: charred, dark red, with a few embers.
+vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
+	if (scar <= 0.0) return col;
+	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4;
+	vec3 burnt = col * 0.3 + vec3(0.13, 0.007, 0.006) * face * (n > 0.6 ? 0.85 : (n > 0.45 ? 0.4 : 0.14));
+	return mix(col, burnt + vec3(0.8, 0.07, 0.02) * face * step(abs(n - 0.6), 0.012), scar); // it still glows along the edges of what burnt
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.

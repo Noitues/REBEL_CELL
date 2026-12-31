@@ -98,6 +98,12 @@ func test_ground_that_was_lost_comes_before_the_next_of_its_place() -> void:
 	var now := _now()
 	assert_eq(now.runs[place], "A2")
 	assert_true(place in now.model.gone)
+	assert_eq(now.model.scars, [] as Array[int], "it was not the last raid")
+	_g.c.raids.append({"sitesLost": ["A2"]})
+	assert_eq(_now().model.scars, [place] as Array[int])
+	_g.c.raids.append({"sitesLost": []})
+	assert_eq(_now().model.scars, [] as Array[int], "the next raid is over")
+	_g.c.raids.clear()
 	assert_false(place in now.model.ours)
 
 

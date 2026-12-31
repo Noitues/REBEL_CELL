@@ -69,6 +69,10 @@ void fragment() {
 		col += (CV_CORE * cv_core(at.xz) * 0.05 + cv_neon(at.xz) * 0.06 * cv_beside(at.xz)) * (1.0 - power);
 		col = col * (1.0 + 0.8 * warm * power) + cv_glow(at.xz, warm) * 0.05;
 	}
+	if (!sea && UV2.x < 2.5) {
+		col = cv_scar(col, at.xz, cv_quarter(at.xz).w * on_map, 0.7);
+		col *= 1.0 - 0.8 * cv_ink(at.xz, power);
+	}
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);
 	col = cv_haze(col * (1.0 + 0.8 * state.w * step(home_light.w, 0.0)), 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7 + cv_alarm(at.xz, col, 0.8);
