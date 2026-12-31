@@ -1277,7 +1277,11 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.drop()
 	else:
 		tip.clear = Rect2(fuse.position, fuse.size)
-		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
+		var at := Rect2(on.global_position - global_position, on.size)
+		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
+			at.position.x = crew.position.x
+			at.size.x = crew.covers().x
+		tip.tell(at, tr(title), tr(words))
 
 
 ## With nothing in hand: whoever stands under the pointer, or the site a person could go to.

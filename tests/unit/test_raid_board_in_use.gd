@@ -117,3 +117,10 @@ func test_how_the_crew_stands_to_the_raid() -> void:
 	assert_eq(RaidBoardCrew.stands(m, f, "RELAY", other), RaidBoardCrew.Is.FREE, "they may still be sent")
 	f["result"] = {"who": "", "gone": false, "stayed": false, "people": [{"who": "RELAY", "gone": true}]}
 	assert_eq(RaidBoardCrew.stands(m, f, "RELAY", here), RaidBoardCrew.Is.DOWN)
+
+
+func test_a_container_on_a_bend_lies_across_its_street_too() -> void:
+	var m := _model("late")
+	for e in m.data["streets"].size():
+		for inside: float in [14.0, 60.0, 200.0]:
+			assert_almost_eq(RaidBoardDrops.way(m, e, inside).length(), 1.0, 0.01, "street %d has a way at %d m" % [e, int(inside)])
