@@ -124,6 +124,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(effects)
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
+	props.boxes.drops.connect(_shadow)
 	stickers = RaidBoardFlatStickers.new(look)
 	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
@@ -545,6 +546,14 @@ func unhush() -> void:
 		_hush_goal.w = _hush.w
 	_hush_kept = false
 	_hush_left = 0.0
+
+
+## What still falls throws its shadow on the city, the foam and the machines.
+func _shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
+	_all(&"drop_box", boxes)
+	_all(&"drop_way", ways)
+	effects.shadow(boxes, ways)
+	figures.shadow(boxes, ways)
 
 
 func _process(delta: float) -> void:
