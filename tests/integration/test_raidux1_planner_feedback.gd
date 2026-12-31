@@ -25,6 +25,10 @@ func before_all() -> void:
 		_save = out[0]
 
 
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false  # or every script after this one plays by the old rules
+
+
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
 	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(_save))

@@ -49,14 +49,6 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_b_next.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_raid_b_ground.gd": {
 			"seconds": 14.0,
 			"tier": "fast"
@@ -1947,6 +1939,14 @@
 		},
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_next.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_left.gd": {
