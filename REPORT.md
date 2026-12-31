@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: THE TABLE OF HQ IS NOT BLACK ANY MORE, `claude/helper-panels` at f126ac042
+**For the user to pick:** `films/table/for_the_user.jpg` (NOW / WOOD / STEEL). The six single pictures, 1920x1080, same campaign and moment: `films/table/closed_` and `open_`, each `black`, `wood`, `steel`.
+- **I would take WOOD.** It is the only warm thing in a cold city, so HQ reads as our own place. The neon titles, the tape and the lime number stand out most on it. Steel is the brighter one and lifts the black covers just as well, but its pink and cyan are the colours of the titles, our words on it get faint, and it looks more like the corporation's room than like ours. WOOD is set until the user has picked.
+- **One value:** `desk` in `content/config/hq_table_look.tres` (0 the old boards, 1 wood, 2 steel; no line there: wood). Drawn once by a shader, no picture files. Books lie in a wider, softer shadow on both. It is seen under the closed books and at the edges of all four open ones; the open pictures show DOCTRINE.
+- **The raid's KEEP** has no table of its own from this one: nothing in `scripts/ui/raid_board` uses it, so nothing changed there.
+- **Repaired, my own:** on the table's ROSTER, TAKEN SO FAR (since a467b5ca5) lay under the stickers CREW and POSTS while somebody is alone. It stands below them now, and that page has only the table's BACK. **Please take f126ac042 instead of a467b5ca5 into 30.**
+- **Your small things:** one dashed place for the next hire instead of a row; no word alone on a last line in DOCTRINE; "7/5" was my test campaign only.
+- **Checked:** 9 scripts, each by itself, 0 failing. No wide run, no full suite.
+
+**Next:** the plan below (pages without weapons and traits), first the page of somebody alone, once the critics have read it.
+
 ## 2026-12-31, PLAN for the critics: THE PAGES WITHOUT WEAPONS AND TRAITS (batch 30). Nothing of it is built
 What the pages look like today with the switch on: `films/switch_on/today.jpg` (ARCHIVE, WAR CHEST, one person, ROSTER with one and with four, first operative). It is a contact sheet to plan from, not a "before" picture; those come at 1920x1080 with the result.
 
