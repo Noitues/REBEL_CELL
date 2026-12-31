@@ -227,7 +227,7 @@ func rows(k: String) -> Array:
 		KIND_OPERATIVES:
 			for id in _sorted(gs.K.classes):
 				var d: BClassData = gs.K.classes[id]
-				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": tr("CLASS . %d HP") % d.run_hp,
+				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": "",
 					"text": TextDb.t(d, "raid_role_text"), "cls": true})
 		KIND_TRAITS:
 			for id in _sorted(gs.RK.traits):
@@ -565,7 +565,7 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			ph.position = Vector2((c.x - ph.size.x) * 0.5, 4.0)
 			cell.add_child(ph)
 			var y: float = ph.position.y + ph.size.y + 2.0
-			for ln in [String(r["kind"]), brief_to(String(r["text"]), NOTE_CHARS)]:
+			for ln in [String(r["kind"]), brief_to(String(r["text"]), NOTE_CHARS)].filter(func(words: String) -> bool: return words != ""):
 				var note: Label = NotebookPieces.pen(ln, 14, c.x - 16.0)
 				note.position = Vector2(8.0, y)
 				cell.add_child(note)

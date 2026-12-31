@@ -72,6 +72,8 @@ const TALLY_GAP := 14.0
 const TALLY_FROM := 250.0
 const TALLY_PX := 20
 const PAGE_PAD := Vector2(24.0, 18.0)
+## A trap somebody brings: so much larger than in the raid's hand.
+const BRINGS_GROW := 1.3
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
@@ -407,9 +409,7 @@ func health_words(o: BOperativeState) -> String:
 	if is_out(o):
 		var now: Dictionary = gs.run_health()
 		return "HP %d / %d" % [now["hp"], now["max"]]
-	var full: int = gs.full_integrity(o) if gs.fw_perks() \
-		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
-	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
+	return ""
 
 
 func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
@@ -637,7 +637,7 @@ func _spread(o: BOperativeState) -> void:
 	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
 		health_words(o), where_words(o)]
 	var ai: int = 0
-	for ln in lines:
+	for ln in lines.filter(func(words: String) -> bool: return words != ""):
 		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
 		l.name = "Note"
 		l.position = Vector2(NOTES_X, y)
@@ -659,7 +659,9 @@ func _spread(o: BOperativeState) -> void:
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))), ArchiveLookup.TRAITS, String(k)))
 		y += TAG_H + 6.0
 		seed += 1
-	if not gs.old_raid_out:
+	if gs.old_raid_out:
+		_brings(o, L)
+	else:
 		_weapons(o, L)
 	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
 	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
@@ -682,6 +684,30 @@ func _spread(o: BOperativeState) -> void:
 		R.add_child(circuit.setup(circuit_groups(o)))
 		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## The traps `o` brings to a raid, as the cards they are in its hand, on the left page `L`.
+func _brings(o: BOperativeState, L: Control) -> void:
+	var head: Label = NotebookPieces.pen("BRINGS TO A RAID", 18)
+	head.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
+	var line: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 1, -1.0)
+	line.position = head.position + Vector2(-6.0, head.size.y * 0.2)
+	L.add_child(line)
+	L.add_child(head)
+	var at := Vector2(PAGE_PAD.x, WEAPONS_Y + 6.0)
+	for kind: String in (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(o.cls).brings:
+		var titled: Array = RaidBoardView.CARDS.filter(func(q: Array) -> bool: return q[0] == kind)[0]
+		var card := RaidBoardCard.new(kind, titled[1], RaidBoardView.LOOK.trap_color(kind))
+		card.name = "Brings_" + kind
+		card.focus_mode = Control.FOCUS_NONE
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.size = RaidBoardCard.SIZE
+		card.scale = Vector2.ONE * BRINGS_GROW
+		card.position = at
+		card.set_count(1)
+		L.add_child(card)
+		L.add_child(_tip_area(Rect2(at, card.size * BRINGS_GROW), RaidBoardCard.says(gs, kind)))
+		at.x += card.size.x * BRINGS_GROW + 14.0
 
 
 ## The raid weapons of `o` on post-its, on the left page `L`.

@@ -115,7 +115,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).

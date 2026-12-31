@@ -371,7 +371,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
 			row.add_child(note2)
-			title = tr("UPGRADE")  # the post-it already says which
+			title = "FOR OUR HQ" if id == "repair" else tr("UPGRADE")  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
 	if kind == "op":
 		tx = PHOTO_W + 28.0

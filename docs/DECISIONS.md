@@ -22244,3 +22244,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Hacks:** the effect "1 POWER card" is out. ARMOR takes 2 health from each of the HQ boss's wedges, KILL starts its enrage 4 turns later (`hackBossHp`, `hackEsc`, the exported levers); until now neither reached the four-wedge fight. Heat has no effect in the fight, as before.
 - **REGULATOR** is not offered (state DROP in the four-wedge table: it would do nothing).
 - **Every page that shows a deck** asks `FwStreetAdapter.shown_deck`: the map's note and sheet, the reward page's sheet, the dossier's count, the ARCHIVE's stickers and marks. A sticker without a rules line in its data (AMP, RANGE, the statuses) has one in `FwCardWords`.
+
+## 2026-12-31: Raid upgrades are on for new campaigns, weapons and traits are out (group raidend, batch 30)
+- Built on the designer's two answers above. `upgrades_won` is on; `BCampaignSession.old_raid_out` is set for a campaign in the city that begins now, and the save says it (`raidUpgrades`, format 15). An older save replays with it off: its weapons, Armory and credits stay. Every page before and after: `docs/storyboards/raid/gains.md`.
+- Defaults of ours, not ruled: (1) the pick before the first raid lies ready from the start but is asked only after the first run, so that a new campaign opens on the city. (2) A pick can be declined (TAKE NONE). (3) The ARMORY sells pieces for the next raid before one is called too, not only while one waits. (4) Somebody with no room drops an upgrade they choose.
+- BENCH and FIELD stay: who is benched is not in the raid, helps in fights and pays through BENCH talents. The browser's raid has no bench.
+- Out by name, for only the old raid reads them: BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT, weapon slots, orders, merges.

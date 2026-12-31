@@ -113,6 +113,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_gain_sheet.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_s8r_rooms_real_storeys.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
@@ -1994,7 +1998,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_upgrades.gd": {
-			"seconds": 3.0,
+			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_old_raid_save.gd": {

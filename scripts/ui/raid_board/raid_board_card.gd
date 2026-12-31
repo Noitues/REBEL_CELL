@@ -48,6 +48,13 @@ var _gift := 0.0  # seconds it still shows its colour, for what has come to it w
 const TILT := 1.6
 
 
+## What a piece of `kind` does in a raid of the campaign `session`, before there is one.
+static func says(session: BCampaignSession, kind: String) -> String:
+	if kind == RaidBShop.ROADBLOCK:
+		return RaidBoardView.WALL_SAYS
+	return RaidBTrapWords.at_home(load(RaidBData.CONFIG_PATH) as RaidBData, session.c.raid_b.upgrades if session.c.raid_b != null else PackedStringArray(), kind)
+
+
 func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	kind = p_kind
 	_tone = p_tone

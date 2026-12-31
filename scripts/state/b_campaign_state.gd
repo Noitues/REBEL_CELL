@@ -187,6 +187,8 @@ var ghost_live: int = 0
 var imp_own: Dictionary = {}
 ## What the last raid left (`RaidBCampaign.take`) and what is bought for the next (`RaidBBag`); null before the first of either. Never saved: a save is replayed.
 var raid_b: RaidBStand = null
+## Raid upgrades won and not chosen yet (`RaidBGains`); null before the first. Never saved either.
+var raid_wins: RaidBWins = null
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.
