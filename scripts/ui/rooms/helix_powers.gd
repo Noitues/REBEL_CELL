@@ -9,6 +9,11 @@ const FADE_S := 0.2
 
 var rig: HelixRouteRig
 var facts: HqFacts = null
+## False while the names are written elsewhere (the boss's memo).
+var names := true:
+	set(value):
+		names = value
+		lay()
 var _pencil: PencilSet = null
 var _here := -1
 var _all := false
@@ -85,7 +90,7 @@ func lay() -> void:
 		var seen := _all or i == _here
 		levels.append(_level(i, seen))
 		alarm.append(1.0 if seen and burns(i) else 0.0)
-		if seen and visible:
+		if seen and visible and names:
 			_name(i)
 	_pencil.end()
 	rig.world.core.set_levels(levels)

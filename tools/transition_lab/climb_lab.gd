@@ -118,6 +118,8 @@ func _over() -> void:
 ## A boss whose powers 0, 1 and 4 (`--powers=0,1,4`) are out.
 func _boss() -> HqFacts:
 	var f := HqFacts.new()
+	f.corp_name = "Solace Biosystems"
+	f.boss = "The Bloom"
 	var gone := String(_args.get("powers", "0,1,4")).split(",")
 	for i in 5:
 		f.powers.append({"name": ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"][i], "out": str(i) in gone})

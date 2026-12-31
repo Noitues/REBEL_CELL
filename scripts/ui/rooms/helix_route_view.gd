@@ -8,6 +8,8 @@ extends WorldRouteView
 var powers: HelixPowers = null
 ## Where the boss is fought; there while we go in and are in it.
 var last_room: HqLastRoom = null
+## The warning while the crown is picked.
+var memo: HelixBossMemo = null
 
 
 func _make_rig() -> RouteRig:
@@ -30,11 +32,29 @@ func _refresh(animate: bool, seconds: float) -> void:
 	for id: String in _state["options"]:
 		next = float(data.rooms()[id]["floor"])
 	powers.look_at(next, base_view == StreetRouteRules.View.OVERVIEW)
+	_warn(selected_id != "" and climb().is_crown(selected_id) and powers.facts != null)
+
+
+## The boss's memo beside the crown, or none. While it lies there the names stand on it and not on the Core.
+func _warn(on: bool) -> void:
+	if on == is_instance_valid(memo):
+		return
+	powers.names = not on
+	if not on:
+		memo.go(size)
+		memo = null
+		return
+	memo = HelixBossMemo.new(powers.facts, powers.facts.corp_name, Palette.corp_color(StringName(data.corp_id)))
+	add_child(memo)
+	memo.come(size)
+	memo.breach_pressed.connect(confirm)
+	memo.back_pressed.connect(_escape)
 
 
 ## The room of the last fight hangs before the crown (group "end": `HqLastRoom`): while the camera goes back into it, its lock shuts between us and the Core.
 func _find_inside(stand: Dictionary) -> void:
 	_drop_last()
+	_warn(false)
 	if not climb().is_crown(_pass_room):
 		super(stand)
 		return
