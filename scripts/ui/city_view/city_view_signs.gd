@@ -101,7 +101,7 @@ func _draw() -> void:
 	for id in model.places():
 		if id in loses:
 			continue
-		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
+		_beam(px(id), moves.at("lamp%d" % id) * _here(id), id == CityViewModel.THEIRS)
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
@@ -271,9 +271,11 @@ func _home(at: Vector2) -> void:
 
 
 ## The light a place stands in, from above: two hard bands.
-func _beam(at: Vector2, strength: float) -> void:
+func _beam(at: Vector2, strength: float, theirs: bool = false) -> void:
 	if strength <= 0.0 or not _seen(at):
 		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
+		if theirs:  # their tower stands in it and keeps its own light
+			c = Color(Color(stage.tower.look.light, 1.0).lightened(0.2), q.z * strength * look.their_beam)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))

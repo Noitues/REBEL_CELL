@@ -172,7 +172,7 @@ func report_lines() -> PackedStringArray:
 	elif f.abandoned:
 		out.append(field(tr("STATUS"), tr("STOOD DOWN  (operations abandoned)")))
 	else:
-		out.append(field(tr("STATUS"), "%s  (%s)" % [tr(style.verb), facts.closed_by if facts.closed_by != "" else "home server BREACHED"]))
+		out.append(field(tr("STATUS"), "%s  (%s)" % [tr(style.verb), facts.closed_by if facts.closed_by != "" else "HQ LOST"]))
 	out.append("")
 	out.append(tr("ACTIVITY"))
 	out.append("  " + field(tr("netruns"), tr("%d   (%d operatives lost)") % [f.runs_started, f.deaths]))
@@ -186,7 +186,7 @@ func report_lines() -> PackedStringArray:
 		out.append("  held %d   taken %d" % [f.held, f.taken])
 	else:
 		out.append("  " + tr("held %d   down %d   taken %d") % [f.held, f.down, f.taken])
-	out.append("  " + tr("home server  %d / %d") % [f.home_now, f.home_max])
+	out.append("  HQ  %d / %d" % [f.home_now, f.home_max])
 	out.append("")
 	out.append(tr("HEAT (subject's exposure), at closure %d:") % f.heat)
 	return out
@@ -671,6 +671,8 @@ var page_top: float = 0.0
 var stamped: bool = false
 ## H6: a note may hang so far over the folder's right edge (px at 1.0), clear of the stamp.
 const NOTE_OVER := Vector2(72, 34)
+## H6: the stamp sits so much higher (px at 1.0): how it ended is to be read.
+const STAMP_UP := 58.0
 
 
 ## Where motion `id` stands now, 0..1 (1 at once when it does not play).
@@ -757,7 +759,7 @@ func stamp_spot() -> Vector2:
 	var line_h := f.get_height(fs) + fields.get_theme_constant(&"line_spacing")
 	var mid_y := at.position.y + line_h * head.size() * 0.5
 	var x := at.position.x + reach + STAMP_GAP * Settings.text_scale
-	return Vector2(x, mid_y - case_stamp.size.y * 0.5)
+	return Vector2(x, mid_y - case_stamp.size.y * 0.5 - (STAMP_UP * Settings.text_scale if over_city else 0.0))
 
 
 ## A typed field's line up to its value (the bracketed tail, "  (...)", cut off).

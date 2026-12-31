@@ -102,6 +102,8 @@ func _campaign(seed_: int, sites: int, raid: int) -> void:
 		if rest.is_empty():
 			break
 		g.add_op(rest[0], g.roll_set(PackedStringArray([rest[0]]))[0])
+	for o: BOperativeState in g.c.crew.slice(0, _number("--hurt=", 0)):
+		g.c.bench.append(o.id)
 	for i in raid:
 		g.c.raid_q.clear()
 		g.heat_add(g.K.lv(g.cr.heat_mark_levers[i]) - g.c.heat)

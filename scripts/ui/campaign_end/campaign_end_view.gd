@@ -24,6 +24,8 @@ var _prints := Callable()
 var _run: CameraRun
 var _was_over := false
 var _warm := 0
+## What the end showed before this (`BCampaignEnd`), or null: the camera is over the city by then, and its light is told.
+var before: Control
 var _stage: RunEndStage  # the end of the run that led here: its house keeps that light while the camera sees it
 
 
@@ -48,6 +50,11 @@ func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, p_told: Dos
 		_was_over = true
 		city.ending = bridge.ending
 		city.home_light = bridge.last_light
+	if before != null:
+		_was_over = true
+		city.ending = TitleCity.Ending.WON if end == HqCaseFile.End.WON else TitleCity.Ending.LOST
+		city.home_light = 1.0 if end == HqCaseFile.End.WON else 0.0
+		before.reparent(self)
 	city.open(self, model, World.of_session().shown() != null)
 	city.world.set_fires([])
 	if bridge != null:
@@ -55,7 +62,7 @@ func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, p_told: Dos
 		bridge.keeper = _keep
 		bridge.there.connect(go, CONNECT_ONE_SHOT)
 	else:
-		_warm = WARM
+		_warm = WARM if before == null else 1
 
 
 ## The camera sets off.
@@ -66,6 +73,9 @@ func go() -> void:
 	if won and not _was_over:
 		city.world.tint_front(HqEdge.LOOK.front_light)
 		city.world.glow_front(true)
+	if before != null and city.world.shown().same_as(city.far()):
+		_up(false)
+		return
 	_run = CameraRun.start(self, city.to_far(), _show)
 	_run.ended.connect(_up, CONNECT_ONE_SHOT)
 
@@ -112,6 +122,10 @@ func _up(_skipped: bool) -> void:
 	file.main_menu_pressed.connect(main_menu_pressed.emit)
 	file.new_campaign_pressed.connect(new_campaign_pressed.emit)
 	file.with_file(_end, told, _prints.call(shot, points()))
+	if _end == HqCaseFile.End.WON:
+		file.leaving = before
+	elif before != null:
+		before.queue_free()
 	add_child(file)
 	file.setup(city.world, _facts)
 	if _end != HqCaseFile.End.WON:  # our last light is for the way home

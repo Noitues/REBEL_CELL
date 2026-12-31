@@ -113,7 +113,7 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 			w.first[bi] = w.block.size()
 			w._block(bi)
 			w.count_of[bi] = w.block.size() - w.first[bi]
-		return w)
+		return w, &"city parcels")
 	for ci in spans.size():
 		var w: CityParcels = parts[ci]
 		var base := out.block.size()
@@ -418,7 +418,7 @@ static func _inner_quad(q: PackedVector2Array, d: Array[float], gap: float) -> P
 		var p0 := q[s0] + n0 * (d[s0] + gap)
 		var p1 := q[s1] + n1 * (d[s1] + gap)
 		var hit: Variant = Geometry2D.line_intersects_line(p0, a0, p1, a1)
-		if hit == null:
+		if not hit is Vector2:  # not `== null`: an untyped comparison is not safe on several threads (FirstRun)
 			return PackedVector2Array()
 		pts.append(hit)
 	var area := _area(pts)

@@ -49,7 +49,7 @@ static func _place(live: RaidLive, f: Dictionary, refused: Array[Dictionary]) ->
 		for n: float in way:
 			for kind: String in f["stock"]["traps"]:
 				var move := {"do": "trap", "corner": int(n), "kind": kind}
-				if int(f["stock"]["traps"][kind]) > 0 and (f["slots"] as Array).has(n) and not refused.has(move):
+				if RaidBoardHands.has_trap(f, kind) and RaidBoardHands.trap_corners(f, kind).has(n) and not refused.has(move):
 					return move
 	if int(f["stock"]["roadblocks"]) > 0 and (placed["roadblocks"] as Array).size() < PIECES:
 		var e := _on_their_way(live, f, way)

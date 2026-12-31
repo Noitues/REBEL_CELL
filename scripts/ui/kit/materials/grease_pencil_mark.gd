@@ -224,6 +224,13 @@ var smear: float = 0.0:
 var _paths: Array[PackedVector2Array] = []
 var _lens: Array[float] = []
 var _lines: Array[Line2D] = []
+## How much wider the dark rim under the wax is than ever: for a word over a busy picture.
+var rim := 1.0:
+	set(v):
+		if v == rim:
+			return
+		rim = v
+		_apply()
 var _shadows: Array[Line2D] = []
 var _mat: ShaderMaterial = null
 var _shadow_mat: ShaderMaterial = null
@@ -436,7 +443,7 @@ func global_rect() -> Rect2:
 	var r := Rect2()
 	var first := true
 	for p in _paths:
-		var b := PencilShapes.bounds(p, (width() + SHADOW_GROW * ui_scale() / _screen_k) * 0.5)
+		var b := PencilShapes.bounds(p, (width() + SHADOW_GROW * rim * ui_scale() / _screen_k) * 0.5)
 		b.end += SHADOW_OFFSET / _screen_k
 		r = b if first else r.merge(b)
 		first = false
@@ -617,7 +624,7 @@ func _apply() -> void:
 		_lines[i].width_curve = curve
 		_shadows[i].width_curve = curve
 		_shadows[i].points = pts
-		_shadows[i].width = w + SHADOW_GROW * ui_scale() / (1.0 if local_width > 0.0 else _screen_k)
+		_shadows[i].width = w + SHADOW_GROW * rim * ui_scale() / (1.0 if local_width > 0.0 else _screen_k)
 		_shadows[i].visible = width_share >= 1.0
 		_shadows[i].position = SHADOW_OFFSET / (1.0 if local_width > 0.0 else _screen_k)
 		acc += l
