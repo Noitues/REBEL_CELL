@@ -4,11 +4,12 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 
 ## 2026-12-31: a live raid on the board, and slices 10 and 11 (words, the board's picture)
 
-- **Finished at:** `b8e4324c3` (slices 10 and 11), and the commit after it (the live raid).
+- **Finished at:** `b8e4324c3` slices 10 and 11, `3eeea7122` the live raid; the commit after it works the next step out early.
 - **You can play it:** `godot --path . res://tools/raid_b/raid_live_lab.tscn` opens a raid run by the game's own rules on the raid board. Post, place, GO, set traps off, burn a card, STAY BEHIND: every click goes to the rules. Left and Right change the raid, R starts it again. A test plays one from the first post to the end.
 - **Slice 10, words:** every report, near miss, combo and stop reads as in the browser. 80 raids, 7,583 moves, 0 differ, last raids with fallen places among them.
 - **Slice 11, the board's picture:** ground and frame after every move are the browser's, value by value. 13 whole-campaign raids, 1,163 frames, 0 differ. Few, because the browser takes minutes to draw one campaign raid.
-- **Speed:** a frame takes about 20 ms, what RUN stops for about 40, both beside the picture. Late campaign raids are slower: with other programs running, single stops took 3 to 5 s. The picture never stops, but the player waits for the next step. That is my next job.
+- **Speed:** a frame takes about 20 ms, what RUN stops for about 40, both beside the picture. In late campaign raids one search costs nearly all of it: whether moving a roadblock would send a crowd the long way round (0.1 to 0.5 s a step, 1.2 at most). So while they walk one step, the next is already worked out. One raid of 21 is slower still (up to 10 s): a wired FALSE ORDERS there turns the same five units back for ever, and looking ahead plays all 250 steps each time. The browser does the same. Mending it means recognising the loop; I leave it until you say it matters.
+- **Film:** went to the designer (22 s, a whole raid, a plain computer player).
 - **Your files:** `RaidBoardModel.read` now goes through a new `of`, which takes a raid that is not in a file. Nothing else of the board is touched.
 - **Not in the board yet:** it has no place for what RUN stopped for, for the report on an act, or for why something was refused. The lab writes these lines under the map. `RaidLive` hands them over as signals: `stopped`, `reported`, `refused`. Who draws them, and where?
 - **Left for the campaign round:** how an ending changes the campaign, the frames `keep` and `gain`, which combos are known, and the line "More on their ground".

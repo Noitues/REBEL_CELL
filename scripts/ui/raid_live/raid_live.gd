@@ -26,6 +26,11 @@ var _runs := false
 var _waits: Dictionary = {}
 ## Something was done since they last walked: what cannot wait is told before they walk on.
 var _acted := false
+## The next step, worked out while they still walk this one: its question, 0 when there is none; its answer.
+var _early_ticket := 0
+var _early: Shown = null
+## The number of the question the board waits for, 0: none.
+var _awaited := 0
 
 
 ## What is worked out beside the picture for one frame.
@@ -65,6 +70,7 @@ func play(move: Dictionary) -> void:
 		_go()
 		return
 	_runs = false
+	_forget()
 	var had := raid.state.combos.size()
 	var events: Array[Dictionary] = []
 	raid.state.report = null
@@ -85,7 +91,7 @@ func play(move: Dictionary) -> void:
 
 ## Whether the board does not yet show how the raid stands.
 func is_busy() -> bool:
-	return _aside.is_busy()
+	return _awaited > 0
 
 
 ## Whether they walk on by themselves.
@@ -97,7 +103,15 @@ func _process(_delta: float) -> void:
 	var a := _aside.take()
 	if a == null:
 		return
-	var shown: Shown = a.value
+	if a.ticket == _early_ticket:
+		_early = a.value
+	elif a.ticket == _awaited:
+		_awaited = 0
+		_put(a.value)
+
+
+## The board shows `shown`.
+func _put(shown: Shown) -> void:
 	raid.take(shown.outlook)
 	var stops := shown.outlook.stops
 	if raid.state.phase != Phase.RUN or not stops.is_empty():
@@ -108,6 +122,8 @@ func _process(_delta: float) -> void:
 	elif _runs:
 		_step()
 		return
+	if _runs and _waits.is_empty():
+		_look_early()
 	if not stops.is_empty():
 		stopped.emit(stops)
 	if raid.state.phase == Phase.DONE:
@@ -138,15 +154,40 @@ func _go() -> void:
 
 
 func _look_first() -> void:
+	_forget()
 	var beside := raid.beside()
-	_aside.ask(func() -> Shown:
+	_awaited = _aside.ask(func() -> Shown:
 		var out := Shown.new()
 		out.outlook = beside.outlook(When.RUN)
 		return out)
 
 
 func _step() -> void:
-	_show(raid.step(), "step", When.STEP)
+	var events := raid.step()
+	if _early_ticket == 0:
+		_show(events, "step", When.STEP)
+	elif _early == null:
+		_awaited = _early_ticket
+		_early_ticket = 0
+	else:
+		var shown := _early
+		_forget()
+		_put(shown)
+
+
+## Works the next step out while they still walk this one. What is done meanwhile makes it void.
+func _look_early() -> void:
+	var beside := raid.beside()
+	beside.state.quiet = false  # its combos are told
+	var picture := _picture
+	_early = null
+	_early_ticket = _aside.ask(func() -> Shown:
+		return _shown(beside, picture, beside.step(), "step", When.STEP))
+
+
+func _forget() -> void:
+	_early_ticket = 0
+	_early = null
 
 
 func _on_played_out() -> void:
@@ -158,11 +199,14 @@ func _on_played_out() -> void:
 func _show(events: Array[Dictionary], did: String, when: RaidBOutlook.When) -> void:
 	var beside := raid.beside()
 	var picture := _picture
-	_aside.ask(func() -> Shown:
-		var out := Shown.new()
-		out.frame = as_read(picture.frame(beside.state, events, did))
-		out.outlook = beside.outlook(when, events)
-		return out)
+	_awaited = _aside.ask(func() -> Shown: return _shown(beside, picture, events, did, when))
+
+
+static func _shown(beside: RaidB, picture: RaidBPicture, events: Array[Dictionary], did: String, when: RaidBOutlook.When) -> Shown:
+	var out := Shown.new()
+	out.frame = as_read(picture.frame(beside.state, events, did))
+	out.outlook = beside.outlook(when, events)
+	return out
 
 
 ## Does `move`: [what was done in the board's words, why not or ""]; empty: nothing the raid knows.

@@ -43,6 +43,10 @@ func test_a_whole_raid_is_played_on_the_board() -> void:
 		await _settled()
 		var f: Dictionary = _live.model.frames[-1]
 		did[f["did"]] = true
+		if f["did"] == "step":
+			var now := RaidLive.as_read(RaidBPicture.new().frame(_live.raid.state, [], "step"))
+			for k in ["units", "traps", "roadblocks", "evidence", "routes", "reaches"]:
+				assert_eq(JSON.stringify(f[k]), JSON.stringify(now[k]), "a step worked out early is the step they took: %s" % k)
 		assert_eq(int(f["step"]), _live.raid.state.steps, "the board shows the step the raid is at")
 		if f["phase"] != RaidBPicture.PHASES[_live.raid.state.phase]:
 			fail_test("the board shows %s, the raid is at %s" % [f["phase"], RaidBPicture.PHASES[_live.raid.state.phase]])
