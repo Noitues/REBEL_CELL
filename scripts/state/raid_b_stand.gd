@@ -33,6 +33,8 @@ var standing_traps: Array[RaidBTrap] = []
 var talents: Dictionary[String, PackedStringArray] = {}
 ## Ground we lose always lies open, burned clean or not (SCORCHED EARTH).
 var scorched: bool = false
+## Later groups are seen when the raid opens (EARLY WARNING).
+var early: bool = false
 ## Bought for the raid at hand (`RaidBShop`), and how many of each sort were bought in the whole campaign.
 var bag_blocks: int = 0
 var bag_traps: PackedStringArray = []
@@ -43,7 +45,7 @@ var bought_traps: int = 0
 ## One like it that can be changed without changing this one.
 func copy() -> RaidBStand:
 	var s := RaidBStand.new()
-	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack", "scorched", "bag_blocks", "bought_blocks", "bought_traps"]:
+	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack", "scorched", "early", "bag_blocks", "bought_blocks", "bought_traps"]:
 		s.set(k, get(k))
 	for k: String in ["held", "open", "hit", "crew", "upgrades", "burned", "locks", "standing_blocks", "standing_traps", "talents", "bag_traps"]:
 		s.set(k, get(k).duplicate())

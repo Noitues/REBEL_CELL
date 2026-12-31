@@ -52,6 +52,7 @@ func order(w: RaidBWorld, stand: RaidBStand, kind: int, hard: bool) -> RaidBOrde
 	o.hq = stand.hq
 	o.more = rules.wave_evidence[kind] + (stand.late * rules.late_evidence if last else 0)
 	o.burned = stand.burned
+	o.early = stand.early
 	o.dealt = rules.pack_cards if stand.pack else 0
 	return o
 
