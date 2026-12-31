@@ -1,5 +1,15 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: PICK YOUR FIRST OPERATIVE, `claude/helper-panels` at 125bd81a3
+**Pair:** `films/pairs/first_operative_before.jpg` and `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on, in my throwaway copy only; I did not turn the switch).
+- **Both jobs of all three before any choice**, as prints without words: FIGHT (pink) shows what their cards do on the wheel, RAID (orange) what becomes of the corporation's truck: in foam, held at a red light, sent back. Read from the rules: the family of the fight cards each of them has (12 pictures, a test counts them), and the first trap the class brings. A FIXER brings none: a used trap comes round again. The two signs are `JobPrint`, for every other page.
+- **Implant:** large on the right page only, no raid stickers beside it.
+- **firstnight's wishes:** a press anywhere on somebody shows them; no PICK, no DROP, no loose name; the photo a third larger; only PAUSE has a tab here (H and C do nothing before there is anybody). Different from the wish: the FIGHT picture shows what their cards do, not the implant alone, and it is on the left, where one compares.
+- **Changed rule of the page:** START is never grey, it takes whoever is shown, also without a press. Two tests said the opposite (`test_prs1_screens`, `test_b_screens_flow`): changed to the new behaviour.
+- **Checked:** 9 scripts, each by itself, 0 failing (one of them, moves the screens send, was red on the way and is mended in the page). No wide run, no full suite. test_panels_port ran before the last small change of the page.
+
+**Next:** ROSTER with somebody alone, then ROSTER with four.
+
 ## 2026-12-31, finished: THE TABLE OF HQ IS NOT BLACK ANY MORE, `claude/helper-panels` at f126ac042
 **For the user to pick:** `films/table/for_the_user.jpg` (NOW / WOOD / STEEL). The six single pictures, 1920x1080, same campaign and moment: `films/table/closed_` and `open_`, each `black`, `wood`, `steel`.
 - **I would take WOOD.** It is the only warm thing in a cold city, so HQ reads as our own place. The neon titles, the tape and the lime number stand out most on it. Steel is the brighter one and lifts the black covers just as well, but its pink and cyan are the colours of the titles, our words on it get faint, and it looks more like the corporation's room than like ours. WOOD is set until the user has picked.
