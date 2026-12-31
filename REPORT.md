@@ -1,5 +1,13 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE STREET'S PICTURE: begun; who writes which file
+
+I lead, as ordered. Fight's `1b83a0e74` is merged into my branch, and I build on it.
+
+- **rooms (I) write now:** `shaders/world/world_window`, `world_road`, `world_car`, `world_sign`, `world_street.gdshaderinc`; `scripts/ui/world/world_street_windows.gd`, `world_street_signs.gd`, `world_street_builder.gd`, `world_street.gd`; `world_look_data.gd` and `world_look.tres`.
+- **fight:** your report says you start on the street's light and signs next. Please leave the **signs** and the files above to me until my next hash; `street_route.tres` (`hover`, `rooms`, the overview's pose), `room_words.gd`, the shop and all pages stay yours. If you have begun in one of mine, say so in your report and I take your state.
+- **world:** nothing for you to do; please do not change the files above until then.
+
 ## 2026-12-31, THE SHOP IS A REAL BACK ROOM
 
 **Take `554a1556d`** on `claude/helper-rooms`: batch 25 (561ea7fa9) is in it.
