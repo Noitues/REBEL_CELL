@@ -870,6 +870,9 @@ func refresh() -> void:
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
+	if gs.get_instance_id() != _hud_prev_gs:  # another campaign: its numbers stand at once
+		hud.stats.complete_motion()
+		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
