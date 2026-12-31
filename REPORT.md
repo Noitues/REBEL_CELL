@@ -1,5 +1,59 @@
 # World: reports (newest first)
 
+## 19a32682f - FINISHED: the city's 5.1 s and its 30 jerks were mine; 83 waits for the driver are 0 now (2026-12-31)
+
+One commit on 755feef80. Please let it into the next batch: every player with a real card feels it.
+
+**1. City.** Your guess (the old map's model) was not it. With empty caches batch 29 does the same here: 25 pictures in the city that wait, the longest 3.8 s,
+all of it in drawing. Two causes, both in the World:
+- `FirstUses` (my warming up) DREW each pair of shader and mesh once. What is drawn before its program is there makes the picture wait for the card's driver.
+- The engine builds programs ahead for the edges in the PROJECT's settings (off), not those of the view (4x). So each was built once for nothing, and the
+  right one while the picture waited. That hit every new thing in the World, not only the warming up.
+
+Now `PictureQuality.put` tells the engine what the player chose (it takes it while running), and the pairs hang there hidden: built in the background.
+Programs of the 3D picture that a picture waited for, counted from the start, empty caches, software renderer:
+
+| on arriving at | batch 29 | now |
+|---|---|---|
+| city | 28 | 0 |
+| street | 47 | 0 |
+| fight | 81 | 0 |
+| raid | 83 | 0 |
+
+The count is what this machine can prove; the milliseconds only the card can. 22 of the 2D pages remain (the engine makes none of those ahead).
+
+**2. Street: not explained.** I found nothing that comes twice a second: scripts 1 ms in every picture, no program built, memory and nodes unchanged, no thread
+at work beside it, no picture far from the others. "Two a second" is an average; they may all have come in the first seconds. 34 programs were waited for between
+street and fight in batch 29, so it may be the same cause, but I have NOT shown that. The new file will say it.
+
+**3. card_minute.** Says in which second the jerks came, and for the ten longest: game / draw / rest, the 3D picture's processor and card time, programs waited for
+or built beside, change in draws, nodes, video memory. The window is 1920x1080 whatever Settings say. New row "its turn": the raid while its turn plays.
+`--only=city|street` stops early. The table is in WORLD_COST.md, without the computer's name. **One more minute on that computer is worth it**, best twice
+in a row: the second run shows what is left once the driver's own cache is full.
+
+Checked: `check pre` against 755feef80: 24 tests, 0 failing. Not run: the full suite, a real card.
+
+**4. The exported game plays, with the same numbers** (755feef80, plain export; so not format 15 yet):
+- A whole raid by mouse, `--seed=2 --win=300`: 72 frames, 70 moves, won (23 of 67 left). All 82 checksums (every frame, report, city after) equal the
+  editor's. The exported program crashed (segmentation fault) once AFTER everything was over, while closing without a renderer, with my walk's player built in;
+  I have not looked for the cause. The run walks closed properly.
+- Runs through the playtest bridge: four campaigns to their end, 500 moves, everything each page offers equal to the editor's. 14 campaigns in a row
+  without a script error. One line repeats in the log without a renderer (`rp_texture is null`), which is a picture asked for where none is drawn.
+- **Found on the board, told to cityraid:** the RADIO MAST gives traps of any kind, but a card whose own traps are used up is locked at 0, so the free one cannot be that
+  kind; with all kinds used up it cannot be laid at all. The rules allow it.
+
+**5. (a) Reading on a thread, the try you asked for.** The title does not stutter: with everything read on a thread (280,000 lines) the longest picture is 29 ms, none
+over 50. Reading takes 8.6-9.3 s beside drawing instead of 5.75. **But** any script the main thread loads meanwhile, even 42 lines, waits until the whole knot is
+read: 7.2-7.6 s frozen. So the knot has to be cut first. Today the largest is 170,000 lines (564 files); with the 14 cuts it is 14,400 lines, about 0.3 s. Then:
+read in pieces, leaves first, and everything the title itself needs before the thread begins. (b) waits for hold's clean-up as ordered.
+
+**6. Who still uses the old screens.** `scripts/ui/raid` (38 files, 16,709 lines) is reached from: b_map_view (STEP_BRIEF, raid_stop_marks), b_game (three VIEWS),
+b_ops_view and b_hq_look (raid_look, raid_glyphs, raid_look_marks), moves_b (BRaidView, b_raid_place_model), settings_panel (a path in the key table), two .tres and
+tests. `CityView3D`: run_manager once (the prewarm), the rest inside `scripts/city3d`. Note: the playtest bridge knows only the OLD raid page; when that goes,
+testers have no moves in a raid until the new board gets some.
+
+Next: city's finished d2247e70a and batch 30 into my branch, then the start picture.
+
 ## 755feef80 - FINISHED: the title has its dark towers back; paper for the start scene (2026-12-31)
 
 One commit on 494895ecd.
