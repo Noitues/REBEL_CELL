@@ -9,7 +9,7 @@ Your orders of 07:11 and 08:05 reached me only at 09:00, after slice 5 was done.
 | | before | after |
 |---|---|---|
 | Small stand-in: 400 such lines, 4 threads at once | 6 of 6 processes crash | 0 of 6 with a type test in place of `== null` |
-| The real plots code, a fresh copy every time | 0 crashes in 18,000 tries on 16 blocks and 500 on the whole city | 0 in 18,000 and about 450 |
+| The real plots code, a fresh copy every time | 0 crashes in 18,000 tries on 16 blocks and 500 on the whole city | 0 in 18,000 and 400 |
 
 **I could not make the real code crash,** so there is no rate for it, only "rarer than about 1 in 6,000 first runs here". That line 421 was this fault is my reading of the backtrace and the engine's source; the stand-in proves the fault, not your one crash.
 
