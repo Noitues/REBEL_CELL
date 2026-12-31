@@ -137,13 +137,14 @@ func _hit(what: String, where: Callable, done: Callable) -> bool:
 		if not what.begins_with("burn") and (where.call() as Vector2).distance_to(_at) > 12.0:
 			_say("MOVED AWAY under the pointer: %s, %.0f px" % [what, (where.call() as Vector2).distance_to(_at)])
 			continue
+		var plays: bool = is_instance_valid(_view) and (_view.cues.running() or _view._waits)  # then the first press ends what is shown
 		await _click()
 		if done.call():
 			if idle > 0:
 				_say("%s took %d clicks" % [what, idle + 1])
 			return true
 		idle += 1
-		_say("DEAD CLICK on %s (running %s, lands in %.2f)" % [what, _view.cues.running(), _view._lands_in])
+		_say("%s on %s (running %s, lands in %.2f)" % ["ENDED WHAT PLAYED" if plays else "DEAD CLICK", what, _view.cues.running(), _view._lands_in])
 		await _wait(0.4)
 	return false
 
