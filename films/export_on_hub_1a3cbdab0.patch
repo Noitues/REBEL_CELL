@@ -1,0 +1,415 @@
+From ea08807730a47dfa3b45867cfcdf41b84f740032 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 17:48:50 +0000
+Subject: [PATCH] An exported game keeps its numbers: exported packed lists
+ start as packed ones, a test watches it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014To8X8pq8Y4KTG7iEagjom
+---
+ docs/DECISIONS.md                     |  7 +++
+ scripts/data/city_news_look_data.gd   |  2 +-
+ scripts/data/first_night_look_data.gd |  2 +-
+ scripts/data/raid_b_after_data.gd     |  8 ++--
+ scripts/data/raid_b_combo_data.gd     |  8 ++--
+ scripts/data/raid_b_data.gd           | 50 ++++++++++----------
+ scripts/data/raid_board_look_data.gd  | 18 +++----
+ scripts/data/world_city_layer_data.gd |  4 +-
+ tests/test_manifest.json              |  4 ++
+ tests/unit/test_export_whole.gd       | 67 +++++++++++++++++++++++++++
+ tests/unit/test_export_whole.gd.uid   |  1 +
+ 11 files changed, 125 insertions(+), 46 deletions(-)
+ create mode 100644 tests/unit/test_export_whole.gd
+ create mode 100644 tests/unit/test_export_whole.gd.uid
+
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index fe71b1aeb..66d948140 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -22114,3 +22114,10 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
+ 
+ ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
+ - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
++
++### 2026-12-31 - An exported game had empty lists (branch claude/helper-world)
++
++- `@export var x: PackedInt32Array = []` loses the values its .tres gives it when the project is exported: 65 lists in 33 files came empty, all the
++  raid's numbers per raid and all combo values. Written `= PackedInt32Array()` they arrive (46 declarations in 7 scripts, no value changed).
++- `test_export_whole.gd` watches it. After a change of a script's exported lists, `.godot/exported` must be deleted before an export: Godot keeps the
++  converted files and does not notice.
+diff --git a/scripts/data/city_news_look_data.gd b/scripts/data/city_news_look_data.gd
+index 31c453f53..e07931690 100644
+--- a/scripts/data/city_news_look_data.gd
++++ b/scripts/data/city_news_look_data.gd
+@@ -55,7 +55,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
+ @export var photo_shrinks: float = 0.3
+ ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
+ @export var dying_from: float = 1200.0
+-@export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
++@export var dying: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.31, 0.35])
+ 
+ @export_group("Look")
+ ## A power their boss loses flares so bright before it runs out.
+diff --git a/scripts/data/first_night_look_data.gd b/scripts/data/first_night_look_data.gd
+index b89390bd4..51a75f407 100644
+--- a/scripts/data/first_night_look_data.gd
++++ b/scripts/data/first_night_look_data.gd
+@@ -19,7 +19,7 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
+ ## The lights go out from their tower outwards.
+ @export var dark: Vector2 = Vector2(0.0, 1.25)
+ ## Our house: its light comes on, goes out once more, stays. What is lit round it then, and how far its light reaches.
+-@export var house: PackedFloat32Array = [1.45, 1.55, 1.63]
++@export var house: PackedFloat32Array = PackedFloat32Array([1.45, 1.55, 1.63])
+ @export var house_lit: float = 230.0
+ @export var house_reach: float = 330.0
+ @export var house_strength: float = 1.0
+diff --git a/scripts/data/raid_b_after_data.gd b/scripts/data/raid_b_after_data.gd
+index cc6f46fe4..8935625e4 100644
+--- a/scripts/data/raid_b_after_data.gd
++++ b/scripts/data/raid_b_after_data.gd
+@@ -22,7 +22,7 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
+ @export_group("Lasting works")
+ @export var titles: Dictionary[String, String] = {}
+ ## Those that stand on a corner; the others take a street.
+-@export var on_corner: PackedStringArray = []
++@export var on_corner: PackedStringArray = PackedStringArray()
+ @export var wreck_title: String = "a container on a truck"
+ ## Streets in a row of a ONE WAY, corners of a GRIDLOCK.
+ @export var one_run: int = 4
+@@ -43,16 +43,16 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
+ ## too (`BCampaignSession.old_raid_out`): no page shows traits or raid weapons, and the talents in `talents_out` are not offered.
+ @export var upgrades_won: bool = false
+ ## Talents that do nothing any more: not in a fight, not on a netrun, not in a raid.
+-@export var talents_out: PackedStringArray = []
++@export var talents_out: PackedStringArray = PackedStringArray()
+ ## Every upgrade, in the order they are dealt from; only for a crew with somebody of this class, or who brings one of these traps. Names and words are in the raid's book.
+-@export var upgrades: PackedStringArray = []
++@export var upgrades: PackedStringArray = PackedStringArray()
+ @export var upgrade_class: Dictionary[String, String] = {}
+ @export var upgrade_needs: Dictionary[String, PackedStringArray] = {}
+ ## Upgrades to choose from; different ones carried at most; picks before the first raid; picks for a site won, by its tier (1 first).
+ @export var offered: int = 3
+ @export var carried: int = 4
+ @export var first_picks: int = 1
+-@export var site_picks: PackedInt32Array = []
++@export var site_picks: PackedInt32Array = PackedInt32Array()
+ 
+ @export_group("Pieces bought for one raid")
+ ## The price of the first, how much every one bought in this campaign adds, how many for one raid.
+diff --git a/scripts/data/raid_b_combo_data.gd b/scripts/data/raid_b_combo_data.gd
+index efd301c65..a6138b582 100644
+--- a/scripts/data/raid_b_combo_data.gd
++++ b/scripts/data/raid_b_combo_data.gd
+@@ -17,10 +17,10 @@ extends Resource
+ @export var state: String = ""
+ @export var effect: String = ""
+ ## Its numbers, without that upgrade and at rank I, II and III: steps or blocks, blocks round it, times, and a second one. Empty: it has none.
+-@export var n: PackedInt32Array = []
+-@export var r: PackedInt32Array = []
+-@export var x: PackedInt32Array = []
+-@export var b: PackedInt32Array = []
++@export var n: PackedInt32Array = PackedInt32Array()
++@export var r: PackedInt32Array = PackedInt32Array()
++@export var x: PackedInt32Array = PackedInt32Array()
++@export var b: PackedInt32Array = PackedInt32Array()
+ 
+ 
+ ## What is wrong with it, in words; empty when nothing is.
+diff --git a/scripts/data/raid_b_data.gd b/scripts/data/raid_b_data.gd
+index 8bfe1a655..2368439c6 100644
+--- a/scripts/data/raid_b_data.gd
++++ b/scripts/data/raid_b_data.gd
+@@ -14,7 +14,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ @export var site_names: Dictionary[String, String] = {}
+ @export var site_words: Dictionary[String, PackedStringArray] = {}
+ ## The cards, in the order they are dealt from; what cards and traps are called.
+-@export var cards: PackedStringArray = []
++@export var cards: PackedStringArray = PackedStringArray()
+ @export var card_titles: Dictionary[String, String] = {}
+ @export var trap_titles: Dictionary[String, String] = {}
+ ## The upgrade that makes each trap last longer or reach further, and what that is called.
+@@ -23,16 +23,16 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ 
+ @export_group("Evidence")
+ ## Evidence to burn, more in a HARD raid, more for every block they walk before our border.
+-@export var evidence: PackedInt32Array = []
+-@export var hard_evidence: PackedInt32Array = []
++@export var evidence: PackedInt32Array = PackedInt32Array()
++@export var hard_evidence: PackedInt32Array = PackedInt32Array()
+ @export var per_block: int = 2
+ ## The last raid has its own numbers in `last_...`.
+ @export var last_evidence: int = 172
+ ## Shares burned that begin the four bands; what each mark of the bar costs, in percent of `full`, from nothing burned to all of it.
+-@export var bands: PackedFloat64Array = []
+-@export var band_cost: PackedInt32Array = []
++@export var bands: PackedFloat64Array = PackedFloat64Array()
++@export var band_cost: PackedInt32Array = PackedInt32Array()
+ ## Health our HQ loses at most.
+-@export var full: PackedInt32Array = []
++@export var full: PackedInt32Array = PackedInt32Array()
+ ## Health back for a HARD raid with all burned.
+ @export var clean_back: int = 5
+ ## The share of all evidence that staying behind burns, in every raid (designer 2026-12-25; the browser's raid_rules.js alone has other numbers, joined.js sets this one).
+@@ -40,22 +40,22 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ 
+ @export_group("The column")
+ ## Troopers of the first group; of the two later ones, in every raid but the last.
+-@export var troopers: PackedInt32Array = []
+-@export var late: PackedInt32Array = []
++@export var troopers: PackedInt32Array = PackedInt32Array()
++@export var late: PackedInt32Array = PackedInt32Array()
+ ## Specials more (trucks and bikes), and more of them in a HARD raid.
+-@export var extra: PackedInt32Array = []
+-@export var hard_extra: PackedInt32Array = []
++@export var extra: PackedInt32Array = PackedInt32Array()
++@export var hard_extra: PackedInt32Array = PackedInt32Array()
+ ## Since the campaign was joined: troopers more in every group, and specials more.
+-@export var wave_troopers: PackedInt32Array = []
+-@export var wave_specials: PackedInt32Array = []
++@export var wave_troopers: PackedInt32Array = PackedInt32Array()
++@export var wave_specials: PackedInt32Array = PackedInt32Array()
+ @export var last_troopers: int = 5
+ @export var last_late: Array[Vector2i] = []
+ @export var last_extra: int = 4
+ ## Corners between one unit and the next: one of these.
+-@export var gaps: PackedInt32Array = []
++@export var gaps: PackedInt32Array = PackedInt32Array()
+ ## Steps after which the second and the third group come at the latest.
+-@export var clock: PackedInt32Array = []
+-@export var last_clock: PackedInt32Array = []
++@export var clock: PackedInt32Array = PackedInt32Array()
++@export var last_clock: PackedInt32Array = PackedInt32Array()
+ ## A commander's voice reaches so many blocks.
+ @export var command: int = 3
+ ## Steps a truck needs for a roadblock, more for each GARAGE of ours, and for a STEEL GATE. Steps RUBBLE takes everybody, and a GRIDLOCK.
+@@ -69,7 +69,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ 
+ @export_group("What we bring")
+ ## So many of the crew bring one trap more of their own.
+-@export var more_traps: PackedInt32Array = []
++@export var more_traps: PackedInt32Array = PackedInt32Array()
+ @export var cards_dealt: int = 3
+ ## Roadblocks a planning brings, and how many of them can be held.
+ @export var roadblocks: int = 2
+@@ -159,11 +159,11 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ ## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
+ @export var loose: int = 3
+ @export var loose_far: int = 6
+-@export var loose_hold: PackedInt32Array = []
++@export var loose_hold: PackedInt32Array = PackedInt32Array()
+ @export var minute_blocks: int = 3
+ ## LAST MINUTE: roadblocks more a round, traps more a raid.
+ @export var minute_more: int = 1
+-@export var minute_traps: PackedInt32Array = []
++@export var minute_traps: PackedInt32Array = PackedInt32Array()
+ ## Ranks an upgrade has. Traps the family upgrades add: the first of these the crew brings. HEAVY LIFT: containers more.
+ @export var ranks: int = 3
+ @export var family_gives: Dictionary[String, PackedStringArray] = {}
+@@ -171,16 +171,16 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+ ## LONG NIGHT: blocks, steps, every so-manieth step lost. BONFIRE: blocks, steps more. REVOLVING DOOR: steps it turns, blocks it turns them back. PASS IT ON: blocks more. STICKY: steps more, and for a FLYTRAP. DOUBLE UP: traps a round. TRIPWIRES: steps until the trap is set again.
+ @export var night_reach: int = 6
+ @export var night_length: int = 10
+-@export var night_every: PackedInt32Array = []
++@export var night_every: PackedInt32Array = PackedInt32Array()
+ @export var bonfire_reach: int = 1
+-@export var bonfire_length: PackedInt32Array = []
++@export var bonfire_length: PackedInt32Array = PackedInt32Array()
+ @export var door: int = 6
+-@export var door_back: PackedInt32Array = []
+-@export var pass_on: PackedInt32Array = []
+-@export var sticky: PackedInt32Array = []
++@export var door_back: PackedInt32Array = PackedInt32Array()
++@export var pass_on: PackedInt32Array = PackedInt32Array()
++@export var sticky: PackedInt32Array = PackedInt32Array()
+ @export var sticky_fly: int = 2
+-@export var twins: PackedInt32Array = []
+-@export var wire_cool: PackedInt32Array = []
++@export var twins: PackedInt32Array = PackedInt32Array()
++@export var wire_cool: PackedInt32Array = PackedInt32Array()
+ 
+ @export_group("What RUN stops for")
+ ## So many on one street in reach of the FREIGHT YARD; so many more than it was told before. Up to a few units a piece would do nothing for are no stop.
+diff --git a/scripts/data/raid_board_look_data.gd b/scripts/data/raid_board_look_data.gd
+index 194d1a130..13af357fc 100644
+--- a/scripts/data/raid_board_look_data.gd
++++ b/scripts/data/raid_board_look_data.gd
+@@ -52,7 +52,7 @@ const ZONES := 3
+ @export var yard_step: Vector2 = Vector2(15, 24)
+ @export_range(0.0, 1.0) var yard_open: float = 0.08
+ ## Bins there, and how wide the wall of the river is (metres).
+-@export var bins: PackedColorArray = [Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")]
++@export var bins: PackedColorArray = PackedColorArray([Color("#2c4a3a"), Color("#33414f"), Color("#5a3a2a")])
+ @export var quay: float = 5.0
+ ## Roofs lie this deep behind their parapet, which is this wide (metres).
+ @export var parapet: Vector2 = Vector2(1.5, 2.4)
+@@ -64,10 +64,10 @@ const ZONES := 3
+ @export var water: Color = Color("#122736")
+ @export var asphalt: Color = Color("#141c28")
+ ## Ground, buildings and roof lines of: corp ground, the DMZ, your ground.
+-@export var ground: PackedColorArray = [Color("#0d1224"), Color("#241f14"), Color("#0f2219")]
+-@export var building: PackedColorArray = [Color("#1a1d38"), Color("#33291b"), Color("#1d3230")]
+-@export var roof_line: PackedColorArray = [Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")]
+-@export var window_light: PackedColorArray = [Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")]
++@export var ground: PackedColorArray = PackedColorArray([Color("#0d1224"), Color("#241f14"), Color("#0f2219")])
++@export var building: PackedColorArray = PackedColorArray([Color("#1a1d38"), Color("#33291b"), Color("#1d3230")])
++@export var roof_line: PackedColorArray = PackedColorArray([Color("#34386c"), Color("#6b5a34"), Color("#4f7a4a")])
++@export var window_light: PackedColorArray = PackedColorArray([Color("#7a6be0"), Color("#d9a24a"), Color("#c8ee6a")])
+ ## A roof's ink line and the lit parapet inside it (metres); its plant (width, height); where that detail and the cast
+ ## shadows stop, past the raid's streets; the shadow per metre of height, over the ground.
+ @export var ink_m: float = 1.6
+@@ -117,7 +117,7 @@ const ZONES := 3
+ @export var foam_body: Color = Color("#d2f7ec")
+ @export var spread_speed: float = 420.0
+ ## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
+-@export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
++@export var foam_front: PackedVector2Array = PackedVector2Array([Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)])
+ ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
+ ## asks for), and the height of the foam in it (share of that room).
+ @export_range(0.1, 1.0) var foam_lump: float = 0.85
+@@ -130,7 +130,7 @@ const ZONES := 3
+ ## It is pulled once by what is caught in it: how far (share of the way to the unit), how far round (metres), how long (seconds).
+ @export var foam_tug: Vector3 = Vector3(0.3, 34.0, 0.45)
+ ## When a fire is there: the same as `foam_front`; how fast it starts out from the car (metres a second), and how far it is there at once.
+-@export var fire_front: PackedVector2Array = [Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)]
++@export var fire_front: PackedVector2Array = PackedVector2Array([Vector2(0.4, 0.0), Vector2(1.2, 121.0), Vector2(1.35, 180.0), Vector2(3.5, 278.0), Vector2(4.4, 335.0)])
+ @export var fire_start_speed: float = 60.0
+ @export var fire_ball: float = 16.0
+ ## Metres of foam before the running fire that glow already.
+@@ -320,7 +320,7 @@ const ZONES := 3
+ ## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
+ @export_range(0.0, 1.0) var look_worth: float = 0.8
+ ## How wide (metres) what the player looks at is, a step of the wheel each.
+-@export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
++@export var look_steps: PackedFloat32Array = PackedFloat32Array([1100.0, 560.0, 200.0])
+ ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
+ @export var low_wide: Vector2 = Vector2(620, 1900)
+ ## Between these widths (metres) what things are made of gives way to the map's colours, as far as `stuff_least`.
+@@ -396,7 +396,7 @@ const ZONES := 3
+ @export var barrier_px: float = 40.0
+ ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.
+ @export var step_seconds: float = 0.45
+-@export var name_seconds: PackedFloat32Array = [1.7, 1.2, 0.9]
++@export var name_seconds: PackedFloat32Array = PackedFloat32Array([1.7, 1.2, 0.9])
+ ## When several combos land at once this one is named: the first of these that is there. MUTINY says more than BLIND PANIC, CRUSH than the
+ ## roadblock under it.
+ @export var name_order: Array[StringName] = [&"MUTINY", &"BLIND PANIC", &"CRUSH", &"ROADBLOCK FOR GOOD", &"BACKFIRE", &"FLASHOVER", &"SPILL", &"WIPEOUT", &"STAMPEDE", &"BOOMERANG", &"BUSY HANDS", &"MARKET DAY"]
+diff --git a/scripts/data/world_city_layer_data.gd b/scripts/data/world_city_layer_data.gd
+index 07533530f..56a90a8b4 100644
+--- a/scripts/data/world_city_layer_data.gd
++++ b/scripts/data/world_city_layer_data.gd
+@@ -10,7 +10,7 @@ const CONFIG_PATH := "res://content/config/world_city_layer.tres"
+ ## House number -> its height (the file's own unit, metres).
+ @export var heights: Dictionary[int, float] = {}
+ ## Houses that are not drawn.
+-@export var gone: PackedInt32Array = []
++@export var gone: PackedInt32Array = PackedInt32Array()
+ ## Site -> (street, 1: its other side is looked at).
+ @export var streets: Dictionary[int, Vector2i] = {}
+ ## Site -> where its run begins along the street, in run lengths past the site; a site that is not named begins as all do (`WorldStreetPlan.START`).
+@@ -20,7 +20,7 @@ const CONFIG_PATH := "res://content/config/world_city_layer.tres"
+ ## Blocks for the houses that stand outside every block of the file, between the last streets and the water: without one no view draws them.
+ @export var shore: Array[PackedVector2Array] = []
+ ## What stands on the open ground at the water and in wide yards: x, y (metres), `WorldHarbour.Kind` + its luck (0 to 1).
+-@export var harbour: PackedVector3Array = []
++@export var harbour: PackedVector3Array = PackedVector3Array()
+ 
+ 
+ ## The street of `site`, or of the `stretch`-th that shares its place; its first when there are not so many. (-1, 0): the place has none.
+diff --git a/tests/test_manifest.json b/tests/test_manifest.json
+index f1b4383e2..0a646c801 100644
+--- a/tests/test_manifest.json
++++ b/tests/test_manifest.json
+@@ -1721,6 +1721,10 @@
+ 			"seconds": 12.0,
+ 			"tier": "fast"
+ 		},
++		"res://tests/unit/test_export_whole.gd": {
++			"seconds": 5.0,
++			"tier": "fast"
++		},
+ 		"res://tests/unit/test_city_meshes.gd": {
+ 			"seconds": 9.0,
+ 			"tier": "fast"
+diff --git a/tests/unit/test_export_whole.gd b/tests/unit/test_export_whole.gd
+new file mode 100644
+index 000000000..a7cee5613
+--- /dev/null
++++ b/tests/unit/test_export_whole.gd
+@@ -0,0 +1,67 @@
++extends GutTest
++## An exported game leaves folders out (export_presets.cfg): no script it holds may name a class or load a file from there, or it does not compile,
++## and with it everything that leans on it; and no exported list may be declared in the way that arrives empty there. The editor and every other test would
++## not notice.
++
++const PRESETS := "res://export_presets.cfg"
++const GAME: Array[String] = ["res://scripts", "res://scenes", "res://content"]
++
++var _word := RegEx.create_from_string("\\b[A-Z]\\w+")
++var _text := RegEx.create_from_string("\"[^\"\\n]*\"")
++var _note := RegEx.create_from_string("(?m)#.*$")
++var _load := RegEx.create_from_string("load\\(\"(res://[^\"]+)\"")
++
++
++## The folders every preset leaves out.
++func _left_out() -> Array[String]:
++	var file := ConfigFile.new()
++	assert_eq(file.load(PRESETS), OK)
++	var out: Array[String] = []
++	for section in file.get_sections():
++		for part: String in String(file.get_value(section, "exclude_filter", "")).split(",", false):
++			var at := "res://" + part.strip_edges().trim_suffix("*")
++			if at.ends_with("/") and not at in out:
++				out.append(at)
++	return out
++
++
++func _scripts(at: String) -> Array[String]:
++	var out: Array[String] = []
++	for file in DirAccess.get_files_at(at):
++		if file.get_extension() == "gd":
++			out.append(at.path_join(file))
++	for next in DirAccess.get_directories_at(at):
++		out.append_array(_scripts(at.path_join(next)))
++	return out
++
++
++func test_no_script_of_the_game_leans_on_what_is_left_out() -> void:
++	var gone := _left_out()
++	assert_has(gone, "res://tools/")
++	var away := {}
++	for c: Dictionary in ProjectSettings.get_global_class_list():
++		if gone.any(func(g: String) -> bool: return String(c["path"]).begins_with(g)):
++			away[String(c["class"])] = c["path"]
++	assert_gt(away.size(), 0, "there are classes out there")
++	var wrong: Array[String] = []
++	for root in GAME:
++		for path in _scripts(root):
++			var code := FileAccess.get_file_as_string(path)
++			for m in _load.search_all(code):
++				if gone.any(func(g: String) -> bool: return m.get_string(1).begins_with(g)):
++					wrong.append("%s loads %s" % [path, m.get_string(1)])
++			for m in _word.search_all(_note.sub(_text.sub(code, "", true), "", true)):
++				if away.has(m.get_string()):
++					wrong.append("%s names %s" % [path, away[m.get_string()]])
++	assert_eq(wrong, [] as Array[String])
++
++
++## `@export var x: PackedInt32Array = []` works in the editor, but the list's values in a .tres are lost when it is exported (Godot 4.7.2; measured
++## 2026-12-31: 65 lists in 33 files, all of the raid's numbers among them). `= PackedInt32Array()` keeps them.
++func test_no_exported_packed_list_starts_as_a_plain_one() -> void:
++	var plain := RegEx.create_from_string("(?m)^@export[^\\n]* var (\\w+) *: *Packed\\w+Array *= *\\[")
++	var wrong: Array[String] = []
++	for path in _scripts("res://scripts"):
++		for m in plain.search_all(FileAccess.get_file_as_string(path)):
++			wrong.append("%s: %s" % [path, m.get_string(1)])
++	assert_eq(wrong, [] as Array[String])
+diff --git a/tests/unit/test_export_whole.gd.uid b/tests/unit/test_export_whole.gd.uid
+new file mode 100644
+index 000000000..f2789f0ef
+--- /dev/null
++++ b/tests/unit/test_export_whole.gd.uid
+@@ -0,0 +1 @@
++uid://bu3puhqspu6lh
+-- 
+2.43.0
+

@@ -1,5 +1,50 @@
 # World: reports (newest first)
 
+## 494895ecd - FINISHED: the start of the game on city's join; an exported game keeps its numbers (2026-12-31)
+
+On city's ce65cc13b, with dc9f431ce and the export repair d51be77bd in it. raidend's 8a564d7b8 is already in the hub.
+
+**1. Please take the export repair even if the rest waits.** In every exported game **65 number lists in 33 files are empty**, among them all the raid's
+numbers per raid and all combo values. No error is shown. `@export var x: PackedInt32Array = []` loses its values on export; written
+`= PackedInt32Array()` they arrive. Hub 29 still has 46 such lines.
+- The hub alone: `git am films/export_on_hub_1a3cbdab0.patch` (this branch). Three test scripts run there, all pass; not exported again from that hub.
+- With this branch: all 46,204 stored values are the same in the pack as in the editor.
+- It changes only the spelling in seven files of `scripts/data` that belong to raid, walls and city. A test names any new one. Delete `.godot/exported`
+  before an export, or Godot takes the old files.
+- raidend's 7ffca692b repairs other things (pictures, presets) and does not overlap.
+
+**2. The skyline: two causes, not one. Not in this hash**, I am waiting for a yes from rooms and city. Pictures: `films/skyline_three.jpg` (before the
+join, now, with both changes).
+- Rooms' fronts make the far walls pale, as you said. My limit: the ring round the Core, and everywhere from down in a street.
+- City's new evening light round HQ shines on the title too, turns the towers brown and the windows too bright. One line: only on the map.
+- Ready as `films/skyline_on_5dd8465ed.patch`. The title is looked at with it, the climb and the streets not yet.
+
+**3. The start picture, part of your gate:** the command in the head of `tools/transition_lab/splash_shot.gd` with `-- --check` says `SPLASH fits`, or
+`SPLASH IS OLD` with exit code 1. It compares the picture with the living title, not a hash of files, so a change nobody sees does not call for a new
+one: the same city differs by 0.6, the one before the join by 5.1, 2.0 is allowed. It needs a window, so it is a tool and no test. **City's next look
+(c5148f8d6) and the skyline patch both need a new picture.**
+
+**4. The 14 s, measured in the exported program** (official release template, Linux, here without a card, milliseconds from the start):
+
+| | from source | exported, second start | exported, very first start |
+|---|---|---|---|
+| scripts and data read, first line of the game runs | 14,000 | **6,500 to 7,200** | 7,500 to 7,700 |
+| the title is set up | about 16,000 | 7,500 to 7,800 | 10,100 to 10,600 |
+| the living city on the screen (picture 2) | 16,000 to 20,000 | 11,000 to 12,000 | 30,000 to 31,000 |
+
+- 6.3 s of the 6.5 to 7.2 stay without any renderer: it is reading, not drawing. **That is above your 5 s, so by your rule: the start scene, after hold's
+  clean-up.** I do not begin before you say that hold is done. The still picture of the city stands there meanwhile.
+- The very first start spends about 27 s more in the **graphics driver**, which here is a program and no card. Godot's shader baking does not help (tried:
+  0.7 s). What a real card needs for it is unknown; worth one look when somebody has one.
+
+**5. Costs with rooms' tiles** (one run, against the city in the same run): raid map 1.07 (was 1.31 to 1.40), raid close 0.62, street 1.43. Nothing to do.
+
+**To join:** one conflict with hub 29, in `tests/unit/test_raid_board_view.gd`: keep the hub's test (`test_houses_give_way_to_the_units_as_they_are_drawn`).
+
+**Checked:** the check before a commit against ce65cc13b, 42 tests, 0 failing; before that, one by one, the tests of world, title, climb, flight and city
+meshes. A round map, JACK IN, street, fight and back was filmed without an error. The start picture is taken anew and fits. **Not checked:** full suite,
+`whole_loop`, this branch together with hub 29, a Windows export, a real card.
+
 ## dc9f431ce - FINISHED: the city from the first second of a start; CONTINUE waits for nothing (2026-12-31)
 
 On 99a0b1b17. **Goal reached with one limit:** the city is on the screen about **half a second** after the start, but as the engine's still picture. The
