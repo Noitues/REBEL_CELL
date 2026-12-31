@@ -1,5 +1,26 @@
 # Reports of group "end", newest first
 
+## 5327d6388: FINISHED (42211d8a9 with hub 446b3f84e, batch 28)
+
+**The weakest of the four ends: "we stop".** Stills: `four_ends.jpg` (one sheet, no captions). For you, not for the critics: top left won, top right nobody left, bottom left HQ falls, bottom right we stop. "Nobody left" is a frame of runend's film with my photos; the other three are mine, "we stop" from batch 27, won and HQ falls from 28.
+- Why: at its best moment it is a dark map with one small light. Nothing says who stopped, or that it was the player. "Nobody left" has the same map and the same lights going out, and the crossed photos on top. Side by side, "we stop" reads as that picture with something missing.
+- What it has and does not use: the operative's photo is there for about a second and gone before the lights go out. My proposal, not built: the crew's photos stay, uncrossed, until the last light. Tell me if I shall.
+
+**The city with HQ falling, mouse alone**: done, nothing out of reach. DEFEND, TO THE POSTS, photo, post, START, STEP until HQ is at 0, the file, PAUSE and back, MAIN MENU. All four ends are now played that way. The scene is in the branch: `b_end_mouse.tscn -- won | nobody | fell | stopped | won_next | nobody_next`.
+
+**Found on the way, not mine, a player with only the mouse is stuck:** the HQ table (the map's HQ or MARKET sticker). It covers the tabs, a press beside the books does nothing when none is open, and only Esc leads back to the city. Tried on the city map with presses in all four corners. Place: `hq_table.gd`, `_beside`.
+
+**Wide run on 765fed077, all twelve groups through**: 3985 tests, 3 failing, none from my changes as far as I can tell:
+- `test_playtest_tools`: needs Windows.
+- `test_title_stickers`: old import files on my machine; passes in a clean tree.
+- `test_city_pg2` (`test_switch_off_is_todays_city...`): the city's fingerprint differs from the stored one on all three seeds. I changed nothing in the city's rules. I suspect the numbers were taken on Windows, but have not proved it: please have it run once there.
+- `by_mouse`: hybrid and lanewheel input tests still left it changed in 28; mended here, the runner passes all `_input` tests (54).
+The wide run was not repeated on 5327d6388.
+
+**Not in yet:** `hand_over(false)`. The hub at 446b3f84e has neither the call nor runend's argument for it, so the Heat line still vanishes at once there. I put it in when runend's branch is in the hub. For the join: runend's branch and 28 clash in `b_game.gd` (`_show_end`), `b_start_pairs.gd`, `test_manifest.json` and `CURRENT.md`.
+
+**Checked on 28 with mine**: test_hq_edges 15, test_b_campaign_end 7, test_panels_port 13, test_suite_integrity 8: all pass. Films of won and HQ falls: no script errors.
+
 ## 42211d8a9: FINISHED (on 765fed077 and hub 64addcd7c), the file can be read, only PAUSE when it is over
 
 **The file (panels' no. 14)**: `file_words.jpg`
@@ -13,7 +34,7 @@
 **My endings with the mouse alone** (doors' `MousePlayer`; only the last fight is won or lost by the test key)
 - Won, nobody left, and NEW CAMPAIGN from both files: everything needed is on the screen and can be pressed, from CONTINUE to the title or the new campaign's page.
 - We stop (PAUSE, RESTART THE CAMPAIGN, once more): the same, to the first PICK of the new campaign.
-- Our HQ falls: **not finished yet**, running now.
+- Our HQ falls: done since, see above.
 - **For doors:** in a raid the page of combos closes only by a press on the dark ground round it. The tool aims at the middle, finds the sheet there and is stuck. A player can get out, but nothing on that page says how.
 - My scene for this waits outside the branch until the tool is in the hub.
 
@@ -21,7 +42,7 @@
 - `test_playtest_tools`: needs Windows (`ctypes.windll`).
 - `test_title_stickers`: only on my machine, old ignored import files of the deleted SIMULATE art. It passes in a clean tree.
 - Three prototype input tests (`test_shared_transitions`, `test_proto_hybrid_input`, `test_proto_combat_input`) are reported as leaving the setting `by_mouse` changed.
-Groups 7 to 12 follow here.
+Groups 7 to 12: see above.
 
 **Checked on 42211d8a9's code**: test_hq_edges 15, test_file_leaves 6, test_b_campaign_end 7, test_end_to_title 4, test_panels_port 13, test_panels_pages 10, test_panels_raid 3, test_world_panels 5, test_b7_end_screen 15, test_b_run_end 4, test_suite_integrity 8, test_b_run_end_at_site 8, test_panels_port_rules 2, test_title_stickers 5: all pass.
 
