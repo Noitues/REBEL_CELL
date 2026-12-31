@@ -8,7 +8,7 @@ display_name = "SHROUD"
 holder = "runner"
 side = "buff"
 icon = "SHR"
-text = "The next health you would lose is prevented, 1 per stack."
+text = "The next Integrity you would lose is prevented, 1 per stack."
 ops = {
 "base": [{
 "on": "end.health",

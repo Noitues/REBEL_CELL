@@ -19,7 +19,7 @@ const CONFIG_PATH := "res://content/config/first_night_look.tres"
 ## The lights go out from their tower outwards.
 @export var dark: Vector2 = Vector2(0.0, 1.25)
 ## Our house: its light comes on, goes out once more, stays. What is lit round it then, and how far its light reaches.
-@export var house: PackedFloat32Array = [1.45, 1.55, 1.63]
+@export var house: PackedFloat32Array = PackedFloat32Array([1.45, 1.55, 1.63])
 @export var house_lit: float = 230.0
 @export var house_reach: float = 330.0
 @export var house_strength: float = 1.0

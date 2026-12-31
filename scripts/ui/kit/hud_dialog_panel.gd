@@ -56,7 +56,7 @@ func edge_color() -> Color:
 
 ## The header's words ("> CONFIRM // QUIT"), translated.
 func header_text() -> String:
-	return "> %s  //  %s" % [tr("CONFIRM"), title.to_upper()] if title != "" else "> %s" % tr("CONFIRM")
+	return "> %s  //  %s" % ["CONFIRM", title.to_upper()] if title != "" else "> %s" % "CONFIRM"
 
 
 func _draw() -> void:
@@ -79,7 +79,7 @@ func _draw_words() -> void:
 	HighContrast.draw_text(_words, f, Vector2(PAD * 0.5 * s, (hh + f.get_ascent(hf) - f.get_descent(hf)) * 0.5), header_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, hf, edge.lightened(0.2))
 	if destructive:
 		var tf := roundi(TAG_FONT * s)
-		var tag := tr("CANNOT UNDO")
+		var tag := "CANNOT UNDO"
 		var tw := f.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, tf).x
 		var tr_ := Rect2(Vector2(size.x - HudSkin.CHAMFER * s - tw - 20.0 * s, (hh - tf - 6.0) * 0.5), Vector2(tw + 10.0 * s, tf + 6.0))
 		_words.draw_rect(tr_, edge, false, 1.0)

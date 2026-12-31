@@ -22,6 +22,7 @@ var _id := ""
 var _site := 0
 var _sites: Array[int] = []
 var _ways: Array[PackedVector2Array] = []
+var _first := false  # the campaign has had no raid before
 
 
 func _init(round_: CityRound, city_after: Callable) -> void:
@@ -68,6 +69,7 @@ func line() -> Dictionary:
 ## `won`: what a run has just won, if it brought it.
 func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewModel.NOWHERE) -> void:
 	var model := live.model
+	_first = first
 	coming = RaidAtHandCity.new(_round.view)
 	add_child(coming)
 	coming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -78,14 +80,26 @@ func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewMode
 	coming.play(first, heat, won)
 
 
+## The prepared raid was begun before (`RaidLive.take_up`): the board stands at once where it was left, and no scene is shown again.
+func resume(city: CityViewModel, first: bool) -> void:
+	play(city, city.heat, first)
+	coming.hand.complete_motion()
+	if board == null:
+		coming.to_the_posts.emit()
+	posts.complete_motion()
+
+
 ## The map tips until it is the raid's table.
 func _down() -> void:
 	board = RaidBoardView.new()
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var opening := RaidBoardOpening.new()
-	opening.from_city = true
+	opening.from_city = live.moves.is_empty()
 	board.join(opening)
+	var press := RaidBoardPress.new()
+	press.learns = _first
+	board.join(press)
 	var near := CityMeshes.of_session().borrow_near(_id)
 	live.show_on(board, near)
 	posts = RaidToPosts.new()
@@ -95,10 +109,15 @@ func _down() -> void:
 	posts.play(coming, board, near, _round.view.stage.at(_site))
 
 
+## The city gets its own back when the board has gone, not before: both look through one camera, and the board still has the picture.
 func _leave() -> void:
 	over.emit(live.after.aftermath)
 	_round.free.connect(queue_free, CONNECT_ONE_SHOT)
-	coming.let_go(_round.view.model)
+	var give_back := coming.let_go.bind(_round.view.model)
+	if CityRound.fallen(RaidOverRecord.of(board.model, {})):  # this board is not left
+		give_back.call()
+	else:
+		board.left.connect(func(_record: RaidOverRecord) -> void: give_back.call(), CONNECT_ONE_SHOT)  # before the round hears it
 	_round.raid_on(board, _id, _city_after)
 	live.let_go()
 	board.go_pressed.emit()
@@ -112,4 +131,5 @@ func _paper(model: RaidBoardModel) -> RaidPaper:
 	var column := RaidBoardColumn.new(RaidBoardView.LOOK)
 	paper.body.add_child(column)
 	column.show_units(model.frames[0]["units"], 0)
+	column.show_known(model.frames[0].get("groups_known", []))  # black here is black on the board
 	return paper

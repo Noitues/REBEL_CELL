@@ -146,6 +146,11 @@ func behind() -> float:
 	return INF
 
 
+## City points a lamp post may not stand before, besides where the units are.
+func keeps_clear() -> Array[Vector2]:
+	return []
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
@@ -167,7 +172,8 @@ func points(_what: String) -> PackedVector2Array:
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way,
+## torch: the light it has in the dark (px, as long as it is)}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
 	return {}
 
@@ -242,7 +248,7 @@ func door(_target: int) -> Dictionary:
 
 ## Unit `id` from its feet to its head and `wide` of its height to each side (city), where it is seen now: for a loop that is to hold all of it.
 func all_of(id: int, wide: float = 0.6) -> PackedVector2Array:
-	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2)
+	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2) + view.stage.figures.blows.given(id)
 	var eye := view.stage.figures.facing.z
 	var high := view.look.body_high * view.stage.bulk
 	var side := Vector2(view.stage.figures.facing.x.x, view.stage.figures.facing.x.z) * high * wide

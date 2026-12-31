@@ -21,10 +21,10 @@ const LOOK := preload("res://content/config/heat_gauge_look.tres")
 ## button). The scene listens (Signal Up): the gauge never opens anything itself.
 const OPEN_ACTION := &"open_heat"
 ## The caption's word (a translation key, translated where drawn).
-const CAPTION := "HEAT" # TR
+const CAPTION := "HEAT"
 ## RAID-FIX D5: the countdown chip hanging under the bar at the raid threshold's tick (a translation key: at, Heat
 ## still to gain) and the compact "(24)" after "/max" on the top row.
-const RAID_NEXT := "RAID AT %d \u00b7 %d AWAY" # TR
+const RAID_NEXT := "RAID AT %d \u00b7 %d AWAY"
 const RAID_AWAY_COMPACT := "(%d)"
 ## The chip's room round its words (px at 1.0), the gap under the gauge's box, the pointer's base and its edge width.
 const CHIP_PAD := Vector2(5.0, 2.0)
@@ -112,7 +112,7 @@ func band_label_rect() -> Rect2:
 
 ## The band word the number shows now (upper case, translated).
 func band_word() -> String:
-	return tr(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]).to_upper()
+	return String(BAND_WORDS[mini(shown_band(), BAND_WORDS.size() - 1)]).to_upper()
 
 
 ## The crossing's banner covers the tag (its own room: the top bar has none under it).
@@ -136,8 +136,8 @@ func chip_words() -> String:
 		return ""
 	if raid_next.has("words"):  # v1c: a v2 campaign's countdown names its cause (RaidCountdown.describe)
 		var args: Array = raid_next.get("args", [])
-		return tr(String(raid_next["words"])) % args if not args.is_empty() else tr(String(raid_next["words"]))
-	return tr(RAID_NEXT) % [int(raid_next["at"]), int(raid_next["away"])]
+		return String(raid_next["words"]) % args if not args.is_empty() else String(raid_next["words"])
+	return String(RAID_NEXT) % [int(raid_next["at"]), int(raid_next["away"])]
 
 
 ## The chip's lettering (px: the "/max" size).
@@ -217,7 +217,7 @@ func _draw() -> void:
 	# The caption and the number (it rolls, grows and flashes on a crossing: the poster's).
 	var cap_px := roundi(look.caption_px * g)
 	if cap_px > 0:  # B2: the fight's corner chip (Q1 c) has no caption
-		HighContrast.draw_text(self, mono, Vector2(look.pad.x * g, look.pad.y * g + mono.get_ascent(cap_px)), tr(CAPTION), HORIZONTAL_ALIGNMENT_LEFT, -1, cap_px, HudSkin.TERMINAL_TEXT)
+		HighContrast.draw_text(self, mono, Vector2(look.pad.x * g, look.pad.y * g + mono.get_ascent(cap_px)), String(CAPTION), HORIZONTAL_ALIGNMENT_LEFT, -1, cap_px, HudSkin.TERMINAL_TEXT)
 	var num_col := col
 	if number_scale > 1.0:
 		num_col = num_col.lerp(Palette.PAPER, clampf((number_scale - 1.0) / maxf(0.001, Motion.amplitude(&"heat_number_pop") - 1.0), 0.0, 1.0))

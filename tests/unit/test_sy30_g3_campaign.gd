@@ -17,9 +17,11 @@ func after_each() -> void:
 	BCampaignSession.roster_rule_override = -1
 
 
-func _to_map(levers: Dictionary = {}) -> BCampaignSession:
+func _to_map(levers: Dictionary = {}, of_old := false) -> BCampaignSession:
 	BJumpDriver.enable()
 	var g: BCampaignSession = TakeoverCampaign.new_campaign(SEED, null, null, _maker)
+	if of_old:
+		g.old_raid_out = false  # as a save before format 15 was played
 	if not levers.is_empty():
 		g.apply_levers(levers)
 	var d := BJumpDriver.new()
@@ -136,7 +138,7 @@ func test_a_save_says_assist2_and_replays_the_assist_moves() -> void:
 
 
 func test_a_format_9_save_migrates_to_assist2_0() -> void:
-	var g: BCampaignSession = _to_map({"assist2": 0})
+	var g: BCampaignSession = _to_map({"assist2": 0}, true)
 	if g == null:
 		fail_test("no map")
 		return

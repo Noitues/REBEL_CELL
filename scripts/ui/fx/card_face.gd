@@ -14,9 +14,9 @@ extends RefCounted
 ## The kinds of the C-C card (the generator's KIND_COL): spin / nudge / flip cards are WHEEL, harm HACK,
 ## the rest SYSTEM.
 const KINDS := ["wheel", "hack", "system"]
-const KIND_WORDS := {"wheel": "WHEEL", "hack": "HACK", "system": "SYSTEM"} # TR
+const KIND_WORDS := {"wheel": "WHEEL", "hack": "HACK", "system": "SYSTEM"}
 ## S-CARDFACE: a loot offer that is not a card wears the SYSTEM face; its band names what it is.
-const OFFER_WORDS := {"firmware": "FIRMWARE", "daemon": "DAEMON"} # TR
+const OFFER_WORDS := {"firmware": "FIRMWARE", "daemon": "DAEMON"}
 ## The offer's art inside the art panel (share of the panel, aspect kept).
 const OFFER_ART := 0.9
 const RARITY_NAMES := ["common", "uncommon", "rare", "boss"]
@@ -304,7 +304,7 @@ static func draw(card: ZineCard) -> void:
 	# The kind word on the band (an offer's own word).
 	var band := Rect2(at_px(card, BAND.position), BAND.size * size / UNIT)
 	var band_word: String = OFFER_WORDS.get(card.offer_kind, KIND_WORDS[kind_of(card)])
-	_centred(card, Palette.body_medium(), band.get_center(), card.tr(band_word), font_px(card, BAND_PX), Palette.INK)
+	_centred(card, Palette.body_medium(), band.get_center(), String(band_word), font_px(card, BAND_PX), Palette.INK)
 	var fit := text_fit(card)
 	# The pictograms: glyph + value, left to right (unless the rules text took their row).
 	var x := at_px(card, PIC_AT).x if bool(fit["pictos"]) else size.x
@@ -368,7 +368,7 @@ static func draw_need(ci: CanvasItem, card: ZineCard) -> void:
 	var cc := at_px(card, COST_AT)
 	var cr := COST_R * card.size.x / UNIT.x
 	var nfs := roundi(ZineCard.NEED_FONT * s)
-	var word := card.tr(ZineCard.NEED_WORD) % card.cost
+	var word := String(ZineCard.NEED_WORD) % card.cost
 	var nw := display.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
 	var tag := Rect2(Vector2(cc.x - cr, cc.y + cr + 3.0), Vector2(nw + ZineCard.NEED_PAD * 2.0, nfs * 1.3))
 	ci.draw_rect(tag.grow(2.0), Palette.PAPER)

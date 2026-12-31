@@ -1123,7 +1123,7 @@
    "id": "I_DOSSIERCHIP",
    "name": "DOSSIER CHIP",
    "class": "any",
-   "words": "The first corp wedge under a needle each fight gets 1 MARK (checked at the fight's start and each time the wheel turns; several: the first clockwise from the top needle).",
+   "words": "The first corp wedge under a needle each fight gets 1 MARK.",
    "price": 15
   },
   {
@@ -1242,7 +1242,7 @@
    "id": "I_LIVEWIRE",
    "name": "LIVE WIRE",
    "class": "any",
-   "words": "The first wedge you take each turn acts at once (as the power card BREACH does for every wedge).",
+   "words": "The first wedge you take each turn acts at once.",
    "price": 9
   },
   {

@@ -4,6 +4,8 @@ extends RaidBoardPart
 ## nearest to the trap first; their arrows write themselves on the road from their feet, and they walk off along them. Its lists and times are in
 ## content/config/raid_shots/voice.tres. View only.
 
+## Combos for which another part turns the camera (`behind`).
+const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL"]
 const ORDERS := "ORDERS"
 const TRUCK := "TRUCK"
 const PANIC := "BLIND PANIC"
@@ -265,6 +267,9 @@ func _seen_along(u: Dictionary) -> Vector2:
 ## The camera turns, no further than BEHIND_MOST, so that a squad which turns about marches away from it, a little to one side.
 func behind() -> float:
 	var now := view.marks.coming() if _t == INF else view.marks.frame()
+	var list := String(view.what().get("list", &""))
+	if OTHERS.any(func(word: String) -> bool: return list.begins_with(word)):  # another part turns it
+		return INF
 	if not looks("maker", now).is_empty():
 		var ahead := _seen_along(RaidBoardRams.unit_of(now, packs(view.model, now)[0][0]))
 		return wrapf(rad_to_deg(atan2(-ahead.y, ahead.x)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
@@ -492,7 +497,7 @@ func advance(delta: float) -> void:
 		_break_loose()
 	var since := _t - first - (0.0 if _sign >= 0 else _turn() - _n(&"TURN_ABOUT") * 0.5)  # the sign writes them while they turn
 	var arrows := view.stage.props.arrows
-	arrows.written = minf(_n(&"ARROWS_LONG"), arrows.without_power()) * clampf(since / _n(&"ARROWS_WRITE"), 0.0, 1.0)
+	arrows.written = (arrows.without_power() if arrows.more else _n(&"ARROWS_LONG")) * clampf(since / _n(&"ARROWS_WRITE"), 0.0, 1.0)
 	if arrows.more:
 		_one_more(arrows, since - _n(&"ARROWS_WRITE") - _n(&"HOLD_POWER_AFTER"))
 	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"RUN_TAKES")):

@@ -17,8 +17,7 @@ extends Control
 ## headless or switched off, and ends with any press another helper takes: MotionSkip
 ## passive): `slap` (APPEAR), `peel` (EXIT), `dissolve` (a temporary word into bits),
 ## `sweep` (the one gloss sweep), the idle corner flutter, and the states REST / HOVER /
-## PRESSED / DISABLED. A view; it never changes game state. The per-locale baked atlas of
-## sticker words is ART-4/10's; this is the runtime sticker.
+## PRESSED / DISABLED. A view; it never changes game state.
 
 signal motion_finished(kind: StringName)
 
@@ -371,6 +370,7 @@ func _rebuild() -> void:
 	if fx != null:  # the art changes: the overlay is made again at the next hover
 		fx.queue_free()
 		fx = null
+		self_modulate.a = 1.0  # a lifted overlay had hidden the sticker: with it gone nobody else would show it again
 	_font = art_font()
 	_px = UiTheme.font_px(font_step)
 	var key := keyline()

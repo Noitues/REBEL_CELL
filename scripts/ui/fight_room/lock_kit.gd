@@ -31,6 +31,29 @@ func commit() -> ArrayMesh:
 	return mesh
 
 
+## How many corners there are so far.
+func count() -> int:
+	return _p.size()
+
+
+## Everything from corner `from` on changes sides, left for right.
+func mirror(from: int) -> void:
+	for i in range(from, _p.size()):
+		_p[i].x = -_p[i].x
+
+
+## Nothing sticks out of `box`: what would is pressed flat against its side.
+func keep_in(box: AABB) -> void:
+	for i in _p.size():
+		_p[i] = _p[i].clamp(box.position, box.end)
+
+
+## Adds what is here to `mesh`, moved to `place`.
+func add_to(mesh: ArrayMesh, place: Transform3D) -> void:
+	_p = place * _p
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, commit().surface_get_arrays(0), [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+
+
 ## A face from its lower left corner round; `uv` where that corner lies on a surface of `size`, `mark` the CUSTOM0.w.
 func quad(q: PackedVector3Array, col: Array, surface: int, mark: float = 0.0, uv: Vector2 = Vector2.ZERO, size: Vector2 = Vector2.ZERO) -> void:
 	var w := q[0].distance_to(q[1])

@@ -1,7 +1,8 @@
 extends "res://tools/raid_b/city_raid_by_hand.gd"
 ## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
 ## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
-##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300] [--hurry=57]
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--evidence=8] [--win=300] [--hurry=57]
+##   --evidence: so much is there to burn, whatever the raid's own numbers say: few is a raid that is surely won, many one that is surely lost.
 ##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
@@ -75,6 +76,10 @@ func _ready() -> void:
 		get_tree().quit()
 
 
+var _mast := false
+var _over_at := -1
+
+
 func _number(name_: String, otherwise: int) -> int:
 	if not asked.is_empty():
 		return asked.get(name_.trim_prefix("--").trim_suffix("="), otherwise)
@@ -82,6 +87,23 @@ func _number(name_: String, otherwise: int) -> int:
 		if a.begins_with(name_):
 			return a.trim_prefix(name_).to_int()
 	return otherwise
+
+
+## Tells when the cards of a RADIO MAST are there, and when they lie over our HQ.
+func _process(delta: float) -> void:
+	super(delta)
+	if _view == null or not is_instance_valid(_view) or _view.model == null or _view._extra == null:
+		return
+	var cards: Control = _view._extra.get_node_or_null(^"MastCards")
+	if cards == null or not cards.is_visible_in_tree():
+		return
+	if not _mast:
+		_say("the mast's cards are here")
+	_mast = true
+	for s: Dictionary in _view.model.data["sites"]:
+		if s["kind"] == RaidBoardHouse.HQ and cards.get_global_rect().grow(_view.look.site_px * 0.5).has_point(_view.stage.pixel(Vector2(s["x"], s["y"]))) and _over_at != _view._index:
+			_over_at = _view._index
+			_say("THE MAST'S CARDS LIE OVER OUR HQ, %s" % _view.phase)
 
 
 ## A campaign with `sites` places won by its own rules, and raid `raid` called by its Heat.
@@ -102,8 +124,27 @@ func _campaign(seed_: int, sites: int, raid: int) -> void:
 		if rest.is_empty():
 			break
 		g.add_op(rest[0], g.roll_set(PackedStringArray([rest[0]]))[0])
+	for o: BOperativeState in g.c.crew.slice(0, _number("--hurt=", 0)):
+		g.c.bench.append(o.id)
 	for i in raid:
 		g.c.raid_q.clear()
 		g.heat_add(g.K.lv(g.cr.heat_mark_levers[i]) - g.c.heat)
 	g.maybe_raid()
+	var evidence := _number("--evidence=", 0)
+	if evidence > 0:
+		_set_evidence(g, evidence)
 	_game.refresh()
+
+
+## The raid that waits has `evidence` to burn. The ground of the game gets a copy of its rules for it: the content stays, and picture and campaign
+## read the same number. A test gives the rules back (`RaidBFought.ground().rules`).
+func _set_evidence(g: BCampaignSession, evidence: int) -> void:
+	var ground := RaidBFought.ground()
+	var now := RaidBCampaign.in_the_city().waiting(g, ground.rules.last_kind)
+	var order := RaidBNext.new(ground).order(RaidBFought.city(), now.stand, now.kind, now.hard)
+	RaidBShop.hand_over(now.stand, order)
+	var rules := ground.rules.duplicate() as RaidBGroundData
+	var more := rules.wave_evidence.duplicate()
+	more[now.kind] += evidence - RaidB.open(order, ground, RULES).state.start
+	rules.wave_evidence = more
+	ground.rules = rules

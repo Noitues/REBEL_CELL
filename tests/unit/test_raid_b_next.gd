@@ -134,3 +134,12 @@ func test_the_raid_is_given_what_we_have() -> void:
 	c.standing_traps.clear()
 	c.talents.clear()
 	assert_eq(s.standing_traps.size() + s.talents.size(), 2, "a copy is its own")
+
+
+func test_only_our_second_raid_has_less_evidence_than_the_browsers() -> void:
+	var ours := RaidBNextCheck.RULES.wave_evidence
+	for kind in ours.size():
+		if kind == 1:
+			assert_lt(ours[kind], RaidBNextCheck.BROWSER_EVIDENCE[kind], "the second raid is easier")
+		else:
+			assert_eq(ours[kind], RaidBNextCheck.BROWSER_EVIDENCE[kind], "kind %d" % kind)

@@ -28,7 +28,7 @@ func _ready() -> void:
 	_plate = FwOperativePlate.new()
 	_plate.size = FwFightView.FRAME
 	add_child(_plate)
-	for row: Array in [["title", TextDb.mark("OPERATIVE")], ["free", TextDb.mark("FREE LOSSES")]]:
+	for row: Array in [["title", "OPERATIVE"], ["free", "FREE LOSSES"]]:
 		var l := FwFightUi.plate_label(op.get(row[0], {}))
 		l.text = row[1]
 		_plate.add_child(l)
@@ -57,6 +57,11 @@ func show_run(who: String, integrity: int, shields: int, credits: int, loose: in
 	queue_redraw()
 
 
+## Where the panel stands (px).
+func panel_rect() -> Rect2:
+	return _plate.get_transform() * FwFightUi.operative_rect()
+
+
 ## Where the credits stand (global px): what is won flies there.
 func money_rect() -> Rect2:
 	return get_global_transform_with_canvas() * _money_box()
@@ -76,7 +81,7 @@ func _draw_marks(op: Dictionary) -> void:
 
 
 func _money_box() -> Rect2:
-	var panel: Rect2 = _plate.get_transform() * FwFightUi.operative_rect()
+	var panel := panel_rect()
 	var wide := Palette.display().get_string_size("$%d" % _credits, HORIZONTAL_ALIGNMENT_LEFT, -1, MONEY_PX).x
 	return Rect2(panel.end.x + MONEY_GAP, panel.position.y + panel.size.y * MONEY_FOOT - MONEY_PX, wide, MONEY_PX)
 
@@ -85,4 +90,4 @@ func _draw() -> void:
 	var box := _money_box()
 	CityViewSigns.words(self, "$%d" % _credits, Vector2(box.position.x, box.end.y), MONEY_PX, Palette.CELL_ACID)
 	if _loose > 0:
-		CityViewSigns.words(self, "+$%d" % _loose, box.end + Vector2(LOOSE_GAP, 0.0), LOOSE_PX, Palette.STICKER_SAFE)
+		CityViewSigns.words(self, "+$%d" % _loose, box.end + Vector2(LOOSE_GAP, 0.0), LOOSE_PX, Palette.CELL_ACID)

@@ -82,6 +82,14 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 				assert_not_null(stage.lock, "with a lock on it")
 			if c.screen == BCampaignState.SCREEN_EVENT:
 				assert_null(_game.view.find_child("StashFloor", true, false), "the World is its ground")
+				var box := _game.view as BRewardScreen
+				assert_true(box.over_street)
+				assert_eq(box.page_root().position.y, 0.0, "it lies where it belongs once the way in is over")
+				stage.page_slides.emit(0.0)
+				assert_gt(box.page_root().position.y, BRewardScreen.REF_H, "it comes from under the picture")
+				stage.page_slides.emit(1.0)
+				assert_eq(box.page_root().position.y, 0.0)
+				seen["slides"] = true
 			if c.screen == BCampaignState.SCREEN_REWARD:
 				assert_true(stage.is_open(), "it was won: its door is open")
 				assert_eq(float(stage.lock.state["open"]), 1.0)
@@ -129,34 +137,27 @@ func test_a_room_is_chosen_with_the_mouse() -> void:
 	assert_eq(String(street.selected_id), id, "the press reaches the house")
 
 
-## Found by the mouse that plays: opened from the NETWORK map, the table could only be left with Esc.
-func test_the_hq_tab_leaves_the_table_from_the_network_map_too() -> void:
+## Found by the mouse that plays: the table could only be left with Esc.
+func test_the_hq_tab_leaves_the_table() -> void:
 	BCityPage.forced = true
 	await _play_to(BCampaignState.SCREEN_MAP)
 	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
-	for network: bool in [false, true]:
-		_game.open_network(network)
-		assert_eq(_game._to_city != null and _game._to_city.visible, network)
-		_game.open_hq()
-		assert_not_null(_game.overlay, "the table stands")
-		assert_false(_game._to_city != null and _game._to_city.visible, "TO THE CITY does not lie over it")
-		WorldPanels.layer().toggle(&"hq")
-		assert_null(_game.overlay, "its tab puts it away (network map: %s)" % network)
-		assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
-	_game.open_network(false)
+	_game.open_hq()
+	assert_not_null(_game.overlay, "the table stands")
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "its tab puts it away")
+	assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
 
 
-## Found by the mouse that plays: it hung over the title, and a press on it broke the way into the campaign.
-func test_to_the_city_does_not_hang_over_the_title() -> void:
-	BCityPage.forced = true
-	await _play_to(BCampaignState.SCREEN_MAP)
-	_game.open_network()
-	assert_true(_game._to_city.visible)
-	_game._to_title()
-	assert_false(_game._to_city.visible, "not on the way home")
-	_game.show_title()
-	assert_false(_game._to_city.visible, "nor there")
-	assert_false(_game.network_open, "the city comes back as the city")
+## Found by the mouse that plays: the box of parts heard the mouse too far up and left, right over PATCH.
+func test_nothing_lies_over_what_a_store_sells() -> void:
+	await _play_to("safe")
+	var v := _game.view as BOfferView
+	await get_tree().process_frame
+	var hit := (v.find_child("BoxHit", true, false) as Control).get_global_rect()
+	for b: Button in v.find_children("Move_*", "Button", true, false):
+		if b.is_visible_in_tree() and not v.get_node("SeamCounter").is_ancestor_of(b):
+			assert_false(hit.intersects(b.get_global_rect()), "%s can be pressed" % b.name)
 
 
 ## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
@@ -264,10 +265,12 @@ func _lose_the_fight() -> void:
 func test_a_lost_fight_is_all_theirs_behind_a_shut_door() -> void:
 	await _play_to(BCampaignState.SCREEN_FIGHT)
 	var ring: FwWheelView = (_game.view as FwFightScreen).view.wheel
-	var kept := FwKit.layer(ring.still_name, "wedge_ink")
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	var kept := FwKit.layer(ring.still_name, "hub")
+	assert_not_null(kept)
 	_lose_the_fight()
 	var stage := _game.stage
-	assert_same(FwKit.layer("live", "wedge_ink"), kept, "the picture of theirs takes nothing away from the ring on show")
+	assert_same(FwKit.layer("live", "hub"), kept, "the picture of theirs takes nothing away from the ring on show")
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD)
 	assert_eq(_game.gs.c.offer.kind, StreetOfferState.K_LOST)
 	assert_not_null(stage.losing)

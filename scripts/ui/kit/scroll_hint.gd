@@ -35,10 +35,9 @@ const DEGENERATE_PX := 4096.0
 func _init(p_scroll: ScrollContainer) -> void:
 	name = "ScrollHint"
 	scroll = p_scroll
-	TextDb.shown_as_given(self)  # H24 S4: translated here, shown as given
-	text = tr("MORE BELOW")
+	text = "MORE BELOW"
 	focus_mode = Control.FOCUS_NONE
-	UiTip.note(self, UiTip.fold(tr("There is more further down this page: scroll, or press this.")))
+	UiTip.note(self, UiTip.fold("There is more further down this page: scroll, or press this."))
 	visible = false
 	_mark = IconMark.attach(self, StatIcon.MORE, Palette.CELL_ACID)
 	add_theme_color_override("font_color", Palette.CELL_ACID)
@@ -68,8 +67,8 @@ func _set_above(on: bool) -> void:
 	if on == _above:
 		return
 	_above = on
-	text = tr("MORE ABOVE") if on else tr("MORE BELOW")
-	UiTip.note(self, UiTip.fold(tr("There is more further up this page: scroll, or press this.") if on else tr("There is more further down this page: scroll, or press this.")))
+	text = "MORE ABOVE" if on else "MORE BELOW"
+	UiTip.note(self, UiTip.fold("There is more further up this page: scroll, or press this." if on else "There is more further down this page: scroll, or press this."))
 	if _mark != null:
 		_mark.pivot_offset = _mark.size * 0.5
 		_mark.scale.y = -1.0 if on else 1.0

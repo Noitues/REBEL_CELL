@@ -97,8 +97,24 @@ func places(spots: Dictionary, now: Dictionary) -> void:
 		return
 	IdSort.sort_ids(us)
 	var way := _street_of(now, us[0])
-	if way.size() > 1:
-		RaidBoardVoice.rows(view, us, PencilShapes.trim(way, _n(&"BACK_NOSE"), PencilShapes.length_of(way)), now, spots)
+	if way.size() < 2:
+		return
+	for i in us.size():  # one before, the others behind it by turns on either side of the street: each is seen by itself
+		var far := _n(&"BACK_NOSE") + i * _n(&"BACK_ROW")
+		var at := RaidBoardMarks.along(way, far)
+		var aside := (RaidBoardMarks.along(way, far + 4.0) - at).normalized().orthogonal() * _n(&"BACK_ASIDE")
+		spots[us[i]] = at + aside * (0.0 if i == 0 else (1.0 if i % 2 == 0 else -1.0))
+
+
+## The camera comes down on them as the foam closes.
+func looks(what: String, _frame: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if what == "victim" and _t < INF:
+		out.append(_way[0] if not _way.is_empty() else view.model.corners[_corner])
+		for id: int in _slides:
+			if view.marks.spots().has(id):
+				out.append(view.marks.spots()[id])
+	return out
 
 
 ## The street (city) unit `id` runs back by, from the trap to where it comes from.
@@ -225,6 +241,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var since := _t - float(_slides[id])
 		if since < 0.0:
 			q["runs"] = 1.0
+			q["packed"] = true  # nobody pushes another aside, into the houses
 			continue
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var share := 1.0 - pow(1.0 - clampf(since / _n(&"SKID_TAKES"), 0.0, 1.0), 2.5)
@@ -240,7 +257,9 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var lean := smoothstep(0.0, 0.14, since) * lerpf(1.0, _n(&"SKID_KEEPS"), smoothstep(0.35, 1.0, since / _n(&"SKID_TAKES")))
 		q["pose"] = {"whole": Vector3(-_n(&"SKID_LEAN") * lean + 0.05 * sways, 0.0, side * 0.14 * lean), "turn": Vector3(-0.2 * lean + 0.06 * sways, side * -0.35 * lean, 0.0),
 			"hip": Vector3(0.0, -0.12 * lean, -0.1 * lean), "lead": Vector3(0.1, 0.05, 0.3) * lean, "rear": Vector3(0.12, 0.0, 0.05) * lean,
-			"gun": Vector3(-0.9 * lean + 0.1 * sways, 0.5 * lean, 0.0), "shield": lean * (0.8 + 0.2 * sways), "head": Vector3(-0.1, side * 0.3, 0.0) * lean}
+			"gun": Vector3(-0.9 * lean + 0.1 * sways, 0.5 * lean, 0.0), "head": Vector3(-0.1, side * 0.3, 0.0) * lean}
+		var out := smoothstep(0.0, _n(&"REACH_TAKES"), since - i * _n(&"REACH_APART"))  # an arm out of the foam, for a hold there is not
+		q["pose"].merge({"free": out, "hand": Vector3(0.62 + 0.12 * sways, 1.7, 0.3 - 0.1 * sways), "gun": (q["pose"]["gun"] as Vector3).lerp(Vector3(0.55, -0.3, 0.0), out)}, true)
 
 
 ## What the name stands over: the line.

@@ -90,6 +90,8 @@ const UNDERFOOT := 1.2
 const SOOT_WEAR := 0.85
 const WEAR := 0.5
 const SOOT_SECONDS := 0.7
+## How hard (0 to 1) a container strikes who is beside it.
+const PRESSED := 0.6
 const FUMES := 11
 ## Not before the fire round it has fallen (seconds): against high flames it is only dark spots.
 const FUMES_AFTER := 2.4
@@ -100,9 +102,11 @@ const FUME_BULK := 0.7
 const FUME_FROM := Vector2(0.75, -0.6)
 
 ## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
+var blows: RaidBoardBlows  # what blows leave on them
 var wrecks: Array[int] = []
 ## Who is caught half under a container that comes down and is seen there until it goes to pieces: id -> {at: where its feet are (city metres), high: over the
-## road (own heights), basis: how it lies, flat: what is left of its height}. Its lamps blink.
+## road (own heights), basis: how it lies, flat: what is left of its height; first: the same as it is when it is struck, falls: from when to when (seconds
+## after that) it comes from the one to the other, hit: the way (world) of the blow then, struck: where, from its feet (own heights)}. Its lamps blink.
 var pins: Dictionary = {}
 ## The digits of those under a container fly so many seconds after it is down.
 var pressed_for := 0.0
@@ -143,6 +147,7 @@ var bulk := 1.0
 
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
+	blows = RaidBoardBlows.new(p_look)
 	name = "Figures"
 
 
@@ -221,8 +226,10 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	_let_go(delta)
 	_come_apart(delta)
 	visible = near > 0.01
+	blows.advance(delta)
 	if not visible:
 		knocks.clear()
+		blows.clear()
 		for st: Dictionary in _states.values():
 			st["new"] = true  # whatever happens meanwhile has happened when they are seen again
 		return
@@ -244,17 +251,19 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_add(id, u["kind"], q["at"])
 		var b: Node3D = _bodies[id]
 		var st := _live(id, q, delta)
-		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
+		var gives := blows.given(id)
+		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x + gives.x, ROAD * low, q["at"].y + gives.y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
 		var pose := RaidBoardActs.both(st["pose"], st["play"])
 		if q.has("pose"):
 			pose = pose.merged(q["pose"], true)  # a part has it do something of its own
 		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"], Basis(Vector3.UP, turned).inverse() * (stand.inverse() * facing.z))
-		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
+		model.transform = Transform3D(stand.inverse() * blows.leans(id) * stand, Vector3.ZERO) * Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
 			part.transform = places[part.name]
 		var mat: ShaderMaterial = st["mat"]
+		blows.paint(id, model, mat)
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
@@ -270,7 +279,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
-		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else 1.0)
+		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else float(q.get("dim", 1.0)))
 		if st["soot"] > 0.0:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
@@ -366,7 +375,7 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	var b: Node3D = _bodies[id]
 	var p: Dictionary = pins[id]
 	var high := look.body_high * bulk * look.metre
-	b.transform = Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+	b.transform = _pinned_at(p.get("first", p), high)
 	(b.get_node("Model") as Node3D).transform = Transform3D.IDENTITY
 	(b.get_node("Pool") as Node3D).visible = false
 	for burning in ["Flames", "Fumes"]:
@@ -379,10 +388,38 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
 	mat.set_shader_parameter(&"sign_color", tint)
-	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for})
+	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)
 	_bodies.erase(id)
 	_states.erase(id)
+
+
+## Where pin `p` has its unit, `high` world units being its height.
+func _pinned_at(p: Dictionary, high: float) -> Transform3D:
+	return Transform3D((p["basis"] as Basis) * Basis.from_scale(Vector3(1.0, p["flat"], 1.0) * high), Vector3(p["at"].x * look.metre, float(p["high"]) * high, p["at"].y * look.metre))
+
+
+## What lies on pinned unit `q` falls over it.
+func _press(q: Dictionary, delta: float) -> void:
+	var p: Dictionary = q["pin"]
+	q["age"] += delta
+	if not p.has("first"):
+		return
+	var falls: Vector2 = p["falls"]
+	var share := clampf((float(q["age"]) - falls.x) / (falls.y - falls.x), 0.0, 1.0)
+	var high := look.body_high * bulk * look.metre
+	var from := _pinned_at(p["first"], high)
+	var to := _pinned_at(p, high)
+	var body: Node3D = q["body"]
+	body.transform = from.interpolate_with(to, share * share)
+	var mat: ShaderMaterial = q["mat"]
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		m.set_shader_parameter(&"from_world", Projection(body.global_transform.affine_inverse()))
+	if share >= 1.0 and p.has("hit"):
+		var way: Vector3 = p["hit"]
+		p.erase("hit")
+		blows.strike(q["id"], body.get_node("Model"), body.global_position + (p["struck"] as Vector3) * high, way, PRESSED, false)
+	blows.paint(q["id"], body.get_node("Model"), mat)
 
 
 func _unpin() -> void:
@@ -397,6 +434,7 @@ func _unpin() -> void:
 func _let_go(delta: float) -> void:
 	for q in _pinned:
 		q["t"] = float(q["t"]) - delta
+		_press(q, delta)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike", strike)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike_color", strike_color)
 		if float(q["t"]) <= 0.0:
@@ -580,12 +618,18 @@ func slams(delta: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for id: int in _states:
 		var st: Dictionary = _states[id]
-		if st["name"] == "" or float(st["since"]) >= RaidBoardActs.ALL * 0.5:
+		if st.get("name", "") == "" or float(st["since"]) >= RaidBoardActs.ALL * 0.5:
 			continue
 		var at := float(RaidBoardActs.of(st["name"]).get("slams", INF))
 		if float(st["since"]) >= at and float(st["since"]) - delta < at:
 			out.append(st["at"])
 	return out
+
+
+## Unit `id` is hit at world point `at` on the way `way`: a dent, a plate of its armour, and it gives way (RaidBoardBlows.strike).
+func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO) -> void:
+	if _bodies.has(id):
+		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies)
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.

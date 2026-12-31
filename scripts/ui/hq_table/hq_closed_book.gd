@@ -6,9 +6,6 @@ extends ClosedNotebook
 const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
 const LETTERS_SHARE := 0.86
 const GLOW := 1.6
-const SHADE_PX := 20
-const SHADE_AT := Vector2(3, 8)
-const SHADE_A := 0.62
 const CLOTH_A := 0.3
 
 ## Its place in the look file: 0 /root, 1 ROSTER, 2 ARCHIVE, 3 WAR CHEST.
@@ -21,12 +18,12 @@ var lift := 0.0:
 		queue_redraw()
 
 
-## Paints what the four covers need while the game loads. Returns the motif count.
-static func prewarm_all() -> int:
-	var n := 0
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	var out: Array[Array] = []
 	for i in LOOK.titles.size():
-		n += ClosedNotebook.prewarm(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i])
-	return n
+		out.append(ClosedNotebook.cover_of(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i]))
+	return out
 
 
 func _init(p_place: int) -> void:
@@ -70,9 +67,9 @@ func _draw() -> void:
 	draw_set_transform(up)
 	var shade := StyleBoxFlat.new()
 	shade.bg_color = Color(Palette.SHADOW, 0.01)
-	shade.shadow_color = Color(Palette.SHADOW, SHADE_A)
-	shade.shadow_size = roundi(SHADE_PX * (1.0 + lift * 0.4))
-	shade.shadow_offset = SHADE_AT.rotated(-rotation) - up * 0.6
+	shade.shadow_color = Color(Palette.SHADOW, LOOK.top_shade)
+	shade.shadow_size = roundi(LOOK.top_shade_px * (1.0 + lift * 0.4))
+	shade.shadow_offset = LOOK.top_shade_at.rotated(-rotation) - up * 0.6
 	draw_style_box(shade, Rect2(Vector2.ZERO, size))
 	var on := front()
 	on.position += up

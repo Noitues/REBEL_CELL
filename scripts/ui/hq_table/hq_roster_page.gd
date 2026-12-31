@@ -12,6 +12,7 @@ func lay() -> void:
 		leaves.append(HqRosterHolster.new())
 	roster.own_scrim = false
 	roster.decks = false
+	roster.on_table = true
 	roster.mouse_filter = MOUSE_FILTER_IGNORE
 	roster.closed.connect(done.emit)
 	roster.pick_asked.connect(func() -> void: roster.open_pick(func(m: String) -> void: intent.emit(m)))
@@ -28,6 +29,11 @@ func again() -> void:
 	book.visible = leaf != 0
 	roster.setup(gs, roster.op_id)
 	_only_on_the_crew()
+
+
+## Out of somebody's pages, or of those who did not come back, to the crew.
+func step_back() -> bool:
+	return leaf == 0 and (roster.op_id >= 0 or roster.lost_leaf) and roster.back()
 
 
 ## One person's pages fill the book: no stickers to turn over them.

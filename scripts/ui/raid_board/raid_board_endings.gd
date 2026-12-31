@@ -25,6 +25,7 @@ var _late := 0.0  # what the person's end takes before the rest begins
 var _thrown := 0  # bursts of digits so far from the HQ
 var _person_gone := false
 var _told := false
+var _lasts_for := 0.0  # seconds it is shown how the raid ended
 var _told_live := false  # it was played, not just shown
 var _dealt := false
 var _fresh := false  # stickers are to be dealt once the camera is over the map
@@ -176,6 +177,11 @@ func arrived(phase: StringName) -> void:
 
 
 func leave(phase: StringName) -> void:
+	if phase == REPORT:  # the way back
+		view.hurry(_way_pace())
+	if phase == REPORT and _age != INF:  # the player goes on
+		_age = INF
+		_show()
 	if phase in [GAIN, REPORT] and _lots.has(_target):
 		view.stage.quiet((_lots[_target] as RaidBoardLot).middle(), LOOK.door_quiet, 0.0)
 
@@ -210,8 +216,40 @@ static func hq_gone(result: Dictionary) -> bool:
 func ending_seconds(frame: Dictionary) -> float:
 	if not houses.has(_target):
 		return -1.0
+	_lasts_for = _begin(frame["result"])
+	view.hurry(_way_pace())
 	var way := maxf((1.0 - view._in) * view._in_takes, (1.0 - view._pan) * view._pan_takes)
-	return way + _begin(frame["result"])
+	if hq_gone(_result):  # no report comes: the campaign's end does
+		return way + _seconds(_lasts_for)
+	var told := LOOK.report_told / maxf(_pace(), LOOK.report_again if _seen_before() else 1.0)
+	return way + maxf(LOOK.report_soonest, _seconds(_lasts_for) - told)
+
+
+## How much faster all goes round the catch of whoever stayed; 1 when nobody did, or when our HQ falls for good.
+func _pace() -> float:
+	if _late <= 0.0 or hq_gone(_result):
+		return 1.0
+	return LOOK.person_pace.y if _seen_before() else LOOK.person_pace.x
+
+
+## The same for the camera and the offers: never so fast that it is a cut.
+func _way_pace() -> float:
+	return minf(_pace(), LOOK.person_pace.x)
+
+
+## So long the catch itself takes: they still burn it, then their light breaks up.
+static func _catch() -> float:
+	return LOOK.person_goes + LOOK.person_burns
+
+
+## How long it takes until the ending's own clock stands at `age`.
+func _seconds(age: float) -> float:
+	return minf(age, _catch()) + maxf(0.0, age - _catch()) / _pace()
+
+
+## Whether the player has had their report before: then it is told faster.
+func _seen_before() -> bool:
+	return int(view.model.data.get("raid", 1)) > 1
 
 
 ## Sets what is told with `result`; returns how long it takes until the report.
@@ -329,7 +367,7 @@ func _end(frame: Dictionary, jump: bool) -> void:
 
 ## MotionSkip: true while it is shown how it ended.
 func motion_running() -> bool:
-	return view != null and (view.phase == ENDING and _age != INF or view.leaving())
+	return view != null and (_age != INF and (view.phase == ENDING or view.phase == REPORT and not _told) or view.leaving())
 
 
 ## MotionSkip: all of it has happened, and their report lies there.
@@ -339,7 +377,9 @@ func complete_motion() -> void:
 	elif motion_running():
 		_age = INF
 		_show()
+		_mark()
 		view.tell_now()
+		view.report.complete_motion()
 
 
 func _input(event: InputEvent) -> void:
@@ -351,8 +391,10 @@ func advance(delta: float) -> void:
 	if view.phase in [DOOR, ENDING] and comes_late(view._frame["result"]):  # they find their places on the way down
 		view.sink_before(_run_up(), LOOK.late_open)
 	_tell_fallen(delta)
-	if view.phase == ENDING and _age != INF:
-		_age += delta
+	if _age != INF and view.phase in [ENDING, REPORT]:
+		_age += delta * (_pace() if _age >= _catch() else 1.0)
+		if view.phase == REPORT and _age >= _lasts_for:
+			_age = INF
 		_show()
 	if view.stage.near() > 0.5 and houses.has(_target):
 		(houses[_target] as RaidBoardHouse).shine_on(view.stage.figures)
@@ -562,7 +604,8 @@ func _on_screen(house: RaidBoardHouse) -> Rect2:
 func _report(jump: bool) -> void:
 	if not takes(REPORT):
 		return
-	_age = INF
+	if jump or hq_gone(_result):
+		_age = INF
 	_show()
 	_mark()
 	_told = jump or Settings.reduce_motion or hq_gone(_result)
@@ -573,7 +616,8 @@ func _report(jump: bool) -> void:
 		return
 	var r := view.report
 	var names: Array = (view.model.data["targets"] as Array).map(func(g: Dictionary) -> String: return g["name"])
-	r.again = int(view.model.data.get("raid", 1)) > 1
+	r.again = _seen_before()
+	r.pace = _pace()
 	r.house = _on_screen(houses[_target])
 	r.lit = r.house.get_center()
 	r.sheets_from = view.fuse.position + Vector2(view.fuse.size.x * 0.5, BAR_FOOT)
@@ -626,7 +670,19 @@ func _deal(jump: bool) -> void:
 	_chosen = -1
 	for q: Dictionary in view.model.book.all("works"):
 		spoils.names[String(q["id"])] = String(q["name"]).to_upper()
+	spoils.clear_of = _covered
+	spoils.pace = _way_pace()  # they are new to the player every time
 	spoils.open(view._frame["keep"], _place_of, jump, int(view.model.data.get("raid", 1)) > 2)
+
+
+## The picture without its edge, then what lies in it: the bar, NEXT, the signs of the sites and whoever stands over one.
+func _covered() -> Array[Rect2]:
+	var out: Array[Rect2] = [Rect2(Vector2.ZERO, view.size).grow(-BAR_FOOT * size_k()), Rect2(view.fuse.position, view.fuse.size).grow(BAR_FOOT), Rect2(view.go.position, view.go.size)]
+	for i in (view.model.data["sites"] as Array).size():
+		var r := view.marks.ring_r(i)
+		var here := RaidBoardModel.who_at(view._frame, i) != ""
+		out.append(Rect2(view.marks.site_pixel(i), Vector2.ZERO).grow(r).grow_individual(0.0, r * LOOK.keep_person.y if here else 0.0, r * LOOK.keep_person.x if here else 0.0, 0.0))
+	return out
 
 
 func _place_of(kind: String, id: int) -> Vector2:
@@ -652,7 +708,7 @@ func _point(i: int) -> void:
 		return
 	var q := view.model.book.of("works", String(spoils.plays[i]["kind"]))
 	var half := Vector2.ONE * LOOK.keep_px
-	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), String(q.get("name", "")), String(q.get("says", "")), true)
 
 
 func _go_on() -> void:

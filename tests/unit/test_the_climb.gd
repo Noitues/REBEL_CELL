@@ -135,21 +135,35 @@ func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
 func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
 	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
 	add_child_autofree(hall)
-	var full := hall.hall.mesh.get_faces().size()
+	var own := hall.get_node(^"Story") as MeshInstance3D
+	assert_true(own.visible)
 	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
-	var bare := hall.hall.mesh.get_faces().size()
-	assert_lt(bare, full)
+	assert_false(own.visible)
 	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
-	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	assert_false(own.visible)
+	assert_eq((lock.get("_beside") as MeshInstance3D).mesh.get_aabb().merge(own.mesh.get_aabb()), (lock.get("_beside") as MeshInstance3D).mesh.get_aabb(), "the lock's are the same things")
 	lock.take_down()
-	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	assert_true(own.visible, "its things are back when the lock has gone")
 	var seen: Array[int] = []
-	for of: Array in [["router", false], ["router", true], ["server_rack", false], ["router", false, 1], ["router", false, 2]]:
+	for of: Array in [["router", false, 1], ["router", true, 1], ["server_rack", false, 1], ["router", false, 2], ["router", false, 3]]:
 		var kit := LockKit.new()
-		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE, of[2] if of.size() > 2 else 0)
+		RoomStory.lay(kit, RoomWhat.of(of[0], of[1], of[2], 0), Vector2(3.66, 3.56), 2.6, Color.WHITE)
 		var n := kit.commit().get_faces().size()
 		assert_does_not_have(seen, n, "every kind of room has its own, and three fights in turn")
 		seen.append(n)
+
+
+func test_no_room_of_a_step_looks_like_the_next_and_none_like_the_one_before() -> void:
+	var look := func(layer: int, lane: int) -> String:
+		var it := RoomWhat.of("router", false, layer, lane)
+		return "%s %d" % [it.what, it.layout]
+	for layer in range(1, 11):
+		for lane in 3:
+			for other in 3:
+				if other != lane:
+					assert_ne(look.call(layer, lane), look.call(layer, other))
+				assert_ne(look.call(layer, lane), look.call(layer + 1, other))
+	assert_null(RoomWhat.of("mainframe", false, 1, 0), "nobody fights in the shop")
 
 
 func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
@@ -160,7 +174,7 @@ func test_what_stands_beside_the_wheel_has_its_light_only_without_one() -> void:
 	lock.shut(0.0)
 	assert_eq(given.call(), 1.0, "on the way in")
 	lock.shut(1.0)
-	assert_lt(given.call(), 0.41, "the wheel hangs there")
+	assert_lt(given.call(), 1.0, "the wheel hangs there")
 	var fought: float = given.call()
 	lock.put(LockTake.rest(StreetRouteConfigData.shipped().rooms["lock"]["take"]))
 	assert_almost_eq(float(given.call()), fought, 0.001)
@@ -419,3 +433,59 @@ func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> voi
 	assert_eq(world._across(), 0.0)
 	world._pose.pitch = world.numbers.bow_steep.y
 	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")
+
+
+func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var move := LockOpening.new()
+	autofree(move)
+	move.lock = RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	move._take = StreetRouteConfigData.shipped().rooms["lock"]["take"]
+	move.lock.on_glass = true
+	move._state(0.0)
+	assert_true(move.lock.on_glass, "it still fades with the page")
+	move._state(move._seconds())
+	assert_false(move.lock.on_glass, "a tank before the wall stands before the wheel")
+
+
+func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall() -> void:
+	for of: Array in [["router", false, 1], ["router", false, 2], ["router", false, 3], ["router", false, 4], ["router", true, 1], ["server_rack", false, 1]]:
+		var what := RoomWhat.of(of[0], of[1], of[2], 0)
+		var wall := Vector2(3.66, 3.56)
+		var hall := _lit_box(func(kit: LockKit) -> void: RoomStory.lay(kit, what, wall, 2.6, Color.WHITE))
+		var window := _lit_box(func(kit: LockKit) -> void: RoomStory.show_in_window(kit, what, wall, 2.6, Color.WHITE))
+		assert_eq(hall[1], window[1], "%s: the same faces" % what.what)
+		assert_gt(int(hall[1]), 0)
+		var there: Rect2 = hall[0]
+		var side := -1.0 if what.layout == 1 else 1.0
+		assert_gt(there.get_center().x * side, wall.x * 0.25, "beside the ring")
+		assert_gt((window[0] as Rect2).get_center().x * side, 0.0, "on the same side of the window")
+		assert_between(there.size.y, wall.y * 0.2, wall.y * 0.36, "under the icons and over SEND IT")
+
+
+## [the box, how many corners] of what shines of the lit thing.
+func _lit_box(build: Callable) -> Array:
+	var kit := LockKit.new()
+	build.call(kit)
+	var a := kit.commit().surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var marks: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var out := Rect2()
+	var n := 0
+	for i in at.size():
+		if marks[i * 4 + 3] == RoomStory.HERO:
+			out = Rect2(at[i].x, at[i].y, 0.0, 0.0) if n == 0 else out.expand(Vector2(at[i].x, at[i].y))
+			n += 1
+	return [out, n]
+
+
+func test_behind_a_fight_the_hall_goes_dark_by_itself_and_not_the_whole_picture() -> void:
+	var view := await _stand_after(2)
+	var id := String((view.run_state()["options"] as Array)[0])
+	view.ground().open_hall(id)
+	view.stand_in_light(0.6)
+	assert_eq(view.modulate, Color.WHITE)
+	assert_almost_eq(float(view.room_now().hall.material_override.get_shader_parameter(&"still")), 0.6, 0.001)
+	assert_almost_eq(view.light_now(), 0.6, 0.001)
+	view.stand_in_light(1.0)

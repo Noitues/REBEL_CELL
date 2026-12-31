@@ -1,8 +1,8 @@
 class_name RaidBoardSpill
 extends RaidBoardPart
 ## SPILL (docs/storyboards/raid/spill.md), package 7 of the raid board: a roadblock comes down just ahead of a BIKE at full speed. The camera stands
-## over the wet road before the roadblock; the bike comes into the picture, goes down on its side and slides up to the roadblock, where it lies, stuck but
-## whole; those behind it brake. It lies there for as long as it is held. View only; its clock runs from the cue "spill".
+## beside the road; the bike comes into the picture, leans over and runs its front wheel into a post of the stall. The post bends and breaks, the bike
+## falls on its side and the cloth comes down on it (RaidBoardBrokenStall): it lies there, stuck but whole; those behind it brake. It lies for as long as it is held. View only; its clock runs from the cue "spill".
 
 const KIND := "BIKE"
 ## It is seen from so far off (metres), at most.
@@ -17,12 +17,16 @@ const SHINES: Array[Array] = [[0.05, 0.1, 0.8, 0.09, 0], [0.16, -0.1, 1.1, 0.16,
 ## Seconds between two showers of sparks under it.
 const SPARKS_EVERY := 0.07
 const HITS := 0.5
-const CRATES := 7
+const CRATES := 4
+## The camera looks so far (radians) from the side on where it is going.
+const SEEN_FROM := 0.35
 ## Whoever brakes behind it dips so fast again.
 const NODS := 6.0
 const WHEELS := {"spin": 18.0}
 ## Its headlamp is so far before its middle (own heights).
 const LAMP := 0.6
+## Its front wheel, too.
+const WHEEL := 0.62
 
 var _wet: RaidBoardWet
 var skids := RaidBoardTrails.new()
@@ -33,6 +37,9 @@ var _aim := 0.0  # the second it brakes
 var _sparked := 0.0
 var _done: Dictionary = {}
 var _over := false
+var _broken: RaidBoardBrokenStall
+var _stood: MeshInstance3D  # the stall it stands in for, and its mesh
+var _stood_mesh: Mesh
 var _hows: Dictionary = {}  # unit id -> to which side it fell (RaidBoardLaydown.fallen)
 var _lies: Dictionary = {}  # bikes that lie on the road (unit id -> seconds since they get up; less than 0: they do not yet)
 
@@ -67,6 +74,7 @@ func finishes() -> void:
 
 func _end() -> void:
 	_run = {}
+	_unbreak()
 	_done.clear()
 	_over = false
 
@@ -111,10 +119,12 @@ func _plan(frame: Dictionary) -> Dictionary:
 	var near := int(wall["a"]) if front == fronts[0] else int(wall["b"])
 	var corner := view.model.corners[near]  # it comes round this one, up to the roadblock
 	var way := (mid - corner).normalized()
-	var to := mid - way * _high() * _n(&"SPILL_GAP")
-	var q := {"frame": frame, "id": int(best["id"]), "to": to, "way": way, "wall": mid, "comes": clampf((to - corner).dot(way), _lay.far, COMES), "waits": {}}
-	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
-	q["how"] = RaidBoardLaydown.fallen(q["way"], Vector2(-cos(eye), sin(eye)))
+	var stall := (frame.get("stalls", []) as Array).any(func(e: float) -> bool: return int(e) == int(c["street"]))
+	var post := RaidBoardBrokenStall.post()  # of a stall it strikes the post that is next to the camera
+	var to := mid + (way.orthogonal() * post.x + way * (post.z - _n(&"SPILL_SHORT"))) * _high() if stall else mid - way * _high() * _n(&"SPILL_GAP")
+	var q := {"frame": frame, "id": int(best["id"]), "to": to, "way": way, "wall": mid, "stall": stall, "street": int(c["street"]), "comes": clampf((to - corner).dot(way), _lay.far, COMES), "waits": {}}
+	var right := _right(way)
+	q["how"] = RaidBoardLaydown.fallen(way, Vector2(-right.y, right.x))
 	var others: Array[Array] = []
 	for u: Dictionary in frame["units"]:
 		if int(u["hold"]) > 0 and String(u["by"]) == "" and not u["out"] and int(u["corner"]) >= 0 and int(u["id"]) != int(best["id"]) and int(RaidBoardRams.unit_of(view.marks.frame(), int(u["id"])).get("hold", 0)) == 0:
@@ -126,12 +136,57 @@ func _plan(frame: Dictionary) -> Dictionary:
 	return q
 
 
+## It is seen from beside the road, going to the left.
+func behind() -> float:
+	if not String(view.what().get("list", "")).begins_with("SPILL"):
+		return INF
+	var q := _run if not _run.is_empty() else _plan(view.marks.coming())
+	if q.is_empty():
+		return INF
+	var right := _right(q["way"])
+	return wrapf(rad_to_deg(atan2(right.x, right.y)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
+
+
+## To the right in the picture, over the ground.
+static func _right(way: Vector2) -> Vector2:
+	return (-way).rotated(SEEN_FROM)
+
+
+## The stall it breaks stands where the other one did, as long as the camera is there.
+func _break(q: Dictionary) -> void:
+	_stood = view.stage.props.walls.standing.get(int(q["street"]))
+	if not q["stall"] or _stood == null or _stood.mesh == null or _stood.get_child_count() == 0:  # it is not there yet
+		_stood = null
+		return
+	_stood_mesh = _stood.mesh
+	_stood.mesh = null
+	for n in _stood.get_children():
+		(n as Node3D).visible = false
+	_broken = RaidBoardBrokenStall.new(view.look)
+	view.stage.add_to_city(_broken)
+	var way: Vector2 = q["way"]
+	var near := way.orthogonal()
+	_broken.transform = Transform3D(Basis(Vector3(near.x, 0.0, near.y), Vector3.UP, Vector3(way.x, 0.0, way.y)).scaled(Vector3.ONE * _high() * view.look.metre), _world(q["wall"]) + Vector3.UP * RaidBoardFigures.ROAD * view.look.metre)
+
+
+func _unbreak() -> void:
+	if _broken != null:
+		_broken.queue_free()
+		view.stage.lamps.erase(&"broken")
+		if is_instance_valid(_stood):
+			_stood.mesh = _stood_mesh
+			for n in _stood.get_children():
+				(n as Node3D).visible = true
+	_broken = null
+	_stood = null
+
+
 ## "victim": the bike, its slide and the roadblock.
 func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	var q := _run if not _run.is_empty() else _plan(frame)
 	if q.is_empty() or what != "victim":
 		return PackedVector2Array()
-	return PackedVector2Array([q["wall"], q["to"], q["to"] - q["way"] * _lay.far])
+	return PackedVector2Array([q["wall"], q["to"], q["to"] - q["way"] * _high() * _n(&"SPILL_SEEN")])
 
 
 ## Cue {do: "part", what: "spill", aim: seconds until the bike brakes}.
@@ -144,6 +199,7 @@ func cue(q: Dictionary) -> void:
 	_aim = float(q.get("aim", 0.0))
 	if not _run.is_empty():
 		_hows[_run["id"]] = _run["how"]
+		_lay.before_a_wall(not _run["stall"])
 	_sparked = 0.0
 
 
@@ -159,15 +215,18 @@ func met(u: Dictionary) -> float:
 	return _since() - float(_run["waits"][id])
 
 
+## "contact": its wheel is in the post; "settled": the post breaks, and nothing holds it any more.
 func facts() -> Dictionary:
-	return {"contact": -_since(), "settled": -_since()} if not _run.is_empty() else {}
+	return {"contact": _aim + _lay.strikes() - _t, "settled": _aim + _lay.gives() - _t} if not _run.is_empty() else {}
 
 
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "SPILL":
 		return PackedVector2Array()
 	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
-	return PackedVector2Array([at - _run["way"] * _high() * _n(&"SPILL_LOOP"), view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
+	if _run["stall"]:  # round its front wheel, the cloth on it and the post
+		return PackedVector2Array([at, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
+	return PackedVector2Array([at - _run["way"] * _high() * 0.35, view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 
 func shown(_before: Dictionary, frame: Dictionary, jump: bool) -> void:
@@ -224,6 +283,12 @@ func stands(units: Dictionary, _delta: float) -> void:
 
 func advance(delta: float) -> void:
 	skids.visible = view.stage.near() > 0.3
+	if _broken == null and not _run.is_empty() and not _over:
+		_break(_run)
+	if _broken != null:
+		_broken.visible = view.stage.near() > 0.3
+		var by := _world(_run["wall"]) + Vector3(_run["way"].y, 0.0, -_run["way"].x) * _high() * view.look.metre * 0.6
+		view.stage.lamps[&"broken"] = Vector4(by.x, by.z, _n(&"SPILL_WARM_FAR") * view.look.metre, _n(&"SPILL_WARM") * _broken.lit() * smoothstep(0.3, 1.0, view.stage.near()))
 	if _wet != null:
 		_wet.visible = skids.visible
 	for id: int in _lies.keys():
@@ -236,21 +301,30 @@ func advance(delta: float) -> void:
 	_t += delta
 	var t := _t - _aim if not _over else _lay.stops()
 	_draw_skid(minf(t, _lay.stops()))
+	if _broken != null:
+		_broken.show_at(clampf((t - _lay.strikes()) / _lay.holds, 0.0, 1.0), clampf((t - _lay.gives()) / _n(&"SPILL_CLOTH"), 0.0, 1.0))
 	if _over:
 		return
 	var at := _lay.at(t, _run["to"], _run["way"])
 	var along := Vector3(_run["way"].x, 0.0, _run["way"].y)
 	var debris := view.stage.props.debris
+	if view.stage.near() > 0.01 and _once("room"):  # no parked car stands where it slides and lies
+		var road: Array[PackedVector2Array] = [PackedVector2Array([_lay.at(0.0, _run["to"], _run["way"]), _run["wall"]])]
+		view.stage.props.clear_ways(road, _high() * _n(&"SPILL_ROOM"), false)
 	if t >= 0.0 and _once("brakes"):
 		debris.dust(_world(at), RaidBoardMarks.CREEP_DUST * 2.0)
 	if t >= _lay.down() and _once("down"):
 		view.marks.hits.knock(Vector2(0.4, 1.0), _n(&"SPILL_KNOCK"))
 		view.stage.strike(at, _n(&"SPILL_LIGHT"), view.look.lamp, _n(&"STRIKE_FADES"))
-	if t >= _lay.stops() and _once("hits"):  # up against the roadblock
+	var wheel := _world(at) + (along * WHEEL + Vector3.UP * 0.3) * _high() * view.look.metre
+	if t >= _lay.strikes() and _once("hits"):  # its wheel is in the post
 		view.marks.hits.knock(_run["way"], _n(&"SPILL_KNOCK") * 1.4)
-		debris.flash(_world(_run["wall"] - _run["way"] * _high() * 0.3), HITS, view.look.impact)
-		debris.throw(_world(_run["wall"]), CRATES, "RAM", along)
-	if t >= _lay.down() and t < _lay.stops() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
+		debris.flash(wheel, HITS, view.look.impact)
+		debris.sparks(wheel, int(_n(&"SPILL_SPARKS")), -along, 0.6)
+	if t >= _lay.gives() and _once("gives"):  # it breaks
+		debris.throw(wheel, CRATES, "RAM", along)
+		view.stage.figures.hit(_run["id"], wheel, -along, 0.7, false, along)
+	if t >= _lay.brakes and t < _lay.strikes() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
 		_sparked = t
 		debris.sparks(_world(at), int(_n(&"SPILL_SPARKS")), along)
 
@@ -281,14 +355,14 @@ func _draw_slick() -> void:
 				share = WET[i].y - share  # from the middle back
 			pts.append(_world(_lay.at(_lay.stops() * share, _run["to"], _run["way"]) + over * 0.12 * (RaidBoardEffects.luck(k + i * 7) - 0.5)) + Vector3.UP * SKID_HIGH * 0.3)
 		skids.draw("%d slick" % id if i == 0 else "%d slick %d" % [id, i], pts, WET[i].z * high, view.look.asphalt.lerp(view.look.trap_color("FOAM"), 0.22), Vector3.UP)
-	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
-	var down := Vector2(-cos(eye), sin(eye)) * _high()  # what shines in the wet runs to the camera
+	var right := _right(_run["way"])
+	var down := Vector2(-right.y, right.x) * _high()  # what shines in the wet runs to the camera
 	var columns: Array[Dictionary] = []
 	for q in SHINES:
 		var top := _lay.at(_lay.stops() * float(q[0]), _run["to"], _run["way"]) + over * float(q[1]) - down * float(q[2]) * 0.5
 		columns.append({"at": top, "long": float(q[2]) * _high(), "wide": float(q[3]) * _high(), "tone": _neon(int(q[4]))})
 	_dry()
-	_wet = RaidBoardWet.new(view.look, columns, down.normalized(), _high(), view.look.asphalt)
+	_wet = RaidBoardWet.new(view.look, columns, down.normalized(), view.look.asphalt)
 	_wet.position.y = SKID_HIGH * 0.5
 	view.stage.add_to_city(_wet)
 

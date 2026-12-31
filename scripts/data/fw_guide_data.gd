@@ -2,7 +2,7 @@ class_name FwGuideData
 extends FwContentData
 ## GENERATED (tools/import_fw, FWB36). The guided first fight (engine v25, data/guide.json): the enemy, its fixed deck, the forced steps and every
 ## line the screen shows. `steps` rows: {t, do ("play" / "send"), k, i (play only), at, line, pre: [{at, line}]}; `after` rows: {at, line, t?}.
-## The page's own English is kept here as the source; the player sees it through strings.csv (FW_GUIDE_* keys, checked against this).
+## The page's own English is what the player reads.
 ## Lives in content/fourwedge/fw_guide.tres.
 
 const STEP_PLAY: String = "play"

@@ -106,7 +106,7 @@ func _place() -> void:
 		node_ids.append(id)
 		var layer := int(n["layer"])
 		var kind := String(_kinds.get(id, n["type"]))
-		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
+		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "lane": int(n["index"]), "tube": -1, "oval": false}
 		if layer == 1 and not paired:
 			room.merge(_gate())
 		elif layer == _last:
@@ -223,7 +223,7 @@ func overview_state() -> Dictionary:
 
 
 ## The stand before the rooms `ids`: before the gate where H1 (`HqApproach`) comes to rest, so that the run begins in its last picture; else the eye is before the front of the highest one's floor, so that both strands stand left and right.
-func _stand(ids: Array, _least: float) -> WorldPose:
+func _stand(ids: Array, _least: float, _between: Vector2 = Vector2.ZERO, _air: float = 0.0) -> WorldPose:
 	if ids.all(is_gate):
 		return EyePose.seeing(HqPose.gate().world_pose(_world.look.metre))
 	var on := _floors(ids)

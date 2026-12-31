@@ -12,7 +12,7 @@ const TILT := -2.0
 const LIFT := 5.0
 const LIFT_SECONDS := 0.12
 ## The stickers on a page: their box, columns and rows.
-const STICKER := Vector2(88, 50)
+const STICKER := Vector2(88, 70)
 const COLUMNS := 2
 const ROWS := 3
 const ON_PAGE := Rect2(0.06, 0.08, 0.88, 0.86)
@@ -45,6 +45,8 @@ func _init(cards: Array[Dictionary], card_of: Callable) -> void:
 		st.focus_mode = Control.FOCUS_NONE
 		st.position = free.position + cell * Vector2(at % COLUMNS, at / COLUMNS) + (cell - STICKER) * 0.5
 		add_child(st)
+		if st.halo_layer != null:  # so small, its spray would lie over its neighbours
+			st.halo_layer.hide()
 	mouse_entered.connect(_rise.bind(LIFT))
 	mouse_exited.connect(_rise.bind(0.0))
 

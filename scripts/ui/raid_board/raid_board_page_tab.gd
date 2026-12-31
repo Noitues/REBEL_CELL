@@ -21,7 +21,7 @@ var _tween: Tween
 func _init() -> void:
 	name = "PageTab"
 	MotionSkip.register_passive(self)
-	accessibility_name = tr(RaidBoardPage.CAPTION)
+	accessibility_name = String(RaidBoardPage.CAPTION)
 	flat = true
 	custom_minimum_size = SIZE
 	size = SIZE
@@ -38,7 +38,7 @@ func show_count(known: int, of: int, fresh: int, jump: bool) -> void:
 	_known = known
 	_of = of
 	_fresh = fresh
-	visible = of > 0
+	visible = known > 0  # an empty page says nothing
 	queue_redraw()
 	if more and not jump and not Settings.reduce_motion:
 		scale = Vector2.ONE * JUMP

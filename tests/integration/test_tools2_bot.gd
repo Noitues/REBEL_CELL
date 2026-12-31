@@ -20,7 +20,7 @@ const BOSS_MOVES := 900
 const PILOT_GUARD := 3000
 ## Ids the bot never picks on its own (doors, menus, management moves it does on purpose).
 const SKIP_PREFIX: Array[String] = ["menu", "open_", "back", "drop", "lift", "close_menu", "undo", "to_title", "new_campaign", "continue_save",
-	"tab:", "sell:", "bench:", "field:", "doc_", "mend:", "lmerge:", "arm:", "ws:", "shop:", "fwholster:", "skip", "recruit:"]
+	"tab:", "sell:", "bench:", "field:", "doc_", "mend:", "raid_buy:", "raid_back:", "ws:", "shop:", "fwholster:", "skip", "recruit:"]
 
 var game: BGame = null
 var rng := RandomNumberGenerator.new()
@@ -199,17 +199,17 @@ func _manage() -> void:
 		_note("doc_pick")
 	else:
 		gut.p("TOOLS2: the doctrine is off in this campaign (no doc_pick listed)")
-	# a weapon merge in WAR CHEST, behind the MARKET door
+	# a piece for the next raid in WAR CHEST, behind the MARKET door
 	assert_eq(await _act("open_market"), "", "WAR CHEST opens")
 	var table := game.overlay as HqTable
-	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.ARMORY], "at its ARMORY")
+	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.leaves_of(table.gs).size() - 1], "at its ARMORY")
 	listing = _listing()
 	assert_eq(String(listing["screen"]), "hq")
-	var merge: String = _first(listing, "lmerge:")
-	assert_ne(merge, "", "it lists a locker merge")
-	if merge != "":
-		assert_eq(await _act(merge), "", "the merge runs")
-		_note("lmerge")
+	var piece: String = _first(listing, RaidBBag.BUY + ":")
+	assert_ne(piece, "", "it lists a piece for the next raid")
+	if piece != "":
+		assert_eq(await _act(piece), "", "it is bought")
+		_note(RaidBBag.BUY)
 	assert_eq(await _act("back"), "")
 	# a sell
 	listing = _listing()
@@ -351,6 +351,6 @@ func test_the_management_moves_are_listed_and_run() -> void:
 	assert_eq(await _act("new_campaign", {"seed": SEED}), "")
 	assert_true(await _play_until(func(l: Dictionary) -> bool: return String(l.get("screen", "")) == "map", 60, counters), "the start pick reached the map")
 	await _manage()
-	for must in ["bench", "field", "lmerge", "sell"]:
+	for must in ["bench", "field", RaidBBag.BUY, "sell"]:
 		assert_gt(int(kinds.get(must, 0)), 0, "ran %s" % must)
 	gut.p("TOOLS2 management: %s" % str(kinds))

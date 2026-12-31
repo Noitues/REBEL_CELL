@@ -15,10 +15,9 @@ extends TerminalWindow
 ## a map in as many columns as `set_strip_width` allows, in fewer words (STRIP_ROWS).
 ##
 ## H24 K1: at big text (FOLD_SCALE and up) the strip folds to one line, its MAP KEY
-## button: hovering it, pressing it, or the pad's key button (hq_scene) opens the rows
+## button: hovering it, or pressing it opens the rows
 ## over the map, and they fold again when the pointer leaves or on a second press. The
-## map is framed for the folded line (`fit_size`), so it keeps its room. K7: every row's
-## words go through the TranslationServer once (the Labels do not translate them again).
+## map is framed for the folded line (`fit_size`), so it keeps its room.
 ## K5: each icon row names its icon (`icon_id` meta, CityMapOverlay.icon_id).
 
 ## H24 K1: the key was folded or opened.
@@ -30,16 +29,13 @@ signal show_all_changed(on: bool)
 ## ART-5 5d: the Grid's key as the v4 Site markers (`use_site_markers`): each row draws the
 ## map's own marker (SiteMarkerView) and names it in a word or two; pointing at a row tells
 ## what it means in the game, in plain words (SiteMarker.MEANINGS). [key, strip words].
-const MARKER_ROWS := [["next", "next"], ["notyet", "not yet"], ["cleared", "cleared"], ["yours", "yours"], ["core", "HOME SERVER"], # TR
-	["down", "DOWN"], ["taken", "TAKEN"], ["exploit", "exploit"], ["heat", "heat obj."], ["target", "TARGET"]] # TR
+const MARKER_ROWS := [["next", "next"], ["notyet", "not yet"], ["cleared", "cleared"], ["yours", "yours"], ["core", "HOME SERVER"],
+	["down", "DOWN"], ["taken", "TAKEN"], ["exploit", "exploit"], ["heat", "heat obj."], ["target", "TARGET"]]
 ## The line rows of the v4 key: [key, strip words].
-const MARKER_LINE_ROWS := [["locked", "locked link"], ["depowered", "no power"], ["threat", "threat route"]] # TR
+const MARKER_LINE_ROWS := [["locked", "locked link"], ["depowered", "no power"], ["threat", "threat route"]]
 ## The cell that reveals the hidden Sites while pointed at.
-## Its words by device (UiTip.for_input picks the pad's when pad_active).
-const SHOW_ALL := "HOVER: SHOW ALL" # TR
-const SHOW_ALL_PAD := "OPEN KEY: SHOW ALL" # TR
-const SHOW_ALL_TIP := "Point here to show every Site; unselectable regular Sites are hidden to keep the map clear." # TR
-const SHOW_ALL_TIP_PAD := "Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear." # TR
+const SHOW_ALL := "HOVER: SHOW ALL"
+const SHOW_ALL_TIP := "Point here to show every Site; unselectable regular Sites are hidden to keep the map clear."
 ## A marker swatch's scale (of the map's marker) and its cell (x the icon swatch), at text
 ## scale 1.0.
 const MARKER_SWATCH_SCALE := 0.55
@@ -192,11 +188,10 @@ func _build() -> void:
 				fold_button = Button.new()
 				fold_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 				fold_button.name = "KeyToggle"
-				fold_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-				fold_button.text = CityMapOverlay.tr_word("MAP KEY")
+				fold_button.text = "MAP KEY"
 				fold_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				fold_button.add_theme_font_size_override("font_size", fs)
-				UiTip.note(fold_button, UiTip.fold(CityMapOverlay.tr_word("The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too.")))
+				UiTip.note(fold_button, UiTip.fold("The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too."))
 				fold_button.pressed.connect(_on_key_pressed)
 				fold_button.mouse_entered.connect(_on_hover_open)
 				IconMark.attach(fold_button, StatIcon.MORE if not opened else StatIcon.CODEX)
@@ -206,8 +201,7 @@ func _build() -> void:
 			else:
 				var cell := Label.new()
 				cell.name = "StripTitle"
-				cell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-				cell.text = CityMapOverlay.tr_word(head.text)
+				cell.text = String(head.text)
 				cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				cell.add_theme_color_override("font_color", head.get_theme_color("font_color"))
 				cell.add_theme_font_size_override("font_size", fs)
@@ -227,7 +221,6 @@ func _build() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", roundi(ICON_SWATCH_GAP * s))
 		var glyph := Label.new()
-		glyph.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # a mark, not a word
 		glyph.text = r[0]
 		glyph.custom_minimum_size.x = GLYPH_WIDTH * s
 		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -421,8 +414,7 @@ func _fit_columns() -> void:
 
 func _text(text: String, fs: int) -> Label:
 	var l := Label.new()
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # H24 K7: translated here, once
-	l.text = CityMapOverlay.tr_word(text)
+	l.text = String(text)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", fs)
 	if not compact:
@@ -539,10 +531,8 @@ func _build_marker_rows(into: Container, fs: int) -> void:
 		into.add_child(_marker_row("Line_%s" % key, key, swatch, String(r[1]), fs))
 	show_all_cell = Label.new()
 	show_all_cell.name = "ShowAll"
-	show_all_cell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	show_all_cell.text = UiTip.for_input(CityMapOverlay.tr_word(SHOW_ALL), CityMapOverlay.tr_word(SHOW_ALL_PAD))
-	show_all_cell.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	UiTip.note(show_all_cell, UiTip.fold(UiTip.for_input(CityMapOverlay.tr_word(SHOW_ALL_TIP), CityMapOverlay.tr_word(SHOW_ALL_TIP_PAD))))
+	show_all_cell.text = String(SHOW_ALL)
+	UiTip.note(show_all_cell, UiTip.fold(String(SHOW_ALL_TIP)))
 	show_all_cell.mouse_filter = Control.MOUSE_FILTER_STOP
 	show_all_cell.add_theme_font_size_override("font_size", fs)
 	show_all_cell.add_theme_color_override("font_color", PaletteSkins.chrome(Palette.NET_CYAN))
@@ -566,8 +556,7 @@ func _marker_row(row_name: String, key: String, swatch: Control, words: String, 
 	row.name = row_name
 	row.set_meta(&"meaning", key)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # translated here, once
-	UiTip.note(row, UiTip.fold(SiteMarker.meaning(key) if SiteMarker.MEANINGS.has(key) else CityMapOverlay.tr_word("A raid's route toward your HOME SERVER.")))
+	UiTip.note(row, UiTip.fold(SiteMarker.meaning(key) if SiteMarker.MEANINGS.has(key) else "A raid's route toward your HOME SERVER."))
 	row.add_theme_constant_override("separation", roundi(ICON_SWATCH_GAP * Settings.text_scale * 0.5))
 	row.add_child(swatch)
 	var l := _text(words, fs)

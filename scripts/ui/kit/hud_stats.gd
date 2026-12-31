@@ -404,7 +404,7 @@ static func ice_value(level: int) -> String:
 ## Tag `i`'s name as drawn and measured: translated (H23 S16; the icon still follows the
 ## name's own key). H24 S4: `tr`, so a bar shown as given still translates its keys.
 func tag_name(i: int) -> String:
-	return tr(String(items[i][0])) if i >= 0 and i < items.size() else ""
+	return String(items[i][0]) if i >= 0 and i < items.size() else ""
 
 
 ## ART-10 4C: the Heat tag's band colour (Palette.heat_color, five bands); AUTO for any other
@@ -465,7 +465,7 @@ func tag_rects() -> Array[Rect2]:
 ## Width of a tag fitted to its words at scale 1.0: the longer of the name and the icon
 ## with its value (H22 #14).
 func _fitted_tag_width(it: Array) -> float:
-	var name_w := HudSkin.mono().get_string_size(tr(String(it[0])).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x + NAME_SLACK
+	var name_w := HudSkin.mono().get_string_size(String(it[0]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x + NAME_SLACK
 	return maxf(PAD + name_w + PAD, _compact_tag_width(it))
 
 

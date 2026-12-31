@@ -21,12 +21,12 @@ const JAM_STAY := 0.6
 const NUDGE := 5.0
 const LOOK := preload("res://content/config/raid_board_look.tres")
 const ORDER := "RAID ORDER"
-const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]] # TR
-const WALL_SAYS := "Nobody walks through it. A truck rams it open." # TR
+const CARDS := [["WALL", "ROADBLOCK"], ["JAM", "JAM"], ["FOAM", "FOAM"], ["ORDERS", "FALSE ORDERS"], ["FIRE", "CAR FIRE"], ["DARK", "BLACKOUT"]]
+const WALL_SAYS := "Nobody walks through it. A truck rams it open."
 ## Under a container and at a JAM it begins when the camera is this far on its way (0 to 1), so no street lies empty.
 const EARLY := 0.7
 ## What can be in hand besides, and what explains it: [kind, name, its place in `extras`, group and entry of the book].
-const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]] # TR
+const EXTRAS := [["DOUBLE", "DOUBLE UP", "double", "upgrades", "DOUBLE"], ["WIRE", "TRIPWIRES", "wire", "upgrades", "WIRES"], ["YARD", "CONTAINER", "yard", "sites", "FREIGHT"], ["REROUTE", "REROUTE", "reroute", "cards", "REWIRE"]]
 const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
@@ -56,6 +56,7 @@ var page: RaidBoardPage
 var page_tab: RaidBoardPageTab
 var tip := RaidBoardTip.new()
 var burn := RaidBurnRow.new()
+var _hand_at := Vector2.ZERO  # where the cards in hand begin
 var extra_cards: Dictionary = {}  # kind -> RaidBoardCard
 var _extra: GridContainer
 var _hud := Control.new()
@@ -151,6 +152,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	join(RaidBoardEndings.new())
 	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
+	join(RaidBoardPress.new())
 	marks.raid_over.connect(_over)
 
 
@@ -881,14 +883,21 @@ func _to_the_end(jump: bool) -> void:
 	var at_once := jump or Settings.reduce_motion
 	var takes := look.report_seconds
 	for p in _parts:
-		if p.ending_seconds(_frame) >= 0.0:
-			takes = p.ending_seconds(_frame)
+		var its := p.ending_seconds(_frame)
+		if its >= 0.0:
+			takes = its
 	_report_in = 0.0 if at_once else takes
 	_ending_due = true
 	if at_once:
 		_end(true)
 	if _report_in <= 0.0:
 		_report(at_once)
+
+
+## The camera is so many times as fast on the way it goes now.
+func hurry(pace: float) -> void:
+	_in_takes /= pace
+	_pan_takes /= pace
 
 
 ## How it ended is shown, once the camera is at the door.
@@ -1082,7 +1091,7 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 		var on := marks.carried
 		_hold("" if jump else _next_in_hand())
 		_carries = on if marks.hands.held != "" else Vector2.INF
-	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NOTHING", "kept": "NEXT"} # TR
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NOTHING", "kept": "NEXT"}
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
 	var before := marks.frame() if not marks.frame().is_empty() and _shown == model else {}
@@ -1091,6 +1100,7 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 	_shown = model
 	var may: Variant = RaidBoardHands.extra(_frame, "cards")
 	burn.show_cards(model.book, may if may is Array else [], jump)
+	_keep_clear()
 	marks.line_waits = 0.0
 	for p in _parts if may_wait else ([] as Array[RaidBoardPart]):
 		var wait := p.waits(before, _frame)
@@ -1108,7 +1118,7 @@ func _next_in_hand() -> String:
 	var stock: Dictionary = _frame["stock"]
 	if it == RaidBoardHands.WALL:
 		return it if int(stock["roadblocks"]) > 0 and not _frame["used_up"]["roadblock"] and not (_frame["open_streets"] as Array).is_empty() else ""
-	return it if int((stock["traps"] as Dictionary).get(it, 0)) > 0 and not _frame["used_up"]["trap"] and not (_frame["slots"] as Array).is_empty() else ""
+	return it if RaidBoardHands.has_trap(_frame, it) and not marks.hands.corners(_frame).is_empty() else ""
 
 
 ## The frame that was held back is on the board now, if one was.
@@ -1118,26 +1128,17 @@ func land() -> void:
 		_lay_down(false)
 
 
-## Roadblocks there are to place. While they walk the MARKET throws one that is not in the stock: a card that is lit never says 0.
-func _roadblocks() -> int:
-	var n := int(_frame["stock"]["roadblocks"])
-	return maxi(n, 1) if _frame["phase"] == "run" and not _frame["used_up"]["roadblock"] else n
-
-
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
-	var plan: bool = _frame["phase"] == "plan"
-	var used: Dictionary = _frame["used_up"]
 	for kind: String in cards:
-		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
-		card.set_count(_roadblocks() if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
-		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
+		card.set_count(RaidBoardHands.count(_frame, kind), jump)
+		card.disabled = not RaidBoardHands.may_take(_frame, kind)
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
-		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0) and (c == fuse or not _frame["phase"] in ["keep", "kept"])  # there: only what may stay
+		c.visible = not _frame.has("offer") and (c != page_tab or _known.size() > 0) and (c == fuse or not _frame["phase"] in ["keep", "kept"])  # there: only what may stay
 	if _frame.has("built"):
 		var b: Dictionary = _frame["built"]
 		for q: Array in b["all"]:
@@ -1204,7 +1205,7 @@ func _build_hud() -> void:
 	_paper.custom_minimum_size = Vector2(PAPER_W, 0)
 	_paper.position = Vector2(EDGE, EDGE)
 	if String(model.data["start"]) != "":
-		_paper.add_row("FROM", model.data["start"]) # TR
+		_paper.add_row("FROM", model.data["start"])
 	stamps.clear()
 	var targets: Array = model.data["targets"]
 	if targets.size() > 1:  # then the order says all of them, and what became of each so far
@@ -1235,6 +1236,7 @@ func _build_hud() -> void:
 		_explain(card, String(c[1]), String((model.data.get("trap_words", {}) as Dictionary).get(c[0], WALL_SAYS if c[0] == "WALL" else "")))
 		hand.add_child(card)
 	hand.position = Vector2(size.x - EDGE - RaidBoardCard.SIZE.x * 2 - HAND_GAP, EDGE)
+	_hand_at = hand.position
 	_hud.add_child(hand)
 	page_tab = RaidBoardPageTab.new()
 	page_tab.position = hand.position + Vector2(0, (RaidBoardCard.SIZE.y + HAND_GAP) * 3 + HAND_GAP)
@@ -1265,22 +1267,30 @@ func _build_hud() -> void:
 	crew.position = Vector2(EDGE, size.y - EDGE - crew.covers().y)
 	_hud.add_child(crew)
 	go = null
-	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(hand.position, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
+	_keep_clear()
+
+
+## What of the screen the panels take: nothing of the map is set down under them. The cards to burn count while there are any.
+func _keep_clear() -> void:
+	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
+	if wide > 0.0:
+		marks.keep_clear.append(Rect2((size.x - wide) * 0.5, size.y - RaidBurnRow.OUT.z, wide, RaidBurnRow.OUT.z))
 
 
 func _place_go() -> void:
 	go.position = Vector2(size.x - EDGE - maxf(RaidBoardCard.SIZE.x + HAND_GAP * 0.5 + go.size.x * 0.5, go.size.x), size.y - EDGE * 1.5 - go.size.y)
 
 
-## The big sticker's word: a sticker is printed once, so another word is another sticker.
+## The big sticker's word, always in our pink (red is theirs): a sticker is printed once, so another word is another sticker.
 func _say_go(word: String) -> void:
 	if go != null and go.text == word:
 		return
 	var light := go.modulate.a if go != null and _go_dim else 1.0
 	if go != null:
 		go.queue_free()
-	go = RaidSticker.new(word, UiTheme.DISPLAY)
+	go = RaidSticker.new(word, UiTheme.DISPLAY, RaidSticker.PINK)
 	go.modulate.a = light
 	go.name = "Go"
 	go.pressed.connect(func() -> void:
@@ -1330,7 +1340,7 @@ func _tell(on: Control, title: String, words: String) -> void:
 		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
 			at.position.x = crew.position.x
 			at.size.x = crew.covers().x
-		tip.tell(at, tr(title), tr(words))
+		tip.tell(at, String(title), String(words))
 
 
 ## With nothing in hand: whoever stands under the pointer, or the site a person could go to.
@@ -1339,16 +1349,16 @@ func _tell_map(p: Vector2) -> void:
 	var u := marks.unit_at(p) if marks.hands.held == "" else {}
 	if not u.is_empty():
 		var q := model.book.of("units", String(u["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), unit_words(u), true)
+		tip.tell(on, String(q.get("name", "")), unit_words(u), true)
 		return
 	if marks.pointed["what"] == "site":
 		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
 		var q := model.book.of("sites", String(site["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		tip.tell(on, String(q.get("name", "")), String(q.get("says", "")), true)
 		return
 	if marks.pointed["what"] == "play":
 		var q := model.book.of("works", String(_frame["keep"][int(marks.pointed["id"])]["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		tip.tell(on, String(q.get("name", "")), String(q.get("says", "")), true)
 		return
 	tip.drop()
 
@@ -1360,11 +1370,11 @@ func unit_words(u: Dictionary) -> String:
 	if stage.near() < 0.5 and (here.size() > 1 or int(here.get(u["kind"], 0)) > 1):
 		var each := PackedStringArray()
 		for kind: String in here:
-			each.append("%dx %s" % [here[kind], tr(String(model.book.of("units", kind).get("name", "")))])
+			each.append("%dx %s" % [here[kind], String(model.book.of("units", kind).get("name", ""))])
 		lines.append(", ".join(each))
 	if marks.turned_round(u):
 		lines.append("Walks the wrong way.")
-	lines.append(tr(String(model.book.of("units", String(u["kind"])).get("says", ""))))
+	lines.append(String(model.book.of("units", String(u["kind"])).get("says", "")))
 	return "\n".join(lines)
 
 
@@ -1422,6 +1432,7 @@ func parts() -> Array[RaidBoardPart]:
 
 ## The pointer is on screen pixel `p`, with what is in hand: a yellow circle where a click does something, a red slash where it may not go.
 func carry(p: Vector2) -> void:
+	marks.pointer = p
 	marks.carried = p if marks.hands.held != "" else Vector2.INF
 	marks.point_at(marks.hands.aim(p))
 	_tell_map(p)

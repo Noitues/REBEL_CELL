@@ -255,7 +255,7 @@ func _draw_labels() -> void:
 		var least: float = float(cfg.zr_e_kit_c_plates["screen_px"]) / maxf(_zoom, 0.01) if cfg != null else 0.0
 		var px: int = int(maxf(float(l["px"]), least * (1.0 if String(l["style"]) == "plate" else 0.8)))
 		var a: float = float(l["alpha"])
-		var text: String = tr(String(l["text"]))
+		var text: String = String(l["text"])
 		var at: Vector2 = l["at"]
 		var sz: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, px)
 		var asc: float = font.get_ascent(px)

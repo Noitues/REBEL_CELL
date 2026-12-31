@@ -18,6 +18,9 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 ## From so many degrees down (and wholly from the second) they go down however it looks: from over the roofs they would hide the street.
 @export var bow_steep: Vector2 = Vector2(10.0, 20.0)
 @export var fronts: Vector2 = Vector2(1000, 260)
+## How much light the city behind a street loses while the whole run is looked at, so that our street stands out (`World.step_back`); its windows stay lit.
+## Counted in light: 0.58 less of it looks not quite a third darker.
+@export_range(0.0, 0.8) var steps_back: float = 0.58
 @export var low: Vector2 = Vector2(1300, 380)
 ## The wet ground of the street: it comes when `low` has made the city's roads there as dark as it is.
 @export var wet: Vector2 = Vector2(560, 300)

@@ -26,7 +26,7 @@ const ARROW_SIZE := Vector2(44, 26)
 var look: NotebookLook = NotebookLook.shared()
 ## The page's title (written at its top centre).
 var title: String = ""
-## The stickers: [{"k": content key, "up": upgrade, "d": BCardData, "count": copies}] in the order shown.
+## The stickers: [{"k": content key, "up": upgrade, "d": BCardData or FwCardData, "count": copies}] in the order shown.
 var entries: Array[Dictionary] = []
 var page: int = 0
 ## PHB3: one page of an open spread (the book's own paper under it): no paper, shadow or rules of its own, one column, five rows; the
@@ -153,7 +153,7 @@ func _build() -> void:
 		var rules := Label.new()
 		rules.name = "Rules_%s" % String(e["k"])
 		rules.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rules.text = card_text(e["d"] as BCardData, int(e["up"]))
+		rules.text = card_text(e["d"], int(e["up"]))
 		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules.position = at + Vector2(tx, 0.0)
 		rules.size = Vector2(maxf(0.0, cell.x - tx), look.sheet_sticker_box.y)
@@ -165,7 +165,7 @@ func _build() -> void:
 			var x := Label.new()
 			x.name = "Count_%s" % String(e["k"])
 			x.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			x.text = tr("x%d") % int(e["count"])
+			x.text = "x%d" % int(e["count"])
 			x.position = at + Vector2(look.sheet_sticker_box.x - 26.0, look.sheet_sticker_box.y - 22.0)
 			x.add_theme_font_override("font", Palette.hand())
 			x.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
@@ -173,7 +173,7 @@ func _build() -> void:
 			_body.add_child(x)
 		i += 1
 	if show_back:
-		_back = DogEarTab.new(tr("Back"), false)
+		_back = DogEarTab.new("Back", false)
 		_back.name = "Back"
 		_back.position = Vector2.ZERO
 		_back.pressed.connect(func() -> void: back_pressed.emit())
@@ -198,7 +198,7 @@ func _build() -> void:
 		_count_label = Label.new()
 		_count_label.name = "PageCount"
 		_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_count_label.text = tr("%d / %d") % [(page / 2 if flat else page) + 1, spreads if flat else page_count()]
+		_count_label.text = "%d / %d" % [(page / 2 if flat else page) + 1, spreads if flat else page_count()]
 		_count_label.position = _next.position + Vector2(-64.0, 0.0)
 		_count_label.add_theme_font_override("font", Palette.hand())
 		_count_label.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
@@ -218,8 +218,14 @@ func cell_origin(i: int) -> Vector2:
 	return Vector2(MARGIN_X + float(i % cols) * c.x, HEAD_H + float(i / cols) * c.y)
 
 
+## The entries of `op`'s deck, the one the fights are played with.
+static func of_deck(gs: BCampaignSession, op: BOperativeState) -> Array[Dictionary]:
+	var fw := FwContent.shared().cards if gs.c.fw_goods else {}
+	return group(FwStreetAdapter.shown_deck(gs.c, op), func(k: String) -> Resource: return fw[k] if gs.c.fw_goods else gs.K.card(k))
+
+
 ## Groups `cards` ([{"k", "up"}], one per copy) into sheet entries: one per (key, upgrade) with its copy count, ordered by key
-## then upgrade (deterministic). `lookup` maps a key to its BCardData; a key it cannot find is left out.
+## then upgrade (deterministic). `lookup` maps a key to its BCardData or FwCardData; a key it cannot find is left out.
 static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 	var counts: Dictionary = {}
 	for c in cards:
@@ -230,15 +236,17 @@ static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in ids:
 		var parts: PackedStringArray = String(id).split("|")
-		var d: BCardData = lookup.call(parts[0]) as BCardData
+		var d: Resource = lookup.call(parts[0])
 		if d != null:
 			out.append({"k": parts[0], "up": int(parts[1]), "d": d, "count": int(counts[id])})
 	return out
 
 
 ## A sticker's full rules text at upgrade `up` (the words the page is for).
-static func card_text(d: BCardData, up: int) -> String:
-	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+static func card_text(d: Resource, up: int) -> String:
+	if d is FwCardData:
+		return FwCardWords.of(d as FwCardData)
+	return BCardText.of(d as BCardData, up)
 
 
 func _draw_arrow() -> void:
@@ -269,7 +277,7 @@ func _draw() -> void:
 	draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.pen)
 	NotebookInk.underline(self, at.x, at.x + w, at.y + 6.0, look.pen, 1.6, title.hash(), look)
 	if entries.is_empty():
-		var none: String = tr("Nothing here.")
+		var none: String = "Nothing here."
 		draw_string(font, Vector2(size.x * 0.5 - font.get_string_size(none, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.5),
 			none, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look.pen, 0.6))
 

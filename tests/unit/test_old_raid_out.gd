@@ -75,8 +75,8 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 	for out: bool in [false, true]:
 		var gs := _campaign(out)
 		var first: BOperativeState = gs.c.cand[0]
-		var trait_word: String = TextDb.t(gs.RK.traits[first.traits[0]], "display_name").to_upper()
-		var weapon_word: String = TextDb.t(gs.RK.weapons[first.starters[0]], "display_name").to_upper()
+		var trait_word: String = ContentText.t(gs.RK.traits[first.traits[0]], "display_name").to_upper()
+		var weapon_word: String = ContentText.t(gs.RK.weapons[first.starters[0]], "display_name").to_upper()
 		var start: BStartPairs = add_child_autofree(BStartPairs.new().setup(gs))
 		assert_eq(_words(start).contains(trait_word), not out, "START: " + trait_word)
 		assert_eq(_words(start).contains(weapon_word), not out, "START: " + weapon_word)
@@ -85,6 +85,10 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		book.setup(gs)
 		for old: String in ["WEAPONS", "TRAITS"]:  # with the old raid they stand there only where the wheel leaves room
 			assert_false(out and _words(book).contains(old), "ROSTER, the crew: " + old)
+		assert_eq(book.find_children("Job_*", "", true, false).size() == gs.c.crew.size() * 2, out, "ROSTER, both jobs of everybody in their place")
+		var verbs := book.find_children("Verbs_*", "Control", true, false)
+		book.call("_point_at", gs.c.crew[-1].id)
+		assert_eq(verbs.filter(func(v: Control) -> bool: return v.visible).size(), 1, "BENCH and SELL only on the one under the pointer")
 		book.open_op(gs.c.crew[0].id)
 		assert_eq(book.find_children("Tag", "", true, false).size() > 0, not out, "ROSTER, their traits")
 		assert_eq(_words(book).contains("WEAPONS"), not out, "ROSTER, their weapons")
@@ -100,6 +104,7 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		assert_eq(silent.size(), 0 if out else 2, "ARCHIVE, talents")
 		archive.show_section(BDossierScreen.SEC_CELL)
 		assert_eq(_words(archive).contains("ARMORY"), not out)
+		BView.free_buried()  # the pages turned away: in the game BGame does it
 
 
 func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
@@ -107,3 +112,40 @@ func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
 	for cls: BClassData in TakeoverContent.shared().classes.values():
 		for trap in rules.class_of(cls.proto_id).brings:
 			assert_string_contains(cls.raid_role_text, String(rules.trap_titles[trap]).trim_suffix("S"))
+
+
+func test_somebody_new_shows_both_jobs_and_which_one_nobody_does() -> void:
+	for out: bool in [false, true]:
+		var gs := _crewed(out)
+		for cls: String in [gs.c.crew[0].cls, "SAPPER"]:  # one like ours, one of a kind we do not have
+			gs.c.nr = [{"kind": "op", "id": cls, "price": 12, "roll": gs.roll_set(PackedStringArray([cls]))[0]}]
+			var page: BNetrunRewardView = add_child_autofree(BNetrunRewardView.new())
+			page.refresh(gs)
+			assert_eq(page.find_children("Job_*", "", true, false).size(), 2 if out else 0)
+			var raid := page.find_child("Job_RAID", true, false) as JobPrint
+			if out:
+				assert_eq(raid.nobody_of(gs), cls == "SAPPER", "%s in a raid" % cls)
+			if cls == "SAPPER":
+				assert_eq(page.find_child("Lack", true, false) != null, out, "the note is there where it is so")
+	BView.free_buried()
+
+
+func test_the_archive_shows_what_a_class_does_and_an_empty_frame_for_one_not_met() -> void:
+	var gs := _crewed(true)
+	var ours := gs.c.crew[0].cls
+	gs.archive.mark(BArchiveLog.K_OPERATIVES, ours, BArchiveLog.OWNED)
+	var page: BDossierScreen = add_child_autofree(BDossierScreen.new())
+	page.embedded = true
+	page.setup(gs)
+	page.show_section(BDossierScreen.SEC_FILES)
+	page.show_kind(BDossierScreen.KIND_OPERATIVES)
+	var classes := page.rows(BDossierScreen.KIND_OPERATIVES)
+	for i in classes.size():
+		var id := String(classes[i]["id"])
+		var cell := page.find_child("Entry_%d" % i, true, false)
+		assert_not_null(cell, id + " is on the open pages")
+		var met := page.status_of(BDossierScreen.KIND_OPERATIVES, id) != BArchiveLog.UNKNOWN
+		var fights := cell.find_children("*", "JobPrint", true, false).filter(func(j: JobPrint) -> bool: return j.job == JobPrint.FIGHT)
+		assert_eq(fights.size(), JobPrint.fights_of(id).size() if met else 0, id)
+		assert_eq(cell.find_child("Unknown", true, false) == null, met, id)
+	assert_true(JobPrint.fights_of(ours).has(JobPrint.fight_of(gs, gs.c.crew[0])), "ours is one of them")

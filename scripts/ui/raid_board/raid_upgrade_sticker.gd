@@ -41,7 +41,7 @@ func _init(look: RaidBoardLookData, book: RaidBoardBook, p_id: String, p_rank: i
 	_words = book.card_words(id, rank) if big else ""
 	_words = _words.left(1).to_upper() + _words.substr(1)
 	name = "Upgrade_" + id
-	accessibility_name = tr(String(_entry.get("name", id)))
+	accessibility_name = String(_entry.get("name", id))
 	flat = true
 	custom_minimum_size = BIG if big else SMALL
 	for key in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
@@ -87,16 +87,16 @@ func _draw() -> void:
 	if String(_entry.get("cls", "")) != "":
 		var at := Vector2(art.end.x - CLASS_R - 5.0, art.end.y)
 		draw_circle(at, CLASS_R + 3.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		draw_circle(at, CLASS_R, Palette.VINYL_INK, true, -1.0, true)
-		RaidBoardGlyphs.solid(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.class_accent(_look.beacon_hue.get(StringName(_entry["cls"]), &"")))
+		draw_circle(at, CLASS_R, tone, true, -1.0, true)
+		RaidBoardGlyphs.solid(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.VINYL_INK)
 	var font := Palette.display()
 	var room := size.x - PAD * 2.0
 	var px := UiTheme.font_px(UiTheme.TITLE)
-	var word := tr(String(_entry.get("name", id)))
+	var word := String(_entry.get("name", id))
 	while px > UiTheme.CAPTION and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
 	draw_string(font, box.position + Vector2(PAD, NAME_AT), word, HORIZONTAL_ALIGNMENT_LEFT, room, px, Palette.TEXT_HI)
-	draw_multiline_string(Palette.body_medium(), box.position + Vector2(PAD, WORDS_AT), tr(_words), HORIZONTAL_ALIGNMENT_LEFT, room, UiTheme.font_px(WORDS_PX), -1, Palette.TEXT_MID)
+	draw_multiline_string(Palette.body_medium(), box.position + Vector2(PAD, WORDS_AT), String(_words), HORIZONTAL_ALIGNMENT_LEFT, room, UiTheme.font_px(WORDS_PX), -1, Palette.TEXT_MID)
 	_dots(box.position + Vector2(size.x * 0.5, ART_HIGH), 1.0, tone, Palette.STICKER_DIE_CUT)
 
 
@@ -105,7 +105,7 @@ func _dots(mid: Vector2, grow: float, tone: Color, fresh: Color) -> void:
 	for i in 3:
 		var p := mid + Vector2((i - 1) * DOT.y * grow, 0)
 		if big:
-			draw_circle(p, DOT.x + 2.5, Palette.VINYL_INK, true, -1.0, true)
+			draw_circle(p, DOT.x + 2.5, tone.darkened(0.55), true, -1.0, true)
 		if i < rank:
 			draw_circle(p, DOT.x * grow, fresh if i >= had else tone, true, -1.0, true)
 		elif big or i < 3:

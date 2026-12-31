@@ -10,4 +10,3 @@
 # python tools/git/merge_drivers.py install). Without the install, git falls back to its normal text merge.
 docs/DECISIONS.md merge=union
 tests/test_manifest.json merge=rc-manifest
-assets/text/strings.csv merge=rc-csvkeys

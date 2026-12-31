@@ -193,19 +193,19 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   ghost's full-tilt speed) or a count (pulses). Each entry's comment in the .tres says
   which (`UiMotionEntryData` lists them too).
 - **One press rule (ANIM-R1, `MotionSkip`).** A press is a key going down (no auto-repeat),
-  mouse button 1-3 going down (never the wheel) or a pad button going down. A press that
+  mouse button 1-3 going down (never the wheel). A press that
   completes a motion is consumed and does nothing else: the SEND IT replay, drops and
   landings, flights and stamps, typing words and subtitles, page entrances and the route
   move all end at once and nothing behind them sees the press. Exceptions (ANIM-R2): in a
-  menu a press that works the menu — a focus move (arrows, D-pad, Tab), an accept (Enter,
-  Space, A) or a click on one of its lines — completes the line's motion and passes on (a
+  menu a press that works the menu — a focus move (arrows, Tab), an accept (Enter,
+  Space) or a click on one of its lines — completes the line's motion and passes on (a
   menu never drops a fast tap: Down then Enter activates the new line); a press that
   completes typing shows every word typing on screen at once (the page's text and the
   subtitle); while the jack covers the screen nothing is a press.
   ANIM-R3: outside menus too a press that works the screen (a focus move, the Settings key,
   accept on the focused button, a click on a button) completes the motion and passes on: the
   raid playout, ambient typing and subtitles consume only presses aimed at them; an open
-  pause menu keeps its presses; a consumed pad press still switches the prompts to the pad.
+  pause menu keeps its presses.
   ANIM-R4: one rule in every helper (`MotionSkip.verdict`: the SEND IT replay, page
   entrances, flights, drops, the route move, typing, subtitles, the raid playout): while a
   pause menu is open the motion plays on and the press is the menu's; a press that works the
@@ -219,7 +219,7 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   ANIM-R5: the raid playout follows `MotionSkip.verdict` too and joins `MotionSkip.GROUP` (its
   step ends with every other running motion): a press that works the screen ends the current
   step and passes on (it used to pass without ending it). **One exception:**
-  a press that drives the playout itself (a focus move, which is how keys and the pad reach
+  a press that drives the playout itself (a focus move, which is how keys reach
   1x / 2x / 4x and Skip, and a press on those buttons) passes without ending the step:
   stepping onto 2x or pressing it speeds the raid up, it never skips the step being watched
   (Skip makes its own jump). ANIM-R6: the exception holds whichever helper sees the press
@@ -475,11 +475,8 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   with the node's own drop (5.3). A refusal shakes the no-entry mark and the item glides
   home; the rules' reason shows as a toast. A drop on nothing glides home.
 - **Drops pick; presses start** (designer ruling 2026-09-27, ANIM-R1): a crew chip dropped
-  on a Site card's JACK IN picks that operative for the run; only pressing JACK IN (click,
-  A) launches it.
-- **Keys and pad**: X / Space picks up the focused item (A on items that only move), the
-  D-pad walks a reticle through every target (the item follows), A drops, B puts it back;
-  the pad prompts follow. The mouse can click an item, then its target.
+  on a Site card's JACK IN picks that operative for the run; only pressing JACK IN launches it.
+- **By click**: the mouse can click an item, then its target.
 - **Purchases by click fly**: a Black Market recruit or boost arcs from its button to
   where it went, which shows as it lands.
 - Reduce effects and headless: no pulses, flights or marks, the end state at once. Values:
@@ -527,8 +524,7 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   flying card is a fresh copy of itself; loot not taken falls within its window; swap chips
   wear a ring pictogram; every event choice shows icons; discards keep off RESPIN / UNDO.
 - **ANIM-R4 screens**: the loot page stays (inert) until the offers not taken have fallen
-  inside its window, then leaves; drawn words are translated once (LOOT / CONTINUE, the loot's
-  graffiti tag and scrawls) and measured as drawn, the tag shrinking to fit its window; a
+  inside its window, then leaves; drawn words are measured as drawn, the tag shrinking to fit its window; a
   focus tip never folds under 20 columns (`FocusTip.FOLD_MIN`, DECISIONS ANIM-R4 C7) and
   goes beside (off the MAINFRAME sign); a flapping BUY keeps off its card's text; a price
   refusal under a narrow tag wraps at its dot; an event's story types within 0.8 s on paper
@@ -548,7 +544,7 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   (`jack_arrival_wait`, `asset_drop_wait`) or the replay's pacing
   (`resolve_sequence`, `resolve_beat`, `resolve_pass`; the raid's step gap is a part since
   ANIM-R6 city: off, the steps follow on at once), or an input time (`dialog_hold_confirm`,
-  the pad / keyboard hold on an abandon dialog's verb, designer ruling 2026-10-05). Switched off they keep
+  the keyboard hold on an abandon dialog's verb, designer ruling 2026-10-05). Switched off they keep
   their time (there is no motion to leave out); every other entry's view asks whether it
   plays (5.1).
 - **Which motions a press completes (ANIM-R6)**: every helper that ends its motion on a press
@@ -561,8 +557,8 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   does (a helper of their own would eat it for a fraction of a second). Left out, each for
   its reason (`test_anim_r6_rules` keeps this list and the code in step): hover and focus
   states that hold while hovered or focused (`buy_button`'s flap, `crew_card`'s tilt,
-  `focus_tip`, `ui_focus`'s pad focus scale), answers to the press itself (`map_legend`'s
-  fold, `pad_prompts`, `ram_bar`'s ticks and refusals, the refused flash of `kit_state` and
+  `focus_tip`), answers to the press itself (`map_legend`'s
+  fold, `ram_bar`'s ticks and refusals, the refused flash of `kit_state` and
   `refusal_mark`), ambient loops with nothing to complete (`neon_city`,
   `wireframe_background`, `zine_stamp`'s breathing, `tutorial_overlay`'s Next pulse, reward A2's
   `acid_halo` breath), a

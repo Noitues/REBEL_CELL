@@ -36,12 +36,17 @@ func _press(host: Control, word: String, move: String, at: Vector2, why: Diction
 	host.add_child(b)
 	buttons[move] = b
 	if cost >= 0:
-		_price(host, cost, at + LOOK.buy_price)
+		_price(host, cost, at + LOOK.buy_price, b.disabled)
 	return b
 
 
-## What it costs, in red pen; every price has a holder of its own, the pen keeps one mark for each.
-func _price(host: Control, cost: int, at: Vector2) -> void:
+## What it costs, in red pen, in grey (`off`) while it cannot be bought; every price has a holder of its own, the pen keeps one mark for each.
+func _price(host: Control, cost: int, at: Vector2, off := false) -> void:
+	if off:
+		var l := NotebookPieces.pen(BCostPen.credit_text(cost), LOOK.price_grey_px, 0.0, NotebookLook.shared().grey_pen)
+		l.position = at - l.size * 0.5
+		host.add_child(l)
+		return
 	var on := Control.new()
 	on.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	on.position = at

@@ -113,7 +113,7 @@ static func draw_die(ci: CanvasItem, r: Rect2, letter: String, lit: bool, shade:
 
 ## The clerk's grease-pencil note (the concept's "ask about the back room").
 static func clerk_note() -> PencilNote:
-	var n := PencilNote.new(TranslationServer.translate("ask about the\nback room"), Palette.PENCIL_PLAN, NOTE_TILT)
+	var n := PencilNote.new("ask about the\nback room", Palette.PENCIL_PLAN, NOTE_TILT)
 	n.name = "ClerkNote"
 	return n
 
@@ -182,7 +182,7 @@ static func bin_button(b: Button) -> void:
 
 ## The holographic LEAVE / THE MAINFRAME sticker (the concept's LEAVE).
 static func leave_sticker() -> HoloSticker:
-	return HoloSticker.new(TranslationServer.translate("LEAVE"), TranslationServer.translate("THE MAINFRAME"), 1.0)
+	return HoloSticker.new("LEAVE", "", 1.0)
 
 
 ## LEAVE's pink chevron (the concept's leave_sticker arrow); pressed it leaves too. No focus of its own.

@@ -66,9 +66,9 @@ func _process(delta: float) -> void:
 	if not _moves:
 		return
 	if _k != _goal:
-		_show(move_toward(_k, _goal, delta / _look.aside_s))
+		_show(move_toward(_k, _goal, delta / (_look.aside_again_s if stage.again else _look.aside_s)))
 	elif _taken != null and _tuck < 1.0:
-		_tuck = minf(1.0, _tuck + delta / _look.tuck_s)
+		_tuck = minf(1.0, _tuck + delta / (_look.tuck_again_s if stage.again else _look.tuck_s))
 		_taken.tuck(_tuck)
 	if _k == _goal and (_taken == null or _tuck >= 1.0):
 		_stop()

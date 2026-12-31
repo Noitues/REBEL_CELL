@@ -113,6 +113,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_gain_sheet.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_s8r_rooms_real_storeys.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
@@ -223,10 +227,6 @@
 		},
 		"res://tests/unit/test_codex_terms.gd": {
 			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_pts1_sticker_word.gd": {
-			"seconds": 0.2,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_us_english.gd": {
@@ -615,6 +615,10 @@
 		},
 		"res://tests/unit/test_fwb11_perks.gd": {
 			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_shop_goods.gd": {
+			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_fwb16_loot.gd": {
@@ -1721,6 +1725,22 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_shelf.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nb_covers_ahead.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_map_ahead.gd": {
+			"seconds": 12.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_export_whole.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_meshes.gd": {
 			"seconds": 9.0,
 			"tier": "fast"
@@ -1797,6 +1817,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_board_press.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_board_view.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1830,6 +1854,10 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_walls.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_foam.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
@@ -1921,6 +1949,14 @@
 			"seconds": 195.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_raid_backfire_leaves.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_burn_row.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1936,6 +1972,14 @@
 		"res://tests/unit/test_raid_left.gd": {
 			"seconds": 55.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_raid_board_bars.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left_off.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
 		},
 		"res://tests/unit/test_picture_quality.gd": {
 			"seconds": 2.0,
@@ -1957,6 +2001,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_blows.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_live.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1974,7 +2022,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_upgrades.gd": {
-			"seconds": 3.0,
+			"seconds": 12.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_old_raid_save.gd": {
@@ -1983,6 +2031,10 @@
 		},
 		"res://tests/unit/test_health_counts.gd": {
 			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_unique_card.gd": {
+			"seconds": 5.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_old_raid_out.gd": {
@@ -2052,6 +2104,18 @@
 		"res://tests/unit/test_raid_by_hand.gd": {
 			"seconds": 300.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_raid_last_hand.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_hand.gd": {
+			"seconds": 75.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_event.gd": {
+			"seconds": 130.0,
+			"tier": "fast"
 		}
 	}
 }

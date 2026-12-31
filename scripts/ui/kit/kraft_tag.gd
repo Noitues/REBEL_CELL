@@ -26,6 +26,18 @@ var tag_seed: int = 0:
 		tag_seed = v
 		_refit()
 
+## A tag that says what a press does (`BTakeTag`): this word stands before the price, stamped `word_px` large, and the pen writes the price a step larger.
+## Too dear, such a tag does not fade: its price is written in grey and struck out in red.
+var word: String = "":
+	set(v):
+		word = v
+		_refit()
+var word_px: int = 0
+var pen_step: int = -1
+const WORD_GAP := 12.0
+const STRIKE_OUT := 7.0
+const STRIKE_THIN := 0.42
+
 ## Where the knot sits in this control (local px), the body (tag frame: knot at the origin, unturned) and the turn.
 var _tie: Vector2 = Vector2.ZERO
 var _body: Rect2 = Rect2()
@@ -104,13 +116,18 @@ func hole_center() -> Vector2:
 func price_rect() -> Rect2:
 	var k := object_scale()
 	var h := look.font().get_height(price_px())
-	var x := _body.position.x + look.hole_room * k + look.pad.x * k
+	var x := _body.position.x + look.hole_room * k + look.pad.x * k + word_room()
 	return Rect2(Vector2(x, _body.get_center().y - h * 0.5), Vector2(price_width(), h))
+
+
+## How much of the tag its word takes with the gap after it (px).
+func word_room() -> float:
+	return Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, word_px).x + WORD_GAP if word != "" else 0.0
 
 
 ## The SOLD stamp's width with its box (px).
 func sold_width() -> float:
-	var w := look.font().get_string_size(tr(look.sold_word), HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x
+	var w := look.font().get_string_size(String(look.sold_word), HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x
 	return w + look.sold_box_px * 4.0
 
 
@@ -132,7 +149,7 @@ func _refit() -> void:
 		return
 	var k := object_scale()
 	var h := look.font().get_height(price_px()) + look.pad.y * 2.0 * k
-	var words := sold_width() if state == State.SOLD else price_width()
+	var words := sold_width() if state == State.SOLD else price_width() + word_room()
 	var w := look.hole_room * k + look.pad.x * 2.0 * k + words
 	var hole_x := look.hole_room * k * 0.5
 	_body = Rect2(Vector2(-hole_x, look.string_len * k), Vector2(w, h))
@@ -161,13 +178,22 @@ func _lay_pen() -> void:
 		return
 	var pr := price_rect()
 	var r: float = maxf(pr.size.y * look.pen_loop_k, pr.size.x * 0.5 + look.pen_loop_pad)
-	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r, GreasePencilMark.Ink.CREDIT)
+	var out: bool = word != "" and state == State.SHORT
+	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r, GreasePencilMark.Ink.GRAY if out else GreasePencilMark.Ink.CREDIT, pen_step)
 	pen.rotation = _turn
+	if out:
+		var by := Vector2(pr.size.x * 0.5 + STRIKE_OUT, pr.size.y * 0.22)
+		var across: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-by.x, by.y), Vector2(0.0, -1.0), Vector2(by.x, -by.y)])]
+		var strike := PencilSet.under(pen)
+		strike.begin()
+		strike.stroke("out", across, GreasePencilMark.Ink.THREAT, PencilSet.AUTO, 0.0, false, 1, false, STRIKE_THIN)
+		strike.end()
+		return
 	pen.modulate.a = look.short_alpha if state == State.SHORT else 1.0
 
 
 func _draw() -> void:
-	var a := look.short_alpha if state == State.SHORT else 1.0
+	var a := look.short_alpha if state == State.SHORT and word == "" else 1.0
 	var k := object_scale()
 	draw_set_transform_matrix(tag_transform())
 	var poly := body_polygon()
@@ -195,6 +221,10 @@ func _draw() -> void:
 		_draw_sold()
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
+	if word != "":
+		var f := Palette.display()
+		draw_string(f, Vector2(_body.position.x + (look.hole_room + look.pad.x) * k, _body.get_center().y + (f.get_ascent(word_px) - f.get_descent(word_px)) * 0.5), word,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, word_px, Color(Palette.KRAFT_INK, look.ink_alpha if state == State.OK else look.short_alpha))
 	# PTC1 RW13: the price is not drawn here: it is circled grease pen (`_lay_pen`)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -229,7 +259,7 @@ func sold_center() -> Vector2:
 func _draw_sold() -> void:
 	var f := look.font()
 	var px := price_px()
-	var word := tr(look.sold_word)
+	var word := String(look.sold_word)
 	var w := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var h := f.get_height(px)
 	draw_set_transform_matrix(tag_transform() * Transform2D(deg_to_rad(look.sold_turn_deg), sold_center()))

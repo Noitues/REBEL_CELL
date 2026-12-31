@@ -8,7 +8,7 @@ display_name = "EXPOSED"
 holder = "seg"
 side = "debuff"
 icon = "EXP"
-text = "Takes +50% damage from your payloads and area damage (rounded up). Stacks = turns left; loses 1 each END TURN."
+text = "Takes +50% damage from your stickers and area damage (rounded up). Stacks = turns left; loses 1 each END TURN."
 ops = {
 "base": [{
 "if": {

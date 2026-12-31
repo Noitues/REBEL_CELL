@@ -70,18 +70,20 @@ static func fight_cover_size() -> Vector2:
 	return Vector2(HandPage.BOARD_SIZE.x, maxf(0.0, minf(HandPage.BOARD_SIZE.y, view_h - page_pos.y) - HandPage.FLIP_HEADER_H))
 
 
-## NB1w: every notebook cover the game shows, painted and cached at its real size while the game loads (the first ROSTER / ARCHIVE /
-## SLAP STACK opening then has no 0.3 - 0.5 s hitch). Returns the motif count.
-static func warm_covers() -> int:
-	var look: NotebookLook = NotebookLook.shared()
-	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
-	n += int((_res(HQ_PATH) as GDScript).call("warm"))
-	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
-	return n
+## NB1w: every notebook cover the game shows, painted on a thread at its real size (the first ROSTER / ARCHIVE / SLAP STACK opening then has no
+## 0.3 - 0.5 s hitch). Not before the title is seen: painted while the game loads they held its first picture up for as long as they took.
+static func warm_covers() -> void:
+	var covers: Array[Array] = [ClosedNotebook.cover_of("ROSTER", NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size)]
+	covers.append_array((_res(HQ_PATH) as GDScript).call("covers"))
+	covers.append(ClosedNotebook.cover_of("SLAP STACK", NotebookCoverArt.STYLE_ROSTER, fight_cover_size()))
+	NbCoversAhead.start(covers)
 
 
 ## PERF4: every screen asked for on the loader thread, once the title shows (their first opening then finds them loaded).
 func _warm_screens() -> void:
+	if not _covered:
+		_covered = true
+		warm_covers()
 	var paths: Array[String] = [HQ_PATH, END_PATH]
 	for p: String in VIEW_PATHS.values():
 		if not paths.has(p):
@@ -104,8 +106,11 @@ var mounts: Dictionary = {}
 ## The three campaigns a player can have, and the file the one on show is saved in: a slot's, or one of its own (tests, jump starts).
 var slots := BSaveSlots.of_player()
 var save_path: String = slots.path_of(1)
+static var _covered := false
 ## Makes and plays back campaigns while the screen goes on.
 var loader := BCampaignLoader.new()
+## Has the old map's model made once nobody waits for anything.
+var map_ahead := MapAhead.new(self)
 ## The campaign that is waited for behind the veil ("": none).
 var _wants := ""
 var _wants_new := false
@@ -128,6 +133,9 @@ var _status: Label = null
 var hud: HudBar = null
 ## What a netrun shows in its place, on every page but the fight, which has its own.
 var card: BRunnerCard = null
+var _card_waits := false
+## Who was sent from the city, on the way down to the card.
+var _goes: RunnerGoesDown = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -158,7 +166,7 @@ const JACK_WAIT_FRAMES := 900
 const BODY_TOP := HudBar.BAND_HEIGHT
 const RAID_SCREENS: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
 ## What a screen is to the panels (PanelLayer.MODES); what is not here is the city.
-const PANEL_MODES := {BCampaignState.SCREEN_NETRUN: &"run", BCampaignState.SCREEN_REWARD: &"run", BCampaignState.SCREEN_SAFE: &"run",
+const PANEL_MODES := {BCampaignState.SCREEN_OPS: &"first", BCampaignState.SCREEN_NETRUN: &"run", BCampaignState.SCREEN_REWARD: &"run", BCampaignState.SCREEN_SAFE: &"run",
 	BCampaignState.SCREEN_EVENT: &"run", BCampaignState.SCREEN_NRWARD: &"run", BCampaignState.SCREEN_FIGHT: &"fight",
 	BCampaignState.SCREEN_BRIEF: &"raid", BCampaignState.SCREEN_RAID: &"raid", BCampaignState.SCREEN_AFTER: &"raid", BCampaignState.SCREEN_END: &"over"}
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
@@ -184,6 +192,7 @@ func _ready() -> void:
 	add_child(bg)
 	loader.made.connect(_on_made)
 	add_child(loader)
+	add_child(map_ahead)
 	stage = BStage.new()
 	add_child(stage)
 	stage.intent.connect(func(m: String) -> void: apply_intent(m))
@@ -202,6 +211,9 @@ func _ready() -> void:
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
+	stage.page_slides.connect(func(k: float) -> void:
+		if view is BRewardScreen:
+			(view as BRewardScreen).lay_in(k))
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
@@ -231,8 +243,6 @@ func _ready() -> void:
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
 	takeover_flag = OS.get_cmdline_user_args().has(TAKEOVER_FLAG)
-	if CityView3D.can_render():
-		warm_covers()  # NB1w: the notebook covers are painted while the game loads, not on the first open
 	var boss1: String = boss1_of_args(OS.get_cmdline_user_args())
 	if boss1 != "":
 		start_boss1(boss1)  # BV1: `godot --path . -- --boss1=<scenario id>` opens straight into that AUTOCLAVE fight
@@ -268,8 +278,8 @@ func _build_top() -> void:
 	_status.name = "Status"
 	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
 	_top.add_child(_status)
-	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
-			[tr("LOG [F4]"), toggle_log]]:
+	for pair in [["SAVE", save_game], ["LOAD", load_game], ["RESTART FIGHT", restart],
+			["LOG [F4]", toggle_log]]:
 		var b := Button.new()
 		b.text = pair[0]
 		GlassPanel.style_chip(b)
@@ -328,11 +338,14 @@ func _look_up(at: Vector2) -> PackedStringArray:
 	var h: Variant = view.get("held") if view != null else null
 	if (h is int and int(h) >= 0) or (h is String and String(h) != ""):
 		return PackedStringArray()  # something is in the hand: this press puts it back
+	var fw: bool = view != null and view.get_meta("mounted", "") == FW_MOUNT
+	if fw and (view.get("controller") as FwFightController).picked >= 0:
+		return PackedStringArray()  # the same there
 	var hov: Control = get_viewport().gui_get_hovered_control()
 	var out: PackedStringArray = ArchiveLookup.find(hov) if hov != null else PackedStringArray()
 	if out.size() != 2 and view != null and view.has_method("lookup_at"):
 		out = view.call("lookup_at", at)
-	elif out.size() != 2 and view != null and view.get_meta("mounted", "") == FW_MOUNT:
+	elif out.size() != 2 and fw:
 		out = _fw_look_up()
 	return out
 
@@ -342,8 +355,7 @@ func _fw_look_up() -> PackedStringArray:
 	var fight: FwFightView = view.get("view")
 	var s: FwState = gs.ss.fw.state
 	var pos: int = fight.overlay.pos_at(fight.frame_mouse(), true)
-	if (view.get("controller") as FwFightController).picked >= 0 or pos == -1 \
-			or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
+	if pos == -1 or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
 		return PackedStringArray()
 	return PackedStringArray([ArchiveLookup.ENEMIES, gs.ss.fw.enemy_id])
 
@@ -360,8 +372,6 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
-	if _to_city != null:
-		_to_city.hide()  # it hangs over everything: not over the way home, nor over the title
 	if view is BEndPage and (view as BEndPage).home(show_title):
 		return
 	if stage.view != null and RunBridge.home(self, stage.view, show_title):
@@ -390,11 +400,11 @@ func _build_log() -> void:
 	var v := VBoxContainer.new()
 	_log_panel.add_child(v)
 	var head := Label.new()
-	head.text = tr("SESSION LOG (dev)")
+	head.text = "SESSION LOG (dev)"
 	v.add_child(head)
 	_dev_line = LineEdit.new()
 	_dev_line.name = "DevMove"
-	_dev_line.placeholder_text = tr("raw move id, Enter applies (dev)")
+	_dev_line.placeholder_text = "raw move id, Enter applies (dev)"
 	_dev_line.text_submitted.connect(func(t: String) -> void:
 		_dev_line.clear()
 		apply_intent(t.strip_edges()))
@@ -409,6 +419,7 @@ func _build_log() -> void:
 
 func _exit_tree() -> void:
 	CardIcons.finish_prefetch()  # PERF4: the pictograms' warm-up
+	NbCoversAhead.finish()
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
@@ -432,13 +443,12 @@ func _unhandled_key_input(e: InputEvent) -> void:
 ## The title. No campaign is on show there: what was is in its file.
 func show_title() -> void:
 	gs = null
-	network_open = false
-	_to_city_sign()
 	session_log = null
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
 	last.drop()
+	ending.forget()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -587,10 +597,10 @@ func save_game(quiet: bool = false) -> bool:
 	if not BSaveFile.write_atomic(save_path, BCampaignSave.to_text(BCampaignSave.save(gs))):
 		SignalBus.save_failed.emit(save_path, FileAccess.get_open_error())  # NOT SAVED, whoever asked for it
 		if not quiet:
-			_msg.text = tr("The save could not be written.")
+			_msg.text = "The save could not be written."
 		return false
 	if not quiet:
-		_msg.text = tr("Saved.")
+		_msg.text = "Saved."
 	return true
 
 
@@ -619,7 +629,7 @@ func log_folder() -> String:
 func load_game() -> bool:
 	var key := loader.ask_saved(save_path)
 	if key == "":
-		_msg.text = tr("No save yet.")
+		_msg.text = "No save yet."
 		return false
 	return _bring(key, false)
 
@@ -649,6 +659,9 @@ var _offered := 0
 func take_campaign(made: Variant, path: String, fresh: bool) -> String:
 	if not made is BCampaignSession:
 		return BHqWhy.text(made as Dictionary) if made is Dictionary else "This save cannot be loaded."
+	# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
+	if (made as BCampaignSession).left_old_raid and not BSaveFile.keep_copy(path):
+		return "This save cannot be loaded: its file could not be copied."
 	_drop_street_bg()
 	BView.free_buried(true)
 	gs = made
@@ -745,15 +758,12 @@ func join_city(p_seed: int) -> void:
 		_prefetch_after(cs)
 
 
-## PERF2 / PERF3: once city seed `cs`'s model is built, its facade specs, road features and model products start on workers.
-static func _prefetch_after(cs: int) -> void:
-	var m := CityModel.shared_if_built(CityView3D.CONFIG, cs)
-	if m == null:
+## What a campaign on city seed `cs` needs next: the pictograms, and the old map's model (at once where that map is the campaign's city).
+func _prefetch_after(cs: int) -> void:
+	if cs == 0:
 		return
-	CityView3D.prefetch_facade(CityView3D.CONFIG, m)
-	CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
-	CityView3D.prefetch_products(CityView3D.CONFIG, m)
-	CityChunkGeometry.start(CityView3D.CONFIG, m)  # PERF3: every chunk's ground, parks and lanes, before the map opens
+	if not BCityPage.is_on():  # nothing leads from the city to the old map: its model is not made for nobody
+		map_ahead.ask(cs, true)
 	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
@@ -769,7 +779,7 @@ func restart() -> void:
 		if autosave:
 			save_game(true)
 	else:
-		_msg.text = tr("Restart works inside a fight or a raid.")
+		_msg.text = "Restart works inside a fight or a raid."
 
 
 func toggle_log() -> void:
@@ -782,7 +792,7 @@ func toggle_log() -> void:
 static func status_unbanked(c: BCampaignState) -> String:
 	if c.street == null or c.street.unb_credits <= 0:
 		return ""
-	return "   " + (TranslationServer.translate("+%d UNBANKED") % c.street.unb_credits)
+	return "   " + ("+%d UNBANKED" % c.street.unb_credits)
 
 
 ## HUD1: gives `c` the room under the HUD bar at one height constant: the frame the screens were laid out for (this root's
@@ -820,19 +830,19 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true, heat
 	var run: Dictionary = run_health(g) if in_run else {}
 	if not run.is_empty():
 		var op: BOperativeState = g.ss.runner()
-		items.append([TextDb.mark("OPERATIVE"), str(int(run["hp"])), "/%d" % int(run["max"]),
-			(TranslationServer.translate("%s: operative integrity %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
-		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), TranslationServer.translate("The runner on this netrun.")])
+		items.append(["OPERATIVE", str(int(run["hp"])), "/%d" % int(run["max"]),
+			("%s: operative integrity %d / %d" % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
+		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), "The runner on this netrun."])
 	if run.is_empty():  # M4FIX: one health number per mode: a netrun shows only the operative's integrity, HQ integrity belongs to the map and raids
-		items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
+		items.append(["HQ", str(c.hq_hp), "/%d" % c.hq_max, "HQ integrity: at 0 the campaign is lost.", "home"])
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
 	# RS1b pass 10 (judge raid_ig13: "CREDITS 0 beside RAID BUDGET 35 reads as a contradiction"): in a raid the bar's
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
 	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
-	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
-		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
-	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.roster_cap(),
-		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
+	items.append([cr_word, str(c.credits), ("+%d" % unb) if unb > 0 else "",
+		("Credits banked: %d." % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
+	items.append(["CREW", str(c.crew.size()), "/%d" % g.roster_cap(),
+		"Crew: operatives alive (captured ones count) of the crew places.", "crew"])
 	var dim: Array[StringName] = []
 	if c.screen == BCampaignState.SCREEN_OPS:
 		dim.append(StatIcon.CREW)  # OP1: the crew joins at START
@@ -894,14 +904,16 @@ func refresh() -> void:
 	if c.street != null and not view is BCityPage:
 		BCityPage.remember(gs)
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
-	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
+	_status.text = ("SEED %d" % c.seed) if dev_strip else ""
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	if gs.get_instance_id() != _hud_prev_gs:  # another campaign: its numbers stand at once
 		hud.stats.complete_motion()
 		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	var pays := c.screen in [BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_EVENT, BCampaignState.SCREEN_REWARD]  # where a price is paid, what the run has not banked yet counts too
+	var loose := c.street.unb_credits if c.street != null and not pays else 0
+	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.purse() - loose, loose)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
@@ -969,44 +981,16 @@ func refresh() -> void:
 	(view as BView).refresh(gs)
 	if sc == BCityPage:
 		hud.visible = false  # the city has its own Heat line and tabs
-	_to_city_sign()
 	_refresh_log()
 
 
 ## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
 var _ground: ColorRect = null
-## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
-var network_open: bool = false
-var _to_city: RaidSticker = null
-const TO_CITY := "TO THE CITY"
-
-
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if gs.c.screen != BCampaignState.SCREEN_MAP:
-		network_open = false
-	if not BCityPage.is_on() or network_open:
+	if not BCityPage.is_on():
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
-
-
-func open_network(on: bool = true) -> void:
-	network_open = on
-	refresh()
-
-
-func _to_city_sign() -> void:
-	if _to_city != null:
-		_to_city.visible = network_open and overlay == null  # the HQ table takes the whole picture
-		return
-	if not network_open:
-		return
-	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
-	_to_city.focus_mode = Control.FOCUS_NONE
-	_to_city.pressed.connect(open_network.bind(false))
-	add_child(_to_city)
-	_to_city.reset_size()
-	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
@@ -1014,6 +998,7 @@ func _lay_page() -> void:
 	var c: BCampaignState = gs.c
 	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
 		_frame_page(false)  # the ring hangs on the room's door: the fight has the whole picture, as on its plates
+		_card_waits = stage.moving()
 		_show_fw()
 		_show_card()
 		stage.stage_fight(view as FwFightScreen)
@@ -1023,6 +1008,8 @@ func _lay_page() -> void:
 	if sc != _view_script:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
+		if c.screen == BCampaignState.SCREEN_REWARD and gs.ss != null and not c.last.is_empty():
+			view.set_meta(&"ring", stage.ring_print())
 	(view as BView).refresh(gs)
 	_show_card()
 
@@ -1039,6 +1026,8 @@ func _page_leaves(carried: bool) -> void:
 			if c is GlassScrim:
 				(c as GlassScrim).visible = false  # it darkened the room for reading: the things stay there, the dark does not
 		stage.passage.carry(view)
+	elif stage.moving() and view is BRewardScreen and (view as BRewardScreen).over_street:
+		stage.passage.slide_off(view)
 	else:
 		BView.bury(view)
 	view = null
@@ -1069,13 +1058,26 @@ func _runner_name() -> String:
 	return runner.cs if runner != null else ""
 
 
+## A fight's page has its own at the same place, but only when all of it is there: until then this one stays, or it would blink.
 func _show_card() -> void:
-	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and not view is FwFightScreen and not view is BCityPage
+	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and (not view is FwFightScreen or _card_waits) and not view is BCityPage
+
+
+func _runner_goes(_site: int, person: int) -> void:
+	var round := (view as BCityPage).round
+	if round.stand_of.is_valid() and round.view.hand.photos.size() > person and person >= 0:
+		_goes = RunnerGoesDown.start(self, round.view.hand.photos[person], round.view.world(), round.stand_of.call(), card.panel_rect())
+		(view as BCityPage).in_street.connect(func() -> void:
+			if is_instance_valid(_goes):
+				_goes.land(), CONNECT_ONE_SHOT)
 
 
 ## The bar comes and goes with the street's page.
 func _on_stage_ui(k: float) -> void:
 	hud.modulate.a = k
+	if _card_waits and k >= 1.0:  # the fight's page is whole
+		_card_waits = false
+		_show_card()
 
 
 ## FWB32: the --takeover flag on a new campaign (before its first street); `--fw` and no flag keep the shipped four-wedge.
@@ -1243,7 +1245,6 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	add_child(c)
 	fit_under_bar(c, under_bar and not _barless())  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
-	_to_city_sign()
 
 
 func _close_overlay() -> void:
@@ -1287,12 +1288,16 @@ func _set_view(sc: Script) -> void:
 		if view.has_signal("workshop_requested"):
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
-			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(func() -> void:
 				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
 				(view as BCityPage).play_raid())
+			(view as BCityPage).raid_noted.connect(func(left: Dictionary) -> void:
+				gs.raid_left = left
+				if autosave:
+					save_game(true))
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
+			(view as BCityPage).round.sent.connect(_runner_goes)
 			(view as BCityPage).telling.connect(func(on: bool) -> void:
 				if on:
 					WorldPanels.left(self)  # PAUSE, HQ and CREW come when the news are told

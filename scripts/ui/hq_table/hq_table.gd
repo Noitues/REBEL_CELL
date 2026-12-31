@@ -23,6 +23,8 @@ var stage: NotebookStage
 ## What the open book shows.
 var page: HqTablePage
 var _desk: TextureRect
+## The raids its picture shows.
+var _held := 0
 ## Where the open book is drawn before it is shown.
 var _press: SubViewport
 var _note := HqStrip.new()
@@ -37,9 +39,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
-## Paints what the four covers need while the game loads. Returns how many pictures.
-static func warm() -> int:
-	return HqClosedBook.prewarm_all()
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	return HqClosedBook.covers()
 
 
 ## Call Down: the campaign this table shows (read only).
@@ -56,10 +58,7 @@ func show_result(_move: String, r: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_desk = HqDesk.baked(LOOK.area)
-	_desk.modulate = _grey(LOOK.desk_level)
-	_desk.gui_input.connect(_beside)
-	add_child(_desk)
+	_lay_desk()
 	for i in 4:
 		var s := HqStrip.new()
 		s.rotation_degrees = LOOK.strip_turns[i]
@@ -84,9 +83,25 @@ func _ready() -> void:
 		refresh()
 
 
+## The table with a stroke in it for each raid held off; its picture is made anew only when there is one more.
+func _lay_desk() -> void:
+	var held := gs.c.doc_held if gs != null else 0
+	if _desk != null:
+		if _held == held:
+			return
+		_desk.queue_free()
+	_held = held
+	_desk = HqDesk.baked(LOOK.area, held)
+	_desk.modulate = _grey(LOOK.level(picked_place >= 0))
+	_desk.gui_input.connect(_beside)
+	add_child(_desk)
+	move_child(_desk, 0)
+
+
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
+	_lay_desk()
 	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "$%d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])
@@ -115,7 +130,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
@@ -179,6 +194,7 @@ func wedge_middle(w: int) -> Vector2:
 func root_picture(doc: Dictionary) -> Control:
 	var out := HqWheel.new()
 	out.size = wheel().size
+	out.on_paper = wheel().on_paper
 	out.show_state(doc, gs.c.root_dmg, gs.c.doc_combos.filter(func(cb: Dictionary) -> bool:
 		return (cb["wedges"] as Array).all(func(w: int) -> bool: return doc.has(w))), gs.c.hq_max)
 	return out
@@ -205,7 +221,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func back() -> void:
 	if moving():
 		finish()
-	elif not put_back():
+	elif not (page != null and page.step_back()) and not put_back():
 		closed.emit()
 
 
@@ -328,8 +344,8 @@ func _light(dark: bool) -> void:
 	var rest: Array[Control] = [_desk]
 	rest.append_array(books)
 	for c in rest:
-		var full := LOOK.desk_level if c == _desk else 1.0
-		var to := _grey(full * (LOOK.desk_open / LOOK.desk_level if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
+		var full := LOOK.level(false) if c == _desk else 1.0
+		var to := _grey(full * (LOOK.level(true) / LOOK.level(false) if dark and (picked_place < 0 or c != books[picked_place]) else 1.0))
 		if Motion.run(&"hq_book_slide", c, ^"modulate", to) == null:
 			c.modulate = to
 

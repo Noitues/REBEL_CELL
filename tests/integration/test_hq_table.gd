@@ -159,6 +159,8 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	assert_eq(page.pieces.size(), 0, "no other waits: what the wheel does is written there")
 	var deeds := page.find_children("Next*", "Label", true, false).size() - 1
 	assert_eq(deeds, g.cell.cfg.milestones.size() - g.c.doc_ms.size(), "and under it what still brings another")
+	assert_gt(page.find_children("Sketch_*", "", true, false).size(), 0, "in pencil what there is to win")
+	assert_null(page.find_child("Sketch_" + HqStickerKit.motif_key(id), true, false), "not the one we have")
 	assert_eq(page.wheel.doc, g.c.doc)
 	var hp := g.c.hq_hp
 	page.repair.pressed.emit()
@@ -168,6 +170,7 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	g.c.credits = 0
 	table.refresh()
 	assert_true(page.repair.disabled, "no money, no repair")
+	assert_not_null(page.find_child("Why", true, false), "and the page says why")
 
 
 func test_the_words_of_a_doctrine_pick_it_up_and_a_press_on_the_paper_keeps_the_book_open() -> void:
@@ -354,3 +357,33 @@ func test_every_doctrine_has_a_place_and_a_thick_line_says_why() -> void:
 		assert_eq(wheel._get_tooltip(on_line) == HqWheel.APART, not wheel.touching(p), "line %d" % p)
 		told += int(not wheel.touching(p))
 	assert_gt(told, 0)
+
+
+func test_the_carvings_are_straight_and_the_tally_counts_the_raids_held_off() -> void:
+	var look := HqTable.LOOK
+	for c in look.carved:
+		var points: PackedVector2Array = look.carved_shapes[c["what"]]
+		assert_eq(points.size() % 2, 0, "%s: two points for each cut" % c["what"])
+		assert_between(points.size() / 2, 4, 9, "%s: 4 to 9 cuts" % c["what"])
+	var wood := table._desk
+	table.refresh()
+	assert_same(table._desk, wood, "the table is painted once")
+	g.c.doc_held += 1
+	table.refresh()
+	assert_ne(table._desk, wood, "one more raid held off is one more stroke")
+	assert_eq(table._desk.get_index(), 0, "under the books")
+	assert_eq((table._desk.get_node("Bake").get_child(0) as HqSurface).held, g.c.doc_held)
+
+
+func test_the_tables_back_leaves_somebodys_pages_first() -> void:
+	table.pick(HqTable.ROSTER)
+	await _settled()
+	var page := table.page as HqRosterPage
+	page.roster.op_id = g.c.crew[0].id
+	page.again()
+	assert_null(page.find_child("BackSticker", true, false), "one BACK on the screen, the table's")
+	table.back()
+	assert_eq([table.picked_place, page.roster.op_id], [HqTable.ROSTER, -1], "first to the crew")
+	table.back()
+	await _settled()
+	assert_eq(table.picked_place, -1, "then the book goes back")

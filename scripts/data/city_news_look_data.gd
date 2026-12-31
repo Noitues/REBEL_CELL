@@ -36,6 +36,11 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 ## One flight, no cut, from the street to the city; then a breath.
 @export var rise: float = 1.7
 @export var breath: float = 0.15
+## After every run but the campaign's first: the flight is this long, the ground just won begins to light up so long before its end, and the news run so much
+## faster. What opens once in a campaign (new places of a tier, their HQ) keeps its time.
+@export var rise_again: float = 1.35
+@export var early_again: float = 0.37
+@export var pace_again: float = 1.6
 ## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
 @export var light_reach: Vector2 = Vector2(130, 480)
 ## The word under the photo goes in this time (seconds).
@@ -55,7 +60,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 @export var photo_shrinks: float = 0.3
 ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
 @export var dying_from: float = 1200.0
-@export var dying: PackedFloat32Array = [0.12, 0.18, 0.24, 0.31, 0.35]
+@export var dying: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.31, 0.35])
 
 @export_group("Look")
 ## A power their boss loses flares so bright before it runs out.
@@ -70,6 +75,8 @@ func validate() -> PackedStringArray:
 	for key: StringName in [&"ground", &"photo", &"padlock", &"chevrons", &"power", &"choice", &"recruit", &"heat", &"lamps", &"rest", &"tier", &"tier_alone", &"hq_open", &"raid", &"draw_back", &"rise"]:
 		if float(get(key)) <= 0.0:
 			out.append("%s must be longer than 0 seconds" % key)
+	if rise_again <= 0.0 or early_again < 0.0 or early_again > minf(rise_again, ground / maxf(pace_again, 0.01)) or pace_again < 1.0:
+		out.append("a later run: rise_again above 0, early_again not longer than the ground's own news, pace_again at least 1")
 	if gap < 0.0:
 		out.append("gap must not be negative")
 	if black < 0.0 or black >= ground:

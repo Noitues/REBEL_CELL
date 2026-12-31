@@ -339,7 +339,9 @@ Nothing we place kills. It delays them or turns them back; only a container or t
 
 30 **combos** work from the start (`content/raid_b/combo_*.tres`); 12 have a name on the board, such as WIPEOUT (FOAM
 on a bike: it is out), STAMPEDE (FALSE ORDERS with the way ahead shut: twice as far) or CRUSH (a container on those
-held: all of them out). The **upgrades** (four at most, ranks I to III) are in the rules, but nothing in the campaign gives one yet.
+held: all of them out). The **upgrades** (four at most, ranks I to III) are won: one of three before the first raid (asked after the
+first run), for a site of tier 2 or 3, and for a very good raid. Weapons and traits are out of new campaigns; the Armory sells
+roadblocks and traps for a single raid.
 
 ### 7.6 Stay behind
 When they stand at a site with evidence left, whoever holds it is asked: get out, or stay. Staying burns `stay` (10%)
@@ -418,7 +420,7 @@ Story beats, voice and Terminal events are kept from the earlier design where th
 - **9.3 Heat feedback:** Heat shows in the world (alarm beacons, then searchlights, then police lights as bands rise;
   distortion pulses when a mark is crossed), never as a HUD tint. A full-screen glitch is an Options extra, off by default.
 - **9.4 Input:** hover for previews and right-click to inspect; Space ends the turn, Z or Ctrl+Z undoes, number keys play
-  cards. Red is reserved. Text scale, high contrast and gamepad are deferred until gameplay is final.
+  cards. Red is reserved. Text scale and high contrast are deferred until gameplay is final. Mouse and keyboard only, English only (designer 2026-12-30).
 
 ## 10. Audio
 Kept from the earlier design: a click for each wheel step, a heavy hit on a take, music by context (HQ and city lo-fi,
@@ -442,9 +444,7 @@ Data driven, three layers (data, pure rules, views); `ProtoRng` streams; a close
 
 ## 13. Open items
 The designer's open questions live in `docs/DECISIONS.md` ("Open questions for the designer") and PORT_SPEC section 10.
-Those that touch this document: the designer's verdict on the raid once it is played in the game; what gives the raid's
-upgrades; what weapons and the Armory (5.3) are for, since the new raid knows no weapons;
-the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
+Those that touch this document: the designer's verdict on the raid once it is played in the game; the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
 code disagreements logged under G5C.
 
 ---
