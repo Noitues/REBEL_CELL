@@ -21568,3 +21568,5 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.

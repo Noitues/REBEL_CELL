@@ -739,6 +739,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBFought.MOVE and c.screen == BCampaignState.SCREEN_BRIEF:
 		var why := RaidBFought.take(self, RaidBFought.moves_of(b))
 		return _ok() if why == "" else _no(why)
+	if a == RaidBBag.BUY or a == RaidBBag.BACK:
+		var no := RaidBBag.move(self, a, b)
+		return _ok() if no == "" else _no(no)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):
