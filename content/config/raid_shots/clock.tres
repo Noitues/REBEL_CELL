@@ -10,32 +10,33 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"OPENING": [
+{"on": "called", "after": 0.1, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.1, "do": "part", "what": "paper"},
 {"on": "called", "after": 0.4, "do": "part", "what": "stamp"},
 {"on": "called", "after": 0.7, "do": "part", "what": "them"},
 {"on": "called", "after": 1.1, "do": "part", "what": "line", "takes": 0.9},
 {"on": "called", "after": 2.0, "do": "part", "what": "knock"},
 {"on": "called", "after": 2.5, "do": "part", "what": "stack", "takes": 0.6},
-{"on": "called", "after": 3.2, "do": "part", "what": "crew"},
 {"on": "called", "after": 3.25, "do": "part", "what": "post"},
 {"on": "called", "after": 3.45, "do": "part", "what": "sites"},
 {"on": "called", "after": 3.7, "do": "part", "what": "ready"},
 {"on": "called", "after": 3.7, "do": "out"}
 ],
 &"OPENING_LATER": [
+{"on": "called", "after": 0.1, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.1, "do": "part", "what": "paper"},
 {"on": "called", "after": 0.1, "do": "part", "what": "them"},
 {"on": "called", "after": 0.25, "do": "part", "what": "stamp"},
 {"on": "called", "after": 0.45, "do": "part", "what": "line", "takes": 0.5},
 {"on": "called", "after": 0.95, "do": "part", "what": "knock"},
 {"on": "called", "after": 1.1, "do": "part", "what": "stack", "takes": 0.5},
-{"on": "called", "after": 1.2, "do": "part", "what": "crew"},
 {"on": "called", "after": 1.25, "do": "part", "what": "post"},
 {"on": "called", "after": 1.45, "do": "part", "what": "sites"},
 {"on": "called", "after": 1.7, "do": "part", "what": "ready"},
 {"on": "called", "after": 1.7, "do": "out"}
 ],
 &"OPENING_LAST": [
+{"on": "called", "after": 0.1, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.1, "do": "part", "what": "paper"},
 {"on": "called", "after": 0.4, "do": "part", "what": "stamp"},
 {"on": "called", "after": 0.7, "do": "part", "what": "them"},
@@ -44,27 +45,26 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "after": 2.4, "do": "part", "what": "knock", "site": 1},
 {"on": "called", "after": 2.8, "do": "part", "what": "knock", "site": 2},
 {"on": "called", "after": 3.4, "do": "part", "what": "stack", "takes": 0.7},
-{"on": "called", "after": 4.2, "do": "part", "what": "crew"},
 {"on": "called", "after": 4.25, "do": "part", "what": "post"},
 {"on": "called", "after": 4.45, "do": "part", "what": "sites"},
 {"on": "called", "after": 4.7, "do": "part", "what": "ready"},
 {"on": "called", "after": 4.7, "do": "out"}
 ],
 &"FROM_CITY": [
+{"on": "called", "after": 0.1, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.1, "do": "part", "what": "them"},
 {"on": "called", "after": 0.5, "do": "part", "what": "knock"},
 {"on": "called", "after": 1.0, "do": "part", "what": "stack", "takes": 0.6},
-{"on": "called", "after": 1.7, "do": "part", "what": "crew"},
 {"on": "called", "after": 1.75, "do": "part", "what": "post"},
 {"on": "called", "after": 1.95, "do": "part", "what": "sites"},
 {"on": "called", "after": 2.2, "do": "part", "what": "ready"},
 {"on": "called", "after": 2.2, "do": "out"}
 ],
 &"FROM_CITY_LATER": [
+{"on": "called", "after": 0.05, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.05, "do": "part", "what": "them"},
 {"on": "called", "after": 0.3, "do": "part", "what": "knock"},
 {"on": "called", "after": 0.45, "do": "part", "what": "stack", "takes": 0.5},
-{"on": "called", "after": 0.55, "do": "part", "what": "crew"},
 {"on": "called", "after": 0.6, "do": "part", "what": "post"},
 {"on": "called", "after": 0.8, "do": "part", "what": "sites"},
 {"on": "called", "after": 1.05, "do": "part", "what": "ready"},

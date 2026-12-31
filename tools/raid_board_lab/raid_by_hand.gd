@@ -50,7 +50,7 @@ func _ready() -> void:
 		if _frame == was:
 			_say("STUCK before %d %s: shown by force" % [_frame + 1, _view.model.frames[_frame + 1]["did"]])
 			_next()
-	await _wait(3.0)
+	await _wait(12.0 if _view.model.frames[_frame]["phase"] == "done" else 3.0)  # how it ends, too
 	print("BY HAND DONE %.1f" % _t)
 	get_tree().quit()
 
@@ -120,10 +120,12 @@ func _click() -> void:
 func _hit(what: String, where: Callable, done: Callable) -> bool:
 	var idle := 0
 	for i in 8:
+		var from := _t
+		while where.call() == Vector2.INF and _t - from < PATIENCE:
+			await get_tree().process_frame
 		var to: Vector2 = where.call()
 		if to == Vector2.INF:
 			_say("NOTHING TO CLICK for %s" % what)
-			await _wait(0.5)
 			continue
 		await _go(to)
 		await _wait(LOOKS)

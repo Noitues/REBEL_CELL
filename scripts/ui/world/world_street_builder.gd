@@ -160,7 +160,7 @@ func stop() -> void:
 
 
 ## Takes over the models that were loaded on the side; one that nobody collects is never let go. Never waits for one: what still loads (this was thrown
-## away early) is collected by a later street.
+## away early) is collected by a later street, or when the game quits.
 func _collect() -> void:
 	_loads.append_array(_late)
 	_late.clear()
@@ -170,6 +170,22 @@ func _collect() -> void:
 		else:
 			_models.append(ResourceLoader.load_threaded_get(path))
 	_loads.clear()
+	if _late.is_empty():
+		return
+	var root_window := (Engine.get_main_loop() as SceneTree).root
+	if root_window == null or not root_window.is_inside_tree():  # thrown away by the quit itself
+		take_late()
+	elif not root_window.tree_exiting.is_connected(take_late):
+		root_window.tree_exiting.connect(take_late, CONNECT_ONE_SHOT)
+
+
+## The game quits: takes what no later street has taken, or it leaks. Asked in turns, never taken before it is there.
+static func take_late() -> void:
+	for path in _late:
+		while _loading(path):
+			OS.delay_msec(1)
+		ResourceLoader.load_threaded_get(path)
+	_late.clear()
 
 
 ## Models that still loaded when their street was thrown away.

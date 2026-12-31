@@ -105,19 +105,23 @@ static func wreck(ci: CanvasItem, at: Vector2, dir: Vector2, back: float, length
 ## its first leaf when it is `torn`. `lit`: how bright its bars are.
 static func gate(ci: CanvasItem, at: Vector2, dir: Vector2, blow: Vector2, length: float, open: float, bent: float, torn: bool, color: Color, bars: Color, lit: float, k: float) -> void:
 	var side_way := dir.orthogonal() * length * 0.5
+	var leaves: Array[PackedVector2Array] = []
+	var posts: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
 		var post := at + side_way * side
-		if not (torn and side < 0.0):
-			var slid := side_way * side * SLID * open
-			var tip := at + slid + blow * length * 0.22 * bent
-			var rest := post + slid - side_way * side * 0.1
-			if torn:  # what is left hangs on its post
-				tip = post - side_way.rotated(0.9 * side) * side * 0.8
-			for c: Array in [[Palette.VINYL_EXTRUDE, 13.0], [color, 8.0], [Color(bars, bars.a * lit), 2.5]]:
-				ci.draw_line(rest, tip, c[0], float(c[1]) * k, true)
-		ci.draw_circle(post, 6.5 * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
-		ci.draw_circle(post, 4.5 * k, color, true, -1.0, true)
-		ci.draw_circle(post, 2.0 * k, bars, true, -1.0, true)
+		posts.append(post)
+		if torn and side < 0.0:
+			continue
+		var slid := side_way * side * SLID * open
+		var tip := at + slid + blow * length * 0.22 * bent
+		if torn:  # what is left hangs on its post
+			tip = post - side_way.rotated(0.9 * side) * side * 0.8
+		leaves.append(PackedVector2Array([post + slid - side_way * side * 0.1, tip]))
+	for c: Array in [[Palette.VINYL_EXTRUDE, 19.0, 10.0], [Palette.STICKER_DIE_CUT, 14.0, 7.5], [color, 9.0, 5.0], [Color(bars, bars.a * lit), 3.5, 2.5]]:
+		for leaf in leaves:
+			ci.draw_line(leaf[0], leaf[1], c[0], float(c[1]) * k, true)
+		for post in posts:
+			ci.draw_circle(post, float(c[2]) * k, Color(c[0], 1.0), true, -1.0, true)
 
 
 ## A bridge in the street that runs along `dir` at `at`, `up` (0 to 1): the road in two halves that stand up, lamps on their edges.

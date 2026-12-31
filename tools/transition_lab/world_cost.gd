@@ -2,7 +2,10 @@ extends Control
 ## What the World costs, stand by stand: draw calls, triangles, memory, layers of paint over one another, and the time of a frame against the city view's.
 ## The table of docs/handoff/raid_reintegration/WORLD_COST.md comes from here.
 ##   python3 tools/run_windowed.py --log <file> -- --resolution 1280x720 res://tools/transition_lab/world_cost.tscn -- [--out=<dir>] [--only=city,run] [--parts=8] [--turns=3]
+##   --card: only the times, on a real card, in a text file to send (`CARD_FILE`, in the project's folder); less than two minutes. The command for it is in
+##   WORLD_COST.md.
 ##   --still: moving light stands, for pictures to compare     --quick: no times
+##   --edges=4x|2x|off --picture=100|85|70: as in the graphics settings
 ##   --out: a picture of every stand     --parts: the greatest pieces of each stand by name
 
 const Lab := preload("res://tools/transition_lab/world_lab.gd")
@@ -13,6 +16,13 @@ const FIXTURES := "res://tools/raid_board_lab/fixtures/"
 const RAID := "raid_moved"
 const FRAMES_SOFT := 5
 const FRAMES_CARD := 180
+const CARD_FILE := "res://world_cost_card.txt"
+## Milliseconds a stand is watched with --card, and the least number of pictures of it.
+const WATCHED := 2500.0
+const LEAST := 3
+## What is measured with --card: the stand, smooth edges, 3D picture. First all stands as the game looks today, then the three dearest with less.
+const DEAREST: Array[String] = ["run", "choice", "raid_map"]
+const LESS: Array[Array] = [[&"2x", &"100"], [&"off", &"100"], [&"4x", &"70"], [&"2x", &"70"]]
 ## What one layer adds in the renderer's overdraw picture; measured on one quad (`_one_layer`).
 var layer_adds := 0.0
 var world := World.of_session()
@@ -44,15 +54,65 @@ func _ready() -> void:
 	while not world.has_street(SITE):
 		await get_tree().process_frame
 	print("COST memory with a street: ", _memory())
+	PictureQuality.put(world._view, StringName(arg.get("edges", "4x")), StringName(arg.get("picture", "100")))  # whatever this computer's player chose
 	lab._facts()
 	lab._poses()
 	await _one_layer()
 	print("COST on ", RenderingServer.get_video_adapter_name(), ", picture ", world._view.size, ", one layer adds ", layer_adds)
+	if arg.has("card"):
+		await _card()
+		get_tree().quit()
+		return
 	var only := String(arg.get("only", "")).split(",", false)
 	for s in STANDS:
 		if only.is_empty() or s in only or s == "city":
 			await _stand(s)
 	get_tree().quit()
+
+
+## Every stand's time, in a file.
+func _card() -> void:
+	var out := PackedStringArray(["REBEL_CELL: the city on this computer", "graphics: %s (%s), %s" % [RenderingServer.get_video_adapter_name(),
+		RenderingServer.get_video_adapter_api_version(), ProjectSettings.get_setting("rendering/renderer/rendering_method")],
+		"processor: %s, %s" % [OS.get_processor_name(), OS.get_name()], "3D picture: %d x %d" % [world._view.size.x, world._view.size.y], "",
+		"Milliseconds for one picture; 16.6 is 60 pictures a second.",
+		"%-12s %-6s %5s %9s %9s %9s %9s" % ["stand", "edges", "3D %", "middle", "slow", "card, 3D", "proc., 3D"]])
+	RenderingServer.viewport_set_measure_render_time(world._view.get_viewport_rid(), true)
+	for s in STANDS:
+		await _go(s)
+		out.append(await _card_line(s, &"4x", &"100"))
+		if s in DEAREST:
+			for l in LESS:
+				out.append(await _card_line(s, l[0], l[1]))
+	PictureQuality.put(world._view, &"4x", &"100")
+	out.append("")
+	out.append(_memory())
+	var file := FileAccess.open(CARD_FILE, FileAccess.WRITE)
+	file.store_string("\n".join(out) + "\n")
+	file.close()
+	print("\n".join(out))
+
+
+## middle: half of the pictures are faster. slow: one in twenty is slower.
+func _card_line(s: String, edges: StringName, share: StringName) -> String:
+	PictureQuality.put(world._view, edges, share)
+	for i in 4:
+		await get_tree().process_frame
+	var took: Array[float] = []
+	var card := 0.0
+	var proc := 0.0
+	var rid := world._view.get_viewport_rid()
+	var start := Time.get_ticks_usec()
+	var last := start
+	while took.size() < LEAST or last - start < WATCHED * 1000.0:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		took.append((now - last) / 1000.0)
+		last = now
+		card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		proc += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+	took.sort()
+	return "%-12s %-6s %5s %9.2f %9.2f %9.2f %9.2f" % [s, edges, share, took[took.size() / 2], took[mini(took.size() - 1, took.size() * 19 / 20)], card / took.size(), proc / took.size()]
 
 
 func _stand(s: String) -> void:
@@ -87,7 +147,7 @@ func _without(whole: float) -> void:
 	var env := world._eye.environment
 	world._view.msaa_3d = Viewport.MSAA_DISABLED
 	said.append("smooth edges %.0f" % (whole - await _best_ms()))
-	world._view.msaa_3d = Viewport.MSAA_4X
+	PictureQuality.put(world._view, &"4x", &"100")
 	env.glow_enabled = false
 	said.append("glow %.0f" % (whole - await _best_ms()))
 	env.glow_enabled = true

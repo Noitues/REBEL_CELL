@@ -42,6 +42,33 @@ func test_a_focused_sticker_draws_the_halo_and_an_unfocused_one_does_not() -> vo
 	assert_eq(_halo_px(b.art), VinylSticker.FOCUS_HALO_PX)
 
 
+func test_a_click_leaves_no_halo_and_a_key_brings_it_out() -> void:
+	var h := _holder()
+	var a := SendItSticker.new("STEP", "", HudSkin.VINYL_PINK, 40)
+	h.add_child(a)
+	await _frames()
+	a.grab_focus(true)  # as a click does it
+	await _frames()
+	assert_true(a.has_focus())
+	assert_eq(_halo_px(a.art), 0.0, "whoever clicked knows where")
+	a.grab_focus()
+	await _frames()
+	assert_eq(_halo_px(a.art), VinylSticker.FOCUS_HALO_PX, "whoever goes by keys sees where they are")
+
+
+func test_what_opens_after_a_click_shows_no_halo() -> void:
+	var h := _holder()
+	var a := SendItSticker.new("KEEP", "", HudSkin.VINYL_YELLOW, 40)
+	h.add_child(a)
+	for by: Array in [[InputEventMouseButton.new(), 0.0], [InputEventKey.new(), VinylSticker.FOCUS_HALO_PX]]:
+		Settings.observe_device(by[0])
+		a.release_focus()
+		UiFocus.focus_first(h)
+		await _frames()
+		assert_true(a.has_focus())
+		assert_eq(_halo_px(a.art), by[1])
+
+
 func test_hover_without_focus_shows_no_halo() -> void:
 	var h := _holder()
 	var a := SendItSticker.new("KEEP", "", HudSkin.VINYL_YELLOW, 40)
