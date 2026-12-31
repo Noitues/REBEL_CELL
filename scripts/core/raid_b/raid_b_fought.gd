@@ -56,8 +56,14 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 	if raid.state.phase != RaidBState.Phase.DONE:
 		return WHY_NOT_OVER
 	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
+	var kept: Array[String] = []
+	for move in moves:
+		if move["do"] == KEEP:
+			kept.append(move["work"]["kind"])
+	RaidBAfter.count(numbers, raid.state, kept)
 	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
-	if not after.is_over():
+	# the raid after this one says where a wreck or a work may stay; without either nobody needs it now
+	if not after.is_over() and not (kept.is_empty() and after.wrecks.is_empty()):
 		var then := reads.following(gs, last)
 		var following := next.order(w, after.stand, then.kind, then.hard)
 		if following != null:
