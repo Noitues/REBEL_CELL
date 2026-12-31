@@ -21150,3 +21150,4 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - FOCUS1 holds for our screens too: no control takes keyboard focus. At the end of a run Enter and space press the one button there is through a shortcut.
 - Six stickers of ours do not wear the port's `StickerFx` yet (`JOIN_PENDING` in `test_stfx2_every_sticker.gd`: tabs, offers, the sticker in the hand, /root's wheel, the loot sheet,
   the street's overlay). Their look was approved on plates, so they are not changed here. The list may only shrink.
+- A save that failed is said (NOT SAVED), and QUIT asks again before it leaves unsaved; in the port both were silent. The rule is the hub's (P2, "nobody leaves without knowing it").
