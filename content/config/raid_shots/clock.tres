@@ -5,7 +5,7 @@
 ; OPENING (LATER: from the second raid on, LAST: three sites, FROM_CITY: the order and their line are there already) runs from the moment the camera is still: `paper` their order lands, `stamp`, `them` the first group appears, `line` takes so many seconds, `knock` the crosshair (of `site`, else of all), `stack` the sheets fly up, `crew` slides in, `post` of the raided site opens, `sites` all the others.
 ; SLAP, STAMP, POP, OPEN_KNOCK: _FROM how large they begin, in _SECONDS; POP_APART: between two of them; SHEETS from each site, each SHEET_SECONDS on its way.
 ; START: the button peels, `light` the stack catches fire, `set_off` the first step. TURN_END runs from the last step on: `ring` wiped, `order` inked, `bar` off the row that can be read now, `next` ring drawn, `hand` filled, `go` START comes on; _LAST: no group follows.
-; NEAR_SITE: corners to the site from where its crosshair knocks. APART: seconds between two who set off, APART_MOST the last of them. RING_FIRST: from the last step to the new ones. STEP_SEEN: so much of TURN_END is over when the camera comes back from an event. HOLD_AFTER: STEP held this long walks on.
+; NEAR_SITE: corners to the site from where its crosshair knocks. APART: seconds between two who set off, APART_MOST the last of them. RING_FIRST: from the last step to the new ones. STEP_SEEN: so much of TURN_END is over when the camera comes back from an event. HOLD_AFTER: STEP held this long walks on. PLAIN_SECONDS: a step takes only so long when it is not one of the FIRST_STEPS after START and nobody has a trap or the site PLAIN_FAR streets or fewer ahead.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -109,6 +109,9 @@ numbers = Dictionary[StringName, float]({
 &"RING_FIRST": 0.1,
 &"STEP_SEEN": 0.35,
 &"HOLD_AFTER": 0.3,
+&"FIRST_STEPS": 2.0,
+&"PLAIN_FAR": 2.0,
+&"PLAIN_SECONDS": 0.32,
 &"INK_SECONDS": 0.15,
 &"BAR_SECONDS": 0.15,
 &"SLAP_FROM": 1.22,

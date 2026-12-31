@@ -442,11 +442,12 @@ func _put_work() -> void:
 	work.box.visible = near
 	work.box.mesh = work.boxes[1 if _side(id) > 0.0 else 0]
 	work.box.transform = Transform3D(Basis(Vector3.UP, atan2(out.x, out.y) - BOX_TURN * _side(id)).scaled(Vector3.ONE * _high() * _n(&"BUSY_BOX") * view.look.metre), _world(there, 0.0) + Vector3.UP * RaidBoardFigures.ROAD * view.look.metre)
-	var high := _high() * view.look.metre
+	var high := _high() * _n(&"BUSY_TOOL") * view.look.metre
 	var chest := figures.chest(id)
 	work.cutter.visible = false
 	if near and chest != Vector3.INF:
-		var into := _world(there + out * _high() * 0.2, BOX_MIDDLE)
+		var into := _world(there + out * _high() * _n(&"BUSY_TOOL_FRONT"), BOX_MIDDLE)
+		chest += Vector3(out.x, 0.0, out.y) * _high() * _n(&"BUSY_TOOL_FRONT") * view.look.metre  # before its body, not in it
 		RaidBoardWork.hold(work.cutter, into + (chest - into).normalized() * high * RaidBoardWork.LONG * 0.95, into, high)
 	var by: int = _run.get("by", -1)
 	work.second.visible = false

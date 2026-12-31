@@ -103,6 +103,44 @@ func test_a_step_is_no_longer_than_before_and_the_head_goes_first() -> void:
 	assert_eq(view.marks.walk_share(), view.marks.share_of(order[0]), "the line goes with the head")
 
 
+func test_the_plain_way_is_walked_faster_and_never_the_first_steps_or_one_near_a_trap_or_the_site() -> void:
+	var plain := 0
+	var full := 0
+	for raid in ["middle", "late"]:
+		var part := RaidBoardRound.new()
+		var view := _view(raid, 0, part)
+		var left := RaidBoardRound.streets_left(view.model)
+		for i in range(1, view.model.frames.size()):
+			var was: Dictionary = view.model.frames[i - 1]
+			var now: Dictionary = view.model.frames[i]
+			if now["did"] != "step":
+				continue
+			part._steps = 1
+			assert_false(part._is_plain(was, now), "%s %d: the first steps after START are not hurried" % [raid, i])
+			part._steps = 9
+			var near := RaidBoardRound.near_corners(view.model, now, 2, left)
+			var by := (now["units"] as Array).any(func(u: Dictionary) -> bool: return not u["out"] and near.has(int(u["corner"])))
+			if part._is_plain(was, now):
+				plain += 1
+				assert_false(by, "%s %d: nobody has a trap or the site within two streets ahead" % [raid, i])
+			else:
+				full += 1
+	assert_gt(plain, 10)
+	assert_gt(full, 10)
+	var part := RaidBoardRound.new()
+	var view := _view("middle", 0, part)
+	for i in range(1, view.model.frames.size()):
+		part._steps = 9
+		if view.model.frames[i]["did"] == "step" and part._is_plain(view.model.frames[i - 1], view.model.frames[i]):
+			view.show_frame(i - 1, true)
+			part._steps = 9
+			view.show_frame(i)
+			if view.marks.walking():
+				assert_almost_eq(view.marks._walk_seconds, float(SHOTS.numbers[&"PLAIN_SECONDS"]), 0.001)
+				return
+	fail_test("no plain step was walked")
+
+
 func test_new_ones_drive_in_and_nothing_glows_before_they_stand() -> void:
 	var view := _view("first", 9, RaidBoardRound.new())
 	view.show_frame(10)

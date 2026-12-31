@@ -427,3 +427,18 @@ func test_a_jam_has_one_of_them_between_two_bumpers() -> void:
 		assert_true(pinch._hidden.is_empty(), "the jam has its own back")
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_true(view.stage.props.jam.glare.is_empty())
+
+
+func test_a_bitten_sticker_loses_no_more_than_slivers() -> void:
+	var lost := 0
+	for r: float in [14.0, 23.0, 40.0, 96.0]:
+		var whole := absf(PageFlip.area(RaidBoardBeads.sheet(r)))
+		for i in 48:
+			for bites in [1, 2, 3]:
+				for q: Array in [[RaidBoardBeads.EDGE, 0.0], [RaidBoardBeads.PRINT, RaidBoardBeads.EDGE - RaidBoardBeads.PRINT]]:
+					for part in RaidBoardBeads._gnawed(RaidBoardBeads.sheet(r * float(q[0])), r, bites, Vector2.RIGHT.rotated(TAU * i / 48.0), q[1]):
+						if Geometry2D.triangulate_polygon(part).is_empty():
+							lost += 1
+							assert_lt(absf(PageFlip.area(part)), whole * 0.01, "r %s, side %d, %d bites: what is not drawn is a sliver" % [r, i, bites])
+	gut.p("%d slivers not drawn" % lost)
+	assert_true(true)
