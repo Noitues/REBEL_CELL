@@ -142,7 +142,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new()]:
 		join(part)
 	marks.raid_over.connect(func(jump: bool) -> void:
 		_go_to_the_door(jump)
@@ -727,7 +727,8 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_event = event
 	_peopled = false
 	stage.safe = look.event_safe if event else look.safe
-	marks.drop_combo()
+	if not (event and _scene and not _waits):  # an event that is on the board before the camera goes keeps the name that is still to come
+		marks.drop_combo()
 	_was = _seen() if _in > 0.0 else area
 	_pan = 0.0 if _in > 0.0 and not _close.is_equal_approx(area) else 1.0
 	_pan_takes = look.zoom_seconds

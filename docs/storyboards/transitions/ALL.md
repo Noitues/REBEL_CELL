@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 0, lab only 66, missing 43. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 0, lab only 68, missing 41. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -65,11 +65,11 @@ In the game 0, lab only 66, missing 43. "In the game": the game plays it today. 
 | E1f | A run's end as one flight, from the fight's last turn to the city | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 5 of the join. |
 | E1r | Back to the city: the run draws a raid | lab only | now |  |
 | E1n | Back to the city: a visit, nothing changed | lab only | now |  |
-| G1 | A level is given | missing | nothing to play | built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1 |
+| G1 | A level is given | lab only | one level, two people, closed without choosing |  |
 | G2 | A sticker for /root | lab only | sticker, then an upgrade, closed without choosing |  |
 | G2u | An upgrade is chosen | lab only | now |  |
-| G3 | New ground opens | lab only | now |  |
-| G3h | Their HQ opens | missing | nothing to play | no lab run opens it yet |
+| G3 | New ground opens | lab only | tier 2, no new tier |  |
+| G3h | Their HQ opens | lab only | now |  |
 
 ## City and raid
 | Id | What | State | Versions | Note |
@@ -193,8 +193,6 @@ In the game 0, lab only 66, missing 43. "In the game": the game plays it today. 
 - **H5 The last runner is lost**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
 - **H5s We stop: a campaign is given up**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
 - **E1f A run's end as one flight, from the fight's last turn to the city**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
-- **G1 A level is given**: built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1
-- **G3h Their HQ opens**: no lab run opens it yet
 - **F8 Raid in the middle of a run**: dropped with the old rules
 - **H2 Gate to boss: the boss in his phases**: Its scene played the old game, which is gone; it comes back with slice 1 of the join.
 - **H4 Our HQ falls: the lock closes**: the old lock is in the game; the end of the new raid is under raid endings (R10)

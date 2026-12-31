@@ -81,6 +81,8 @@ const FUME_BULK := 0.7
 ## It rises behind what burns: its symbol stays in sight.
 const FUME_FROM := Vector2(0.75, -0.6)
 
+## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
+var wrecks: Array[int] = []
 var look: RaidBoardLookData
 ## The highways over the streets (city metres).
 var decks: Array[PackedVector2Array] = []
@@ -285,7 +287,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * (RING_FAR if falls.has("ring") else 0.6), falls.get("lasts", look.bit_seconds), 0.0 if falls.has("ring") else 1.0)
 	(b.get_node("Pool") as Node3D).visible = false
-	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
+	_breaking.append({"body": b, "mat": _states[id]["mat"], "id": id, "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
 	if not falls.is_empty():
 		for m: ShaderMaterial in [_states[id]["mat"], (_states[id]["mat"] as ShaderMaterial).next_pass]:
 			m.set_shader_parameter(&"gone_way", Vector4(goes.basis.x.x, goes.basis.y.x, goes.basis.z.x, goes.origin.x))
@@ -302,7 +304,7 @@ func _come_apart(delta: float) -> void:
 		body.position = q["from"] + (q["slides"] as Vector3) * _slid(share)
 		var mat: ShaderMaterial = q["mat"]
 		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < q["white"] and not q["boxed"] else 0.0)
-		if q["boxed"] and q["age"] > UNDER_FOR:  # it is all under the container now
+		if q["boxed"] and (q["age"] > UNDER_FOR or wrecks.has(q["id"])):  # it is all under the container now
 			body.visible = false
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"gone", share)
@@ -502,7 +504,7 @@ func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	mm.instance_count = BURNS.size()
+	GlLight.fill(mm, BURNS.size())
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x, BURN_SIZE.y * (1.0 - 0.12 * i), 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
@@ -532,7 +534,7 @@ func _fume(b: Node3D, on: bool, tall: float, at_once: bool, delta: float) -> voi
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = card
-		mm.instance_count = FUMES
+		GlLight.fill(mm, FUMES)
 		for i in FUMES:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3((RaidBoardEffects.luck(i + 3) - 0.5) * 0.35, FUME_FROM.x * tall, FUME_FROM.y)))
 			mm.set_instance_custom_data(i, Color(FUMES_AFTER, RaidBoardEffects.luck(i + 17), float(i) / FUMES, FUME_HIGH * look.body_high * bulk * look.metre))

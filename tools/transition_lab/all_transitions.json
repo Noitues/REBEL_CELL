@@ -48,11 +48,11 @@
 			{"id": "E1f", "name": "A run's end as one flight, from the fight's last turn to the city", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
 			{"id": "E1r", "name": "Back to the city: the run draws a raid", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=raid"]}]},
 			{"id": "E1n", "name": "Back to the city: a visit, nothing changed", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=none"]}]},
-			{"id": "G1", "name": "A level is given", "state": "missing", "note": "built on claude/helper-answer, not on this branch yet; the chevrons on the photo are in E1", "versions": []},
+			{"id": "G1", "name": "A level is given", "state": "lab", "note": "", "versions": [{"name": "one level", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1"]}, {"name": "two people", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1_two"]}, {"name": "closed without choosing", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1_later"]}]},
 			{"id": "G2", "name": "A sticker for /root", "state": "lab", "note": "", "versions": [{"name": "sticker", "scene": "transition_lab/root_lab.tscn", "args": ["--edge=G2"]}, {"name": "then an upgrade", "scene": "transition_lab/root_lab.tscn", "args": ["--edge=G2_both"]}, {"name": "closed without choosing", "scene": "transition_lab/root_lab.tscn", "args": ["--edge=G2_later"]}]},
 			{"id": "G2u", "name": "An upgrade is chosen", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/root_lab.tscn", "args": ["--edge=G2_upgrade"]}]},
-			{"id": "G3", "name": "New ground opens", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=lamps"]}]},
-			{"id": "G3h", "name": "Their HQ opens", "state": "missing", "note": "no lab run opens it yet", "versions": []}
+			{"id": "G3", "name": "New ground opens", "state": "lab", "note": "", "versions": [{"name": "tier 2", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=tier2"]}, {"name": "no new tier", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=lamps"]}]},
+			{"id": "G3h", "name": "Their HQ opens", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=hq"]}]}
 		]},
 		{"name": "City and raid", "entries": [
 			{"id": "F1", "name": "The raid is at hand", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/cityraid_joined.tscn", "args": ["--edge=F1"]}]},

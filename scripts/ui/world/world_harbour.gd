@@ -53,7 +53,7 @@ static func build(places: PackedVector3Array, metre: float, mat: ShaderMaterial)
 	many.use_custom_data = true
 	many.mesh = cube
 	var list := boxes(places)
-	many.instance_count = list.size()
+	GlLight.fill(many, list.size())
 	for i in list.size():
 		var size: Vector3 = list[i][1]
 		many.set_instance_transform(i, Transform3D(Basis.from_scale(size * metre), (list[i][0] as Vector3 + Vector3(0, size.y * 0.5, 0)) * metre))

@@ -172,9 +172,9 @@ void fragment() {
 		float side = dot(way.xz, across);
 		col += rb_neon(side > 0.0 ? 0.1 : 0.6) * bare_paint * step(0.55, abs(side)) * step(way.y, 0.6) * 0.07 * (1.0 - dark);
 		col += vec3(0.02, 0.032, 0.045) * step(0.8, edge) * float(kind != PAVING);
-		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
+		vec3 flames = rb_on_wall(rb_fire_on(at, way, rc_time(TIME))), all_round = rb_fire(at.xz, rc_time(TIME));
 		col *= mix(vec3(1.0), vec3(0.8, 0.45, 0.36), clamp(dot(all_round, vec3(1.0)), 0.0, 1.0));
-		col += bare_paint * flames * 2.2;
+		col = rb_by_fire(col + bare_paint * flames * 2.2, flames);
 		col = mix(col, vec3(0.004, 0.004, 0.012), ink * 0.92);
 		col *= mix(1.0, 0.3, dark);
 	}

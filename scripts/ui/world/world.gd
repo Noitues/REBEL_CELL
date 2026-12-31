@@ -109,6 +109,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_give([_house, _home_house] as Array[ShaderMaterial], &"their_life", look.their_life)
 	_harbour = _house_like(_mats[0])
 	_harbour.shader = WorldHarbour.SHADER
 	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
@@ -389,6 +390,11 @@ func end_of_lights(share: float = 1.0) -> void:
 ## Whether the streets glow where a front runs, as they do when power comes; light that goes out for good does not.
 func glow_front(on: bool) -> void:
 	_all(&"front_hot", look.front_hot if on else 0.0)
+
+
+## The edge of a front in `light`, for as long as it runs; without one white-hot again.
+func tint_front(light: Variant = null) -> void:
+	_all(&"front_first", null if light == null else Vector3((light as Color).r, (light as Color).g, (light as Color).b))
 
 
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:

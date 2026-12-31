@@ -1,6 +1,6 @@
 class_name LightsOut
 extends Node
-## The end of the game over a living city (P4_quit.md): the lights go out from the Core to our feet, ours last, SAVED stands beside them; then `done`,
+## The end of the game over a living city (P4_quit.md): the lights go out from the Core to our feet, ours last, SAVED stands in its corner; then `done`,
 ## once. Any press ends it at once. It is shown by `show_dark(share)`, 0 every light, 1 none.
 
 var _show := Callable()
@@ -10,22 +10,14 @@ var _t := 0.0
 
 
 ## Runs as a child of `screen`.
-static func start(screen: Control, seconds: float, says_at: Vector2, show_dark: Callable, done: Callable) -> LightsOut:
+static func start(screen: Control, seconds: float, show_dark: Callable, done: Callable) -> LightsOut:
 	var l := LightsOut.new()
 	l._show = show_dark
 	l._done = done
 	l._seconds = seconds
 	l.process_mode = Node.PROCESS_MODE_ALWAYS
 	screen.add_child(l)
-	var says := Label.new()
-	says.name = "Saved"
-	says.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	says.text = "> SAVED"
-	says.add_theme_font_override(&"font", Palette.mono())
-	says.add_theme_font_size_override(&"font_size", EdgeLayer.LOOK.said_px)
-	says.add_theme_color_override(&"font_color", PaletteSkins.chrome(Palette.NET_CYAN))
-	says.position = screen.size * says_at
-	screen.add_child(says)
+	SavedWord.on(screen, screen.size)
 	MotionSkip.register(l)
 	screen.get_tree().create_timer(EdgeLayer.LOOK.quit_most, true, false, true).timeout.connect(l.complete_motion)  # a slow machine closes too
 	return l

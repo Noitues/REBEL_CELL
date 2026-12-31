@@ -20,7 +20,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/joined2/` (here since 30 Dec, byte for byte from `claude/recursing-bhabha-971500` at ed8da4f0; read only, J2.13 is being built there) | confirmed |
 | First corporation | **Solace** (Solace Biosystems). Its HQ is the Genome Core, the double helix | 30 Dec | `storyboards/plates/solace_hq_*.jpg` | confirmed |
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
-| Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
+| Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 6 ours and 6 theirs at the start (AUTOCLAVE: 4 to 8), four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
 | Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules in words: `design/raid_breach/RAID_RULES.md`, in code: `tools/proto_web/joined2/raid_rules.js`; gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
 | Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
 | Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
@@ -34,15 +34,15 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | How we move between modes | **No cuts.** One camera in one real city, from the title to the raid | 30 Dec | `storyboards/PROGRAM.md` (four rulings), `briefs/world.md` | confirmed |
 | The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
-| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b` (`scenes/fw/fw_fight.tscn`), on GitHub since 30 Dec, being joined | confirmed |
 | The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs, all of it in one go (`tools/transition_lab/whole_loop.tscn`); in the game the title stands in it, the other screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
-| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b` (`scripts/ui/b_hq/`), on GitHub since 30 Dec, being joined; until then a stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
 | Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
-| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass`, designer's computer | log |
+| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass` | log |
 | Rarity | Colour of a spray halo behind the sticker, one size: uncommon dark blue, rare ochre, epic maroon, unique ink black. No word tags | 12 Dec | log only | log |
 | NULL wedge | Muted grey violet spray, circle and slash (NF23 A) | 10 Dec | plate `fight_null_wedge.jpg` | log |
 | Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
@@ -56,9 +56,12 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: camera after a trap | It stays while the second half of a combo is in reach, both traps in the picture; empty ground, the wheel or another move leaves | 30 Dec | `raid_board_view.gd`, `raid_shots/hold.tres` | orchestrator |
 | Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house | 30 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
 | Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page | 30 Dec | `scripts/ui/world/`, `title_city` | in the game |
-| City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
-| City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `tools/transition_lab/` | in the labs |
+| City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the game |
+| City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `storyboards/transitions/city_campaign.md` | in the game |
+| City: the campaign's map | The city between runs IS the map: CONTINUE, a place, a person, JACK IN, home again, quit, all in one camera. Switch `city_view_look.tres`, `on`. **Still only on the old page behind NETWORK (to be closed next):** claiming a site and its node type, repair / upgrade / PATROL; stationing people, DEFENSE and the armory; recruiting another class, boosts, unlocks, ring segments; SCRUB and the Heat terminal; DAEMONS; Exploits held; work order, map key, ON AIR. Raid setup and raids keep their old pages (DEFEND) | 30 Dec | `city_campaign.gd`, `city_campaign_map.gd`, `storyboards/transitions/city_campaign.md` | in the game |
+| City: ground that is not ours | Not dark: cold teal-white windows, cold side streets, few small signs (`their_life`); all that is warm is ours | 30 Dec | `shaders/city_view/` | orchestrator, from the designer's words |
 | Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road; a terminal's event stands over the same street with its room live on the CAM | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
+| Netrun: GRID VIEW | The camera rises from the street to the city view (YOUR RUN, the site, our HQ) and dives back on BACK TO THE STREET, a click or Esc; no page, no cut | 31 Dec | `scripts/ui/world/`, `city_view/` | in the game |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
@@ -68,9 +71,10 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Practice (SIMULATE) | One flight from the title into a room of ours and back out | 30 Dec | board A6 | in the labs; its fight is a stand-in |
 | CONTINUE and coming back | The camera goes straight to the street, or through the window into the very room and fight that was left | 30 Dec | `scripts/ui/netrun_scene.gd` | in the game |
 | Raid: the hand | Traps, roadblocks and posts are placed by hand on the map; the thing lifts, slams down and stays | 30 Dec | `raid_board_placing.gd`, `raid_board_posting.gd` | in the labs |
-| Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, MUTINY and BLIND PANIC approved too, FLASHOVER (7.3 of 10) gets another round |
+| Raid: named combos | Eleven of the twelve have a scene of their own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT, CRUSH, BUSY HANDS, BACKFIRE, SPILL, ROADBLOCK FOR GOOD; MARKET DAY is being built. All others stay silent by the rules | 31 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; approved, but FLASHOVER (7.5, 7.5, 7 of 10) gets a last round: one new fire for the whole raid; then the foam (five of five critics: looks like boulders). Two critics who saw stills only could not read BACKFIRE, BUSY HANDS and STAMPEDE: being mended |
 | Our HQ falls | The camera goes to our own house, its lamps go out, up over the dark city, their file comes down | 30 Dec | `CityRound.close_file` (`HqLost`, `HqCaseFile`) | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
+| City of a campaign | **One fixed city for every campaign**, the drawn one (the browser's seed 1); what differs is who sits where. Solace's HQ stands where its tower is drawn | 31 Dec | orchestrator | the raid's rules follow it |
 
 ## Where the code is
 | Branch | What | State |
@@ -78,14 +82,17 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `main` | The Godot game before the browser rules | 26 Oct. **Old rules** |
 | `claude/great-hopper-hlkzqz` | This work: raid look, transitions, storyboards | current, PR #1 |
 | `claude/helper-*` | Parts of this work, joined one by one | current |
-| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **designer's computer only**; newest known 14 Dec |
-| `art-pass` | The art kit, plates, standing rules, approved plates | GitHub has **17 Nov**; newer on the designer's computer |
-| `art/fw1`, `art/wv1`, `port-b/s8f` | Art and port branches named in the log | designer's computer only |
+| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **on GitHub since 30 Dec** (f5b1b990b, nothing half done); takes the old game out and brings its own (`scenes/b/b_game.tscn`); being joined, led by `claude/helper-fight` |
+| `port-b/s8f` | Player text, the street staged as one run | on GitHub (b25b7027b); already inside `port-campaign-b` |
+| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub in full (6f2961bc, 31 Dec); 5.6 GB: **never fetch it whole**, take single files. Fight plates and kits: `docs/handoff/art_fw1/port/refs/` (`wheel/`, `fight_header/`, `fight_ui/`, `boss_doc/`, `sticker_fx/`, `rarity_halo/`, `perks/`, `fight_guide/`, `bench_assist/`). `docs/APPROVED_PLATES.md` has rows still TO CONFIRM |
+| `vertical-slice-wip` | Session tools, onboarding, a review of 2 Nov; no game rules | on GitHub (cf3837f6), not joined |
+| `art/fw1`, `art/wv1` | Named in the log | not in the clone we asked (31 Dec) |
 | `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
 
 ## Retired: do not use as a guide
 | Retired | Replaced by | Still shown in |
 |---|---|---|
+| Raid look "BREACH" (isometric blueprint grid, `docs/concepts/raid_breach_r9/BPC_50_*` on `art-pass`, approved 12 Dec) | The top-down raid board of this branch: "Your new raid view is newer and approved" (designer, 30 Dec) | `docs/APPROVED_PLATES.md` on `art-pass` |
 | Two wheels, 30 ticks, enemy wheel and pointer | Four-wedge fight | `CLAUDE.md`, `GDD.md`, `MILESTONES.md`, `TECH_SPEC.md`, `STYLE_GUIDE.md`, `ART_BIBLE.md`, the game on `main` |
 | "Deface v3", the 12-wedge takeover plates (15 Nov) | plates `fight_*.jpg` | the art session's log |
 | The browser's fight picture as a look | It shows **rules only** | `plates/browser_*.jpg` |
@@ -123,7 +130,8 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 Nothing is open now.
 
 ## Before a release
-- A computer without Vulkan falls back to OpenGL and shows a **black city**. Either say so at the start, or make the city draw there.
+- A computer without Vulkan falls back to OpenGL. The new city (title, city view, streets, rooms, Core, raid) is drawn there nearly as with Vulkan (`GlLight`; a little less bloom), and the title says so in one line. The old city has no ink lines there. Seen on a software driver only, never on a real card.
+- Memory of the graphics card, measured on a software driver with Vulkan, so a guide: World about 420 MB at 1080p and 1.1 GB at 4K, raid about 390 MB and 1.1 GB. **Speed is unknown until it is measured on a real card** (`tools/transition_lab/world_lab.tscn -- --measure`).
 - Frame cost on a real graphics card: the command stands beside the table in `storyboards/transitions/city_built.md`. Nobody has measured it yet.
 - The whole test suite once on this branch before anything goes to `main`.
 

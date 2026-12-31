@@ -1900,6 +1900,14 @@
 		"res://tests/unit/test_run_on_street.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_city_campaign.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_gl_light.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
 		}
 	}
 }
