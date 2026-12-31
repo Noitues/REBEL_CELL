@@ -10,7 +10,7 @@ extends Control
 const NODE_NAME := "RefusalMark"
 
 
-## Flashes the refused state on `target`; `reason` (translated) also shows as a refusal note.
+## Flashes the refused state on `target`; `reason` also shows as a refusal note.
 ## Returns the mark (a second refusal restarts the one there).
 static func flash(target: Control, reason: String = "") -> RefusalMark:
 	var m := target.get_node_or_null(NODE_NAME) as RefusalMark

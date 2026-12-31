@@ -284,9 +284,12 @@ func _people(t: float, dead: float) -> void:
 		p.person = then if taken and dead >= LOOK.taken_at else _before.crew[i]
 		p.posted = share <= 0.0 and not taken
 		p.lit = false
+		if dead >= 1.0 and i < _after.crew.size() and _after.post_of(i) == NONE:  # the place they started from is lost, and its sign with it
+			p.post = ""
 		p.visible = out > 0.0
 		p.stand(Vector2(now.x, now.y) - look.posted_at * (1.0 - out) * (1.0 - share), now.z * maxf(out, 0.01), now.w)
 		p.queue_redraw()
+	city.hand.pin(city.marks.modulate.a, _lost if dead > 0.0 else ([] as Array[int]))
 	_quiet.tie()
 
 

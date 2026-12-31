@@ -6,8 +6,8 @@ extends Control
 signal chosen(yes: bool)
 signal weighed(yes: bool)
 
-const LEAVE := "GET OUT" # TR
-const STAY := "STAY" # TR
+const LEAVE := "GET OUT"
+const STAY := "STAY"
 const GAP := 14.0
 const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
 

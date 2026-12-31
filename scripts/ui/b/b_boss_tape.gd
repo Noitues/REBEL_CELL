@@ -17,7 +17,7 @@ var off: bool = false
 static func pairs(C: TakeoverContent) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for a in C.boss1_abilities:
-		out.append({"site": String(a["site"]), "id": String(a["id"]), "name": TextDb.ui_text("B_B1_" + String(a["id"]))})
+		out.append({"site": String(a["site"]), "id": String(a["id"]), "name": ContentText.ui_text("B_B1_" + String(a["id"]))})
 	return out
 
 

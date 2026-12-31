@@ -278,7 +278,7 @@ func text_of(d: BCellDoctrineData) -> String:
 	return d.text if s2() else d.text_old
 
 
-## The TextDb field a view reads for the doctrine line (`text` at scope2 1, `text_old` at 0).
+## The field a view reads for the doctrine line (`text` at scope2 1, `text_old` at 0).
 func text_field(d: BCellDoctrineData) -> String:
 	return "text" if s2() else "text_old"
 

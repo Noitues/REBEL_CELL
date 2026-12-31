@@ -22,6 +22,8 @@ const KEPT := 10
 const LEAVES := 70
 ## Presses in a store before it thinks of leaving: LEAVE hangs there all the time.
 const LINGERS := 30
+## Presses in a raid before it goes home from there, when it goes home from everywhere; from any other page it goes at once.
+const STAYS := 12
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -62,6 +64,11 @@ var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
 ## How often it came back to the campaign from the title.
 var back := 0
+## It goes home once from every kind of page.
+var everywhere := false
+var pages: Dictionary = {}  # kind of page -> how often it was left from there
+var _signs: Array = []  # what could be pressed on the page itself, at the last look
+var _was_there: Array = []  # ... when it was left
 var _home := 0
 var _came := 0  # the press that brought it to this screen
 var _left := ""  # the campaign as it was left for the title
@@ -168,9 +175,17 @@ func play() -> void:
 				if _fought and _board() == null:
 					_find("BEGUN AGAIN", "the raid that was left in the middle waits before its first step", at, "raid")
 				_left = ""
+				var signs := seen.filter(func(f: Dictionary) -> bool: return f["button"] and not f["on"] is PanelTabs).map(func(f: Dictionary) -> String: return f["key"])
+				var gone := _was_there.filter(func(k: String) -> bool: return not signs.has(k))
+				var come := signs.filter(func(k: String) -> bool: return not _was_there.has(k))
+				if not gone.is_empty() or not come.is_empty():
+					print("CAME BACK to %s: gone %s, new %s" % [_page(), gone, come])
 		if _eyes.raid != _raid:
 			_raid = _eyes.raid
 			_went_on()
+		if _front() == null and not at.begins_with("title"):
+			_signs = seen.filter(func(f: Dictionary) -> bool: return f["button"] and not f["on"] is PanelTabs).map(func(f: Dictionary) -> String: return f["key"])
+			pages.get_or_add(_page(), 0)
 		_answer(seen)
 		await _check(seen)
 		if at == "fight" and _helps and _turns >= HELP_AFTER:
@@ -248,15 +263,39 @@ func _worth(f: Dictionary) -> float:
 	return likes
 
 
+## The page on show without what lies over it, by its kind.
+func _page() -> String:
+	var c := game.gs.c if game.gs != null else null
+	var sort := String(c.offer.kind) if c != null and c.offer != null else ""
+	var script := game.view.get_script() as Script if is_instance_valid(game.view) else null
+	return "%s %s %s%s" % [c.screen if c != null else "", sort, script.get_global_name() if script != null else &"", " raid" if _board() != null else (" gain" if _gains() else "")]
+
+
+## The sheet of raid upgrades lies over the city.
+func _gains() -> bool:
+	return game.find_children("*", "RaidGainSheet", true, false).any(func(n: Node) -> bool: return (n as Control).is_visible_in_tree())
+
+
+## Is it time to go home to the title?
+func _goes_home() -> bool:
+	if _over or game.gs == null:
+		return false
+	if everywhere:
+		return int(pages.get(_page(), 1)) == 0 and (_board() == null or step - _came >= STAYS)
+	return step - _home > LEAVES and not ((brisk or _told.has("raid")) and _board() != null)
+
+
 func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
 	if says.contains("main menu"):
-		return 6.0 if step - _home > LEAVES and not _over and not ((brisk or _told.has("raid")) and _board() != null) else 0.0
+		return (1.0e5 if everywhere else 6.0) if _goes_home() else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
 	if f["on"] == first or (_left != "" and String(f["key"]).contains("/Breach]")):
 		return 1.0e6
+	if everywhere and f["on"] is PanelTabs and says.contains("pause") and _front() == null and _goes_home():
+		return 1.0e5
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
@@ -362,6 +401,8 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	_asked = f["key"]
 	if String(f["words"]).to_lower().contains("main menu"):
 		_home = step
+		_was_there = _signs
+		pages[_page()] = int(pages.get(_page(), 0)) + 1
 		_fought = _board() != null
 		_left = _campaign()
 	been[_place] = int(been.get(_place, 0)) + 1

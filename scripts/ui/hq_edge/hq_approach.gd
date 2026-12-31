@@ -3,7 +3,7 @@ extends HqEdge
 ## H1, the city to their HQ: down into the street that runs at THE GENOME CORE, up its five lengths (what is dark is our work, what burns is the fight
 ## to come), and to the gate. The second time short: straight to the gate, where everybody who fell here hangs as an empty frame.
 
-const LINE := "jack --to %s_HQ" # TR
+const LINE := "jack --to %s_HQ"
 const FALLEN_GAP := 14.0
 
 ## Somebody was here before.
@@ -30,7 +30,7 @@ func _build() -> void:
 	world.core.set_gate(1.0)
 	world.set_street_power(World.POWER_ALL)
 	_plan()
-	_line.text = tr(LINE) % facts.corp_name.to_upper()
+	_line.text = String(LINE) % facts.corp_name.to_upper()
 	_line.add_theme_font_override(&"font", Palette.mono())
 	_line.add_theme_font_size_override(&"font_size", LOOK.line_px)
 	_line.add_theme_color_override(&"font_color", Palette.TEXT_HI)

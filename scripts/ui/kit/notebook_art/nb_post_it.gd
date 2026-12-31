@@ -1,7 +1,7 @@
 class_name NbPostIt
 extends Control
 ## NB1.3: a sticky note: five colours, a sticky strip shade at the top, a curled lower corner with a
-## soft shadow, and a text slot. The text is set by the caller (already through TextDb) and drawn in
+## soft shadow, and a text slot. The text is set by the caller and drawn in
 ## the hand face. Slot API: `NbPostIt.new(colour, size)`; `text` / `text_color`; `text_rect()` is where
 ## the caller can lay its own Labels. View only.
 

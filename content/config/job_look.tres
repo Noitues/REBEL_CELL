@@ -24,3 +24,18 @@ fight = Dictionary[String, PackedStringArray]({
 "splash": PackedStringArray("1>3", "burst@2", "burst@3", "burst@4"),
 "virus": PackedStringArray("dots@2", "2>3", "dots@3", "3>4", "dots@4")
 })
+strong_paper = Color(0.86, 0.88, 0.9, 1)
+strong = Dictionary[String, String]({
+"block": "shield",
+"chain": "links",
+"delay": "clock",
+"disable": "off",
+"drain": "minus",
+"fire": "bars",
+"haywire": "bolt",
+"mark": "cross",
+"pointer": "aim",
+"rewire": "swap",
+"splash": "burst",
+"virus": "dots"
+})

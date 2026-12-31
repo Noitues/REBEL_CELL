@@ -157,6 +157,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures.bits = bits
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
+	figures.blows.debris = props.debris
 	gunfire = RaidBoardGunfire.new(look)
 	_view.add_child(gunfire)
 	_view.add_child(bits)
@@ -168,6 +169,8 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_all(&"fire_color", look.fire)
 	_all(&"quarter_map", CityQuarters.build().texture())  # the same quarters as the city view's
 	_all(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
+	_all(&"hue_map", CityHues.picture((load(CityViewLookData.CONFIG_PATH) as CityViewLookData).our_hues, CityViewGround.MOST))  # and the same hues of ours
+	_all(&"hue_at", CityHues.at(look.metre))
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"hatch", look.border_dmz)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)

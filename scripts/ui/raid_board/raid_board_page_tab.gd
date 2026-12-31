@@ -21,7 +21,7 @@ var _tween: Tween
 func _init() -> void:
 	name = "PageTab"
 	MotionSkip.register_passive(self)
-	accessibility_name = tr(RaidBoardPage.CAPTION)
+	accessibility_name = String(RaidBoardPage.CAPTION)
 	flat = true
 	custom_minimum_size = SIZE
 	size = SIZE

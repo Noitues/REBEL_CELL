@@ -7,10 +7,10 @@ extends RefCounted
 static func list(d: ConfirmDialog) -> Array[Dictionary]:
 	var q := d.question_words.strip_edges()
 	var out: Array[Dictionary] = []
-	out.append(GameMoves.mv("yes", "%s: %s" % [q, TranslationServer.translate(d.yes_word)], func(_a: Dictionary) -> String:
+	out.append(GameMoves.mv("yes", "%s: %s" % [q, String(d.yes_word)], func(_a: Dictionary) -> String:
 		d.accept()
 		return ""))
-	out.append(GameMoves.mv("no", "%s: %s" % [q, TranslationServer.translate(d.no_word)], func(_a: Dictionary) -> String:
+	out.append(GameMoves.mv("no", "%s: %s" % [q, String(d.no_word)], func(_a: Dictionary) -> String:
 		d.decline()
 		return ""))
 	return out

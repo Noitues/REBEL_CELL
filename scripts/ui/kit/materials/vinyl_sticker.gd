@@ -17,8 +17,7 @@ extends Control
 ## headless or switched off, and ends with any press another helper takes: MotionSkip
 ## passive): `slap` (APPEAR), `peel` (EXIT), `dissolve` (a temporary word into bits),
 ## `sweep` (the one gloss sweep), the idle corner flutter, and the states REST / HOVER /
-## PRESSED / DISABLED. A view; it never changes game state. The per-locale baked atlas of
-## sticker words is ART-4/10's; this is the runtime sticker.
+## PRESSED / DISABLED. A view; it never changes game state.
 
 signal motion_finished(kind: StringName)
 
@@ -991,6 +990,12 @@ func _sweep_step(t: float) -> void:
 	if t >= 1.0:
 		gloss_pos = GLOSS_POS_REST
 		gloss_k = GLOSS_REST
+
+
+## A fire has blackened `share` (0 to 1) of it and throws `light` on the rest; share 0: as ever.
+func scorch(share: float, light: Color) -> void:
+	_mat.set_shader_parameter(&"scorched", share)
+	_mat.set_shader_parameter(&"scorch_light", light)
 
 
 ## REST / HOVER / PRESSED / DISABLED (round 22 send_it_sticker: hover lifts 0.6 and grows to

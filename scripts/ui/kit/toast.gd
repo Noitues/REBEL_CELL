@@ -33,7 +33,6 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", sb)
 	label = Label.new()
 	# Callers pass translated text (H24: the respin note was translated twice).
-	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.add_theme_color_override("font_color", HudSkin.TERMINAL_TEXT)
 	label.add_theme_font_override("font", HudSkin.mono())
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

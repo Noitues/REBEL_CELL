@@ -24,7 +24,7 @@ static func plain(text: String, glossary: Dictionary) -> String:
 ## The rules sentence of `d` at upgrade `up` (0 to 2); a unique says what it does and costs in the fight that is played (`UniqueCard`).
 static func of(d: BCardData, up: int = 0) -> String:
 	var own := UniqueCard.text_of(d.proto_id) if d.unique else ""
-	return own if own != "" else plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), glossary())
+	return own if own != "" else plain(ContentText.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), glossary())
 
 
 const RULES_PATH := "res://content/b/takeover_rules/b_takeover_rules.tres"

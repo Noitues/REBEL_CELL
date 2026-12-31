@@ -2,6 +2,43 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `1ed323f75`: old saves open again, GHOST's side street, what makes pieces worth it (base: hub batch 32 `9cb1183fc`)
+**First: batch 32 refuses campaigns saved in batch 30 or 31 once they have a raid behind them.** I tried four real saves in `9cb1183fc`: all four say "The save no longer replays to the same campaign". A save replays its moves, and both the signatures (my fault, I missed it) and 62 → 26 change the raids in it. This hash opens them. **If 32 is not out yet, take the save fix with it. If it is, 33 should come soon**; I did not find that the refused saves are changed, but I did not check that either.
+- Raids already fought are replayed as they were; every raid after loading is a new one. The save now says so (`raidsFrom`), no new format number.
+- A batch 32 save has the new raids without saying it, so a save without the key is tried the old way first, then today's way.
+- Tested with real saves made by the code of batch 30, 31 and 32 (`tests/fixtures/raid_b/saved_in_batch_*.json`).
+- Your `BROWSER_EVIDENCE` is gone: the browser's row now stands beside ours as `wave_evidence_before`, because the replay needs it too. The parity tests read it there.
+
+**GHOST's side street is built** (`docs/storyboards/raid/ghost_side_street.md`, one picture). FALSE ORDERS laid by a GHOST light up the side streets of their corner; an arrow lies on the one they take now, `ChoiceMark` on the others, a press picks one. Agreed with cityraid; a raid left in the middle keeps the choice. Not looked at by critics.
+
+**26 holds in whole campaigns** (60, same bot, buying): second raid held in 22 of 60 (37%), two thirds burned in 48 of 60 (80%). First raid 57 of 60, third 1 of 11.
+
+**What makes pieces worth it?** With 26, buying already helps: the same 60 second raids are held in 25% with nothing bought and in 37% with today's five pieces. What is bought matters more than how many:
+
+| Second raid, same 60 raids replayed, credits ignored | held | two thirds burned |
+|---|---|---|
+| nothing bought | 25% | 65% |
+| today's most: 3 roadblocks, 2 traps | 37% | 78% |
+| 6 roadblocks, 2 traps | 35% | 80% |
+| no roadblocks, 5 traps | 42% | 92% |
+| 3 roadblocks, 5 traps | 48% | 93% |
+
+| Whole campaigns, credits as they are, 60 each | first raid held | second held | second two thirds | credits left before the second |
+|---|---|---|---|---|
+| today: 2 traps a raid, each 10 dearer than the last | 57 | 22 | 48 | 82 |
+| 5 traps a raid | 52 | 25 | 53 | 10 |
+| 5 traps a raid, each only 5 dearer | 55 | 18 | 51 | 9 |
+
+- **My advice: change nothing now.** More roadblocks do nothing. More trap places spend the credits, but in whole campaigns the gain is within chance (about 4 raids either way).
+- **Cheaper alone cannot help the second raid:** the bot already buys all five.
+- **Stronger pieces I did not measure**; that needs a rule, not a number.
+- If the 80 unspent credits bother you, 5 trap places is the one change I would try: it gives them a use without making the second raid much easier.
+- In the two rows with 5 places the bot also mixed its traps instead of buying only BLACKOUT, so they differ in that too.
+
+**Is one of the signatures worse than nothing?** I found no sign of it: over the same 60 campaigns the first raid leaves 1.1 evidence with them and 1.6 without, the second 51 and 46, both within chance. I did not measure each signature alone. The raid won by hand was a random search that met a different raid; your version of that test is the one in this hash.
+
+**Checked:** `check.py pre` passes against the hub. Before the last merge all 67 raid, save and golden scripts ran; the five reds among them were mine or the by-hand test, mended and run again (250 tests, 0 failing). After the merge: the ten closest scripts (67 tests) and the save scripts again (41 tests), 0 failing. Not the whole fast tier.
+
 ## `4add6d31a`: the second raid measured, signatures work in raids (base: hub batch 30 `3aed80c93`)
 **Yours to decide: one number.** I propose **`wave_evidence`, second value, 62 → 26** (about 117 → 81 evidence in the second raid). Not changed. With it the second raid is held in 36% and two thirds burned in 80% of tries. No single value meets both of your aims (40% and 70%):
 

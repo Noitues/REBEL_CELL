@@ -2,7 +2,7 @@ class_name FwBossData
 extends FwContentData
 ## GENERATED (tools/import_fw, FWB37). The HQ boss rules and the bench assists of engine v26 (data/boss.json). `bosses`: boss id -> {bars, ph2,
 ## ph3, quar, quar3b, late, life, mend, abilities, sites, names, lines}; `order` = the quarantine order by slot; `assists`: class -> {tg, line}.
-## The page's English (names, lines) is the source; the player sees it through strings.csv. Lives in content/fourwedge/fw_boss.tres.
+## The page's English (names, lines) is what the player reads. Lives in content/fourwedge/fw_boss.tres.
 
 @export var bosses: Dictionary = {}
 @export var order: PackedInt32Array = PackedInt32Array()

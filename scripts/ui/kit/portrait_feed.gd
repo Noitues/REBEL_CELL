@@ -111,7 +111,6 @@ func _init(p_class: StringName = &"", p_operative: StringName = &"", p_callsign:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = true
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_screen = ColorRect.new()
@@ -324,7 +323,7 @@ func label_words() -> String:
 	if label_text != "":
 		return label_text
 	if mode == Mode.VOICE:
-		return "> " + tr("DISPATCH")
+		return "> " + "DISPATCH"
 	var cls := class_word().to_upper()
 	return cls if callsign == "" else "%s // %s" % [cls, callsign.to_upper()]
 
@@ -375,17 +374,17 @@ func _draw_chrome() -> void:
 			if fs > 0:
 				var strip := Rect2(0, h - fs * STRIP_HEIGHT_MULT, s.x, fs * STRIP_HEIGHT_MULT)
 				c.draw_rect(strip, Color(Palette.NIGHT_SKY, STRIP_ALPHA * a))
-				var words := tr("ON %s") % site.to_upper() if site != "" else tr("STATIONED")
-				words += " // " + tr("%d fps") % roundi(Motion.amplitude(MOTION_FEED))
+				var words := "ON %s" % site.to_upper() if site != "" else "STATIONED"
+				words += " // " + "%d fps" % roundi(Motion.amplitude(MOTION_FEED))
 				HighContrast.draw_text(c, mono, Vector2(inset * 1.5, h - fs * STRIP_BASELINE_MULT), words, HORIZONTAL_ALIGNMENT_LEFT, s.x - inset * 3.0, fs, Color(accent(), a))
 		Mode.DEAD:
 			_draw_dead(c, s, a)
 		Mode.RECRUIT:
-			var words := tr("HIRE: %d SCHEMATICS") % hire_cost if hire_cost >= 0 else tr("HIRE")
+			var words := "HIRE: %d SCHEMATICS" % hire_cost if hire_cost >= 0 else "HIRE"
 			_draw_stamp(c, Vector2(s.x * 0.62, h * 0.8), words, Palette.RESIST_GOLD, a)
 		Mode.VOICE:
 			if fs > 0:
-				var foot := tr("VOICE ONLY // NO FEED")
+				var foot := "VOICE ONLY // NO FEED"
 				HighContrast.draw_text(c, mono, Vector2(0, h - inset - fs * 0.4), foot, HORIZONTAL_ALIGNMENT_CENTER, s.x, fs, Color(dispatch_red(), 0.6 * a))
 	# The label strip.
 	if fs > 0:
@@ -396,7 +395,7 @@ func _draw_chrome() -> void:
 		var pad := fs * 0.45
 		var chip_room := 0.0
 		if mode == Mode.HURT and max_hp > 0:
-			chip_room = mono.get_string_size(tr("HP %d/%d") % [maxi(0, hp), max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + pad * 3.0
+			chip_room = mono.get_string_size("Integrity %d/%d" % [maxi(0, hp), max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + pad * 3.0
 		var strip := Rect2(inset, inset, minf(s.x - inset * 2.0 - chip_room, tw + pad * 2.0 + (dot_r * 2.0 + pad if dot else 0.0)), fs * LABEL_STRIP_HEIGHT_MULT)
 		c.draw_rect(strip, Color(Palette.NIGHT_SKY, 0.72 * a))
 		var x := strip.position.x + pad
@@ -406,7 +405,7 @@ func _draw_chrome() -> void:
 		var ink := Palette.TEXT_MID if mode in [Mode.DEAD, Mode.RECRUIT] else accent()
 		HighContrast.draw_text(c, mono, Vector2(x, strip.position.y + fs * LABEL_BASELINE_MULT), words, HORIZONTAL_ALIGNMENT_LEFT, strip.end.x - x, fs, Color(ink, a))
 		if mode == Mode.HURT and max_hp > 0:
-			var chip := tr("HP %d/%d") % [maxi(0, hp), max_hp]
+			var chip := "Integrity %d/%d" % [maxi(0, hp), max_hp]
 			var cw := mono.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + pad * 2.0
 			var cr := Rect2(s.x - inset - cw, inset, cw, fs * LABEL_STRIP_HEIGHT_MULT)
 			c.draw_rect(cr, Color(Palette.HARM.darkened(0.45), a))
@@ -462,12 +461,12 @@ func _draw_dead(c: Control, s: Vector2, a: float) -> void:
 	if big >= roundi(WORD_FLOOR * Settings.text_scale):
 		var band := Rect2(0, s.y * 0.43, s.x, big * 1.5)
 		c.draw_rect(band, Color(Palette.INK, 0.85 * a))
-		HighContrast.draw_text(c, Palette.display(), Vector2(0, band.position.y + big * 1.15), tr("NO SIGNAL"), HORIZONTAL_ALIGNMENT_CENTER, s.x, big, Color(Palette.TEXT_HI, a))
+		HighContrast.draw_text(c, Palette.display(), Vector2(0, band.position.y + big * 1.15), "NO SIGNAL", HORIZONTAL_ALIGNMENT_CENTER, s.x, big, Color(Palette.TEXT_HI, a))
 	# B1b: the red pencil X is the kit's wax, written on over the feed (never faded with it).
 	PencilSet.show_on(c, PencilSet.cross_strokes(Rect2(Vector2.ZERO, s), s.y * X_INSET) if a > 0.0 else [] as Array[PackedVector2Array],
 		GreasePencilMark.Ink.THREAT, X_SEED)
 	if big >= roundi(WORD_FLOOR * Settings.text_scale):
-		_draw_stamp(c, Vector2(s.x * 0.48, s.y * 0.84), tr("FLATLINED"), Palette.HARM, a * 0.8)
+		_draw_stamp(c, Vector2(s.x * 0.48, s.y * 0.84), "FLATLINED", Palette.HARM, a * 0.8)
 
 
 ## A rubber stamp: a tilted outlined box with Anton words, centred on `at`.
