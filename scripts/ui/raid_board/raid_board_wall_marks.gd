@@ -95,12 +95,12 @@ static func wreck(ci: CanvasItem, at: Vector2, dir: Vector2, back: float, length
 	if not RaidBoardGlyphs.is_seen(at, dir, length):
 		return
 	var mid := at + dir * back
-	var a := dir.orthogonal().rotated(0.22) * length * 0.3
-	var t := dir.rotated(0.22) * length * 0.14
+	var a := dir.orthogonal().rotated(0.22) * length * 0.44
+	var t := dir.rotated(0.22) * length * 0.22
 	for side: float in [-1.0, 1.0]:
 		ci.draw_line(at + dir.orthogonal() * side * length * 0.22, mid + a * side * 0.6, Palette.VINYL_EXTRUDE, 5.0 * k, true)
 		ci.draw_line(at + dir.orthogonal() * side * length * 0.22, mid + a * side * 0.6, Palette.TEXT_MID, 2.0 * k, true)
-	_plate(ci, PackedVector2Array([mid - a - t * 0.6, mid - a * 0.6 - t, mid + a * 0.7 - t, mid + a - t * 0.5, mid + a + t, mid - a + t]), Palette.DISABLED, k * 0.7)
+	_plate(ci, PackedVector2Array([mid - a - t * 0.6, mid - a * 0.6 - t, mid + a * 0.7 - t, mid + a - t * 0.5, mid + a + t, mid - a + t]), Palette.TEXT_MID, k)
 	ci.draw_colored_polygon(PackedVector2Array([mid - a * 0.45 - t * 0.6, mid + a * 0.4 - t * 0.6, mid + a * 0.5 + t * 0.6, mid - a * 0.5 + t * 0.6]), Palette.VINYL_INK)
 
 

@@ -3,6 +3,7 @@ extends GutTest
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
+const NUMBERS := preload("res://content/config/raid_b_after.tres")
 ## Seconds of game time a wait for the rules may take (see test_raid_live).
 const PATIENCE := 120.0
 ## What the recording still says of a unit that is out, and the rules clear: nobody draws it.
@@ -64,16 +65,14 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	kept.assign(JSON.parse_string(JSON.stringify(live.moves)))
 	assert_eq(RaidBInput.replay(again, kept), "", "the saved moves alone")
 	assert_eq(again.state.phase, RaidBState.Phase.DONE)
-	assert_eq(_plays(again.state), _plays(live.raid.state), "give the same raid again, without board and looks ahead, and what may stay after it")
+	RaidBAfter.count(NUMBERS, again.state, Array(NUMBERS.titles.keys(), TYPE_STRING, &"", null))
+	assert_gt(_plays(live.raid.state)[4].size(), 0, "there are plays to compare")
+	assert_eq(_plays(again.state), _plays(live.raid.state), "give the same raid again, without board and looks ahead")
 
 
-## How the raid ended and every act of ours that can stay, with what it cost them: a raid that was played again counts that when asked (`RaidBState.again`).
+## How the raid ended and what every act of ours bought that may leave something; a raid of a save notes no others, and counts these when asked. What an act gained us (`bought`) is only for the live report.
 static func _plays(s: RaidBState) -> Array:
-	var data := RaidLiveAfter.NUMBERS
-	var kinds: Array[String] = [data.leaves_door]
-	kinds.append_array(data.leaves.values())
-	RaidBAfter.count(data, s, kinds)
-	return [s.evidence, s.steps, s.result.cost, s.combos.size(), RaidBAfter.best_of(data, s).map(func(o: RaidBOffer) -> Array: return [o.kind, o.score, o.story, o.corner, o.street, o.next])]
+	return [s.evidence, s.steps, s.result.cost, s.combos.size(), s.plays.filter(func(p: RaidBPlay) -> bool: return NUMBERS.leaves.has(p.piece)).map(func(p: RaidBPlay) -> Array: return [p.piece, p.corner, p.street, p.lost, p.out, p.crowd, p.units])]
 
 
 ## The campaign the raid was made from, as far as the recording says.

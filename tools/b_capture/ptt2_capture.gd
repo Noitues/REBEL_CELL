@@ -205,21 +205,6 @@ func _run() -> void:
 		game.refresh()
 		await _wait_city()
 		await _shot("6  a raid: talent panels (%s)" % gr.c.screen)
-	# 7 the SECOND HOLSTER and MENDER picks over the workshop
-	var gh: BCampaignSession = BJumpDriver.reach(BJumpDriver.HQ_READY, BCitySource.maker())
-	if gh != null:
-		gh.c.w2 = 1
-		var oh: BOperativeState = gh.c.crew[0]
-		var wh: Dictionary = _wheel("CQB", [TalentWheel2.HOLSTER], [])
-		oh.wheel = wh
-		gh.c.root_dmg = [1, 3]
-		gh.c.mend_q = 1
-		game.visible = false
-		var hq := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-		_page(hq)
-		hq.setup(gh)
-		await _frames(30)
-		await _shot("7  SECOND HOLSTER + MENDER picks (%s)" % gh.c.screen)
 	_close_page()
 	var sheet: Image = await _make_sheet()
 	sheet.save_png(out_dir.path_join("ptt2_sheet.png"))

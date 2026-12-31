@@ -18,8 +18,15 @@ const BAKE_SPRAY_WAIT := 30
 
 static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
+## So much of a frame goes into new faces (µs), the last piece may run over.
+const LAYERS_US := 5000
+static var _made_in := -1
+static var _made_us := 0
+static var _baking: Dictionary[String, bool] = {}
+
 var card_id: String = ""
 var layout: Dictionary = {}
+var _held := false  ## its layers are being made, a few in a frame: it draws nothing yet
 var _elements: Array = []
 var _layers: Dictionary = {}   ## card layers.json
 var _spray: FwSprayStage = null
@@ -113,7 +120,7 @@ func z_roles() -> Array[String]:
 
 
 func _draw() -> void:
-	if _layers.is_empty():
+	if _layers.is_empty() or _held:
 		return
 	# a role the stack revisits is drawn once, at its last visit (whole-layer stacking: the kit README's recompose note)
 	var order: Array[String] = z_roles()
@@ -122,12 +129,26 @@ func _draw() -> void:
 		if order.rfind(role) != i:
 			continue
 		var rel: String = _role_rel(role)
-		var tex: Texture2D = FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
+		var tex: Texture2D = layer_texture(role)
 		if tex != null:
 			draw_texture(tex, Vector2.ZERO)
 		FwSvgText.draw_items(self, FwSvgText.items_at(rel))
 	if _spray != null and _spray.is_ready():
 		draw_texture(_spray.texture(), Vector2.ZERO)
+
+
+## The picture of one role; made at its first use, then kept (FwKit).
+func layer_texture(role: String) -> Texture2D:
+	var rel: String = _role_rel(role)
+	return FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
+
+
+## One more layer may be made in this frame: the faces of a hand or a reward share the time of a frame.
+static func _has_time() -> bool:
+	if Engine.get_process_frames() != _made_in:
+		_made_in = Engine.get_process_frames()
+		_made_us = 0
+	return _made_us < LAYERS_US
 
 
 ## CRASH1: true while the bake's host, viewport and view are all alive and in the tree (any of them can be freed during an await).
@@ -152,8 +173,24 @@ static func has_art(id: String) -> bool:
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
 static func baked_texture(host: Node, p_id: String) -> Texture2D:
+	while _baking.has(p_id):  # somebody else is at it
+		await host.get_tree().process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree():
+			return null
 	if _baked.has(p_id):
 		return _baked[p_id]
+	_baking[p_id] = true
+	var tex: Texture2D = await _bake(host, p_id)
+	_baking.erase(p_id)
+	return tex
+
+
+static func _bake(host: Node, p_id: String) -> Texture2D:
+	while not _has_time():
+		await host.get_tree().process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree():
+			return null
+	var begun := Time.get_ticks_usec()
 	var view := FwCardView.new()
 	if not view.build(p_id):
 		view.free()
@@ -163,7 +200,9 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	sv.transparent_bg = true
 	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(sv)
+	view._held = DisplayServer.get_name() != "headless"
 	sv.add_child(view)
+	_made_us += Time.get_ticks_usec() - begun
 	var tree: SceneTree = host.get_tree()
 	for i in BAKE_SPRAY_WAIT:   # KVG3: the stencil layer renders first (a nested viewport), then the card samples it
 		# CRASH1: the host (and with it the viewport and the view) can be freed during any await: look at them only while they are alive.
@@ -173,6 +212,18 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	if not _bake_alive(host, sv, view):
 		_bake_drop(sv)
 		return null
+	if DisplayServer.get_name() != "headless":
+		for role: String in view.z_roles():  # one after the other, before the view draws them all at once
+			while not _has_time():
+				await tree.process_frame
+				if not _bake_alive(host, sv, view):
+					_bake_drop(sv)
+					return null
+			var from := Time.get_ticks_usec()
+			view.layer_texture(role)
+			_made_us += Time.get_ticks_usec() - from
+		view._held = false
+		view.queue_redraw()
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in BAKE_SETTLE_FRAMES:
 		await tree.process_frame

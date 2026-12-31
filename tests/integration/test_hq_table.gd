@@ -206,6 +206,23 @@ func test_the_war_chest_sells_what_the_neon_screen_sells() -> void:
 		assert_true((shop.buttons[m] as VerbSticker).disabled, m + ": no money")
 
 
+func test_a_price_is_the_one_the_move_charges() -> void:
+	g.c.doc = {0: "b_cell_doctrine_black_budget"}
+	g.cell.refresh()
+	g.c.credits = 1000
+	assert_lt(g.ws_cost("inv"), g.K.lv("buyInv"), "BLACK BUDGET lowers it")
+	table.pick(HqTable.CHEST)
+	await _settled()
+	var shop := (table.page as HqChestPage).leaves[0]
+	for k: String in ["inv", "depot", "vault"]:
+		var cost := g.ws_cost(k)
+		var said := table.page.find_children("*", "GreasePencilWord", true, false).map(func(n: Node) -> String: return (n as GreasePencilWord).text)
+		assert_has(said, BCostPen.credit_text(cost), "the price of %s is on the page" % k)
+		var had := g.c.credits
+		_buys(shop, "ws:" + k)
+		assert_eq(had - g.c.credits, cost, k)
+
+
 func _buys(leaf: HqLeaf, move: String) -> void:
 	assert_true(leaf.buttons.has(move), move)
 	if leaf.buttons.has(move):

@@ -22,6 +22,7 @@ var _spared := 0.0  # so many of the windows round it are lit in the dark
 var _spared_at := Vector2.ZERO
 var _steps: Dictionary = {}  # unit id -> its dust so far
 var _ahead: Dictionary = {}  # unit id -> the way (city) it was going
+var _torn := 0  # how many plates of its armour
 var _sparked := 0  # how many showers of sparks have flown off it
 
 
@@ -45,6 +46,7 @@ func _end() -> void:
 	_ahead.clear()
 	_steps.clear()
 	_sparked = 0
+	_torn = 0
 
 
 ## That combo of frame `now`, empty when it has none.
@@ -158,6 +160,10 @@ func _shoot() -> void:
 	var high := view.look.body_high * view.stage.bulk * view.look.metre
 	var to := middle + (from - middle).normalized() * high * STRUCK_AT
 	view.stage.gunfire.shoot(_near[0], from, to, left, high * _n(&"FIRE_BIG"), figures.facing)
+	if since >= _torn * _n(&"PLATE_EVERY") and _torn < int(_n(&"PLATES")):  # off to the side, across the shots: it is seen against the street
+		var aside := figures.facing.x * (1.0 if _torn % 2 == 0 else -1.0) - (from - to).normalized() * 0.4
+		view.stage.props.debris.plate(to + Vector3.UP * high * 0.15, aside, high * _n(&"PLATE_BIG"))
+		_torn += 1
 	if since >= _sparked * _n(&"SPARK_EVERY"):
 		_sparked += 1
 		view.stage.props.debris.sparks(to, SPARKS, (from - to).normalized())
@@ -169,6 +175,17 @@ func finishes() -> void:
 
 func takes(what: StringName) -> bool:
 	return what == RUNS and _t < INF
+
+
+## The loop holds both: who turned on it and the star.
+func loop_round(combo: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if combo["word"] != WORD or _star < 0 or _near.is_empty() or not view.at_event():
+		return out
+	for id: int in [_star, _near[0]]:
+		if view.marks.spots().has(id):
+			out.append_array(all_of(id))
+	return out
 
 
 ## Who looks where, and how far they have run.

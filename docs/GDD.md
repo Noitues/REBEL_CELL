@@ -298,8 +298,8 @@ The designer has not played the raid in the game yet.
 - **Cards:** from raid 2 on three are dealt and one may be burned while they walk, then it is gone for the campaign: ROAD
   SPIKES (all held 3 steps), FALSE ALARM (all but trucks back 3 blocks), ACCELERANT (5 steps burn double), REROUTE (move 2
   traps), KILL SWITCH (the first unit is out).
-- **Bought for one raid,** each dearer than the last: up to 3 roadblocks (8 credits, +4) and 2 traps (20, +10). The rules
-  have it; no page sells them yet.
+- **Bought for one raid,** each dearer than the last: up to 3 roadblocks (8 credits, +4) and 2 traps (20, +10). They
+  are bought on the city map while the raid waits, and can be given back until it begins.
 
 ### 7.4 A raid
 Three groups come, each at its own gate. Before each one time stands still and we **plan**; then we press RUN and they walk.

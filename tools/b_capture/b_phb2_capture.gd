@@ -62,11 +62,6 @@ func _pages() -> void:
 	await _shot("roster")
 	rb.open_op(g.c.crew[0].id)  # PHB3: the operative spread (two equal pages)
 	await _shot("roster_op")
-	_clear()
-	var hq: Control = (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate()
-	add_child(hq)
-	hq.call("setup", g)
-	await _shot("hq")
 
 
 func _show(gs: BCampaignSession) -> BRewardScreen:

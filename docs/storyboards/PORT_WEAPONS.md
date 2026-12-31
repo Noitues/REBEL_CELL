@@ -1,0 +1,49 @@
+# Raid upgrades in the place of weapons: what would change
+
+Read at hub `814cab38e` (batch 26), 2026-12-31. **Nothing is built, and the designer has not decided.** The new raid (GDD 7) reads no weapon, device, mod or trait. The proposal: the raid's own 15 UPGRADES (RAID_RULES 9: four at most, ranks I to III) take the weapons' place.
+
+**In short:** what the upgrades do is ported and judged; what is missing is getting them. All of it can stand behind one switch, `raidUpgrades`. With it off nothing changes, so no golden is touched.
+
+## Getting an upgrade: ported, and missing
+| | In the port |
+|---|---|
+| what each one does in a raid, ranks, the extra traps | yes (`RaidBState.has_upgrade`, `rank`) |
+| kept from raid to raid; the newest rank lost after a bad HARD raid | yes (`RaidBStand.upgrades`, `RaidBAfter`) |
+| three to choose from, only what this crew can use; a fifth takes the place of one (`offerPicks`, `useful`, `gain`, `pick`) | **no**: one new class, with its own dice from the campaign's seed and its own recordings |
+| what pays one: a site of tier 2 or 3 (`growth.js` UPGRADES); a raid with everything burned, or a HARD one with nearly everything | the raid counts its own (`RaidBResult.up`), nobody pays them out |
+| the sheet to pick from | drawn (`raid/spoils_gain.md`), not in the campaign |
+
+## Every place with a weapon
+| Place | Today | With the switch on |
+|---|---|---|
+| New campaign: `pick_starters`, `BStartPairs` | each operative starts with weapons | not shown. **Still drawn**, or every later draw of the `operatives` stream moves |
+| Netrun won: `_nr_entry` "wpn", `BNetrunRewardView` | RAID WEAPON among the goods | gone, or an upgrade (question 1) |
+| Netrun won: `_nr_entry` "upg" | weapon slot, inventory, depot, vault, repair | only repair |
+| Site of tier 2 or 3 won | nothing of its own | pick 1 of 3 upgrades |
+| ARMORY: `BCampaignArmory`, `HqChestArmory`, `BWeaponsScreen` | weapons and devices, at every station | upgrades, or the pieces for one raid (question 1) |
+| ORDER: `ws:order`, `HqChestOrder` | a weapon for the next raid | the leaf goes |
+| WORKSHOP: `HqChestWorkshop`, `BHqScreen` | device stars, inventory, depot, vault, repair | only repair; the rest works on the old raid alone |
+| Slots and merging: `ws:slot`, `BCampaignMerge` | a slot more; three make a star | both go; a rank takes the star's place |
+| Somebody lost or sold: `StreetSession.stash_locker` | their weapons stay with the cell | nothing to do: upgrades are the cell's |
+| ROSTER, dossier, `BOpsView`, `BTalentsScreen` | a person's weapons | the traps they bring |
+| ARCHIVE: `BArchiveLog` "weapons", `ArchiveLookup` | the file WEAPONS | the file UPGRADES |
+| Map: door MARKET (`BMapView`, `BCityPage`) | opens the weapons | opens what the Armory then sells |
+| Relics ARMORER, QUARTERMASTER | cheaper merges, weapons carried over | not offered; something else has to stand there (question 3) |
+| Traits (DEMO, MASTER, TWO-GUN, WIRED ...) | work on weapons in the old raid | **do nothing in the new raid**, already now (question 3) |
+| Talents (VETERAN HANDS, STAR POWER, SWARM TACTICS ...) | HQ and ROSTER say what they did with weapons | they have a rule in the new raid. Its words are in `content/raid_b/talent_*.tres`, but the campaign's pages read `content/b/talent/`: **wrong today, switch or not** |
+| The old raid (`raid_*.gd`, `ui/raid/`) | all of it | stays for the goldens, untouched |
+
+## Old saves
+A save is the seed and the moves. It would say `raidUpgrades`, as it says `assist2` (format 15). A save of format 14 or less replays with the switch off: its weapons, its Armory and its credits stay as they were, and it never gets an upgrade. Changing it halfway is not possible, for its moves name weapons.
+
+## Goldens
+None changes: they are recorded without the switch and pin it to 0. These would notice a mistake: `b_campaign/armory`, `merge`, `raid_plan`, `campaign_raids`, `b_campaign_v51`, `b_campaign_layout`, all of `b_raid`. New ones are needed for the offers and picks, against `raid_rules.js`, and for a campaign with the switch on. Screen tests to change with it: `test_sc1_hq_screens`, `test_hq_table`, `test_ws1_weapon_cards`, `test_b_city_campaign_mouse`, `test_prs1_start_reward_bots`, `test_phb1_archive_books`.
+
+## To decide
+1. **Does the Armory sell upgrades?** In the browser they are only won; credits buy repairs, recruits and pieces for one raid. J2.13 is balanced on that: sold upgrades make raids easier the richer we are. My advice: won only, and the MARKET sells the pieces of `RaidBShop`. If sold after all, then at a steeply rising price, and measured with bots first.
+2. **"Lockers give one".** No locker on the street gives a weapon today; the word means a person's own store. An upgrade from the street would be a new source, with the same question of balance.
+3. **Traits and the two relics:** a rule for the new raid each, or out of the offer?
+4. **The talents' words** can be put right at once, without waiting for the rest.
+
+## Order of work
+1. Offers and picks as rules, with recordings (raidend). 2. The switch, the save's format, what sites and raids pay (raidend with runend). 3. The sheet to pick from after a netrun and a raid (runend). 4. MARKET, ROSTER, ARCHIVE. The talents' words at any time.

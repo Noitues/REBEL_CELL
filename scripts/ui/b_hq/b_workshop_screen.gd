@@ -1,7 +1,7 @@
 class_name BWorkshopScreen
 extends Control
 ## SC1 (B-107 plates, NOTES section 2; designer 2026-11-16 "separate high-quality screens, not one tabbed overlay"): the
-## shared frame of the three HQ workshop screens (Recruit, Weapons + roster, Talents + dossier), an overlay on the city
+## shared frame of the ARCHIVE, an overlay on the city
 ## map: the map dimmed and blurred behind it, the door column (CREW / MARKET / DEFENSE, the active door ringed), the HUD
 ## tape (HQ integrity, credits, Heat), HQ / WORKSHOP with the screen's title, its sibling tabs, ESC. A screen extends
 ## this and builds its page in `_build_page`. Signal Up, Call Down: the screens emit move ids (`intent`), BGame applies
@@ -12,19 +12,18 @@ extends Control
 signal intent(move: String)
 ## ESC: back to the map.
 signal closed()
-## A sibling tab was pressed (TAB_WEAPONS / TAB_DOSSIER): BGame opens that screen.
+## A tab or the MARKET door was pressed: BGame opens that screen, for TAB_WEAPONS the ARMORY of HQ.
 signal tab_requested(tab: String)
-## The DEFENSE door was pressed: BGame opens the HQ upgrades screen (BHqScreen).
+## The DEFENSE door was pressed: BGame opens HQ (HqTable).
 signal defense_requested()
 
 const TAB_WEAPONS := "weapons"
-const TAB_TALENTS := "talents"
 ## PTH1 HQ8: the DOSSIER (the HQ's TALENTS door): a screen of its own, not one of the sibling tabs.
 const TAB_DOSSIER := "dossier"
-## M11HQ: the sibling tabs are WEAPONS and the DOSSIER (the talents tab, its wall of talents and the recruit tab are gone).
-const TABS: Array[String] = [TAB_WEAPONS, TAB_DOSSIER]
+## The one tab left; weapons are bought in WAR CHEST, on the table of HQ (HqTable).
+const TABS: Array[String] = [TAB_DOSSIER]
 ## The strings.csv key of each tab's word (a label key, not a content id).
-const TAB_KEY := {TAB_WEAPONS: "WEAPONS", TAB_DOSSIER: "ARCHIVE"}
+const TAB_KEY := {TAB_DOSSIER: "ARCHIVE"}
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)
 const HEAD_X := 424.0

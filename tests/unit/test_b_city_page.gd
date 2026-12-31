@@ -70,7 +70,8 @@ func _told() -> void:
 
 func test_jack_in_is_the_rules_own_move_and_the_run_comes_when_the_camera_stands() -> void:
 	assert_not_null(_page(), "the campaign opens on the city")
-	assert_eq(WorldPanels.place().node, _game, "the panels ask the game, not the view with its facts of J2.12")
+	assert_same(WorldPanels.place().node, _game, "the panels hear of this campaign from the game, not from the page")
+	assert_same(WorldPanels.session(), _game.gs)
 	var site: String = _page().facts.runs[_page().round.view.model.places()[0]]
 	_send()
 	assert_not_null(_game.gs.c.street, "the run is open")
@@ -202,6 +203,18 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
 	assert_eq(page.facts.model.raid, {}, "none waits")
 	assert_not_null(page.sign_of(&"network"))
+
+
+func test_no_level_sign_stays_over_a_raid() -> void:
+	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
+	_game.gs.maybe_raid()
+	_game.refresh()
+	var look := _page().round.view.look
+	assert_almost_eq(_page().sign_of(&"network").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
+	assert_true(_page().round.view.signs.visible)
+	await wait_until(func() -> bool: return _page().raid != null and _page().raid.waits != null, 20.0)
+	_page().play_raid()
+	assert_false(_page().round.view.signs.visible)
 
 
 func test_a_repair_is_bought_by_the_rules() -> void:

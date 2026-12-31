@@ -202,7 +202,11 @@ func _open() -> void:
 			brings.leave(1.0)
 			brings.queue_free()
 			brings = null
-		_deal()
+		var night := FirstNight.under_way(round)
+		if night != null and night.motion_running():
+			night.ended.connect(func(_skipped: bool) -> void: _deal(), CONNECT_ONE_SHOT)
+		else:
+			_deal()
 		return
 	_telling = true
 	telling.emit(true)
@@ -235,6 +239,7 @@ func play_raid() -> void:
 		return
 	_away = true
 	_deal()
+	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
@@ -243,6 +248,7 @@ func play_raid() -> void:
 
 func _raid_over(lost: bool) -> void:
 	_away = false
+	round.view.signs.show()
 	_calls = true
 	if not lost:
 		raid.queue_free()
@@ -346,18 +352,20 @@ func _deal() -> void:
 		round.view.call_out()
 	_calls = false
 	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
-	net.position = look.network_at - net.size
+	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
+	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
+	net.position = corner - net.size
 	var at := look.doors_at
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
-	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
+	if raided:
 		if raid == null:
 			raid = RaidOfCampaign.new(self)
 			raid.known.connect(_raid_known)
 			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
-		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
 		_pieces_sign()
 
 

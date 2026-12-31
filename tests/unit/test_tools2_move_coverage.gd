@@ -4,6 +4,7 @@ extends GutTest
 ## argument of a row, chip or sticker builder).
 
 const UI_DIR := "res://scripts/ui"
+const PICK := "res://scripts/ui/b/talent_pick_panel.gd"
 const PATTERN := "(?:intent\\.emit\\(|set_meta\\(\"move\",\\s*|_row_button\\([^\\n]*?,\\s*|move_chip\\([^\\n]*?,\\s*|move_sticker\\([^\\n]*?,\\s*)\"([a-z_0-9]+)(?::|\")"
 
 
@@ -25,6 +26,9 @@ func test_every_move_head_the_screens_emit_is_listed_in_moves_b() -> void:
 		for m in re.search_all(txt):
 			found[m.get_string(1)] = f
 	assert_gt(found.size(), 10, "the scan found the screens' moves")
+	# a level is picked on the CREW page: the pick panel builds the move and the page hands it on
+	if FileAccess.get_file_as_string(PICK).contains("return \"talent:"):
+		found["talent"] = PICK
 	var heads: Array = found.keys()
 	IdSort.sort_ids(heads)
 	for h in heads:
