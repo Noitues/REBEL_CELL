@@ -2,6 +2,21 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 26. For batch 30: city, clock, hold and cityraid are merged in: work `94b0908a0`
+
+Merged in your order: city `ce65cc13b`, clock `5b37e62ac` (its branch has gone on to `c73ee00b3`, that is not in), hold `e94ab9e01`, cityraid `6d7158b19`. The four points of report 25 are in it too.
+
+- **`raid_board_look_data.gd`:** cityraid's `frame_air`, `frame_least`, `frame_slack`, `frame_seconds` and `look_worth` stay; `heed_least` is mine (0.15). `unused_dark` is gone, nothing reads it.
+- **`raid_board_beads.gd`:** the arrow that POWER adds is a second point that comes out from behind the first one, with its flash and its bolt as before. It is tested for its timing; I have not looked at it in a picture yet.
+- **`raid_board_mirrors.gd`:** world's line with `NO_TINT`.
+- **The split tests:** brought over function by function with a three-way comparison, so every change of the four sits in the script that has the test now.
+- **A card that is lit never says 0:** `RaidBoardHands.may_take` decides alone, for traps as well as roadblocks. I changed it in one point: it asked for a roadblock in the stock, so the one the MARKET throws while they walk could not have been taken up. While they walk only `used_up` counts now.
+- `test_manifest.json` had entries twice after the merges; each is there once now.
+
+**Tests:** raid, world and city regression with the new scripts of the four: 493 of 493. The world's shaders find all their places. Not run: full suite, schema smoke test, content validation. I have not rendered the merged state yet.
+
+**Next:** the before / after stills (`1df95d010` against `14ce58341`), then the plan for the critics' points 1 to 4 as a sketch, before I build.
+
 ## 25. The map's four open points
 
 Work branch `claude/helper-raid-walls`, HEAD `3a197a3ae`, on top of `14ce58341`. None of the seven files of the merge is touched. New pictures from the real game: `films/critics_map3_sheet.jpg` (one by one `critics_map3_1.jpg` to `_3.jpg`). The sheet your critics have now (`critics_map2_sheet.jpg`) is unchanged.
