@@ -51,6 +51,8 @@ const NOT_STICKER: Array[String] = [
 	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
 	"helix_boss_memo",  # a corp print, a sheet of paper; GO IN and BACK on it are StickerButtons (fx)
 	"panel_sheet",  # the open book of a panel, a page
+	"title_paper",  # a page of the notebook on the title; no sticker on it
+	"slot_file",  # a campaign's folder on the title; LOAD and DELETE on it are VerbStickers (fx)
 	"liner_panel",  # the liner the stickers lie on
 	"sticker_fx",  # the kit itself
 ]

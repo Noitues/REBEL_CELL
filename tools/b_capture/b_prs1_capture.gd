@@ -55,8 +55,7 @@ func _run() -> void:
 	await _fresh()
 	var title: Control = game.view
 	title.call("press_new")
-	(title.get("seed_edit") as LineEdit).text = str(SEED)
-	title.call("confirm_new")
+	title.call("start_campaign", SEED)
 	await _until_screen(BCampaignState.SCREEN_OPS)
 	await _shot("start")
 	# one pick, START, then the pilot to the first claimed netrun

@@ -14,6 +14,7 @@ func before_each() -> void:
 	_rm()
 	game = add_child_autofree(load(SCENE).instantiate())
 	game.save_path = SAVE
+	game.show_title()
 
 
 func after_each() -> void:
@@ -21,9 +22,8 @@ func after_each() -> void:
 
 
 func _rm() -> void:
-	for p in [SAVE, BGame.SAVE_PATH]:  # SAVE2: other scripts' games autosave into the default slot
-		if FileAccess.file_exists(p):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 
 func _save_text() -> String:
@@ -59,8 +59,8 @@ func test_title_without_a_save() -> void:
 	assert_true((t.get("verbs")[&"breach"] as Button).disabled, "BREACH needs a save")
 	assert_eq((t.get("verbs") as Dictionary).keys(), [&"breach", &"overthrow"], "two verbs: the tutorial is dropped")
 	assert_false((t.get("verbs")[&"overthrow"] as Button).disabled)
-	assert_eq(t.call("live_more_rows"), PackedStringArray(["options", "quit"]), "only the rows with a screen are live")
-	for id in ["slots", "codex", "stats"]:
+	assert_eq(t.call("live_more_rows"), PackedStringArray(["logs", "options", "quit"]), "only the rows with a screen are live")
+	for id in ["codex", "stats"]:
 		assert_false((t.get("more_rows") as Dictionary).has(id), "%s has no screen in Campaign B: no row (OPTS1)" % id)
 	assert_null(t.find_child("ProfileTags", true, false), "no save, no profile")
 	assert_null(t.find_child("SaveLine", true, false), "no save, no line under BREACH")
@@ -80,17 +80,17 @@ func test_title_with_a_save_continues_it() -> void:
 	assert_null(t.find_child("Continue", true, false), "stickers alone: no CRT chip beside BREACH")
 	t.call("confirm_quit")
 	var q := t.get("_confirm") as ConfirmDialog
-	assert_true(q.yes_button is SendItSticker and q.no_button is SendItSticker, "the quit dialog is two stickers")
+	assert_true(q.yes_button is VerbSticker and q.no_button is VerbSticker, "the quit dialog is two stickers")
 	q.queue_free()
 	t.set("_confirm", null)
 	assert_true(t.call("press_continue"))
 	assert_eq(game.gs.c.seed, SEED)
 
 
-func test_overthrow_starts_the_seed_in_the_field() -> void:
-	var t: Control = game.view
-	t.call("press_new")
-	assert_true(t.call("confirm_visible"), "OVERTHROW opens the seed confirm")
-	(t.get("seed_edit") as LineEdit).text = str(SEED)
-	t.call("confirm_new")
+func test_overthrow_starts_the_seed_that_is_chosen() -> void:
+	var t := game.view as BTitleView
+	t.press_new()
+	assert_eq(t.page_name, BTitleView.NEW)
+	t.choices.city_seed.step(SEED - 1 - t.choices.city_seed.index)
+	t.choices.start.pressed.emit()
 	assert_eq(game.gs.c.seed, SEED)

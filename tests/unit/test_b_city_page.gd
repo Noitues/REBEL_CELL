@@ -70,7 +70,8 @@ func _told() -> void:
 
 func test_jack_in_is_the_rules_own_move_and_the_run_comes_when_the_camera_stands() -> void:
 	assert_not_null(_page(), "the campaign opens on the city")
-	assert_not_null(WorldPanels.place(), "the panels have the facts of this campaign")
+	assert_same(WorldPanels.place().node, _game, "the panels hear of this campaign from the game, not from the page")
+	assert_same(WorldPanels.session(), _game.gs)
 	var site: String = _page().facts.runs[_page().round.view.model.places()[0]]
 	_send()
 	assert_not_null(_game.gs.c.street, "the run is open")

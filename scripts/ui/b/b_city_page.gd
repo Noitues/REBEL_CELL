@@ -123,7 +123,7 @@ func _init() -> void:
 	round.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## The city says to the panels that it has the screen. Until they have the facts of this campaign the bar and the books over it are the only ones.
+## The city says to the panels that it has the screen. The panels hear of the campaign from `BGame` alone: what the city says of itself is taken back.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
 	while p != null and is_ancestor_of(p.node):

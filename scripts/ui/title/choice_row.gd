@@ -5,10 +5,10 @@ extends HBoxContainer
 
 signal changed(index: int)
 
-const ART_NAME_W := 110.0
-const VALUE_W := 340.0
+const ART_NAME_W := 60.0
+const VALUE_W := 120.0
 const ARROW_W := 36.0
-const LINE := 2
+const VALUE_PX := 34
 
 ## {name, tip} in order.
 var options: Array[Dictionary] = []
@@ -20,13 +20,12 @@ var _more := Button.new()
 
 func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 	add_theme_constant_override(&"separation", UiTheme.SP_S)
-	var l := Chrome.caps_label(head.to_upper(), UiTheme.LABEL, PaletteSkins.chrome(Palette.NET_CYAN))
+	var l := TitlePaper.pen(head, TitlePaper.WORD_PX, true)
 	l.custom_minimum_size.x = ART_NAME_W
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(l)
 	for b: Button in [_less, value, _more]:
-		for box: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed", &"focus"]:
-			b.add_theme_stylebox_override(box, StyleBoxEmpty.new())
+		TitlePaper.as_line(b)
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		add_child(b)
 	_less.name = "Less"
@@ -40,13 +39,7 @@ func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 	value.custom_minimum_size.x = VALUE_W
 	value.clip_text = true
 	value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	value.add_theme_font_override(&"font", Palette.display())
-	value.add_theme_font_size_override(&"font_size", Chrome.px(UiTheme.HEADING))
-	var held := StyleBoxFlat.new()  # a line under what the keyboard holds
-	held.draw_center = false
-	held.border_width_bottom = LINE
-	held.border_color = PaletteSkins.chrome(Palette.NET_CYAN)
-	value.add_theme_stylebox_override(&"focus", held)
+	value.add_theme_font_size_override(&"font_size", VALUE_PX)
 	_less.pressed.connect(step.bind(-1))
 	_more.pressed.connect(step.bind(1))
 	value.pressed.connect(step.bind(1))
