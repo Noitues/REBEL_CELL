@@ -8,7 +8,7 @@ extends Control
 
 signal pressed(index: int)
 
-const CARD_PX := 136.0
+const CARD_PX := 168.0
 const PICK_LIFT_PX := 22.0
 const MUTE_GREY := 0.8                      ## wvMute is feColorMatrix saturate 0.2: the mix toward luminance is 1 - 0.2
 const MUTE_DIM := 0.0                       ## no darkening: the kit's mute only drains the colour
@@ -20,11 +20,10 @@ const RIM_PX := 5.0
 const CORNER_PX := 14.0
 const NAME_FS := 17
 const SMALL_FS := 13
-const KEY_FS := 18
 const COST_R := 14.0
 ## FWB18a: a hovered card is drawn HOVER_SCALE times larger, its bottom edge on the row's, its centre on the card's, clamped inside
 ## the 1920x1080 frame; the row layout (this control's rect) never changes, and HOVER_Z puts it over its neighbours.
-const HOVER_SCALE := 2.5
+const HOVER_SCALE := 2.0
 const HOVER_Z := 20
 const HOVER_EDGE_PX := 6.0
 const FRAME_RECT := Rect2(0, 0, 1920, 1080)
@@ -205,8 +204,6 @@ func _draw() -> void:
 			draw_texture_rect(face, r, false)
 	elif not fx_draws:
 		_draw_placeholder(r, wv)
-	var mono: Font = FwKit.font_for("IBM Plex Mono", 700)
-	draw_string(mono, r.position + Vector2(6, -4 + KEY_FS), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, KEY_FS, Color(String(wv["dim"])))
 
 
 func _draw_placeholder(r: Rect2, wv: Dictionary, ci: CanvasItem = null) -> void:

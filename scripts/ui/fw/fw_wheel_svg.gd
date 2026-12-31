@@ -166,8 +166,9 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var flipped: bool = bool(w.get("just_taken", false))
 	var jam: bool = acts == 0 or flipped
 	var nul: bool = t == FwResolver.NULL_TYPE   # NF24: no value and no zz on a NULL wedge, its icon in the NULL ink
+	var quiet: bool = bool(m.get("quiet", false))
 	var val: String = ""
-	if not jam:
+	if not jam and (ours or not quiet or bool(w.get("under_needle", false))):  # what is theirs acts under a needle only
 		val = ("" if _idle(m, w) else "×2") if t == "STATUS" else str(int(w.get("value", 0)))
 	var clip: String = "wvc2_%d" % i
 	_clip_defs[clip] = "<clipPath id=\"%s\"><path d=\"%s\"/></clipPath>" % [clip, _sector(cx, cy, a - 14.2, a + 14.2, r0 + 3, r1 - 2)]
@@ -202,8 +203,9 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		if val != "":
 			ink_s += tx(vp.x, vp.y + 18, val, {"f": fonts["FMONO"], "w": 700, "fs": 52, "c": "#eef6fb"})
 		var lp: Vector2 = _p(cx, cy, float(ra["icon"]) + 38, a + 9.6)
-		ink_s += tx(lp.x, lp.y + 4, String(g["TSHORT"][t]), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"] if jam else cat, "ls": 1.5})
-		if jam:
+		if not quiet:
+			ink_s += tx(lp.x, lp.y + 4, String(g["TSHORT"][t]), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"] if jam else cat, "ls": 1.5})
+		if jam and not quiet:  # its icon is grey
 			ink_s += tx(ip.x, ip.y + 5, "JAMMED", {"f": fonts["FMONO"], "w": 700, "fs": 13, "c": "#9aa6b4", "ls": 1.5, "st": wv["plate"], "sw": 5})
 		ink_s += "<rect x=\"%s\" y=\"%s\" width=\"42\" height=\"36\" rx=\"2\" fill=\"#071016\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [f1(hp_p.x - 21), f1(hp_p.y - 18), hair]
 		ink_s += tx(hp_p.x, hp_p.y + 10, str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": 28, "c": "#eef6fb"})
@@ -212,7 +214,7 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var places: Array[Dictionary] = [{"role": "ink", "at": ip, "r": isz * 0.5, "turns": false}, {"role": "ink", "at": hp_p, "r": 26.0, "turns": false}]
 	if ours or val != "":
 		places.append({"role": "ink", "at": vp, "r": 30.0, "turns": false})
-	if not ours:
+	if not ours and not quiet:
 		places.append({"role": "ink", "at": _p(cx, cy, float(ra["icon"]) + 38, a + 9.6), "r": 16.0, "turns": false})
 	var cs: Array = chips(w)
 	for mi in cs.size():
@@ -360,6 +362,8 @@ static func _needles(m: Dictionary, cx: float, cy: float, r1: float, wv: Diction
 		var ly: float = p.y - 40 if top else p.y + 36
 		if not corp:
 			s += tx(lx, ly, "×2", {"f": fonts["FSTEN"], "w": 900, "fs": 30, "c": wv["you"], "st": wv["ink"], "sw": 6})
+		elif bool(m.get("quiet", false)):
+			pass  # the needle's red is the threat
 		elif acts == 0:
 			s += tx(lx, ly, "JAMMED", {"f": fonts["FMONO"], "w": 700, "fs": 13, "c": wv["dim"], "ls": 1.5})
 		else:

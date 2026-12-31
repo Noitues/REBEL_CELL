@@ -30,7 +30,8 @@ static func from_board(s: FwState, c: FwContent) -> Dictionary:
 			if s.pos(i, c.cfg) == slot:
 				needles.append({"slot": slot, "wedge": i, "angle_deg": angle_of(slot)})
 	var enemy: FwEnemyData = c.enemies.get(s.enemy_id)
-	var m: Dictionary = {"turn": s.turn, "rot": s.rot, "ours_owned": s.owned("P"), "corp_owned": s.owned("C"), "wedges": wedges,
+	# "quiet": only what is needed before SEND IT is written on the wheel (a still of the kit has every word of its plate)
+	var m: Dictionary = {"quiet": true, "turn": s.turn, "rot": s.rot, "ours_owned": s.owned("P"), "corp_owned": s.owned("C"), "wedges": wedges,
 		"needles": needles, "geometry": geo, "corp_signature": enemy.signature_status if enemy != null else "",
 		"camera_push_k": 0, "camera_scale": 1, "camera_focus_wedge": -1, "active_steps": []}
 	return m

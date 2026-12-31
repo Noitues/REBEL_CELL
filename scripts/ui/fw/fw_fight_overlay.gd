@@ -17,6 +17,9 @@ const VEIL_ALPHA := 0.62
 const TAG_PX := 15
 const TAG_PAD := Vector2(6.0, 3.0)
 const MARKS := "boss_marks"
+const NUMBER_PX := 52
+const NUMBER_RIM := 10
+const NUMBER_AT := 0.62
 const TEXT_GAP_PAD: float = 8.0   ## kit px kept right of a SEALED word inside its tag's body
 
 var centre := Vector2(960, 468)
@@ -26,6 +29,10 @@ var r1: float = 372.0
 var legal_pos: Array[int] = []
 var hover_pos: int = -1
 var energy: int = 0
+## The fight is over: only who fought stays.
+var resting := false
+## What a wedge of theirs would do, by position: written on it while the mouse is there ({"text", "at"}), as only those under a needle have it always.
+var numbers: Dictionary = {}
 var energy_max: int = 0
 var shields: int = 0
 ## FWB47: the plate's heart and first free-loss shield (frame px; set from the kit), and the shield step.
@@ -208,12 +215,19 @@ func _draw() -> void:
 	var you := Color(String(wv["you"]))
 	if hover_pos >= 0:
 		draw_colored_polygon(sector(hover_pos), Color(FwKit.WHITE, HOVER_ALPHA))
+		if numbers.has(hover_pos):
+			var font: Font = FwKit.font_for("IBM Plex Mono", 700)
+			var say := String(numbers[hover_pos])
+			var at := _mid(hover_pos, NUMBER_AT) + Vector2(-font.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_PX).x * 0.5, NUMBER_PX * 0.35)
+			draw_string_outline(font, at, say, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_PX, NUMBER_RIM, Color(String(wv["ink"])))
+			draw_string(font, at, say, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER_PX, Color(String(wv["paper"])))
 	_draw_boss_marks(wv)
 	for p: int in legal_pos:
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], you, OUTLINE_PX, DASH_PX)
-	FwFightUi.draw_pips(self, energy, energy_max)
+	if not resting:
+		FwFightUi.draw_pips(self, energy, energy_max)
 	FwFightUi.draw_heart(self, heart_at)
 	for i in shields:
 		FwFightUi.draw_shield(self, shields_at + Vector2(float(i) * shield_step, 0.0))

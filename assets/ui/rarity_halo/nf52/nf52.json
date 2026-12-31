@@ -12,6 +12,11 @@
  "size_k": 1.28,
  "size_rule": "ellipse radii = size_k x half the sticker box (w/2, h/2), centred on the sticker; the same for every tier; scale the texture by box / reference box; loot faces: box = silhouette bbox",
  "tier_rgb": {
+  "common": [
+   150,
+   158,
+   170
+  ],
   "uncommon": [
    45,
    60,

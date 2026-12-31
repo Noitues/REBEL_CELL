@@ -50,8 +50,14 @@ const FIGHT := preload("res://scripts/ui/b/b_fight_view.gd")
 const STICKER_SIZE := Vector2(148, 108)
 const MINI_SIZE := Vector2(76, 60)
 ## PTR1: the right page's rows. The REROLL sticker's top, the first row's top, the gap under a row, a row's section word.
-const REROLL_Y := 160.0
-const ROW_Y := 226.0
+## The price tag of REROLL hangs beside the page's title.
+const REROLL_AT := Vector2(196.0, 14.0)
+const ROW_Y := 212.0
+## A four-wedge sticker's box: as large as the page is wide for so many, smaller when other rows lie under them. Its face has air round it: boxes of a
+## row stand FACE_STEP of their width apart.
+const FACE_BOX := 182.0
+const FACE_BOX_ROWS := 150.0
+const FACE_STEP := 0.96
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
@@ -63,8 +69,6 @@ const IMP_NOTE_W := 190.0
 const IMP_OR_DY := 0.35
 const IMP_OR_STEP := 22
 ## PTR1 RW10: REROLL's lettering px, its pen cost loop (radius).
-const REROLL_PX := 24
-const REROLL_LOOP := 14.0
 ## PTR1 RW12: the book is at least this tall (page px) and keeps this much under its lowest content.
 const BOOK_MIN_H := 360.0
 const BOOK_PAD := 56.0
@@ -73,8 +77,13 @@ const BOOK_GROW := 1.0
 const BOOK_ROOM := Vector2(56.0, 606.0)
 const BOOK_SIDE := 14.0
 ## PTR1 RW5: the hacker's log: the entries' top and their step.
-const HLOG_Y := 166.0
+const HLOG_Y := 372.0
 const HLOG_STEP := 38.0
+## The ring as the fight left it: the middle of its print on the left page, how large, how it lies.
+const PRINT_AT := Vector2(216.0, 262.0)
+const PRINT_PX := 196.0
+const PRINT_TILT := -6.0
+const PRINT_CORNERS := 72
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
 const LOG_Y := 118.0
 const POCKET := Rect2(97, 190, 260, 160)
@@ -773,16 +782,18 @@ func _build_left(k: StringName) -> void:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
-	var log_l: Label = BNotebookLook.small((tr("loot log") if k == K_TERMINAL else tr("hacker's log")), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	var beaten := _beaten()
+	var log_l: Label = BNotebookLook.word(beaten, UiTheme.font_px(UiTheme.TITLE)) if beaten != "" else \
+		BNotebookLook.small((tr("loot log") if k == K_TERMINAL else tr("hacker's log")), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	log_l.name = "LootLog"
 	log_l.position = Vector2(BNotebookLook.LEFT_X, LOG_Y)
 	_left.add_child(log_l)
-	if n != null:
+	if n != null and beaten == "":
 		var at: Label = BNotebookLook.small(tr("- node %d, %s") % [n.layer, BWords.node_word(n.type).to_lower()], UiTheme.font_px(UiTheme.BODY))
 		at.position = log_l.position + Vector2(log_l.get_minimum_size().x + UiTheme.SP_S, 4.0)
 		_left.add_child(at)
 	_build_pocket(k)
-	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(HLOG_Y)
+	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(_build_print(HLOG_Y))
 	if k == K_RACK_MID or k == K_RACK_FINAL:
 		y = _build_bank(y)
 		if k == K_RACK_MID:
@@ -801,19 +812,49 @@ func _integrity(hp: int) -> int:
 	return FwStreetAdapter.integrity_in(hp, gs.c.street.max_hp, FwSeamConfigData.shipped().integrity_scale)
 
 
-## PTR1 RW5: the hacker's log of the fight just won, a handwritten ledger: integrity lost, the clock and its challenge, segments
-## held, credits stolen, Heat. Returns the y under it.
+## Who was beaten: the enemy of the last fight, "" when the record has none.
+func _beaten() -> String:
+	var fr: Dictionary = gs.c.last.get("fw", {})
+	var e: FwEnemyData = FwContent.shared().enemies.get(String(fr.get("enemy", "")))
+	return e.display_name.to_upper() if e != null else ""
+
+
+## A print of the ring as the fight left it (the stage hands it over as the view's `ring`). Returns where the log starts: `y`, or higher without one.
+func _build_print(y: float) -> float:
+	var tex: Texture2D = get_meta(&"ring") if has_meta(&"ring") else null
+	if tex == null:
+		return PRINT_AT.y - PRINT_PX * 0.5
+	var round := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for i in PRINT_CORNERS:  # the ring alone: its picture is a square with the tips of the needles in its corners
+		var dir := Vector2.from_angle(TAU * i / PRINT_CORNERS) * 0.5
+		round.append((Vector2(0.5, 0.5) + dir) * PRINT_PX)
+		uv.append(Vector2(0.5, 0.5) + dir)
+	var t := Control.new()
+	t.name = "RingPrint"
+	t.draw.connect(func() -> void: t.draw_colored_polygon(round, Color.WHITE, uv, tex))
+	t.size = Vector2(PRINT_PX, PRINT_PX)
+	t.position = PRINT_AT - t.size * 0.5
+	t.pivot_offset = t.size * 0.5
+	t.rotation_degrees = PRINT_TILT
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left.add_child(t)
+	return y
+
+
+## The log of the fight just won, only what there is to tell: credits stolen, integrity lost, Heat raised. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var lost: int = maxi(0, _integrity(int(s.hp_at.get(n.layer, s.hp))) - _integrity(s.hp)) if n != null else 0
-	var stolen: int = int(rec.get("credFast", 0))
-	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
-		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
-		["turns", tr("turns to win"), str(int(rec.get("turns", 0))), Palette.INK],
-		["stolen", tr("credits stolen"), "+$%d" % stolen, Palette.GAIN_INK if stolen > 0 else Palette.PAPER_INK_SOFT]]
+	var stolen: int = int(rec.get("credWin", 0)) + int(rec.get("credFast", 0)) + int(rec.get("credOver", 0))
+	var rows: Array[Array] = []  # [row id, what, the value, the value's ink]
+	if stolen > 0:
+		rows.append(["stolen", "credits stolen", "+$%d" % stolen, Palette.GAIN_INK])
+	if lost > 0:
+		rows.append(["integrity", tr("integrity lost"), "-%d" % lost, Palette.HARM_INK])
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", tr("heat raised"), TextDb.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
@@ -1231,11 +1272,11 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 	pg.add_child(o)
 
 
-## PTR1 RW7 / RW8: one reward sticker at the fight hand's size, nothing under it, no tooltip (the Slap Stack holds the text).
-func _reward_sticker(pg: Control, key: String, at: Vector2) -> BRewardSticker:
+## PTR1 RW7 / RW8: one reward sticker in a box of `box`, nothing under it, no tooltip (the Slap Stack holds the text).
+func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
 	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
-	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), STICKER_SIZE)
+	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box, fw_offer)
 	st.position = at
 	pg.add_child(st)
 	return st
@@ -1294,8 +1335,8 @@ func _build_reward(k: StringName) -> void:
 	_page_head(pg, tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
-		_build_reroll(pg, o)
 		y = _build_cards_row(pg, o) + ROW_GAP
+		_build_reroll(pg, o)  # over the sprays
 	if pages.has(P_IMPS):
 		y = _build_imps_row(pg, o, y) + ROW_GAP
 	if pages.has(P_UNIQ):
@@ -1305,41 +1346,43 @@ func _build_reward(k: StringName) -> void:
 ## The programs' row; returns the y under it.
 func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 	var n: int = o.cards.size()
-	var step: float = _row_step(n, STICKER_SIZE.x)
-	var x: float = _row_x(n, step, STICKER_SIZE.x)
+	var box := _card_box(o)
+	var step: float = _row_step(n, box.x) if o.loot.is_empty() else box.x * FACE_STEP
+	var x: float = _row_x(n, step, box.x)
 	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = o.cards[i]
-		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, ROW_Y))
+		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, ROW_Y), box)
 		st.name = "Card_" + key
 		st.set_selected(sel_card == key)
 		st.pressed.connect(func() -> void: toggle_move("card:" + key))
 		items["card:" + key] = st
 		row.append(st)
 	_cap_row(row, step)
-	return ROW_Y + STICKER_SIZE.y
+	return ROW_Y + box.y
 
 
-## PTR1 RW10: REROLL, a colored sticker above the programs' row on the left; its credit cost is circled grease pen on its
-## corner (RW13), never printed on the sticker. Off once a program is picked or sent; grey when the cost is not covered.
+## The box of a sticker in the first row.
+func _card_box(o: StreetOfferState) -> Vector2:
+	if o.loot.is_empty():
+		return STICKER_SIZE
+	var side := minf(FACE_BOX if _pages_now(o).size() == 1 else FACE_BOX_ROWS, BNotebookLook.RIGHT_W / (FACE_STEP * maxf(1.0, o.cards.size())))
+	return Vector2(side, side)
+
+
+## REROLL and its price are one price tag, beside the title. Off once a program is picked or sent; the price struck out when it is not covered.
 func _build_reroll(pg: Control, o: StreetOfferState) -> void:
 	if o.power_pick:
 		return
 	var pr: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
-	var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
-		"have": gs.c.purse()})
-	var inked: bool = _card_inked(o)
-	var rr := VerbSticker.new(tr("REROLL"), VerbSticker.Fill.YELLOW, float(REROLL_PX) / maxf(Settings.text_scale, 1.0), BNotebookLook.VERB_TILT)
-	rr.pre_translated = true
-	rr.refit()
+	var rr := BTakeTag.new("REROLL", pr, {} if gs.c.purse() >= pr else {"why": StreetSession.WHY_CREDITS}, 0)
 	rr.name = "Move_reroll"
 	rr.set_meta("move", "reroll")
-	rr.position = Vector2(BNotebookLook.RIGHT_X, REROLL_Y)
-	rr.disabled = why != "" or inked or sel_card != ""
+	rr.hang_at(Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y) + REROLL_AT)
+	rr.disabled = rr.disabled or _card_inked(o) or sel_card != ""
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
 	pg.add_child(rr)
 	buttons["reroll"] = rr
-	BCostPen.attach(rr, BCostPen.credit_text(pr), Vector2(rr.size.x - REROLL_LOOP * 0.5, REROLL_LOOP * 0.4), REROLL_LOOP, GreasePencilMark.Ink.CREDIT)
 
 
 ## SV1 (SY29 carriers): "works for <operative>" for an implant the cell owns; empty otherwise.

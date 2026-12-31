@@ -57,12 +57,12 @@ func test_no_text_under_reward_stickers_and_reroll_cost_is_pen() -> void:
 	assert_null(v.find_child("Rules", true, false), "no rules text under a sticker")
 	var key: String = game.gs.c.offer.cards[0]
 	var st := v.items["card:" + key] as BRewardSticker
-	assert_eq(st.size, BRewardScreen.STICKER_SIZE, "reward stickers are the fight hand's size")
+	assert_gt(st.size.y, BRewardScreen.STICKER_SIZE.y * 1.6, "three four-wedge stickers alone on the page are large")
+	assert_ne(st.halo_tier(), "", "each has its spray")
 	assert_eq(UiTip.noted(st), "", "no tooltips (4A)")
 	var rr: Button = v.buttons.get("reroll")
-	assert_not_null(rr, "REROLL is a sticker on the page")
-	assert_false(rr is Button and rr.text.contains("cr"), "no credit price on the sticker")
-	assert_not_null(rr.get_node_or_null(BCostPen.NODE_NAME), "its cost is circled grease pen")
+	assert_true(rr is BTakeTag, "REROLL and its price are one tag")
+	assert_true((rr as BTakeTag).tag.text.begins_with("$"))
 
 
 func test_implant_chip_wears_post_it_and_tape_tags() -> void:
@@ -107,7 +107,8 @@ func test_ptd1_brief_post_it_is_short_and_tilted() -> void:
 ## PTD1 RW15 / RW16: the hacker's log has no CHALLENGES and no SEGMENTS HELD line.
 func test_ptd1_hacker_log_has_no_challenges_or_segments() -> void:
 	var v: BRewardScreen = await _page()
-	assert_not_null(v.find_child("Log_integrity", true, false), "the log is there")
+	assert_not_null(v.find_child("LootLog", true, false), "who was beaten")
+	assert_null(v.find_child("Log_turns", true, false), "only what there is to tell")
 	assert_null(v.find_child("Log_challenge", true, false), "no CHALLENGES line")
 	assert_null(v.find_child("Log_held", true, false), "no SEGMENTS HELD line")
 

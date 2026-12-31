@@ -1005,6 +1005,8 @@ func _lay_page() -> void:
 	if sc != _view_script:
 		_set_view(sc)
 		view.set_meta(&"room_behind", true)
+		if c.screen == BCampaignState.SCREEN_REWARD and gs.ss != null and not c.last.is_empty():
+			view.set_meta(&"ring", stage.ring_print())
 	(view as BView).refresh(gs)
 	_show_card()
 

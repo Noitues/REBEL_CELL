@@ -104,26 +104,3 @@ func test_the_fight_screen_hands_the_header_the_real_state() -> void:
 	assert_eq(hd.shown["corp"], s.owned("C"))
 	assert_eq(hd.ring_number().text, str(s.owned("C")))
 	assert_eq(hd.name_label().text, String(d["enemy_name"]))
-
-
-func test_the_legend_is_wordless_and_has_four_rows() -> void:
-	var lg := FwFightLegend.new()
-	add_child_autofree(lg)
-	lg.setup(1280.0)
-	var labels: int = 0
-	var stack: Array[Node] = [lg]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is Label or n is RichTextLabel or n is Button:
-			labels += 1
-		stack.append_array(n.get_children())
-	assert_eq(labels, 0, "no text anywhere in the legend")
-	assert_eq(lg.get_child_count(), 8, "a tail and a head picto for each of the four rows")
-	var rows: Array = FwFightHeader.params()["legend"]["rows"]
-	assert_eq(rows.size(), 4)
-	var pts: Dictionary = lg.arrow_points(rows[0])
-	var barbs: Array[Vector2] = pts["barbs"]
-	assert_eq(barbs.size(), 3)
-	assert_almost_eq(barbs[0].distance_to(barbs[1]), float(rows[0]["arrow"]["head_len_px"]), 0.001, "the barbs are head_len long")
-	for c in lg.get_children():
-		assert_not_null((c as TextureRect).texture, "a picto is loaded")

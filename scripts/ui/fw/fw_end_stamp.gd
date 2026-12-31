@@ -66,6 +66,11 @@ func _ready() -> void:
 	_root.add_child(_sheet)
 
 
+## The word lies at this height (px of the frame) instead of over the wheel's middle.
+func lift_to(y: float) -> void:
+	_root.position.y = y
+
+
 ## Starts the stamp for "VICTORY" or "DEFEAT"; `animate` false (headless, reduced motion) shows the final frame at once.
 func play(word_: String, animate: bool = true) -> void:
 	if _m.is_empty() or not FwEndStampTimeline.WORDS.has(word_):

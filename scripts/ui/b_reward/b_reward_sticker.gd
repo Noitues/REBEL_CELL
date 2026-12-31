@@ -30,6 +30,9 @@ var fw_face: Texture2D = null
 
 ## RAR4: the halo tier of a kit card face (its rarity code; common and the dead card have none).
 const FW_TIERS: Dictionary = {"U": "uncommon", "R": "rare", "Q": "unique"}
+## The tier that is sprayed only where every sticker is (`setup`).
+const PLAIN_TIER := "common"
+var _every := false
 ## RAR4: the page layer that paints the rarity halo behind the sticker (null without a tier).
 var halo_layer: RarityHaloLayer = null
 
@@ -38,9 +41,11 @@ func fw_halo_tier() -> String:
 	return String(FW_TIERS.get(fw_data.rarity, "")) if fw_data != null else ""
 
 
-## RAR4: the halo's tier: a kit face's rarity code, else the card's rarity word; "" for a tier without a halo.
+## RAR4: the halo's tier: a kit face's rarity code, else the card's rarity word; "" for a tier without a halo; common has one only on a page where all have.
 func halo_tier() -> String:
 	var t: String = fw_halo_tier() if fw_data != null else rarity_word()
+	if t == "" or t == PLAIN_TIER:
+		return PLAIN_TIER if _every else ""
 	return t if RarityHalo.has_halo(t) else ""
 
 
@@ -58,9 +63,10 @@ func set_rarity_cap(left: float, right: float) -> void:
 		halo_layer.set_cap(left, right)
 
 
-## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
-func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardSticker:
+## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`; `every`: it is sprayed whatever its rarity.
+func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, every: bool = false) -> BRewardSticker:
 	k = key
+	_every = every
 	ArchiveLookup.tag(self, ArchiveLookup.STICKERS, key)  # PHB1: right-click looks the sticker up
 	up = p_up
 	d = data

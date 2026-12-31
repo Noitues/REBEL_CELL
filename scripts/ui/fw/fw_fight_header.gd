@@ -117,6 +117,7 @@ func setup(frame_w: float) -> void:
 	_build_name()
 	_build_tab()
 	_build_ring()
+	_ring.visible = false  # the hub counts
 	_build_tape()
 
 
