@@ -384,7 +384,8 @@ func show_at(t: float) -> void:
 	var state := {"waits": _still.duplicate()}
 	var key := ""
 	var won := case.won()
-	var front := 0.0
+	var again := won and case.site in case.before.ours  # a deeper site of a place that was ours: it never goes dark
+	var front := 1.0 if again else 0.0
 	var lamps := {}
 	var dark := 0.0
 	var photo := up
@@ -399,6 +400,10 @@ func show_at(t: float) -> void:
 	line.over = case.after.heat >= _crossed
 	for id in case.before.places():
 		lamps[id] = look.lamp_rest if case.site == NOWHERE else look.lamp_other
+	if again and begun:  # no front runs, so the camera draws back at once
+		pose = _back.at(t - way_seconds()) as WorldPose
+		key += "u"
+		lamps.erase(case.site)
 	var wanted := NOWHERE
 	var burns := 1.0
 	var waking := 0.0
@@ -416,6 +421,7 @@ func show_at(t: float) -> void:
 				lamps.erase(case.site)
 				if into > n.seconds:
 					pose = _back.at(into - n.seconds) as WorldPose
+					key += "u"
 					for id: int in lamps:
 						lamps[id] = lerpf(look.lamp_other, look.lamp_rest, clampf((into - n.seconds) / tell.draw_back, 0.0, 1.0))
 			K.PERSON:
@@ -575,6 +581,10 @@ func _model(key: String) -> void:
 	if "g" in key:
 		m.ours.append(case.site)
 		m.free.erase(case.site)
+	if "u" in key:  # what lies deeper there, if it can be taken now
+		m.free.erase(case.site)
+		if case.after.free.has(case.site):
+			m.free[case.site] = case.after.free[case.site]
 	if "p" in key:
 		m.crew[case.runner] = case.after.crew[case.runner]
 	if "b" in key:

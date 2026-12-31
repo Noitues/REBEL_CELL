@@ -93,6 +93,24 @@ func test_who_the_safety_net_caught_is_back_in_the_hand_and_the_place_stays_thei
 	assert_true(_round.view.send_person(RUNNER), "and can go again")
 
 
+func test_a_deeper_site_won_at_a_place_of_ours_never_turns_it_dark() -> void:
+	_open()
+	var before := _round.view.model
+	before.ours.append(PLACE)
+	_campaign.win(PLACE, RUNNER)
+	var after := _campaign.model()
+	after.free[PLACE] = (before.free[PLACE] as Dictionary).duplicate(true)
+	after.free[PLACE]["tier"] = 3
+	var view: AnswerView = _round.view
+	view.answer(CityTurn.of(PLACE, RUNNER, false, before, after))
+	for i in 12:
+		view.show_at(view.seconds() * float(i) / 11.0)
+		assert_has(view.model.ours, PLACE)
+		assert_eq(view.model.ours.count(PLACE), 1)
+		assert_gt((view.stage._fronts[PLACE] as Vector4).z, 1e5, "lime all the time")
+	assert_eq(int(view.model.free[PLACE]["tier"]), 3, "and what lies deeper there is offered")
+
+
 func test_the_news_are_what_differs_between_the_two_models() -> void:
 	var before := _campaign.model()
 	_campaign.win(PLACE, RUNNER)
