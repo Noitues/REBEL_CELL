@@ -1501,6 +1501,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 	# ANIM-6: a new screen enters (glass slides in, paper drops); a page rebuilt on the same
 	# screen (the Mainframe after a purchase) just shows. Focus lands when it ends.
 	var screen := screen_name(s) if screen_as == "" else screen_as
+	background.in_world = _in_world(screen)
 	# ART-7 7w: the route page is the unified 3D city at the NETRUN band (GRID VIEW: the
 	# Grid's band); the other pages keep the 2D city until their own views move onto it.
 	if screen == "netrun_raid" or screen == RAID_PLAYOUT_SCREEN:
@@ -1508,7 +1509,7 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 		# the RAID band, as every other raid view (the HQ's setup, playout and report).
 		use_route_city(true, CityLod.Band.RAID)
 	else:
-		use_route_city(screen == "route" and (s == null or s.run.kind != "boss" or _grid_zoomed))  # ART-8 8w: an HQ run draws its own compound city
+		use_route_city(not background.in_world and screen == "route" and (s == null or s.run.kind != "boss" or _grid_zoomed))  # ART-8 8w: an HQ run draws its own compound city
 	# LOOT-04 (designer 2026-10-05): the loot and event pages sit on the title's blurred city.
 	# B5 (D8 / D9): now on the run's Site close-up (the blurred city stays their fallback under it).
 	background.show_blurred_city(BLURRED_CITY_SCREENS.has(screen) and not room_behind(), BLURRED_CITY_LOOK,
@@ -2966,6 +2967,13 @@ func use_route_city(on: bool, band: int = -1) -> void:
 
 
 const ROUTE_MOTION_NAME := "CityMotion"
+
+
+## The run's own street in the World stands behind page `screen`: the old city is not needed there.
+func _in_world(screen: String) -> bool:
+	if not RunWorld.is_on() or _grid_zoomed or force_street_error != "" or screen in ["netrun_raid", RAID_PLAYOUT_SCREEN]:
+		return false
+	return _street_data is WorldRouteData if _street_data != null else RunBridge.takes(RunManager.netrun)
 
 
 ## ART-7 7w: a frame of the route page's player camera: zoom `zoom`, grid point `focus` at
@@ -7109,6 +7117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	background = WireframeBackground.new()
+	background.in_world = _in_world("")
 	add_child(background)
 	# B5 (integration review D8 / D9, designer ruling 6): the loot and event pages sit on the run's Site close-up (the
 	# combat's own backdrop: its still or its city close-up), won with OURS NOW behind the loot, dimmed with the corp

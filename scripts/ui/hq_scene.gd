@@ -1180,7 +1180,7 @@ func _set_panel(p: Control, name: String) -> void:
 	_scroll_to_top.call_deferred()
 	# Worlds (STYLE_GUIDE 1): the room is a cyberdeck, the Grid and raids are wireframe.
 	var net := name in ["hq", "raid", "raid_playout", "raid_summary", "raid_tide", "end_lock"] or name.begins_with("city")
-	background.visible = not net
+	background.visible = not net and not (CityCampaignMap.is_on() and name in [CITY_PAGE, END_CITY_PAGE])  # not even for a moment: it would wake its city
 	wireframe.visible = net
 	AudioDirector.play_music("raid" if name.begins_with("raid") else "hq",
 		RunManager.campaign.corporation_id if RunManager.campaign != null else &"")
@@ -1985,6 +1985,7 @@ func _send_from_city(site_id: StringName, operative_id: StringName) -> bool:
 	AudioDirector.play_sfx("jack_in")
 	_report(RunManager.start_run(operative_id, site_id).last_events)
 	CityRunMemory.keep(RunManager.netrun, before)
+	RunManager.warm(RunManager.NETRUN_SCENE)
 	if _stand_of_run() == null:
 		RunManager.go_to_netrun(_brief.bind(site_id), site_id)
 		return false
@@ -2011,6 +2012,7 @@ func _urgent_in_city() -> void:
 		show_raid()
 	elif _stand_of_run() != null:
 		CityRunMemory.keep(RunManager.netrun, city_map.facts)
+		RunManager.warm(RunManager.NETRUN_SCENE)
 		city_map.resume(CityCampaign.place_of(RunManager.corporation, resume_site()))
 	else:
 		resume_run()
@@ -7866,6 +7868,7 @@ func _report(events: Array[Dictionary]) -> void:
 func _build_ui() -> void:
 	background = CyberdeckBackground.new()
 	background.city.territory_marked.connect(_on_territory_marked)
+	background.visible = false  # its page shows it (`_set_panel`)
 	add_child(background)
 	wireframe = WireframeBackground.new()
 	wireframe.city.territory_marked.connect(_on_territory_marked)

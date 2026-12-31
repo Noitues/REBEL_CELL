@@ -519,12 +519,25 @@ func _notification(what: int) -> void:
 		# lands meanwhile shows at once when it comes back (the run's end after a fight that
 		# was a session's first page faded in over the silhouette for 20 frames).
 		_sky_shown = false
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and _asleep and is_node_ready():
+		_wake()
+
+
+## Nobody has seen this city yet: it reads no campaign and builds nothing. The whole plan of a city would be worked out for a page that never shows it
+## (most of a second in the frame a scene comes); from the first time it is in the picture on it goes on as ever, hidden or not.
+var _asleep := true
+
+
+func _wake() -> void:
+	_asleep = false
+	sync_influence()
 
 
 func _ready() -> void:
 	Settings.changed.connect(_apply_effects)
 	_apply_effects()
-	sync_influence()
+	if _painter or is_visible_in_tree():
+		_wake()
 
 
 func _apply_effects() -> void:
@@ -1107,6 +1120,8 @@ static func ground_rect(iso: CityIsoCamera, px: Rect2) -> Rect2:
 
 
 func _process(delta: float) -> void:
+	if _asleep:
+		return
 	_step_silhouette()
 	if view3d != null and (far_lod_source.is_valid() or view3d.far_keep.has_area()):
 		sync_far_lod()
@@ -2391,7 +2406,7 @@ func prebake(region: Rect2, inf: Variant = null, outlive: bool = false, creep: f
 	# A city showing the 3D city bakes nothing, unless `under_3d` (ART-7 7w): the 2D look its
 	# next pages draw (the netrun route is 3D, its event / shop / loot pages 2D: baked ahead
 	# behind the route).
-	if not is_baked() or not is_inside_tree() or (city3d and not (under_3d and use_bake and CityBakeCache.can_bake())):
+	if _asleep or not is_baked() or not is_inside_tree() or (city3d and not (under_3d and use_bake and CityBakeCache.can_bake())):
 		return ""
 	var held: Dictionary = (_followed_influence() if inf == null else inf as Dictionary).duplicate(true)
 	if is_visible_in_tree() and not view_covered():
@@ -2484,6 +2499,8 @@ func _note_frame_size() -> void:
 ## drawn at lately (one region enclosing them all): a fight's arena, the Mainframe, event and
 ## loot pages open on their city. Returns prebake's key. `under_3d`: as prebake's.
 func prebake_frames(sizes: Array[Vector2], outlive: bool = false, under_3d: bool = false) -> String:
+	if _asleep:
+		return ""
 	var all: Array[Vector2] = sizes.duplicate()
 	for v in frame_sizes:
 		if not all.has(v):

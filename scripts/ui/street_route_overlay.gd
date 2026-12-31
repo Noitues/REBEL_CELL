@@ -379,6 +379,13 @@ func _collect_links(kk: float, r: float) -> Array:
 			var lit := lit_all or (branch.has(String(e["a"])) and branch.has(String(e["b"])))
 			dim = 1.0 if lit else DIM_IDLE
 		var col := _color(style["color"], float(style["alpha"]) * dim)
+		if not _fits(pts):
+			if (not intro or reveal_s >= 0.0) and (st != StreetRouteRules.LINK_OPTION or next_k > 0.0):
+				var runs: Array[PackedVector2Array] = []
+				for piece in _in_sight(pts):
+					runs.append_array(_runs_clear(_wobbled(PencilShapes.resample(piece, SAMPLE_PX), String(row[1]), wob), r + pad, blocks))
+				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": runs})
+			continue
 		var rs := PencilShapes.resample(pts, SAMPLE_PX)
 		if across_keys.has(row[1]):
 			rs = _arched(rs)
@@ -391,12 +398,36 @@ func _collect_links(kk: float, r: float) -> Array:
 			if next_k <= 0.0:
 				continue
 			rs = rs.slice(0, maxi(2, ceili(float(rs.size()) * next_k)))
-		var wobbled := PackedVector2Array()
-		for i in rs.size():
-			var j := _wobble(String(row[1]), i) * wob
-			wobbled.append(rs[i] + Vector2(j, -j * 0.6))
-		out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(wobbled, r + pad, blocks)})
+		out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(_wobbled(rs, String(row[1]), wob), r + pad, blocks)})
 	return out
+
+
+## `pts` as a hand draws them: each a little off, by up to `wob` px.
+static func _wobbled(pts: PackedVector2Array, key: String, wob: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in pts.size():
+		var j := _wobble(key, i) * wob
+		out.append(pts[i] + Vector2(j, -j * 0.6))
+	return out
+
+
+## So many times the screen's diagonal a link may be long before only what is in sight of it is drawn: the camera goes through a front into a room, and
+## what it passes has points a million px away, which nobody can draw step by step in one frame.
+const LONGEST := 4.0
+## What counts as in sight (px round the screen).
+const ROUND := 200.0
+
+
+func _fits(pts: PackedVector2Array) -> bool:
+	var total := 0.0
+	for i in range(1, pts.size()):
+		total += pts[i - 1].distance_to(pts[i])
+	return total <= size.length() * LONGEST or size == Vector2.ZERO
+
+
+func _in_sight(pts: PackedVector2Array) -> Array[PackedVector2Array]:
+	var box := Rect2(Vector2.ZERO, size).grow(ROUND)
+	return Geometry2D.intersect_polyline_with_polygon(pts, PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]))
 
 
 ## `pts` as a bridge arc: the chord between the link's two ends (the street path's own bends are dropped), sampled densely (one point per ACROSS_STEP_PX, at least

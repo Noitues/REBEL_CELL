@@ -26,6 +26,7 @@ func _ready() -> void:
 	root.add_child(blank)
 	tree.current_scene = blank
 	root.add_child(self)
+	FrameWatch.start(tree)
 	_t0 = Time.get_ticks_msec()
 	await call("_" + edge.to_lower())
 	RunManager.delete_save()
@@ -34,6 +35,7 @@ func _ready() -> void:
 
 
 func _say(what: String) -> void:
+	FrameWatch.part(what)
 	print("EDGE frame %d wall %.2f s: %s" % [Engine.get_process_frames(), (Time.get_ticks_msec() - _t0) / 1000.0, what])
 
 

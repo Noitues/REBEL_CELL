@@ -124,8 +124,10 @@ func _ready() -> void:
 	MotionDemo.apply_args()
 	Dialogue.dock_default()
 	background = CyberdeckBackground.new()
+	var in_world := TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args())
+	background.visible = not in_world
 	add_child(background)
-	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
+	if in_world:
 		city = TitleCity.new()
 		_bridge = RunBridge.under_way()
 		city.ending = _bridge.ending if _bridge != null else ending_now()
@@ -135,7 +137,6 @@ func _ready() -> void:
 			_bridge.give(city)
 		if PracticeFlight.is_on():
 			city.world.build_house().set_light(1.0)  # our own light, from the start
-		background.visible = false
 		background.process_mode = Node.PROCESS_MODE_DISABLED
 	else:
 		background.use_blurred_city(CITY_LOOK, BlurredCityBackdrop.corp_of_slot(continue_slot))

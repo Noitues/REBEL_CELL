@@ -36,7 +36,7 @@ func use_city3d(on: bool, band: int) -> void:
 		if on:
 			city.refresh()
 	if _grid != null:
-		_grid.visible = not on
+		_grid.visible = not on and not _blurs and not in_world
 ## LOOT-04 (designer 2026-10-05: "use the title's blurred city"): the blurred 3D city
 ## (BlurredCityBackdrop) a host shows behind some pages in place of the 2D city; null until
 ## first shown. Only the netrun's loot and event pages ask for it; every other page and user
@@ -55,11 +55,25 @@ func show_blurred_city(on: bool, look: CityBackdropLook, corp: StringName) -> bo
 		add_child(blurred)
 	if blurred != null:
 		blurred.set_shown(want)
-	rig.visible = not want
-	city.process_mode = Node.PROCESS_MODE_DISABLED if want else Node.PROCESS_MODE_INHERIT
-	if _grid != null:
-		_grid.visible = not want and not _city3d
+	_blurs = want
+	_dress()
 	return want
+
+
+## The one World stands behind the page: neither the old city nor its floor is drawn or built (what hangs from this backdrop is).
+var in_world: bool = false:
+	set(v):
+		in_world = v
+		_dress()
+var _blurs := false
+
+
+func _dress() -> void:
+	var on := not _blurs and not in_world
+	rig.visible = on
+	city.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	if _grid != null:
+		_grid.visible = on and not _city3d
 
 
 ## LOOT-04: true while the blurred 3D city shows in place of the 2D one.
