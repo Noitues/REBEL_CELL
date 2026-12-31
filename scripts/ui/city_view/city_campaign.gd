@@ -1,75 +1,139 @@
 class_name CityCampaign
 extends RefCounted
-## The campaign as it is played today, told to the city view: the one place that knows both the rules and the city's places. It reads and works out
-## nothing the rules do not say (`CampaignRules`), and changes nothing. New campaign rules need another of these, not another view.
+## The campaign as it is played (`BCampaignSession`), told to the city view: the one place that knows both the rules and the city's places. It asks the
+## rules and works out nothing they do not say, and changes nothing; what the player wants goes out as the rules' own move words (`run_move` ...).
 ##
-## The city has fewer places than the campaign has sites (`RunWorld.place_of`): a place stands for the site that can be run there now, a lost one first,
-## then by id; when that is done the next one of the same place comes up. The corporation's own server is their HQ, our home our HQ.
+## The drawn city is the same in every campaign. Each of the rules' chains A to E goes outward from a district beside our HQ (`PLACES`); two of the five
+## have no district in the middle, so their second and third site share the outer one, one stretch of its street each. The second opens the third, so
+## never are two of them open for the first time together; a lost one comes first, then the lower tier.
 
+## Chain -> for each tier [the city's place, which stretch of its street].
+const PLACES := "res://content/city/port_places.json"
+const HQ := BCampaignState.HQ
+## Who waits in their HQ, and which of our sites takes which ability from them.
+const BOSSES := "res://content/fourwedge/fw_boss.tres"
+const BOSS := "autoclave"
 ## The words under the sign of a picked place.
-const GROUND := "GROUND"
 const LESS_HEAT := "LESS HEAT"
-const EXPLOIT := "EXPLOIT"
+const HACK := "HACK"
 const HEALTH_STEPS := 10
 
 var model := CityViewModel.new()
-## Which campaign site a run at a place goes to: place -> site id. Only places that can be taken.
-var runs: Dictionary[int, StringName] = {}
-## All the campaign sites that lie at a place, by id: place -> Array[StringName].
+## Which campaign site a run at a place goes to: place -> site id. Only places somebody can go to.
+var runs: Dictionary[int, String] = {}
+## All the campaign sites that lie at a place, by id: place -> Array[String].
 var lies: Dictionary[int, Array] = {}
 ## The operatives in the order of `model.crew`.
-var people: Array[StringName] = []
+var people: Array[int] = []
+var _rules: BCampaignSession
 
 
 ## `places`: id -> {name, kind, at} of the city's places (`TitleCity.places`). `way`: how a raid would come, `func(from: Vector2, to: Vector2) ->
 ## PackedVector2Array` (none: straight).
-static func of(campaign: CampaignState, corp: CorporationData, config: CampaignConfigData, lookup: ContentLookup, places: Dictionary, way: Callable = Callable()) -> CityCampaign:
+static func of(rules: BCampaignSession, places: Dictionary, way: Callable = Callable()) -> CityCampaign:
 	var out := CityCampaign.new()
-	out._read(campaign, corp, config, lookup, places, way)
+	out._rules = rules
+	out._read(places, way)
 	return out
 
 
-## The city's place of campaign site `id` (CityViewModel.NOWHERE: no such site).
-static func place_of(corp: CorporationData, id: StringName) -> int:
-	var site := corp.city_grid.get_site(id)
-	if site == null:
+## Where campaign site `id` lies: (the city's place, which stretch of its street, from 0); the place is NOWHERE when there is no such site. "HQ" is theirs.
+static func place_of(id: String) -> Vector2i:
+	if id == HQ:
+		return Vector2i(CityViewModel.THEIRS, 0)
+	if _places.is_empty():
+		_places = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
+	var chain: Array = _places.get(id.left(1), [])
+	var tier := id.substr(1).to_int()
+	if tier < 1 or tier > chain.size():
+		return Vector2i(CityViewModel.NOWHERE, 0)
+	return Vector2i(int(chain[tier - 1][0]), int(chain[tier - 1][1]))
+
+
+static var _places: Dictionary = {}
+
+
+## The place of station `id`: "HQ" is ours there.
+static func post_of(id: String) -> int:
+	return CityViewModel.HOME if id == HQ else place_of(id).x
+
+
+## The move that sends `person` (in `model.crew`) to `place`.
+func run_move(place: int, person: int) -> String:
+	return "site:%s@%d" % [runs.get(place, ""), people[person]]
+
+
+## Why `person` cannot go to `place` now, as the rules answer a move ({}: they can).
+func why_not(place: int, person: int) -> Dictionary:
+	return _rules.site_why(runs.get(place, ""), people[person])
+
+
+## The Heat that `person`'s run at `place` adds when it is won, the way there included. Fights on the way can add more.
+func heat_of(place: int, person: int) -> int:
+	var s := _rules.c.site(runs.get(place, ""))
+	return _rules.clear_heat(s) + int(_rules.reach_info(_rules.c.op(people[person]), s).get("heat", 0))
+
+
+## The place the raid would go to that `person`'s won run at `place` brings (NOWHERE: it brings none).
+func raid_to(place: int, person: int) -> int:
+	var c := _rules.c
+	var next := _rules.raid.next_thr()
+	if next.is_empty() or c.heat + heat_of(place, person) < int(next["mark"]):
 		return CityViewModel.NOWHERE
-	if id == corp.city_grid.home_site_id:
-		return CityViewModel.HOME
-	return CityViewModel.THEIRS if site.objective == RC.SiteObjective.CENTRAL_SERVER else RunWorld.place_of(corp, id).x
+	var then := _rules.raid.snapshot()
+	var from := c.station_of(people[person])
+	if from != HQ:
+		then["launches"][from] = int(then["launches"].get(from, 0)) + 1
+	for s: Dictionary in then["city"]["sites"]:
+		if s["id"] == runs[place] and s["id"] != HQ:
+			s["state"] = "claimed"
+			s["claimedAt"] = c.claim_seq + 1
+	return post_of(String(RaidSiteBuilder.target(then)["id"]))
 
 
-func _read(c: CampaignState, corp: CorporationData, config: CampaignConfigData, lookup: ContentLookup, places: Dictionary, way: Callable) -> void:
+func _read(places: Dictionary, way: Callable) -> void:
+	var c := _rules.c
 	model.sites = places.duplicate(true)
 	model.heat = c.heat
-	model.money = c.schematics
-	model.health = ceili(c.grid.home_integrity * float(HEALTH_STEPS) / maxi(1, c.grid.home_max_integrity))
-	model.boss = TextDb.t(corp.final_boss, "display_name") if corp.final_boss != null else ""
-	for t in config.heat_thresholds:
-		if t != null and t.event_raid != null:
-			model.lines.append(HeatRules.effective_heat(t, c, config))
+	model.money = c.credits
+	model.health = ceili(c.hq_hp * float(HEALTH_STEPS) / maxi(1, c.hq_max))
+	for l in _rules.cr.heat_mark_levers:
+		model.lines.append(_rules.K.lv(l))
 	IdSort.sort_ids(model.lines)
-	_ground(c, corp, config)
-	var line := {"to": CityViewModel.HOME, "way": _way(way)}
-	if not c.pending_raids.is_empty():
-		model.raid = line
-	_free(c, corp, config, lookup, line)
-	_crew(c, corp)
-	_goods(c, config)
+	model.choices = c.doc_q + c.mend_q + (0 if c.doc_offer.is_empty() else 1)
+	_boss()
+	_ground()
+	_crew()
+	_free(way)
+	if not c.rctx.is_empty():
+		var sr: Variant = c.rctx.get("sr")
+		model.raid = _line(post_of(String(sr["target"])) if sr is Dictionary else CityViewModel.HOME, way)
+	elif not c.raid_q.is_empty() and c.street == null:  # due, and waits only for the answer where the runner stays
+		var hit: Variant = _rules.raid.route_for(c.raid_q[0]).get("sr")
+		model.raid = _line(post_of(String(hit["target"])) if hit is Dictionary else CityViewModel.HOME, way)
+	model.goods = [{"do": "repair", "price": _rules.ws_cost("repair"), "can": c.hq_hp < c.hq_max}]
 
 
-func _ground(c: CampaignState, corp: CorporationData, config: CampaignConfigData) -> void:
+## The boss's five abilities as bars on their tower, in the order of their data, from the foot up: each is off while its site is ours.
+func _boss() -> void:
+	var boss: Dictionary = (load(BOSSES) as FwBossData).bosses[BOSS]
+	model.powers.clear()
+	for key in boss["abilities"]:
+		var id := String((boss["sites"] as Dictionary).find_key(key))
+		model.powers.append(String(_rules.c.site(id).get("state", "")) != "claimed")
+
+
+func _ground() -> void:
 	model.ours.append(CityViewModel.HOME)
-	for s in corp.city_grid.sites:
-		if s == null:
-			continue
-		var place := place_of(corp, s.id)
+	for s in _rules.c.sites:
+		var id := String(s["id"])
+		var place := place_of(id).x
 		if not lies.has(place):
 			lies[place] = []
-		lies[place].append(s.id)
-		if c.grid.is_taken(s.id) and not place in model.gone:
+		lies[place].append(id)
+		if String(s["state"]) == "taken" and not place in model.gone:
 			model.gone.append(place)
-		if (c.grid.is_cleared(s.id) or c.grid.is_claimed(s.id)) and not place in model.ours:
+		if String(s["state"]) == "claimed" and not place in model.ours:
 			model.ours.append(place)
 		if place != CityViewModel.THEIRS and not place in model.near:
 			model.near.append(place)
@@ -82,39 +146,38 @@ func _ground(c: CampaignState, corp: CorporationData, config: CampaignConfigData
 	IdSort.sort_ids(model.near)
 
 
-func _free(c: CampaignState, corp: CorporationData, config: CampaignConfigData, lookup: ContentLookup, raid: Dictionary) -> void:
-	var can := CampaignRules.launchable_sites(c, corp, config)
-	var lost := can.filter(func(s: SiteData) -> bool: return c.grid.is_taken(s.id))
-	for s: SiteData in lost + can:
-		var place := place_of(corp, s.id)
-		if runs.has(place):
+## Everybody can be sent, from where they are stationed (`from`): in these rules a post is a place to start from, not one to stay at.
+func _crew() -> void:
+	for o in _rules.c.crew:
+		people.append(o.id)
+		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls, "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
+			"lost": false, "level": not o.offers.is_empty(), "pull_out": 0})
+
+
+func _free(way: Callable) -> void:
+	var c := _rules.c
+	model.open = _rules.site_state(c.site(HQ)) == "open"
+	var ids: Array = c.sites.map(func(s: Dictionary) -> String: return s["id"])
+	IdSort.sort_ids(ids)
+	var lost := ids.filter(func(id: String) -> bool: return String(c.site(id)["state"]) == "taken")
+	for id: String in lost + ids:
+		var place := place_of(id).x
+		if place == CityViewModel.NOWHERE or runs.has(place):
 			continue
-		runs[place] = s.id
-		var brings := CampaignRules.clear_preview(c, corp, config, s, lookup)
+		var who := people.find_custom(func(p: int) -> bool: return _rules.site_why(id, p).is_empty())
+		if who < 0:
+			continue
+		runs[place] = id
+		var s := c.site(id)
 		var gives: Array[String] = []
-		if place == CityViewModel.THEIRS:
-			model.open = true
-		else:
+		if id != HQ:
 			gives.append("place")
-			model.sites[place]["gives"] = EXPLOIT if int(brings["exploit"]) >= 0 else LESS_HEAT if s.objective == RC.SiteObjective.HEAT_REDUCTION else GROUND
-		model.free[place] = {"tier": s.tier, "heat": int(brings["heat"]), "gives": gives, "raid": raid if brings["raid"] else {}}
+			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
+		var hit := raid_to(place, who)
+		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
 
 
-func _crew(c: CampaignState, corp: CorporationData) -> void:
-	for op in c.living_operatives():
-		people.append(op.id)
-		var post := CampaignRules.stationed_site(c, op.id)
-		model.crew.append({"sign": op.name.to_upper(), "cls": String(op.class_id), "site": place_of(corp, post) if post != &"" else CityViewModel.NOWHERE,
-			"lost": false, "level": false, "pull_out": 0})
-
-
-func _goods(c: CampaignState, config: CampaignConfigData) -> void:
-	var hurt := c.grid.home_integrity < c.grid.home_max_integrity
-	var points := maxi(1, floori(c.schematics / maxf(0.0001, CampaignRules.home_repair_point_cost(c, config))))  # with too little it mends what that buys
-	model.goods = [{"do": "repair", "price": CampaignRules.home_repair_price(c, config, points), "can": hurt},
-		{"do": "recruit", "price": CampaignRules.rookie_price(c, config), "can": true}]
-
-
-func _way(way: Callable) -> PackedVector2Array:
-	var home: Vector2 = model.sites[CityViewModel.HOME]["at"]
-	return way.call(GenomeCore.SITE, home) if way.is_valid() else PackedVector2Array([GenomeCore.SITE, home])
+func _line(to: int, way: Callable) -> Dictionary:
+	var from: Vector2 = model.sites[CityViewModel.THEIRS]["at"]
+	var at: Vector2 = model.sites[to]["at"]
+	return {"to": to, "way": way.call(from, at) if way.is_valid() else PackedVector2Array([from, at])}

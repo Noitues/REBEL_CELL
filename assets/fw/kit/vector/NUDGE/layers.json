@@ -1,0 +1,280 @@
+{
+ "id": "NUDGE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 4,
+   "file": "refs/vector/cards/NUDGE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 4,
+   "file": "refs/vector/cards/NUDGE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 4,
+   "file": "refs/vector/cards/NUDGE/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 4,
+   "file": "refs/vector/cards/NUDGE/halftone.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 2,
+   "file": "refs/vector/cards/NUDGE/art_items.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/NUDGE/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 10,
+   "file": "refs/vector/cards/NUDGE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/NUDGE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/NUDGE/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 4
+  },
+  {
+   "role": "die_cut",
+   "leaves": 4
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 4
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 3
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 10
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "1",
+     "@NUDGE"
+    ],
+    "x": -16,
+    "y": 2,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "1",
+    "x": -56.8,
+    "y": 2,
+    "w": 57.599999999999994,
+    "h": 83.2,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "NUDGE",
+    "x": 16.64,
+    "y": 2,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "NUDGE",
+    "fs": 52,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    231.6928
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-74,72 L-74,-72 A144,144 0 0 1 70,72 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-90,72 A16,16 0 1 0 -58,72 A16,16 0 1 0 -90,72Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-62.3,-95.6 A168,168 0 0 1 89.0,31.4",
+   "stroke_width": 30.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M71.4,34.8 L113.4,30.8 L93.4,68.8Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/NUDGE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

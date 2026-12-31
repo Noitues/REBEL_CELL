@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="CityLookConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_look_config_data.gd" id="1_pg4q"]
+
+[resource]
+script = ExtResource("1_pg4q")
+; A-208 (designer-approved keyframe, D:/rc_tmp/critic/alts/raid_a207/RECIPE.md + src/look208.json): facade material, grime, ramp, windows.
+look_on = true
+glass_swatches = Array[Color]([Color(0.3, 0.22, 0.33, 1), Color(0.24, 0.22, 0.32, 1), Color(0.34, 0.26, 0.3, 1)])
+concrete_swatches = Array[Color]([Color(0.5, 0.44, 0.41, 1), Color(0.43, 0.38, 0.42, 1), Color(0.52, 0.45, 0.38, 1), Color(0.4, 0.36, 0.38, 1)])
+brick_swatches = Array[Color]([Color(0.47, 0.31, 0.21, 1), Color(0.41, 0.28, 0.2, 1), Color(0.52, 0.37, 0.25, 1), Color(0.38, 0.3, 0.25, 1)])
+panel_swatches = Array[Color]([Color(0.26, 0.46, 0.46, 1), Color(0.34, 0.5, 0.4, 1), Color(0.56, 0.46, 0.24, 1), Color(0.52, 0.34, 0.46, 1), Color(0.3, 0.35, 0.52, 1), Color(0.44, 0.35, 0.56, 1), Color(0.5, 0.5, 0.46, 1)])
+metal_swatches = Array[Color]([Color(0.34, 0.38, 0.36, 1), Color(0.46, 0.34, 0.23, 1), Color(0.38, 0.38, 0.42, 1)])
+family_by_type = {
+&"corp_tower": [&"glass"],
+&"office_tower": [&"glass"],
+&"office_slab": [&"glass", &"concrete"],
+&"res_tower": [&"concrete", &"panel"],
+&"res_slab": [&"concrete", &"brick", &"panel"],
+&"walkup": [&"brick", &"panel", &"concrete"],
+&"rowhouse": [&"brick", &"panel"],
+&"retail_box": [&"panel", &"concrete"],
+&"warehouse": [&"metal", &"brick"],
+&"factory": [&"metal", &"concrete"],
+&"civic": [&"concrete"],
+&"shed": [&"metal", &"panel"]
+}
+glass_min_wealth = 0.55
+corp_tint = 0.18
+terr_tint = 0.12
+roof_tar = Color(0.17, 0.17, 0.2, 1)
+roof_tar_k = 0.35
+roof_clean = Color(0.4, 0.42, 0.48, 1)
+corp_wealth = 0.8
+facet_cell_m = 3.4
+facet_jitter = Vector2(0, 0)
+grime_age = 0.01
+splash_m = 5.0
+splash_dark = 0.45
+streak_per_10m = 1.4
+streak_w = 0.06
+streak_min_w_m = 1.0
+streak_len = Vector2(0.3, 1)
+streak_dark = 0.45
+crown_share = 0.12
+crown_dark = 0.18
+patch_share = 0.14
+patch_land = Array[StringName]([&"informal", &"residential_low", &"mixed"])
+ramp_shadow = Color(0.12, 0.09, 0.145, 1)
+ramp_mid = Color(0.235, 0.208, 0.298, 1)
+ramp_lit = Color(0.39, 0.333, 0.455, 1)
+albedo_glow = 0.0
+win_families = {
+&"warm": Color(1, 0.68, 0.36, 1),
+&"neutral": Color(1, 0.85, 0.6, 1),
+&"cool": Color(0.82, 0.9, 1, 1),
+&"sodium": Color(1, 0.62, 0.22, 1),
+&"corp_pale": Color(0.9, 0.95, 1, 1),
+&"tv": Color(0.45, 0.6, 1, 1),
+&"pink": Color(1, 0.42, 0.72, 1)
+}
+win_mix_old = {
+&"rowhouse": {&"warm": 0.75, &"neutral": 0.15, &"tv": 0.1},
+&"walkup": {&"warm": 0.7, &"neutral": 0.18, &"tv": 0.12},
+&"res_slab": {&"warm": 0.6, &"neutral": 0.25, &"tv": 0.15},
+&"res_tower": {&"warm": 0.55, &"neutral": 0.3, &"tv": 0.15},
+&"office_slab": {&"neutral": 0.55, &"warm": 0.3, &"cool": 0.15},
+&"office_tower": {&"neutral": 0.5, &"warm": 0.25, &"cool": 0.25},
+&"corp_tower": {&"corp_pale": 1.0},
+&"retail_box": {&"neutral": 1.0},
+&"warehouse": {&"sodium": 1.0},
+&"factory": {&"sodium": 1.0},
+&"civic": {&"neutral": 0.7, &"warm": 0.3},
+&"shed": {&"sodium": 1.0}
+}
+win_mix_new = {
+&"rowhouse": {&"warm": 0.55, &"neutral": 0.3, &"tv": 0.15},
+&"walkup": {&"warm": 0.5, &"neutral": 0.32, &"tv": 0.18},
+&"res_slab": {&"warm": 0.45, &"neutral": 0.35, &"tv": 0.2},
+&"res_tower": {&"warm": 0.4, &"neutral": 0.4, &"tv": 0.2},
+&"office_slab": {&"neutral": 0.5, &"warm": 0.3, &"cool": 0.2},
+&"office_tower": {&"neutral": 0.5, &"warm": 0.2, &"cool": 0.3},
+&"corp_tower": {&"corp_pale": 1.0},
+&"retail_box": {&"neutral": 0.6, &"cool": 0.4},
+&"warehouse": {&"sodium": 0.7, &"cool": 0.3},
+&"factory": {&"sodium": 0.6, &"cool": 0.4},
+&"civic": {&"cool": 0.6, &"neutral": 0.4},
+&"shed": {&"sodium": 1.0}
+}
+lit_base = {
+&"rowhouse": 0.45, &"walkup": 0.5, &"res_slab": 0.5, &"res_tower": 0.48, &"office_slab": 0.25, &"office_tower": 0.28,
+&"corp_tower": 0.35, &"retail_box": 0.2, &"warehouse": 0.08, &"factory": 0.2, &"civic": 0.35, &"shed": 0.04
+}
+win_group = {
+&"rowhouse": &"res", &"walkup": &"res", &"res_slab": &"res", &"res_tower": &"res", &"office_slab": &"office", &"office_tower": &"office",
+&"corp_tower": &"corp", &"retail_box": &"civic", &"warehouse": &"ind", &"factory": &"ind", &"civic": &"civic", &"shed": &"ind"
+}
+age_k = {
+&"res": Vector2(1.15, 0.9), &"office": Vector2(0.8, 1.15), &"corp": Vector2(1, 1.1), &"ind": Vector2(1, 0.85), &"civic": Vector2(0.9, 1)
+}
+lit_max = 0.25
+floor_reroll = 0.3
+window_reroll = 0.08
+crest_red_share = 0.2
+curtain_k = Vector2(0.55, 1)
+win_emit = Vector2(0.95, 1.7)
+; fill2 (art, coordinator round 2): the warm finish (ramp and albedo_glow above lean mauve-tan against the game's cool district grade; the
+; keyframe's own ramp208 is (0.12, 0.12, 0.17) / (0.29, 0.28, 0.34) / (0.58, 0.55, 0.57), glow 0.07), the per-group window grid, dark
+; unlit office / corp glass, the grime gain and the Cell district on the look's ramp.
+win_grid_m = {
+&"res": Vector4(3.3, 3.2, 1.4, 1.5),
+&"office": Vector4(3.6, 3.2, 3, 1.9),
+&"corp": Vector4(4.2, 3.2, 3.6, 1.9),
+&"ind": Vector4(6, 4, 2.4, 1.2),
+&"civic": Vector4(7.5, 3.6, 3, 1.6)
+}
+win_dark_groups = Array[StringName]([&"office", &"corp"])
+unlit_glass = Color(0.07, 0.1, 0.16, 1)
+win_first_m = 3.2
+grime_gain = 0.2
+landmark_ramp_corps = Array[StringName]([&"rebel_cell"])
+; fill3 (art, round 3): keep half the building's own hue under the swatch (the panel credited "before"'s per-building violet / teal / mauve),
+; halve the look's window emission (fill2's lit walls read blown-out white), a mauve-violet ramp and mullioned office / corp panes.
+body_keep = 0.65
+win_emit_k = 0.3
+; fill4 (art, round 4): glass and concrete swatches warmed to plum glass and tan concrete (the recipe's blue glass made the tower poses
+; read navy; the city grade (G1) is off at tier 2, so the cool district tint was not the cause); office / corp windows sparser, wider and
+; warmer (fill3's dense cool grids read as grey static); 60 % body hue kept.
+; PG5c temporary, designer 2026-11-19 A, revisit after city_look: every street:* row below except towers_200m, towers_150m,
+; window_units and roof_screen (PG4q rows) is lowered or added so the plate-scale city lands.
+parity_floors = {
+&"map:hq_neon_meridian": 0.7,
+&"district:towers_200m": 0.75,
+&"street:hq_neon_halcyon": 0.55,
+&"street:masts": 0.3,
+&"street:neon_roof_screen": 0.4,
+&"street:neon_screen": 0.45,
+&"street:neon_store": 0.25,
+&"street:signs": 0.45,
+&"street:towers_100m": 0.7,
+&"street:towers_150m": 0.65,
+&"street:towers_200m": 0.45,
+&"street:window_units": 0.65,
+&"street:buildings": 0.85,
+&"street:built_cover": 0.5,
+&"district:built_cover": 0.88
+}

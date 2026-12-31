@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HIJACK"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray("DISABLE")
+price_credits = 12
+text_base = "[TAKE|Take] an EXPOSED corp segment [NEXT] with 7 or less integrity. Partners: EXPOSE, PROBE, DEEP SCAN."
+text_up1 = "[TAKE|Take] an EXPOSED corp segment [NEXT] with 7 or less integrity. Costs 1. Partners: EXPOSE, PROBE, DEEP SCAN."
+text_up2 = "[TAKE|Take] an EXPOSED corp segment [NEXT] with 7 or less integrity. Costs 1. Partners: EXPOSE, PROBE, DEEP SCAN. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "take",
+"sel": "target"
+}],
+"up1": [{
+"op": "take",
+"sel": "target"
+}],
+"up2": [{
+"op": "take",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}], [{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}], [{
+"c": "seg_adj_ours"
+}, {
+"c": "seg_has_status",
+"st": "EXPOSED"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "b18Hijack"
+}
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_TARGET_STATE", "IF_POSITION", "IF_LOW"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CAPTURE"
+}
+id = &"b_card_hijack"
+proto_id = "HIJACK"

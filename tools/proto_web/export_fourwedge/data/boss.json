@@ -1,0 +1,93 @@
+{
+ "note": "The HQ boss AUTOCLAVE and the bench assists (designer 2026-12-10; ENGINE_ORDER.md section L). Start the boss with newFight(\"autoclave\", seed, family, deck, {held: [site ids or ability ids], bench: [classes]}). held: each tier 3 site held switches its ability OFF (sites). bars: barrier boundaries as needle positions (3 = between the 2 and 3 o'clock wedges). order: the quarantine order by slot. Every number is a placeholder.",
+ "boss": {
+  "autoclave": {
+   "bars": [
+    3,
+    9,
+    0
+   ],
+   "ph2": 6,
+   "ph3": 3,
+   "quar": [
+    2,
+    2,
+    4
+   ],
+   "quar3b": 6,
+   "late": 3,
+   "life": [
+    1,
+    2,
+    1
+   ],
+   "mend": 1,
+   "abilities": [
+    "SECOND",
+    "LONG",
+    "REGROW",
+    "MEND",
+    "DEFUSE"
+   ],
+   "sites": {
+    "A3": "SECOND",
+    "B3": "LONG",
+    "C3": "REGROW",
+    "D3": "MEND",
+    "E3": "DEFUSE"
+   },
+   "names": {
+    "SECOND": "SECOND BARRIER",
+    "LONG": "LONG SEALS",
+    "REGROW": "REGROWTH",
+    "MEND": "FAST MENDING",
+    "DEFUSE": "DEFUSING BARRIER"
+   },
+   "lines": {
+    "SECOND": "the 9 o'clock barrier is up from the start",
+    "LONG": "seals last one turn longer",
+    "REGROW": "a cleansed corp wedge regains half its health",
+    "MEND": "sealed corp wedges mend twice as fast",
+    "DEFUSE": "a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge"
+   }
+  }
+ },
+ "order": [
+  0,
+  5,
+  10,
+  3,
+  8,
+  1,
+  6,
+  11,
+  4,
+  9,
+  2,
+  7
+ ],
+ "assists": {
+  "GUNNER": {
+   "tg": "C",
+   "line": "4 damage to a corp wedge (block first)"
+  },
+  "SAPPER": {
+   "tg": "C",
+   "line": "a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)"
+  },
+  "HACKER": {
+   "tg": "C",
+   "line": "JAM 2 on a corp wedge"
+  },
+  "FIXER": {
+   "tg": "P",
+   "line": "4 block on a wedge of yours, kept through the corp's turn"
+  }
+ },
+ "assist_numbers": {
+  "GUNNER": 4,
+  "SAPPER": 6,
+  "HACKER": 2,
+  "FIXER": 4
+ }
+}

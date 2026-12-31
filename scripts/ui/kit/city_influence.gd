@@ -30,30 +30,6 @@ const SWAY_FEATHER := 1.5
 const SIGNATURE_STEP := 100.0
 
 
-## The influence of a campaign on the city: {"corp": StringName, "sway": float,
-## "sources": [{"id", "at": Vector2 (grid lots), "w": float}], "sites": PackedVector2Array
-## (every Site, id order)} with sources sorted by Site id. An empty Dictionary (no
-## campaign) means no influence. The Site points are part of the signature (a generated
-## Grid stands elsewhere, so its sway lands elsewhere).
-static func of(c: CampaignState, corp: CorporationData) -> Dictionary:
-	if c == null or corp == null or corp.city_grid == null:
-		return {}
-	var points := CityLayout.site_points(corp)
-	var ids: Array[StringName] = []
-	for id in points:
-		ids.append(id)
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	var sources: Array[Dictionary] = []
-	var sites := PackedVector2Array()
-	for id in ids:
-		sites.append(points[id])
-		var w := weight_of(c.grid, id)
-		if not is_zero_approx(w):
-			sources.append({"id": id, "at": points[id], "w": w})
-	var sway := clampf((c.raids_won - c.raids_lost) * RAID_SWAY_STEP, -RAID_SWAY_MAX, RAID_SWAY_MAX)
-	return {"corp": corp.id, "sway": sway, "sources": sources, "sites": sites}
-
-
 ## A Site's pull from its status and condition.
 static func weight_of(grid: GridState, site_id: StringName) -> float:
 	var w := 0.0

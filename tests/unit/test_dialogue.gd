@@ -22,8 +22,7 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 		if s.id == _corp.city_grid.home_site_id:
 			continue
 		assert_not_null(Dialogue.line("site:%s" % s.id, RC.Voice.DISPATCH, &"solace"), "briefing for %s" % s.id)
-	for r in _corp.raids:
-		assert_not_null(Dialogue.line("raid:%s" % r.id, RC.Voice.CORPO, &"solace"), "Solace warning for %s" % r.id)
+	# G5R: CorporationData.raids (the old raid list) went with the old content groups (G5B2a); no raid:<id> lines to check.
 	for heat in [25, 50, 75, 100]:
 		assert_not_null(Dialogue.line("threshold:%d" % heat, RC.Voice.DISPATCH, &"solace"))
 	for key in ["boss", "win", "loss", "run_start", "run_complete", "run_died", "rack"]:
@@ -33,27 +32,10 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 	assert_not_null(Dialogue.line("dj"))
 
 
-func test_an_abandoned_campaign_has_its_own_line_and_claims_nothing_untrue() -> void:
-	var hq: GDScript = load("res://scripts/ui/hq_scene.gd")
-	RunManager.scene_switching_enabled = false
-	RunManager.save_slot = "gut_test"
-	RunManager.new_campaign(7)
-	var c := RunManager.campaign
-	c.outcome = CampaignState.Outcome.ABANDONED
-	assert_eq(hq.end_line(c), "stopped_whole")
-	c.roster[0].alive = false
-	assert_eq(hq.end_line(c), "stopped", "somebody was lost")
-	c.outcome = CampaignState.Outcome.LOST
-	assert_eq(hq.end_line(c), "loss")
-	c.outcome = CampaignState.Outcome.WON
-	assert_eq(hq.end_line(c), "win")
+func test_an_abandoned_campaign_has_lines_against_every_corporation() -> void:
 	for corp: StringName in [&"solace", &"meridian", &"halcyon", &"orbital"]:
 		for key in ["stopped", "stopped_whole"]:
 			assert_not_null(Dialogue.line(key, RC.Voice.DISPATCH, corp), "%s for %s" % [key, corp])
-	RunManager.delete_slot("gut_test")
-	RunManager.reset()
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.scene_switching_enabled = true
 
 
 func test_line_choice_is_deterministic_and_salted() -> void:

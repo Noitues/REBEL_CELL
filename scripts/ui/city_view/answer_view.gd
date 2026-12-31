@@ -328,6 +328,8 @@ func beat() -> void:
 
 ## All is told: from here on it is the city view and nothing else, with the signs of what waits.
 func _give_over() -> void:
+	if case == null:
+		return  # it is told already
 	clock = seconds()
 	show_at(clock)
 	if _end != null:

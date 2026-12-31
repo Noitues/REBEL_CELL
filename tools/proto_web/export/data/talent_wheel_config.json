@@ -1,0 +1,209 @@
+{
+ "note": "Port BTalentWheelConfigData (content/config/b_talent_wheel_config.tres). Master lever wheelRule (campaign lever, 1 = the PTT2a sticker wheel, 0 = v53 flat pick of 3). City mode only: scenarios are built with wheelRule 0 (a scenario spec may carry crew[i].wheel, used only while the lever is 1). ring_offsets are compass degrees. pool = the generated (flat-list) talents on the wheel: proto id -> {tier, tag}; a talent not listed is never offered on the wheel. Geometry: cells = core -1, segments 0..8 ring after ring; ring r segment i spans ring_offsets[r] + (360/ring_counts[r]) * i .. +1 pitch; a segment overlaps the segments of the neighbouring rings it shares an arc with (both ring-1 and ring-2 segments overlap 2 inner and 2 outer), the core overlaps every ring-0 segment, ring-mates border each other.",
+ "lever": "wheelRule",
+ "wheelRule": 1,
+ "config": {
+  "wheel_on": true,
+  "offer_n": 3,
+  "sheet_minors": 2,
+  "ring_counts": [
+   3,
+   3,
+   3
+  ],
+  "ring_offsets": [
+   0,
+   60,
+   0
+  ],
+  "ring_kinds": [
+   "MAJOR",
+   "MINOR",
+   "MINOR"
+  ],
+  "major_slots": [
+   0,
+   1,
+   2
+  ],
+  "minor_slots": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "sheet_majors": 1,
+  "wheel2_ring_note": "G1 (lever wheel2 1): ring 0 is the thick MAJOR ring (cells 0-2), rings 1 and 2 are the thin MINOR rings (cells 3-5 and 6-8); no adjacency: minor_max, chain_max, chain_talent and the touches() geometry are NOT read; a sticker goes in any free slot of its kind; talent_wheel2.json holds the stickers",
+  "minor_max": 2,
+  "chain_max": 3,
+  "chain_talent": "W_CHAIN",
+  "tags": [
+   "DAMAGE",
+   "SNIPE",
+   "BOMBARD",
+   "SHRED",
+   "SLOW",
+   "BLOCK",
+   "MEND",
+   "SUPPORT",
+   "ECON",
+   "KIT"
+  ],
+  "pool": {
+   "AP": {
+    "tag": "SHRED",
+    "tier": "MAJOR"
+   },
+   "BANK": {
+    "tag": "ECON",
+    "tier": "MAJOR"
+   },
+   "COMBO": {
+    "tag": "SHRED",
+    "tier": "MAJOR"
+   },
+   "CQB": {
+    "tag": "DAMAGE",
+    "tier": "SIGNATURE"
+   },
+   "CROSS": {
+    "tag": "KIT",
+    "tier": "MAJOR"
+   },
+   "DMG": {
+    "tag": "DAMAGE",
+    "tier": "MAJOR"
+   },
+   "EXEC": {
+    "tag": "SNIPE",
+    "tier": "MAJOR"
+   },
+   "FORT": {
+    "tag": "BLOCK",
+    "tier": "MAJOR"
+   },
+   "HAGGLE": {
+    "tag": "ECON",
+    "tier": "SIGNATURE"
+   },
+   "HEAD": {
+    "tag": "ECON",
+    "tier": "MAJOR"
+   },
+   "HOLSTER": {
+    "tag": "KIT",
+    "tier": "MAJOR"
+   },
+   "LEARN": {
+    "tag": "KIT",
+    "tier": "MAJOR"
+   },
+   "MENDER": {
+    "tag": "MEND",
+    "tier": "MAJOR"
+   },
+   "OVERRIDE": {
+    "tag": "SHRED",
+    "tier": "MAJOR"
+   },
+   "OVERSEER": {
+    "tag": "SUPPORT",
+    "tier": "SIGNATURE"
+   },
+   "PACK": {
+    "tag": "ECON",
+    "tier": "MAJOR"
+   },
+   "PIERCE": {
+    "tag": "BOMBARD",
+    "tier": "MAJOR"
+   },
+   "QUICK": {
+    "tag": "DAMAGE",
+    "tier": "MAJOR"
+   },
+   "RANGEFINDER": {
+    "tag": "SNIPE",
+    "tier": "SIGNATURE"
+   },
+   "REACH": {
+    "tag": "SUPPORT",
+    "tier": "MAJOR"
+   },
+   "RESON": {
+    "tag": "BOMBARD",
+    "tier": "MAJOR"
+   },
+   "SCOPE": {
+    "tag": "SNIPE",
+    "tier": "MAJOR"
+   },
+   "SHOT": {
+    "tag": "DAMAGE",
+    "tier": "MAJOR"
+   },
+   "SHRAPNEL": {
+    "tag": "BOMBARD",
+    "tier": "SIGNATURE"
+   },
+   "SIGNAL": {
+    "tag": "SLOW",
+    "tier": "MAJOR"
+   },
+   "SKEET": {
+    "tag": "DAMAGE",
+    "tier": "MAJOR"
+   },
+   "STAR": {
+    "tag": "KIT",
+    "tier": "MAJOR"
+   },
+   "STATIC": {
+    "tag": "SHRED",
+    "tier": "SIGNATURE"
+   },
+   "SWARMTAC": {
+    "tag": "DAMAGE",
+    "tier": "SIGNATURE"
+   },
+   "TANK": {
+    "tag": "DAMAGE",
+    "tier": "MAJOR"
+   },
+   "TRAINER": {
+    "tag": "KIT",
+    "tier": "MAJOR"
+   },
+   "VETHANDS": {
+    "tag": "DAMAGE",
+    "tier": "SIGNATURE"
+   }
+  }
+ },
+ "page_levers": {
+  "wheel_on": "wheelRule (1 = true)"
+ },
+ "rules": {
+  "offer": "a level-up (raid XP or paid training) offers offer_n class-fitting SIGNATUREs while the core is empty, else offer_n sheets for the innermost empty ring (a waiting offer reserves its ring): a sheet = 1 MAJOR + sheet_minors MINORs; MAJORs distinct (not held unless stacking REACH / DMG / SHOT, not waiting in another offer, CROSS only below 3 traits and then it draws its trait), MINORs distinct within the offer; pools in text id order; draws on the raid stream (page rnd): signature: idx = floor(next * pool size); sheet: MAJOR idx, then each MINOR idx, then CROSS trait pick. A full wheel gets no offer.",
+  "synergy": "a MINOR boosts each MAJOR / SIGNATURE it overlaps or borders with the same tag, scanned in touches() order, up to minor_max (its ops apply once per boosted talent); two overlapping non-MINOR talents whose roles form a chain (each covers one group of the chain the other lacks; roles = role_tab T, else the tag when the tag is a chain role) add one chain seam per chain in chain_order, at most chain_max per operative; each seam adds chain_talent W_CHAIN (+1 damage per hit). Effective talent list (fx) = core, then segments in order: a MAJOR once, a MINOR once per boost, then W_CHAIN once per seam.",
+  "power": "opPower (page): sum over the operative calcs of shots x (dmg + far + vs-hurt + vs-jam + splash add) + tick-1 extra x the same + jam + jam dmg + wall + reach + wall-hp auras; the bot placement and the reference crews use it (no hidden information)"
+ },
+ "moves": {
+  "talent": [
+   "talent:OPID@I (a signature onto the core; raid and aftermath)",
+   "talent:OPID@I@P (a sheet: P = the segment of each sticker in order MAJOR, MINOR, MINOR, digits within the ring, e.g. 201 = MAJOR on segment 2, first MINOR on 0, second on 1; refused when P is not a permutation or a segment is taken)"
+  ],
+  "tal": [
+   "tal:OPID@A@B (V55, port tal_move; the screens map, safe, brief, after, recruit): the sticker on wheel segment A moves to segment B, a swap when B holds one. Refused (port why codes): syntax (not three integers, or wheelRule 0), no operative, offer_waiting (that operative has a pending offer), segment (A = B or outside 0..8), ring_locked (A or B in a ring beyond the outermost ring holding a sticker), nothing_to_move (both empty). The core is not a segment: it never moves. op.tal (the owned list) is unchanged; the wheel is adopted first if missing (also on a refused move)."
+  ]
+ },
+ "state": {
+  "C.wheelOn": "0/1 (set at campaign creation from the lever; scenarios are built with 0)",
+  "raid lv.wheelRule": "1 while the campaign has it on (raidCfg)",
+  "op.wheel": "{core: talent id or \"\", seg: 9 talent ids or \"\"}; absent = the flat list",
+  "op.tal": "the OWNED talent list (core, then stickers in placement order): crew rules and roles read it",
+  "op.offers": "pending offers: signature entries {k, core:true}; sheet entries {k: MAJOR, m: [MINOR, MINOR], ring, tr?}"
+ }
+}

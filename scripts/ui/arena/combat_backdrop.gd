@@ -45,9 +45,6 @@ const HOLD_GIVE_UP := -2.0
 ## D17 on the city: how far (lots) a Site's point looks for its building.
 const SITE_SEARCH := 4
 
-## Returns the WheelViews (or anything with `combatant`, `lookup`, `global_center()` and
-## `disc_radius()`) whose pools this backdrop softens; the combat scene sets it.
-var wheel_source: Callable = Callable()
 ## M14 12Q-WORDS (L61): returns the rects (global) OURS NOW stands clear of (ART_BIBLE v2 1.2: no
 ## UI covers grease pencil; at 1.0 the fight's subtitle box covered its top). The pencil moves
 ## under one it would meet. The combat scene sets it (its subtitle dock).
@@ -76,6 +73,8 @@ var _still: Control
 var _won_still: Control
 var _ink: Control
 var _ours: GreasePencilWord = null
+## F1 (R12 C4): the pencilled word: OURS NOW only when the Site is taken (its last node cleared), else CLEARED.
+var ours_taken: bool = true
 ## A-093: OURS NOW's fitted size (share) and side (offset in word widths / heights), from `fit_ours`; 1 / zero = its spot.
 var _ours_k: float = 1.0
 var _ours_side: Vector2 = Vector2.ZERO
@@ -228,11 +227,6 @@ func _sync_won() -> void:
 func _process(delta: float) -> void:
 	_poll_extension()
 	_step_hold(delta)
-	if not wheel_source.is_valid():
-		return
-	var views: Array = wheel_source.call()
-	_follow_fight(views)
-	_follow_pools(views)
 
 
 ## plan1 1B-COMBAT F10 (one backdrop per fight): the wait for the close-up after `delta` more
@@ -261,51 +255,6 @@ func _step_hold(delta: float) -> void:
 			return
 		_drop_city()  # too slow for this fight: the still is its one picture
 		_still.queue_redraw()
-
-
-## Picks the place from the fight the wheels show (a boss among the enemies: its HQ) and the
-## campaign (its corporation, day or night); a fight with a living enemy is not won.
-func _follow_fight(views: Array) -> void:
-	var enemies: Array[EnemyData] = []
-	var keys := PackedStringArray()
-	var alive := false
-	for v in views:
-		var c: CombatantState = v.combatant
-		if c == null or c.is_player or c.is_satellite or v.lookup == null:
-			continue
-		enemies.append(v.lookup.get_content(c.source_id) as EnemyData)
-		keys.append(String(c.source_id))
-		alive = alive or c.is_alive()
-	if enemies.is_empty():
-		return
-	var key := ",".join(keys)
-	if key != _enemy_key:
-		_enemy_key = key
-		var site: StringName = RunManager.netrun.run.site_id if RunManager.netrun != null else &""
-		show_place(BackdropCatalog.place_for(RunManager.campaign, enemies, site))
-	if alive and won > 0.0 and not motion_running():
-		won = 0.0  # a fight going on (a new one with the same foes) is not won
-
-
-func _follow_pools(views: Array) -> void:
-	var cover := _cover_rect()
-	if cover.size.x <= 0.0:
-		return
-	var pools: Array[Vector3] = []
-	for v in views:
-		if pools.size() >= POOL_UNIFORMS.size():
-			break
-		var c: CombatantState = v.combatant
-		if c == null or not (v as CanvasItem).is_visible_in_tree():
-			continue
-		var at: Vector2 = (v.global_center() - global_position - cover.position) / cover.size
-		pools.append(Vector3(at.x, at.y, float(v.disc_radius()) * POOL_REACH / cover.size.x))
-	var sig := str(pools)
-	if sig == _pools_sig:
-		return
-	_pools_sig = sig
-	for k in POOL_UNIFORMS.size():
-		_mat.set_shader_parameter(POOL_UNIFORMS[k], pools[k] if k < pools.size() else Vector3.ZERO)
 
 
 ## The still's rect (local): it covers the view, centred, keeping its aspect.
@@ -369,7 +318,7 @@ func _place_ours() -> void:
 	if show:
 		var k := size.y / DESIGN_HEIGHT
 		var s := k / maxf(Settings.text_scale, 0.01) * _ours_k
-		_ours.text = tr("OURS NOW")
+		_ours.text = tr("OURS NOW") if ours_taken else tr("CLEARED")
 		_ours.scale = Vector2(s, s)
 		_ours.rotation = OURS_NOW_TILT
 		var px := UiTheme.font_px(OURS_NOW_PX) * s
@@ -606,6 +555,8 @@ func _on_city_ready() -> void:
 			shot = BackdropCatalog.site_shot(CityView3D.CONFIG, corp, StringName(shot["won_site"]), _site_lots, Vector2(city.size), box)
 			shot["lot"] = lot
 			_frame_city()
+	elif String(shot.get("focus", "")) == "hq" and shot.has("subject") and city.model != null:
+		_refit_hq_on_ground()
 	_city_ready = true
 	_hold_s = HOLD_DONE
 	_light_city()
@@ -916,6 +867,26 @@ func _forget_city() -> void:
 	_mat.set_shader_parameter(&"city_grade", false)
 	_mat.set_shader_parameter(&"focus_dim", 0.0)
 	_mat.set_shader_parameter(&"subject_on", false)
+
+
+## S9e.5: the landmark stands on the model's ground at its HQ lot (a scaled tower: Solace x4 is 324 BU tall), so the fitted box is lifted by
+## that height and the camera refit, else the crown frames above the top edge. No-op without a landmark box or an HQ rect.
+func _refit_hq_on_ground() -> void:
+	var corp: StringName = place.get("corp", BackdropCatalog.DEFAULT_CORP)
+	var path := BackdropCatalog.hq_landmark_path(corp)
+	if path == "" or not city.model.hqs.has(corp):
+		return
+	var conf := CityView3D.CONFIG
+	var lot := Vector2((city.model.hqs[corp] as Rect2i).get_center())
+	var hbox := BackdropCatalog.landmark_box(conf, path, lot, corp)
+	hbox.position.y += city.model.ground_at(lot)
+	var least: float = conf.backdrop_hq_ortho_by_corp.get(corp, conf.backdrop_hq_ortho)
+	var fc := BackdropCatalog.fit_box(conf, hbox, conf.backdrop_hq_frame_by_corp.get(corp, conf.backdrop_hq_frame), least, Vector2(city.size), conf.backdrop_close_pitch_deg)
+	shot["camera"] = fc
+	shot["centre"] = hbox.get_center()
+	shot["top"] = Vector3(hbox.get_center().x, hbox.end.y, hbox.get_center().z)
+	shot["subject"] = hbox
+	_frame_city()
 
 
 ## The target's top (world): a fitted landmark's own top, the Site building's roof, or the

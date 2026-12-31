@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ProtoLaneWheelConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/proto_lanewheel/proto_lanewheel_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+lanes = 6
+columns = 6
+start_hp = 27
+hand_size = 4
+energy_per_turn = 1
+deck_counts = {
+"gun": 4,
+"push": 2,
+"shield": 3,
+"shift": 2
+}
+card_costs = {
+"gun": 1,
+"push": 1,
+"shield": 1,
+"shift": 1
+}
+slice_hp = {
+"gun": 1,
+"shield": 2
+}
+gun_damage = 1
+free_rotations = 1
+rotate_cost = 1
+push_columns = 1
+shift_lanes = 1
+enemy_types = {
+"drifter": {
+"drift": 1,
+"hit": 3,
+"hp": 2
+},
+"tough": {
+"drift": 0,
+"hit": 3,
+"hp": 3
+},
+"walker": {
+"drift": 0,
+"hit": 3,
+"hp": 2
+}
+}
+wave_sizes = PackedInt32Array(3, 3, 3, 4, 3, 4, 3, 4, 4, 3, 4, 4)
+first_col = 4
+kind_weights = {
+"drifter": 1,
+"tough": 1,
+"walker": 1
+}
+special_from_wave = 1
+special_per_wave = 2
+base_kind = "walker"

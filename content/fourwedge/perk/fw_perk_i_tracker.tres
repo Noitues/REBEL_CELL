@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "TRACKER"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "TRACKER"
+family = ""
+hook_filters = PackedStringArray("IF_TARGET_STATE")
+hook_scaler = ""
+hook_trigger = "ON_TURN_END"
+hook_verb = "DAMAGE"
+id = &"fw_perk_i_tracker"
+kind = "IMPLANT"
+line = "At the start of SEND IT, every MARKED corp wedge takes 1 (block does not stop it; the mark stays)."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "I_TRACKER"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

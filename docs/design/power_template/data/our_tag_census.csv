@@ -1,0 +1,128 @@
+axis,tag,carried_by,produced_by,hooked_by,n_carry,n_produce,n_hook,n_corp,status,hook_ids
+campaign_tag,CREW,cell_doctrine:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+campaign_tag,INFO,cell_doctrine:3,,,3,0,0,0,"ORPHAN (label only, nothing hooks it)",
+campaign_tag,WAR,cell_doctrine:3,,,3,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,ATTACK,card:61,,,61,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,BLOCK,card:11,,,11,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,CHAIN,card:9,,,9,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,DELAY,card:8,,,8,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,DISABLE,card:7,,,7,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,DRAW,card:9,,,9,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,ENERGY,card:5,,,5,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,FIRE,card:8,,,8,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,MARK,card:9,,card:1,9,0,1,0,THIN (1 on one side),EXPLOIT
+card_kind,POS,card:9,,,9,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,POWER,card:12,,,12,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,SPLASH,card:6,,,6,0,0,0,"ORPHAN (label only, nothing hooks it)",
+card_kind,VIRUS,card:6,,,6,0,0,0,"ORPHAN (label only, nothing hooks it)",
+class,FIXER,card:32 class:1 device:1 talent:1 trait:3 unique:3 weapon:3,,,43,0,0,0,"ORPHAN (label only, nothing hooks it)",
+class,GUNNER,card:31 class:1 device:1 talent:1 trait:4 unique:3 weapon:3,,,44,0,0,0,"ORPHAN (label only, nothing hooks it)",
+class,HACKER,card:33 class:1 device:1 talent:1 trait:3 unique:4 weapon:3,,,46,0,0,0,"ORPHAN (label only, nothing hooks it)",
+class,NEUTRAL,card:35,,,35,0,0,0,"ORPHAN (label only, nothing hooks it)",
+class,SAPPER,card:32 class:1 device:1 talent:1 trait:3 unique:4 weapon:4,,,46,0,0,0,"ORPHAN (label only, nothing hooks it)",
+damage_kind,PIERCE_ARMOR,talent:1 trait_synergy:1 weapon:5,,,7,0,0,0,"ORPHAN (label only, nothing hooks it)",
+damage_kind,PIERCE_LINE,talent:1 weapon:1,,,2,0,0,0,"ORPHAN (label only, nothing hooks it)",
+damage_shape,AREA,,device:2 mod:1 raid_relic:1 talent:1 trait:1 trait_synergy:2 weapon:8,mod:1 talent:2 trait:1 trait_synergy:2 weapon:5,0,15,10,0,LINKED,CHARGE DEMO DEMOLITION FLAK GL MORTAR SHRAPNEL SLICK SPLASH W_FUSE
+defense,SUPPRESSION_ARMOR,talent:1 trait:1,,,2,0,0,0,"ORPHAN (label only, nothing hooks it)",
+defense,SUPPRESSION_ORDER,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+fight_tag,BLOCK,card:21 implant:6 unique:1,card:13 implant:4,card:4 implant:1 unique:2,28,17,6,0,LINKED,BARRICADE BLASTDOORS GUARD SANDBAG SPILLWAY U_BLOCK
+fight_tag,CHAIN,card:12 implant:5 unique:1,,card:2 unique:1,18,0,3,0,LINKED,FOLLOWUP MOMENTUM U_CHAIN
+fight_tag,DELAY,card:9 implant:3 unique:1,card:5,card:7 implant:2 unique:1,13,5,10,0,LINKED,ACIDCHARGE CLUSTER DEADLINE DEMOLITIONS FUSEWIRE SHORTFUSE SLOWBURN TIMEBOMB TIMELOCK U_DOUBLE
+fight_tag,DISABLE,card:17 implant:3 unique:1,card:14 implant:1,card:14 implant:3 unique:1,21,15,18,0,LINKED,ANTIBODY BREAKWATER BULKHEAD CROSSFIRE DEADLOCK DISARM HARDPOINT LOCKDOWN LOCKON ROOTACCESS SANCTUARY SCRAMBLE SHOCK SIGNALLOSS SNARE SOFTSPOT SPOOF U_DISABLE
+fight_tag,DRAW,card:11 implant:5 unique:1,card:60 implant:6 unique:1,card:7 implant:1 unique:1,17,67,9,0,LINKED,ARCHIVE BROADCAST DATASPIKE DEFRAG FILTER FLYWHEEL RECYCLE SWEEP U_TWICE
+fight_tag,ENERGY,card:12 implant:7 unique:1,card:27 implant:2 unique:1,implant:4 unique:1,20,30,4,0,LINKED,CAPACITOR LEDGERCHIP OVERCHARGE U_ENERGY
+fight_tag,FIRE,card:13 implant:6 unique:1,card:10 implant:5 unique:1,unique:2,20,16,2,0,LINKED,U_FIRE U_PLAGUE
+fight_tag,MARK,card:16 implant:3 unique:1,card:4 implant:1 unique:1,card:10 implant:3 unique:1,20,6,12,0,LINKED,COLLECTOR DEATHWARRANT DETONATE EXECUTE FIRESTORM HUNTER KILLLIST MARKSMAN SPOTLIGHT TAG TRACKER U_MARK
+fight_tag,POINTER,card:12 implant:4 unique:1,card:3,card:7 implant:5 unique:2,17,3,14,0,LINKED,ANCHOR CALIBRATE CROSSHAIR GHOSTPTR GYROSTAB LONGNUDGE ORBITAL PARALLAX PINPOINT SIGHTLINE SNAPNUDGE TRIANGULATE U_FIRE U_PTR
+fight_tag,POWER,card:10 implant:3 unique:1,card:12,implant:1 unique:1,14,12,2,0,LINKED,OVERSEER U_ECHO
+fight_tag,SPLASH,card:13 implant:3 unique:1,card:17 implant:1 unique:1,card:1 implant:1 unique:1,17,19,3,0,LINKED,CLUSTERPACK SPILLWAY U_SPLASH
+fight_tag,VIRUS,card:15 implant:5 unique:1,card:53 implant:3 unique:1,card:12 implant:4 unique:1,21,57,15,0,LINKED,ACIDTIP BACKDOOR CONTAGION DEATHWARRANT DEBUG DISSOLVE HIJACK OUTBREAK PANDEMIC PAYLOAD PYRE SLEDGE SPORE U_PLAGUE VIRALLOAD
+item_kind,DEVICE,device:11,,,11,0,0,0,"ORPHAN (label only, nothing hooks it)",
+keyword,EXHAUST,card:23,,,23,0,0,0,"ORPHAN (label only, nothing hooks it)",
+keyword,ONE_PER_CELL,card:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+keyword,SPIKE,implant:6,,,6,0,0,0,"ORPHAN (label only, nothing hooks it)",
+kit,WEAPON_SLOT,talent:1 trait:1,,,2,0,0,0,"ORPHAN (label only, nothing hooks it)",
+mechanic,INTEGRITY,,card:20 implant:3,,0,23,0,0,"ONE-SIDED (made, never read)",
+mechanic,LOW_INTEGRITY,,,card:7 implant:4,0,0,11,8,CORP-ONLY (read on enemies; no grower makes it),COVERFIRE DOSSIER DOSSIERCHIP EXECUTE HIJACK HOLLOWPOINT HUNTER LEECH OVERCHARGE OVERSEER PROFILE
+mechanic,SEGMENT_TYPE,,,card:9,0,0,8,8,CORP-ONLY (read on enemies; no grower makes it),COVERFIRE FOCUSEDFIRE GUNLINE HARDPOINT KILLZONE SALVO SIPHON SUPPRESSION
+mechanic,STACK_MUL,,card:1,,0,1,0,0,"ONE-SIDED (made, never read)",
+mechanic,TAKE,,card:5,card:8 implant:6 unique:2,0,5,14,0,LINKED,DAISY DOMINO HOTSTREAK LIVEWIRE MOMCELL OPPORTUNIST PRIMED RAMPAGE RICOCHET SALVAGE SLEEPER SNOWBALL U_KEY WARPATH
+mechanic,X_COST,,,card:2,0,0,2,0,"ONE-SIDED (read, never made/carried)",DISCHARGE SURGE
+position,ALONE,,,mod:1 trait:1,0,0,2,0,"ENGINE (event / placement, always available)",LONER SOLO
+position,CROSSING,,,mod:1 trait:1 weapon:1,0,0,3,0,"ENGINE (event / placement, always available)",CHOKE CROSS CROSSFIRE
+position,DUG_IN,,,cell_doctrine:1,0,0,1,0,"ENGINE (event / placement, always available)",ENTRENCH
+position,NO_GO,trait:1 trait_synergy:1,,,2,0,0,0,"ORPHAN (label only, nothing hooks it)",
+position,ONE_WEAPON,,,trait:1,0,0,1,0,"ENGINE (event / placement, always available)",MASTER
+raid_role,ANY_CHAIN_PAIR,,,talent:1,0,0,1,0,"ONE-SIDED (read, never made/carried)",W_CHAIN
+raid_role,BLOCK,class:2 device:1 talent:3 trait:1 weapon:5,device:1 trait:1 trait_synergy:1,cell_doctrine:1 chain_seam:6 talent:2 trait:1 trait_synergy:1 weapon:3,12,3,14,0,LINKED,BARRIER BLOCK + MEND BULWARK DEMO ECON + COMBO HARDLINE HELD + BOMBARD KILL BOX PIN + SNIPE REDIRECT + HELD SHRED + ANY WIRE W_PATCH W_SANDBAG
+raid_role,BOMBARD,class:1 device:2 mod:1 talent:4 trait:1 weapon:6,,chain_seam:5 talent:1,15,0,6,0,LINKED,ECON + COMBO HELD + BOMBARD REDIRECT + HELD SHRED + ANY SUPPORT + REACH W_FUSE
+raid_role,DAMAGE,talent:11,,chain_seam:1 talent:2,11,0,3,0,LINKED,SHRED + ANY W_EDGE W_TRIGGER
+raid_role,ECON,talent:5 trait:2 weapon:1,,chain_seam:1 talent:1,8,0,2,0,LINKED,ECON + COMBO W_TILL
+raid_role,KIT,talent:6,,talent:1,6,0,1,0,THIN (1 on one side),W_RIG
+raid_role,MEND,class:1 device:1 talent:2,talent:1 weapon:1,chain_seam:2 talent:1,4,2,3,0,LINKED,BLOCK + MEND ECON + COMBO W_PATCH
+raid_role,REDIRECT,device:2,device:2,chain_seam:4,2,2,4,0,LINKED,ECON + COMBO HELD + BOMBARD PIN + SNIPE REDIRECT + HELD
+raid_role,SHRED,class:1 mod:1 talent:5 weapon:1,,chain_seam:2 talent:1,8,0,3,0,LINKED,ECON + COMBO SHRED + ANY W_ACID
+raid_role,SLOW,class:1 device:2 mod:1 talent:3 trait:1 weapon:2,,chain_seam:4 talent:1,10,0,5,0,LINKED,ECON + COMBO HELD + BOMBARD PIN + SNIPE SHRED + ANY W_SPIKE
+raid_role,SNIPE,class:1 device:1 mod:1 talent:5 trait:3 weapon:8,device:1,chain_seam:5 talent:1,19,1,6,0,LINKED,ECON + COMBO PIN + SNIPE REDIRECT + HELD SHRED + ANY SUPPORT + REACH W_TRACER
+raid_role,SUPPORT,class:1 device:3 mod:1 talent:3 trait:3,device:2,chain_seam:1 talent:1,10,2,2,0,LINKED,SUPPORT + REACH W_RELAY
+range_band,BAND,,,talent:1 weapon:1,0,0,2,0,"ENGINE (event / placement, always available)",LONG RANGEFINDER
+range_band,FAR,,,talent:3,0,0,3,0,"ENGINE (event / placement, always available)",SCOPE W_DEADSHOT W_TRACER
+range_band,NEAR,,,talent:1 trait:1,0,0,2,0,"ENGINE (event / placement, always available)",BRAWLER CQB
+resource,CREDITS,,raid_relic:1 talent:2 trait:1 trait_synergy:2 weapon:1,,0,7,0,0,"ONE-SIDED (made, never read)",
+state,CORP_BUFF,,,card:1,0,0,1,7,CORP-ONLY (read on enemies; no grower makes it),FACTORYRESET
+state,EXPOSED,,,card:2,0,0,2,0,"ONE-SIDED (read, never made/carried)",SHOCKWAVE TRIPWIRE
+status,BRITTLE,,card:1,,0,1,0,0,"ONE-SIDED (made, never read)",
+status,CORRODE,,card:5 implant:1 unique:1,card:2,0,7,2,0,LINKED,DISSOLVE SPORE
+status,EXPOSED,,card:40 implant:1 unique:1,card:3 unique:1,0,42,4,0,LINKED,DEATHWARRANT HIJACK SLEDGE U_PLAGUE
+status,FOCUS,,card:4 implant:3,unique:1,0,7,1,0,THIN (1 on one side),U_PLAGUE
+status,JAMMED,,card:3,,0,3,0,0,"ONE-SIDED (made, never read)",
+status,PLATING,,card:3 implant:2,,0,5,0,0,"ONE-SIDED (made, never read)",
+status,SHROUD,,card:2 implant:1,,0,3,0,0,"ONE-SIDED (made, never read)",
+status,STUN,,card:1,,0,1,0,0,"ONE-SIDED (made, never read)",
+status,TEMPO,,card:1,,0,1,0,0,"ONE-SIDED (made, never read)",
+status,TETHER,,card:2,,0,2,0,0,"ONE-SIDED (made, never read)",
+status,THORNS,,card:2 implant:1,,0,3,0,0,"ONE-SIDED (made, never read)",
+status,TRACED,,card:1 implant:1,,0,2,0,0,"ONE-SIDED (made, never read)",
+status,WEAKENED,,card:5 implant:1,,0,6,0,0,"ONE-SIDED (made, never read)",
+target_kind,ARMORED,,,mod:1 talent:1,0,0,2,2,CORP-ONLY (read on enemies; no grower makes it),ANTIARM TANK
+target_kind,CROWD,,,talent:1 weapon:1,0,0,2,10,CORP-ONLY (read on enemies; no grower makes it),RESON WIRE
+target_kind,FAST_AIR,,,mod:1 talent:1,0,0,2,2,CORP-ONLY (read on enemies; no grower makes it),ANTIAIR SKEET
+target_kind,LEAD_UNIT,,,trait:1,0,0,1,10,CORP-ONLY (read on enemies; no grower makes it),POINTMAN
+target_state,EXPOSED,,mod:1 weapon:1,,0,2,0,0,"ONE-SIDED (made, never read)",
+target_state,HELD,,device:1 mod:1 trait_synergy:1 weapon:2,trait:1 weapon:1,0,5,2,0,LINKED,NAIL OPPORTUNIST
+target_state,HURT,,,talent:2,0,0,2,10,CORP-ONLY (read on enemies; no grower makes it),COMBO W_ACID
+target_state,JAMMED,,talent:2 trait:1 weapon:2,talent:5 trait:1 weapon:2,0,5,8,0,LINKED,COIL JAMMER OVERRIDE SIGNAL STATIC WIRED W_GHOST W_SPIKE
+target_state,LOW_HP,,,talent:2,0,0,2,10,CORP-ONLY (read on enemies; no grower makes it),EXEC W_DEADSHOT
+trait,BRAWLER,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),BREACHER
+trait,COOLHAND,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),DEADEYE
+trait,CROSSFIRE,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,DEMO,trait:1,,trait_synergy:2,1,0,2,0,THIN (1 on one side),DEMOLITION KILL BOX
+trait,GHOST,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),PHANTOM
+trait,INVESTOR,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,LONER,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,MASTER,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,OPPORTUNIST,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,OVERCLOCK,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),BULLET HOSE
+trait,POINTMAN,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),KNOCKBACK
+trait,SCAVENGER,trait:1,,trait_synergy:2,1,0,2,0,THIN (1 on one side),BOUNTY SCRAPPER
+trait,SPOTTER,trait:1,,trait_synergy:2,1,0,2,0,THIN (1 on one side),UPLINK VOLLEY
+trait,STEADY,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),MORTAR
+trait,STOIC,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,TINKER,trait:1,,,1,0,0,0,"ORPHAN (label only, nothing hooks it)",
+trait,TWOGUN,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),AKIMBO
+trait,WIRED,trait:1,,trait_synergy:1,1,0,1,0,THIN (1 on one side),BLACKOUT
+trigger,FIRST_SHOT,,,mod:1 trait:1,0,0,2,0,"ENGINE (event / placement, always available)",COOLHAND OPENER
+trigger,ON_KILL,,,talent:2 trait:1 trait_synergy:4 weapon:4,0,0,11,0,"ENGINE (event / placement, always available)",BLADE BOUNTY BOUNTYG DEADEYE HEAD KNOCKBACK RAIL SCAVENGER SCRAPPER SMG W_TILL
+trigger,ON_SMASH,,,trait_synergy:1 weapon:1,0,0,2,0,"ENGINE (event / placement, always available)",BARRIER KILL BOX
+trigger,ROUND_START,,,talent:3 trait:1,0,0,4,0,"ENGINE (event / placement, always available)",OVERCLOCK QUICK W_TRIGGER W_WRECK
+weapon_star,STAR,,,raid_relic:1 talent:2 trait:1,0,0,4,0,"ENGINE (event / placement, always available)",ARMORER MASTER STAR VETHANDS
+weapon_type,AUTO,weapon:6,,talent:2 trait_synergy:4 weapon:1,6,0,6,0,LINKED,AKIMBO BULLET HOSE SCRAPPER SMG SWARMTAC VOLLEY
+weapon_type,BUILD,weapon:5,,trait_synergy:1,5,0,1,0,THIN (1 on one side),KILL BOX
+weapon_type,EXPLOSIVE,weapon:6,,trait_synergy:2,6,0,2,0,LINKED,DEMOLITION MORTAR
+weapon_type,HEAVY,weapon:9,,trait_synergy:3,9,0,3,0,LINKED,BREACHER DEADEYE KNOCKBACK
+weapon_type,SILENT,weapon:5,,trait_synergy:2 weapon:5,5,0,7,0,LINKED,BLADE BOUNTY BOUNTYG LONG MARKS PHANTOM PISTOL
+weapon_type,TECH,weapon:7,,trait_synergy:2,7,0,2,0,LINKED,BLACKOUT UPLINK
+target_kind,AIR,,,,0,0,0,2,"UNANSWERED (corp carries it, no grower reads it)",unit:D unit:E
+target_kind,FLANKER,,,,0,0,0,1,"UNANSWERED (corp carries it, no grower reads it)",unit:F
+target_kind,RANGED,,,,0,0,0,4,"UNANSWERED (corp carries it, no grower reads it)",unit:E unit:F unit:M unit:S
+target_kind,WRECKER,,,,0,0,0,1,"UNANSWERED (corp carries it, no grower reads it)",unit:W

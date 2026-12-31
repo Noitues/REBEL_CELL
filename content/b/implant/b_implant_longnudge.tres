@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LONG NUDGE"
+rarity = "common"
+price_credits = 24
+text = "Long nudge: NUDGE shifts the corp spin by 2 instead of 1."
+plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
+spike = true
+build = "POINTER"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"n": {
+"lv": "spLongNudge"
+},
+"op": "rule_mod",
+"rule": "nudge_size"
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 9
+carrier = "ONE_OPERATIVE"
+price_base = 9
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_longnudge"
+proto_id = "LONGNUDGE"

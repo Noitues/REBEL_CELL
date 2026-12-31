@@ -45,12 +45,51 @@ func _ready() -> void:
 
 
 func _attach() -> void:
+	if view.staged_build and CityView3D.can_render() and is_inside_tree():
+		_attach_staged()  # PERF5f: a staged view's layers arrive a step a frame (the one-frame build was ~0.5 s)
+		return
 	var site := CityMotionSite.from_model(view.model, view.cfg, home_lot)
-	layers = CityMotionLayers.new()
-	view.add_to_layer(&"fx", layers)
-	layers.night_share_changed.connect(_on_night_share)
-	layers.spill_changed.connect(_on_spill)
+	layers = _new_layers()
 	layers.setup(motion_cfg, site, view.city_seed)
+	_wire_layers()
+
+
+## PERF5f: a new layers node in the view's fx layer with the view's signals wired up from it (not yet built).
+func _new_layers() -> CityMotionLayers:
+	var ly := CityMotionLayers.new()
+	ly.plan_hide_bu_per_px = 0.15  # round 41: no stray white sky-car dots at plan zoom (plan is about 0.2 BU per px)
+	view.add_to_layer(&"fx", ly)
+	ly.night_share_changed.connect(_on_night_share)
+	ly.spill_changed.connect(_on_spill)
+	if view.cfg.traffic_corp_colour_on:
+		ly.corp_cars = CityTrafficCorp.make(view.cfg, view.model.hqs, view.city_seed)
+		if view.features != null:
+			ly.deck_lanes = view.features.deck_lanes
+	return ly
+
+
+## PERF5f: the layers' build run a step a frame (the site, the groups, the plan, the street, the deck, the sky, the aviation, the
+## finish); the layers node holds still (no processing) and `layers` is set once the last step has run.
+func _attach_staged() -> void:
+	var v: CityView3D = view
+	await get_tree().process_frame
+	if not is_instance_valid(v) or not is_inside_tree():
+		return
+	var site := CityMotionSite.from_model(v.model, v.cfg, home_lot)
+	var ly := _new_layers()
+	ly.process_mode = Node.PROCESS_MODE_DISABLED
+	for st: Callable in ly.setup_steps(motion_cfg, site, v.city_seed):
+		await get_tree().process_frame
+		if not is_instance_valid(v) or not is_instance_valid(ly) or not is_inside_tree():
+			return
+		st.call()
+	ly.process_mode = Node.PROCESS_MODE_INHERIT
+	layers = ly
+	_wire_layers()
+
+
+## The layers' groups into the view's layers, then the view's signals down to the layers (the layers are built).
+func _wire_layers() -> void:
 	for name_ in CityMotionLayers.GROUPS:
 		var g: Node3D = layers.groups[name_]
 		g.reparent(view.layer(name_), false)
@@ -65,6 +104,8 @@ func _attach() -> void:
 		_on_camera(view.iso)
 	if not _heat.is_empty():
 		layers.set_heat(int(_heat[0]), _heat[1])
+	if view.zoom_street != null:
+		view.zoom_street.refresh_traffic()  # LIFE4: a netrun band set before the layers came gets its traffic rule now
 
 
 ## ART-5 5e: the Grid's Heat look (CityHeatRig.Band and the hardened nodes, world points);

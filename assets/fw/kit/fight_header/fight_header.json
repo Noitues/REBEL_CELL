@@ -1,0 +1,558 @@
+{
+ "version": "nf28",
+ "look": "NF27 direction C (designer 2026-12-11 '1C'): no plate; big rack name; calendar tab with the turn; ring with the corp wedge count; signature on hazard tape; wordless always-on legend top right.",
+ "canvas": [
+  1280,
+  720
+ ],
+ "units": "game px at 1x in a 1280x720 frame, origin top left; png @2x = same layout, double pixels; Godot owns layout, these are the reference positions (+-2 px, +-4 % size, +-2 deg).",
+ "fonts": {
+  "anton": "assets/fonts/Anton-Regular.ttf",
+  "plex": "assets/fonts/IBMPlexSansCondensed-Medium.ttf"
+ },
+ "colours": {
+  "orange": [
+   255,
+   176,
+   32
+  ],
+  "cyan": [
+   34,
+   211,
+   238
+  ],
+  "white": [
+   244,
+   239,
+   226
+  ],
+  "ink": [
+   12,
+   14,
+   20
+  ],
+  "red": [
+   255,
+   42,
+   85
+  ],
+  "name": [
+   232,
+   232,
+   236,
+   235
+  ]
+ },
+ "name": {
+  "font": "anton",
+  "size_px": 44,
+  "track_px": 3.0,
+  "colour": "name",
+  "ink_left_x": 28,
+  "cap_top_y": 20,
+  "baseline_y": 57.75,
+  "cap_height_px": 37.75,
+  "glow": {
+   "colour": "cyan",
+   "blur_px": 3,
+   "offset": [
+    0,
+    0
+   ],
+   "note": "glyph shape * cyan, gaussian 3 px, drawn under the name at the same alpha (LabelSettings shadow, size 3, colour cyan)"
+  },
+  "shrink": {
+   "max_advance_w": 340,
+   "min_size_px": 34,
+   "rule": "advance = sum glyph advances + track * (n - 1) at 44 px. If > 340: size = floor(44 * 340 / advance44), track = 3 * size / 44, baseline unchanged (the cap top drops). One line always; the floor 34 px is never reached (QUARANTINE WARDEN needs 38).",
+   "advance_w_at_44": {
+    "AUTOCLAVE": 203.2,
+    "TRAINING WHEEL": 301.0,
+    "INTAKE DAEMON": 293.0,
+    "SEPSIS CLUSTER": 294.5,
+    "QUARANTINE WARDEN": 389.0,
+    "PURGE WARD": 234.2,
+    "PREVENTATIVE CARE": 364.8,
+    "FIREBREAK": 192.5,
+    "CONTRAINDICATION": 345.8,
+    "SCAR TISSUE": 230.2,
+    "CRASH CART": 223.0,
+    "SEDATION WARD": 293.8,
+    "LIFE SUPPORT": 248.8,
+    "ISOLATION UNIT": 281.0,
+    "SURGICAL SUITE": 288.5,
+    "DIALYSIS LOOP": 268.2,
+    "DEFIB BANK": 210.5,
+    "STERILE FIELD": 253.2
+   }
+  }
+ },
+ "tab": {
+  "png": "tab.png",
+  "png2x": "tab@2x.png",
+  "centre": [
+   58,
+   116
+  ],
+  "rot_deg": -3.0,
+  "body_px": [
+   58,
+   62
+  ],
+  "png_pad_px": 8,
+  "nine_slice_margins_ltrb": [
+   14,
+   25,
+   14,
+   14
+  ],
+  "stretch": "horizontal only, body width = max(58, number ink width + 18)",
+  "strip_h_px": 17,
+  "clock": {
+   "png": "pic_clock_ink.png",
+   "centre_in_body": [
+    29,
+    9
+   ]
+  },
+  "number": {
+   "font": "anton",
+   "size_px": 38,
+   "colour": "ink",
+   "centred_x": true,
+   "ink_top_in_body_y": 22
+  },
+  "note": "tab.png is the white body + orange strip + die-cut rim + shadow, no clock, no number; rotation is the node's"
+ },
+ "ring": {
+  "png": "ring_f{n}.png",
+  "n_values": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "box_px": 66,
+  "centre": [
+   136,
+   118
+  ],
+  "arc_r": 28,
+  "arc_w": 6,
+  "note": "6 arcs, n bright (cyan), the rest cyan * 0.35; n = corp wedges alive",
+  "number": {
+   "font": "anton",
+   "size_px": 38,
+   "colour": "cyan",
+   "ink_centred_in_ring": true
+  }
+ },
+ "tape": {
+  "png": "tape.png",
+  "png2x": "tape@2x.png",
+  "size_px": [
+   70,
+   30
+  ],
+  "nine_slice_margins_ltrb": [
+   26,
+   0,
+   26,
+   0
+  ],
+  "centre_mode": "tile (whole tiles, period 18)",
+  "width_rule": "W = 52 + 18 * n, n = max(4, ceil((word advance + 16) / 18))",
+  "centre": [
+   115,
+   172
+  ],
+  "rot_deg": -2.0,
+  "window": {
+   "inset_x": 26,
+   "y0": 4,
+   "y1": 26,
+   "colour": "ink",
+   "note": "draw as a ColorRect on top of the tape (NOT baked)"
+  },
+  "word": {
+   "font": "plex",
+   "size_px": 16,
+   "track_px": 1.2,
+   "colour": "red",
+   "centred_in_window": true,
+   "advance_w_16": {
+    "CORRODE": 74.2,
+    "JAM": 31.4,
+    "MARK": 43.9,
+    "TOXIN": 48.8,
+    "VIRUS": 47.8,
+    "WEAKENED": 86.4
+   },
+   "note": "one colour for every signature (red = threat); never needs a shrink: longest WEAKENED 90 px fits n = 7 (W 178)"
+  }
+ },
+ "legend": {
+  "box": [
+   1020,
+   36,
+   1270,
+   176
+  ],
+  "always_on": true,
+  "words": false,
+  "pictos": {
+   "slice_orange": {
+    "png": "pic_slice_orange.png",
+    "png2x": "pic_slice_orange@2x.png",
+    "svg": "svg/pic_slice_orange.svg",
+    "box_px": [
+     26,
+     26
+    ],
+    "png_pad_px": 3,
+    "halo_ink": true
+   },
+   "slice_cyan": {
+    "png": "pic_slice_cyan.png",
+    "png2x": "pic_slice_cyan@2x.png",
+    "svg": "svg/pic_slice_cyan.svg",
+    "box_px": [
+     26,
+     26
+    ],
+    "png_pad_px": 3,
+    "halo_ink": true
+   },
+   "tower_cyan": {
+    "png": "pic_tower_cyan.png",
+    "png2x": "pic_tower_cyan@2x.png",
+    "svg": "svg/pic_tower_cyan.svg",
+    "box_px": [
+     26,
+     26
+    ],
+    "png_pad_px": 3,
+    "halo_ink": true
+   },
+   "plus_orange": {
+    "png": "pic_plus_orange.png",
+    "png2x": "pic_plus_orange@2x.png",
+    "svg": "svg/pic_plus_orange.svg",
+    "box_px": [
+     30,
+     30
+    ],
+    "png_pad_px": 3,
+    "halo_ink": false
+   },
+   "plus_cyan": {
+    "png": "pic_plus_cyan.png",
+    "png2x": "pic_plus_cyan@2x.png",
+    "svg": "svg/pic_plus_cyan.svg",
+    "box_px": [
+     30,
+     30
+    ],
+    "png_pad_px": 3,
+    "halo_ink": false
+   },
+   "burst_white": {
+    "png": "pic_burst_white.png",
+    "png2x": "pic_burst_white@2x.png",
+    "svg": "svg/pic_burst_white.svg",
+    "box_px": [
+     30,
+     30
+    ],
+    "png_pad_px": 3,
+    "halo_ink": false
+   },
+   "shield_plus_orange": {
+    "png": "pic_shield_plus_orange.png",
+    "png2x": "pic_shield_plus_orange@2x.png",
+    "svg": "svg/pic_shield_plus_orange.svg",
+    "box_px": [
+     30,
+     30
+    ],
+    "png_pad_px": 3,
+    "halo_ink": false
+   },
+   "clock_ink": {
+    "png": "pic_clock_ink.png",
+    "png2x": "pic_clock_ink@2x.png",
+    "svg": "svg/pic_clock_ink.svg",
+    "box_px": [
+     30,
+     30
+    ],
+    "png_pad_px": 3,
+    "halo_ink": false
+   }
+  },
+  "rows": [
+   {
+    "i": 0,
+    "y": 54,
+    "tail": {
+     "picto": "slice_orange",
+     "cx": 1044
+    },
+    "head": {
+     "picto": "plus_orange",
+     "cx": 1148
+    },
+    "arrow": {
+     "colour": "orange",
+     "rgb": [
+      255,
+      176,
+      32
+     ],
+     "png": "arrow_0_orange.png",
+     "png_topleft": [
+      1060,
+      40
+     ],
+     "bezier_from_png_topleft": [
+      [
+       6,
+       17
+      ],
+      [
+       22,
+       8
+      ],
+      [
+       64,
+       15
+      ]
+     ],
+     "width_px": 2.8,
+     "head_len_px": 7,
+     "under_stroke": "black 170/255, +3 px",
+     "note": "the Godot port draws this with the wheel's forecast-arrow stroke (PencilSet); the png is the reference and the golden layer"
+    }
+   },
+   {
+    "i": 1,
+    "y": 84,
+    "tail": {
+     "picto": "slice_cyan",
+     "cx": 1044
+    },
+    "head": {
+     "picto": "plus_cyan",
+     "cx": 1148
+    },
+    "arrow": {
+     "colour": "cyan",
+     "rgb": [
+      34,
+      211,
+      238
+     ],
+     "png": "arrow_1_cyan.png",
+     "png_topleft": [
+      1060,
+      70
+     ],
+     "bezier_from_png_topleft": [
+      [
+       6,
+       17
+      ],
+      [
+       22,
+       8
+      ],
+      [
+       64,
+       15
+      ]
+     ],
+     "width_px": 2.8,
+     "head_len_px": 7,
+     "under_stroke": "black 170/255, +3 px",
+     "note": "the Godot port draws this with the wheel's forecast-arrow stroke (PencilSet); the png is the reference and the golden layer"
+    }
+   },
+   {
+    "i": 2,
+    "y": 114,
+    "tail": {
+     "picto": "tower_cyan",
+     "cx": 1044
+    },
+    "head": {
+     "picto": "burst_white",
+     "cx": 1148
+    },
+    "arrow": {
+     "colour": "white",
+     "rgb": [
+      244,
+      239,
+      226
+     ],
+     "png": "arrow_2_white.png",
+     "png_topleft": [
+      1060,
+      100
+     ],
+     "bezier_from_png_topleft": [
+      [
+       6,
+       17
+      ],
+      [
+       22,
+       8
+      ],
+      [
+       64,
+       15
+      ]
+     ],
+     "width_px": 2.8,
+     "head_len_px": 7,
+     "under_stroke": "black 170/255, +3 px",
+     "note": "the Godot port draws this with the wheel's forecast-arrow stroke (PencilSet); the png is the reference and the golden layer"
+    }
+   },
+   {
+    "i": 3,
+    "y": 144,
+    "tail": {
+     "picto": "slice_orange",
+     "cx": 1044
+    },
+    "head": {
+     "picto": "shield_plus_orange",
+     "cx": 1148
+    },
+    "arrow": {
+     "colour": "orange",
+     "rgb": [
+      255,
+      176,
+      32
+     ],
+     "png": "arrow_3_orange.png",
+     "png_topleft": [
+      1060,
+      130
+     ],
+     "bezier_from_png_topleft": [
+      [
+       6,
+       17
+      ],
+      [
+       22,
+       8
+      ],
+      [
+       64,
+       15
+      ]
+     ],
+     "width_px": 2.8,
+     "head_len_px": 7,
+     "under_stroke": "black 170/255, +3 px",
+     "note": "the Godot port draws this with the wheel's forecast-arrow stroke (PencilSet); the png is the reference and the golden layer"
+    }
+   }
+  ],
+  "meaning": [
+   "your slice -> plus (you gain)",
+   "corp slice -> plus (corp gains)",
+   "corp tower -> burst (hits)",
+   "your slice -> shield + plus (helps: block / heal it gets)"
+  ]
+ },
+ "signatures": [
+  "CORRODE",
+  "JAM",
+  "MARK",
+  "TOXIN",
+  "VIRUS",
+  "WEAKENED"
+ ],
+ "racks_checked": [
+  "AUTOCLAVE",
+  "TRAINING WHEEL",
+  "INTAKE DAEMON",
+  "SEPSIS CLUSTER",
+  "QUARANTINE WARDEN",
+  "PURGE WARD",
+  "PREVENTATIVE CARE",
+  "FIREBREAK",
+  "CONTRAINDICATION",
+  "SCAR TISSUE",
+  "CRASH CART",
+  "SEDATION WARD",
+  "LIFE SUPPORT",
+  "ISOLATION UNIT",
+  "SURGICAL SUITE",
+  "DIALYSIS LOOP",
+  "DEFIB BANK",
+  "STERILE FIELD"
+ ],
+ "golden": {
+  "base": "golden/base_cleaned.png",
+  "built_by": "export_nf28.py compose() from the kit files and the fonts only",
+  "states": {
+   "golden_1_sterile_field": {
+    "state": {
+     "rack": "STERILE FIELD",
+     "turn": 3,
+     "corp": 6,
+     "sig": "CORRODE"
+    },
+    "name_px": 44,
+    "name_track": 3.0,
+    "name_advance_w": 253.2
+   },
+   "golden_2_quarantine_warden": {
+    "state": {
+     "rack": "QUARANTINE WARDEN",
+     "turn": 12,
+     "corp": 3,
+     "sig": "JAM"
+    },
+    "name_px": 38,
+    "name_track": 2.59,
+    "name_advance_w": 336.5
+   },
+   "golden_3_preventative_care": {
+    "state": {
+     "rack": "PREVENTATIVE CARE",
+     "turn": 9,
+     "corp": 4,
+     "sig": "MARK"
+    },
+    "name_px": 41,
+    "name_track": 2.8,
+    "name_advance_w": 340.7
+   }
+  },
+  "regions": {
+   "header": [
+    14,
+    8,
+    372,
+    190
+   ],
+   "legend": [
+    1020,
+    36,
+    1270,
+    176
+   ]
+  },
+  "diff_vs_nf27_c": "see README 'NF28 fight header'"
+ }
+}

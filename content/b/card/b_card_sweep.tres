@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SWEEP"
+cost = 0
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "engine"
+archetype_name = "Engine"
+rarity = "common"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "[EXHAUST|Exhaust] the worst junk payload in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 1. Answers the corp's junk."
+text_up1 = "[EXHAUST|Exhaust] the worst junk payload in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 2. Answers the corp's junk."
+text_up2 = "[EXHAUST|Exhaust] the worst junk payload in your hand (BURN, LEAK, HANDSHAKE, TOLL, DEAD CODE, GLITCH, in that order) and [DRAW|draw] 2. Answers the corp's junk. ++: +1 energy."
+has_ok_rule = true
+has_why = true
+nm = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 1,
+"op": "draw"
+}],
+"up1": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 2,
+"op": "draw"
+}],
+"up2": [{
+"n": 1,
+"op": "junk_exhaust"
+}, {
+"if": {
+"c": "prev_gt0"
+},
+"n": 2,
+"op": "draw"
+}, {
+"n": 1,
+"op": "energy",
+"when": "now"
+}]
+}
+ops_ok = [[{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}], [{
+"c": "has_junk"
+}]]
+ops_power = []
+ops_tags = PackedStringArray("answer")
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "no junk payload in your hand"
+up2_rider = "en"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MOVE_CARD"
+}
+id = &"b_card_sweep"
+proto_id = "SWEEP"

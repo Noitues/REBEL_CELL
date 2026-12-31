@@ -134,38 +134,6 @@ const PATROL_TIP := "PATROL: loot, Heat and Rank, no objective." # TR
 
 # --- State (pure) -----------------------------------------------------------------------
 
-## The marker of Site `sd` in campaign `c` (corp `corp_id`): {kind, status, avail, tier,
-## exploit (RC.ExploitType), corp, pinned, won}. `selectable` = a run can launch there now
-## (CampaignRules.launchable_sites / patrol). Pure: the same state, the same marker.
-static func spec_for(c: CampaignState, corp_id: StringName, sd: SiteData, selectable: bool) -> Dictionary:
-	var kind := KIND_SITE
-	if sd.id == c.grid.home_site_id:
-		kind = KIND_CORE
-	else:
-		match CampaignRules.site_objective(c, sd):
-			RC.SiteObjective.EXPLOIT:
-				kind = KIND_EXPLOIT
-			RC.SiteObjective.HEAT_REDUCTION:
-				kind = KIND_HEAT
-			RC.SiteObjective.CENTRAL_SERVER:
-				kind = KIND_CENTRAL_SERVER
-	var status := ST_CORPORATE
-	match c.grid.status_of(sd.id):
-		GridState.SiteStatus.CLEARED:
-			status = ST_CLEARED
-		GridState.SiteStatus.CLAIMED:
-			status = ST_DOWN if int(c.grid.site(sd.id).get("condition", GridState.Condition.OK)) == GridState.Condition.DOWN else ST_CLAIMED
-		GridState.SiteStatus.TAKEN:
-			status = ST_TAKEN
-	var avail := AV_NEXT if selectable else AV_NOT_YET
-	if status == ST_CLEARED or status == ST_CLAIMED or status == ST_DOWN or kind == KIND_CORE:
-		avail = AV_YOURS
-	var pinned := kind != KIND_SITE or status != ST_CORPORATE or selectable
-	return {"kind": kind, "status": status, "avail": avail, "tier": 0 if kind == KIND_CORE or kind == KIND_CENTRAL_SERVER else sd.tier,
-		"exploit": int(sd.exploit_type) if kind == KIND_EXPLOIT else int(RC.ExploitType.NONE), "corp": corp_id,
-		"pinned": pinned, "won": status == ST_CLEARED or status == ST_CLAIMED}
-
-
 ## The legend row key a marker reads as ("next", "notyet", "cleared", "yours", "down",
 ## "taken", "exploit", "heat", "core", "target").
 static func meaning_key(spec: Dictionary) -> String:

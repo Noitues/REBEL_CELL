@@ -56,21 +56,14 @@ static func place_lot(corp: StringName, m: Dictionary, hq_rect: Rect2i = Rect2i(
 
 
 ## The compound's place in the world: its frame is the city's (Godot / glTF, Y up, metres),
-## so only the origin moves.
+## so only the origin moves (and, S9c, the uniform HQ scale).
 static func place(cfg: CityConfig, corp: StringName, m: Dictionary, hq_rect: Rect2i = Rect2i()) -> Transform3D:
-	return Transform3D(Basis(), CityIsoCamera.lot_to_world(cfg, place_lot(corp, m, hq_rect)))
+	return Transform3D(Basis.from_scale(Vector3.ONE * hq_scale(cfg, corp)), CityIsoCamera.lot_to_world(cfg, place_lot(corp, m, hq_rect)))
 
 
-## Every node of `graph` -> its world point on the compound placed at `at` (node-id order;
-## nodes without a slot are left out).
-static func node_points(l: HqCompoundLayoutData, graph: MapGraph, at: Transform3D) -> Dictionary:
-	var out := {}
-	if l == null or graph == null:
-		return out
-	var local := HqCompoundLayout.positions(l, graph)
-	for id: StringName in local:
-		out[id] = at * (local[id] as Vector3)
-	return out
+## S9c: `corp`'s HQ scale factor (`cfg.hq_scale_by_corp`, 1.0 when absent): one uniform factor for the landmark and its compound.
+static func hq_scale(cfg: CityConfig, corp: StringName) -> float:
+	return maxf(float(cfg.hq_scale_by_corp.get(corp, 1.0)), 0.01)
 
 
 ## Where the run enters the compound (world).
@@ -94,12 +87,12 @@ static func footprint_rect(m: Dictionary, at: Transform3D) -> Rect2:
 
 
 ## The HQ-run camera: the manifest's yaw and pitch, its reference target (through `at`) and
-## ortho width, at viewport `size`.
+## ortho width (times the compound's uniform scale), at viewport `size`.
 static func camera(cfg: CityConfig, m: Dictionary, at: Transform3D, size: Vector2) -> CityIsoCamera:
 	var s: Dictionary = m.get("settings", {})
 	var ref: Dictionary = s.get("reference_camera", {})
 	var t: Array = ref.get("target", [0, 0, 0])
-	var c := CityIsoCamera.make(cfg, at * Vector3(float(t[0]), float(t[1]), float(t[2])), float(ref.get("ortho", cfg.views["close"][2])), size)
+	var c := CityIsoCamera.make(cfg, at * Vector3(float(t[0]), float(t[1]), float(t[2])), float(ref.get("ortho", cfg.views["close"][2])) * at.basis.get_scale().x, size)
 	c.yaw_deg = float(s.get("yaw_deg", cfg.yaw_deg))
 	c.pitch_deg = float(s.get("pitch_deg", cfg.pitch_deg))
 	return c

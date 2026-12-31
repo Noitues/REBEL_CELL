@@ -39,7 +39,7 @@ import harness as hz  # noqa: E402
 
 ROOT = hz.ROOT
 SESSIONS = ROOT / ".playtest_sessions"
-PLAYBOOK = ROOT / "docs" / "playtest" / "claude" / "playbook.json"
+PLAYBOOK = ROOT / "docs" / "playtest" / "claude" / "playbook.json"  # the wheel game's; see playbook_of()
 REPORTS = ROOT / "docs" / "playtest" / "claude"
 FINDINGS_TEMPLATE = ROOT / "docs" / "process" / "templates" / "PLAYTEST_FINDINGS.md"
 SYNTH_RULES = """You turn a batch of game playtest reports into one findings document for the development
@@ -47,19 +47,23 @@ team, by filling the template exactly. Rules:
 - Deduplicate across testers: one finding per underlying problem, listing every tester who hit it.
 - Every finding cites evidence that exists in the inputs (tester handle + report section, shot file,
   or contact sheet). Never invent a finding, a number or a repro step.
-- A click, drag or key press that "did nothing" is confidence unconfirmed-input unless another
-  tester got past the same control: the testers' input is simulated and some controls ignore it.
+- GA1 (designer 2026-11-01): the testers play through GAME MOVES (the game's own list of legal moves, made
+  by id), never clicks or keys. There is no input class of finding: never report a click, key, hover,
+  focus, covered control or hit area as a bug (our own tools test those). A listed move that "did
+  nothing" (the tester's actions.log line says NOTHING CHANGED) or was REFUSED right after it was listed
+  is a real gameplay bug, reproducible by replaying the session's moves log (actions.log): give its
+  move id and the log lines as the repro, confidence confirmed when the log shows it.
 - Screen-audit items count only when they are blocker/major or a tester also tripped on them;
   merge repeats of the same issue on near-identical screens.
 - Balance and design opinions go to section 4 as questions with options for the designer; never
   propose numbers as decisions.
-- Difficulty is skill-limited: the designer, playing for Perfects (own needle on a high-damage slice,
-  the enemy's pushed onto a low or block slice, statuses cleared, damage Firmware installed), takes
-  almost no damage over 4-5 netruns. Simulated testers often do not align well. Label any death,
-  "too hard", HP-attrition or difficulty-curve signal "tester skill-limited" unless the report shows
-  the tester aligned for Perfects and still lost; put those in section 4 only as tester-skill
-  observations, and list what the tester failed to read or do (that is a clarity finding).
-- Areas: combat (wheel fights, cards, hand), city (City Grid, raids, map), screens (title, HQ,
+- Difficulty is skill-limited: Waves fights have no precision tier; skill is the turn's END TURN choice against
+  the best line the preview offered (the greedy line of scripts/core/waves_bot.gd). Simulated testers often end
+  the turn early or leave the preview's best line unplayed. Label any death, "too hard", HP-attrition or
+  difficulty-curve signal "tester skill-limited" unless the report shows the tester played the offered best line
+  and still lost; put those in section 4 only as tester-skill observations, and list what the tester failed to
+  read or do (that is a clarity finding). Read difficulty from fights won and HP lost (the FIGHT lines).
+- Areas: combat (Waves fights, cards, hand), city (City Grid, raids, map), screens (title, HQ,
   menus, rewards, shops, dialogs, settings), rules (outcomes that contradict what the game told
   the player).
 - Severity: P1 only when it blocks progress, loses saved state, or 2+ testers hit it with steps that
@@ -137,6 +141,13 @@ duplicates (confirmations += number of sessions that state it), count contradict
 "inferred" to "observed" when a session observed it, keep the build ids each rule was seen on, and
 drop a rule only when contradictions clearly outweigh confirmations. Keep ids stable (new ids:
 category-short-slug). At most 150 rules, most useful first within each category."""
+
+
+def playbook_of(batch: str) -> Path:
+    """The playbook this batch's game reads and merges into (batch.json "game"; games.playbook_path)."""
+    mf = SESSIONS / batch / "batch.json"
+    game = json.loads(mf.read_text(encoding="utf-8")).get("game", hz.games.DEFAULT_GAME) if mf.exists() else hz.games.DEFAULT_GAME
+    return hz.games.playbook_path(game)
 
 
 def client():
@@ -260,14 +271,15 @@ def stage_b(batch: str) -> tuple[list[dict], dict]:
             end = json.loads((s / "session_end.json").read_text(encoding="utf-8"))
             lessons[s.name] = {"build": end["build"][:8], "lessons": json.loads(lf.read_text(encoding="utf-8"))["lessons"]}
     if lessons:
-        current = PLAYBOOK.read_text(encoding="utf-8") if PLAYBOOK.exists() else '{"rules": []}'
+        book = playbook_of(batch)
+        current = book.read_text(encoding="utf-8") if book.exists() else '{"rules": []}'
         reqs.append({"custom_id": "p-merge", "params": dict(
             model=hz.MODELS["sonnet"], max_tokens=32000,
             system=[{"type": "text", "text": PLAYBOOK_RULES}],
             messages=[{"role": "user", "content": "Existing playbook:\n%s\n\nNew sessions' lessons:\n%s" % (
                 current, json.dumps(lessons, indent=1))}],
             output_config={"effort": "medium", "format": {"type": "json_schema", "schema": PLAYBOOK_SCHEMA}})})
-        index["p-merge"] = {"session": "", "kind": "playbook"}
+        index["p-merge"] = {"session": "", "kind": "playbook", "path": str(book)}
     return reqs, index
 
 
@@ -306,16 +318,10 @@ def stage_c(batch: str, compare: str, audit_all: bool = False) -> tuple[list[dic
             parts.append("# Previous batch findings (%s), for the trend column and to mark fixed or recurring items\n%s"
                          % (compare, prev.read_text(encoding="utf-8")))
     parts.insert(0, "# Date\n%s" % time.strftime("%Y-%m-%d"))
-    import audit_summary
-    truth = audit_summary.table([s / "replay_audit.jsonl" for s in sessions_of(batch)])
-    if truth:
-        parts.insert(1, "# Combat skill, ground truth (every fight rebuilt from its replay; per tester, per turn: was a Perfect "
-                        "reachable, did the tester land one, damage dealt/taken vs the best available plan and vs doing nothing). "
-                        "Use this, not the testers' own counts, for every skill and difficulty statement.\n" + truth)
     prompt = "\n\n".join(parts) + "\n\n# Template\n" + FINDINGS_TEMPLATE.read_text(encoding="utf-8")
     req = {"custom_id": "s-findings", "params": dict(
-        model=AUDIT_MODELS["opus"], max_tokens=32000, system=[{"type": "text", "text": SYNTH_RULES}],
-        messages=[{"role": "user", "content": prompt}], output_config={"effort": "medium"})}
+        model=AUDIT_MODELS["opus"], max_tokens=64000, system=[{"type": "text", "text": SYNTH_RULES}],
+        messages=[{"role": "user", "content": prompt}], output_config={"effort": "low"})}  # PB-V2-002: medium thought past 32k and cut the findings
     return [req], {"s-findings": {"session": "", "kind": "findings", "batch": batch}}
 
 
@@ -423,8 +429,9 @@ def ingest(results: list[dict], index: dict, cost: dict) -> None:
         elif meta["kind"] == "findings":
             (REPORTS / meta["batch"] / "_FINDINGS.md").write_text(text, encoding="utf-8")
         elif meta["kind"] == "playbook":
-            PLAYBOOK.parent.mkdir(parents=True, exist_ok=True)
-            PLAYBOOK.write_text(json.dumps(data, indent=1), encoding="utf-8")
+            book = Path(meta.get("path") or PLAYBOOK)
+            book.parent.mkdir(parents=True, exist_ok=True)
+            book.write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
 def write_audit_md(session: Path) -> None:

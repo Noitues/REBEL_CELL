@@ -405,8 +405,7 @@ func _photo(who: String, at: Vector2, of: Vector2, tilt: float) -> void:
 
 func _cards(ids: Array, at: Vector2, s: float) -> void:
 	for i in ids.size():
-		var data := RunManager.lookup().get_content(StringName(ids[i])) as CardData
-		var c := ZineCard.new(TextDb.t(data, "display_name"), data.ram_cost, FaceText.card_text(data), i).scaled(s).with_card(data)
+		var c := ZineCard.new(String(ids[i]).to_upper().replace("_", " "), 1, "", i).scaled(s)
 		c.fit_whole = true
 		c.hotkey = ""
 		c.position = at + Vector2(i * (ZineCard.STICKER_SIZE.x * s + 10.0), 0)

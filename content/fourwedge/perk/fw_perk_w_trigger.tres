@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "W_TRIGGER"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "TRIGGER"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = "ON_FIGHT_START"
+hook_verb = "GAIN"
+id = &"fw_perk_w_trigger"
+kind = "MINOR"
+line = "+1 energy on turn 1."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "W_TRIGGER"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

@@ -1,5 +1,10 @@
 # REBEL_CELL — Style Guide (Visual Baseline)
 
+> **Banner (G5c, 2026-11-21): the combat and raid sections of this guide describe retired screens** (the 30-tick wheel, the
+> Shifting Waves tower, the Infected Tide). The shipped fight, street and raid screens follow `docs/GDD.md` (v3). This guide is
+> updated only from designer-approved picks in `docs/design/campaign_b/ART_CANDIDATES.md` (S9, art pass); until then read it as the
+> look of the retired screens, not as a spec for the current ones.
+
 > **From M14, `docs/ART_BIBLE.md` (v2) is the visual source of truth** (DECISIONS 2026-10-05,
 > "Designer rulings: art reintegration, pause point 0", rulings 2 and 4; GDD 9.1; reference
 > images in `docs/art_reference/`). Where this guide's look (§1–§4, §6–§7: three worlds,
@@ -559,7 +564,8 @@ combat's NEXT plate; solid stamps are results only (REPELLED, BREACHED after the
   `focus_tip`, `ui_focus`'s pad focus scale), answers to the press itself (`map_legend`'s
   fold, `pad_prompts`, `ram_bar`'s ticks and refusals, the refused flash of `kit_state` and
   `refusal_mark`), ambient loops with nothing to complete (`neon_city`,
-  `wireframe_background`, `zine_stamp`'s breathing, `tutorial_overlay`'s Next pulse), a
+  `wireframe_background`, `zine_stamp`'s breathing, `tutorial_overlay`'s Next pulse, reward A2's
+  `acid_halo` breath), a
   reading time (`toast`, B4's `corp_news_toast`; the Heat poster and the HQ's raid numbers
   joined the rule in ANIM-R6 city), pieces
   a registered helper ends (`combat_fx_layer` under the SEND IT replay, `forecast_stamp`

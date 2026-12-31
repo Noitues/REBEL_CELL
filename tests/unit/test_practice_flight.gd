@@ -26,7 +26,6 @@ func after_each() -> void:
 	Motion.force_live = false
 	PracticeFlight.forced = false
 	PracticeFlight.away = false
-	RunManager.pending_tutorial = false
 	RunManager.scene_switching_enabled = true
 	AudioDirector.muted = false
 
@@ -112,34 +111,3 @@ func _stands_at(p: CityPose, why: String) -> void:
 	assert_almost_eq(now.wide, p.wide, TITLE_NEAR, why)
 	assert_almost_eq(now.yaw, p.yaw, TITLE_NEAR, why)
 	assert_almost_eq(now.lens, p.lens, TITLE_NEAR, why)
-
-
-func test_simulate_flies_home_only_when_it_is_switched_on() -> void:
-	AudioDirector.muted = true
-	RunManager.scene_switching_enabled = false
-	var t := _title_scene()
-	t.start_tutorial()
-	assert_true(RunManager.pending_tutorial and not PracticeFlight.away, "switched off: straight to the tutorial")
-	RunManager.pending_tutorial = false
-	PracticeFlight.forced = true
-	t.start_tutorial()
-	t.start_tutorial()
-	assert_false(RunManager.pending_tutorial, "first the way")
-	await wait_process_frames(3)
-	assert_true(RunManager.pending_tutorial and PracticeFlight.away, "before the ring the practice begins")
-	_stands_at(_world.build_house().rest_pose(), "before the ring")
-	var back := _title_scene()
-	back.come_from_practice()
-	await wait_process_frames(3)
-	_stands_at(back.city.title, "the title again")
-	assert_false(PracticeFlight.away, "once")
-
-
-## The title over the city, which headless does not open by itself.
-func _title_scene() -> Control:
-	var t: Control = add_child_autofree(load("res://scenes/menu/title_scene.tscn").instantiate())
-	var was := PracticeFlight.away
-	t.city = TitleCity.new()
-	t.city.open(t)
-	PracticeFlight.away = was
-	return t

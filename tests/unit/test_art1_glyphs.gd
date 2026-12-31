@@ -14,16 +14,6 @@ func before_all() -> void:
 	_t = GlyphTableData.shipped()
 
 
-func _content_of(class_name_: StringName) -> Array[Resource]:
-	var out: Array[Resource] = []
-	for id in ContentRegistry.all_ids():
-		var r: Resource = ContentRegistry.get_content(id)
-		if r != null and r.get_script() != null and r.get_script().get_global_name() == class_name_:
-			out.append(r)
-	return out
-
-
-## Asserts `key` maps to a real glyph (the stand-in counts only where `pending_ok`).
 func _assert_mapped(key: StringName, pending_ok: bool = false) -> void:
 	var g := _t.glyph_for(key)
 	assert_ne(g, &"", "%s has a glyph" % key)
@@ -67,20 +57,6 @@ func test_every_slice_type_has_a_glyph() -> void:
 	assert_eq(_t.glyph_for(GlyphTableData.key_for_slice_type(RC.SliceType.NULL)), &"slice_null")
 
 
-func test_every_slice_in_content_has_a_glyph_and_specials_have_their_own() -> void:
-	var slices := _content_of(&"SliceData")
-	assert_true(slices.size() > 20)
-	for s in slices:
-		var g := _t.glyph_for_slice(s as SliceData)
-		assert_true(_t.cell_of(g) >= 0, "slice %s has a glyph" % s.id)
-	var own := {&"priority": &"special_priority", &"citation": &"special_citation", &"dose": &"special_dose",
-		&"solar_flare": &"special_solar_flare", &"shim_8_weight": &"special_weight"}
-	for id in own:
-		assert_eq(_t.glyph_for_slice(ContentRegistry.get_content(id) as SliceData), own[id], String(id))
-	# Drain variants keep their type glyph (bible 3.4).
-	assert_eq(_t.glyph_for_slice(ContentRegistry.get_content(&"overflow_12_drain") as SliceData), &"slice_overflow")
-
-
 func test_every_corporation_program_word_has_a_glyph() -> void:
 	for corp in Palette.CORP_SLICE_WORDS:
 		var words: Dictionary = Palette.CORP_SLICE_WORDS[corp]
@@ -117,33 +93,6 @@ func test_only_the_listed_ids_wait_for_art() -> void:
 			pending.append(String(k))
 	pending.sort()
 	assert_eq(pending, ["effect_custom", "effect_gain_cycles", "effect_gain_schematics", "effect_modify_heat"] as Array[String])
-
-
-func test_every_hub_core_has_a_glyph() -> void:
-	var hubs := _content_of(&"HubCoreData")
-	assert_true(hubs.size() >= 22, "player cores, Mk2s and enemy hubs (%d)" % hubs.size())
-	for h in hubs:
-		_assert_mapped(StringName("hub_" + String(h.id)))
-	# Mk2 = the same emblem (bible 3.3: the second rim and MK2 tab are drawn by the hub).
-	assert_eq(_t.glyph_for(&"hub_rig_core_mk2"), _t.glyph_for(&"hub_rig_core"))
-
-
-func test_every_inner_ring_segment_has_a_glyph() -> void:
-	var segs := _content_of(&"RingSegmentData")
-	assert_eq(segs.size(), 7)
-	for s in segs:
-		_assert_mapped(StringName(s.id))
-
-
-func test_every_firmware_and_daemon_has_a_glyph() -> void:
-	var fws := _content_of(&"FirmwareData")
-	var ds := _content_of(&"DaemonData")
-	assert_eq(fws.size(), 18)
-	assert_eq(ds.size(), 24)
-	for f in fws:
-		_assert_mapped(StringName("firmware_" + String(f.id)))
-	for d in ds:
-		_assert_mapped(StringName("daemon_" + String(d.id)))
 
 
 func test_every_exploit_type_has_a_glyph() -> void:

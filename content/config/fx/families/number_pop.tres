@@ -1,0 +1,269 @@
+[gd_resource type="Resource" script_class="FxFamilyData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"num_stamp"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 140.0
+anchor = &"at"
+count = 0
+size_px = 24.0
+spread_px = 12.0
+cone_deg = 5.0
+fade_share = 0.35
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_charge_tick_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_charge_tick"
+budget_motion = &"number_roll"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 40.0
+hitstop_ms = 0.0
+impact_ms = 30.0
+settle_ms = 70.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1")])
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("1_fx")
+kind = &"num_stamp"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 250.0
+anchor = &"at"
+count = 6
+size_px = 34.0
+spread_px = 16.0
+cone_deg = 6.0
+fade_share = 0.35
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_counter_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_counter"
+budget_motion = &"number_roll"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 60.0
+hitstop_ms = 0.0
+impact_ms = 50.0
+settle_ms = 140.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f2")])
+
+[sub_resource type="Resource" id="hud_credits_count_s"]
+script = ExtResource("1_fx")
+kind = &"np_hud"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 0
+size_px = 26.0
+spread_px = 0.0
+cone_deg = 0.0
+fade_share = 0.0
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="hud_credits_count_b"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 2
+clock = 1
+start = 0.25
+length_ms = 320.0
+anchor = &"at"
+count = 8
+size_px = 12.0
+spread_px = 20.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_credits_count_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_credits_count"
+budget_motion = &"count_up"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 80.0
+hitstop_ms = 0.0
+impact_ms = 40.0
+settle_ms = 380.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("hud_credits_count_s"), SubResource("hud_credits_count_b")])
+
+[sub_resource type="Resource" id="hud_heat_rail_s"]
+script = ExtResource("1_fx")
+kind = &"np_hud"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 0
+size_px = 26.0
+spread_px = 0.0
+cone_deg = 0.0
+fade_share = 0.0
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="hud_heat_rail_b"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 2
+clock = 1
+start = 0.25
+length_ms = 320.0
+anchor = &"at"
+count = 8
+size_px = 12.0
+spread_px = 20.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_heat_rail_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_heat_rail"
+budget_motion = &"heat_number_pop"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 80.0
+hitstop_ms = 0.0
+impact_ms = 40.0
+settle_ms = 280.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("hud_heat_rail_s"), SubResource("hud_heat_rail_b")])
+
+[sub_resource type="Resource" id="hud_hud_tag_s"]
+script = ExtResource("1_fx")
+kind = &"np_hud"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 0
+size_px = 26.0
+spread_px = 0.0
+cone_deg = 0.0
+fade_share = 0.0
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="hud_hud_tag_b"]
+script = ExtResource("1_fx")
+kind = &"bits_sink"
+phase = 2
+clock = 1
+start = 0.25
+length_ms = 320.0
+anchor = &"at"
+count = 8
+size_px = 12.0
+spread_px = 20.0
+cone_deg = 0.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_hud_tag_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_hud_tag"
+budget_motion = &"count_up"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 80.0
+hitstop_ms = 0.0
+impact_ms = 40.0
+settle_ms = 380.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("hud_hud_tag_s"), SubResource("hud_hud_tag_b")])
+
+[sub_resource type="Resource" id="f8"]
+script = ExtResource("1_fx")
+kind = &"num_stamp"
+phase = 0
+clock = 0
+start = 0.0
+length_ms = 150.0
+anchor = &"at"
+count = 6
+size_px = 30.0
+spread_px = 18.0
+cone_deg = 8.0
+fade_share = 0.35
+color = Color(1.0, 0.239216, 0.658824, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+
+[sub_resource type="Resource" id="e_raid_hit_a"]
+script = ExtResource("2_ev")
+id = &"number_pop_raid_hit"
+budget_motion = &"node_damage_number"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 50.0
+hitstop_ms = 0.0
+impact_ms = 40.0
+settle_ms = 60.0
+shake_px = 2.0
+shake_hz = 30.0
+shake_decay = 25.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f8")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"number_pop"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e_charge_tick_a"), SubResource("e_counter_a"), SubResource("e_credits_count_a"), SubResource("e_heat_rail_a"), SubResource("e_hud_tag_a"), SubResource("e_raid_hit_a")])

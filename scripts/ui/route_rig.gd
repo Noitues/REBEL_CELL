@@ -778,7 +778,7 @@ func set_room_bare(id: String, bare: bool) -> void:
 	var elite := false
 	for n: Dictionary in data.run_graph["nodes"]:
 		elite = elite or String(n["id"]) == id and bool(n["elite"])
-	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true)
+	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true, true)
 
 
 var _whole: Dictionary = {}  # node id -> the mesh with everything in it, while the room is bare
