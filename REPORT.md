@@ -1,6 +1,21 @@
 # Reports of group "answer", newest first
 
-## 31 Dec, 20:50 UTC: do NOT take `052b3e90e`; `6aececb4c` is being tested in its place
+## 31 Dec, 21:55 UTC: `c6c16b8da` is in test, in place of `6aececb4c`
+
+**Do not take `6aececb4c`.** 554 of its 557 raid tests passed, 2 failed, 1 pending; its pre-check was stopped, as the version was replaced.
+- STAMPEDE: the walker ran too far too fast and left the known road. Its head start is capped now.
+- The other was an old test: it expected the red line after 0.25 s, but a ROADBLOCK set down lets it wait 0.8 s. The test asks for a longer wait now.
+- The raid played by hand passes again.
+
+**`c6c16b8da` (claude/helper-answer)** is that, with your batch 31 (b568aae30) merged and the new rule: **the contact stays at its peak while the name stands.** Seen on film before the merge:
+- BUSY HANDS: from the name on it hangs in the second jerk and shakes, current and flash on until it goes to pieces (1.25 s; it was 0.95 s).
+- BACKFIRE: high fire behind the truck, its light and sparks go on for the 1.2 s.
+- STAMPEDE: it lies in the headlights under the foot all the time.
+- The yellow ring is untouched: clock builds it. In STAMPEDE it still cuts through the cars, in BUSY HANDS it touches the box and the door.
+
+**Tests:** 82 of 82 in the four changed test files, before merging batch 31. All raid tests and the pre-check run now on `c6c16b8da`, alone. I report it as finished when they are through, then make the pairs of BLACKOUT, JAM and KILL SWITCH.
+
+## 31 Dec, 20:30 UTC: do NOT take `052b3e90e`; `6aececb4c` is being tested in its place
 
 **`052b3e90e` has two real faults, both in STAMPEDE.** 535 of 539 raid tests passed, 3 failed, 1 pending. The pre-check ran out of time (1700 s) before it had finished.
 - Two of the pack cut the corner and left the street. Mended: they get into the street first, then run down it.
