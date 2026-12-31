@@ -1,5 +1,17 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## THE FIRE CAN BE TAKEN, and FLASHOVER's last round is done: b1c57cfc
+Hub f964f916 is merged in. Films: flashover_whole.mp4, flashover_street.mp4, stills flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s); the same fire in carfire.mp4 and backfire.mp4.
+- 1 FOAM: white edge at the front (one frame where all goes up at once, two where it runs), then saturated orange, then a crust of dark red and black facet by facet. Three bands and ink stay. No beige: foam the fire only shines on turns orange facet by facet. Its skin on the street is black.
+- 2 FLAMES: one card is now one body of fire: curved tongues that flow together, small yellow heart, deep orange, red tips, dark foot. Up close: one great flame to a mass, two middling, a few small (`FLAME_GREAT` 60, `_MIDDLE` 32, `_SMALL` 12 m in hold.tres). The greater, the smaller its heart. The shader is raid_flame.gdshader, so CAR FIRE, BACKFIRE, burning units, the map and a burnt house all have it. The burnt house I did not film.
+- 3 TROOPERS: before: one turns its head, one braces, one pulls at its leg. After the recoil each goes on until the name leaves (beats at the flames, pushes itself up from the knee, is shaken behind its arm). Great flames on shoulders and back. NOT as ordered: the step back is before the beating, not into the next one.
+- ALONG THE WAY: STEP hidden during EVERY close look; the car stands on its corner before it burns, its sticker before it (every CAR FIRE); the loop leans with the row and lies closer.
+- FLASH LIMIT, same script as before: worst window with more than three flashes 8.0 % light, 9.4 % red (limit 25 %).
+- For who draws with it: INSTANCE_CUSTOM.w of raid_flame.gdshader is now the KIND of flame (3 great, 2 middling, 1 small, less than 0 only on the map), no longer metres. 0 keeps the size of the card.
+- Touched outside my files: raid_board_view.gd (STEP), raid_board_marks.gd (loop), raid_board_effects.gd, raid_board_flat_stickers.gd, raid_board_figures.gd (BURNS), raid_board_flames.gd and blast.tres (`FLIP_FLAMES` 26 -> 15), DECISIONS.md.
+- Tests: 19 raid and neighbour scripts, all passing but two in test_visual_lint_static: `Color.WHITE` in scripts/ui/world/gl_light.gd:126. That line comes with hub f964f916; I left it alone. After the last run only the loop's margin changed (1.02 -> 1.05, its test passes). No full suite.
+- NEXT: foam that reads as foam, then the victims in CAR FIRE and CRUSH.
+
 ## ROADBLOCK FOR GOOD, finished but not joined: fc173d3d
 - PLEASE JOIN: add `RaidBoardForGood.new()` to the list of parts in raid_board_view.gd. Until then there is no wreck held back, no loop of its own and the red line changes at once.
 - Films good_first.mp4 (board 4.6 s: 4.6) and good_later.mp4 (board 3.1 s: 3.25). The truck stops, the shadow grows, the container lies across the street from kerb to kerb on its cab, the far end drops shut; the wreck stays; name, loop; back on the map the red line is rewritten.
