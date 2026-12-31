@@ -10997,6 +10997,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
 - `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
 
+## 2026-12-31 - The World draws only what can be in the picture (group "world", orchestrator's order)
+- All that is city lies on the render layer `World.CITY`; while the camera stands inside a closed hall (`WorldRoom.holds`) that layer is left out. A thing of the street that must be seen from inside a hall must not go through `World.outdoors`.
+- `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
+- Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
+
 ## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
 - The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
 - `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
