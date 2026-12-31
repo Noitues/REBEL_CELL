@@ -1,9 +1,10 @@
 extends SceneTree
-## How often the bot takes a site when the most health counts in the fight (`FwSeamConfigData.health_counts`) and when it does not, by class and level.
+## How often the bot takes a site when full health is another number, or a lost wedge costs more of it, by class and level: numbers for a choice, no rule.
 ## Somebody of level N has N - 1 netruns behind them (their fights won by the dev move, the rewards and levels taken as offered); then the same street
-## is played twice with the same dice, off and on, by the scripted player of `test_fwb9_street_run.gd`.
-##   godot --headless --path . -s tools/fw_lab/health_counts_rates.gd -- --from=1 --to=40 --out=<file>
-## One line of JSON for each street in the file: {seed, cls, lv, tier, off: [won, integrity left, full], on: [...]}.
+## is played with the same dice in every way of `WAYS`, by two players: one that looks one move ahead and holds a wedge and its health dear, and one that
+## spends health: while enough is left it hurts the corp first and lets its own wedges take the hits.
+##   godot --headless --path . -s tools/fw_lab/health_counts_rates.gd -- --from=1 --to=40 --out=<file> [--slow=1]
+## One line of JSON for each street: {seed, cls, lv, tier, <player>: {<way>: [won, integrity left, full, who fell by health]}}. `--slow`: no choice is remembered.
 
 const PILOT := "res://tests/integration/test_fwb9_street_run.gd"
 const SEAM := "res://content/config/fw_seam_config.tres"
@@ -12,22 +13,22 @@ const MOST_MOVES := 4000
 const PICKS := 3
 ## Where a talent goes: where there is room, else over the first ones (`TalentWheel2.placement`).
 const PLACES: Array[String] = ["", "@034", "@156", "@278"]
-
+## Way -> [the even full health (0: as shipped, the switch off), what a lost wedge costs].
+const WAYS: Dictionary[String, Array] = {"today": [0, 1], "nine": [9, 1], "dear": [15, 2]}
+## What a class has more than the even one; every way that counts health is played with each, whoever plays it.
+const APART: Dictionary[String, int] = {"HACKER": -1, "GUNNER": 0, "SAPPER": 0, "FIXER": 1}
 var _pilot: GDScript
-var _seams: Array[FwSeamConfigData] = []
+var _player := FwLabPlayer.new()
 
 
 func _initialize() -> void:
 	await process_frame  # the autoloads
 	_pilot = load(PILOT)
-	for on: bool in [false, true]:
-		var seam: FwSeamConfigData = (load(SEAM) as FwSeamConfigData).duplicate()
-		seam.health_counts = on
-		_seams.append(seam)
 	BJumpDriver.enable()
 	var told := {}
 	for a in OS.get_cmdline_user_args():
 		told[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	_player.remembers = not told.has("--slow")
 	var out := FileAccess.open(told["--out"], FileAccess.WRITE)
 	for n in range(int(told["--from"]), int(told["--to"]) + 1):
 		var first := BCampaignSession.new_campaign(n)
@@ -43,19 +44,35 @@ func _career(n: int, cls: String, out: FileAccess) -> void:
 	gs.move("start")
 	for level in range(1, LEVELS + 1):
 		var row := {"seed": n, "cls": cls, "lv": gs.c.crew[0].lv}
-		row["off"] = _played(gs, n, _seams[0], row)
-		gs.fw_seam = _seams[1]
-		var same: bool = gs.full_integrity(gs.c.crew[0]) == _seams[1].integrity_scale
-		gs.fw_seam = null
-		row["on"] = row["off"] if same else _played(gs, n, _seams[1], row)
+		_player.forget()
+		for who in FwLabPlayer.PLAYERS:
+			var ends := {}
+			for way: String in WAYS:
+				var even: int = WAYS[way][0]
+				if even == 0:
+					ends[way] = _played(gs, n, _seam(0), WAYS[way][1], who, row)
+					continue
+				for apart in [-1, 0, 1]:
+					ends["%s%+d" % [way, apart]] = _played(gs, n, _seam(even + apart - APART[cls]), WAYS[way][1], who, row)
+				ends[way] = ends["%s%+d" % [way, APART[cls]]]
+			row[who] = ends
 		out.store_line(JSON.stringify(row))
 		out.flush()
 		if level == LEVELS or not _past(gs):
 			return
 
 
-## The next street of the campaign `gs`, played by the scripted player in a copy of it.
-func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, row: Dictionary) -> Array:
+## The seam with the switch on and `even` for the even one; 0: as shipped.
+func _seam(even: int) -> FwSeamConfigData:
+	var seam: FwSeamConfigData = (load(SEAM) as FwSeamConfigData).duplicate()
+	seam.health_counts = even > 0
+	if even > 0:
+		seam.integrity_scale = even
+	return seam
+
+
+## The next street of the campaign `gs`, played by `who` in a copy of it: a lost wedge costs `cost`.
+func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, cost: int, who: String, row: Dictionary) -> Array:
 	var copy := BCampaignSession.new_campaign(n)
 	copy.guided_first = false
 	for m: Variant in gs.inputs:
@@ -64,6 +81,7 @@ func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, row: Dictiona
 	var d := BJumpDriver.new()
 	d.gs = copy
 	var left := {}
+	var fell := 0
 	var street: StreetState = null
 	for i in MOST_MOVES:
 		if copy.c.street != null:
@@ -74,13 +92,22 @@ func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, row: Dictiona
 			break
 		if copy.c.screen == BCampaignState.SCREEN_END:
 			break
+		var fight: FwStreetAdapter = copy.ss.fw if copy.ss != null else null
+		if fight != null and not fight.is_over():
+			var had := fight.state.integrity
+			copy.move(_player.choice(fight, who, cost))
+			FwLabPlayer.pay(fight.state, had, cost, fight.content)
+			if fight.is_over() and copy.c.fturns == 0:
+				copy.c.fturns = fight.state.turn
+			fell = int(fight.state.down)
+			continue
 		var m: String = _reward(copy)
 		if m == "":
 			m = _pilot.call("next_move", d)
 		if m == "":
 			break
 		copy.move(m)
-	return [1 if street != null and street.done and not street.dead else 0, left.get("hp", 0), left.get("max", 0)]
+	return [1 if street != null and street.done and not street.dead else 0, left.get("hp", 0), left.get("max", 0), fell]
 
 
 ## One more netrun behind them, and the level it gives. False when the campaign has come to an end.
