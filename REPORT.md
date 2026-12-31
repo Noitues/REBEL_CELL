@@ -4,7 +4,7 @@
 
 **Not to be taken yet, and not pushed to my work branch:** all raid tests and the pre-check are running on it now. The hash comes with their result. It stands on clock's `2cfba861e` and on my `b99ec8f75`.
 
-Pairs, 1280x720, no captions, in `pairs/` (`_before` = clock's stills of round 5, `_after` = now):
+Pairs, 1280x720, no captions, in `films/pairs/` (`_x` and `_y`; which is which: `films/pairs_key.md`; before = clock's stills of round 5):
 
 | Scene | Moment 1 | Moment 2 | Film |
 |---|---|---|---|
