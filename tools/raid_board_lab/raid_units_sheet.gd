@@ -84,7 +84,7 @@ func _ready() -> void:
 
 func _props(view: SubViewport) -> void:
 	var made := [[RaidBoardBoxes.BOX, _look.box_size.y, 0.85], [RaidBoardWalls.WALL, _look.wall_high, 0.5], [RaidBoardJam.SEDAN, _look.car_long * 2.0, 0.5],
-		[RaidBoardDebris.LUMPS[0], _look.foam_bubble.y, 0.0], [RaidBoardDebris.SLABS[0], _look.wall_high, 0.5]]
+		[RaidBoardDebris.LUMPS[0], _look.foam_wide, 0.0], [RaidBoardDebris.SLABS[0], _look.wall_high, 0.5]]
 	for row in 2:
 		for i in made.size():
 			var node := MeshInstance3D.new()

@@ -109,18 +109,15 @@ const ZONES := 3
 ## How far the rest of the city steps back for an event, and for how long.
 @export_range(0.0, 1.0) var hush: float = 0.32
 @export var hush_seconds: float = 1.7
-## Foam: metres between its bubbles along a street, how wide it spreads, bubble radius (least, most), metres a second.
+## Foam: metres between the points of a street it lies on, and how wide it spreads to either side of its middle.
 @export var foam_step: float = 9.0
 @export var foam_wide: float = 15.0
-@export var foam_bubble: Vector2 = Vector2(4, 16)
 ## The foam itself, set hard and dirty (its sticker keeps the brighter `foam`).
 @export var foam_body: Color = Color("#d2f7ec")
 @export var spread_speed: float = 420.0
 ## When the foam is there: (seconds since it burst, metres from there), rising; between them it runs evenly, past the last as fast as before it.
 @export var foam_front: PackedVector2Array = [Vector2(-0.09, 0.0), Vector2(0.0, 26.0), Vector2(0.4, 110.0), Vector2(1.0, 304.0)]
-## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
-## asks for), and the height of the foam in it (share of that room).
-@export_range(0.1, 1.0) var foam_lump: float = 0.85
+## How wide the hollow round a unit is (share of the room it asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.5) var foam_hollow: float = 0.26
 @export_range(0.0, 1.0) var foam_knee: float = 0.8
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
