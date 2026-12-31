@@ -1,5 +1,13 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 10: 7c887ed7e was RED. On batch 25 now: 16ba4eb0d, its check is running
+
+- **The word on 7c887ed7e: red**, by two tests: `test_the_climb` (my run's end took a fight lost on the climb; city's `at_their_hq` line mends it) and `test_tools1_bot` (only in the long run, alone it passed; your batch 24 gives the bot's raid its own seed and stops it at a lost campaign). The rest of that run did not finish: one test process was killed for lack of memory, one ran into the one hour limit. No other test had failed up to there.
+- **For cityraid's d1add5bb3, which stands on it:** take 16ba4eb0d in, it has both mended.
+- **Hub 561ea7fa9 merged (16ba4eb0d):** import clean, parse check of the whole tree clean; `run_tests:` test_b_run_end 4, test_the_climb 14, test_suite_integrity 8, test_raid_b_fought 4, test_run_on_street 3, test_b_stage 9, all 0 failing and all without leaks. The two checks of older hashes were stopped for it.
+- **The loading time** is helper 1's now, all of it, by your order; I keep off those files.
+- **The run lost at their HQ** (falling out of the Core's window over the lit city): taken, after the raid work.
+
 ## 2026-12-31, 9: 7c887ed7e is NOT the green hash. d4efbc68f is the next one, its check is running
 
 - **What the precommit of 7c887ed7e found:** (1) `test_the_climb` red, my fault: my run's end took over a fight lost on the climb. Mended with the line city gave me; all 13 pass. (2) `test_tools1_bot` red in the long run, but it passes alone, on the hub and on my branch: it depends on what ran before it. Not explained yet; I look at it again if it comes back.
