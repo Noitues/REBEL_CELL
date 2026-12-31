@@ -1,5 +1,37 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, ON BATCH 28: A WHOLE STREET WALKED, AND THE WORST THREE MENDED
+
+**Take `6665bcc08`** on `claude/helper-rooms`. In it: hub `446b3f84e` (28), the city group's join `369ea86dd`, my `ea0e7ecc7`.
+**Film:** `films/rooms_whole_street.mp4` (eight rooms of the real game, 48 s). **Sheet:** `stills/rooms_three_rooms.jpg`.
+
+**Merge:** `_take_from` / `_clear_core` are yours, untouched. `shaders/city_view/*` as the city group joined it.
+**For the city group:** please take this hash instead of `6bc37010c`. Since then I changed `city_view_ground.gd`, `city_view_mesher.gd` and `city_far.gd` (the far city in tiles); joined with your guides here. I can't send messages from this session, so please pass it on.
+
+**Elites:** the black is out. As the door shuts, all of the room's light turns red and goes back in four steps; the wheel stays readable.
+
+**The walk** (seed 1: fight, fight, fight, event, shop, elite, event, target). `tools/transition_lab/street_walk.tscn` plays it again and prints the seconds.
+
+| Way | Before, s | Now, s | Camera stands, before / now |
+|---|---|---|---|
+| fight, in | 1.92 | 1.63 | 0.96 / 0.67 (0.2 of it nothing moves; then the door shuts, the page comes) |
+| elite, in | 2.33 | 2.00 | 1.38 / 1.04 (door, red beat, wheel) |
+| target, in | 2.00 | 1.71 | 0.96 / 0.67 |
+| event, in | 0.83 | 0.83 | 0.79 (its page is there after 0.33) |
+| shop, in | 0.87 | 0.88 | 0.21 |
+| fight won, door opens | 1.12 | 1.12 | all of it: the door is what moves |
+| any room, out | 0.83 | 0.83 | 0.04 |
+
+**Mended:**
+1. **Two rooms look the same:** every ordinary fight stood in the same room. Three take turns by the step of the street now: the tanks; cold lockers, one door torn off; shelves of eggs, one row hatched.
+2. **Waiting without reason:** half a second in front of the open store before the door shut. Now 0.2 s. That half second was your order of this morning (see the lit room first), so the room is still seen before the door moves, only shorter. `test_world_route` asks for 0.14 s now, not 0.44 s.
+3. **Empty picture:** the shop's window was a dark hole on the way in. The room shines there and falls to its own light as its page comes.
+
+**Seen, not mended:** the store behind the door is the same in every fight; the two events of this street both were the stash; the shop is empty for about 0.2 s before its page.
+**Not walked:** a lost fight, an event that turns into a fight, and the run at their HQ with its boss (filmed in the report below; its way in is a fight's, so 0.3 s shorter now). Fights were won by a dev move, so nothing here is about the fight itself.
+
+**Tests** on exactly `6665bcc08` against `446b3f84e`: 713 tests, 0 failing, 8 pending, PASSED; schema smoke test passed.
+
 ## 2026-12-31, THE LAST FIGHT IN THE LIGHT, NO BLANK BLOCKS, A LIGHTER OVERVIEW
 
 **Take `ea0e7ecc7`** on `claude/helper-rooms` (contains `6bc37010c` and group world's `24e018ed4`). Your three points of 12:33 are done.
