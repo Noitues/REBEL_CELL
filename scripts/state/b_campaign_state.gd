@@ -36,6 +36,8 @@ var junk_glitch: int = -1
 var w2: int = 0
 ## FWB34: the street fight is four-wedge (set by BCampaignSession.netrun_fight); the `fw_only` implants are rolled only then. Not saved.
 var fw_perks: bool = false
+## The street's shop sells for the four-wedge deck (set by BCampaignSession.sell_four_wedge; a replay says from which input on).
+var fw_goods: bool = false
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true

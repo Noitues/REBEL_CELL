@@ -42,6 +42,8 @@ const OVER_DEAD := "dead"
 ## Page fight-config hacks of the HQ street (campaign.json hacks; their effects become data in slice S7).
 ## The HQ hack effects (BCampaignRulesData.hack_effects: the lever each feeds -> the hack id; no hack id in code).
 const HACK_POWER := "hackPower"
+## What a shop sells for the old fight only: no four-wedge fight knows an upgraded sticker or implant, nor the deck these change.
+const OLD_DECK_WARES: Array[String] = ["upgrade", "transform", "remove", "impup"]
 const HACK_VOLT := "hackRunHp"
 const HACK_ARMOR := "hackBossHp"
 const HACK_KILL := "hackEsc"
@@ -233,7 +235,7 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 	var o := StreetOfferState.new()
 	if n.type == StreetNodeState.T_SHOP:
 		o.kind = StreetOfferState.K_SHOP
-		o.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
+		o.buy = FwLoot.roll_shop(c.rng, four_wedge()) if c.fw_goods else RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
 		o.free_ok = TakeoverFightConfig.proto_replay and s.d_st == 1 and not (s.street_no > 0)  # PTU1 MF5: the free move left the rules; only the page goldens keep it
 		var sale: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 		o.imp_sale = sale[0] if not sale.is_empty() else ""
@@ -949,9 +951,7 @@ func _fw_elite_imps(n: StreetNodeState) -> PackedStringArray:
 ## else the Takeover roll. A reroll and a second PACK RAT offer go through here, so they roll the table of the same enemy.
 func _roll_cards(o: StreetOfferState, n: int) -> PackedStringArray:
 	if not o.loot.is_empty():
-		if fw_content == null:
-			fw_content = FwContent.shared()
-		return FwLoot.roll_offer(c.rng, FwLootConfigData.shipped(), fw_content, String(o.loot["enemy"]), bool(o.loot["elite"]))
+		return FwLoot.roll_offer(c.rng, FwLootConfigData.shipped(), four_wedge(), String(o.loot["enemy"]), bool(o.loot["elite"]))
 	return RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n, o.rich, K.lv("rewardClass"), K, o.tbl)
 
 
@@ -998,18 +998,32 @@ func upgrade_targets(op: BOperativeState) -> Array:
 	return out
 
 
+## The four-wedge content.
+func four_wedge() -> FwContent:
+	if fw_content == null:
+		fw_content = FwContent.shared()
+	return fw_content
+
+
+## What the shop asks for sticker `k`.
+func sticker_price(k: String) -> int:
+	return PriceRules.hag(c, PriceRules.fw_card_price(four_wedge().cards[k], K) if c.fw_goods else PriceRules.card_price(k, K))
+
+
 ## Page `mfWhy(C, w, x)`: why a MAINFRAME move is refused ({} = legal).
 func shop_why(w: String, x: String) -> Dictionary:
 	var op: BOperativeState = runner()
 	var o: StreetOfferState = c.offer
+	if c.fw_goods and OLD_DECK_WARES.has(w):
+		return _no(WHY_NOT_OFFERED, {"ware": w})
 	match w:
 		"leave":
 			return {}
 		"buy":
 			if not o.buy.has(x):
 				return _no(WHY_NOT_OFFERED, {"card": x})
-			if not _mf_free() and c.purse() < PriceRules.hag(c, PriceRules.card_price(x, K)):
-				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.card_price(x, K)), "have": c.purse()})
+			if not _mf_free() and c.purse() < sticker_price(x):
+				return _no(WHY_CREDITS, {"price": sticker_price(x), "have": c.purse()})
 			return {}
 		"buyimp":
 			if o.imp_sale != x or x == "":
@@ -1104,8 +1118,11 @@ func shop_move(w: String, x: String) -> Dictionary:
 			if _mf_free():
 				o.free_used = true
 			else:
-				c.spend(PriceRules.hag(c, PriceRules.card_price(x, K)))
-			op.deck.append(TakeoverCardState.make(_uid(), x, 0))
+				c.spend(sticker_price(x))
+			if c.fw_goods:
+				op.fw_cards.append(x)
+			else:
+				op.deck.append(TakeoverCardState.make(_uid(), x, 0))
 			o.buy.remove_at(o.buy.find(x))
 		"buyimp":
 			c.spend(PriceRules.hag(c, PriceRules.implant_price(x, K)))

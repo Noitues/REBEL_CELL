@@ -22146,3 +22146,15 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+### The shop's upper half, a first picture (2026-12-31; replaced in part by the next entry)
+- The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
+- All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
+- UPGRADE is a sticker on a sheet of backing paper on the board; MED PATCH is the first-aid kit on the counter with its tag. LEAVE has no second line.
+- Goods, prices and move ids are the same.
+### The shop sells for the deck the fights are played with (2026-12-31; orchestrator's order of 14:39)
+- `FwSeamConfigData.shop_goods` (on): the MAINFRAME offers three stickers of the four-wedge deck (`FwLoot.roll_shop`, seeded campaign stream, content id ties), and a bought one goes into the runner's `fw_cards`. Until now everything it sold went into the old Takeover deck, which no netrun fight uses.
+- **Odds** are those after an elite (30 / 45 / 25), because the old shop used the richer row too. **Prices** are today's: $8 / $12 / $18 by rarity (`PriceRules.fw_card_price`).
+- UPGRADE, CALIBRATE and REMOVE of old cards and the implants' UPGRADE are refused and not shown: the four-wedge engine knows no upgrades. Whether REMOVE comes back for won stickers is the orchestrator's decision.
+- **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
+- **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
+- **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.

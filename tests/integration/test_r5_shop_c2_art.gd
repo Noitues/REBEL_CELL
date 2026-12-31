@@ -1,9 +1,6 @@
 extends GutTest
-## r5 art on SC6a's C2 stall seams (ShopC2Dress): the counter and the roll's paper go under their content, each sample
-## card on the pegboard hangs from a peg, the selected deck sticker alone carries the halo and the strip gets its paper;
-## build's controls keep their place and order. The look has no red (red is reserved; the sign stays BLUE).
-
-const DECK_SIZE := 12
+## The shop's page: r5 art on SC6a's C2 stall seams (ShopC2Dress), three stickers for the fight's deck over the board, each with a tag that is its button,
+## the hatch, and the deck's sticker book. The look has no red (red is reserved; the sign stays BLUE).
 
 
 func _shop_view() -> BOfferView:
@@ -15,16 +12,12 @@ func _shop_view() -> BOfferView:
 	cls.sort()
 	op.cls = String(cls[0])
 	c.crew.append(op)
-	var ks: Array = gs.K.cards.keys()
-	ks.sort()
-	for i in DECK_SIZE:
-		op.deck.append(TakeoverCardState.make(2000 + i, String(ks[i % ks.size()]), 0))
+	op.fw_cards.append_array(["SPIKE", "BATTERY"])
 	c.street = StreetState.new()
 	c.street.op = op.id
 	c.offer = StreetOfferState.new()
 	c.offer.kind = StreetOfferState.K_SHOP
-	# a real stall: three programs and an implant on the board (as a shop node rolls them)
-	c.offer.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, gs.K.lv("rewardClass"), gs.K)
+	c.offer.buy = FwLoot.roll_shop(c.rng, FwContent.shared())
 	var sale: PackedStringArray = RewardRules.roll_imps(c, 1, gs.K)
 	c.offer.imp_sale = sale[0] if not sale.is_empty() else ""
 	c.screen = BCampaignState.SCREEN_SAFE
@@ -42,7 +35,7 @@ func test_pieces_sit_on_the_seams() -> void:
 	var ctr: Control = view.get_node_or_null(^"SeamCounter") as Control
 	assert_not_null(ctr)
 	assert_eq(ctr.get_child(0).name, &"ShopC2Counter", "the counter's material under what stands on it")
-	assert_true(view.select_move("remove:%d" % view.gs.ss.runner().deck[0].id))  # PTE1 MF1: the deck pages are in the SLAP STACK
+	(view.find_child("SlapStackNotebook", true, false) as ShopC2OpenBook).pressed.emit()
 	var roll: Node = view.find_child("DeckRoll", true, false)
 	assert_eq(roll.get_child(0).name, &"ShopC2Roll", "the roll's paper under its stickers")
 	var board: Node = view.get_node(^"SeamPegboard")
@@ -57,7 +50,7 @@ func test_pieces_sit_on_the_seams() -> void:
 			hangers += 1
 			assert_eq((ch as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_gt(cards, 1, "the board holds sample cards")
-	assert_eq(hangers, cards, "one hanger per sample card")
+	assert_eq(hangers, cards, "one hanger per sticker")
 	# no peg or string over a label tape's lettering (PROGRAMS over the first sheet, IMPLANT over the sample)
 	for ch in board.get_children():
 		if String(ch.name).begins_with("Sheet_"):
@@ -65,23 +58,6 @@ func test_pieces_sit_on_the_seams() -> void:
 			for t in ShopC2Hanger.tapes_over(ch as Control):
 				assert_false(t.get_rect().intersects(h.get_rect()), "%s's hanger clears tape %s" % [ch.name, t.name])
 			assert_true((ch as Control).get_rect().has_point(h.get_rect().end - Vector2(1, 1)), "%s's hole stays on the card" % ch.name)
-
-
-func test_only_the_selected_sticker_carries_the_halo() -> void:
-	var view: BOfferView = _shop_view()
-	await get_tree().process_frame
-	var op: BOperativeState = view.gs.ss.runner()
-	assert_true(view.select_move("upgrade:%d" % op.deck[0].id))
-	var lit: int = 0
-	for cell in view.find_child("DeckList", true, false).get_children():
-		var st: BRewardSticker = cell.get_node(^"Sticker") as BRewardSticker
-		assert_eq(st._halo, st.selected, cell.name)
-		if st._halo:
-			lit += 1
-	assert_eq(lit, 1, "one sticker selected, one halo")
-	var back: Node = view.find_child("StripBack", true, false)
-	assert_not_null(back)
-	assert_not_null(back.get_node_or_null(^"ShopC2Strip"), "the action strip on its paper")
 
 
 func test_the_look_has_no_red() -> void:
@@ -108,65 +84,121 @@ func test_slap_stack_opens_and_closes() -> void:
 	assert_not_null(view.find_child("SlapStackNotebook", true, false))
 
 
-## PTE1 MF2: the offer's stickers stand in two rows on the pegboard, none overlapping, all inside the board.
-func test_stickers_in_two_rows_inside_the_board() -> void:
+## The three for sale stand side by side over the whole board, each with one tag, inside the board and clear of one another.
+func test_the_stickers_fill_the_board() -> void:
 	var view: BOfferView = _shop_view()
 	await get_tree().process_frame
 	var board: Control = view.get_node(^"SeamPegboard") as Control
+	var whole := Rect2(Vector2.ZERO, board.size)
 	var rects: Array[Rect2] = []
-	var ys: Dictionary = {}
-	for ch in board.get_children():
-		if String(ch.name).begins_with("Sheet_"):
-			var r: Rect2 = (ch as Control).get_rect()
-			assert_true(Rect2(Vector2.ZERO, board.size).encloses(r), "%s inside the board" % ch.name)
-			for o in rects:
-				assert_false(o.intersects(r), "%s overlaps" % ch.name)
-			rects.append(r)
-			ys[snappedf(r.position.y, 1.0)] = true
-	assert_eq(rects.size(), view.gs.c.offer.buy.size(), "every offered sticker is shown")
-	assert_eq(ys.size(), 2, "two rows")
+	for k in view.gs.c.offer.buy:
+		var card := board.get_node("Sheet_" + k) as BRewardSticker
+		assert_eq(card.fw_data.id, FwContent.shared().cards[k].id, "a sticker of the four-wedge deck")
+		var tag := board.get_node("Move_buy_" + k) as BTakeTag
+		assert_true(whole.encloses(card.get_rect()) and whole.encloses(tag.get_rect()), k)
+		for o in rects:
+			assert_false(o.intersects(card.get_rect().merge(tag.get_rect())), "%s overlaps" % k)
+		rects.append(card.get_rect().merge(tag.get_rect()))
+	assert_eq(rects.size(), 3)
+	assert_gt(rects[2].end.x, board.size.x * 0.9, "to its right end")
+	assert_null(view.find_child("*pgrade*", true, false), "nothing is sold here that the fight does not know")
 
 
-## PTE1 MF5: the UPGRADE sticker sits on the pegboard beside the rows; arming it opens the SLAP STACK as the picker.
-func test_upgrade_sticker_on_the_board_arms_the_book() -> void:
+## A tag is the button of its thing and says what it costs; too dear, it does nothing and its price is struck out.
+func test_the_price_tag_is_the_button() -> void:
 	var view: BOfferView = _shop_view()
-	view.gs.c.credits = 500
-	await get_tree().process_frame
-	var board: Control = view.get_node(^"SeamPegboard") as Control
-	var up: Node = board.get_node_or_null(^"Move_upgrade")
-	assert_not_null(up, "UPGRADE hangs on the pegboard")
-	for ch in board.get_children():
-		if String(ch.name).begins_with("Sheet_"):
-			assert_lt((ch as Control).get_rect().end.x, (up as Control).position.x, "beside the rows, not over them")
+	var gs := view.gs
+	var dear := ""
+	for k in gs.c.offer.buy:
+		if dear == "" or gs.ss.sticker_price(k) > gs.ss.sticker_price(dear):
+			dear = k
+	gs.c.credits = gs.ss.sticker_price(dear) - 1
+	view.call("_rebuild")
+	var tag := view.find_child("Move_buy_" + dear, true, false) as BTakeTag
+	assert_true(tag.disabled)
+	assert_eq(tag.tag.state, KraftTag.State.SHORT)
+	assert_eq(tag.modulate.a, 1.0, "the price is read, not faded")
+	gs.c.credits += 1
+	view.call("_rebuild")
+	tag = view.find_child("Move_buy_" + dear, true, false) as BTakeTag
+	assert_false(tag.disabled)
+	assert_eq(tag.tag.price_words(), "$%d" % gs.ss.sticker_price(dear))
+	var wants: Array[String] = []
+	view.intent.connect(func(m: String) -> void: wants.append(m))
+	tag.pressed.emit()
+	assert_eq(wants[0], "buy:" + dear)
+	assert_null(view.find_child("Sheet_" + dear, true, false), "it is gone from the board")
+	gs.c.credits = 100
+	view.call("_rebuild")
+	var next := gs.c.offer.buy[0]
+	(view.find_child("Sheet_" + next, true, false) as Button).pressed.emit()
+	assert_eq(wants[-1], "buy:" + next, "a press on the sticker takes it too")
 
 
-## PTE1 MF6: the implant is in a cardboard box in the clerk window, with its ISSUE and red price; none on the pegboard.
-func test_implant_in_a_box_in_the_clerk_window() -> void:
+## The book has the deck the next fight is given, and what was bought is in it.
+func test_the_book_shows_the_deck_of_the_fight() -> void:
+	var view: BOfferView = _shop_view()
+	var gs := view.gs
+	gs.c.credits = 100
+	var k := gs.c.offer.buy[0]
+	assert_true(gs.ss.move("buy:" + k)["ok"])
+	view.call("_open_book", true)
+	var n := {}
+	for id in FwStreetAdapter.deck_of(gs.ss.runner(), gs.c.seed):
+		n[id] = int(n.get(id, 0)) + 1
+	assert_true(n.has(k))
+	var cells := view.find_child("DeckList", true, false).get_children()
+	assert_eq(cells.size(), n.size())
+	for cell in cells:
+		var st := cell.get_node(^"Sticker") as BRewardSticker
+		var count := cell.get_node_or_null(^"Count") as Label
+		assert_eq(count.text if count != null else "x1", "x%d" % n[st.k], st.k)
+
+
+## The implant for sale hangs in the hatch with the tag that is its button.
+func test_the_implant_for_sale_hangs_in_the_hatch() -> void:
 	var view: BOfferView = _shop_view()
 	await get_tree().process_frame
-	var board: Node = view.get_node(^"SeamPegboard")
-	assert_null(board.find_child("ImplantSample", true, false), "no implant card on the pegboard")
-	var box: Node = view.find_child("ImplantBox", true, false)
-	assert_not_null(box, "the box of parts")
-	assert_true(view.get_node(^"SeamClerk").is_ancestor_of(box))
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
 	var imp: String = view.gs.c.offer.imp_sale
-	if imp != "":
-		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its ISSUE")
-		assert_not_null(view.get_node(^"SeamCounter").find_child("ImplantChip", true, false), "the chip on top of the box on the counter")
-	view.call("_set_arming", true)
-	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")
-	assert_true(view.get("_arming"), "and the UPGRADE stays armed")
+	assert_ne(imp, "")
+	assert_not_null(hatch.find_child("Thing_buyimp_%s" % imp, true, false), "the chip")
+	assert_true(hatch.find_child("Move_buyimp_%s" % imp, true, false) is BTakeTag)
+	assert_true(hatch.framed, "no room behind it: it has a frame of its own")
 
 
-func test_the_implants_note_lies_on_nothing_it_explains() -> void:
+func test_the_paper_tells_of_the_chosen_thing_and_what_is_carried_has_no_button() -> void:
 	var view: BOfferView = _shop_view()
-	var clerk := view.find_child("SeamClerk", true, false) as Control
 	var ids: Array = view.gs.K.implants.keys()
 	IdSort.sort_ids(ids)
-	assert_not_null(view.find_child(ImplantChipDress.POST_NAME, true, false), "the note hangs in the shop")
-	for id in ids:
-		var note: Control = autofree(ImplantChipDress.loose_note(view.gs.K.implants[id], BOfferView.NOTE_AT, BOfferView.NOTE_W))
-		var r := Rect2(BOfferView.BOX_AREA.position + BOfferView.NOTE_AT, note.size)
-		assert_gte(BOfferView.NOTE_AT.x, BOfferView.BOX_COL_W, "%s: clear of its name and price" % id)
-		assert_lt(r.end.y, BOfferView.UP_RULE_Y, "%s: clear of the clerk's list" % id)
-		assert_lt(r.end.x, clerk.size.x, String(id))
+	for i in 12:
+		view.gs.c.imps.append(String(ids[i]))
+	view.call("_rebuild")
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
+	var wants: Array[String] = []
+	view.intent.connect(func(m: String) -> void: wants.append(m))
+	var thing := hatch.find_child("Thing_own_" + String(ids[11]), true, false) as Button
+	assert_lte(thing.get_rect().end.x, hatch.size.x, "one row, however many")
+	thing.pressed.emit()
+	assert_eq(_title(hatch), view.implant_name(ids[11]).to_upper())
+	assert_eq(wants, [] as Array[String])
+	assert_eq(hatch.find_children("Move_*", "Button", true, false).size(), 1, "only what is for sale has one")
+	hatch.tell({"title": "A STICKER", "text": "on the board", "foot": ""})
+	assert_eq(_title(hatch), "A STICKER")
+	hatch.tell({})
+	assert_eq(_title(hatch), view.implant_name(ids[11]).to_upper(), "then of the chosen one again")
+
+
+func _title(hatch: BShopHatch) -> String:
+	return ((hatch.get("_note") as Control).get_child(0) as Label).text
+
+
+func test_every_paper_ends_above_what_is_carried() -> void:
+	var view: BOfferView = _shop_view()
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
+	for id in view.gs.K.implants:
+		hatch.tell(view.call("_ware", "own", String(id)))
+		assert_lte((hatch.get("_note") as Control).size.y, BShopHatch.NOTE_MOST, String(id))
+	for id in FwLootConfigData.shipped().pool(FwContent.shared()):
+		hatch.tell(view.call("_read_of", "buy", String(id)))
+		assert_lte((hatch.get("_note") as Control).size.y, BShopHatch.NOTE_MOST, String(id))

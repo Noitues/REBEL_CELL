@@ -166,6 +166,11 @@ static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int
 	return out
 
 
+## The deck `op` brings to a four-wedge fight: what the fight itself is given.
+static func deck_of(op: BOperativeState, camp_seed: int) -> PackedStringArray:
+	return loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), camp_seed)["deck"]
+
+
 static func _row(table: Dictionary, id: String, p_content: FwContent) -> FwPerkData:
 	var pid: String = String(table.get(id, ""))
 	return p_content.perks.get(pid) as FwPerkData if pid != "" else null

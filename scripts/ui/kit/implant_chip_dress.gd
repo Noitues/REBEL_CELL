@@ -49,9 +49,14 @@ static func tags(d: BImplantData) -> PackedStringArray:
 
 ## PTC1 (PTR1 sheet fix): the implant's description without its own name: the content text opens with "<name>: ..." and the
 ## post-it already names the implant, so the name is said once.
+## What it does in the netrun's fights: while those are four-wedge, in the words of its row there (its own text tells of the old fight).
 static func description(d: BImplantData) -> String:
 	if d == null:
 		return ""
+	if FwSeamConfigData.shipped().netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE:
+		var row := FwContent.shared().perks.get(String(FwCampaignMapData.shipped().implants.get(d.proto_id, ""))) as FwPerkData
+		if row != null and row.line != "":
+			return row.line
 	var txt: String = TextDb.t(d, TakeoverTrig2.text_field(d, TakeoverContent.shared()))
 	var nm: String = TextDb.t(d, "display_name")
 	if nm != "" and txt.to_lower().begins_with(nm.to_lower() + ":"):
@@ -139,8 +144,8 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 	l.add_theme_constant_override(&"line_spacing", 0)  # POLISH1 M10: the measure above has no leading, so the label is as tall as it measured
 	l.size = Vector2(inner_w, th)
 	th = maxf(th, float(l.get_line_count() * l.get_line_height()))  # POLISH1 M10: and never shorter than its own lines (its minimum size is of another width)
-	l.size = Vector2(inner_w, th)
 	l.custom_minimum_size = l.size
+	th = l.size.y  # a very short text's label keeps some px more than it needs: the paper goes round the label
 	var h: float = th + POST_PAD * 2.0 + tuck_y
 	var p := Panel.new()
 	p.name = POST_NAME
