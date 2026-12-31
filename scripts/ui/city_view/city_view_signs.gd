@@ -82,9 +82,18 @@ func names() -> Array[Rect2]:
 	for id: int in model.places() + model.gone:
 		var wide := Palette.display().get_string_size(tr(model.sites[id]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
 		out.append(Rect2(spot(id) + Vector2(look.coin, -20.0), Vector2(wide + 14.0, 44.0)))
+	return out
+
+
+## What no line may go over besides the coins: our HQ's health, and the picked place's name and what it gives (px).
+func never_crossed() -> Array[Rect2]:
+	var home := spot(CityViewModel.HOME)
+	var bar := Vector2(10.0 * (look.home_bar.x + look.home_gap), look.home_bar.y)
+	var out: Array[Rect2] = [Rect2(home + Vector2(-bar.x * 0.5, look.coin_home + 10.0), bar)]
 	if picked != CityViewModel.NOWHERE:
 		var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
 		out.append(Rect2(px(picked) + gives_at - Vector2(wide * 0.5, 22), Vector2(wide, 60)))
+		out.append(Rect2(px(picked) + look.name_at + Vector2(-20, -8), Vector2(150, 34)))
 	return out
 
 

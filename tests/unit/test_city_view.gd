@@ -495,19 +495,20 @@ func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_wi
 func test_the_hint_points_at_a_place_and_crosses_no_coin() -> void:
 	var view := _open()
 	var look := view.look
-	var none := [0]
 	for site: int in [CityViewModel.NOWHERE] + view.model.places():
 		view.pick_site(site)
-		var line := view.hand.hint_line(look.hand_at + Vector2(3 * look.hand_step, 0) + look.hint_at)
+		var line := view.hand.hint_line(look.hand_at + Vector2((view.model.in_hand().size() - 1) * look.hand_step + look.card_size.x, 0) + look.hint_at)
+		assert_false(line.is_empty(), "site %d: there is always a way" % site)
 		if line.is_empty():
-			none[0] += 1
 			continue
 		var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(line[-1]))
 		assert_almost_eq(float(near.min()), look.coin + 12.0, 0.5)
 		for c in view.marks.coins():
 			for i in range(1, line.size() - 1):
 				assert_gt(c.distance_to(Geometry2D.get_closest_point_to_segment(c, line[i], line[i + 1])), look.coin, "site %d" % site)
-	assert_lt(none[0], 2, "there is nearly always a way")
+		for r in view.marks.never_crossed():
+			for q in line:
+				assert_false(r.has_point(q), "site %d: a sign lies under it" % site)
 
 
 func test_a_coin_in_the_way_of_the_hint_is_gone_round() -> void:
@@ -520,6 +521,12 @@ func test_a_coin_in_the_way_of_the_hint_is_gone_round() -> void:
 		for i in range(1, line.size() - 1):
 			assert_gt(on.distance_to(Geometry2D.get_closest_point_to_segment(on, line[i], line[i + 1])), 23.0, str(on))
 		assert_gt(on.distance_to(on.clamp(line[0] + Vector2(0, -20), line[0] + Vector2(220, 6))), 23.0, str(on))
+	for coin: Vector2 in [Vector2(681, 516), Vector2(697, 395)]:  # NORTH MAST and PEPPER MARKET as they are chosen on the first evening: their signs hang under them
+		var gives := Rect2(coin + Vector2(-74, 36), Vector2(148, 60))
+		var line := CityHintLine.lay(Vector2(278, 617), 360.0, [coin] as Array[Vector2], [coin] as Array[Vector2], 20.0, [] as Array[Rect2], [gives] as Array[Rect2])
+		assert_gt(line.size(), 3, str(coin))
+		for q in line:
+			assert_false(gives.has_point(q), str(coin))
 	assert_eq(CityHintLine.lay(Vector2(100, 600), 220.0, [] as Array[Vector2], [] as Array[Vector2], 23.0).size(), 0, "nothing to point at")
 
 

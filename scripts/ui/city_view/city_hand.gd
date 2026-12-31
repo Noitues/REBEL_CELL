@@ -380,7 +380,7 @@ func hint_line(at: Vector2) -> PackedVector2Array:
 	for id in model.places():
 		if choice.site in [CityViewModel.NOWHERE, id]:  # to the one that is chosen, once there is one
 			goals.append(marks.spot(id))
-	return CityHintLine.lay(at, wide, goals, marks.coins(), look.coin, marks.names())
+	return CityHintLine.lay(at, wide, goals, marks.coins(), look.coin, marks.names(), marks.never_crossed())
 
 
 ## The line in marker beside the photos, underlined, with an arrow to a place. While the camera moves there is none: the coins are still on their way.
