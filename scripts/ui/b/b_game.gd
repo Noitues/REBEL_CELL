@@ -939,29 +939,21 @@ func refresh() -> void:
 var _ground: ColorRect = null
 ## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
 var network_open: bool = false
-var _raid_open: bool = false
 var _to_city: RaidSticker = null
 const TO_CITY := "TO THE CITY"
 
 
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if not RAID_SCREENS.has(gs.c.screen):
-		_raid_open = false
 	if gs.c.screen != BCampaignState.SCREEN_MAP:
 		network_open = false
-	if not BCityPage.is_on() or network_open or _raid_open:
+	if not BCityPage.is_on() or network_open:
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
 
 
 func open_network(on: bool = true) -> void:
 	network_open = on
-	refresh()
-
-
-func _take_raid() -> void:
-	_raid_open = true
 	refresh()
 
 
@@ -1187,7 +1179,8 @@ func _set_view(sc: Script) -> void:
 			view.connect("workshop_requested", open_workshop)
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
-			(view as BCityPage).raid_requested.connect(_take_raid)
+			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
+			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).menu_requested.connect(toggle_menu)
 		if view.has_signal("restart_requested"):
