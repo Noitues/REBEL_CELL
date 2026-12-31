@@ -22470,3 +22470,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **No sentences as hints in the raid** (designer's ruling of 29 December, confirmed against three lines the orchestrator had ordered by mistake): the bar gets its name, EVIDENCE, and signs, nothing else (batch 33).
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
+
+## 2026-12-31: Doors, seams by set-up state (helper "doors")
+- **Two more moves of the developer's kind**, behind `BCampaignSession.dev_allowed` like the others: `dev:hq:N` (the HQ's health) and `dev:crew:N` (how many are in the cell). A save is
+  checked by playing its moves again, so a number a test sets has to be a move. Off in the game that is shipped.
+- **The loot page with programs, an implant and uniques at once** (last fight of a tier 3 site): REROLL hung below the picture and the uniques said U_PLAGUE. Now the rows sit closer, REROLL
+  hangs from the page's edge beside the programs, a unique has the face and the words of its card, and the row is headed UNIQUE.

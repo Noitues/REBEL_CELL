@@ -154,18 +154,20 @@ func test_the_archive_shows_what_a_class_does_and_an_empty_frame_for_one_not_met
 ## The mouse that plays read "RESONANCE / CT_STATIC / NECRO" for a next level, and BRINGS TO A RAID with nothing under it.
 func test_the_roster_says_no_inner_name_and_what_everybody_brings() -> void:
 	var inner := RegEx.create_from_string("[A-Z0-9]+_[A-Z0-9_]+")
-	for i in SEEDS:
-		var gs := _crewed(true, i + 1)
-		var book: BRosterBook = add_child_autofree(BRosterBook.new())
-		book.setup(gs)
+	var gs := _crewed(true)
+	for cls: String in TakeoverContent.shared().classes:
+		if not gs.c.crew.any(func(o: BOperativeState) -> bool: return o.cls == cls):
+			gs.add_op(cls, gs.roll_set(PackedStringArray([cls]))[0])
+	var talents := TalentWheel2.cfg().w2_talents.keys()
+	for i in gs.c.crew.size():
+		gs.c.crew[i].offers = [talents.slice(i * 3, i * 3 + 3).map(func(k: String) -> Dictionary: return {"k": k})]
+	var book: BRosterBook = add_child_autofree(BRosterBook.new())
+	book.setup(gs)
+	for o: BOperativeState in gs.c.crew:
+		book.open_op(o.id)
 		await get_tree().process_frame
-		assert_null(inner.search(_words(book)), "seed %d: %s" % [i + 1, _words(book)])
-		for o: BOperativeState in gs.c.crew:
-			book.open_op(o.id)
-			await get_tree().process_frame
-			assert_null(inner.search(_words(book)), "seed %d: %s" % [i + 1, _words(book)])
-			var cards := book.find_children("Brings_*", "Control", true, false).size() + book.find_children("Job_RAID", "Control", true, false).filter(
-				func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
-			assert_gt(cards, 0, "%s brings something" % o.cls)
-			book.back()
-		book.free()
+		assert_null(inner.search(_words(book)), "%s: %s" % [o.cls, _words(book)])
+		var cards := book.find_children("Brings_*", "Control", true, false).size() + book.find_children("Job_RAID", "Control", true, false).filter(
+			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+		assert_gt(cards, 0, "%s brings something" % o.cls)
+		book.back()

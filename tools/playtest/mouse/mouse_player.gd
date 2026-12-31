@@ -28,6 +28,8 @@ const BEFORE_THE_END := "before_the_end.save"
 const BOARD_COMES := 30.0
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
+## Presses after it is through a seam: what lies behind it takes them too.
+const AFTER_IT := 5
 
 var game: BGame
 var rng := RandomNumberGenerator.new()
@@ -66,6 +68,11 @@ var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
 ## How often it came back to the campaign from the title.
 var back := 0
+## The seam it goes through (`MouseSeam.ALL`): straight ahead, and it stops a few presses after it came out where it has to.
+var seam: Dictionary = {}
+var arrived := false
+var _was_over := false  # it has seen what lies before the seam
+var _stops := -1
 ## It goes home once from every kind of page.
 var everywhere := false
 ## In a window: the picture before every press is kept.
@@ -189,6 +196,9 @@ func play() -> void:
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
+			if not arrived and _is_through(at):
+				arrived = true
+				_stops = step + AFTER_IT
 			if _left != "" and not at.begins_with("title"):
 				if _fought:  # it is made again before the board comes
 					var from := Time.get_ticks_msec()
@@ -217,11 +227,16 @@ func play() -> void:
 			pages.get_or_add(_page(), 0)
 		_answer(seen)
 		await _check(seen)
-		if at == "fight" and _helps and _turns >= HELP_AFTER:
+		if at == "fight" and (_helps and _turns >= HELP_AFTER or seam.has("fights") and _turns >= 1):
 			_turns = 0
-			_last.append("    (helped: the fight is won)")
-			game.apply_intent(BJumpDriver.DEV_WIN)
+			_last.append("    (the fight is ended for it: %s)" % seam.get("fights", "won"))
+			game.apply_intent(BJumpDriver.DEV_LOSE if seam.get("fights", "won") == "lost" else BJumpDriver.DEV_WIN)
 			continue
+		if not seam.is_empty() and seam["from"] != "title" and ends.is_empty() and at in ["title/slots", "title/new"]:
+			_last.append("    (the game does not take the campaign that was set up)")
+			break
+		if _stops >= 0 and step >= _stops:
+			break
 		if not await _press_one(seen):
 			_since += 1
 		if _since >= STUCK_AFTER or _in_page >= STUCK_AFTER * 2:
@@ -230,7 +245,19 @@ func play() -> void:
 		if ends.size() >= campaigns and _place.begins_with("title"):
 			break  # a whole campaign, and home again
 	_hear()
+	if not seam.is_empty() and not arrived:
+		_find("NOT THERE", "it did not come out where it has to: %s" % seam, place())
 	over.emit()
+
+
+## Is it through the seam, now that it stands `at`?
+func _is_through(at: String) -> bool:
+	if seam.is_empty():
+		return false
+	if seam.has("ends"):
+		return at.begins_with("title") and ends == ([seam["ends"]] as Array[String])
+	_was_over = _was_over or at.begins_with(seam["over"])
+	return _was_over and at == seam["to"]
 
 
 # --- looking ------------------------------------------------------------------------------------
@@ -279,6 +306,10 @@ func _rest() -> Array[Dictionary]:
 ## How much it likes to press `f`.
 func _worth(f: Dictionary) -> float:
 	var likes := _likes(f)
+	if not seam.is_empty() and likes < 100.0:
+		if f["on"] is PanelTabs or f["on"] is RaidBoardPageTab or f["board"] and _board() != null:
+			likes *= 0.2
+		return pow(likes * (4.0 if f["on"].name == &"Go" else 1.0), 3.0)
 	if brisk and likes < 100.0:
 		var says := String(f["words"]).to_lower()
 		if _front() != null or game.overlay != null:  # out of the page again, sooner or later
@@ -503,7 +534,7 @@ func _check(seen: Array[Dictionary]) -> void:
 	if not _swept.has(state):
 		_swept[state] = true
 		for f in seen:
-			if not f["button"] or not is_instance_valid(f["on"]):
+			if not f["button"] or not is_instance_valid(f["on"]) or float(f["shown"]) < 0.6:  # on its way in or out
 				continue
 			var under: Array[Control] = []
 			for at: Vector2 in f["points"]:

@@ -1,6 +1,6 @@
 extends Control
 ## One campaign played with the mouse alone (`MousePlayer`); see tools/playtest/play_by_mouse.py, which starts it.
-##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--everywhere=1] [--pictures=1] [--campaigns=2] [--save=<a save to go on from>]
+##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--everywhere=1] [--pictures=1] [--campaigns=2] [--seam=<one of MouseSeam.ALL, or whole>] [--save=<a save to go on from>]
 
 const DIR := "user://by_mouse"
 
@@ -33,13 +33,20 @@ func _ready() -> void:
 	if args.has("save"):
 		from = "save"
 		DirAccess.copy_absolute(String(args["save"]), ProjectSettings.globalize_path(game.slots.path_of(1)))
+	elif args.has("seam"):
+		player.seam = MouseSeam.of(String(args["seam"]))
+		if player.seam.has("no_evidence"):
+			MouseSeam.no_evidence()
+		if String(player.seam["from"]) != "title":
+			from = "seam"
+			_lay(MouseSeam.campaign(String(args["seam"])))
 	elif from != "title":
 		_put(seed, from, int(args.get("lose-boss", "0")))
 	player.game = game
 	player.rng.seed = seed
 	player.steps_most = int(args.get("steps", "400"))
 	player.campaigns = int(args.get("campaigns", "1"))
-	player.everywhere = args.has("everywhere")
+	player.everywhere = args.has("everywhere") or player.seam.has("everywhere")
 	player.pictures = args.has("pictures")
 	player.brisk = args.has("brisk")
 	player.helped = String(args.get("helped", str(player.helped))).to_float()
@@ -80,4 +87,8 @@ func _put(seed: int, where: String, lose_boss: int) -> void:
 			bot.gs.move(bot.next_move(""))
 		gs = bot.gs
 	assert(gs != null and gs.c.screen != BCampaignState.SCREEN_END, "no running campaign stands at %s" % where)
+	_lay(gs)
+
+
+func _lay(gs: BCampaignSession) -> void:
 	BSaveFile.write_atomic(game.slots.path_of(1), BCampaignSave.to_text(BCampaignSave.save(gs)))
