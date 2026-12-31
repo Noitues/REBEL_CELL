@@ -1,5 +1,31 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, fifth: STAMPEDE from the side, tail lights, the one fire
+
+**Finished hash: `d4ffa6dc`** on `claude/helper-raid-clock`. It has your hub `45702a2c` (batch 20) **and hold's fire `47460c02` merged in**. It replaces `3675084d`. Your two messages reached me late, so the state you asked for at 03:55 is this entry and the one below.
+
+1. **STAMPEDE, camera.** It turns by 34 degrees and stands 14 lower. The crowd now runs across the picture along a street of neon fronts, with the jam and the crossing behind. The near roof is cut off by the picture's edge. The camera turns to whichever side makes them run more across, so it should hold for streets that run another way; I have a film of one street only.
+2. **STAMPEDE, loop.** It holds the first cars of the jam, the dust and the crowd. The front runner stands on the line, as an oval cuts its corners.
+3. **Tail lights.** Red and lit, brighter while a car brakes and as long as it stands. This is in every JAM. In STAMPEDE most cars turn their fronts to us, so little of it is seen there.
+4. **The one fire.** My flames were always drawn with `raid_flame.gdshader`, so BACKFIRE has hold's fire now. With it they stood too low at the blast, so: 3.6 high instead of 2.2, 0.85 s instead of 0.5, 20 flames instead of 15 (`FLIP_*` in blast.tres). Please look at `still_backfire_peak` once more.
+5. **Twelve combos in one run:** done, see the entry below. That film and table are from before this fire and this camera.
+
+Films: `round2/stampede_first_8`, `round2/stampede_later_8`, `package7/backfire_first_8_old_new`, `package7/backfire_later_8`; stills `round2/still_stampede_*`, `still_backfire_*`.
+
+**Hooks, own commits**
+- "raid camera: ...": a look in a cue list may say `"stand": Vector2(turned by, lower by)` in degrees; `RaidBoardPart.turns()` says to which side. Without it nothing changes. Stage, view, cues, part.
+- "raid traffic: ...": `raid_car.gdshader`.
+
+**Conflicts between batch 20 and `47460c02`, as I settled them:** `raid_body.gdshader` (hold's orange rim, your line with `rb_dark`); `DECISIONS.md` (both entries kept).
+
+**Checks on the merged tree:** parse check and import clean. Wide run: 2039 tests, **2 failing**, 67 pending. Both fail alone too, and both are about files that came with the hub, not mine; I left them:
+- `test_no_bare_id_sort.gd`: `took.sort()` in `tools/transition_lab/world_cost.gd`.
+- `test_anim_r6_rules.gd`: the settings snapshot does not hold `Settings.by_mouse`.
+
+The log also has two "freed while a signal is being emitted" errors, in the test of a run that shows its last pose at once; not looked into. test_raid_voice.gd 27/27 (three new).
+
+**Questions:** none.
+
 ## 2026-12-31, fourth: all twelve named combos in one run
 
 **Finished hash: `3675084d`** on `claude/helper-raid-clock` (your hub of this evening, after batch 18, merged). It replaces `3eb1cceb`. **Do not take `639a2860`**: its WIPEOUT loop is in the wrong place.
