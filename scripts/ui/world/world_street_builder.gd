@@ -37,6 +37,9 @@ var _bays: Dictionary = {}
 var _recs: Array = []
 var _todo: Array[Callable] = []
 var _task := -1  # the thread the rules plan on
+## What that thread writes with. Held here until it has been waited for: let go last by the pool, under the pool's lock, a font asks for the lock of all
+## text, and whoever holds that may be waiting for the pool. Then the game stands still for good.
+var _lent := []
 var _fonts: Dictionary = {}
 var _frames: Dictionary = {}
 var _props_of: WorldStreetProps
@@ -93,6 +96,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	for f: String in _fonts:
 		own[f] = ResourceLoader.load((_fonts[f] as Font).resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)  # a duplicate would share their glyphs' picture
 	var measure := StreetR2SignCanvas.make_measure(own)
+	_lent = [own, measure]
 	var uids := _holders.keys()
 	var keep := {}  # what of each front the rooms take
 	for r: Dictionary in _bays.values():
@@ -151,9 +155,7 @@ func raise() -> void:
 
 ## Waits for the rules when this is thrown away before they are done.
 func stop() -> void:
-	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+	_end_plan()
 	_collect()
 	_models.clear()
 	_todo.clear()
@@ -192,10 +194,16 @@ static func take_late() -> void:
 static var _late := PackedStringArray()
 
 
+func _end_plan() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_lent.clear()
+
+
 ## The rules are done: what has to be built, one piece to a call.
 func _planned() -> void:
-	WorkerThreadPool.wait_for_task_completion(_task)
-	_task = -1
+	_end_plan()
 	_collect()
 	var mid := [(street.from_u + street.to_u) * 0.5 / WorldStreetPlan.BU, 0.0]
 	for r: Dictionary in _recs:
