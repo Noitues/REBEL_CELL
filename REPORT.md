@@ -2,6 +2,41 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 24. Combo sheets for the critics, and the map's six points
+
+### The combo sheets (they wait for these)
+
+`films/critics4_A.jpg` to `films/critics4_L.jpg`: twelve combos, two pictures each in order (A1, A2), made only from clock's 24 stills of `63278eb5b`. New letters, not clock's order. I added nothing but the letters. In every second picture the game's own name sticker is seen, because clock's stills have it; for a reading without names give the first picture only. FOAM, BLACKOUT, FALSE ORDERS, JAM and CAR FIRE are not among clock's stills, so they have no sheet.
+
+### The map: work branch `claude/helper-raid-walls`, HEAD `14ce58341`
+
+New pictures from the real game, no captions: `films/critics_map2_sheet.jpg` (planning, mid-raid, last turn; one by one `critics_map2_1.jpg` to `_3.jpg`).
+
+1. **Crowd.** Equal ones at a corner are one sign with a large number. Different kinds stand one behind another along the street they came by. The arrow is a point on the sign's own edge. Only the one that acts next is large and lit; the COMMANDER stays larger than the rest.
+2. **Site.** 1.8 times as large, with its hearts under its name. Whoever is posted there stands beside it, on the side their way leaves free. Its name keeps out from under the cards to burn.
+3. **Streets.** In play or not, nothing third. Closed ones are broken slabs. No brown left. The city's own tunnel and bridge signs show on the red way and near the pointer.
+4. **City floor.** Dark along the streets in play, a pool of light round each of our places. For city: `RaidBoardFloor` makes one small picture, `rb_floor` and `rb_gathered` in `raid_board.gdshaderinc` read it.
+5. **Cards.** Large numbers instead of points. A spent card peels off and leaves glue marks. The page with nine boxes is gone until something is known.
+6. **Last turn.** Rings beat at the site, the floor there is red, STEP is red. The next broken heart on the fuse is about twice as large, in every turn.
+
+**Not as you asked, or still open:**
+- One sign per CORNER and kind, not per street: where they stand is the rule, and one sign for a whole street would hide it.
+- Where a corner has no room for all its kinds, the lighter ones are still small marks without a number.
+- Tunnel and bridge signs the player can use right now stay visible while the raid runs, also off the red way.
+- A roadblock in a very short street beside the site still touches the large sign (left of RAVEN MAST).
+- When the last piece of the way is that short, the arrowhead sits before the bend and does not point at the site (mid-raid picture, top of RAVEN MAST).
+- ROADBLOCK from the MARKET shows a 1, not a mark of its own.
+- The dark floor covers the raid's part of the city only; the city beyond it, on the right in the real game, is as bright as before.
+- I have not scored it. Whether it is an 8 is for the critics.
+
+**Tests.** `test_raid_board_view.gd` is split into three: `_view`, `_hand`, `_event`, with `tests/helpers/raid_board_case.gd` for what they share. All 59 tests moved, 6 new ones were added. Raid, world and city regression: 417 of 417 ran and passed; `raid_blast` first ran into my own time limit of 280 s and passed when split in four. The quick precommit then failed on one script, the literal colour in `raid_board_mirrors.gd` that world told me about; fixed with world's line, and the lint and view tests pass. I did not run the precommit or the regression again after that one line. Expectations I changed on purpose in `test_raid_walls.gd`: the light at the site stands beside its sign instead of leaning; the heap test asks for one corner without room, before it was two. Not run: full suite, schema smoke test, content validation. Cost on a real graphics card not measured.
+
+**Merging.** World's `99a0b1b17` is not in here. A trial merge conflicts in `raid_board_look_data.gd`, `city_far.gd`, `raid_board_mirrors.gd`, `city_view.gdshaderinc`, `city_view_mass.gdshader`, `city_view_road.gdshader`, `test_raid_board_view.gd`. In `test_raid_board_view.gd` take my file and put world's change into the script that has that test now. World's three lines in `raid_building.gdshader` are untouched.
+
+### KEY, not for critics
+
+A SPILL, B BACKFIRE, C CRUSH, D BLIND PANIC, E MARKET DAY, F FLASHOVER, G BUSY HANDS, H ROADBLOCK FOR GOOD, I MUTINY, J STAMPEDE, K WIPEOUT, L BOOMERANG.
+
 ## 23. ROADBLOCK lit with "0"
 
 Work branch `claude/helper-raid-walls`, HEAD `7b4272948`, on top of `d4ee28c97`: one small change.
