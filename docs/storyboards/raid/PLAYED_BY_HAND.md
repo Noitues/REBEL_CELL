@@ -1,5 +1,41 @@
 # Raids played by hand
 
+Two rounds. **Second round (31 Dec), below, is how it stands now.** The first one (30 Dec, hub 156c17c8) follows as it was written.
+
+## Second round: the same five raids after the changes
+
+Films `bh2_<raid>.mp4` on `claude/helper-cityraid-films` (`bh2_first_end`: the end of "first", from step 45). The first round's are `bh_<raid>.mp4`.
+
+| # | Now | Where to see it |
+|---|---|---|
+| 1, 2, 20 | Gone. The camera goes down on the press that springs the trap, never before. A test shows the board does not depend on the next frame. | two 7.3, hand 23.3 |
+| 3 | Gone. CONTAINER leaves with the other cards. | extras 12-19 |
+| 4 | Gone in these raids: STEP's corner is kept free, nobody who is caught stands under it. | hand 24-26 |
+| 5 | Gone, in the whole game: the ring comes only after a key press. | all |
+| 6 | The first piece can be taken after 1.5-2 s (was 4.5-5); a press during the opening shows all of it. | hand 1.5 |
+| 7, 17 | Gone. The piece stays in hand; right click or its card puts it back. "hand" takes 27 s to the same step instead of 33. | hand 9-15 |
+| 8 | STEP is there when the name is; a press goes on. The second time in a raid stays short. | two 9.9 |
+| 9 | The report is three times as fast from the second raid of a campaign on; a press shows all. The first is as it was. | two 20 |
+| 10 | No change. | |
+| 11 | "0" where the dots are. | hand |
+| 12 | More room at the right; the hand comes back only when the map is nearly there. | hand 19-23 |
+| 13 | Gone. Up close the ring goes round the machine, and it goes with the press. | hand 23-26 |
+| 14 | Gone. Whoever is not hit stands beside the container. | first 16.8 |
+| 15 | Gone. What decides a raid is seen from close, then the camera goes straight to the door. | two 13-18 |
+| 16 | Gone. Two large signs: KEEP and what it is; else LET GO. No order, hand or crew. | two 28-31, stay 21-22 |
+| 18, 19 | Gone. Below the card, beside the list. | hand 13.5, 4.1 |
+
+Found and mended in this round: after the last event the camera went over the map to the door; REROUTE stayed in hand after STEP and kept the board
+dim; tags of the held hung over empty ground at the door.
+
+Still there:
+- A click on a trap while the opening or the way back to the map runs only ends that; the trap needs a second one (two 1.9 and 5.9).
+- "first" and "two" are recordings: what a wrong press does can only be tried with the live rules.
+
+---
+
+# First round, 30 December
+
 Five recorded raids (hand, extras, two, stay, first) played with real mouse events on hub 156c17c8, before batch 10.
 Tool: `tools/raid_board_lab/raid_by_hand.tscn -- --raid=<name>`. It moves the pointer, clicks, and logs each wait and dead click.
 
