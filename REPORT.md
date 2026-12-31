@@ -1,5 +1,15 @@
 # Report: fight (newest first)
 
+## 31 Dec, 07:28: batch 23 merged and looked at (26a7530a8)
+
+- **Your join of `BStage` is right.** I read it and played a room on it: street, way in, turn, won, reward, way out. `leave(keep)` lets the held picture go first; the two holds do not get in each other's way. The way from the city down into the street I have not played; that is on city's film.
+- The conflict in `_lay_target` is solved as you did it.
+- **Mended: at the first fight two cards of the hand came as plain dark plates** while the page faded in, and turned into stickers after. They were painted one after the other and the way in was over first. Now they are painted side by side. It showed on this slow machine; on a fast one it may never have been seen.
+- **Tests:** 9 scripts (stage, World's route, reward page, lock, bridge, city page, kit, integrity, id sort): green; after the change to the cards I ran the stage and the route again: green. No full run.
+- **For batch 25: 26a7530a8.** After 263f63bcb it has only this merge and the cards.
+
+**What I have left** is small and waits for others: the port's own raid behind a switch, with slice 4. If you have something else for me, I am free.
+
 ## 31 Dec, 06:52: elite and last room looked at, two flaws of mine mended (263f63bcb)
 
 I leave the merge of batch 22 to your batch 23, as you said. `BStage` is not touched.
