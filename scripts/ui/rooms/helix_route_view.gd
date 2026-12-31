@@ -31,6 +31,7 @@ func _refresh(animate: bool, seconds: float) -> void:
 	super(animate, seconds)
 	if powers == null:
 		powers = HelixPowers.new(rig as HelixRouteRig)
+		overlay.arrow_beside = float(HelixRouteData.helix()["arrow"])
 		overlay.add_sibling(powers)
 		powers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var next := -1.0

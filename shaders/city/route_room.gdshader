@@ -105,6 +105,9 @@ varying vec3 v_l;
 varying flat vec3 v_eye;
 varying flat float v_bu;
 
+// A room in THE GENOME CORE: clean plates, tanks with strands along both side walls, their light from below (rgb, a = 1 for such a room).
+uniform vec4 tanks = vec4(0.0);
+
 void vertex() {
 	face = CUSTOM0;
 	v_l = VERTEX + seat;
@@ -115,6 +118,22 @@ void vertex() {
 
 float line(float d, float half_w, float px) {
 	return 1.0 - smoothstep(half_w, half_w + px, abs(d));
+}
+
+// What glows of the row of tanks at `uv` of a side wall `size` large; `glass` = where the wall itself is behind glass.
+vec3 tank_row(vec2 uv, vec2 size, float px, out float glass) {
+	float wide = 1.05, n = floor(uv.x / wide), x = uv.x - (n + 0.5) * wide, low = size.y * 0.10, top = size.y * 0.84;
+	float up = clamp((uv.y - low) / (top - low), 0.0, 1.0), seed = rcl_hash12(vec2(n, floor(size.x * 7.0)));
+	glass = step(abs(x), 0.36) * step(low, uv.y) * step(uv.y, top);
+	float glow = up < 0.10 ? 1.0 : (up < 0.26 ? 0.55 : (up < 0.55 ? 0.27 : 0.14));
+	float turn = up * (7.0 + seed * 4.0) + seed * 6.0, r = 0.19;
+	float a = sin(turn) * r, b = -a;
+	float strand = max(line(x - a, 0.022, px), line(x - b, 0.022, px));
+	float rung = line((fract(up * 16.0) - 0.5) * (top - low) / 16.0, 0.010, px) * step(abs(x), abs(a));
+	float rim = line(abs(x) - 0.34, 0.012, px);
+	vec3 white = mix(vec3(1.0), tanks.rgb, 0.25);
+	vec3 c = tanks.rgb * glow * (abs(x) < 0.2 ? 0.55 : 0.34) + white * (strand * 0.75 + rung * 0.35 + rim * 0.3);
+	return c * glass + tanks.rgb * 0.5 * line(uv.y - low + 0.05, 0.02, px) * step(abs(x), 0.40);
 }
 
 // A sticker `s` wide and high centred on `c`, turned by `a`: rgb and cover, with its paper edge.
@@ -339,7 +358,7 @@ void fragment() {
 		c *= 1.0 - (surf == 1 ? 0.0 : 0.38) * drip * max(fine, 0.3);
 		float near_seam = 1.0 - smoothstep(0.0, 0.16, min(min(q.x, cell.x - q.x), q.y));
 		float ru = rcl_vnoise2(uv * 5.0 + 11.0) * 0.5 + rcl_vnoise2(vec2(uv.x * 26.0, uv.y * 9.0)) * 0.5;
-		float rk = step(0.74 + 0.10 * f.y - 0.17 * near_seam, ru) * (surf == 1 ? 0.35 : 0.8);
+		float rk = step(0.74 + 0.10 * f.y - 0.17 * near_seam, ru) * (surf == 1 ? 0.35 : 0.8) * (1.0 - tanks.a);
 		c = mix(c, rust * (0.35 + rcl_luma(lit) * 1.1), rk * max(fine, 0.35));
 		for (int i = 0; i < 3; i++) {
 			float a = 0.35 + float(i) * 1.1;
@@ -405,6 +424,18 @@ void fragment() {
 		// The room's own edges are drawn: ink in every corner.
 		vec2 e = min(uv, size - uv) + wob + (on_leaf ? 1.0 : 0.0);
 		c = mix(c, ink, 1.0 - smoothstep(0.016, 0.016 + px * 1.5, min(e.x, e.y)));
+	}
+	if (tanks.a > 0.0 && surf < 4) {
+		vec3 clean = COLOR.rgb * (surf == 1 ? 1.1 : 0.85) + 0.02;
+		c = mix(c, clean, 0.35);
+		if (surf == 3) {
+			float glass;
+			shine += tank_row(uv, size, px, glass) * tanks.a;
+			c *= 1.0 - 0.9 * glass;
+		} else if (surf == 1) { // the tanks stand in the wet floor, a line of light at their feet
+			float side = min(uv.x, size.x - uv.x);
+			shine += tanks.rgb * tanks.a * (line(side - 0.10, 0.018, px) * 0.8 + (side < 0.35 ? 0.16 : (side < 0.9 ? 0.07 : 0.0)));
+		}
 	}
 	if (locked && surf < 6 && face.w < 1.5) {
 		c *= plate_k;

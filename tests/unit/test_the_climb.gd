@@ -179,7 +179,19 @@ func test_the_run_begins_where_the_way_to_their_hq_comes_to_rest() -> void:
 	assert_almost_eq(stand.eye, HqPose.gate().eye * World.of_session().look.metre, Vector3.ONE * 0.01)
 	assert_almost_eq(stand.way, HqPose.gate().way, Vector3.ONE * 0.001)
 	var rig := view.rig as HelixRouteRig
-	assert_false(rig.on_street)
+	assert_true(rig.on_street, "at the first choice its houses are in the picture")
 	view.set_run_state("", [], [gate], false)
 	assert_true(rig.on_street, "down there the street at the gate has to stand first")
 	assert_ne(EyePose.seeing(climb.decision_state(gate, _s.available_nodes().map(func(id: StringName) -> String: return String(id)))["stand"]).eye, stand.eye, "then up to the first choice")
+
+
+func test_the_core_is_glass_only_while_a_run_climbs_it_and_its_low_rooms_wait_for_the_street() -> void:
+	var view := await _stand_on(1)
+	var core := World.of_session().core
+	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 1.0)
+	var climb := view.climb()
+	assert_true(climb.is_low(""))
+	assert_true(climb.is_low(String(_s.run.map.nodes_in_layer(1)[0]["id"])))
+	assert_false(climb.is_low(String(_s.run.map.nodes_in_layer(climb.rungs)[0]["id"])), "from high up the street is not near")
+	view.rig.free()
+	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 0.0, "the city has its own look again")

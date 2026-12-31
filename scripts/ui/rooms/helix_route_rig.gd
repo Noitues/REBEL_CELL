@@ -44,6 +44,7 @@ func _raise() -> void:
 		var half: Vector2 = r["half"]
 		var bu := maxf(half.x * 2.0 * float(HelixRouteData.helix()["hall"]) / float(look["wide"]), 0.01)  # metres of the hall's BU
 		var hall_of := WorldRoom.at_window(half * 2.0 / bu, r["oval"], r["kind"], r["elite"], data.corp_id)
+		hall_of.set_tanks(RoomMaterial.rgb(HelixRouteData.helix()["tanks"]))
 		var w: Transform3D = r["window"]
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)

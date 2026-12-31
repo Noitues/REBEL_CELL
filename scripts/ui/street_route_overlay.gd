@@ -65,6 +65,8 @@ var _clip: Control = null
 var _pencil: PencilSet = null
 var _arrow_mark: GreasePencilMark = null
 var _arrow_word: GreasePencilWord = null
+## The arrow to a TARGET over the picture stands this near its edge (px), its word level beside it (0: as ever, the word behind its tail).
+var arrow_beside := 0.0
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -721,7 +723,7 @@ func _lay_arrow(tid: String, kk: float) -> void:
 		_arrow_mark.visible = false
 		_arrow_word.visible = false
 		return
-	var margin := float(_cfg().target["margin_px"]) * kk
+	var margin := (arrow_beside if arrow_beside > 0.0 else float(_cfg().target["margin_px"])) * kk
 	var e := TargetEdgeMarker.edge_point(usable, box.get_center(), margin)
 	if bool(e["inside"]):
 		var cc := usable.get_center()
@@ -737,6 +739,8 @@ func _lay_arrow(tid: String, kk: float) -> void:
 	for s in PencilShapes.arrow(PackedVector2Array([tail, tail.lerp(at, 0.5), at]), HEAD_PX * kk, ARROW_SEED):
 		_arrow_mark.add_stroke(s)
 	_arrow_word.position = tail - dir * WORD_BACK * kk - wsize * 0.5
+	if arrow_beside > 0.0 and absf(dir.y) > absf(dir.x):
+		_arrow_word.position = tail.lerp(at, 0.5) + Vector2(WORD_BACK * 0.6 * kk, -wsize.y * 0.5)
 	_arrow_mark.visible = true
 	_arrow_word.visible = true
 	_arrow_mark.modulate.a = _arrow_k
