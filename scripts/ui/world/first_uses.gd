@@ -5,8 +5,10 @@ extends RefCounted
 ## shader is first drawn with a mesh of a certain layout, all of a street's in the frame it appears (docs/handoff/raid_reintegration/WORLD_COST.md).
 ## The files are read in the background; each pair of shader and layout is drawn once, a triangle without size.
 
-## The shaders of the places a flight can end in; more are made by `WorldShaders`.
-const FOLDERS: Array[String] = ["res://shaders/raid_board", "res://shaders/run_end", "res://shaders/street_r2", "res://shaders/world"]
+## The shaders of the places a flight can end in, by turns: the street comes first, a press at the title may already lead there. More are made by
+## `WorldShaders`, in the last turn.
+const TURNS: Array[Array] = [["res://shaders/world"],
+	["res://shaders/street_r2", "res://shaders/run_end", "res://shaders/raid_board", "res://shaders/arena", "res://shaders/kit", "res://shaders"]]
 ## Shader (a file, or a part of `WorldShaders`) and the mesh layouts (`Mesh.ArrayFormat`) it is drawn with; `PLAIN`: Godot's own planes and boxes.
 ## Measured: `FrameWatch` names what is still drawn for the first time in a flight ("new in the picture").
 const PLAIN := -1
@@ -52,7 +54,7 @@ const EVERYWHERE := AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
 static var _kept: Array[Shader] = []
 
 var _view: Node
-var _asked := false
+var _turn := 0
 var _files: Array[String] = []
 var _parts: Array[String] = []
 var _draws: Array[Array] = []  # shader's name, layout
@@ -65,9 +67,9 @@ func _init(view: Node) -> void:
 
 ## One piece. True when nothing is left.
 func step() -> bool:
-	if not _asked:
-		_asked = true
-		_ask()
+	if _files.is_empty() and _parts.is_empty() and _draws.is_empty() and _turn < TURNS.size():
+		_ask(TURNS[_turn])
+		_turn += 1
 		return false
 	if not _files.is_empty():
 		var file := _files[0]
@@ -86,7 +88,7 @@ func step() -> bool:
 		_drawn.queue_free()
 		_drawn = null
 	if _draws.is_empty():
-		return true
+		return _turn == TURNS.size()
 	var next: Array = _draws.pop_front()
 	_drawn = _draw(next[0], next[1])
 	_view.add_child(_drawn)
@@ -102,16 +104,18 @@ func stop() -> void:
 	_files.clear()
 
 
-func _ask() -> void:
-	for folder in FOLDERS:
+func _ask(folders: Array) -> void:
+	for folder: String in folders:
 		for file in ResourceLoader.list_directory(folder):
 			if file.get_extension() == "gdshader" and ResourceLoader.load_threaded_request(folder.path_join(file)) == OK:
 				_files.append(folder.path_join(file))
-	for key: String in RaidBoardStage.SHADERS:
+	var last := _turn == TURNS.size() - 1
+	for key: String in RaidBoardStage.SHADERS if last else {}:
 		_parts.append("raid_" + key)
 	for key in DRAWN:
-		for layout: int in DRAWN[key]:
-			_draws.append([key, layout])
+		if key.get_base_dir() in folders or last and not key.begins_with("res://"):
+			for layout: int in DRAWN[key]:
+				_draws.append([key, layout])
 
 
 static func _draw(key: String, layout: int) -> MeshInstance3D:

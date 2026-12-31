@@ -64,6 +64,7 @@ var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
 ## What is done while the camera stands, so that it does not have to be done in a flight. Null: all done, or there is no screen.
 var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
+var _stood: WorldPose
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -331,7 +332,7 @@ func _process(delta: float) -> void:
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
 	if street == null or street.is_done():
-		if _first != null and not (is_instance_valid(_run) and _run.running()) and _first.step():
+		if _first != null and _stands() and _first.step():
 			_first = null
 		return
 	if street.work(numbers.build_ms):
@@ -341,6 +342,13 @@ func _process(delta: float) -> void:
 	elif is_instance_valid(_run) and _run.running() and not _run.motion_running():  # it waits
 		_turned += numbers.wait_turn * delta
 		show_from(WorldPose.from(_pose.leaned(1.0, numbers.wait_turn * delta)))
+
+
+## The camera is where it was a frame ago, whoever moves it.
+func _stands() -> bool:
+	var stood := _stood
+	_stood = shown()
+	return stood != null and _stood != null and stood.same_as(_stood)
 
 
 ## Our own house as a building with a room in it, by the spot of our HQ; made once, the title, the first night and practice share it.
