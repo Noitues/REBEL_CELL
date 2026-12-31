@@ -55,6 +55,13 @@ func _init(metre := 0.1, p_look: GenomeCoreLookData = null) -> void:
 	set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
 
 
+## The ground of its square, in metres of the city: no house stands on it.
+static func ground() -> PackedVector2Array:
+	var own := load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData
+	var r := Rect2(SITE, Vector2.ZERO).grow(own.wide * own.plinth.x * 0.5)
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
 ## Metres above the ground where its highest length ends.
 func top() -> float:
 	return look.plinth.y + _high
@@ -233,6 +240,19 @@ func light_up(material: ShaderMaterial) -> void:
 	_lit.append(material)
 	material.set_shader_parameter(&"core_light", look.light)
 	_tell(material)
+
+
+## The stalls on its square throw their light on the ground: where each stands (metres from the middle, 8 at most), its light, and how wide (x) and how long
+## towards the eye (y) that lies there (metres). None: no stall, as ever.
+func set_stalls(at := PackedVector2Array(), lights := PackedColorArray(), wide := Vector2.ONE) -> void:
+	var tones := PackedVector3Array()
+	for c in lights:
+		tones.append(Vector3(c.r, c.g, c.b))
+	for m in _mats:
+		m.set_shader_parameter(&"stalls", at.size())
+		m.set_shader_parameter(&"stall_at", at)
+		m.set_shader_parameter(&"stall_light", tones)
+		m.set_shader_parameter(&"stall_wide", wide)
 
 
 ## Its materials, for the numbers a whole world shares.

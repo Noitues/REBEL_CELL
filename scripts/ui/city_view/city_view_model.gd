@@ -3,7 +3,7 @@ extends RefCounted
 ## What the city view is told of the campaign: facts only, worked out by the rules before they come here. The view reads it and
 ## never writes it; after every deed it is given a new one.
 ##   sites   id -> {name, kind, at: Vector2 in metres}
-##   ours, gone   ids; gone: lost in the last raid
+##   ours, gone   ids; gone: lost to a raid and not won back; scars: those of them that the last raid took
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
 ##   far     id -> why nobody can go there now, in the player's words: open ground without a lamp
@@ -23,6 +23,7 @@ var ours: Array[int] = []
 var free: Dictionary = {}
 var far: Dictionary = {}
 var gone: Array[int] = []
+var scars: Array[int] = []
 var fires: Array[int] = []
 ## Ground that can be fought over this campaign: the rest lies darker still.
 var near: Array[int] = []
@@ -70,6 +71,11 @@ func places() -> Array[int]:
 		out.assign(free.keys())
 	IdSort.sort_ids(out)
 	return out
+
+
+## Their HQ can be taken now: all leads there.
+func finale() -> bool:
+	return raid.is_empty() and free.has(THEIRS)
 
 
 ## Whether a run can go to place `id` now.

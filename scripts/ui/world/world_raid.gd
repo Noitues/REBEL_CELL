@@ -9,6 +9,8 @@ extends Node3D
 const TURN := 800.0
 ## So far (metres) the front runs until the last block of the city is the raid's.
 const FULL := 9000.0
+## The city round a raid has so much of its light when one is down in the street; on the map it is `map_round` of the look.
+const ROUND := 0.85
 
 var stage: RaidBoardStage
 var _world: World
@@ -40,6 +42,8 @@ func front(site: Vector2, metres: float) -> void:
 	_give(&"raid_site", Vector4(site.x * _world.look.metre, site.y * _world.look.metre, metres, TURN))
 	_world.set_glow(clampf(metres / FULL, 0.0, 1.0), stage.look.bloom, 1.0)
 	visible = metres > 0.0
+	if _world.our_house != null:  # the raid's city has a house of ours of its own: there is only one
+		_world.our_house.visible = metres <= 0.0 or metres < site.distance_to(_world.at(CityViewModel.HOME) + _world.our_house.look.stands)
 
 
 ## How much of the raid's blueprint is left (1 to 0). With less than all of it the raid's roads, black from high up, are left out: what is left are streets
@@ -82,6 +86,7 @@ func _drop() -> void:
 
 func _follow() -> void:
 	_world.show_from(CityPose.of(stage.camera))
+	_give(&"raid_round", lerpf(stage.look.map_round, ROUND, stage.near()))
 
 
 func _mats() -> Array[ShaderMaterial]:

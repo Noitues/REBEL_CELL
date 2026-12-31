@@ -32,6 +32,7 @@ const FALLS := 0.55
 const TURNS := 0.35
 ## The way next: an arrow this far from the symbol (radii), so long and half so wide; as a bar, before a corner that is shut, so thick and half so wide.
 const TICK_AT := 2.3
+const TICK_AGAIN := 0.75  # so far before it stands the one that POWER adds
 const TICK_LONG := 0.76
 const TICK_WIDE := 0.54
 ## Its dark rim (radii); who stands this near to the line it points along is passed first.
@@ -269,7 +270,6 @@ func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVe
 	var d := (_marks.stage.pixel(way[1]) - _marks.stage.pixel(_marks.model.corners[int(u["corner"])])).normalized() * (-1.0 if int(u["back"]) > 0 else 1.0)
 	d = _marks._told(u).get("tick", d)
 	var bar: float = _bars.get(int(u["id"]), _bar_goal(u))
-	var side := d.orthogonal() * r * open
 	var past := 0.0
 	for turn in mates.size():  # past the first, then past whom it would lie on now
 		var was := past
@@ -289,13 +289,27 @@ func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVe
 	if Array(ticked).any(func(p: Vector2) -> bool: return p.distance_to(tip) < r):
 		return  # one arrow says it for all who go there
 	ticked.append(tip)
+	var c := Palette.STICKER_DIE_CUT if int(u["id"]) == _marks.first else _marks._tint(u)  # white: only the nearest to the site
+	_arrow(on, tip, d, r, bar, open, c)
+	var arrows := _marks.stage.props.arrows
+	var again := tip + d * r * TICK_AGAIN
+	if arrows.added and bar < 0.5 and int(u["back"]) > 0 and int((_was.get(int(u["id"]), {}) as Dictionary).get("back", 0)) <= 0 \
+			and not Array(others).any(func(m: Vector2) -> bool: return m.distance_to(again) < r * TICK_OFF):  # our POWER sends it a step further
+		_arrow(on, again, d, r * (1.0 + 0.25 * arrows.flick), 0.0, 1.0, c.lerp(Palette.STICKER_DIE_CUT, arrows.flick))
+		if arrows.flick > 0.0:
+			_bolt(on, again, r * 0.3, (1.0 - arrows.flick) * look.number(&"HOLD_POWER_LIGHT"))
+
+
+## An arrow with its tip at `tip` (px) that points along `d`, `r` = how big its symbol is, `bar` = how much of a bar it is, `open` = how far it has unfolded.
+func _arrow(on: CanvasItem, tip: Vector2, d: Vector2, r: float, bar: float, open: float, c: Color) -> void:
+	var side := d.orthogonal() * r * open
 	var foot := tip - d * r * lerpf(TICK_LONG, BAR_THICK, bar) * open
 	var wide := lerpf(TICK_WIDE, BAR_WIDE, bar)
 	var head := lerpf(0.02, BAR_WIDE, bar)
 	var rim := r * TICK_RIM * open
 	var over := d.orthogonal() * rim
 	on.draw_colored_polygon(PackedVector2Array([tip + side * head + d * rim * 1.6 + over * 0.4, tip - side * head + d * rim * 1.6 - over * 0.4, foot - side * wide - d * rim - over * 1.5, foot + side * wide - d * rim + over * 1.5]), Palette.VINYL_INK)
-	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT if int(u["id"]) == _marks.first else _marks._tint(u))  # white: only the nearest to the site
+	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), c)
 
 
 ## A row of beads in the middle of `at` for unit `u`, held as `held` says: `gap` apart, `big` with a dark `rim` round each (px); `pops`: they come one by one.
@@ -374,14 +388,14 @@ func _pop(on: CanvasItem, at: Vector2, big: float, c: Color, since: float) -> vo
 
 # --- what POWER adds -----------------------------------------------------------------------
 
-## The sites (index) whose POWER makes trap `kind` last a step longer in the frame at hand.
-func power_for(kind: String) -> Array[int]:
+## The sites (index) whose POWER makes trap `kind` last a step longer in `frame` (none: the one at hand).
+func power_for(kind: String, frame: Dictionary = {}) -> Array[int]:
 	var out: Array[int] = []
 	var called := String(_marks.model.book.of("sites", "POWER").get("name", ""))
 	if called == "" or not String((_marks.model.data.get("trap_words", {}) as Dictionary).get(kind, "")).contains(called):
 		return out
 	for i in (_marks.model.data["sites"] as Array).size():
-		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(_now, i) != "":
+		if _marks.model.data["sites"][i]["kind"] == "POWER" and RaidBoardModel.who_at(frame if not frame.is_empty() else _now, i) != "":
 			out.append(i)
 	return out
 
@@ -485,7 +499,9 @@ func trap(on: CanvasItem, t: Dictionary, at: Vector2, r: float, color: Color, li
 static func bitten(on: CanvasItem, kind: String, at: Vector2, r: float, color: Color, bites: int, way: Vector2) -> void:
 	for q: Array in [[EDGE, 0.0, Vector2(0.1, 0.16), Color(Palette.VINYL_EXTRUDE, 0.6)], [EDGE, 0.0, Vector2.ZERO, Palette.STICKER_DIE_CUT], [PRINT, EDGE - PRINT, Vector2.ZERO, color]]:
 		for part in _gnawed(sheet(r * float(q[0])), r, bites, way, float(q[1])):
-			on.draw_colored_polygon(Transform2D(0.0, at + (q[2] as Vector2) * r) * part, q[3])
+			var there := Transform2D(0.0, at + (q[2] as Vector2) * r) * part
+			if not Geometry2D.triangulate_polygon(there).is_empty():  # a torn-off sliver has no inside
+				on.draw_colored_polygon(there, q[3])
 	RaidBoardGlyphs.piece(on, kind, at - way * GIVES_WAY * bites * r, r * (0.62 - SHRINKS * bites), Palette.VINYL_INK)
 
 

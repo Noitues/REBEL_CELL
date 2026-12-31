@@ -2140,9 +2140,10 @@ func _fwb9_seam_config() -> int:
 	bad.elite_integrity_malus = 15
 	bad.integrity_scale = 0
 	bad.win_credits = -1
+	bad.health_step = 0
 	bad.starter_deck = PackedStringArray(["NOCARD"])
 	var why: String = ",".join(bad.check(c))
-	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits"]:
+	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits", "health_step"]:
 		if not why.contains(w):
 			print("FWB9 seam config did not refuse: ", w)
 			fails += 1
@@ -2481,8 +2482,11 @@ func _raid_b_after() -> int:
 	bad.plays = 0
 	bad.trap = Vector3i(0, 10, 2)
 	bad.on_corner = PackedStringArray(["TOWER"])
-	print("After the raid, bad values (expect 3): ", bad.validate().size())
-	if bad.validate().size() != 3:
+	bad.carried = 0
+	bad.site_picks = PackedInt32Array()
+	bad.upgrade_class = {"NOTHING": "FIXER"}
+	print("After the raid, bad values (expect 6): ", bad.validate().size())
+	if bad.validate().size() != 6:
 		fails += 1
 	return fails
 
@@ -2499,12 +2503,13 @@ func _raid_b() -> int:
 	bad.wall_worth = 0
 	bad.troopers = PackedInt32Array([3])
 	bad.trap_reach = {"JAM": 0}
+	bad.crew_texts = {"PACK": ""}
 	var nobody := RaidBClassData.new()
 	var nothing := RaidBComboData.new()
 	nothing.n = PackedInt32Array([1, 2])
 	var idle := RaidBTalentData.new()
 	idle.kind = "TRUCK"
-	print("The slow-burn raid, bad values (expect 8, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
-	if bad.validate().size() != 8 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
+	print("The slow-burn raid, bad values (expect 9, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 9 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails

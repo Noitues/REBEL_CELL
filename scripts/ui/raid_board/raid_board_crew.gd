@@ -1,14 +1,34 @@
 class_name RaidBoardCrew
-extends VBoxContainer
-## The crew at the lower left: who they are, what they are, which site they hold. Before a raid one is picked here and set down on a
-## site; whoever has no post yet is lit.
+extends GridContainer
+## The crew at the lower left, as the photos they are on the city: on each a sticker with what they are, and one with the site they hold. Before a raid one is
+## picked here and set down on a site. Who holds the site that is raided lies on top, who has a post elsewhere has turned away, who was taken is crossed out.
 
 ## `sign` was picked, to be put on a site.
 signal picked(sign: String)
 
-const ROW := Vector2(178, 40)
-const FACE := 18.0
-const EMPTY := -1.0
+const PHOTO := Vector2(84, 100)
+const COLUMNS := 2
+const GAP := 6
+const FRAME := 5.0
+const FOOT := 28.0
+## The stickers, soft squares on a light ground: half their side, and where their middles are from the photo's corners.
+const STICKER := 12.0
+const STICKER_AT := Vector2(9, 9)
+const STICKER_RIM := 2.5
+const STICKER_ROUND := 5.0
+## Of its class a sticker has so much colour, the rest is paper.
+const STICKER_TONE := 0.6
+## How askew a photo lies, one after another, and how far who has turned away leans and is down (degrees, px, share of the light).
+const TILTS: Array[float] = [-2.0, 1.4, 1.8, -1.2]
+const AWAY_TILT := 7.0
+const AWAY_LIGHT := 0.6
+## Who is picked, or pointed at, comes up so far (px).
+const LIFT := 5.0
+const SHADE := Vector2(3, 5)
+## The prints are dark: they are held against so much light, as on the city.
+const PRINT_LIGHT := 1.25
+
+enum Is { FREE, HERE, AWAY, DOWN }
 
 var look: RaidBoardLookData
 var rows: Dictionary = {}  # sign -> Button
@@ -18,7 +38,9 @@ var _held := ""
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 	name = "Crew"
-	add_theme_constant_override("separation", 2)
+	columns = COLUMNS
+	add_theme_constant_override("h_separation", GAP)
+	add_theme_constant_override("v_separation", GAP)
 
 
 func open(model: RaidBoardModel) -> void:
@@ -31,13 +53,20 @@ func open(model: RaidBoardModel) -> void:
 		b.name = "Crew_" + String(q["sign"])
 		b.accessibility_name = q["sign"]
 		b.flat = true
-		b.custom_minimum_size = ROW
+		b.custom_minimum_size = PHOTO
 		for key in ["normal", "hover", "pressed", "disabled", "hover_pressed", "focus"]:
 			b.add_theme_stylebox_override(key, StyleBoxEmpty.new())
+		b.set_meta("tilt", TILTS[rows.size() % TILTS.size()])
 		b.pressed.connect(func() -> void: picked.emit(q["sign"]))
-		b.draw.connect(_draw_row.bind(b, q))
+		b.draw.connect(_draw_photo.bind(b, q))
 		rows[q["sign"]] = b
 		add_child(b)
+
+
+## What it covers: `COLUMNS` photos side by side.
+func covers() -> Vector2:
+	var lines := ceili(rows.size() / float(COLUMNS))
+	return Vector2(COLUMNS * PHOTO.x + (COLUMNS - 1) * GAP, lines * PHOTO.y + maxi(0, lines - 1) * GAP)
 
 
 ## Who holds what in frame `f`, and who is in hand.
@@ -49,40 +78,79 @@ func show_frame(model: RaidBoardModel, f: Dictionary, held: String = "") -> void
 		for q: Array in f["posts"]:
 			if q[0] == sign:
 				site = int(q[1])
-		var here := false
-		if site >= 0:
-			for g: Dictionary in model.data["targets"]:
-				here = here or g["name"] == model.data["sites"][site]["name"]
 		b.disabled = f["phase"] != "crew"
 		b.set_meta("kind", model.data["sites"][site]["kind"] if site >= 0 else "")
-		b.set_meta("here", here)
+		b.set_meta("is", stands(model, f, sign, site))
 		b.queue_redraw()
 
 
-func _draw_row(b: Button, q: Dictionary) -> void:
+## How `sign` stands to this raid in frame `f`, posted at site `site` (-1: nowhere).
+static func stands(model: RaidBoardModel, f: Dictionary, sign: String, site: int) -> Is:
+	var result: Dictionary = f["result"]
+	if not result.is_empty():
+		for q: Dictionary in result.get("people", []):
+			if q["who"] == sign and q["gone"]:
+				return Is.DOWN
+		if result["who"] == sign and (result["gone"] or result["stayed"]):
+			return Is.DOWN
+	if site < 0:
+		return Is.FREE
+	for g: Dictionary in model.data["targets"]:
+		if g["name"] == model.data["sites"][site]["name"]:
+			return Is.HERE
+	return Is.FREE if f["phase"] == "crew" else Is.AWAY  # until the posts are settled everybody may still be sent somewhere else
+
+
+func _draw_photo(b: Button, q: Dictionary) -> void:
 	var kind := String(b.get_meta("kind", ""))
-	var free := kind == "" and not b.disabled
-	var c: Color = look.border if b.get_meta("here", false) or _held == q["sign"] else (Palette.TEXT_HI if free else Palette.TEXT_MID)
-	var at := Vector2(FACE + 4.0, ROW.y * 0.5)
-	if free or _held == q["sign"] or b.is_hovered() and not b.disabled:
-		b.draw_rect(Rect2(0, 1, ROW.x, ROW.y - 2), Color(look.border, 0.28 if _held == q["sign"] else 0.14))
-	var plate := Rect2(FACE, 3, ROW.x - FACE, ROW.y - 6)
-	b.draw_rect(plate, PaletteSkins.chrome(Palette.TERMINAL_BG))
-	b.draw_line(plate.position + Vector2(FACE, 0.5), Vector2(plate.end.x, plate.position.y + 0.5), PaletteSkins.chrome(Color(Palette.NET_CYAN, 0.3)), 1.0)
-	b.draw_line(Vector2(plate.end.x - 1.0, plate.position.y), plate.end - Vector2(1.0, 0), Color(c, 0.9), 2.0)
-	b.draw_circle(at, FACE, Palette.NET_BG_OUTER, true, -1.0, true)
-	RaidBoardGlyphs.solid(b, String(q["cls"]), at, FACE * 0.72, c)
-	b.draw_arc(at, FACE, 0, TAU, 28, c, 2.0, true)
-	for y in range(int(plate.position.y) + 2, int(plate.end.y), 3):  # a terminal's lines
-		b.draw_line(Vector2(plate.position.x + FACE, y), Vector2(plate.end.x - 2.0, y), Color(Palette.NET_BG_OUTER, 0.45), 1.0)
-	var font := Palette.mono()
+	var state: Is = b.get_meta("is", Is.FREE)
+	var up: bool = _held == q["sign"] or b.is_hovered() and not b.disabled
+	var tilt: float = b.get_meta("tilt", 0.0)
+	if state == Is.AWAY:
+		tilt = AWAY_TILT * (1.0 if tilt > 0.0 else -1.0)
+	var light := AWAY_LIGHT if state in [Is.AWAY, Is.DOWN] else 1.0
+	var middle := PHOTO * 0.5 - Vector2(0, LIFT if up else 0.0)
+	b.draw_set_transform(middle, deg_to_rad(0.0 if up else tilt), Vector2.ONE * (0.92 if state == Is.AWAY else 1.0))
+	var all := Rect2(-PHOTO * 0.5, PHOTO).grow_individual(-FRAME, -FRAME, -FRAME, -FRAME)
+	b.draw_rect(Rect2(all.position + SHADE * (2.0 if up else 1.0), all.size), Color(Palette.VINYL_EXTRUDE, 0.6))
+	b.draw_rect(all, Palette.PAPER.darkened(1.0 - light))
+	var pic := Rect2(all.position + Vector2.ONE * 4.0, Vector2(all.size.x - 8.0, all.size.y - FOOT))
+	face(b, pic, String(q["cls"]), String(q["sign"]), light)
 	var px := UiTheme.font_px(UiTheme.LABEL)
-	var p := at + Vector2(FACE + 10.0, px * 0.38)
-	b.draw_string_outline(font, p, q["sign"], HORIZONTAL_ALIGNMENT_LEFT, -1, px, 5, Palette.VINYL_EXTRUDE)
-	b.draw_string(font, p, q["sign"], HORIZONTAL_ALIGNMENT_LEFT, -1, px, c)
-	var post := Vector2(ROW.x - 20.0, ROW.y * 0.5)
+	b.draw_string(Palette.hand(), Vector2(all.position.x, all.end.y - 4.5), q["sign"], HORIZONTAL_ALIGNMENT_CENTER, all.size.x, px, Palette.INK)
+	if state == Is.DOWN:
+		PencilSet.show_on(b, PencilSet.cross_strokes(Rect2(pic.position + middle, pic.size)), GreasePencilMark.Ink.THREAT, 7)
+		return
+	PencilSet.show_on(b, [], GreasePencilMark.Ink.THREAT)
+	var tone: Color = Palette.class_accent(look.beacon_hue.get(StringName(q["cls"]), &""))
+	_sticker(b, all.position + STICKER_AT, Palette.STICKER_DIE_CUT.lerp(tone.lightened(0.25), STICKER_TONE))
+	RaidBoardGlyphs.solid(b, String(q["cls"]), all.position + STICKER_AT, STICKER * 0.68, Palette.VINYL_INK)
 	if kind != "":
-		RaidBoardGlyphs.site(b, kind, post, 9.0, c)
-	elif free:
-		for i in 6:
-			b.draw_arc(post, 10.0, TAU * i / 6.0, TAU * (i + 0.55) / 6.0, 5, c, 2.0, true)
+		var at := Vector2(all.end.x - STICKER_AT.x, all.position.y + STICKER_AT.y)
+		_sticker(b, at, look.border if state == Is.HERE else Palette.PAPER)
+		RaidBoardGlyphs.site(b, kind, at, STICKER * 0.62, Palette.VINYL_INK)
+
+
+func _sticker(b: Button, at: Vector2, tone: Color) -> void:
+	b.draw_colored_polygon(_soft(at + Vector2(0, 1.5), STICKER), Color(Palette.VINYL_EXTRUDE, 0.6))
+	b.draw_colored_polygon(_soft(at, STICKER), Palette.STICKER_DIE_CUT)
+	b.draw_colored_polygon(_soft(at, STICKER - STICKER_RIM), tone)
+
+
+## A square with round corners, `half` its side.
+static func _soft(at: Vector2, half: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 4:
+		for k in 5:
+			out.append(at + Vector2.ONE.rotated(TAU * i / 4.0) * (half - STICKER_ROUND) + Vector2.RIGHT.rotated(TAU * i / 4.0 + PI * 0.5 * k / 4.0) * STICKER_ROUND)
+	return out
+
+
+## The face of `sign`, a `cls`, into `pic`: the photo everybody has of them (PersonFace).
+static func face(ci: CanvasItem, pic: Rect2, cls: String, sign: String, light: float) -> void:
+	var at := PersonFace.photo(StringName(cls), sign)
+	if at == null:
+		return
+	var region := PortraitBust.square_region(at.region)
+	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
+	ci.draw_texture_rect_region(at.atlas, pic, region, Color(light * PRINT_LIGHT, light * PRINT_LIGHT, light * PRINT_LIGHT))

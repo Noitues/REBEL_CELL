@@ -145,6 +145,8 @@ func _show(i: int) -> void:
 ## The small words beside the large photo: traits and the raid weapon, as long as the game has them.
 func _small(o: BOperativeState) -> Array[String]:
 	var out: Array[String] = []
+	if gs.old_raid_out:
+		return out
 	for t in o.traits:
 		out.append(_trait_word(String(t)).to_upper())
 	for w in o.starters:

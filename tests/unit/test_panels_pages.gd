@@ -164,6 +164,8 @@ func test_a_press_while_the_taken_card_flies_lands_it_and_does_no_more() -> void
 	assert_eq(_layer.current, &"hq", "the page stays open")
 	assert_true(MotionSkip.opens_panel(_esc()))
 	assert_true(_layer.tabs.is_in_group(MotionSkip.PANEL_STICKERS), "a tab is no press on what plays")
+	for i in PanelTabs.IDS.size():
+		assert_true(Rect2(Vector2.ZERO, PanelLayer.LOOK.tabs_at.size).encloses(_layer.tabs.tab_rect(i)), "whole, not cut by the edge")
 
 
 func _esc() -> InputEventKey:

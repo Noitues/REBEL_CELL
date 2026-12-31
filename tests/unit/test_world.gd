@@ -138,9 +138,13 @@ func test_a_mixed_pose_is_the_same_both_ways() -> void:
 
 func test_shaders_have_every_place_to_add_to() -> void:
 	WorldShaders.missing.clear()
-	for part: String in ["mass", "soil", "road", "house"]:
+	var parts: Array[String] = ["mass", "soil", "road", "house"]
+	for key: String in RaidBoardStage.SHADERS:
+		parts.append("raid_" + key)
+	for part in parts:
 		assert_not_null(WorldShaders.of(part))
 	assert_eq(WorldShaders.missing, [] as Array[String])
+	assert_false(WorldShaders.of("raid_building").code.get_slice("void fragment() {", 1).contains("discard"), "a house of the raid is left out by its corners, never pixel by pixel")
 
 
 func test_city_view_runs_on_the_world() -> void:
@@ -358,6 +362,17 @@ func test_boards_hang_over_the_road_and_before_no_room() -> void:
 		assert_false(fronts._on_room(s), "%s hangs before a room" % s["id"])
 		assert_gte(float(s["u0"]) - last, _world.numbers.hang_gap / WorldStreetPlan.BU, "each has its own place")
 		last = s["u0"]
+
+
+func test_nobody_stands_in_the_street() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	for n in _world.street.find_children("*", "", true, false):
+		var said := (String(n.name) + (((n as GeometryInstance3D).material_override as ShaderMaterial).shader.resource_path if n is GeometryInstance3D and (n as GeometryInstance3D).material_override is ShaderMaterial else "")).to_lower()
+		for word: String in ["people", "person", "figure", "crowd", "pedestrian"]:
+			assert_false(said.contains(word), "%s: no people anywhere in art" % n.name)
+	assert_false(FileAccess.file_exists("res://shaders/world/world_people.gdshader"))
 
 
 func test_the_cars_drive_where_the_road_has_their_light() -> void:

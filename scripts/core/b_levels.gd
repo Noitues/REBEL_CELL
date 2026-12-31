@@ -61,6 +61,8 @@ func offer(op: int) -> Array:
 	s.lv = g.RK.cfg
 	s.gap1129 = g.cc.gap1129
 	s.fw_perks = g.fw_perks()
+	if g.old_raid_out:
+		s.talents_out = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).talents_out
 	s.sheet_full = g.raid.sheet_full_on()
 	var wheel := o.wheel
 	s.d = {"ops": [g.raid.op_record(o)], "rng": seed_of(g.c.seed, o.id, o.lv)}

@@ -49,7 +49,7 @@ func _h1_first() -> void:
 	await _to(_facts([2, 3]))
 
 
-## The same edges with what the port's own campaign tells them (docs/handoff/ends_port): the first way up, the second after one of us fell there, won, and lost.
+## The same edges with what the port's own campaign tells them (`EndCampaign`): the first way up, the second after one of us fell there, won, and lost.
 func _port_up() -> void:
 	await _to(_port("up"))
 

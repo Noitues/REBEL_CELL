@@ -31,6 +31,8 @@ var _fresh := false  # stickers are to be dealt once the camera is over the map
 var _chosen := -1
 var _wax: PencilSet
 var _over: Control
+var _round: Array[Dictionary] = []  # who comes and stands round our fallen HQ: {id, to, from} (city metres)
+var _close := Rect2()  # what the camera had in its picture when the HQ began to fall
 var _runners: Array[Dictionary] = []  # who comes round the corner when all has burned: {id, from: so far off its place}
 var _told_fallen: Dictionary = {}  # target -> it fell while the raid goes on, and that has been told
 var _falling: Array[int] = []
@@ -126,12 +128,18 @@ func door(target: int) -> Dictionary:
 	if not _lots.has(target):
 		return {}
 	var hq: bool = (houses[target] as RaidBoardHouse).kind == RaidBoardHouse.HQ
+	if comes_late(view._frame["result"]):
+		_pick_runners(view._frame["units"])
 	return {"at": (_lots[target] as RaidBoardLot).middle(), "wide": LOOK.door_wide_hq if hq else LOOK.door_wide, "to": LOOK.door_at}
 
 
 func enter(phase: StringName, frame: Dictionary, jump: bool) -> void:
 	if phase != KEEP:
 		_fresh = false
+	if not _round.is_empty() and not phase in [ENDING, REPORT]:  # a step back
+		_round.clear()
+		view.open_on(Vector2.INF)
+		view.stage.unhush()
 	if _over != null and not phase in [ENDING, REPORT, GAIN]:
 		_over.hide()
 	match phase:
@@ -217,7 +225,12 @@ func _begin(result: Dictionary) -> float:
 
 ## Whether all burned while they were still on their way: then nobody stands at the fire yet.
 func _too_late() -> bool:
-	return not _result.is_empty() and _result.get("late", false) and _result["clean"] and not _result.get("holds", false) and not _result["stayed"]
+	return comes_late(_result)
+
+
+## Whether all had burned before they were there, and nobody was in it.
+static func comes_late(result: Dictionary) -> bool:
+	return not result.is_empty() and result.get("late", false) and result["clean"] and not result.get("holds", false) and not result["stayed"]
 
 
 ## Those who come round the corner to watch: the first few who have come by a street of the raid.
@@ -229,7 +242,52 @@ func _pick_runners(units: Array) -> void:
 		_runners.append({"id": int(u["id"]), "from": (view.model.corners[int(u["came"])] - view.model.corners[int(u["corner"])]).limit_length(LOOK.late_from)})
 
 
+## Those who are not at our HQ when it falls: nobody stops them any more, and the nearest come and stand round it.
+func _pick_round(units: Array) -> void:
+	_round.clear()
+	var lot: RaidBoardLot = _lots[_target]
+	var along := Vector2(-lot.out.y, lot.out.x)
+	var here := int(view.model.data["targets"][_target]["corner"])
+	var free: Array = units.filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and int(u["corner"]) != here)
+	var far := func(u: Dictionary) -> float: return view.model.corners[int(u["corner"])].distance_squared_to(lot.front)
+	free.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return far.call(a) < far.call(b) if far.call(a) != far.call(b) else int(a["id"]) < int(b["id"]))
+	for i in mini(free.size(), LOOK.hq_round.size()):
+		var at: Vector2 = LOOK.hq_round[i]
+		var to := lot.front + along * at.x + lot.out * at.y
+		_round.append({"id": int(free[i]["id"]), "to": to, "from": to + along * LOOK.hq_from * (1.0 if at.x > 0.0 else -1.0)})
+
+
+func _come_round(units: Dictionary) -> void:
+	var out: Vector2 = (_lots[_target] as RaidBoardLot).out
+	for i in _round.size():
+		var q := _round[i]
+		if not units.has(q["id"]):
+			continue
+		var run := _part(LOOK.hq_comes + i * LOOK.hq_next, LOOK.hq_runs)
+		var on := 1.0 - (1.0 - run) * (1.0 - run)
+		units[q["id"]]["at"] = (q["from"] as Vector2).lerp(q["to"], on)
+		units[q["id"]]["look"] = -out if run >= 0.9 else ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized()
+
+
+## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
+func _run_up() -> Vector2:
+	var spots := view.marks.spots()
+	var sum := Vector2.ZERO
+	var n := 0
+	for r in _runners:
+		if not spots.has(r["id"]):
+			continue
+		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
+		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
+			sum += mid
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
+
+
 func stands(units: Dictionary, _delta: float) -> void:
+	if _how == How.HQ_FELL and houses.has(_target) and view.phase in [ENDING, REPORT] and hq_gone(_result):
+		_come_round(units)
+		return
 	if not houses.has(_target) or not view.phase in [DOOR, ENDING, REPORT, GAIN] or not _too_late() or view._frame["phase"] == "stay":
 		return
 	var comes := {}
@@ -240,7 +298,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 			var run := _part(LOOK.late_comes + i * LOOK.late_next, LOOK.late_runs)
 			var from: Vector2 = _runners[i]["from"]
 			units[id]["at"] = (units[id]["at"] as Vector2) + from * (1.0 - run) * (1.0 - run)
-			units[id]["look"] = -from.normalized()
+			var fire := (_lots[_target] as RaidBoardLot).middle() - (units[id]["at"] as Vector2) if run >= 1.0 and _lots.has(_target) else Vector2.ZERO
+			units[id]["look"] = fire.normalized() if fire != Vector2.ZERO else -from.normalized()  # there, they look at the fire
 	units.clear()
 	units.merge(comes)
 
@@ -258,6 +317,13 @@ func _end(frame: Dictionary, jump: bool) -> void:
 	_wax.begin()  # those of a raid before
 	_wax.end()
 	_age = INF if jump or Settings.reduce_motion else 0.0
+	if _how == How.HQ_FELL and hq_gone(_result):
+		_pick_round(frame["units"])
+		_close = view.closest()
+		var lot: RaidBoardLot = _lots[_target]
+		view.open_on(lot.front + lot.out * LOOK.hq_free)  # nothing hides who stands round it
+		if _age != INF:
+			view.stage.hush_round((_lots[_target] as RaidBoardLot).middle(), LOOK.hq_hush_far, LOOK.hq_hush)
 	_show()
 
 
@@ -282,6 +348,8 @@ func _input(event: InputEvent) -> void:
 
 
 func advance(delta: float) -> void:
+	if view.phase in [DOOR, ENDING] and comes_late(view._frame["result"]):  # they find their places on the way down
+		view.sink_before(_run_up(), LOOK.late_open)
 	_tell_fallen(delta)
 	if view.phase == ENDING and _age != INF:
 		_age += delta
@@ -406,15 +474,16 @@ func _show() -> void:
 		How.HQ_HURT:
 			house.turn(was, RaidBoardHouse.Light.COLD, house.floor_share(float(_result["share"]) / 100.0) * _part(_late + LOOK.hq_turn, LOOK.hq_takes))
 		How.HQ_FELL:
-			var dark := _part(_late + LOOK.hq_out, 0.1) >= 1.0
 			var falls := _part(_late + LOOK.hq_falls, LOOK.hq_falling)  # all that was in it leaves; its walls stay, black
-			house.set_sign(not dark)
-			if dark:
-				house.light(RaidBoardHouse.Light.OFF)
+			var since := _age - _late - LOOK.hq_out
+			house.set_sign(since < 0.0 and not (since >= -LOOK.hq_blink.x and since < LOOK.hq_blink.y - LOOK.hq_blink.x))
+			if falls > 0.0:
+				house.turn(RaidBoardHouse.Light.COLD, RaidBoardHouse.Light.OFF, house.floor_share(falls))
 			else:
 				house.turn(was, RaidBoardHouse.Light.COLD, _part(_late + LOOK.hq_turn, LOOK.hq_takes))
 			if hq_gone(_result):
 				_throw_house(house, falls)
+				view.come_closer(_close, lerpf(1.0, LOOK.hq_closer, smoothstep(0.0, LOOK.hq_out, _age)))
 		How.BURNED:
 			var burns := _part(_late + LOOK.burned_blow, LOOK.burned_takes)
 			house.blow(burns > 0.0)
@@ -444,7 +513,7 @@ func _throw_house(house: RaidBoardHouse, share: float) -> void:
 	while _thrown < LOOK.hq_rings and share >= float(_thrown) / LOOK.hq_rings:
 		var up := house.size.y * (float(_thrown) + 0.5) / LOOK.hq_rings
 		var r := house.size.x * 0.5 * view.look.metre
-		_burst(house.global_transform * Vector3(0, up, 0), r, LOOK.hq_sign if _thrown % 2 == 1 else Palette.STICKER_DIE_CUT, _thrown, r * LOOK.hq_digit, r * 3.0)
+		_burst(house.global_transform * Vector3(0, up, 0), r, Palette.STICKER_DIE_CUT, _thrown, r * LOOK.hq_digit, r * 3.0)
 		_thrown += 1
 
 

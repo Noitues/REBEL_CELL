@@ -319,3 +319,26 @@ func test_city_mode_campaign() -> void:
 	assert_false(gold.c.city_mode)
 	assert_eq(gold.c.corp, rules.corps[(2 - 1) % rules.corps.size()], "golden mode keeps the prototype's pick")
 	assert_eq(gold.c.city_seed, 0)
+
+
+## A campaign's rules stand on the city's data: read back from disk (`BCityStore`) it is what was built, and the source gives it out without building.
+func test_the_city_kept_on_disk_is_the_one_built() -> void:
+	var store := BCityStore.new("user://test_city_kept")
+	for seed in SEEDS:
+		var cs := RngStreams.city_seed_for(seed)
+		var built := BCitySource.city(cs)
+		var key := BCitySource.key_of(cs)
+		assert_true(store.write(key, built))
+		var back := store.read(key)
+		assert_eq(back.keys(), built.keys())
+		for k: String in built:
+			assert_true(typeof(back[k]) == typeof(built[k]) and var_to_bytes(back[k]) == var_to_bytes(built[k]) and back[k] == built[k], "%s of seed %d" % [k, seed])
+			if built[k] is Array:
+				assert_true((back[k] as Array).is_same_typed(built[k]), k)
+		BCitySource._cache.erase(key)
+		BCitySource.store = store
+		assert_true(BCitySource.is_at_hand(cs))
+		BCitySource.store = null
+		assert_eq(var_to_bytes(BCitySource.city(cs)), var_to_bytes(built))
+		BCitySource._cache[key] = built
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(store.path_of(key)))

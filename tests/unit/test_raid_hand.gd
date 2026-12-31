@@ -294,3 +294,34 @@ func test_whoever_did_it_answers_before_the_piece_moves() -> void:
 	view.show_frame(10)
 	assert_eq(view.marks.frame(), view.model.frames[10])
 	assert_true(_part(view, "RaidBoardPosting")._flashes.has("FLINT"), "lit, though nothing moves")
+
+
+## Whom KILL SWITCH ends stands large over the map before the ash strikes it, whole on the board, and is gone afterwards; the camera does not move.
+func test_kill_switch_shows_whom_it_ends_large_over_the_map() -> void:
+	for how: String in ["plays", "press", "reduce"]:
+		Settings.reduce_motion = how == "reduce"
+		var view := _view("card_kill", 2)
+		var ash: RaidBoardAsh = _part(view, "RaidBoardAsh")
+		view.show_frame(3)
+		if how == "reduce":
+			assert_null(ash._looms)
+			Settings.reduce_motion = false
+			continue
+		assert_not_null(ash._looms)
+		assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(ash._looms.position, ash._looms.size)), "all of it is on the board")
+		while ash._hit < -0.05:
+			view._process(0.05)
+		assert_almost_eq(ash._looms.scale.x, 1.0, 0.1, "it stands there before it is struck")
+		assert_false(ash._looms._broken)
+		assert_eq(view.stage.near(), 0.0)
+		if how == "press":
+			ash.pressed()
+			assert_null(ash._looms)
+			continue
+		while ash._hit < ash._n(&"KILL_DARK") + 0.1:
+			view._process(0.05)
+		assert_true(ash._looms._broken)
+		assert_eq(view.stage.near(), 0.0)
+		for i in 30:
+			view._process(0.1)
+		assert_null(ash._looms)

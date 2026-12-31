@@ -85,19 +85,19 @@ lists = Dictionary[StringName, Array]({
 ],
 &"TURN_END": [
 {"on": "called", "after": 0.45, "do": "part", "what": "ring"},
-{"on": "called", "after": 1.0, "do": "part", "what": "order"},
-{"on": "called", "after": 1.15, "do": "part", "what": "bar"},
-{"on": "called", "after": 1.3, "do": "part", "what": "next"},
-{"on": "called", "after": 1.6, "do": "part", "what": "hand"},
-{"on": "called", "after": 1.8, "do": "part", "what": "go"},
-{"on": "called", "after": 2.0, "do": "out"}
+{"on": "called", "after": 0.75, "do": "part", "what": "order"},
+{"on": "called", "after": 0.85, "do": "part", "what": "bar"},
+{"on": "called", "after": 0.95, "do": "part", "what": "next"},
+{"on": "called", "after": 1.1, "do": "part", "what": "hand"},
+{"on": "called", "after": 1.25, "do": "part", "what": "go"},
+{"on": "called", "after": 1.4, "do": "out"}
 ],
 &"TURN_END_LAST": [
 {"on": "called", "after": 0.45, "do": "part", "what": "ring"},
-{"on": "called", "after": 0.85, "do": "part", "what": "order"},
-{"on": "called", "after": 1.0, "do": "part", "what": "hand"},
-{"on": "called", "after": 1.2, "do": "part", "what": "go"},
-{"on": "called", "after": 1.4, "do": "out"}
+{"on": "called", "after": 0.7, "do": "part", "what": "order"},
+{"on": "called", "after": 0.8, "do": "part", "what": "hand"},
+{"on": "called", "after": 0.95, "do": "part", "what": "go"},
+{"on": "called", "after": 1.1, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({

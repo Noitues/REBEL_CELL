@@ -67,9 +67,6 @@
  {"id": "sc7a", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_sc7a_capture.tscn", "--", "--out={RAW}", "--tag=co1", "--seed=7"],
   "shots": [{"glob": "*.png", "area": "combat", "screen": "fight_a4"}]},
- {"id": "sc2", "project": "{ROOT}", "timeout": 600,
-  "args": ["res://tools/b_capture/b_sc2_capture.tscn", "--", "--out={RAW}"],
-  "shots": [{"glob": "a_review.png", "area": "raid_brief", "screen": "raid_brief", "state": "review (CREDITS TO BRING not audited)"}, {"glob": "*.png", "area": "raid_execute", "screen": "raid_moments"}]},
  {"id": "sc4d", "project": "{ROOT}", "timeout": 900,
   "args": ["res://tools/b_capture/sc4d_map_capture.tscn", "--", "--out={RAW}", "--seed=7"],
   "shots": [
@@ -83,24 +80,5 @@
   "args": ["--resolution", "1920x1080", "--fixed-fps", "30", "res://tools/b_capture/netrun_b4_capture.tscn", "--",
            "--out={RAW}", "--seed=7", "--load=D:/rc_tmp/critic/cohesion/inputs/n3d_s7_mid_run_save.txt", "--tag=co1_s7"],
   "ignore": ["layer_*", "*_thumb*"],
-  "shots": [{"glob": "co1_s7_*.png", "area": "netrun_street", "screen": "netrun_street_3d"}]},
- {"id": "raid_glow", "project": "D:/rc_art/raid_noir", "timeout": 600, "variant": "marks glow",
-  "args": ["--resolution", "1920x1080", "--fixed-fps", "30", "res://tools/raid/holo_parity_capture.tscn", "--",
-           "--out={RAW}", "--marks=glow"],
-  "ignore": ["ping/*", "sbs_*", "diff_*", "ping_mid.png", "*_bare*", "*_plate.png"],
-  "shots": [
-   {"glob": "plan_rest.png", "area": "raid_plan", "screen": "raid_plan", "state": "rest"},
-   {"glob": "plan_place.png", "area": "raid_plan", "screen": "raid_place", "state": "mine_held"},
-   {"glob": "transition_mid.png", "area": "raid_plan", "screen": "raid_plan", "state": "transition_mid"}
-  ]},
- {"id": "raid_pencil", "project": "D:/rc_art/raid_noir", "timeout": 600, "variant": "marks pencil",
-  "args": ["--resolution", "1920x1080", "--fixed-fps", "30", "res://tools/raid/holo_parity_capture.tscn", "--",
-           "--out={RAW}", "--marks=pencil"],
-  "ignore": ["ping/*", "sbs_*", "diff_*", "ping_mid.png", "*_bare*", "*_plate.png"],
-  "shots": [
-   {"glob": "plan_rest.png", "area": "raid_plan", "screen": "raid_plan", "state": "rest"},
-   {"glob": "plan_place.png", "area": "raid_plan", "screen": "raid_place", "state": "mine_held"},
-   {"glob": "transition_mid.png", "area": "raid_plan", "screen": "raid_plan", "state": "transition_mid"}
-  ]},
- {"id": "raid_board", "project": "{ROOT}", "timeout": 900, "args": ["res://tools/cohesion/raid_board_capture.tscn", "--", "--out={RAW}"], "shots": [{"glob": "a_plan.png", "area": "raid_plan", "screen": "raid_board", "state": "plan_rest"}, {"glob": "b_place_held.png", "area": "raid_plan", "screen": "raid_board", "state": "piece_held"}, {"glob": "c_placed.png", "area": "raid_plan", "screen": "raid_board", "state": "placed"}, {"glob": "d_execute.png", "area": "raid_execute", "screen": "raid_board", "state": "playback"}, {"glob": "e_after.png", "area": "raid_execute", "screen": "raid_board", "state": "after"}]}
+  "shots": [{"glob": "co1_s7_*.png", "area": "netrun_street", "screen": "netrun_street_3d"}]}
 ]

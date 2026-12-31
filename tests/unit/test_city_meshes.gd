@@ -111,6 +111,18 @@ func test_the_thread_builds_what_a_direct_call_builds() -> void:
 	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
 
 
+func test_the_masses_in_tiles_are_the_masses_in_one() -> void:
+	var far := _holder.borrow_far()
+	assert_gt(far.masses.size(), 20)
+	var one := _verts(CityViewMesher.new(_look.metre).masses(far.city, far.blocks))
+	var tiled := _verts(far.mass)
+	one.sort()
+	tiled.sort()
+	assert_true(one == tiled, "nothing lost, nothing twice")
+	for t in far.masses:
+		assert_lt(maxf(t.get_aabb().size.x, t.get_aabb().size.z), 2.0 * CityViewMesher.TILE * _look.metre)
+
+
 func test_a_great_block_is_one_pyramid() -> void:
 	var city := _holder.borrow_far().city
 	var g := CityGreatBlock.all(city)[1]
@@ -149,7 +161,19 @@ func test_a_spot_and_letting_go() -> void:
 	assert_gt(_verts(spot.whole()).size(), 1000)
 	var mesher := CityNear.new()._houses(_bare(holder.borrow_far().city), _look, holder.borrow_far(), spot.quarter)
 	assert_gt(spot.tiles.size(), 1)
-	assert_true(_corners(spot.tiles) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	assert_true(_corners(spot.tiles + spot.fittings) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	for two: Array in [[spot.tiles, false], [spot.fittings, true]]:
+		var wrong := 0
+		for mesh: ArrayMesh in two[0]:
+			for uv2: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+				wrong += int((uv2.y > 3.5 and uv2.y < 8.5) != two[1])
+		assert_eq(wrong, 0, "what the shader throws away from above is in the fittings, and nothing else is")
+	var place := spot.stand("Houses", null)
+	CityNear.fit(place, 0.0)
+	assert_false((place.get_node("Fittings") as Node3D).visible)
+	CityNear.fit(place, 0.1)
+	assert_true((place.get_node("Fittings") as Node3D).visible)
+	place.free()
 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
 	holder.drop_spot(SITE + Vector2(900, 0))
 	var kept: WeakRef = weakref(spot)
@@ -165,3 +189,50 @@ func test_the_signal_comes_by_itself() -> void:
 	await wait_for_signal(holder.far_ready, 20.0)
 	assert_true(holder.is_far_ready())
 	holder.close()
+
+
+## The lights of near quarter `near` that stand in the wet, one for each four points: [what it is, city point, the way it looks, half its width, its number].
+func _mirrored(near: CityNear) -> Array[Array]:
+	var a := near.mirrors.surface_get_arrays(0)
+	var out: Array[Array] = []
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for v in range(0, verts.size(), 4):
+		var way: Vector3 = a[Mesh.ARRAY_NORMAL][v]
+		out.append([float(a[Mesh.ARRAY_CUSTOM0][v * 4]), Vector2(verts[v].x, verts[v].z) / _look.metre, Vector2(way.x, way.z), float(a[Mesh.ARRAY_CUSTOM0][v * 4 + 1]), a[Mesh.ARRAY_TEX_UV2][v]])
+	return out
+
+
+## Nothing lies in the wet streets that has no lamp, shop or sign over it.
+func test_only_what_is_there_stands_in_the_wet() -> void:
+	var near := _holder.borrow_near("works")
+	var lights := _mirrored(near)
+	assert_eq(lights.filter(func(l: Array) -> bool: return l[0] == RaidBoardMirrors.LAMP).size(), near.lamps.size(), "every lamp that was put up, once")
+	var shops := lights.filter(func(l: Array) -> bool: return l[0] == RaidBoardMirrors.SHOP)
+	assert_gt(shops.size(), 20)
+	assert_gt(lights.filter(func(l: Array) -> bool: return l[0] == RaidBoardMirrors.SIGN).size(), 3)
+	var walls := {}  # its house's number -> its walls: [from, to, metres along the house, the way it looks]
+	var whole := near.whole()
+	for s in whole.get_surface_count():
+		var a := whole.surface_get_arrays(s)
+		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		for v in verts.size() - 1:
+			if uv2[v].y == 0.0 and uv2[v + 1].y == RaidBoardMesher.WALL and uv2[v].x == uv2[v + 1].x and verts[v].y == 0.0 and verts[v + 1].y == 0.0:
+				var way: Vector3 = a[Mesh.ARRAY_NORMAL][v]
+				if not walls.has(uv2[v].x):
+					walls[uv2[v].x] = []
+				(walls[uv2[v].x] as Array).append([Vector2(verts[v].x, verts[v].z) / _look.metre, Vector2(verts[v + 1].x, verts[v + 1].z) / _look.metre, float((a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[v].x), Vector2(way.x, way.z)])
+	var lost := 0
+	for l in shops:
+		var number: Vector2 = l[4]
+		var found := false
+		for w: Array in walls.get(number.x, []):
+			var on := Geometry2D.get_closest_point_to_segment(l[1], w[0], w[1])
+			var along: float = w[2] + on.distance_to(w[0])
+			found = found or (on.distance_to(l[1]) < 0.1 and (w[3] as Vector2).dot(l[2]) > 0.99 and floorf(along / RaidBoardMirrors.BAY) == number.y)
+		lost += int(not found)
+	assert_eq(lost, 0, "each is on a wall of its own house, in the bay whose number it has: the building's shader gives both one colour")
+
+
+func test_where_no_raid_is_no_street_is_wet() -> void:
+	assert_null(CityNear.of_spot(SITE, 60.0, _look, _holder.borrow_far()).mirrors)

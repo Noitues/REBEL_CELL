@@ -559,7 +559,8 @@ func test_shut_streets_are_dark_on_the_map() -> void:
 	assert_eq(view.model.course(shut[0]), way)
 
 
-## The nearest to the site breathes: nobody who still walks to it has a shorter way, and who walks the wrong way does not count.
+## Who is at the site first breathes: the one whose way is drawn, which is the rules' word. With no way drawn it is the one nobody has a shorter way than. Who
+## walks the wrong way never counts.
 func test_the_nearest_to_the_site_is_marked() -> void:
 	var view := _view("late", 47)
 	for i in [47, 58, 64, 66]:
@@ -567,11 +568,16 @@ func test_the_nearest_to_the_site_is_marked() -> void:
 		var f: Dictionary = view.marks.frame()
 		var front := RaidBoardFront.even(view.model, int(view.model.data["targets"][0]["corner"]), 1.0, RaidBoardShutWays.of(f))
 		var far := {}
+		var stands := {}
 		for u: Dictionary in f["units"]:
+			stands[int(u["id"])] = int(u["corner"])
 			if not u["out"] and int(u["corner"]) >= 0 and int(u["back"]) <= 0:
 				far[int(u["id"])] = front.far_to(int(u["corner"]))
 		assert_true(far.has(view.marks.first), "frame %d" % i)
-		assert_eq(far[view.marks.first], far.values().min(), "frame %d" % i)
+		assert_eq(int(stands[view.marks.first]), int(f["routes"][0][0]), "frame %d: at the head of the way" % i)
+		var bare := f.duplicate()
+		bare["routes"] = []
+		assert_eq(far[view.marks._nearest(bare)], far.values().min(), "frame %d" % i)
 
 
 ## Fire on the map is one band along its streets; laying it leaves the city's streets as they are.

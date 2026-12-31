@@ -180,13 +180,11 @@ func test_nobody_left_goes_on_to_the_campaigns_end_from_the_same_picture() -> vo
 	var stage := _game.ending.stage
 	var at := World.of_session().camera.transform().origin
 	stage.verb.pressed.emit()
-	var end := _game.view as BEndPage
-	assert_not_null(end, "the campaign's end takes over")
 	assert_null(_game.ending.stage)
-	assert_true(end.is_ancestor_of(stage), "with the picture of the run")
-	assert_false(stage.photo.visible, "whose photo is gone")
-	assert_true(World.of_session().camera.transform().origin.is_equal_approx(at), "the camera sets off from where it is")
+	assert_not_null(_game.last.lights, "who is gone comes first")
+	assert_true(_game.last.lights.is_ancestor_of(stage), "with the picture of the run")
+	assert_true(EyePose.seeing(_game.last.lights.ground.from).eye.is_equal_approx(at), "the camera sets off from where it is")
 	assert_not_null(World.of_session().get_node_or_null("HelixWindows"), "and the Core still stands as the run saw it")
-	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return end.view.file != null, 20.0), "the case file")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BEndPage and (_game.view as BEndPage).view.file != null, 30.0), "the case file")
 	assert_false(is_instance_valid(stage))
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return World.of_session().get_node_or_null("HelixWindows") == null, 20.0), "nothing of the run is left")

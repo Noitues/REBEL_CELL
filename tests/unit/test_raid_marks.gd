@@ -31,8 +31,6 @@ func test_every_word_is_at_least_the_looks_cap() -> void:
 		assert_gte(look.cap_1080(float(look.get(f))), look.min_cap_1080, "%s is at least 16 px cap at 1080 p" % f)
 	for f in ["map_pencil_px", "salvage_px"]:
 		assert_gte(look.cap_1080(float(look.get(f)), true), look.min_cap_1080, "%s (pencil) too" % f)
-	for s in RaidCrewStates.ALL:
-		assert_true(look.crew_state_fills.has(s) and look.crew_state_inks.has(s), "state %s has its chip colours" % s)
 
 
 # ---------------------------------------------------------------- stops and legs
@@ -76,7 +74,7 @@ func test_a_lost_raid_marks_the_corps_sites_taken() -> void:
 # ---------------------------------------------------------------- on screen
 
 func _cam() -> CityIsoCamera:
-	var cam := CityIsoCamera.for_view(_cfg, BRaidStage.VIEW, Vector2(640, 480))
+	var cam := CityIsoCamera.for_view(_cfg, "raid", Vector2(640, 480))
 	cam.target = CityIsoCamera.lot_to_world(_cfg, Vector2(100, 100))
 	return cam
 
@@ -185,79 +183,3 @@ func test_the_stamp_lands_and_motion_skip_lands_it_at_once() -> void:
 
 
 # ---------------------------------------------------------------- crew states
-
-func test_crew_state_per_roster_entry() -> void:
-	var fell: Array = ["D4"]
-	assert_eq(RaidCrewStates.of_entry({"kind": "site", "site": "A3"}, fell), RaidCrewStates.HERE)
-	assert_eq(RaidCrewStates.of_entry({"kind": "support", "site": "A3", "from": "A2"}, fell), RaidCrewStates.HELPS)
-	assert_eq(RaidCrewStates.of_entry({"kind": "hq"}, fell), RaidCrewStates.DEFENDS)
-	assert_eq(RaidCrewStates.of_entry({"kind": "out", "at": "HQ"}, fell), RaidCrewStates.AT_HQ)
-	assert_eq(RaidCrewStates.of_entry({"kind": "out", "at": "D4"}, fell), RaidCrewStates.FELL_BACK, "stationed at a stop the raid took")
-	assert_eq(RaidCrewStates.of_entry({"kind": "out", "at": "B2"}, fell), RaidCrewStates.OFF)
-	assert_eq(RaidCrewStates.of_entry({"kind": "away"}, fell), RaidCrewStates.OFF)
-	assert_eq(RaidCrewStates.of_entry({}, fell), RaidCrewStates.OFF, "not in the roster")
-
-
-func test_crew_states_during_a_raid() -> void:
-	var where: Dictionary = {"1": {"kind": "site"}, "2": {"kind": "support"}, "3": {"kind": "out", "at": "HQ"}, "4": {"kind": "out", "at": "C1"}}
-	var got: Dictionary = RaidCrewStates.during([1, 2, 3, 4], where, [])
-	assert_eq(got, {1: RaidCrewStates.HERE, 2: RaidCrewStates.HELPS, 3: RaidCrewStates.AT_HQ, 4: RaidCrewStates.OFF}, "raid_a's HERE / HELPS / AT HQ / OFF")
-	got = RaidCrewStates.during([1, 2, 3, 4], where, ["C1"])
-	assert_eq(got[4], RaidCrewStates.FELL_BACK, "stationed at a site in rctx.fell: FELL BACK, derived in the view")
-
-
-func test_crew_states_on_the_result() -> void:
-	var crew: Array = [{"id": 1, "cs": "Ursa", "station": "C1"}, {"id": 2, "cs": "Mako", "station": "A2"}, {"id": 3, "cs": "Ozzy", "station": "HQ"},
-		{"id": 4, "cs": "Nyx", "station": "HQ"}]
-	var lost: Dictionary = {"grade": "overrun", "fell": ["A3", "C1"], "stops": [{"kind": "site"}, {"kind": "site"}, {"kind": "hq"}],
-		"crewStats": [{"k": "Ozzy", "up": 1}, {"k": "Nyx", "up": 1}]}
-	var fell: Array = ["A3", "C1"]
-	assert_eq(RaidCrewStates.after(lost, crew, "", {}, fell), {1: RaidCrewStates.FELL_BACK, 2: RaidCrewStates.OFF, 3: RaidCrewStates.DEFENDS,
-		4: RaidCrewStates.DEFENDS}, "raid_f lost: the HQ crew DEFENDS, the fallen site's defender FELL BACK, the rest OFF")
-	assert_eq(RaidCrewStates.after(lost, crew, "Mako", {}, fell)[2], RaidCrewStates.OFF, "the operative away is OFF")
-	crew[0]["station"] = "HQ"
-	assert_eq(RaidCrewStates.after(lost, crew, "", {}, fell)[1], RaidCrewStates.AT_HQ,
-		"once its station is home (stnAfterRaid) and it did not fight the last stop: AT HQ (no inference)")
-	var held: Dictionary = {"grade": BCampaignRaid.GRADE_HELD, "fell": [], "stops": [{"kind": "site"}], "crewStats": [{"k": "Mako"}, {"k": "Ozzy"}]}
-	var where: Dictionary = {"1": {"kind": "out", "at": "HQ"}, "2": {"kind": "site"}, "3": {"kind": "support"}, "4": {"kind": "out", "at": "B1"}}
-	crew[3]["station"] = "B1"
-	assert_eq(RaidCrewStates.after(held, crew, "", where, []), {1: RaidCrewStates.AT_HQ, 2: RaidCrewStates.HERE, 3: RaidCrewStates.HELPS, 4: RaidCrewStates.OFF},
-		"raid_f held: who fought HERE / HELPS, the rest AT HQ / OFF")
-
-
-func test_level_up_and_salvage_from_the_record() -> void:
-	var a: Dictionary = {"crewStats": [{"k": "Mako", "cls": "GUNNER", "kills": 4, "lv": 3, "up": 1}, {"k": "Nyx", "cls": "FIXER", "kills": 0, "lv": 2, "up": 0}]}
-	assert_eq(RaidCrewStates.levels_up(a, "Mako"), 1, "LEVEL UP: crewStats up > 0")
-	assert_eq(RaidCrewStates.levels_up(a, "Nyx"), 0, "no level gained: no chip")
-	assert_eq(RaidCrewStates.levels_up(a, "Ursa"), 0, "did not fight: no chip")
-	var op := BOperativeState.new()
-	op.cs = "Mako"
-	op.keep = [{"k": "RAIL", "st": 2}]
-	var op2 := BOperativeState.new()
-	op2.cs = "Nyx"
-	assert_eq(RaidCrewStates.salvage(a, [op, op2]), [{"cs": "Mako", "k": "RAIL", "st": 2}] as Array[Dictionary], "the kept weapons")
-	assert_eq(RaidCrewStates.salvage({}, [op]).size(), 0, "no record: no salvage")
-
-
-func test_the_crew_look_draws_states_and_answers_crew_rect() -> void:
-	var cl := RaidCrewLook.new()
-	add_child_autofree(cl)
-	var roster: Array[Dictionary] = []
-	for i in 4:
-		roster.append({"id": i + 1, "cs": "OP%d" % i, "cls": "", "lv": 1, "state": RaidLookMarks.BENCH, "cell": -1, "site": "",
-			"weapons": [] as Array[Dictionary]})
-	cl.show_roster(roster)
-	var h0: float = cl.custom_minimum_size.y
-	var r0: Rect2 = cl.sticker_rect(cl.index_of(3))
-	cl.show_states({1: RaidCrewStates.HERE, 2: RaidCrewStates.HELPS, 3: RaidCrewStates.FELL_BACK, 4: RaidCrewStates.OFF}, {1: 1})
-	assert_eq(cl.state_word(0), tr("HERE"))
-	assert_eq(cl.state_word(2), tr("FELL BACK"))
-	assert_true(cl.is_grey(2) and cl.is_grey(3), "FELL BACK and OFF are grey vinyl")
-	assert_false(cl.is_grey(0) or cl.is_grey(1))
-	assert_gt(cl.state_chip_size(0).x, 0.0)
-	assert_almost_eq(cl.sticker_rect(cl.index_of(3)).position.y - r0.position.y, cl.look.result_band_px * 2.0, EPS,
-		"LEVEL UP takes a band over each row (the second row moves down by two)")
-	assert_almost_eq(cl.custom_minimum_size.y - h0, cl.look.result_band_px * 2.0, EPS, "and the roster grows by them")
-	assert_eq(cl.index_of(99), -1)
-	for i in roster.size():
-		assert_true(Rect2(Vector2.ZERO, cl.custom_minimum_size).encloses(cl.sticker_rect(i)), "sticker %d inside the roster" % i)

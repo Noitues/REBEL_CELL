@@ -21,7 +21,8 @@ const FELL := "fell"
 const HELD := "held"
 const TAKEN := "taken"
 const CALLED_OFF := "called_off"
-## The moment shown (BRaidView.STEP_*).
+## The moment shown.
+const STEP_BRIEF := "brief"
 const STEP_AFTER := "after"
 ## Critic r2 raid (designer's B5 hybrid, B3's map marks): a route leg's style. APPROACH = a leg the corp still has to
 ## travel (white dots with an arrowhead); PASSED = a leg the raid already travelled (out of a fallen or taken stop: dim

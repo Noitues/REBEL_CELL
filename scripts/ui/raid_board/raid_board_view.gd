@@ -85,6 +85,7 @@ var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
 var _open_on := Vector2.INF
+var _open_wide := 0.0  # how far round it; 0: as the look says
 var _peopled := false  # someone is, or was, in the picture of this event
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _combo_open := false  # the camera stays for the second half of a combo
@@ -148,7 +149,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
 	marks.raid_over.connect(_over)
 
@@ -259,6 +260,18 @@ func closest() -> Rect2:
 	return _close
 
 
+## What stands between the camera and `at` (city metres) sinks to its foot while the camera is close; INF: nothing does.
+func open_on(at: Vector2) -> void:
+	_open_on = at
+
+
+## The camera, close already, comes closer: `share` of the picture `area` (metres) is left.
+func come_closer(area: Rect2, share: float) -> void:
+	_close = Rect2(area.get_center() - area.size * share * 0.5, area.size * share)
+	_was = _close
+	stage.push(_close, _in)
+
+
 ## Whether the board is just being left.
 func leaving() -> bool:
 	return _leaving >= 0.0 and _leaving < INF
@@ -296,7 +309,7 @@ func _go_from_board(delta: float) -> void:
 		var from: Vector2 = _homes[c]
 		var to := Vector2(size.x + EDGE, from.y)
 		if c == crew:
-			to = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, from.y)
+			to = Vector2(-crew.covers().x - EDGE * 2.0, from.y)
 		elif c in [_paper, fuse]:
 			to = Vector2(from.x, -c.size.y - EDGE * 2.0)
 		c.position = from.lerp(to, out)
@@ -409,6 +422,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		var n := int(q["trap"])
 		var box := RaidBoardMarks.fresh_box(before, _frame)
 		var jam := RaidBoardEvent.is_jam(_frame, n)
+		_open_wide = 0.0
 		_open_on = model.corners[n] if jam else (q["place"] if box >= 0 and n < 0 else Vector2.INF)  # a highway over it is cut away
 		event.took(q, _frame)
 		_begin(q, event.room(q, _frame))
@@ -423,7 +437,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		event.took(q, _frame)
 		marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not jump:
-		if at_event() and _combo_open and not _frame["did"] in ["step", "trap_sprung"]:  # it waited for the second trap, and the player does something else
+		if at_event() and _combo_open and (not _frame["did"] in ["step", "trap_sprung"] or _frame["phase"] == "plan"):  # it waited for the second trap, and the player does something else, or a round begins
 			_leave(look.zoom_seconds)
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
@@ -580,6 +594,8 @@ func _area_of(q: Dictionary) -> Rect2:
 func _stand_of(q: Dictionary) -> Vector2:
 	var stand: Vector2 = q.get("stand", Vector2.ZERO)
 	for p in _parts:
+		if q.has("behind") and p.behind() != INF:
+			return Vector2(p.behind(), stand.y)
 		if stand.x != 0.0 and p.turns() != 0:
 			return Vector2(stand.x * p.turns(), stand.y)
 	return stand
@@ -814,6 +830,12 @@ func drag(by: Vector2) -> void:
 	stage.push(_close, 1.0)
 
 
+## Down in the street the houses before city point `at` sink, `wide` metres round it; INF: none.
+func sink_before(at: Vector2, wide: float) -> void:
+	_open_on = at
+	_open_wide = wide
+
+
 ## Where a raid ends: the camera goes to the site, with room beside it for what is asked and for the report.
 func _go_to_the_door(jump: bool) -> void:
 	if _door:
@@ -826,6 +848,7 @@ func _go_to_the_door(jump: bool) -> void:
 	var where := {}
 	for p in _parts:
 		where.merge(p.door(target))
+	sink_before(Vector2.INF, 0.0)
 	if not where.is_empty():
 		_go_close(stage.area_with(where["at"], where["wide"], where["to"]))
 	else:
@@ -924,7 +947,7 @@ func _process(delta: float) -> void:
 			p.arrived(phase)
 	for p in _parts:
 		p.advance(delta)
-	stage.open_up(_open_on, look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
+	stage.open_up(_open_on, _open_wide if _open_wide > 0.0 else look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
 	_light_panels(delta)
 	_make_way(delta)
 	_dim_go(delta)
@@ -989,7 +1012,7 @@ func is_down() -> bool:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var gone := is_down() and not _door  # at the door it is NEXT, and it comes when all is told
+	var gone := is_down() and not _door and not _combo_open  # at the door it is NEXT, and it comes when all is told; over a combo that is set up there is a choice
 	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if gone else Control.MOUSE_FILTER_STOP
 	if gone:
 		_rests = 0.0
@@ -1005,7 +1028,7 @@ func _dim_go(delta: float) -> void:
 			go.slap()
 	_go_dim = dim
 	if dim:
-		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door else look.go_rest, delta / look.go_fade)  # none down in the street
+		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door and not _combo_open else look.go_rest, delta / look.go_fade)  # none down in the street
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
@@ -1034,7 +1057,7 @@ func _make_way(delta: float) -> void:
 			_homes[c] = c.position
 		var by := Vector2(size.x - _hand_x() + EDGE, 0)
 		if c == crew:
-			by = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, 0)
+			by = Vector2(-crew.covers().x - EDGE * 2.0, 0)
 		elif c == _extra:
 			by.x = size.x - (_homes[c] as Vector2).x + EDGE
 		elif c == _paper:
@@ -1095,6 +1118,12 @@ func land() -> void:
 		_lay_down(false)
 
 
+## Roadblocks there are to place. While they walk the MARKET throws one that is not in the stock: a card that is lit never says 0.
+func _roadblocks() -> int:
+	var n := int(_frame["stock"]["roadblocks"])
+	return maxi(n, 1) if _frame["phase"] == "run" and not _frame["used_up"]["roadblock"] else n
+
+
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
@@ -1104,7 +1133,7 @@ func _lay_down(jump: bool) -> void:
 	for kind: String in cards:
 		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
-		card.set_count(int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
+		card.set_count(_roadblocks() if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0)), jump)
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
@@ -1233,7 +1262,7 @@ func _build_hud() -> void:
 		_explain(crew.rows[q["sign"]], String(cls.get("name", "")), String(cls.get("says", "")))
 	crew.picked.connect(func(sign: String) -> void: _hold(RaidBoardHands.POST, -1, "" if marks.hands.person == sign else sign))
 	crew.size = Vector2.ZERO
-	crew.position = Vector2(EDGE, size.y - EDGE - (RaidBoardCrew.ROW.y + 2.0) * crew.rows.size())
+	crew.position = Vector2(EDGE, size.y - EDGE - crew.covers().y)
 	_hud.add_child(crew)
 	go = null
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(hand.position, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
@@ -1297,7 +1326,11 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.drop()
 	else:
 		tip.clear = Rect2(fuse.position, fuse.size)
-		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
+		var at := Rect2(on.global_position - global_position, on.size)
+		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
+			at.position.x = crew.position.x
+			at.size.x = crew.covers().x
+		tip.tell(at, tr(title), tr(words))
 
 
 ## With nothing in hand: whoever stands under the pointer, or the site a person could go to.

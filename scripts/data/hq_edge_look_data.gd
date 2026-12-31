@@ -4,7 +4,7 @@ extends Resource
 ## sequence's first frame; sizes are px on the 1280x720 screen.
 
 ## The pairs that are a place or a size, not a time.
-const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at"]
+const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "ours_at", "folder_at", "buttons_at", "button_px", "car", "car_speed"]
 
 @export_group("H1: to their HQ, the first time")
 @export var line_types := Vector2(0.0, 0.5)
@@ -89,7 +89,7 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 ## The papers leave the Core from the first second on, for so long; one falls so long at the least.
 @export var snow_from: float = 0.05
 @export var snow_leaves: float = 1.3
-## Every seventh leaves up to so late: at rest a few still come down.
+## Every seventh leaves up to so late, and then again and again: at rest a few always come down.
 @export var snow_tail: float = 7.0
 @export var snow_falls: float = 1.15
 @export var sheet_lands := Vector2(1.5, 2.1)
@@ -102,6 +102,11 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var lost_buttons := Vector2(2.2, 2.4)
 ## So long a flat line of dust runs from under the folder.
 @export var dust_seconds: float = 0.3
+## The cars over the roofs come on, and stay.
+@export var cars_come := Vector2(0.6, 2.0)
+## So many degrees the wind turns a note on the folder, and a loose sheet.
+@export var stir_note: float = 1.6
+@export var stir_sheet: float = 0.5
 
 @export_group("Sizes")
 ## How dark the photo of somebody we lost is (0 to 1).
@@ -148,10 +153,27 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var story_high: float = 250.0
 ## How dark the city goes under the sheets.
 @export var under_sheets: float = 0.2
-@export var case_closed_at := Vector2(880, 432)
+## The stamp on their report: how large its letters are, how it leans (degrees). It lies where the sheet is empty.
+@export var stamp_px: float = 34.0
+@export var stamp_lean: float = 10.0
+## Our word on the city, under the Core and between their papers: its middle and the size of its letters.
+@export var ours_at := Vector2(500, 432)
+@export var ours_px: float = 60.0
 @export var folder_at := Vector2(58, 34)
 @export var folder_wide: float = 1130.0
-@export var buttons_at := Vector2(1244, 694)
+@export var buttons_at := Vector2(1090, 698)
+## The two verbs under every file: the smaller and the larger one's letters (px), and the room between them.
+@export var button_px := Vector2(30, 40)
+@export var button_gap: float = 28.0
+@export_group("The cars over the roofs")
+@export var lanes: int = 22
+@export var lane_cars: int = 26
+## A lost city has fewer.
+@export var lost_cars: float = 0.4
+## Metres: a car's streak, long and thick; metres a second.
+@export var car := Vector2(34, 4)
+@export var car_speed := Vector2(45, 95)
+@export var car_light: float = 1.3
 
 
 ## When the cover lies open and their stamp comes down (seconds).

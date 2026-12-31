@@ -11,6 +11,8 @@ signal street_ready(site: int)
 
 ## Under every screen of the game.
 const LAYER := -100
+## The picture is the map while it is wider than this (metres), and no more of it is when it is narrower than that.
+const MAP_ENDS := Vector2(4200, 2200)
 const SKY := preload("res://shaders/world/world_sky.gdshader")
 const INK := preload("res://shaders/world/world_ink.gdshader")
 ## Metres the light front runs until every house it means has changed.
@@ -24,6 +26,13 @@ const EVERYTHING := (1 << 20) - 1
 const HOME_RIM := 400.0
 ## Metres the line of light runs along the street until it has climbed the highest front of the run.
 const RUN_LIGHT := 1800.0
+## Metres it climbs for one along the street: house after house lights up whole, no strip of them.
+const STEEP := 12.0
+## How far the street's haze lets see (world units): from the street, and from over the roofs, between these heights of the eye (metres).
+const SEES := Vector2(24.0, 130.0)
+const CLEARS := Vector2(38.0, 110.0)
+## Between these shares of the way (`fronts`) the light climbs the street's fronts: late and quickly, or they stand there half made.
+const CLIMBS := Vector2(0.14, 0.62)
 ## `set_street_power`: as ever.
 const POWER_ALL := 1000000.0
 
@@ -41,6 +50,8 @@ var _pose: WorldPose
 var _open := false
 ## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
 var air_from := 0.0
+## The air of a run that climbs over the city.
+var air := ClimbAir.new()
 ## Our own house, once `build_house` put it here.
 var our_house: OurHouse
 var _borrowers: Array[Node] = []
@@ -59,6 +70,8 @@ var _sky := ShaderMaterial.new()
 var _ink := MeshInstance3D.new()
 var _ink_mat := ShaderMaterial.new()
 var _state := {}
+var _spots: Array = []
+var _spot_share := -1.0
 var _been := {}  # sites whose street was seen before: the way down is shorter
 var _run: CameraRun
 var _power := POWER_ALL  # metres round the street's site that have light
@@ -357,6 +370,8 @@ func _process(delta: float) -> void:
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
+	if air.go(delta / numbers.air_seconds if DisplayServer.get_name() != "headless" and not Settings.reduce_effects else 1.0):
+		_levels()
 	if street == null or street.is_done():
 		if _first != null and _stands() and _first.step():
 			_first = null
@@ -426,12 +441,13 @@ func _hand_map() -> Vector4:
 func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WorldShaders.of("house")
-	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide"]:
+	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at"]:
 		m.set_shader_parameter(key, like.get_shader_parameter(key))
 	for key: String in ["rust", "neon", "warm", "cool"]:
 		if RaidBoardView.LOOK.get(key) != null:
 			m.set_shader_parameter(key, RaidBoardView.LOOK.get(key))
 	m.set_shader_parameter(&"metre", look.metre)
+	m.set_shader_parameter(&"roofs_lit", numbers.roofs_lit)
 	_mats.append(m)
 	_shared.append(m)
 	return m
@@ -461,6 +477,21 @@ static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) 
 func set_ground(state: Dictionary) -> void:
 	_state = state
 	super(state)
+
+
+## See CityViewGround. The light on a place goes out as the eye comes down to it: from close by it would be pale slabs.
+func set_spots(spots: Array) -> void:
+	_spots = spots
+	_spot_share = -1.0
+	_fade_spots()
+
+
+func _fade_spots() -> void:
+	var share := 1.0 if _pose == null else 1.0 - falls(_pose.wide / look.metre, numbers.spot_out)
+	if share == _spot_share:
+		return
+	_spot_share = share
+	super.set_spots(_spots.map(func(s: Vector4) -> Vector4: return Vector4(s.x, s.y, s.z, s.w * share)))
 
 
 ## See CityViewGround: the city view's own stand, on the slant.
@@ -522,18 +553,26 @@ func _levels() -> void:
 	if street != null and street.is_done():
 		var off := (Vector2(_pose.target.x, _pose.target.z) / look.metre).distance_to(street.plan.at)
 		here = 1.0 - smoothstep(wide * numbers.at_street.x + numbers.at_street.y + numbers.run_long, wide * numbers.off_street.x + numbers.off_street.y + numbers.run_long, off)
+		if air.is_there():
+			here = 1.0
 	var deep := smoothstep(34.0, 12.0, _pose.pitch) if _pose.lens > 0.0 else 0.0
 	var low := falls(wide, numbers.low) * here
 	var run := falls(wide, numbers.fronts) * here
-	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / (air_from if air_from > 0.0 else camera.eye_distance())
+	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / air.reach_now(air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
+	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
+	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
 	_ink.visible = low > 0.0
 	_ink_mat.set_shader_parameter(&"low", low)
 	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
 	_home_house.set_shader_parameter(&"stuff", deep)
 	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
+	if _home_node != null:
+		CityNear.fit(_home_node, deep)
+	if street != null and street.houses != null:
+		CityNear.fit(street.houses, falls(wide, numbers.stuff))
 	if _home != Vector2.INF:
 		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
 		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
@@ -546,24 +585,39 @@ func _levels() -> void:
 		if street.is_done():
 			street.fronts.root.visible = run > 0.0
 			street.road.visible = run > 0.0
+			var high := _eye.position.y / look.metre
+			street.fronts.show_seen(falls(wide, numbers.wet) * here > 0.0 and high < numbers.mirrors_to, high < numbers.cars_to)
 			lists.append(street.mats)
 			var foot := street.plan.point(0.0, 20.0) * look.metre
-			var rises := falls(wide, numbers.houses) * here
+			var rises := falls(wide, numbers.houses) * here * smoothstep(numbers.houses_to.y, numbers.houses_to.x, high)
 			street.houses.visible = rises > 0.0  # all of them lie flat in the ground
 			_give(_shared, &"hand_site", Vector4(foot.x, foot.y, FULL * rises, REACH))
+	var sees := lerpf(SEES.x, SEES.y, smoothstep(CLEARS.x, CLEARS.y, _eye.position.y / look.metre))
+	var far := air.haze_now(Vector2(0.0, sees))
 	for list: Array[ShaderMaterial] in lists:
-		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
+		_give(list, &"street_front", Vector4(RUN_LIGHT * pow(smoothstep(CLIMBS.x, CLIMBS.y, run), 2.0) if run < 1.0 else RUN_LIGHT, STEEP, 0.0, low))
 		_give(list, &"street_power", _power)
-		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
+		_give(list, &"lead", Vector3(air.lead.x * air.share, air.lead.y, air.lead.z))
+		_give(list, &"street_eye", Vector2(maxf(camera.eye_distance(), far.x) if _pose.lens > 0.0 else look.distance, far.y))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
 		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
-		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
+		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch) * _across(), 15.0))
+	_fade_spots()
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
 		for id: int in _state:  # the light on the chosen place goes out as the eye comes down into it
 			var q: Vector4 = _state[id]
-			ground[id] = Vector4(q.x, q.y, q.z, q.w * (1.0 - falls(wide, numbers.spot_out)))
+			ground[id] = Vector4(q.x, q.y, q.z, q.w * maxf(air.spot * air.share, 1.0 - falls(wide, numbers.spot_out)))
 		super.set_ground(ground)
+
+
+## How much the houses of the street's near side stand in the way: when the camera looks across the street (1) and not along it (0), or down on it.
+func _across() -> float:
+	if street == null or not street.is_done():
+		return 1.0
+	var yaw := deg_to_rad(_pose.yaw)
+	return maxf(smoothstep(numbers.bow_across.x, numbers.bow_across.y, Vector2(cos(yaw), -sin(yaw)).dot(street.plan.far)),
+			smoothstep(numbers.bow_steep.x, numbers.bow_steep.y, _pose.pitch))
 
 
 ## 0 while the picture is wider than `pair.x` metres, 1 when it is narrower than `pair.y`; even in how often it halves.

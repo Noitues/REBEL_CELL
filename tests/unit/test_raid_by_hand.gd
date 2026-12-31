@@ -1,0 +1,57 @@
+extends GutTest
+## A whole raid of the campaign with real presses, from DEFEND over their order, the posts, the raid and its report back to the city: one that is won and
+## one that is lost. The mouse goes only where the player's can, so a sign that is there and takes no press is found here.
+
+const SCENE: PackedScene = preload("res://tools/raid_b/game_raid_by_hand.tscn")
+## Seconds of game time a raid may take, and how much faster than for a player it goes.
+const PATIENCE := 400.0
+const PACE := 6.0
+## What the hand says when the game does not let it.
+const NOS: Array[String] = ["DEAD CLICK", "STUCK", "NOT READY", "NOTHING TO CLICK", "NOT HOME", "REFUSED"]
+
+
+var _forced := false
+
+
+func before_all() -> void:
+	_forced = BCityPage.forced
+	Motion.force_live = true
+	Engine.time_scale = PACE
+
+
+func after_all() -> void:
+	Motion.force_live = false
+	Engine.time_scale = 1.0
+	BCityPage.forced = _forced
+
+
+func test_a_raid_is_won_by_hand() -> void:
+	var hand := await _played({"seed": 8, "sites": 3, "raid": 1, "win": 500})
+	assert_true(_said(hand, "OVER: 0 of"), "all the evidence is burned")
+	assert_eq(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "the HQ has lost nothing")
+
+
+func test_a_raid_is_lost_by_hand() -> void:
+	var hand := await _played({"seed": 2, "sites": 3, "raid": 1})
+	assert_false(_said(hand, "OVER: 0 of"), "they found something")
+	assert_lt(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "and the HQ pays for it")
+
+
+func _played(asked: Dictionary) -> Control:
+	var room := SubViewport.new()  # nothing of the test's own window lies over it
+	room.size = Vector2i(1280, 720)
+	add_child_autofree(room)
+	var hand := SCENE.instantiate() as Control
+	hand.asked.assign(asked)
+	watch_signals(hand)
+	room.add_child(hand)
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return get_signal_emit_count(hand, "through") > 0, PATIENCE), "it comes to its end")
+	for no in NOS:
+		assert_false(_said(hand, no), "never %s" % no)
+	assert_true(_said(hand, "the city is the player's"))
+	assert_eq(hand._game.gs.c.raid_b.raids, 1, "the campaign has counted it")
+	return hand
+
+
+static func _said(hand: Control, what: String) -> bool:
+	return Array(hand.lines).any(func(line: String) -> bool: return line.begins_with(what))

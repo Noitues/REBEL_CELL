@@ -7,6 +7,8 @@ extends Control
 signal intent(id: String)
 ## Its streets are found: `line` has their way now.
 signal known
+## The board stands with a hand of its own.
+signal at_the_posts
 ## The city is the player's again, or, `lost`, the campaign is over with our HQ.
 signal ended(lost: bool)
 
@@ -36,7 +38,7 @@ func _init(page: BCityPage) -> void:
 		set_process(false)
 		return
 	var ground := RaidBFought.ground()
-	_scout = RaidBScout.new(ground, ground.the_city())
+	_scout = RaidBScout.new(ground, RaidBFought.city())
 	_scout.ask(waits.stand, waits.kind, waits.hard)
 
 
@@ -63,10 +65,15 @@ func line() -> Dictionary:
 	return trip.line() if trip != null else {"to": to_of(gs), "way": PackedVector2Array()}
 
 
+## What the traps do in the raid that waits, by kind; empty until its streets are found.
+func trap_words() -> Dictionary:
+	return trip.live.model.data.get("trap_words", {}) if trip != null else {}
+
+
 ## The place the next raid on the campaign of `session` comes for.
 static func to_of(session: BCampaignSession) -> int:
 	var ground := RaidBFought.ground()
-	return RaidBNext.new(ground).aim(ground.the_city(), RaidBCampaign.in_the_city().stand(session.c, session.c.raid_b))
+	return RaidBNext.new(ground).aim(RaidBFought.city(), RaidBCampaign.in_the_city().stand(session.c, session.c.raid_b))
 
 
 static func _bag_of(stand: RaidBStand) -> Array:
@@ -98,6 +105,7 @@ func _prepare() -> void:
 func _announce() -> void:
 	var model := _page.round.view.model
 	trip.over.connect(_over)
+	trip.at_the_posts.connect(at_the_posts.emit)
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
 	_page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: ended.emit(true), CONNECT_ONE_SHOT)
 	trip.play(model, model.heat, waits.stand.raids == 0)

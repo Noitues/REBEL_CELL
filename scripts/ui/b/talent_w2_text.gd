@@ -8,7 +8,7 @@ const CONTENT_KEY: String = "BTalentData.b_talent_%s.display_name"
 
 
 ## The sticker's name ("" for an id that is no wheel2 sticker). FWB43 (art NF30): a CROSS-TRAINED copy shows its signature's name (the
-## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Holds ... at half strength").
+## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Puts one ... in your deck").
 static func name_of(id: String) -> String:
 	var r: Dictionary = TalentWheel2.row(id)
 	var sig: String = TalentWheel2.cross_of(id)
@@ -29,15 +29,26 @@ static func netrun(id: String) -> String:
 	return TextDb.ui("w2.%s.netrun" % id, String(TalentWheel2.row(id).get("text_netrun", "")))
 
 
-## The sticker's raid line ("" when it has none).
+## What the talent does in a raid ("" when nothing).
 static func raid(id: String) -> String:
+	return (load(RaidBData.CONFIG_PATH) as RaidBData).talent_words(id)
+
+
+## What it did in the raid before that one (scripts/ui/raid), with weapons and barricades.
+static func old_raid(id: String) -> String:
 	return TextDb.ui("w2.%s.raid" % id, String(TalentWheel2.row(id).get("text_raid", "")))
 
 
-## The sticker text: the first line by the page (the netrun line, or the raid line first when `raid_first`: the raid operative page),
-## then the other, each tagged NETRUN / RAID.
+## All a page of the campaign says of talent `id`: on a netrun and in a raid. `own`: its content, for one that is not on the wheel.
+static func words(id: String, own: Resource) -> String:
+	var out: String = text(id)
+	return out if out != "" else TextDb.t(own, "text")
+
+
+## The sticker text: the first line by the page (the netrun line, or the line of the old raid first when `raid_first`: that raid's operative
+## page), then the other, each tagged NETRUN / RAID.
 static func text(id: String, raid_first: bool = false) -> String:
-	var a: String = raid(id) if raid_first else netrun(id)
+	var a: String = old_raid(id) if raid_first else netrun(id)
 	var b: String = netrun(id) if raid_first else raid(id)
 	var ta: String = TranslationServer.translate("RAID") if raid_first else TranslationServer.translate("NETRUN")
 	var tb: String = TranslationServer.translate("NETRUN") if raid_first else TranslationServer.translate("RAID")

@@ -28,6 +28,7 @@ const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "rout
 
 var street: WorldStreetPlan
 var mats := WorldStreetMaterials.new()
+var boards: Array[Array] = []  # those that hang over the road: [its node, its corners there]
 var _look: WorldLookData
 var _kinds := {}  # what stands in each room, from outside
 var _loads := PackedStringArray()  # models asked for and not collected yet
@@ -57,6 +58,9 @@ var signs: Array[Dictionary] = []
 var light := WorldStreetLight.new()
 ## That as a picture, once all stands.
 var thrown: Texture2D
+var _mirrors: Array[GeometryInstance3D] = []  # what the wet ground shows of the street
+var _mirrors_on := true
+var _cars_on := true
 
 
 ## Starts on the fronts of `p_street` with a run of `look.run_steps` steps; `work` builds them piece by piece, `raise` at once.
@@ -106,11 +110,12 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 		if not keep.has(r["bld_uid"]):
 			keep[r["bld_uid"]] = []
 		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).abs().grow(0.25))
-	_task = WorkerThreadPool.add_task(func() -> void:
+	var plans := func(_i: int) -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
 		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)
 		WorldStreetSigns.add_hanging(plan, _recs, uids, _seed, keep)
-		specs = StreetR2Signs.make(plan, measure))
+		specs = StreetR2Signs.make(plan, measure)
+	_task = WorkerThreadPool.add_task(func() -> void: FirstRun.run(&"street plan", plans, 0))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
 		if not CityMeshes.on_threads():
@@ -392,8 +397,20 @@ func _hang(s: Dictionary) -> void:
 	for up: float in [mid.y - half.y * 0.6, mid.y + half.y * 0.6]:
 		StreetR2Geometry.add(arms, "solid", StreetR2Geometry.beam_faces([mid.x, y + 0.6, up], [mid.x, y - out + 0.15, up], 0.1, WorldStreetWindows.IRON))
 	_add_mesh("arms_" + String(s["id"]), arms, Vector3.ZERO)
+	var corners := PackedVector3Array()
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		corners.append(StreetR2Geometry.world([mid.x + half.x * c.x, y, mid.y + half.y * c.y]))
+	boards.append([board, corners])
 	summary["hanging"] = int(summary.get("hanging", 0)) + 1
 	light.pool(mid * bu, half * bu + Vector2(20, 18), _color_of(s), _look.hang_throw)
+
+
+## The corners of every board that hangs out over the road, in the world.
+func boards_at() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for b: Array in boards:
+		out.append((b[0] as Node3D).global_transform * (b[1] as PackedVector3Array))
+	return out
 
 
 ## The colour a sign throws: the strongest of those it is drawn in.
@@ -644,6 +661,17 @@ func on_house(uid: String, key: StringName, value: Variant, but: Array[Node]) ->
 			(n as GeometryInstance3D).set_instance_shader_parameter(key, value)
 
 
+## Whether what the wet ground mirrors is drawn, and whether the cars are. A dry street hides the one, and from far off the light of the traffic stands for the other.
+func show_seen(mirrors: bool, cars: bool) -> void:
+	if mirrors == _mirrors_on and cars == _cars_on:
+		return
+	_mirrors_on = mirrors
+	_cars_on = cars
+	for n in _mirrors:
+		n.visible = mirrors and (cars or n.name != &"Wet_Cars")
+	(root.get_node(^"Cars") as Node3D).visible = cars
+
+
 ## What stands on `hold` a second time under the ground, for the wet street.
 func _mirror(hold: Node3D) -> void:
 	for n: Node in hold.get_children():
@@ -651,6 +679,7 @@ func _mirror(hold: Node3D) -> void:
 			continue
 		var twin := n.duplicate() as GeometryInstance3D
 		twin.name = "Wet_" + n.name
+		_mirrors.append(twin)
 		twin.custom_aabb = AABB(Vector3(-500, -60, -500), Vector3(1000, 120, 1000))
 		hold.add_child(twin)
 		twin.set_instance_shader_parameter(&"mirror", 1.0)

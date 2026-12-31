@@ -31,6 +31,8 @@ const MODELS := {
 ## How much of a model the foam hides (share of its height).
 ## No two of them walk in step (radians of the gait).
 ## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
+## A scout that stands is square to us but for this share of what it was off: on the slant one leg points straight away from us, up into the air.
+const SQUARE := 0.3
 ## Under a container a unit is pressed so much wider, and is seen for so many seconds as it lands.
 const SPREAD := 1.25
 const UNDER_FOR := 0.36
@@ -43,7 +45,9 @@ const OUT_OF_STEP := 2.09
 const SUNK := 0.16
 ## How far before the middle of a unit (its heights) what is told under it is clear of its feet.
 const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMANDER": 0.85}
-const SUNK_LOW := 0.06
+const SUNK_LOW := 0.21
+## The foam climbs its legs in so many seconds from when it is caught.
+const SINKS := Vector2(0.05, 0.7)
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
 const BURNS: Array[Vector3] = [Vector3(0.2, 0.04, 0.2), Vector3(-0.22, 0.02, 0.2), Vector3(-0.2, 0.3, 0.2), Vector3(-0.26, 0.56, 0.15), Vector3(-0.29, 0.88, 0.0), Vector3(-0.02, 0.5, -0.1)]
@@ -75,6 +79,8 @@ const ACT_TAKES := 0.12
 ## So fast it comes into what a part asks of it, and out again (a second); what a trooper does that nobody asks anything of.
 const PLAYS_FAST := 20.0
 const SHOP_FAST := 3.0
+## So much of the light of a shop is the night's own on a machine in a BLACKOUT.
+const NIGHT := 0.7
 const CARRIES := "CARRIES"
 const WATCHES := "WATCHES"
 ## How far (radians) a unit turns to a danger at most, and how near (its own heights) one is that is under its own foot.
@@ -274,7 +280,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)
 			m.set_shader_parameter(&"from_world", Projection(b.global_transform.affine_inverse()))
-			m.set_shader_parameter(&"sunk", (SUNK_LOW if u["kind"] == "SCOUT" else SUNK) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
+			m.set_shader_parameter(&"sunk", sunk_in(u["kind"], st["since"]) if not free and u["by"] == "FOAM" and int(u["hold"]) > 0 else -100.0)
 		var pool: MeshInstance3D = b.get_node("Pool")
 		var mid: Vector3 = model.transform * MIDDLE if q.has("place") else model.position  # in the air its foot is anywhere
 		pool.global_transform = global_transform * Transform3D(Basis.from_scale(Vector3.ONE * look.pool_wide * bulk * look.metre * near), Vector3(q["at"].x, ROAD + 0.1, q["at"].y) * look.metre + b.basis * Vector3(mid.x, 0.0, mid.z))
@@ -396,7 +402,10 @@ func _let_go(delta: float) -> void:
 		if float(q["t"]) <= 0.0:
 			_bodies[q["id"]] = q["body"]
 			_states[q["id"]] = {"mat": q["mat"]}
-			break_up(q["id"], q["kind"], q["tint"])
+			if not break_up(q["id"], q["kind"], q["tint"]):  # back on the map nobody sees it: it is simply gone
+				_bodies.erase(q["id"])
+				_states.erase(q["id"])
+				(q["body"] as Node).queue_free()
 	_pinned = _pinned.filter(func(q: Dictionary) -> bool: return float(q["t"]) > 0.0)
 
 
@@ -472,6 +481,8 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		return st
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
+	if went <= 0.01 and kind == "SCOUT" and held == 0.0 and not q.has("presses"):
+		goal = lerpf(goal, squared(goal), low)
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
 	if q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who walks across the picture is half turned to us, or its far leg is lost behind it
@@ -614,17 +625,30 @@ func _danger(id: int, q: Dictionary, st: Dictionary, k: Dictionary) -> void:
 	st["to"] = wrapf(_yaw({"look": way.normalized()}, 0.0) - float(st["yaw"]), -PI, PI)
 
 
+## How much of a machine of `kind` (share of its height) is in the foam `since` seconds after that caught it.
+static func sunk_in(kind: String, since: float) -> float:
+	return (SUNK_LOW if kind == "SCOUT" else SUNK) * smoothstep(SINKS.x, SINKS.y, since)
+
+
+## Where a scout that would stand turned by `yaw` (radians) stands instead: nearer the next quarter turn.
+static func squared(yaw: float) -> float:
+	var quarter := roundf(yaw / (PI * 0.5)) * PI * 0.5
+	return quarter + (yaw - quarter) * SQUARE
+
+
 ## The way it faces: where it goes, or as it did.
 func _yaw(q: Dictionary, was: float) -> float:
 	var d: Vector2 = q["look"]
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
 
 
-## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; down in the street only, and none in a BLACKOUT. It changes slowly as they walk on.
+## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; in a BLACKOUT the pale blue of the night, for the shops are out. Down in the street only. It changes slowly as they walk on.
 func _shop_by(id: int, st: Dictionary, corner: int, dark: bool, delta: float) -> Vector4:
 	var by := corner if corner >= 0 else id
 	var tone: Color = look.tubes[floori(RaidBoardEffects.luck(by * 7 + 3) * look.tubes.size()) % look.tubes.size()].srgb_to_linear()
-	var to := Vector4(tone.r, tone.g, tone.b, 0.0 if dark else 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
+	if dark:
+		tone = look.dark.srgb_to_linear() * NIGHT
+	var to := Vector4(tone.r, tone.g, tone.b, 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
 	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
 	var on: Vector4 = st["shop"]
 	return Vector4(on.x, on.y, on.z, on.w * low)
@@ -722,7 +746,7 @@ func _shone_on(at: Vector2, shine: PackedVector4Array) -> float:
 
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
 func _torch(q: Dictionary, near: float) -> void:
-	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5 and torches.size() < 12:
+	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and q.get("torch", q["look"]) != Vector2.ZERO and near > 0.5 and torches.size() < 12:
 		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22 * (1.0 - float(q.get("lit", 0.0))))
 		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 

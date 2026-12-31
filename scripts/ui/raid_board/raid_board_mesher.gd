@@ -41,6 +41,7 @@ const ROAD := 1.0
 const CORNER := 2.0
 const POST := 3.0
 const LAMP := 4.0
+const LAMP_OUT := 6.4  # from a lamp's foot to the middle of what shines
 const WALK_Y := 1.15
 const ROAD_Y := 1.3
 const CORNER_Y := 1.42
@@ -71,13 +72,18 @@ var _whose: PackedFloat32Array = []  # for buildings: where each point's house s
 var lamps: PackedVector2Array = []
 ## Places in yards where a car stands: [city point, the way it faces] each.
 var yard_cars: Array[Array] = []
+## What of all this stands on its head in the wet streets.
+var mirrors: RaidBoardMirrors
 var _yard: Array[Array] = []  # what else stands there: [its foot, its number]
 var _lots: Array[PackedVector2Array] = []  # the houses of the raid's sites: they stay in sight too
+var _house: PackedFloat32Array = []  # the house at hand: its middle, how wide and how high it is (world)
+var _cut := 0.0  # and what is cut off it, of CUT_MOST
 var _near: Dictionary = {}  # cell -> the raid's streets through it: [line, the ground it takes]
 
 
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
+	mirrors = RaidBoardMirrors.new(look)
 
 
 ## World point of city point `p` at `up` metres.
@@ -173,6 +179,7 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 	var detail := Rect2(near[0], near[1], near[2] - near[0], near[3] - near[1]).grow(look.detail_far)
 	var zone_at := _zone_finder(model, area)
 	_find_streets(model)
+	mirrors.open(_courses(model))
 	var stand: Array[Array] = []  # [its foot, its height, its number]
 	var houses := {}  # cell -> the feet in it, near the raid
 	_lots = model.lots
@@ -205,24 +212,27 @@ func buildings(model: RaidBoardModel, area: Rect2) -> Array[ArrayMesh]:
 		var id := float(i % 997)
 		var first := _verts.size()
 		var cut := maxf(0.0, up - _low_roof(poly)) / CUT_MOST
+		var box := PencilShapes.bounds(poly)
+		var mid := box.get_center() * look.metre
+		_house = PackedFloat32Array([mid.x, mid.y, box.size.length() * 0.5 * look.metre, up * look.metre])
+		_cut = cut
 		_flat(_inset(poly, look.parapet.x), up - look.parapet.y, look.building[z], Vector2(id, ROOF))
 		_edge(poly, up, look.building[z], id)
 		if detail.has_point(poly[0]):
 			_roof_boxes(poly, up - look.parapet.y, look.building[z], id, i)
 			_dress(poly, cut * CUT_MOST, up, look.building[z], id, i)
 			shades._shade(poly, up)
+			mirrors.shops(poly, id, cut, _house)
 		_walls(poly, 0.0, up, look.building[z], id)
 		while _light.size() < _verts.size():
 			_light.append(Color(look.window_light[z], up / CUT_MOST))
 		if detail.has_point(poly[0]) and RaidBoardEffects.luck(i + 401) < look.tier_share and up - cut * CUT_MOST > look.tier_least:
 			_tier(poly, up, z, id, i)
-		var box := PencilShapes.bounds(poly)
-		var mid := box.get_center() * look.metre
 		if minf(box.size.x, box.size.y) > look.step_least:
 			_steps(poly, up, z, id, minf(box.size.x, box.size.y) * look.step_back)
 		for v in range(first, _verts.size()):
 			_colors[v].a = cut
-			_whose.append_array([mid.x, mid.y, box.size.length() * 0.5 * look.metre, up * look.metre])
+			_whose.append_array(_house)
 	for q in _yard:
 		_furnish(q[0], int(q[1]))
 	_whose.resize(_verts.size() * 4)  # what stands in a yard stays
@@ -280,6 +290,7 @@ func _dress(poly: PackedVector2Array, cut: float, up: float, color: Color, id: f
 							[Vector2(-0.95, 0), Vector2(0.95, 0), Vector2(0.95, 1), Vector2(-0.95, 1)], Vector2(id, METAL))
 			elif floors > 0 and RaidBoardEffects.luck(i + k * 3 + 9) < look.blade_signs:  # a sign that stands out from the wall
 				_box(_along_wall(at + out * 2.6, d, out, Vector2(0.4, 2.2)), cut + 13.0, cut + minf(24.0, up - cut - 1.0), color, id + k, METAL, BOARD)
+				mirrors.sign(at + out * 2.6, out, 2.2, Vector2(13.0, minf(24.0, up - cut - 1.0)), id + k, _cut, _house)
 		along += long
 	while _light.size() < _verts.size():
 		_light.append(Color(look.window_light[0], up / CUT_MOST))
@@ -550,6 +561,7 @@ func _roof_boxes(poly: PackedVector2Array, up: float, color: Color, id: float, i
 			for side: float in [-0.7, 0.7]:
 				_box(_square(at + Vector2(side * wide, 0), Vector2.ONE * 0.4), up, up + tall, color, id, METAL, METAL)
 			_box(_square(at, Vector2(wide, 0.7)), up + tall * 0.6, up + tall * 2.2, color, id, METAL, BOARD)
+			mirrors.sign(at, Vector2.RIGHT, wide, Vector2(up + tall * 0.6, up + tall * 2.2) - Vector2.ONE * _cut * CUT_MOST, id, _cut, _house)
 		elif n > 0 and kind > 0:  # a duct, not another fan
 			if n == 1:
 				_box(_square(at, Vector2(half * 1.3, 1.3) if i % 2 == 0 else Vector2(1.3, half * 1.3)), up + 0.6, up + 3.2, color, id, METAL, METAL)
@@ -698,6 +710,15 @@ func _low_roof(poly: PackedVector2Array) -> float:
 	return most
 
 
+## The courses of all streets a raid is fought in.
+func _courses(model: RaidBoardModel) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for i in (model.data["streets"] as Array).size():
+		if model.data["streets"][i]["kind"] != "tunnel":
+			out.append(model.course(i))
+	return out
+
+
 ## The raid's streets as they are down there: pavements, roadway, crossings and lamps.
 func roads(model: RaidBoardModel) -> ArrayMesh:
 	_clear()
@@ -714,10 +735,10 @@ func roads(model: RaidBoardModel) -> ArrayMesh:
 		flags.r = float(int(meet[int(s["a"])]) > 2)
 		flags.g = float(int(meet[int(s["b"])]) > 2)
 		flags.b = float(i % 97) / 97.0
+		flags.a = _lamps(line) / 255.0
 		var over := float(i % LAYERS) * LAYER  # where streets run into each other one lies on top, whole
 		_strip(line, look.road_half, WALK_Y + over * 0.5, WALK, flags)
 		_strip(line, look.road_lane, ROAD_Y + over, ROAD, flags)
-		_lamps(line)
 	for n: int in meet:
 		var ring := PackedVector2Array()
 		for k in 20:
@@ -772,7 +793,9 @@ func _strip(line: PackedVector2Array, half: float, up: float, kind: float, flags
 		_uv2[v] = Vector2(kind, long)
 
 
-func _lamps(line: PackedVector2Array) -> void:
+## The lamps along street `line`; which of its first eight could be put up, a bit each.
+func _lamps(line: PackedVector2Array) -> int:
+	var stand := 0
 	var long := PencilShapes.length_of(line)
 	var n := 0
 	while (n + 0.5) * look.lamp_step < long:
@@ -786,11 +809,15 @@ func _lamps(line: PackedVector2Array) -> void:
 				n += 1
 				continue  # one is enough for a corner
 			lamps.append(at)
+			mirrors.lamp(foot - out * LAMP_OUT)
+			if n < 8:
+				stand |= 1 << n
 			_post(foot, d, out, Vector2(-0.45, 0.45), 0.0, look.lamp_high, POST)
 			_post(foot, d, out, Vector2(-7.0, 0.45), look.lamp_high - 0.7, look.lamp_high, POST)
 			_post(foot, d * 3.0, out, Vector2(-8.8, -4.4), look.lamp_high - 1.3, look.lamp_high - 0.7, LAMP)  # its light shows round the hood
 			_post(foot, d * 2.0, out, Vector2(-8.2, -4.0), look.lamp_high - 0.7, look.lamp_high + 0.3, POST)
 		n += 1
+	return stand
 
 
 func _post(foot: Vector2, d: Vector2, out: Vector2, reach: Vector2, low: float, high: float, kind: float) -> void:
@@ -832,18 +859,30 @@ func _zone_finder(model: RaidBoardModel, area: Rect2) -> Callable:
 		return RaidBoardModel.Zone.CORP
 
 
-## Every street of the city inside `area`, with its traffic, and the highway decks above them.
+## Every street of the city inside `area`, with its traffic, and the highway decks above them. What it is besides its kind: 1 an avenue, 2 on your ground,
+## 4 one of the main roads that lead the eye (CityGuides).
 func streets(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 	_clear()
+	var zone_at := _zone_finder(model, area)
+	var guides := CityGuides.of(model.city)
 	for i in model.city.courses.size():
 		var line := model.city.courses[i]
 		var kind := model.city.kinds[i]
 		if kind == RaidBoardCity.Kind.TUNNEL or not area.grow(200.0).has_point(line[0]):
 			continue
-		_ribbon(line, look.avenue_half if kind == RaidBoardCity.Kind.AVENUE else look.street_half, STREET_Y, look.roof_line[0], Ribbon.CITY, i)
+		_ribbon(line, look.avenue_half if kind == RaidBoardCity.Kind.AVENUE else look.street_half, STREET_Y, look.roof_line[0], Ribbon.CITY, i,
+			int(kind == RaidBoardCity.Kind.AVENUE) + 2 * int(_ours_beside(line, zone_at)) + 4 * int(guides.streets.has(i)))
 	for i in model.city.decks.size():
 		_ribbon(model.city.decks[i], look.deck_half, look.deck_height, look.roof_line[0], Ribbon.DECK, i)
 	return _mesh()
+
+
+## Whether your ground lies on a side of the street `line`.
+func _ours_beside(line: PackedVector2Array, zone_at: Callable) -> bool:
+	var k := (line.size() - 1) / 2
+	var off := (line[k + 1] - line[k]).normalized().orthogonal() * look.road_half * 2.0
+	var mid := (line[k] + line[k + 1]) * 0.5
+	return zone_at.call(mid + off) == RaidBoardModel.Zone.YOURS or zone_at.call(mid - off) == RaidBoardModel.Zone.YOURS
 
 
 ## The blueprint: the streets this raid can use, by kind, and the outline of your ground and of the DMZ.
@@ -863,7 +902,7 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 			"works", "dead":
 				kind = Ribbon.PLAN_SHUT
 		var half := look.plan_half * (0.7 if s["kind"] == "alley" else 1.0)
-		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i)
+		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i, i + 1)
 	return _mesh()
 
 
@@ -915,9 +954,9 @@ func _borders(model: RaidBoardModel, area: Rect2) -> void:
 			_ribbon(PackedVector2Array([a + shift, b + shift]), look.border_half, BORDER_Y, look.border if z == RaidBoardModel.Zone.YOURS else Color(look.border_dmz, 0.5), Ribbon.BORDER, k)
 
 
-func _ribbon(line: PackedVector2Array, half: float, up: float, color: Color, kind: Ribbon, id: int) -> void:
+func _ribbon(line: PackedVector2Array, half: float, up: float, color: Color, kind: Ribbon, id: int, more: int = 0) -> void:
 	var along := 0.0
-	var tag := Vector2(kind, float(id % 97) / 97.0)
+	var tag := Vector2(kind, float(id % 97) / 97.0 + more)
 	for k in line.size():
 		var before := (line[k] - line[k - 1]).normalized() if k > 0 else (line[1] - line[0]).normalized()
 		var after := (line[k + 1] - line[k]).normalized() if k < line.size() - 1 else before

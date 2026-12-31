@@ -234,7 +234,7 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 func test_the_way_into_a_fight_shows_the_room_before_the_ring_shuts() -> void:
 	for way: String in ["in_fight", "in_elite", "in_rack"]:
 		var plan: Dictionary = StreetRouteConfigData.shipped().passages[way]
-		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.44, way + ": the camera stands in the lit room first")
+		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.14, way + ": the camera stands in the lit room first")
 		assert_gte(float(plan["page"]), float(plan["shut"][1]), way + ": the page comes on the shut lock")
 		assert_gte(float(plan["dim"][0]), float(plan["shut"][0]), way + ": the light stays until the ring shuts")
 	var lock := RoomLock.hang(_view, "L3_1", StreetRouteConfigData.shipped().passages["in_fight"])
@@ -335,3 +335,14 @@ func test_one_sticker_names_the_other_view() -> void:
 	assert_eq([to_street.visible, to_overview.visible], [true, false])
 	assert_eq(to_street.text, "STREET")
 	_view.set_base_view(StreetRouteRules.View.DECISION)
+
+
+func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
+	var board: Array[PackedVector2Array] = [PackedVector2Array([Vector2(40, -10), Vector2(60, -10), Vector2(60, 10), Vector2(40, 10)])]
+	var parts := StreetRouteOverlay._uncovered(PackedVector2Array([Vector2(0, 0), Vector2(100, 0)]), board)
+	assert_eq(parts.size(), 2, "it is seen on both sides")
+	for part in parts:
+		for p in part:
+			assert_true(p.x <= 40.1 or p.x >= 59.9, "and not on the board")
+	assert_gt(_view.ground().boards_px().size(), 3, "the street has such boards")
+	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")

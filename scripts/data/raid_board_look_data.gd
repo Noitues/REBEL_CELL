@@ -241,7 +241,7 @@ const ZONES := 3
 ## The lights blink while it runs: once every so many metres of its way.
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
-@export var arrow_step: float = 30.0
+@export var arrow_step: float = 22.0
 @export var arrow_big: float = 16.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
@@ -301,9 +301,15 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
-@export var heed_reach: float = 210.0
-@export_range(0.0, 1.0) var heed_least: float = 0.45
+## On the map the streets somebody uses shine (1: they walk it; so much a turning off their way, one with a piece of ours, the last one before the site), and
+## change over so many seconds; the others keep this share of their line.
+@export_range(0.0, 1.0) var use_turning: float = 0.42
+@export_range(0.0, 1.0) var use_ours: float = 0.62
+@export_range(1.0, 2.0) var use_site: float = 1.7
+@export var use_seconds: float = 0.35
+## What of the city would catch somebody is so much darker in a street nobody uses.
+@export_range(0.0, 1.0) var unused_dark: float = 0.5
+@export_range(0.0, 1.0) var heed_least: float = 0.26
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
 ## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
 ## it takes its time (seconds).
@@ -336,6 +342,11 @@ const ZONES := 3
 @export var lamp_reach: float = 62.0
 @export var lamp: Color = Color("#ffcc80")
 @export var lamp_high: float = 35.0
+## The wet ground gives back the shops that stand so many metres behind a raid street's pavement at most, the signs so many, and none that hangs higher than
+## `mirror_high`.
+@export var mirror_shop: float = 60.0
+@export var mirror_sign: float = 24.0
+@export var mirror_high: float = 30.0
 ## At the site when a raid ends there: how wide the view is (metres), and where across it the site stands (0 to 1), beside the report.
 @export var door_wide: float = 160.0
 @export var door_at: float = 0.74
@@ -369,6 +380,15 @@ const ZONES := 3
 @export var dark: Color = Color("#7d94ff")
 @export var enemy: Color = Color("#ff4433")
 @export var unit_px: float = 15.0
+## On the map the first of them is so many times as large, and whoever is a turn's walk or more behind it so many times, with so much less light.
+@export var front_size: float = 1.22
+@export var tail_size: float = 0.8
+@export_range(0.0, 1.0) var tail_dark: float = 0.1
+## Of the city view's light the city under the map has so much.
+@export_range(0.0, 1.0) var map_light: float = 0.5
+## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
+@export_range(0.0, 1.0) var map_round: float = 0.25  ## In the World: the city round the raid's own quarters.
+@export_range(0.0, 1.0) var map_roads: float = 0.22
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0
@@ -517,4 +537,4 @@ func number(key: StringName) -> float:
 ## STEP while a frame plays (share of its strength), how fast it goes there (seconds), and how long nothing plays before it is slapped on again.
 @export_range(0.0, 1.0) var go_rest: float = 0.35
 @export var go_fade: float = 0.15
-@export var go_back: float = 0.2
+@export var go_back: float = 0.05

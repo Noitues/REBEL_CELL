@@ -67,7 +67,7 @@ func _rest() -> void:
 	view.go.modulate.a = 1.0
 
 
-## The light of `who` answers: once from its foot to its top, their row in the list with it.
+## The light of `who` answers: once from its foot to its top, their photo with it.
 func flash(who: String) -> void:
 	_flashes[who] = 0.0
 
@@ -246,10 +246,10 @@ func _see_hand(delta: float) -> void:
 				_sunk.erase(q["i"])
 
 
-## Where the row of `sign` has their face.
+## Where the photo of `sign` has their face.
 func _row(sign: String) -> Vector2:
 	var row: Button = view.crew.rows.get(sign) if view.crew != null else null
-	return row.get_global_rect().position - view.global_position + Vector2(RaidBoardCrew.FACE + 4.0, RaidBoardCrew.ROW.y * 0.5) if row != null else Vector2.INF
+	return row.get_global_rect().position - view.global_position + RaidBoardCrew.PHOTO * Vector2(0.5, 0.4) if row != null else Vector2.INF
 
 
 func _class_of(sign: String) -> String:

@@ -114,6 +114,8 @@ const PATH := "res://content/config/run_end_look.tres"
 ## middle here (shares of the picture), when the run was lost and when it was won.
 @export var world_seen_bu := 13.0
 @export var world_high := 0.8
+## We stopped: the ground of the next campaign comes on in so many seconds.
+@export var new_ground: float = 1.4
 @export var world_down_at := Vector2(0.22, 0.53)
 @export var world_taken_at := Vector2(0.36, 0.53)
 ## What our door lamp throws on the front we took, and how high it hangs (metres).
@@ -178,16 +180,19 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var row_at := 0.4
 @export var row_lean := 3.5
 @export var row_slide_px := 900.0
-## How close over our HQ the camera comes up out of the street (share of the city view's width at rest), and the hard steps in which a
-## district of ours goes dark.
+## How close over our HQ the camera comes up out of the street (share of the city view's width at rest).
 @export var city_close := 0.2
-@export var district_steps := 3.0
 ## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
 @export var last_row_at := 0.15
-## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
+## We stop: the photos of the living, their scale where there is room, the share of the width the whole row may take, and where it lies (share of
+## the height): over the corporation's ground, not ours.
+@export var stop_scale := 0.95
+@export_range(0.1, 1.0) var stop_wide := 0.8
+@export var stop_row_at := 0.3
+## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is in its middle.
 @export var last_house_px := Vector2(10, 17)
-@export var last_halo_px := 80.0
-@export var last_halo := 0.16
+@export var last_halo_px := 120.0
+@export var last_halo := 0.7
 
 @export_group("Out of the Core")
 ## Air round the window as the camera is out of it.

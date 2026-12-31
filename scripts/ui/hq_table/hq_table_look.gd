@@ -17,6 +17,10 @@ extends Resource
 ## The order in which they are laid down, the lowest first.
 @export var stack := PackedInt32Array([2, 1, 3, 0])
 
+## BACK: free of the books, open and closed; the size of its letters.
+@export var back_at := Rect2(18, 650, 82, 40)
+@export var back_px := 20.0
+
 @export_group("Title box")
 ## One box for all: its size, how far under the cover's top edge it sits, and the size of the letters.
 @export var box := Vector2(204, 84)
@@ -147,7 +151,7 @@ extends Resource
 @export var pen_px := 4.0
 
 @export_group("Strips")
-## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
+## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
 ## Beside an open book they stand one below the other: where, how far apart, and how large.
