@@ -413,11 +413,17 @@ func _stop(facts: CityViewModel, change: Callable) -> void:
 	lights.setup(LastLightsStage.STOP, LastGround.new(_world, _stopped["model"], look), _stopped["people"])
 	lights.rested.connect(func() -> void:
 		lights.queue_free()
+		var stands := _world.shown()
 		_city.take(facts)
-		var ground := LastGround.new(_world, facts, look)
-		ground.set_out(1.0)
+		_world.show_from(stands)
+		var ground := LastGround.new(_world, facts, look)  # each campaign has its own stand
+		_world.glow_front(true)
+		var come := func(k: float) -> void:
+			ground.rise(smoothstep(0.0, 1.0, k))
+			ground.set_out(1.0 - k)
+		come.call(0.0)
 		_small = create_tween()
-		_small.tween_method(ground.set_out, 1.0, 0.0, look.new_ground if Motion.animating() else 0.0)
+		_small.tween_method(come, 0.0, 1.0, look.new_ground if Motion.animating() else 0.0)
 		_small.tween_callback(_change.bind(change, _across)), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	lights.play()
 

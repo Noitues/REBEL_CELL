@@ -178,6 +178,11 @@ func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> vo
 	_all(&"fronts", _fronts)
 
 
+## Whether anything of district `id` is lit by a front that has run there.
+func has_front(id: int) -> bool:
+	return _fronts[id].w == 1.0 and _fronts[id].z > 0.0
+
+
 ## One front over many districts: the power of all `ids` has come `metres` far from `from`. `rest`: also over the ground that is nobody's (the whole city is won);
 ## without it that stays dark (only what was ours goes out).
 func set_wide_front(ids: Array[int], from: Vector2, metres: float, rest: bool = true) -> void:

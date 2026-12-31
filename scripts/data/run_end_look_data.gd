@@ -172,10 +172,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var row_at := 0.4
 @export var row_lean := 3.5
 @export var row_slide_px := 900.0
-## How close over our HQ the camera comes up out of the street (share of the city view's width at rest), and the hard steps in which a
-## district of ours goes dark.
+## How close over our HQ the camera comes up out of the street (share of the city view's width at rest).
 @export var city_close := 0.2
-@export var district_steps := 3.0
 ## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
 @export var last_row_at := 0.15
 ## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.

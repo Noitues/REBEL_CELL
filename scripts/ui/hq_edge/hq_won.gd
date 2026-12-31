@@ -140,6 +140,7 @@ func _light(t: float) -> void:
 
 func _fight(t: float) -> void:
 	if _room.visible and t >= LOOK.way_down.x:
+		lift = Callable()  # what it lifts goes with the room
 		room_left.emit()
 	_room.visible = t < LOOK.way_down.x
 	if lift.is_valid():
