@@ -1750,7 +1750,7 @@ func _sites() -> void:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55 * float(crosses.get(which[city_at], 1.0)))
 		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
-			_name(at + Vector2(0, r * (2.05 if not _over_now else 3.9)), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center(), q["name"], Palette.TEXT_HI)
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.

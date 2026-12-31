@@ -29,6 +29,8 @@ const MARK_HELD_AT := 2.9
 const DOWN := 0.5
 ## A name stands so far under its site (in the radius of its sign).
 const NAME_AT := 2.05
+## The sides of a site its name may stand on, the first one first.
+const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP]
 ## A light of the crew takes so much (in the size of its picture) over its site.
 const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
@@ -53,6 +55,8 @@ const KNOT := 1.4
 var goes: Dictionary = {}
 ## Corners where even that is not enough for kinds side by side.
 var tight: Dictionary = {}
+## Name of a site they are after -> the side of its sign it is written on.
+var names: Dictionary = {}
 var _from: Dictionary = {}  # the same as the frame came
 var _slots: Dictionary = {}  # id -> where its symbol is from the middle of its heap (px), and how large (z)
 var _had: Dictionary = {}  # the same in the frame before
@@ -161,10 +165,10 @@ static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
 	return out
 
 
-## Whether of two kinds on a corner `a` is the weightier: the COMMANDER, then by their girth, then the more of them, then who still comes at you.
+## Whether of two kinds on a corner `a` is the weightier: the COMMANDER, then who is nearest to the site, then by their girth, then the more of them, then who still comes at you.
 static func _before(marks: RaidBoardMarks, a: Array, b: Array) -> bool:
 	var of := func(q: Array) -> Array:
-		return [int(q[0]["kind"] == "COMMANDER"), float(marks.look.girth.get(StringName(q[0]["kind"]), 1.0)), q.size(), int(not marks.turned_round(q[0])), -int(q[0]["id"])]
+		return [int(q[0]["kind"] == "COMMANDER"), int(q.any(func(u: Dictionary) -> bool: return int(u["id"]) == marks.first)), float(marks.look.girth.get(StringName(q[0]["kind"]), 1.0)), q.size(), int(not marks.turned_round(q[0])), -int(q[0]["id"])]
 	var x: Array = of.call(a)
 	var y: Array = of.call(b)
 	for i in x.size():
@@ -246,13 +250,19 @@ func ours() -> Array[Rect2]:
 		for n: float in z["area"]:
 			out.append(_square(stage.pixel(_marks.model.corners[int(n)]), stage.px(_marks.look.car_step * KNOT)))
 	out.append_array(beacons(_marks))
-	for g: Dictionary in _marks.model.data["targets"]:
-		out.append(name_box(_marks, _marks._at(int(g["corner"])), g["name"]))
 	for box in stage.props.sign_boxes():
 		var pts := PackedVector2Array()
 		for p in box:
 			pts.append(stage.camera.project(p))
 		out.append(PencilShapes.bounds(pts))
+	return out
+
+
+## What of yours lies on the map, and the names of the sites they are after (px).
+func _ours_named() -> Array[Rect2]:
+	var out := ours()
+	for g: Dictionary in _marks.model.data["targets"]:
+		out.append(name_box(_marks._at(int(g["corner"])), g["name"]))
 	return out
 
 
@@ -274,13 +284,25 @@ func _settle() -> void:
 	var heaps := laid(_marks, units)
 	var order := heaps.keys()
 	IdSort.sort_ids(order)
-	var mine := ours()
+	var fixed := ours()
+	fixed.append_array(_marks.keep_clear)
+	for q: Dictionary in _marks.model.data["sites"]:
+		fixed.append(_square(_marks.stage.pixel(Vector2(q["x"], q["y"])), _marks.look.site_px * _marks.k()))
+	names.clear()
+	_set_names(fixed)
+	var mine := _ours_named()
 	var left := _place(heaps, order, mine)
 	for c: int in order:  # with its kinds side by side it still covers something: then as one symbol with marks
 		if (heaps[c] as Array).size() > 1 and float(left[c]) > FREE * _marks.k():
 			tight[c] = true
 	if not tight.is_empty():
-		_place(laid(_marks, units), order, mine)
+		heaps = laid(_marks, units)
+		_place(heaps, order, mine)
+	for c: int in order:  # where a heap still lies on a name, the name makes way
+		var mid := _marks.stage.pixel(_marks.model.corners[c] + (goes.get(c, Vector2.ZERO) as Vector2))
+		for box in _boxes(heaps[c]):
+			fixed.append(Rect2(box.position + mid, box.size))
+	_set_names(fixed)
 
 
 ## Puts every heap of `heaps` where it covers least of what is yours (`mine`) and of the others. Returns corner -> how much (px) it still covers.
@@ -325,9 +347,30 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 
 
 ## Where the name of a site they are after is written on the map (px), its sign at `at`.
-static func name_box(marks: RaidBoardMarks, at: Vector2, text: String) -> Rect2:
-	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * marks.k()))
-	return Rect2(at + Vector2(-wide.x * 0.5, marks.look.site_px * NAME_AT * marks.k() - wide.y * 0.5), wide)
+func name_box(at: Vector2, text: String) -> Rect2:
+	return _name_on(at, text, names.get(text, Vector2.DOWN))
+
+
+## The same on the side `way` of its sign.
+func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
+	var r := _marks.look.site_px * _marks.k()
+	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
+	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
+	return Rect2(mid - wide * 0.5, wide)
+
+
+## Every name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
+func _set_names(things: Array[Rect2]) -> void:
+	var room := Rect2(Vector2.ZERO, _marks.size)
+	for g: Dictionary in _marks.model.data["targets"]:
+		var at := _marks._at(int(g["corner"]))
+		var least := INF
+		for way: Vector2 in NAME_WAYS:
+			var box := _name_on(at, g["name"], way)
+			var costs := _cover([box], Vector2.ZERO, things) + (0.0 if room.encloses(box) else box.size.x)
+			if costs < least - FREE * _marks.k():
+				least = costs
+				names[g["name"]] = way
 
 
 ## The symbols of a heap from its middle (px), with what hangs under them and their number.
