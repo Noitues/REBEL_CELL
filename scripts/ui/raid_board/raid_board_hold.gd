@@ -18,8 +18,11 @@ func opening(_model: RaidBoardModel) -> void:
 	_owes.clear()
 
 
+## A container that comes down streets away from those it puts out: they and it in one picture (`_far`).
 ## Of a JAM the "victim" are all it holds near the first one, its "maker" the last cars of the queue towards that one; the crossing, when that one stands in the jam.
 func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	if _is_far():
+		return _far() if what == "victim" else PackedVector2Array()
 	var n := int(view.what().get("trap", -1))
 	if not what in ["victim", "maker"] or not RaidBoardEvent.is_jam(frame, n) or view.what().get("what", &"") != RaidBoardEvent.TRAP:
 		return PackedVector2Array()
@@ -55,10 +58,12 @@ func enter(phase: StringName, frame: Dictionary, _jump: bool) -> void:
 	view.stage.wet_crossing(_wet)
 
 
-## Whom a container puts out that comes down streets away from them, and that container: one picture.
-func looks(what: String, _frame: Dictionary) -> PackedVector2Array:
-	if what != "victim" or not String(view._what.get("list", "")).ends_with(RaidBoardEvent.FAR):
-		return PackedVector2Array()
+func _is_far() -> bool:
+	return String(view._what.get("list", "")).ends_with(RaidBoardEvent.FAR)
+
+
+## Whom a container puts out that comes down streets away from them, and that container.
+func _far() -> PackedVector2Array:
 	return RaidBoardDrops.all_of_it(view.model, int(view._what["street"]), view.look.number(&"DROP_IN"))
 
 
@@ -66,7 +71,7 @@ func looks(what: String, _frame: Dictionary) -> PackedVector2Array:
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if int(combo["street"]) < 0 or view._what.get("street", -1) != int(combo["street"]):
 		return PackedVector2Array()
-	var out := looks("victim", {})
+	var out := _far() if _is_far() else PackedVector2Array()
 	var mid := PencilShapes.bounds(out).get_center()
 	for i in out.size():  # a round line goes inside the corners of what it is laid in
 		out[i] = mid + (out[i] - mid) * view.look.number(&"DROP_LOOP")
