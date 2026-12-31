@@ -2,6 +2,37 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 19. FALSE ORDERS turns 60 degrees at most; light on the road for all combos
+
+Work branch `claude/helper-raid-walls`, HEAD `a8d7400f4`. Raid regression on this tree: 337 of 337, bad 0 (532 s), one run.
+
+**FALSE ORDERS** (`4a47e9650`, `a8d7400f4`). Pictures `films/round19_orders.jpg`; film of the whole way down, back up and into BOOMERANG: `films/round19_orders_then_boomerang.mp4` (9.3 s, 12 fps).
+- The camera turns 60 degrees at most (it was 132).
+- It looks at two of the four units nearest to the sign: the pair whose backs it sees best.
+- The sign stands on the side they do not march off to. When they walk straight away from us it goes out to the kerb, or it would hide them (third row of the picture: it did).
+- What 60 degrees allow, measured in the three recordings that play as FALSE ORDERS (1 = straight from behind, 0 = from the side, -1 = from the front):
+
+| recording | without the turn | now |
+|---|---|---|
+| boomerang, frame 6 | -0.91 | -0.10 |
+| found, frame 2 | -0.88 | -0.03 |
+| boomerang, frame 4 | -0.48 | 0.52 |
+
+  So in the two worst cases they march across the picture, not away from it. The red plates on their backs still show, because we look from above. More than that needs more than 60 degrees.
+- The old test asked for backs straight on; 60 degrees cannot give that. It now asks that the turn takes them well away from facing us. A new test checks the limit, the pair and the sign's side.
+
+**LIGHT ON THE ROAD** (`4a47e9650`). `films/round19_road_before_after.jpg` (left before, right now; the arrows in the first row are from the round before), `films/round19_all_combos.jpg` (all 17 recordings).
+- The asphalt is darker, and more of it is under water.
+- Shop fronts stand on their heads in the wet: whole and bright near the shop, then only their lamps, long, in three steps out to 42 m.
+- Broken streaks of sign colour run towards the camera on roads, crossings and yards.
+- None of it inside a BLACKOUT. So MUTINY and BLIND PANIC, which play in the dark, look as they did.
+- Two limits. The streaks are not the reflection of a particular sign: their places and colours are drawn by position. The shops in the wet follow the street's own row of shop colours, as before, so a colour on the road can differ from the shop drawn above it. Tying both to the real fronts means handing the shader the fronts of each street: say so if you want it.
+- FLASHOVER, WIPEOUT and CRUSH change least: fire and foam cover their roads.
+
+Not run: the full suite, schema smoke test, content validation. The cost of the road shader on a real graphics card is not measured.
+
+Waiting for: your word that clock, hold and answer have reported, for the critics' sheets with new letters.
+
 ## 18. FALSE ORDERS from close by, the look through all combos, a quieter map: work `a00bc0955`
 
 Raid regression in one run: 336 of 336, no failures. Full suite, schema smoke test and content validation: not run.
