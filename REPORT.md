@@ -1,5 +1,39 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 08:00: my six combos by the critics' rule: finished
+
+**Finished hash: `bf0e7715`** on `claude/helper-raid-clock`. It has your hub `6e97064a` (batch 23) merged in. It replaces `d4ffa6dc` and the WIP `75222724`.
+
+In all six the name lands on the victim while it can still be known. In the five where it is destroyed, the digits come after the name has been read.
+
+- **CRUSH.** One trooper sticks out from under the container on his back, chest and red symbol out, of another the legs. The lamps flicker. 1.75 s after the blow all go to digits.
+- **ROADBLOCK FOR GOOD.** The container lies a little further forward, so the pressed cab is seen before it. Sparks at the blow and four times after it, fewer each time. The red square and the headlights go on and off, then die at 1.9 s. The loop goes round truck and container, though its line cuts the container's near end. The camera leaves 1.7 s (first) and 1.4 s (later) after the name begins to land.
+- **SPILL.** The wet road is a dark sheet with streaks of lamp light, seen before the bike gets there. More sparks. The bike always falls with its saddle to the camera, so it lies flat; the other way round it looked as if it stood. It is held, not destroyed, so there are no digits.
+- **BACKFIRE.** The truck rolls onto its side after it lands, its square to the camera, and burns. Loop round it, then digits. The second truck it hit goes with it.
+- **WIPEOUT, BUSY HANDS.** As in the WIP entry below. The new hollow red is in: in BUSY HANDS the turned-back troopers have dark chests with a red line.
+- **A hit is a light** in all six.
+
+**To look at**
+1. BUSY HANDS: without violet the hacked trooper looks like the other turned-back ones. Only his pose, gun down on the trap, says he did it.
+2. SPILL, later: the camera leaves 1.0 s after the name begins to land. You asked for 1.2 s only for ROADBLOCK FOR GOOD, so I left it.
+3. CRUSH: the legs of the second trooper are hard to tell from the rubble in a small picture. The first one carries it.
+
+**STEP: my question is answered.** Batch 23 hides it in close looks; I took your version whole and dropped mine.
+
+**Hooks, own commits**
+- "raid light: ...": `stage.strike(at, reach, tone, seconds)`; stage, figures, four shaders.
+- "raid figures: ...": `figures.pins` and `pressed_for` (who is crushed can stay in sight), `wreck.dying(seconds)`; figures, boxes, wreck.
+
+**Conflicts I settled:** batch 21: DECISIONS.md, both sides kept. Batch 23: `raid_board_view.gd` and `test_raid_board_view.gd` yours; `raid_board_stage.gd` both; `raid_body.gdshader` your line and my light.
+
+**Checks on the merged tree:** import clean, parse check clean. All raid tests (60 scripts): 644 tests, 0 failing, 1 pending. Four tests are new. The BACKFIRE test that wanted the trucks gone at the landing now wants them there at the name and gone after it.
+
+**Not done**
+- No wide run on this tree. I started one before batch 23: four processes ran out of memory here (one alone held 5.5 GB), so I stopped it. Until then it showed one failing check, "A-217: no SIMULATE art left"; I did not look into it, and none of my changes touch that art.
+- No film of all twelve: six are with firstnight. It is best made once both are joined.
+
+Files, all in `films/round3/`: films `six_first`, `six_later`; sheet `sheet_first.jpg` (it stops at the name of BUSY HANDS, the film does not); three stills each: `crush_*`, `roadblock_*`, `spill_*`, `backfire_*`, `wipeout_*`, `busy_*`. `six_later` and WIPEOUT stills 1 and 3 are from before batch 23.
+
 ## 2026-12-31: WIPEOUT and BUSY HANDS by the critics' rule: stills to look at (WIP `75222724`, do not join yet)
 
 - **WIPEOUT.** The bike hangs three pictures in the air, comes down at the trooper's feet and lies **on** the foam, both red wheels to us. The name and the loop land on it. After 1.55 s it goes to digits from tail to front.
