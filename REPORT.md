@@ -1,5 +1,20 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FIGHT'S SHEET: the four points for rooms
+
+**Take `a145529ba`** on `claude/helper-rooms`: batch 23 (6e97064a9) is in it, and the shop of the report below.
+**Film:** `films/rooms_quiet.mp4` (first choice, in, fight, out, overview, boss). **Before / after:** `stills/rooms_quiet.jpg`.
+
+1. **Beside the wheel it is quiet.** While there is a wheel, everything `RoomStory` lays gives a quarter of its light; on the way in and when the door opens it has all of it. Measured on stills of a tanks room and a rack room: the brighter tenth of what lies left and right is at most 39 % of the wheel's (tanks), 29 % (racks). The worm is dark green on green, no longer black. It holds behind DEFEAT and VICTORY; the runner's photo (15) I did not take again.
+2. **Overview:** the powers' names stand in one column at the right, each with a thin line to its length, crosses before those we put out. The FIGHT stickers of two rooms close together still lie over each other: that is `RoomWords`, which fight is making smaller. I look at it after that push.
+3. **The square:** it was grey because its lamps hung on the boss's lowest power, and we had put that out. While a run climbs it is lit always, its lines are ours where theirs is out, the wet stone shows the strands of both, and it has planters and low lights along the ways. In the city view nothing changed.
+4. **The glass** at the left is dark with the rest now; its broken edges keep a faint rim.
+
+**Tests** on exactly this commit against 6e97064a9: 145 tests, 0 failing, 1 pending, PASSED; schema smoke test passed. Two new tests: the light beside the wheel, the column.
+**Files of others touched:** `room_lock.gd` (`quiet`), `route_room.gdshader` (`given`, an instance value, 1 by default) of fight; `genome_core.gdshader` (only where `glass` > 0).
+**Seen in passing:** `docs/DECISIONS.md` has the heading "H1b: the run at Solace's HQ climbs THE GENOME CORE" three times; it came so from the hub.
+**Not checked:** cost on a real graphics card; the title and back in mid-climb.
+
 ## 2026-12-31, THE SHOP IS ENTERED THROUGH ITS WINDOW, the small ones, and a lit city under the climb
 
 **Take `6361931eb`** on `claude/helper-rooms`: it has batch 23 (6e97064a9) in it. The film was made on `bcd1cbe22`, before that merge.
