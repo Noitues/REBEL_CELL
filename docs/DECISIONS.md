@@ -22466,6 +22466,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The second raid is easier than the browser's**: `wave_evidence` second number 62 -> 26, so about 81 instead of 117 to burn. Our strong bot then holds it in 36% (17% before). The parity checks keep the browser's number (`RaidBNextCheck.BROWSER_EVIDENCE`); one number undoes it.
 - **City map: a colour belongs to an owner.** Pink = our HQ only; one warm gold = ours; green = Solace, whole blocks; small blue and violet neon = nobody's; red = danger; orange-red = fire, Heat, raids.
 - **The enemy's own name stands small under FIGHT** on a street door.
-- **Signatures count in raids**, so a raid is no longer the same as in an older save with the same moves; the raid played by hand in the tests has another campaign.
+- **Signatures count in raids**, so a raid is no longer the same as in an older save with the same moves.
 - **No sentences as hints in the raid** (designer's ruling of 29 December, confirmed against three lines the orchestrator had ordered by mistake): the bar gets its name, EVIDENCE, and signs, nothing else (batch 33).
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
+- **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
