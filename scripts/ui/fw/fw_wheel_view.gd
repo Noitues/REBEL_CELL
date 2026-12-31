@@ -148,17 +148,16 @@ func _assemble_wedges() -> void:
 	_drips.clear()
 	_under.clear()
 	var live: Array[int] = []
-	for w: Dictionary in state.get("wedges", []):
-		if String(w["side"]) != "ours":
-			continue
+	var ours := FwWedgeStore.ours(state)
+	for w in ours:
+		if not _has_wedge(w):
+			FwWedgeStore.start(_centre, w)  # all in the pool, before the first is waited for
+	for w in ours:
 		var idx: int = int(w["index"])
 		live.append(idx)
-		var key: String = "%s|%s|%s" % [_centre, float(w["angle_deg"]), String(w["type"])]
-		var hit: Dictionary = _wedge_cache.get(idx, {})
-		if hit.is_empty() or String(hit["key"]) != key:
-			hit = _bake_wedge(idx, w)
-			hit["key"] = key
-			_wedge_cache[idx] = hit
+		if not _has_wedge(w):
+			_wedge_cache[idx] = FwWedgeStore.take(_centre, w)
+		var hit: Dictionary = _wedge_cache[idx]
 		_bakes[idx] = hit["bake"]
 		_under.append_array(hit["under"] as Array[Dictionary])
 		_drips.append_array(hit["drips"] as Array[Dictionary])
@@ -167,16 +166,20 @@ func _assemble_wedges() -> void:
 			_wedge_cache.erase(k)
 
 
-func _bake_wedge(idx: int, w: Dictionary) -> Dictionary:
-	var bk: Dictionary = FwWedgePaint.bake(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 31, idx % 4)
-	bk["tex"] = ImageTexture.create_from_image(bk["image"])
-	var drips: Array[Dictionary] = []
-	for d in FwDripPass.for_wedge(bk, SEED_BASE + idx * 77):
-		var dd: Dictionary = d
-		dd["wedge"] = idx
-		drips.append(dd)
-	return {"bake": bk, "drips": drips,
-			"under": FwWedgePaint.under_splats(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 53)}
+func _has_wedge(w: Dictionary) -> bool:
+	return (_wedge_cache.get(int(w["index"]), {}) as Dictionary).get("key", "") == FwWedgeStore.key_of(_centre, w)
+
+
+## Starts to paint what `models` will show here and this wheel does not have yet.
+func paint_ahead(models: Array) -> void:
+	var has: Dictionary = {}
+	for hit: Dictionary in _wedge_cache.values():
+		has[hit["key"]] = true
+	FwWedgeStore.ahead(models, has)
+
+
+func _exit_tree() -> void:
+	FwWedgeStore.clear()
 
 
 ## Changes the type of one wedge (the only runtime change a wedge takes here): re-bakes that wedge alone and redraws. Returns false

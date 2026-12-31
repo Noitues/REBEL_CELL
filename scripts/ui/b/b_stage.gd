@@ -184,6 +184,7 @@ func _bake_hand(gs: BCampaignSession) -> void:
 	var fw: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
 	if fw == null:
 		return
+	FwWedgeStore.ahead([FwWheelModel.from_fight(fw.state, fw.content)])  # and the ring's paint
 	for id: String in fw.state.hand:
 		if not is_inside_tree():
 			return
