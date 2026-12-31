@@ -9,6 +9,8 @@ const FILLS := 0.36
 ## Over the road and the foam that covers it, under whoever stands on it (metres; draw order).
 const HIGH := 1.7
 const ORDER := 4
+## That of a CAR FIRE lies so far before its car (metres), not under it.
+const BY_CAR := 21.0
 
 var look: RaidBoardLookData
 ## Corner -> {key, draw: Callable(on, at, r)}: the sticker there is not whole, and drawn like this.
@@ -84,6 +86,8 @@ func _put(kind: String, rests: bool, key: String, at: Vector2, drawn: Callable) 
 	node.material_override = mat
 	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
 	var right := Vector3(sin(yaw), 0.0, cos(yaw))
+	if kind == "FIRE":
+		at += Vector2(-cos(yaw), sin(yaw)) * BY_CAR
 	node.transform = Transform3D(Basis(right, Vector3.UP, right.cross(Vector3.UP)) * Basis(Vector3.UP, look.flat_turn), Vector3(at.x, HIGH, at.y) * look.metre)
 	add_child(node)
 	return {"node": node, "mat": mat, "key": key}
