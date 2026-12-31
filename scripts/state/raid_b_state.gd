@@ -66,6 +66,12 @@ var talented: bool = false
 var hand_blocks: int = 0
 var hand_traps: int = 0
 var kit: Dictionary[String, int] = {}
+## Of what was bought: roadblocks and traps still in the hand, and the streets where a bought roadblock stands.
+var spare_blocks: int = 0
+var spare_traps: Dictionary[String, int] = {}
+var hired: PackedInt32Array = []
+## Credits a HAGGLER has earned; paid when the raid is over.
+var haggled: int = 0
 var bag: Array[RaidBPiece] = []
 ## In the streets.
 var blocks: PackedInt32Array = []:
@@ -194,6 +200,10 @@ func copy() -> RaidBState:
 	c.hand_blocks = hand_blocks
 	c.hand_traps = hand_traps
 	c.kit = kit.duplicate()
+	c.spare_blocks = spare_blocks
+	c.spare_traps = spare_traps
+	c.hired = hired
+	c.haggled = haggled
 	c.bag = bag
 	c.blocks = blocks
 	c.traps = traps

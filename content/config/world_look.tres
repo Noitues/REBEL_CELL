@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+window_back = Vector2(0.1, 0)

@@ -88,11 +88,12 @@ func ended(stand: RaidBStand, row: Dictionary) -> RaidBState:
 	s.rules = RaidBJudge.RULES
 	s.map = RaidBMap.new(next.ground.city, next.ground.hold(o.world, o.held, o.open), o.streets, o.lasting)
 	s.phase = RaidBState.Phase.DONE
-	# what was bought never stays; the raid itself knows no bought pieces yet, so they are left out here
-	s.blocks = PackedInt32Array(end["blocks"].filter(func(e: float) -> bool: return not end["hired"].has(e)))
+	s.blocks = PackedInt32Array(end["blocks"])
+	s.hired = PackedInt32Array(end["hired"])
 	for x: Dictionary in end["traps"]:
-		if not x["buy"]:
-			s.traps.append(_trap(x))
+		var t := _trap(x)
+		t.bought = x["buy"]
+		s.traps.append(t)
 	s.wrecks = PackedInt32Array(end["wrecks"])
 	for g: Dictionary in end["goals"]:
 		s.goals.append(RaidBGoal.new(int(g["n"]), int(g["d"]), g["kind"], int(g["fell"])))

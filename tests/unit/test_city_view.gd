@@ -257,6 +257,73 @@ func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
 	assert_eq(_campaign.model().powers, [false, true, true, true, true] as Array[bool])
 
 
+func test_an_announced_raid_flares_red_on_the_place_they_want_once() -> void:
+	var view := _open()
+	_campaign.raid_due = true
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_eq(view.moves.at("alarm"), 0.0, "headless: only the end picture")
+	_campaign.raid_due = false
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	Motion.force_live = true
+	_campaign.raid_due = true
+	view.show_model(_campaign.model())
+	var most := 0.0
+	for i in 80:
+		view._process(0.05)
+		most = maxf(most, view.moves.at("alarm"))
+		if view.marks.hit == CityViewModel.NOWHERE:
+			assert_eq(view.moves.at("alarm"), 0.0, "not before their way is drawn")
+	assert_almost_eq(most, 1.0, 0.1)
+	assert_eq(view.moves.at("alarm"), 0.0)
+	view.show_model(_campaign.model())
+	for i in 40:
+		view._process(0.05)
+		assert_eq(view.moves.at("alarm"), 0.0, "the same raid is announced once")
+
+
+func test_their_way_ends_outside_the_ring_even_when_the_streets_lead_round_the_place() -> void:
+	var view := _open()
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	var way: PackedVector2Array = m.raid["way"]
+	var on := view.stage.at(int(m.raid["to"]))
+	way.append_array([on, on + Vector2(120, 60)])
+	m.raid["way"] = way
+	view.show_model(m)
+	view._process(0.0)
+	var sign_at := view.marks.px(int(m.raid["to"]))
+	assert_eq(view._cut_at, view._pose)
+	for dash in view._dashes:
+		for p in dash:
+			assert_gt(p.distance_to(sign_at), 36.0)
+
+
+func test_the_light_of_the_city_tells_how_the_campaign_stands() -> void:
+	var view := _open()
+	var ground := view.stage
+	var told := func(key: StringName) -> float: return (ground._mats[0].get_shader_parameter(key) as Vector4).w
+	var m := _campaign.model()
+	m.ours.assign([CityViewModel.HOME])
+	ground.set_places(m)
+	assert_almost_eq(told.call(&"our_glow"), view.look.our_glow.y, 0.001, "the first evening is the warmest")
+	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + 2, "and not hidden by smoke")
+	m.ours.assign(range(view.look.our_glow_until))
+	ground.set_places(m)
+	assert_eq(told.call(&"our_glow"), 0.0)
+	var strong := []
+	for burning in [5, 2, 0]:
+		var bars: Array[bool] = []
+		for i in 5:
+			bars.append(i < burning)
+		ground.set_tower(bars, 0.0)
+		strong.append(told.call(&"core_quarter"))
+	assert_almost_eq(strong[0], view.look.core_quarter.y, 0.001)
+	assert_between(strong[1], view.look.core_quarter.y * view.look.core_least, strong[0] - 0.1, "it sinks with their powers")
+	assert_eq(strong[2], 0.0)
+
+
 func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
 	var view := _open(27)
 	_campaign.raid_due = true
@@ -315,3 +382,19 @@ func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
 	m.finish()
 	assert_eq(m.at("call"), 0.0)
 	assert_false(m.running())
+
+
+## The main roads that lead the eye are the same every time, run through the houses, and light what stands beside them and nothing far off.
+func test_the_main_roads_lead_the_eye() -> void:
+	var city := RaidBoardCity.read(RaidBFought.CITY)
+	var guides := CityGuides.of(city)
+	assert_eq(guides.streets.keys(), CityGuides.of(city).streets.keys(), "the same roads every time")
+	assert_gt(guides.streets.size(), CityGuides.MANY, "each is a run of several streets")
+	var dark := 0
+	for i in city.courses.size():
+		var mid := city.courses[i][0]
+		if guides.streets.has(i):
+			assert_gt(guides.light_at(mid), 0.5, "street %d is lit" % i)
+		elif guides.light_at(mid) == 0.0:
+			dark += 1
+	assert_gt(dark, city.courses.size() / 2, "most of the city lies out of their light")

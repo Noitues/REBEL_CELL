@@ -6,7 +6,7 @@ extends RefCounted
 ## 2/3). View only.
 
 ## The street behind the page: dimmed (the plates: about 44 % of the street shows).
-const BACKDROP_DIM := 0.56
+const BACKDROP_DIM := 0.34
 ## Lime terminal glass (T4 W5): the pick panels.
 const GLASS := Color(Palette.NET_BG_INNER, 0.9)
 const LIME := Palette.CELL_ACID

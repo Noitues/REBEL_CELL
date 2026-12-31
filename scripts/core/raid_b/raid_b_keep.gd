@@ -16,10 +16,14 @@ var wrecks: int = 0
 
 var _next: RaidBOrder
 var _best: Array[RaidBOffer] = []
+var _here: RaidBMap = null
 
 
 ## `next`: the raid after this one, with these numbers and rules. `more`: so many plays above the raid's own may stay (ENTRENCH, if it works with the health our HQ has now).
-func _init(ground: RaidBGround, numbers: RaidBAfterData, raid_rules: RaidBData, after: RaidBAftermath, next: RaidBOrder, more: int = 0) -> void:
+## `here`: the map of the raid just fought (`RaidBState.map`): a play is offered only with a place on it, for nobody can point at another; null: anywhere in
+## the city, as in the browser.
+func _init(ground: RaidBGround, numbers: RaidBAfterData, raid_rules: RaidBData, after: RaidBAftermath, next: RaidBOrder, more: int = 0, here: RaidBMap = null) -> void:
+	_here = here
 	rules = raid_rules
 	_next = next
 	_best = after.best.duplicate()
@@ -92,9 +96,13 @@ func _offer() -> void:
 ## The first of these works that can be built, or {}.
 func _first(list: Array[Dictionary]) -> Dictionary:
 	for q in list:
-		if build.why(q) == "":
+		if _is_here(q) and build.why(q) == "":
 			return q
 	return {}
+
+
+func _is_here(work: Dictionary) -> bool:
+	return _here == null or (_here.city_corner.has(int(work["n"])) if work.has("n") else _here.city_street.has(int(work["e"])))
 
 
 ## Another place for a work of this kind: on their way, from what they want back; else anywhere on our ground.
@@ -113,6 +121,6 @@ func _elsewhere(kind: String, course: RaidBWay) -> Dictionary:
 	for e in build.hold.streets.size():
 		if build.hold.streets[e] == RaidBHold.YOURS:
 			var q := build.in_street(kind, e)[0]
-			if build.why(q) == "":
+			if _is_here(q) and build.why(q) == "":
 				return q
 	return {}

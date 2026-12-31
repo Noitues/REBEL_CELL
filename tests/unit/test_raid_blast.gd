@@ -258,6 +258,40 @@ func _busy(view: RaidBoardView) -> RaidBoardBusy:
 
 
 ## A hit throws light on the street and on whoever stands there, for a moment; with less motion or fewer effects it does not.
+## The one who did it is whole in the picture, his gun down on the trap, until the scout goes to pieces; then he goes where he is by the rules.
+func test_who_set_off_the_trap_stays_at_it_while_the_name_is_read() -> void:
+	var view := _view("busy", 4)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var part: RaidBoardBusy = _part(view, RaidBoardBusy)
+	view.show_frame(5)
+	assert_ne(_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible), -1.0)
+	var by: int = part._run["by"]
+	assert_ne(by, -1)
+	var body: Node3D = view.stage.figures._bodies[by]
+	var at := Vector2(body.position.x, body.position.z) / view.look.metre
+	var trap: Vector2 = (part._run["way"][part._run["us"][0]] as PackedVector2Array)[0]
+	assert_lt(at.distance_to(trap), part._high() * RaidBoardBusy.BY_IT, "within reach of the trap")
+	var feet := view.stage.pixel(at)
+	var body_px := view.stage.px(part._high())
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(feet - Vector2(body_px * 0.4, body_px), Vector2(body_px * 0.8, body_px))), "head to feet")
+	_run_until(view, func() -> bool: return part._t > float(part._run["hits"][part._run["us"][0]]) + view.look.number(&"BUSY_STIFF") + RaidBoardBusy.GOES_ON + 0.1)
+	assert_true(view.stage.figures._bodies.has(by), "nothing happened to him")
+
+
+## Nobody stands before the bike as it lies.
+func test_the_foam_makes_room_for_a_wipeout() -> void:
+	var view := _view("wipeout", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	var part: RaidBoardBlast = _part(view, RaidBoardBlast)
+	view.show_frame(8)
+	assert_ne(_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible), -1.0)
+	var end := part._end_of(part._run, part._run["us"][0])
+	for id: int in view.stage.figures._bodies:
+		if not (part._run["us"] as Array).has(id):
+			var body: Node3D = view.stage.figures._bodies[id]
+			assert_gt((Vector2(body.position.x, body.position.z) / view.look.metre).distance_to(end), view.look.number(&"WIPE_ROOM") * part._high() - 1.0)
+
+
 func test_a_hit_is_a_light() -> void:
 	var view := _view("first", 32)
 	view.stage.strike(Vector2(10, 20), 50.0, Palette.NO_TINT, 0.4)

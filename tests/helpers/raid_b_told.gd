@@ -15,7 +15,7 @@ static func of(s: RaidBState) -> Dictionary:
 		"dark": s.dark.map(_zone.bind(true)), "did": s.did.map(_deed), "doors": s.doors.map(_zone.bind(false)), "dropped": s.dropped, "drops": s.drops, "due": s.due, "ev": s.evidence, "fast": s.fast,
 		"fired": s.fired.map(_trap.bind(true)), "fires": s.fires.map(_zone.bind(false)), "foams": s.foams.map(_zone.bind(false)), "fuses": s.fuses.map(func(z: RaidBFuse) -> Dictionary: return {"t": _trap(z.trap), "left": z.left, "id": z.spring}),
 		"gates": s.gates.map(func(g: RaidBGate) -> Dictionary: return {"es": g.streets, "open": g.open, "opens": g.opens, "shuts": g.shuts}),
-		"giftAt": {}, "gifts": [], "goals": null, "gone": s.cards_burned, "gunned": s.gunned, "jams": s.jams.map(_zone.bind(false)), "kit": s.kit,
+		"giftAt": {}, "gifts": [], "goals": null, "gone": s.cards_burned, "gunned": s.gunned, "jams": s.jams.map(_zone.bind(false)), "kit": s.kit, "spare": s.spare_blocks, "spareT": s.spare_traps, "hired": s.hired, "haggled": s.haggled if s.haggled else null,
 		"left": s.stayed.map(func(q: RaidBLeft) -> Dictionary: return {"sign": q.sign, "kind": q.kind, "i": q.place}),
 		"lines": _places(s.lines) if s.talented else null, "live": {"block": s.live_block, "trap": s.live_trap, "hand": s.live_hand if s.live_hand else null, "refit": s.live_refit}, "load": s.load, "locks": s.locks, "market": s.market, "marks": s.marks, "mended": s.mended, "moved": s.moved,
 		"outside": s.outside, "own": s.own if s.is_last() else null, "paid": s.paid, "phase": ["crew", "plan", "run", "stay", "done"][s.phase],
@@ -78,8 +78,8 @@ static func _zone(z: RaidBZone, is_dark: bool) -> Dictionary:
 
 static func _trap(t: RaidBTrap, is_fired: bool = false) -> Dictionary:
 	if is_fired:
-		return _some({"n": t.corner, "kind": t.kind, "who": t.who, "twin": t.twin, "id": t.spring}, {"from": t.place})
-	return _some({"free": t.free, "boom": t.returned, "n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung, "over": t.over, "wide": t.wide if not t.wide.is_empty() else null}, {"from": t.place, "side": t.side})
+		return _some({"n": t.corner, "kind": t.kind, "who": t.who, "twin": t.twin, "buy": t.bought, "id": t.spring}, {"from": t.place})
+	return _some({"free": t.free, "boom": t.returned, "n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung, "over": t.over, "buy": t.bought, "wide": t.wide if not t.wide.is_empty() else null}, {"from": t.place, "side": t.side})
 
 
 static func _combo(c: RaidBCombo) -> Dictionary:
@@ -99,7 +99,7 @@ static func _places(all: Dictionary) -> Dictionary:
 
 
 static func _deed(d: RaidBDeed) -> Dictionary:
-	var o := _some({"id": d.id, "step": d.step, "who": d.who, "twin": d.twin}, {"trap": d.corner, "from": d.place})
+	var o := _some({"id": d.id, "step": d.step, "who": d.who, "twin": d.twin, "buy": d.bought}, {"trap": d.corner, "from": d.place})
 	match d.piece:
 		"WALL":
 			o["wall"] = d.wall
