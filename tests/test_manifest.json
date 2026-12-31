@@ -2024,6 +2024,10 @@
 		"res://tests/unit/test_end_to_title.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_by_hand.gd": {
+			"seconds": 300.0,
+			"tier": "full"
 		}
 	}
 }

@@ -1111,3 +1111,13 @@ func test_houses_give_way_to_the_units_as_they_are_drawn() -> void:
 	var first: Vector4 = shows.call()[0]
 	assert_true(view.stage.figures.is_visible_in_tree())
 	assert_true(view.stage.room().grow(view.stage.px(view.look.body_high * view.stage.bulk)).has_point(view.stage.pixel(Vector2(first.x, first.y) / view.look.metre)), "and it is about those in the picture")
+
+
+func test_step_is_there_while_a_combo_is_set_up() -> void:
+	var view := _open("wipeout")
+	view.show_frame(7, true)
+	view.show_frame(8)  # foam, and another trap that is ready lies in it
+	var open_ := await BoundedWait.until(get_tree(), func() -> bool: return view._combo_open, 20.0)
+	assert_true(open_, "the camera stays down for the second one")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.go.is_visible_in_tree() and view.go.modulate.a > 0.6, 5.0), "and STEP can be seen")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")
