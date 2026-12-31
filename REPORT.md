@@ -2,6 +2,29 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 18. FALSE ORDERS from close by, the look through all combos, a quieter map: work `a00bc0955`
+
+Raid regression in one run: 336 of 336, no failures. Full suite, schema smoke test and content validation: not run.
+
+**1. FALSE ORDERS** (`films/round18_orders_mutiny.jpg`, first four). The camera is a third closer, on the two next to the sign. All listen with their heads to the sign. Then they turn and march off in step, with their backs to us, and the sign writes the arrows ahead of them while they turn. The sign stands free at the crossing.
+- To see their backs, the camera turns as it comes down from the map: in this raid by about 130 degrees. In stills that costs nothing. In motion it is a big turn, and I have not judged it in a film. If it is too much, `BEHIND_MOST` in `voice.tres` limits it.
+- The red sign on a trooper's back is the same as on its chest. In a small still, the helmet without its green visor tells you it is the back.
+
+**2. MUTINY: its street has to stay dark.** By the rules MUTINY only happens in a BLACKOUT: the game's own hint reads "first BLACKOUT on the commander, then FALSE ORDERS". In our recording the blackout covers corner 15, where the commander stands. Lit shops there would show something that is not so. Instead the machines in a blackout now have a pale blue edge on one side. It is subtle; the pictures are in the same sheet, last two. BLACKOUT and BLIND PANIC get it too.
+
+**Looked through all of them** (`films/round18_all_combos.jpg`, one still each, taken before this commit):
+
+| Combos | Neon round it | Changed |
+|---|---|---|
+| BACKFIRE, BOOMERANG, BUSY HANDS, CAR FIRE, FOAM, MARKET DAY, ROADBLOCK FOR GOOD, SPILL, STAMPEDE, WIPEOUT, FALSE ORDERS, JAM | yes | nothing for the light |
+| CRUSH, FLASHOVER | little: foam or fire fills the picture | nothing |
+| BLACKOUT | yes, outside the dark circle | blue edge |
+| BLIND PANIC, MUTINY | none, they are in a blackout | blue edge |
+
+**3. Map** (`films/round18_map.jpg`). Streets away from units, traps and targets are quieter. **I was wrong in report 17:** what I called burnt cars beside HEX is rubble, a street closed for good. Its stones are larger now. I changed nothing on burnt cars.
+
+**4. Sheets:** I wait for your word that clock, hold and answer have reported.
+
 ## 17. All five points are done: work `af65b7e81`. For clock: the poses are there
 
 Branch `claude/helper-raid-walls`, on top of hub `561ea7fa9`.
