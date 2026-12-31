@@ -433,3 +433,18 @@ func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> voi
 	assert_eq(world._across(), 0.0)
 	world._pose.pitch = world.numbers.bow_steep.y
 	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")
+
+
+func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var move := LockOpening.new()
+	autofree(move)
+	move.lock = RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	move._take = StreetRouteConfigData.shipped().rooms["lock"]["take"]
+	move.lock.on_glass = true
+	move._state(0.0)
+	assert_true(move.lock.on_glass, "it still fades with the page")
+	move._state(move._seconds())
+	assert_false(move.lock.on_glass, "a tank before the wall stands before the wheel")
+	assert_gte(float(move.lock.parted_px()["by"]), 0.0)
