@@ -1,8 +1,9 @@
 class_name RaidBoardBackfire
 extends RaidBoardPart
 ## BACKFIRE (docs/storyboards/raid/backfire.md), package 7 of the raid board: a TRUCK is half way through our roadblock as the car behind it goes up. The
-## fire runs along the road and under it, and the blast throws it backwards off the roadblock, over its tail onto its roof and its side. It burns there
-## under its name, then it falls to 0s and 1s. The roadblock stands. View only; its clock runs from the moment the car goes up.
+## car shoots a jet of fire under it, that lifts its tail while it still shoves: roadblock, truck and car in one line, seen from the side. Then the blast
+## throws it backwards off the roadblock, over its tail onto its roof, on to the car. It burns there under its name, then it falls to 0s and 1s. The
+## roadblock stands. View only; its clock runs from the moment the car goes up.
 
 ## It comes apart from its tail to its nose (own heights).
 const FROM_TAIL: Array[Vector3] = [Vector3(0.0, 0.3, -0.8), Vector3(0.0, 0.3, 0.8)]
@@ -15,11 +16,21 @@ const ASIDE := 3.2
 ## The one behind leans so far (radians) when the first comes down on its nose.
 const KNOCKED := 0.22
 const TRAIL_POINTS := 12
+## The jet, from the outside in: how wide (shares of FLIP_JET), how far it goes towards white.
+const JET: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.62, 0.5), Vector2(0.28, 1.0)]
+const JET_POINTS := 9
+## How high over the road it runs, and how far it sways (own heights).
+const JET_HIGH := 0.2
+const JET_SWAYS := 0.05
+## It comes out on our side of the truck (own heights from its middle), so that it is seen.
+const JET_NEAR := 0.42
+const JET_FARTHEST := 3.4
 ## What burns on it as it flies (own heights): its two rear corners.
 const BURNS: Array[Vector3] = [Vector3(-0.32, 0.3, 0.7), Vector3(0.32, 0.3, 0.7)]
 
 var flames: RaidBoardFlames
 var trails := RaidBoardTrails.new()
+var jet := RaidBoardTrails.new()
 var _flip: RaidBoardBackflip
 var _run: Dictionary = {}  # what is on: {frame, us: ids, the one at the roadblock first, from: id -> city point, way: the way it rams, wall: city point, line: the way of the fire}
 var _t := -1.0  # seconds since the car went up, less than 0 before
@@ -27,11 +38,15 @@ var _done: Dictionary = {}
 var _base := Transform3D.IDENTITY  # where the model of the first stands (world)
 var _over := false
 var _shoved := 0.0
+var _lit := false  # the jet lights the truck
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
-		trails.free()
+	if what == NOTIFICATION_PREDELETE:
+		if is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
+			trails.free()
+		if is_instance_valid(jet) and jet.get_parent() == null:
+			jet.free()
 
 
 func built(stage: RaidBoardStage) -> void:
@@ -40,6 +55,8 @@ func built(stage: RaidBoardStage) -> void:
 		flames = RaidBoardFlames.new(view.look)
 		stage.add_to_city(flames)
 		stage.add_to_city(trails)
+		jet.on_street = true
+		stage.add_to_city(jet)
 
 
 func opening(_model: RaidBoardModel) -> void:
@@ -66,6 +83,10 @@ func _clear() -> void:
 
 func _put_out() -> void:
 	trails.clear()
+	jet.clear()
+	if view != null and view.stage != null and _lit:
+		view.stage.figures.glow_at = Vector4.ZERO
+		_lit = false
 	if flames != null:
 		flames.clear()
 
@@ -110,7 +131,10 @@ func _plan(frame: Dictionary) -> Dictionary:
 	back.append_array(view.model.path([corner[first], came[first]]).slice(1) if int(came[first]) >= 0 else PackedVector2Array([at - way * _high() * 20.0]))
 	var from_wall := _high() * RaidBoardRams.NOSE
 	var from := {first: (wall[first] as Vector2) - way * from_wall}
-	var ends := RaidBoardMarks.along(back, from_wall + _flip.reach() * _high())
+	var falls := from_wall + _flip.reach() * _high()
+	if trap == int(corner[first]):  # on to the car, where that is near enough
+		falls = clampf((wall[first] as Vector2).distance_to(at) + _high() * _n(&"FLIP_ONTO"), falls * 0.75, falls * 1.35)
+	var ends := RaidBoardMarks.along(back, falls)
 	var behind := maxf(from_wall + _high() * RaidBoardRams.QUEUE, ((wall[first] as Vector2).distance_to(at) if trap == int(corner[first]) else 0.0) + _high() * _n(&"FLIP_CLEAR"))
 	for i in range(1, us.size()):  # the next waits behind the car
 		from[us[i]] = RaidBoardMarks.along(back, behind + _high() * RaidBoardRams.QUEUE * (i - 1))
@@ -118,7 +142,7 @@ func _plan(frame: Dictionary) -> Dictionary:
 	if trap != int(corner[first]):
 		line = RaidBoardBusy.street(view.model, RaidBoardFront.even(view.model, trap, 1.0), trap, corner[first])
 	line.append(from[first] + way * _high() * UNDER)
-	return {"frame": frame, "us": us, "from": from, "way": way, "wall": wall[first], "line": line, "ends": ends, "back": back, "bare": behind + _high() * RaidBoardRams.QUEUE * (us.size() - 1)}
+	return {"frame": frame, "us": us, "from": from, "way": way, "wall": wall[first], "car": view.model.corners[trap], "line": line, "ends": ends, "back": back, "bare": behind + _high() * RaidBoardRams.QUEUE * (us.size() - 1)}
 
 
 ## "maker": the truck at its roadblock; "victim": that, and where it will lie.
@@ -128,8 +152,31 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var out := PackedVector2Array([q["wall"], q["from"][q["us"][0]]])
 	if what == "victim":
-		out.append(q["ends"])
+		var ahead := _seen_along(q)
+		var right := Vector2(-ahead.y, ahead.x)
+		for p: Vector2 in [q["wall"], q["from"][q["us"][0]], q["ends"]]:
+			out.append_array([p + ahead * _high() * _n(&"SEEN_HIGH"), p - ahead * _high() * 0.4, p - right * _high() * 0.5, p + right * _high() * 0.5])
+		out.append((q["ends"] as Vector2) - (q["way"] as Vector2) * _high() * _n(&"SEEN_PAST"))  # its nose, as it lies
 	return out
+
+
+## The camera stands so that roadblock, truck and car are in one line across the picture.
+func behind() -> float:
+	var q := _run if not _run.is_empty() else _plan(view.marks.coming())
+	if q.is_empty():
+		return INF
+	var ahead := _seen_along(q)
+	return wrapf(rad_to_deg(atan2(-ahead.y, ahead.x)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
+
+
+## The way (city, 1 long) the camera looks at `q` (as _plan): across the street, from the side that costs the smaller turn, and a little on to the
+## nose of the truck.
+func _seen_along(q: Dictionary) -> Vector2:
+	var yaw := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var used := Vector2(cos(yaw), -sin(yaw))
+	var way: Vector2 = q["way"]
+	var across := way.orthogonal() * (1.0 if way.orthogonal().dot(used) >= 0.0 else -1.0)
+	return (across - way * tan(deg_to_rad(_n(&"SEEN_NOSE")))).normalized()
 
 
 ## Cue {do: "part", what: "burn"}: they are at the roadblock, and the car behind them is about to go up.
@@ -160,7 +207,7 @@ func _side() -> float:
 
 ## The way to the camera over the ground.
 func _eye() -> Vector2:
-	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn + view.stage.stand.x)
 	return Vector2(-cos(eye), sin(eye))
 
 
@@ -184,7 +231,7 @@ func facts() -> Dictionary:
 	return {"contact": _blast() - _t, "settled": _rests() - _t}
 
 
-## It goes round the one that burns.
+## It goes round the one that burns and the car it lies on.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "BACKFIRE":
 		return PackedVector2Array()
@@ -210,8 +257,9 @@ func stands(units: Dictionary, _delta: float) -> void:
 		q["ram"] = 0.0
 		if i == 0 and t < 0.0:
 			q["ram"] = 0.5 + 0.5 * sin(_shoved * SHOVES * PI)
+			q["place"] = _lifted(smoothstep(0.0, 1.0, (_t - _n(&"FLIP_CAR") - _n(&"JET_TAKES")) / (_n(&"FLIP_RUNS") - _n(&"JET_TAKES"))) * (1.0 + 0.12 * sin(_shoved * 60.0)))
 		elif i == 0:
-			q["place"] = _flip.place(t, _side())
+			q["place"] = _flip.place(t, _side()) * _lifted(1.0 - smoothstep(0.0, 0.4, (t - _flip.still) / _flip.takes))  # from where the jet had it
 			if t >= _flip.lands():
 				q["unit"] = (q["unit"] as Dictionary).merged({"by": "FIRE", "hold": 1}, true)  # it burns as everybody does who is held in a fire
 			q["white"] = t < _flip.still
@@ -220,6 +268,13 @@ func stands(units: Dictionary, _delta: float) -> void:
 		else:  # it is knocked over to one side by the one that comes down before it
 			var over := smoothstep(0.0, 1.0, (t - _flip.lands()) / RaidBoardBackflip.ROLLS_FOR)
 			q["place"] = Transform3D(Basis(Vector3.BACK, -_side() * KNOCKED * over), Vector3(0.0, 0.0, -0.3 * over))
+
+
+## The jet has the truck by its tail, by `share`: it stands on its nose so far.
+func _lifted(share: float) -> Transform3D:
+	var nose := Vector3(0.0, 0.0, 0.9)
+	var tips := Basis(Vector3.RIGHT, _n(&"JET_LIFTS") * share)
+	return Transform3D(tips, nose - tips * nose)
 
 
 ## The way ahead of who stands at `at` on the way they came.
@@ -261,6 +316,8 @@ func advance(delta: float) -> void:
 	var debris := view.stage.props.debris
 	if _t >= _n(&"FLIP_CAR") and _once("runs"):
 		flames.run(_run["line"], _n(&"FLIP_RUNS"), _n(&"FLIP_LOW") * _high() * metre, _n(&"FLIP_RUNS") + _n(&"FLIP_GLOWS"), _n(&"FLIP_EACH"))
+	if _t >= _n(&"FLIP_CAR") + _n(&"JET_TAKES") and _once("jet"):  # it breaks at the plough
+		flames.burst(at + (_run["way"] as Vector2) * _high() * UNDER + _eye() * _high() * JET_NEAR, _high() * 0.22, _n(&"JET_BREAKS") * _high() * metre, _n(&"FLIP_RUNS") * 1.6, 6)
 	if _t >= _blast() and _once("blast"):
 		flames.burst(at, _high() * _n(&"FLIP_WIDE"), _n(&"FLIP_TALL") * _high() * metre, _n(&"FLIP_LIVES"), int(_n(&"FLIP_FLAMES")))
 		view.marks.hits.knock(Vector2(0.6, -0.8), _n(&"FLIP_KNOCK"))
@@ -273,6 +330,7 @@ func advance(delta: float) -> void:
 		debris.sparks(_world(_run["ends"]), int(_n(&"FLIP_SPARKS")) / 2, back)
 		for side: float in [-1.0, 0.0, 1.0]:  # it burns behind and at both ends: its square stays clear
 			flames.burst(_run["ends"] - _eye() * _high() * 0.5 + (_run["way"] as Vector2) * side * _high() * 0.8, _high() * 0.35, _n(&"FLIP_BURNS") * _high() * metre, _flip.rests() - _flip.lands() + _n(&"FLIP_LIES") + _n(&"FLIP_FALLS") * 2.0, 5)
+	_draw_jet(at)
 	_draw_fire(first, _t - _blast())
 
 
@@ -286,6 +344,37 @@ func _once(what: String) -> bool:
 
 func _world(p: Vector2) -> Vector3:
 	return Vector3(p.x, 0.0, p.y) * view.look.metre
+
+
+## The car shoots its fire along the road, under the truck at `at` as far as its nose.
+func _draw_jet(at: Vector2) -> void:
+	var since := _t - _n(&"FLIP_CAR")
+	var on := since > 0.0 and _t < _blast() + _flip.still
+	var car: Vector2 = _run["car"]
+	if car.distance_to(at) > _high() * JET_FARTHEST:  # it burns a street away: its fire comes round the houses, and shoots from right behind the truck
+		car = at - (_run["way"] as Vector2) * _high() * JET_FARTHEST * 0.6
+	var near := _eye() * _high() * JET_NEAR
+	var to := at + (_run["way"] as Vector2) * _high() * UNDER + near
+	car += near
+	var share := clampf(since / _n(&"JET_TAKES"), 0.0, 1.0)
+	var metre := view.look.metre
+	var side := (to - car).normalized().orthogonal()
+	for i in JET.size():
+		var pts := PackedVector3Array()
+		if on:
+			for k in JET_POINTS:
+				var d := share * (1.0 - float(k) / (JET_POINTS - 1))
+				var p := car.lerp(to, d) + side * sin(_t * 47.0 + d * 11.0 + i) * JET_SWAYS * _high() * d
+				pts.append(Vector3(p.x, _high() * (JET_HIGH + JET_SWAYS * sin(_t * 61.0 + d * 8.0 + i * 2.0)), p.y) * metre)
+		jet.draw("%d" % i, pts, _n(&"FLIP_JET") * JET[i].x * _high() * metre * (1.0 + 0.15 * sin(_t * 70.0 + i)), view.look.fire.lerp(view.look.lamp, minf(1.0, JET[i].y * 2.0)).lerp(Palette.NO_TINT, maxf(0.0, JET[i].y * 2.0 - 1.0)), view.stage.figures.facing.z, i)
+	if on and share >= 1.0:
+		var from := view.stage.props.world(at.lerp(car, 0.4), _high() * 0.2)
+		view.stage.figures.glow_at = Vector4(from.x, from.y, from.z, _high() * 3.0 * metre)
+		view.stage.figures.glow_color = view.look.fire.srgb_to_linear() * _n(&"JET_LIGHT")
+		_lit = true
+	elif _lit:
+		view.stage.figures.glow_at = Vector4.ZERO
+		_lit = false
 
 
 ## The truck draws its fire through the air behind it.

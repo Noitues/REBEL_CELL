@@ -140,6 +140,15 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var word_off_s := 0.4
 ## A page comes over the street: seconds until photo and word have made room, and how much darker the street is under it.
 @export var aside_s := 0.55
+## What was taken from it: its size beside the runner's photo and behind it, how much it grows on the way, how far beside the photo it stops (photo widths), how long
+## it takes to slip behind it (s).
+@export var piece_scale := 0.8
+@export var piece_small := 0.45
+@export var piece_lift := 0.12
+@export var piece_beside := 1.1
+@export var tuck_s := 0.35
+## Before it comes TAKEN stands alone this long after its last beat (s).
+@export var page_after := 0.7
 @export_range(0.0, 1.0) var aside_dark := 0.34
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
@@ -173,10 +182,15 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var city_close := 0.2
 ## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
 @export var last_row_at := 0.15
-## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.
+## We stop: the photos of the living, their scale where there is room, the share of the width the whole row may take, and where it lies (share of
+## the height): over the corporation's ground, not ours.
+@export var stop_scale := 0.95
+@export_range(0.1, 1.0) var stop_wide := 0.8
+@export var stop_row_at := 0.3
+## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is in its middle.
 @export var last_house_px := Vector2(10, 17)
-@export var last_halo_px := 80.0
-@export var last_halo := 0.16
+@export var last_halo_px := 120.0
+@export var last_halo := 0.7
 
 @export_group("Out of the Core")
 ## Air round the window as the camera is out of it.

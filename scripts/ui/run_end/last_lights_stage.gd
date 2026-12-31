@@ -1,22 +1,22 @@
 class_name LastLightsStage
 extends Control
 ## How a campaign ends when we are the ones who stop (storyboard H5), over the city view. NOBODY LEFT: the
-## last empty photo finds the others, the city comes up under them, our ground goes dark from the outside in. WE STOP: the living
-## walk out, then we turn our own lights off. A function of one clock (`seek`), like RunEndStage. View only.
+## last empty photo finds the others, the city comes up under them, our ground goes dark from the outside in. WE STOP: the
+## living stay with us until our last light, are laid face down, and we put it out. A function of one clock (`seek`), like RunEndStage. View only.
 
-## Our last window is out and the edge is at rest: the lock (NOBODY LEFT) or the case file (WE STOP) takes over from this picture.
+## Our last window is out and the edge is at rest: what comes next takes over from this picture.
 signal rested
 
 const LAST := &"last"
 const STOP := &"stop"
+## So many discs, one in the other, make the soft light round our last lamp.
+const RINGS := 24
 ## What the lock says after NOBODY LEFT (`RansomLock.reason`): no server fell.
 const REASON := "nobody is left to answer." # TR
 
 var edge: StringName = LAST
 var row: PeopleRow = null
 var ground: LastGround = null
-## The case file (WE STOP), or null: it comes up from below and stays.
-var paper: Control = null
 var _look: RunEndLookData = null
 var _window: Control = null
 var _t := 0.0
@@ -24,14 +24,13 @@ var _playing := false
 
 
 ## `p_ground`: our ground in the city that stands under this view. `people`: the lost in the order they went (NOBODY LEFT) or the
-## living (WE STOP), as PeopleRow takes them.
-func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], p_paper: Control = null) -> void:
+## living (WE STOP), as PeopleRow takes them. `p_row`: their row, if it lies on the screen already.
+func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], p_row: PeopleRow = null) -> void:
 	name = "LastLightsStage"
 	edge = p_edge
 	ground = p_ground
 	if ground != null:
 		ground.stage.lend(self)
-	paper = p_paper
 	_look = RunEndLookData.shipped()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -42,11 +41,13 @@ func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], 
 	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_window.draw.connect(_draw_window)
 	add_child(_window)
-	row = PeopleRow.new()
-	add_child(row)
-	row.setup(people, edge == LAST, _look)
-	if paper != null:
-		add_child(paper)
+	row = p_row
+	if row != null:
+		row.reparent(self)
+	else:
+		row = PeopleRow.new()
+		add_child(row)
+		row.setup(people, edge == LAST, _look)
 	seek(0.0)
 
 
@@ -81,12 +82,9 @@ func seek(t: float) -> void:
 		else:
 			row.gather(_k(&"row"), _look.down_photo_at)
 	else:
-		row.leave(_k(&"leave"))
+		row.high = _look.stop_row_at
+		row.ours(_k(&"come"), _k(&"turn"), _k(&"go"))
 	_seek_city()
-	if paper != null:
-		var p := _k(&"paper")
-		paper.visible = p > 0.0
-		paper.position.y = size.y * (1.0 - p) * (1.0 - p)
 	_window.queue_redraw()
 
 
@@ -138,8 +136,8 @@ func _draw_window() -> void:
 	var warm := _look.door_color
 	# Its light lies flat on the streets round it.
 	_window.draw_set_transform(foot, 0.0, Vector2(1.0, 0.5))
-	for i in 3:
-		_window.draw_circle(Vector2.ZERO, _look.last_halo_px * px * (1.0 - 0.3 * i), Color(warm, _look.last_halo * on))
+	for i in RINGS:
+		_window.draw_circle(Vector2.ZERO, _look.last_halo_px * px * (1.0 - float(i) / RINGS), Color(warm, _look.last_halo * on / RINGS))
 	_window.draw_set_transform(Vector2.ZERO)
 	var up := Vector2(0.0, -h)
 	var left := foot + Vector2(-side.x, side.y)

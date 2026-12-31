@@ -83,6 +83,10 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## The seam between the street and its fights, where it is not the shipped one (null).
+var fw_seam: FwSeamConfigData = null
+## Opened elsewhere than it was saved, for it was saved in a raid of the old kind (`BOldRaidSave`). Never saved.
+var left_old_raid: bool = false
 ## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
 ## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
 var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
@@ -104,6 +108,9 @@ var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
+## The waiting raid as far as the player has come in it, when they left it in the middle (`RaidLive.left_off`): {"moves": the moves as JSON, "asked"}; empty:
+## not begun. No input of the campaign: that is the whole raid, once it is over.
+var raid_left: Dictionary = {}
 ## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},
 ## plus fact records {k: raid | aftermath | end | restart, ...}.
 var log: Array[Dictionary] = []
@@ -305,6 +312,16 @@ func sell_price(o: BOperativeState) -> int:
 	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
 
 
+## The integrity `o` starts a netrun's fights with.
+func full_integrity(o: BOperativeState) -> int:
+	var seam := fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+	if not seam.health_counts:
+		return seam.integrity_scale
+	var street := StreetSession.make(c, K)
+	street.fw_seam = seam
+	return street.integrity_full(o)
+
+
 ## The integrity of whoever is on a netrun ({hp, max}), {} outside one: on the fight's scale, live in a fight, the run health carried to that scale
 ## (FwStreetAdapter.integrity_in) everywhere else on the street.
 func run_health() -> Dictionary:
@@ -312,7 +329,8 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	var scale: int = c.street.integrity_full if c.street.integrity_full > 0 \
+		else (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
@@ -620,6 +638,10 @@ func move(m: String) -> Dictionary:
 	var fell: Dictionary = archive.whereabouts(self)
 	var lost0: int = c.lost_ops.size()
 	var r: Dictionary = move0(m)
+	if sc0 == BCampaignState.SCREEN_FIGHT and c.screen == sc0 and ss != null and ss.fw != null and FwStreetAdapter.is_move(m):
+		inputs.append(m)  # a card or SEND IT changes the fight alone: nothing the cell or the archive reads
+		_log_move(m, r, sc0, raids0)
+		return r
 	cell_step()
 	archive.sweep(self)
 	crew_book.sweep(self)
@@ -830,13 +852,17 @@ func holster_move(b: String) -> Dictionary:
 	return _ok()
 
 
+## The deck `op` brings into a four-wedge fight, without what implants add.
+func fw_deck(op: BOperativeState) -> PackedStringArray:
+	return FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), c.seed)["deck"]
+
+
 ## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
 ## unique cards) without the dead card (rarity J), sorted by id, each once.
 func fw_holster_keys(op: BOperativeState) -> Array:
 	var content: FwContent = FwContent.shared()
-	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
 	var seen: Dictionary = {}
-	for k in lo["deck"]:
+	for k in fw_deck(op):
 		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
 		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
 			seen[String(k)] = true
@@ -1469,6 +1495,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.fw_seam = fw_seam
 	ss.RK = RK
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick

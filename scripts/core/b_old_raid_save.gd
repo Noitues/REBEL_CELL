@@ -20,8 +20,12 @@ static func open(d: Variant, K: TakeoverContent = null, RK: RaidContent = null, 
 		return got
 	var gs: BCampaignSession = got
 	if gs.c.screen != BCampaignState.SCREEN_AFTER:
-		return BCampaignSave.load_save(BCampaignSave.shortened(d, watch._before), K, RK, city_maker)
+		got = BCampaignSave.load_save(BCampaignSave.shortened(d, watch._before), K, RK, city_maker)
+		if got is BCampaignSession:
+			(got as BCampaignSession).left_old_raid = true
+		return got
 	finish(gs)
+	gs.left_old_raid = true
 	return gs
 
 

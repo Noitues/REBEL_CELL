@@ -8,6 +8,8 @@ signal in_street
 signal network_requested
 ## The raid at hand is to be played.
 signal raid_requested
+## The raid at hand has come so far: the campaign keeps it, should the player leave (`RaidLive.left_off`).
+signal raid_noted(left: Dictionary)
 ## A raid is over and told: the screen of the rules may come.
 signal raid_done
 signal workshop_requested(tab: String)
@@ -107,6 +109,8 @@ func _init() -> void:
 	round.view.hand.only_people = true
 	round.view.market_pressed.connect(_to_market)
 	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if _away:
+			return  # a raid or a run has the screen, though its places can still be pressed
 		if site == CityViewModel.HOME:
 			hq_requested.emit()
 		else:
@@ -116,6 +120,7 @@ func _init() -> void:
 	add_child(round)
 	_pieces = RaidPieces.new(round.view)
 	_pieces.intent.connect(intent.emit)
+	_pieces.words = func() -> Dictionary: return raid.trap_words() if raid != null else {}
 	round.view.bought.connect(func(what: String) -> void:
 		_pieces.fly(what)
 		intent.emit(what))
@@ -138,17 +143,21 @@ func _init() -> void:
 
 ## CREW at `person` of the model; `level`: with the level that waits laid open.
 func _open_person(person: int, level: bool) -> void:
+	if _away:
+		return
 	LevelWay.open(round.view, person, facts.people[person], level)
 
 
 func _to_market() -> void:
+	if _away:
+		return
 	workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 
 
 ## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
-	while p != null and is_ancestor_of(p.node):
+	while p != null and p.mode != &"raid" and is_ancestor_of(p.node):  # the board of a raid has facts of its own
 		WorldPanels.left(p.node)
 		p = WorldPanels.place()
 
@@ -242,6 +251,7 @@ func play_raid() -> void:
 	_deal()
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
+	raid.noted.connect(raid_noted.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()
@@ -333,6 +343,7 @@ func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
+	round.view.hand.doors = false
 	_says.hide()
 	round.view.marks.loses = []
 	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
@@ -352,11 +363,12 @@ func _deal() -> void:
 	if _calls:
 		round.view.call_out()
 	_calls = false
-	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
 	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
+	var net := _sticker(&"network", NETWORK, RaidSticker.WHITE if raided else RaidSticker.YELLOW, -2.0, network_requested.emit)
 	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
 	net.position = corner - net.size
 	var at := look.doors_at
+	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
@@ -365,7 +377,10 @@ func _deal() -> void:
 			raid = RaidOfCampaign.new(self)
 			raid.known.connect(_raid_known)
 			add_child(raid)
-		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
+			if not gs.raid_left.is_empty() and raid.waits != null:  # it was left in the middle: straight back to it
+				raid_requested.emit()
+				return
+		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
 		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
 		_pieces_sign()
 
@@ -419,8 +434,8 @@ func _put_answers() -> void:
 		_says.position = (first.position - Vector2(0, _says.size.y + look.stay_gap)).clamp(Vector2.ZERO, size - _says.size)
 
 
-func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable) -> RaidSticker:
-	var s := RaidSticker.new(word, UiTheme.HEADING, fill, tilt)
+func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable, step: int = UiTheme.HEADING) -> RaidSticker:
+	var s := RaidSticker.new(word, step, fill, tilt)
 	s.focus_mode = Control.FOCUS_NONE
 	s.pressed.connect(pressed)
 	add_child(s)

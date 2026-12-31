@@ -2,7 +2,6 @@ class_name CityPhoto
 extends Control
 ## Lab: one of the crew as a photo: in the hand, on a site where they are locked, or held over one.
 
-const FACES := {"HACKER": &"ghost", "GUNNER": &"breaker", "SAPPER": &"wrecker", "FIXER": &"rigger"}
 const SIZE := Vector2(100, 124)
 
 var person: Dictionary
@@ -42,8 +41,7 @@ func _draw() -> void:
 		draw_rect(all.grow(4.0), Palette.PENCIL_PLAN)
 	draw_rect(all, Palette.PAPER if not away else Palette.PAPER.darkened(0.62))
 	var pic := Rect2(Vector2(6, 6) * k, Vector2(size.x - 12.0 * k, size.y - 32.0 * k))
-	var cls: StringName = FACES[person["cls"]]
-	var at := PortraitBust.print_texture(cls, 0) as AtlasTexture
+	var at := PersonFace.photo(StringName(person["cls"]), person["sign"])
 	var region := PortraitBust.square_region(at.region)
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, Color(1.25, 1.25, 1.25) if not away and not lost else Color(0.3, 0.3, 0.34))

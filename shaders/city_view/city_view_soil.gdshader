@@ -12,10 +12,10 @@ bool inland(vec2 p) {
 	return cv_beside(p) + cv_beside(p + a) * cv_beside(p - a) + cv_beside(p + b) * cv_beside(p - b) > 0.5;
 }
 
-varying flat float warm;
+varying flat float evening;
 
 void vertex() {
-	warm = cv_warm();
+	evening = cv_evening();
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -41,7 +41,7 @@ void fragment() {
 		vec2 q = fract(m / vec2(31.0, 27.0)) - 0.5; // lamps in the yards
 		col += vec3(1.0, 0.55, 0.2) * step(length(q * vec2(31.0, 27.0)), 4.0) * step(0.7, rb_hash(floor(m / vec2(31.0, 27.0)))) * power * 0.7;
 	}
-	col = mix(col, vec3(0.5, 0.38, 0.19), spot * 0.85);
+	col = mix(col, vec3(0.075, 0.055, 0.04), spot * 0.85);
 	if (UV2.x > 3.5) col = mix(vec3(0.03, 0.04, 0.07), vec3(0.8, 0.42, 0.14), power * step(0.4, fract((m.x + m.y) / 34.0)));
 	else if (UV2.x > 2.5 || sea) { // what stands on the bank lies in the water, drawn long towards the eye
 		vec2 to_eye = normalize(vec2(-1.0, 1.0));
@@ -60,14 +60,18 @@ void fragment() {
 		col *= 1.0 + water_life;
 		if (theirs > 0.0) { // theirs lie in it too: cold, thinner, green before their tower
 			vec2 bank = at.xz - to_eye * 24.0;
-			vec3 cool = mix(rb_hash(vec2(slab, 8.0)) > 0.8 ? vec3(0.62, 0.36, 0.15) : vec3(0.16, 0.5, 0.56), CV_CORE, min(1.0, cv_core(bank) * 1.6)) + cv_neon(bank);
+			vec3 cool = mix(rb_hash(vec2(slab, 8.0)) > 0.8 ? vec3(0.62, 0.36, 0.15) : vec3(0.16, 0.5, 0.56), CV_CORE, min(1.0, cv_core(bank) * 1.6)) + cv_night_neon(bank);
 			col += cool * step(0.35, fract(along / 9.0 + band * 3.0)) * theirs * (1.0 - 0.8 * near) * bank_life * (1.0 - cv_cut(at.xz));
 		}
 	}
 	if (UV2.x < 2.5 && !sea) {
 		col *= mix(1.0, 0.5, state.z * (1.0 - spot));
-		col += (CV_CORE * cv_core(at.xz) * 0.05 + cv_neon(at.xz) * 0.06 * cv_beside(at.xz)) * (1.0 - power);
-		col = col * (1.0 + 0.8 * warm * power) + cv_glow(at.xz, warm) * 0.05;
+		col += (CV_CORE * cv_core(at.xz) * 0.05 + cv_night_neon(at.xz) * 0.06 * cv_beside(at.xz)) * (1.0 - power);
+		col = col * (1.0 + 0.8 * evening * power) + cv_glow(at.xz, evening) * 0.05;
+	}
+	if (!sea && UV2.x < 2.5) {
+		col = cv_scar(col, at.xz, cv_quarter(at.xz).w * on_map, 0.7);
+		col *= 1.0 - 0.8 * cv_ink(at.xz, power);
 	}
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);
 	col = cv_haze(col * (1.0 + 0.8 * state.w * step(home_light.w, 0.0)), 1.0 - SCREEN_UV.y, at.xz);

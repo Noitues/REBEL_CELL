@@ -78,13 +78,22 @@ func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewMode
 	coming.play(first, heat, won)
 
 
+## The prepared raid was begun before (`RaidLive.take_up`): the board stands at once where it was left, and no scene is shown again.
+func resume(city: CityViewModel) -> void:
+	play(city, city.heat, false)
+	coming.hand.complete_motion()
+	if board == null:
+		coming.to_the_posts.emit()
+	posts.complete_motion()
+
+
 ## The map tips until it is the raid's table.
 func _down() -> void:
 	board = RaidBoardView.new()
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var opening := RaidBoardOpening.new()
-	opening.from_city = true
+	opening.from_city = live.moves.is_empty()
 	board.join(opening)
 	var near := CityMeshes.of_session().borrow_near(_id)
 	live.show_on(board, near)

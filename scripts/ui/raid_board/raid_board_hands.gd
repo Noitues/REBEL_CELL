@@ -139,7 +139,9 @@ static func trap_corners(f: Dictionary, kind: String) -> Array:
 static func may_take(f: Dictionary, kind: String) -> bool:
 	if not f["phase"] in ["plan", "run"]:
 		return false
-	return int(f["stock"]["roadblocks"]) > 0 and not f["used_up"]["roadblock"] if kind == WALL else has_trap(f, kind)
+	if kind != WALL:
+		return has_trap(f, kind)
+	return not f["used_up"]["roadblock"] and (f["phase"] == "run" or int(f["stock"]["roadblocks"]) > 0)  # while they walk the MARKET throws one that is in no stock
 
 
 ## Whether a trap of `kind` can be laid at all now.

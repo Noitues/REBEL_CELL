@@ -49,6 +49,8 @@ const WHY_DRIFT := "save_does_not_replay"
 ## The save of `gs` at its current input (a plain JSON-able Dictionary).
 static func save(gs: BCampaignSession) -> Dictionary:
 	var d: Dictionary = _save0(gs)
+	if not gs.raid_left.is_empty():
+		d["raid_left"] = gs.raid_left.duplicate()  # an added key: a save without it begins the waiting raid at its beginning
 	if has_dev_input(gs.inputs):
 		d["dev"] = true  # JS1: a jump start's save; only a build with the dev gate on loads it
 	return d
@@ -174,6 +176,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		gs.log = L
 	if not gs.draft_signature:  # FWB14 (G2) migration: the crew of an older save gets its signature now, by the same seeded rule
 		gs.ensure_signatures()
+	if d.get("raid_left") is Dictionary and gs.c.screen == BCampaignState.SCREEN_BRIEF:
+		gs.raid_left = d["raid_left"]
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 
@@ -182,7 +186,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 static func shortened(d: Dictionary, count: int) -> Dictionary:
 	var out := d.duplicate()
 	out["inputs"] = (d["inputs"] as Array).slice(0, count)
-	for of_the_end: String in ["digest", "route", "log", "archive", "moves"]:
+	for of_the_end: String in ["digest", "route", "log", "archive", "moves", "raid_left"]:
 		out.erase(of_the_end)
 	return out
 

@@ -16,8 +16,8 @@ const GROUP := &"panel_layers"
 const LOOK := preload("res://content/config/panel_look.tres")
 ## Over every scene's own layers, under Fx (100).
 const LAYER := 95
-## `moving`: a flight between two places. The pages say what the place it came from said, and nothing can be chosen.
-const MODES: Array[StringName] = [&"city", &"run", &"fight", &"raid", &"moving"]
+## `over`: the campaign is over, only PAUSE still answers something. `moving`: a flight between two places. The pages say what the place it came from said, and nothing can be chosen.
+const MODES: Array[StringName] = [&"city", &"run", &"fight", &"raid", &"moving", &"over"]
 const OPEN := &"panel_open"
 const SWITCH := &"panel_switch"
 const CLOSE := &"panel_close"
@@ -106,6 +106,7 @@ func stay_last() -> void:
 func place_is(now: PanelPlace) -> void:
 	if standing() and _held != now:
 		close_now()
+	tabs.shown = PanelTabs.of_mode(now.mode) if now != null else PanelTabs.IDS
 	tabs.visible = standing() or now != null
 
 
@@ -125,7 +126,7 @@ func toggle(id: StringName) -> void:
 ## Opens `id` over the game, or turns over to it from the open one. `at` is where on it: a person's id for CREW, &"root" or &"upgrade" for HQ,
 ## [kind, id] of an entry for the ARCHIVE.
 func open(id: StringName, at: Variant = null) -> void:
-	if not is_inside_tree() or WorldPanels.place() == null:
+	if not is_inside_tree() or WorldPanels.place() == null or not tabs.shown.has(id):
 		return
 	if Fx.transitioning():
 		wanted = id
@@ -240,7 +241,7 @@ func _make(id: StringName) -> PanelPage:
 		p.menu.save_first = WorldPanels.first_of(&"save")
 		p.at = WorldPanels.first_of(&"pause_at")
 		return p
-	if WorldPanels.session() != null:
+	if WorldPanels.session() != null and not WorldPanels.place().facts.is_valid():  # a raid has facts of its own
 		return PanelArchivePage.new() if id == &"hq" else PanelRosterPage.new()
 	return HqPage.new() if id == &"hq" else CrewPage.new()
 
@@ -460,7 +461,7 @@ func _asked(event: InputEvent) -> StringName:
 	var typing := get_viewport().gui_get_focus_owner()
 	if typing is LineEdit or typing is TextEdit:
 		return &""
-	for i in PanelTabs.IDS:
+	for i in tabs.shown:
 		if event.is_action(PanelTabs.ACTIONS[i]):
 			# A player who put a key of the fight on H or C keeps it there: the tab still opens the panel.
 			for a in Settings.REBINDABLE:
