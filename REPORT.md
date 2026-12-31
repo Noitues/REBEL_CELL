@@ -40,6 +40,20 @@ On batch 24 (bbf5a785b), with cityraid d1add5bb3 merged in. **Its wide run is go
 - City to raid and back: in cityraid's film (`bh6_raid_in_the_game.mp4`) there is no cut on the way home, the places come up again and flare. Next cityraid gives the map the real start and way, so the red way is the same before and after DEFEND.
 
 **Tests so far on this state's parts:** city page 10, climb 13, each 0 failing, both before batch 24 was merged.
+# FOR BATCH 26: 8b31adc74 IS GREEN
+
+On batch 25 (561ea7fa9), with cityraid 66c545ac3 (the map shows the way a raid really takes, none before it is known).
+
+**The wide run** (206 scripts, on 34b9eb590; 8b31adc74 adds one line to a test):
+- 0 failing tests. Two shards ran to their end (137 scripts, 1059 tests, 15 pending).
+- The third was killed by the system: **out of memory** (kernel log: this process 5 GB, all three 14 GB on a 15 GB machine). Its scripts were then run one by one: all pass. That very likely explains the broken shard of the run before too. On these machines a wide run wants `-j 2`.
+- test_panels_pages left the setting `by_mouse` changed, on the hub as well: one line puts it back. Green now.
+- Full suite not run.
+
+**Not seen on film yet:** the red way before DEFEND, now that it is the real one.
+**Merge note:** `raid_board_for_good.gd`: your new block kept, with cityraid's guard `view._what.is_empty()` in the condition after it.
+
+The films of the entry below still show this state's row and doors.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
