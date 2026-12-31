@@ -11,6 +11,9 @@ const TILTS := [-2.0, 1.4, -0.8, 1.9, -1.5, 0.7, 2.1, -1.2]
 const CAPTION := "COMBOS" # TR
 const FOOT_HIGH := 76.0
 const SLAP_NEXT := 0.35
+## The way out lies where STEP does: so far from the lower right corner (px).
+const BACK := "BACK"
+const BACK_AT := Vector2(48, 48)
 
 var stickers: Dictionary = {}  # id -> RaidComboSticker
 var told := ""  # the combo whose words stand at the foot
@@ -18,6 +21,7 @@ var _look: RaidBoardLookData
 var _back := ColorRect.new()
 var _liner: LinerPanel
 var _foot: Label
+var back := RaidSticker.new(BACK, UiTheme.DISPLAY, RaidSticker.YELLOW, -2.0)
 
 
 func _init(look: RaidBoardLookData) -> void:
@@ -29,6 +33,9 @@ func _init(look: RaidBoardLookData) -> void:
 		if e is InputEventMouseButton and e.is_pressed():
 			closed.emit())
 	add_child(_back)
+	back.name = "Back"
+	back.pressed.connect(closed.emit)
+	add_child(back)
 	hide()
 
 
@@ -84,6 +91,8 @@ func open(book: RaidBoardBook, known: Array, fresh: Array, carried: Array, jump:
 		_tell(fresh.back(), book, carried)
 	_liner.reset_size()
 	_liner.position = (size - _liner.size) * 0.5
+	back.reset_size()
+	back.position = size - back.size - BACK_AT
 
 
 func _tell(id: String, book: RaidBoardBook, carried: Array) -> void:

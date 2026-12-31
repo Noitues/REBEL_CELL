@@ -103,11 +103,11 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 	d.home_now = c.hq_hp
 	d.home_max = c.hq_max
 	for r in c.raids:
-		if r["grade"] == BCampaignRaid.GRADE_OVERRUN or int(r["hqAfter"]) <= 0:
-			d.raids_lost += 1
-		else:
+		if r["grade"] == BCampaignRaid.GRADE_HELD:
 			d.raids_won += 1
-		d.raid_log.append({"heat": int(r["heat"]), "words": _raid_words(r, d.heat_max)})
+		else:
+			d.raids_lost += 1
+		d.raid_log.append({"heat": int(r["heat"]), "words": _raid_words(r)})
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ:
 			d.held += 1 if s["state"] == "claimed" else 0
@@ -132,14 +132,20 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 	return d
 
 
-## How one raid went, in the words of the port's own page.
-static func _raid_words(r: Dictionary, purge: int) -> String:
-	var words := "HELD"
-	if r["grade"] == BCampaignRaid.GRADE_REACHED:
-		words = "HQ HIT, HELD"
-	elif r["grade"] == BCampaignRaid.GRADE_OVERRUN:
-		words = "OVERRUN, HQ LOST" if int(r["hqAfter"]) <= 0 else "OVERRUN, CELL SURVIVED"
-	return ("PURGE: " if int(r["heat"]) >= purge else "") + words
+## How one raid went. On the city it is about our evidence (`RaidBCampaign.grade_of`); the older kind, which counts its rounds, about our HQ.
+static func _raid_words(r: Dictionary) -> String:
+	var words := ""
+	if int(r["hqAfter"]) <= 0:
+		words = "HQ LOST" if not r.has("rounds") else "OVERRUN, HQ LOST"
+	elif not r.has("rounds"):
+		words = "NOTHING FOUND" if r["grade"] == BCampaignRaid.GRADE_HELD else "EVIDENCE FOUND"
+		if int(r["hqDmg"]) > 0:
+			words += ", HQ -%d" % int(r["hqDmg"])
+	elif r["grade"] == BCampaignRaid.GRADE_HELD:
+		words = "HELD"
+	else:
+		words = "HQ HIT, HELD" if r["grade"] == BCampaignRaid.GRADE_REACHED else "OVERRUN, CELL SURVIVED"
+	return ("PURGE: " if r["purge"] else "") + words
 
 
 static func _boss() -> Dictionary:

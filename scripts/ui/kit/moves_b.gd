@@ -46,7 +46,9 @@ static func _list(game: BGame) -> Dictionary:
 	if ov != null:
 		return _overlay(game, ov)
 	var c: BCampaignState = game.gs.c
-	var out: Dictionary
+	var out: Dictionary = _run_end(game)
+	if not out.is_empty():
+		return out
 	match c.screen:
 		BCampaignState.SCREEN_OPS:
 			out = _ops(game)
@@ -75,6 +77,23 @@ static func _list(game: BGame) -> Dictionary:
 			game.open_menu()
 			return ""))
 	return out
+
+
+## A run's end is in the picture (`BRunEnd`) while the rules are further already: nothing can be done but go on from it. Empty: none is, or the run's report lies
+## over it, which has moves of its own.
+static func _run_end(game: BGame) -> Dictionary:
+	var end: RunEndStage = game.ending.stage if game.ending != null else null
+	if end == null or game.ending.lies_under() and game.view is BNetrunRewardView:
+		return {}
+	if end.waiting():
+		return {"screen": "run_end", "moves": [GameMoves.mv("continue", "CONTINUE (the fight is lost)", func(_a: Dictionary) -> String:
+			end.go_on()
+			return "")]}
+	if end.motion_running() or not end.verb.visible or end.verb.disabled:
+		return {"screen": "run_end", "waiting": "the run's end is playing"}
+	return {"screen": "run_end", "moves": [GameMoves.mv("to_the_city", RunEndStage.VERB, func(_a: Dictionary) -> String:
+		end.verb.pressed.emit()
+		return "")]}
 
 
 ## `m` as the session's move (what a view's `intent` signal ends in); "" = done, else the refusal in the game's words.
@@ -347,7 +366,7 @@ static func _shop(game: BGame) -> Dictionary:
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
 	var op: BOperativeState = gs.ss.runner()
-	for cd in op.deck:
+	for cd in gs.ss.won_stickers(op) if gs.c.fw_goods else op.deck:
 		for w in ["upgrade", "remove", "transform"]:
 			if (gs.ss.shop_why(w, str(cd.id)) as Dictionary).is_empty():
 				moves.append(_intent("%s:%d" % [w, cd.id], "%s %s" % [w.to_upper(), _card_name(gs, cd.k)], game, "%s:%d" % [w, cd.id]))

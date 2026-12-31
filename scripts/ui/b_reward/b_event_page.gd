@@ -219,13 +219,16 @@ func _strip(opt: Dictionary, y: float) -> float:
 		if not m.begins_with("ev:%s:" % oid):
 			continue
 		var cid: int = int(m.get_slice(":", 2))
-		var cs: TakeoverCardState = ss.runner().card(cid)
+		var cs: TakeoverCardState = null
+		for s: TakeoverCardState in EventRules.choices(ss, opt):
+			if s.id == cid:
+				cs = s
 		if cs == null:
 			continue
 		if x + CARD_SIZE.x > PAGE.x - PAD:
 			x = PAD + UiTheme.SP_M
 			yy += CARD_SIZE.y + ROW_GAP
-		var st := BRewardSticker.new().setup(cs.k, cs.up, ss.K.card(cs.k), CARD_SIZE)
+		var st := BRewardSticker.new().setup(cs.k, cs.up, null if ss.c.fw_goods else ss.K.card(cs.k), CARD_SIZE)
 		st.name = "Card_%d" % cid
 		st.position = Vector2(x, yy)
 		var mv: String = m

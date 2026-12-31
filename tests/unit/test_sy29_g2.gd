@@ -357,7 +357,7 @@ func test_supply_lines_opens_a_payload_page_before_the_first_node() -> void:
 	assert_eq(g.c.screen, BCampaignState.SCREEN_NETRUN, "no SUPPLY LINES: the street opens at once")
 	g.to_city(true)
 	_place(g, [SUPPLY])
-	var d0: int = op.deck.size()
+	var d0: int = op.fw_cards.size()
 	assert_true(bool(g.move("site:%s@%d" % [site["id"], op.id])["ok"]))
 	assert_eq(g.c.screen, BCampaignState.SCREEN_REWARD)
 	var o: StreetOfferState = g.c.offer
@@ -376,7 +376,7 @@ func test_supply_lines_opens_a_payload_page_before_the_first_node() -> void:
 	assert_true(bool(g.move("card:%s" % k)["ok"]))
 	assert_eq(g.c.screen, BCampaignState.SCREEN_NETRUN)
 	assert_null(g.c.offer)
-	assert_eq(op.deck.size(), d0 + 1)
+	assert_eq(op.fw_cards.size(), d0 + 1)
 	# skipping is legal; OPEN SOURCE adds a card
 	g.to_city(true)
 	_place(g, [SUPPLY, OPEN])
@@ -384,7 +384,7 @@ func test_supply_lines_opens_a_payload_page_before_the_first_node() -> void:
 	assert_eq(g.c.offer.cards.size(), 4, "SUPPLY LINES + OPEN SOURCE: four cards")
 	assert_true(bool(g.move("card:skip")["ok"]))
 	assert_eq(g.c.screen, BCampaignState.SCREEN_NETRUN)
-	assert_eq(op.deck.size(), d0 + 1, "a skip adds nothing")
+	assert_eq(op.fw_cards.size(), d0 + 1, "a skip adds nothing")
 
 
 # ---------------------------------------------------------------- implants: carriers and prices

@@ -18,12 +18,12 @@ var lift := 0.0:
 		queue_redraw()
 
 
-## Paints what the four covers need while the game loads. Returns the motif count.
-static func prewarm_all() -> int:
-	var n := 0
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	var out: Array[Array] = []
 	for i in LOOK.titles.size():
-		n += ClosedNotebook.prewarm(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i])
-	return n
+		out.append(ClosedNotebook.cover_of(LOOK.titles[i], NotebookCoverArt.STYLE_ARCHIVE if i == 2 else NotebookCoverArt.STYLE_ROSTER, LOOK.sizes[i]))
+	return out
 
 
 func _init(p_place: int) -> void:

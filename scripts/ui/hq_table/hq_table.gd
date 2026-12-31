@@ -39,9 +39,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 
-## Paints what the four covers need while the game loads. Returns how many pictures.
-static func warm() -> int:
-	return HqClosedBook.prewarm_all()
+## The four covers as `NbCoversAhead` paints them.
+static func covers() -> Array[Array]:
+	return HqClosedBook.covers()
 
 
 ## Call Down: the campaign this table shows (read only).

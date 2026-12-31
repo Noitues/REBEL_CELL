@@ -42,9 +42,12 @@ const PATCH_HEART := Rect2(190.0, 34.0, 30.0, 30.0)
 const PATCH_TAG := Vector2(204.0, 70.0)
 ## The open book: a cell's size, its sticker's size and place in it, how many rows.
 const CELL := Vector2(148, 144)
-const STICKER_BOX := Vector2(136, 136)
-const STICKER_AT := Vector2(4, 4)
+const STICKER_BOX := Vector2(116, 116)
+const STICKER_AT := Vector2(14, 0)
 const ROLL_ROWS := 2
+## The tag on a sticker in the book that can be removed.
+const REMOVE_SCALE := 0.66
+const REMOVE_AT := Vector2(34, 101)
 
 ## The deck's sticker book is open; it was opened by a press on it (then it comes up from the counter).
 var _book_open: bool = false
@@ -158,8 +161,8 @@ func _counter_box(host: Control, o: StreetOfferState) -> void:
 	host.add_child(box)
 	var hit := Control.new()
 	hit.name = "BoxHit"
-	hit.position = box.position
-	hit.size = Vector2(BStashLook.BOX_SIZE.x * BOX_SCALE, BStashLook.BOX_SIZE.y * BOX_SCALE)
+	hit.size = BStashLook.BOX_SIZE * BOX_SCALE
+	hit.position = BOX_AT - hit.size * 0.5  # the box shrinks about its middle: its own position is not its corner
 	hit.mouse_filter = Control.MOUSE_FILTER_PASS
 	hit.mouse_entered.connect(func() -> void: BStashLook.hover(hit, PackedStringArray()))
 	hit.mouse_exited.connect(func() -> void: BStashLook.unhover(hit))
@@ -228,7 +231,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 		"buy":
 			if gs.c.fw_goods:
 				var f: FwCardData = gs.ss.four_wedge().cards[x]
-				return {"title": f.display_name.to_upper(), "text": f.rule_text, "foot": ""}
+				return {"title": f.display_name.to_upper(), "text": FwCardWords.of(f), "foot": ""}
 			return {"title": card_name(x).to_upper(), "text": BCardText.of(gs.K.card(x)), "foot": ""}
 		"patch":
 			var now := gs.run_health()
@@ -272,14 +275,8 @@ func _ware(w: String, id: String) -> Dictionary:
 func _make_groups(op: BOperativeState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var at: Dictionary = {}
-	if op == null:
-		return out
-	var deck: Array = []
-	if gs.c.fw_goods:
-		deck = Array(FwStreetAdapter.deck_of(op, gs.c.seed))
-	else:
-		deck = op.deck.map(func(x: TakeoverCardState) -> String: return x.k)
-	for k: String in deck:
+	for x in FwStreetAdapter.shown_deck(gs.c, op):
+		var k := String(x["k"])
 		if not at.has(k):
 			at[k] = out.size()
 			out.append({"k": k, "up": 0, "n": 0})
@@ -385,6 +382,14 @@ func _cell(g: Dictionary) -> Control:
 		n.name = "Count"
 		n.position = Vector2(STICKER_AT.x + (STICKER_BOX.x - n.get_minimum_size().x) * 0.5, -UiTheme.SP_XS)
 		cell.add_child(n)
+	var op := gs.ss.runner()
+	var at := op.fw_cards.find(g["k"]) if gs.c.fw_goods else -1
+	if at >= 0:  # won or bought: it can go again, one at a time
+		var x := str(at)
+		var tag := _take_tag("remove", x, "REMOVE", PriceRules.hag(gs.c, PriceRules.remove_price(op, gs.K)), gs.ss.shop_why("remove", x), at)
+		tag.scale = Vector2.ONE * REMOVE_SCALE
+		tag.hang_at(REMOVE_AT)
+		cell.add_child(tag)
 	return cell
 
 
