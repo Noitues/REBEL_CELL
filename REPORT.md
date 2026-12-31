@@ -29,6 +29,8 @@ Walls' newer map look (up to cb6478dff) is **not** in this and not measured. Not
 
 **Sheet:** `films/world_raid_cost.jpg` (left before, right now; map above, closest look below).
 
+**Batch 28 came out while I measured. Please take this as one patch, not as a merge of my branch: `films/raid_cost_on_hub28.patch`** (`git am` on 446b3f84e). A whole merge meets nine conflicts, nearly all of them city's light against my quarters. That is the join city is making now, so I left it to them. The patch is 99a0b1b17 alone, with the hub's own fix of the mirrors kept. On 446b3f84e the map goes from 870 to 581 ms (1.79 to 1.30 of the city), the pictures are the same but for a few moving pixels, and eight scripts pass (world, city_meshes, cityraid_joined, raid_end, lint, world_route, the_climb, gl_light). Batch 28 has the mirrors' compile fault cured already. After city's join I merge the hub and look at the dive again.
+
 **Tests:** quick check green (129 tests), cityraid_joined, raid_end, the_climb, world_route and five more pass; a real round of 877 frames without an error, which plays no raid. Full suite and `whole_loop` not run. Measured only without a card.
 
 ## 716231bd6 - FINISHED, take this instead of 24e018ed4: my two faults of the dive, and one command for the user's card (2026-12-31)

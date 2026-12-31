@@ -1,0 +1,391 @@
+From aaac8bba19b9be6ade6547be0988e6b99c223ac4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:39:59 +0000
+Subject: [PATCH] The raid board costs what the street costs: rails, stairs and
+ tanks are only drawn where they are seen, no wall is worked out twice
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014To8X8pq8Y4KTG7iEagjom
+---
+ docs/DECISIONS.md                             |  8 ++
+ docs/handoff/raid_reintegration/WORLD_COST.md | 37 +++++++
+ scripts/ui/city_meshes/city_near.gd           | 97 +++++++++++++++++--
+ scripts/ui/raid_board/raid_board_stage.gd     | 12 +++
+ scripts/ui/world/world.gd                     |  4 +
+ scripts/ui/world/world_shaders.gd             |  7 ++
+ tests/unit/test_city_meshes.gd                | 14 ++-
+ tests/unit/test_world.gd                      |  6 +-
+ tools/transition_lab/world_cost.gd            | 12 ++-
+ 9 files changed, 183 insertions(+), 14 deletions(-)
+
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+index 73fa7568f..e38305f94 100644
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -21877,3 +21877,11 @@ Open questions for the designer:
+ - The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
+ - A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
+ - Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
++- The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
++- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
++- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
++- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
++
++### 2026-12-31: the raid board costs what the street costs (world)
++- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
++- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+diff --git a/docs/handoff/raid_reintegration/WORLD_COST.md b/docs/handoff/raid_reintegration/WORLD_COST.md
+index cd4cc3b23..8ff6a8f20 100644
+--- a/docs/handoff/raid_reintegration/WORLD_COST.md
++++ b/docs/handoff/raid_reintegration/WORLD_COST.md
+@@ -125,3 +125,40 @@ In this order. None of it is measured on a card; it is what the counts point to.
+ 4. **Memory**: about 300 MB at the most at 1280 x 720. No worry on a card with 2 GB; the least sure on a laptop whose graphics share the computer's memory.
+ 
+ I would not worry about lights and shadows (none), see-through layers (1.5 at the most), the World's own 10 to 250 draws, or half a million triangles.
++
++## The city lit by district (2026-12-31)
++
++`world_lab --measure`, llvmpipe, 1280 x 720, ms a picture, one run each; two runs of the same state differ by up to about 10 %. Draws, triangles and memory are the same.
++
++| stand | before | now |
++|---|---|---|
++| city | 399 | 358 |
++| the Core from the city | 334 | 315 |
++| down, 2.5 s | 276 | 253 |
++| down, 4.0 s | 569 | 568 |
++| down, 5.2 s | 667 | 623 |
++| the street | 598 | 563 |
++
++So it is not dearer. The first version was (city 465): it went through 32 places for every point. The quiet round a place is now in the quarters' map.
++That map (208 x 208) takes 58 ms in the pool once, and 0.3 ms on the main thread when the places change. THE CLIMB's own stands were not measured.
++
++With rooms' living windows and the near side left standing (d08ad75e3): city 352, down 4.0 s 617, down 5.2 s 660, the street 582 ms; 40 to 50 more draws and about
++120,000 more triangles from 4.0 s down to the street. `bow_steep` came after this measurement.
++
++## The raid board (2026-12-31)
++
++Milliseconds a picture without a graphics card (1280 x 720, 4x); single runs move by 10 to 20 %, so read them against the city of the same run.
++
++| | city | map (planning) | closest look | table |
++|---|---|---|---|---|
++| before (with walls c8264b10a) | 385 | 931 | 302 | houses 572, smooth edges 134, city's ground 53, shadows 45 |
++| 1. fittings in meshes of their own | 402 | 624 | 337 | houses 262, smooth edges 269, city's ground 104, city's masses 90, mirrors 53 |
++| 2. nothing thrown away pixel by pixel, no mirrors on the map | 394 | 499 | 293 | not taken again |
++
++1. `CityNear.fittings`: rails, stairs, tanks and machines were 546,000 of the houses' 777,000 triangles of the whole quarter. From above the shader threw every
++   pixel of them away. `CityNear.fit` hides them exactly as long as it does; the same for the street and our own HQ.
++2. `WorldShaders.RAID_LEFT_OUT`: what is left out of a raid's house is known at its corners. With a `discard` the depth pass works out every wall once more.
++3. The mirrors are hidden below the `stuff` from which their shader shows them.
++
++`card_minute` at 10 s each: raid 962 -> 527, street 471 -> 478, city 387 -> 400, fight 250 -> 245.
++Rain, units and ink were not dear enough to be told from the noise. What is left on the map: smooth edges, the houses' pixels, the city's ground under it.
+diff --git a/scripts/ui/city_meshes/city_near.gd b/scripts/ui/city_meshes/city_near.gd
+index ed9e8c824..20f5fd4fa 100644
+--- a/scripts/ui/city_meshes/city_near.gd
++++ b/scripts/ui/city_meshes/city_near.gd
+@@ -8,9 +8,15 @@ const RIM := 40.0
+ ## A block that is left out stands here, so that every other one keeps its number.
+ const AWAY := Vector2(1e6, 1e6)
+ const TILE := 320.0
++## What stands on roofs and hangs on walls (`raid_building.gdshader`: UV2.y between these) is only drawn from this much `stuff` on. From further up the
++## shader throws all of it away, so there it is not even handed over.
++const FITTED := 0.1
++const FITS := Vector2(3.5, 8.5)
+ 
+ ## The houses, whole houses to a tile of `TILE` metres: what is not in the picture is not drawn.
+ var tiles: Array[ArrayMesh] = []
++## Rails, stairs, tanks, machines of the same houses, tile by tile.
++var fittings: Array[ArrayMesh] = []
+ var shades: ArrayMesh
+ var ground: ArrayMesh
+ var streets: ArrayMesh
+@@ -58,8 +64,9 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
+ 	return out
+ 
+ 
+-## The buildings `mesher` has just made, cut between houses into tiles `wide` units across; what stands in a yard is a tile of its own.
+-static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
++## The buildings `mesher` has just made, cut between houses into tiles `wide` units across; what stands in a yard is a tile of its own. [the houses,
++## their fittings].
++static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[Array]:
+ 	var parts: Dictionary[Vector2i, RaidBoardMesher] = {}
+ 	var order: Array[Vector2i] = []
+ 	var whose := mesher._whose
+@@ -95,18 +102,75 @@ static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
+ 		var part := parts[tile_of[starts.bsearch(mesher._index[i], false) - 1]]
+ 		for k in 3:
+ 			part._index.append(to[mesher._index[i + k]])
+-	var out: Array[ArrayMesh] = []
++	var bare: Array[ArrayMesh] = []
++	var fine: Array[ArrayMesh] = []
+ 	for key in order:
+-		out.append(parts[key]._mesh())
++		var two := _parted(parts[key])
++		if not two[0]._index.is_empty():
++			bare.append(two[0]._mesh())
++		if not two[1]._index.is_empty():
++			fine.append(two[1]._mesh())
++	return [bare, fine]
++
++
++## Tile `part` as [the houses, their fittings].
++static func _parted(part: RaidBoardMesher) -> Array[RaidBoardMesher]:
++	var out: Array[RaidBoardMesher] = [RaidBoardMesher.new(part.look), RaidBoardMesher.new(part.look)]
++	var to := PackedInt32Array()
++	to.resize(part._verts.size())
++	var from := 0
++	while from < part._verts.size():
++		var fits := _fits(part._uv2[from])
++		var end := from + 1
++		while end < part._verts.size() and _fits(part._uv2[end]) == fits:
++			end += 1
++		var into := out[int(fits)]
++		var shift := into._verts.size() - from
++		for i in range(from, end):
++			to[i] = i + shift
++		into._verts.append_array(part._verts.slice(from, end))
++		into._normals.append_array(part._normals.slice(from, end))
++		into._colors.append_array(part._colors.slice(from, end))
++		into._uv.append_array(part._uv.slice(from, end))
++		into._uv2.append_array(part._uv2.slice(from, end))
++		into._light.append_array(part._light.slice(from, end))
++		into._whose.append_array(part._whose.slice(from * 4, end * 4))
++		from = end
++	for i in range(0, part._index.size(), 3):
++		var into := out[int(_fits(part._uv2[part._index[i]]))]
++		for k in 3:
++			into._index.append(to[part._index[i + k]])
+ 	return out
+ 
+ 
++static func _fits(uv2: Vector2) -> bool:
++	return uv2.y > FITS.x and uv2.y < FITS.y
++
++
+ ## All its houses as one mesh, for who has to look at each of them.
+ func whole() -> ArrayMesh:
+ 	var out := ArrayMesh.new()
+-	for t in tiles:
++	var all := []
++	var form := 0
++	for t: ArrayMesh in tiles + fittings:
+ 		for i in t.get_surface_count():
+-			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(i), [], {}, t.surface_get_format(i))
++			var a := t.surface_get_arrays(i)
++			form = t.surface_get_format(i)
++			if all.is_empty():
++				all = a
++				continue
++			var index: PackedInt32Array = all[Mesh.ARRAY_INDEX]
++			var base := (all[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
++			for n: int in a[Mesh.ARRAY_INDEX]:
++				index.append(base + n)
++			all[Mesh.ARRAY_INDEX] = index
++			for k in Mesh.ARRAY_INDEX:
++				if a[k] != null:
++					var one: Variant = all[k]
++					one.append_array(a[k])
++					all[k] = one
++	if not all.is_empty():
++		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all, [], {}, form)
+ 	return out
+ 
+ 
+@@ -120,7 +184,22 @@ func stand(named: String, material: Material) -> Node3D:
+ 
+ ## The same under `place`.
+ func hang(place: Node3D, material: Material) -> void:
+-	for mesh in tiles:
++	_put(tiles, place, material)
++	var fine := Node3D.new()
++	fine.name = "Fittings"
++	place.add_child(fine)
++	_put(fittings, fine, material)
++
++
++## `stuff` of the material of the houses hung under `place` has changed: their fittings are drawn or not.
++static func fit(place: Node3D, stuff: float) -> void:
++	var fine := place.get_node_or_null(^"Fittings") as Node3D
++	if fine != null:
++		fine.visible = stuff >= FITTED
++
++
++static func _put(list: Array[ArrayMesh], place: Node3D, material: Material) -> void:
++	for mesh in list:
+ 		var node := MeshInstance3D.new()
+ 		node.mesh = mesh
+ 		node.material_override = material
+@@ -147,7 +226,9 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
+ 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
+ 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]
+ 	var made := mesher.buildings(part, box)
+-	tiles = _tiles(mesher, TILE * look.metre)
++	var two := _tiles(mesher, TILE * look.metre)
++	tiles = two[0]
++	fittings = two[1]
+ 	shades = made[1]
+ 	var filled := {}  # a block no house was left in keeps its masses
+ 	for i in range(0, mesher._whose.size(), 4):
+diff --git a/scripts/ui/raid_board/raid_board_stage.gd b/scripts/ui/raid_board/raid_board_stage.gd
+index 07b380c11..3b538af36 100644
+--- a/scripts/ui/raid_board/raid_board_stage.gd
++++ b/scripts/ui/raid_board/raid_board_stage.gd
+@@ -29,6 +29,8 @@ const FURTHER := 1.1
+ const OVERDRAW := 160.0
+ ## The blueprint is out of the picture when so much of the city is what it is made of.
+ const PLAN_GONE := 0.9
++## From this much `stuff` on there are lights in the wet (`raid_mirror.gdshader`).
++const WET_FROM := 0.01
+ ## On the way in from the city the blueprint comes up in this last share of it.
+ const PLAN_RISES := 0.31
+ ## In `hush_in` seconds the city is there but for e to the minus this.
+@@ -193,6 +195,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null)
+ 	if near != null:
+ 		houses.mesh = null
+ 		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
++		_fit_houses()
+ 		mesher.lamps = near.lamps
+ 		mesher.yard_cars = near.yard_cars
+ 		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads, "mirror": near.mirrors}
+@@ -455,6 +458,14 @@ func _on_screen(pts: PackedVector2Array) -> Rect2:
+ 	return PencilShapes.bounds(on)
+ 
+ 
++## What stands on roofs and hangs on walls, and the lights in the wet, are drawn only as far down as their shaders show them.
++func _fit_houses() -> void:
++	var stuff: Variant = (_mats["building"] as ShaderMaterial).get_shader_parameter(&"stuff")
++	var much: float = stuff if stuff is float else 0.0
++	CityNear.fit(_meshes["building"], much)
++	(_meshes["mirror"] as Node3D).visible = much >= WET_FROM
++
++
+ ## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
+ ## it, and the city `stuff` of the way from the map's colours to what it is made of.
+ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
+@@ -473,6 +484,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
+ 	(_air.material as ShaderMaterial).set_shader_parameter(&"low", share)
+ 	(_air.material as ShaderMaterial).set_shader_parameter(&"size", size)
+ 	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
++	_fit_houses()
+ 	props.low = share
+ 	figures.low = share
+ 	props.bulk = bulk
+diff --git a/scripts/ui/world/world.gd b/scripts/ui/world/world.gd
+index 6712e26c6..266dfed6d 100644
+--- a/scripts/ui/world/world.gd
++++ b/scripts/ui/world/world.gd
+@@ -541,6 +541,10 @@ func _levels() -> void:
+ 	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
+ 	_home_house.set_shader_parameter(&"stuff", deep)
+ 	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
++	if _home_node != null:
++		CityNear.fit(_home_node, deep)
++	if street != null and street.houses != null:
++		CityNear.fit(street.houses, falls(wide, numbers.stuff))
+ 	if _home != Vector2.INF:
+ 		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
+ 		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
+diff --git a/scripts/ui/world/world_shaders.gd b/scripts/ui/world/world_shaders.gd
+index a8db9288c..3924f9c3d 100644
+--- a/scripts/ui/world/world_shaders.gd
++++ b/scripts/ui/world/world_shaders.gd
+@@ -40,6 +40,10 @@ const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.13 + ws_paving
+ 
+ ## The raid's own shaders: a house comes up out of the ground, all flat things begin where the front has been, the blueprint can sink into its streets.
+ const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"
++## What of a raid's house is left out, by its corners too: the depth pass would else work out every pixel of every wall once more. A billboard before what
++## happens goes as a whole, by where its house stands; what stands in a yard by where it is.
++const RAID_PLACED := "\tat = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
++const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && (sunk > 0.6 || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
+ const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
+ const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
+ const RAID_PLAN := "\tALPHA *= raid_plan;\n"
+@@ -79,6 +83,9 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
+ 		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
+ 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
+ 		code = _swap(code, "uniform float metre = 0.1;\n", "", shader)
++	if vertex == RAID_HOUSE:
++		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
++		code = _swap(code, RAID_PLACED, RAID_LEFT_OUT + RAID_PLACED, shader)
+ 	if after == SOIL:
+ 		code = _swap(_swap(_swap(code, WATER, WATER_LOW, shader), LONG, LONG_LOW, shader), BANK, BANK_CALM, shader)
+ 	for i in 2:  # a shader without a file cannot follow a relative include
+diff --git a/tests/unit/test_city_meshes.gd b/tests/unit/test_city_meshes.gd
+index abbb4e28d..210525d99 100644
+--- a/tests/unit/test_city_meshes.gd
++++ b/tests/unit/test_city_meshes.gd
+@@ -149,7 +149,19 @@ func test_a_spot_and_letting_go() -> void:
+ 	assert_gt(_verts(spot.whole()).size(), 1000)
+ 	var mesher := CityNear.new()._houses(_bare(holder.borrow_far().city), _look, holder.borrow_far(), spot.quarter)
+ 	assert_gt(spot.tiles.size(), 1)
+-	assert_true(_corners(spot.tiles) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
++	assert_true(_corners(spot.tiles + spot.fittings) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
++	for two: Array in [[spot.tiles, false], [spot.fittings, true]]:
++		var wrong := 0
++		for mesh: ArrayMesh in two[0]:
++			for uv2: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
++				wrong += int((uv2.y > 3.5 and uv2.y < 8.5) != two[1])
++		assert_eq(wrong, 0, "what the shader throws away from above is in the fittings, and nothing else is")
++	var place := spot.stand("Houses", null)
++	CityNear.fit(place, 0.0)
++	assert_false((place.get_node("Fittings") as Node3D).visible)
++	CityNear.fit(place, 0.1)
++	assert_true((place.get_node("Fittings") as Node3D).visible)
++	place.free()
+ 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
+ 	holder.drop_spot(SITE + Vector2(900, 0))
+ 	var kept: WeakRef = weakref(spot)
+diff --git a/tests/unit/test_world.gd b/tests/unit/test_world.gd
+index 800f5b185..6424052a7 100644
+--- a/tests/unit/test_world.gd
++++ b/tests/unit/test_world.gd
+@@ -138,9 +138,13 @@ func test_a_mixed_pose_is_the_same_both_ways() -> void:
+ 
+ func test_shaders_have_every_place_to_add_to() -> void:
+ 	WorldShaders.missing.clear()
+-	for part: String in ["mass", "soil", "road", "house"]:
++	var parts: Array[String] = ["mass", "soil", "road", "house"]
++	for key: String in RaidBoardStage.SHADERS:
++		parts.append("raid_" + key)
++	for part in parts:
+ 		assert_not_null(WorldShaders.of(part))
+ 	assert_eq(WorldShaders.missing, [] as Array[String])
++	assert_false(WorldShaders.of("raid_building").code.get_slice("void fragment() {", 1).contains("discard"), "a house of the raid is left out by its corners, never pixel by pixel")
+ 
+ 
+ func test_city_view_runs_on_the_world() -> void:
+diff --git a/tools/transition_lab/world_cost.gd b/tools/transition_lab/world_cost.gd
+index 41b5af371..06a3b8d3b 100644
+--- a/tools/transition_lab/world_cost.gd
++++ b/tools/transition_lab/world_cost.gd
+@@ -167,10 +167,13 @@ func _without(whole: float) -> void:
+ 		if top.get_parent().name == "Fronts":
+ 			top = top.get_parent()
+ 		parts[top] = true
+-	for n: Node3D in parts:
+-		if n.visible:
++	for of: Variant in parts:
++		if is_instance_valid(of) and (of as Node3D).visible:
++			var n := of as Node3D
+ 			n.visible = false
+ 			var ms := whole - await _best_ms()
++			if not is_instance_valid(n):
++				continue
+ 			n.visible = true
+ 			if ms > whole * 0.03:
+ 				said.append("%s %.0f" % [n.name, ms])
+@@ -260,8 +263,9 @@ func _layers() -> Vector3:
+ 			hidden.append(g)
+ 			g.visible = false
+ 	var solid := await _painted()
+-	for g in hidden:
+-		g.visible = true
++	for i in hidden.size():
++		if is_instance_valid(hidden[i]):  # a mark can be gone by now
++			hidden[i].visible = true
+ 	return Vector3(all.x, all.x - solid.x, all.y)
+ 
+ 
+-- 
+2.43.0
+
