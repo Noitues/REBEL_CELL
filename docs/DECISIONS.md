@@ -21804,3 +21804,4 @@ Open questions for the designer:
 - The chosen place keeps its light on the way down until the streets have their own (`CityViewLookData.goal_out`): one sees where it goes.
 - NETWORK lies on no place that can be taken: it goes up from its corner until it is clear of every coin (`BCityPage.clear_of`).
 - The runner's card stays until the fight's page, which has the same card at the same place, is all there.
+- The testers' moves (`MovesB`) while a run's end is in the picture: only the way on that is seen there (`to_the_city`, or `continue` at the lost fight), never those of the rules' screen under it.
