@@ -1,3 +1,24 @@
+# e5e9d4491: FINISHED (31 December)
+
+Hub batch 18 (e97eec75) is merged. It is ready to join.
+
+- **A click while something plays** ends it and takes the trap under the pointer. In "two" both clicks work at the first try (1.8 and 4.9 s). My first version still failed during the opening although its test passed; the film showed it, both are mended.
+- **STEP stays clear** of the sprung sticker, tested at 1280 and 1920. Film `bh3_step_clear.mp4`.
+- **KEEP NOTHING** as in the browser. Three rows of CURRENT.md changed.
+- **The late, hard raid:** `raid_late.json`, 71 frames, four crew, five traps and the roadblock, three groups, a commander, up to 22 enemies out. Film `bh3_late.mp4`. It plays through to its end.
+- **Tests:** 22 scripts of the raid, 0 failing; schema smoke passes. The full suite was not run.
+
+**What cannot be read at a glance** (table L1-L7 in `docs/storyboards/raid/PLAYED_BY_HAND.md`, picture `films/late_crowd.png`). For Walls:
+1. Three or four kinds on one corner lie over one another; the commander does not stand out.
+2. The small number: which symbol does it count?
+3. Violet = walking back the wrong way, and nothing says so.
+
+Mine, small, not mended yet: the yellow ring covers symbols (L4), the route breaks at the crew's beacon (L5), the group's ring lies on a roadblock (L6), a laid trap's sticker under STEP after a container (L7).
+
+**Question:** shall I mend L4-L7 now, or wait for the new symbols of Walls? I would do L5-L7 now and L4 with the symbols, and begin so unless you say otherwise.
+
+---
+
 # cityraid: reports, newest first
 
 ## 2026-12-31, finished: efafaae71 (claude/helper-cityraid)
