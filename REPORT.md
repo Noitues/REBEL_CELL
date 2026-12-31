@@ -1,5 +1,28 @@
 # Reports of group "doors" (newest first)
 
+## 31 Dec, 08:25 UTC: slice 5 (title and doors) stands on hub bbf5a785b: `claude/helper-doors` = b3d3fdf4c
+
+**Not finished checking:** the wide test run on this hash is going now; its result comes here next. The tests of title, doors, slots, city page and pause pass.
+
+Picture `films/s5_title.jpg`, film `films/s5_run.mp4` (title, BREACH, street, home again; no cut, no wait over the roofs).
+
+**The critics' points on the title**
+- One menu: the sticker is the button, its plain word stands beside it in marker (CONTINUE, NEW CAMPAIGN). MORE, THE CELL, the slots and the new campaign's page are notebook paper with tape. No blue frame and no pad hint is left. OPTIONS and the quit and delete questions are the pages PAUSE has.
+- The hang over the harbour: the street only began to build after BREACH. It is now built while the player looks at the title.
+
+**In the game now:** three slots with the port's saves, the old single save taken over once; START and CONTINUE to the city, the street or the room; MAIN MENU home; the end of a campaign over the city (`BEndPage`) and home with its light; RESTART FIGHT, RAID and CAMPAIGN from PAUSE; the loot sheet's corner has a smallest size.
+
+**Found and mended on the way**
+- Looking at NEW CAMPAIGN built another city each time, and cities stay in memory (about 170 MB each). It now offers one city until a campaign has begun.
+- Fourteen older test scripts wrote into the player's real save slots. A test run now has slots of its own.
+- The next content import would have wiped `levels_won` and `level_max`. The importer now writes them.
+
+**Rows changed:** `docs/CURRENT.md`: Title; Raids at their HQ, end of a campaign. `docs/DECISIONS.md`: two entries of 31 Dec.
+
+**Question for the designer, not blocking:** may the page for the first operative lie over the live city, as it does now?
+
+**With others:** firstnight builds A3 and A6 on b3d3fdf4c and writes its own small hooks into my files. I made a small change in end's `campaign_end_view.gd` (signal `is_up`, `told` is public). Seen, not mine: on the page for the first operative the implant's name lies under its post-it.
+
 ## 2026-12-31: the three small ones after H7
 
 **Finished: `claude/helper-doors` 16a0d41b0.** Hub e97eec75 is merged in. Please take my branch up to this hash: what comes after it carries fight's joined tree (see Next).
