@@ -54,6 +54,14 @@ func set_powers(burning: Array) -> void:
 	set_levels(levels)
 
 
+## The same level for each power.
+static func even(level: float) -> Array[float]:
+	var out: Array[float] = []
+	out.resize(POWERS)
+	out.fill(level)
+	return out
+
+
 ## How far each power burns, from the foot up: 0 out, 1 as ever, between: it has run that far up its length; above 1: it flares.
 func set_levels(levels: Array[float]) -> void:
 	for i in POWERS:

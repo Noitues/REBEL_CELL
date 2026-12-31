@@ -1,6 +1,8 @@
 # H7 Case file to title: THE FILE CLOSES
 > **Changed by ruling 4 (no cut anywhere): the shots, the cover and the load of this board are replaced by `doors_takes.md`.** The rest stands.
 
+> **In the game since 2026-12-31** (`CampaignEndView`, `RunBridge.home_from_end`), with the defaults of questions 1 and 2. Film it: `campaign_map_game.tscn -- --edge=LOST|WON|AGAIN|FILE|STOP`.
+
 Sheet: `H7_case_file_title.jpg`. The file itself and how it opens belong to group "end" (H6).
 
 ## 1. Idea

@@ -141,7 +141,7 @@ func _holder(raid: String, look: RaidBoardLookData) -> void:
 	var near := holder.borrow_near(raid)
 	var made: Array = [near.houses, near.shades, near.ground, near.streets, near.plan, near.roads]
 	_count("near, all", func() -> Array: return made)
-	_count("spot", func() -> Array: return [holder.borrow_spot(at).houses, holder.borrow_spot(at).shades])
+	_count("spot", func() -> Array: return [holder.borrow_spot(at).whole(), holder.borrow_spot(at).shades])
 	print("quarter: %d blocks, spot: %d" % [near.quarter.size(), holder.borrow_spot(at).quarter.size()])
 	holder.close()
 	get_tree().quit()

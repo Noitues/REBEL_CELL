@@ -10997,6 +10997,11 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 ## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
 - `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
 
+## 2026-12-31 - The World draws only what can be in the picture (group "world", orchestrator's order)
+- All that is city lies on the render layer `World.CITY`; while the camera stands inside a closed hall (`WorldRoom.holds`) that layer is left out. A thing of the street that must be seen from inside a hall must not go through `World.outdoors`.
+- `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
+- Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
+
 ## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
 - The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
 - `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
@@ -11024,3 +11029,9 @@ Ruled by the orchestrator, 2026-12-31:
 
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
+
+## 2026-12-31 - The end of a campaign goes through the city to a title that knows it (H6 and H7, storyboard group "doors")
+- With the city on, `hq_scene.show_end` opens `CampaignEndView` in place of the lock and the dossier's page: the camera rises from where it is over the whole city, our light goes out (lost, abandoned) or runs out from the Core (won), and `HqCaseFile` comes down. Without the city the old pages stay. It takes `HqFacts` and `DossierFacts`, so the joined campaign can use it unchanged. H3 and H5 are not in it.
+- MAIN MENU and NEW CAMPAIGN on the file fly home under the paper (`RunBridge.home_from_end`, `FileLeaves`). NEW CAMPAIGN goes on to the page of choices and keeps the slot, as before.
+- The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
+- BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
