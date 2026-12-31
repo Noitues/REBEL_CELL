@@ -30,7 +30,7 @@ const LEVER_THORNS := "trigThorns"
 const LEVER_THORNS_MAX := "trigThornsMax"
 
 
-## The TextDb field the player reads for an implant: its old start-of-fight text (`text_old`) at implTrig2 0 when it has one, else `text`.
+## The field the player reads for an implant: its old start-of-fight text (`text_old`) at implTrig2 0 when it has one, else `text`.
 static func text_field(d: BImplantData, C: TakeoverContent) -> String:
 	return "text_old" if d != null and d.text_old != "" and C.lv("implTrig2") == 0 else "text"
 

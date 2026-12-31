@@ -153,7 +153,7 @@ func _play_report(called: String, wide: float) -> void:
 		report.house = report.house.expand(p)
 	for q: Dictionary in _view.model.data["crew"]:
 		report.faces[q["sign"]] = _view.look.beacon_hue[StringName(q["cls"])]
-	var next := RaidSticker.new("NEXT", UiTheme.DISPLAY) # TR
+	var next := RaidSticker.new("NEXT", UiTheme.DISPLAY)
 	add_child(next)
 	next.reset_size()
 	next.position = size - next.size - Vector2(60, 34)
@@ -205,7 +205,7 @@ func _play_keep(called: String) -> void:
 	var spoils := RaidBoardSpoils.new(_view.look)
 	add_child(spoils)
 	spoils.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var none := _next_sticker("KEEP NOTHING") # TR
+	var none := _next_sticker("KEEP NOTHING")
 	spoils.dealt.connect(func() -> void:
 		none.show()
 		none.slap())

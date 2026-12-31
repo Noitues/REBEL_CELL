@@ -57,6 +57,9 @@ func facts(mode: StringName) -> PanelFacts:
 	if m == null or now.is_empty():
 		return f
 	f.book = m.book
+	var end: Dictionary = (now.get("result", {}) as Dictionary).get("hq", {})
+	if not end.is_empty() and not f.root.is_empty():  # the raid is over: what it did to our HQ is told already
+		f.root["health"] = "%d%%" % int(end["after"])
 	f.combos = landed(m, now)
 	f.carried.clear()
 	for q: Dictionary in now.get("carried", m.data.get("carried", [])):
@@ -111,9 +114,14 @@ func _lay_posts(f: PanelFacts, m: RaidBoardModel, now: Dictionary) -> void:
 		at[String(q[0])] = int(q[1])
 	var hit: Array = (m.data["targets"] as Array).map(func(t: Dictionary) -> String: return t["name"])
 	for q in f.people:
-		q["out"] = ""
+		if not q.get("hurt", false):
+			q["out"] = ""
 		var i: int = at.get(String(q["name"]), -1)
 		q["post"] = {}
 		if i >= 0:
 			var site: Dictionary = m.data["sites"][i]
 			q["post"] = {"sign": {"of": "site", "id": site["kind"]}, "name": site["name"], "says": "", "hit": hit.has(site["name"])}
+			for p in f.places:
+				p["who"].erase(q["id"])
+				if (p["names"] as Array).has(site["name"]):
+					p["who"].append(q["id"])

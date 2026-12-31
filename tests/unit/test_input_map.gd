@@ -48,7 +48,7 @@ func test_inspect_is_right_click() -> void:
 	for ev in InputMap.action_get_events(&"inspect"):
 		if ev is InputEventMouseButton:
 			mice.append(ev)
-	assert_eq(mice.size(), 1, "one mouse binding (plus the M12 pad button)")
+	assert_eq(mice.size(), 1, "one mouse binding")
 	assert_eq((mice[0] as InputEventMouseButton).button_index, MOUSE_BUTTON_RIGHT)
 
 

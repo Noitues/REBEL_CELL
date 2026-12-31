@@ -32,7 +32,7 @@ func _init() -> void:
 	name = "LoadingVeil"
 	mouse_filter = Control.MOUSE_FILTER_STOP  # the title under it takes no press meanwhile
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_label = BHqLook.text(tr(WORDS), Palette.display(), WORDS_PX, WIRE)
+	_label = BHqLook.text(String(WORDS), Palette.display(), WORDS_PX, WIRE)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)

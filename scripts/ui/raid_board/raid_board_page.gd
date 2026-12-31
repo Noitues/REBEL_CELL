@@ -8,7 +8,7 @@ signal closed
 const COLUMNS := 4
 const GAP := Vector2(20, 18)
 const TILTS := [-2.0, 1.4, -0.8, 1.9, -1.5, 0.7, 2.1, -1.2]
-const CAPTION := "COMBOS" # TR
+const CAPTION := "COMBOS"
 const FOOT_HIGH := 76.0
 const SLAP_NEXT := 0.35
 ## The way out lies where STEP does: so far from the lower right corner (px).
@@ -53,7 +53,7 @@ func open(book: RaidBoardBook, known: Array, fresh: Array, carried: Array, jump:
 	clear()
 	show()
 	_back.color = Color(_look.sky, _look.panel_shade)
-	_liner = LinerPanel.new(tr(CAPTION), "%d / %d" % [known.size(), book.combos.size()])
+	_liner = LinerPanel.new(String(CAPTION), "%d / %d" % [known.size(), book.combos.size()])
 	_liner.body.add_theme_constant_override("separation", 14)
 	add_child(_liner)
 	var grid := GridContainer.new()

@@ -78,7 +78,6 @@ static func print_hint(ctrl: Control, key: int, shift: bool = false) -> void:
 		return
 	var l := Chrome.caps_label(h, UiTheme.CAPTION, Palette.TEXT_HI)
 	l.name = HINT_NAME
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
 	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN

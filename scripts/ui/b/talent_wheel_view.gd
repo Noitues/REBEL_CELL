@@ -720,7 +720,7 @@ func _core(id: String) -> void:
 ## The BENCH tag on segment (ring, idx) BESIDE the icon, text along the segment, inside its edge (the font shrinks to fit), as a small paper sticker.
 func _bench_on(ring: int, idx: int) -> void:
 	var font: Font = Palette.display()
-	var words: String = tr("BENCH")
+	var words: String = "BENCH"
 	var fs: int = BENCH_FS
 	var slot: Dictionary = {}
 	var sz: Vector2 = Vector2.ZERO

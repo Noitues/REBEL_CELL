@@ -106,7 +106,7 @@ func _place() -> void:
 		node_ids.append(id)
 		var layer := int(n["layer"])
 		var kind := String(_kinds.get(id, n["type"]))
-		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
+		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "lane": int(n["index"]), "tube": -1, "oval": false}
 		if layer == 1 and not paired:
 			room.merge(_gate())
 		elif layer == _last:
@@ -151,8 +151,8 @@ func _gate() -> Dictionary:
 func _crown() -> Dictionary:
 	var c: Array = helix()["crown"]  # half as wide, half as high, how far before the axis; metres
 	var out := core.front(GenomeCore.FLOORS)
-	return {"window": Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), core.strand(GenomeCore.FLOORS, 0).lerp(core.strand(GenomeCore.FLOORS, 1), 0.5) + Vector3.UP * float(c[1]) + out * float(c[2])),
-		"half": Vector2(c[0], c[1]), "floor": GenomeCore.FLOORS}
+	return {"window": Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), core.strand(GenomeCore.FLOORS, 0).lerp(core.strand(GenomeCore.FLOORS, 1), 0.5) + (Vector3.UP * float(c[1]) + out * float(c[2])) * GenomeCore.grown()),
+		"half": Vector2(c[0], c[1]) * GenomeCore.grown(), "floor": GenomeCore.FLOORS}
 
 
 ## Whether `id` is the first room, behind the gate in the plinth.
@@ -223,7 +223,7 @@ func overview_state() -> Dictionary:
 
 
 ## The stand before the rooms `ids`: before the gate where H1 (`HqApproach`) comes to rest, so that the run begins in its last picture; else the eye is before the front of the highest one's floor, so that both strands stand left and right.
-func _stand(ids: Array, _least: float) -> WorldPose:
+func _stand(ids: Array, _least: float, _between: Vector2 = Vector2.ZERO, _air: float = 0.0) -> WorldPose:
 	if ids.all(is_gate):
 		return EyePose.seeing(HqPose.gate().world_pose(_world.look.metre))
 	var on := _floors(ids)
@@ -236,6 +236,7 @@ func _stand(ids: Array, _least: float) -> WorldPose:
 ## Before `floor`, `wide` metres of the free part of the picture at the axis; `up`: the eye that share of its distance higher. `turn`: the floor whose front it
 ## stands before (none: the same).
 func _before(floor: float, wide: float, lens: float, up: float, turn := -1.0) -> WorldPose:
+	wide *= GenomeCore.grown()
 	var out := core.front(turn if turn >= 0.0 else floor)
 	var mid := core.strand(floor, 0).lerp(core.strand(floor, 1), 0.5)
 	var across := wide / _free.size.x

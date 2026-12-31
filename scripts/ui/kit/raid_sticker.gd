@@ -67,7 +67,7 @@ func stamp_only() -> RaidSticker:
 
 ## The word as drawn (translated, as a Button shows it).
 func shown_text() -> String:
-	return (atr(text) if can_auto_translate() else text).to_upper()
+	return text.to_upper()
 
 
 ## The sticker's body size (the vinyl's, once built; an estimate before).

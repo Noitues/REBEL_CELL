@@ -31,6 +31,11 @@ func again() -> void:
 	_only_on_the_crew()
 
 
+## Out of somebody's pages, or of those who did not come back, to the crew.
+func step_back() -> bool:
+	return leaf == 0 and (roster.op_id >= 0 or roster.lost_leaf) and roster.back()
+
+
 ## One person's pages fill the book: no stickers to turn over them.
 func _only_on_the_crew() -> void:
 	for t in tabs:

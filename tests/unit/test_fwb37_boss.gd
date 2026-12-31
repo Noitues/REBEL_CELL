@@ -481,9 +481,6 @@ func test_the_screens_words_are_the_exports_words() -> void:
 	assert_eq((b["abilities"] as PackedStringArray).size(), FwBossModel.ABILITIES.size())
 	for cls in FwBossModel.CLASSES:
 		assert_true(_c.boss.assists.has(cls))
-	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
-	for w in FwBossModel.data_words():
-		assert_true(csv.contains(w), "strings.csv has '%s'" % w)
 
 
 func _screen(bound: bool, held: Array, bench: Array, enemy: String = "autoclave") -> FwFightScreen:

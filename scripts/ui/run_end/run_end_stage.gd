@@ -25,13 +25,13 @@ const NET := &"net"
 ## The edges that begin over a lost fight.
 const FROM_FIGHT: Array[StringName] = [DOWN, NET]
 
-const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"} # TR
+const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"}
 ## What is there instead of the word once somebody was caught.
 const CAUGHT := "SAFETY NET USED"
-const VERB := "TO THE CITY" # TR
+const VERB := "TO THE CITY"
 const WORD_OFF := Tween.TRANS_QUAD
 const WORD_OFF_EASE := Tween.EASE_IN
-const VERB_WAIT := "CONTINUE" # TR
+const VERB_WAIT := "CONTINUE"
 
 var edge: StringName = TAKEN
 ## The street behind it, or null: the picture behind then only goes dark.
@@ -387,7 +387,7 @@ func _build_person(who: Dictionary) -> void:
 	add_child(photo)
 	word = VinylSticker.new()
 	word.name = "RunEndWord"
-	word.text = tr(WORDS[edge])
+	word.text = String(WORDS[edge])
 	word.fill = VinylSticker.Fill.YELLOW if edge == TAKEN else VinylSticker.Fill.RED
 	word.font_step = roundi(_look.word_px)
 	word.tilt_deg = _look.word_tilt

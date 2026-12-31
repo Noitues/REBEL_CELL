@@ -68,7 +68,6 @@ func _chip(word: String, chip_name: String, dir: int) -> MenuChip:
 	c.plate = &"tile"
 	c.pre_translated = true
 	c.label_step = CHIP_STEP
-	c.set_meta(UiFocus.META_NO_SCALE, true)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.pressed.connect(func() -> void: step_by(dir))
 	return c

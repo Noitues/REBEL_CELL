@@ -7,7 +7,7 @@ extends Control
 
 const LOOK: RaidAtHandLook = preload("res://content/config/raid_at_hand_look.tres")
 const EDGE: EdgeLook = preload("res://content/config/edge_look.tres")
-const GO := "TO THE POSTS" # TR
+const GO := "TO THE POSTS"
 
 ## What the city shows now: `near`, `won`, `heat`, `dark`, `room`, each 0 to 1 (`RaidAtHandPlan.at`).
 signal moved(state: Dictionary)
@@ -185,7 +185,7 @@ func _draw() -> void:
 	for i in _targets.size():
 		if _state["aims"][i] <= 0.0:
 			continue
-		var says := tr(String(_targets[i]["name"]))
+		var says := String(_targets[i]["name"])
 		var at: Vector2 = pixel.call(_targets[i]["at"]) + Vector2(-font.get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px).x * 0.5, LOOK.name_under)
 		draw_string_outline(font, at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px, LOOK.name_edge, Palette.VINYL_EXTRUDE)
 		draw_string(font, at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.name_px, Palette.TEXT_HI)

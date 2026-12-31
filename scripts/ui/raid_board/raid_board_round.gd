@@ -402,7 +402,7 @@ func _let_come() -> void:
 func _fill(jump: bool) -> void:
 	for kind: String in _counts:
 		var card: RaidBoardCard = view.cards[kind]
-		card.set_count(_counts[kind], jump)
+		card.set_count(RaidBoardHands.count(view.marks.frame(), kind), jump)
 		card.disabled = not RaidBoardHands.may_take(view.marks.frame(), kind)
 	_counts.clear()
 	view.marks.missing = []

@@ -2,7 +2,7 @@ class_name CityGood
 extends Control
 ## Something the market sells, held like a photo: its sign, its word, its price. A good with a `piece` is one for a raid: its glyph and its own `word`.
 
-const WORDS := {"repair": "REPAIR", "recruit": "RECRUIT"} # TR
+const WORDS := {"repair": "REPAIR", "recruit": "RECRUIT"}
 const SIGNS := {"repair": "HQ", "recruit": "RADIO"}
 
 var look: CityViewLookData
@@ -34,7 +34,7 @@ static func paint(ci: CanvasItem, lk: CityViewLookData, g: Dictionary, is_lit: b
 	ci.draw_rect(all.grow(3.0), Palette.STICKER_SAFE if is_lit else Palette.STICKER_DIE_CUT.darkened(1.0 - dim))
 	ci.draw_rect(all, Palette.VINYL_INK)
 	var c := Vector2(s.x * 0.5, s.y * 0.36)
-	var word := String(g["word"]) if g.has("piece") else ci.tr(WORDS[kind])
+	var word := String(g["word"]) if g.has("piece") else String(WORDS[kind])
 	if g.has("piece"):
 		var board := RaidBoardView.LOOK
 		var wall: bool = g["piece"] == RaidBShop.ROADBLOCK

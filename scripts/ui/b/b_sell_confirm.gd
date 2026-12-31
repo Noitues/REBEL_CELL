@@ -41,12 +41,12 @@ func build(who: String, price: int) -> void:
 	note.set_anchors_preset(Control.PRESET_CENTER)
 	note.position = -NOTE * 0.5
 	add_child(note)
-	var yes: VerbSticker = BVerb.sticker(tr("SELL"), VerbSticker.Fill.YELLOW, STICKER_PX)
+	var yes: VerbSticker = BVerb.sticker("SELL", VerbSticker.Fill.YELLOW, STICKER_PX)
 	yes.name = "Confirm_sell"
 	yes.pressed.connect(accept)
 	BVerb.seat(yes, Vector2(NOTE.x * 0.05, BTN_Y), STICKER_SLOT)
 	note.add_child(yes)
-	var no: VerbSticker = BVerb.sticker(tr("KEEP"), VerbSticker.Fill.WHITE, STICKER_PX)
+	var no: VerbSticker = BVerb.sticker("KEEP", VerbSticker.Fill.WHITE, STICKER_PX)
 	no.name = "Confirm_keep"
 	no.pressed.connect(keep)
 	BVerb.seat(no, Vector2(NOTE.x * 0.95 - STICKER_SLOT.x, BTN_Y), STICKER_SLOT)

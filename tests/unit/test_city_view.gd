@@ -244,7 +244,7 @@ func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
 	var e := InputEventMouseMotion.new()
 	e.position = photo.get_center()
 	view._gui_input(e)
-	assert_eq(view._tip, view.tr(CityView.LOCKED))
+	assert_eq(view._tip, String(CityView.LOCKED))
 
 
 func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
@@ -308,7 +308,7 @@ func test_the_light_of_the_city_tells_how_the_campaign_stands() -> void:
 	m.ours.assign([CityViewModel.HOME])
 	ground.set_places(m)
 	assert_almost_eq(told.call(&"our_glow"), view.look.our_glow.y, 0.001, "the first evening is the warmest")
-	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + 2, "and not hidden by smoke")
+	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + m.scars.size() + 2, "and not hidden by smoke")
 	m.ours.assign(range(view.look.our_glow_until))
 	ground.set_places(m)
 	assert_eq(told.call(&"our_glow"), 0.0)
@@ -421,12 +421,27 @@ func test_one_closed_line_runs_round_our_ground_and_stays_on_land() -> void:
 func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_lost() -> void:
 	var view := _open()
 	var ground := view.stage
-	for y in range(8, 1024, 8):
-		for x in range(8, 1024, 8):
-			var a := CityHues.district(ground._map, x, y)
-			var b := CityHues.district(ground._map, x - 8, y)
-			if a != b and a >= 0 and b >= 0 and a < 15 and b < 15 and ground._quarters[a] == ground._quarters[b]:
-				fail_test("%d and %d have one hue" % [a, b])
+	var beside := CityHues.borders(ground._map)
+	var same := 0
+	var all := 0
+	var pairs := 0
+	for pair in beside:
+		if pair.x > CityViewModel.THEIRS or pair.y > CityViewModel.THEIRS or pair.x >= 15:
+			continue
+		all += beside[pair]
+		if ground._quarters[pair.x] == ground._quarters[pair.y]:
+			pairs += 1
+			same += beside[pair]
+	assert_lte(pairs, 1, "three hues are too few for this city by one short border")
+	assert_lt(same, all / 50, "and it is a short one")
+	var picture := CityHues.picture(ground.look.our_hues, CityViewGround.MOST).get_image()
+	assert_eq(CityHues.at(1.0), Vector2(ground._map_from, ground._map_wide), "it lies over the same square")
+	for y in range(6, CityHues.WIDE, 12):  # the street and the raid's board read the same hue there
+		for x in range(6, CityHues.WIDE, 12):
+			var id := CityHues.district(ground._map, x * 4 + 2, y * 4 + 2)
+			var c := picture.get_pixel(x, y).srgb_to_linear()
+			if id >= 0 and id < 15 and Vector3(c.r, c.g, c.b).distance_to(Vector3(ground._quarters[id].x, ground._quarters[id].y, ground._quarters[id].z)) > 0.02:
+				fail_test("district %d has another hue in the street" % id)
 				return
 	var m := _campaign.model()
 	m.scars.assign([GARAGE])
@@ -477,11 +492,42 @@ func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_wi
 	assert_eq(view.look.validate(), [] as Array[String])
 
 
-func test_the_arrow_of_the_hint_ends_at_a_place() -> void:
+func test_the_hint_points_at_a_place_and_crosses_no_coin() -> void:
 	var view := _open()
-	var tip := view.hand.hint_tip(Vector2(300, 600))
-	var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(tip))
-	assert_almost_eq(float(near.min()), view.look.coin + 12.0, 0.5)
+	var look := view.look
+	for site: int in [CityViewModel.NOWHERE] + view.model.places():
+		view.pick_site(site)
+		var line := view.hand.hint_line(look.hand_at + Vector2((view.model.in_hand().size() - 1) * look.hand_step + look.card_size.x, 0) + look.hint_at)
+		assert_false(line.is_empty(), "site %d: there is always a way" % site)
+		if line.is_empty():
+			continue
+		var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(line[-1]))
+		assert_almost_eq(float(near.min()), look.coin + 12.0, 0.5)
+		for c in view.marks.coins():
+			for i in range(1, line.size() - 1):
+				assert_gt(c.distance_to(Geometry2D.get_closest_point_to_segment(c, line[i], line[i + 1])), look.coin, "site %d" % site)
+		for r in view.marks.never_crossed():
+			for q in line:
+				assert_false(r.has_point(q), "site %d: a sign lies under it" % site)
+
+
+func test_a_coin_in_the_way_of_the_hint_is_gone_round() -> void:
+	var goal := Vector2(700, 600)
+	var goals: Array[Vector2] = [goal]
+	for on: Vector2 in [Vector2(450, 604), Vector2(200, 590), Vector2(320, 610)]:  # on the arrow, on the writing, where the one goes over into the other
+		var coins: Array[Vector2] = [goal, on]
+		var line := CityHintLine.lay(Vector2(100, 600), 220.0, goals, coins, 23.0)
+		assert_gt(line.size(), 3, str(on))
+		for i in range(1, line.size() - 1):
+			assert_gt(on.distance_to(Geometry2D.get_closest_point_to_segment(on, line[i], line[i + 1])), 23.0, str(on))
+		assert_gt(on.distance_to(on.clamp(line[0] + Vector2(0, -20), line[0] + Vector2(220, 6))), 23.0, str(on))
+	for coin: Vector2 in [Vector2(681, 516), Vector2(697, 395)]:  # NORTH MAST and PEPPER MARKET as they are chosen on the first evening: their signs hang under them
+		var gives := Rect2(coin + Vector2(-74, 36), Vector2(148, 60))
+		var line := CityHintLine.lay(Vector2(278, 617), 360.0, [coin] as Array[Vector2], [coin] as Array[Vector2], 20.0, [] as Array[Rect2], [gives] as Array[Rect2])
+		assert_gt(line.size(), 3, str(coin))
+		for q in line:
+			assert_false(gives.has_point(q), str(coin))
+	assert_eq(CityHintLine.lay(Vector2(100, 600), 220.0, [] as Array[Vector2], [] as Array[Vector2], 23.0).size(), 0, "nothing to point at")
 
 
 func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
@@ -493,3 +539,19 @@ func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
 		assert_eq(there.get_size(), (view.stage._mats[0].get_shader_parameter(&"quarter_map") as Texture2D).get_size())
 		assert_eq(stage._mats[key].get_shader_parameter(&"quarter_at"), view.stage._mats[0].get_shader_parameter(&"quarter_at"))
 	assert_same(CityQuarters.build(), CityMeshes.of_session().borrow_far().quarters)
+
+
+func test_our_hq_burns_when_it_is_nearly_down_and_asks_for_nothing() -> void:
+	var view := _open()
+	var marks := view.marks
+	assert_false(marks.hurt())
+	assert_eq(marks.spot(CityViewModel.HOME), marks.px(CityViewModel.HOME), "whole: its disc hangs on it")
+	assert_eq((view.stage._mats[0].get_shader_parameter(&"home_hurt") as Vector4).w, 0.0)
+	var columns := view.stage._smoke.multimesh.instance_count
+	view.model.health = view.look.home_low
+	marks.health = view.look.home_low
+	view.stage.set_places(view.model)
+	assert_eq((view.stage._mats[0].get_shader_parameter(&"home_hurt") as Vector4).w, 1.0)
+	assert_eq(view.stage._smoke.multimesh.instance_count, columns + 1, "one more column of smoke")
+	assert_eq(marks.spot(CityViewModel.HOME), marks.px(CityViewModel.HOME) + view.look.home_lift, "off the fire")
+	assert_gt(view.look.home_lift.length(), view.look.coin_home * 2.0)

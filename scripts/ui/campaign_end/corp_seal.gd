@@ -22,7 +22,7 @@ const SEGMENTS := 48
 
 
 ## Draws the seal of `corporation_id` centred on `c`, radius `r`, in `col`, with `house_name`
-## (translated) round it.
+## round it.
 static func draw_seal(ci: CanvasItem, c: Vector2, r: float, corporation_id: StringName, col: Color, house_name: String) -> void:
 	ci.draw_arc(c, r * (1.0 - OUTER_LINE * 0.5), 0.0, TAU, SEGMENTS, col, maxf(1.0, r * OUTER_LINE), true)
 	ci.draw_arc(c, r * INNER_RING, 0.0, TAU, SEGMENTS, col, maxf(1.0, r * INNER_LINE), true)

@@ -10,7 +10,7 @@ The still is drawn by the engine from the port's own kit: its covers, marble, fi
 - Four closed books in a fan, full screen: `/root` upright in front, ROSTER left, ARCHIVE straight behind, WAR CHEST right. No neon panels.
 - One small title box on every book, no lines in it. WAR CHEST climbs. ROSTER and ARCHIVE keep the game's covers; the ROSTER's skulls stay, no new ones.
 - `/root`: title, wheel and REPAIR sticker, nothing else. The hub reads DOCTRINE. REPAIR lies clear of the wheel.
-- The desk is tagged all over with stickers, grease pen and graffiti, dark and calm since 31 December (saturation 0.4, 14 % near-white, `desk_level`), with one warm lamp over the four books (`lamp_*`). No props. No people, no red.
+- The desk is old wood (designer, 31 December: "table should be wood"), with a few of our stickers and words near its edges. Our own signs are carved into it with a knife: straight cuts only, older ones worn, one or two fresh, some half under a book; a tally has a stroke for each raid we held off. They are part of the wood: no hover, no peel. No props. No people, no red.
 - A picked book slides to the centre and opens there.
 - The numbers are label-maker strips. A change slaps a new strip on, a little askew; the old one goes to binary bits.
 
@@ -44,7 +44,7 @@ Weapons (order, slots, the weapons screen) are a spread of WAR CHEST, on post-it
 The desk is baked once into a picture when HQ opens: drawn live it is several hundred pieces.
 
 ## Look file (there)
-`content/config/hq_table_look.tres` (`HqTableLook`): places, turns and sizes of the books, title box, wheel, REPAIR, desk, strips. The still is drawn from it. The desk's light is down to a half (`desk_level`), so the four titles are read first. `lift`, `lift_grow`, `open_at` and `desk_open` are first guesses until step 1 moves.
+`content/config/hq_table_look.tres` (`HqTableLook`): places, turns and sizes of the books, title box, wheel, REPAIR, desk, strips. The still is drawn from it. Carvings: `carved_shapes` (two points for each straight cut), `carved` (place, size, turn, how fresh), `cut_*` (the knife), `tally_*`. The table's light: `top_level` (closed, open). `lift`, `lift_grow` and `open_at` are first guesses until step 1 moves.
 
 ## Stencils (approved 31 Dec, not wired yet)
 ![all twelve](port_panels/doctrine_stencils.jpg)
