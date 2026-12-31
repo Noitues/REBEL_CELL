@@ -114,16 +114,13 @@ func decision_state(current: String, options: Array) -> Dictionary:
 	var key := "dec|%s|%s" % [current, ",".join(PackedStringArray(options))]
 	if not _states.has(key):
 		var ids: Array = ([current] if current != "" else []) + options
-		var at := _stand(ids if not ids.is_empty() else rooms().keys(), float(_look()["decision_least"]))
-		at.target.y = float(_look()["decision_up"]) * _world.look.metre  # low enough for the wet road
-		_states[key] = {"stand": at, "rec": {}, "ids": ids}
+		_states[key] = {"stand": _stand(ids if not ids.is_empty() else rooms().keys(), float(_look()["decision_least"])), "rec": {}, "ids": ids}
 	return _states[key]
 
 
 ## That, leaning a little to `node`.
 func hover_state(dec: Dictionary, node: String) -> Dictionary:
 	var to := _stand([node], float(_look()["decision_least"]) * 0.8)
-	to.target.y = (dec["stand"] as WorldPose).target.y
 	return {"stand": (dec["stand"] as WorldPose).mix(to, float(_look()["hover_lean"])), "rec": {}}
 
 
@@ -144,4 +141,6 @@ func _stand(ids: Array, least: float) -> WorldPose:
 		from = minf(from, float(rooms()[id]["u"]))
 		to = maxf(to, float(rooms()[id]["u"]))
 	var across := maxf(least, (to - from + float(_look()["room_air"])) / _free.size.x)
-	return _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)
+	var out := _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)
+	out.target.y = float(_look()["decision_up"]) * _world.look.metre  # low enough for the wet road
+	return out
