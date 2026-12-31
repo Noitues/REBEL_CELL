@@ -87,7 +87,8 @@ const HLOG_STEP := 38.0
 ## The ring as the fight left it: the middle of its print on the left page, how large, how it lies.
 const PRINT_AT := Vector2(216.0, 262.0)
 const PRINT_PX := 196.0
-const LOST_GAP := 34.0
+const LOST_GAP := 26.0
+const LOST_HEART := 0.6
 const PRINT_TILT := -6.0
 const PRINT_CORNERS := 72
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
@@ -859,10 +860,12 @@ func _build_harm(lost: int) -> void:
 	heart.name = "Lost"
 	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	heart.position = at
-	heart.draw.connect(func() -> void: FwFightUi.draw_heart(heart, Vector2.ZERO))
+	heart.draw.connect(func() -> void: 
+		heart.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * LOST_HEART)
+		FwFightUi.draw_heart(heart, Vector2.ZERO))
 	_left.add_child(heart)
 	var many: Label = BNotebookLook.word("-%d" % lost, UiTheme.font_px(UiTheme.TITLE), Palette.HARM_INK)
-	many.position = Vector2(LOST_GAP * 0.6, -many.get_minimum_size().y * 0.5)
+	many.position = Vector2(LOST_GAP * 0.75, -many.get_minimum_size().y * 0.5)
 	heart.add_child(many)
 
 
