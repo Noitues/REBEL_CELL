@@ -134,12 +134,7 @@ func _open_city() -> void:
 ## How the campaign played last ended: the city has the light it left, until another one is saved.
 static func ending_of(g: BGame) -> TitleCity.Ending:
 	var last := g.slots.latest()
-	match String(g.slots.summary(last).get("result", "")) if last > 0 and not g.own_file() else "":
-		"":
-			return TitleCity.Ending.NONE
-		"won":
-			return TitleCity.Ending.WON
-	return TitleCity.Ending.LOST
+	return TitleCity.ending_after(String(g.slots.summary(last).get("result", "")) if last > 0 and not g.own_file() else "")
 
 
 ## The city stands before the title is shown on it, and on the way home the title waits for the camera.

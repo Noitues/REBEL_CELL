@@ -244,7 +244,7 @@ func test_street_goes_dark_but_for_one_front_and_one_sign() -> void:
 	_world.street.finish()
 	_world._joined()
 	var s := _world.street
-	var front := s.front_of("r2_1")
+	var front: Dictionary = s.front_of("r2_1")
 	assert_almost_eq((front["left"] as Vector2).distance_to(front["right"]), float(s.plan.house_of("r2_1")["wide"]), 0.1)
 	assert_true(s.front_of("r99_0").is_empty())
 	assert_gt(s.fronts.signs.size(), 0)
@@ -365,7 +365,7 @@ func test_every_front_of_a_run_has_a_sign_and_no_room_is_behind_one() -> void:
 	_open()
 	_world.prepare_street(SITE, 7)
 	_world.street.finish()
-	var fronts := _world.street.fronts
+	var fronts: WorldStreetBuilder = _world.street.fronts
 	assert_eq(fronts.summary["bare"], 0, "every front has a board besides its shop's")
 	for s: Dictionary in fronts.plan["signs"]:
 		if s["kind"] == WorldStreetSigns.KIND:
@@ -376,7 +376,7 @@ func test_boards_hang_over_the_road_and_before_no_room() -> void:
 	_open()
 	_world.prepare_street(SITE, 7)
 	_world.street.finish()
-	var fronts := _world.street.fronts
+	var fronts: WorldStreetBuilder = _world.street.fronts
 	assert_gt(int(fronts.summary.get("hanging", 0)), 5, "along the whole run")
 	var last := -INF
 	for s: Dictionary in WorldStreetSigns.hanging_free(fronts.plan, [], _world.numbers.hang_gap / WorldStreetPlan.BU, Vector2.ZERO):

@@ -75,8 +75,7 @@ func delete_slot(slot: String) -> void:
 
 ## Closing the window releases the jack-in prewarm and the city views' async builds before shutdown (exit crash 139).
 func _exit_tree() -> void:
-	CityPrewarm.finish_all()
-	CityView3D.finish_jobs()
+	ExitJobs.finish()
 	for scene_path: String in _warmed:  # warmed and never opened: taken all the same, or it leaks
 		_take_warmed(scene_path)
 	_warmed.clear()
@@ -138,7 +137,7 @@ func change_scene(scene_path: String, plan: EdgePlan = null) -> void:
 	if scene_switching_enabled and _changed_frame == Engine.get_process_frames():
 		return
 	_changed_frame = Engine.get_process_frames()
-	get_tree().call_group(PanelLayer.GROUP, &"close_now")  # nothing stands still over a scene change
+	get_tree().call_group(PanelLook.LAYERS, &"close_now")  # nothing stands still over a scene change
 	SignalBus.scene_change_requested.emit(scene_path)
 	if scene_switching_enabled:
 		if _warmed.erase(scene_path):
