@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished, for batch 27: talents in pencil, START, the talents screen gone, `claude/helper-panels` at 3067e4b2b
+On top of 0bd91fa41, with answer's 2e412dd9f. Picture: `films/talents_in_pencil_and_start.jpg`.
+Checked: 8fad16142 against 0bd91fa41, 473 selected tests, 0 failing, 1 pending; the last commit against 8fad16142, 112 tests, 0 failing.
+
+- **The person's page** (CREW, right page): unlike `/root`, an empty place has no talent of its own, for the player says at each level what goes where. So the pencil shows what the rules can promise: the talents the next level really offers (`BLevels.offer`, free to look at and always the same), each once with its own stencil. An empty middle has the class's three signatures, and the large places say LEVEL 3, 4, 5. The choice mark stands at the next place while there is a level to give. All sizes are in `NotebookLook`.
+- I took the stencils of the talent kit, not those of `/root`: the kit has one for every talent, black and cut in the same way, and it is the one that is sprayed on once learned. The small talents of an offer are not pencilled; the thin rings stay empty until filled. A few kit stencils show a skull; they were there before.
+- **First operative:** START lies on a strip of paper, says PICK SOMEBODY FIRST while it is grey and then who is picked. The implant's post-it is mended by doors already (34f3a2ab9); both changes to `b_start_pairs.gd` go together without a conflict, tried with their newest. The picture still shows the page without theirs.
+- **`BTalentsScreen` is gone.** A level given at a raid's aftermath is tested on the CREW page (`test_panels_port`, `test_crew_opens_at_a_person_with_their_level_waiting`), one from the pool in the test after it.
+
+Nothing else is open on my side.
+
 ## 2026-12-31, finished: the old HQ screen and the weapons screen are gone, `claude/helper-panels` at 0bd91fa41
 On top of 0cbef41d7 with answer's 3ecc72698. If batch 26 is closed, take it for 27; 0cbef41d7 stands by itself.
 
@@ -11,9 +22,7 @@ On top of 0cbef41d7 with answer's 3ecc72698. If batch 26 is closed, take it for 
 - `docs/CURRENT.md`: its row says "deleted".
 - Checked at ce4deefa8 against 66be1ee71: 492 selected tests, 1 failing, 1 pending. The one was a list in `test_stfx2_every_sticker` that still named a deleted file; 0bd91fa41 takes it off, and that script passes (9 tests). The wide check was not run again after that one line. The 12 trimmed capture tools load; none was run for pictures.
 
-**For you to decide:** `BTalentsScreen` has no door in the game any more; only a test and a capture tool open it. My pick: it goes too, once I have seen that its pick at the aftermath is covered elsewhere. I leave it until you say so.
-
-Open: the talents' stencils on the person's page; they are not in dcf1f394e or 3ecc72698, so I wait for answer's hash.
+**Decided, done above:** `BTalentsScreen` has no door in the game any more; only a test and a capture tool open it. My pick: it goes too, once I have seen that its pick at the aftermath is covered elsewhere. I leave it until you say so.
 
 ## 2026-12-31, finished, for batch 26: your two decisions, `claude/helper-panels` at 0cbef41d7
 The hub 561ea7fa9 (batch 25) is merged in, city's side taken in `b_city_page.gd`; 15 files differ from the hub.
