@@ -21929,6 +21929,13 @@ Open questions for the designer:
   first time somebody stands in reach.
 - **NETWORK** opens the port's old map (E3.T3, READY . GOES), another game to a newcomer. Default: hidden in the first campaign until its last uses are on the city.
 - ISSUE on the wares of the MAINFRAME. Default: BUY.
+## The mouse that plays (31 Dec, doors)
+- 2,000 tests send moves to the rules or signals to the signs; none pressed the screen. `tools/playtest/play_by_mouse.py` does nothing else (docs/TEST_SUITE.md). What it found first and what became the rule:
+- An empty frame over the World takes no mouse (`BGame._frame_takes_mouse`): in the street no room could be chosen but with the keys.
+- One press may send two moves. What a move buries is freed from the next frame on (`BView.free_buried(true)`), never in the frame of the press: CONTINUE with cards and implant skipped crashed.
+- What hides a link in the street is looked for only in sight, however far the link goes (`StreetRouteOverlay._dark_in_sight`): the run at their HQ stood still for minutes.
+- The HQ tab is the table's wherever the table can be opened, the NETWORK map too, and never while a raid or a flight has the screen; then the city under it opens neither HQ nor MARKET. TO THE CITY goes while the table lies there.
+- Whoever is not in the crew any more after a raid was taken (`RaidOver._then`).
 - A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
   lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
 - What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.
@@ -22158,3 +22165,10 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
 - **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
 - **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
+
+## 2026-12-31: The table of notebooks is not black (designer)
+- "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
+- Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.
+
+## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
+- TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.

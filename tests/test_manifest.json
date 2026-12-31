@@ -1921,6 +1921,10 @@
 			"seconds": 25.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_play_by_mouse.gd": {
+			"seconds": 195.0,
+			"tier": "full"
+		},
 		"res://tests/integration/test_b_stage.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
