@@ -33,9 +33,9 @@ var _seen: Dictionary[String, bool] = {}
 var _dig := 0.0
 
 
-## Watches from now on, whatever scene is on.
-static func start(tree: SceneTree) -> void:
-	if _now != null or not "--frames" in OS.get_cmdline_user_args():
+## Watches from now on, whatever scene is on, if --frames asks for it or `always`.
+static func start(tree: SceneTree, always: bool = false) -> void:
+	if _now != null or not (always or "--frames" in OS.get_cmdline_user_args()):
 		return
 	_now = FrameWatch.new()
 	for a in OS.get_cmdline_user_args():
@@ -57,7 +57,7 @@ func _frame() -> void:
 	var t := Time.get_ticks_usec()
 	if _begun > 0:
 		_note((t - _begun) / 1000.0)
-	_begun = t
+	_begun = Time.get_ticks_usec()  # what the watch itself took is nobody's
 	_came.clear()
 
 
@@ -149,6 +149,15 @@ static func table(by: String) -> PackedStringArray:
 				out.append("    frame %5d  main %7.1f  whole %7.1f  first uses %d+%d  nodes %d: %s" % [f["n"], f["main"], f["whole"], f["late"], f["early"], f["nodes"], f["came"]])
 				if not (f["fresh"] as PackedStringArray).is_empty():
 					out.append("        new in the picture: " + ", ".join(f["fresh"]))
+	return out
+
+
+## The table so far; from here on it begins anew.
+static func take(by: String) -> PackedStringArray:
+	var out := table(by)
+	if _now != null:
+		_now._parts.clear()
+		_now._order.clear()
 	return out
 
 

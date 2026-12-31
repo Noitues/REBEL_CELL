@@ -31,6 +31,10 @@ func _ready() -> void:
 	await call("_" + edge.to_lower())
 	RunManager.delete_save()
 	print("DOORS DONE")
+	_done()
+
+
+func _done() -> void:
 	get_tree().quit()
 
 

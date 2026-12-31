@@ -35,11 +35,17 @@ const DRAWN: Dictionary[String, Array] = {
 	"res://shaders/raid_board/raid_body.gdshader": [34359799935],
 	"res://shaders/raid_board/raid_arrow.gdshader": [34359738385],
 	"res://shaders/raid_board/raid_crack.gdshader": [PLAIN],
-	"res://shaders/raid_board/raid_pool.gdshader": [PLAIN],
-	"res://shaders/run_end/house_ours.gdshader": [34359787585],
-	"res://shaders/run_end/house_tube.gdshader": [PLAIN],
-	"res://shaders/run_end/house_tube_air.gdshader": [PLAIN],
-	"res://shaders/street_r2/route_room.gdshader": [34359795801],
+	"res://shaders/raid_board/raid_pool.gdshader": [PLAIN, 34359738385],
+	"res://shaders/raid_board/raid_car.gdshader": [34359799935],
+	"res://shaders/raid_board/raid_dust.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_scorch.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_flash.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_bits.gdshader": [PLAIN],
+	"res://shaders/city/house_mark.gdshader": [PLAIN],
+	"res://shaders/city/house_ours.gdshader": [34359787585],
+	"res://shaders/city/house_tube.gdshader": [PLAIN],
+	"res://shaders/city/house_tube_air.gdshader": [PLAIN],
+	"res://shaders/city/route_room.gdshader": [34359795801],
 }
 ## The custom channels' flags and where their kinds stand in a layout.
 const CUSTOM: Array[int] = [Mesh.ARRAY_FORMAT_CUSTOM0, Mesh.ARRAY_FORMAT_CUSTOM1, Mesh.ARRAY_FORMAT_CUSTOM2, Mesh.ARRAY_FORMAT_CUSTOM3]
@@ -48,6 +54,8 @@ const CUSTOM_AT: Array[int] = [Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT, Mesh.ARRAY_FORMA
 const FLOATS: Array[int] = [1, 2, 3, 4]
 const BYTES := 4
 const CORNERS := 3
+## Held from the start: a shader read in the background whose include nobody has yet leaves an object behind in the engine (4.7.2) for good.
+const GRADE := preload("res://addons/rc_look/shaders/rc_grade.gdshaderinc")
 ## It is in every picture.
 const EVERYWHERE := AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
 
@@ -105,17 +113,24 @@ func stop() -> void:
 
 
 func _ask(folders: Array) -> void:
+	var last := _turn == TURNS.size() - 1
 	for folder: String in folders:
 		for file in ResourceLoader.list_directory(folder):
-			if file.get_extension() == "gdshader" and ResourceLoader.load_threaded_request(folder.path_join(file)) == OK:
-				_files.append(folder.path_join(file))
-	var last := _turn == TURNS.size() - 1
+			if file.get_extension() == "gdshader":
+				_want(folder.path_join(file))
 	for key: String in RaidBoardStage.SHADERS if last else {}:
 		_parts.append("raid_" + key)
 	for key in DRAWN:
-		if key.get_base_dir() in folders or last and not key.begins_with("res://"):
+		if key.get_base_dir() in folders or last and not key.get_base_dir() in TURNS[0]:
+			if key.begins_with("res://") and not key in _files:
+				_want(key)
 			for layout: int in DRAWN[key]:
 				_draws.append([key, layout])
+
+
+func _want(file: String) -> void:
+	if ResourceLoader.load_threaded_request(file) == OK:
+		_files.append(file)
 
 
 static func _draw(key: String, layout: int) -> MeshInstance3D:
