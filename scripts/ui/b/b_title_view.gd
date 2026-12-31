@@ -89,7 +89,7 @@ func setup(g: BGame) -> void:
 	show_main()
 	if not summary.is_empty():
 		game.loader.ask_saved(_path(slot))  # BREACH does not wait for it
-	if city != null and Motion.animating():
+	if city != null and (Motion.animating() or _bridge != null and _bridge.again >= 0):
 		_after_city()
 
 
@@ -129,7 +129,7 @@ func _after_city() -> void:
 	if home:
 		var again := _bridge.again
 		await _bridge.landed
-		if again > 0:  # NEW CAMPAIGN was pressed on the file: no menu between them
+		if again >= 0:  # NEW CAMPAIGN was pressed on the file: no menu between them
 			page.hide()
 			for c: CanvasItem in [_margin, ticker]:
 				c.modulate.a = 1.0

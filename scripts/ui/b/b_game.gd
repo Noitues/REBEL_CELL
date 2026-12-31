@@ -111,7 +111,7 @@ var loader := BCampaignLoader.new()
 ## The campaign that is waited for behind the veil ("": none).
 var _wants := ""
 var _wants_new := false
-var _veil: BLoadingVeil = null
+var _veil: Control = null
 ## SAVE2: the campaign is saved after every applied move; the session log goes to `log_dir` (tests point both elsewhere).
 var autosave: bool = true
 ## How the program is left (a test puts its own in).
@@ -334,8 +334,21 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
-	gs = null
+	if view is BEndPage and (view as BEndPage).home(show_title):
+		return
+	if stage.view != null and RunBridge.home(self, stage.view, show_title):
+		return
+	if TitleCity.takes() and RunBridge.home_from_city(self, BCityPage.facts_of(gs).model, show_title, not view is BCityPage):
+		return
 	show_title()
+
+
+## The campaign that is over makes room for another: the next free slot, or its own.
+func _next_campaign() -> void:
+	var slot := 0 if own_file() else slots.first_free()
+	if slot == 0:
+		slot = slots.slot_of(save_path)
+	(view as BEndPage).home(show_title, slot)
 
 
 func _build_log() -> void:
@@ -620,7 +633,8 @@ func _bring(key: String, fresh: bool) -> bool:
 		_wants = key
 		_wants_new = fresh
 		if _veil == null:
-			_veil = BLoadingVeil.new()
+			_veil = Control.new() if TitleCity.takes() else BLoadingVeil.new()  # over the city what is on show stays, and hears nothing
+			_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			add_child(_veil)
 		return true
 	_wants = ""
@@ -631,7 +645,9 @@ func _bring(key: String, fresh: bool) -> bool:
 	if why != "":
 		_msg.text = why
 		return false
-	refresh()
+	stage.leave(true)
+	if not TitleCity.takes() or not RunBridge.across(self, refresh, null, true):
+		refresh()
 	return true
 
 
@@ -693,7 +709,7 @@ static func _prefetch_after(cs: int) -> void:
 	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
-## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).
+## The fight or raid on show from its first move again (the campaign replays from its seed to there).
 func restart() -> void:
 	if gs == null:
 		return
@@ -702,6 +718,8 @@ func restart() -> void:
 		gs = g
 		_msg.text = ""
 		refresh()
+		if autosave:
+			save_game(true)
 	else:
 		_msg.text = tr("Restart works inside a fight or a raid.")
 
@@ -841,6 +859,9 @@ func refresh() -> void:
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
+		return
+	if c.screen == BCampaignState.SCREEN_END and BEndPage.is_on():
+		_show_end()
 		return
 	if mounts.has(c.screen):
 		_drop_street_bg()
@@ -982,6 +1003,25 @@ func _show_fw() -> void:
 		_view_script = null
 		view.connect("intent", func(m: String) -> void: apply_intent(m))
 	view.call("bind", gs.ss.fw.state, gs.ss.fw.content)
+
+
+## The end of the campaign, over the city.
+func _show_end() -> void:
+	_ground.hide()
+	if view is BEndPage:
+		return
+	_drop_street_bg()
+	if view != null:
+		BView.bury(view)
+	var end := BEndPage.new()
+	view = end
+	_view_script = null
+	_body.add_child(end)
+	end.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	end.title_pressed.connect(_to_title)
+	end.new_pressed.connect(_next_campaign)
+	end.is_up.connect(stage.leave)
+	end.setup(gs)
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).

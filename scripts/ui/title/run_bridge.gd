@@ -40,8 +40,8 @@ var ending := TitleCity.Ending.NONE
 var last_light := 1.0
 ## Whether the streets glow again where power comes, once this is over; the end of a campaign says for itself.
 var glows_after := true
-## The slot whose next campaign is chosen right after the title is reached (0: none).
-var again := 0
+## The slot whose next campaign is chosen right after the title is reached (-1: none).
+var again := -1
 
 var _city: TitleCity
 var _end: HqCaseFile
@@ -148,20 +148,21 @@ static func to_city(screen: Control, city: TitleCity, facts: CityViewModel, chan
 	return true
 
 
-## From the city view of the campaign `facts` home to the title, which `change` puts up. False: the caller goes the old way.
-static func home_from_city(screen: Control, facts: CityViewModel, change: Callable) -> bool:
+## From the city view of the campaign `facts` home to the title, which `change` puts up. `covered`: a page lies over the city now, and the city comes
+## through it first. False: the caller goes the old way.
+static func home_from_city(screen: Control, facts: CityViewModel, change: Callable, covered: bool = false) -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
 	b.model = facts
 	b._to_title = true
-	b._change(change, b._fly_home)
+	b._come_through(b._change.bind(change, b._fly_home), covered)
 	return true
 
 
 ## From the last picture of a campaign, `end`, home to the title of `city`'s light: `change` puts the title up under the paper, then it leaves (`FileLeaves`).
 ## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
-static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: int = 0) -> bool:
+static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: int = -1) -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
@@ -184,8 +185,8 @@ static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, cha
 
 
 ## `change` while the camera stands and the World's living picture hides it: `there` says that it can be seen. `end`: a run's end that
-## stays on the picture meanwhile. False: one is under way.
-static func across(screen: Control, change: Callable, end: RunEndStage = null) -> bool:
+## stays on the picture meanwhile. `covered`: as in `home_from_city`. False: one is under way.
+static func across(screen: Control, change: Callable, end: RunEndStage = null, covered: bool = false) -> bool:
 	if under_way() != null:
 		return false
 	var b := _begin(screen, TitleCity.new())
@@ -194,8 +195,20 @@ static func across(screen: Control, change: Callable, end: RunEndStage = null) -
 		b.brings = end
 		end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])  # it is a picture now, without words under the pointer
 		end.carry_to(b)
-	b._change(change, b._across)
+	b._come_through(b._change.bind(change, b._across), covered)
 	return true
+
+
+## The city comes through the page that lies over it (not `covered`: it is seen already), then `then`.
+func _come_through(then: Callable, covered: bool) -> void:
+	if not covered or not Motion.animating():
+		then.call()
+		return
+	_picture.visible = true
+	_picture.modulate.a = 0.0
+	_small = create_tween()
+	_small.tween_property(_picture, ^"modulate:a", 1.0, COVER)
+	_small.tween_callback(then)
 
 
 static func _begin(screen: Control, city: TitleCity) -> RunBridge:

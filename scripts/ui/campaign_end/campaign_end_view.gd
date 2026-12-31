@@ -6,6 +6,8 @@ extends Control
 
 signal main_menu_pressed
 signal new_campaign_pressed
+## The camera is over the whole city: what stood where it came from is not seen any more.
+signal is_up
 
 ## So many frames the World is drawn before the camera leaves: a picture that was not on the screen yet is empty at first.
 const WARM := 3
@@ -17,7 +19,7 @@ var city := TitleCity.new()
 var file: HqCaseFile
 var _end := HqCaseFile.End.LOST
 var _facts: HqFacts
-var _told: DossierFacts
+var told: DossierFacts
 var _prints := Callable()
 var _run: CameraRun
 var _was_over := false
@@ -34,12 +36,12 @@ func _ready() -> void:
 	WorldPanels.here(self, &"city")
 
 
-## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `told`: see `HqCaseFile`. `prints`:
+## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `p_told`: see `HqCaseFile`. `prints`:
 ## `func(shot: Image, points: Array) -> Array[Dictionary]`, the photos in the file out of the city's last picture (null: none was drawn).
-func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, told: DossierFacts, prints: Callable) -> void:
+func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, p_told: DossierFacts, prints: Callable) -> void:
 	_end = end
 	_facts = facts
-	_told = told
+	told = p_told
 	_prints = prints
 	var bridge := RunBridge.under_way()
 	if bridge != null and bridge.ending != TitleCity.Ending.NONE:  # it was over before: the title had its light
@@ -97,6 +99,7 @@ func _show(p: WorldPose) -> void:
 
 func _up(_skipped: bool) -> void:
 	_let_go()
+	is_up.emit()
 	city.world.tint_front()
 	city.world.glow_front(false)
 	var shot: Image = null
@@ -108,7 +111,7 @@ func _up(_skipped: bool) -> void:
 	file = HqCaseFile.new()
 	file.main_menu_pressed.connect(main_menu_pressed.emit)
 	file.new_campaign_pressed.connect(new_campaign_pressed.emit)
-	file.with_file(_end, _told, _prints.call(shot, points()))
+	file.with_file(_end, told, _prints.call(shot, points()))
 	add_child(file)
 	file.setup(city.world, _facts)
 	if _end != HqCaseFile.End.WON:  # our last light is for the way home
