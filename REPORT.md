@@ -1,5 +1,10 @@
 # Report: city (newest first)
 
+# WHERE THE JOIN IS (31 Dec, 16:06 UTC)
+
+**You can take 9f936b9b1 now:** hub 446b3f84e + rooms 6bc37010c + world 716231bd6 + walls cb6478dff, tested, report below. **Missing in it:** what is newer in rooms ea0e7ecc7, world 99a0b1b17 and walls 7b4272948.
+I am taking those three now as a second step. About an hour, nearly all of it tests; if 29 cannot wait, leave them for the next batch.
+
 # THE JOIN STANDS: 9f936b9b1
 
 On ddaaea53a, with hub batch 28 (446b3f84e), rooms 6bc37010c, world 716231bd6 and walls cb6478dff merged in. **Nothing of your new five points is in it yet;** they come next.
