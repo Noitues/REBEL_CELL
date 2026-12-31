@@ -374,6 +374,15 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var highlight_free: Color
 @export var highlight_next: Color
 
+## The ticket of a place we took (TakenTicket): its size, the room between two, its letters, how askew they lie; the paper and the stub.
+@export var ticket := Vector2(214, 50)
+@export var ticket_gap := Vector2(14, 12)
+@export var ticket_px := 18
+@export var ticket_small := 15
+@export var ticket_tilts: Array[float] = [-1.6, 1.2, -0.7, 1.9, -2.1, 0.6]
+@export var ticket_paper: Color
+@export var ticket_stub: Color
+
 static var _shared: NotebookLook = null
 
 

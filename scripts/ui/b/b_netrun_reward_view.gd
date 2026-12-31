@@ -178,7 +178,7 @@ func _bar(w: float) -> ColorRect:
 
 ## The name of the site just taken, or a plain word. The street itself is gone from the campaign by now.
 func _site_name() -> String:
-	var called := String(gs.c.site(gs.crew_book.last_site()).get("name", ""))
+	var called := TakenTicket.called(gs, gs.crew_book.last_site())
 	return called.to_upper() if called != "" else "THE SITE"
 
 

@@ -159,6 +159,8 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	assert_eq(page.pieces.size(), 0, "no other waits: what the wheel does is written there")
 	var deeds := page.find_children("Next*", "Label", true, false).size() - 1
 	assert_eq(deeds, g.cell.cfg.milestones.size() - g.c.doc_ms.size(), "and under it what still brings another")
+	assert_gt(page.find_children("Sketch_*", "", true, false).size(), 0, "in pencil what there is to win")
+	assert_null(page.find_child("Sketch_" + HqStickerKit.motif_key(id), true, false), "not the one we have")
 	assert_eq(page.wheel.doc, g.c.doc)
 	var hp := g.c.hq_hp
 	page.repair.pressed.emit()
@@ -168,6 +170,7 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	g.c.credits = 0
 	table.refresh()
 	assert_true(page.repair.disabled, "no money, no repair")
+	assert_not_null(page.find_child("Why", true, false), "and the page says why")
 
 
 func test_the_words_of_a_doctrine_pick_it_up_and_a_press_on_the_paper_keeps_the_book_open() -> void:

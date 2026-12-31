@@ -71,10 +71,12 @@ extends Resource
 @export_group("Open /root")
 ## The open wheel's radius and its middle on the left page (shares of the page's width and height).
 @export_range(0.0, 0.5) var open_wheel := 0.45
-@export_range(0.0, 1.0) var open_wheel_down := 0.44
+@export_range(0.0, 1.0) var open_wheel_down := 0.425
 ## REPAIR on the open page: its middle down the page, and where the price stands from there.
-@export_range(0.0, 1.0) var open_repair_down := 0.9
-@export var price_from := Vector2(84, 0)
+@export_range(0.0, 1.0) var open_repair_down := 0.885
+@export var open_repair := Vector2(210, 58)
+@export var open_repair_px := 42.0
+@export var price_from := Vector2(130, 0)
 ## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
 @export var rows_at := Vector2(34, 92)
 @export var row_offer := 158.0
@@ -87,6 +89,14 @@ extends Resource
 @export var next_px := 18
 @export var next_row := 30.0
 @export var next_foot := 24.0
+## The doctrines still to be won, in pencil: the room of one, its sign, its letters, how dark, the space above them.
+@export var sketch := Vector2(146, 76)
+## And how high one may grow where there is room.
+@export var sketch_most := 104.0
+@export var sketch_sign := 46.0
+@export var sketch_px := 15
+@export_range(0.0, 1.0) var sketch_ink := 0.62
+@export var sketch_gap := 10.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
 @export var name_px := 22
