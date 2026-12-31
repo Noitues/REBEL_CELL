@@ -159,6 +159,12 @@ func put_crew(crew: Array[Dictionary]) -> void:
 		page.add_child(ph)
 
 
+## Call Down: the last places the cell took (TakenTicket.taken), along the foot of the left page, across from our people.
+func put_taken(taken: Array[Dictionary]) -> void:
+	PauseSpread.head(_panel.left_page, "TAKEN SO FAR", look.taken_at, look.head_px)
+	TakenTicket.lay(_panel.left_page, taken, look.taken, look.taken_places)
+
+
 func _press_restart() -> void:
 	if _restart_note.visible:
 		restart_campaign_pressed.emit()

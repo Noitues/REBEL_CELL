@@ -191,6 +191,32 @@ func test_step_held_walks_on_until_there_is_something_to_decide() -> void:
 	assert_false(part.pressed(), "the next press is")
 
 
+func test_step_says_that_it_can_be_held_and_stays_in_while_they_walk_on() -> void:
+	var part := Held.new()
+	var view := _view("first", 8, part)
+	var quiet := 0
+	for i in view.model.frames.size():
+		var f: Dictionary = view.model.frames[i]
+		if f["phase"] != "run":
+			continue
+		view.show_frame(i, true)
+		_run(view, 0.1)
+		if part._arrow.visible:
+			quiet += 1
+			assert_eq(f["reaches"], [], "frame %d: nobody is near a piece of ours" % i)
+			assert_eq(f["ask"], {})
+	assert_gt(quiet, 0, "there are steps with nothing to do")
+	view.show_frame(8, true)
+	part._ran = true
+	part._news = false
+	part.down = true
+	_run(view, 0.1)
+	assert_lt(view.go.scale.x, 1.0, "pressed in")
+	part._news = true
+	_run(view, 0.2)
+	assert_eq(view.go.scale.x, 1.0, "it lets go by itself")
+
+
 func test_the_round_ends_one_thing_after_another() -> void:
 	var view := _view("first", 19, RaidBoardRound.new())
 	assert_eq(view.marks.rings, [1] as Array[int], "the third group is not given away")

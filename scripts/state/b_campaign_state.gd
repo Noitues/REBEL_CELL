@@ -36,6 +36,8 @@ var junk_glitch: int = -1
 var w2: int = 0
 ## FWB34: the street fight is four-wedge (set by BCampaignSession.netrun_fight); the `fw_only` implants are rolled only then. Not saved.
 var fw_perks: bool = false
+## The street's shop sells for the four-wedge deck (set by BCampaignSession.sell_four_wedge; a replay says from which input on).
+var fw_goods: bool = false
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true
@@ -185,6 +187,8 @@ var ghost_live: int = 0
 var imp_own: Dictionary = {}
 ## What the last raid left (`RaidBCampaign.take`) and what is bought for the next (`RaidBBag`); null before the first of either. Never saved: a save is replayed.
 var raid_b: RaidBStand = null
+## Raid upgrades won and not chosen yet (`RaidBGains`); null before the first. Never saved either.
+var raid_wins: RaidBWins = null
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

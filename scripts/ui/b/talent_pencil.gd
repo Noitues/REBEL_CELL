@@ -62,7 +62,7 @@ func _draw() -> void:
 		var ids: Array = talents[slot]
 		var at := wheel.middle_of(slot)
 		var middle := slot == "core"
-		var room := wheel.game_px() * (look.pencil_middle if middle else look.pencil_large)
+		var room := wheel.game_px() * (look.pencil_middle if middle else look.pencil_large) * (look.pencil_small_grow if small and not middle else 1.0)
 		var one := room if ids.size() == 1 else room * (look.pencil_share_middle if middle else look.pencil_share_large)
 		for i in ids.size():
 			var off := Vector2.ZERO

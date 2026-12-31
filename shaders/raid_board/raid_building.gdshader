@@ -287,7 +287,8 @@ void fragment() {
 	}
 	col *= 1.0 + 1.6 * stuff * rb_dying(at.xz) * step(0.25, max(col.r, max(col.g, col.b)));
 	col = rb_night(col, dark * stuff);
-	col *= mix(1.0, mix(0.07, 0.22, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
+	col *= 1.0 + 3.0 * (1.0 - stuff) * rb_dark_edge(at.xz).x; // on the map a block flares up before it is out
+	col *= mix(1.0, mix(0.28, 0.22, stuff), dark) * rb_focus(at.xz) * rb_hush(at.xz);
 	col += kept;
 	// from close a fire lights the sides that look at it, and what is painted on them stays; on the map its glow lies over all
 	vec3 near_fire = (rb_on_wall(rb_fire_on(at, normalize(out_dir), rc_time(TIME))) * 2.4 + rb_fire(at.xz, rc_time(TIME)) * 0.25) * (min(col, vec3(0.12)) * 8.0 + 0.03);

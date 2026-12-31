@@ -16,8 +16,10 @@ const FACES: PackedStringArray = ["drone_eye", "binary_eye", "eye", "skull", "cy
 	"astro_helmet", "wanted_poster", "spray_stencil"]
 
 
-## The desk as one picture of `area` px, drawn once.
+## The desk as one picture of `area` px, drawn once: the one the look file names.
 static func baked(area: Vector2) -> TextureRect:
+	if LOOK.desk != HqTableLook.Desk.TAGGED:
+		return _real(area)
 	var port := SubViewport.new()
 	port.name = "Bake"
 	port.size = Vector2i(area)
@@ -40,6 +42,29 @@ static func baked(area: Vector2) -> TextureRect:
 		wash.set_shader_parameter(of[0], of[1])
 	out.material = wash
 	desk.rest.connect(func() -> void: port.render_target_update_mode = SubViewport.UPDATE_ONCE)
+	return out
+
+
+## Wood or steel. Its picture is finer than the 1280 x 720 the screen is laid out in: grain and streaks are thin.
+static func _real(area: Vector2) -> TextureRect:
+	var port := SubViewport.new()
+	port.name = "Bake"
+	port.size = Vector2i(area * LOOK.top_fine)
+	port.size_2d_override = Vector2i(area)
+	port.size_2d_override_stretch = true
+	port.disable_3d = true
+	port.gui_disable_input = true
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var top := HqSurface.new(LOOK.desk == HqTableLook.Desk.STEEL, area)
+	port.add_child(top)
+	var out := TextureRect.new()
+	out.name = "Desk"
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.size = area
+	out.mouse_filter = MOUSE_FILTER_STOP
+	out.add_child(port)
+	out.texture = port.get_texture()
+	top.rest.connect(func() -> void: port.render_target_update_mode = SubViewport.UPDATE_ONCE)
 	return out
 
 

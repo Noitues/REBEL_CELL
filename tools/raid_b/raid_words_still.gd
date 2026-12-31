@@ -1,6 +1,6 @@
 extends Control
 ## Still of the few words and lights of a live raid on a recorded one: a piece worth a look with those in its reach, a marker line, why not, a post-it.
-##   godot --path . res://tools/raid_b/raid_words_still.tscn -- --out=<file.png> [--raid=late] [--frame=46] [--page=1: the page of combos] [--bare=1: only the board]
+##   godot --path . res://tools/raid_b/raid_words_still.tscn -- --out=<file.png> [--raid=late] [--frame=46] [--page=1: the page of combos] [--bare=1: only the board] [--from=1: and one frame on]
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const SETTLE := 24
@@ -17,6 +17,8 @@ func _ready() -> void:
 	add_child(view)
 	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % told["--raid"], RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json")), int(told["--frame"]))
+	if told.has("--from"):  # the frame before it is known too
+		view.show_frame(int(told["--frame"]) + 1, true)
 	for i in SETTLE:
 		await get_tree().process_frame
 	var f: Dictionary = view.marks.frame()

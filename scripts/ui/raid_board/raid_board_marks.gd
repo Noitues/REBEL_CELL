@@ -2777,6 +2777,8 @@ func _unit(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array = P
 	var small := RaidBoardHeaps.is_mark(big)
 	if not small:  # a small mark stays in its row, also when it cuts a trap
 		at += told.get("by", Vector2.ZERO)
+		if told.has("torch"):
+			RaidBoardDark.cone(_icons, at, told["torch"], look)
 	if id == first:  # it is the first at the site: the only one that shines
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		if stage.near() < 0.5:

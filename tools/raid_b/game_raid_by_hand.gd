@@ -75,6 +75,10 @@ func _ready() -> void:
 		get_tree().quit()
 
 
+var _mast := false
+var _over_at := -1
+
+
 func _number(name_: String, otherwise: int) -> int:
 	if not asked.is_empty():
 		return asked.get(name_.trim_prefix("--").trim_suffix("="), otherwise)
@@ -82,6 +86,23 @@ func _number(name_: String, otherwise: int) -> int:
 		if a.begins_with(name_):
 			return a.trim_prefix(name_).to_int()
 	return otherwise
+
+
+## Tells when the cards of a RADIO MAST are there, and when they lie over our HQ.
+func _process(delta: float) -> void:
+	super(delta)
+	if _view == null or not is_instance_valid(_view) or _view.model == null or _view._extra == null:
+		return
+	var cards: Control = _view._extra.get_node_or_null(^"MastCards")
+	if cards == null or not cards.is_visible_in_tree():
+		return
+	if not _mast:
+		_say("the mast's cards are here")
+	_mast = true
+	for s: Dictionary in _view.model.data["sites"]:
+		if s["kind"] == RaidBoardHouse.HQ and cards.get_global_rect().grow(_view.look.site_px * 0.5).has_point(_view.stage.pixel(Vector2(s["x"], s["y"]))) and _over_at != _view._index:
+			_over_at = _view._index
+			_say("THE MAST'S CARDS LIE OVER OUR HQ, %s" % _view.phase)
 
 
 ## A campaign with `sites` places won by its own rules, and raid `raid` called by its Heat.

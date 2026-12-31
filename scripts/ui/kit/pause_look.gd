@@ -8,10 +8,14 @@ const PATH := "res://content/config/pause_look.tres"
 @export var resume_at := Vector2(40, 92)
 @export var resume_px := 92.0
 @export var resume_tilt := -2.0
-@export var motto_at := Vector2(62, 236)
-@export var options_at := Vector2(44, 356)
-@export var codex_at := Vector2(44, 494)
-@export var place_px := 64.0
+@export var motto_at := Vector2(62, 344)
+@export var options_at := Vector2(44, 240)
+@export var codex_at := Vector2(296, 240)
+@export var place_px := 50.0
+## The last places taken: the head, where their tickets lie, how many places are kept.
+@export var taken_at := Vector2(56, 424)
+@export var taken := Rect2(44, 478, 446, 116)
+@export var taken_places := 4
 
 @export_group("Right page")
 ## The two heads, the rows under each and how far apart the rows are.

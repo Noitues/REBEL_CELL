@@ -2064,6 +2064,42 @@
 		"res://tests/unit/test_person_face.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_gain_sheet.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_shop_goods.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_shelf.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_nb_covers_ahead.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_map_ahead.gd": {
+			"seconds": 12.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_export_whole.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_press.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_burn_row.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_unique_card.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
 		}
 	}
 }

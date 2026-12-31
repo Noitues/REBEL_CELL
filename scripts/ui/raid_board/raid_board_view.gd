@@ -152,6 +152,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	join(RaidBoardEndings.new())
 	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardPinch.new(), RaidBoardBoomerang.new(), RaidBoardShy.new(), RaidBoardMutiny.new(), RaidBoardPanic.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new(), RaidBoardSites.new(), RaidBoardBoat.new(), RaidBoardStall.new(), RaidBoardRadio.new()]:
 		join(part)
+	join(RaidBoardPress.new())
 	marks.raid_over.connect(_over)
 
 
@@ -1129,8 +1130,8 @@ func _lay_down(jump: bool) -> void:
 		var stock: Dictionary = _frame["stock"]
 		var card: RaidBoardCard = cards[kind]
 		var may := RaidBoardHands.may_take(_frame, kind)
-		var left := int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0))
-		card.set_count(maxi(left, 1) if may else left, jump)  # what a place gives is not in the stock: a card that is lit never says 0
+		var n := int(stock["roadblocks"]) if kind == "WALL" else int((stock["traps"] as Dictionary).get(kind, 0))
+		card.set_count(maxi(n, 1) if may else n, jump)  # a place's own is not in the stock: a card that is lit never says 0
 		card.disabled = not may
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:

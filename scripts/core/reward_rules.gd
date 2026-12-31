@@ -225,6 +225,8 @@ static func roll_imps(c: BCampaignState, n: int, K: TakeoverContent) -> PackedSt
 			continue
 		if not spikes and (K.implants[k] as BImplantData).spike:
 			continue
+		if c.fw_goods and FwStreetAdapter.is_dropped(k):  # it does nothing in the netrun's fights
+			continue
 		if (K.implants[k] as BImplantData).fw_only and not c.fw_perks:  # FWB34: the four-wedge implants only on the four-wedge street fight
 			continue
 		if (K.implants[k] as BImplantData).new_1130 and K.lv("gap1130") == 0:  # SY16: PILOTLIGHT is never offered at gap1130 0
