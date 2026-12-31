@@ -21891,3 +21891,8 @@ Open questions for the designer:
 - The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
 - A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
 - Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+### The shop's upper half, a first picture (2026-12-31; waits for the orchestrator's word)
+- The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
+- All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
+- UPGRADE is a sticker on a sheet of backing paper on the board; MED PATCH is the first-aid kit on the counter with its tag. LEAVE has no second line.
+- Goods, prices and move ids are the same.

@@ -182,7 +182,7 @@ static func bin_button(b: Button) -> void:
 
 ## The holographic LEAVE / THE MAINFRAME sticker (the concept's LEAVE).
 static func leave_sticker() -> HoloSticker:
-	return HoloSticker.new(TranslationServer.translate("LEAVE"), TranslationServer.translate("THE MAINFRAME"), 1.0)
+	return HoloSticker.new(TranslationServer.translate("LEAVE"), "", 1.0)
 
 
 ## LEAVE's pink chevron (the concept's leave_sticker arrow); pressed it leaves too. No focus of its own.
@@ -313,3 +313,17 @@ static func draw_heart(ci: CanvasItem, r: Rect2) -> void:
 	for o in Geometry2D.offset_polygon(poly, HEART_BORDER, Geometry2D.JOIN_ROUND):
 		ci.draw_colored_polygon(o, Palette.STICKER_DIE_CUT)
 	ci.draw_colored_polygon(poly, Palette.CELL_PINK)
+
+
+## The sheet of backing paper an UPGRADE sticker is sold on: one of a pad, hung from its peg.
+static func backing(r: Rect2) -> Control:
+	var c := Control.new()
+	c.name = "UpgradeSheet"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.position = r.position
+	c.size = r.size
+	c.draw.connect(func() -> void:
+		for i in 3:
+			c.draw_set_transform(c.size * 0.5, (2 - i) * 0.035 - 0.02)
+			c.draw_rect(Rect2(-c.size * 0.5 + Vector2.ONE * (2 - i) * 2.0, c.size), Palette.PAPER if i == 2 else Palette.PAPER_ALT.darkened(0.24 - 0.1 * i)))
+	return c

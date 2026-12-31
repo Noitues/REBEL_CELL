@@ -25,7 +25,7 @@ static func dress(view: Control) -> void:
 	if board != null:
 		for ch in board.get_children():
 			var card := ch as Control
-			if card != null and (String(card.name).begins_with("Sheet_") or card.name == &"ImplantSample"):
+			if card != null and (String(card.name).begins_with("Sheet_") or card.name == &"UpgradeSheet"):
 				ShopC2Hanger.hang(card)
 	dress_selection(view)
 

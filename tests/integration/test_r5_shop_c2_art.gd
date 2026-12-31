@@ -57,7 +57,7 @@ func test_pieces_sit_on_the_seams() -> void:
 			hangers += 1
 			assert_eq((ch as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_gt(cards, 1, "the board holds sample cards")
-	assert_eq(hangers, cards, "one hanger per sample card")
+	assert_eq(hangers, cards + 1, "one hanger per sample card, one for the sheet with the UPGRADE")
 	# no peg or string over a label tape's lettering (PROGRAMS over the first sheet, IMPLANT over the sample)
 	for ch in board.get_children():
 		if String(ch.name).begins_with("Sheet_"):
@@ -140,33 +140,51 @@ func test_upgrade_sticker_on_the_board_arms_the_book() -> void:
 			assert_lt((ch as Control).get_rect().end.x, (up as Control).position.x, "beside the rows, not over them")
 
 
-## PTE1 MF6: the implant is in a cardboard box in the clerk window, with its ISSUE and red price; none on the pegboard.
-func test_implant_in_a_box_in_the_clerk_window() -> void:
+## The implant for sale hangs in the hatch with its price tag and its sticker; the box on the counter holds the rest.
+func test_the_implant_for_sale_hangs_in_the_hatch() -> void:
 	var view: BOfferView = _shop_view()
 	await get_tree().process_frame
-	var board: Node = view.get_node(^"SeamPegboard")
-	assert_null(board.find_child("ImplantSample", true, false), "no implant card on the pegboard")
-	var box: Node = view.find_child("ImplantBox", true, false)
-	assert_not_null(box, "the box of parts")
-	assert_true(view.get_node(^"SeamClerk").is_ancestor_of(box))
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
+	assert_null(view.find_child("ImplantScroll", true, false), "nothing scrolls")
 	var imp: String = view.gs.c.offer.imp_sale
-	if imp != "":
-		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its ISSUE")
-		assert_not_null(view.get_node(^"SeamCounter").find_child("ImplantChip", true, false), "the chip on top of the box on the counter")
+	assert_ne(imp, "")
+	assert_not_null(hatch.find_child("Thing_buyimp_%s" % imp, true, false), "the chip")
+	assert_true((hatch.find_child("Move_buyimp_%s" % imp, true, false) as Control).visible, "it is chosen at first, with ISSUE under its paper")
 	view.call("_set_arming", true)
 	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")
 	assert_true(view.get("_arming"), "and the UPGRADE stays armed")
 
 
-func test_the_implants_note_lies_on_nothing_it_explains() -> void:
+func test_one_paper_tells_of_the_chosen_thing_and_one_sticker_does_it() -> void:
 	var view: BOfferView = _shop_view()
-	var clerk := view.find_child("SeamClerk", true, false) as Control
 	var ids: Array = view.gs.K.implants.keys()
 	IdSort.sort_ids(ids)
-	assert_not_null(view.find_child(ImplantChipDress.POST_NAME, true, false), "the note hangs in the shop")
-	for id in ids:
-		var note: Control = autofree(ImplantChipDress.loose_note(view.gs.K.implants[id], BOfferView.NOTE_AT, BOfferView.NOTE_W))
-		var r := Rect2(BOfferView.BOX_AREA.position + BOfferView.NOTE_AT, note.size)
-		assert_gte(BOfferView.NOTE_AT.x, BOfferView.BOX_COL_W, "%s: clear of its name and price" % id)
-		assert_lt(r.end.y, BOfferView.UP_RULE_Y, "%s: clear of the clerk's list" % id)
-		assert_lt(r.end.x, clerk.size.x, String(id))
+	for i in 3:
+		view.gs.c.imps.append(String(ids[i]))
+	view.gs.c.credits = 500
+	view.call("_rebuild")
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
+	var wants: Array[String] = []
+	hatch.done.connect(func(m: String) -> void: wants.append(m))
+	var second := "impup:" + String(ids[1])
+	(hatch.find_child("Thing_" + second.replace(":", "_"), true, false) as Button).pressed.emit()
+	var shown := hatch.find_children("Move_*", "Button", true, false).filter(func(b: Button) -> bool: return b.visible)
+	assert_eq(shown.size(), 1, "one sticker")
+	assert_eq(String((shown[0] as Button).get_meta("move")), second)
+	assert_eq(wants, [] as Array[String], "to choose is not to buy")
+	hatch.tell({"title": "A STICKER", "text": "on the board", "foot": "", "why": ""})
+	assert_false((shown[0] as Button).visible, "no sticker under a paper that tells of something else")
+	hatch.tell({})
+	assert_true((shown[0] as Button).visible)
+
+
+func test_every_implants_paper_ends_above_what_is_carried() -> void:
+	var view: BOfferView = _shop_view()
+	var hatch := view.get_node(^"SeamClerk") as BShopHatch
+	for id in view.gs.K.implants:
+		for w: String in ["buyimp", "impup"]:
+			var s: Dictionary = view.call("_ware", w, String(id), "ISSUE", "works for SOMEONE", true, 0)
+			s["why"] = "Needs 100 credits (you have 10)."
+			(s["tag"] as Node).free()
+			hatch.tell(s)
+			assert_lte((hatch.get("_note") as Control).size.y, BShopHatch.NOTE_MOST, "%s %s" % [w, id])
