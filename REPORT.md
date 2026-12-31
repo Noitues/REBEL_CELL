@@ -1,5 +1,22 @@
 # Report of group runend (newest first)
 
+## Report 25: e7e08c02fc for batch 33, wide check green
+
+**e7e08c02fc**, on batch 32 (9cb1183fc). **Wide check against it:** parse and smoke clean (no content file touched, so no content check); the quick step 57 tests, then 130 tests in 8 batches; 0 failing, 0 pending.
+
+**What is in it, on top of 32:**
+1. The two raid waits of Report 24, measured again on 32: 2.8 s each from the second raid on.
+2. **The ring stays.** Once the place a raid wants has its ring, only the way is drawn anew. The new test fails on the old code (18 pictures without the ring) and passes now.
+3. **The sudden red.** It was the scar of what they burned, drawn only when the city was given back. Now the ground goes dark, and the scar and the smoke over it come while the camera goes up.
+
+**Pictures:** `films/ring_stays_after.jpg` (before: `news_of_a_raid_after.jpg`), `films/scar_comes_after.jpg` (before: the last row of `keep_to_city_later.jpg`), film `films/evening_raid_later.mp4` (new). The colours differ from the older strips because 32 has city's new ones.
+
+**For your join with cityraid:** cityraid has built on my 36784a73b. In `RaidLive.show_on` my merge with 32 settled one line; what is right is both together: `view.open(model, model.frames.size() - 1, false, seen, near)`. With `0` in place of the frame count a raid that was left in the middle would open at its beginning.
+
+**The designer's rule on tests:** the tests I added set up their state. My lab for the evening films still lets a bot play the raid; no test uses it, and it proves nothing about winning. I give it the evidence number when I film next.
+
+**Free from here.** Nothing of mine is open except the clean-up script of hold, when it comes, and a walk of the evening on 33, if you want one.
+
 ## Report 24: the two raid waits, 2.8 s each; for 33, not for 32
 
 **36784a73bc** on `claude/helper-runend`, one commit on top of 139b8077ac, still batch 30. **32 stays with 139b8077ac.** I bring this onto 32 when it is out, mend the ring there, run the wide check and then hand you one hash for 33.
