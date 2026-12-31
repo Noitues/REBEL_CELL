@@ -293,3 +293,35 @@ float rb_level(vec2 m) {
 float rb_wet(vec2 m) {
 	return step(0.5, rb_level(m));
 }
+
+// The quarters of the city, by where one stands: the city view (cv_...) and the map of a raid have them from here, so that it is the same city.
+// How many windows burn there, against an even grain: whole blocks lit, whole blocks dark.
+float rb_block_lit(vec2 p) {
+	float n = rb_noise(p * 0.017 + 71.0) * 0.72 + rb_noise(p * 0.05 + 17.0) * 0.28;
+	return n > 0.56 ? 1.45 : (n > 0.5 ? 0.35 : 0.03);
+}
+
+// The neon that lies over a quarter: nothing in most, violet, blue or teal in a few.
+vec3 rb_quarter_neon(vec2 p) {
+	float n = rb_noise(p * 0.0125 + 311.0) + (rb_noise(p * 0.09) - 0.5) * 0.16, h = rb_noise(p * 0.006 + 57.0);
+	float k = n > 0.72 ? 1.0 : (n > 0.65 ? 0.45 : 0.0);
+	return (h < 0.42 ? vec3(0.08, 0.32, 1.0) : (h < 0.58 ? vec3(0.42, 0.14, 1.0) : vec3(0.02, 0.72, 0.78))) * k;
+}
+
+// How busy a quarter is, 0 to 1 in steps: light keeps together, so that there are dark streets between.
+float rb_lively(vec2 p) {
+	float n = rb_noise(p * 0.026 + 40.0) * 0.65 + rb_noise(p * 0.07 + 9.0) * 0.35;
+	return n > 0.58 ? 1.0 : (n > 0.47 ? 0.5 : 0.0);
+}
+
+// The colour of the tubes at `p`: one quarter is pink, the next amber, cyan or violet red; one house in five has its own.
+vec3 rb_quarter_tube(vec2 p, float own) {
+	float h = own > 0.82 ? fract(own * 57.0) : clamp((rb_noise(p * 0.03 + 21.0) - 0.22) * 1.75, 0.0, 0.99);
+	return h < 0.33 ? vec3(0.05, 0.66, 0.95) : (h < 0.6 ? vec3(1.0, 0.42, 0.06) : (h < 0.95 ? vec3(1.0, 0.07, 0.42) : vec3(0.12, 0.85, 0.5)));
+}
+
+// What the houses of a quarter are built of: two or three tones, one to a quarter.
+vec3 rb_quarter_stone(vec2 p, float one) {
+	float quarter = floor(rb_noise(p * 0.022 + 77.0) * 2.99);
+	return mix(mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)), quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
+}

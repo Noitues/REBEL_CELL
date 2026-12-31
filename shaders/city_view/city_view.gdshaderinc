@@ -154,16 +154,13 @@ float cv_core(vec2 p) {
 
 // How many of its windows burn on their ground, against an even grain: a third fewer in all, but together.
 float cv_blocks(vec2 p) {
-	float n = rb_noise(p * 0.017 + 71.0) * 0.72 + rb_noise(p * 0.05 + 17.0) * 0.28;
-	return mix(1.0, n > 0.56 ? 1.45 : (n > 0.5 ? 0.35 : 0.03), their_blocks);
+	return mix(1.0, rb_block_lit(p), their_blocks);
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.
 vec3 cv_neon(vec2 p) {
 	if (neon_life <= 0.0) return vec3(0.0);
-	float n = rb_noise(p * 0.0125 + 311.0) + (rb_noise(p * 0.09) - 0.5) * 0.16, h = rb_noise(p * 0.006 + 57.0);
-	float k = n > 0.72 ? 1.0 : (n > 0.65 ? 0.45 : 0.0);
-	return (h < 0.42 ? vec3(0.08, 0.32, 1.0) : (h < 0.58 ? vec3(0.42, 0.14, 1.0) : vec3(0.02, 0.72, 0.78))) * k * neon_life * (1.0 - cv_cut(p));
+	return rb_quarter_neon(p) * neon_life * (1.0 - cv_cut(p));
 }
 
 // How far our HQ's own ground is lit: one number for the whole picture, for the vertex stage.
@@ -191,8 +188,7 @@ float cv_in(float x, float a, float b, float w) {
 
 // How busy a quarter is, 0 to 1 in steps: light keeps together, so that there are dark streets between.
 float cv_lively(vec2 p) {
-	float n = rb_noise(p * 0.026 + 40.0) * 0.65 + rb_noise(p * 0.07 + 9.0) * 0.35;
-	return n > 0.58 ? 1.0 : (n > 0.47 ? 0.5 : 0.0);
+	return rb_lively(p);
 }
 
 // One window or lamp in a grid: 0 to 1, about `size` of its cell wide, `share` of the cells lit; `q` in cells.
@@ -209,6 +205,5 @@ vec3 cv_lamp(vec2 cell, float seed) {
 
 // The colour of the tubes at `p`: one quarter is pink, the next amber, cyan or violet red; one house in five has its own.
 vec3 cv_tube(vec2 p, float own) {
-	float h = own > 0.82 ? fract(own * 57.0) : clamp((rb_noise(p * 0.03 + 21.0) - 0.22) * 1.75, 0.0, 0.99);
-	return h < 0.33 ? vec3(0.05, 0.66, 0.95) : (h < 0.6 ? vec3(1.0, 0.42, 0.06) : (h < 0.95 ? vec3(1.0, 0.07, 0.42) : vec3(0.12, 0.85, 0.5)));
+	return rb_quarter_tube(p, own);
 }
