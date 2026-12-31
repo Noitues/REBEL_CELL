@@ -26,7 +26,7 @@ static func _pool() -> GradientTexture2D:
 		_light.fill_from = Vector2(0.5, 0.5)
 		_light.fill_to = Vector2(1.0, 0.5)
 		_light.gradient = Gradient.new()
-		_light.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+		_light.gradient.colors = PackedColorArray([Palette.NO_TINT, Color(Palette.NO_TINT, 0.35), Color(Palette.NO_TINT, 0.0)])
 		_light.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	return _light
 
