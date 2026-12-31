@@ -1,6 +1,6 @@
 # Reports of group "answer", newest first
 
-## 1 Jan, 00:00 UTC: the pairs are ready
+## 31 Dec, 23:43 UTC: the pairs are ready
 
 **The finished hash is still `983131548`** (entry below). All pairs show hub `1df95d010` against it: the same raid, turn and second, no captions. They are in `films/pairs/`; which is which is in `films/pairs_key.md`.
 
