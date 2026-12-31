@@ -25,6 +25,7 @@ const MARK := 0.56
 const MARK_STEP := 2.6
 const MARK_AT := 2.25
 const MARK_HELD_AT := 2.9
+const MARK_BESIDE := 2.1
 ## An arrow this steep (share of straight down) lies where the row of marks would be.
 const DOWN := 0.5
 ## A name stands so far under its site (in the radius of its sign).
@@ -135,10 +136,14 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 			var lamps := beacons(marks)
 			var under_lit := lamps.any(func(q: Rect2) -> bool: return q.intersects(row))
 			var over_lit := lamps.any(func(q: Rect2) -> bool: return q.intersects(over))
-			if not over_lit and (under_lit or _heads_down(marks, l[0][0])):
-				y = -y  # never on a light of the crew, nor under its own arrow: over the heap then
+			var first_at := Vector2((1.0 - l.size() * 0.5) * MARK_STEP * MARK * r, y)
+			if under_lit or _heads_down(marks, l[0][0]):  # never on a light of the crew, nor under its own arrow
+				if not over_lit:
+					first_at.y = -y  # over the heap then
+				elif not under_lit:
+					first_at = Vector2((MARK_BESIDE * (STAR_AT if l[0][0]["kind"] == "COMMANDER" else 1.0)) * r, 0.0)  # or beside it
 			for i in range(1, l.size()):
-				heap.append([l[i][0], l[i].size(), Vector2((i - l.size() * 0.5) * MARK_STEP * MARK * r, y), MARK, l[i]])
+				heap.append([l[i][0], l[i].size(), first_at + Vector2((i - 1) * MARK_STEP * MARK * r, 0.0), MARK, l[i]])
 			heap.append([l[0][0], l[0].size(), Vector2.ZERO, STAR_BIG if l[0][0]["kind"] == "COMMANDER" else 1.0, l[0]])
 		out[c] = heap
 	return out
@@ -153,15 +158,26 @@ static func _heads_down(marks: RaidBoardMarks, u: Dictionary) -> bool:
 	return d.y > DOWN
 
 
-## Where the lights of the crew stand at their sites on the map (px).
+## Where the lights of the crew and their names stand at their sites on the map (px).
 static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var sites: Array = marks.model.data["sites"]
 	for i in sites.size():
 		if RaidBoardModel.who_at(marks.frame(), i) != "":
 			var foot := marks.stage.pixel(Vector2(sites[i]["x"], sites[i]["y"])) - Vector2(0, marks.look.site_px * 0.6 * marks.k())
-			var big := LAMP * marks.look.beacon_px * marks.k()
-			out.append(Rect2(foot - Vector2(big.x * 0.5, big.y), big))
+			var scale := marks.look.beacon_px * marks.k()
+			var lean := float(marks.lamp_leans.get(i, 0.0))
+			var beside := 0.0
+			if is_zero_approx(lean):
+				out.append(Rect2(foot - Vector2(LAMP.x * 0.5, LAMP.y) * scale, LAMP * scale))
+			else:  # it leans aside from the way of the raid: its sign, and its cone
+				var tip := Vector2(0, -(LAMP.y - LAMP.x * 0.5) * scale).rotated(lean)
+				beside = maxf(0.0, tip.x)
+				out.append(_square(foot + tip, LAMP.x * 0.5 * scale))
+				out.append(_square(foot + tip * 0.4, LAMP.x * 0.3 * scale))
+			var wide := Palette.display().get_string_size(RaidBoardModel.who_at(marks.frame(), i), HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * marks.k()))
+			var name_at := foot + Vector2(beside + (marks.look.site_px * 1.35 + 22.0) * marks.k(), -RaidBeaconLayer.FRAME_PX.y / 100.0 * scale * 0.45)
+			out.append(Rect2(name_at - wide * 0.5, wide))
 	return out
 
 
@@ -274,8 +290,8 @@ static func _square(mid: Vector2, half: float) -> Rect2:
 func _settle() -> void:
 	if _marks.frame().is_empty() or (_marks.stage.near() > 0.02 and not _known.is_empty()):
 		return
-	var now: Array = [_marks.frame(), roundf(_marks.stage.px(100.0)), _marks.stage.props.sign_names()]
-	if not _known.is_empty() and is_same(_known[0], now[0]) and _known[1] == now[1] and _known[2] == now[2]:
+	var now: Array = [_marks.frame(), roundf(_marks.stage.px(100.0)), _marks.stage.props.sign_names(), _marks.lamp_leans.duplicate()]
+	if not _known.is_empty() and is_same(_known[0], now[0]) and _known[1] == now[1] and _known[2] == now[2] and _known[3] == now[3]:
 		return
 	_known = now
 	goes = {}

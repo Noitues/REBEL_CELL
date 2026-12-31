@@ -24,9 +24,15 @@ uniform mat4 street_hole = mat4(1.0);
 uniform vec4 hole_half = vec4(0.0); // half the window (x, y), half the hall behind the wall (x, y); all 0 = no hole
 uniform vec3 hole_deep = vec3(0.0); // from where before the window, through the wall to here, to the hall's end (z)
 
-bool ws_hole(vec3 world) {
+// `eye`: the camera. From outside the wall is away only where one looks through the window: the hall behind is wider than it.
+bool ws_hole(vec3 world, vec3 eye) {
 	if (hole_half.x <= 0.0) return false;
 	vec3 p = (street_hole * vec4(world, 1.0)).xyz;
+	vec3 e = (street_hole * vec4(eye, 1.0)).xyz;
+	if (e.z > 0.0 && p.z < 0.0) {
+		vec2 q = mix(e, p, e.z / (e.z - p.z)).xy;
+		if (abs(q.x) > hole_half.x || abs(q.y) > hole_half.y) return false;
+	}
 	vec2 h = p.z > hole_deep.y ? hole_half.xy : hole_half.zw;
 	return p.z < hole_deep.x && p.z > hole_deep.z && abs(p.x) < h.x && abs(p.y) < h.y;
 }

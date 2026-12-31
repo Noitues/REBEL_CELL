@@ -285,8 +285,10 @@ func _tell_panels() -> void:
 	p.session = func() -> BCampaignSession: return gs
 	p.act = func(m: String) -> void: apply_intent(m)
 	p.look_up = _look_up
+	p.hq = _toggle_table if view is BCityPage and gs.c.adv.is_empty() and _city_or(view_of(gs.c.screen)) == BCityPage else Callable()
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
+	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
 	p.show_deck = _show_deck if gs.c.screen == BCampaignState.SCREEN_MAP and not mounts.has(gs.c.screen) else Callable()
 
 
@@ -942,29 +944,21 @@ func refresh() -> void:
 var _ground: ColorRect = null
 ## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
 var network_open: bool = false
-var _raid_open: bool = false
 var _to_city: RaidSticker = null
 const TO_CITY := "TO THE CITY"
 
 
 ## The view of the screen that is on, `sc`: the city's page where the city stands for it.
 func _city_or(sc: Script) -> Script:
-	if not RAID_SCREENS.has(gs.c.screen):
-		_raid_open = false
 	if gs.c.screen != BCampaignState.SCREEN_MAP:
 		network_open = false
-	if not BCityPage.is_on() or network_open or _raid_open:
+	if not BCityPage.is_on() or network_open:
 		return sc
 	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
 
 
 func open_network(on: bool = true) -> void:
 	network_open = on
-	refresh()
-
-
-func _take_raid() -> void:
-	_raid_open = true
 	refresh()
 
 
@@ -1107,6 +1101,14 @@ func open_hq() -> void:
 	hq.connect("closed", _close_overlay)
 
 
+## The HQ tab and its key on the city: the table comes, and goes when it is there.
+func _toggle_table() -> void:
+	if overlay != null and overlay.has_meta("whole_screen"):
+		_close_overlay()
+	else:
+		open_hq()
+
+
 ## The city map's MARKET door: HQ, with WAR CHEST taken up and open at its ARMORY.
 func open_market() -> void:
 	open_hq()
@@ -1203,7 +1205,8 @@ func _set_view(sc: Script) -> void:
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
-			(view as BCityPage).raid_requested.connect(_take_raid)
+			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
+			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).telling.connect(func(on: bool) -> void:
 				if on:

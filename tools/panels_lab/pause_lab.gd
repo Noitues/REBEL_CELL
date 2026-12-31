@@ -18,7 +18,7 @@ func _ready() -> void:
 	var menu := PauseMenu.new()
 	menu.position = ((get_viewport_rect().size - PauseMenu.book_size()) * 0.5).floor()
 	add_child(menu)
-	menu.offer_restarts("FIGHT", true)
+	menu.offer_restart()
 	match state:
 		"warn":
 			(menu.find_child("RestartCampaign", true, false) as BaseButton).pressed.emit()

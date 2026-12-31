@@ -177,9 +177,26 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	return out
 
 
+## The foam pushes everybody else away from where one of them will lie, so that its whole outline is seen.
+func _make_room(units: Dictionary) -> void:
+	var room := _n(&"WIPE_ROOM") * _high()
+	for id: int in units:
+		if (_run["us"] as Array).has(id):
+			continue
+		for one: int in _run["us"]:
+			var end := _end_of(_run, one)
+			var off := (units[id]["at"] as Vector2) - end
+			if off.length() >= room:
+				continue
+			var away := off.normalized() if off.length() > 0.1 else (_run["way"][one] as Vector2)
+			var share := smoothstep(0.0, 1.0, (_t - float(_run["meets"][one])) / _tumble.lands())
+			units[id]["at"] = (units[id]["at"] as Vector2).lerp(end + away * room, share)
+
+
 func stands(units: Dictionary, _delta: float) -> void:
 	if _run.is_empty() or _over or view.stage.near() < 0.01:
 		return
+	_make_room(units)
 	for id: int in _run["us"]:
 		if not units.has(id):
 			continue
