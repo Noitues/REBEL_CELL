@@ -41,15 +41,18 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var core_open: float = 0.55
 ## The neon of a few of their quarters, the traffic on their main streets, their lights in the water: how strong.
 @export_range(0.0, 3.0) var neon_life: float = 1.5
-## On the map the neon of nobody's ground keeps to a few small groups (`CityNeon`): how far each reaches, how far apart they are, how far off every place (metres); the letters of its signs and how high they stand (metres), their colours.
+## On the map the neon of nobody's ground keeps to a few small groups (`CityNeon`): how far each reaches, how far apart they are, how far off every place (metres); the letters of its signs on the roofs (metres), their colours.
 @export var neon_reach: float = 350.0
 @export var neon_apart: float = 1000.0
 @export var neon_off: float = 560.0
-@export var neon_word: float = 95.0
+@export var neon_word: float = 66.0
+## How high their middle is (metres): just over the roofs there.
+@export var neon_high: float = 125.0
 ## A sign is so far off every place, so that nobody reads it with a place's name (metres).
 @export var neon_word_off: float = 690.0
-@export var neon_high: float = 190.0
-@export var neon_words: PackedColorArray = PackedColorArray([Color("#9cc8ff"), Color("#c9b0ff")])
+## No violet so near our home, whose pink it would be taken for (metres).
+@export var neon_violet_off: float = 1900.0
+@export var neon_words: PackedColorArray = PackedColorArray([Color("#84b0f0"), Color("#ac90ea")])
 @export_range(0.0, 2.0) var traffic_life: float = 1.0
 @export_range(0.0, 2.0) var bank_life: float = 0.6
 ## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
@@ -59,7 +62,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.5
 ## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one window-gold in four brightnesses; the shader gives each brightness its own grain of windows; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ffb443"), Color("#de9d3a"), Color("#b88230"), Color("#956927")])
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ffb443"), Color("#de9d3a"), Color("#b07c2e"), Color("#805a22")])
 @export var quarter_ink: float = 16.0
 ## Our HQ's own quarter is so much brighter than the rest of ours, once there is more of it.
 @export_range(1.0, 2.5) var home_gain: float = 1.6
@@ -133,7 +136,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
 @export var home_burnt: float = 260.0
 @export var home_smoke: float = 2.7
-@export var home_lift: Vector2 = Vector2(112, -2)
+@export var home_lift: Vector2 = Vector2(-33, 74)
+## And its disc is larger than that of any place to take (px).
+@export var home_coin: float = 26.0
 ## The word HQ while it burns: scorched, and in the light of the fire, by turns.
 @export_range(0.0, 1.0) var door_soot: float = 0.3
 @export var door_burnt: Color = Color("#e0c8b8")

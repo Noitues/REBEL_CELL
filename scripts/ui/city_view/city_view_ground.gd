@@ -156,7 +156,7 @@ func set_places(model: CityViewModel) -> void:
 	if pins != _pins:
 		_pins = pins
 		_all(&"quarter_map", CityMeshes.of_session().borrow_far().quarters.texture(pins, look.calm_reach))
-		neon.lay(CityMeshes.of_session().borrow_far().city, pins, self.at(CityViewModel.THEIRS), camera.transform().basis)
+		neon.lay(CityMeshes.of_session().borrow_far().city, pins, self.at(CityViewModel.THEIRS), self.at(CityViewModel.HOME), camera.transform().basis.z)
 		var list := PackedVector4Array()
 		for g in neon.groups:
 			list.append(Vector4(g.x * look.metre, g.y * look.metre, g.z * look.metre, g.w))

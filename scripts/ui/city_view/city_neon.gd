@@ -21,46 +21,52 @@ func _init(p_look: CityViewLookData) -> void:
 	name = "Neon"
 
 
-## Where the groups are in `city`: at its highest houses first, `apart` metres from each other, `off` from each of `places` and `far` from `theirs`.
-static func pick(city: RaidBoardCity, places: PackedVector2Array, theirs: Vector2, apart: float, off: float, far: float) -> PackedVector2Array:
+## The houses of `city` its groups stand round: the highest first, `apart` metres from each other, `off` from each of `places` and `far` from `theirs`.
+static func pick(city: RaidBoardCity, places: PackedVector2Array, theirs: Vector2, apart: float, off: float, far: float) -> PackedInt32Array:
 	var order := range(city.footprints.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return a < b if city.heights[a] == city.heights[b] else city.heights[a] > city.heights[b])
-	var out := PackedVector2Array()
+	var out := PackedInt32Array()
+	var taken := PackedVector2Array()
 	for i: int in order:
 		if city.footprints[i].size() < 3:
 			continue
 		var at := PencilShapes.bounds(city.footprints[i]).get_center()
-		if at.distance_to(theirs) < far or Array(places).any(func(p: Vector2) -> bool: return p.distance_to(at) < off) or Array(out).any(func(p: Vector2) -> bool: return p.distance_to(at) < apart):
+		if at.distance_to(theirs) < far or Array(places).any(func(p: Vector2) -> bool: return p.distance_to(at) < off) or Array(taken).any(func(p: Vector2) -> bool: return p.distance_to(at) < apart):
 			continue
-		out.append(at)
+		out.append(i)
+		taken.append(at)
 		if out.size() == MOST:
 			break
 	return out
 
 
-## Lays the groups out round `places` (metres); `face` = how a sign stands so that the map's camera reads it.
-func lay(city: RaidBoardCity, places: PackedVector2Array, theirs: Vector2, face: Basis) -> void:
+## Lays the groups out round `places` (metres), blue ones only near `home`; `eye` = towards the map's camera.
+func lay(city: RaidBoardCity, places: PackedVector2Array, theirs: Vector2, home: Vector2, eye: Vector3) -> void:
 	groups.clear()
 	for s in _signs:
 		s.queue_free()
 	_signs.clear()
 	_of.clear()
-	var at := pick(city, places, theirs, look.neon_apart, look.neon_off, look.core_quarter.x)
-	for i in at.size():
-		groups.append(Vector4(at[i].x, at[i].y, look.neon_reach * lerpf(0.75, 1.2, RaidBoardEffects.luck(i + 41)), i % 2))
-		var clear := not Array(places).any(func(p: Vector2) -> bool: return p.distance_to(at[i]) < look.neon_word_off)  # beside a place's name it would be read with it
+	var side := Vector3(signf(eye.x), 0, 0)  # they stand on a roof's edge, along the houses, not towards who looks
+	var face := Basis(Vector3.UP.cross(side), Vector3.UP, side)
+	var houses := pick(city, places, theirs, look.neon_apart, look.neon_off, look.core_quarter.x)
+	for i in houses.size():
+		var at := PencilShapes.bounds(city.footprints[houses[i]]).get_center()
+		var violet := i % 2 == 1 and at.distance_to(home) > look.neon_violet_off
+		groups.append(Vector4(at.x, at.y, look.neon_reach * lerpf(0.75, 1.2, RaidBoardEffects.luck(i + 41)), 1.0 if violet else 0.0))
+		var clear := not Array(places).any(func(p: Vector2) -> bool: return p.distance_to(at) < look.neon_word_off)  # beside a place's name it would be read with it
 		if clear and _signs.size() < WORDS.size():
 			var s := Label3D.new()
 			s.text = WORDS[_signs.size()]
 			s.font = Palette.display()
 			s.font_size = CUT
 			s.pixel_size = look.neon_word * look.metre / CUT
-			s.outline_size = 14
+			s.outline_size = 8
 			s.outline_modulate = Palette.VINYL_EXTRUDE
-			s.modulate = look.neon_words[i % 2]
+			s.modulate = look.neon_words[int(violet)]
 			s.shaded = false
 			s.no_depth_test = true  # a sign half behind a roof is no word
-			s.transform = Transform3D(face, Vector3(at[i].x, look.neon_high, at[i].y) * look.metre)
+			s.transform = Transform3D(face, Vector3(at.x, look.neon_high, at.y) * look.metre)
 			add_child(s)
 			_signs.append(s)
 			_of.append(i)

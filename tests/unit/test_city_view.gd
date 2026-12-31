@@ -393,6 +393,7 @@ func test_neon_keeps_to_a_few_groups_off_every_place() -> void:
 	for g in neon.groups:
 		var at := Vector2(g.x, g.y)
 		assert_gte(at.distance_to(view.stage.at(CityViewModel.THEIRS)), look.core_quarter.x)
+		assert_true(g.w < 0.5 or at.distance_to(view.stage.at(CityViewModel.HOME)) > look.neon_violet_off, "no violet beside our pink")
 		for id: int in view.model.sites:
 			assert_gte(at.distance_to(view.stage.at(id)), look.neon_off)
 		for other in neon.groups:

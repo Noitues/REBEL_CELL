@@ -71,7 +71,7 @@ void fragment() {
 	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
 	// nobody's ground: fine dim windows, here and there one tower that burns in a colour of its own
 	float neon_here = step(0.0, whose.w); // small groups of them, and calm between
-	float single = on_map * (1.0 - whose.x) * mix(high * step(0.9, two), step(0.35, two), neon_here);
+	float single = on_map * (1.0 - whose.x) * mix(max(high * step(0.7, two), step(0.9, two)), step(0.45, two), neon_here);
 	vec3 own_light = neon_here < 0.5 ? vec3(0.34, 0.50, 0.80) : (one > 0.85 ? vec3(0.55, 0.68, 0.95) : ((one > 0.7) != (whose.w > 0.5) ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.42, 1.0)));
 	vec3 board_light = mix(CV_THEIRS, own_light, on_map * (1.0 - whose.x)); // no green outside their own ground
 	night += (their_heart.rgb * 0.34 + 0.03) * mix(0.42, 1.0, whose.x) * their_heart.w * on_map * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4) * (!roof && wall.z < 1.0 && up < 22.0 ? mix(6.0, 10.0, whose.x) : 1.0); // a heart glows, most at its shops
@@ -192,7 +192,7 @@ void fragment() {
 	col = col * (1.0 + 0.75 * evening * power) * mix(1.0, our_gain * mix(home_gain, 1.0, max(cv_family(our_hue.rgb), min(evening, 1.0))), power * on_map) + vec3(0.2, 0.1, 0.035) * guide * power * (left > 0.5 || roof ? 1.0 : 0.4) + our_shine * (roof ? 0.045 : (left > 0.5 ? 0.09 : 0.035)) * (0.6 + 0.4 * one);
 	col *= mix(1.0, 0.34 + 0.86 * whose.z, cv_family(our_hue.rgb) * power * on_map); // quarters are told apart by how bright they are
 	col *= 1.0 + 0.8 * state.w;
-	col += own_light * neon_here * on_map * (1.0 - whose.x) * (1.0 - power) * life * (roof ? 0.045 : (up < 26.0 ? 0.30 : 0.07)) * (left > 0.5 || roof ? 1.0 : 0.5); // the neon lies on its street and its walls
+	col += own_light * neon_here * on_map * (1.0 - whose.x) * (1.0 - power) * life * (roof ? 0.02 : (up < 26.0 ? 0.26 : 0.05)) * (left > 0.5 || roof ? 1.0 : 0.5); // the neon lies on its street and its walls
 	if (great > 0.5) col += our_hue.rgb * power * on_map * (roof ? 0.05 : (left > 0.5 ? 0.11 : 0.05) + 1.3 * cv_in(top - up, 0.0, 9.0, fwidth(up)));
 	col = col * whose.y + newest * (roof ? 0.10 : (left > 0.5 ? 0.24 : 0.10)) * (0.7 + 0.6 * two);
 	col = cv_scar(col, house.xy + vec2(up * 0.02), our_hue.w, roof ? 0.8 : (left > 0.5 ? 1.0 : 0.5));

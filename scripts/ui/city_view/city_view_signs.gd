@@ -63,6 +63,11 @@ func spot(id: int) -> Vector2:
 	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else look.home_lift if id == CityViewModel.HOME and hurt() else Vector2.ZERO)
 
 
+## How large our HQ's disc is.
+func _home_disc() -> float:
+	return look.home_coin if hurt() else look.coin_home
+
+
 ## Our HQ is nearly down.
 func hurt() -> bool:
 	return health <= look.home_low
@@ -89,7 +94,7 @@ func names() -> Array[Rect2]:
 func never_crossed() -> Array[Rect2]:
 	var home := spot(CityViewModel.HOME)
 	var bar := Vector2(10.0 * (look.home_bar.x + look.home_gap), look.home_bar.y)
-	var out: Array[Rect2] = [Rect2(home + Vector2(-bar.x * 0.5, look.coin_home + 10.0), bar)]
+	var out: Array[Rect2] = [Rect2(home + Vector2(-bar.x * 0.5, _home_disc() + 10.0), bar)]
 	if picked != CityViewModel.NOWHERE:
 		var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
 		out.append(Rect2(px(picked) + gives_at - Vector2(wide * 0.5, 22), Vector2(wide, 60)))
@@ -325,7 +330,7 @@ func _home(at: Vector2, foot: Vector2) -> void:
 		draw_line(at, foot, Palette.STICKER_DIE_CUT, 2.5, true)
 	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
-	var r := look.coin_home
+	var r := _home_disc()
 	if gain > 0.0:  # something arrived
 		draw_arc(at, r + 8.0 + 26.0 * (1.0 - gain), 0, TAU, 48, Color(Palette.CELL_PINK, gain), 4.0, true)
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
