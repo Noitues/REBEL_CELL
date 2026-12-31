@@ -230,6 +230,12 @@ func test_from_the_fallen_hq_to_the_case_file() -> void:
 	assert_null(WorldPanels.place(), "and go with it: the title has none")
 
 
+func _move_to(at: Vector2) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.position = at
+	return e
+
+
 func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_is_pressed() -> void:
 	_open()
 	var view := _round.view
@@ -247,6 +253,10 @@ func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_
 	view._gui_input(press)
 	assert_signal_emitted_with_parameters(view, "level_pressed", [0])
 	assert_eq(view.hand.held, CityViewChoice.NOBODY)
+	view._point(_move_to(photo.get_center()))
+	view.hand.arrange()
+	assert_lt(view.hand.photos[0].area().position.y, photo.position.y - 1.0, "the photo rises under the pointer")
+	assert_eq(view.signs.face_at(press.position), 0, "its sign stays where it was")
 	assert_eq(view.signs.face_at(photo.get_center()), CityViewChoice.NOBODY, "the photo is there to be sent")
 	var given := _campaign.model()
 	for p in given.crew:

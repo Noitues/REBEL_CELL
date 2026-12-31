@@ -11,6 +11,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.by_mouse = false
 	Motion.force_live = _live
 	Settings.by_mouse = false  # the clicks set it
 	RunManager.reset()
