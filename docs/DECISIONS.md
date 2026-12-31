@@ -22284,3 +22284,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31: One pencil mark, one target (firstnight, after a blind critic)
+- New campaign: the red line from the ringed window ends on that part of the tower, with a short tick; the photo is taken from further away, so that it is seen to be the tower; the folder has a crease, worn edges and the ring of a cup.
+- Guided fight: a play's line goes over its card to the one wedge that is meant; the last line points at a wedge of theirs, not at the count; the mouse stands at the new card, touches it, and comes only when the lines are read.
+- While a card is held in free play the guide says nothing (SKIP GUIDE stays). In a forced step note and line stay, they say where the held card goes.
+- Wedges where a RANGE changes nothing have no outline and are less dark than those it cannot go on.

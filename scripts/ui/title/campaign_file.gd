@@ -1,7 +1,8 @@
 class_name CampaignFile
 extends Control
 ## The cell's file on the building a campaign is against, opened for the first time: the manila folder of the campaign slots, large, with a photo of the
-## Genome Core taped in and a ring of red grease pencil round one of its windows, whose end runs off the paper towards the tower behind. It only draws.
+## Genome Core taped in and a ring of red grease pencil round one of its windows, whose end runs off the paper to that part of the tower behind. It only
+## draws.
 
 const PHOTO: Texture2D = preload("res://assets/ui/menus/file/core_photo.png")
 const EMBLEM: Texture2D = preload("res://assets/campaign_end/emblem_solace.png")
@@ -28,10 +29,11 @@ const TAPE_TILT := 5.0
 ## Their sign, stamped on the folder.
 const EMBLEM_AT := Rect2(628.0, 40.0, 62.0, 62.0)
 const EMBLEM_INK := Color(Palette.MANILA_FIELD_INK, 0.5)
-## The ring round the window, and the stroke that leaves it: [across, down] from the ring's middle, not straight.
-const RING_AT := Vector2(326.0, 158.0)
-const RING := Vector2(62.0, 50.0)
-const STROKE: Array[Vector2] = [Vector2(61, -8), Vector2(130, -40), Vector2(206, -36), Vector2(286, -60), Vector2(352, -52), Vector2(438, -76)]
+## The ring round the window, and the stroke from it to `aim`: [share of the way, px beside the straight line]; a short tick ends it there.
+const RING_AT := Vector2(274.0, 192.0)
+const RING := Vector2(48.0, 40.0)
+const STROKE: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.17, -20.0), Vector2(0.34, -9.0), Vector2(0.52, -26.0), Vector2(0.7, -12.0), Vector2(0.86, -17.0), Vector2(1.0, 0.0)]
+const TICK := Vector2(5.0, 15.0)
 ## Between two of these the hand goes in a bow (share of the way) with so many points.
 const BOW := 0.3
 const STEPS := 9
@@ -45,6 +47,24 @@ const STAMP_WIDE := 250.0
 const STAMP_TILT := -9.0
 const STAMP_FROM := 1.9
 
+## What a file has that lies about: a crease over a corner, the ring of a cup, and where the edges are worn [0 the top,
+## 1 the right side; from, to (share of it)].
+const CREASE: Array[Vector2] = [Vector2(604.0, 0.0), Vector2(654.0, 66.0), Vector2(700.0, 116.0)]
+const CREASE_LIGHT := Color(Palette.PAPER, 0.5)
+const CUP_AT := Vector2(632.0, 318.0)
+const CUP := 58.0
+const CUP_INK := Color(Palette.KRAFT_FIBRE, 0.34)
+const CUP_ARCS: Array[Vector3] = [Vector3(-0.3, 5.5, 5.0), Vector3(0.6, 2.4, 9.0), Vector3(4.2, 5.4, 8.0)]
+const WORN: Array[Vector3] = [Vector3(0, 0.62, 0.71), Vector3(0, 0.9, 1.0), Vector3(1, 0.0, 0.07), Vector3(1, 0.24, 0.33), Vector3(1, 0.6, 0.72)]
+const WORN_DEEP := 5.0
+const WORN_INK := Color(Palette.PAPER, 0.62)
+const WORN_STEP := 7.0
+
+## Where the stroke ends (the file's px): the part of the tower that is ringed in the photo. The page knows it.
+var aim := Vector2(972.0, 164.0):
+	set(v):
+		aim = v
+		_write()
 ## 0 nothing of the pencil, 1 all of it.
 var drawn := 1.0:
 	set(v):
@@ -105,14 +125,17 @@ func _write() -> void:
 		_pencil.circle("ring", RING_AT, RING, GreasePencilMark.Ink.THREAT, RING_SEED, minf(1.0, drawn * 2.0))
 	if drawn > 0.5:
 		var line := PackedVector2Array()
-		for i in STROKE.size() - 1:
-			var a := STROKE[i]
-			var b := STROKE[i + 1]
-			var into := (b - STROKE[maxi(0, i - 1)]) * BOW
-			var out := (STROKE[mini(STROKE.size() - 1, i + 2)] - a) * BOW
+		var from := RING_AT + Vector2(RING.x, 0.0)
+		var beside := (aim - from).orthogonal().normalized() * -1.0
+		var at: Array[Vector2] = []
+		for p in STROKE:
+			at.append(from.lerp(aim, p.x) + beside * p.y)
+		for i in at.size() - 1:
+			var into := (at[i + 1] - at[maxi(0, i - 1)]) * BOW
+			var out := (at[mini(at.size() - 1, i + 2)] - at[i]) * BOW
 			for k in STEPS:
-				line.append(RING_AT + a.bezier_interpolate(a + into, b - out, b, float(k) / (STEPS - 1)))
-		_pencil.stroke("stroke", [line] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, drawn * 2.0 - 1.0, 0.0, false, STROKE_SEED)
+				line.append(at[i].bezier_interpolate(at[i] + into, at[i + 1] - out, at[i + 1], float(k) / (STEPS - 1)))
+		_pencil.stroke("stroke", [line, PackedVector2Array([aim - TICK, aim + TICK])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, drawn * 2.0 - 1.0, 0.0, false, STROKE_SEED)
 	_pencil.end()
 
 
@@ -132,6 +155,26 @@ func _draw() -> void:
 	draw_line(Vector2(0.0, FOLD), Vector2(FOLDER.x, FOLD), EDGE, 1.0)
 	draw_string(Palette.mono(), TAB.position + WORD_AT, WHOSE, HORIZONTAL_ALIGNMENT_LEFT, -1, WORD_PX, PaperInk.text(Palette.MANILA_INK))
 	draw_texture_rect(EMBLEM, EMBLEM_AT, false, EMBLEM_INK)
+	_draw_use()
+
+
+## It has lain about for years.
+func _draw_use() -> void:
+	for a in CUP_ARCS:
+		draw_arc(CUP_AT, CUP, a.x, a.y, 40, CUP_INK, a.z, true)
+	draw_polyline(PackedVector2Array(CREASE), EDGE, 1.5, true)
+	draw_polyline(Transform2D(0.0, Vector2(-1.5, 1.5)) * PackedVector2Array(CREASE), CREASE_LIGHT, 1.5, true)
+	for w in WORN:
+		var a := Vector2(FOLDER.x * w.y, 0.0) if w.x == 0.0 else Vector2(FOLDER.x, FOLDER.y * w.y)
+		var b := Vector2(FOLDER.x * w.z, 0.0) if w.x == 0.0 else Vector2(FOLDER.x, FOLDER.y * w.z)
+		var inward := Vector2.DOWN if w.x == 0.0 else Vector2.LEFT
+		var many := maxi(3, int(a.distance_to(b) / WORN_STEP))
+		var edge := PackedVector2Array([a])
+		for i in range(1, many):
+			var deep := sin(PI * i / many) * (0.65 + 0.35 * sin(i * 2.7 + w.y * 20.0))
+			edge.append(a.lerp(b, float(i) / many) + inward * WORN_DEEP * deep)
+		edge.append(b)
+		draw_colored_polygon(edge, WORN_INK)
 
 
 ## The sheet, and the photo taped over it.

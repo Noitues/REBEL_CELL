@@ -297,6 +297,10 @@ func test_next_hangs_on_the_note_while_another_line_follows_and_ours_and_theirs_
 	var scr: FwFightScreen = await _guided_screen()
 	var g := scr.guide
 	assert_false(g.next.visible, "one line only")
+	var ov := scr.view.overlay
+	var st := FwGuide.step(scr.controller.state, scr.controller.content)
+	assert_eq(g.tip, FwGuideModel.wedge_point(scr.controller.state.pos(int(st["i"]), scr.controller.content.cfg), ov.centre, (ov.r0 + ov.r1) * 0.5), "to the one wedge that is meant")
+	assert_true(Array(g.shaft()).any(func(p: Vector2) -> bool: return p.distance_to(FwGuideModel.card_point(_h(scr.controller.state, "AMP"))) <= FwHandCard.CARD_PX), "over the card")
 	assert_eq(g.sides.get_children().map(func(l: Label) -> String: return l.text), ["OURS", "THEIRS"])
 	assert_ne((g.sides.get_child(0) as Label).get_theme_color("font_color"), (g.sides.get_child(1) as Label).get_theme_color("font_color"))
 	assert_true(scr.controller.play(_h(scr.controller.state, "AMP"), 3))
@@ -321,6 +325,17 @@ func test_a_mouse_teaches_the_right_press_at_the_first_new_card_until_it_was_don
 		c.send_it()
 	var h := FwGuideModel.new_card(c.state, c.content)
 	assert_gte(h, 0, "one comes")
+	while g.more:
+		assert_false(g.mouse.visible, "one thing at a time: first the lines are read")
+		g.next.pressed.emit()
+	var hub := scr.view.overlay
+	assert_gt(g.tip.distance_to(hub.centre), hub.r0, "the last line points at a wedge, not at the count")
+	assert_true(g.mouse.visible)
+	c.pick(h)
+	assert_eq([g.sticker.visible, g.next.visible, g.mouse.visible, g._shaft.visible, g._head.visible], [false, false, false, false, false], "a card is held: the wheel speaks")
+	assert_true(g.skip_button.visible)
+	c.pick(-1)
+	assert_true(g.sticker.visible)
 	assert_true(g.mouse.visible)
 	assert_true(g.mouse.is_at(FwGuideModel.card_point(h)))
 	var card := scr.view.hand_box.get_child(h) as FwHandCard
