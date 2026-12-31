@@ -1,5 +1,36 @@
 # World: reports (newest first)
 
+## 99a0b1b17 - FINISHED: the raid board costs what the street costs (2026-12-31)
+
+Your message of 13:18. Base: walls c8264b10a on top of 716231bd6, hub 28 was not out. City was told to take 716231bd6.
+
+Milliseconds a picture here, without a card; single runs move by 10 to 20 %.
+
+| | before | now |
+|---|---|---|
+| `card_minute`: raid board | 962 | **527** |
+| its 3D part alone | 845 | 470 |
+| street in the same run, whole / 3D | 471 / 433 | 478 / 446 |
+| map (planning), against the city of its run | 2.42 | 1.27 |
+| closest look, against the city of its run | 0.79 | 0.74 |
+
+**What was dear on the map** (931 ms, one part switched off after the other): houses 572, smooth edges 134, the city's ground 53, shadows 45. Rain, units, ink and mirrors did not stand out from the noise. The closest look was never dear: 302 ms, cheaper than the city.
+
+**What I changed, all technical:**
+1. Rails, stairs, tanks and drinks machines were 546,000 of the houses' 777,000 triangles. From above, the shader threw every pixel of them away. They are meshes of their own now, hidden for exactly as long. The street and our HQ have the same.
+2. Three `discard` in the raid's houses made the card work out every wall twice. Inside the World the corners decide it now.
+3. The wet mirrors are hidden on the map, where none is ever lit.
+
+**Is anything lost?** Laid over one another with the light standing still, the map differs only at the moving signs. One thing can differ in the closest look, and I did not stage it: a billboard in front of an event goes as a whole, not cut along a circle.
+
+**A fault in c8264b10a you should know of: inside the World its wet mirrors do not compile, so in the real game none is seen.** Walls cured it in a2c44033d; I took their `raid_mirror.gdshader` word for word, and the mirrors show (lower right of the sheet). Please do not join c8264b10a without that file. One literal colour in `raid_board_mirrors.gd` line 105 failed the lint test; it comes from the look now.
+
+Walls' newer map look (up to cb6478dff) is **not** in this and not measured. Nothing to propose to walls or cityraid: no look had to go.
+
+**Sheet:** `films/world_raid_cost.jpg` (left before, right now; map above, closest look below).
+
+**Tests:** quick check green (129 tests), cityraid_joined, raid_end, the_climb, world_route and five more pass; a real round of 877 frames without an error, which plays no raid. Full suite and `whole_loop` not run. Measured only without a card.
+
 ## 716231bd6 - FINISHED, take this instead of 24e018ed4: my two faults of the dive, and one command for the user's card (2026-12-31)
 
 Your message of 12:17. The hub's 64addcd7c is merged in. `shaders/city_view/*` was not touched after 24e018ed4; city knows that hash and how the quarters' map works, and needs to change nothing for this.
