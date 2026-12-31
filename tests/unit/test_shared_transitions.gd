@@ -46,6 +46,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.by_mouse = false
 	Motion.force_live = false
 	Fx.edge.end()
 	_effects(not _reduce)
