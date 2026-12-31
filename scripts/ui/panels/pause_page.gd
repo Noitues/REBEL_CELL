@@ -17,6 +17,7 @@ func fill(_mode: StringName, _facts: PanelFacts) -> void:
 		for o in gs.c.crew:
 			crew.append({"cls": o.cls, "cs": o.cs})
 		menu.put_crew(crew)
+		menu.put_taken(TakenTicket.taken(gs))
 	if not at.is_valid():
 		menu.resized.connect(_in_the_middle)
 		_in_the_middle()

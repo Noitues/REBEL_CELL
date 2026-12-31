@@ -135,7 +135,7 @@ static func trap_corners(f: Dictionary, kind: String) -> Array:
 	return (f["trap_corners"] as Dictionary).get(kind, []) if f.has("trap_corners") else f["slots"]
 
 
-## Whether the card of `kind` (WALL or a trap) can be taken up in frame `f`.
+## Whether the card of `kind` (WALL or a trap) can be taken up in frame `f`. While they walk the MARKET throws a roadblock that is not in the stock.
 static func may_take(f: Dictionary, kind: String) -> bool:
 	if not f["phase"] in ["plan", "run"]:
 		return false
@@ -245,7 +245,7 @@ func _site(f: Dictionary, p: Vector2) -> Dictionary:
 	var data := _marks.model.data
 	for q: Dictionary in data["places"]:
 		var i := int(q["site"])
-		if _marks.site_pixel(i).distance_to(p) < _marks.look.site_px * CATCH * _marks.k():
+		if _marks.site_pixel(i).distance_to(p) < _marks.site_r(i) * CATCH:
 			return target("site", i, f["phase"] == "crew" or f["phase"] == "plan")
 	return NOTHING
 

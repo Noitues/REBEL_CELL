@@ -23,6 +23,8 @@ var _counts: Dictionary = {}  # card kind -> how many the round gives, held back
 var _heard: RaidBoardCard  # one of the cards whose press is heard
 var _held_for := 0.0  # seconds STEP has been held down
 var _ran := false  # it walked on by itself: letting go is no press
+var _steps := 0  # taken since START
+var _left: Dictionary = {}  # corner -> how many streets it is to the nearest raided site
 var _arrow: RaidBoardRunOn
 var _news := false  # this frame has something to decide
 ## The rules themselves say when there is something to decide (`decide`), not the frames.
@@ -31,6 +33,8 @@ var ruled := false
 
 func opening(_model: RaidBoardModel) -> void:
 	_started = false
+	_steps = 0
+	_left.clear()
 	_setting_off = false
 	_turning = false
 	_go_waits = false
@@ -136,6 +140,7 @@ func pressed() -> bool:
 
 ## The button is torn off, the stack catches fire, and the first step comes by itself.
 func _start() -> void:
+	_steps = 0
 	_setting_off = true
 	view.go.visible = false
 	if _go_at.has_area():
@@ -167,6 +172,7 @@ func _set_off() -> void:
 
 ## `first`: the step that START took.
 func _step(before: Dictionary, frame: Dictionary, first: bool) -> void:
+	_steps += 1
 	if view.at_event():
 		return
 	if first:
@@ -175,20 +181,70 @@ func _step(before: Dictionary, frame: Dictionary, first: bool) -> void:
 	if not view.marks.walking():
 		view.cues.begin(view.look.list(STILL))
 		return
-	_set_going(frame, {})
+	_set_going(frame, {}, _is_plain(before, frame))
 	var had := _near(before, view.model.corners.size())
 	for i: int in _near(frame):
 		if not had.has(i) or int(had[i]) > int(_near(frame)[i]):  # somebody came nearer
 			_knocks[i] = 0.0
 
 
-## They walk, the head of the line first; whoever is in `later` sets off so many seconds after that.
-func _set_going(frame: Dictionary, later: Dictionary) -> void:
+## They walk, the head of the line first; whoever is in `later` sets off so many seconds after that. `plain`: the last
+## of them is there after PLAIN_SECONDS.
+func _set_going(frame: Dictionary, later: Dictionary, plain: bool = false) -> void:
 	var late := {}
 	var ranks := order(frame)
 	for i in ranks.size():
 		late[ranks[i]] = minf(i * _n(&"APART"), _n(&"APART_MOST")) + float(later.get(ranks[i], 0.0))
-	view.marks.set_off(late, view.look.step_seconds - _n(&"APART_MOST"))
+	view.marks.set_off(late, (_n(&"PLAIN_SECONDS") - minf((ranks.size() - 1) * _n(&"APART"), _n(&"APART_MOST"))) if plain else view.look.step_seconds - _n(&"APART_MOST"))
+
+
+## Whether nothing can come of the step to `frame`: not one of the first after START, nobody rams, climbs or is hit, nobody has a trap that
+## is ready, or a raided site, close ahead. Then they walk faster.
+func _is_plain(before: Dictionary, frame: Dictionary) -> bool:
+	if _left.is_empty():
+		_left = streets_left(view.model)
+	if _steps <= int(_n(&"FIRST_STEPS")) or not RaidBoardHits.between(before, frame).is_empty():
+		return false
+	var near := near_corners(view.model, frame, int(_n(&"PLAIN_FAR")), _left)
+	for f: Dictionary in [before, frame]:
+		for u: Dictionary in f["units"]:
+			if not u["out"] and (int(u["smash"]) >= 0 or near.has(int(u["corner"]))):
+				return false
+	return true
+
+
+## The corners from which a trap that is ready lies `far` streets or fewer ahead, or a raided site is as near. A trap that is behind them does not count.
+static func near_corners(model: RaidBoardModel, frame: Dictionary, far: int, left: Dictionary = streets_left(model)) -> Dictionary:
+	var out := {}
+	for t: Dictionary in frame["traps"]:
+		if int(t.get("cool", 0)) == 0:
+			out[int(t["corner"])] = true
+	for g: Dictionary in model.data["targets"]:
+		out[int(g["corner"])] = true
+	for i in far:
+		var next := {}
+		for s: Dictionary in model.data["streets"]:
+			for way: Array in [[int(s["a"]), int(s["b"])], [int(s["b"]), int(s["a"])]]:
+				if out.has(way[0]) and int(left.get(way[1], 0)) >= int(left.get(way[0], 0)):
+					next[way[1]] = true
+		out.merge(next)
+	return out
+
+
+## How many streets it is from each corner to the nearest raided site.
+static func streets_left(model: RaidBoardModel) -> Dictionary:
+	var out := {}
+	for g: Dictionary in model.data["targets"]:
+		out[int(g["corner"])] = 0
+	var more := true
+	while more:
+		more = false
+		for s: Dictionary in model.data["streets"]:
+			for way: Array in [[int(s["a"]), int(s["b"])], [int(s["b"]), int(s["a"])]]:
+				if out.has(way[0]) and int(out.get(way[1], 1 << 20)) > int(out[way[0]]) + 1:
+					out[way[1]] = int(out[way[0]]) + 1
+					more = true
+	return out
 
 
 ## The units of `frame` on the map, the furthest along their way in first, of two as far the lower number.

@@ -12,20 +12,22 @@ var _model: RaidBoardModel
 var _k := 0.0
 var _told: Array = []  # what the picture was when all this was kept
 var _sites := PackedVector2Array()
+var _rings := PackedFloat32Array()
 var _bars: Dictionary[int, Array] = {}
 var _boxes: Dictionary[int, Rect2] = {}
 
 
-## Says what the picture is now, `k`: how large signs are drawn; what was kept of another one goes.
-func on(model: RaidBoardModel, stage: RaidBoardStage, look: RaidBoardLookData, k: float) -> void:
+## Says what the picture is now, `k`: how large signs are drawn, `rings`: how far each site's sign reaches (px); what was kept of another one goes.
+func on(model: RaidBoardModel, stage: RaidBoardStage, look: RaidBoardLookData, k: float, rings: PackedFloat32Array) -> void:
 	var c := stage.camera
-	var told := [c.target, c.yaw_deg, c.pitch_deg, c.roll_deg, c.ortho, c.viewport, c.fov_deg, c.shift_y, k, look.site_px, look.barrier_px, look.metre]
+	var told := [c.target, c.yaw_deg, c.pitch_deg, c.roll_deg, c.ortho, c.viewport, c.fov_deg, c.shift_y, k, look.site_px, look.barrier_px, look.metre, rings]
 	if model == _model and stage == _stage and look == _look and told == _told:
 		return
 	_model = model
 	_stage = stage
 	_look = look
 	_k = k
+	_rings = rings
 	_told = told
 	_bars.clear()
 	_boxes.clear()
@@ -55,11 +57,11 @@ func nearest(p: Vector2, most: float) -> int:
 	return best
 
 
-## How far pixel `p` is from the nearest site.
+## How far pixel `p` is from the nearest site, a large one as if it were one of the others.
 func off_sites(p: Vector2) -> float:
 	var out := INF
-	for q in _sites:
-		out = minf(out, q.distance_to(p))
+	for i in _sites.size():
+		out = minf(out, _sites[i].distance_to(p) - _rings[i] + _look.site_px * _k)
 	return out
 
 

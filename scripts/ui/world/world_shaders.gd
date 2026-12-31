@@ -10,7 +10,7 @@ const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * max(cr_quarter(CUSTOM1.xy)
 const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tcr *= 1.0 - wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0 || stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
 const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n#include \"res://shaders/world/world_low.gdshaderinc\"\n"
 ## From the slant their light only touches the walls round the Core: the Core itself is what one should see.
-const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way) * (roof ? mix(0.1, 0.2, low_eye) : mix(0.4, mix(0.34, 0.8, smoothstep(30.0, 4.0, up)), low_eye));\n\tALBEDO *= mix(1.0, raid_round, wr_turn(house.xy));\n"
+const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z, up, seed, roof, street, power, wl_core(house.xy), wl_fronts(house.xy)) + core_glow(at, way) * (roof ? mix(0.1, 0.2, low_eye) : mix(0.4, mix(0.34, 0.8, smoothstep(30.0, 4.0, up)), low_eye));\n\tALBEDO *= mix(1.0, raid_round, wr_turn(house.xy));\n"
 ## What lies in the water is drawn towards the eye: on the slant that is the direction it was made for; low down it is drawn longer.
 const WATER := "vec2 to_eye = normalize(vec2(-1.0, 1.0));"
 const WATER_LOW := "vec2 to_eye = normalize(INV_VIEW_MATRIX[2].xz);"
@@ -46,6 +46,8 @@ const RAID_PLACED := "\tat = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
 const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && (sunk > 0.6 || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
 const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
+## Our own near houses beside a raid's quarters go down as the masses do.
+const ROUND_HOUSE := "\tALBEDO *= mix(1.0, raid_round, wr_turn(at.xz));\n"
 const RAID_PLAN := "\tALPHA *= raid_plan;\n"
 const SMOKE := "\tVERTEX *= 1.0 - wr_turn(MODEL_MATRIX[3].xz);\n"
 
@@ -65,7 +67,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE + ROUND_HOUSE)
 			"smoke":
 				_made[part] = _with(CityViewGround.SMOKE, SMOKE, "", "")
 			"raid_building":

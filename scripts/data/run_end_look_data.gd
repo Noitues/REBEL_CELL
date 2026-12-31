@@ -147,6 +147,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var piece_lift := 0.12
 @export var piece_beside := 1.1
 @export var tuck_s := 0.35
+## By this share of its way it is as low as it gets: down first, then across.
+@export var piece_down := 0.6
 ## Before it comes TAKEN stands alone this long after its last beat (s).
 @export var page_after := 0.7
 @export_range(0.0, 1.0) var aside_dark := 0.34

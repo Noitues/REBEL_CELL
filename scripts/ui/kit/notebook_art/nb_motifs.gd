@@ -70,12 +70,23 @@ static func half_px_for(screen_s: float) -> int:
 
 ## The cached painted texture of a motif (painted on the first call).
 static func texture(id: int, half_px: int, col: Color, col2: Color, key: int, hero: bool = false) -> ImageTexture:
-	var ck: String = "%d|%d|%d|%s|%s|%d" % [id, half_px, key, col.to_html(), col2.to_html(), 1 if hero else 0]
+	NbCoversAhead.finish()
+	var ck := key_of(id, half_px, col, col2, key, hero)
 	if _cache.has(ck):
 		_hits += 1
 		return _cache[ck]
 	_misses += 1
-	var tex := ImageTexture.create_from_image(render(id, half_px, col, col2, key, hero))
+	return take(ck, render(id, half_px, col, col2, key, hero))
+
+
+## The name a motif painted like this is kept under.
+static func key_of(id: int, half_px: int, col: Color, col2: Color, key: int, hero: bool) -> String:
+	return "%d|%d|%d|%s|%s|%d" % [id, half_px, key, col.to_html(), col2.to_html(), 1 if hero else 0]
+
+
+## Keeps `painted` as the texture named `ck` (`key_of`); main thread.
+static func take(ck: String, painted: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(painted)
 	if _cache.size() >= CACHE_MAX:
 		_cache.clear()
 	_cache[ck] = tex

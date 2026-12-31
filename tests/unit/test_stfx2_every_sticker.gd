@@ -22,12 +22,14 @@ const OPEN: Array[String] = []
 
 ## Not stickers in the art (the one-line reason each). Their stickers, where they hold any, are the converted classes above.
 const NOT_STICKER: Array[String] = [
+	"hq_surface",  # the table itself, wood or steel, with old stickers worn into it: nothing on it can be pressed
 	"b_fight_cine",  # cinematic driver of the fight view (bits, wheel unfold); the notebook it raises is ClosedNotebook
 	"b_fight_play",  # SEND IT playback driver (the slap itself is FxStickerSlap, a one-shot landing)
 	"b_street_cine",  # swap driver street <-> netrun plate; its room stickers are the netrun stickers
 	"hand_page",  # the notebook page the payload stickers sit on (the stickers are FwHandCard / BRewardSticker)
 	"shop_c2_roll", "shop_c2_strip",  # the sticker roll's backing paper and the action strip: paper with tape
 	"talent_pick_panel",  # the level-up panel; its stickers are TalentOfferTile / TalentWheelView (fx)
+	"raid_board_run_on",  # the printed double arrow on the STEP sticker: the sticker under it is a RaidSticker
 	"raid_board_crew",  # photographs, as on the city; the two small signs are printed on them
 	"deck_pocket",  # a kraft library pocket glued into the page
 	"fw_card_view",  # FW2 lab card face from the SVG layers (the live card is FwHandCard)

@@ -10,7 +10,7 @@ const CONFIG_PATH := "res://content/config/world_city_layer.tres"
 ## House number -> its height (the file's own unit, metres).
 @export var heights: Dictionary[int, float] = {}
 ## Houses that are not drawn.
-@export var gone: PackedInt32Array = []
+@export var gone: PackedInt32Array = PackedInt32Array()
 ## Site -> (street, 1: its other side is looked at).
 @export var streets: Dictionary[int, Vector2i] = {}
 ## Site -> where its run begins along the street, in run lengths past the site; a site that is not named begins as all do (`WorldStreetPlan.START`).
@@ -20,7 +20,7 @@ const CONFIG_PATH := "res://content/config/world_city_layer.tres"
 ## Blocks for the houses that stand outside every block of the file, between the last streets and the water: without one no view draws them.
 @export var shore: Array[PackedVector2Array] = []
 ## What stands on the open ground at the water and in wide yards: x, y (metres), `WorldHarbour.Kind` + its luck (0 to 1).
-@export var harbour: PackedVector3Array = []
+@export var harbour: PackedVector3Array = PackedVector3Array()
 
 
 ## The street of `site`, or of the `stretch`-th that shares its place; its first when there are not so many. (-1, 0): the place has none.

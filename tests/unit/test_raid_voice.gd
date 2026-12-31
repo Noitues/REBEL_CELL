@@ -459,12 +459,16 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 		view.show_frame(raid[1])
 		var part := _boomerang(view)
 		var away := false
+		var road := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
 			if part._t == INF:
 				continue
+			for id: int in part._us:
+				if view.stage.figures._states.has(id):
+					road = maxf(road, _off_road(view, view.stage.figures._states[id]["at"]))
 			if part._t < part._contact - 0.03:
 				assert_true(part.flown() == 0.0 and not part._flung, "nothing goes off before somebody steps on it")
 				for q: Dictionary in view.stage.effects._foams.values():
@@ -478,12 +482,13 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 				assert_eq(part.flown(), 1.0, "first the loop, then the name")
 		assert_lt(t, 5.0, raid[0])
 		assert_true(away, "it flew")
+		assert_lt(road, view.look.road_half, "nobody is pushed out of the street on the way in")
 		var trap: Vector2 = view.model.corners[raid[2]]
 		var from: Vector2 = view.model.corners[raid[3]]
 		for id: int in part._us:
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
-				assert_lt(_off_road(view, view.marks.spots()[id]), 9.0, "and in the street")
+				assert_lt(_off_road(view, view.marks.spots()[id]), view.look.road_half, "and in the street, between the houses")
 		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again, with them")
 		assert_true(part.takes(RaidBoardPart.BEADS), "and so are the beads")
 		simulate(view, 120, 0.02)
@@ -846,3 +851,33 @@ func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
 		assert_null(dark._lamps)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_false(view.stage.lamps.has(&"box"))
+
+
+## On the map the dark grows from the box to its whole reach; then the signs in it have torches, two of them run into each other and are back in
+## their places before it is over. With reduced motion nobody moves.
+func test_a_blackout_on_the_map_has_them_grope_and_collide() -> void:
+	for still: bool in [false, true]:
+		Settings.reduce_motion = still
+		var view := _view("panic", 2)
+		view.event.off = true
+		view.show_frame(3)
+		var dark := _dark(view)
+		var met := false
+		var moved := 0.0
+		for i in 60:
+			simulate(view, 1, 0.05)
+			for u: Dictionary in view.marks.frame()["units"]:
+				var told := dark.symbol(u)
+				assert_true(told.is_empty() or u["dark"], "nobody outside has a torch")
+				moved = maxf(moved, (told.get("by", Vector2.ZERO) as Vector2).length())
+			met = met or not dark._pair.is_empty()
+		assert_eq(met, not still)
+		assert_eq(moved > 8.0, not still, "one walks, unless motion is reduced")
+		simulate(view, 40, 0.05)
+		var lit := 0
+		for u: Dictionary in view.marks.frame()["units"]:
+			var told := dark.symbol(u)
+			lit += int(told.has("torch"))
+			assert_eq(told.get("by", Vector2.ZERO), Vector2.ZERO, "each is back in its place")
+		assert_gt(lit, 1, "they keep their torches while it is dark")
+	Settings.reduce_motion = false

@@ -17,7 +17,7 @@ func _open(raid: String) -> RaidBoardView:
 ## As it was found before there was a table.
 func _slow_bar(m: RaidBoardMarks, e: int) -> Vector2:
 	var off_sites := func(p: Vector2) -> float:
-		return (m.model.data["sites"] as Array).reduce(func(least: float, q: Dictionary) -> float: return minf(least, m.stage.pixel(Vector2(q["x"], q["y"])).distance_to(p)), INF)
+		return (m.model.data["sites"] as Array).reduce(func(least: float, q: Dictionary) -> float: return minf(least, m.stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - m.ring_r((m.model.data["sites"] as Array).find(q)) + m.look.site_px * m.k()), INF)
 	var mid := m.model.middle(e)
 	var at := mid[0]
 	var clear := (m.look.site_px + m.look.barrier_px * 0.5) * m.k()
