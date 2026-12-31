@@ -37,6 +37,8 @@ nearly the same, not always (what is loaded beside the game takes its own time),
 
 - `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
   `--steps`, `--jobs` (two on a small machine), `--brisk` looks into few pages, `--campaigns 2` begins a new one after an end, `--save <file>` goes on from a save.
+- `--everywhere` goes home to the title once from every kind of page and continues. LEFT FROM, at the end of a log, counts them (0 = that page was seen and
+  not left); CAME BACK says which signs are gone or new after it (to be read by hand: a page may still be building).
 - `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
   away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
 - NO ANSWER, at the end of a log: pressed more than once, and never was anything different.

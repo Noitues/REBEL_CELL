@@ -43,7 +43,7 @@ var _lit := false  # the jet lights the truck
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for ribbons: RaidBoardTrails in [trails, jet]:
+		for ribbons: Variant in [trails, jet]:  # one may be freed already: no typed list
 			if is_instance_valid(ribbons) and ribbons.get_parent() == null:  # no city was built: it never got there
 				ribbons.free()
 
