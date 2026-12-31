@@ -33,6 +33,7 @@ static func city(rules: BCampaignSession, places: Dictionary, way: Callable = Ca
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ and rules.site_state(s) != "locked":
 			out.model.tier = maxi(out.model.tier, int(s["tier"]))
+	out.model.power_names.assign(abilities().map(func(a: Dictionary) -> String: return a["name"]))
 	for i in out.people.size():
 		out.model.crew[i]["level"] = rules.levels.why(out.people[i]).is_empty()
 	return out

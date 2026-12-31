@@ -10932,3 +10932,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
+
+## 2026-12-31 - The city's answer is ready for the port's facts (group "answer")
+
+- `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
+- A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
+- What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.

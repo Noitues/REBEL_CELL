@@ -148,3 +148,28 @@ func test_a_fallen_hq_belongs_to_the_campaigns_end() -> void:
 	assert_true(is_instance_valid(board), "it stays for the end")
 	board.queue_free()
 	await get_tree().process_frame
+
+
+func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_is_pressed() -> void:
+	_open()
+	var view := _round.view
+	var case := AnswerCases.named("port")
+	case.open_in(view)
+	assert_eq(view.signs.face_at(view.hand.photos[0].area().position + AnswerNews.AT_FACE), CityViewChoice.NOBODY, "not won yet")
+	view.end_news()
+	await get_tree().process_frame
+	watch_signals(view)
+	var photo := view.hand.photos[0].area()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = photo.position + AnswerNews.AT_FACE
+	view._gui_input(press)
+	assert_signal_emitted_with_parameters(view, "level_pressed", [0])
+	assert_eq(view.hand.held, CityViewChoice.NOBODY)
+	assert_eq(view.signs.face_at(photo.get_center()), CityViewChoice.NOBODY, "the photo is there to be sent")
+	var given := _campaign.model()
+	for p in given.crew:
+		p["level"] = false
+	view.show_model(given)
+	assert_eq(view.signs.face_at(press.position), CityViewChoice.NOBODY, "given: no sign is left")

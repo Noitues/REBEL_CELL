@@ -118,6 +118,8 @@ func test_a_third_tier_place_switches_off_the_ability_its_own_fight_reads() -> v
 	var t := _won("C3").turn(_places)
 	var gone := t.power_taken()
 	assert_eq(CityAnswer.abilities()[gone]["site"], "C3")
+	assert_eq(t.after.power_names[gone], "REGROWTH")
+	assert_eq(CityViewModel.new().power_names[gone], "MORE", "the others' names stay theirs")
 	var held := TakeoverBoss1.held_ids(_g.c.sites, _g.K, BCampaignSession.TIERS)
 	for i in t.after.powers.size():
 		assert_eq(t.after.powers[i], not held.has(CityAnswer.abilities()[i]["site"]), "as the boss's fight will have it")

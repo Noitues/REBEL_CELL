@@ -34,21 +34,28 @@ in a tree of the port 27 of 27 pass (18 ours, 9 city's). Not in the game yet, an
   Panels mount that screen too, after slice 2 (ruled), with the same hooks: where `/root` stands, picked, closed.
 - **City** owns `CityCampaign`; `CityAnswer.city` only adds the open tier and whom a level can go to. Powers, repairs and a raid that is due are city's since 8ac0adca7.
 - **City** asks "stay or move in" at the place just won, and builds that in slice 3 (agreed). The answer ends before it.
-- **Fight** calls three things from `BStage`, below. Where `BLevels` sits in the campaign is asked of fight.
+- **Fight** calls three things from `BStage`, below.
 
 ## How it is used
 
-1. `CityAnswer.leaving(gs, places, way, site, op)` **before** `site:ID@OP` is applied. In a resumed run: without site and op.
+1. `CityAnswer.leaving(gs, places, way, site, op)` **before** `site:ID@OP` is applied: from the map, which sends that move (fight). In a resumed run: without site and op.
 2. When `ready()` is true (map or briefing, the reward settled): `CityRound.run_over(answer.turn(places, way), end)`.
-3. `AnswerView.waiting_pressed(place)`: `CityAnswer.asks(gs, place)` says which page, for whom, and why the rules refuse it now.
+3. `AnswerView.waiting_pressed(place)` and `level_pressed(person)`: `CityAnswer.asks(gs, place)` says which page, for whom, and why the rules refuse it now.
+
+## In the view already (this branch, lab run `answer_lab --run=port`)
+
+- No padlock on a photo that is `asked`.
+- The names beside the Core come from the model (`power_names`); the port's abilities fit there. The five signs are plain marks from the foot up (ring, diamond, cross, chevrons, triangle), so
+  they stay, and `free[id].power` can be shown at a tier 3 place again.
+- Chevrons on every photo in the hand that a level could go to. Only the sign is pressed (`level_pressed(person)`), the photo is still taken up to be sent.
+- What waits is read from the facts whenever the view gets new ones, so it is there in a loaded game too.
 
 ## Left for the joined tree (ours)
 
-- No padlock on a photo that is `asked`.
-- `Opening.POWERS` still says FEED, SHORT, MORE, SHIELD, DEEP. The port's names are SECOND BARRIER, LONG SEALS, REGROWTH, FAST MENDING, DEFUSING BARRIER (`CityAnswer.abilities`), and
-  our five signs beside them mean J2.12's powers. The port draws icons of its own in `FwBossDoc`.
-- The chevrons stand at places only. In the port most people are in the hand, so they need their place on a photo there.
-- A place that holds two sites of a chain is shown as theirs again when the second one is told, although its first stretch is ours. Agreed with city for now; half and half would be truer, once the ground is not lit by district.
-- The way to the port's two pages and back, and the films.
+- `CityAnswer` needs the hub's batch 12 there (`CityViewModel.tier`, G3). `BLevels` does not: on fight's merge c9ce90689 `levels.patch` goes on clean and its tests pass. Fight agrees with its place;
+  we put it in, as our first commit on the joined tree.
+- A place that holds two sites of a chain is shown as theirs again when the second one is told, although its first stretch is ours. Agreed with city for now; half and half would be truer,
+  once the ground is not lit by district.
+- The way to the port's two pages and back, and the films in the game itself.
 
 Not covered: a lost fight at their HQ (the port then sends a raid) is told like any other loss; a won one is the campaign's end and not ours.
