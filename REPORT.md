@@ -1,7 +1,34 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, PLAN for the critics: THE PAGES WITHOUT WEAPONS AND TRAITS (batch 30). Nothing of it is built
+What the pages look like today with the switch on: `films/switch_on/today.jpg` (ARCHIVE, WAR CHEST, one person, ROSTER with one and with four, first operative). It is a contact sheet to plan from, not a "before" picture; those come at 1920x1080 with the result.
+
+**One new thing, the same on every page: THE TWO JOBS.** A strip of torn paper with two pictures side by side. Left, what the class does in a FIGHT: the best sticker of its own stack, large. Right, what it brings to a RAID: its traps as the raid board's own stickers (SAPPER: FOAM and CAR FIRE; HACKER: FALSE ORDERS and BLACKOUT; GUNNER: JAM twice; FIXER: a dashed copy of another's trap). Under each only its name; the rule is under the pointer. No HP anywhere.
+
+**And WHAT WE WON:** each raid upgrade is a torn cloth patch with the raid's own sign, sewn on the page with three stitches; a second and third rank is a second and third row of stitches. Dashed places for those still free (4 at most).
+
+| Page | Eye goes first to | Then | Goes | What fills the place |
+|---|---|---|---|---|
+| **First operative** | the photo of the one picked, larger | THE TWO JOBS under the photo, then the stickers they bring | weapon, trait, HP | on the left, each of the three gets their raid stickers beside the implant; the post-it is cut to one line |
+| **ROSTER, four people** | the photos | their wheels, a third larger, where the small text was | "ACTIVE", small text of weapons and traits | their raid stickers, small, on the photo's lower edge; tickets stay at the foot |
+| **One person** | the wheel on the right page | photo and THE TWO JOBS | weapons, HP | under the photo: the tickets of the places THEY took, and the implants they carry as chips, not as a word on a post-it |
+| **New hire** | the photo | THE TWO JOBS and the price | weapon, trait | what the cell lacks: a raid sticker nobody else brings wears the two chevrons |
+| **WAR CHEST** | WHAT WE WON, a page of its own | what credits still buy | ARMORY (weapons) and perhaps more, see the question | the patches with their dashed places; what is left to buy large, one sticker and one price each |
+| **ARCHIVE, operatives** | the four photos | THE TWO JOBS of each | "CLASS . 30 HP", "in raids: ..." | their stack's four best stickers |
+
+**Order:** the two shared pieces, one person, first operative, ROSTER, new hire, ARCHIVE, WAR CHEST. One pair per page.
+
+**Questions (I start with what does not depend on them, once the critics have read this):**
+1. WAR CHEST also sells seven DEVICES (BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY) and INVENTORY, DEPOT and VAULT. In `scripts/core/raid_b` I find no use of them. Do they go with the weapons? If so, WORKSHOP keeps only REPAIR HQ and DEFLECT HEAT. That is a decision about rules, so I change nothing until somebody says so.
+2. Do the pieces bought for one raid (roadblock $8, trap $20 in `raid_b_after.tres`) get their place in WAR CHEST, or are they bought on the raid's own page?
+3. Who draws the patch of an upgrade: is there already a picture of it from raidend, for the moment it is won? Then I use that one and make none.
+
+## 2026-12-31, PAIRS of what was finished today, `claude/helper-panels` at a01f5a86f
+In `films/pairs/`, 1920x1080, no captions, the same campaign at the same moment: `roster_`, `doctrine_`, `pause_`, `hq_table_`, each `before` and `after`. Before is batch 28, except that the BACK sticker of the HQ table is in both. After has the top edge on tape too, so that is part of every pair.
+- Also at that hash, from runend's wide check: `test_tools2_move_coverage` was red through my first-operative page. The move list names `op` now. The same test then named `talent` as sent by nobody: it is sent, but put together in a function the test could not read; the test reads those now. 2 of 2 pass. One commit before it (4e1ebb4f4) still fails it: do not join that one.
+
 ## 2026-12-31, finished: FULL PAGES, AND ONE CAMPAIGN FOR THE WHOLE SHEET, `claude/helper-panels` at a467b5ca5
-Your (4): the critics' 18, 21 and 22; and what "end" passed on from you. On top of 34b2732b1. Pictures: `films/pages_full.jpg` (left as in the sheet, right the other cases), `films/one_campaign.jpg`.
+Your (4): the critics' 18, 21 and 22; and what "end" passed on from you. On top of 34b2732b1. Pictures: `films/pairs/`, `films/one_campaign.jpg`.
 - **ROSTER (18).** What the cell has DONE lies in it: lime ticket stubs of the places taken, called and signed as on the city, with who took them; one the corporation has back is under a black bar, LOST AGAIN. With people on both pages the newest stubs lie along the foot. While the right page has nobody, it is TAKEN SO FAR: the stubs, dashed places for the next ones, and netruns, raids and hacks kept with pen strokes. Somebody alone has the whole left page, the wheel beside the photo. "AT A3" now reads as the city's name.
 - **DOCTRINE (21).** The doctrines still to win are sketched in pencil, sign and name, the rule under the pointer. What brings the next one stands in two columns with 5/10 instead of "(5 so far)". REPAIR is large, and when it is locked the page says why.
 - **PAUSE (22).** Three even bands on both pages. OPTIONS and CODEX side by side, and at the foot TAKEN SO FAR opposite OUR CELL.
