@@ -9,6 +9,7 @@ const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED,
 const LETTERS := 28
 const LEAN := -3.0
 const AIR := 1.3
+const AIR_TARGET := StreetRouteOverlay.TARGET_SHARE + 0.25  # past the pencil's ring
 const PAGE_H := 720.0
 
 var _overlay: StreetRouteOverlay = null
@@ -48,6 +49,7 @@ func _process(_delta: float) -> void:
 		visible = _overlay != null and not _overlay.intro
 		return
 	var now := on_show()
+	_overlay.target_said = now.any(func(id: String) -> bool: return _overlay.kind_name(id) == "rack")
 	for id: String in _words.keys():
 		(_words[id] as Control).visible = id in now
 	for id in now:
@@ -56,7 +58,7 @@ func _process(_delta: float) -> void:
 		s.visible = at.is_finite()
 		if s.visible:
 			var r := _overlay.sticker_radius()
-			s.place_center((at + Vector2(r * AIR + s.body_rect.size.x * 0.5, 0.0)).round())
+			s.place_center((at + Vector2(r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5, 0.0)).round())
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
