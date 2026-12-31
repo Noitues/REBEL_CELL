@@ -21776,3 +21776,13 @@ Open questions for the designer:
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
 - For THE CLIMB: from over the roofs (38 to 110 m) the street's haze lets see farther (`World.SEES`, `CLEARS`), so the lit far city stands behind the near houses. With a low eye the walls carry the light and quarters are not told apart. What is one value for a whole face is `flat` in the far city's shaders; interpolated, it was noise in the windows.
+
+## 2026-12-31 - The climb's square in the street's light (storyboard group "rooms", orchestrator's order: "both runs look like one city")
+- The houses of a street's near side go down only when the camera looks ACROSS it (`WorldLookData.bow_across`). At THE GENOME CORE it looks along its street,
+  and half the city behind the square was missing.
+- Near houses have the same living rooms behind their windows as the street's fronts (`wh_room`, `rooms_lit` 0.6): no people.
+- Eight lit stalls with neon boards on masts stand on the square (`HelixStalls`, `helix.stalls`), their light long on the wet ground
+  (`GenomeCore.set_stalls`; none by default, so the city view and their HQ's other pictures have none). Nobody stands at them.
+- Two old faults of the far city, seen from low down everywhere: a mass's own number wavered from pixel to pixel in perspective, so its windows and signs were
+  noise (now flat, as near houses had it), and Solace's cross on a roof was ten times too large and covered it whole.
+- The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.

@@ -8,6 +8,9 @@ const TEXT := "SOLACE"
 
 
 var _lit := 1.0
+var _text := TEXT
+var _look: Dictionary
+var _both := false  # it is read from behind, too
 var _letters: Array[Label3D] = []
 var _rim: StandardMaterial3D
 
@@ -22,25 +25,50 @@ static func beside(at: Transform3D, side: float, up: float, metre: float) -> Hel
 	return out
 
 
+## A neon board of the square: `word` from top to bottom in `light`, on the mast of a stall (metres; the stall's own middle is 0). `look`: `helix.stalls`.
+static func on_mast(word: String, light: Color, look: Dictionary) -> HelixSign:
+	var out := HelixSign.new()
+	out.name = "Board"
+	out._text = word
+	out._both = true
+	var board: Dictionary = (look["board"] as Dictionary).duplicate()
+	board["light"] = [light.r, light.g, light.b]
+	out._build(board)
+	out.position = Vector3(float(look["mast"][0]), float(look["mast"][1]) - out._high() * 0.5, 0.6)
+	return out
+
+
+func _high() -> float:
+	return float(_look["letter"]) * _text.length() + float(_look["wide"]) * 0.35
+
+
 func _build(look: Dictionary) -> void:
+	_look = look
 	var wide := float(look["wide"])  # metres
 	var each := float(look["letter"])
-	var high := each * TEXT.length() + wide * 0.35
+	var high := _high()
 	var light := RoomMaterial.rgb(look["light"])
 	_rim = _plate(Vector2(wide + 0.9, high + 0.9), -0.2, light * float(look["rim"]))
 	_plate(Vector2(wide, high), 0.0, RoomMaterial.rgb(look["plate"]))
-	for i in TEXT.length():
+	for i in _text.length():
 		var l := Label3D.new()
-		l.text = TEXT[i]
+		l.text = _text[i]
 		l.font = FONT
 		l.font_size = int(look["px"])
 		l.pixel_size = each / 150.0
 		l.outline_size = 0
 		l.shaded = false
+		l.double_sided = not _both
 		l.modulate = light * float(look["gain"])
-		l.position = Vector3(0.0, each * (TEXT.length() * 0.5 - 0.5 - i), 0.3)
+		l.position = Vector3(0.0, each * (_text.length() * 0.5 - 0.5 - i), 0.3)
 		add_child(l)
 		_letters.append(l)
+		if _both:
+			var behind := l.duplicate() as Label3D
+			behind.position.z = -0.5
+			behind.rotation.y = PI
+			add_child(behind)
+			_letters.append(behind)
 
 
 ## It has `share` of its light: as much as the length of the Core it hangs on.
@@ -48,7 +76,7 @@ func set_lit(share: float) -> void:
 	if share == _lit:
 		return
 	_lit = share
-	var look: Dictionary = HelixRouteData.helix()["sign"]
+	var look := _look
 	var light := RoomMaterial.rgb(look["light"]) * lerpf(float(look["dead"]), 1.0, share)
 	_rim.albedo_color = Color(light * float(look["rim"]), 1.0)
 	for l in _letters:

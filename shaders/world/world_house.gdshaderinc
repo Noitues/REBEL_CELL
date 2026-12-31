@@ -2,6 +2,41 @@
 // lines without power, tubes and lit streets with it. Down in the street what it is made of takes over (`stuff`).
 // 1 while the city's lights go out for good (the game ends): then a near house goes dark with its ground too.
 uniform float lights_out = 0.0;
+uniform float rooms_lit = 0.6; // of a near house's windows
+uniform vec2 rooms_strong = vec2(0.9, 1.6); // how bright one is at least and at most
+
+// What is behind a lit window of a near house: `f` over its pane, `h` its luck, `wide` its width to its height, `soft` 1 where it is too far off for things. The
+// same rooms as the street's own fronts have (world_window.gdshader), in fewer words.
+vec3 wh_room(vec2 f, float h, float wide, float soft) {
+	float hue = fract(h * 57.0), what = fract(h * 131.0), thing = fract(h * 311.0);
+	vec3 own = hue < 0.34 ? vec3(1.0, 0.6, 0.2) : (hue < 0.55 ? vec3(1.0, 0.76, 0.36) : (hue < 0.75 ? vec3(0.3, 0.78, 0.9) : (hue < 0.9 ? vec3(0.9, 0.36, 0.56) : vec3(0.4, 0.95, 0.72))));
+	float tone = f.y > 0.62 ? 1.0 : (f.y > 0.3 ? 0.78 : 0.56), x = (f.x - 0.5) * wide;
+	if (what < 0.25) { // curtains
+		float side = min(f.x, 1.0 - f.x);
+		if (side < 0.16 + 0.2 * thing) {
+			own = mix(own, thing < 0.5 ? vec3(0.8, 0.14, 0.2) : vec3(0.14, 0.5, 0.46), 0.7);
+			tone = 0.4 + 0.26 * step(0.5, fract(f.x * 9.0)) * (1.0 - soft);
+		}
+	} else if (what < 0.42) { // a shelf
+		vec2 q = vec2(f.x * wide * 6.0, f.y * 4.0);
+		float box = rb_hash(floor(q) + floor(h * 53.0));
+		tone *= mix(fract(q.y) < 0.3 + 0.55 * box && fract(q.x) > 0.12 && box > 0.3 ? 0.4 : 1.0, 0.8, soft);
+	} else if (what < 0.56) { // a screen
+		float beat = rb_hash(vec2(floor(rc_time(TIME) * 3.0 + h * 40.0), floor(h * 61.0)));
+		own = vec3(0.3, 0.46, 1.0);
+		tone = abs(x) < 0.26 && abs(f.y - 0.38) < 0.15 ? 1.5 : 0.36 + 0.14 * beat;
+	} else if (what < 0.7) { // a tube on the back wall
+		float d = thing < 0.5 ? abs(length(vec2(x, f.y - 0.52)) - 0.22) : abs(abs(x) + abs(f.y - 0.52) - 0.27);
+		own = thing < 0.7 ? vec3(1.0, 0.16, 0.5) : vec3(0.15, 0.85, 0.95);
+		tone = mix(d < 0.04 ? 1.6 : (d < 0.13 ? 0.6 : 0.32), 0.6, soft);
+	} else if (what < 0.85) { // a blind, so far down
+		tone *= f.y > 0.7 * thing ? 0.55 + 0.3 * step(0.5, fract(f.y * 11.0)) * (1.0 - soft) : 1.0;
+	} else { // a lamp over a table
+		vec2 l = vec2(x, f.y - 0.72);
+		tone = abs(l.x) < 0.1 && abs(l.y) < 0.05 ? 1.5 : (length(l) < 0.4 ? 1.05 : 0.6);
+	}
+	return own * tone * mix(rooms_strong.x, rooms_strong.y, fract(h * 17.0));
+}
 
 vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, float ws_up, float tall_m, vec3 now, float s) {
 	float power = cv_state(house).x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), lively = cv_lively(house);

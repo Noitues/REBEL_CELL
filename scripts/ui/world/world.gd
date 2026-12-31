@@ -581,7 +581,7 @@ func _levels() -> void:
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, sees))
 		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
 		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
-		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
+		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch) * _across(), 15.0))
 	_fade_spots()
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
@@ -589,6 +589,14 @@ func _levels() -> void:
 			var q: Vector4 = _state[id]
 			ground[id] = Vector4(q.x, q.y, q.z, q.w * (1.0 - falls(wide, numbers.spot_out)))
 		super.set_ground(ground)
+
+
+## How much the camera looks across the street (1) and not along it (0): only then the houses of its near side stand in the way.
+func _across() -> float:
+	if street == null or not street.is_done():
+		return 1.0
+	var yaw := deg_to_rad(_pose.yaw)
+	return smoothstep(numbers.bow_across.x, numbers.bow_across.y, Vector2(cos(yaw), -sin(yaw)).dot(street.plan.far))
 
 
 ## 0 while the picture is wider than `pair.x` metres, 1 when it is narrower than `pair.y`; even in how often it halves.

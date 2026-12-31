@@ -10,7 +10,7 @@ const MASS := "\tfloat cr = max(cr_turn(CUSTOM1.xy) * max(cr_quarter(CUSTOM1.xy)
 const HOUSE := "\tfloat cr = home_house > 0.5 ? cr_home(CUSTOM1.xy) : cr_turn(CUSTOM1.xy) * cr_quarter(CUSTOM1.xy) * (1.0 - cr_home(CUSTOM1.xy));\n\tcr *= 1.0 - wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0 || stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n\tfloat ws_b = 0.0;\n\tVERTEX = ws_bow(VERTEX, CUSTOM1.xy, CUSTOM1.z * 10.0, CUSTOM1.w * 10.0, ws_b);\n\tws_bowed = ws_b;\n"
 const CORE := "#include \"res://shaders/city_view/genome_core_glow.gdshaderinc\"\n#include \"res://shaders/world/world_low.gdshaderinc\"\n"
 ## From the slant their light only touches the walls round the Core: the Core itself is what one should see.
-const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z / metre, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way) * (roof ? mix(0.1, 0.2, low_eye) : mix(0.4, mix(0.34, 0.8, smoothstep(30.0, 4.0, up)), low_eye));\n\tALBEDO *= mix(1.0, raid_round, wr_turn(house.xy));\n"
+const CORE_MASS := "\tALBEDO = wl_house(ALBEDO, UV, wall.xy, (at.xz - house.xy) / metre, house.z, up, seed, roof, street, power, wl_core(house.xy)) + core_glow(at, way) * (roof ? mix(0.1, 0.2, low_eye) : mix(0.4, mix(0.34, 0.8, smoothstep(30.0, 4.0, up)), low_eye));\n\tALBEDO *= mix(1.0, raid_round, wr_turn(house.xy));\n"
 ## What lies in the water is drawn towards the eye: on the slant that is the direction it was made for; low down it is drawn longer.
 const WATER := "vec2 to_eye = normalize(vec2(-1.0, 1.0));"
 const WATER_LOW := "vec2 to_eye = normalize(INV_VIEW_MATRIX[2].xz);"
@@ -29,6 +29,9 @@ const OURS := "\tALBEDO = cv_home(at.xz, ALBEDO, 0.8, up);\n"
 ## happens before the World's own houses: a card draws a wall faster when no pixel of it can be missing.
 const OUT_BY_FACE := "\tif ((sunk > 0.6 && UV2.y > 3.5) || (stuff < 0.1 && UV2.y > 3.5 && UV2.y < 8.5)) discard; // nothing stands on a foot\n"
 const OUT_BEFORE := "\tif (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(at.xz, hush.xy) < hush.z * 0.6) discard; // no billboard before what happens\n"
+## Its lit rooms, seen from near: each has its own light and its own things (`wh_room`).
+const ROOMS := "\t\tcol += lamp * on * (1.0 - unlit) * mix(1.5, (f.y > 0.62 ? 1.12 : (f.y > 0.4 ? 0.8 : 0.52)) * (1.0 - 0.6 * blind) * (1.0 - 0.55 * things) * neon, stuff);\n"
+const ROOMS_LIVE := "\t\tcol += mix(lamp * on * 1.5, wh_room((f - vec2(0.2, 0.25)) / vec2(0.6, 0.55), fract(h * 91.7 + hue), pitch.x / pitch.y, far) * step(1.0 - rooms_lit, h) * pane * neon, stuff) * (1.0 - unlit);\n"
 const HOLE := "\tif (ws_hole(at, CAMERA_POSITION_WORLD)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at) || wr_ground(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
@@ -72,6 +75,7 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
 	var code := GlLight.source(shader)
 	var folder := shader.resource_path.get_base_dir()
 	if vertex == HOUSE:  # it needs the districts too
+		code = _swap(code, ROOMS, ROOMS_LIVE, shader)
 		code = _swap(_swap(code, OUT_BY_FACE, "", shader), OUT_BEFORE, "", shader)
 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
 		code = _swap(code, "uniform float metre = 0.1;\n", "", shader)
