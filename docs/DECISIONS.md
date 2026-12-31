@@ -21225,3 +21225,5 @@ Ruled by the orchestrator, 2026-12-31:
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
 - Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
+## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
+- With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
