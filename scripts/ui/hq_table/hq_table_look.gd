@@ -12,6 +12,8 @@ extends Resource
 @export var places := PackedVector2Array([Vector2(640, 494), Vector2(362, 431), Vector2(640, 270), Vector2(918, 431)])
 @export var turns := PackedFloat32Array([0.0, -37.0, 0.0, 37.0])
 @export var sizes := PackedVector2Array([Vector2(310, 432), Vector2(292, 408), Vector2(292, 408), Vector2(292, 408)])
+## The books from left to right, for the keys 1 to 4.
+@export var reading := PackedInt32Array([1, 2, 0, 3])
 ## The order in which they are laid down, the lowest first.
 @export var stack := PackedInt32Array([2, 1, 3, 0])
 
@@ -23,6 +25,8 @@ extends Resource
 ## How steeply each title climbs; a climbing title is lettered this much smaller.
 @export var climbs := PackedFloat32Array([0.0, 0.0, 0.0, 12.0])
 @export_range(0.0, 1.0) var climb_letters := 0.78
+## The "/" of /root: how far it leans to the right from foot to head, how high and how thick it is (shares of the letters' size).
+@export var slash := Vector3(0.5, 1.5, 0.17)
 
 @export_group("Wheel on /root")
 ## The middle of the wheel down the cover, its radius and its hub (shares of the cover's height, width and of the radius).
@@ -53,6 +57,9 @@ extends Resource
 ## REPAIR: its size, and how far its middle lies from the cover's lower right corner.
 @export var repair := Vector2(112, 38)
 @export var repair_in := Vector2(62, 27)
+
+## How near the pointer must be to a thick line to be told why it is thick (px).
+@export var line_near := 9.0
 
 @export_group("Open /root")
 ## The open wheel's radius and its middle on the left page (shares of the page's width and height).
@@ -108,15 +115,21 @@ extends Resource
 @export_range(0.0, 1.0) var sold_ink := 0.45
 
 @export_group("Desk")
-## Ruled 1 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
-@export_range(0.0, 1.0) var desk_colour := 0.75
-@export_range(0.0, 1.0) var desk_light := 0.8
-@export_range(0.0, 1.0) var desk_wash := 0.24
+## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
+@export_range(0.0, 1.0) var desk_colour := 0.4
+@export_range(0.0, 1.0) var desk_light := 0.7
+@export_range(0.0, 1.0) var desk_wash := 0.14
 @export_range(0.0, 1.0) var desk_corners := 0.2
 ## The light on the finished desk: low enough that the four titles are read first.
 @export_range(0.0, 1.0) var desk_level := 0.5
 ## The light on the desk and the other books while one is open.
 @export_range(0.0, 1.0) var desk_open := 0.3
+
+## One lamp hangs over the books: the middle and half the size of its pool (shares of the screen), what is left of the light outside it, its colour.
+@export var lamp_at := Vector2(0.5, 0.52)
+@export var lamp_size := Vector2(0.56, 0.66)
+@export_range(0.0, 1.0) var lamp_dark := 0.22
+@export var lamp: Color
 
 @export var desk_boards: PackedColorArray
 @export var desk_gap: Color

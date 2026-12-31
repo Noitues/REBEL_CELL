@@ -1,7 +1,7 @@
 class_name HqTable
 extends Control
 ## HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): four closed books in a fan on a tagged desk. A picked one slides to the middle, turns
-## upright and opens; Esc or a press beside it puts it back; Esc on the table closes HQ. It shows the campaign and sends its moves up (`intent`);
+## upright and opens (or the keys 1 to 4, as the books lie from left to right); Esc or a press beside it puts it back; Esc on the table closes HQ. It shows the campaign and sends its moves up (`intent`);
 ## what came of them comes back through `show_result`.
 
 const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
@@ -95,13 +95,21 @@ func pick(place: int) -> bool:
 		return false
 	picked_place = place
 	var b := books[place]
-	b.release_focus()
 	b.set_hot(false)
 	move_child(b, -1)
 	_make_page()
 	_light(true)
 	_slide(b, LOOK.open_at - b.size * 0.5, 0.0, _open)
 	return true
+
+
+## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
+func turn_to(place: int) -> void:
+	finish()
+	put_back()
+	finish()
+	pick(place)
+	finish()
 
 
 ## Closes the open book and puts it back. False when none is open yet.
@@ -167,6 +175,11 @@ func root_visible(on: bool) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if picked_place < 0 and key != null and key.pressed and not key.echo and key.keycode >= KEY_1 and key.keycode < KEY_1 + books.size():
+		get_viewport().set_input_as_handled()
+		pick(LOOK.reading[key.keycode - KEY_1])
+		return
 	if not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()

@@ -14,6 +14,7 @@ func lay() -> void:
 	var asked: Dictionary = start if start is Dictionary else {"op": start if start is int else -1}
 	book.setup(gs, int(asked["op"]))
 	book.closed.connect(done.emit)
+	book.pick_asked.connect(open_pick)
 	book.intent.connect(_act)
 	book.deck_requested.connect(func(id: int) -> void:
 		var lay_out := WorldPanels.first_of(&"show_deck")
@@ -30,22 +31,20 @@ func again() -> void:
 		book.setup(gs, book.op_id)
 
 
-## Lays the waiting level of the open person over the page (TalentPickPanel). False when nobody is open or nothing waits.
+## Lays the level that waits for the open person over the page, from a raid or from the cell's pool. False when nobody is open or nothing waits.
 func open_pick() -> bool:
-	var o := gs.c.op(book.op_id)
-	if o == null or not gs.wheel_on() or (o.offers.is_empty() and not gs.levels.why(o.id).is_empty()):
-		return false
-	var rec := gs.raid.op_seen(o)
-	if o.offers.is_empty():  # a level of the pool that they could take (BLevels)
-		rec["offers"] = [gs.levels.offer(o.id)]
-	TalentPickPanel.open(book, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
-			TalentWheel.sheet_full_of(gs.cc), func(move: String) -> void:
-				var waiting := o.offers.size() + gs.c.levels
-				_act(move)
-				var now := WorldPanels.session().c.op(o.id)
-				if now != null and now.offers.size() + WorldPanels.session().c.levels < waiting:  # else the rules refused it
-					picked.emit(&"talent", o.id, move))
-	return true
+	var id := book.op_id
+	return book.open_pick(func(move: String) -> void:
+		var had := _held(id)
+		_act(move)
+		if _held(id) != had:  # else the rules refused it
+			picked.emit(&"talent", id, move))
+
+
+## What person `id` has and still waits for, to see whether a pick was taken.
+static func _held(id: int) -> Array:
+	var o := WorldPanels.session().c.op(id)
+	return [] if o == null else [o.lv, o.offers.size()]
 
 
 ## Where the photo of the open person stands on the screen; empty in the crew's list.

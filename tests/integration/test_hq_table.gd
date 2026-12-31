@@ -59,8 +59,7 @@ func test_each_book_opens_and_goes_back() -> void:
 		lay[b] = [b.position, b.rotation_degrees, b.get_index()]
 	for i in 4:
 		if i % 2 == 0:
-			table.books[i].grab_focus()
-			_key(KEY_ENTER)
+			_key(KEY_1 + HqTable.LOOK.reading.find(i) as Key)
 		else:
 			_click(table.books[i].get_global_transform() * Vector2(150, 70))
 		assert_eq(table.picked_place, i, "%s is taken" % table.books[i].title)
@@ -273,3 +272,20 @@ func test_a_new_number_is_slapped_on() -> void:
 	assert_eq(table.get_child_count(), before + 1, "the old one is still there, going to bits")
 	await wait_until(func() -> bool: return table.get_child_count() == before, 5.0)
 	assert_eq(table.get_child_count(), before)
+
+
+## A campaign never holds more doctrines than the wheel has places, so none is ever unseen; and a thick line says why it is thick.
+func test_every_doctrine_has_a_place_and_a_thick_line_says_why() -> void:
+	var cfg := BCellDoctrine.make(BCampaignSession.new_campaign(3)).cfg
+	assert_true(cfg.slots_max <= HqTable.LOOK.wheel_places, "%d doctrines at most" % cfg.slots_max)
+	assert_true(cfg.milestones.size() <= cfg.slots_max, "one doctrine for each milestone")
+	var wheel := HqWheel.new()
+	wheel.size = Vector2(300, 300)
+	add_child_autofree(wheel)
+	wheel.show_state({0: "b_cell_doctrine_discipline", 12: "b_cell_doctrine_ghost"}, [] as Array[int], [], 20)
+	var told := 0
+	for p in wheel.wedge_of.size():
+		var on_line := wheel.size * 0.5 + Vector2.UP.rotated((p + 1) * wheel.span()) * wheel.radius() * 0.8
+		assert_eq(wheel._get_tooltip(on_line) == HqWheel.APART, not wheel.touching(p), "line %d" % p)
+		told += int(not wheel.touching(p))
+	assert_gt(told, 0)

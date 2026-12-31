@@ -14,6 +14,7 @@ func lay() -> void:
 	roster.decks = false
 	roster.mouse_filter = MOUSE_FILTER_IGNORE
 	roster.closed.connect(done.emit)
+	roster.pick_asked.connect(func() -> void: roster.open_pick(func(m: String) -> void: intent.emit(m)))
 	roster.intent.connect(func(m: String) -> void: intent.emit(m))
 	add_child(roster)
 	roster.setup(gs)

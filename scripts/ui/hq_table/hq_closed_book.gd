@@ -36,8 +36,6 @@ func _init(p_place: int) -> void:
 	fit(LOOK.sizes[place], 1.0)
 	cover_seed = NotebookCover.seed_for(title, place == 2)
 	lie()
-	focus_entered.connect(set_hot.bind(true))
-	focus_exited.connect(set_hot.bind(false))
 
 
 ## Puts it where it lies on the table.
@@ -101,9 +99,26 @@ func _title_box(up: Vector2) -> void:
 		draw_style_box(b, label)
 	var climb := LOOK.climbs[place]
 	var px := LOOK.title_px if climb == 0.0 else roundi(LOOK.title_px * LOOK.climb_letters)
-	var wide := NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var word := title.trim_prefix("/")
+	var before := px * LOOK.slash.x if word != title else 0.0
+	var wide := before + NotebookPieces.graffiti_font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if wide > LOOK.box.x * LETTERS_SHARE:
 		px = floori(px * LOOK.box.x * LETTERS_SHARE / wide)
+		before *= LOOK.box.x * LETTERS_SHARE / wide
 		wide = LOOK.box.x * LETTERS_SHARE
-	GraffitiPaint.paint(self, Vector2(-wide * 0.47, px * 0.36), title, px, -1, 3, GraffitiPaint.Style.FULL, GraffitiTitle.COLOR_TOP, GraffitiTitle.COLOR_BOTTOM,
-			Transform2D(deg_to_rad(-climb), label.get_center() + up))
+	var at := Transform2D(deg_to_rad(-climb), label.get_center() + up)
+	GraffitiPaint.paint(self, Vector2(before - wide * 0.47, px * 0.36), word, px, -1, 3, GraffitiPaint.Style.FULL, GraffitiTitle.COLOR_TOP, GraffitiTitle.COLOR_BOTTOM, at)
+	if word != title:
+		draw_set_transform_matrix(at)
+		_slash(Vector2(-wide * 0.5, 0.0), px)
+
+
+## The "/" of a path as one long leaning stroke: as a letter of the graffiti face it reads as an i.
+func _slash(at: Vector2, px: float) -> void:
+	var foot := at + Vector2(0.0, px * LOOK.slash.y * 0.5)
+	var head := at + Vector2(px * LOOK.slash.x, -px * LOOK.slash.y * 0.5)
+	var thick := px * LOOK.slash.z
+	for layer: Array in [[GraffitiTitle.OUTLINE_DARK, 2.0 * px * (GraffitiTitle.WHITE_K + GraffitiTitle.DARK_K)], [GraffitiTitle.OUTLINE_WHITE, 2.0 * px * GraffitiTitle.WHITE_K], [GraffitiTitle.COLOR_BOTTOM, 0.0]]:
+		draw_line(foot, head, layer[0], thick + float(layer[1]), true)
+		for end: Vector2 in [foot, head]:
+			draw_circle(end, (thick + float(layer[1])) * 0.5, layer[0], true, -1.0, true)
