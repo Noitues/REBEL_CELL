@@ -8,7 +8,7 @@ display_name = "TRACED"
 holder = "runner"
 side = "debuff"
 icon = "TRC"
-text = "The next health you lose is doubled, then this clears."
+text = "The next Integrity you lose is doubled, then this clears."
 ops = {
 "base": [{
 "if": {

@@ -5,7 +5,6 @@ extends GutTest
 ## settings.json; text scale reaches 2.0 (Q5); colour-blind correction layer per mode and
 ## none when off; high contrast reaches 7:1; reduce motion (separate from reduce effects)
 ## and its consumers; resolve speed scales (instant = 0) and fast-forward is never a skip;
-## pad glyph detection; the Steam Deck first-run default through an injected device probe;
 ## the Options rows.
 
 var _saved: Dictionary
@@ -34,6 +33,17 @@ func _frames(n: int = 3) -> void:
 
 
 # --- Defaults and old files ------------------------------------------------------------
+
+## Language and gamepad went on 2026-12-31: a file that still holds them loads, and they are not written again.
+func test_an_old_file_with_a_language_and_a_pad_loads() -> void:
+	var s := _fresh()
+	var old: Dictionary = s.to_dict()
+	old.merge({"language": "de", "pad_glyph_set": "xbox", "steam_deck_seen": true, "music_volume": 0.25}, true)
+	s.from_dict(old)
+	assert_eq(s.music_volume, 0.25, "what stands beside them is read")
+	assert_false(s.to_dict().has("language"))
+	assert_false(s.to_dict().has("pad_glyph_set"))
+
 
 func test_new_settings_have_their_defaults() -> void:
 	var s := _fresh()
