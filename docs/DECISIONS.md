@@ -11068,3 +11068,17 @@ Ruled by the orchestrator, 2026-12-31:
 - What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
 
 - Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
+
+## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
+
+- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
+- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
+- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
+
+## The raid that comes next: aim, streets and orders (port R4, only what a raid needs, 2026-12-31)
+
+- `RaidBStand` is what a raid must know of the campaign, `RaidBNext` makes the `RaidBOrder` of it (`aim`, `orders`, `ahead` of `joined.js`), `RaidBScout` finds it in a worker when a raid is announced and keeps it. Which kind of raid comes and whether it is HARD stays with the campaign's own round.
+- The found streets are not saved: the same campaign gives the same raid, so after loading the campaign asks again.
+- Held against the browser (`tools/raid_b/next_fixture.js`, `tools/raid_b/compare_next.gd`): 40 campaigns, 3,863 questions, 0 differ.
+- Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.

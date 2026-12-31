@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RaidBData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_data.gd" id="1"]
+[ext_resource type="Resource" path="res://content/raid_b/class_sapper.tres" id="2"]
+[ext_resource type="Resource" path="res://content/raid_b/class_gunner.tres" id="3"]
+[ext_resource type="Resource" path="res://content/raid_b/class_hacker.tres" id="4"]
+[ext_resource type="Resource" path="res://content/raid_b/class_fixer.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+classes = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]
+site_names = Dictionary[String, String]({"FREIGHT": "FREIGHT YARD", "HARBOR": "HARBOR", "MARKET": "MARKET", "POWER": "POWER STATION", "GARAGE": "GARAGE", "RADIO": "RADIO MAST"})
+site_words = Dictionary[String, PackedStringArray]({"FREIGHT": PackedStringArray("RUST", "IRON", "CRANE", "GRAVEL", "SMOKE", "COPPER", "AXLE", "SLATE"), "HARBOR": PackedStringArray("GULL", "ANCHOR", "FOG", "SHELL", "HERON", "TAR", "PEARL", "STORM"), "MARKET": PackedStringArray("LANTERN", "PEPPER", "SILK", "PLUM", "TIN", "GINGER", "SPARROW", "MIDNIGHT"), "POWER": PackedStringArray("EMBER", "DYNAMO", "COIL", "BOLT", "COMET", "TURBINE", "FURNACE", "ARC"), "GARAGE": PackedStringArray("DUNE", "PISTON", "CHROME", "DIESEL", "CLUTCH", "RUBBER", "GREASE", "MAPLE"), "RADIO": PackedStringArray("OWL", "NORTH", "RAVEN", "CLOUD", "FALCON", "HILLTOP", "MOON", "STAR")})
+cards = PackedStringArray("SPIKE", "GHOST", "OVERCLOCK", "REWIRE", "KILL")
+evidence = PackedInt32Array(29, 44, 60, 85)
+hard_evidence = PackedInt32Array(0, 4, 6, 0)
+per_block = 2
+last_evidence = 172
+bands = PackedFloat64Array(0.66, 0.75, 0.83, 0.92)
+band_cost = PackedInt32Array(100, 75, 50, 25, 10, 0)
+full = PackedInt32Array(10, 30, 60, 100)
+clean_back = 5
+stay = 0.1
+troopers = PackedInt32Array(3, 4, 4, 4)
+late = PackedInt32Array(1, 2)
+extra = PackedInt32Array(0, 3, 3, 3)
+hard_extra = PackedInt32Array(0, 2, 2, 1)
+wave_troopers = PackedInt32Array(0, 2, 3, 2)
+wave_specials = PackedInt32Array(0, 2, 2, 2)
+last_troopers = 5
+last_late = Array[Vector2i]([Vector2i(2, 3), Vector2i(2, 3)])
+last_extra = 4
+gaps = PackedInt32Array(0, 1, 2)
+clock = PackedInt32Array(10, 10)
+last_clock = PackedInt32Array(7, 7)
+command = 3
+smash = 2
+parked = 2
+steel = 6
+rubble = 3
+gridlock = 2
+cut = 3
+more_traps = PackedInt32Array(0, 0, 1, 2)
+roadblocks = 2
+roadblocks_held = 3
+holder_blocks = 1
+site_most = 2
+garage = 1
+radio = 2
+market = 1
+freight = 1
+boat = 2
+gate_opens = 1
+gate_shuts = 1
