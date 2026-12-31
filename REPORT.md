@@ -1,7 +1,41 @@
 # Reports of group "end", newest first
 
-## 2026-12-31, WIP, waits only for the wide test run: `7a39c9ca1` on claude/helper-end (the end of a campaign in the played game)
-**Every end of a campaign runs in the joined game but one:** our HQ falling in a raid waits for the raid board (cityraid's slice 4) and goes straight to its file until then.
+## 2026-12-31, FINISHED: `32a5f5948` on claude/helper-end (the crash in city_parcels; our HQ falls in a raid; hub batch 26 merged in)
+Your orders of 07:11 and 08:05 reached me only at 09:00, after slice 5 was done. Join this hash; it contains `7a39c9ca1` and your `814cab38e`.
+
+### 1. The crash in city_parcels
+**Nothing of ours is shared. It is a fault in Godot 4.7.2, and its current master still has it.** A line that compares or calculates with a value of unknown type fills a small cache the first time it runs. Godot marks that cache as filled before the function pointer is in it. A second thread on the same line at that moment calls an empty pointer: signal 11. Line 421, `if hit == null`, is such a line. So is every `object == null`.
+
+| | before | after |
+|---|---|---|
+| Small stand-in: 400 such lines, 4 threads at once | 6 of 6 processes crash | 0 of 6 with a type test in place of `== null` |
+| The real plots code, a fresh copy every time | 0 crashes in 18,000 tries on 16 blocks and 900 on the whole city | 0 in as many |
+
+**I could not make the real code crash,** so there is no rate for it, only "rarer than about 1 in 6,000 first runs here". That line 421 was this fault is my reading of the backtrace and the engine's source; the stand-in proves the fault, not your one crash.
+
+**Mended:** `FirstRun` lets the first item of each kind of threaded work run alone; the others wait for it once, later ones run freely. `CityParallel.map` and the four groups of worker tasks go through it (city records, chunks, bake slices, the fight's backdrop). Line 421 asks `is Vector2` now. **No plot changed:** same digest before and after on seed 1, and the city's own tests pass. Cost: about 0.3 s, once, at the first city of a session.
+
+**What it leaves open:** a line the first item does not reach, and single worker tasks beside the main thread (the raid's scout, for one). In threaded code: known types, no `== null` on a Variant. It is in DECISIONS. Somebody should report it to Godot; I have not.
+
+### 2. Our HQ falls in a raid
+Film `films/joined_fell.mp4`, picture `films/joined_fell.jpg`: the black house on the raid's board, up over the city, our last light out, the file ("home server BREACHED"), the title. No cut.
+- It hangs in `BCampaignEnd`, so photos, file and way home are the same as at the other ends. `CityRound` got `rise_from_hq` for it; `close_file` uses it too.
+- If the last of us is lost in a raid that our HQ survives, "nobody left" plays from the map (test only, no film).
+- **For runend:** the file still says "raids 0" there; it reads `gs.c.raids`, which you said you fill.
+
+### 3. Merging batch 26
+- runend's `55f51f207` had switched off the run's end at their HQ, because it had no street. It has the Core now (`EndCrown`), so I took that switch out again.
+- Two tests of doors were behind the hub. I put in doors' own lines from their newer tip.
+
+### Tests
+- **Wide selection on `7a39c9ca1`, one process each: 186 scripts, 182 pass.** The four: `test_no_bare_id_sort` (mine, a list of Heat numbers, now on its list), `test_stfx2_every_sticker` and `test_tools1_bot` (doors; pass now), `test_ws1_weapon_cards` (another test's save left in the shared user folder; passes alone).
+- **On the merged tree: 26 scripts round what I touched, all pass.** The wide selection was not run again after the merge.
+- **Films after the merge:** won and nobody left looked through again, both right. `fell` was filmed just before it.
+
+`docs/CURRENT.md`: four rows changed (how a run ends, raids at their HQ, the end of a campaign, our HQ falls) and the raid's row loses its "straight to the file". The two questions in the report below still stand.
+
+## 2026-12-31, FINISHED, contained in `32a5f5948` above: `7a39c9ca1` on claude/helper-end (the end of a campaign in the played game)
+**Every end of a campaign runs in the joined game but one:** our HQ falling in a raid (done since, see above).
 
 Picture: `films/joined.jpg` (row 1 won, row 2 nobody left, row 3 we stop). All films are the joined game, played by the pilot.
 
