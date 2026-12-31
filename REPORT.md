@@ -1,5 +1,14 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: the street: `df6490e08` (take this one, it holds all below)
+
+`films/street_and_overview.jpg`. 84 related scripts green, no full run.
+
+- **People in the street, against the designer's rule (A-213).** Dark figures stood before the shops, and "somebody" stood in some lit windows. Both are gone from the World's street. City and rooms: this is in `world_street_builder.gd`, `world_window.gdshader`; `person_high` left the look resource.
+- Windows: more are lit, mostly amber, now and then cyan, orange or pink. The grey-white rooms are gone. FIGHT is still the loudest thing in the picture.
+
+My numbers now: street 6.5 -> 7, overview 7, shop 7, stash 7, won 7.5, reward 7.5, way out 7.5. None is at 8 by my count. A blind round on these pages would now say more than my own eye; the lab makes all of them with `--rooms=8 --turns=1 --short --want=new`.
+
 ## 2026-12-31, later still: the overview: `1b83a0e74`
 
 `films/overview_after.jpg` (it replaces the overview in the before/after sheet). It looks down on the street more steeply (14 degrees instead of 4): the city goes up to the bar, roofs stand in front, the empty road and sky are gone. My number: 6 -> 7. About 80 related scripts green, no full run.
