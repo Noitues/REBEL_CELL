@@ -1,7 +1,7 @@
 extends Control
 ## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
 ## fight won at once; then the run is won by the rules' own end of a street.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds]
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out]
 
 const SEED := 2
 const LOOK := 1.2
@@ -26,6 +26,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.is_valid_int():
 			rounds = int(a)
+	if "hq" in OS.get_cmdline_user_args():
+		await _their_hq()
+		rounds = 0
 	for i in rounds:
 		await _round(i % 2 == 0)
 	await _wait(LOOK * 2.0)
@@ -68,6 +71,26 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+func _their_hq() -> void:
+	var g := game.gs
+	for s in g.c.sites:
+		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
+			g.claim_site(s, StreetState.new())
+	g.c.stn_at[g.c.crew[0].id] = "A3"
+	g.c.screen = BCampaignState.SCREEN_MAP
+	game.refresh()
+	await _wait(LOOK * 2.0)
+	var view := _page().round.view
+	view.pick_site(CityViewModel.THEIRS)
+	await _wait(LOOK * 1.5)
+	view.send_person(0)
+	await _wait(LOOK * 1.5)
+	view.go()
+	await _until(func() -> bool: return _page() == null)
+	await _wait(LOOK * 1.5)
+	await _room()
 
 
 ## The first room, its fight won at once: the camera ends where a run really ends, in a room.

@@ -31,6 +31,8 @@ var round: CityRound
 var facts: CityCampaign
 var _away := false
 var _telling := false
+## The way to their HQ (storyboard H1) while it runs.
+var _approach: HqApproach
 ## What MOVE IN changes, while it is pointed at.
 var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
@@ -153,6 +155,7 @@ func _open() -> void:
 	var world := World.of_session()
 	var stands := world.shown()
 	round.view.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], facts.model if turn == null else turn.before)
+	world.core.set_alarm([])  # a run at their HQ left it red
 	if turn == null:
 		_deal()
 		return
@@ -179,7 +182,7 @@ func _go(site: int, person: int) -> bool:
 	if not facts.runs.has(site):
 		return false
 	var run := CityAnswer.leaving(gs, _places(), _way, facts.runs[site], facts.people[person])
-	_away = site != CityViewModel.THEIRS  # their HQ has no street yet: the port's own page comes at once
+	_away = true
 	_run = run
 	intent.emit(facts.run_move(site, person))
 	if gs.c.street == null:
@@ -187,7 +190,28 @@ func _go(site: int, person: int) -> bool:
 		_run = null
 	if _away:
 		_deal()
+	if _away and site == CityViewModel.THEIRS:
+		_to_their_hq(facts.people[person])
+		return false  # its camera is led by the approach
 	return _away
+
+
+## At THE GENOME CORE instead of down into a street: up its lengths, to the gate, and on to the first rooms of the run (H1).
+func _to_their_hq(op: int) -> void:
+	var stand := _stand()
+	if stand == null:
+		_arrived(CityViewModel.THEIRS, 0)
+		return
+	var world := round.view.world()
+	round.view.hold(true)
+	create_tween().tween_property(round.view, ^"modulate:a", 0.0, round.view.look.shift_seconds)  # all at once: the camera may have to wait for the street
+	_approach = HqApproach.new()
+	add_child(_approach)
+	_approach.setup(world, facts.their_hq(op))
+	_approach.rested.connect(func(_skipped: bool) -> void:
+		_approach.rested.connect(func(_again: bool) -> void: _arrived(CityViewModel.THEIRS, 0), CONNECT_ONE_SHOT)
+		_approach.go_in(stand), CONNECT_ONE_SHOT)
+	_approach.play()
 
 
 func _street_of(site: int) -> Dictionary:

@@ -68,6 +68,22 @@ func run_move(place: int, person: int) -> String:
 	return "site:%s@%d" % [runs.get(place, ""), people[person]]
 
 
+## What the way to their HQ tells of this campaign when the operative `op` goes there. Who won which site and who fell there is not known here: those
+## photos stay away.
+func their_hq(op: int) -> HqFacts:
+	var out := HqFacts.new()
+	out.corp_name = _rules.c.corp
+	out.boss = BOSS.to_upper()
+	for a in CityAnswer.abilities():
+		out.powers.append({"name": a["name"], "out": String(_rules.c.site(a["site"]).get("state", "")) == "claimed",
+			"place": model.sites[place_of(a["site"]).x]["name"]})
+	out.ours.assign(model.ours)
+	out.tries = int(_rules.c.boss_retry.get("n", 0))
+	var o := _rules.c.op(op)
+	out.who = {"name": o.cs, "class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "id": StringName(o.cs)}
+	return out
+
+
 ## Why `person` cannot go to `place` now, as the rules answer a move ({}: they can).
 func why_not(place: int, person: int) -> Dictionary:
 	return _rules.site_why(runs.get(place, ""), people[person])
