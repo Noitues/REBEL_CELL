@@ -1,5 +1,23 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 2: aim, orders and ahead for the new raid. On `claude/helper-runend` 74214ff60
+
+**What is there.** `RaidBNext` says which site they want, draws the streets and fills raidend's `RaidBOrder`; it also answers for the raid a netrun would draw. `RaidBScout` finds an announced raid in a worker and keeps it. The streets are not saved: after loading, the campaign asks again and gets the same ones. Nothing in the game calls it yet; that is for the campaign's own round.
+
+**Against the browser:** 40 campaigns, 3,863 questions, 0 differ.
+
+**This hash contains raidend's 5e7411334** (raid port, slice 1), because the orders are theirs. If you want the join without it, take bcaaede49. raidend has the interface from me.
+
+**Not in it yet:** pieces that still stand from earlier raids, talents, and the upgrade that shows a later group early. `RaidBOrder` has no fields for them; I add them when raidend's slices do.
+
+**Checks**
+- Precommit against bcaaede49, run on 38e4738f6: parse, smoke, validate, rules 0; 1,785 tests, 0 failing, 37 pending. **It still ended red**: one shard left one object behind at exit.
+- That leak comes and goes: the same 53 scripts leaked in 2 of 3 runs here, in none of one run each on the hub and on bcaaede49, so I cannot say from which version it is. By its number the object was made around the lock test of `test_room_lock.gd` (the street of a run), which uses no raid code. Not mended.
+- After that run only the recorded file was renamed; `test_raid_b_next` passes on it (5 tests).
+- `parse_check.gd` on the whole tree: the same two lab scripts as before.
+
+**Next:** I wait for your review. Without other orders I go on with the missing fields once raidend has them.
+
 ## 2026-12-31, 1: both ends of a run go on to the city. Ready: `claude/helper-runend` bcaaede49
 
 **The join.** After TO THE CITY the camera climbs from the street to the city, and the city tells what the run changed. Won (TAKEN) and lost (DOWN) are filmed in the real game: last fight, loot, end, climb, news. No cut in either. `claude/helper-city` cf7afb49 is merged; most of the join was already in it. The switch is still `on` in `city_view_look.tres`.
@@ -28,5 +46,3 @@
 **Seen, not changed:** a place that was just TAKEN turns lime and is offered again in yellow as soon as the news is over, under the same name (RAVEN MAST in `game_end_won`). That is `CityCampaign`'s rule: today's campaign has several sites at one place. To a player it looks as if the win was taken back.
 
 **Question:** should such a place stay lime, with the next site shown some other way, until the new campaign rules are in? I go on without the answer.
-
-**Next, nearly done:** aim, orders and ahead for raidend, with the worker that finds an announced raid. 3,863 questions against the browser, 0 differ. Its precommit is running.
