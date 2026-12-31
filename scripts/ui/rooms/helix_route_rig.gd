@@ -48,7 +48,7 @@ func _raise() -> void:
 	_close_crown()
 	for id: String in room_ids():
 		var r: Dictionary = data.rooms()[id]
-		if int(r["layer"]) == climb().rungs + 2:
+		if climb().is_crown(id):
 			continue
 		var look: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]
 		var half: Vector2 = r["half"]
@@ -70,9 +70,9 @@ func behind_bridge(p: Vector3) -> bool:
 	var metre := world.look.metre
 	var core := climb().core
 	var tall := float(HelixRouteData.helix()["bridge_high"]) * metre
-	for r in range(2, climb().rungs + 1):
-		var a := core.strand(climb().floor_of(r), 0) * metre
-		var b := core.strand(climb().floor_of(r), 1) * metre
+	for floor in climb().bridges():
+		var a := core.strand(floor, 0) * metre
+		var b := core.strand(floor, 1) * metre
 		var along := (b - a).normalized()
 		var hit: Variant = Plane(along.cross(Vector3.UP), a).intersects_segment(eye, p)
 		if hit == null or (hit as Vector3).distance_to(p) < metre:
@@ -183,9 +183,16 @@ func _show_room(id: String) -> void:
 		return
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	halls[id].set_light(lit, _drain if id == _hall_id else 0.0)
-	halls[id].set_shine(1.0 if id == _hall_id else float(HelixRouteData.helix()["offered" if id in _offered else "shine"]))
+	halls[id].set_shine(1.0 if id == _hall_id else _shine_of(id))
 	halls[id].set_walked(room_walked_of(id))
 	halls[id].set_door(room_door_of(id))
+
+
+## How much brighter than in a street a room is from out here; one with a lit view behind it (the shop's) has light enough of its own.
+func _shine_of(id: String) -> float:
+	var on := HelixRouteData.helix()
+	var k := float(on["offered"] if id in _offered else on["shine"])
+	return k * float(on["view"]) if halls[id].alley != null else k
 
 
 func set_room_bare(id: String, bare: bool) -> void:

@@ -212,3 +212,28 @@ func test_a_line_stops_where_a_bridge_hides_it() -> void:
 	var eye := World.of_session().camera.transform().origin
 	assert_true(rig.behind_bridge(eye.lerp(mid, 1.3)), "behind it")
 	assert_false(rig.behind_bridge(eye.lerp(mid, 0.8)), "before it")
+
+
+func test_four_rooms_of_a_step_are_two_windows_on_each_strand_with_a_bridge_to_the_next_step() -> void:
+	assert_eq([0, 1, 2, 3].map(func(i: int) -> Vector2i: return HelixRouteData.place_in_step(i, 4)), [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(0, 1)])
+	assert_eq([0, 1].map(func(i: int) -> Vector2i: return HelixRouteData.place_in_step(i, 2)), [Vector2i(1, 0), Vector2i(0, 0)])
+	var counts := [3, 4, 4, 3, 4, 2, 4, 3, 4, 1]
+	var nodes: Array = []
+	var edges: Array = []
+	for l in counts.size():
+		for i: int in counts[l]:
+			nodes.append({"id": "%d_%d" % [l + 1, i], "layer": l + 1, "index": i, "type": "router", "elite": false})
+			for j: int in counts[l + 1] if l + 1 < counts.size() else 0:
+				edges.append({"a": "%d_%d" % [l + 1, i], "b": "%d_%d" % [l + 2, j]})
+	var climb := HelixRouteData.of_ladder(World.of_session(), {"nodes": nodes, "edges": edges, "layers": 10}, "solace")
+	assert_eq(climb.error, "")
+	assert_true(climb.paired)
+	assert_false(climb.is_gate("1_0"), "its first rooms are windows")
+	assert_true(climb.is_crown("10_0"))
+	var spots := {}
+	for id: String in climb.rooms():
+		spots[(climb.rooms()[id]["window"] as Transform3D).origin.snappedf(0.1)] = true
+		if not climb.is_crown(id):
+			assert_false(int(climb.rooms()[id]["floor"]) in climb.bridges(), "%s is on no bridge's floor" % id)
+	assert_eq(spots.size(), nodes.size(), "no two rooms share a window")
+	assert_eq(range(1, 10).map(climb.floor_of), [1, 4, 7, 10, 13, 16, 19, 22, 25])

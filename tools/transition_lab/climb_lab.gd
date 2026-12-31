@@ -2,6 +2,7 @@ extends "res://tools/transition_lab/rooms_lab.gd"
 ## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real netrun scene. User args: --at=<layer,...>: a picture of the choice at each of these
 ## layers of the climb (0 = before the gate, 1 = the gate); --ov=1: then the overview from the last of them; --hover=1: with the first choice pointed at, too; --stills=<s,...>:
 ## the way into the first choice of the last layer at these seconds, --back=<s,...>: and out of it. --out=<dir>.
+## --rows=<n,n,...>: the run has the shape of a street with so many rooms in each step and one last room (the port's HQ run: up to four rooms).
 ## --gap=<layers>: THE BLOOM so far behind us; --out=1 too: the boss has powers (`_boss`). Dev tool.
 
 
@@ -12,6 +13,8 @@ func _play() -> void:
 	_net.new_campaign(int(_args.get("seed", "3")))
 	var c := RunManager.campaign
 	RunManager.netrun = NetrunSession.start_hq_ladder(RunManager.resolver, c, c.roster[0].id, &"t1_a", 4, 5, RunManager.corporation)
+	if _args.has("rows"):
+		_street_run(String(_args["rows"]))
 	if _args.has("film"):
 		await _film()
 		return
@@ -139,6 +142,40 @@ func _picture(as_name: String) -> void:
 	var dir := String(_args.get("out", "user://climb"))
 	DirAccess.make_dir_recursive_absolute(dir)
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, as_name])
+
+
+## Its map becomes a street's: `counts` rooms in each step, each with ways to the nearest ones of the next, and the boss at the end.
+func _street_run(counts: String) -> void:
+	var map := RunManager.netrun.run.map
+	var kinds := [RC.InfilNodeType.ROUTER, RC.InfilNodeType.TERMINAL, RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]
+	var crown: Dictionary = (map.layers[-1][0] as Dictionary).duplicate(true)
+	var like: Dictionary = map.layers[1][0]
+	var rows: Array = Array(counts.split(",")).map(func(c: String) -> int: return int(c))
+	var out: Array = []
+	for l in rows.size():
+		var row: Array = []
+		for i: int in rows[l]:
+			var n := like.duplicate(true)
+			n["id"] = MapGraph.make_id(l + 1, i)
+			n["layer"] = l + 1
+			n["index"] = i
+			n["type"] = kinds[(l + i) % kinds.size()]
+			var next: Array[StringName] = []
+			if l + 1 < rows.size():
+				var at: float = float(i) / maxi(1, rows[l] - 1) * (rows[l + 1] - 1)
+				for j: int in rows[l + 1]:
+					if absf(j - at) < 1.0 or l == 0 and absf(j - at) < 1.6:
+						next.append(MapGraph.make_id(l + 2, j))
+			else:
+				next.append(crown["id"])
+			n["next"] = next
+			row.append(n)
+		out.append(row)
+	crown["layer"] = rows.size() + 1
+	crown["id"] = MapGraph.make_id(rows.size() + 1, 0)
+	for n: Dictionary in out[-1]:
+		n["next"] = [crown["id"]] as Array[StringName]
+	map.layers = out + [[crown]]
 
 
 ## The run stands on `layer`: up strand A, but over a bridge in between.
