@@ -107,3 +107,19 @@ func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
 	for cls: BClassData in TakeoverContent.shared().classes.values():
 		for trap in rules.class_of(cls.proto_id).brings:
 			assert_string_contains(cls.raid_role_text, String(rules.trap_titles[trap]).trim_suffix("S"))
+
+
+func test_somebody_new_shows_both_jobs_and_which_one_nobody_does() -> void:
+	for out: bool in [false, true]:
+		var gs := _crewed(out)
+		for cls: String in [gs.c.crew[0].cls, "SAPPER"]:  # one like ours, one of a kind we do not have
+			gs.c.nr = [{"kind": "op", "id": cls, "price": 12, "roll": gs.roll_set(PackedStringArray([cls]))[0]}]
+			var page: BNetrunRewardView = add_child_autofree(BNetrunRewardView.new())
+			page.refresh(gs)
+			assert_eq(page.find_children("Job_*", "", true, false).size(), 2 if out else 0)
+			var raid := page.find_child("Job_RAID", true, false) as JobPrint
+			if out:
+				assert_eq(raid.nobody_of(gs), cls == "SAPPER", "%s in a raid" % cls)
+			if cls == "SAPPER":
+				assert_eq(page.find_child("Lack", true, false) != null, out, "the note is there where it is so")
+	BView.free_buried()

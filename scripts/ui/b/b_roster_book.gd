@@ -306,6 +306,8 @@ func _deeds(people: int, per_page: int) -> void:
 	for part: Array in [["NETRUNS WON", gs.c.doc_runs], ["RAIDS HELD OFF", gs.c.doc_held], ["HACKS BROUGHT HOME", gs.c.hacks.size()]]:
 		if y + TALLY_H > foot:
 			return
+		if int(part[1]) == 0:  # it comes with its first stroke
+			continue
 		var t := TallyRow.new(part[0], part[1], Vector2(page.size.x - PAGE_PAD.x - x, TALLY_H), TALLY_FROM, TALLY_PX)
 		t.name = "Tally_" + String(part[0]).get_slice(" ", 0)
 		t.position = Vector2(x, y)
@@ -425,7 +427,12 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	var x: float = ph.position.x + photo_w + 12.0 if beside else 8.0
 	var y: float = ph.position.y + (MATE_NOTES if beside else ph.size.y + 8.0)
 	var notes: float = ALONE_NOTES - 6.0 if alone else room.x - x - 4.0
-	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
+	var said: Array[String] = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv])]
+	if is_out(o):
+		said.append("OUT")
+	elif gs.c.station_of(o.id) != BCampaignState.HQ:  # at home is as it should be: nothing to say
+		said.append(where_words(o))
+	for ln in said:
 		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, notes)
 		l.position = Vector2(x, y)
 		cell.add_child(l)
@@ -445,7 +452,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	cell.add_child(hit)
 	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
 	var benched: bool = gs.is_benched(o.id)
-	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), MATE_PX, notes)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else "ON THE BENCH" if benched else "", MATE_PX, notes)
 	tag.name = "Tag_%d" % o.id
 	tag.position = Vector2(x, y)
 	cell.add_child(tag)

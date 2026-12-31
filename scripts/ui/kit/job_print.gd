@@ -67,6 +67,14 @@ func word() -> String:
 	return (load(RaidBData.CONFIG_PATH) as RaidBData).trap_titles.get(what, "TRAP AGAIN")
 
 
+## True where nobody in the crew of `gs` does this job yet.
+func nobody_of(gs: BCampaignSession) -> bool:
+	for o: BOperativeState in gs.c.crew:
+		if (fight_of(gs, o) if job == FIGHT else raid_of(o.cls)) == what:
+			return false
+	return true
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(2, 4), size), Palette.SHADOW)
 	draw_rect(Rect2(Vector2.ZERO, size), look.paper)
