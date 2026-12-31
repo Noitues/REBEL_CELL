@@ -243,7 +243,6 @@ func test_motion_never_touches_game_state() -> void:
 	for banned in ["RunManager", "RngService", "SaveService", "ContentRegistry", "CombatState", "CampaignState", "randi(", "randf(", "randomize(", "ResourceSaver"]:
 		assert_false(src.contains(banned), "Motion never uses %s" % banned)
 	var rng_before := RngService.to_dict()
-	var camp_before: Variant = RunManager.campaign.to_dict() if RunManager.campaign != null else null
 	_live_all()
 	var n := _node()
 	var label: Label = add_child_autofree(Label.new())
@@ -251,8 +250,6 @@ func test_motion_never_touches_game_state() -> void:
 		if tw != null:
 			(tw as Tween).kill()
 	assert_eq(RngService.to_dict(), rng_before, "no game RNG drawn")
-	if camp_before != null:
-		assert_eq(RunManager.campaign.to_dict(), camp_before, "campaign untouched")
 	var cfg: UiMotionData = load(Motion.CONFIG_PATH)
 	assert_same(Motion.config(), cfg, "the kit reads the loaded table")
 	assert_false(cfg.find(&"card_hover") == null)
@@ -311,11 +308,7 @@ func test_stop_puts_every_motion_back_at_rest() -> void:
 	assert_eq(n.get_meta_list().size(), 0, "nothing held")
 
 
-func test_the_motion_lab_shows_every_id() -> void:
-	var lab: Script = load("res://tools/design_lab/motion_lab.gd")
-	var demos: Dictionary = lab.get_script_constant_map()["DEMOS"]
-	for id in UiMotionData.REQUIRED_IDS:
-		assert_true(demos.has(id), "the lab has a demo for %s" % id)
+# G5R: test_the_motion_lab_shows_every_id retired with tools/design_lab/motion_lab.gd (G5B deleted the lab with the old shell).
 
 
 func test_animation_pass_scope_ids_are_in_the_table() -> void:

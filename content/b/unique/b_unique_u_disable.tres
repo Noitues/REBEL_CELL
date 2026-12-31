@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD AIR"
+build = "DISABLE"
+class_id = "HACKER"
+cost_kind = "implant"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "your first implant is switched off in every fight"
+effect_text = "2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count)."
+ops = {
+"power": [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 6,
+"then": [{
+"n": {
+"lv": "uDisDmg"
+},
+"no_jam": true,
+"op": "hit",
+"sel": "corp_switched_off",
+"src": "plain"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). COST: your first implant is switched off in every fight."
+text_up1 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "DAMAGE"
+}
+id = &"b_unique_u_disable"
+proto_id = "U_DISABLE"

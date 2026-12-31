@@ -1,0 +1,89 @@
+class_name FwGuideModel
+extends RefCounted
+## FWB36 (engine v25): what the guided first fight shows. Pure reads of the fight and the guide data: the lines of the moment (one at a time on
+## the sticker) and the frame point the grease-pen arrow points at. No state, no nodes (Call Down: the screen hands the result to FwGuideOverlay).
+
+## The 1920x1080 frame points the fixed targets sit at (the kit's layout: FwFightView's constants).
+const SEND_AT := Vector2(1643, 960)
+const LEGEND_AT := Vector2(1530, 118)
+const NEEDLE_R_PAD: float = 4.0
+const WEDGE_DEG: float = 30.0
+const TOP_DEG: float = -90.0
+
+
+## The lines of this moment, in reading order: [{at, line}]. A forced step: its `pre` lines one by one, then its own line (the last, the one
+## the player acts on). No forced step: the `after` lines of this turn, then the lines that hold until the end. Nothing once the fight is over.
+static func lines(s: FwState, c: FwContent) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not s.guide or c.guide == null or s.outcome != "":
+		return out
+	var st: Dictionary = FwGuide.step(s, c)
+	if not st.is_empty():
+		for p in st["pre"]:
+			out.append({"at": String(p["at"]), "line": String(p["line"])})
+		out.append({"at": String(st["at"]), "line": String(st["line"])})
+		return out
+	for a in c.guide.after:
+		if a.has("t") and int(a["t"]) == s.turn:
+			out.append({"at": String(a["at"]), "line": String(a["line"])})
+	for a in c.guide.after:
+		if not a.has("t"):
+			out.append({"at": String(a["at"]), "line": String(a["line"])})
+	return out
+
+
+## A key that changes when the lines change (the overlay starts reading from the first line again).
+static func key(s: FwState, c: FwContent) -> String:
+	return "%d:%d:%s" % [s.gi, s.turn, "x" if s.outcome != "" else ""]
+
+
+## The frame point of the arrow's tip for target `at`. `picked` = the picked hand index (-1 none); `centre`, `r0`, `r1` = the wheel's geometry.
+## A "card" step points at the card until it is picked, then at the wedge it goes on.
+static func anchor(at: String, s: FwState, c: FwContent, picked: int, centre: Vector2, r0: float, r1: float) -> Vector2:
+	var mid_r: float = (r0 + r1) * 0.5
+	match at:
+		"card":
+			var st: Dictionary = FwGuide.step(s, c)
+			if not st.is_empty() and String(st["do"]) == FwGuideData.STEP_PLAY:
+				if picked >= 0 and picked < s.hand.size() and s.hand[picked] == String(st["k"]):
+					return wedge_point(s.pos(int(st["i"]), c.cfg), centre, mid_r)
+				var h: int = s.hand.find(String(st["k"]))
+				if h >= 0:
+					return card_point(h)
+			return card_point(0)
+		"send":
+			return SEND_AT
+		"forecast":
+			return LEGEND_AT
+		"needle":
+			return Vector2(centre.x, centre.y - r1 - NEEDLE_R_PAD)
+		"taken":
+			return _wedge_where(s, c, centre, mid_r, func(i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and _was_corp(s, c, i))
+		"corp":
+			return _wedge_where(s, c, centre, mid_r, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_CORP and w.t == "ATTACK")
+		"defend":
+			return _wedge_where(s, c, centre, mid_r, func(_i: int, w: FwWedge) -> bool: return w.o == FwFight.OWNER_PLAYER and w.t == "DEFEND")
+	return centre   # "wheel" and anything else: the hub
+
+
+## The centre of hand card `h` (the hand row's layout: HAND_AT, 136 px cards, 12 px gaps).
+static func card_point(h: int) -> Vector2:
+	return FwFightView.HAND_AT + Vector2(h * (FwHandCard.CARD_PX + FwFightView.HAND_GAP) + FwHandCard.CARD_PX * 0.5, FwHandCard.CARD_PX * 0.5)
+
+
+## The point at radius `r` on the wedge at wheel position `pos` (0 = the top needle, clockwise).
+static func wedge_point(pos: int, centre: Vector2, r: float) -> Vector2:
+	var a: float = deg_to_rad(TOP_DEG + pos * WEDGE_DEG)
+	return centre + Vector2(cos(a), sin(a)) * r
+
+
+## Was slot `i` a corp wedge when the fight began (the enemy's layout)?
+static func _was_corp(s: FwState, c: FwContent, i: int) -> bool:
+	return (c.enemies[s.enemy_id] as FwEnemyData).layout_owner[i] == FwFight.OWNER_CORP
+
+
+static func _wedge_where(s: FwState, c: FwContent, centre: Vector2, r: float, pred: Callable) -> Vector2:
+	for i in range(s.wedges.size()):
+		if pred.call(i, s.wedges[i]):
+			return wedge_point(s.pos(i, c.cfg), centre, r)
+	return centre

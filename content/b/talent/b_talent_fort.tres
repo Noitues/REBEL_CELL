@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FORTIFIER"
+text = "Barricades on nodes within 1 of its spot +3 hp."
+class_id = ""
+ops = {
+"base": [{
+"field": "wall_hp",
+"mode": "add",
+"n": 3,
+"op": "r_aura",
+"radius": 1,
+"to": "walls"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "NEUTRAL"
+grower_tier = "MAJOR"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_fort"
+proto_id = "FORT"

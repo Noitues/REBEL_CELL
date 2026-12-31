@@ -1,5 +1,10 @@
 # REBEL_CELL — Gap Analysis and Horizontal Slice Plan
 
+> **ARCHIVED (G5c, 2026-11-21).** This horizontal plan (more corporations, classes and bosses on the v0.9 wheel) was set aside
+> by the game-v2 and Campaign B rulings (one corporation at a time, Solace first). The live plan is the Campaign B port block of
+> `docs/MILESTONES.md`; the open gaps are `docs/design/campaign_b/PORT_SPEC.md` section 10 and DECISIONS "Open questions for
+> the designer". Kept as the record.
+
 Target set by the designer: **a complete game — all bosses, operatives, story, dialog,
 menus — that an average player spends about 100 hours on to reach full content.**
 

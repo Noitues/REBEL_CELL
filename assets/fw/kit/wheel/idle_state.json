@@ -1,0 +1,9304 @@
+{
+ "anim_time_s": 0,
+ "turn": 2,
+ "rot": 1,
+ "board_source": "turn board",
+ "ours_owned": 6,
+ "corp_owned": 6,
+ "wedges": [
+  {
+   "index": 0,
+   "angle_deg": -60,
+   "slot": 1,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "ATTACK",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP",
+    "OVERCLOCK",
+    "DELAY"
+   ],
+   "jammed": false,
+   "acts": 2,
+   "value": 2,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 1,
+   "angle_deg": -30,
+   "slot": 2,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "ATTACK",
+   "hp": 4,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 2,
+   "angle_deg": 0,
+   "slot": 3,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "DEFEND",
+   "hp": 8,
+   "block": 2,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 1
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 3,
+   "angle_deg": 30,
+   "slot": 4,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "DEFEND",
+   "hp": 5,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 2,
+   "value": 1,
+   "under_needle": true,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 4,
+   "angle_deg": 60,
+   "slot": 5,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "HEAL",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {
+    "VIRUS": 1
+   },
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 5,
+   "angle_deg": 90,
+   "slot": 6,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "STATUS",
+   "hp": 7,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 1,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": true,
+   "acts": 0,
+   "value": 0,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 6,
+   "angle_deg": 120,
+   "slot": 7,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "ATTACK",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 1,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "RANGE",
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 1,
+   "value": 2,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 7,
+   "angle_deg": 150,
+   "slot": 8,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "ATTACK",
+   "hp": 7,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 2,
+   "value": 2,
+   "under_needle": true,
+   "threat": true,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 8,
+   "angle_deg": 180,
+   "slot": 9,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "HEAL",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 2,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 9,
+   "angle_deg": 210,
+   "slot": 10,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "STATUS",
+   "hp": 2,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "VIRUS"
+   ],
+   "jammed": false,
+   "acts": 1,
+   "value": 0,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 10,
+   "angle_deg": 240,
+   "slot": 11,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "DEFEND",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 1,
+   "value": 2,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 11,
+   "angle_deg": -90,
+   "slot": 0,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "STATUS",
+   "hp": 5,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 2,
+   "value": 1,
+   "under_needle": true,
+   "threat": true,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  }
+ ],
+ "needles": [
+  {
+   "slot": 0,
+   "angle_deg": -90,
+   "wedge": 11,
+   "threat": true,
+   "label": "THREAT",
+   "label_xy": [
+    1040,
+    20
+   ]
+  },
+  {
+   "slot": 4,
+   "angle_deg": 30,
+   "wedge": 3,
+   "threat": false,
+   "label": "x2",
+   "label_xy": [
+    1371.3,
+    708
+   ]
+  },
+  {
+   "slot": 8,
+   "angle_deg": 150,
+   "wedge": 7,
+   "threat": true,
+   "label": "THREAT",
+   "label_xy": [
+    548.7,
+    708
+   ]
+  }
+ ],
+ "status_tags": [
+  {
+   "wedge": 2,
+   "kind": "status",
+   "key": "MARK",
+   "count": 1,
+   "immune": false,
+   "x": 1185.9,
+   "y": 437.3
+  },
+  {
+   "wedge": 2,
+   "kind": "status",
+   "key": "BLK",
+   "count": 2,
+   "immune": false,
+   "x": 1185.9,
+   "y": 498.7
+  },
+  {
+   "wedge": 4,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": null,
+   "immune": true,
+   "x": 1074,
+   "y": 665.5
+  },
+  {
+   "wedge": 5,
+   "kind": "status",
+   "key": "JAM",
+   "count": 1,
+   "immune": false,
+   "x": 960,
+   "y": 696
+  },
+  {
+   "wedge": 6,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 1,
+   "immune": false,
+   "x": 846,
+   "y": 665.5
+  },
+  {
+   "wedge": 8,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 2,
+   "immune": false,
+   "x": 732,
+   "y": 468
+  }
+ ],
+ "buff_tags": [
+  {
+   "wedge": 0,
+   "buff": "AMP",
+   "signature": false,
+   "x": 1096.3,
+   "y": 101.5
+  },
+  {
+   "wedge": 0,
+   "buff": "OVERCLOCK",
+   "signature": false,
+   "x": 1155.5,
+   "y": 129.4
+  },
+  {
+   "wedge": 0,
+   "buff": "DELAY",
+   "signature": false,
+   "x": 1209.2,
+   "y": 166.7
+  },
+  {
+   "wedge": 6,
+   "buff": "RANGE",
+   "signature": false,
+   "x": 793.5,
+   "y": 821.8
+  },
+  {
+   "wedge": 6,
+   "buff": "AMP",
+   "signature": false,
+   "x": 736.9,
+   "y": 789.1
+  },
+  {
+   "wedge": 7,
+   "buff": "AMP",
+   "signature": false,
+   "x": 621.4,
+   "y": 663.5
+  },
+  {
+   "wedge": 9,
+   "buff": "VIRUS",
+   "signature": false,
+   "x": 621.4,
+   "y": 272.5
+  },
+  {
+   "wedge": 10,
+   "buff": "AMP",
+   "signature": false,
+   "x": 764.5,
+   "y": 129.4
+  },
+  {
+   "wedge": 11,
+   "buff": "AMP",
+   "signature": false,
+   "x": 960,
+   "y": 77
+  }
+ ],
+ "drips": [
+  {
+   "wedge": 0,
+   "root_xy": [
+    1198.69,
+    220.55
+   ],
+   "stop_xy": [
+    1198.69,
+    232.55
+   ],
+   "width": 2.79,
+   "colour": "#ff7a9b",
+   "length": 12,
+   "pool": {
+    "x": 1198.69,
+    "y": 232.55,
+    "tangent_deg": -45,
+    "size_k": 2.778
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1043.62,
+    342.68
+   ],
+   "stop_xy": [
+    1043.62,
+    351.68
+   ],
+   "width": 2.45,
+   "colour": "#fb7193",
+   "length": 9,
+   "pool": {
+    "x": 1043.62,
+    "y": 351.68,
+    "tangent_deg": 33.7,
+    "size_k": 3.024
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1113.95,
+    307.69
+   ],
+   "stop_xy": [
+    1113.95,
+    315.69
+   ],
+   "width": 4.87,
+   "colour": "#ff6188",
+   "length": 8,
+   "pool": {
+    "x": 1113.95,
+    "y": 315.69,
+    "tangent_deg": -45,
+    "size_k": 2.337
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1144.77,
+    276
+   ],
+   "stop_xy": [
+    1144.77,
+    285
+   ],
+   "width": 5.01,
+   "colour": "#ff3c6d",
+   "length": 9,
+   "pool": {
+    "x": 1144.77,
+    "y": 285,
+    "tangent_deg": -45,
+    "size_k": 1.874
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1075.43,
+    347.3
+   ],
+   "stop_xy": [
+    1075.43,
+    353.3
+   ],
+   "width": 3.35,
+   "colour": "#ff7195",
+   "length": 6,
+   "pool": {
+    "x": 1075.43,
+    "y": 353.3,
+    "tangent_deg": -45,
+    "size_k": 2.8
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1106.25,
+    315.61
+   ],
+   "stop_xy": [
+    1106.25,
+    323.61
+   ],
+   "width": 2.44,
+   "colour": "#ff658c",
+   "length": 8,
+   "pool": {
+    "x": 1106.25,
+    "y": 323.61,
+    "tangent_deg": -45,
+    "size_k": 2.934
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1301.64,
+    608.05
+   ],
+   "stop_xy": [
+    1301.64,
+    629.05
+   ],
+   "width": 3.23,
+   "colour": "#1abad4",
+   "length": 21,
+   "pool": {
+    "x": 1301.64,
+    "y": 629.05,
+    "tangent_deg": -63.4,
+    "size_k": 2.703
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1086.62,
+    589.14
+   ],
+   "stop_xy": [
+    1086.62,
+    596.14
+   ],
+   "width": 4.42,
+   "colour": "#1fe0ff",
+   "length": 7,
+   "pool": {
+    "x": 1086.62,
+    "y": 596.14,
+    "tangent_deg": 45,
+    "size_k": 2.069
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1261.27,
+    680.79
+   ],
+   "stop_xy": [
+    1261.27,
+    695.79
+   ],
+   "width": 2.35,
+   "colour": "#29d5ff",
+   "length": 15,
+   "pool": {
+    "x": 1261.27,
+    "y": 695.79,
+    "tangent_deg": -53.1,
+    "size_k": 1.773
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1181.69,
+    681.58
+   ],
+   "stop_xy": [
+    1181.69,
+    692.58
+   ],
+   "width": 2.79,
+   "colour": "#7cc0ff",
+   "length": 11,
+   "pool": {
+    "x": 1181.69,
+    "y": 692.58,
+    "tangent_deg": 45,
+    "size_k": 2.309
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1070.78,
+    573.73
+   ],
+   "stop_xy": [
+    1070.78,
+    579.73
+   ],
+   "width": 3.54,
+   "colour": "#1fe0ff",
+   "length": 6,
+   "pool": {
+    "x": 1070.78,
+    "y": 579.73,
+    "tangent_deg": 45,
+    "size_k": 2.589
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1232.42,
+    716.38
+   ],
+   "stop_xy": [
+    1232.42,
+    729.38
+   ],
+   "width": 4.33,
+   "colour": "#338bff",
+   "length": 13,
+   "pool": {
+    "x": 1232.42,
+    "y": 729.38,
+    "tangent_deg": -45,
+    "size_k": 2.087
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1194.65,
+    752.08
+   ],
+   "stop_xy": [
+    1194.65,
+    764.08
+   ],
+   "width": 2.8,
+   "colour": "#5df7b3",
+   "length": 12,
+   "pool": {
+    "x": 1194.65,
+    "y": 764.08,
+    "tangent_deg": -39.8,
+    "size_k": 1.577
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1062.75,
+    821.45
+   ],
+   "stop_xy": [
+    1062.75,
+    831.45
+   ],
+   "width": 4.89,
+   "colour": "#34f5a0",
+   "length": 10,
+   "pool": {
+    "x": 1062.75,
+    "y": 831.45,
+    "tangent_deg": -18.4,
+    "size_k": 2.971
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1178.17,
+    764.84
+   ],
+   "stop_xy": [
+    1178.17,
+    775.84
+   ],
+   "width": 2.92,
+   "colour": "#6cf8ba",
+   "length": 11,
+   "pool": {
+    "x": 1178.17,
+    "y": 775.84,
+    "tangent_deg": -33.7,
+    "size_k": 2.674
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1121.06,
+    799.11
+   ],
+   "stop_xy": [
+    1121.06,
+    809.11
+   ],
+   "width": 2.59,
+   "colour": "#4bf6ab",
+   "length": 10,
+   "pool": {
+    "x": 1121.06,
+    "y": 809.11,
+    "tangent_deg": -26.6,
+    "size_k": 2.636
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1117.3,
+    800.9
+   ],
+   "stop_xy": [
+    1117.3,
+    810.9
+   ],
+   "width": 5.32,
+   "colour": "#46f6a8",
+   "length": 10,
+   "pool": {
+    "x": 1117.3,
+    "y": 810.9,
+    "tangent_deg": -26.6,
+    "size_k": 2.402
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    1011.1,
+    646.58
+   ],
+   "stop_xy": [
+    1011.1,
+    663.58
+   ],
+   "width": 4.21,
+   "colour": "#34f5a0",
+   "length": 17,
+   "pool": {
+    "x": 1011.1,
+    "y": 663.58,
+    "tangent_deg": 75.4,
+    "size_k": 2.255
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    709.62,
+    738.42
+   ],
+   "stop_xy": [
+    709.62,
+    750.42
+   ],
+   "width": 4.08,
+   "colour": "#ff7396",
+   "length": 12,
+   "pool": {
+    "x": 709.62,
+    "y": 750.42,
+    "tangent_deg": 39.8,
+    "size_k": 2.161
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    769.61,
+    783.26
+   ],
+   "stop_xy": [
+    769.61,
+    794.26
+   ],
+   "width": 4.39,
+   "colour": "#ff2b5f",
+   "length": 11,
+   "pool": {
+    "x": 769.61,
+    "y": 794.26,
+    "tangent_deg": 33.7,
+    "size_k": 2.905
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    829.57,
+    812.25
+   ],
+   "stop_xy": [
+    829.57,
+    822.25
+   ],
+   "width": 2.53,
+   "colour": "#ff4e7a",
+   "length": 10,
+   "pool": {
+    "x": 829.57,
+    "y": 822.25,
+    "tangent_deg": 18.4,
+    "size_k": 1.546
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    872.8,
+    774.17
+   ],
+   "stop_xy": [
+    872.8,
+    802.17
+   ],
+   "width": 2.22,
+   "colour": "#ff2a5f",
+   "length": 28,
+   "pool": {
+    "x": 872.8,
+    "y": 802.17,
+    "tangent_deg": -75.4,
+    "size_k": 3.017
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    878.81,
+    752.91
+   ],
+   "stop_xy": [
+    878.81,
+    778.91
+   ],
+   "width": 4.5,
+   "colour": "#ff2a5f",
+   "length": 26,
+   "pool": {
+    "x": 878.81,
+    "y": 778.91,
+    "tangent_deg": -75.4,
+    "size_k": 2.667
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    853.25,
+    820.27
+   ],
+   "stop_xy": [
+    853.25,
+    830.27
+   ],
+   "width": 5.17,
+   "colour": "#ff2a5f",
+   "length": 10,
+   "pool": {
+    "x": 853.25,
+    "y": 830.27,
+    "tangent_deg": 18.4,
+    "size_k": 1.789
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    758.15,
+    408.88
+   ],
+   "stop_xy": [
+    758.15,
+    414.88
+   ],
+   "width": 3.01,
+   "colour": "#36c9ff",
+   "length": 6,
+   "pool": {
+    "x": 758.15,
+    "y": 414.88,
+    "tangent_deg": 18.4,
+    "size_k": 1.774
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    736.89,
+    402.87
+   ],
+   "stop_xy": [
+    736.89,
+    409.87
+   ],
+   "width": 4.5,
+   "colour": "#7d84ff",
+   "length": 7,
+   "pool": {
+    "x": 736.89,
+    "y": 409.87,
+    "tangent_deg": 9.5,
+    "size_k": 2.003
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    662.46,
+    381.8
+   ],
+   "stop_xy": [
+    662.46,
+    389.8
+   ],
+   "width": 4.28,
+   "colour": "#b052ff",
+   "length": 8,
+   "pool": {
+    "x": 662.46,
+    "y": 389.8,
+    "tangent_deg": 18.4,
+    "size_k": 2.963
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    790.05,
+    417.91
+   ],
+   "stop_xy": [
+    790.05,
+    422.91
+   ],
+   "width": 3.55,
+   "colour": "#56aaff",
+   "length": 5,
+   "pool": {
+    "x": 790.05,
+    "y": 422.91,
+    "tangent_deg": 9.5,
+    "size_k": 3.179
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    641.19,
+    375.79
+   ],
+   "stop_xy": [
+    641.19,
+    384.79
+   ],
+   "width": 5.2,
+   "colour": "#b052ff",
+   "length": 9,
+   "pool": {
+    "x": 641.19,
+    "y": 384.79,
+    "tangent_deg": 9.5,
+    "size_k": 2.653
+   }
+  },
+  {
+   "wedge": 9,
+   "root_xy": [
+    683.72,
+    387.82
+   ],
+   "stop_xy": [
+    683.72,
+    395.82
+   ],
+   "width": 2.68,
+   "colour": "#b052ff",
+   "length": 8,
+   "pool": {
+    "x": 683.72,
+    "y": 395.82,
+    "tangent_deg": 9.5,
+    "size_k": 1.844
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    729.01,
+    228.47
+   ],
+   "stop_xy": [
+    729.01,
+    239.47
+   ],
+   "width": 2.49,
+   "colour": "#1fe0ff",
+   "length": 11,
+   "pool": {
+    "x": 729.01,
+    "y": 239.47,
+    "tangent_deg": 45,
+    "size_k": 1.502
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    729.01,
+    228.47
+   ],
+   "stop_xy": [
+    729.01,
+    239.47
+   ],
+   "width": 3.61,
+   "colour": "#1fe0ff",
+   "length": 11,
+   "pool": {
+    "x": 729.01,
+    "y": 239.47,
+    "tangent_deg": 45,
+    "size_k": 2.881
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    852.27,
+    355.22
+   ],
+   "stop_xy": [
+    852.27,
+    361.22
+   ],
+   "width": 3.07,
+   "colour": "#2be3f4",
+   "length": 6,
+   "pool": {
+    "x": 852.27,
+    "y": 361.22,
+    "tangent_deg": 45,
+    "size_k": 1.922
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    782.94,
+    283.92
+   ],
+   "stop_xy": [
+    782.94,
+    292.92
+   ],
+   "width": 2.91,
+   "colour": "#1fe0ff",
+   "length": 9,
+   "pool": {
+    "x": 782.94,
+    "y": 292.92,
+    "tangent_deg": 45,
+    "size_k": 3.177
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    813.75,
+    315.61
+   ],
+   "stop_xy": [
+    813.75,
+    323.61
+   ],
+   "width": 5.28,
+   "colour": "#3de8e3",
+   "length": 8,
+   "pool": {
+    "x": 813.75,
+    "y": 323.61,
+    "tangent_deg": 45,
+    "size_k": 3.046
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    806.05,
+    307.69
+   ],
+   "stop_xy": [
+    806.05,
+    315.69
+   ],
+   "width": 5.04,
+   "colour": "#28e2f7",
+   "length": 8,
+   "pool": {
+    "x": 806.05,
+    "y": 315.69,
+    "tangent_deg": 45,
+    "size_k": 1.628
+   }
+  }
+ ],
+ "active_steps": [],
+ "camera_push_k": 0,
+ "camera_scale": 1,
+ "spin": {
+  "t0": 8.8404,
+  "end": 10.6004,
+  "wedges_turned": 2,
+  "phase": "before"
+ },
+ "geometry": {
+  "cx": 960,
+  "cy": 468,
+  "R0": 146,
+  "R1": 372,
+  "hubR": 80,
+  "RA": {
+   "icon": 306,
+   "st": 228,
+   "hp": 180
+  }
+ },
+ "still": "idle",
+ "capture": {
+  "size_px": [
+   1920,
+   1080
+  ],
+  "wheel_box_xywh": [
+   530,
+   40,
+   860,
+   860
+  ],
+  "scale": 1,
+  "format": "png"
+ },
+ "generator_state": {
+  "mode": "wv6",
+  "CORP_FX": "wv4",
+  "DRIP_MODE": "pool",
+  "forecast_arches": true
+ },
+ "sendit_lighting": {
+  "params": {
+   "F4": {
+    "bloom": 4,
+    "bloomL": 12,
+    "flash": 0.12,
+    "spark": 0.32,
+    "shake": 0.2,
+    "glitch": 0.16,
+    "sweep": 0.2,
+    "glint": 0.35
+   },
+   "dim_rule": "frame3: (threat?.68:.52)*dimK on the wedges the active beat does not involve",
+   "CORP_FX": "wv4"
+  },
+  "dim_alpha_per_wedge": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "glows": [],
+  "flash_rings": [],
+  "scan_rings": [],
+  "white_outlines": [],
+  "overlays": [],
+  "elements": []
+ },
+ "placements": {
+  "note": "splats, specks, flecks, stamps, scan / flash shapes of this still (frame px, camera applied); sprites in refs/atlas/atlas.json; rules in PAINT_RECIPE.md",
+  "count": 420,
+  "list": [
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 0,
+    "filters": [],
+    "alpha": 0.64,
+    "sprite": "disc",
+    "x": 1202.0,
+    "y": 149.2,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_000"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 1,
+    "filters": [],
+    "alpha": 0.67,
+    "sprite": "disc",
+    "x": 1204.4,
+    "y": 153.7,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_001"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 2,
+    "filters": [],
+    "alpha": 0.66,
+    "sprite": "disc",
+    "x": 1186.9,
+    "y": 148.4,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_002"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 3,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1195.5,
+    "y": 145.2,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_003"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 4,
+    "filters": [],
+    "alpha": 0.75,
+    "sprite": "disc",
+    "x": 1192.5,
+    "y": 179.4,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_004"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 5,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 1183.6,
+    "y": 151.6,
+    "scale": 3.7,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_005"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 6,
+    "filters": [],
+    "alpha": 0.96,
+    "sprite": "disc",
+    "x": 1190.8,
+    "y": 164.9,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_006"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 7,
+    "filters": [],
+    "alpha": 0.67,
+    "sprite": "disc",
+    "x": 1164.6,
+    "y": 136.6,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_007"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 8,
+    "filters": [],
+    "alpha": 0.92,
+    "sprite": "disc",
+    "x": 1193.5,
+    "y": 122.2,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_008"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 9,
+    "filters": [],
+    "alpha": 0.95,
+    "sprite": "disc",
+    "x": 1217.7,
+    "y": 155.1,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_009"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 10,
+    "filters": [],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1204.6,
+    "y": 145.2,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_010"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 11,
+    "filters": [],
+    "alpha": 0.91,
+    "sprite": "disc",
+    "x": 1195.0,
+    "y": 146.4,
+    "scale": 4.0,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_011"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 12,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 1201.4,
+    "y": 148.2,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_012"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 13,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 1182.0,
+    "y": 167.2,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_013"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 14,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 1001.7,
+    "y": 348.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_014"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 15,
+    "filters": [],
+    "alpha": 0.87,
+    "sprite": "disc",
+    "x": 1023.7,
+    "y": 344.1,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_015"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 16,
+    "filters": [],
+    "alpha": 0.74,
+    "sprite": "disc",
+    "x": 1026.6,
+    "y": 349.6,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_016"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 17,
+    "filters": [],
+    "alpha": 0.93,
+    "sprite": "disc",
+    "x": 983.5,
+    "y": 350.1,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 11,
+    "id": "idle_wedge_under_017"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 18,
+    "filters": [],
+    "alpha": 0.83,
+    "sprite": "disc",
+    "x": 1028.9,
+    "y": 335.9,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_018"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 19,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 1008.9,
+    "y": 343.2,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_019"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 20,
+    "filters": [],
+    "alpha": 0.72,
+    "sprite": "disc",
+    "x": 1013.1,
+    "y": 357.6,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_020"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 21,
+    "filters": [],
+    "alpha": 0.89,
+    "sprite": "disc",
+    "x": 1005.4,
+    "y": 354.5,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_021"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 22,
+    "filters": [],
+    "alpha": 0.91,
+    "sprite": "disc",
+    "x": 1020.6,
+    "y": 342.4,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_022"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 23,
+    "filters": [],
+    "alpha": 0.61,
+    "sprite": "disc",
+    "x": 1028.8,
+    "y": 347.1,
+    "scale": 4.5,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 0,
+    "id": "idle_wedge_under_023"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 24,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 1306.2,
+    "y": 629.0,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_024"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 25,
+    "filters": [],
+    "alpha": 0.88,
+    "sprite": "disc",
+    "x": 1318.4,
+    "y": 646.1,
+    "scale": 3.9,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_025"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 26,
+    "filters": [],
+    "alpha": 0.83,
+    "sprite": "disc",
+    "x": 1311.3,
+    "y": 651.1,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_026"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 27,
+    "filters": [],
+    "alpha": 0.69,
+    "sprite": "disc",
+    "x": 1315.0,
+    "y": 633.2,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_027"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 28,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 1292.4,
+    "y": 662.6,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_028"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 29,
+    "filters": [],
+    "alpha": 0.61,
+    "sprite": "disc",
+    "x": 1309.7,
+    "y": 651.4,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_029"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 30,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 1293.1,
+    "y": 608.8,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_030"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 31,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 1303.0,
+    "y": 635.2,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_031"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 32,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 1278.2,
+    "y": 615.0,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_032"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 33,
+    "filters": [],
+    "alpha": 0.92,
+    "sprite": "disc",
+    "x": 1303.4,
+    "y": 634.4,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_033"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 34,
+    "filters": [],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1304.6,
+    "y": 625.3,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_034"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 35,
+    "filters": [],
+    "alpha": 0.74,
+    "sprite": "disc",
+    "x": 1280.7,
+    "y": 633.7,
+    "scale": 4.9,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_035"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 36,
+    "filters": [],
+    "alpha": 0.92,
+    "sprite": "disc",
+    "x": 1327.2,
+    "y": 667.8,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_036"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 37,
+    "filters": [],
+    "alpha": 0.86,
+    "sprite": "disc",
+    "x": 1339.6,
+    "y": 636.7,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_037"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 38,
+    "filters": [],
+    "alpha": 0.89,
+    "sprite": "disc",
+    "x": 1051.1,
+    "y": 552.7,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_038"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 39,
+    "filters": [],
+    "alpha": 0.65,
+    "sprite": "disc",
+    "x": 1070.0,
+    "y": 534.1,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_039"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 40,
+    "filters": [],
+    "alpha": 0.71,
+    "sprite": "disc",
+    "x": 1045.9,
+    "y": 550.3,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_040"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 41,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1061.2,
+    "y": 563.1,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_041"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 42,
+    "filters": [],
+    "alpha": 0.7,
+    "sprite": "disc",
+    "x": 1072.9,
+    "y": 558.5,
+    "scale": 4.1,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_042"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 43,
+    "filters": [],
+    "alpha": 0.91,
+    "sprite": "disc",
+    "x": 1072.4,
+    "y": 557.9,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_043"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 44,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 1068.3,
+    "y": 547.3,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_044"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 45,
+    "filters": [],
+    "alpha": 0.91,
+    "sprite": "disc",
+    "x": 1054.9,
+    "y": 531.1,
+    "scale": 4.5,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_045"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 46,
+    "filters": [],
+    "alpha": 0.65,
+    "sprite": "disc",
+    "x": 1074.3,
+    "y": 556.5,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_046"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 47,
+    "filters": [],
+    "alpha": 0.79,
+    "sprite": "disc",
+    "x": 1058.0,
+    "y": 542.7,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 3,
+    "id": "idle_wedge_under_047"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 48,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 1114.6,
+    "y": 826.7,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_048"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 49,
+    "filters": [],
+    "alpha": 0.82,
+    "sprite": "disc",
+    "x": 1147.9,
+    "y": 816.9,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_049"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 50,
+    "filters": [],
+    "alpha": 0.83,
+    "sprite": "disc",
+    "x": 1129.5,
+    "y": 802.9,
+    "scale": 4.1,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_050"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 51,
+    "filters": [],
+    "alpha": 0.82,
+    "sprite": "disc",
+    "x": 1143.7,
+    "y": 800.0,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_051"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 52,
+    "filters": [],
+    "alpha": 0.63,
+    "sprite": "disc",
+    "x": 1102.6,
+    "y": 844.2,
+    "scale": 3.9,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_052"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 53,
+    "filters": [],
+    "alpha": 0.83,
+    "sprite": "disc",
+    "x": 1139.3,
+    "y": 809.7,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_053"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 54,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 1157.9,
+    "y": 842.6,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_054"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 55,
+    "filters": [],
+    "alpha": 0.91,
+    "sprite": "disc",
+    "x": 1136.0,
+    "y": 839.3,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_055"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 56,
+    "filters": [],
+    "alpha": 0.86,
+    "sprite": "disc",
+    "x": 1168.0,
+    "y": 797.3,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_056"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 57,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1129.1,
+    "y": 808.6,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_057"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 58,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 1130.0,
+    "y": 783.7,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_058"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 59,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 1129.3,
+    "y": 828.7,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_059"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 60,
+    "filters": [],
+    "alpha": 0.94,
+    "sprite": "disc",
+    "x": 1115.7,
+    "y": 787.3,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_060"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 61,
+    "filters": [],
+    "alpha": 0.86,
+    "sprite": "disc",
+    "x": 1111.7,
+    "y": 810.1,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_061"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 62,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 994.6,
+    "y": 615.1,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_under_062"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 63,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 1002.5,
+    "y": 572.1,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_063"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 64,
+    "filters": [],
+    "alpha": 0.83,
+    "sprite": "disc",
+    "x": 1015.5,
+    "y": 557.5,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_064"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 65,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 1020.7,
+    "y": 587.1,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_065"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 66,
+    "filters": [],
+    "alpha": 0.79,
+    "sprite": "disc",
+    "x": 1006.8,
+    "y": 584.4,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_066"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 67,
+    "filters": [],
+    "alpha": 0.6,
+    "sprite": "disc",
+    "x": 1007.7,
+    "y": 616.0,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_067"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 68,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 1024.5,
+    "y": 589.1,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_068"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 69,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 1014.5,
+    "y": 598.8,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_069"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 70,
+    "filters": [],
+    "alpha": 0.92,
+    "sprite": "disc",
+    "x": 1010.2,
+    "y": 596.7,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_070"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 71,
+    "filters": [],
+    "alpha": 0.71,
+    "sprite": "disc",
+    "x": 1002.3,
+    "y": 613.2,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "wedge": 4,
+    "id": "idle_wedge_under_071"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 72,
+    "filters": [],
+    "alpha": 0.61,
+    "sprite": "disc",
+    "x": 789.9,
+    "y": 838.8,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_072"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 73,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 767.3,
+    "y": 810.8,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_073"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 74,
+    "filters": [],
+    "alpha": 0.86,
+    "sprite": "disc",
+    "x": 768.8,
+    "y": 794.3,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_074"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 75,
+    "filters": [],
+    "alpha": 0.95,
+    "sprite": "disc",
+    "x": 774.2,
+    "y": 788.1,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_075"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 76,
+    "filters": [],
+    "alpha": 0.63,
+    "sprite": "disc",
+    "x": 767.0,
+    "y": 781.9,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_076"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 77,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 782.7,
+    "y": 803.9,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_077"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 78,
+    "filters": [],
+    "alpha": 0.66,
+    "sprite": "disc",
+    "x": 771.6,
+    "y": 814.8,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_078"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 79,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 746.6,
+    "y": 846.4,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_079"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 80,
+    "filters": [],
+    "alpha": 0.89,
+    "sprite": "disc",
+    "x": 792.6,
+    "y": 818.8,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_080"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 81,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 748.8,
+    "y": 836.5,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_081"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 82,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 800.6,
+    "y": 808.1,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_082"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 83,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 759.7,
+    "y": 789.4,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_083"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 84,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 784.4,
+    "y": 826.2,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_084"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 85,
+    "filters": [],
+    "alpha": 0.87,
+    "sprite": "disc",
+    "x": 764.0,
+    "y": 815.6,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_085"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 86,
+    "filters": [],
+    "alpha": 0.75,
+    "sprite": "disc",
+    "x": 901.4,
+    "y": 578.2,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_086"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 87,
+    "filters": [],
+    "alpha": 0.96,
+    "sprite": "disc",
+    "x": 894.4,
+    "y": 599.1,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_087"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 88,
+    "filters": [],
+    "alpha": 0.74,
+    "sprite": "disc",
+    "x": 905.6,
+    "y": 553.0,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_088"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 89,
+    "filters": [],
+    "alpha": 0.69,
+    "sprite": "disc",
+    "x": 890.6,
+    "y": 587.5,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_089"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 90,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 897.5,
+    "y": 592.2,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_090"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 91,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 894.9,
+    "y": 606.3,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_091"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 92,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 893.6,
+    "y": 591.4,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_092"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 93,
+    "filters": [],
+    "alpha": 0.95,
+    "sprite": "disc",
+    "x": 902.8,
+    "y": 570.8,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_093"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 94,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 891.4,
+    "y": 597.3,
+    "scale": 3.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_094"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 95,
+    "filters": [],
+    "alpha": 0.63,
+    "sprite": "disc",
+    "x": 900.5,
+    "y": 567.5,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_under_095"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 96,
+    "filters": [],
+    "alpha": 0.93,
+    "sprite": "disc",
+    "x": 666.5,
+    "y": 252.3,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_096"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 97,
+    "filters": [],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 645.6,
+    "y": 253.3,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_097"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 98,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 660.1,
+    "y": 254.9,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_098"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 99,
+    "filters": [],
+    "alpha": 0.97,
+    "sprite": "disc",
+    "x": 633.4,
+    "y": 238.0,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_099"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 100,
+    "filters": [],
+    "alpha": 0.89,
+    "sprite": "disc",
+    "x": 630.3,
+    "y": 244.3,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_100"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 101,
+    "filters": [],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 643.3,
+    "y": 256.0,
+    "scale": 4.6,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_101"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 102,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 618.2,
+    "y": 234.5,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_102"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 103,
+    "filters": [],
+    "alpha": 0.81,
+    "sprite": "disc",
+    "x": 652.0,
+    "y": 249.5,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_103"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 104,
+    "filters": [],
+    "alpha": 0.97,
+    "sprite": "disc",
+    "x": 672.3,
+    "y": 275.0,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_104"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 105,
+    "filters": [],
+    "alpha": 0.77,
+    "sprite": "disc",
+    "x": 645.0,
+    "y": 224.5,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_105"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 106,
+    "filters": [],
+    "alpha": 0.77,
+    "sprite": "disc",
+    "x": 632.6,
+    "y": 226.3,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_106"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 107,
+    "filters": [],
+    "alpha": 0.79,
+    "sprite": "disc",
+    "x": 639.1,
+    "y": 220.7,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_107"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 108,
+    "filters": [],
+    "alpha": 0.71,
+    "sprite": "disc",
+    "x": 628.3,
+    "y": 239.3,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_108"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 109,
+    "filters": [],
+    "alpha": 0.99,
+    "sprite": "disc",
+    "x": 604.1,
+    "y": 262.7,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_109"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 110,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 828.0,
+    "y": 411.0,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_110"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 111,
+    "filters": [],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 842.6,
+    "y": 454.1,
+    "scale": 3.8,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "wedge": 8,
+    "id": "idle_wedge_under_111"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 112,
+    "filters": [],
+    "alpha": 0.69,
+    "sprite": "disc",
+    "x": 842.3,
+    "y": 425.0,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_112"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 113,
+    "filters": [],
+    "alpha": 0.76,
+    "sprite": "disc",
+    "x": 822.5,
+    "y": 432.4,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 8,
+    "id": "idle_wedge_under_113"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 114,
+    "filters": [],
+    "alpha": 0.61,
+    "sprite": "disc",
+    "x": 854.3,
+    "y": 433.3,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_114"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 115,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 842.1,
+    "y": 430.6,
+    "scale": 3.4,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_115"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 116,
+    "filters": [],
+    "alpha": 0.63,
+    "sprite": "disc",
+    "x": 834.3,
+    "y": 425.4,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_116"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 117,
+    "filters": [],
+    "alpha": 0.64,
+    "sprite": "disc",
+    "x": 850.0,
+    "y": 420.3,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_117"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 118,
+    "filters": [],
+    "alpha": 0.82,
+    "sprite": "disc",
+    "x": 842.1,
+    "y": 425.9,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_118"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 119,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 833.9,
+    "y": 427.4,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_under_119"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 120,
+    "filters": [],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 815.5,
+    "y": 154.0,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_120"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 121,
+    "filters": [],
+    "alpha": 0.61,
+    "sprite": "disc",
+    "x": 802.6,
+    "y": 104.7,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_121"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 122,
+    "filters": [],
+    "alpha": 0.8,
+    "sprite": "disc",
+    "x": 756.0,
+    "y": 129.2,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_122"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 123,
+    "filters": [],
+    "alpha": 0.75,
+    "sprite": "disc",
+    "x": 813.2,
+    "y": 130.7,
+    "scale": 4.2,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_123"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 124,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 787.2,
+    "y": 102.1,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_124"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 125,
+    "filters": [],
+    "alpha": 0.94,
+    "sprite": "disc",
+    "x": 798.9,
+    "y": 126.3,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_125"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 126,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 786.5,
+    "y": 133.5,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_126"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 127,
+    "filters": [],
+    "alpha": 0.67,
+    "sprite": "disc",
+    "x": 781.5,
+    "y": 127.3,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_127"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 128,
+    "filters": [],
+    "alpha": 0.94,
+    "sprite": "disc",
+    "x": 800.0,
+    "y": 86.2,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_128"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 129,
+    "filters": [],
+    "alpha": 0.68,
+    "sprite": "disc",
+    "x": 787.0,
+    "y": 106.0,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_129"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 130,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 791.1,
+    "y": 104.7,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_130"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 131,
+    "filters": [],
+    "alpha": 0.7,
+    "sprite": "disc",
+    "x": 808.6,
+    "y": 123.1,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_131"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 132,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 772.5,
+    "y": 116.6,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_132"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 133,
+    "filters": [],
+    "alpha": 0.73,
+    "sprite": "disc",
+    "x": 792.4,
+    "y": 126.3,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_133"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 134,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 889.7,
+    "y": 366.0,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_134"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 135,
+    "filters": [],
+    "alpha": 0.96,
+    "sprite": "disc",
+    "x": 874.2,
+    "y": 364.7,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_135"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 136,
+    "filters": [],
+    "alpha": 0.69,
+    "sprite": "disc",
+    "x": 902.1,
+    "y": 382.9,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_136"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 137,
+    "filters": [],
+    "alpha": 0.62,
+    "sprite": "disc",
+    "x": 877.6,
+    "y": 367.7,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_137"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 138,
+    "filters": [],
+    "alpha": 0.84,
+    "sprite": "disc",
+    "x": 896.4,
+    "y": 358.6,
+    "scale": 3.5,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_138"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 139,
+    "filters": [],
+    "alpha": 0.86,
+    "sprite": "disc",
+    "x": 872.6,
+    "y": 372.3,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_139"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 140,
+    "filters": [],
+    "alpha": 0.78,
+    "sprite": "disc",
+    "x": 868.8,
+    "y": 338.7,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_140"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 141,
+    "filters": [],
+    "alpha": 0.92,
+    "sprite": "disc",
+    "x": 882.9,
+    "y": 350.3,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_141"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 142,
+    "filters": [],
+    "alpha": 0.98,
+    "sprite": "disc",
+    "x": 879.7,
+    "y": 381.1,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_142"
+   },
+   {
+    "role": "wedge_under",
+    "blend": "normal",
+    "z": 143,
+    "filters": [],
+    "alpha": 0.96,
+    "sprite": "disc",
+    "x": 890.5,
+    "y": 351.2,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_under_143"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100013,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1074.3,
+    "y": 111.9,
+    "scale": 3.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_144"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100014,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1002.3,
+    "y": 330.1,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_145"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100015,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1001.8,
+    "y": 167.9,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 11,
+    "id": "idle_wedge_paint_146"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100016,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1154.5,
+    "y": 263.3,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_147"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100017,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1180.5,
+    "y": 365.6,
+    "scale": 4.3,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 1,
+    "id": "idle_wedge_paint_148"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100018,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1063.2,
+    "y": 150.5,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_149"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100019,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1143.2,
+    "y": 124.4,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_150"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100020,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1174.2,
+    "y": 118.8,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_151"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100021,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1056.4,
+    "y": 359.3,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_152"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100022,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1185.8,
+    "y": 219.4,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_153"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100023,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1191.0,
+    "y": 326.3,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 1,
+    "id": "idle_wedge_paint_154"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100024,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1087.5,
+    "y": 270.4,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_155"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100025,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1070.3,
+    "y": 339.6,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_156"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100026,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1141.3,
+    "y": 199.1,
+    "scale": 6.7,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_157"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100027,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1192.1,
+    "y": 166.5,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_158"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100028,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1167.6,
+    "y": 326.9,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 1,
+    "id": "idle_wedge_paint_159"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100029,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1098.3,
+    "y": 224.5,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_160"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100030,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1034.4,
+    "y": 269.5,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_161"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100031,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1158.3,
+    "y": 131.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_162"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100032,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1116.4,
+    "y": 306.4,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_163"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100033,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1016.1,
+    "y": 357.3,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_164"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100034,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1075.9,
+    "y": 123.9,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_165"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100035,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1038.4,
+    "y": 132.1,
+    "scale": 4.1,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 11,
+    "id": "idle_wedge_paint_166"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100036,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1097.6,
+    "y": 280.5,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_167"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100037,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1076.2,
+    "y": 337.9,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_168"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100038,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1068.7,
+    "y": 237.4,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_169"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100039,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1098.8,
+    "y": 122.7,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_170"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100040,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1041.9,
+    "y": 312.5,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_171"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100041,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1122.8,
+    "y": 368.5,
+    "scale": 4.0,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 1,
+    "id": "idle_wedge_paint_172"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100042,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1018.6,
+    "y": 343.8,
+    "scale": 5.5,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_173"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100043,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1020.9,
+    "y": 232.8,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 11,
+    "id": "idle_wedge_paint_174"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100044,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1103.2,
+    "y": 179.5,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_175"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100045,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1025.6,
+    "y": 251.1,
+    "scale": 4.7,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_176"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100046,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1100.9,
+    "y": 169.2,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_177"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100047,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1215.4,
+    "y": 206.9,
+    "scale": 0.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_178"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100048,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1049.7,
+    "y": 357.4,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_179"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100049,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1015.1,
+    "y": 191.9,
+    "scale": 7.2,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 11,
+    "id": "idle_wedge_paint_180"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100050,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1058.3,
+    "y": 233.7,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_181"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100051,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1028.7,
+    "y": 236.2,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_182"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100052,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1085.0,
+    "y": 315.1,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_183"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100053,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1135.4,
+    "y": 115.9,
+    "scale": 5.9,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_184"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100054,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1205.3,
+    "y": 127.0,
+    "scale": 6.9,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_185"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100055,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1191.5,
+    "y": 246.7,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 1,
+    "id": "idle_wedge_paint_186"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100056,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1100.5,
+    "y": 259.4,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_187"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100057,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1098.1,
+    "y": 112.1,
+    "scale": 4.2,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 0,
+    "id": "idle_wedge_paint_188"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100058,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1039.2,
+    "y": 139.5,
+    "scale": 7.0,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 11,
+    "id": "idle_wedge_paint_189"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100076,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1097.1,
+    "y": 719.4,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_190"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100077,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1159.1,
+    "y": 632.2,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_191"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100078,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1217.1,
+    "y": 734.9,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_192"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100079,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1306.1,
+    "y": 640.4,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_193"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100080,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1204.9,
+    "y": 527.3,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 2,
+    "id": "idle_wedge_paint_194"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100081,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1122.5,
+    "y": 633.7,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_195"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100082,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1139.5,
+    "y": 703.2,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_196"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100083,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1193.0,
+    "y": 708.3,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_197"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100084,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1274.3,
+    "y": 516.7,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 2,
+    "id": "idle_wedge_paint_198"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100085,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1221.9,
+    "y": 608.9,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_199"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100086,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1152.9,
+    "y": 712.7,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_200"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100087,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1106.3,
+    "y": 634.9,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_201"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100088,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1109.8,
+    "y": 668.7,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_202"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100089,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1061.9,
+    "y": 707.6,
+    "scale": 4.7,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_203"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100090,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1224.4,
+    "y": 576.0,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_204"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100091,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1134.4,
+    "y": 660.0,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_205"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100092,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1294.8,
+    "y": 634.5,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_206"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100093,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1135.6,
+    "y": 541.8,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_207"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100094,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1212.5,
+    "y": 615.2,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_208"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100095,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1292.2,
+    "y": 679.2,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_209"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100096,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1077.2,
+    "y": 604.4,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_210"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100097,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1150.8,
+    "y": 539.3,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_211"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100098,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1240.6,
+    "y": 568.2,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_212"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100099,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1117.5,
+    "y": 516.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_213"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100100,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1124.2,
+    "y": 532.3,
+    "scale": 4.4,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_214"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100101,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1137.2,
+    "y": 704.3,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_215"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100102,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1161.4,
+    "y": 589.6,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_216"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100103,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1255.8,
+    "y": 603.1,
+    "scale": 5.4,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_217"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100104,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1154.7,
+    "y": 677.4,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_218"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100105,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1281.1,
+    "y": 673.9,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_219"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100106,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1163.1,
+    "y": 627.1,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_220"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100107,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1256.9,
+    "y": 553.1,
+    "scale": 3.9,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_221"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100108,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1131.5,
+    "y": 682.9,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_222"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100109,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1142.3,
+    "y": 625.2,
+    "scale": 5.8,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_223"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100110,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1147.0,
+    "y": 513.5,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 2,
+    "id": "idle_wedge_paint_224"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100111,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1158.6,
+    "y": 628.5,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_225"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100112,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1192.0,
+    "y": 573.8,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_226"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100113,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1063.6,
+    "y": 584.9,
+    "scale": 5.5,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_227"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100114,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1230.8,
+    "y": 516.9,
+    "scale": 5.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 2,
+    "id": "idle_wedge_paint_228"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100115,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1303.0,
+    "y": 642.2,
+    "scale": 3.8,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_229"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100116,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1065.0,
+    "y": 566.5,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_230"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100117,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1153.0,
+    "y": 625.6,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_231"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100118,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1160.0,
+    "y": 541.4,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_232"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100119,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1060.9,
+    "y": 733.9,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_233"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100120,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1159.0,
+    "y": 732.5,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_234"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100121,
+    "filters": [
+     "wvTornP3"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1295.7,
+    "y": 645.9,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_235"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100136,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1203.1,
+    "y": 750.6,
+    "scale": 5.4,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_236"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100137,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1004.5,
+    "y": 717.0,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_237"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100138,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1098.6,
+    "y": 695.2,
+    "scale": 5.1,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_238"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100139,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 998.6,
+    "y": 716.4,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_239"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100140,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1001.9,
+    "y": 595.0,
+    "scale": 6.8,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_240"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100141,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1075.4,
+    "y": 823.1,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_241"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100142,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1081.1,
+    "y": 778.3,
+    "scale": 5.1,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_242"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100143,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1222.4,
+    "y": 794.4,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_243"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100144,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1052.3,
+    "y": 663.6,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_244"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100145,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1019.5,
+    "y": 607.9,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_245"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100146,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1019.2,
+    "y": 831.0,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_246"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100147,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1124.5,
+    "y": 775.3,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_247"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100148,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1127.2,
+    "y": 633.0,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_248"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100149,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1131.8,
+    "y": 759.0,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_249"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100150,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1168.9,
+    "y": 734.9,
+    "scale": 6.6,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_250"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100151,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1203.7,
+    "y": 685.3,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_251"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100152,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1166.5,
+    "y": 706.2,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_252"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100153,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1161.6,
+    "y": 724.6,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_253"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100154,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1143.5,
+    "y": 649.3,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_254"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100155,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1082.8,
+    "y": 705.7,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_255"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100156,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1097.4,
+    "y": 574.3,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_256"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100157,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1166.5,
+    "y": 805.3,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_257"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100158,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1151.9,
+    "y": 820.0,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#1fc8ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_258"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100159,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1061.0,
+    "y": 736.6,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_259"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100160,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1103.1,
+    "y": 782.8,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_260"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100161,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1148.3,
+    "y": 638.0,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_261"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100162,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1210.2,
+    "y": 814.0,
+    "scale": 7.1,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_262"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100163,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1091.1,
+    "y": 683.3,
+    "scale": 5.1,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_263"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100164,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1208.5,
+    "y": 747.2,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_264"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100165,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1138.0,
+    "y": 746.6,
+    "scale": 3.9,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_265"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100166,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1194.9,
+    "y": 825.3,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_266"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100167,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1147.0,
+    "y": 729.0,
+    "scale": 6.8,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_267"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100168,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1187.4,
+    "y": 650.0,
+    "scale": 4.8,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_268"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100169,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1190.5,
+    "y": 660.1,
+    "scale": 6.6,
+    "rot_deg": 0.0,
+    "colour": "#c6ff2e",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_269"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100170,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1047.8,
+    "y": 817.3,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_270"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100171,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 1075.9,
+    "y": 739.6,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_271"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100172,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1091.0,
+    "y": 571.2,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 3,
+    "id": "idle_wedge_paint_272"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100173,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1068.1,
+    "y": 782.2,
+    "scale": 7.5,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_273"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100174,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1211.8,
+    "y": 755.5,
+    "scale": 3.1,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_274"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100175,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1004.9,
+    "y": 664.4,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#34f5a0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_275"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100176,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1070.1,
+    "y": 827.1,
+    "scale": 5.7,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_276"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100177,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 994.9,
+    "y": 745.0,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_277"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100178,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1055.7,
+    "y": 766.3,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_278"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100179,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1014.0,
+    "y": 672.6,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_279"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100180,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1095.6,
+    "y": 807.3,
+    "scale": 6.7,
+    "rot_deg": 0.0,
+    "colour": "#ffe23a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 4,
+    "id": "idle_wedge_paint_280"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100181,
+    "filters": [
+     "wvTornP0"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 1009.9,
+    "y": 662.1,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "wedge": 5,
+    "id": "idle_wedge_paint_281"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100196,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 698.8,
+    "y": 812.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_282"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100197,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 867.5,
+    "y": 827.8,
+    "scale": 3.7,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "wedge": 5,
+    "id": "idle_wedge_paint_283"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100198,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 769.1,
+    "y": 819.5,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_284"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100199,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 893.3,
+    "y": 777.1,
+    "scale": 6.6,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 5,
+    "id": "idle_wedge_paint_285"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100200,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 858.9,
+    "y": 592.5,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_286"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100201,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 831.3,
+    "y": 632.3,
+    "scale": 5.0,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_287"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100202,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 764.2,
+    "y": 590.2,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 7,
+    "id": "idle_wedge_paint_288"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100203,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 875.0,
+    "y": 827.7,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_289"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100204,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 769.1,
+    "y": 628.0,
+    "scale": 4.2,
+    "rot_deg": 0.0,
+    "colour": "#ff7a1a",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "wedge": 7,
+    "id": "idle_wedge_paint_290"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100205,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 806.7,
+    "y": 663.2,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_291"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100206,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 789.1,
+    "y": 775.7,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_292"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100207,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 868.2,
+    "y": 717.8,
+    "scale": 0.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_293"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100208,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 840.1,
+    "y": 702.3,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_294"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100209,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 792.3,
+    "y": 824.5,
+    "scale": 4.7,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_295"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100210,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 725.4,
+    "y": 816.7,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_296"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100211,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 775.9,
+    "y": 777.8,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_297"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100212,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 724.5,
+    "y": 732.2,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_298"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100213,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 921.4,
+    "y": 638.0,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_299"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100214,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 912.1,
+    "y": 799.1,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_300"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100215,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 737.1,
+    "y": 633.0,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 7,
+    "id": "idle_wedge_paint_301"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100216,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 705.1,
+    "y": 770.8,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_302"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100217,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 830.2,
+    "y": 683.8,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_303"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100218,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 846.9,
+    "y": 665.4,
+    "scale": 4.0,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_304"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100219,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 696.1,
+    "y": 828.0,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_305"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100220,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 734.7,
+    "y": 790.8,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_306"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100221,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 894.7,
+    "y": 666.9,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_307"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100222,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 774.5,
+    "y": 638.7,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 7,
+    "id": "idle_wedge_paint_308"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100223,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 897.8,
+    "y": 781.2,
+    "scale": 5.7,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "wedge": 5,
+    "id": "idle_wedge_paint_309"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100224,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 706.3,
+    "y": 660.5,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 7,
+    "id": "idle_wedge_paint_310"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100225,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 734.6,
+    "y": 813.5,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_311"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100226,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 905.1,
+    "y": 765.4,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_312"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100227,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 829.3,
+    "y": 764.4,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_313"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100228,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 911.2,
+    "y": 641.0,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_314"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100229,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 786.3,
+    "y": 708.8,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_315"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100230,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 865.8,
+    "y": 645.1,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_316"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100231,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 901.8,
+    "y": 758.8,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_317"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100232,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 822.4,
+    "y": 800.7,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_318"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100233,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 923.3,
+    "y": 759.7,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "wedge": 5,
+    "id": "idle_wedge_paint_319"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100234,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 787.0,
+    "y": 768.6,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_320"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100235,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 701.4,
+    "y": 613.7,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 7,
+    "id": "idle_wedge_paint_321"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100236,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 904.2,
+    "y": 756.4,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_322"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100237,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 899.4,
+    "y": 802.0,
+    "scale": 1.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 5,
+    "id": "idle_wedge_paint_323"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100238,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 715.1,
+    "y": 727.5,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_324"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100239,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 863.9,
+    "y": 739.4,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ff2a5f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_325"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100240,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 918.9,
+    "y": 606.6,
+    "scale": 4.3,
+    "rot_deg": 0.0,
+    "colour": "#ffd21f",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "wedge": 6,
+    "id": "idle_wedge_paint_326"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100241,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 799.7,
+    "y": 829.5,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 6,
+    "id": "idle_wedge_paint_327"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100259,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 702.2,
+    "y": 246.7,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_328"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100260,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 705.4,
+    "y": 252.1,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_329"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100261,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 680.1,
+    "y": 269.9,
+    "scale": 6.9,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_330"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100262,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 718.8,
+    "y": 295.0,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_331"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100263,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 678.6,
+    "y": 340.4,
+    "scale": 3.5,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_332"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100264,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 760.1,
+    "y": 205.6,
+    "scale": 0.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_333"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100265,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 770.6,
+    "y": 258.9,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_334"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100266,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 710.9,
+    "y": 341.8,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_335"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100267,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 724.4,
+    "y": 360.8,
+    "scale": 5.2,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_336"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100268,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 815.5,
+    "y": 225.3,
+    "scale": 7.1,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_337"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100269,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 794.7,
+    "y": 373.1,
+    "scale": 1.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_338"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100270,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 702.5,
+    "y": 373.5,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_339"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100271,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 671.3,
+    "y": 422.5,
+    "scale": 6.5,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 8,
+    "id": "idle_wedge_paint_340"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100272,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 662.6,
+    "y": 327.8,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_341"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100273,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 767.3,
+    "y": 295.0,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_342"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100274,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 696.8,
+    "y": 217.5,
+    "scale": 7.4,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_343"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100275,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 626.2,
+    "y": 268.4,
+    "scale": 7.5,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_344"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100276,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 840.6,
+    "y": 359.0,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_345"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100277,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 631.3,
+    "y": 361.8,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_346"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100278,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 843.5,
+    "y": 320.9,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_347"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100279,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 831.1,
+    "y": 201.7,
+    "scale": 5.0,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_348"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100280,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 735.4,
+    "y": 245.5,
+    "scale": 3.5,
+    "rot_deg": 0.0,
+    "colour": "#ff3fc0",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_349"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100281,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 730.9,
+    "y": 240.1,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_350"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100282,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 666.4,
+    "y": 295.5,
+    "scale": 1.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_351"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100283,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 608.4,
+    "y": 202.0,
+    "scale": 6.0,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_352"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100284,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 747.6,
+    "y": 300.2,
+    "scale": 3.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_353"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100285,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 625.7,
+    "y": 221.6,
+    "scale": 2.7,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_354"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100286,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 854.0,
+    "y": 331.7,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_355"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100287,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 715.7,
+    "y": 329.3,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_356"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100288,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 677.1,
+    "y": 400.7,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 8,
+    "id": "idle_wedge_paint_357"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100289,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 824.2,
+    "y": 377.4,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_358"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100290,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 835.1,
+    "y": 398.0,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_359"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100291,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 643.3,
+    "y": 302.4,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_360"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100292,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 770.2,
+    "y": 218.2,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_361"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100293,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 692.0,
+    "y": 235.9,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_362"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100294,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 636.0,
+    "y": 214.2,
+    "scale": 6.0,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_363"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100295,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 730.4,
+    "y": 412.4,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 8,
+    "id": "idle_wedge_paint_364"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100296,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 790.6,
+    "y": 274.3,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_365"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100297,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 780.5,
+    "y": 393.8,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#4d5bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_366"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100298,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 743.3,
+    "y": 418.2,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 8,
+    "id": "idle_wedge_paint_367"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100299,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 609.1,
+    "y": 321.5,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_368"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100300,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 650.8,
+    "y": 271.6,
+    "scale": 1.7,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_369"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100301,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 628.2,
+    "y": 275.4,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_370"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100302,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 710.1,
+    "y": 408.0,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#b052ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.4
+    },
+    "wedge": 8,
+    "id": "idle_wedge_paint_371"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100303,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 811.8,
+    "y": 407.1,
+    "scale": 0.7,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_372"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100304,
+    "filters": [
+     "wvTornP1"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 611.4,
+    "y": 419.1,
+    "scale": 4.6,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "wedge": 8,
+    "id": "idle_wedge_paint_373"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100327,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 911.1,
+    "y": 335.2,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_374"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100328,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 839.5,
+    "y": 353.9,
+    "scale": 4.3,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_375"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100329,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 836.3,
+    "y": 193.0,
+    "scale": 6.2,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_376"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100330,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 848.2,
+    "y": 322.0,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_377"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100331,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 849.6,
+    "y": 179.2,
+    "scale": 2.8,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_378"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100332,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 803.8,
+    "y": 218.3,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_379"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100333,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 788.2,
+    "y": 363.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_380"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100334,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 887.6,
+    "y": 217.0,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_381"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100335,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 877.2,
+    "y": 289.0,
+    "scale": 3.9,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.7
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_382"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100336,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 739.9,
+    "y": 231.7,
+    "scale": 4.5,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_383"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100337,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 803.8,
+    "y": 249.1,
+    "scale": 4.6,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.8
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_384"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100338,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 774.8,
+    "y": 123.2,
+    "scale": 1.2,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_385"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100339,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 887.9,
+    "y": 341.3,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_386"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100340,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 793.1,
+    "y": 306.6,
+    "scale": 2.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_387"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100341,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 775.9,
+    "y": 179.7,
+    "scale": 7.4,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_388"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100342,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 888.2,
+    "y": 242.4,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_389"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100343,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 706.2,
+    "y": 136.9,
+    "scale": 1.8,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_390"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100344,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 805.3,
+    "y": 160.9,
+    "scale": 0.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_391"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100345,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 706.3,
+    "y": 262.7,
+    "scale": 1.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_392"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100346,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 750.1,
+    "y": 252.5,
+    "scale": 2.5,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_393"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100347,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 729.0,
+    "y": 361.6,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_394"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100348,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 767.7,
+    "y": 285.8,
+    "scale": 2.0,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_395"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100349,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 914.3,
+    "y": 364.4,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_396"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100350,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 730.2,
+    "y": 129.9,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_397"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100351,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 782.4,
+    "y": 329.3,
+    "scale": 5.5,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_398"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100352,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 694.3,
+    "y": 348.9,
+    "scale": 3.6,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.6
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_399"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100353,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 742.5,
+    "y": 149.2,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_400"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100354,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 767.1,
+    "y": 367.2,
+    "scale": 6.6,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.3
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_401"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100355,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 711.4,
+    "y": 310.1,
+    "scale": 5.4,
+    "rot_deg": 0.0,
+    "colour": "#3a6bff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.0
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_402"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100356,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 843.3,
+    "y": 111.4,
+    "scale": 2.2,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_403"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100357,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 800.0,
+    "y": 301.8,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_404"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100358,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 885.0,
+    "y": 344.4,
+    "scale": 2.1,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.3
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_405"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100359,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 780.2,
+    "y": 328.5,
+    "scale": 2.4,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 9,
+    "id": "idle_wedge_paint_406"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100360,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 791.5,
+    "y": 213.6,
+    "scale": 6.4,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_407"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100361,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 781.8,
+    "y": 105.0,
+    "scale": 3.2,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_408"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100362,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 757.1,
+    "y": 158.3,
+    "scale": 6.2,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.2
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_409"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100363,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 885.0,
+    "y": 113.4,
+    "scale": 3.3,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.5
+    },
+    "wedge": 11,
+    "id": "idle_wedge_paint_410"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100364,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 844.9,
+    "y": 279.1,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_411"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100365,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 784.2,
+    "y": 355.8,
+    "scale": 5.0,
+    "rot_deg": 0.0,
+    "colour": "#a64dff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 1.9
+    },
+    "wedge": 9,
+    "id": "idle_wedge_paint_412"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100366,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 764.4,
+    "y": 223.6,
+    "scale": 1.5,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_413"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100367,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 864.2,
+    "y": 252.1,
+    "scale": 2.6,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_414"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100368,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 901.6,
+    "y": 168.2,
+    "scale": 7.2,
+    "rot_deg": 0.0,
+    "colour": "#1fe0ff",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.4
+    },
+    "wedge": 11,
+    "id": "idle_wedge_paint_415"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100369,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.85,
+    "sprite": "disc",
+    "x": 882.2,
+    "y": 307.5,
+    "scale": 1.9,
+    "rot_deg": 0.0,
+    "colour": "#0b0a10",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_416"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100370,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 747.1,
+    "y": 182.2,
+    "scale": 1.6,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_417"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100371,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 744.2,
+    "y": 109.0,
+    "scale": 5.9,
+    "rot_deg": 0.0,
+    "colour": "#5af0c8",
+    "class": "splat_disc",
+    "outline": {
+     "colour": "#fff",
+     "alpha": 0.675,
+     "width_px": 2.1
+    },
+    "wedge": 10,
+    "id": "idle_wedge_paint_418"
+   },
+   {
+    "role": "wedge_paint",
+    "blend": "normal",
+    "z": 100372,
+    "filters": [
+     "wvTornP2"
+    ],
+    "alpha": 0.9,
+    "sprite": "disc",
+    "x": 723.0,
+    "y": 222.1,
+    "scale": 2.3,
+    "rot_deg": 0.0,
+    "colour": "#fff",
+    "class": "splat_disc",
+    "wedge": 10,
+    "id": "idle_wedge_paint_419"
+   }
+  ]
+ }
+}

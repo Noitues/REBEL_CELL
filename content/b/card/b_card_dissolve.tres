@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DISSOLVE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "uncommon"
+kind = "ATTACK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("VIRUS")
+builds_v18 = PackedStringArray("VIRUS")
+price_credits = 12
+text_base = "A corp segment with CORRODE or [VIRUS]: 2 damage per CORRODE stack and 1 per virus (at most 8, ignores shields). Partners: ROT, RUST BOMB, SPORE."
+text_up1 = "A corp segment with CORRODE or [VIRUS]: 3 damage per CORRODE stack and 1 per virus (at most 10, ignores shields). Partners: ROT, RUST BOMB, SPORE."
+text_up2 = "A corp segment with CORRODE or [VIRUS]: 3 damage per CORRODE stack and 1 per virus (at most 10, ignores shields). Partners: ROT, RUST BOMB, SPORE. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"cap": {
+"add": 0,
+"lv": "b18Dissolve"
+},
+"sum": [{
+"count": "seg_corrode",
+"mul": 2
+}, {
+"count": "seg_virus"
+}]
+},
+"op": "hit",
+"sel": "target",
+"src": "virus"
+}],
+"up1": [{
+"n": {
+"cap": {
+"add": 2,
+"lv": "b18Dissolve"
+},
+"sum": [{
+"count": "seg_corrode",
+"mul": 3
+}, {
+"count": "seg_virus"
+}]
+},
+"op": "hit",
+"sel": "target",
+"src": "virus"
+}],
+"up2": [{
+"n": {
+"cap": {
+"add": 2,
+"lv": "b18Dissolve"
+},
+"sum": [{
+"count": "seg_corrode",
+"mul": 3
+}, {
+"count": "seg_virus"
+}]
+},
+"op": "hit",
+"sel": "target",
+"src": "virus"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_has_status",
+"or_virus": true,
+"st": "CORRODE"
+}], [{
+"c": "seg_has_status",
+"or_virus": true,
+"st": "CORRODE"
+}], [{
+"c": "seg_has_status",
+"or_virus": true,
+"st": "CORRODE"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_dissolve"
+proto_id = "DISSOLVE"

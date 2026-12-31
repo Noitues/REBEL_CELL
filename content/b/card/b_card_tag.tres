@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TAG"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "MARK a corp segment (anywhere): the mark stays until you take it. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play."
+text_up1 = "MARK a corp segment (anywhere): the mark stays until you take it. Also marks its corp neighbors. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play."
+text_up2 = "MARK a corp segment (anywhere): the mark stays until you take it. Also marks its corp neighbors. Payoffs: EXECUTE, DETONATE; EXPLOIT counts the play. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "mark",
+"sel": "target"
+}],
+"up1": [{
+"op": "mark",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_nb_corp_raw"
+}],
+"up2": [{
+"op": "mark",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_nb_corp_raw"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_unmarked"
+}], [{
+"c": "seg_unmarked"
+}], [{
+"c": "seg_unmarked"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_tag"
+proto_id = "TAG"

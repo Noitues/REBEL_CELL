@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PLATED CHASSIS"
+rarity = "uncommon"
+price_credits = 29
+text = "Plated chassis: each time a bench assist is used, PLATING 1."
+plus = "start with PLATING 1 (BLOCK bonus)"
+spike = false
+build = "BLOCK"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "assist.used",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "trigPlating"
+},
+"op": "status",
+"sel": "runner",
+"st": "PLATING"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = "ON_ASSIST_USED"
+text_old = "Plated chassis: start every fight with PLATING 1."
+price_credits_old = 15
+carrier = "ONE_OPERATIVE"
+price_base = 15
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ASSIST_USED",
+"verb": "APPLY"
+}
+id = &"b_implant_plated"
+proto_id = "PLATED"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Swarm"
+text = "Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE."
+counter_text = "AUTO (SMG, Drone Swarm) and EXPLOSIVE splash (Grenade Launcher, Flamer)"
+punish = "TALL, KILLZONE"
+ops = {
+"base": [{
+"at": 1,
+"every": 2,
+"from": "T",
+"op": "r_wave",
+"to": "D"
+}, {
+"at": 0,
+"every": 1,
+"from": "H",
+"op": "r_wave",
+"to": "BDD"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "CONVERT"
+}
+id = &"b_doctrine_swarm"
+proto_id = "SWARM"

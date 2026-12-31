@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Short rush"
+width = 9
+height = 5
+hq_cell = PackedInt32Array(8, 2)
+paths = [{
+"cells": [[4, 0], [4, 1], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2]]
+}]
+sites = [[4, 1], [6, 2]]
+no_build = []
+spur = []
+note = "the entry is only four cells from the HQ: little time, little road"
+validator_errors = PackedStringArray()
+id = &"b_layout_rush"
+proto_id = "rush"

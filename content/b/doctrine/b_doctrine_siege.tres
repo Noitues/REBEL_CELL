@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Siege"
+text = "Snipers replace some Troopers and Wreckers replace the Bikes: Snipers pin your nearest operator, Wreckers smash your devices. Bring reach, DUG IN, a DECOY, and kill Snipers first."
+counter_text = "DECOY devices, long reach, staying DUG IN (armor), not standing at the front"
+punish = "BRAWLER, ENGINEER"
+ops = {
+"base": [{
+"at": 1,
+"every": 4,
+"from": "T",
+"op": "r_wave",
+"to": "S"
+}, {
+"at": 0,
+"every": 1,
+"from": "B",
+"op": "r_wave",
+"to": "W"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "CONVERT"
+}
+id = &"b_doctrine_siege"
+proto_id = "SIEGE"

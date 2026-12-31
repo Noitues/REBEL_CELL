@@ -1,0 +1,791 @@
+{
+ "note": "City, Heat, raid schedule, HQ, recruit, prices. Every number is a lever (levers.json domain campaign); this file groups them. Prices: removal = shopRemove + removeStep x uses; upgrade = shopUpgrade + upgStep x uses (up2: shopUpgrade + upg2Add + upg2Step x uses); transform = transformPrice + transformStep x uses; reroll = rerollBase + rerollStep x rerolls; flat card prices priceCardC/U/R; implant price table = implants.json; implant upgrade = impUpPrice + impUpStep x count; uniques: uniquePct1..3 chance per T3 rack, uniquePerCampaign, uniqueOffer.",
+ "corps": [
+  "Solace"
+ ],
+ "city": {
+  "chains": "ABCDEFGH",
+  "avenue_names": [
+   "Neon Avenue",
+   "Copper Row",
+   "Gantry Way",
+   "Slate Street",
+   "Harbor Line",
+   "Vector Road",
+   "Ember Drive",
+   "Static Alley"
+  ],
+  "cross_street_names": [
+   "Mercer St",
+   "Dockside",
+   "Foundry Rd",
+   "Lantern Ln",
+   "Ward Gate",
+   "Tanner St",
+   "Spire St",
+   "Ninth Cross"
+  ],
+  "district_names": [
+   "Kowloon Stack",
+   "Neon Flats",
+   "Rustbelt",
+   "Canal Ward",
+   "Old Spine",
+   "Glasshouse",
+   "Low Docks",
+   "Ashgrove",
+   "Static Row",
+   "Iron Market",
+   "Blackwater",
+   "Sunken Mile"
+  ],
+  "hacks": [
+   {
+    "id": "KILL",
+    "name": "Kill switch",
+    "text": "the BLOCK SERVER's escalation starts 4 turns later"
+   },
+   {
+    "id": "ARMOR",
+    "name": "Armor strip",
+    "text": "every BLOCK SERVER segment has 2 less integrity"
+   },
+   {
+    "id": "VOLT",
+    "name": "Overvolt",
+    "text": "+8 operative health on the HQ street"
+   },
+   {
+    "id": "POWER",
+    "name": "Black market",
+    "text": "the HQ operative starts with 1 free POWER payload"
+   },
+   {
+    "id": "PLANS",
+    "name": "Floor plans",
+    "text": "the HQ street has no ELITE nodes"
+   }
+  ],
+  "hackBossHp": 2,
+  "hacksNeeded": 3,
+  "site_levers": {
+   "cityChains": 5,
+   "hackBossHp": 2,
+   "hackEsc": 4,
+   "hackPower": 1,
+   "hackRunHp": 8,
+   "hacksNeeded": 3,
+   "hqDepth": 10,
+   "hqHeatHp": 1,
+   "hqHitEasy": 3,
+   "hqHitHard": 8,
+   "hqHitMed": 5,
+   "hqRaidCapPct": 100,
+   "hqRepair": 0,
+   "hqStart": 20,
+   "reclaimDepth": 3,
+   "segPerAsset": 1,
+   "siteUnits1": 1,
+   "siteUnits2": 1,
+   "siteUnits3": 2,
+   "stTier1a": 1,
+   "stTier1b": 3,
+   "stTier1c": 3,
+   "stTier2a": 2,
+   "stTier2b": 4,
+   "stTier2c": 4,
+   "stTier3a": 5,
+   "stTier3b": 6,
+   "stTier3c": 6,
+   "stTier4a": 5,
+   "stTier4b": 6,
+   "stTier4c": 6,
+   "tierD1": "easy",
+   "tierD2": "medium",
+   "tierD3": "hard",
+   "tierHQ": "hard"
+  }
+ },
+ "heat": {
+  "heat50Hp": 1,
+  "heat75Pct": 40,
+  "heatDeath": 12,
+  "heatDown": -1,
+  "heatElite": 1,
+  "heatElitePlus": 15,
+  "heatHack": 3,
+  "heatLoss": 2,
+  "heatLossElite": 3,
+  "heatMax": 100,
+  "heatMinorEvery": 0,
+  "heatPurge": 100,
+  "heatRaid1": 25,
+  "heatRaid2": 50,
+  "heatRaid3": 75,
+  "heatRaidPct0": -15,
+  "heatRaidPct1": -10,
+  "heatRaidPct2": -5,
+  "heatRaidPct3": 0,
+  "heatRaidPct4": 8,
+  "heatRaidPct5": 16,
+  "heatScrub": 5,
+  "heatStepMax": 25,
+  "heatUnit": 20,
+  "heatUp": 99,
+  "heatWin": 8,
+  "heatWinElite": 1,
+  "lieLowHeat": 2,
+  "netRestoreHeat": 2,
+  "patrolHeat": 1,
+  "purgeBossPct": 0,
+  "purgePct": 500,
+  "purgeRecall": 1,
+  "raidVent": 5,
+  "raidVentLost": 0,
+  "shopHeat": 18,
+  "shopHeatDown": 5,
+  "shopHeatStep": 6,
+  "ventClean": 2
+ },
+ "heat_thresholds": {
+  "levers": [
+   "heatRaid1",
+   "heatRaid2",
+   "heatRaid3",
+   "heatPurge"
+  ],
+  "values": [
+   25,
+   50,
+   75,
+   100
+  ]
+ },
+ "raid_schedule": {
+  "doctrineFrom": "easy",
+  "heat50Hp": 1,
+  "heat75Pct": 40,
+  "heatRaid1": 25,
+  "heatRaid2": 50,
+  "heatRaid3": 75,
+  "heatRaidPct0": -15,
+  "heatRaidPct1": -10,
+  "heatRaidPct2": -5,
+  "heatRaidPct3": 0,
+  "heatRaidPct4": 8,
+  "heatRaidPct5": 16,
+  "hqHitEasy": 3,
+  "hqHitHard": 8,
+  "hqHitMed": 5,
+  "hqRaidCapPct": 100,
+  "purgePct": 500,
+  "raidCounterFrom": 2,
+  "raidCounterPct": 50,
+  "raidCreditsKeep": 1,
+  "raidHp100": 48,
+  "raidHp25": 100,
+  "raidHp50": 92,
+  "raidHp75": 75,
+  "raidJamCap": 1,
+  "raidKeepMax": 0,
+  "raidRounds": 4,
+  "raidRounds2": 6,
+  "raidTakeBack": 1,
+  "raidTarCap": 1,
+  "raidToTrace": 1,
+  "raidVent": 5,
+  "raidVentLost": 0,
+  "raidWaitStreet": 1,
+  "raidWallErode": 2,
+  "raidWallErodeFrom": 3,
+  "routeCostCorp": 3,
+  "routeCostOwn": 1,
+  "slotRule": 1,
+  "slotShare": 0
+ },
+ "recruit": {
+  "crewPlaces": 4,
+  "distHpPct": 100,
+  "recruitAfterOverrun": 1,
+  "recruitCost": 10,
+  "recruitFreeShort": 1,
+  "relicOffer": 2,
+  "rewardClass": 2,
+  "rewardOfferN": 3,
+  "rewardPools": "op,imp,impup,wpn,upg",
+  "rewardUpgrades": "slot,inv,depot,vault,repair",
+  "starterMaxCost": 3,
+  "starterSize": 10,
+  "starterWeapons": 1
+ },
+ "prices": {
+  "buyDepot": 18,
+  "buyDevStar": 20,
+  "buyInv": 15,
+  "buyInvMax": 4,
+  "buySlot": 30,
+  "buySlotMax": 2,
+  "buySlotStep": 15,
+  "buyVault": 18,
+  "creditsClean": 6,
+  "creditsFast": 0,
+  "creditsOverCap": 6,
+  "creditsPerSeg": 2,
+  "creditsSkip": 8,
+  "creditsStart": 0,
+  "depotMax": 2,
+  "impUpPrice": 10,
+  "impUpStep": 3,
+  "orderCost": 6,
+  "orderStarMax": 3,
+  "orderStarMul": 3,
+  "patchCost": 6,
+  "patchHeal": 6,
+  "patchStep": 3,
+  "priceCardC": 8,
+  "priceCardR": 18,
+  "priceCardU": 12,
+  "priceImpDefault": 16,
+  "removeStep": 5,
+  "repairAmt": 1,
+  "repairCost": 8,
+  "rerollBase": 3,
+  "rerollStep": 2,
+  "shopHeat": 18,
+  "shopHeatDown": 5,
+  "shopHeatStep": 6,
+  "shopHq": 3,
+  "shopHqCost": 22,
+  "shopNet": 30,
+  "shopRemove": 10,
+  "shopUpgrade": 14,
+  "transformPrice": 9,
+  "transformStep": 3,
+  "uniqueOffer": 3,
+  "uniquePct1": 33,
+  "uniquePct2": 66,
+  "uniquePct3": 100,
+  "uniquePerCampaign": 1,
+  "upg2Add": 6,
+  "upg2Step": 6,
+  "upgStep": 5,
+  "vaultInt": 2,
+  "vaultMax": 1
+ },
+ "raid_routes": {
+  "note": "v47 (designer 2026-11-16): every raid routes through claimed sites and ends at our HQ; no special PURGE. Lever routeRule 1 (0 = v46: Heat 100 is the recalled PURGE). The order of resolution is ENGINE_ORDER.md section I. Route = [target, the claimed sites on its shortest street path to HQ (routeMaxStops counts the target; lowest site id breaks ties), HQ]. Stop 1 is exactly the v46 site raid; a stop that holds ends the raid; a stop that falls sends the surviving units (plus routeLeakCarry percent of the units that breached its core in the last round) and the waves not yet played to the next stop (rounds = max(routeMinRounds, rounds not yet played)); the HQ stop is fought by the operatives stationed at HQ when the raid began, HQ damage = routeHqDmg per unit that reaches it (routeHqPerUnit 1) capped by hqRaidCapPct.",
+  "levers": {
+   "routeCarryPct": 100,
+   "routeCostCorp": 3,
+   "routeCostOwn": 1,
+   "routeFallbackFight": 0,
+   "routeHqDmg": 1,
+   "routeHqPerUnit": 1,
+   "routeLeakCarry": 30,
+   "routeMaxStops": 2,
+   "routeMinRounds": 2,
+   "routeNextWavePct": 100,
+   "routeRule": 1,
+   "routeSupOnce": 1,
+   "siteRaidHp100": 460,
+   "siteRaidRounds100": 5,
+   "siteRaidWavePct100": 100
+  },
+  "dead_with_routeRule_1": [
+   "purgePct",
+   "purgeRecall"
+  ],
+  "state_fields": {
+   "C.rctx.stops": "route ids in order, last is HQ",
+   "C.rctx.stopIdx": "index of the stop being fought",
+   "C.rctx.fell": "ids of the sites that fell in this raid",
+   "C.rctx.supUsed": "operative ids that supported a fallen stop",
+   "C.rctx.carry": "{units:[{k,hp,lane}], waves:[[unit]], rounds, from} for the next stop, null at stop 1",
+   "C.rctx.slog": "one record per fallen stop",
+   "rec.fell, rec.stops": "raid record (aftermath)"
+  },
+  "move_ids": "none added (continue, then deploy at the next stop)",
+  "log_records": "none added",
+  "golden_levers": "a golden entry may carry levers (selection.json raids[].levers); dock-purge-4 is recorded under routeRule 0",
+  "flow_code": {
+   "routeOn": "$fn:campaign.routeOn",
+   "routePath": "$fn:campaign.routePath",
+   "routeStops": "$fn:campaign.routeStops",
+   "routeNext": "$fn:campaign.routeNext",
+   "applyCarry": "$fn:campaign.applyCarry",
+   "routeLv": "$fn:campaign.routeLv",
+   "routeSeed": "$fn:campaign.routeSeed",
+   "setupStop": "$fn:campaign.setupStop",
+   "settleCash": "$fn:campaign.settleCash",
+   "settleCrew": "$fn:campaign.settleCrew",
+   "settleStock": "$fn:campaign.settleStock",
+   "stnFallback": "$fn:campaign.stnFallback",
+   "routeFallTx": "$fn:campaign.routeFallTx",
+   "beginRaid": "$fn:campaign.beginRaid",
+   "makeRaid": "$fn:campaign.makeRaid",
+   "aftermath": "$fn:campaign.aftermath"
+  }
+ },
+ "merge_anytime": {
+  "note": "v46 (designer 2026-11-16): weapon merges at any time. Lever mergeAnytime 1 (0 = v45: merges only in raid setup). NO raid scenario golden is needed: the rule is the raid-setup rule itself (AM.mergePlan / AM.mergeN, fee mergeFee = s4Fee when the result is star 4) run on a stand-in state of one operative's weapons. Where it lives in the page: lkState, lkPlan, lkWhy, lkApply, lkMove, lkMoves, armWhy (mg), armMove (:m), campaign_auto.html. Stand-in state order = raid start order (equipped locker entries, starters, spare locker entries, shared carry, the bought weapon last), so the survivor is the same weapon as in setup: a starter first, else the lowest id equipped copy, else the lowest id. The survivor is never a carry copy (a carry-only set does not merge); consumed carry copies leave C.carry. Mods: the survivor keeps its mod, else takes the first consumed mod, the rest are lost (setup puts them in the raid mod bag; the city has none). Only on the city map (screen map, not in a netrun, not an advance choice); refused in a raid.",
+  "levers": {
+   "mergeAnytime": 1
+  },
+  "move_ids": [
+   "lmerge:OPID:KEY:STAR (merge one set of the operative's weapons of that kind and star; fee only when the result is star 4)",
+   "arm:w:STATION:I@OPID:m (buy the armory offer and merge it at once with the operative's copies; the bought weapon is never stored, so a full locker is no reason to refuse and the spare cap can never be exceeded)"
+  ],
+  "state_fields": "none added: a merge edits op.keep (st, mod), op.sst / op.smod (a starter that is the survivor) and C.carry; C.cSpent.merge counts the star 4 fee",
+  "bot": "botLkMerge: the city bot merges every legal set before its other city moves",
+  "view": "Armory panel: MERGE button per distinct weapon of each operative at a station (red no match / max star), and +MERGE on an armory offer that completes a set"
+ },
+ "relics": {
+  "armorer": {
+   "n": "Armorer",
+   "tx": "Weapons merge at 2 copies instead of 3.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "REWIRE"
+   ]
+  },
+  "claymore": {
+   "n": "Claymore",
+   "tx": "Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "DELAY"
+   ]
+  },
+  "fence": {
+   "n": "Fence",
+   "tx": "+1 credit every round.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "ENERGY"
+   ]
+  },
+  "longrifle": {
+   "n": "Long Rifle schematics",
+   "tx": "The Long Rifle joins the shop.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "MARK"
+   ]
+  },
+  "quarter": {
+   "n": "Quartermaster",
+   "tx": "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots). With weapon lockers: the unequipped ones carry too (the equipped ones stay in their operative's locker).",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "REWIRE"
+   ]
+  }
+ },
+ "starter_weapon_bias": {
+  "FIXER": [
+   "SMG",
+   "GL",
+   "BARRIER"
+  ],
+  "GUNNER": [
+   "SMG",
+   "RAIL",
+   "PISTOL"
+  ],
+  "HACKER": [
+   "JAMMER",
+   "DRONES",
+   "PISTOL"
+  ],
+  "SAPPER": [
+   "NAIL",
+   "BARRIER",
+   "FLAMER",
+   "CHARGE"
+  ]
+ },
+ "stations": {
+  "note": "v37 stationed cells (designer 2026-11-14) and v38 site raids (designer 2026-11-15), docs/design/campaign_b/STATIONING_SPEC.md sections 3, 8, 9; IN the port scope (designer 2026-11-15, PORT_SPEC section 14). Stationing is behind lever stationing (0 = the v36 rules exactly), site raids behind lever siteRaid (0 = the v37 road raids exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Like the rest of the campaign flow (campaign.json flow_code) it is not content: no row needs an operation (ops are for content rows: cards, statuses, units, devices...). Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
+  "adjacency": "Sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",
+  "state_fields": {
+   "C.stn.at": "operative id -> station (HQ or claimed site id)",
+   "C.stn.last": "id of the operative who launched the most recent netrun (the pin under pinRule 2 and 3), cleared when the next raid has resolved",
+   "C.stn.paid": "paid restation moves since the last raid (raises the credit price by restationStep each)",
+   "C.stn.launches": "station id -> netruns launched from it since the last raid (the trace road)",
+   "C.stn.regroup": "operative ids that may still restation once for free (pinRule 0), set when a raid resolves, cleared at the next launch",
+   "C.stn.n": "cumulative counters for reports",
+   "C.adv": "pending advance choice after a won netrun: {op, site}"
+  },
+  "log_records": [
+   "launch",
+   "station",
+   "advance",
+   "evac"
+  ],
+  "levers": {
+   "evacuate": 1,
+   "pinRule": 3,
+   "raidToTrace": 1,
+   "reinforce": 0,
+   "remoteHeat": 4,
+   "restationCost": 10,
+   "restationHeat": 4,
+   "restationStep": 5,
+   "stationCap": 1,
+   "stationing": 1
+  },
+  "raid_levers": {
+   "stnSpread": 2,
+   "stnHqSpread": 3
+  },
+  "pin_rules": [
+   {
+    "id": 0,
+    "name": "A locked cells",
+    "last_runner_pinned": true,
+    "others_pinned": true,
+    "regroup_unpins": true,
+    "restation_free": true,
+    "pin_text": "locked cells: a cell moves only by advancing on a win, or in the free regroup after a raid"
+   },
+   {
+    "id": 1,
+    "name": "B paid restation",
+    "last_runner_pinned": false,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": false,
+    "pin_text": ""
+   },
+   {
+    "id": 2,
+    "name": "C last runner fixed",
+    "last_runner_pinned": true,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": true,
+    "pin_text": "ran the last netrun: held at their tap until the next raid has resolved"
+   },
+   {
+    "id": 3,
+    "name": "last runner fixed, the rest pay",
+    "last_runner_pinned": true,
+    "others_pinned": false,
+    "regroup_unpins": false,
+    "restation_free": false,
+    "pin_text": "ran the last netrun: held at their tap until the next raid has resolved"
+   }
+  ],
+  "reach": {
+   "rule": "A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap.",
+   "code": "$fn:campaign.reachInfo",
+   "neighbors": "$fn:campaign.nbrIds"
+  },
+  "moves": [
+   {
+    "id_form": "station:<opid>@<HQ|site id>:<heat|cr|free>",
+    "screen": "map",
+    "rule": "restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",
+    "code": "$fn:campaign.stationMove"
+   },
+   {
+    "id_form": "advance:<yes|no>",
+    "screen": "map (after a won netrun, state C.adv)",
+    "rule": "the winner stays or moves into the site just taken, free whatever the pins",
+    "code": "$fn:campaign.advanceMove"
+   },
+   {
+    "id_form": "evac:<opid>",
+    "screen": "brief (raid briefing)",
+    "rule": "an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",
+    "code": "$fn:campaign.evacMove"
+   }
+  ],
+  "raid": {
+   "roster": "$fn:campaign.rosterOf",
+   "forecast": "$fn:campaign.raidForecast",
+   "trace_road": "$fn:campaign.traceRoad",
+   "anchor": "$fn:campaign.stnAnchor",
+   "auto_place": "$fn:campaign.stnAutoPlace",
+   "after_raid": "$fn:campaign.stnAfterRaid",
+   "rule": "Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."
+  },
+  "site_raids": {
+   "levers": {
+    "purgeRecall": 1,
+    "siteRaid": 1,
+    "siteRaidCore": 8,
+    "siteRaidHp100": 460,
+    "siteRaidHp25": 170,
+    "siteRaidHp50": 100,
+    "siteRaidHp75": 170,
+    "siteRaidHqLanes": 2,
+    "siteRaidIncomePct": 100,
+    "siteRaidPad": 2,
+    "siteRaidRadius": 6,
+    "siteRaidRounds": 3,
+    "siteRaidRounds100": 5,
+    "siteRaidSupport": 1,
+    "siteRaidWavePct100": 100,
+    "siteRaidWavePct25": 100,
+    "siteRaidWavePct50": 90,
+    "siteRaidWavePct75": 100
+   },
+   "raid_levers": {
+    "stnSupSpread": 3
+   },
+   "rules": [
+    "The Heat 25 / 50 / 75 raids (not raid scenarios unless the spec has site) take routeFor -> siteRaidRoute; the PURGE (heatPurge) stays a road raid.",
+    "Target (siteRaidTarget): the claimed site with the most netruns launched from it since the last raid (traceSite; ties: smaller id), else the latest claimed site (largest claimedAt; ties: smaller id), else our HQ.",
+    "Layout (siteRaidRoute): a cross of lanes siteRaidRadius cells long (at least 3) meeting on the target cell, padded by siteRaidPad; the core cell sits one step behind the target on the side of the first neighbor that is ours (order W, N, S, E; none: W); one lane per other side whose neighbor is not ours; no such side: one lane from the nearest site not claimed (ties: smaller id). Target HQ: siteRaidHqLanes lanes (E, N, S).",
+    "Size (makeRaid): ROUNDS = siteRaidRounds, CORE = siteRaidCore, INCOME = round(INCOME x siteRaidIncomePct / 100) (smallLv); smallTrim keeps round(n x siteRaidWavePct<tier> / 100) units of each wave (at least 1, evenly spaced: unit floor(i x n / k)); smallHp scales unit health by siteRaidHp<tier> percent (at least 1). tier = the Heat tier 25 / 50 / 75 (srTier).",
+    "Roster (siteRosterOf): the target operative (kind site), with siteRaidSupport every operative at a claimed site next to the target (kind support, side = the direction of their site: W / E by column, else N / S by row; placed within stnSupSpread cells of the target); everyone else sits out (kind out); the operative away on a netrun (awayCs) is away. Target HQ: the operatives at HQ (kind hq). An empty roster is allowed (the slots defend alone).",
+    "Result (aftermath): lost (outcome lost, or the target contested) = the site is taken back, its operative falls back to HQ, no HQ damage, Heat as an overrun; held = Heat vents as held. Evacuate ends the raid at once as lost without a fight (smallEvacEnd).",
+    "PURGE with purgeRecall (recallRosterOf): every living operative is recalled to HQ (kind recall) and fights on the full road, placed freely; the road is the usual random road (no trace); HQ damage as in v36."
+   ],
+   "state_fields": {
+    "site.claimedAt": "claim order of a site (C.claimSeq + 1 at each claim): the latest claimed site is the fallback target",
+    "C.claimSeq": "claims so far",
+    "C.rctx.route.sr": "the site raid of the current raid: {small, kind site|hq, target, why launches|latest|hq, n, core, lanes [{side, from, far}], neighbors}",
+    "roster where[op]": "site | support {site, from, side} | hq | recall | out {at} | away"
+   },
+   "flow_code": {
+    "siteRaidOn": "$fn:campaign.siteRaidOn",
+    "isPurgeThr": "$fn:campaign.isPurgeThr",
+    "siteRaidTarget": "$fn:campaign.siteRaidTarget",
+    "siteRaidRoute": "$fn:campaign.siteRaidRoute",
+    "siteNbr": "$fn:campaign.siteNbr",
+    "siteRosterOf": "$fn:campaign.siteRosterOf",
+    "recallRosterOf": "$fn:campaign.recallRosterOf",
+    "smallTrim": "$fn:campaign.smallTrim",
+    "smallHp": "$fn:campaign.smallHp",
+    "smallLv": "$fn:campaign.smallLv",
+    "srTier": "$fn:campaign.srTier",
+    "smallEvacEnd": "$fn:campaign.smallEvacEnd"
+   }
+  },
+  "flow_code": {
+   "stn": "$fn:campaign.stn",
+   "stOf": "$fn:campaign.stOf",
+   "nbrIds": "$fn:campaign.nbrIds",
+   "claimedIds": "$fn:campaign.claimedIds",
+   "reachInfo": "$fn:campaign.reachInfo",
+   "runnable": "$fn:campaign.runnable",
+   "noRun": "$fn:campaign.noRun",
+   "pinOf": "$fn:campaign.pinOf",
+   "moveFree": "$fn:campaign.moveFree",
+   "restPrice": "$fn:campaign.restPrice",
+   "occupants": "$fn:campaign.occupants",
+   "stationWhy": "$fn:campaign.stationWhy",
+   "stationMove": "$fn:campaign.stationMove",
+   "stationMoves": "$fn:campaign.stationMoves",
+   "advMoves": "$fn:campaign.advMoves",
+   "advanceMove": "$fn:campaign.advanceMove",
+   "rosterOf": "$fn:campaign.rosterOf",
+   "raidForecast": "$fn:campaign.raidForecast",
+   "traceSite": "$fn:campaign.traceSite",
+   "traceRoad": "$fn:campaign.traceRoad",
+   "evacWhy": "$fn:campaign.evacWhy",
+   "evacMove": "$fn:campaign.evacMove",
+   "stnAfterRaid": "$fn:campaign.stnAfterRaid",
+   "stnAnchor": "$fn:campaign.stnAnchor",
+   "stnAutoPlace": "$fn:campaign.stnAutoPlace",
+   "enterSite": "$fn:campaign.enterSite",
+   "routeFor": "$fn:campaign.routeFor",
+   "raidCrew": "$fn:campaign.raidCrew",
+   "makeRaid": "$fn:campaign.makeRaid",
+   "stnOn": "$fn:campaign.stnOn",
+   "stnActive": "$fn:campaign.stnActive"
+  }
+ },
+ "crew_roll": {
+  "note": "callsigns = AM NAMES (rollOp picks a free one), op_classes = OPK (the new-campaign roll and the recruit pool walk it), class_order = Object.keys(AM.CLS) (rollOp's random class), starter_core = TK STARTER_CORE (starterCards: the first starterSize - class starters of it, then the class starters), workshop_devices = WS_DEVK (the device kinds ws:dev:K may star)",
+  "callsigns": [
+   "Vex",
+   "Rook",
+   "Juno",
+   "Kestrel",
+   "Mox",
+   "Tallow",
+   "Wren",
+   "Dice",
+   "Sable",
+   "Ozzy",
+   "Pike",
+   "Lark",
+   "Nyx",
+   "Bram",
+   "Cinder",
+   "Fuse",
+   "Halo",
+   "Ivo",
+   "Jinx",
+   "Koda",
+   "Lux",
+   "Mako",
+   "Nell",
+   "Quill",
+   "Rhee",
+   "Sixer",
+   "Tamsin",
+   "Ursa"
+  ],
+  "op_classes": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "class_order": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "starter_core": [
+   "BREACH",
+   "BREACH",
+   "BREACH",
+   "FORTIFY",
+   "FORTIFY",
+   "NUDGE",
+   "BREACH",
+   "FORTIFY",
+   "NUDGE",
+   "BREACH",
+   "FORTIFY",
+   "BREACH"
+  ],
+  "workshop_devices": [
+   "BARRICADE",
+   "MINE",
+   "TAR",
+   "SHOCK",
+   "DECOY",
+   "BEACON",
+   "SENTRY"
+  ]
+ },
+ "raid_side": {
+  "note": "relic_order = RELK (the aftermath shuffles the relics not in the kit, in this order, on the operatives stream), carry_relic = the relic carryOn reads (the Quartermaster: the drafted weapons carry over), slot_kinds = SLOTK (the brief's slot: move), slot_default = the kind a slot of a site with no asset kind gets (initSlots), raid_tiers = tierFor's TIERS (the fight tier steps), doctrine_shape / doctrine_counter = doctrineOf's pools (the counter pool joins from raidCounterFrom), rbuild_order = AM RBUILDS ids in page order (buildOf: the first best build wins)",
+  "relic_order": [
+   "longrifle",
+   "armorer",
+   "claymore",
+   "fence",
+   "quarter"
+  ],
+  "carry_relic": "quarter",
+  "slot_kinds": [
+   "TURRET",
+   "FIREWALL",
+   "RELAY",
+   "NODE",
+   "SPAWNER",
+   "CACHE"
+  ],
+  "slot_default": "TURRET",
+  "raid_tiers": [
+   "easy",
+   "medium",
+   "hard"
+  ],
+  "doctrine_shape": [
+   "ARMORED",
+   "SWARM",
+   "BLITZ"
+  ],
+  "doctrine_counter": [
+   "SIEGE",
+   "SHELLING",
+   "JAMMING",
+   "FLANKING"
+  ],
+  "rbuild_order": [
+   "BRAWLER",
+   "NEST",
+   "LOCKDOWN",
+   "FORTRESS",
+   "ENGINEER",
+   "TALL",
+   "WIDE",
+   "KILLZONE",
+   "BANK"
+  ],
+  "device_stars": {
+   "SENTRY": [
+    [
+     "devSentryDmg",
+     "dsSentry"
+    ]
+   ],
+   "BARRICADE": [
+    [
+     "devBarHp",
+     "dsBarHp"
+    ]
+   ],
+   "MINE": [
+    [
+     "devMineDmg",
+     "dsMineDmg"
+    ],
+    [
+     "devMineSplash",
+     "dsMineSplash"
+    ]
+   ],
+   "TAR": [
+    [
+     "tarTurns",
+     "dsTarTurns"
+    ]
+   ],
+   "SHOCK": [
+    [
+     "devShockDmg",
+     "dsShockDmg"
+    ]
+   ],
+   "DECOY": [
+    [
+     "devDecoyHp",
+     "dsDecoyHp"
+    ]
+   ],
+   "BEACON": [
+    [
+     "devBeaconDmg",
+     "dsBeaconDmg"
+    ],
+    [
+     "beaconReach",
+     "dsBeaconReach"
+    ]
+   ]
+  },
+  "hack_effects": {
+   "hackPower": "POWER",
+   "hackRunHp": "VOLT",
+   "hackBossHp": "ARMOR",
+   "hackEsc": "KILL",
+   "noElite": "PLANS"
+  }
+ },
+ "flow_code": {
+  "maybeRaid": "$fn:campaign.maybeRaid",
+  "beginRaid": "$fn:campaign.beginRaid",
+  "finishFight": "$fn:campaign.finishFight",
+  "aftermath": "$fn:campaign.aftermath",
+  "claimSite": "$fn:campaign.claimSite",
+  "heatAdd": "$fn:campaign.heatAdd",
+  "nextThr": "$fn:campaign.nextThr",
+  "genCity2": "$fn:campaign.genCity2",
+  "newCampaign": "$fn:campaign.newCampaign"
+ }
+}

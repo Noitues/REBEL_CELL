@@ -1,0 +1,126 @@
+{
+ "T1_okay_nh1_measured": {
+  "router": 7.2,
+  "router_adj": 8.0,
+  "router_noadj": 6.8,
+  "elite": 12.9,
+  "rack": 20.8
+ },
+ "T1_okay_with_hold_a1": {
+  "router": 8.6,
+  "router_adj": 10.1,
+  "router_noadj": 7.9,
+  "elite": 16.4,
+  "rack": 25.8
+ },
+ "T1_okay_fold_a1xPOOL_MULT": {
+  "router": 7.1,
+  "router_adj": 8.0,
+  "router_noadj": 6.7,
+  "elite": 12.9,
+  "rack": 20.7
+ },
+ "T1_good_with_hold_look": {
+  "router": 8.6,
+  "router_adj": 11.2,
+  "router_noadj": 7.2,
+  "elite": 11.1,
+  "rack": 18.4
+ },
+ "T1_good_fold": {
+  "router": 7.1,
+  "router_adj": 8.9,
+  "router_noadj": 6.2,
+  "elite": 8.8,
+  "rack": 14.8
+ },
+ "T1_good_fold_GOOD_F": {
+  "router": 6.5,
+  "router_adj": 7.3,
+  "router_noadj": 6.1,
+  "elite": 10.7,
+  "rack": 15.4
+ },
+ "T2_okay_fold_adj0.33": {
+  "router": 9.4,
+  "router_adj": 9.7,
+  "router_noadj": 9.2,
+  "elite": 9.6,
+  "rack": 14.2
+ },
+ "T2_okay_fold_adj0.67": {
+  "router": 9.5,
+  "router_adj": 9.7,
+  "router_noadj": 9.2,
+  "elite": 9.6,
+  "rack": 14.2
+ },
+ "T2_okay_fold_adj1.00": {
+  "router": 9.7,
+  "router_adj": 9.7,
+  "router_noadj": 9.2,
+  "elite": 9.6,
+  "rack": 14.2
+ },
+ "T3_okay_fold_adj0.33": {
+  "router": 8.9,
+  "router_adj": 9.8,
+  "router_noadj": 8.4,
+  "elite": 10.6,
+  "rack": 15.5
+ },
+ "T3_okay_fold_adj0.67": {
+  "router": 9.4,
+  "router_adj": 9.8,
+  "router_noadj": 8.4,
+  "elite": 10.6,
+  "rack": 15.5
+ },
+ "T3_okay_fold_adj1.00": {
+  "router": 9.8,
+  "router_adj": 9.8,
+  "router_noadj": 8.4,
+  "elite": 10.6,
+  "rack": 15.5
+ },
+ "godot_bots_T1_greedy_holdless": {
+  "router": 6.8,
+  "elite": 14.6,
+  "rack": 26.0
+ },
+ "nh1_minus_godot": {
+  "router": 0.4,
+  "elite": -1.7,
+  "rack": -5.2
+ },
+ "surv_nh1_jack6": {
+  "survive": 90.9,
+  "clear": 80.1,
+  "died": 9.1
+ },
+ "surv_nh1_nojack": {
+  "survive": 85.3,
+  "clear": 85.3,
+  "died": 14.7
+ },
+ "surv_fold_jack6": {
+  "survive": 91.9,
+  "clear": 84.1,
+  "died": 8.1
+ },
+ "surv_fold_nojack": {
+  "survive": 88.6,
+  "clear": 88.6,
+  "died": 11.4
+ },
+ "surv_with_hold_jack6": {
+  "survive": 87.1,
+  "clear": 83.3,
+  "died": 12.9
+ },
+ "surv_with_hold_nojack": {
+  "survive": 85.3,
+  "clear": 85.3,
+  "died": 14.7
+ }
+}

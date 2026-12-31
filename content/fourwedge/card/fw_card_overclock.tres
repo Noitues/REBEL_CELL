@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 2
+cost_x = false
+display_name = "OVERCLOCK"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "ACTS AGAIN",
+"multiplier": "×2",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "BASIC"
+id = &"fw_card_overclock"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "OVERCLOCK"
+rarity = "C"
+readings = PackedStringArray()
+rule_text = "The wedge acts once more."
+tags = PackedStringArray()
+target = "TG_OWN_WEDGE"

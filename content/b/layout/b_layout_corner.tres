@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Corner L"
+width = 9
+height = 7
+hq_cell = PackedInt32Array(8, 6)
+paths = [{
+"cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6]]
+}]
+sites = [[4, 0], [8, 3]]
+no_build = []
+spur = []
+note = "the HQ in a corner, one long L-shaped approach along two edges"
+validator_errors = PackedStringArray()
+id = &"b_layout_corner"
+proto_id = "corner"

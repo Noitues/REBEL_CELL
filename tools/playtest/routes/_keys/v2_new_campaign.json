@@ -1,0 +1,68 @@
+{
+ "name": "v2_new_campaign",
+ "build": "any",
+ "game": "v2",
+ "start": "title",
+ "provisional": "Verified 2026-10-29 (V1a) against the S7 build: the title's New campaign makes a v2 campaign; positions are the 1280x720 title, setup START (1210,68) and the HQ JACK IN (1175,620). Waits are long and buttons are hovered before the click on purpose: a fresh private copy loads slowly (LOADING screens). Dialogs on the way take the keyboard: Tab or arrows move the highlight, Enter presses, Esc cancels.",
+ "steps": [
+  {
+   "do": [
+    {
+     "type": "wait",
+     "seconds": 6.0
+    }
+   ],
+   "timeout": 20,
+   "note": "title settled"
+  },
+  {
+   "do": [
+    {
+     "type": "move",
+     "x": 500,
+     "y": 410
+    },
+    {
+     "type": "click",
+     "x": 500,
+     "y": 410
+    },
+    {
+     "type": "wait",
+     "seconds": 8.0
+    }
+   ],
+   "timeout": 25,
+   "note": "OVERTHROW (new campaign): the setup page"
+  },
+  {
+   "do": [
+    {
+     "type": "wait",
+     "seconds": 1.0
+    },
+    {
+     "type": "move",
+     "x": 1210,
+     "y": 68
+    },
+    {
+     "type": "wait",
+     "seconds": 0.8
+    },
+    {
+     "type": "click",
+     "x": 1210,
+     "y": 68
+    },
+    {
+     "type": "wait",
+     "seconds": 8.0
+    }
+   ],
+   "timeout": 25,
+   "note": "START: the HQ"
+  }
+ ],
+ "end": "HQ of a fresh v2 Solace campaign (two Breakers, 20 Schematics, home 50)"
+}

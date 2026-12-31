@@ -1,5 +1,9 @@
 # REBEL_CELL — Art Bible v2
 
+> **Banner (G5c, 2026-11-21): the combat and raid sections describe retired screens** (the wheel, Shifting Waves, the Infected
+> Tide). The art pass owns this document; it is updated only from designer-approved picks in
+> `docs/design/campaign_b/ART_CANDIDATES.md` (S9, Solace look accepted 2026-11-21). Rules live in `docs/GDD.md` (v3).
+
 **Status:** v2.0 (2026-10-05), rewritten from the concept-art direction pass (rounds 1–43).
 **Supersedes:** `docs/ART_BIBLE_v1.md` (v1.0, 2026-09-28). v1 stays as the record; where this
 document is silent, v1 still applies (layout grid, component states, input widgets, definition

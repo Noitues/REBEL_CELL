@@ -44,7 +44,14 @@ const HEIGHT_DECIMALS := 3
 const FIXED_CONFIG_PATH := "res://content/config/campaign_config.tres"
 
 static var _cache: Dictionary = {}
+## RC1: the running Campaign B campaign's city seed (BGame sets it on a new campaign or a load in city mode; 0 = none),
+## so every view of the game draws that campaign's own city.
+static var b_campaign_seed: int = 0
 static var _mutex: Mutex = Mutex.new()
+## PERF3: generations hold this lock, not `_mutex`, so a worker generating a city never blocks a main-thread lookup of a plan
+## already made (the title's prefetch held the one lock for ~2 s and every CityPlan call on the main thread waited). One
+## generation at a time, as before.
+static var _gen_mutex: Mutex = Mutex.new()
 static var _gen_config: CampaignConfigData = null
 ## The corporations' Site layouts (corp id -> PackedVector2Array of uv), read once from CORP_DIR.
 static var _uvs: Dictionary = {}
@@ -118,8 +125,24 @@ func sea_cells() -> Array[Vector2i]:
 	return out
 
 
-## The land lots inside `rect` with a sea lot as a 4-neighbour (the sea wall's lots), row by row.
+## PERF3: shoreline() made once per plan (the map's return built it again for the masts: ~0.1 s).
+var _shoreline: Array[Vector2i] = []
+var _shoreline_made: bool = false
+var _shoreline_lock: Mutex = Mutex.new()
+
+
+## The land lots inside `rect` with a sea lot as a 4-neighbour (the sea wall's lots), row by row. A copy (made once per plan).
 func shoreline() -> Array[Vector2i]:
+	_shoreline_lock.lock()
+	if not _shoreline_made:
+		_shoreline = _make_shoreline()
+		_shoreline_made = true
+	var out := _shoreline.duplicate()
+	_shoreline_lock.unlock()
+	return out
+
+
+func _make_shoreline() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if coast.is_empty():
 		return out
@@ -223,12 +246,8 @@ static func default_seed() -> int:
 
 ## The city seed of the running campaign (its `city_seed`; 0 = the default city), else the default seed.
 static func current_seed() -> int:
-	var loop := Engine.get_main_loop() as SceneTree
-	var rm: Node = loop.root.get_node_or_null("RunManager") if loop != null else null
-	if rm != null:
-		var c: Variant = rm.get("campaign")
-		if c is CampaignState and (c as CampaignState).city_seed != 0:
-			return (c as CampaignState).city_seed
+	if b_campaign_seed != 0:
+		return b_campaign_seed
 	return default_seed()
 
 
@@ -241,10 +260,21 @@ static func current() -> CityPlan:
 static func for_seed(p_seed: int) -> CityPlan:
 	_mutex.lock()
 	var p: CityPlan = _cache.get(p_seed)
-	if p == null:
-		p = generate(p_seed, _config())
-		_cache[p_seed] = p
+	if p != null:
+		_mutex.unlock()
+		return p
+	var cfg := _config()
 	_mutex.unlock()
+	_gen_mutex.lock()
+	_mutex.lock()
+	p = _cache.get(p_seed)
+	_mutex.unlock()
+	if p == null:
+		p = generate(p_seed, cfg)
+		_mutex.lock()
+		_cache[p_seed] = p
+		_mutex.unlock()
+	_gen_mutex.unlock()
 	return p
 
 

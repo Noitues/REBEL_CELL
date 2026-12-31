@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BHqDamageLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b_hq/b_hq_damage_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stage_shares = PackedFloat32Array(0.8, 0.6, 0.4, 0.2)
+picture_path = "res://assets/b_hq/hq_room_place.jpg"
+neon_rect = Rect2(0.25, 0.03, 0.43, 0.22)
+neon_dead_rect = Rect2(0.474, 0.03, 0.206, 0.22)
+bulb_at = Vector2(0.468, 0.338)
+window_rect = Rect2(0.03, 0.29, 0.88, 0.71)
+crack_points = PackedVector2Array(0.2, 0.55, 0.76, 0.47, 0.42, 0.86, 0.6, 0.66)
+crack_arms = 6
+crack_reach = 0.13
+crack_px = 1.0
+crack_color = Color(0.92, 0.95, 1, 0.85)
+dead_neon = Color(0.07, 0.06, 0.09, 0.9)
+spark_color = Color(1, 0.86, 0.45, 1)
+spark_rays = 7
+spark_reach = 0.06
+spark_px = 1.5
+tape_panes = Array[Rect2]([Rect2(0.055, 0.33, 0.265, 0.42), Rect2(0.625, 0.33, 0.275, 0.42)])
+tape_share = 0.06
+tape_color = Color(0.74, 0.72, 0.65, 0.92)
+scorch_points = PackedVector2Array(0.1, 0.95, 0.9, 0.2)
+scorch_share = 0.24
+scorch_color = Color(0.04, 0.02, 0.02, 0.3)
+scorch_rings = 5
+dark_color = Color(0.02, 0.02, 0.05, 0.55)
+bulb_dead = Color(0.16, 0.15, 0.17, 1)
+bulb_share = 0.06
+tally_at = Vector2(0.76, 0.64)
+tally_gap = 0.06
+tally_height = 0.26
+frame_px = 2.0
