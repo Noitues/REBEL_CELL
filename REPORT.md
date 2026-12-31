@@ -1,3 +1,17 @@
+# 8758f23b1: FINISHED (31 December) - on top of 436e3305a (entry below, not joined yet: take this hash); hub up to 2bf1d72aa merged in
+
+**1. What lies under the mouse** (doors' find): one question takes about 0.06 ms here, on the last raid's board. The streets' boxes and roadblock places are kept in a table (`RaidBoardBars`), made anew only when camera, size or raid change. Test: a grid of 576 points, old way against new, on two raids and with the camera closer, moved, turned and in perspective: the same street everywhere. I did not measure doors' own 12 ms case at the last boss; please have them measure it again.
+
+**2. World's find, the only FOAM laid and the mast's free traps locked:** the lock was already gone with 436e3305a (cards follow the rules' own list of corners). World's raid (`game_raid_by_hand -- --win=300 --seed=2`) is now played to its end. New: such a card says how many free traps the mast still gives, not 0.
+
+**3. doors' 54db77f26 and 0528043c3:** the first touches only `mouse_player.gd`; the `raid_burn_row.gd` mend is in 0528043c3. Neither is taken here: they come with batch 30.
+
+**Tests:** 10 scripts, 159 tests, 0 failing. After that one small tidy-up in `raid_board_hands.gd`; its own two tests run again, green. Full suite not run.
+
+**Nothing open for you.** The 5.9 s and the two presses stay, as decided. The drawing error seen once in "a raid is won by hand" did not come again; cause still not found.
+
+---
+
 # 436e3305a: FINISHED (31 December) - your two finds from 17:02; hub up to 1a3cbdab0 (batch 29, with doors d53945a68) merged in
 
 **1. A raid left in the middle goes on where it was left.** Every accepted move goes into the save. CONTINUE does them again and stands at the same picture: no DEFEND, no MARKET, no scene.
