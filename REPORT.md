@@ -1,5 +1,20 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: `81923c2a2` (take this one): the small ones, and a rule for you to decide
+
+Eight related scripts green, compile check clean. Picture: `films/small_ones.jpg`.
+
+- **Card:** the runner's name (OZZY) instead of OPERATIVE, on every page but the fight. The fight's own plate still says OPERATIVE: its file is one of world's eight, and the fight screen is approved. Say if it should follow after 27. The photo does not fit: beside heart, number and shields it would be thumbnail size, and over the card it meets the first-aid kit in the shop.
+- **TARGET in the overview:** the ring does not cover it. My pictures were taken while the pencil was still writing (TARGC); written out, the word stands free of the ring. The lab now waits for it. Nothing moved.
+- **TAKE:** the lock hangs outside the corner, the word is whole; the stash's TAKE IT likewise.
+
+**Rule to decide: the runner's max health does nothing in the four-wedge fight.** Integrity is ceil(health x 15 / max health), and a street starts at full health, so every run starts at 15 of 15. Without effect are therefore:
+- the price of two uniques ("your max health is 3 / 4 lower"): they are free, and heals are even worth slightly more with them;
+- the hack OVERVOLT ("+8 operative health on the HQ street"): it gives nothing;
+- the classes' health (fixer 33, hacker 27, sapper and gunner 30), and +2 per level.
+
+So there is no true number to write into those texts. My proposal: the scale stays 15 for a max health of 30, and each 2 points more or less are 1 integrity (fixer 17, hacker 14, OVERVOLT +4, the uniques -2). That changes the balance, so it is the designer's to say. I changed nothing, and asked the group that records the old-raid saves to leave the texts until then.
+
 ## 2026-12-31, latest: `8f652c681` (take this one): your four points, and health told in one scale
 
 About 100 related scripts green, compile check clean, no full run. Picture: `films/netrun_round2.jpg` (left before, right now; last picture: the shop's window without implants).
