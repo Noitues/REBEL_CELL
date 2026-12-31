@@ -1,7 +1,7 @@
 extends Control
 ## Films the start of the joined game, with saves of its own and only what a player can press: from the title by START through the first night to the first
 ## run, and practice there and back.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first [skip] | later | practice | leave | dark
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first [skip] [next] | later | practice | leave | dark
 ## `later`: another campaign is saved already, the night is short. `leave`: practice is left in the middle. `dark`: the lights of QUIT, without the end of the program.
 
 const DIR := "user://first_lab"
@@ -87,6 +87,15 @@ func _first() -> void:
 	await _wait(LOOK)
 	game.stage.view.confirm()
 	await _until(func() -> bool: return game.view is FwFightScreen and not game.stage.moving())
+	if "next" in OS.get_cmdline_user_args():  # and the first fight of the run's own
+		for i in TURNS:
+			if game.gs.ss.fw.is_over():
+				break
+			await _turn(game.view as FwFightScreen, game.gs.ss.fw)
+		await _wait(LOOK * 1.5)
+		print("next fight: ", game.gs.ss.fw.outcome())
+		game.apply_intent(FwStreetAdapter.MOVE_CONTINUE)
+		await _wait(LOOK * 3.0)
 
 
 func _practice(leaves: bool) -> void:

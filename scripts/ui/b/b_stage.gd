@@ -116,6 +116,12 @@ func stage_fight(fight: FwFightScreen) -> void:
 	_fight = fight
 
 
+## The ring as the fight shows it now: its last turn has been played since the page was laid. Another ring than that under the fight's name would take the
+## fight's own picture away while it fades.
+func _ring_now() -> Dictionary:
+	return _fight.view.wheel.state if is_instance_valid(_fight) else _wheel
+
+
 ## True once the room's lock has been broken.
 func is_open() -> bool:
 	return opening != null
@@ -213,7 +219,7 @@ func _off_the_door() -> void:
 	staying.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
 	staying.gone.connect(_go_out)
 	add_child(staying)
-	staying.start(lock, _wheel)
+	staying.start(lock, _ring_now())
 
 
 # --- The rooms --------------------------------------------------------------------------------
@@ -283,7 +289,7 @@ func _open_lock(then: Callable = page_due.emit) -> void:
 	opening.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
 	opening.opened.connect(then)
 	add_child(opening)
-	opening.start(lock, _wheel)
+	opening.start(lock, _ring_now())
 
 
 ## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
@@ -297,7 +303,7 @@ func lose(gs: BCampaignSession) -> void:
 	else:
 		end.photo_due.connect(func() -> void: end.lay_fight(losing, losing.picture(), losing.hub_box()))
 		end.fell.connect(_shut)
-	losing.start(lock, _wheel)
+	losing.start(lock, _ring_now())
 
 
 ## The lock and what is left of the ring go.
