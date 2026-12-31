@@ -61,6 +61,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | City: the campaign's map | The city between runs IS the map: CONTINUE, a place, a person, JACK IN, home again, quit, all in one camera. Switch `city_view_look.tres`, `on`. **Still only on the old page behind NETWORK (to be closed next):** claiming a site and its node type, repair / upgrade / PATROL; stationing people, DEFENSE and the armory; recruiting another class, boosts, unlocks, ring segments; SCRUB and the Heat terminal; DAEMONS; Exploits held; work order, map key, ON AIR. Raid setup and raids keep their old pages (DEFEND) | 30 Dec | `city_campaign.gd`, `city_campaign_map.gd`, `storyboards/transitions/city_campaign.md` | in the game |
 | City: ground that is not ours | Not dark: cold teal-white windows, cold side streets, few small signs (`their_life`); all that is warm is ours | 30 Dec | `shaders/city_view/` | orchestrator, from the designer's words |
 | Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road; a terminal's event stands over the same street with its room live on the CAM | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
+| Netrun: GRID VIEW | The camera rises from the street to the city view (YOUR RUN, the site, our HQ) and dives back on BACK TO THE STREET, a click or Esc; no page, no cut | 31 Dec | `scripts/ui/world/`, `city_view/` | in the game |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
@@ -73,6 +74,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: named combos | Each has a scene of its own: FLASHOVER, STAMPEDE, BOOMERANG, BLIND PANIC, MUTINY, WIPEOUT | 30 Dec | `raid_board_hold.gd` and the parts beside it | in the labs; STAMPEDE and WIPEOUT approved, MUTINY and BLIND PANIC approved too, FLASHOVER (7.3 of 10) gets another round |
 | Our HQ falls | The camera goes to our own house, its lamps go out, up over the dark city, their file comes down | 30 Dec | `CityRound.close_file` (`HqLost`, `HqCaseFile`) | in the labs |
 | Pause menu's look | Today's stickers on a terminal panel | Oct | in the game | confirmed |
+| City of a campaign | **One fixed city for every campaign**, the drawn one (the browser's seed 1); what differs is who sits where. Solace's HQ stands where its tower is drawn | 31 Dec | orchestrator | the raid's rules follow it |
 
 ## Where the code is
 | Branch | What | State |
