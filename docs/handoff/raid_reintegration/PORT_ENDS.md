@@ -10,7 +10,7 @@ Read in `port-campaign-b` f5b1b990b. Adapter and test: `docs/handoff/ends_port/`
 | Somebody goes to their HQ | `site:HQ@OP`; `street.site_id` is `HQ` | H1: long the first time, short after that |
 | The boss is beaten: **WON** | `end_kind` `won` | H3, then H6 won, then H7 |
 | Lost to the boss, somebody is left: **THROWN_BACK**, no end | `reward` with `offer.boss` | run's end DOWN in the last room; then the retry raid on our HQ comes at once |
-| The same, but the safety net catches them (once) | also `offer.saved` | nobody falls: DOWN, with the photo pulled back up (to be built with runend) |
+| The same, but the safety net catches them (once) | also `offer.saved`; `EndCampaign.net_caught(gs)`, true after an ordinary run too | nobody falls: DOWN, with the photo pulled back up (to be built with runend) |
 | The last one falls, on a run or at the boss: **NOBODY_LEFT** | `end_kind` `cell` | DOWN, H5 nobody left, H6 lost |
 | Our HQ falls in a raid: **HQ_FELL** | `end_kind` `hq` | `HqLost`, then H6 lost |
 | The attack fails and that alone ends it: **REPELLED** | `end_kind` `boss` | only with lever `boss1Camp` 0, so only old saves: H6 lost, nothing before it |

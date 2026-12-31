@@ -84,9 +84,10 @@ func test_who_put_a_length_out_hangs_on_it() -> void:
 func test_the_net_catches_the_first_who_loses_up_there() -> void:
 	var gs := _play(func(g: BCampaignSession) -> bool: return EndCampaign.at(g) != EndCampaign.At.GOES_ON, 1)
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.THROWN_BACK)
-	assert_true(gs.c.offer.saved)
+	assert_true(EndCampaign.net_caught(gs))
 	gs = _play(_over, 1)
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.WON)
+	assert_false(EndCampaign.net_caught(gs))
 	var f := EndCampaign.hq(gs, _places())
 	assert_eq(f.tries, 1)
 	assert_eq(f.fallen, [] as Array[Dictionary])
@@ -123,6 +124,7 @@ func test_the_last_one_falls_up_there() -> void:
 			gs.c.crew.erase(o)
 	var last := gs.c.crew[0].cs
 	assert_true(bool(gs.move(BJumpDriver.DEV_LOSE)["ok"]))
+	assert_false(EndCampaign.net_caught(gs), "there was no net left")
 	assert_true(bool(gs.move(BJumpDriver.MOVE_CONTINUE)["ok"]))
 	assert_eq(EndCampaign.at(gs), EndCampaign.At.NOBODY_LEFT)
 	assert_eq(EndCampaign.file(gs, _places()).closed_by, "no operative left")
