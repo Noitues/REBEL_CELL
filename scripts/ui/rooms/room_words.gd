@@ -14,6 +14,8 @@ const LEAN := -3.0
 ## A word's height with its paper, in letters; where rooms stand closer than that (the whole street) all words are smaller, not under `LEAST`.
 const TALL := 1.5
 const LEAST := 0.5
+## And none is larger than this while the whole run is seen.
+const AFAR := 0.62
 const AIR := 0.22
 ## Past the pencil's ring round the last room, in widths of its window.
 const AIR_TARGET := (StreetRouteOverlay.LOOP_AIR - 1.0) * 0.5
@@ -140,7 +142,7 @@ func _choose_sides(ids: Array[String], k: float) -> Array[String]:
 func _room_for(ids: Array[String]) -> float:
 	var tall := LETTERS * _overlay.size.y / PAGE_H * TALL
 	var beside := _overlay.sticker_radius() * 3.0
-	var out := 1.0
+	var out := lerpf(1.0, AFAR, _overlay.spread)
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
 			var by := _overlay.sticker_pos(ids[i]) - _overlay.sticker_pos(ids[j])

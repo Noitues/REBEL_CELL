@@ -440,7 +440,7 @@ func _hero_locker(foot: Vector3, wide: float, high: float) -> void:
 ## A cage bent open from inside; the wall behind it is torn too.
 func _hero_cage(foot: Vector3, wide: float, high: float) -> void:
 	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.05), wide, high), _key * 0.80)
-	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.045), wide * 0.72, high * 0.80), _key.lerp(Palette.NO_TINT, 0.10) * 1.1)
+	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.045), wide * 0.72, high * 0.80), _key * 1.25)
 	_breach(foot + Vector3(wide * 0.02, high * 0.50, -0.03), wide * 0.27, high * 0.33)
 	for y: float in [0.03, 0.97]:
 		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, high * 0.08, 0.12), _prop * 1.6, PROP)

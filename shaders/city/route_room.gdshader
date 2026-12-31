@@ -12,7 +12,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "res://shaders/city/house_power.gdshaderinc"
 // The id pass (PIPELINE_SPEC 12.0) draws the flat `id_color` (R = class 5, G = room index, B = layer, bytes / 255).
 uniform float still = 1.0; // how light the picture is behind a page or a fight, as a share of the screen's own tones
-uniform float hero_k = 0.52; // how bright the one lit thing of a room is
+uniform float hero_k = 0.85; // how bright the one lit thing of a room is
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
@@ -646,7 +646,7 @@ void fragment() {
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
 	float rests = pow(still, 2.2);
-	c = hero ? own * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : c * energy * tint * given * rests;
+	c = hero ? max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : c * energy * tint * given * rests;
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
 		float band = d < 0.34 ? 1.0 : (d < 0.62 ? 0.55 : (d < 1.0 ? 0.24 : 0.07));

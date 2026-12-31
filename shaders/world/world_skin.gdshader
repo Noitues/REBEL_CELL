@@ -48,6 +48,7 @@ vec3 ws_room(vec3 c, vec2 uv, vec4 what) {
 		float edge = 1.0 - smoothstep(0.02, 0.02 + px, size.y - uv.y);
 		return c * (0.7 + 0.6 * step(0.5, ws_noise(uv * 2.0 + seed))) + (vec3(0.05, 0.05, 0.08) + c * 3.0) * edge + vec3(0.016, 0.015, 0.03);
 	}
+	if (surf == 5 && what.w > 11.5) return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.35), vec3(0.0)) * 0.9; // the one lit thing (`RoomStory.HERO`)
 	if (surf == 5) return c * (0.85 + 0.35 * step(0.45, fract(uv.y * 9.0)) * fine * step(size.x, 8.5));
 	float d = length((f - vec2(0.5, surf == 1 ? 0.8 : 1.02)) * vec2(1.55, 0.95)) + (ws_noise(uv * 3.0 + seed) - 0.5) * 0.22;
 	float band = d < 0.42 ? 2.0 : (d < 0.76 ? 1.05 : (d < 1.02 ? 0.4 : 0.13));

@@ -22122,3 +22122,14 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
+
+## 2026-12-31 - Signs without discs, a living sky over the run, one lit thing in every room (storyboard group "rooms", orchestrator's order of 18:46)
+
+- By the designer's rule "no black circles": the signs of FIGHT, ELITE, EVENT and SHOP are die-cut stickers now (sword, burst, screen, bag; `tools/art_pipeline/route_nodes`), as REST, WORKSHOP and CACHE already were. The street's overlay draws no disc and no ring round a sign any more: the lit window is the marker, and its frame says offered, taken or ours. The sign stands left of its window, never over it, its number left of it, everywhere. Rooms further on have smaller signs. The pencil's ring goes round the last room's window.
+- A room's word lies beside the frame, on the side where more of the words have room (`RoomWords`). In the overview the choices of now keep their word when it lies on no other window or sign.
+- Overview: 9 instead of 5 degrees and a little higher, so that the deep city is in the picture again. Over it `RunSky`: six lanes of sky cars and five holo signs, real things in the World behind the street (`world.sky`).
+- Every fight room has ONE brightly lit thing (`RoomStory.HERO`): tank, open cold locker, three golden pods, bent cage with the hole behind it, rack of samples. The same geometry stands in the street's window and in the hall, on the same side; in the hall it is clear of the wheel, the icons and SEND IT. What stands on the other side is quiet.
+- The dark behind a fight is taken by the hall's own material (`still`), no longer by the whole picture (`StreetRouteView.stand_in_light`): so the lit thing keeps its light.
+- One other large surface for each, on its side walls (`other_wall`): tiles, ice, brick, cables, slats.
+- The door's halves have broad striped edges in the same amber in every room, and part less wide (`take.open` 0.5 -> 0.33), so that both show their part of the wheel on the way in. This takes back a point of the section of 16:32.
+- A room we have been in is green as a whole again and a band darker than one that can be chosen.
