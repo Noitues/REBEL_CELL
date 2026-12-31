@@ -17,18 +17,8 @@ const PLACES: Array[String] = ["", "@034", "@156", "@278"]
 const WAYS: Dictionary[String, Array] = {"today": [0, 1], "nine": [9, 1], "dear": [15, 2]}
 ## What a class has more than the even one; every way that counts health is played with each, whoever plays it.
 const APART: Dictionary[String, int] = {"HACKER": -1, "GUNNER": 0, "SAPPER": 0, "FIXER": 1}
-const PLAYERS: Array[String] = ["careful", "spender"]
-## The spender stops spending when no more wedges than this may be lost.
-const RESERVE := 3
-const WEDGE := 100
-const HEALTH := 40
-const SHIELD := 20
-const OVER := 100000
-const DIGEST_INTEGRITY := 15
-
 var _pilot: GDScript
-var _slow := false
-var _known: Dictionary = {}
+var _player := FwLabPlayer.new()
 
 
 func _initialize() -> void:
@@ -38,7 +28,7 @@ func _initialize() -> void:
 	var told := {}
 	for a in OS.get_cmdline_user_args():
 		told[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	_slow = told.has("--slow")
+	_player.remembers = not told.has("--slow")
 	var out := FileAccess.open(told["--out"], FileAccess.WRITE)
 	for n in range(int(told["--from"]), int(told["--to"]) + 1):
 		var first := BCampaignSession.new_campaign(n)
@@ -54,8 +44,8 @@ func _career(n: int, cls: String, out: FileAccess) -> void:
 	gs.move("start")
 	for level in range(1, LEVELS + 1):
 		var row := {"seed": n, "cls": cls, "lv": gs.c.crew[0].lv}
-		_known.clear()
-		for who in PLAYERS:
+		_player.forget()
+		for who in FwLabPlayer.PLAYERS:
 			var ends := {}
 			for way: String in WAYS:
 				var even: int = WAYS[way][0]
@@ -105,8 +95,8 @@ func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, cost: int, wh
 		var fight: FwStreetAdapter = copy.ss.fw if copy.ss != null else null
 		if fight != null and not fight.is_over():
 			var had := fight.state.integrity
-			copy.move(_choice(fight, cost, who))
-			_pay(fight.state, had, cost, fight.content)
+			copy.move(_player.choice(fight, who, cost))
+			FwLabPlayer.pay(fight.state, had, cost, fight.content)
 			if fight.is_over() and copy.c.fturns == 0:
 				copy.c.fturns = fight.state.turn
 			fell = int(fight.state.down)
@@ -118,63 +108,6 @@ func _played(gs: BCampaignSession, n: int, seam: FwSeamConfigData, cost: int, wh
 			break
 		copy.move(m)
 	return [1 if street != null and street.done and not street.dead else 0, left.get("hp", 0), left.get("max", 0), fell]
-
-
-## What the wedges lost in a move cost beyond the 1 each that the rules took.
-func _pay(s: FwState, had: int, cost: int, content: FwContent) -> void:
-	var lost := had - s.integrity
-	if cost == 1 or lost <= 0:
-		return
-	s.integrity -= lost * (cost - 1)
-	if s.integrity <= 0:
-		s.down = true
-		FwFight.settle(s, content)
-
-
-## The move whose turn looks best when it is sent at once. A choice is remembered with the most health any move of it would cost: whoever has more than
-## that chooses the same.
-func _choice(a: FwStreetAdapter, cost: int, who: String) -> String:
-	var spends := who == PLAYERS[1] and a.state.integrity > RESERVE * cost
-	var told := FwFight.digest(a.state)
-	told[DIGEST_INTEGRITY] = 0
-	var key := var_to_str([told, a.enemy_id, cost, spends])
-	if not _slow and _known.has(key) and a.state.integrity > int(_known[key][1]):
-		return _known[key][0]
-	var had := a.state.integrity
-	var most := 0
-	var best := -OVER * 2
-	var pick := FwStreetAdapter.MOVE_SEND
-	var tries: Array = [{}]
-	tries.append_array(FwPlay.moves(a.state, a.content))
-	for mv: Dictionary in tries:
-		var t: FwState = a.state.copy()
-		if not mv.is_empty() and not FwPlay.play(t, a.content, int(mv["h"]), int(mv["i"])):
-			continue
-		if t.outcome == "":
-			FwResolver.end_turn(t, a.content)
-		_pay(t, had, cost, a.content)
-		most = maxi(most, had - t.integrity)
-		var v := _worth(t, spends)
-		if v > best:
-			best = v
-			pick = FwStreetAdapter.MOVE_SEND if mv.is_empty() else FwStreetAdapter.play_move(int(mv["h"]), int(mv["i"]))
-	if had > most:
-		_known[key] = [pick, most]
-	return pick
-
-
-func _worth(s: FwState, spends: bool) -> int:
-	if s.outcome == "win":
-		return OVER - s.turn
-	if s.outcome == "lose":
-		return -OVER
-	var v := WEDGE * (s.owned(FwFight.OWNER_PLAYER) - s.owned(FwFight.OWNER_CORP)) + (0 if spends else HEALTH * s.integrity + SHIELD * s.integrity_shields)
-	for w in s.wedges:
-		if w.o == FwFight.OWNER_CORP:
-			v -= w.hp * (2 if spends else 1)
-		elif not spends:
-			v += w.hp
-	return v
 
 
 ## One more netrun behind them, and the level it gives. False when the campaign has come to an end.
