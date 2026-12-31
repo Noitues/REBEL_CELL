@@ -18,6 +18,7 @@ signal main_menu_pressed
 
 ## B5 (D24): the seed of the dossier sheets' tilts (PaperLie: 1-2 degrees either way, view decoration).
 const SHEET_SEED := 2100
+const SITES := "SITES AT CLOSURE"
 const OPEN := &"dossier_open"
 const STAMP := &"dossier_stamp"
 const NOTE := &"dossier_note"
@@ -176,12 +177,12 @@ func report_lines() -> PackedStringArray:
 	out.append("")
 	out.append(tr("ACTIVITY"))
 	out.append("  " + field(tr("netruns"), tr("%d   (%d operatives lost)") % [f.runs_started, f.deaths]))
-	out.append("  " + field(tr("raids"), tr("%d   (%d clean, %d damaged)") % [f.raids_won + f.raids_lost, f.raids_won, f.raids_lost]))
+	out.append("  " + field(tr("raids"), _raids()))
 	out.append("  " + field(tr("exploits"), tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
 	if f.schematics != DossierFacts.NOT_KEPT:
 		out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
 	out.append("")
-	out.append(tr("NETWORK AT CLOSURE"))
+	out.append(SITES)
 	if f.down == DossierFacts.NOT_KEPT:
 		out.append("  held %d   taken %d" % [f.held, f.taken])
 	else:
@@ -190,6 +191,12 @@ func report_lines() -> PackedStringArray:
 	out.append("")
 	out.append(tr("HEAT (subject's exposure), at closure %d:") % f.heat)
 	return out
+
+
+## How many raids, and how many of them got them nothing.
+func _raids() -> String:
+	var all := facts.raids_won + facts.raids_lost
+	return "%d   (%d without result)" % [all, facts.raids_won] if all > 0 else "none"
 
 
 ## Whether the annex has anything to say: the raids one by one, a story, or the profile's records.
@@ -831,7 +838,7 @@ func _place_overlays() -> void:
 func free_spot(within: Control) -> Vector2:
 	var f := fields.get_theme_font(&"font")
 	var line_h := f.get_height(fields.get_theme_font_size(&"font_size")) + fields.get_theme_constant(&"line_spacing")
-	var row := report_lines().find(tr("NETWORK AT CLOSURE")) + 0.5 + STAMP_LINES
+	var row := report_lines().find(SITES) + 0.5 + STAMP_LINES
 	var to := within.get_global_transform().affine_inverse() * fields.get_global_transform()
 	return to * Vector2(fields.size.x - case_stamp.size.x * 0.5, line_h * row) - case_stamp.size * 0.5
 
