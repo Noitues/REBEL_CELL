@@ -187,9 +187,10 @@ func _bake_hand(gs: BCampaignSession) -> void:
 	if fw == null:
 		return
 	FwWedgeStore.ahead([FwWheelModel.from_fight(fw.state, fw.content)])  # and the ring's paint
-	await _bake_faces(fw.state.hand)
+	await get_tree().process_frame
+	FwFightUi.operative_look()  # the plate, in a frame of its own
 	if is_inside_tree():
-		FwFightUi.operative_look()
+		_bake_faces(fw.state.hand)
 
 
 func _bake_faces(ids: Array) -> void:
