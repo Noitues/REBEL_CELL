@@ -1,0 +1,55 @@
+class_name RaidLivePlayer
+extends RefCounted
+## A plain player for the lab and the test: it only reads the board's last frame, as a person sees it, and answers with a
+## move the board itself would send.
+
+const Phase := RaidBState.Phase
+## Pieces it places in one planning.
+const PIECES := 3
+## Units that make a piece worth setting off.
+const ENOUGH := 2
+
+
+## The next move, or {} when the raid is over.
+static func next(live: RaidLive) -> Dictionary:
+	var f: Dictionary = live.model.frames[-1]
+	match f["phase"]:
+		"crew":
+			return _post(live, f)
+		"plan":
+			return _place(f)
+		"run":
+			for r: Dictionary in f["reaches"]:
+				if (r["us"] as Array).size() >= ENOUGH and (r.has("trap") or r.has("feature")):
+					return {"do": "spring", "trap": int(r["trap"])} if r.has("trap") else {"do": "spring", "feature": int(r["feature"])}
+			return {"do": "go"}
+		"stay":
+			return {"do": "stay", "yes": false}
+	return {}
+
+
+static func _post(live: RaidLive, f: Dictionary) -> Dictionary:
+	var there := (f["posts"] as Array).map(func(q: Array) -> int: return int(q[1]))
+	var busy := (f["posts"] as Array).map(func(q: Array) -> String: return q[0])
+	var places: Array = live.model.data["places"]
+	var order := places.filter(func(p: Dictionary) -> bool: return p.get("must", false)) + places.filter(func(p: Dictionary) -> bool: return not p.get("must", false))
+	for p: Dictionary in order:
+		if there.has(int(p["site"])):
+			continue
+		for q: Dictionary in live.model.data["crew"]:
+			if not busy.has(q["sign"]):
+				return {"do": "post", "sign": q["sign"], "site": int(p["site"])}
+	return {}
+
+
+static func _place(f: Dictionary) -> Dictionary:
+	var placed: Dictionary = f["placed"]
+	var way: Array = f["routes"][0] if not (f["routes"] as Array).is_empty() else []
+	if (placed["traps"] as Array).size() < PIECES:
+		for n: float in way:
+			for kind: String in f["stock"]["traps"]:
+				if int(f["stock"]["traps"][kind]) > 0 and (f["slots"] as Array).has(n):
+					return {"do": "trap", "corner": int(n), "kind": kind}
+	if int(f["stock"]["roadblocks"]) > 0 and (placed["roadblocks"] as Array).size() < PIECES and not (f["open_streets"] as Array).is_empty():
+		return {"do": "wall", "street": int(f["open_streets"][0])}
+	return {"do": "go"}

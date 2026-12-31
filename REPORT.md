@@ -2,6 +2,19 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: a live raid on the board, and slices 10 and 11 (words, the board's picture)
+
+- **Finished at:** `b8e4324c3` (slices 10 and 11), and the commit after it (the live raid).
+- **You can play it:** `godot --path . res://tools/raid_b/raid_live_lab.tscn` opens a raid run by the game's own rules on the raid board. Post, place, GO, set traps off, burn a card, STAY BEHIND: every click goes to the rules. Left and Right change the raid, R starts it again. A test plays one from the first post to the end.
+- **Slice 10, words:** every report, near miss, combo and stop reads as in the browser. 80 raids, 7,583 moves, 0 differ, last raids with fallen places among them.
+- **Slice 11, the board's picture:** ground and frame after every move are the browser's, value by value. 13 whole-campaign raids, 1,163 frames, 0 differ. Few, because the browser takes minutes to draw one campaign raid.
+- **Speed:** a frame takes about 20 ms, what RUN stops for about 40, both beside the picture. Late campaign raids are slower: with other programs running, single stops took 3 to 5 s. The picture never stops, but the player waits for the next step. That is my next job.
+- **Your files:** `RaidBoardModel.read` now goes through a new `of`, which takes a raid that is not in a file. Nothing else of the board is touched.
+- **Not in the board yet:** it has no place for what RUN stopped for, for the report on an act, or for why something was refused. The lab writes these lines under the map. `RaidLive` hands them over as signals: `stopped`, `reported`, `refused`. Who draws them, and where?
+- **Left for the campaign round:** how an ending changes the campaign, the frames `keep` and `gain`, which combos are known, and the line "More on their ground".
+- **Wording, not changed:** the browser says "1 unit lose 2 steps". Mend it in both, or only in the port? Until you say, it stays the browser's.
+- **Wider checks of slice 9** (`ec0c0ef1c`): the first pass had 1 failing script, `test_world_run_flow`, whose street was not ready within its minute while I had several programs running. It passed alone, and in the second pass (660 tests, 0 failing).
+
 ## 2026-12-31: port of the raid's rules, slice 9: RUN's stops, and looking ahead beside the picture
 
 - **Done:** everything RUN stops for (a piece that has something to catch, a scout cutting, a commander about to call, the last steps before a site, a roadblock worth moving, a container in place of a roadblock, a truck breaking through, the wired trap, named combos), with the browser's words.
