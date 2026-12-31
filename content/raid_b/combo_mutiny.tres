@@ -8,6 +8,7 @@ id = "MUTINY"
 title = "MUTINY"
 needs = "FALSE ORDERS + commander in the dark"
 text = "Everyone within {r} of the commander goes back too[, {b} further]."
+hint = "First BLACKOUT on the commander, then FALSE ORDERS on its corner."
 by = Array[String](["ORDERS"])
 with = Array[String](["DARK"])
 family = "TALK"

@@ -143,9 +143,9 @@ static func wire(s: RaidBState, n: int) -> String:
 static func rearm(s: RaidBState, n: int) -> String:
 	if s.skill != "FIXER" and (not s.is_last() or RaidBCrew.on_duty(s, "FIXER").is_empty()):
 		return "This trap is sprung."
-	if _can_mend(s) and RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
+	if can_mend(s) and RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
 		return "HAGGLER: this FIXER turns a ready trap into another kind instead."
-	if not _can_mend(s):
+	if not can_mend(s):
 		return _FIXED if s.phase == Phase.RUN else "Not now."
 	if not sprung(s).has(n):
 		var sprang := s.fired.any(func(t: RaidBTrap) -> bool: return t.corner == n)
@@ -169,6 +169,7 @@ static func rearm(s: RaidBState, n: int) -> String:
 		s.hand_traps += 1
 		s.bag = s.bag + ([RaidBPiece.new(t.kind, t.who, NONE)] as Array[RaidBPiece])
 		s.live_hand += 1
+	s.forget(n)
 	_has_mended(s, n)
 	return ""
 
@@ -218,6 +219,8 @@ static func rewire(s: RaidBState, n: int, to: int) -> String:
 	for u in s.units:
 		if u.corner == n:
 			u.cut = 0
+	s.forget(n)
+	s.forget(to)
 	if refit:
 		s.live_refit = true
 	else:
@@ -244,6 +247,7 @@ static func aim(s: RaidBState, n: int, to: int) -> String:
 	if s.phase == Phase.PLAN:
 		RaidBPlacing.save(s)
 	_swap(s, t, t.aimed(to))
+	s.forget(n)
 	return ""
 
 
@@ -251,7 +255,7 @@ static func aim(s: RaidBState, n: int, to: int) -> String:
 static func retool(s: RaidBState, n: int, kind: String) -> String:
 	if s.phase != Phase.RUN:
 		return "Only while they walk."
-	if not _can_mend(s):
+	if not can_mend(s):
 		return _FIXED
 	var t := RaidBTraps.at(s, n)
 	if t == null or t.cool or t.wired or not RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
@@ -261,6 +265,7 @@ static func retool(s: RaidBState, n: int, kind: String) -> String:
 	if kind == t.kind:
 		return "It is one already."
 	_swap(s, t, t.turned_into(kind))
+	s.forget(n)
 	_has_mended(s, n)
 	return ""
 
@@ -350,7 +355,7 @@ static func _places(s: RaidBState, n: int) -> PackedInt32Array:
 	return PackedInt32Array([RaidBCrew.place_at(s, n)]) if s.is_last() else PackedInt32Array()
 
 
-static func _can_mend(s: RaidBState) -> bool:
+static func can_mend(s: RaidBState) -> bool:
 	if s.phase != Phase.RUN:
 		return false
 	if not s.is_last():

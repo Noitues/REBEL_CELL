@@ -50,10 +50,16 @@ function movesOf(s, play, all) {
   const l = []; MOVES.forEach(k => { S[k] = (...a) => { const real = a[0] === s, keep = real ? JSON.parse(JSON.stringify(a.slice(1).filter(x => typeof x !== 'function'))) : null, was = real ? s.undo.length : 0, out = own[k](...a); if (real && all) l.push([k].concat(keep)); else if (real && !(typeof out === 'string' && out) && !(out && out.err)) { if (k === 'undo') l.pop(); else l.push([k].concat(keep)); } return out; }; });
   try { play(); } finally { MOVES.forEach(k => { S[k] = own[k]; }); } return l;
 }
+/** What RUN stops for after that move, as the page asks for it: [what, where, the words]. */
+const WHAT = { near: 'NEAR', move: 'MOVE', swap: 'SWAP', voice: 'VOICE', door: 'DOOR', fell: 'FELL', combo: 'COMBO', sprung: 'SPRUNG', broke: 'BROKE' };
+function stops(s, k, ev) {
+  const l = k === 'step' ? S.halt(s, ev) : k === 'stay' ? S.halt(s, s.late || []) : k === 'start' ? S.news(s) : S.urgent(s); if (k !== 'step' && k !== 'stay') S.tell(s, l);
+  return l.map(w => [w.cutter ? 'CUT' : WHAT[w.key] || 'PIECE', plain(w.x), w.combo ? '' : w.say]);
+}
 /** The raid played again from its moves, written down. */
 function record(name, bot, seed, opts, moves, end) {
   const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), then = []; let was = told(s); const first = was;
-  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; else if (no && no.err) o.no = no.err; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
+  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; else if (no && no.err) o.no = no.err; if (SLICE > 8 && s.phase === 'run' || SLICE > 8 && ['step', 'stay'].includes(k)) o.stops = stops(s, k, no); then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
   const { lasting, held, open, world, map, ...base } = s.streets, text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
 }
 /** What is given to a raid of this slice: no more than is ported by then. */

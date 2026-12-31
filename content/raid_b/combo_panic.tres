@@ -8,6 +8,7 @@ id = "PANIC"
 title = "BLIND PANIC"
 needs = "FALSE ORDERS + BLACKOUT"
 text = "Whoever stands in the dark runs {b} further, {m} at most."
+hint = "First BLACKOUT, then FALSE ORDERS."
 by = Array[String](["ORDERS"])
 with = Array[String](["DARK"])
 family = "TALK"

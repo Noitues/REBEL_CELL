@@ -8,6 +8,7 @@ id = "BACKFIRE"
 title = "BACKFIRE"
 needs = "CAR FIRE + truck smashing"
 text = "The truck is out[, and those within 1 block are stuck {n}]."
+hint = "First let it start on the roadblock, then CAR FIRE beside it."
 by = Array[String](["FIRE"])
 with = Array[String]([])
 family = "GAS"

@@ -14,6 +14,10 @@ var moves: int = 0
 var slowest: float = 0.0
 var looking: float = 0.0
 var looks: int = 0
+## The same for finding what RUN stops for.
+var longest: float = 0.0
+var stopping: float = 0.0
+var stopped: int = 0
 var clock: Callable = func() -> int: return 0
 
 var _worlds: Dictionary[int, RaidBWorld] = {}
@@ -60,8 +64,17 @@ func play(path: String) -> void:
 			if said != str(want_said):
 				wrong.append("%s, %s: %s says '%s', in the browser '%s'" % [f["name"], place, q, said, want_said])
 				return
-		if then.has("ev") and _differs(f["name"], place + " events", {"ev": then["ev"]}, {"ev": RaidBTold.plain(events)}):
+		if then.has("ev") and _differs(f["name"], place + " events", {"ev": then["ev"]}, {"ev": RaidBTold.plain(events.filter(func(e: Dictionary) -> bool: return e["type"] != "combo"))}):
 			return
+		if then.has("stops"):
+			from = clock.call()
+			var stops := raid.stops(events) if list[i][0] in ["step", "stay"] else raid.stops_at_start() if list[i][0] == "start" else raid.stops_before_run()
+			var time: float = (clock.call() - from) / 1000.0
+			longest = maxf(longest, time)
+			stopping += time
+			stopped += 1
+			if _differs(f["name"], place + " stops", {"l": then["stops"]}, {"l": RaidBTold.stops(stops)}):
+				return
 
 
 ## What the game would give the raid of file `f`.

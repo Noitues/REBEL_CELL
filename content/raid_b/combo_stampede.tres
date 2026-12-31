@@ -8,6 +8,7 @@ id = "STAMPEDE"
 title = "STAMPEDE"
 needs = "FALSE ORDERS + units whose way ahead is shut"
 text = "They run {x} as far, {m} at most, and take along whoever they meet."
+hint = "First shut the way ahead of them, then FALSE ORDERS."
 by = Array[String](["ORDERS"])
 with = Array[String](["FIRE", "JAM", "BRIDGE"])
 family = "TALK"

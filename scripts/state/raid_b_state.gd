@@ -142,6 +142,8 @@ var plays: Array[RaidBPlay] = []
 ## Everybody was too late, and all burns.
 var safe: bool = false
 var result: RaidBResult = null
+## What RUN has told.
+var notes := RaidBNotes.new()
 ## Only in a copy that looks ahead: no combos are noted; the places of the last raid stand whatever happens.
 var quiet: bool = false
 var stone: bool = false
@@ -241,9 +243,23 @@ func copy() -> RaidBState:
 	c.plays = plays
 	c.safe = safe
 	c.result = result
+	c.notes = notes
 	c.quiet = true
 	c.stone = stone
 	c.fields = fields
+	return c
+
+
+## The same as copy(), with nothing in common that anybody writes on: for another thread, which gets `streets` for its own.
+func apart(streets: RaidBMap) -> RaidBState:
+	var c := copy()
+	c.map = streets
+	c.fields = {}
+	c.notes = notes.copy()
+	c.at = at.duplicate()
+	c.locks = locks.duplicate()
+	c.bag = bag.duplicate()
+	c.own = own.duplicate(true)
 	return c
 
 
@@ -268,6 +284,17 @@ func stands_at(n: int) -> bool:
 ## How many places burn evidence: the site, or what stands of the last raid's.
 func burning() -> int:
 	return 1 + standing().size()
+
+
+## The trap on corner `n` is another one now: RUN may tell of it anew.
+func forget(n: int) -> void:
+	if not quiet:
+		notes.pieces.erase(RaidBNotes.key_of(RaidBUse.What.TRAP, n))
+
+
+## What burns with the next step: twice as much while a card works, more in a LOADING BAY.
+func burns_now() -> int:
+	return (2 if fast > 0 else 1) * burning() + (RaidBCombos.number(self, "LOADING", &"n") if load > 0 else 0)
 
 
 ## Who is posted at district `d`, or "".

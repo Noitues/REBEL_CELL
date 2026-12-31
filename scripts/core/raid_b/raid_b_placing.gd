@@ -88,7 +88,7 @@ static func no_move(s: RaidBState, e: int) -> String:
 ## Puts the roadblock of street `e` on street `to`, while they walk; as far from them as any other.
 static func drive(s: RaidBState, e: int, to: int) -> String:
 	var r := s.rules
-	var most := _moves(s)
+	var most := moves(s)
 	if s.phase != Phase.RUN or most < 1:
 		return "Roadblocks move only while they walk."
 	if s.moved >= most:
@@ -105,8 +105,8 @@ static func drive(s: RaidBState, e: int, to: int) -> String:
 	if to < 0 or to >= s.map.ends.size():
 		return "No such street."
 	var loose := s.has_upgrade("LOOSE")
-	var far := r.loose_far if loose else r.drive_far
-	if _apart(s.map, e, to) > far:
+	var far := drive_far(s)
+	if apart(s.map, e, to) > far:
 		return "Too far: a roadblock moves %d blocks at most." % far
 	var play := RaidBPlaying.new(s, "a moved ROADBLOCK", "WALL", RaidBMap.NONE, to)
 	var was := s.blocks
@@ -372,7 +372,7 @@ static func _add_brick(s: RaidBState, i: int, n: int) -> void:
 
 
 ## How many roadblocks may move this round.
-static func _moves(s: RaidBState) -> int:
+static func moves(s: RaidBState) -> int:
 	var r := s.rules
 	var gunners := RaidBCrew.on_duty(s, "GUNNER").size() if s.is_last() else 1 if s.skill == "GUNNER" else 0
 	return r.drives + r.garage * int(s.sites.get("GARAGE", 0)) + r.gunner_drives * gunners + (r.loose if s.has_upgrade("LOOSE") else 0)
@@ -381,7 +381,7 @@ static func _moves(s: RaidBState) -> int:
 ## The moves left that are nobody's own.
 static func _free_moves(s: RaidBState) -> int:
 	var own := s.rules.gunner_drives * RaidBCrew.on_duty(s, "GUNNER").size() if s.is_last() else 0
-	return maxi(0, _moves(s) - own - (s.moved - s.gunned.size()))
+	return maxi(0, moves(s) - own - (s.moved - s.gunned.size()))
 
 
 ## The last raid: the GUNNERS who may still move one more in their streets.
@@ -416,8 +416,13 @@ static func _no_moves_left(s: RaidBState) -> String:
 	return "Only %s may move one more, in the streets of the %s." % [" and ".join(who), " and ".join(where)]
 
 
+## How many blocks a roadblock moves at most.
+static func drive_far(s: RaidBState) -> int:
+	return s.rules.loose_far if s.has_upgrade("LOOSE") else s.rules.drive_far
+
+
 ## How many blocks street `b` is from street `a`: 1 when they meet.
-static func _apart(m: RaidBMap, a: int, b: int) -> int:
+static func apart(m: RaidBMap, a: int, b: int) -> int:
 	var h := m.hop(m.ends[a].x)
 	var k := m.hop(m.ends[a].y)
 	return 1 + mini(mini(h[m.ends[b].x], h[m.ends[b].y]), mini(k[m.ends[b].x], k[m.ends[b].y]))

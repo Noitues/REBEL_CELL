@@ -8,6 +8,7 @@ id = "BUSY"
 title = "BUSY HANDS"
 needs = "scout cutting a trap + any other trap"
 text = "Within {r} of the other trap the scout is out[, and those beside it are stuck {n}]."
+hint = "While the scout cuts one trap, spring another beside it."
 by = Array[String](["JAM", "FOAM", "FIRE", "DARK", "ORDERS"])
 with = Array[String]([])
 family = "GLUE"

@@ -8,6 +8,7 @@ id = "GOOD"
 title = "ROADBLOCK FOR GOOD"
 needs = "container + truck"
 text = "The wreck shuts the street for good[, and the {c} nearest to it]."
+hint = "When the truck is about to drive down that street."
 by = Array[String](["BOX"])
 with = Array[String]([])
 family = "LIFT"

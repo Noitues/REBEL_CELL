@@ -8,6 +8,7 @@ id = "MARKETDAY"
 title = "MARKET DAY"
 needs = "MARKET roadblock + JAM or FOAM"
 text = "It holds everyone {r} further round[, {n} longer]."
+hint = "First the MARKET roadblock at a corner the trap reaches, then the trap."
 by = Array[String](["JAM", "FOAM"])
 with = Array[String](["STALL"])
 family = "GLUE"

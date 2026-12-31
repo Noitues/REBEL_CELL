@@ -8,6 +8,7 @@ id = "BOOMERANG"
 title = "BOOMERANG"
 needs = "FALSE ORDERS + ready JAM, FOAM or BLACKOUT behind them"
 text = "The trap catches them on the run[, {x} as long,] and stays ready, once a raid."
+hint = "Lay the other trap first, where they have already walked: FALSE ORDERS run them back into it. Not CAR FIRE."
 by = Array[String](["ORDERS"])
 with = Array[String](["JAM", "FOAM", "DARK", "ORDERS"])
 family = "TALK"

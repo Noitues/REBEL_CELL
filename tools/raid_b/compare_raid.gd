@@ -17,4 +17,5 @@ func _init() -> void:
 		print(l)
 	print("%d raids, %d moves, %d raids differ; a look ahead takes %.1f ms on average, %.0f at most; %.0f s in all" % [
 		raids, judge.moves, judge.wrong.size(), judge.looking / maxi(1, judge.looks), judge.slowest, (Time.get_ticks_msec() - began) / 1000.0])
+	print("what RUN stops for takes %.0f ms on average, %.0f at most (%d times)" % [judge.stopping / maxi(1, judge.stopped), judge.longest, judge.stopped])
 	quit(1 if judge.wrong.size() > 0 else 0)

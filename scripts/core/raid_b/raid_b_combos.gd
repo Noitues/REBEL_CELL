@@ -112,6 +112,7 @@ static func _give_back(s: RaidBState, family: String, id: int) -> void:
 			if not t.cool:
 				return
 			s.traps = RaidBTraps.changed(s.traps, func(q: RaidBTrap) -> RaidBTrap: return q.cooling(0) if q == t else q)
+			s.forget(d.corner)
 		else:
 			var left := s.fired.filter(func(q: RaidBTrap) -> bool: return q.spring != id)
 			if left.size() == s.fired.size():

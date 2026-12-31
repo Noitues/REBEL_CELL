@@ -86,6 +86,9 @@ static func follow(s: RaidBState, kind: String) -> void:
 			return false
 		var q := s.person(t.who) if t.who != "" else null
 		return q != null and q.kind == "FIXER"
+	for t in s.traps:
+		if turns.call(t):
+			s.forget(t.corner)
 	if s.traps.any(turns):
 		s.traps = RaidBTraps.changed(s.traps, func(t: RaidBTrap) -> RaidBTrap: return t.turned_into(kind) if turns.call(t) else t)
 

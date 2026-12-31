@@ -8,6 +8,7 @@ id = "SPILL"
 title = "SPILL"
 needs = "roadblock + bike about to ride into it"
 text = "The bike is stuck {n}, and those behind it stop."
+hint = "When the bike is {soon} blocks from that street or less."
 by = Array[String](["WALL"])
 with = Array[String]([])
 family = "ROADS"

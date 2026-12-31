@@ -219,7 +219,7 @@ static func trips(s: RaidBState, t: RaidBTrap) -> bool:
 			continue
 		if t.kind == "JAM" and (u.kind == Kind.TRUCK or RaidBWalk.hears(s, u) != null):
 			continue
-		for i in _strides(s, plans, u):
+		for i in strides(s, plans, u):
 			if (there.has(s.map.to[i]) or c.streets.has(s.map.by[i])) and not s.blocks.has(s.map.by[i]):
 				return true
 	return false
@@ -256,7 +256,7 @@ static func _why_yard(s: RaidBState, x: RaidBUse) -> String:
 		return "Nobody gets through here anyway."
 	if s.shut.has(e):
 		return "A container shuts this street already."
-	if not _in_yard(s, e):
+	if not in_yard(s, e):
 		return "Out of reach of the FREIGHT YARD."
 	if victims(s, e).is_empty() and not _is_heading(s, e):
 		return "Nobody is heading down this street."
@@ -332,7 +332,7 @@ static func _boxed_or_hit(s: RaidBState, e: int) -> Array[RaidBUnit]:
 static func _hit(s: RaidBState, e: int) -> RaidBUnit:
 	var l := _under(s, e)
 	for u in l:
-		if _SPECIAL.has(u.kind):
+		if is_special(u):
 			return u
 	return null if l.is_empty() else l[0]
 
@@ -350,7 +350,7 @@ static func _under(s: RaidBState, e: int) -> Array[RaidBUnit]:
 			if u.smash_street == e:
 				out.append(u)
 			continue
-		for i in _strides(s, plans, u):
+		for i in strides(s, plans, u):
 			if s.map.by[i] == e:
 				out.append(u)
 				break
@@ -358,7 +358,7 @@ static func _under(s: RaidBState, e: int) -> Array[RaidBUnit]:
 
 
 ## The streets a unit walks in its next step, as entries of `map.by`: a bike two of them.
-static func _strides(s: RaidBState, plans: Dictionary[int, RaidBPlanner], u: RaidBUnit) -> PackedInt32Array:
+static func strides(s: RaidBState, plans: Dictionary[int, RaidBPlanner], u: RaidBUnit) -> PackedInt32Array:
 	var m := s.map
 	var key := u.way_key()
 	if not plans.has(key):
@@ -379,6 +379,11 @@ static func _strides(s: RaidBState, plans: Dictionary[int, RaidBPlanner], u: Rai
 		if stops.has(n):
 			break
 	return out
+
+
+## A truck, a bike or a commander.
+static func is_special(u: RaidBUnit) -> bool:
+	return _SPECIAL.has(u.kind)
 
 
 ## Whether anybody's way leads through street `e`.
@@ -452,7 +457,7 @@ static func _to_place(s: RaidBState, n: int) -> int:
 
 
 ## Whether the middle of street `e` lies near enough to the site for the FREIGHT YARD's container.
-static func _in_yard(s: RaidBState, e: int) -> bool:
+static func in_yard(s: RaidBState, e: int) -> bool:
 	var m := s.map
 	var there := PackedInt32Array([m.exit])
 	for g in s.standing():

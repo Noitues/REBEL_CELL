@@ -16,11 +16,12 @@ func _init(s: RaidBState, title: String, piece: String, corner: int, street: int
 	_play.piece = piece
 	_play.corner = corner
 	_play.street = street
-	_reach = RaidBAhead.arrivals(s)
-	_value = RaidBAhead.prospect(s).value
 	_combos = s.combos.size()
 	_springs = s.springs
 	_units = s.walking()
+	# a copy that looks ahead asks for the raid it makes, not for what that bought
+	if not s.quiet:
+		_look(s)
 
 
 ## It is the trap `t` that goes off.
@@ -42,6 +43,7 @@ func is_worth(steps: int) -> void:
 static func wired(s: RaidBState, t: RaidBTrap) -> RaidBPlaying:
 	var c := _unwired(s)
 	var p := RaidBPlaying.new(c, "", "", t.corner, RaidBMap.NONE)
+	p._look(c)
 	p.of_trap(s, t)
 	p._play.title = "the wired " + p._play.title
 	p._units = s.walking()
@@ -63,6 +65,8 @@ func tripped(s: RaidBState) -> Vector2i:
 
 ## Notes what it bought. When nobody can be there in time any more, the raid is over.
 func done(s: RaidBState) -> void:
+	if s.quiet:
+		return
 	var p := _play
 	p.bought = RaidBAhead.prospect(s).value - _value
 	_count(s, p, _units, _reach, RaidBAhead.arrivals(s))
@@ -71,6 +75,11 @@ func done(s: RaidBState) -> void:
 		p.crowd = _worth
 	_put(s)
 	RaidBEnd.settle(s)
+
+
+func _look(s: RaidBState) -> void:
+	_reach = RaidBAhead.arrivals(s)
+	_value = RaidBAhead.prospect(s).value
 
 
 func _put(s: RaidBState) -> void:

@@ -8,6 +8,7 @@ id = "WILDFIRE"
 title = "FLASHOVER"
 needs = "CAR FIRE + sprung FOAM"
 text = "The fire takes every corner the FOAM covers[, burns {n} longer] and holds those in it."
+hint = "First FOAM, then CAR FIRE beside it."
 by = Array[String](["FIRE"])
 with = Array[String](["FOAM"])
 family = "GAS"

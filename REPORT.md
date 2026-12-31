@@ -2,6 +2,16 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: port of the raid's rules, slice 9: RUN's stops, and looking ahead beside the picture
+
+- **Done:** everything RUN stops for (a piece that has something to catch, a scout cutting, a commander about to call, the last steps before a site, a roadblock worth moving, a container in place of a roadblock, a truck breaking through, the wired trap, named combos), with the browser's words.
+- **Against the browser:** 278 raids, 25,731 moves, 0 differ, with nothing held back. 139 of them are whole campaigns played by the browser's own bots, so `guard`, `spring` and `settle` are covered now too. Four more raids are committed.
+- **Not covered:** the stop for a place that has fallen. The browser says it only when nobody was posted there, and no raid showed that. With somebody posted it asks "stay or not" and never tells the fall in a line. Is that meant?
+- **Speed:** finding the stops takes 36 ms on average, but several hundred now and then (5 s once, with three comparisons running at once). A worker does it, so the picture does not stop: `RaidB.beside()` gives it a copy, `RaidBAside` asks, `RaidB.take` brings the answer in. `test_raid_b_aside` holds it against the direct way.
+- **Lasting works and the last raid** were in slice 1 already. Which works may be built after a raid belongs to the campaign, not to this slice.
+- **Wider checks of slice 8 (e7052852e):** 658 tests, 0 failing, 10 pending; passed.
+- **Next:** slice 10, the words of the reports. They are written, and the first 37 raids say the same word for word. Then the board plays a live raid from the core.
+
 ## 2026-12-31: port of the raid's rules, slice 8: talents
 
 - **Done:** all 12 signatures, all 16 major talents and the small ones, with `aim` (GHOST chooses the side street) and `retool` (HAGGLER turns a trap into another kind). Each talent is a `.tres` of its own.

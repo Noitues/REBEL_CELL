@@ -8,6 +8,7 @@ id = "WIPEOUT"
 title = "WIPEOUT"
 needs = "FOAM + bike"
 text = "The bike is out[, and those within 1 block are stuck {n} longer]."
+hint = "When the bike is in reach of the FOAM."
 by = Array[String](["FOAM"])
 with = Array[String]([])
 family = "GLUE"

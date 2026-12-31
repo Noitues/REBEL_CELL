@@ -7,6 +7,8 @@ extends Resource
 ## What it takes, in short; what it does: {n}, {r} ... are its numbers, what stands in [ ] is left out where its number is 0.
 @export var needs: String = ""
 @export var text: String = ""
+## How to bring it about, for the twelve the player reads by name; empty: it works as well, and is told in ordinary words. {soon}: blocks.
+@export_multiline var hint: String = ""
 ## Pieces that set it off, and those it goes with: a kind of trap, BOX (container), WALL (roadblock), STALL (of the MARKET), GATE, BRIDGE, DOOR, ONEWAY, RUBBLE, GRID.
 @export var by: Array[String] = []
 @export var with: Array[String] = []

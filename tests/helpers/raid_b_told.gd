@@ -164,3 +164,18 @@ static func _ahead(s: RaidBState) -> Dictionary:
 			at[i] = reach[i]
 	var p := RaidBAhead.prospect(s)
 	return {"at": at, "eta": p.eta, "falls": p.falls, "val": p.value, "burns": RaidBAhead.burn_time(s)}
+
+
+## What RUN stops for: [what, where, the words]; a combo's words belong to the report.
+static func stops(list: Array[RaidBStop]) -> Array:
+	var out := []
+	for w in list:
+		var x := {}
+		if w.use != null:
+			x[["trap", "feature", "yard"][w.use.what]] = w.use.number
+		elif w.corner >= 0:
+			x["trap"] = w.corner
+		else:
+			x["street"] = w.street
+		out.append([RaidBStop.What.find_key(w.what), x, w.text])
+	return plain(out)

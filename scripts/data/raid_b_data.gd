@@ -173,6 +173,25 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var twins: PackedInt32Array = []
 @export var wire_cool: PackedInt32Array = []
 
+@export_group("What RUN stops for")
+## So many on one street in reach of the FREIGHT YARD; so many more than it was told before. Up to a few units a piece would do nothing for are no stop.
+@export var bunch: int = 3
+@export var more_units: int = 3
+@export var few: int = 3
+## A piece told before is told again when it costs them so many steps more. Steps to look for its next chance.
+@export var better: int = 4
+@export var watch_far: int = 40
+## Blocks from the site: the first and the second warning.
+@export var near_site: int = 4
+@export var near_again: int = 3
+## A moved roadblock: it makes so many units lose so many steps each, or the first one move_first. A container for a roadblock: steps the first one loses. Corners of their way that are looked at for each.
+@export var round_units: int = 3
+@export var round_steps: int = 8
+@export var move_first: int = 6
+@export var swap: int = 6
+@export var look: int = 8
+@export var swap_look: int = 7
+
 @export_group("Looking ahead")
 ## Nobody looks farther than so many steps ahead.
 @export var horizon: int = 250
@@ -197,6 +216,12 @@ func combo_of(id: String) -> RaidBComboData:
 		for c in combos:
 			_by_id[c.id] = c
 	return _by_id.get(id)
+
+
+## Makes ready what is looked up by name, before two threads ask for it at once.
+func prepare() -> void:
+	combo_of("")
+	talent_of("")
 
 
 ## The signature or major talent called `id`, or null: a minor one, or none that does anything in a raid.

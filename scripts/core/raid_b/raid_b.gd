@@ -9,10 +9,17 @@ const Phase := RaidBState.Phase
 
 var state: RaidBState
 
+var _ground: RaidBGround
+var _order: RaidBOrder
+## The streets once more for beside(): a map notes the ways it was asked for, and two threads must not write on one.
+var _streets_beside: RaidBMap = null
+
 
 ## A new raid, before anybody is posted.
 static func open(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidB:
 	var raid := RaidB.new()
+	raid._ground = ground
+	raid._order = order
 	raid.state = _made(order, ground, rules)
 	return raid
 
@@ -154,9 +161,13 @@ func step() -> Array[Dictionary]:
 		return events
 	var was := s.round
 	s.steps += 1
-	s.evidence = maxi(0, s.evidence - (2 if s.fast > 0 else 1) * s.burning() - (RaidBCombos.number(s, "LOADING", &"n") if s.load > 0 else 0))
+	s.evidence = maxi(0, s.evidence - s.burns_now())
 	s.fast = maxi(0, s.fast - 1)
+	var before := s.combos
 	RaidBWalk.advance(s, events)
+	for c in s.combos:
+		if not before.any(func(q: RaidBCombo) -> bool: return q.kind == c.kind and q.spring == c.spring):
+			events.append({"type": "combo", "combo": c})
 	var boat := mini(s.evidence, s.rules.boat * int(s.sites.get("HARBOR", 0)))
 	if s.round > was and boat > 0:
 		s.evidence -= boat
@@ -204,6 +215,21 @@ func stay(yes: bool, events: Array[Dictionary] = []) -> String:
 	return ""
 
 
+## Why RUN stops after this step, with what `step` or `stay` returned; empty: it walks on. This and the two below look ahead many times and note in `state.notes` what they told.
+func stops(events: Array[Dictionary]) -> Array[RaidBStop]:
+	return RaidBHalt.after_step(state, events)
+
+
+## What there is to see when they begin to walk.
+func stops_at_start() -> Array[RaidBStop]:
+	return RaidBHalt.after_start(state)
+
+
+## What cannot wait when RUN is to go on after something we did.
+func stops_before_run() -> Array[RaidBStop]:
+	return RaidBHalt.before_run(state)
+
+
 ## Steps until each unit reaches the site if nothing more is done, by its number; -1: never.
 func reach() -> PackedInt32Array:
 	return RaidBAhead.arrivals(state)
@@ -219,12 +245,53 @@ func fate(left: int) -> RaidBResult:
 	return RaidBFate.of(state, left)
 
 
+## The same raid as it is now, for another thread: nothing either of the two does touches the other. Made on the thread that plays the raid; only one of them may be at work at a time.
+func beside() -> RaidB:
+	if _streets_beside == null:
+		_streets_beside = _map(_order, _ground)
+		state.rules.prepare()
+	var c := RaidB.new()
+	c.state = state.apart(_streets_beside)
+	return c
+
+
+## Looks ahead; `events`: what the step returned (STEP). RUN's stops are told once: call it on beside() and give the answer to take().
+func outlook(when: RaidBOutlook.When, events: Array[Dictionary] = []) -> RaidBOutlook:
+	var v := RaidBOutlook.new()
+	if state.phase == Phase.DONE:
+		return v
+	match when:
+		RaidBOutlook.When.START:
+			v.stops = stops_at_start()
+		RaidBOutlook.When.STEP:
+			v.stops = stops(events)
+		RaidBOutlook.When.RUN:
+			v.stops = stops_before_run()
+	for w in v.stops:
+		w.later = null # belongs to the other thread
+	v.notes = state.notes
+	v.ahead = ahead()
+	v.reach = reach()
+	v.burns = RaidBAhead.burn_time(state)
+	return v
+
+
+## Takes over what RUN told beside this raid, if nothing was done to it since.
+func take(v: RaidBOutlook) -> void:
+	if v.notes != null:
+		state.notes = v.notes
+
+
+static func _map(order: RaidBOrder, ground: RaidBGround) -> RaidBMap:
+	return RaidBMap.new(ground.city, ground.hold(order.world, order.held, order.open), order.streets, order.lasting)
+
+
 static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidBState:
 	var s := RaidBState.new()
 	var streets := order.streets
 	s.order = order
 	s.rules = rules
-	s.map = RaidBMap.new(ground.city, ground.hold(order.world, order.held, order.open), streets, order.lasting)
+	s.map = _map(order, ground)
 	s.crew = RaidBColumn.pack(rules, order.crew, order.seed_number, order.raid)
 	var wanted := streets.pair.duplicate()
 	wanted.append(streets.target if not streets.last else order.world.home)
