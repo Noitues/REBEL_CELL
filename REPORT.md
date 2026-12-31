@@ -2,6 +2,25 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 30. Points 5, 6 and 7 are built: work `8d8dd1418`. Point 8 is not started
+
+**For the next batch take `8d8dd1418`;** it holds everything of report 29 too. The pairs of report 29 show points 1 to 4 alone (`9e026ed3a`), so the judges see only those.
+
+- **Stacks (5).** More than one of a kind is one piece, 1.22 times as large where it has room, with one number. Where it goes is part of its shape now, one outline, no loose triangle. A second kind stands beside the first, whole and with its number, where a place is free; else it is a small mark as before. In the stills one sees at once what that hid: four cars walk with the COMMANDER.
+- **Spent cards (6).** A crisp outline with its corner folded over, nothing inside: `films/hand_spent_outline.jpg` (before: `films/hand_empty_cards.jpg`; the bike under the star in it is fixed since).
+- **Holograms at the upper edge (6).** Where the bar would cut one, it stands beside its ring. A test holds that; Nell is in none of my stills, so I have not seen it in the game.
+- **Fuse (7).** A larger flame, heaps of ash behind it with the last ones glowing, and the cards to burn have a scorched, glowing upper edge.
+
+Stills from the joined game: `films/points_5_to_7_first_turn.jpg`, `films/points_5_to_7_last_turn.jpg`.
+
+**Tests:** the raid, world and city regression on `8d8dd1418`: 507 of 507. The full suite, the schema smoke test and the content validation I have not run.
+
+**What I see myself:**
+- With the arrow grown into it, a car that drives sideways has an odd shape, and a bike that drives up looks lumpy. The kinds are harder to tell apart than with the loose triangle. If you agree, I give the arrow a waist, so that the symbol keeps its own outline.
+- Those who were turned round keep the loose white point: their symbol is hollow.
+
+**Point 8, and please tell the city group:** I will not change their files. The plan is to raise a few houses in the raid's own model (`raid_board_mesher.gd`), away from the streets in play so that none is hidden, and to put warm light into the streets there. The rest of the city stays as it is. If they would rather do it for the whole city, tell me and I leave it.
+
 ## 29. Points 1 to 4 are built, three pairs and the empty card: work `9e026ed3a`
 
 On hub `1a3cbdab0` (merged in, my look numbers and endings kept). Colour was report 28.
