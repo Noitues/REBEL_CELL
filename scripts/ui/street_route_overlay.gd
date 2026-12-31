@@ -32,6 +32,8 @@ const KEYLINE_W := 3.0
 const CHIP_FONT := 14
 const TAG_FONT := 14
 const GLOW_ALPHA := 0.18
+## A dot, as a share of a sticker's radius.
+const DOT_R := 0.3
 const DIM_IDLE := 0.7
 
 ## The rig that gives the projections, the run data and the state (`current`, `visited`, `options`).
@@ -44,6 +46,8 @@ var selected: String = ""
 var tags: Dictionary = {}
 ## True while the legend is hovered: the whole graph lights (D7).
 var lit_all := false
+## Only the rooms on offer, those walked and the last one have their stickers, the others are dots until something is pointed at (a whole climb in one picture).
+var dots := false
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -305,6 +309,13 @@ func _layout_stickers() -> void:
 			var c: Vector2 = _stick_px[oid]
 			var cs := float(_cfg().stickers["chip_px"]) * kk
 			_chip_rects[oid] = Rect2(Vector2(c.x - r - cs * 1.05, c.y - cs * 0.5), Vector2(cs, cs))
+
+
+## True while room `id` is only a dot (`dots`).
+func is_dot(id: String) -> bool:
+	if not dots or lit_all or focus != "" or data.derive["edges"].all(func(e: Dictionary) -> bool: return e["a"] != id):
+		return false
+	return not _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_NEXT] and id != String(state["current"])
 
 
 func _dim_of(id: String) -> float:
@@ -569,6 +580,10 @@ static func _kind_to_type(kind_id: String) -> String:
 
 
 func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
+	if is_dot(id):
+		draw_circle(p, r * DOT_R, Color(RouteInk.KEYLINE, 0.9))
+		draw_circle(p, r * DOT_R - 1.5 * kk, RouteInk.RING_UNAVAILABLE)
+		return
 	var st := _node_state(id)
 	var dim := _dim_of(id)
 	var ring_r := r - RING_W * 0.5 * kk

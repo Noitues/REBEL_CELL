@@ -428,6 +428,7 @@ func test_the_fallen_hq_goes_up_to_where_the_case_file_starts() -> void:
 	for i in HqLost.WARM:
 		lost._process(0.0)
 	assert_true(world.shown().same_as(WorldPose.from(stands)), "the first picture is the board's last")
+	assert_eq(world._shared[0].get_shader_parameter(&"front_rest"), Vector4.ZERO, "only what was ours shines, and goes out")
 	var was := world.shown().wide
 	for i in 40:
 		lost.show_at(lost.seconds() * i / 40.0)

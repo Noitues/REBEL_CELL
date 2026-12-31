@@ -42,6 +42,7 @@ func _refresh(animate: bool, seconds: float) -> void:
 	var next := -1.0
 	for id: String in _state["options"]:
 		next = float(data.rooms()[id]["floor"])
+	overlay.dots = base_view == StreetRouteRules.View.OVERVIEW
 	powers.look_at(next, base_view == StreetRouteRules.View.OVERVIEW)
 	_warn(selected_id != "" and climb().is_crown(selected_id) and powers.facts != null)
 
@@ -83,6 +84,14 @@ func climb() -> HelixRouteData:
 	return data as HelixRouteData
 
 
+## The lock on the door of the last room while we go in and are in it, else null.
+func last_lock() -> RoomLock:
+	if not is_instance_valid(last_room):
+		return null
+	last_room.lock.join(self, _pass_room)
+	return last_room.lock
+
+
 func _drop_last() -> void:
 	if is_instance_valid(last_room):
 		last_room.queue_free()
@@ -107,7 +116,7 @@ func _stand_inside() -> void:
 
 ## The last room's lock at share `u` of the way in.
 func _shut_last(u: float) -> void:
-	if last_room == null:
+	if last_room == null or not is_instance_valid(last_room.lock):
 		return
 	var at := float(HelixRouteData.helix()["window_at"])
 	last_room.visible = u >= at

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "SEPSIS CLUSTER"
+enrage_from = 8
+guide = false
+id = &"fw_enemy_sepsis"
+layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "C", "P", "P", "C", "C", "P")
+layout_type = PackedStringArray("ATTACK", "STATUS", "ATTACK", "DEFEND", "HEAL", "ATTACK", "STATUS", "ATTACK", "STATUS", "DEFEND", "HEAL", "DEFEND")
+loop = [[[6, "VIRUS"], [-1, "AMP"]], [[1, "VIRUS"], [1, "ALL"]], [[-1, "AMP"], [6, "VIRUS"], [5, "RANGE"]]]
+opening = [[], [[1, "VIRUS"], [-1, "AMP"]]]
+power = ""
+power_text = ""
+proto_id = "sepsis"
+signature_status = "VIRUS"
+spins = PackedInt32Array(2, 1, -1, -2, 3)
+tier = "NORMAL"
+walls = PackedInt32Array()
+wedge_hp = 8

@@ -180,7 +180,7 @@ vec3 bridge_tube(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
 	else if (n.y > 0.5) c = mix(light * 0.22, ICE * 1.1, step(abs(fract(along / 0.55) - 0.5), 0.2) * 0.5);
 	else c = up < 0.10 || up > 0.9 ? ICE * 1.25 : (up < 0.2 ? light * 0.85 : light * 0.07 + vec3(0.01, 0.03, 0.045));
 	c = mix(c, vec3(0.02, 0.035, 0.04), ribs * step(-0.5, n.y));
-	return c * mix(0.06, 1.0, on);
+	return mix(vec3(0.02, 0.03, 0.03) + LIME * (up < 0.03 || up > 0.97 ? 0.9 : 0.0) + vec3(0.0, 0.02, 0.03), c, on);
 }
 
 // The towers' light in the wet ground at `p`: where the mirrored look meets a strand, drawn long and torn by the puddles.
@@ -219,6 +219,8 @@ vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool br
 	float streak = step(0.93, ws_noise(vec2(atan(p.z - middle.y, p.x - middle.x) * 24.0, p.y * 0.12))) * 0.22;
 	vec3 c = vec3(0.006, 0.014, 0.016) + vec3(0.1, 0.13, 0.15) * (grazing > 0.7 ? 0.2 : 0.0) * (1.0 - on);
 	c += light * (rim + round_room + streak) * more * on;
+	// A length we have put out: cool glass with the street's light on it, and thin lines of ours round its rooms.
+	c += (ICE * vec3(0.02, 0.045, 0.06) * (1.0 + 3.0 * step(0.7, grazing)) + LIME * 0.9 * step(abs(abs(level) - 1.12), 0.05)) * (1.0 - on);
 	if (red > 0.0) { // the alarm: one thin line at the foot of the length, one at its head, and a light that runs round on them
 		float ends = max(line_at(in_it - storey.y * 0.45, 0.10), line_at(fifth - in_it - storey.y * 0.45, 0.10));
 		float a = atan(p.z - middle.y, p.x - middle.x) / 6.2832;

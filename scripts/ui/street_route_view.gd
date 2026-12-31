@@ -63,16 +63,6 @@ var _pass_street: NetrunPose = null
 var _pass_inside: NetrunPose = null
 
 
-## The data of the run `session` on the game's city, or a data object with `error` set. The city model is the shared one (built on
-## this thread when no scene has built it yet).
-static func build_data(session: NetrunSession, corp: CorporationData) -> StreetRouteData:
-	var cfg := CityView3D.CONFIG
-	var model := CityModel.shared(cfg, CityPlan.current_seed())
-	var out := StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
-	out.corp_id = String(corp.id)
-	return out
-
-
 ## Builds the view for `p_data`; call once, after adding to the tree. `current` / `visited` / `options` are the run's position.
 func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: Array, options: Array) -> void:
 	data = p_data
@@ -256,7 +246,8 @@ func select(id: String) -> void:
 ## Confirms the selected option (Enter, the host's confirm button).
 func confirm() -> void:
 	if selected_id != "" and (_state["options"] as Array).has(selected_id):
-		node_confirmed.emit(selected_id)
+		var id := selected_id  # who hears it first may clear the choice; the next still has to hear what it was
+		node_confirmed.emit(id)
 
 
 ## The legend hover lights the whole graph (D7).
@@ -448,6 +439,7 @@ func _escape(consume: bool = false) -> int:
 			selected_id = ""
 			hover_id = ""
 			_refresh(true, rig.t_hover_out_seconds())
+			node_selected.emit("")
 		StreetRouteRules.Esc.BACK_TO_DECISION:
 			set_base_view(StreetRouteRules.View.DECISION)
 		StreetRouteRules.Esc.PAUSE:

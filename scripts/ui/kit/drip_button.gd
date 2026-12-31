@@ -167,13 +167,11 @@ func _init(p_text: String = "SEND IT", p_hint: String = "", p_color: Color = DRI
 	font_size = p_size
 	drips = p_drips
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_fit_size()
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(_set_hot.bind(true))
-	focus_exited.connect(_set_hot.bind(false))
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 
 
@@ -408,7 +406,7 @@ func _draw() -> void:
 		_draw_glyph(Vector2(12 + tw * 0.5 + hs * GLYPH_W, size.y - 6 - hs * 0.5), hs, col)
 	# ART-0 F (§6): the disabled lock and the refused mark; focus is the lettering's own lime
 	# halo (the screen's sticker verb, v2 §2.10), never brackets.
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state())
 
 
 ## ANIM-R1 C7: a drawn "▶▶" (the end-turn mark, readable in any language), right edge at

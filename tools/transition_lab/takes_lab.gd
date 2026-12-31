@@ -104,7 +104,6 @@ func _p2() -> void:
 	SaveService.save_dir = "user://saves/takes_lab"
 	RunManager.scene_switching_enabled = false
 	Fx.hold_saved(true)  # SAVED is said at our house, not in the corner
-	RunManager.new_campaign(7)
 	_sign.modulate.a = 0.0
 	for w: String in _words:
 		_words[w].modulate.a = 0.0

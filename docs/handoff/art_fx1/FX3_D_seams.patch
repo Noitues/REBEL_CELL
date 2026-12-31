@@ -1,0 +1,167 @@
+diff --git a/scripts/ui/raid/b_raid_view.gd b/scripts/ui/raid/b_raid_view.gd
+index 2184a0989..d4d9526a1 100644
+--- a/scripts/ui/raid/b_raid_view.gd
++++ b/scripts/ui/raid/b_raid_view.gd
+@@ -98,6 +98,10 @@ var held: String = ""
+ var dev: bool = true
+ var tick: int = 0
+ var playing: bool = false
++## FX3-D (ART-FX1): the playback clock's hit-stop left (real s; a kill holds the tick it lands on) and the Control the
++## world effects' grease pen draws on (over the city's picture).
++var _fx_hold: float = 0.0
++var _fx_pen: Control = null
+ ## The playback's pace (1 or PLAY_FAST; the round bar's 1x / 2x).
+ var play_speed: float = 1.0
+ var seen_round: int = -1
+@@ -428,13 +432,16 @@ func _process(delta: float) -> void:
+ 	if _city != null and not _grounded and _city.model != null:
+ 		_grounded = true
+ 		_place()
+-	if playing and step() == STEP_PLAYBACK:
++	if playing and step() == STEP_PLAYBACK and _fx_hold > 0.0:
++		_fx_hold -= delta  # FX3-D hit-stop: the playback clock holds on the kill's tick (real time)
++	elif playing and step() == STEP_PLAYBACK:
+ 		_play_t += delta * Motion.speed * play_speed
+ 		var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
+ 		if _play_t >= (e.duration if e != null else 0.5):
+ 			_play_t = 0.0
+ 			if tick + 1 < _frames().size():
+ 				set_tick(tick + 1)
++				_fx_tick(tick)
+ 			else:
+ 				playing = false
+ 				_rebuild()
+@@ -574,7 +581,109 @@ func _frames() -> Array:
+ 
+ 
+ func _keep(n: Node) -> bool:
+-	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen)) or look_skin().keeps(n)
++	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen or n == _fx_pen)) or look_skin().keeps(n)
++
++
++# ---------------------------------------------------------------- FX3-D seam (ART-FX1): world effects on the city
++
++## The world point of board cell `c` (-1 = the core) on the 3D city.
++func _fx_world(c: int) -> Vector3:
++	if c < 0 or board == null or board.rs == null:
++		return _city.ground_world(target_lot())
++	var g: RaidGrid = board.rs.grid
++	var cl: RaidGrid.Cell = g.cells[c]
++	return _city.ground_world(BRaidStage.cell_lot(CityView3D.CONFIG, g, cl.x, cl.y, target_lot()))
++
++
++## The pen host: a full-rect Control over the view, kept across rebuilds.
++func _fx_host() -> Control:
++	if _fx_pen == null or not is_instance_valid(_fx_pen):
++		_fx_pen = Control.new()
++		_fx_pen.name = "WorldFxPen"
++		_fx_pen.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		_fx_pen.set_anchors_preset(Control.PRESET_FULL_RECT)
++		_fx_pen.z_index = 100
++		add_child(_fx_pen)
++	return _fx_pen
++
++
++## The city's picture px to the pen host's px (the city's stop seam).
++func _fx_to_host(q: Vector2) -> Vector2:
++	var seam: CityStopSeam = city_stops()
++	var hp: Vector2 = seam.to_host(q) if seam != null else q
++	return _fx_pen.get_global_transform().affine_inverse() * (get_global_transform() * hp)
++
++
++## Plays world effect `ev` of `fam` at `at` (a snipe from `from`); true when it plays (motion on).
++func _fx_play(fam: StringName, ev: StringName, seed: int, at: Vector3, budget: float = -1.0, from: Vector3 = Vector3.INF) -> bool:
++	if _city == null or _city.camera == null:
++		return false
++	var ctx: Dictionary = {"seed": seed, "at": at, "lot_bu": CityView3D.CONFIG.lot_bu, "owner": Palette.corp_color(raid_corp())}
++	if budget > 0.0:
++		ctx["budget"] = budget
++	if from != Vector3.INF:
++		ctx["from"] = from
++	var seam: CityStopSeam = city_stops()
++	var bpp: float = seam.bpp() if seam != null else 1.0
++	var b: WorldFxBurst = null
++	match fam:
++		WorldFxRaidCues.FAMILY_KILL:
++			b = WorldKillBurst.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++		WorldFxRaidCues.FAMILY_SPAWN:
++			b = WorldSpawnTracer.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++		_:
++			b = PlaceSnap.play(ev, ctx, _city, _city.camera, _fx_host(), _fx_to_host, bpp)
++	return b != null
++
++
++## The world effects of playback tick `i` (WorldFxRaidCues), fitted into the tick at the playback's pace plus the
++## hit-stop they ask for, which the playback clock then holds. Motion off (headless, reduce effects): nothing plays and
++## the clock never holds.
++func _fx_tick(i: int) -> void:
++	if not (gs.c.rev is Dictionary) or _city == null:
++		return
++	var cues: Array = WorldFxRaidCues.of_tick(gs.c.rev, i)
++	if cues.is_empty():
++		return
++	var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
++	var pace: float = maxf(Motion.speed * play_speed, 0.001)
++	var hold: float = WorldFxRaidCues.hold_of(cues) * Motion.speed / pace
++	var tick_s: float = (e.duration if e != null else 0.5) / pace
++	var posts: Dictionary = {}
++	for p in model.posts() if model != null else []:
++		posts[String(p["cs"])] = int(p["cell"])
++	var any: bool = false
++	for q in cues:
++		var ev: StringName = q["event"]
++		var at: Vector3 = _fx_world(int(q["cell"]))
++		var from: Vector3 = Vector3.INF
++		if ev == WorldSpawnTracer.ENEMY_SNIPE:
++			var to: Array = q["to_cs"]
++			if int(q["from_cell"]) < 0 or to.is_empty() or int(posts.get(String(to[0]), -1)) < 0:
++				continue  # a decoy or a benched target: no line to draw (the board's own marks show it)
++			from = _fx_world(int(q["from_cell"]))
++			at = _fx_world(int(posts[String(to[0])]))
++		any = _fx_play(StringName(q["family"]), ev, int(q["seed"]), at, tick_s + hold, from) or any
++	if any:
++		_fx_hold = hold
++
++
++## The place_snap event of setting a piece of `kind` (BRaidPlaceModel) down; `swap` when the cell held another one.
++static func _fx_place_event(kind: String, swap: bool) -> StringName:
++	if swap:
++		return PlaceSnap.REPLACE_SUPPORT
++	match kind:
++		BRaidPlaceModel.DEVICE:
++			return PlaceSnap.DEPLOY_BOT
++		BRaidPlaceModel.OPERATIVE:
++			return PlaceSnap.PLACE_OPERATIVE
++	return PlaceSnap.DOCK_WEAPON
++
++
++## Plays place_snap event `ev` on board cell `c` (seeded by the cell and the round, so a replayed plan shows the same).
++func _fx_place(ev: StringName, c: int) -> void:
++	if _city != null and board != null:
++		_fx_play(&"place_snap", ev, hash([String(ev), c, int(gs.c.rev.get("round", 0)) if gs.c.rev is Dictionary else 0]), _fx_world(c))
+ 
+ 
+ func _rebuild() -> void:
+@@ -2498,6 +2607,7 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
+ 		if int(p.get("at", -1)) == c:
+ 			var lift: String = model.lift_move(held)
+ 			held = ""
++			_fx_place(PlaceSnap.LIFT, c)
+ 			intent.emit(lift)
+ 			return
+ 		var why: Dictionary = model.why(held, c)
+@@ -2505,11 +2615,14 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
+ 			refused.emit(BWords.why(why))
+ 			return
+ 		var m: String = model.move_for(held, c)
++		var ev: StringName = _fx_place_event(String(p.get("kind", "")), model.piece_at(c) != "")
+ 		held = ""
++		_fx_place(ev, c)
+ 		intent.emit(m)
+ 		return
+ 	var at: String = model.piece_at(c)
+ 	if at != "":
++		_fx_place(PlaceSnap.LIFT, c)
+ 		hold(at)
+ 
+ 

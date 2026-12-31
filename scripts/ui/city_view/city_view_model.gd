@@ -6,7 +6,7 @@ extends RefCounted
 ##   ours, gone   ids; gone: lost in the last raid
 ##   free    id -> {tier, heat, gives: Array of "place" | "level" | "upgrade" | "boss", raid: {} or {from, to, way: PackedVector2Array}};
 ##           heat is what a run there adds, raid the one it would bring; with "boss" also power: which of the boss's five it takes
-##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat)}]
+##   crew    [{sign, cls, site (NOWHERE: free), lost, level (one waits to be chosen), pull_out (Heat), asked (they stand there, and are asked whether they stay: no padlock)}]
 ##   raid    {} or {to, way, told}: the one that is at hand now. Until it is over no place can be taken. told: another draws its way and ring
 ##   goods   [{do: "repair" | "recruit", price}]
 
@@ -39,6 +39,7 @@ var raid: Dictionary = {}
 ## Who waits in their HQ, one of five by the campaign's number; the powers they still have, as bars of light on the tower, from the foot up.
 var boss := ""
 var powers: Array[bool] = [true, true, true, true, true]
+var power_names: Array[String] = Opening.POWERS.duplicate()
 
 
 ## Who can be sent, as places in `crew`.

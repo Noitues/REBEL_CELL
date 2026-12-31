@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BALLAST"
+rarity = "uncommon"
+price_credits = 32
+text = "One more free shield pip every fight."
+plus = ""
+spike = false
+build = ""
+new_1130 = false
+fw_only = true
+ops = {}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 0
+carrier = ""
+price_base = 32
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_implant_ballast"
+proto_id = "BALLAST"

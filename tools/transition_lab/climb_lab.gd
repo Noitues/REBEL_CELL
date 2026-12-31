@@ -1,140 +1,137 @@
-extends "res://tools/transition_lab/rooms_lab.gd"
-## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real netrun scene. User args: --at=<layer,...>: a picture of the choice at each of these
-## layers of the climb (0 = before the gate, 1 = the gate); --ov=1: then the overview from the last of them; --hover=1: with the first choice pointed at, too; --stills=<s,...>:
-## the way into the first choice of the last layer at these seconds, --back=<s,...>: and out of it. --out=<dir>.
-## --rows=<n,n,...>: the run has the shape of a street with so many rooms in each step and one last room (the port's HQ run: up to four rooms).
-## --gap=<layers>: THE BLOOM so far behind us; --out=1 too: the boss has powers (`_boss`). Dev tool.
+extends Control
+## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real game (`BGame`, `BStage`). User args: --at=<steps,...>: a picture of the choice after so
+## many rooms (0: the first); --hover=1: with its first room picked, too; --ov=1: then the overview; --stills=<s,...>: the way into the first room of the last
+## choice at these seconds; --want=<kind>: into such a room instead, if there is one; --film=1 (for Movie Maker): the choice, in, out again, the overview, then
+## the last choice and in; --powers=<i,...>: these of the boss's powers are out (as the campaign has it without). --out=<dir>. Dev tool.
+
+const GAME := preload("res://scenes/b/b_game.tscn")
+const FILM_AT := 3
+
+var _args := {}
+var _game: BGame
+var _pilot := BJumpDriver.new()
 
 
-func _play() -> void:
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		_args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	AudioDirector.muted = true
+	BJumpDriver.enable()
 	RunWorld.forced = true
-	_net = load(SCENE).instantiate()
-	add_child(_net)
-	_net.new_campaign(int(_args.get("seed", "3")))
-	var c := RunManager.campaign
-	RunManager.netrun = NetrunSession.start_hq_ladder(RunManager.resolver, c, c.roster[0].id, &"t1_a", 4, 5, RunManager.corporation)
-	if _args.has("rows"):
-		_street_run(String(_args["rows"]))
+	_game = GAME.instantiate()
+	_game.autosave = false
+	add_child(_game)
+	_game.gs = ClimbStand.campaign()
+	_pilot.gs = _game.gs
 	if _args.has("film"):
 		await _film()
-		return
-	var last := ""
-	for at in String(_args.get("at", "4")).split(","):
-		var from := Time.get_ticks_msec()
-		_stand_on(int(at))
-		_net._show_current()
-		var view: StreetRouteView = _net.street_view
-		while not view.rig.is_prepared():
-			await get_tree().process_frame
-		view.rig.complete_move()
-		if _args.has("out"):
-			(view as HelixRouteView).tell(_boss())
-		await _wait(0.8)
-		_mark("layer %s, %s, %d ms" % [at, view.data.error if view.data.error != "" else view.get_script().get_global_name(), Time.get_ticks_msec() - from])
-		await _picture("at_" + at)
-		last = String(RunManager.netrun.available_nodes()[0])
-		if _args.has("hover"):
-			view.select(last)
-			await _frames(3)
-			view.rig.complete_move()
-			await _wait(0.5)
-			await _picture("hover_" + at)
-			view.selected_id = ""
-			view._refresh(false, 0.0)
-	if _args.has("ov"):
-		_net.street_view.set_base_view(StreetRouteRules.View.OVERVIEW)
-		await _frames(2)
-		_net.street_view.rig.complete_move()
-		await _wait(0.4)
-		await _picture("ov")
-		_net.street_view.set_base_view(StreetRouteRules.View.DECISION)
-		_net.street_view.rig.complete_move()
-	if _args.has("stills"):
-		_net.street_view.select(last)
-		await _wait(0.5)
-		_net.confirm_route_node()
-		await _edge("H1b", String(_args["stills"]))
-	RunManager.delete_save()
+	else:
+		await _stills()
+	print("ROOMS done")
 	get_tree().quit()
 
 
-## `--film=1`, for Movie Maker: into the first shop of the climb, out and up to the next choice, the overview; then from the last choice into the
-## boss's room. "ROOMS cut" marks where the film leaves out the time it takes to stand elsewhere.
+func _stills() -> void:
+	var at := PackedStringArray(String(_args.get("at", "3")).split(","))
+	for step in at:
+		await _stand(int(step))
+		await _wait(0.6)
+		await _picture("at_" + step)
+		if _args.has("hover"):
+			_view().select(_next())
+			await _wait(1.0)
+			await _picture("hover_" + step)
+			_view()._escape()
+			await _wait(0.5)
+	if _args.has("ov"):
+		_view().set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _wait(2.4)
+		await _picture("ov")
+		_view().set_base_view(StreetRouteRules.View.DECISION)
+		await _wait(2.4)
+	if _args.has("stills"):
+		var id := _next()
+		_view().select(id)
+		await _wait(0.5)
+		_view().select(id)
+		var gone := 0.0
+		for t in String(_args["stills"]).split(","):
+			await _wait(float(t) - gone)
+			gone = float(t)
+			await _picture("in_%03d" % roundi(gone * 100.0))
+
+
 func _film() -> void:
-	var s := RunManager.netrun
-	s.run.corp_theme.solace.front_milli = -90000
-	var gate := await _ready_on(0)
-	_mark("gate")
-	await _wait(1.2)
-	await _go(gate, s.available_nodes()[0])
-	await _wait(0.6)
-	_mark("cut1")
-	var shop := 4
-	while not s.run.map.nodes_in_layer(shop).any(func(n: Dictionary) -> bool: return n["type"] == RC.InfilNodeType.MAINFRAME):
-		shop += 1
-	var view := await _ready_on(shop - 1)
+	await _stand(FILM_AT)
 	_mark("film")
 	await _wait(1.6)
-	var id := s.available_nodes()[0]
-	for o in s.available_nodes():
-		if s.run.map.get_node(o)["type"] == RC.InfilNodeType.MAINFRAME:
-			id = o
-	await _go(view, id)
-	await _wait(1.0)
-	_net.leave_shop()
-	await _over()
+	await _go()
 	await _wait(1.2)
-	for layer in range(shop - 1, shop + 2):
-		_mark("near %d %s" % [layer, view.climb().is_low(String(s.run.map.nodes_in_layer(layer)[0]["id"]))])
-	view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	while _game.gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
+		await _still_camera()
+	await _wait(1.2)
+	_view().set_base_view(StreetRouteRules.View.OVERVIEW)
 	await _wait(2.6)
 	_mark("cut")
-	view = await _ready_on(s.run.map.layer_count() - 1)
+	await _stand(_game.gs.c.street.depth - 1)
 	_mark("on")
 	await _wait(1.2)
-	await _go(view, s.available_nodes()[0])
-	await _wait(1.0)
+	await _go()
+	await _wait(1.2)
 	_mark("end")
-	RunManager.delete_save()
-	get_tree().quit()
 
 
-func _ready_on(layer: int) -> HelixRouteView:
-	_stand_on(layer)
-	_net._show_current()
-	var view: HelixRouteView = _net.street_view
-	while not view.rig.is_prepared():
-		await get_tree().process_frame
-	view.set_base_view(StreetRouteRules.View.DECISION)
-	view.tell(_boss())
-	view.rig.complete_move()
-	await _frames(3)
-	return view
-
-
-func _go(view: HelixRouteView, id: StringName) -> void:
-	view.select(String(id))
+func _go() -> void:
+	var id := _next()
+	_view().select(id)
 	await _wait(0.7)
-	_net.confirm_route_node()
-	await _over()
+	_view().select(id)
+	await _still_camera()
 
 
-## Until the passage that has begun is over.
-func _over() -> void:
-	await _frames(2)
-	while _net.passage != null:
+## Before the choice after `steps` rooms.
+func _stand(steps: int) -> void:
+	ClimbStand.put(_game.gs, steps)
+	_game.stage.leave()
+	_game.refresh()
+	while _view() == null or not _view().rig.is_prepared():
+		await get_tree().process_frame
+	if _args.has("powers"):
+		var facts := _game.stage.run.facts()
+		var gone := String(_args["powers"]).split(",")
+		for i in facts.powers.size():
+			facts.powers[i]["out"] = str(i) in gone
+		(_view() as HelixRouteView).tell(facts)
+	_view().rig.complete_move()
+	await _still_camera()
+	var g := _game.stage.run.graph
+	_mark("%s step %d of %d, %s, options %s" % [_view().get_script().get_global_name(), steps, g["layers"], _view().data.error, _game.stage.run.options])
+
+
+func _next() -> String:
+	for o: String in _game.stage.run.options:
+		if String(_view().data.rooms()[o]["kind"]) == String(_args.get("want", "")):
+			return o
+	return _game.stage.run.options[0]
+
+
+func _view() -> WorldRouteView:
+	return _game.stage.view
+
+
+## Until no way into a room or out of it is running.
+func _still_camera() -> void:
+	for i in 3:
+		await get_tree().process_frame
+	while _game.stage.moving() or _game.stage.opening != null and _game.stage.opening.playing:
 		await get_tree().process_frame
 
 
-## A boss whose powers 0, 1 and 4 (`--powers=0,1,4`) are out.
-func _boss() -> HqFacts:
-	var f := HqFacts.new()
-	f.corp_name = "Solace Biosystems"
-	f.boss = "The Bloom"
-	var gone := String(_args.get("powers", "0,1,4")).split(",")
-	for i in 5:
-		f.powers.append({"name": ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"][i], "out": str(i) in gone})
-	return f
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
 
 
 func _picture(as_name: String) -> void:
@@ -144,52 +141,5 @@ func _picture(as_name: String) -> void:
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, as_name])
 
 
-## Its map becomes a street's: `counts` rooms in each step, each with ways to the nearest ones of the next, and the boss at the end.
-func _street_run(counts: String) -> void:
-	var map := RunManager.netrun.run.map
-	var kinds := [RC.InfilNodeType.ROUTER, RC.InfilNodeType.TERMINAL, RC.InfilNodeType.ROUTER, RC.InfilNodeType.MAINFRAME]
-	var crown: Dictionary = (map.layers[-1][0] as Dictionary).duplicate(true)
-	var like: Dictionary = map.layers[1][0]
-	var rows: Array = Array(counts.split(",")).map(func(c: String) -> int: return int(c))
-	var out: Array = []
-	for l in rows.size():
-		var row: Array = []
-		for i: int in rows[l]:
-			var n := like.duplicate(true)
-			n["id"] = MapGraph.make_id(l + 1, i)
-			n["layer"] = l + 1
-			n["index"] = i
-			n["type"] = kinds[(l + i) % kinds.size()]
-			var next: Array[StringName] = []
-			if l + 1 < rows.size():
-				var at: float = float(i) / maxi(1, rows[l] - 1) * (rows[l + 1] - 1)
-				for j: int in rows[l + 1]:
-					if absf(j - at) < 1.0 or l == 0 and absf(j - at) < 1.6:
-						next.append(MapGraph.make_id(l + 2, j))
-			else:
-				next.append(crown["id"])
-			n["next"] = next
-			row.append(n)
-		out.append(row)
-	crown["layer"] = rows.size() + 1
-	crown["id"] = MapGraph.make_id(rows.size() + 1, 0)
-	for n: Dictionary in out[-1]:
-		n["next"] = [crown["id"]] as Array[StringName]
-	map.layers = out + [[crown]]
-
-
-## The run stands on `layer`: up strand A, but over a bridge in between.
-func _stand_on(layer: int) -> void:
-	var run := RunManager.netrun.run
-	run.visited = []
-	for l in range(1, layer):
-		var row := run.map.nodes_in_layer(l)
-		run.visited.append(row[mini(row.size() - 1, 1 if l > 3 else 0)]["id"])
-	var here := run.map.nodes_in_layer(maxi(layer, 1))
-	run.current_node_id = here[mini(here.size() - 1, 1 if layer > 3 else 0)]["id"]
-	run.phase = RunState.Phase.MAP
-	if layer == 0:
-		run.current_node_id = &""
-	if _args.has("gap"):
-		run.corp_theme.solace.layer_milli = layer * 1000
-		run.corp_theme.solace.front_milli = int((layer - float(_args["gap"])) * 1000.0)
+func _mark(what: String) -> void:
+	print("ROOMS %s frame %d" % [what, Engine.get_process_frames()])

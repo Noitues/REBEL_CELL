@@ -177,8 +177,6 @@ func set_operative(class_id: StringName, operative_id: StringName) -> void:
 	polaroid.set_operative(class_id, operative_id)
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(for_text, name_text) if for_text != "" else null
 
 
 func _ready() -> void:

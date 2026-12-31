@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "OVERWATCH"
+cost = 2
+cost_up1 = 1
+cost_up2 = 0
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "control"
+archetype_name = "Control"
+rarity = "rare"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("POWER")
+builds_v18 = PackedStringArray("POWER")
+price_credits = 18
+text_base = "POWER (lasts the fight): at each END TURN your weakest segment gains 1 integrity for each POWER in play (this one included). Partners: FOOTHOLD, AEGIS."
+text_up1 = "POWER (lasts the fight): at each END TURN your weakest segment gains 1 integrity for each POWER in play (this one included). Costs 1. Partners: FOOTHOLD, AEGIS."
+text_up2 = "POWER (lasts the fight): at each END TURN your weakest segment gains 1 integrity for each POWER in play (this one included). Costs 1. Partners: FOOTHOLD, AEGIS. ++: costs 0."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"id": "OVERWATCH",
+"op": "power"
+}],
+"up1": [{
+"id": "OVERWATCH",
+"op": "power"
+}],
+"up2": [{
+"id": "OVERWATCH",
+"op": "power"
+}]
+}
+ops_ok = [[{
+"c": "power_absent",
+"id": "OVERWATCH"
+}], [{
+"c": "power_absent",
+"id": "OVERWATCH"
+}], [{
+"c": "power_absent",
+"id": "OVERWATCH"
+}]]
+ops_power = [{
+"on": "end.pre",
+"op": "trigger",
+"prio": 1,
+"then": [{
+"n": {
+"count": "powers_in_play",
+"mul": {
+"lv": "b18Watch"
+}
+},
+"op": "heal",
+"sel": "ours_weakest"
+}]
+}]
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "FIXER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("REWIRE")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_overwatch"
+proto_id = "OVERWATCH"

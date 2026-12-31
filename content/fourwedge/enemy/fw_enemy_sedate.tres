@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "SEDATION WARD"
+enrage_from = 7
+guide = false
+id = &"fw_enemy_sedate"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "STATUS", "DEFEND", "ATTACK", "HEAL", "ATTACK", "ATTACK", "DEFEND", "STATUS", "ATTACK", "DEFEND", "HEAL")
+loop = [[[1, "WEAKENED"], [1, "ALL"], [-1, "AMP"], [-1, "AMP"]], [[1, "WEAKENED"], [1, "ALL"], [-1, "AMP"], [3, "AMP"]], [[1, "WEAKENED"], [1, "ALL"], [-1, "AMP"], [9, "RANGE"]]]
+opening = [[], [[1, "WEAKENED"], [1, "ALL"], [-1, "AMP"]]]
+power = ""
+power_text = ""
+proto_id = "sedate"
+signature_status = "WEAKENED"
+spins = PackedInt32Array(2, 1, -1, -2, 3)
+tier = "ELITE"
+walls = PackedInt32Array()
+wedge_hp = 9

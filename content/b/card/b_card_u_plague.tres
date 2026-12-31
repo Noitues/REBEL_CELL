@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PLAGUE HEART"
+cost = 2
+cost_up1 = 1
+cost_up2 = 0
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up2 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it. ++: costs 0."
+has_ok_rule = true
+has_why = false
+nm = "PLAGUE HEART"
+ops = {
+"base": [{
+"id": "U_PLAGUE",
+"op": "power"
+}],
+"up1": [{
+"id": "U_PLAGUE",
+"op": "power"
+}],
+"up2": [{
+"id": "U_PLAGUE",
+"op": "power"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {
+"build": "VIRUS",
+"class": "SAPPER",
+"cost": {
+"card": "GLITCH",
+"k": "junk",
+"n": 1,
+"tx": "adds 1 GLITCH junk payload to your deck when you take it"
+}
+}
+rarity5 = "UNIQUE"
+tag_class = "SAPPER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_u_plague"
+proto_id = "U_PLAGUE"

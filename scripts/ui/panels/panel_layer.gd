@@ -219,9 +219,7 @@ func _make(id: StringName) -> PanelPage:
 			var leave := WorldPanels.first_of(&"leave")
 			close_now()
 			if leave.is_valid():
-				leave.call()
-			else:
-				RunManager.go_to_title())
+				leave.call())
 		p.at = WorldPanels.first_of(&"pause_at")
 		return p
 	return HqPage.new() if id == &"hq" else CrewPage.new()

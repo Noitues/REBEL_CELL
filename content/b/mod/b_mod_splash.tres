@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Scatter Round"
+cost = 4
+rar = 3
+text = "Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_add",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "RARE"
+damage_tags = PackedStringArray("EXPLOSIVE")
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_splash"
+proto_id = "SPLASH"

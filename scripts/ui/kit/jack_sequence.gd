@@ -8,6 +8,8 @@ extends Control
 ## (`play_out`: the dive back ends on the CRT dot opening). One press skips the whole entry (STYLE 5.1). Fx owns the gate, the switch and
 ## the arrival wait (`play` takes Fx); headless and reduce effects never reach here (Fx takes its own paths). View only: no game state.
 
+## The node group a skip hint is in (the jack's frozen frame hides it before its grab).
+const HINT_GROUP := &"entry_skip_hint"
 ## The terminal's lines (keys; %s = the two ends' names).
 const LINE_JACK := "> jack --from %s --to %s" # TR
 const LINE_ROUTE := "routing via border link ... ok" # TR
@@ -303,9 +305,9 @@ func _freeze() -> void:
 	show_frozen(get_viewport().get_texture().get_image())
 
 
-## Hides every skip hint on screen (`EntryCover.HINT_GROUP`).
+## Hides every skip hint on screen (`HINT_GROUP`).
 func _hide_hints() -> void:
-	for n in get_tree().get_nodes_in_group(EntryCover.HINT_GROUP):
+	for n in get_tree().get_nodes_in_group(HINT_GROUP):
 		if n is CanvasItem:
 			(n as CanvasItem).visible = false
 

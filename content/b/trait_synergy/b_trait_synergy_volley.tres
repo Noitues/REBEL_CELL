@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "AUTO"
+trait_id = "SPOTTER"
+text = "Its AUTO weapon and the AUTO weapons of the operators on the spots next to it fire +1 shot."
+short_text = "AUTO next to a SPOTTER: +1 shot"
+ops = {
+"base": [{
+"field": "vol_shots",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "vol_shots",
+"if": {
+"c": "r_tag",
+"tag": "AUTO"
+},
+"mode": "add",
+"n": 1,
+"op": "r_aura",
+"radius": 1,
+"to": "ops_other"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_volley"
+proto_id = "VOLLEY"

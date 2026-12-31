@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flanking"
+text = "Three Flankers every round from round 2 (every raid): they come in from behind and shoot the operator nearest to them, so the back line is not free. Bring a DECOY, a rear guard, a SENTRY or reach."
+counter_text = "a DECOY, an operator far back with reach, a SENTRY or TURRET behind the line, spreading out"
+punish = "FORTRESS"
+ops = {
+"base": [{
+"n": {
+"lv": "flankN"
+},
+"op": "rule_mod",
+"rule": "r_unit_flank"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_doctrine_flanking"
+proto_id = "FLANKING"

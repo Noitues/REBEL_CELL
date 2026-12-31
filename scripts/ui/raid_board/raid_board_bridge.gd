@@ -156,7 +156,7 @@ func draws(layer: StringName, on: Control) -> void:
 		var e := int(features[i]["street"])
 		if (_now["containers"] as Array).has(float(e)):
 			continue
-		var at := view.stage.pixel(view.model.middle(e)[0])
+		var at := view.marks.feature_at(i)
 		var up: float = _spans[e]["up"] if _spans.has(e) else 0.0
 		var live := (_now["reaches"] as Array).any(func(q: Dictionary) -> bool: return int(q.get("feature", -1)) == i)
 		var crowded := up <= 0.0 and view.marks._crowded(at)

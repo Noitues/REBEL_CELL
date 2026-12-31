@@ -15,6 +15,7 @@ var names := true:
 		names = value
 		lay()
 var _pencil: PencilSet = null
+var _core: GenomeCore = null
 var _here := -1
 var _all := false
 var _since := 0.0
@@ -27,6 +28,7 @@ func _init(p_rig: HelixRouteRig) -> void:
 
 
 func _ready() -> void:
+	_core = rig.world.core
 	_pencil = PencilSet.under(self)
 	rig.pose_changed.connect(lay)
 
@@ -70,9 +72,9 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	if _known() and is_instance_valid(rig.world) and is_instance_valid(rig.world.core):
-		rig.world.core.set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
-		rig.world.core.set_alarm([0.0, 0.0, 0.0, 0.0, 0.0])
+	if is_instance_valid(_core):  # the rig may be gone before us
+		_core.set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
+		_core.set_alarm([0.0, 0.0, 0.0, 0.0, 0.0])
 
 
 static func _look() -> Dictionary:

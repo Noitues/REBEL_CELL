@@ -24,33 +24,6 @@ var _states: Dictionary = {}
 var corp_id := ""
 
 
-## Builds the data for the run of `session` on `model` (the game's full city). `site_points` are the corporation's Site layout
-## points (`CityLayout.site_points`). Check `error` before use.
-static func build(session: NetrunSession, model: CityModel, cfg: CityConfig, site_points: Dictionary) -> StreetRouteData:
-	var d := StreetRouteData.new()
-	var key := "%s|%d" % [cfg.resource_path, model.city_seed]
-	if not _city_cache.has(key):
-		var cj := NetrunArtExport.city_json(model.city_seed, cfg.lot_bu, cfg.district_centre, model.prisms, model.streets, model.plazas, model.hqs, model.city_sections())
-		_city_cache[key] = {"city": cj, "index": NetrunArtExport.lot_index(cj["buildings"])}
-	var cached: Dictionary = _city_cache[key]
-	d.city = cached["city"]
-	var res := NetrunArtExport.export_run(session, d.city, cached["index"], site_points, cfg.art_site_bid_reach_lots)
-	if String(res["error"]) != "":
-		d.error = String(res["error"])
-		return d
-	var files: Dictionary = res["files"]
-	var net: Dictionary = JSON.parse_string(files["net.json"])
-	var rg: Dictionary = JSON.parse_string(files["run_graph.json"])
-	var rid := NetrunArtExport.run_id(session.run)
-	var partial := NetrunArtDeriver.game_partial(str(d.city["layout_seed"]), rid, "street", [])
-	d.net = net
-	d.run_graph = rg
-	d._derive_from(String(session.run.site_id), partial)
-	if d.error == "":
-		d.bid_prisms = bid_index(model.prisms)
-	return d
-
-
 ## The data from its parts (the exporter's `city`, `net`, `run_graph` as parsed JSON; the Site id; the game's partial derive file):
 ## the derive, the pose context and the node ids. Tests build it from the NA-21 fixtures. `error` is set when the derive fails.
 static func from_parts(p_city: Dictionary, p_net: Dictionary, p_run_graph: Dictionary, site: String, partial: Dictionary = {}) -> StreetRouteData:

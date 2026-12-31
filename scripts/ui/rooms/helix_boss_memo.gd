@@ -18,8 +18,8 @@ var _goal := 0.0
 var _going := false
 
 
-func _init(p_facts: HqFacts, p_corp: String, p_colour: Color, p_letterhead: String = "") -> void:
-	super(p_corp, p_colour, 1.0, p_letterhead)
+func _init(p_facts: HqFacts, p_corp: String, p_colour: Color) -> void:
+	super(p_corp, p_colour)
 	name = "BossMemo"
 	MotionSkip.register_passive(self)
 	facts = p_facts

@@ -1,0 +1,19 @@
+rate10_rack1.00_sp25   plan     loss   3.6 win  95.2 stall   1.1 att 26.7 med 24 noRc 18.9 fast 13 runs  27.7 raids  8.9 hh/raid 0.73 D 3.01 R 8.11
+rate10_rack1.00_sp50   plan     loss  10.3 win  89.4 stall   0.2 att 25.9 med 24 noRc 18.5 fast 13 runs  27.5 raids  8.9 hh/raid 0.73 D 3.16 R 8.05
+rate10_rack1.00_sp75   plan     loss  23.8 win  76.1 stall   0.1 att 24.0 med 23 noRc 17.2 fast 13 runs  25.9 raids  8.5 hh/raid 0.72 D 3.09 R 7.59
+rate20_rack1.00_sp25   plan     loss  17.7 win  81.9 stall   0.4 att 25.1 med 23 noRc 18.0 fast 13 runs  27.1 raids  8.8 hh/raid 0.73 D 3.20 R 7.91
+rate20_rack1.00_sp50   plan     loss  23.8 win  76.1 stall   0.1 att 24.0 med 23 noRc 17.2 fast 13 runs  25.9 raids  8.5 hh/raid 0.72 D 3.09 R 7.59
+rate20_rack1.00_sp75   plan     loss  34.6 win  65.4 stall   0.0 att 22.9 med 22 noRc 16.4 fast 13 runs  24.9 raids  8.3 hh/raid 0.71 D 3.04 R 7.30
+rate20_rack1.28_sp25   plan     loss   6.0 win  93.2 stall   0.8 att 26.5 med 24 noRc 18.8 fast 13 runs  27.8 raids  9.0 hh/raid 0.73 D 3.10 R 8.11
+rate20_rack1.28_sp50   plan     loss  11.5 win  87.9 stall   0.6 att 25.9 med 24 noRc 18.5 fast 13 runs  27.6 raids  9.0 hh/raid 0.73 D 3.19 R 8.10
+rate20_rack1.28_sp75   plan     loss  20.3 win  79.8 stall   0.0 att 24.8 med 23 noRc 17.7 fast 13 runs  26.9 raids  8.8 hh/raid 0.73 D 3.20 R 7.92
+rate20_rack1.50_sp25   plan     loss   2.3 win  96.9 stall   0.9 att 27.0 med 24 noRc 19.1 fast 13 runs  27.9 raids  9.0 hh/raid 0.72 D 2.99 R 8.15
+rate20_rack1.50_sp50   plan     loss   4.7 win  94.6 stall   0.6 att 26.6 med 24 noRc 18.9 fast 13 runs  27.5 raids  8.9 hh/raid 0.73 D 3.01 R 8.08
+rate20_rack1.50_sp75   plan     loss   8.5 win  90.8 stall   0.8 att 26.3 med 24 noRc 18.8 fast 13 runs  27.4 raids  8.8 hh/raid 0.73 D 3.03 R 7.98
+rate40_rack1.50_sp25   plan     loss   5.5 win  94.0 stall   0.5 att 26.6 med 24 noRc 18.9 fast 13 runs  27.7 raids  8.9 hh/raid 0.73 D 3.02 R 8.07
+rate40_rack1.50_sp50   plan     loss   8.5 win  90.8 stall   0.8 att 26.3 med 24 noRc 18.8 fast 13 runs  27.4 raids  8.8 hh/raid 0.73 D 3.03 R 7.98
+rate40_rack1.50_sp75   plan     loss  11.1 win  88.6 stall   0.2 att 25.7 med 24 noRc 18.3 fast 13 runs  27.0 raids  8.8 hh/raid 0.72 D 3.04 R 7.91
+rate40_rack1.70_sp25   plan     loss   2.5 win  96.4 stall   1.1 att 26.4 med 24 noRc 18.8 fast 13 runs  27.8 raids  8.9 hh/raid 0.73 D 2.96 R 8.10
+rate40_rack1.70_sp50   plan     loss   4.5 win  94.9 stall   0.6 att 26.8 med 24 noRc 19.1 fast 13 runs  27.8 raids  8.9 hh/raid 0.73 D 3.00 R 8.12
+rate40_rack1.70_sp75   plan     loss   6.3 win  93.5 stall   0.1 att 26.8 med 24 noRc 19.1 fast 13 runs  27.6 raids  8.9 hh/raid 0.73 D 3.04 R 8.07
+done 50s

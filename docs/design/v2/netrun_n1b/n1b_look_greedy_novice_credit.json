@@ -1,0 +1,1454 @@
+{
+ "look": {
+  "[\"a\", null]": {
+   "survive": 88.4,
+   "clear": 88.4,
+   "extract": 0.0,
+   "died": 11.6,
+   "reach_final": 97.1,
+   "leave_K": 0.0,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "ghost_died": null,
+   "deaths": {
+    "R": 13,
+    "E": 16,
+    "K": 0,
+    "F": 87
+   },
+   "ci": [
+    83,
+    94
+   ]
+  },
+  "[\"a\", 9]": {
+   "survive": 89.3,
+   "clear": 87.1,
+   "extract": 2.2,
+   "died": 10.7,
+   "reach_final": 97.1,
+   "leave_K": 2.2,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": 59,
+   "ghost_died": 41,
+   "deaths": {
+    "R": 10,
+    "E": 13,
+    "K": 0,
+    "F": 84
+   },
+   "ci": [
+    84,
+    94
+   ]
+  },
+  "[\"b\", 9, 9]": {
+   "survive": 90.2,
+   "clear": 79.2,
+   "extract": 11.0,
+   "died": 9.8,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 9.0,
+   "ghost_clear": 62,
+   "ghost_died": 38,
+   "deaths": {
+    "R": 4,
+    "E": 37,
+    "K": 3,
+    "F": 54
+   },
+   "ci": [
+    87,
+    97
+   ]
+  },
+  "[\"b\", 9, 12]": {
+   "survive": 91.3,
+   "clear": 71.6,
+   "extract": 19.7,
+   "died": 8.7,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 17.7,
+   "ghost_clear": 72,
+   "ghost_died": 28,
+   "deaths": {
+    "R": 3,
+    "E": 38,
+    "K": 3,
+    "F": 43
+   },
+   "ci": [
+    89,
+    98
+   ]
+  },
+  "[\"b\", 9, 15]": {
+   "survive": 92.9,
+   "clear": 59.8,
+   "extract": 33.1,
+   "died": 7.1,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 31.1,
+   "ghost_clear": 79,
+   "ghost_died": 21,
+   "deaths": {
+    "R": 3,
+    "E": 38,
+    "K": 3,
+    "F": 27
+   },
+   "ci": [
+    91,
+    98
+   ]
+  },
+  "[\"b\", 9, 18]": {
+   "survive": 94.4,
+   "clear": 46.1,
+   "extract": 48.3,
+   "died": 5.6,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 46.3,
+   "ghost_clear": 82,
+   "ghost_died": 18,
+   "deaths": {
+    "R": 3,
+    "E": 38,
+    "K": 3,
+    "F": 12
+   },
+   "ci": [
+    92,
+    99
+   ]
+  },
+  "[\"b\", 9, 21]": {
+   "survive": 95.0,
+   "clear": 32.3,
+   "extract": 62.7,
+   "died": 5.0,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 60.7,
+   "ghost_clear": 85,
+   "ghost_died": 15,
+   "deaths": {
+    "R": 3,
+    "E": 38,
+    "K": 3,
+    "F": 6
+   },
+   "ci": [
+    93,
+    99
+   ]
+  },
+  "[\"br\", 9, 0.5]": {
+   "survive": 89.6,
+   "clear": 86.6,
+   "extract": 3.0,
+   "died": 10.4,
+   "reach_final": 96.4,
+   "leave_K": 1.8,
+   "leave_L45": 0.0,
+   "leave_L6": 1.2,
+   "ghost_clear": 43,
+   "ghost_died": 57,
+   "deaths": {
+    "R": 8,
+    "E": 22,
+    "K": 0,
+    "F": 74
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.35]": {
+   "survive": 90.0,
+   "clear": 85.5,
+   "extract": 4.5,
+   "died": 10.0,
+   "reach_final": 96.4,
+   "leave_K": 1.6,
+   "leave_L45": 0.0,
+   "leave_L6": 2.9,
+   "ghost_clear": 49,
+   "ghost_died": 51,
+   "deaths": {
+    "R": 7,
+    "E": 24,
+    "K": 0,
+    "F": 69
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.25]": {
+   "survive": 90.6,
+   "clear": 79.7,
+   "extract": 10.9,
+   "died": 9.4,
+   "reach_final": 95.2,
+   "leave_K": 2.1,
+   "leave_L45": 0.0,
+   "leave_L6": 8.8,
+   "ghost_clear": 63,
+   "ghost_died": 37,
+   "deaths": {
+    "R": 5,
+    "E": 32,
+    "K": 3,
+    "F": 54
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.15]": {
+   "survive": 91.3,
+   "clear": 71.6,
+   "extract": 19.7,
+   "died": 8.7,
+   "reach_final": 94.9,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 17.7,
+   "ghost_clear": 72,
+   "ghost_died": 28,
+   "deaths": {
+    "R": 3,
+    "E": 38,
+    "K": 3,
+    "F": 43
+   },
+   "ci": null
+  },
+  "[\"bl\", 9, 0.5]": {
+   "survive": 91.7,
+   "clear": 84.4,
+   "extract": 7.3,
+   "died": 8.3,
+   "reach_final": 95.8,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 5.3,
+   "ghost_clear": 34,
+   "ghost_died": 66,
+   "deaths": {
+    "R": 7,
+    "E": 28,
+    "K": 1,
+    "F": 47
+   },
+   "ci": [
+    90,
+    97
+   ]
+  },
+  "[\"bl\", 9, 0.35]": {
+   "survive": 93.5,
+   "clear": 81.6,
+   "extract": 11.9,
+   "died": 6.5,
+   "reach_final": 95.8,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 9.9,
+   "ghost_clear": 45,
+   "ghost_died": 55,
+   "deaths": {
+    "R": 7,
+    "E": 28,
+    "K": 1,
+    "F": 29
+   },
+   "ci": [
+    90,
+    99
+   ]
+  },
+  "[\"bl\", 9, 0.25]": {
+   "survive": 94.6,
+   "clear": 79.8,
+   "extract": 14.8,
+   "died": 5.4,
+   "reach_final": 95.8,
+   "leave_K": 2.0,
+   "leave_L45": 0.0,
+   "leave_L6": 12.8,
+   "ghost_clear": 48,
+   "ghost_died": 52,
+   "deaths": {
+    "R": 7,
+    "E": 28,
+    "K": 1,
+    "F": 18
+   },
+   "ci": [
+    93,
+    99
+   ]
+  },
+  "[\"bl\", 9, 0.15]": {
+   "survive": 95.1,
+   "clear": 78.5,
+   "extract": 16.6,
+   "died": 4.9,
+   "reach_final": 95.8,
+   "leave_K": 1.9,
+   "leave_L45": 0.0,
+   "leave_L6": 14.7,
+   "ghost_clear": 50,
+   "ghost_died": 50,
+   "deaths": {
+    "R": 7,
+    "E": 28,
+    "K": 1,
+    "F": 13
+   },
+   "ci": [
+    94,
+    99
+   ]
+  },
+  "[\"c\", 6]": {
+   "survive": 91.1,
+   "clear": 85.5,
+   "extract": 5.6,
+   "died": 8.9,
+   "reach_final": 96.6,
+   "leave_K": 1.2,
+   "leave_L45": 2.7,
+   "leave_L6": 1.7,
+   "ghost_clear": 45,
+   "ghost_died": 55,
+   "deaths": {
+    "R": 3,
+    "E": 17,
+    "K": 1,
+    "F": 68
+   },
+   "ci": [
+    85,
+    96
+   ]
+  },
+  "[\"c\", 9]": {
+   "survive": 92.6,
+   "clear": 79.5,
+   "extract": 13.1,
+   "died": 7.4,
+   "reach_final": 95.9,
+   "leave_K": 2.4,
+   "leave_L45": 5.6,
+   "leave_L6": 5.1,
+   "ghost_clear": 53,
+   "ghost_died": 47,
+   "deaths": {
+    "R": 0,
+    "E": 17,
+    "K": 3,
+    "F": 54
+   },
+   "ci": [
+    90,
+    98
+   ]
+  },
+  "[\"c\", 12]": {
+   "survive": 94.6,
+   "clear": 72.6,
+   "extract": 22.0,
+   "died": 5.4,
+   "reach_final": 96.5,
+   "leave_K": 5.2,
+   "leave_L45": 7.7,
+   "leave_L6": 9.1,
+   "ghost_clear": 69,
+   "ghost_died": 31,
+   "deaths": {
+    "R": 0,
+    "E": 9,
+    "K": 3,
+    "F": 42
+   },
+   "ci": [
+    92,
+    98
+   ]
+  },
+  "[\"c\", 15]": {
+   "survive": 97.0,
+   "clear": 63.2,
+   "extract": 33.8,
+   "died": 3.0,
+   "reach_final": 97.3,
+   "leave_K": 10.0,
+   "leave_L45": 11.8,
+   "leave_L6": 12.0,
+   "ghost_clear": 77,
+   "ghost_died": 23,
+   "deaths": {
+    "R": 0,
+    "E": 1,
+    "K": 1,
+    "F": 28
+   },
+   "ci": [
+    95,
+    99
+   ]
+  },
+  "[\"c2\", 9, 12]": {
+   "survive": 93.7,
+   "clear": 71.7,
+   "extract": 22.0,
+   "died": 6.3,
+   "reach_final": 95.9,
+   "leave_K": 2.4,
+   "leave_L45": 6.0,
+   "leave_L6": 13.6,
+   "ghost_clear": 66,
+   "ghost_died": 34,
+   "deaths": {
+    "R": 0,
+    "E": 17,
+    "K": 3,
+    "F": 43
+   },
+   "ci": null
+  },
+  "[\"c2\", 9, 15]": {
+   "survive": 95.3,
+   "clear": 59.9,
+   "extract": 35.4,
+   "died": 4.7,
+   "reach_final": 95.9,
+   "leave_K": 2.4,
+   "leave_L45": 6.0,
+   "leave_L6": 27.0,
+   "ghost_clear": 75,
+   "ghost_died": 25,
+   "deaths": {
+    "R": 0,
+    "E": 17,
+    "K": 3,
+    "F": 27
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 15]": {
+   "survive": 96.1,
+   "clear": 61.0,
+   "extract": 35.1,
+   "died": 3.9,
+   "reach_final": 96.5,
+   "leave_K": 5.2,
+   "leave_L45": 7.7,
+   "leave_L6": 22.2,
+   "ghost_clear": 76,
+   "ghost_died": 24,
+   "deaths": {
+    "R": 0,
+    "E": 9,
+    "K": 3,
+    "F": 27
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 18]": {
+   "survive": 97.6,
+   "clear": 47.0,
+   "extract": 50.6,
+   "died": 2.4,
+   "reach_final": 96.5,
+   "leave_K": 5.2,
+   "leave_L45": 7.7,
+   "leave_L6": 37.7,
+   "ghost_clear": 80,
+   "ghost_died": 20,
+   "deaths": {
+    "R": 0,
+    "E": 9,
+    "K": 3,
+    "F": 12
+   },
+   "ci": null
+  }
+ },
+ "greedy": {
+  "[\"a\", null]": {
+   "survive": 86.4,
+   "clear": 86.4,
+   "extract": 0.0,
+   "died": 13.6,
+   "reach_final": 97.0,
+   "leave_K": 0.0,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "ghost_died": null,
+   "deaths": {
+    "R": 6,
+    "E": 15,
+    "K": 9,
+    "F": 106
+   },
+   "ci": [
+    72,
+    87
+   ]
+  },
+  "[\"a\", 9]": {
+   "survive": 87.0,
+   "clear": 80.4,
+   "extract": 6.6,
+   "died": 13.0,
+   "reach_final": 94.9,
+   "leave_K": 6.6,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": 56,
+   "ghost_died": 44,
+   "deaths": {
+    "R": 5,
+    "E": 15,
+    "K": 21,
+    "F": 89
+   },
+   "ci": [
+    77,
+    88
+   ]
+  },
+  "[\"b\", 9, 9]": {
+   "survive": 76.2,
+   "clear": 51.8,
+   "extract": 24.4,
+   "died": 23.8,
+   "reach_final": 81.9,
+   "leave_K": 6.4,
+   "leave_L45": 0.0,
+   "leave_L6": 18.0,
+   "ghost_clear": 45,
+   "ghost_died": 55,
+   "deaths": {
+    "R": 16,
+    "E": 128,
+    "K": 17,
+    "F": 77
+   },
+   "ci": [
+    66,
+    81
+   ]
+  },
+  "[\"b\", 9, 12]": {
+   "survive": 76.1,
+   "clear": 37.5,
+   "extract": 38.6,
+   "died": 23.9,
+   "reach_final": 79.7,
+   "leave_K": 6.3,
+   "leave_L45": 0.0,
+   "leave_L6": 32.3,
+   "ghost_clear": 53,
+   "ghost_died": 47,
+   "deaths": {
+    "R": 24,
+    "E": 144,
+    "K": 15,
+    "F": 56
+   },
+   "ci": [
+    72,
+    84
+   ]
+  },
+  "[\"b\", 9, 15]": {
+   "survive": 78.5,
+   "clear": 26.6,
+   "extract": 51.9,
+   "died": 21.5,
+   "reach_final": 79.9,
+   "leave_K": 5.8,
+   "leave_L45": 0.0,
+   "leave_L6": 46.1,
+   "ghost_clear": 57,
+   "ghost_died": 43,
+   "deaths": {
+    "R": 21,
+    "E": 149,
+    "K": 12,
+    "F": 33
+   },
+   "ci": [
+    73,
+    85
+   ]
+  },
+  "[\"b\", 9, 18]": {
+   "survive": 80.0,
+   "clear": 18.0,
+   "extract": 62.0,
+   "died": 20.0,
+   "reach_final": 79.9,
+   "leave_K": 5.8,
+   "leave_L45": 0.0,
+   "leave_L6": 56.2,
+   "ghost_clear": 62,
+   "ghost_died": 38,
+   "deaths": {
+    "R": 21,
+    "E": 149,
+    "K": 12,
+    "F": 18
+   },
+   "ci": [
+    74,
+    87
+   ]
+  },
+  "[\"b\", 9, 21]": {
+   "survive": 81.1,
+   "clear": 10.3,
+   "extract": 70.8,
+   "died": 18.9,
+   "reach_final": 79.9,
+   "leave_K": 5.8,
+   "leave_L45": 0.0,
+   "leave_L6": 65.0,
+   "ghost_clear": 65,
+   "ghost_died": 35,
+   "deaths": {
+    "R": 21,
+    "E": 149,
+    "K": 12,
+    "F": 7
+   },
+   "ci": [
+    75,
+    89
+   ]
+  },
+  "[\"br\", 9, 0.5]": {
+   "survive": 80.2,
+   "clear": 69.3,
+   "extract": 10.9,
+   "died": 19.8,
+   "reach_final": 87.6,
+   "leave_K": 4.9,
+   "leave_L45": 0.0,
+   "leave_L6": 6.0,
+   "ghost_clear": 38,
+   "ghost_died": 62,
+   "deaths": {
+    "R": 11,
+    "E": 84,
+    "K": 16,
+    "F": 87
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.35]": {
+   "survive": 77.5,
+   "clear": 50.1,
+   "extract": 27.4,
+   "died": 22.5,
+   "reach_final": 81.9,
+   "leave_K": 6.4,
+   "leave_L45": 0.0,
+   "leave_L6": 21.0,
+   "ghost_clear": 46,
+   "ghost_died": 54,
+   "deaths": {
+    "R": 16,
+    "E": 128,
+    "K": 17,
+    "F": 64
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.25]": {
+   "survive": 76.4,
+   "clear": 43.6,
+   "extract": 32.8,
+   "died": 23.6,
+   "reach_final": 80.8,
+   "leave_K": 6.3,
+   "leave_L45": 0.0,
+   "leave_L6": 26.5,
+   "ghost_clear": 50,
+   "ghost_died": 50,
+   "deaths": {
+    "R": 18,
+    "E": 137,
+    "K": 17,
+    "F": 64
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.15]": {
+   "survive": 80.0,
+   "clear": 18.0,
+   "extract": 62.0,
+   "died": 20.0,
+   "reach_final": 79.9,
+   "leave_K": 5.8,
+   "leave_L45": 0.0,
+   "leave_L6": 56.2,
+   "ghost_clear": 62,
+   "ghost_died": 38,
+   "deaths": {
+    "R": 21,
+    "E": 149,
+    "K": 12,
+    "F": 18
+   },
+   "ci": null
+  },
+  "[\"bl\", 9, 0.5]": {
+   "survive": 84.8,
+   "clear": 60.6,
+   "extract": 24.2,
+   "died": 15.2,
+   "reach_final": 85.9,
+   "leave_K": 5.3,
+   "leave_L45": 0.0,
+   "leave_L6": 18.9,
+   "ghost_clear": 22,
+   "ghost_died": 78,
+   "deaths": {
+    "R": 13,
+    "E": 98,
+    "K": 16,
+    "F": 25
+   },
+   "ci": [
+    77,
+    92
+   ]
+  },
+  "[\"bl\", 9, 0.35]": {
+   "survive": 84.5,
+   "clear": 55.0,
+   "extract": 29.5,
+   "died": 15.5,
+   "reach_final": 84.1,
+   "leave_K": 5.5,
+   "leave_L45": 0.0,
+   "leave_L6": 24.0,
+   "ghost_clear": 27,
+   "ghost_died": 73,
+   "deaths": {
+    "R": 17,
+    "E": 110,
+    "K": 17,
+    "F": 11
+   },
+   "ci": [
+    78,
+    92
+   ]
+  },
+  "[\"bl\", 9, 0.25]": {
+   "survive": 84.8,
+   "clear": 54.3,
+   "extract": 30.5,
+   "died": 15.2,
+   "reach_final": 84.1,
+   "leave_K": 5.5,
+   "leave_L45": 0.0,
+   "leave_L6": 25.0,
+   "ghost_clear": 29,
+   "ghost_died": 71,
+   "deaths": {
+    "R": 17,
+    "E": 110,
+    "K": 17,
+    "F": 8
+   },
+   "ci": [
+    78,
+    92
+   ]
+  },
+  "[\"bl\", 9, 0.15]": {
+   "survive": 85.1,
+   "clear": 52.1,
+   "extract": 33.0,
+   "died": 14.9,
+   "reach_final": 83.8,
+   "leave_K": 5.6,
+   "leave_L45": 0.0,
+   "leave_L6": 27.4,
+   "ghost_clear": 32,
+   "ghost_died": 68,
+   "deaths": {
+    "R": 17,
+    "E": 113,
+    "K": 17,
+    "F": 2
+   },
+   "ci": [
+    79,
+    92
+   ]
+  },
+  "[\"c\", 6]": {
+   "survive": 82.3,
+   "clear": 66.6,
+   "extract": 15.7,
+   "died": 17.7,
+   "reach_final": 88.2,
+   "leave_K": 3.6,
+   "leave_L45": 8.0,
+   "leave_L6": 4.1,
+   "ghost_clear": 30,
+   "ghost_died": 70,
+   "deaths": {
+    "R": 4,
+    "E": 50,
+    "K": 21,
+    "F": 102
+   },
+   "ci": [
+    73,
+    85
+   ]
+  },
+  "[\"c\", 9]": {
+   "survive": 84.2,
+   "clear": 55.9,
+   "extract": 28.3,
+   "died": 15.8,
+   "reach_final": 87.0,
+   "leave_K": 9.2,
+   "leave_L45": 10.6,
+   "leave_L6": 8.5,
+   "ghost_clear": 41,
+   "ghost_died": 59,
+   "deaths": {
+    "R": 3,
+    "E": 52,
+    "K": 22,
+    "F": 81
+   },
+   "ci": [
+    77,
+    90
+   ]
+  },
+  "[\"c\", 12]": {
+   "survive": 87.2,
+   "clear": 45.2,
+   "extract": 42.0,
+   "died": 12.8,
+   "reach_final": 89.1,
+   "leave_K": 14.0,
+   "leave_L45": 15.4,
+   "leave_L6": 12.6,
+   "ghost_clear": 54,
+   "ghost_died": 46,
+   "deaths": {
+    "R": 1,
+    "E": 46,
+    "K": 17,
+    "F": 64
+   },
+   "ci": [
+    83,
+    92
+   ]
+  },
+  "[\"c\", 15]": {
+   "survive": 91.4,
+   "clear": 38.2,
+   "extract": 53.2,
+   "died": 8.6,
+   "reach_final": 90.9,
+   "leave_K": 20.4,
+   "leave_L45": 18.0,
+   "leave_L6": 14.8,
+   "ghost_clear": 59,
+   "ghost_died": 41,
+   "deaths": {
+    "R": 0,
+    "E": 28,
+    "K": 16,
+    "F": 42
+   },
+   "ci": [
+    87,
+    96
+   ]
+  },
+  "[\"c2\", 9, 12]": {
+   "survive": 85.7,
+   "clear": 41.3,
+   "extract": 44.4,
+   "died": 14.3,
+   "reach_final": 85.2,
+   "leave_K": 9.3,
+   "leave_L45": 12.6,
+   "leave_L6": 22.5,
+   "ghost_clear": 48,
+   "ghost_died": 52,
+   "deaths": {
+    "R": 2,
+    "E": 63,
+    "K": 20,
+    "F": 58
+   },
+   "ci": null
+  },
+  "[\"c2\", 9, 15]": {
+   "survive": 88.2,
+   "clear": 29.8,
+   "extract": 58.4,
+   "died": 11.8,
+   "reach_final": 85.9,
+   "leave_K": 8.7,
+   "leave_L45": 13.0,
+   "leave_L6": 36.7,
+   "ghost_clear": 55,
+   "ghost_died": 45,
+   "deaths": {
+    "R": 2,
+    "E": 63,
+    "K": 16,
+    "F": 37
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 15]": {
+   "survive": 90.4,
+   "clear": 33.8,
+   "extract": 56.6,
+   "died": 9.6,
+   "reach_final": 89.2,
+   "leave_K": 14.2,
+   "leave_L45": 16.0,
+   "leave_L6": 26.4,
+   "ghost_clear": 57,
+   "ghost_died": 43,
+   "deaths": {
+    "R": 1,
+    "E": 43,
+    "K": 15,
+    "F": 37
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 18]": {
+   "survive": 92.1,
+   "clear": 24.3,
+   "extract": 67.8,
+   "died": 7.9,
+   "reach_final": 89.2,
+   "leave_K": 14.2,
+   "leave_L45": 16.0,
+   "leave_L6": 37.6,
+   "ghost_clear": 61,
+   "ghost_died": 39,
+   "deaths": {
+    "R": 1,
+    "E": 43,
+    "K": 15,
+    "F": 20
+   },
+   "ci": null
+  }
+ },
+ "novice": {
+  "[\"a\", null]": {
+   "survive": 10.7,
+   "clear": 10.7,
+   "extract": 0.0,
+   "died": 89.3,
+   "reach_final": 40.9,
+   "leave_K": 0.0,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "ghost_died": null,
+   "deaths": {
+    "R": 215,
+    "E": 281,
+    "K": 95,
+    "F": 302
+   },
+   "ci": [
+    7,
+    14
+   ]
+  },
+  "[\"a\", 9]": {
+   "survive": 21.9,
+   "clear": 9.5,
+   "extract": 12.4,
+   "died": 78.1,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": 10,
+   "ghost_died": 90,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 261
+   },
+   "ci": [
+    19,
+    27
+   ]
+  },
+  "[\"b\", 9, 9]": {
+   "survive": 35.6,
+   "clear": 8.7,
+   "extract": 26.9,
+   "died": 64.4,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 14.5,
+   "ghost_clear": 7,
+   "ghost_died": 93,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 124
+   },
+   "ci": [
+    30,
+    41
+   ]
+  },
+  "[\"b\", 9, 12]": {
+   "survive": 40.0,
+   "clear": 7.4,
+   "extract": 32.6,
+   "died": 60.0,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 20.2,
+   "ghost_clear": 10,
+   "ghost_died": 90,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 80
+   },
+   "ci": [
+    33,
+    47
+   ]
+  },
+  "[\"b\", 9, 15]": {
+   "survive": 43.6,
+   "clear": 6.0,
+   "extract": 37.6,
+   "died": 56.4,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 25.2,
+   "ghost_clear": 12,
+   "ghost_died": 88,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 44
+   },
+   "ci": [
+    35,
+    50
+   ]
+  },
+  "[\"b\", 9, 18]": {
+   "survive": 46.5,
+   "clear": 4.2,
+   "extract": 42.3,
+   "died": 53.5,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 29.9,
+   "ghost_clear": 15,
+   "ghost_died": 85,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 15
+   },
+   "ci": [
+    38,
+    53
+   ]
+  },
+  "[\"b\", 9, 21]": {
+   "survive": 47.6,
+   "clear": 2.8,
+   "extract": 44.8,
+   "died": 52.4,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 32.4,
+   "ghost_clear": 18,
+   "ghost_died": 82,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 4
+   },
+   "ci": [
+    39,
+    55
+   ]
+  },
+  "[\"br\", 9, 0.5]": {
+   "survive": 44.5,
+   "clear": 5.3,
+   "extract": 39.2,
+   "died": 55.5,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 26.8,
+   "ghost_clear": 14,
+   "ghost_died": 86,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 35
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.35]": {
+   "survive": 47.3,
+   "clear": 3.6,
+   "extract": 43.7,
+   "died": 52.7,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 31.3,
+   "ghost_clear": 16,
+   "ghost_died": 84,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 7
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.25]": {
+   "survive": 47.9,
+   "clear": 0.9,
+   "extract": 47.0,
+   "died": 52.1,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 34.6,
+   "ghost_clear": 21,
+   "ghost_died": 79,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 1
+   },
+   "ci": null
+  },
+  "[\"br\", 9, 0.15]": {
+   "survive": 47.9,
+   "clear": 0.5,
+   "extract": 47.4,
+   "died": 52.1,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 35.0,
+   "ghost_clear": 22,
+   "ghost_died": 78,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 1
+   },
+   "ci": null
+  },
+  "[\"bl\", 9, 0.5]": {
+   "survive": 45.8,
+   "clear": 8.3,
+   "extract": 37.5,
+   "died": 54.2,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 25.1,
+   "ghost_clear": 6,
+   "ghost_died": 94,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 22
+   },
+   "ci": [
+    39,
+    53
+   ]
+  },
+  "[\"bl\", 9, 0.35]": {
+   "survive": 47.0,
+   "clear": 7.5,
+   "extract": 39.5,
+   "died": 53.0,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 27.1,
+   "ghost_clear": 8,
+   "ghost_died": 92,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 10
+   },
+   "ci": [
+    39,
+    53
+   ]
+  },
+  "[\"bl\", 9, 0.25]": {
+   "survive": 47.6,
+   "clear": 7.4,
+   "extract": 40.2,
+   "died": 52.4,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 27.8,
+   "ghost_clear": 8,
+   "ghost_died": 92,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 4
+   },
+   "ci": [
+    39,
+    55
+   ]
+  },
+  "[\"bl\", 9, 0.15]": {
+   "survive": 47.9,
+   "clear": 6.3,
+   "extract": 41.6,
+   "died": 52.1,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 0.0,
+   "leave_L6": 29.2,
+   "ghost_clear": 11,
+   "ghost_died": 89,
+   "deaths": {
+    "R": 175,
+    "E": 250,
+    "K": 95,
+    "F": 1
+   },
+   "ci": [
+    39,
+    55
+   ]
+  },
+  "[\"c\", 6]": {
+   "survive": 37.1,
+   "clear": 8.9,
+   "extract": 28.2,
+   "died": 62.9,
+   "reach_final": 40.9,
+   "leave_K": 8.4,
+   "leave_L45": 14.6,
+   "leave_L6": 5.2,
+   "ghost_clear": 6,
+   "ghost_died": 94,
+   "deaths": {
+    "R": 145,
+    "E": 219,
+    "K": 95,
+    "F": 170
+   },
+   "ci": [
+    32,
+    46
+   ]
+  },
+  "[\"c\", 9]": {
+   "survive": 49.2,
+   "clear": 7.8,
+   "extract": 41.4,
+   "died": 50.8,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 23.0,
+   "leave_L6": 6.0,
+   "ghost_clear": 7,
+   "ghost_died": 93,
+   "deaths": {
+    "R": 121,
+    "E": 192,
+    "K": 95,
+    "F": 100
+   },
+   "ci": [
+    44,
+    58
+   ]
+  },
+  "[\"c\", 12]": {
+   "survive": 57.8,
+   "clear": 5.9,
+   "extract": 51.9,
+   "died": 42.2,
+   "reach_final": 40.9,
+   "leave_K": 17.4,
+   "leave_L45": 29.4,
+   "leave_L6": 5.1,
+   "ghost_clear": 9,
+   "ghost_died": 91,
+   "deaths": {
+    "R": 104,
+    "E": 171,
+    "K": 95,
+    "F": 52
+   },
+   "ci": [
+    52,
+    65
+   ]
+  },
+  "[\"c\", 15]": {
+   "survive": 63.1,
+   "clear": 3.8,
+   "extract": 59.3,
+   "died": 36.9,
+   "reach_final": 40.9,
+   "leave_K": 20.7,
+   "leave_L45": 33.7,
+   "leave_L6": 4.9,
+   "ghost_clear": 12,
+   "ghost_died": 88,
+   "deaths": {
+    "R": 95,
+    "E": 156,
+    "K": 95,
+    "F": 23
+   },
+   "ci": [
+    57,
+    69
+   ]
+  },
+  "[\"c2\", 9, 12]": {
+   "survive": 52.3,
+   "clear": 6.8,
+   "extract": 45.5,
+   "died": 47.7,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 23.0,
+   "leave_L6": 10.1,
+   "ghost_clear": 9,
+   "ghost_died": 91,
+   "deaths": {
+    "R": 121,
+    "E": 192,
+    "K": 95,
+    "F": 69
+   },
+   "ci": null
+  },
+  "[\"c2\", 9, 15]": {
+   "survive": 55.1,
+   "clear": 5.9,
+   "extract": 49.2,
+   "died": 44.9,
+   "reach_final": 40.9,
+   "leave_K": 12.4,
+   "leave_L45": 23.0,
+   "leave_L6": 13.8,
+   "ghost_clear": 10,
+   "ghost_died": 90,
+   "deaths": {
+    "R": 121,
+    "E": 192,
+    "K": 95,
+    "F": 41
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 15]": {
+   "survive": 59.9,
+   "clear": 5.2,
+   "extract": 54.7,
+   "died": 40.1,
+   "reach_final": 40.9,
+   "leave_K": 17.4,
+   "leave_L45": 29.4,
+   "leave_L6": 7.9,
+   "ghost_clear": 10,
+   "ghost_died": 90,
+   "deaths": {
+    "R": 104,
+    "E": 171,
+    "K": 95,
+    "F": 31
+   },
+   "ci": null
+  },
+  "[\"c2\", 12, 18]": {
+   "survive": 61.6,
+   "clear": 4.2,
+   "extract": 57.4,
+   "died": 38.4,
+   "reach_final": 40.9,
+   "leave_K": 17.4,
+   "leave_L45": 29.4,
+   "leave_L6": 10.6,
+   "ghost_clear": 11,
+   "ghost_died": 89,
+   "deaths": {
+    "R": 104,
+    "E": 171,
+    "K": 95,
+    "F": 14
+   },
+   "ci": null
+  }
+ }
+}

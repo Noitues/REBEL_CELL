@@ -62,6 +62,13 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 	return lock
 
 
+## A lock that was hung in a hall of its own (`hang_in`) is the one of room `id` of `view` from now on: the last room of the climb.
+func join(view: StreetRouteView, id: String) -> void:
+	room = id
+	_rig = view.rig
+	_view = view
+
+
 ## Hangs a lock in `hall`, a hall no street view knows (`WorldRoom.alone`), seen in a picture `aspect` wide for its height. With `night` there is no store
 ## behind the leaves: one looks out. `ring_px` and all that asks for the screen need a view and are not to be asked here.
 static func hang_in(hall: WorldRoom, aspect: float, night: bool, framed: bool = true) -> RoomLock:

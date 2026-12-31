@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Mine"
+abbr = "MINE"
+color = "#ff5d6c"
+cost_lever = "dcMine"
+hp_lever = "devHp"
+job = "one big burst"
+rar = 1
+text = "Goes on a ROAD cell. The first ground unit to step on it takes 8 (ignores armor); every ground unit within 1 cell of it, on ANY path, takes 3. One use. 2x on a unit slowed by Tar."
+roles = PackedStringArray("BOMBARD")
+signature_for_classes = PackedStringArray("SAPPER")
+ops = {
+"base": [{
+"n": {
+"lv": "devMineDmg"
+},
+"op": "rule_mod",
+"rule": "r_dev_mine"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "SAPPER"
+delivery = "PLACED"
+damage_type = "KINETIC"
+strong_vs = PackedStringArray("STEALTH", "SWARM")
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_mine"
+proto_id = "MINE"
