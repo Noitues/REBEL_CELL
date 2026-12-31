@@ -25,10 +25,29 @@ float rb_dark(vec2 p) {
 float rb_out(vec2 p, float low) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		float r = dark_spots[i].z * (1.0 + 0.3 * low);
+		float r = dark_spots[i].z * (1.0 + 0.08 * low);
 		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)), r));
 	}
 	return d;
+}
+
+// A blackout that is still running: what it takes next flares up once.
+uniform float dark_runs = 0.0;
+
+float rb_dying(vec2 p) {
+	float d = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (dark_spots[i].w > 0.0) {
+			float far = distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)) - dark_spots[i].z;
+			d = max(d, step(0.0, far) * step(far, 5.0));
+		}
+	}
+	return d * dark_runs;
+}
+
+// What is left without power: the night sky, blue.
+vec3 rb_night(vec3 col, float dark) {
+	return mix(col, dot(col, vec3(0.3, 0.5, 0.2)) * vec3(0.62, 0.95, 1.75), dark * 0.7);
 }
 
 // The torches of units in a BLACKOUT: x, z and the way they shine. The street they fall on is lit, in three hard steps with a ragged edge.
