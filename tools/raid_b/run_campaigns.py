@@ -24,11 +24,11 @@ def rows(out):
     return got
 
 
-def play(out, seeds):
+def play(out, seeds, more):
     name = os.path.join(out, "s%04d" % seeds[0])
     with open(name + ".log", "w", encoding="utf-8") as log:
         subprocess.run(["godot", "--headless", "--path", ".", "-s", "tools/raid_b/campaigns.gd", "--", "--seeds=" + ",".join(map(str, seeds)),
-                        "--out=%s.jsonl" % name], stdout=log, stderr=subprocess.STDOUT, timeout=3600, check=False)
+                        "--out=%s.jsonl" % name] + more, stdout=log, stderr=subprocess.STDOUT, timeout=3600, check=False)
 
 
 def tell(got):
@@ -55,6 +55,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("-j", type=int, default=2)
     p.add_argument("--each", type=int, default=6)
+    p.add_argument("--more", action="append", default=[], help="an argument for campaigns.gd, such as --more=--buys=1")
     p.add_argument("--read", action="store_true")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -63,7 +64,7 @@ def main():
         first, last = map(int, a.seeds.split("-"))
         todo = [s for s in range(first, last + 1) if not {(s, True), (s, False)} <= got.keys()]
         with cf.ThreadPoolExecutor(a.j) as pool:
-            list(pool.map(lambda i: play(a.out, todo[i:i + a.each]), range(0, len(todo), a.each)))
+            list(pool.map(lambda i: play(a.out, todo[i:i + a.each], a.more), range(0, len(todo), a.each)))
         got = rows(a.out)
     tell(got)
 

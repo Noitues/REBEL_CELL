@@ -71,10 +71,12 @@ extends Resource
 @export_group("Open /root")
 ## The open wheel's radius and its middle on the left page (shares of the page's width and height).
 @export_range(0.0, 0.5) var open_wheel := 0.45
-@export_range(0.0, 1.0) var open_wheel_down := 0.44
+@export_range(0.0, 1.0) var open_wheel_down := 0.425
 ## REPAIR on the open page: its middle down the page, and where the price stands from there.
-@export_range(0.0, 1.0) var open_repair_down := 0.9
-@export var price_from := Vector2(84, 0)
+@export_range(0.0, 1.0) var open_repair_down := 0.885
+@export var open_repair := Vector2(210, 58)
+@export var open_repair_px := 42.0
+@export var price_from := Vector2(130, 0)
 ## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
 @export var rows_at := Vector2(34, 92)
 @export var row_offer := 158.0
@@ -87,6 +89,14 @@ extends Resource
 @export var next_px := 18
 @export var next_row := 30.0
 @export var next_foot := 24.0
+## The doctrines still to be won, in pencil: the room of one, its sign, its letters, how dark, the space above them.
+@export var sketch := Vector2(146, 76)
+## And how high one may grow where there is room.
+@export var sketch_most := 104.0
+@export var sketch_sign := 46.0
+@export var sketch_px := 15
+@export_range(0.0, 1.0) var sketch_ink := 0.62
+@export var sketch_gap := 10.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
 @export var name_px := 22
@@ -138,6 +148,30 @@ extends Resource
 @export var page_edge := 52.0
 
 @export_group("Desk")
+## What the notebooks lie on: the dark tagged boards, old wood or brushed steel.
+enum Desk { TAGGED, WOOD, STEEL }
+@export var desk := Desk.WOOD
+## Wood and steel: the light on them, and while a book is open; how much darker their corners are; how much finer than the layout they are drawn.
+@export var top_level: Vector2 = Vector2(1.0, 0.65)
+@export_range(0.0, 1.0) var top_corners := 0.35
+@export var top_fine := 1.5
+## From the darkest tone to the lightest, the ink, the two tones of a burn and of rust, what a glass left, how much of the street's neon the steel mirrors.
+@export var wood_tones: PackedColorArray
+@export var wood_ink: Color
+@export var wood_burn: PackedColorArray
+@export var wood_stain: Color
+@export var steel_tones: PackedColorArray
+@export var steel_ink: Color
+@export var steel_rust: PackedColorArray
+@export var steel_stain: Color
+@export_range(0.0, 1.0) var steel_neon := 0.24
+## Where a few of our words and stickers are on them, and how many at each place.
+@export var tags_at: PackedVector2Array
+@export var tags_each := 4
+## A book's shadow on wood and steel: how wide, how strong, how far off.
+@export var top_shade_px := 30
+@export_range(0.0, 1.0) var top_shade := 0.55
+@export var top_shade_at := Vector2(6, 14)
 ## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
 @export_range(0.0, 1.0) var desk_colour := 0.4
 @export_range(0.0, 1.0) var desk_light := 0.7
@@ -159,6 +193,13 @@ extends Resource
 @export var desk_near_white: Color
 @export var pen: Color
 @export var pen_px := 4.0
+
+
+## The light on the desk, whatever it is made of.
+func level(book_open: bool) -> float:
+	if desk == Desk.TAGGED:
+		return desk_open if book_open else desk_level
+	return top_level.y if book_open else top_level.x
 
 @export_group("Strips")
 ## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.

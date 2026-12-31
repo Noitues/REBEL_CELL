@@ -263,6 +263,12 @@ func rows(k: String) -> Array:
 				out.append({"id": id, "name": TextDb.t(w, "display_name"),
 					"kind": tr("DMG %d . SHOTS %d . REACH %d") % [w.damage, w.shots, w.reach],
 					"text": TextDb.t(w, "text"), "rarity": w.rarity})
+		KIND_STICKERS when gs.c.fw_goods:
+			var fw := FwContent.shared().cards
+			for id in _sorted(fw):
+				var f: FwCardData = fw[id]
+				if f.rarity != "J":
+					out.append({"id": id, "name": f.display_name, "kind": f.kind.trim_prefix("KIND_"), "text": FwCardWords.of(f), "rarity": f.rarity})
 		KIND_STICKERS:
 			for id in _sorted(gs.K.cards):
 				var c: BCardData = gs.K.cards[id]
@@ -273,7 +279,7 @@ func rows(k: String) -> Array:
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": TextDb.t(m, "text"),
+				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": ImplantChipDress.description(m),
 					"rarity": m.rarity})
 		KIND_ENEMIES when gs.fw_perks():  # the netrun's fights are four-wedge: the page fills with the machines met there
 			var foes: Dictionary = FwContent.shared().enemies
@@ -565,7 +571,7 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 				cell.add_child(note)
 				y += note.size.y + 2.0
 		KIND_STICKERS:
-			var d: BCardData = gs.K.cards.get(String(r["id"])) as BCardData
+			var d: BCardData = null if gs.c.fw_goods else gs.K.cards.get(String(r["id"])) as BCardData
 			if idx % 4 == 1:
 				var sw: ColorRect = NotebookPieces.highlight(Vector2(c.x - 14.0, 14.0), idx, -1.5)
 				sw.position = Vector2(7.0, STICKER_BOX.y - 4.0)
@@ -822,7 +828,7 @@ func _cell_pages() -> void:
 	lp.add_child(open)
 	var stack: int = 0
 	for o in c.crew:
-		stack += o.deck.size()
+		stack += FwStreetAdapter.shown_deck(c, o).size()
 	var weapons: int = c.carry.size()
 	for o in c.crew:
 		weapons += o.keep.size() + o.starters.size()

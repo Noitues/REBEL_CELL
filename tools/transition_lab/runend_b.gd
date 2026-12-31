@@ -3,6 +3,7 @@ extends Control
 ##   --edge=LOST: the first fight lost (D3)     --edge=NET: the same, and the safety net catches them     --edge=WON: the last room won (D4), its reward skipped
 ##   --edge=CORE: lost in a fight of the run at their HQ after three rooms, or after --step=<n>; NETCORE: the same with the safety net; LASTCORE and LAST: nobody is left
 ##   (their HQ, a street); UPCORE: the runner dies at their HQ outside a fight
+##   --edge=IN: how a run begins: on the city a place and a runner are chosen, down into the street, into the first room up to its fight
 ##   --edge=BUY: a raid waits, and pieces are bought for it on the city
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/runend_b.tscn -- --edge=LOST
 ## Prints "RUNEND <what> frame <n>" at every joint.
@@ -40,6 +41,11 @@ func _ready() -> void:
 		ClimbStand.put(gs, _step())
 	if edge == "BUY":
 		await _buy(gs)
+		print("RUNEND DONE")
+		get_tree().quit()
+		return
+	if edge == "IN":
+		await _in(gs)
 		print("RUNEND DONE")
 		get_tree().quit()
 		return
@@ -133,6 +139,45 @@ func _starts(gs: BCampaignSession, last: bool) -> bool:
 	if gs.c.screen != BCampaignState.SCREEN_NETRUN or st == null:
 		return false
 	return st.next_nodes().any(func(n: StreetNodeState) -> bool: return n.layer == st.layers.size() - 1) if last else st.path.is_empty()
+
+
+## The way in, as a player presses it.
+func _in(gs: BCampaignSession) -> void:
+	gs.guided_first = false
+	while gs.c.screen != BCampaignState.SCREEN_MAP:
+		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
+	_game.gs = gs
+	_game.refresh()
+	await _until(func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).sign_of(&"hq") != null, "the city")
+	var view := (_game.view as BCityPage).round.view
+	await _wait(READ)
+	_say("a place")
+	view.pick_site(view.model.places()[0])
+	await _wait(READ * 2.0)
+	_say("a runner")
+	view.send_person(view.model.at_hand()[0])
+	await _wait(READ * 2.0)
+	_say("JACK IN")
+	view.go()
+	await _until(func() -> bool: return _game.stage.view != null, "the street's page")
+	_say("the street's page")
+	await _until(func() -> bool: return _game.stage.is_ready() and not _game.stage.moving(), "the street")
+	_say("the street")
+	await _wait(READ * 2.0)
+	var stage := _game.stage
+	var to: String = stage.run.options[0]
+	for id: String in stage.run.options:
+		if String((stage.view.data.rooms()[id] as Dictionary)["kind"]) == "fight":
+			to = id
+			break
+	stage.view.node_selected.emit(to)
+	_say("a room")
+	await _wait(READ)
+	stage.view.node_confirmed.emit(to)
+	_say("ENTER")
+	await _until(func() -> bool: return not stage.moving(), "the room")
+	_say("the room")
+	await _wait(TAIL)
 
 
 func _end() -> void:

@@ -1,7 +1,7 @@
 class_name TakenPiece
 extends RefCounted
-## The one thing the player took from a run's report (its chip, note or photo): it comes off the sheet while the papers go, stops beside the runner's photo and
-## slips behind it, so that it goes home with them. It is told how far it is and changes nothing else.
+## The one thing the player took from a run's report (its chip, note or photo): it comes off the sheet while the papers go, goes round under our mark on the house, stops beside the runner's photo
+## and slips behind it, so that it goes home with them. It is told how far it is and changes nothing else.
 
 var piece: Control = null
 var _stage: RunEndStage = null
@@ -27,7 +27,8 @@ func _init(p_piece: Control, over: Control, p_stage: RunEndStage, p_look: RunEnd
 func fly(k: float) -> void:
 	if is_instance_valid(piece):
 		var e := smoothstep(0.0, 1.0, k)
-		_stand(_from.lerp(_beside(), e), lerpf(1.0, _look.piece_scale, e) + _look.piece_lift * sin(k * PI))
+		var to := _beside()
+		_stand(Vector2(lerpf(_from.x, to.x, e), lerpf(_from.y, to.y, smoothstep(0.0, _look.piece_down, k))), lerpf(1.0, _look.piece_scale, e) + _look.piece_lift * sin(k * PI))
 
 
 ## `k` (0 .. 1) of the way behind the photo; there it is gone.
@@ -43,11 +44,15 @@ func tuck(k: float) -> void:
 		piece.queue_free()
 
 
-## Beside the photo, on the side that has more room.
+## Beside the photo, on the side that has more room, and lower than our mark: that is what the player has just done, nothing lies over it.
 func _beside() -> Vector2:
 	var rest := _stage.photo_rest()
 	var side := -1.0 if rest.get_center().x > _stage.size.x * 0.5 else 1.0
-	return rest.get_center() + Vector2(side * rest.size.x * _look.piece_beside, 0.0)
+	var at := rest.get_center() + Vector2(side * rest.size.x * _look.piece_beside, 0.0)
+	var mark := _stage.mark_box()
+	if mark.has_area():
+		at.y = maxf(at.y, mark.end.y + box_of(piece).size.y * _look.piece_scale * 0.5)
+	return at
 
 
 func _stand(at: Vector2, k: float) -> void:

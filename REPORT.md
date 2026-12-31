@@ -2,6 +2,42 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `4add6d31a`: the second raid measured, signatures work in raids (base: hub batch 30 `3aed80c93`)
+**Yours to decide: one number.** I propose **`wave_evidence`, second value, 62 → 26** (about 117 → 81 evidence in the second raid). Not changed. With it the second raid is held in 36% and two thirds burned in 80% of tries. No single value meets both of your aims (40% and 70%):
+
+| Second raid, same 60 raids | held | two thirds burned |
+|---|---|---|
+| 62, as it is | 17% | 42% |
+| 38 | 22% | 68% |
+| 32 | 30% | 77% |
+| **26** (59 raids) | **36%** | **80%** |
+| 20 (59 raids) | 42% | 90% |
+
+**Is the browser's second raid as hard? Yes.** Its own bot, in its own 27 campaigns, holds 9 (33%) and burns two thirds in 16 (59%). Our second raids, given the browser's upgrades and crew, come out at 27% and 59% (44 raids). Evidence and units are about the same. The difference is what is carried in: upgrades first (that swap alone takes 7% held to 18%), then the crew (7% to 9%). It brings five people; here four fight, five with SAFEHOUSE.
+
+**Held and burned, pieces on and off** (60 campaigns each, the browser's careful bot plays the raids by our rules):
+
+| | Raid 1 held / two thirds | Raid 2 held / two thirds | Raid 3 held / two thirds |
+|---|---|---|---|
+| Upgrades, pieces bought | 57 / 60 of 60 | 10 / 25 of 60 | 3 / 6 of 11 |
+| Upgrades, nothing bought | 50 / 60 of 60 | 11 / 21 of 60 | 2 / 3 of 11 |
+| No upgrades, pieces bought | 47 / 60 of 60 | 0 / 1 of 60 | 0 / 1 of 15 |
+| No upgrades, nothing bought | 38 / 57 of 60 | 0 / 0 of 60 | 0 / 0 of 17 |
+
+- **Buying hardly helps in the second raid.** The bot buys all it may, five pieces, and still has about 80 credits left.
+- **Which upgrades are chosen matters most.** With the first one on offer always taken, only 3 of 58 second raids were held.
+- **The first raid is easier than your 6 in 10** for this strong player (95% held). The weak bot of my last report held 11 raids of 92, all of them first or third raids. I would leave it.
+- **Limits:** a strong bot, not a person; every fight is won for it; it takes no fifth person. The lever was measured by replaying the same second raids with less evidence, not whole campaigns. My last report's numbers came from a weak player that bought nothing: use these instead.
+
+**Fixed on the way**
+- **Signatures did nothing in a raid.** Everybody is drafted with one, but only their wheel knew it. All 16 with a raid rule work now. On average this moved nothing measurable (second raid, same seeds: 46 evidence left before, 51 after, within chance).
+- **GHOST can choose the side street of its FALSE ORDERS**: the rule was there, no move reached it. `{"do": "aim", "corner", "to"}` is the move. **The board has no control for it yet**, so a player still gets the first side street. Shall I build it? cityraid knows that `is_whole` needs the word when we join.
+- **Rank II and III cards**: all 15 upgrades have whole sentences, not only LIGHTS OUT.
+- **Black badge**: it is drawn by code, so nothing for walls; it has the sticker's own colour now. That goes for every upgrade with a class badge, not only STICKY.
+
+**Checked:** `check.py pre` passes (33 tests). The raid, save, board and golden scripts pass too: 134 tests before the GHOST move went in, 43 after it. Not the whole fast tier.
+**To repeat it:** `tools/raid_b/run_campaigns.py` with `--more=--careful=1 --more=--tries=1 --more=--buys=1 --more=--levels=1 --more=--picks=1`; single changes with `tools/raid_b/raid_orders.js`.
+
 ## `a9180cccb`: batch 30, raid upgrades in, weapons and traits out, health words gone (base: hub batch 29 `1a3cbdab0`)
 **Please look at first**
 - **Every page before and after:** `docs/storyboards/raid/gains.md`, pictures in `gains/`, 1920x1080, same campaign, no captions, ready for the critics.

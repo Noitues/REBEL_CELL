@@ -340,7 +340,9 @@ func _mesh() -> ArrayMesh:
 	a[Mesh.ARRAY_CUSTOM1] = _c1
 	var kind := Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	var flags := (kind << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (kind << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+	CityShelf.remember(mesh, a, flags)
 	return mesh
 
 

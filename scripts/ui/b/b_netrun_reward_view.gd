@@ -23,6 +23,12 @@ const NOTE_FREE := 14.0
 const NOTE_SIZE := Vector2(190.0, 84.0)
 const TEXT_X := 226.0
 const PEN_PX := 16
+## Somebody new: the prints of their two jobs under their class, the gap between, and where the note about what we lack stands.
+const JOB_SIZE := Vector2(106.0, 76.0)
+const JOB_TOP := 44.0
+const JOB_GAP := 14.0
+const LACK_X := 86.0
+const LACK_BOW := 0.25
 const HEAD_PX := 26
 const TAKE_PX := 28.0
 const SKIP_PX := 26.0
@@ -178,7 +184,7 @@ func _bar(w: float) -> ColorRect:
 
 ## The name of the site just taken, or a plain word. The street itself is gone from the campaign by now.
 func _site_name() -> String:
-	var called := String(gs.c.site(gs.crew_book.last_site()).get("name", ""))
+	var called := TakenTicket.called(gs, gs.crew_book.last_site())
 	return called.to_upper() if called != "" else "THE SITE"
 
 
@@ -371,6 +377,11 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		tx = PHOTO_W + 28.0
 	elif kind != "imp" and kind != "impup":
 		tx = NOTE_SIZE.x + 24.0
+	var jobs := kind == "op" and gs.old_raid_out and gs.fw_perks()
+	if jobs:  # their class and what they do say more than "new"
+		title = sub
+		sub = ""
+		_jobs_of(row, e["roll"], tx)
 	var t1: Label = NotebookPieces.pen(title, PEN_PX + 2, row.size.x - tx - TAKE_ROOM)
 	t1.position = Vector2(tx, 10.0)
 	row.add_child(t1)
@@ -386,6 +397,8 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		pr.name = "Price"
 		pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)
 		row.add_child(pr)
+		if jobs:  # beside TAKE: the prints have the place under the words
+			pr.position = Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5 + (TAKE_SLOT.x - pr.get_minimum_size().x) * 0.5, (row.size.y + TAKE_SLOT.y) * 0.5)
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)
@@ -404,6 +417,34 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 func piece_of(i: int) -> Control:
 	var row := find_child("Offer_%d" % i, true, false)
 	return row.get_child(0) as Control if row != null else null
+
+
+## The two jobs of `o` on the paper of their offer, and, where nobody of ours does one of them, that in pen with an arrow to it.
+func _jobs_of(row: Control, o: BOperativeState, x: float) -> void:
+	var lack := ""
+	for job in [JobPrint.new(JobPrint.FIGHT, JobPrint.fight_of(gs, o), JOB_SIZE, -1.2), JobPrint.new(JobPrint.RAID, JobPrint.raid_of(o.cls), JOB_SIZE, 1.4)] as Array[JobPrint]:
+		job.position = Vector2(x, JOB_TOP)
+		row.add_child(job)
+		var word := NotebookPieces.pen(job.word(), PEN_PX)
+		word.position = Vector2(x + (JOB_SIZE.x - word.size.x) * 0.5, JOB_TOP + JOB_SIZE.y + 2.0)
+		row.add_child(word)
+		if job.nobody_of(gs):
+			lack = String(job.name)  # the raid's comes last: it is what a cell lacks most
+		x += JOB_SIZE.x + JOB_GAP
+	if lack == "":
+		return
+	var to := row.get_node(lack) as Control
+	var note := NotebookPieces.pen("NOBODY OF US DOES THIS", PEN_PX)
+	note.name = "Lack"
+	note.position = Vector2(PHOTO_W + 28.0 + LACK_X, 8.0)
+	row.add_child(note)
+	var from := Vector2(note.position.x + note.size.x * 0.5, note.position.y + note.size.y)
+	var tip := Vector2(to.position.x + to.size.x * 0.6, to.position.y + 4.0)
+	var arrow := Control.new()
+	arrow.name = "LackArrow"
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow.draw.connect(func() -> void: NotebookInk.arrow(arrow, from, tip, LACK_BOW, NotebookPieces.PEN, NotebookLook.shared().mark_px, 7.0))
+	row.add_child(arrow)
 
 
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).

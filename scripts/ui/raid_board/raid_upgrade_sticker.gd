@@ -87,8 +87,8 @@ func _draw() -> void:
 	if String(_entry.get("cls", "")) != "":
 		var at := Vector2(art.end.x - CLASS_R - 5.0, art.end.y)
 		draw_circle(at, CLASS_R + 3.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		draw_circle(at, CLASS_R, Palette.VINYL_INK, true, -1.0, true)
-		RaidBoardGlyphs.solid(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.class_accent(_look.beacon_hue.get(StringName(_entry["cls"]), &"")))
+		draw_circle(at, CLASS_R, tone, true, -1.0, true)
+		RaidBoardGlyphs.solid(self, String(_entry["cls"]), at, CLASS_R * 0.72, Palette.VINYL_INK)
 	var font := Palette.display()
 	var room := size.x - PAD * 2.0
 	var px := UiTheme.font_px(UiTheme.TITLE)
@@ -105,7 +105,7 @@ func _dots(mid: Vector2, grow: float, tone: Color, fresh: Color) -> void:
 	for i in 3:
 		var p := mid + Vector2((i - 1) * DOT.y * grow, 0)
 		if big:
-			draw_circle(p, DOT.x + 2.5, Palette.VINYL_INK, true, -1.0, true)
+			draw_circle(p, DOT.x + 2.5, tone.darkened(0.55), true, -1.0, true)
 		if i < rank:
 			draw_circle(p, DOT.x * grow, fresh if i >= had else tone, true, -1.0, true)
 		elif big or i < 3:

@@ -107,7 +107,8 @@ func test_one_falls_up_there_and_then_our_hq() -> void:
 	assert_eq(d.closed_by, "HQ LOST")
 	var page := BEndScreen.new()
 	page.gs = gs
-	assert_eq(d.raid_log.map(func(r: Dictionary) -> String: return r["words"]), page.raid_rows().map(func(r: Dictionary) -> String: return r["word"]))
+	assert_false(gs.c.raids.any(func(r: Dictionary) -> bool: return r["purge"]), "the rules know no PURGE any more")
+	assert_eq(d.raid_log.map(func(r: Dictionary) -> String: return r["words"]), page.raid_rows().map(func(r: Dictionary) -> String: return String(r["word"]).trim_prefix(BEndScreen.PURGE_PREFIX)))
 	assert_eq(d.raid_log.map(func(r: Dictionary) -> int: return r["heat"]), page.raid_rows().map(func(r: Dictionary) -> int: return r["heat"]))
 	page.free()
 	for o in gs.c.crew:
@@ -167,6 +168,31 @@ func test_the_file_says_what_the_campaign_says() -> void:
 		assert_eq([d.heat, d.exploits_held], [gs.c.heat, gs.c.hacks.size()])
 		assert_eq(d.crew.reduce(func(n: int, r: Dictionary) -> int: return n + r["runs"], 0), gs.streets_started)
 	page.free()
+
+
+func test_a_raid_on_the_city_is_told_as_it_went() -> void:
+	var gs := FallenStand.campaign()
+	var rules := RaidBCampaign.in_the_city()
+	var told := func(left: int, hq: int) -> DossierFacts:
+		gs.c.hq_hp = gs.c.hq_max
+		var before := rules.stand(gs.c, gs.c.raid_b)
+		var after := RaidBAftermath.new()
+		after.stand = before.copy()
+		after.stand.hq = hq
+		after.result = RaidBResult.new()
+		after.result.left = left
+		after.result.clean = left == 0
+		gs.c.raids.clear()
+		rules.take(gs, before, after)
+		return EndCampaign.file(gs, _places())
+	var d: DossierFacts = told.call(0, RaidBCampaign.WHOLE)
+	assert_eq([d.raid_log[0]["words"], d.raids_won, d.raids_lost], ["NOTHING FOUND", 1, 0])
+	d = told.call(9, RaidBCampaign.WHOLE)
+	assert_eq([d.raid_log[0]["words"], d.raids_won, d.raids_lost], ["EVIDENCE FOUND", 0, 1], "our HQ was not hit")
+	d = told.call(9, RaidBCampaign.WHOLE / 2)
+	assert_eq(d.raid_log[0]["words"], "EVIDENCE FOUND, HQ -%d" % (gs.c.hq_max - gs.c.hq_hp))
+	d = told.call(9, 0)
+	assert_eq([d.raid_log[0]["words"], d.raids_lost], ["HQ LOST", 1])
 
 
 func test_a_saved_campaign_remembers_them() -> void:

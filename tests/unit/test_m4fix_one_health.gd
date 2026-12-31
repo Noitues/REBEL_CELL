@@ -73,6 +73,6 @@ func test_the_pages_of_a_netrun_say_the_health_the_bar_says() -> void:
 	gs.c.offer = StreetOfferState.new()
 	var shop := BOfferView.new()
 	shop.gs = gs
-	var said: String = shop._read_of("patch", "")["sub"]
+	var said: String = shop._read_of("patch", "")["foot"]
 	shop.free()
 	assert_string_contains(said, "%d/%d" % [int(BGame.run_health(gs)["hp"]), int(BGame.run_health(gs)["max"])], "the shop's MED PATCH")
