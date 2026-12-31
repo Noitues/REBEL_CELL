@@ -924,7 +924,7 @@ func _light_panels(delta: float) -> void:
 func _make_way(delta: float) -> void:
 	if _leaving >= 0.0:
 		return
-	var to := 1.0 if (_event and _goal > 0.0) or report.paper != null else 0.0  # nor do they lie under the report
+	var to := 1.0 if _event and (_goal > 0.0 or _in > look.yield_until) or report.paper != null else 0.0  # nor do they lie under the report
 	if _away == to and (to > 0.0 or not _homes.is_empty()):
 		return
 	_away = to if Settings.reduce_motion else move_toward(_away, to, delta / look.yield_seconds)
@@ -1196,6 +1196,7 @@ func _tell(on: Control, title: String, words: String) -> void:
 	if on == null:
 		tip.drop()
 	else:
+		tip.clear = Rect2(fuse.position, fuse.size)
 		tip.tell(Rect2(on.global_position - global_position, on.size), tr(title), tr(words))
 
 

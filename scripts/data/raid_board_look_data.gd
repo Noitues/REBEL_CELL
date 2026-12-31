@@ -16,7 +16,7 @@ const ZONES := 3
 @export var metre: float = 0.1
 @export var distance: float = 2600.0
 ## Screen room kept clear of the raid's streets: left, top, right, bottom (px).
-@export var safe: Vector4 = Vector4(350, 140, 320, 50)
+@export var safe: Vector4 = Vector4(350, 140, 345, 50)
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
 @export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
@@ -24,6 +24,8 @@ const ZONES := 3
 @export var go_clear: float = 95.0
 @export var order_peek: float = -24.0
 @export var yield_seconds: float = 0.25
+## On its way back to the map the camera is so near (0 the map, 1 the event) when they come in again: before that somebody would lie under them.
+@export_range(0.0, 1.0) var yield_until: float = 0.3
 
 @export_group("City")
 ## Building heights are cut to this share, so no street of the raid hides behind a tower.

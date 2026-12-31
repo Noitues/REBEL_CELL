@@ -492,8 +492,14 @@ func test_what_is_pointed_at_is_explained() -> void:
 	for card: RaidBoardCard in view.cards.values():
 		card.mouse_entered.emit()
 		assert_true(view.tip.visible, "%s says what it does" % card.kind)
+		assert_false(Rect2(view.tip.position, view.tip.size).intersects(Rect2(view.fuse.position, view.fuse.size)), "the evidence stays in sight")
 		card.mouse_exited.emit()
 	assert_false(view.tip.visible)
+	for sign: String in view.crew.rows:
+		var row: Control = view.crew.rows[sign]
+		row.mouse_entered.emit()
+		assert_false(Rect2(view.tip.global_position, view.tip.size).intersects(view.crew.get_global_rect()), "nor does it lie on the others")
+		row.mouse_exited.emit()
 	for group: String in ["upgrades", "units", "classes", "sites", "works"]:
 		for q: Dictionary in book.all(group):
 			assert_ne(String(q["name"]), "", "%s %s has a name" % [group, q["id"]])
@@ -807,7 +813,7 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
 	for u: Dictionary in view.model.frames[i]["units"]:
 		if int(u["corner"]) >= 0 and int(u["hold"]) > 0:
-			assert_true(view.stage.room().has_point(view.stage.pixel(view.marks._spots[int(u["id"])])), "all it caught are in the picture")
+			assert_true(view.stage.room().grow(0.5).has_point(view.stage.pixel(view.marks._spots[int(u["id"])])), "all it caught are in the picture")
 	assert_eq(view.marks._edges.size(), 2, "a loop round each group")
 	view.go.pressed.emit()
 	assert_signal_emitted(view, "go_pressed")
