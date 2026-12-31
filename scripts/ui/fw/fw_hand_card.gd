@@ -40,6 +40,7 @@ var kind: String = ""
 var is_picked: bool = false
 var is_playable: bool = true
 var face: Texture2D = null
+var is_awaited: bool = false        ## its face is still being made: the place stays empty until then, no plate stands in for it
 var is_hovered: bool = false
 var _key: Control = null
 var fx: StickerFx = null            ## STFX1: the peel / lift / slam / dissolve overlay (it draws the card while it has anything to show)
@@ -117,6 +118,14 @@ func is_lifted() -> bool:
 	return is_picked or is_hovered
 
 
+## The face that was awaited.
+func take_face(tex: Texture2D) -> void:
+	face = tex
+	is_awaited = false
+	_sync_fx()
+	queue_redraw()
+
+
 ## True when the card shows the placeholder face (no kit art yet).
 func is_placeholder() -> bool:
 	return face == null
@@ -164,7 +173,8 @@ func _paint_placeholder(ci: CanvasItem, origin: Vector2) -> void:
 	var e: Rect2 = hover_rect(r) if is_hovered else r
 	ci.draw_set_transform(origin + e.position - r.position * (HOVER_SCALE if is_hovered else 1.0), 0.0,
 			Vector2.ONE * (HOVER_SCALE if is_hovered else 1.0))
-	_draw_placeholder(r, FwWheelSvg.glyphs()["WV"], ci)
+	if not is_awaited:
+		_draw_placeholder(r, FwWheelSvg.glyphs()["WV"], ci)
 
 
 ## STFX1: the played card slams and dissolves; `dissolved` is the fx's.
@@ -209,6 +219,8 @@ func _draw() -> void:
 		var e: Rect2 = hover_rect(r)
 		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
 	var fx_draws: bool = fx != null and fx.visible   # STFX1: the fx draws the card and its shadow while it has anything to show
+	if is_awaited:
+		return
 	if is_lifted() and face == null and not fx_draws:
 		var sh := rounded_rect_poly(Rect2(r.position + SHADOW_OFFSET, r.size), CORNER_PX)
 		draw_colored_polygon(sh, Color(FwKit.BLACK, SHADOW_ALPHA))

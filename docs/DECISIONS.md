@@ -22279,3 +22279,4 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+- A sticker of the hand whose face is still being made leaves its place empty (only the key's cap); the plain plate stands only for a card without a picture.

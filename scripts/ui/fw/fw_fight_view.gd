@@ -511,6 +511,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 		var id: String = String(row["id"])
 		card.setup(i, id, String(row["name"]), int(row["cost"]), String(row.get("kind", "")), PackedStringArray(row.get("readings", [])),
 				i == picked, bool(row.get("playable", true)), _faces.get(id) as Texture2D)
+		card.is_awaited = card.face == null and FwCardView.has_art(id) and DisplayServer.get_name() != "headless"
 		card.pressed.connect(func(h: int) -> void:
 			if not is_playing():
 				card_picked.emit(h))
@@ -568,8 +569,7 @@ func _apply_face(id: String, tex: Texture2D) -> void:
 	for c in hand_box.get_children():
 		var hc := c as FwHandCard
 		if hc != null and hc.card_id == id and not hc.is_queued_for_deletion():
-			hc.face = tex
-			hc.queue_redraw()
+			hc.take_face(tex)
 
 
 ## The hand cards shown (tests / captures).
