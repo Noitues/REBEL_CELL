@@ -9,6 +9,7 @@ uniform vec3 tone : source_color = vec3(0.64, 0.81, 0.81);
 uniform vec3 ink : source_color = vec3(0.045, 0.1, 0.125);
 uniform vec3 stain : source_color = vec3(0.42, 0.36, 0.28);
 uniform float front = 0.0;
+uniform float on_map = 1.5; // a lump there, over its own size: the foam is a sign that is seen from afar
 uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
@@ -77,7 +78,7 @@ void vertex() {
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * length(VERTEX), 0.35);
 	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * 0.94, max(round_as, flat_one)); // foam is round everywhere, sheets of it too: no corners in its outline
-	float least = mix(1.0, lump, close * (1.0 - flat_one));
+	float least = mix(on_map, lump, close * (1.0 - flat_one));
 	VERTEX *= pow(bulk, 0.5) * least * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.3, 1.0, heat)));
 	big = length(MODEL_MATRIX[0].xyz) * pow(bulk, 0.5) * least;
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -168,7 +169,7 @@ void fragment() {
 	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.62 ? 1.0 : 0.8 * shone; // what glows is as bright far off, and beside a quiet city
 	col += rb_fire(at.xz, rc_time(TIME)) * mix(0.3, 0.05, close) * step(-0.15, lit) * (1.0 - glows);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
-	col *= mix(vec3(1.0), mix(vec3(0.36, 0.47, 0.54), vec3(0.58, 0.72, 0.78), close), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
+	col *= mix(vec3(1.0), mix(vec3(0.66, 0.78, 0.82), vec3(0.58, 0.72, 0.78), close), floor(out_there * 3.0 + 0.4 * seed) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}

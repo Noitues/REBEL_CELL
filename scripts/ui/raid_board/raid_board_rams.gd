@@ -524,7 +524,7 @@ func draws(layer: StringName, on: Control) -> void:
 		elif _t < _n(&"NUDGE") and left < left_of(_before, street, full):
 			at[0] += _on_screen_at(street, _way_at(_now, street)) * _n(&"NUDGE_PX") * k * sin(PI * (_t / _n(&"NUDGE") - 0.4) / 0.6)
 		if has_garage() and not tight:
-			RaidBoardWallMarks.wreck(on, at[0], at[1] * _behind(street), view.look.barrier_px * k * share * 0.42, view.look.barrier_px * k * share, k * share)
+			RaidBoardWallMarks.wreck(on, at[0], at[1] * _behind(street), view.look.barrier_px * k * share * 0.5, view.look.barrier_px * k * share, k * share)
 		RaidBoardWallMarks.bar(on, at[0], at[1], view.look.barrier_px * k * share * lerpf(RaidBoardMarks.SLAP_FROM, 1.0, down * down), left, maxi(full, left), color, k * share)
 
 

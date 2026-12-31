@@ -308,7 +308,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
 	heaps.turn(jump)
 	stage.set_light(f)
-	stage.shut_ways(RaidBoardShutWays.of(f))
+	stage.shut_ways(RaidBoardShutWays.dark(f))
 	first = _nearest(f)
 	_charges.clear()
 	if hits.striking():
