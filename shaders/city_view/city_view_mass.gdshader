@@ -55,7 +55,7 @@ void fragment() {
 	vec3 cold_one = cv_cold(lights.y, 0.0), cold_two = cv_cold(lights.y, 1.0);
 	// what it is built of
 	vec3 stone = rb_quarter_stone(house.xy, one);
-	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.046, 0.024, 0.018), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075, 0.062, cv_gold(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
+	stone = mix(stone, mix(vec3(0.036, 0.019, 0.042), vec3(0.046, 0.024, 0.018), cv_family(our_hue.rgb)) + our_hue.rgb * mix(0.075 + 0.05 * cv_family(our_hue.rgb), 0.058, cv_gold(our_hue.rgb)) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
 	cold = mix(cold, vec3(0.0110, 0.0138, 0.0262) * (0.8 + 0.4 * floor(two * 3.0) / 2.0), on_map); // from above no plane of theirs is black
@@ -70,8 +70,9 @@ void fragment() {
 	vec3 tubes_of = their_neon * (1.0 - power), night = CV_CORE * core * (0.5 + 0.5 * two); // what lies on their houses
 	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
 	// nobody's ground: fine dim windows, here and there one tower that burns in a colour of its own
-	float single = on_map * high * step(0.62, two) * (1.0 - whose.x);
-	vec3 own_light = one < 0.45 ? vec3(0.10, 0.62, 0.72) : (one < 0.8 ? vec3(0.22, 0.44, 0.95) : (one < 0.93 ? vec3(0.62, 0.70, 0.76) : vec3(0.44, 0.24, 0.80)));
+	float single = on_map * (1.0 - whose.x) * max(high * step(0.5, two), max(mid, their_heart.w) * step(mix(0.93, 0.62, their_heart.w), two));
+	vec3 own_light = one < 0.4 ? vec3(0.10, 0.50, 1.0) : (one < 0.68 ? vec3(0.17, 0.30, 1.0) : (one < 0.92 ? vec3(0.46, 0.20, 1.0) : vec3(0.55, 0.68, 0.85)));
+	vec3 board_light = mix(CV_THEIRS, own_light, on_map * (1.0 - whose.x)); // no green outside their own ground
 	night += (their_heart.rgb * 0.34 + 0.03) * mix(0.42, 1.0, whose.x) * their_heart.w * on_map * (1.0 - power) * life * (left > 0.5 || roof ? 1.0 : 0.4) * (!roof && wall.z < 1.0 && up < 22.0 ? mix(6.0, 10.0, whose.x) : 1.0); // a heart glows, most at its shops
 	float guide = smoothstep(0.1, 0.9, fract(UV2.y) * 4.0) * guide_life; // the light of a main road: white-green on theirs, warm on ours
 	night += vec3(1.1, 1.5, 1.45) * guide * (1.0 - power) * life * (roof ? 0.5 : (left > 0.5 ? 1.0 : 0.4)) * (roof ? 1.0 : (up < 40.0 ? 1.0 : 0.5));
@@ -82,9 +83,10 @@ void fragment() {
 		// windows: a grain, two pixels each, thick on the high houses and in the lively quarters
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		float mine = rb_hash(floor(UV / pitch) * 1.7 + seed), side = left > 0.5 ? 1.0 : 0.7;
+		col *= mix(1.0, mix(0.4, 1.0, smoothstep(2.0, 30.0, up)) * (left > 0.5 ? 1.0 : 0.75), power * on_map); // between the houses it is dark
 		vec3 lamp = (mine > 0.86 ? neon * 1.1 : (mine > 0.4 ? mix(warm + vec3(0.0, 0.16, 0.12), warm * 1.25, on_map) : mix(vec3(1.0, 0.76, 0.42), warm + 0.1, on_map))) * side;
 		float fine = cv_gold(our_hue.rgb) * on_map; // the pale quarters have many windows, the amber ones few and strong
-		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud * (1.0 + 0.5 * fine) * mix(1.0, 0.9, on_map), seed, w) * lit * (1.25 + 0.35 * fine); // the main roads carry the light, not the windows
+		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud * (1.0 + 0.5 * fine) * mix(1.0, 0.9, on_map), seed, w) * lit * (1.3 - 0.15 * fine); // the main roads carry the light, not the windows
 		float few = cv_grain(UV / pitch, mix((0.018 + 0.05 * max(high, great) + 0.16 * from_low + (0.12 + 0.36 * life) * lively) * loud, (0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life) * their_block, on_map), seed, w);
 		if (on_map > 0.0) { // seen from above a lit floor is a band of light, not a row of dots
 			vec2 band = vec2(46.0, 21.0), bw = vec2(px, py) / band, cell = floor(UV / band), f = UV / band - cell;
@@ -103,17 +105,17 @@ void fragment() {
 		col += wash_cold * awake;
 		asleep += wash_cold * 1.2;
 		// a small sign of theirs, on few walls
-		if (great < 0.5 && life > 0.0 && one > mix(0.985 - 0.3 * lively, 0.9 - 0.1 * lively, on_map) && left > 0.5 && wall.x > 20.0 && abs(UV.x - wall.x * 0.3) < max(5.0, px * 1.3) && head > 3.0 && head < 34.0) {
+		if (great < 0.5 && life > 0.0 && one > mix(0.985 - 0.3 * lively, mix(0.80 - 0.15 * lively, 0.9 - 0.1 * lively, whose.x), on_map) && left > 0.5 && wall.x > 20.0 && abs(UV.x - wall.x * 0.3) < max(5.0, px * 1.3) && head > 3.0 && head < 34.0) {
 			vec3 board = mix(cold_two * 1.1, mix(own_light, vec3(0.05, 0.78, 0.5), whose.x), on_map);
 			col = mix(col, board * 1.05, awake * life);
 			asleep = board * 0.95 * life;
 		}
 		if (great > 0.5) { // the corporation's own block: a green line round each step, a long sign at its foot
-			col += CV_THEIRS * awake * cv_in(head, 2.0, 7.0, py) * 0.75;
+			col += board_light * awake * cv_in(head, 2.0, 7.0, py) * 0.75;
 			float bar = abs(UV.x - wall.x * 0.5) / wall.x;
-			if (wall.z < 1.0 && bar < 0.16 && up > 10.0 && up < 26.0) col = mix(col, CV_THEIRS * (0.5 + 0.9 * step(0.35, fract(UV.x / 26.0))), awake);
+			if (wall.z < 1.0 && bar < 0.16 && up > 10.0 && up < 26.0) col = mix(col, board_light * (0.5 + 0.9 * step(0.35, fract(UV.x / 26.0))), awake);
 		} else if (three > 0.985 - 0.16 * mid && left > 0.5 && wall.x > 24.0 && abs(UV.x - wall.x * 0.5) < max(5.0, px * 1.2) && head > 1.0 && head < 30.0)
-			col = mix(col, CV_THEIRS * 0.95, awake); // a sign down a wall
+			col = mix(col, board_light * 0.95, awake); // a sign down a wall
 		if (wall.z < 1.0 && up < 16.0) { // their street lamps are cold
 			vec3 foot = mix(cold_one * (0.03 + 0.3 * lively), vec3(0.03, 0.12, 0.13) * (0.35 + 0.65 * lively), on_map) * (left > 0.5 ? 1.0 : 0.6) * life;
 			col += foot * awake;
@@ -124,7 +126,7 @@ void fragment() {
 			float reach = 38.0;
 			float glow = up < reach * 0.42 ? 1.0 : (up < reach ? 0.3 : 0.0);
 			glow *= 0.95;
-			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + (0.45 + 0.75 * cv_gold(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
+			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + (0.55 + 0.1 * cv_gold(our_hue.rgb)) * on_map) * (left > 0.5 ? 0.85 : 0.6);
 		}
 		// a tall sign down a wall
 		float where = wall.x * (0.2 + 0.6 * three), wide = max(5.0, px * 1.3);
@@ -173,10 +175,10 @@ void fragment() {
 		night += (tubes_of * step(0.6, three) * 0.75 + CV_CORE * core * step(0.7, two) * 0.35 + their_heart.rgb * their_heart.w * on_map * (1.0 - power) * life * step(0.68, two) * 0.6 * whose.x + own_light * single * life * (1.0 - power) * 0.5) * line; // tubes round their roofs
 		// a roof of theirs that works at night: a cold skylight, seldom a green board
 		vec2 r = abs(at.xz - house.xy) / metre;
-		if (great < 0.5 && kind > 0.66 && house.z > 14.0 && r.x < 5.0 && r.y < 9.0) col = mix(col, kind > 0.985 ? CV_THEIRS * 0.9 : mix(cold_two * 0.5, vec3(0.26, 0.34, 0.48), on_map), awake * mix(step(0.3, lively), their_heart.w, on_map));
+		if (great < 0.5 && kind > 0.66 && house.z > 14.0 && r.x < 5.0 && r.y < 9.0) col = mix(col, kind > 0.985 ? board_light * 0.9 : mix(cold_two * 0.5, vec3(0.26, 0.34, 0.48), on_map), awake * mix(step(0.3, lively), their_heart.w, on_map));
 		if (great > 0.5 && up > 120.0) { // their sign on its top: a leaf
 			vec2 g = (at.xz - house.xy) / metre * mat2(vec2(0.7, 0.7), vec2(-0.7, 0.7)) / 34.0;
-			col = mix(col, CV_THEIRS * 1.2, step(length(g - vec2(0.75, 0.0)), 1.25) * step(length(g + vec2(0.75, 0.0)), 1.25) * step(0.1, abs(g.x)) * awake);
+			col = mix(col, board_light * 1.2, step(length(g - vec2(0.75, 0.0)), 1.25) * step(length(g + vec2(0.75, 0.0)), 1.25) * step(0.1, abs(g.x)) * awake);
 		}
 		if (high > 0.5 && (one > mix(0.6, 0.85, on_map * (1.0 - power)) || power > 0.5 || great > 0.5) && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(mix(vec3(1.0, 0.06, 0.04) * (1.0 + 0.7 * awake), vec3(0.5, 0.6, 0.72), on_map), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
 	}

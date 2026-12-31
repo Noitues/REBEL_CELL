@@ -142,7 +142,7 @@ func set_places(model: CityViewModel) -> void:
 	for id in _quarters.size():
 		_quarters[id].w = 1.0 if id in model.scars else 0.0
 	_all(&"our_quarters", _quarters)
-	_all(&"fresh", Vector4(model.fresh, look.fresh_edge.x * look.metre, look.fresh_edge.y, 0.0))
+	_all(&"fresh", Vector4(model.newest(), look.fresh_edge.x * look.metre, look.fresh_edge.y, 0.0))
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
 	var pins: PackedVector2Array = []  # round every place the city is quiet: its pin has to read
 	for id: int in _sites:

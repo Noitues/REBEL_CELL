@@ -422,7 +422,6 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 	var view := _open()
 	var ground := view.stage
 	var beside := CityHues.borders(ground._map)
-	var same := 0
 	var all := 0
 	var pairs := 0
 	for pair in beside:
@@ -431,11 +430,10 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 		all += beside[pair]
 		if ground._quarters[pair.x] == ground._quarters[pair.y]:
 			pairs += 1
-			same += beside[pair]
 	for id in range(1, 15):
 		assert_ne(ground._quarters[id], ground._quarters[CityViewModel.HOME], "the pink is our home's alone: %d" % id)
-	assert_lte(pairs, 1, "three hues are too few for this city by one short border")
-	assert_lt(same, all / 50, "and it is a short one")
+	assert_gt(all, 0)
+	assert_eq(pairs, 0, "no two side by side have one hue")
 	var picture := CityHues.picture(ground.look.our_hues, CityViewGround.MOST).get_image()
 	assert_eq(CityHues.at(1.0), Vector2(ground._map_from, ground._map_wide), "it lies over the same square")
 	for y in range(6, CityHues.WIDE, 12):  # the street and the raid's board read the same hue there
@@ -477,6 +475,9 @@ func test_the_place_won_last_keeps_a_warm_edge_until_something_is_lost() -> void
 	m.fresh = GARAGE
 	ground.set_places(m)
 	assert_eq((ground._mats[0].get_shader_parameter(&"fresh") as Vector4).x, float(GARAGE))
+	m.raid = {"to": GARAGE, "way": PackedVector2Array()}
+	assert_eq(m.newest(), CityViewModel.NOWHERE, "a raid at hand is what counts then")
+	m.raid = {}
 	m.fresh = CityViewModel.NOWHERE
 	ground.set_places(m)
 	assert_lt((ground._mats[0].get_shader_parameter(&"fresh") as Vector4).x, 0.0)

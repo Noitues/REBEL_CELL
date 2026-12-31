@@ -161,7 +161,7 @@ uniform float their_life = 1.0;
 // The light of their windows: cold teal-white, one in ten a low amber, so that all that is warm is ours.
 vec3 cv_cool(vec2 cell, float seed) {
 	float h = rb_hash(cell * 1.7 + seed);
-	return h > 0.9 ? vec3(0.62, 0.36, 0.15) : (h > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86));
+	return h > 0.9 ? vec3(0.50, 0.40, 0.95) : (h > 0.45 ? vec3(0.34, 0.74, 0.72) : vec3(0.56, 0.8, 0.86));
 }
 
 // The tubes that burn on their ground: teal, seldom violet or a dull red.
@@ -233,6 +233,8 @@ float cv_heart(vec2 p) {
 vec3 cv_shops(vec2 p) {
 	float n = rb_quarter_number(p);
 	vec3 pale = n < 0.4 ? vec3(0.27, 0.42, 0.50) : (n < 0.75 ? vec3(0.30, 0.38, 0.54) : vec3(0.38, 0.42, 0.48));
+	float k = rb_hash(floor(p / (75.0 * metre)) + 3.0); // a street corner, a house or two: a whole quarter in it would be somebody's
+	if (k > 0.55) pale = k > 0.82 ? vec3(0.46, 0.20, 1.0) : vec3(0.10, 0.36, 1.0);
 	return mix(pale, n < 0.5 ? vec3(0.10, 0.80, 0.46) : vec3(0.05, 0.70, 0.54), cv_theirs(p));
 }
 
@@ -283,6 +285,7 @@ vec3 cv_fire(vec2 p) {
 vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
 	float hurt = cv_hurt(p);
 	scar = max(scar, hurt);
+	if (home_hurt.w > 0.5 && cv_family(cv_quarter(p).rgb) > 0.5 && distance(p, home_hurt.xy) < home_hurt.z * (1.7 + 0.5 * rb_noise(p * 0.1))) col *= 0.42; // a band darker beside the fire
 	if (scar <= 0.0) return col;
 	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4, run = (p.x - p.y * 0.3) / 7.5 + (rb_noise(p * 0.05 + 21.0) - 0.5) * 0.9, line = abs(fract(run) - 0.5);
 	float was = dot(col, vec3(0.3, 0.5, 0.2));

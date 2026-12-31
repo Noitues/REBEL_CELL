@@ -168,14 +168,14 @@ func _draw() -> void:
 			continue
 		if id == CityViewModel.THEIRS:
 			for r: float in [look.finale_light.x, look.finale_light.y]:
-				draw_circle(c, r, Color(Palette.STICKER_SAFE, look.finale_light.z * _here(id)), true, -1.0, true)
+				draw_circle(px(id), r, Color(Palette.STICKER_SAFE, look.finale_light.z * _here(id)), true, -1.0, true)
 		if id != picked and id == hot:
 			draw_arc(c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		var back := picked != CityViewModel.NOWHERE and id != picked
 		if id in model.ours:  # it stays ours: the next site there is only a ring round our sign
 			_next_ring(c, _here(id), back and id != hot)
 		else:
-			_coin(id, c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+			_coin(id, c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0), look.free_edge)
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
@@ -243,11 +243,11 @@ func _seen(at: Vector2) -> bool:
 
 
 ## A disc with the place's sign.
-func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
+func _coin(id: int, at: Vector2, r: float, fill: Color, edge: float = 0.0) -> void:
 	if r < 2.0 or not _seen(at):  # it only begins to come up: its sign has no area yet
 		return
-	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
-	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
+	draw_circle(at + Vector2(0, 3), r + INKED + edge + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
+	draw_circle(at, r + INKED + edge, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	draw_circle(at, r, fill, true, -1.0, true)
 	if id == CityViewModel.THEIRS:
 		_helix(at, r * 0.68, Palette.VINYL_INK)
@@ -333,8 +333,9 @@ func _home(at: Vector2, foot: Vector2) -> void:
 	draw_circle(at, r, tint, true, -1.0, true)
 	RaidBoardGlyphs.site(self, "HQ", at, r * 0.62, Palette.VINYL_INK)
 	var most := 10
+	var k := look.home_shrinks if at != foot.round() and hurt() else 1.0
 	for i in most:
-		var box := Rect2(at + Vector2((i - most * 0.5) * (look.home_bar.x + look.home_gap) + look.home_gap * 0.5, r + 10.0), look.home_bar)
+		var box := Rect2(at + Vector2(((i - most * 0.5) * (look.home_bar.x + look.home_gap) + look.home_gap * 0.5) * k, r + 10.0), look.home_bar * k)
 		draw_rect(box.grow(2.0), Palette.VINYL_EXTRUDE)
 		var full := i < health
 		draw_rect(box, tint.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
@@ -349,6 +350,11 @@ func _border() -> void:
 	var seen := get_viewport_rect().grow(look.lamp_reach)
 	var ids: Array[int] = []
 	ids.assign(model.ours.filter(stage.is_run_out))  # it closes round a new place once our light is all over it
+	if model.newest() in ids:
+		for line in stage.outline.around([model.newest()] as Array[int]):
+			var round_it := PackedVector2Array(Array(line).map(func(p: Vector2) -> Vector2: return stage.pixel(p)))
+			if Array(round_it).all(func(p: Vector2) -> bool: return p.is_finite()):
+				draw_polyline(round_it, Color(Palette.STICKER_SAFE.lerp(Palette.STICKER_DIE_CUT, 0.6), look.fresh_line.y * stage.map_share), look.fresh_line.x, true)
 	for line in stage.outline.around(ids):
 		var on := PackedVector2Array()
 		for p in line:

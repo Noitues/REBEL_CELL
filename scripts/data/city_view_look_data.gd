@@ -47,8 +47,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.5
-## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one warm family; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff861a"), Color("#ffb53c"), Color("#ffd79c")])
+## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one warm family, amber, gold, a dark bronze and a warm white, which stands alone; so wide (metres) is half the ink between two of them.
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff8a14"), Color("#ffbc3e"), Color("#9c5a2a"), Color("#f4c48c")])
 @export var quarter_ink: float = 16.0
 ## Our HQ's own quarter is so much brighter than the rest of ours, once there is more of it.
 @export_range(1.0, 2.5) var home_gain: float = 1.6
@@ -57,13 +57,15 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var our_line_glow: float = 0.22
 ## Their HQ can be taken: its disc (px) and where that hangs from the tower's foot; the light it throws on that foot (two discs, px, and how strong); its name.
 ## How much darker only the ground is that is not ours, while their HQ waits and while a raid is at hand.
-@export_range(0.0, 1.0) var finale_outside: float = 0.45
-@export_range(0.0, 1.0) var raid_outside: float = 0.4
+@export_range(0.0, 1.0) var finale_outside: float = 0.2
+@export_range(0.0, 1.0) var raid_outside: float = 0.28
 ## The place won last keeps a warmer edge until the next one: so wide (metres), so strong.
-@export var fresh_edge: Vector2 = Vector2(170, 2.6)
+@export var fresh_edge: Vector2 = Vector2(150, 5.0)
+## And its border a light of its own: how wide (px), how strong.
+@export var fresh_line: Vector2 = Vector2(4.5, 0.9)
 @export var finale_coin: float = 33.0
-@export var finale_at: Vector2 = Vector2(0, 30)
-@export var finale_light: Vector3 = Vector3(56, 84, 0.16)
+@export var finale_at: Vector2 = Vector2(58, 14)
+@export var finale_light: Vector3 = Vector3(38, 60, 0.12)
 @export var finale_text: int = 30
 ## How far its light lies on the ground against a lamp's.
 @export var finale_reach: float = 1.9
@@ -89,7 +91,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
-@export_range(0.0, 1.0) var raid_dark: float = 0.25
+@export_range(0.0, 1.0) var raid_dark: float = 0.34
 @export_range(0.0, 1.0) var market_dark: float = 0.1
 ## Where it burns after a raid: reach (metres) and strength.
 @export var fire: Vector2 = Vector2(420, 1.1)
@@ -107,6 +109,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
 @export_group("Marks (px)")
 @export var coin: float = 20.0
+## The white edge of a place that can be taken: so much broader than of all other discs.
+@export var free_edge: float = 3.0
 @export var coin_ours: float = 12.0
 ## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
 @export var next_ring: Vector2 = Vector2(6.0, 2.5)
@@ -118,7 +122,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
 @export var home_burnt: float = 260.0
 @export var home_smoke: float = 2.7
-@export var home_lift: Vector2 = Vector2(54, -14)
+@export var home_lift: Vector2 = Vector2(62, -26)
+## And its health is drawn so much smaller, so that the quarter is seen.
+@export_range(0.3, 1.0) var home_shrinks: float = 0.68
 ## The word HQ while it burns: scorched, and in the light of the fire, by turns.
 @export_range(0.0, 1.0) var door_soot: float = 0.3
 @export var door_burnt: Color = Color("#e0c8b8")
@@ -141,7 +147,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var dash: Vector2 = Vector2(15, 18)
 ## From their HQ to where they start, when that is so far off it (metres): a thinner line, so wide (px), so strong.
 @export var lead_from: float = 700.0
-@export var lead_line: Vector2 = Vector2(3.0, 0.75)
+@export var lead_line: Vector2 = Vector2(4.0, 0.95)
 ## It keeps so far off the way they take from there (metres).
 @export var lead_clear: float = 350.0
 
