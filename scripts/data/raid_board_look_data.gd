@@ -215,6 +215,8 @@ const ZONES := 3
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
 ## How far a torch reaches in a blackout (metres).
 @export var torch_far: float = 165.0
+## What the shops shine in, on the side of a unit that is turned to them.
+@export var tubes: Array[Color] = [Color("#ff2f8e"), Color("#2dffa0"), Color("#ff2f8e")]
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05

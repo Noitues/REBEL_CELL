@@ -72,6 +72,11 @@ const SEEN_FOR := 0.2
 const AT_REST := 0.6
 ## Seconds an act takes to have a unit, or to leave it to itself.
 const ACT_TAKES := 0.12
+## So fast it comes into what a part asks of it, and out again (a second); what a trooper does that nobody asks anything of.
+const PLAYS_FAST := 20.0
+const SHOP_FAST := 3.0
+const CARRIES := "CARRIES"
+const WATCHES := "WATCHES"
 ## How far (radians) a unit turns to a danger at most, and how near (its own heights) one is that is under its own foot.
 const FACE_MOST := 1.2
 const UNDERFOOT := 1.2
@@ -203,7 +208,7 @@ func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, aims: it looks exactly that way, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, aims: it looks exactly that way, runs: 1 as it runs for its life, presses: it stands against what is before it, does: an act of RaidBoardActsPlay by name, since: seconds since that began, in_step: it sets off with the same foot as the others, from: the city point it comes from}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
@@ -236,7 +241,9 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
-		var pose: Dictionary = st["pose"] if not q.has("pose") else (st["pose"] as Dictionary).merged(q["pose"], true)  # a part has it do something of its own
+		var pose := RaidBoardActs.both(st["pose"], st["play"])
+		if q.has("pose"):
+			pose = pose.merged(q["pose"], true)  # a part has it do something of its own
 		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"], Basis(Vector3.UP, turned).inverse() * (stand.inverse() * facing.z))
 		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
@@ -249,6 +256,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"strike", strike)
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
+		var shop := _shop_by(id, st, int(u["corner"]) if u.has("corner") else id, delta)
+		mat.set_shader_parameter(&"shop", shop)
 		if glows:
 			mat.set_shader_parameter(&"door_at", glow_at)
 			mat.set_shader_parameter(&"door_color", Vector3(glow_color.r, glow_color.g, glow_color.b))
@@ -273,6 +282,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		var under: ShaderMaterial = pool.material_override
 		under.set_shader_parameter(&"sign_color", q["tint"])
 		under.set_shader_parameter(&"strength", (0.0 if u["dark"] and near > 0.5 else look.pool_turned) if int(u["back"]) > 0 else look.pool_strength)
+		under.set_shader_parameter(&"wet", low)
+		under.set_shader_parameter(&"shop", shop)
 		under.set_shader_parameter(&"foot", FEET.get(u["kind"], Vector2(0.5, 0.4)))
 		var nose := model.global_transform.basis.z
 		under.set_shader_parameter(&"way", Vector2(nose.x, nose.z).normalized())
@@ -437,6 +448,7 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["at"] = q["at"]
 	var held := 1.0 if int(q["unit"]["hold"]) > 0 else 0.0
 	if Settings.reduce_motion:
+		_plays(id, q, st, held > 0.0, false, delta)
 		var act := _holds(kind, q["unit"]["by"], id) if held > 0.0 else ""
 		st.merge(RaidBoardPoses.rest(), true)
 		st.merge({"held": held, "name": act, "since": RaidBoardActs.ALL, "act": held, "new": true, "soot": 1.0 if held > 0.0 and q["unit"]["by"] == "FIRE" else st["soot"]}, true)
@@ -445,11 +457,14 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		return st
 	var stops: bool = st["go"] > 0.5 and went <= 0.01 and low > 0.5 and delta > 0.0
 	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * RaidBoardPoses.long(kind, st)) * TAU, TAU * 1000.0)
+	if q.has("in_step") and went <= 0.01:
+		st["gait"] = 0.0
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
 	st["run"] = move_toward(st.get("run", 0.0), q.get("runs", 0.0), delta / START)
 	st["t"] = _t + id * 1.9
 	_act(id, q, st, held, went > 0.01, stops, delta)
+	_plays(id, q, st, held > 0.0, went > 0.01, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
 	if q.has("aims"):  # its whole body is behind the gun
@@ -517,6 +532,29 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 		st["soot"] = move_toward(st["soot"], 1.0, delta / SOOT_SECONDS) if float(st["since"]) < RaidBoardActs.ALL * 0.5 else 1.0
 
 
+## What unit `id` does because a part of the board asks for it, and without that how a trooper stands and carries its rifle. What holds it goes first.
+func _plays(id: int, q: Dictionary, st: Dictionary, held: bool, walks: bool, delta: float) -> void:
+	var kind: String = q["unit"]["kind"]
+	var does: String = q.get("does", "")
+	var since := float(q.get("since", 0.0))
+	var own := does == ""
+	if own and kind == "TROOPER" and low > 0.5 and not q.has("pose") and float(q.get("runs", 0.0)) <= 0.0:
+		does = CARRIES if walks else WATCHES
+		since = float(st["t"]) + 1.0
+	if held or not (st["name"] in ["", RaidBoardActs.GO, RaidBoardActs.FREE]):
+		does = ""
+	var act := RaidBoardActs.named(kind, does, _rank(id) if not own else floori(RaidBoardEffects.luck(id + 83) * 12.0)) if does != "" else ""
+	if act != st["does"]:
+		st["does"] = act
+		if act != "":
+			st["to"] = wrapf(_yaw({"look": ((q["from"] as Vector2) - (q["at"] as Vector2)).normalized()}, 0.0) - float(st["yaw"]), -PI, PI) if q.has("from") else 0.0
+	var goal := {} if act == "" else _mirrored(RaidBoardActs.end_pose(act, id) if Settings.reduce_motion else RaidBoardActs.pose(act, since, {}, id), st["lead"])
+	var share := 1.0 if st["new"] or Settings.reduce_motion else 1.0 - exp(-delta * PLAYS_FAST)
+	st["play"] = RaidBoardActs.blend(st["play"], goal, share) if act != "" or float(st["minds"]) > 0.02 else {}
+	st["minds"] = lerpf(st["minds"], 0.0 if act == "" else 1.0, share)
+	st["plays"] = lerpf(st["plays"], 0.0 if act == "" or walks else 1.0, share)
+
+
 ## Which of its kind unit `id` is among those that stand together, by their ids: no two of three do the same.
 func _rank(id: int) -> int:
 	var n := 0
@@ -580,6 +618,16 @@ func _danger(id: int, q: Dictionary, st: Dictionary, k: Dictionary) -> void:
 func _yaw(q: Dictionary, was: float) -> float:
 	var d: Vector2 = q["look"]
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
+
+
+## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; down in the street only. It changes slowly as they walk on.
+func _shop_by(id: int, st: Dictionary, corner: int, delta: float) -> Vector4:
+	var by := corner if corner >= 0 else id
+	var tone: Color = look.tubes[floori(RaidBoardEffects.luck(by * 7 + 3) * look.tubes.size()) % look.tubes.size()].srgb_to_linear()
+	var to := Vector4(tone.r, tone.g, tone.b, 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
+	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
+	var on: Vector4 = st["shop"]
+	return Vector4(on.x, on.y, on.z, on.w * low)
 
 
 ## The street lamp whose light reaches city point `at`, as a place in the world; w = 0 when none does.
@@ -700,7 +748,7 @@ func _add(id: int, kind: String, at: Vector2) -> void:
 	add_child(node)
 	_bodies[id] = node
 	_states[id] = RaidBoardPoses.rest().merged({"at": at, "gait": id * OUT_OF_STEP, "way": 0.0, "yaw": AT_REST * (1.0 if id % 2 == 0 else -1.0), "mat": mat, "rest": rest,
-		"kind": kind, "name": "", "since": 0.0, "from": {}, "pose": {}, "to": 0.0, "held": 0.0, "soot": 0.0, "new": true, "lead": int(RaidBoardEffects.luck(id + 7) * 2.0)}, true)
+		"kind": kind, "name": "", "since": 0.0, "from": {}, "pose": {}, "play": {}, "plays": 0.0, "minds": 0.0, "does": "", "to": 0.0, "held": 0.0, "soot": 0.0, "new": true, "lead": int(RaidBoardEffects.luck(id + 7) * 2.0)}, true)
 
 
 func _on_street(called: String, mesh: Mesh, shader: Shader, order: int) -> MeshInstance3D:
