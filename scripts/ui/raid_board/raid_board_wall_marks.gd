@@ -50,7 +50,10 @@ static func bar(ci: CanvasItem, at: Vector2, dir: Vector2, length: float, left: 
 		ci.draw_colored_polygon(PackedVector2Array([q - t - lean, q + w - t - lean, q + w + t + lean, q + t + lean]), Palette.VINYL_INK)
 
 
+## Nothing where it is seen from its edge, as the leaf of a bridge for a moment.
 static func _plate(ci: CanvasItem, box: PackedVector2Array, color: Color, k: float) -> void:
+	if Geometry2D.triangulate_polygon(box).is_empty():
+		return
 	var under := PackedVector2Array()
 	for p in box:
 		under.append(p + Vector2(0, SHADOW * k))

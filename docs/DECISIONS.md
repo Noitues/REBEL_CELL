@@ -21526,6 +21526,10 @@ Open questions for the designer:
 - In every close picture a house between the camera and a unit sinks as the unit comes behind it (`keep_in_sight`), so nobody runs out of sight.
 - While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
 - `test_raid_by_hand` plays a won and a lost raid with real presses from DEFEND back to the city; a press that does nothing is a failure (full tier, 5 minutes).
+- Five more raids played by hand (2026-12-31), the worst first. In the raid on HQ a roadblock took 1.6 to 1.8 s before the next press counted: every street was asked for a way round it. A roadblock can seal the map only on a way somebody uses now, so only those are asked (`RaidBPlacing._is_spare`); the answer is the same, 0.25 s.
+- Where a trap may go can differ from kind to kind: in the raid on HQ each place has its own, and the RADIO MAST gives any kind the crew brings for the DMZ. The board lit every free corner for every trap, which the rules then refused, and greyed a card out as soon as the crew's own were gone, so the mast's could not be laid. The live frame says the corners for each kind (`trap_corners`, `RaidBLaying.corners_by_kind`); a press on another corner tells why not.
+- The picture from above is at rest 0.9 s after a step (was 1.6): signs slid away under the pointer.
+- The page of combos has a BACK sticker where STEP lies; Esc and a press beside it go on working. The RADIO MAST's cards are in the hand only while a round is planned, and our HQ is part of the picture then. At KEEP the picture holds every place on offer.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
@@ -22078,6 +22082,9 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - The raid's house builder now fills open ground with low houses wherever near houses stand (batch 26 / 27), so they stood on the Core's square too. Near houses
   leave `GenomeCore.ground()` free (`CityNear.of_spot`); the raid's own quarter is untouched.
 - rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+- The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
 
 ### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
 - The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
@@ -22123,3 +22130,11 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 ## 2026-12-31: The case file after batch 30: three lines that were no longer true (group end)
 - Raids on the city are told by what they are about: NOTHING FOUND or EVIDENCE FOUND, with what our HQ lost of it; it said HELD and "HQ HIT, HELD" also when our HQ was not hit. PURGE stands only before a raid the rules call one (today none).
 - The report counts raids "without result" (all evidence burned) instead of "clean" and "damaged", which counted raids that found evidence as clean. NETWORK AT CLOSURE is SITES AT CLOSURE, exploits are hacks as everywhere else, and nobody is "reserve": whoever is at home and not benched stands in the raid. Wording: the helper's choice.
+
+### 2026-12-31: the raid board costs what the street costs (world)
+- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
+- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
+
+- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds` (a street is in play or it is not: those they walk and those with a piece of ours shine, the rest keeps `heed_least`), `front_size`, `tail_size`, `tail_dark`, `count_size` (only the first of them is large and lit; equal ones are one sign with a number), `site_big`, `site_beside` (the site they come for is the large one, whoever holds it stands beside its sign), `floor_quiet`, `floor_ours`, `floor_alarm`, `floor_beat` and the three `floor_*_reach` (the city is dark along the streets in play, light round our places, red at the site in their last turn), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.

@@ -72,6 +72,7 @@ var _ways_least := 0.0
 ## Which streets of the raid somebody uses.
 var in_use: RaidBoardInUse
 var _used: Dictionary = {}  # the frame `in_use` has seen
+var _floor: RaidBoardFloor  # the light on the city under the map
 var _shine := PackedFloat32Array()  # per street: the light it has now
 var _shine_image: Image
 var _shine_map: ImageTexture
@@ -161,6 +162,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
 	_all(&"map_light", look.map_light)
+	_all(&"map_hues", look.map_hues)
 	_all(&"map_roads", look.map_roads)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
@@ -235,6 +237,12 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	_shine_image = Image.create(maxi(1, _shine.size()), 1, false, Image.FORMAT_RF)
 	_shine_map = ImageTexture.create_from_image(_shine_image)
 	_all(&"in_use", _shine_map)
+	_floor = RaidBoardFloor.new(model, look)
+	_all(&"floor_map", _floor.texture)
+	_all(&"floor_box", Vector4(_floor.box.position.x, _floor.box.position.y, _floor.box.size.x, _floor.box.size.y) * look.metre)
+	_all(&"floor_strong", Vector4(look.floor_quiet, look.floor_ours, look.floor_alarm, 0.0 if Settings.reduce_motion else look.floor_beat))
+	_all(&"floor_ours", look.border)
+	_all(&"floor_alarm", look.enemy)
 	set_light({})
 
 
@@ -795,6 +803,7 @@ func set_light(f: Dictionary) -> void:
 		var opened := _used.is_empty()
 		_used = f
 		in_use.see(f, look.use_turning, look.use_ours, look.use_site)
+		_floor.see(in_use.light, model.last_stand(f))
 		if opened or Settings.reduce_motion:
 			_turn_light(1.0)
 	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go

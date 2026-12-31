@@ -350,3 +350,29 @@ vec3 rb_quarter_stone(vec2 p, float one) {
 	float quarter = floor(rb_noise(p * 0.022 + 77.0) * 2.99);
 	return mix(mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)), quarter < 0.5 ? vec3(0.078, 0.05, 0.047) : (quarter < 1.5 ? vec3(0.05, 0.053, 0.082) : vec3(0.07, 0.056, 0.082)), 0.65);
 }
+
+// The light on the city under the raid's map (RaidBoardFloor): red: near a street in play, green: round our places, blue: the site they come for in their last turn.
+uniform sampler2D floor_map : filter_linear, repeat_disable;
+uniform vec4 floor_box = vec4(0.0); // where it lies: x, z, how far (world units; z 0: there is none)
+uniform vec4 floor_strong = vec4(0.0); // how dark it is by a street in play, how light by us, how red at the end, and how that beats
+uniform vec3 floor_ours : source_color = vec3(0.78, 1.0, 0.1);
+uniform vec3 floor_alarm : source_color = vec3(1.0, 0.27, 0.2);
+
+// So much of the roofs' own colour is seen under the map at `p`: least by the streets in play.
+uniform float map_hues = 1.0;
+float rb_hues(vec2 p) {
+	return floor_box.z <= 0.0 ? 0.0 : map_hues * (1.0 - texture(floor_map, (p - floor_box.xy) / floor_box.zw).r);
+}
+
+vec3 rb_floor(vec3 col, vec2 p, float time) {
+	if (floor_box.z <= 0.0) return col;
+	vec3 f = texture(floor_map, (p - floor_box.xy) / floor_box.zw).rgb;
+	float tone = dot(col, vec3(0.3, 0.5, 0.2));
+	col *= 1.0 - floor_strong.x * f.r * (1.0 - f.g);
+	return col + (floor_ours * f.g * floor_strong.y + floor_alarm * f.b * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.012 + tone * 2.0);
+}
+
+// From above the lights of a city stand together: a few lively blocks, and dark between them.
+float rb_gathered(vec2 m) {
+	return mix(0.05, 1.3, smoothstep(0.6, 0.72, rb_noise(m * 0.0075 + 3.0)));
+}

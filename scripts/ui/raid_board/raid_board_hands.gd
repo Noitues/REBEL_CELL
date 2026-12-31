@@ -15,6 +15,8 @@ const DOUBLE := "DOUBLE"
 const WIRE := "WIRE"
 const YARD := "YARD"
 const REROUTE := "REROUTE"
+## Why a trap may not go on a corner that is free (RaidBLaying.corners_by_kind).
+const NONE_LEFT := "none"
 ## What a target is: a corner, a street, a site (index in the raid's `sites`), a street feature (index in `features`), a play (in `keep`).
 const NOTHING := {"what": "", "id": -1, "ok": false, "why": "", "us": []}
 ## How far (in trap stickers) the pointer catches a corner or a feature, and a street.
@@ -71,12 +73,13 @@ func aim(p: Vector2) -> Dictionary:
 		return NOTHING
 	if _placed(f, "traps", n):
 		return _with(target("corner", n), {"do": "take_back", "corner": n})
-	return target("corner", n, corners(f).has(n), String((f.get("no_corners", {}) as Dictionary).get(str(n), "")))
+	var why := String((f.get("no_corners", {}) as Dictionary).get(str(n), ""))
+	return target("corner", n, corners(f).has(n), NONE_LEFT if why == "" and f.has("trap_corners") else why)
 
 
 ## The move a click on `t` makes with what is in hand (empty = none).
 func move(t: Dictionary) -> Dictionary:
-	if not t["ok"]:
+	if not t["ok"] and t["why"] != NONE_LEFT:  # that one the rules answer in words: whose streets these are
 		return {}
 	if t.has("move"):  # what lies there answers, not what is in hand
 		return t["move"]
@@ -109,7 +112,7 @@ static func extra(f: Dictionary, what: String) -> Variant:
 ## The corners what is in hand may go on now.
 func corners(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
-	var list: Array = f["slots"]
+	var list := trap_corners(f, held)
 	match held:
 		DOUBLE:
 			list = extra(f, "double")["corners"]
@@ -125,6 +128,25 @@ func corners(f: Dictionary) -> Array[int]:
 	for n: float in list:
 		out.append(int(n))
 	return out
+
+
+## The corners a trap of `kind` may go on in frame `f`. Where that differs from kind to kind the frame says it (RaidBLaying.corners_by_kind).
+static func trap_corners(f: Dictionary, kind: String) -> Array:
+	return (f["trap_corners"] as Dictionary).get(kind, []) if f.has("trap_corners") else f["slots"]
+
+
+## Whether the card of `kind` (WALL or a trap) can be taken up in frame `f`. While they walk the MARKET throws a roadblock that is not in the stock.
+static func may_take(f: Dictionary, kind: String) -> bool:
+	if not f["phase"] in ["plan", "run"]:
+		return false
+	return (int(f["stock"]["roadblocks"]) > 0 or f["phase"] == "run") and not f["used_up"]["roadblock"] if kind == WALL else has_trap(f, kind)
+
+
+## Whether a trap of `kind` can be laid at all now.
+static func has_trap(f: Dictionary, kind: String) -> bool:
+	if f.has("trap_corners"):
+		return not trap_corners(f, kind).is_empty()
+	return int((f["stock"]["traps"] as Dictionary).get(kind, 0)) > 0 and not f["used_up"]["trap"]
 
 
 ## The roadblocks one of which has to go for a container on street `e` (none = it may just drop).
@@ -211,7 +233,7 @@ func _site(f: Dictionary, p: Vector2) -> Dictionary:
 	var data := _marks.model.data
 	for q: Dictionary in data["places"]:
 		var i := int(q["site"])
-		if _marks.site_pixel(i).distance_to(p) < _marks.look.site_px * CATCH * _marks.k():
+		if _marks.site_pixel(i).distance_to(p) < _marks.site_r(i) * CATCH:
 			return target("site", i, f["phase"] == "crew" or f["phase"] == "plan")
 	return NOTHING
 

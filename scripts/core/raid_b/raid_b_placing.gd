@@ -386,6 +386,8 @@ static func too_near(s: RaidBState, d: int) -> String:
 
 
 static func _sealed_with(s: RaidBState, streets: PackedInt32Array) -> RaidBUnit:
+	if _is_spare(s, streets):
+		return null
 	var was := s.blocks
 	var blocks := was
 	for e in streets:
@@ -394,6 +396,31 @@ static func _sealed_with(s: RaidBState, streets: PackedInt32Array) -> RaidBUnit:
 	var u := sealed(s)
 	s.blocks = was
 	return u
+
+
+## Whether everybody `sealed` asks about gets there now by a way over none of `streets`: then nothing on those can seal the map, and no other way has to be looked for.
+static func _is_spare(s: RaidBState, streets: PackedInt32Array) -> bool:
+	for u in s.units:
+		if u.out:
+			continue
+		if not _goes_round(s.map.field(s, u.way_key()), u.spot(), streets):
+			return false
+		if u.goal >= 0 and not _goes_round(s.map.field(s, u.way_key() % 3), u.goal, streets):
+			return false
+	for g in s.standing():
+		if not _goes_round(s.map.field(s, 0), g.corner, streets):
+			return false
+	return true
+
+
+static func _goes_round(f: RaidBField, from: int, streets: PackedInt32Array) -> bool:
+	if f.d[from] >= FAR:
+		return false
+	var way := f.streets_from(from)
+	for e in streets:
+		if way.has(e):
+			return false
+	return true
 
 
 static func _shut_of(s: RaidBState, g: RaidBGate) -> PackedInt32Array:

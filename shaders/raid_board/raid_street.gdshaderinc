@@ -40,7 +40,8 @@ void fragment() {
 		vec3 warm_street = sodium * mix(0.17 + 0.3 * lively, 0.8, avenue) * (1.0 + 0.35 * main_road);
 		vec3 cold_street = vec3(0.035, 0.13, 0.14) * (0.35 + 0.65 * lively) * rb_block_lit(at.xz) * (1.0 - avenue) + vec3(0.42, 0.22, 0.1) * avenue * 0.55 + vec3(0.5, 0.66, 0.66) * 0.45 * main_road + rb_quarter_neon(at.xz) * 0.3;
 		col = rb_linear(asphalt) * (1.0 - 0.5 * stuff) + mix(cold_street, warm_street, ours) * (y < 0.5 ? 1.0 : 0.42) * map_light * mix(1.0, map_roads, max(avenue, min(main_road, 1.0))) * (1.0 - dark) * (1.0 - stuff);
-		col += cars(UV, fract(UV2.y), rc_time(TIME)) * (1.0 - dark) * mix(map_light * mix(1.0, map_roads, max(avenue, min(main_road, 1.0))), 0.75, stuff);
+		col = mix(rb_floor(dot(col, vec3(0.3, 0.5, 0.2)) * vec3(0.3, 0.5, 0.8), at.xz, rc_time(TIME)), col, stuff); // on the map only the plan has a colour
+		col += cars(UV, fract(UV2.y), rc_time(TIME)) * (1.0 - dark) * 0.75 * stuff;
 		// down there: the asphalt and lines of any street; the highway is pale concrete with kerbs of its own
 		float grit = 0.75 + 0.5 * rb_cloud(at.xz * 0.9);
 		vec3 real = (kind == DECK ? vec3(0.05, 0.051, 0.055) : vec3(0.062, 0.066, 0.076)) * grit;
@@ -72,16 +73,14 @@ void fragment() {
 		y /= mix(0.5, 1.0, full); // what nobody uses is a thin line
 		aa /= mix(0.5, 1.0, full);
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
-		float dash = kind == PLAN_TUNNEL ? step(0.5, fract(UV.x / 26.0)) : 1.0;
 		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y);
-		col = vec3(0.007, 0.075, 0.12) * heed + line * (rail * dash * own * 3.0 * heed + tick * 0.12 * full) + (line * 0.16 + vec3(0.9, 1.0, 1.0) * rail * dash * 0.9) * strong;
-		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
-		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
+		col = vec3(0.007, 0.075, 0.12) * heed + line * (rail * own * 3.0 * heed + tick * 0.12 * full) + (line * 0.16 + vec3(0.9, 1.0, 1.0) * rail * 0.9) * strong;
 		a = max(0.9, rail) * mix(0.6, 1.0, full) * (1.0 - stuff) + rail * stuff * 0.03;
 		if (kind != PLAN_BARRED) a *= 1.0 - smoothstep(1.0 - aa * 0.5, 1.0 + aa * 0.5, y);
-		if (kind == PLAN_SHUT || kind == PLAN_BARRED) { // nobody gets through: no light, a broken line
-			float bit = step(0.55, fract(UV.x / 15.0)) * smoothstep(0.62 - aa, 0.62, y) * (1.0 - smoothstep(0.9 - aa, 0.9, y));
-			col = vec3(0.004, 0.008, 0.016) + vec3(0.1, 0.13, 0.17) * bit;
+		if (kind == PLAN_SHUT || kind == PLAN_BARRED) { // nobody gets through: the street is broken to pieces, each a little out of line
+			float piece = floor(UV.x / 21.0), f = fract(UV.x / 21.0), jag = 0.1 * step(0.5, fract(UV.y * 2.1 + rb_hash(vec2(piece, 2.0))));
+			float b = abs(UV.y - (rb_hash(vec2(piece, 7.0)) - 0.5) * 0.7), whole = step(0.12 + jag, f) * step(f, 0.86 - jag) * step(b, 0.62), edge = max(step(0.46, b), max(step(f, 0.2 + jag), step(0.78 - jag, f)));
+			col = vec3(0.003, 0.005, 0.01) + whole * mix(vec3(0.03, 0.036, 0.05), vec3(0.2, 0.24, 0.3), edge);
 			a = 1.0 - stuff;
 		}
 		col *= mix(1.0, 0.85, dark); // a plan needs no power
