@@ -1235,7 +1235,7 @@ func _tell_map(p: Vector2) -> void:
 	var u := marks.unit_at(p) if marks.hands.held == "" else {}
 	if not u.is_empty():
 		var q := model.book.of("units", String(u["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		tip.tell(on, tr(String(q.get("name", ""))), unit_words(u), true)
 		return
 	if marks.pointed["what"] == "site":
 		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
@@ -1247,6 +1247,21 @@ func _tell_map(p: Vector2) -> void:
 		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
 		return
 	tip.drop()
+
+
+## What pointing at unit `u` tells: on the map who stands on its corner, that it walks the wrong way, and what its kind does.
+func unit_words(u: Dictionary) -> String:
+	var lines := PackedStringArray()
+	var here := marks.heaps.who(int(u["corner"]))
+	if stage.near() < 0.5 and (here.size() > 1 or int(here.get(u["kind"], 0)) > 1):
+		var each := PackedStringArray()
+		for kind: String in here:
+			each.append("%dx %s" % [here[kind], tr(String(model.book.of("units", kind).get("name", "")))])
+		lines.append(", ".join(each))
+	if marks.turned_round(u):
+		lines.append("Walks the wrong way.")
+	lines.append(tr(String(model.book.of("units", String(u["kind"])).get("says", ""))))
+	return "\n".join(lines)
 
 
 ## Which combos are on the page at frame `i`: those of raids before, and those landed so far.

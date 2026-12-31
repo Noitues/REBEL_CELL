@@ -1877,11 +1877,12 @@ func _units() -> void:
 			loose.append(told.has("at"))
 	at = _aside(at, look.unit_px * STACK_STEP * k(), loose)
 	for i in shown.size():
-		_next(shown[i][0], at[i], shown[i][2])
+		if not RaidBoardHeaps.is_mark(shown[i][2]):
+			_next(shown[i][0], at[i], shown[i][2])
 	for i in shown.size():
 		_unit(shown[i][0], at[i], shown[i][2])
 	for i in shown.size():
-		if int(shown[i][1]) > 1:
+		if int(shown[i][1]) > 1 and not RaidBoardHeaps.is_mark(shown[i][2]):
 			_count(shown[i][0], at[i], shown[i][1], shown[i][2])
 	_parts_draw(&"symbols", _icons)
 
@@ -2295,7 +2296,8 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 	for i in 3:  # each symbol is a lamp: it glows on the map too
 		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id))
-	beads.below(_icons, u, at, r)
+	if not RaidBoardHeaps.is_mark(big):
+		beads.below(_icons, u, at, r)
 
 
 ## Where unit `u` at `at` (px), `big` large, goes next: under all symbols, so that in a heap only what points out of it is seen.
