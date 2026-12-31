@@ -128,6 +128,9 @@ var _status: Label = null
 var hud: HudBar = null
 ## What a netrun shows in its place, on every page but the fight, which has its own.
 var card: BRunnerCard = null
+var _card_waits := false
+## Who was sent from the city, on the way down to the card.
+var _goes: RunnerGoesDown = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -1017,6 +1020,7 @@ func _lay_page() -> void:
 	var c: BCampaignState = gs.c
 	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
 		_frame_page(false)  # the ring hangs on the room's door: the fight has the whole picture, as on its plates
+		_card_waits = stage.moving()
 		_show_fw()
 		_show_card()
 		stage.stage_fight(view as FwFightScreen)
@@ -1072,13 +1076,26 @@ func _runner_name() -> String:
 	return runner.cs if runner != null else ""
 
 
+## A fight's page has its own at the same place, but only when all of it is there: until then this one stays, or it would blink.
 func _show_card() -> void:
-	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and not view is FwFightScreen and not view is BCityPage
+	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and (not view is FwFightScreen or _card_waits) and not view is BCityPage
+
+
+func _runner_goes(_site: int, person: int) -> void:
+	var round := (view as BCityPage).round
+	if round.stand_of.is_valid() and round.view.hand.photos.size() > person and person >= 0:
+		_goes = RunnerGoesDown.start(self, round.view.hand.photos[person], round.view.world(), round.stand_of.call(), card.panel_rect())
+		(view as BCityPage).in_street.connect(func() -> void:
+			if is_instance_valid(_goes):
+				_goes.land(), CONNECT_ONE_SHOT)
 
 
 ## The bar comes and goes with the street's page.
 func _on_stage_ui(k: float) -> void:
 	hud.modulate.a = k
+	if _card_waits and k >= 1.0:  # the fight's page is whole
+		_card_waits = false
+		_show_card()
 
 
 ## FWB32: the --takeover flag on a new campaign (before its first street); `--fw` and no flag keep the shipped four-wedge.
@@ -1296,6 +1313,7 @@ func _set_view(sc: Script) -> void:
 				(view as BCityPage).play_raid())
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
+			(view as BCityPage).round.sent.connect(_runner_goes)
 			(view as BCityPage).telling.connect(func(on: bool) -> void:
 				if on:
 					WorldPanels.left(self)  # PAUSE, HQ and CREW come when the news are told

@@ -289,6 +289,21 @@ func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> vo
 	_game.stage.leave()
 
 
+func test_network_never_lies_on_a_place_that_can_be_taken() -> void:
+	var box := Rect2(1100, 500, 150, 40)
+	assert_eq(BCityPage.clear_of(box, [Vector2(300, 300)], 30.0), box.position, "nothing is there: it stays")
+	assert_eq(BCityPage.clear_of(box, [Vector2(1200, 520)], 30.0), Vector2(1100, 450), "just above the coin")
+	assert_eq(BCityPage.clear_of(box, [Vector2(1200, 520), Vector2(1150, 440)], 30.0), Vector2(1100, 370), "and above the next one")
+	var view := _page().round.view
+	for id in view.model.places():
+		view.pick_site(id)
+		view.end_motion()
+		await get_tree().process_frame  # the page hears of it a frame later
+		var net := _page().sign_of(&"network")
+		for c in view.coins_at_rest():
+			assert_false(Rect2(net.position, net.size).grow(view.look.coin).has_point(c), "with place %d chosen" % id)
+
+
 func test_a_new_campaign_says_once_that_somebody_is_put_on_a_place() -> void:
 	var hand := _page().round.view.hand
 	assert_true(hand.hinting())

@@ -170,6 +170,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var verb_at: Vector2 = Vector2(1236, 648)
 ## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
 @export var network_at: Vector2 = Vector2(1256, 540)
+## It never lies on a place that can be taken: it goes up until it is so far from every coin (px).
+@export var network_air: float = 12.0
 ## The same corner while a raid is at hand: nobody is sent then, and the place of JACK IN is free.
 @export var raid_at: Vector2 = Vector2(1256, 700)
 @export var network_gap: float = 14.0
@@ -212,6 +214,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var swap_out: float = 0.10
 @export var swap_in: Vector2 = Vector2(0.08, 0.25)
 @export var swap_step: float = 0.02
+## Down into a street: the chosen place keeps its light while the picture gets narrower from the first share of its width to the second; the photo leaves the place
+## and is on the runner's card at these shares of the way; seconds it takes to go into it.
+@export var goal_out: Vector2 = Vector2(0.5, 0.12)
+@export var down_photo: Vector2 = Vector2(0.25, 0.95)
+@export var down_lands: float = 0.25
 ## Bought: the card's flight, and what it changes.
 @export var buy_seconds: float = 0.30
 @export var gain_seconds: float = 0.20
@@ -232,6 +239,10 @@ func validate() -> Array[String]:
 	for key in ["network_at", "raid_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
+	if goal_out.y <= 0.0 or goal_out.x <= goal_out.y:
+		out.append("goal_out: must fall, and stay above 0")
+	if down_photo.y <= down_photo.x:
+		out.append("down_photo: must end after it starts")
 	if home_flicker.x + home_flicker.y < 1.0 / FlashLimiter.new().max_per_second:
 		out.append("home_flicker: more flashes a second than the limit")
 	if our_hues.is_empty():

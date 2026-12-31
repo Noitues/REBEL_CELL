@@ -46,7 +46,9 @@ static func _list(game: BGame) -> Dictionary:
 	if ov != null:
 		return _overlay(game, ov)
 	var c: BCampaignState = game.gs.c
-	var out: Dictionary
+	var out: Dictionary = _run_end(game)
+	if not out.is_empty():
+		return out
 	match c.screen:
 		BCampaignState.SCREEN_OPS:
 			out = _ops(game)
@@ -75,6 +77,23 @@ static func _list(game: BGame) -> Dictionary:
 			game.open_menu()
 			return ""))
 	return out
+
+
+## A run's end is in the picture (`BRunEnd`) while the rules are further already: nothing can be done but go on from it. Empty: none is, or the run's report lies
+## over it, which has moves of its own.
+static func _run_end(game: BGame) -> Dictionary:
+	var end: RunEndStage = game.ending.stage if game.ending != null else null
+	if end == null or game.ending.lies_under() and game.view is BNetrunRewardView:
+		return {}
+	if end.waiting():
+		return {"screen": "run_end", "moves": [GameMoves.mv("continue", "CONTINUE (the fight is lost)", func(_a: Dictionary) -> String:
+			end.go_on()
+			return "")]}
+	if end.motion_running() or not end.verb.visible or end.verb.disabled:
+		return {"screen": "run_end", "waiting": "the run's end is playing"}
+	return {"screen": "run_end", "moves": [GameMoves.mv("to_the_city", RunEndStage.VERB, func(_a: Dictionary) -> String:
+		end.verb.pressed.emit()
+		return "")]}
 
 
 ## `m` as the session's move (what a view's `intent` signal ends in); "" = done, else the refusal in the game's words.

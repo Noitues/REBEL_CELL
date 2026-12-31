@@ -113,6 +113,7 @@ func _init() -> void:
 			hq_requested.emit()
 		else:
 			_open_person(round.view.model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", CityViewModel.NOWHERE)) == site), true))
+	round.view.site_picked.connect(func(_site: int) -> void: _network_up(round.view.look.lean_seconds))
 	round.view.level_pressed.connect(_open_person.bind(true))
 	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
@@ -364,6 +365,7 @@ func _deal() -> void:
 	var net := _sticker(&"network", NETWORK, RaidSticker.WHITE if raided else RaidSticker.YELLOW, -2.0, network_requested.emit)
 	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
 	net.position = corner - net.size
+	_network_up(0.0)
 	var at := look.doors_at
 	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
@@ -377,6 +379,31 @@ func _deal() -> void:
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
 		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
 		_pieces_sign()
+
+
+## NETWORK goes up from its corner as far as it must to lie on no place that can be taken, in `seconds`: the picture moves when one is chosen.
+func _network_up(seconds: float) -> void:
+	var net := sign_of(&"network")
+	if net == null or gs.c.screen == BCampaignState.SCREEN_BRIEF:
+		return
+	var look := round.view.look
+	var to := clear_of(Rect2(look.network_at - net.size, net.size), round.view.coins_at_rest(), look.coin + look.network_air)
+	if seconds <= 0.0 or not Motion.animating():
+		net.position = to
+	else:
+		net.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(net, ^"position", to, seconds)
+
+
+## Where `box` lies on none of the circles of `radius` round `coins`: straight up from its place, as little as it takes.
+static func clear_of(box: Rect2, coins: Array[Vector2], radius: float) -> Vector2:
+	var hit := true
+	while hit:
+		hit = false
+		for c in coins:
+			if box.grow(radius - 0.5).has_point(c):
+				box.position.y = c.y - radius - box.size.y
+				hit = true
+	return box.position
 
 
 ## The sign beside MARKET: the hand holds what can be bought for this raid, or the people again.

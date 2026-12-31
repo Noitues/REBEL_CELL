@@ -22026,6 +22026,13 @@ Open questions for the designer:
 - The report's photo of the site ends where the runner's photo begins.
 - A tier that opens without a new place in reach is told at once (`CityNewsLookData.tier_alone`, `OpeningLookData.word_alone`) and its word hangs above the places that can be reached. The names of the places come once, after the camera's last move.
 - What a run brought in credits stands over the number, not beside it, where the answers MOVE IN and BACK hang.
+
+### The way into a run (orchestrator's order, 2026-12-31)
+- Who is sent goes along: the photo beside the place comes down with the camera and goes into the runner's card, which stands there in the street (`RunnerGoesDown`, `CityViewLookData.down_*`). It follows the width of the picture, so a press ends it with the camera.
+- The chosen place keeps its light on the way down until the streets have their own (`CityViewLookData.goal_out`): one sees where it goes.
+- NETWORK lies on no place that can be taken: it goes up from its corner until it is clear of every coin (`BCityPage.clear_of`).
+- The runner's card stays until the fight's page, which has the same card at the same place, is all there.
+- The testers' moves (`MovesB`) while a run's end is in the picture: only the way on that is seen there (`to_the_city`, or `continue` at the lost fight), never those of the rules' screen under it.
 - The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
 - rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
 - On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
