@@ -2,6 +2,14 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 13. The nearest is large, names go to the free side: work `74d625727`
+
+- **The nearest unit** is now the large one of its corner and has its white arrow; only a COMMANDER stays before it. So the scout in the HQ picture is still a small mark: it stands with the COMMANDER.
+- **Names** of the sites they are after go right, left or over the site when something lies under it, and stay under it otherwise. BOLT STATION is free now: `films/map8_names_1280_before_after.jpg`. It can change sides from one move to the next, as the crowd does.
+- **Left:** in the MUTINY picture the car wrecks at CHROME GARAGE still touch its name. They are not among the things a name makes way for.
+
+**Tests:** raid regression, tests 309 of 309, bad 0, 466 s, two of them new. Not run: full suite, schema smoke test, content validation. critics3 waits for your hub hash.
+
 ## 12. The map with 20 and more units, and a raid on our HQ: work `da5d96b4e`
 
 Two pictures at 1280, before on the left:
