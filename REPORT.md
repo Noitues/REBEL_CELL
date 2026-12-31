@@ -8,12 +8,13 @@ five faults put in on purpose were each caught. Only facts are tested, nothing w
 **Questions to the orchestrator** (I go on without them)
 1. **Who gives a level?** In the port levels come only from its own raid. If J2.12's raid replaces it, nobody levels up any more. My proposal: J2.12's rule, one level per won run, with the port's own offer.
 2. **May a talent be picked on the map?** The port takes it only in the raid and on its aftermath page; `/root` it takes on the map. My proposal: on the map and the briefing too.
+3. **Who mounts the port's HQ screen,** where `/root` is picked? It is a place of the city map, so in no slice of the plan. Panels would take it if you give it to them; I need from it where `/root` stands, and picked / closed.
 
 **Found**
 - The boss's five bars do have a meaning in the port: five abilities, each off while its tier 3 site is ours. City's README says otherwise; told them.
 - Tier 2 opens with the first win there, their HQ with the third tier 3 site.
 
-**Who owns what** (written to city, panels and fight; no answer yet): the talent wheel and `/root` are the port's pages, my part is the way there and back. City asks "stay or move in". Fight calls `CityAnswer` from `BStage`.
+**Who owns what** (panels agrees; city and fight have not answered yet): the talent wheel and `/root` are the port's pages, my part is the way there and back. City asks "stay or move in". Fight calls `CityAnswer` from `BStage`.
 
 **Waits for:** the joined tree. Then: no padlock while the question is open, the abilities' names and signs on the Core, chevrons on photos in the hand, the way to the port's pages, films.
 
