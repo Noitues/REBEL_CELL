@@ -11066,3 +11066,5 @@ Ruled by the orchestrator, 2026-12-31:
 - `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
 - A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
 - What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
+
+- Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
