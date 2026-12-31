@@ -19,6 +19,7 @@ func test_the_3d_picture_follows_the_graphics_rows_at_once() -> void:
 	panel.edges_option.item_selected.emit(1)
 	panel.picture_option.item_selected.emit(2)
 	assert_eq(view.msaa_3d, Viewport.MSAA_2X)
+	assert_eq(int(ProjectSettings.get_setting(PictureQuality.FORETOLD)), Viewport.MSAA_2X, "the engine builds the programs ahead for these edges")
 	assert_almost_eq(view.scaling_3d_scale, 0.7, 0.001)
 	assert_eq(view.size, Vector2i(200, 100), "what lies over it stays as sharp")
 	Settings.set_smooth_edges(&"8x")
