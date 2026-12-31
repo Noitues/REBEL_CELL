@@ -325,3 +325,31 @@ func test_step_is_there_while_a_combo_is_set_up() -> void:
 	assert_true(open_, "the camera stays down for the second one")
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.go.is_visible_in_tree() and view.go.modulate.a > 0.6, 5.0), "and STEP can be seen")
 	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")
+
+
+## The camera is down at the door then, but no event plays: NEXT is there to be pressed.
+func test_next_can_be_pressed_on_the_report() -> void:
+	var view := _open("burned")
+	var last := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
+	view.show_frame(last - 1, true)
+	view.show_frame(last)
+	_run_on(view, 20.0, func() -> bool: return view.report.paper != null)
+	view.report.complete_motion()
+	_run_on(view, view.look.go_back + 0.5)
+	assert_true(view.go.visible, "NEXT is there")
+	assert_eq(view.go.modulate.a, 1.0, "and seen")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and can be hit")
+
+
+func test_houses_give_way_to_the_units_as_they_are_drawn() -> void:
+	var view := _open("middle")
+	var shows := func() -> Array: return Array((view.stage._mats["building"] as ShaderMaterial).get_shader_parameter(&"shows")).filter(func(v: Vector4) -> bool: return v.z > 0.0)
+	view._process(0.1)
+	assert_eq(shows.call(), [], "from above every house stands")
+	view.show_frame(48, true)
+	view.show_frame(49)  # a STAMPEDE: they run far from where the board has them
+	var down := await BoundedWait.until(get_tree(), func() -> bool: return view.stage.near() > 0.9 and not (shows.call() as Array).is_empty(), 30.0)
+	assert_true(down, "down in the street the shader knows where they are")
+	var first: Vector4 = shows.call()[0]
+	assert_true(view.stage.figures.is_visible_in_tree())
+	assert_true(view.stage.room().grow(view.stage.px(view.look.body_high * view.stage.bulk)).has_point(view.stage.pixel(Vector2(first.x, first.y) / view.look.metre)), "and it is about those in the picture")

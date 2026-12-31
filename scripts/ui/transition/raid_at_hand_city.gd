@@ -67,7 +67,7 @@ func prepare(heat: float, won: int = CityViewModel.NOWHERE) -> void:
 	city.moves.finish()
 	_heat = heat
 	_won.assign([won] if won != CityViewModel.NOWHERE else [])
-	_line = _model.next_line(int(heat))
+	_line = _model.last_line() if hand.said else _model.next_line(int(heat))
 	_rest = city.stage.rest(CityQuiet.facts(_model))  # the whole city, before they are in the picture
 	_room = city.stage.rest(_model)
 	_near = CityQuiet.near(city.stage, city.stage.at(won), hand.LOOK.near_px, hand.LOOK.near_wide) if won != CityViewModel.NOWHERE else _rest
@@ -109,6 +109,8 @@ func let_go(model: CityViewModel) -> void:
 func _show(state: Dictionary) -> void:
 	if _quiet == null:
 		return
+	if hand.said:  # it is dark, its Heat is counted and all of it is in the picture
+		state.merge({"dark": 1.0, "heat": 1.0, "room": 1.0}, true)
 	var from := CityViewGround.between(_rest, _near, smoothstep(0.0, 1.0, state["near"]))
 	city.stage.stand(CityViewGround.between(from, _room, smoothstep(0.0, 1.0, state["room"])))
 	var dark: float = state["dark"]

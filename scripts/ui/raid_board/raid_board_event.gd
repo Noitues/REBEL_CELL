@@ -71,7 +71,7 @@ static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionar
 ## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL or BOX; name: the combo's, or the
 ## trap's kind; length: FIRST in a campaign, LATER, AGAIN in this raid; dives: whether the camera goes down for it; list: the cue list; trap: the
 ## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
-## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
+## A named combo goes before everything. A trap that catches nobody has the camera only the first time. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
 func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if off or before.is_empty() or _model == null:
 		return {}
