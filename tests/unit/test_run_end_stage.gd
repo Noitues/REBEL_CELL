@@ -70,6 +70,24 @@ func test_the_look_is_sound() -> void:
 	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.5, 0.001)
 
 
+## From the last pick to the report, and from the report into the flight: what a player waits for after every run (3.5 s at most each, with the pick's flight).
+func test_a_later_run_ends_sooner_with_the_same_beats() -> void:
+	var look := RunEndLookData.shipped()
+	var flight := (Motion.seconds(NotebookLook.shared().peel_motion) + Motion.delay_of(NotebookLook.shared().fly_motion) + Motion.seconds(NotebookLook.shared().fly_motion)) \
+			/ NotebookLook.shared().pick_pace
+	for edge: StringName in [&"taken", &"taken_room"]:
+		var row := look.row_again(edge)
+		assert_ne(row, edge)
+		assert_eq((look.times[String(row)] as Dictionary).keys(), (look.times[String(edge)] as Dictionary).keys(), "nothing is left out")
+		assert_lt(flight + look.length(row) + look.page_after_again + look.aside_again_s, 3.5)
+	assert_eq(look.row_again(&"down"), &"down", "a lost run keeps its time")
+	var stage := RunEndStage.new()
+	add_child_autofree(stage)
+	stage.again = true
+	stage.setup(RunEndStage.TAKEN, null, {"class_id": &"hacker", "id": &"HEX", "name": "HEX"}, {"from": 0, "to": 10, "max": 100, "marks": [] as Array[int]})
+	assert_eq(stage._end_at(), look.length(&"taken_again"))
+
+
 func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 	var campaign := CityLabCampaign.new()
 	var city: World = add_child_autofree(World.new())

@@ -223,6 +223,7 @@ func _open() -> void:
 	round.view.sleep()
 	if stands != null:
 		world.show_from(stands)
+	round.view.again = gs.streets_started > 1
 	round.view.answer(turn)
 	round.view.take_over(brings)
 	brings = null
