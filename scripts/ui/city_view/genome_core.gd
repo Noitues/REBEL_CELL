@@ -126,6 +126,25 @@ func set_glass(share: float, shine := 1.0, far := 1.0) -> void:
 		m.set_shader_parameter(&"helix", Vector3(deg_to_rad(START), deg_to_rad(TWIST), STRAND * _unit * _metre))
 
 
+## A pane of the crown's glass, `size` (metres) large, for whoever closes an opening of it while it is seen from near; `drop_pane` when it goes.
+func pane(size: Vector2) -> MeshInstance3D:
+	var out := MeshInstance3D.new()
+	out.name = "Pane"
+	var quad := QuadMesh.new()
+	quad.size = size * _metre
+	out.mesh = quad
+	var m := _mats[0].duplicate() as ShaderMaterial
+	m.set_shader_parameter(&"kind", 0)
+	out.material_override = m
+	_mats.append(m)
+	return out
+
+
+func drop_pane(node: MeshInstance3D) -> void:
+	_mats.erase(node.material_override)
+	node.queue_free()
+
+
 ## Metres of one plate unit of the model.
 func unit() -> float:
 	return _unit

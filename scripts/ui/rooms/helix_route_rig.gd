@@ -11,6 +11,7 @@ var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
 var on_street := false
 var _glow: HelixGlow = null
+var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
 var _seen: Array[String] = []
 var _bloom_now := INF  # metres above the ground
@@ -43,6 +44,7 @@ func _raise() -> void:
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
 	_hang_signs()
+	_close_crown()
 	for id: String in room_ids():
 		var r: Dictionary = data.rooms()[id]
 		if int(r["layer"]) == climb().rungs + 2:
@@ -78,6 +80,18 @@ func behind_bridge(p: Vector3) -> bool:
 		if on.y > 0.0 and on.y < tall and on.dot(along) > 0.0 and on.dot(along) < a.distance_to(b):
 			return true
 	return false
+
+
+## Glass behind the column of light, where the crown is open from front to back.
+func _close_crown() -> void:
+	for id in room_ids():
+		if climb().is_crown(id):
+			var r: Dictionary = data.rooms()[id]
+			var w: Transform3D = r["window"]
+			var metre := world.look.metre
+			_pane = world.core.pane((r["half"] as Vector2) * 2.0)
+			_pane.transform = Transform3D(w.basis, (w.origin - w.basis.z * float(HelixRouteData.helix()["pane"])) * metre)
+			world.add_place(_pane)
 
 
 ## Solace's name in light, on both strands wherever the look tells it (`sign.at`: the floor, metres over its windows).
@@ -128,6 +142,8 @@ func _exit_tree() -> void:
 		_glow.queue_free()
 	_signs.clear()
 	if is_instance_valid(world) and is_instance_valid(world.core):
+		if is_instance_valid(_pane):
+			world.core.drop_pane(_pane)
 		world.core.open_rooms([], PackedVector3Array(), [])
 		world.core.set_bloom(0.0, 1.0, 0.0)
 		world.core.set_glass(0.0)

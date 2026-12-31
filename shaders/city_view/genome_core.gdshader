@@ -129,6 +129,16 @@ vec3 behind(vec3 p, vec3 face, vec3 d, vec3 light, float on) {
 	return c * mix(0.03, 1.15, on);
 }
 
+// The column of light in the crown: a mint line down its middle, white round it, and its glass rungs across.
+vec3 light_column(vec3 p, vec3 d, vec3 light, float on) {
+	vec2 to = middle - p.xz, flat_d = normalize(d.xz + vec2(0.0001));
+	float off = abs(to.x * flat_d.y - to.y * flat_d.x);
+	float rung = abs(fract(p.y / 0.42) - 0.5);
+	vec3 c = off < 0.09 ? light * 1.5 : (off < 0.34 ? ICE * 1.6 : mix(ICE, light, 0.6) * 0.8);
+	c = mix(c, light * 0.32, (1.0 - smoothstep(0.10, 0.14, rung)) * step(0.09, off));
+	return c * mix(0.05, 1.0, on);
+}
+
 // The glass hall under the ring, from outside: a lit floor, lamps in its ceiling, the night through its far side, its bars, and the column of light in it.
 vec3 crown_hall(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
 	float low = storey.x + 27.0 * storey.y, top = foot + high;
@@ -151,7 +161,7 @@ vec3 crown_hall(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
 		float ring = abs(fract(near / 1.5) - 0.5);
 		c = light * 0.09 + ICE * 1.1 * step(ring, 0.07);
 	}
-	vec3 shaft = ICE * (off < 0.5 ? 2.4 : (off < 0.85 ? 1.1 : 0.0)) + light * (off < 0.85 ? 0.0 : (off < 1.5 ? 0.5 : (off < 2.4 ? 0.2 : (off < 3.6 ? 0.07 : 0.0))));
+	vec3 shaft = ICE * (off < 0.85 ? 0.5 : 0.0) + light * (off < 0.85 ? 0.4 : (off < 1.5 ? 0.5 : (off < 2.4 ? 0.2 : (off < 3.6 ? 0.07 : 0.0))));
 	c += shaft * step(abs(n.y), 0.6);
 	float along = abs(n.x) > abs(n.z) ? p.z : p.x;
 	float frame = max(line_at((fract(along / 2.2) - 0.5) * 2.2, 0.09), line_at((fract((p.y - low) / 1.6) - 0.5) * 1.6, 0.07));
@@ -198,6 +208,7 @@ vec3 wet_ground(vec3 p, vec3 d, float lit, vec3 light) {
 // The near look: `kind` as above, `n` its outward side, `d` the way the eye looks, `light` the power's colour, `on` how much of it is there; `red`: alarm.
 vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool bridge, bool crown, float red, float in_it, float fifth) {
 	float grazing = 1.0 - abs(dot(n, d));
+	if (kind == 1 && p.y > storey.x + 26.6 * storey.y && distance(p.xz, middle) < 1.6) return light_column(p, d, light, on);
 	if (kind == 1) return mix(vec3(0.03, 0.05, 0.05), mix(ICE, light, 0.35) * 1.45 * more, on);
 	if (bridge) return bridge_tube(p, n, d, light, on);
 	if (crown) return crown_hall(p, n, d, light, on);

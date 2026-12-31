@@ -73,6 +73,8 @@ var arrow_beside := 0.0
 var line_share := 1.0
 ## The TARGET's word by its circle: its size, its tilt (rad).
 var target_word := Vector2(TARGET_FONT, -0.12)
+## That word stands to the left of its circle.
+var target_left := false
 ## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
 var behind := Callable()
 var _arrow_on := false
@@ -746,7 +748,7 @@ func _lay_target() -> void:
 		var wk := maxf(kk, 0.5)
 		var tf := int(target_word.x)
 		var wsz := PencilSet.word_size(tword, tf) * wk
-		var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, usable.size))
+		var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, Vector2(minf(usable.size.x, c.x + rr) if target_left else usable.size.x, usable.size.y)))
 		var base: Vector2 = place["baseline"]
 		var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
 		_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
