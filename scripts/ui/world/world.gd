@@ -540,6 +540,8 @@ static func falls(wide: float, pair: Vector2) -> float:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
+	if _first != null:
+		_first.stop()
 	if _session == self:
 		_session = null
 	if is_instance_valid(_ink) and _ink.get_parent() == null:

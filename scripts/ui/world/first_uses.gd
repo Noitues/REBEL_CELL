@@ -93,6 +93,15 @@ func step() -> bool:
 	return false
 
 
+## The game quits: what was asked for is taken all the same, or it leaks. Asked in turns: a load may need the thread that waits for it.
+func stop() -> void:
+	for file in _files:
+		while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			OS.delay_msec(1)
+		ResourceLoader.load_threaded_get(file)
+	_files.clear()
+
+
 func _ask() -> void:
 	for folder in FOLDERS:
 		for file in ResourceLoader.list_directory(folder):

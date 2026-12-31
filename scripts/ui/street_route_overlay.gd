@@ -53,6 +53,8 @@ var branch: Array = []
 ## by form only: one stroke that lifts into a raised arc over the gap between the towers and lands.
 var kind_overrides: Dictionary = {}
 var across_keys: Dictionary = {}
+## False where these links run over a real bridge (`HelixRouteView`): they keep the way they have there.
+var arched := true
 ## The bridge arc's lift at its middle, as a share of the link's drawn length (px follow the link, so it scales with the view).
 const ACROSS_LIFT := 0.28
 ## The bridge stroke's density: one point per this many px of link length, never fewer than the minimum.
@@ -180,8 +182,8 @@ func node_at(p: Vector2) -> String:
 		if s.is_finite() and s.distance_to(p) <= r:
 			return id
 	for id: String in ids:
-		var c := rig.room_corners_px(id)
-		if c.size() == 4 and Geometry2D.is_point_in_polygon(p, _ordered(c)):
+		var c := rig.room_outline_px(id)
+		if c.size() >= 4 and Geometry2D.is_point_in_polygon(p, c):
 			return id
 	return ""
 
@@ -304,7 +306,7 @@ func _draw_frames(ids: Array, kk: float) -> void:
 	var cur := String(state["current"])
 	var options: Array = state["options"]
 	for id: String in ids:
-		var c := rig.room_corners_px(id)
+		var c := rig.room_outline_px(id)
 		if c.size() < 4:
 			continue
 		var col: Color
@@ -319,7 +321,7 @@ func _draw_frames(ids: Array, kk: float) -> void:
 			w = 2.0 * kk
 		else:
 			continue
-		var ring := _ordered(c)
+		var ring := c.duplicate()
 		ring.append(ring[0])
 		draw_polyline(ring, Color(RouteInk.KEYLINE, 0.6), w + 2.0 * kk, true)
 		draw_polyline(ring, col, w, true)
@@ -387,7 +389,7 @@ func _collect_links(kk: float, r: float) -> Array:
 				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": runs})
 			continue
 		var rs := PencilShapes.resample(pts, SAMPLE_PX)
-		if across_keys.has(row[1]):
+		if arched and across_keys.has(row[1]):
 			rs = _arched(rs)
 		if intro:
 			var wk := EntryBeats.write_k(StreetRouteRules.layer_of(data.run_graph, String(e["b"])), int(data.run_graph["layers"]), reveal_total, reveal_s) 					if reveal_s >= 0.0 else 0.0
@@ -728,8 +730,9 @@ func _lay_target() -> void:
 	_clip.visible = not intro or (mark_s >= 0.0 and EntryBeats.target_on(mark_s))
 	_pencil.begin()
 	var tword := CityMapOverlay.tr_word(WORD_TARGET)
-	if _share > 0.0 and _stick_px.has(tid):
-		var c: Vector2 = _stick_px[tid] - origin
+	var at := sticker_pos(tid)  # not `_stick_px`: that is the picture before this one
+	if _share > 0.0 and at.is_finite():
+		var c := at - origin
 		var rr := sticker_radius() * TARGET_SHARE
 		_pencil.circle("target_loop", c, Vector2(rr, rr * TARGET_SQUASH), GreasePencilMark.Ink.THREAT, LOOP_SEED, PencilSet.AUTO, true)
 		var wk := maxf(kk, 0.5)

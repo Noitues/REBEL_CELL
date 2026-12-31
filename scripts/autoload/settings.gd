@@ -197,6 +197,8 @@ func set_heat_glitch(value: bool) -> void:
 
 ## Whether the last input came from a pad: hints then name pad buttons (H20).
 var pad_active: bool = false
+## Whether the last press came from the mouse: whatever gets the focus then does not show it (UiFocus).
+var by_mouse: bool = false
 ## The device id of the last pad that sent input (-1 before any): auto glyphs follow it.
 var _pad_device: int = -1
 ## Stick motion below this doesn't count as switching to the pad.
@@ -232,6 +234,7 @@ func observe_device(event: InputEvent) -> void:
 			device = event.device
 	elif event is InputEventKey or event is InputEventMouseButton:
 		pad = false
+		by_mouse = event is InputEventMouseButton
 	if device != _pad_device:
 		_pad_device = device
 		if pad == pad_active and pad and pad_glyph_set == &"auto":

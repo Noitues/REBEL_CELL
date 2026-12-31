@@ -55,7 +55,7 @@ func _draw() -> void:
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)
 	draw_string(Palette.hand(), Vector2(0, size.y - 8.0), person["sign"], HORIZONTAL_ALIGNMENT_CENTER, size.x, look.text_name, Palette.INK)
-	if posted:  # a padlock: here until the raid is over
+	if posted and not person.get("asked", false):  # a padlock: here until the raid is over
 		var c := Vector2(size.x - 6.0, 6.0)
 		draw_circle(c, 21.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		draw_arc(c + Vector2(0, -4), 7.5, PI, TAU, 12, Palette.STICKER_SAFE, 4.5, true)

@@ -8,7 +8,7 @@ extends Control
 signal pointed_at(i: int)
 ## The player keeps play `i`.
 signal chosen(i: int)
-## All stickers lie there: KEEP NONE may come.
+## All stickers lie there: KEEP NOTHING may come.
 signal dealt
 ## What was kept stands there, or nothing was: it goes on.
 signal over
@@ -18,13 +18,17 @@ const LOOK: RaidEndLookData = preload("res://content/config/raid_end_look.tres")
 const BARRIERS := ["BLOCK", "GATE", "BRIDGE"]
 ## How wide a sticker is, in its radius.
 const WIDE := 2.4
-const RING_GROWS := 1.7
+const RING_GROWS := 0.85
+## What a press on a sticker does, over the name of what it leaves.
+const DO := "KEEP"
 const DUST_LUMPS := 11
 ## From what size a sticker comes down, and how large it is while it is pointed at.
 const LAND_FROM := 1.7
 const POINTED := 1.12
 
 var plays: Array = []
+## What the works are called: kind -> name.
+var names: Dictionary = {}
 ## Play -> true when it has gone.
 var gone: Dictionary = {}
 var pointed := -1
@@ -106,7 +110,7 @@ func seat(i: int) -> Vector2:
 ## The play whose sticker is at pixel `p` (-1 = none).
 func at(p: Vector2) -> int:
 	for i in plays.size():
-		if not gone.has(i) and seat(i).distance_to(p) < LOOK.keep_px * WIDE * 0.6:
+		if not gone.has(i) and Rect2(seat(i), Vector2.ZERO).grow(LOOK.keep_px * WIDE * 0.6).grow_side(SIDE_BOTTOM, LOOK.keep_word_px * 2.0).has_point(p):
 			return i
 	return -1
 
@@ -221,7 +225,7 @@ func _pencil() -> void:
 		for i in (q["all"] as Array).size():
 			var id := int(q["all"][i][0])
 			var on: Vector2 = _where.call(q["kind"], id)
-			var r := LOOK.keep_ring * (RING_GROWS if on.distance_to(seat(pointed)) < LOOK.keep_px else 1.0)
+			var r := LOOK.keep_px * WIDE * RING_GROWS if on.distance_to(seat(pointed)) < LOOK.keep_px else LOOK.keep_ring
 			_wax.circle("keep_%d_%d" % [pointed, id], on, Vector2(r, r * 0.92), GreasePencilMark.Ink.PLAN, id + 1)
 	_wax.end()
 
@@ -274,10 +278,23 @@ func _draw_face(c: Control, i: int) -> void:
 	var r := LOOK.keep_px
 	if piece == "" or not bool(c.get_meta(&"front", true)):
 		RaidBoardGlyphs.work(c, plays[i]["kind"], Vector2.ZERO, r, _look.border)
+		_draw_words(c, i)
 	elif piece in BARRIERS:
 		RaidBoardGlyphs.barrier(c, Vector2.ZERO, Vector2.DOWN, r * WIDE, _look.border)
 	else:
 		RaidBoardGlyphs.trap_sticker(c, piece, Vector2.ZERO, r, _look.piece_color(piece))
+
+
+## Under it: that it is kept, and what it is.
+func _draw_words(c: Control, i: int) -> void:
+	var font := Palette.display()
+	var px := LOOK.keep_word_px
+	var y := LOOK.keep_px + LOOK.keep_word_air + px
+	for word: String in [DO, String(names.get(plays[i]["kind"], ""))]:
+		var at := Vector2(-font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, y)
+		c.draw_string_outline(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 8, Palette.VINYL_EXTRUDE)
+		c.draw_string(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _look.border if word == DO else Palette.TEXT_HI)
+		y += px
 
 
 ## A ring of dust that runs outward from `on`, `t` (0 to 1) of its way: flat lumps with an ink line, as all dust of the raid.
