@@ -1,5 +1,25 @@
 # World: reports (newest first)
 
+## 716231bd6 - FINISHED, take this instead of 24e018ed4: my two faults of the dive, and one command for the user's card (2026-12-31)
+
+Your message of 12:17. The hub's 64addcd7c is merged in. `shaders/city_view/*` was not touched after 24e018ed4; city knows that hash and how the quarters' map works, and needs to change nothing for this.
+
+1. **The strip at 4.4 s is gone.** The light climbed 0.3 m for each metre it ran along the street, so at first it lit a low band of all houses. Now it is 12 m: house after house lights up whole.
+2. **The dark houses at 3.0 to 3.5 s.** They were the quiet ground I had made round every place for its pin. It wakes now as the eye comes near, and near houses carry their quarter's two colours. Still a little darker than what is round them at 3.0 s; at 3.4 s no more, to my eye.
+3. **FirstRun** was already in 24e018ed4.
+4. **One page, one command: `docs/handoff/raid_reintegration/CARD_MINUTE.md`.** City, street, fight and raid board, 60 s each, played by itself, into `card_minute.txt`. For the user:
+
+       python tools/run_windowed.py --allow-main-checkout --timeout 900 --log card_minute.log -- --resolution 1920x1080 res://tools/transition_lab/card_minute.tscn
+
+   I ran it here with 10 s each and no card, never on Windows or a real card. City 387 ms, street 471, fight 250, **raid board 962**. So look at the raid row first.
+   The flights between the four are not in it; `world_cost.tscn -- --card` stays for those.
+
+**Pictures:** `films/world_dive_sheet.jpg` (four seconds of the dive in the real game), `films/world_district_round.mp4` (made new).
+
+**Cost of 1 and 2:** not clear from one noisy run. The whole machine was about 20 % slower in it (the city, unchanged, 421 against 352). Against the city the street is as before (1.61 to 1.65).
+
+**Tests:** quick check green (41 tests), eleven scripts round World, stage, shaders and lint pass, the real round runs through without an error. Full suite and `whole_loop` were not run on this hash.
+
 ## 24e018ed4 - FINISHED, take this instead of dab3c2abf: with rooms' 1607165f8, and FirstRun (2026-12-31)
 
 Your two messages of 10:56 and 11:07 reached me after dab3c2abf. Everything under dab3c2abf below holds here too.
