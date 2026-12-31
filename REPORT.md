@@ -1,5 +1,17 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: batch 30 merged, for batch 31: `claude/helper-panels` at fed178f50
+**This is the hash for batch 31.** It holds the carvings, the seven points of the critic (report below) and batch 30 (3aed80c93). The clean-up script was not run.
+**Conflicts:** save and session: the hub's side. `b_offer_view`: the hub's words for a card of the four-wedge deck, ours for a card of the old one. `piece_of` was in twice, kept once. CURRENT and the two tests: ours.
+**Black disc on the closed cover: gone**, the marble goes through under DOCTRINE. So the open question in the report below is answered. `films/pairs/table_closed_after.jpg`, from the running game.
+**runend's three remarks on ROSTER** were about my table, all three done:
+- One BACK: the table's. It leaves somebody's pages first, then puts the book away. A test holds it.
+- CREW and POSTS stand beside the spine now, clear of the signs of PAUSE, HQ and CREW. The same for the stickers in WAR CHEST.
+- POSTS shows our people as photos with where they are, and names the sites (IRON YARD 1, IRON YARD 2) instead of A1, A2. With no site yet: "Nowhere else yet: take a site". `films/pairs/roster_posts_after.jpg`, a test scene; no before picture. The five dashed boxes runend saw I could not find on POSTS; the crew's page has such places for tickets.
+
+**Checked at fed178f50:** precommit check against 3aed80c93: 255 tests, 0 failing, 1 pending (the log does not name it, I did not find out which). Singly, 0 failing: test_old_raid_out, test_tools2_move_coverage, test_b_campaign_save, test_old_raid_save, test_shop_goods, test_save_safety. Panels chapter of the real game: 5 pictures, no script error. Not run: other chapters, full suite.
+**Weak spot:** the right page of POSTS is still a list with much free paper while few sites are ours.
+
 ## 2026-12-31, finished: a few words where something is closed or unknown, `claude/helper-panels` at 8698e8d31
 All seven points of your message of 19:30. The carvings are the hash below, 82c5835ee; this one holds both.
 **Pairs**, `films/pairs/<name>_before.jpg` / `_after.jpg`, 1920x1080, same campaign, same state. They take the place of the last pairs of the same name. DOCTRINE and PAUSE: out of the running game, their before pictures from 5711c1733. The others: the real pages in a test scene, before at 82c5835ee.
