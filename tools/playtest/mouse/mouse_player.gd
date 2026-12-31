@@ -20,6 +20,8 @@ const WHOLE := 0.7  # of the screen: what covers that much is a page, not a sign
 const KEPT := 10
 ## Presses before it goes home to the title once, and comes back with BREACH.
 const LEAVES := 70
+## Presses in a store before it thinks of leaving: LEAVE hangs there all the time.
+const LINGERS := 30
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -61,6 +63,7 @@ var _in_page := 0  # presses in the open notebook: it gets enough of reading
 ## How often it came back to the campaign from the title.
 var back := 0
 var _home := 0
+var _came := 0  # the press that brought it to this screen
 var _left := ""  # the campaign as it was left for the title
 var _fought := false  # it was left in the middle of a raid
 var _raid := 0
@@ -153,6 +156,7 @@ func play() -> void:
 				_home = step
 			if at.get_slice("+", 0) != _place.get_slice("+", 0):
 				_went_on()
+				_came = step
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
@@ -272,6 +276,8 @@ func _likes(f: Dictionary) -> float:
 		w = 0.12 * (1.0 + _since)
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
+	elif not brisk and String(f["key"]).contains("Move_leave") and _place.begins_with("safe") and step - _came < LINGERS:
+		w = 0.1
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
 		w = 4.0 if _since < STUCK_AFTER / 2 else 8.0
 	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
