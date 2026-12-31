@@ -2,6 +2,15 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 28. The colour is back, for batch 30 if it is still open: work `786a655b7`
+
+- **About half of the old roof colour** is back wherever no street is in play: the blues, the pools of magenta and amber on the roofs, a few tubes at their edges. Along the streets in play it stays quiet. Picture: `films/map_hues_1.jpg`, the same planning moment as pair 1. Two look numbers: `map_hues` (1.0) for the raid's own quarters, `map_round` (0.7) for the city beside them. I tried three strengths and took the strongest.
+- **The bug firstnight found** (`raid_board_wall_marks.gd`, "triangulation failed"): it comes when a leaf of a rising bridge is seen exactly from its edge, on slanted streets, for example at 33 degrees when it is 86 percent up. Such a leaf is left out for that moment now. Six engine errors in my check before, none after; with a test.
+- **Tests:** world, raid board in use, walls, parts and the lint: all pass. Not the whole raid regression again.
+- **Seen, not mine:** when the game is closed in the middle of a raid, `raid_board_backfire.gd:46` writes "previously freed object" into the log.
+
+**Next, in your order:** 1 with the hearts in the bar at the top, then 4, 3, 2, on hub `1a3cbdab0`, and one still with an empty card.
+
 ## 27. The pairs for the blind judges, and the plan for points 1 to 4: work `c730dd3a9`
 
 **Batch 30 has `94b0908a0`; if it is still open, take `c730dd3a9`,** otherwise it comes with my next one. It has two small changes more: `MAP_LEFT` is gone into `map_round` (now 0.1), and STEP is pink in the last turn again. After the first 45 tests passed, after the second 39 and then the scripts it touches again; the 493 were run on the merge itself (`94b0908a0`).
