@@ -1,5 +1,17 @@
 # World: reports (newest first)
 
+## 267494eda - FINISHED, for 32: the city behind our street steps back in the overview (2026-12-31)
+
+One commit on f17f58d43 (batch 30, city d2247e70a, start picture). Picture: `films/overview_steps_back.jpg`, above before, below after, together with rooms' 35d4afe1f.
+
+- `World.step_back(share)` dims all of the city but the prepared street. Measured in the picture: the houses behind at 0.72 of their brightness with their windows
+  lit, our street 1.0, the view at the choice unchanged. A third less LIGHT looked like a sixth, so the number is 0.58 of the light (`steps_back` in WorldLookData).
+- **It does nothing until rooms adds one line** in their `world_route_rig.gd` (under `sky.show_at(over)`: `world.step_back(over)`); I have told them. If both are on
+  your table at once, put it in while joining.
+- The street only. The climb's overview at THE GENOME CORE is untouched.
+- `sky_cars.gdshader`: that rooms uses it for its lanes stands in DECISIONS now.
+- `check pre`: 69 tests, 0 failing. Not run: the full suite, a real card.
+
 ## f17f58d43 - FINISHED: batch 30 and the finished city in my branch, start picture (2026-12-31)
 
 Merged plainly: hub 3aed80c93, then city d2247e70a. Two conflicts, both only text: CARD_MINUTE.md (your one-line start, my five rows) and test_raid_board_view.gd
