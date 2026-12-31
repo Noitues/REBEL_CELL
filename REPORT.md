@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: our signs carved into the table, `claude/helper-panels` at 82c5835ee
+**Pair:** `films/pairs/carvings_before.jpg` / `_after.jpg`, 1920x1080, same campaign, the real table in a test scene. **Close:** `carvings_close.jpg`, anchor and heart, a piece of the after picture enlarged four times, so it is softer than the game.
+- **Wood is final.** Steel and the black boards are gone, code, values and one shader. The designer's words are in DECISIONS, CURRENT and HQ_TABLE say the same.
+- **Seven signs:** home arrow, prompt, mast, broken heart, roadblock, lightning, anchor. 4 to 9 straight cuts each, a test counts them. Mast and roadblock lie half under a book. The lightning is fresh, the prompt half, the others are old.
+- **The bomb is not there:** in straight strokes it looked like a molecule.
+- **A tally**, lower left: one stroke for each raid held off (`doc_held`), the newest pale, at most 15. None at the start of a campaign; the picture shows 7. This is our idea, the designer has not ruled on it.
+- **To redraw one:** `carved_shapes` in `hq_table_look.tres`, two points for each cut; places in `carved`. Drawn once with the table, again only after another raid is held off. No hover, no peel.
+- **A slip of mine, mended:** `test_stfx2_every_sticker` failed since the wooden table came in, also at 5711c1733, which I had reported as finished: its list still named `hq_desk`, but `hq_surface` draws the table now. I changed that name, nothing else. If you join an older hash of mine, it fails there.
+- **Checked:** the precommit check at the commit before had this one failure; after it was mended I ran `test_stfx2_every_sticker` and `test_hq_table`, 0 failing. No chapter of the whole game after this change, no full suite.
+**Pictures taken away for size:** `films/table/` (wood, steel, black), decided; they are in the branch's history.
+
 ## 2026-12-31, finished: WAR CHEST, ARCHIVE, the last small remarks, `claude/helper-panels` at 5711c1733
 **First, the merge:** 668d65554 is older than raidend's WAR CHEST (it still has three leaves). I merged a9180cccb, which their own report calls finished, and fight's 3bb48578f. That brings batch 29 and `upgrades_won = true` with it. Conflicts, please look when you join: `b_campaign_save` and `b_campaign_session` (`restart`) keep both keys, fight's `shopGoods` and raidend's `raidUpgrades`; `b_offer_view` is fight's, with raidend's `BCardText.of` in it; `ImplantChipDress` is fight's, mine is gone.
 
@@ -19,7 +30,7 @@
 **Weak spots:** what an upgrade does is only seen under the mouse; WORKSHOP before the first upgrade is four empty places.
 **Pictures taken away for size:** the older pairs of the table and ROSTER, `top_edge.jpg`, `switch_on/`; they are in the branch's history.
 
-**Everything of your list is done.** Open: wood or steel for the table (asked, no answer; wood is set).
+**Everything of your list is done.** (Wood or steel: decided since, see above.)
 
 ## 2026-12-31, finished: somebody new after a run, two small things in ROSTER, `claude/helper-panels` at a44eae3f4
 **Pair:** `films/pairs/new_hire_before.jpg` / `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on in my throwaway copy).
