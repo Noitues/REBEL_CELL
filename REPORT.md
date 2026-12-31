@@ -4,6 +4,8 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 
 ## 2026-12-31: What the board says before a click (RAID_RULES 12.2)
 
+**Green hash for batch 25: `ddc310e0c`**, with the hub as it was at `bbf5a785b` (batch 24, so `6e97064a9` too) merged. The commit after it is only this report. Pre-commit against the hub: 96 tests, one failing (my new number sort was not on the list of allowed ones); listed since, that test passes. Only the test list conflicted.
+
 All in the core, nothing on the board yet; **cityraid** can call these on `raid.state`, they change nothing:
 
 | Before | Call | Answer |
