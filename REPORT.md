@@ -10,9 +10,9 @@ Films: foam.mp4, foam_wipeout.mp4, foam_boomerang.mp4, crush_first.mp4, flashove
 - FLASH LIMIT for FLASHOVER, same script: worst window with more than three flashes 14.4 % light (was 8.0: the foam is paler), 9.4 % red (limit 25 %).
 - Touched outside my files: raid_board_marks.gd (`_tall`), raid_board_stage.gd (`stand_in` has a second argument), raid_board_figures.gd (TALL, SEEN_FOR, UNDER_FOR), raid_board_boxes.gd, raid_board_look_data.gd (foam_knee, foam_hollow), DECISIONS.md.
 - Tests: raid hold, blast, above, parts, event, end, clock, walls, board_view: 178, 0 failing. Before them board_acts, suite_integrity, gl_light pass; visual_lint has the same two failures from the hub's gl_light.gd:126. No full suite.
-- NEXT: the sites, FREIGHT first.
+- NEXT: the hybrid fire you ordered at 01:58 (read only after this round), three stills first; then the sites.
 
-## THE FIRE CAN BE TAKEN, and FLASHOVER's last round is done: b1c57cfc
+## DO NOT TAKE THIS FIRE, a hybrid follows (your word of 01:58). FLASHOVER's last round is done: b1c57cfc
 Hub f964f916 is merged in. Films: flashover_whole.mp4, flashover_street.mp4, stills flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s); the same fire in carfire.mp4 and backfire.mp4.
 - 1 FOAM: white edge at the front (one frame where all goes up at once, two where it runs), then saturated orange, then a crust of dark red and black facet by facet. Three bands and ink stay. No beige: foam the fire only shines on turns orange facet by facet. Its skin on the street is black.
 - 2 FLAMES: one card is now one body of fire: curved tongues that flow together, small yellow heart, deep orange, red tips, dark foot. Up close: one great flame to a mass, two middling, a few small (`FLAME_GREAT` 60, `_MIDDLE` 32, `_SMALL` 12 m in hold.tres). The greater, the smaller its heart. The shader is raid_flame.gdshader, so CAR FIRE, BACKFIRE, burning units, the map and a burnt house all have it. The burnt house I did not film.
