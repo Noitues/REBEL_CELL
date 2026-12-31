@@ -1,3 +1,56 @@
+# The first hour again: Ursa, on batch 30
+
+**Tip: `0718d2ca7`**: `64ed33210` (your four points, for batch 32) and three things of mine mended after this hour. For batch 31 `1f6fe702f` stays as you have it.
+
+Played from the title to the doctrine after the first raid, with the mouse only, on my tip `64ed33210` (batch 30 is in it). Most fights were won with a lab key and Heat was raised once by hand (8 to 25), so **this says nothing about how hard the game is**. I played the first raid by hand, with a roadblock and two JAMs, and it was lost.
+
+- `films/start/second_hour.mp4`: the whole hour, four times as fast (3 min 17 s)
+- `films/start/second_hour.jpg`: fourteen moments of it
+- `films/start/second_hour/`: pairs of what I mended: `needle`, `defend` (1920x1080), `for_this_raid` (1280x720, the size of that lab)
+
+## What works now
+Health, credits and sums agree on every page. New campaign, TAKE ONE, GO IN, the price tags in the shop, MOVE IN with RUNS START HERE. On the raid board the red route goes round a roadblock at once: that needs no words.
+
+## Mended by me
+| Where | Before | Now |
+|---|---|---|
+| Guided fight, "Under a needle, a wedge acts twice" | The line went to the top needle; the next line, "Play AMP on it", meant the wedge under another one | To the needle over that wedge |
+| Guided fight, lines about our wedges | They ran across the wheel and over TAKE | The note stands right of the wheel, the line goes to the nearest wedge that is meant |
+| City, FOR THIS RAID | How many can be bought, and "not enough", lay under the signs HQ, MARKET, CREW: not readable | Right of the cards: ROADBLOCKS 0 OF 3, TRAPS 0 OF 2, NOT ENOUGH CREDITS |
+
+FOR THIS RAID is in `scripts/ui/b/raid_pieces.gd`, on the city's page, not on the raid board; I tell city.
+
+## What is left, the heaviest first
+| # | Where | What a newcomer does not know | Proposal | Whose |
+|---|---|---|---|---|
+| 1 | After a fight | TAKE ONE shows three cards and never what they do, neither pointed at nor chosen. It is asked after every fight | The words of the card pointed at, in the empty lower half of the left page, as on the shop's paper | fight |
+| 2 | Before the first raid | A raid upgrade has to be chosen before any raid was seen, in words like SPILL, STAMPEDE, GRIDLOCK, commander | The first choice comes after the first raid | end |
+| 3 | Raid | What the bar with 55 is. It falls, the site is lost at 42, and the report says EVIDENCE FOUND 42. Both are right: it is the evidence not yet burnt. Pointing at it says nothing | The word EVIDENCE at the bar; pointed at: "It burns every step. What is left when they get in, they find." | raid |
+| 4 | STOLEN GOODS | TAKE ONE, but the implant costs $28 and this run had brought $16: no choice | One of the goods for nothing, or a price a first run can pay | rooms |
+| 5 | Stash | TAKE IT is grey with a lock until the only thing in the box is pressed, and that press shows nothing | With one thing in the box it can be taken at once | rooms |
+| 6 | Raid, before START | Nothing says that crew and cards can be placed now | One line at START the first time | raid |
+| 7 | First street | Health is 5 in the guided fight and 15 after it, without a word | The guided fight begins with 15, or its last line says so | me, if you want it |
+| 8 | After a raid | KEEP RUBBLE or KEEP NOTHING: rubble is good for what? | The raid's own note when pointed at | end |
+| 9 | City | RELAY as what a place gives; pointing at it says nothing | One line, as for MOVE IN | city |
+| 10 | FOR THIS RAID | A price that is too high is struck through so that it cannot be read | Red instead of struck | city |
+| 11 | Street | ELITE does not say what it brings more | One line at GO IN | rooms |
+| 12 | Street, fight | GO IN, SHOP and the arrow legend lie partly under PAUSE, HQ, CREW; the top needle's x2 is behind the frame. The legend goes with fight's branch | Keep the top right corner free | rooms, fight |
+| 13 | Street, city | The arrow TARGET lies over neon signs, Fog Harbor's arrow over its name | Beside them | rooms, city |
+| 14 | Shop | The box on the counter gets a ring when pressed and nothing else happens; "SURGE X: +1 per energy": +1 what? | No ring; "+1 damage per energy", if that is the rule | rooms |
+| 15 | City | The place that was just won is red, the colour of danger | Your colour rule for 31 covers it | city |
+| 16 | First operative | HQ and CREW stand there before anybody was chosen, and go after the first press. Seen in two stills, cause not looked for | Not there before the choice | panels |
+| 17 | Words | SLAP STACK, NODE 1 ROUTER, SERVER RACK > BANK, "Elite pool: a power sticker can appear", TO THE POSTS | Plain ones, or none | each their own |
+
+1 to 3 are what I would do first: each comes in every first campaign, and each asks for a choice or shows a loss that cannot be understood.
+
+## Checks on `0718d2ca7`
+Parse exit 0; tests of what I touched: 77, 0 failing. The long selection against batch 30: 472 tests, 0 failing, 1 pending; parse, smoke, content exit 0; lints 18, 0 failing.
+`docs/CURRENT.md`: no further row than those named below.
+
+**The enemy's name below FIGHT** (my question 1) is decided, (a), and rooms builds it. No question is open from me; the table's proposals wait for you.
+
+---
+
 # After the blind critic: one pencil mark, one target (for batch 32)
 
 **Tip: `64ed33210`.** For batch 31 `1f6fe702f` stays: its long selection is through, 450 tests, 0 failing, 1 pending; lints 18, 0 failing.
@@ -14,7 +67,7 @@ Two things I decided:
 - "Take every wedge." ran across the count in the hub. By the same rule it now points at a wedge of theirs.
 
 Pictures: the `after` files below are new, `before` is as it was; `films/start/guided/5_after.png` is the new card once the lines are read.
-Tests of what I touched: 83, 0 failing; parse exit 0. The long selection has not run on this tip.
+Tests of what I touched: 83, 0 failing; parse exit 0. 
 
 # NEW CAMPAIGN is built; the guided fight; the small rest
 
@@ -50,9 +103,6 @@ Built as the plan had it, with your changes:
 # The rest
 The wares needed no TAKE any more, batch 30 has the price tag as the button; one sum in shop and event; a save that is refused says why on its slot's paper. **That one was broken in between**: a press on CONTINUE with a bad save would have left an empty title; an old test caught it, and it is mended before you got it. The order over the city is black where the board's is (your 32).
 
-# Question
-**1. The enemy's sign on the door (12).** The enemies have no picture of their own, and of the five plain ones four carry the same signature, VIRUS, so a sign made from it would say the same on nearly every door. Two ways: (a) FIGHT stays, the enemy's name stands small below it (INTAKE DAEMON, PURGE WARD ...), the same name the fight has as its title; (b) five signs are drawn. Default: (a), and rooms builds it, as they are in that file now. Nothing is built.
-
 # NETWORK (from the round before, for world): what still needed the old map
 Nothing a player needs. What it sends in this campaign, and where that is now:
 
@@ -83,7 +133,7 @@ This is what a player needs. Which scripts still name the old map is world's own
 | 9 | Fights | What a card does: only by right click, which nobody tells | **mended**: a drawn mouse with its right button lit, at the first new card |
 | 10 | Fights | A RANGE that reaches nothing takes its energy and changes nothing | **mended**: such a wedge is dark |
 | 11 | After a win | SEND IT stayed lit under VICTORY | **mended** |
-| 12 | Street | Three times FIGHT, no reason for one of them | **question 1** |
+| 12 | Street | Three times FIGHT, no reason for one of them | decided: the enemy's name below it, rooms builds it |
 | 13 | Street | One press only chose the room | **mended now**: GO IN. My first report said so too early: under the mouse the sign was gone altogether, FIGHT and GO IN. Seen in the new film |
 | 14 | After a fight | Nothing said "one of these"; the only button was SKIP | **mended**: TAKE ONE |
 | 15 | After a fight | The log lost -4 while the heart lost 2, and stole +0 while the bar rose by 6 | credits **mended**; the health was mended in batch 28 |
@@ -106,7 +156,7 @@ This is what a player needs. Which scripts still name the old map is world's own
 | 32 | Raid | The order in the city shows the third group, on the raid's board the same line is blacked out | **mended**: black in the city too |
 | 33 | After a fight | REROLL's price lies on its last letter | with fight |
 
-19, 25 stay as you decided; 28 is walls'. **Next: the hour again with Tallow or Ursa on batch 30**; that is what I do now.
+19, 25 stay as you decided; 28 is walls'. The second hour is at the top of this page.
 
 ## Checks
 Before the merge with batch 30: parse, smoke, content exit 0; selected tests 838, 0 failing, 1 pending (no 3D city in tests); lints 18, 0 failing.
