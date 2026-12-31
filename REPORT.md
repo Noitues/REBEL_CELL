@@ -1,37 +1,63 @@
-# The first run's guided fight has a place; the first night and practice are in the joined game
+# The first hour, played by somebody who knows nothing; the wall of our house
 
-Branch `claude/helper-firstnight` at d4a6c74e7. It holds doors 96e4d0f27 and the hub's batch 26 (814cab38e).
+Branch `claude/helper-firstnight`, on the hub's batch 28 (446b3f84e).
 
-- `films/start/first_start.mp4` (77 s): **from the title through the guided fight, won, to the first fight of the run's own**
-- `films/start/first_fight_house.mp4`: only the way in, and from VICTORY on
-- `films/start/first_fight_skipped.mp4`: left by SKIP GUIDE
-- `films/start/house.jpg`: the way in, the fight, the ring it was won with, the street after it
-- `later_start.mp4`, `practice.mp4`, `practice_left.mp4`, `four.jpg`: from the round before, older than batch 26 and with the old small tag
+- `films/start/first_hour.mp4` (5.5 min, twice as fast): title, guided fight, first run to its target, city, HQ, first raid, city again. The last 18 s are a second take: what the cards for a raid say.
+- `films/start/quit_wall_old_new.mp4`: QUIT, above as it was, below as it is
+- `films/start/first_hour.jpg`: six stills
 
-## The guided fight (was: black, with a hard cut)
-- It has a house of its own, the first of the street, before the run's own rooms. In by the window, the ring on the door, out into the same street; the pencil's ways to the first three rooms begin at that house. No cut.
-- Why the street and not our own room: every flight was there already, and the fight comes after JACK IN.
-- Won, the ring breaks and the store behind it stands open, as after every fight; nothing is given, because this fight pays nothing. Skipped or lost, the door stays shut. The house counts as walked in every case.
-- Rules, seeds and saves are untouched: the house exists in the picture only (`RunOnStreet.DOOR`).
+**What is not a player's:** one fight of the run was played by the greedy player with the mouse, six were ended by `dev:win`, and the Heat was raised from 3 to 25 by a dev move (it would be about seven more runs).
+The film says so where it happens. A few rooms were entered with 1 and Enter, as the keys offer it; the others with the mouse. Not seen: an event, an elite, a death in a run, a won raid.
 
-## Found on the way, mended for every fight in the street
-The ring that broke after a win was the one from before the last turn, with its TAKE marks. In the guided fight the whole page also turned white for about 0.3 s. Both had one cause (`BStage._ring_now`). After it, one guided and one ordinary won fight were filmed: clean. A lost one was not filmed.
+## Decisions for the designer (not mended)
+1. **The MAINFRAME sells for a deck the street does not use.** Its stickers and UPGRADE go to the old Takeover deck, which only the boss fight reads. CALIBRATE for $8 is never seen again in the run. Default: sell four-wedge stickers.
+2. **A trap in a raid springs only when it is pressed.** A JAM for $20 lay on their way, they drove over it, nothing happened. A ring glows round it, but nothing says "press". Default: PRESS in marker beside the ring, the first time in the first raid. (Raid board: others are at work there.)
+3. **NETWORK opens the old map** (E3.T3, READY . GOES): another game. Default: hide it until its last uses are on the city.
 
-## The two small ones
-- END THERE's ring no longer covers the S of SOLACE HQ.
-- PRACTICE is larger (0.85 instead of 0.5) and beside the enemy's name, off the wheel. It is seen at the start of `practice_left` only in my own check film, not in the films here.
+## Every moment, in order
+| # | Where | What a newcomer does not know | Now |
+|---|---|---|---|
+| 1 | New campaign | SEED 2 on the paper means nothing | proposal: away from the first campaign |
+| 2 | First operative | What to press is clear; why this one is not (VIRUS TICK, MARKED, DEMO, MASTER before any fight) | proposal: one picture each of what they do on the wheel |
+| 3 | First operative | A press on the photo did nothing, only on PICK | **mended**: the whole sheet |
+| 4 | First operative | Ozzy's face there is not the face on the city's photo | proposal: one portrait |
+| 5 | City | The arrow of PUT SOMEONE ON A PLACE went home, not to the place | **mended** |
+| 6 | Guided fight | "This is what will happen" pointed at a legend without words | **mended**: at the struck number. `>>` does not look like something to press: proposal, a NEXT sticker |
+| 7 | Guided fight | "Play AMP on it": on what? Wedges it cannot go on looked open | **mended**: they are dark while a card is held |
+| 8 | Guided fight | "The corp" here, THEIRS before; gold is ours and blue is theirs is never said | proposal: OURS and THEIRS in those colours |
+| 9 | Fights | What a card does: only by right click, which nobody tells | proposal: the note on hover, as in the raid |
+| 10 | Fights | A RANGE that reaches nothing takes its energy and changes nothing | proposal: its wedge is dark as well |
+| 11 | After a win | SEND IT stayed lit under VICTORY | **mended** |
+| 12 | Street | Three times FIGHT, no reason for one of them | proposal: the enemy's sign on the door |
+| 13 | Street | One press only chose the room | **mended**: its sign says GO IN |
+| 14 | After a fight | Nothing said "one of these"; the only button was SKIP | **mended**: TAKE ONE |
+| 15 | After a fight | The log lost -4 while the heart lost 2, and stole +0 while the bar rose by 6 | credits **mended**; the health is batch 28's |
+| 16 | MAINFRAME | See decision 1. ISSUE on the wares | proposal: BUY |
+| 17 | MAINFRAME | "0 +24" on the bar: can I pay with it? One can | proposal: in the shop, 24 |
+| 18 | After the run | Three goods with TAKE each; after the first one all are gone | **mended**: TAKE ONE |
+| 19 | City | BACK TO HQ says nothing when pointed at; MOVE IN does (RUNS START HERE) | proposal: what it gives |
+| 20 | City | NETWORK: decision 3 | |
+| 21 | HQ, doctrine | A press on its words closed the book | **mended**: the words pick it up; a press on paper closes nothing |
+| 22 | HQ, doctrine | It is picked up, and then? | **mended**: the free places of the wheel light up in its colour |
+| 23 | HQ | No way out is shown (Esc, H, or a press beside the book) | proposal: a sticker as in the shop's LEAVE |
+| 24 | For this raid | Six cards with names and prices, not what they do | **mended**: the raid's own note, on hover |
+| 25 | Raid | The order's triangles and squares | the map tells them on hover; proposal: on the order too |
+| 26 | Raid | After one trap in a step all others are grey, without a reason | proposal: say it when a grey one is pressed |
+| 27 | Raid | A trap has to be pressed: decision 2 | |
+| 28 | Raid | The empty white grid under the cards says nothing yet | left to those who do the combos |
+| 29 | Title | A save that is refused writes its reason over the radio's line: not readable | proposal: on the slot's paper |
+
+Read at once: the way on the street, SHOP or FIGHT, TARGET, SITE CLAIMED, credits and Heat arriving on the city, the red way and ring of the raid, the evidence that burns, the site that is lost and can be taken back.
+
+## The paler wall
+The city's near houses are told when the light goes for good (`lights_out`); our house has a material of its own and was not. `TitleCity.go_dark` tells it now (`OurHouse.set_dark`). The first night is as it was.
 
 ## Checks
-- Parse, schema smoke, content validation: pass.
-- Selected against the hub, -j 2: 180 scripts, 1312 tests, 0 failing, 3 pending: PASSED. `test_no_bare_id_sort` and `test_visual_lint_static` run on their own as well: pass.
-- New test: `test_b_stage`, the guided fight skipped and won.
-- Flash limit (25 %): first_start light 14.9 %, red 0.2 %.
+- Selected against the hub, -j 2: 38 scripts, 251 tests, 0 failing, 0 pending: PASSED. `no_bare_id_sort`, `visual_lint_static`, `suite_integrity`: 18 tests, 0 failing.
+- Parse check, schema smoke, content validation: exit 0. The last two print nine `SCRIPT ERROR` lines (`Identifier not found: Fx`); the hub without this work prints the same nine.
+- New tests: the shop's health, HQ's words and paper, the guide's pointer, the raid cards' notes, the wall at QUIT.
+- Flash limit (25 %): first_hour light 1.2 %, red 0 %; the wall 0 %.
+- The film was made on batch 27 with these mends; its last 18 s and the note's final place too. After the merge with 28 the tests ran, no new film.
 
-## Not mended
-- When the game is left, our house's wall stays a little paler than the houses round it.
-- After JACK IN the $0 beside MARKET stays a moment longer than the two stickers. Not from here.
-
-## For joining
-- `scripts/ui/b/b_stage.gd` and `scripts/ui/rooms/run_on_street.gd` are changed; doors knows.
-- docs/CURRENT.md: a new row, "The guided first fight".
-- Waiting, not started: BOOMERANG's red signs in the foam, BLIND PANIC's empty loop (you gave the next round to others).
+New words, proposals: GO IN, TAKE ONE. Decisions and questions: `docs/DECISIONS.md`, last chapter. No row of `docs/CURRENT.md` changes.
+Touched for others to know: `b_reward_screen.gd`, `b_netrun_reward_view.gd`, `hq_table/`, `city_hand.gd`, `raid_pieces.gd`, `raid_of_campaign.gd` (one reader); nothing in `raid_board/`.
