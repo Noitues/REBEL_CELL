@@ -11035,3 +11035,8 @@ Ruled by the orchestrator, 2026-12-31:
 - MAIN MENU and NEW CAMPAIGN on the file fly home under the paper (`RunBridge.home_from_end`, `FileLeaves`). NEW CAMPAIGN goes on to the page of choices and keeps the slot, as before.
 - The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
 - BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
+
+## 2026-12-31 - Acting in five close shots of the raid board (storyboard group "firstnight")
+- The name lands on the worst moment, and that moment throws light. MUTINY: they shoot at their own commander, which rears back; nobody is destroyed, as the rules have it. BLIND PANIC: two run into each other, others shoot into the air, one loop is round all. BOOMERANG: they skid into the foam inside one lit line; the trap's sticker and the beads stay away until the camera leaves. STAMPEDE: the street bursts as they break loose. MARKET DAY: one last car shuts the jam and knocks back who stands there. All of it is view only.
+- A shot's light is steady while it lasts, so that nothing flashes. After a press none of it plays.
+- New in `RaidBoardLookData`: `shot_color`. The other numbers are in `content/config/raid_shots/voice.tres` and `above.tres`.

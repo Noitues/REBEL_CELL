@@ -614,3 +614,62 @@ func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
 	for u: Dictionary in view.marks.frame()["units"]:
 		if int(u["back"]) > 0:
 			assert_true(view.marks.turned_round(u))
+
+
+func test_in_a_blind_panic_two_collide_under_the_name_and_others_shoot_into_the_air() -> void:
+	for pressed: bool in [false, true]:
+		var view := _view("panic", 4)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		watch_signals(view)
+		view.show_frame(5)
+		var part: RaidBoardPanic = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardPanic)[0]
+		var apart := INF
+		var met := INF
+		var named := INF
+		var shots := false
+		var t := 0.0
+		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+			simulate(view, 1, 0.02)
+			t += 0.02
+			if part._t == INF:
+				continue
+			assert_eq(part._pair.size(), 2)
+			var states := view.stage.figures._states
+			apart = minf(apart, (states[part._pair[0]]["at"] as Vector2).distance_to(states[part._pair[1]]["at"]))
+			if part._met:
+				met = minf(met, t)
+			if view.marks.named() and view.marks._word_wait <= 0.0:
+				named = minf(named, t)
+			shots = shots or view.stage.gunfire.on()
+			if pressed and shots:
+				view.finish()
+		assert_true(shots)
+		if not pressed:
+			assert_almost_eq(named, met, 0.15, "the name lands on the collision")
+			assert_lt(apart, view.look.body_high * view.stage.bulk, "they are in each other's arms")
+		simulate(view, 40, 0.05)
+		assert_false(view.stage.gunfire.on(), "nobody shoots on the map")
+		assert_eq(view.stage.lamps.size(), 0, "no light of it stays")
+
+
+func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	watch_signals(view)
+	view.show_frame(8)
+	var part := _voice(view)
+	var burst := INF
+	var named := INF
+	var t := 0.0
+	while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
+		simulate(view, 1, 0.02)
+		t += 0.02
+		if part._burst:
+			burst = minf(burst, t)
+			assert_true(view.stage.lamps.has(&"loose"))
+		if view.marks.named() and view.marks._word_wait <= 0.0:
+			named = minf(named, t)
+	assert_almost_eq(named, burst, 0.25, "under the name")
+	simulate(view, 80, 0.05)
+	assert_eq(view.stage.lamps.size(), 0, "and dark on the map")
+	assert_eq(view.stage.figures.glow_at, Vector4.ZERO)

@@ -66,6 +66,8 @@ var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
+## Warm lights in the street that parts put there and take away: key -> world x, z, how far each reaches (world units), how strong (as a fire's).
+var lamps: Dictionary = {}
 ## Shots, and the light they throw.
 var gunfire: RaidBoardGunfire
 var _air := ColorRect.new()
@@ -185,6 +187,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	works.open(model)
 	figures.clear()
 	gunfire.clear()
+	lamps.clear()
 	bits.clear()
 	stickers.clear()
 	unhush()
@@ -607,6 +610,9 @@ func reach_of(z: Dictionary) -> float:
 ## A fire lights each corner it burns on, as the flames reach it.
 func _glow(list: Array) -> PackedVector4Array:
 	var out := gunfire.lights()
+	for lamp: Vector4 in lamps.values():
+		if out.size() < SPOTS:
+			out.append(lamp)
 	for z: Dictionary in list:
 		var from := model.corners[int(z["at"])]
 		for n: float in z["area"]:

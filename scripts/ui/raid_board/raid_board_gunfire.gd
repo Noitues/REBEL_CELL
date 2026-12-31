@@ -9,6 +9,10 @@ const ORDER := 14
 ## A tracer: its core and the light round it (world units across), how bright each is.
 const THICK: Array[float] = [0.09, 0.3]
 const BRIGHT: Array[float] = [2.6, 0.6]
+## Tracers that fly far are so many streaks, each so long a share of the way, and run it so often a second.
+const STREAKS := 3
+const STREAK_LONG := 0.13
+const STREAK_FAST := 1.3
 ## The star wavers so much, slowly (share, beats a second).
 const WAVERS := 0.1
 const BEATS := 2.2
@@ -31,11 +35,13 @@ func clear() -> void:
 
 
 ## Shooter `key` shoots from world point `from` at `to` for `seconds` from now; called again while it does, it goes on from there. `big`: how large its
-## star is (world units); `facing`: the camera's basis.
-func shoot(key: int, from: Vector3, to: Vector3, seconds: float, big: float, facing: Basis) -> void:
+## star is (world units); `facing`: the camera's basis; `streaks`: tracers that fly, not one line of them.
+func shoot(key: int, from: Vector3, to: Vector3, seconds: float, big: float, facing: Basis, streaks: bool = false) -> void:
 	_facing = facing
 	if not _shooters.has(key):
-		_shooters[key] = {"t": 0.0, "star": _star(), "bolts": [_bolt(0), _bolt(1)]}
+		_shooters[key] = {"t": 0.0, "star": _star(), "bolts": [], "streaks": streaks}
+		for i in (STREAKS if streaks else 1) * 2:
+			_shooters[key]["bolts"].append(_bolt(i % 2))
 	(_shooters[key] as Dictionary).merge({"from": from, "to": to, "left": seconds, "big": big}, true)
 	_show(_shooters[key])
 
@@ -83,11 +89,16 @@ func _show(q: Dictionary) -> void:
 	star.transform = Transform3D(Basis(_facing.x, _facing.z, -_facing.y).scaled(Vector3.ONE * float(q["big"])), from)  # its card lies flat: it is turned to the camera
 	(star.material_override as ShaderMaterial).set_shader_parameter(&"age", lerpf(STAR_AGE.y, STAR_AGE.x, strong))
 	var across := way.cross(_facing.z).normalized()
-	for i in 2:
-		var bolt: MeshInstance3D = q["bolts"][i]
+	var streaks: bool = q["streaks"]
+	for n in (q["bolts"] as Array).size():
+		var i := n % 2
+		var at := fposmod(float(q["t"]) * STREAK_FAST + float(n / 2) / STREAKS, 1.0) if streaks else 0.5
+		var long := way * (STREAK_LONG if streaks else 1.0)
+		var shines := strong * (1.0 - at if streaks else 1.0)
+		var bolt: MeshInstance3D = q["bolts"][n]
 		bolt.visible = across.length_squared() > 0.5
-		bolt.transform = Transform3D(Basis(across * THICK[i], way, across.cross(way.normalized())), from + way * 0.5)
-		(bolt.material_override as StandardMaterial3D).albedo_color = look.shot_color * Color(BRIGHT[i] * strong, BRIGHT[i] * strong, BRIGHT[i] * strong)
+		bolt.transform = Transform3D(Basis(across * THICK[i], long, across.cross(way.normalized())), from + way * at)
+		(bolt.material_override as StandardMaterial3D).albedo_color = look.shot_color * Color(BRIGHT[i] * shines, BRIGHT[i] * shines, BRIGHT[i] * shines)
 
 
 func _star() -> MeshInstance3D:

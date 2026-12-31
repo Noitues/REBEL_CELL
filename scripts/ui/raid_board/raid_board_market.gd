@@ -17,6 +17,12 @@ const COUNTER := 0.62
 const HUNG := 8
 const HUNG_BIG := 0.1
 const FLUNG := 14
+## The last car: how far (metres) it comes from, how far round (radians) it is flung as it strikes, and who it strikes stands this far (car lengths) from its middle.
+const LAST_FROM := 150.0
+const LAST_SPINS := 0.9
+const LAST_NEAR := 0.85
+## The lane it comes by (share of a street's half), that nobody of the jam stands in.
+const LANE_AT := 0.45
 
 var _t := INF  # seconds since the trap went off; INF: none is on
 var _starts := 0.0  # when the lights leave the stall
@@ -34,6 +40,11 @@ var _mats: Array[ShaderMaterial] = []
 var _goes := -1.0  # seconds the star is going out; less than 0: it is not
 var _piles: Array[int] = []  # corners with cars of ours
 var _mesh: ArrayMesh
+var _stuck := -1  # who stands nearest to the stall
+var _slams := INF  # when the last car strikes
+var _slammed := false
+var _last_way := PackedVector2Array()  # the way it comes (city)
+var _last: MultiMeshInstance3D
 
 
 func _n(key: StringName) -> float:
@@ -58,6 +69,14 @@ func _clear() -> void:
 	_piles.clear()
 	_loop.clear()
 	_stall = Vector2.INF
+	_stuck = -1
+	_slams = INF
+	_slammed = false
+	if _last != null:
+		_last.queue_free()
+	_last = null
+	view.stage.lamps.erase(&"stall")
+	view.stage.lamps.erase(&"last")
 
 
 ## The combo of frame `now`, empty when it has none.
@@ -182,6 +201,11 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	return out
 
 
+## "ahead": the stall and who is stuck nearest to it.
+func points(what: String) -> PackedVector2Array:
+	return PackedVector2Array([_stall, view.marks.spots()[_stuck]]) if what == "ahead" and _t < INF and view.marks.spots().has(_stuck) else PackedVector2Array()
+
+
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	return _loop.duplicate() if combo["word"] == WORD else PackedVector2Array()
 
@@ -214,7 +238,8 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	IdSort.sort_ids(caught)
 	var way := star(view.model, e, area, caught)
 	_hang(way["streets"])
-	_loop = looks("victim", now)
+	_find_stuck(now)
+	_loop = PackedVector2Array([_stall, view.marks.spots()[_stuck]]) if _stuck >= 0 else looks("victim", now)
 	var mid := PencilShapes.bounds(_loop).get_center()
 	for i in _loop.size():  # a round line through the outermost would cross them
 		_loop[i] = mid + (_loop[i] - mid) * _n(&"LOOP_WIDE")
@@ -232,10 +257,139 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_t = FULL
 	else:
 		_catch(now)
+		_send_last(now)
+		if _last != null:
+			_slams = _lights_there() + _n(&"LAST_AFTER")
 	_follow(at_once)
 	_front = FULL if at_once else -1.0
 	_clear_round_stall()
 	_light()
+
+
+## Who that is held stands nearest to the stall, of two as near the lower id.
+func _find_stuck(now: Dictionary) -> void:
+	_stuck = -1
+	var least := INF
+	for u: Dictionary in now["units"]:
+		var id := int(u["id"])
+		if int(u["hold"]) <= 0 or u["out"] or not view.marks.spots().has(id):
+			continue
+		var far := (view.marks.spots()[id] as Vector2).distance_to(_stall)
+		if far < least - 0.01 or (absf(far - least) <= 0.01 and id < _stuck):
+			least = far
+			_stuck = id
+
+
+## One more car comes down a street that meets there, the one that is seen best, and shuts the last gap.
+func _send_last(now: Dictionary) -> void:
+	if _stuck < 0 or _kind != "JAM":
+		return
+	var n := int(RaidBoardRams.unit_of(now, _stuck)["corner"])
+	var spot: Vector2 = view.marks.spots()[_stuck]
+	var best := -INF
+	for s in (view.model.data["streets"] as Array).size():
+		var q: Dictionary = view.model.data["streets"][s]
+		if (int(q["a"]) != n and int(q["b"]) != n) or q["kind"] == "tunnel":
+			continue
+		var line := view.model.course(s).duplicate()
+		if int(q["b"]) == n:
+			line.reverse()
+		var out := (PencilShapes.trim(line, 0.0, 30.0)[-1] - line[0]).normalized()
+		var clear := absf(view.stage.pixel(line[0] + out).x - view.stage.pixel(line[0]).x) + (view.stage.pixel(line[0] + out).y - view.stage.pixel(line[0]).y) * 1.5
+		if out.dot((_stall - line[0]).normalized()) < 0.8 and clear > best + 0.001:
+			best = clear
+			var aside := out.orthogonal() * view.look.road_lane * LANE_AT
+			if view.stage.pixel(line[0] + aside).y < view.stage.pixel(line[0]).y:
+				aside = -aside  # the lane that is seen before the other
+			_last_way = PencilShapes.trim(line, 0.0, minf(LAST_FROM, PencilShapes.length_of(line)))
+			for k in _last_way.size():
+				_last_way[k] += aside
+			_last_way[0] = spot + (out * 2.0 + aside.normalized()).normalized() * view.look.car_long * view.look.low_bulk * LAST_NEAR
+	if _last_way.size() < 2:
+		return
+	_last_way.reverse()
+	_clear_lane()
+	_last = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = RaidBoardDebris.mesh_of(RaidBoardJam.SEDAN)
+	GlLight.fill(mm, 1)
+	mm.set_instance_custom_data(0, Color(0, _n(&"LAST_PAINT"), 0, 0))
+	_last.multimesh = mm
+	var mat := ShaderMaterial.new()
+	mat.shader = RaidBoardJam.CAR
+	mat.render_priority = RaidBoardProps.ORDER
+	mat.set_shader_parameter(&"hazard", view.look.jam)
+	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
+	mat.set_shader_parameter(&"over", 0.4)
+	_last.material_override = mat
+	_last.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	_last.visible = false
+	view.stage.add_to_city(_last)
+
+
+## The lane it comes by is the gap the jam has left.
+func _clear_lane() -> void:
+	for q: Dictionary in view.stage.props.jam.piles.values():
+		var mm := (q["node"] as MultiMeshInstance3D).multimesh
+		for i in mm.instance_count:
+			var at := mm.get_instance_transform(i).origin / view.look.metre
+			for k in _last_way.size() - 1:
+				if Geometry2D.get_closest_point_to_segment(Vector2(at.x, at.z), _last_way[k], _last_way[k + 1]).distance_to(Vector2(at.x, at.z)) < _n(&"LAST_ROOM"):
+					var was := mm.get_instance_custom_data(i)
+					was.a = 1.0
+					mm.set_instance_custom_data(i, was)
+
+
+## How far (0 to 1) the last car has come: faster and faster.
+func _last_came() -> float:
+	return pow(clampf(1.0 - (_slams - _t) / _n(&"LAST_TAKES"), 0.0, 1.0), 1.4) if _slams < INF else 0.0
+
+
+func _drive_last() -> void:
+	if _last == null:
+		return
+	var came := _last_came()
+	_last.visible = came > 0.0 and view.stage.near() > 0.5
+	(_last.material_override as ShaderMaterial).set_shader_parameter(&"bulk", view.stage.props.bulk)
+	var after := maxf(0.0, _t - _slams)
+	var way := RaidBoardMarks.along(_last_way, PencilShapes.length_of(_last_way) * came)
+	var d := (way - RaidBoardMarks.along(_last_way, PencilShapes.length_of(_last_way) * maxf(0.0, came - 0.05))).normalized()
+	way -= d * _n(&"LAST_BACK") * (1.0 - exp(-after * 9.0))
+	d = d.rotated(LAST_SPINS * (0.35 * smoothstep(0.8, 1.0, came) + 0.65 * (1.0 - exp(-after * 8.0))))
+	_last.multimesh.set_instance_transform(0, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * view.look.car_long * view.look.metre), view.stage.props.world(way, 1.4)))
+	if came > 0.0 and view.stage.near() > 0.5 and _t < FULL:
+		var nose := view.stage.props.world(way + d * view.look.car_long * view.look.low_bulk * 0.6)
+		view.stage.lamps[&"last"] = Vector4(nose.x, nose.z, _n(&"LAST_REACH") * view.look.metre, _n(&"LAST_LIGHT") * lerpf(1.0, 0.6, smoothstep(0.0, 0.8, after)))
+	if came >= 1.0 and not _slammed and _t < FULL:  # after a press it just stands there
+		_slammed = true
+		var at := view.stage.props.world(_last_way[-1])
+		var debris := view.stage.props.debris
+		debris.flash(at, _n(&"LAST_FLASH"), view.look.lamp)
+		debris.sparks(at, FLUNG * 2, Vector3(d.x, 0.0, d.y))
+		debris.dust(at, _n(&"LAST_DUST"))
+
+
+## Who stands there sees it come, throws up its arm, and is knocked back against the others.
+func stands(units: Dictionary, _delta: float) -> void:
+	if _last == null or not units.has(_stuck) or _t >= FULL:
+		return
+	var came := _last_came()
+	if came <= 0.0:
+		return
+	var q: Dictionary = units[_stuck]
+	var spot: Vector2 = view.marks.spots().get(_stuck, q["at"])
+	var to := (_last_way[-1] - spot).normalized()
+	var after := maxf(0.0, _t - _slams)
+	var hit := (1.0 - exp(-after * 12.0)) * lerpf(0.65, 1.0, exp(-after * 1.5))
+	var sees := smoothstep(0.1, 0.5, came)
+	q["look"] = to
+	q["aims"] = true
+	q["at"] = spot - to * _n(&"LAST_SHOVES") * (1.0 - exp(-after * 9.0))
+	view.marks.crept_to(_stuck, (q["at"] as Vector2) - spot)
+	q["pose"] = {"shield": sees, "whole": Vector3(-0.5 * hit, 0.0, 0.15 * hit), "turn": Vector3(-0.15 * sees - 0.3 * hit, 0.3 * hit, 0.0), "hip": Vector3(0.0, -0.08 * sees, -0.08 * hit), "gun": Vector3(-1.1 * hit, 0.4 * sees, 0.0),
+		"lead": Vector3(0.08, 0.2, 0.25) * hit, "rear": Vector3(0.1, 0.0, -0.16) * sees, "head": Vector3(-0.2 * hit, 0.0, 0.0)}
 
 
 ## Those one block further are caught as the lights come to them, one after another.
@@ -395,15 +549,27 @@ func _light() -> void:
 func facts() -> Dictionary:
 	if _t >= FULL or _corners.is_empty():
 		return {}
+	return {"settled": (_slams if _last != null else _lights_there() + _n(&"LIGHTS_REST")) - _t}
+
+
+## When the lights have reached the last of them.
+func _lights_there() -> float:
 	var last := 0.0
 	for id: int in _due:
 		last = maxf(last, _due[id])
-	return {"settled": last + _n(&"LIGHTS_REST") - _t}
+	return last
 
 
 func advance(delta: float) -> void:
 	if _t == INF:
 		return
+	if view.at_event() and _stall != Vector2.INF:  # its bulbs shine on the street that is jammed before it
+		var at := view.stage.props.world(_stall)
+		view.stage.lamps[&"stall"] = Vector4(at.x, at.z, _n(&"STALL_REACH") * view.look.metre, _n(&"STALL_LIGHT") * smoothstep(0.5, 1.0, view.stage.near()) * smoothstep(0.0, 0.4, _t - _starts))
+	elif view.stage.near() <= 0.01:
+		view.stage.lamps.erase(&"stall")
+		view.stage.lamps.erase(&"last")
+	_drive_last()
 	if _t < FULL:
 		_t += delta
 		_front = (_t - _starts) * _speed if _t > _starts else -1.0
