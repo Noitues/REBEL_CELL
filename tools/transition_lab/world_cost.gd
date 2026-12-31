@@ -167,10 +167,13 @@ func _without(whole: float) -> void:
 		if top.get_parent().name == "Fronts":
 			top = top.get_parent()
 		parts[top] = true
-	for n: Node3D in parts:
-		if n.visible:
+	for of: Variant in parts:
+		if is_instance_valid(of) and (of as Node3D).visible:
+			var n := of as Node3D
 			n.visible = false
 			var ms := whole - await _best_ms()
+			if not is_instance_valid(n):
+				continue
 			n.visible = true
 			if ms > whole * 0.03:
 				said.append("%s %.0f" % [n.name, ms])
@@ -260,8 +263,9 @@ func _layers() -> Vector3:
 			hidden.append(g)
 			g.visible = false
 	var solid := await _painted()
-	for g in hidden:
-		g.visible = true
+	for i in hidden.size():
+		if is_instance_valid(hidden[i]):  # a mark can be gone by now
+			hidden[i].visible = true
 	return Vector3(all.x, all.x - solid.x, all.y)
 
 
