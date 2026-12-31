@@ -46,6 +46,9 @@ static func of(d: Dictionary, p_city: RaidBoardCity, p_book: RaidBoardBook = nul
 		m.book = p_book
 	m.data = d
 	m.frames = d["frames"]
+	for i in m.frames.size():  # the rules know at once whether one more play may be kept; the recording tells it with its next frame
+		if m.frames[i]["phase"] == "kept":
+			m.frames[i]["more"] = i + 1 < m.frames.size() and m.frames[i + 1]["phase"] == "keep"
 	for c: Array in d["corners"]:
 		m.corners.append(Vector2(float(c[0]), float(c[1])))
 		m.zones.append(int(c[2]))

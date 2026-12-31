@@ -820,6 +820,11 @@ func room_corners_px(id: String, at: NetrunPose = null) -> PackedVector2Array:
 	return out
 
 
+## The line round room `id`'s opening in screen px, closed by its first point (empty when one is behind the camera).
+func room_outline_px(id: String) -> PackedVector2Array:
+	return room_corners_px(id)
+
+
 ## The bounding box of room `id`'s front in screen px (empty Rect2 when not in front of the camera).
 func room_box_px(id: String, at: NetrunPose = null) -> Rect2:
 	var pts := room_corners_px(id, at)

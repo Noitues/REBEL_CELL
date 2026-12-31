@@ -22,6 +22,7 @@ func run() -> int:
 		+ _raid_b_ground() \
 		+ _raid_b() \
 		+ _raid_b_after() \
+		+ _practice_look() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _first_night_look() \

@@ -54,6 +54,17 @@ static func alone(p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
 	return out
 
 
+## A hall behind an opening of its own that `p_window` (BU) is the size of, in no house of a street: whoever asks for it places it, the opening's middle in its
+## origin, z out of it. From outside only what is seen through the opening is there. `oval`: that shape.
+static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+	var out := WorldRoom.new()
+	out.name = "Hall"
+	out._build(AABB(Vector3(-p_window.x * 0.5, -p_window.y * 0.5, 0.0), Vector3(p_window.x, p_window.y, 0.0)), p_kind, elite, corp_id)
+	out._mat.set_shader_parameter(&"window_oval", oval)
+	out.get_node(^"Window").free()
+	return out
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
@@ -265,6 +276,11 @@ func set_light(level: float, drain: float) -> void:
 	var shipped := StreetRouteConfigData.shipped()
 	_mat.set_shader_parameter(&"energy", minf(float(shipped.rooms["energy_lit"]) * level, float(shipped.world["energy_most"])))
 	_mat.set_shader_parameter(&"drain", drain)
+
+
+## How much stronger than in a street its light is, for a room that is looked at from far off. Call it after `set_light`.
+func set_shine(k: float) -> void:
+	_mat.set_shader_parameter(&"energy", float(_mat.get_shader_parameter(&"energy")) * k)
 
 
 ## The dark behind a fight's ring, `k` of it.

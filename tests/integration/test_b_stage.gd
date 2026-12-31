@@ -200,3 +200,23 @@ func test_a_ring_that_is_all_theirs() -> void:
 	assert_eq(theirs["corp_owned"], 12)
 	assert_true((theirs["wedges"] as Array).all(func(w: Dictionary) -> bool: return w["side"] == "corp"))
 	assert_eq(var_to_str(wheel), before, "the fight's own board is not touched")
+
+
+func test_the_run_at_their_hq_goes_down_the_street_at_their_gate() -> void:
+	var gs := BJumpDriver.reach(BJumpDriver.HQ_READY)
+	_driver.gs = gs
+	while gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		gs.move(_driver.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	_game.gs = gs
+	_game.refresh()
+	var stage := _game.stage
+	assert_true(stage.run.at_their_hq)
+	assert_eq(stage.run.place.x, CityViewModel.THEIRS)
+	assert_not_null(stage.view)
+	assert_null(_game.view, "no page of the old street")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return stage.view.rig.is_prepared(), 20.0), "the street stands")
+	var bays := {}
+	for id: String in stage.view.data.rooms():
+		bays[stage.view.data.rooms()[id]["bay"]] = id
+	assert_eq(bays.size(), gs.c.street.nodes().size(), "a bay for every room of the longer run")
+	assert_true(stage.view.overlay.visible, "the frames came with the street")

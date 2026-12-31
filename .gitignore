@@ -39,3 +39,5 @@ __pycache__/
 
 # FwKit reads its files raw at runtime: the keep-importer sidecars ship (EXPORT1)
 !assets/fw/kit/**/*.import
+world_cost_card.txt
+world_cost.log

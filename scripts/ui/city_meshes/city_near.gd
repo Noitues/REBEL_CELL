@@ -9,9 +9,7 @@ const RIM := 40.0
 const AWAY := Vector2(1e6, 1e6)
 const TILE := 320.0
 
-## A raid's houses; a spot's are in `tiles`.
-var houses: ArrayMesh
-## The houses of a spot, whole houses to a tile of `TILE` metres: what is not in the picture is not drawn.
+## The houses, whole houses to a tile of `TILE` metres: what is not in the picture is not drawn.
 var tiles: Array[ArrayMesh] = []
 var shades: ArrayMesh
 var ground: ArrayMesh
@@ -53,10 +51,7 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
 		if far.blocks.middles[i].distance_to(at) <= reach or (here >= 0 and far.blocks.groups[i] == far.blocks.groups[here]):
 			list.append(i)
 	var out := CityNear.new()
-	var mesher := out._houses(bare, look, far, list)
-	if not list.is_empty():
-		out.tiles = _tiles(mesher, TILE * look.metre)
-		out.houses = null
+	out._houses(bare, look, far, list)
 	return out
 
 
@@ -105,8 +100,6 @@ static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
 
 ## All its houses as one mesh, for who has to look at each of them.
 func whole() -> ArrayMesh:
-	if houses != null:
-		return houses
 	var out := ArrayMesh.new()
 	for t in tiles:
 		for i in t.get_surface_count():
@@ -118,12 +111,17 @@ func whole() -> ArrayMesh:
 func stand(named: String, material: Material) -> Node3D:
 	var out := Node3D.new()
 	out.name = named
-	for mesh: ArrayMesh in tiles if houses == null else [houses]:
+	hang(out, material)
+	return out
+
+
+## The same under `place`.
+func hang(place: Node3D, material: Material) -> void:
+	for mesh in tiles:
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
 		node.material_override = material
-		out.add_child(node)
-	return out
+		place.add_child(node)
 
 
 ## Builds the houses of the blocks `list`, as high as `far` draws them, and returns the mesher that did it.
@@ -132,7 +130,6 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	quarter = list
 	var mesher := RaidBoardMesher.new(look)
 	if list.is_empty():
-		houses = ArrayMesh.new()
 		shades = ArrayMesh.new()
 		_mark(far.city.blocks.size())
 		return mesher
@@ -147,7 +144,7 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]
 	var made := mesher.buildings(part, box)
-	houses = made[0]
+	tiles = _tiles(mesher, TILE * look.metre)
 	shades = made[1]
 	var filled := {}  # a block no house was left in keeps its masses
 	for i in range(0, mesher._whose.size(), 4):

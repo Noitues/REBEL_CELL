@@ -1953,6 +1953,16 @@ bumped and old campaign files are refused with a clear message (no migration; `R
 **Raids are PROVISIONAL:** the designer has not approved the raid rules or the raid screen; every doc says so until he rules.
 S0a findings that change PORT_SPEC section 2 are in `docs/design/campaign_b/S0_INVENTORY.md` (the old wheel schemas, firmware
 and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); the name map is a draft in `NAME_MAP.md`.
+### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
+- A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
+- Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
+- `GenomeCore.open_rooms`: what the model has where a room stands is not drawn when seen through that room's window. Nothing is open by default.
+- The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
+- The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
+- The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
+- Schema: `StreetRouteConfigData.world` has the key `helix`.
+
 ### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
 - A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
 - Those it hits at the other end or streets away break after the ones under it.
@@ -21156,6 +21166,14 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
 
+## 2026-12-31 - The raid board as played by hand (storyboard group "cityraid", orchestrator's rulings on `storyboards/raid/PLAYED_BY_HAND.md`)
+- The board never reads a frame the player has not caused: the camera goes down on the press that springs a trap, not before it.
+- The hand and the crew come with the order; a click during the opening shows all and takes the piece it is on.
+- A piece stays in hand while there is stock; a right click or its card puts it back. A card with none left says 0.
+- STEP is there again as soon as an event has told its name. The event that decides a raid is always seen from close, then the camera goes to the door.
+- Keyboard focus rings (stickers) show only after a key press, everywhere in the game.
+- From the second raid on the report is three times as fast (`report_again`). What may stay: two large signs that say KEEP and what it is, or KEEP NOTHING; order, hand and crew are away.
+
 ## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
 
 - CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
@@ -21286,12 +21304,23 @@ Ruled by the orchestrator, 2026-12-31:
 - As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
 - After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
 - The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
+## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
+- Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
+- `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
+- `world_cost.tscn --card`: the designer's own measurement in one text file, the command is in `WORLD_COST.md`.
+
+## 2026-12-31 - The end of a campaign goes through the city to a title that knows it (H6 and H7, storyboard group "doors")
+- With the city on, `hq_scene.show_end` opens `CampaignEndView` in place of the lock and the dossier's page: the camera rises from where it is over the whole city, our light goes out (lost, abandoned) or runs out from the Core (won), and `HqCaseFile` comes down. Without the city the old pages stay. It takes `HqFacts` and `DossierFacts`, so the joined campaign can use it unchanged. H3 and H5 are not in it.
+- MAIN MENU and NEW CAMPAIGN on the file fly home under the paper (`RunBridge.home_from_end`, `FileLeaves`). NEW CAMPAIGN goes on to the page of choices and keeps the slot, as before.
+- The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
+- BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
 
 ## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
 - **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
+- **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
 
 ## 2026-12-31 - The city's answer is ready for the port's facts (group "answer")
@@ -21324,3 +21353,29 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - **`HAGGLE_SHOP`:** a MAINFRAME offers a HAGGLER two cards and one implant more. In the port: a bigger shop for one talent of the FIXER, which is only worth it if REFLECT earns (next line).
 - **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
 - **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
+
+- Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
+
+## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
+
+- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
+- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
+- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
+
+## The raid that comes next: aim, streets and orders (port R4, only what a raid needs, 2026-12-31)
+
+- `RaidBStand` is what a raid must know of the campaign, `RaidBNext` makes the `RaidBOrder` of it (`aim`, `orders`, `ahead` of `joined.js`), `RaidBScout` finds it in a worker when a raid is announced and keeps it. Which kind of raid comes and whether it is HARD stays with the campaign's own round.
+- The found streets are not saved: the same campaign gives the same raid, so after loading the campaign asks again.
+- Held against the browser (`tools/raid_b/next_fixture.js`, `tools/raid_b/compare_next.gd`): 40 campaigns, 3,863 questions, 0 differ.
+- Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
+
+- The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## The hub's batches 19 and 20 in the joined tree (2026-12-31)
+
+- "Smooth edges" and "3D picture" stand on the Video page of the port's options, and RESET puts them back.
+- Nothing lies on a street that is not built yet: its frames come in over 0.2 s once it stands (`BStage`).
+- The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
+- `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
+- The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.

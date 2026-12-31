@@ -12,11 +12,22 @@ float rb_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
+uniform float dark_runs = 0.0;
+
+// Whether the pixel at `p` (FRAGCOORD.xy) of a thing that is `seen` (0 not at all, 1 whole) is left out: a fine grid that closes.
+bool rb_unseen(vec2 p, float seen) {
+	ivec2 c = ivec2(p) & ivec2(3);
+	int b = c.x ^ c.y;
+	int n = ((b & 1) << 3) | ((c.y & 1) << 2) | (b & 2) | ((c.y & 2) >> 1);
+	return (float(n) + 0.5) / 16.0 >= seen;
+}
+
 // 0 (lit) to 1 (blacked out).
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * 0.8, dark_spots[i].z * 1.15, distance(p, dark_spots[i].xy))));
+		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), distance(p, dark_spots[i].xy))));
 	}
 	return d;
 }
@@ -31,8 +42,17 @@ float rb_out(vec2 p, float low) {
 	return d;
 }
 
-// A blackout that is still running: what it takes next flares up once.
-uniform float dark_runs = 0.0;
+// How much brighter (0 to 1, in hard steps) the street is right before a running dark, and the line where the light ends.
+vec2 rb_dark_edge(vec2 p) {
+	vec2 e = vec2(0.0);
+	for (int i = 0; i < SPOTS; i++) {
+		if (dark_spots[i].w > 0.0) {
+			float far = distance(p, dark_spots[i].xy) - dark_spots[i].z;
+			e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
+		}
+	}
+	return e * dark_runs;
+}
 
 float rb_dying(vec2 p) {
 	float d = 0.0;
