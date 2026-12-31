@@ -1,5 +1,24 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: first operative mended, ROSTER, `claude/helper-panels` at 25d663eb1 (please take this one into 30)
+**First operative** (pair of the left half: `films/pairs/first_operative_left_before.jpg` / `_after.jpg`; whole page: `first_operative_after.jpg`)
+1. Blue pen ring round photo and name, drawn as somebody is picked; the others wear the choice chevrons. Before the first press nobody has the ring, though START would take the one shown.
+2. The stripe was the kit's travelling coloured shine, caught halfway. This START has none any more. The shine is still on the kit's other stickers: I left those, they are everybody's.
+3. Arrow, spiral, star gone. 4. A word in pen under each print, the one it is met by later (BLAST, FOAM, FALSE ORDERS), read from the rules.
+5. GUNNER: **different from your order.** Tallow's cards are HOT, and HOT means: act again, each time harder. A shot over the next wedge would have been a lie. Now: three shots into the same wedge, each heavier. Foam is one pale heap of lumps.
+6. PYRE: the post-it had the words of the OLD fight. In `ImplantChipDress` every implant now says what it does in today's fight, wherever its post-it or description is seen (shop, stash, reward, ARCHIVE). **That touches pages of other groups**: words only, mostly shorter. A paper that came out too short for a very short text is mended too. Ozzy brings no VIRUS sticker, so none is shown; that PYRE does little for him is the dice's doing.
+7. Prints a shade lighter.
+
+**ROSTER** (`roster_jobs_before.jpg` / `_after.jpg`, out of the game; `roster_alone_before.jpg` / `_after.jpg`, the page by itself on an empty ground)
+- Everybody has the two prints. Not at the photo's corners as planned: the names hang there; they have a line of their own. From five people on there is no room, and they are left out.
+- BENCH and SELL small and only on whoever the pointer was on last. Icons on the wheel larger.
+- Alone: large prints, the wheel beside the photo, what the next level offers by name and what gives it ("WIN A RUN"). In blue, not red: a level costs no credits. Latest three tickets.
+- All of this only with `upgrades_won` on. With it off, traits and weapons keep their place (a test caught me taking it).
+
+**Checked:** 19 scripts, each by itself, 0 failing at the end; one test skips itself without the 3D city, as before. Not every one ran again after the very last change. No wide run, no full suite, `upgrades_won` still off.
+
+**Next:** new hire, then WAR CHEST with what we won, then ARCHIVE.
+
 ## 2026-12-31, finished: PICK YOUR FIRST OPERATIVE, `claude/helper-panels` at 125bd81a3
 **Pair:** `films/pairs/first_operative_before.jpg` and `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on, in my throwaway copy only; I did not turn the switch).
 - **Both jobs of all three before any choice**, as prints without words: FIGHT (pink) shows what their cards do on the wheel, RAID (orange) what becomes of the corporation's truck: in foam, held at a red light, sent back. Read from the rules: the family of the fight cards each of them has (12 pictures, a test counts them), and the first trap the class brings. A FIXER brings none: a used trap comes round again. The two signs are `JobPrint`, for every other page.
