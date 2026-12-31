@@ -21264,3 +21264,8 @@ Ruled by the orchestrator, 2026-12-31:
 - What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
 - MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
 - **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
+## A lost fight in the joined game (2026-12-31)
+
+- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
+- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
+- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.

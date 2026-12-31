@@ -137,3 +137,65 @@ func test_esc_lets_go_of_a_card_before_it_opens_the_menu() -> void:
 	assert_null(_game.overlay, "and nothing else happens")
 	_esc()
 	assert_not_null(_game.overlay, "with an empty hand it is the menu")
+
+
+## Loses the fight on show by the game's own rules (the dev move).
+func _lose_the_fight() -> void:
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	for i in MOVES:
+		if _game.gs.c.screen != BCampaignState.SCREEN_FIGHT:
+			return
+		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+
+
+func test_a_lost_fight_is_all_theirs_behind_a_shut_door() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var ring: FwWheelView = (_game.view as FwFightScreen).view.wheel
+	var kept := FwKit.layer(ring.still_name, "wedge_ink")
+	_lose_the_fight()
+	var stage := _game.stage
+	assert_same(FwKit.layer("live", "wedge_ink"), kept, "the picture of theirs takes nothing away from the ring on show")
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD)
+	assert_eq(_game.gs.c.offer.kind, StreetOfferState.K_LOST)
+	assert_not_null(stage.losing)
+	assert_null(stage.opening, "nothing opens")
+	assert_eq(float(stage.lock.state["open"]), 0.0)
+	assert_eq(float(stage.lock.state["drain"]), 1.0)
+	assert_true(_game.view is BRewardScreen, "the page of the loss lies over it")
+	_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	assert_null(stage.losing, "gone with the street")
+
+
+func test_the_end_of_a_run_gets_the_lost_fight_and_its_hub() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var stage := _game.stage
+	var ends: Array[RunEndStage] = []
+	stage.end_of_run = func(gs: BCampaignSession) -> RunEndStage:
+		var end := RunEndStage.new()
+		_game.add_child(end)
+		end.setup(RunEndStage.DOWN, null, stage.run.who.merged({"id": gs.c.street.op}), {"from": 0, "to": 0, "max": 100, "marks": []})
+		ends.append(end)
+		return end
+	_lose_the_fight()
+	assert_eq(ends.size(), 1)
+	assert_true(_game.view is FwFightScreen, "no page comes over it")
+	var losing := stage.losing
+	ends[0].photo_due.emit()
+	assert_same(ends[0].fight_page, losing)
+	var ring := stage.lock.ring_px()
+	assert_true(ends[0].hub.has_point(ring["center"]), "the photo comes out of the ring's hub")
+	assert_lt(ends[0].hub.size.x, float(ring["radius"]))
+	assert_not_null(stage.lock, "room and door stay until the fight has fallen")
+	ends[0].fell.emit()
+	assert_null(stage.lock)
+	assert_null(stage.losing)
+
+
+func test_a_ring_that_is_all_theirs() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var wheel: Dictionary = (_game.view as FwFightScreen).view.wheel.state
+	var before := var_to_str(wheel)
+	var theirs := LockLosing.all_theirs(wheel)
+	assert_eq(theirs["corp_owned"], 12)
+	assert_true((theirs["wedges"] as Array).all(func(w: Dictionary) -> bool: return w["side"] == "corp"))
+	assert_eq(var_to_str(wheel), before, "the fight's own board is not touched")
