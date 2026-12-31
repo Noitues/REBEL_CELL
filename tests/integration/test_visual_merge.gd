@@ -23,7 +23,6 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.new_campaign(1)
 	# The key hints are keyboard hints (a pad left active by an earlier script shows R3).
 	_pad_before = Settings.pad_active
 	Settings.set_pad_active(false)
