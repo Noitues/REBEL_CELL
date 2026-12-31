@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | late | extras | works | book
 //   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gateplan | gatebreak | full | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
@@ -172,9 +172,9 @@ function frame(s, ev, did) {
 }
 
 /** A plain player: roadblocks where they lengthen the way most, traps on the way ahead, each sprung when it reaches the most. */
-function play(s, stays) {
-  const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); board(s, ''); if (s.phase === 'crew') s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
-  shot(null, '');
+function play(s, stays, posts) {
+  const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); board(s, ''); if (posts) { shot(null, ''); for (const q of s.crew.slice()) { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') { S.post(s, p.d, q.sign); shot(null, 'post'); } } } if (s.phase === 'crew') s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (!posts) shot(null, '');
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
     if (s.phase === 'stay') { S.stay(s, !!stays); shot(null, 'stay'); continue; }
     if (s.phase === 'plan') {
@@ -338,6 +338,9 @@ function byHand(s) {
 }
 const mOf = s => S.mapOf(s);
 RICH = true; pick('hand', { seeds: 5, ways: ONCE, first: true, go: byHand });
+/** The third raid of a campaign from the first post to what is kept: four in the crew, a commander, three groups, every kind of trap laid if it can be. */
+pick('late', { seeds: 24, ways: ONCE, raids: [['raid2', 2]], go: s => { if (s.crew.length < 4) return null; const f = play(s, false, true), q = f[f.length - 1]; if (q.phase !== 'done' || !q.units.some(u => u.kind === 'COMMANDER' && u.came >= 0) || new Set(q.units.filter(u => u.came >= 0).map(u => u.group)).size < 3) return null; return f.concat(picked(s), kept(s)); },
+  worth: f => new Set([].concat(...f.map(q => q.traps.map(t => t.kind)))).size * 40 + new Set([].concat(...f.map(q => q.combos.filter(c => c.word).map(c => c.kind)))).size * 10 });
 /** A GUNNER on duty drives a roadblock elsewhere, and the frame says who did it. */
 const gunner = c => { c.crew = c.crew.map((q, i) => i ? q : Object.assign({}, q, { kind: 'GUNNER' })); };
 pick('moved', { seeds: 12, ways: ONCE, built: gunner, go: s => { const f = byHand(s); if (!f) return null; const i = f.findIndex(q => q.did === 'moved' && (q.by || []).some(b => b.act === 'moved')); return i < 3 ? null : f.slice(i - 3, i + 4); } });
