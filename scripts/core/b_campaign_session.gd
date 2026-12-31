@@ -83,6 +83,10 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## The seam between the street and its fights, where it is not the shipped one (null).
+var fw_seam: FwSeamConfigData = null
+## Opened elsewhere than it was saved, for it was saved in a raid of the old kind (`BOldRaidSave`). Never saved.
+var left_old_raid: bool = false
 ## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
 ## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
 var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
@@ -99,6 +103,8 @@ var levels: BLevels = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
+## Who was ever in the cell, who won what, who fell where. Derived and swept as `archive` is.
+var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -303,6 +309,16 @@ func sell_price(o: BOperativeState) -> int:
 	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
 
 
+## The integrity `o` starts a netrun's fights with.
+func full_integrity(o: BOperativeState) -> int:
+	var seam := fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+	if not seam.health_counts:
+		return seam.integrity_scale
+	var street := StreetSession.make(c, K)
+	street.fw_seam = seam
+	return street.integrity_full(o)
+
+
 ## The integrity of whoever is on a netrun ({hp, max}), {} outside one: on the fight's scale, live in a fight, the run health carried to that scale
 ## (FwStreetAdapter.integrity_in) everywhere else on the street.
 func run_health() -> Dictionary:
@@ -310,7 +326,8 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	var scale: int = c.street.integrity_full if c.street.integrity_full > 0 \
+		else (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
@@ -605,8 +622,13 @@ func move(m: String) -> Dictionary:
 	var fell: Dictionary = archive.whereabouts(self)
 	var lost0: int = c.lost_ops.size()
 	var r: Dictionary = move0(m)
+	if sc0 == BCampaignState.SCREEN_FIGHT and c.screen == sc0 and ss != null and ss.fw != null and FwStreetAdapter.is_move(m):
+		inputs.append(m)  # a card or SEND IT changes the fight alone: nothing the cell or the archive reads
+		_log_move(m, r, sc0, raids0)
+		return r
 	cell_step()
 	archive.sweep(self)
+	crew_book.sweep(self)
 	if c.lost_ops.size() > lost0:
 		for o in crew0:
 			if not c.crew.has(o):
@@ -742,6 +764,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBFought.MOVE and c.screen == BCampaignState.SCREEN_BRIEF:
 		var why := RaidBFought.take(self, RaidBFought.moves_of(b))
 		return _ok() if why == "" else _no(why)
+	if a == RaidBBag.BUY or a == RaidBBag.BACK:
+		var no := RaidBBag.move(self, a, b)
+		return _ok() if no == "" else _no(no)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):
@@ -1450,6 +1475,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.fw_seam = fw_seam
 	ss.RK = RK
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick

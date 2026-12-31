@@ -17,6 +17,7 @@ var home_light := 1.0
 ## A campaign is played from here: the city's light comes with the camera, away from what the last one left.
 var begins := false
 var _back := 0.0  # how far it has come
+var _least := 1.0  # the least of the city's light on the way up: from there it goes on coming on the way down
 var _model: CityViewModel
 var _lit := -1.0
 
@@ -29,6 +30,11 @@ static var forced := false
 static func takes() -> bool:
 	var l := load(TitleCityLook.CONFIG_PATH) as TitleCityLook
 	return (forced or CityView3D.can_render()) and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
+
+
+## True when the city can be drawn here and somebody has opened it already: a page may lie over it.
+static func stands() -> bool:
+	return takes() and World.of_session().shown() != null
 
 
 ## The places of the city as facts for the World: nobody's ground yet but our HQ's.
@@ -63,8 +69,9 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	world.lend(screen)
 	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
-	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
+	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size if screen.size.y > 0.0 else screen.get_viewport_rect().size)  # a page that is put up with the game has no size yet
 	take(model)
+	world.build_house().set_light(home_light if ending == Ending.LOST else 1.0)  # it stands there before anybody flies to it
 	show_from(now)
 
 
@@ -83,6 +90,8 @@ func take(model: CityViewModel) -> void:
 	world.end_of_lights(1.0 if ending == Ending.LOST else 0.0)
 	world.core.set_gate(0.0 if ending == Ending.NONE else 1.0)
 	_core(1.0 if ending == Ending.NONE else 0.0)
+	if ending == Ending.NONE:
+		world.drop_fronts([])  # nobody's ground has no light of its own
 	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure
@@ -113,10 +122,15 @@ func _light(share: float) -> void:
 	if share == _lit:
 		return
 	_lit = share
-	_back = maxf(_back, 1.0 - share) if begins else 0.0
+	if begins:
+		_least = minf(_least, share)
+		_back = maxf(_back, 1.0 - _least + _least * (share - _least) / maxf(1.0 - _least, 0.001))
 	if ending == Ending.WON:
 		_core(_back)
-		world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+		if _back < 1.0:
+			world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+		else:
+			world.drop_fronts(HqFacts.everywhere())
 	elif ending == Ending.LOST:
 		world.drop_fronts(HqFacts.everywhere())
 		if begins:
@@ -198,6 +212,7 @@ func go_dark(share: float) -> void:
 		world.core.set_ours(ours, ours)
 	elif ending == Ending.LOST:
 		return  # nothing else burns any more
+	world.build_house().set_light(1.0 - smoothstep(look.quit_core, 1.0, share))
 	world.end_of_lights()
 	var home := world.at(CityViewModel.HOME)
 	var left := home.distance_to(GenomeCore.SITE) * pow(1.0 - share, 1.0 / look.out_slow)
@@ -230,6 +245,11 @@ func to_run(site: int, goal: WorldPose) -> CameraPath:
 ## Up out of the street of `site` and home.
 func from_run(site: int) -> CameraPath:
 	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(title, look.run_home, &"land")
+
+
+## Up out of the street of `site` to the stand of the city view.
+func run_to_rest(site: int) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(rest, look.run_home, &"land")
 
 
 func _high(site: int, turned: CityPose) -> WorldPose:

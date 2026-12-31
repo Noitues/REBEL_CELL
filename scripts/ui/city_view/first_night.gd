@@ -5,6 +5,9 @@ extends Control
 ##
 ## Use: put it over an opened `CityView` on the `World`, `begin`; on `asks` open the choice; `chosen` with what was picked; on `ended` the view is live. Its words
 ## stay until the first place is picked, then it frees itself. A press ends the part that runs. It changes nothing but the picture.
+##
+## In the game the choice is a page of its own, so the take is played by two of these: `rise` over the World alone (`RunBridge.first_night`), up to `asks`;
+## then the first operative is chosen; then the map opens, and `over` plays the morning on it.
 
 ## Our house waits for the first upgrade: open the choice.
 signal asks
@@ -26,6 +29,8 @@ const HAND_UNDER := 210.0
 static var forced := false
 ## A campaign was started and its map has not been shown yet; whether it is the profile's first one.
 static var waits := false
+## The night of that campaign has been seen: its map opens with the morning.
+static var risen := false
 static var _is_first := true
 
 var look: FirstNightLookData = load(FirstNightLookData.CONFIG_PATH)
@@ -63,20 +68,36 @@ static func is_on() -> bool:
 ## START was pressed: the next map that opens on the World begins with it. `first`: the profile's first campaign.
 static func expect(first: bool) -> void:
 	waits = is_on()
+	risen = false
 	_is_first = first
 
 
+## No campaign waits for its first map any more: another one is played.
+static func forget() -> void:
+	waits = false
+	risen = false
+
+
 ## The map `view` has opened and the camera stood at `from` before: the first night plays over it if a new campaign waits for it (else null).
-## The choice is opened on the panels of the scene; where none waits it goes on by itself.
+## The choice is opened on the panels of the scene; where none waits it goes on by itself. Once the night is over (`rise`) only the morning is played.
 static func over(view: CityView, from: WorldPose) -> FirstNight:
 	if not waits or not view.stage is World or from == null:
 		return null
 	waits = false
 	var night := FirstNight.new()
 	view.add_sibling(night)
+	if risen:
+		risen = false
+		night.dawn(view, _is_first)
+		return night
 	night.asks.connect(night._offer.bind(WorldPanels.layer()))
 	night.begin(view, from, _is_first)
 	return night
+
+
+## The one that plays over the map in `holder`, or null.
+static func under_way(holder: Node) -> FirstNight:
+	return holder.get_node_or_null(^"FirstNight") as FirstNight
 
 
 func _offer(panels: PanelLayer) -> void:
@@ -96,31 +117,60 @@ func _offered(_of: StringName, _at: Variant, id: String, panels: PanelLayer) -> 
 
 ## Starts over `view` with the camera at `from`; `first`: the profile's first campaign, with words; later ones are short.
 func begin(view: CityView, from: WorldPose, first: bool) -> void:
-	_view = view
-	_stage = view.stage as World
-	_house = _stage.build_house()
-	_model = view.model
+	_put_over(view)
+	_rises(view.stage as World, view.model, from, first)
+
+
+## The night alone, over `world` with the ground of `model` and no map yet: it ends with `asks`, and the camera stands where the map will have it.
+func rise(world: World, model: CityViewModel, from: WorldPose, first: bool) -> void:
+	_is_first = first
+	waits = true
+	risen = true
+	_rises(world, model, from, first)
+
+
+## The morning alone, over the map `view` that has just opened after the first choice.
+func dawn(view: CityView, first: bool) -> void:
+	_put_over(view)
+	_know(view.stage as World, view.model, first)
+	_go(Part.MORNING)
+
+
+func _know(world: World, model: CityViewModel, first: bool) -> void:
+	_stage = world
+	_model = model
 	_first = first
 	_pencil = PencilSet.under(self)
 	_home = _stage.at(CityViewModel.HOME)
 	_tower = _stage.at(CityViewModel.THEIRS)
-	for id in _model.ours:
-		_border = maxf(_border, _stage.reach(id, _home))
+
+
+## The map stands still until all is told.
+func _put_over(view: CityView) -> void:
+	_view = view
 	view.end_motion()
 	view.news = true
 	view.process_mode = Node.PROCESS_MODE_DISABLED
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.marks.veiled = view.model.places()
+	for c: Control in [view.marks, view.hand, view.line]:
+		c.visible = false
+
+
+func _rises(world: World, model: CityViewModel, from: WorldPose, first: bool) -> void:
+	_know(world, model, first)
+	_house = _stage.build_house()
+	for id in _model.ours:
+		_border = maxf(_border, _stage.reach(id, _home))
 	_rest = _stage.on_slant(_stage.rest(_model))
 	_path = CameraPath.new(from)
 	if first:
 		_path.to(before_us(), look.back_seconds).rest(look.stand_seconds).to(_rest, look.up_seconds)
 	else:
 		_path.to(_rest, look.later_seconds)
-	view.marks.veiled = _model.places()
-	for c: Control in [view.marks, view.hand, view.line]:
-		c.visible = false
 	_stage.set_spots([])
 	_stage.set_fires([])
+	_stage.show_from(from)  # `rest` moves the camera to measure
 	_go(Part.NIGHT)
 
 
@@ -219,9 +269,9 @@ func _show() -> void:
 			_say_whose()
 		else:
 			_lights(look.later_dark, look.later_ours, look.later_theirs)
-		var landed := _t >= _path.seconds()
-		_view.marks.visible = landed
-		_view.marks.queue_redraw()
+		if _view != null:
+			_view.marks.visible = _t >= _path.seconds()
+			_view.marks.queue_redraw()
 	else:
 		_ways_out()
 		_ends_there()
@@ -254,7 +304,7 @@ func _lights(dark: Vector2, ours: Vector2, theirs: Vector2) -> void:
 			ground[id] = Vector4(0, 0, 1, 0)
 			_stage.run_front(id, _tower, FAR * _gone(theirs), true)
 		else:  # ground that is not in play yet grows darker as we rise: so the city view has it
-			ground[id] = Vector4(0, 0, 0.0 if _view.moves.at("wake%d" % id) > 0.0 else up, 0)
+			ground[id] = Vector4(0, 0, 0.0 if id in _model.near or _model.free.has(id) else up, 0)
 			_stage.run_front(id, _tower, 0.0)
 	_stage.set_cut((1.0 - up) if out >= 1.0 else 0.0)
 	_stage.set_ground(ground)
@@ -379,7 +429,7 @@ func _people() -> void:
 func _draw() -> void:
 	var home := _stage.pixel(_home) if _stage != null else Vector2.ZERO
 	var seat := home + Vector2(24, -22)
-	if part == Part.CHOICE or (part == Part.NIGHT and _t >= _path.seconds()):  # here you may choose
+	if _view != null and (part == Part.CHOICE or (part == Part.NIGHT and _t >= _path.seconds())):  # here you may choose
 		draw_circle(seat, 15.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		draw_circle(seat, 12.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		for y: float in [-2.0, 5.0]:

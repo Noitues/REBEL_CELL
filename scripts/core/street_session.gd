@@ -118,6 +118,7 @@ func start(d: StreetState, op_id: int, opt: Dictionary) -> StreetState:
 	s.deck0 = BOperativeState.clone_deck(o.deck)
 	var hb: int = K.lv("hackRunHp") if s.boss and c.hacks.has(hack_of(HACK_VOLT)) else 0
 	s.max_hp = run_max_hp(o) + hb
+	s.integrity_full = integrity_full(o, hb) if seam().health_counts else 0
 	s.hp = s.max_hp
 	c.street = s
 	c.screen = BCampaignState.SCREEN_NETRUN
@@ -137,15 +138,31 @@ static func _copy_district(d: StreetState, s: StreetState) -> void:
 	s.d_fights = d.d_fights.duplicate(true)
 
 
+## The seam between the street and its fights: that of this session, else the shipped one.
+func seam() -> FwSeamConfigData:
+	return fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+
+
+## The full integrity of `o` in a fight, `hack` more health from a hack: their class, levels and uniques each count by themselves.
+func integrity_full(o: BOperativeState, hack: int = 0) -> int:
+	var parts: Array[int] = [K.lv("runHp%s" % o.cls) - seam().health_even, K.lv("runHpPerLv") * maxi(0, o.lv - 1), hack]
+	for x in o.deck:
+		parts.append(-_health_cost(x))
+	return seam().integrity_of(parts)
+
+
+## What card `x` takes from the most health of whoever has it in the deck.
+func _health_cost(x: TakeoverCardState) -> int:
+	var d: BCardData = K.card(x.k)
+	var cost: Dictionary = d.unique_def.get("cost", {}) if d.unique else {}
+	return int(cost.get("n", 0)) if String(cost.get("k", "")) == UQ_COST_MAXHP else 0
+
+
 ## Page `runMaxHp(o)`: runHp<class> + runHpPerLv x (level - 1), minus the maxhp costs of the uniques in the deck; at least 1.
 func run_max_hp(o: BOperativeState) -> int:
 	var cut: int = 0
 	for x in o.deck:
-		var d: BCardData = K.card(x.k)
-		if d.unique:
-			var cost: Dictionary = d.unique_def.get("cost", {})
-			if String(cost.get("k", "")) == UQ_COST_MAXHP:
-				cut += int(cost.get("n", 0))
+		cut += _health_cost(x)
 	return maxi(1, K.lv("runHp%s" % o.cls) + K.lv("runHpPerLv") * maxi(0, o.lv - 1) - cut)
 
 
@@ -363,7 +380,7 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
 		rack = FwRack.of_street(c.seed, street_ord, fw_content.cfg)
 	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
-		held, bench_classes(op), rack)
+		held, bench_classes(op), rack, s.integrity_full)
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
@@ -766,6 +783,9 @@ func bank_run() -> void:
 ## Page `healRun(C, n)`: heals up to max run health; returns the health gained.
 func heal_run(n: int) -> int:
 	var s: StreetState = c.street
+	if s.integrity_full > 0:  # whole integrity: every full or begun `health_step` of a heal is 1
+		var had := FwStreetAdapter.integrity_in(s.hp, s.max_hp, s.integrity_full)
+		n = FwStreetAdapter.hp_of(mini(s.integrity_full, had + ceili(float(n) / seam().health_step)), s.max_hp, s.integrity_full) - s.hp
 	var h: int = maxi(0, mini(n, s.max_hp - s.hp))
 	s.hp += h
 	return h

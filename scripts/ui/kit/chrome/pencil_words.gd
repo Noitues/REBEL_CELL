@@ -20,15 +20,21 @@ const CROWN_GAP := 10.0
 
 var words: String = "":
 	set(v):
+		if v == words:
+			return
 		words = v
 		_rebuild()
 var tilt: float = 0.0:
 	set(v):
+		if v == tilt:
+			return
 		tilt = v
 		_rebuild()
 ## The grease ink (PENCIL_PLAN yellow, or PENCIL_THREAT red) and the type step (parity PAUSE: a note under a sticker).
 var color: Color = Palette.PENCIL_PLAN:
 	set(v):
+		if v == color:
+			return
 		color = v
 		_rebuild()
 var step: int = STEP:
@@ -37,8 +43,11 @@ var step: int = STEP:
 		_rebuild()
 var crown := false:
 	set(v):
+		if v == crown:
+			return
 		crown = v
 		_rebuild()
+var _laying := false  # more is still to be set
 var _tex: Texture2D = null
 var _holder: Node2D = null
 var _word: GreasePencilWord = null
@@ -62,9 +71,12 @@ func _init(p_words: String = "", p_tilt: float = 0.0, p_crown: bool = false, p_a
 	_holder = Node2D.new()
 	_holder.name = "Wax"
 	add_child(_holder)
+	_laying = true
 	words = p_words
 	tilt = p_tilt
 	crown = p_crown
+	_laying = false
+	_rebuild()
 	resized.connect(_place)
 
 
@@ -91,7 +103,7 @@ func _get_minimum_size() -> Vector2:
 
 
 func _rebuild() -> void:
-	if _holder == null:
+	if _holder == null or _laying:
 		return
 	if _tex != null:
 		if _art == null:
@@ -102,10 +114,12 @@ func _rebuild() -> void:
 		if _word == null:
 			_word = GreasePencilWord.new()
 			_word.name = "Words"
+			_word.text = ""
+			_word.text_step = step
 			_holder.add_child(_word)
-		_word.text = words
 		_word.ink = ink()
 		_word.text_step = step
+		_word.text = words
 		if crown and _crown == null:
 			_crown = GreasePencilMark.new()
 			_crown.name = "Crown"

@@ -2,6 +2,51 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `aba9d70a2`: the twelve talents' words, health counts (off), a faster CONTINUE
+**Take `aba9d70a2`** (the commit before this report). Hub batch 27 is merged in. No golden and no save format changed.
+
+**The title's loader did go past `BOldRaidSave`: fixed.** `BCampaignLoader` called `load_save` itself. It opens through `BOldRaidSave.open` now, and `BGame.take_campaign` keeps the copy of the file before it takes the campaign over. That is one line in doors' file; please tell them.
+
+**1. The twelve cross-trained talents:** "Puts one BLAST in your deck." and so on, through page, export and import. A test compares each sentence with the card the rules add. `talent_wheel_look.json` still holds the old sentences; nothing on the screen reads them.
+
+**2. Max health counts: behind `health_counts` in `fw_seam_config.tres`, off.**
+- **Rounding, my proposal: each part alone, towards none.** FIXER 16, HACKER 14, GUNNER and SAPPER 15, a level +1, OVERVOLT +4, U_ENERGY (3) -1, U_ECHO (4) -2. Then every text has one true number. Rounded as one sum, a unique of 3 costs 1 for one class and 2 for another. FIXER 17 would mean rounding away from none, and then HACKER is 13.
+- **Heals, my proposal: whole numbers.** 6 and 5 both give 3, for everybody.
+- **The table: the odds do not move.** 60 seeds, 900 streets, each played twice with the same dice, off and on:
+
+| Level | Streets | Full health, on | Won, off | Won, on | Left at the end, off | On |
+|---|---|---|---|---|---|---|
+| 1 | 180 | 14 to 16 | 41% | 41% | 11.3 | 11.2 |
+| 2 | 180 | 15 to 17 | 74% | 74% | 14.0 | 15.0 |
+| 3 | 180 | 16 to 18 | 87% | 87% | 14.5 | 16.5 |
+| 4 | 180 | 17 to 19 | 96% | 96% | 14.4 | 17.4 |
+| 5 | 180 | 18 to 20 | 98% | 98% | 14.7 | 18.6 |
+
+| Won, off = on | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| FIXER (45 each) | 36% | 78% | 91% | 93% | 100% |
+| GUNNER (44) | 23% | 75% | 82% | 98% | 95% |
+| HACKER (46) | 50% | 72% | 89% | 96% | 98% |
+| SAPPER (45) | 53% | 73% | 87% | 98% | 98% |
+
+- **Not one street of 900 ended otherwise**, so I looked for a fault first. There is none: fights are lost with the last wedge on the wheel, not with the last health. Level 1, 90 streets, by full health:
+
+| Full health | 5 | 8 | 11 | 15 | 60 |
+|---|---|---|---|---|---|
+| Won of 90 | 18 | 28 | 35 | 37 | 38 |
+
+- **For the designer:** from 15 up, health is worth almost nothing to this bot. If it shall matter, the scale has to be about 8 to 10, or a lost wedge has to cost more of it; turning the switch on alone changes a number, not a fight.
+- **Limits of the table:** a simple bot that looks one move ahead; someone who trades health for wedges may feel it more. Levels 2 to 5 got theirs from netruns won by the developer's move, with the first card and implant taken each time; the tier changes with the level (1, 2, 3, 1, 2), so compare off with on, not level with level.
+- Before it goes on: format 15, and the three health texts. The offers still speak in the 30s ("+6 RUN HEALTH", "24/30") beside a fight in 15s, as today.
+
+**3. A late campaign's CONTINUE.** Two campaigns of 1,150 and 1,100 moves, best of eight: **0.80 to 0.53 s and 0.76 to 0.45 s.** After every one of the 2,252 steps the campaign, fight, log, archive and crew book are the same, bit for bit.
+- **Placing the sites on the city** (0.19 to 0.05 s, new campaigns too): it looked at the street beside every building before asking whether it is nearer. The same buildings win at 300 random points in three cities.
+- **After a card or SEND IT** nothing outside the fight is read again, and a fight no longer makes its list of statuses anew for each wedge. The second also makes fights and forecasts faster. It touches `fw_resolver.gd` and `fw_content.gd`: please tell fight.
+- **No raid is in these two campaigns** (the bot never got one). Ten late raids took 0.64 s in all, measured apart.
+- **What a player waits for is not the replay:** the model of the city takes 11 to 12 s in this container, on the workers. The loader asks for it while the title shows. That is where the next saving is, if doors or city want it.
+
+**Checks:** parse, smoke, validate pass. 68 scripts (all four-wedge, streets, saves, campaigns, goldens): 529 tests, 1 failing: `test_fw_wheel_parts`, only after other fight scripts, alone it passes. It fails the same without parts 2 and 3; it is fight's. The browser's 127 golden files replayed the same after part 1; parts 2 and 3 do not touch the browser. The whole fast tier was not run.
+
 ## `cec999d72`: the classes' lines, "out" prepared (off), old raids in saves
 **Take `cec999d72`** (the commit before this report). No golden and no save format changed.
 

@@ -36,11 +36,7 @@ const NO_TARGET: int = -2
 
 ## How many `k` buffs wedge `w` carries.
 static func count(w: FwWedge, k: String) -> int:
-	var n: int = 0
-	for x in w.b:
-		if x == k:
-			n += 1
-	return n
+	return w.b.count(k)
 
 
 ## EXPOSED: what it adds to every damage the wedge takes (a hit, a tick, card damage, a turned heal).
@@ -118,7 +114,7 @@ static func side_fx(s: FwState, c: FwContent, t: FwWedge, k: String = "") -> voi
 	# ETCHING ACID (v24): VIRUS on a corp wedge that holds block also gives it CORRODE
 	if k == VIRUS and t.blk > 0 and s.pk.has("I_ETCHING"):
 		_rider(s, c, t, CORRODE, FwPerks.pn(s, c, "I_ETCHING"))
-	if s.pk.has("I_LENS") and not s.tk.has("lens") and status_ids(c).has(k):
+	if s.pk.has("I_LENS") and not s.tk.has("lens") and c.acting_statuses().has(k):
 		s.tk["lens"] = 1
 		for j in range(s.wedges.size()):
 			if s.wedges[j] != t and s.pointed(j, c.cfg):
@@ -143,15 +139,6 @@ static func ovr(s: FwState, c: FwContent, w: FwWedge, i: int) -> void:
 	if w.o == C and int(w.st[JAM]) == 0 and s.pk.has("OVERRIDE"):
 		w.hp -= FwPerks.pn(s, c, "OVERRIDE") + ex(c, w)
 		take(s, c, i)
-
-
-## The status ids that count as statuses (reading 1): the ones a status card carries, sorted.
-static func status_ids(c: FwContent) -> Array[String]:
-	var out: Array[String] = []
-	for k in c.status_ids:
-		if c.statuses[k].reading != 0:
-			out.append(k)
-	return out
 
 
 ## Slots of the nearest `reach` wedges on each side of `i` that are (`ally`) / are not on its own side; `all` = every such wedge.
@@ -351,7 +338,7 @@ static func info(s: FwState, c: FwContent, i: int, flat: bool = false) -> FwActI
 	# CROSSFIRE NEXUS's cost: the corp's first ATTACK wedge hits for more (inside SEND IT: the one fixed when it started)
 	if corp and f.type_name == ATTACK and FwPerks.uq(s, "NEXUS") and i == (int(s.sn["c"]) if not s.sn.is_empty() else first_atk(s, c)):
 		f.amp += cfg.nexus_cost
-	for k in status_ids(c):
+	for k in c.acting_statuses():
 		if count(w, k) > 0 or (corp and pt and e.signature_status == k):
 			f.sts.append(k)
 	f.all = count(w, "ALL") > 0
@@ -760,7 +747,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	if rpt and sg_card == "FOLLOWUP":
 		val += shot
 	val = maxi(0, val)
-	var stats: Array[String] = status_ids(c)
+	var stats: Array[String] = c.acting_statuses()
 	# DRAIN on a STATUS moves the statuses off your allies onto the enemies it reaches.
 	if inf.drain and ty == STATUS and not hay:
 		var moved: Dictionary = {}

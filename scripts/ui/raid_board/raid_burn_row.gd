@@ -1,6 +1,6 @@
 class_name RaidBurnRow
 extends Control
-## The netrun cards of this raid, fanned along the lower edge of the screen while they are on the streets; one of them may be burned.
+## The netrun cards of this raid, small and whole in a fan at the lower edge of the screen while they are on the streets; the one pointed at grows; one of them may be burned.
 
 ## Card `id` is burned.
 signal burned(id: String)
@@ -9,11 +9,11 @@ signal told(on: Control, title: String, words: String)
 
 const GAP := 10.0
 const TILT := 4.0
-## How far (px) a card stands out of the edge: at rest, pointed at, ready to burn.
-const OUT := Vector3(34, 108, 132)
+## How big a card is at rest (share).
+const SMALL := 0.6
+## How far (px) a card stands out of the edge: at rest, pointed at, ready to burn. All of it is seen, always.
+const OUT := Vector3(80, 130, 150)
 const SPEED := 620.0
-## So far the others stand out while one is ready.
-const LOW := 14.0
 
 var cards: Dictionary = {}  # id -> RaidBurnCard
 var _book: RaidBoardBook
@@ -82,25 +82,32 @@ func _seat() -> void:
 	var i := 0
 	for c: RaidBurnCard in cards.values():
 		var off := i - (n - 1) * 0.5
-		c.position.x = size.x * 0.5 + off * (RaidBurnCard.SIZE.x + GAP) - RaidBurnCard.SIZE.x * 0.5
-		c.position.y = size.y - c.out  # at the lower edge from the first frame
+		c.position.x = size.x * 0.5 + off * (RaidBurnCard.SIZE.x * SMALL + GAP) - RaidBurnCard.SIZE.x * 0.5
+		_place(c)  # at the lower edge from the first frame
 		c.pivot_offset = Vector2(RaidBurnCard.SIZE.x * 0.5, RaidBurnCard.SIZE.y)
 		c.rotation_degrees = off * TILT
 		i += 1
 
 
+## Card `c` stands as far out as it says, and grows on its way from its rest.
+func _place(c: RaidBurnCard) -> void:
+	var share := lerpf(SMALL, 1.0, clampf(inverse_lerp(OUT.x, OUT.y, c.out), 0.0, 1.0))
+	c.scale = Vector2.ONE * share
+	c.position.y = size.y - c.out - RaidBurnCard.SIZE.y * (1.0 - share)
+
+
 func _process(delta: float) -> void:
 	for c in _sinks:
 		c.out = move_toward(c.out, 0.0, SPEED * delta)
-		c.position.y = size.y - c.out
+		_place(c)
 		if c.out <= 0.0:
 			c.queue_free()
 	_sinks = _sinks.filter(func(c: RaidBurnCard) -> bool: return c.out > 0.0)
-	var one_ready := cards.values().any(func(c: RaidBurnCard) -> bool: return c.ready_to_burn)
 	for c: RaidBurnCard in cards.values():
-		var goal := OUT.z if c.ready_to_burn else (OUT.y if c.is_hovered() or c.has_focus() else (LOW if one_ready else OUT.x))
+		var goal := OUT.z if c.ready_to_burn else (OUT.y if c.is_hovered() or c.has_focus() else OUT.x)
 		var moves := c.out != goal
 		c.out = goal if Settings.reduce_motion else move_toward(c.out, goal, SPEED * delta)
-		c.position.y = size.y - c.out
+		_place(c)
+		c.z_index = 1 if goal > OUT.x else 0  # over its neighbours
 		if moves and c.out == goal and goal > OUT.x and _book != null:  # its words go over it, wherever it stands now
 			_say(c)

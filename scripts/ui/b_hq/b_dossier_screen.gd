@@ -876,7 +876,7 @@ func _cell_wide(rp: Control, y0: float) -> void:
 			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
 	for o in c.crew:
 		for t in o.tal:
-			var bt: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(t))
+			var bt: String = BHqLook.bench_text(gs.cell.bench_of(t))
 			if bt != "":
 				var tal: BTalentData = gs.RK.talents.get(t, null)
 				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t

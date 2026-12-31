@@ -98,7 +98,7 @@ func _by_itself() -> void:
 		if _live.is_busy() or _live.is_running():
 			_view.finish()
 			continue
-		var move := RaidLivePlayer.next(_live)
+		var move := _wish([])
 		if move.is_empty():
 			break
 		_live.play(move)
