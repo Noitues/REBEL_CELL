@@ -1,8 +1,8 @@
 extends Control
 ## Films the start of the joined game, with saves of its own and only what a player can press: from the title by START through the first night to the first
 ## run, and practice there and back.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first | later | practice | leave
-## `later`: another campaign is saved already, the night is short. `leave`: practice is left in the middle.
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first | later | practice | leave | dark
+## `later`: another campaign is saved already, the night is short. `leave`: practice is left in the middle. `dark`: the lights of QUIT, without the end of the program.
 
 const DIR := "user://first_lab"
 const SEED := 2
@@ -31,6 +31,9 @@ func _ready() -> void:
 	await _wait(LOOK * 2.5)
 	if "practice" in args or "leave" in args:
 		await _practice("leave" in args)
+	elif "dark" in args:
+		LightsOut.start(_title(), _title().city.look.quit_seconds, _title().city.go_dark, func() -> void: pass)
+		await _wait(_title().city.look.quit_seconds)
 	else:
 		await _first()
 	await _wait(LOOK * 2.0)
