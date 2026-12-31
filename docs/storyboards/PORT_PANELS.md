@@ -61,6 +61,15 @@ Everything after a "+" is **not shown by the port today**.
 
 This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and starts on that merge once it is pushed. The three classes and the `.tres` are renamed in the merge: **not again here**.
 
+## As built (slice 2, 2026-12-31)
+- **CREW** is `PanelRosterPage` round `BRosterBook`, **HQ** is `PanelArchivePage` round `BDossierScreen` at OUR CELL. Both read `PanelPlace.session`; a move goes to `PanelPlace.act`. Without a session (raid board, labs) the old pages stand.
+- `BGame._tell_panels` says the mode at every refresh. `BHudBooks` and `BMenuScreen` are no longer made by the game; their files and tests are still there.
+- Leaving through PAUSE saves first (`PanelPlace.save`); when that fails it says so and asks again, for the title as for the desktop.
+- **Mended:** BENCH and SELL are grey where the campaign refuses them (`crew_why`); who is out reads OUT with the fight's own HP; everybody else on the same scale; Slap Stack only on the map; ENEMIES lists the machines of the four-wedge fight and fills as they are met; a right-click on a wedge of theirs opens its page; looking at a person writes nothing to them; post-it words 15 px (one long name 14 in the ROSTER: Micro-Missile Pod); cream tape; no weapon stickers in the ARCHIVE.
+- **LOST** is a leaf of the ROSTER once somebody is lost: `BArchiveLog.lost` keeps the person, the street and the machine. It is in the save, not in the digest; an old save's replay finds them again.
+- **The boss's paper** is the last entry of INCIDENT REPORTS (`FwBossDoc`): live in the boss's fight, else as that fight would begin with the sites held now.
+- **Not done: the HQ screen's prices in paper ink.** `docs/STANDING_RULES.md` has the designer's own rule (25 Nov): credit costs in red grease pen with a $, on every screen. Asked in the report.
+
 ## What `art-pass` adds (6f2961bc, its `docs/DECISIONS.md`)
 - **HQ is a table of notebooks** (designer, 1 Dec): "HQ direction: the notebook table", in place of the neon HQ. Closed books fanned on a dark desk covered in stickers and graffiti; the picked one slides to the centre and opens. `/root` in front, with ROSTER, ARCHIVE and WAR CHEST (workshop, inventory, depot, vault, repair, deflect heat). No later word on it was found up to 12 Dec. **The port does not have it** (picture 13 is the neon HQ), and only the briefs (`docs/handoff/art_dv5/briefs/DV10` to `DV14`) are on the branch, no pictures. Ruled 2026-12-31: the neon HQ through the join, the table right after it. Plan and still: `HQ_TABLE.md`. The raid's HOLO / CITY gets another free key, shown on its button; C stays CREW.
 - **`/root` is newer than our plate:** on that table the title box reads `/root` and the hub of the wheel reads DOCTRINE; the REPAIR sticker lies clear of the wheel. The DV8 paint stays. Its art is not on `art-pass` either: no file there carries it, only the briefs DV7 and DV8.
@@ -72,3 +81,5 @@ Panels owns `BHqScreen` too: a place opened from the city map, mounted like the 
 
 ## Two rows for PAUSE, once the port's campaign is in (agreed with doors, 2026-12-31)
 RESTART THIS FIGHT / RAID and RESTART THE CAMPAIGN (SAME SEED), two presses each. `PauseMenu` owns the rows and sends `restart_fight_pressed` and `restart_campaign_pressed`; doors does what follows. A place says through `PanelPlace`, beside `leave`, whether it can start again and which word it is; otherwise there is no row. SAVE and LOAD of the port's menu are not taken.
+
+Built: `PauseMenu.offer_restarts`, keys G and S; the first press shows a red note, the second sends. A place sets `PanelPlace.restart_fight` with `restart_word` ("FIGHT" or "RAID") and `restart_campaign`; the panel is gone before they are called. `BGame` sets neither yet: that is the doors group's, so no row shows in the game.
