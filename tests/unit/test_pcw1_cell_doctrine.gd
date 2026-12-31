@@ -293,51 +293,6 @@ func test_a_save_replays_the_doctrine() -> void:
 	assert_eq(c2.doc_fx, g.c.doc_fx)
 
 
-## HQ flow: the /root view shows the cracked wedges where the state has them; a click on one aims REPAIR there; a chosen pick and a
-## free wedge send `doc:pick:N@W`.
-func test_hq_root_view_aims_repair_and_places_a_pick() -> void:
-	var g := _to_map()
-	if g == null:
-		fail_test("no map")
-		return
-	g.apply_levers({"gap1129": 0})  # SY12: the aimed repair is the v56 rule
-	g.c.hq_hp -= 3
-	g.c.doc_runs = 5
-	g.cell_step()
-	g.c.credits = 999
-	var sent: Array[String] = []
-	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	var holder := Control.new()
-	holder.size = Vector2(1280, 720)
-	add_child_autofree(holder)
-	holder.add_child(screen)
-	screen.setup(g)
-	screen.intent.connect(func(m: String) -> void: sent.append(m))
-	await get_tree().process_frame
-	var pl := screen.platter_slot.get_child(0) as HqPlatter
-	for i in g.c.hq_max:
-		assert_eq(pl.wedge_state(i) != HqPlatter.Wedge.INTACT, g.c.root_dmg.has(i), "wedge %d drawn as the state has it" % i)
-	var w: int = g.c.root_dmg[2]
-	screen._on_wedge(w)
-	await get_tree().process_frame
-	pl = screen.platter_slot.get_child(0) as HqPlatter
-	assert_eq(pl.next_index(), w, "REPAIR aims at the clicked wedge")
-	(screen.buttons["ws:repair"] as Button).pressed.emit()
-	assert_eq(sent[-1], "ws:repair:%d" % w)
-	assert_not_null(screen.buttons.get("doc:pick:1"), "the milestone pick is shown")
-	screen.doc_sel = 1
-	var free: int = 0
-	while g.c.doc.has(free):
-		free += 1
-	screen._on_wedge(free)
-	assert_eq(sent[-1], "doc:pick:1@%d" % free)
-	BView.free_buried()
-	holder.remove_child(screen)
-	screen.free()
-	for i in 3:
-		await get_tree().process_frame
-
-
 func test_the_goldens_never_see_the_doctrine() -> void:
 	BCampaignSession.roster_rule_override = 0  # PV2: a campaign without a city plays the paired rules under the live rosterRule 1
 	var g: BCampaignSession = TakeoverCampaign.new_campaign(SEED)

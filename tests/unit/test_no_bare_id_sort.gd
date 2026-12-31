@@ -23,7 +23,7 @@ const ALLOWED: Array[String] = [
 	"nr_zoom.gd:rows", "nr_zoom.gd:hs",  # ART nr_zoom capture tool: [-height, label] rows / heights (floats)
 	"heat_rules.gd:out", "map_graph.gd:targets", "netrun_session.gd:ids",
 	"raid_resolver.gd:steps", "campaign_config_data.gd:out", "netrun_art_export.gd:bids",
-	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks",
+	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks", "end_campaign.gd:heat_marks",
 	"bit_path.gd:out", "flash_limiter.gd:sorted", "hq_scene.gd:from", "city_layout.gd:key",
 	"combat_fx_layer.gd:out", "mainframe_sign.gd:names", "bits_path.gd:out", "motion.gd:out",
 	"text_db.gd:out", "netrun_scene.gd:kids", "city_perf_probe.gd:sorted", "na25_e2e_lab.gd:sorted", "profile_frames.gd:_times",

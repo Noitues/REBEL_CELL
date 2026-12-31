@@ -32,8 +32,8 @@ const VERB_TILTS: Array[float] = [-2.0, -1.0]
 const TITLE_STICKER_PX := 30.0
 const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
-## From the concept's place for the motto: clear of what the first sticker says.
-const MOTTO_BY := Vector2(90, -20)
+## From the concept's place for the motto: under the sign, clear of what the first sticker says.
+const MOTTO_BY := Vector2(70, 4)
 ## The menu goes so fast (seconds) when the camera leaves the title.
 const LEAVE_SECONDS := 0.15
 ## A city that has been on the page for so long is built in advance.
