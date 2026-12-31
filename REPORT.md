@@ -1,5 +1,13 @@
 # Reports of group city, newest first
 
+## 31 Dec: film of the port's campaign on the city (c4bbe3ee9, claude/helper-city)
+**`films/port_rounds.mp4`**, 51 s: the first three runs of seed 2 (Raven Mast, Iron Yard, Iron Yard again deeper), crew growing after each, and the raid that the third run was said to bring stands at the place shown. The facts are the port's own: its bot played by the rules and what the city was told was recorded; the fights are left out. It is a lab scene (`port_rounds_lab.tscn`), not the joined game.
+- **To see in it:** on the third way up (about second 45) see-through brown columns cross the picture for a moment, in the second stretch of Iron Yard. They look like something of the street close to the camera; I have not found out what. For world, or for me when the join is there.
+- fight and rooms have been told about the street table. The posts question is open in DECISIONS.
+- cf7afb49 stays the hash to join; what came after it is only the handoff folder, this lab and two notes.
+
+I rest until the joined tree is on claude/helper-fight.
+
 ## 31 Dec: the port's campaign on the city, first half (9327a34f1, claude/helper-city)
 `docs/handoff/city_port/` (README there): `CityCampaign` filled from `BCampaignSession`, with its places and its test. 7 of 7 pass in the tree of `port-campaign-b`; a wrong raid target makes the test fail. Nothing in the running game changed, so **cf7afb49 stays the hash to join**.
 - The drawn city fits: five districts beside our HQ for tier 1, five at the edge for tier 3. Only three in the middle, so chains A and C have two sites in their outer district, one after the other.
