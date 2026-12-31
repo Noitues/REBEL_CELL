@@ -22469,6 +22469,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Second raid**: evidence 62 -> 26 (about 117 -> 81), for batch 32. A strong bot holds it in 36% then (17% before; the browser's own bot holds its second raid in 33%). One number undoes it.
 - The enemy's own name stands small under FIGHT on a street door (batch 32); this changes "the enemy's sign is not shown at the door", which stays true for signs.
 - What is seen after every run and every fight takes less time (orchestrator, 2026-12-31): last pick to the run's report, and report to the city with all told, 3.5 s at most each; pick to street about 1.4 s. More happens at once and nothing is left out: the wall opens while the page falls, the ground just won lights up while the camera still comes to rest, the picked sticker flies faster. The campaign's first run keeps its time, and so does what opens once (a tier's new places, their HQ). `*_again` in `run_end_look.tres` and `CityNewsLookData`, `NotebookLook.pick_pace`.
+
 ## 2026-12-31: Signatures count in raids, a GHOST can choose its side street (group raidend, batch 31)
 - **The signature everybody is drafted with now works in a raid** (`RaidBCampaign.talents_of`). Only the wheel knows it, and the raid read only the list of taken talents, so the 16 signatures with a raid rule did nothing. An older save has it from its next raid on.
 - **`{"do": "aim", "corner", "to"}`** is a move of the raid (`RaidBInput`): the rule for the GHOST's side street was there, but no move reached it. The board has no control for it yet: FALSE ORDERS of a GHOST take the first side street until it has one.
@@ -22476,8 +22477,16 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Every rank II and III card of a raid upgrade is a whole sentence with a subject. The class badge on an upgrade has the sticker's own colour, no black disc.
 - Not changed, only proposed (REPORT.md of helper 1): less evidence in the second raid (`wave_evidence`, second number, 62).
 
+## 2026-12-31: The second raid has less evidence than in the browser (orchestrator, on helper 1's measurement; batch 32)
+- `wave_evidence`, second value: 62 → **26**. Ours, not the browser's: with four people instead of five, a strong bot that buys and chooses well held the second raid in 17% of tries, with 26 in about 36% (the browser's own bot: 33%). One number in `content/config/raid_b_ground.tres` undoes it. The first raid stays.
+- `wave_evidence_before` keeps the browser's row: for the parity tests, and for raids fought before this.
+- A save replays its inputs, so raids already fought are replayed as they were, without signatures and with 62 (`raidsFrom` in the save, no new format number); every raid after loading is a new one. A save of batch 32 has the new raids and does not say so: a save without `raidsFrom` is replayed the old way first, and today's way if that does not lead to where it stood. Without it a campaign saved in batch 30 or 31 with raids behind it would be refused (`tests/fixtures/raid_b/saved_in_batch_30.json`, `_31`, `_32`).
+
+## 2026-12-31: The GHOST's side street on the board (orchestrator; batch 32)
+- Where somebody with GHOST has laid FALSE ORDERS, the side streets of that corner light up; an arrow lies on the one they send the column down (the first until somebody chooses), the sign for a choice (`ChoiceMark`) on the others, and a press takes one. In the plan and while they walk. `docs/storyboards/raid/ghost_side_street.md`.
+
 ## 2026-12-31: Batch 32 (orchestrator)
-- **The second raid is easier than the browser's**: `wave_evidence` second number 62 -> 26, so about 81 instead of 117 to burn. Our strong bot then holds it in 36% (17% before). The parity checks keep the browser's number (`RaidBNextCheck.BROWSER_EVIDENCE`); one number undoes it.
+- **The second raid is easier than the browser's**: `wave_evidence` second number 62 -> 26, so about 81 instead of 117 to burn. Our strong bot then holds it in 36% (17% before). The parity checks keep the browser's number (`wave_evidence_before`); one number undoes it.
 - **City map: a colour belongs to an owner.** Pink = our HQ only; one warm gold = ours; green = Solace, whole blocks; small blue and violet neon = nobody's; red = danger; orange-red = fire, Heat, raids.
 - **The enemy's own name stands small under FIGHT** on a street door.
 - **Signatures count in raids**, so a raid is no longer the same as in an older save with the same moves.

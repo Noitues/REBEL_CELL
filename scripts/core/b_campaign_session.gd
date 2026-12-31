@@ -281,6 +281,8 @@ var guided_done: bool = false
 ## there was such a shop (what was played before replays by the old rules), NEVER: not at all.
 var fw_goods_from: int = 0
 const NEVER := -1
+## From this input on raids are made as today (`BCampaignState.raids_now`): 0 for a new campaign; for one that was saved before, what it had played by then.
+var raids_from: int = 0
 ## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
 var streets_started: int = 0
 
@@ -668,6 +670,7 @@ func move(m: String) -> Dictionary:
 				archive.add_lost(o, fell)
 	inputs.append(m)
 	goods_step()
+	raids_step()
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
 		restart_at = inputs.size()
@@ -726,6 +729,18 @@ func goods_step() -> void:
 		c.offer.buy = PackedStringArray()
 
 
+## Raids as today, once `raids_from` inputs are played.
+func raids_step() -> void:
+	c.raids_now = raids_from != NEVER and inputs.size() >= raids_from
+
+
+## A campaign saved before raids were made as today has them from now on.
+func raids_as_today() -> void:
+	if raids_from == NEVER:
+		raids_from = inputs.size()
+		raids_step()
+
+
 ## A campaign begun before there was such a shop gets it from now on.
 func sell_four_wedge() -> void:
 	if fw_goods_from == NEVER:
@@ -758,6 +773,8 @@ func restart() -> Variant:
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
 	g2.goods_step()
+	g2.raids_from = mini(raids_from, restart_at)
+	g2.raids_step()
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.raid_seen = raid_seen.duplicate()  # what the player has seen, they have seen
