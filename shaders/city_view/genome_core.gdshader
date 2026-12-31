@@ -26,6 +26,9 @@ uniform vec2 lamps[8]; // metres from the middle
 uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
 uniform vec2 bay = vec2(6.4, 74.0);
 uniform vec3 bloom_up = vec3(0.0, 40.0, 0.0); // THE BLOOM climbs it: how high its front stands, metres below it until all is overgrown, strength (0: none)
+uniform float glass = 0.0; // seen from near, by a run that climbs it: 1 = black glass with its light inside, lit rooms behind the windows
+uniform vec3 storey = vec3(0.0, 3.0, 0.4); // world units: where floor 0 is, how high a floor, half a window's height
+uniform float window_up = 1.2; // a window's middle over its floor
 uniform int rooms = 0; // of a run, that stand open in it (`GenomeCore.open_rooms`)
 uniform mat4 room_into[24]; // into each one's window: x along it, y up, z out
 uniform vec4 room_half[24]; // half its window (x, y), how deep it goes (z), 1 = an oval window (w); world units
@@ -84,6 +87,151 @@ bool in_room(vec3 p, vec3 eye) {
 	return false;
 }
 
+const vec3 SOLACE = vec3(0.16, 1.0, 0.62);
+
+const vec3 ICE = vec3(0.80, 1.0, 0.94);
+const vec3 LIME = vec3(0.62, 1.0, 0.05); // what we have put out glows in ours
+uniform vec3 helix = vec3(1.5708, 0.2327, 9.5); // the angle of floor 0, how much further each floor is turned, how far a strand stands from the axis (world units)
+
+// A double helix drawn at `u`, `v` (one is as wide as 1): its two lines and its rungs.
+float twist_at(float u, float v, float px) {
+	float a = sin(v * 3.3) * 0.36;
+	float lines = max(1.0 - smoothstep(0.05, 0.05 + px, abs(u - a)), 1.0 - smoothstep(0.05, 0.05 + px, abs(u + a)));
+	return max(lines, 0.6 * step(abs(u), abs(a)) * step(abs(fract(v * 2.6) - 0.5), 0.10));
+}
+
+// What is behind a pane at `p` for an eye that looks along `d`: a lit floor, a ceiling with its lamps, and strands in their tanks at the back. World units.
+vec3 behind(vec3 p, vec3 face, vec3 d, vec3 light, float on) {
+	float n = floor((p.y - storey.x) / storey.y);
+	float mid = storey.x + n * storey.y + window_up;
+	float low = mid - storey.z * 1.05, top = mid + storey.z * 1.15;
+	vec2 flat_way = normalize(face.xz + vec2(0.0001));
+	if (dot(flat_way, d.xz) < 0.0) flat_way = -flat_way;
+	float back = storey.z * 1.7 / max(dot(d.xz, flat_way), 0.08);
+	float t = d.y < -0.001 ? (low - p.y) / d.y : (d.y > 0.001 ? (top - p.y) / d.y : 1e5);
+	bool wall = t > back;
+	vec3 q = p + d * min(t, back);
+	float u = dot(q.xz, vec2(-flat_way.y, flat_way.x));
+	float deep = clamp(min(t, back) / back, 0.0, 1.0);
+	vec3 c;
+	if (wall) {
+		float cell = u / (storey.z * 0.62), up = (q.y - low) / (top - low), x = fract(cell) - 0.5;
+		float px = clamp(fwidth(p.y) / storey.z * 2.0, 0.02, 0.4);
+		float tank = step(abs(x), 0.40);
+		c = mix(vec3(0.05, 0.10, 0.10), light * (up < 0.2 ? 0.55 : (up < 0.5 ? 0.30 : 0.16)), tank);
+		c += mix(ICE, light, 0.6) * 0.34 * tank * twist_at(x, up * 3.4 + floor(cell) * 1.7, px);
+		if (up > 0.94) c = ICE;
+	} else if (d.y < 0.0) {
+		c = mix(ICE * 0.5, light * 0.75, 0.45 + 0.4 * deep);
+	} else {
+		c = fract(u / (storey.z * 0.6)) < 0.3 ? ICE * 1.5 : light * 0.4;
+	}
+	return c * mix(0.03, 1.15, on);
+}
+
+// The column of light in the crown: a mint line down its middle, white round it, and its glass rungs across.
+vec3 light_column(vec3 p, vec3 d, vec3 light, float on) {
+	vec2 to = middle - p.xz, flat_d = normalize(d.xz + vec2(0.0001));
+	float off = abs(to.x * flat_d.y - to.y * flat_d.x);
+	float rung = abs(fract(p.y / 0.42) - 0.5);
+	vec3 c = off < 0.09 ? light * 1.5 : (off < 0.34 ? ICE * 1.6 : mix(ICE, light, 0.6) * 0.8);
+	c = mix(c, light * 0.32, (1.0 - smoothstep(0.10, 0.14, rung)) * step(0.09, off));
+	return c * mix(0.05, 1.0, on);
+}
+
+// The glass hall under the ring, from outside: a lit floor, lamps in its ceiling, the night through its far side, its bars, and the column of light in it.
+vec3 crown_hall(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
+	float low = storey.x + 27.0 * storey.y, top = foot + high;
+	vec2 to = middle - p.xz, flat_d = normalize(d.xz + vec2(0.0001));
+	float off = abs(to.x * flat_d.y - to.y * flat_d.x);
+	float back = 5.2 / max(length(d.xz), 0.1);
+	float t = d.y < -0.001 ? (low - p.y) / d.y : (d.y > 0.001 ? (top - p.y) / d.y : 1e5);
+	vec3 q = p + d * clamp(t, 0.0, back);
+	float near = distance(q.xz, middle);
+	vec3 c;
+	if (t > back) {
+		c = vec3(0.012, 0.03, 0.06) + light * 0.02; // the night behind it, and the bars of the other side
+		vec2 side = vec2(-flat_d.y, flat_d.x);
+		float over = (q.y - low) / (top - low);
+		c += light * (over < 0.12 ? 0.55 : (over < 0.3 ? 0.24 : (over < 0.55 ? 0.09 : 0.0)));
+		c += ICE * 0.26 * max(line_at((fract(dot(q.xz, side) / 2.2) - 0.5) * 2.2, 0.05), line_at((fract(q.y / 1.3) - 0.5) * 1.3, 0.04));
+	} else if (d.y < 0.0) {
+		c = light * (near < 1.6 ? 1.1 : (near < 2.6 ? 0.6 : (near < 3.9 ? 0.28 : 0.12)));
+	} else {
+		float ring = abs(fract(near / 1.5) - 0.5);
+		c = light * 0.09 + ICE * 1.1 * step(ring, 0.07);
+	}
+	vec3 shaft = ICE * (off < 0.85 ? 0.5 : 0.0) + light * (off < 0.85 ? 0.4 : (off < 1.5 ? 0.5 : (off < 2.4 ? 0.2 : (off < 3.6 ? 0.07 : 0.0))));
+	c += shaft * step(abs(n.y), 0.6);
+	float along = abs(n.x) > abs(n.z) ? p.z : p.x;
+	float frame = max(line_at((fract(along / 2.2) - 0.5) * 2.2, 0.09), line_at((fract((p.y - low) / 1.6) - 0.5) * 1.6, 0.07));
+	vec3 bar = mix(vec3(0.03, 0.05, 0.055), ICE, off < 1.2 ? 1.0 : (off < 2.8 ? 0.7 : (off < 5.0 ? 0.42 : 0.26))); // the column shines on them
+	c = mix(c, bar, frame);
+	return c * mix(0.05, 1.0, on);
+}
+
+// A bridge: a tube of glass with a lit floor. `along` it, metres of the world.
+vec3 bridge_tube(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
+	float along = length(p.xz - middle);
+	float up = fract((p.y - storey.x) / storey.y + 0.02);
+	float ribs = line_at((fract(along / 1.1) - 0.5) * 1.1, 0.07);
+	vec3 c;
+	if (n.y < -0.5) c = light * 0.55; // its light falls out below
+	else if (n.y > 0.5) c = mix(light * 0.22, ICE * 1.1, step(abs(fract(along / 0.55) - 0.5), 0.2) * 0.5);
+	else c = up < 0.10 || up > 0.9 ? ICE * 1.25 : (up < 0.2 ? light * 0.85 : light * 0.07 + vec3(0.01, 0.03, 0.045));
+	c = mix(c, vec3(0.02, 0.035, 0.04), ribs * step(-0.5, n.y));
+	return mix(vec3(0.02, 0.03, 0.03) + LIME * (up < 0.03 || up > 0.97 ? 0.9 : 0.0) + vec3(0.0, 0.02, 0.03), c, on);
+}
+
+// The towers' light in the wet ground at `p`: where the mirrored look meets a strand, drawn long and torn by the puddles.
+vec3 wet_ground(vec3 p, vec3 d, float lit, vec3 light) {
+	vec3 r = vec3(d.x, max(-d.y, 0.02), d.z);
+	vec2 flat_r = normalize(r.xz + vec2(0.0001)), across = vec2(-flat_r.y, flat_r.x);
+	float torn = (ws_noise(p.xz * vec2(1.4, 1.4) + 3.0) - 0.5) * 1.6 + (ws_noise(p.xz * 5.0) - 0.5) * 0.7;
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < 14; i++) {
+		float f = float(i) * 1.4 + 0.4, h = storey.x + f * storey.y;
+		vec2 q = p.xz + r.xz * ((h - p.y) / r.y);
+		float a = helix.x + helix.y * f;
+		float power = min(levels[int(clamp((h - foot) / high * 5.0, 0.0, 4.0))], 1.0);
+		for (int s = 0; s < 2; s++) {
+			vec2 o = q - middle - vec2(sin(a), -cos(a)) * helix.z * (s == 0 ? 1.0 : -1.0);
+			float side = abs(dot(o, across) + torn), deep = abs(dot(o, flat_r));
+			float hit = (1.0 - smoothstep(1.1, 2.6, side)) * (1.0 - smoothstep(3.0, 16.0, deep));
+			sum = max(sum, mix(light, ICE, step(side, 0.5) * 0.7) * floor(hit * 4.0 + 0.6) / 4.0 * power * (1.0 - float(i) * 0.045));
+		}
+	}
+	float puddle = 0.35 + 0.65 * step(0.42, ws_noise(p.xz * 0.55 + 20.0));
+	return sum * puddle * lit;
+}
+
+// The near look: `kind` as above, `n` its outward side, `d` the way the eye looks, `light` the power's colour, `on` how much of it is there; `red`: alarm.
+vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool bridge, bool crown, float red, float in_it, float fifth) {
+	float grazing = 1.0 - abs(dot(n, d));
+	if (kind == 1 && p.y > storey.x + 26.6 * storey.y && distance(p.xz, middle) < 1.6) return light_column(p, d, light, on);
+	if (kind == 1) return mix(vec3(0.03, 0.05, 0.05), mix(ICE, light, 0.55) * 0.92 * more, on);
+	if (bridge) return bridge_tube(p, n, d, light, on);
+	if (crown) return crown_hall(p, n, d, light, on);
+	if (kind == 2) return behind(p, n, d, light, on);
+	float rim = grazing > 0.86 ? 1.3 : (grazing > 0.7 ? 0.42 : (grazing > 0.5 ? 0.11 : 0.0)); // the light inside comes out at its edges, in hard steps
+	float level = (fract((p.y - storey.x) / storey.y) - window_up / storey.y) * storey.y / storey.z; // and round every band of rooms
+	float round_room = abs(level) < 1.0 ? 0.075 : (abs(level) < 1.25 ? 0.03 : 0.0);
+	float streak = step(0.93, ws_noise(vec2(atan(p.z - middle.y, p.x - middle.x) * 24.0, p.y * 0.12))) * 0.22;
+	vec3 c = vec3(0.006, 0.014, 0.016) + vec3(0.1, 0.13, 0.15) * (grazing > 0.7 ? 0.2 : 0.0) * (1.0 - on);
+	c += light * (rim + round_room + streak) * more * on;
+	// A length we have put out: cool glass with the street's light on it, and thin lines of ours round its rooms.
+	c += (ICE * vec3(0.02, 0.045, 0.06) * (1.0 + 3.0 * step(0.7, grazing)) + LIME * 0.9 * step(abs(abs(level) - 1.12), 0.05)) * (1.0 - on);
+	if (red > 0.0) { // the alarm: one thin line at the foot of the length, one at its head, and a light that runs round on them
+		float ends = max(line_at(in_it - storey.y * 0.45, 0.10), line_at(fifth - in_it - storey.y * 0.45, 0.10));
+		float a = atan(p.z - middle.y, p.x - middle.x) / 6.2832;
+		float lamp = step(abs(fract(a * 3.0 - rc_time(TIME) * 0.45) - 0.5), 0.09);
+		c = mix(c, vec3(1.0, 0.09, 0.05) * (0.8 + 1.6 * lamp), ends * red * on);
+	}
+	float vein = abs(ws_noise(vec2(p.x + p.z, p.y) * 0.55) - 0.5) + abs(ws_noise(vec2(p.x - p.z, p.y) * 1.7) - 0.5) * 0.25;
+	float has = step(0.42, ws_noise(p.xy * 0.2 + 7.0)) * (1.0 - on);
+	return c + LIME * has * (vein < 0.035 ? 1.15 : (vein < 0.075 ? 0.22 : (vein < 0.12 ? 0.07 : 0.0)));
+}
+
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -136,6 +284,9 @@ void fragment() {
 		}
 		if (at.y > foot + 0.02 && kind != 4) col += vec3(1.0, 0.55, 0.2) * gate * (1.0 - smoothstep(0.0, 6.0, at.y - foot)) * 0.8;
 	}
+	// The crown burns on whatever is out: the boss is still up there.
+	if (glass > 0.0 && kind != 4 && at.y > foot + 0.02 && climbs <= 0.0)
+		col = mix(col, near_look(at, normalize(way), normalize(at - CAMERA_POSITION_WORLD), SOLACE, above > high * 0.93 ? 1.0 : on, above > high * 0.93 ? burns : more, bridge, above > high * 0.93 && kind != 1, alarm[int(n)], in_it, fifth), glass);
 	vec3 cold = vec3(0.17, 0.19, 0.23) * (way.x < -0.35 ? 1.0 : 0.6);
 	vec3 seen = mix(cold, max(col, tube * more * far_fill), on) * (1.0 - between);
 	if (kind != 4) col = mix(col, seen, far * step(foot + 0.02, at.y));
@@ -146,7 +297,16 @@ void fragment() {
 		vec3 glow = mix(mix(vec3(0.16, 1.0, 0.62), vec3(1.0, 0.07, 0.05), alarm[0]), vec3(1.0, 0.62, 0.16), taken);
 		vec2 p = (at.xz - middle) / metre;
 		vec4 own = kind == 4 ? COLOR : vec4(0.13, 0.15, 0.165, 1.0);
+		glow = mix(glow, mix(SOLACE, glow, taken), glass);
 		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, max(taken, min(levels[0], 1.0)), glow);
+	}
+	if (glass > 0.0 && ground && (kind == 4 || at.y < foot + 0.02) && ours.x <= 0.0) {
+		float first = min(levels[0], 1.0);
+		col += glass * wet_ground(at, normalize(at - CAMERA_POSITION_WORLD), 0.62, SOLACE);
+		for (int t = 0; t < 2; t++) { // and what falls down round their feet
+			float d = distance(at.xz, middle + vec2(sin(helix.x), -cos(helix.x)) * helix.z * (t == 0 ? 1.0 : -1.0));
+			col += glass * first * SOLACE * (d < 3.4 ? 0.30 : (d < 5.4 ? 0.14 : (d < 9.0 ? 0.05 : 0.0)));
+		}
 	}
 	if (bloom_up.z > 0.0 && kind != 4) {
 		vec2 p = vec2(at.x + at.z * 0.7, at.y) / metre;
@@ -158,5 +318,5 @@ void fragment() {
 			col += bloom_light * (v.y * 1.1 + v.z * 0.7 + 0.05 * grown) * bloom_up.z;
 		}
 	}
-	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : 0.5); // it shines through the haze of the street
+	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : mix(0.5, 0.12, glass)); // it shines through the haze of the street
 }

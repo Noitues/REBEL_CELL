@@ -65,6 +65,11 @@ static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool
 	return out
 
 
+## A room in THE GENOME CORE: tanks with strands along its side walls, their light (`colour`) from below. The rest of it stays what its kind is.
+func set_tanks(colour: Color) -> void:
+	_mat.set_shader_parameter(&"tanks", Vector4(colour.r, colour.g, colour.b, 1.0))
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
