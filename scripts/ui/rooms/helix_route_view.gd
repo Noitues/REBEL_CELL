@@ -17,7 +17,7 @@ func _make_rig() -> RouteRig:
 
 
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
-	(rig as HelixRouteRig).on_street = current == ""
+	(rig as HelixRouteRig).on_street = climb().is_low(current)
 	super(current, visited, options, animate)
 
 

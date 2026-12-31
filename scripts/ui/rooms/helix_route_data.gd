@@ -114,6 +114,11 @@ func is_gate(id: String) -> bool:
 	return int(rooms().get(id, {}).get("layer", 0)) == 1
 
 
+## Whether the street at the gate is near in the picture for who stands at `current` ("": before the gate).
+func is_low(current: String) -> bool:
+	return current == "" or height_of(float(rooms()[current]["layer"]) + 1.0) <= float(helix()["low"][0])
+
+
 ## Whether `id` is the boss's room.
 func is_crown(id: String) -> bool:
 	return int(rooms().get(id, {}).get("layer", 0)) == rungs + 2
@@ -191,7 +196,13 @@ func _before(floor: float, wide: float, lens: float, up: float, turn := -1.0) ->
 	var far := across * 0.5 / tan(deg_to_rad(lens) * 0.5)
 	var eye := mid + (out + Vector3.UP * up).normalized() * far
 	var aim := mid + Vector3.UP.cross(out) * -(_free.get_center().x - 0.5) * across + Vector3.UP * (_free.get_center().y - 0.5) * across / _aspect
-	return EyePose.at(_at(eye), aim - eye, lens, float(helix()["reach"]) * _world.look.metre)
+	return EyePose.at(_at(eye), aim - eye, lens, _reach(eye.y) * _world.look.metre)
+
+
+## How far off what the eye looks at is said to be: the World builds the houses of the street for a near look, the lights of the city for a far one.
+func _reach(high: float) -> float:
+	var low: Array = helix()["low"]  # up to this height (m), so near
+	return float(low[1]) if high <= float(low[0]) else float(helix()["reach"])
 
 
 ## That, leaning a little to `node`.

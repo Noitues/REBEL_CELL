@@ -113,6 +113,14 @@ func set_alarm(shares: Array[float]) -> void:
 		m.set_shader_parameter(&"alarm", list)
 
 
+## Seen from near, by a run that climbs it: black glass with its light inside and lit rooms behind its windows. Off by default: the city's own tones.
+func set_glass(share: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter(&"glass", share)
+		m.set_shader_parameter(&"storey", Vector3(_slab, FLOOR * _unit, WINDOW.y * _unit) * _metre)
+		m.set_shader_parameter(&"window_up", WINDOW_UP * _unit * _metre)
+
+
 ## Metres of one plate unit of the model.
 func unit() -> float:
 	return _unit

@@ -34,6 +34,7 @@ func _process(delta: float) -> void:
 
 
 func _raise() -> void:
+	world.core.set_glass(1.0)
 	var metre := world.look.metre
 	for id: String in room_ids():
 		var r: Dictionary = data.rooms()[id]
@@ -84,6 +85,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(world) and is_instance_valid(world.core):
 		world.core.open_rooms([], PackedVector3Array(), [])
 		world.core.set_bloom(0.0, 1.0, 0.0)
+		world.core.set_glass(0.0)
 
 
 func open_hall(id: String) -> WorldRoom:

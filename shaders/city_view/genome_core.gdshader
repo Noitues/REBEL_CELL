@@ -26,6 +26,9 @@ uniform vec2 lamps[8]; // metres from the middle
 uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
 uniform vec2 bay = vec2(6.4, 74.0);
 uniform vec3 bloom_up = vec3(0.0, 40.0, 0.0); // THE BLOOM climbs it: how high its front stands, metres below it until all is overgrown, strength (0: none)
+uniform float glass = 0.0; // seen from near, by a run that climbs it: 1 = black glass with its light inside, lit rooms behind the windows
+uniform vec3 storey = vec3(0.0, 3.0, 0.4); // world units: where floor 0 is, how high a floor, half a window's height
+uniform float window_up = 1.2; // a window's middle over its floor
 uniform int rooms = 0; // of a run, that stand open in it (`GenomeCore.open_rooms`)
 uniform mat4 room_into[24]; // into each one's window: x along it, y up, z out
 uniform vec4 room_half[24]; // half its window (x, y), how deep it goes (z), 1 = an oval window (w); world units
@@ -84,6 +87,67 @@ bool in_room(vec3 p, vec3 eye) {
 	return false;
 }
 
+const vec3 SOLACE = vec3(0.16, 1.0, 0.62);
+
+// What is behind a pane at `p` for an eye that looks along `d`: a lit floor, a ceiling with its lamps, and what stands at the back. World units.
+vec3 behind(vec3 p, vec3 face, vec3 d, vec3 light, float on) {
+	float n = floor((p.y - storey.x) / storey.y);
+	float mid = storey.x + n * storey.y + window_up;
+	float low = mid - storey.z * 1.05, top = mid + storey.z * 1.15;
+	vec2 flat_way = normalize(face.xz + vec2(0.0001));
+	if (dot(flat_way, d.xz) < 0.0) flat_way = -flat_way;
+	float back = storey.z * 2.6 / max(dot(d.xz, flat_way), 0.08);
+	float t = d.y < -0.001 ? (low - p.y) / d.y : (d.y > 0.001 ? (top - p.y) / d.y : 1e5);
+	bool wall = t > back;
+	vec3 q = p + d * min(t, back);
+	float u = dot(q.xz, vec2(-flat_way.y, flat_way.x));
+	float deep = clamp(min(t, back) / back, 0.0, 1.0);
+	vec3 c;
+	if (wall) {
+		float cell = floor(u / (storey.z * 0.7)), h = ws_hash(vec2(cell, n)), up = (q.y - low) / (top - low);
+		c = vec3(0.3, 0.34, 0.34);
+		if (up < 0.25 + h * 0.5) c = h > 0.62 ? SOLACE * 0.5 : (h > 0.3 ? vec3(0.62, 0.66, 0.64) : vec3(0.05, 0.07, 0.075)); // tanks, cupboards, racks
+		c *= up > 0.93 ? 1.7 : 1.0;
+	} else if (d.y < 0.0) {
+		vec2 tile = fract(q.xz / (storey.z * 0.5));
+		c = vec3(0.6, 0.65, 0.63) * (min(tile.x, tile.y) < 0.06 ? 0.7 : 1.0);
+		if (ws_hash(floor(q.xz / (storey.z * 0.5)) + n) > 0.8) c = SOLACE * 0.4;
+	} else {
+		c = fract(u / (storey.z * 0.6)) < 0.3 ? vec3(1.0, 1.05, 1.0) : vec3(0.26, 0.3, 0.3);
+	}
+	c = mix(c, c * light, 0.22) * (1.05 - 0.45 * deep);
+	return c * mix(0.05, 0.85, on);
+}
+
+// The near look: `kind` as above, `n` its outward side, `d` the way the eye looks, `light` the power's colour, `on` how much of it is there.
+vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool bridge, bool crown) {
+	float grazing = 1.0 - abs(dot(n, d));
+	vec3 white = mix(vec3(0.78, 1.0, 0.92), light, 0.12);
+	if (kind == 1) return mix(vec3(0.05, 0.075, 0.075), white * 1.15 * more, on);
+	if (kind == 2) return behind(p, n, d, light, on);
+	if (bridge) {
+		float tone = n.y > 0.5 ? 0.62 : (n.y < -0.5 ? 0.16 : 0.34);
+		vec3 deck_c = vec3(0.62, 0.68, 0.68) * tone * mix(0.45, 1.0, on);
+		return deck_c + white * 0.12 * on * step(0.0, -n.y);
+	}
+	if (crown) { // the glass hall under the ring: its frame, its floor, and the column of light through it
+		vec2 to = middle - p.xz;
+		vec2 flat_d = normalize(d.xz + vec2(0.0001));
+		float off = abs(to.x * flat_d.y - to.y * flat_d.x);
+		float round_it = abs(n.x) > abs(n.z) ? p.z : p.x;
+		float frame = max(line_at((fract(round_it / 1.1) - 0.5) * 1.1, 0.07), line_at((fract(p.y / 1.3) - 0.5) * 1.3, 0.06));
+		vec3 c = mix(vec3(0.02, 0.05, 0.048), SOLACE * 0.13 + light * 0.05, on * (0.35 + 0.65 * step(0.6, ws_hash(floor(vec2(round_it / 1.1, p.y / 1.3))))));
+		c += white * (off < 0.55 ? 1.0 : (off < 1.0 ? 0.4 : (off < 1.8 ? 0.14 : 0.0))) * step(abs(n.y), 0.5);
+		return mix(c, vec3(0.5, 0.62, 0.6), frame * 0.8);
+	}
+	float rim = grazing > 0.86 ? 1.0 : (grazing > 0.7 ? 0.42 : (grazing > 0.52 ? 0.13 : 0.0)); // the light inside comes out at its edges, in hard steps
+	float streak = step(0.965, ws_noise(vec2(atan(n.z, n.x) * 9.0, p.y * 0.12))) * 0.3;
+	vec3 c = vec3(0.006, 0.011, 0.012) + vec3(0.1, 0.13, 0.15) * (rim * 0.5 + streak);
+	c += light * rim * more * on * 0.95;
+	float crack = line_at((ws_noise(vec2(p.x + p.z, p.y) * 0.55) - 0.5) * 2.2, 0.05) * (1.0 - on);
+	return c + vec3(0.2, 0.55, 0.42) * crack * step(0.55, ws_noise(p.xy * 0.2 + 7.0));
+}
+
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -136,6 +200,8 @@ void fragment() {
 		}
 		if (at.y > foot + 0.02 && kind != 4) col += vec3(1.0, 0.55, 0.2) * gate * (1.0 - smoothstep(0.0, 6.0, at.y - foot)) * 0.8;
 	}
+	if (glass > 0.0 && kind != 4 && at.y > foot + 0.02 && climbs <= 0.0)
+		col = mix(col, near_look(at, normalize(way), normalize(at - CAMERA_POSITION_WORLD), tube, on, more, bridge, above > high * 0.93 && kind != 1 && kind != 2), glass);
 	vec3 cold = vec3(0.17, 0.19, 0.23) * (way.x < -0.35 ? 1.0 : 0.6);
 	vec3 seen = mix(cold, max(col, tube * more * far_fill), on) * (1.0 - between);
 	if (kind != 4) col = mix(col, seen, far * step(foot + 0.02, at.y));
@@ -158,5 +224,5 @@ void fragment() {
 			col += bloom_light * (v.y * 1.1 + v.z * 0.7 + 0.05 * grown) * bloom_up.z;
 		}
 	}
-	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : 0.5); // it shines through the haze of the street
+	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : mix(0.5, 0.12, glass)); // it shines through the haze of the street
 }
