@@ -547,14 +547,16 @@ static func state_word(outcome: int) -> String:
 	return "active"
 
 
-## The slot saved most recently ("" when none), among the numbered slots.
-func latest_slot() -> String:
+## The slot saved most recently ("" when none), among the numbered slots. `running`: only a campaign that is not over.
+func latest_slot(running: bool = false) -> String:
 	var best := ""
 	var best_time := -1.0
 	for slot in SaveService.list_campaign_slots():
 		if slot == "gut_test" or slot == "demo":
 			continue
 		var s := slot_summary(slot)
+		if running and s.get("state", "") != "active":
+			continue
 		if not s.is_empty() and float(s["saved_at"]) > best_time:
 			best_time = float(s["saved_at"])
 			best = slot

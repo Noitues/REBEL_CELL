@@ -10,7 +10,7 @@
 			{"id": "P2", "name": "Pause to title", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P2"]}, {"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=p2"]}]},
 			{"id": "P3", "name": "Resume into an open room", "state": "game", "note": "", "versions": [{"name": "a fight", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3"]}, {"name": "in the World, a fight and a shop", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3W"]}, {"name": "in the World, event, rest, workshop, cache", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3W2"]}]},
 			{"id": "P4", "name": "Quit to desktop", "state": "game", "note": "", "versions": [{"name": "from the title", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P4"]}, {"name": "from the pause menu", "scene": "transition_lab/lights_out_lab.tscn", "args": []}]},
-			{"id": "H7", "name": "Case file to title", "state": "lab", "note": "built, not joined to the game yet", "versions": [{"name": "won", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_won"]}, {"name": "lost", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_lost"]}, {"name": "in the game today", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=H7"]}]}
+			{"id": "H7", "name": "Case file to title", "state": "game", "note": "", "versions": [{"name": "won", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_won"]}, {"name": "lost", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_lost"]}, {"name": "in the game today", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=H7"]}]}
 		]},
 		{"name": "City", "entries": [
 			{"id": "B1", "name": "Pick a site", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/city_lab.tscn", "args": ["--edge=b1"]}]},
@@ -72,8 +72,8 @@
 			{"id": "H3", "name": "Won", "state": "lab", "note": "", "versions": [{"name": "two lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3"]}, {"name": "the last one alive", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3_last"]}]},
 			{"id": "H4", "name": "Our HQ falls, their file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/lost_to_title.tscn", "args": ["--edge=lost_title"]}]},
 			{"id": "H3t", "name": "The last fight, H3, the file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_to_title.tscn", "args": ["--edge=won_title"]}]},
-			{"id": "H6", "name": "The case file: won", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_won"]}]},
-			{"id": "H6l", "name": "The case file: lost", "state": "lab", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
+			{"id": "H6", "name": "The case file: won", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_won"]}]},
+			{"id": "H6l", "name": "The case file: lost", "state": "game", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
 		]},
 		{"name": "Panels, always within reach", "entries": [
 			{"id": "P1", "name": "Pause, options, codex", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P1"]}]},

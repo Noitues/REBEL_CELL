@@ -178,7 +178,6 @@ func test_a_new_campaign_clears_the_last_light_of_the_one_before() -> void:
 	# the flight to the city view has laid the new campaign's own by now: what matters is that none is the old one's
 	assert_false(Array(world._fronts).any(func(f: Vector4) -> bool: return is_equal_approx(f.x, dead.x * world.look.metre)), "no front of the ended campaign is left in any district")
 	assert_eq(world._mats[0].get_shader_parameter(&"front_rest"), Vector4.ZERO, "nor over nobody's ground")
-	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
 	assert_not_null(RunManager.campaign)
 	# It ends here, while no scene is changed: the city view would come into the next script's tree.
 	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)

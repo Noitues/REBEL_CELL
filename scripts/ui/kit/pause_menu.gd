@@ -482,7 +482,8 @@ func confirm_abandon_campaign() -> void:
 	_open_exit(ExitDialogs.abandon_campaign(p, corp), func() -> void:
 		resumed.emit()
 		RunManager.abandon_campaign()
-		RunManager.change_scene(RunManager.HQ_SCENE))
+		if not (CityCampaignMap.is_on() and RunBridge.across(get_tree().current_scene, RunManager.HQ_SCENE)):
+			RunManager.change_scene(RunManager.HQ_SCENE))
 
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
