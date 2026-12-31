@@ -26,7 +26,7 @@ uniform float lump = 0.5; // the size of its lumps up close, over what `bulk` ma
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
 uniform float pull = 0.0;
-uniform float last_runs = 0.45; // seconds the last of a flashover takes to its edge
+uniform float last_runs = 0.55; // seconds the last of a flashover takes to its edge
 uniform float white = 0.15; // it is white so near to where it goes up (share of how far that reaches), nowhere else
 uniform float over = 8.0; // it swells over the edges of the low roofs beside it (world units towards the camera)
 varying float seed;
@@ -132,9 +132,9 @@ void fragment() {
 	shade = own_heat < 0.4 ? (lit > 0.62 ? 1.1 : (lit > 0.2 ? 0.72 : 0.4)) : shade; // the same three bands while it burns
 	col = mix(col, char_col * shade, step(0.06, own_heat) * step(0.01, heat));
 	if (blaze > 0.3) col = heart > 0.5 ? (lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06))) : (lit > 0.6 ? vec3(0.72, 0.5, 0.22) : (lit > 0.15 ? vec3(0.55, 0.23, 0.035) : vec3(0.26, 0.06, 0.012))); // three hard bands: its lumps stay
-	if (ahead < glow_far && own_heat < 0.06 && blaze <= 0.3) { // its light on what is next: cream, ochre, burnt orange, never white
+	if ((ahead < glow_far || heat > 0.0) && own_heat < 0.06 && blaze <= 0.3) { // its light on what is next: cream, ochre, burnt orange, never white
 		vec3 warm = lit > 0.6 ? vec3(0.72, 0.5, 0.24) : (lit > 0.2 ? vec3(0.42, 0.19, 0.045) : vec3(0.15, 0.05, 0.02));
-		col = mix(col * vec3(1.0, 0.7, 0.45), warm, ahead < glow_far * 0.45 ? 0.85 : 0.35);
+		col = mix(col * vec3(1.0, 0.7, 0.45), warm, ahead < glow_far * 0.45 || heat > 0.0 ? 0.85 : 0.35);
 	}
 	vec3 fold = mix(ink, col * 0.3, 0.25 * close); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.13, 0.2, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));

@@ -22,13 +22,13 @@ uniform float out_share = 0.0;
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
 uniform vec4 last = vec4(0.0); // the same of the last of them the fire takes: the greatest
 uniform float last_blast = 1.6;
-uniform float last_runs = 0.45; // seconds it takes to its edge
+uniform float last_runs = 0.55; // seconds it takes to its edge
 uniform float white = 0.15; // it is white so near to where a flashover goes up (share of how far that reaches), nowhere else
 uniform vec2 peak = vec2(0.3, 0.52); // seconds a flashover stands at its height, and until it has fallen from it
 uniform float before_most = 1.9; // no flame before a unit is higher (its reach): what burns highest burns behind it
 uniform float grown = 4.0; // a flame so high (world units) is many thin licks, a small one a few broad ones
 uniform float blast = 1.15; // so much higher than later they stand in it
-uniform float dusks = 1.0; // how dark it is behind them
+uniform float dusks = 0.5; // how dark it is behind them
 uniform vec4 stands[12]; // units (world x, z, reach): each in a pocket of low flames, and what burns behind it is dark
 varying float seed;
 varying float young; // 1 as the fire comes, 0 a blink later
@@ -87,6 +87,7 @@ void vertex() {
 			size *= min(1.0, most * reach / max(size.y, 0.001));
 		}
 	}
+	if (!of_car && map < 0.5) size *= min(1.0, grown * mix(1.1, 1.7, hot) / max(size.y, 0.001)); // none a smooth giant among the others
 	many = smoothstep(0.35, 1.0, size.y / grown) * (1.0 - map);
 	size.x *= 1.0 + 0.35 * many;
 	vec3 p = foot + right * VERTEX.x * size.x + normalize(rise + vec3(0.1, 0.0, 0.0)) * VERTEX.y * size.y;

@@ -79,10 +79,10 @@ numbers = Dictionary[StringName, float]({
 &"HOLD_STREAK": 0.15,
 &"HOLD_POWER_AFTER": 0.2,
 &"HOLD_POWER_LIGHT": 0.2,
-&"PAST_CORNER": 42.0,
+&"PAST_CORNER": 56.0,
 &"PEAK_STANDS": 0.3,
 &"PEAK_GONE": 0.55,
-&"LAST_WIDE": 150.0,
+&"LAST_WIDE": 195.0,
 &"LAST_HIGH": 1.5,
 &"SOOT_DARK": 0.3
 })

@@ -77,7 +77,7 @@ const FOOT := Vector2(0.45, 1.5)
 ## The light of a flashover comes from its middle and so many places along its street, so far apart (metres).
 const BOOM_LAMPS := 4
 ## The last flashover runs from its middle to its edge in so many seconds (raid_flame.gdshader too).
-const LAST_RUNS := 0.45
+const LAST_RUNS := 0.55
 const BOOM_APART := 75.0
 ## The street's columns rise behind its flames; so many of them are left out; seconds until they are gone when the look at it is over.
 const COLUMN_OVER := OVER + 1
