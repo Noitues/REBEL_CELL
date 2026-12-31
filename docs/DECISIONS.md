@@ -21627,3 +21627,4 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.

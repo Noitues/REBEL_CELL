@@ -202,6 +202,18 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_not_null(page.sign_of(&"network"))
 
 
+func test_no_level_sign_stays_over_a_raid() -> void:
+	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
+	_game.gs.maybe_raid()
+	_game.refresh()
+	var look := _page().round.view.look
+	assert_almost_eq(_page().sign_of(&"network").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
+	assert_true(_page().round.view.signs.visible)
+	await wait_until(func() -> bool: return _page().raid != null and _page().raid.waits != null, 20.0)
+	_page().play_raid()
+	assert_false(_page().round.view.signs.visible)
+
+
 func test_a_repair_is_bought_by_the_rules() -> void:
 	_game.gs.c.hq_hp -= 5
 	_game.gs.c.credits = 500
