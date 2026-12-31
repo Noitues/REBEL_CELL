@@ -1,12 +1,14 @@
 # Reports of group "end", newest first
 
-## 905ec8cb0: NOT FINISHED, do not join yet: my new test in test_hq_edges fails (I pushed before reading its result). On a59c3df4c, after the two blind critics
+## ed37a918f: FINISHED (on a59c3df4c; take this one, not 905ec8cb0), after the two blind critics
 
 - **One word on their paper.** AT LARGE, red, stays alone on the report. Our yellow word is **OURS** and lies on the lit city under the Core, on no paper; it goes down with the papers on the way home. A test holds it clear of both sheets. Lost keeps their CASE CLOSED. The word is my choice: say so if you want another. Still: `file_ours.jpg`.
 - **JINX and NELL: two different campaigns, no mistake.** `whole_game` shows the panels with a campaign it builds itself and the end with one the bot plays, both from seed 2. In the first JINX is Gunner and NELL Fixer, in the second the other way round. I printed the crew from the rules beside the file for both: every name has the same class. A test now holds name, class and level of the file against the roster. If the critics shall not stumble over it again, the tool needs one campaign for both chapters.
 - **LV** in the file instead of R. Two more places in the code say R: `crew_card.gd`, which nothing uses any more, and the old map `b_map_view.gd`. Neither is mine, I left both.
 
-**Checked**: test_hq_edges 14 and 1 FAILING, test_end_campaign 10, test_file_leaves 6, test_b_campaign_end 7, test_b7_end_screen 15, test_suite_integrity 8: these pass. Film of won to the title: no script errors. No wide run.
+**A mistake of mine:** I pushed 905ec8cb0 and reported it as passing before I had read the result; my new test failed there. The game was right, the test measured the empty margin round the sticker. It measures what is drawn now, and it fails when the word is put on their report (tried).
+
+**Checked**: test_hq_edges 15 on ed37a918f; before that last change, which is in the test only: test_end_campaign 10, test_file_leaves 6, test_b_campaign_end 7, test_b7_end_screen 15, test_suite_integrity 8. All pass. Film of won to the title: no script errors. No wide run.
 
 ## a59c3df4c: FINISHED (on 5327d6388), "we stop" has faces
 
