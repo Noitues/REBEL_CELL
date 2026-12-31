@@ -255,4 +255,4 @@ func draws(layer: StringName, on: Control) -> void:
 		on.draw_polyline(line, Color(tone, band.y * left), band.x * px, true)
 	if flown() < 1.0:  # its head runs
 		for k in 3:
-			on.draw_circle(line[-1], HEAD * px * (1.6 - 0.5 * k), Color(tone.lerp(Color.WHITE, 0.4 * k), 0.35 + 0.3 * k), true, -1.0, true)
+			on.draw_circle(line[-1], HEAD * px * (1.6 - 0.5 * k), Color(tone.lerp(Palette.NO_TINT, 0.4 * k), 0.35 + 0.3 * k), true, -1.0, true)

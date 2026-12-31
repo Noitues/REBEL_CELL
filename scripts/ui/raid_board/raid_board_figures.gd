@@ -119,7 +119,7 @@ var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
 ## A light in the street that falls on all of them: world x, y, z, how far it reaches (0: none), and its colour. Whoever sets it takes it away.
 var glow_at := Vector4.ZERO
-var glow_color := Color.BLACK
+var glow_color := Palette.CLEAR
 var _glowed := false
 var _pinned: Array[Dictionary] = []  # {body, id, kind, tint, mat, t: seconds until it goes to pieces}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}

@@ -11,6 +11,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.by_mouse = false
 	Motion.force_live = _live
 	RunManager.reset()
 	RunManager.scene_switching_enabled = true
