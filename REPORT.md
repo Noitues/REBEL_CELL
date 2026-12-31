@@ -1,5 +1,34 @@
 # World: reports (newest first)
 
+## f17f58d43 - FINISHED: batch 30 and the finished city in my branch, start picture (2026-12-31)
+
+Merged plainly: hub 3aed80c93, then city d2247e70a. Two conflicts, both only text: CARD_MINUTE.md (your one-line start, my five rows) and test_raid_board_view.gd
+(city still had tests in it that the hub has moved to test_raid_board_hand.gd; the hub's order kept, nothing lost).
+
+- **The start picture came too early.** I had taken it when your word to wait for city's new colours arrived. It fits d2247e70a, so `--check` is green until
+  city's next hash joins; then I take it again when you give me that hash. To spare the repository one megabyte, join c723496ee instead: the same without the picture.
+- **Programs waited for, in the merged state** (start to the raid's turn, empty caches): still 0. The finished city brought none with it.
+- Your question whether the 5.1 s and the street's jerks went away with the old map's model: the 5.1 s did not come from it, see 19a32682f below; batch 30 alone
+  still has them. The street needs the designer's file.
+- `check pre` against 3aed80c93: 66 tests, 0 failing (parse, smoke, validate clean). Not run: the full suite, a real card.
+
+**Correction to point 6 of the report below:** counted on batch 29. In batch 30 `scripts/ui/raid` is down to 349 lines and nothing outside names its classes any more.
+`CityView3D` is still named by 32 scripts outside `scripts/city3d`. The largest are the fight's old backdrop (`arena/combat_backdrop`, backdrop_catalog, backdrop_city_store), the
+old street (`b_street_*`, b_jack_run, b_room_fx), the old map (`b_map_view`, map_ahead), title_city and run_manager (one line). The knot is 555 scripts, 159,700 lines.
+
+**What the playtest bridge would need for a raid on the new board** (not built, as you said). Today it answers "the raid waits in the city" and gives no moves: a tester who plays
+through it is stuck at the first raid.
+- What is there: `RaidLive.play(move)` takes a move as plain data, `is_busy()` says when the next may come, `refused` says why not, and every frame carries what is
+  allowed now (`RaidBHand.of`: who may be posted, reroutes, containers, cards, traps left). So no rule has to be written again.
+- To build: (1) one file `moves_raid.gd` that turns a frame's "may" lists into moves with arguments: trap (kind, corner), wall (street), post (person, place), take back, the
+  cards, spring / again, start, step, keep / nothing afterwards. I expect about 200 lines. (2) A way from the city's page to its running `RaidLive`. (3) "Go to the raid" as a move of the
+  city's page. (4) `moves_b._raid` asks the new file. (5) One flow test: a raid from its start to its report through the bridge alone.
+- One thing to decide: a map has many corners. I would list only those the crew can reach and that matter (on the attackers' ways), with street names, and say how many
+  were left out. Otherwise a tester reads a hundred lines a turn.
+- For now `game_raid_by_hand` plays raids by mouse without the bridge.
+
+**What waits for you:** the word that the clean-up is on the hub (then the 14 cuts), and city's hash (then the start picture).
+
 ## 19a32682f - FINISHED: the city's 5.1 s and its 30 jerks were mine; 83 waits for the driver are 0 now (2026-12-31)
 
 One commit on 755feef80. Please let it into the next batch: every player with a real card feels it.
