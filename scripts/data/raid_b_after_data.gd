@@ -39,8 +39,11 @@ const CONFIG_PATH := "res://content/config/raid_b_after.tres"
 @export var whole: int = 100
 
 @export_group("Upgrades won")
-## The switch: off, nothing pays an upgrade and none is offered. The game still plays without them.
+## The switch: off, nothing pays an upgrade and none is offered. The game still plays without them. On, what only served the old raid goes
+## too (`BCampaignSession.old_raid_out`): no page shows traits or raid weapons, and the talents in `talents_out` are not offered.
 @export var upgrades_won: bool = false
+## Talents that do nothing any more: not in a fight, not on a netrun, not in a raid.
+@export var talents_out: PackedStringArray = []
 ## Every upgrade, in the order they are dealt from; only for a crew with somebody of this class, or who brings one of these traps. Names and words are in the raid's book.
 @export var upgrades: PackedStringArray = []
 @export var upgrade_class: Dictionary[String, String] = {}

@@ -160,7 +160,7 @@ func show_section(sec: String) -> bool:
 
 ## PHB1 right-click look-up: opens the FILES page of entry `id` of kind `k` with its rule laid on a post-it. False when it has none.
 func open_entry(k: String, id: String) -> bool:
-	if not KINDS.has(k):
+	if not kinds().has(k):
 		return false
 	var rs: Array = rows(k)
 	for i in rs.size():
@@ -187,9 +187,16 @@ func status_of(k: String, id: String) -> int:
 	return gs.archive.status(k, id)
 
 
+## The kinds that have a page: without the old raid's two once it is out.
+func kinds() -> Array[String]:
+	if gs == null or not gs.old_raid_out:
+		return KINDS
+	return KINDS.filter(func(k: String) -> bool: return k != KIND_TRAITS and k != KIND_WEAPONS)
+
+
 ## Shows kind `k` (tests and the tabs); false when it is not one of KINDS.
 func show_kind(k: String) -> bool:
-	if not KINDS.has(k):
+	if not kinds().has(k):
 		return false
 	var dir: int = -1 if KINDS.find(k) > KINDS.find(kind) else 1
 	var same: bool = k == kind
@@ -243,6 +250,9 @@ func rows(k: String) -> Array:
 				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
 				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
 					"kind": tr("ANY CLASS"), "text": _kit_rule(key, kt)})
+			if gs.old_raid_out:
+				var silent := (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).talents_out
+				out = out.filter(func(r: Dictionary) -> bool: return not silent.has(String(r["id"]).trim_prefix("b_talent_").to_upper()))
 			out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				var fa: int = FAMILY_ORDER.find(String(a["family"]))
 				var fb: int = FAMILY_ORDER.find(String(b["family"]))
@@ -434,7 +444,7 @@ func _lift_sticker() -> void:
 
 func _build_page(p: Control) -> void:
 	var x: float = TABS_AT.x
-	for k in KINDS:
+	for k in kinds():
 		if section != SEC_FILES:
 			break
 		var on: bool = k == kind
@@ -821,7 +831,10 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	for ln in [tr("SLAP STACK: %d stickers") % stack, tr("ARMORY: %d weapons") % weapons, tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
+	ry = _line(rp, tr("SLAP STACK: %d stickers") % stack, ry)
+	if not gs.old_raid_out:
+		ry = _line(rp, tr("ARMORY: %d weapons") % weapons, ry)
+	for ln in [tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
 			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
 		ry = _line(rp, String(ln), ry)
 	_cell_wide(rp, ry + 10.0)

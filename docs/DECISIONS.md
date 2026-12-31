@@ -21680,3 +21680,6 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   campaigns. The switch `upgrades_won` in `raid_b_after.tres` is **off**, and the campaign does not call them: no save and no golden changes. New fields in `RaidBAfterData`, checked by the smoke test.
 - **Open for the designer:** whether upgrades come into the game and whether anything but raids and sites gives them; what becomes of the 18 traits, which do nothing any more
   (`docs/storyboards/PORT_WEAPONS.md`).
+- **The same switch takes the old raid's rest out** (orchestrator's order, prepared for a "yes" of the designer): on, no page shows traits or raid weapons, and the two talents that do nothing at all
+  (`talents_out`: FAST LEARNER, TRAINER) are not offered. All dice are drawn as before. Off, nothing changes.
+- **The four classes in the ARCHIVE** say what they bring to the raid of today. The words were changed in the page (`campaign_auto.html`), exported and imported; the browser's goldens replay the same.

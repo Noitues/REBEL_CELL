@@ -83,6 +83,9 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
+## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
+var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).

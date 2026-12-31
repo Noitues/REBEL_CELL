@@ -182,6 +182,8 @@ static func roll(s: BRaidState, o: Dictionary) -> Array:
 	var C := cfg()
 	var ofn: int = C.offer_n + trainer(s)  # SY28d (AE): TRAINER, one more option while a stationed operative holds it
 	var waiting: Dictionary = {}
+	for id in s.talents_out:
+		waiting[id] = true
 	for off in o.get("offers", []):
 		for e in off:
 			waiting[String(e["k"])] = true

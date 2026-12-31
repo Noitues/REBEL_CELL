@@ -82,10 +82,11 @@ func _sheet(i: int) -> Control:
 	var x: float = PHOTO_W + 40.0
 	var y: float = 30.0
 	var words: Array[String] = [_word(gs.K.classes[o.cls]).to_upper()]
-	for t in o.traits:
-		words.append(_trait_word(String(t)).to_upper())
-	for w in o.starters:
-		words.append(_word(gs.RK.weapons[String(w)]).to_upper())
+	if not gs.old_raid_out:
+		for t in o.traits:
+			words.append(_trait_word(String(t)).to_upper())
+		for w in o.starters:
+			words.append(_word(gs.RK.weapons[String(w)]).to_upper())
 	for k in words.size():
 		var l: Label = NotebookPieces.pen(words[k], NAME_PX if k == 0 else PEN_PX, SHEET.x - x - 14.0)
 		l.position = Vector2(x, y)
