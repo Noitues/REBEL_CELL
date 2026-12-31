@@ -70,6 +70,39 @@ func test_the_campaign_plays_it_again_and_goes_on() -> void:
 	assert_eq(_told(again), _told(_g), "the same moves, the same campaign")
 
 
+func test_a_ghost_chooses_the_side_street_and_the_campaign_repeats_it() -> void:
+	for o in _g.c.crew:
+		o.wheel["core"] = "W_GHOST"
+	var now := _reads.waiting(_g, _last)
+	var next := RaidBNext.new(RaidBFought.ground())
+	var order := next.order(next.ground.the_city(), now.stand, now.kind, now.hard)
+	order.bought_traps = PackedStringArray(["ORDERS"])
+	var raid := RaidB.open(order, next.ground, RaidBJudge.RULES)
+	var moves: Array[Dictionary] = []
+	while raid.state.phase == RaidBState.Phase.CREW:
+		moves.append(RaidBPlayer._next(raid))
+		assert_eq(RaidBInput.act(raid, moves.back())[1], "")
+	var at := -1
+	for n in raid.state.map.city_corner.size():
+		if raid.trap(n, "ORDERS") != "":
+			continue
+		if RaidBShapes.side(raid.state, RaidBTraps.at(raid.state, n)) >= 0 and RaidBShapes.sides(raid.state, n).size() > 1:
+			at = n
+			break
+		raid.undo()
+	assert_gt(at, -1, "a corner with two side streets")
+	var other := RaidBShapes.sides(raid.state, at)[1]
+	assert_ne(RaidBShapes.side(raid.state, RaidBTraps.at(raid.state, at)), other)
+	var aim := {"do": "aim", "corner": at, "to": other}
+	assert_eq(RaidBInput.act(raid, aim), ["aimed", ""])
+	assert_eq(RaidBShapes.side(raid.state, RaidBTraps.at(raid.state, at)), other)
+	assert_ne(RaidBInput.act(raid, {"do": "aim", "corner": at, "to": at})[1], "", "not to itself")
+	moves.append_array([{"do": "trap", "corner": at, "kind": "ORDERS"}, aim] as Array[Dictionary])
+	var again := RaidB.open(order, next.ground, RaidBJudge.RULES)
+	assert_eq(RaidBInput.replay(again, RaidBFought.moves_of(JSON.stringify(moves))), "")
+	assert_eq(RaidBShapes.side(again.state, RaidBTraps.at(again.state, at)), other, "read from a file, it is the same")
+
+
 func test_a_kept_work_stays_and_only_one_that_was_offered() -> void:
 	var played := _played()
 	var raid: RaidB = played[0]

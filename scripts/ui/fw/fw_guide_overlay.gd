@@ -30,6 +30,9 @@ var skip_button: Button = null
 var next: RaidSticker = null
 var sides: Control = null
 var mouse := FwGuideMouse.new()
+## The card a right press is taught at once the last line is read (its middle; INF: none), and the card the pencil goes over to its target.
+var teaches := Vector2.INF
+var over := Vector2.INF
 ## The line shown now, where the arrow points (frame px) and where the sticker sits.
 var line: String = ""
 var more: bool = false
@@ -50,6 +53,7 @@ var _lift: Array[Control] = []
 var _skip_lift: Array[Control] = []
 var skip_fx: StickerFx = null   ## STFX4: the SKIP GUIDE sticker's peel
 var _tip_for: Callable = Callable()
+var _over_for: Callable = Callable()
 
 
 func _ready() -> void:
@@ -150,8 +154,9 @@ func hide_all() -> void:
 		tell_sides(Vector2.INF)
 
 
-## Call Down: shows the moment. `seq` = FwGuideModel.lines; `key` = FwGuideModel.key (a new key starts at the first line); `tip_for` = Callable(at) -> frame point.
-func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable) -> void:
+## Call Down: shows the moment. `seq` = FwGuideModel.lines; `key` = FwGuideModel.key (a new key starts at the first line); `tip_for` = Callable(at) -> frame point,
+## `over_for` the same for the card the pencil goes over (INF: none).
+func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable, over_for: Callable) -> void:
 	if seq.is_empty():
 		hide_all()
 		return
@@ -161,16 +166,28 @@ func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable) -> void
 		pulsing = false
 	_seq = seq
 	_idx = mini(_idx, seq.size() - 1)
-	_apply(tip_for)
 	_tip_for = tip_for
+	_over_for = over_for
+	_apply()
 
 
-func _apply(tip_for: Callable) -> void:
+## A card is held in free play: the wheel says where it may go, the guide says nothing until it is down again.
+func hush() -> void:
+	sticker.hide()
+	next.hide()
+	mouse.teach(Vector2.INF)
+	_shaft.hide()
+	_head.hide()
+
+
+func _apply() -> void:
 	var row: Dictionary = _seq[_idx]
 	var at: String = String(row["at"])
 	line = String(row["line"])
 	more = _idx < _seq.size() - 1
-	tip = tip_for.call(at)
+	tip = _tip_for.call(at)
+	over = _over_for.call(at)
+	mouse.teach(Vector2.INF if more else teaches)
 	from_rect = _rect_for(at)
 	sticker.text = line
 	next.visible = more
@@ -257,7 +274,7 @@ func _input(event: InputEvent) -> void:
 		mouse.done()  # what the press opens is not this one's
 
 
-## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, under the legend for the forecast, left of the wheel for the rest.
+## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, left of the wheel for the rest.
 static func _rect_for(at: String) -> Rect2:
 	if at == "card":
 		return STICKER_CARD
@@ -273,7 +290,7 @@ func _on_sticker() -> void:
 	if _idx < _seq.size() - 1:
 		_idx += 1
 		pulsing = false
-		_apply(_tip_for)
+		_apply()
 
 
 ## A refused move: the arrow pulses (the hot pen, heavier and red) until the moment changes.
@@ -285,7 +302,7 @@ func pulse() -> void:
 ## The arrow's start: the sticker's edge point facing the tip.
 func start_point() -> Vector2:
 	var c: Vector2 = from_rect.get_center()
-	var d: Vector2 = tip - c
+	var d: Vector2 = (_card_edge() if over.is_finite() else tip) - c
 	if d == Vector2.ZERO:
 		return c
 	var half: Vector2 = from_rect.size * 0.5
@@ -293,13 +310,26 @@ func start_point() -> Vector2:
 	return c + d * k
 
 
-## The shaft's points: a bowed stroke from the sticker to just short of the tip, with a seeded wobble (the wax is not a ruler).
+## Where the pencil touches the card on its way.
+func _card_edge() -> Vector2:
+	return over - Vector2(0.0, FwHandCard.CARD_PX * 0.5)
+
+
+## The shaft's points: from the sticker to just short of the tip, and over the card if there is one.
 func shaft() -> PackedVector2Array:
+	if not over.is_finite():
+		return _bowed(start_point(), tip)
+	var pts := _bowed(start_point(), _card_edge(), 0.0)
+	pts.append_array(_bowed(_card_edge(), tip))
+	return pts
+
+
+## A bowed stroke from `a` to `short` (kit px; under 0: the kit's own) before `to`, with a seeded wobble (the wax is not a ruler).
+func _bowed(a: Vector2, to: Vector2, short: float = -1.0) -> PackedVector2Array:
 	var g: Dictionary = FwNf44.data("fight_guide")["arrow"]
-	var stop_short: float = float(g["stop_short_px"]) * FwNf44.K
+	var stop_short: float = (float(g["stop_short_px"]) if short < 0.0 else short) * FwNf44.K
 	var bow_k: float = float(g["bow"])
-	var a: Vector2 = start_point()
-	var d: Vector2 = tip - a
+	var d: Vector2 = to - a
 	var len: float = d.length()
 	var pts := PackedVector2Array()
 	if len < stop_short * 2.0:

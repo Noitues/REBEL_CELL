@@ -9,6 +9,7 @@ const OUTLINE_PX := 4.0
 const HOVER_ALPHA := 0.16
 ## While a card is held, the wedges it cannot go on stand in the dark: what is lit is where it goes.
 const BARRED_ALPHA := 0.55
+const IDLE_ALPHA := 0.38
 const ARC_STEPS := 10
 const HALF_DEG := 15.0
 ## FWB37 (engine v26): the boss marks. A barrier is a rule (and its tag) on the boundary between two wedge positions; an outlined wedge
@@ -19,6 +20,14 @@ const VEIL_ALPHA := 0.62
 const TAG_PX := 15
 const TAG_PAD := Vector2(6.0, 3.0)
 const MARKS := "boss_marks"
+## A tag of theirs that shows only under the mouse, on the rim: how far outside it, and how far apart (degrees). The kit's place (FwWheelSvg).
+const RIM_TAG := 19.0
+const RIM_TAG_STEP := 9.6
+## The pips shake: so long (s), so far (px), so many times.
+const SHAKE_S := 0.36
+const SHAKE_PX := 9.0
+const SHAKES := 4.0
+const OUT_ALPHA := 0.86
 const TEXT_GAP_PAD: float = 8.0   ## kit px kept right of a SEALED word inside its tag's body
 
 var centre := Vector2(960, 468)
@@ -30,6 +39,13 @@ var legal_pos: Array[int] = []
 var idle_pos: Array[int] = []
 var hover_pos: int = -1
 var energy: int = 0
+## The fight is over: only who fought stays.
+var resting := false
+## The tags of their wedges that are not under a needle, by position: there while the mouse is on that wedge.
+var tags: Dictionary = {}
+## The wedges of ours that went out when the fight was lost.
+var out: Array[int] = []
+var _shaking := 0.0
 var energy_max: int = 0
 var shields: int = 0
 ## FWB47: the plate's heart and first free-loss shield (frame px; set from the kit), and the shield step.
@@ -42,6 +58,29 @@ var bars: Array[int] = []
 var outlined: Array[int] = []
 var sealed: Dictionary = {}
 var charge: Dictionary = {}
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+## The energy pips shake once.
+func shake() -> void:
+	if Motion.animating():
+		_shaking = SHAKE_S
+		set_process(true)
+
+
+func _process(delta: float) -> void:
+	_shaking = maxf(0.0, _shaking - delta)
+	set_process(_shaking > 0.0)
+	queue_redraw()
+
+
+## The wedge at `pos` goes out.
+func put_out(pos: int) -> void:
+	out.append(pos)
+	queue_redraw()
 
 
 ## The wedge at wheel position `pos` as a closed polygon (frame px).
@@ -186,10 +225,10 @@ func _mark_text(at: Vector2, size_kit: Vector2, x_kit: float, word: String, t: D
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## A wedge the card may go on but would change nothing is as dark as those it cannot go on; only its outline says that it may.
+## A wedge the card may go on but would change nothing is dark too and has no outline, yet less dark than those it cannot go on: ours stay ours.
 func _draw_idle(wv: Dictionary) -> void:
 	for p in idle_pos:
-		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
+		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), IDLE_ALPHA))
 
 
 func you_colour(wv: Dictionary) -> Color:
@@ -218,16 +257,27 @@ func _draw() -> void:
 	var you := Color(String(wv["you"]))
 	if hover_pos >= 0:
 		draw_colored_polygon(sector(hover_pos), Color(FwKit.WHITE, HOVER_ALPHA))
+		var here: Array = tags.get(hover_pos, [])
+		for i in here.size():
+			_tag(FwKit.font_for("IBM Plex Mono", 700), _at(r1 + RIM_TAG, -90.0 + hover_pos * 30.0 + (i - (here.size() - 1) * 0.5) * RIM_TAG_STEP), String(here[i]),
+				Color(String(wv["corp"])), Color(String(wv["plate"])))
+	for p in out:
+		draw_colored_polygon(sector(p), Color(String(wv["ink"]), OUT_ALPHA))
 	_draw_boss_marks(wv)
 	_draw_idle(wv)
 	for p in 12 if not legal_pos.is_empty() else 0:
 		if p not in legal_pos:
 			draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
 	for p: int in legal_pos:
+		if p in idle_pos:
+			continue
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], you, OUTLINE_PX, DASH_PX)
-	FwFightUi.draw_pips(self, energy, energy_max)
+	if not resting:
+		draw_set_transform(Vector2(sin(_shaking / SHAKE_S * TAU * SHAKES) * SHAKE_PX * _shaking / SHAKE_S, 0.0))
+		FwFightUi.draw_pips(self, energy, energy_max)
+		draw_set_transform(Vector2.ZERO)
 	FwFightUi.draw_heart(self, heart_at)
 	for i in shields:
 		FwFightUi.draw_shield(self, shields_at + Vector2(float(i) * shield_step, 0.0))

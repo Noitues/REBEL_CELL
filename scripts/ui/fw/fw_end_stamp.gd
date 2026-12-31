@@ -1,12 +1,16 @@
 class_name FwEndStamp
 extends Control
-## FWB19 (designer 2026-12-09 ruling 3, NF5 kit): the VICTORY / DEFEAT spray-stencil stamp that replaces the plain end panel. It covers the
-## wheel, tilted by the kit's stamp angle (-7 deg), and plays the kit's 1.0 s timeline (end_stamp_motion.json via FwEndStampTimeline: the
+## FWB19 (designer 2026-12-09 ruling 3, NF5 kit): the VICTORY / DEFEAT spray-stencil stamp that replaces the plain end panel. It lies on
+## a torn strip of paper (FwEndStrip) over the wheel, tilted by the kit's stamp angle (-7 deg), and plays the kit's 1.0 s timeline (end_stamp_motion.json via FwEndStampTimeline: the
 ## stencil drops, three coats of paint sweep on, the stencil peels away) over the three paint layers + FwEndStampSheet. Every timing, angle
 ## and word colour comes from the kit; the DEFEAT palette (blue, or the red alternative) is a kit param (`end_stamp_params.json`). One press
 ## lands the final frame (MotionSkip); headless / reduced motion shows it at once. View only.
 
 signal landed
+
+## The strip is slapped on in so many seconds, from so much larger.
+const STRIP_S := 0.12
+const STRIP_FROM := 1.2
 
 const SWEEP_SHADER := """
 shader_type canvas_item;
@@ -34,6 +38,7 @@ var _running: bool = false
 var _m: Dictionary = {}
 var _root: Node2D = null
 var _paint: Array[Sprite2D] = []
+var _strip: FwEndStrip = null
 var _sheet: FwEndStampSheet = null
 static var _shadow_cache: Dictionary = {}
 
@@ -51,6 +56,9 @@ func _ready() -> void:
 	_root.position = Vector2(float(c[0]), float(c[1]))
 	_root.rotation_degrees = float(_m["stamp"]["angle_deg"])
 	add_child(_root)
+	_strip = FwEndStrip.new()
+	_strip.name = "Strip"
+	_root.add_child(_strip)
 	for i in 3:
 		var sp := Sprite2D.new()
 		sp.name = "Paint%d" % (i + 1)
@@ -64,6 +72,12 @@ func _ready() -> void:
 	_sheet = FwEndStampSheet.new()
 	_sheet.name = "Sheet"
 	_root.add_child(_sheet)
+
+
+## The word lies at this height (px of the frame) instead of over the wheel's middle, `k` times its size.
+func lay(y: float, k: float) -> void:
+	_root.position.y = y
+	_root.scale = Vector2(k, k)
 
 
 ## Starts the stamp for "VICTORY" or "DEFEAT"; `animate` false (headless, reduced motion) shows the final frame at once.
@@ -94,7 +108,9 @@ func clear() -> void:
 func apply(t_: float) -> void:
 	t = t_
 	var st: Dictionary = FwEndStampTimeline.state_at(_m, word, t_)
-	var sweep: Array = _m["phases"]
+	var slap := clampf(t_ / STRIP_S, 0.0, 1.0)
+	_strip.scale = Vector2.ONE * lerpf(STRIP_FROM, 1.0, slap * slap)
+	_strip.modulate.a = slap
 	for i in 3:
 		var p: Dictionary = FwEndStampTimeline.phase(_m, "paint_layer_%d" % (i + 1))
 		var mat := _paint[i].material as ShaderMaterial

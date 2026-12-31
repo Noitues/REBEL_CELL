@@ -588,7 +588,7 @@
    "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "The signature's number is +1 (see sig_number).",
+   "line": "Your signature's number is 1 higher.",
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [
@@ -606,7 +606,7 @@
    "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "The signature's reach is +1 (see sig_reach).",
+   "line": "Your signature reaches 1 further.",
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [

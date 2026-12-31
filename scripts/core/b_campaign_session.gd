@@ -777,6 +777,9 @@ func dev_move(b: String) -> Dictionary:
 				return _no(WHY_SCREEN, {"screen": c.screen})
 			ss.fw.state.outcome = "win" if b == "win" else "lose"
 			ss.fw.state.down = b == "lose"
+			if b == "win":  # as every won fight ends
+				for w: FwWedge in ss.fw.state.wedges:
+					w.o = FwFight.OWNER_PLAYER
 			c.fturns = ss.fw.state.turn
 			return _ok()
 		if c.fight == null or c.fight.outcome != "":

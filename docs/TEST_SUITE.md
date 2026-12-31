@@ -740,3 +740,8 @@ matters. "After" is the final branch, one process, the command in CLAUDE.md.
 | 0.0 | 3 | unit/test_respin_action.gd |
 | 0.0 | 4 | unit/test_boss_telegraph.gd |
 
+## The state is set up, never played for (designer, 2026-12-31)
+- A test that needs a won raid, a late campaign, a hurt HQ or a rich shop **makes** that state and starts there. It never waits for a bot to play well enough, and never searches seeds until one fits.
+- Ways to do it: a fixture or saved state, the campaign's own moves (`BCampaignSession`), numbers in a copy of the rules given back in `after_each` (`test_raid_by_hand`: 8 evidence is won, 150 is lost), the lab keys.
+- Clicking through a screen is tested with as few moves as reach every part of it.
+- A bot that plays whole campaigns measures how well it gets through them (balance). It proves no screen and blocks no merge.
