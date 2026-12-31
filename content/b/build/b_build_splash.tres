@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "SAPPER"
+plan = "Area damage: hit many segments at once."
+weak = "A MIRROR reflects area damage."
+counter = "mirror"
+capstone = "FIRESTORM"
+answers = PackedStringArray("VIRUS", "WORM", "SPLICE")
+cards = PackedStringArray("OVERLOAD", "SHRAPNEL", "BARRAGE", "FIRESTORM", "SALVO", "DETONATE", "TIMEBOMB", "SCATTER", "SHOCKWAVE", "FALLOUT", "FEINT", "EXPOSE", "OPENWIDE")
+imps = PackedStringArray("SHAPED", "CLUSTERPACK", "HOLLOWPOINT", "LENS")
+payoff = PackedStringArray("SHOCKWAVE", "FALLOUT", "BARRAGE", "DETONATE")
+scaling = PackedStringArray("SALVO", "TIMEBOMB")
+setup = PackedStringArray("SCATTER", "SHRAPNEL", "OVERLOAD")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SCATTER", "SHOCKWAVE", "FALLOUT", "FEINT")
+implant_up_text = "every corp segment starts EXPOSED 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "corp_all",
+"st": "EXPOSED"
+}]
+}
+id = &"b_build_splash"
+proto_id = "SPLASH"

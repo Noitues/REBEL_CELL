@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Lone Wolf Rig"
+cost = 4
+rar = 3
+text = "+2 damage a hit while no other operator stands within 2 cells. Partners: NEST, the LONER trait."
+ops = {
+"base": [{
+"field": "dmg",
+"if": {
+"c": "r_alone"
+},
+"mode": "add",
+"n": {
+"lv": "mdSolo"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "RARE"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_POSITION"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_solo"
+proto_id = "SOLO"

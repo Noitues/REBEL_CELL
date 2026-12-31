@@ -48,6 +48,45 @@ static func has_message(key: String) -> bool:
 	return false
 
 
+## PTS1 CB5: `text` with the word payload(s) turned into sticker(s), case kept (PAYLOADS -> STICKERS, Payload -> Sticker).
+## The export applies it to the English column; the code's own words keep their source spelling as the keys.
+static func sticker_word(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("(?i)\\bpayload(s?)\\b")
+	var out: String = ""
+	var at: int = 0
+	for m in re.search_all(text):
+		var w: String = m.get_string()
+		var plural: bool = w.to_lower().ends_with("s")
+		var base: String = "sticker" + ("s" if plural else "")
+		if w == w.to_upper():
+			base = base.to_upper()
+		elif w[0] == w[0].to_upper():
+			base = base.capitalize() if not plural else "Stickers"
+		out += text.substr(at, m.get_start() - at) + base
+		at = m.get_end()
+	return out + text.substr(at)
+
+
+## PTK1 GL1: the operative's health in the English the player reads (exact phrases, in order; barricade / wedge hit points keep HP).
+const INTEGRITY_PHRASES: Array = [
+	["READOUTS (HP,", "READOUTS (Integrity,"], ["RUN HEALTH", "INTEGRITY"], ["RUN HP", "INTEGRITY"], ["HEALTH FULL", "INTEGRITY FULL"],
+	["Health is full.", "Integrity is full."], ["run health", "Integrity"], ["health %d", "Integrity %d"], ["more than %d health", "more than %d Integrity"],
+	["HP %d/%d", "Integrity %d/%d"], ["LOST %d HP", "LOST %d Integrity"], ["%s HP", "%s Integrity"], ["%s%% HP", "%s%% Integrity"],
+	["patch some HP", "patch some Integrity"], ["the first health you", "the first Integrity you"], ["lose 1 health", "lose 1 Integrity"],
+	["next health you", "next Integrity you"],
+]
+
+
+## PTK1 GL1: `text` with the operative's health named Integrity (INTEGRITY_PHRASES). The export applies it to the English column,
+## like `sticker_word`; the code's own words keep their source spelling as the keys.
+static func integrity_word(text: String) -> String:
+	var out: String = text
+	for p in INTEGRITY_PHRASES:
+		out = out.replace(String(p[0]), String(p[1]))
+	return out
+
+
 ## A signed number for the screen ("+3", "-2", "0"; H24 S2): translated formats take it
 ## as "%s" (Godot's pseudolocalisation does not skip "%+d" and broke the format).
 static func signed(n: int) -> String:
@@ -163,7 +202,7 @@ static func _gd_files(dir: String) -> PackedStringArray:
 
 
 ## Fields that carry player-facing text on any content resource.
-const TEXT_FIELDS := ["display_name", "letterhead_name", "description", "text", "title", "premise", "label", "result_text",
+const TEXT_FIELDS := ["display_name", "letterhead_name", "description", "text", "text_old", "text_full", "title", "premise", "label", "result_text",
 	"warning_text", "phase_line", "event_text"]
 
 
@@ -225,6 +264,15 @@ static func voice(set: LineSetData, index: int) -> String:
 ## exported with the content strings so translators see them.
 const UI_TEXT := {
 	"ui.raid_intro": "The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE.",
+	# S8a / S8c: the Deface wheel's sealed-wedge stamp (a key: the word is also a status id the content scan watches).
+	"B_WEDGE_SEALED": "SEALED",
+	# BV1: the AUTOCLAVE boss's abilities (its dev panel's toggles) and the words of its marks.
+	"B_B1_AC_BARRIER2": "SECOND BARRIER",
+	"B_B1_AC_LONGSEAL": "LONG SEALS",
+	"B_B1_AC_REGROW": "REGROWTH",
+	"B_B1_AC_FASTMEND": "FAST MENDING",
+	"B_B1_AC_DEFUSE": "DEFUSING BARRIER",
+	"B_B1_QUARANTINED": "QUARANTINED",
 }
 
 

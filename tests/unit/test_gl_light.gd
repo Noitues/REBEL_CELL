@@ -32,6 +32,10 @@ func test_colours_come_in_linear_and_go_out_as_the_engine_wants_them() -> void:
 			assert_eq(whole.count("vec3 gl_out(vec3 c)"), 1, path)
 
 
+## The port's own raid is drawn as it is; it goes when J2.12's raid is in.
+const PORT_RAID := "res://shaders/raid_noir/"
+
+
 func test_no_3d_shader_of_the_new_screens_is_forgotten() -> void:
 	# The old city's, drawn as they are; they go with it.
 	var old := ["res://shaders/city/route_lane.gdshader", "res://shaders/street_r2/street_r2_surface.gdshader", "res://shaders/kit/toon_ink.gdshader", "res://shaders/kit/toon_ink_hull.gdshader"]
@@ -41,7 +45,7 @@ func test_no_3d_shader_of_the_new_screens_is_forgotten() -> void:
 		for m in find.search_all(FileAccess.get_file_as_string(file)):
 			var path := m.get_string(0)
 			if ResourceLoader.exists(path) and GlLight.is_3d((load(path) as Shader).code):
-				assert_true(path in known or path in old, "%s in %s: add it to GlLight.FILES" % [path, file.get_file()])
+				assert_true(path in known or path in old or path.begins_with(PORT_RAID), "%s in %s: add it to GlLight.FILES" % [path, file.get_file()])
 
 
 func test_a_multimesh_with_custom_data_has_colours() -> void:

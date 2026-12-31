@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/fw_lab/kvg3_capture.gd" id="1_kvg3"]
+
+[node name="Kvg3Capture" type="Node"]
+script = ExtResource("1_kvg3")

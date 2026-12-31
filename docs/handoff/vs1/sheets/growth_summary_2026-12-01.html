@@ -1,0 +1,110 @@
+<title>Wheels, Talents, Doctrines</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1f24;--mut:#5d636e;--card:#ffffff;--line:#d9d6cc;--acc:#0b6e69;--def:#e3f3f1;--warn:#8a4b00;--sig:#b3541e;--maj:#2a6fb0;--min:#6a4fb3;--doc:#1f7a4d;--crk:#9aa1ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--sig:#f0935a;--maj:#6fb4f0;--min:#b39cf0;--doc:#5fd19a;--crk:#5d636e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--sig:#f0935a;--maj:#6fb4f0;--min:#b39cf0;--doc:#5fd19a;--crk:#5d636e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;text-wrap:balance}h2{font-size:19px;margin:18px 0 0;border-bottom:2px solid var(--acc);padding-bottom:4px}
+p{margin:0;color:var(--mut);max-width:75ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q h3{margin:0;font-size:17px}.w{color:var(--mut);font-size:14px;max-width:75ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.two>*{min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.row>*{min-width:0}
+svg{max-width:100%;height:auto;flex:0 0 auto}svg text{font:600 11px system-ui,sans-serif;fill:var(--fg);text-anchor:middle;dominant-baseline:middle}
+ul{margin:0;padding-left:20px;font-size:14px}
+.k{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.num{border-left:3px solid var(--warn);padding-left:10px;font-size:14px}
+ol.o{list-style:none;margin:0;padding-left:0;display:flex;flex-direction:column;gap:4px}
+ol.o li{padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-size:15px}ol.o li.d{background:var(--def);border-color:var(--acc)}ol.o li b{color:var(--acc)}
+.fmt{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+</style>
+<main>
+<h1>Wheels, talents and doctrines: what is built today</h1>
+<p>You asked whether talents and doctrines are the same thing. In the prototype they are two different things on two different wheels. Your picture (one wheel on the operative page that doctrines slot into) is not what is built. This page shows both wheels as they are, how each touches netruns and raids, and asks which picture you want.</p>
+
+<div class="two">
+<div class="q"><h3>Wheel 1: the operative's talent wheel</h3>
+<div class="w">One per operative, on the operative page. Filled with talent stickers as the operative levels up.</div>
+<svg id="w1" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Operative talent wheel: a core and three rings of three segments"></svg>
+<ul>
+<li><span class="k" style="background:var(--sig)"></span><b>Core, level 2:</b> pick 1 of 3 <b>signature</b> talents of the class.</li>
+<li><span class="k" style="background:var(--maj)"></span><span class="k" style="background:var(--min)"></span><b>Levels 3, 4, 5:</b> a sticker sheet of 1 <b>major</b> + 2 <b>minor</b> talents, placed on the nine ring segments. A sticker is fixed once placed.</li>
+<li><b>Placement matters:</b> a minor boosts same-tag talents it touches (at most 2). Majors of chain roles that overlap add a seam: +1 damage per hit (at most 3).</li>
+<li><b>Full wheel:</b> a new sheet is still offered; place it over an old sticker or discard it.</li>
+</ul></div>
+
+<div class="q"><h3>Wheel 2: the cell's /root wheel (doctrines)</h3>
+<div class="w">One for the whole cell, on the HQ. Its wedges are your HQ integrity. Doctrines are stickers on those wedges. (The number of wedges drawn is a sketch, not the real count.)</div>
+<svg id="w2" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Cell root wheel: HQ integrity wedges, six of them holding doctrine stickers, one cracked"></svg>
+<ul>
+<li><span class="k" style="background:var(--doc)"></span><b>Six doctrine slots.</b> Six campaign milestones each offer 3 doctrines, pick 1: first tier 1 site, first raid held, first hack, 5 netruns, first tier 2 site, 10 netruns.</li>
+<li><span class="k" style="background:var(--crk)"></span><b>A raid that reaches the HQ cracks a wedge.</b> A doctrine on a cracked wedge is switched off until you repair it.</li>
+<li><b>Seven doctrines exist:</b> HARDLINE, ENTRENCH, GHOST PROTOCOL, OPEN SOURCE, CELL DISCIPLINE, SCORCHED EARTH, and LEAK (a combo of two).</li>
+</ul></div>
+</div>
+
+<h2>Who owns what, and where it acts</h2>
+<div class="q"><div class="tw"><table>
+<tr><th>Thing</th><th>Belongs to</th><th>How you get it</th><th>Count</th><th>In a raid (before last night)</th><th>In a netrun (before last night)</th></tr>
+<tr><td>Signature talent</td><td>one operative, wheel core</td><td>level 2, pick 1 of 3</td><td>12 (3 per class)</td><td>the operative's main raid ability</td><td>nothing</td></tr>
+<tr><td>Major / minor talent</td><td>one operative, ring segment</td><td>levels 3 to 5, sticker sheets</td><td>36</td><td>a raid number or rule for that operative</td><td>nothing (one talent gave energy)</td></tr>
+<tr><td>Doctrine</td><td>the cell, a /root wedge</td><td>campaign milestone, pick 1 of 3</td><td>7</td><td>3 of 7 act (barricades, DUG IN, bench XP)</td><td>3 of 7 act (first wedge, reward card, raid preview)</td></tr>
+<tr><td>Implant</td><td>one operative (your A3)</td><td>netrun rewards, shop</td><td>54</td><td>nothing</td><td>one rule in that runner's fights</td></tr>
+<tr><td>Bench talent</td><td>a benched operative</td><td>same wheel</td><td>3</td><td>none</td><td>after each claimed netrun: credits, XP or a repair</td></tr>
+</table></div>
+<div class="num">Answer to A5: SCORCHED EARTH is a <b>doctrine</b> (a cell sticker on wheel 2), not a talent or a signature. Today it says "a site lost in a raid costs the corp HQ 1 integrity". It carried no tag until last night, when I filed it under CORRODE.</div></div>
+
+<h2>What last night added, and what your ruling does to it</h2>
+<div class="q"><div class="tw"><table>
+<tr><th>Added overnight</th><th>How it works</th><th>After your A1 / A5 ruling</th></tr>
+<tr><td>Talents in a netrun</td><td>every talent gives its family's opening bonus at fight start</td><td>Rejected pattern. Stays switched on only as scaffolding; to be replaced.</td></tr>
+<tr><td>Doctrine second halves</td><td>four of them are also an opening bonus (PLATING, SHROUD, TIME BOMB, virus)</td><td>Same rejected pattern. To be replaced.</td></tr>
+<tr><td>Implant raid effects</td><td>18 implants borrow one of nine existing raid effects</td><td>Not unique per implant. To be replaced.</td></tr>
+</table></div></div>
+
+<h2>The shape I would design to (from your A1 and A5 words)</h2>
+<div class="q">
+<ul>
+<li><b>Signature</b> = the operative's one named ability, with a netrun form and a raid form. Twelve of them, all different.</li>
+<li><b>Major talent</b> = changes that signature: enhances it, extends it, gives it a second tag, or swaps what it does.</li>
+<li><b>Minor talent</b> = a small passive, or a bench effect. Placement on the wheel still decides what it touches.</li>
+<li><b>Doctrine</b> = a cell-wide rule about tags, never a number: it changes how two tags interact, in both modes.</li>
+<li><b>Implant</b> = one unique trigger or rule on its carrier.</li>
+</ul>
+<div class="w">Ways an effect can be unique, taken from your list: enhance a tag's effect, extend it (longer, further, more targets), change it (virus that spreads instead of ticking), add a tag (your BLOCK cards also count as MARK), change how two tags interact (a marked wedge takes the virus of its neighbors), convert one into another (spare energy becomes guard), and move it in time (it fires on the corp's turn).</div></div>
+
+<h2>Your calls</h2>
+<div class="q"><h3>1. One wheel or two?</h3>
+<div class="w">You described doctrines slotting into the wheel on the operative page. Built today: doctrines belong to the cell and live on the HQ's /root wheel; operatives only hold talents.</div>
+<ol class="o"><li class="d"><b>A</b> Keep two: talents on the operative's wheel, doctrines on the cell's /root wheel (default; it is what the port has built)</li><li><b>B</b> One kind of wheel: doctrines become stickers on an operative's wheel, the /root wheel is only HQ integrity</li><li><b>C</b> Rename so they stop sounding alike: tell me the words (for example "talents" and "cell protocols")</li></ol></div>
+
+<div class="q"><h3>2. Is the shape above right?</h3>
+<div class="w">Signature = the ability; majors change it; minors are passives or bench effects; doctrines are tag rules; implants are single unique triggers.</div>
+<ol class="o"><li class="d"><b>A</b> Yes, design to it (default)</li><li><b>B</b> Close: tell me what to move</li></ol></div>
+
+<div class="q"><h3>3. How do you want to review the new effects?</h3>
+<div class="w">That is 12 signatures, 36 talents, 7 doctrines and 54 implants, each with its own effect. Nothing gets built before you see the words.</div>
+<ol class="o"><li class="d"><b>A</b> One class at a time: SAPPER first (3 signatures and its talents, both modes), then the rest in the same pattern (default)</li><li><b>B</b> All twelve signatures first, talents after</li><li><b>C</b> Doctrines first (only seven, and they set how tags interact)</li></ol></div>
+
+<div class="fmt">Answer like: 1A 2A 3A</div>
+<p>The weapons drop is running meanwhile; it does not depend on these answers.</p>
+</main>
+<script>
+const NS="http://www.w3.org/2000/svg";
+function mk(sv,n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;sv.appendChild(e);return e}
+function pt(deg,r){const t=(deg-90)*Math.PI/180;return[140+r*Math.cos(t),140+r*Math.sin(t)]}
+function seg(sv,a0,a1,r0,r1,fill,label){const g=1.2,[x0,y0]=pt(a0+g,r1),[x1,y1]=pt(a1-g,r1),[x2,y2]=pt(a1-g,r0),[x3,y3]=pt(a0+g,r0),big=(a1-a0)>180?1:0;
+mk(sv,"path",{d:`M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`,fill,"fill-opacity":.28,stroke:fill,"stroke-width":1.5});
+if(label){const[x,y]=pt((a0+a1)/2,(r0+r1)/2);mk(sv,"text",{x,y},label)}}
+const a=document.getElementById("w1"),offs=[0,60,0],rr=[[34,66],[68,100],[102,134]];
+const lab=[["MAJOR","minor","minor"],["minor","MAJOR","minor"],["minor","minor","MAJOR"]];
+rr.forEach((r,i)=>{for(let s=0;s<3;s++){const l=lab[i][s];seg(a,offs[i]+s*120,offs[i]+s*120+120,r[0],r[1],l==="MAJOR"?"var(--maj)":"var(--min)",l)}});
+mk(a,"circle",{cx:140,cy:140,r:31,fill:"var(--sig)","fill-opacity":.3,stroke:"var(--sig)","stroke-width":1.5});mk(a,"text",{x:140,y:140},"SIGNATURE");
+const b=document.getElementById("w2"),doc={0:"HARDLINE",2:"GHOST",4:"ENTRENCH",6:"OPEN SRC",8:"DISCIPLINE",10:"SCORCHED"};
+for(let i=0;i<12;i++){const crack=i===4;seg(b,i*30,i*30+30,58,132,crack?"var(--crk)":(doc[i]?"var(--doc)":"var(--line)"),"")}
+for(const i in doc){const[x,y]=pt(i*30+15,96);const t=mk(b,"text",{x,y,transform:`rotate(${i*30+15>180?i*30+15+90:i*30+15-90} ${x} ${y})`},doc[i]+(i==4?" (off)":""));t.style.fontSize="9.5px"}
+mk(b,"circle",{cx:140,cy:140,r:54,fill:"none",stroke:"var(--line)","stroke-width":1.5});mk(b,"text",{x:140,y:134},"/root");mk(b,"text",{x:140,y:149},"HQ integrity").style.fontWeight="400";
+</script>

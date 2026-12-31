@@ -1,0 +1,410 @@
+<title>Rebel Cell Hit and Fade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district street map on the left (the convoy route, hunters' paths, noise and light), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--hunt:#ff9f6c;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.wrap{display:grid;grid-template-columns:minmax(0,700px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:700px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .h{color:var(--hunt)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crew{width:132px;text-align:left;display:flex;flex-direction:column;gap:1px;padding:5px 7px}.crew .nm{font-family:var(--display);font-size:13px;color:var(--us)}.crew .tx{font-size:10px;color:var(--dim)}
+.crew.sel,.tool.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.crew.done{opacity:.55}.crew.down{opacity:.3}.crew.spot .nm{color:var(--bad)}
+.tool{border-color:var(--gold);color:var(--gold)}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:13px;line-height:1.4;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:80ch}
+.howto{margin:0 0 8px;padding-left:20px;font-size:12px;line-height:1.5;max-width:125ch}.howto b{color:var(--gold);font-family:var(--display)}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:60px}.grid2 input[type=text]{width:100%}
+.grid2 label.wide{grid-column:1/-1}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display);color:var(--fg)}
+.col{font-size:11px;display:flex;flex-wrap:wrap;gap:4px}.col span{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;color:#ffb3bb}.col span.hn{border-color:#6a3f24;color:#ffc9a6}.col span.dead{opacity:.3;text-decoration:line-through}.col span.thru{border-color:var(--bad);background:#3a1720}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.kit .sq{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 2px}.kit .sq label{margin:0}
+.dn{margin:6px 0 0;padding-left:18px}.dn li{margin:3px 0}
+</style>
+
+<div class="top"><h1>Hit and Fade</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<ol class="howto">
+  <li>A corp column drives the <span style="color:#c792ea">purple route</span> to your Safehouse. You cannot stop it head-on: you bleed it. <b>The corp cannot see your crew</b> until they make noise.</li>
+  <li><b>Each crew member does ONE thing a turn:</b> click a red unit in range to <b>STRIKE</b> it, or click a street up to 2 away to <b>MOVE</b> unseen. A strike leaves <span style="color:#ffb547">NOISE</span> on that spot (the number is how many turns it stays fresh).</li>
+  <li><span style="color:#ff9f6c">Hunters</span> (Troopers, Drones) leave the column and run to the <b>freshest noise</b> (nearest if tied); their dashed paths show where. A hunter that reaches a noise clears it; with no noise left, hunters run back to the convoy.</li>
+  <li>Noise <b>lights the streets</b> 1 around it. A crew member in the light, or next to a corp unit, is <b>SPOTTED</b>: that makes noise too, and every armed unit next to it shoots it. At a fork, the convoy <b>avoids a lit branch</b>.</li>
+  <li>Press <b>Space</b>: the corp moves. The box on the right shows exactly what will happen. Win if the Safehouse still stands when the Trucks and Heavies are spent, or at the raid clock (turn <span id="clkTx"></span>).</li>
+</ol>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 700 482" role="img" aria-label="District street map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Turn <b id="turn"></b></span><span>Safehouse <b id="tgt"></b></span><span>Column <b id="colN"></b></span><span>Hunters out <b id="hunt"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row" id="crew"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button><button class="tool" id="relayBtn" hidden>RELAY fake noise (C)</button><button class="tool" id="flareBtn" hidden>FLARE (F)</button></div>
+    <div><div class="note" style="margin-bottom:3px">The column, front first (hp · gun · breach). Orange = hunter.</div><div class="col" id="col"></div></div>
+    <details open class="kit"><summary>From your netrun (assets a Takeover fight hands over; toggling restarts)</summary><div id="assets"></div></details>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Rules in full / keys</summary><p class="note" id="rules"></p></details>
+    <details><summary>Crew, units, map</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Design notes</summary><ul class="note dn">
+      <li><b>What it mashes up.</b> Ambush Route (a corp column you bleed on a visible route, forks, a Safehouse it drives at) with hidden movement: the corp cannot see the Cell, it can only hear it.</li>
+      <li><b>Why it is cleaner than the base.</b> One verb with two faces: each crew member either STRIKES (loud) or MOVES (dark). No cards, no energy, no rooftop/alley/building table, no pinning, no morale, no SCOUT card. Return fire, fading and fork steering all come out of one noun, NOISE: it pulls hunters, it lights streets (which spots you), and the convoy shies away from it at a fork. Everything is on the map: noise rings with their turns, the light, every hunter's dashed path, the convoy's branch.</li>
+      <li><b>The twist.</b> The hidden-movement tension is turned around: you see everything, the corp sees nothing but your noise. Each strike is a lure. Strike from one corner and all the hunters peel off the convoy toward it, leaving the trucks bare for the crew waiting on the far side; strike from two corners at once and the hunters split by distance, so you can pick off a lone Trooper. A hunter only clears the noise when it gets there, so a fake noise or a turret beside an old strike spot is a trap.</li>
+      <li><b>Borrowed, honestly.</b> Hunters chasing the last noise and a hidden mover who reveals on action: Scotland Yard and Fury of Dracula (hidden mover), Letters from Whitechapel (the chase toward the last sighting), stealth games' sound cones (Mark of the Ninja: noise rings you can see, guards investigate the source). The exact forecast and telegraphed enemy intents: Into the Breach. Ours: no hidden information for the player at all, the hidden mover is a group the player splits across the map, and noise doubles as the steering tool for the convoy's forks.</li>
+      <li><b>Growth over a campaign.</b> The kit changes what a turn can do, not just the numbers: the Ghost strikes once with no noise (a free first hit), the Runner makes noise without a gun (a lure and a fork switch on legs), the suppressor lets the Rifle strike without lighting the street (a lure that does not give it away), a second Safehouse exit gives a tunnel across the map (fade anywhere), a fourth slot widens the squad. Netrun assets rewrite the map: a fake noise on a hacked camera, a silent gun nest, the corp radio (being spotted no longer calls the hunters), a smaller hunter pack, an ammo cache inside the long loop.</li>
+      <li id="botNote"><b>Bot check (AMF_BOT, greedy one-move lookahead, 30 seeds).</b> Easy 26/30, Medium 19/30, Hard 13/30, about 8 turns. Hard with no fading (crew never move after setup) 7/30, so moving dark carries the mode. Swapping the Breacher or the Marksman for a second Rifle: 18 and 13/30 (nothing dominant; the Breacher is the weakest pick for this bot). Netrun assets alone on Hard: RELAY 22, TURRET 18, CACHE 18, SPAWNER 15, NODE 10. Kit on Hard: extra slot +Rifle 27 or +Ghost 26, suppressor 15, second exit 12, Ghost in the Marksman's slot 10. The bot cannot plan lures, so the Runner (1/30 in the Marksman's slot) and NODE score low; they are for a human. Honest weakness: "strike whenever you can" ties the greedy bot on Hard (14 vs 13/30), so noise is not yet punished enough. Console: <code>AMF_BOT.table("hard",30,{policy:"loud"})</code>.</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- map: an 8 x 6 street grid (intersections are nodes) ---------- */
+const W=8,H=6,NN=W*H,GX=c=>48+c*86,GY=r=>44+r*78;
+const XY=i=>[GX(i%W),GY(Math.floor(i/W))];
+const NM=i=>"ABCDEFGH"[i%W]+(Math.floor(i/W)+1);
+const ADJ=[];for(let i=0;i<NN;i++){const c=i%W,r=Math.floor(i/W),a=[];if(r>0)a.push(i-W);if(c>0)a.push(i-1);if(c<W-1)a.push(i+1);if(r<H-1)a.push(i+W);ADJ.push(a)}
+const DIST=[];for(let s=0;s<NN;s++){const d=new Array(NN).fill(99);d[s]=0;const q=[s];while(q.length){const x=q.shift();for(const y of ADJ[x])if(d[y]>d[x]+1){d[y]=d[x]+1;q.push(y)}}DIST.push(d)}
+function stepToward(a,t){if(a===t)return a;for(const n of ADJ[a])if(DIST[n][t]===DIST[a][t]-1)return n;return a}
+function pathTo(a,t){const p=[a];let x=a,g=0;while(x!==t&&g++<30){x=stepToward(x,t);p.push(x)}return p}
+/* the convoy route: trunk, fork A, trunk, fork B, last street, then the Safehouse */
+const T1=[16,17,18],T2=[21,22],T3=[39];
+const FORKS=[{name:"A",br:[[19,20],[26,34,35,36,37,29]],lab:["straight: Main Ave","south: Market Row"],desc:["2 streets, fast","6 streets, the long way round the Arcade"],lp:[[349,142],[349,384]]},
+             {name:"B",br:[[23,31],[30,38]],lab:["east: Dock Rd","west: Clinic Ln"],lp:[[612,150],[505,336]]}];
+const forkStart=(s,f)=>f===0?T1.length:T1.length+FORKS[0].br[s.forks[0]].length+T2.length;
+const SH_NODE=39,TURRET_NODE=28,CACHE_NODE=27,EXITS=[46],EXIT2=32;
+const START=[3,14,43,5,40];
+const BLOCKS={"1,0":"Chapel","3,0":"Data Bar","5,0":"Docks","0,1":"Transit","3,1":"Night Market","5,1":"Pawn","1,3":"Laundromat","3,3":"Arcade","4,4":"Noodle Row","2,4":"Clinic","6,2":"Dockyard","0,4":"Squats"};
+/* ---------- content ---------- */
+const CREW={
+  RIFLE:{n:"Rifle",l:"R",hp:3,dmg:2,rng:2,ammo:4,mv:2,tx:"Damage 2, range 2."},
+  BREACHER:{n:"Breacher",l:"B",hp:4,dmg:2,rng:1,ammo:3,mv:2,spread:true,tx:"Shotgun: damage 2 to EVERY unit on the target street, range 1 (must get close)."},
+  MARKSMAN:{n:"Marksman",l:"M",hp:2,dmg:2,rng:3,ammo:4,mv:2,tx:"Damage 2, range 3. Fragile."},
+  GHOST:{n:"Ghost",l:"G",hp:3,dmg:2,rng:2,ammo:4,mv:2,silent:1,kit:"ghost",tx:"Damage 2, range 2. Its first strike makes no noise (once per fight)."},
+  RUNNER:{n:"Runner",l:"F",hp:3,dmg:0,rng:0,ammo:0,mv:3,flare:true,kit:"runner",tx:"No gun. Moves 3. FLARE: makes noise where it stands (a lure; steers forks)."}};
+const UNITS={
+  TRUCK:{n:"Truck",l:"T",hp:4,dmg:0,rng:0,br:2,spot:1,convoy:true,tx:"Convoy. Carries the raid down the route. No gun, but its drivers spot crew next to it."},
+  HEAVY:{n:"Heavy",l:"H",hp:4,armor:1,dmg:2,rng:1,br:1,spot:1,convoy:true,tx:"Convoy escort, never leaves the route. Armor 1 (every strike −1). Shoots spotted crew next to it for 2."},
+  TROOPER:{n:"Trooper",l:"S",hp:2,dmg:1,rng:1,br:0,spot:1,hunter:true,spd:2,tx:"Hunter, runs 2. Shoots spotted crew next to it for 1. Hunts your crew; does not hit the Safehouse."},
+  DRONE:{n:"Drone",l:"D",hp:1,dmg:0,rng:0,br:0,spot:2,hunter:true,spd:3,tx:"Hunter, flies 3. No gun, but spots crew up to 2 away."}};
+const ASSETS=[["turret","TURRET: gun nest","a silent gun nest at E4, inside the Market Row loop (it also reaches Main Ave): after the corp moves it shoots one unit next to it for TURDMG. It never makes noise."],
+  ["relay","RELAY: hacked camera","once per fight, place a fake noise on any street (lit, fresh NOISE). Hunters and the convoy treat it as real."],
+  ["node","NODE: radio relay","you hold the corp radio: a spotted crew member is still shot at, but nobody radios it in (spotting makes no noise). Only strikes, flares and fakes draw hunters."],
+  ["spawner","SPAWNER: held","one fewer Trooper in the column."],
+  ["cache","CACHE: ammo stash","a hidden stash at D4, inside the Market Row loop (next to both branches, so the convoy may spot you there): a crew member that moves onto it reloads to full."]];
+const KIT=[["ghost","Ghost joins","a crew member whose first strike makes no noise."],
+  ["runner","Decoy Runner joins","no gun, moves 3, FLARE makes noise on demand: a lure and a fork switch."],
+  ["suppressor","Suppressor (on the Rifle)","the Rifle's strikes make a faint noise (fresh SUPF): it still draws hunters, but lights no streets, so the Rifle is not spotted by its own shot and it never steers a fork."],
+  ["exit2","Second Safehouse exit","a back door at A5. A crew member on an exit is inside (never spotted) and can step out of the other exit as its move."],
+  ["slot","Extra crew slot","4 crew instead of 3."]];
+const BASE={clock:9,pack:3,noise:3,lit:1,supFresh:3,convoySpd:2,target:6,hpPct:100,turretDmg:1,ammoBonus:0,mvBonus:0,slots:3,
+  column:"TRUCK:2,HEAVY:1,TROOPER:3,DRONE:1",squad:"RIFLE,BREACHER,MARKSMAN",
+  assets:{turret:false,relay:false,node:false,spawner:false,cache:false},kit:{ghost:false,runner:false,suppressor:false,exit2:false,slot:false}};
+const FIGHTS={easy:{column:"TRUCK:3,HEAVY:1,TROOPER:3,DRONE:1",target:6},medium:{column:"TRUCK:3,HEAVY:2,TROOPER:3,DRONE:1",target:6},hard:{column:"TRUCK:3,HEAVY:2,TROOPER:5,DRONE:2",target:6}};
+const LEVERS=[["clock","Raid clock (last turn)","n"],["pack","Column units per street","n"],["noise","Noise stays fresh (turns)","n"],["lit","Light radius (streets)","n"],["supFresh","Suppressed noise (turns)","n"],["convoySpd","Convoy streets per turn","n"],["target","Safehouse integrity","n"],
+  ["hpPct","Corp unit hp %","n"],["turretDmg","Turret damage","n"],["ammoBonus","Extra ammo per crew","n"],["mvBonus","Extra crew move","n"],["slots","Crew slots (base)","n"],
+  ["column","Column TYPE:count","t"],["squad","Squad (comma list)","t"]];
+let cfg=null;
+const deep=o=>JSON.parse(JSON.stringify(o));
+function mk(f,assets,kit){const c=deep(BASE);Object.assign(c,deep(FIGHTS[f]||{}));if(assets)Object.assign(c.assets,assets);if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const tx=t=>t.replace("TURDMG",cfg.turretDmg).replace("NOISE",cfg.noise).replace("SUPF",cfg.supFresh);
+const slotsN=()=>Math.max(1,cfg.slots+(cfg.kit.slot?1:0));
+function squadList(){return cfg.squad.split(",").map(x=>x.trim()).filter(k=>CREW[k]&&(!CREW[k].kit||cfg.kit[CREW[k].kit])).slice(0,slotsN())}
+const exits=()=>cfg.kit.exit2?[...EXITS,EXIT2]:EXITS;
+const isExit=n=>exits().includes(n);
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,turn:1,units:[],crew:[],noise:[],def:[0,0],forks:[0,0],locked:[false,false],target:cfg.target,outcome:"",how:"",relay:!!cfg.assets.relay,breached:0};
+  let col=[];for(const part of cfg.column.split(",")){const [k,v]=part.split(":");const kk=(k||"").trim();for(let i=0;i<(+v||0);i++)if(UNITS[kk])col.push(kk)}
+  if(cfg.assets.spawner){const i=col.indexOf("TROOPER");if(i>=0)col.splice(i,1)}
+  shuffle(s,col);
+  col.forEach((k,i)=>{const hp=Math.max(1,Math.round(UNITS[k].hp*cfg.hpPct/100));s.units.push({id:i+1,k,hp,max:hp,mode:"col",pos:-Math.floor(i/cfg.pack),node:-1,alive:true,thru:false,diedAt:-1})});
+  squadList().forEach((k,i)=>{const d=CREW[k];s.crew.push({id:i+1,k,hp:d.hp,ammo:d.ammo?Math.max(1,d.ammo+cfg.ammoBonus):0,node:START[i],acted:false,down:false,spotted:false,hurt:false,silent:d.silent||0,sup:false})});
+  if(cfg.kit.suppressor){const r=s.crew.find(c=>c.k==="RIFLE");if(r)r.sup=true}
+  s.def=[Math.floor(rnd(s)*2),Math.floor(rnd(s)*2)];decideForks(s);return s}
+const routeOf=s=>[...T1,...FORKS[0].br[s.forks[0]],...T2,...FORKS[1].br[s.forks[1]],...T3];
+const live=s=>s.units.filter(u=>u.alive&&!u.thru);
+function uNode(s,u,P){if(!u.alive||u.thru)return -1;if(u.mode==="free")return u.node;P=P||routeOf(s);return u.pos>=0&&u.pos<P.length?P[u.pos]:-1}
+function litNode(s,n){return s.noise.some(z=>z.lit&&DIST[z.node][n]<=cfg.lit)}
+function branchLit(s,f,b){return FORKS[f].br[b].some(n=>litNode(s,n))}
+function decideForks(s){for(let f=0;f<2;f++){if(s.locked[f])continue;const d=s.def[f],o=1-d;s.forks[f]=branchLit(s,f,d)&&!branchLit(s,f,o)?o:d}}
+function colHead(s){let h=-1e9;for(const u of live(s))if(u.mode==="col")h=Math.max(h,u.pos);return h}
+function addNoise(s,node,fresh,lit,fake){const z=s.noise.find(x=>x.node===node);if(z){z.fresh=Math.max(z.fresh,fresh);z.lit=z.lit||lit;z.fake=z.fake&&fake;z.born=s.turn}else s.noise.push({node,fresh,lit,fake:!!fake,born:s.turn})}
+function hunterTarget(s,n){let best=null;for(const z of s.noise){
+  if(!best||z.fresh>best.fresh||(z.fresh===best.fresh&&(DIST[n][z.node]<DIST[n][best.node]||(DIST[n][z.node]===DIST[n][best.node]&&z.node<best.node))))best=z}return best?best.node:-1}
+/* what every hunter will do this corp move: [unit, target node, "noise"|"home"] */
+function hunterPlans(s){const P=routeOf(s),out=[];for(const u of live(s)){if(!UNITS[u.k].hunter)continue;const n=uNode(s,u,P);if(n<0)continue;const t=hunterTarget(s,n);
+  if(t>=0)out.push([u,t,"noise"]);else if(u.mode==="free"){let b=-1;for(const v of live(s))if(UNITS[v.k].convoy){const m=uNode(s,v,P);if(m>=0&&(b<0||DIST[n][m]<DIST[n][b]||(DIST[n][m]===DIST[n][b]&&m<b)))b=m}if(b>=0)out.push([u,b,"back"])}}return out}
+const crewAt=(s,n)=>s.crew.find(c=>!c.down&&c.node===n);
+const unitAt=(s,n,P)=>live(s).find(u=>uNode(s,u,P)===n);
+const mvOf=c=>CREW[c.k].mv+cfg.mvBonus;
+function canMove(s,c,n){if(s.outcome||!c||c.down||n<0||n>=NN||n===c.node)return false;if(s.turn>1&&c.acted)return false;if(crewAt(s,n)||unitAt(s,n))return false;
+  if(s.turn===1)return true;if(isExit(c.node)&&isExit(n))return true;return DIST[c.node][n]<=mvOf(c)}
+function move(s,cid,n){const c=s.crew.find(x=>x.id===cid);if(!canMove(s,c,n))return false;c.node=n;if(s.turn>1)c.acted=true;
+  if(cfg.assets.cache&&n===CACHE_NODE&&CREW[c.k].ammo)c.ammo=Math.max(1,CREW[c.k].ammo+cfg.ammoBonus);return true}
+const strikeDmg=(c,u)=>Math.max(1,CREW[c.k].dmg-(UNITS[u.k].armor||0));
+function canStrike(s,c,u){if(s.outcome||s.turn===1||!c||c.down||c.acted||!CREW[c.k].dmg||c.ammo<=0||isExit(c.node))return false;if(!u||!u.alive||u.thru)return false;const n=uNode(s,u);return n>=0&&DIST[c.node][n]<=CREW[c.k].rng}
+function kill(s,u,ev,by){u.diedAt=uNode(s,u);u.alive=false;u.hp=0;if(ev)ev.push(["g",`${UNITS[u.k].n} #${u.id} destroyed${by?" by "+by:""}.`])}
+function strike(s,cid,uid,ev){const c=s.crew.find(x=>x.id===cid),u=s.units.find(x=>x.id===uid);if(!canStrike(s,c,u))return false;
+  const n=uNode(s,u);const hit=CREW[c.k].spread?live(s).filter(x=>uNode(s,x)===n):[u];
+  for(const x of hit){x.hp-=strikeDmg(c,x);if(x.hp<=0){x.diedAt=n;x.alive=false;x.hp=0}}c.ammo--;c.acted=true;
+  if(c.silent>0)c.silent--;else addNoise(s,c.node,c.sup?cfg.supFresh:cfg.noise,!c.sup,false);decideForks(s);return true}
+function canFlare(s,c){return !s.outcome&&!!c&&!c.down&&!c.acted&&!!CREW[c.k].flare&&!isExit(c.node)}
+function flare(s,cid){const c=s.crew.find(x=>x.id===cid);if(!canFlare(s,c))return false;addNoise(s,c.node,cfg.noise,true,false);c.acted=true;decideForks(s);return true}
+function canRelay(s,n){return !s.outcome&&s.relay&&n>=0&&n<NN}
+function relay(s,n){if(!canRelay(s,n))return false;addNoise(s,n,cfg.noise,true,true);s.relay=false;decideForks(s);return true}
+function breach(s,u,ev){u.thru=true;s.target-=UNITS[u.k].br;s.breached+=UNITS[u.k].br;if(ev&&UNITS[u.k].br)ev.push(["n",`${UNITS[u.k].n} #${u.id} hits the Safehouse: −${UNITS[u.k].br}.`])}
+/* the corp's move: hunters pick targets, convoy drives, hunters run, turret fires, spotting, shots, noise fades */
+function endTurn(s){const ev=[];if(s.outcome)return ev;decideForks(s);const P=routeOf(s);
+  for(const c of s.crew){c.spotted=false;c.hurt=false}
+  const plans=hunterPlans(s);const planned=new Set(plans.map(p=>p[0].id));
+  for(let st=0;st<cfg.convoySpd;st++)for(const u of live(s).filter(u=>u.mode==="col"&&!planned.has(u.id)).sort((a,b)=>b.pos-a.pos||a.id-b.id)){u.pos++;if(u.pos>=P.length)breach(s,u,ev)}
+  for(let f=0;f<2;f++)if(!s.locked[f]&&colHead(s)>=forkStart(s,f)){s.locked[f]=true;ev.push(["s",`Fork ${FORKS[f].name}: the convoy turns ${FORKS[f].lab[s.forks[f]]}.`])}
+  for(const [u,t,why] of plans){if(u.mode==="col"){u.node=uNode(s,u,P);u.mode="free";ev.push(["h",`${UNITS[u.k].n} #${u.id} peels off toward the noise at ${NM(t)}.`])}
+    for(let k=0;k<UNITS[u.k].spd;k++){if(u.node===t){break}u.node=stepToward(u.node,t)}}
+  const cleared=[];s.noise=s.noise.filter(z=>{const hit=live(s).some(u=>u.mode==="free"&&u.node===z.node);if(hit)cleared.push(z);return !hit});
+  for(const z of cleared)ev.push(["d",`Hunters reach the noise at ${NM(z.node)}${crewAt(s,z.node)?"":" and find nothing"}.`]);
+  if(cfg.assets.turret){const c=live(s).map(u=>[u,uNode(s,u,P)]).filter(([u,n])=>n>=0&&DIST[TURRET_NODE][n]<=1).map(x=>x[0])
+      .sort((a,b)=>(b.hp<=cfg.turretDmg)-(a.hp<=cfg.turretDmg)||(UNITS[b.k].hunter?1:0)-(UNITS[a.k].hunter?1:0)||a.id-b.id)[0];
+    if(c){c.hp-=cfg.turretDmg;if(c.hp<=0)kill(s,c,ev,"the turret");else ev.push(["g",`Turret hits ${UNITS[c.k].n} #${c.id}: −${cfg.turretDmg}.`])}}
+  const units=live(s).map(u=>[u,uNode(s,u,P)]).filter(x=>x[1]>=0);
+  const spotted=[];for(const c of s.crew){if(c.down||isExit(c.node))continue;
+    if(litNode(s,c.node)||units.some(([u,n])=>DIST[n][c.node]<=UNITS[u.k].spot)){c.spotted=true;spotted.push(c)}}
+  if(!cfg.assets.node)for(const c of spotted)addNoise(s,c.node,cfg.noise,true,false);
+  if(spotted.length)ev.push(["n",`Spotted: ${spotted.map(c=>CREW[c.k].n).join(", ")}.`]);
+  for(const [u,n] of units.sort((a,b)=>a[0].id-b[0].id)){if(!UNITS[u.k].dmg)continue;
+    const t=spotted.filter(c=>!c.down&&DIST[n][c.node]<=UNITS[u.k].rng).sort((a,b)=>a.hp-b.hp||a.id-b.id)[0];if(!t)continue;
+    t.hp-=UNITS[u.k].dmg;t.hurt=true;ev.push(["n",`${UNITS[u.k].n} #${u.id} shoots the ${CREW[t.k].n}: −${UNITS[u.k].dmg}.`]);if(t.hp<=0){t.hp=0;t.down=true;ev.push(["n",`${CREW[t.k].n} is down.`])}}
+  for(const z of s.noise)z.fresh--;s.noise=s.noise.filter(z=>z.fresh>0);
+  for(const c of s.crew)c.acted=false;s.turn++;decideForks(s);check(s);return ev}
+function check(s){if(s.outcome)return;if(s.target<=0){s.outcome="lost";s.how="The Safehouse falls.";return}
+  if(!live(s).some(u=>UNITS[u.k].br>0)){s.outcome="won";s.how=s.breached?`The column is spent; the Safehouse took ${s.breached}.`:"The column is destroyed.";return}
+  if(s.crew.every(c=>c.down)){s.outcome="lost";s.how="The Cell is wiped out.";return}
+  if(s.turn>cfg.clock){s.outcome="won";s.how=`The raid clock runs out after turn ${cfg.clock}: the corp pulls back what is left.`}}
+function handsOff(s){const f=clone(s);let n=0;while(!f.outcome&&n<40){endTurn(f);n++}return f}
+/* ---------- UI ---------- */
+let S=null,undo=[],selC=0,mode="",hover=null,log=[];
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){S=newFight(+$("seed").value||1);undo=[];selC=S.crew.length?S.crew[0].id:0;mode="";hover=null;
+  log=[`Fight start. Default route: fork A ${FORKS[0].lab[S.def[0]]}, fork B ${FORKS[1].lab[S.def[1]]}. Turn 1 is setup: place your crew anywhere, then Space.`];render()}
+function applyIt(t,it){if(!it)return false;if(it.kind==="move")return move(t,it.c,it.n);if(it.kind==="strike")return strike(t,it.c,it.u);if(it.kind==="flare")return flare(t,it.c);if(it.kind==="relay")return relay(t,it.n);return false}
+function view(){let st=S;if(hover){const t=clone(S);if(applyIt(t,hover))st=t}const f=clone(st);const ev=endTurn(f);return{st,f,ev}}
+const unm=u=>`${UNITS[u.k].n} #${u.id}`;
+function summary(st,f,ev){const L=[];const P=routeOf(st);
+  const dealtNow=S.units.reduce((a,u)=>a+(u.alive?u.hp:0),0)-st.units.reduce((a,u)=>a+(u.alive?u.hp:0),0);
+  const killsNow=st.units.filter(u=>!u.alive&&S.units.find(x=>x.id===u.id).alive);
+  const killsCorp=f.units.filter(u=>!u.alive&&st.units.find(x=>x.id===u.id).alive);
+  L.push(["s",`<b>END TURN${st!==S?" (with this move)":""}:</b> ${dealtNow||killsNow.length?`your strikes −${dealtNow} hp${killsNow.length?" (kills "+killsNow.map(unm).join(", ")+")":""} · `:""}Safehouse ${Math.max(0,st.target)} → ${Math.max(0,f.target)}${killsCorp.length?" · then "+killsCorp.map(unm).join(", ")+" destroyed":""}`]);
+  for(let fi=0;fi<2;fi++)if(!st.locked[fi]){const lt=branchLit(st,fi,st.def[fi]);L.push(["d",`Fork ${FORKS[fi].name}: the convoy will take ${FORKS[fi].lab[st.forks[fi]]}${st.forks[fi]!==st.def[fi]?" (its usual way is lit)":lt?" (both ways lit: it keeps its usual way)":" (its usual way)"}.`])}
+  const pl=hunterPlans(st);if(pl.length){const g={};for(const [u,t,w] of pl){const k=w==="noise"?"noise at "+NM(t):"back to the convoy";(g[k]=g[k]||[]).push(UNITS[u.k].l+u.id)}
+    L.push(["h","Hunters → "+Object.entries(g).map(([k,v])=>`${k}: ${v.join(" ")}`).join(" · ")])}
+  else if(live(st).some(u=>UNITS[u.k].hunter))L.push(["d","No noise: the hunters ride with the convoy."]);
+  const sp=f.crew.filter(c=>c.spotted);const hurt=f.crew.filter(c=>c.hurt);
+  if(sp.length)L.push(["n",`Spotted: ${sp.map(c=>CREW[c.k].n).join(", ")}${hurt.length?" · hit: "+hurt.map(c=>{const a=st.crew.find(x=>x.id===c.id);return `${CREW[c.k].n} ${a.hp} → ${c.down?"DOWN":c.hp}`}).join(", "):" · nobody can shoot them this turn"}`]);
+  else L.push(["g","Nobody is spotted: the crew stay dark."]);
+  for(const [k,t] of ev)if(/Safehouse:|Turret|turret/.test(t))L.push([k==="n"?"n":"g",t]);
+  if(f.outcome)L.push([f.outcome==="won"?"g":"n",(f.outcome==="won"?"WIN: ":"LOSS: ")+f.how]);
+  else{const h=handsOff(st);L.push(["d",`If the crew do nothing more: ${h.outcome==="won"?"win":"loss"} on turn ${h.turn-1}, Safehouse ${Math.max(0,h.target)}/${cfg.target}.`])}
+  return L.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")}
+function intentFor(tg){const c=S.crew.find(x=>x.id===selC);if(mode==="relay"){return tg&&tg.node!=null&&canRelay(S,tg.node)?{kind:"relay",n:tg.node}:null}
+  if(!tg||!c)return null;if(tg.unit!=null){const u=S.units.find(x=>x.id===tg.unit);return canStrike(S,c,u)?{kind:"strike",c:c.id,u:u.id}:null}
+  if(tg.node!=null&&canMove(S,c,tg.node))return{kind:"move",c:c.id,n:tg.node};return null}
+function doIt(it){if(!it||S.outcome)return;mode="";hover=null;act(()=>{const c=S.crew.find(x=>x.id===it.c);const ok=applyIt(S,it);
+  if(ok){if(it.kind==="move")log.unshift(`T${S.turn}: ${CREW[c.k].n} → ${NM(it.n)}${S.turn>1?" (dark)":""}`);else if(it.kind==="strike"){const u=S.units.find(x=>x.id===it.u);log.unshift(`T${S.turn}: ${CREW[c.k].n} strikes ${unm(u)}${u.alive?"":" (destroyed)"} from ${NM(c.node)}`)}
+    else if(it.kind==="flare")log.unshift(`T${S.turn}: Runner flares at ${NM(c.node)}`);else log.unshift(`T${S.turn}: RELAY fake noise at ${NM(it.n)}`);
+    const nx=S.crew.find(x=>!x.down&&!x.acted&&x.id!==selC&&S.turn>1);if(S.turn>1&&nx&&(it.kind!=="relay"))selC=nx.id}return ok})}
+function render(){const v=view(),st=v.st,f=v.f;const P=routeOf(st);let o="";
+  // blocks with names
+  for(let c=0;c<W-1;c++)for(let r=0;r<H-1;r++){const x=GX(c)+11,y=GY(r)+11,w=86-22,h=78-22;const sh=c===6&&r===4;
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${sh?"#123c39":"#121922"}" stroke="${sh?"#36d6c3":"none"}" stroke-width="2"/>`;
+    const nmB=BLOCKS[c+","+r];if(nmB&&!sh)o+=`<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="9.5" fill="#4d5b6c" letter-spacing=".06em" pointer-events="none">${nmB.toUpperCase()}</text>`}
+  {const x=GX(6)+11,y=GY(4)+11;o+=`<text x="${x+32}" y="${y+18}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="#36d6c3">SAFEHOUSE</text><text x="${x+32}" y="${y+44}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="${st.target<=cfg.target/3?"#ff5d6c":"#d9e2ec"}">${Math.max(0,st.target)}</text>`}
+  // streets
+  for(let i=0;i<NN;i++)for(const j of ADJ[i])if(j>i){const [a,b]=XY(i),[c,d]=XY(j);o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#1d2631" stroke-width="15" stroke-linecap="round"/>`}
+  // light
+  const lit=new Set();for(const z of st.noise)if(z.lit)for(let n=0;n<NN;n++)if(DIST[z.node][n]<=cfg.lit)lit.add(n);
+  for(let i=0;i<NN;i++)for(const j of ADJ[i])if(j>i&&lit.has(i)&&lit.has(j)){const [a,b]=XY(i),[c,d]=XY(j);o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ffb547" stroke-opacity=".16" stroke-width="15" stroke-linecap="round" pointer-events="none"/>`}
+  for(const n of lit){const [x,y]=XY(n);o+=`<circle cx="${x}" cy="${y}" r="15" fill="#ffb547" fill-opacity=".14" pointer-events="none"/>`}
+  // route: other branches faint, the convoy's path bright
+  const pl=a=>a.map(k=>XY(k).join(",")).join(" ");
+  FORKS.forEach((fk,fi)=>{const pre=fi===0?T1[T1.length-1]:T2[T2.length-1],post=fi===0?T2[0]:T3[0];const ob=fk.br[1-st.forks[fi]];
+    o+=`<polyline points="${pl([pre,...ob,post])}" fill="none" stroke="#c792ea" stroke-opacity=".2" stroke-width="3" stroke-dasharray="4 6" pointer-events="none"/>`});
+  const [ex,ey]=XY(SH_NODE);o+=`<polyline points="${XY(16)[0]-40},${XY(16)[1]} ${pl(P)} ${ex},${ey+22}" fill="none" stroke="#c792ea" stroke-opacity=".75" stroke-width="3" stroke-dasharray="8 5" stroke-linejoin="round" pointer-events="none"/>`;
+  FORKS.forEach((fk,fi)=>{for(let b=0;b<2;b++){const on=st.forks[fi]===b,[x,y]=fk.lp[b];const lk=st.locked[fi];const bl=branchLit(st,fi,b);
+    o+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="${on?600:400}" fill="${on?(lk?"#8a6aa0":"#c792ea"):"#5f5670"}" pointer-events="none">${fk.name}: ${fk.lab[b].split(": ")[1]}${b===st.def[fi]?"":" (alt)"}${bl?" · lit":""}${on?" ◄":""}</text>`}});
+  o+=`<text x="6" y="${GY(2)-14}" font-size="10" fill="#7d8b9c">EDGE</text>`;const wait=live(st).filter(u=>u.mode==="col"&&u.pos<0).length;if(wait)o+=`<text x="6" y="${GY(2)+24}" font-family="Oxanium" font-size="13" fill="#ff8f9a">+${wait}</text>`;
+  // fixtures: exits, turret, cache
+  for(const e of exits()){const [x,y]=XY(e);o+=`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="3" fill="#0f2a28" stroke="#36d6c3" stroke-dasharray="3 2" pointer-events="none"/><text x="${x}" y="${y+26}" text-anchor="middle" font-size="8.5" fill="#36d6c3" pointer-events="none">EXIT</text>`}
+  if(cfg.assets.turret){const [x,y]=XY(TURRET_NODE);o+=`<circle cx="${x}" cy="${y}" r="${86*0.6}" fill="none" stroke="#ffe066" stroke-opacity=".35" stroke-dasharray="3 4" pointer-events="none"/><polygon points="${x},${y-12} ${x+11},${y+8} ${x-11},${y+8}" fill="#3b3412" stroke="#ffe066" pointer-events="none"/><text x="${x}" y="${y+22}" text-anchor="middle" font-size="8.5" fill="#ffe066" pointer-events="none">TURRET</text>`}
+  if(cfg.assets.cache){const [x,y]=XY(CACHE_NODE);o+=`<rect x="${x-10}" y="${y-8}" width="20" height="16" rx="2" fill="#3b3412" stroke="#ffe066" pointer-events="none"/><text x="${x}" y="${y+22}" text-anchor="middle" font-size="8.5" fill="#ffe066" pointer-events="none">CACHE</text>`}
+  // selection highlights
+  const sc=S.crew.find(x=>x.id===selC);const lightUp=new Set();
+  if(mode==="relay"){for(let n=0;n<NN;n++)if(canRelay(S,n))lightUp.add(n)}else if(sc)for(let n=0;n<NN;n++)if(canMove(S,sc,n))lightUp.add(n);
+  if(sc&&!sc.down&&mode!=="relay"&&CREW[sc.k].rng&&S.turn>1&&!sc.acted){for(let n=0;n<NN;n++)if(DIST[sc.node][n]<=CREW[sc.k].rng){const [x,y]=XY(n);o+=`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff5d6c" stroke-opacity=".22" stroke-width="1.5" pointer-events="none"/>`}}
+  // nodes (click targets)
+  for(let n=0;n<NN;n++){const [x,y]=XY(n);const lt=lightUp.has(n);o+=`<circle data-node="${n}" cx="${x}" cy="${y}" r="${lt?8:4}" fill="${P.includes(n)?"#3b2d4a":"#232c37"}" stroke="${lt?"#ffe066":"none"}" stroke-width="2" style="cursor:${lt?"pointer":"default"}"><title>${NM(n)}${P.includes(n)?" (on the convoy route)":""}${lit.has(n)?" · lit":""}</title></circle><circle data-node="${n}" cx="${x}" cy="${y}" r="16" fill="transparent"/>`}
+  // noise rings
+  for(const z of st.noise){const [x,y]=XY(z.node);const heard=true;
+    o+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#ffb547" stroke-width="2" ${z.fake?'stroke-dasharray="3 3"':""} pointer-events="none"/><circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#ffb547" stroke-opacity=".4" pointer-events="none"/>`+
+      `<text x="${x+25}" y="${y+2}" font-family="Oxanium" font-weight="700" font-size="12" fill="#ffb547" pointer-events="none">${z.fresh}${z.fake?" fake":""}${heard?"":" (not heard yet)"}${z.lit?"":" faint"}</text>`}
+  // hunter paths (their intent this corp move)
+  for(const [u,t] of hunterPlans(st)){const n=uNode(st,u,P);const pth=pathTo(n,t);if(pth.length<2)continue;
+    o+=`<polyline points="${pl(pth)}" fill="none" stroke="#ff9f6c" stroke-opacity=".8" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`;const [tx2,ty2]=XY(t);o+=`<circle cx="${tx2}" cy="${ty2}" r="4" fill="#ff9f6c" pointer-events="none"/>`}
+  // corp units
+  const byNode={};for(const u of live(st)){const n=uNode(st,u,P);if(n<0)continue;(byNode[n]=byNode[n]||[]).push(u)}
+  const off=(n,u,arr)=>{const k=arr.indexOf(u),m=arr.length;const [x,y]=XY(n);const sh=crewAt(st,n)?12:0;return[x+(k-(m-1)/2)*24+sh,y-(m>1?0:0)]};
+  for(const [n,arr] of Object.entries(byNode))for(const u of arr){const [x,y]=off(+n,u,arr);const d=UNITS[u.k];const hu=d.hunter;
+    const tg=sc&&mode!=="relay"&&canStrike(S,S.crew.find(q=>q.id===selC),S.units.find(q=>q.id===u.id));
+    o+=`<rect data-unit="${u.id}" x="${x-11}" y="${y-11}" width="22" height="22" rx="${hu?11:3}" fill="${hu?"#3a2417":"#3a1720"}" stroke="${tg?"#ffe066":hu?"#ff9f6c":"#ff5d6c"}" stroke-width="${tg?3:1.5}" style="cursor:${tg?"crosshair":"default"}"><title>${d.n} #${u.id}: ${d.tx}</title></rect><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="${hu?"#ffc9a6":"#ff8f9a"}" pointer-events="none">${d.l}</text><text x="${x}" y="${y-14}" text-anchor="middle" font-size="10" font-weight="600" fill="#d9e2ec" pointer-events="none">${u.hp}</text>`}
+  // forecast: units your previewed strike kills (gold), then where each unit ends and what dies in the corp move (green)
+  if(st!==S){const P0=routeOf(S);for(const u of S.units){const b=st.units.find(x=>x.id===u.id);if(u.alive&&!b.alive){const n=uNode(S,u,P0);if(n>=0){const [x,y]=XY(n);o+=`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="22" font-weight="700" fill="#ffe066" pointer-events="none">✕</text>`}}}}
+  if(!st.outcome){const FP=routeOf(f);for(const u of f.units){const a=st.units.find(x=>x.id===u.id);if(!a.alive||a.thru)continue;
+    if(!u.alive){const dn=u.diedAt>=0?u.diedAt:uNode(st,a,P);if(dn>=0){const [x,y]=XY(dn);o+=`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#7ee787" opacity=".9" pointer-events="none">✕</text>`}continue}
+    if(u.thru)continue;const n2=uNode(f,u,FP),n1=uNode(st,a,P);if(n2<0||n2===n1)continue;const [x,y]=XY(n2);
+    o+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="${UNITS[u.k].hunter?10:3}" fill="none" stroke="${UNITS[u.k].hunter?"#ff9f6c":"#ff8f9a"}" stroke-dasharray="3 2" pointer-events="none"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" fill="#ff8f9a" pointer-events="none">${UNITS[u.k].l}</text>`}}
+  // crew
+  for(const c of st.crew){if(c.down)continue;const [x,y]=XY(c.node);const fc=f.crew.find(q=>q.id===c.id);const sel=c.id===selC&&mode!=="relay";const ins=isExit(c.node);
+    const spotNext=fc&&fc.spotted;
+    if(spotNext)o+=`<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#ff5d6c" stroke-width="2.5" pointer-events="none"/>`;
+    o+=`<circle data-crew="${c.id}" cx="${x}" cy="${y}" r="13" fill="${ins?"#0a1f1d":"#123c39"}" fill-opacity="${spotNext?1:.75}" stroke="${sel?"#ffe066":"#36d6c3"}" stroke-width="${sel?2.5:1.5}" ${spotNext?"":'stroke-dasharray="4 2"'} style="cursor:pointer" opacity="${c.acted&&st.turn>1?.6:1}"><title>${CREW[c.k].n}: ${tx(CREW[c.k].tx)}</title></circle>`;
+    o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3" pointer-events="none">${CREW[c.k].l}</text>`;
+    const hc=fc&&fc.hurt?"#ff8f9a":"#d9e2ec";o+=`<text x="${x+15}" y="${y+16}" font-size="10" font-weight="600" fill="${hc}" pointer-events="none">${c.hp}${fc&&fc.hurt?"→"+(fc.down?"✕":fc.hp):""}</text>`;
+    for(let a=0;a<c.ammo;a++)o+=`<rect x="${x-13+a*6}" y="${y+16}" width="4" height="6" fill="#ffe066" pointer-events="none"/>`;
+    o+=`<text x="${x-15}" y="${y-15}" font-size="8.5" fill="${spotNext?"#ff5d6c":"#36d6c3"}" pointer-events="none">${ins?"inside":spotNext?"SPOTTED":"dark"}${c.silent?" · silent":""}${c.sup?" · supp":""}</text>`}
+  $("map").innerHTML=o;
+  $("turn").textContent=st.turn===1?"1 (setup)":st.turn+"/"+cfg.clock;$("tgt").textContent=Math.max(0,st.target)+"/"+cfg.target;$("colN").textContent=live(st).length+" units";$("hunt").textContent=live(st).filter(u=>u.mode==="free").length;
+  $("fc").innerHTML=S.outcome?"":summary(st,f,v.ev);
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?"The Safehouse holds":"The raid gets through"}: ${S.how} Turn ${S.turn-1}, Safehouse ${Math.max(0,S.target)}/${cfg.target}, ${S.crew.filter(c=>c.down).length} crew down. R restarts.</div>`:"";
+  const cb=$("crew");cb.innerHTML="";S.crew.forEach((c,i)=>{const b=el("button","crew"+(c.id===selC&&mode!=="relay"?" sel":"")+(c.acted&&S.turn>1?" done":"")+(c.down?" down":"")+(c.spotted?" spot":""));
+    b.innerHTML=`<span class="nm">${i+1}. ${CREW[c.k].l} ${CREW[c.k].n}</span><span class="tx">${c.down?"DOWN":`hp ${c.hp}/${CREW[c.k].hp}${CREW[c.k].ammo?` · ammo ${c.ammo}`:""} · ${NM(c.node)}${S.turn>1?(c.acted?" · done":" · ready"):""}`}</span>`;b.title=tx(CREW[c.k].tx);b.disabled=c.down;
+    b.onclick=()=>{selC=c.id;mode="";hover=null;render()};cb.append(b)});
+  const rb=$("relayBtn");rb.hidden=!cfg.assets.relay;rb.disabled=!S.relay||!!S.outcome;rb.classList.toggle("sel",mode==="relay");rb.textContent=S.relay?"RELAY fake noise (C)":"RELAY used";
+  const fb=$("flareBtn");const run=S.crew.find(c=>CREW[c.k].flare);fb.hidden=!run;fb.disabled=!run||!canFlare(S,run);
+  fb.onmouseenter=()=>{if(run&&canFlare(S,run)){hover={kind:"flare",c:run.id};render()}};fb.onmouseleave=()=>{if(hover&&hover.kind==="flare"){hover=null;render()}};
+  $("hint").textContent=S.outcome?"":mode==="relay"?"RELAY: click any street to plant a fake noise there (Esc cancels).":S.turn===1?(sc?`Setup: click any free street to place the ${CREW[sc.k].n}. Hunters chase noise, so start dark and out of the convoy's reach of 1.`:""):
+    sc&&!sc.down?(sc.acted?`${CREW[sc.k].n} has acted. Pick another crew member, or Space.`:`${CREW[sc.k].n}: ${CREW[sc.k].dmg?`click a gold-outlined unit to STRIKE (range ${CREW[sc.k].rng}, ammo ${sc.ammo})${sc.ammo?"":" — out of ammo"}, or `:"FLARE (F), or "}click a gold street to MOVE dark (up to ${mvOf(sc)}).`):"Pick a crew member.";
+  $("endBtn").textContent=S.turn===1?"START (Space)":"END TURN (Space)";$("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;
+  const cl=$("col");cl.innerHTML="";const PP=routeOf(st);for(const u of [...st.units].sort((a,b)=>(b.mode==="col"?b.pos:-50)-(a.mode==="col"?a.pos:-50)||a.id-b.id)){const d=UNITS[u.k];
+    const sp=el("span",(!u.alive?"dead":u.thru?"thru":"")+(d.hunter?" hn":""),`${d.l}${u.id} ${d.n} ${u.alive?u.hp:0}·${d.dmg||"-"}·${d.br}${u.mode==="free"&&u.alive&&!u.thru?" (hunting)":""}`);sp.title=d.tx;cl.append(sp)}
+  $("log").textContent=log.join("\n")}
+function targetOf(e){const n=e.target.closest("[data-node],[data-unit],[data-crew]");if(!n)return null;const d=n.dataset;if(d.unit)return{unit:+d.unit};if(d.crew)return{crew:+d.crew};return{node:+d.node}}
+$("map").addEventListener("click",e=>{if(S.outcome)return;const tg=targetOf(e);if(!tg)return;
+  if(tg.crew!=null&&mode!=="relay"){selC=tg.crew;hover=null;render();return}
+  if(tg.crew!=null&&mode==="relay"){const c=S.crew.find(x=>x.id===tg.crew);doIt(intentFor({node:c.node}));return}
+  const it=intentFor(tg);if(it)doIt(it)});
+$("map").addEventListener("mousemove",e=>{const tg=targetOf(e);let it=intentFor(tg&&tg.crew!=null&&mode==="relay"?{node:S.crew.find(x=>x.id===tg.crew).node}:tg);if(JSON.stringify(it)!==JSON.stringify(hover)){hover=it;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover){hover=null;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;mode="";hover=null;const t0=S.turn;const ev=endTurn(S);undo=[];log.unshift(...ev.map(([,t])=>`T${t0}: ${t}`).reverse(),`T${t0}: the corp moves.`);
+  const nx=S.crew.find(c=>!c.down);if(nx&&(!S.crew.find(c=>c.id===selC)||S.crew.find(c=>c.id===selC).down))selC=nx.id;render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();mode="";hover=null;render()}};
+$("relayBtn").onclick=()=>{if(!S.relay)return;mode=mode==="relay"?"":"relay";hover=null;render()};
+$("flareBtn").onclick=()=>{const r=S.crew.find(c=>CREW[c.k].flare);if(r)doIt({kind:"flare",c:r.id})};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;
+$("fight").onchange=()=>{const a=cfg.assets,k=cfg.kit,sq=cfg.squad;cfg=mk($("fight").value,a,k);cfg.squad=sq;buildLevers();legend();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label",t==="t"?"wide":"");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:k==="ammoBonus"?(+$("lv_"+k).value||0):Math.max(0,+$("lv_"+k).value||0);cfg.convoySpd=Math.max(1,cfg.convoySpd);cfg.noise=Math.max(1,cfg.noise);buildKit();legend();start()};
+function buildAssets(){const b=$("assets");b.innerHTML="";for(const [k,n,t] of ASSETS){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.assets[k];i.onchange=()=>{cfg.assets[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${tx(t)}`;lb.append(sp);b.append(lb)}}
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];
+    i.onchange=()=>{cfg.kit[k]=i.checked;let sq=cfg.squad.split(",").map(x=>x.trim()).filter(Boolean);
+      if(k==="ghost"||k==="runner"){const id=k==="ghost"?"GHOST":"RUNNER";if(i.checked&&!sq.includes(id)){if(sq.filter(x=>CREW[x]&&(!CREW[x].kit||cfg.kit[CREW[x].kit])).length>=slotsN())sq.splice(sq.length-1,1);sq.push(id)}if(!i.checked)sq=sq.filter(x=>x!==id)}
+      if(k==="slot"&&i.checked){for(const id of ["RIFLE","BREACHER","MARKSMAN"])if(!sq.includes(id)&&sq.length<slotsN())sq.push(id)}
+      cfg.squad=sq.join(",");buildKit();buildLevers();legend();start()};
+    lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${tx(t)}`;lb.append(sp);b.append(lb)}
+  const roster=Object.keys(CREW).filter(k=>!CREW[k].kit||cfg.kit[CREW[k].kit]);const cur=squadList();const box=el("div","sq");
+  box.append(el("span","",`Squad (${cur.length}/${slotsN()}):`));
+  for(const k of roster){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=cur.includes(k);i.disabled=!i.checked&&cur.length>=slotsN();
+    i.onchange=()=>{let sq=squadList();if(i.checked)sq.push(k);else sq=sq.filter(x=>x!==k);if(!sq.length)return;cfg.squad=sq.join(",");buildKit();buildLevers();legend();start()};lb.append(i);lb.append(document.createTextNode(CREW[k].l+" "+CREW[k].n));box.append(lb)}
+  b.append(box)}
+function legend(){rules();const b=$("legend");b.innerHTML="";
+  for(const [k,t] of Object.entries(CREW)){if(t.kit&&!cfg.kit[t.kit])continue;const x=el("b","",t.l+" "+t.n);x.style.color="#36d6c3";b.append(x);b.append(el("span","",`hp ${t.hp}${t.ammo?`, ammo ${Math.max(1,t.ammo+cfg.ammoBonus)}`:""}, moves ${t.mv+cfg.mvBonus}. ${tx(t.tx)}`))}
+  for(const t of Object.values(UNITS)){const x=el("b","",t.l+" "+t.n);x.style.color=t.hunter?"#ff9f6c":"#ff8f9a";b.append(x);b.append(el("span","",`hp ${t.hp}, breach ${t.br}. ${t.tx}`))}
+  const rows=[["NOISE","#ffb547",`Orange rings. The number is how many more turns it stays fresh (a strike leaves ${cfg.noise}). Hunters run to the freshest one (nearest if tied) and clear it when they arrive. A dashed ring is your fake.`],
+    ["LIGHT","#ffb547",`Orange glow: streets within ${cfg.lit} of a fresh noise. Crew who end the turn in the light are spotted. The convoy avoids a lit branch at a fork if the other is dark.`],
+    ["EXIT","#36d6c3","A door into your Safehouse: a crew member there is inside (cannot be spotted, cannot strike). With the second exit, step from one door to the other as a move."]];
+  for(const [n,c,t] of rows){const x=el("b","",n);x.style.color=c;b.append(x);b.append(el("span","",t))}}
+function rules(){$("clkTx").textContent=cfg.clock;$("rules").innerHTML=`<b>Setup (turn 1):</b> place each crew member on any free street (or keep the defaults), then Space: the column rolls in from the EDGE, ${cfg.pack} units per street.<br>
+<b>Your turn:</b> each crew member either STRIKES (a unit within its range in streets, damage minus armor, at least 1; uses 1 ammo; leaves a noise on its own street) or MOVES up to its move in streets to a free street (no noise). It may also simply wait. Order does not matter: strikes land before the corp moves, so a unit you kill does not move or shoot.<br>
+<b>The corp's move, in order:</b> (1) every hunter on the map picks the freshest noise it can hear (nearest if tied, then the lowest street); with no noise, hunters still in the column ride along, and hunters already out run back toward the nearest Truck or Heavy. Hunters never hit the Safehouse: they hunt your crew. (2) The convoy (Trucks, Heavies, riding hunters) drives ${cfg.convoySpd} streets along the route; a unit that drives past the last street hits the Safehouse for its breach. (3) Hunters run their speed along the shortest streets to their target; a hunter on a noise clears it. (4) The turret (netrun asset) fires. (5) Spotting: a crew member not inside an exit is spotted if it is within ${cfg.lit} of a lit noise, or within a corp unit's spot range (1; Drones 2). A spotted crew member makes a noise where it stands. (6) Every armed unit shoots one spotted crew member next to it (or on its street): the one with the least hp. (7) Every noise loses a turn.<br>
+<b>Forks:</b> each fork has a usual way (per seed). When the convoy's front reaches the fork, it takes the other way only if its usual way is lit and the other is dark. The map and the box show the way it will take right now.<br>
+<b>Win / lose:</b> the fight ends when the convoy is spent (every Truck and Heavy destroyed or arrived) or after turn ${cfg.clock} (the raid clock: the corp pulls back): win if the Safehouse still stands. Lose if it falls, or every crew member is down.<br>
+<b>Forecast:</b> the box shows exactly what END TURN does (dashed outlines = where each unit ends, ✕ = destroyed, red ring = spotted, hp arrows). Hovering a move or a strike previews it. "If the crew do nothing more" plays the rest with no actions.<br>
+Keys: 1-5 select crew, Tab cycles, F Runner FLARE, C RELAY, Esc clears, Space END TURN, Z undo, R restart.`}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="c")$("relayBtn").click();else if(k==="f")$("flareBtn").click();
+  else if(k==="tab"){e.preventDefault();const al=S.crew.filter(c=>!c.down);if(al.length){const i=al.findIndex(c=>c.id===selC);selC=al[(i+1)%al.length].id;mode="";hover=null;render()}}
+  else if(k==="escape"){mode="";hover=null;render()}else if(/^[1-5]$/.test(k)){const c=S.crew[+k-1];if(c&&!c.down){selC=c.id;mode="";hover=null;render()}}});
+cfg=mk("easy");buildAssets();buildKit();buildLevers();legend();rules();start();
+window.AMF={get S(){return S},newFight,endTurn,move,strike,flare,relay,canMove,canStrike,canFlare,canRelay,routeOf,uNode,live,hunterPlans,handsOff,isExit,clone,mk,
+  cfg:()=>cfg,setCfg:c=>{cfg=c},FORKS,CREW,UNITS,DIST,NN,ADJ,TURRET_NODE,CACHE_NODE};
+/* ---------- bot (console: AMF_BOT.table("hard",20) or AMF_BOT.table("hard",20,{ban:"BREACHER"}); async AMF_BOT.jobs([...],seeds) then AMF_BOT.RES)
+   Setup: each crew member takes the free street that covers the most early route streets in range while staying 2+ from the route.
+   Each turn: greedy over (crew member, action) pairs: every legal move, strike, flare and relay is scored by playing the corp's move
+   on a clone and valuing the result (Safehouse, corp hp left weighted by threat, own hp and ammo, and next-turn strike chances minus
+   the guns that could answer them); the best pair is applied, then the next, until no action beats doing nothing.
+   opts: ban (a crew type, replaced by a Rifle; or STRIKEHUNT = never strike a hunter), policy ("greedy" | "nomove" = never moves after
+   setup | "loud" = always strikes when it can), assets {..}, kit {..}, squad "A,B,C", over {cfg fields}. */
+window.AMF_BOT=(()=>{const T=AMF;let api;
+const WU={TRUCK:2.2,HEAVY:1.6,TROOPER:2.4,DRONE:3};
+function opp(f,c,P,units){const d=T.CREW[c.k];if(c.down||T.isExit(c.node)||!d.dmg||c.ammo<=0)return 0;let best=0,near=99;
+  for(const [u,n] of units){const dd=T.DIST[c.node][n];near=Math.min(near,dd);if(dd<=d.rng){let val=0;for(const [x,m] of units)if(x===u||(d.spread&&m===n)){const dm=Math.max(1,d.dmg-(T.UNITS[x.k].armor||0));val+=Math.min(dm,x.hp)*WU[x.k]+(dm>=x.hp?2:0)}best=Math.max(best,val)}}
+  let thr=0;for(const [u,n] of units){const ud=T.UNITS[u.k];if(!ud.dmg)continue;if(T.DIST[n][c.node]<=(ud.hunter?ud.spd:0)+ud.rng)thr+=ud.dmg}
+  if(best>0)return 0.55*best-api.THR*thr;return -0.25*Math.max(0,near-d.rng)}
+function evalS(f){let v=(f.forks[0]===api.STEERTO?api.STEER:0)+f.target*40+(f.outcome==="won"?300:f.outcome==="lost"?-300:0);const P=T.routeOf(f);const units=[];
+  for(const u of T.live(f)){v-=WU[u.k]*u.hp*api.HPW+T.UNITS[u.k].br*api.BRW;const n=T.uNode(f,u,P);if(n>=0)units.push([u,n])}
+  for(const c of f.crew){if(c.down){v-=22;continue}v+=3*c.hp+1.4*Math.min(c.ammo,3)+opp(f,c,P,units)}return v}
+function after(s){const f=T.clone(s);T.endTurn(f);let v=evalS(f);if(api.ROLL&&!f.outcome)v+=api.ROLL*T.handsOff(f).target;return v}
+function options(s,policy,ban){const out=[];const P=T.routeOf(s);
+  for(const c of s.crew){if(c.down||c.acted)continue;
+    if(policy!=="nomove")for(let n=0;n<T.NN;n++)if(T.canMove(s,c,n))out.push({kind:"move",c:c.id,n});
+    for(const u of s.units)if(T.canStrike(s,c,u)&&!(ban==="STRIKEHUNT"&&T.UNITS[u.k].hunter))out.push({kind:"strike",c:c.id,u:u.id});
+    if(T.canFlare(s,c))out.push({kind:"flare",c:c.id})}
+  if(s.relay)for(let n=0;n<T.NN;n++)out.push({kind:"relay",n});return out}
+function apply(s,a){return a.kind==="move"?T.move(s,a.c,a.n):a.kind==="strike"?T.strike(s,a.c,a.u):a.kind==="flare"?T.flare(s,a.c):T.relay(s,a.n)}
+function setup(s){let P=T.routeOf(s);const used=new Set();let steerC=-1;
+  /* steering plan: if fork A's usual way is the short Main Ave, put a ranged crew member where its first strike lights Main Ave and not Market Row */
+  const to=api.STEERTO,from=1-to;if(api.STEER&&s.def[0]===from){const F=T.FORKS[0];const c=s.crew.find(x=>T.CREW[x.k].rng>=2&&!x.sup&&!x.silent);if(c){let best=-1,bv=-1e9;
+    for(let n=0;n<T.NN;n++){const dShort=Math.min(...F.br[from].map(b=>T.DIST[n][b])),dLong=Math.min(...F.br[to].map(b=>T.DIST[n][b]));if(dShort!==1||dLong<2||T.isExit(n))continue;
+      const v=-T.DIST[n][P[2]];if(T.DIST[n][P[2]]<=T.CREW[c.k].rng&&v>bv){bv=v;best=n}}
+    if(best>=0&&T.move(s,c.id,best)){used.add(best);steerC=c.id;const sv=s.forks[0];s.forks[0]=to;P=T.routeOf(s);s.forks[0]=sv}}}
+  for(const c of s.crew){if(c.id===steerC)continue;const d=T.CREW[c.k];const r=Math.max(1,d.rng||2);let best=c.node,bv=-1e9;
+  for(let n=0;n<T.NN;n++){if(used.has(n)||T.isExit(n))continue;let md=99;for(const p of P)md=Math.min(md,T.DIST[n][p]);let v=0;for(let i=2;i<P.length;i++)if(T.DIST[n][P[i]]<=r)v+=1/(1+0.15*i);
+    v-=md<=1?6:0;for(const m of used)if(T.DIST[n][m]<=1)v-=3;if(d.flare)v=-Math.abs(md-2)-0.1*n/T.NN;if(v>bv){bv=v;best=n}}
+  used.add(best);T.move(s,c.id,best)}}
+function turn(s,policy,ban,plays){let g=0;while(g++<12){const opts=options(s,policy,ban);if(!opts.length)break;let bv=after(s)+0.05,best=null;
+  if(policy==="loud"){const st=opts.filter(a=>a.kind==="strike");if(st.length){for(const a of st){const t=T.clone(s);if(!apply(t,a))continue;const v=after(t);if(best===null||v>bv){bv=v;best=a}}apply(s,best);plays[best.kind]=(plays[best.kind]||0)+1;continue}}
+  for(const a of opts){const t=T.clone(s);if(!apply(t,a))continue;const v=after(t);if(v>bv){bv=v;best=a}}
+  if(!best)break;apply(s,best);plays[best.kind]=(plays[best.kind]||0)+1}}
+function runOne(fight,seed,opts){opts=opts||{};const keep=T.cfg();const c=T.mk(fight,opts.assets,opts.kit);Object.assign(c,opts.over||{});if(opts.squad)c.squad=opts.squad;
+  if(opts.ban&&T.CREW[opts.ban])c.squad=c.squad.split(",").map(x=>x.trim()===opts.ban?"RIFLE":x).join(",");
+  T.setCfg(c);const s=T.newFight(seed);const plays={};setup(s);T.endTurn(s);
+  while(!s.outcome&&s.turn<40){turn(s,opts.policy||"greedy",opts.ban,plays);if(opts.trace)opts.trace.push(`t${s.turn} sh${s.target} `+T.live(s).map(u=>T.UNITS[u.k].l+u.id+u.hp+":"+(u.mode==="col"?"p"+u.pos:"n"+u.node)).join(" ")+" | "+s.crew.map(c=>T.CREW[c.k].l+c.hp+"a"+c.ammo+"@"+c.node).join(" ")+" | noise "+s.noise.map(z=>z.node+"f"+z.fresh).join(","));T.endTurn(s)}
+  T.setCfg(keep);return{won:s.outcome==="won",turns:s.turn-1,target:s.target,down:s.crew.filter(x=>x.down).length,forks:s.forks.join("")+(s.forks.join("")!==s.def.join("")?"*":""),plays}}
+function agg(rs){let w=0,t=0,dn=0,tg=0,sw=0;const pl={};for(const r of rs){if(r.won)w++;t+=r.turns;dn+=r.down;tg+=r.target;if(r.forks.includes("*"))sw++;for(const k in r.plays)pl[k]=(pl[k]||0)+r.plays[k]}
+  const n=rs.length;return `${w}/${n} turns ${(t/n).toFixed(1)} crewDown ${(dn/n).toFixed(1)} safehouse ${(tg/n).toFixed(1)} forkSteered ${sw} plays ${JSON.stringify(pl)}`}
+function table(f,n,opts){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,opts));return `${f} ${opts?JSON.stringify(opts):""}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.opts));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f}: ${agg(a)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={runOne,table,jobs,evalS,HPW:2,BRW:14,ROLL:0,STEER:15,STEERTO:1,THR:1.3,RES:[],DONE:true};return api})();
+</script>

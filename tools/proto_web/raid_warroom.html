@@ -1,0 +1,308 @@
+<title>Rebel Cell War Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district map on the left (canal across the middle, 4 bridges), orders on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .c{color:var(--corp)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:128px;min-height:70px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold);font-size:10px}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.card.used{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.cells{display:flex;flex-direction:column;gap:4px}
+.cell{text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:5px 8px}
+.cell .nm{font-family:var(--display);font-size:15px;color:var(--us)}.cell .op{font-size:10px;color:var(--dim)}.cell .st{font-family:var(--display);font-size:15px}.cell .od{grid-column:1/4;font-size:11px;color:var(--gold)}
+.cell.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.cell.dead{opacity:.4;text-decoration:line-through}
+.ord.sel{border-color:var(--gold);color:var(--gold)}
+.opt{font-size:11px}
+.coming{font-size:11px;color:var(--dim)}
+</style>
+
+<div class="top"><h1>War Room</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp offensive is coming at our side of the canal. You are not on the street: you are in the war room, with a map, a handful of cells (operative pairs) and a few nights. Corp columns (purple, strength numbers) march one node a night toward their target; the arrow shows their next move. Each night give every cell one order: stall columns, bait them off course, blow bridges, bleed them in ambushes. A column that enters one of our districts takes it. If one enters the Hideout, the war is lost. Hold the Hideout until dawn of the last night, or break every column.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="District map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Night <b id="night"></b>/<span id="nights"></span></span><span>Districts <b id="dist"></b>/5</span><span>Columns <b id="cols"></b></span><span>Broken <b id="broken"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="cells" id="cells"></div>
+    <div class="row" id="ordRow"></div>
+    <div class="row" id="optRow"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">END NIGHT (Space)</button><button id="undo">Undo (Z)</button><button id="clr">Clear order (X)</button></div>
+    <div class="coming" id="coming"></div>
+    <details open><summary>Orders and traits</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Keys and rules</summary><p class="note">1-4 picks a cell (or click its teal tag on the map). Then an order key, M A D T B F H, and a target: click a gold-ringed node, a gold bridge marker, or a button under the orders. A card (click it, or 7 8 9) goes onto the picked cell's order if it fits; one card per cell. X clears the cell's order, Space ends the night, Z undoes, R restarts. A cell with no order HOLDS: it stays put and is caught in the open if a column walks in.<br>
+    <b>Night order.</b> 1. Your cells act in this order: REINFORCE, HIDE, BLOW BRIDGE (a column about to cross that bridge is caught on it: −<span id="bhTx"></span>, no move), MOVE, then DELAY and REDIRECT mark their columns. 2. Columns move one node each, A first, on the shortest path to their target (ties go to the lower node number); a blown bridge is not a path. A delayed column stays; a resting column stays. A column that was delayed or redirected last night pushes through: it cannot be stalled again tonight (BARRICADE excepted). 3. Ambushes fire as a column moves into the ambushing cell's node or a node next to it: the column loses your cell's strength (+bonuses), your cell loses the column's strength ÷ <span id="retTx"></span>, rounded down. A column cut to 0 is broken and never arrives. 4. A column that walks into a node with your cells still standing there catches them in the open: each loses the column's strength ÷ <span id="openTx"></span>, rounded up, and the column loses 1. 5. A column that walks into one of our districts takes it, loots it (+<span id="lootTx"></span> strength) and rests there <span id="restTx"></span> night; a taken target sends it on to the Hideout. Unless one of your cells is HIDING there: then the district holds and the column walks on without resting. A cell at 0 is wiped out.<br>
+    The forecast under the stats is END NIGHT resolved on a copy of the board with your current orders: what it says is what will happen. Purple arrow = a column's move tonight (gold if you redirected it), dotted line = its road to its target.</p></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- map (fixed) ---------- */
+const NODES=[
+  {n:"North Gate",x:118,y:52,k:"gate"},{n:"Corp Plaza",x:280,y:40,k:"gate"},{n:"East Gate",x:446,y:52,k:"gate"},
+  {n:"Arcology",x:74,y:146,k:"street"},{n:"Market",x:212,y:142,k:"street"},{n:"Towers",x:350,y:146,k:"street"},{n:"Rail Yard",x:488,y:162,k:"street"},
+  {n:"West Docks",x:72,y:318,k:"ours"},{n:"Night Mkt",x:206,y:306,k:"ours"},{n:"Old Church",x:350,y:312,k:"ours"},{n:"Foundry",x:488,y:322,k:"street"},
+  {n:"Slums",x:120,y:424,k:"ours"},{n:"Clinic",x:286,y:418,k:"ours"},{n:"Substation",x:448,y:432,k:"street"},
+  {n:"Hideout",x:276,y:512,k:"hideout"}];
+const HQ=14,GATES=[0,1,2],DISTRICTS=[7,8,9,11,12];
+const LINKS=[[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,4],[4,5],[5,6],[3,7,1],[4,8,1],[5,9,1],[6,10,1],[7,8],[8,9],[9,10],[7,11],[8,11],[8,12],[9,12],[9,13],[10,13],[11,12],[12,13],[11,14],[12,14],[13,14]];
+const OPS={
+  ENFORCER:{n:"Enforcer",tx:"Caught in the open, the cell fights as if it had ambushed."},
+  GUNNER:{n:"Gunner",tx:"AMBUSH +1 damage."},
+  HACKER:{n:"Hacker",tx:"DELAY and REDIRECT reach 2 links away."},
+  GHOST:{n:"Ghost",tx:"Every loss this cell takes is 1 smaller."},
+  MEDIC:{n:"Medic",tx:"REINFORCE anywhere, and +1 more."},
+  SAPPER:{n:"Sapper",tx:"Can BLOW BRIDGE without CHARGES."}};
+const ORDERS={
+  MOVE:{key:"m",tx:"Go up to 2 links. Not through or onto a column."},
+  AMBUSH:{key:"a",tx:"Hit a column as it moves into this node or a node next to it. Column −your strength, you −its strength ÷ 2 (rounded down)."},
+  DELAY:{key:"d",tx:"A column within 1 link loses its move tonight. No fight. A column stalled last night (DELAY or REDIRECT) pushes through: it cannot be stalled again tonight."},
+  REDIRECT:{key:"t",tx:"A column within 1 link moves down a link you pick tonight (not its planned one, not back where it came from). Same push-through rule as DELAY."},
+  BLOW:{key:"b",n:"BLOW BRIDGE",tx:"Cut a bridge at this node for 2 nights (Sapper, or with CHARGES). A column about to cross it tonight is caught on it: −2 and loses its move."},
+  REINFORCE:{key:"f",tx:"+2 strength, up to max, on one of our districts or the Hideout."},
+  HIDE:{key:"h",tx:"No fights for this cell tonight. In one of our districts, a column walking in does not take it (and does not stop to rest). Tomorrow this cell's AMBUSH hits +2 unless it moves."}};
+const CARDS={
+  MINES:{fits:["AMBUSH"],tx:"AMBUSH: +2 damage."},
+  SMOKE:{fits:["MOVE","AMBUSH","DELAY","REDIRECT","BLOW","REINFORCE"],tx:"Any order: every loss this cell takes tonight is 2 smaller."},
+  CHARGES:{fits:["BLOW"],tx:"Any cell can BLOW BRIDGE, and it stays cut 1 more night."},
+  RUMOR:{fits:["DELAY","REDIRECT"],tx:"DELAY or REDIRECT: the column also loses 2 (deserters)."},
+  BARRICADE:{fits:["DELAY"],tx:"DELAY: the column also loses its next night's move, and it does not push through."},
+  RECRUITS:{fits:["REINFORCE"],tx:"REINFORCE: +2 more, up to 2 over max."}};
+const BASE={nights:10,hand:3,retDiv:2,openDiv:2,bridgeNights:2,reinforce:2,hideHeal:0,waitBonus:2,moveRange:2,ambushReach:2,rest:1,loot:1,smoke:2,bridgeHit:2,
+  cells:"IRON:ENFORCER+GUNNER:4@8,WIRE:HACKER+GHOST:3@12,SPARK:SAPPER+MEDIC:3@9,ECHO:GUNNER+GHOST:3@7",
+  columns:"6@?>?:1,7@?>?:2,7@1>H:3,8@?>H:4,8@?>?:6,8@?>H:7,7@?>H:8",
+  deck:{MINES:3,SMOKE:2,CHARGES:2,RUMOR:2,BARRICADE:2,RECRUITS:2}};
+const FIGHTS={easy:{},hard:{cells:"IRON:ENFORCER+GUNNER:4@8,WIRE:HACKER+GHOST:3@12,SPARK:SAPPER+MEDIC:3@9",columns:"7@?>?:1,8@?>?:2,8@1>H:4,8@?>H:5,8@?>?:6,9@?>H:7,7@?>H:8"}};
+const LEVERS=[["nights","Nights to hold","n"],["hand","Cards per night","n"],["retDiv","Ambush return fire: column ÷","n"],["openDiv","Caught in the open: column ÷","n"],["bridgeNights","Nights a bridge stays cut","n"],["bridgeHit","Loss for a column caught on a blown bridge","n"],["smoke","SMOKE: losses reduced by","n"],
+  ["reinforce","REINFORCE amount","n"],["hideHeal","HIDE heal","n"],["waitBonus","AMBUSH bonus after HIDE","n"],["moveRange","MOVE range (links)","n"],["ambushReach","AMBUSH: column within (links)","n"],["rest","Nights a column rests after taking","n"],["loot","Strength a column gains taking a district","n"],
+  ["cells","Cells NAME:OP+OP:str@node","t"],["columns","Columns str@gate>target:night (? = seed picks, H = Hideout)","t"]];
+let cfg=null;
+function mk(f){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f])));return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const NM=i=>NODES[i].n;
+/* ---------- engine ---------- */
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,night:1,own:NODES.map(n=>n.k==="ours"||n.k==="hideout"?"us":n.k==="gate"?"corp":"none"),cuts:{},cols:[],cells:[],orders:{},hand:[],draw:[],discard:[],uid:1,outcome:"",broken:0};
+  cfg.cells.split(",").forEach((p,i)=>{const m=p.trim().match(/^(\w+):(\w+)\+(\w+):(\d+)@(\d+)$/);if(!m)return;const str=+m[4];s.cells.push({id:s.cells.length,nm:m[1],ops:[m[2],m[3]].filter(o=>OPS[o]),str,max:str,node:Math.min(14,+m[5]),alive:true})});
+  cfg.columns.split(",").forEach(p=>{const m=p.trim().match(/^(\d+)@([\d?]+)>([\dH?]+):(\d+)$/);if(!m)return;
+    const gate=m[2]==="?"?GATES[Math.floor(rnd(s)*GATES.length)]:Math.min(14,+m[2]);const target=m[3]==="H"?HQ:m[3]==="?"?DISTRICTS[Math.floor(rnd(s)*DISTRICTS.length)]:Math.min(14,+m[3]);
+    const i=s.cols.length;s.cols.push({id:i,lb:"ABCDEFGH"[i]||"Z",str:Math.min(9,+m[1]),max:Math.min(9,+m[1]),node:gate,prev:-1,target,arrive:Math.max(1,+m[4]),rest:0,alive:true,delay:false,redir:-1,push:false})});
+  for(const [k,v] of Object.entries(cfg.deck))for(let i=0;i<v;i++)s.draw.push({id:s.uid++,k,on:-1});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}const c=s.draw.pop();c.on=-1;s.hand.push(c)}}
+function linkOf(a,b){return LINKS.findIndex(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a))}
+function nbrs(s,n,cuts=true){const r=[];LINKS.forEach((l,i)=>{if(cuts&&s.cuts[i]>0)return;if(l[0]===n)r.push(l[1]);else if(l[1]===n)r.push(l[0])});return r.sort((a,b)=>a-b)}
+function bfs(s,src,cuts=true){const d=Array(NODES.length).fill(Infinity);d[src]=0;const q=[src];while(q.length){const u=q.shift();for(const v of nbrs(s,u,cuts))if(d[v]===Infinity){d[v]=d[u]+1;q.push(v)}}return d}
+const active=(s,c)=>c.alive&&c.arrive<=s.night;
+function tgt(s,c){return c.target!==HQ&&s.own[c.target]!=="us"?HQ:c.target}
+function planned(s,c){if(c.rest>0)return c.node;const d=bfs(s,tgt(s,c));if(d[c.node]===Infinity||d[c.node]===0)return c.node;return nbrs(s,c.node).find(v=>d[v]===d[c.node]-1)}
+function road(s,c){const out=[c.node];const d=bfs(s,tgt(s,c));let u=c.node;for(let k=0;k<12&&d[u]>0&&d[u]<Infinity;k++){u=nbrs(s,u).find(v=>d[v]===d[u]-1);out.push(u)}return out}
+const has=(cell,op)=>cell.ops.includes(op);
+const colAt=(s,n)=>s.cols.filter(c=>active(s,c)&&c.node===n);
+function freeCard(s,k,ci){return s.hand.find(h=>h.k===k&&(h.on<0||h.on===ci))}
+function validOrders(s,ci){const c=s.cells[ci];if(!c||!c.alive||s.outcome)return[];const o=[];
+  // MOVE
+  const seen={[c.node]:0};const q=[c.node];while(q.length){const u=q.shift();if(seen[u]>=cfg.moveRange)continue;for(const v of nbrs(s,u)){if(seen[v]!=null||colAt(s,v).length)continue;seen[v]=seen[u]+1;q.push(v)}}
+  for(const v of Object.keys(seen).map(Number).sort((a,b)=>a-b))if(v!==c.node)o.push({k:"MOVE",node:v,lb:`to ${NM(v)}`});
+  const d=bfs(s,c.node);const rg=has(c,"HACKER")?2:1;
+  for(const col of s.cols){if(!active(s,col)||col.rest>0)continue;const dc=d[col.node];
+    if(dc<=cfg.ambushReach)o.push({k:"AMBUSH",col:col.id,lb:`column ${col.lb} (${col.str})`});
+    if(dc<=rg&&!col.push){o.push({k:"DELAY",col:col.id,lb:`column ${col.lb} (${col.str})`});const p=planned(s,col);
+      for(const v of nbrs(s,col.node))if(v!==p&&v!==col.prev)o.push({k:"REDIRECT",col:col.id,node:v,lb:`${col.lb} to ${NM(v)}`})}}
+  LINKS.forEach((l,i)=>{if(!l[2]||s.cuts[i]>0||(l[0]!==c.node&&l[1]!==c.node))return;if(has(c,"SAPPER")||freeCard(s,"CHARGES",ci))o.push({k:"BLOW",link:i,lb:`${NM(l[0])} – ${NM(l[1])}`})});
+  if(c.str<c.max&&(s.own[c.node]==="us"||has(c,"MEDIC")))o.push({k:"REINFORCE",lb:"here"});
+  o.push({k:"HIDE",lb:"here"});return o}
+const same=(a,b)=>a.k===b.k&&(a.col??-1)===(b.col??-1)&&(a.node??-1)===(b.node??-1)&&(a.link??-1)===(b.link??-1);
+function detach(s,ci){for(const h of s.hand)if(h.on===ci)h.on=-1;if(s.orders[ci])s.orders[ci].card=-1}
+function setOrder(s,ci,o){const v=validOrders(s,ci).find(x=>same(x,o));if(!v)return false;const old=s.orders[ci];const oldCard=old?s.hand.find(h=>h.id===old.card):null;detach(s,ci);
+  s.orders[ci]={k:v.k,col:v.col??-1,node:v.node??-1,link:v.link??-1,card:-1};
+  if(v.k==="BLOW"&&!has(s.cells[ci],"SAPPER")){const ch=freeCard(s,"CHARGES",ci);ch.on=ci;s.orders[ci].card=ch.id}
+  else if(oldCard&&CARDS[oldCard.k].fits.includes(v.k)){oldCard.on=ci;s.orders[ci].card=oldCard.id}
+  return true}
+function clearOrder(s,ci){if(!s.orders[ci])return false;detach(s,ci);delete s.orders[ci];return true}
+function attachCard(s,hi,ci){const h=s.hand[hi];const o=s.orders[ci];if(!h||!o||s.outcome||!CARDS[h.k].fits.includes(o.k))return false;
+  if(h.on===ci)return false;const cur=s.hand.find(x=>x.on===ci);if(cur&&o.k==="BLOW"&&!has(s.cells[ci],"SAPPER"))return false;
+  if(h.on>=0){const other=s.orders[h.on];if(other&&other.k==="BLOW"&&!has(s.cells[h.on],"SAPPER"))return false;if(other)other.card=-1}
+  if(cur)cur.on=-1;h.on=ci;o.card=h.id;return true}
+const cardK=(s,ci)=>{const o=s.orders[ci];if(!o||o.card<0)return"";const h=s.hand.find(x=>x.id===o.card);return h?h.k:""};
+function resolve(s){const ev={lines:[],moves:[],colTo:{},cellTo:{},taken:[]};if(s.outcome)return ev;const L=(k,t)=>ev.lines.push([k,t]);const hid=new Set();
+  const lose=(cell,n,smoke)=>{let x=Math.max(0,n-(has(cell,"GHOST")?1:0)-(smoke?cfg.smoke:0));cell.str-=x;return x};
+  const breakCol=(col)=>{if(col.str<=0&&col.alive){col.alive=false;col.str=0;s.broken++;L("g",`column ${col.lb} is BROKEN`);return true}return false};
+  // 1. cells
+  const phase=["REINFORCE","HIDE","BLOW","MOVE","DELAY","REDIRECT"];
+  for(const ph of phase)for(const c of s.cells){const o=s.orders[c.id];if(!o||!c.alive||o.k!==ph)continue;const ck=cardK(s,c.id);
+    if(ph==="REINFORCE"){if(s.own[c.node]!=="us"&&!has(c,"MEDIC")){L("d",`${c.nm}: no district to reinforce from`);continue}const amt=cfg.reinforce+(has(c,"MEDIC")?1:0)+(ck==="RECRUITS"?2:0);const cap=c.max+(ck==="RECRUITS"?2:0);const b=c.str;c.str=Math.max(c.str,Math.min(cap,c.str+amt));L("g",`${c.nm} reinforces: ${b} → ${c.str}`)}
+    else if(ph==="HIDE"){hid.add(c.id);const b=c.str;c.str=Math.max(c.str,Math.min(c.max,c.str+cfg.hideHeal));L("d",`${c.nm} hides and lies in wait${c.str>b?`: ${b} → ${c.str}`:""}`)}
+    else if(ph==="BLOW"){const n=cfg.bridgeNights+(ck==="CHARGES"?1:0);const lk=LINKS[o.link];const on=s.cols.filter(col=>active(s,col)&&col.rest===0&&!col.bridged&&((col.node===lk[0]&&planned(s,col)===lk[1])||(col.node===lk[1]&&planned(s,col)===lk[0])));s.cuts[o.link]=n;L("s",`${c.nm} blows the ${NM(lk[0])} – ${NM(lk[1])} bridge (${n} nights)`);
+      for(const col of on){const b=col.str;col.bridged=true;col.str-=cfg.bridgeHit;L("g",`column ${col.lb} is caught on the bridge: ${b} → ${Math.max(0,col.str)}, loses its move`);breakCol(col)}}
+    else if(ph==="MOVE"){if(colAt(s,o.node).length){L("d",`${c.nm}: ${NM(o.node)} is held, stays`);continue}c.node=o.node;c.wait=false;L("d",`${c.nm} moves to ${NM(o.node)}`)}
+    else{const col=s.cols[o.col];if(!col||!active(s,col))continue;
+      if(ph==="DELAY"){col.delay=true;if(ck==="BARRICADE")col.barr=true;L("s",`${c.nm} delays column ${col.lb}${ck==="BARRICADE"?" for 2 nights":""}`)}
+      else{col.redir=o.node;L("s",`${c.nm} baits column ${col.lb} toward ${NM(o.node)}`)}
+      if(ck==="RUMOR"){const b=col.str;col.str-=2;L("g",`rumors: column ${col.lb} ${b} → ${Math.max(0,col.str)}`);breakCol(col)}}}
+  // 2-5. columns
+  for(const col of s.cols){if(!active(s,col)){continue}const from=col.node;col.target=tgt(s,col);let to=from,why="";
+    if(col.bridged){why="caught on the bridge"}
+    else if(col.rest>0){col.rest--;why="rests"}
+    else if(col.delay){why="delayed";if(col.barr)col.rest=Math.max(col.rest,1)}
+    else{if(col.redir>=0&&nbrs(s,from).includes(col.redir)){to=col.redir;why="redirected"}else to=planned(s,col);if(to===from)why="no road"}
+    const barr=col.barr;col.delay=false;col.barr=false;col.redir=-1;col.bridged=false;if((why==="delayed"&&!barr)||why==="redirected")col.push=true;else if(why==="")col.push=false;
+    ev.moves.push({col:col.id,from,to,why});
+    if(to===from){L("d",`column ${col.lb} (${col.str}) ${why} at ${NM(from)}`);continue}
+    L(why?"s":"c",`column ${col.lb} (${col.str}) ${NM(from)} → ${NM(to)}${why?" ("+why+")":""}`);
+    const amb=s.cells.filter(c=>c.alive&&!hid.has(c.id)&&s.orders[c.id]&&s.orders[c.id].k==="AMBUSH"&&s.orders[c.id].col===col.id);
+    const hitBy=new Set();
+    for(const c of amb){if(!col.alive)break;if(!(c.node===to||nbrs(s,c.node,false).includes(to))){L("d",`${c.nm}'s ambush misses: column ${col.lb} does not pass`);continue}
+      hitBy.add(c.id);const ck=cardK(s,c.id);const dmg=Math.max(0,c.str)+(has(c,"GUNNER")?1:0)+(ck==="MINES"?2:0)+(c.wait?cfg.waitBonus:0);const ret=Math.floor(col.str/cfg.retDiv);const b=col.str,cb=c.str;col.str-=dmg;const x=lose(c,ret,ck==="SMOKE");
+      L("g",`${c.nm} ambushes ${col.lb}${c.wait?" from hiding":""}: column ${b} → ${Math.max(0,col.str)}, ${c.nm} ${cb} → ${Math.max(0,c.str)}`);breakCol(col)}
+    if(!col.alive)continue;
+    col.prev=from;col.node=to;
+    for(const c of s.cells){if(!col.alive)break;if(!c.alive||c.node!==to||hid.has(c.id)||hitBy.has(c.id))continue;const ck=cardK(s,c.id);const b=col.str,cb=c.str;
+      if(has(c,"ENFORCER")){col.str-=Math.max(0,c.str)+(has(c,"GUNNER")?1:0);lose(c,Math.floor(b/cfg.retDiv),ck==="SMOKE");L("s",`${c.nm} stands its ground: column ${col.lb} ${b} → ${Math.max(0,col.str)}, ${c.nm} ${cb} → ${Math.max(0,c.str)}`)}
+      else{lose(c,Math.ceil(b/cfg.openDiv),ck==="SMOKE");col.str-=1;L("n",`${c.nm} caught in the open: ${cb} → ${Math.max(0,c.str)}, column ${col.lb} ${b} → ${Math.max(0,col.str)}`)}
+      breakCol(col)}
+    if(!col.alive)continue;
+    const shelter=to!==HQ&&s.cells.find(c=>c.alive&&hid.has(c.id)&&c.node===to);if(s.own[to]==="us"&&shelter){L("g",`${NM(to)} rises behind ${shelter.nm}: column ${col.lb} passes through without taking it`);continue}
+    if(s.own[to]==="us"){s.own[to]="corp";ev.taken.push(to);if(to===HQ){s.outcome="lost";L("n",`column ${col.lb} takes the HIDEOUT`);break}col.rest=cfg.rest;const lb=col.str;col.str=Math.min(9,col.str+cfg.loot);L("n",`column ${col.lb} takes ${NM(to)}${cfg.loot?` and loots it: ${lb} → ${col.str}`:""}`)}}
+  for(const c of s.cells)if(c.alive&&c.str<=0){c.alive=false;c.str=0;L("n",`${c.nm} is wiped out`)}
+  for(const c of s.cells)c.wait=c.alive&&hid.has(c.id);
+  for(const c of s.cells)ev.cellTo[c.id]=c.alive?c.str:-1;for(const c of s.cols)ev.colTo[c.id]=c.alive?c.str:-1;
+  for(const k of Object.keys(s.cuts)){s.cuts[k]--;if(s.cuts[k]<=0)delete s.cuts[k]}
+  s.orders={};for(const h of s.hand)h.on=-1;s.night++;
+  if(!s.outcome){if(s.cols.every(c=>!c.alive))s.outcome="won";else if(s.night>cfg.nights)s.outcome="won"}
+  return ev}
+function endNight(s){const ev=resolve(s);for(const c of s.hand)s.discard.push(c);s.hand=[];if(!s.outcome)draw(s);return ev}
+const held=s=>DISTRICTS.filter(i=>s.own[i]==="us").length;
+/* ---------- UI ---------- */
+let S=null,undo=[],selCell=-1,selOrd="",hover=null,log=[];
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){S=newFight(+$("seed").value||1);undo=[];selCell=-1;selOrd="";hover=null;log=["Night 1. The columns are at the gates."];firstLive();render()}
+function firstLive(){selCell=S.cells.findIndex(c=>c.alive);selOrd=""}
+function view(){let st=S;if(hover){const t=clone(S);if(setOrder(t,hover.ci,hover.o))st=t}const f=clone(st);const ev=resolve(f);return{st,ev,f}}
+const CSLOT=[[-40,2],[40,2],[-40,26],[40,26]],KSLOT=[[0,-31],[-40,-26],[40,-26],[0,-55]];
+function tokPos(s,kind,n,idx){const sl=(kind==="cell"?CSLOT:KSLOT)[idx%4];return[NODES[n].x+sl[0],NODES[n].y+sl[1]]}
+function edge(a,b,r){const A=NODES[a],B=NODES[b];const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy);return[A.x+dx/l*r,A.y+dy/l*r,B.x-dx/l*(r+4),B.y-dy/l*(r+4)]}
+function render(){const {st,ev,f}=view();let o="";const opts=selCell>=0?validOrders(st===S?S:S,selCell):[];const tgts=opts.filter(x=>x.k===selOrd);
+  o+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c792ea"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffe066"/></marker></defs>`;
+  o+=`<path d="M0,236 C110,256 190,214 290,238 S460,258 560,230" fill="none" stroke="#0f2b3c" stroke-width="30"/><path d="M0,236 C110,256 190,214 290,238 S460,258 560,230" fill="none" stroke="#163a50" stroke-width="2" stroke-dasharray="2 10"/>`;
+  o+=`<text x="420" y="270" text-anchor="middle" font-size="10" fill="#2f5f7a" font-family="Oxanium" letter-spacing="3">CANAL</text><text x="140" y="206" text-anchor="middle" font-size="10" fill="#5a4670" font-family="Oxanium" letter-spacing="2">CORP SIDE</text><text x="140" y="276" text-anchor="middle" font-size="10" fill="#1f6a62" font-family="Oxanium" letter-spacing="2">OUR SIDE</text>`;
+  LINKS.forEach((l,i)=>{const A=NODES[l[0]],B=NODES[l[1]];const cut=st.cuts[i]>0;
+    if(l[2]){o+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${cut?"#5a2430":"#566577"}" stroke-width="${cut?3:7}" ${cut?'stroke-dasharray="5 5"':""}/>`;if(!cut)o+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0d1117" stroke-width="3"/>`}
+    else o+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2c3644" stroke-width="2"/>`});
+  // roads (dotted) and forecast arrows
+  for(const c of S.cols){if(!active(S,c))continue;const r=road(S,c);let pts=r.map(i=>`${NODES[i].x},${NODES[i].y}`).join(" ");if(r.length>1)o+=`<polyline points="${pts}" fill="none" stroke="#8a5fb0" stroke-width="1.5" stroke-dasharray="2 5" opacity=".8"/>`}
+  for(const m of ev.moves){if(m.to===m.from)continue;const [x1,y1,x2,y2]=edge(m.from,m.to,20);const g=m.why==="redirected";o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${g?"#ffe066":"#c792ea"}" stroke-width="3" marker-end="url(#${g?"ahg":"ah"})"/>`}
+  // cut bridge labels, blow targets
+  LINKS.forEach((l,i)=>{if(!l[2])return;const A=NODES[l[0]],B=NODES[l[1]];const mx=(A.x+B.x)/2,my=(A.y+B.y)/2+(l[0]===3?6:0);const t=tgts.find(x=>x.k==="BLOW"&&x.link===i);
+    if(st.cuts[i]>0)o+=`<rect x="${mx-15}" y="${my-9}" width="30" height="18" rx="3" fill="#3a1720" stroke="#ff5d6c"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="11" font-weight="600" fill="#ff5d6c" pointer-events="none">✕${st.cuts[i]}</text>`;
+    if(t)o+=`<circle data-link="${i}" cx="${mx}" cy="${my}" r="11" fill="#3a2a10" stroke="#ffe066" stroke-width="2.5" style="cursor:pointer"/>`});
+  // nodes
+  NODES.forEach((n,i)=>{const ow=st.own[i];const isHQ=i===HQ;const r=isHQ?21:16;const lit=tgts.some(x=>(x.k==="MOVE"||x.k==="REDIRECT")&&x.node===i)||tgts.some(x=>(x.k==="AMBUSH"||x.k==="DELAY")&&S.cols[x.col].node===i)||(tgts.some(x=>x.k==="REINFORCE"||x.k==="HIDE")&&S.cells[selCell].node===i);
+    const fill=ow==="us"?"#123c39":ow==="corp"?"#24162f":"#161c25",stroke=ow==="us"?"#36d6c3":ow==="corp"?"#6b4a86":"#465262";
+    o+=`<circle data-node="${i}" cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${lit?"#ffe066":stroke}" stroke-width="${lit?3:isHQ?2.5:1.5}" style="cursor:${lit?"pointer":"default"}"/>`;
+    if(ev.taken.includes(i))o+=`<circle cx="${n.x}" cy="${n.y}" r="${r+5}" fill="none" stroke="#ff5d6c" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`;
+    o+=`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" font-size="${isHQ?11:10}" font-weight="600" fill="${ow==="us"?"#36d6c3":ow==="corp"?"#c792ea":"#7d8b9c"}" pointer-events="none">${isHQ?"HQ":i}</text>`;
+    o+=`<text x="${n.x}" y="${n.y+r+12}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="#9aa7b6" pointer-events="none">${n.n}</text>`;
+    o+=`<title>${n.n} (${ow==="us"?"ours":ow==="corp"?"corp":"contested"})</title>`});
+  // columns
+  const kcount={},fcount={};
+  for(const c of S.cols){if(!c.alive&&!(ev.colTo[c.id]===-1&&c.alive))continue;const act=active(S,c);let x,y;if(act){const idx=kcount[c.node]=(kcount[c.node]??-1)+1;[x,y]=tokPos(S,"col",c.node,idx)}else{const fi=fcount[c.node]=(fcount[c.node]??-1)+1;if(fi>=2){const more=S.cols.filter(k=>k.alive&&!active(S,k)&&k.node===c.node).length-2;if(fi===2)o+=`<text x="${NODES[c.node].x+46}" y="${NODES[c.node].y+24}" text-anchor="middle" font-size="9" fill="#9a86b0" pointer-events="none">+${more} later</text>`;continue}x=NODES[c.node].x+(fi%2?1:-1)*46;y=NODES[c.node].y}
+    const lit=tgts.some(t=>(t.k==="AMBUSH"||t.k==="DELAY")&&t.col===c.id);const w=act?32:44;
+    o+=`<rect data-col="${c.id}" x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="3" fill="${act?"#3a1d4a":"#1a1322"}" stroke="${lit?"#ffe066":"#c792ea"}" stroke-width="${lit?2.5:1.2}" ${act?"":'stroke-dasharray="3 3"'} style="cursor:${lit?"pointer":"default"}"/>`;
+    o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#e6c8ff" pointer-events="none">${c.lb}${c.str}${act?"":`<tspan font-size="10" fill="#9a86b0"> N${c.arrive}</tspan>`}</text>`;
+    if(act&&!S.outcome){const to=ev.colTo[c.id];if(to!==c.str)o+=`<rect x="${x+w/2-1}" y="${y-8}" width="${to<0?30:22}" height="16" rx="3" fill="${to<0?"#173a22":"#3a1720"}"/><text x="${x+w/2+(to<0?14:10)}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="${to<0?"#7ee787":"#ff8f9a"}" pointer-events="none">${to<0?"✕":"→"+to}</text>`;
+      const m=ev.moves.find(m=>m.col===c.id);if(c.push&&!(m&&m.to===m.from&&m.why))o+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="9" fill="#ff8f9a" pointer-events="none">pushing</text>`;else if(m&&m.to===m.from&&m.why)o+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="9" fill="${m.why==="delayed"?"#ffe066":"#9a86b0"}" pointer-events="none">${m.why}</text>`}
+    o+=`<title>Column ${c.lb}: strength ${c.str}${act?`, heading for ${NM(tgt(S,c))}${c.rest?", resting":""}`:`, arrives at ${NM(c.node)} on night ${c.arrive}, heading for ${NM(c.target)}`}</title>`}
+  // cells
+  const ccount={};
+  for(const c of st.cells){if(!c.alive)continue;const idx=ccount[c.node]=(ccount[c.node]??-1)+1;const [x,y]=tokPos(st,"cell",c.node,idx);const sel=c.id===selCell;const od=st.orders[c.id];
+    if(od&&od.k==="MOVE"){const [x1,y1,x2,y2]=edge(c.node,od.node,18);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#36d6c3" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ahg)"/>`}
+    o+=`<rect data-cell="${c.id}" x="${x-17}" y="${y-10}" width="34" height="20" rx="4" fill="#0f2f2c" stroke="${sel?"#ffe066":"#36d6c3"}" stroke-width="${sel?2.5:1.2}" style="cursor:pointer"/>`;
+    o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#bff5ee" pointer-events="none">${c.nm[0]}${c.str}</text>`;
+    if(od)o+=`<circle cx="${x+15}" cy="${y-9}" r="6" fill="#3a2a10" stroke="#ffe066" pointer-events="none"/><text x="${x+15}" y="${y-6}" text-anchor="middle" font-size="8" font-weight="600" fill="#ffe066" pointer-events="none">${od.k[0]}</text>`;
+    if(!S.outcome){const to=ev.cellTo[c.id];if(to!==c.str){const sx=idx%2?x+17:x-17-(to<0?32:22);o+=`<rect x="${sx}" y="${y-8}" width="${to<0?32:22}" height="16" rx="3" fill="${to<0?"#3a1720":to>c.str?"#173a22":"#3a1720"}"/><text x="${sx+(to<0?16:11)}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="600" fill="${to<0?"#ff5d6c":to>c.str?"#7ee787":"#ff8f9a"}" pointer-events="none">${to<0?"LOST":"→"+to}</text>`}}
+    o+=`<title>${c.nm} (${c.ops.map(x=>OPS[x].n).join(" + ")}): strength ${c.str}/${c.max}</title>`}
+  $("map").innerHTML=o;
+  // side
+  $("night").textContent=Math.min(S.night,cfg.nights);$("nights").textContent=cfg.nights;$("dist").textContent=held(S);
+  $("cols").textContent=S.cols.filter(c=>active(S,c)).length+(S.cols.some(c=>c.alive&&!active(S,c))?` +${S.cols.filter(c=>c.alive&&!active(S,c)).length} coming`:"");$("broken").textContent=S.broken;
+  const fo=f.outcome==="lost"?' <span class="n">THE HIDEOUT FALLS</span>':f.outcome==="won"?' <span class="g">THE OFFENSIVE IS BROKEN</span>':"";
+  $("fc").innerHTML=S.outcome?"":`<b>END NIGHT ${S.night}${st!==S?" (with this order)":""}:</b> districts ${held(st)} → ${held(f)}${fo}<br>`+ev.lines.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?(S.cols.every(c=>!c.alive)?`Every column broken by night ${S.night-1}.`:`The Hideout held through night ${cfg.nights}.`)+` Districts kept ${held(S)}/5, columns broken ${S.broken}/${S.cols.length}.`:`The Hideout fell on night ${S.night-1}.`} R restarts.</div>`:"";
+  const cl=$("cells");cl.innerHTML="";S.cells.forEach((c,i)=>{const b=el("button","cell"+(i===selCell?" sel":"")+(c.alive?"":" dead"));const od=S.orders[i];const ck=cardK(S,i);
+    let ot="HOLD (no order)";if(od){const v=validOrders(S,i).find(x=>same(x,od));ot=(ORDERS[od.k].n||od.k)+" "+(v?v.lb:"")+(ck?` + ${ck}`:"")}
+    b.innerHTML=`<span class="nm">${i+1} ${c.nm}</span><span class="op">${c.ops.map(x=>OPS[x].n).join(" + ")} · ${NM(c.node)}${c.wait?` · in wait, AMBUSH +${cfg.waitBonus}`:""}</span><span class="st">${c.str}/${c.max}</span>${c.alive?`<span class="od">${ot}</span>`:""}`;
+    b.onclick=()=>{if(!c.alive)return;selCell=i;selOrd="";hover=null;render()};cl.append(b)});
+  const orow=$("ordRow");orow.innerHTML="";const prow=$("optRow");prow.innerHTML="";
+  if(selCell>=0&&!S.outcome&&S.cells[selCell].alive){for(const [k,d] of Object.entries(ORDERS)){const n=opts.filter(x=>x.k===k).length;const b=el("button","ord"+(k===selOrd?" sel":""),`${d.n||k} (${d.key.toUpperCase()})`);b.disabled=!n;b.title=d.tx;b.onclick=()=>pickOrd(k);orow.append(b)}
+    for(const t of tgts){const b=el("button","opt",t.lb);b.onclick=()=>doOrder(t);b.onmouseenter=()=>{hover={ci:selCell,o:t};render()};b.onmouseleave=()=>{hover=null;render()};prow.append(b)}}
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(cd.on>=0?" used":""));b.innerHTML=`<span class="nm">${i+7}. ${cd.k}</span><span class="cs">${cd.on>=0?"on "+S.cells[cd.on].nm:""}</span><span class="tx">${d.tx}</span>`;b.onclick=()=>cardClick(i);h.append(b)});
+  const od=selCell>=0?S.orders[selCell]:null;
+  $("hint").textContent=S.outcome?"":selCell<0?"Pick a cell (1-4).":selOrd&&tgts.length>1?`${ORDERS[selOrd].n||selOrd}: click a gold target or a button.`:od?`${S.cells[selCell].nm} has its order. Add a card, pick another cell, or Space.`:`Give ${S.cells[selCell].nm} an order.`;
+  $("coming").textContent=S.cols.filter(c=>c.alive&&!active(S,c)).map(c=>`Night ${c.arrive}: column ${c.lb} (${c.str}) at ${NM(c.node)}, heading for ${NM(c.target)}.`).join(" ");
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("clr").disabled=!od;$("log").textContent=log.join("\n");
+  $("retTx").textContent=cfg.retDiv;$("openTx").textContent=cfg.openDiv;$("restTx").textContent=cfg.rest;$("lootTx").textContent=cfg.loot;$("bhTx").textContent=cfg.bridgeHit}
+function pickOrd(k){if(selCell<0||S.outcome)return;const t=validOrders(S,selCell).filter(x=>x.k===k);if(!t.length)return;if(t.length===1){doOrder(t[0]);return}selOrd=k;hover=null;render()}
+function doOrder(t){const ci=selCell;selOrd="";hover=null;act(()=>setOrder(S,ci,t))&&nextCell(ci)}
+function nextCell(ci){for(let k=1;k<=S.cells.length;k++){const j=(ci+k)%S.cells.length;if(S.cells[j].alive&&!S.orders[j]){selCell=j;render();return}}}
+function cardClick(i){if(selCell<0||S.outcome)return;const h=S.hand[i];if(h&&h.on===selCell){act(()=>{h.on=-1;S.orders[selCell].card=-1;return true});return}
+  if(!act(()=>attachCard(S,i,selCell))){$("hint").textContent=S.orders[selCell]?`${S.hand[i].k} does not fit ${S.orders[selCell].k}.`:`Give ${S.cells[selCell].nm} an order first.`}}
+function clickMap(e){if(S.outcome)return;const cell=e.target.closest("[data-cell]"),node=e.target.closest("[data-node]"),col=e.target.closest("[data-col]"),lk=e.target.closest("[data-link]");
+  const tg=selCell>=0&&selOrd?validOrders(S,selCell).filter(x=>x.k===selOrd):[];
+  if(lk){const t=tg.find(x=>x.link===+lk.dataset.link);if(t)return doOrder(t)}
+  if(col){const id=+col.dataset.col;const t=tg.find(x=>x.col===id&&(x.k==="AMBUSH"||x.k==="DELAY"));if(t)return doOrder(t)}
+  if(node){const n=+node.dataset.node;const t=tg.find(x=>((x.k==="MOVE"||x.k==="REDIRECT")&&x.node===n)||((x.k==="AMBUSH"||x.k==="DELAY")&&S.cols[x.col].node===n));if(t)return doOrder(t)}
+  if(cell){selCell=+cell.dataset.cell;selOrd="";hover=null;render()}}
+function hoverMap(e){if(selCell<0||!selOrd){if(hover){hover=null;render()}return}const tg=validOrders(S,selCell).filter(x=>x.k===selOrd);const node=e.target.closest("[data-node]"),col=e.target.closest("[data-col]"),lk=e.target.closest("[data-link]");let t=null;
+  if(lk)t=tg.find(x=>x.link===+lk.dataset.link);else if(col)t=tg.find(x=>x.col===+col.dataset.col);else if(node){const n=+node.dataset.node;t=tg.find(x=>x.node===n||((x.k==="AMBUSH"||x.k==="DELAY")&&S.cols[x.col].node===n))}
+  const h=t?{ci:selCell,o:t}:null;if(JSON.stringify(h)!==JSON.stringify(hover)){hover=h;render()}}
+$("map").addEventListener("click",clickMap);$("map").addEventListener("mousemove",hoverMap);
+$("endBtn").onclick=()=>{if(S.outcome)return;hover=null;selOrd="";const n=S.night;const ev=endNight(S);undo=[];log.unshift(`Night ${n}: `+ev.lines.map(x=>x[1]).join("; ")+".");firstLive();render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();hover=null;selOrd="";render()}};
+$("clr").onclick=()=>{if(selCell>=0)act(()=>clearOrder(S,selCell))};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="100%";if(t==="t"){lb.style.flexDirection="column";lb.style.alignItems="stretch";lb.style.gridColumn="1/-1"}lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=cfg.deck[k]||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.nights=Math.max(1,cfg.nights);cfg.retDiv=Math.max(1,cfg.retDiv);cfg.openDiv=Math.max(1,cfg.openDiv);for(const k of Object.keys(CARDS))cfg.deck[k]=Math.max(0,+$("dk_"+k).value||0);start()};
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,d] of Object.entries(ORDERS)){b.append(el("b","",(d.n||k)));b.append(el("span","",d.tx))}for(const [k,d] of Object.entries(OPS)){b.append(el("b","",d.n));b.append(el("span","",d.tx))}}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="x")$("clr").click();
+  else if(k==="escape"){selOrd="";hover=null;render()}
+  else if(/^[1-6]$/.test(k)){const i=+k-1;if(i<S.cells.length&&S.cells[i].alive){selCell=i;selOrd="";hover=null;render()}}
+  else if(/^[7-9]$/.test(k)){const i=+k-7;if(i<S.hand.length)cardClick(i)}
+  else{const o=Object.entries(ORDERS).find(([,d])=>d.key===k);if(o)pickOrd(o[0])}});
+cfg=mk("easy");legend();buildLevers();start();
+window.WAR={get S(){return S},newFight,validOrders,setOrder,clearOrder,attachCard,resolve,endNight,clone,held,active,planned,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,CARDS,ORDERS,NODES,LINKS};
+</script>

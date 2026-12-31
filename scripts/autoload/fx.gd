@@ -887,6 +887,59 @@ func jack_out(on_switch: Callable, seconds: float = -1.0, destination: String = 
 	await _transition(on_switch, seconds, &"jack_out")
 
 
+## MO2 M3: a short dark cover over a scene change that has no jack of its own (the route's fight entry): the screen dips to dark over
+## `id`'s duration, `on_switch` runs under it, and the arriving scene shows as the cover lifts (the same time). No hard cut. One press
+## skips the dip to its end state in the same frame (the press reaches no screen). Headless, reduce effects or the entry off: the
+## switch at once. A jack running already: nothing is asked twice.
+func cover_switch(on_switch: Callable, id: StringName) -> void:
+	if _jacking:
+		return
+	if DisplayServer.get_name() == "headless" and not Motion.force_live:
+		on_switch.call()
+		return
+	if not effects_enabled() or not Motion.live(id):
+		on_switch.call()
+		return
+	_set_jacking(true)
+	var e := Motion.entry(id)
+	var secs := Motion.seconds(id)
+	var tw := create_tween()
+	tw.tween_property(transition_rect, "color:a", 1.0, secs).set_ease(e.ease).set_trans(e.trans)
+	if input_gate != null:
+		input_gate.on_press = func() -> void:
+			if tw.is_valid():
+				tw.custom_step(secs + 1.0)
+	await tw.finished
+	_cover_opaque = true
+	if input_gate != null:
+		input_gate.on_press = Callable()
+	on_switch.call()
+	for f in 2:
+		await get_tree().process_frame
+	# MO2 M5: an arriving screen that is not built yet is never shown as a near-empty dark screen: the cover holds, saying
+	# CONNECTING with its moving bar (the jack's line), until the screen is ready (at most `jack_arrival_wait`).
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method(ARRIVAL_READY_METHOD) and not bool(scene.call(ARRIVAL_READY_METHOD)):
+		_destination = ""
+		_destination_tier = 0
+		_note = ""
+		_show_connect()
+	await _wait_arrival()
+	_hide_connect()
+	_cover_opaque = false
+	cover_lifting.emit()
+	var tw2 := create_tween()
+	tw2.tween_property(transition_rect, "color:a", 0.0, secs).set_ease(e.ease).set_trans(e.trans)
+	if input_gate != null:
+		input_gate.on_press = func() -> void:
+			if tw2.is_valid():
+				tw2.custom_step(secs + 1.0)
+	await tw2.finished
+	if input_gate != null:
+		input_gate.on_press = Callable()
+	_set_jacking(false)
+
+
 ## ANIM-R2 R5: the CONNECTING line (translated once here) over the opaque cover, its bar
 ## empty; it fades in over `jack_connect` (at once when motion doesn't play). The bar shows
 ## only when the line may animate (reduce effects: the words alone).

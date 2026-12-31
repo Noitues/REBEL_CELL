@@ -1,0 +1,96 @@
+extends GutTest
+## TITLE1: the Campaign B title reads its save chip and PROFILE from the save's own digest (BTitleSummary: pure; a foreign,
+## older or broken file gives {}), and the one flow test of the screen: BREACH needs a save, SIMULATE is disabled (no
+## tutorial in the slice), the MORE rows with no screen are disabled and carry no key hint, OVERTHROW starts the seed.
+
+const SCENE := "res://scenes/b/b_game.tscn"
+const SAVE := "user://gut_title1.save"
+const SEED := 11
+
+var game: BGame = null
+
+
+func before_each() -> void:
+	_rm()
+	game = add_child_autofree(load(SCENE).instantiate())
+	game.save_path = SAVE
+
+
+func after_each() -> void:
+	_rm()
+
+
+func _rm() -> void:
+	for p in [SAVE, BGame.SAVE_PATH]:  # SAVE2: other scripts' games autosave into the default slot
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func _save_text() -> String:
+	var gs: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
+	return BCampaignSave.to_text(BCampaignSave.save(gs))
+
+
+func test_summary_reads_the_digest() -> void:
+	var s: Dictionary = BTitleSummary.of_text(_save_text())
+	assert_eq(int(s["seed"]), SEED)
+	assert_eq(int(s["heat"]), 0)
+	assert_eq(int(s["raids"]), 0)
+	assert_gt(int(s["hq_max"]), 0, "the HQ integrity comes from the digest")
+
+
+func test_summary_refuses_what_is_not_a_save_of_this_build() -> void:
+	assert_eq(BTitleSummary.of_text("[]"), {})
+	assert_eq(BTitleSummary.of_text("{\"kind\": \"other\"}"), {})
+	var d: Dictionary = BCampaignSave.from_text(_save_text())
+	d["version"] = BCampaignSave.MIGRATE_FROM - 1  # SY28: format 7 now migrates; older than MIGRATE_FROM is refused
+	assert_eq(BTitleSummary.of_text(BCampaignSave.to_text(d)), {}, "an older save shows as no save")
+	assert_eq(BTitleSummary.of_file("user://gut_title1_missing.save"), {})
+
+
+func test_claimed_sites_are_counted_by_state() -> void:
+	assert_eq(BTitleSummary.claimed_in("a:claimed:0,b:open:0,c:claimed:1,d:locked:0"), 2)
+	assert_eq(BTitleSummary.claimed_in(""), 0)
+
+
+func test_title_without_a_save() -> void:
+	var t: Control = game.view
+	assert_eq(t.get_script().resource_path, "res://scripts/ui/b/b_title_view.gd")
+	assert_true((t.get("verbs")[&"breach"] as Button).disabled, "BREACH needs a save")
+	assert_eq((t.get("verbs") as Dictionary).keys(), [&"breach", &"overthrow"], "two verbs: the tutorial is dropped")
+	assert_false((t.get("verbs")[&"overthrow"] as Button).disabled)
+	assert_eq(t.call("live_more_rows"), PackedStringArray(["options", "quit"]), "only the rows with a screen are live")
+	for id in ["slots", "codex", "stats"]:
+		assert_false((t.get("more_rows") as Dictionary).has(id), "%s has no screen in Campaign B: no row (OPTS1)" % id)
+	assert_null(t.find_child("ProfileTags", true, false), "no save, no profile")
+	assert_null(t.find_child("SaveLine", true, false), "no save, no line under BREACH")
+	assert_null(t.find_child("NewCampaign", true, false), "stickers alone: no CRT chip beside OVERTHROW")
+	assert_false(t.call("press_continue"), "no save to continue")
+
+
+func test_title_with_a_save_continues_it() -> void:
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	f.store_string(_save_text())
+	f.close()
+	game.show_title()
+	var t: Control = game.view
+	assert_false((t.get("verbs")[&"breach"] as Button).disabled)
+	assert_not_null(t.find_child("ProfileTags", true, false), "the profile of the save")
+	assert_not_null(t.find_child("SaveLine", true, false), "the save's one small line under BREACH")
+	assert_null(t.find_child("Continue", true, false), "stickers alone: no CRT chip beside BREACH")
+	t.call("confirm_quit")
+	var q := t.get("_confirm") as ConfirmDialog
+	assert_true(q.yes_button is SendItSticker and q.no_button is SendItSticker, "the quit dialog is two stickers")
+	q.queue_free()
+	t.set("_confirm", null)
+	assert_true(t.call("press_continue"))
+	assert_eq(game.gs.c.seed, SEED)
+
+
+func test_overthrow_starts_the_seed_in_the_field() -> void:
+	var t: Control = game.view
+	t.call("press_new")
+	assert_true(t.call("confirm_visible"), "OVERTHROW opens the seed confirm")
+	(t.get("seed_edit") as LineEdit).text = str(SEED)
+	t.call("confirm_new")
+	assert_eq(game.gs.c.seed, SEED)

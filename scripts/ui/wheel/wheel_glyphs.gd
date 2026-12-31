@@ -66,14 +66,6 @@ static func has(id: StringName) -> bool:
 	return texture(id) != null
 
 
-## The key of a slice's glyph: its own when special, else its type's.
-static func slice_id(slice: SliceData) -> StringName:
-	if slice == null:
-		return GlyphTableData.key_for_slice_type(RC.SliceType.NULL)
-	var own := StringName("slice_" + String(slice.id))
-	return own if table().glyph_for(own) != &"" else GlyphTableData.key_for_slice_type(slice.slice_type)
-
-
 ## The key of a status's glyph (empty for NONE).
 static func status_id(status: int) -> StringName:
 	return GlyphTableData.key_for_status(status) if status != RC.Status.NONE else &""

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "EXPOSURE LENS"
+rarity = "uncommon"
+price_credits = 29
+text = "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer."
+plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+spike = false
+build = "SPLASH"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"n": 1,
+"op": "status_extend",
+"side": "corp",
+"sts": ["EXPOSED", "WEAKENED"]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 15
+carrier = "ONE_OPERATIVE"
+price_base = 15
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_implant_lens"
+proto_id = "LENS"

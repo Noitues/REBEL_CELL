@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Long Rifle"
+abbr = "LNG"
+type_tags = PackedStringArray("SILENT", "HEAVY")
+rarity = "rare"
+cost = 4
+shots = 1
+damage = 3
+reach = 4
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "Shoots the toughest unit in reach. Rare: auction or relic."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = true
+rare = true
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "antimat"
+star4_rider_text = "★4 ANTI-MATERIEL: ignores armor and has no LONG-band penalty at any reach."
+ops = {
+"base": [{
+"field": "big",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "silent_mul",
+"if": {
+"c": "r_tag",
+"tag": "SILENT"
+},
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "ap",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "band_pct",
+"mode": "max",
+"n": 0,
+"op": "r_act"
+}]
+}
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("AP", "SILENT")
+delivery = "DIRECT"
+range_band = "MID"
+strong_vs = PackedStringArray("RANGED", "OPERATIVES")
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_long"
+proto_id = "LONG"

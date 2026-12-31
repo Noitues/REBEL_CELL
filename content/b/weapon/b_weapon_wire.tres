@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Razor Wire"
+abbr = "WIRE"
+type_tags = PackedStringArray("BUILD")
+rarity = "common"
+cost = 2
+shots = -1
+damage = -1
+reach = -1
+roles = PackedStringArray("BLOCK", "TRAP")
+starter_bias_classes = PackedStringArray()
+text = "A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor)."
+wall = 2
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 2
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "crowd"
+star4_rider_text = "★4 BARBED CROWD: its spikes also hit every other unit crowding the smasher's cell, each tick."
+ops = {
+"base": [],
+"star3": [],
+"star4": [{
+"field": "crowd",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("REFLECT", "DELAY")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_wire"
+proto_id = "WIRE"

@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRIANGULATE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "adj"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "POS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "2 damage to a corp segment [NEXT]; +3 more for each pointer that will land on it or on a neighbor of it after this END TURN's spin."
+text_up1 = "3 damage to a corp segment [NEXT]; +3 more for each pointer that will land on it or on a neighbor of it after this END TURN's spin."
+text_up2 = "3 damage to a corp segment [NEXT]; +3 more for each pointer that will land on it or on a neighbor of it after this END TURN's spin. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": {
+"add": 0,
+"lv": "posTriBase"
+},
+"count": "ptrs_near_target",
+"mul": {
+"lv": "posTriPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "posTriBase"
+},
+"count": "ptrs_near_target",
+"mul": {
+"lv": "posTriPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"add": {
+"add": 1,
+"lv": "posTriBase"
+},
+"count": "ptrs_near_target",
+"mul": {
+"lv": "posTriPer"
+}
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("backdoor_ok")
+tags = PackedStringArray("backdoor_ok")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "POS"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_triangulate"
+proto_id = "TRIANGULATE"

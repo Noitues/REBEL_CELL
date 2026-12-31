@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "ULINE"
+cls = "GUNNER"
+cost_line = "At the end of SEND IT, every corp wedge your wedges did not hit this turn heals 1."
+cost_when = "deck"
+display_name = "UNBROKEN LINE"
+family = "chain"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_chain"
+kind = "UNIQUE"
+line = "During SEND IT, every wedge you take gives your later actions that turn +1."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_CHAIN"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

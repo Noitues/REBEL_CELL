@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "POINTER"
+band = "WEAK"
+cell = "t1"
+class_id = "GUNNER"
+strength_row = 3
+boss = false
+deck = PackedStringArray("BREACH", "BREACH", "BREACH", "DAISY CHAIN", "FOLLOW-UP", "FORTIFY", "FORTIFY", "NUDGE", "OVERCLOCK", "PINCER", "SIGHTLINE")
+deck_size = 11
+implants = PackedStringArray("PARALLAX")
+id = &"b_ref_deck_pointer_weak_t1"
+proto_id = "POINTER/WEAK/t1"

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SMG"
+abbr = "SMG"
+type_tags = PackedStringArray("AUTO")
+rarity = "common"
+cost = 2
+shots = 3
+damage = 1
+reach = 1
+roles = PackedStringArray()
+starter_bias_classes = PackedStringArray("FIXER", "GUNNER")
+text = "3 quick shots."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "hose"
+star3_rider_text = "acts twice every tick (BULLET HOSE)"
+star4_rider_id = "ricochet"
+star4_rider_text = "★4 RICOCHET: every kill gives another shot, up to 5 extra a tick (partners: VOLLEY, BULLET HOSE, SCRAPPER)."
+ops = {
+"base": [],
+"star3": [{
+"field": "hose",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star4": [{
+"field": "chain_any",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "chain_max",
+"mode": "set",
+"n": {
+"lv": "s4Chain"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("AUTO")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_smg"
+proto_id = "SMG"

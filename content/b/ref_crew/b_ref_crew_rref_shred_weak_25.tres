@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: SHRED swarm, WEAK, Heat 25"
+crew_kind = "raid"
+group = "rref"
+text = "Strip and expose with a Lance, then everything else deals more. Chain: SHRED + ANY. WEAK: Hacker LNC*1, Gunner RAIL*1, Sapper SMG*1; devices none; 3 raid credits left. Budget assumed 14 credits put into the crew by this raid."
+spec = {
+"bag": [],
+"crew": [{
+"cls": "HACKER",
+"lv": 2,
+"talents": ["OVERRIDE"],
+"weapons": [{
+"k": "LANCE",
+"st": 1
+}],
+"wheel": {
+"core": "W_GHOST",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
+}, {
+"cls": "GUNNER",
+"lv": 2,
+"talents": ["SHOT"],
+"weapons": [{
+"k": "RAIL",
+"st": 1
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
+}, {
+"cls": "SAPPER",
+"lv": 2,
+"talents": ["DMG"],
+"weapons": [{
+"k": "SMG",
+"st": 1
+}],
+"wheel": {
+"core": "W_WRECK",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
+}],
+"devices": [],
+"doctrine": "STANDARD",
+"heat": 25,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 3,
+"seed": 840
+}
+id = &"b_ref_crew_rref_shred_weak_25"
+proto_id = "rref-shred-weak-25"

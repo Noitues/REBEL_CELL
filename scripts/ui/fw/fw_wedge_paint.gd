@@ -1,0 +1,271 @@
+class_name FwWedgePaint
+extends RefCounted
+## FW3 wheel: one of our wedges baked once into an RGBA image, rebuilt per the art-pass PAINT_RECIPE.md (PK3) with only sample /
+## multiply / mask / offset operations over the kit's stitched textures (kit/textures): a torn paper sector (torn_disp_k), a paint
+## group displaced by tornp_disp_k and clipped to the paint sector (flat type colour, 10 blur-LUT blobs, white blot, grain, 46
+## specks), the blurred category icon (mist). Blobs and specks are placed with the port's own seeds by the recipe's rules (section
+## 3), so parity is by bands, not by pixels (designer 2026-12-06). Pure: the same (angle, type, k, seed) gives the same pixels.
+## The bake runs on the CPU with the same operations a shader would do; the result is one texture per wedge.
+
+const TILE_TORN := 512
+const TORN_SCALE := 11.0          ## textures.json torn.scale
+const TORNP_SCALE := 8.0          ## textures.json tornP.scale
+const BLOB_COUNT := 10            ## SA.blobs
+const BLOB_MAIN_SHARE := 0.62
+const SPECK_COUNT := 46           ## SA.speck
+## NULL wedge (NF24, PAINT_RECIPE "NULL wedge"): the same stack, 8 blobs (not 10), 20 specks (not 46), drips x0.5, under-splat clusters x0.6.
+const NULL_TYPE := "NULL"
+const NULL_BLOB_COUNT := 8
+const NULL_SPECK_COUNT := 20
+const NULL_DRIP_K := 0.5
+const NULL_SPLAT_K := 0.6
+const BLOT_ALPHA := 0.28
+const GRAIN_ALPHA := 0.42
+const GRAIN_COLOUR := "#3f3859"
+const INK := "#0b0a10"
+const MIST_ANCHOR_DEG := -3.4     ## mist icon slot = P(RA.icon, a - 3.4)
+const PAPER_ALPHA_MIN := 127
+const BBOX_PAD := 4.0
+
+
+## Number of wedge bakes run so far (the bake-on-change rule: tests watch it, a redraw must never move it).
+static var bake_count: int = 0
+
+
+## Under-splat clusters (recipe 3.1) for one ours wedge, drawn under the paper: Array of {pos, r, col, a}.
+static func under_splats(centre: Vector2, angle_deg: float, type_: String, p_seed: int) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p_seed
+	var r0: float = FwKit.f(["wheel", "radii", "R0_inner"], 146.0)
+	var r1: float = FwKit.f(["wheel", "radii", "R1_outer"], 372.0)
+	var hues: Array = _hues(type_)
+	var out: Array[Dictionary] = []
+	for cl: Array in [[r1 + 18.0, 30.0, 14], [r0 - 14.0, 22.0, 10]]:
+		var ang: float = deg_to_rad(angle_deg + (rng.randf() - 0.5) * 20.0)
+		var cc: Vector2 = centre + Vector2(cos(ang), sin(ang)) * float(cl[0])
+		var k: float = NULL_SPLAT_K if type_ == NULL_TYPE else 1.0
+		out.append_array(splat_cluster(cc, float(cl[1]) * k, hues, roundi(float(cl[2]) * k), rng))
+	return out
+
+
+## splatWV(x, y, rad, hues, n): n discs (recipe 3.1). Array of {pos, r, col, a}.
+static func splat_cluster(c: Vector2, rad: float, hues: Array, n: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in n:
+		var t: float = rng.randf() * TAU
+		var d: float = rad * (0.3 + rng.randf() * rng.randf() * 1.4)
+		var r: float = 0.8 + rng.randf() * rng.randf() * 5.0
+		var col: Color = Color(str(hues[int(rng.randf() * 4.0) % hues.size()]))
+		out.append({"pos": c + Vector2(cos(t), sin(t)) * d, "r": r, "col": col, "a": 0.6 + rng.randf() * 0.4})
+	return out
+
+
+static func _hues(type_: String) -> Array:
+	return FwKit.v(["wheel", "dv8_spray_hues", type_], ["#ffffff", "#ffffff", "#ffffff", "#ffffff"])
+
+
+## 1 px smoothed sector coverage: polar (r, angle) of q about the centre against [rin, rout] and +-half.
+static func _sector(q: Vector2, centre: Vector2, a0: float, half: float, rin: float, rout: float) -> float:
+	var d: Vector2 = q - centre
+	var r: float = d.length()
+	var da: float = absf(wrapf(atan2(d.y, d.x) - a0, -PI, PI))
+	return clampf(minf(minf(r - rin, rout - r), (half - da) * r) + 0.5, 0.0, 1.0)
+
+
+static func _px(tex: Dictionary, x: int, y: int, ch: int) -> float:
+	var w: int = tex["w"]
+	var h: int = tex["h"]
+	return float((tex["d"] as PackedByteArray)[((posmod(y, h)) * w + posmod(x, w)) * 4 + ch]) / 255.0
+
+
+## Bakes one wedge. Returns {"image": Image, "off": Vector2i, "w": int, "h": int, "rgba": PackedByteArray, "paper": PackedByteArray,
+## "paint": PackedByteArray (alpha 0..255 each), "centre": Vector2, "angle_deg": float, "type": String}. `k` = wedge index mod 4.
+static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, k: int = 0) -> Dictionary:
+	bake_count += 1
+	var pr: Array = FwKit.v(["wheel", "wedges", "paint_radii"])
+	var cr: Array = FwKit.v(["wheel", "wedges", "die_cut_radii"])
+	var r_in_paint: float = float(pr[0])
+	var r_out_paint: float = float(pr[1])
+	var r_in_cut: float = float(cr[0])
+	var r_out_cut: float = float(cr[1])
+	var half_paint: float = deg_to_rad(FwKit.f(["wheel", "wedges", "paint_half_angle_deg"], 14.2))
+	var half_cut: float = deg_to_rad(FwKit.f(["wheel", "wedges", "die_cut_half_angle_deg"], 15.4))
+	var a0: float = deg_to_rad(angle_deg)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for ri: float in [r_in_cut, r_out_cut]:
+		for j in range(-8, 9):
+			var a: float = a0 + half_cut * float(j) / 8.0
+			var pt: Vector2 = centre + Vector2(cos(a), sin(a)) * ri
+			lo = lo.min(pt)
+			hi = hi.max(pt)
+	var off := Vector2i(int(floorf(lo.x)) - 8, int(floorf(lo.y)) - 8)
+	var w: int = int(ceilf(hi.x)) + 8 - off.x
+	var h: int = int(ceilf(hi.y)) + 8 - off.y
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p_seed
+	var hues: Array = _hues(type_)
+	var base: Color = Color(str(hues[0]))
+	# --- paint group layers in buffer space (blobs over the flat base; specks over everything) ---
+	var plo := Vector2(INF, INF)
+	var phi := Vector2(-INF, -INF)
+	for ri2: float in [r_in_paint, r_out_paint]:
+		for j in range(-8, 9):
+			var a2: float = a0 + half_paint * float(j) / 8.0
+			var pt2: Vector2 = centre + Vector2(cos(a2), sin(a2)) * ri2
+			plo = plo.min(pt2)
+			phi = phi.max(pt2)
+	plo -= Vector2(BBOX_PAD, BBOX_PAD)
+	phi += Vector2(BBOX_PAD, BBOX_PAD)
+	var rgb := PackedFloat32Array()
+	rgb.resize(w * h * 3)
+	for i in w * h:
+		rgb[i * 3] = base.r
+		rgb[i * 3 + 1] = base.g
+		rgb[i * 3 + 2] = base.b
+	var lut: Dictionary = FwKit.pixels("textures/blob_lut.png")
+	var lut_cfg: Dictionary = FwKit.json("textures/blob_lut.json")
+	var r_min: int = int(lut_cfg.get("r_min", 8))
+	var r_max: int = int(lut_cfg.get("r_max", 80))
+	var blob_n: int = NULL_BLOB_COUNT if type_ == NULL_TYPE else BLOB_COUNT
+	var speck_n: int = NULL_SPECK_COUNT if type_ == NULL_TYPE else SPECK_COUNT
+	var main_n: int = roundi(float(blob_n) * BLOB_MAIN_SHARE)
+	for bi in blob_n:
+		var bc := Vector2(lerpf(plo.x, phi.x, rng.randf()), lerpf(plo.y, phi.y, rng.randf()))
+		var col: Color
+		var rad: float
+		var alpha: float
+		if bi < main_n:
+			var q: float = rng.randf()
+			col = base.lerp(FwKit.WHITE, 0.38) if q < 0.4 else (base.lerp(FwKit.BLACK, 0.22) if q < 0.7 else base)
+			rad = 30.0 + rng.randf() * 44.0
+			alpha = 0.8 + rng.randf() * 0.2
+		else:
+			col = Color(str(hues[1 + int(rng.randf() * 3.0)]))
+			rad = 16.0 + rng.randf() * 26.0
+			alpha = 0.55 + rng.randf() * 0.3
+		var ri3: int = clampi(roundi(rad), r_min, r_max)
+		var reach: int = int(ceilf(rad * 2.2))
+		for y in range(maxi(int(bc.y) - reach - off.y, 0), mini(int(bc.y) + reach - off.y, h)):
+			for x in range(maxi(int(bc.x) - reach - off.x, 0), mini(int(bc.x) + reach - off.x, w)):
+				var dd: int = int((Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - bc).length())
+				if dd >= int(lut["w"]):
+					continue
+				var ba: float = _px(lut, dd, ri3 - r_min, 0) * alpha
+				if ba <= 0.0:
+					continue
+				var o: int = (y * w + x) * 3
+				rgb[o] = lerpf(rgb[o], col.r, ba)
+				rgb[o + 1] = lerpf(rgb[o + 1], col.g, ba)
+				rgb[o + 2] = lerpf(rgb[o + 2], col.b, ba)
+	# specks: premultiplied rgba, 'over' in list order
+	var sp := PackedFloat32Array()
+	sp.resize(w * h * 4)
+	for si in speck_n:
+		var sc := Vector2(lerpf(plo.x, phi.x, rng.randf()), lerpf(plo.y, phi.y, rng.randf()))
+		var q2: float = rng.randf()
+		if q2 < 0.42:
+			var r: float = 2.0 + rng.randf() * 5.5
+			var fill: Color = Color(str(hues[int(rng.randf() * 4.0) % 4]))
+			_speck(sp, w, h, off, sc, r, fill, 0.9, true, 0.8 + r * 0.22, 0.75 * 0.9)
+		elif q2 < 0.72:
+			_speck(sp, w, h, off, sc, 0.8 + rng.randf() * 2.4, Color(INK), 0.85, false, 0.0, 0.0)
+		else:
+			_speck(sp, w, h, off, sc, 0.7 + rng.randf() * 1.8, FwKit.WHITE, 0.9, false, 0.0, 0.0)
+	# --- textures ---
+	var torn: Dictionary = FwKit.pixels("textures/torn_disp_%d.png" % k)
+	var tornp: Dictionary = FwKit.pixels("textures/tornp_disp_%d.png" % k)
+	var grain: Dictionary = FwKit.pixels("textures/grain.png")
+	var blot: Dictionary = FwKit.pixels("textures/blot.png")
+	var mist: Dictionary = FwKit.pixels("textures/mist_%s.png" % type_)
+	var mist_cfg: Dictionary = FwKit.json("textures/mist.json").get("sprites", {}).get(type_, {})
+	var mist_a: float = float(mist_cfg.get("alpha_scale", 0.42))
+	var slot_r: float = FwKit.f(["wheel", "wedges", "radial_anchors", "icon"], 306.0)
+	var slot_a: float = a0 + deg_to_rad(MIST_ANCHOR_DEG)
+	var mist_c: Vector2 = centre + Vector2(cos(slot_a), sin(slot_a)) * slot_r
+	var off_torn := Vector2i(int(rng.randf() * float(TILE_TORN)), int(rng.randf() * float(TILE_TORN)))
+	var off_tornp := Vector2i(int(rng.randf() * float(TILE_TORN)), int(rng.randf() * float(TILE_TORN)))
+	var off_grain := Vector2i(int(rng.randf() * 256.0), int(rng.randf() * 256.0))
+	var off_blot := Vector2i(int(rng.randf() * float(TILE_TORN)), int(rng.randf() * float(TILE_TORN)))
+	var paper_col: Color = FwKit.col(str(FwKit.v(["wheel", "palette", "paper"], "#f4efe2")))
+	var g_col := Color(GRAIN_COLOUR)
+	var ink := Color(INK)
+	var rgba := PackedByteArray()
+	rgba.resize(w * h * 4)
+	var paper_a := PackedByteArray()
+	paper_a.resize(w * h)
+	var paint_a := PackedByteArray()
+	paint_a.resize(w * h)
+	var i4: int = 0
+	var i1: int = 0
+	for y in h:
+		for x in w:
+			var pw := Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5)
+			var ux: int = off.x + x
+			var uy: int = off.y + y
+			# paper: displaced sector coverage
+			var qp := Vector2(pw.x + TORN_SCALE * (_px(torn, ux + off_torn.x, uy + off_torn.y, 0) - 0.5),
+					pw.y + TORN_SCALE * (_px(torn, ux + off_torn.x, uy + off_torn.y, 1) - 0.5))
+			var cov: float = _sector(qp, centre, a0, half_cut, r_in_cut, r_out_cut)
+			# paint group: displaced position q
+			var qg := Vector2(pw.x + TORNP_SCALE * (_px(tornp, ux + off_tornp.x, uy + off_tornp.y, 0) - 0.5),
+					pw.y + TORNP_SCALE * (_px(tornp, ux + off_tornp.x, uy + off_tornp.y, 1) - 0.5))
+			var ap: float = _sector(qg, centre, a0, half_paint, r_in_paint, r_out_paint)
+			var pc: Color = paper_col
+			var out_a: float = cov
+			if ap > 0.0:
+				var bx: int = clampi(int(floorf(qg.x)) - off.x, 0, w - 1)
+				var by: int = clampi(int(floorf(qg.y)) - off.y, 0, h - 1)
+				var bo: int = (by * w + bx) * 3
+				var c: Color = Color(rgb[bo], rgb[bo + 1], rgb[bo + 2])
+				var bl: float = _px(blot, int(floorf(qg.x)) + off_blot.x, int(floorf(qg.y)) + off_blot.y, 0) * BLOT_ALPHA
+				c = c.lerp(FwKit.WHITE, bl)
+				var gr: float = _px(grain, int(floorf(qg.x)) + off_grain.x, int(floorf(qg.y)) + off_grain.y, 0) * GRAIN_ALPHA
+				c = c.lerp(g_col, gr)
+				var so: int = (by * w + bx) * 4
+				var sa: float = sp[so + 3]
+				if sa > 0.0:
+					c = Color(c.r * (1.0 - sa) + sp[so], c.g * (1.0 - sa) + sp[so + 1], c.b * (1.0 - sa) + sp[so + 2])
+				# mist: the blurred category icon, clipped to the paint sector, not displaced
+				var mx: int = int(floorf(pw.x - mist_c.x)) + int(mist.get("w", 0)) / 2
+				var my: int = int(floorf(pw.y - mist_c.y)) + int(mist.get("h", 0)) / 2
+				if not mist.is_empty() and mx >= 0 and my >= 0 and mx < int(mist["w"]) and my < int(mist["h"]):
+					c = c.lerp(ink, _px(mist, mx, my, 0) * mist_a)
+				# paint over paper (premultiplied), alpha = union of the two coverages
+				out_a = cov * (1.0 - ap) + ap
+				var pre: Color = Color(paper_col.r * cov * (1.0 - ap) + c.r * ap, paper_col.g * cov * (1.0 - ap) + c.g * ap,
+						paper_col.b * cov * (1.0 - ap) + c.b * ap)
+				pc = Color(pre.r / out_a, pre.g / out_a, pre.b / out_a) if out_a > 0.0 else paper_col
+			rgba[i4] = int(clampf(pc.r, 0.0, 1.0) * 255.0)
+			rgba[i4 + 1] = int(clampf(pc.g, 0.0, 1.0) * 255.0)
+			rgba[i4 + 2] = int(clampf(pc.b, 0.0, 1.0) * 255.0)
+			rgba[i4 + 3] = int(out_a * 255.0)
+			paper_a[i1] = int(cov * 255.0)
+			paint_a[i1] = int(ap * 255.0)
+			i4 += 4
+			i1 += 1
+	var img := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, rgba)
+	return {"image": img, "off": off, "w": w, "h": h, "rgba": rgba, "paper": paper_a, "paint": paint_a,
+			"centre": centre, "angle_deg": angle_deg, "type": type_}
+
+
+## One speck (disc, optional ring) composited 'over' into a premultiplied float rgba buffer in bake space.
+static func _speck(buf: PackedFloat32Array, w: int, h: int, off: Vector2i, c: Vector2, r: float, fill: Color, a: float, ring: bool, ring_w: float, ring_a: float) -> void:
+	var reach: int = int(ceilf(r + ring_w)) + 1
+	for y in range(maxi(int(c.y) - reach - off.y, 0), mini(int(c.y) + reach - off.y + 1, h)):
+		for x in range(maxi(int(c.x) - reach - off.x, 0), mini(int(c.x) + reach - off.x + 1, w)):
+			var d: float = (Vector2(float(off.x + x) + 0.5, float(off.y + y) + 0.5) - c).length()
+			var o: int = (y * w + x) * 4
+			var fa: float = clampf(r - d + 0.5, 0.0, 1.0) * a
+			if fa > 0.0:
+				buf[o] = buf[o] * (1.0 - fa) + fill.r * fa
+				buf[o + 1] = buf[o + 1] * (1.0 - fa) + fill.g * fa
+				buf[o + 2] = buf[o + 2] * (1.0 - fa) + fill.b * fa
+				buf[o + 3] = buf[o + 3] * (1.0 - fa) + fa
+			if ring:
+				var sa: float = clampf(ring_w * 0.5 - absf(d - r) + 0.5, 0.0, 1.0) * ring_a
+				if sa > 0.0:
+					buf[o] = buf[o] * (1.0 - sa) + sa
+					buf[o + 1] = buf[o + 1] * (1.0 - sa) + sa
+					buf[o + 2] = buf[o + 2] * (1.0 - sa) + sa
+					buf[o + 3] = buf[o + 3] * (1.0 - sa) + sa

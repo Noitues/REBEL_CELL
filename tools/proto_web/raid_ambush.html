@@ -1,0 +1,418 @@
+<title>Rebel Cell Ambush Route</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district map on the left (the corp route, its forks, ambush points), controls on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:124px;min-height:80px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:13px;padding-right:24px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card.sel,.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.card.kit{border-style:dashed}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:118px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:5px 6px}
+.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim)}.op.pin .nm{color:var(--bad)}.op.down{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:72ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.col{font-size:11px;display:flex;flex-wrap:wrap;gap:4px}.col span{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;color:#ffb3bb}.col span.dead{opacity:.3;text-decoration:line-through}.col span.thru{border-color:var(--bad);background:#3a1720}
+.route{display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.fork{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.fork .lab{flex:1 1 220px;min-width:0}.fork .lab b{color:var(--corp);font-family:var(--display)}.fork .lab .d{color:var(--dim);font-size:11px}.fork.past{opacity:.45}
+.fork button{font-size:11px;padding:3px 7px}.fork button.scout{border-color:var(--gold);color:var(--gold)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+.changes{margin:6px 0 0;padding-left:18px}.changes li{margin:2px 0}
+</style>
+
+<div class="top"><h1>Ambush Route</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">A corp column is driving through your district to hit the Safehouse. You see the whole column, its route, and which way it turns at each fork. You will not stop it head-on: hide your Cell beside the route (rooftops shoot far, alleys hit hard, buildings give cover), let it bleed as it rolls past, and between legs fade ahead to the next ambush. Each fork has a <b>kill zone</b> (long, good ambush ground) and an <b>open road</b> (short, almost no cover): feed the corp false intel to drag it through your kill zones. Win by breaking the column's morale or destroying it before it wrecks the Safehouse.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="District map"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Turn <b id="turn"></b></span><span>Safehouse <b id="tgt"></b></span><span>Column morale <b id="mor"></b></span><span>Energy <b id="en"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="route" id="route"></div>
+    <div class="hint" id="hint"></div>
+    <div class="ops" id="ops"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><button class="end" id="endBtn">ROLL (Space)</button><button id="undo">Undo (Z)</button></div>
+    <div><div class="note" style="margin-bottom:3px">The column, front first (hp · damage · morale value):</div><div class="col" id="col"></div></div>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Turn 1 (setup):</b> click an operative (in the list or on the map), then click any free ambush point. Play cards, switch forks. Press Space to ROLL.<br>
+    <b>Each leg</b> lasts <span id="legTx"></span>, front first, one node apart. Every tick: (1) the column moves (a mine goes off under the first unit onto it; a blockade halts the whole column); (2) every operative fires at a unit on a node its point covers (a kill if it can, else the frontmost it can hurt); (3) at the same moment every unit on the map fires back (a unit killed this tick still gets its shot) at the operative it can see that it hurts most (ties: alleys first; Drones and Snipers go for rooftops first).<br>
+    <b>Cover is a flat −1:</b> a building takes 1 off every hit (not from Breachers); a rooftop takes 1 off every hit from the street (not from Drones or Snipers). So Troopers (damage 1) cannot hurt anyone in cover. Armor also takes 1 off every hit.<br>
+    <b>Forks:</b> the route panel shows each fork, the branch the column will take, and what that branch is like. SCOUT (a card) or the Ghost (once per fight) switches a fork the column has not reached yet. The Arcade passes your STASH: a corp unit that walks over it while none of your operatives covers it takes it, and from then on you get 1 less energy every pause. Only the alley beside it reaches it, so guarding it means risking someone in an alley.<br>
+    <b>Between legs (HIT AND FADE):</b> every operative that was not hit in the last tick of the leg may move to any free point that still covers road ahead of the column. An operative hit in that last tick is PINNED and stays put for this pause (red ring). SMOKE breaks contact. You get a new hand and fresh energy.<br>
+    <b>Morale:</b> each kill lowers the column's morale by the unit's value. At 0 it turns back: you win. A unit that reaches the Safehouse hits it for its breach value and is gone. Safehouse at 0: you lose.<br>
+    <b>Forecast:</b> the box above shows exactly what the next leg will do (dashed outlines on the map = where each unit ends the leg, number = its hp after; ✕ = killed). "Hands off" plays the rest of the fight with no more moves or cards. Hover a point to see what it covers; hovering a legal target or a fork button previews it.<br>
+    Keys: 1-5 cards, Tab cycles operatives, G Ghost switches the next fork, Esc clears, Space ROLL / NEXT LEG, Z undo, R restart.</p></details>
+    <details open><summary>Ambush points, operatives, units</summary><div class="legend" id="legend"></div></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li>Forks are now a real choice. Each fork has a kill zone (Market, Arcade: long, packed with alleys and a building) and an open road (Overpass, Boulevard: short, one far rooftop). The corp picks per seed; the route panel and the map say which way it goes and what each branch is like. With no switching, the bot wins Hard 8 of 20 through both kill zones and 0 of 20 down both open roads.</li>
+      <li>SCOUT costs 1 (was 2) and you pick the fork it switches. The Ghost's switch is free once, but the Ghost loses its hidden first strike next leg. Fork A is reached in the first leg, so it is a setup decision.</li>
+      <li>The Arcade passes your STASH: dragging the column through it bleeds them more, but someone must hold the alley beside the stash when the column reaches it, or you lose 1 energy per pause for the rest of the fight. So the Arcade is not always right (the bot takes the Boulevard in about a third of Hard fights).</li>
+      <li>No ambush points at the district edge any more: the first-build column walked into a meat grinder one unit at a time and the fight was over before any fading.</li>
+      <li>Smaller numbers: units 4-16 hp (were 13-50), operatives 4-6 hp (were 7-14), damage 1-2. Cover and armor are a flat −1 (no more halving), so Troopers cannot touch anyone in cover.</li>
+      <li>MINE was dominant (10 damage plus morale for 1 energy). It now deals 3 (+1 with the Sapper) to the first unit onto it, no morale, 2 in the deck. Banning any one card now moves the bot's win rate by a few fights, not a cliff.</li>
+      <li>Fights are shorter: a shorter map (17-21 nodes, was 23-26), and the column is a convoy that drives 2 nodes a tick, so a leg is 2 ticks (4 nodes) and an ambush gets a burst, not a long firefight. About 6-7 turns (was about 11) and about half the ticks.</li>
+      <li>Units shoot the operative they hurt most (ties: alleys first), so cover is worth something and the forecast reads simply.</li>
+      <li>A Medium fight between Easy and Hard.</li>
+      <li>Campaign kit: the Hacker, DECOY and SLIP cards, long rifles for the rooftops, and an Informant.</li>
+      <li>A built-in bot (AMB_BOT.table in the console) for balance checks; it fades ahead, plays cards greedily, and decides SCOUT and the Ghost by playing the whole fight out each way.</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const NODES={a0:[40,90],a1:[100,90],
+  n0:[175,45],n1:[270,40], s0:[130,155],s1:[185,190],s2:[250,195],s3:[305,155],
+  j0:[350,90],j1:[410,80],j2:[465,110],j3:[490,165],
+  w0:[445,240],w1:[380,265],w2:[315,285],w3:[250,310], e0:[510,310],e1:[400,410],
+  k0:[215,370],k1:[150,410],k2:[165,470],k3:[245,505],k4:[325,495]};
+const T1=["a0","a1"],T2=["j0","j1","j2","j3"],T3=["k0","k1","k2","k3","k4"];
+const FORKS=[{name:"A",br:[["n0","n1"],["s0","s1","s2","s3"]],lab:["north: Overpass","south: Market"],desc:["2 nodes, open road: only one far rooftop reaches it","4 nodes, kill zone: alleys and a building"],kz:1},
+  {name:"B",br:[["w0","w1","w2","w3"],["e0","e1"]],lab:["upper: Arcade","lower: Boulevard"],desc:["4 nodes, kill zone, passes your STASH (guard it from the alley beside it)","2 nodes, open road: one far rooftop"],kz:0}];
+const STASH="w1";
+const TARGET=[440,480];
+const PTS=[
+  ["ROOF",225,85],
+  ["ALLEY",130,215],["ALLEY",218,150],["BLDG",300,205],["ALLEY",335,195],
+  ["ROOF",410,25],["BLDG",420,140],
+  ["ALLEY",415,290],["BLDG",300,350],["ALLEY",345,325],["ROOF",330,175],
+  ["ROOF",480,380],
+  ["BLDG",220,430],["ROOF",300,440],["ALLEY",290,545]].map(([t,x,y],i)=>({i,t,x,y}));
+const PT_T={ALLEY:{g:"A",tx:"Short reach. +1 damage to every shot from here; units with a clear shot hit you in full."},
+  BLDG:{g:"B",tx:"Medium reach. Cover: −1 to every hit you take (Breachers ignore it)."},
+  ROOF:{g:"R",tx:"Long reach. −1 to every hit from the street; Drones and Snipers hit rooftops in full, and first."}};
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"E",hp:6,dmg:1,tx:"Armor 1 (every hit −1). +1 more damage in an alley."},
+  GUNNER:{n:"Gunner",l:"G",hp:4,dmg:1,tx:"Two shots every tick."},
+  HACKER:{n:"Hacker",l:"H",hp:4,dmg:1,tx:"Every tick jams the hardest-hitting unit it covers: that unit does not fire."},
+  GHOST:{n:"Ghost",l:"S",hp:4,dmg:1,tx:"Hidden at the start of each leg: its first shot is ×3 and nobody sees it that tick. Switches one fork per fight (then it is not hidden next leg)."},
+  MEDIC:{n:"Medic",l:"M",hp:4,dmg:1,tx:"At each pause, if not pinned, heals every other operative MEDIC."},
+  SAPPER:{n:"Sapper",l:"X",hp:5,dmg:1,tx:"+2 damage to Heavies and Breachers. While up, your mines deal +SAPMINE."}};
+const UNITS={
+  TROOPER:{n:"Trooper",l:"T",hp:8,dmg:1,mor:1,br:1,tx:"Rifle. Cannot hurt anyone in cover."},
+  HEAVY:{n:"Heavy",l:"H",hp:16,dmg:2,armor:1,mor:3,br:2,tx:"Armor 1 (every hit −1)."},
+  DRONE:{n:"Drone",l:"D",hp:4,dmg:1,mor:1,br:1,air:true,tx:"Hits rooftops first, in full. An EMP destroys it."},
+  SNIPER:{n:"Sniper",l:"S",hp:8,dmg:2,mor:2,br:1,air:true,tx:"Hits rooftops first, in full."},
+  BREACHER:{n:"Breacher",l:"B",hp:12,dmg:2,mor:2,br:3,breach:true,tx:"Ignores building cover. Clears a blockade without halting."}};
+const CARDS={
+  MINE:{cost:1,t:"node",tx:"A road node ahead: the first unit onto it takes MINED damage."},
+  BLOCKADE:{cost:1,t:"node",tx:"A road node ahead: the column halts BLOCKT ticks when its front reaches it."},
+  SMOKE:{cost:1,t:"op",tx:"One of your operatives cannot be seen next leg."},
+  EMP:{cost:1,t:"unit",tx:"A unit on the map does not fire next leg. Destroys a Drone."},
+  SCOUT:{cost:1,t:"fork",tx:"False intel: pick a fork the column has not reached; it takes the other branch."},
+  DECOY:{cost:1,t:"pt",kit:"decoy",tx:"A dummy on a free ambush point (DECOYHP hp). Units that see it shoot it first. Stays until destroyed."},
+  SLIP:{cost:0,t:"pin",kit:"slip",tx:"A pinned operative slips away: it may fade this pause."}};
+/* Campaign kit: unlockable upgrades a run could earn (each backed by a lever in cfg.kit). */
+const KIT=[["hacker","Hacker joins the Cell","a sixth operative who jams the hardest-hitting unit it covers every tick."],
+  ["decoy","DECOY cards (2)","a new trap: a dummy on an ambush point that draws every shot that can reach it."],
+  ["slip","SLIP cards (2)","a second hit-and-fade move: a pinned operative fades anyway (0 energy)."],
+  ["spot","Long rifles","rooftops reach SPOT px further (more road covered from the roofs)."],
+  ["informant","Informant","intel: during setup, switch one fork for free."]];
+const BASE={energy:2,hand:3,leg:2,speed:2,target:5,morale:15,mineDmg:3,sapMine:1,blockTicks:1,hpPct:100,dmgPct:100,rRoof:100,rBldg:75,rAlley:62,medic:1,stashLoss:1,decoyHp:4,spot:30,
+  column:"TROOPER:5,HEAVY:2,DRONE:2,SNIPER:3",squad:"ENFORCER,GUNNER,GHOST,SAPPER,MEDIC",deck:{MINE:2,BLOCKADE:2,SMOKE:2,EMP:2,SCOUT:2},kitDeck:{DECOY:2,SLIP:2},
+  kit:{hacker:false,decoy:false,slip:false,spot:false,informant:false}};
+const FIGHTS={easy:{},medium:{column:"TROOPER:4,HEAVY:2,DRONE:2,SNIPER:2,BREACHER:1",morale:14},hard:{column:"TROOPER:4,HEAVY:2,DRONE:3,SNIPER:2,BREACHER:1",morale:15}};
+const LEVERS=[["energy","Energy per pause","n"],["hand","Hand size","n"],["leg","Ticks per leg","n"],["speed","Column nodes per tick","n"],["target","Safehouse integrity","n"],["morale","Column morale","n"],
+  ["mineDmg","Mine damage","n"],["sapMine","Sapper mine bonus","n"],["blockTicks","Blockade halt ticks","n"],["hpPct","Corp unit hp %","n"],["dmgPct","Corp unit damage %","n"],["medic","Medic heal per pause","n"],["stashLoss","Energy lost with the stash","n"],["decoyHp","Decoy hp (kit)","n"],["spot","Long rifles bonus px (kit)","n"],["rRoof","Rooftop reach (px)","n"],["rBldg","Building reach (px)","n"],["rAlley","Alley reach (px)","n"],
+  ["column","Column TYPE:count","t"],["squad","Squad (comma list)","t"]];
+let cfg=null,COVER=[];
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const udmg=k=>Math.max(1,Math.round(UNITS[k].dmg*cfg.dmgPct/100));
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+const tx=t=>t.replace("SAPMINE",cfg.sapMine).replace("BLOCKT",cfg.blockTicks).replace("MINED",cfg.mineDmg).replace("MEDIC",cfg.medic).replace("DECOYHP",cfg.decoyHp).replace("SPOT",cfg.spot);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function buildCover(){COVER=PTS.map(p=>{const r=p.t==="ROOF"?cfg.rRoof+(cfg.kit.spot?cfg.spot:0):p.t==="BLDG"?cfg.rBldg:cfg.rAlley;const set={};for(const [k,[x,y]] of Object.entries(NODES))if(Math.hypot(x-p.x,y-p.y)<=r)set[k]=true;return set})}
+/* ---------- engine ---------- */
+function newFight(seed){buildCover();
+  const s={rng:(seed*2654435761)|0,turn:1,units:[],ops:[],decoys:[],forks:[0,0],mines:{},blocks:{},smoke:{},en:cfg.energy,hand:[],draw:[],discard:[],uid:1,morale:cfg.morale,target:cfg.target,outcome:"",how:"",
+    rerouted:false,ghostTell:false,stash:true,informant:!!cfg.kit.informant};
+  const col=[];for(const part of cfg.column.split(",")){const [k,v]=part.split(":");const kk=(k||"").trim();for(let i=0;i<(+v||0);i++)if(UNITS[kk])col.push(kk)}
+  shuffle(s,col);col.forEach((k,i)=>{const hp=Math.max(1,Math.round(UNITS[k].hp*cfg.hpPct/100));s.units.push({id:i+1,k,hp,max:hp,pos:-1-i,stun:0,jam:false,alive:true,thru:false,diedAt:null})});
+  let sq=cfg.squad.split(",").map(x=>x.trim()).filter(x=>OPS[x]);if(cfg.kit.hacker&&!sq.includes("HACKER"))sq.push("HACKER");
+  sq.forEach((k,i)=>s.ops.push({id:i+1,k,hp:OPS[k].hp,pt:-1,pinned:false,hit:false,hidden:true,seen:true,down:false}));
+  s.forks=[Math.floor(rnd(s)*2),Math.floor(rnd(s)*2)];
+  const deck={...cfg.deck};for(const [k,v] of Object.entries(cfg.kitDeck))if(cfg.kit[CARDS[k].kit])deck[k]=v;
+  for(const k of Object.keys(CARDS))for(let i=0;i<(deck[k]||0);i++)s.draw.push({id:s.uid++,k});shuffle(s,s.draw);draw(s);return s}
+function draw(s){while(s.hand.length<cfg.hand){if(!s.draw.length){if(!s.discard.length)return;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}s.hand.push(s.draw.pop())}}
+function path(s){return[...T1,...FORKS[0].br[s.forks[0]],...T2,...FORKS[1].br[s.forks[1]],...T3]}
+function forkStart(s,f){return f===0?T1.length:T1.length+FORKS[0].br[s.forks[0]].length+T2.length}
+const live=s=>s.units.filter(u=>u.alive&&!u.thru);
+function head(s){let h=-1e9;for(const u of live(s))h=Math.max(h,u.pos);return h}
+function forkOpen(s,f){return head(s)<forkStart(s,f)}
+function nextFork(s){for(let f=0;f<FORKS.length;f++)if(forkOpen(s,f))return f;return -1}
+const guarded=s=>s.ops.some(o=>!o.down&&o.pt>=0&&COVER[o.pt][STASH]);
+const energyMax=s=>Math.max(0,cfg.energy-(s.stash?0:cfg.stashLoss));
+function ptOf(s,i){return s.ops.find(o=>!o.down&&o.pt===i)||s.decoys.find(d=>d.pt===i)}
+function coversAhead(s,pi){const P=path(s),h=head(s);for(let i=Math.max(0,h+1);i<P.length;i++)if(COVER[pi][P[i]])return true;return false}
+function canMove(s,o,pi){if(s.outcome||!o||o.down||pi<0||pi>=PTS.length||ptOf(s,pi))return false;if(s.turn===1)return true;return !o.pinned&&coversAhead(s,pi)}
+function move(s,oid,pi){const o=s.ops.find(x=>x.id===oid);if(!canMove(s,o,pi))return false;o.pt=pi;return true}
+/* fork switches: src "ghost" (once per fight, the Ghost is not hidden next leg) or "inform" (kit, setup only, free) */
+function canSwitch(s,f,src){if(s.outcome||f<0||f>=FORKS.length||!forkOpen(s,f))return false;
+  if(src==="ghost"){const g=s.ops.find(o=>o.k==="GHOST");return !!g&&!g.down&&!g.pinned&&!s.rerouted}
+  if(src==="inform")return s.informant&&s.turn===1;return false}
+function switchFork(s,f,src){if(!canSwitch(s,f,src))return false;s.forks[f]=1-s.forks[f];if(src==="ghost"){s.rerouted=true;s.ghostTell=true}else s.informant=false;return true}
+function canTarget(s,k,tg){const t=CARDS[k].t;if(t==="node"){const P=path(s),i=P.indexOf(tg.node);if(i<0||i<=head(s))return false;if(live(s).some(u=>u.pos===i))return false;return k==="MINE"?!s.mines[tg.node]:!s.blocks[tg.node]}
+  if(t==="op"){const o=s.ops.find(x=>x.id===tg.op);return !!o&&!o.down&&o.pt>=0&&!s.smoke[o.id]}
+  if(t==="pin"){const o=s.ops.find(x=>x.id===tg.op);return !!o&&!o.down&&o.pinned}
+  if(t==="unit"){const u=s.units.find(x=>x.id===tg.unit);return !!u&&u.alive&&!u.thru&&u.pos>=0&&u.stun===0}
+  if(t==="fork")return tg.fork!=null&&forkOpen(s,tg.fork);
+  if(t==="pt")return tg.pt!=null&&tg.pt>=0&&tg.pt<PTS.length&&!ptOf(s,tg.pt)&&coversAhead(s,tg.pt);
+  return true}
+function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];tg=tg||{};if(d.cost>s.en||!canTarget(s,c.k,tg))return false;
+  if(c.k==="MINE")s.mines[tg.node]=true;else if(c.k==="BLOCKADE")s.blocks[tg.node]=cfg.blockTicks;else if(c.k==="SMOKE")s.smoke[tg.op]=true;
+  else if(c.k==="EMP"){const u=s.units.find(x=>x.id===tg.unit);if(u.k==="DRONE")kill(s,u,null);else u.stun=cfg.leg}
+  else if(c.k==="SCOUT")s.forks[tg.fork]=1-s.forks[tg.fork];
+  else if(c.k==="DECOY")s.decoys.push({pt:tg.pt,hp:cfg.decoyHp});
+  else if(c.k==="SLIP")s.ops.find(x=>x.id===tg.op).pinned=false;
+  s.en-=d.cost;s.hand.splice(hi,1);s.discard.push(c);check(s);return true}
+const mineDmg=s=>cfg.mineDmg+(s.ops.some(o=>o.k==="SAPPER"&&!o.down)?cfg.sapMine:0);
+function kill(s,u,ev){u.alive=false;u.hp=0;const P=path(s);u.diedAt=u.pos>=0&&u.pos<P.length?P[u.pos]:null;s.morale-=UNITS[u.k].mor;if(ev)ev.push(["g",`${UNITS[u.k].n} #${u.id} destroyed (morale −${UNITS[u.k].mor}).`])}
+function opDmg(o,u){const b=OPS[o.k];let d=b.dmg;if(PTS[o.pt].t==="ALLEY")d+=1+(o.k==="ENFORCER"?1:0);if(o.k==="SAPPER"&&(u.k==="HEAVY"||u.k==="BREACHER"))d+=2;if(o.k==="GHOST"&&o.hidden)d*=3;return Math.max(0,d-(UNITS[u.k].armor||0))}
+function hitDmg(u,ptT,isEnf){let d=udmg(u.k);if((ptT==="BLDG"&&!UNITS[u.k].breach)||(ptT==="ROOF"&&!UNITS[u.k].air))d-=1;if(isEnf)d-=1;return Math.max(0,d)}
+function sees(s,u,o,P){if(o.down||o.pt<0||!o.seen||s.smoke[o.id])return false;return !!COVER[o.pt][P[u.pos]]}
+function rank(u,t){return UNITS[u.k].air?(t==="ROOF"?0:t==="ALLEY"?1:2):(t==="ALLEY"?0:t==="BLDG"?1:2)}
+function tick(s,ev){const P=path(s);const L=live(s);if(!L.length)return;for(const o of s.ops)o.hit=false;
+  // 1 move
+  for(let step=0;step<Math.max(1,cfg.speed);step++){const M=live(s);if(!M.length)break;const h=head(s),nx=P[h+1];
+    if(nx&&s.blocks[nx]){if(M.some(u=>u.k==="BREACHER")){delete s.blocks[nx];ev.push(["d",`A Breacher clears the blockade at ${nx}.`]);}else{if(--s.blocks[nx]<=0)delete s.blocks[nx];ev.push(["s",`Blockade at ${nx}: the column halts this tick.`]);break}}
+    for(const u of M.sort((a,b)=>b.pos-a.pos)){u.pos++;
+      if(u.pos>=P.length){u.thru=true;s.target-=UNITS[u.k].br;ev.push(["n",`${UNITS[u.k].n} #${u.id} reaches the Safehouse: −${UNITS[u.k].br}.`]);continue}
+      if(u.pos>=0&&P[u.pos]===STASH&&s.stash&&!guarded(s)){s.stash=false;ev.push(["n",`${UNITS[u.k].n} #${u.id} takes your STASH: −${cfg.stashLoss} energy every pause from now on.`])}
+      if(u.pos>=0&&s.mines[P[u.pos]]){delete s.mines[P[u.pos]];const md=mineDmg(s);u.hp-=md;ev.push(["s",`Mine at ${P[u.pos]}: ${UNITS[u.k].n} #${u.id} −${md}.`]);if(u.hp<=0)kill(s,u,ev)}}}
+  if(s.target<=0||s.morale<=0)return check(s);
+  // 2 both sides fire at once: operatives first in the log, but every unit on the map at the start of the tick shoots back, even if it dies this tick
+  const shooters=live(s).filter(u=>u.pos>=0).sort((a,b)=>b.pos-a.pos||a.id-b.id);
+  for(const o of s.ops){if(o.down||o.pt<0)continue;const shots=o.k==="GUNNER"?2:1;
+    for(let k=0;k<shots;k++){const cands=live(s).filter(u=>u.pos>=0&&COVER[o.pt][P[u.pos]]&&opDmg(o,u)>0);if(!cands.length)break;
+      const kl=cands.filter(u=>opDmg(o,u)>=u.hp);const pick=(kl.length?kl.sort((a,b)=>UNITS[b.k].mor-UNITS[a.k].mor||b.pos-a.pos||a.id-b.id):cands.sort((a,b)=>b.pos-a.pos||a.id-b.id))[0];
+      const d=opDmg(o,pick);pick.hp-=d;if(o.k==="GHOST"&&o.hidden){o.hidden=false;o.seen=false;ev.push(["g",`Ghost strikes from hiding: ${UNITS[pick.k].n} #${pick.id} −${d}.`])}
+      if(pick.hp<=0)kill(s,pick,ev);}
+    if(o.k==="HACKER"){const c=live(s).filter(u=>u.pos>=0&&COVER[o.pt][P[u.pos]]&&!u.jam&&u.stun===0).sort((a,b)=>udmg(b.k)-udmg(a.k)||b.pos-a.pos||a.id-b.id)[0];if(c)c.jam=true}}
+  // 3 units fire back (the shooters listed above): a decoy it can see first, else the operative it hurts most
+  for(const u of shooters){if(u.stun>0||u.jam)continue;
+    const dc=s.decoys.filter(d=>d.hp>0&&COVER[d.pt][P[u.pos]]).sort((a,b)=>a.pt-b.pt)[0];
+    if(dc){dc.hp-=Math.max(1,hitDmg(u,PTS[dc.pt].t,false));if(dc.hp<=0)ev.push(["d",`The decoy at point ${dc.pt} is shot to pieces.`]);s.decoys=s.decoys.filter(d=>d.hp>0);continue}
+    const vis=s.ops.filter(o=>sees(s,u,o,P)).map(o=>({o,d:hitDmg(u,PTS[o.pt].t,o.k==="ENFORCER")})).filter(x=>x.d>0)
+      .sort((a,b)=>b.d-a.d||rank(u,PTS[a.o.pt].t)-rank(u,PTS[b.o.pt].t)||a.o.hp-b.o.hp||a.o.id-b.o.id);if(!vis.length)continue;
+    const {o,d}=vis[0];o.hp-=d;o.hit=true;o.hurt=true;if(o.hp<=0){o.hp=0;o.down=true;ev.push(["n",`${OPS[o.k].n} is down.`])}}
+  for(const u of s.units){u.jam=false;if(u.stun>0)u.stun--}for(const o of s.ops)o.seen=true;
+  check(s)}
+function check(s){if(s.outcome)return;if(s.target<=0){s.outcome="lost";s.how="The Safehouse falls.";return}
+  if(s.morale<=0){s.outcome="won";s.how="The column breaks and turns back.";return}
+  if(!live(s).length){const t=s.units.filter(u=>u.thru).length;s.outcome="won";s.how=t?`${t} got through; the Safehouse holds.`:"The column is destroyed."}}
+function endTurn(s,snaps){const ev=[];if(s.outcome)return ev;
+  for(const o of s.ops){o.hit=false;o.hurt=false;o.hidden=!(o.k==="GHOST"&&s.ghostTell)}s.ghostTell=false;
+  for(let t=0;t<cfg.leg&&!s.outcome;t++){tick(s,ev);if(snaps)snaps.push(clone(s))}
+  s.smoke={};for(const o of s.ops)o.pinned=!o.down&&o.hit;
+  const md=s.ops.find(o=>o.k==="MEDIC"&&!o.down&&!o.pinned&&o.pt>=0);
+  if(md&&!s.outcome)for(const o of s.ops)if(o!==md&&!o.down&&o.hp<OPS[o.k].hp){o.hp=Math.min(OPS[o.k].hp,o.hp+cfg.medic)}
+  s.turn++;for(const c of s.hand)s.discard.push(c);s.hand=[];s.en=energyMax(s);s.informant=false;
+  if(!s.outcome)draw(s);
+  return ev}
+function handsOff(s){const f=clone(s);let n=0;while(!f.outcome&&n<60){endTurn(f);n++}return f}
+/* ---------- UI ---------- */
+let S=null,undo=[],selCard=-1,selOp=0,hover=null,hoverPt=-1,log=[],anim=null;
+function act(fn){undo.push(clone(S));if(!fn()){undo.pop();return false}render();return true}
+function start(){if(anim){clearTimeout(anim.t);anim=null}S=newFight(+$("seed").value||1);undo=[];selCard=-1;selOp=S.ops.length?S.ops[0].id:0;hover=null;hoverPt=-1;
+  log=[`Fight start. The column takes fork A ${FORKS[0].lab[S.forks[0]]} and fork B ${FORKS[1].lab[S.forks[1]]}.`];render()}
+function applyHover(t){if(!hover)return false;if(hover.kind==="move")return move(t,hover.op,hover.pt);if(hover.kind==="card")return play(t,hover.hi,hover.tg);if(hover.kind==="switch")return switchFork(t,hover.f,hover.src);return false}
+function view(){let st=S;if(hover){const t=clone(S);if(applyHover(t))st=t}const f=clone(st);const ev=endTurn(f);return{st,ev,f}}
+const nm=u=>`${UNITS[u.k].n} #${u.id}`;
+function summary(st,f,ev){const L=[];const lost=st.units.filter(u=>u.alive&&!f.units.find(x=>x.id===u.id).alive);
+  const dealt=st.units.reduce((a,u)=>a+(u.alive?u.hp:0),0)-f.units.reduce((a,u)=>a+(u.alive?Math.max(0,u.hp):0),0);
+  const thru=f.units.filter(u=>u.thru&&!st.units.find(x=>x.id===u.id).thru);
+  L.push(["s",`<b>${st.turn===1?"ROLL":"NEXT LEG"}${st!==S?" (with this plan)":""}:</b> column −${dealt} hp${lost.length?", kills: "+lost.map(nm).join(", "):""} · morale ${st.morale} → ${Math.max(0,f.morale)}${thru.length?` · <span class="n">through: ${thru.map(nm).join(", ")}, Safehouse ${st.target} → ${Math.max(0,f.target)}</span>`:""}`]);
+  const hurt=f.ops.filter(o=>{const a=st.ops.find(x=>x.id===o.id);return !a.down&&(o.hurt||o.down)});
+  if(hurt.length)L.push(["n",hurt.map(o=>{const a=st.ops.find(x=>x.id===o.id);return `${OPS[o.k].n} ${a.hp} → ${o.down?"DOWN":o.hp+(o.pinned?" PINNED":"")}`}).join(" · ")]);else L.push(["g","No operative is hit."]);
+  for(const [k,t] of ev)if(k==="s"||k==="d"||(k==="n"&&/STASH/.test(t)))L.push([k,t]);
+  if(f.outcome)L.push([f.outcome==="won"?"g":"n",(f.outcome==="won"?"WIN: ":"LOSS: ")+f.how]);
+  else{const h=handsOff(st);L.push(["d",`Hands off from here: ${h.outcome==="won"?"win":"loss"} on turn ${h.turn-1}, Safehouse ${Math.max(0,h.target)}/${cfg.target}, ${h.units.filter(u=>u.thru).length} through, ${h.ops.filter(o=>o.down).length} operatives down${st.stash&&!h.stash?", stash lost":""}.`])}
+  return L.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>")}
+const XY=k=>NODES[k];
+function render(snap){const v=snap?{st:snap,f:null,ev:[]}:view();const st=v.st,f=v.f;const P=path(st);let o="";
+  // city blocks
+  for(let x=0;x<560;x+=46)for(let y=0;y<560;y+=46)o+=`<rect x="${x+3}" y="${y+3}" width="40" height="40" rx="3" fill="#10161e"/>`;
+  // streets (all branches) then the column's route; kill-zone branches get a faint red wash
+  const A=FORKS[0].br,B=FORKS[1].br;const lastT1=T1[T1.length-1],lastT2=T2[T2.length-1];
+  const brSeg=[[[lastT1,...A[0],T2[0]],[lastT1,...A[1],T2[0]]],[[lastT2,...B[0],T3[0]],[lastT2,...B[1],T3[0]]]];
+  const segs=[[...T1],[...T2],[...T3],...brSeg[0],...brSeg[1]];
+  const pl=a=>a.map(k=>XY(k).join(",")).join(" ");
+  FORKS.forEach((fk,fi)=>{o+=`<polyline points="${pl(brSeg[fi][fk.kz])}" fill="none" stroke="#3a1a24" stroke-width="30" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round"/>`});
+  for(const sg of segs)o+=`<polyline points="${pl(sg)}" fill="none" stroke="#1d2631" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`;
+  o+=`<polyline points="${pl(T3.slice(-1))} ${TARGET[0]-34},${TARGET[1]}" stroke="#1d2631" stroke-width="16"/>`;
+  o+=`<polyline points="${pl(P)} ${TARGET[0]-34},${TARGET[1]}" fill="none" stroke="#c792ea" stroke-opacity=".6" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  // branch labels (both branches; the taken one bright)
+  const LP=[[[222,22],[180,245]],[[360,240],[462,342]]];
+  FORKS.forEach((fk,fi)=>{for(let b=0;b<2;b++){const on=st.forks[fi]===b;const [x,y]=LP[fi][b];const nf=forkOpen(st,fi);
+    o+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="10" font-weight="${on?600:400}" fill="${on?(nf?"#c792ea":"#8a6aa0"):"#76688a"}" pointer-events="none">${fk.name}: ${fk.lab[b].split(": ")[1]}${b===fk.kz?" (kill zone)":""}${on?" ◄":""}</text>`}});
+  // stash
+  {const [x,y]=XY(STASH);const gd=st.stash&&st.ops.some(q=>!q.down&&q.pt>=0&&COVER[q.pt][STASH]);o+=`<g pointer-events="none">${gd?`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#ffe066" stroke-width="2"/>`:""}<rect x="${x-9}" y="${y+10}" width="18" height="12" rx="2" fill="${st.stash?"#3b3412":"#2a1a1d"}" stroke="${st.stash?"#ffe066":"#ff5d6c"}"/><text x="${x}" y="${y+33}" text-anchor="middle" font-size="9" fill="${st.stash?"#ffe066":"#ff5d6c"}">${st.stash?"STASH":"STASH lost"}</text></g>`}
+  // hover / selected coverage
+  const showPt=hoverPt>=0?hoverPt:(()=>{const so=st.ops.find(x=>x.id===selOp);return so&&so.pt>=0&&selCard<0?so.pt:-1})();
+  if(showPt>=0){const p=PTS[showPt];for(const k of Object.keys(COVER[showPt])){const [x,y]=XY(k);o+=`<line x1="${p.x}" y1="${p.y}" x2="${x}" y2="${y}" stroke="#ffe066" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ffe066" stroke-opacity=".6"/>`}}
+  // nodes
+  const card=st.hand[selCard];const ct=card?CARDS[card.k].t:"";
+  for(const [k,[x,y]] of Object.entries(NODES)){const on=P.includes(k);const lit=!snap&&ct==="node"&&canTarget(S,card.k,{node:k});
+    o+=`<circle data-node="${k}" cx="${x}" cy="${y}" r="${lit?9:5}" fill="${on?"#3b2d4a":"#232c37"}" stroke="${lit?"#ffe066":"none"}" stroke-width="2" style="cursor:${lit?"pointer":"default"}"><title>${k}${on?" (on the route)":""}</title></circle>`;
+    if(st.mines[k])o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" fill="#ffe066" pointer-events="none">✱</text>`;
+    if(st.blocks[k])o+=`<rect x="${x-11}" y="${y-4}" width="22" height="8" fill="#ffb547" pointer-events="none"/>`}
+  // target and entry
+  o+=`<rect x="${TARGET[0]-34}" y="${TARGET[1]-26}" width="96" height="52" rx="5" fill="#123c39" stroke="#36d6c3" stroke-width="2"/><text x="${TARGET[0]+14}" y="${TARGET[1]-6}" text-anchor="middle" font-family="Oxanium" font-size="12" fill="#36d6c3">SAFEHOUSE</text><text x="${TARGET[0]+14}" y="${TARGET[1]+17}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="20" fill="${st.target<=cfg.target/3?"#ff5d6c":"#d9e2ec"}">${Math.max(0,st.target)}</text>`;
+  const wait=live(st).filter(u=>u.pos<0).length;o+=`<text x="6" y="72" font-size="10" fill="#7d8b9c">EDGE</text>${wait?`<text x="8" y="116" font-family="Oxanium" font-size="13" fill="#ff8f9a">+${wait}</text>`:""}`;
+  // ambush points
+  const so=st.ops.find(x=>x.id===selOp);
+  for(const p of PTS){const lit=!snap&&((selCard<0&&so&&canMove(S,S.ops.find(x=>x.id===selOp),p.i))||(ct==="pt"&&canTarget(S,card.k,{pt:p.i})));const sc=lit?"#ffe066":"#3e4c5e";const sw=lit?2.2:1.2;
+    if(p.t==="ROOF")o+=`<rect data-pt="${p.i}" x="${p.x-15}" y="${p.y-15}" width="30" height="30" fill="#151d27" stroke="${sc}" stroke-width="${sw}" stroke-dasharray="4 2"/>`;
+    else if(p.t==="BLDG")o+=`<rect data-pt="${p.i}" x="${p.x-17}" y="${p.y-13}" width="34" height="26" rx="2" fill="#1c2633" stroke="${sc}" stroke-width="${sw}"/>`;
+    else o+=`<polygon data-pt="${p.i}" points="${p.x},${p.y-15} ${p.x+15},${p.y} ${p.x},${p.y+15} ${p.x-15},${p.y}" fill="#151d27" stroke="${sc}" stroke-width="${sw}"/>`;
+    o+=`<text x="${p.x+(p.t==="ALLEY"?0:-11)}" y="${p.y+(p.t==="ALLEY"?4:-5)}" ${p.t==="ALLEY"?'text-anchor="middle"':""} font-size="8" fill="#6a7a8c" pointer-events="none">${PT_T[p.t].g}</text>`}
+  // decoys
+  for(const d of st.decoys){const p=PTS[d.pt];const fd=f?f.decoys.find(x=>x.pt===d.pt):null;
+    o+=`<circle cx="${p.x}" cy="${p.y}" r="11" fill="#20262e" stroke="#9aa7b5" stroke-dasharray="2 2" pointer-events="none"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="Oxanium" font-size="12" fill="#9aa7b5" pointer-events="none">?</text><text x="${p.x+14}" y="${p.y+16}" font-size="10" fill="${f&&(!fd||fd.hp<d.hp)?"#ff8f9a":"#d9e2ec"}" pointer-events="none">${d.hp}${f&&(!fd||fd.hp<d.hp)?"→"+(fd?fd.hp:"✕"):""}</text>`}
+  // operatives
+  for(const op of st.ops){if(op.down||op.pt<0)continue;const p=PTS[op.pt];const fo=f?f.ops.find(x=>x.id===op.id):null;const sel=op.id===selOp;
+    const lit=!snap&&(ct==="op"||ct==="pin")&&canTarget(S,card.k,{op:op.id});
+    o+=`<circle data-op="${op.id}" cx="${p.x}" cy="${p.y}" r="12" fill="#123c39" stroke="${lit?"#ffe066":op.pinned?"#ff5d6c":sel?"#ffe066":"#36d6c3"}" stroke-width="${lit||sel||op.pinned?2.5:1.5}" ${st.smoke[op.id]?'stroke-dasharray="3 2"':""} style="cursor:pointer"/>`;
+    o+=`<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#36d6c3" pointer-events="none">${OPS[op.k].l}</text>`;
+    const hc=fo&&(fo.hurt||fo.down)?"#ff8f9a":"#d9e2ec";o+=`<text x="${p.x+15}" y="${p.y+16}" font-size="10" font-weight="600" fill="${hc}" pointer-events="none">${op.hp}${fo&&(fo.hurt||fo.down)?"→"+(fo.down?"✕":fo.hp):""}</text>`;
+    if(st.smoke[op.id])o+=`<circle cx="${p.x}" cy="${p.y}" r="19" fill="#7d8b9c" fill-opacity=".18" pointer-events="none"/>`}
+  // units
+  for(const u of st.units){if(!u.alive||u.thru||u.pos<0)continue;const [x,y]=XY(P[u.pos]);const lit=!snap&&ct==="unit"&&canTarget(S,card.k,{unit:u.id});
+    o+=`<rect data-unit="${u.id}" x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="#3a1720" stroke="${lit?"#ffe066":u.stun?"#7d8b9c":"#ff5d6c"}" stroke-width="${lit?3:1.5}" style="cursor:${lit?"pointer":"default"}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#ff8f9a" pointer-events="none">${UNITS[u.k].l}</text><text x="${x}" y="${y-14}" text-anchor="middle" font-size="10" font-weight="600" fill="#d9e2ec" pointer-events="none">${u.hp}${u.stun?" emp":""}</text>`}
+  // forecast ghosts
+  if(f&&!st.outcome){const FP=path(f);for(const u of f.units){const a=st.units.find(x=>x.id===u.id);if(!a.alive||a.thru)continue;
+    if(!u.alive){if(u.diedAt){const [x,y]=XY(u.diedAt);o+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#7ee787" pointer-events="none" opacity=".85">✕</text>`}continue}
+    if(u.thru||u.pos<0||u.pos===a.pos)continue;const [x,y]=XY(FP[u.pos]);
+    o+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="none" stroke="#ff8f9a" stroke-dasharray="3 2" pointer-events="none"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" fill="#ff8f9a" pointer-events="none">${u.hp}</text>`}}
+  $("map").innerHTML=o;
+  $("turn").textContent=st.turn;$("tgt").textContent=Math.max(0,st.target)+"/"+cfg.target;$("mor").textContent=Math.max(0,st.morale);$("en").textContent=st.en+"/"+energyMax(st)+(st.stash?"":" (stash lost)");
+  $("fc").innerHTML=snap?`<span class="s">Rolling… tick ${anim?anim.i:""}/${cfg.leg}</span>`:S.outcome?"":summary(st,f,v.ev);
+  $("banner").innerHTML=S.outcome&&!snap?`<div class="banner ${S.outcome}">${S.outcome==="won"?"Ambush holds":"The column gets through"}: ${S.how} Turn ${S.turn-1}, Safehouse ${Math.max(0,S.target)}/${cfg.target}, ${S.ops.filter(o=>o.down).length} operatives down${S.stash?"":", stash lost"}. R restarts.</div>`:"";
+  renderRoute(st);
+  const ob=$("ops");ob.innerHTML="";for(const op of S.ops){const b=el("button","op"+(op.id===selOp?" sel":"")+(op.pinned?" pin":"")+(op.down?" down":""));
+    b.innerHTML=`<span class="nm">${OPS[op.k].l} ${OPS[op.k].n}</span><span class="tx">${op.down?"DOWN":`hp ${op.hp}/${OPS[op.k].hp} · ${op.pt<0?"reserve":PTS[op.pt].t.toLowerCase()}${op.pinned?" · PINNED":""}${op.k==="GHOST"&&S.ghostTell?" · not hidden next leg":""}`}</span>`;b.title=tx(OPS[op.k].tx);b.disabled=op.down;
+    b.onclick=()=>{if(ct==="op"||ct==="pin"){const it=intent({op:op.id});if(it){doIntent(it)}return}selOp=op.id;selCard=-1;hover=null;render()};ob.append(b)}
+  const h=$("hand");h.innerHTML="";S.hand.forEach((cd,i)=>{const d=CARDS[cd.k];const b=el("button","card"+(i===selCard?" sel":"")+(d.kit?" kit":""));b.innerHTML=`<span class="nm">${i+1}. ${cd.k}</span><span class="cs">${d.cost}⚡</span><span class="tx">${tx(d.tx)}</span>`;if(d.cost>S.en)b.style.opacity=.5;b.onclick=()=>cardClick(i);h.append(b)});
+  const sc=S.hand[selCard];const sop=S.ops.find(x=>x.id===selOp);
+  $("hint").textContent=S.outcome?"":sc?{node:`Click a road node ahead for ${sc.k}.`,op:"Click one of your operatives for SMOKE.",pin:"Click a pinned operative to SLIP it free.",unit:"Click a corp unit for EMP.",fork:"Click SCOUT on a fork in the route panel.",pt:"Click a free gold point for the DECOY."}[CARDS[sc.k].t]:
+    sop&&!sop.down?(sop.pinned?`${OPS[sop.k].n} is pinned this pause. Pick another operative or a card.`:`${OPS[sop.k].n}: click a gold point to ${S.turn===1?"place":"fade"} there.`):"Pick an operative or a card.";
+  $("endBtn").textContent=S.turn===1?"ROLL (Space)":"NEXT LEG (Space)";$("endBtn").disabled=!!S.outcome||!!anim;$("undo").disabled=!undo.length||!!anim;
+  const cb=$("col");cb.innerHTML="";for(const u of [...st.units].sort((a,b)=>b.pos-a.pos||a.id-b.id)){const d=UNITS[u.k];const sp=el("span",!u.alive?"dead":u.thru?"thru":"",`${d.l} ${d.n} ${u.alive?u.hp:0}·${udmg(u.k)}·${d.mor}`);sp.title=d.tx+` Breach ${d.br}.`;cb.append(sp)}
+  $("log").textContent=log.join("\n");$("legTx").textContent=`${cfg.leg} ticks, ${cfg.speed} node${cfg.speed===1?"":"s"} per tick (it is a convoy: it drives)`}
+function renderRoute(st){const b=$("route");b.innerHTML="";const sc=S.hand[selCard];const scouting=sc&&CARDS[sc.k].t==="fork";
+  FORKS.forEach((fk,fi)=>{const r=el("div","fork"+(forkOpen(S,fi)?"":" past"));const br=st.forks[fi];const lab=el("span","lab");
+    lab.innerHTML=`<b>Fork ${fk.name} → ${fk.lab[br]}</b> <span class="d">${fk.desc[br]}. Other way: ${fk.lab[1-br]}, ${fk.desc[1-br].split(",")[0]}.</span>`;r.append(lab);
+    const mkB=(txt,cls,intentObj)=>{const x=el("button",cls,txt);x.disabled=!!anim||!intentObj;if(intentObj){x.onclick=()=>doIntent(intentObj);x.onmouseenter=()=>{if(!anim){hover=intentObj;render()}};x.onmouseleave=()=>{if(hover===intentObj||JSON.stringify(hover)===JSON.stringify(intentObj)){hover=null;render()}}}return x};
+    if(forkOpen(S,fi)){
+      if(scouting)r.append(mkB("SCOUT here","scout",canTarget(S,sc.k,{fork:fi})?{kind:"card",hi:selCard,tg:{fork:fi}}:null));
+      if(S.ops.some(o=>o.k==="GHOST"))r.append(mkB(S.rerouted?"Ghost: used":"Ghost switch (free)","",canSwitch(S,fi,"ghost")?{kind:"switch",f:fi,src:"ghost"}:null));
+      if(S.informant)r.append(mkB("Informant switch","",canSwitch(S,fi,"inform")?{kind:"switch",f:fi,src:"inform"}:null))}
+    b.append(r)})}
+function doIntent(it){if(anim||S.outcome)return;const hi=selCard;selCard=-1;hover=null;act(()=>{let ok;
+  if(it.kind==="move"){ok=move(S,it.op,it.pt);if(ok)log.unshift(`T${S.turn}: ${OPS[S.ops.find(o=>o.id===it.op).k].n} → ${PTS[it.pt].t.toLowerCase()} ${it.pt}`)}
+  else if(it.kind==="switch"){ok=switchFork(S,it.f,it.src);if(ok)log.unshift(`T${S.turn}: ${it.src==="ghost"?"Ghost":"Informant"} switches fork ${FORKS[it.f].name}: ${FORKS[it.f].lab[S.forks[it.f]]}.`)}
+  else{const k=S.hand[it.hi].k;ok=play(S,it.hi,it.tg);if(ok)log.unshift(`T${S.turn}: ${k}${it.tg.fork!=null?` switches fork ${FORKS[it.tg.fork].name}: ${FORKS[it.tg.fork].lab[S.forks[it.tg.fork]]}`:""}`)}return ok})}
+function cardClick(i){const cd=S.hand[i];if(!cd||S.outcome||anim)return;selCard=selCard===i?-1:i;hover=null;render()}
+function targetOf(e){const n=e.target.closest("[data-node],[data-pt],[data-op],[data-unit]");if(!n)return null;const d=n.dataset;
+  if(d.node)return{node:d.node};if(d.unit)return{unit:+d.unit};if(d.op)return{op:+d.op,pt:S.ops.find(o=>o.id===+d.op).pt};return{pt:+d.pt}}
+function intent(tg){if(!tg)return null;const c=S.hand[selCard];
+  if(c){const t=CARDS[c.k].t;const x=t==="node"?{node:tg.node}:(t==="op"||t==="pin")?{op:tg.op}:t==="unit"?{unit:tg.unit}:t==="pt"&&tg.op==null?{pt:tg.pt}:null;return x&&canTarget(S,c.k,x)?{kind:"card",hi:selCard,tg:x}:null}
+  if(tg.pt!=null&&tg.op==null&&canMove(S,S.ops.find(o=>o.id===selOp),tg.pt))return{kind:"move",op:selOp,pt:tg.pt};return null}
+$("map").addEventListener("click",e=>{if(anim||S.outcome)return;const tg=targetOf(e);if(!tg)return;
+  if(selCard<0&&tg.op!=null){selOp=tg.op;hover=null;render();return}const it=intent(tg);if(!it)return;doIntent(it)});
+$("map").addEventListener("mousemove",e=>{if(anim)return;const tg=targetOf(e);const hp=tg&&tg.pt!=null&&tg.pt>=0?tg.pt:-1;const it=intent(tg);if(JSON.stringify(it)!==JSON.stringify(hover)||hp!==hoverPt){hover=it;hoverPt=hp;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover||hoverPt>=0){hover=null;hoverPt=-1;render()}});
+$("endBtn").onclick=()=>{if(S.outcome||anim)return;selCard=-1;hover=null;const snaps=[];const t0=S.turn;const ev=endTurn(S,snaps);undo=[];
+  log.unshift(...ev.map(([,t])=>`T${t0}: ${t}`).reverse(),`T${t0}: leg rolled.`);
+  anim={i:0,t:0};const stepA=()=>{if(anim.i<snaps.length){anim.i++;render(snaps[anim.i-1]);anim.t=setTimeout(stepA,320)}else{anim=null;render()}};stepA()};
+$("undo").onclick=()=>{if(undo.length&&!anim){S=undo.pop();selCard=-1;hover=null;render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{const kit=cfg.kit;cfg=mk($("fight").value,kit);legend();buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}
+  for(const k of Object.keys(CARDS)){const lb=el("label","");lb.append(document.createTextNode("Deck "+k+(CARDS[k].kit?" (kit)":"")));const i=el("input");i.type="number";i.min=0;i.max=9;i.value=(CARDS[k].kit?cfg.kitDeck[k]:cfg.deck[k])||0;i.id="dk_"+k;lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.leg=Math.max(1,cfg.leg);for(const k of Object.keys(CARDS))(CARDS[k].kit?cfg.kitDeck:cfg.deck)[k]=Math.max(0,+$("dk_"+k).value||0);legend();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{cfg.kit[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${tx(t)}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const [k,t] of Object.entries(PT_T)){b.append(el("b","",t.g+" "+(k==="BLDG"?"Building":k==="ROOF"?"Rooftop":"Alley")));b.append(el("span","",t.tx))}
+  for(const [k,t] of Object.entries(OPS)){if(k==="HACKER"&&!cfg.kit.hacker&&!cfg.squad.includes("HACKER"))continue;b.append(el("b","",t.l+" "+t.n));b.append(el("span","",`hp ${t.hp}, damage ${t.dmg}. ${tx(t.tx)}`))}
+  for(const t of Object.values(UNITS)){const x=el("b","",t.l+" "+t.n);x.style.color="#ff8f9a";b.append(x);b.append(el("span","",`hp ${t.hp}, damage ${t.dmg}, morale ${t.mor}, breach ${t.br}. ${t.tx}`))}
+  const x=el("b","","STASH");x.style.color="#ffe066";b.append(x);b.append(el("span","",`On the Arcade. A unit that walks over it while none of your operatives covers it (only the alley beside it does) takes it: −${cfg.stashLoss} energy every pause from then on. A gold ring on the map means it is guarded.`))}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();else if(k==="g"){const f=nextFork(S);if(canSwitch(S,f,"ghost"))doIntent({kind:"switch",f,src:"ghost"})}
+  else if(k==="tab"){e.preventDefault();const al=S.ops.filter(o=>!o.down);if(al.length){const i=al.findIndex(o=>o.id===selOp);selOp=al[(i+1)%al.length].id;selCard=-1;hover=null;render()}}
+  else if(k==="escape"){selCard=-1;hover=null;render()}else if(/^[1-5]$/.test(k)){const i=+k-1;if(i<S.hand.length)cardClick(i)}});
+cfg=mk("easy");legend();buildKit();buildLevers();start();
+window.AMB={get S(){return S},newFight,endTurn,play,move,opDmg,hitDmg,switchFork,canSwitch,canMove,canTarget,forkOpen,handsOff,path,head,live,clone,cfg:()=>cfg,setCfg:c=>{cfg=c;buildCover()},mk,CARDS,PTS,NODES,FORKS,OPS,STASH,COVER:()=>COVER};
+/* Bot for balance checks (console: AMB_BOT.table("hard",20,"MINE",{kit:{decoy:true}}), or async AMB_BOT.jobs([{f:"easy",ban:"MINE",tag:"x"}],[1,2,...]) then read AMB_BOT.RES / AMB_BOT.DONE).
+   Moves: every unpinned operative fades to the free point with the best (damage it can deal next leg − danger it takes)
+   score, with a small preference for its favorite ground and a bonus for guarding the STASH when the column nears it.
+   Cards: greedy, one at a time, each scored by playing the rest of the fight out with that fade policy and no more cards.
+   Fork switches (SCOUT, Ghost, Informant): at each pause where one is legal, every option (and "no switch") is scored by
+   playing the WHOLE rest of the fight with the card bot above, and the best is taken. ban: a card (deck 0), an operative
+   (removed from the squad), GHOSTSW, or FORKS (no SCOUT and no Ghost switch). */
+window.AMB_BOT=(()=>{const T=AMB;let api;
+const PREF={ENFORCER:"ALLEY",SAPPER:"BLDG",MEDIC:"BLDG",GUNNER:"ROOF",GHOST:"ROOF",HACKER:"BLDG"};
+function ptValue(s,o,pi,P,C){const keep=o.pt;o.pt=pi;const ty=T.PTS[pi].t;let off=0,dan=0;const sp=Math.max(1,T.cfg().speed);
+  for(const u of T.live(s))for(let t=1;t<=T.cfg().leg;t++){const p=u.pos+t*sp;if(p>=0&&p<P.length&&C[pi][P[p]]){off+=Math.min(u.hp,T.opDmg(o,u))*(o.k==="GUNNER"?2:1);if(u.stun===0)dan+=T.hitDmg(u,ty,o.k==="ENFORCER")}}
+  o.pt=keep;let g=0;if(s.stash&&C[pi][T.STASH]){const si=P.indexOf(T.STASH),h=T.head(s);if(si>h&&si<=h+T.cfg().leg*sp+1)g=api.GUARD}
+  if(off<=0&&!g)return 0;return off+g+(ty===PREF[o.k]?1:0)-dan*api.DANGER*6/Math.max(1,o.hp)}
+function fade(s){const P=T.path(s),C=T.COVER();for(const o of s.ops){if(o.down||(o.pinned&&s.turn>1))continue;let best=o.pt,bv=o.pt>=0?ptValue(s,o,o.pt,P,C):-1e9;
+  for(let pi=0;pi<T.PTS.length;pi++){if(!T.canMove(s,o,pi))continue;const v=ptValue(s,o,pi,P,C);if(v>bv+0.01){bv=v;best=pi}}if(best!==o.pt&&best>=0)T.move(s,o.id,best)}}
+function value(f){const up=f.ops.filter(o=>!o.down).length;return(f.outcome==="won"?1000:0)+f.target*40-Math.max(0,f.morale)*12+up*6+(f.stash?8:0)-f.turn}
+function score(s){const f=T.clone(s);let n=0;while(!f.outcome&&n<40){fade(f);f.hand=[];T.endTurn(f);n++}return value(f)}
+function cardOpts(s){const out=[];const seen=new Set();s.hand.forEach((c,i)=>{if(seen.has(c.k)||c.k==="SCOUT")return;seen.add(c.k);const d=T.CARDS[c.k];if(d.cost>s.en)return;
+  const tgs=[];if(d.t==="node")for(const k of T.path(s))tgs.push({node:k});else if(d.t==="op"||d.t==="pin")for(const o of s.ops)tgs.push({op:o.id});
+  else if(d.t==="unit")for(const u of s.units)tgs.push({unit:u.id});else if(d.t==="pt")for(let p=0;p<T.PTS.length;p++)tgs.push({pt:p});else tgs.push({});
+  for(const tg of tgs)if(T.canTarget(s,c.k,tg))out.push({card:c.k,i,tg})});return out}
+function swOpts(s,ban){const out=[];if(ban==="FORKS")return out;const i=s.hand.findIndex(c=>c.k==="SCOUT");
+  for(let f=0;f<2;f++){if(i>=0&&T.CARDS.SCOUT.cost<=s.en&&T.canTarget(s,"SCOUT",{fork:f}))out.push({card:"SCOUT",i,tg:{fork:f}});
+    if(ban!=="GHOSTSW"&&T.canSwitch(s,f,"ghost"))out.push({sw:f,src:"ghost"});if(T.canSwitch(s,f,"inform"))out.push({sw:f,src:"inform"})}return out}
+function apply(s,a){return a.sw!=null?T.switchFork(s,a.sw,a.src):T.play(s,a.i,a.tg)}
+const keyOf=a=>a.sw!=null?(a.src==="ghost"?"GHOSTSW":"INFORM"):a.card;
+function cards(s,plays){let guard=0;while(guard++<6){let bs=score(s)+0.5,best=null;for(const a of cardOpts(s)){const t=T.clone(s);if(!apply(t,a))continue;fade(t);const v=score(t);if(v>bs){bs=v;best=a}}
+  if(!best)break;apply(s,best);fade(s);if(plays)plays[keyOf(best)]=(plays[keyOf(best)]||0)+1}}
+function finish(s){const f=T.clone(s);while(!f.outcome&&f.turn<40){fade(f);cards(f,null);T.endTurn(f)}return value(f)}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const c=T.mk(fight,over&&over.kit);const o={...(over||{})};delete o.kit;Object.assign(c,o);
+  if(ban&&c.deck[ban]!=null)c.deck[ban]=0;if(ban&&c.kitDeck[ban]!=null)c.kitDeck[ban]=0;if(ban==="FORKS")c.deck.SCOUT=0;if(ban&&T.OPS[ban])c.squad=c.squad.split(",").filter(x=>x.trim()!==ban).join(",");
+  T.setCfg(c);const s=T.newFight(seed);const plays={};
+  while(!s.outcome&&s.turn<40){fade(s);
+    for(let k=0;k<2;k++){const sw=swOpts(s,ban);if(!sw.length)break;let bs=finish(s)+0.5,best=null;for(const a of sw){const t=T.clone(s);if(!apply(t,a))continue;fade(t);const v=finish(t);if(v>bs){bs=v;best=a}}
+      if(!best)break;apply(s,best);fade(s);plays[keyOf(best)]=(plays[keyOf(best)]||0)+1}
+    cards(s,plays);T.endTurn(s)}
+  T.setCfg(keep);return{won:s.outcome==="won",turns:s.turn-1,target:s.target,down:s.ops.filter(o=>o.down).length,stash:s.stash,forks:s.forks.join(""),plays}}
+function agg(rs){let w=0,t=0,dn=0,st=0;const pl={},fk={};for(const r of rs){if(r.won)w++;t+=r.turns;dn+=r.down;st+=r.stash?0:1;fk[r.forks]=(fk[r.forks]||0)+1;for(const k in r.plays)pl[k]=(pl[k]||0)+r.plays[k]}
+  const n=rs.length;return `${w}/${n} turns ${(t/n).toFixed(1)} opsDown ${(dn/n).toFixed(1)} stashLost ${st} routes ${JSON.stringify(fk)} plays ${JSON.stringify(pl)}`}
+function table(f,n,ban,over){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,ban,over));return `${f} ban ${ban||"-"}${over&&over.kit?" kit "+Object.keys(over.kit).join("+"):""}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const step=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.ban,j.over));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}: ${agg(a)}`);setTimeout(step,0)};setTimeout(step,0)}
+api={jobs,runOne,table,fade,score,finish,DANGER:0.35,GUARD:3,RES:[],DONE:true};return api})();
+</script>

@@ -1,0 +1,696 @@
+<title>Rebel Cell Autobattle Rounds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the tower-defense track on the left (corp entry to the Safehouse, numbered ground, ambush spots), crew / draft / pairing on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--wall:#ff9f43;--trait:#9ecbff;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.howto{margin:0 0 8px;padding-left:20px;font-size:12px;line-height:1.5;max-width:150ch}.howto b{color:var(--gold);font-family:var(--display)}
+.wrap{display:grid;grid-template-columns:minmax(0,760px) minmax(320px,1fr);gap:16px;align-items:start;max-width:1400px}
+@media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:8px;min-width:0}
+#map{width:100%;max-width:760px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;align-items:baseline}.stats b{font-family:var(--display);font-size:20px}#doc{font-size:15px;color:var(--corp);cursor:help}
+.steps{display:flex;gap:6px;font-family:var(--display);font-size:12px;flex-wrap:wrap}.steps span{border:1px solid var(--line);border-radius:3px;padding:2px 7px;color:var(--dim)}.steps span.on{color:var(--gold);border-color:var(--gold)}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}
+.fc .big{font-family:var(--display);font-size:15px}.fc ul{margin:3px 0 0;padding-left:16px}.fc li{margin:1px 0}.fc li.g{color:var(--good)}.fc li.n{color:var(--bad)}.fc li.s{color:var(--gold)}.fc li.d{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab{font-family:var(--display);font-size:12px;color:var(--dim);min-width:58px}.lab2{font-family:var(--display);font-size:12px;color:var(--gold);width:100%}
+.card{width:150px;min-height:62px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:4px 6px}.card .nm{font-family:var(--display);font-size:13px;color:var(--us)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.card .cost{color:var(--gold)}.card.merge{border-color:var(--gold)}.card.empty{opacity:.35}.card.pairs{box-shadow:inset 0 0 0 1px #6b5a1a}.card.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.gold{color:var(--gold)!important}.star{color:var(--gold)}
+.tag{display:inline-block;font-size:9px;font-weight:600;border-radius:2px;padding:0 4px;margin-right:2px;letter-spacing:.03em;color:#05080c}
+.t_AUTO{background:#7ee787}.t_HEAVY{background:#ff9f43}.t_EXPLOSIVE{background:#ff5d6c}.t_TECH{background:#8fd3ff}.t_BUILD{background:#d9b38c}.t_SILENT{background:#b0a6ff}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;width:100%}
+.opc{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:var(--panel);cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35;min-width:0}
+.opc:hover{border-color:var(--us)}.opc.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.opc.bench{border-style:dashed}
+.opc .nm{font-family:var(--display);font-size:14px;color:var(--us);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.opc .cls{font-size:11px;color:var(--dim)}.opc .lvl{font-size:11px;color:var(--good)}.opc .vet{font-size:10px;color:#05080c;background:var(--gold);border-radius:2px;padding:0 4px}
+.opc .key{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:2px;padding:0 3px}
+.opc .num{color:var(--fg);font-size:10.5px}.opc .d{color:var(--dim);font-size:10.5px}
+.chips{display:flex;flex-wrap:wrap;gap:3px}.chip{border:1px solid #5a2a34;border-radius:3px;padding:1px 5px;font-size:10.5px}
+.chip.tr{border-color:#3d5a80;color:var(--trait)}.chip.tl{border-color:#2f5d3a;color:var(--good)}.chip.sy{border-color:var(--gold);color:#05080c;background:var(--gold);font-weight:600}
+.wchip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:3px;padding:1px 5px;background:#0f1620;font-size:11px}.wchip.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.wchip.empty{border-style:dashed;color:var(--dim)}
+.wchip .x{color:var(--dim);padding:0 2px}.wchip .x:hover{color:var(--bad)}
+.offer{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:4px}.offer b{color:var(--gold);font-family:var(--display);font-size:12px}
+.offer button{text-align:left;font-size:11px;padding:3px 6px;border-color:#6b5a1a}.offer button span{display:block;color:var(--dim);font-size:10px}
+.tool{text-align:left}.tool.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:13px;line-height:1.4;color:var(--gold);height:38px;overflow:hidden}
+#fc{height:280px;overflow:auto;resize:vertical}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:80ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}.banner.damaged{background:#3a3017;color:var(--warn)}.banner button{margin-left:8px}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:140px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:60px}.grid2 input[type=text]{width:100%}
+.grid2 label.wide{grid-column:1/-1}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{font-family:var(--display);color:var(--fg)}
+.waves{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+.wv{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.wv .wl{font-family:var(--display);min-width:110px}.wv.past{opacity:.45}.wv.cur .wl{color:var(--gold)}
+.chip.cut{opacity:.35;text-decoration:line-through}.chip.hid{border-style:dashed;color:var(--dim)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}.kit input[type=number]{width:44px;padding:2px 4px}
+.dn{margin:6px 0 0;padding-left:18px}.dn li{margin:3px 0}
+table.hist{border-collapse:collapse;font-size:11px;width:100%}table.hist td,table.hist th{border-bottom:1px solid var(--line);padding:2px 5px;text-align:left;vertical-align:top}table.hist th{color:var(--dim);font-weight:400}
+#syn tr.live td:first-child b{color:var(--gold)}#syn td{color:var(--dim)}#syn td b{color:var(--fg);font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Autobattle Rounds</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+  <label>Corp <select id="doctrine"><option value="">doctrine by seed</option><option value="STANDARD">Standard</option><option value="ARMORED">Armored</option><option value="SWARM">Swarm</option><option value="BLITZ">Blitz</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<ol class="howto">
+  <li>A corp column pushes down <b>one track</b> to your Safehouse over <span id="rTx"></span> <b>rounds</b>. Pick a <b>crew</b> of <span id="cTx"></span> from <span id="rcTx"></span> recruits: each operator has <b>1-2 traits</b> rolled at recruit that never change in a raid. Round <span id="auTx"></span> opens an <b>auction</b>: a veteran and a rare weapon.</li>
+  <li><b>Draft weapons</b> from the shop (3 copies merge into a <b>★ weapon</b>), then <b>pair</b>: click a weapon, then an operator (or drag it). Unpaired weapons wait in the armory; re-pairing is free every round.</li>
+  <li>An operator trait × a weapon tag is a named <b>synergy</b> (gold): they <b>multiply</b>, so the right pairing breaks the game. Then click an operator and an <b>ambush spot</b> ahead of the purple FRONT.</li>
+  <li><b>Space</b> plays the round: <span id="tTx"></span> ticks, all automatic. The gold <b>WILL REACH</b> flag and the box on the right say exactly where the front stops, who dies, and to which pairing. Hover a spot, a card or a talent to preview.</li>
+  <li>Kills and rounds give <b>XP</b>; each level offers <b>1 of 3 talents</b>, kept for good. Hold to the last round: graded by ground kept; core 0 is a loss. After a win, take the same crew into the next raid.</li>
+</ol>
+<div class="wrap">
+  <div class="left">
+    <svg id="map" viewBox="0 0 760 440" role="img" aria-label="Track from the corp entry to the Safehouse"></svg>
+    <div class="waves" id="waves"></div>
+    <div class="fc" id="histBox"></div>
+    <details open><summary>Synergies (operator trait × weapon tag; they multiply)</summary><div id="syn"></div></details>
+  </div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Raid <b id="raid"></b></span><span>Round <b id="rnd"></b></span><span>Core <b id="core"></b></span><span>Credits <b id="cred"></b></span><span>Front <b id="front"></b></span><span>Corp <b id="doc"></b></span></div>
+    <div class="steps" id="steps"><span>0 RECRUIT</span><span>1 DRAFT</span><span>2 PAIR + SET UP</span><span>3 ROUND</span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="crew" id="recruit"></div>
+    <div class="row" id="auction"></div>
+    <div class="row" id="shopRow"><span class="lab">SHOP</span><div class="row" id="shop"></div><div class="row"><button id="reroll">Reroll (Q)</button><span class="note" id="shopNote"></span></div></div>
+    <div id="crewRow"><div class="row"><span class="lab">CREW</span><span class="note" id="crewNote"></span></div><div class="crew" id="crew"></div></div>
+    <div class="row" id="armRow"><span class="lab">ARMORY</span><div class="row" id="armory"></div></div>
+    <div class="row" id="tools"></div>
+    <div class="row"><button class="end" id="endBtn">START ROUND (Space)</button><button id="undo">Undo (Z)</button><button id="sell">Sell weapon (S)</button></div>
+    <details open class="kit"><summary>From your netrun (segments you held in Takeover; counts; changing restarts)</summary><div id="assets"></div></details>
+    <details class="kit"><summary>Relics: the campaign kit (rare, run-wide; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>Rules in full / keys</summary><p class="note" id="rules"></p></details>
+    <details><summary>Units, weapons, traits, talents</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Design notes</summary><ul class="note dn" id="dnotes">
+<li><b>What it borrows.</b> The draft is an autobattler's (Teamfight Tactics, Super Auto Pets): a 5-card shop, rerolls, 3 copies merge into a star; here the shop sells <b>weapons</b>, never operators. The crew is Guildrun's: heroes recruited and kept for the run, items bought between fights, heroes level up and pick talents, an auction of better heroes and a rare item mid-act, relics as rare run-wide passives. The board is a tower-defense lane (Kingdom Rush). The exact turn forecast is Into the Breach's. What is ours: the path is the score, and the pairing is the build.</li>
+<li><b>Operators are persistent.</b> The raid never upgrades or downgrades an operator; it only gives XP. Traits are rolled at recruit (the class biases the first one: Sappers lean DEMO / BRAWLER / GHOST, Hackers WIRED / SPOTTER / OVERCLOCK, Gunners TWO-GUN / COOL HAND / POINT MAN, Fixers SCAVENGER / STEADY / DEMO). Levels and talents are permanent: "Next raid with this crew" carries them into a new fight (weapons are re-drafted), which is what the campaign does across raids. The class is the Bridge 2 link: the same operator adds its cards to the Takeover deck.</li>
+<li><b>Three pools, kept apart.</b> 11 traits (how and where the operator fights), 6 weapon tags on 13 weapons (what the gun does), 16 talents (growth). Synergies only exist between a trait and a tag, so every pairing decision reads as "this person with this gun". Damage resolves as adds, then multipliers, then armor, so two multipliers on one operator (COOL HAND + Rail Rifle with BREACHER, a TWO-GUN with two AUTO guns, BLACKOUT jams feeding a DEMOLITION node) compound into the broken builds the designer asked for.</li>
+<li><b>Why the build is not the same every time.</b> The seed rolls the recruits, the shop and a corp doctrine (Standard, Armored, Swarm, Blitz). Armored Riots shrug off 1-damage AUTO fire, Swarm drones punish single big hits, Blitz bikes outrun short reach, and the column enters 4 units a tick, so splash needs bunching and reach needs depth. The doctrine is shown from round 1, so the draft can be planned around it.</li>
+<li><b>Clarity.</b> One board verb (put an operator on a spot) and one pairing verb (put a weapon on an operator). Every operator card prints its traits, level, talents, weapons, live synergies and the computed numbers; gold on a shop card says which operator it would pair with. Nothing happens in a round that the forecast did not print, and each kill names the operator, the weapon and the synergy.</li>
+<li id="botNote"><b>Bot check (AMR_BOT, 20 seeds a fight; the seed sets recruits, shop and doctrine).</b> Easy 20/20 (ground kept 22.8), Medium 20/20 (15.6, 7 runs kept 20+), Hard 17/20 (13.5, 5 runs kept 20+, i.e. broken builds that hold the front near the entry). The bot picks the 3 recruits with the best traits, drafts toward synergies with its crew, then searches pairing x spot with the exact forecast, one round ahead. Forecast = result on every round (0 mismatches). Traits off: Easy 11/20, Medium 0, Hard 0. Traits on but synergies off: Easy 20, Medium 7, Hard 4: synergies carry Medium and Hard. Never-draft on Hard: no weapon drops the bot below 15/20 (no Flamer 15 / kept 10.4, no GL 15, no SMG 16; the rest 17-18), so no single gun is mandatory. Strongest pairings (games with it live 2+ rounds): DEMO + Flamer / Grenade Launcher (DEMOLITION) 100% wins, kept ~20; SPOTTER + Drone Swarm (UPLINK) 100%, kept 20.2; SCAVENGER + Monoblade (BOUNTY) 100%, kept 21.1. Weakest: POINT MAN + Rail Rifle (KNOCKBACK) kept 7.0, OVERCLOCK + SMG 7.6.</li>
+</ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= core (no DOM; runs headless for AMR_BOT) ================= */
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const pick=(s,a)=>a[Math.floor(rnd(s)*a.length)];
+const clone=o=>structuredClone(o);
+const L=24;                       // ground nodes 0 (corp entry) .. 24 (Safehouse core)
+const LVDEF={ROUNDS:5,TICKS:7,GAP:2,FRONTDEAD:0,WALLSUM:1,CORE:8,START:7,INCOME:5,ENTRY:4,REROLL:1,ARMORY:6,SHOP:5,CREW:3,RECRUITS:6,AUCTION:3,VET_COST:3,RARE_COST:5,WCOST:0,
+  FWHP:2,TURD:2,CLAYD:4,HPT:8,HPB:7,HPH:18,HPD:5,HPR:11,SIDEARM:1,XP2:5,XP3:12,XP4:22,XP5:36};
+const LEVERS=[["ROUNDS","Rounds"],["TICKS","Ticks per round"],["ENTRY","Corp units entering per tick"],["GAP","No-go nodes ahead of the front"],["FRONTDEAD","Dead units push the front (0/1)"],["WALLSUM","Barricade loses the sum of smashes (1) or the biggest (0)"],["CORE","Safehouse core hp"],
+  ["START","Credits, round 1"],["INCOME","Credits per later round"],["REROLL","Reroll cost"],["ARMORY","Armory slots (unpaired weapons)"],["SHOP","Shop size"],["WCOST","Weapon cost +/-"],["CREW","Crew picked at the start"],["RECRUITS","Recruits offered at the start"],
+  ["AUCTION","Veteran auction round"],["VET_COST","Veteran price"],["RARE_COST","Rare weapon price"],["XP2","XP for level 2"],["XP3","XP for level 3"],["XP4","XP for level 4"],["XP5","XP for level 5"],["SIDEARM","Unarmed sidearm damage"],
+  ["FWHP","FIREWALL barricade hp"],["TURD","TURRET damage"],["CLAYD","Claymore damage"],["HPT","Trooper hp"],["HPB","Bike hp"],["HPH","Heavy hp"],["HPD","Drone hp"],["HPR","Riot hp"]];
+const UNITS={
+  T:{n:"Trooper",hp:"HPT",spd:1,br:2,smash:1,col:"#ff5d6c",tx:"Walks 1 node a tick. Smashes a barricade for 1."},
+  B:{n:"Bike",hp:"HPB",spd:2,br:2,smash:1,col:"#ffb547",tx:"2 nodes a tick. Smashes a barricade for 1."},
+  H:{n:"Heavy",hp:"HPH",spd:1,br:4,smash:3,armor:1,col:"#c792ea",tx:"Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3."},
+  R:{n:"Riot",hp:"HPR",spd:1,br:2,smash:2,armor:2,col:"#ff7eb6",tx:"Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2."},
+  D:{n:"Drone",hp:"HPD",spd:1,br:1,smash:0,air:true,col:"#8fd3ff",tx:"Flies over barricades and claymores."}};
+/* weapons: the per-raid draft (items). Stars multiply damage, jams, barricade hp and blasts. */
+const TAGS={AUTO:"many small shots",HEAVY:"big single hits",EXPLOSIVE:"hits a whole node",TECH:"jams and drones",BUILD:"barricades on the track",SILENT:"×2 on a unit not yet hurt this round"};
+const WPN={
+  SMG:{n:"SMG",ab:"SMG",tags:["AUTO"],cost:2,shots:3,dmg:1,rng:2,tx:"3 quick shots."},
+  RAIL:{n:"Rail Rifle",ab:"RAIL",tags:["HEAVY"],cost:3,shots:1,dmg:4,rng:3,tx:"1 heavy slug at long reach."},
+  GL:{n:"Grenade Launcher",ab:"GL",tags:["EXPLOSIVE"],cost:3,shots:1,dmg:2,rng:2,splash:true,tx:"Hits every unit on the target node."},
+  FLAMER:{n:"Flamer",ab:"FLM",tags:["EXPLOSIVE","AUTO"],cost:2,shots:2,dmg:1,rng:1,splash:true,tx:"2 bursts at reach 1; each hits every unit on the node."},
+  NAIL:{n:"Nail Gun",ab:"NAIL",tags:["BUILD","AUTO"],cost:2,shots:2,dmg:1,rng:1,wall:3,tx:"Nails a 3 hp barricade on its node, and fires 2 shots."},
+  CHARGE:{n:"Shaped Charge",ab:"CHG",tags:["EXPLOSIVE","BUILD"],cost:3,wall:3,blast:4,tx:"A 3 hp barricade that blows when smashed: 4 to every unit on it and the node before."},
+  BARRIER:{n:"Barrier Kit",ab:"BAR",tags:["BUILD"],cost:2,wall:6,tx:"A 6 hp barricade on its node."},
+  JAMMER:{n:"Jammer Rig",ab:"JAM",tags:["TECH"],cost:3,jam:2,rng:2,tx:"Jams 2 units in reach: they skip that tick's move."},
+  DRONES:{n:"Drone Swarm",ab:"DRN",tags:["TECH","AUTO"],cost:3,shots:2,dmg:1,rng:4,tx:"2 shots at long reach."},
+  LANCE:{n:"Pulse Lance",ab:"LNC",tags:["HEAVY","TECH"],cost:3,shots:1,dmg:3,rng:2,ap:true,tx:"Ignores armor."},
+  PISTOL:{n:"Suppressed Pistol",ab:"PST",tags:["SILENT"],cost:2,shots:2,dmg:1,rng:2,tx:"2 quiet shots."},
+  BLADE:{n:"Monoblade",ab:"BLD",tags:["SILENT","HEAVY"],cost:3,shots:1,dmg:4,rng:1,tx:"A point-blank cut."},
+  LONG:{n:"Long Rifle",ab:"LNG",tags:["SILENT","HEAVY"],cost:4,shots:1,dmg:3,rng:5,big:true,rare:true,tx:"Shoots the toughest unit in reach. Rare: auction or relic."}};
+const WK=Object.keys(WPN);
+const SIDEARM={n:"sidearm",ab:"—",tags:[],shots:1,dmg:1,rng:1};
+/* operator traits: rolled at recruit, never change in a raid (a CROSS-TRAINED talent can add one) */
+const TRAITS={
+  COOLHAND:{n:"COOL HAND",tx:"Its first shot each round goes to the toughest unit in reach, ×2."},
+  POINTMAN:{n:"POINT MAN",tx:"+2 damage on hits on the lead unit (the corp unit farthest down the track)."},
+  DEMO:{n:"DEMO",tx:"Barricades from its weapons +3 hp; splash and blasts +1 damage."},
+  TWOGUN:{n:"TWO-GUN",tx:"Holds 2 weapons; both fire."},
+  SPOTTER:{n:"SPOTTER",tx:"Operators on the spots next to it get +1 reach."},
+  WIRED:{n:"WIRED",tx:"Jams +1; every unit its other weapons hit is jammed too."},
+  OVERCLOCK:{n:"OVERCLOCK",tx:"Acts twice on tick 1."},
+  GHOST:{n:"GHOST",tx:"May set up inside the no-go zone."},
+  SCAVENGER:{n:"SCAVENGER",tx:"+1 credit for each kill it lands."},
+  BRAWLER:{n:"BRAWLER",tx:"+1 damage on units within 1 node of its spot."},
+  STEADY:{n:"STEADY",tx:"+1 reach."}};
+const TRK=Object.keys(TRAITS);
+const tn=t=>TRAITS[t].n;
+/* named synergies: an operator trait × a tag on the weapon it holds. They multiply. */
+const SYN=[
+  {id:"DEADEYE",t:"COOLHAND",g:"HEAVY",tx:"Every kill with its HEAVY weapon gives that weapon another shot at once (up to 3 a tick)."},
+  {id:"KNOCKBACK",t:"POINTMAN",g:"HEAVY",tx:"A HEAVY kill knocks the new lead unit back 2 nodes."},
+  {id:"DEMOLITION",t:"DEMO",g:"EXPLOSIVE",tx:"Splash and blasts deal ×2 and also hit the node behind."},
+  {id:"KILL BOX",t:"DEMO",g:"BUILD",tx:"Its barricades get ×2 hp and deal 2 to every unit smashing them, each tick."},
+  {id:"AKIMBO",t:"TWOGUN",g:"AUTO",tx:"Each AUTO weapon it holds fires twice as many shots."},
+  {id:"UPLINK",t:"SPOTTER",g:"TECH",tx:"Every fielded operator gets +1 reach, not just its neighbors."},
+  {id:"BLACKOUT",t:"WIRED",g:"TECH",tx:"Jammed units take ×2 damage from every hit, from any operator."},
+  {id:"BULLET HOSE",t:"OVERCLOCK",g:"AUTO",tx:"Its AUTO weapon acts twice on every tick, not just tick 1."},
+  {id:"PHANTOM",t:"GHOST",g:"SILENT",tx:"SILENT ×2 becomes ×3, and it may set up right on the front node."},
+  {id:"BOUNTY",t:"SCAVENGER",g:"SILENT",tx:"Kills with its SILENT weapon pay 3 credits instead of 1."},
+  {id:"BREACHER",t:"BRAWLER",g:"HEAVY",tx:"HEAVY hits within 1 node deal ×2 and ignore armor."},
+  {id:"MORTAR",t:"STEADY",g:"EXPLOSIVE",tx:"EXPLOSIVE reach +2, and splash also hits both neighboring nodes."}];
+/* talents: picked 1 of 3 at each level-up; permanent for that operator (in the campaign, across raids) */
+const TALENTS={
+  REACH:{n:"LONG ARM",tx:"+1 reach."},DMG:{n:"HOLLOW POINTS",tx:"+1 damage per hit."},SHOT:{n:"EXTRA MAG",tx:"+1 shot for each shooting weapon."},
+  PIERCE:{n:"OVERPENETRATION",tx:"Each hit also deals 1 to every unit on the node behind the target."},FORT:{n:"FORTIFIER",tx:"Barricades on nodes within 1 of its spot +3 hp."},
+  AP:{n:"AP ROUNDS",tx:"Its hits ignore armor."},HEAD:{n:"HEADHUNTER",tx:"Its first kill each round pays 2 credits."},SIGNAL:{n:"SIGNAL BOOST",tx:"Jams +1 and jam reach +1."},
+  LEARN:{n:"FAST LEARNER",tx:"Earns double XP."},QUICK:{n:"QUICK DRAW",tx:"One more action on tick 1."},EXEC:{n:"EXECUTIONER",tx:"A hit that leaves a unit at 2 hp or less kills it."},
+  TANK:{n:"TANK BUSTER",tx:"+2 damage on Heavies and Riots."},SKEET:{n:"SKEET",tx:"+2 damage on Bikes and Drones."},STAR:{n:"STAR POWER",tx:"Its weapons count one star higher."},
+  CROSS:{n:"CROSS-TRAINED",tx:"Learns one more trait (named on the offer)."},HOLSTER:{n:"SECOND HOLSTER",tx:"Holds one more weapon."}};
+const TLK=Object.keys(TALENTS);const STACK=new Set(["REACH","DMG","SHOT"]);
+/* operator classes: the Takeover crew (Bridge 2). The class biases the first trait rolled. */
+const CLS={SAPPER:{n:"Sapper",sig:["DEMO","BRAWLER","GHOST"],tk:"VIRUS cards in Takeover"},HACKER:{n:"Hacker",sig:["WIRED","SPOTTER","OVERCLOCK"],tk:"SPLICE / JAM cards in Takeover"},
+  GUNNER:{n:"Gunner",sig:["TWOGUN","COOLHAND","POINTMAN"],tk:"OVERCLOCK / SALVO cards in Takeover"},FIXER:{n:"Fixer",sig:["SCAVENGER","STEADY","DEMO"],tk:"hand size in Takeover"}};
+const CLK=Object.keys(CLS);
+const NAMES=["Vex","Rook","Juno","Kestrel","Mox","Tallow","Wren","Dice","Sable","Ozzy","Pike","Lark","Nyx","Bram","Cinder","Fuse","Halo","Ivo","Jinx","Koda","Lux","Mako","Nell","Quill","Rhee","Sixer","Tamsin","Ursa"];
+/* relics: the campaign kit (rare, run-wide) */
+const KIT={bunks:{n:"Safehouse bunks",tx:"At the auction you may take both veterans (crew of 5)."},longrifle:{n:"Long Rifle schematics",tx:"The Long Rifle joins the shop."},
+  armorer:{n:"Armorer",tx:"Weapons merge at 2 copies instead of 3."},claymore:{n:"Claymore",tx:"Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."},
+  fence:{n:"Fence",tx:"+1 credit every round."}};
+const ASSETS={TURRET:"a fixed gun beside the track (reach 2, TURD damage), at a set site",RELAY:"one free shop reroll every round",NODE:"see one more round of reinforcements ahead",
+  SPAWNER:"one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",CACHE:"+2 credits in round 1",FIREWALL:"one barricade (FWHP hp) you place each round"};
+const TURRET_SITES=[11,5,17,20];
+const FIGHTS={
+  easy:{nm:"Easy",hp:100,waves:["TTTTBTTB","TTBBDTTBT","TTTHHBBDTT","TTBBHHDTTB","TTTTHHHBBDDT"]},
+  medium:{nm:"Medium",hp:165,waves:["TTTTBTTBTT","TTBBDTTBTTH","TTTHHBBDTTTB","TTBBHHHDTTBBT","TTTTHHHHBBDDTTB"]},
+  hard:{nm:"Hard",hp:200,waves:["TTTTBTTBTTB","TTBBDTTBTTHB","TTTHHBBDTTTBH","TTBBHHHDTTBBTH","TTTTHHHHBBDDTTBHH"]}};
+const unitHp=(s,k)=>Math.max(1,Math.round(s.lv[UNITS[k].hp]*(s.hpPct||100)/100));
+/* corp doctrine: rolled by the seed per fight, so the broken build is not the same one every time */
+const DOCTRINES={STANDARD:{n:"Standard",tx:"The plain column."},
+  ARMORED:{n:"Armored",tx:"Riots (armor 2) replace some Troopers, Troopers replace Bikes: 1-damage hits do nothing. Bring HEAVY, AP or BLACKOUT."},
+  SWARM:{n:"Swarm",tx:"Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE."},
+  BLITZ:{n:"Blitz",tx:"Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach."}};
+const DOK=Object.keys(DOCTRINES);
+function doctrineWave(str,doc){let o="";[...str].forEach((c,i)=>{if(doc==="ARMORED")o+=c==="T"&&i%3===1?"R":c==="B"?"T":c;else if(doc==="SWARM")o+=c==="T"&&i%2===1?"D":c==="H"?"BDD":c;else if(doc==="BLITZ")o+=c==="T"&&i%3===0?"B":c;else o+=c});return doc==="BLITZ"?o+"B":o}
+const spotOk=n=>Number.isInteger(n)&&n>=1&&n<=L-1;
+
+function newState(seed,opt){opt=opt||{};seed=Math.max(1,Math.floor(+seed)||1);const lv={...LVDEF,...(opt.lv||{})};const fight=FIGHTS[opt.fight]?opt.fight:"medium";
+  const assets={TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0,...(opt.assets||{})};const kit={...(opt.kit||{})};
+  const s={seed,fight,lv,assets,kit,ban:[...(opt.ban||[])],noTraits:!!opt.noTraits,noSyn:!!opt.noSyn,tOnly:opt.tOnly||null,rng:(Math.imul(seed,0x9E3779B1)^0x2C1B3A)|0,round:1,front:0,core:lv.CORE,
+    credits:lv.START+2*assets.CACHE,uid:1,oid:1,wid:1,corp:[],ops:[],wpns:[],walls:[],clay:null,fwLeft:assets.FIREWALL,freeRR:assets.RELAY,turrets:TURRET_SITES.slice(0,Math.min(4,assets.TURRET)),
+    shop:[],hist:[],result:null,phase:"recruit",recruits:[],auction:null,doctrine:"STANDARD",waves:[],raidNo:opt.raidNo||1};
+  s.hpPct=FIGHTS[fight].hp||100;s.doctrine=DOCTRINES[opt.doctrine]?opt.doctrine:DOK[Math.floor(rnd(s)*DOK.length)];
+  const base=FIGHTS[fight].waves;const waves=[];for(let r=0;r<lv.ROUNDS;r++)waves.push(doctrineWave(base[Math.min(r,base.length-1)],s.doctrine).split("").map(k=>({k,cut:false})));s.waves=waves;
+  for(let i=0;i<assets.SPAWNER;i++){let b=-1,bn=0;waves.forEach((w,r)=>{const n=w.filter(x=>!x.cut).length;if(n>0&&n>=bn){bn=n;b=r}});if(b<0)break;const w=waves[b];const rank={H:5,R:4,B:3,T:2,D:1};let jb=-1;for(let j=0;j<w.length;j++)if(!w[j].cut&&(jb<0||rank[w[j].k]>rank[w[jb].k]))jb=j;if(jb>=0)w[jb].cut=true}
+  if(opt.roster&&opt.roster.length){for(const r of opt.roster){const o=clone(r);o.id=s.oid++;o.spot=null;s.ops.push(o)}s.phase="plan"}
+  else{const crew=(opt.crew||[]).filter(k=>CLS[k]);for(let i=0;i<lv.RECRUITS;i++)s.recruits.push(rollOp(s,crew[i]||null,false))}
+  rollShop(s);if(lv.AUCTION===1)openAuction(s);return s}
+const hasT=(s,o,t)=>!s.noTraits&&o.traits.includes(t)&&(!s.tOnly||s.tOnly.includes(t));
+const tc=(o,k)=>o.tal.filter(x=>x===k).length;
+function rollOp(s,cls,vet){const used=new Set([...s.ops,...s.recruits,...(s.auction?s.auction.ops:[])].map(o=>o.cs));const free=NAMES.filter(n=>!used.has(n));const cs=free.length?pick(s,free):"Op"+s.oid;
+  cls=cls||pick(s,CLK);const t1=pick(s,CLS[cls].sig);const traits=[t1];if(vet||rnd(s)<0.45)traits.push(pick(s,TRK.filter(t=>t!==t1)));
+  const o={id:s.oid++,cs,cls,traits,lv:1,xp:0,tal:[],offers:[],spot:null,vet:!!vet};
+  if(vet){o.lv=2;o.xp=s.lv.XP2;applyTal(o,pick(s,rollOffer(s,o)))}return o}
+function rollOffer(s,o){const p=TLK.filter(k=>(STACK.has(k)||!o.tal.includes(k))&&(k!=="CROSS"||o.traits.length<3));const out=[];
+  for(let i=0;i<3&&p.length;i++){const k=p.splice(Math.floor(rnd(s)*p.length),1)[0];const e={k};if(k==="CROSS")e.tr=pick(s,TRK.filter(t=>!o.traits.includes(t)));out.push(e)}return out}
+function applyTal(o,e){o.tal.push(e.k);if(e.k==="CROSS"&&e.tr&&!o.traits.includes(e.tr))o.traits.push(e.tr)}
+const nextXp=(s,o)=>o.lv>=5?null:s.lv["XP"+(o.lv+1)];
+function recruit(s,i){if(s.phase!=="recruit"||s.result)return false;const o=s.recruits[i];if(!o)return false;s.recruits.splice(i,1);s.ops.push(o);if(s.ops.length>=s.lv.CREW){s.phase="plan";s.recruits=[]}return true}
+const maxOps=s=>s.lv.CREW+1+(s.kit.bunks?1:0);
+function openAuction(s){const ops=[rollOp(s,null,true),rollOp(s,null,true)];const p=wpool(s).filter(k=>!WPN[k].rare);const long=!s.ban.includes("LONG")&&rnd(s)<0.5;
+  const k=long?"LONG":p.length?pick(s,p):null;s.auction={ops,wpn:k?{k,st:long?1:2}:null,opsTaken:0,wTaken:false}}
+function canBuyVet(s,i){const a=s.auction;return !!a&&s.phase==="plan"&&!s.result&&!!a.ops[i]&&a.opsTaken<(s.kit.bunks?2:1)&&s.ops.length<maxOps(s)&&s.credits>=s.lv.VET_COST}
+function buyVet(s,i){if(!canBuyVet(s,i))return false;const o=s.auction.ops.splice(i,1)[0];s.credits-=s.lv.VET_COST;s.ops.push(o);s.auction.opsTaken++;return true}
+function canBuyRare(s){const a=s.auction;return !!a&&s.phase==="plan"&&!s.result&&!!a.wpn&&!a.wTaken&&s.credits>=s.lv.RARE_COST}
+function buyRare(s){if(!canBuyRare(s))return false;s.credits-=s.lv.RARE_COST;s.wpns.push({id:s.wid++,k:s.auction.wpn.k,st:s.auction.wpn.st,hold:null});s.auction.wTaken=true;merge(s);return true}
+function wpool(s){return WK.filter(k=>(!WPN[k].rare||(k==="LONG"&&s.kit.longrifle))&&!s.ban.includes(k))}
+function rollShop(s){const p=wpool(s);s.shop=[];for(let i=0;i<s.lv.SHOP;i++)s.shop.push(p.length?pick(s,p):null)}
+const fielded=s=>s.ops.filter(o=>o.spot!==null);
+const benched=s=>s.ops.filter(o=>o.spot===null);
+const armory=s=>s.wpns.filter(w=>w.hold===null);
+const heldW=(s,o)=>s.wpns.filter(w=>w.hold===o.id).sort((a,b)=>a.id-b.id);
+const slots=(s,o)=>1+(hasT(s,o,"TWOGUN")?1:0)+(o.tal.includes("HOLSTER")?1:0);
+const turretAt=(s,n)=>s.turrets.includes(n);
+const mergeN=s=>s.kit.armorer?2:3;
+const costOf=(s,k)=>Math.max(1,WPN[k].cost+s.lv.WCOST);
+const sellValue=(s,w)=>costOf(s,w.k)*Math.pow(mergeN(s),w.st-1);
+function wouldMerge(s,k){return s.wpns.filter(w=>w.k===k&&w.st===1).length>=mergeN(s)-1}
+function merge(s){let did=true,out=[];const N=mergeN(s);while(did){did=false;for(const k of WK)for(const st of [1,2]){const g=s.wpns.filter(w=>w.k===k&&w.st===st);if(g.length<N)continue;
+  const keep=g.filter(w=>w.hold!==null).sort((a,b)=>a.id-b.id)[0]||g[0];const rest=g.filter(w=>w!==keep).sort((a,b)=>(a.hold===null?0:1)-(b.hold===null?0:1)||a.id-b.id).slice(0,N-1);
+  s.wpns=s.wpns.filter(w=>!rest.includes(w));keep.st=st+1;out.push(keep);did=true}}if(out.length)normalize(s);return out}
+function canBuy(s,i){const k=s.shop[i];if(!k||s.result||s.phase!=="plan")return false;if(s.credits<costOf(s,k))return false;return armory(s).length<s.lv.ARMORY||wouldMerge(s,k)}
+function buy(s,i){if(!canBuy(s,i))return false;const k=s.shop[i];s.credits-=costOf(s,k);s.shop[i]=null;s.wpns.push({id:s.wid++,k,st:1,hold:null});merge(s);return true}
+function canReroll(s){return !s.result&&s.phase==="plan"&&(s.freeRR>0||s.credits>=s.lv.REROLL)}
+function reroll(s){if(!canReroll(s))return false;if(s.freeRR>0)s.freeRR--;else s.credits-=s.lv.REROLL;rollShop(s);return true}
+function sell(s,wid){const w=s.wpns.find(x=>x.id===wid);if(!w||s.result)return false;s.credits+=sellValue(s,w);s.wpns=s.wpns.filter(x=>x!==w);normalize(s);return true}
+/* pairing: a weapon onto an operator. A full operator swaps: its last weapon goes where this one came from. */
+function canEquip(s,wid,oid){const w=s.wpns.find(x=>x.id===wid),o=s.ops.find(x=>x.id===oid);return !!w&&!!o&&!s.result&&s.phase==="plan"&&w.hold!==oid}
+function equip(s,wid,oid){if(!canEquip(s,wid,oid))return false;const w=s.wpns.find(x=>x.id===wid),o=s.ops.find(x=>x.id===oid);const h=heldW(s,o);
+  if(h.length>=slots(s,o)){const out=h[h.length-1];out.hold=w.hold}w.hold=oid;normalize(s);return true}
+function unequip(s,wid){const w=s.wpns.find(x=>x.id===wid);if(!w||w.hold===null||s.result)return false;w.hold=null;normalize(s);return true}
+/* where an operator may stand: ahead of the no-go zone; GHOST inside it; PHANTOM even on the front node */
+const phantom=(s,o)=>hasT(s,o,"GHOST")&&heldW(s,o).slice(0,slots(s,o)).some(w=>synOf(s,o,w.k).some(y=>y.id==="PHANTOM"));
+function gapOf(s,o){if(o&&phantom(s,o))return -1;if(o&&hasT(s,o,"GHOST"))return 0;return s.lv.GAP}
+function spotFree(s,n,o){return spotOk(n)&&n>s.front+gapOf(s,o)&&!turretAt(s,n)}
+function canPlace(s,id,n){const o=s.ops.find(x=>x.id===id);if(!o||s.result||s.phase!=="plan"||!spotFree(s,n,o))return false;const other=s.ops.find(x=>x.spot===n&&x!==o);if(other&&o.spot!==null&&!spotFree(s,o.spot,other))return false;return true}
+function place(s,id,n){if(!canPlace(s,id,n))return false;const o=s.ops.find(x=>x.id===id);const other=s.ops.find(x=>x.spot===n&&x!==o);if(other)other.spot=o.spot;o.spot=n;return true}
+function unplace(s,id){const o=s.ops.find(x=>x.id===id);if(!o||o.spot===null)return false;o.spot=null;return true}
+function normalize(s){for(const o of s.ops)if(o.spot!==null&&!spotFree(s,o.spot,o))o.spot=null;for(const o of s.ops){const h=heldW(s,o);for(let i=slots(s,o);i<h.length;i++)h[i].hold=null}}
+function canWall(s,n){return !s.result&&s.phase==="plan"&&spotOk(n)&&n>s.front+s.lv.GAP&&(s.walls.some(w=>w.node===n)||s.fwLeft>0)}
+function toggleWall(s,n){if(!canWall(s,n))return false;const w=s.walls.find(x=>x.node===n);if(w){s.walls=s.walls.filter(x=>x!==w);s.fwLeft++}else{s.walls.push({node:n});s.fwLeft--}return true}
+function canClay(s,n){return !s.result&&s.phase==="plan"&&!!s.kit.claymore&&spotOk(n)&&n>s.front+s.lv.GAP}
+function setClay(s,n){if(!canClay(s,n))return false;s.clay=s.clay===n?null:n;return true}
+function pickTalent(s,oid,i){const o=s.ops.find(x=>x.id===oid);if(!o||!o.offers.length||s.result)return false;const e=o.offers[0][i];if(!e)return false;applyTal(o,e);o.offers.shift();normalize(s);return true}
+const pending=s=>s.ops.filter(o=>o.offers.length);
+function canStart(s){return !s.result&&s.phase==="plan"&&!pending(s).length}
+function synOf(s,o,k){if(s.noTraits||s.noSyn||!k)return[];const tg=WPN[k].tags;return SYN.filter(y=>o.traits.includes(y.t)&&tg.includes(y.g))}
+function teamOf(s,F){const T={uplink:null,blackout:null};for(const o of F)for(const w of heldW(s,o).slice(0,slots(s,o)))for(const y of synOf(s,o,w.k)){if(y.id==="UPLINK")T.uplink=o.cs;if(y.id==="BLACKOUT")T.blackout=o.cs}return T}
+const stars=n=>n>1?"★"+n:"";
+/* one operator's computed numbers: one entry per weapon it holds (or its sidearm) */
+function opCalc(s,o,F,T){F=F||fielded(s);T=T||teamOf(s,F);let rb=(hasT(s,o,"STEADY")?1:0)+tc(o,"REACH");const why=[];if(hasT(s,o,"STEADY"))why.push("STEADY");if(tc(o,"REACH"))why.push("LONG ARM");
+  if(o.spot!==null)for(const p of F)if(p!==o&&p.spot!==null&&Math.abs(p.spot-o.spot)===1&&hasT(s,p,"SPOTTER")){rb++;why.push("SPOTTER "+p.cs)}
+  if(T.uplink){rb++;why.push("UPLINK")}
+  const ws=heldW(s,o).slice(0,slots(s,o));return{rb,why,list:ws.length?ws.map(w=>wCalc(s,o,w,rb,T)):[wCalc(s,o,null,rb,T)]}}
+function wCalc(s,o,w,rb,T){const d=w?WPN[w.k]:{...SIDEARM,dmg:s.lv.SIDEARM};const tags=d.tags;const sy=w?synOf(s,o,w.k).map(y=>y.id):[];const has=id=>sy.includes(id);
+  const st=(w?w.st:1)+tc(o,"STAR");const demo=hasT(s,o,"DEMO");
+  const nm=w?d.n+stars(w.st):"sidearm";const label=`${o.cs} + ${nm}`+(sy.length?` (${sy.join(", ")})`:tags.length?` (${tags.join(" ")})`:"");
+  const r={k:w?w.k:null,wid:w?w.id:null,nm,tags,syn:sy,label,opId:o.id,cs:o.cs,node:o.spot,st,
+    cool:hasT(s,o,"COOLHAND"),pointman:hasT(s,o,"POINTMAN"),brawler:hasT(s,o,"BRAWLER"),scav:hasT(s,o,"SCAVENGER"),wiredHits:hasT(s,o,"WIRED")&&!d.jam,
+    t1extra:(hasT(s,o,"OVERCLOCK")?1:0)+tc(o,"QUICK"),hose:has("BULLET HOSE"),tank:tc(o,"TANK")>0,skeet:tc(o,"SKEET")>0,exec:tc(o,"EXEC")>0,head:tc(o,"HEAD")>0,pierce:tc(o,"PIERCE")>0,
+    blackout:T.blackout,silentX:tags.includes("SILENT")?(has("PHANTOM")?3:2):1,heavy:tags.includes("HEAVY"),chain:has("DEADEYE"),knock:has("KNOCKBACK"),breacher:has("BREACHER"),bounty:has("BOUNTY")};
+  if(d.shots){r.shots=(d.shots+tc(o,"SHOT"))*(has("AKIMBO")?2:1);r.dmg=d.dmg*st+tc(o,"DMG");r.rng=d.rng+rb+(has("MORTAR")?2:0);r.ap=!!d.ap||o.tal.includes("AP");r.big=!!d.big;
+    if(d.splash){r.splash=true;r.sMul=has("DEMOLITION")?2:1;r.sAdd=demo?1:0;r.behind=has("DEMOLITION")||has("MORTAR");r.ahead=has("MORTAR")}}
+  if(d.jam){r.jam=d.jam*st+(hasT(s,o,"WIRED")?1:0)+tc(o,"SIGNAL");r.rng=d.rng+rb+tc(o,"SIGNAL")}
+  if(d.wall){r.wall=(d.wall*st+(demo?3:0))*(has("KILL BOX")?2:1);r.spikes=has("KILL BOX")?2:0;if(d.blast){r.blast=(d.blast*st+(demo?1:0))*(has("DEMOLITION")?2:1);r.deep=has("DEMOLITION")}}
+  return r}
+const uName=u=>UNITS[u.k].n+" #"+u.id;
+/* resolveRound: the whole round, deterministic. Mutates s; the forecast runs it on a clone, so preview = result. */
+function resolveRound(s){if(s.result||s.phase!=="plan")return null;const lv=s.lv;
+  const ev={round:s.round,from:s.front,coreFrom:s.core,frames:[],kills:[],breaches:[],benched:[],units:[],walls:[],clay:null,procs:{},cred:[],xp:[],lvUp:[]};
+  for(const x of s.waves[s.round-1]||[])if(!x.cut)s.corp.push({id:s.uid++,k:x.k,hp:unitHp(s,x.k),pos:s.front,fresh:true});
+  const U=s.corp;for(const u of U){u.start=u.pos;u.hp0=u.hp;u.max=u.pos;u.hits={};u.jt=0;u.bt=0;u.kb=0;u.kbBy=null;u.jam=false;u.jamBy=null;u.btBy=null;u.dead=false;u.breach=false;u.hurt=false;u.on=false}
+  U.sort((a,b)=>(a.fresh?1:0)-(b.fresh?1:0)||a.id-b.id).forEach((u,i)=>{u.enter=1+Math.floor(i/Math.max(1,lv.ENTRY))});
+  const F=fielded(s).sort((a,b)=>a.spot-b.spot);const T=teamOf(s,F);const front0=s.front;
+  const walls=new Map();const acts=[];const OS={};
+  const wallAt=n=>{let w=walls.get(n);if(!w){w={node:n,hp:0,src:[],spikes:0,spikeBy:null,blasts:[]};walls.set(n,w)}return w};
+  for(const o of F){OS[o.id]={cool:false,kills:0,head:false,cred:0};for(const c of opCalc(s,o,F,T).list){
+    if(c.wall){const w=wallAt(o.spot);w.hp+=c.wall;w.src.push(c.label);if(c.spikes>w.spikes){w.spikes=c.spikes;w.spikeBy=c}if(c.blast)w.blasts.push(c)}
+    if(c.shots||c.jam)acts.push(c)}}
+  for(const x of s.walls){const w=wallAt(x.node);w.hp+=lv.FWHP;w.src.push("FIREWALL")}
+  for(const o of F)if(o.tal.includes("FORT"))for(const w of walls.values())if(Math.abs(w.node-o.spot)<=1){w.hp+=3;w.src.push(o.cs+" FORTIFIER")}
+  for(const w of walls.values()){w.hp0=w.hp;w.broke=0}
+  for(const n of [...s.turrets].sort((a,b)=>a-b))acts.push({label:"Turret@"+n,node:n,shots:1,dmg:lv.TURD,rng:2,silentX:1,syn:[],t1extra:0,opId:null,blackout:T.blackout});
+  const clay=s.clay!==null?{node:s.clay,used:0}:null;
+  const live=()=>U.filter(u=>!u.dead&&u.on);
+  const leadId=()=>{let b=null;for(const u of U)if(!u.dead&&u.on&&(!b||u.pos>b.pos||(u.pos===b.pos&&u.id<b.id)))b=u;return b?b.id:null};
+  let pops=[],fired=[];const proc=(a,id)=>{ev.procs[id]=(ev.procs[id]||0)+1;if(a&&a.node!=null&&!fired.some(f=>f.id===id&&f.node===a.node))fired.push({id,node:a.node})};
+  const kill=(u,t,a,how)=>{u.dead=true;ev.kills.push({id:u.id,k:u.k,node:u.pos,tick:t,how});if(a&&a.opId!=null&&OS[a.opId]){const os=OS[a.opId];os.kills++;let c=a.bounty?3:a.scav?1:0;if(a.bounty)proc(a,"BOUNTY");if(a.head&&!os.head){c+=2;os.head=true}os.cred+=c}};
+  /* one hit's damage: adds, then multipliers, then armor */
+  const dmgOf=(a,u,base,main,cool,lid,tags)=>{let d=base;const near=a.node!=null&&Math.abs(u.pos-a.node)<=1;
+    if(a.pointman&&u.id===lid)d+=2;if(a.brawler&&near)d+=1;if(a.tank&&(u.k==="H"||u.k==="R"))d+=2;if(a.skeet&&(u.k==="B"||u.k==="D"))d+=2;
+    let m=1;if(cool&&main){m*=2;tags&&tags.push("COOL HAND")}if(a.silentX>1&&!u.hurt){m*=a.silentX;tags&&a.silentX>2&&tags.push("PHANTOM")}
+    if(a.breacher&&near&&a.heavy){m*=2;tags&&tags.push("BREACHER")}if(a.blackout&&u.jam){m*=2;tags&&tags.push("BLACKOUT")}
+    d*=m;if(!(a.ap||(a.breacher&&near&&a.heavy)))d-=UNITS[u.k].armor||0;return Math.max(0,d)};
+  const hit=(a,u,d,t,tags,how)=>{if(d<=0||u.dead)return false;u.hp-=d;u.hurt=true;const key=a.label+(how?" "+how:"");u.hits[key]=(u.hits[key]||0)+1;pops.push({node:u.pos,d,g:!!(tags&&tags.length)||a.syn&&a.syn.length>0});
+    if(tags)for(const g of tags)if(g!=="COOL HAND")proc(a,g);
+    if(a.wiredHits&&u.hp>0&&!u.jam){u.jam=true;u.jamBy=a.label}
+    if(a.exec&&u.hp>0&&u.hp<=2){u.hp=0;u.hits[a.label+" EXECUTIONER"]=1}
+    if(u.hp<=0){kill(u,t,a,key);return true}return false};
+  for(let t=1;t<=lv.TICKS;t++){pops=[];fired=[];for(const u of U)if(u.enter===t)u.on=true;
+    // 1. every operative weapon and turret acts, in spot order
+    for(const a of acts){const reps=1+(t===1?a.t1extra:0)+(a.hose?1:0);for(let rep=0;rep<reps;rep++){if(rep>0&&a.hose&&!(t===1&&rep<=a.t1extra))proc(a,"BULLET HOSE");
+      if(a.jam){const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&!u.jam).sort((x,y)=>UNITS[y.k].spd-UNITS[x.k].spd||y.pos-x.pos||x.id-y.id).slice(0,a.jam);for(const u of c){u.jam=true;u.jamBy=a.label}continue}
+      let shots=a.shots,chain=0;
+      for(let k=0;k<shots;k++){const os=a.opId!=null?OS[a.opId]:null;const cool=!!(a.cool&&os&&!os.cool);const lid=leadId();
+        const c=live().filter(u=>Math.abs(u.pos-a.node)<=a.rng&&dmgOf(a,u,a.dmg+(a.splash?a.sAdd:0),true,cool,lid,null)>0);if(!c.length)break;
+        c.sort((cool||a.big)?(x,y)=>y.hp-x.hp||y.pos-x.pos||x.id-y.id:(x,y)=>y.pos-x.pos||x.id-y.id);const tg=c[0];if(cool)os.cool=true;let killed=false;
+        if(a.splash){const N=tg.pos;const nodes=new Set([N]);if(a.behind)nodes.add(N-1);if(a.ahead)nodes.add(N+1);const vs=live().filter(u=>nodes.has(u.pos)).sort((x,y)=>(x===tg?0:1)-(y===tg?0:1)||x.id-y.id);
+          for(const v of vs){const tags=[];if(a.sMul>1)tags.push("DEMOLITION");if(a.ahead&&v.pos!==N)tags.push("MORTAR");const d=dmgOf(a,v,(a.dmg+a.sAdd)*a.sMul,v===tg,cool,lid,tags);if(hit(a,v,d,t,tags,v===tg?"":"splash"))killed=true}}
+        else{const tags=[];const d=dmgOf(a,tg,a.dmg,true,cool,lid,tags);if(hit(a,tg,d,t,tags,""))killed=true}
+        if(a.pierce){for(const v of live().filter(u=>u.pos===tg.pos-1))hit(a,v,Math.max(0,1-(a.ap?0:(UNITS[v.k].armor||0))),t,null,"pierce")}
+        if(killed&&a.knock&&a.heavy){const l=leadId();const u=l!=null?U.find(x=>x.id===l):null;if(u&&u.pos>front0){u.pos=Math.max(front0,u.pos-2);u.kb++;u.kbBy=a.label;proc(a,"KNOCKBACK")}}
+        if(killed&&a.chain&&a.heavy&&chain<3){shots++;chain++;proc(a,"DEADEYE")}}}}
+    // 2. the corp moves, lead unit first
+    for(const u of live().sort((a,b)=>b.pos-a.pos||a.id-b.id)){if(u.dead)continue;if(u.jam){u.jam=false;u.jt++;continue}const d=UNITS[u.k];
+      for(let k=0;k<d.spd;k++){const nx=u.pos+1;if(nx>=L){u.dead=true;u.breach=true;u.pos=L;s.core=Math.max(0,s.core-d.br);ev.breaches.push({id:u.id,k:u.k,tick:t,dmg:d.br});break}
+        const w=walls.get(nx);if(!d.air&&w&&w.hp>0){w.press=lv.WALLSUM?(w.press||0)+d.smash:Math.max(w.press||0,d.smash);u.bt++;u.btBy=w.src.join(" + ");
+          if(w.spikes){const a=w.spikeBy;hit(a,u,w.spikes,t,["KILL BOX"],"spikes")}break}
+        u.pos=nx;u.max=Math.max(u.max,nx);
+        if(clay&&!clay.used&&nx===clay.node&&!d.air){clay.used=t;const ca={label:"Claymore",node:null,syn:[]};for(const v of live())if(v.pos===nx&&!UNITS[v.k].air)hit(ca,v,lv.CLAYD,t,null,"");if(u.dead)break}}}
+    for(const w of walls.values())if(w.press){w.hp=Math.max(0,w.hp-w.press);w.press=0;if(w.hp<=0&&!w.broke){w.broke=t;
+      for(const b of w.blasts){const nodes=new Set([w.node,w.node-1]);if(b.deep)nodes.add(w.node-2);for(const v of live().filter(u=>nodes.has(u.pos))){const tags=b.deep?["DEMOLITION"]:[];hit(b,v,Math.max(0,b.blast-(UNITS[v.k].armor||0)),t,tags,"blast")}}}}
+    for(const u of U)if(u.jam&&u.dead)u.jam=false;
+    ev.frames.push({t,queued:U.filter(u=>!u.dead&&!u.on).length,units:U.filter(u=>!u.dead&&u.on).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:u.pos})),walls:[...walls.values()].map(w=>({node:w.node,hp:w.hp})),pops,fired,kills:ev.kills.filter(x=>x.tick===t).length})}
+  // end of round: the front is the farthest any corp unit got (units that hit the core excluded); survivors regroup there
+  let far=s.front,lead=null;for(const u of U)if(!u.breach&&(lv.FRONTDEAD||!u.dead)&&u.max>far){far=u.max;lead=u.id}
+  if(lead===null){for(const u of U)if(!u.breach&&!u.dead&&u.max===far&&lead===null)lead=u.id}
+  ev.to=far;ev.lead=lead;ev.walls=[...walls.values()].map(w=>({node:w.node,hp0:w.hp0,hp:w.hp,broke:w.broke,src:w.src}));ev.clay=clay;
+  for(const u of U){const r={id:u.id,k:u.k,fresh:!!u.fresh,start:u.start,hp0:u.hp0,hp:Math.max(0,u.hp),max:u.max,end:u.dead?(u.breach?L:u.pos):u.pos,dead:u.dead,breach:u.breach,jt:u.jt,jamBy:u.jamBy,bt:u.bt,btBy:u.btBy,kb:u.kb,kbBy:u.kbBy,hits:u.hits,lead:u.id===lead,on:u.on,enter:u.enter};
+    if(u.dead&&!u.breach)r.kill=ev.kills.find(x=>x.id===u.id);if(u.breach)r.br=ev.breaches.find(x=>x.id===u.id);ev.units.push(r)}
+  s.front=far;s.corp=U.filter(u=>!u.dead).map(u=>({id:u.id,k:u.k,hp:u.hp,pos:far}));
+  // pay, XP, level-ups: kills and the round survived; operators are never hurt or downgraded
+  for(const o of F){const os=OS[o.id];if(os.cred){s.credits+=os.cred;ev.cred.push({cs:o.cs,c:os.cred})}const g=(os.kills+1)*(o.tal.includes("LEARN")?2:1);o.xp+=g;ev.xp.push({cs:o.cs,g,kills:os.kills});
+    while(nextXp(s,o)!==null&&o.xp>=nextXp(s,o)){o.lv++;o.offers.push(rollOffer(s,o));ev.lvUp.push({cs:o.cs,lv:o.lv})}}
+  for(const o of s.ops)if(o.spot!==null&&!spotFree(s,o.spot,o)){ev.benched.push(o.cs+"@"+o.spot);o.spot=null}
+  ev.coreTo=s.core;s.hist.push({round:ev.round,from:ev.from,to:ev.to,kills:ev.kills.length,core:ev.coreFrom-ev.coreTo,left:s.corp.length});
+  s.walls=[];s.clay=null;s.fwLeft=s.assets.FIREWALL;s.auction=null;
+  if(s.core<=0)s.result=mkResult(s,"lost");
+  else if(s.round>=lv.ROUNDS)s.result=mkResult(s,"won");
+  else{s.round++;s.credits+=lv.INCOME+(s.kit.fence?1:0);s.freeRR=s.assets.RELAY;rollShop(s);if(s.round===lv.AUCTION)openAuction(s)}
+  return ev}
+function mkResult(s,outcome){const kept=L-s.front;const grade=outcome==="lost"?"overrun":kept>=12?"A":kept>=6?"B":"C";
+  return{outcome,grade,kept,front:s.front,core:s.core,coreMax:s.lv.CORE,rounds:s.hist.length,fight:s.fight,seed:s.seed,doctrine:s.doctrine}}
+function forecast(s){if(s.phase!=="plan"||s.result)return null;const c=clone(s);return resolveRound(c)}
+function reasonOf(r){const nm=UNITS[r.k].n+" #"+r.id;
+  if(r.breach)return{cls:"n",tx:`${nm} reaches the Safehouse at tick ${r.br.tick}: core −${r.br.dmg}${r.jt?` (jammed ${r.jt})`:""}${r.bt?` (held ${r.bt} by ${r.btBy})`:""}`};
+  const hits=Object.entries(r.hits).map(([k,v])=>k+(v>1?" ×"+v:"")).join("; ");
+  if(r.dead)return{cls:"g",tx:`${nm} dies at ${r.kill.node}, tick ${r.kill.tick}: ${hits}`};
+  const why=[];if(r.bt)why.push(`held ${r.bt} tick${r.bt>1?"s":""} by ${r.btBy}`);if(r.jt)why.push(`jammed ${r.jt} by ${r.jamBy}`);if(r.kb)why.push(`knocked back by ${r.kbBy}`);
+  if(!r.on)return{cls:"d",tx:`${nm} is still in the column at round end (enters next round)`};
+  if(r.hp<r.hp0)why.push(`hp ${r.hp0}→${r.hp} (${hits})`);if(!why.length)why.push("walked free");
+  return{cls:r.lead?"s":"d",tx:`${nm} ${r.lead?"sets the front at ":"stops at "}${r.max}: ${why.join("; ")}`}}
+
+
+/* ================= bot (headless) ================= */
+const AMR_BOT=(()=>{
+  const TV={COOLHAND:3,POINTMAN:3,DEMO:3,TWOGUN:4,SPOTTER:2.5,WIRED:3,OVERCLOCK:4,GHOST:2,SCAVENGER:2,BRAWLER:2.5,STEADY:2};
+  const WV={SMG:2.4,RAIL:2.8,GL:2.8,FLAMER:2.2,NAIL:2.2,CHARGE:2.4,BARRIER:2,JAMMER:2.4,DRONES:2.6,LANCE:2.8,PISTOL:2,BLADE:2.4,LONG:3.2};
+  const TP={STAR:9,SHOT:7,DMG:7,CROSS:6.5,HOLSTER:6,REACH:6,AP:5,QUICK:5,PIERCE:4,EXEC:4,TANK:3.5,SKEET:3,HEAD:3,FORT:2,SIGNAL:2,LEARN:2.5};
+  const opVal=(s,o)=>(s.noTraits?0:o.traits.reduce((a,t)=>a+TV[t],0))+o.lv;
+  function score(ev){let hpK=0,cr=0;for(const u of ev.units)if(u.dead&&!u.breach)hpK+=u.hp0;for(const c of ev.cred)cr+=c.c;return(ev.coreFrom-ev.coreTo)*6+(ev.to-ev.from)-0.25*hpK-0.3*cr}
+  function synBonus(s,k){if(s.noTraits||s.noSyn)return 0;let b=0;for(const o of s.ops)if(synOf(s,o,k).length)b+=3;return Math.min(6,b)}
+  function slotsTotal(s){return s.ops.reduce((a,o)=>a+slots(s,o),0)}
+  function draft(s,av){av=av||[];let rr=0;for(let g=0;g<30;g++){let best=-1,bv=0;
+      s.shop.forEach((k,i)=>{if(!k||av.includes(k)||!canBuy(s,i))return;const own=s.wpns.filter(w=>w.k===k).length;let v=WV[k]+synBonus(s,k)+(wouldMerge(s,k)?5:own?1.2:0);
+        if(s.wpns.length>=slotsTotal(s)+1&&!own)v-=3;if(v>bv){bv=v;best=i}});
+      if(best>=0){buy(s,best);continue}
+      if(rr<3&&canReroll(s)&&(s.freeRR>0||s.credits>=s.lv.REROLL+2)){reroll(s);rr++;continue}break}}
+  function auction(s,av){if(!s.auction)return;av=av||[];for(let n=0;n<2;n++){const a=s.auction;let bi=-1,bv=-1;a.ops.forEach((o,i)=>{if(canBuyVet(s,i)&&opVal(s,o)>bv){bv=opVal(s,o);bi=i}});if(bi>=0)buyVet(s,bi)}
+    if(s.auction.wpn&&!av.includes(s.auction.wpn.k)&&s.credits>=s.lv.RARE_COST+2)buyRare(s)}
+  function talents(s){for(const o of s.ops)while(o.offers.length){const off=o.offers[0];let bi=0,bv=-1;off.forEach((e,i)=>{const v=TP[e.k]+(e.k==="CROSS"&&!s.noTraits?TV[e.tr]:0);if(v>bv){bv=v;bi=i}});pickTalent(s,o.id,bi)}}
+  const F=s=>score(forecast(s));
+  function spotsFor(s,o){const out=[];for(let n=1;n<L;n++)if(spotFree(s,n,o)&&!s.ops.some(x=>x!==o&&x.spot===n))out.push(n);return out}
+  function setup(s){for(const o of s.ops)o.spot=null;for(const w of s.wpns)w.hold=null;s.walls=[];s.fwLeft=s.assets.FIREWALL;s.clay=null;
+    const order=[...s.ops].sort((a,b)=>opVal(s,b)-opVal(s,a)||a.id-b.id);
+    for(const o of order){let best=null,bv=Infinity;const opts=[null,...armory(s)];
+      for(const w of opts){if(w)w.hold=o.id;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;best={w:w?w.id:null,n}}o.spot=null}if(w)w.hold=null}
+      if(best){if(best.w!==null)s.wpns.find(x=>x.id===best.w).hold=o.id;o.spot=best.n}}
+    // extra slots (TWO-GUN, SECOND HOLSTER)
+    for(const o of order)for(let k=heldW(s,o).length;k<slots(s,o);k++){let bw=null,bv=F(s);for(const w of armory(s)){w.hold=o.id;const v=F(s);w.hold=null;if(v<bv-1e-9){bv=v;bw=w}}if(bw)bw.hold=o.id;else break}
+    // improvement: move each operator; swap weapons between pairs
+    for(let pass=0;pass<2;pass++){for(const o of fielded(s)){const cur=o.spot;let bn=cur,bv=F(s);for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;bn=n}}o.spot=bn}
+      const ops=fielded(s);for(let i=0;i<ops.length;i++)for(let j=i+1;j<ops.length;j++){const a=heldW(s,ops[i])[0],b=heldW(s,ops[j])[0];if(!a&&!b)continue;const v0=F(s);const si=ops[i].spot,sj=ops[j].spot;
+        if(a)a.hold=ops[j].id;if(b)b.hold=ops[i].id;normalize(s);if(ops[i].spot===null||ops[j].spot===null||F(s)>=v0-1e-9){if(a)a.hold=ops[i].id;if(b)b.hold=ops[j].id;ops[i].spot=si;ops[j].spot=sj;normalize(s)}}}
+    for(const o of s.ops)if(o.spot===null){let bn=null,bv=Infinity;for(const n of spotsFor(s,o)){o.spot=n;const v=F(s);if(v<bv-1e-9){bv=v;bn=n}o.spot=null}o.spot=bn}
+    for(let k=0;k<s.assets.FIREWALL;k++){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){if(!canWall(s,n)||s.walls.some(w=>w.node===n))continue;toggleWall(s,n);const v=F(s);toggleWall(s,n);if(v<bv-1e-9){bv=v;bn=n}}if(bn!==null)toggleWall(s,bn)}
+    if(s.kit.claymore){let bn=null,bv=F(s);for(let n=s.front+1;n<L;n++){setClay(s,n);const v=F(s);s.clay=null;if(v<bv-1e-9){bv=v;bn=n}}s.clay=bn}}
+  function pickCrew(s){while(s.phase==="recruit"){let bi=0,bv=-1;s.recruits.forEach((o,i)=>{const v=opVal(s,o);if(v>bv){bv=v;bi=i}});recruit(s,bi)}}
+  /* pairings in play: "TRAIT + Weapon" for every synergy that was live on the field in a round */
+  function pairsOf(s){const out=new Set();for(const o of fielded(s))for(const w of heldW(s,o).slice(0,slots(s,o)))for(const y of synOf(s,o,w.k))out.add(`${tn(y.t)} + ${WPN[w.k].n} (${y.id})`);return out}
+  function play(seed,fight,opt){opt=opt||{};const s=newState(seed,{...opt,fight});let mism=0;const pr={};let maxKill=0;pickCrew(s);
+    while(!s.result){talents(s);auction(s,opt.avoid);draft(s,opt.avoid);talents(s);setup(s);for(const p of pairsOf(s))pr[p]=(pr[p]||0)+1;const f=forecast(s);const ev=resolveRound(s);maxKill=Math.max(maxKill,ev.kills.length);
+      if(f.to!==ev.to||f.coreTo!==ev.coreTo||f.kills.length!==ev.kills.length||JSON.stringify(f.cred)!==JSON.stringify(ev.cred))mism++}
+    return{...s.result,mism,pairs:Object.keys(pr).filter(p=>pr[p]>=2),maxKill,crew:s.ops.map(o=>`${o.cs} ${o.traits.map(tn).join("/")} L${o.lv}`)}}
+  function table(fight,n,opt){let w=0,kept=0,core=0,A=0,mism=0;const runs=[];for(let i=1;i<=n;i++){const r=play(i,fight,opt);runs.push(r);if(r.outcome==="won"){w++;kept+=r.kept;if(r.grade==="A")A++}core+=r.core;mism+=r.mism}
+    return{fight,wins:w,n,avgKept:w?+(kept/w).toFixed(1):0,gradeA:A,avgCore:+(core/n).toFixed(1),mism,runs}}
+  function all(n,opt){return["easy","medium","hard"].map(f=>table(f,n||20,opt))}
+  return{play,table,all,draft,setup,score,talents,auction,pickCrew}})();
+const AMR={get S(){return typeof UI!=="undefined"&&UI?UI.s:null},newState,resolveRound,forecast,recruit,buy,reroll,sell,equip,unequip,place,unplace,toggleWall,setClay,pickTalent,buyVet,buyRare,
+  canBuy,canPlace,canEquip,canWall,canStart,opCalc,synOf,merge,reasonOf,WPN,TRAITS,TALENTS,SYN,CLS,UNITS,FIGHTS,DOCTRINES,LVDEF,ASSETS,KIT,L,clone};
+if(typeof window!=="undefined"){window.AMR=AMR;window.AMR_BOT=AMR_BOT}
+
+/*__UI__*/
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const X0=110,DX=76,Y0=64,DY=150;
+function nxy(n){if(n>=L)return[X0+DX*8,Y0+DY*2];const r=Math.floor(n/8),i=n%8;return[r%2===0?X0+DX*i:X0+DX*(7-i),Y0+DY*r]}
+function fxy(f){if(f<=0)return[X0+f*DX,Y0];const a=Math.floor(f),b=Math.min(L,a+1),t=f-a;const p=nxy(a),q=nxy(b);return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}
+function dirAt(f){const a=fxy(Math.max(-1,f-0.25)),b=fxy(Math.min(L,f+0.25));const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[dx/m,dy/m]}
+function sxy(n){const [x,y]=nxy(n);if(n===7||n===8)return[x+48,y];if(n===15||n===16)return[x-48,y];return[x,n%2===0?y-44:y+44]}
+const UI={s:null,fight:"medium",seed:1,doctrine:"",assets:{TURRET:0,RELAY:0,NODE:0,SPAWNER:0,CACHE:0,FIREWALL:0},kit:{},crew:[],lv:{},roster:null,raidNo:1,sel:null,tool:null,hover:null,undo:[],anim:null,lastEv:null,log:[],drag:null};
+function start(keep){if(!keep){UI.roster=null;UI.raidNo=1}
+  UI.s=newState(UI.seed,{fight:UI.fight,doctrine:UI.doctrine||null,assets:UI.assets,kit:UI.kit,crew:UI.crew,lv:UI.lv,roster:UI.roster,raidNo:UI.raidNo});UI.undo=[];UI.sel=null;UI.tool=null;UI.hover=null;UI.anim=null;UI.lastEv=null;
+  UI.log=[`Raid ${UI.raidNo}: ${FIGHTS[UI.fight].nm}, seed ${UI.seed}, corp doctrine ${DOCTRINES[UI.s.doctrine].n}.${UI.roster?" Crew carried over: levels and talents kept, weapons re-drafted.":""}`];render()}
+function nextRaid(){const s=UI.s;if(!s.result||s.result.outcome!=="won")return;UI.roster=s.ops.map(o=>({...clone(o),spot:null}));UI.raidNo++;UI.seed++;$("seed").value=UI.seed;start(true)}
+function act(fn){if(UI.anim||UI.s.result)return false;const snap=clone(UI.s);if(!fn(UI.s))return false;UI.undo.push(snap);if(UI.undo.length>300)UI.undo.shift();fixSel();render();return true}
+function fixSel(){const s=UI.s,x=UI.sel;if(!x)return;if(x.op!=null&&!s.ops.some(o=>o.id===x.op))UI.sel=null;if(x.w!=null&&!s.wpns.some(w=>w.id===x.w))UI.sel=null}
+function undo(){if(UI.anim||!UI.undo.length)return;UI.s=UI.undo.pop();fixSel();render()}
+function startRound(){if(UI.anim){finishAnim();return}const s=UI.s;if(!canStart(s)){render();return}const pre=clone(s);const ev=resolveRound(s);UI.undo=[];UI.hover=null;UI.tool=null;UI.sel=null;UI.lastEv=ev;
+  const cr=ev.cred.reduce((a,c)=>a+c.c,0);const pr=Object.entries(ev.procs).map(([k,v])=>`${k} ×${v}`).join(", ");
+  UI.log.push(`Round ${ev.round}: front ${ev.from} → ${ev.to}, ${ev.kills.length} killed, core ${ev.coreFrom} → ${ev.coreTo}${ev.breaches.length?` (${ev.breaches.length} reached it)`:""}${cr?`, +${cr}c from kills`:""}.${pr?` Synergies: ${pr}.`:""}${ev.lvUp.length?` Level up: ${ev.lvUp.map(x=>x.cs+" → "+x.lv).join(", ")}.`:""}${ev.benched.length?` Back off lost ground: ${ev.benched.join(", ")}.`:""}`);
+  if(s.result)UI.log.push(`Result: ${s.result.outcome.toUpperCase()}${s.result.outcome==="won"?`, grade ${s.result.grade}, kept ${s.result.kept} of ${L} ground`:""}.`);
+  UI.anim={ev,i:0,pre};UI.anim.timer=setTimeout(stepAnim,380);render()}
+function stepAnim(){const a=UI.anim;if(!a)return;a.i++;if(a.i>=a.ev.frames.length){finishAnim();return}render();a.timer=setTimeout(stepAnim,380)}
+function finishAnim(){if(!UI.anim)return;clearTimeout(UI.anim.timer);UI.anim=null;fixSel();render()}
+const wById=(s,id)=>s.wpns.find(w=>w.id===id);
+const wName=w=>WPN[w.k].n+stars(w.st);
+/* the state the forecast reads: the real one, or the hovered move applied to a clone */
+function previewState(){const s=UI.s,h=UI.hover,sel=UI.sel;if(!h||UI.anim||s.result||s.phase!=="plan")return{st:s,label:null};const c=clone(s);
+  if(h.spot!==undefined&&sel&&sel.op!=null){const o=c.ops.find(x=>x.id===sel.op);if(o&&o.spot!==h.spot&&place(c,sel.op,h.spot))return{st:c,label:`${o.cs} at spot ${h.spot}`}}
+  if(h.spot!==undefined&&sel&&sel.w!=null){const o=c.ops.find(x=>x.spot===h.spot);if(o&&equip(c,sel.w,o.id))return{st:c,label:`${wName(wById(c,sel.w))} to ${o.cs}`}}
+  if(h.equip!==undefined&&sel&&sel.w!=null){const o=c.ops.find(x=>x.id===h.equip);if(o&&equip(c,sel.w,o.id))return{st:c,label:`${wName(wById(c,sel.w))} to ${o.cs}${o.spot===null?" (on the bench: place it to count)":""}`}}
+  if(h.talent){const o=c.ops.find(x=>x.id===h.talent.oid);const e=o&&o.offers[0]&&o.offers[0][h.talent.i];if(e&&pickTalent(c,o.id,h.talent.i))return{st:c,label:`${o.cs} learns ${TALENTS[e.k].n}${e.tr?" ("+tn(e.tr)+")":""}`}}
+  if(h.node!==undefined&&UI.tool==="wall"&&toggleWall(c,h.node))return{st:c,label:`${c.walls.some(w=>w.node===h.node)?"barricade at":"remove the barricade at"} ${h.node}`};
+  if(h.node!==undefined&&UI.tool==="clay"&&setClay(c,h.node))return{st:c,label:`claymore at ${h.node}`};
+  return{st:s,label:null}}
+function reachOf(s,o){const c=opCalc(s,o);let r=0;for(const x of c.list)if(x.shots||x.jam)r=Math.max(r,x.rng);return r}
+function unitShape(k,x,y,r,fill,dash,hp){const st=`fill="${fill}" stroke="#05080c" stroke-width="1.5"${dash?` stroke-dasharray="2 2" fill-opacity=".35" stroke="${fill}"`:""}`;let sh;
+  if(k==="H")sh=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="2" ${st}/>`;else if(k==="B")sh=`<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" ${st}/>`;
+  else if(k==="R")sh=`<path d="M${x-r} ${y-r+1}L${x+r} ${y-r+1}L${x+r} ${y+2}L${x} ${y+r+2}L${x-r} ${y+2}Z" ${st}/>`;
+  else if(k==="D")sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/><circle cx="${x}" cy="${y}" r="${r+3}" fill="none" stroke="${fill}" stroke-width="1" opacity=".7"/>`;else sh=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+  return sh+(hp!==null?`<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="${hp>9?9:10}" font-weight="700" fill="${dash?"#d9e2ec":"#05080c"}">${hp}</text>`:"")}
+function drawUnits(list){let o="";const by=new Map();for(const u of list){if(!by.has(u.pos))by.set(u.pos,[]);by.get(u.pos).push(u)}
+  for(const [pos,g] of by){g.sort((a,b)=>(a.inc?1:0)-(b.inc?1:0)||a.id-b.id);g.forEach((u,k)=>{const col=Math.floor(k/3),lat=(k%3-1)*17;const f=pos-col*0.24;const [x,y]=fxy(f);const [dx,dy]=dirAt(f);
+    o+=unitShape(u.k,x-dy*lat,y+dx*lat,8,UNITS[u.k].col,u.inc,u.inc?null:u.hp)})}return o}
+function flag(n,txt,col,up){const [x,y]=nxy(Math.min(n,L));const yy=up?y-30:y+30;return`<line x1="${x}" y1="${y}" x2="${x}" y2="${yy}" stroke="${col}" stroke-width="2"/><rect x="${x-2}" y="${up?yy-15:yy}" width="${txt.length*7+10}" height="15" rx="2" fill="${col}"/><text x="${x+3}" y="${up?yy-4:yy+11}" font-size="11" font-weight="700" fill="#05080c" font-family="Oxanium,sans-serif">${txt}</text>`}
+function renderMap(P,fc){const A=UI.anim;const s=A?A.pre:P.st;const real=A?A.pre:UI.s;const fr=real.front;let o="";const gap=s.lv.GAP;const tk=A?A.i+1:0;const plan=real.phase==="plan";
+  o+=`<text x="${X0-8}" y="${Y0+36}" text-anchor="end" font-size="11" fill="#c792ea" font-family="Oxanium,sans-serif">CORP</text><text x="${X0-8}" y="${Y0+49}" text-anchor="end" font-size="11" fill="#c792ea" font-family="Oxanium,sans-serif">ENTRY</text>`;
+  for(let n=0;n<L;n++){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#05080c" stroke-width="22" stroke-linecap="round"/>`}
+  for(let n=0;n<L;n++){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);const lost=n+1<=fr,nogo=!lost&&n+1<=fr+gap;o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lost?"#3b2747":nogo?"#4a1f28":"#22303f"}" stroke-width="14" stroke-linecap="round"/>`}
+  const glow=(a,b,col,op)=>{let g="";for(let n=Math.max(0,a);n<Math.min(L,b);n++){const [x1,y1]=nxy(n),[x2,y2]=nxy(n+1);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="14" stroke-opacity="${op}" stroke-linecap="round"/>`}
+    if(a===b){const [x,y]=nxy(a);g+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" fill-opacity="${op}"/>`}return g};
+  for(const n of s.turrets)o+=glow(n-2,n+2,"#ffe066",.14);
+  const selOp=UI.sel&&UI.sel.op!=null?s.ops.find(x=>x.id===UI.sel.op):null;
+  for(const op of s.ops)if(op.spot!==null){const r=reachOf(s,op);const strong=selOp&&op.id===selOp.id&&!A;o+=glow(op.spot-r,op.spot+r,"#36d6c3",strong?.5:.18)}
+  for(let n=0;n<=L-1;n++){const [x,y]=nxy(n);const lost=n<=fr;o+=`<circle data-node="${n}" cx="${x}" cy="${y}" r="9" fill="${lost?"#1e1626":"#0f161f"}" stroke="${lost?"#5a3a6e":"#3a4a5e"}" stroke-width="1.2" style="cursor:${UI.tool?"pointer":"default"}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9" fill="${lost?"#7a5a8e":"#9fb0c3"}" pointer-events="none">${n}</text>`}
+  if(gap>0&&fr+1<L){const a=fr+1,b=Math.min(L-1,fr+gap);const [x,y]=fxy((a+b)/2);o+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="9" fill="#ff5d6c" font-family="Oxanium,sans-serif" pointer-events="none">NO-GO</text>`}
+  {const [x,y]=nxy(L);const c=A?real.core-A.ev.breaches.filter(b=>b.tick<=tk).reduce((a,b)=>a+b.dmg,0):real.core;o+=`<rect x="${x-20}" y="${y-22}" width="40" height="44" rx="4" fill="#102a26" stroke="#36d6c3" stroke-width="2"/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="9" fill="#36d6c3" font-family="Oxanium,sans-serif">CORE</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="14" font-weight="700" fill="${c<=s.lv.CORE/3?"#ff5d6c":"#d9e2ec"}" font-family="Oxanium,sans-serif">${c}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="10" fill="#36d6c3" font-family="Oxanium,sans-serif">SAFEHOUSE</text>`}
+  // spots and paired operators
+  const T=teamOf(s,fielded(s));
+  for(let n=1;n<L;n++){const [sx,sy]=sxy(n),[nx,ny]=nxy(n);const op=s.ops.find(x=>x.spot===n);const tur=s.turrets.includes(n);const legal=plan&&spotFree(s,n,selOp)&&!tur;const legalAny=plan&&spotFree(s,n,null);
+    o+=`<line x1="${sx}" y1="${sy}" x2="${nx}" y2="${ny}" stroke="${legal||op?"#2f4a52":"#241c2c"}" stroke-width="1.5"/>`;
+    if(tur){o+=`<rect x="${sx-11}" y="${sy-11}" width="22" height="22" rx="3" fill="#2b2a12" stroke="#ffe066" stroke-width="1.5"/><text x="${sx}" y="${sy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe066" font-family="Oxanium,sans-serif">T</text>`;continue}
+    if(op){const selc=selOp&&op.id===selOp.id;const ws=heldW(s,op).slice(0,slots(s,op));const syn=ws.some(w=>synOf(s,op,w.k).length);const up=n%2===0||n===7||n===8||n===15||n===16;
+      o+=`<g data-spot="${n}" style="cursor:pointer">${syn?`<circle cx="${sx}" cy="${sy}" r="19" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="4 2"/>`:""}<circle cx="${sx}" cy="${sy}" r="15" fill="#0f2b28" stroke="${selc?"#ffe066":"#36d6c3"}" stroke-width="${selc?3:2}"/><text x="${sx}" y="${sy+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#36d6c3" font-family="Oxanium,sans-serif">${esc(op.cs.slice(0,2).toUpperCase())}</text>`;
+      const wt=ws.length?ws.map(w=>WPN[w.k].ab+(w.st>1?"★"+w.st:"")).join("+"):"no gun";o+=`<text x="${sx}" y="${sy+27}" text-anchor="middle" font-size="9" font-weight="700" fill="${syn?"#ffe066":"#9fb0c3"}" font-family="Oxanium,sans-serif">${esc(wt)} L${op.lv}</text></g>`;continue}
+    if(legal){const hov=UI.hover&&UI.hover.spot===n&&selOp;const ghostOnly=!legalAny;o+=`<circle data-spot="${n}" cx="${sx}" cy="${sy}" r="11" fill="${hov?"#173a36":"#0b1117"}" stroke="${ghostOnly?"#c792ea":"#36d6c3"}" stroke-opacity="${selOp?.9:.45}" stroke-width="1.5" stroke-dasharray="3 2" style="cursor:pointer"/>`}
+    else o+=`<circle cx="${sx}" cy="${sy}" r="4" fill="#241c2c"/>`}
+  const wl=A?(A.ev.frames[A.i]||{walls:[]}).walls.map(w=>({node:w.node,hp:w.hp,hp0:(A.ev.walls.find(x=>x.node===w.node)||{}).hp0})):fc?fc.walls:[];
+  for(const w of wl){const [x,y]=nxy(w.node);const [dx,dy]=dirAt(w.node-0.5);const px=-dy,py=dx;const broke=w.hp<=0;
+    o+=`<line x1="${x-dx*11+px*14}" y1="${y-dy*11+py*14}" x2="${x-dx*11-px*14}" y2="${y-dy*11-py*14}" stroke="#ff9f43" stroke-width="6" stroke-opacity="${broke?.3:1}" stroke-dasharray="${broke?"3 3":""}"/>`;
+    const vert=Math.abs(dy)>0.5;o+=`<text x="${vert?x+30:x-dx*11}" y="${vert?y-dy*11+4:y-20}" text-anchor="middle" font-size="10" font-weight="700" fill="#ff9f43">${A?w.hp:w.hp0+(w.hp<w.hp0?"→"+w.hp:"")}</text>`}
+  const clayN=A?null:s.clay;if(clayN!==null&&clayN!==undefined){const [x,y]=nxy(clayN);o+=`<path d="M${x} ${y-8}L${x+8} ${y}L${x} ${y+8}L${x-8} ${y}Z" fill="none" stroke="#ffe066" stroke-width="2"/>`}
+  o+=flag(fr,"FRONT "+fr,"#c792ea",true);
+  if(fc&&!A){if(fc.to>fr)o+=flag(fc.to,"WILL REACH "+fc.to,"#ffe066",false);
+    const kn={};for(const k of fc.kills)kn[k.node]=(kn[k.node]||0)+1;for(const [n,c] of Object.entries(kn)){const [x,y]=nxy(+n);o+=`<text x="${x+12}" y="${y-9}" font-size="12" font-weight="700" fill="#ff5d6c">✕${c>1?c:""}</text>`}
+    if(fc.breaches.length){const [x,y]=nxy(L);o+=`<text x="${x}" y="${y-30}" text-anchor="middle" font-size="12" font-weight="700" fill="#ff5d6c">−${fc.coreFrom-fc.coreTo}</text>`}}
+  if(A){const f2=A.ev.frames[A.i];if(f2){o+=drawUnits(f2.units.map(u=>({...u})));
+      const pn={};for(const p of f2.pops){const k=p.node;pn[k]=pn[k]||{d:0,g:false,n:0};pn[k].d+=p.d;pn[k].n++;pn[k].g=pn[k].g||p.g}
+      for(const [n,p] of Object.entries(pn)){const [x,y]=nxy(Math.min(+n,L-1));o+=`<text x="${x}" y="${y-22}" text-anchor="middle" font-size="${p.d>=10?15:12}" font-weight="700" fill="${p.g?"#ffe066":"#ff9f9f"}" font-family="Oxanium,sans-serif" stroke="#05080c" stroke-width="3" paint-order="stroke">−${p.d}</text>`}
+      const fs={};for(const f of f2.fired){(fs[f.node]=fs[f.node]||[]).push(f.id)}for(const [n,ids] of Object.entries(fs)){const [x,y]=sxy(+n);const up=+n%2===0;o+=`<text x="${x}" y="${up?y-36:y+44}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe066" font-family="Oxanium,sans-serif" stroke="#05080c" stroke-width="3" paint-order="stroke">${esc(ids.join(" · "))}!</text>`}
+      if(f2.queued){const [x,y]=nxy(0);o+=`<text x="${x}" y="${y+26}" text-anchor="middle" font-size="10" fill="#c792ea">+${f2.queued} queued</text>`}}
+    for(const k of A.ev.kills)if(k.tick<=tk){const [x,y]=nxy(k.node);o+=`<text x="${x+12}" y="${y-9}" font-size="12" font-weight="700" fill="#ff5d6c">✕</text>`}
+    const kills=A.ev.kills.filter(k=>k.tick<=tk).length;
+    o+=`<text x="380" y="20" text-anchor="middle" font-size="14" fill="#ffe066" font-family="Oxanium,sans-serif">ROUND ${A.ev.round} · TICK ${A.i+1} / ${A.ev.frames.length} · KILLS ${kills} (Space skips)</text>`}
+  else if(!real.result&&plan){const inc=(real.waves[real.round-1]||[]).filter(x=>!x.cut).map((x,k)=>({id:1e4+k,k:x.k,pos:real.front,inc:true}));o+=drawUnits([...real.corp.map(u=>({...u})),...inc])}
+  else o+=drawUnits(real.corp.map(u=>({...u})));
+  $("map").innerHTML=o}
+/* ---------- text helpers ---------- */
+function wTx(c){const p=[];if(c.shots)p.push(`${c.shots} shot${c.shots>1?"s":""} × ${c.splash?(c.dmg+c.sAdd)*c.sMul:c.dmg}${c.splash?(c.ahead?" on 3 nodes":c.behind?" on 2 nodes":" whole node"):""} · reach ${c.rng}${c.ap?" · no armor":""}${c.big?" · toughest":""}${c.silentX>1?` · ×${c.silentX} unhurt`:""}`);
+  if(c.jam)p.push(`jams ${c.jam} · reach ${c.rng}`);if(c.wall)p.push(`barricade ${c.wall} hp${c.spikes?` · spikes ${c.spikes}`:""}${c.blast?` · blast ${c.blast}`:""}`);return p.join(" · ")}
+const DUMMY={id:-1,cs:"",traits:[],tal:[],spot:null};
+function wBaseTx(s,k,st){return wTx(wCalc({...s,noTraits:true},DUMMY,{id:-1,k,st,hold:null},0,{}))}
+function tagChips(tags){return tags.map(t=>`<span class="tag t_${t}" title="${esc(TAGS[t])}">${t}</span>`).join("")}
+function pairsFor(s,k){const out=[];if(s.noTraits)return out;for(const o of s.ops)for(const y of synOf(s,o,k))out.push(`${o.cs} → ${y.id}`);return out}
+function opCard(s,o,mode){const d=document.createElement("div");const sel=UI.sel&&UI.sel.op===o.id;d.className="opc"+(sel?" sel":"")+(o.spot===null&&mode==="crew"?" bench":"");d.dataset.oid=o.id;
+  const nx=nextXp(s,o);const c=mode==="crew"?opCalc(s,o):opCalc(s,{...o,spot:null},[],{});const ws=mode==="crew"?heldW(s,o).slice(0,slots(s,o)):[];const syn=[...new Set(c.list.flatMap(x=>x.syn))];
+  let h=`<div class="nm"><span>${esc(o.cs)}</span> <span class="cls">${CLS[o.cls].n}</span> <span class="lvl">Lv ${o.lv}${nx!==null?` · xp ${o.xp}/${nx}`:" · max"}</span>${o.vet?' <span class="vet">VET</span>':""}</div>`;
+  h+=`<div class="chips">${o.traits.map(t=>`<span class="chip tr" title="${esc(TRAITS[t].tx)}">${TRAITS[t].n}</span>`).join("")}${o.tal.map(k=>`<span class="chip tl" title="${esc(TALENTS[k].tx)}">${TALENTS[k].n}</span>`).join("")}</div>`;
+  if(mode==="crew"){h+=`<div class="chips">`;for(const w of ws){const ws2=UI.sel&&UI.sel.w===w.id;h+=`<span class="wchip${ws2?" sel":""}" data-wid="${w.id}" draggable="true" title="Click to pick it up (then click another operator, or Backspace to send it to the armory)">${esc(wName(w))} ${tagChips(WPN[w.k].tags)}<b class="x" data-unequip="${w.id}" title="To the armory">✕</b></span>`}
+    for(let i=ws.length;i<slots(s,o);i++)h+=`<span class="wchip empty">${i===0?"unarmed: sidearm (click a weapon, then here)":"free slot"}</span>`;h+="</div>"}
+  if(syn.length)h+=`<div class="chips">${syn.map(id=>`<span class="chip sy" title="${esc(SYN.find(y=>y.id===id).tx)}">${id}</span>`).join("")}</div>`;
+  if(mode==="crew")h+=`<div class="num">${c.list.map(x=>`<div>${esc(x.nm)}: ${esc(wTx(x))}</div>`).join("")}${c.why.length?`<div class="d">reach +${c.rb}: ${esc(c.why.join(", "))}</div>`:""}</div><div class="d">${o.spot!==null?"spot "+o.spot:"bench (not placed)"}${hasT(s,o,"GHOST")?" · may stand in the no-go zone":""}</div>`;
+  else h+=`<div class="d">${esc(CLS[o.cls].tk)}</div>`;
+  if(mode==="crew"&&o.offers.length){h+=`<div class="offer"><b>LEVEL ${o.lv-o.offers.length+1}: pick a talent</b>${o.offers[0].map((e,i)=>`<button data-tal="${i}" title="${esc(TALENTS[e.k].tx)}">${TALENTS[e.k].n}${e.tr?": "+tn(e.tr):""}<span>${esc(e.tr?TRAITS[e.tr].tx:TALENTS[e.k].tx)}</span></button>`).join("")}</div>`}
+  d.innerHTML=h;return d}
+function wCard(s,w,k,i,shop){const b=document.createElement("button");const st=w?w.st:1;const kk=w?w.k:k;const sel=w&&UI.sel&&UI.sel.w===w.id;const m=shop&&wouldMerge(s,kk);const prs=pairsFor(s,kk);
+  b.className="card"+(m?" merge":"")+(sel?" sel":"")+(prs.length?" pairs":"");if(w){b.dataset.wid=w.id;b.draggable=true}
+  b.innerHTML=`<span class="nm">${shop?i+1+" ":""}${esc(WPN[kk].n)}${st>1?` <span class="star">${"★".repeat(st)}</span>`:""} <span class="cost">${shop?costOf(s,kk)+"c":"sells "+sellValue(s,w)+"c"}</span></span><span>${tagChips(WPN[kk].tags)}</span><span class="tx">${esc(wBaseTx(s,kk,st))}</span>${m?`<span class="tx star">${mergeN(s)===2?"2nd":"3rd"} copy: ★2!</span>`:""}${prs.length?`<span class="tx gold">${esc(prs.join(" · "))}</span>`:""}`;return b}
+function renderSide(P,fc,lite){const s=UI.s;const r=s.result;const plan=s.phase==="plan";
+  $("banner").innerHTML=r?`<div class="banner ${r.outcome==="lost"?"lost":r.grade==="C"?"damaged":"won"}">${r.outcome==="lost"?`OVERRUN: the core fell in round ${r.rounds}. Restart (R) or try another seed.`:`HELD for ${r.rounds} rounds. Ground kept ${r.kept} of ${L} · grade ${r.grade} · core ${r.core}/${r.coreMax}. <button id="nextRaid">Next raid with this crew (N)</button>`}</div>`:"";
+  if(r&&r.outcome==="won")$("nextRaid").onclick=nextRaid;
+  $("raid").textContent=s.raidNo;$("rnd").textContent=`${Math.min(s.round,s.lv.ROUNDS)}/${s.lv.ROUNDS}`;$("core").textContent=`${s.core}/${s.lv.CORE}`;$("cred").textContent=s.credits;$("front").textContent=`${s.front}/${L}`;
+  $("doc").textContent=DOCTRINES[s.doctrine].n;$("doc").title=DOCTRINES[s.doctrine].tx;
+  [...$("steps").children].forEach((e,i)=>e.classList.toggle("on",UI.anim?i===3:!r&&(s.phase==="recruit"?i===0:i===1||i===2)));
+  let f="";if(UI.anim)f=`<span class="s big">Round ${UI.anim.ev.round} playing…</span> <span class="d">Space to skip.</span>`;
+  else if(r)f=`<span class="d">Fight over. Rounds: ${s.hist.map(h=>`${h.from}→${h.to}`).join(", ")}.</span>`;
+  else if(!plan)f=`<span class="s big">Pick your crew: ${s.ops.length}/${s.lv.CREW}.</span> <span class="d">Corp doctrine this fight: <b>${DOCTRINES[s.doctrine].n}</b>. ${esc(DOCTRINES[s.doctrine].tx)}</span>`;
+  else if(fc){const lost=fc.to-fc.from,cd=fc.coreFrom-fc.coreTo;const N=fc.units.length;const cr=fc.cred.reduce((a,c)=>a+c.c,0);
+    const le=UI.lastEv;if(le&&!P.label)f+=`<div class="d">Round ${le.round} result: front ${le.from} → ${le.to}, ${le.kills.length} killed, core −${le.coreFrom-le.coreTo}${le.benched.length?`; off lost ground: ${le.benched.join(", ")}`:""}.</div>`;
+    f+=P.label?`<div class="s">PREVIEW: ${esc(P.label)} (click to do it)</div>`:`<div class="s">FORECAST, round ${s.round}:</div>`;
+    f+=`<div class="big">${lost?`Front <span class="n">${fc.from} → ${fc.to}</span> (−${lost} ground)`:`<span class="g">Front holds at ${fc.from}</span>`} · Core ${cd?`<span class="n">${fc.coreFrom} → ${fc.coreTo}</span>`:`<span class="g">safe</span>`} · <span class="g">${fc.kills.length}</span>/${N} killed</div>`;
+    const pr=Object.entries(fc.procs);if(pr.length||cr||fc.lvUp.length)f+=`<div>${pr.length?`<span class="s">Synergies fire: ${pr.map(([k,v])=>`${k} ×${v}`).join(", ")}.</span> `:""}${cr?`<span class="g">+${cr}c from kills (${fc.cred.map(c=>c.cs+" "+c.c).join(", ")}).</span> `:""}${fc.lvUp.length?`<span class="s">Level up: ${fc.lvUp.map(x=>x.cs+" → Lv "+x.lv).join(", ")}.</span>`:""}</div>`;
+    const rs=fc.units.map(u=>({u,r:reasonOf(u)})).sort((a,b)=>(b.u.breach-a.u.breach)||(b.u.lead-a.u.lead)||(a.u.dead-b.u.dead)||b.u.max-a.u.max||a.u.id-b.u.id);
+    f+=`<ul>${rs.slice(0,12).map(x=>`<li class="${x.r.cls}">${esc(x.r.tx)}</li>`).join("")}${rs.length>12?`<li class="d">+${rs.length-12} more (killed or behind)</li>`:""}</ul>`;
+    if(s.round>=s.lv.ROUNDS)f+=`<div class="s">Last round: hold it and you win.</div>`}
+  $("fc").innerHTML=f;
+  // hint
+  let h="";const sel=UI.sel;if(r||UI.anim)h="";else if(!plan)h=`Recruit ${s.lv.CREW-s.ops.length} more (click a card or press 1-${s.recruits.length}). Traits are rolled now and never change in a raid.`;
+  else if(pending(s).length)h=`${pending(s).map(o=>o.cs).join(", ")} levelled up: pick a talent on the card (hover one to preview it).`;
+  else if(UI.tool==="wall")h=`Click a track node ahead of the no-go zone to drop a barricade (${s.fwLeft} left); click one to lift it.`;else if(UI.tool==="clay")h="Click a track node for the claymore (one per round).";
+  else if(sel&&sel.w!=null){const w=wById(s,sel.w);h=w?`${wName(w)} picked up: click an operator (card or map) to pair it; gold = a synergy.${w.hold!==null?" Backspace = to the armory.":""} S sells it.`:""}
+  else if(sel&&sel.op!=null){const o=s.ops.find(x=>x.id===sel.op);h=o?`${o.cs} selected: hover a spot to preview, click to place${o.spot!==null?" (Backspace = bench)":""}.`:""}
+  else if(!s.wpns.length)h="Buy weapons from the shop (keys 1-5). Gold text on a weapon = it makes a synergy with one of your operators.";
+  else if(armory(s).length&&s.ops.some(o=>heldW(s,o).length<slots(s,o)))h="Pair: click a weapon in the armory, then an operator.";
+  else if(benched(s).length)h="Click an operator, then a dashed spot beside the track.";else h="Press Space to play the round.";
+  $("hint").textContent=h;
+  if(lite)return;
+  // recruit and auction
+  const rc=$("recruit");rc.innerHTML="";rc.hidden=plan||!!r;if(!plan&&!r){s.recruits.forEach((o,i)=>{const c=opCard(s,o,"recruit");c.querySelector(".nm").insertAdjacentHTML("afterbegin",`<span class="key">${i+1}</span> `);c.onclick=()=>act(st=>recruit(st,i));rc.append(c)})}
+  const au=$("auction");au.innerHTML="";const A=s.auction;au.hidden=!A||!plan||!!r;
+  if(A&&plan&&!r){au.insertAdjacentHTML("beforeend",`<div class="lab2">ROUND ${s.round} AUCTION: veterans (level 2, a talent, 2 traits) ${s.lv.VET_COST}c${s.kit.bunks?" (bunks: take both)":" (take one)"}; a rare weapon ${s.lv.RARE_COST}c. Gone when the round starts.</div>`);
+    const row=document.createElement("div");row.className="crew";A.ops.forEach((o,i)=>{const c=opCard(s,o,"recruit");const b=document.createElement("button");b.textContent=`Hire ${o.cs} (${s.lv.VET_COST}c)`;b.disabled=!canBuyVet(s,i);b.onclick=e=>{e.stopPropagation();act(st=>buyVet(st,i))};c.append(b);row.append(c)});au.append(row);
+    if(A.wpn&&!A.wTaken){const c=wCard(s,{id:-9,k:A.wpn.k,st:A.wpn.st,hold:null},null,0,false);c.querySelector(".cost").textContent=`${s.lv.RARE_COST}c`;c.disabled=!canBuyRare(s);c.onclick=()=>act(st=>buyRare(st));c.draggable=false;delete c.dataset.wid;au.append(c)}}
+  // shop
+  const sh=$("shop");sh.innerHTML="";$("shopRow").hidden=!plan||!!r;s.shop.forEach((k,i)=>{if(!k){const b=document.createElement("button");b.className="card empty";b.innerHTML=`<span class="tx">sold</span>`;b.disabled=true;sh.append(b);return}
+    const b=wCard(s,null,k,i,true);b.disabled=!canBuy(s,i)||!!UI.anim;b.onclick=()=>act(st=>buy(st,i));sh.append(b)});
+  $("reroll").disabled=!canReroll(s)||!!UI.anim;$("reroll").textContent=s.freeRR>0?`Reroll (Q): free ×${s.freeRR}`:`Reroll (Q): ${s.lv.REROLL}c`;
+  $("shopNote").textContent=`armory ${armory(s).length}/${s.lv.ARMORY} · +${s.lv.INCOME+(s.kit.fence?1:0)}c next round · ${mergeN(s)} copies merge into ★`;
+  // crew
+  const cw=$("crew");cw.innerHTML="";$("crewRow").hidden=!plan;for(const o of [...fielded(s).sort((a,b)=>a.spot-b.spot),...benched(s)]){const c=opCard(s,o,"crew");cw.append(c)}
+  $("crewNote").textContent=`${fielded(s).length} placed · crew ${s.ops.length}/${maxOps(s)}`;
+  const ar=$("armory");ar.innerHTML="";$("armRow").hidden=!plan;for(const w of armory(s)){const b=wCard(s,w,null,0,false);ar.append(b)}if(!armory(s).length)ar.innerHTML=`<span class="note">empty: unpaired weapons wait here and carry over</span>`;
+  const tb=$("tools");tb.innerHTML="";const tool=(k,label,on)=>{if(!on)return;const b=document.createElement("button");b.className="tool"+(UI.tool===k?" sel":"");b.textContent=label;b.disabled=!!UI.anim||!!r||!plan;b.onclick=()=>{UI.sel=null;UI.tool=UI.tool===k?null:k;render()};tb.append(b)};
+  tool("wall",`Barricade (B): ${s.fwLeft} of ${s.assets.FIREWALL} left`,s.assets.FIREWALL>0);tool("clay",`Claymore (C)${s.clay!==null?": at "+s.clay:""}`,!!s.kit.claymore);
+  $("endBtn").disabled=!!r||(!UI.anim&&!canStart(s));$("endBtn").textContent=UI.anim?"SKIP (Space)":`START ROUND ${s.round} (Space)`;$("undo").disabled=!UI.undo.length||!!UI.anim;$("sell").disabled=!(sel&&sel.w!=null)||!!UI.anim||!!r;
+  // synergy panel
+  const F=fielded(s);let sy=`<table class="hist"><tr><th>Synergy</th><th>Trait × tag</th><th>Effect</th><th>Your crew</th></tr>`;
+  for(const y of SYN){const live=[],could=[];for(const o of s.ops){const hs=heldW(s,o).slice(0,slots(s,o)).filter(w=>WPN[w.k].tags.includes(y.g));if(!o.traits.includes(y.t)||s.noTraits)continue;if(hs.length)live.push(`${o.cs} + ${wName(hs[0])}${o.spot===null?" (bench)":""}`);else could.push(o.cs)}
+    sy+=`<tr class="${live.length?"live":""}"><td><b>${y.id}</b></td><td>${tn(y.t)} × ${y.g}</td><td>${esc(y.tx)}</td><td>${live.length?`<span class="gold">LIVE: ${esc(live.join(", "))}</span>`:could.length?`<span class="d">${esc(could.join(", "))}: add a ${y.g} weapon</span>`:""}</td></tr>`}
+  $("syn").innerHTML=sy+"</table>";
+  // waves
+  let w=`<b style="font-family:var(--display)">Corp reinforcements</b> <span class="note">(${DOCTRINES[s.doctrine].n} doctrine; ${s.lv.ENTRY} enter a tick; survivors carry over; NODE intel shows rounds ahead)</span>`;
+  s.waves.forEach((wv,i)=>{const rr=i+1;const past=rr<s.round||(r&&rr<=s.hist.length),cur=rr===s.round&&!r;const vis=past||cur||rr<=s.round+s.assets.NODE;
+    w+=`<div class="wv${past?" past":""}${cur?" cur":""}"><span class="wl">Round ${rr}${cur?" (now)":""}</span>${vis?wv.map(x=>`<span class="chip${x.cut?" cut":""}" style="color:${UNITS[x.k].col}" title="${UNITS[x.k].n} ${unitHp(s,x.k)} hp${x.cut?": struck by SPAWNER":""}">${UNITS[x.k].n}</span>`).join(""):`<span class="chip hid">${wv.filter(x=>!x.cut).length} units, types unknown (hold a NODE)</span>`}</div>`});
+  if(s.corp.length&&!r)w+=`<div class="wv"><span class="wl">Survivors</span>${s.corp.map(u=>`<span class="chip" style="color:${UNITS[u.k].col}">${UNITS[u.k].n} ${u.hp}hp</span>`).join("")}</div>`;
+  $("waves").innerHTML=w;
+  $("histBox").innerHTML=s.hist.length?`<table class="hist"><tr><th>Round</th><th>Front</th><th>Ground lost</th><th>Killed</th><th>Core hit</th><th>Survivors</th></tr>${s.hist.map(x=>`<tr><td>${x.round}</td><td>${x.from} → ${x.to}</td><td>${x.to-x.from}</td><td>${x.kills}</td><td>${x.core||"-"}</td><td>${x.left}</td></tr>`).join("")}</table>`:`<span class="note">Round results will list here.</span>`;
+  $("log").textContent=UI.log.slice(-12).join("\n")}
+function render(lite){const P=previewState();const fc=UI.s.result||UI.anim?null:forecast(P.st);renderMap(P,fc);renderSide(P,fc,lite)}
+/* ---------- static panels ---------- */
+function buildPanels(){
+  const lv={...LVDEF,...UI.lv};$("rTx").textContent=lv.ROUNDS;$("tTx").textContent=lv.TICKS;$("cTx").textContent=lv.CREW;$("rcTx").textContent=lv.RECRUITS;$("auTx").textContent=lv.AUCTION;
+  const tx=t=>t.replace(/CLAYD/g,lv.CLAYD).replace(/TURD/g,lv.TURD).replace(/FWHP/g,lv.FWHP);
+  let a="";for(const [k,t] of Object.entries(ASSETS))a+=`<label><input type="number" min="0" max="4" id="as_${k}" value="${UI.assets[k]||0}"> <span><b>${k}</b> ×n: ${tx(t)}.</span></label>`;
+  a+=`<label><span><b>Netrun crew</b> (your Takeover operatives; guaranteed among the recruits, up to 2):</span></label><div class="row">${CLK.map(k=>`<label style="margin:0"><input type="checkbox" id="cr_${k}"${UI.crew.includes(k)?" checked":""}> ${CLS[k].n}</label>`).join("")}</div>`;
+  a+=`<p class="note">CORE and ICE segments do nothing here.</p>`;$("assets").innerHTML=a;
+  for(const k of Object.keys(ASSETS))$("as_"+k).onchange=e=>{UI.assets[k]=Math.max(0,Math.min(4,Math.floor(+e.target.value)||0));start()};
+  for(const k of CLK)$("cr_"+k).onchange=e=>{if(e.target.checked){if(UI.crew.length>=2){e.target.checked=false;return}UI.crew.push(k)}else UI.crew=UI.crew.filter(x=>x!==k);start()};
+  let k2="";for(const [k,d] of Object.entries(KIT))k2+=`<label><input type="checkbox" id="kt_${k}"${UI.kit[k]?" checked":""}> <span><b>${d.n}</b>: ${tx(d.tx)}</span></label>`;$("kit").innerHTML=k2;
+  for(const k of Object.keys(KIT))$("kt_"+k).onchange=e=>{UI.kit[k]=e.target.checked;start()};
+  $("rules").innerHTML=`<b>Crew:</b> pick ${lv.CREW} of ${lv.RECRUITS} recruits rolled by the seed. Each operator has a class (its Takeover cards) and 1-2 traits rolled at recruit. Operators never get hurt, upgraded or downgraded by the raid. At round ${lv.AUCTION} an auction offers 2 veterans (level 2, a talent, 2 traits; ${lv.VET_COST}c, take one) and a rare weapon (${lv.RARE_COST}c).<br>
+  <b>Round:</b> DRAFT (buy weapons, sell, reroll; ${lv.CREW>0?3:3} copies of one weapon at one star merge into the next star, ★1 → ★2 → ★3, which multiplies its damage, jams, barricade hp and blast) and PAIR + SET UP (click a weapon, then an operator; click an operator, then a spot; FIREWALL barricades, a claymore). An operator holds 1 weapon (TWO-GUN or SECOND HOLSTER: more); unarmed, it fires a 1-damage sidearm. Unpaired weapons wait in the armory (${lv.ARMORY} slots) and carry over; re-pairing is free. Then the ROUND plays ${lv.TICKS} ticks. The corp enters the track ${lv.ENTRY} units a tick (survivors first), so a big wave arrives as a column; units still queued at the end of a round come in next round. Each tick: (1) every weapon acts, in spot order, then the turrets: a shooter hits the most advanced unit in reach that it can hurt (Long Rifle and COOL HAND's first shot: the toughest); a splash weapon hits every unit on that node; a jammer jams the fastest units in reach (they skip this tick's move); (2) the corp moves, lead unit first: 1 node a tick, Bikes 2. A ground unit cannot step onto a barricade; it pushes instead, and each tick a barricade loses the sum of the smashes of the units at it (Trooper 1, Bike 1, Riot 2, Heavy 3). Drones fly over. A unit past node ${L-1} hits the core for its breach and is gone.<br>
+  <b>Damage:</b> weapon damage × stars, + talents and flat traits (POINT MAN, BRAWLER, TANK BUSTER, SKEET), then × every multiplier that applies (COOL HAND, SILENT on an unhurt unit, BREACHER, BLACKOUT, DEMOLITION), then − armor (Heavy 1, Riot 2) unless the hit ignores armor.<br>
+  <b>Synergies:</b> an operator trait × a tag on the weapon it holds (12, listed in the Synergies panel). They multiply, and two traits or two weapons can stack several on one operator.<br>
+  <b>XP and talents:</b> each operator fielded in a round earns 1 XP plus 1 per kill (FAST LEARNER doubles it). Levels at ${lv.XP2} / ${lv.XP3} / ${lv.XP4} / ${lv.XP5} XP; each level offers 1 of 3 talents, kept for good (in the campaign, across raids: try "Next raid with this crew" after a win).<br>
+  <b>The front:</b> when the round ends, the front moves to the farthest surviving corp unit and every survivor regroups there. It never moves back. Ground behind it is lost; the ${lv.GAP} nodes ahead are a <b>no-go zone</b> (GHOST may stand there; PHANTOM even on the front node). Operators on spots they can no longer use go back to the bench.<br>
+  <b>Economy:</b> ${lv.START} credits in round 1, +${lv.INCOME} each later round, plus kill pay (SCAVENGER, BOUNTY, HEADHUNTER). Reroll ${lv.REROLL}. Selling refunds what the copies cost.<br>
+  <b>End:</b> hold ${lv.ROUNDS} rounds with the core above 0 and you win, graded by ground kept: A 12+, B 6+, C below. Core 0 = overrun.<br>
+  <b>Forecast:</b> the box and the map run the exact round on a copy, so what it says is what happens: the gold WILL REACH flag, ✕ = kills, the core loss, synergy procs, kill pay, level-ups, and one reason per unit naming the operator + weapon (+ synergy) that hit it. Hover a spot, an operator card (with a weapon picked up), or a talent to preview.<br>
+  <b>Keys:</b> 1-5 buy (1-6 recruit) · Q reroll · Tab cycle operators · W cycle armory weapons · click a weapon then an operator to pair (or drag it) · click an operator then a spot to place (or drag it) · Backspace bench the operator / unpair the weapon · S sell the picked-up weapon · B barricade · C claymore · Esc clear · Space start round / skip replay · Z undo · R restart · N next raid with this crew.`;
+  let lg="";for(const [k,d] of Object.entries(UNITS))lg+=`<b style="color:${d.col}">${d.n}</b><span>hp ${LVDEF[d.hp]} (×${FIGHTS.medium.hp}% Medium, ×${FIGHTS.hard.hp}% Hard), speed ${d.spd}, breach ${d.br}. ${d.tx}</span>`;
+  lg+=`<b style="color:var(--gold)">T turret</b><span>A netrun TURRET: fixed gun, reach 2, ${lv.TURD} damage.</span><b style="color:var(--wall)">Barricade</b><span>Orange bar on a node: hp (→ hp after this round).</span>`;
+  for(const [t,d] of Object.entries(TAGS))lg+=`<b><span class="tag t_${t}">${t}</span></b><span>${d}.</span>`;
+  for(const [k,d] of Object.entries(WPN))lg+=`<b style="color:var(--us)">${d.n}</b><span>${d.cost}c ${d.tags.join(" ")}. ${d.tx} ★1: ${esc(wBaseTx({lv:LVDEF},k,1))}.</span>`;
+  for(const d of Object.values(TRAITS))lg+=`<b style="color:#9ecbff">${d.n}</b><span>Trait. ${d.tx}</span>`;
+  for(const d of Object.values(TALENTS))lg+=`<b style="color:var(--good)">${d.n}</b><span>Talent. ${d.tx}</span>`;
+  for(const [k,d] of Object.entries(DOCTRINES))lg+=`<b style="color:var(--corp)">${d.n}</b><span>Corp doctrine. ${d.tx}</span>`;$("legend").innerHTML=lg;
+  const lb=$("levers");lb.innerHTML="";for(const [k,l] of LEVERS){lb.insertAdjacentHTML("beforeend",`<label>${l}<input type="number" id="lv_${k}" value="${UI.lv[k]??LVDEF[k]}"></label>`)}
+  for(const f of Object.keys(FIGHTS))lb.insertAdjacentHTML("beforeend",`<label>${FIGHTS[f].nm} unit hp %<input type="number" id="hp_${f}" value="${FIGHTS[f].hp}"></label>`);
+  for(const f of Object.keys(FIGHTS))lb.insertAdjacentHTML("beforeend",`<label class="wide">${FIGHTS[f].nm} waves before doctrine (T Trooper, B Bike, H Heavy, R Riot, D Drone; comma per round)<input type="text" id="wv_${f}" value="${FIGHTS[f].waves.join(",")}"></label>`)}
+function applyLevers(){for(const [k] of LEVERS){const v=Math.floor(+$("lv_"+k).value);if(Number.isFinite(v))UI.lv[k]=v}
+  for(const f of Object.keys(FIGHTS)){const h=Math.floor(+$("hp_"+f).value);if(h>0)FIGHTS[f].hp=h;const w=$("wv_"+f).value.toUpperCase().split(",").map(x=>x.replace(/[^TBHDR]/g,"")).filter(x=>x.length);if(w.length)FIGHTS[f].waves=w}buildPanels();start()}
+/* ---------- events ---------- */
+function selOp(id){UI.tool=null;UI.sel=UI.sel&&UI.sel.op===id?null:{op:id};render()}
+function selW(id){UI.tool=null;UI.sel=UI.sel&&UI.sel.w===id?null:{w:id};render()}
+function onSpot(n){const s=UI.s;if(UI.anim||s.result||s.phase!=="plan")return;const op=s.ops.find(x=>x.spot===n);const sel=UI.sel;
+  if(sel&&sel.w!=null){if(op&&act(st=>equip(st,sel.w,op.id))){UI.sel=null;UI.hover=null;render()}return}
+  if(sel&&sel.op!=null){if(op&&op.id===sel.op){UI.sel=null;render();return}if(act(st=>place(st,sel.op,n))){UI.hover=null;UI.sel=null;render()}return}
+  if(op)selOp(op.id)}
+function onNode(n){if(UI.anim||UI.s.result)return;if(UI.tool==="wall"){act(st=>toggleWall(st,n));UI.hover=null;render()}else if(UI.tool==="clay"){act(st=>setClay(st,n));UI.tool=null;UI.hover=null;render()}}
+function onCard(e){const s=UI.s;if(UI.anim||s.result)return;const t=e.target;
+  const un=t.closest("[data-unequip]");if(un){e.stopPropagation();act(st=>unequip(st,+un.dataset.unequip));return}
+  const tl=t.closest("[data-tal]");const card=t.closest("[data-oid]");
+  if(tl&&card){e.stopPropagation();UI.hover=null;act(st=>pickTalent(st,+card.dataset.oid,+tl.dataset.tal));return}
+  const wc=t.closest("#crew [data-wid]");if(wc){e.stopPropagation();const sel=UI.sel;const oid=+card.dataset.oid;if(sel&&sel.w!=null&&sel.w!==+wc.dataset.wid){act(st=>equip(st,sel.w,oid));UI.sel=null;render();return}selW(+wc.dataset.wid);return}
+  if(card&&t.closest("#crew")){const oid=+card.dataset.oid;const sel=UI.sel;if(sel&&sel.w!=null){if(act(st=>equip(st,sel.w,oid))){UI.sel=null;UI.hover=null;render()}return}selOp(oid);return}
+  const ac=t.closest("#armory [data-wid]");if(ac){selW(+ac.dataset.wid);return}}
+function init(){const m=$("map");
+  /* the map is re-drawn on every hover, so hits are found from the pointer position, never from the event target */
+  const at=e=>{const pt=m.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.getScreenCTM().inverse());let sp=null,sd=19*19,nd=null,ndd=13*13;
+    for(let n=1;n<L;n++){const [x,y]=sxy(n);const d=(x-p.x)**2+(y-p.y)**2;if(d<sd){sd=d;sp=n}}for(let n=0;n<L;n++){const [x,y]=nxy(n);const d=(x-p.x)**2+(y-p.y)**2;if(d<ndd){ndd=d;nd=n}}
+    const s=UI.s;if(sp!==null&&!s.ops.some(o=>o.spot===sp)&&!spotFree(s,sp,UI.sel&&UI.sel.op!=null?s.ops.find(o=>o.id===UI.sel.op):null))sp=null;return{sp,nd}};
+  m.addEventListener("mousedown",e=>{if(e.button!==0)return;const {sp,nd}=at(e);if(sp!==null){onSpot(sp);return}if(nd!==null&&UI.tool){onNode(nd);return}if(UI.sel||UI.tool){UI.sel=null;UI.tool=null;render()}});
+  m.addEventListener("mousemove",e=>{const {sp,nd}=at(e);let h=null;if(sp!==null&&UI.sel)h={spot:sp};else if(nd!==null&&UI.tool)h={node:nd};m.style.cursor=sp!==null||(nd!==null&&UI.tool)?"pointer":"default";setHover(h)});
+  m.addEventListener("mouseleave",()=>setHover(null));
+  for(const id of ["crew","armory"]){const el=$(id);el.addEventListener("click",onCard);
+    el.addEventListener("mouseover",e=>{const tl=e.target.closest("[data-tal]"),card=e.target.closest("#crew [data-oid]");let h=null;if(tl&&card)h={talent:{oid:+card.dataset.oid,i:+tl.dataset.tal}};else if(card&&UI.sel&&UI.sel.w!=null)h={equip:+card.dataset.oid};setHover(h)});
+    el.addEventListener("mouseleave",()=>setHover(null))}
+  // drag and drop: a weapon onto an operator (card or map), an operator card onto a spot
+  document.addEventListener("dragstart",e=>{const w=e.target.closest&&e.target.closest("[data-wid]");const c=e.target.closest&&e.target.closest("#crew [data-oid]");if(w&&+w.dataset.wid>0)UI.drag={w:+w.dataset.wid};else if(c)UI.drag={op:+c.dataset.oid};else return;e.dataTransfer.setData("text/plain","amr");e.dataTransfer.effectAllowed="move"});
+  document.addEventListener("dragend",()=>{UI.drag=null});
+  $("crew").addEventListener("dragover",e=>{if(UI.drag&&UI.drag.w!=null&&e.target.closest("[data-oid]"))e.preventDefault()});
+  $("crew").addEventListener("drop",e=>{const c=e.target.closest("[data-oid]");if(c&&UI.drag&&UI.drag.w!=null){e.preventDefault();const w=UI.drag.w;UI.drag=null;act(st=>equip(st,w,+c.dataset.oid))}});
+  $("armory").addEventListener("dragover",e=>{if(UI.drag&&UI.drag.w!=null)e.preventDefault()});
+  $("armory").addEventListener("drop",e=>{if(UI.drag&&UI.drag.w!=null){e.preventDefault();const w=UI.drag.w;UI.drag=null;act(st=>unequip(st,w))}});
+  m.addEventListener("dragover",e=>{if(UI.drag&&at(e).sp!==null)e.preventDefault()});
+  m.addEventListener("drop",e=>{const n=at(e).sp;if(n===null||!UI.drag)return;e.preventDefault();const d=UI.drag;UI.drag=null;
+    if(d.op!=null)act(st=>place(st,d.op,n));else{const op=UI.s.ops.find(x=>x.spot===n);if(op)act(st=>equip(st,d.w,op.id))}});
+  $("endBtn").onclick=startRound;$("undo").onclick=undo;$("restart").onclick=()=>start(!!UI.roster);$("reroll").onclick=()=>act(st=>reroll(st));
+  $("sell").onclick=()=>{const sel=UI.sel;if(sel&&sel.w!=null&&act(st=>sell(st,sel.w)))UI.sel=null;render()};
+  $("newBtn").onclick=()=>{UI.seed=Math.max(1,Math.floor(+$("seed").value)||1);UI.fight=$("fight").value;start()};
+  $("fight").onchange=()=>{UI.fight=$("fight").value;start()};$("doctrine").onchange=()=>{UI.doctrine=$("doctrine").value;start(!!UI.roster)};$("apply").onclick=applyLevers;
+  document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();const s=UI.s;
+    if(k===" "){e.preventDefault();startRound()}else if(k==="z"){undo()}else if(k==="r"){start(!!UI.roster)}else if(k==="q"){act(st=>reroll(st))}else if(k==="n"){nextRaid()}
+    else if(k>="1"&&k<="9"){const i=+k-1;if(s.phase==="recruit")act(st=>recruit(st,i));else if(i<s.shop.length)act(st=>buy(st,i))}
+    else if(k==="tab"){e.preventDefault();if(!s.ops.length)return;const ids=[...fielded(s).sort((a,b)=>a.spot-b.spot),...benched(s)].map(o=>o.id);const i=UI.sel&&UI.sel.op!=null?ids.indexOf(UI.sel.op):-1;UI.sel={op:ids[(i+1)%ids.length]};UI.tool=null;render()}
+    else if(k==="w"){const ids=armory(s).map(w=>w.id);if(!ids.length)return;const i=UI.sel&&UI.sel.w!=null?ids.indexOf(UI.sel.w):-1;UI.sel={w:ids[(i+1)%ids.length]};UI.tool=null;render()}
+    else if(k==="escape"){UI.sel=null;UI.tool=null;UI.hover=null;render()}
+    else if(k==="backspace"||k==="delete"){const sel=UI.sel;if(sel){e.preventDefault();if(sel.op!=null)act(st=>unplace(st,sel.op));else act(st=>unequip(st,sel.w))}}
+    else if(k==="s"){const sel=UI.sel;if(sel&&sel.w!=null&&act(st=>sell(st,sel.w))){UI.sel=null;render()}}
+    else if(k==="b"&&s.assets.FIREWALL>0){UI.sel=null;UI.tool=UI.tool==="wall"?null:"wall";render()}
+    else if(k==="c"&&s.kit.claymore){UI.sel=null;UI.tool=UI.tool==="clay"?null:"clay";render()}});
+  buildPanels();start()}
+function setHover(h){const k=JSON.stringify(h),k0=JSON.stringify(UI.hover);if(k!==k0){UI.hover=h;render(true)}}
+/* page API: newFight(seed,{fight,doctrine,assets,kit,crew,lv,roster}) plays on the page; result() and crew() for the campaign */
+AMR.newFight=(seed,o)=>{o=o||{};UI.seed=Math.max(1,Math.floor(+seed)||1);if(o.fight)UI.fight=o.fight;if(o.doctrine!==undefined)UI.doctrine=o.doctrine||"";if(o.assets)UI.assets={...UI.assets,...o.assets};if(o.kit)UI.kit={...o.kit};if(o.crew)UI.crew=[...o.crew];if(o.lv)UI.lv={...o.lv};
+  $("seed").value=UI.seed;$("fight").value=UI.fight;$("doctrine").value=UI.doctrine;buildPanels();if(o.roster){UI.roster=clone(o.roster);start(true)}else start();return UI.s};
+AMR.result=()=>UI.s&&UI.s.result;AMR.crew=()=>UI.s&&UI.s.ops.map(o=>({...clone(o),spot:null}));AMR.UI=UI;AMR.render=render;
+if(typeof document!=="undefined")init();
+</script>

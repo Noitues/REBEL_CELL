@@ -1,9 +1,9 @@
 class_name NotebookKit
 extends RefCounted
-## Draws the pieces of the notebook from NotebookLook: cover, ruled pages, titles, post-its, tape, torn sprayed paper, chips. Stand-ins until
+## Draws the pieces of the notebook from PanelNotebookLook: cover, ruled pages, titles, post-its, tape, torn sprayed paper, chips. Stand-ins until
 ## the art kit is here; the pages only call these.
 
-static var look: NotebookLook = load("res://content/config/notebook_look.tres")
+static var look: PanelNotebookLook = load("res://content/config/panel_notebook_look.tres")
 
 const WORDS_PX := 15
 const NAME_PX := 18

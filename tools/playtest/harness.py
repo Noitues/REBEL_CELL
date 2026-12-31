@@ -4,8 +4,9 @@
     python tools/playtest/harness.py --brief <...> --minutes 30 --max-usd 3 --actor haiku
 
 Same black box as the `playtester` agent (docs/process/05_CLAUDE_PLAYTESTER.md): the game is
-launched quietly through blackbox.py, seen only as screenshots and driven only by mouse and
-keyboard messages. What changes is who holds the context. Instead of one long conversation
+launched quietly through blackbox.py, seen only as screenshots and played only through GAME MOVES
+(GA1, designer 2026-11-01: the game's own list of legal moves, made by id; no clicks, no keys).
+What changes is who holds the context. Instead of one long conversation
 that re-reads every past screenshot, each step is a fresh, stateless request:
 
     cached system prompt (rules + persona from the brief)
@@ -30,6 +31,7 @@ from __future__ import annotations
 import argparse
 import base64
 import io
+import copy
 import json
 import os
 import re
@@ -40,12 +42,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blackbox as bb  # noqa: E402
+import games  # noqa: E402
 import routes  # noqa: E402
 import streamline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = ROOT / "docs" / "process" / "templates" / "CLAUDE_PLAYTEST_FEEDBACK.md"
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+# The game the testers play: the shared build copy (roll_testers.py --build), or REBEL_PLAYTEST_BUILD (a worktree's smoke run).
+BUILD = Path(os.environ["REBEL_PLAYTEST_BUILD"]) if os.environ.get("REBEL_PLAYTEST_BUILD") else ROOT / ".claude" / "worktrees" / "playtest-build"
 SEND_W, SEND_H = 960, 540
 SCALE = bb.GAME_W / SEND_W
 
@@ -60,11 +64,11 @@ PRICES = {
 }
 
 
-def playbook_text(level: str) -> str:
-    """The shared playbook as prompt text: 'observed' rules confirmed by 2+ sessions, or 'all'."""
-    if level == "none" or not PLAYBOOK.exists():
+def playbook_text(level: str, path: Path = PLAYBOOK) -> str:
+    """The game's playbook (`path`) as prompt text: 'observed' rules confirmed by 2+ sessions, or 'all'."""
+    if level == "none" or not path.exists():
         return ""
-    rules = json.loads(PLAYBOOK.read_text(encoding="utf-8")).get("rules", [])
+    rules = json.loads(path.read_text(encoding="utf-8")).get("rules", [])
     if level == "observed":
         rules = [r for r in rules if r["certainty"] == "observed" and r["confirmations"] >= 2]
     rules = [r for r in rules if r["confirmations"] > r["contradictions"]]
@@ -76,6 +80,11 @@ def playbook_text(level: str) -> str:
             + "\n".join(lines))
 
 ACTION_TYPES = ["click", "right_click", "double_click", "move", "key", "type", "scroll", "wait"]
+# GA1 (designer 2026-11-01: "Remove the click and keyboard altogether from the playtesters. They should just invoke function calls
+# to progress and take action. Separate the gameplay from the interactibility."): a tester's decision has only `act` (a game move
+# by id, with its arguments) and `wait`, plus the decision's `zoom`. `--raw-input` brings the mouse-and-keyboard schema back for
+# our own interactivity probes (check_all_clicks, mouse paths), never for testers.
+MOVE_TYPES = ["act", "wait"]
 SCREEN_KINDS = ["menu", "dialog_or_tutorial_text", "combat_turn_start", "combat_mid_turn", "combat_result",
                 "reward_choice", "shop", "map_choice", "event_choice", "hq_or_city", "raid_setup",
                 "raid_playout", "summary_or_end", "pause_menu", "other"]
@@ -114,7 +123,7 @@ right, top to bottom, each labelled with its time since the action. The last fra
 screen. Judge the motion as a player would feel it:
 - Does the motion show cause and effect (what the action did, to what, by how much)?
 - Timing: is it long enough to read and short enough not to drag on the tenth viewing?
-- Impact: does a big moment (a hit, a Perfect, a win) feel big?
+- Impact: does a big moment (a hit, a wave cleared, a win) feel big?
 - Glitches: popping, jumps, overlapping or clipped elements, text flicker, things moving the wrong way.
 - Comfort: rapid full-screen flashes (more than ~3 per second) or strobing are a flash risk.
 Be concrete and cite frame times. You cannot see smoothness between frames or hear sound; do not judge
@@ -161,7 +170,7 @@ DECISION_SCHEMA = {
     "additionalProperties": False,
 }
 
-RULES = """You are a human playtester for a video game. You only see the screen and use the mouse and
+RAW_RULES = """You are a human playtester for a video game. You only see the screen and use the mouse and
 keyboard: you know nothing about the game's code or design documents, only what the game has
 shown you and what your notes say. Each message gives you your notes and the current screenshot
 (960x540; give coordinates in that image). You answer with one JSON decision.
@@ -196,8 +205,8 @@ Notes (your memory; you see only these and the screenshot):
   roster, Schematics, run/layer, HP, deck highlights, current plan). Empty keeps the old one.
 - watch: true when your actions will set off an animation (a card played, a spin or nudge, SEND IT,
   a reward reveal, a map move, a screen transition, a raid playout); false for plain menu clicks.
-- When a fight ends, write the note as: FIGHT won|lost turns=N hp_lost=N perfects=N (your own Perfects
-  you saw land), then anything else about the fight.
+- When a fight ends, write the note as: FIGHT won|lost turns=N hp_lost=N, then anything else about
+  the fight.
 - kind: label the moment honestly. combat_turn_start = your turn begins and nothing is played yet.
 - When you cannot find a way forward: note it as a possible bug with what you tried, then get out
   the way a player would: the pause menu (Esc or the gear icon), back to the title or HQ, Continue,
@@ -206,6 +215,74 @@ Notes (your memory; you see only these and the screenshot):
   menu, the title and Continue cannot get you playing again; "time" after you used the in-game Quit
   when told time is up.
 """
+
+
+MOVE_HEAD = """You are a human playtester for a video game. You see the screen (one screenshot each step) and you play by choosing
+GAME MOVES: you know nothing about the game's code or design documents, only what the game has shown you and what your notes
+say. Each message gives you your notes, the current screenshot (960x540) and the block "Moves now": every move you can make on
+this screen, one per line: `id  the screen's own words  [arguments]  (the number the screen previews)`. You answer with one
+JSON decision.
+
+How to play:
+- Do what your persona would do. Play to win, at your persona's skill and habits.
+- The list is every move you can make; pick one. An action of type `act` makes the move with that `id` (copy the id exactly).
+  A move with [arguments] takes them in `args` as NAME=VALUE pairs separated by spaces, each value one of the listed ones; a
+  missing argument takes its default. The board is in the screenshot; the list uses the screen's own words.
+- Plan 1-6 actions per decision only when you are sure of each (two card plays you planned, say). Ids can change once a move
+  changed the board: after a move that changes the screen, stop the chain; you will see the new screen and list next.
+- Each move is reported back: the screen it led to, REFUSED with the game's reason (the move was no longer legal), or NOTHING
+  CHANGED. A listed move that changes nothing is a real game bug: note it with the move id and what you expected.
+- There is no mouse and no keyboard: you cannot misclick, hover, or miss a key, and nothing can be covered or out of reach.
+  Clicks, keys, hit areas and focus are tested separately: never report them. Report what the screen shows (is it readable,
+  does it explain what will happen, did the result match the preview) and how the game plays.
+- When the list says the screen is waiting (a raid playout, a transition), use wait 2-10.
+- Use zoom to read small numbers or text before acting (it costs one step; do not overuse it).
+- escalate=true hands this screen to a stronger player who will act instead of you. Escalate on
+  decisions that shape the run: planning a combat turn (at its start), card/Firmware/Daemon
+  rewards, shop purchases, map path or Site choice, event choices with costs, raid setup, HQ
+  spending. Do not escalate for menus, confirmations, Next buttons, or carrying out a plan
+  already in your notes.
+- Keep playing the campaign to its end screen (won or lost). An operative's death is not the end.
+
+"""
+RAW_STUCK = """- When you cannot find a way forward: note it as a possible bug with what you tried, then get out
+  the way a player would: the pause menu (Esc or the gear icon), back to the title or HQ, Continue,
+  and carry on with the campaign. Being stuck on one screen is a finding, not the end of the test."""
+MOVE_STUCK = """- When you cannot find a way forward: note it as a possible bug with what you tried, then get out
+  the way a player would: the move `pause` (the pause menu), quit_to_main, then the title's continue,
+  and carry on with the campaign. Being stuck on one screen is a finding, not the end of the test."""
+# The tester's rules: the moves' head and RAW_RULES' own Notes section (its fight-note and watch lines are games.RULES_V2's).
+RULES = MOVE_HEAD + "Notes" + RAW_RULES.split("\nNotes", 1)[1].replace(RAW_STUCK, MOVE_STUCK).replace(
+    "false for plain menu clicks", "false for plain menu moves")
+
+
+def decision_schema(move_mode: bool) -> dict:
+    """The decision schema: in move mode (the default, GA1) an action is `act` (a move id and its args) or `wait`; --raw-input
+    keeps the mouse-and-keyboard schema for our own probes."""
+    if not move_mode:
+        return DECISION_SCHEMA
+    sch = copy.deepcopy(DECISION_SCHEMA)
+    sch["properties"]["actions"] = {
+        "type": "array",
+        "description": "1-6 actions run in order: `act` makes a listed move by its id; `wait` lets a waiting screen play on",
+        "items": {
+            "type": "object",
+            "properties": {
+                "type": {"type": "string", "enum": MOVE_TYPES},
+                "id": {"type": "string", "description": "for act: the move's id from the Moves now list, exactly"},
+                "args": {"type": "string", "description": "for act: NAME=VALUE pairs for a move with arguments, or empty"},
+                "seconds": {"type": "number", "description": "for wait: 1-10"},
+            },
+            "required": ["type", "id", "args", "seconds"],
+            "additionalProperties": False,
+        },
+    }
+    return sch
+
+
+def parse_args(text: str) -> dict:
+    """`NAME=VALUE NAME=VALUE` as a dict (pairs without '=' are dropped)."""
+    return dict(kv.split("=", 1) for kv in (text or "").split() if "=" in kv)
 
 
 def should_escalate(d: dict, fresh: bool, stuck: bool, combat_escalation: bool) -> bool:
@@ -349,8 +426,11 @@ def motion_digest(session_dir: Path) -> str:
 def report_request(session_dir: Path, extra: str = "") -> dict:
     """Messages API params that write a session's report from its journal (live call or batch request)."""
     end = json.loads((session_dir / "session_end.json").read_text(encoding="utf-8"))
-    brief = (session_dir / "brief.md").read_text(encoding="utf-8").split("## Your tools")[0].strip()
-    template = (MOTION_TEMPLATE if end.get("motion") else TEMPLATE).read_text(encoding="utf-8")
+    brief_full = (session_dir / "brief.md").read_text(encoding="utf-8")
+    brief = brief_full.split("## Your tools")[0].strip()
+    named = re.search(r"from the template\s+`([^`]+)`", brief_full)  # the brief names its game's template (games.py)
+    tpl = ROOT / named.group(1) if named and (ROOT / named.group(1)).exists() else TEMPLATE
+    template = (MOTION_TEMPLATE if end.get("motion") else tpl).read_text(encoding="utf-8")
     prompt = ("You were the playtester described below. Your journal from the session follows. Write your "
               "feedback report by filling the template exactly (all sections, the SUMMARY block keys "
               "unchanged). Opinions in your persona's voice; facts only from the journal; write 'not "
@@ -366,10 +446,13 @@ def report_request(session_dir: Path, extra: str = "") -> dict:
 
 # ---------------------------------------------------------------- the tester
 
+GAME = games.DEFAULT_GAME  # set by --game in main()
+
+
 def game_args() -> list:
     """Extra Godot arguments for every tester from REBEL_PLAYTEST_GAME_ARGS (space-separated), e.g.
-    `-- --focus-corp=solace` for a Solace-only batch (running sheet D20)."""
-    return os.environ.get("REBEL_PLAYTEST_GAME_ARGS", "").split()
+    `-- --focus-corp=solace` for a Solace-only batch (running sheet D20), after the --game profile's own (games.py)."""
+    return games.game_args(GAME)
 
 
 class Tester:
@@ -384,16 +467,23 @@ class Tester:
         m = re.search(r"Report \(the deliverable\): `([^`]+)`", brief)
         self.report = Path(m.group(1)) if m else self.dir / "report.md"
         self.persona = brief.split("## Your tools")[0].strip()
-        tiers = json.loads(ROSTER.read_text(encoding="utf-8"))["tiers"]
+        self.game = a.game
+        tiers = games.apply_roster(json.loads(ROSTER.read_text(encoding="utf-8")), self.game)["tiers"]
         m = re.search(r"^Skill tier: (\w+)", brief, re.M)
         self.tier = a.tier or (m.group(1) if m else "intermediate")
         tier = tiers[self.tier]
         coaching = ("\n\n# Coaching\n" + tier["coaching"]) if tier.get("coaching") else ""
         self.closeups = tier.get("wheel_closeup", [])
         self.combat_escalation = bool(a.combat_escalation)
-        rules = RULES if self.combat_escalation else RULES.replace(COMBAT_ESCALATION_LINE, "")
+        self.move_mode = not a.raw_input
+        self.schema = decision_schema(self.move_mode)
+        base = RULES if self.move_mode else RAW_RULES
+        rules = games.rules_text(base if self.combat_escalation else base.replace(COMBAT_ESCALATION_LINE, ""), self.game)
+        # Each game has its own playbook (games.playbook_path): a v2 tester never reads the wheel game's lessons.
+        playbook = playbook_text(tier["playbook"], games.playbook_path(self.game))
+        self.moves_text = ""
         self.system = [{"type": "text", "text": rules + "\n\n# Your brief\n\n" + self.persona + coaching
-                        + playbook_text(tier["playbook"]), "cache_control": {"type": "ephemeral"}}]
+                        + playbook, "cache_control": {"type": "ephemeral"}}]
         self.session = bb.Session(self.dir)
         self.actor = MODELS[a.actor or tier["actor"]]
         self.escalate_to = MODELS[tier["escalate_to"]] if tier["escalate_to"] and not a.actor else (
@@ -422,12 +512,6 @@ class Tester:
         self.prev_kind = ""
         self.last_esc_step = -99
         self.raid_saved = False
-        # Perfect probe (doc 05 §11): in fights, only screenshot each turn start and press SEND IT, so the
-        # k-th screenshot is exactly the replay's turn k (no other combat input is made).
-        self.probe_fights = a.probe_perfect
-        self.probe_fight = 0
-        self.probe_turn = 0
-        self.probe_in_fight = False
         self.motion = a.motion
         self.defer = a.defer
         self.motion_left = a.motion_max
@@ -473,7 +557,7 @@ class Tester:
             kind: str = "decide") -> dict | None:
         kwargs = dict(model=model, max_tokens=4000, system=system or self.system,
                       messages=[{"role": "user", "content": content}],
-                      output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema or DECISION_SCHEMA}})
+                      output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema or self.schema}})
         try:
             if model in (MODELS["sonnet"], MODELS["opus"]):
                 r = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"],
@@ -508,14 +592,21 @@ class Tester:
                          "fight is not the end of the campaign. Keep playing. Set done again only if this is the "
                          "campaign's final screen." % self.end_claimed)
         if self.no_change >= STUCK_STEPS:
-            parts.append("You have had %d steps in a row with NO visible change. Note it once as a possible bug, then get out through the pause menu (Esc or the gear icon, top right) to the title or HQ and carry on." % self.no_change)
+            way = "the move `pause`, then quit_to_main" if self.move_mode else "the pause menu (Esc or the gear icon, top right)"
+            parts.append("You have had %d steps in a row with NO change. Note it once as a possible bug, then get out through %s to "
+                         "the title or HQ and carry on." % (self.no_change, way))
         if self.wd_level:
             parts.append(streamline.hint(self.wd_level, self.watchdog.reason))
         known = self.blockers.others()
         if known:
             parts.append(known)
         if time_up:
-            parts.append("TIME IS UP: open the pause menu, use the in-game Quit (it saves), then set done=\"time\".")
+            if self.move_mode:
+                parts.append("TIME IS UP: act pause, then quit (Quit to desktop; it saves) and yes, then set done=\"time\".")
+            else:
+                parts.append("TIME IS UP: open the pause menu, use the in-game Quit (it saves), then set done=\"time\".")
+        if self.move_mode:
+            parts.append("## Moves now\n" + (self.moves_text or "(not read yet)"))
         parts.append("## NOW\n" + self.now)
         parts.append("## Recent log\n" + ("\n".join(self.log[-15:]) or "(empty)"))
         parts.append("## Your last actions and what happened\n" + ("\n".join(self.last_actions[-8:]) or "(none yet)"))
@@ -524,9 +615,23 @@ class Tester:
     # -- actions
     def run_actions(self, hwnd: int, actions: list[dict], before_sig: bytes, watch_kind: str = "") -> list[str]:
         out = []
+        changed: list[bool] = []
         for act in actions[:6]:
             t = act["type"]
-            x, y = int(act["x"] * SCALE), int(act["y"] * SCALE)
+            x, y = int(act.get("x", 0) * SCALE), int(act.get("y", 0) * SCALE)
+            if t == "act":
+                # GA1: the game move by id; a watched move answers at once (act_now), so the frame burst starts with the motion.
+                args = parse_args(act.get("args", ""))
+                res = bb.bridge_call(self.session, "act_now" if watch_kind else "act", act.get("id", ""),
+                                     timeout=bb.ACT_TIMEOUT, args=args)
+                desc = bb.act_line(act.get("id", "") + "".join(" %s=%s" % kv for kv in args.items()), res)
+                changed.append(bool(res.get("ok") and res.get("changed")))
+                self.session.log(desc)
+                self.cost["actions"] += 1
+                out.append(desc)
+                if not res.get("ok"):
+                    break  # the list changed under the plan: the next message shows the new one
+                continue
             if t in ("click", "right_click", "double_click"):
                 bb.click(hwnd, x, y, right=(t == "right_click"), double=(t == "double_click"))
                 desc = "%s %d,%d" % (t, act["x"], act["y"])
@@ -558,12 +663,22 @@ class Tester:
         else:
             frame = stable_frame(hwnd)
         frac = changed_fraction(before_sig, _sig(frame))
-        verdict = "screen changed a lot" if frac > 0.25 else "screen changed" if frac > 0.02 else "NO visible change"
+        if self.move_mode and changed:
+            # GA1: the game says whether a move changed anything (the pixels cannot tell a changed number in a corner).
+            verdict = "the game changed" if any(changed) else "NO change"
+        else:
+            verdict = "screen changed a lot" if frac > 0.25 else "screen changed" if frac > 0.02 else "NO visible change"
         return ["%s -> %s" % (" ; ".join(out), verdict)]
+
+    def read_moves(self) -> None:
+        """Move mode: the screen's game moves, read from the game's bridge once the frame is still."""
+        if self.move_mode:
+            self.moves_text = bb.format_moves(bb.bridge_call(self.session, "moves", timeout=6.0).get("listing", {}))
 
     def step(self, time_up: bool) -> str:
         hwnd = self.session.hwnd()
         frame = stable_frame(hwnd)
+        self.read_moves()
         shot = self.session.next_shot(None)
         frame.save(shot)
         content = [{"type": "text", "text": self.context_text(time_up)},
@@ -585,14 +700,6 @@ class Tester:
                     {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": png_b64(crop)}},
                     {"type": "text", "text": "Decide now (no further zoom this step)."}]
                 d = self.ask(self.actor, content, "low")
-        if d and self.probe_fights and d["kind"] in COMBAT_KINDS:
-            return self.probe_step(hwnd, frame)
-        if d and self.probe_fights and self.probe_in_fight and d["kind"] not in COMBAT_KINDS:
-            self.probe_in_fight = False
-            self.probe_fight += 1
-            self.log.append("%5.1fm [system] probe: fight %d done after %d turns" % (self.elapsed_min(), self.probe_fight, self.probe_turn))
-            if self.probe_fight >= self.probe_fights:
-                return "time"
         stuck = self.no_change >= STUCK_STEPS or self.wd_level >= 2
         steps = self.cost["steps"]
         fresh = d and (d["kind"] == "combat_turn_start" or d["kind"] != self.prev_kind or steps - self.last_esc_step >= 4)
@@ -640,7 +747,7 @@ class Tester:
             self.log_combat_step(d, shot)
             result = self.run_actions(hwnd, d["actions"], _sig(frame), watch_kind)
             self.last_actions += result
-            self.no_change = self.no_change + 1 if result[0].endswith("NO visible change") else 0
+            self.no_change = self.no_change + 1 if result[0].endswith(("NO visible change", "NO change")) else 0
         self.save_journal()
         self.cost["elapsed_min"] = round(self.elapsed_min(), 2)
         (self.dir / "cost.json").write_text(json.dumps(self.cost, indent=1))
@@ -651,36 +758,14 @@ class Tester:
         parity.py can pair the first screenshot of each turn with the replay's turn (doc 05 §11)."""
         if d["kind"] not in COMBAT_KINDS and d["kind"] != "combat_result":
             return
-        sends = any((a["type"] == "key" and "space" in (a["keys"] or "").split())
-                    or (a["type"] == "click" and 790 <= a["x"] <= 935 and 440 <= a["y"] <= 500)  # SEND IT (960x540)
+        sends = any((a["type"] == "act" and str(a.get("id", "")).startswith("end:"))  # GA1: an END TURN move
+                    or (a["type"] == "key" and "space" in (a.get("keys") or "").split())
+                    or (a["type"] == "click" and 790 <= a.get("x", 0) <= 935 and 440 <= a.get("y", 0) <= 500)  # SEND IT (960x540)
                     for a in d["actions"])
         with open(self.dir / "combat_steps.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"step": self.cost["steps"], "shot": shot.name, "kind": d["kind"], "sends": sends,
                                 "turn": int(d.get("turn_number", 0) or 0), "epoch_ms": int(time.time() * 1000),
                                 "t": round(self.elapsed_min(), 2)}) + "\n")
-
-    def probe_step(self, hwnd: int, frame) -> str:
-        self.watchdog.observe("combat_turn_start", "", self.elapsed_min())  # probe turns are fights too
-        if not self.probe_in_fight:
-            self.probe_in_fight, self.probe_turn = True, 0
-        pdir = self.dir / "probe"
-        pdir.mkdir(exist_ok=True)
-        frame.save(pdir / ("f%02d_t%02d.png" % (self.probe_fight, self.probe_turn)))
-        with open(pdir / "probe.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps({"fight": self.probe_fight, "turn": self.probe_turn,
-                                "shot": "f%02d_t%02d.png" % (self.probe_fight, self.probe_turn), "t": round(self.elapsed_min(), 2)}) + "\n")
-        self.probe_turn += 1
-        before = _sig(frame)
-        bb.key(hwnd, "space")
-        self.session.log("key space (probe)")
-        self.cost["steps"] += 1
-        after = stable_frame(hwnd)
-        if changed_fraction(before, _sig(after)) < 0.02:  # SEND IT did not take: try the button
-            bb.click(hwnd, 1145, 625, right=False, double=False)
-            self.session.log("click 1145,625 (probe SEND IT)")
-            stable_frame(hwnd)
-        self.save_journal()
-        return ""
 
     def after_decision(self, d: dict) -> None:
         now = self.elapsed_min()
@@ -711,7 +796,7 @@ class Tester:
         self.session.state["launcher_pid"] = 0
         self.ensure_game()
         has_save = (self.dir / "game" / "saves" / streamline.SAVE_FILES[0]).exists()
-        plan = ["continue"] if has_save else self.routes[:1]
+        plan = [games.route_name("continue", self.game)] if has_save else self.routes[:1]
         for name in plan:
             ok, where = routes.play(self.session.hwnd, name, self.build, log=lambda m: None)
             self.log.append("%5.1fm [system] recovery route %s: %s" % (self.elapsed_min(), name, "ok" if ok else "broke at " + where))
@@ -732,7 +817,7 @@ class Tester:
                 self.log.append("0.0m [system] started from a saved campaign (%s, Heat %s): you have played up to here "
                                 "before; press on from where it is." % (Path(save["path"]).name, save["heat"]))
                 self.now = "Resuming a campaign you were playing: " + save.get("state", "")[:400]
-                self.routes = ["continue"]
+                self.routes = [games.route_name("continue", self.game)]
             else:
                 self.log.append("0.0m [system] no library save matches %r; starting fresh" % self.start_save)
         self.ensure_game()
@@ -776,6 +861,13 @@ class Tester:
                                                             m["notes"][:200], sheet_path.name))
 
     # -- the session
+    def closed_by_quit(self) -> bool:
+        """F2 B5: the game window is gone and the tester's last press was a Quit control: the game quit as asked. It is not restarted
+        (PB-V2-004 testers saw ~8 relaunches and read them as a quit loop)."""
+        st = self.session.state
+        gone = not (st.get("launcher_pid") and bb._alive(st["launcher_pid"]))
+        return gone and any("quit" in a.lower() for a in self.last_actions[-3:])
+
     def ensure_game(self) -> None:
         st = self.session.state
         if st.get("launcher_pid") and bb._alive(st["launcher_pid"]):
@@ -803,6 +895,10 @@ class Tester:
                 done = self.step(time_up)
             except SystemExit as e:  # game window gone
                 print("harness: %s" % e, file=sys.stderr)
+                if self.closed_by_quit():
+                    self.log.append("%5.1fm [system] the game closed right after a Quit press: the quit worked, the session ends here"
+                                    % self.elapsed_min())
+                    return "quit"
                 self.ensure_game()
                 continue
             if self.wd_level >= 3 and not done:
@@ -843,6 +939,8 @@ def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--brief", required=True)
+    ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
+                    help="which game this session plays (run_batch passes the batch's): b (Campaign B, default) or v2")
     ap.add_argument("--minutes", type=float, default=240)
     ap.add_argument("--max-usd", type=float, default=15.0, help="stop (in-game Quit) when the session costs this much")
     ap.add_argument("--max-steps", type=int, default=5000)
@@ -850,10 +948,11 @@ def main() -> int:
                     help="skill tier (default: the brief's 'Skill tier:' line)")
     ap.add_argument("--actor", choices=["haiku", "sonnet"], help="override the tier's actor model (escalation to Sonnet when haiku)")
     ap.add_argument("--no-report", action="store_true")
+    ap.add_argument("--raw-input", action="store_true",
+                    help="our own interactivity probes only: the mouse-and-keyboard schema instead of game moves (GA1: testers "
+                         "play through game moves, the default)")
     ap.add_argument("--combat-escalation", action="store_true",
                     help="escalate combat turn starts to the stronger model (off by default: the replay audit measures combat skill)")
-    ap.add_argument("--probe-perfect", type=int, default=0,
-                    help="Perfect probe: in N fights only screenshot each turn start and send (pairs with replay_audit)")
     ap.add_argument("--route", default="", help="comma-separated routes (routes.py) to play at the start, e.g. to_netrun")
     ap.add_argument("--start-save", default="", help="start from a library save (streamline.py): a name, raid_setup, heat>=N")
     ap.add_argument("--setup-cap", type=float, default=None,
@@ -864,6 +963,8 @@ def main() -> int:
     ap.add_argument("--defer", action="store_true",
                     help="play only: queue motion sheets and leave the report to tools/playtest/judge_batch.py (Batch API, half price)")
     a = ap.parse_args()
+    global GAME
+    GAME = a.game
     t = Tester(a)
     t.cost["elapsed_min_before"] = t.cost.get("elapsed_min", 0.0)
     outcome = t.play()

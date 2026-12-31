@@ -1,0 +1,622 @@
+{
+ "note": "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. TS-A2 (template v1.1): + verbs CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE, triggers ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END (ON_HIT and ON_DETONATE in both modes); `counts` = the count ids PER_COUNT names beyond the page counts. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments).",
+ "template_sha": "d1e51e68c",
+ "triggers": [
+  {
+   "id": "ON_FIGHT_START",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_RAID_START",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_TURN_START",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_ROUND_START",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_TURN_END",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_ROUND_END",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_FIRST",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_EVERY_NTH",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_APPLY",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_STATE_EXPIRES",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_DAMAGE_TAKEN",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_BLOCKED",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_LOSE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_PLAY",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_TAKE",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_DRAW",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_EXHAUST",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_DISCARD",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_SHUFFLE",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_POINTER_LANDS",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_FIRE",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_CARD_ENTERS",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_CHARGE_SET",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_DETONATE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_ENEMY_ACTS",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_TICK",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_RAID_END",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_FIGHT_END",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_PLACE",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_SHOT",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_FIRST_SHOT",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_HIT",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_KILL",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_SMASH",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_UNIT_ENTERS",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_REDIRECT",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_ASSIST_USED",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "ON_REWARD",
+   "modes": [
+    "NETRUN",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_SHOP",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_LEVEL_UP",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_MERGE",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_SITE_CLAIMED",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_SITE_LOST",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ON_HEAT",
+   "modes": [
+    "CAMPAIGN"
+   ]
+  }
+ ],
+ "filters": [
+  {
+   "id": "IF_FAMILY",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "IF_TARGET",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_TARGET_STATE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_DEFENSE",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_SEGMENT_TYPE",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "IF_CLASS",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "IF_FIRE_PATTERN",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_DAMAGE_TYPE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_DAMAGE_TAG",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_POSITION",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_RANGE",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "IF_COUNT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "IF_LOW",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "IF_SCOPE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "IF_CHARGED",
+   "modes": [
+    "NETRUN"
+   ]
+  }
+ ],
+ "scalers": [
+  {
+   "id": "PER_COUNT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "PER_STACK",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "PER_STAR",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "PER_LEVEL",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "EQUAL_TO",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "X_COST",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "RAMP",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "MULTIPLY",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "PERMANENT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  }
+ ],
+ "verbs": [
+  {
+   "id": "DAMAGE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "APPLY",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "CLEAR",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "PREVENT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "GAIN",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "DRAW",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "CREATE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "MOVE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "MOVE_CARD",
+   "modes": [
+    "NETRUN"
+   ]
+  },
+  {
+   "id": "BLOCK",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "PLACE",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "REPEAT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "CONVERT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "CAPTURE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ADVANCE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "MODIFY_RULE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "SPREAD",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "id": "kills",
+   "modes": [
+    "RAID"
+   ],
+   "args": "round | tick"
+  },
+  {
+   "id": "shots",
+   "modes": [
+    "RAID"
+   ],
+   "args": "tick | round"
+  },
+  {
+   "id": "armed_traps",
+   "modes": [
+    "RAID"
+   ],
+   "args": "reach"
+  },
+  {
+   "id": "charges",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ],
+   "args": "wheel | ours | theirs"
+  },
+  {
+   "id": "LEFT",
+   "modes": [
+    "NETRUN"
+   ],
+   "args": "energy | marks | hand (at END TURN)"
+  }
+ ]
+}

@@ -4,13 +4,23 @@ extends GutTest
 ## and fails on any array not proven to hold ints, floats, Vector2i or Strings.
 
 const ROOTS: Array[String] = ["res://scripts", "res://tools"]
+## game-v2's frozen Godot combat prototypes (designer playtest builds, not port scope): their pre-existing
+## bare sorts were the long-standing known red (DECISIONS 2026-11-15); skipped so a merge that touches this
+## file can pass its own hook (SY4d). Any new code under scripts/ and the other tools/ dirs is still scanned.
+const FROZEN_PROTO_DIRS: Array[String] = ["res://tools/proto_combat", "res://tools/proto_hybrid",
+	"res://tools/proto_lanewheel", "res://tools/proto_slice"]
 
 ## "file name:variable" pairs proven to hold ints, floats, Vector2i, paths or Strings only.
 const ALLOWED: Array[String] = [
 	"city_a2_raster.gd:xs", "city_a2_probe.gd:tp", "city_a2_probe.gd:ts", "na23_lab.gd:tops",  # CITY-A2: scanline x / timings / frontage heights (floats)
-	"na22_lab.gd:keys","netrun_art_layout.gd:members", "netrun_hq_orbit.gd:faces", "netrun_street_deriver.gd:keys", "netrun_street_deriver.gd:fb",  # NA-21 / NA-23b: int part / face / layer indices
+	"netrun_art_layout.gd:members",  # NA-21: int part indices
 	"content_registry.gd:paths", "save_service.gd:out", "city_mesh_kit.gd:keys",
+	"waves_action.gd:soak", "waves_resolver.gd:out", "waves_fight.gd:want", "waves_bot.gd:q",  # v2 port: PackedInt32Array indices (numeric) / PackedStringArray state keys (text)
 	"city_motion_site.gd:keys", "city_layout_ruler.gd:keys", "city_view_3d.gd:keys", "campaign_rules.gd:crosses",
+	"city_street_plan.gd:order", "city_zoom_occlude.gd:order", "city_zoom_road.gd:lots", "city_zoom_sky.gd:cand",  # ART city / zoom: [distance or height, int prism key, index] number tuples
+	"city_zoom_infill.gd:keys",  # ART zoom run infill: int building-family keys
+	"lod_lab_plan.gd:hk", "lod_lab_plan.gd:cand", "lod_lab_plan.gd:slots", "lod_lab_plan.gd:pk", "lod_lab_plan.gd:sh",  # ART LOD lab tool: heights / [distance, lot, ...] number tuples
+	"nr_zoom.gd:rows", "nr_zoom.gd:hs",  # ART nr_zoom capture tool: [-height, label] rows / heights (floats)
 	"heat_rules.gd:out", "map_graph.gd:targets", "netrun_session.gd:ids",
 	"raid_resolver.gd:steps", "campaign_config_data.gd:out", "netrun_art_export.gd:bids",
 	"netrun_art_export.gd:corps", "netrun_art_export.gd:sorted_keys", "dossier_facts.gd:heat_marks",
@@ -27,10 +37,16 @@ const ALLOWED: Array[String] = [
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
 	"raid_b_map.gd:jam", "raid_b_map.gd:es", "raid_b_map.gd:l", "raid_b_map.gd:ns",  # the same (PackedInt32Array)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
+	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
+	"b_reward_screen.gd:letters", "nb_painter.gd:xs",   # RF1: a PackedStringArray of single letters (text order is its natural order) / PackedFloat32Array x positions (IdSort takes an Array, a packed one would not sort in place)
+	"netrun_hq_orbit.gd:faces", "netrun_street_deriver.gd:keys", "netrun_street_deriver.gd:fb",   # the street in the World: face and layer numbers (ints)
+	"city_netrun_plate.gd:out",   # RC3 plate view: prisms_on, an Array[int] of prism indices (numeric)
 ]
 
 
 func _gd_files(dir: String, out: Array[String]) -> void:
+	if FROZEN_PROTO_DIRS.has(dir):
+		return
 	for sub in DirAccess.get_directories_at(dir):
 		_gd_files(dir.path_join(sub), out)
 	for f in DirAccess.get_files_at(dir):

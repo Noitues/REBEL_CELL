@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BChainData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_chain_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+need = [["BLOCK"], ["MEND"]]
+text = "A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor)."
+extra = {}
+ops = {
+"base": [{
+"n": {
+"lv": "chCounter"
+},
+"op": "rule_mod",
+"rule": "r_ch_block_mend"
+}]
+}
+object_type = "CHAIN_SEAM"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_chain_block_mend"
+proto_id = "BLOCK + MEND"

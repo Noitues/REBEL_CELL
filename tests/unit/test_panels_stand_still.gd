@@ -2,9 +2,6 @@ extends GutTest
 ## The stand-still of the panels always within reach (docs/storyboards/transitions/group_panels.md, section 5), per mode: opened in the
 ## middle of something, left open for three seconds, closed: the same state, the same moment, and no press leaks through.
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
-const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
-const HQ := "res://scenes/hq/hq_scene.tscn"
 const OPEN_S := 3.0
 ## Presses that do something in a mode when they reach it.
 const LOUD: Array[int] = [KEY_1, KEY_2, KEY_Q, KEY_E, KEY_X, KEY_Z, KEY_R, KEY_TAB, KEY_SPACE, KEY_ENTER, KEY_M]
@@ -16,7 +13,6 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.new_campaign(1)
 
 
 func after_each() -> void:
@@ -56,7 +52,7 @@ func _click(at: Vector2) -> void:
 		get_viewport().push_input(e, true)
 
 
-## Opens the panels over `scene` in the middle of a motion, presses everything, closes, and compares.
+## (Waits for the panels of the joined game, slice 2.) Opens the panels over `scene` in the middle of a motion, presses everything, closes, and compares.
 func _stands(scene: Control, snapshot: Callable, where: String) -> void:
 	var fired := [0]
 	var moved := Node2D.new()
@@ -94,105 +90,6 @@ func _stands(scene: Control, snapshot: Callable, where: String) -> void:
 	await _frames(4)
 	assert_gt(moved.position.x, x, "%s: the motion goes on" % where)
 	assert_lt(moved.position.x, 100.0, "%s: from where it stood, not from its end" % where)
-
-
-func test_a_fight_stands_still() -> void:
-	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	await _frames()
-	await _stands(scene, func() -> String: return JSON.stringify(scene.engine.state().to_dict()), "fight")
-
-
-func test_a_street_and_its_fight_stand_still() -> void:
-	var scene: Control = add_child_autofree(load(NETRUN).instantiate())
-	scene.start_run(1)
-	await _frames()
-	var run := func() -> String: return JSON.stringify(RunManager.netrun.run.to_dict())
-	await _stands(scene, run, "street")
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	await _frames()
-	assert_same(scene.combat_scene.panels, scene.panels, "a run and its fight share one layer")
-	assert_eq(WorldPanels.place().mode, &"fight")
-	await _stands(scene, run, "a run's fight")
-
-
-func test_the_city_stands_still() -> void:
-	var scene: Control = add_child_autofree(load(HQ).instantiate())
-	await _frames()
-	await _stands(scene, func() -> String: return JSON.stringify(RunManager.campaign.to_dict()), "city")
-
-
-func test_a_card_in_hand_stays_there() -> void:
-	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	await _frames()
-	for i in scene.engine.state().hand.size():
-		scene.select_card(i)
-		if scene.selecting >= 0:
-			break
-	var held: int = scene.selecting
-	assert_gt(held, -1, "a card is aimed")
-	_key(KEY_C)
-	_key(KEY_C)
-	assert_eq(scene.selecting, held, "still aimed after a look")
-
-
-func test_a_scene_change_lets_the_game_go() -> void:
-	var scene: Control = add_child_autofree(load(COMBAT).instantiate())
-	scene.start_fight(&"triage_unit", 7)
-	await _frames()
-	scene.open_settings()
-	assert_true(get_tree().paused)
-	RunManager.change_scene(RunManager.TITLE_SCENE)
-	assert_false(get_tree().paused)
-	assert_null(scene._settings_panel)
-	scene.open_settings()
-	scene.queue_free()
-	await _frames()
-	assert_false(get_tree().paused, "a scene that goes takes its panel along")
-
-
-func test_a_press_while_it_closes_counts_at_once() -> void:
-	Motion.force_live = true
-	var scene: Control = add_child_autofree(load(HQ).instantiate())
-	await _frames()
-	scene.panels.open(&"crew")
-	scene.panels.close()
-	assert_true(scene.panels.standing(), "it lifts off")
-	_key(KEY_H)
-	assert_eq(scene.panels.current, &"hq", "H opens again at once")
-	scene.panels.close()
-	_key(KEY_F5)
-	assert_false(scene.panels.standing(), "any press ends the closing")
-
-
-func test_a_key_under_a_cover_is_kept() -> void:
-	var e := InputEventKey.new()
-	e.physical_keycode = KEY_C
-	e.keycode = KEY_C
-	e.pressed = true
-	assert_true(PanelLayer.remember(e))
-	var scene: Control = add_child_autofree(load(HQ).instantiate())
-	await _frames()
-	assert_eq(scene.panels.current, &"crew", "it opens once the scene can be seen")
-	scene.panels.close()
-
-
-func test_nothing_of_a_bar_stands_under_the_tabs() -> void:
-	var place := PanelLayer.LOOK.tabs_at
-	for path: String in [HQ, NETRUN]:
-		var scene: Control = add_child_autofree(load(path).instantiate())
-		if path == NETRUN:
-			scene.start_run(1)
-		scene.hud.set_theme_chip("FRONT", "4.0", 0)
-		await _frames(6)
-		assert_eq(scene.size, Vector2(1280, 720), "measured at the layout size")
-		for c in scene.hud.find_children("*", "Control", true, false):
-			var ctl := c as Control
-			if not ctl.is_visible_in_tree() or ctl is Label and (ctl as Label).text.strip_edges() == "" or not (ctl is Button or ctl is Label or ctl is HudStats or ctl is ThemeChip or ctl is HeatGauge or ctl is VerbSticker):
-				continue
-			assert_false(ctl.get_global_rect().intersects(place), "%s: %s %s keeps clear of the tabs" % [path.get_file(), ctl.name, ctl.get_global_rect()])
-	assert_true(Fx.avoid_rects(get_tree().root).has(place), "the SAVED stamp keeps clear of them too")
 
 
 ## `rc_time` takes this number off TIME, which runs on under the paused tree.

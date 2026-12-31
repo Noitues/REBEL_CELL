@@ -103,9 +103,10 @@ func _ready() -> void:
 	title.add_theme_color_override(&"font_color", PaletteSkins.chrome(HudSkin.TERMINAL_HI))
 	head.add_child(title)
 	close_button = Button.new()
+	close_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_button.name = "LegendClose"
 	close_button.text = tr("CLOSE")
-	close_button.focus_mode = Control.FOCUS_ALL
+	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	head.add_child(close_button)
 	InputPrompt.after(close_button, ACTION)
@@ -127,7 +128,6 @@ func _ready() -> void:
 			h.add_theme_color_override(&"font_color", Palette.CELL_ACID)
 			rows.add_child(h)
 		rows.add_child(_row(e, ts))
-	close_button.grab_focus.call_deferred()
 
 
 func _row(e: Dictionary, ts: float) -> Control:

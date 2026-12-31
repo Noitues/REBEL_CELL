@@ -21,13 +21,11 @@ const TOOTH_SHARE := 0.45
 func _init() -> void:
 	name = "SettingsChip"
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 	_refit()
 
 
@@ -72,5 +70,3 @@ func _draw() -> void:
 	var col := HudSkin.TERMINAL_HI if hot else HudSkin.TERMINAL_TEXT
 	draw_colored_polygon(gear_points(c, side * GEAR_OUTER), col)
 	draw_circle(c, side * GEAR_HOLE, PaletteSkins.chrome(HudSkin.TERMINAL_BG))
-	if has_focus():
-		KitState.draw_frame(self, r, KitState.FOCUS)

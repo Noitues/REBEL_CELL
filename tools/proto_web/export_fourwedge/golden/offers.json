@@ -1,0 +1,1571 @@
+{
+ "note": "FW.offer for a new run; the first two cards are taken after fight 1.",
+ "offers": [
+  {
+   "family": "virus",
+   "seed": 1,
+   "after_fight_1": [
+    "BATTERY",
+    "BOMB",
+    "PAYLOAD",
+    "PROBE"
+   ],
+   "taken": [
+    "BATTERY",
+    "BOMB"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "CORRODE",
+    "PAYLOAD",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "virus",
+   "seed": 2,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "BATTERY",
+    "PAYLOAD",
+    "CORRODE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "DETONATE",
+    "PAYLOAD",
+    "FIRESTORM",
+    "CORRODE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "virus",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "CORRODE",
+    "BATTERY",
+    "ALL"
+   ],
+   "taken": [
+    "SURGE",
+    "CORRODE"
+   ],
+   "after_fight_2": [
+    "PROBE",
+    "DETONATE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "delay",
+   "seed": 1,
+   "after_fight_1": [
+    "BATTERY",
+    "BOMB",
+    "PAYLOAD",
+    "PROBE"
+   ],
+   "taken": [
+    "BATTERY",
+    "BOMB"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "CORRODE",
+    "PAYLOAD",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "delay",
+   "seed": 2,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "BATTERY",
+    "PAYLOAD",
+    "CORRODE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "DETONATE",
+    "PAYLOAD",
+    "FIRESTORM",
+    "CORRODE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "delay",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "CORRODE",
+    "BATTERY",
+    "ALL"
+   ],
+   "taken": [
+    "SURGE",
+    "CORRODE"
+   ],
+   "after_fight_2": [
+    "PROBE",
+    "DETONATE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "block",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "MEDIC",
+    "SURGE",
+    "TRIAGE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "MEDIC"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "TOXIN",
+    "OVERDRIVE",
+    "FORTIFY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "block",
+   "seed": 2,
+   "after_fight_1": [
+    "FORTIFY",
+    "BATTERY",
+    "SURGE",
+    "THORNS"
+   ],
+   "taken": [
+    "FORTIFY",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "OVERDRIVE",
+    "SURGE",
+    "MEDIC",
+    "TOXIN"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "block",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "TRIAGE",
+    "PROBE",
+    "OVERDRIVE"
+   ],
+   "taken": [
+    "SURGE",
+    "TRIAGE"
+   ],
+   "after_fight_2": [
+    "THORNS",
+    "OVERDRIVE",
+    "SURGE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "chain",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "NUDGE",
+    "OVERDRIVE",
+    "FIRENOW"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "NUDGE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "NUDGE",
+    "RAMPAGE",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "chain",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "RAMPAGE",
+    "CASCADE"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "SALVO",
+    "OVERDRIVE",
+    "ANCHOR",
+    "NUDGE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "chain",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "FIRENOW",
+    "BOOTSTRAP",
+    "SALVO"
+   ],
+   "taken": [
+    "SURGE",
+    "FIRENOW"
+   ],
+   "after_fight_2": [
+    "CASCADE",
+    "SALVO",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "splash",
+   "seed": 1,
+   "after_fight_1": [
+    "BATTERY",
+    "BOMB",
+    "PAYLOAD",
+    "PROBE"
+   ],
+   "taken": [
+    "BATTERY",
+    "BOMB"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "CORRODE",
+    "PAYLOAD",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "splash",
+   "seed": 2,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "BATTERY",
+    "PAYLOAD",
+    "CORRODE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "DETONATE",
+    "PAYLOAD",
+    "FIRESTORM",
+    "CORRODE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "splash",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "CORRODE",
+    "BATTERY",
+    "ALL"
+   ],
+   "taken": [
+    "SURGE",
+    "CORRODE"
+   ],
+   "after_fight_2": [
+    "PROBE",
+    "DETONATE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "INCUBATE",
+    "PAYLOAD",
+    "CARRIER",
+    "CORRODE",
+    "BOMB",
+    "DEADLINE",
+    "DETONATE",
+    "ALL",
+    "FIRESTORM",
+    "WIDEBAND"
+   ]
+  },
+  {
+   "family": "mark",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "SCRAMBLE",
+    "OVERDRIVE",
+    "EXPLOIT"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "SCRAMBLE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "BLACKOUT",
+    "OVERDRIVE",
+    "PROBE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "mark",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "OVERDRIVE",
+    "EXPOSED"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "EXECUTE",
+    "OVERDRIVE",
+    "PUPPET",
+    "BLACKOUT"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "mark",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "EXPLOIT",
+    "BOOTSTRAP",
+    "PUPPET"
+   ],
+   "taken": [
+    "SURGE",
+    "EXPLOIT"
+   ],
+   "after_fight_2": [
+    "EXPOSED",
+    "EXECUTE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "disable",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "SCRAMBLE",
+    "OVERDRIVE",
+    "EXPLOIT"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "SCRAMBLE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "BLACKOUT",
+    "OVERDRIVE",
+    "PROBE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "disable",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "OVERDRIVE",
+    "EXPOSED"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "EXECUTE",
+    "OVERDRIVE",
+    "PUPPET",
+    "BLACKOUT"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "disable",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "EXPLOIT",
+    "BOOTSTRAP",
+    "PUPPET"
+   ],
+   "taken": [
+    "SURGE",
+    "EXPLOIT"
+   ],
+   "after_fight_2": [
+    "EXPOSED",
+    "EXECUTE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "fire",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "NUDGE",
+    "OVERDRIVE",
+    "FIRENOW"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "NUDGE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "NUDGE",
+    "RAMPAGE",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "fire",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "RAMPAGE",
+    "CASCADE"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "SALVO",
+    "OVERDRIVE",
+    "ANCHOR",
+    "NUDGE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "fire",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "FIRENOW",
+    "BOOTSTRAP",
+    "SALVO"
+   ],
+   "taken": [
+    "SURGE",
+    "FIRENOW"
+   ],
+   "after_fight_2": [
+    "CASCADE",
+    "SALVO",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "pointer",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "NUDGE",
+    "OVERDRIVE",
+    "FIRENOW"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "NUDGE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "NUDGE",
+    "RAMPAGE",
+    "BOOTSTRAP"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "pointer",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "RAMPAGE",
+    "CASCADE"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "SALVO",
+    "OVERDRIVE",
+    "ANCHOR",
+    "NUDGE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "pointer",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "FIRENOW",
+    "BOOTSTRAP",
+    "SALVO"
+   ],
+   "taken": [
+    "SURGE",
+    "FIRENOW"
+   ],
+   "after_fight_2": [
+    "CASCADE",
+    "SALVO",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "RAMPAGE",
+    "CASCADE",
+    "BREACH",
+    "SPOILS",
+    "MOMENTUM",
+    "SALVO",
+    "BELT",
+    "FIRENOW",
+    "NUDGE",
+    "LOCKON",
+    "FOCUS",
+    "ANCHOR"
+   ]
+  },
+  {
+   "family": "haywire",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "SCRAMBLE",
+    "OVERDRIVE",
+    "EXPLOIT"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "SCRAMBLE"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "BLACKOUT",
+    "OVERDRIVE",
+    "PROBE"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "haywire",
+   "seed": 2,
+   "after_fight_1": [
+    "PROBE",
+    "BATTERY",
+    "OVERDRIVE",
+    "EXPOSED"
+   ],
+   "taken": [
+    "PROBE",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "EXECUTE",
+    "OVERDRIVE",
+    "PUPPET",
+    "BLACKOUT"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "haywire",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "EXPLOIT",
+    "BOOTSTRAP",
+    "PUPPET"
+   ],
+   "taken": [
+    "SURGE",
+    "EXPLOIT"
+   ],
+   "after_fight_2": [
+    "EXPOSED",
+    "EXECUTE",
+    "OVERDRIVE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "KILLLIST",
+    "PAINT",
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
+    "BLACKOUT",
+    "SCRAMBLE",
+    "SHORTCIRCUIT",
+    "WEAKENED",
+    "PUPPET",
+    "FEEDBACK"
+   ]
+  },
+  {
+   "family": "drain",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "MEDIC",
+    "SURGE",
+    "TRIAGE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "MEDIC"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "TOXIN",
+    "OVERDRIVE",
+    "FORTIFY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "drain",
+   "seed": 2,
+   "after_fight_1": [
+    "FORTIFY",
+    "BATTERY",
+    "SURGE",
+    "THORNS"
+   ],
+   "taken": [
+    "FORTIFY",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "OVERDRIVE",
+    "SURGE",
+    "MEDIC",
+    "TOXIN"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "drain",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "TRIAGE",
+    "PROBE",
+    "OVERDRIVE"
+   ],
+   "taken": [
+    "SURGE",
+    "TRIAGE"
+   ],
+   "after_fight_2": [
+    "THORNS",
+    "OVERDRIVE",
+    "SURGE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "rewire",
+   "seed": 1,
+   "after_fight_1": [
+    "BOOTSTRAP",
+    "MEDIC",
+    "SURGE",
+    "TRIAGE"
+   ],
+   "taken": [
+    "BOOTSTRAP",
+    "MEDIC"
+   ],
+   "after_fight_2": [
+    "SURGE",
+    "TOXIN",
+    "OVERDRIVE",
+    "FORTIFY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "rewire",
+   "seed": 2,
+   "after_fight_1": [
+    "FORTIFY",
+    "BATTERY",
+    "SURGE",
+    "THORNS"
+   ],
+   "taken": [
+    "FORTIFY",
+    "BATTERY"
+   ],
+   "after_fight_2": [
+    "OVERDRIVE",
+    "SURGE",
+    "MEDIC",
+    "TOXIN"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  },
+  {
+   "family": "rewire",
+   "seed": 3,
+   "after_fight_1": [
+    "SURGE",
+    "TRIAGE",
+    "PROBE",
+    "OVERDRIVE"
+   ],
+   "taken": [
+    "SURGE",
+    "TRIAGE"
+   ],
+   "after_fight_2": [
+    "THORNS",
+    "OVERDRIVE",
+    "SURGE",
+    "BATTERY"
+   ],
+   "reward_pool": [
+    "BATTERY",
+    "BOOTSTRAP",
+    "HARDWIRE",
+    "AMPLIFIER",
+    "PROBE",
+    "RECYCLE",
+    "DEEPSCAN",
+    "SURGE",
+    "CAPACITOR",
+    "OVERDRIVE",
+    "BULWARK",
+    "FORTIFY",
+    "COUNTER",
+    "THORNS",
+    "OVERDRAW",
+    "TRIAGE",
+    "LIFELINE",
+    "TOXIN",
+    "MEDIC",
+    "WALLMODE",
+    "SIGMODE",
+    "SOLDER"
+   ]
+  }
+ ]
+}
