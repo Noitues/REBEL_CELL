@@ -83,6 +83,27 @@ On batch 26 (814cab38e).
 **Still open, cityraid's (told):** right after DEFEND the lamps of RAVEN MAST and CRANE YARD come on for a moment, the Heat line says RAID AT 50, and the way is drawn a second time as an arc.
 
 **Tests:** chosen by diff against 814cab38e: 14 scripts, 132 tests, 0 failing (on 14c3d346b). After the last move of the name: 11 scripts, 112 tests, 0 failing, with all that scan the sources. Full suite not run.
+# A LIT CITY, BEFORE AND AFTER: f56132e27
+
+On 54d5078cf. **Look at** `films/city_before_after.jpg` (left before, right after, the five states from top to bottom). Single pictures: `films/city_states/`; new sheet `films/city_five_states.jpg`; `films/city_alive.mp4` (5 s, the traffic moves).
+
+**1. What is not ours,** all cold and a step below ours:
+- Solace's quarter glows green-white from its tower. It sinks with each power taken, so a late city also shows how weak they are.
+- Their main streets: a pale ribbon with moving head and tail lights.
+- A few quarters in neon: blue, violet, teal. No pink or amber there, those are ours.
+- The bank lies in the water, green before their tower.
+
+**2. First evening:** our ground is the warmest thing and warms the houses round it. The extra warmth fades as we grow and is gone at seven places. Less smoke while we are small; it had covered half of our ground.
+
+**3. SOLACE HQ:** the beam is green and weaker there. Lengths of the tower without power now stand in dim green instead of grey, so the whole tower can be read; what burns is clearly brighter. The light at its foot stays yellow: it can be taken.
+
+**Cost:** 15 draw calls and 247 000 triangles, before and after. Time of a picture on the software renderer: 530 ms before, 550 and 556 after (4 to 5 %). Not measured on a real card.
+
+**The same light is in every view of the one city.** I looked at the title's skyline with the tower, a street, a room's door and a raid's map: nothing wrong there. Not looked at: the first night and the end of a campaign in motion.
+
+**All of it can be turned** in `CityViewLookData`: core_quarter, neon_life, traffic_life, bank_life, our_glow, their_beam.
+
+**Tests:** 7 scripts chosen by diff, 96 tests; then 16 with title, first night, world, tower and all that scan the sources, 140 tests; 0 failing in both. Full suite not run.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
