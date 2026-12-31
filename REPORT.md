@@ -1,5 +1,30 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB, second look: the light
+
+**`56d2cebc`** on `claude/helper-rooms` (still hub `559139e1`). Wide run on exactly this commit: 1353 tests, 0 failing, 63 pending; schema smoke test
+passed. (The run before, on `8a675dfd`, had one failure: my alarm lamps had their own switch instead of the shared reduce-effects clock. Mended.)
+
+**Stills** (`stills/rooms_H1b_look_*`; 1, 3 and 4 with a street plate on the right): `1_first_room`, `3_crown`, and besides `4_dead_length`,
+`5_overview`. The room (`2_in_the_room`) is untouched.
+
+1. **Lamp:** mint seams with bloom, strands in tanks behind every band of windows, its light on the plaza and stronger and farther on the houses, a
+   lit haze behind. A dead length is dark with cracks in our lime, and its Solace signs are out too.
+2. **Alarm:** mint edges; red is one thin line at the foot and head of the length, with lamps running round on it.
+3. **Crown:** glass with a lit floor and lamps in its ceiling; the column is the brightest thing and shines on the bars.
+4. **Bridges** are glass with a lit floor edge, the plaza mirrors the towers in streaks, two signs hang under the first bridge and two under the crown.
+5. **Horizon:** a haze in violet and mint. In the low choices the ground between plaza and horizon is still dark; that is world's part.
+6. **TARGET** level and as large as elsewhere; the way is about half as thick and stops where a bridge hides it.
+
+**Not checked:** nothing of this in motion yet (haze and lamps while the camera flies, the step from the low to the high choices), nor its cost on a real
+graphics card: only software rendering here. Two things I see: from the second choice the bridge cuts the top letter off the signs, and at the crown TARGET
+touches the column.
+
+**Touched outside our files:** `genome_core.gd` and shader (`set_glass` takes two more numbers, `power_at` is new), `street_route_overlay.gd` (four settings,
+all as before by default). While a climb is open it sets the World's bloom (`World.set_glow`) and puts it back to 0 share after.
+
+**The joined tree:** I have read that `climb()`, lab and test come back there against the port's run. I start when its hash is here.
+
 ## 2026-12-31, the look of THE CLIMB: stills for your review
 
 **`2a718193`** on `claude/helper-rooms`, merged with hub `559139e1` (batch 19). Wide run on exactly this commit: 1352 tests, 0 failing, 63 pending;
