@@ -74,12 +74,16 @@ bool in_room(vec3 p, vec3 eye) {
 	for (int i = 0; i < rooms; i++) {
 		vec3 q = (room_into[i] * vec4(p, 1.0)).xyz;
 		vec4 h = room_half[i];
-		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 0.5) continue;
+		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 2.0) continue;
 		vec3 e = (room_into[i] * vec4(eye, 1.0)).xyz;
 		vec2 w = q.xy;
 		if (q.z < 0.0) {
 			if (e.z <= 0.0) return true; // the eye is in the room
 			w = mix(q.xy, e.xy, q.z / (q.z - e.z));
+		} else if (e.z > q.z) {
+			w = mix(e.xy, q.xy, e.z / (e.z - q.z)); // stone that juts out before the window: one looks and flies in through it
+		} else {
+			continue;
 		}
 		w /= h.xy;
 		if (h.w > 0.5 ? dot(w, w) < 1.0 : max(abs(w.x), abs(w.y)) < 1.0) return true;

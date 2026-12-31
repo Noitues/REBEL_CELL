@@ -183,13 +183,13 @@ func test_from_afar_the_powers_stand_in_one_column_and_none_over_another() -> vo
 		last = now
 
 
-func test_the_shops_page_lies_over_the_rooms_own_alley() -> void:
+func test_the_shops_page_lies_over_the_rooms_own_things() -> void:
 	var view := await _stand_after(2)
 	var id := String(_options().filter(func(o: String) -> bool: return view.climb().rooms()[o]["kind"] == "mainframe")[0])
 	view.select(id)
 	view.select(id)
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_SAFE)
-	assert_not_null((view.rig as HelixRouteRig).halls[id].alley)
+	assert_not_null((view.rig as HelixRouteRig).halls[id].sign)
 	assert_null(_game.view.find_child("SeamSign", true, false), "it brings none of its own")
 	assert_eq(_game.view.modulate.a, 1.0)
 
