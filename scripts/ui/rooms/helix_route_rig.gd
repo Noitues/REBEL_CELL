@@ -3,6 +3,9 @@ extends WorldRouteRig
 ## `WorldRouteRig` on THE GENOME CORE: the rooms are halls behind the windows of its two strands, all of them there from the start. A hall is seen through its
 ## window only, and only from its own side; what the Core has at that place makes room for it. View only.
 
+## Points of the line round an oval window.
+const OUTLINE := 40
+
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
 var _seen: Array[String] = []
@@ -98,6 +101,7 @@ func _show_room(id: String) -> void:
 		return
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	halls[id].set_light(lit, _drain if id == _hall_id else 0.0)
+	halls[id].set_shine(1.0 if id == _hall_id else float(HelixRouteData.helix()["shine"]))
 	halls[id].set_walked(room_walked_of(id))
 	halls[id].set_door(room_door_of(id))
 
@@ -105,6 +109,24 @@ func _show_room(id: String) -> void:
 func set_room_bare(id: String, bare: bool) -> void:
 	if halls.has(id):
 		halls[id].set_bare(bare)
+
+
+## An oval window's own line.
+func room_outline_px(id: String) -> PackedVector2Array:
+	var r: Dictionary = data.rooms().get(id, {})
+	if not r.get("oval", false):
+		return super(id)
+	var out := PackedVector2Array()
+	var w: Transform3D = r["window"]
+	var half: Vector2 = r["half"]
+	for i in OUTLINE:
+		var a := TAU * i / OUTLINE
+		var p := w * Vector3(cos(a) * half.x, sin(a) * half.y, 0.0) * world.look.metre
+		var s := to_screen([p.x, p.y, p.z])
+		if not s.is_finite():
+			return PackedVector2Array()
+		out.append(s)
+	return out
 
 
 func show_bloom(layers: float, band: int, strength: float) -> void:

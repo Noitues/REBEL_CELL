@@ -88,28 +88,27 @@ func _crown() -> Dictionary:
 		"half": Vector2(c[0], c[1]), "floor": GenomeCore.FLOORS}
 
 
+## Whether `id` is the boss's room.
+func is_crown(id: String) -> bool:
+	return int(rooms().get(id, {}).get("layer", 0)) == rungs + 2
+
+
 func _at(metres: Vector3) -> Vector3:
 	return metres * _world.look.metre
 
 
-## The way from room `a` to room `b`: over the bridge of `a`'s floor when `b` is in the other strand, then up that strand, before its front.
+## The way from room `a` to room `b`: over the bridge of `a`'s floor when `b` is in the other strand, then up that strand from window to window.
 func _way(a: Dictionary, b: Dictionary) -> Array:
-	var from: Vector3 = (a["window"] as Transform3D).origin
-	var to: Vector3 = (b["window"] as Transform3D).origin
-	var out: Array = [_point(from)]
+	var out: Array = [_point((a["window"] as Transform3D).origin)]
 	if int(a["tube"]) >= 0 and int(b["tube"]) >= 0:
 		var low := float(a["floor"])
 		var high := float(b["floor"])
 		if int(a["tube"]) != int(b["tube"]):
-			out.append(_point(core.window(int(low), int(b["tube"])).origin))
+			out.append(_point(core.window(low, int(b["tube"])).origin))
 		var n := maxi(2, roundi((high - low) * STEPS))
 		for i in range(1, n):
-			var f := lerpf(low, high, float(i) / n)
-			var beside := smoothstep(0.0, 0.25, float(i) / n) * smoothstep(1.0, 0.75, float(i) / n)
-			var at := core.strand(f, int(b["tube"]), GenomeCore.WINDOW_UP)
-			var before := core.window(int(low), int(b["tube"])).basis.z.slerp(core.window(int(high), int(b["tube"])).basis.z, float(i) / n)
-			out.append(_point(at + before.slerp(core.front(f), beside) * GenomeCore.TUBE * core.unit()))
-	out.append(_point(to))
+			out.append(_point(core.window(lerpf(low, high, float(i) / n), int(b["tube"])).origin))
+	out.append(_point((b["window"] as Transform3D).origin))
 	return out
 
 

@@ -20,7 +20,9 @@ func _play() -> void:
 		while not view.rig.is_prepared():
 			await get_tree().process_frame
 		view.rig.complete_move()
-		await _wait(0.4)
+		if _args.has("out"):
+			(view as HelixRouteView).tell(_boss())
+		await _wait(0.8)
 		_mark("layer %s, %s, %d ms" % [at, view.data.error if view.data.error != "" else view.get_script().get_global_name(), Time.get_ticks_msec() - from])
 		await _picture("at_" + at)
 		last = String(RunManager.netrun.available_nodes()[0])
@@ -47,6 +49,15 @@ func _play() -> void:
 		await _edge("H1b", String(_args["stills"]))
 	RunManager.delete_save()
 	get_tree().quit()
+
+
+## A boss whose powers 0, 1 and 4 (`--powers=0,1,4`) are out.
+func _boss() -> HqFacts:
+	var f := HqFacts.new()
+	var gone := String(_args.get("powers", "0,1,4")).split(",")
+	for i in 5:
+		f.powers.append({"name": ["FEED", "SHORT", "MORE", "SHIELD", "DEEP"][i], "out": str(i) in gone})
+	return f
 
 
 func _picture(as_name: String) -> void:

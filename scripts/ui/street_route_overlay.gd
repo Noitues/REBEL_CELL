@@ -182,8 +182,8 @@ func node_at(p: Vector2) -> String:
 		if s.is_finite() and s.distance_to(p) <= r:
 			return id
 	for id: String in ids:
-		var c := rig.room_corners_px(id)
-		if c.size() == 4 and Geometry2D.is_point_in_polygon(p, _ordered(c)):
+		var c := rig.room_outline_px(id)
+		if c.size() >= 4 and Geometry2D.is_point_in_polygon(p, c):
 			return id
 	return ""
 
@@ -306,7 +306,7 @@ func _draw_frames(ids: Array, kk: float) -> void:
 	var cur := String(state["current"])
 	var options: Array = state["options"]
 	for id: String in ids:
-		var c := rig.room_corners_px(id)
+		var c := rig.room_outline_px(id)
 		if c.size() < 4:
 			continue
 		var col: Color
@@ -321,7 +321,7 @@ func _draw_frames(ids: Array, kk: float) -> void:
 			w = 2.0 * kk
 		else:
 			continue
-		var ring := _ordered(c)
+		var ring := c.duplicate()
 		ring.append(ring[0])
 		draw_polyline(ring, Color(RouteInk.KEYLINE, 0.6), w + 2.0 * kk, true)
 		draw_polyline(ring, col, w, true)
@@ -699,8 +699,9 @@ func _lay_target() -> void:
 	_clip.visible = not intro or (mark_s >= 0.0 and EntryBeats.target_on(mark_s))
 	_pencil.begin()
 	var tword := CityMapOverlay.tr_word(WORD_TARGET)
-	if _share > 0.0 and _stick_px.has(tid):
-		var c: Vector2 = _stick_px[tid] - origin
+	var at := sticker_pos(tid)  # not `_stick_px`: that is the picture before this one
+	if _share > 0.0 and at.is_finite():
+		var c := at - origin
 		var rr := sticker_radius() * TARGET_SHARE
 		_pencil.circle("target_loop", c, Vector2(rr, rr * TARGET_SQUASH), GreasePencilMark.Ink.THREAT, LOOP_SEED, PencilSet.AUTO, true)
 		var wk := maxf(kk, 0.5)

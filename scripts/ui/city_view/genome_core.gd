@@ -121,9 +121,9 @@ func front(floor: float) -> Vector3:
 	return _out(START + TWIST * floor + 90.0)
 
 
-## The window of tube `t` at `floor`, metres of the city: its middle, x along it, y up, z out of it.
-func window(floor: int, t: int) -> Transform3D:
-	var out := _out(START + TWIST * (floor + WINDOW_UP / FLOOR) + 90.0 + WINDOW_TURN * (-1.0 if t == 0 else 1.0))
+## The window of tube `t` at `floor` (a fraction: where one would be between two), metres of the city: its middle, x along it, y up, z out of it.
+func window(floor: float, t: int) -> Transform3D:
+	var out := _out(START + TWIST * (floor + WINDOW_UP / FLOOR) + 90.0 + WINDOW_TURN * (1.0 if t == 0 else -1.0))
 	return Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), strand(floor, t, WINDOW_UP) + out * WINDOW_OUT * _unit)
 
 

@@ -270,6 +270,11 @@ func set_light(level: float, drain: float) -> void:
 	_mat.set_shader_parameter(&"drain", drain)
 
 
+## How much stronger than in a street its light is, for a room that is looked at from far off. Call it after `set_light`.
+func set_shine(k: float) -> void:
+	_mat.set_shader_parameter(&"energy", float(_mat.get_shader_parameter(&"energy")) * k)
+
+
 ## The dark behind a fight's ring, `k` of it.
 func set_pool(k: float) -> void:
 	_mat.set_shader_parameter(&"pool_k", k)
