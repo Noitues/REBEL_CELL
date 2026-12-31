@@ -1,5 +1,19 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE SHOP IS A REAL BACK ROOM
+
+**Take `554a1556d`** on `claude/helper-rooms`: batch 25 (561ea7fa9) is in it.
+**Film:** `films/rooms_shop.mp4` (new; made just before the merge of 25). **Stills:** `stills/rooms_shop.jpg` (way in, page, the same in a street run, overview; the third is from before the merge), `stills/rooms_shop_sheet.jpg` (the way in, picture by picture), `stills/rooms_street_whole.jpg` (a whole street of eight rooms).
+
+- **No alley any more.** `ShopRoom` builds a dark back room in the hall itself, the same in the climb and in a street run: pegboard, hatch and counter stand exactly where the page draws them, MAINFRAME hangs lit on the wall at the left. The sign's light is blue, the other side is pink. Boxes on shelves along both walls are seen on the way in, cables hang from the ceiling, and behind the half-shut hatch is only night. Nothing of Solace's is in there: no tanks, no crest.
+- **A jump I found in the climb:** just before some windows the camera went through a slab of the Core's stone, and the room was there from one frame to the next. What juts out before the window one flies to is now left out, so one flies in through an open window.
+- **`b_offer_view.gd`: I am done with it, fight can have it.** My only line there: with a World's room behind it (`room_behind`) the page brings no street of its own. For fight: the page's counter ends short of the picture's right edge, so a strip of the room's own counter shows beside it; and the clerk's small text runs over the edge of its frame.
+- My change of `mainframe_facade.gd` is taken back; the file is the hub's again.
+
+**Tests** on exactly this commit against 561ea7fa9: 127 tests, 0 failing, 1 pending, PASSED; schema smoke test passed. Two tests changed on purpose: they asked for the alley, now for the sign and the room's things.
+**Merge:** one conflict in `street_route.tres`; my two lines had all of the other side's in them.
+**Still open:** two FIGHT stickers over each other in the climb's overview (`RoomWords`, waits for fight's push). **Not checked:** cost on a real graphics card; the title and back in mid-climb.
+
 ## 2026-12-31, FIGHT'S SHEET: the four points for rooms
 
 **Take `a145529ba`** on `claude/helper-rooms`: batch 23 (6e97064a9) is in it, and the shop of the report below.
