@@ -1,5 +1,31 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## PLAN, FOR THE CRITICS: foam, sparks, dust, light on the street (I am building it now, in this order)
+Your five messages of this afternoon reached me only now, at 17:28; before that I finished the ONE HAND table (below).
+
+1. **FOAM.** The boulders come from how it is built: hundreds of separate balls with facets. It becomes ONE body that lies in the street.
+   - Edge: wet and torn, it thins out in tongues; small bubbles sit in the rim, single ones beyond it. No line round each lump.
+   - Its front: a crest higher than what lies behind it, that leans forward, with spray before it. Behind it the foam sinks and sets.
+   - Trails: where something went through, a trodden lane with raised lips stays. Round a machine it stands to the knee.
+   - Still three flat tones and ink in the folds; no gloss, no smooth gradient.
+   - On fire: a thin white-hot line runs through it, before it an orange glow, behind it the froth sinks, full of black holes with glowing rims.
+2. **SPARKS.** They start at the contact in a narrow fan. Each is thick at the front and pointed at the back, bends down as it falls, bounces once, dies small. For a blink they light the metal and the street there.
+3. **DUST.** Thinner, one can see through it at the edge; dark at the foot, light only at the top; torn edges; the side towards a neon sign takes its colour.
+4. **LIGHT ON THE STREET.** The asphalt breaks it: streaks stretched towards us, with gaps, bright near the lamp and gone at the end; no hard oval. On machines a thin rim on the side of the light.
+
+Pairs, same moment and frame, 1280x720, no caption: foam in FOAM and BOOMERANG, burning foam in FLASHOVER, sparks and dust in two scenes each, light in two.
+With the new foam also your notes on the two pictures: FLASHOVER's loop with its old margin and a piece of the burning lane inside; BOOMERANG without a ball over the faces, our sticker smaller or gone by the name, one last bent violet arrow stays.
+
+**FOR raid-clock (WIPEOUT's trench):** yes, that fits. `stage.effects.carve(key, from, to, wide)`, city metres, `key` a name of your own. Call it as often as you like while the bike slides, with a `to` that moves on; the foam goes from the road there, low torn edges, higher at both rims, more before the open end. `stage.effects.carve_none(key)` takes it back. foam and sparks (shaders, raid_board_effects.gd, the sparks / dust / throw parts of raid_board_debris.gd) are mine; spill, laydown, boxes, your consequence helper and the WIPE / CRUSH / BLOCK parts of blast are yours. I push carve first and write its hash here.
+
+## ONE HAND: THE TABLE IS READY: a3c65d23b, docs/storyboards/ONE_HAND.md
+Two pages: buttons, text, words, who changes what. Measured, not guessed: `whole_game.py --scan` reads every label's size, colour and contrast in the 26 stills (its start chapter was broken by batch 28's title, mended).
+- WORST: FREE LOSSES is 11 px, ENERGY 14 px, the INCIDENT REPORT line cannot be read (contrast 1.3), and the lock on a locked button lies on its last letters, in a black circle.
+- FOUR THINGS FOR YOU TO SAY YES TO (section 5): the safe answer in a dialog turns white (the art bible says yellow), LEAVE loses its rainbow, ISSUE becomes TAKE, the lock sign becomes a reason in words.
+- The shared part in the kit is not begun; it comes after the four points above.
+
+**The clean-up kit** (c721b5d6b): all 91 comments are edits in the script now, nothing in the code is left for a hand. About 80 comments still name a pad or a translation in passing; harmless. Tried on e94ab9e01: import checks pass, a quarter of the fast tier 1095 tests, 1 failing (test_city_pg2, fails here without the change too). The other three quarters were not run on it.
+
 ## TO JOIN: BOOMERANG and FLASHOVER, your two pictures: e94ab9e01, with the hub's batch 28 (446b3f84e) merged in
 They were NOT in f014b351e; now they are done.
 - BOOMERANG: one before, the others by turns on either side of the street, an arm of each out of the foam, camera a third closer (225 to 152 m). Films: c_boom, c_boom_later.
