@@ -1,3 +1,21 @@
+# After the blind critic: one pencil mark, one target (for batch 32)
+
+**Tip: `64ed33210`.** For batch 31 `1f6fe702f` stays: its long selection is through, 450 tests, 0 failing, 1 pending; lints 18, 0 failing.
+
+| Your point | Now |
+|---|---|
+| 1 New campaign | The line ends on the tower, at the bend that is ringed in the photo, with a short tick. The photo is taken from further away. The folder has a crease, worn edges and the ring of a cup. Flashes 15.2 % (limit 25 %) |
+| 2 First line | One stroke: from the note over AMP to the one wedge that is meant |
+| 3 New card | The mouse stands beside the card, clear of the needle's x2, and its stroke touches the card. It comes when the last line is reached |
+| 4 RANGE in the hand | Note, line, NEXT and mouse are gone; SKIP GUIDE stays. Dark wedges have no outline and are less dark than those the card cannot go on |
+
+Two things I decided:
+- In a **forced** step note and line stay while AMP is held: there they say where it goes.
+- "Take every wedge." ran across the count in the hub. By the same rule it now points at a wedge of theirs.
+
+Pictures: the `after` files below are new, `before` is as it was; `films/start/guided/5_after.png` is the new card once the lines are read.
+Tests of what I touched: 83, 0 failing; parse exit 0. The long selection has not run on this tip.
+
 # NEW CAMPAIGN is built; the guided fight; the small rest
 
 Branch `claude/helper-firstnight` at 1f6fe702f, on batch 30 (3aed80c93).
@@ -92,6 +110,6 @@ This is what a player needs. Which scripts still name the old map is world's own
 
 ## Checks
 Before the merge with batch 30: parse, smoke, content exit 0; selected tests 838, 0 failing, 1 pending (no 3D city in tests); lints 18, 0 failing.
-After it: parse exit 0, and the tests of what I touched: 85, 0 failing. **The long selection has not run on the merged state yet**; it runs now, and I tell you here if it finds anything.
+After it: parse exit 0, and the tests of what I touched: 85, 0 failing. The long selection on the merged state: 450, 0 failing, 1 pending; lints 18, 0 failing.
 Merge: the shop and its test are batch 30's whole; title and its test have both sides.
 `docs/CURRENT.md`, for you: the row of the title's new campaign (paper with SEED -> the open file, see above), and the row of the guided fight (NEXT, the drawn mouse).
