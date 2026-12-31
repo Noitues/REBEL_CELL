@@ -34,6 +34,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
+- A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
+- Those it hits at the other end or streets away break after the ones under it.
+
 ### 2026-12-30 — Designer: raid view approved, pause stays, no weapon stickers, who approves what
 - The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
 - The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
@@ -10756,7 +10760,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - 1701 houses of the city file stand outside all its blocks, most of them at the water, and no view drew them. `WorldCityLayerData.shore` gives them blocks of their own (on the drawing's copy; the file and the rules' city stay as they are); the raid counts these as nobody's. What is still empty ground there gets sheds, containers and cranes (`WorldHarbour`), slabs, lanes and a lit quay.
 - Every front of a run's street has a board of its own besides its shop's (`WorldStreetSigns`): the rules plan none for about half of them. The added ones are small and throw a small light, so that the run's rooms stay the brightest.
 - In a raid the board's own bare ground lies only under its houses and right beside them (`wr_ground`); round it the city goes on, a little darker (`raid_round`), with its shore, docks and sea.
-- On ground that is not ours about a quarter of a near house's windows are lit from above (`awake` in `world_house`), two in five on the high ones: with fewer the blocks round a run's street were a dark patch half way down.
+- On ground that is not ours about a quarter of a near house's windows are lit from above, in the city's cold colours (`their_life`), two in five on the high ones: with fewer the blocks round a run's street were a dark patch half way down.
+- THE BLOOM on a street's walls turns the corner and dies away in the depth of the side wall.
 - Every far mass stands on its own block's ground (`CityBlockMap.own_middle`), and a block's edge belongs to it: a mass whose middle fell on nobody's ground stayed in a raid as a black hollow house.
 - While a choice is open the street's ordinary windows stand back (`world_look.tres` `window_back`: light, warmth). A room's lit back wall is before the panels of its front (`ROOM_BACK`), which hid it at some houses.
 - On the way down the eye lies down earlier (`WorldPose.LIES`), houses without power have a few lit windows also from close, and the street's wet ground comes only when the city's roads there are as dark (`world_look.tres` `wet`), without an edge.
@@ -10987,3 +10992,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
 - `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
 - `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.
+
+## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
+- `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).

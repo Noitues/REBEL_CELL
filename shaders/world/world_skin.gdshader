@@ -20,6 +20,7 @@ uniform vec3 our_light : source_color = vec3(1.0, 0.62, 0.26);
 instance uniform float walked = 0.0; // a room we went through
 uniform vec4 front_lamp = vec4(0.0, 1.0, 0.0, 46.0); // one lamp that shines down a dark front: its u, half the front, how high it hangs, how far it reaches (metres)
 uniform vec3 front_lamp_light : source_color = vec3(0.0);
+uniform float front_at = 15.0; // metres from the middle of the street to the fronts
 uniform float is_room = 0.0;
 uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
@@ -111,7 +112,7 @@ void fragment() {
 	col += takes * front_lamp_light * floor(clamp(1.0 - off, 0.0, 1.0) * 6.0 + 0.5) / 6.0;
 	float metres = max(fwidth(s.x + s.y), fwidth(up)); // of a pixel
 	if (is_room > 0.5 && emit > 0.0) col = wb_room(col, vec2(s.x, up), metres);
-	else if (emit <= 0.0) col = wb_wall(col, takes, vec2(s.x, up), metres);
+	else if (emit <= 0.0) col = wb_wall(col, takes, vec2(s.x, up), metres, dot(way.xz, street_at.zw) * max(0.0, s.y - front_at)); // round a corner it grows on into the depth
 	float edge = lit - up;
 	if (street_front.x < 900.0) col += vec3(1.0, 0.75, 0.55) * (1.0 - smoothstep(0.0, 5.0, edge)) * 0.12;
 	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, up);

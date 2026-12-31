@@ -33,13 +33,13 @@ vec3 wb_vines(vec2 p, float full, float fine) {
 	return vec3(max(vine, bud), core, bud * smoothstep(0.7, 0.2, length(f) / max(size, 0.01)));
 }
 
-// `col` of a wall or a shutter with it; `takes`: what the wall gives back of a light.
-vec3 wb_wall(vec3 col, vec3 takes, vec2 p, float fine) {
+// `col` of a wall or a shutter with it; `takes`: what the wall gives back of a light. `deep`: metres round the corner, on a side wall (below 0: towards -u).
+vec3 wb_wall(vec3 col, vec3 takes, vec2 p, float fine, float deep) {
 	float grown = wb_grown(p);
 	if (grown <= 0.0) return col;
-	float near = texture(bloom_near, vec2(p.x / 1024.0 + 0.5, p.y / 128.0)).r;
+	float near = texture(bloom_near, vec2(p.x / 1024.0 + 0.5, p.y / 128.0)).r * clamp(1.0 - abs(deep) / 24.0, 0.0, 1.0);
 	if (near <= 0.0) return col;
-	vec3 v = wb_vines(p, clamp(near * 1.4, 0.0, 1.0) * grown, fine);
+	vec3 v = wb_vines(p + vec2(deep, 0.0), clamp(near * 1.4, 0.0, 1.0) * grown, fine);
 	float k = bloom_front.w;
 	col *= mix(1.0, 0.6, near * grown); // it eats the light the wall stood in
 	col += takes * bloom_light * floor(near * near * near * grown * 5.0 + 0.5) / 5.0 * 0.7 * k;

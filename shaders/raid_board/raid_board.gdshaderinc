@@ -93,6 +93,18 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
+// That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
+vec3 rb_on_wall(vec3 f) {
+	float much = f.r / max(fire_color.r, 0.001);
+	return fire_color * (much > 0.9 ? 0.9 : (much > 0.5 ? 0.6 : (much > 0.2 ? 0.3 : 0.0)));
+}
+
+// Colour `c` of a wall in that light: its lamps and windows go down in it, orange and no paler.
+vec3 rb_by_fire(vec3 c, vec3 f) {
+	float much = clamp(f.r / max(fire_color.r, 0.001) * 1.4, 0.0, 1.0);
+	return min(c, mix(max(c, vec3(0.0)), vec3(0.62, 0.27, 0.075), much));
+}
+
 // The middle of the crooked facet that `p` lies in, of facets about 1 wide.
 vec2 rb_facet(vec2 p, float salt) {
 	vec2 cell = floor(p), best = p;
