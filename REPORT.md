@@ -1,5 +1,13 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 7: on the hub's batch 22. `claude/helper-runend` c54688a61 (NOT green yet: precommit comes after the film)
+
+- **294dc0838 on its own: given up.** You want one green hash on this hub, so I stopped both of its unfinished checks. It never got a line. (One half had been killed for lack of memory, because I ran a test of my own beside it. No failing test had shown up in what had run.)
+- **Hub 61e6c9cd4 merged:** import and smoke test 0, parse check of the whole tree clean; `run_tests:` test_b_run_end 4, test_run_bridge 4, test_suite_integrity 8, test_b_stage 9, all 0 failing.
+- **The bar over the loot keeps the old Heat** until the city counts (city's hint). Tested.
+- **PAUSE, HQ and CREW over a run's end:** my test demanded none, because they knew nothing of this game. With batch 22 they do, so now they are there as everywhere, and the test demands that they are the game's own. Whether they cover anything the film will show.
+- **Now:** films of the won and the lost run; then ONE precommit against the hub, with nothing else running. That hash is the one to take.
+
 ## 2026-12-31, 6: the raid goes back into the campaign, raidend's J2.13 merged. `claude/helper-runend` 343b20ca9 (no precommit of it yet)
 
 - **The way back:** `RaidBCampaign.take`: sites, people, credits, our HQ, the campaign's end. Heat stays, as in the browser.
@@ -9,8 +17,7 @@
 - **KEEP IT HERE, please object if you want it otherwise:** cityraid's board can show it already (up to three stickers, the work at its place, KEEP NOTHING, before the camera goes back). So they show it, I keep the rules, and I build no second one.
 - **Open:** a raid's moves must become inputs of the session, because a save is replayed. Told to cityraid; I build the session's side when their raid runs in the game.
 - **EARLY WARNING** (f1d2ef50d): "A raid shows all its groups from the start.", J2.13's own words and exactly the rule. Changed in the prototype page, exported, imported; `check_import` and `validate` 0, test_import_b 17 and test_pcw1_cell_doctrine 12, 0 failing. Two things to know: until the new raid is in, the line promises more than the old raid shows; and `strings.csv` is some 130 lines behind the tree, I changed only this one line of it.
-- **294dc0838, its precommit, still no line:** parse, smoke, import, validate and rules are 0. At 06:28Z one of the two test halves was killed for lack of memory, because I ran a test of my own beside it. The other half (96 scripts) runs on; the 59 scripts the killed one had not finished run again on the same untouched tree, in groups of ten. So there will be no single line of precommit but the sums of both, and I say so. No test had failed until then (39 of the killed half were through).
-- **The bar over the loot keeps the old Heat** (city's hint: it said 3, then the city counted from 0 to 3): written, not tested yet, comes with the film.
+
 
 ## 2026-12-31, 5: the loot over the street. `claude/helper-runend` d7302a439 (NOT to be taken yet)
 
