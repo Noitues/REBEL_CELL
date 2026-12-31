@@ -44,6 +44,19 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
+### 2026-12-31 — Raid board: foam that reads as foam
+- Foam is round bubbles in clusters on greater heads, pale mint on top, with flat tongues at its edges. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
+- Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
+- CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
+
+### 2026-12-31 — Raid board: one fire for every fire
+- `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close a street has one great clump to a mass, two middling ones and small ones before their feet (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
+- Foam that burns catches along a torn edge, then is orange, facet by facet in three values with soot and glowing cracks, then a crust of dark red and black; its skin on the street is black.
+- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68).
+- The car of a CAR FIRE burns out of its bonnet and windows; the street before it burns low, so that the car is seen. Fire climbs a unit from one leg to one shoulder.
+- The car of a CAR FIRE stands on its corner up close before it burns, its sticker before it. STEP is not shown while the camera is down in the street. A loop round several machines leans as they stand.
+
 ### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
 - A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
 - Those it hits at the other end or streets away break after the ones under it.

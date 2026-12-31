@@ -311,6 +311,51 @@ func test_a_stampede_shows_the_jam_and_the_run_in_one_picture() -> void:
 		assert_gt(part.ran(7, part._t - part.turned()), 30.0, "away from it")
 
 
+func test_the_loop_of_a_stampede_holds_the_end_of_the_jam_and_the_crowd() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	for k in 300:
+		simulate(view, 1, 0.02)
+		if view.marks.named() and view.marks._named.visible and view._pan >= 1.0:
+			break
+	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+	var from := view.model.corners[19]
+	assert_true(loop.has_point(view.stage.pixel(from.move_toward(view.model.corners[20], 30.0))), "the first cars of the jam")
+	for id: int in [5, 6, 7]:
+		assert_true(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d" % id)
+
+
+## A look may be seen from another side; the next event is seen from where the camera always stands.
+func test_the_camera_turns_for_a_stampede_and_only_for_that() -> void:
+	var view := _view("stampede", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 60, 0.02)
+	assert_ne(view.stage.stand, Vector2.ZERO)
+	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg + view.look.low_turn + view.stage.stand.x, 0.01)
+	view.finish()
+	assert_ne(view.stage.stand, Vector2.ZERO, "a press leaves it there")
+	assert_almost_eq(view.stage.camera.pitch_deg, view.look.low_pitch - view.stage.stand.y, 0.01)
+	view._leave(0.2)
+	simulate(view, 60, 0.02)
+	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01, "back over the map")
+	view._go_close(view.stage.area_round(PackedVector2Array([view.model.corners[19]]), 200.0, Vector2(0.5, 0.5)), false)
+	assert_eq(view.stage.stand, Vector2.ZERO)
+
+
+func test_the_camera_turns_so_that_they_run_across() -> void:
+	var look := RaidBoardLookData.new()
+	for k in 8:
+		var way := Vector2.RIGHT.rotated(k * PI * 0.25 + 0.1)
+		var most := {}
+		for side: int in [1, -1]:
+			var yaw := deg_to_rad(look.yaw_deg + look.low_turn + 34.0 * side)
+			most[side] = absf(way.dot(Vector2(sin(yaw), cos(yaw))))
+		var side := RaidBoardVoice.across(way, look)
+		assert_gt(maxf(most[side], 0.8), most[-side] - 0.2, "%d" % k)
+
+
 func test_who_runs_takes_longer_strides_bent_forward() -> void:
 	var walks := {"gait": 1.0, "go": 1.0, "t": 0.0, "act": 0.0, "hit": 0.0, "by": "", "ram": 0.0, "spun": 0.0}
 	var runs := walks.merged({"run": 1.0})
