@@ -14,6 +14,8 @@ const TAKEN_FILE := "campaign_b.taken"
 
 ## The folder of the saves (tests point it elsewhere).
 var dir := "user://"
+## `func(path) -> int`: when a file was written (Unix time).
+var written := func(path: String) -> int: return FileAccess.get_modified_time(path)
 
 
 func _init(p_dir: String = "user://") -> void:
@@ -55,7 +57,7 @@ func summary(slot: int) -> Dictionary:
 	if s.is_empty():
 		var why := BCampaignSave.why_not(BCampaignSave.from_text(text))
 		return {"unreadable": String(why.get("text", "The save could not be read."))}
-	s["saved_at"] = int(FileAccess.get_modified_time(path_of(slot)))
+	s["saved_at"] = int(written.call(path_of(slot)))
 	return s
 
 

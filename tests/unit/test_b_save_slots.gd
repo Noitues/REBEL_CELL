@@ -3,10 +3,11 @@ extends GutTest
 
 const DIR := "user://gut_b_slots"
 
-var slots := BSaveSlots.new(DIR)
+var slots: BSaveSlots
 
 
 func before_each() -> void:
+	slots = BSaveSlots.new(DIR)
 	_wipe()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 
@@ -100,8 +101,7 @@ func test_the_latest_is_the_one_saved_last_and_the_running_one_leaves_out_what_i
 	assert_eq(slots.latest(), 0)
 	_put(BSaveSlots.FILE % 1, _text(1))
 	assert_eq(slots.latest(), 1)
-	var at := FileAccess.get_modified_time(slots.path_of(1))
-	await BoundedWait.until(get_tree(), func() -> bool: return Time.get_unix_time_from_system() > at + 1.1, 5.0)
+	slots.written = func(path: String) -> int: return slots.slot_of(path)
 	_put(BSaveSlots.FILE % 3, _text(3, "won"))
 	assert_eq(slots.latest(), 3)
 	assert_eq(slots.latest(true), 1)

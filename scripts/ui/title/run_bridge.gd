@@ -40,8 +40,8 @@ var ending := TitleCity.Ending.NONE
 var last_light := 1.0
 ## Whether the streets glow again where power comes, once this is over; the end of a campaign says for itself.
 var glows_after := true
-## The slot whose next campaign is chosen right after the title is reached ("": none).
-var again := ""
+## The slot whose next campaign is chosen right after the title is reached (0: none).
+var again := 0
 
 var _city: TitleCity
 var _end: HqCaseFile
@@ -161,7 +161,7 @@ static func home_from_city(screen: Control, facts: CityViewModel, change: Callab
 
 ## From the last picture of a campaign, `end`, home to the title of `city`'s light: `change` puts the title up under the paper, then it leaves (`FileLeaves`).
 ## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
-static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: String = "") -> bool:
+static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: int = 0) -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())

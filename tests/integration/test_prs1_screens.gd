@@ -25,8 +25,7 @@ func after_each() -> void:
 func _new() -> void:
 	var title: Control = game.view
 	title.call("press_new")
-	(title.get("seed_edit") as LineEdit).text = str(SEED)
-	title.call("confirm_new")
+	title.call("start_campaign", SEED)
 
 
 func _button_for(n: Node, m: String) -> Button:

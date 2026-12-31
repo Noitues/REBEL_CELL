@@ -94,6 +94,11 @@ func is_open() -> bool:
 	return opening != null
 
 
+## True when the picture of the run can be seen: its street stands.
+func is_ready() -> bool:
+	return view == null or view.rig.is_prepared()
+
+
 ## True while the camera is on its way into a room or out of it.
 func moving() -> bool:
 	return passage != null and passage.playing

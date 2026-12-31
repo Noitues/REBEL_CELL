@@ -190,8 +190,7 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var raids: Array = Golden.raids_of(FILE)
 	var moves: Array = g["moves"]
 	game.view.call("press_new")
-	(game.view.get("seed_edit") as LineEdit).text = str(int(g["seed"]))
-	game.view.call("confirm_new")
+	game.view.call("start_campaign", int(g["seed"]))
 	# SY6c (v48 bot records): in city mode a multi-stop raid takes its stops from the real city route, the golden from the
 	# page's grid path; the two pick different claimed sites on a long route (seed 2: B1 vs C1) and the golden's moves no
 	# longer apply. The golden is replayed in golden mode: the same session without the city, the same screens.

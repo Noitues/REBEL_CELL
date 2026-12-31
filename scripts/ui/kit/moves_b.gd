@@ -7,7 +7,7 @@ extends RefCounted
 ##     shop buy) calls it with the move id the view would emit (`_go`); a refusal comes back in the session's words (BWords);
 ##   - a move the view shapes itself calls the view's own function: the four-wedge screen's `_play` / `_on_send_it` /
 ##     `_on_end_pressed`, the street's `click_room`, the raid screen's `hold` / `click_cell` / `send_it` / `close_playback`, the title's
-##     `press_new` / `confirm_new`, the map's `hq_requested` door, an overlay's own `intent` / `closed` signals;
+##     `press_new` / `start_campaign`, the map's `hq_requested` door, an overlay's own `intent` / `closed` signals;
 ##   - a screen with nothing to decide yet says why (`waiting`).
 ## The listing order is model order (sites by id, operatives by crew order, cards by hand place), so it is deterministic.
 
@@ -92,8 +92,7 @@ static func _title(game: BGame) -> Dictionary:
 	var moves: Array = []
 	var start := func(a: Dictionary) -> String:
 		v.call("press_new")
-		(v.get("seed_edit") as LineEdit).text = str(a.get("seed", SEEDS[0]))
-		v.call("confirm_new")
+		v.call("start_campaign", int(a.get("seed", SEEDS[0])))
 		return ""
 	moves.append(GameMoves.mv("new_campaign", "NEW CAMPAIGN (pick a seed)", start, [GameMoves.arg("seed", _pairs(SEEDS, "seed "), SEEDS[0])]))
 	var summary: Dictionary = v.get("summary") if v.get("summary") is Dictionary else {}
