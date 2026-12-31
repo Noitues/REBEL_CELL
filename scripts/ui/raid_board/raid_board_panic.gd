@@ -105,7 +105,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var spot: Vector2 = view.marks.spots()[id]
 		var way: Vector2 = q["look"]
 		var whirl := _whirl(id, _t)
-		q["torch"] = Vector2.RIGHT.rotated(_first(id) + whirl)
+		q["torch"] = Vector2.RIGHT.rotated(lerp_angle(way.angle(), _first(id) + whirl, smoothstep(0.0, _n(&"WHIRL_IN"), _t)))  # it swings away from where it shone: a jump would flash
 		q["look"] = Vector2.RIGHT.rotated(_first(id) + _whirl(id, _t - _n(&"PANIC_LATE")) * 0.6)
 		q["aims"] = true
 		q["packed"] = true
@@ -144,7 +144,7 @@ func _bumps(id: int, q: Dictionary, spot: Vector2, middle: Vector2, after: float
 		if share > 0.0:
 			q["look"] = to
 			q["runs"] = 1.0
-			q["torch"] = to.rotated(sin(_t * 9.0 + id) * 0.5)
+			q["torch"] = (q["torch"] as Vector2).slerp(to, smoothstep(0.0, 0.5, share))  # it comes round to the other, no jump: no spot may flash
 		return
 	if not _met:
 		_met = true
@@ -156,7 +156,7 @@ func _bumps(id: int, q: Dictionary, spot: Vector2, middle: Vector2, after: float
 	var reels := exp(-after * 0.9)
 	q["at"] = touch - to * _n(&"BUMP_BACK") * thrown
 	q["look"] = to
-	q["torch"] = to.rotated((1.5 if id == _pair[0] else -1.5) * thrown + sin(_t * 4.0 + id) * 0.8)
+	q["torch"] = to.rotated((1.5 if id == _pair[0] else -1.5) * thrown + sin(after * 3.0) * 0.6)
 	var side := 1.0 if id == _pair[0] else -1.0
 	q["pose"] = {"whole": Vector3(-_n(&"BUMP_LEAN") * thrown * lerpf(0.6, 1.0, reels), 0.0, side * 0.12 * thrown), "turn": Vector3(-0.3 * thrown, side * 0.4 * thrown, 0.08 * sin(after * 9.0) * reels),
 		"hip": Vector3(0.0, -0.1, -0.08) * thrown, "lead": Vector3(0.08, 0.14, 0.26) * thrown, "rear": Vector3(0.12, 0.0, -0.14) * thrown, "gun": Vector3(-1.1, 0.5 * side, 0.0) * thrown, "shield": thrown,
