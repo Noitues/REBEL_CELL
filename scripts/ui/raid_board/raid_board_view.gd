@@ -1347,6 +1347,11 @@ func _hold(what: String, from: int = -1, person: String = "") -> void:
 	marks.point_at(RaidBoardHands.NOTHING)
 
 
+## The parts on the board.
+func parts() -> Array[RaidBoardPart]:
+	return _parts
+
+
 ## The pointer is on screen pixel `p`, with what is in hand: a yellow circle where a click does something, a red slash where it may not go.
 func carry(p: Vector2) -> void:
 	marks.carried = p if marks.hands.held != "" else Vector2.INF
@@ -1429,7 +1434,7 @@ func _gui_input(e: InputEvent) -> void:
 			finish()
 			take(meant)
 		elif not press(b.position) and marks.hands.held == "":
-			if _combo_open and at_event():
+			if at_event() and _frame["phase"] == "run":  # through with it
 				_leave(look.zoom_seconds)
 			else:
 				_drag = b.position

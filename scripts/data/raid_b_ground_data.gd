@@ -135,7 +135,7 @@ const CONFIG_PATH := "res://content/config/raid_b_ground.tres"
 @export var turn_seed: int = 100003
 @export var late_evidence: int = 12
 ## Evidence on top of the raid's own since the campaign was joined, by kind. Cards more with a PACK RAT.
-@export var wave_evidence: PackedInt32Array = PackedInt32Array([16, 62, 68, 56])
+@export var wave_evidence: PackedInt32Array = PackedInt32Array([16, 62, 64, 50])
 @export var pack_cards: int = 1
 
 @export_group("Lasting works")

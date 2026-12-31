@@ -1,0 +1,156 @@
+extends GutTest
+## How a run ends (storyboards D3 DOWN, D4 TAKEN), the picture alone (its way through the campaign: `test_b_run_end.gd`): the rule that a played edge, a skipped one and one under reduce effects all land on the same picture.
+
+
+func before_each() -> void:
+	Motion.force_live = false
+	AudioDirector.muted = true
+
+
+func after_each() -> void:
+	Motion.force_live = false
+	AudioDirector.muted = false
+
+
+func _frames(n: int = 3) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func test_played_and_skipped_end_the_same() -> void:
+	var look := RunEndLookData.shipped()
+	for edge: StringName in [RunEndStage.TAKEN, RunEndStage.DOWN_STREET]:
+		var pictures: Array = []
+		for skip in [false, true]:
+			var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+			stage.setup(edge, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+			if not skip:
+				for i in 25:
+					stage.seek(look.length(edge) * float(i) / 25.0)
+			stage.complete_motion()
+			pictures.append([stage.photo.position, stage.photo.scale, stage.photo.rotation_degrees, stage.word.scale, stage.verb.modulate.a,
+				stage.gauge.heat, stage.gauge.add, stage.photo.crossed, stage.position])
+		assert_eq(pictures[0], pictures[1], "%s: one end state" % edge)
+		assert_eq([int(pictures[1][5]), pictures[1][6]], [6, 8], "%s: the Heat line waits at the old Heat with this run's part hatched" % edge)
+
+
+func test_a_press_ends_the_edge() -> void:
+	Motion.force_live = true
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.TAKEN, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	watch_signals(stage)
+	stage.play()
+	assert_true(stage.motion_running())
+	stage.complete_motion()
+	assert_false(stage.motion_running())
+	assert_signal_emitted(stage, "rested")
+	assert_signal_not_emitted(stage, "verb_pressed", "the press that ends it does nothing else")
+
+
+func test_the_pressed_verb_goes_once_and_ends_at_once_when_skipped() -> void:
+	Motion.force_live = true
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.TAKEN, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	stage.complete_motion()
+	watch_signals(stage)
+	stage.verb.pressed.emit()
+	assert_true(stage.verb.motion_running(), "it lifts and slams")
+	stage.verb.pressed.emit()
+	assert_signal_emit_count(stage, "verb_pressed", 1, "a second press asks for nothing again")
+	stage.verb.complete_motion()
+	assert_false(stage.verb.motion_running())
+	assert_eq(stage.verb.sticker.scale, Vector2.ONE, "down on the wall")
+
+
+func test_the_look_is_sound() -> void:
+	var look := RunEndLookData.shipped()
+	assert_eq(Array(look.validate()), [])
+	assert_almost_eq(look.length(RunEndStage.TAKEN), 2.2, 0.001)
+	assert_almost_eq(look.length(RunEndStage.DOWN), 3.6, 0.001)
+	assert_almost_eq(look.length(RunEndStage.DOWN_STREET), 2.5, 0.001)
+
+
+func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
+	var campaign := CityLabCampaign.new()
+	var city: World = add_child_autofree(World.new())
+	city.size = Vector2(1280, 720)
+	city.open(CityLabCampaign.CITY, CityLabCampaign.MAP, campaign.from, campaign.to, city.size)
+	city.set_places(campaign.model())
+	city.stand(Vector3(500, 300, 400))
+	var fell := city.shown()
+	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
+	ground.rise(0.0)
+	assert_true(city.shown().same_as(fell), "the rise starts where the run ended, without a jump")
+	ground.rise(1.0)
+	var order := ground.order()
+	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
+	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")
+	for i in order.size():
+		assert_eq(ground.power(i, 0.0), 1.0, "all burn at first")
+		assert_eq(ground.power(i, 1.0), 0.0, "all are dark in the end")
+		if i > 0:
+			assert_gte(ground.power(i, 0.5), ground.power(i - 1, 0.5), "never dark before one that lies farther out")
+	for edge: StringName in [LastLightsStage.LAST, LastLightsStage.STOP]:
+		var ends: Array = []
+		for skip in [false, true]:
+			var lights: LastLightsStage = add_child_autofree(LastLightsStage.new())
+			lights.setup(edge, ground, [{"class_id": &"breaker", "id": &"a", "name": "HEX"}, {"class_id": &"breaker", "id": &"b", "name": "JAX"}] as Array[Dictionary])
+			watch_signals(lights)
+			if not skip:
+				for i in 20:
+					lights.seek(RunEndLookData.shipped().length(edge) * i / 20.0)
+			lights.complete_motion()
+			assert_signal_emitted(lights, "rested")
+			ends.append([(lights.row.get_child(0) as Control).position.snappedf(0.01), lights.clock(), ground.home().snappedf(0.01)])
+		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)
+
+
+## The safety net: the photo falls with the fight, is pulled back to where it was and never crossed out; the word is gone and says what it cost.
+func test_the_safety_net_pulls_the_photo_back() -> void:
+	var look := RunEndLookData.shipped()
+	var pictures: Array = []
+	for skip in [false, true]:
+		var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+		stage.setup(RunEndStage.NET, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+		var row: Dictionary = look.times["net"]
+		stage.seek(float(row["slip"][0]))
+		var stood := stage.photo.position
+		if not skip:
+			stage.seek(float(row["pull"][0]))
+			assert_gt(stage.photo.position.y, stood.y + stage.size.y * 0.3, "it falls with the fight")
+			for i in 25:
+				stage.seek(look.length(RunEndStage.NET) * float(i) / 25.0)
+		stage.complete_motion()
+		assert_almost_eq(stage.photo.position.distance_to(stood), 0.0, 0.5, "and stands where it stood")
+		assert_eq(stage.photo.crossed, 0.0, "nobody is lost")
+		assert_false(stage.word.visible, "DOWN fell on")
+		assert_true(stage.caught.visible)
+		var picture := [stage.photo.position.snappedf(0.01), stage.photo.scale, snappedf(stage.photo.rotation_degrees, 0.01), stage.caught.position.snappedf(0.01),
+			stage.caught.scale, stage.verb.modulate.a]  # a Control that is moved often drifts by a ten-thousandth of a pixel
+		pictures.append(picture)
+	assert_eq(pictures[0], pictures[1], "one end state")
+
+
+## Enter presses the one button there is, though nothing takes the focus.
+func test_enter_goes_on_and_then_leaves() -> void:
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.NET, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	watch_signals(stage)
+	stage.play()
+	assert_true(stage.waiting())
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing takes the focus")
+	_enter()
+	await _frames()
+	assert_false(stage.waiting(), "CONTINUE")
+	assert_signal_not_emitted(stage, "verb_pressed")
+	_enter()
+	await _frames()
+	assert_signal_emitted(stage, "verb_pressed", "TO THE CITY")
+
+
+func _enter() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.pressed = down
+		get_viewport().push_input(e)

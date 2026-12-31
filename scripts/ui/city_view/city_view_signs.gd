@@ -116,8 +116,10 @@ func _draw() -> void:
 			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
-		if id != CityViewModel.THEIRS:
-			var back := picked != CityViewModel.NOWHERE and id != picked
+		var back := picked != CityViewModel.NOWHERE and id != picked
+		if id in model.ours:  # it stays ours: the next site there is only a ring round our sign
+			_next_ring(c, _here(id), back and id != hot)
+		elif id != CityViewModel.THEIRS:
 			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
@@ -185,6 +187,15 @@ func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	draw_circle(at, r, fill, true, -1.0, true)
 	RaidBoardGlyphs.site(self, model.sites[id]["kind"], at, r * 0.62, Palette.VINYL_INK)
+
+
+## A deeper site can be taken at a place of ours, `at`: it has come up by `share`, and is `dim` while another one is picked.
+func _next_ring(at: Vector2, share: float, dim: bool) -> void:
+	var r := (look.coin_ours + INKED + look.next_ring.x) * lerpf(1.6, 1.0, share)
+	var ink := Palette.STICKER_SAFE.darkened(0.35 if dim else 0.0)
+	ink.a = share
+	draw_arc(at, r, 0, TAU, 48, Color(Palette.VINYL_EXTRUDE, share), look.next_ring.y + 2.5, true)
+	draw_arc(at, r, 0, TAU, 48, ink, look.next_ring.y, true)
 
 
 ## `text` in the display face with its dark edge, on canvas `ci`; `mid`: `at` is its middle.

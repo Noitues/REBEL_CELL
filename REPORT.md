@@ -2,6 +2,98 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: state of the port of the raid's rules (you asked for it)
+
+Your messages of 03:16 and 04:17 reached me only at 04:36.
+
+**Can the branch be merged now?** Yes. Hub batch 20 is merged in and the only conflict (DECISIONS.md) is settled. Nothing in the game opens the live raid yet; only the lab does.
+
+**Checks of this merge:** 443 of 444 selected tests pass. The failing one came with the hub: `test_anim_r6_rules` misses `Settings.by_mouse` (since 505762bc7) in `Settings.snapshot()`, and the hub's own head still has it. Before the merge (`b11d8e36f`): 402 of 403; `test_raid_live` failed once and passed alone, because the folded corner of a roadblock sometimes has no area (`raid_board_hand_marks.gd:35`), which Godot reports as an error. Both lie in cityraid's files; I have written to them.
+
+**R1, a raid from the first post to its end, runs whole in Godot.** By chapter of RAID_RULES.md:
+
+| Chapter | State |
+|---|---|
+| 3 one raid step by step, 4 units, 5 traps and roadblocks, 6 classes, 7 sites, 8 combos (all 30) | done |
+| 9 upgrades, talents, pieces left from earlier raids, lasting works as the raid meets them | done |
+| 11 the last raid | done |
+| 12.1 when RUN stops, the reports in words, the board's picture | done |
+| 2 aim and orders, the order of play around a raid | runend, on the hub; compared by them |
+| 12.2 warnings before a click | why something is refused: done. What a click would do, shown beforehand (who is not caught, which combo it would make, who is silenced): open |
+| 10 what stays for good after a raid; what a raid's end changes in the campaign | open, runend's |
+| J2.13 (bought pieces, HAGGLER credits) | not begun, by your order |
+
+**Against the browser, after every single move:**
+
+| What | Raids | Moves | Differ |
+|---|---|---|---|
+| Everything the rules know, RUN's stops too (slice 9) | 278, 139 of them whole campaigns | 25,731 | 0 |
+| The same again with all words (slice 10) | 80 | 7,583 | 0 |
+| The board's picture (slice 11) | 16 | 1,405 | 0 |
+
+52 recorded raids run in the tests.
+
+**Left, in order**
+1. The live raid on the real board: cityraid. The seam is written to them: they own `scripts/ui/raid_board` and `scripts/ui/raid_live`, I own the rules and the frame.
+2. `RaidBNext.order` has to fill talents, pieces left and `early`: runend knows the names. Until then a raid drawn by the campaign comes without them.
+3. The campaign after a raid, and what stays for good: runend.
+4. Words before a click (12.2): mine next, unless you give it away.
+
+**What another group could take:** number 4. It stands alone, touches no file of others, and `raid_record.js` with the judge shows whether it is right. The functions in `raid_rules.js` are `notFor`, `notSay`, `partners`, `silenced`, `tally`, `placesOf`. The speed of the search for a roadblock worth moving (`RaidBHalt._big_move`) could go as well: same result, faster.
+
+**New with this commit:** upgrade EARLY in the picture (`RaidBOrder.early`), which I had missed; compared on 3 raids. And `test_no_bare_id_sort` was red on my branch: the diff-selected tests never chose it for me. The 13 sorts it named are all of plain numbers and are on its list now, with one of the hub's (`world_cost.gd`, frame times).
+
+## 2026-12-31: a live raid on the board, and slices 10 and 11 (words, the board's picture)
+
+- **Finished at:** `b8e4324c3` slices 10 and 11, `3eeea7122` the live raid; the commit after it works the next step out early.
+- **You can play it:** `godot --path . res://tools/raid_b/raid_live_lab.tscn` opens a raid run by the game's own rules on the raid board. Post, place, GO, set traps off, burn a card, STAY BEHIND: every click goes to the rules. Left and Right change the raid, R starts it again. A test plays one from the first post to the end.
+- **Slice 10, words:** every report, near miss, combo and stop reads as in the browser. 80 raids, 7,583 moves, 0 differ, last raids with fallen places among them.
+- **Slice 11, the board's picture:** ground and frame after every move are the browser's, value by value. 13 whole-campaign raids, 1,163 frames, 0 differ. Few, because the browser takes minutes to draw one campaign raid.
+- **Speed:** a frame takes about 20 ms, what RUN stops for about 40, both beside the picture. In late campaign raids one search costs nearly all of it: whether moving a roadblock would send a crowd the long way round (0.1 to 0.5 s a step, 1.2 at most). So while they walk one step, the next is already worked out. One raid of 21 is slower still (up to 10 s): a wired FALSE ORDERS there turns the same five units back for ever, and looking ahead plays all 250 steps each time. The browser does the same. Mending it means recognising the loop; I leave it until you say it matters.
+- **Film:** went to the designer (22 s, a whole raid, a plain computer player).
+- **Your files:** `RaidBoardModel.read` now goes through a new `of`, which takes a raid that is not in a file. Nothing else of the board is touched.
+- **Not in the board yet:** it has no place for what RUN stopped for, for the report on an act, or for why something was refused. The lab writes these lines under the map. `RaidLive` hands them over as signals: `stopped`, `reported`, `refused`. Who draws them, and where?
+- **Left for the campaign round:** how an ending changes the campaign, the frames `keep` and `gain`, which combos are known, and the line "More on their ground".
+- **Wording, not changed:** the browser says "1 unit lose 2 steps". Mend it in both, or only in the port? Until you say, it stays the browser's.
+- **Wider checks of slice 9** (`ec0c0ef1c`): the first pass had 1 failing script, `test_world_run_flow`, whose street was not ready within its minute while I had several programs running. It passed alone, and in the second pass (660 tests, 0 failing).
+
+## 2026-12-31: port of the raid's rules, slice 9: RUN's stops, and looking ahead beside the picture
+
+- **Done:** everything RUN stops for (a piece that has something to catch, a scout cutting, a commander about to call, the last steps before a site, a roadblock worth moving, a container in place of a roadblock, a truck breaking through, the wired trap, named combos), with the browser's words.
+- **Against the browser:** 278 raids, 25,731 moves, 0 differ, with nothing held back. 139 of them are whole campaigns played by the browser's own bots, so `guard`, `spring` and `settle` are covered now too. Four more raids are committed.
+- **Not covered:** the stop for a place that has fallen. The browser says it only when nobody was posted there, and no raid showed that. With somebody posted it asks "stay or not" and never tells the fall in a line. Is that meant?
+- **Speed:** finding the stops takes 36 ms on average, but several hundred now and then (5 s once, with three comparisons running at once). A worker does it, so the picture does not stop: `RaidB.beside()` gives it a copy, `RaidBAside` asks, `RaidB.take` brings the answer in. `test_raid_b_aside` holds it against the direct way.
+- **Lasting works and the last raid** were in slice 1 already. Which works may be built after a raid belongs to the campaign, not to this slice.
+- **Wider checks of slice 8 (e7052852e):** 658 tests, 0 failing, 10 pending; passed.
+- **Next:** slice 10, the words of the reports. They are written, and the first 37 raids say the same word for word. Then the board plays a live raid from the core.
+
+## 2026-12-31: port of the raid's rules, slice 8: talents
+
+- **Done:** all 12 signatures, all 16 major talents and the small ones, with `aim` (GHOST chooses the side street) and `retool` (HAGGLER turns a trap into another kind). Each talent is a `.tres` of its own.
+- **Against the browser:** 290 raids, 27,037 moves, 0 differ.
+- **Would the judge notice?** Each talent was switched off in turn in the port, and each time a raid differed. Ten of them hardly ever mattered when dice played, so the recorder now also plays raids that use them on purpose. 27 more raids are committed (2.7 MB); `test_raid_b_raid` takes 65 s instead of 30.
+- **Not compared:** the browser's notes on which talent just did something. They are words for the board and come with slice 10. The browser's retired talents (SCOPE, COMBO and others) do nothing there and are not taken over.
+- **Speed:** a look ahead takes 3 to 4 ms on average; 42 at most, 89 with three comparisons running at once.
+- **Next:** slice 9: lasting works, the last raid, RUN's stops, and the worker for looking ahead.
+
+## 2026-12-31: port of the raid's rules, slices 4 to 7: traps, combos, sites, cards, upgrades
+
+- **Done:** the five traps, taking back, DOUBLE UP, TRIPWIRES, a FIXER's second use, REROUTE; scouts and commanders; bridges, overpasses, the FREIGHT YARD; the five cards; all 30 combos; all 15 upgrades with their ranks; traps left from earlier raids. Traps and combos cannot be judged apart in the browser, so this is one slice.
+- **Against the browser:** 444 raids, 38,727 moves, 0 differ, with every combo, upgrade, site and card at least once. Not seen yet: the moves `guard`, `spring` and `settle`. Three combos (HIJACK, WRONG WAY, DEEP MUD) never came up by dice; the recorder now looks for them, and they are right too. 17 raids are committed (1.8 MB, 30 s in the tests).
+- **Speed:** a look ahead takes 3.4 ms on average, 23 at most (1.8 and 17 after slice 3).
+- **Wider checks of slice 3:** 658 tests, 0 failing. Those of this slice: 658 tests, 0 failing; the runner still says FAILED, for one shard leaked 6 objects at exit. That happens now and then and has not been traced; `test_raid_b_ground` alone leaks nothing.
+- **Taken in from group answer:** the raid gives no levels, it only reads them (PORT_PLAN 6).
+- **Next:** slice 8, the talents (`aim` and `retool` with them).
+
+## 2026-12-31: port of the raid's rules, slice 3: roadblocks and gates
+
+- **Done:** roadblocks while planning and while they walk, those the MARKET throws, those of a SAPPER and the moves of a GUNNER in the last raid, moving them, STEEL GATES, taking back, why not, SPILL, SLAMMED SHUT, GATE JAM, what each act bought.
+- **Against the browser:** 129 raids, 11,041 moves, 0 differ. Refused moves (with their words) and moves taken back count too.
+- **Mended from slice 1:** a raid's map was never freed.
+- **Your ruling on reports:** I may push to `claude/helper-1` only, so this file stays here. Please watch this branch.
+- **From runend:** finding a raid's streets once took 7.5 s in a rare case; it goes to the worker too.
+- **Next:** slice 4, the five traps.
+
 ## 2026-12-31: port of the raid's rules, slice 1 (and looking ahead, which was slice 2)
 
 - **Done:** who comes and when, what the crew brings, posts, the walk step by step, rounds, evidence, STAY BEHIND, the end, the places of the last raid, lasting works in their way. `RaidB` is the door, `RaidBState` the raid. No piece can be placed yet: that is slice 3.
@@ -10,7 +102,6 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 - **Rulings taken in:** `ProtoRng` and `ProtoNum` unchanged, `RaidBDice` over them. runend knows about `aim`, `orders`, `ahead` only from you.
 - **Found:** `raid_rules.js` read alone burns 8 and 4 percent for STAY BEHIND; `joined.js` sets the designer's 10. The game has 10. Anybody who takes numbers from `raid_rules.js` alone gets the old ones.
 - **Merged in:** hub ae68bcf99, runend 5bb1202e0.
-- **Next:** slice 3, roadblocks and the ways round them.
 
 ## Before that
 

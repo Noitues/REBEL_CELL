@@ -601,3 +601,64 @@ func test_no_small_mark_lies_on_a_beacon() -> void:
 				var other := lamps.any(func(l: Rect2) -> bool: return l.grow(view.look.unit_px * view.marks.k()).has_point(view.marks._at(c) + Vector2(by.x, -by.y)))
 				assert_true(not on or other, "frame %d corner %d" % [i, c])
 	assert_gt(up, 0, "it does happen")
+
+
+## A raid on the HQ: the crowd at its door covers neither the HQ, its name nor the light of who holds it, and no arrow lies on a small mark.
+func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
+	var view := _view("fell", 5)
+	view.event.off = true
+	view.show_frame(5, true)
+	view.marks.heaps.advance(0.0)
+	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
+	var home := view.marks._at(int(hq["corner"]))
+	var keep := RaidBoardHeaps.beacons(view.marks)
+	keep.append(view.marks.heaps.name_box(home, hq["name"]))
+	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.marks.k()))
+	var small := 0
+	for c: int in heaps:
+		for q: Array in heaps[c]:
+			var at: Vector2 = view.marks.heaps.at(c) + q[2]
+			assert_false(keep.any(func(r: Rect2) -> bool: return r.has_point(at)), "corner %d" % c)
+			if RaidBoardHeaps.is_mark(q[3]) and RaidBoardHeaps._heads_down(view.marks, heaps[c][-1][0]):
+				small += 1
+				assert_lt(q[2].y, 0.0, "over the symbol, its arrow points down")
+	assert_gt(small, 0, "it does happen")
+
+
+## Who is nearest to the site is the large one of its corner, only a COMMANDER stays before it: so it has its white arrow.
+func test_the_nearest_is_never_a_small_mark() -> void:
+	var beats := 0
+	for raid: String in ["late", "gatebreak", "crush", "fell"]:
+		var view := _view(raid, 0)
+		view.event.off = true
+		for i in range(maxi(view.model.data["frames"].size() - 14, 1), view.model.data["frames"].size()):
+			view.show_frame(i, true)
+			var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+			for c: int in heaps:
+				var heap: Array = heaps[c]
+				for q: Array in heap:
+					if not (q[4] as Array).any(func(u: Dictionary) -> bool: return int(u["id"]) == view.marks.first):
+						continue
+					assert_true(q == heap[-1] or heap[-1][0]["kind"] == "COMMANDER", "%s %d" % [raid, i])
+					assert_eq(int(q[0]["id"]), view.marks.first, "it stands for its like: the white arrow is its own")
+					beats += int(heap.size() > 1 and q == heap[-1])
+	assert_gt(beats, 0, "it does happen")
+
+
+## The name of a site they are after goes to a free side of it when a crowd stands under it.
+func test_a_name_makes_way_for_a_crowd() -> void:
+	var view := _view("fell", 5)
+	view.event.off = true
+	view.show_frame(5, true)
+	view.marks.heaps.advance(0.0)
+	var heaps := view.marks.heaps
+	assert_ne(heaps.names["BOLT STATION"], Vector2.DOWN)
+	assert_eq(heaps.names["HQ"], Vector2.DOWN, "nothing stands there")
+	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+	var laid := RaidBoardHeaps.laid(view.marks, units)
+	for g: Dictionary in view.model.data["targets"]:
+		var box := heaps.name_box(view.marks._at(int(g["corner"])), g["name"])
+		for c: int in laid:
+			for b: Rect2 in heaps._boxes(laid[c]):
+				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [g["name"], c])

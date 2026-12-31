@@ -203,7 +203,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
 	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
 		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
-			_lose(gs)
+			lose(gs)
 		else:
 			_open_lock()
 	else:
@@ -247,7 +247,7 @@ func _open_lock() -> void:
 
 
 ## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
-func _lose(gs: BCampaignSession) -> void:
+func lose(gs: BCampaignSession) -> void:
 	losing = LockLosing.new()
 	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
 	add_child(losing)
