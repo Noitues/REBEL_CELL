@@ -143,7 +143,7 @@ func test_the_file_of_a_new_campaign() -> void:
 		p.enter()
 		assert_true(p.start.visible and not p.start.disabled)
 		p.complete_motion()
-		assert_eq(p.file.drawn, 1.0)
+		assert_eq([p.file.laid, p.file.drawn], [1.0, 1.0])
 		assert_eq(p.file.stamped, 0.0)
 	assert_false(first.city_seed.visible)
 	assert_true(later.city_seed.visible)

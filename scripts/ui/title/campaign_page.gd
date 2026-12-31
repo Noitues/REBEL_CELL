@@ -22,10 +22,13 @@ const SEED_AT := Vector2(258.0, -40.0)
 const SEED_PX := 24
 const SEED_WIDE := 44.0
 const ARROW_WIDE := 26.0
-## The file comes from down left within so many seconds, then the pencil draws.
+## The empty folder comes from down left within so many seconds, the photo is laid on it, then the pencil draws. (With the photo in it the dark and
+## the light would run over the same spots again and again: over the limit for flashes.)
 const FROM := Vector2(-420.0, 520.0)
-const COMES := 0.35
-const DRAWS := 0.5
+const COMES := 0.3
+const LAYS := 0.12
+const DRAWS := 0.45
+const ALL := COMES + LAYS + DRAWS
 ## START: the stamp falls within so many seconds, and the file goes down out of the picture until that second.
 const STAMPS := 0.12
 const GOES := 0.55
@@ -34,7 +37,7 @@ const DOWN := Vector2(-60.0, 760.0)
 var city_seed: ChoiceRow
 var start: VerbSticker
 var file := CampaignFile.new()
-var _t := COMES + DRAWS
+var _t := ALL
 var _gone := -1.0  # seconds since START; under 0: not pressed
 
 
@@ -89,7 +92,7 @@ func enter() -> void:
 ## START was pressed: ACTIVE is stamped on the file, and it goes down while the camera leaves. Nothing on the page can be pressed any more.
 func leave() -> void:
 	propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
-	_t = COMES + DRAWS
+	_t = ALL
 	_gone = 0.0
 	for c in get_children():
 		if c != file and c is CanvasItem:
@@ -103,19 +106,19 @@ func leave() -> void:
 func _process(delta: float) -> void:
 	if _gone >= 0.0:
 		_gone = minf(_gone + delta, GOES)
-	_t = minf(_t + delta, COMES + DRAWS)
+	_t = minf(_t + delta, ALL)
 	_lay()
 	set_process(motion_running())
 
 
 ## MotionSkip: it is still on its way, in or out.
 func motion_running() -> bool:
-	return _t < COMES + DRAWS or _gone >= 0.0 and _gone < GOES
+	return _t < ALL or _gone >= 0.0 and _gone < GOES
 
 
 ## MotionSkip: it lies there, or it is gone.
 func complete_motion() -> void:
-	_t = COMES + DRAWS
+	_t = ALL
 	_gone = GOES if _gone >= 0.0 else _gone
 	_lay()
 
@@ -127,6 +130,7 @@ func _lay() -> void:
 	file.position = foot + FILE_AT + FROM * left * left * left + DOWN * down * down
 	file.stamped = clampf(_gone / STAMPS, 0.0, 1.0)
 	visible = _gone < GOES
-	file.drawn = clampf((_t - COMES) / DRAWS, 0.0, 1.0)
+	file.laid = clampf((_t - COMES) / LAYS, 0.0, 1.0)
+	file.drawn = clampf((_t - COMES - LAYS) / DRAWS, 0.0, 1.0)
 	start.size = start.get_combined_minimum_size()
 	start.position = foot + START_AT - start.size * 0.5

@@ -50,6 +50,13 @@ var drawn := 1.0:
 	set(v):
 		drawn = v
 		_write()
+## 0 the folder is empty, 1 the photo and its sheet lie on it: they come down from a little larger.
+const LAID_FROM := 1.12
+var laid := 1.0:
+	set(v):
+		laid = v
+		_inside.modulate.a = v
+		_inside.scale = Vector2.ONE * lerpf(LAID_FROM, 1.0, v * v)
 ## 0 not stamped, 1 the stamp is on the paper.
 var stamped := 0.0:
 	set(v):
@@ -59,12 +66,19 @@ var stamped := 0.0:
 		_stamp.scale = Vector2.ONE * lerpf(STAMP_FROM, 1.0, v * v)
 var _pencil: PencilSet
 var _stamp := TextureRect.new()
+var _inside := Control.new()
 
 
 func _init() -> void:
 	name = "File"
 	size = FOLDER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inside.name = "Inside"
+	_inside.size = FOLDER  # without a size nothing drawn on it is shown
+	_inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inside.pivot_offset = CARD.get_center()
+	_inside.draw.connect(_draw_inside)
+	add_child(_inside)
 	_stamp.name = "Stamp"
 	_stamp.texture = STAMP
 	_stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -118,22 +132,27 @@ func _draw() -> void:
 	draw_line(Vector2(0.0, FOLD), Vector2(FOLDER.x, FOLD), EDGE, 1.0)
 	draw_string(Palette.mono(), TAB.position + WORD_AT, WHOSE, HORIZONTAL_ALIGNMENT_LEFT, -1, WORD_PX, PaperInk.text(Palette.MANILA_INK))
 	draw_texture_rect(EMBLEM, EMBLEM_AT, false, EMBLEM_INK)
+
+
+## The sheet, and the photo taped over it.
+func _draw_inside() -> void:
+	var tall := get_viewport_rect().size.y
 	_lay(SHEET, SHEET_TILT)
-	draw_rect(Rect2(Vector2.ZERO, SHEET.size), Palette.PAPER)
+	_inside.draw_rect(Rect2(Vector2.ZERO, SHEET.size), Palette.PAPER)
 	var y := LINES
 	while y < SHEET.size.y:
-		draw_line(Vector2(0.0, y), Vector2(SHEET.size.x, y), LINE_INK, 1.0)
+		_inside.draw_line(Vector2(0.0, y), Vector2(SHEET.size.x, y), LINE_INK, 1.0)
 		y += LINES
 	_lay(CARD, CARD_TILT)
-	PaperLie.draw_contact_shadow(self, Rect2(Vector2.ZERO, CARD.size), tall)
-	draw_rect(Rect2(Vector2.ZERO, CARD.size), Palette.STICKER_DIE_CUT)
+	PaperLie.draw_contact_shadow(_inside, Rect2(Vector2.ZERO, CARD.size), tall)
+	_inside.draw_rect(Rect2(Vector2.ZERO, CARD.size), Palette.STICKER_DIE_CUT)
 	var wide := CARD.size.x - 2.0 * RIM
-	draw_texture_rect(PHOTO, Rect2(RIM, RIM, wide, wide * PHOTO.get_height() / PHOTO.get_width()), false)
+	_inside.draw_texture_rect(PHOTO, Rect2(RIM, RIM, wide, wide * PHOTO.get_height() / PHOTO.get_width()), false)
 	for at: float in [TAPE_IN, 1.0 - TAPE_IN]:
-		draw_set_transform_matrix(Transform2D(deg_to_rad(CARD_TILT), CARD.position) * Transform2D(deg_to_rad(TAPE_TILT * signf(0.5 - at)), Vector2(CARD.size.x * at, 0.0)))
-		draw_rect(Rect2(-TAPE * 0.5, TAPE), NotebookLook.shared().photo_tape)
-	draw_set_transform(Vector2.ZERO)
+		_inside.draw_set_transform_matrix(Transform2D(deg_to_rad(CARD_TILT), CARD.position) * Transform2D(deg_to_rad(TAPE_TILT * signf(0.5 - at)), Vector2(CARD.size.x * at, 0.0)))
+		_inside.draw_rect(Rect2(-TAPE * 0.5, TAPE), NotebookLook.shared().photo_tape)
+	_inside.draw_set_transform(Vector2.ZERO)
 
 
 func _lay(r: Rect2, tilt: float) -> void:
-	draw_set_transform(r.position, deg_to_rad(tilt))
+	_inside.draw_set_transform(r.position, deg_to_rad(tilt))
