@@ -601,3 +601,26 @@ func test_no_small_mark_lies_on_a_beacon() -> void:
 				var other := lamps.any(func(l: Rect2) -> bool: return l.grow(view.look.unit_px * view.marks.k()).has_point(view.marks._at(c) + Vector2(by.x, -by.y)))
 				assert_true(not on or other, "frame %d corner %d" % [i, c])
 	assert_gt(up, 0, "it does happen")
+
+
+## A raid on the HQ: the crowd at its door covers neither the HQ, its name nor the light of who holds it, and no arrow lies on a small mark.
+func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
+	var view := _view("fell", 5)
+	view.event.off = true
+	view.show_frame(5, true)
+	view.marks.heaps.advance(0.0)
+	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
+	var home := view.marks._at(int(hq["corner"]))
+	var keep := RaidBoardHeaps.beacons(view.marks)
+	keep.append(RaidBoardHeaps.name_box(view.marks, home, hq["name"]))
+	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.marks.k()))
+	var small := 0
+	for c: int in heaps:
+		for q: Array in heaps[c]:
+			var at: Vector2 = view.marks.heaps.at(c) + q[2]
+			assert_false(keep.any(func(r: Rect2) -> bool: return r.has_point(at)), "corner %d" % c)
+			if RaidBoardHeaps.is_mark(q[3]) and RaidBoardHeaps._heads_down(view.marks, heaps[c][-1][0]):
+				small += 1
+				assert_lt(q[2].y, 0.0, "over the symbol, its arrow points down")
+	assert_gt(small, 0, "it does happen")
