@@ -1,5 +1,15 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, the hash to take: dcf1f394e (claude/helper-answer), for batch 25
+
+- **Take dcf1f394e.** It has your 6e97064a9 (batch 23), the levels, /root on the table, and your note: the free place under the pointer glows in the colour of the piece in hand.
+- **Wide run on 4abc6714e** (166 scripts): 1212 tests, 1 failing, 3 pending. The failing one is mended in dcf1f394e, which changes only two test files; the wide run was not repeated on it.
+- **The failure:** `test_tools1_bot` pressed CONTINUE on a save the game cannot replay. `test_raidux1_planner_feedback` and `test_sc2_raid_moments` play a campaign under the prototype's rules and left it as the
+  player's save. They no longer save. The three together pass now (15). A player is not touched: campaigns played by today's rules load, also with a level given (tried at the raid briefing and before their HQ).
+- **58b62aa5c was not green**, so do not take it: the same bot test never ended there. Batch 23 cured that. Its other failure, one in `test_ptt2_wheel2_view`, did not come back; I do not know its cause.
+- **Files of panels changed for the glow:** `hq_table_look.gd`, `hq_wheel.gd`, `hq_root_page.gd`, and their test.
+- **Next:** the film of the whole way in the played game, then I give panels the word on `BHqScreen`.
+
 ## 31 Dec, levels and /root in the joined game (58b62aa5c, claude/helper-answer)
 
 - **Merged in:** your hub e6828fa4b, fight 6c65c9687, city b85db6b87, panels f1f4516ac. The wide test run on this hash is still going; its result comes here. Wait for it before you take the hash.
