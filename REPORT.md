@@ -1,5 +1,24 @@
 # Reports of group "doors" (newest first)
 
+# doors: batch 31: a raid that is left goes on; two faults of the first ten minutes — bef3b9eda (31 Dec, 23:10 UTC)
+
+On hub b568aae30 (branch moved there by fast-forward). For the next batch: this hash. Your message on batch 32 and the new rule came as this was done: 32 and the seams are next.
+
+**First ten minutes, two faults seen in the pictures, both mended** (`b_roster_book.gd`, panels'; test red without, green with it)
+1. **ROSTER wrote an inner name to the player**: "NEXT LEVEL: RESONANCE / CT_STATIC / NECRO". What is learned of another class now has its name (STATIC BURST ...).
+2. **BRINGS TO A RAID with nothing under it** on a FIXER's page, who brings no trap: there is their raid print now, TRAP AGAIN.
+Eighteen fresh starts by mouse beside that: nobody stuck, no error. The mouse reads every page for such names now (INNER NAME).
+To judge, not touched: the guide's note in the first fight takes a press like a sticker, but on its last line nothing answers; "Slap Stack" is the only sign not in capitals.
+
+**A raid that is left goes on**: left in plan, walking, event, choice, report and KEEP, 31 times in 6 raids: the same moves and the same picture, and the board stood again after 0.1 to 0.5 s.
+Left before the board is the player's (the camera still tips down) it stands at DEFEND again; nothing was laid then, so nothing is lost.
+
+**Whole campaigns by mouse**, title to end and home: five of six came to their end (all lost), one was cut off after 1500 presses. Nothing found.
+**The end in a window**: won (last fight, tower, OVERTHROWN, THEIR FILE, report, NEW CAMPAIGN, new city) and lost up to the city after the raid with PAUSE, HQ and CREW. All pressable signs are in the picture.
+Not seen in a window: the report page after a lost campaign.
+
+**Checks**: the tests that touch what changed against b568aae30: 11 scripts, 62 tests, 0 failing, 1 pending. Not the full suite.
+
 # doors: batch 30 played by the mouse, and left from every page — be831311b (31 Dec, 21:15 UTC)
 
 On hub 3aed80c93. For batch 31: this hash. New switch `--everywhere`: it goes home to the title once from every kind of page it meets, continues, and compares
