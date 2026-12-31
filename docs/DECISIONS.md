@@ -11035,5 +11035,5 @@ Ruled by the orchestrator, 2026-12-31:
 
 ## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
-- The camera of an event counts the road sticker of the sprung trap among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
+- The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
 - The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.

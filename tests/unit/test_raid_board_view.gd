@@ -898,6 +898,21 @@ func test_the_sticker_that_is_sprung_keeps_off_step() -> void:
 			assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
 
 
+func test_a_trap_that_only_lies_there_keeps_off_step_too() -> void:
+	for wide: float in [1280.0, 1920.0]:
+		var view := _open("late")
+		view.size = Vector2(wide, wide * 9.0 / 16.0)
+		view.show_frame(61, true)
+		view.show_frame(62)
+		assert_eq(view.model.frames[62]["did"], "feature")
+		_run_on(view, 3.0, func() -> bool: return view._in >= 1.0)
+		assert_gte(view.stage.near(), 0.5)
+		var step := Rect2(view.go.position, view.go.size)
+		for t: Dictionary in view.marks.frame()["traps"]:
+			for p in view.marks.sticker_round(int(t["corner"])):
+				assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
 func test_step_puts_reroute_back_on_its_card() -> void:
 	var view := _open("extras")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "rerouted")
