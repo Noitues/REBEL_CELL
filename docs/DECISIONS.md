@@ -21308,7 +21308,7 @@ Ruled by the orchestrator, 2026-12-31:
 ## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
 
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
@@ -21371,7 +21371,7 @@ Ruled by the orchestrator, 2026-12-31:
 ## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
 
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
@@ -21513,3 +21513,12 @@ Open questions for the designer:
 - OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+
+## The end of a campaign in the played game (group "end", 2026-12-31)
+
+- **Their boss beaten:** the last fight itself becomes the picture: its papers fall, its ring parts with the door, then H3 as on the board, and the file (`BCampaignEnd`).
+- **A lost fight at the head of the Core** ends there: the room goes dark and the camera backs out of it until the Core stands behind the photo, burning as before (`EndCrown`). It used to cut to a house in the street.
+- **Nobody left:** what the climb had lit goes dark while the camera rises, then our own ground from the edge inward, our HQ last.
+- **We stop:** RESTART CAMPAIGN is the only way to a new campaign over a running one, so it plays there, short, and without a file: another campaign follows at once.
+- The file says again why the campaign closed, how each raid went and who was caught; an older copy of the adapter had been joined.
+- Our HQ falling in a raid (`HqLost`) waits for the raid board in the played campaign; until then that end goes straight to its file.

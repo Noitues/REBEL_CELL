@@ -59,6 +59,7 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 	if view is WorldRouteView:
 		lock._hall = (view as WorldRouteView).ground().open_hall(id)
 		if lock._hall == null:
+			lock.free()
 			return null  # this room has no place in the World's street
 	lock._build(view, stand, bars)
 	return lock
