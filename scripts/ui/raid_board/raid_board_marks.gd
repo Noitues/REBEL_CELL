@@ -146,6 +146,8 @@ var _looped := 0  # how many units have a loop round them, or are due one
 var _went := false  # somebody walks, or walked, in this frame
 var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds since that unit was reached
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
+## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
+var lamp_leans: Dictionary = {}
 var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
 var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark under it
 var _now: Dictionary = {}
@@ -2338,7 +2340,8 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(id, u)
-	at += told.get("by", Vector2.ZERO)
+	if not RaidBoardHeaps.is_mark(big):  # a small mark stays in its row, also when it cuts a trap
+		at += told.get("by", Vector2.ZERO)
 	if id == first and stage.near() < 0.5:  # it is the nearest to the site
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
