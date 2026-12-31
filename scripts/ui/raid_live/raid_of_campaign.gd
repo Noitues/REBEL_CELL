@@ -7,6 +7,8 @@ extends Control
 signal intent(id: String)
 ## Its streets are found: `line` has their way now.
 signal known
+## What the campaign must keep of the raid in case the player leaves in the middle of it (`RaidLive.left_off`).
+signal noted(left: Dictionary)
 ## The board stands with a hand of its own.
 signal at_the_posts
 ## The city is the player's again, or, `lost`, the campaign is over with our HQ.
@@ -20,9 +22,12 @@ var gs: BCampaignSession
 var trip: RaidFromCity
 var waits: RaidBWaiting
 var _page: BCityPage
+var _panels: RaidPanels
 var _reads := RaidBCampaign.in_the_city()
 var _scout: RaidBScout
 var _goes := false
+## It was left in the middle, and goes on from there.
+var _resumes := false
 var _bag: Array = []  # what of the MARKET, and which upgrades, are in the raid as it is made now
 
 
@@ -33,6 +38,7 @@ func _init(page: BCityPage) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_page = page
 	gs = page.gs
+	_resumes = not gs.raid_left.is_empty()
 	waits = _reads.waiting(gs, GROUND.last_kind)
 	if waits == null:
 		set_process(false)
@@ -56,8 +62,10 @@ func play() -> void:
 		trip.queue_free()
 		trip = null
 		_prepare()
-	elif trip != null:
-		_announce()
+	if trip != null:
+		set_process(not _may_go())
+		if not is_processing():
+			_announce()
 
 
 ## Where they go, and once that is found by which way, as the map shows a raid (CityViewModel.raid).
@@ -81,9 +89,18 @@ static func _bag_of(stand: RaidBStand) -> Array:
 
 
 func _process(_delta: float) -> void:
-	if _scout.ready():
-		set_process(false)
+	if trip == null and _scout.ready():
 		_prepare()
+	if trip != null and not _goes:
+		set_process(false)
+	elif trip != null and _may_go():
+		set_process(false)
+		_announce()
+
+
+## A raid that was left waits until all of it is done again and the camera has come from the title.
+func _may_go() -> bool:
+	return not _resumes or trip.live.is_caught_up() and RunBridge.under_way() == null
 
 
 func _prepare() -> void:
@@ -93,22 +110,41 @@ func _prepare() -> void:
 		ended.emit(false)
 		return
 	RaidBShop.hand_over(waits.stand, order)
+	_make(order)
+	if _resumes and not trip.live.take_up(gs.raid_left):
+		push_warning("RaidOfCampaign: the raid that was left cannot be done again; it begins anew")
+		trip.free()
+		_resumes = false
+		_make(order)
+	known.emit()
+
+
+func _make(order: RaidBOrder) -> void:
 	_bag = _bag_of(waits.stand)
 	trip = RaidFromCity.new(_page.round, _city_after)
 	add_child(trip)
 	trip.prepare(_scout.next.ground, order, RULES, waits.stand, _comes, _map(), RaidBoardBook.read(BOOK), [], waits.is_extra)
-	known.emit()
-	if _goes:
-		_announce()
 
 
 func _announce() -> void:
 	var model := _page.round.view.model
 	trip.over.connect(_over)
-	trip.at_the_posts.connect(at_the_posts.emit)
+	trip.at_the_posts.connect(_at_the_posts)
+	trip.live.noted.connect(func() -> void: noted.emit(trip.live.left_off()))
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
 	_page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: ended.emit(true), CONNECT_ONE_SHOT)
-	trip.play(model, model.heat, waits.stand.raids == 0)
+	if _resumes:
+		trip.resume(model, waits.stand.raids == 0)
+	else:
+		trip.play(model, model.heat, waits.stand.raids == 0)
+
+
+## The board is the player's: PAUSE, HQ and CREW say what the raid says, and the campaign knows that it has begun.
+func _at_the_posts() -> void:
+	var book := trip.live.model.book
+	_panels = RaidPanels.mount(trip, trip.board, func(_mode: StringName) -> PanelFacts: return RaidPanelFacts.of(gs, _page.facts, book))
+	noted.emit(trip.live.left_off())
+	at_the_posts.emit()
 
 
 ## [kind, hard] of the raid after this one.
@@ -118,6 +154,7 @@ func _comes(_then: RaidBStand) -> Array:
 
 
 func _over(_a: RaidBAftermath) -> void:
+	_panels.queue_free()  # the board goes: the city has the screen again
 	intent.emit(RaidBFought.MOVE + ":" + JSON.stringify(trip.live.moves))
 
 

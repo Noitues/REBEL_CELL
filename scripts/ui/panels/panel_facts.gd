@@ -12,6 +12,9 @@ var health := 100
 var wedges: Array[Dictionary] = []
 ## What the boss can do (things with "gone": lost for good), in its own order.
 var powers: Array[Dictionary] = []
+## The wheel of the campaign's own /root in place of `wedges`: {"doc", "dmg", "combos", "wedges": as HqWheel.show_state takes them, "health": in words,
+## "says": wedge -> {"name", "says"}}; empty: none.
+var root: Dictionary = {}
 ## Who they are, for their paper: {"name", "letterhead", "color"}.
 var corp: Dictionary = {}
 ## The places that are ours: things with "count", "names" (each place's own), "down" (broken) and "who" (ids of the people there).

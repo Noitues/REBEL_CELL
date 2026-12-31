@@ -9,6 +9,37 @@ extends RefCounted
 ## Streets and corners have the numbers of the raid. After the raid follow {"do": "keep", "work"} and {"do": "nothing"} (`RaidBKeep`).
 
 const AFTER: Array[String] = ["keep", "nothing"]
+## What each move has to say, for one that comes from a file; "|": one of them.
+const SAYS: Dictionary[String, Array] = {"start": [], "step": [], "post": ["site", "sign"], "wall": ["street"], "gate": ["street"], "trap": ["corner", "kind"],
+	"take_back": ["street|corner"], "drive": ["from", "to"], "reroute": ["from", "to"], "double": ["corner"], "wire": ["corner"], "again": ["corner"], "burn": ["card"],
+	"container": ["street", "off"], "spring": ["trap|feature"], "stay": ["yes"]}
+const WORDS: Array[String] = ["sign", "kind", "card"]
+
+
+## Whether `move`, read from a file, can be given to `act` at all: it says all it has to, and its numbers are streets, corners or places of `raid`.
+static func is_whole(raid: RaidB, move: Dictionary) -> bool:
+	if not SAYS.has(move.get("do")):
+		return false
+	var s := raid.state
+	for said: String in SAYS[move["do"]]:
+		var has := Array(said.split("|")).filter(func(k: String) -> bool: return move.has(k))
+		if has.is_empty():
+			return false
+		var what: String = has[0]
+		var v: Variant = move[what]
+		if what == "yes":
+			if not v is bool:
+				return false
+		elif what in WORDS:
+			if not v is String:
+				return false
+		elif not v is int:
+			return false
+		elif what != "off":
+			var most := s.order.held.size() + 1 if what == "site" else s.map.ends.size() if what == "street" else s.map.city_corner.size() if what == "corner" else maxi(s.map.ends.size(), s.map.city_corner.size())
+			if v < 0 or v >= most:
+				return false
+	return true
 
 
 ## Does all of `moves` up to the end of the raid in `raid`, which was just opened. Returns "" or what went wrong, and with which.

@@ -7,6 +7,8 @@ extends BView
 signal in_street
 ## The raid at hand is to be played.
 signal raid_requested
+## The raid at hand has come so far: the campaign keeps it, should the player leave (`RaidLive.left_off`).
+signal raid_noted(left: Dictionary)
 ## A raid is over and told: the screen of the rules may come.
 signal raid_done
 signal workshop_requested(tab: String)
@@ -155,7 +157,7 @@ func _to_market() -> void:
 ## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
-	while p != null and is_ancestor_of(p.node):
+	while p != null and p.mode != &"raid" and is_ancestor_of(p.node):  # the board of a raid has facts of its own
 		WorldPanels.left(p.node)
 		p = WorldPanels.place()
 
@@ -258,6 +260,7 @@ func play_raid() -> void:
 	_deal()
 	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
+	raid.noted.connect(raid_noted.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()
@@ -370,6 +373,9 @@ func _deal() -> void:
 		raid = RaidOfCampaign.new(self)
 		raid.known.connect(_raid_known)
 		add_child(raid)
+		if not gs.raid_left.is_empty() and raid.waits != null:  # it was left in the middle: straight back to it
+			raid_requested.emit()
+			return
 	if _gain():
 		return
 	if _calls:
