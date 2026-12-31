@@ -21560,3 +21560,9 @@ Open questions for the designer:
 - Cards still in the draw pile are painted ahead too, one a picture: no plate stands in for a card on a new turn.
 - Shop, layout untouched: the counter goes on to the window's edges under warm, cyan and magenta light; the clerk's lines are larger, whole and lighter. Who carries an implant is said as "works for OZZY".
 - Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
+
+## 2026-12-31 - The street's picture: lit windows, signs over the road, a wet road with traffic (storyboard group "rooms", orchestrator's order after the designer's "lit building windows, neon signs, bright neon light coming from store windows")
+- Windows (`WorldStreetWindows`, `world_window.gdshader`): every floor has its own order (one to a place, pairs, wide ones, tall ones with a rail), no two rows alike; about half are lit, in warm, cold and pink light, and behind each is something: a lamp, curtains, plants, a screen that flickers, a shelf, somebody, a blind, a neon tube. Some dark ones are shut. The run's rooms stay the brightest thing.
+- Boards hang on arms out over the pavement, turned a little to the street (`WorldStreetSigns.add_hanging`, `hanging_free`): every 17 m where a wall has room, never before a room, no two in a row in one colour, rather above the path than behind it. They keep their own colour, pink too, and light the wall round them (`hang_*` in `WorldLookData`).
+- The shops' and signs' light lies long on the wet road, brighter in puddles; cars drive in five lanes, two one way and three back, each with its light on the ground (`ws_lane`, `ws_car`: the road and the cars read the same lines). Under reduced effects they stand.
+- The choice looks a little lower (`world.decision_up` 25 m instead of 31), or none of the road would be seen.
