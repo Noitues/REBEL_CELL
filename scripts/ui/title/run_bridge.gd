@@ -419,7 +419,7 @@ func _rise(facts: CityViewModel, change: Callable) -> void:
 			_stop(facts, change), CONNECT_ONE_SHOT)
 
 
-## Our people leave, our ground goes dark; then the ground of the new campaign comes on under the same camera.
+## Our people stay until our last light and are laid face down, then it is dark; then the ground of the new campaign comes on under the same camera.
 func _stop(facts: CityViewModel, change: Callable) -> void:
 	var look := RunEndLookData.shipped()
 	var lights := LastLightsStage.new()

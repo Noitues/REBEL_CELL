@@ -21990,3 +21990,7 @@ Open questions for the designer:
 ### 2026-12-31: the raid board costs what the street costs (world)
 - What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
 - Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+## 2026-12-31: We stop: the faces stay until our last light (storyboard H5)
+- A new campaign over a running one: the crew's photos come up whole and stay while our ground goes dark. By the light of our HQ alone they are turned face down, one after another; then that light goes out, and the photos are taken
+  off. Before, they had left first, and the end was a dark map that said nothing of who had stopped. Orchestrator's order; about as long as before (5.1 s for 5.0 s).
