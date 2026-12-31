@@ -1,5 +1,16 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, NOT finished yet: the pages in a fight and in a raid, `claude/helper-panels` at 344136c23
+b29ad80f1 below is finished and can be taken. This one is a small step on it; its check is running.
+
+Looked at in the real game, driven to a first fight and to the first raid (`films/pages_in_a_fight.jpg`, `films/pages_in_a_raid.jpg`): PAUSE, ROSTER and OUR CELL open in both and can be read. OPTIONS and CODEX were not opened there.
+- Mended: PAUSE left the upper half of its right page empty when nothing can be started again; LEAVE stands there now. OUR CELL still drew the old blue wheel; it shows the one from the cover of `/root`.
+- A book covers the whole board while it is open. What can be looked up is in the book, but a wedge and a page cannot be seen side by side. I left that so.
+
+**For you to decide**
+1. **START AGAIN never shows in the campaign.** PAUSE has the rows (RESTART THIS FIGHT / RAID, RESTART THE CAMPAIGN), but no place of the game gives it a restart (`PanelPlace.restart_fight`, `restart_campaign`). Shall it be so? My pick: only RESTART THE CAMPAIGN with the same seed, for a fight begun again would undo what the dice said.
+2. The raid's plan still has its own yellow MENU at the upper left, beside our PAUSE tab. My pick: it goes. It belongs to the raid or the city group.
+
 ## 2026-12-31, finished: on the hub, MARKET, your small points, `claude/helper-panels` at b29ad80f1
 **This hash can be taken.** Your 6e97064a9 is merged in; ten files differ from it. Checked against it: parse and rules clean; 174 selected tests, 0 failing, 15 pending (all marked deferred). No full run.
 
@@ -13,7 +24,7 @@
 - The map's MARKET door opens WAR CHEST at its ARMORY (your answer to question 2). The port's weapons screen has no door any more; it goes together with `BHqScreen`.
 - The golden campaign and the city campaign are played by mouse on the table, weapon buys and merges included. The pages a leaf leaves behind are freed with the next move now; they had piled up in that test.
 - Your small points: KEYS lists only keys that do something (SEND IT is Enter); OPTIONS a fifth larger (`films/pause_options.jpg`); the title's OPTIONS is the same page; stars drawn; (`films/hq_roster_person.jpg`) the person's page has a larger photo, large post-its for one or two weapons and one for what they carry; the strips stand at the left of an open book.
-- Still to do: every notebook page looked at in a raid and in a fight; `BHqScreen` and the weapons screen deleted once answer's run is green.
+- Still to do: `BHqScreen` and the weapons screen deleted once answer's run is green.
 
 ## 2026-12-31, superseded by the entry above: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
 Contains `claude/helper-fight` 29a047df4 and `claude/helper-answer` feb471115. Checked against the join (78a6ed18d): parse, content and rule checks clean; 258 selected tests, 0 failing, 16 pending. No full run.
