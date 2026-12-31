@@ -10,6 +10,8 @@ var person: Dictionary
 var lit := false
 var posted := false
 var hot := false
+## The kind of the place they are posted at ("": our HQ).
+var post := ""
 var _pencil: PencilSet
 var slash := false
 ## How far the loss is written on a lost one: first it goes dim, then one stroke, then the other (1 = all of it).
@@ -55,6 +57,11 @@ func _draw() -> void:
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)
 	draw_string(Palette.hand(), Vector2(0, size.y - 8.0), person["sign"], HORIZONTAL_ALIGNMENT_CENTER, size.x, look.text_name, Palette.INK)
+	if post != "":  # the sign of the place they start from
+		var c := Vector2(size.x - 8.0, 8.0)
+		draw_circle(c, 19.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
+		draw_circle(c, 16.0, Palette.CELL_ACID, true, -1.0, true)
+		RaidBoardGlyphs.site(self, post, c, 10.0, Palette.VINYL_INK)
 	if posted and not person.get("asked", false):  # a padlock: here until the raid is over
 		var c := Vector2(size.x - 6.0, 6.0)
 		draw_circle(c, 21.0, Palette.VINYL_EXTRUDE, true, -1.0, true)

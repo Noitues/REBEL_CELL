@@ -79,6 +79,31 @@ func test_a_worker_finds_it_once_and_keeps_it() -> void:
 	assert_ne(scout.order().seed_number, found.seed_number, "another raid is another answer")
 
 
+func test_the_scout_sees_every_change_of_the_stand() -> void:
+	var ground := _ground()
+	var s := _stand(ground.the_city())
+	var trap := RaidBTrap.new()
+	trap.kind = "FOAM"
+	s.standing_traps.append(trap)
+	var scout := RaidBScout.new(ground, null)
+	var was := scout._plain(s)
+	assert_eq(scout._plain(s.copy()), was, "a copy says the same, field by field")
+	var changes: Dictionary[String, Callable] = {
+		"early": func(q: RaidBStand) -> void: q.early = true,
+		"talents": func(q: RaidBStand) -> void: q.talents["NULL"] = PackedStringArray(["ghost"]),
+		"standing_blocks": func(q: RaidBStand) -> void: q.standing_blocks.append(4),
+		"standing_traps": func(q: RaidBStand) -> void:
+			q.standing_traps[0] = q.standing_traps[0].copy()
+			q.standing_traps[0].corner = 9,
+		"crew": func(q: RaidBStand) -> void: q.crew[0] = RaidBPerson.new("NULL", "GUNNER"),
+		"lasting": func(q: RaidBStand) -> void: q.lasting.append({"kind": "DEAD"}),
+	}
+	for k in changes:
+		var then := s.copy()
+		changes[k].call(then)
+		assert_ne(scout._plain(then), was, k)
+
+
 func test_the_raid_it_draws_up_can_be_fought() -> void:
 	var ground := _ground()
 	var w := ground.the_city()
@@ -86,3 +111,24 @@ func test_the_raid_it_draws_up_can_be_fought() -> void:
 	var raid := RaidB.open(RaidBNext.new(ground).order(w, s, 0, false), ground, load(RaidBData.CONFIG_PATH))
 	assert_gt(raid.state.units.size(), 0)
 	assert_gt(raid.state.evidence, 0)
+
+
+func test_the_raid_is_given_what_we_have() -> void:
+	var next := RaidBNext.new(_ground())
+	var w := next.ground.the_city()
+	var s := _stand(w)
+	var trap := RaidBTrap.new()
+	trap.kind = "JAM"
+	s.standing_blocks = PackedInt32Array([12])
+	s.standing_traps.append(trap)
+	s.talents = {"NULL": PackedStringArray(["FOREMAN"])}
+	s.early = true
+	var o := next.order(w, s, 0, false)
+	assert_eq(o.standing_blocks, s.standing_blocks)
+	assert_eq(o.standing_traps, s.standing_traps)
+	assert_eq(o.talents, s.talents)
+	assert_true(o.early)
+	var c := s.copy()
+	c.standing_traps.clear()
+	c.talents.clear()
+	assert_eq(s.standing_traps.size() + s.talents.size(), 2, "a copy is its own")

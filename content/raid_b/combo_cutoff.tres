@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "CUTOFF"
+title = "CUT OFF"
+needs = "FALSE ORDERS + raised bridge"
+text = "Raised behind them, it stays up {n} longer."
+by = Array[String](["BRIDGE"])
+with = Array[String](["ORDERS"])
+family = "TALK"
+state = "RANOVER"
+effect = "LONGER"
+n = PackedInt32Array(4, 6, 9, 9)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

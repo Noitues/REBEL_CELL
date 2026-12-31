@@ -80,7 +80,7 @@ func start(pb: FwSenditPlayback, p_wheel: FwWheelView) -> void:
 	_geo = (pb.models[FwSenditPlayback.START] as Dictionary).get("geometry", {})
 	_clear_stickers()
 	set_process(true)
-	wheel.paint_ahead(pb.models.values())  # START, the events in their order, END
+	FwWedgeStore.ahead(pb.models.values())  # START, the events in their order, END
 	_apply()
 
 

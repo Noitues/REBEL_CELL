@@ -148,34 +148,28 @@ func _assemble_wedges() -> void:
 	_drips.clear()
 	_under.clear()
 	var live: Array[int] = []
-	var ours := FwWedgeStore.ours(state)
-	for w in ours:
-		if not _has_wedge(w):
-			FwWedgeStore.start(_centre, w)  # all in the pool, before the first is waited for
-	for w in ours:
+	FwWedgeStore.ahead([state])  # all that is missing at once, before the first is waited for
+	for w in FwWedgeStore.ours(state):
 		var idx: int = int(w["index"])
 		live.append(idx)
-		if not _has_wedge(w):
-			_wedge_cache[idx] = FwWedgeStore.take(_centre, w)
-		var hit: Dictionary = _wedge_cache[idx]
+		var hit: Dictionary = _wedge_cache.get(idx, {})
+		if hit.is_empty() or String(hit["key"]) != FwWedgeStore.key_of(_centre, w):
+			hit = FwWedgeStore.take(_centre, w)
+			_wedge_cache[idx] = hit
 		_bakes[idx] = hit["bake"]
 		_under.append_array(hit["under"] as Array[Dictionary])
-		_drips.append_array(hit["drips"] as Array[Dictionary])
+		for d: Dictionary in hit["drips"]:
+			var dd: Dictionary = d.duplicate()  # the paint is shared, whose it is now is not
+			dd["wedge"] = idx
+			_drips.append(dd)
 	for k in _wedge_cache.keys():
 		if not live.has(int(k)):
 			_wedge_cache.erase(k)
 
 
-func _has_wedge(w: Dictionary) -> bool:
-	return (_wedge_cache.get(int(w["index"]), {}) as Dictionary).get("key", "") == FwWedgeStore.key_of(_centre, w)
-
-
-## Starts to paint what `models` will show here and this wheel does not have yet.
-func paint_ahead(models: Array) -> void:
-	var has: Dictionary = {}
-	for hit: Dictionary in _wedge_cache.values():
-		has[hit["key"]] = true
-	FwWedgeStore.ahead(models, has)
+## No painted wedge is kept from before (tests that count them).
+static func forget_painted() -> void:
+	FwWedgeStore.clear()
 
 
 ## Changes the type of one wedge (the only runtime change a wedge takes here): re-bakes that wedge alone and redraws. Returns false

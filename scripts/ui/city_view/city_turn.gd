@@ -7,18 +7,26 @@ extends RefCounted
 var site := CityViewModel.NOWHERE
 var runner := 0
 var lost := false
+## They lost the fight and the safety net caught them: home alive, with nothing won.
+var caught := false
 var before: CityViewModel
 var after: CityViewModel
 
 
-static func of(p_site: int, p_runner: int, p_lost: bool, p_before: CityViewModel, p_after: CityViewModel) -> CityTurn:
+static func of(p_site: int, p_runner: int, p_lost: bool, p_before: CityViewModel, p_after: CityViewModel, p_caught: bool = false) -> CityTurn:
 	var out := CityTurn.new()
 	out.site = p_site
 	out.runner = p_runner
 	out.lost = p_lost
+	out.caught = p_caught
 	out.before = p_before
 	out.after = p_after
 	return out
+
+
+## The run took its place.
+func won() -> bool:
+	return site != CityViewModel.NOWHERE and not lost and not caught
 
 
 ## The news of it, in order, with their times.

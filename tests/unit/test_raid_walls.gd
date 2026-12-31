@@ -424,6 +424,10 @@ func test_the_full_map_has_everything_on_it() -> void:
 	assert_eq(kinds.size(), 5)
 	var called := view.stage.props.sign_names().map(func(key: String) -> String: return key.get_slice(" ", 0))
 	assert_true(called.has("ORDERS") and called.has("DARK"), str(called))
+	var at := {}
+	for q: Dictionary in view.stage.props._signs.values():
+		at[String((q["node"] as Node).name).left(4)] = view.stage.camera.project((q["node"] as Node3D).position)
+	assert_gt(absf((at["ORDE"] as Vector2).x - (at["DARK"] as Vector2).x), 30.0, "beside each other, not one tower")
 	for t in 24:
 		view.marks._process(0.1)
 	var laid := RaidBoardHeaps.laid(view.marks, (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
@@ -439,3 +443,222 @@ func test_the_steel_of_a_gate_is_not_on_the_map() -> void:
 	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 0)
 	view.stage.works.seen = 1.0
 	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 1)
+
+
+## The late, hard raid: whatever stands on neighbouring corners, two thirds of every symbol are free and its middle is, and no number lies on the
+## middle of another symbol. The commander is before the others of its corner and a third larger.
+func test_a_crowd_can_be_read() -> void:
+	var view := _view("late", 56)
+	view.event.off = true
+	var marks := view.marks
+	for i in range(57, 67):
+		view.show_frame(i, true)
+		marks._process(0.05)
+		var units: Array = (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+		var r := view.look.unit_px * marks.k()
+		var drawn: Array = []  # [its shape, middle, size, kind, corner, how many], the last on top
+		var laid := RaidBoardHeaps.laid(marks, units)
+		for c: int in laid:
+			for q: Array in laid[c]:
+				var at: Vector2 = marks.heaps.at(c) + q[2]
+				drawn.append([RaidBoardGlyphs.unit_shape(q[0]["kind"], at, r * q[3]), at, r * q[3], q[0]["kind"], c, q[1]])
+			var stars: Array = (laid[c] as Array).filter(func(q: Array) -> bool: return q[0]["kind"] == "COMMANDER")
+			if not stars.is_empty():
+				assert_eq((laid[c] as Array)[-1][0]["kind"], "COMMANDER", "on top")
+				assert_almost_eq(float(stars[0][3]), RaidBoardHeaps.STAR_BIG, 0.01)
+				var star: Vector2 = marks.heaps.at(c) + stars[0][2]
+				assert_eq(marks.unit_at(star).get("kind", ""), "COMMANDER", "and pointing at it finds it")
+		for a in drawn.size():
+			var over := drawn.slice(a + 1).map(func(q: Array) -> PackedVector2Array: return q[0])
+			var free := 0
+			var all := 0
+			var middle := true
+			for x in range(-12, 13):
+				for y in range(-12, 13):
+					var p: Vector2 = drawn[a][1] + Vector2(x, y) * float(drawn[a][2]) * 0.11
+					if not Geometry2D.is_point_in_polygon(p, drawn[a][0]):
+						continue
+					all += 1
+					var hidden := over.any(func(shape: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, shape))
+					free += int(not hidden)
+					if hidden and p.distance_to(drawn[a][1]) < float(drawn[a][2]) * 0.2:
+						middle = false
+			assert_gte(free / float(all), 0.66, "frame %d: %s on corner %d is %d %% free" % [i, drawn[a][3], drawn[a][4], 100 * free / all])
+			assert_true(middle, "frame %d: the middle of %s on corner %d is free" % [i, drawn[a][3], drawn[a][4]])
+			if int(drawn[a][5]) > 1 and not RaidBoardHeaps.is_mark(drawn[a][2] / r):
+				var number: Vector2 = drawn[a][1] + RaidBoardHeaps.COUNT_AT * float(drawn[a][2])
+				for b in drawn.size():
+					if b != a:
+						assert_gt(number.distance_to(drawn[b][1]), float(drawn[b][2]) * 0.9, "frame %d: the number of %s on corner %d is its own" % [i, drawn[a][3], drawn[a][4]])
+
+
+## Where there is no room the weightiest kind of a corner keeps its size and the others are marks under it; where there is, all stand side by side
+## as large as ever. Pointing at one tells how many of each kind are there, and of who was turned round that it walks the wrong way.
+func test_a_heap_without_room_is_one_symbol_and_pointing_tells_the_rest() -> void:
+	var view := _view("late", 64)
+	view.event.off = true
+	view.show_frame(65, true)
+	view.marks._process(0.05)
+	var units: Array = (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+	var laid := RaidBoardHeaps.laid(view.marks, units)
+	var tight := 0
+	for c: int in laid:
+		var heap: Array = laid[c]
+		var small := heap.filter(func(q: Array) -> bool: return RaidBoardHeaps.is_mark(q[3]))
+		assert_true(small.is_empty() or small.size() == heap.size() - 1, "all but one, or none")
+		if small.is_empty():
+			continue
+		tight += 1
+		var first: Dictionary = heap[-1][0]
+		for q: Array in small:
+			assert_true(first["kind"] == "COMMANDER" or view.look.girth[StringName(first["kind"])] >= view.look.girth[StringName(q[0]["kind"])], "the weightiest is the large one")
+		var words := view.unit_words(first)
+		for kind: String in view.marks.heaps.who(c):
+			var n := units.filter(func(u: Dictionary) -> bool: return int(u["corner"]) == c and u["kind"] == kind).size()
+			assert_string_contains(words, "%dx %s" % [n, view.model.book.of("units", kind)["name"]])
+	assert_gt(tight, 1)
+	assert_true(units.any(func(u: Dictionary) -> bool: return view.marks.turned_round(u)))
+	for u: Dictionary in units:
+		assert_eq(view.unit_words(u).contains("Walks the wrong way."), int(u["back"]) > 0)
+
+
+## Our sign throws the arrows of the way back, in its colour. Whom a BLACKOUT turns round without a sign gets none, only the hollow symbol.
+func test_only_our_sign_throws_arrows() -> void:
+	var view := _view("late", 33)
+	view.event.off = true
+	view.show_frame(34)
+	var turned := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["back"]) > 0 and not u["out"] and not u["dark"])
+	assert_gt(turned.size(), 0, "somebody walks the wrong way in the light")
+	assert_null(view.stage.props.arrows._arrows)
+	view = _view("found", 1)
+	view.show_frame(2)
+	assert_not_null(view.stage.props.arrows._arrows)
+	assert_eq((view.stage.props.arrows._arrows.material_override as ShaderMaterial).get_shader_parameter(&"tone"), view.look.orders)
+
+
+## A street nobody gets through loses its light, and only that one; it has it again when the way is free.
+func test_shut_streets_are_dark_on_the_map() -> void:
+	var view := _view("middle", 56)
+	var f: Dictionary = view.marks.frame()
+	var shut := RaidBoardShutWays.of(f)
+	for e: float in f["containers"]:
+		assert_true(shut.has(int(e)))
+	for q: Array in f["closed_streets"]:
+		assert_true(shut.has(int(q[0])))
+	assert_not_null(view.stage._barred.mesh)
+	var way := view.model.course(shut[0]).duplicate()
+	view.stage.shut_ways([])
+	assert_null(view.stage._barred.mesh)
+	assert_eq(view.model.course(shut[0]), way)
+
+
+## The nearest to the site breathes: nobody who still walks to it has a shorter way, and who walks the wrong way does not count.
+func test_the_nearest_to_the_site_is_marked() -> void:
+	var view := _view("late", 47)
+	for i in [47, 58, 64, 66]:
+		view.show_frame(i, true)
+		var f: Dictionary = view.marks.frame()
+		var front := RaidBoardFront.even(view.model, int(view.model.data["targets"][0]["corner"]), 1.0, RaidBoardShutWays.of(f))
+		var far := {}
+		for u: Dictionary in f["units"]:
+			if not u["out"] and int(u["corner"]) >= 0 and int(u["back"]) <= 0:
+				far[int(u["id"])] = front.far_to(int(u["corner"]))
+		assert_true(far.has(view.marks.first), "frame %d" % i)
+		assert_eq(far[view.marks.first], far.values().min(), "frame %d" % i)
+
+
+## Fire on the map is one band along its streets; laying it leaves the city's streets as they are.
+func test_a_fire_is_one_band_on_the_map() -> void:
+	var view := _view("turn", 13)
+	var fires: Array = view.marks.frame()["fires"]
+	assert_gt(fires.size(), 0)
+	for z: Dictionary in fires:
+		var lines := RaidBoardFireBand.lines_of(view.model, z["area"], 50.0)
+		assert_gt(lines.size(), 0)
+		assert_not_null((view.stage.effects._fires[int(z["at"])]["band"] as RaidBoardFireBand).mesh)
+	for i in (view.model.data["streets"] as Array).size():
+		var s: Dictionary = view.model.data["streets"][i]
+		var line := view.model.course(i)
+		assert_lt(line[0].distance_to(view.model.corners[int(s["a"])]), line[0].distance_to(view.model.corners[int(s["b"])]) + 0.01)
+
+
+## A small mark is never on a light of the crew when the other side of its heap is free.
+func test_no_small_mark_lies_on_a_beacon() -> void:
+	var view := _view("late", 58)
+	view.event.off = true
+	var up := 0
+	for i in range(58, 67):
+		view.show_frame(i, true)
+		var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+		var lamps := RaidBoardHeaps.beacons(view.marks)
+		for c: int in heaps:
+			for q: Array in heaps[c]:
+				if not RaidBoardHeaps.is_mark(q[3]):
+					continue
+				var by: Vector2 = q[2]
+				up += int(by.y < 0.0)
+				var on := lamps.any(func(l: Rect2) -> bool: return l.has_point(view.marks._at(c) + by))
+				var other := lamps.any(func(l: Rect2) -> bool: return l.grow(view.look.unit_px * view.marks.k()).has_point(view.marks._at(c) + Vector2(by.x, -by.y)))
+				assert_true(not on or other, "frame %d corner %d" % [i, c])
+	assert_gt(up, 0, "it does happen")
+
+
+## A raid on the HQ: the crowd at its door covers neither the HQ, its name nor the light of who holds it, and no arrow lies on a small mark.
+func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
+	var view := _view("fell", 5)
+	view.event.off = true
+	view.show_frame(5, true)
+	view.marks.heaps.advance(0.0)
+	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
+	var home := view.marks._at(int(hq["corner"]))
+	var keep := RaidBoardHeaps.beacons(view.marks)
+	keep.append(view.marks.heaps.name_box(home, hq["name"]))
+	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.marks.k()))
+	var small := 0
+	for c: int in heaps:
+		for q: Array in heaps[c]:
+			var at: Vector2 = view.marks.heaps.at(c) + q[2]
+			assert_false(keep.any(func(r: Rect2) -> bool: return r.has_point(at)), "corner %d" % c)
+			if RaidBoardHeaps.is_mark(q[3]) and RaidBoardHeaps._heads_down(view.marks, heaps[c][-1][0]):
+				small += 1
+				assert_lt(q[2].y, 0.0, "over the symbol, its arrow points down")
+	assert_gt(small, 0, "it does happen")
+
+
+## Who is nearest to the site is the large one of its corner, only a COMMANDER stays before it: so it has its white arrow.
+func test_the_nearest_is_never_a_small_mark() -> void:
+	var beats := 0
+	for raid: String in ["late", "gatebreak", "crush", "fell"]:
+		var view := _view(raid, 0)
+		view.event.off = true
+		for i in range(maxi(view.model.data["frames"].size() - 14, 1), view.model.data["frames"].size()):
+			view.show_frame(i, true)
+			var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+			for c: int in heaps:
+				var heap: Array = heaps[c]
+				for q: Array in heap:
+					if not (q[4] as Array).any(func(u: Dictionary) -> bool: return int(u["id"]) == view.marks.first):
+						continue
+					assert_true(q == heap[-1] or heap[-1][0]["kind"] == "COMMANDER", "%s %d" % [raid, i])
+					assert_eq(int(q[0]["id"]), view.marks.first, "it stands for its like: the white arrow is its own")
+					beats += int(heap.size() > 1 and q == heap[-1])
+	assert_gt(beats, 0, "it does happen")
+
+
+## The name of a site they are after goes to a free side of it when a crowd stands under it.
+func test_a_name_makes_way_for_a_crowd() -> void:
+	var view := _view("fell", 5)
+	view.event.off = true
+	view.show_frame(5, true)
+	view.marks.heaps.advance(0.0)
+	var heaps := view.marks.heaps
+	assert_ne(heaps.names["BOLT STATION"], Vector2.DOWN)
+	assert_eq(heaps.names["HQ"], Vector2.DOWN, "nothing stands there")
+	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+	var laid := RaidBoardHeaps.laid(view.marks, units)
+	for g: Dictionary in view.model.data["targets"]:
+		var box := heaps.name_box(view.marks._at(int(g["corner"])), g["name"])
+		for c: int in laid:
+			for b: Rect2 in heaps._boxes(laid[c]):
+				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [g["name"], c])

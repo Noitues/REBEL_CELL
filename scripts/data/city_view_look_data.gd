@@ -37,6 +37,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
+## When the city is the player's again every open place flares once, one after the other: seconds, seconds between two, how much larger its sign, how much brighter its lamp.
+@export var call_seconds: float = 0.7
+@export var call_step: float = 0.07
+@export var call_grows: float = 0.45
+@export var call_light: float = 0.6
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
@@ -59,6 +64,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_group("Marks (px)")
 @export var coin: float = 20.0
 @export var coin_ours: float = 12.0
+## A place of ours where a deeper site can be taken: a thin ring so far outside our sign, and its width.
+@export var next_ring: Vector2 = Vector2(6.0, 2.5)
 @export var coin_home: float = 17.0
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
@@ -87,13 +94,20 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var hand_at: Vector2 = Vector2(40, 584)
 @export var hand_step: float = 112.0
 @export var card_size: Vector2 = Vector2(100, 124)
-@export var tabs_at: Vector2 = Vector2(40, 526)
+@export var tabs_at: Vector2 = Vector2(40, 516)
+@export var tabs_px: int = 24
+## The line that says what to do, the first time: from the upper right corner of the last photo; its letters.
+@export var hint_at: Vector2 = Vector2(26, 44)
+@export var hint_px: int = 26
 ## How far a card is lifted that is pointed at; how far the photos lift when it is their turn.
 @export var lift: float = 22.0
 @export var ask_lift: float = 6.0
 ## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
 @export var posted_scale: float = 0.52
 @export var posted_at: Vector2 = Vector2(50, -30)
+## The small photo at the place where somebody is posted who can be sent.
+@export var pin_scale: float = 0.36
+@export var pin_at: Vector2 = Vector2(36, -20)
 @export var sent_scale: float = 1.0
 ## The same when a raid is drawn as well and the camera has not leaned in.
 @export var sent_scale_far: float = 0.8
@@ -106,6 +120,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
 @export var network_at: Vector2 = Vector2(1256, 540)
 @export var network_gap: float = 14.0
+## MENU while the panels' tabs are not there: its upper left corner.
+@export var menu_at: Vector2 = Vector2(24, 20)
+## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
+@export var stay_at: Vector2 = Vector2(-44, -20)
+@export var stay_gap: float = 8.0
 ## TO THE CITY on the old HQ page: its upper left corner.
 @export var to_city_at: Vector2 = Vector2(560, 74)
 
@@ -150,7 +169,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "to_city_at"]:
+	for key in ["network_at", "to_city_at", "menu_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

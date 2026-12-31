@@ -116,7 +116,7 @@ func drop_spot(at: Vector2) -> void:
 ## Waits for what is being built and lets everything go.
 func close() -> void:
 	for kind: String in _jobs.keys():
-		WorkerThreadPool.wait_for_task_completion(_jobs[kind][0])
+		_end(_jobs[kind][0])
 	_jobs.clear()
 	_have.clear()
 	_key.clear()
@@ -134,7 +134,7 @@ func rest() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for kind: String in _jobs:
-			WorkerThreadPool.wait_for_task_completion(_jobs[kind][0])
+			_end(_jobs[kind][0])
 
 
 func _prepare(kind: String, key: Variant, build: Callable) -> void:
@@ -175,21 +175,43 @@ func _drop(kind: String, key: Variant) -> void:
 		_want.erase(kind)
 
 
+## Whether a thread may make meshes. The renderer of a headless run gives out its ids without a lock: made on two threads at once, one mesh is lost and
+## another is none. The real renderers are safe.
+static func on_threads() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
+var _asked := 0  # jobs so far
+
+
 func _start(kind: String, build: Callable) -> void:
 	var box: Array[RefCounted] = []
 	var id := get_instance_id()
 	var key: Variant = _key.get(kind)
-	var task := WorkerThreadPool.add_task(func() -> void:
+	_asked += 1
+	var nr := _asked
+	var task := -1
+	if on_threads():
+		task = WorkerThreadPool.add_task(func() -> void:
+			box.append(build.call())
+			_tell.call_deferred(id, kind, nr))
+	else:
 		box.append(build.call())
-		_tell.call_deferred(id, kind))
-	_jobs[kind] = [task, box, key]
+		_tell.call_deferred(id, kind, nr)
+	_jobs[kind] = [task, box, key, nr]
 
 
-## Back on the main thread: a job of holder `id` has ended.
-static func _tell(id: int, kind: String) -> void:
+## Back on the main thread: job `nr` of holder `id` is done. Its thread may still be at its last step, which `_wait` waits for: asked
+## whether it has ended, it could say no, and nobody would ask again.
+static func _tell(id: int, kind: String, nr: int) -> void:
 	var holder := instance_from_id(id) as CityMeshes
-	if holder != null and holder._jobs.has(kind) and WorkerThreadPool.is_task_completed(holder._jobs[kind][0]):
+	if holder != null and holder._jobs.has(kind) and holder._jobs[kind][3] == nr:
 		holder._wait(kind)
+
+
+static func _end(task: int) -> void:
+	if task >= 0:
+		WorkerThreadPool.wait_for_task_completion(task)
 
 
 ## Takes the result of `kind`'s job, waiting for it; then says so and starts what waited for it.
@@ -197,7 +219,7 @@ func _wait(kind: String) -> void:
 	if not _jobs.has(kind):
 		return
 	var job: Array = _jobs[kind]
-	WorkerThreadPool.wait_for_task_completion(job[0])
+	_end(job[0])
 	_jobs.erase(kind)
 	built[kind] += 1
 	var made: RefCounted = (job[1] as Array)[0]

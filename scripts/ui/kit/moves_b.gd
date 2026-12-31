@@ -18,10 +18,10 @@ const SEEDS: Array = [2, 7, 11]
 ## `test_tools2_move_coverage` scans the screens' scripts for the heads they emit and fails on one that is not named here.
 const HEADS: Dictionary = {
 	"advance": "map: advance:yes / advance:no", "assist": "takeover fight: assist:OID@WEDGE", "continue": "fight, reward, raid, aftermath",
-	"dev": "dev", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
+	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
-	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath: talent:OP@I", "undo": "fight, raid",
+	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
 	"upgrade": "shop, event, HQ: upgrade:CARD",
 }
 
@@ -39,6 +39,10 @@ static func _list(game: BGame) -> Dictionary:
 		return {"screen": "loading", "waiting": "the city is loading"}
 	if game.gs == null:
 		return _title(game)
+	if WorldPanels.layer().standing():
+		return {"screen": "menu", "moves": [GameMoves.mv("close_menu", "RESUME (close what lies over the game)", func(_a: Dictionary) -> String:
+			WorldPanels.layer().close_now()
+			return "")]}
 	var ov: Control = game.overlay if game.overlay != null and is_instance_valid(game.overlay) else null
 	if ov != null:
 		return _overlay(game, ov)
@@ -68,7 +72,7 @@ static func _list(game: BGame) -> Dictionary:
 		_:
 			out = {"screen": c.screen, "waiting": "no moves listed for screen '%s'" % c.screen}
 	if out.has("moves") and c.screen != BCampaignState.SCREEN_END:
-		(out["moves"] as Array).append(GameMoves.mv("menu", "MENU (save, load, new campaign, quit)", func(_a: Dictionary) -> String:
+		(out["moves"] as Array).append(GameMoves.mv("menu", "PAUSE (options, codex, quit)", func(_a: Dictionary) -> String:
 			game.open_menu()
 			return ""))
 	return out
@@ -130,15 +134,15 @@ static func _map(game: BGame) -> Dictionary:
 	var c: BCampaignState = gs.c
 	var moves: Array = []
 	if not c.adv.is_empty():
-		moves.append(_intent("advance:yes", "ADVANCE the cell to the claimed site", game, "advance:yes"))
-		moves.append(_intent("advance:no", "STAY where the cell is", game, "advance:no"))
+		moves.append(_intent("advance:yes", "MOVE IN at the claimed site", game, "advance:yes"))
+		moves.append(_intent("advance:no", "BACK to where they were", game, "advance:no"))
 		return {"screen": "map", "moves": moves}
 	for s in c.sites:
 		if gs.site_state(s) != "open":
 			continue
 		for o in c.crew:
 			if gs.site_why(String(s["id"]), o.id).is_empty():
-				moves.append(_intent("site:%s@%d" % [s["id"], o.id], "RUN site %s (tier %d) with %s" % [s["id"], int(s["tier"]), o.cs], game,
+				moves.append(_intent("site:%s@%d" % [s["id"], o.id], "JACK IN at site %s (tier %d) with %s" % [s["id"], int(s["tier"]), o.cs], game,
 					"site:%s@%d" % [s["id"], o.id]))
 	var dests: Array = [BCampaignState.HQ]
 	dests.append_array(gs.claimed_ids())
@@ -157,10 +161,9 @@ static func _map(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
 			v.emit_signal("hq_requested")
 			return ""))
-		for tab in BWorkshopScreen.TABS:
-			moves.append(GameMoves.mv("open_" + tab, "HQ " + tab.to_upper(), func(_a: Dictionary) -> String:
-				v.emit_signal("workshop_requested", tab)
-				return ""))
+		moves.append(GameMoves.mv("open_market", "MARKET (WAR CHEST, its ARMORY)", func(_a: Dictionary) -> String:
+			v.emit_signal("workshop_requested", BWorkshopScreen.TAB_WEAPONS)
+			return ""))
 	if moves.is_empty():
 		return {"screen": "map", "waiting": "no site can be run and no cell can move"}
 	return {"screen": "map", "moves": moves}
@@ -384,14 +387,13 @@ static func _nr_reward(game: BGame) -> Dictionary:
 
 # --- the HQ and the workshop (overlays over the map) ---------------------------------------------------------------------
 
+## The books on the table of HQ in HqTable's order.
+const HQ_BOOKS: PackedStringArray = ["root", "roster", "archive", "chest"]
+
+
 static func _overlay(game: BGame, ov: Control) -> Dictionary:
 	var gs: BCampaignSession = game.gs
 	var moves: Array = []
-	if ov.name == "MenuOverlay":
-		moves.append(GameMoves.mv("close_menu", "RESUME (close the menu)", func(_a: Dictionary) -> String:
-			ov.emit_signal("closed")
-			return ""))
-		return {"screen": "menu", "moves": moves}
 	var send := func(m: String) -> String:
 		var before: int = gs.inputs.size()
 		ov.emit_signal("intent", m)
@@ -402,10 +404,9 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 		ov.emit_signal("closed")
 		return ""))
 	if ov.name == "HqOverlay":
-		for tab_id in BWorkshopScreen.TABS:
-			var t: String = tab_id
-			moves.append(GameMoves.mv("tab:" + t, "open the %s tab" % t.to_upper(), func(_a: Dictionary) -> String:
-				ov.emit_signal("tab_requested", t)
+		for i in HQ_BOOKS.size():
+			moves.append(GameMoves.mv("tab:" + HQ_BOOKS[i], "open the book %s" % HQ_BOOKS[i].to_upper(), func(_a: Dictionary) -> String:
+				ov.call("turn_to", i)
 				return ""))
 		var items: Array = []
 		items.append(["shop:heat", "LIE LOW (Heat down)", gs.shop_why("heat", ""), gs.K.lv("shopHeat")])
@@ -415,14 +416,13 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 		items.append(["ws:inv", "WORKSHOP inventory +1", gs.ws_why("inv", ""), gs.ws_cost("inv")])
 		items.append(["ws:depot", "WORKSHOP depot +1", gs.ws_why("depot", ""), gs.ws_cost("depot")])
 		items.append(["ws:vault", "WORKSHOP vault +1", gs.ws_why("vault", ""), gs.ws_cost("vault")])
-		for o in gs.c.crew:
-			items.append(["ws:slot:%d" % o.id, "WEAPON SLOT +1 for %s" % o.cs, gs.ws_why("slot", str(o.id)), gs.ws_slot_cost()])
 		for it in items:
 			if (it[2] as Dictionary).is_empty():
 				var m: String = String(it[0])
 				var buy := func(_a: Dictionary) -> String: return send.call(m)
 				moves.append(GameMoves.mv(m, String(it[1]), buy, [], "%d credits" % int(it[3])))
 		moves.append_array(_cards(game, send))
+		moves.append_array(_weapons(game, send))
 		moves.append_array(_mgmt(game, send))
 		return {"screen": "hq", "moves": moves}
 	var tab: String = String(ov.call("tab")) if ov.has_method("tab") else ""
@@ -458,6 +458,14 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 					var nm: String = "%s %s" % [a.to_upper(), o.cs]
 					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
 						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+	for o in c.crew:
+		if not gs.wheel_on() or not gs.levels.why(o.id).is_empty():
+			continue
+		var offer := gs.levels.offer(o.id)
+		for i in offer.size():
+			var lm := "talent:%d@%d" % [o.id, i]
+			var gives := ", ".join(PackedStringArray(TalentWheel.stickers(offer[i])))
+			moves.append(GameMoves.mv(lm, "LEVEL UP %s: %s" % [o.cs, gives], func(_x: Dictionary) -> String: return send.call(lm)))
 	if BCampaignSession.DOC_SCREENS.has(c.screen) and gs.cell.on():
 		if not c.doc_offer.is_empty():
 			var picks: Array = []
@@ -716,6 +724,8 @@ static func _after(game: BGame, rv: BRaidView) -> Array:
 
 static func _end(game: BGame) -> Dictionary:
 	var v: Control = game.view
+	if v != null and is_instance_valid(v) and v.has_method("press_new"):
+		return _title(game)  # BACK TO THE TITLE was pressed: the ended campaign is still the game's until another begins
 	if v == null or not is_instance_valid(v) or not v.has_signal("new_campaign"):
 		return {"screen": "end", "waiting": "the end screen is loading"}
 	var seed_next: int = game.gs.c.seed + 1

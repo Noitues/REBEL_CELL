@@ -26,6 +26,7 @@ static var _baking: Dictionary[String, bool] = {}
 
 var card_id: String = ""
 var layout: Dictionary = {}
+var _held := false  ## its layers are being made, a few in a frame: it draws nothing yet
 var _elements: Array = []
 var _layers: Dictionary = {}   ## card layers.json
 var _spray: FwSprayStage = null
@@ -119,7 +120,7 @@ func z_roles() -> Array[String]:
 
 
 func _draw() -> void:
-	if _layers.is_empty():
+	if _layers.is_empty() or _held:
 		return
 	# a role the stack revisits is drawn once, at its last visit (whole-layer stacking: the kit README's recompose note)
 	var order: Array[String] = z_roles()
@@ -199,6 +200,7 @@ static func _bake(host: Node, p_id: String) -> Texture2D:
 	sv.transparent_bg = true
 	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(sv)
+	view._held = DisplayServer.get_name() != "headless"
 	sv.add_child(view)
 	_made_us += Time.get_ticks_usec() - begun
 	var tree: SceneTree = host.get_tree()
@@ -220,6 +222,8 @@ static func _bake(host: Node, p_id: String) -> Texture2D:
 			var from := Time.get_ticks_usec()
 			view.layer_texture(role)
 			_made_us += Time.get_ticks_usec() - from
+		view._held = false
+		view.queue_redraw()
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in BAKE_SETTLE_FRAMES:
 		await tree.process_frame

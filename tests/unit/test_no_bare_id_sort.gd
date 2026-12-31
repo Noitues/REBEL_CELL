@@ -34,9 +34,16 @@ const ALLOWED: Array[String] = [
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
+	"raid_b_build.gd:near",  # the same: corners at a corner (PackedInt32Array)
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
 	"city_view_ground.gd:all", "world_cost.gd:took",  # metres, milliseconds (floats)
+	"hq_wheel.gd:out",  # places on the wheel (ints)
 	"raid_b_map.gd:jam", "raid_b_map.gd:es", "raid_b_map.gd:l", "raid_b_map.gd:ns",  # the same (PackedInt32Array)
+	"raid_b_laying.gd:out", "raid_b_picture.gd:keys", "raid_b_picture.gd:out", "raid_b_placing.gd:from", "raid_b_placing.gd:out", "raid_b_shapes.gd:out", "raid_b_traps.gd:out", "raid_b_turning.gd:blocks",  # the same: corners, streets, groups (ints)
+	"raid_b_spring.gd:out", "raid_b_watch.gd:lost",  # the same: steps (ints)
+	"raid_b_shapes.gd:l", "raid_b_spring.gd:l", "raid_b_watch.gd:hits",  # the same: rows of numbers (Vector2, Vector3i), decided by the street or corner at the latest
+	"raid_live_lab.gd:_raids",  # file names (PackedStringArray)
+	"world_cost.gd:took",  # frame times (numbers)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
 	"b_reward_screen.gd:letters", "nb_painter.gd:xs",   # RF1: a PackedStringArray of single letters (text order is its natural order) / PackedFloat32Array x positions (IdSort takes an Array, a packed one would not sort in place)

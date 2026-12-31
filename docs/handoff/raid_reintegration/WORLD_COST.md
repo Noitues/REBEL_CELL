@@ -28,22 +28,22 @@ faster), and how many shaders were drawn for the first time in it. `stage_lab.ts
 
 | flight of the real game | before | now | what it was |
 |---|---|---|---|
-| title -> street, the press | about 2,400 (2,000 of it waiting) | 250 | the far city was built only now; the World opened; the dock's notebook was painted |
+| title -> street, the press | about 2,400 (2,000 of it waiting) | 60 | the far city was built only now; the World opened; the dock's notebook was painted (gone since batch 24) |
 | title -> street, the street appears | 42 first uses in one picture | 3 | every shader of the street drawn for the first time |
-| into a room, the camera starts | 306 | 160 to 250 | lock and walls of the room; the first card face |
-| into a room, the fight's page comes | 2,608 | 320 (second time 130) | our wedges painted, pixel by pixel; the rest is the page itself |
-| the wheel after SEND IT | 2,162 | 160 | the same six wedges at their new places |
-| the move that wins | 2,082 | 120 | the same |
+| into a room, on the way | 306 | 275 (second time 155) | the lock and its ring as a picture, the page made beside it |
+| into a room, the fight's page comes | 2,608 | 280 (second time 155) | our wedges painted, pixel by pixel; the rest is the page itself |
+| the wheel after SEND IT | 2,162 | 140 | the same six wedges at their new places |
+| the move that wins | 2,082 | 34 | the same, and the faces of the reward |
 | the reward's page | 282 | 1.5 | three card faces |
 | out of a room | 101 | 98 | the route's pencil lines are laid anew |
 
 | flight of the labs' round | before | now |
 |---|---|---|
 | title -> city | 990 | 62 |
-| city -> street | 1,716 | 150 |
+| city -> street | 1,716 | 49 |
 | street -> room | 5,627 | 108 |
-| street -> city | 103 | 95 |
-| city -> raid | 447, then 1,736 in the first pictures | 96 |
+| street -> city | 103 | 92 |
+| city -> raid | 447, then 1,736 in the first pictures | 102 |
 | end -> title | 234 | 110 |
 
 What keeps it so:
@@ -53,8 +53,8 @@ What keeps it so:
   done waits as before.
 - **A new shader or a new layout of mesh in the World**: `FrameWatch` prints "new in the picture" with its name and number. Put both into `FirstUses.DRAWN`.
 - **The wheel's paint** is made in the pool by `FwWedgeStore`: the first ring while the camera flies in, the rings of a turn while it plays. The pixels are the old
-  ones. A page that will show a ring soon calls `FwWedgeStore.ahead([model])`.
-- **Card faces** share five milliseconds of a picture (`FwCardView.LAYERS_US`), and those of a reward are made while the lock opens.
+  ones; they belong to the place on the ring and the type, and are kept for all fights. A page that will show a ring soon calls `FwWedgeStore.ahead([model])`.
+- **Card faces** share five milliseconds of a picture (`FwCardView.LAYERS_US`; a face draws nothing until its layers are there), and those of a reward are made while the lock opens.
 
 ## The table
 

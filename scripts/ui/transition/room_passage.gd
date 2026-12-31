@@ -19,6 +19,10 @@ signal ended(skipped: bool)
 signal ui_changed(k: float)
 ## The camera stands: what the room is for may begin (a fight deals its hand). Once, on a way in with a `hand` that was not skipped.
 signal opened
+## The door of a fight's room: 0 it stands open, 1 it is shut and the ring on it is the lock (`shut` of a passage).
+signal door_shuts(k: float)
+## The page of the room comes over it: `k` of it is there (`show` of a passage).
+signal page_shows(k: float)
 ## The light comes back on an elite: its wheel `foe` times its size, everything else at `level` of its light (1, 1 = the fight).
 signal elite_stands(foe: float, level: float)
 ## The elite's word lands on the fight.
@@ -212,6 +216,10 @@ func _apply_in() -> void:
 	if _plan.has("floors"):
 		# The building goes on floor by floor from the street up, in hard steps.
 		view.passage_floors(_span("floors"))
+	if _plan.has("shut"):
+		door_shuts.emit(_span("shut"))
+	if _page_sent and _plan.has("show"):
+		page_shows.emit(_span("show"))
 	var d := _span("dim")
 	var still := float(_plan.get("still_level", _common["still_level"]))
 	# From a page over the street the light comes back as the camera sets off.
@@ -305,7 +313,11 @@ func drop() -> void:
 func _finish(skipped: bool) -> void:
 	playing = false
 	_t = _total
+	if way == Way.IN and _plan.has("shut"):
+		door_shuts.emit(1.0)
 	_send_page()
+	if way == Way.IN and _plan.has("show"):
+		page_shows.emit(1.0)
 	if view != null and is_instance_valid(view):
 		if way == Way.IN:
 			var still := float(_plan.get("still_level", _common["still_level"]))

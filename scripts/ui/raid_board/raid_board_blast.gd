@@ -157,17 +157,22 @@ func facts() -> Dictionary:
 	return {"contact": meets - _t, "settled": meets + _tumble.lands() + _tumble.slides - _t}
 
 
+## Round what is left of them: along where they slid, a little over the road.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if _run.is_empty() or combo["word"] != "WIPEOUT":
 		return out
+	var body := view.stage.px(_high())
 	for id: int in _run["us"]:
-		out.append(_met_at(_run, id))
-		out.append(_end_of(_run, id))
+		var end := _end_of(_run, id)
+		for at: Vector2 in [end - _run["way"][id] * _tumble.slide * _high(), end]:
+			var over := view.stage.pixel(at) + Vector2.UP * body * _n(&"WIPE_RISEN")
+			for side: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
+				out.append(view.stage.city_point(over + side * body * _n(&"WIPE_LOOP")))
 	return out
 
 
-func stands(units: Dictionary, _delta: float) -> void:
+func stands(units: Dictionary, delta: float) -> void:
 	if _run.is_empty() or _over or view.stage.near() < 0.01:
 		return
 	for id: int in _run["us"]:
@@ -178,7 +183,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var s := clampf(1.0 + t / _n(&"WIPE_BOLTS"), 0.0, 1.0)
 		q["at"] = (_run["from"][id] as Vector2).lerp(_met_at(_run, id), s * s)
 		q["look"] = _run["way"][id]
-		q["place"] = RaidBoardTumble.bolt(s) if t < 0.0 else _tumble.place(minf(t, _tumble.lands()))
+		q["place"] = RaidBoardTumble.bolt(s) if t < 0.0 else _tumble.place(_tumble.lands() if t + delta * 2.0 >= _tumble.lands() else t)  # down two pictures early rather than apart in the air
 
 
 func advance(delta: float) -> void:

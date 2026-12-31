@@ -1,0 +1,340 @@
+class_name BCityPage
+extends BView
+## The city as the campaign's map (screens `map` and `brief`): it shows a `CityCampaign`, asks for moves in the rules' own words, and holds the way down
+## into a run and the news of the one that is over. What the city has no sign for yet is behind NETWORK, the port's own map (`BMapView`).
+
+## The camera stands in the street: the run's own page may come (`holds` is over).
+signal in_street
+signal network_requested
+## The raid at hand is to be played.
+signal raid_requested
+signal workshop_requested(tab: String)
+signal hq_requested
+signal menu_requested
+
+const NETWORK := "NETWORK"
+const MENU := "MENU"
+const DEFEND := "DEFEND"
+const MOVE_IN := "MOVE IN"
+const STARTS_HERE := "RUNS START HERE."
+const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
+const BACK_TO := "BACK TO %s"
+const HINT := "PUT SOMEONE ON A PLACE"
+const REPAIR := "ws:repair"
+const OURS := "HQ"
+
+## Tests and labs: the city is the map whatever the look data says.
+static var forced := false
+## The run that is open, as the city stood when somebody went: it outlives this page.
+static var _run: CityAnswer
+
+## The last picture of the run that is over: the city takes its photo and Heat line over.
+var brings: RunEndStage = null
+var round: CityRound
+var facts: CityCampaign
+var _away := false
+var _telling := false
+## The city is about to be the player's again: what is open says so.
+var _calls := true
+## The way to their HQ (storyboard H1) while it runs.
+var _approach: HqApproach
+## What MOVE IN changes, while it is pointed at.
+var _says := Label.new()
+## Over the city while a question is open: the rules take nothing else.
+var _cover := Control.new()
+var _signs: Dictionary[StringName, RaidSticker] = {}
+
+
+## True when the campaign is played on the city.
+static func is_on() -> bool:
+	return forced or (load(CityViewLookData.CONFIG_PATH) as CityViewLookData).on and TitleCity.takes()
+
+
+## Campaign `rules` as the city shows it.
+static func facts_of(rules: BCampaignSession) -> CityCampaign:
+	var out := CityAnswer.city(rules, _places(), _way)
+	var asks := out.asks()
+	if not asks.is_empty():  # they stand at the place until it is said where they stay
+		out.model.crew[asks["person"]]["site"] = asks["place"]
+		out.model.crew[asks["person"]]["asked"] = true
+	return out
+
+
+static func _places() -> Dictionary:
+	return TitleCity.places((load(TitleCityLook.CONFIG_PATH) as TitleCityLook).places)
+
+
+static func _way(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var meshes := CityMeshes.of_session()
+	meshes.open((load(TitleCityLook.CONFIG_PATH) as TitleCityLook).city, RaidBoardView.LOOK)
+	return CityWays.along(meshes.borrow_far().city, from, to)
+
+
+## The run that is open in `rules` belongs to this city, though nobody went from it here (a loaded game): what it brings is told from the save on.
+static func remember(rules: BCampaignSession) -> void:
+	if is_on() and rules.c.street != null and (_run == null or not _run.of_campaign(rules)):
+		_run = CityAnswer.leaving(rules, _places(), _way)
+
+
+## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
+func _waits(site: int) -> void:
+	if site == CityViewModel.HOME:
+		hq_requested.emit()
+	else:
+		workshop_requested.emit(BWorkshopScreen.TAB_TALENTS)
+
+
+## The city as it stood when the open run began; null when that is not known.
+static func stood() -> CityViewModel:
+	return _run.before.model if _run != null else null
+
+
+## The run just left is still to be told by the city of campaign `rules`: its street stays until then.
+static func awaits(rules: BCampaignSession) -> bool:
+	return is_on() and _run != null and _run.of_campaign(rules) and rules.c.screen != BCampaignState.SCREEN_END
+
+
+func _init() -> void:
+	name = "BCityPage"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	round = CityRound.new(func(site: int) -> int: return hash(String(facts.runs.get(site, ""))))
+	round.way.run_of = _street_of
+	round.may_go = _go
+	round.stand_of = _stand
+	round.in_street.connect(_arrived)
+	round.free.connect(_told)
+	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
+	round.view.waiting_pressed.connect(_waits)
+	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
+	add_child(round)
+	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	_cover.hide()
+	add_child(_cover)
+	_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_says.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_says.add_theme_font_override(&"font", Palette.display())
+	_says.add_theme_font_size_override(&"font_size", round.view.look.text_name)
+	_says.add_theme_color_override(&"font_color", Palette.STICKER_SAFE)
+	_says.add_theme_color_override(&"font_outline_color", Palette.VINYL_EXTRUDE)
+	_says.add_theme_constant_override(&"outline_size", 7)
+	_says.hide()
+	add_child(_says)
+	round.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## The city says to the panels that it has the screen. Until they have the facts of this campaign the bar and the books over it are the only ones.
+func _no_tabs() -> void:
+	var p := WorldPanels.place()
+	while p != null and is_ancestor_of(p.node):
+		WorldPanels.left(p.node)
+		p = WorldPanels.place()
+
+
+func _ready() -> void:
+	_no_tabs()
+
+
+func _process(_delta: float) -> void:
+	_no_tabs()
+	if _telling and _signs.is_empty() and round.view.stands() and not facts.asks().is_empty():
+		_ask(facts.asks())  # with the photo at its place, not when all else is told
+	if sign_of(&"back") != null:
+		_put_answers()
+
+
+## The page keeps the screen although the rules are further already: somebody is on the way down.
+func holds() -> bool:
+	return _away
+
+
+func _rebuild() -> void:
+	if _away or gs.c.screen == BCampaignState.SCREEN_END:
+		return
+	var before := facts
+	facts = facts_of(gs)
+	if before == null:
+		_open()
+	elif not _telling:
+		round.view.show_model(facts.model, "repair" if facts.model.health > before.model.health and facts.model.money < before.model.money else "")
+		_deal()
+
+
+func _open() -> void:
+	var look := load(TitleCityLook.CONFIG_PATH) as TitleCityLook
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
+	var turn: CityTurn = null
+	if _run != null and _run.of_campaign(gs) and _run.ready():
+		turn = _run.turn(_places(), _way)
+	_run = null
+	var world := World.of_session()
+	var stands := world.shown()
+	round.view.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], facts.model if turn == null else turn.before)
+	world.core.set_alarm([])  # a run at their HQ left it red
+	if turn == null:
+		if brings != null:
+			brings.leave(1.0)
+			brings.queue_free()
+			brings = null
+		_deal()
+		return
+	_telling = true
+	round.view.sleep()
+	if stands != null:
+		world.show_from(stands)
+	round.view.answer(turn)
+	round.view.take_over(brings)
+	brings = null
+	round.view.show_at(0.0)  # else the first picture still has the hand and the names of the city at rest
+	round.view.play()
+
+
+func _told() -> void:
+	_telling = false
+	facts = facts_of(gs)
+	round.view.show_model(facts.model)
+	_deal()
+
+
+# --- Down -----------------------------------------------------------------------------------------
+
+func _go(site: int, person: int) -> bool:
+	if not facts.runs.has(site):
+		return false
+	var run := CityAnswer.leaving(gs, _places(), _way, facts.runs[site], facts.people[person])
+	_away = true
+	_run = run
+	intent.emit(facts.run_move(site, person))
+	if gs.c.street == null:
+		_away = false
+		_run = null
+	if _away:
+		_deal()
+	if _away and site == CityViewModel.THEIRS:
+		_to_their_hq(facts.people[person])
+		return false  # its camera is led by the approach
+	return _away
+
+
+## At THE GENOME CORE instead of down into a street: up its lengths, to the gate, and on to the first rooms of the run (H1).
+func _to_their_hq(op: int) -> void:
+	var stand := _stand()
+	if stand == null:
+		_arrived(CityViewModel.THEIRS, 0)
+		return
+	var world := round.view.world()
+	round.view.hold(true)
+	create_tween().tween_property(round.view, ^"modulate:a", 0.0, round.view.look.shift_seconds)  # all at once: the camera may have to wait for the street
+	_approach = HqApproach.new()
+	add_child(_approach)
+	_approach.setup(world, facts.their_hq(op))
+	_approach.rested.connect(func(_skipped: bool) -> void:
+		_approach.rested.connect(func(_again: bool) -> void: _arrived(CityViewModel.THEIRS, 0), CONNECT_ONE_SHOT)
+		_approach.go_in(stand), CONNECT_ONE_SHOT)
+	_approach.play()
+
+
+func _street_of(site: int) -> Dictionary:
+	var out := {"stretch": CityCampaign.place_of(facts.runs.get(site, "")).y}
+	var run := RunOnStreet.of(gs)
+	if run != null:
+		out["kinds"] = WorldRouteData.kinds_of(run.graph)
+	return out
+
+
+func _stand() -> WorldPose:
+	var run := RunOnStreet.of(gs)
+	return RunBridge.stand_of(RunWorld.route(run, size), run, size) if run != null else null
+
+
+func _arrived(_site: int, _person: int) -> void:
+	_away = false
+	in_street.emit()
+
+
+# --- The stickers ---------------------------------------------------------------------------------
+
+## What can be pressed besides the city itself: MENU, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+func _deal() -> void:
+	for s: RaidSticker in _signs.values():
+		s.queue_free()
+	_signs.clear()
+	_says.hide()
+	round.view.hand.hint = HINT if gs.streets_started == 0 and facts.model.ours.size() == 1 else ""
+	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
+	if _away or _telling:
+		return
+	var look := round.view.look
+	var menu := _sticker(&"menu", MENU, RaidSticker.YELLOW, -2.0, menu_requested.emit)
+	menu.position = look.menu_at
+	menu.shortcut = Shortcut.new()
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	menu.shortcut.events = [key]
+	var asks := facts.asks()
+	if not asks.is_empty():
+		_ask(asks)
+		return
+	if _calls:
+		round.view.call_out()
+	_calls = false
+	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
+	net.position = look.network_at - net.size
+	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
+		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
+		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+
+
+func _ask(asks: Dictionary) -> void:
+	var from := int(asks["from"])
+	var home := OURS if from == CityViewModel.HOME else String(facts.model.sites[from]["name"])
+	if asks["can"]:
+		_sticker(&"move_in", MOVE_IN, RaidSticker.PINK, -2.0, _answer.bind(true))
+		var lost := facts.lost_by_moving().map(facts.name_of)
+		_says.text = STARTS_HERE if lost.is_empty() else OUT_OF_REACH % ", ".join(lost)
+		_says.reset_size()
+		sign_of(&"move_in").mouse_entered.connect(_says.show)
+		sign_of(&"move_in").mouse_exited.connect(_says.hide)
+	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, _answer.bind(false))
+	_put_answers()
+
+
+## An answer while the city still tells ends the news first.
+func _answer(moves_in: bool) -> void:
+	if _telling:
+		round.view.end_news()
+	intent.emit(CityCampaign.answer_move(moves_in))
+
+
+## The answers hang at the place just won, away from the photo, while the camera comes to rest.
+func _put_answers() -> void:
+	var look := round.view.look
+	var at := round.view.marks.px(facts.asks()["place"]) + look.stay_at
+	for id: StringName in [&"move_in", &"back"]:
+		var s := sign_of(id)
+		if s != null:
+			s.position = (at - Vector2(s.size.x, s.size.y * 0.5)).clamp(Vector2.ZERO, size - s.size)
+			at.y += s.size.y + look.stay_gap
+	var first := sign_of(&"move_in")
+	if first != null:
+		_says.position = (first.position - Vector2(0, _says.size.y + look.stay_gap)).clamp(Vector2.ZERO, size - _says.size)
+
+
+func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable) -> RaidSticker:
+	var s := RaidSticker.new(word, UiTheme.HEADING, fill, tilt)
+	s.focus_mode = Control.FOCUS_NONE
+	s.pressed.connect(pressed)
+	add_child(s)
+	s.reset_size()
+	_signs[id] = s
+	return s
+
+
+## It waits for the answer where the last runner stays.
+func asking() -> bool:
+	return _cover.visible
+
+
+## The sticker `id` that can be pressed now (null: it is not there).
+func sign_of(id: StringName) -> RaidSticker:
+	return _signs.get(id)

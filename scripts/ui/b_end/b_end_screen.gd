@@ -993,6 +993,7 @@ func _build_hud() -> void:
 	hud.daemon_button.visible = false
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())
 	add_child(hud)
+	hud.make_way(PanelLayer.LOOK.tabs_at, null)
 	crumb = Label.new()
 	crumb.name = "Crumb"
 	crumb.text = tr("%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER") % [c.corp.to_upper(), c.seed]

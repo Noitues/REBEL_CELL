@@ -287,3 +287,31 @@ func test_a_view_without_a_model_yet_waits_quietly() -> void:
 	await get_tree().process_frame
 	assert_null(view.model)
 	assert_false(view._told())
+
+
+## The next site at a place that is ours: the place stays ours, and can be chosen.
+func test_a_place_of_ours_with_a_deeper_site_stays_ours_and_can_be_taken() -> void:
+	var view := _open()
+	var id: int = view.model.ours.filter(func(n: int) -> bool: return n != CityViewModel.HOME)[0]
+	view.model.free[id] = (view.model.free[view.model.places()[0]] as Dictionary).duplicate(true)
+	view.marks.queue_redraw()
+	await get_tree().process_frame
+	assert_has(view.marks.model.ours, id)
+	assert_eq(view.marks.free_at(view.marks.px(id), 20.0), id)
+	assert_true(view.pick_site(id))
+
+
+func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
+	var m := CityMoves.new()
+	m.go("call", 1.0, 0.2)
+	m.then("call", 0.0, 0.4)
+	m.step(0.2)
+	assert_eq(m.at("call"), 1.0)
+	m.step(0.4)
+	assert_eq(m.at("call"), 0.0)
+	assert_false(m.running())
+	m.go("call", 1.0, 0.2)
+	m.then("call", 0.0, 0.4)
+	m.finish()
+	assert_eq(m.at("call"), 0.0)
+	assert_false(m.running())

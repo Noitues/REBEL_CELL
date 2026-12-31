@@ -75,7 +75,8 @@ func build() -> void:
 		_hero = _frame(_look.world_taken_at)
 		_dress()
 	else:
-		_hang_name()
+		if edge != RunEndStage.NET:  # they won nothing: no name of theirs comes on
+			_hang_name()
 		_hero = _frame(_look.world_down_at)
 	if room != null:
 		_lit = room.light()
@@ -232,7 +233,7 @@ func _show() -> void:
 		var out := _way.at(_k(&"out") * _way.seconds()) as WorldPose
 		world.show_from(out.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 		return
-	var near := 1.0 if edge == RunEndStage.DOWN else smoothstep(0.0, 1.0, _k(&"push"))
+	var near := 1.0 if edge in RunEndStage.FROM_FIGHT else smoothstep(0.0, 1.0, _k(&"push"))
 	world.show_from(_from.mix(_hero, near).mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 
 

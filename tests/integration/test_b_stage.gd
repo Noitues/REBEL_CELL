@@ -16,6 +16,7 @@ func before_each() -> void:
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child_autofree(_game)
+	_game.ending.on = false  # the street, its rooms and the lost fight alone; how a run ends over them: `test_b_run_end.gd`
 	_game.gs = BCampaignSession.new_campaign(2, null, null, Callable(), true)
 	_driver = BJumpDriver.new()
 	_driver.gs = _game.gs
@@ -61,7 +62,7 @@ func test_a_whole_run_is_played_on_one_street() -> void:
 			break
 		seen[c.screen] = true
 		assert_same(stage.view, street, "the same street all the way")
-		assert_null(WorldPanels.place(), "no second row of tabs over the bar")
+		assert_true(WorldPanels.place().node in [_game, stage.passage], "PAUSE, HQ and CREW know where they are")
 		assert_true(stage.visible)
 		if c.screen == BCampaignState.SCREEN_NETRUN:
 			assert_null(_game.view, "the page is gone in the street")
@@ -120,10 +121,10 @@ func test_esc_opens_the_menu_from_the_street_and_from_a_fight_without_a_bar() ->
 	for screen: String in [BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT]:
 		await _play_to(screen)
 		_esc()
-		assert_not_null(_game.overlay, screen)
-		assert_true(_game.overlay != null and _game.overlay.name == "MenuOverlay")
+		assert_eq(WorldPanels.layer().current, &"pause", screen)
+		assert_null(_game.overlay, "and nothing else")
 		_esc()
-		assert_null(_game.overlay, "and closes it: " + screen)
+		assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not WorldPanels.layer().standing(), 5.0), "and closes it: " + screen)
 		assert_eq(_game.view is FwFightScreen, screen == BCampaignState.SCREEN_FIGHT, "the page is there as before")
 
 
@@ -134,6 +135,86 @@ func test_esc_lets_go_of_a_card_before_it_opens_the_menu() -> void:
 	assert_eq(fight.controller.picked, 0)
 	_esc()
 	assert_eq(fight.controller.picked, FwFightController.NO_SLOT, "the card is let go")
-	assert_null(_game.overlay, "and nothing else happens")
+	assert_false(WorldPanels.layer().standing(), "and nothing else happens")
 	_esc()
-	assert_not_null(_game.overlay, "with an empty hand it is the menu")
+	assert_eq(WorldPanels.layer().current, &"pause", "with an empty hand it is the menu")
+
+
+## Loses the fight on show by the game's own rules (the dev move).
+func _lose_the_fight() -> void:
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	for i in MOVES:
+		if _game.gs.c.screen != BCampaignState.SCREEN_FIGHT:
+			return
+		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+
+
+func test_a_lost_fight_is_all_theirs_behind_a_shut_door() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var ring: FwWheelView = (_game.view as FwFightScreen).view.wheel
+	var kept := FwKit.layer(ring.still_name, "wedge_ink")
+	_lose_the_fight()
+	var stage := _game.stage
+	assert_same(FwKit.layer("live", "wedge_ink"), kept, "the picture of theirs takes nothing away from the ring on show")
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD)
+	assert_eq(_game.gs.c.offer.kind, StreetOfferState.K_LOST)
+	assert_not_null(stage.losing)
+	assert_null(stage.opening, "nothing opens")
+	assert_eq(float(stage.lock.state["open"]), 0.0)
+	assert_eq(float(stage.lock.state["drain"]), 1.0)
+	assert_true(_game.view is BRewardScreen, "the page of the loss lies over it")
+	_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	assert_null(stage.losing, "gone with the street")
+
+
+func test_the_end_of_a_run_gets_the_lost_fight_and_its_hub() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var stage := _game.stage
+	var ends: Array[RunEndStage] = []
+	stage.end_of_run = func(gs: BCampaignSession) -> RunEndStage:
+		var end := RunEndStage.new()
+		_game.add_child(end)
+		end.setup(RunEndStage.DOWN, null, stage.run.who.merged({"id": gs.c.street.op}), {"from": 0, "to": 0, "max": 100, "marks": []})
+		ends.append(end)
+		return end
+	_lose_the_fight()
+	assert_eq(ends.size(), 1)
+	assert_true(_game.view is FwFightScreen, "no page comes over it")
+	var losing := stage.losing
+	ends[0].photo_due.emit()
+	assert_same(ends[0].fight_page, losing)
+	var ring := stage.lock.ring_px()
+	assert_true(ends[0].hub.has_point(ring["center"]), "the photo comes out of the ring's hub")
+	assert_lt(ends[0].hub.size.x, float(ring["radius"]))
+	assert_not_null(stage.lock, "room and door stay until the fight has fallen")
+	ends[0].fell.emit()
+	assert_null(stage.lock)
+	assert_null(stage.losing)
+
+
+func test_a_ring_that_is_all_theirs() -> void:
+	await _play_to(BCampaignState.SCREEN_FIGHT)
+	var wheel: Dictionary = (_game.view as FwFightScreen).view.wheel.state
+	var before := var_to_str(wheel)
+	var theirs := LockLosing.all_theirs(wheel)
+	assert_eq(theirs["corp_owned"], 12)
+	assert_true((theirs["wedges"] as Array).all(func(w: Dictionary) -> bool: return w["side"] == "corp"))
+	assert_eq(var_to_str(wheel), before, "the fight's own board is not touched")
+
+
+func test_the_run_at_their_hq_goes_up_the_core() -> void:
+	var gs := BJumpDriver.reach(BJumpDriver.HQ_READY)
+	_driver.gs = gs
+	while gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		gs.move(_driver.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	_game.gs = gs
+	_game.refresh()
+	var stage := _game.stage
+	assert_true(stage.run.at_their_hq)
+	assert_eq(stage.run.place.x, CityViewModel.THEIRS)
+	assert_not_null(stage.view)
+	assert_null(_game.view, "no page of the old street")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return stage.view.rig.is_prepared(), 20.0), "the street stands")
+	assert_true(stage.view is HelixRouteView)
+	assert_eq(stage.view.data.rooms().size(), gs.c.street.nodes().size(), "a window for every room of the longer run")
+	assert_true(stage.view.overlay.visible, "the frames came with the street")

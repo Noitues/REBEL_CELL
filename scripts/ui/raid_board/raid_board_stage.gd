@@ -59,6 +59,7 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _barred: RaidBoardShutWays  # and those nobody gets through
 var _ways: RaidBoardLitWays  # the streets that may take what is in hand
 var _ways_share := 0.0
 var _ways_least := 0.0
@@ -68,6 +69,8 @@ var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
+## How else than usual the camera stands down in the street (degrees): turned by x, lower by y.
+var stand := Vector2.ZERO
 var _air := ColorRect.new()
 
 
@@ -122,6 +125,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(effects)
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
+	props.boxes.drops.connect(_shadow)
 	stickers = RaidBoardFlatStickers.new(look)
 	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
@@ -192,6 +196,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	unhush()
 	if _ways != null:
 		_ways.clear()
+	shut_ways([])
 	_ways_share = 0.0
 	set_light({})
 
@@ -256,6 +261,17 @@ func light_ways(corners: Array[int], streets: Array[int], share: float, least: f
 		_ways.lay(model, look, corners, streets, reach)
 
 
+## The streets `streets` lose their light: nobody gets through.
+func shut_ways(streets: Array[int]) -> void:
+	if _barred == null:
+		if streets.is_empty():
+			return
+		_barred = RaidBoardShutWays.new(_mats["plan"])
+		add_material(&"barred", _barred.material_override)
+		add_to_city(_barred)
+	_barred.lay(model, look, streets)
+
+
 ## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
 ## A view that rests (frozen, or the city is drawn elsewhere) is left at rest.
 func _draw_at_once() -> void:
@@ -284,14 +300,15 @@ func freeze(on: bool) -> void:
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
-func stand_in(spots: Array) -> void:
+## Foam stands deep round those of them that are in `tall`.
+func stand_in(spots: Array, tall: Array = []) -> void:
 	var out := PackedVector4Array()
 	for p: Vector2 in spots.slice(0, SPOTS):
-		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
-	effects.stand_in(out, not spots.is_empty())
+	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
 
@@ -354,9 +371,11 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	_sunk = Vector3(share, small, stuff)
 	low = share
 	bulk = lerpf(1.0, look.low_bulk, small)
-	camera.yaw_deg = look.yaw_deg + look.low_turn * share
-	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
+	camera.yaw_deg = look.yaw_deg + (look.low_turn + stand.x) * share
+	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch - stand.y, share)
 	_all(&"low", share)
+	if _barred != null:
+		_barred.visible = share * stuff < PLAN_GONE
 	(_meshes["plan"] as Node3D).visible = share * stuff < PLAN_GONE  # down there no blueprint crosses the picture
 	(_air.material as ShaderMaterial).set_shader_parameter(&"shade", look.edge_shade)
 	_air.visible = share > 0.01
@@ -400,12 +419,12 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 
 ## The city's rectangle that puts the middle of `pts` (city metres) on `to` of the picture (0 to 1 across and down it) with `wide` metres of city
 ## across the picture, or more when they would not all be in the room otherwise, for the camera down in the street. Nobody of `also` stands on
-## screen rectangle `taken` then, where that costs none of `pts`.
-func area_round(pts: PackedVector2Array, wide: float, to: Vector2, also: PackedVector2Array = [], taken: Rect2 = Rect2()) -> Rect2:
+## screen rectangle `taken` then, where that costs none of `pts`. `from`: how it stands there, as `stand`.
+func area_round(pts: PackedVector2Array, wide: float, to: Vector2, also: PackedVector2Array = [], taken: Rect2 = Rect2(), from: Vector2 = Vector2.ZERO) -> Rect2:
 	var was := camera
 	camera = was.copy()
-	camera.yaw_deg = look.yaw_deg + look.low_turn
-	camera.pitch_deg = look.low_pitch
+	camera.yaw_deg = look.yaw_deg + look.low_turn + from.x
+	camera.pitch_deg = look.low_pitch - from.y
 	camera.ortho = wide * look.metre
 	var free := _room(camera.viewport)
 	var on := PackedVector2Array()
@@ -422,7 +441,7 @@ func area_round(pts: PackedVector2Array, wide: float, to: Vector2, also: PackedV
 		var off := _clear_of(taken, also, pts, free, free.get_center() - pixel(there))
 		if off == Vector2.INF:  # not with this much city: a little further away
 			camera = was
-			return area_round(pts, wide * FURTHER, to, also, taken)
+			return area_round(pts, wide * FURTHER, to, also, taken, from)
 		there = city_point(pixel(there) - off)
 	var unit := Rect2(there - Vector2(0.5, 0.5 * free.size.y / free.size.x), Vector2(1.0, free.size.y / free.size.x))
 	on.clear()
@@ -487,6 +506,9 @@ func arrive(share: float) -> void:
 	camera.target = from.target.lerp(_home, s)
 	var plan := smoothstep(1.0 - PLAN_RISES, 1.0, share)  # the blueprint gives way to the city as it does down in the street
 	(_meshes["plan"] as Node3D).visible = plan > 0.0
+	if _barred != null:
+		_barred.visible = plan > 0.0
+		(_barred.material_override as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
 	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	_aim()
@@ -542,6 +564,14 @@ func unhush() -> void:
 		_hush_goal.w = _hush.w
 	_hush_kept = false
 	_hush_left = 0.0
+
+
+## What still falls throws its shadow on the city, the foam and the machines.
+func _shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
+	_all(&"drop_box", boxes)
+	_all(&"drop_way", ways)
+	effects.shadow(boxes, ways)
+	figures.shadow(boxes, ways)
 
 
 func _process(delta: float) -> void:
