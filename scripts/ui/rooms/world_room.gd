@@ -65,6 +65,11 @@ static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool
 	return out
 
 
+## A room in THE GENOME CORE: tanks with strands along its side walls, their light (`colour`) from below. The rest of it stays what its kind is.
+func set_tanks(colour: Color) -> void:
+	_mat.set_shader_parameter(&"tanks", Vector4(colour.r, colour.g, colour.b, 1.0))
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
@@ -109,9 +114,9 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	add_child(reveal)
 
 
-## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them.
+## The hall without the things that stand in it (`bare`: the fight's lock brings its own), or with them; while a lock hangs in it it stays bare.
 func set_bare(bare: bool) -> void:
-	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare)
+	hall.mesh = StreetRoomKit.build_mesh(_room, kind, _elite, RoomMaterial.color_of(kind, _elite), _kit_look(), true, bare or has_lock)
 
 
 func _kit_look() -> Dictionary:
@@ -295,8 +300,14 @@ func set_walked(k: float) -> void:
 	_mat.set_shader_parameter(&"lamp_tint", _light().lerp(RoomMaterial.rgb(StreetRouteConfigData.shipped().rooms["walked_light"]), k))
 
 
+## A lock hangs on the door (`RoomLock`): the lock moves it.
+var has_lock := false
+
+
 ## A fight room's door stands open by `k` (0 to 1).
 func set_door(k: float) -> void:
+	if has_lock:
+		return
 	if kind == RoomMaterial.FIGHT_KIND:
 		_mat.set_shader_parameter(&"door_open", clampf(k, 0.0, 1.0) * float(StreetRouteConfigData.shipped().rooms["door_gap"]))
 

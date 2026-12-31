@@ -128,6 +128,6 @@ void fragment() {
 	}
 	float blaze = flash * hot * step(0.87, COLOR.a); // as fire takes it, it is a dark shape before that light, with its ink and its symbol
 	col *= 1.0 - 0.78 * blaze;
-	ALBEDO = mix(col, col * 2.1 + 0.05, (1.0 - blaze) * flash * step(0.87, COLOR.a)); // a hard light on it, its shape stays
+	ALBEDO = mix(col, col * 2.1 + 0.05, (1.0 - blaze) * flash * step(0.87, COLOR.a)) * rb_dropped(at.xz); // a hard light on it, its shape stays
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

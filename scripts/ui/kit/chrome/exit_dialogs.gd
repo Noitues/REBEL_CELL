@@ -43,37 +43,21 @@ static func abandon_campaign(p: Dictionary, corporation: String) -> AbandonDialo
 	return d
 
 
-## Quit (not destructive): the game saves where it is and the title's BREACH (Continue)
-## picks it up; `in_run` names the run in the body.
+## Quit (not destructive): the game saves where it is and the title's BREACH (Continue) picks it up; `in_run` names the run in the body.
 static func quit(in_run: bool) -> ConfirmDialog:
-	var body := tr_word("Your run is saved where it is: BREACH on the title picks it up.") if in_run \
-		else tr_word("Your campaign is saved: BREACH on the title picks it up.")
-	# B5 (review section c): the safe answer is the yellow KEEP GOING sticker; quitting is a cyan terminal button.
-	var d := ConfirmDialog.new(tr_word("Quit REBEL_CELL?"), TextDb.mark("QUIT"), TextDb.mark("KEEP GOING"), TextDb.mark("QUIT"), body, false,
-		"", "")
+	var d := NoteConfirm.new("Quit REBEL_CELL?", "SAVE & QUIT", "KEEP GOING",
+		"Your %s is saved: BREACH on the title picks it up." % ("run" if in_run else "campaign"), false)
 	d.name = "QuitConfirm"
-	d.use_terminal_yes(TextDb.mark("SAVE & QUIT"), ConfirmDialog.YES_HINT)
-	# The key hint rides as the sticker's key, so it stays at big text (where the line drops).
-	_hint(d.no_button, ConfirmDialog.NO_HINT)
 	return d
 
 
 ## The save failed on the way out: nobody leaves without knowing it (docs/storyboards/transitions/P2_pause_title.md). STAY goes back to the
 ## menu, whose row tries again.
 static func not_saved() -> ConfirmDialog:
-	var d := ConfirmDialog.new("NOT SAVED. TRY AGAIN", TextDb.mark("QUIT"), TextDb.mark("STAY"), TextDb.mark("QUIT"),
-		"The disk refused the save. What you did since the last one is lost if you leave now.", true, "", "")
+	var d := NoteConfirm.new("NOT SAVED. TRY AGAIN", "QUIT ANYWAY", "STAY",
+		"The disk refused the save. What you did since the last one is lost if you leave now.", true)
 	d.name = "NotSaved"
-	d.use_destructive_yes("QUIT ANYWAY")
 	return d
-
-
-## Gives a quit sticker its key hint (SendItSticker's line keeps the key at every text size).
-static func _hint(b: Button, key: String) -> void:
-	var st := b as SendItSticker
-	if st != null:
-		st.key_hint = key
-		st._fit_size()
 
 
 ## `key` through the TranslationServer once (static code has no Node.tr; export_text reads

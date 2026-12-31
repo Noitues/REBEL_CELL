@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	layer.close_now()
+	Settings.by_mouse = false
 	assert_false(get_tree().paused, "nothing leaves the tree standing")
 	BCampaignSession.dev_allowed = false
 	if FileAccess.file_exists(SAVE):
@@ -319,3 +320,35 @@ func test_crew_opens_at_a_person_with_their_level_waiting() -> void:
 	pick.intent.emit(pick.move_text())
 	assert_signal_emitted_with_parameters(WorldPanels.layer(), "picked", [&"talent", o.id, "talent:%d@0" % o.id])
 	assert_true(o.offers.is_empty())
+
+
+## A level of the cell's pool: LEVEL UP on a person's page opens the pick, the pick takes the level; with none left the sticker is grey and says why.
+func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
+	var g := await _to(BCampaignState.SCREEN_MAP)
+	var o: BOperativeState = g.c.crew[0]
+	var was := o.lv
+	g.c.levels = 1
+	WorldPanels.layer().open(&"crew", o.id)
+	WorldPanels.layer().finish()
+	var page := WorldPanels.layer().page() as PanelRosterPage
+	var up := page.book.find_child("LevelSticker", true, false) as VerbSticker
+	assert_false(up.disabled)
+	up.pressed.emit()
+	var pick := page.book.get_node_or_null("TalentPickPanel") as TalentPickPanel
+	assert_not_null(pick, "the pick lies over the page")
+	assert_eq(pick.entries(), g.levels.offer(o.id), "what the rules offer")
+	pick.select(0)
+	pick.wheel.place_in_order()
+	assert_ne(pick.move_text(), "", "placed")
+	pick.intent.emit(pick.move_text())
+	assert_eq([o.lv, g.c.levels], [was + 1, 0], "the level is given")
+	await wait_process_frames(2)
+	up = page.book.find_child("LevelSticker", true, false) as VerbSticker
+	assert_true(up.disabled, "none left")
+	assert_eq(BHqWhy.text(g.levels.why(o.id)), "No level to give: a won run brings one.")
+	WorldPanels.layer().close_now()
+	g.c.levels = 1
+	var by_bot: Array = (MovesB.list(game)["moves"] as Array).filter(func(m: Dictionary) -> bool: return String(m["id"]).begins_with("talent:%d@" % o.id))
+	assert_eq(by_bot.size(), g.levels.offer(o.id).size(), "the test bot can give it too")
+	assert_eq(str((by_bot[0]["run"] as Callable).call({})), "")
+	assert_eq([o.lv, g.c.levels], [was + 2, 0])

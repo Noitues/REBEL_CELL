@@ -1,6 +1,6 @@
 class_name RaidBoardArrows
 extends Node3D
-## Lit arrows on the road: the way back of those that FALSE ORDERS have turned round. View only.
+## Lit arrows on the road: the way back of those that FALSE ORDERS have turned round, thrown by our sign and in its colour. View only.
 
 const ARROW := preload("res://shaders/raid_board/raid_arrow.gdshader")
 const ARROWS_OVER := 60.0
@@ -71,7 +71,7 @@ func lay(turned: Array) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = ARROW
 	mat.render_priority = RaidBoardProps.ORDER - 1
-	mat.set_shader_parameter(&"tone", look.enemy)
+	mat.set_shader_parameter(&"tone", look.orders)
 	mat.set_shader_parameter(&"over", _arrow_over())
 	mat.set_shader_parameter(&"written", minf(written, ALL))
 	_arrows.material_override = mat

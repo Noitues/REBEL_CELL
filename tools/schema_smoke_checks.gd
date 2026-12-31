@@ -22,6 +22,7 @@ func run() -> int:
 		+ _world() \
 		+ _raid_b_ground() \
 		+ _raid_b() \
+		+ _raid_b_after() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _first_night_look() \
@@ -2434,6 +2435,22 @@ func _raid_b_ground() -> int:
 	bad.nearest = 0
 	print("Ground of the raid, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidBAfterData (what stays after a raid, what is bought for one): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_after() -> int:
+	var fails := 0
+	var d: RaidBAfterData = load(RaidBAfterData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBAfterData = d.duplicate()
+	bad.plays = 0
+	bad.trap = Vector3i(0, 10, 2)
+	bad.on_corner = PackedStringArray(["TOWER"])
+	print("After the raid, bad values (expect 3): ", bad.validate().size())
+	if bad.validate().size() != 3:
 		fails += 1
 	return fails
 

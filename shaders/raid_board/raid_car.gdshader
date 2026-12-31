@@ -68,6 +68,6 @@ void fragment() {
 	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, mix(lit, 0.75 * (1.0 - 0.7 * rb_dark(at.xz)), extra));
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, hazards);
 	if (stops > 0.0) col = mix(vec3(1.0, 0.04, 0.03), vec3(1.0, 0.35, 0.25), 0.35 * stops) * 3.2 * stops;
-	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);
+	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz) * rb_dropped(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }
