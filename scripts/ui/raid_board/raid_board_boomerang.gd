@@ -1,13 +1,18 @@
 class_name RaidBoardBoomerang
 extends RaidBoardPart
-## Package 5 of the raid board, BOOMERANG: on a step they run back into a trap of ours. It strikes as the first of them steps on it; then its
-## sticker flies out, round them and back to its corner, and the yellow line it draws behind it is the combo's loop: the trap is ready again.
+## Package 5 of the raid board, BOOMERANG: on a step they run back into a trap of ours. It bursts before the first of them: they skid into the foam, lean
+## back against it and are held as they lean. A loop with the trap's light under it is drawn round trap, street and all of
+## them in one go. Trap sticker and beads are away meanwhile; the trap is ready again as the camera leaves.
 ## Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const KEY := "boomerang"
-const CURVE_POINTS := 72
-## The line leaves the sticker and comes back to it within this share of its way.
-const JOINS := 0.16
+## How its loop is drawn by hand (PencilShapes.hand_circle).
+const SEED := 5
+## The light under it: how wide (px at 1080p) and how strong each of its bands is; its head is so much brighter.
+const GLOW: Array[Vector2] = [Vector2(56.0, 0.1), Vector2(30.0, 0.18)]
+const HEAD := 20.0
+## It keeps so far (px) from the edge of the picture.
+const EDGE := 12.0
 const FOAM_FLUNG := 18
 
 var _t := INF  # seconds since that step began; INF: none is on
@@ -17,6 +22,8 @@ var _us: Array = []
 var _contact := 0.0  # when the first of them steps on it
 var _flung := false
 var _wiped := 0.0  # how much of the line is gone again
+var _way := PackedVector2Array()  # the street (city) they run back by, from the trap
+var _slides: Dictionary = {}  # unit id -> seconds after the step at which it is in the foam and skids
 
 
 func _n(key: StringName) -> float:
@@ -35,6 +42,9 @@ func _rest() -> void:
 	_us = []
 	_flung = false
 	_wiped = 0.0
+	_way = PackedVector2Array()
+	_slides.clear()
+	view.stage.figures.glow_at = Vector4.ZERO
 
 
 ## The combo of frame `now`, empty when it has none.
@@ -57,10 +67,16 @@ func places(spots: Dictionary, now: Dictionary) -> void:
 	if us.is_empty():
 		return
 	IdSort.sort_ids(us)
-	var way := view.marks.way_in(RaidBoardRams.unit_of(now, us[0]))  # `came` and `next` change places once they run back
-	way.reverse()
+	var way := _street_of(now, us[0])
 	if way.size() > 1:
 		RaidBoardVoice.rows(view, us, PencilShapes.trim(way, _n(&"BACK_NOSE"), PencilShapes.length_of(way)), now, spots)
+
+
+## The street (city) unit `id` runs back by, from the trap to where it comes from.
+func _street_of(now: Dictionary, id: int) -> PackedVector2Array:
+	var way := view.marks.way_in(RaidBoardRams.unit_of(now, id))  # `came` and `next` change places once they run back
+	way.reverse()
+	return way
 
 
 func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
@@ -80,6 +96,9 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			var id := int(u["id"])
 			if _us.has(id):
 				var at: Vector2 = view.marks.spots().get(id, view.model.corners[_corner])
+				_slides[id] = _contact + _slides.size() * _n(&"SKID_APART")
+				if _way.is_empty():
+					_way = _street_of(now, id)
 				view.marks.hits.meet(id, maxf(view.marks.walk_left(), -view.marks.since(u)) if _kind in ["FOAM", "FIRE"] else view.marks.walk_left(), at)
 		return
 
@@ -100,13 +119,12 @@ func facts() -> Dictionary:
 
 
 func takes(what: StringName) -> bool:
-	return what == LOOP and _t < INF
+	return what in [LOOP, BEADS] and _t < INF
 
 
 func advance(delta: float) -> void:
 	if _t == INF:
 		return
-	var was := _t
 	_t += delta
 	var stickers := view.stage.stickers
 	if _t >= _contact and not _flung:
@@ -115,13 +133,15 @@ func advance(delta: float) -> void:
 		if _kind == "FOAM":
 			var at := view.model.corners[_corner]
 			view.stage.props.debris.throw(Vector3(at.x, 0.0, at.y) * view.look.metre, FOAM_FLUNG, "FOAM")
-	if was < _lands() and _t >= _lands():
-		stickers.own.erase(_corner)
-		stickers.glint(_corner)
+		view.stage.props.debris.flash(view.stage.props.world(view.model.corners[_corner]), _n(&"BURST_BIG"), view.look.trap_color(_kind))
+	_shine()
 	if _t > _lands() + 1.0 and not view.marks.named():
 		_wiped += delta / _n(&"FLY_WIPES")
 		if _wiped >= 1.0:
+			var there := _corner
 			_rest()
+			stickers.glint(there)
+			return
 	view.marks.lay()
 
 
@@ -134,55 +154,105 @@ func finishes() -> void:
 		view.marks.lay()
 
 
-## The line the sticker flies (px): from its corner once round those it caught, and back.
-func curve() -> PackedVector2Array:
-	var from := view.stage.pixel(view.model.corners[_corner])
-	var high := view.stage.px(view.look.body_high * view.stage.bulk)
-	var pts := PackedVector2Array()
-	for id: int in _us:
-		if view.marks.spots().has(id):
-			pts.append(view.stage.pixel(view.marks.spots()[id]) - Vector2(0.0, high * 0.4))
-	var box := PencilShapes.bounds(pts) if not pts.is_empty() else Rect2(from, Vector2.ZERO)
-	var mid := box.get_center()
-	var wide := (box.size * 0.5 + Vector2(high, high * 0.8)).max(Vector2(high, high * 0.8) * _n(&"FLY_WIDE"))
-	var edge := view.stage.px(view.look.flat_sticker)
-	var room := Rect2(Vector2.ZERO, view.stage.size).grow_individual(-edge, -edge - RaidBoardMarks.TOP_BAR * view.stage.size.y / 1080.0, -edge, -edge)  # it stays in the picture
-	wide = wide.min(room.size * 0.5)
-	mid = mid.clamp(room.position + wide, room.end - wide)
-	var d := (from - mid) / wide
-	var far := maxf(d.length(), 0.05)
-	var out := PackedVector2Array()
-	for i in CURVE_POINTS:
-		var u := float(i) / (CURVE_POINTS - 1)
-		var r := lerpf(far, maxf(1.0, minf(far, 1.15)), smoothstep(0.0, JOINS, minf(u, 1.0 - u)))
-		out.append(mid + wide * Vector2.from_angle(d.angle() + TAU * u) * r)
+## The trap's light falls on them, hard as it bursts, then as long as they are looked at.
+func _shine() -> void:
+	var since := _t - _contact
+	if since < 0.0:
+		return
+	var at := view.stage.props.world(view.model.corners[_corner], _n(&"BURST_HIGH"))
+	var strong := lerpf(_n(&"BURST_LIGHT"), _n(&"BURST_STAYS"), smoothstep(0.0, _n(&"BURST_FALLS"), since)) * (1.0 - _wiped)
+	view.stage.figures.glow_at = Vector4(at.x, at.y, at.z, _n(&"BURST_REACH") * view.look.metre)
+	view.stage.figures.glow_color = view.look.trap_color(_kind).srgb_to_linear() * strong
+
+
+## They run until the foam has their feet, then the rest of them goes on: they skid towards the trap, half turned, lean back against it, and stay so.
+func stands(units: Dictionary, _delta: float) -> void:
+	if _t == INF or _way.size() < 2:
+		return
+	var i := 0
+	for id: int in _slides:
+		i += 1
+		if not units.has(id):
+			continue
+		var q: Dictionary = units[id]
+		var since := _t - float(_slides[id])
+		if since < 0.0:
+			q["runs"] = 1.0
+			continue
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var share := 1.0 - pow(1.0 - clampf(since / _n(&"SKID_TAKES"), 0.0, 1.0), 2.5)
+		var spot: Vector2 = view.marks.spots().get(id, q["at"])
+		var on := (_way[0] - spot).normalized()
+		var by := on * _n(&"SKID_FAR") * (share - 1.0)  # it comes to rest on its place
+		q["at"] = (q["at"] as Vector2).lerp(spot, share) if (q["at"] as Vector2).distance_to(spot) > _n(&"SKID_FAR") else spot + by
+		q["look"] = on.rotated(side * _n(&"SKID_TURN") * share)
+		q["aims"] = true
+		q["packed"] = true
+		view.marks.crept_to(id, (q["at"] as Vector2) - spot)
+		var sways := 0.0 if Settings.reduce_effects else sin(TAU * since / _n(&"SKID_SWAYS") + id * 2.1)
+		var lean := smoothstep(0.0, 0.14, since) * lerpf(1.0, _n(&"SKID_KEEPS"), smoothstep(0.35, 1.0, since / _n(&"SKID_TAKES")))
+		q["pose"] = {"whole": Vector3(-_n(&"SKID_LEAN") * lean + 0.05 * sways, 0.0, side * 0.14 * lean), "turn": Vector3(-0.2 * lean + 0.06 * sways, side * -0.35 * lean, 0.0),
+			"hip": Vector3(0.0, -0.12 * lean, -0.1 * lean), "lead": Vector3(0.1, 0.05, 0.3) * lean, "rear": Vector3(0.12, 0.0, 0.05) * lean,
+			"gun": Vector3(-0.9 * lean + 0.1 * sways, 0.5 * lean, 0.0), "shield": lean * (0.8 + 0.2 * sways), "head": Vector3(-0.1, side * 0.3, 0.0) * lean}
+
+
+## What the name stands over: the line.
+func loop_round(_combo: Dictionary) -> PackedVector2Array:
+	var out := curve() if _t < INF else PackedVector2Array()
+	for i in out.size():
+		out[i] = view.stage.city_point(out[i])
 	return out
 
 
+## The loop (px), drawn by hand: long as the street from the trap to behind the last of them, leaning with it, its ends crossing. It does not leave the picture.
+func curve() -> PackedVector2Array:
+	if _way.size() < 2:
+		return PackedVector2Array()
+	var far := 0.0
+	var body := view.stage.px(view.look.body_high * view.stage.bulk)
+	var pts := PackedVector2Array()
+	for id: int in _slides:
+		if view.marks.spots().has(id):
+			far = maxf(far, (view.marks.spots()[id] as Vector2).distance_to(_way[0]))
+			for q in RaidBoardMarks.LOOP_CLEARS:
+				pts.append(view.stage.pixel(view.marks.spots()[id]) + q * body)
+	var ends := [view.stage.pixel(_way[0]), view.stage.pixel(RaidBoardMarks.along(_way, minf(far + _n(&"ARC_BEHIND"), _n(&"ARC_LONG"))))]
+	var lean := ((ends[1] as Vector2) - (ends[0] as Vector2)).angle() + _n(&"ARC_LEANS")
+	pts.append_array(PackedVector2Array(ends))
+	for i in pts.size():
+		pts[i] = pts[i].rotated(-lean)
+	var box := PencilShapes.bounds(pts)
+	var half := (box.size * 0.5 * _n(&"ARC_ROOM")).max(Vector2.ONE * view.stage.px(_n(&"ARC_WIDE")))
+	var mid := box.get_center().rotated(lean)
+	var room := Rect2(Vector2.ZERO, view.stage.size).grow_individual(-EDGE, -RaidBoardMarks.TOP_BAR * view.stage.size.y / 1080.0, -EDGE, -EDGE)
+	var line := PencilShapes.hand_circle(mid, half, SEED, -1.0, lean)
+	var all := PencilShapes.bounds(line)
+	var fits := minf(1.0, minf(room.size.x / all.size.x, room.size.y / all.size.y))
+	var to := (mid + (all.get_center() - mid) * fits).clamp(room.position + all.size * fits * 0.5, room.end - all.size * fits * 0.5)
+	for i in line.size():
+		line[i] = to + (line[i] - all.get_center()) * fits
+	return line
+
+
 func pencils(call: PencilSet) -> void:
-	if _t == INF or flown() <= 0.0:
+	if _t == INF or flown() <= 0.0 or _way.size() < 2:
 		return
 	var line := curve()
-	var clear := view.stage.px(view.look.flat_sticker) * 1.5  # it ends at the sticker, not on its sign
-	line = PencilShapes.trim(line, clear, PencilShapes.length_of(line) - clear)
 	call.stroke(KEY, [line] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN, flown(), _wiped, false, 3, true)
 	view.marks.edge(KEY, line)
 
 
 func draws(layer: StringName, on: Control) -> void:
-	if layer != &"over" or _t == INF or _t < _contact:
+	if layer != &"over" or _t == INF or flown() <= 0.0 or _way.size() < 2:
 		return
-	var r := view.stage.px(view.look.flat_sticker)
-	if _t >= _lands():  # ready again: it beats
-		var beat := 0.5 + 0.5 * sin((_t - _lands()) * RaidBoardMarks.PULSE * 2.0)
-		on.draw_set_transform(view.stage.pixel(view.model.corners[_corner]), 0.0, Vector2(1.0, sin(deg_to_rad(view.look.low_pitch))))
-		on.draw_arc(Vector2.ZERO, r * (1.5 + 0.2 * beat), 0.0, TAU, 40, Palette.STICKER_DIE_CUT, 3.0 * on.size.y / 1080.0, true)
-		on.draw_set_transform(Vector2.ZERO)
+	var line := PencilShapes.trim(curve(), 0.0, PencilShapes.length_of(curve()) * flown())
+	if line.size() < 2:
 		return
-	var u := smoothstep(0.0, 1.0, flown()) if flown() > 0.0 else 0.0
-	var up := clampf((_t - _contact) / _n(&"FLY_AFTER"), 0.0, 1.0)  # it comes off the road first
-	var line := curve()
-	var at := line[mini(roundi(flown() * (CURVE_POINTS - 1)), CURVE_POINTS - 1)]
-	on.draw_set_transform(at - Vector2(0.0, r * 0.6 * up * (1.0 - flown())), TAU * _n(&"FLY_TURNS") * u, Vector2.ONE)
-	RaidBoardGlyphs.trap_sticker(on, _kind, Vector2.ZERO, r * lerpf(1.0, _n(&"FLY_BIG"), sin(PI * flown())), view.look.trap_color(_kind), up, 0.3 * up * (1.0 - flown()))
-	on.draw_set_transform(Vector2.ZERO)
+	var tone := view.look.trap_color(_kind)
+	var left := 1.0 - _wiped
+	var px := on.size.y / 1080.0
+	for band in GLOW:
+		on.draw_polyline(line, Color(tone, band.y * left), band.x * px, true)
+	if flown() < 1.0:  # its head runs
+		for k in 3:
+			on.draw_circle(line[-1], HEAD * px * (1.6 - 0.5 * k), Color(tone.lerp(Color.WHITE, 0.4 * k), 0.35 + 0.3 * k), true, -1.0, true)
