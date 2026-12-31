@@ -16,11 +16,11 @@ const CONFIG_PATH := "res://content/config/title_city_look.tres"
 @export var core: Vector3 = Vector3(-3141, 420, -950)
 ## Our house under the Core; over our roofs; before the Core. The eye in metres, and where on the screen (0 to 1) the Core is.
 @export var title_eye: Vector3 = Vector3(1050, 190, -109)
-@export var title_on: Vector2 = Vector2(0.66, 0.29)
+@export var title_on: Vector2 = Vector2(0.66, 0.35)
 @export var over_eye: Vector3 = Vector3(-100, 270, -420)
-@export var over_on: Vector2 = Vector2(0.66, 0.42)
-@export var core_eye: Vector3 = Vector3(-1000, 330, -500)
-@export var core_on: Vector2 = Vector2(0.73, 0.49)
+@export var over_on: Vector2 = Vector2(0.66, 0.46)
+@export var core_eye: Vector3 = Vector3(-500, 330, -385)
+@export var core_on: Vector2 = Vector2(0.73, 0.53)
 
 @export_group("Flights")
 ## Seconds: to the roofs, back from the Core, up to the slant, back from it.

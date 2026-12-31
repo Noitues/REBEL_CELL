@@ -48,6 +48,8 @@ uniform float band_deg = 45.0;
 uniform float peel_back : hint_range(0.0, 1.0) = 0.0;
 uniform float peel_px = 34.0;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
+uniform float scorched : hint_range(0.0, 1.0) = 0.0; // how much of it a fire has blackened
+uniform vec4 scorch_light : source_color = vec4(1.0); // what the fire makes of the rest
 // A-217 (user ruling): focus is the peel-back curl only; the lime focus halo (A-075 / A-077) is gone.
 
 float h21(vec2 p) {
@@ -205,6 +207,15 @@ void fragment() {
 		} else if (order < cut) {
 			rgb = mix(rgb, vec3(1.0), 0.9);
 		}
+	}
+
+	// ---- scorched: soot in torn tongues from below, brown at their edge, the rest in the light of the fire
+	if (scorched > 0.0) {
+		vec2 q = px / 13.0, i = floor(q), f = smoothstep(0.0, 1.0, fract(q));
+		float torn = mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0)), f.x), f.y);
+		float low = clamp((px.y - body_rect.y) / max(body_rect.w, 1.0), 0.0, 1.0), soot = low * 0.55 + torn * 0.6;
+		rgb *= scorch_light.rgb;
+		rgb = mix(rgb, soot > 1.12 - 0.5 * scorched ? rgb * 0.12 : (soot > 1.0 - 0.5 * scorched ? rgb * vec3(0.5, 0.34, 0.24) : rgb), 1.0);
 	}
 
 	// ---- disabled: greyscale vinyl

@@ -992,6 +992,12 @@ func _sweep_step(t: float) -> void:
 		gloss_k = GLOSS_REST
 
 
+## A fire has blackened `share` (0 to 1) of it and throws `light` on the rest; share 0: as ever.
+func scorch(share: float, light: Color) -> void:
+	_mat.set_shader_parameter(&"scorched", share)
+	_mat.set_shader_parameter(&"scorch_light", light)
+
+
 ## REST / HOVER / PRESSED / DISABLED (round 22 send_it_sticker: hover lifts 0.6 and grows to
 ## `sticker_hover`'s scale with a 0.12 curl and a full sweep; pressed squashes to 1.04 /
 ## `sticker_press`'s y, the shadow snaps in; disabled is greyscale vinyl at 80 %).
