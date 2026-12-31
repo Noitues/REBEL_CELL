@@ -1954,9 +1954,10 @@ bumped and old campaign files are refused with a clear message (no migration; `R
 S0a findings that change PORT_SPEC section 2 are in `docs/design/campaign_b/S0_INVENTORY.md` (the old wheel schemas, firmware
 and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); the name map is a draft in `NAME_MAP.md`.
 ### 2026-12-31 — Raid board: foam that reads as foam
-- Foam is round bubbles in clusters on greater heads, pale mint on top, with flat tongues at its edges. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close small bubbles are drawn onto the great heads by the shader and its shadows are round; far heads lend half of theirs to those at the burst (`LENT`), the number of lumps is the same. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
 - It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
 - Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
+- Flashes are measured with `tools/raid_board_lab/flash_limit.py FILM` (WCAG 2.3.1), the same for every sequence.
 - CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
 
 ### 2026-12-31 — Raid board: one fire for every fire

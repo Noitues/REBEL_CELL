@@ -53,13 +53,18 @@ const CLUSTER := 9
 const CLUSTER_BIG := Vector2(0.2, 0.42)
 const CLUSTER_OUT := 0.62
 const SMALL_ROWS := 19
+## Farther than this from where it bursts (metres) this share of a head's small ones is given to the heads at the burst, where the camera is closest.
+const LENT_FROM := 70.0
+const LENT := 0.5
+## Single bubbles lie out so far beyond its edge (shares of its width).
+const STRAYS := Vector2(0.95, 1.6)
 ## One head in so many is a great one; how big those are and the others (shares of the greatest bubble).
 const GREAT_HEADS := 0.42
 const GREAT := Vector2(1.0, 1.25)
 const LESSER := Vector2(0.42, 0.68)
-## A tongue thrown out at the edge: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
-const SPLASH := Vector3(1.9, 0.26, 1.1)
-const SPLASH_BIG := Vector2(0.65, 1.0)
+## A lobe at the edge, round and flat: its shape (long, high, wide) and size, how many of the places for one have one, and how much it goes with the burst.
+const SPLASH := Vector3(1.3, 0.2, 1.15)
+const SPLASH_BIG := Vector2(0.55, 0.85)
 const SPLASHES := 0.8
 const SPLASH_ALONG := 0.9
 ## Fire along a street stands in masses: so many of the hearths are one, a few of them great; how high the others and those are, and how far they stand out
@@ -455,6 +460,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 	var mat: ShaderMaterial = q["mat"]
 	var spots := PackedVector2Array()
 	var heads: Array[Vector4] = []  # of this point: aside (x, y), up, size
+	var nearest: Array[Vector4] = []  # those at the burst: where (x, y), up, size
 	for i in pts.size() * rows:
 		var kind := i % rows
 		var side := Vector2(luck(i) - 0.5, luck(i + 991) - 0.5) * 2.0 * look.foam_wide
@@ -469,7 +475,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 		else:  # and heads on heads of it, high in the middle of the street
 			side *= 0.85
 			var high := 1.0 - pow(side.length() / (look.foam_wide * 1.4), 2.0)
-			if kind >= SMALL_ROWS:  # splashes that run out to a point
+			if kind >= SMALL_ROWS:  # lobes that thin out
 				var next := pts[mini(i / rows + 1, pts.size() - 1)] - pts[maxi(i / rows - 1, 0)]
 				var out_way := next.normalized().orthogonal() * (1.0 if luck(i + 83) < 0.5 else -1.0)
 				out_way = out_way if out_way != Vector2.ZERO else Vector2.RIGHT
@@ -479,6 +485,9 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				turned = Basis(Vector3.UP, atan2(-out_way.y, out_way.x)).scaled_local(SPLASH)
 			elif kind < HEAD_ROWS + CLUSTER and kind >= HEAD_ROWS:  # bubbles on bubbles
 				var on := heads[kind % heads.size()]
+				if not nearest.is_empty() and pts[i / rows].distance_to(from) > LENT_FROM and luck(i + 71) < LENT:
+					on = nearest[int(luck(i + 73) * nearest.size()) % nearest.size()]
+					on -= Vector4(pts[i / rows].x, pts[i / rows].y, 0.0, 0.0)
 				var turn := TAU * luck(i + 83)
 				var rise := lerpf(0.15, 1.3, luck(i + 53))
 				r = on.w * lerpf(CLUSTER_BIG.x, CLUSTER_BIG.y, pow(luck(i + 37), 1.5))
@@ -486,7 +495,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				up = on.z + on.w * CLUSTER_OUT * sin(rise)
 			elif kind >= HEAD_ROWS:  # small ones out at its edges
 				r = lerpf(look.foam_bubble.x, most * 0.4, pow(luck(i + 37), 1.7))
-				side = Vector2.RIGHT.rotated(TAU * luck(i + 83)) * look.foam_wide * lerpf(0.95, 1.45, luck(i + 53))
+				side = Vector2.RIGHT.rotated(TAU * luck(i + 83)) * look.foam_wide * lerpf(STRAYS.x, STRAYS.y, luck(i + 53))
 			else:
 				var size := GREAT if luck(i + 47) < GREAT_HEADS else LESSER
 				r = most * lerpf(size.x, size.y, luck(i + 37))
@@ -494,6 +503,8 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 				if kind == FLAT_ROWS:
 					heads.clear()
 				heads.append(Vector4(side.x, side.y, up, r))
+				if pts[i / rows].distance_to(from) < LENT_FROM * 0.5:
+					nearest.append(heads.back() + Vector4(pts[i / rows].x, pts[i / rows].y, 0.0, 0.0))
 		var p := pts[i / rows] + side
 		spots.append(p)
 		(q["mm"] as MultiMesh).set_instance_transform(i, Transform3D(turned.scaled(Vector3.ONE * r * look.metre), Vector3(p.x, up, p.y) * look.metre))
