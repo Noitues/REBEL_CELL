@@ -2,6 +2,7 @@
 
 ## 31 Dec, the level rule is in the joined tree (bd7335123, claude/helper-answer)
 
+- **Take feb471115, not bd7335123:** the rule's two numbers lay in `b_cell_config.tres`, which the importer rewrites and which then lost them. They are in `content/config/b_levels_config.tres` now.
 - On fight's 6cd214a44: `65cd9409e` puts the level rule in (`BLevels`, one level per won netrun), `bd7335123` the city's answer (`CityAnswer`) with its test. The rule runs; **no page shows the levels yet**.
 - **City's slice 3:** city is joining it with slice 1 right now and already calls `CityAnswer`. I leave that merge to city and have told it which of my files are newer. When it is pushed I merge it and
   check the levels in the played game.
