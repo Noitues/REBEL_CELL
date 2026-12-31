@@ -1,14 +1,14 @@
 // The judge of the raid's port: plays raids with the browser's own rules and bots and writes, move by move, what the raid then is,
 // to hold the game's rules (scripts/core/raid_b) against. Nothing in the browser build is changed.
 // Usage: node tools/raid_b/raid_record.js <out folder> [--campaigns 1-4] [--alone 1-4] [--only <name>[,<name>]] [--slice 1]
-//   --slice: only what the port has by then (docs/handoff/raid_reintegration/PORT_PLAN.md 4): 1 nobody places anything. No upgrades, talents or leftovers, and dice play. Without it: all.
+//   --slice: only what the port has by then (docs/handoff/raid_reintegration/PORT_PLAN.md 4): 1 nobody places anything, 3 only roadblocks and gates. No upgrades, talents or leftovers, and dice play. Without it: all.
 //   --campaigns: every raid of these campaigns, their netruns counted as won: lasting works, locked posts, talents, the last raid.
 //   --alone: for each of these seeds the four kinds of raid by themselves, with upgrades and talents dealt by the seed; the seed settles who plays: one of the browser's two bots, or dice.
 // One file a raid, <name>.json:
 //   {name, bot, seed, opts: what newRaid is given (base: its streets as they were in the end), first: the raid before the first move, moves: [[move, ...arguments]],
 //    then: for each move {no: why it was refused, if it was, ev: what a step tells the board, was: the fields it changed, asks: [[question, ...arguments, answer]]}}
 // A field is what `told` below says; a unit is a field of its own (u0, u1 ...). null: the field is gone or nothing; what is false or nothing is left out, for the game has no third state. Names, reports and other words are left out,
-// but for the reasons in `asks`. Moves the bot only tried and took back are left out too; that the rest gives the same raid is checked here.
+// but for the reasons in `asks`. Moves a bot was refused, or took back, are left out too (not those of the dice); that the rest gives the same raid is checked here.
 'use strict';
 const fs = require('fs'), path = require('path'), web = path.join(__dirname, '../proto_web/joined2');
 const A = require(path.join(web, 'node_api.js')), G = A.core(), S = G.S, GR = S.GROW, W = S.G, B = require(path.join(web, 'raid_bot.js')), K = require(path.join(web, 'camp_bot.js'))(G, B);
@@ -39,12 +39,13 @@ const change = (a, b) => { const o = {}; [...new Set(Object.keys(a).concat(Objec
 /** Questions about places drawn by dice of their own: whether a piece may go there and why not. */
 function asks(s, r) {
   if (s.phase !== 'plan' && s.phase !== 'run') return []; const m = S.mapOf(s), of = l => l[Math.floor(r() * l.length)], n = of(m.nodes).i, e = of(m.edges).i, kind = of(S.KINDS), o = [['noTrap', n, kind, S.noTrap(s, n, kind)], ['canBlock', e, S.canBlock(s, e)], ['kitAt', n, kind, S.kitAt(s, n, kind)]];
+  if (SLICE < 4) { const l = o.filter(q => q[0] === 'canBlock'); if (s.blocks.length) { const b = of(s.blocks); l.push(['noMove', b, S.noMove(s, b)]); } return l; }
   if (s.phase === 'run') { S.ready(s).forEach(x => o.push(['why', x, S.why(s, x), S.affected(s, x).map(u => u.id)])); if (s.sites.FREIGHT) o.push(['why', { yard: e }, S.why(s, { yard: e }), []]); if (s.blocks.length) o.push(['noMove', of(s.blocks), '']); const q = o[o.length - 1]; if (q[0] === 'noMove') q[2] = S.noMove(s, q[1]); } return o;
 }
 
-/** Plays raid s with that bot; its moves on the raid itself, without those it took back. */
-function movesOf(s, play) {
-  const l = []; MOVES.forEach(k => { S[k] = (...a) => { const real = a[0] === s, keep = real ? JSON.parse(JSON.stringify(a.slice(1).filter(x => typeof x !== 'function'))) : null, was = real ? s.undo.length : 0, out = own[k](...a); if (real && !(typeof out === 'string' && out) && !(out && out.err)) { if (k === 'undo') l.pop(); else l.push([k].concat(keep)); } return out; }; });
+/** Plays raid s with that bot; its moves on the raid itself, without those it took back and those it was refused. all: with them, for the dice. */
+function movesOf(s, play, all) {
+  const l = []; MOVES.forEach(k => { S[k] = (...a) => { const real = a[0] === s, keep = real ? JSON.parse(JSON.stringify(a.slice(1).filter(x => typeof x !== 'function'))) : null, was = real ? s.undo.length : 0, out = own[k](...a); if (real && all) l.push([k].concat(keep)); else if (real && !(typeof out === 'string' && out) && !(out && out.err)) { if (k === 'undo') l.pop(); else l.push([k].concat(keep)); } return out; }; });
   try { play(); } finally { MOVES.forEach(k => { S[k] = own[k]; }); } return l;
 }
 /** The raid played again from its moves, written down. */
@@ -54,13 +55,14 @@ function record(name, bot, seed, opts, moves, end) {
   const { lasting, held, open, world, map, ...base } = s.streets, text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
 }
 /** What is given to a raid of this slice: no more than is ported by then. */
-const cut = o => SLICE > 9 ? o : Object.assign({}, o, SLICE < 7 ? { power: [] } : {}, SLICE < 8 ? { talents: {} } : {}, SLICE < 3 ? { standing: { blocks: [], traps: [] } } : {});
+const cut = o => SLICE > 9 ? o : Object.assign({}, o, SLICE < 7 ? { power: [] } : {}, SLICE < 8 ? { talents: {} } : {}, SLICE < 4 ? { standing: { blocks: SLICE < 3 || !o.standing ? [] : o.standing.blocks, traps: [] } } : {});
 /** A player that plays by dice alone: any move there is, on any place there is. For what the bots never do: gates, REROUTE, a HAGGLER, the cards. */
 function dicePlay(s, seed) {
-  const still = SLICE < 3;
+  const still = SLICE < 3, walls = SLICE === 3;
   const r = W.rng(seed * 53 + 7), of = l => l[Math.floor(r() * l.length)], m = S.mapOf(s), near = () => { const u = of(S.live(s)); return u ? of(S.route(s, u).slice(0, 12)) : of(m.nodes).i; }, street = () => { const n = near(), l = of(m.adj[n]); return l ? l.e : 0; };
-  const place = () => { const x = r(); if (x < 0.4) S.block(s, street()); else if (x < 0.85) S.trap(s, near(), of(S.KINDS)); else if (x < 0.9 && s.traps.length) S.twin(s, of(s.traps).n); else if (x < 0.93 && s.traps.length) S.wire(s, of(s.traps).n); else if (x < 0.96 && s.gates.length) S.gate(s, of(of(s.gates).es)); else if (s.traps.length) { const t = of(s.traps), l = S.sides(s, t.n); if (l.length) S.aim(s, t.n, of(l)); } };
+  const place = () => { const x = walls ? 0.94 * +(r() < 0.1) : r(); if (x < 0.4) S.block(s, street()); else if (x < 0.85) S.trap(s, near(), of(S.KINDS)); else if (x < 0.9 && s.traps.length) S.twin(s, of(s.traps).n); else if (x < 0.93 && s.traps.length) S.wire(s, of(s.traps).n); else if (x < 0.96 && s.gates.length) S.gate(s, of(of(s.gates).es)); else if (s.traps.length) { const t = of(s.traps), l = S.sides(s, t.n); if (l.length) S.aim(s, t.n, of(l)); } };
   const act = () => {
+    if (walls) { const x = r(); if (x < 0.45 || !s.blocks.length) place(); else if (x < 0.9) S.drive(s, of(s.blocks), r() < 0.5 ? street() : of(m.adj[m.edges[of(s.blocks)].a]).e); else if (s.gates.length) S.gate(s, of(of(s.gates).es)); return; }
     const x = r(), ready = S.ready(s).filter(q => !S.why(s, q)); if (x < 0.4) { if (ready.length) S.fire(s, of(ready)); } else if (x < 0.5) place(); else if (x < 0.6 && s.blocks.length) S.drive(s, of(s.blocks), street()); else if (x < 0.65 && s.gates.length) S.gate(s, of(of(s.gates).es));
     else if (x < 0.72 && s.fired.length) S.rearm(s, of(s.fired).n); else if (x < 0.8 && s.traps.length) S.rewire(s, of(s.traps).n, near()); else if (x < 0.84 && s.traps.length) S.retool(s, of(s.traps).n, of(S.KINDS)); else if (x < 0.88 && s.cards.length) S.sacrifice(s, of(s.cards)); else if (s.yard > 0) { const e = street(), w = S.why(s, { yard: e }), off = /^Choose/.test(w) ? of(S.openers(s, e)) : undefined; if (!w || off !== undefined) S.fire(s, off === undefined ? { yard: e } : { yard: e, off }); }
   };
@@ -73,8 +75,8 @@ function dicePlay(s, seed) {
 const all = [], playing = (which, s, seed) => () => which === 'dice' ? dicePlay(s, seed) : B.play(which, s, seed, { quick: which === 'careful', tries: 1 });
 const BOTS = ['plain', 'careful', 'dice'];
 function one(name, bot, seed, opts, s, play) {
-  if (SLICE < 99 && (!ONLY.length || ONLY.includes(name))) { const o = cut(opts), q = S.newRaid(seed, JSON.parse(JSON.stringify(o))), moves = movesOf(q, playing('dice', q, seed)); all.push(record(name, 'dice', seed, o, moves, told(q))); play(); return; }
-  if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play); all.push(record(name, bot, seed, opts, moves, told(s))); }
+  if (SLICE < 99 && (!ONLY.length || ONLY.includes(name))) { const o = cut(opts), q = S.newRaid(seed, JSON.parse(JSON.stringify(o))), moves = movesOf(q, playing('dice', q, seed), true); all.push(record(name, 'dice', seed, o, moves, told(q))); play(); return; }
+  if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play, bot === 'dice'); all.push(record(name, bot, seed, opts, moves, told(s))); }
 
 /** Raids by themselves, as bal.js raids: what somebody has by then, dealt by the seed; every seed another bot. */
 const HAVE = [[1, 1, 0], [3, 2, 1], [5, 3, 2], [6, 3, 4]];

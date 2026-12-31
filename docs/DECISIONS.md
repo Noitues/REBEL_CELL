@@ -10977,5 +10977,6 @@ Open questions for the designer:
 
 - `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
 - Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- Slice 3: roadblocks (held ones, those of the MARKET, a SAPPER's and a GUNNER's own in the last raid), moving them, STEEL GATES, taking back, the reason why not, SPILL, SLAMMED SHUT and GATE JAM. The 30 combos are `content/raid_b/combo_*.tres` (new schema `RaidBComboData`); how the others happen follows with the traps.
 - STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
 - The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.

@@ -72,6 +72,12 @@ static func supply(s: RaidBState) -> void:
 	for g in s.gates:
 		gates.append(RaidBGate.new(g.streets, g.open, r.gate_opens, r.gate_shuts))
 	s.gates = gates
+	s.placed_blocks = []
+	s.placed_traps = []
+	s.moved = 0
+	s.live_block = false
+	s.live_trap = false
+	s.undo = []
 
 
 ## The sites with somebody there now: {kind: how many}. One that has fallen brings nothing.
@@ -89,14 +95,49 @@ static func place_of(s: RaidBState, q: RaidBPerson) -> int:
 	var i := _post_number(s, s.at.get(q.sign, RaidBMap.NONE))
 	if i < 0 or i > s.goals.size():
 		return -1
-	return s.goals.size() if i == s.goals.size() or s.goals[i].fell else i
+	return place_now(s, i)
+
+
+## What place `i` of the last raid counts as now: the people of a fallen site are at our HQ.
+static func place_now(s: RaidBState, i: int) -> int:
+	return s.goals.size() if i < s.goals.size() and s.goals[i].fell else i
+
+
+## The place whose streets corner `n` belongs to: the nearest of those that stand. Always 0 in other raids.
+static func place_at(s: RaidBState, n: int) -> int:
+	var best := s.goals.size()
+	var v := s.map.hop(s.map.exit)[n]
+	for i in s.goals.size():
+		if s.goals[i].fell:
+			continue
+		var h := s.map.hop(s.goals[i].corner)[n]
+		if h < v or h == v and best == s.goals.size():
+			v = h
+			best = i
+	return best
+
+
+## The places street `e` belongs to: those of its two ends.
+static func places_at(s: RaidBState, e: int) -> PackedInt32Array:
+	var a := place_at(s, s.map.ends[e].x)
+	var b := place_at(s, s.map.ends[e].y)
+	return PackedInt32Array([a]) if a == b else PackedInt32Array([a, b])
+
+
+## The last raid: those of a class whose ability works in the streets of `places` (empty: of any).
+static func on_duty(s: RaidBState, kind: String, places: PackedInt32Array = []) -> Array[RaidBPerson]:
+	return s.crew.filter(func(q: RaidBPerson) -> bool:
+		if q.kind != kind:
+			return false
+		var i := place_of(s, q)
+		return i >= 0 and (places.is_empty() or places.has(i)))
 
 
 ## Whether posts can still change.
 static func can_post(s: RaidBState) -> bool:
 	if s.crew.is_empty() or _all_locked(s):
 		return false
-	return s.steps == 0 and (s.phase == Phase.CREW or s.phase == Phase.PLAN and s.round == 0 and not s.touched)
+	return s.steps == 0 and (s.phase == Phase.CREW or s.phase == Phase.PLAN and s.round == 0 and s.undo.is_empty())
 
 
 ## Who holds the site under attack, in the last raid our HQ.

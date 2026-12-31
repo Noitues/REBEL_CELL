@@ -27,13 +27,44 @@ func post(d: int, sign: String = "") -> String:
 	return RaidBCrew.post(state, d, sign)
 
 
+## A roadblock on street `e`: while we plan, or once a round one held back while they walk. Again on a new one: takes it back.
+func block(e: int) -> String:
+	return RaidBPlacing.block(state, e)
+
+
+## Why no roadblock can go up on street `e` now, or "".
+func no_block(e: int) -> String:
+	return RaidBPlacing.no_block(state, e)
+
+
+## Moves a roadblock to another street while they walk.
+func drive(e: int, to: int) -> String:
+	return RaidBPlacing.drive(state, e, to)
+
+
+## Why the roadblock on street `e` cannot be moved now, or "".
+func no_move(e: int) -> String:
+	return RaidBPlacing.no_move(state, e)
+
+
+## Opens or shuts our STEEL GATE on street `e`.
+func gate(e: int) -> String:
+	return RaidBPlacing.gate(state, e)
+
+
+## Takes back the last move of this planning.
+func undo() -> String:
+	return RaidBPlacing.undo(state)
+
+
 ## They walk again.
 func start() -> String:
 	if state.phase != Phase.PLAN:
 		return NOT_NOW
+	RaidBPlaying.plan(state)
 	state.phase = Phase.RUN
-	state.touched = false
-	_settle()
+	state.undo = []
+	RaidBEnd.settle(state)
 	return ""
 
 
@@ -53,7 +84,7 @@ func step() -> Array[Dictionary]:
 		s.evidence -= boat
 		events.append({"type": "boat", "by": boat})
 	if s.evidence <= 0:
-		_over(false)
+		RaidBEnd.over(s, false)
 		events.append({"type": "clean"})
 		return events
 	var asks: Array[RaidBAsk] = []
@@ -78,7 +109,7 @@ func stay(yes: bool, events: Array[Dictionary] = []) -> String:
 	if s.asks.is_empty():
 		if yes:
 			s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
-		_over(yes)
+		RaidBEnd.over(s, yes)
 		return ""
 	var a := s.asks[0]
 	s.asks = s.asks.slice(1)
@@ -87,7 +118,7 @@ func stay(yes: bool, events: Array[Dictionary] = []) -> String:
 		_leave_behind(q, a.place)
 		if not s.evidence:
 			s.asks = []
-			_over(false)
+			RaidBEnd.over(s, false)
 			return ""
 	if s.asks.is_empty():
 		s.phase = Phase.RUN
@@ -140,6 +171,8 @@ static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> R
 			s.blocks.append(e)
 	for es in s.map.leaves:
 		s.gates.append(RaidBGate.new(es, false, rules.gate_opens, rules.gate_shuts))
+	for e in order.standing_blocks:
+		RaidBPlacing.leave_standing(s, s.map.city_street.find(e))
 	for q in s.crew:
 		var d: int = order.locks.get(q.sign, RaidBMap.NONE)
 		if s.posts.any(func(p: RaidBPost) -> bool: return p.district == d) and s.posted(d).is_empty():
@@ -199,43 +232,17 @@ func _onwards(events: Array[Dictionary], was: int) -> void:
 			s.phase = Phase.STAY
 			events.append({"type": "stay"})
 		else:
-			_over(false)
+			RaidBEnd.over(s, false)
 		events.append({"type": "site"})
 		return
-	if _settle():
+	if RaidBEnd.settle(state):
 		events.append({"type": "safe"})
 		return
 	if s.round > was:
 		events.append({"type": "line", "round": s.round})
-		_mark()
+		RaidBEnd.mark(s)
 		RaidBCrew.supply(s)
 		s.phase = Phase.PLAN
-
-
-## They are too late: nobody can be there in time any more, even if nothing more is done. All burns, and the raid is over at once.
-func _settle() -> bool:
-	var s := state
-	if s.phase != Phase.RUN or not RaidBAhead.prospect(s).safe:
-		return false
-	s.safe = true
-	s.steps += RaidBAhead.burn_time(s)
-	s.evidence = 0
-	_over(false)
-	return true
-
-
-func _over(stayed: bool) -> void:
-	var s := state
-	s.phase = Phase.DONE
-	_mark()
-	var holder := s.person(s.who)
-	if stayed and s.is_last() and holder != null:
-		s.stayed = s.stayed + ([RaidBLeft.new(holder, s.goals.size())] as Array[RaidBLeft])
-	var r := RaidBFate.of_staying(s, s.evidence) if stayed else RaidBFate.of(s, s.evidence)
-	r.clean = s.evidence <= 0
-	r.late = s.safe
-	r.stayed = stayed
-	s.result = r
 
 
 ## Somebody stays behind at place `i` of the last raid.
@@ -254,8 +261,3 @@ func _leave_behind(q: RaidBPerson, i: int) -> void:
 				break
 	s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
 
-
-func _mark() -> void:
-	var marks := state.marks.duplicate()
-	marks.append(state.steps)
-	state.marks = marks

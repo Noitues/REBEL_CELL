@@ -140,6 +140,24 @@ static func calm(s: RaidBState) -> PackedInt32Array:
 	return out
 
 
+## The corners a unit would walk from where it is, to its goal.
+static func route(s: RaidBState, u: RaidBUnit) -> PackedInt32Array:
+	var plan := RaidBPlanner.new(s, u.way_key())
+	var f := s.map.field(s, u.way_key())
+	var n := u.spot()
+	var out := PackedInt32Array([n])
+	var t := 0
+	while n != f.goal and t < s.rules.horizon:
+		var i := plan.next(n, t)
+		if i < 0:
+			t += 1
+			continue
+		t += f.cost[s.map.by[i]]
+		n = s.map.to[i]
+		out.append(n)
+	return out
+
+
 ## One unit's undisturbed walk from corner `n`; null when it meets a roadblock to smash, or there is no way.
 static func stroll(s: RaidBState, u: RaidBUnit, n: int) -> RaidBStroll:
 	var f := s.map.field(s, u.way_key())

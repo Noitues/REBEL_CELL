@@ -1,14 +1,45 @@
-[gd_resource type="Resource" script_class="RaidBData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="RaidBData" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/raid_b_data.gd" id="1"]
 [ext_resource type="Resource" path="res://content/raid_b/class_sapper.tres" id="2"]
 [ext_resource type="Resource" path="res://content/raid_b/class_gunner.tres" id="3"]
 [ext_resource type="Resource" path="res://content/raid_b/class_hacker.tres" id="4"]
 [ext_resource type="Resource" path="res://content/raid_b/class_fixer.tres" id="5"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_crush.tres" id="10"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_good.tres" id="11"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_boxed.tres" id="12"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_hijack.tres" id="13"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_stampede.tres" id="14"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_panic.tres" id="15"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_mutiny.tres" id="16"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_crossed.tres" id="17"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_boomerang.tres" id="18"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_headon.tres" id="19"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_wrongway.tres" id="20"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_cutoff.tres" id="21"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_busy.tres" id="22"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_pinned.tres" id="23"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_marketday.tres" id="24"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_wipeout.tres" id="25"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_tailback.tres" id="26"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_mud.tres" id="27"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_flytrap.tres" id="28"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_backfire.tres" id="29"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_wildfire.tres" id="30"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_barricade.tres" id="31"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_pinball.tres" id="32"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_signals.tres" id="33"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_silence.tres" id="34"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_city.tres" id="35"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_spill.tres" id="36"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_slammed.tres" id="37"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_gatejam.tres" id="38"]
+[ext_resource type="Resource" path="res://content/raid_b/combo_loading.tres" id="39"]
 
 [resource]
 script = ExtResource("1")
 classes = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]
+combos = [ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39")]
 site_names = Dictionary[String, String]({"FREIGHT": "FREIGHT YARD", "HARBOR": "HARBOR", "MARKET": "MARKET", "POWER": "POWER STATION", "GARAGE": "GARAGE", "RADIO": "RADIO MAST"})
 site_words = Dictionary[String, PackedStringArray]({"FREIGHT": PackedStringArray("RUST", "IRON", "CRANE", "GRAVEL", "SMOKE", "COPPER", "AXLE", "SLATE"), "HARBOR": PackedStringArray("GULL", "ANCHOR", "FOG", "SHELL", "HERON", "TAR", "PEARL", "STORM"), "MARKET": PackedStringArray("LANTERN", "PEPPER", "SILK", "PLUM", "TIN", "GINGER", "SPARROW", "MIDNIGHT"), "POWER": PackedStringArray("EMBER", "DYNAMO", "COIL", "BOLT", "COMET", "TURBINE", "FURNACE", "ARC"), "GARAGE": PackedStringArray("DUNE", "PISTON", "CHROME", "DIESEL", "CLUTCH", "RUBBER", "GREASE", "MAPLE"), "RADIO": PackedStringArray("OWL", "NORTH", "RAVEN", "CLOUD", "FALCON", "HILLTOP", "MOON", "STAR")})
 cards = PackedStringArray("SPIKE", "GHOST", "OVERCLOCK", "REWIRE", "KILL")
@@ -52,3 +83,18 @@ freight = 1
 boat = 2
 gate_opens = 1
 gate_shuts = 1
+ahead = 2
+outside = 2
+scavenge = 1
+drives = 1
+gunner_drives = 1
+drive_far = 4
+thrown_hold = 3
+soon = 4
+slam = 3
+crowd = 2
+chain = 12
+loose = 3
+loose_far = 6
+loose_hold = PackedInt32Array(1, 3, 5)
+minute_blocks = 3

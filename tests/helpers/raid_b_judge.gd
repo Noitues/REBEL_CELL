@@ -54,6 +54,10 @@ func play(path: String) -> void:
 			looks += 1
 		if _differs(f["name"], place, want, RaidBTold.of(raid.state)):
 			return
+		for q: Array in then["asks"]:
+			if _answer(raid, q) != str(q[-1]):
+				wrong.append("%s, %s: %s says '%s', in the browser '%s'" % [f["name"], place, q.slice(0, -1), _answer(raid, q), q[-1]])
+				return
 		if then.has("ev") and _differs(f["name"], place + " events", {"ev": then["ev"]}, {"ev": RaidBTold.plain(events)}):
 			return
 
@@ -72,6 +76,7 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.held = PackedInt32Array(given["held"])
 	o.open = PackedInt32Array(given.get("open", []))
 	o.streets = streets_of(given["base"])
+	o.standing_blocks = PackedInt32Array(given.get("standing", {}).get("blocks", []))
 	o.lasting.assign(given.get("lasting", []))
 	for q: Dictionary in given["crew"]:
 		o.crew.append(RaidBPerson.new(q["sign"], q["kind"]))
@@ -113,6 +118,14 @@ func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 			return raid.guard(m[1])
 		"post":
 			return raid.post(int(m[1]), str(m[2]) if m.size() > 2 and m[2] != null else "")
+		"block":
+			return raid.block(int(m[1]))
+		"drive":
+			return raid.drive(int(m[1]), int(m[2]))
+		"gate":
+			return raid.gate(int(m[1]))
+		"undo":
+			return raid.undo()
 		"start":
 			return raid.start()
 		"step":
@@ -121,6 +134,16 @@ func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 		"stay":
 			return raid.stay(m.size() > 1 and m[1], events)
 	return "no such move: %s" % m[0]
+
+
+## The answer to a question of the judge.
+func _answer(raid: RaidB, q: Array) -> String:
+	match q[0]:
+		"canBlock":
+			return raid.no_block(int(q[1]))
+		"noMove":
+			return raid.no_move(int(q[1]))
+	return "no such question: %s" % q[0]
 
 
 func _differs(name: String, place: String, want: Dictionary, have: Dictionary) -> bool:

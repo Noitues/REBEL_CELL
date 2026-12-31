@@ -87,3 +87,4 @@ After slice 9: 200 raids. After each slice: its raids green, a small set committ
 ## 7. Done
 
 - Slice 1, and slice 2 with it (looking ahead is in every compared state): 129 raids, 2,560 moves, 0 differ. Raids of whole campaigns with lasting works, four last raids among them.
+- Slice 3: 129 raids, 11,041 moves, 0 differ, refusals and their words and moves taken back included. A look ahead takes 1.8 ms on average, 17 at most.

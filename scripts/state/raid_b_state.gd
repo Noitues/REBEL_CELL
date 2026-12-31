@@ -86,13 +86,25 @@ var cards_burned: PackedStringArray = []
 ## Steps that burn double.
 var fast: int = 0
 
-## Something was placed in this planning: posts are settled.
-var touched: bool = false
+## This planning, move by move, to take it back; what was placed in it. Pieces in the DMZ this raid; the held roadblock and the held trap of this round are up; stalls the MARKET threw; roadblocks moved this round.
+var undo: Array[RaidBUndo] = []
+var placed_blocks: PackedInt32Array = []
+var placed_traps: Array[RaidBTrap] = []
+var outside: int = 0
+var live_block: bool = false
+var live_trap: bool = false
+var thrown: PackedInt32Array = []
+var moved: int = 0
+## What went off, by number; the combos; what each act bought.
+var springs: int = 0
+var did: Array[RaidBDeed] = []
+var combos: Array[RaidBCombo] = []
+var plays: Array[RaidBPlay] = []
 ## Everybody was too late, and all burns.
 var safe: bool = false
 var result: RaidBResult = null
-## Only in a copy that looks ahead: no questions, no reports; the places of the last raid stand whatever happens.
-var ghost: bool = false
+## Only in a copy that looks ahead: no combos are noted; the places of the last raid stand whatever happens.
+var quiet: bool = false
 var stone: bool = false
 ## The ways as the streets stand, by RaidBUnit.way_key; made anew when a roadblock, a container or a site changes.
 var fields: Dictionary[int, RaidBField] = {}
@@ -150,10 +162,20 @@ func copy() -> RaidBState:
 	c.cards = cards
 	c.cards_burned = cards_burned
 	c.fast = fast
-	c.touched = touched
+	c.placed_blocks = placed_blocks
+	c.placed_traps = placed_traps
+	c.outside = outside
+	c.live_block = live_block
+	c.live_trap = live_trap
+	c.thrown = thrown
+	c.moved = moved
+	c.springs = springs
+	c.did = did
+	c.combos = combos
+	c.plays = plays
 	c.safe = safe
 	c.result = result
-	c.ghost = ghost
+	c.quiet = true
 	c.stone = stone
 	c.fields = fields
 	return c
@@ -190,6 +212,11 @@ func posted(d: int) -> String:
 	return ""
 
 
+## Those in the streets or on their way from the first entry; later units count from the moment their round begins.
+func walking() -> Array[RaidBUnit]:
+	return units.filter(func(u: RaidBUnit) -> bool: return not u.out and u.group <= round)
+
+
 ## The one called so, or null.
 func person(call_sign: String) -> RaidBPerson:
 	for q in crew:
@@ -201,3 +228,8 @@ func person(call_sign: String) -> RaidBPerson:
 ## Whether we have an upgrade.
 func has_upgrade(k: String) -> bool:
 	return order.upgrades.has(k)
+
+
+## The rank we have of an upgrade: 0 to 3.
+func rank(k: String) -> int:
+	return order.upgrades.count(k)

@@ -6,6 +6,7 @@ extends Resource
 const CONFIG_PATH := "res://content/config/raid_b.tres"
 
 @export var classes: Array[RaidBClassData] = []
+@export var combos: Array[RaidBComboData] = []
 ## What a site is called: the last word by its kind, the first one of these, so that no two of a city are called the same.
 @export var site_names: Dictionary[String, String] = {}
 @export var site_words: Dictionary[String, PackedStringArray] = {}
@@ -78,11 +79,37 @@ const CONFIG_PATH := "res://content/config/raid_b.tres"
 @export var gate_opens: int = 1
 @export var gate_shuts: int = 1
 
+@export_group("Placing")
+## Pieces go at least so many blocks of walking from every unit; so many in the DMZ a raid, more with a HACKER at the site.
+@export var ahead: int = 2
+@export var outside: int = 2
+@export var scavenge: int = 1
+## Roadblocks everybody may move a round, a GUNNER at the site more, and how far.
+@export var drives: int = 1
+@export var gunner_drives: int = 1
+@export var drive_far: int = 4
+## A roadblock the MARKET throws holds whoever stands beside it so many steps.
+@export var thrown_hold: int = 3
+## About to pass a street: so many blocks before it at most; so many of them make it SLAMMED SHUT, so many at a gate GATE JAM. A piece used so many steps before another counts as part of the same play.
+@export var soon: int = 4
+@export var slam: int = 3
+@export var crowd: int = 2
+@export var chain: int = 12
+
+@export_group("Upgrades")
+## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
+@export var loose: int = 3
+@export var loose_far: int = 6
+@export var loose_hold: PackedInt32Array = []
+@export var minute_blocks: int = 3
+
 @export_group("Looking ahead")
 ## Nobody looks farther than so many steps ahead.
 @export var horizon: int = 250
 ## Ways kept in mind for one raid.
 @export var ways_kept: int = 4000
+
+var _by_id: Dictionary[String, RaidBComboData] = {}
 
 
 ## The class called `id`, or null.
@@ -93,12 +120,27 @@ func class_of(id: String) -> RaidBClassData:
 	return null
 
 
+## The combo called `id`, or null.
+func combo_of(id: String) -> RaidBComboData:
+	if _by_id.is_empty():
+		for c in combos:
+			_by_id[c.id] = c
+	return _by_id.get(id)
+
+
+## The number of an upgrade at this rank; at least that of rank I.
+func at_rank(list: PackedInt32Array, rank: int) -> int:
+	return list[clampi(rank, 1, list.size()) - 1]
+
+
 ## What is wrong with the numbers, in words; empty when nothing is.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if classes.is_empty():
 		errors.append("raid: no classes")
 	for c in classes:
+		errors.append_array(c.validate())
+	for c in combos:
 		errors.append_array(c.validate())
 	var by_raid := {
 		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,

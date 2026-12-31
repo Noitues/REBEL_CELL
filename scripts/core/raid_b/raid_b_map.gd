@@ -16,6 +16,8 @@ var ends: Array[Vector2i] = []
 var kinds: PackedInt32Array = []
 var lane: PackedInt32Array = []
 var closed: PackedByteArray = []
+## 1: a lasting work closed it.
+var dead: PackedByteArray = []
 ## What leads away from corner n: entries `first[n]` up to but not `first[n + 1]` of `by` (the street) and `to`, by the number of that corner. Closed streets are not among them.
 var first: PackedInt32Array = []
 var by: PackedInt32Array = []
@@ -40,6 +42,7 @@ var aims: PackedInt32Array = []
 
 var _hops: Dictionary[int, PackedInt32Array] = {}
 var _fields: Dictionary[Array, RaidBField] = {}
+var _walks: Dictionary[Array, PackedInt32Array] = {}
 
 
 func _init(city: RaidBCity, hold: RaidBHold, streets: RaidBStreets, lasting: Array[Dictionary]) -> void:
@@ -63,6 +66,7 @@ func _init(city: RaidBCity, hold: RaidBHold, streets: RaidBStreets, lasting: Arr
 		kinds.append(city.kinds[e])
 		lane.append(hold.streets[e])
 		closed.append(1 if works.dead[e] or streets.works.has(e) else 0)
+		dead.append(works.dead[e])
 		steel.append(works.steel[e])
 		slow.append(works.slow[e])
 		one.append(number[works.one[e]] if works.one[e] >= 0 else NONE)
@@ -122,6 +126,21 @@ func far(from: PackedInt32Array, no: PackedByteArray = []) -> PackedInt32Array:
 				d[to[i]] = d[n] + 1
 				row.append(to[i])
 	return d
+
+
+## Blocks from the nearest of `from` to every corner with these roadblocks and these streets shut; kept while units and roadblocks stay as they are.
+func walk_from(from: PackedInt32Array, blocks: PackedInt32Array, shut: PackedInt32Array) -> PackedInt32Array:
+	var key: Array = [from, blocks, shut]
+	if not _walks.has(key):
+		var no := PackedByteArray()
+		no.resize(ends.size())
+		for e in blocks:
+			no[e] = 1
+		for e in shut:
+			no[e] = 1
+		_walks.clear()
+		_walks[key] = far(from, no)
+	return _walks[key]
 
 
 ## Where somebody going to `goal` (-1: the site of the raid or our HQ) goes.

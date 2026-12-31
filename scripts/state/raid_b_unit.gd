@@ -117,6 +117,17 @@ func pace() -> int:
 	return 2 if kind == Kind.BIKE else 1
 
 
+## Held so many steps, by a kind of trap or by something else. False when it is held that long already, or out.
+func stick(steps: int, by: String = "") -> bool:
+	if out or steps <= hold:
+		return false
+	hold = steps
+	span = steps
+	held_by = by
+	firm = false
+	return true
+
+
 ## It is not smashing or climbing any more.
 func stop_smashing() -> void:
 	smash_street = -1

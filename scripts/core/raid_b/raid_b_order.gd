@@ -13,6 +13,8 @@ var open: PackedInt32Array = []
 var streets: RaidBStreets = null
 ## The lasting works, as RaidBWorks takes them.
 var lasting: Array[Dictionary] = []
+## Streets with a roadblock from an earlier raid, by the city's numbers.
+var standing_blocks: PackedInt32Array = []
 ## Call signs and classes, in the order of the roster.
 var crew: Array[RaidBPerson] = []
 ## Upgrades in the order they were gained, one entry a rank.
