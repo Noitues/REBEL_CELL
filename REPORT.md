@@ -1,5 +1,23 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, STAMPEDE is finished: take `96d234253` (claude/helper-answer)
+
+- **Film:** `films/stampede.mp4`, 24 frames a second, the first time and then the later, shorter version. **Sheet:** `films/stampede_sheet.jpg`.
+- **The picture before the name:** the crowd in one knot right before the bumpers of the jam, all its headlights full in their faces, all five looking into them, arms up. Held 0.85 s.
+- **Then:** they break away and run towards us. The last one falls on its back in the light: name on it, loop round the lamps and it. It gets up after the name was read. No digits.
+- **The camera** now looks across the shut street instead of down on the roofs.
+- **Not filmed:** a crowd shut in by a fire or a raised bridge. It gets the same acting and the same light on it, but the fire or the bridge itself does nothing new.
+- **To know:** as the sticker lifts off (0.1 s) it covers one trooper.
+- **walls' branch `a00bc0955` is merged in**, no conflicts. Their files I changed: `raid_board_voice.gd` and `voice.tres` (only what belongs to STAMPEDE), `raid_board_cues.gd` (one new look, "press"), `raid_board_jam.gd` (two small additions). New: `raid_board_glare.gd`.
+- **Checks:** all raid tests 508, 507 passing, 0 failing, 1 pending (the SENTRY golden, not from this work). Pre-check against the hub: 126 tests, 0 failing. Visual lint passes. Not run: the wide selection and the full suite.
+- **CURRENT.md:** no row changed. DECISIONS.md and `docs/storyboards/raid/stampede.md` are up to date.
+
+**BACKFIRE: I am on it now.** clock has not answered, so I took both, as you said. Plan:
+1. Seen from the side, large, in one line: our roadblock, the truck with its nose in it, the car right behind its tail.
+2. The car goes up and shoots a hard jet of fire straight under the truck, while the truck still shoves. This is the picture before the name.
+3. The truck is blown backwards off the roadblock and comes down on its roof on the burning car: name on it, loop round car and truck. Digits after that. The roadblock stands.
+4. The second truck waits farther back, so that it no longer covers the first.
+
 ## 31 Dec, MARKET DAY: the carts at 1.0 s are gone, take `90f1d0300` (one small commit on ecc789457)
 
 - **What it was:** for one frame after they were built, the stands were visible before the scene's clock hid them. It happened in the later version too.
