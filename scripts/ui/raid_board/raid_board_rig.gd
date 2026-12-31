@@ -128,7 +128,7 @@ static func _free_arm(out: Dictionary, trunk: Transform3D, rest: Dictionary, s: 
 static func _legs(out: Dictionary, kind: String, hips: Transform3D, rest: Dictionary, s: Dictionary, pose: Dictionary, off: Vector3, lead: int) -> void:
 	var feet: Array = FEET[kind]
 	var loose := float(pose.get("loose", 0.0))
-	var act := maxf(s.get("act", 0.0), s.get("plays", 0.0))
+	var act := maxf(maxf(s.get("act", 0.0), s.get("plays", 0.0)), float(pose.get("stands", 0.0)))
 	for i in feet.size():
 		var thigh := "leg%d" % i
 		var shin := "shin%d" % i
