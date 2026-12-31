@@ -79,6 +79,8 @@ func _take(c: Control, area: Rect2, clip: Rect2, alpha: float) -> void:
 		return
 	var b := c as BaseButton
 	var part := area.intersection(clip)
+	if clip != _box and not part.has_area():
+		return  # scrolled away
 	var most: float = part.get_area() / area.get_area()
 	var spread: Array[Vector2] = []
 	for at: Vector2 in [Vector2(0.5, 0.5), Vector2(0.3, 0.4), Vector2(0.7, 0.6), Vector2(0.3, 0.7), Vector2(0.7, 0.3)]:

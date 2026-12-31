@@ -18,6 +18,8 @@ const LOOKS := 0.2
 const HASTY := 0.06
 const WHOLE := 0.7  # of the screen: what covers that much is a page, not a sign in the way
 const KEPT := 10
+## Presses before it goes home to the title once, and comes back with BREACH.
+const LEAVES := 70
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -46,6 +48,10 @@ var _odd: Dictionary = {}  # what looked wrong at the last look
 var _swept: Dictionary = {}
 var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
+## How often it came back to the campaign from the title.
+var back := 0
+var _home := 0
+var _left := ""  # the campaign as it was left for the title
 var _raid := 0
 var _pressed := ""
 var _turns := 0
@@ -81,6 +87,18 @@ func _on_applied(move: String, answer: Dictionary) -> void:
 	_last.append("    -> %s" % move)
 
 
+func _campaign() -> String:
+	return BCampaignSave.to_text(BCampaignSave.save(game.gs))
+
+
+## The first place where two saves part.
+func _differs(a: String, b: String) -> String:
+	var i := 0
+	while i < mini(a.length(), b.length()) and a[i] == b[i]:
+		i += 1
+	return "at %d of %d / %d: ...%s | ...%s" % [i, a.length(), b.length(), a.substr(maxi(0, i - 60), 140), b.substr(maxi(0, i - 60), 140)]
+
+
 func _went_on() -> void:
 	_since = 0
 	_tried.clear()
@@ -89,10 +107,10 @@ func _went_on() -> void:
 ## Where the player is, in one word.
 func place() -> String:
 	var at := "title"
-	if game.gs != null:
-		at = String(game.gs.c.screen)
-	elif game.view is BTitleView:
+	if game.view is BTitleView:
 		at = "title/%s" % (game.view as BTitleView).page_name
+	elif game.gs != null:
+		at = String(game.gs.c.screen)
 	var layer := WorldPanels.layer()
 	return at + ("+%s" % layer.current if layer != null and layer.current != &"" else "") + ("+overlay" if game.overlay != null else "")
 
@@ -115,6 +133,12 @@ func play() -> void:
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
+			if _left != "" and not at.begins_with("title"):
+				back += 1
+				var now := _campaign()
+				if now != _left:
+					_find("NOT THE SAME", "the campaign that comes back is not the one that was left: %s" % _differs(_left, now), at)
+				_left = ""
 		if _eyes.raid != _raid:
 			_raid = _eyes.raid
 			_went_on()
@@ -181,10 +205,12 @@ func _rest() -> Array[Dictionary]:
 ## How much it likes to press `f`.
 func _worth(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
+	if says.contains("main menu"):
+		return 6.0 if step - _home > LEAVES and ends.is_empty() else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
-	if f["on"] == first:
+	if f["on"] == first or (_left != "" and String(f["key"]).contains("/Breach]")):
 		return 100.0
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
@@ -201,6 +227,8 @@ func _worth(f: Dictionary) -> float:
 		w = 0.3 if could else 8.0
 	elif String(f["key"]).begins_with("Shield"):
 		w = 6.0  # it covers the board until it is pressed
+	elif says == "back" and not f["button"]:
+		w = 0.12 * (1.0 + _since)
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
@@ -278,6 +306,9 @@ func _do(f: Dictionary, at: Vector2) -> void:
 		_since += 1  # reading is no standstill
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
 	_pressed = f["key"]
+	if String(f["words"]).to_lower().contains("main menu"):
+		_home = step
+		_left = _campaign()
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
 	if OS.has_environment("MOUSE_TIMES"):
@@ -325,8 +356,9 @@ func _hear() -> void:
 ## Signs that are not where they can be pressed, words that are cut: told when it is so at two looks in a row.
 func _check(seen: Array[Dictionary]) -> void:
 	var now: Dictionary = {}
+	var front := _front()
 	for f in _eyes.found:
-		if f["button"] and not f["scrolls"] and float(f["shown"]) > 0.02 and float(f["shown"]) < 0.6:  # all of it: put away
+		if (front == null or front.is_ancestor_of(f["on"])) and f["button"] and not f["scrolls"] and float(f["shown"]) > 0.02 and float(f["shown"]) < 0.6:  # all of it: put away
 			now["OUTSIDE|%s" % f["key"]] = "%d %% of it is in the picture: %s" % [roundi(float(f["shown"]) * 100.0), f["area"]]
 	for c in _eyes.words:
 		if is_instance_valid(c) and MouseEyes.is_cut(c):

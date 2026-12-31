@@ -5,7 +5,7 @@
 A run is a seed, or seed:where, where a save already played so far is laid in the first slot (map, netrun, fight, raid, end, raid_incoming, netrun_boss,
 campaign_boss, hq_ready). It looks at the screen for signs, stickers, cards, photos and places, presses them with real mouse events, chosen by the seed, and
 notes: STUCK (nothing to press, or 40 presses without the campaign going on), ERROR (every script or engine error), COVERED (a sign under another
-thing), OUTSIDE (a sign outside the picture), CUT OFF (words that do not fit). Headless and as fast as the machine goes; --window draws the game (off
+thing), NOT THE SAME (left for the title and continued, the campaign is another), OUTSIDE (a sign outside the picture), CUT OFF (words that do not fit). Headless and as fast as the machine goes; --window draws the game (off
 screen under Linux) and keeps a picture of each finding, many times slower. The same run gives the same presses.
 
 Writes <out>/<run>/log.txt and played.json, and <out>/FINDINGS.md over all runs. Exit code 1 when a run was STUCK, had an ERROR or did not finish.
@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCENE = "res://tools/playtest/mouse/mouse_play.tscn"
 FPS = "20"
-BAD = ("STUCK", "ERROR", "NOT FINISHED")
+BAD = ("STUCK", "ERROR", "NOT FINISHED", "NOT THE SAME")
 
 
 def play(run: str, args: argparse.Namespace, out: Path) -> dict:
@@ -58,7 +58,7 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
     else:
         lines = (here / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines() if (here / "log.txt").exists() else []
         presses = [ln for ln in lines if ln[:4].strip().isdigit()]
-        res = {"steps": len(presses), "moves": 0, "been": {}, "ends": [], "findings": [
+        res = {"steps": len(presses), "moves": 0, "back": 0, "been": {}, "ends": [], "findings": [
             {"kind": "NOT FINISHED", "what": why or "the game went away", "place": "", "step": len(presses), "last": presses[-10:] + lines[-6:], "times": 1, "picture": ""}]}
     res["run"] = run
     print(f"{run}: {res['steps']} presses, {res['moves']} moves, ended {res['ends'] or 'not'}, {len(res['findings'])} findings", flush=True)
@@ -73,11 +73,11 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["STUCK", "NOT FINISHED", "ERROR", "COVERED", "OUTSIDE", "CUT OFF"]
-    text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Ended | Where |", "|---|---|---|---|---|"]
+    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "COVERED", "OUTSIDE", "CUT OFF"]
+    text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))
-        text.append(f"| {r['run']} | {r['steps']} | {r['moves']} | {', '.join(r['ends']) or '-'} | {been} |")
+        text.append(f"| {r['run']} | {r['steps']} | {r['moves']} | {r['back']} | {', '.join(r['ends']) or '-'} | {been} |")
     for f in sorted(merged.values(), key=lambda q: order.index(q["kind"])):
         text += ["", f"## {f['kind']}: {f['what'].splitlines()[0][:160]}", "",
                  f"Run {f['run']}, press {f['step']}, in `{f['place']}`; in {len(set(f['runs']))} of {len(all_runs)} runs."
