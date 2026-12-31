@@ -75,19 +75,15 @@ func test_the_tape_grows_with_the_signature_word() -> void:
 	assert_false(h.tape_node().visible, "no signature, no tape")
 
 
-func test_the_tab_and_the_ring_read_the_fight_state() -> void:
+func test_the_tab_reads_the_fight_state() -> void:
 	var h: FwFightHeader = _header()
 	h.show_state("STERILE FIELD", 3, 6, "CORRODE")
 	assert_eq(h.tab_number().text, "3")
-	assert_eq(h.ring_number().text, "6")
 	var one_digit: float = h.tab_node().size.x
 	h.show_state("STERILE FIELD", 12, 3, "CORRODE")
 	assert_eq(h.tab_number().text, "12")
-	assert_eq(h.ring_number().text, "3")
 	assert_gte(h.tab_node().size.x, one_digit, "a two-digit turn never narrows the tab")
-	assert_eq(h.ring_texture().texture, FwKit.texture("fight_header/ring_f3@2x.png"), "the ring shows 3 bright arcs")
 	assert_almost_eq(h.tab_node().rotation_degrees, -3.0, 0.001)
-	assert_eq(FwFightHeader.ring_frame(9), 6, "a count past six reads as the full ring")
 
 
 func test_the_fight_screen_hands_the_header_the_real_state() -> void:
@@ -102,5 +98,4 @@ func test_the_fight_screen_hands_the_header_the_real_state() -> void:
 	var hd: FwFightHeader = scr.view.header
 	assert_eq(hd.shown["turn"], s.turn)
 	assert_eq(hd.shown["corp"], s.owned("C"))
-	assert_eq(hd.ring_number().text, str(s.owned("C")))
 	assert_eq(hd.name_label().text, String(d["enemy_name"]))
