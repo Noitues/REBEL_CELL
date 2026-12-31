@@ -22100,6 +22100,23 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
 - The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
 
+## Raid board: BACKFIRE is one shot in one line (2026-12-31)
+- Seen from the side: roadblock, truck, car. The car shoots a jet of fire under the truck while it still shoves and lifts it by its tail (0.8 s); that is the picture before the name. The truck is thrown back on to the car: name on it, loop round both, digits after.
+- The second truck waits farther back, so that it covers nothing.
+
+## 2026-12-31: what is not a combo, held against STAMPEDE: BLACKOUT, KILL SWITCH, JAM
+
+Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT, ROADBLOCK, KILL SWITCH, ACCELERANT and FALSE ALARM, and the two or three weakest again. Rules unchanged; view only.
+
+- **One of them, large, in all three.** BLACKOUT and JAM from close are now about one unit, a trooper where one is near enough, because only a trooper has a face and arms. It changes places with whoever stands foremost at the same corner (in the picture only).
+- **BLACKOUT:** the box blows in its face, and afterwards its torch shines into ours. New look words "box" and "gropes". `trap_dark.md` 0.
+- **BLACKOUT on the map** (the orchestrator: this is what is mostly seen): whole blocks flare up and go out from the box, the signs in it have torches as long as it is dark, and one walks into another. No black disc: the edge follows blocks, houses keep a little of their tone. `RaidBoardPart.symbol` can give a sign a torch.
+- **JAM:** two cars of its own, one takes its legs, one stops at its knees; it beats on the hood. New part `RaidBoardPinch`, new look word "pinch". 0.4 and 0.5 s longer than its board. `trap_jam.md` 0.
+- **KILL SWITCH stays on the map** (the camera goes down only for what CURRENT.md names). The unit stands large *over* the map instead, in a small view of its own, for about 2 s. It is destroyed, so it breaks into 0s and 1s. `burn_card.md` 0.
+- **Left as they are:** ACCELERANT (it is about the fire in the bar, not about somebody), FALSE ALARM and the ROADBLOCK set down (readable on the map; what they lack is in the report of the films branch).
+- **ARROWS_LONG 270 to 290:** the arrows of FALSE ORDERS are 286 m long since the close view behind the squad; with 270 the last was never written before POWER added its own.
+
+**Open question for the designer:** may a unit stand large over the map for a moment, as KILL SWITCH does it now, or should the map show signs only? Default: yes, only where a card ends somebody.
 ## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
 - While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
   of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.

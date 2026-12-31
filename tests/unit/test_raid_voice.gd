@@ -851,3 +851,33 @@ func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
 		assert_null(dark._lamps)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_false(view.stage.lamps.has(&"box"))
+
+
+## On the map the dark grows from the box to its whole reach; then the signs in it have torches, two of them run into each other and are back in
+## their places before it is over. With reduced motion nobody moves.
+func test_a_blackout_on_the_map_has_them_grope_and_collide() -> void:
+	for still: bool in [false, true]:
+		Settings.reduce_motion = still
+		var view := _view("panic", 2)
+		view.event.off = true
+		view.show_frame(3)
+		var dark := _dark(view)
+		var met := false
+		var moved := 0.0
+		for i in 60:
+			simulate(view, 1, 0.05)
+			for u: Dictionary in view.marks.frame()["units"]:
+				var told := dark.symbol(u)
+				assert_true(told.is_empty() or u["dark"], "nobody outside has a torch")
+				moved = maxf(moved, (told.get("by", Vector2.ZERO) as Vector2).length())
+			met = met or not dark._pair.is_empty()
+		assert_eq(met, not still)
+		assert_eq(moved > 8.0, not still, "one walks, unless motion is reduced")
+		simulate(view, 40, 0.05)
+		var lit := 0
+		for u: Dictionary in view.marks.frame()["units"]:
+			var told := dark.symbol(u)
+			lit += int(told.has("torch"))
+			assert_eq(told.get("by", Vector2.ZERO), Vector2.ZERO, "each is back in its place")
+		assert_gt(lit, 1, "they keep their torches while it is dark")
+	Settings.reduce_motion = false

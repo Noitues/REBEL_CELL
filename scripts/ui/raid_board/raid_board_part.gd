@@ -167,7 +167,8 @@ func points(_what: String) -> PackedVector2Array:
 
 
 ## How the map shows unit `u` just now, where that is not as the marks have it: {at: its place (city metres), by: so far off it (px), tick: the way its
-## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way}. Empty: as it is.
+## white tick points, before: true while it still is as in the frame before, waits: it is still red, its orders are on their way,
+## torch: the light it has in the dark (px, as long as it is)}. Empty: as it is.
 func symbol(_u: Dictionary) -> Dictionary:
 	return {}
 

@@ -7,7 +7,15 @@ It is about **one** of them (`RaidBoardDark.subject`): the nearest trooper to th
 2. Black for 0.3 s. The camera creeps in on that one, in one move, no cut.
 3. **Its torch is the first to come on, and swings into our eyes** (`RaidBoardTorches`: a star that grows as it turns to us, a beam before it). Then those of the others, one after another. Bent low, a hand before it, it feels its way a step toward us.
 
-3.7 s the first time in a raid, 2.9 s later. Shots 1 to 5 below are replaced by this; the map version (second trap of a turn, or nobody near the box) is as below.
+3.7 s the first time in a raid, 2.9 s later. Shots 1 to 5 below are replaced by this.
+
+**On the map** (what is mostly seen: second trap of a turn, or nobody near the box):
+1. Block after block, from the box outward, flares up and is out; its streets go to half their light, the plan of them stays (0 to 1.1 s). What stays is a dark quarter with a ragged edge, no longer a black disc; the houses are still to be made out. The dashed ring is the reach, as before.
+2. Each sign in it stops, and its torch flickers on (from 0.9 s).
+3. The two that stand nearest to each other: one walks into the other, both start back, a burst of short white strokes (at 1.65 s). With one alone, or none near enough, they only sway.
+4. As long as it is dark, every sign in it looks about with its torch. With reduced motion the torch is still, straight ahead.
+
+The board waits for none of it: STEP comes back after 0.6 s as before.
 
 ## 1. Idea
 We take the city away from them. Block after block goes out, last of all the lamp over their heads; then small torches come on, and they are only a few lights in our dark. The player feels the city on their side.
