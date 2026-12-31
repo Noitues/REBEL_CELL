@@ -224,7 +224,7 @@ func _draw() -> void:
 	if word != "":
 		var f := Palette.display()
 		draw_string(f, Vector2(_body.position.x + (look.hole_room + look.pad.x) * k, _body.get_center().y + (f.get_ascent(word_px) - f.get_descent(word_px)) * 0.5), word,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, word_px, Color(Palette.KRAFT_INK, look.ink_alpha if state == State.OK else look.short_alpha))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, word_px, Color(Palette.KRAFT_INK, look.ink_alpha if state == State.OK else look.short_word_alpha))
 	# PTC1 RW13: the price is not drawn here: it is circled grease pen (`_lay_pen`)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 

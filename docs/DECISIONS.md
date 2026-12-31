@@ -22280,3 +22280,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
 - A sticker of the hand whose face is still being made leaves its place empty (only the key's cap); the plain plate stands only for a card without a picture.
+- After the blind comparison: a number on a wedge says that it acts, a red stroke that it is jammed; the JAM chip stands there only when the jam outlasts this turn, with the turns that are left then. Too dear: the cost turns red. A won wheel and its print have a dark blue hub.
+- The page after a fight: health lost is a heart and a number beside the wheel; credits are one figure, what was stolen (the runner's card shows none then; pointing at REROLL says what the cell has). SKIP goes on at once.
+- The hack that gave a POWER card is at no site of a new campaign: the site that would have had it gives none, so four of the five chains have a hack and their HQ still wants three. The save says `powerHack` (an added key; without it the campaign had the hack). No new format.
+- The word on a price tag out of reach is darker (`short_word_alpha`).

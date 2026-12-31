@@ -71,7 +71,7 @@ func _check_card(where: String) -> void:
 	assert_eq(game.card.visible, not game.view is FwFightScreen, "%s: the runner's card" % where)
 	assert_eq((game.card.find_child("Integrity", true, false) as Label).text, str(int(game.gs.run_health()["hp"])), "%s: integrity" % where)
 	var c := game.gs.c
-	var told := [c.purse(), 0] if c.screen == BCampaignState.SCREEN_REWARD else [c.credits, c.street.unb_credits]  # the page there tells the gain
+	var told := [BRunnerCard.NO_FIGURE if c.offer.kind == StreetOfferState.K_REWARD and BRewardScreen.stolen(c) > 0 else c.purse(), 0] if c.screen == BCampaignState.SCREEN_REWARD else [c.credits, c.street.unb_credits]  # the page there tells the gain
 	assert_eq([game.card._credits, game.card._loose], told, "%s: credits" % where)
 
 

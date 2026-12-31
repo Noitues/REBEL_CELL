@@ -220,21 +220,24 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var hs := HP_PX if quiet else HP_PX_KIT
 		ink_s += "<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"2\" fill=\"#071016\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [f1(hp_p.x - hb.x * 0.5), f1(hp_p.y - hb.y * 0.5), js(hb.x), js(hb.y), hair]
 		ink_s += tx(hp_p.x, hp_p.y + roundf(hs * 0.36), str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": hs, "c": "#eef6fb"})
-	if struck:  # it cannot act: its picture is struck through, the turns that lasts beside it
+	if struck:  # it cannot act: its picture is struck through, a chip only when it outlasts this turn
 		var d := Vector2(isz, isz) * STRIKE  # across the sword
 		for ink_w: Array in [[ink, 15.0], [String(wv["bad"]), 9.0]]:
 			ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(ip.x - d.x), f1(ip.y - d.y), f1(ip.x + d.x), f1(ip.y + d.y), ink_w[0], js(ink_w[1])]
-		ink_s += tx(vp.x, vp.y + 14, str(int((w["statuses"] as Dictionary)["JAM"])), {"f": fonts["FMONO"], "w": 700, "fs": 40, "c": "#ff8091", "st": ink, "sw": 8})
 	# stickers: status chips at RA.st, buff tags on the rim
 	var st := ""
 	var places: Array[Dictionary] = [{"role": "ink", "at": ip, "r": isz * 0.5, "turns": false}, {"role": "ink", "at": hp_p, "r": 26.0, "turns": false}]
-	if ours or val != "" or struck:
+	if ours or val != "":
 		places.append({"role": "ink", "at": vp, "r": 30.0, "turns": false})
 	if not ours and not quiet:
 		places.append({"role": "ink", "at": _p(cx, cy, float(ra["icon"]) + 38, a + 9.6), "r": 16.0, "turns": false})
 	var cs: Array = chips(w)
 	if struck:
-		cs = cs.filter(func(c: Array) -> bool: return String(c[0]) != "JAM" or bool(c[2]))
+		var left := int(w.get("jam_left", 0))
+		cs = cs.filter(func(c: Array) -> bool: return left > 0 or String(c[0]) != "JAM" or bool(c[2]))
+		for c: Array in cs:
+			if String(c[0]) == "JAM" and not bool(c[2]):
+				c[1] = left
 	for mi in cs.size():
 		var c: Array = cs[mi]
 		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1, a, chip_layout)
@@ -342,13 +345,17 @@ static func _hub(m: Dictionary, cx: float, cy: float, r: float) -> String:
 	var wv: Dictionary = g["WV"]
 	var fonts: Dictionary = g["FONTS"]
 	var rr: FwRng8 = FwRng8.keyed("wv1hub" + String(g["SA"]["nm"]))
-	var s: String = "<g filter=\"url(#wvTornP1)\"><path d=\"%s\" fill=\"#050407\"/></g>" % _blob(cx, cy, r + 6, rr, 46)
+	var dark: String = String(wv["plate2"]) if bool(m.get("bare", false)) else "#050407"  # over: the hub is a plate of the wheel's blue
+	var s := ""
+	if bool(m.get("bare", false)):
+		s = "<circle cx=\"%s\" cy=\"%s\" r=\"%s\" fill=\"%s\"/>" % [js(cx), js(cy), js(float((m["geometry"] as Dictionary).get("R0", 146)) - 4.0), dark]
+	s += "<g filter=\"url(#wvTornP1)\"><path d=\"%s\" fill=\"%s\"/></g>" % [_blob(cx, cy, r + 6, rr, 46), dark]
 	for k in 10:
 		var t: float = rr.next() * 6.283
 		var x0: float = cx + cos(t) * (r - 4)
 		var y0: float = cy + sin(t) * (r - 4)
 		var ln: float = 10 + rr.next() * 26
-		s += "<path d=\"M%s,%s L%s,%s\" stroke=\"#050407\" stroke-width=\"%s\" stroke-linecap=\"round\"/>" % [f1(x0), f1(y0), f1(cx + cos(t) * (r + ln)), f1(cy + sin(t) * (r + ln)), f1(3 + rr.next() * 4)]
+		s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\"/>" % [f1(x0), f1(y0), f1(cx + cos(t) * (r + ln)), f1(cy + sin(t) * (r + ln)), dark, f1(3 + rr.next() * 4)]
 	if bool(m.get("bare_hub", false)):  # a lost fight: nobody counts any more (LockLosing)
 		return s
 	s += _splat(cx, cy, r * 0.9, ["#ff3fc0", "#1fe0ff", "#c6ff2e", "#ffd21f"], rr, 22)

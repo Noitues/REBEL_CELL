@@ -185,7 +185,11 @@ func test_a_live_wheel_writes_only_what_is_needed() -> void:
 	s.wedges[waits].st["JAM"] = 9
 	var ink := String(FwWheelSvg.layers(FwWheelModel.from_fight(s, c))["wedge_ink_%02d" % waits])
 	assert_true(ink.contains(String(FwWheelSvg.glyphs()["WV"]["bad"])), "a jammed picture is struck through")
-	assert_true(ink.contains(">9<"), "for so many turns")
+	assert_false(ink.contains(">9<"), "a number on a picture says that it acts")
+	var chip := func() -> String: return String(FwWheelSvg.layers(FwWheelModel.from_fight(s, c)).get("wedge_st_%02d" % waits, ""))
+	assert_true(chip.call().contains("8<"), "the chip: so many turns more")
+	s.wedges[waits].st["JAM"] = 1
+	assert_false(chip.call().contains("1<"), "jammed for this turn only: the stroke says it")
 	assert_false(ink.contains("JAMMED"))
 
 
