@@ -1,5 +1,11 @@
 # Report: fight (newest first)
 
+## 2026-12-31, later still: the overview: `1b83a0e74`
+
+`films/overview_after.jpg` (it replaces the overview in the before/after sheet). It looks down on the street more steeply (14 degrees instead of 4): the city goes up to the bar, roofs stand in front, the empty road and sky are gone. My number: 6 -> 7. About 80 related scripts green, no full run.
+
+Take this hash; it holds the one below. Still under 8 by my count: street 6.5, shop 7, stash 7, overview 7. The street is next: its rows of equal windows are the World's houses, so I start with light and signs, which are ours.
+
 ## 2026-12-31, later: netrun pages, first round of mending: `1add86faf`
 
 Before and after, side by side: `films/netrun_before_after.jpg`. Pushed on `claude/helper-fight`, on top of hub batch 24. Not a full run: 90-odd related scripts, one red (note height) fixed and its group run again green.
