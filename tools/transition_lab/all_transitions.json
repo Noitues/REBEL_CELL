@@ -9,7 +9,7 @@
 			{"id": "A6", "name": "Title to practice and back", "state": "lab", "note": "the fight in it is a stand-in", "versions": [{"name": "there and back", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6"]}, {"name": "only in", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6_in"]}, {"name": "only home", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6_home"]}]},
 			{"id": "P2", "name": "Pause to title", "state": "lab", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": [{"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=p2"]}]},
 			{"id": "P3", "name": "Resume into an open room", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
-			{"id": "P4", "name": "Quit to desktop", "state": "lab", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": [{"name": "from the pause menu", "scene": "transition_lab/lights_out_lab.tscn", "args": []}]},
+			{"id": "P4", "name": "Quit to desktop", "state": "lab", "note": "", "versions": [{"name": "from the pause menu", "scene": "transition_lab/lights_out_lab.tscn", "args": []}]},
 			{"id": "H7", "name": "Case file to title", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []}
 		]},
 		{"name": "City", "entries": [
@@ -62,7 +62,7 @@
 			{"id": "F6b", "name": "Raid over, back to the city: we burned it", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/cityraid_joined.tscn", "args": ["--edge=F6b"]}]},
 			{"id": "Fx", "name": "F7, F2, the end and F6 in one go", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/cityraid_joined.tscn", "args": ["--edge=auto"]}]},
 			{"id": "E0", "name": "The round: a runner goes, the run ends, the city", "state": "lab", "note": "the run itself is left out", "versions": [{"name": "won", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=run"]}, {"name": "lost", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=lost"]}, {"name": "a raid", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=raid"]}]},
-			{"id": "LOOP", "name": "The whole game once round: title, run, city, raid, city", "state": "lab", "note": "about a minute and a half", "versions": [{"name": "now", "scene": "transition_lab/whole_loop.tscn", "args": ["--auto"]}]},
+			{"id": "LOOP", "name": "The whole game once round: city, run, city, raid, city", "state": "lab", "note": "about a minute and a half", "versions": [{"name": "now", "scene": "transition_lab/whole_loop.tscn", "args": ["--auto"]}]},
 			{"id": "F3", "name": "Posts, plan, walk, site", "state": "lab", "note": "one by one in the raid groups", "versions": [{"name": "a whole turn", "scene": "raid_board_lab/raid_turn_mock.tscn", "args": []}]},
 			{"id": "F8", "name": "Raid in the middle of a run", "state": "missing", "note": "dropped with the old rules", "versions": []}
 		]},

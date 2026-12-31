@@ -8,7 +8,6 @@ func before_each() -> void:
 	_live = Motion.force_live
 	Motion.force_live = true
 	RunManager.scene_switching_enabled = false
-	RunManager.new_campaign(51)
 
 
 func after_each() -> void:

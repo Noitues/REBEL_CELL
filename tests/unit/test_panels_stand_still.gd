@@ -2,9 +2,6 @@ extends GutTest
 ## The stand-still of the panels always within reach (docs/storyboards/transitions/group_panels.md, section 5), per mode: opened in the
 ## middle of something, left open for three seconds, closed: the same state, the same moment, and no press leaks through.
 
-const COMBAT := "res://scenes/combat/combat_scene.tscn"
-const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
-const HQ := "res://scenes/hq/hq_scene.tscn"
 const OPEN_S := 3.0
 ## Presses that do something in a mode when they reach it.
 const LOUD: Array[int] = [KEY_1, KEY_2, KEY_Q, KEY_E, KEY_X, KEY_Z, KEY_R, KEY_TAB, KEY_SPACE, KEY_ENTER, KEY_M]
@@ -16,7 +13,6 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.new_campaign(1)
 
 
 func after_each() -> void:
@@ -56,7 +52,7 @@ func _click(at: Vector2) -> void:
 		get_viewport().push_input(e, true)
 
 
-## Opens the panels over `scene` in the middle of a motion, presses everything, closes, and compares.
+## (Waits for the panels of the joined game, slice 2.) Opens the panels over `scene` in the middle of a motion, presses everything, closes, and compares.
 func _stands(scene: Control, snapshot: Callable, where: String) -> void:
 	var fired := [0]
 	var moved := Node2D.new()
