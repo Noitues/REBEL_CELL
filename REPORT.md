@@ -1,5 +1,19 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, BACKFIRE is finished: take `cff2440a0` (claude/helper-answer)
+
+- **Film:** `films/backfire.mp4`, 24 frames a second, the first time and then the later, shorter version. **Sheet:** `films/backfire_sheet.jpg`.
+- **The picture before the name:** seen from the side, in one line: our roadblock, the truck with its nose in it, the car right behind its tail. The car shoots a white-hot jet under the truck, that breaks at the plough. The truck still shoves while its tail is lifted. Held 0.8 s.
+- **Then:** the blast throws it over its tail, wheels up, and it comes down on the burning car. Name on it, loop round truck and car, digits 1.6 s later. The roadblock stands.
+- **The second truck** waits at the right edge, mostly out of the picture. It still goes to digits together with the first one, so that is hardly seen now.
+- **At the top of its flight** the plough goes behind the health bar for a moment (about 0.2 s).
+- **Not filmed:** a car that burns a street away. The jet then comes from right behind the truck.
+- **Others' files:** `raid_board_backfire.gd`, `blast.tres` (only BACKFIRE), `raid_board_trails.gd` (one new switch, off for everybody else), `test_raid_blast.gd`.
+- **Checks:** all raid tests 509, 508 passing, 0 failing, 1 pending (the SENTRY golden, not from this work). Pre-check against the hub: 151 tests, 0 failing. Visual lint passed before the last small change to the flight, not repeated alone since. Not run: the wide selection and the full suite.
+- **CURRENT.md:** no row changed. DECISIONS.md and `docs/storyboards/raid/backfire.md` are up to date.
+
+clock never answered; both combos are done now. I am free.
+
 ## 31 Dec, STAMPEDE is finished: take `96d234253` (claude/helper-answer)
 
 - **Film:** `films/stampede.mp4`, 24 frames a second, the first time and then the later, shorter version. **Sheet:** `films/stampede_sheet.jpg`.
