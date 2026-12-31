@@ -105,6 +105,7 @@ var held := false
 var _parts: Array[RaidBoardPart] = []
 var _shown: RaidBoardModel  # the raid the marks have shown a frame of
 var _rested := false  # the camera has come to rest in this phase
+var _over_waits := false  # the raid is over, and its last event is still seen
 var _ending_due := false  # the raid is over; how it ended is shown once the camera is there
 var _event := false  # the camera is at an event of its own accord: the panels make way
 var _away := 0.0  # how far they are gone
@@ -146,19 +147,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	join(RaidBoardEndings.new())
 	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new()]:
 		join(part)
-	marks.raid_over.connect(func(jump: bool) -> void:
-		_go_to_the_door(jump)
-		var at_once := jump or Settings.reduce_motion
-		var takes := look.report_seconds
-		for p in _parts:
-			if p.ending_seconds(_frame) >= 0.0:
-				takes = p.ending_seconds(_frame)
-		_report_in = 0.0 if at_once else takes
-		_ending_due = true
-		if at_once:
-			_end(true)
-		if _report_in <= 0.0:
-			_report(at_once))
+	marks.raid_over.connect(_over)
 
 
 ## Opens the raid `p_model` at frame `at`; `arrive` comes from the city map, whose camera looks from the side.
@@ -250,6 +239,7 @@ func leave_board() -> void:
 	go.hide()
 	_report_in = INF
 	_ending_due = false
+	_over_waits = false
 	_leaving = 0.0
 	_homes.clear()
 	_stay = INF
@@ -384,6 +374,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_frame = model.frames[_index]
 	_know(i, jump)
 	pick.clear()
+	_over_waits = false
 	_stop()
 	var ends: bool = _frame["phase"] in ["stay", "done"]
 	_ending_due = false
@@ -452,6 +443,7 @@ func _begin(q: Dictionary, area: Rect2) -> void:
 	_trap = int(q["trap"])
 	_event_rect = area
 	_waits = true
+	marks.point_at(RaidBoardHands.NOTHING)  # the press is made: whom it would catch is seen now
 	marks.expect(marks.frame(), _frame)
 	marks.drop_combo()
 	marks.name_seconds = look.name_seconds[int(q["length"])]
@@ -789,6 +781,25 @@ func _part_pressed() -> bool:
 	return false
 
 
+## The raid is over: the camera goes to the door, when the last event has been told (`_over_waits`).
+func _over(jump: bool) -> void:
+	_over_waits = not jump and _scene and cues.running()
+	if _over_waits:
+		return
+	_go_to_the_door(jump)
+	var at_once := jump or Settings.reduce_motion
+	var takes := look.report_seconds
+	for p in _parts:
+		if p.ending_seconds(_frame) >= 0.0:
+			takes = p.ending_seconds(_frame)
+	_report_in = 0.0 if at_once else takes
+	_ending_due = true
+	if at_once:
+		_end(true)
+	if _report_in <= 0.0:
+		_report(at_once)
+
+
 ## How it ended is shown, once the camera is at the door.
 func _end(jump: bool) -> void:
 	_ending_due = false
@@ -867,6 +878,8 @@ func _play(delta: float) -> void:
 		if marks.walked() or _idle >= look.tick_seconds:
 			cues.know("walked")
 	_run_cues()
+	if _over_waits and not (_scene and cues.running()):
+		_over(false)
 
 
 func _move_camera(delta: float) -> void:

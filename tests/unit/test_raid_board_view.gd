@@ -855,6 +855,33 @@ func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
 
 
+func test_nobody_stands_in_a_container() -> void:
+	var view := _open("first")
+	view.show_frame(11, true)
+	view.show_frame(12)
+	_run_on(view, 3.0, func() -> bool: return not view._waits)
+	assert_gte(view.stage.near(), 0.5)
+	var box := RaidBoardDrops.spot(view.model, 21, view.look.number(&"DROP_IN"))
+	assert_lt((view.marks._spots[2] as Vector2).distance_to(view.model.corners[15]), 260.0, "it still stands at its corner")
+	assert_gt((view.marks._spots[2] as Vector2).distance_to(box), view.look.box_size.x * 0.5 * view.stage.bulk, "beside the container, not in it")
+
+
+func test_the_last_event_of_a_raid_is_seen_from_close_and_then_its_end() -> void:
+	var view := _open("two")
+	view.show_frame(2, true)
+	view.show_frame(3)
+	view.show_frame(5, true)
+	view.show_frame(6)
+	assert_eq(view.what()["name"], &"WIPEOUT")
+	assert_true(view.at_event(), "the second one of this raid, and the one that decides it")
+	_run_on(view, 6.0, view.told)
+	assert_false(view._door, "first this")
+	_run_on(view, 6.0, func() -> bool: return view._door)
+	assert_true(view._door, "then the door")
+	_run_on(view, 12.0, func() -> bool: return view.phase == RaidBoardPart.REPORT)
+	assert_eq(view.phase, RaidBoardPart.REPORT)
+
+
 func test_the_board_shows_the_same_whatever_comes_next() -> void:
 	var one := _open("two")
 	var other := _open("two")

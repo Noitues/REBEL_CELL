@@ -151,6 +151,7 @@ var _cleared := false  # parked cars are out of the way of this frame's walks
 var _crept: Dictionary = {}  # id -> how far (metres) one that was turned round has already run
 var _huddle: Array[int] = []  # who will be under the container the camera goes down to: they stand close together, at `_huddle_at` (city metres)
 var _huddle_at := Vector2.INF
+var _box_due := -1  # the street a container comes down on in the frame that is waited for
 var _doomed: Array[Dictionary] = []  # units that are out: {unit, from, to (metres), t, hit: seconds until they break, boxed, falls: what a part says of it}
 var _ending := false  # the end is due once the last of them has walked
 var _over_now := false  # and has come
@@ -411,6 +412,7 @@ func caught_in(before: Dictionary, now: Dictionary) -> Array[int]:
 func expect(before: Dictionary, now: Dictionary) -> void:
 	var box := fresh_box(before, now)
 	_huddle.clear()
+	_box_due = box
 	if box >= 0:
 		_huddle = RaidBoardDrops.under(model, box)
 		_huddle_at = RaidBoardDrops.spot(model, box, look.number(&"DROP_IN"))
@@ -1110,7 +1112,10 @@ func _ring_units(us: Array) -> void:
 	var done := {}
 	for u: Dictionary in _now["units"]:
 		var n := int(u["corner"])
-		if us.has(u["id"]) and n >= 0 and not done.has(n):
+		if us.has(u["id"]) and stage.near() > 0.5:  # up close each stands by itself, beside its corner
+			if _spots.has(int(u["id"])):
+				_call.circle("us_%d" % int(u["id"]), stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)), Vector2.ONE * stage.px(look.body_high * stage.bulk * 0.7), GreasePencilMark.Ink.PLAN, n)
+		elif us.has(u["id"]) and n >= 0 and not done.has(n):
 			done[n] = true
 			_call.circle("us%d" % n, _at(n), Vector2.ONE * look.unit_px * 2.0 * k(), GreasePencilMark.Ink.PLAN, n)
 
@@ -1837,13 +1842,38 @@ func _spread() -> Dictionary:
 					at[a] += m[1] * ((room if gone >= 0.0 else -room) - gone)
 	if stage.near() >= 0.5:
 		for a in at.size():
-			at[a] = out_from_under(at[a], home[a])
+			at[a] = out_from_under(_clear_of_box(at[a], home[a], girths[a], _huddle.has(ids[a])), home[a])
 	var out := {}
 	for i in ids.size():
 		out[ids[i]] = at[i]
 	for q in parts:
 		q.places(out, _now)
 	return out
+
+
+## `p`, or the nearest place up another street of corner `n` where a machine of `girth` does not stand in a container that lies there or is about
+## to; `hit`: it is meant for this one.
+func _clear_of_box(p: Vector2, n: int, girth: float, hit: bool) -> Vector2:
+	var boxes: Array = (_now["containers"] as Array) + ([float(_box_due)] if _box_due >= 0 else [])
+	for e: float in boxes:
+		var box := RaidBoardDrops.spot(model, int(e), look.number(&"DROP_IN"))
+		var room := (look.box_size.x + look.body_gap * girth) * 0.5 * stage.bulk
+		if hit or p.distance_to(box) >= room:
+			continue
+		var best := p
+		for i in (model.data["streets"] as Array).size():
+			var s: Dictionary = model.data["streets"][i]
+			if i == int(e) or int(s["a"]) != n and int(s["b"]) != n:
+				continue
+			var line := model.course(i).duplicate()
+			if int(s["b"]) == n:
+				line.reverse()
+			var up := minf(maxf(0.0, room - model.corners[n].distance_to(box)) + look.road_half, PencilShapes.length_of(line) * 0.5)
+			var on := PencilShapes.trim(line, up, up + 1.0)[0]
+			if on.distance_to(box) > best.distance_to(box):
+				best = on
+		p = _on_street(best, n)
+	return p
 
 
 ## The way unit `u` of the frame at hand took to its corner, empty when it did not walk or the frame was shown at once.

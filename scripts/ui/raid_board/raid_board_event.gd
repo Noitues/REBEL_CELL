@@ -69,7 +69,7 @@ static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionar
 ## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL or BOX; name: the combo's, or the
 ## trap's kind; length: FIRST in a campaign, LATER, AGAIN in this raid; dives: whether the camera goes down for it; list: the cue list; trap: the
 ## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
-## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name.
+## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
 func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if off or before.is_empty() or _model == null:
 		return {}
@@ -116,9 +116,11 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	q["cause"] = _model.corners[trap] if trap >= 0 else q["place"]
 	if q["what"] == WALL:
 		q["cause"] = _from_where(before, int(q["street"]))
+	if now["phase"] == "done" and q["length"] == Length.AGAIN:
+		q["length"] = Length.LATER  # what decides the raid is seen from close
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
-	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
+	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]) or now["phase"] == "done")
 	q["list"] = _list_of(q, before, now)
 	return q
 
