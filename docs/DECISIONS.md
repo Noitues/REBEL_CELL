@@ -21791,3 +21791,10 @@ Open questions for the designer:
 - The shop stands in the rooms group's back room. A page of a netrun has the whole picture since the bar went, so `ShopRoom.share` counts in the whole picture.
 - The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
 - The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.
+
+### The way out of a won run (orchestrator's order, 2026-12-31)
+- TAKEN is a picture of its own: with a report to come there is no TO THE CITY that could not be pressed, and the street stands a moment (`RunEndLookData.page_after`) before the papers come.
+- What was taken from the report does not go down with the papers: its chip, note or photo stops beside the runner's photo and slips behind it (`TakenPiece`), so it goes home with them. SKIP: nothing. Any press ends it.
+- The report's photo of the site ends where the runner's photo begins.
+- A tier that opens without a new place in reach is told at once (`CityNewsLookData.tier_alone`, `OpeningLookData.word_alone`) and its word hangs above the places that can be reached. The names of the places come once, after the camera's last move.
+- What a run brought in credits stands over the number, not beside it, where the answers MOVE IN and BACK hang.

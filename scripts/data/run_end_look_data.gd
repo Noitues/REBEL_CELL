@@ -138,6 +138,15 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var word_off_s := 0.4
 ## A page comes over the street: seconds until photo and word have made room, and how much darker the street is under it.
 @export var aside_s := 0.55
+## What was taken from it: its size beside the runner's photo and behind it, how much it grows on the way, how far beside the photo it stops (photo widths), how long
+## it takes to slip behind it (s).
+@export var piece_scale := 0.8
+@export var piece_small := 0.45
+@export var piece_lift := 0.12
+@export var piece_beside := 1.1
+@export var tuck_s := 0.35
+## Before it comes TAKEN stands alone this long after its last beat (s).
+@export var page_after := 0.7
 @export_range(0.0, 1.0) var aside_dark := 0.34
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0

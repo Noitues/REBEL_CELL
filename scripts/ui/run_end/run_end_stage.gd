@@ -63,6 +63,8 @@ var _called := false
 var _fell := false
 var _late := false
 var _sheet_at := 0.0
+## A page of its own comes over this edge once it is at rest: there is no verb, and the edge is read a moment first.
+var page_next := false
 ## How far photo, word and Heat line have made room for a page (`step_aside`), and the dark over the street meanwhile.
 var _aside := 0.0
 var _under: ColorRect = null
@@ -199,7 +201,7 @@ func _hold() -> void:
 func _rest() -> void:
 	_playing = false
 	_asked = true
-	seek(_look.length(_row()))
+	seek(_end_at())
 	HeatPoster.remember(heat_before())  # the city counts from the old Heat
 	rested.emit()
 
@@ -224,6 +226,25 @@ func step_aside(k: float) -> void:
 ## Where our mark is on the house just taken (px of this stage); empty without one.
 func mark_box() -> Rect2:
 	return place.mark_box()
+
+
+## Where the photo hangs when nothing pushes it aside.
+func photo_rest() -> Rect2:
+	return Rect2(_photo_at(photo.size, _px()), photo.size)
+
+
+## What of the picture `on` the photo leaves free beside `mark`.
+func beside_photo(on: Rect2, mark: Rect2) -> Rect2:
+	if not photo.visible:
+		return on
+	var box := photo.get_transform() * Rect2(Vector2.ZERO, photo.size)
+	if box.position.x >= mark.get_center().x:
+		on.end.x = minf(on.end.x, box.position.x)
+	else:
+		var end := on.end.x
+		on.position.x = maxf(on.position.x, box.end.x)
+		on.size.x = end - on.position.x
+	return on
 
 
 ## The stage goes with the way back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
@@ -314,7 +335,7 @@ func _process(delta: float) -> void:
 	_call_photo(next)
 	if not _asked and _wait_at() > 0.0 and next >= _wait_at():
 		_hold()
-	elif next >= _look.length(_row()):
+	elif next >= _end_at():
 		_rest()
 	else:
 		seek(next)
@@ -328,6 +349,11 @@ func _input(event: InputEvent) -> void:
 ## The timetable: the edge's own, or the one its place needs (a run that ends in a room has a way out of it).
 func _row() -> StringName:
 	return place.row() if place != null else edge
+
+
+## When the edge is at rest (s).
+func _end_at() -> float:
+	return _look.length(_row()) + (_look.page_after if page_next else 0.0)
 
 
 func _instant() -> bool:
@@ -502,7 +528,7 @@ func _seek_words() -> void:
 	var h := _k(&"heat")
 	gauge.visible = h > 0.0
 	gauge.modulate.a = h
-	var v := _k(&"verb")
+	var v := 0.0 if page_next else _k(&"verb")
 	verb.visible = v > 0.0
 	verb.modulate.a = v
 	verb.disabled = v < 1.0

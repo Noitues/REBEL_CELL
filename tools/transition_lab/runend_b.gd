@@ -12,6 +12,8 @@ const READ := 0.8
 const TAIL := 2.0
 const LONGEST := 90.0
 
+## What is taken from the report of a won run: --take=<offer>.
+var _choice := "nr:skip"
 var _game: BGame
 var _pilot := BJumpDriver.new()
 
@@ -22,6 +24,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--edge="):
 			edge = a.trim_prefix("--edge=")
+		elif a.begins_with("--take="):
+			_choice = "nr:take:%d" % int(a.trim_prefix("--take="))
 	AudioDirector.muted = true
 	BJumpDriver.enable()
 	RunWorld.forced = true
@@ -139,7 +143,7 @@ func _end() -> void:
 	if _game.view is BNetrunRewardView:
 		_say("reward")
 		await _wait(READ)
-		_game.apply_intent("nr:skip")
+		(_game.view as BNetrunRewardView).intent.emit(_choice)
 	else:
 		_say("TO THE CITY")
 		stage.verb.pressed.emit()
