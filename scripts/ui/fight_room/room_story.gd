@@ -100,7 +100,45 @@ func _tanks() -> void:
 	_tank_ends(full, r, tall)
 	for i in ROUND:
 		_side(full, r * 0.92, i, r * 0.5, tall, tall, _glow)
+	_liquid(full, r * 0.92, r * 0.5, tall)
 	_worm(full + Vector3(-r * 0.14, r * 0.5 + (tall - r * 0.5) * 0.52, r * 0.96), r)
+
+
+## What tells a full tank at `at` from a lamp: the air over the liquid, its line, bubbles that rise in it, and the shine down its glass.
+func _liquid(at: Vector3, r: float, low: float, tall: float) -> void:
+	var level := lerpf(low, tall, 0.93)
+	for i in ROUND:
+		var k := cos(TAU * (i + 0.5) / ROUND)
+		if k > 0.0:
+			_side(at, r * 1.004, i, level, tall, tall, _glow * 0.34)
+			_side(at, r * 1.008, i, level - r * 0.045, level, level, _glow.lerp(Palette.NO_TINT, 0.6) * 1.2)
+	var near := at + Vector3(0.0, 0.0, r * 1.02)
+	for i in SHARDS.size():
+		var up := lerpf(low, level, 0.06 + 0.88 * float(i) / SHARDS.size())
+		var side := (0.46 + 0.16 * SHARDS[i]) * (1.0 if i % 3 != 0 else -1.0)
+		var size := r * (0.030 + 0.050 * SHARDS[(i + 3) % SHARDS.size()])
+		_bubble(near + Vector3(side * r, up, 0.0), size)
+	for s: Vector2 in [Vector2(-0.66, 0.07), Vector2(-0.52, 0.025)]:
+		_flat(_square(at + Vector3(s.x * r, (low + level) * 0.5, r * 0.90), s.y * r, (level - low) * 0.94), _glow.lerp(Palette.NO_TINT, 0.45))
+
+
+## A bubble: a ring of light with the liquid in it.
+func _bubble(mid: Vector3, r: float) -> void:
+	for ring: Array in [[1.0, _glow.lerp(Palette.NO_TINT, 0.7) * 1.2, 0.0], [0.62, _glow * 0.8, 0.004]]:
+		for i in range(0, 8, 2):
+			var q := [mid + Vector3(0.0, 0.0, ring[2])]
+			for n in 3:
+				var a := TAU * (i + n) / 8.0
+				q.append(mid + Vector3(cos(a) * r * float(ring[0]), sin(a) * r * float(ring[0]), ring[2]))
+			_flat(q, ring[1])
+
+
+## The planes of a block of ice behind a pane round `mid`: flat, each in a tone of its own.
+func _ice(mid: Vector3, wide: float, high: float, tone: float) -> void:
+	var c := [mid + Vector3(-wide, -high, 0.0) * 0.5, mid + Vector3(wide, -high, 0.0) * 0.5, mid + Vector3(wide, high, 0.0) * 0.5, mid + Vector3(-wide, high, 0.0) * 0.5]
+	var heart := mid + Vector3(wide * (SHARDS[1] - 0.5) * 0.5, high * 0.12, 0.0)
+	for i in 4:
+		_flat([heart, c[i], c[(i + 1) % 4], c[(i + 1) % 4]], _frost * tone * [0.62, 0.86, 1.25, 1.0][i])
 
 
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
@@ -227,7 +265,7 @@ func _lockers() -> void:
 				continue
 			_kit.box(mid + Vector3(0.0, 0.0, 0.03), Vector3(wide * 0.90, high * 0.90, 0.06), _prop * 1.7, PROP)
 			var pane := mid + Vector3(0.0, high * 0.10, 0.075)
-			_flat(_square(pane, wide * 0.56, high * 0.46), _frost * (0.42 + 0.22 * float((row * 2 + int(side > 0.0)) % 3)))
+			_ice(pane, wide * 0.56, high * 0.46, 0.42 + 0.22 * float((row * 2 + int(side > 0.0)) % 3))
 			var rim := _frost.lerp(Palette.NO_TINT, 0.4)
 			var low := pane + Vector3(-wide * 0.28, -high * 0.23, 0.006)
 			for k in 6:  # frost grows up from the pane's edge
@@ -301,6 +339,10 @@ func _one_egg(foot: Vector3, r: float, tall: float, open: bool, n: int) -> void:
 		var p := _egg_wide(a) * r
 		var q := _egg_wide(b) * r
 		_flat([foot + Vector3(-p, a * tall, 0.0), foot + Vector3(p, a * tall, 0.0), foot + Vector3(q, b * tall, 0.0), foot + Vector3(-q, b * tall, 0.0)], skin)
+		if a < 0.3:  # the shelf's light in its foot
+			_flat([foot + Vector3(-p, a * tall, 0.002), foot + Vector3(p, a * tall, 0.002), foot + Vector3(q, b * tall, 0.002), foot + Vector3(-q, b * tall, 0.002)], _egg * (1.15 - a))
+		if a > 0.45 and a < 0.85:  # it is wet
+			_flat([foot + Vector3(-p * 0.80, a * tall, 0.006), foot + Vector3(-p * 0.62, a * tall, 0.006), foot + Vector3(-q * 0.62, b * tall, 0.006), foot + Vector3(-q * 0.80, b * tall, 0.006)], _egg.lerp(Palette.NO_TINT, 0.55))
 		_flat([foot + Vector3(p * 0.62, a * tall, 0.004), foot + Vector3(p, a * tall, 0.004), foot + Vector3(q, b * tall, 0.004), foot + Vector3(q * 0.62, b * tall, 0.004)], skin * 0.62)
 	for i in 7:  # curled up in it
 		var a := TAU * (0.12 + 0.62 * i / 7.0) + n
@@ -330,6 +372,7 @@ func _window_tank() -> void:
 		return
 	for i in ROUND:
 		_side(at, r * 0.92, i, r * 0.5, tall, tall, _glow)
+	_liquid(at, r * 0.92, r * 0.5, tall)
 	_worm(at + Vector3(0.0, r * 0.5 + (tall - r * 0.5) * 0.5, r * 0.97), r * 1.15)
 
 

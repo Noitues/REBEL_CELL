@@ -102,7 +102,9 @@ static func _link(a: PackedVector3Array, b: PackedVector3Array) -> Array:
 ## The whole run: {stand: WorldPose, rec}.
 func overview_state() -> Dictionary:
 	if not _states.has("ov"):
-		var all := _stand(rooms().keys(), float(_look()["overview_least"]))  # low: the street lies flat, the route stands in the middle of the picture
+		var part: Array = _look()["overview_free"]
+		# as near as the run lets it, and low: its houses fill the picture, not the road before them or the roofs behind
+		var all := _stand(rooms().keys(), float(_look()["overview_least"]), Vector2(part[0], part[1]), float(_look()["overview_air"]))
 		all.pitch = float(_look()["overview_pitch"])
 		all.target.y = float(_look()["overview_up"]) * _world.look.metre
 		_states["ov"] = {"stand": all, "rec": {}}
@@ -133,14 +135,14 @@ static func _look() -> Dictionary:
 	return StreetRouteConfigData.shipped().world
 
 
-## The stand before the street that shows the rooms `ids`, at least `least` metres of street, all of it in the free part of the picture.
-func _stand(ids: Array, least: float) -> WorldPose:
+## The stand before the street that shows the rooms `ids`, at least `least` metres of street, all of it between the shares `free` of the picture's width, with `air` metres of street round them.
+func _stand(ids: Array, least: float, free: Vector2 = Vector2(_free.position.x, _free.end.x), air: float = float(_look()["room_air"])) -> WorldPose:
 	var from := INF
 	var to := -INF
 	for id: String in ids:
 		from = minf(from, float(rooms()[id]["u"]))
 		to = maxf(to, float(rooms()[id]["u"]))
-	var across := maxf(least, (to - from + float(_look()["room_air"])) / _free.size.x)
-	var out := _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)
+	var across := maxf(least, (to - from + air) / (free.y - free.x))
+	var out := _world.street_pose((from + to) * 0.5 - ((free.x + free.y) * 0.5 - 0.5) * across, across)
 	out.target.y = float(_look()["decision_up"]) * _world.look.metre  # low enough for the wet road
 	return out

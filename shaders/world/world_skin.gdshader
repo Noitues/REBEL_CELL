@@ -22,6 +22,7 @@ uniform vec4 front_lamp = vec4(0.0, 1.0, 0.0, 46.0); // one lamp that shines dow
 uniform vec3 front_lamp_light : source_color = vec3(0.0);
 uniform float front_at = 15.0; // metres from the middle of the street to the fronts
 uniform float is_room = 0.0;
+uniform float shops_back = 0.0; // while the whole run is in the picture: what the shops at the street lose of their light, each its own share
 uniform float panes = 0.0; // 1: a lit storey, behind frames, some of it dark
 uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // WorldStreetLight: along the street, up; its root
 varying vec3 at;
@@ -103,6 +104,11 @@ void fragment() {
 		float frame = max(step(f.x, 0.09), max(step(f.y, 0.08), step(abs(f.x - 0.54), 0.03)));
 		col *= mix(0.55, h < 0.42 ? 0.12 : (h < 0.7 ? 0.45 : 1.0), near) * (1.0 - 0.85 * frame * near);
 		col *= 1.0 - 0.45 * near * step(0.62, ws_hash(floor(cell) + 11.0)) * step(0.5, f.y) * step(0.4, fract(f.y * 9.0)); // blinds
+	}
+	if (emit > 0.0 && is_room < 0.5 && loose < 0.5 && up < 7.0) {
+		float shop = ws_hash(vec2(floor(s.x / 17.0), 5.0));
+		vec3 even = mix(col, vec3(dot(col, vec3(0.333))) * (shop < 0.5 ? vec3(1.2, 0.95, 0.7) : vec3(0.7, 1.05, 1.2)), 0.55); // fewer colours in one window
+		col = mix(col, even * (1.0 - shops_back) * (0.55 + 0.75 * shop), step(0.001, shops_back) * min(1.0, shops_back * 3.0));
 	}
 	if (emit > 0.0 && loose > 0.5) col *= ws_fallen(s.x);
 	bool mine = up < ours;

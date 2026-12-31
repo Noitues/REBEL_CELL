@@ -223,7 +223,7 @@ func overview_state() -> Dictionary:
 
 
 ## The stand before the rooms `ids`: before the gate where H1 (`HqApproach`) comes to rest, so that the run begins in its last picture; else the eye is before the front of the highest one's floor, so that both strands stand left and right.
-func _stand(ids: Array, _least: float) -> WorldPose:
+func _stand(ids: Array, _least: float, _between: Vector2 = Vector2.ZERO, _air: float = 0.0) -> WorldPose:
 	if ids.all(is_gate):
 		return EyePose.seeing(HqPose.gate().world_pose(_world.look.metre))
 	var on := _floors(ids)
