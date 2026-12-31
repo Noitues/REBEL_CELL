@@ -603,9 +603,15 @@ func running_slot() -> int:
 	return 0 if own_file() else slots.latest(true)
 
 
-## The seed a new campaign is offered with. The rules never read the clock.
+## The seed a new campaign is offered with, the same one until a campaign has begun: every city that is built stays in memory. The rules never
+## read the clock.
 func fresh_seed() -> int:
-	return 1 + int(Time.get_unix_time_from_system()) % SEEDS
+	if _offered == 0:
+		_offered = 1 + int(Time.get_unix_time_from_system()) % SEEDS
+	return _offered
+
+
+var _offered := 0
 
 
 ## The campaign `made` of the loader is on show from now on, saved in `path`; its screen is not shown yet (`refresh`). Why not, in words; "": it is.
@@ -620,6 +626,7 @@ func take_campaign(made: Variant, path: String, fresh: bool) -> String:
 	_prefetch_after(city_seed_of(gs.c.seed))
 	_msg.text = ""
 	if fresh:
+		_offered = 0
 		_fw_switch(gs)
 		_guided_switch(gs)
 		if autosave:

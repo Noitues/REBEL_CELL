@@ -34,6 +34,8 @@ const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
 ## The menu goes so fast (seconds) when the camera leaves the title.
 const LEAVE_SECONDS := 0.15
+## A city that has been on the page for so long is built in advance.
+const SEED_RESTS := 0.6
 
 var game: BGame = null
 ## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
@@ -285,9 +287,18 @@ func _open_choices() -> void:
 	choices = CampaignPage.new(game.fresh_seed())
 	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
 	choices.back_pressed.connect(show_main)
-	choices.city_seed.changed.connect(func(_i: int) -> void: game.loader.ask_new(int(choices.plan()["seed"])))
+	var rests := Timer.new()  # a city that is only leafed past is not built
+	rests.one_shot = true
+	rests.wait_time = SEED_RESTS
+	rests.timeout.connect(_ask_chosen)
+	choices.add_child(rests)
+	choices.city_seed.changed.connect(func(_i: int) -> void: rests.start())
 	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_set_page(_titled("NEW CAMPAIGN", choices), NEW)
+	_ask_chosen()
+
+
+func _ask_chosen() -> void:
 	game.loader.ask_new(int(choices.plan()["seed"]))
 
 

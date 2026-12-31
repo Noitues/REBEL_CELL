@@ -21341,3 +21341,8 @@ Ruled by the orchestrator, 2026-12-31:
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
+
+- Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
+- `levels_won` and `level_max` of `b_cell_config.tres` are the port's own: the importer writes them (`CELL_PORT_FIELDS`), so the next import keeps them.

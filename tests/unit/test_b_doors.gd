@@ -295,3 +295,11 @@ func test_every_sticker_says_in_plain_words_what_it_does() -> void:
 	var says: Array = _title().page.find_children("Word", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_eq(says, ["CONTINUE", "NEW CAMPAIGN"])
 	assert_eq(_title().find_children("*", "CrtWindow", true, false).size(), 0, "no frame is left on the title")
+
+
+func test_the_new_page_offers_the_same_city_until_a_campaign_has_begun() -> void:
+	var first := game.fresh_seed()
+	assert_eq(game.fresh_seed(), first)
+	_title().press_new()
+	await _new_page()
+	assert_eq(int(_title().choices.plan()["seed"]), first, "leafing through the menu builds no city after city")
