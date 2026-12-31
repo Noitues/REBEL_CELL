@@ -30,7 +30,8 @@ static func climb(session: NetrunSession, corp: CorporationData, size: Vector2) 
 	var world := World.of_session()
 	_open(world, size)
 	world.prepare_street(CityViewModel.THEIRS, HqEdge.ART)
-	return HelixRouteData.of_ladder(world, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), String(corp.id))
+	return HelixRouteData.of_ladder(world, NetrunArtExport.run_graph_json(session.run.map, NetrunArtExport.run_id(session.run)), String(corp.id),
+		HqLadderWords.kind_overrides(session.run.map))
 
 
 ## Where campaign site `id` of `corp` lies in the city: (the city's place, which stretch of its street, from 0). By its district: a place of its own tier, or the

@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // light. `kind`: 0 stone, 1 tube, 2 window, 3 dark metal (the plinth), 4 what stands on the plinth (COLOR: its own, alpha 0: it burns).
 #include "res://shaders/world/world_street.gdshaderinc"
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/world/world_bloom.gdshaderinc"
 uniform float levels[5]; // each power, from the foot up: 0 out, 1 as ever, between: it has run that far up its fifth; more: it flares
 uniform float gap = 1.2; // world units that stay dark between two fifths
 uniform float gap_px = 6.0; // seen from far off the dark between two fifths keeps this many px of the screen
@@ -24,6 +25,7 @@ uniform float metre = 0.1; // for the plinth's ground: world units
 uniform vec2 lamps[8]; // metres from the middle
 uniform vec4 deck_look = vec4(24.0, 0.55, 0.9, 42.0); // how wide a lamp's light is, how strong; how bright its lines burn; half the stepped middle
 uniform vec2 bay = vec2(6.4, 74.0);
+uniform vec3 bloom_up = vec3(0.0, 40.0, 0.0); // THE BLOOM climbs it: how high its front stands, metres below it until all is overgrown, strength (0: none)
 uniform int rooms = 0; // of a run, that stand open in it (`GenomeCore.open_rooms`)
 uniform mat4 room_into[24]; // into each one's window: x along it, y up, z out
 uniform vec4 room_half[24]; // half its window (x, y), how deep it goes (z), 1 = an oval window (w); world units
@@ -145,6 +147,16 @@ void fragment() {
 		vec2 p = (at.xz - middle) / metre;
 		vec4 own = kind == 4 ? COLOR : vec4(0.13, 0.15, 0.165, 1.0);
 		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, max(taken, min(levels[0], 1.0)), glow);
+	}
+	if (bloom_up.z > 0.0 && kind != 4) {
+		vec2 p = vec2(at.x + at.z * 0.7, at.y) / metre;
+		float grown = clamp((bloom_up.x - p.y + (ws_noise(p * 0.05) - 0.3) * 12.0) / bloom_up.y, 0.0, 1.0);
+		if (grown > 0.0) {
+			if (kind == 1 || kind == 2) col = mix(col, bloom_light * (dot(col, vec3(0.3, 0.5, 0.2)) * 1.5 + 0.06), floor(grown * 4.0 + 0.5) / 4.0 * 0.85);
+			vec3 v = wb_vines(p * 0.45, grown, px / metre * 0.45); // larger than in a street: it is seen from farther off
+			col = mix(col, bloom_body * (0.5 + 0.7 * grown), v.x * 0.95);
+			col += bloom_light * (v.y * 1.1 + v.z * 0.7 + 0.05 * grown) * bloom_up.z;
+		}
 	}
 	ALBEDO = mix(col, ws_haze(col, VERTEX.z, at.y * 10.0), climbs > 0.0 ? 0.15 : 0.5); // it shines through the haze of the street
 }

@@ -147,6 +147,12 @@ func open_rooms(windows: Array[Transform3D], sizes: PackedVector3Array, ovals: A
 			m.set_shader_parameter(&"room_half", half)
 
 
+## THE BLOOM climbs its strands: its front stands `high` metres above the ground, `full` metres below it all is overgrown; `strength` 0: there is none.
+func set_bloom(high: float, full: float, strength: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter(&"bloom_up", Vector3(high, full, strength))
+
+
 ## How far its gate is open, 0 to 1.
 func set_gate(open: float) -> void:
 	for m in _mats:

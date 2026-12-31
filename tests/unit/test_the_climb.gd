@@ -65,6 +65,10 @@ func test_places_come_from_the_maps_own_count_and_every_choice_is_in_the_picture
 	assert_eq(climb.rooms().size(), _s.run.map.layers.reduce(func(n: int, l: Array) -> int: return n + l.size(), 0))
 	var rig := view.rig as HelixRouteRig
 	assert_eq(rig.halls.size(), climb.rooms().size() - 1, "a hall for every room but the crown")
+	var rests := _s.run.map.all_nodes().filter(func(n: Dictionary) -> bool: return n.get("rest", false))
+	assert_gt(rests.size(), 0)
+	for n: Dictionary in rests:
+		assert_eq(rig.halls[String(n["id"])].kind, "rest", "a Ward rest looks like one")
 	for id: String in climb.rooms():
 		var options: Array = climb.run_graph["edges"].filter(func(e: Dictionary) -> bool: return e["a"] == id).map(func(e: Dictionary) -> String: return e["b"])
 		if options.is_empty():
@@ -129,3 +133,14 @@ func test_before_the_crown_the_last_room_shuts() -> void:
 	assert_not_null(view.last_room, "the fight is in it")
 	view.passage_end_street()
 	assert_null(view.last_room, "outside again it is gone")
+
+
+func test_the_bloom_climbs_the_strands_as_far_as_the_rules_say() -> void:
+	var b := _s.run.corp_theme.solace
+	b.layer_milli = 5000
+	b.front_milli = 3500
+	var view := await _stand_on(5)
+	var climb := view.climb()
+	var up: Vector3 = World.of_session().core.materials()[0].get_shader_parameter(&"bloom_up")
+	assert_almost_eq(up.x, (climb.height_of(3.0) + climb.height_of(4.0)) * 0.5, 0.01)
+	assert_gt(up.z, 0.0)

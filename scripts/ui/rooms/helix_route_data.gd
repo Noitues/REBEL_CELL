@@ -11,9 +11,14 @@ var core: GenomeCore
 var rungs := 0
 
 
-## The climb of `graph` (`NetrunArtExport.run_graph_json`) in the city `world` shows.
-static func of_ladder(world: World, graph: Dictionary, corp: String) -> HelixRouteData:
+var _kinds: Dictionary = {}
+
+
+## The climb of `graph` (`NetrunArtExport.run_graph_json`) in the city `world` shows. `kinds`: node id -> what a room looks like where the map alone does not
+## say it (`HqLadderWords.kind_overrides`: a Ward rest).
+static func of_ladder(world: World, graph: Dictionary, corp: String, kinds: Dictionary = {}) -> HelixRouteData:
 	var d := HelixRouteData.new()
+	d._kinds = kinds
 	d.run_graph = JSON.parse_string(JSON.stringify(graph))
 	d.site = CityViewModel.THEIRS
 	d.corp_id = corp
@@ -36,6 +41,20 @@ func floor_of(r: int) -> int:
 	return roundi(lerpf(on["bridges"][0], on["bridges"][1], 0.0 if rungs <= 2 else float(r - 2) / (rungs - 2)))
 
 
+## How high (metres above the ground) the run's step `layers` is, 1 = the gate; a fraction: between two.
+func height_of(layers: float) -> float:
+	var low := clampi(floori(layers), 0, rungs + 2)
+	return lerpf(_high(low), _high(mini(low + 1, rungs + 2)), clampf(layers - low, 0.0, 1.0))
+
+
+func _high(layer: int) -> float:
+	if layer <= 0:
+		return -float(helix()["bloom"]["full"])
+	if layer == 1:
+		return 0.0
+	return core.strand(GenomeCore.FLOORS if layer >= rungs + 2 else floor_of(layer - 1), 0, GenomeCore.WINDOW_UP).y
+
+
 static func helix() -> Dictionary:
 	return _look()["helix"]
 
@@ -46,7 +65,8 @@ func _place() -> void:
 		var id := String(n["id"])
 		node_ids.append(id)
 		var layer := int(n["layer"])
-		var room := {"kind": n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
+		var kind := String(_kinds.get(id, n["type"]))
+		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
 		if layer == 1:
 			room.merge(_gate())
 		elif layer == rungs + 2:

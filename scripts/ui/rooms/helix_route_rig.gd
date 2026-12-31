@@ -9,6 +9,9 @@ const OUTLINE := 40
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
 var _seen: Array[String] = []
+var _bloom_now := INF  # metres above the ground
+var _bloom_goal := 0.0
+var _bloom_rate := 0.0
 
 
 func climb() -> HelixRouteData:
@@ -23,6 +26,9 @@ func _process(delta: float) -> void:
 	super(delta)
 	if _built:
 		_open_seen()
+	if is_finite(_bloom_now) and _bloom_now != _bloom_goal:
+		_bloom_now = move_toward(_bloom_now, _bloom_goal, minf(delta, LONGEST_FRAME) * _bloom_rate)
+		_lay_bloom()
 
 
 func _raise() -> void:
@@ -75,6 +81,7 @@ func _exit_tree() -> void:
 	halls.clear()
 	if is_instance_valid(world) and is_instance_valid(world.core):
 		world.core.open_rooms([], PackedVector3Array(), [])
+		world.core.set_bloom(0.0, 1.0, 0.0)
 
 
 func open_hall(id: String) -> WorldRoom:
@@ -131,3 +138,17 @@ func room_outline_px(id: String) -> PackedVector2Array:
 
 func show_bloom(layers: float, band: int, strength: float) -> void:
 	_bloom_told = [layers, band, strength]
+	_bloom_goal = climb().height_of(layers)
+	if _instant() or not is_finite(_bloom_now):
+		_bloom_now = _bloom_goal
+	_bloom_rate = absf(_bloom_goal - _bloom_now) / float(_bloom_look()["creep_s"])
+	_lay_bloom()
+
+
+static func _bloom_look() -> Dictionary:
+	return StreetRouteConfigData.shipped().world["bloom"]
+
+
+func _lay_bloom() -> void:
+	var glow: Array = _bloom_look()["glow"]
+	climb().core.set_bloom(_bloom_now, float(HelixRouteData.helix()["bloom"]["full"]), float(_bloom_told[2]) * float(glow[clampi(int(_bloom_told[1]), 0, glow.size() - 1)]))
