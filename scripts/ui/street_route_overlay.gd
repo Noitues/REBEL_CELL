@@ -58,8 +58,8 @@ var lit_all := false
 var dots := false
 ## How far the whole run is in the picture (0 to 1): then the signs are larger.
 var spread := 0.0
-## The rooms on offer have their words right of their windows: the arrow leaves them their place.
-var words_right := true
+## What is written at the rooms (`RoomWords`), px: the arrow keeps clear of it.
+var said: Array[Rect2] = []
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -95,6 +95,8 @@ var target_left := false
 var behind := Callable()
 ## Gives what hangs before the paths, as outlines in px: a line goes on behind them. None: nothing does.
 var covers := Callable()
+## Gives the lit signs on the walls, as outlines in px: the arrow lies on none while there is another place.
+var signs := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -889,12 +891,14 @@ func _lay_arrow(tid: String, kk: float) -> void:
 func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	var rooms: Array[Rect2] = []
 	for id: String in state["options"]:
-		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if words_right else 0.0))
+		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if said.is_empty() else 0.0))
+	rooms.append_array(said)
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
 	var boards: Array[Rect2] = []
-	if covers.is_valid():
-		for board: PackedVector2Array in covers.call():
-			boards.append(_box_of(board))
+	for from: Callable in [covers, signs]:
+		if from.is_valid():
+			for board: PackedVector2Array in from.call():
+				boards.append(_box_of(board))
 	for taken: Array[Rect2] in ([rooms + boards, rooms] as Array[Array]):
 		for i in ARROW_TRIES:
 			var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)

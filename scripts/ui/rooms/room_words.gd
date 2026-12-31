@@ -91,11 +91,17 @@ func _process(_delta: float) -> void:
 		if s.visible:
 			seen.append(id)
 	var fits := _choose_sides(seen, k)
-	_overlay.words_right = seen.any(func(id: String) -> bool: return _sides[id] > 0.0)
+	_overlay.said.clear()
 	for id in seen:
 		var s: VinylSticker = _words[id]
 		s.place_center((_clear(_box(id, float(_sides[id]), k)).get_center() / k).round())
 		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
+		if s.modulate.a > 0.5:
+			var box := s.get_transform() * s.body_rect
+			_overlay.said.append(Rect2(box.position * k, box.size * k))
+			var note := _note_of(id)
+			if note.has_area():
+				_overlay.said.append(Rect2(note.position * k, note.size * k))
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
@@ -107,19 +113,30 @@ func _process(_delta: float) -> void:
 
 ## The lines under the words of rooms new to the player; none over the whole run.
 func _draw() -> void:
-	if notes.is_empty() or _overlay.spread > 0.5:
-		return
-	var px := roundi(LETTERS * _overlay.size.y / PAGE_H * NOTE)
 	for id: String in _words:
-		var s: VinylSticker = _words[id]
-		var note := String(notes.get(_overlay.kind_name(id), ""))
-		if note == "" or not s.visible:
-			continue
-		var wide := Palette.hand().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var box := s.get_transform() * s.body_rect
-		var at := Vector2(clampf(box.position.x, 0.0, maxf(0.0, _overlay.size.x / scale.x - wide)), box.end.y + px * (1.0 + NOTE_AIR))
-		draw_string_outline(Palette.hand(), at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, px, RIM, Palette.VINYL_EXTRUDE)
-		draw_string(Palette.hand(), at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.STICKER_SAFE)
+		var box := _note_of(id)
+		if box.has_area():
+			var px := _note_px()
+			var at := box.position + Vector2(0, px)
+			draw_multiline_string_outline(Palette.hand(), at, notes[_overlay.kind_name(id)], HORIZONTAL_ALIGNMENT_LEFT, box.size.x, px, -1, RIM, Palette.VINYL_EXTRUDE)
+			draw_multiline_string(Palette.hand(), at, notes[_overlay.kind_name(id)], HORIZONTAL_ALIGNMENT_LEFT, box.size.x, px, -1, Palette.STICKER_SAFE)
+
+
+func _note_px() -> int:
+	return roundi(LETTERS * _overlay.size.y / PAGE_H * NOTE)
+
+
+## Where the line under the word of room `id` is written, in this node's own px; without area where there is none. It never runs over the window.
+func _note_of(id: String) -> Rect2:
+	var s: VinylSticker = _words[id]
+	var note := String(notes.get(_overlay.kind_name(id), ""))
+	if note == "" or not s.visible or _overlay.spread > 0.5:
+		return Rect2()
+	var px := _note_px()
+	var box := s.get_transform() * s.body_rect
+	var at := Vector2(box.position.x, box.end.y + px * NOTE_AIR)
+	var wide := (_overlay.size.x if float(_sides.get(id, 1.0)) > 0.0 else _overlay.sign_box(id).position.x) / scale.x - at.x
+	return Rect2(at, Vector2(wide, Palette.hand().get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y))
 
 
 ## `box` of a word, moved down until PAUSE, HQ and CREW are free.

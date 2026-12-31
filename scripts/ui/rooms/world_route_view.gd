@@ -22,6 +22,7 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	_words = RoomWords.new(overlay)
 	overlay.add_child(_words)
 	overlay.covers = ground().boards_px
+	overlay.signs = ground().signs_px
 	node_confirmed.connect(_words.take)
 
 
