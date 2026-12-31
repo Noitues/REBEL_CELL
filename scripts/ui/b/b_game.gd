@@ -45,7 +45,6 @@ const END_PATH := "res://scenes/b/b_end.tscn"
 const WARM_DELAY_S := 0.5
 ## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
 const WORKSHOP_PATHS: Dictionary = {
-	"weapons": "res://scripts/ui/b_hq/b_weapons_screen.gd",
 	"talents": "res://scripts/ui/b_hq/b_talents_screen.gd",
 	"dossier": "res://scripts/ui/b_hq/b_dossier_screen.gd",
 }
@@ -81,7 +80,6 @@ static func fight_cover_size() -> Vector2:
 static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
-	n += ClosedNotebook.prewarm(TranslationServer.translate("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, BHqScreen.DOOR_COVER)
 	n += int((_res(HQ_PATH) as GDScript).call("warm"))
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
@@ -1116,15 +1114,18 @@ func open_market() -> void:
 		overlay.call("to_market")  # by name: this script is loaded before the screens' looks are
 
 
-## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_WEAPONS / TAB_TALENTS / TAB_DOSSIER) over the
+## SC1: opens one of the HQ workshop screens (BWorkshopScreen.TAB_TALENTS / TAB_DOSSIER; TAB_WEAPONS = the ARMORY of HQ) over the
 ## shown screen (the map: its CREW / MARKET doors). Its moves go through the session and come back to it as
 ## `show_result`; a sibling tab opens that screen, the DEFENSE door the HQ upgrades (`open_hq`), ESC closes; a move that
 ## leaves the screen (a raid called, say) closes it.
 func open_workshop(tab: String) -> void:
 	if gs == null:
 		return
+	if tab == BWorkshopScreen.TAB_WEAPONS:
+		open_market()
+		return
 	_close_overlay()
-	var sc: Script = _res(String(WORKSHOP_PATHS.get(tab, WORKSHOP_PATHS[BWorkshopScreen.TAB_WEAPONS]))) as Script
+	var sc: Script = _res(String(WORKSHOP_PATHS.get(tab, WORKSHOP_PATHS[BWorkshopScreen.TAB_DOSSIER]))) as Script
 	var ws: BWorkshopScreen = sc.new()
 	ws.name = "WorkshopOverlay"
 	_open_overlay(ws)
