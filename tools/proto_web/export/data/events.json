@@ -1,0 +1,387 @@
+{
+ "note": "K7: events as data, no story text. pick FIXED = every option has one visible effect, RANDOM = an option's effect is rolled when it is taken; kind DECISION = the effects are shown, UNKNOWN = only the price is shown. The pick of an event node: the eligible rows (tier, requires, once, lever eventNew) sorted by id; one row = no draw; else one draw on the campaign stream by weight. EV_STASH is today's dead drop / stash (street and Corp HQ room), unchanged; the other rows are new_1201.",
+ "lever": "eventData",
+ "lever_default": 1,
+ "sublever": "eventNew",
+ "sublever_default": 1,
+ "closed_verbs": {
+  "cost": [
+   "NONE",
+   "CREDITS",
+   "LOSE_CARD"
+  ],
+  "loss": [
+   "HEAT_UP"
+  ],
+  "gain": [
+   "HEAL",
+   "IMPLANT",
+   "UPGRADE_CARD",
+   "UPGRADE_RANDOM",
+   "CREDITS",
+   "HEAT_DOWN",
+   "CARD_OFFER"
+  ],
+  "needs": [
+   "STREET",
+   "HURT",
+   "IMPLANT_OFFER",
+   "UPGRADEABLE",
+   "NOTHING_ELSE",
+   "HEAT_UP_OK",
+   "HEAT_DOWN_OK",
+   "SELLABLE"
+  ]
+ },
+ "fields": [
+  "id",
+  "label",
+  "tiers",
+  "weight",
+  "pick",
+  "kind",
+  "requires {seen, held, class}",
+  "once",
+  "new_1201",
+  "options[{id, label, cost {verb, n | lever}, loss [{verb, n}], gain [{verb, n | lever}] | outcomes [{w, gain}] + fallback, needs [tokens], choose}]"
+ ],
+ "per_tier": {
+  "1": {
+   "today": [
+    "EV_STASH"
+   ],
+   "new_1201": [
+    "EV_BLACK_MARKET",
+    "EV_CRATE",
+    "EV_FIXER_FAVOR"
+   ]
+  },
+  "2": {
+   "today": [
+    "EV_STASH"
+   ],
+   "new_1201": [
+    "EV_BLACK_MARKET",
+    "EV_CRATE",
+    "EV_FIXER_FAVOR"
+   ]
+  },
+  "3": {
+   "today": [
+    "EV_STASH"
+   ],
+   "new_1201": [
+    "EV_BLACK_MARKET",
+    "EV_CRATE",
+    "EV_FIXER_FAVOR"
+   ]
+  },
+  "HQ": {
+   "today": [
+    "EV_STASH"
+   ],
+   "new_1201": [
+    "EV_BLACK_MARKET",
+    "EV_CRATE",
+    "EV_FIXER_FAVOR"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "EV_BLACK_MARKET",
+   "label": "Black market",
+   "tiers": [
+    1,
+    2,
+    3,
+    "HQ"
+   ],
+   "weight": 4,
+   "pick": "FIXED",
+   "kind": "DECISION",
+   "requires": {},
+   "once": false,
+   "new_1201": true,
+   "options": [
+    {
+     "id": "buy",
+     "label": "Buy a card",
+     "cost": {
+      "verb": "CREDITS",
+      "n": 8
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "CARD_OFFER",
+       "n": 1
+      }
+     ],
+     "needs": []
+    },
+    {
+     "id": "sell",
+     "label": "Sell a card",
+     "cost": {
+      "verb": "LOSE_CARD",
+      "n": 1
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "CREDITS",
+       "n": 5
+      }
+     ],
+     "needs": [
+      "SELLABLE"
+     ],
+     "choose": "CARD"
+    },
+    {
+     "id": "leave",
+     "label": "Move on",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [],
+     "needs": []
+    }
+   ]
+  },
+  {
+   "id": "EV_CRATE",
+   "label": "Sealed crate",
+   "tiers": [
+    1,
+    2,
+    3,
+    "HQ"
+   ],
+   "weight": 4,
+   "pick": "RANDOM",
+   "kind": "UNKNOWN",
+   "requires": {},
+   "once": false,
+   "new_1201": true,
+   "options": [
+    {
+     "id": "pry",
+     "label": "Pry it open",
+     "cost": {
+      "verb": "CREDITS",
+      "n": 3
+     },
+     "loss": [],
+     "outcomes": [
+      {
+       "w": 5,
+       "gain": [
+        {
+         "verb": "CREDITS",
+         "n": 9
+        }
+       ]
+      },
+      {
+       "w": 3,
+       "gain": [
+        {
+         "verb": "UPGRADE_RANDOM",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "w": 2,
+       "gain": [
+        {
+         "verb": "HEAT_DOWN",
+         "lever": "shopHeatDown"
+        }
+       ]
+      },
+      {
+       "w": 1,
+       "gain": [
+        {
+         "verb": "IMPLANT",
+         "n": 1
+        }
+       ]
+      }
+     ],
+     "fallback": [
+      {
+       "verb": "CREDITS",
+       "n": 9
+      }
+     ],
+     "needs": []
+    },
+    {
+     "id": "leave",
+     "label": "Move on",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [],
+     "needs": []
+    }
+   ]
+  },
+  {
+   "id": "EV_FIXER_FAVOR",
+   "label": "A fixer's favor",
+   "tiers": [
+    1,
+    2,
+    3,
+    "HQ"
+   ],
+   "weight": 4,
+   "pick": "FIXED",
+   "kind": "DECISION",
+   "requires": {},
+   "once": false,
+   "new_1201": true,
+   "options": [
+    {
+     "id": "scrub",
+     "label": "Scrub your trail",
+     "cost": {
+      "verb": "CREDITS",
+      "n": 5
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "HEAT_DOWN",
+       "lever": "shopHeatDown"
+      }
+     ],
+     "needs": [
+      "HEAT_DOWN_OK"
+     ]
+    },
+    {
+     "id": "job",
+     "label": "Take a dirty job",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [
+      {
+       "verb": "HEAT_UP",
+       "n": 5
+      }
+     ],
+     "gain": [
+      {
+       "verb": "CREDITS",
+       "n": 8
+      }
+     ],
+     "needs": [
+      "HEAT_UP_OK"
+     ]
+    },
+    {
+     "id": "leave",
+     "label": "Move on",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [],
+     "needs": []
+    }
+   ]
+  },
+  {
+   "id": "EV_STASH",
+   "label": "Dead drop",
+   "tiers": [
+    1,
+    2,
+    3,
+    "HQ"
+   ],
+   "weight": 10,
+   "pick": "FIXED",
+   "kind": "DECISION",
+   "requires": {},
+   "once": false,
+   "options": [
+    {
+     "id": "heal",
+     "label": "Patch up",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "HEAL",
+       "lever": "termHeal"
+      }
+     ],
+     "needs": [
+      "STREET",
+      "HURT"
+     ]
+    },
+    {
+     "id": "implant",
+     "label": "Take the implant",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "IMPLANT",
+       "n": 1
+      }
+     ],
+     "needs": [
+      "IMPLANT_OFFER"
+     ]
+    },
+    {
+     "id": "upgrade",
+     "label": "Free upgrade",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [
+      {
+       "verb": "UPGRADE_CARD",
+       "n": 1
+      }
+     ],
+     "needs": [
+      "UPGRADEABLE"
+     ],
+     "choose": "CARD"
+    },
+    {
+     "id": "leave",
+     "label": "Move on",
+     "cost": {
+      "verb": "NONE"
+     },
+     "loss": [],
+     "gain": [],
+     "needs": [
+      "NOTHING_ELSE"
+     ]
+    }
+   ]
+  }
+ ]
+}

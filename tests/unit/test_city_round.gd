@@ -150,6 +150,40 @@ func test_a_fallen_hq_belongs_to_the_campaigns_end() -> void:
 	await get_tree().process_frame
 
 
+func test_from_the_fallen_hq_to_the_case_file() -> void:
+	_open()
+	var board := _board("hqfalls")
+	_round.raid_on(board, "hqfalls", func(_r: RaidOverRecord) -> CityViewModel: return _campaign.model())
+	board.go_pressed.emit()
+	board.go_pressed.emit()
+	assert_signal_emit_count(_round, "hq_fell", 1)
+	assert_false(board.leaving(), "the camera stays at the door")
+	var facts := HqFacts.new()
+	facts.ours.assign([0, 1])
+	var told := DossierFacts.new()
+	told.corporation_id = &"solace"
+	told.home_max = 50
+	told.heat_max = 100
+	var file := HqCaseFile.new()
+	file.with_file(HqCaseFile.End.LOST, told, [] as Array[Dictionary])
+	watch_signals(file)
+	_round.close_file(facts, file)
+	await wait_process_frames(4)
+	assert_signal_emit_count(file, "rested", 1)
+	var world := _round.view.world()
+	assert_true(world.shown().same_as(HqPose.far().world_pose(world.look.metre)), "where H6 stands")
+	assert_null(world.raid)
+	assert_true(world.visible)
+	assert_false(is_instance_valid(board), "the board is gone")
+	assert_false(_round.view.visible, "nothing of the map comes back")
+	assert_false(file.file.new_campaign_button.disabled)
+	assert_signal_not_emitted(_round, "free")
+	assert_null(_round.find_child("HqLost", false, false))
+	assert_eq(WorldPanels.place().mode, &"city", "PAUSE, HQ and CREW are within reach over the file")
+	WorldPanels.left(file)
+	assert_null(WorldPanels.place(), "and go with it: the title has none")
+
+
 func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_is_pressed() -> void:
 	_open()
 	var view := _round.view

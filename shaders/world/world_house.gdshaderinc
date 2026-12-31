@@ -13,12 +13,19 @@ vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, f
 		vec2 cell = floor(uv / vec2(23.0, 19.0)), f = fract(uv / vec2(23.0, 19.0));
 		float pane = step(0.22, f.x) * step(f.x, 0.7) * step(0.25, f.y) * step(f.y, 0.72), h = rb_hash(cell + seed);
 		col = base * (left > 0.5 ? 0.95 : 0.42);
-		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.03 - 0.26 * high - 0.16 * lively, h) * power * step(16.0, ws_up);
+		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.14 - 0.26 * high - 0.16 * lively, h) * power * step(16.0, ws_up);
 		col += street * glow * 0.8 * power;
+		// on their ground the windows the mass had go on burning
+		col += cv_cool(cell, seed) * (left > 0.5 ? 1.0 : 0.7) * pane * step(16.0, ws_up) * step(1.0 - 0.26 - 0.14 * high - 0.06 * lively, h) * (1.0 - power) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life;
 	} else if (part > 2.5 && part < 3.5) {
 		col = mix(vec3(0.046, 0.058, 0.1), base * 2.8, power);
 		col = mix(col, cv_tube(house, one) * 1.15, step(1.0 - 0.03 - 0.13 * lively - 0.3 * high, rb_hash(vec2(seed, 51.0))) * power);
-	} else col = base * (part > 1.5 && part < 2.5 ? 0.9 : 1.6);
+	} else {
+		col = base * (part > 1.5 && part < 2.5 ? 0.9 : 1.6);
+		vec2 q = p / metre / 13.0; // roof lamps, as the mass had them
+		col += (power > 0.5 ? cv_lamp(floor(q), seed) : cv_cool(floor(q), seed) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life)
+			* cv_grain(q, 0.09 + 0.06 * lively, 3.0, fwidth(q)) * 0.9 * step(1.5, part);
+	}
 	if (part < 0.75) {
 		// a wall is darker the higher it goes; what shines in it stays. The street climbs the lowest storeys.
 		float shines = smoothstep(0.16, 0.34, max(now.r, max(now.g, now.b)));

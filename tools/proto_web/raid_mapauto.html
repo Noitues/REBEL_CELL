@@ -1,0 +1,477 @@
+<title>Rebel Cell Map Autobattle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: the district map is the battle board (canal across the middle, 4 bridges); shop, roster and readout on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.mapcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .c{color:var(--corp)}.fc .u{color:var(--us)}
+.hand{display:flex;flex-wrap:wrap;gap:6px}
+.card{width:128px;min-height:74px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;position:relative}
+.card .nm{font-family:var(--display);font-size:14px}.card .cs{position:absolute;top:5px;right:6px;color:var(--gold);font-size:11px}.card .tg{font-size:10px;color:var(--warn)}.card .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:76ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim);margin-top:6px}.legend b{color:var(--fg);font-family:var(--display)}
+.roster{display:flex;flex-wrap:wrap;gap:5px}
+.op{text-align:left;display:grid;grid-template-columns:auto auto;gap:0 8px;padding:4px 7px;min-width:118px}
+.op .nm{font-family:var(--display);font-size:13px;color:var(--us)}.op .hp{font-size:11px;text-align:right}.op .wh{grid-column:1/3;font-size:10px;color:var(--dim)}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.unp{border-style:dashed;border-color:var(--warn)}
+.ord.sel{border-color:var(--gold);color:var(--gold)}
+.selbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px;line-height:1.45}.selbox b{font-family:var(--display);font-size:14px;color:var(--us)}
+.raid{font-size:11px;line-height:1.5}.raid .c{color:var(--corp)}.raid .n{color:var(--bad)}.raid .s{color:var(--gold)}.raid .d{color:var(--dim)}
+.syn{font-size:11px;line-height:1.5}.syn .on{color:var(--good)}.syn .d{color:var(--dim)}
+.tick{font-family:var(--display);font-size:15px}
+.kitrow{display:flex;gap:6px;align-items:flex-start;font-size:11px;color:var(--dim);margin-top:4px;line-height:1.4}.kitrow b{color:var(--fg);font-family:var(--display)}.changes li{margin-bottom:3px}
+.legmap{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--dim)}.legmap span b{font-family:var(--display)}
+</style>
+
+<div class="top"><h1>Map Autobattle</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">The corp is raiding our side of the canal, and the city map is the battlefield. Before each raid you see every corp unit, the gate it comes in by and the road it will walk (purple lines, with arrows). Hire operatives and kit from the shop, post them on map nodes (2 per node), give each a standing order, then START RAID and watch it play out on the map: corp units march their roads one link at a time, our people fight by range in links, melee operatives block, bridges let 1 unit across per tick, street nodes slow the corp, rooftops give our shooters an extra link. Each corp group has a goal, shown on its gate tag: <b>→ HQ</b> groups strike the Hideout, the others <b>raid</b> one of our districts (dotted ring) to sack it for its bonus. A corp unit that walks into a district damages it; one that breaks into the Hideout costs Hideout HP. Six raids, each bigger; the last one brings a Siege Mech. Keep the Hideout standing to win.</p>
+<div class="wrap">
+  <div class="mapcol">
+    <svg id="map" viewBox="0 0 560 560" role="img" aria-label="District map and battle board"></svg>
+    <div class="legmap"><span><b style="color:#ffe066">▲</b> roof: our ranged +1 link</span><span><b style="color:#ffb547">≡</b> street: corp waits +<span class="slowTx"></span> ticks</span><span><b style="color:#36d6c3">◈</b> our ground: ours armor +1</span><span><b style="color:#9aa7b6">═</b> bridge: 1 corp unit per tick</span><span><b style="color:#c792ea">┄▸</b> a corp unit's road</span><span><b style="color:#ff5d6c">✕n</b> forecast: n corp die here</span><span><b style="color:#ff7b72;opacity:.6">▬</b> soft band on a road + colored pips: a tag link (see Links)</span><span><b style="color:#36d6c3">—</b> thin flash in the raid: a shot</span><span><b style="color:#ffb547">⛓n</b> blocked: shoves past in n ticks</span></div>
+  </div>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>Raid <b id="round"></b>/<span id="rounds"></span></span><span>Hideout <b id="hq"></b></span><span>Gold <b id="gold"></b></span><span>Moves <b id="moves"></b></span><span>Districts <b id="dists"></b>/5</span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="row"><button class="end" id="endBtn">START RAID (Space)</button><button id="undo">Undo (Z)</button><button id="speed">Speed x1 (X)</button><button id="pause">Pause (P)</button><button id="skip">Skip (K)</button></div>
+    <div class="raid" id="raid"></div>
+    <div class="hand" id="shop"></div>
+    <div class="row"><button id="reroll">Reroll (D)</button><button id="sell">Sell (Del)</button><span class="note" id="shopNote"></span></div>
+    <div class="roster" id="roster"></div>
+    <div class="selbox" id="selbox"></div>
+    <div class="syn" id="syn"></div>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Plan.</b> Click a shop card (or 1-5) to hire it, then click a gold-ringed node to post it (a node holds <span class="capTx"></span> of ours; not on a gate). Click one of ours (on the map or in the roster), then a node, to move it. Units hired this raid move freely; moving one posted in an earlier raid uses one of your <span class="movesTx"></span> moves. H I F S (and Y for RELAY with the Comms relay kit) set the selected operative's order (kit has none). Del sells (full price back if hired this raid, else 1 less). D rerolls the shop (<span class="rerollTx"></span> gold). Space starts the raid, Z undoes, R restarts, Esc deselects.<br>
+    <b>Raid.</b> It plays by itself, tick by tick: X speed x1 / x4, P pause, K skip to the end. Every tick, in this order: 1. corp units due appear at their gate; 2. our blockers grab corp ground units on their node (Enforcer and Barricade hold 2, Ghost and Sapper 1). A blocker holds a unit for at most <span class="siegeTx"></span> ticks (the Siege Mech 2): then it shoves past, and that blocker cannot grab it again (the orange ⛓n counts down); 3. corp units whose move timer is up and who are not blocked step one link along their road (a Sniper with a target in range stays to shoot; a bridge lets 1 ground unit across per tick, the rest wait; a ground unit that enters a street waits <span class="slowTx"></span> more ticks there); 4. our operatives follow their orders; 5. everyone whose attack is ready hits the nearest enemy in range, ours first (melee = same node, ranged = 1 link, Sniper 2, +1 for ranged on a roof); 6. a corp unit in the Hideout whose move timer is up and is not blocked breaks in: Hideout −its damage, and it is gone. A raider at the end of its road (its district) sacks it the same way: the district loses its damage again, and the raider slips away. If its district was already lost before the raid, the group goes on to the Hideout instead (the road shows it). The raid ends when no corp unit is left, or at tick <span class="maxTx"></span>: corp units still out then withdraw.<br>
+    <b>Damage.</b> A hit does attack − armor (never below 0). A corp unit entering one of our districts takes 1 district HP (Breacher 2); a district at 0 is lost with its bonus and its armor. After a raid our operatives regain <span class="healTx"></span> HP (all of it while we hold the Clinic) and go back to their posts; the fallen are gone.<br>
+    <b>Links.</b> Tags link up across the map: two of ours with the same tag link when they stand on the same node or on nodes 1 road apart, and links chain. A chain of <span class="synATx"></span> turns its tag's first bonus on for every member, <span class="synBTx"></span> the second. Chains are counted where everyone is posted when the raid starts. On the map a link is a soft wide band in the tag's color laid along the road, and each linked operative carries a small pip of that color on its top edge (two of ours on one node link with pips only).<br>
+    <b>Forecast.</b> The box under the stats is the coming raid resolved on a copy of the board: what it says is what will happen. The red ✕ marks on the map are where it says corp units die.</p></details>
+    <details open><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="note changes">
+      <li>Corp groups now have a goal. One group strikes the Hideout, the others raid a district (the dotted ring and "B RAIDS" on the map, "raid Slums" in the raid panel) and sack it for its bonus. The defense can no longer just wall the Hideout, so from raid 1 on you choose what to protect, and a lost district turns its raiders into Hideout strikers later.</li>
+      <li>A smoother curve. District HP falls from the first raids, Hideout damage climbs raid by raid, and losses come in raids 3-6 (Hard), not as one collapse in raid 6. Heavies break in for 2 (were 3), Snipers for 1 (were 2).</li>
+      <li>The last raid is a climax: a Siege Mech leads it (14 HP, armor 1, shoves past blocks after 2 ticks, Sappers deal it double), and one group still raids a district.</li>
+      <li>No more stalemates: a blocker holds a corp unit for at most 4 ticks, then it shoves past (the ⛓ badge counts down). Healed Barricades no longer stall a raid to the tick limit.</li>
+      <li>FALL BACK now returns: once healed to full in the Hideout, the operative walks back to its post and fights again.</li>
+      <li>Less clutter: tag links are soft bands along the roads plus colored pips on the tokens, never thin dashed lines (thin lines are now only shots). The forecast ✕ sits above its node, clear of the tokens.</li>
+      <li>A Medium fight between Easy and Hard.</li>
+      <li>Campaign kit: the Owl Drone, the Marksman (sniper nest), the RELAY order, Safehouse lofts (3 per district) and Hardened districts.</li>
+      <li>A built-in bot for balance checks (console: MAB.BOT.table(), MAB.BOT.bans("hard")).</li>
+    </ul></details>
+    <details><summary>Units, orders, tags</summary><div class="legend" id="legend"></div></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- map (fixed; War Room's city) ---------- */
+const NODES=[
+  {n:"North Gate",x:118,y:52,t:"gate"},{n:"Corp Plaza",x:280,y:40,t:"gate"},{n:"East Gate",x:446,y:52,t:"gate"},
+  {n:"Arcology",x:74,y:146,t:"roof"},{n:"Market",x:212,y:142,t:"street"},{n:"Towers",x:350,y:146,t:"roof"},{n:"Rail Yard",x:488,y:162,t:"street"},
+  {n:"West Docks",x:72,y:318,t:"ours"},{n:"Night Mkt",x:206,y:306,t:"ours"},{n:"Old Church",x:350,y:312,t:"ours"},{n:"Foundry",x:488,y:322,t:"roof"},
+  {n:"Slums",x:120,y:424,t:"ours"},{n:"Clinic",x:286,y:418,t:"ours"},{n:"Substation",x:448,y:432,t:"street"},
+  {n:"Hideout",x:276,y:512,t:"hideout"}];
+const HQ=14,GATES=[0,1,2],NN=NODES.length;
+const LINKS=[[0,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,4],[4,5],[5,6],[3,7,1],[4,8,1],[5,9,1],[6,10,1],[7,8],[8,9],[9,10],[7,11],[8,11],[8,12],[9,12],[9,13],[10,13],[11,12],[12,13],[11,14],[12,14],[13,14]];
+const ADJ=Array.from({length:NN},()=>[]);LINKS.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});ADJ.forEach(a=>a.sort((x,y)=>x-y));
+const DIST=NODES.map((_,s)=>{const d=Array(NN).fill(99);d[s]=0;const q=[s];while(q.length){const u=q.shift();for(const v of ADJ[u])if(d[v]===99){d[v]=d[u]+1;q.push(v)}}return d});
+const BRIDGE={};LINKS.forEach((l,i)=>{if(l[2]){BRIDGE[l[0]+"-"+l[1]]=i;BRIDGE[l[1]+"-"+l[0]]=i}});
+const GATE_BR={0:[3,4],1:[4,5],2:[5,6]},BR_END={3:7,4:8,5:9,6:10};
+const DISTRICT={7:{b:"gold",tx:"+1 gold each raid"},8:{b:"slot",tx:"+1 shop slot"},9:{b:"shadow",tx:"ours posted here count as SHADOW"},11:{b:"gold",tx:"+1 gold each raid"},12:{b:"heal",tx:"ours heal fully between raids"}};
+const DKEYS=[7,8,9,11,12];
+const TER={roof:"ROOF. Ranged units here (ours and the corp's) reach 1 link further.",street:"STREET. A chokepoint: a corp ground unit that enters waits extra ticks before it moves on.",ours:"OUR GROUND (a district). Ours here have armor +1 while we hold it. A corp unit entering costs it HP; at 0 it is lost with its bonus.",gate:"CORP GATE. Corp units appear here. We cannot post here.",hideout:"THE HIDEOUT. Our ground (armor +1). A corp unit standing here breaks in when its move timer is up, unless blocked."};
+/* ---------- content ---------- */
+const OPS={
+  ENFORCER:{n:"Enforcer",ab:"En",tags:["STREET"],cost:3,hp:9,atk:2,cd:2,rng:0,pace:2,block:2,tx:"Melee, tough. Blocks 2 corp ground units on its node: they stop and fight."},
+  GUNNER:{n:"Gunner",ab:"Gu",tags:["STREET","DEMO"],cost:3,hp:5,atk:2,cd:2,rng:1,pace:2,block:0,tx:"Ranged: hits 1 link away (2 from a roof)."},
+  HACKER:{n:"Hacker",ab:"Ha",tags:["NET","SHADOW"],cost:3,hp:4,atk:1,cd:2,rng:1,pace:2,block:0,hack:1,tx:"Ranged 1 link. Aims at Drones first, and a shot at a Drone TURNS it: it fights for us until the raid ends."},
+  GHOST:{n:"Ghost",ab:"Gh",tags:["SHADOW"],cost:3,hp:5,atk:3,cd:2,rng:0,pace:1,block:1,unseen:1,tx:"Melee, fast (1 link a tick). Unseen: corp units cannot aim at it until it strikes. Blocks 1."},
+  MEDIC:{n:"Medic",ab:"Me",tags:["NET"],cost:3,hp:5,atk:0,heal:2,cd:3,rng:1,pace:2,block:0,tx:"Heals the most hurt of ours on its node or 1 link away (2 from a roof) for 2. No attack."},
+  SAPPER:{n:"Sapper",ab:"Sa",tags:["DEMO"],cost:3,hp:6,atk:2,cd:2,rng:0,pace:2,block:1,vsArmor:1,tx:"Melee. Double damage to Heavies, Breachers and the Siege Mech. Blocks 1."},
+  BARRICADE:{n:"Barricade",ab:"Ba",tags:["STREET"],cost:2,kit:1,hp:8,atk:0,cd:0,rng:0,block:2,tx:"Kit. Blocks 2. No attack, never moves."},
+  MINES:{n:"Mines",ab:"Mi",tags:["DEMO"],cost:2,kit:1,hp:1,atk:0,cd:0,rng:0,block:0,mine:1,hidden:1,tx:"Kit. Hidden (never hit). When corp ground units enter its node it blows: MINE damage to every corp ground unit there. Then gone."},
+  DECOY:{n:"Decoy",ab:"De",tags:["SHADOW"],cost:2,kit:1,hp:6,atk:0,cd:0,rng:0,block:0,taunt:1,tx:"Kit. Every corp unit that can hit it must hit it first."},
+  TURRET:{n:"Turret",ab:"Tu",tags:["NET"],cost:2,kit:1,hp:3,atk:1,cd:1,rng:1,block:0,tx:"Kit. Ranged 1 link (2 from a roof), fires every tick."},
+  OWL:{n:"Owl Drone",ab:"Ow",tags:["NET"],cost:3,need:"owl",hp:4,atk:1,cd:1,rng:1,pace:1,fly:1,block:0,tx:"Campaign kit. Our own drone: ranged 1 link, fires every tick, fast. Flies: corp melee units cannot hit it."},
+  MARKSMAN:{n:"Marksman",ab:"Mk",tags:["SHADOW"],cost:4,need:"nest",far:1,hp:4,atk:3,cd:3,rng:2,pace:2,block:0,tx:"Campaign kit. Ranged 2 links (3 from a roof). Shoots the corp unit nearest the Hideout first."}};
+const CORP={
+  TROOPER:{n:"Trooper",ab:"T",hp:4,atk:1,cd:2,rng:0,pace:2,v:1,dmgD:1,dmgH:1,tx:"Melee. Steps 1 link every 2 ticks."},
+  HEAVY:{n:"Heavy",ab:"H",hp:9,atk:2,cd:3,rng:0,pace:3,armor:1,v:3,dmgD:1,dmgH:2,tx:"Melee, armor 1, slow (1 link per 3 ticks). Breaking in costs the Hideout 2."},
+  DRONE:{n:"Drone",ab:"D",hp:2,atk:1,cd:2,rng:1,pace:1,fly:1,v:1,dmgD:1,dmgH:1,tx:"Ranged 1 link, fast (1 link a tick). Flies: never blocked, no bridge queue, no street wait."},
+  SNIPER:{n:"Sniper",ab:"S",hp:3,atk:3,cd:3,rng:2,pace:2,halt:1,v:2,dmgD:1,dmgH:1,tx:"Ranged 2 links (3 from a roof). Stops to shoot while it has a target, up to 2 shots per node."},
+  BREACHER:{n:"Breacher",ab:"B",hp:5,atk:2,cd:3,rng:0,pace:2,splash:1,v:2,dmgD:2,dmgH:2,tx:"Melee. Each hit strikes every one of ours on its node. Does 2 to districts."},
+  MECH:{n:"Siege Mech",ab:"M",hp:14,atk:3,cd:3,rng:0,pace:3,armor:1,boss:1,v:5,dmgD:2,dmgH:4,tx:"The final raid's centerpiece. Melee, armor 1, slow. Blocks cannot hold it: it shoves past after 2 ticks. Breaking in costs the Hideout 4. Sappers deal it double."}};
+const TAGS=["STREET","DEMO","NET","SHADOW"];
+const TAGC={STREET:"#ffb547",DEMO:"#ff7b72",NET:"#6cb6ff",SHADOW:"#b8a1ff"};
+const SYN={STREET:["armor +1","blockers block 1 more"],DEMO:["hits splash 1 onto other corp units on the target's node","splash 2, and Mines hit 2 harder"],NET:["jams corp units within 1 link: they attack 1 tick slower","jammed corp units also walk 1 tick slower per link"],SHADOW:["dodges the first hit it takes","its first strike deals double"]};
+const ORDERS={HOLD:{key:"h",tx:"Stays on its node all raid."},INTERCEPT:{key:"i",tx:"When nothing is in its range and it blocks no one, charges toward the nearest corp unit (1 link a tick), staying within 2 links of its post."},
+  FALL:{key:"f",n:"FALL BACK",tx:"Holds; once at half HP or less it stops blocking and walks to the Hideout (it cannot be targeted on the way). In the Hideout it heals 1 HP a tick, and once full it walks back to its post and fights again."},SCREEN:{key:"s",tx:"When nothing is in its range and it blocks no one, steps onto the node the nearest corp unit will enter next, if that node is its post or 1 link from it, and waits there. Its first hit from the raid start, and after each such step, deals +2 (ambush)."},
+  RELAY:{key:"y",need:"relay",tx:"Campaign kit. Stays on its node. Its tags link with ours up to 2 links away (not just 1), so it can bridge two groups into one chain."}};
+const OAB={HOLD:"H",INTERCEPT:"I",FALL:"F",SCREEN:"S",RELAY:"R"};
+/* Campaign kit: unlockable upgrades a run could earn (each backed by cfg.kit and a lever). */
+const KIT=[["owl","Owl Drone","a new operative: our own drone, fast, fires every tick, and corp melee cannot touch it."],
+  ["nest","Sniper nest","a new operative: the Marksman, range 2 (3 on a roof), shoots whoever is closest to the Hideout."],
+  ["relay","Comms relay","a new order, RELAY (Y): the operative's tags link 2 links away, joining far groups into one chain."],
+  ["lofts","Safehouse lofts","our districts hold 3 of ours (was 2): stack a real wall on the ground you hold."],
+  ["hard","Hardened districts","districts get +1 HP and the Hideout +4 HP."]];
+const kitOn=k=>!!(cfg&&cfg.kit&&cfg.kit[k]);
+const ordOk=o=>!ORDERS[o].need||kitOn(ORDERS[o].need);
+const capOf=n=>cfg.cap+(kitOn("lofts")&&NODES[n].t==="ours"?1:0);
+const BASE={rounds:6,hq:16,startGold:9,income:4,distGold:1,reroll:1,shopSize:4,moves:2,cap:2,roofBonus:1,streetSlow:2,restHeal:3,distHp:3,synA:2,synB:3,mine:4,screenBonus:2,hideHeal:1,sniperShots:2,maxTicks:50,tickMs:900,gap:3,
+  budgets:"6,10,14,18,22,26",groups:"1,2,3,3,3,3",siege:4,boss:1,loot:"0,1,2,2,2,1",kit:{owl:false,nest:false,relay:false,lofts:false,hard:false}};
+const FIGHTS={easy:{},medium:{budgets:"7,11,15,19,23,27"},hard:{hq:12,budgets:"8,14,19,24,29,33",groups:"2,3,3,3,3,3",loot:"1,2,2,2,2,1"}};
+const LEVERS=[["rounds","Raids","n"],["hq","Hideout HP","n"],["startGold","Gold for raid 1","n"],["income","Gold per later raid","n"],["distGold","Gold per gold district held","n"],["reroll","Reroll cost","n"],["shopSize","Shop size","n"],["moves","Moves per raid","n"],["cap","Ours per node","n"],["roofBonus","Roof: ranged reach +","n"],["streetSlow","Street: extra corp wait","n"],["restHeal","Heal between raids","n"],["distHp","District HP","n"],["synA","Link bonus 1 at","n"],["synB","Link bonus 2 at","n"],["mine","Mine damage","n"],["screenBonus","SCREEN ambush bonus","n"],["hideHeal","Hideout heal per tick (FALL BACK)","n"],["sniperShots","Sniper shots per node before it moves on","n"],["siege","Ticks a blocker holds a corp unit before it shoves past","n"],["maxTicks","Raid tick limit","n"],["tickMs","Ms per tick at x1","n"],["gap","Ticks between corp groups","n"],["budgets","Corp budget per raid (Trp/Drn 1, Snp/Brc 2, Hvy 3)","t"],["groups","Corp groups per raid","t"],["loot","Raider groups per raid (the rest strike the Hideout)","t"]];
+let cfg=null;
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);if(c.kit.hard){c.distHp+=1;c.hq+=4}return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+const clone=o=>structuredClone(o);const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const NM=i=>NODES[i].n;const nums=t=>String(t).split(",").map(Number).filter(x=>!isNaN(x));
+/* ---------- engine ---------- */
+/** Builds every raid of the fight from the seed: groups, gates, roads and spawn ticks. Fixed for the whole fight. */
+function genWaves(seed){const g={rng:(seed*40503+977)|0};const W=[];const bs=nums(cfg.budgets),gs=nums(cfg.groups),ls=nums(cfg.loot);
+  for(let r=0;r<cfg.rounds;r++){const b=bs[Math.min(r,bs.length-1)]||4;const n=Math.max(1,Math.min(3,gs[Math.min(r,gs.length-1)]||1));
+    const gates=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(rnd(g)*(i+1));[gates[i],gates[j]]=[gates[j],gates[i]]}
+    const groups=[];let left=b;
+    for(let gi=0;gi<n;gi++){let gb=gi===n-1?left:Math.floor(b/n);left-=gb;const gate=gates[gi%3];const us=[];if(gi===0&&r===cfg.rounds-1&&cfg.boss){us.push("MECH");gb-=CORP.MECH.v}
+      while(gb>0&&us.length<8){const ok=Object.keys(CORP).filter(k=>!CORP[k].boss&&CORP[k].v<=gb&&(r>0||k==="TROOPER"));if(!ok.length)break;const k=ok[Math.floor(rnd(g)*ok.length)];us.push(k);gb-=CORP[k].v}
+      us.sort((a,c)=>CORP[c].v-CORP[a].v||a.localeCompare(c));
+      const ce=GATE_BR[gate][Math.floor(rnd(g)*2)];const oe=BR_END[ce];const route=[gate,ce,oe];let u=oe;
+      const loot=gi>0&&gi<=(ls[Math.min(r,ls.length-1)]||0);const tgt=loot?DKEYS[Math.floor(rnd(g)*DKEYS.length)]:HQ;
+      while(u!==tgt){const opts=ADJ[u].filter(v=>DIST[v][tgt]===DIST[u][tgt]-1);u=opts[Math.floor(rnd(g)*opts.length)];route.push(u)}
+      groups.push({lb:"ABC"[gi],gate,route,tgt,units:us,at:1+gi*cfg.gap})}
+    W.push({groups})}
+  return W}
+function newFight(seed){const s={seed,rng:(seed*2654435761)|0,round:1,hq:cfg.hq,gold:cfg.startGold,moves:cfg.moves,dist:{},units:[],shop:[],waves:genWaves(seed),results:[],outcome:"",uid:1};
+  for(const d of DKEYS)s.dist[d]=cfg.distHp;roll(s);return s}
+const heldD=(s,n)=>s.dist[n]>0;
+/** The road a group walks this raid: a raider group whose district is already lost strikes the Hideout instead (shortest way on, lowest node first). */
+function roadOf(s,g){if(g.tgt===HQ||g.tgt==null||heldD(s,g.tgt))return g.route;const r=g.route.slice();let u=r[r.length-1];while(u!==HQ){u=ADJ[u].filter(v=>DIST[v][HQ]===DIST[u][HQ]-1)[0];r.push(u)}return r}
+const tgtOf=(s,g)=>g.tgt===HQ||g.tgt==null||!heldD(s,g.tgt)?HQ:g.tgt;
+function shopSize(s){return cfg.shopSize+(heldD(s,8)?1:0)}
+function roll(s){const pool=Object.keys(OPS).filter(k=>!OPS[k].need||kitOn(OPS[k].need));s.shop=[];for(let i=0;i<shopSize(s);i++)s.shop.push(pool[Math.floor(rnd(s)*pool.length)])}
+const oursAt=(s,n,except)=>s.units.filter(u=>u.node===n&&u.id!==except).length;
+/** Nodes a unit may be posted on now: not a gate, under the cap, and not its own node. */
+function validNodes(s,id){const u=s.units.find(x=>x.id===id);if(!u||s.outcome)return[];if(u.node>=0&&u.since<s.round&&u.mv!==s.round&&s.moves<=0)return[];
+  return NODES.map((_,i)=>i).filter(i=>NODES[i].t!=="gate"&&i!==u.node&&oursAt(s,i,id)<capOf(i))}
+/** Hire shop card i. The unit waits unposted until placed. Returns the new unit id or 0. */
+function buy(s,i){const k=s.shop[i];if(!k||s.outcome)return 0;const c=OPS[k].cost;if(s.gold<c)return 0;s.gold-=c;s.shop[i]=null;const u={id:s.uid++,k,hp:OPS[k].hp,max:OPS[k].hp,node:-1,order:"HOLD",since:s.round,mv:0,paid:c};s.units.push(u);return u.id}
+/** Post or move unit id to node n. Moving a unit posted in an earlier raid spends a move (once per unit per raid). */
+function place(s,id,n){if(!validNodes(s,id).includes(n))return false;const u=s.units.find(x=>x.id===id);if(u.node>=0&&u.since<s.round&&u.mv!==s.round){s.moves--;u.mv=s.round}u.node=n;return true}
+function sell(s,id){const i=s.units.findIndex(x=>x.id===id);if(i<0||s.outcome)return false;const u=s.units[i];s.gold+=u.since===s.round?u.paid:Math.max(1,u.paid-1);s.units.splice(i,1);return true}
+function setOrder(s,id,o){const u=s.units.find(x=>x.id===id);if(!u||OPS[u.k].kit||!ORDERS[o]||!ordOk(o)||u.order===o||s.outcome)return false;u.order=o;return true}
+function reroll(s){if(s.gold<cfg.reroll||s.outcome)return false;s.gold-=cfg.reroll;roll(s);return true}
+const tagsOf=(k,node,held)=>OPS[k].tags.concat(node===9&&held(9)&&!OPS[k].tags.includes("SHADOW")?["SHADOW"]:[]);
+/** Tag chains over the map: units with a tag on the same node or 1 link apart link up. Returns per-unit tiers and the chains. */
+function chains(list,held){const tier={},groups=[];for(const u of list)tier[u.id]={};
+  for(const g of TAGS){const m=list.filter(u=>tagsOf(u.k,u.node,held).includes(g));const seen=new Set();
+    for(const a of m){if(seen.has(a.id))continue;const comp=[a];seen.add(a.id);for(let i=0;i<comp.length;i++)for(const b of m)if(!seen.has(b.id)&&DIST[comp[i].node][b.node]<=(comp[i].ord==="RELAY"||b.ord==="RELAY"?2:1)){seen.add(b.id);comp.push(b)}
+      const t=comp.length>=cfg.synB?2:comp.length>=cfg.synA?1:0;for(const u of comp)tier[u.id][g]=t;groups.push({tag:g,ids:comp.map(u=>u.id),nodes:[...new Set(comp.map(u=>u.node))],relay:comp.filter(u=>u.ord==="RELAY").map(u=>u.node),size:comp.length,tier:t})}}
+  return{tier,groups}}
+const effR=u=>u.d.rng+(u.d.rng>=1&&NODES[u.node].t==="roof"?cfg.roofBonus:0);
+/** Plays the current raid on a copy; never changes s. Returns frames (one per tick) and the end state. */
+function sim(s){const dHp={...s.dist};let hq=s.hq;const held=n=>n===HQ||dHp[n]>0;const U=[];const byId={};
+  for(const u of s.units){if(u.node<0)continue;const d=OPS[u.k];const x={id:"u"+u.id,ref:u.id,o:u.id,side:"us",k:u.k,d,node:u.node,post:u.node,hp:u.hp,max:u.max,t:0,mt:0,ord:d.kit?"HOLD":u.order,seen:!d.unseen,dodge:0,dbl:0,armor:0,block:d.block||0,splash:0,net:0,mine:d.mine?cfg.mine:0,amb:!d.kit&&u.order==="SCREEN"?1:0,alive:true,back:false};U.push(x)}
+  const CL=chains(U.map(u=>({id:u.id,k:u.k,node:u.node,ord:u.ord})),held);
+  for(const u of U){const T=CL.tier[u.id];if(T.STREET>=1)u.armor+=1;if(T.STREET>=2&&u.block)u.block+=1;if(T.DEMO>=1&&u.d.atk)u.splash=T.DEMO>=2?2:1;if(T.DEMO>=2&&u.mine)u.mine+=2;if(T.SHADOW>=1)u.dodge=1;if(T.SHADOW>=2&&u.d.atk)u.dbl=1;u.net=T.NET||0}
+  for(const u of U)byId[u.id]=u;
+  const W=s.waves[s.round-1];const pend=[];let si=0;W.groups.forEach(g=>{const road=roadOf(s,g);g.units.forEach((k,j)=>pend.push({k,at:g.at+j,route:road,tgt:g.tgt,lb:g.lb+(j+1),o:1000+si++}))});
+  const lastAt=Math.max(0,...pend.map(p=>p.at));
+  const frames=[];const deaths={};const breached=[];const fallen=[];let tick=0;
+  const snap=(ev,tx)=>frames.push({t:tick,hq,dHp:{...dHp},ev,tx,u:U.filter(u=>u.alive||u.dt===tick).map(u=>({id:u.id,node:u.node,hp:Math.max(0,u.hp),max:u.max,side:u.side,k:u.k,lb:u.lb||"",blk:!!u.bb,bt:u.bt||0,back:u.back,ord:u.ord,dead:!u.alive,gone:!!u.gone,turned:!!u.turned,seen:u.seen}))});
+  snap([],[]);
+  const nmOf=u=>u.side==="corp"&&!u.turned?`${u.lb} ${u.d.n}`:u.turned?`turned Drone ${u.lb}`:u.d.n;
+  const armorOf=u=>u.side==="corp"?(u.d.armor||0):u.armor+((NODES[u.node].t==="ours"||u.node===HQ)&&held(u.node)?1:0);
+  const jam=(c,l)=>U.some(u=>u.alive&&u.side==="us"&&u.net>=l&&DIST[u.node][c.node]<=1);
+  const live=side=>U.filter(u=>u.alive&&u.side===side).sort((a,b)=>a.o-b.o);
+  function pick(a){const r=a.side==="us"?effR(a):a.d.rng+(a.d.rng>=1&&NODES[a.node].t==="roof"?cfg.roofBonus:0);
+    if(a.side==="us"){let c=live("corp").filter(c=>DIST[a.node][c.node]<=r);if(a.d.hack&&c.some(x=>x.k==="DRONE"))c=c.filter(x=>x.k==="DRONE");
+      c.sort(a.d.far?((x,y)=>(x.route.length-x.ri)-(y.route.length-y.ri)||x.o-y.o):((x,y)=>DIST[a.node][x.node]-DIST[a.node][y.node]||(x.route.length-x.ri)-(y.route.length-y.ri)||x.o-y.o));return c[0]||null}
+    let c=live("us").filter(u=>!u.d.hidden&&u.seen&&!(u.back&&u.node!==HQ)&&!(u.d.fly&&!u.turned&&a.d.rng===0)&&DIST[a.node][u.node]<=r);if(c.some(u=>u.d.taunt))c=c.filter(u=>u.d.taunt);
+    c.sort((x,y)=>DIST[a.node][x.node]-DIST[a.node][y.node]||x.hp-y.hp||x.o-y.o);return c[0]||null}
+  for(tick=1;tick<=cfg.maxTicks;tick++){const ev=[],tx=[];
+    const kill=(u,by)=>{u.alive=false;u.dt=tick;if(u.side==="corp"&&!u.turned){deaths[u.node]=(deaths[u.node]||0)+1;tx.push(["g",`${nmOf(u)} is down at ${NM(u.node)}`])}else if(!u.d.mine){fallen.push(u.turned?"turned Drone":u.d.n);tx.push(["n",`${nmOf(u)} falls at ${NM(u.node)}`])}};
+    const hit=(a,tg,dm,main)=>{if(!tg.alive)return;if(tg.dodge){tg.dodge=0;ev.push({k:"dodge",a:a.id,b:tg.id});if(main)tx.push(["d",`${nmOf(tg)} dodges ${nmOf(a)}`]);return}
+      const x=Math.max(0,dm-armorOf(tg));const b=tg.hp;tg.hp-=x;ev.push({k:"hit",a:a.id,b:tg.id,d:x,sp:main?0:1});if(main||x)tx.push([a.side==="us"?"u":"c",`${nmOf(a)} ${main?"hits":"splashes"} ${nmOf(tg)} ${b} → ${Math.max(0,tg.hp)}`]);if(tg.hp<=0)kill(tg,a)};
+    // 1 spawn
+    for(const p of pend)if(p.at===tick){const d=CORP[p.k];const c={id:"c"+p.lb,o:p.o,lb:p.lb,side:"corp",k:p.k,d,node:p.route[0],route:p.route,ri:0,hp:d.hp,max:d.hp,t:0,mt:d.pace,alive:true,bb:null};U.push(c);byId[c.id]=c;tx.push(["c",`${nmOf(c)} enters at ${NM(c.node)}`])}
+    // 2 blocks
+    const cp=live("corp"),us=live("us");
+    for(const c of cp)if(c.bb){const b=byId[c.bb];if(!b.alive||b.node!==c.node||b.back)c.bb=null}
+    for(const b of us){if(!b.block||b.back)continue;let n=cp.filter(c=>c.bb===b.id).length;for(const c of cp){if(n>=b.block)break;if(c.bb||c.d.fly||c.node!==b.node||(c.past&&c.past[b.id]))continue;c.bb=b.id;c.bt=0;n++;ev.push({k:"block",a:b.id,b:c.id});tx.push(["s",`${b.d.n} blocks ${nmOf(c)} at ${NM(c.node)}`])}}
+    for(const c of cp){if(!c.bb){c.bt=0;continue}c.bt=(c.bt||0)+1;if(c.bt>(c.d.boss?2:cfg.siege)){const b=byId[c.bb];(c.past=c.past||{})[c.bb]=1;c.bb=null;c.bt=0;ev.push({k:"shove",a:c.id});tx.push(["n",`${nmOf(c)} shoves past the ${b.d.n} at ${NM(c.node)}`])}}
+    // 3 corp moves (and breaking in)
+    const used={};
+    for(const c of cp){if(!c.alive)continue;if(c.mt>0)c.mt--;if(c.mt>0||c.bb)continue;if(c.d.halt&&(c.shots||0)<cfg.sniperShots&&pick(c))continue;
+      if(c.node===HQ){hq-=c.d.dmgH;c.alive=false;c.gone=true;c.dt=tick;breached.push({lb:c.lb,k:c.k,t:tick,d:c.d.dmgH});ev.push({k:"hq",a:c.id,d:c.d.dmgH});tx.push(["n",`${nmOf(c)} breaks into the Hideout: −${c.d.dmgH}`]);continue}
+      const nx=c.route[c.ri+1];if(nx==null){c.alive=false;c.gone=true;c.dt=tick;if(dHp[c.node]>0){const b=dHp[c.node];dHp[c.node]=Math.max(0,b-c.d.dmgD);ev.push({k:"dist",a:c.id,n:c.node,d:b-dHp[c.node]});tx.push(["n",`${nmOf(c)} sacks ${NM(c.node)} and slips away: ${b} → ${dHp[c.node]}${dHp[c.node]?"":" (LOST)"}`])}else tx.push(["d",`${nmOf(c)} finds ${NM(c.node)} already sacked and slips away`]);continue}const bi=BRIDGE[c.node+"-"+nx];
+      if(!c.d.fly&&bi!=null){if(used[bi]){ev.push({k:"queue",a:c.id});continue}used[bi]=1}
+      c.node=nx;c.ri++;c.shots=0;c.mt=c.d.pace+(!c.d.fly&&NODES[nx].t==="street"?cfg.streetSlow:0)+(jam(c,2)?1:0);
+      if(DISTRICT[nx]&&dHp[nx]>0){const b=dHp[nx];dHp[nx]=Math.max(0,b-c.d.dmgD);ev.push({k:"dist",a:c.id,n:nx,d:b-dHp[nx]});tx.push(["n",`${nmOf(c)} hits ${NM(nx)}: ${b} → ${dHp[nx]}${dHp[nx]?"":" (LOST)"}`])}
+      if(!c.d.fly)for(const m of live("us"))if(m.mine&&m.node===nx){m.alive=false;m.dt=tick;m.used=true;ev.push({k:"mine",n:nx,a:m.id});tx.push(["u",`Mines blow at ${NM(nx)}`]);for(const v of live("corp"))if(v.node===nx&&!v.d.fly)hit(m,v,m.mine,false)}}
+    // 4 our moves
+    for(const u of live("us")){if(u.d.kit||u.turned)continue;if(u.mt>0)u.mt--;if(u.mt>0)continue;
+      if(u.ord==="FALL"&&!u.back&&u.hp*2<=u.max){u.back=true;tx.push(["s",`${u.d.n} falls back`])}
+      if(u.back&&u.node===HQ&&u.hp<u.max){u.hp=Math.min(u.max,u.hp+cfg.hideHeal);ev.push({k:"heal",a:u.id,b:u.id,d:cfg.hideHeal});if(u.hp>=u.max){u.back=false;u.ret=true;tx.push(["u",`${u.d.n} is patched up and heads back to ${NM(u.post)}`])}}
+      const engaged=()=>cp.some(c=>c.alive&&c.bb===u.id)||(u.d.atk||u.d.heal?(u.d.heal?false:!!pick(u)):false);
+      const step=(goal,ok)=>{const opts=ADJ[u.node].filter(n=>DIST[n][goal]<DIST[u.node][goal]&&ok(n)&&NODES[n].t!=="gate"&&U.filter(x=>x.alive&&x.side==="us"&&!x.turned&&x.node===n).length<capOf(n));return opts.length?opts[0]:-1};
+      let to=-1,why="";
+      if(u.back){if(u.node!==HQ){to=step(HQ,()=>true);why="falls back to"}}
+      else if(u.ret&&u.node!==u.post){to=step(u.post,()=>true);why="returns to";if(to<0)u.ret=false}
+      else if(u.ret){u.ret=false}
+      else if(u.ord==="INTERCEPT"&&!engaged()){const c=live("corp").filter(c=>DIST[u.post][c.node]<=2).sort((a,b)=>DIST[u.node][a.node]-DIST[u.node][b.node]||a.o-b.o)[0];if(c&&c.node!==u.node){to=step(c.node,n=>DIST[u.post][n]<=2);why="intercepts to"}}
+      else if(u.ord==="SCREEN"&&!engaged()){const c=live("corp").map(c=>({c,nx:c.route[c.ri+1]})).filter(x=>x.nx!=null&&DIST[u.post][x.nx]<=1).sort((a,b)=>DIST[u.node][a.nx]-DIST[u.node][b.nx]||a.c.o-b.c.o)[0];if(c&&c.nx!==u.node){to=step(c.nx,n=>DIST[u.post][n]<=1);why="screens"}}
+      if(to>=0){u.node=to;u.mt=why==="intercepts to"?1:u.d.pace;if(why==="screens")u.amb=1;ev.push({k:"move",a:u.id});tx.push(["u",`${u.d.n} ${why} ${NM(to)}`])}}
+    // 5 attacks: ours first, then corp
+    for(const a of [...live("us"),...live("corp")]){if(!a.alive)continue;const d=a.d;if(!d.atk&&!d.heal)continue;if(a.t>0){a.t--;if(a.t>0)continue}
+      if(d.heal){const r=effR(a);const tg=live("us").filter(u=>!u.d.mine&&u.hp<u.max&&DIST[a.node][u.node]<=r).sort((x,y)=>(y.max-y.hp)-(x.max-x.hp)||x.o-y.o)[0];if(!tg)continue;const g=Math.min(d.heal,tg.max-tg.hp);tg.hp+=g;a.t=d.cd;ev.push({k:"heal",a:a.id,b:tg.id,d:g});tx.push(["g",`${d.n} heals ${nmOf(tg)} +${g}`]);continue}
+      const tg=pick(a);if(!tg)continue;
+      if(a.side==="us"&&d.hack&&tg.k==="DRONE"&&!tg.turned){tg.side="us";tg.turned=true;tg.bb=null;tg.t=1;tg.o=500+tg.o;tg.seen=true;tg.armor=0;tg.net=0;tg.splash=0;tg.mine=0;tg.back=false;tg.block=0;ev.push({k:"hack",a:a.id,b:tg.id});tx.push(["u",`Hacker TURNS ${tg.lb} Drone: it fights for us`])}
+      else{let dm=d.atk;if(a.amb){dm+=cfg.screenBonus;a.amb=0}if(d.vsArmor&&(tg.k==="HEAVY"||tg.k==="BREACHER"||tg.k==="MECH"))dm*=2;if(a.dbl){dm*=2;a.dbl=0}hit(a,tg,dm,true);
+        if(a.side==="corp"&&!a.turned&&d.splash)for(const o of live("us"))if(o!==tg&&o.node===a.node&&!o.d.hidden)hit(a,o,dm,false);
+        if(a.side==="us"&&a.splash)for(const o of live("corp"))if(o!==tg&&o.node===tg.node)hit(a,o,a.splash,false)}
+      if(d.unseen&&!a.seen){a.seen=true;tx.push(["d",`${d.n} is seen`])}
+      if(d.halt)a.shots=(a.shots||0)+1;a.t=d.cd+(a.side==="corp"&&jam(a,1)?1:0)}
+    snap(ev,tx);
+    if(tick>=lastAt&&!U.some(u=>u.alive&&u.side==="corp"))break}
+  const total=pend.length;const left=U.filter(u=>u.alive&&u.side==="corp").length;
+  const ours={};for(const u of U)if(u.ref)ours[u.ref]={hp:Math.max(0,u.hp),alive:u.alive};
+  return{frames,hq,dHp,ours,deaths,breached,fallen,total,killed:Object.values(deaths).reduce((a,b)=>a+b,0),left,ticks:tick>cfg.maxTicks?cfg.maxTicks:tick,chains:CL}}
+/** Runs the raid for real and moves on to the next plan phase. Returns the sim result (the same one the forecast shows). */
+function raid(s){if(s.outcome)return null;const res=sim(s);const r=s.round;const before={hq:s.hq,dist:held(s),dhp:DKEYS.reduce((a,d)=>a+s.dist[d],0)};
+  s.hq=Math.max(0,res.hq);for(const d of DKEYS)s.dist[d]=res.dHp[d];
+  s.units=s.units.filter(u=>u.node<0||(res.ours[u.id]&&res.ours[u.id].alive));for(const u of s.units)if(u.node>=0)u.hp=res.ours[u.id].hp;
+  s.results.push({round:r,hq:before.hq-s.hq,distLost:before.dist-held(s),distHp:before.dhp-DKEYS.reduce((a,d)=>a+s.dist[d],0),fallen:res.fallen.length,killed:res.killed,total:res.total,ticks:res.ticks});
+  if(s.hq<=0)s.outcome="lost";else if(r>=cfg.rounds)s.outcome="won";
+  else{s.round++;s.moves=cfg.moves;s.gold+=cfg.income+DKEYS.filter(d=>DISTRICT[d].b==="gold"&&heldD(s,d)).length*cfg.distGold;
+    for(const u of s.units)u.hp=heldD(s,12)?u.max:Math.min(u.max,u.hp+cfg.restHeal);roll(s)}
+  return res}
+const held=s=>DKEYS.filter(d=>heldD(s,d)).length;
+function score(s){return s.hq*2+held(s)*3+s.units.filter(u=>u.node>=0).length}
+/* ---------- UI ---------- */
+let S=null,undo=[],sel=0,log=[],PB=null,speed=1,FC=null;
+function act(fn,txt){undo.push(clone(S));if(!fn()){undo.pop();return false}if(txt)log.unshift(`R${S.round}: ${txt}`);FC=null;render();return true}
+function start(){stopPB();S=newFight(+$("seed").value||1);undo=[];sel=0;FC=null;log=["Raid 1. The corp patrol is at the gates: hire your cell and post it."];render()}
+const forecast=()=>{if(!FC&&!S.outcome)FC=sim(S);return FC};
+const OUS=[[-27,3],[27,3],[-27,21],[27,21]];
+function corpSlot(n,i){const N=NODES[n];const col=i%4,row=Math.floor(i/4);const up=N.y>100;return[N.x-27+col*18,up?N.y-27-row*16:N.y+44+row*16]}
+/** Token positions for a list of {id,node,side,o}: ours beside the node, corp above it (below at the gates). */
+function layout(list){const P={};const g={};for(const u of list){const key=u.node+(u.side==="us"?"u":"c");(g[key]=g[key]||[]).push(u)}
+  for(const [key,arr] of Object.entries(g)){arr.sort((a,b)=>a.o-b.o);const n=+key.slice(0,-1);arr.forEach((u,i)=>{if(key.endsWith("u")){const o=OUS[i%4];P[u.id]=[NODES[n].x+o[0],NODES[n].y+o[1]+(i>=4?18:0)]}else P[u.id]=corpSlot(n,i)})}
+  return P}
+const ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+function drawBase(o,st,dHp){
+  o.push(`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c792ea"/></marker></defs>`);
+  o.push(`<path d="M0,236 C110,256 190,214 290,238 S460,258 560,230" fill="none" stroke="#0f2b3c" stroke-width="30"/><path d="M0,236 C110,256 190,214 290,238 S460,258 560,230" fill="none" stroke="#163a50" stroke-width="2" stroke-dasharray="2 10"/>`);
+  o.push(`<text x="420" y="270" text-anchor="middle" font-size="10" fill="#2f5f7a" font-family="Oxanium" letter-spacing="3">CANAL</text><text x="150" y="208" text-anchor="middle" font-size="10" fill="#5a4670" font-family="Oxanium" letter-spacing="2">CORP SIDE</text><text x="150" y="274" text-anchor="middle" font-size="10" fill="#1f6a62" font-family="Oxanium" letter-spacing="2">OUR SIDE</text>`);
+  LINKS.forEach(l=>{const A=NODES[l[0]],B=NODES[l[1]];if(l[2]){o.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#566577" stroke-width="9"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0d1117" stroke-width="4"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#566577" stroke-width="4" stroke-dasharray="1 5"/>`)}
+    else o.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2c3644" stroke-width="2.5"/>`)})}
+function drawNodes(o,dHp,hq,lit,rng){
+  NODES.forEach((n,i)=>{const t=n.t;const isHQ=i===HQ;const r=isHQ?19:15;const ours=t==="ours"?dHp[i]>0:isHQ;const lost=t==="ours"&&!(dHp[i]>0);
+    const fill=ours?"#123c39":t==="gate"?"#24162f":lost?"#2a1620":"#161c25",stroke=ours?"#36d6c3":t==="gate"?"#6b4a86":lost?"#6b2a3a":"#465262";
+    if(rng&&rng.includes(i))o.push(`<circle cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="#ff5d6c" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8" pointer-events="none"/>`);
+    o.push(`<circle data-node="${i}" cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${lit&&lit.includes(i)?"#ffe066":stroke}" stroke-width="${lit&&lit.includes(i)?3:isHQ?2.5:1.5}" style="cursor:${lit&&lit.includes(i)?"pointer":"default"}"><title>${n.n}. ${TER[t]}${DISTRICT[i]?` Bonus while held: ${DISTRICT[i].tx}.`:""}</title></circle>`);
+    const gl=t==="roof"?["▲","#ffe066"]:t==="street"?["≡","#ffb547"]:t==="ours"?["◈",ours?"#36d6c3":"#6b2a3a"]:t==="gate"?["⛬","#c792ea"]:["HQ","#36d6c3"];
+    o.push(`<text x="${n.x}" y="${n.y+(isHQ?4:5)}" text-anchor="middle" font-size="${isHQ?11:14}" font-weight="700" fill="${gl[1]}" pointer-events="none">${t==="gate"?"G":gl[0]}</text>`);
+    let lb=n.n;if(DISTRICT[i])lb+=` ${"♦".repeat(Math.max(0,dHp[i]))}${dHp[i]>0?"":" LOST"}`;if(isHQ)lb=`Hideout ${hq} HP`;
+    o.push(`<text x="${n.x}" y="${n.y+r+(isHQ?13:28)}" text-anchor="middle" font-family="Oxanium" font-size="10" fill="${lost?"#ff5d6c":isHQ?"#bff5ee":"#9aa7b6"}" pointer-events="none">${lb}</text>`)})}
+function drawRoutes(o,W,faint,st){W.groups.forEach((g,gi)=>{const off=(gi-1)*4;const pts=roadOf(st,g).map(i=>[NODES[i].x+off,NODES[i].y+off]);
+  for(let k=0;k<pts.length-1;k++){const [x1,y1]=pts[k],[x2,y2]=pts[k+1];const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy);
+    o.push(`<line x1="${x1+dx/l*18}" y1="${y1+dy/l*18}" x2="${x2-dx/l*20}" y2="${y2-dy/l*20}" stroke="${GRC[gi]}" stroke-width="${faint?1.2:2}" stroke-dasharray="5 4" opacity="${faint?.45:.9}" marker-end="url(#ah)"/>`)}
+  const tg=tgtOf(st,g);if(tg!==HQ){const T=NODES[tg];o.push(`<circle cx="${T.x}" cy="${T.y}" r="${21+gi*3}" fill="none" stroke="${GRC[gi]}" stroke-width="2" stroke-dasharray="1 3" opacity="${faint?.5:.95}" pointer-events="none"/>`);
+    if(!faint)o.push(`<text x="${T.x-20}" y="${T.y-16}" text-anchor="end" font-family="Oxanium" font-weight="700" font-size="10" fill="${GRC[gi]}" stroke="#0a0e13" stroke-width="3" paint-order="stroke" pointer-events="none">${g.lb} RAIDS</text>`)}
+  if(!faint){const N=NODES[g.gate];const x=N.x+(g.gate===0?-54:g.gate===2?50:72),y=N.y+(g.gate===1?0:-34);const lb=`${g.lb}: ${g.units.length} → ${tg===HQ?"HQ":NM(tg).split(" ")[0]}`;const w=lb.length*6.6+10;
+    o.push(`<rect x="${x-w/2}" y="${y-9}" width="${w}" height="18" rx="3" fill="#21152b" stroke="${GRC[gi]}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="11" fill="${GRC[gi]}" pointer-events="none">${lb}</text>`)}})}
+const GRC=["#c792ea","#ff8fd0","#f7a26c"];
+function tokUs(o,x,y,u,o2){const d=u.turned?CORP.DRONE:OPS[u.k];const k=d.kit;const op=o2.dead?.3:1;const w=28,h=17;
+  const stroke=o2.sel?"#ffe066":u.turned?"#6cb6ff":k?"#2f8f84":"#36d6c3";
+  o.push(`<g opacity="${op}"><rect data-unit="${o2.uid??""}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${k?1:4}" fill="${u.turned?"#102a3c":"#0f2f2c"}" stroke="${stroke}" stroke-width="${o2.sel?2.5:1.3}" ${o2.dash?'stroke-dasharray="3 2"':""} style="cursor:pointer"/>`);
+  o.push(`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10.5" fill="${u.turned?"#bfe0ff":"#bff5ee"}" pointer-events="none">${u.turned?"D↺":d.ab}</text>`);
+  o.push(`<rect x="${x-w/2}" y="${y+h/2+1}" width="${w}" height="3" fill="#263040" pointer-events="none"/><rect x="${x-w/2}" y="${y+h/2+1}" width="${(w*Math.max(0,u.hp)/u.max).toFixed(1)}" height="3" fill="#36d6c3" pointer-events="none"/>`);
+  if(!k&&!u.turned)o.push(`<circle cx="${x+w/2}" cy="${y-h/2}" r="5.5" fill="${u.back?"#3a1720":"#3a2a10"}" stroke="${u.back?"#ff5d6c":"#ffe066"}" pointer-events="none"/><text x="${x+w/2}" y="${y-h/2+3}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${u.back?"#ff5d6c":"#ffe066"}" pointer-events="none">${u.back?"←":OAB[u.ord]}</text>`);
+  (o2.pips||[]).forEach((c,i)=>o.push(`<rect x="${x-w/2+2+i*6}" y="${y-h/2-2.5}" width="5" height="5" rx="1" fill="${c}" stroke="#0a0e13" stroke-width=".8" pointer-events="none"/>`));
+  if(o2.unseen)o.push(`<text x="${x-w/2-1}" y="${y-h/2+2}" text-anchor="end" font-size="8" fill="#b8a1ff" pointer-events="none">◌</text>`);
+  o.push(`<title>${u.turned?"Turned Drone (fights for us)":d.n}: ${Math.max(0,u.hp)}/${u.max} HP${k||u.turned?"":`, order ${ORDERS[u.ord].n||u.ord}`}. ${u.turned?"":d.tx}</title></g>`)}
+function tokCorp(o,x,y,u,dead,gone){const d=CORP[u.k];const w=17,h=15;
+  o.push(`<g opacity="${dead||gone?.3:1}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2" fill="#3a1d4a" stroke="${u.blk?"#ffb547":"#c792ea"}" stroke-width="${u.blk?2:1.1}"/>`);
+  o.push(`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10" fill="#e6c8ff" pointer-events="none">${d.ab}</text>`);
+  o.push(`<rect x="${x-w/2}" y="${y+h/2+1}" width="${w}" height="2.5" fill="#263040"/><rect x="${x-w/2}" y="${y+h/2+1}" width="${(w*Math.max(0,u.hp)/u.max).toFixed(1)}" height="2.5" fill="#ff5d6c"/>`);
+  if(u.blk)o.push(`<text x="${x+w/2+1}" y="${y-2}" font-size="8.5" font-weight="700" fill="#ffb547" stroke="#0a0e13" stroke-width="2.5" paint-order="stroke" pointer-events="none">⛓${Math.max(1,(d.boss?2:cfg.siege)-(u.bt||0)+1)}</text>`);
+  o.push(`<title>${u.lb} ${d.n}: ${Math.max(0,u.hp)}/${u.max} HP${u.blk?", BLOCKED":""}. ${d.tx}</title></g>`)}
+/** Tag links: a soft wide band in the tag's color laid along the road between linked nodes (never a thin line, so it cannot read as a shot). Returns unit id -> colors of its active tags, for the pips on its token. */
+function drawChains(o,groups,nodeOf,faint){const pips={};const done={};
+  for(const g of groups){if(g.tier<1)continue;const ns=[...new Set(g.ids.map(id=>nodeOf[id]).filter(n=>n!=null))];for(const id of g.ids)(pips[id]=pips[id]||[]).push(TAGC[g.tag]);
+    const ti=TAGS.indexOf(g.tag);const off=(ti-1.5)*3.5;
+    for(let a=0;a<ns.length;a++)for(let b=a+1;b<ns.length;b++){const d=DIST[ns[a]][ns[b]];if(d>2)continue;if(d===2&&!(g.relay||[]).some(n=>n===ns[a]||n===ns[b]))continue;
+      const key=g.tag+Math.min(ns[a],ns[b])+"-"+Math.max(ns[a],ns[b]);if(done[key])continue;done[key]=1;
+      const A=NODES[ns[a]],B=NODES[ns[b]];const dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1;const px=-dy/l*off,py=dx/l*off;
+      o.push(`<line x1="${A.x+px}" y1="${A.y+py}" x2="${B.x+px}" y2="${B.y+py}" stroke="${TAGC[g.tag]}" stroke-width="${g.tier>=2?7:5}" stroke-linecap="round" opacity="${faint?.14:.3}" pointer-events="none"/>`)}}
+  return pips}
+function render(){const o=[];
+  if(PB)return renderPB();
+  const st=S;const F=forecast();const W=st.outcome?null:st.waves[st.round-1];
+  drawBase(o,st,st.dist);
+  if(W)drawRoutes(o,W,false,st);
+  const su=sel?st.units.find(u=>u.id===sel):null;const lit=su?validNodes(st,su.id):[];
+  let rng=null;if(su&&su.node>=0){const d=OPS[su.k];const r=d.rng+(d.rng>=1&&NODES[su.node].t==="roof"?cfg.roofBonus:0);rng=d.atk||d.heal?NODES.map((_,i)=>i).filter(i=>DIST[su.node][i]<=r&&i!==su.node):[];
+    if(!d.kit&&(su.order==="INTERCEPT"||su.order==="SCREEN")){const lr=su.order==="INTERCEPT"?2:1;for(const i of NODES.keys())if(DIST[su.node][i]<=lr&&i!==su.node&&NODES[i].t!=="gate")o.push(`<circle cx="${NODES[i].x}" cy="${NODES[i].y}" r="11" fill="#ffe066" opacity=".08" pointer-events="none"/>`)}}
+  drawNodes(o,st.dist,st.hq,lit,rng);
+  const placed=st.units.filter(u=>u.node>=0).map(u=>({id:"u"+u.id,uid:u.id,node:u.node,side:"us",o:u.id,u}));const pos=layout(placed);
+  const nodeOf={};for(const p of placed)nodeOf[p.id]=p.node;const pips=F?drawChains(o,F.chains.groups,nodeOf,false):{};
+  for(const p of placed){const [x,y]=pos[p.id];tokUs(o,x,y,{k:p.u.k,hp:p.u.hp,max:p.u.max,ord:p.u.order},{sel:p.uid===sel,uid:p.uid,unseen:OPS[p.u.k].unseen,pips:pips[p.id]})}
+  if(F)for(const [n,c] of Object.entries(F.deaths)){const N=NODES[n];o.push(`<rect x="${N.x-11}" y="${N.y-31}" width="22" height="13" rx="6" fill="#2a0f16" stroke="#ff5d6c" stroke-width="1" pointer-events="none"/><text x="${N.x}" y="${N.y-21.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff8f9a" pointer-events="none">✕${c}</text>`)}
+  $("map").innerHTML=o.join("");side(F)}
+function side(F){const st=S;$("round").textContent=Math.min(st.round,cfg.rounds);$("rounds").textContent=cfg.rounds;$("hq").textContent=st.hq;$("gold").textContent=st.gold;$("moves").textContent=st.moves;$("dists").textContent=held(st);
+  $("banner").innerHTML=st.outcome?`<div class="banner ${st.outcome}">${st.outcome==="won"?`The Hideout held through all ${cfg.rounds} raids with ${st.hq} HP. Districts kept ${held(st)}/5, operatives standing ${st.units.length}. Score ${score(st)}.`:`The Hideout fell in raid ${st.round}.`} R restarts.</div>`:"";
+  if(PB)return;
+  if(F){const lines=[];const dl=DKEYS.filter(d=>F.dHp[d]!==st.dist[d]).map(d=>`${NM(d)} ${st.dist[d]} → ${F.dHp[d]}${F.dHp[d]?"":" LOST"}`);
+    lines.push(`<b>START RAID ${st.round} (forecast, exact):</b> Hideout <span class="${F.hq<st.hq?"n":"g"}">${st.hq} → ${Math.max(0,F.hq)}</span>${F.hq<=0?' <span class="n">THE HIDEOUT FALLS</span>':""}. Corp <span class="g">${F.killed}/${F.total} down</span>${F.breached.length?`, <span class="n">${F.breached.length} break in</span> (${F.breached.map(b=>`${b.lb} ${CORP[b.k].n} t${b.t} −${b.d}`).join(", ")})`:""}${F.left?`, <span class="s">${F.left} still out at the tick limit (they withdraw)</span>`:""}. About ${F.ticks} ticks.`);
+    lines.push(dl.length?`<span class="n">Districts: ${dl.join(", ")}.</span>`:`<span class="g">No district is hit.</span>`);
+    if(F.fallen.length)lines.push(`<span class="n">We lose: ${F.fallen.join(", ")}.</span>`);
+    const un=st.units.filter(u=>u.node<0).length;if(un)lines.push(`<span class="s">${un} hired but not posted: they sit this raid out.</span>`);
+    $("fc").innerHTML=lines.join("<br>")}else $("fc").innerHTML=st.results.length?lastLine():"";
+  const W=st.outcome?null:st.waves[st.round-1];
+  $("raid").innerHTML=W?`<b>Raid ${st.round} incoming:</b><br>`+W.groups.map((g,gi)=>{const tg=tgtOf(st,g);return `<span style="color:${GRC[gi]}">${g.lb}</span> <span class="c">${cnt(g.units)}</span> ${tg===HQ?`<span class="n">strike the Hideout</span>`:`<span class="s">raid ${NM(tg)}</span>`}${g.tgt!==HQ&&tg===HQ?` <span class="d">(${NM(g.tgt)} is lost, so on to the Hideout)</span>`:""} <span class="d">from ${NM(g.gate)} at tick ${g.at}, road: ${roadOf(st,g).slice(1).map(NM).join(" → ")}</span>`}).join("<br>")+(st.round<cfg.rounds?`<br><span class="d">Raid ${st.round+1} gates: ${st.waves[st.round].groups.map(g=>NM(g.gate)+" ("+g.units.length+")").join(", ")}.</span>`:""):"";
+  const sh=$("shop");sh.innerHTML="";st.shop.forEach((k,i)=>{const b=el("button","card");if(!k){b.disabled=true;b.innerHTML=`<span class="tx">hired</span>`;sh.append(b);return}const d=OPS[k];
+    b.innerHTML=`<span class="nm">${i+1}. ${d.n}</span><span class="cs">${d.cost}g</span><span class="tg">${d.tags.join(" · ")}${d.kit?" · kit":""}</span><span class="tx">${statLine(d)}</span>`;b.title=d.tx;b.disabled=st.gold<d.cost||!!st.outcome;b.onclick=()=>doBuy(i);sh.append(b)});
+  $("shopNote").textContent=`Shop ${shopSize(st)} slots${heldD(st,8)?" (Night Mkt +1)":""}. Next raid +${cfg.income+DKEYS.filter(d=>DISTRICT[d].b==="gold"&&heldD(st,d)).length*cfg.distGold} gold.`;
+  $("reroll").disabled=st.gold<cfg.reroll||!!st.outcome;$("sell").disabled=!sel||!!st.outcome;
+  const ro=$("roster");ro.innerHTML="";for(const u of st.units){const d=OPS[u.k];const b=el("button","op"+(u.id===sel?" sel":"")+(u.node<0?" unp":""));
+    b.innerHTML=`<span class="nm">${d.n}</span><span class="hp">${u.hp}/${u.max}</span><span class="wh">${u.node<0?"not posted":NM(u.node)}${d.kit?" · kit":" · "+(ORDERS[u.order].n||u.order)}</span>`;b.onclick=()=>{sel=u.id===sel?0:u.id;render()};ro.append(b)}
+  const sb=$("selbox");const su=sel?st.units.find(u=>u.id===sel):null;sb.hidden=!su;
+  if(su){const d=OPS[su.k];const ct=F?F.chains.tier["u"+su.id]||{}:{};const tg=tagsOf(su.k,su.node,n=>heldD(st,n));
+    sb.innerHTML=`<b>${d.n}</b> ${su.hp}/${su.max} HP · ${su.node<0?"not posted: click a gold node":NM(su.node)} · tags ${tg.map(t=>`<span style="color:${TAGC[t]}">${t}${ct[t]?" ✓".repeat(ct[t]):""}</span>`).join(" ")}<br>${d.tx}<br><span style="color:#7d8b9c">${statLine(d)}. ${d.rng?`Red dashed rings: nodes it can reach with ${d.heal?"heals":"attacks"} from here.`:d.atk?"Melee: it hits only on its own node.":"No attack."}</span><div class="row" id="ordBtns" style="margin-top:4px"></div>`;
+    const ob=$("ordBtns");if(!d.kit)for(const [k,od] of Object.entries(ORDERS).filter(([k])=>ordOk(k))){const b=el("button","ord"+(su.order===k?" sel":""),`${od.n||k} (${od.key.toUpperCase()})`);b.title=od.tx;b.onclick=()=>act(()=>setOrder(S,su.id,k),`${d.n}: ${od.n||k}`);ob.append(b)}
+    if(!d.kit)ob.append(el("span","note",ORDERS[su.order].tx));}
+  const sy=$("syn");if(F){const gr=F.chains.groups.filter(g=>g.size>=2||g.tier>0);sy.innerHTML=`<b>Links at raid start</b> (chain ${cfg.synA}: bonus 1, ${cfg.synB}: bonus 2)<br>`+(gr.length?gr.map(g=>`<span style="color:${TAGC[g.tag]}">${g.tag} ×${g.size}</span> <span class="d">${g.nodes.map(NM).join(", ")}:</span> <span class="${g.tier?"on":"d"}">${g.tier?SYN[g.tag].slice(0,g.tier).join("; "):"no bonus yet"}</span>`).join("<br>"):`<span class="d">No two of ours with the same tag stand within 1 link yet.</span>`)}else sy.innerHTML="";
+  $("endBtn").disabled=!!st.outcome;$("undo").disabled=!undo.length;$("speed").textContent=`Speed x${speed} (X)`;$("pause").disabled=$("skip").disabled=true;
+  $("hint").textContent=st.outcome?"":su&&su.node<0?`Post the ${OPS[su.k].n}: click a gold-ringed node.`:su?`${OPS[su.k].n} selected: click a gold node to move it${su.since<st.round&&su.mv!==st.round?" (uses a move)":""}, or set its order.`:st.units.some(u=>u.node<0)?"Click an unposted operative, then a node.":"Hire, post, set orders, then START RAID.";
+  $("log").textContent=log.join("\n");
+  for(const [c,v] of [["slowTx",cfg.streetSlow],["capTx",cfg.cap],["movesTx",cfg.moves],["rerollTx",cfg.reroll],["healTx",cfg.restHeal],["synATx",cfg.synA],["synBTx",cfg.synB],["maxTx",cfg.maxTicks],["siegeTx",cfg.siege]])document.querySelectorAll("."+c).forEach(e=>e.textContent=v)}
+const cnt=a=>{const c={};for(const k of a)c[k]=(c[k]||0)+1;return Object.entries(c).map(([k,n])=>`${n} ${CORP[k].n}${n>1?"s":""}`).join(", ")};
+function statLine(d){const p=[`${d.hp} HP`];if(d.atk)p.push(`hits ${d.atk} every ${d.cd} tick${d.cd>1?"s":""}`);if(d.heal)p.push(`heals ${d.heal} every ${d.cd} ticks`);if(d.atk||d.heal)p.push(d.rng?`range ${d.rng}`:"melee");if(d.block)p.push(`blocks ${d.block}`);if(d.mine)p.push(`blast ${cfg.mine}`);return p.join(", ")}
+function lastLine(){const r=S.results[S.results.length-1];return r?`<b>Raid ${r.round} result:</b> corp ${r.killed}/${r.total} down, Hideout −${r.hq}, districts lost ${r.distLost}, ours fallen ${r.fallen}, ${r.ticks} ticks.`:""}
+/* ---------- playback ---------- */
+function stopPB(){if(PB&&PB.raf)cancelAnimationFrame(PB.raf);PB=null}
+function startRaid(){if(PB){skipPB();return}if(S.outcome)return;const pre=clone(S);const r=S.round;const res=raid(S);undo=[];FC=null;
+  const R=S.results[S.results.length-1];log.unshift(`Raid ${r}: corp ${R.killed}/${R.total} down, Hideout −${R.hq}${R.distLost?`, ${R.distLost} district lost`:""}${R.fallen?`, ${R.fallen} of ours fell`:""}.`);
+  const pos=res.frames.map(f=>layout(f.u.map(u=>({id:u.id,node:u.node,side:u.side,o:u.side==="us"?(u.turned?500:0)+(+u.id.replace(/\D/g,"")||0)+(u.turned?1000:0):1000+frIdx(u.id,pre,r)}))));
+  PB={pre,res,round:r,i:0,f:0,last:performance.now(),pos,paused:false,raf:0};$("fc").innerHTML="";PB.raf=requestAnimationFrame(loopPB);sideRefresh()}
+function frIdx(id,pre,r){const W=pre.waves[r-1];let i=0;for(const g of W.groups)for(let j=0;j<g.units.length;j++){if("c"+g.lb+(j+1)===id)return i;i++}return 0}
+function loopPB(now){if(!PB)return;const dt=now-PB.last;PB.last=now;if(!PB.paused){PB.f+=dt/(cfg.tickMs/speed);while(PB.f>=1){if(PB.i>=PB.res.frames.length-1){PB.f=1;break}PB.i++;PB.f-=1;sideRefresh()}}
+  renderPB();if(PB.i>=PB.res.frames.length-1&&PB.f>=1){endPB();return}PB.raf=requestAnimationFrame(loopPB)}
+function skipPB(){if(!PB)return;PB.i=PB.res.frames.length-1;PB.f=1;sideRefresh();renderPB();endPB()}
+function endPB(){if(!PB)return;if(PB.raf)cancelAnimationFrame(PB.raf);PB.done=true;PB.raf=0;
+  const keep=PB;setTimeout(()=>{if(PB===keep){PB=null;render()}},Math.min(1200,cfg.tickMs*2/speed))}
+function renderPB(){const o=[];const P=PB;const fr=P.res.frames;const i=P.i;const f=fr[i];const prev=fr[Math.max(0,i-1)];const e=ease(Math.min(1,P.f*1.6));
+  drawBase(o,P.pre,f.dHp);drawRoutes(o,P.pre.waves[P.round-1],true,P.pre);drawNodes(o,f.dHp,f.hq,null,null);
+  const A=P.pos[Math.max(0,i-1)],B=P.pos[i];const cur={};for(const u of f.u){const b=B[u.id];const a=A[u.id]||b;cur[u.id]=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]}
+  const nodeOf={};for(const u of f.u)if(u.side==="us"&&!u.dead&&!u.back)nodeOf[u.id]=u.node;const pips=drawChains(o,P.res.chains.groups,nodeOf,true);
+  for(const u of f.u){const [x,y]=cur[u.id];if(u.side==="us")tokUs(o,x,y,u,{dead:u.dead,unseen:OPS[u.k]&&OPS[u.k].unseen&&!u.seen,pips:pips[u.id]});else tokCorp(o,x,y,u,u.dead,u.gone)}
+  const al=Math.max(0,1-P.f*0.8);
+  for(const v of f.ev){const a=cur[v.a],b=v.b?cur[v.b]:null;
+    if((v.k==="hit"||v.k==="heal"||v.k==="hack"||v.k==="dodge")&&a&&b){const us=v.a[0]==="u";const c=v.k==="heal"?"#7ee787":v.k==="hack"?"#6cb6ff":us?"#36d6c3":"#ff5d6c";
+      if(a[0]!==b[0]||a[1]!==b[1])o.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${v.sp?1:2}" opacity="${al}" stroke-dasharray="${v.k==="heal"?"2 3":""}" pointer-events="none"/>`);
+      const tx=v.k==="heal"?`+${v.d}`:v.k==="hack"?"TURNED":v.k==="dodge"?"dodge":`−${v.d}`;o.push(`<text x="${b[0]}" y="${b[1]-12-P.f*8}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="${v.k==="hack"?10:12}" fill="${c}" opacity="${al}" stroke="#0a0e13" stroke-width="3" paint-order="stroke" pointer-events="none">${tx}</text>`)}
+    else if(v.k==="mine"){const N=NODES[v.n];o.push(`<circle cx="${N.x}" cy="${N.y}" r="${14+P.f*30}" fill="#ff7b72" opacity="${al*0.5}" pointer-events="none"/><text x="${N.x}" y="${N.y-24}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="12" fill="#ffb547" opacity="${al}" pointer-events="none">MINES</text>`)}
+    else if(v.k==="dist"){const N=NODES[v.n];o.push(`<circle cx="${N.x}" cy="${N.y}" r="${18+P.f*8}" fill="none" stroke="#ff5d6c" stroke-width="3" opacity="${al}" pointer-events="none"/><text x="${N.x-26}" y="${N.y+4}" text-anchor="end" font-family="Oxanium" font-weight="700" font-size="12" fill="#ff5d6c" opacity="${al}" stroke="#0a0e13" stroke-width="3" paint-order="stroke" pointer-events="none">−${v.d}</text>`)}
+    else if(v.k==="hq"){const N=NODES[HQ];o.push(`<circle cx="${N.x}" cy="${N.y}" r="${22+P.f*14}" fill="none" stroke="#ff5d6c" stroke-width="4" opacity="${al}" pointer-events="none"/><text x="${N.x+40}" y="${N.y+5}" font-family="Oxanium" font-weight="700" font-size="15" fill="#ff5d6c" opacity="${al}" pointer-events="none">−${v.d} HP</text>`)}
+    else if(v.k==="shove"&&a)o.push(`<text x="${a[0]}" y="${a[1]-12}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="10" fill="#ffb547" stroke="#0a0e13" stroke-width="3" paint-order="stroke" opacity="${al}" pointer-events="none">SHOVES PAST</text>`);
+    else if(v.k==="queue"&&a)o.push(`<text x="${a[0]}" y="${a[1]-10}" text-anchor="middle" font-size="8" fill="#9aa7b6" opacity="${al}" pointer-events="none">queue</text>`)}
+  o.push(`<text x="548" y="548" text-anchor="end" font-family="Oxanium" font-weight="700" font-size="14" fill="#ffe066">RAID ${P.round} · TICK ${f.t}/${fr[fr.length-1].t}</text>`);
+  $("map").innerHTML=o.join("")}
+function sideRefresh(){if(!PB)return;const f=PB.res.frames[PB.i];const fr=PB.res.frames;const st=PB.pre;
+  $("round").textContent=PB.round;$("hq").textContent=f.hq;$("dists").textContent=DKEYS.filter(d=>f.dHp[d]>0).length;
+  const lines=[`<span class="tick">Raid ${PB.round}, tick ${f.t} of ${fr[fr.length-1].t}</span> <span class="d">(exactly as forecast)</span>`];
+  const tx=f.tx.length?f.tx:[["d",f.t?"Corp units march.":"The corp is at the gates."]];lines.push(...tx.slice(0,9).map(([k,t])=>`<span class="${k}">${t}</span>`));if(tx.length>9)lines.push(`<span class="d">+${tx.length-9} more</span>`);
+  if(PB.i>=fr.length-1)lines.push(lastLine());
+  $("fc").innerHTML=lines.join("<br>");$("hint").textContent=PB.i>=fr.length-1?"Raid over.":"Watching the raid. P pause, X speed, K skip.";
+  $("endBtn").disabled=true;$("pause").disabled=$("skip").disabled=false;$("pause").textContent=PB.paused?"Resume (P)":"Pause (P)";$("speed").textContent=`Speed x${speed} (X)`;
+  for(const id of ["shop","roster"])$(id).querySelectorAll("button").forEach(b=>b.disabled=true);$("reroll").disabled=$("sell").disabled=$("undo").disabled=true}
+/* ---------- input ---------- */
+function doBuy(i){if(PB||S.outcome)return;const k=S.shop[i];if(!k)return;let id=0;act(()=>(id=buy(S,i))>0,`hired ${OPS[k].n}`)&&(sel=id,render())}
+function clickMap(e){if(PB||S.outcome)return;const u=e.target.closest("[data-unit]"),n=e.target.closest("[data-node]");
+  if(sel&&n){const node=+n.dataset.node;if(validNodes(S,sel).includes(node)){const nm=OPS[S.units.find(x=>x.id===sel).k].n;act(()=>place(S,sel,node),`${nm} to ${NM(node)}`);return}}
+  if(u&&u.dataset.unit){const id=+u.dataset.unit;sel=sel===id?0:id;render();return}
+  if(n){const node=+n.dataset.node;const here=S.units.filter(x=>x.node===node);if(here.length){const i=here.findIndex(x=>x.id===sel);sel=here[(i+1)%here.length].id;render();return}}
+  if(sel){sel=0;render()}}
+$("map").addEventListener("click",clickMap);
+$("endBtn").onclick=startRaid;$("undo").onclick=()=>{if(PB||!undo.length)return;S=undo.pop();FC=null;if(sel&&!S.units.some(u=>u.id===sel))sel=0;render()};
+$("reroll").onclick=()=>{if(!PB)act(()=>reroll(S),"rerolled the shop")};$("sell").onclick=()=>{if(PB||!sel)return;const u=S.units.find(x=>x.id===sel);if(u&&act(()=>sell(S,u.id),`sold ${OPS[u.k].n}`))sel=0,render()};
+$("speed").onclick=()=>{speed=speed===1?4:1;if(PB)sideRefresh();else render()};$("pause").onclick=()=>{if(PB&&!PB.done){PB.paused=!PB.paused;sideRefresh()}};$("skip").onclick=skipPB;
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{cfg=mk($("fight").value,KITSEL);buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t"){i.style.width="100%";lb.style.flexDirection="column";lb.style.alignItems="stretch";lb.style.gridColumn="1/-1"}lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);cfg.rounds=Math.max(1,cfg.rounds);cfg.cap=Math.max(1,cfg.cap);cfg.tickMs=Math.max(50,cfg.tickMs);cfg.maxTicks=Math.max(10,cfg.maxTicks);start()};
+function legend(){const b=$("legend");b.innerHTML="";const add=(k,t,c)=>{const x=el("b","",k);if(c)x.style.color=c;b.append(x);b.append(el("span","",t))};
+  for(const [k,d] of Object.entries(ORDERS))add(`${OAB[k]} ${d.n||k}`,d.tx,"#ffe066");
+  for(const d of Object.values(OPS))add(d.n,`${d.tags.join(", ")}. ${d.tx}`,"#36d6c3");
+  for(const d of Object.values(CORP))add(`${d.ab} ${d.n}`,d.tx,"#c792ea");
+  for(const g of TAGS)add(g,`chain of ${BASE.synA}: ${SYN[g][0]}; chain of ${BASE.synB}: ${SYN[g][1]}.`,TAGC[g]);
+  for(const [k,t] of Object.entries(TER))add(k==="ours"?"our ground":k,t,"#9aa7b6");
+  add("districts",DKEYS.map(d=>`${NM(d)}: ${DISTRICT[d].tx}`).join("; ")+".","#9aa7b6");
+  add("⛓ ◌ ←","A blocked corp unit (orange, ⛓); an unseen Ghost (◌); an operative falling back (←).","#9aa7b6")}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();startRaid();return}
+  if(k==="x"){$("speed").click();return}if(k==="p"){$("pause").click();return}if(k==="k"){skipPB();return}if(k==="r"){start();return}
+  if(PB)return;
+  if(k==="z")$("undo").click();else if(k==="d")$("reroll").click();else if(k==="delete"||k==="backspace"){e.preventDefault();$("sell").click()}
+  else if(k==="escape"){sel=0;render()}
+  else if(/^[1-6]$/.test(k))doBuy(+k-1);
+  else{const o=Object.entries(ORDERS).find(([kk,d])=>d.key===k&&ordOk(kk));if(o&&sel){const u=S.units.find(x=>x.id===sel);if(u)act(()=>setOrder(S,u.id,o[0]),`${OPS[u.k].n}: ${o[1].n||o[0]}`)}}});
+const KITSEL={};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","kitrow");const c=el("input");c.type="checkbox";c.checked=!!KITSEL[k];c.onchange=()=>{KITSEL[k]=c.checked;cfg=mk($("fight").value,KITSEL);legend();buildLevers();start()};lb.append(c);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${t}`;lb.append(sp);b.append(lb)}}
+cfg=mk("easy");buildKit();legend();buildLevers();start();
+/* ---------- balance bot (console: MAB_BOT.table(), MAB_BOT.run("hard",[1..20],{ban:"ENFORCER"})) ----------
+   Greedy planner on the exact forecast: hires the shop card + node that scores best, uses its moves, then tries
+   every order on every operative. Score = -(Hideout lost)x4 - (district HP lost)x1.5 - (ours fallen)x6 + kills x0.2. */
+const MAB_BOT=(function(){
+  const ev=(s,r)=>{let dd=0;for(const k in s.dist)dd+=s.dist[k]-r.dHp[k];return -(s.hq-Math.max(0,r.hq))*4-dd*1.5-r.fallen.length*6+r.killed*0.2+(r.hq<=0?-100:0)};
+  function plan(s,o){const ORD=o.banOrder==="ALL"?["HOLD"]:Object.keys(ORDERS).filter(k=>ordOk(k)&&k!==o.banOrder);
+    const ords=ids=>{for(const id of ids){const u=s.units.find(x=>x.id===id);if(!u||OPS[u.k].kit)continue;let base=ev(s,sim(s)),bo=null;
+      for(const od of ORD){if(od===u.order)continue;const t=clone(s);setOrder(t,u.id,od);const v=ev(t,sim(t));if(v>base+0.01){base=v;bo=od}}if(bo)setOrder(s,u.id,bo)}};
+    for(let g=0;g<12;g++){let best=null;
+      for(let i=0;i<s.shop.length;i++){const k=s.shop[i];if(!k||OPS[k].cost>s.gold||k===o.ban)continue;const t0=clone(s);const id=buy(t0,i);
+        for(const n of validNodes(t0,id)){const t=clone(t0);place(t,id,n);const v=ev(t,sim(t));if(!best||v>best.v)best={v,i,n}}}
+      if(!best)break;const id=buy(s,best.i);place(s,id,best.n);ords([id])}
+    for(let m=0;m<4&&s.moves>0;m++){const base=ev(s,sim(s));let best=null;
+      for(const u of s.units){if(u.since===s.round)continue;for(const n of validNodes(s,u.id)){const t=clone(s);if(!place(t,u.id,n))continue;const v=ev(t,sim(t));if(v>base+0.01&&(!best||v>best.v))best={v,id:u.id,n}}}
+      if(!best)break;place(s,best.id,best.n)}
+    ords(s.units.map(u=>u.id))}
+  function play(f,seed,o){const keep=cfg;cfg=mk(f,o.kit);if(o.over)Object.assign(cfg,o.over);try{const s=newFight(seed);const per=[],pd=[];const oc={};let ticks=0,caps=0;
+    while(!s.outcome){plan(s,o);for(const u of s.units)if(!OPS[u.k].kit&&u.node>=0)oc[u.order]=(oc[u.order]||0)+1;const r=raid(s);ticks+=r.ticks;if(r.left)caps++;const R=s.results[s.results.length-1];per.push(R.hq+"/"+R.distHp);pd.push(R.distLost)}
+    return{win:s.outcome==="won",hq:s.hq,rounds:s.results.length,ticks:ticks/s.results.length,caps,per,pd,oc}}finally{cfg=keep}}
+  function run(f,seeds,o={}){const out=seeds.map(sd=>play(f,sd,o));const n=out.length;const oc={};for(const x of out)for(const k in x.oc)oc[k]=(oc[k]||0)+x.oc[k];
+    const perR=Array.from({length:Math.max(...out.map(x=>x.per.length))},(_,i)=>(out.reduce((a,x)=>a+(parseInt(x.per[i])||0),0)/n).toFixed(1)+"/"+(out.reduce((a,x)=>a+(x.per[i]?+x.per[i].split("/")[1]:0),0)/n).toFixed(1));
+    const lostIn=out.filter(x=>!x.win).map(x=>x.rounds);
+    return{fight:f,ban:o.ban||o.banOrder||"",wins:out.filter(x=>x.win).length+"/"+n,avgHq:(out.reduce((a,x)=>a+x.hq,0)/n).toFixed(1),ticks:(out.reduce((a,x)=>a+x.ticks,0)/n).toFixed(1),capped:out.reduce((a,x)=>a+x.caps,0),hqLossPerRaid:perR.join(","),lostInRaid:lostIn.join(","),orders:oc,rows:out.map(x=>(x.win?"W ":"L ")+x.per.join(","))}}
+  function table(seeds=Array.from({length:12},(_,i)=>i+1),fights=["easy","medium","hard"]){return fights.map(f=>run(f,seeds))}
+  function bans(f,seeds=Array.from({length:12},(_,i)=>i+1)){const rows=[run(f,seeds)];for(const k of Object.keys(OPS).filter(k=>!OPS[k].need))rows.push(run(f,seeds,{ban:k}));for(const k of ["INTERCEPT","SCREEN","FALL"])rows.push(run(f,seeds,{banOrder:k}));rows.push(run(f,seeds,{banOrder:"ALL"}));return rows.map(r=>`${r.ban||"none"}: ${r.wins}`).join(" | ")}
+  return{run,table,bans,plan,ev}})();
+window.MAB={get S(){return S},set S(v){S=v;FC=null;render()},newFight,sim,raid,buy,place,sell,setOrder,reroll,validNodes,chains,score,held,clone,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,OPS,CORP,NODES,LINKS,DIST,ORDERS,BOT:MAB_BOT,KIT};
+</script>

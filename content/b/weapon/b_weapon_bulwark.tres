@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Bulwark Plate"
+abbr = "BLW"
+type_tags = PackedStringArray("BUILD")
+rarity = "uncommon"
+cost = 3
+shots = -1
+damage = -1
+reach = -1
+roles = PackedStringArray("BLOCK")
+starter_bias_classes = PackedStringArray()
+text = "A 10 hp barricade on its cell (no spikes). Build: FORTRESS; a Repair Drone and MENDER keep it standing."
+wall = 10
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "mend"
+star4_rider_text = "★4 SELF-MENDING: its barricade mends 1 hp a tick."
+ops = {
+"base": [],
+"star3": [],
+"star4": [{
+"field": "wall_mend",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "max",
+"n": {
+"lv": "s4Mend"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_bulwark"
+proto_id = "BULWARK"

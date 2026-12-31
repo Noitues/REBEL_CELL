@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_status_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+family = "DRAIN"
+helps = 0
+hook = "ON_HEAL"
+id = &"fw_status_toxin"
+leaves = "-1 per heal turned"
+proto_id = "TOXIN"
+reading = 1
+sides = "BOTH"

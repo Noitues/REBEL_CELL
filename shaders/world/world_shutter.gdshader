@@ -35,6 +35,6 @@ void fragment() {
 	float leak = inside.a * exp(-p.y * 3.4);
 	vec2 place = vec2(ws_uv(at.xz).x, at.y * 10.0);
 	c += mix(inside.rgb, bloom_light, 0.8 * wb_grown(place)) * leak * (0.22 + 1.2 * step(s, 0.1) * fine);
-	c = wb_wall(c, steel * tone, place, max(fwidth(place.x), fwidth(place.y)));
+	c = wb_wall(c, steel * tone, place, max(fwidth(place.x), fwidth(place.y)), 0.0);
 	ALBEDO = ws_haze(c, VERTEX.z, at.y * 10.0);
 }

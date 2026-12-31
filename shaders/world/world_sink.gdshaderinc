@@ -27,7 +27,7 @@ float ws_strip(vec2 mid) {
 
 bool ws_open(vec2 p) { // the wet street lies here instead
 	vec2 s = ws_uv(p);
-	return s.y < 15.9 && s.y > -street_near && street_front.x > abs(s.x - street_front.z) && abs(s.x) < 900.0;
+	return s.y < 15.9 && s.y > -street_near && street_wet > abs(s.x - street_front.z) && abs(s.x) < 900.0;
 }
 
 vec3 ws_paving(vec2 p) {

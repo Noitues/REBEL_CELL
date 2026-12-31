@@ -66,6 +66,11 @@ func test_to_their_hq() -> void:
 	var second := HqApproach.new()
 	await _play(second, f)
 	assert_true(second.again)
+	var caught := _facts()
+	caught.tries = 1
+	var third := HqApproach.new()
+	await _play(third, caught)
+	assert_true(third.again, "up there before, though nobody fell")
 	assert_lt(second.length(), first.length() * 0.5, "the second time is short")
 
 
@@ -107,7 +112,10 @@ func test_the_last_room_goes_with_its_sequence() -> void:
 	assert_eq(room.lock.state["lime"], 1.0, "the room is ours")
 	e.seek(HqEdge.LOOK.way_down.x)
 	assert_false(room.visible, "we are out of it")
+	var ground := e.world._mats[0]
+	assert_not_null(ground.get_shader_parameter(&"front_first"), "its light runs with a warm edge")
 	e.free()
+	assert_null(ground.get_shader_parameter(&"front_first"), "every other front has its own again")
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(room))
 
@@ -134,6 +142,22 @@ func test_a_press_goes_to_the_end_and_does_nothing_else() -> void:
 	assert_signal_emit_count(e, "rested", 1)
 	assert_signal_not_emitted(e, "file_asked")
 	assert_false(e.button.disabled)
+
+
+func test_what_a_campaign_does_not_keep_is_not_in_the_file() -> void:
+	var d := DossierFacts.new()
+	d.corporation_id = &"solace"
+	var file: AuditDossier = autofree(AuditDossier.new(d))
+	var words := "\n".join(file.report_lines()) + "\n".join(file.note_words())
+	for gone: String in ["ICE", "schematics", "down"]:
+		assert_false(words.contains(gone), gone)
+	assert_false(file.has_annex())
+	d.schematics = 0
+	d.next_ice = 0
+	d.down = 0
+	words = "\n".join(file.report_lines()) + "\n".join(file.note_words())
+	for there: String in ["ICE", "schematics", "down"]:
+		assert_true(words.contains(there), there)
 
 
 func test_case_file() -> void:

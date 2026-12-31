@@ -15,7 +15,9 @@ const LOUD := 9
 const LOUD_GAP := 46.0
 const QUIET_GAP := 22.0
 ## How far a room's bay stands out of its front (BU): farther than any relief of the rules.
-const ROOM_OUT := 0.62
+const ROOM_OUT := 0.74
+## Where its lit back wall is, as far out: before the panels of any front, which would hide it.
+const ROOM_BACK := WorldStreetWindows.OUT
 const SIGN_OUT := 0.5
 ## A lit tile of the rules is a loose one between these lengths (BU): thinner is a tube, longer a lit storey.
 const LOOSE := Vector2(0.14, 2.4)
@@ -41,6 +43,8 @@ var _props_of: WorldStreetProps
 var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 var _window_lit: ShaderMaterial
+var _back := 0.0
+var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
 var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
@@ -89,8 +93,16 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	for f: String in _fonts:
 		own[f] = ResourceLoader.load((_fonts[f] as Font).resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)  # a duplicate would share their glyphs' picture
 	var measure := StreetR2SignCanvas.make_measure(own)
+	var uids := _holders.keys()
+	var keep := {}  # what of each front the rooms take
+	for r: Dictionary in _bays.values():
+		var q: Array = r["front"]
+		if not keep.has(r["bld_uid"]):
+			keep[r["bld_uid"]] = []
+		(keep[r["bld_uid"]] as Array).append(Rect2(q[0][0], q[0][2], float(q[1][0]) - float(q[0][0]), float(q[2][2]) - float(q[0][2])).abs().grow(0.25))
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
+		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
@@ -255,6 +267,7 @@ func _chosen() -> Array[Dictionary]:
 			loud.append(s)
 	var worth := func(s: Dictionary) -> float: return _size(s) + (1000.0 if _in_run(s) else 0.0)  # the loud ones hang where the run goes
 	loud.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return worth.call(a) > worth.call(b) if worth.call(a) != worth.call(b) else String(a["id"]) < String(b["id"]))
+	var has := {}
 	var at := PackedVector2Array()  # where one hangs, and how much room it takes
 	for s in loud:
 		var big := at.size() < LOUD
@@ -266,6 +279,13 @@ func _chosen() -> Array[Dictionary]:
 		if free:
 			at.append(p)
 			out.append(s)
+			has[s["key"]] = true
+	for s in loud:  # a house nobody has given one gets the greatest that fits
+		if not has.has(s["key"]):
+			has[s["key"]] = true
+			_small[s["id"]] = true
+			out.append(s)
+	summary["bare"] = _holders.keys().filter(func(uid: String) -> bool: return not has.has(uid)).size()
 	summary["signs"] = out.size()
 	return out
 
@@ -314,7 +334,8 @@ func _sign(s: Dictionary) -> void:
 	var told := _toned(tint, s, signs[-1]["words"])
 	((signs[-1]["node"] as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(told, 0.0 if told == tint else 1.0))
 	tint = told
-	light.pool(at, half + (Vector2(9, 8) if shop else Vector2(24, 26)), tint, 0.4 if shop else 1.0)
+	var small := _small.has(s["id"])
+	light.pool(at, half + (Vector2(9, 8) if shop or small else Vector2(24, 26)), tint, 0.4 if shop else (0.6 if small else 1.0))
 
 
 ## The colour a sign throws: the strongest of those it is drawn in.
@@ -342,6 +363,18 @@ func _toned(own: Color, s: Dictionary, words: String) -> Color:
 	return own if luck < _look.pink_share else (_look.plain_sign if luck < 0.5 + _look.pink_share * 0.5 else _look.corp_sign)
 
 
+## The ordinary windows stand back (`share` 0 to 1) behind the run's rooms.
+func windows_back(share: float) -> void:
+	_back = share
+	if _window_lit != null:
+		_window_lit.set_shader_parameter(&"stand_back", _look.window_back * share)
+
+
+## How far they stand back.
+func back() -> float:
+	return _back
+
+
 ## The windows of house `r` in their rows, their light on the wall round them, and the stairs outside.
 func _windows(r: Dictionary) -> void:
 	var keep: Array[Rect2] = []
@@ -361,6 +394,7 @@ func _windows(r: Dictionary) -> void:
 		return
 	if _window_lit == null:
 		_window_lit = mats.other(WINDOW)
+		windows_back(_back)
 	var node := MeshInstance3D.new()
 	node.name = "windows"
 	node.mesh = mesh
@@ -402,7 +436,7 @@ func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) ->
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = mesh
-	many.instance_count = list.size()
+	GlLight.fill(many, list.size())
 	for i in list.size():
 		var p: Vector2 = list[i][0]
 		many.set_instance_transform(i, Transform3D(list[i][1], Vector3(p.x, 0.0, p.y) * METRE))
@@ -458,7 +492,7 @@ func _steam() -> void:
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = true
 	many.mesh = quad
-	many.instance_count = _look.steam_columns
+	GlLight.fill(many, _look.steam_columns)
 	var e := Vector3(street.along.x, 0, street.along.y)
 	var side := Vector3(-e.z, 0, e.x)
 	for i in many.instance_count:
@@ -515,7 +549,7 @@ func _room(id: String) -> void:
 	var q := {"front": [], "back": []}
 	for p: Array in r["front"]:
 		(q["front"] as Array).append([p[0], float(p[1]) - ROOM_OUT, p[2]])
-		(q["back"] as Array).append([p[0], float(p[1]) - 0.02, p[2]])
+		(q["back"] as Array).append([p[0], float(p[1]) - ROOM_BACK, p[2]])
 	var told: Dictionary = _kinds.get(id, {})
 	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
 	var c: Array = _room_look["colors"][kind]
@@ -534,7 +568,7 @@ func bay(id: String) -> Dictionary:
 		return {}
 	var r: Dictionary = _bays[id]
 	var front: Array = (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_OUT, p[2]])
-	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - 0.02, p[2]]),
+	return {"front": front, "back": (r["front"] as Array).map(func(p: Array) -> Array: return [p[0], float(p[1]) - ROOM_BACK, p[2]]),
 		"place": (_holders[r["bld_uid"]] as Node3D).transform, "house": r["bld_uid"], "u": (float(front[0][0]) + float(front[1][0])) * 0.5 * WorldStreetPlan.BU}
 
 

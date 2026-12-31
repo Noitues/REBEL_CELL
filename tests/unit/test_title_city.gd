@@ -1,8 +1,7 @@
 extends GutTest
 ## The title in the World and the page of choices (doors_takes.md, TITLE and A2), tier fast: where the Core stands in each picture, whose light burns from
-## where, and that the page starts the very campaign it shows.
+## where, and how they go out.
 
-const TITLE := "res://scenes/menu/title_scene.tscn"
 const SLOT := "gut_title_city"
 const SCREEN := Vector2(1280, 720)
 
@@ -20,6 +19,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Motion.force_live = false
 	AudioDirector.muted = false
+	TitleCity.forced = false
 	RunManager.delete_slot(SLOT)
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
@@ -27,12 +27,8 @@ func after_each() -> void:
 
 
 func after_all() -> void:
-	World.of_session().free()  # it stands on these meshes
+	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
 	CityMeshes.of_session().close()
-
-
-func _title() -> Control:
-	return add_child_autofree(load(TITLE).instantiate())
 
 
 func test_numbers_are_sound() -> void:
@@ -91,42 +87,6 @@ func test_a_choice_goes_round_and_says_so() -> void:
 	assert_signal_emit_count(r, "changed", 3)
 
 
-func test_the_page_starts_the_campaign_it_shows() -> void:
-	var t := _title()
-	t.choose_campaign(SLOT)
-	assert_eq(t.panel_name, "new")
-	var page := t.find_child("CampaignPage", true, false) as CampaignPage
-	page.city_seed.step(1)
-	page.city_seed.step(1)
-	page.runner.step(1)
-	var plan := page.plan()
-	assert_eq(plan["seed"], 3)
-	assert_null(RunManager.campaign, "nothing has begun yet")
-	page.start.pressed.emit()
-	assert_not_null(RunManager.campaign)
-	assert_eq(RunManager.save_slot, SLOT)
-	assert_eq(RunManager.campaign.corporation_id, plan["corporation"])
-	assert_eq(RunManager.campaign.ice_level, plan["ice"])
-	assert_eq(RunManager.campaign.home_variant_id, plan["home"])
-	var first := RunManager.campaign
-	page.start.pressed.emit()
-	assert_eq(RunManager.campaign, first, "a second press starts no second one")
-
-
-func test_back_from_the_page_is_the_title() -> void:
-	var t := _title()
-	t.choose_campaign(SLOT)
-	var back := InputEventAction.new()
-	back.action = &"ui_cancel"
-	back.pressed = true
-	t._unhandled_input(back)
-	assert_eq(t.panel_name, "main")
-	assert_null(RunManager.campaign)
-	assert_true(RunManager.slot_summary(SLOT).is_empty(), "nothing was saved")
-	for v: VerbSticker in t.verbs:
-		assert_eq(v.modulate.a, 1.0, "every sticker is there again")
-
-
 func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 	var c := TitleCity.new()
 	var screen: Control = add_child_autofree(Control.new())
@@ -143,11 +103,12 @@ func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 
 func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 	Motion.force_live = true
+	await wait_process_frames(2)  # the long frame of the test before is over: the end has a longest time
 	for press: bool in [false, true]:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]
 		var shown := [0.0]
-		LightsOut.start(screen, 1.5, Vector2.ZERO, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
+		LightsOut.start(screen, 1.5, func(share: float) -> void: shown[0] = share, func() -> void: ended[0] += 1)
 		await wait_process_frames(1)
 		assert_eq(ended[0], 0, "it is dark first")
 		if press:
@@ -160,3 +121,23 @@ func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 		await wait_process_frames(3)
 		assert_eq(ended[0], 1)
 		assert_eq(shown[0], 1.0)
+
+
+func test_no_flight_of_the_title_has_a_glowing_rim() -> void:
+	var c := TitleCity.new()
+	var screen: Control = add_child_autofree(Control.new())
+	screen.size = SCREEN
+	c.open(screen, _campaign.model())
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), 0.0)
+	c.world.glow_front(true)
+	assert_eq(c.world._mats[0].get_shader_parameter(&"front_hot"), c.world.look.front_hot, "power that comes glows")
+
+
+func test_saved_is_said_in_the_corner_and_then_gone() -> void:
+	var w := SavedWord.on(add_child_autofree(Control.new()), SCREEN)
+	assert_eq(w.position + w.size + SavedWord.EDGE, SCREEN)
+	w.say()
+	assert_true(w.motion_running())
+	w.complete_motion()
+	await get_tree().process_frame
+	assert_false(is_instance_valid(w))

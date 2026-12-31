@@ -13,6 +13,8 @@ uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
 uniform vec4 stands[12]; // units (world x, z, reach): it is trodden down and grey round them
+uniform vec4 last = vec4(0.0); // the same of the last it takes
+uniform vec2 peak = vec2(0.3, 0.52); // seconds a flashover stands at its height, and until it has fallen from it
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
 uniform vec3 burst = vec3(0.0, 0.0, 0.0001); // where it burst (world x, z) and how far round that its crown jumps
 uniform float metre = 0.1; // world units
@@ -24,6 +26,8 @@ uniform float lump = 0.5; // the size of its lumps up close, over what `bulk` ma
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
 uniform float pull = 0.0;
+uniform float last_runs = 0.55; // seconds the last of a flashover takes to its edge
+uniform float white = 0.15; // it is white so near to where it goes up (share of how far that reaches), nowhere else
 uniform float over = 8.0; // it swells over the edges of the low roofs beside it (world units towards the camera)
 varying float seed;
 varying float flat_one; // 1: a sheet or tongue of it, that has no line of its own
@@ -55,9 +59,13 @@ void vertex() {
 	float grown = ran <= 0.0 ? 0.0 : 1.0 - exp(-8.0 * ran) * cos(13.0 * ran); // out, once too far, and back
 	young = 1.0 - smoothstep(0.1, 0.75, ran);
 	float far = distance(foot.xz, boom.xy), blow = boom.w + 0.15 * far / max(boom.z, 0.001);
-	float eaten = burnt < 0.0 ? -1.0 : burnt - (far < boom.z ? min(INSTANCE_CUSTOM.z, blow) : INSTANCE_CUSTOM.z);
-	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(0.11, 0.22, burnt - blow) : 0.0; // it runs along the foam
-	heart = blaze > 0.0 && burnt - blow < 0.1 && far < boom.z * 0.17 ? 1.0 : 0.0;
+	float far_last = distance(foot.xz, last.xy), blow_last = last.w + last_runs * far_last / max(last.z, 0.001), comes = INSTANCE_CUSTOM.z;
+	if (far < boom.z) comes = min(comes, blow);
+	if (far_last < last.z) comes = min(comes, blow_last);
+	float eaten = burnt < 0.0 ? -1.0 : burnt - comes;
+	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow) : 0.0;
+	if (far_last < last.z && burnt > blow_last) blaze = max(blaze, 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow_last)); // it runs along the foam
+	heart = blaze > 0.0 && burnt - blow < 0.22 && far < boom.z * white ? 1.0 : 0.0;
 	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / 0.75, 0.0, 1.0);
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
@@ -123,8 +131,11 @@ void fragment() {
 	vec3 char_col = own_heat < 0.24 ? vec3(1.12, 0.94, 0.5) : (own_heat < 0.4 ? vec3(1.1, 0.42, 0.05) : (own_heat < 0.54 ? vec3(0.42, 0.07, 0.015) : vec3(0.055, 0.038, 0.036)));
 	shade = own_heat < 0.4 ? (lit > 0.62 ? 1.1 : (lit > 0.2 ? 0.72 : 0.4)) : shade; // the same three bands while it burns
 	col = mix(col, char_col * shade, step(0.06, own_heat) * step(0.01, heat));
-	if (blaze > 0.3) col = heart > 0.5 ? (lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06))) : (lit > 0.6 ? vec3(1.05, 0.92, 0.5) : (lit > 0.15 ? vec3(0.95, 0.5, 0.08) : vec3(0.5, 0.13, 0.02))); // three hard bands: its lumps stay
-	col += vec3(0.9, 0.3, 0.04) * col * (ahead < glow_far * 0.45 ? 2.6 : (ahead < glow_far ? 1.0 : 0.0)) * step(own_heat, 0.06) * (blaze > 0.3 ? 0.0 : 1.0); // its light on what is next
+	if (blaze > 0.3) col = heart > 0.5 ? (lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06))) : (lit > 0.6 ? vec3(0.72, 0.5, 0.22) : (lit > 0.15 ? vec3(0.55, 0.23, 0.035) : vec3(0.26, 0.06, 0.012))); // three hard bands: its lumps stay
+	if ((ahead < glow_far || heat > 0.0) && own_heat < 0.06 && blaze <= 0.3) { // its light on what is next: cream, ochre, burnt orange, never white
+		vec3 warm = lit > 0.6 ? vec3(0.72, 0.5, 0.24) : (lit > 0.2 ? vec3(0.42, 0.19, 0.045) : vec3(0.15, 0.05, 0.02));
+		col = mix(col * vec3(1.0, 0.7, 0.45), warm, ahead < glow_far * 0.45 || heat > 0.0 ? 0.85 : 0.35);
+	}
 	vec3 fold = mix(ink, col * 0.3, 0.25 * close); // lump against lump is a fold, no outline
 	col = mix(fold, col, smoothstep(0.13, 0.2, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.4 ? 1.0 : 0.0; // what glows is as bright far off, and beside a quiet city

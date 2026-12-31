@@ -7,13 +7,11 @@ extends Button
 func _init() -> void:
 	name = "LegendChip"
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 	_refit()
 
 
@@ -40,5 +38,3 @@ func _draw() -> void:
 	var w := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	HighContrast.draw_text(self, f, Vector2((size.x - w) * 0.5, size.y * 0.5 + f.get_ascent(fs) * 0.5 - 1.0), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
 		HudSkin.TERMINAL_HI if hot else HudSkin.TERMINAL_TEXT)
-	if has_focus():
-		KitState.draw_frame(self, r, KitState.FOCUS)

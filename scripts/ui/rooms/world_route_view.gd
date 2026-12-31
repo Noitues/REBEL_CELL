@@ -6,6 +6,7 @@ extends StreetRouteView
 var _street_stand: WorldPose = null
 var _room_stand: WorldPose = null
 var _window_stand: WorldPose = null
+var _at := 1.0
 
 
 func _make_rig() -> RouteRig:
@@ -25,6 +26,7 @@ func room_now() -> WorldRoom:
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
 	_fit()
 	super(current, visited, options, animate)
+	ground().asks = not options.is_empty()
 
 
 func _on_resized() -> void:
@@ -61,6 +63,10 @@ func _keep_street_stand(way_in: bool) -> void:
 
 
 func _find_inside(stand: Dictionary) -> void:
+	if bool(stand.get("stays", false)):
+		_room_stand = _street_stand
+		_window_stand = _street_stand
+		return
 	var hall := ground().open_hall(_pass_room)
 	if hall == null:
 		_room_stand = _street_stand
@@ -73,6 +79,7 @@ func _find_inside(stand: Dictionary) -> void:
 
 
 func _stand_inside() -> void:
+	_at = 1.0
 	ground().stand_at(_room_stand)
 
 
@@ -84,7 +91,19 @@ func _find_hidden() -> void:
 func passage_camera(u: float) -> void:
 	if _street_stand == null or _room_stand == null:
 		return
-	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"])))
+	_at = u
+	# Without a hall the whole way is from one stand in the street to another.
+	ground().stand_at(RoomPath.through(_street_stand, _window_stand, _room_stand, u, float(_cfg().world["window_at"]) if room_now() != null else 1.0))
+
+
+## Where the middle of `room` is in the World's own picture (0..1 each way): there the event page's CAM looks.
+func room_uv(room: String) -> Vector2:
+	return rig.room_box_px(room).get_center() / size
+
+
+## Where the camera is on that way now: 1 in the room, 0 in the street.
+func passage_at() -> float:
+	return _at
 
 
 func passage_wall() -> Rect2:
@@ -107,6 +126,37 @@ func passage_end_street() -> void:
 func set_asleep(on: bool) -> void:
 	visible = not on
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
+# --- GRID VIEW: the camera leaves for the city view (`RunCityLook`) ---------------------------------
+
+var _kept_choice := ""
+
+
+## The camera goes up to the city from what is seen now: nothing is pointed at and no key works here until `back_from_city`.
+func leave_for_city() -> void:
+	_kept_choice = selected_id
+	selected_id = ""
+	hover_id = ""
+	_refresh(false, 0.0)
+	set_process_unhandled_key_input(false)
+
+
+## Stickers, pencil, arrow and the two buttons at `share` of themselves.
+func fade_signs(share: float) -> void:
+	for c: Control in [overlay, _toggle_box]:
+		c.modulate.a = share
+		c.visible = share > 0.0
+	if share > 0.0:
+		rig.pose_changed.emit()  # they hang on the houses while the camera goes
+
+
+## The camera is back at the stand it left: the same choice, with the same room taken.
+func back_from_city() -> void:
+	fade_signs(1.0)
+	set_process_unhandled_key_input(true)
+	_refresh(false, 0.0)
+	select(_kept_choice)
 
 
 # --- Entry: the same beats, the World's camera ------------------------------------------------------

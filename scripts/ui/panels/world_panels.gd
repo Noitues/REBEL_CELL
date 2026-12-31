@@ -13,7 +13,8 @@ static var _layer: PanelLayer
 
 
 ## `node` has the screen from now on and is a `mode` (PanelLayer.MODES); said again it only changes that. `hold`: see PanelPlace.
-static func here(node: Node, mode: StringName, hold: Callable = Callable()) -> PanelPlace:
+## `arriving`: asked in the `_ready` of a whole scene, when the viewport takes no child yet; the layer hangs itself up right after.
+static func here(node: Node, mode: StringName, hold: Callable = Callable(), arriving: bool = false) -> PanelPlace:
 	var p := _of(node.get_instance_id())
 	if p == null:
 		p = PanelPlace.new()
@@ -25,7 +26,9 @@ static func here(node: Node, mode: StringName, hold: Callable = Callable()) -> P
 	_nodes.append(node.get_instance_id())
 	p.mode = mode
 	p.hold = hold
+	p.arriving = arriving
 	_changed()
+	p.arriving = false
 	return p
 
 
@@ -63,7 +66,7 @@ static func layer() -> PanelLayer:
 ## What the pages say in `mode` now.
 static func read(mode: StringName) -> PanelFacts:
 	var how := first_of(&"facts")
-	return how.call(mode) if how.is_valid() else PanelFacts.of_game(place().node)
+	return how.call(mode) if how.is_valid() else PanelFacts.new()
 
 
 ## `what` (a Callable of PanelPlace) of the place that has the screen, or of the next one below that has one.
@@ -108,7 +111,7 @@ static func _seat(p: PanelPlace) -> void:
 	var top := p.node
 	while top.get_parent() != view:
 		top = top.get_parent()
-	if top.is_node_ready() and _layer.get_parent() == null:
+	if not p.arriving and top.is_node_ready() and _layer.get_parent() == null:
 		_hang(view)
 	else:
 		_seat_later.call_deferred()

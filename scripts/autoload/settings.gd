@@ -149,6 +149,7 @@ const UI_PAD_BINDS := {
 
 
 func _ready() -> void:
+	GlLight.all()  # before any scene draws
 	process_mode = Node.PROCESS_MODE_ALWAYS  # options and key hints work while the game stands under a panel
 	# 1B-PLAYOUT: a capture or lab run (run_windowed.py) shared the player's user:// and
 	# saved every Settings change (reduce effects, text scale 0.8) into settings.json, so the
@@ -158,6 +159,7 @@ func _ready() -> void:
 	if path != PATH:
 		DirAccess.remove_absolute(path)
 	add_runtime_actions()
+	PlaytestBridge.install(self)  # A1: action mode, only when REBEL_PLAYTEST_ACTIONS is set
 	load_settings()
 	apply_keybinds()
 	apply_controller_bindings()

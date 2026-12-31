@@ -1,0 +1,97 @@
+{
+ "note": "Status behaviors as operations (slice S1b part 2). Holder, side, icon and duration rule stay in statuses.json (duration: statusEnd L980-988 decays EXPOSED, WEAKENED, TETHER, BRITTLE, STUNCD on segments and STATIC, FRAGILE on the runner; 'used' statuses are cleared by their own ops). ops = the hook rows the status adds while it has stacks; selector 'self' = the holder segment (seg statuses) or the hook's segment. engine = the page places replaced (function + line of campaign_auto.html v36-1). The prototype has no behavior function for statuses: they are inline in the engine.",
+ "statuses": {
+  "ADAPT": {"ops": [
+    {"op": "damage_mod", "stage": "hit0_corp", "src": "dominant_prev", "add": {"lv": "stAdaptCut", "mul": -1}, "min1": true}],
+   "engine": ["hit0 L1081 (cs.ADAPT===dmgClass cut, dmgBy tally)", "dmgClass L977", "statusEnd L986 (picks last turn's dominant source)"],
+   "text_fixed": {"1": "at least 1 (min1)"}},
+  "ANTIVIRUS": {"ops": [
+    {"op": "damage_mod", "stage": "virus_tick", "src": "virus", "cap": {"lv": "stAntivirus"}}],
+   "engine": ["resolve L1207 (virus tick capped by cs.ANTIVIRUS)"]},
+  "BRITTLE": {"ops": [
+    {"op": "trigger", "on": "hit.overkill", "then": [{"op": "hit", "sel": "self_corp_nb_lowest", "n": {"count": "overkill"}, "src": "tether"}]}],
+   "engine": ["hit0 L1084 (overkill to the lowest-index live corp neighbor, nbx 'p')"]},
+  "CORRODE": {"ops": [
+    {"op": "trigger", "on": "end.ticks", "prio": 2, "then": [{"op": "hit", "sel": "self", "n": {"count": "status_stacks", "st": "CORRODE", "sel": "self", "mul": {"lv": "stCorrode"}}, "src": "tick"}]}],
+   "engine": ["resolve L1208 (stSegN CORRODE * stCorrode (+ETCHING) as a virus-class hit, after the virus ticks)"]},
+  "ENRAGE": {"ops": [
+    {"op": "trigger", "on": "power_played", "then": [{"op": "status", "sel": "wheel", "st": "ENRAGE", "n": {"lv": "stEnrage"}}]},
+    {"op": "damage_mod", "stage": "hit0_protocol", "src": "protocol", "add": {"count": "status_stacks", "st": "ENRAGE", "sel": "wheel"}}],
+   "engine": ["play A2.5 (POWER kind: cs.ENRAGE += stEnrage)", "hit0 L1077 (hostile protocol + escD + cs.ENRAGE)"]},
+  "EXPOSED": {"text_fixed": {"1": "duration rule decay: loses 1 per END TURN (statusEnd)"}, "ops": [
+    {"op": "damage_mod", "stage": "hitmods_card", "src": "card", "prio": 4, "pct": {"lv": "stExposedPct"}, "round": "up", "if": {"c": "seg_has_status", "st": "EXPOSED"}},
+    {"op": "damage_mod", "stage": "hitmods_card", "src": "area", "prio": 4, "pct": {"lv": "stExposedPct"}, "round": "up", "if": {"c": "seg_has_status", "st": "EXPOSED"}}],
+   "engine": ["hitMods L747 ((card || unattributed area) && EXPOSED: + ceil(d*stExposedPct/100))"]},
+  "FOCUS": {"ops": [
+    {"op": "damage_mod", "stage": "hitmods_card", "src": "card", "prio": 3, "add": {"count": "status_stacks", "st": "FOCUS", "sel": "runner"}}],
+   "engine": ["hitMods L746 (card: d += rsN FOCUS)"],
+   "text_fixed": {"1": "1 per stack (the stack count is the bonus)"}},
+  "FRAGILE": {"ops": [
+    {"op": "rule_mod", "rule": "take_hp_add", "n": {"lv": "stFragile", "mul": -1}}],
+   "engine": ["flip L1046 (rsN FRAGILE: hp = max(1, hp - stFragile))"],
+   "text_fixed": {"1": "at least 1 (rule floor)"}},
+  "HARDEN": {"ops": [
+    {"op": "trigger", "on": "end.status", "prio": 1, "then": [{"op": "heal", "sel": "corp_unhit_turn", "n": {"count": "status_stacks", "st": "HARDEN", "sel": "wheel"}}]}],
+   "engine": ["statusEnd L981 (cs.HARDEN to every corp segment not in s.hitT)"],
+   "text_levers": ["stHarden"]},
+  "JAMMED": {"ops": [
+    {"op": "trigger", "on": "turn.energy", "then": [{"op": "rule_mod", "rule": "draw_pen_next", "n": {"count": "status_stacks", "st": "JAMMED", "sel": "runner"}}, {"op": "status_set", "sel": "runner", "st": "JAMMED", "n": 0}]}],
+   "engine": ["endTurn L1243 (drawPen += rs.JAMMED, then cleared)"],
+   "text_fixed": {"1": "1 per stack (the stack count is the penalty)"}},
+  "PLATING": {"ops": [
+    {"op": "trigger", "on": "end.status", "prio": 2, "then": [{"op": "heal", "sel": "ours_all", "n": {"count": "status_stacks", "st": "PLATING", "sel": "runner", "mul": {"lv": "stPlating"}}, "if": {"c": "seg_fresh_free"}}]},
+    {"op": "trigger", "on": "lose_seg", "then": [{"op": "status", "sel": "runner", "st": "PLATING", "n": -1}]}],
+   "engine": ["statusEnd L982 (your live, not freshly taken segments + PLATING * stPlating)", "flip L1046 (a segment of yours retaken: PLATING -1)"]},
+  "PWALL": {"ops": [
+    {"op": "barrier", "for": "corp", "blocks": ["protocol_reach"], "turns": 1}],
+   "engine": ["withinx 'c' / wlBlocked with s.pw (NODE reach)", "resolve A3.7-13"]},
+  "REBOOT": {"ops": [
+    {"op": "trigger", "on": "end.status", "prio": 3, "if": {"c": "seg_fresh_free"}, "then": [
+     {"op": "status", "sel": "self", "st": "REBOOT", "n": -1},
+     {"op": "branch", "if": {"c": "seg_status_le", "st": "REBOOT", "n": 0}, "then": [
+      {"op": "branch", "if": {"c": "seg_both_nb_ours"}, "then": [{"op": "status_set", "sel": "self", "st": "REBOOT", "n": 1}], "else": [{"op": "retake", "sel": "self"}]}]}]}],
+   "engine": ["statusEnd L983-984 (REBOOT--, at 0: waits at 1 when both neighbors are yours, else flips back)"],
+   "text_fixed": {"0": "the counter reaches 0 (rule)", "1": "waits at 1 (status_set n 1)"}},
+  "REBOOTW": {"ops": [
+    {"op": "trigger", "on": "take", "if": {"c": "seg_rebootable"}, "then": [{"op": "status_set", "sel": "taken", "st": "REBOOT", "n": {"count": "status_stacks", "st": "REBOOTW", "sel": "wheel"}}]}],
+   "engine": ["flip L1046 (cs.REBOOTW && cfg.rebootType === type: st.REBOOT = cs.REBOOTW)"],
+   "text_levers": ["stRebootTurns"]},
+  "SEALED": {"ops": [
+    {"op": "immune", "to": ["damage", "status", "take", "target", "protocol", "counter", "tick", "expire", "reseal"]}],
+   "engine": ["hit0 L1075 (isSealed returns 0)", "proto L1093 (sealed: does not run)", "giveSt L971", "canTarget L1138", "sealDrop A3.1", "sealPick L853 (not resealed right after)"]},
+  "SHROUD": {"ops": [
+    {"op": "trigger", "on": "end.health", "prio": 3, "then": [{"op": "health_mod", "mode": "absorb", "n": {"count": "status_stacks", "st": "SHROUD", "sel": "runner"}, "consume": true}]}],
+   "engine": ["healthTick L1196 (min(SHROUD, hpCost) absorbed, stacks used)"],
+   "text_fixed": {"1": "1 per stack (the stack count is the absorb)"}},
+  "STATIC": {"ops": [
+    {"op": "damage_mod", "stage": "hitmods_card", "src": "card", "prio": 4, "pct": {"lv": "stStaticPct", "mul": -1}, "round": "up", "min1": true, "if": {"c": "runner_has_status", "st": "STATIC"}}],
+   "engine": ["hitMods L746 (card && STATIC: d = max(1, d - ceil(d*stStaticPct/100)))"],
+   "text_fixed": {"1": "never below 1 (min1)"}},
+  "STUN": {"ops": [
+    {"op": "trigger", "on": "proto.run", "prio": 3, "then": [{"op": "cancel", "what": "protocol"}, {"op": "status_set", "sel": "self", "st": "STUN", "n": 0, "keep": true}, {"op": "status_set", "sel": "self", "st": "STUNCD", "n": {"lv": "stStunCd"}}]}],
+   "engine": ["proto L1094 (STUN: cleared, STUNCD = stStunCd, does not run)", "statusEnd L987 (STUNCD decays)", "card ok seg_stun_free"],
+   "text_fixed": {"1": "STUNCD = stStunCd, which decays once in the same END TURN: stStunCd - 1 END TURN of cooldown is left"}},
+  "TEMPO": {"ops": [
+    {"op": "cost_mod", "which": "first_in_turn", "add": -1, "floor": 0}],
+   "engine": ["cost0 L1134 (rsN TEMPO && !nPlayed: v - 1, floor 0)"]},
+  "TETHER": {"ops": [
+    {"op": "trigger", "on": "hit.taken", "then": [{"op": "hit", "sel": "self_link", "reach": {"lv": "stTetherLink"}, "n": {"count": "hit_dmg"}, "src": "tether"}]}],
+   "engine": ["hit0 L1083 (TETHER: same damage to the segment stTetherLink away, not across a WALL, not re-entrant)"]},
+  "THORNS": {"ops": [
+    {"op": "trigger", "on": "hit.protocol_on_ours", "then": [{"op": "hit", "sel": "attacker", "n": {"count": "status_stacks", "st": "THORNS", "sel": "runner", "mul": {"lv": "stThorns"}}, "src": "tether"}]}],
+   "engine": ["hit0 L1085 (rsN THORNS * stThorns at ev.act.i, not re-entrant)"]},
+  "THROTTLED": {"ops": [
+    {"op": "trigger", "on": "turn.energy", "then": [{"op": "rule_mod", "rule": "energy_pen_next", "n": {"count": "status_stacks", "st": "THROTTLED", "sel": "runner"}}, {"op": "status_set", "sel": "runner", "st": "THROTTLED", "n": 0}]}],
+   "engine": ["endTurn L1243 (en = max(0, en - rs.THROTTLED), then cleared)"],
+   "text_fixed": {"1": "1 per stack (the stack count is the penalty)"}},
+  "TRACED": {"ops": [
+    {"op": "trigger", "on": "end.health", "prio": 1, "if": {"c": "prev_gt0"}, "then": [{"op": "health_mod", "mode": "double"}, {"op": "status_set", "sel": "runner", "st": "TRACED", "n": 0}]}],
+   "engine": ["healthTick L1193 (hpCost > 0 && TRACED: hpCost *= 2, TRACED removed; before the direct trace)"]},
+  "WALL": {"ops": [
+    {"op": "barrier", "for": "runner", "blocks": ["spread", "splash", "carry", "tether"], "turns": 1}],
+   "engine": ["seqRun L909 (s.walls = wallPick)", "wlBlocked / nbx 'p' / withinx 'p' (every crossing test)", "resolve A3.7 (walls fall)"]},
+  "WEAKENED": {"ops": [
+    {"op": "damage_mod", "stage": "proto_out", "src": "protocol", "sel": "self", "add": {"lv": "stWeakDmg", "mul": -1}}],
+   "engine": ["proto L1095 (dmg: max(0, d - stWeakDmg) when the running segment is WEAKENED)"]}
+ }
+}

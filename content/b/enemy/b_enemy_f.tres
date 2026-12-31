@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_enemy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flanker"
+body = "INFANTRY"
+speed = "NORMAL"
+layer = "GROUND"
+reach = "RANGED"
+approach = "DIRECT"
+entry = "FLANK"
+focus = "OPERATIVES"
+group = "SOLO"
+armor = 0
+shield = 0
+hp = 6
+id = &"b_enemy_f"
+proto_id = "F"

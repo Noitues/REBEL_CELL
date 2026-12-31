@@ -73,6 +73,11 @@ func aftermath(_frame: Dictionary, _jump: bool) -> void:
 	pass
 
 
+## The board is left: what this part shows on the last picture goes into `record`, so that it goes on from there.
+func hands_over(_record: RaidOverRecord) -> void:
+	pass
+
+
 ## The board is being left (RaidBoardView.leave_board).
 func leaves_board() -> void:
 	pass
@@ -103,7 +108,8 @@ func places(_spots: Dictionary, _now: Dictionary) -> void:
 
 
 ## Where the models stand just now (unit id -> {unit, at: city metres, look: the way it goes, ram}), as the marks have it: a part may change it,
-## and say more: flat, place (Transform3D: the whole model about the ground it stands on, in its own heights).
+## and say more: flat, place (Transform3D: the whole model about the ground it stands on, in its own heights), pose (Dictionary, as RaidBoardRig reads it, over
+## its act's), white (true: a hard light on it).
 ## Two that both have "packed" are not moved apart.
 func stands(_units: Dictionary, _delta: float) -> void:
 	pass
@@ -111,9 +117,15 @@ func stands(_units: Dictionary, _delta: float) -> void:
 
 ## How unit `u`, that frame `frame` puts out, goes to pieces down in the street, when that is not at once: {in: seconds until it does, to: how far it
 ## slides on meanwhile (city metres, Vector2), takes: seconds, bits: how many digits, lasts: seconds each is there, way: from the end of it (own heights, as its model is built)
-## that goes first to the last}. Empty: as the marks have it.
+## that goes first to the last; ring and round, when they fall in a ring: how wide (own heights), round which city point}. Empty: as the marks have it.
 func falls(_u: Dictionary, _frame: Dictionary) -> Dictionary:
 	return {}
+
+
+## Seconds since what holds unit `u` in the frame on the board has it (less than 0: so many still to go; until then it is shown as in the frame
+## before). INF: as the marks have it.
+func met(_u: Dictionary) -> float:
+	return INF
 
 
 ## Where a cue looks when it says `what`: "victim" (whom the event takes out) or "maker" (what did it): city points. `frame` is the one it is about.

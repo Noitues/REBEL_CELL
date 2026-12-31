@@ -109,6 +109,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_give([_house, _home_house] as Array[ShaderMaterial], &"their_life", look.their_life)
 	_harbour = _house_like(_mats[0])
 	_harbour.shader = WorldHarbour.SHADER
 	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
@@ -391,6 +392,11 @@ func glow_front(on: bool) -> void:
 	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
+## The edge of a front in `light`, for as long as it runs; without one white-hot again.
+func tint_front(light: Variant = null) -> void:
+	_all(&"front_first", null if light == null else Vector3((light as Color).r, (light as Color).g, (light as Color).b))
+
+
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
@@ -483,7 +489,8 @@ func _levels() -> void:
 		_give(list, &"street_front", Vector4(RUN_LIGHT * run * run, 0.3, 0.0, low))
 		_give(list, &"street_power", _power)
 		_give(list, &"street_eye", Vector2(camera.eye_distance() if _pose.lens > 0.0 else look.distance, 24.0))
-		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, Vector2(800, 420))))
+		_give(list, &"street_near", lerpf(17.0, 400.0, falls(wide, numbers.wet)))
+		_give(list, &"street_wet", RUN_LIGHT * pow(falls(wide, numbers.wet) * here, 2.0))
 		_give(list, &"sight", Vector4(tan(deg_to_rad(_pose.pitch)) * lerpf(1.0, 0.3, low), 6.0, falls(wide, numbers.bow) * here * smoothstep(0.0, 4.0, _pose.pitch), 15.0))
 	if low > 0.0 or wide < numbers.spot_out.x:
 		var ground := {}
@@ -499,5 +506,9 @@ static func falls(wide: float, pair: Vector2) -> float:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _session == self:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if _session == self:
 		_session = null
+	if is_instance_valid(_ink) and _ink.get_parent() == null:
+		_ink.free()  # let go before it was ever on the screen

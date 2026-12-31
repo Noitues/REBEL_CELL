@@ -1,0 +1,857 @@
+{
+ "spins": [
+  1,
+  2,
+  3,
+  -1,
+  -2
+ ],
+ "spin_back": {
+  "min": 1,
+  "max": 3,
+  "rule": "second spin of a turn = -sign(first) * (min + floor(rnd * (max - min + 1))), one more draw on the same spin stream (spinAt)"
+ },
+ "note": "layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",
+ "wheels": [
+  {
+   "id": "berserk",
+   "plan_id": "berserk",
+   "plan_steps": [
+    "ch",
+    "st1",
+    "st2"
+   ],
+   "wall_seal_rule": {
+    "s": "hit"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "BERSERKER [counters: POWER]",
+   "counters": "POWER",
+   "how": "Play POWERs late or few, kill the wheel fast, or reset ENRAGE with FACTORY RESET.",
+   "wst": [
+    "ENRAGE"
+   ],
+   "layout": "TURRET:4,NODE:4,RELAY:1,ICE:1,CACHE:1,SPAWNER:1",
+   "rule": "ENRAGE: every POWER you play gives the corp +1 protocol damage for the rest of the fight (shown on the wheel). Plan: charge, strike, big strike."
+  },
+  {
+   "id": "boss",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "w": "key",
+    "s": "hit"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "BLOCK SERVER",
+   "layout": "CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2",
+   "rule": "Phases. At 4 owned: PURGE (every corp segment +3 integrity, a 4th pointer). At 8 owned: FINAL PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1 when it fires, and the corp type with the most segments left is disarmed for good. Plans by phase (a strike step hits for 2 per unit, a shield step gives +1): 1: wall, trace and strike, dump glitch; 2: shield up, summon, seal, purge; 3: wall, heavy strike, seal, heavy strike, throttle."
+  },
+  {
+   "id": "breach",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "s": "hit"
+   },
+   "beaten_by_builds": [
+    "BLOCK"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "BREACHER [counters: BLOCK]",
+   "counters": "BLOCK",
+   "layout": "TURRET:4,NODE:3,FIREWALL:1,ICE:1,RELAY:1,CACHE:1",
+   "cnt": {
+    "k": "breach",
+    "type": "TURRET",
+    "x": 2
+   },
+   "rule": "BREACH (standing): while a corp TURRET stands that is not scrambled or disarmed, GUARD and BULWARK do nothing against any corp hit. HEATSINK, BLACKOUT, shields and COUNTERMEASURE still work. Kill the TURRETs (extra integrity, marked), SCRAMBLE or DISARM them.",
+   "how_to_beat": [
+    {
+     "build": "BLOCK",
+     "answers": [
+      "DISARM",
+      "SCRAMBLE",
+      "BLACKOUT"
+     ],
+     "weak": "Wins slowly; a BREACHER ignores the blocks."
+    }
+   ]
+  },
+  {
+   "id": "bunker",
+   "plan_id": "bunker",
+   "plan_steps": [
+    "sh",
+    "ch",
+    "st2",
+    "st2"
+   ],
+   "wall_seal_rule": {
+    "w": "key",
+    "s": "hit"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "BUNKER [counters: BLOCK]",
+   "counters": "BLOCK",
+   "how": "Hit every segment every turn (area damage, virus) or take them fast; a segment left alone grows.",
+   "wst": [
+    "HARDEN"
+   ],
+   "layout": "FIREWALL:2,NODE:4,TURRET:2,RELAY:2,ICE:1,CACHE:1",
+   "rule": "HARDEN: every corp segment that was not damaged all turn (your turn and the END TURN) gains 1 integrity. Plan: shield up, charge, big strike, big strike."
+  },
+  {
+   "id": "citadel",
+   "plan_id": "citadel",
+   "plan_steps": [
+    "wl",
+    "st1",
+    "sh"
+   ],
+   "wall_seal_rule": {
+    "w": "ring",
+    "wp": 2,
+    "fixed": 1
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "CITADEL [counters: SPLASH]",
+   "counters": "SPLASH",
+   "how": "Walls stop only what travels: hit its segments one at a time, outside the ring first, and let a delayed charge or a direct hit finish the key segment.",
+   "layout": "FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1",
+   "rule": "WALLS: every END TURN it raises a bar on every boundary of the ring around its key segment (its toughest, 2 segments each side), so spread, splash, BRITTLE and TETHER stop at the ring for your whole turn. Plan: wall, strike, shield up."
+  },
+  {
+   "id": "defuse",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "s": "weak"
+   },
+   "beaten_by_builds": [
+    "DELAY"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "DEFUSER [counters: DELAY]",
+   "counters": "DELAY",
+   "layout": "CACHE:3,NODE:3,TURRET:2,ICE:1,RELAY:1,SPAWNER:1",
+   "cnt": {
+    "k": "defuse",
+    "type": "CACHE",
+    "x": 4
+   },
+   "rule": "DEFUSE (standing): every END TURN a corp CACHE stands that is not scrambled or disarmed removes your oldest DELAYED charge. A charge with 1 END TURN left goes off first. Kill the CACHEs (extra integrity, marked), SCRAMBLE or DISARM them, or fuse short.",
+   "how_to_beat": [
+    {
+     "build": "DELAY",
+     "answers": [
+      "VIRUS",
+      "SCRAMBLE",
+      "SHORTFUSE"
+     ],
+     "weak": "Nothing happens for two turns; a DEFUSER removes charges."
+    }
+   ]
+  },
+  {
+   "id": "drain",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "ENERGY"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "DRAIN [counters: ENERGY]",
+   "counters": "ENERGY",
+   "layout": "CACHE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,SPAWNER:1",
+   "cnt": {
+    "k": "drain",
+    "type": "CACHE"
+   },
+   "rule": "DRAIN (standing): while a corp CACHE stands that is not scrambled or disarmed, your energy at the start of every turn is capped at 3. Spend the surplus a turn early (SURGE), or kill (extra integrity, marked), SCRAMBLE or DISARM the CACHEs.",
+   "how_to_beat": [
+    {
+     "build": "ENERGY",
+     "answers": [
+      "SCRAMBLE",
+      "OVERLOAD",
+      "DISARM"
+     ],
+     "weak": "Energy does nothing without a payoff; DRAIN caps it."
+    }
+   ]
+  },
+  {
+   "id": "failover",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "DISABLE"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "FAILOVER [counters: DISABLE]",
+   "counters": "DISABLE",
+   "layout": "NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",
+   "cnt": {
+    "k": "failover"
+   },
+   "rule": "FAILOVER: a corp segment you scrambled or disarmed gets +2 integrity at END TURN; under JAM every corp segment gets +1. Kill or take the segments instead of only switching them off.",
+   "how_to_beat": [
+    {
+     "build": "DISABLE",
+     "answers": [
+      "SPLICE",
+      "DETONATE",
+      "EXECUTE"
+     ],
+     "weak": "Kills slowly; FAILOVER rewards switching off."
+    }
+   ]
+  },
+  {
+   "id": "firebreak",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "w": "arc"
+   },
+   "beaten_by_builds": [
+    "CHAIN"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "FIREBREAK [counters: CHAIN]",
+   "counters": "CHAIN",
+   "layout": "FIREWALL:2,NODE:4,TURRET:2,ICE:1,SPAWNER:1,CACHE:1",
+   "cnt": {
+    "k": "firebreak"
+   },
+   "rule": "FIREBREAK: while any corp FIREWALL stands, every hit your payloads deal after the 2nd payload you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs.",
+   "how_to_beat": [
+    {
+     "build": "CHAIN",
+     "answers": [
+      "SALVO",
+      "LOCKON",
+      "CROSSFIRE"
+     ],
+     "weak": "Slow starts; FIREBREAK caps a long chain of payloads."
+    }
+   ]
+  },
+  {
+   "id": "firewall",
+   "plan_id": "firewall",
+   "plan_steps": [
+    "ch",
+    "st1",
+    "sh"
+   ],
+   "wall_seal_rule": {
+    "w": "key"
+   },
+   "beaten_by_builds": [
+    "FIRE"
+   ],
+   "is_counter_wheel": false,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "FIREWALL [counters: FIRE]",
+   "retake": "FIREWALL",
+   "layout": "NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",
+   "rule": "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, RUPTURE and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign).",
+   "counters": "FIRE",
+   "how_to_beat": [
+    {
+     "build": "FIRE",
+     "answers": [
+      "OVERLOAD",
+      "SHRAPNEL",
+      "PAYLOAD"
+     ],
+     "weak": "Needs TURRETs and NODEs; a FIREWALL wheel shields everything."
+    }
+   ]
+  },
+  {
+   "id": "gyro",
+   "plan_id": "gyro",
+   "plan_steps": [
+    "st1",
+    "ch",
+    "st2"
+   ],
+   "wall_seal_rule": {
+    "w": "ptr"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": true,
+   "brood": false,
+   "nm": "GYRO",
+   "hp": 1,
+   "retake": "NODE",
+   "layout": "NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",
+   "rule": "Spins twice: each END TURN the wheel spins, the pointers fire and arm, then it spins back the other way and they fire and arm again (a type runs at most once per END TURN: the second pass can arm types that have not run yet). JAM stops both; NUDGE and REVERSE change the first. RETAKE: a corp NODE that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign)."
+  },
+  {
+   "id": "gyrolock",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "POINTER"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "GYRO-LOCK [counters: POINTER]",
+   "counters": "POINTER",
+   "layout": "SPAWNER:3,NODE:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",
+   "cnt": {
+    "k": "gyro",
+    "type": "SPAWNER",
+    "x": 4
+   },
+   "rule": "GYRO-LOCK (standing): while a corp SPAWNER stands that is not scrambled or disarmed, the spin is fixed: NUDGE, CALIBRATE, REVERSE and the nudge implants do nothing (JAM and STALL still stop the spin). Kill the SPAWNERs (extra integrity, marked), SCRAMBLE or DISARM them.",
+   "how_to_beat": [
+    {
+     "build": "POINTER",
+     "answers": [
+      "SCRAMBLE",
+      "DISARM",
+      "JAM"
+     ],
+     "weak": "Needs the right spin; GYRO-LOCK fixes the pointers."
+    }
+   ]
+  },
+  {
+   "id": "immune",
+   "plan_id": "immune",
+   "plan_steps": [
+    "ch",
+    "st1",
+    "pg"
+   ],
+   "wall_seal_rule": {
+    "s": "key"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "IMMUNE SYSTEM [counters: VIRUS]",
+   "counters": "VIRUS",
+   "how": "Use CORRODE, EXPOSED and payload damage: a virus tick deals at most 1 here.",
+   "wst": [
+    "ANTIVIRUS"
+   ],
+   "layout": "ICE:3,NODE:3,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1",
+   "rule": "ANTIVIRUS: a virus tick on this wheel deals at most 1. Plan: charge, strike, purge (marks and charges)."
+  },
+  {
+   "id": "landfill",
+   "plan_id": "landfill",
+   "plan_steps": [
+    "bn",
+    "gl",
+    "pg"
+   ],
+   "wall_seal_rule": {
+    "s": "weak"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "LANDFILL [counters: DRAW]",
+   "counters": "DRAW",
+   "how": "Keep RECYCLE and spare hand slots; a BURN left in hand costs health.",
+   "wst": [],
+   "layout": "CACHE:3,NODE:3,TURRET:2,RELAY:2,SPAWNER:1,ICE:1",
+   "rule": "Plan: dump 2 BURN (1 health each at END TURN while held), dump 2 GLITCH (clog your hand), purge your marks and charges. Junk is shuffled into your draw pile."
+  },
+  {
+   "id": "mimic",
+   "plan_id": "mimic",
+   "plan_steps": [
+    "st1",
+    "ch",
+    "st1",
+    "st2",
+    "hs"
+   ],
+   "wall_seal_rule": {
+    "s": "hit"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "MIMIC [counters: CHAIN]",
+   "counters": "CHAIN",
+   "how": "Mix payload, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other payload; the answers SWEEP, DEFRAG and RECYCLE may go first.",
+   "wst": [
+    "ADAPT"
+   ],
+   "layout": "NODE:4,ICE:2,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1",
+   "rule": "ADAPT: the wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less, at least 1. Plan: strike, charge, strike, big strike."
+  },
+  {
+   "id": "mirror",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "SPLASH"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "MIRROR [counters: SPLASH]",
+   "counters": "SPLASH",
+   "layout": "ICE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,CACHE:1",
+   "cnt": {
+    "k": "mirror"
+   },
+   "rule": "MIRROR: area damage (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) that hits a corp ICE reflects 2 damage to each of your segments next to it. Take the ICE with single hits first, or use virus.",
+   "how_to_beat": [
+    {
+     "build": "SPLASH",
+     "answers": [
+      "VIRUS",
+      "WORM",
+      "SPLICE"
+     ],
+     "weak": "A MIRROR reflects area damage."
+    }
+   ]
+  },
+  {
+   "id": "noise",
+   "plan_id": "noise",
+   "plan_steps": [
+    "stat",
+    "gl",
+    "stt"
+   ],
+   "wall_seal_rule": {
+    "w": "ptr"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "NOISE [counters: SPLASH]",
+   "counters": "SPLASH",
+   "how": "Clear STATIC with DEBUG, or lean on area damage and virus (not cut by STATIC); RECYCLE eats the glitches.",
+   "wst": [],
+   "layout": "CACHE:2,NODE:3,TURRET:3,ICE:2,RELAY:1,FIREWALL:1",
+   "rule": "Plan: STATIC BURST (your payload damage -25% for 2 turns), dump 2 GLITCH into your deck, static then hit."
+  },
+  {
+   "id": "null",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "POWER"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "NULL FIELD [counters: POWER]",
+   "counters": "POWER",
+   "layout": "ICE:3,NODE:3,TURRET:2,RELAY:1,SPAWNER:1,CACHE:1",
+   "cnt": {
+    "k": "null",
+    "type": "ICE"
+   },
+   "rule": "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their payloads stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them).",
+   "how_to_beat": [
+    {
+     "build": "POWER",
+     "answers": [
+      "SCRAMBLE",
+      "OVERLOAD",
+      "BLACKOUT"
+     ],
+     "weak": "Weak opening turns; a NULL FIELD turns powers off."
+    }
+   ]
+  },
+  {
+   "id": "phoenix",
+   "plan_id": "phoenix",
+   "plan_steps": [
+    "rt",
+    "ch",
+    "st2"
+   ],
+   "wall_seal_rule": {
+    "s": "weak"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "PHOENIX [counters: FIRE]",
+   "counters": "FIRE",
+   "how": "Take both neighbors of a RELAY you took (then it cannot reboot), or take it last.",
+   "wst": [
+    "REBOOTW"
+   ],
+   "rebootType": "RELAY",
+   "layout": "RELAY:3,NODE:4,TURRET:2,ICE:1,CACHE:1,SPAWNER:1",
+   "rule": "REBOOT: a RELAY you take returns to the corp 3 END TURNs later unless both its neighbors are yours. Plan: summon, charge, big strike."
+  },
+  {
+   "id": "piledriver",
+   "plan_id": "piledriver",
+   "plan_steps": [
+    "ca",
+    "cr"
+   ],
+   "wall_seal_rule": null,
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "PILEDRIVER [counters: BLOCK]",
+   "counters": "BLOCK",
+   "sigPlan": true,
+   "how": "Read the plan: it names your toughest breakable segment a full turn ahead, then CRUSHES it (GUARD does not stop it). SEAL that segment (SANCTUARY, BREAKWATER), pile integrity on it beyond the hit, give it up on purpose first, or JAM / STUN the plan.",
+   "layout": "TURRET:4,NODE:3,FIREWALL:2,RELAY:1,CACHE:1",
+   "rule": "CRUSH: every other END TURN it LOCKS ON your toughest segment that a CRUSH can break (else your toughest), and the END TURN after that one huge hit lands on it (8 on the weakest strength rows, more on higher rows). GUARD and BULWARK do not stop it; a SEAL absorbs it; losing the segment costs 5 extra health. Plan: lock on, crush."
+  },
+  {
+   "id": "purge",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "w": "ptr"
+   },
+   "beaten_by_builds": [
+    "MARK"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "PURGE DAEMON [counters: MARK]",
+   "counters": "MARK",
+   "layout": "RELAY:2,NODE:4,TURRET:2,ICE:1,CACHE:1,FIREWALL:1",
+   "cnt": {
+    "k": "purge",
+    "type": "RELAY",
+    "x": 4
+   },
+   "rule": "PURGE (standing): while a corp RELAY stands that is not scrambled or disarmed, every MARK on the wheel is cleared at END TURN. Kill the RELAYs (extra integrity, marked), SCRAMBLE or DISARM them, or cash your marks the turn you place them.",
+   "how_to_beat": [
+    {
+     "build": "MARK",
+     "answers": [
+      "SCRAMBLE",
+      "DISARM",
+      "OVERLOAD"
+     ],
+     "weak": "Marks are cleared by a PURGE DAEMON; slow if the marks are not cashed."
+    }
+   ]
+  },
+  {
+   "id": "quar",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": {
+    "w": "key"
+   },
+   "beaten_by_builds": [
+    "VIRUS"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "QUARANTINE [counters: VIRUS]",
+   "counters": "VIRUS",
+   "layout": "FIREWALL:2,NODE:4,TURRET:2,ICE:2,RELAY:1",
+   "cnt": {
+    "k": "quar",
+    "type": "FIREWALL",
+    "x": 4
+   },
+   "rule": "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). RUPTURE and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them.",
+   "how_to_beat": [
+    {
+     "build": "VIRUS",
+     "answers": [
+      "OVERLOAD",
+      "SCRAMBLE",
+      "COUNTERMEASURE"
+     ],
+     "weak": "Slow; QUARANTINE clears the virus."
+    }
+   ]
+  },
+  {
+   "id": "shatter",
+   "plan_id": "shatter",
+   "plan_steps": [
+    "frg",
+    "fr2",
+    "st2"
+   ],
+   "wall_seal_rule": {
+    "w": "arc"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "SHATTER [counters: POINTER]",
+   "counters": "POINTER",
+   "how": "Take fewer segments the turn after FRACTURE, or clear FRAGILE with DEBUG.",
+   "wst": [],
+   "layout": "SPAWNER:3,NODE:3,TURRET:3,ICE:1,RELAY:1,CACHE:1",
+   "rule": "Plan: FRACTURE (segments you take enter 1 lower for 2 turns), fracture and summon, big strike."
+  },
+  {
+   "id": "swarm",
+   "plan_id": "swarm",
+   "plan_steps": [
+    "rt",
+    "ch",
+    "sh",
+    "st1",
+    "dc"
+   ],
+   "wall_seal_rule": {
+    "s": "weak"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": true,
+   "nm": "SWARM",
+   "layout": "SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",
+   "rule": "[BROOD|Brood]: every 2nd END TURN from turn 4 (none before) the corp spawns after the pointers: every corp segment gets +(0.75 x the number of corp SPAWNERs, rounded down) integrity (take SPAWNERs to slow it). The brood adds at most +2 per SPAWNER the wheel started with over the whole fight. Its plan ends each cycle by dumping DEAD CODE into your draw pile (junk that does nothing: SWEEP, DEFRAG and RECYCLE exhaust it)."
+  },
+  {
+   "id": "throttle",
+   "plan_id": null,
+   "plan_steps": null,
+   "wall_seal_rule": null,
+   "beaten_by_builds": [
+    "DRAW"
+   ],
+   "is_counter_wheel": true,
+   "is_new_kind": false,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "nm": "THROTTLE [counters: DRAW]",
+   "counters": "DRAW",
+   "layout": "CACHE:2,NODE:3,TURRET:3,ICE:1,RELAY:1,FIREWALL:1",
+   "cnt": {
+    "k": "throttle"
+   },
+   "rule": "THROTTLE: while any corp CACHE stands, your payloads draw at most 1 payloads a turn in total. Take the CACHEs (2 integrity) first.",
+   "how_to_beat": [
+    {
+     "build": "DRAW",
+     "answers": [
+      "OVERLOAD",
+      "SHRAPNEL",
+      "SPLICE"
+     ],
+     "weak": "Cycling does no damage by itself; THROTTLE limits draws."
+    }
+   ]
+  },
+  {
+   "id": "tracer",
+   "plan_id": "tracer",
+   "plan_steps": [
+    "trc",
+    "st1",
+    "ch",
+    "tcs",
+    "lk"
+   ],
+   "wall_seal_rule": {
+    "w": "arc"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "TRACER [counters: ENERGY]",
+   "counters": "ENERGY",
+   "how": "Keep SHROUD or PLATING up or clear TRACED with DEBUG before you lose segments. Its plan also dumps a LEAK: in your hand at END TURN it costs your weakest segment 1 integrity (never below 1), so play around it or exhaust it with SWEEP, DEFRAG or RECYCLE.",
+   "wst": [],
+   "layout": "NODE:4,TURRET:3,ICE:1,RELAY:2,CACHE:1,SPAWNER:1",
+   "rule": "Plan: TRACE (TRACED: your next health loss doubles), strike, charge, then TRACE and strike together. Protect your weakest segment in the TRACED turns."
+  },
+  {
+   "id": "tsunami",
+   "plan_id": "tsunami",
+   "plan_steps": [
+    "wa",
+    "wv",
+    "sh"
+   ],
+   "wall_seal_rule": null,
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "TSUNAMI [counters: BLOCK]",
+   "counters": "BLOCK",
+   "sigPlan": true,
+   "how": "A WAVE runs up the board from the start of your longest arc, hitting harder on each segment. Put a WALL early in its path (BULKHEAD, CORDON), SEAL a segment as a breakwater, or do not hold one long arc.",
+   "layout": "NODE:4,TURRET:2,ICE:2,RELAY:1,SPAWNER:1,CACHE:1",
+   "rule": "WAVE: every other END TURN it LOCKS a wave on the first segment of your longest held arc, and the END TURN after that the wave runs up the board through your consecutive segments, 3+3 per segment on the weakest rows (more on higher rows), up to 4 segments. A WALL of yours, a SEALED segment or a segment you do not hold stops it. Plan: lock wave, wave, shield up."
+  },
+  {
+   "id": "vault",
+   "plan_id": "vault",
+   "plan_steps": [
+    "sls"
+   ],
+   "wall_seal_rule": {
+    "s": "ptr",
+    "sp": 1,
+    "fixed": 1
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "VAULT [counters: ENERGY]",
+   "counters": "ENERGY",
+   "how": "Two segments are always sealed, under the pointers: save the burst for the segments that are open, or JAM / STUN its plan (no plan, no seal), or leave a delayed charge on a segment that is about to be sealed.",
+   "layout": "NODE:3,TURRET:3,FIREWALL:2,ICE:1,RELAY:1,SPAWNER:1",
+   "rule": "SEALED: every END TURN it seals the segments under its pointers (+1 on top of the strength row) for your whole next turn, and strikes. A segment sealed last turn is skipped, so the pair moves with the wheel."
+  },
+  {
+   "id": "warden",
+   "plan_id": "warden",
+   "plan_steps": [
+    "sh",
+    "ch",
+    "st3",
+    "tl"
+   ],
+   "wall_seal_rule": {
+    "w": "key",
+    "s": "hit"
+   },
+   "beaten_by_builds": [],
+   "is_counter_wheel": false,
+   "is_new_kind": true,
+   "crush_type": null,
+   "spins_back": false,
+   "brood": false,
+   "hp": -1,
+   "nm": "WARDEN [counters: DELAY]",
+   "counters": "DELAY",
+   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other payloads cost +1 (a second TOLL adds nothing).",
+   "wst": [
+    "HARDEN"
+   ],
+   "layout": "FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1",
+   "rule": "HARDEN: untouched corp segments gain 1 integrity each END TURN. Plan: shield up, charge, heavy strike, dump toll."
+  }
+ ]
+}

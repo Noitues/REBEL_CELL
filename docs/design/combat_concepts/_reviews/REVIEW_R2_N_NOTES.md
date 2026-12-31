@@ -1,0 +1,16 @@
+# N notes (scrambled pass, cold) - written before reading normal frames
+- Two wheels, left pink (me), right green (enemy). Slices carry an icon+number: sword=attack, wall=block, burst=special(12), "1/0" odd slice. Reads without words: who owns which wheel (color), what each slice roughly does (icon+number).
+- Pointer at top of each wheel; slice under pointer is highlighted (start: my block 5 is lit, enemy burst 12 lit). Reads.
+- Q/E and two right arrows above wheels = rotate controls; keycap letters visible. Reads as "turn this".
+- Hand: 5 cards, cost pip top-left, big icon (rotate arrow / anchor / wall), number at bottom. Rotate-card number (3/3/2/6) reads as "move N". Card color = family (yellow = move, teal = block, pink = attack). Reads.
+- Big pink stamp bottom-right with [SPACE] = the go button. Reads by size/color.
+- HP 60/60 and 53/53 big green numbers under wheels; preview "51->60" red and a red chip "9-" = predicted damage. The arrow form reads (before->after), but the row under the wheels is a long sentence of chips (block 3, status chips, "2- ... 4+) 8->6") - the right half is unreadable without words.
+- Orange tag "5 x0.5 [3 ->" above my pointer: a multiplier equation; reads as math, not meaning.
+- Aiming: yellow curve card->enemy wheel slice; target slice glows pink with ghost "7". Reads well.
+- Resolving/impact: digital-rain, shield arc segments, "12 - 3 = 9" equation box over the wheel. The equation reads even scrambled. Good.
+- After: big result card covers the middle and the enemy wheel's left half; the HP row reads ("51/60", "44->51"). Card is a text wall - no-words fail.
+- Lethal: red stamp across enemy wheel, skull chip by "1-" . Reads as "kill" (though 1/53 shows - "1" not 0? check).
+- Boss: HP 1374/2048 (four digits) vs hits of 4-14. Scale jump reads as "this is huge"; equations "1352->1352" .
+- Clutter: 6+ ring satellites per wheel with numbers 3/4/5 - legible as "lots of stuff" but no grammar for what each orbit does; status rows wrap to two lines on both sides.
+- Hover: enlarged card overlaps the preview box and the enemy status strip text overlaps itself (x 960-1250, y 515).
+- Victory: enemy wheel vanishes to a dark disc, "0/53"; yellow banner. Defeat: my wheel greyed, "0/60". Read.

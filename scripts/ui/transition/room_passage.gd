@@ -38,6 +38,8 @@ var playing := false
 ## The controls whose press leaves a way out running (the top bar: its menus open over a standing camera).
 var hold_for: Control = null
 
+## How much of the pencil was there when it began (none behind a page).
+var _left_marks := 1.0
 ## The light the room was left in (a way out starts from it).
 var _left_light := Palette.NO_TINT
 ## How much of the street's power was gone when we left.
@@ -63,8 +65,11 @@ func _init() -> void:
 	MotionSkip.register(self)
 
 
-## The passage into a room of derive kind `kind` ("" = none).
-static func way_in_of(kind: String, elite: bool) -> String:
+## The passage into a room of derive kind `kind` ("" = none). In the World (`in_world`) a terminal has one too: its page lies over the street, the
+## camera stays where it is (`stays`), only this room keeps its light.
+static func way_in_of(kind: String, elite: bool, in_world: bool = false) -> String:
+	if in_world and kind == "terminal":
+		return "in_page"
 	return "in_elite" if elite and kind == "router" else String(IN_OF.get(kind, ""))
 
 
@@ -84,6 +89,7 @@ func start(p_view: StreetRouteView, p_room: String, p_id: String) -> void:
 	_common = cfg.passages["common"]
 	_left_light = view.modulate
 	_left_cut = view.power_cut_now()
+	_left_marks = view.overlay.modulate.a
 	view.passage_begin(room, way == Way.IN, _plan)
 	if not plays(id):
 		_finish(false)
@@ -196,7 +202,7 @@ func _apply() -> void:
 func _apply_in() -> void:
 	var ui := _span("ui")
 	ui_changed.emit(1.0 if _page_sent else 1.0 - ui)  # the same host holds the street's windows and then the room's page
-	view.passage_marks(1.0 - ui, 1.0, 1.0)
+	view.passage_marks(minf(_left_marks, 1.0 - ui), 1.0, 1.0)
 	var u := RoomPath.go_in(_span("camera"))
 	view.passage_camera(u)
 	# The street loses its power behind us; a room that is a place of its own (`cut`) stands in all of its colour in the end.
@@ -208,7 +214,9 @@ func _apply_in() -> void:
 		view.passage_floors(_span("floors"))
 	var d := _span("dim")
 	var still := float(_plan.get("still_level", _common["still_level"]))
-	var level := 1.0 if d <= 0.0 else (lerpf(1.0, still, 0.6) if d < 0.5 else still)
+	# From a page over the street the light comes back as the camera sets off.
+	var whole := lerpf(_left_light.r, 1.0, minf(1.0, u * 3.0))
+	var level := whole if d <= 0.0 else (lerpf(whole, still, 0.6) if d < 0.5 else still)
 	view.modulate = Color(level, level, level)
 	view.passage_pool(d if _plan.has("ring") else 0.0)
 	if _plan.has("dark"):
@@ -278,6 +286,11 @@ func _send_page() -> void:
 	page_due.emit()
 	if way == Way.OUT and is_instance_valid(view):
 		view.passage_find_street()
+
+
+## It goes no further: the camera stays where it is, for somebody else to take it from there.
+func stop_here() -> void:
+	playing = false
 
 
 ## Ends it as if it had never played: no signal, no page (another page is taking over).

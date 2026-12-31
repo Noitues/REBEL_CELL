@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "GUNNER"
+plan = "Steer the pointers so they land where you want them."
+weak = "Needs the right spin; GYRO-LOCK fixes the pointers."
+counter = "gyrolock"
+capstone = "ORBITAL"
+answers = PackedStringArray("SCRAMBLE", "DISARM", "JAM")
+cards = PackedStringArray("NUDGE", "REVERSE", "SIGHTLINE", "ANCHOR", "PINCER", "CALIBRATE", "TRIANGULATE", "ORBITAL", "SHOVE", "PINPOINT", "CROSSHAIR", "LASERSIGHT")
+imps = PackedStringArray("PARALLAX", "LONGNUDGE", "SNAPNUDGE", "GYROSTAB")
+payoff = PackedStringArray("PINPOINT", "CROSSHAIR", "SIGHTLINE", "TRIANGULATE", "PINCER", "ANCHOR")
+scaling = PackedStringArray("REVERSE")
+setup = PackedStringArray("SHOVE", "NUDGE", "CALIBRATE")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("SHOVE", "PINPOINT", "CROSSHAIR")
+implant_up_text = "start with TEMPO (the first payload each turn costs 1 less)"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "TEMPO"
+}]
+}
+id = &"b_build_pointer"
+proto_id = "POINTER"

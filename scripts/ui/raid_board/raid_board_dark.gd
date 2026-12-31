@@ -8,7 +8,8 @@ const DARK := "DARK"
 ## A spot is black this far inside its edge (shares of it, raid_board.gdshaderinc).
 const EDGE := 1.3
 ## A torch flickers so often as it clicks on.
-const FLICKS := 2.5
+const FLICKS := 1.5
+const SPARKS := 16
 
 var _t := INF  # seconds since the trap was sprung; INF: all of it has happened
 var _corner := -1
@@ -32,6 +33,7 @@ func _rest() -> void:
 	_torches.clear()
 	_feels = -1
 	if _corner >= 0:
+		_box(0.0)
 		view.stage.props.dark_done(_corner)
 	_corner = -1
 
@@ -52,7 +54,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 				_whole = view.stage.reach_of(z)
 		_far = _whole
 		if not line.is_empty():
-			_far = minf(_whole, view.model.corners[_corner].distance_to(view.model.corners[int(RaidBoardRams.unit_of(now, line[0])["corner"])]) * EDGE + view.look.road_half)
+			_far = minf(_whole, maxf(_n(&"DARK_RUNS"), view.model.corners[_corner].distance_to(view.model.corners[int(RaidBoardRams.unit_of(now, line[0])["corner"])]) * EDGE + view.look.road_half))
 			_feels = line[0]
 		_takes = _n(&"DARK_COMES" if view.at_event() else &"DARK_MAP")
 		for i in line.size():
@@ -61,6 +63,14 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 			view.marks.hits.meet(line[i], there, view.marks.spots().get(line[i], on))
 			_torches[line[i]] = _takes + _n(&"BLACK") + minf(_n(&"TORCH_APART"), _n(&"TORCH_ALL") / line.size()) * i
 		_tell()
+		if view.at_event():
+			var at := view.stage.props.sign_at("DARK%d" % _corner)
+			view.stage.props.debris.sparks(at if at != Vector3.INF else view.stage.props.world(view.model.corners[_corner]), SPARKS, Vector3.ZERO)
+
+
+## The power box at the trap's corner is large as long as it is about it, and white in the moment it blows.
+func _box(white: float) -> void:
+	view.stage.props.told["DARK%d" % _corner] = {"big": _n(&"BOX_BIG"), "kerb": _n(&"BOX_KERB"), "flash": white}
 
 
 ## How far (metres) the dark has run: in steps, house after house, then on to its edge.
@@ -84,6 +94,7 @@ func advance(delta: float) -> void:
 		return
 	_t += delta
 	_tell()
+	_box(1.0 - smoothstep(0.0, _n(&"BOX_WHITE"), _t))
 	if _t > _ends():
 		_rest()
 

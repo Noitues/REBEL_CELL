@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_event_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+label = "A fixer's favor"
+tiers = [1, 2, 3, "HQ"]
+weight = 4
+pick = "FIXED"
+event_kind = "DECISION"
+requires = {}
+once = false
+new_1201 = true
+options = [{
+"cost": {
+"n": 5,
+"verb": "CREDITS"
+},
+"gain": [{
+"lever": "shopHeatDown",
+"verb": "HEAT_DOWN"
+}],
+"id": "scrub",
+"label": "Scrub your trail",
+"loss": [],
+"needs": ["HEAT_DOWN_OK"]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [{
+"n": 8,
+"verb": "CREDITS"
+}],
+"id": "job",
+"label": "Take a dirty job",
+"loss": [{
+"n": 5,
+"verb": "HEAT_UP"
+}],
+"needs": ["HEAT_UP_OK"]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [],
+"id": "leave",
+"label": "Move on",
+"loss": [],
+"needs": []
+}]
+id = &"b_event_ev_fixer_favor"
+proto_id = "EV_FIXER_FAVOR"

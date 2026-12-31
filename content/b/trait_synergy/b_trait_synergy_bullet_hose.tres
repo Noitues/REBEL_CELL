@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "AUTO"
+trait_id = "OVERCLOCK"
+text = "Its AUTO weapon acts twice on every tick, not just tick 1."
+short_text = "AUTO acts twice every tick"
+ops = {
+"base": [{
+"field": "hose",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_bullet_hose"
+proto_id = "BULLET HOSE"

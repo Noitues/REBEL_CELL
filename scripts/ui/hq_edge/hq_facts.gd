@@ -6,6 +6,7 @@ extends RefCounted
 ##            `by` and `class_id` are empty when nobody knows who won the site
 ##   crew     everybody who was ever in it, in the order they came: {name, class_id, id, lost}
 ##   fallen   who fell at their HQ in earlier tries, in that order: the same keys
+##   tries    how often we were up there before; somebody can come back from it, so it can be more than have fallen
 ##   ours     the districts that are ours, by id
 ##   who      the one who goes in, or who has beaten the boss: the same keys
 
@@ -14,6 +15,7 @@ var boss := ""
 var powers: Array[Dictionary] = []
 var crew: Array[Dictionary] = []
 var fallen: Array[Dictionary] = []
+var tries := 0
 var ours: Array[int] = []
 var who: Dictionary = {}
 

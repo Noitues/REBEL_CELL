@@ -80,8 +80,8 @@ const GLOW_PX := 6
 const GLOW_ALPHA := 0.3
 ## Share of the fill that the glow lightens on hover / darkens on press (§6: glow +/-20%).
 const FILL_SHIFT := 0.1
-## The theme types whose "focus" box is the focus brackets (StyleBoxBrackets).
-const BRACKET_FOCUS_TYPES: Array[StringName] = [&"Button", &"OptionButton", &"CheckButton", &"CheckBox",
+## The theme types that set a "focus" box (A-219: every one is empty; no UI focus).
+const FOCUS_BOX_TYPES: Array[StringName] = [&"Button", &"OptionButton", &"CheckButton", &"CheckBox", &"HotButton",
 	&"NoteButton", &"MenuItem", &"LineEdit", &"LogText", CRT_LOG_TEXT, TERMINAL_BUTTON]
 # --- v2 chrome (ART-1 1A; ART_BIBLE v2 §1.2, §2.10, §6.4, ui_kit.jpg) ---------------------
 ## Theme type variations added by ART-1: a standalone terminal chip, decrypted corp intel and
@@ -113,7 +113,6 @@ const STICKER_EXTRUDE_PX := 4
 const STICKER_PAD_H := 18
 const STICKER_PAD_V := 8
 const STICKER_GLOW_PX := 12
-const STICKER_HALO_PX := 3
 ## Decrypted holo (§1.2): the corp tint share of the plate and the plate's alpha.
 const HOLO_TINT := 0.22
 const HOLO_PLATE_ALPHA := 0.88
@@ -344,16 +343,15 @@ static func shifted(sb: StyleBoxFlat, dy: float) -> StyleBoxFlat:
 	return sb
 
 
-## The §6 / v2 §2.10 focus box: FOCUS 4-corner brackets, 3 px at 7 px outside the control
-## (a new box per type, so high contrast can thicken each).
-static func focus_box() -> StyleBoxBrackets:
-	return StyleBoxBrackets.new()
+## A-219.2 (user ruling: no UI focus): every theme type's "focus" box is empty (the §6 brackets are gone).
+static func focus_box() -> StyleBox:
+	return StyleBoxEmpty.new()
 
 
 static func _buttons(t: Theme, text_scale: float) -> void:
 	# v2 terminal chip (ui_kit.jpg "secondary = terminal chip"): navy glass with a cyan edge;
 	# hover lights the edge with a cyan glow; pressed fills cyan with navy words; disabled is a
-	# DISABLED edge with legible TEXT_LO words; focus is F's lime brackets.
+	# DISABLED edge with legible TEXT_LO words; no focus look (A-219).
 	var boxes := terminal_button_boxes(1, LIST_PAD_H, BUTTON_PAD_V)
 	var focus := focus_box()
 	for kind in ["Button", "OptionButton", "CheckButton", "CheckBox"]:
@@ -364,7 +362,7 @@ static func _buttons(t: Theme, text_scale: float) -> void:
 	_terminal_look(t, TERMINAL_BUTTON, terminal_button_boxes(TERMINAL_EDGE_PX, BUTTON_PAD_H, BUTTON_PAD_V), focus_box())
 	# "HotButton": the one committing verb on a screen (RUN THE RAID, INITIATE BREACH) as a
 	# pink vinyl sticker: CELL_PINK, a white die-cut border, an ink extrude under it, Anton in
-	# INK. A sticker gets no brackets (§2.10: a lime die-cut halo when focused).
+	# INK. No focus look (A-219).
 	var hv := "HotButton"
 	t.set_type_variation(hv, "Button")
 	var hot_n := sticker_box(Palette.STICKER_COMMIT)
@@ -374,13 +372,7 @@ static func _buttons(t: Theme, text_scale: float) -> void:
 	hot_h.shadow_offset = Vector2.ZERO
 	var hot_p := shifted(sticker_box(Palette.STICKER_COMMIT.darkened(FILL_SHIFT)), PRESS_DROP)
 	hot_p.shadow_offset = Vector2(0, STICKER_EXTRUDE_PX - PRESS_DROP)
-	var hot_f := sticker_box(Palette.CLEAR)
-	hot_f.draw_center = false
-	hot_f.border_color = Palette.FOCUS
-	hot_f.set_border_width_all(STICKER_HALO_PX)
-	hot_f.set_expand_margin_all(STICKER_HALO_PX)
-	hot_f.shadow_size = 0
-	hot_f.shadow_offset = Vector2.ZERO
+	var hot_f := focus_box()  # A-219: no focus look
 	var hot_d := sticker_box(Palette.DISABLED)
 	t.set_stylebox("normal", hv, hot_n)
 	t.set_stylebox("hover", hv, hot_h)
@@ -451,7 +443,7 @@ static func _terminal_look(t: Theme, kind: StringName, boxes: Dictionary, focus:
 	t.set_stylebox("focus", kind, focus)
 	t.set_color("font_color", kind, Palette.TERMINAL_TEXT)
 	t.set_color("font_hover_color", kind, Palette.TEXT_HI)
-	t.set_color("font_focus_color", kind, Palette.FOCUS)
+	t.set_color("font_focus_color", kind, Palette.TERMINAL_TEXT)  # A-219: focus looks like rest
 	t.set_color("font_pressed_color", kind, Palette.ON_SELECTED)
 	t.set_color("font_hover_pressed_color", kind, Palette.ON_SELECTED)
 	t.set_color("font_disabled_color", kind, Palette.TEXT_LO)
@@ -459,7 +451,7 @@ static func _terminal_look(t: Theme, kind: StringName, boxes: Dictionary, focus:
 	t.set_color("icon_hover_color", kind, Palette.TEXT_HI)
 	t.set_color("icon_pressed_color", kind, Palette.ON_SELECTED)
 	t.set_color("icon_hover_pressed_color", kind, Palette.ON_SELECTED)
-	t.set_color("icon_focus_color", kind, Palette.FOCUS)
+	t.set_color("icon_focus_color", kind, Palette.NET_CYAN)  # A-219: focus looks like rest
 	t.set_color("icon_disabled_color", kind, Palette.TEXT_LO)
 
 
@@ -490,8 +482,8 @@ static func terminal_box(edge: Color = Palette.TERMINAL_EDGE, pad_h: float = TER
 
 
 static func _menu_item(t: Theme, size: int) -> void:
-	# v2 terminal menu line (ui_kit.jpg FOCUS): hover lights a cyan rule and wash; the focused
-	# line takes the lime brackets and its `>` caret (the chevron icon, tinted FOCUS).
+	# v2 terminal menu line: hover lights a cyan rule and wash; every line carries its `>` chevron icon (A-219: no focus
+	# look, no lime brackets, no lime caret).
 	var v := "MenuItem"
 	t.set_type_variation(v, "Button")
 	var clear := box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 12, 5)
@@ -510,12 +502,12 @@ static func _menu_item(t: Theme, size: int) -> void:
 	t.set_font_size("font_size", v, size + 2)
 	t.set_color("font_color", v, Palette.TERMINAL_TEXT)
 	t.set_color("font_hover_color", v, Palette.TEXT_HI)
-	t.set_color("font_focus_color", v, Palette.FOCUS)
+	t.set_color("font_focus_color", v, Palette.TERMINAL_TEXT)  # A-219: focus looks like rest
 	t.set_color("font_pressed_color", v, Palette.ON_SELECTED)
 	t.set_color("font_hover_pressed_color", v, Palette.ON_SELECTED)
 	t.set_color("icon_normal_color", v, Palette.NET_CYAN)
 	t.set_color("icon_hover_color", v, Palette.TEXT_HI)
-	t.set_color("icon_focus_color", v, Palette.FOCUS)
+	t.set_color("icon_focus_color", v, Palette.NET_CYAN)  # A-219: focus looks like rest
 	t.set_color("icon_pressed_color", v, Palette.ON_SELECTED)
 
 
@@ -608,7 +600,7 @@ static func _panels(t: Theme) -> void:
 	t.set_stylebox("tab_unselected", "TabBar", tab)
 	t.set_stylebox("tab_hovered", "TabBar", box(Palette.TERMINAL_BG_HOT, Palette.NET_CYAN, 1, TAB_PAD_H, TAB_PAD_V))
 	t.set_stylebox("tab_selected", "TabBar", tab_on)
-	t.set_stylebox("tab_focus", "TabBar", box(Color(0, 0, 0, 0), Palette.FOCUS, TAB_FOCUS_PX, TAB_PAD_H, TAB_PAD_V))
+	t.set_stylebox("tab_focus", "TabBar", focus_box())  # A-219: no focus look
 	t.set_color("font_selected_color", "TabBar", Palette.ON_SELECTED)
 	t.set_color("font_unselected_color", "TabBar", Palette.TERMINAL_TEXT)
 	t.set_color("font_hovered_color", "TabBar", Palette.TEXT_HI)
@@ -730,8 +722,8 @@ static func release() -> void:
 static func apply(root: Control) -> void:
 	root.theme = build(Settings.text_scale)
 	crt_material()
-	UiFocus.install_on(root)  # ART-0 F (§6): the pad focus scale on this root's viewport
 	HighContrastWalk.install()  # M14 12Q-ACCESS (L78): high contrast reaches the views' own colours and boxes
+	NoFocus.install()  # FOCUS1 (A-219.2): no control on any screen takes focus (a text field: a click)
 	_roots.append(weakref(root))
 	if not _listening:
 		_listening = true

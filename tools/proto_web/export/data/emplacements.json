@@ -1,0 +1,266 @@
+{
+ "note": "Asset kinds a claimed site can hold; slot kinds (SLOTK) are the defense slots a raid uses. Fortify levels: fortCost / fortify in code_only.",
+ "kinds": [
+  "TURRET",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE",
+  "FIREWALL"
+ ],
+ "asset_text": {
+  "CACHE": "+2 credits in round 1",
+  "FIREWALL": "one BARRICADE device (devBarHp hp) in your device inventory at the start of the raid",
+  "NODE": "see one more round of reinforcements ahead",
+  "RELAY": "one free shop reroll every round",
+  "SPAWNER": "one unit fewer: the toughest unit (Heavy first) of the biggest wave is struck",
+  "TURRET": "a fixed gun beside the track (reach 2, TURD damage), at a set site"
+ },
+ "slot_kinds": [
+  "TURRET",
+  "FIREWALL",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE"
+ ],
+ "slot_text": {
+  "CACHE": "+2 credits in round 1 (does not guard the site)",
+  "FIREWALL": "a barricade on the site cell; the site is lost once it falls",
+  "NODE": "see one more round of reinforcements (does not guard the site)",
+  "RELAY": "a free shop reroll every round (does not guard the site)",
+  "SPAWNER": "strikes the toughest unit of the biggest wave (does not guard the site)",
+  "TURRET": "a gun beside the site (reach 2); it holds the site until the front is 2 cells past it"
+ },
+ "slot_levers": {
+  "dsBarHp": 4,
+  "dsBeaconDmg": 1,
+  "dsBeaconReach": 1,
+  "dsDecoyHp": 6,
+  "dsMineDmg": 4,
+  "dsMineSplash": 2,
+  "dsSentry": 1,
+  "dsShockDmg": 2,
+  "dsTarTurns": 1,
+  "raidWallErode": 2,
+  "raidWallErodeFrom": 3,
+  "slotRule": 1,
+  "slotShare": 0
+ },
+ "turret_sites": [
+  11,
+  5,
+  17,
+  20
+ ],
+ "levers": {
+  "CLAYD": 4,
+  "FWHP": 2,
+  "TURD": 2,
+  "fortBase": 4,
+  "fortHp": 3,
+  "fortMax": 3,
+  "fortStep": 3,
+  "turretReach": 2
+ },
+ "ops": {
+  "TURRET": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ]
+  },
+  "RELAY": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ]
+  },
+  "NODE": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ]
+  },
+  "SPAWNER": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ]
+  },
+  "CACHE": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ]
+  },
+  "FIREWALL": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "FWHP"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "dsBarHp"
+     }
+    }
+   ]
+  }
+ },
+ "asset_rows": [
+  {
+   "id": "TURRET",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "HOT"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "RELAY",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "DRAW"
+   ],
+   "delivery": "AURA"
+  },
+  {
+   "id": "NODE",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "DRAW"
+   ],
+   "delivery": "AURA"
+  },
+  {
+   "id": "SPAWNER",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "MARK"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "CACHE",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "ENERGY"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "FIREWALL",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "REFLECT"
+   ],
+   "delivery": "PLACED"
+  }
+ ],
+ "hooks": {
+  "TURRET": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "RELAY": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "NODE": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "SPAWNER": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "CACHE": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "FIREWALL": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  }
+ }
+}

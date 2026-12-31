@@ -1,0 +1,108 @@
+{
+ "version": "nf44",
+ "piece": "boss_marks",
+ "side": "corp (crisp print: cyan rules, flat fills, hazard print, stamp; the NF41 document's language)",
+ "frame": [
+  1280,
+  720
+ ],
+ "units": "game px in the 1280 x 720 frame (wheel centre (640,312), r0 97, r1 248 = fw_fight_overlay 146 / 372 x 2/3); @2x same layout",
+ "barrier": {
+  "rule": {
+   "file": "barrier_rule",
+   "size": [
+    64,
+    16
+   ],
+   "mode": "tile along the line, centred on it; rotate to deg = -105 + 30 * b",
+   "from_r": 93,
+   "to_r": 265,
+   "note": "BAR_OUT 26 x 2/3; the dark underlay (alpha .59, 13 px) hides the old art under the line"
+  },
+  "tag": {
+   "file": "barrier_tag",
+   "size": [
+    94,
+    32
+   ],
+   "pad": 4,
+   "nine_slice_margin": [
+    16,
+    12,
+    12,
+    12
+   ],
+   "centre_r": 280,
+   "text": {
+    "word": "BARRIER",
+    "font": "assets/fonts/ShareTechMono-Regular.ttf",
+    "px": 15,
+    "colour": [
+     22,
+     26,
+     38
+    ],
+    "x_from_body_left": 14,
+    "tracking_px": 0.6
+   },
+   "kept_upright": true,
+   "styles": "paper tag, 9 px ink / cyan hazard strip on the left, cyan top rule, grey bottom rule"
+  }
+ },
+ "sealed": {
+  "veil": {
+   "fill": "ink (6,10,16) alpha 0.62 on the wedge sector (as today)",
+   "hatch": {
+    "file": "veil_hatch",
+    "size": [
+     12,
+     12
+    ],
+    "tile_origin": "wedge centre",
+    "uv": "polygon texture, repeat"
+   }
+  },
+  "tag": {
+   "file": "seal_tag",
+   "size": [
+    94,
+    32
+   ],
+   "pad": 4,
+   "nine_slice_margin": [
+    24,
+    12,
+    12,
+    12
+   ],
+   "centre": "0.5 of the wedge, as today",
+   "padlock": {
+    "file": "padlock",
+    "size": [
+     12,
+     15
+    ],
+    "at_body": [
+     5,
+     4.5
+    ]
+   },
+   "text": {
+    "word": "SEALED %d",
+    "font": "assets/fonts/ShareTechMono-Regular.ttf",
+    "px": 15,
+    "colour": [
+     34,
+     211,
+     238
+    ],
+    "x_from_body_left": 20
+   }
+  }
+ },
+ "unchanged": [
+  "outlined wedge dashed corp line (OUTLINE_BOSS_PX)",
+  "SAPPER charge tag (ours, cell side): not redrawn here, NF44 brief lists only barrier / tag / veil"
+ ],
+ "cap_min_px": 10.0
+}

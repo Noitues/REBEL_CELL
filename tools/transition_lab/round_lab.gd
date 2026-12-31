@@ -2,7 +2,7 @@ extends Control
 ## Lab: the campaign's round as one place (`CityRound`). By hand, or pressed by itself for a film:
 ##   bash tools/cloud/render.sh <out.avi> 24 res://tools/transition_lab/round_lab.tscn -- --edge=run      (a place, a runner, JACK IN, the street, the run's end, the city)
 ##   ... round_lab.tscn -- --edge=lost      (the same, and the runner does not come back)
-##   ... round_lab.tscn -- --edge=raid      (a raid's last picture, NEXT, the city)
+##   ... round_lab.tscn -- --edge=raid      (a raid's last picture, NEXT, the city; `--raid=held`: which recording, else found)
 ## `--stills=<dir>`: a still at every stop. The run itself is left out: it is played over the World by others.
 
 const FIX := "res://tools/raid_board_lab/fixtures/"
@@ -18,6 +18,8 @@ var campaign := CityLabCampaign.new()
 var round_ := CityRound.new(func(_site: int) -> int: return STREET_SEED)
 var _edge := ""
 var _stills := ""
+var _raided := "found"
+var _model: RaidBoardModel
 
 
 func _ready() -> void:
@@ -27,6 +29,8 @@ func _ready() -> void:
 			_edge = a.trim_prefix("--edge=")
 		elif a.begins_with("--stills="):
 			_stills = a.trim_prefix("--stills=")
+		elif a.begins_with("--raid="):
+			_raided = a.trim_prefix("--raid=")
 	await get_tree().process_frame
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
 	add_child(round_)
@@ -40,6 +44,12 @@ func _ready() -> void:
 		campaign.crew[0]["site"] = RAIDED
 		campaign.target = RAIDED
 		campaign.raid_due = true
+	if _edge == "raid":  # the recordings are of other campaigns: the places they went for stand where the recording has them
+		for g: Dictionary in _recording().data["targets"]:
+			campaign.sites[int(g["id"])]["at"] = _recording().target_at((_recording().data["targets"] as Array).find(g))
+			if not int(g["id"]) in campaign.ours:
+				campaign.ours.append(int(g["id"]))
+			campaign.free.erase(int(g["id"]))
 	var model := campaign.model()
 	if _edge == "raid":
 		model.raid["told"] = true  # as `RaidAtHandCity` leaves it
@@ -101,7 +111,7 @@ func _raid() -> void:
 	var board := RaidBoardView.new()
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var model := RaidBoardModel.read(FIX + "raid_found.json", RaidBoardCity.read(FIX + "city.json"), RaidBoardBook.read(FIX + "book.json"))
+	var model := _recording()
 	var id := String(model.data["name"])
 	CityMeshes.of_session().prepare_near(id, model)
 	board.join(RaidBoardEndings.new())
@@ -110,10 +120,16 @@ func _raid() -> void:
 	round_.raid_on(board, id, _after)
 	await _wait(LOOK * 2.0)
 	await _shot("raid_end")
-	_say("NEXT")
+	_say("NEXT, %s" % ("at the house" if board.stage.near() > 0.5 else "over the whole raid"))
 	board.go_pressed.emit()
 	await round_.free
 	await _shot("raid_back")
+
+
+func _recording() -> RaidBoardModel:
+	if _model == null:
+		_model = RaidBoardModel.read(FIX + "raid_%s.json" % _raided, RaidBoardCity.read(FIX + "city.json"), RaidBoardBook.read(FIX + "book.json"))
+	return _model
 
 
 ## The city after the raid, by its record.

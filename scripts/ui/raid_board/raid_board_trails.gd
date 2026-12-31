@@ -5,6 +5,8 @@ extends Node3D
 
 const ORDER := 8
 
+## Whether they are seen through whatever stands or lies on them.
+var over := false
 var _ribbons: Dictionary = {}  # key -> MeshInstance3D
 
 
@@ -24,8 +26,8 @@ func has(key: String) -> bool:
 
 
 ## Ribbon `key` runs through `points` (world places, the head first), `wide` world units at its head, in `tone`, seen by a camera that looks along
-## `eye`. Fewer than two points: it is gone.
-func draw(key: String, points: PackedVector3Array, wide: float, tone: Color, eye: Vector3) -> void:
+## `eye`; `above` = how many others it lies on. Fewer than two points: it is gone.
+func draw(key: String, points: PackedVector3Array, wide: float, tone: Color, eye: Vector3, above: int = 0) -> void:
 	var node: MeshInstance3D = _ribbons.get(key)
 	if points.size() < 2 or Settings.reduce_motion or Settings.reduce_effects:
 		if node != null:
@@ -38,7 +40,10 @@ func draw(key: String, points: PackedVector3Array, wide: float, tone: Color, eye
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mat.albedo_color = tone
-		mat.render_priority = ORDER
+		mat.render_priority = ORDER + above
+		if over:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.no_depth_test = true
 		node.material_override = mat
 		add_child(node)
 		_ribbons[key] = node

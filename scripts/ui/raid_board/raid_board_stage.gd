@@ -60,6 +60,7 @@ var _ways_share := 0.0
 var _ways_least := 0.0
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
+var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
@@ -214,6 +215,17 @@ func look_from(pose: RefCounted) -> void:
 	_aim()
 
 
+## The camera leaves the street with somebody else's path (`look_from`, after this): of what is different down there `left` (1 to 0) is left, from what it was at
+## `was` (`sunk()` at the start).
+func come_up(was: Vector3, left: float) -> void:
+	_sink(was.x * left, was.y * left, was.z)
+
+
+## How far it is down in the street: see `_sink`.
+func sunk() -> Vector3:
+	return _sunk
+
+
 ## Something of a part stands in the city from now on.
 func add_to_city(node: Node3D) -> void:
 	_place.add_child(node)
@@ -281,6 +293,16 @@ func set_torches(torches: PackedVector4Array) -> void:
 	_all(&"torches", torches)
 
 
+## In a blackout `share` of the windows farther than `reach` metres from city point `at` stay lit, seen from the street; 0: none.
+func spare(at: Vector2, reach: float, share: float) -> void:
+	_all(&"spared", Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, share))
+
+
+## The lamps and skylights on flat roofs are on (0 to 1), seen from the street.
+func light_roofs(share: float) -> void:
+	_all(&"roofs_lit", share)
+
+
 ## The part of the screen no panel covers.
 func room() -> Rect2:
 	return _room(camera.viewport)
@@ -320,6 +342,7 @@ func _fit(screen: Vector2) -> void:
 ## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
 ## it, and the city `stuff` of the way from the map's colours to what it is made of.
 func _sink(share: float, small: float, stuff: float = 1.0) -> void:
+	_sunk = Vector3(share, small, stuff)
 	low = share
 	bulk = lerpf(1.0, look.low_bulk, small)
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
@@ -532,6 +555,7 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
+	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
 	_all(&"fire_spots", _glow(f.get("fires", [])))
 	var heeds := _heeds(f)
 	if _ways_share > 0.0:  # now the turn is about where the piece may go

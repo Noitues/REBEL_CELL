@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FIRST STRIKE"
+build = "ENERGY"
+class_id = "FIXER"
+cost_kind = "maxhp"
+cost_n = 3
+cost_status = ""
+cost_card = ""
+cost_text = "your max health is 3 lower on every street while it is in your deck"
+effect_text = ""
+ops = {
+"power": [{
+"n": {
+"lv": "uEnergyCut",
+"mul": -1
+},
+"op": "rule_mod",
+"rule": "energy_turn_add"
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight), INNATE: +12 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+text_up1 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST", "INNATE")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_energy"
+proto_id = "U_ENERGY"

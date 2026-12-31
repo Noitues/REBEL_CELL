@@ -69,6 +69,9 @@ func _view(raid: String, at: int) -> RaidBoardView:
 	view.size = Vector2(1280, 720)
 	add_child_autofree(view)
 	view.join(RaidBoardBlast.new())
+	view.join(RaidBoardBusy.new())
+	view.join(RaidBoardBackfire.new())
+	view.join(RaidBoardSpill.new())
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.open(RaidBoardModel.read(DIR + "raid_%s.json" % raid, _city, RaidBoardBook.read(DIR + "book.json")), at)
 	return view
@@ -90,6 +93,15 @@ func _run_until(view: RaidBoardView, until: Callable, most: float = 8.0) -> floa
 	return -1.0
 
 
+## Its loop is drawn within the picture, and the name lies on it.
+func _assert_named_by_its_loop(view: RaidBoardView) -> void:
+	simulate(view, 14, TICK)
+	assert_true(view.marks._edges.has("combo0"), "there is a loop")
+	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(loop))
+	assert_true(loop.grow(view.marks._named.size.x * 0.6).intersects(Rect2(view.marks._named.position, view.marks._named.size)), "with its name")
+
+
 func test_wipeout_has_its_own_lists_and_ends() -> void:
 	for raid: Array in [["first", 32], ["wipeout", 7]]:
 		for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
@@ -102,6 +114,7 @@ func test_wipeout_has_its_own_lists_and_ends() -> void:
 			var blast := _blast(view)
 			assert_gt(blast._t, blast._run["meets"][blast._run["us"][0]] + blast._tumble.lands(), "named after the bike is down")
 			assert_gt(named, 0.0)
+			_assert_named_by_its_loop(view)
 			assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0, "it plays out")
 			assert_signal_emit_count(view, "played_out", 1)
 			if raid[0] == "first":
@@ -182,3 +195,204 @@ func test_an_open_panel_loses_nothing_of_it() -> void:
 	assert_eq(blast._t, was)
 	view.hold(false)
 	assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+
+
+# --- BUSY HANDS -----------------------------------------------------------------------------
+
+func _busy(view: RaidBoardView) -> RaidBoardBusy:
+	for p in view._parts:
+		if p is RaidBoardBusy:
+			return p
+	return null
+
+
+func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("busy", 4)
+		view.event.force = length
+		watch_signals(view)
+		var busy := _busy(view)
+		view.show_frame(5)
+		assert_eq(view.what()["list"], &"BUSY HANDS" if length == RaidBoardEvent.Length.FIRST else &"BUSY HANDS_LATER")
+		assert_ne(_run_until(view, func() -> bool: return busy._t > 0.0), -1.0)
+		var way: PackedVector2Array = busy._run["way"][0]
+		assert_eq(way[0], view.model.corners[139], "from the one that went off")
+		assert_eq(way[way.size() - 1], view.model.corners[138], "to the one it cuts")
+		assert_true(view.stage.stickers.own.has(138), "still bitten")
+		_run_until(view, func() -> bool: return busy.trails.has("spark 0"))
+		assert_true(view.stage.figures._bodies.has(0), "it works on while the spark comes")
+		_run_until(view, func() -> bool: return busy.trails.has("arc 0 0"))
+		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
+		_run_until(view, func() -> bool: return busy._bitten.is_empty())
+		assert_false(view.stage.figures._bodies.has(0), "then it is gone")
+		assert_eq(view.stage.stickers.own[138]["key"], RaidBoardBusy.SMALL, "and the trap is whole")
+		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		_assert_named_by_its_loop(view)
+		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+		assert_true(loop.has_point(view.stage.pixel(view.model.corners[138])), "the loop holds the one we keep")
+		assert_false(loop.has_point(view.stage.pixel(view.model.corners[139])))
+		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+		assert_signal_emit_count(view, "played_out", 1)
+
+
+func test_nobody_steps_on_the_trap_we_keep() -> void:
+	var view := _view("busy", 4)
+	view.show_frame(5)
+	var busy := _busy(view)
+	_run_until(view, func() -> bool: return busy._t > 0.0)
+	var at := view.model.corners[138]
+	var least := INF
+	while view.cues.running():
+		simulate(view, 1, TICK)
+		for id: int in view.stage.figures._bodies:
+			if id != 0 and not busy._run.is_empty():
+				least = minf(least, view.stage.figures._states[id]["at"].distance_to(at))
+	assert_gt(least, view.look.body_high * view.look.low_bulk * view.look.number(&"BUSY_ROOM") * 0.49)
+
+
+func test_busy_hands_ends_the_same_pressed_or_still() -> void:
+	for way: String in ["pressed", "still", "jumped"]:
+		Settings.reduce_motion = way == "still"
+		var view := _view("busy", 4)
+		view.show_frame(5, way == "jumped")
+		if way == "pressed":
+			simulate(view, 30, TICK)
+			view.finish()
+			simulate(view, 1, TICK)
+			assert_eq(_busy(view).trails._ribbons.size(), 0)
+		simulate(view, 30, TICK)
+		assert_false(view.stage.figures._bodies.has(0), way)
+		assert_false(view.stage.stickers.own.has(138), way)
+		assert_true((view.marks.frame()["traps"] as Array).any(func(t: Dictionary) -> bool: return int(t["corner"]) == 138), way)
+		Settings.reduce_motion = false
+
+
+# --- BACKFIRE -------------------------------------------------------------------------------
+
+func _part(view: RaidBoardView, of: Script) -> RaidBoardPart:
+	for p in view._parts:
+		if p.get_script() == of:
+			return p
+	return null
+
+
+func test_a_truck_goes_over_its_tail_and_lands_on_its_roof_behind() -> void:
+	var flip := RaidBoardBackflip.new(RaidBoardView.LOOK)
+	assert_eq(flip.place(0.0), Transform3D.IDENTITY)
+	assert_eq(flip.place(flip.still), Transform3D.IDENTITY, "it hangs in the blast first")
+	var early := flip.place(flip.still + flip.takes * 0.25)
+	assert_gt((early.basis * Vector3.BACK).y, 0.2, "its nose goes up")
+	var down := flip.place(flip.lands())
+	assert_almost_eq((down.basis * Vector3.UP).y, -1.0, 0.01, "on its roof")
+	assert_lt((down * RaidBoardBackflip.MIDDLE).z, -2.0, "well behind where it stood")
+	var least := INF
+	for k in 21:
+		least = minf(least, (flip.place(flip.still + flip.takes * k / 20.0) * RaidBoardBackflip.MIDDLE).y)
+	assert_gt(least, 0.3, "never under the road")
+
+
+func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("backfire", 7)
+		view.event.force = length
+		watch_signals(view)
+		var part: RaidBoardBackfire = _part(view, RaidBoardBackfire)
+		view.show_frame(8)
+		assert_eq(view.what()["list"], &"BACKFIRE" if length == RaidBoardEvent.Length.FIRST else &"BACKFIRE_LATER")
+		assert_ne(_run_until(view, func() -> bool: return part._t > 0.0), -1.0)
+		var wall: Vector2 = view.model.middle(90)[0]
+		var stood: Vector2 = part._run["from"][2]
+		assert_true(view.stage.figures._bodies.has(2) and view.stage.figures._bodies.has(3), "they are there until it lands")
+		_run_until(view, func() -> bool: return part._t > part._blast() + part._flip.takes * 0.6)
+		assert_true(view.stage.figures._bodies.has(2), "it flies")
+		assert_true(part.flames.burns())
+		_run_until(view, func() -> bool: return part._t > part._lands() + 0.1)
+		assert_false(view.stage.figures._bodies.has(2) or view.stage.figures._bodies.has(3), "both are gone as it lands")
+		assert_gt((part._run["ends"] as Vector2).distance_to(wall), stood.distance_to(wall) + 20.0, "away from the roadblock")
+		assert_true(view.stage.props.walls.standing.has(90), "which stands")
+		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		_assert_named_by_its_loop(view)
+		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds what is left of them")
+		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+		assert_signal_emit_count(view, "played_out", 1)
+
+
+# --- SPILL ----------------------------------------------------------------------------------
+
+func test_a_bike_goes_down_on_its_side_and_never_leaves_the_road() -> void:
+	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)
+	assert_eq(lay.place(-1.0), Transform3D.IDENTITY)
+	assert_gt((lay.place(lay.brakes * 0.9).basis * Vector3.UP).y, 0.9, "it brakes on its wheels")
+	assert_lt((lay.place(lay.stops()).basis * Vector3.UP).y, 0.3, "then it lies")
+	var was := INF
+	for k in 41:
+		var t := lay.stops() * k / 40.0
+		assert_lt((lay.place(t) * RaidBoardLaydown.MIDDLE).y, RaidBoardLaydown.MIDDLE.y + 0.01)
+		assert_lte(lay.left(t), was, "it only gets slower")
+		was = lay.left(t)
+	assert_almost_eq(lay.left(-0.01) - lay.left(0.01), lay.speed() * 0.02, 0.05, "without a jerk")
+	assert_eq(lay.at(lay.stops(), Vector2(3, 4), Vector2.RIGHT), Vector2(3, 4))
+	assert_gt((lay.place(lay.stops(), 1.0).basis * Vector3.UP).y, 0.99, "it can get up again")
+
+
+func test_spill_goes_from_the_roadblock_to_the_bike() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("spill", 7)
+		view.event.force = length
+		watch_signals(view)
+		var part: RaidBoardSpill = _part(view, RaidBoardSpill)
+		view.show_frame(8)
+		assert_eq(view.what()["list"], &"SPILL" if length == RaidBoardEvent.Length.FIRST else &"SPILL_LATER")
+		assert_true(view.stage.props.walls.standing.has(36), "the roadblock is there at once")
+		if length == RaidBoardEvent.Length.FIRST:
+			_run_until(view, func() -> bool: return part._t > 0.74)
+			assert_true(Rect2(Vector2.ZERO, view.size).has_point(view.stage.pixel(view.model.middle(36)[0])), "it is seen first")
+		_run_until(view, func() -> bool: return part._t > part._aim)
+		var bike: Dictionary = RaidBoardRams.unit_of(view.marks.frame(), 25)
+		assert_true(Rect2(Vector2.ZERO, view.size).has_point(view.stage.pixel(view.stage.figures._states[25]["at"])), "the bike is in the picture as it brakes")
+		assert_eq(int(view.marks.held(bike)["hold"]), 0, "no beads while it moves")
+		_run_until(view, func() -> bool: return part._since() > 0.05)
+		assert_eq(int(view.marks.held(bike)["hold"]), 3, "they come as it lies")
+		assert_true(part.skids.has("25"))
+		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		_assert_named_by_its_loop(view)
+		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
+		assert_signal_emit_count(view, "played_out", 1)
+		assert_true(view.stage.figures._bodies.has(25), "it is still there")
+
+
+func test_the_bike_lies_as_long_as_it_is_held() -> void:
+	var view := _view("spill", 7)
+	view.show_frame(8, true)
+	var part: RaidBoardSpill = _part(view, RaidBoardSpill)
+	assert_true(part._lies.has(25))
+	var free: Dictionary = view.model.frames[8].duplicate(true)
+	free["combos"] = []
+	for u: Dictionary in free["units"]:
+		u["hold"] = 0
+	part.shown(view.model.frames[8], free, false)
+	assert_almost_eq(float(part._lies[25]), 0.0, 0.001, "now it gets up")
+	part.advance(view.look.number(&"SPILL_RISES") + 0.01)
+	assert_false(part._lies.has(25))
+
+
+func test_backfire_and_spill_end_the_same_pressed_or_still() -> void:
+	for raid: Array in [["backfire", 7], ["spill", 7]]:
+		for way: String in ["pressed", "still", "jumped"]:
+			Settings.reduce_motion = way == "still"
+			var view := _view(raid[0], raid[1])
+			view.show_frame(int(raid[1]) + 1, way == "jumped")
+			if way == "pressed":
+				simulate(view, 40, TICK)
+				view.finish()
+			simulate(view, 30, TICK)
+			var said := "%s %s" % [raid[0], way]
+			if raid[0] == "backfire":
+				assert_false(view.stage.figures._bodies.has(2), said)
+			assert_true(view.stage.props.walls.standing.has(90 if raid[0] == "backfire" else 36), said)
+			if raid[0] == "spill":
+				assert_true((_part(view, RaidBoardSpill) as RaidBoardSpill)._lies.has(25), said)
+				assert_eq(int(view.marks.held(RaidBoardRams.unit_of(view.marks.frame(), 25))["hold"]), 3, said)
+			else:
+				assert_false((_part(view, RaidBoardBackfire) as RaidBoardBackfire).flames.burns(), said)
+			Settings.reduce_motion = false
