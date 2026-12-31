@@ -123,6 +123,8 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]) or now["phase"] == "done")
+	if q["what"] == TRAP and q["name"] == RaidBoardShy.KIND and RaidBoardShy.who(_model, before, trap, 1).is_empty():
+		q["dives"] = false  # a fine fire in an empty street
 	if q["what"] == TRAP and q["name"] == &"DARK" and _far_from(before, now, trap) > look.number(&"BOX_NEAR"):
 		q["dives"] = false  # no picture has both the power box and one it takes the light from: that is told on the map
 	q["list"] = _list_of(q, before, now)

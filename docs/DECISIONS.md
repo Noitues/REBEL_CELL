@@ -1997,6 +1997,15 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
+### 2026-12-31 — Raid board: who a trap is about is in its picture
+- FOAM alone is seen close on the first it catches; the foam climbs the legs (`RaidBoardFigures.sunk_in`) and the pulls are harder.
+- CAR FIRE alone goes down to the street only when somebody stands one street before it and goes there next (`RaidBoardShy.who`); they come up, stop, shield themselves and back off, because it shuts its corner. It still burns and holds nobody. Otherwise it stays on the map.
+- BOOMERANG: the trap flashes, they turn round to it, run in, foam bursts up round each; as the loop closes its sticker lies there again, inside the loop. This replaces "the sticker stays away until the camera leaves"; the beads still wait.
+- FLASHOVER: from the moment before the blow the camera takes in all it holds and only pushes in along that one line; the first one stays in the picture and has its loop under the same name.
+- A burnt house: houses before the street they run up sink (`RaidBoardView.sink_before`), and whoever comes looks at the fire. A scout that stands is square to us: on the slant one leg points up into the air.
+- FALSE ORDERS with our POWER: +0.2 s after the last arrow one more snaps on, before each symbol that was turned round (and at the end of the lit road arrows), with the bolt and light of the late bead, and the station answers. It is there in the frame of the order only.
+- `raid_carfire.json` is made by hand from `raid_first.json`, frames 35 to 37: no recorded raid has somebody before a plain CAR FIRE.
+
 ### 2026-12-31 — Raid board: what our sites do, on the map
 - A container without a named combo comes down on the map in 1.3 s (board site_powers): the yard's marker beats, its crane light turns to the street, the shadow opens, it lands at 0.7. One from an OVERPASS has the overpass as its marker and no beam (`RaidBoardSites`, `raid_shots/above.tres`).
 - The HARBOR's boat comes once the end of a round has been told and the new group stands (1.1 s, `RaidBoardBoat`); until then its sheets lie on the evidence. It takes the nearest stretch of river the player can see, to the next bridge; when panels cover all of it, it leaves from the marker towards the river. A marker the map leaves out (left column, or not in the picture) is there while the boat is.
