@@ -1,5 +1,9 @@
 # Report of group runend (newest first)
 
+## Report 13: reading saves ahead is doors' work, mine is out
+
+Doors has your ruling A already: `BCampaignLoader` on `claude/helper-doors` (96e4d0f277) reads the slot CONTINUE would open as soon as the title stands, away from the main thread. My `BSaveAhead` did the same and nothing used it, so it is removed from `claude/helper-runend`, now **c7c1782205**. On it: parse check of the whole tree clean, test_suite_integrity 8 tests, 0 failing. Report 12 stands otherwise; the word for batch 27 is still to come.
+
 ## Report 12: a run lost at their HQ falls out over the lit city; the word on 16ba4eb0d; one question about a World shader
 
 **The run lost at their HQ** is on `claude/helper-runend` at **16639632a8**. Films, each with its sheet (.jpg): `films/port_core.mp4` (lost in a room of the climb), `films/port_core_last.mp4` (in the last room), `films/port_core_net.mp4` (safety net).
