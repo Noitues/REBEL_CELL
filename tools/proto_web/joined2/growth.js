@@ -65,13 +65,13 @@
      * By tier of a netrun, 4 is the corp HQ. health: more health for every corp wedge; damage: more damage for every attack of the enemy; energy: more energy for you in the first turn of each fight; faster: turns the enemy speeds up earlier;
      * start: share of their health somebody starts the street with; heal: more health from everything that heals on the way; elite: the chance of an elite, in percent, null = as the street has it.
      */
-    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 8, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 16, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 19, damage: 1, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
+    STREET: { 1: { health: 1, damage: -1, energy: 1, faster: 0, start: 1, heal: 0, elite: null }, 2: { health: 5, damage: 0, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 3: { health: 8, damage: 4, energy: 0, faster: 0, start: 1, heal: 0, elite: null }, 4: { health: 11, damage: 4, energy: 0, faster: 0, start: 1, heal: 0, elite: null } },
     /** The boss of the corp HQ, all five alike: percent more health for everything of it, damage: more for each of its hits and for what its rule does. The numbers of tier 4 above are for the street before it only. */
     BOSS: { health: 0, damage: 1 },
     /** Single enemies, on top of the two above: {enemy: {health, damage, faster}}; for a boss health is percent, as above. */
-    FOE: { autoclave: { health: 210, damage: 3 }, bloom: { health: 600, damage: 0 }, triage: { health: 18, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 420, damage: 0 }, helix: { health: 330, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
+    FOE: { autoclave: { health: 240, damage: 3 }, bloom: { health: 700, damage: 0 }, triage: { health: 22, damage: 1, hit: 11, rush: 4, mass: 4 }, informed: { health: 540, damage: 0 }, helix: { health: 330, damage: 0 }, nerve: { health: -2 }, transfusion: { health: -2, damage: -1 }, graft: { health: -2, damage: -1 }, pill: { health: -2 } },
     /** By kind of raid, first to last: troopers more in every group, trucks and bikes more, evidence more. PRICE: on everything credits buy, on the street and at the HQ. */
-    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 68, 56] }, PRICE: 1
+    WAVE: { TROOPERS: [0, 2, 3, 2], SPECIALS: [0, 2, 2, 2], EVIDENCE: [16, 62, 64, 50] }, PRICE: 1
   };
   /** Changes numbers for a measurement or a test: {'STREET.1.health': 2, 'WAVE.EVIDENCE': [0, 4, 0, 0]}. Before a campaign begins, never in the game. */
   G.set = o => { Object.keys(o || {}).forEach(k => { const l = k.split('.'), z = l.pop(); let at = G; l.forEach(x => { at = at[x] = at[x] || {}; }); at[z] = o[k] && typeof o[k] === 'object' ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return G; };
@@ -146,7 +146,7 @@
     W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: what that wedge does next lands on its own side, harm too.', on: null },
     W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by 3 times as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
     OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 2 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
-    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: 1 credit for every 3 that block stops, up to 6 a fight.', also: 'A MAINFRAME offers them ' + G.HAGGLE_SHOP[0] + ' cards and ' + (G.HAGGLE_SHOP[1] === 1 ? 'an implant' : G.HAGGLE_SHOP[1] + ' implants') + ' more.', on: ['own block pays', 'their block pays', 'spare heal pays', 'statuses pay too'] }
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: 1 credit for each damage that block stops, up to 8 a fight.', also: 'A MAINFRAME offers them ' + G.HAGGLE_SHOP[0] + ' cards and ' + (G.HAGGLE_SHOP[1] === 1 ? 'an implant' : G.HAGGLE_SHOP[1] + ' implants') + ' more.', on: ['own block pays', 'their block pays', 'spare heal pays', 'statuses pay too'] }
   };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };

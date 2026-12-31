@@ -12,7 +12,7 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one. Before the raid you stop once at your HQ.
 5. **A level** is a choice of three (two at level 5). Level 2: a talent that changes the signature card of the class and its traps. Levels 3 to 5: a major from the class's list of four and two minors. In a raid a talent or a major changes the traps of its kind on the ground its owner is posted at and in the DMZ beside it.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
-7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
+7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time. At the stop before a raid they also buy roadblocks and traps for that raid.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
 
@@ -39,7 +39,7 @@ The card on each type of wedge. Under a needle a wedge acts once more, and each 
 | GHOST | puts JAM: no skip, but what it does next lands on its own side: an attack or a status harms the corp, a heal or a guard goes on as it was | as before | as before | 1 more of it | twice |
 | FOREMAN | its own block goes into the hit as before; 3 times what its block stops is stored for its next action | what the guarded wedges stop is stored for theirs | health that was not needed is stored | statuses thrown at it are stored too | the first of the two actions uses the store |
 | OVERSEER | the statuses on it go to its target | what is stopped goes back 2 harder, statuses too | statuses of the healed wedge go to the corp wedge beside it | both go back | twice |
-| HAGGLER | its own block goes into the hit as before; it heals for 5 times what its block stops | so do the wedges it guards; nothing goes back | the same, and health not needed is block | statuses thrown at it are health | twice |
+| HAGGLER (since J2.13) | its own block goes into the hit as before; each damage its block stops pays 1 credit, up to 8 a fight | what the wedges it guards stop pays; nothing goes back | what the block of the healed wedges stops pays, and health not needed is block | each status thrown at it pays 1 credit | the limit is for the fight, not the card |
 
 SWARM TACTICS and GHOST change nothing on DEFEND and HEAL: JAM only makes your own wedges immune there.
 
@@ -60,7 +60,7 @@ SWARM TACTICS and GHOST change nothing on DEFEND and HEAL: JAM only makes your o
 | GHOST (FALSE ORDERS) | sends them down the side street you choose | HEAD-ON, BOOMERANG only when you choose the way they came |
 | FOREMAN | the trap made ready again comes to your hand, to lay anywhere, also after the one trap of the round | any combo a second time, elsewhere |
 | OVERSEER | the copied trap turns into the kind that sprang last | the second half of whatever you just began |
-| HAGGLER | instead of making one ready again: once a raid a ready trap turns into another kind | the missing half of a combo |
+| HAGGLER (since J2.13) | makes none ready; every trap that springs in this person's area pays 4 credits | money for the HQ, people and the next raid |
 | AP ROUNDS (JAM) | the corner stays open, no commander frees those it holds | |
 | EXECUTIONER (JAM) | may be laid right at them | |
 | OVERPENETRATION (JAM) | whoever comes to the corner while it holds is held too | TAILBACK becomes a hold |
@@ -757,6 +757,11 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `fw_talents.js` | the twelve talents of level 2 on the street and the majors of J2.12: their rules, and their numbers (`PERKS[...].n`). `make_net.js` puts it into `fw.js` |
 | `check_talents.js`, `check_traps.js` | the tests of J2.12: every changed card on all four types of wedge, on yours and on the corp's, forecast equal to result; every changed trap in the area of its owner, outside it and with `TALENT_REACH` own |
 | `bal_worth.js` | measures every card and implant for `worth.json`; `write rows.json --old 0.5` writes it |
+| `check_first.js` | the tests of J2.13 A: every enemy and every boss in turn 1, forecast equal to result; with `CORP_WAITS` 1 the recorded fights of J2.12 |
+| `check_buy.js` | the tests of J2.13 B: buying, taking back, limits, prices, pieces gone after the raid |
+| `bal_buy.js` | what bought pieces save in raids taken from campaigns (`bal.js campaigns --snaps dir/`), against a repair |
+| `bal_haggle.js` | what a FIXER of each talent earns, spends and has after three netruns |
+| `bal_turns.js` | how long fights are and from which turn on the winner stays the same, on fights taken from campaigns |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
 | `check_ground.js` | the tests of J2.9: what a lost wedge costs in every way there is (`ground`), who rests over a street, a replay and a save (`rest`), the stop at the HQ in all three cases, the raid named there and a talent given there (`halt`) |
 | `check_bits.js` | the tests of J2.10: fights begin without shields and each source of one works from 0, forecast equal to result (`shields`); the cost never rises when more burns, meets the old marks, and the bar, the result, the stop at the HQ, the line after a lost try and the node API give the same number (`bits`) |
@@ -1089,7 +1094,7 @@ What the plan left open or could not be done as written.
 
 J2.2, the new enemies:
 
-19. **Every corp wedge is jammed in turn 1** (an old rule), so rules that act begin in turn 2: WAITING ROOM's first sleeper wakes in turn 3, RAPID RESPONSE claims from turn 2 on.
+19. **The corp acts from turn 1** (J2.13; before, every corp wedge was jammed in turn 1). RAPID RESPONSE claims from turn 1 on; WAITING ROOM's first sleeper wakes in turn 3, as its own rule says.
 20. **"Defended" is block:** RAPID RESPONSE and OVERFLOW WARD are turned away by any block the marked wedge holds once your side has acted. A wedge they take costs 1 health like any other lost wedge; the last wedge is never taken by a rule.
 21. **ISOLATION DOOR:** the wedge behind the door still acts. The corp's last wedge has no door, so the fight can always be won.
 22. **CLINICAL TRIAL** copies only cards that sit on a wedge. A first card that plays at once is copied nowhere.
