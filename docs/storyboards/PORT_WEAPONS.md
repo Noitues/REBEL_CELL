@@ -28,7 +28,7 @@ Read at hub `814cab38e` (batch 26), 2026-12-31. **Nothing is built, and the desi
 | ROSTER, dossier, `BOpsView`, `BTalentsScreen` | a person's weapons | the traps they bring |
 | ARCHIVE: `BArchiveLog` "weapons", `ArchiveLookup` | the file WEAPONS | the file UPGRADES |
 | Map: door MARKET (`BMapView`, `BCityPage`) | opens the weapons | opens what the Armory then sells |
-| Relics ARMORER, QUARTERMASTER | cheaper merges, weapons carried over | not offered; something else has to stand there (question 3) |
+| Relics ARMORER, QUARTERMASTER | cheaper merges, weapons carried over | nothing to do: only the end of an old raid offers relics; the new raid offers none, of any kind |
 | Traits (DEMO, MASTER, TWO-GUN, WIRED ...) | work on weapons in the old raid | **do nothing in the new raid**, already now (question 3) |
 | Talents (VETERAN HANDS, STAR POWER, SWARM TACTICS ...) | HQ and ROSTER say what they did with weapons | they have a rule in the new raid, and the campaign's pages say it (`TalentW2Text.raid`) |
 | The old raid (`raid_*.gd`, `ui/raid/`) | all of it | stays for the goldens, untouched |
@@ -70,3 +70,11 @@ None changes: they are recorded without the switch and pin it to 0. These would 
 | TINKER | Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round. |
 | TWO-GUN | Holds 2 weapons; both fire. |
 | WIRED | Jams +1; every unit its other weapons hit is jammed too. |
+
+## "Out" is prepared behind the same switch (off)
+`upgrades_won` in `raid_b_after.tres`, read once by a new campaign as `BCampaignSession.old_raid_out`. On:
+- The start page, ROSTER and ARCHIVE show no traits and no raid weapons; OUR CELL has no line ARMORY. The dice still draw both for everybody, so no draw of the campaign moves.
+- FAST LEARNER and TRAINER are not offered and have no page in the ARCHIVE. They are the only two talents that do nothing at all: experience no longer gives a level, and TRAINER doubled the bench's help only in the old fight.
+- These have no rule in the new raid and stay, for they work on a netrun: CHAIN RUNNER, HEADHUNTER, SECOND HOLSTER, LONG SHOT and WARM BARREL in fights; the twelve cross-trained ones each put a card in the deck; BANKER and MENDER pay from the bench.
+
+Not done: the traps a person brings in place of their weapons (ROSTER has the room), the file UPGRADES, and the places that give weapons (table above). Before the switch goes on, the save has to say it (format 15), for it changes what is offered.
