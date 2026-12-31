@@ -1,18 +1,25 @@
 extends "res://tools/raid_b/city_raid_by_hand.gd"
 ## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
 ## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
-##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300]
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300] [--hurry=57]
 ##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
+## It is over, for a test, which says in `asked` what the command line says otherwise ({"seed": 8}).
+signal through
+
+var asked: Dictionary[String, int] = {}
 var _game := BGame.new()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for unused: Node in [_view, _live, _pointer, round_]:  # the game has its own
+		unused.free()
 	BCityPage.forced = true
 	await get_tree().process_frame
 	_game.autosave = false
+	_hurry = _number("--hurry=", 0)
 	_game.session_log_on = false
 	_game.save_path = "user://game_raid_by_hand.json"
 	add_child(_game)
@@ -63,10 +70,14 @@ func _ready() -> void:
 	var c := _game.gs.c
 	_say("screen %s, HQ %d of %d, raids %d, crew %s" % [c.screen, c.hq_hp, c.hq_max, c.raid_b.raids if c.raid_b != null else -1, c.crew.map(func(o: BOperativeState) -> String: return o.cs)])
 	print("BY HAND DONE %.1f" % _t)
-	get_tree().quit()
+	through.emit()
+	if asked.is_empty():
+		get_tree().quit()
 
 
-static func _number(name_: String, otherwise: int) -> int:
+func _number(name_: String, otherwise: int) -> int:
+	if not asked.is_empty():
+		return asked.get(name_.trim_prefix("--").trim_suffix("="), otherwise)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with(name_):
 			return a.trim_prefix(name_).to_int()
@@ -79,8 +90,8 @@ func _campaign(seed_: int, sites: int, raid: int) -> void:
 	var g := _game.gs
 	g.guided_first = false
 	for i in g.pick_n():
-		_game.apply_intent("op:%s" % g.c.cand[0].cls)
-	_game.apply_intent("start")
+		g.move("op:%s" % g.c.cand[0].cls)
+	g.move("start")
 	for i in sites:
 		var facts := BCityPage.facts_of(g)
 		_game.gs.move(facts.run_move(facts.model.places()[0], facts.model.at_hand()[0]))

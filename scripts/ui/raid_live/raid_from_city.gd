@@ -71,6 +71,7 @@ func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewMode
 	coming = RaidAtHandCity.new(_round.view)
 	add_child(coming)
 	coming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	coming.hand.said = won == CityViewModel.NOWHERE and heat >= city.heat
 	coming.set_raid(city, model.corners[int(model.data["entry"])], _sites, _ways, _paper(model))
 	coming.ready_to_go.connect(ready_to_go.emit)
 	coming.to_the_posts.connect(_down, CONNECT_ONE_SHOT)

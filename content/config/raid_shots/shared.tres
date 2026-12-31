@@ -15,6 +15,7 @@ lists = Dictionary[StringName, Array]({
 &"TRAP": [
 {"on": "called", "do": "look"},
 {"on": "there", "do": "spring"},
+{"on": "sprung", "after": 1.6, "do": "leave", "to": 0.55},
 {"on": "sprung", "after": 1.6, "do": "out"}
 ],
 &"AGAIN": [
