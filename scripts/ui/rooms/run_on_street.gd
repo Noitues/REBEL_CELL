@@ -22,6 +22,9 @@ var options: Array = []
 var in_room := false
 ## Who runs: {"class_id", "name"}.
 var who: Dictionary = {}
+## At their HQ: what the boss is called, and the five powers as `HqFacts.powers` has them, from the foot of the Core up: {name, out}. Else empty.
+var boss := ""
+var powers: Array[Dictionary] = []
 
 
 ## The run that is open in session `s`; null when none is.
@@ -48,7 +51,28 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 	for o in s.c.crew:
 		if o.id == st.op:
 			r.who = {"class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "name": o.cs}
+	if st.boss:
+		r._read_boss(s)
 	return r
+
+
+## Each power is out while the site it hangs on is ours.
+func _read_boss(s: BCampaignSession) -> void:
+	boss = CityCampaign.BOSS.to_upper()
+	var data: Dictionary = (load(CityCampaign.BOSSES) as FwBossData).bosses[CityCampaign.BOSS]
+	for key in data["abilities"]:
+		var hangs_on: Variant = (data["sites"] as Dictionary).find_key(key)
+		powers.append({"name": String(data["names"][key]).to_upper(), "out": String(s.c.site(hangs_on).get("state", "")) == "claimed"})
+
+
+## What the climb is told of the boss.
+func facts() -> HqFacts:
+	var out := HqFacts.new()
+	out.corp_name = corp
+	out.boss = boss
+	out.powers = powers
+	out.who = who
+	return out
 
 
 ## The rooms of `st` and the ways between them.

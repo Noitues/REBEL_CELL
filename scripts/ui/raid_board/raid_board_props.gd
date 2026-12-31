@@ -32,6 +32,7 @@ var _model: RaidBoardModel
 var _signs: Dictionary = {}  # "KIND corner" -> {node, t, dying}
 ## What a part says of a sign ("KINDcorner", its node's name) down in the street: {big: of its size there, kerb: how far from the middle of the crossing it stands instead of KERB, flash: 0 to 1 white}.
 var told: Dictionary = {}
+var _lost: Dictionary = {}  # id -> true: the dark turned it round, not our sign: no arrow shows it the way
 var _lies := PackedVector2Array()  # the traps and roadblocks of the frame (city metres)
 var _darks: Dictionary = {}  # corner -> metres it has run
 ## The same as a part has it (RaidBoardDark), as long as it says so.
@@ -71,6 +72,7 @@ func open(p_model: RaidBoardModel, yard_cars: Array[Array] = []) -> void:
 	dark_told.clear()
 	told.clear()
 	arrows.open(p_model)
+	_lost.clear()
 	walls.open(p_model)
 	boxes.open(p_model)
 	jam.open(p_model, yard_cars)
@@ -128,7 +130,8 @@ func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
 			_grow(_signs[key])
 	for key: String in _signs:
 		_signs[key]["dying"] = not want.has(key)
-	arrows.lay(turned)
+	_see_lost(turned, before, want.keys().any(func(key: String) -> bool: return key.begins_with("ORDERS")))
+	arrows.lay(turned.filter(func(u: Dictionary) -> bool: return not _lost.has(int(u["id"]))))
 	walls.show_frame(f, before, jump)
 	boxes.show_frame(f, jump)
 
@@ -224,6 +227,18 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 	(node.material_override as ShaderMaterial).set_shader_parameter(&"sign_color", look.enemy if kind == "JAM" else look.trap_color(kind))
 	node.set_meta("side", _side_of(n))
 	return node
+
+
+## Who of `turned` has just turned round while none of our signs stood (`signs`): a BLACKOUT did it.
+func _see_lost(turned: Array, before: Dictionary, signs: bool) -> void:
+	var now := {}
+	for u: Dictionary in turned:
+		var id := int(u["id"])
+		if _lost.has(id):
+			now[id] = true
+		elif not signs and (before.get("units", []) as Array).any(func(w: Dictionary) -> bool: return int(w["id"]) == id and int(w["back"]) <= 0):
+			now[id] = true
+	_lost = now
 
 
 ## On which side of corner `n` a new sign stands on the map: where it always does (1), or on the other (-1) when it would stand before one that

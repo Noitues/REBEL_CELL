@@ -32,6 +32,7 @@ const NOT_STICKER: Array[String] = [
 	"fw_card_view",  # FW2 lab card face from the SVG layers (the live card is FwHandCard)
 	"fw_nf44_text",  # text painter (the NF44 stickers wear the fx through FwNf44.wear_sticker)
 	"closed_notebook", "notebook_cover", "nb_tab_dock",  # the composition book and its dock (the cover clutter is one generated texture)
+	"hq_desk",  # the desk under the notebooks of HQ: like the covers one generated picture, nothing on it is taken
 	"dog_ear_tab",  # a folded page corner
 	"glass_panel",  # a StyleBox: the glass of the net
 	"hud_bar",  # the band; its title sticker is a VerbSticker (VinylSticker fx), its numbers paper tags
@@ -48,6 +49,7 @@ const NOT_STICKER: Array[String] = [
 	"title_sticker_canvas",  # the baker canvas of tools/art/title_sticker_baker; the title words are baked textures
 	"nb_tab_dock",
 	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
+	"helix_boss_memo",  # a corp print, a sheet of paper; BREACH and BACK on it are StickerButtons (fx)
 	"panel_sheet",  # the open book of a panel, a page
 	"liner_panel",  # the liner the stickers lie on
 	"sticker_fx",  # the kit itself

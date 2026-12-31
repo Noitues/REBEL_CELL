@@ -18,6 +18,8 @@ const SHORT := 0.16
 ## Half an ink line along an edge, and the one round the whole (world units).
 const LINE := 0.032
 const ROUND := 0.075
+## A lit outline on the map is so many times as wide.
+const LIT_EDGE := 2.6
 
 var _st := SurfaceTool.new()
 var _h: float
@@ -131,6 +133,21 @@ func box(at: Vector3, size: Vector3, color: Color, turn: Vector3 = Vector3.ZERO)
 
 ## The two shaders a model wears: its worn paint and its ink. `height` = how many world units a length of 1 on it is; `scaled` when its
 ## node is that big and its mesh is 1. `order` = when it is drawn.
+## A thing of `skin` has a lit outline in `color` on the map (`near` 0), behind all of its own lines; it is gone as the camera comes down (1). `size`: how
+## large the thing is (world units), so that no part of it is before another's outline.
+static func light_edge(mat: ShaderMaterial, color: Color, near: float, width: float, size: float) -> void:
+	var ink := mat.next_pass as ShaderMaterial
+	var lit := ink.next_pass as ShaderMaterial
+	if lit == null:
+		lit = ink.duplicate()
+		lit.render_priority = ink.render_priority - 1
+		lit.set_shader_parameter(&"back", size)
+		ink.next_pass = lit
+	lit.set_shader_parameter(&"ink", color)
+	lit.set_shader_parameter(&"width", width * LIT_EDGE)
+	lit.set_shader_parameter(&"seen", 1.0 - smoothstep(0.1, 0.5, near))
+
+
 static func skin(height: float, order: int, scaled: bool = false) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = RaidBoardFigures.BODY
