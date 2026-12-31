@@ -5,6 +5,8 @@ extends Control
 ## A state, never a forecast (A-164).
 
 const HEIGHT := 20.0
+## What it is, under the number.
+const NAME := "EVIDENCE"
 const NUMBER_ROOM := 66.0
 const HEART := 7.0
 ## The next one to save is so many times as large, and hangs so low (in the size of the others).
@@ -192,6 +194,7 @@ func _draw() -> void:
 		if p.y > 0.0:
 			_page(bar.position.x + bar.size.x * p.x, p.y / PAGE_SECONDS)
 	var font := Palette.display()
+	draw_string(font, Vector2(0, HEIGHT + 2.0 + UiTheme.font_px(UiTheme.LABEL)), NAME, HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	draw_string(font, Vector2(0, HEIGHT + 2), str(ceili(_shown) if _pace > 0.0 else _left), HORIZONTAL_ALIGNMENT_RIGHT, NUMBER_ROOM - 10, UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
 
 

@@ -1039,8 +1039,17 @@ func _light_panels(delta: float) -> void:
 		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light * hushed
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
 	_paper.paper.dim(_paper.modulate.v)
+	_tell_first()
 	if not _go_dim:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
+
+
+## Before anything has been placed START is white and the cards that can be taken carry the sign of a choice. Whoever goes to START may go all the same.
+func _tell_first() -> void:
+	var bare: bool = _frame["phase"] == "plan" and (_frame["roadblocks"] as Array).is_empty() and (_frame["traps"] as Array).is_empty()
+	go.dress(RaidSticker.WHITE if bare and not go.is_hovered() else RaidSticker.PINK)
+	for kind: String in cards:
+		(cards[kind] as RaidBoardCard).awaited = bare and marks.hands.held == ""
 
 
 ## While the camera is at an event the cards and the crew slide off and the order up, all but its head; they are back with the map.
