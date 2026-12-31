@@ -21779,3 +21779,9 @@ Open questions for the designer:
   `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+### The netrun as one hand, third round (2026-12-31)
+- An event keeps its paper over the street (C4) and the camera goes into no room. New: it moves along the street until the event's own window, the only one with its light on, stands free beside the page (`passages.in_page.room_at`), and the street behind is no longer blurred (`BRewardLook.EVENT_DIM`, `EVENT_BLUR`): it goes on living there.
+- The shop stands in the rooms group's back room. A page of a netrun has the whole picture since the bar went, so `ShopRoom.share` counts in the whole picture.
+- The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
+- The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.

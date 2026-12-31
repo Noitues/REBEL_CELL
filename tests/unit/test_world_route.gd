@@ -126,6 +126,22 @@ func test_the_way_into_a_fight_ends_where_the_ring_hangs() -> void:
 	assert_almost_eq(wall.get_center().y, 312.0, 1.0)
 
 
+func test_an_event_has_its_window_beside_its_page_and_the_camera_stays_outside() -> void:
+	var plan: Dictionary = StreetRouteConfigData.shipped().passages["in_page"]
+	for id: String in ["L3_0", "L3_1"]:
+		var stood := _world.shown()
+		_view.passage_begin(id, true, plan)
+		assert_true(_world.shown().same_as(stood), "nothing has moved yet")
+		_view.passage_camera(1.0)
+		assert_null(_view.room_now(), "it does not go in")
+		assert_almost_eq(_world.shown().wide, stood.wide, 0.001, "as far away as before")
+		var at := _view.room_uv(id)
+		assert_almost_eq(at.x, float(plan["room_at"]["x"]), 0.01)
+		assert_almost_eq(at.y, float(plan["room_at"]["y"]), 0.01)
+		_view.passage_camera(0.0)
+		_view.passage_end()
+
+
 func test_the_camera_never_jumps_on_the_way_in() -> void:
 	_view.passage_begin("L3_1", true, {"ring": true})
 	var last := _world.shown()

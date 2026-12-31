@@ -872,8 +872,7 @@ func refresh() -> void:
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
-	var runner := c.op(c.street.op) if c.street != null else null
-	card.show_run(runner.cs if runner != null else "", int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
+	card.show_run(_runner_name(), int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
 	hud.visible = c.screen != BCampaignState.SCREEN_END and not _barless()  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
@@ -1018,6 +1017,12 @@ func _barless() -> bool:
 	return gs.c.street != null or ending.stage != null
 
 
+## The name of who is on the street; "" when nobody is.
+func _runner_name() -> String:
+	var runner := gs.c.op(gs.c.street.op) if gs.c.street != null else null
+	return runner.cs if runner != null else ""
+
+
 func _show_card() -> void:
 	card.visible = gs.c.street != null and gs.c.screen != BCampaignState.SCREEN_END and ending.stage == null and not view is FwFightScreen and not view is BCityPage
 
@@ -1051,6 +1056,7 @@ func _show_fw() -> void:
 		_view_script = null
 		view.connect("intent", func(m: String) -> void: apply_intent(m))
 	view.call("bind", gs.ss.fw.state, gs.ss.fw.content)
+	(view as FwFightScreen).view.show_name(_runner_name())
 
 
 ## The end of the campaign, over the city.
