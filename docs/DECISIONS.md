@@ -22228,6 +22228,46 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
 - **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
 
+### 2026-12-31: the city seen from above, first of the critics' five points (city)
+
+- On the map their windows burn only in the hearts of quarters (`cv_heart`), as bands of lit floors and not as dots; between two hearts are clean planes two steps above black. Each heart has the light of its shops (`cv_shops`): cold ones, one in four low sodium.
+- The 141 blocks of the city without a house, and the bare pieces of others, are yards now (`CityYards`): rows of containers, sheds, half-built houses, cranes, pits, floodlights. The same in the map, the title and the street. Masses and their hand-over to near houses are as they were.
+- High houses keep together in four clusters (`CityViewMesher.SKYLINES`), elsewhere a mass is at most 50 m high. One cluster stands beside the way from our HQ to Solace, so the title keeps its skyline.
+
+### 2026-12-31: our colours and the lost land, second and third of the critics' points (city)
+
+- Our ground keeps to three hues (`CityViewLookData.our_hues`): amber, hot pink, gold. No red and no khaki on it: red is danger and loss. A violet-pink tube is the one accent, small and seldom (`RB_ACCENT`). Walls are a warm shadow a third darker than before; streets, shop fronts and lamps carry the light.
+- Three hues cannot keep all neighbours apart in this city; `CityHues.pick` finds the way with the shortest border that has one hue on both sides (HQ and RAVEN MAST or PISTON GARAGE and SILK MARKET, whichever it meets first). There is ink between them.
+- One hue for a district everywhere: map (`our_quarters`), street and title (`cv_warm`, `cv_tube`), raid board (`hue_map`, made by `CityHues.picture`).
+- Lost land is charcoal, hatched where the fire ran, a few embers, one column of smoke. The hatching lies in the ground (soil, streets, masses), so it stays on the way down.
+- The evening light round our HQ (`our_glow`) belongs to the map alone (found by world: it had browned the title's towers).
+
+### 2026-12-31: lit quarters, Solace's size, our HQ on fire (city)
+
+- Every lit quarter of theirs (`CityQuarters`) has a small group of higher houses in its heart, each quarter its own height, with bands of lit floors in the quarter's one colour (teal, blue, violet, one in eight sodium) and its shops at their foot. Yards are fewer and larger pieces in one cool tone.
+- Our HQ's quarter is the pink one, on map, street and title. The pale gold is carried by its light: its walls are neutral (`cv_gold`).
+- THE GENOME CORE is 1.5 times as large, everywhere (`GenomeCoreLookData.wide` 300). 1.7 was asked for; from a plinth of 330 m on it would lie on streets that others use, so 1.5 is the largest that fits. Stands before it are said in the measures of the old one and grow with it (`GenomeCore.grown`). `make_city_layer.gd` clears the ground (73 houses, the streets of all runs stay the same).
+- Finale: no yellow shafts; the marker hangs beside the tower's foot.
+- From three tenths of health on our HQ burns on the map: fire, a leaning column of smoke, the blocks round it black (`home_hurt`), its disc on a leash beside it, the word HQ scorched (`VinylSticker.scorch`) in the same beat. No upgrade badge while it burns.
+- The line PUT SOMEONE ON A PLACE is laid by `CityHintLine`: neither writing nor arrow crosses a coin; it waits until the camera stands. No dark discs behind signs: lime with ink on it.
+- One city from two (orchestrator, 2026-12-31): the light of the far city keeps together by ONE map, `CityQuarters` (group world: lit hearts, dark ground between, a warm and a neon colour, quiet round each place); `cv_blocks` reads it too, the city's two noise patterns are gone. On the map (`on_map`) ground that is not ours has the city group's light (green quarter, neon quarters, main roads as guides) and each district of ours its leading hue (`CityHues`, was `CityQuarters` in e3b407d0f); from low down all is world's. The shaders of the far city belong to the group city.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+- The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+## 2026-12-31: Critics compare, they no longer score (designer)
+- "For the critics do a comparison, not an overall score. We have our direction from the art director, so have critics critique that plan, but for the results, show before and after and have them choose which is better. We are beyond needing to hit the score, just want to get specific improvements."
+- **Plan:** critics read the storyboard or list of changes before it is built and say what is wrong or missing in it.
+- **Result:** the same moment before and after, same camera and state, as X and Y in random order and without saying which is new. Each critic picks one for each point the change was meant for, says why, and names what the other does better. The new one stays when it wins; a point it loses goes back to its group.
+- The goal of an average of 8 is dropped.
+
+## 2026-12-31 - Elites beat in red light, and a street walked room by room (storyboard group "rooms", orchestrator's order of 14:39)
+
+- An elite's heartbeat no longer puts the picture in the dark: as the door shuts all of the room's light turns red and goes back in four steps (`passages.in_elite.beat`, `rooms.lock.beat`); the light falls behind the wheel only after it. This closes the open question of the last section: the orchestrator said yes, by the designer's rule that nothing goes dark. The designer has not answered it in person; their word wins.
+- `tools/transition_lab/street_walk.tscn` plays a whole street of the real game, every room in and out, and prints how long each way takes and how long the camera stands in it.
+- The worst three of that walk, mended: (1) every ordinary fight stood in the same room. Now three take turns by the step of the street: the tanks, cold lockers with one door torn off, shelves of eggs with a row hatched (`RoomStory`). (2) The camera stood half a second in the open room before the door shut; it is 0.2 s now (fight 1.55 s, elite 1.97 s, rack 1.65 s, each 0.3 s less). The order of this morning, to see the lit room first, still holds; its test asks for 0.14 s instead of 0.44 s. (3) The shop's window was a dark hole on the way in: the room shines there (`passages.in_shop.shine`) and has its own light when its page comes.
+
 ## 2026-12-31: The table of notebooks is not black (designer)
 - "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
 - Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.

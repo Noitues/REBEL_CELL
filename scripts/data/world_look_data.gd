@@ -23,7 +23,7 @@ const CONFIG_PATH := "res://content/config/world_look.tres"
 @export var wet: Vector2 = Vector2(560, 300)
 ## Up to such a height of the eye (metres) the wet ground of the street mirrors what stands there, and its cars are drawn; higher up nobody sees the one, and
 ## the light of the traffic stands for the other.
-@export var mirrors_to: float = 450.0
+@export var mirrors_to: float = 560.0
 @export var cars_to: float = 700.0
 ## From so high up (metres of the eye) the houses round the street begin and end to go back to the far city's masses: from there they are specks.
 @export var houses_to: Vector2 = Vector2(650.0, 780.0)

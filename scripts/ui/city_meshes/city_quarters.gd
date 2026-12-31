@@ -12,6 +12,9 @@ const LIGHTS: Array[float] = [0.12, 0.6, 0.8, 1.0, 1.0]
 
 ## From this share of the reach on the city comes back.
 const LOUD_FROM := 0.6
+## The heart of a quarter with at least so much light: from so far inside it (metres) on, and from there on in full.
+const HEART_LIGHT := 150
+const HEART := Vector2(70, 110)
 
 static var _one: CityQuarters
 
@@ -59,6 +62,17 @@ static func _make() -> CityQuarters:
 			out._bytes[i + 2] = int(_luck(hx, hy, 4) * 255.0)
 			out._bytes[i + 3] = 255
 	return out
+
+
+## How deep `p` (metres) lies in the heart of its quarter: 0 outside of it, 1 a good way in; and the quarter's own number, 0 to 1. The shaders' `cv_heart`.
+func heart(p: Vector2) -> Vector2:
+	var at := Vector2i(((p - Vector2.ONE * CityBlockMap.FROM) / CityBlockMap.WIDE * TEXELS).floor())
+	if at.x < 0 or at.y < 0 or at.x >= TEXELS or at.y >= TEXELS:
+		return Vector2.ZERO
+	var i := (at.y * TEXELS + at.x) * 4
+	if _bytes[i + 1] < HEART_LIGHT:
+		return Vector2.ZERO
+	return Vector2(smoothstep(HEART.x, HEART.y, _bytes[i]), _bytes[i + 2] / 255.0)
 
 
 ## The picture for the shaders, a new one each time, quiet for `reach` metres round each of `places` (metres); main thread.

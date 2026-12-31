@@ -24,17 +24,18 @@ void fragment() {
 	vec4 quarter = cv_quarter(at.xz);
 	vec3 cold = cv_cold(pair, 0.0), warm = mix(cv_warm(pair), quarter.rgb, on_map), hue = mix(warm, cv_neon(pair), big > 0.5 ? 0.0 : 0.6 * step(0.5, lively) * (1.0 - on_map));
 	hue = mix(hue, vec3(1.0, 0.5, 0.17), 0.6 * big);
-	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : 0.04 + 1.5 * lively; // the main roads are the rivers, all others creeks
+	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : max(0.04 + 1.5 * lively, 0.8 * on_map); // the main roads are the rivers, all others creeks
 	float busy = step(0.66, rb_noise(at.xz * 0.055 + 3.0)) * step(0.75, lively); // the busiest crossings: so bright that they bloom
 	strong *= 1.0 + 0.7 * busy;
-	strong *= mix(1.0, 0.8, big * on_map);
+	strong *= mix(1.0, 0.8, big * on_map) * (1.0 + 0.45 * cv_gold(quarter.rgb) * on_map);
 	hue = mix(hue, hue + vec3(0.12, 0.07, 0.03), busy);
 	vec3 col = mix(vec3(0.005, 0.006, 0.013), hue * strong * (y < 0.45 ? 1.0 : 0.42), power);
 	col = mix(col, mix(vec3(0.09, 0.05, 0.03), vec3(1.25, 0.56, 0.18), max(power, 0.6 * max(awake, state.z * (1.0 - cv_cut(at.xz))))) * (y < 0.5 ? 1.0 : 0.35), deck);
 	// on the map they are what leads the eye
 	col += vec3(0.72, 0.31, 0.1) * on_map * awake * (0.05 + 0.75 * big) * step(y, 0.55); // their main roads: the same rivers, low
 	col += vec3(0.16, 0.075, 0.03) * on_map * state.z * big * cv_beside(at.xz) * step(y, 0.5) * 2.0;
-	col += vec3(0.035, 0.13, 0.14) * on_map * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life * cv_blocks(at.xz);
+	col += vec3(0.035, 0.13, 0.14) * on_map * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life * min(cv_blocks(at.xz), 1.0);
+	col += cv_shops(at.xz) * cv_heart(at.xz) * on_map * (1.0 - power) * (1.0 - deck) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * their_life * step(y, 0.7) * (y < 0.4 ? 1.7 : 0.8); // the shops of a heart
 	// their main streets are awake too: a pale ribbon, and the traffic on it is what is seen of it
 	float theirs = on_map * (1.0 - state.x) * big * (1.0 - deck) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * traffic_life;
 	col += vec3(0.24, 0.17, 0.12) * theirs * step(y, 0.7);
@@ -68,7 +69,7 @@ void fragment() {
 	col += (CV_CORE * cv_core(at.xz) * 0.3 + cv_night_neon(at.xz) * 0.42 * cv_beside(at.xz)) * night;
 	col = col * (1.0 + 0.5 * evening * power) + cv_glow(at.xz, evening) * 0.16;
 	col *= 1.0 + 0.8 * state.w;
-	col = cv_scar(col, at.xz, quarter.w * on_map, 1.0);
+	col = cv_scar(col, at.xz, quarter.w, 1.0);
 	col *= 1.0 - 0.8 * cv_ink(at.xz, state.x);
 	col += cv_hot(at.xz) * step(y, 0.8);
 	col = cv_home(at.xz, col, 1.2, 0.0);

@@ -56,7 +56,7 @@ def main() -> int:
         return 1
     if not clean:
         print("Godot reported errors in the files; measuring anyway.", flush=True)
-    print("2 of 2: it plays by itself for about five minutes. Please leave the computer alone.", flush=True)
+    print("2 of 2: it plays by itself for about six minutes. Please leave the computer alone.", flush=True)
     run = [sys.executable, str(ROOT / "tools" / "run_windowed.py"), "--allow-main-checkout", "--godot", args.godot, "--timeout", str(RUN_SECONDS),
            "--log", str(LOG), "--", "--resolution", "1920x1080", SCENE]
     subprocess.run(run + (["--"] + more if more else []), cwd=str(ROOT), check=False)
