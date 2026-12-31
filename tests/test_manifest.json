@@ -881,6 +881,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_levels.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_save.gd": {
 			"seconds": 300.0,
 			"tier": "full"
