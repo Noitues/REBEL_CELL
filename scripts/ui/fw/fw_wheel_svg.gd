@@ -79,7 +79,8 @@ static func layers(m: Dictionary) -> Dictionary:
 
 
 ## The role fragments before wrapping: {backdrop, wheel_base, hub, needles, wedges: [ {wedge_paper, wedge_ink, wedge_inkPen,
-## wedge_st} x 12 ]}. Each wedge fragment carries the generator's own per-wedge group (wedgeWV2's role wrapper).
+## wedge_st} x 12 ]}. Each wedge fragment carries the generator's own per-wedge group (wedgeWV2's role wrapper) and its "places": every
+## thing drawn on it as {role: "ink" / "st", at, r (px), turns: it lies along the rim} (FwWheelParts).
 static func fragments(m: Dictionary) -> Dictionary:
 	var geo: Dictionary = m.get("geometry", {})
 	var cx: float = float(geo.get("cx", 960))
@@ -208,6 +209,11 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		ink_s += tx(hp_p.x, hp_p.y + 10, str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": 28, "c": "#eef6fb"})
 	# stickers: status chips at RA.st, buff tags on the rim
 	var st := ""
+	var places: Array[Dictionary] = [{"role": "ink", "at": ip, "r": isz * 0.5, "turns": false}, {"role": "ink", "at": hp_p, "r": 26.0, "turns": false}]
+	if ours or val != "":
+		places.append({"role": "ink", "at": vp, "r": 30.0, "turns": false})
+	if not ours:
+		places.append({"role": "ink", "at": _p(cx, cy, float(ra["icon"]) + 38, a + 9.6), "r": 16.0, "turns": false})
 	var cs: Array = chips(w)
 	for mi in cs.size():
 		var c: Array = cs[mi]
@@ -217,6 +223,7 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		if float(lay["rot"]) != 0.0:
 			chip = "<g transform=\"rotate(%s,%s,%s)\">%s</g>" % [fx(float(lay["rot"]), 1), f1(sp.x), f1(sp.y), chip]
 		st += chip
+		places.append({"role": "st", "at": sp, "r": 30.0 * float(lay["sc"]), "turns": float(lay["rot"]) != 0.0})
 	var bs: Array = []
 	for b in w.get("buffs", []) as Array:
 		if not FwPlay.MODE_SD.has(String(b)):   # FWB15b (designer G7, icon only): a mode card shows as the wedge's type icon, never as a tag with its id
@@ -227,8 +234,9 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var bp: Vector2 = _p(cx, cy, r1 + 19, a + (mi - (bs.size() - 1) / 2.0) * 9.6)
 		var b: String = String(bs[mi])
 		var sig: bool = b.ends_with("*")
+		places.append({"role": "st", "at": bp, "r": 22.0, "turns": false})
 		st += buff_tag(bp.x, bp.y, b.left(-1) if sig else b, not ours, "A2%db%d" % [i, mi], sig)
-	var out: Dictionary = {}
+	var out: Dictionary = {"places": places}
 	for pair: Array in [["wedge_paper", paper], ["wedge_ink", ink_s], ["wedge_inkPen", pen], ["wedge_st", st]]:
 		if String(pair[1]) != "":
 			out[pair[0]] = ("<g filter=\"url(#wvWax)\"><g>%s</g></g>" if pair[0] == "wedge_inkPen" else "<g>%s</g>") % pair[1]

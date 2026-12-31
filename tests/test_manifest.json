@@ -549,6 +549,10 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fw_wheel_parts.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb6_wheel_svg.gd": {
 			"seconds": 4.0,
 			"tier": "fast"

@@ -40,6 +40,7 @@ var _r1: float = 372.0
 ## needles stay put), and the share every drip is drawn to (the fresh drips grow after the spin). 0 / 1 at rest.
 var spin_deg: float = 0.0
 var drip_k: float = 1.0
+var _parts: FwWheelParts = null   ## what stands on the wedges, piece by piece; made when a turn begins
 ## No ground of its own: the wheel hangs in a room that is seen round it.
 var clear := false:
 	set(v):
@@ -66,6 +67,7 @@ func build_model(model: Dictionary, p_name: String = "live") -> bool:
 
 
 func _build_from_state() -> bool:
+	_parts = null
 	_generate_layers()
 	_setup_spray()
 	var g: Dictionary = state.get("geometry", {})
@@ -337,6 +339,9 @@ func _draw() -> void:
 			FwDripPass.draw_drip(self, d, drip_k)
 		draw_set_transform_matrix(spin_xf)
 	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
+	if spin_deg != 0.0 and layer_source == "gen":
+		_draw_turning()
+		return
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
 		if role == "needles":
 			draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -347,6 +352,30 @@ func _draw() -> void:
 			continue
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
+
+
+## What is drawn on the wedges while the wheel turns: every icon, number and tag goes with its wedge and stays upright. Hub and needles stand.
+func _draw_turning() -> void:
+	if _parts == null:
+		_parts = FwWheelParts.new(state if state.has("reach") else FwWheelModel.from_kit_state(state))
+	var xf := _spin_xf()
+	var sprayed := _spray_crisp_rel != "" and _spray != null and _spray.is_ready()
+	for role: String in ["wedge_ink", "hub", "wedge_st", "needles"]:
+		var of := "ink" if role == "wedge_ink" else "st"
+		var file := "wedge_ink_crisp" if role == "wedge_ink" and sprayed else role
+		if role == "hub" or role == "needles":
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			_draw_layer(role)
+			FwSvgText.draw_role(self, still_name, role)
+			continue
+		var tex: Texture2D = FwKit.layer(still_name, file)
+		if tex != null:
+			_parts.draw(self, tex, of, xf)
+		for it: Dictionary in FwSvgText.items(still_name, file):
+			FwSvgText.draw_item(self, it, _parts.way(of, FwWheelParts.middle_of(it), xf))
+		if role == "wedge_ink" and sprayed:
+			_parts.draw(self, _spray.texture(), of, xf)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## FWB8: the playback's wheel turn (spin_deg about the wheel centre); identity at rest.
