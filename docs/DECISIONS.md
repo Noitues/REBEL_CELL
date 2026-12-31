@@ -21174,14 +21174,6 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
 
-## 2026-12-31 - The raid board as played by hand (storyboard group "cityraid", orchestrator's rulings on `storyboards/raid/PLAYED_BY_HAND.md`)
-- The board never reads a frame the player has not caused: the camera goes down on the press that springs a trap, not before it.
-- The hand and the crew come with the order; a click during the opening shows all and takes the piece it is on.
-- A piece stays in hand while there is stock; a right click or its card puts it back. A card with none left says 0.
-- STEP is there again as soon as an event has told its name. The event that decides a raid is always seen from close, then the camera goes to the door.
-- Keyboard focus rings (stickers) show only after a key press, everywhere in the game.
-- From the second raid on the report is three times as fast (`report_again`). What may stay: two large signs that say KEEP and what it is, or KEEP NOTHING; order, hand and crew are away.
-
 ## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
 
 - CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
@@ -21221,11 +21213,6 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - The first press on a room picks it, the second goes in. Esc opens the menu wherever nothing on show has a use for the key; in a fight it first lets go of a card in the hand.
 - The rules count a room as walked when it is entered. On the street it is ours only when it is won.
 
-## 2026-12-31 - The World draws only what can be in the picture (group "world", orchestrator's order)
-- All that is city lies on the render layer `World.CITY`; while the camera stands inside a closed hall (`WorldRoom.holds`) that layer is left out. A thing of the street that must be seen from inside a hall must not go through `World.outdoors`.
-- `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
-- Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
-
 ## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
 - The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
 - `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
@@ -21264,6 +21251,28 @@ Ruled by the orchestrator, 2026-12-31:
 - As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
 - After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
 - The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
+### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
+- A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
+- Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
+- `GenomeCore.open_rooms`: what the model has where a room stands is not drawn when seen through that room's window. Nothing is open by default.
+- The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
+- The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
+- The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
+- Schema: `StreetRouteConfigData.world` has the key `helix`.
+## 2026-12-31 - The raid board as played by hand (storyboard group "cityraid", orchestrator's rulings on `storyboards/raid/PLAYED_BY_HAND.md`)
+- The board never reads a frame the player has not caused: the camera goes down on the press that springs a trap, not before it.
+- The hand and the crew come with the order; a click during the opening shows all and takes the piece it is on.
+- A piece stays in hand while there is stock; a right click or its card puts it back. A card with none left says 0.
+- STEP is there again as soon as an event has told its name. The event that decides a raid is always seen from close, then the camera goes to the door.
+- Keyboard focus rings (stickers) show only after a key press, everywhere in the game.
+- From the second raid on the report is three times as fast (`report_again`). What may stay: two large signs that say KEEP and what it is, or KEEP NOTHING; order, hand and crew are away.
+
+## 2026-12-31 - The World draws only what can be in the picture (group "world", orchestrator's order)
+- All that is city lies on the render layer `World.CITY`; while the camera stands inside a closed hall (`WorldRoom.holds`) that layer is left out. A thing of the street that must be seen from inside a hall must not go through `World.outdoors`.
+- `CityNear.of_spot` keeps its houses in `tiles` (320 m), a raid's stay one mesh in `houses`; `whole()` gives either as one mesh, `stand()` as nodes.
+- Counts per stand and what is left to worry about: `docs/handoff/raid_reintegration/WORLD_COST.md`; counted by `tools/transition_lab/world_cost.tscn`.
+
 ## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
 - Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
 - `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
@@ -21313,3 +21322,13 @@ Ruled by the orchestrator, 2026-12-31:
 - The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
 - The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.
+
+## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
+
+- Choosing a room no longer blacks the street out (`hover.cut_level` 0.68, `cut_desat` 0.25, by rooms): what is not chosen steps back, the chosen room stays bright.
+- The way into a fight takes 1.9 s (it was 0.95): the camera goes through the window in 0.9 s and stands in the lit room; the door is open on the store and the ring hangs on its two halves. After half a second the halves run together, that is the lock, and only then the page fades in and the light falls. An elite's heartbeat comes after that; a rack's way is as long. A press skips it, as before.
+- The room of a fight stands in the corporation's colour (`rooms.lock.room`, Solace's green) and keeps 0.62 of its light behind the wheel (it was 0.42). The wheel stays the brightest.
+- Until the street of a run stands, the picture before it stays (`PictureHold`), then fades in 0.25 s. The city's slice brings its own way there; then this is only for a start without the city.
+- Each room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST ...; `RoomWords`). The port's names Router, Terminal, Mainframe stay on the pages. DECISION and OVERVIEW are two small kit stickers.
+- The fight says one plain line on hover for a wedge's two numbers, x2, the count in the hub, the header and the four arrows (`FwFightWords`). The screen itself is unchanged. This departs from "no hover tooltips" (PRT1, 2026-11-24): **open for the designer**, it is one function to take out (`FwFightView.words_at`).
+- In the shop the implant's yellow note hangs on the free column of the pegboard, or lies on the counter when more than four stickers are for sale. It lay over the clerk's list.

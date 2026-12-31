@@ -118,14 +118,14 @@ func _build_toggle() -> void:
 	box.offset_right = -24.0
 	box.offset_bottom = -12.0
 	add_child(box)
-	_toggle_dec = Button.new()
+	_toggle_dec = _toggle_word("DECISION")
 	_toggle_dec.name = "ToggleDecision"
 	_toggle_dec.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # the text is translated once, here
 	_toggle_dec.text = tr("DECISION")
 	_toggle_dec.toggle_mode = true
 	_toggle_dec.pressed.connect(set_base_view.bind(StreetRouteRules.View.DECISION))
 	box.add_child(_toggle_dec)
-	_toggle_ov = Button.new()
+	_toggle_ov = _toggle_word("OVERVIEW")
 	_toggle_ov.name = "ToggleOverview"
 	_toggle_ov.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_toggle_ov.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -135,6 +135,10 @@ func _build_toggle() -> void:
 	_toggle_ov.pressed.connect(set_base_view.bind(StreetRouteRules.View.OVERVIEW))
 	box.add_child(_toggle_ov)
 	_sync_toggle()
+
+
+func _toggle_word(_word: String) -> Button:
+	return Button.new()
 
 
 func _sync_toggle() -> void:
