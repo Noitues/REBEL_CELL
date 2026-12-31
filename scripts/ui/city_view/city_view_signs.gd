@@ -107,7 +107,7 @@ func _draw() -> void:
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
-			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
+			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
 		_home(px(CityViewModel.HOME))
 	for id in far():  # its lamp is out, and it says why
@@ -136,8 +136,8 @@ func _draw() -> void:
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			if _here(id) >= 1.0:
 				_label(id, c)
-	if hit != CityViewModel.NOWHERE:  # what they would come for
-		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
+	if hit != CityViewModel.NOWHERE:  # what they would come for: under the ring, their arrow comes from the side
+		words(self, tr(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
 		if not model.free.has(id) or _here(id) <= 0.0:

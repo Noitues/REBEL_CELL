@@ -7,7 +7,7 @@ const Phase := RaidBState.Phase
 
 ## They are too late: nobody can be there in time any more, even if nothing more is done. All burns, and the raid is over at once.
 static func settle(s: RaidBState) -> bool:
-	if s.phase != Phase.RUN or not RaidBAhead.prospect(s).safe:
+	if s.phase != Phase.RUN or s.again or not RaidBAhead.prospect(s).safe:
 		return false
 	s.safe = true
 	s.steps += RaidBAhead.burn_time(s)

@@ -8,7 +8,8 @@ extends RefCounted
 
 const FOLDERS: Array[String] = ["res://shaders/world", "res://shaders/city_view", "res://shaders/raid_board", "res://shaders/run_end"]
 ## Shaders of the World that lie among the old city's, which stays as it is.
-const FILES: Array[String] = ["res://shaders/city/route_room.gdshader", "res://shaders/city/lock_face.gdshader"]
+const FILES: Array[String] = ["res://shaders/city/route_room.gdshader", "res://shaders/city/lock_face.gdshader", "res://shaders/city/house_mark.gdshader",
+	"res://shaders/city/house_ours.gdshader", "res://shaders/city/house_tube.gdshader", "res://shaders/city/house_tube_air.gdshader"]
 const HELP := "res://shaders/lib/gl_light.gdshaderinc"
 const DEEP := 6  # includes in includes
 

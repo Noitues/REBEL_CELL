@@ -1,116 +1,424 @@
+class_name BTitleView
 extends Control
-## Campaign B title (S8a; TITLE1: the locked round 33 option A): the neon REBEL_CELL sign with its NEVER SLEEP tag, three
-## numbered verb stickers on the pencil rail (BREACH = continue the save; OVERTHROW = a new campaign, with its seed;
-## the tutorial verb is dropped, designer 2026-11-19), each a sticker alone (the save line under BREACH); the MORE list with key hints, the PROFILE of
-## the saved campaign, the ON AIR ticker, all over the blurred lit 3D city. Calls the game root's menu functions; never
-## touches a session itself. Solace only; mouse and keyboard.
+## The title (round 33, option A) in our own city: the neon sign with its NEVER SLEEP tag, BREACH (go on with the campaign saved last) and OVERTHROW (a new
+## one), the MORE list, the PROFILE of that campaign, the ON AIR ticker, over the World under the Core (`TitleCity`). It leaves by a flight only: to the
+## city view, down into the street of the run that is open, over to the Core for a new campaign. It touches no session itself; `BGame` does.
 
-## CO2-b6: the save line chip's padding (px).
-const LINE_PAD := 5.0
 const LOOK := preload("res://content/config/b_title_look.tres")
-const DEFAULT_SEED := 1
 const VERB_BREACH := &"breach"
 const VERB_OVERTHROW := &"overthrow"
+## The pages; FLIGHT: none, the camera is on its way.
+const MAIN := &"main"
+const SLOTS := &"slots"
+const NEW := &"new"
+const FLIGHT := &"flight"
 ## Layout, px at 1280 x 720 (the kit's title scene numbers).
 const PAGE_MARGIN := Vector2(40, 22)
 const GAP_SIGN := 4
 const MORE_W := 300.0
 const PROFILE_W := 290.0
-const MORE_STEP := UiTheme.BODY
-const MORE_ROW_SEP := -4
-const HINT_GAP := 12.0
-const KEY_HINT_OFFSET := -8
 const FOOT_GAP := 6.0
-const PROFILE_H_GAP := 28
-const PROFILE_V_GAP := 4
+const PROFILE_H_GAP := 14
+const MORE_LIES := 4411
+const PROFILE_LIES := 4417
+## What each sticker does, in plain words.
+const SAYS := {&"breach": "CONTINUE", &"overthrow": "NEW CAMPAIGN"}
+const SAYS_PX := 24
+const SAYS_GAP := -4
 const PLAN_SEPARATION := 8
+const PAGE_BOX_GAP := 6
 const VERB_PX := 36.0
 const VERB_TILTS: Array[float] = [-2.0, -1.0]
+const TITLE_STICKER_PX := 30.0
+const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
-## How dark the page lies over the city when the 3D city cannot be drawn (headless, no renderer).
-const CITY_DIM := 0.58
+## From the concept's place for the motto: under the sign, clear of what the first sticker says.
+const MOTTO_BY := Vector2(70, 4)
+## The menu goes so fast (seconds) when the camera leaves the title.
+const LEAVE_SECONDS := 0.15
+## A city that has been on the page for so long is built in advance.
+const SEED_RESTS := 0.6
 
 var game: BGame = null
-var seed_edit: LineEdit = null
-## The saved campaign's summary (BTitleSummary; {} = none this build reads).
+## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
 var summary: Dictionary = {}
-var backdrop: BlurredCityBackdrop = null
+## The slot of it; 0: a file of its own (tests, jump starts).
+var slot := 0
+var city: TitleCity = null
 var ticker: OnAirTicker = null
 var verbs: Dictionary = {}
-## MORE row id -> its button; a row with no screen behind it is disabled.
+## MORE row id -> its button.
 var more_rows: Dictionary = {}
 var page: Control = null
+var page_name: StringName = MAIN
+## The choices of a new campaign, while they are open.
+var choices: CampaignPage = null
+var _margin := MarginContainer.new()
+var _scrim: UiScrimPools = null
 var _overlay: Control = null
 var _confirm: ConfirmDialog = null
-## PERF2: the seed OVERTHROW offers (from the clock when the title opens; its city is prefetched).
-var next_seed: int = DEFAULT_SEED
+var _bridge: RunBridge = null
+## The slot of the campaign that is chosen or taken up now (-1: none).
+var _for := -1
 
 
 ## Builds the title for game root `g`.
 func setup(g: BGame) -> void:
 	game = g
 	UiTheme.apply(self)
-	summary = BTitleSummary.of_file(game.save_path)
-	next_seed = _fresh_seed()
-	game.prefetch_city(next_seed)  # PERF2: the campaign's city builds on worker threads while the title shows
-	if not summary.is_empty():
-		game.prefetch_city(int(summary["seed"]))
-	_build_backdrop()
+	_bridge = RunBridge.under_way()
+	slot = game.running_slot()
+	summary = game.slots.summary(slot) if slot > 0 else BTitleSummary.of_file(game.save_path) if game.own_file() else {}
+	if summary.get("result", "") != "":
+		summary = {}
+	_open_city()
+	_scrim = UiScrimPools.attach_after(get_child(0) as Control)
 	ticker = OnAirTicker.new(_ticker_words())
 	ticker.anchor_left = 0.0
 	ticker.anchor_right = 1.0
 	ticker.anchor_top = 1.0
 	ticker.anchor_bottom = 1.0
 	ticker.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var margin := MarginContainer.new()
-	margin.name = "Margin"
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", int(PAGE_MARGIN.x))
-	margin.add_theme_constant_override("margin_right", int(PAGE_MARGIN.x))
-	margin.add_theme_constant_override("margin_top", int(PAGE_MARGIN.y))
-	margin.add_theme_constant_override("margin_bottom", int(ticker.get_combined_minimum_size().y))
-	add_child(margin)
+	_margin.name = "Margin"
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_margin.add_theme_constant_override("margin_left", int(PAGE_MARGIN.x))
+	_margin.add_theme_constant_override("margin_right", int(PAGE_MARGIN.x))
+	_margin.add_theme_constant_override("margin_top", int(PAGE_MARGIN.y))
+	_margin.add_theme_constant_override("margin_bottom", int(ticker.get_combined_minimum_size().y))
+	add_child(_margin)
 	add_child(ticker)
-	page = _build_page()
-	margin.add_child(page)
+	add_to_group(Fx.LIGHTS)
+	show_main()
+	if not summary.is_empty():
+		game.loader.made.connect(_ready_street)
+		_ready_street(game.loader.ask_saved(_path(slot)))  # BREACH does not wait for it
+	if city != null and (Motion.animating() or _bridge != null and _bridge.again >= 0):
+		_after_city()
+
+
+## The street of the run that BREACH goes down into is built while the player looks at the title: otherwise the camera has to wait over the roofs for it.
+func _ready_street(key: String) -> void:
+	var bridge := RunBridge.under_way()
+	if bridge != null and bridge.is_inside_tree() and page_name != FLIGHT:  # the street it comes from goes first
+		bridge.tree_exited.connect(_ready_street.bind(key), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	var gs := game.loader.look_at(key)
+	if city == null or gs == null or page_name == FLIGHT or not gs.c.screen in BCampaignSession.STREET_SCREENS or not is_inside_tree():
+		return
+	var run := RunOnStreet.of(gs)
+	if RunBridge.takes(run):
+		RunWorld.route(run, get_viewport_rect().size)
+
+
+func _open_city() -> void:
+	var under := Control.new()  # what the panels' shadows fall on
+	under.name = "Under"
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(under)
+	if not TitleCity.takes():
+		return
+	city = TitleCity.new()
+	city.ending = _bridge.ending if _bridge != null else ending_of(game)
+	city.home_light = _bridge.last_light if _bridge != null else 0.0
+	city.open(self, _bridge.model if _bridge != null else null, _bridge != null)
+	if _bridge != null:
+		_bridge.give(city)
+
+
+## How the campaign played last ended: the city has the light it left, until another one is saved.
+static func ending_of(g: BGame) -> TitleCity.Ending:
+	var last := g.slots.latest()
+	match String(g.slots.summary(last).get("result", "")) if last > 0 and not g.own_file() else "":
+		"":
+			return TitleCity.Ending.NONE
+		"won":
+			return TitleCity.Ending.WON
+	return TitleCity.Ending.LOST
+
+
+## The city stands before the title is shown on it, and on the way home the title waits for the camera.
+func _after_city() -> void:
+	_scrim.hide()
+	for c: CanvasItem in [_margin, ticker]:
+		c.modulate.a = 0.0
+	var home := _bridge != null
+	if home:
+		var again := _bridge.again
+		await _bridge.landed
+		if again >= 0:  # NEW CAMPAIGN was pressed on the file: no menu between them
+			page.hide()
+			for c: CanvasItem in [_margin, ticker]:
+				c.modulate.a = 1.0
+			choose_campaign(again)
+			return
+	else:
+		for i in 2:
+			await RenderingServer.frame_post_draw
+	_scrim.show()
+	for c: CanvasItem in [_margin, ticker]:
+		c.modulate.a = 1.0
+	if home:
+		SlappedOn.play([verbs[VERB_BREACH], verbs[VERB_OVERTHROW]] as Array[VerbSticker])
+
+
+func _exit_tree() -> void:
+	if city != null and RunBridge.under_way() == null and is_instance_valid(city.world):
+		city.world.glow_front(true)  # a flight does it when it has landed
+
+
+# --- The pages -----------------------------------------------------------------------------------
+
+func _set_page(p: Control, called: StringName) -> void:
+	if page != null:
+		page.queue_free()
+	page = p
+	page_name = called
+	_margin.add_child(p)
+	ticker.visible = called == MAIN
+	_scrim.show()
+	if called == SLOTS:
+		UiScrimPools.mark_panel(p, true, false)
+	UiSpillShadows.mark_verb_stickers_in(p)
+
+
+## The menu. From the Core the camera flies home under it.
+func show_main() -> void:
+	_for = -1
+	choices = null
+	if city != null and not city.world.shown().same_as(city.title) and RunBridge.under_way() == null:
+		CameraRun.start(self, city.to_title(), city.show_from)
+	verbs.clear()
+	more_rows.clear()
+	_set_page(_build_page(), MAIN)
 	PressDip.attach(page)
 
 
-## OVERTHROW: opens the kit's confirm with the seed in its field (shown, editable: the same seed replays the same
-## campaign); START begins the campaign (a bad number falls back to the default seed), CANCEL closes it.
-func press_new() -> void:
-	if _overlay != null or confirm_visible():
+func show_slots() -> void:
+	if _busy():
 		return
-	seed_edit = LineEdit.new()
-	seed_edit.name = "Seed"
-	seed_edit.text = str(next_seed)
-	seed_edit.select_all_on_focus = true
-	var d := ConfirmDialog.new(tr("SEED"), "START", "CANCEL", "NEW CAMPAIGN")
-	d.add_field(seed_edit)
+	var old := game.slots.take_over()
+	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS)
+	all.load_pressed.connect(load_slot)
+	all.delete_pressed.connect(confirm_delete)
+	all.new_pressed.connect(choose_campaign)
+	all.back_pressed.connect(show_main)
+	_set_page(_titled("CAMPAIGN SLOTS", all), SLOTS)
+
+
+## A page under its yellow sticker.
+func _titled(word: String, content: Control) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override(&"separation", PAGE_BOX_GAP)
+	var s := VerbSticker.new(word, VerbSticker.Fill.YELLOW, TITLE_STICKER_PX, TITLE_STICKER_TILT, VerbSticker.title_art(word))
+	s.pre_translated = true
+	s.name = "TitleSticker"
+	s.focus_mode = Control.FOCUS_NONE
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(s)
+	box.add_child(content)
+	return box
+
+
+## Asks, then the campaign in `which` is gone for good.
+func confirm_delete(which: int) -> void:
+	if _busy():
+		return
+	var d := NoteConfirm.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "It cannot be brought back.", true)
+	_ask(d, func() -> void:
+		game.slots.delete(which)
+		if which == slot or slot == 0:
+			slot = game.running_slot()
+			summary = game.slots.summary(slot) if slot > 0 else {}
+		show_slots())
+
+
+func _ask(d: ConfirmDialog, yes: Callable) -> void:
 	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
 	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
-	d.confirmed.connect(_start_new)
+	d.confirmed.connect(func() -> void:
+		_confirm = null
+		yes.call())
 	d.cancelled.connect(func() -> void: _confirm = null)
 	_confirm = d
 	add_child(d)
 
 
-## START in the open new-campaign dialog (the same answer as its sticker).
-func confirm_new() -> void:
-	if confirm_visible():
-		_confirm.accept()
+## True while something else has the player: a question, the options, a flight.
+func _busy() -> bool:
+	return _overlay != null or confirm_visible() or page_name == FLIGHT
 
 
-func _start_new() -> void:
-	var t: String = seed_edit.text.strip_edges()
-	_confirm = null
-	game.new_campaign(int(t) if t.is_valid_int() else DEFAULT_SEED)
+# --- Practice ------------------------------------------------------------------------------------
+
+## Home into our own room for one fight that counts for nothing (`BPracticePage`), and back to the menu.
+func press_practice() -> void:
+	if _busy() or city == null:
+		return
+	var from := (more_rows[&"practice"] as Control).get_global_rect().get_center()
+	_leave()
+	var practice := BPracticePage.new()
+	add_child(practice)
+	practice.over.connect(func() -> void:
+		practice.queue_free()
+		show_main()
+		SlappedOn.play([verbs[VERB_BREACH], verbs[VERB_OVERTHROW]] as Array[VerbSticker]))
+	practice.start(city, from)
 
 
-## BREACH: continues the save (false when there is none to read).
+# --- A new campaign ------------------------------------------------------------------------------
+
+## OVERTHROW: a new campaign in the first free slot; the slots when there is none.
+func press_new() -> void:
+	if _busy():
+		return
+	var free := 0 if game.own_file() else game.slots.first_free()
+	if free == 0 and not game.own_file():
+		show_slots()
+	else:
+		choose_campaign(free)
+
+
+## A new campaign in slot `which`: the menu goes, the camera flies to the one it is about, and the page of choices opens before it has landed.
+func choose_campaign(which: int) -> void:
+	if _busy():
+		return
+	_for = which
+	if city == null:
+		_open_choices()
+		return
+	if page_name == MAIN and page.visible:
+		StickerUsed.play(self, verbs[VERB_OVERTHROW])
+	_leave()
+	var path := city.to_core()
+	var run := CameraRun.start(self, path, city.show_from)
+	run.ended.connect(func(_skipped: bool) -> void: _open_choices())
+	if Motion.animating():
+		get_tree().create_timer(maxf(0.0, path.seconds() - city.look.page_before)).timeout.connect(_open_choices)
+
+
+func _open_choices() -> void:
+	if _for < 0 or page_name == NEW:
+		return
+	choices = CampaignPage.new(game.fresh_seed())
+	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
+	choices.back_pressed.connect(show_main)
+	var rests := Timer.new()  # a city that is only leafed past is not built
+	rests.one_shot = true
+	rests.wait_time = SEED_RESTS
+	rests.timeout.connect(_ask_chosen)
+	choices.add_child(rests)
+	choices.city_seed.changed.connect(func(_i: int) -> void: rests.start())
+	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_set_page(_titled("NEW CAMPAIGN", choices), NEW)
+	_ask_chosen()
+
+
+func _ask_chosen() -> void:
+	game.loader.ask_new(int(choices.plan()["seed"]))
+
+
+## START: the campaign of `p_seed` begins in the slot that was chosen.
+func start_campaign(p_seed: int) -> void:
+	if page_name != NEW:
+		return
+	if city != null and city.ending == TitleCity.Ending.NONE:  # otherwise it goes with the camera
+		city.world.drop_fronts(HqFacts.everywhere())  # the last light that ran through the city was the ended campaign's
+	_begin(choices.start, _for, game.loader.ask_new(p_seed), true)
+
+
+# --- Into a campaign -----------------------------------------------------------------------------
+
+## BREACH: goes on with the campaign saved last (false when there is none to read).
 func press_continue() -> bool:
-	return not summary.is_empty() and game.load_game()
+	if summary.is_empty() or _busy():
+		return false
+	return load_slot(slot)
+
+
+## Goes on with the campaign in slot `which` (0: the game's own file).
+func load_slot(which: int) -> bool:
+	var key := game.loader.ask_saved(_path(which))
+	if key == "" or _busy():
+		return false
+	_begin(verbs[VERB_BREACH] if page_name == MAIN else null, which, key, false)
+	return true
+
+
+func _path(which: int) -> String:
+	return game.slots.path_of(which) if which > 0 else game.save_path
+
+
+## The page goes, `verb` is used up, and as soon as the campaign `key` is there the camera sets off.
+func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
+	var from := verb.get_global_rect().get_center() if verb != null else size * 0.5
+	if verb != null and city != null:
+		StickerUsed.play(self, verb)
+	_leave()
+	while not game.loader.has(key):
+		await game.loader.made
+	var why := game.take_campaign(game.loader.take(key), _path(which), fresh)
+	if why != "":
+		show_main()
+		game.show_refusal(why)
+		return
+	_set_off(from, fresh)
+
+
+## Whoever plays here has no other campaign than the one that begins.
+func _first_ever() -> bool:
+	return range(1, BSaveSlots.COUNT + 1).all(func(i: int) -> bool: return i == _for or game.slots.is_free(i))
+
+
+func _set_off(from: Vector2, fresh: bool) -> void:
+	FirstNight.forget()
+	if city == null:
+		game.refresh()
+		return
+	if fresh and FirstNight.is_on():
+		FirstNight.expect(_first_ever())
+		if city.ending == TitleCity.Ending.NONE and RunBridge.first_night(self, city, BCityPage.facts_of(game.gs).model, _first_ever(), game.refresh):
+			return
+	city.begins = true
+	BCityPage.remember(game.gs)
+	var run := RunOnStreet.of(game.gs) if game.gs.c.screen in BCampaignSession.STREET_SCREENS else null
+	if run != null and RunBridge.down(self, city, from, run, game.refresh, game.stage.is_ready):
+		return
+	city.world.drop_street()  # one that was made ready for another campaign
+	if game.gs.c.screen == BCampaignState.SCREEN_END:
+		if RunBridge.across(self, _open_end):
+			return
+	elif RunBridge.to_city(self, city, BCityPage.facts_of(game.gs).model, game.refresh):
+		return
+	game.refresh()
+
+
+## The end of this campaign is put up in the light it has left.
+func _open_end() -> void:
+	var bridge := RunBridge.under_way()
+	bridge.ending = city.ending
+	bridge.last_light = city.home_light
+	game.refresh()
+
+
+## The page is out of the way at once, and nothing on it can be pressed any more.
+func _leave() -> void:
+	_scrim.hide()  # its shadows go with it
+	page_name = FLIGHT
+	ticker.visible = false
+	LeavingPage.start(page, LEAVE_SECONDS)
+
+
+## The game ends (`Fx.lights_out`): it is the city that goes dark. False: no city here.
+func put_out(done: Callable) -> bool:
+	if city == null:
+		return false
+	_leave()
+	LightsOut.start(self, city.look.quit_seconds, city.go_dark, done)
+	return true
 
 
 ## The MORE row ids a player can use now (the others show disabled).
@@ -120,18 +428,6 @@ func live_more_rows() -> PackedStringArray:
 		if not (more_rows[id] as Button).disabled:
 			out.append(String(id))
 	return out
-
-
-func _build_backdrop() -> void:
-	backdrop = BlurredCityBackdrop.new(LOOK.city_look, LOOK.city_corp)
-	add_child(backdrop)
-	if not BlurredCityBackdrop.takes(LOOK.city_look, Settings.city_quality, CityView3D.can_render()):
-		var dim := ColorRect.new()
-		dim.name = "CityDim"
-		dim.color = Color(Palette.NET_BG_OUTER, CITY_DIM)
-		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		add_child(dim)
 
 
 ## The ON AIR words: the radio's tag, then the first lines of its voice set (flavor from content, Solace's pirate radio).
@@ -158,7 +454,7 @@ func _build_page() -> Control:
 	# The motto in grease pencil across the sign's lower right corner (round 33); it takes no room of its own.
 	var motto := PencilWords.new(tr("NEVER SLEEP"), MOTTO_TILT, true, PencilWords.MOTTO_ART)
 	motto.name = "Motto"
-	motto.position = PencilWords.motto_at()
+	motto.position = PencilWords.motto_at() + MOTTO_BY
 	motto.size = motto.get_combined_minimum_size()
 	pg.add_child(motto)
 	var plan := HBoxContainer.new()
@@ -193,10 +489,10 @@ func _build_verbs(rows: Control) -> void:
 	var cont_line: String = _continue_line() if has_save else ""
 	var breach := _verb(rows, VERB_BREACH, VerbSticker.Fill.PINK, -1, cont_line,
 		(func() -> void: press_continue()) if has_save else Callable(),
-		tr("Pick up the saved campaign.") if has_save else tr("No campaign is saved yet: OVERTHROW starts one."))
+		"Pick up the campaign saved last." if has_save else "No campaign is running: OVERTHROW starts one.")
 	breach.name = "Breach"
 	var over := _verb(rows, VERB_OVERTHROW, VerbSticker.Fill.BLUE, LOOK.verb_word(VERB_OVERTHROW).length() - 2,
-		"", press_new, tr("Start a new campaign: the seed is asked first."))
+		"", press_new, "Start a new campaign.")
 	over.name = "Overthrow"
 	# Every sticker slot takes the widest sticker's size, so the rows line up; rows keep the concept's pitch.
 	var w := 0.0
@@ -208,16 +504,13 @@ func _build_verbs(rows: Control) -> void:
 		var slot := v.get_parent() as Control
 		slot.custom_minimum_size = Vector2(w, h)
 		v.position = Vector2(0, (h - v.size.y) * 0.5)
-		var sl := slot.get_node_or_null("SaveLine") as Label
-		if sl != null:
-			# beside the sticker, centered on its row: the rows keep the plate's pitch, so a line under it would sit on OVERTHROW
-			sl.position = Vector2(w + UiTheme.SP_M, (h - sl.get_combined_minimum_size().y) * 0.5)
+		var says := slot.get_node("Says") as Control  # beside it: the rows keep the plate's pitch, so words under it would lie on the next sticker
+		says.position = Vector2(w + UiTheme.SP_M, (h - says.get_combined_minimum_size().y) * 0.5)
 
 
-## The save line under BREACH: "slot 1 // Solace // 3 fights // Heat 40" (the save's own digest; one save file = slot 1).
+## Where the campaign lies that BREACH goes on with; THE CELL says the rest of it.
 func _continue_line() -> String:
-	var corp := String((load("res://content/config/b_city_config.tres") as BCityConfigData).corp)
-	return " // ".join(PackedStringArray([tr("slot 1"), corp, tr("fights %d") % int(summary["fights"]), tr("Heat %d") % int(summary["heat"])]))
+	return "slot %d" % slot if slot > 0 else ""
 
 
 ## One numbered verb row: the sticker alone (it takes focus). `line` is the small save line under it ("" = none).
@@ -240,103 +533,69 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(s)
-	if line != "":
-		var l := Label.new()
-		l.name = "SaveLine"
-		l.text = line
-		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_override("font", Palette.body())
-		l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		l.add_theme_color_override("font_color", Palette.TEXT_HI)
-		var plate: GlassPanel = BHqLook.glass(BHqLook.cyan(), GlassPanel.FILL, LINE_PAD)  # CO2-b6: a kit chip, not a floating plain line
-		l.add_theme_stylebox_override("normal", plate)
-		slot.add_child(l)
+	slot.add_child(_says(id, line, live))
 	row.add_child(slot)
 	rows.add_child(row)
 	verbs[id] = s
 	return s
 
 
-## MORE: the rest of the menu with its key hints. A row with no screen behind it in Campaign B shows disabled, with no hint.
-func _more_window() -> CrtWindow:
-	var more := CrtWindow.new(tr("MORE"))
+## What the sticker does, in marker beside it, and `line` small under it ("": nothing).
+func _says(id: StringName, line: String, live: bool) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = "Says"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", SAYS_GAP)
+	var ink := Palette.PAPER if live else Palette.TEXT_LO
+	for it: Array in [[SAYS[id], SAYS_PX, "Word"], [line, TitlePaper.SMALL_PX, "SaveLine"]]:
+		if it[0] == "":
+			continue
+		var l := NotebookPieces.pen(it[0], it[1], 0.0, ink)
+		l.name = it[2]
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		Chrome.keyline(l)
+		box.add_child(l)
+	return box
+
+
+## MORE: the rest of the menu on a page of the notebook, each line with its key.
+func _more_window() -> TitlePaper:
+	var more := TitlePaper.new("MORE", MORE_W, MORE_LIES)
 	more.name = "More"
-	more.tag_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "dev")
-	more.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	more.custom_minimum_size.x = MORE_W
-	var box := more.body
-	box.name = "MoreList"
-	box.add_theme_constant_override("separation", MORE_ROW_SEP)
-	_row(box, &"options", tr("Options"), show_options, "O", tr("Video, sound, keys, effects."))
-	_row(box, &"quit", tr("Quit"), confirm_quit, tr("ESC"), tr("Leave REBEL_CELL (asks first)."))
-	MenuMotion.attach(box)
+	more.body.name = "MoreList"
+	if not game.own_file():
+		_row(more.body, &"slots", "Campaign slots", show_slots, "C", "The three campaigns: start, load or delete.")
+	if city != null and PracticeFlight.is_on():
+		_row(more.body, &"practice", "Practice", press_practice, "P", "One guided fight at home. Nothing is saved, earned or lost.")
+	_row(more.body, &"logs", "Open log folder", open_logs, "L", "The session logs, one file for each campaign.")
+	_row(more.body, &"options", "Options", show_options, "O", "Video, sound, keys, effects.")
+	_row(more.body, &"quit", "Quit", confirm_quit, "ESC", "Leave REBEL_CELL (asks first).")
 	return more
 
 
-## One MORE line: CAPS words, the key hint at the right. No `on_pressed` = disabled, and no hint.
-func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint: String, tip: String) -> void:
-	var b := Button.new()
+func _row(box: Control, id: StringName, text: String, on_pressed: Callable, key: String, tip: String) -> void:
+	var b := TitlePaper.line(text, key)
 	b.name = String(id).capitalize()
-	b.text = text.to_upper()
-	b.custom_minimum_size = Vector2(MORE_W * 0.5, 0)
-	b.theme_type_variation = &"MenuItem"
-	b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())  # A-217: focus is the peel curl only, no lime box
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override(&"font", Chrome.caps_font(MORE_STEP))
-	b.add_theme_font_size_override(&"font_size", Chrome.px(MORE_STEP))
-	b.add_theme_color_override(&"font_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_focus_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_disabled_color", Palette.TEXT_LO)
-	b.add_theme_icon_override(&"icon", ImageTexture.new())
-	b.set_meta(UiFocus.META_NO_SCALE, true)
-	if on_pressed.is_valid():
-		b.pressed.connect(on_pressed)
-		UiTip.note(b, UiTip.fold(tip))
-		var h: Control = InputPrompt.make_plate("[%s]" % hint)  # CO2-b7: the HUD's bordered key chip
-		h.name = "KeyHint"
-		h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE)
-		h.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		h.offset_right = KEY_HINT_OFFSET
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(h)
-		# The line keeps room for its key hint: the words never run under it.
-		var f := b.get_theme_font(&"font")
-		var sb := b.get_theme_stylebox(&"normal")
-		var words := f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Chrome.px(MORE_STEP)).x
-		b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(words + sb.get_margin(SIDE_LEFT) + h.get_combined_minimum_size().x + HINT_GAP - h.offset_right))
-	else:
-		b.disabled = true
+	b.pressed.connect(on_pressed)
+	UiTip.note(b, UiTip.fold(tip))
 	box.add_child(b)
 	more_rows[id] = b
 
 
-## The saved campaign at a glance: numbers read from the save's digest, in the terminal mono. Shown only with a save.
-func _profile_window() -> CrtWindow:
-	var win := CrtWindow.new(tr("PROFILE // THE CELL"))
+## The saved campaign at a glance, out of the save's own digest. Only with a save.
+func _profile_window() -> TitlePaper:
+	var win := TitlePaper.new("THE CELL", PROFILE_W, PROFILE_LIES)
 	win.name = "ProfileTags"
-	win.custom_minimum_size.x = PROFILE_W
 	var grid := GridContainer.new()
 	grid.name = "Tags"
-	grid.columns = 2
+	grid.columns = 4
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grid.add_theme_constant_override("h_separation", PROFILE_H_GAP)
-	grid.add_theme_constant_override("v_separation", PROFILE_V_GAP)
-	var items := [[tr("SEED"), str(int(summary["seed"]))], [tr("CLAIMED"), str(int(summary["claimed"]))],
-		[tr("FIGHTS"), str(int(summary["fights"]))], [tr("RAIDS"), str(int(summary["raids"]))],
-		[tr("CREW"), str(int(summary["crew"]))], [tr("HQ"), "%d / %d" % [int(summary["hq"]), int(summary["hq_max"])]]]
-	for it in items:
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 0)
-		var cap := Chrome.caps_label(String(it[0]), UiTheme.CAPTION, Palette.TEXT_MID)
-		cap.name = "Caption"
-		cell.add_child(cap)
-		var value := Chrome.caps_label(String(it[1]), UiTheme.TITLE, Palette.TEXT_HI)
-		value.name = "Value"
-		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		cell.add_child(value)
-		grid.add_child(cell)
+	grid.add_theme_constant_override("v_separation", 0)
+	for it: Array in [["Seed", summary["seed"]], ["Sites", summary["claimed"]], ["Fights", summary["fights"]], ["Raids", summary["raids"]],
+			["Crew", summary["crew"]], ["HQ", "%d / %d" % [int(summary["hq"]), int(summary["hq_max"])]]]:
+		grid.add_child(TitlePaper.pen(it[0], TitlePaper.SMALL_PX, true))
+		grid.add_child(TitlePaper.pen(it[1] if it[1] is String else str(int(it[1])), TitlePaper.WORD_PX))
 	win.body.add_child(grid)
 	return win
 
@@ -377,21 +636,19 @@ func press_default_verb() -> void:
 
 # --- MORE actions ------------------------------------------------------------------------------
 
-## Options over the title: the same spread of the notebook as in PAUSE (OptionsSpread); closing it brings the title back.
+## Options over the title: the same spread of the notebook that PAUSE opens. Closing it brings the title back.
 func show_options() -> void:
-	if _overlay != null or confirm_visible():
+	if _busy():
 		return
-	var box := MarginContainer.new()
+	var box := CenterContainer.new()
 	box.name = "OptionsPage"
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(centre)
-	var panel := OptionsSpread.new()
-	panel.closed.connect(close_options)
-	centre.add_child(panel)
-	page.get_parent().visible = false
+	var spread := OptionsSpread.new()
+	spread.closed.connect(close_options)
+	box.add_child(spread)
+	_margin.visible = false
+	_scrim.hide()
 	ticker.visible = false
 	_overlay = box
 	add_child(box)
@@ -402,21 +659,22 @@ func close_options() -> void:
 		return
 	_overlay.queue_free()
 	_overlay = null
-	page.get_parent().visible = true
-	ticker.visible = true
+	_margin.visible = true
+	_scrim.show()
+	ticker.visible = page_name == MAIN
 
 
-## Quit asks first (the title has nothing running to lose, but a quit by a stray key is not wanted).
+## Quit asks first (a quit by a stray key is not wanted).
 func confirm_quit() -> void:
-	if _overlay != null or confirm_visible():
-		return
-	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
-	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
-	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
-	d.confirmed.connect(func() -> void: get_tree().quit())
-	d.cancelled.connect(func() -> void: _confirm = null)
-	_confirm = d
-	add_child(d)
+	if not _busy():
+		_ask(NoteConfirm.new("Quit REBEL_CELL?", "QUIT", "KEEP GOING", "", false), game.leave_program)
+
+
+## The folder of the session logs in the system's own file browser.
+func open_logs() -> void:
+	var at := game.log_folder()
+	if DisplayServer.get_name() != "headless":
+		OS.shell_open(at)
 
 
 func confirm_visible() -> bool:
@@ -431,7 +689,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_options()
 			get_viewport().set_input_as_handled()
 		return
-	match (event as InputEventKey).keycode:
+	var key := (event as InputEventKey).keycode
+	if page_name == FLIGHT:
+		return
+	if page_name != MAIN:
+		if key != KEY_ESCAPE:
+			return
+		show_main()
+		get_viewport().set_input_as_handled()
+		return
+	match key:
+		KEY_C:
+			if game.own_file():
+				return
+			show_slots()
+		KEY_P:
+			if not more_rows.has(&"practice"):
+				return
+			press_practice()
+		KEY_L:
+			open_logs()
 		KEY_O:
 			show_options()
 		KEY_ENTER, KEY_KP_ENTER:
@@ -441,8 +718,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			return
 	get_viewport().set_input_as_handled()
-
-
-## A seed for the field from the clock (the player sees it and may type another; the rules never read the clock).
-func _fresh_seed() -> int:
-	return 1 + int(Time.get_unix_time_from_system()) % BCampaignSession.SITE_SEED_SPAN

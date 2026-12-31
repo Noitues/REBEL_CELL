@@ -42,7 +42,7 @@ func pairs(w: RaidBWorld, held: PackedInt32Array, seed_number: int) -> Array[Rai
 ## The streets of the last raid on this pair; null when nothing fits.
 func draw(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array, seed_number: int, pair: RaidBPair, lasting: Array[Dictionary] = []) -> RaidBStreets:
 	var works := RaidBWorks.new(city.ends.size(), lasting)
-	var hold := base.ground.hold(w, held, open)
+	var hold := base.hold_of(w, held, open)
 	var goals := PackedInt32Array()
 	for d in pair.districts:
 		goals.append(w.at(d).site)
@@ -89,23 +89,26 @@ func _fits(w: RaidBWorld, b: RaidBStreets, hold: RaidBHold, works: RaidBWorks, w
 	var shut := works.closing(b.works)
 	var hq := b.goals.size() - 1
 	var view := rules.view_last[b.view]
-	var to: Array[PackedInt32Array] = []
-	for g in b.goals:
-		to.append(RaidBWays.steps_to(city, shut, rules, g, false))
+	# most tries end with the first group: the ways of the others are looked for only after it fits
+	var to: Array[PackedInt32Array] = [RaidBWays.steps_to(city, shut, rules, b.goals[0], false)]
 	var main := _go(b, shut, to, 0, b.from)
 	if main == null or main.streets.size() > rules.way.y + wide:
 		return false
+	var inside := -1
+	for n in main.corners:
+		inside += 1 if hold.mine(n) else 0
 	var all := main.corners.duplicate()
 	all.append_array(b.goals)
+	if inside < rules.inside_last or main.streets.size() - inside < rules.outside_last or not _in_view(all, view):
+		return false
+	for g in b.goals.slice(1):
+		to.append(RaidBWays.steps_to(city, shut, rules, g, false))
 	for i in hq:
 		var leg := _go(b, shut, to, hq, b.goals[i])
 		if leg == null:
 			return false
 		all.append_array(leg.corners)
-	var inside := -1
-	for n in main.corners:
-		inside += 1 if hold.mine(n) else 0
-	if inside < rules.inside_last or main.streets.size() - inside < rules.outside_last or not _in_view(all, view):
+	if not _in_view(all, view):
 		return false
 	var aims := PackedInt32Array([1, 2]) if b.pair.size() > 1 else PackedInt32Array([1, 1])
 	for j in aims.size():

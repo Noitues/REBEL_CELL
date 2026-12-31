@@ -8,9 +8,8 @@ const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 720)]
 const SAVE := "user://title1_capture.save"
 const SEED := 7
 const PLAY_MOVES := 60
-## Frames to let the sign, the city and the ticker settle, and the cap on the wait for the 3D city.
+## Frames to let the sign, the city and the ticker settle.
 const SETTLE := 150
-const CITY_WAIT_CAP := 1800
 
 var out_dir: String = "user://title1_capture"
 var game: BGame = null
@@ -35,11 +34,6 @@ func _frames(n: int) -> void:
 
 
 func _shot(name: String) -> void:
-	for i in CITY_WAIT_CAP:
-		var bd: BlurredCityBackdrop = game.view.get("backdrop") as BlurredCityBackdrop
-		if bd == null or bd.city == null or bd.city_in():
-			break
-		await get_tree().process_frame
 	await _frames(SETTLE)
 	var img: Image = get_viewport().get_texture().get_image()
 	img.save_png(out_dir.path_join(name + ".png"))
@@ -74,8 +68,8 @@ func _run() -> void:
 		await _shot("title_save_%d" % sz.x)
 	await _size(SIZES[0])
 	game.view.call("press_new")
-	await _shot("title_new_dialog_1920")
-	(game.view.get("_confirm") as ConfirmDialog).decline()
+	await _shot("title_new_1920")
+	game.view.call("show_main")
 	await _frames(30)
 	await _size(SIZES[1])
 	game.view.call("show_options")

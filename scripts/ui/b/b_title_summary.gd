@@ -6,7 +6,8 @@ extends RefCounted
 const SITE_CLAIMED := "claimed"
 
 
-## The summary of save text `text`: {seed, heat, hq, hq_max, credits, moves, fights, raids, claimed, crew}, or {} when the text
+## The summary of save text `text`: {seed, heat, hq, hq_max, credits, moves, fights, raids, claimed, crew, result ("" while it
+## runs), in_run}, or {} when the text
 ## is not a save of this format (a foreign, older, newer or broken file).
 static func of_text(text: String) -> Dictionary:
 	var d: Variant = BCampaignSave.from_text(text)
@@ -21,7 +22,8 @@ static func of_text(text: String) -> Dictionary:
 		return {}
 	return {"seed": int(d["seed"]), "heat": int(g.get("heat", 0)), "hq": int(hq[0]), "hq_max": int(hq[1]),
 		"credits": int(g.get("credits", 0)), "moves": int(g.get("moves", 0)), "fights": int(g.get("fights_n", 0)),
-		"raids": int(g.get("raids_n", 0)), "claimed": claimed_in(String(g.get("sites", ""))), "crew": (g["crew"] as Array).size()}
+		"raids": int(g.get("raids_n", 0)), "claimed": claimed_in(String(g.get("sites", ""))), "crew": (g["crew"] as Array).size(),
+		"result": String(g["result"]) if g.get("result") is String else "", "in_run": String(g.get("screen", "")) in BCampaignSession.STREET_SCREENS}
 
 
 ## The summary of the save file at `path` ({} when there is none, or it is not readable by this build).

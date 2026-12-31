@@ -7,11 +7,27 @@ var ground: RaidBGround
 var city: RaidBCity
 var rules: RaidBGroundData
 
+## The last answer of `hold_of`, and what was asked.
+var _hold: RaidBHold = null
+var _world: RaidBWorld = null
+var _held: PackedInt32Array = []
+var _open: PackedInt32Array = []
+
 
 func _init(from: RaidBGround) -> void:
 	ground = from
 	city = from.city
 	rules = from.rules
+
+
+## Whose ground everything is. A search asks the same many times over: the last answer is kept, nobody changes it.
+func hold_of(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array) -> RaidBHold:
+	if _hold == null or w != _world or held != _held or open != _open:
+		_hold = ground.hold(w, held, open)
+		_world = w
+		_held = held.duplicate()
+		_open = open.duplicate()
+	return _hold
 
 
 ## The corp sites they could come from, nearest first to the site they attack: x = blocks, y = district. `corp_too`: also the corp's own HQ.
@@ -30,7 +46,7 @@ func starts_of(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array, ta
 ## The streets of a raid on `target`; null when nothing fits, however loose. `lasting`: our works, as RaidBWorks takes them.
 func draw(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array, seed_number: int, target: int, lasting: Array[Dictionary] = [], corp_too: bool = false) -> RaidBStreets:
 	var works := RaidBWorks.new(city.ends.size(), lasting)
-	var hold := ground.hold(w, held, open)
+	var hold := hold_of(w, held, open)
 	var all := starts_of(w, held, open, target, works, corp_too)
 	var r := RaidBDice.new(seed_number * 97 + 13)
 	var site := w.at(target).site
