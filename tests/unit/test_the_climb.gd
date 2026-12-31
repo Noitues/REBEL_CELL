@@ -461,7 +461,10 @@ func test_the_one_lit_thing_of_a_room_is_the_same_in_its_window_and_in_its_hall(
 		var side := -1.0 if what.layout == 1 else 1.0
 		assert_gt(there.get_center().x * side, wall.x * 0.25, "beside the ring")
 		assert_gt((window[0] as Rect2).get_center().x * side, 0.0, "on the same side of the window")
-		assert_between(there.size.y, wall.y * 0.2, wall.y * 0.36, "under the icons and over SEND IT")
+		if what.what == RoomWhat.CAGE:
+			assert_gt(there.size.y, wall.y * 0.9, "an elite's cage is as high as its room")
+		else:
+			assert_between(there.size.y, wall.y * 0.2, wall.y * 0.36, "under the icons and over SEND IT")
 
 
 ## [the box, how many corners] of what shines of the lit thing.

@@ -34,13 +34,18 @@ const SAMPLE_PX := 4.0
 const CHIP_FONT := 14
 const TAG_FONT := 14
 const GLOW_ALPHA := 0.18
-## A dot, as a share of a sticker's radius.
-const DOT_R := 0.3
+## A sign seen from so far off that it is hardly more than a dot, as a share of a sticker's radius.
+const DOT_R := 0.5
 const DIM_IDLE := 0.7
-## The air between a sign and the window it stands beside (px at the reference height).
-const BESIDE := 5.0
+## A sign hangs on its window's edge: so far outside of it is its middle, in shares of its radius.
+const HANG := 0.35
 ## What one can go to only later has a smaller sign.
 const LATER := 0.84
+## And while it is no choice its light is weaker.
+const LATER_LIGHT := Color(0.60, 0.61, 0.68)
+## Where we are is large while the whole run is seen: the token, the way we came and the ring, times as large.
+const HERE_LARGE := 1.3
+const WALKED_LARGE := 2.1
 ## How far round the last room's window the pencil goes, in shares of it.
 const LOOP_AIR := 1.32
 
@@ -184,7 +189,7 @@ func _instant() -> bool:
 
 # --- Geometry ---------------------------------------------------------------------------------
 
-## The centre of room `id`'s sign: left of its window, at half its height, never over it (the window is the marker).
+## The centre of room `id`'s sign: on the left edge of its window, at half its height.
 func sticker_pos(id: String) -> Vector2:
 	var c := rig.room_corners_px(id)
 	if c.size() < 4:
@@ -193,15 +198,28 @@ func sticker_pos(id: String) -> Vector2:
 	idx.sort_custom(func(a: int, b: int) -> bool: return c[a].x < c[b].x)
 	var left := [c[idx[0]], c[idx[1]]]
 	left.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
-	return (left[0] as Vector2).lerp(left[1], 0.5) - Vector2(sticker_radius() + BESIDE * k(), 0.0)
+	return (left[0] as Vector2).lerp(left[1], 0.5) - Vector2(sticker_radius() * HANG, 0.0)
 
 
-## What room `id`'s sign and its number take of the screen (px); its own side of the window, left.
-func sign_box(id: String) -> Rect2:
-	var at := sticker_pos(id)
-	var r := sticker_radius()
-	var number := float(_cfg().stickers["chip_px"]) * k() * 1.05 if (state["options"] as Array).has(id) else 0.0
-	return Rect2(at - Vector2(r + number, r), Vector2(r * 2.0 + number, r * 2.0))
+## Rooms whose whole sign is one sticker laid over this overlay (`RoomWords`), and where it lies (px): nothing of them is drawn here, and no line runs there.
+var worn: Dictionary[String, Rect2] = {}
+
+
+## Takes over the stickers that lie on the windows now.
+func wear(now: Dictionary[String, Rect2]) -> void:
+	if now != worn:
+		worn = now
+		mark_dirty()
+
+
+## The picture on room `id`'s sign.
+func art_of_room(id: String) -> Texture2D:
+	return _art_of(kind_name(id), false)
+
+
+## Rooms that have no sign of their own: where we are stands the token, and what we have been in or can never go to any more says so by its window.
+func is_bare(id: String) -> bool:
+	return not lit_all and id != focus and (id == String(state["current"]) or _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_CUT])
 
 
 ## The sticker's outer reach in px.
@@ -215,8 +233,11 @@ func node_at(p: Vector2) -> String:
 	IdSort.sort_ids(ids)
 	var r := sticker_radius()
 	for id: String in ids:
+		if worn.has(id) and worn[id].has_point(p):
+			return id
+	for id: String in ids:
 		var s := sticker_pos(id)
-		if s.is_finite() and s.distance_to(p) <= r:
+		if s.is_finite() and s.distance_to(p) <= r and not is_bare(id):
 			return id
 	for id: String in ids:
 		var c := rig.room_outline_px(id)
@@ -278,7 +299,7 @@ func _draw() -> void:
 		_draw_frames(ids, kk)
 	_draw_links(kk, r)
 	for id: String in ids:
-		if not _stick_px.has(id):
+		if not _stick_px.has(id) or worn.has(id) or is_bare(id):
 			continue
 		if not intro and (next_pop == 1.0 or not options.has(id)):
 			_draw_sticker(id, _stick_px[id], r, kk)
@@ -292,7 +313,7 @@ func _draw() -> void:
 	if not intro and next_pop > 0.0 or intro and mark_s >= 0.0 and EntryBeats.numbers_on(mark_s):
 		for i in options.size():
 			var oid := String(options[i])
-			if _chip_rects.has(oid):
+			if _chip_rects.has(oid) and not worn.has(oid):
 				_draw_chip(_chip_rects[oid], i + 1, kk)
 	if not intro or mark_s >= 0.0 and EntryBeats.numbers_on(mark_s):
 		_draw_token(r, kk)
@@ -357,6 +378,7 @@ func _draw_frames(ids: Array, kk: float) -> void:
 		var w := 3.0 * kk
 		if id == cur:
 			col = RouteInk.RING_WALKED
+			w *= lerpf(1.0, HERE_LARGE, spread)
 		elif options.has(id):
 			col = RouteInk.RING_AVAILABLE
 			w = 4.0 * kk
@@ -379,7 +401,7 @@ func _draw_links(kk: float, r: float) -> void:
 	for row: Dictionary in _collect_links(kk, r):
 		var style: Dictionary = row["style"]
 		var col: Color = row["color"]
-		var width: float = float(style["width"]) * kk * line_share
+		var width: float = float(style["width"]) * kk * line_share * (lerpf(1.0, WALKED_LARGE, spread) if row["state"] == StreetRouteRules.LINK_WALKED else 1.0)
 		for run: PackedVector2Array in row["runs"]:
 			if float(style["glow"]) > 0.0:
 				draw_polyline(run, Color(col, GLOW_ALPHA * col.a), width * 3.0, true)
@@ -398,6 +420,8 @@ func _collect_links(kk: float, r: float) -> Array:
 	var wob := float(_cfg().links["wobble_px"]) * kk
 	var pad := float(_cfg().links["clear_pad_px"]) * kk
 	var blocks: Array[Rect2] = []
+	for id: String in worn:
+		blocks.append(worn[id])
 	for id: String in _chip_rects:
 		blocks.append((_chip_rects[id] as Rect2).grow(pad))
 	var order := {StreetRouteRules.LINK_PAST: 0, StreetRouteRules.LINK_AHEAD: 1, StreetRouteRules.LINK_WALKED: 2, StreetRouteRules.LINK_OPTION: 3}
@@ -616,6 +640,8 @@ func _runs_clear(pts: PackedVector2Array, reach: float, blocks: Array[Rect2]) ->
 	for p in pts:
 		var bad := false
 		for id: String in _stick_px:
+			if worn.has(id) or is_bare(id) and id != String(state["current"]):
+				continue
 			if (_stick_px[id] as Vector2).distance_to(p) < reach:
 				bad = true
 				break
@@ -691,7 +717,10 @@ static func _kind_to_type(kind_id: String) -> String:
 
 func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
 	if is_dot(id):
-		draw_circle(p, r * DOT_R, RouteInk.RING_UNAVAILABLE)
+		var small := _art_of(kind_name(id), false)
+		if small != null:
+			var half := Vector2(small.get_width(), small.get_height()) * r * DOT_R / maxf(1.0, float(small.get_width()))
+			draw_texture_rect(small, Rect2(p - half, half * 2.0), false, LATER_LIGHT)
 		return
 	var st := _node_state(id)
 	var dim := _dim_of(id)
@@ -700,7 +729,7 @@ func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
 	var tex := _art_of(kind_id, st == StreetRouteRules.STATE_CUT)
 	if tex != null:
 		var sz := Vector2(tex.get_width(), tex.get_height()) * (cut * 2.0 / maxf(1.0, float(tex.get_width())))
-		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT, (0.5 if st == StreetRouteRules.STATE_CUT else 1.0)))
+		draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, Color(Palette.NO_TINT if st == StreetRouteRules.STATE_NEXT or id == focus or lit_all or branch.has(id) else LATER_LIGHT, 0.5 if st == StreetRouteRules.STATE_CUT else 1.0))
 	else:
 		_draw_d4(kind_id, p, cut, dim, kk)
 
@@ -737,21 +766,17 @@ func _draw_chip(box: Rect2, n: int, kk: float) -> void:
 	draw_string(f, Vector2(box.position.x, y), str(n), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, fs, RouteInk.KEYLINE)
 
 
-## Where the operative token's centre sits, in sticker radii from the current room's sticker: before it, where a room one can choose has its number.
-const TOKEN_OFFSET_R := Vector2(-1.75, 0.0)
-
-
 ## The operative token's texture (the cached RouteOverlay copy; null if the art is missing).
 func token_texture() -> Texture2D:
 	return RouteOverlay.token_art()
 
 
-## The operative token's centre in px (INF when there is no current room): the current room's sticker plus `TOKEN_OFFSET_R` radii.
+## The operative token's centre in px (INF when there is no current room): where the current room's sign would be: it is the only one there.
 func token_center() -> Vector2:
 	var cur := String(state["current"])
 	if cur == "" or not _stick_px.has(cur):
 		return Vector2(INF, INF)
-	return (_stick_px[cur] as Vector2) + TOKEN_OFFSET_R * sticker_radius()
+	return (_stick_px[cur] as Vector2) - Vector2(sticker_radius() * spread, 0.0)
 
 
 func _draw_token(r: float, kk: float) -> void:
@@ -763,7 +788,7 @@ func _draw_token(r: float, kk: float) -> void:
 	var tex := token_texture()
 	if tex == null:
 		return
-	var side := r * 1.05 * 2.0
+	var side := r * 2.4 * lerpf(1.0, HERE_LARGE, spread)
 	var sz := Vector2(tex.get_width(), tex.get_height()) * (side / maxf(1.0, float(tex.get_width())))
 	draw_texture_rect(tex, Rect2(at - sz * 0.5, sz), false)
 

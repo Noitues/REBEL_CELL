@@ -98,3 +98,36 @@ vec3 ws_stream(vec2 s, float time, float px) {
 	float gap = 0.5 + 0.8 * step(0.45, ws_hash(vec2(floor((s.x * side - time * 24.0) / 26.0), side)));
 	return (side > 0.0 ? vec3(1.0, 0.13, 0.07) : vec3(1.0, 0.86, 0.6)) * gap * far * step(1.2, abs(off));
 }
+
+// The run's rooms one can go to now throw the light of what stands in them on their house and on the wet ground before it (`WorldStreetBuilder.offer`).
+const int WS_ROOMS = 4;
+uniform vec4 room_light[WS_ROOMS]; // metres along the street and up, half the window's width, how strong; 0 = none
+uniform vec4 room_color[WS_ROOMS];
+uniform vec2 room_reach = vec2(15.0, 36.0); // metres: on the wall round a window, on the ground from the wall
+uniform float street_aside = 0.0; // how much of their light all things that are no choice lose meanwhile
+
+vec3 ws_rooms_wall(vec2 p) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < WS_ROOMS; i++) {
+		vec4 l = room_light[i];
+		if (l.w <= 0.0) continue;
+		vec2 off = max(abs(p - l.xy) - vec2(l.z, l.z * 0.6), vec2(0.0));
+		float d = length(off * vec2(1.0, 1.25)) / room_reach.x + (ws_noise(p * vec2(0.5, 0.16)) - 0.5) * 0.16;
+		sum = max(sum, room_color[i].rgb * l.w * (d < 0.10 ? 1.0 : (d < 0.30 ? 0.52 : (d < 0.58 ? 0.24 : (d < 1.0 ? 0.08 : 0.0)))));
+	}
+	return sum;
+}
+
+// `off_wall` = metres from the wall over the ground.
+vec3 ws_rooms_ground(float u, float off_wall, float wet) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < WS_ROOMS; i++) {
+		vec4 l = room_light[i];
+		if (l.w <= 0.0) continue;
+		float side = abs(u - l.x) / (l.z * 1.15 + off_wall * 0.16) + (ws_noise(vec2(u * 0.8, off_wall * 0.35)) - 0.5) * 0.5;
+		float k = clamp(1.0 - abs(off_wall - l.y * 0.55) / (room_reach.y * 0.35), 0.0, 1.0); // as in a mirror: the higher its window, the nearer to us
+		float stripe = 0.5 + 0.5 * step(0.4, ws_noise(vec2(u * 1.1 + 5.0, off_wall * 0.07)));
+		sum += room_color[i].rgb * l.w * (side < 0.7 ? 1.0 : (side < 1.1 ? 0.4 : 0.0)) * floor(k * 6.0 + 0.7) / 6.0 * stripe * mix(0.3, 1.0, wet);
+	}
+	return sum;
+}

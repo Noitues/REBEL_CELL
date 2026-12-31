@@ -10,9 +10,10 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // keeps calm. Sizes are in BU (the mesh's UV), numbers of the look in `StreetRouteConfigData.rooms`.
 // How a run ends: whose lights burn in one house (hp_box empty = the shader as before).
 #include "res://shaders/city/house_power.gdshaderinc"
+#include "res://shaders/world/room_thing.gdshaderinc"
 // The id pass (PIPELINE_SPEC 12.0) draws the flat `id_color` (R = class 5, G = room index, B = layer, bytes / 255).
 uniform float still = 1.0; // how light the picture is behind a page or a fight, as a share of the screen's own tones
-uniform float hero_k = 0.85; // how bright the one lit thing of a room is
+uniform float hero_k = 1.2; // how bright the one lit thing of a room is
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
@@ -112,6 +113,7 @@ uniform float livery_k = 0.0;
 uniform vec3 key_at = vec3(0.0);
 uniform vec3 key_col : source_color = vec3(1.0);
 uniform vec3 key = vec3(0.0, 0.0, 1.0);
+uniform vec2 key_rests = vec2(0.5, 3.0); // behind a wheel: the share of it that no dark takes, and how steeply all else goes down
 
 varying flat vec4 face;
 varying vec3 v_w;
@@ -645,12 +647,14 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	float rests = pow(still, 2.2);
-	c = hero ? max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : c * energy * tint * given * rests;
+	float rests = pow(still, key.x > 0.0 ? key_rests.y : 2.2);
+	vec3 bare = c * energy * tint; // before the dark of a fight
+	c = hero ? rt_drawn(max(mix(vec3(rcl_luma(own)), own, 1.35), vec3(0.0)), UV - vec2(1.0)) * hero_k * pow(max(energy, 0.0), 0.35) * mix(given, 1.0, 0.7) * mix(rests, 1.0, 0.8) : bare * given * rests;
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
-		float band = d < 0.34 ? 1.0 : (d < 0.62 ? 0.55 : (d < 1.0 ? 0.24 : 0.07));
-		c += rests * key_col * energy * (1.0 - walked_k * 0.7) * band * ((0.05 + rcl_luma(c)) * key.x + rim * key.y);
+		float band = d < 0.30 ? 1.0 : (d < 0.52 ? 0.58 : (d < 0.78 ? 0.28 : (d < 1.05 ? 0.10 : 0.0)));
+		float takes = 0.03 + rcl_luma(own) * 1.5 + (surf == 7 ? 0.20 : 0.0); // the wheel's steel is dark, and it shines
+		c += mix(rests, 1.0, key_rests.x) * key_col * energy * (1.0 - walked_k * 0.7) * band * (takes * key.x + rim * key.y);
 	}
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);

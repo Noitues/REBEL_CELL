@@ -212,7 +212,7 @@ func test_a_room_is_pressed_with_the_mouse_and_a_second_press_goes_in() -> void:
 		at += p / frame.size()
 	_press_at(at)
 	assert_eq(street.selected_id, id, "the first press chooses")
-	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.GO, "and its sign says what the next one does")
+	assert_eq(((street as WorldRouteView)._words as RoomWords).says(id), RoomWords.WORDS[(street as WorldRouteView).overlay.kind_name(id)], "and its sign goes on saying what it is: that it lifts is enough")
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
 	_press_at(at)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN, "the second goes in")

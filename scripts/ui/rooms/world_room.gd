@@ -151,10 +151,11 @@ func _tell() -> void:
 	_story.set_instance_shader_parameter(&"seat", _story.position)
 	_mat.set_shader_parameter(&"wall_of", RoomWhat.WALLS[what.what])
 	var side := -1.0 if what.layout == 1 else 1.0
-	var at: Array = told["key_at"]  # shares of the wall: out from its middle, up; BU off it
+	var at: Array = told["key_at"]  # shares of the wall: out from its middle, up; BU off it: the lit thing itself
 	_mat.set_shader_parameter(&"key_at", _wall + Vector3(side * float(at[0]) * size.x, float(at[1]) * size.y, float(at[2])))
 	_mat.set_shader_parameter(&"key_col", what.key)
 	_mat.set_shader_parameter(&"key", Vector3(told["key"][0], told["key"][1], told["key"][2]))
+	_mat.set_shader_parameter(&"key_rests", Vector2(told["key_rests"][0], told["key_rests"][1]))
 	_mat.set_shader_parameter(&"tint", what.tint)
 	_mat.set_shader_parameter(&"store_fill", what.store)
 

@@ -348,7 +348,7 @@ func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
 	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")
 
 
-func test_the_whole_run_in_one_picture_every_sign_left_of_its_open_window() -> void:
+func test_the_whole_run_in_one_picture_every_sign_on_the_edge_of_its_open_window() -> void:
 	var small := _view.overlay.sticker_radius()
 	_view.set_base_view(StreetRouteRules.View.OVERVIEW)
 	for i in 80:
@@ -361,8 +361,7 @@ func test_the_whole_run_in_one_picture_every_sign_left_of_its_open_window() -> v
 		var window := Rect2(_view.rig.room_corners_px(id)[0], Vector2.ZERO)
 		for p in _view.rig.room_corners_px(id):
 			window = window.expand(p)
-		assert_lte(at.x + r, window.position.x, "%s stands beside its window, not over it" % id)
-		assert_almost_eq(at.x + r, window.position.x, 8.0, "and close to it")
+		assert_between(window.position.x - at.x, 0.0, r * 0.5, "%s hangs on its window's edge, most of it outside" % id)
 		if not id in ["L1_0", "L2_0", "L2_1", "L2_2"]:
 			assert_true(id in _view.ground().shown_too, "%s can still be reached: its shutter is up" % id)
 	for step: Array in [["L3_0", "L3_1"], ["L3_1", "L3_2"]]:
@@ -374,7 +373,7 @@ func test_the_whole_run_in_one_picture_every_sign_left_of_its_open_window() -> v
 	assert_eq(_view.ground().shown_too.size(), 0, "and down again")
 
 
-func test_a_word_lies_beside_its_window_and_on_no_other() -> void:
+func test_a_room_has_one_sticker_on_the_edge_of_its_window_and_on_no_other() -> void:
 	for view: StreetRouteRules.View in [StreetRouteRules.View.DECISION, StreetRouteRules.View.OVERVIEW]:
 		_view.set_base_view(view)
 		for i in 80:
@@ -389,7 +388,19 @@ func test_a_word_lies_beside_its_window_and_on_no_other() -> void:
 			said += 1
 			var box := words._box(id, words._sides[id], words.scale.x)
 			for other: String in _view.data.rooms():
-				assert_false(_view.rig.room_box_px(other).intersects(box), "%s's word covers nothing of %s" % [id, other])
+				var over := _view.rig.room_box_px(other).intersection(box).size
+				if other == id:
+					assert_gt(over.x, 0.0, "%s's sticker touches its window" % id)
+					assert_lt(over.x, _view.rig.room_box_px(id).size.x * 0.45, "and leaves what stands in it")
+				else:
+					assert_eq(over, Vector2.ZERO, "%s's sticker covers nothing of %s" % [id, other])
+			if view == StreetRouteRules.View.DECISION:
+				for board in _view.ground().boards_px():
+					assert_false(StreetRouteOverlay._box_of(board).intersects(box), "%s's sticker lies on no board of a house" % id)
+			assert_eq(_view.overlay.worn[id], box, "the overlay draws no sign and no number of its own there")
+			assert_eq(_view.overlay.node_at(box.get_center()), id, "and it is pressed like the window")
+			assert_eq(words._signs[id].number, _view.run_state()["options"].find(id) + 1)
+			assert_not_null(words._signs[id].icon)
 		if view == StreetRouteRules.View.DECISION:
 			assert_eq(said, _view.run_state()["options"].size(), "in the street every choice says its word")
 	_view.set_base_view(StreetRouteRules.View.DECISION)
@@ -424,11 +435,34 @@ func test_a_fight_says_who_waits_small_under_its_word() -> void:
 	_view.name_enemies({"L3_1": "INTAKE DAEMON"} as Dictionary[String, String])
 	await wait_process_frames(3)
 	for id: String in words.on_show():
-		assert_eq(words._name(id) != null, id == "L3_1")
+		var sign := words._signs[id]
+		assert_eq(sign.who, "INTAKE DAEMON" if id == "L3_1" else "")
 		if id == "L3_1":
-			var word: VinylSticker = words._words[id]
-			var who: VinylSticker = words._names[id]
-			assert_eq(who.text, "INTAKE DAEMON")
-			assert_gt(who.position.y + who.pivot_offset.y, word.position.y + word.pivot_offset.y, "under it")
-			assert_lt(who.body_rect.size.y, word.body_rect.size.y * 0.7, "small")
-			assert_false(words._box(id, float(words._sides[id]), words.scale.x).intersects(_view.rig.room_box_px(id)), "beside the window")
+			var with_name := sign.body()
+			sign.who = ""
+			assert_gt(with_name.y, sign.body().y, "it has a line of its own")
+			assert_lt(RoomSign.NAME, 0.7, "small")
+
+
+func test_only_what_can_be_chosen_throws_its_light_on_the_street() -> void:
+	var fronts := _view.ground().world.street.fronts
+	var options: Array = _view.run_state()["options"]
+	_view.ground()._process(0.0)
+	var at := fronts._thrown_at
+	assert_eq(at.size(), WorldStreetBuilder.ROOM_LIGHTS)
+	var lit := 0
+	for l in at:
+		lit += int(l.w > 0.0)
+	assert_eq(lit, mini(options.size(), WorldStreetBuilder.ROOM_LIGHTS))
+	assert_eq(fronts._others[0].get_shader_parameter(&"room_light"), at, "the wet ground has it too")
+
+
+func test_where_we_are_stands_one_sword_and_no_other_sign() -> void:
+	var overlay := _view.overlay
+	var here := String(_view.run_state()["current"])
+	assert_true(overlay.is_bare(here))
+	for id: String in _view.run_state()["options"]:
+		assert_false(overlay.is_bare(id))
+	overlay.focus = here
+	assert_false(overlay.is_bare(here), "pointed at, it says what it is")
+	overlay.focus = ""
