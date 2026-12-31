@@ -5,6 +5,8 @@ extends HqEdge
 
 ## The verb under the last picture was pressed: on to their file on us.
 signal file_asked
+## The camera has left the last room: what the fight lay in may go.
+signal room_left
 
 const TAKEN := "TAKEN" # TR
 const WORD := "OVERTHROWN" # TR
@@ -17,6 +19,8 @@ const ROW_MOST := 10
 var ring: Texture2D
 var papers: Texture2D
 var hub := Rect2()
+## `func(share: float)`: lifts what the way into the fight left over the picture (`EndWorld.fight_lifts`), or not valid.
+var lift := Callable()
 var button: VinylButton
 var _hero: CrewPrint
 var _bits: FallingBits
@@ -81,6 +85,11 @@ func _exit_tree() -> void:
 		world.tint_front()
 
 
+## The papers fall: until then they lie as the fight has left them.
+func falls() -> bool:
+	return _t >= LOOK.fight_falls.x
+
+
 func length() -> float:
 	return LOOK.verb.y
 
@@ -130,7 +139,11 @@ func _light(t: float) -> void:
 
 
 func _fight(t: float) -> void:
+	if _room.visible and t >= LOOK.way_down.x:
+		room_left.emit()
 	_room.visible = t < LOOK.way_down.x
+	if lift.is_valid():
+		lift.call(part(t, Vector2(0.0, LOOK.fight_falls.x)))
 	var o := part(t, LOOK.leaves)
 	_room.put(0.04 * minf(o * 6.0, 1.0) + 0.96 * o * o, part(t, LOOK.hero_out))  # it gives with a jerk, then runs
 	if papers == null:

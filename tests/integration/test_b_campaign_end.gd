@@ -38,6 +38,10 @@ func _last_fight() -> void:
 	pilot.gs = ClimbStand.campaign()
 	while pilot.gs.c.screen != BCampaignState.SCREEN_FIGHT or pilot.gs.c.street.node(pilot.gs.c.street.cur).type != StreetNodeState.T_BOSS:
 		pilot.gs.move(pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	for cls in ["gunner", "sapper"]:
+		if pilot.gs.c.crew.size() < 3:
+			pilot.gs.add_op(pilot.gs.c.crew[0].cls, pilot.gs.c.crew[0].copy()).cs = cls.to_upper()
+	pilot.gs.crew_book.sweep(pilot.gs)
 	_game.gs = pilot.gs
 	_game.refresh()
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is FwFightScreen, LONG), "in the last room")
@@ -57,9 +61,11 @@ func test_the_boss_beaten_in_the_last_room_then_their_file() -> void:
 	var won := _game.last.won
 	assert_not_null(won)
 	assert_null(_game.view, "the fight is a picture now")
-	assert_null(_game.stage.view, "and the climb is gone")
+	assert_true(World.of_session()._borrowers.has(won), "the World is drawn for it")
+	assert_false(_game._ground.visible, "and nothing lies over it")
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not won.motion_running(), LONG))
 	assert_true(World.of_session().shown().same_as(HqPose.far().world_pose(World.of_session().look.metre)))
+	assert_null(_game.stage.view, "the climb is gone")
 	assert_eq(_game.last.showing(), won, "it waits for the player")
 	won.button.pressed.emit()
 	var end := await _file()
@@ -95,6 +101,7 @@ func test_nobody_left_then_their_file() -> void:
 	assert_eq(EndCampaign.lost(_game.gs).size(), crew.size())
 	assert_eq(EndCampaign.lost(_game.gs).back()["name"], _game.gs.c.lost_ops[-1])
 	assert_not_null(_game.ending.stage, "the run is told first")
+	assert_true(_game.ending.stage.place is EndCrown, "where they fell: at the head of the Core")
 	assert_null(_game.last.showing())
 	_game.ending.stage.verb.pressed.emit()
 	assert_null(_game.ending.stage)

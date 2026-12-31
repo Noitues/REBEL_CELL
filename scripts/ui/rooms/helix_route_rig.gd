@@ -132,24 +132,41 @@ func _open_seen() -> void:
 
 func _exit_tree() -> void:
 	close_hall()
-	for id in halls:
-		if is_instance_valid(halls[id]):
-			halls[id].queue_free()
+	if not _left:
+		_put_out(world, halls.values(), _signs, _glow, _pane)
 	halls.clear()
-	for s in _signs:
-		if is_instance_valid(s):
-			s.queue_free()
-	if is_instance_valid(_glow):
-		_glow.queue_free()
 	_signs.clear()
-	if is_instance_valid(world) and is_instance_valid(world.core):
-		if is_instance_valid(_pane):
-			world.core.drop_pane(_pane)
-		world.core.open_rooms([], PackedVector3Array(), [])
-		world.core.set_bloom(0.0, 1.0, 0.0)
-		world.core.set_glass(0.0)
-	if is_instance_valid(world):
+
+
+var _left := false
+## The haze of the climb's lamps goes over so many seconds when the camera leaves for the city.
+const GLOW_GOES := 1.2
+
+
+## The Core keeps the lights of the climb while the camera leaves; the answer puts them out.
+func leave_standing() -> Callable:
+	_left = true
+	var lamp: Dictionary = HelixRouteData.helix()["lamp"]
+	if Motion.animating():
+		world.create_tween().tween_method(func(k: float) -> void: world.set_glow(k, float(lamp["bloom"]), float(lamp["from"])), 1.0, 0.0, GLOW_GOES)
+	else:
 		world.set_glow(0.0, 0.0, 1.0)
+	return _put_out.bind(world, halls.values(), _signs.duplicate(), _glow, _pane)
+
+
+static func _put_out(at: World, rooms: Array, signs: Array, glow: Node3D, pane: MeshInstance3D) -> void:
+	for n: Variant in rooms + signs + [glow]:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	if not is_instance_valid(at):
+		return
+	if is_instance_valid(at.core):
+		if is_instance_valid(pane):
+			at.core.drop_pane(pane)
+		at.core.open_rooms([], PackedVector3Array(), [])
+		at.core.set_bloom(0.0, 1.0, 0.0)
+		at.core.set_glass(0.0)
+	at.set_glow(0.0, 0.0, 1.0)
 
 
 func open_hall(id: String) -> WorldRoom:

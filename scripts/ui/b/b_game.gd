@@ -886,6 +886,7 @@ func refresh() -> void:
 			BView.bury(view)
 			view = null
 		_view_script = null
+		_ground.hide()
 		_frame_page(false)
 		_refresh_log()
 		return

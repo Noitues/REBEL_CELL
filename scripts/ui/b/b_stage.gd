@@ -300,7 +300,7 @@ func _shut() -> void:
 	if losing != null:
 		losing.queue_free()
 		losing = null
-	if is_instance_valid(lock):
+	if is_instance_valid(lock) and not lock.stays:
 		lock.take_down()
 	lock = null
 

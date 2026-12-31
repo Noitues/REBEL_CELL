@@ -114,6 +114,9 @@ const PATH := "res://content/config/run_end_look.tres"
 ## middle here (shares of the picture), when the run was lost and when it was won.
 @export var world_seen_bu := 13.0
 @export var world_high := 0.8
+## Lost in the last room of their HQ (`EndCrown`): the camera goes back from it so far, and so high (metres), with this lens.
+@export var crown_back := Vector2(300.0, 50.0)
+@export var crown_lens: float = 64.0
 @export var world_down_at := Vector2(0.22, 0.53)
 @export var world_taken_at := Vector2(0.36, 0.53)
 ## What our door lamp throws on the front we took, and how high it hangs (metres).

@@ -34,7 +34,11 @@ func _last_fight() -> void:
 	pilot.gs = ClimbStand.campaign()
 	while pilot.gs.c.screen != BCampaignState.SCREEN_FIGHT or pilot.gs.c.street.node(pilot.gs.c.street.cur).type != StreetNodeState.T_BOSS:
 		pilot.gs.move(pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	for cs in ["MOTH", "TALLY", "VEX", "JUNO"]:
+		pilot.gs.add_op(pilot.gs.c.crew[0].cls, pilot.gs.c.crew[0].copy()).cs = cs
+	pilot.gs.crew_book.sweep(pilot.gs)
 	game.gs = pilot.gs
+	game.view.hide()  # the title: nobody came from there
 	game.refresh()
 	await _until(func() -> bool: return game.view is FwFightScreen)
 	await _wait(LOOK * 2.0)

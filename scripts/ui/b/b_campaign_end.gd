@@ -77,26 +77,47 @@ func _win(gs: BCampaignSession, room: BStage, crown: HelixRouteView, fight: FwFi
 		papers.disable_3d = true
 		papers.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		won.add_child(papers)
-		fight.view.wheel.hide()
 		fight.reparent(papers)
+		_bare(fight.view.wheel)
 		fight.process_mode = Node.PROCESS_MODE_DISABLED
 	won.in_room(crown.give_last_room())
 	won.from_fight(ring.get_texture() if ring != null else null, papers.get_texture() if papers != null else null, hub)
 	room.give_lock()
-	room.leave(true)
+	world.lend(won)  # before the climb lets go of it
+	crown.stand_behind(crown.modulate.r)
+	won.lift = EndWorld.fight_lifts(crown)
+	won.room_left.connect(room.leave.bind(true))
 	won.setup(world, EndCampaign.hq(gs, BCityPage.places()))
 	won.file_asked.connect(_go_on)
 	won.play()
 
 
+## The ring of the fight's page goes once the one on the door is drawn and as bright.
+func _bare(wheel: CanvasItem) -> void:
+	if DisplayServer.get_name() != "headless":
+		while is_instance_valid(won) and not won.falls():
+			await RenderingServer.frame_post_draw
+	if is_instance_valid(wheel):
+		wheel.hide()
+
+
 ## The photo of the last one stays where their run has left it; the others come to it.
 func _last_lights(gs: BCampaignSession, room: BStage, run_end: BRunEnd) -> void:
-	run_end.drop()
+	var told := run_end.hand_over(room)
 	room.leave(true)
 	lights = LastLightsStage.new()
 	add_child(lights)
 	lights.setup(LastLightsStage.LAST, LastGround.new(World.of_session(), BCityPage.facts_of(gs).model, RunEndLookData.shipped()), EndCampaign.lost(gs))
-	lights.rested.connect(_go_on, CONNECT_DEFERRED)
+	if told != null:  # its house keeps the light it has as long as the camera sees it
+		told.hand_over()
+		told.carry_to(lights)
+		lights.move_child(told, 0)
+	lights.rested.connect(func() -> void:
+		if told != null:
+			told.leave(1.0)
+			told.queue_free()
+		run_end.let_go()
+		_go_on.call_deferred())
 	lights.play()
 
 

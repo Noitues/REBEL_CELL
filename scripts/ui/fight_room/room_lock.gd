@@ -22,6 +22,8 @@ var on_glass := false:
 		on_glass = v
 		face = face
 var room := ""
+## It goes with its hall and is never taken off the door (the last room's).
+var stays := false
 ## The last state given to `put`.
 var state: Dictionary = {}
 
