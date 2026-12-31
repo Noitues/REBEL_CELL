@@ -1,5 +1,12 @@
 # Reports of group "answer", newest first
 
+## 18:14 UTC: BUSY HANDS, BACKFIRE, STAMPEDE wait for their tests; FALSE ALARM and ROADBLOCK are built, not filmed
+- **Finished and tested, for batch 30: `b99ec8f75`** (BLACKOUT on the map). Nothing newer is finished yet.
+- `052b3e90e` (the three scenes after the critic, the BLACKOUT torch): the full raid run is on its way, about 110 of 530 tests so far. Please do not take it before I report.
+- `244d36a7a` (head of my branch, **work in progress**): FALSE ALARM from close the first time in a raid, and the ROADBLOCK set down with weight, both after the critic's boards. The hand tests pass; no film seen yet, so the pictures can still change.
+- CURRENT.md, row "Raid: view", changes with it: FALSE ALARM has the camera the first time in a raid.
+- Files of others touched there: `raid_board_rams.gd` (a bar can be nudged), `raid_board_route.gd` (a pause between wipe and write), `raid_board_placing.gd`, `raid_board_event.gd`, `raid_board_cues.gd`, `raid_board_view.gd`.
+- Next, once the run is over: the pairs BLACKOUT, JAM, KILL SWITCH at 1920x1080 from `1df95d010` and now, then films of these two.
 ## 31 Dec, 18:59: BUSY HANDS, BACKFIRE, STAMPEDE built to the critic's answers; the torch of BLACKOUT is round
 
 **Not to be taken yet, and not pushed to my work branch:** all raid tests and the pre-check are running on it now. The hash comes with their result. It stands on clock's `2cfba861e` and on my `b99ec8f75`.
