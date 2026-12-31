@@ -63,6 +63,26 @@ func spot(id: int) -> Vector2:
 	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else Vector2.ZERO)
 
 
+## Where every coin on the map hangs, whoever's it is (px).
+func coins() -> Array[Vector2]:
+	var out: Array[Vector2] = [px(CityViewModel.HOME)]
+	for id: int in model.places() + model.ours + model.gone:
+		out.append(spot(id))
+	return out
+
+
+## What is written beside the coins, about (px).
+func names() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for id: int in model.places() + model.gone:
+		var wide := Palette.display().get_string_size(tr(model.sites[id]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+		out.append(Rect2(spot(id) + Vector2(look.coin, -20.0), Vector2(wide + 14.0, 44.0)))
+	if picked != CityViewModel.NOWHERE:
+		var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
+		out.append(Rect2(px(picked) + gives_at - Vector2(wide * 0.5, 22), Vector2(wide, 60)))
+	return out
+
+
 ## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).
 func free_at(p: Vector2, reach: float) -> int:
 	return _nearest(model.places(), p, reach)
@@ -263,18 +283,19 @@ func _gives(at: Vector2) -> void:
 			continue
 		var c := at + Vector2((i - (gives.size() - 1) * 0.5) * look.gives_gap, 10.0 * (1.0 - share))
 		var kind := String(gives[i])
-		draw_circle(c, 17.0 * lerpf(1.25, 1.0, share), Palette.VINYL_EXTRUDE, true, -1.0, true)
+		draw_circle(c, 19.0 * lerpf(1.25, 1.0, share), Palette.STICKER_DIE_CUT, true, -1.0, true)
+		draw_circle(c, 16.5 * lerpf(1.25, 1.0, share), Palette.CELL_ACID, true, -1.0, true)
 		var word := tr(String(GIFTS.get(kind, model.sites[picked].get("gives", ""))))
 		words(self, word, c + Vector2(0, 32), look.text_small, Palette.CELL_ACID, true)
 		match kind:
 			"place":
-				RaidBoardGlyphs.site(self, model.sites[picked]["kind"], c, 10.0, Palette.CELL_ACID)
+				RaidBoardGlyphs.site(self, model.sites[picked]["kind"], c, 10.0, Palette.VINYL_INK)
 			"level":
 				for y: float in [-3.0, 6.0]:
-					draw_polyline(PackedVector2Array([c + Vector2(-8, y + 3), c + Vector2(0, y - 5), c + Vector2(8, y + 3)]), Palette.CELL_ACID, 4.0, true)
+					draw_polyline(PackedVector2Array([c + Vector2(-8, y + 3), c + Vector2(0, y - 5), c + Vector2(8, y + 3)]), Palette.VINYL_INK, 4.0, true)
 			"upgrade":
-				draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Palette.CELL_ACID, 5.0)
-				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.CELL_ACID, 5.0)
+				draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Palette.VINYL_INK, 5.0)
+				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.VINYL_INK, 5.0)
 			"boss":
 				CityPowerSign.paint(self, int(model.free[picked]["power"]), c, 13.0, true)
 

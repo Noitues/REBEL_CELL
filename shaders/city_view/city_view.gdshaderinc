@@ -121,6 +121,11 @@ vec3 cv_warm(float pair) {
 	return rb_quarter_warm(pair);
 }
 
+// How much a hue is the pale gold: a wall in it looks like sand, so there the light carries more of it and the stone less.
+float cv_gold(vec3 hue) {
+	return smoothstep(0.42, 0.62, hue.g / max(hue.r, 0.001));
+}
+
 vec3 cv_neon(float pair) {
 	if (pair > 1.5) return RB_ACCENT;
 	return rb_quarter_glow(pair);

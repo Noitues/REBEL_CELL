@@ -46,7 +46,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.5
 ## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff8c1a"), Color("#ff3f97"), Color("#ffd35c")])
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff8c1a"), Color("#ffd35c")])
 @export var quarter_ink: float = 16.0
 ## The line of light round all that is ours: its width (px) and that of its glow, how strong the glow.
 @export var our_line: Vector2 = Vector2(2.0, 7.0)

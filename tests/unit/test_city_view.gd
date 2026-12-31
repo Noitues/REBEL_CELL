@@ -492,11 +492,35 @@ func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_wi
 	assert_eq(view.look.validate(), [] as Array[String])
 
 
-func test_the_arrow_of_the_hint_ends_at_a_place() -> void:
+func test_the_hint_points_at_a_place_and_crosses_no_coin() -> void:
 	var view := _open()
-	var tip := view.hand.hint_tip(Vector2(300, 600))
-	var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(tip))
-	assert_almost_eq(float(near.min()), view.look.coin + 12.0, 0.5)
+	var look := view.look
+	var none := [0]
+	for site: int in [CityViewModel.NOWHERE] + view.model.places():
+		view.pick_site(site)
+		var line := view.hand.hint_line(look.hand_at + Vector2(3 * look.hand_step, 0) + look.hint_at)
+		if line.is_empty():
+			none[0] += 1
+			continue
+		var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(line[-1]))
+		assert_almost_eq(float(near.min()), look.coin + 12.0, 0.5)
+		for c in view.marks.coins():
+			for i in range(1, line.size() - 1):
+				assert_gt(c.distance_to(Geometry2D.get_closest_point_to_segment(c, line[i], line[i + 1])), look.coin, "site %d" % site)
+	assert_lt(none[0], 2, "there is nearly always a way")
+
+
+func test_a_coin_in_the_way_of_the_hint_is_gone_round() -> void:
+	var goal := Vector2(700, 600)
+	var goals: Array[Vector2] = [goal]
+	for on: Vector2 in [Vector2(450, 604), Vector2(200, 590), Vector2(320, 610)]:  # on the arrow, on the writing, where the one goes over into the other
+		var coins: Array[Vector2] = [goal, on]
+		var line := CityHintLine.lay(Vector2(100, 600), 220.0, goals, coins, 23.0)
+		assert_gt(line.size(), 3, str(on))
+		for i in range(1, line.size() - 1):
+			assert_gt(on.distance_to(Geometry2D.get_closest_point_to_segment(on, line[i], line[i + 1])), 23.0, str(on))
+		assert_gt(on.distance_to(on.clamp(line[0] + Vector2(0, -20), line[0] + Vector2(220, 6))), 23.0, str(on))
+	assert_eq(CityHintLine.lay(Vector2(100, 600), 220.0, [] as Array[Vector2], [] as Array[Vector2], 23.0).size(), 0, "nothing to point at")
 
 
 func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
