@@ -36,11 +36,11 @@ COLUMNS, WIDE, GAP, WORDS = 3, 960, 12, 34
 GROUND, INK = (16, 18, 24), (214, 218, 226)
 
 
-def play(chapter, shots):
+def play(chapter, shots, scan=False):
     """Plays one chapter; the pictures of its last time are gone first."""
     log = shots / f"{chapter}.log"
     windowed = [sys.executable, str(ROOT / "tools/run_windowed.py"), "--allow-main-checkout", "--timeout", str(LONGEST), "--log", str(log), "--", *PLAY,
-                f"--chapter={chapter}", f"--out={shots}"]
+                f"--chapter={chapter}", f"--out={shots}", *(["--scan"] if scan else [])]
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         windowed = ["xvfb-run", "-a", "-n", str(SCREEN + CHAPTERS.index(chapter)), "-s", "-screen 0 1920x1080x24", *windowed]
     subprocess.run(windowed, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--only", default=",".join(CHAPTERS), help="chapters, with commas: " + ", ".join(CHAPTERS))
     ap.add_argument("--jobs", type=int, default=2, help="chapters at once (about 4 GB of memory each)")
+    ap.add_argument("--scan", action="store_true", help="also shots/<name>.json: every text and button that shows, its size and contrast (page_scan.gd)")
     ap.add_argument("--sheets-only", action="store_true", help="lay the sheets from the pictures that are there")
     args = ap.parse_args()
     only = args.only.split(",")
@@ -86,7 +87,7 @@ def main():
             for old in SHOTS_OF[chapter]:
                 (shots / f"{old}.jpg").unlink(missing_ok=True)
         with ThreadPoolExecutor(args.jobs) as pool:
-            whole = all(list(pool.map(lambda c: play(c, shots), only)))
+            whole = all(list(pool.map(lambda c: play(c, shots, args.scan), only)))
     tiles, listed, missing = [], [], []
     for number, (name, words) in enumerate(SHOTS, 1):
         numbered = out / f"critics_game_{number:02d}.jpg"

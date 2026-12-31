@@ -619,6 +619,8 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## A leaning loop the picture's edge cuts leans on, smaller, as long as so much of it is left.
+const LOOP_CUT := 0.8
 ## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
 const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
 const LOOP_ROOM := 1.05
@@ -810,10 +812,14 @@ func _clear_of(pts: PackedVector2Array) -> Rect2:
 	return _leans["box"]
 
 
-## The round line in loop `box` (px): the one that leans with those in it, as long as nothing cut its rectangle.
+## The round line in loop `box` (px): the one that leans with those in it, as long as the picture's edge left it `LOOP_CUT` of its rectangle.
 func _loop_line(box: Rect2, seed: int) -> PackedVector2Array:
 	if not _leans.is_empty() and box.is_equal_approx(_leans["box"]):
 		return PencilShapes.hand_circle(box.get_center(), _leans["half"], seed, -1.0, _leans["angle"])
+	if not _leans.is_empty() and box.is_equal_approx((_leans["box"] as Rect2).intersection(stage.room())):  # cut a little: it leans still, so much smaller
+		var left := box.size / (_leans["box"] as Rect2).size
+		if minf(left.x, left.y) > LOOP_CUT:
+			return PencilShapes.hand_circle(box.get_center(), (_leans["half"] as Vector2) * minf(left.x, left.y), seed, -1.0, _leans["angle"])
 	return PencilShapes.hand_circle(box.get_center(), box.size * 0.5, seed)
 
 

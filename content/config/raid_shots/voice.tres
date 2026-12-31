@@ -47,6 +47,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "part", "what": "TURN"},
 {"on": "there", "after": 0.45, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "place", "by": 0.45, "round": 85.0},
+{"on": "contact", "after": -0.1, "do": "look", "look": "victim", "wide": 152.0, "at": Vector2(0.5, 0.7), "to": 0.75},
 {"on": "landed", "after": 0.0, "do": "name"},
 {"on": "read", "after": 0.1, "do": "leave", "to": 0.55},
 {"on": "read", "after": 0.1, "do": "out"}
@@ -56,6 +57,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "there", "do": "part", "what": "TURN"},
 {"on": "there", "after": 0.3, "do": "spring"},
 {"on": "contact", "do": "hush", "look": "place", "by": 0.45, "round": 85.0},
+{"on": "contact", "after": -0.1, "do": "look", "look": "victim", "wide": 152.0, "at": Vector2(0.5, 0.7), "to": 0.75},
 {"on": "landed", "after": 0.0, "do": "name"},
 {"on": "read", "after": 0.1, "do": "leave", "to": 0.55},
 {"on": "read", "after": 0.1, "do": "out"}
@@ -237,7 +239,11 @@ numbers = Dictionary[StringName, float]({
 &"GLANCE_TAKES": 0.35,
 &"GLANCE_FAR": 28.0,
 &"RUN_IN": 0.8,
-&"BACK_NOSE": 31.0,
+&"BACK_NOSE": 11.0,
+&"BACK_ROW": 14.0,
+&"BACK_ASIDE": 13.0,
+&"REACH_TAKES": 0.35,
+&"REACH_APART": 0.12,
 &"FLY_AFTER": 0.12,
 &"FLY_TAKES": 0.6,
 &"FLY_WIPES": 0.4,

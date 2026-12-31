@@ -399,7 +399,10 @@ func _process(delta: float) -> void:
 func _shot(called: String) -> void:
 	if DisplayServer.get_name() != "headless":  # headless: only the way there is tried
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg(_out.path_join(called + ".jpg"), QUALITY)
+		var picture := get_viewport().get_texture().get_image()
+		picture.save_jpg(_out.path_join(called + ".jpg"), QUALITY)
+		if "--scan" in OS.get_cmdline_user_args():
+			FileAccess.open(_out.path_join(called + ".json"), FileAccess.WRITE).store_string(JSON.stringify(PageScan.rows(get_tree().root, picture), "\t"))
 	print("SHOT %s at %.2f, %d s" % [called, _clock, Time.get_ticks_msec() / 1000])
 
 

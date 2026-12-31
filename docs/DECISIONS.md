@@ -2006,9 +2006,10 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 ### 2026-12-31 — Raid board: who a trap is about is in its picture
 - FOAM alone is seen close on the first it catches; the foam climbs the legs (`RaidBoardFigures.sunk_in`) and the pulls are harder.
 - CAR FIRE alone goes down to the street only when somebody stands one street before it and goes there next (`RaidBoardShy.who`); they come up, stop, shield themselves and back off, because it shuts its corner. It still burns and holds nobody. Otherwise it stays on the map.
-- BOOMERANG: the trap flashes, they turn round to it, run in, foam bursts up round each; as the loop closes its sticker lies there again, inside the loop. This replaces "the sticker stays away until the camera leaves"; the beads still wait.
-- FLASHOVER: from the moment before the blow the camera takes in all it holds and only pushes in along that one line; the first one stays in the picture and has its loop under the same name.
+- BOOMERANG: the trap flashes, they turn round to it, run in, foam bursts up round each; as the loop closes its sticker lies there again, inside the loop. This replaces "the sticker stays away until the camera leaves"; the beads still wait. They come to lie one before, the others by turns on either side of the street, each with an arm out of the foam, and the camera comes a third closer.
+- FLASHOVER: the camera sees all it holds at the blow and then goes down to the group, twice as close; whoever burnt first is only passed. One loop, round the group. This replaces "one camera line, the first one stays and has its own loop".
 - A burnt house: houses before the street they run up sink (`RaidBoardView.sink_before`), and whoever comes looks at the fire. A scout that stands is square to us: on the slant one leg points up into the air.
+- A leaning loop that the picture's edge cuts by less than a fifth leans on, smaller (`RaidBoardMarks.LOOP_CUT`); before, it became an upright one and crossed who stood at its corners.
 - FALSE ORDERS with our POWER: +0.2 s after the last arrow one more snaps on, before each symbol that was turned round (and at the end of the lit road arrows), with the bolt and light of the late bead, and the station answers. It is there in the frame of the order only.
 - `raid_carfire.json` is made by hand from `raid_first.json`, frames 35 to 37: no recorded raid has somebody before a plain CAR FIRE.
 

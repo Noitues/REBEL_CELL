@@ -6,7 +6,6 @@ extends Node3D
 const DUST := preload("res://shaders/raid_board/raid_dust.gdshader")
 const RING := preload("res://shaders/raid_board/raid_ring.gdshader")
 const CRACK := preload("res://shaders/raid_board/raid_crack.gdshader")
-const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
 const LUMPS: Array[PackedScene] = [preload("res://assets/raid/props/lump0.glb"), preload("res://assets/raid/props/lump1.glb"), preload("res://assets/raid/props/lump2.glb")]
 const SLABS: Array[PackedScene] = [preload("res://assets/raid/props/slab0.glb"), preload("res://assets/raid/props/slab1.glb"), preload("res://assets/raid/props/slab2.glb")]
 const BROKEN: Array[PackedScene] = [preload("res://assets/raid/props/broken0.glb"), preload("res://assets/raid/props/broken1.glb"), preload("res://assets/raid/props/broken2.glb")]
@@ -24,8 +23,6 @@ const DUST_ORDER := 12
 const LIE := 4.0
 ## Seconds foam that was flung about is seen.
 const FLUNG := 0.8
-## It is as bright as foam so many seconds old.
-const FRESH := 0.3
 ## And flies so many times as far as a stone.
 const FOAM_FAR := 3.0
 ## Burning bits of it fly farther, and look as foam does so many seconds after fire took it (least, most).
@@ -148,19 +145,18 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		var half := kind == "WALL" and i < HALVES
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind in ["FOAM", "EMBERS"] else SLABS[(i / 2) % 3])
-		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.2 if kind == "EMBERS" else 1.0))
+		b.mesh = RaidBoardFoam.ball() if kind in ["FOAM", "EMBERS"] else mesh_of(BROKEN[i % 3] if half else SLABS[(i / 2) % 3])
+		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (0.9 if kind == "FOAM" else 0.7 if kind == "EMBERS" else 1.0))
 		if half:
 			size = look.wall_high * bulk * look.metre
 		if kind in ["FOAM", "EMBERS"]:
 			var foam := ShaderMaterial.new()
-			foam.shader = FOAM
+			foam.shader = RaidBoardFoam.DROP
 			foam.render_priority = ORDER
-			foam.set_shader_parameter(&"front", FRESH)
-			foam.set_shader_parameter(&"burst", Vector3(at.x, at.z, 1.0))
+			foam.set_shader_parameter(&"loose", 1.0)
 			foam.set_shader_parameter(&"tone", look.foam_body)
 			if kind == "EMBERS":
-				foam.set_shader_parameter(&"burnt", lerpf(EMBER_AGES.x, EMBER_AGES.y, RaidBoardEffects.luck(i + 9)))
+				foam.set_shader_parameter(&"ember", lerpf(EMBER_AGES.x, EMBER_AGES.y, RaidBoardEffects.luck(i + 9)))
 			b.material_override = foam
 		else:
 			b.material_override = _thin(RaidBoardParts.skin(size, ORDER, true), size)
