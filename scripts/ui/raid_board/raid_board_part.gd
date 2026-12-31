@@ -151,6 +151,16 @@ func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
 
 
+## Whether that loop leans as those points lie, and goes round what stands on them, whole.
+func loop_leans() -> bool:
+	return false
+
+
+## Over which city point the name of combo `combo` hangs; Vector2.INF: over the middle of its loop.
+func named_over(_combo: Dictionary) -> Vector2:
+	return Vector2.INF
+
+
 ## The city points a cue means by `look` `what`, for a word the view does not know.
 func points(_what: String) -> PackedVector2Array:
 	return PackedVector2Array()

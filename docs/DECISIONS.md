@@ -21711,6 +21711,11 @@ Open questions for the designer:
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
 
+## Raid board: MARKET DAY shows what the stall does (2026-12-31)
+- The stall is dark and shut until the trap goes off, then its strings and small stands close round whoever stands nearest to it; it is caught 0.3 s before the name. `RaidBoardBazaar`; numbers `BAZAAR_*`, `STAND_*`, `STRING_*`, `SNAP_*`, `MARCH_*` in `content/config/raid_shots/above.tres`. The last car of the first version is gone.
+- No crowd of light figures, though the order had one: A-213 (no people in the city views) stands. No digits: a JAM or FOAM only holds.
+- Bulbs are drawn as lamps with a socket on a wire of visible width, no longer as dots with a halo.
+- Two answers a part can give: `RaidBoardPart.named_over` (whom the name of a combo hangs over) and `loop_leans` (the loop leans as its points lie).
 ### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
 
 - The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks down on the street from higher (`overview_pitch` 4 -> 14, `overview_up` 95): city up to the bar and roofs in front instead of empty sky and road.

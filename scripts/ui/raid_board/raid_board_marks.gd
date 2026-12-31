@@ -645,6 +645,10 @@ func _put_name() -> void:
 		return
 	_name_by = _loop_ids[0]
 	var at := Vector2(loop.get_center().x, loop.position.y)
+	for p in parts:
+		var whom := p.named_over(c)
+		if stage.near() > 0.5 and whom != Vector2.INF:
+			at.x = clampf(stage.pixel(whom).x, loop.position.x + _named.size.x * 0.5, loop.end.x - _named.size.x * 0.5)
 	var bar := TOP_BAR * (k() if stage.near() < 0.5 else size.y / 1080.0)
 	if at.y - _named.size.y * 0.8 < bar * 0.75 and loop.size.y > _named.size.y * 3.0:  # no room above a large one: on its lower edge, not on who is in it
 		at.y = loop.end.y + _named.size.y * 0.3
@@ -714,6 +718,10 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 					pts[i] = stage.pixel(pts[i])
 				_loop_since = PackedFloat32Array([INF])
 				_loop_ids = [0]
+				if p.loop_leans():
+					for i in pts.size():
+						pts[i].y -= body * 0.4
+					return [_clear_of(pts)]
 				return [PencilShapes.bounds(pts).grow(body * RING_R * 0.6).intersection(stage.room().grow(-RING_EDGE))]
 	var whole := _loop_of(c)
 	_loop_since = PackedFloat32Array([Array(_met_since).min() if not _met_since.is_empty() else INF])
