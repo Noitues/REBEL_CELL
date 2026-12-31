@@ -41,6 +41,9 @@ map (slice 3) does. The rule already runs: every won netrun puts a level into th
 1. `CityAnswer.leaving(gs, places, way, site, op)` **before** `site:ID@OP` is applied: from the map, which sends that move (fight). In a resumed run: without site and op.
 2. When `ready()` is true (map or briefing, the reward settled): `CityRound.run_over(answer.turn(places, way), end)`.
 3. `AnswerView.waiting_pressed(place)` and `level_pressed(person)`: `CityAnswer.asks(gs, place)` says which page, for whom, and why the rules refuse it now.
+4. **`/root`:** in `BGame.open_hq`, when the city is the map: `RootWay.over(hq, view)` after `hq.setup(gs)` and **before** the other `hq.closed.connect`. It hides the page's wheel, flies, plays the slap,
+   closes the page when nothing waits any more, and frees itself. Lab: `tools/transition_lab/root_way_lab.tscn`.
+   What a city view raises (a photo in the hand, the sign of what waits) has `z_index` up to 2, so any other page over it needs 3, as `RootWay` gives the HQ screen.
 
 ## In the view already (this branch, lab run `answer_lab --run=port`)
 

@@ -21240,3 +21240,9 @@ Ruled by the orchestrator, 2026-12-31:
 - `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
 - A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
 - What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
+
+## 2026-12-31 - The way to /root and back in the port's pages (storyboard G2, group "answer")
+
+- `RootWay` lies over `BHqScreen`: the house's coin grows into the wheel, the doctrine slams onto its wedge, the wheel goes home into the house. Look: `content/config/root_way_look.tres` (`RootWayLookData`, rule 8, smoke check `_root_way_look`).
+- The torn edge of the first build is left out: in the port a doctrine sticker is the whole wedge, so what lands is already the new wedge.
+- **Open for the designer:** opened while a doctrine waits, the HQ closes by itself once none waits any more (board G2, shots 9 and 10). Opened for anything else it stays. Is that right for a page where one can also buy and repair?
