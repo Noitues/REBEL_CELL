@@ -14,7 +14,7 @@ var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
 var _offered: Array = []
-var _seen: Array[String] = []
+var _windows: HelixWindows = null
 var _bloom_now := INF  # metres above the ground
 var _bloom_goal := 0.0
 var _bloom_rate := 0.0
@@ -30,8 +30,8 @@ func _process(delta: float) -> void:
 		_raise()
 		prepared.emit()
 	super(delta)
-	if _built:
-		_open_seen()
+	if _windows != null:
+		_windows.look(_hall_id)
 	if is_finite(_bloom_now) and _bloom_now != _bloom_goal:
 		_bloom_now = move_toward(_bloom_now, _bloom_goal, minf(delta, LONGEST_FRAME) * _bloom_rate)
 		_lay_bloom()
@@ -59,7 +59,11 @@ func _raise() -> void:
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)
 		halls[id] = hall_of
-	_open_seen()
+	_windows = HelixWindows.new(world, data.rooms())
+	_windows.halls = halls.duplicate()
+	_windows.glow = _glow
+	_windows.signs = _signs.duplicate()
+	_windows.look(_hall_id)
 	for id: String in _light:
 		_show_room(id)
 
@@ -104,52 +108,43 @@ func _hang_signs() -> void:
 			_signs.append(sign)
 
 
-## The halls whose windows look at the eye stand open, the others are the Core's own.
-func _open_seen() -> void:
-	var eye := world.camera.transform().origin
-	_glow.look_from(eye)
-	for s in _signs:
-		s.set_lit(world.core.power_at(s.position.y / world.look.metre))
-	var now: Array[String] = []
-	for id: String in halls:
-		var h := halls[id]
-		h.visible = (eye - h.global_position).dot(h.global_basis.z) > 0.0 or id == _hall_id
-		if h.visible:
-			now.append(id)
-	if now == _seen:
-		return
-	_seen = now
-	var windows: Array[Transform3D] = []
-	var sizes := PackedVector3Array()
-	var ovals: Array[bool] = []
-	for id in _seen:
-		var r: Dictionary = data.rooms()[id]
-		windows.append(r["window"])
-		sizes.append(Vector3(r["half"].x, r["half"].y, float(HelixRouteData.helix()["deep"])))
-		ovals.append(r["oval"])
-	world.core.open_rooms(windows, sizes, ovals)
+## The Core stays as the run saw it when its page goes, for a camera that still looks at it.
+func leave_standing() -> Callable:
+	hall = null
+	_hall_id = ""
+	if _windows != null:
+		_windows.stay()
+	return _take_from()
 
 
 func _exit_tree() -> void:
 	close_hall()
-	for id in halls:
-		if is_instance_valid(halls[id]):
-			halls[id].queue_free()
+	_take_from().call()
+
+
+## What takes everything of the run away from the Core; from now on this has none of it.
+func _take_from() -> Callable:
+	if _windows == null:
+		return func() -> void: pass
+	var out := _clear_core.bind(world, _windows, _pane)
+	_windows = null
 	halls.clear()
-	for s in _signs:
-		if is_instance_valid(s):
-			s.queue_free()
-	if is_instance_valid(_glow):
-		_glow.queue_free()
 	_signs.clear()
-	if is_instance_valid(world) and is_instance_valid(world.core):
-		if is_instance_valid(_pane):
-			world.core.drop_pane(_pane)
-		world.core.open_rooms([], PackedVector3Array(), [])
-		world.core.set_bloom(0.0, 1.0, 0.0)
-		world.core.set_glass(0.0)
-	if is_instance_valid(world):
-		world.set_glow(0.0, 0.0, 1.0)
+	return out
+
+
+static func _clear_core(on: World, windows: HelixWindows, pane: MeshInstance3D) -> void:
+	if is_instance_valid(windows):
+		windows.clear()
+	if not is_instance_valid(on):
+		return
+	if is_instance_valid(on.core):
+		if is_instance_valid(pane):
+			on.core.drop_pane(pane)
+		on.core.open_rooms([], PackedVector3Array(), [])
+		on.core.set_bloom(0.0, 1.0, 0.0)
+		on.core.set_glass(0.0)
+	on.set_glow(0.0, 0.0, 1.0)
 
 
 func open_hall(id: String) -> WorldRoom:

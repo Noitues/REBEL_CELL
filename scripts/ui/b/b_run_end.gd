@@ -63,10 +63,10 @@ func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 		if _loot != null and not _holds and gs.c.screen != BCampaignState.SCREEN_NRWARD:
 			_loot_goes()
 		return _holds
-	if not on or room.view == null or room.run == null or room.run.at_their_hq or not room.view.rig.is_prepared():
-		return false  # their HQ has no street, or the game was loaded here: the page says it
+	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
+		return false  # the game was loaded here: the page says it
 	_edge = edge_of(gs, room)
-	if _edge == &"":
+	if _edge == &"" or (_edge == RunEndStage.TAKEN and room.run.at_their_hq):  # their HQ taken is the campaign's end
 		return false
 	_sheet = page if _edge == RunEndStage.TAKEN else null
 	_lost_page = gs.c.screen == BCampaignState.SCREEN_REWARD
@@ -176,6 +176,12 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 
 func _place(room: BStage) -> EndPlace:
 	var view := room.view
+	if view is HelixRouteView:
+		view.stand_behind(view.modulate.r)
+		view.ground().set_room_walked(room.run.current, 0.0)
+		var core := EndCore.new(view.ground().world, view.room_now(), (view as HelixRouteView).last_room)
+		core.lift = EndWorld.fight_lifts(view)
+		return core
 	var node := room.run.current
 	view.stand_behind(view.modulate.r)
 	var lift := EndWorld.fight_lifts(view)
