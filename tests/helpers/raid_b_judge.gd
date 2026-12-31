@@ -34,7 +34,7 @@ func play(path: String) -> void:
 	for i in list.size():
 		var then: Dictionary = f["then"][i]
 		var events: Array[Dictionary] = []
-		var no := _move(raid, list[i], events)
+		var no := move(raid, list[i], events)
 		moves += 1
 		var place := "move %d %s" % [i, list[i]]
 		for k: String in then["was"]:
@@ -55,8 +55,10 @@ func play(path: String) -> void:
 		if _differs(f["name"], place, want, RaidBTold.of(raid.state)):
 			return
 		for q: Array in then["asks"]:
-			if _answer(raid, q) != str(q[-1]):
-				wrong.append("%s, %s: %s says '%s', in the browser '%s'" % [f["name"], place, q.slice(0, -1), _answer(raid, q), q[-1]])
+			var said := _answer(raid, q)
+			var want_said: Variant = RaidBTold.plain(q[2] if q[0] == "why" else q[-1])
+			if said != str(want_said):
+				wrong.append("%s, %s: %s says '%s', in the browser '%s'" % [f["name"], place, q, said, want_said])
 				return
 		if then.has("ev") and _differs(f["name"], place + " events", {"ev": then["ev"]}, {"ev": RaidBTold.plain(events)}):
 			return
@@ -77,6 +79,13 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.open = PackedInt32Array(given.get("open", []))
 	o.streets = streets_of(given["base"])
 	o.standing_blocks = PackedInt32Array(given.get("standing", {}).get("blocks", []))
+	for x: Dictionary in given.get("standing", {}).get("traps", []):
+		var t := RaidBTrap.new()
+		t.corner = int(x["n"])
+		t.kind = x["kind"]
+		t.twin = x.get("twin", false)
+		t.who = str(x.get("who", ""))
+		o.standing_traps.append(t)
 	o.lasting.assign(given.get("lasting", []))
 	for q: Dictionary in given["crew"]:
 		o.crew.append(RaidBPerson.new(q["sign"], q["kind"]))
@@ -112,7 +121,8 @@ static func streets_of(b: Dictionary) -> RaidBStreets:
 	return s
 
 
-func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
+## Makes one of the browser's moves; `events` takes what a step tells. Returns why it was refused, or "".
+func move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 	match m[0]:
 		"guard":
 			return raid.guard(m[1])
@@ -126,6 +136,30 @@ func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 			return raid.gate(int(m[1]))
 		"undo":
 			return raid.undo()
+		"trap":
+			return raid.trap(int(m[1]), m[2])
+		"twin":
+			return raid.twin(int(m[1]))
+		"wire":
+			return raid.wire(int(m[1]))
+		"aim":
+			return raid.aim(int(m[1]), int(m[2]))
+		"rearm":
+			return raid.rearm(int(m[1]))
+		"rewire":
+			return raid.rewire(int(m[1]), int(m[2]))
+		"retool":
+			return raid.retool(int(m[1]), m[2])
+		"fire":
+			return raid.fire(_use(m[1]))
+		"sacrifice":
+			return raid.burn(m[1])
+		"spring":
+			RaidBSpring.spring(raid.state, _use(m[1]))
+			return ""
+		"settle":
+			RaidBEnd.settle(raid.state)
+			return ""
 		"start":
 			return raid.start()
 		"step":
@@ -136,6 +170,12 @@ func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 	return "no such move: %s" % m[0]
 
 
+static func _use(x: Dictionary) -> RaidBUse:
+	if x.has("yard"):
+		return RaidBUse.yard(int(x["yard"]), int(x.get("off", -1)))
+	return RaidBUse.span(int(x["feature"])) if x.has("feature") else RaidBUse.trap(int(x["trap"]))
+
+
 ## The answer to a question of the judge.
 func _answer(raid: RaidB, q: Array) -> String:
 	match q[0]:
@@ -143,6 +183,16 @@ func _answer(raid: RaidB, q: Array) -> String:
 			return raid.no_block(int(q[1]))
 		"noMove":
 			return raid.no_move(int(q[1]))
+		"noTrap":
+			return raid.no_trap(int(q[1]))
+		"kitAt":
+			return str(raid.kit_at(int(q[1]), q[2]))
+		"why":
+			var ids := raid.affected(_use(q[1])).map(func(u: RaidBUnit) -> int: return u.id)
+			var want: Array = RaidBTold.plain(q[3])
+			if not q[1].has("yard") and ids != want:
+				return "reaches %s, not %s" % [ids, want]
+			return raid.why(_use(q[1]))
 	return "no such question: %s" % q[0]
 
 

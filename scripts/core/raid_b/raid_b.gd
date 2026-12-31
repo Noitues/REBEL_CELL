@@ -52,6 +52,81 @@ func gate(e: int) -> String:
 	return RaidBPlacing.gate(state, e)
 
 
+## A trap of this kind on corner `n`: while we plan, or once a round one held back while they walk. Again on a new one: takes it back.
+func trap(n: int, kind: String) -> String:
+	return RaidBLaying.trap(state, n, kind)
+
+
+## Why no trap can go on corner `n` now, whatever lies there, or "".
+func no_trap(n: int) -> String:
+	return RaidBLaying.no_trap(state, n)
+
+
+## How many traps of this kind can go on corner `n`.
+func kit_at(n: int, kind: String) -> int:
+	return RaidBLaying.kit_at(state, n, kind)
+
+
+## DOUBLE UP: doubles the trap placed on corner `n` this round, or takes that back while we plan.
+func twin(n: int) -> String:
+	return RaidBLaying.twin(state, n)
+
+
+## TRIPWIRES: wires the trap on corner `n`, or takes that back while we plan.
+func wire(n: int) -> String:
+	return RaidBLaying.wire(state, n)
+
+
+## A FIXER makes the sprung trap on corner `n` ready again.
+func rearm(n: int) -> String:
+	return RaidBLaying.rearm(state, n)
+
+
+## REROUTE moves the ready trap of corner `n` to corner `to`.
+func rewire(n: int, to: int) -> String:
+	return RaidBLaying.rewire(state, n, to)
+
+
+## A GHOST chooses the side street of the FALSE ORDERS on corner `n`.
+func aim(n: int, to: int) -> String:
+	return RaidBLaying.aim(state, n, to)
+
+
+## A HAGGLER turns the ready trap on corner `n` into another kind.
+func retool(n: int, kind: String) -> String:
+	return RaidBLaying.retool(state, n, kind)
+
+
+## Everything that can still be set off, whether or not it would do anything now.
+func ready() -> Array[RaidBUse]:
+	return RaidBTargets.ready(state)
+
+
+## Why setting `x` off now would do nothing, or "".
+func why(x: RaidBUse) -> String:
+	return RaidBTargets.why(state, x)
+
+
+## The units `x` would do something to now.
+func affected(x: RaidBUse) -> Array[RaidBUnit]:
+	return RaidBTargets.affected(state, x)
+
+
+## The roadblocks of which one has to go before a container may shut street `e`.
+func openers(e: int) -> PackedInt32Array:
+	return RaidBTargets.openers(state, e)
+
+
+## Sets `x` off.
+func fire(x: RaidBUse) -> String:
+	return RaidBSpring.fire(state, x)
+
+
+## Burns card `k`.
+func burn(k: String) -> String:
+	return RaidBCards.burn(state, k)
+
+
 ## Takes back the last move of this planning.
 func undo() -> String:
 	return RaidBPlacing.undo(state)
@@ -62,6 +137,9 @@ func start() -> String:
 	if state.phase != Phase.PLAN:
 		return NOT_NOW
 	RaidBPlaying.plan(state)
+	# from now on the wired trap stays the wired one
+	if RaidBTraps.wired(state) != null:
+		state.traps = RaidBTraps.changed(state.traps, func(t: RaidBTrap) -> RaidBTrap: return t.as_live() if t.wired else t)
 	state.phase = Phase.RUN
 	state.undo = []
 	RaidBEnd.settle(state)
@@ -76,7 +154,7 @@ func step() -> Array[Dictionary]:
 		return events
 	var was := s.round
 	s.steps += 1
-	s.evidence = maxi(0, s.evidence - (2 if s.fast > 0 else 1) * s.burning())
+	s.evidence = maxi(0, s.evidence - (2 if s.fast > 0 else 1) * s.burning() - (RaidBCombos.number(s, "LOADING", &"n") if s.load > 0 else 0))
 	s.fast = maxi(0, s.fast - 1)
 	RaidBWalk.advance(s, events)
 	var boat := mini(s.evidence, s.rules.boat * int(s.sites.get("HARBOR", 0)))
@@ -173,6 +251,11 @@ static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> R
 		s.gates.append(RaidBGate.new(es, false, rules.gate_opens, rules.gate_shuts))
 	for e in order.standing_blocks:
 		RaidBPlacing.leave_standing(s, s.map.city_street.find(e))
+	for t in order.standing_traps:
+		var n := s.map.city_corner.find(t.corner)
+		if n >= 0 and not s.map.is_place(n) and RaidBPlacing.walk_from(s)[n] >= rules.ahead:
+			RaidBLaying.lay(s, t.as_new(n))
+			s.old_traps.append(n)
 	for q in s.crew:
 		var d: int = order.locks.get(q.sign, RaidBMap.NONE)
 		if s.posts.any(func(p: RaidBPost) -> bool: return p.district == d) and s.posted(d).is_empty():

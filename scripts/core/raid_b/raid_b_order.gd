@@ -15,6 +15,8 @@ var streets: RaidBStreets = null
 var lasting: Array[Dictionary] = []
 ## Streets with a roadblock from an earlier raid, by the city's numbers.
 var standing_blocks: PackedInt32Array = []
+## Traps that still lie from an earlier raid, on corners of the city.
+var standing_traps: Array[RaidBTrap] = []
 ## Call signs and classes, in the order of the roster.
 var crew: Array[RaidBPerson] = []
 ## Upgrades in the order they were gained, one entry a rank.

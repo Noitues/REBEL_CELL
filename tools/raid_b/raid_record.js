@@ -3,6 +3,7 @@
 // Usage: node tools/raid_b/raid_record.js <out folder> [--campaigns 1-4] [--alone 1-4] [--only <name>[,<name>]] [--slice 1]
 //   --slice: only what the port has by then (docs/handoff/raid_reintegration/PORT_PLAN.md 4): 1 nobody places anything, 3 only roadblocks and gates. No upgrades, talents or leftovers, and dice play. Without it: all.
 //   --campaigns: every raid of these campaigns, their netruns counted as won: lasting works, locked posts, talents, the last raid.
+//   --aimed: tries these seeds until every combo of --want (HIJACK,WRONGWAY,MUD) has come up three times, with dice that look for it: what dice alone never do. Only raids that show one are written.
 //   --alone: for each of these seeds the four kinds of raid by themselves, with upgrades and talents dealt by the seed; the seed settles who plays: one of the browser's two bots, or dice.
 // One file a raid, <name>.json:
 //   {name, bot, seed, opts: what newRaid is given (base: its streets as they were in the end), first: the raid before the first move, moves: [[move, ...arguments]],
@@ -51,13 +52,13 @@ function movesOf(s, play, all) {
 /** The raid played again from its moves, written down. */
 function record(name, bot, seed, opts, moves, end) {
   const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), then = []; let was = told(s); const first = was;
-  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
+  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; else if (no && no.err) o.no = no.err; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
   const { lasting, held, open, world, map, ...base } = s.streets, text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
 }
 /** What is given to a raid of this slice: no more than is ported by then. */
 const cut = o => SLICE > 9 ? o : Object.assign({}, o, SLICE < 7 ? { power: [] } : {}, SLICE < 8 ? { talents: {} } : {}, SLICE < 4 ? { standing: { blocks: SLICE < 3 || !o.standing ? [] : o.standing.blocks, traps: [] } } : {});
 /** A player that plays by dice alone: any move there is, on any place there is. For what the bots never do: gates, REROUTE, a HAGGLER, the cards. */
-function dicePlay(s, seed) {
+function dicePlay(s, seed, want) {
   const still = SLICE < 3, walls = SLICE === 3;
   const r = W.rng(seed * 53 + 7), of = l => l[Math.floor(r() * l.length)], m = S.mapOf(s), near = () => { const u = of(S.live(s)); return u ? of(S.route(s, u).slice(0, 12)) : of(m.nodes).i; }, street = () => { const n = near(), l = of(m.adj[n]); return l ? l.e : 0; };
   const place = () => { const x = walls ? 0.94 * +(r() < 0.1) : r(); if (x < 0.4) S.block(s, street()); else if (x < 0.85) S.trap(s, near(), of(S.KINDS)); else if (x < 0.9 && s.traps.length) S.twin(s, of(s.traps).n); else if (x < 0.93 && s.traps.length) S.wire(s, of(s.traps).n); else if (x < 0.96 && s.gates.length) S.gate(s, of(of(s.gates).es)); else if (s.traps.length) { const t = of(s.traps), l = S.sides(s, t.n); if (l.length) S.aim(s, t.n, of(l)); } };
@@ -66,10 +67,18 @@ function dicePlay(s, seed) {
     const x = r(), ready = S.ready(s).filter(q => !S.why(s, q)); if (x < 0.4) { if (ready.length) S.fire(s, of(ready)); } else if (x < 0.5) place(); else if (x < 0.6 && s.blocks.length) S.drive(s, of(s.blocks), street()); else if (x < 0.65 && s.gates.length) S.gate(s, of(of(s.gates).es));
     else if (x < 0.72 && s.fired.length) S.rearm(s, of(s.fired).n); else if (x < 0.8 && s.traps.length) S.rewire(s, of(s.traps).n, near()); else if (x < 0.84 && s.traps.length) S.retool(s, of(s.traps).n, of(S.KINDS)); else if (x < 0.88 && s.cards.length) S.sacrifice(s, of(s.cards)); else if (s.yard > 0) { const e = street(), w = S.why(s, { yard: e }), off = /^Choose/.test(w) ? of(S.openers(s, e)) : undefined; if (!w || off !== undefined) S.fire(s, off === undefined ? { yard: e } : { yard: e, off }); }
   };
+  // aimed: the traps of the combo beside each other on somebody's way, and whatever makes it come up now or in the next steps
+  const lay = () => {
+    const l = S.live(s), big = l.filter(u => u.kind === 'TRUCK'), u = of(want === 'HIJACK' && big.length ? big : l), way = u ? S.route(s, u).slice(0, 14) : [], muddy = n => m.adj[n].some(x => m.slow.has(x.e)), one = n => m.adj[n].some(x => m.one.has(x.e));
+    const fit = want === 'MUD' ? way.filter(n => m.adj[n].some(x => muddy(x.to)) || muddy(n)) : want === 'WRONGWAY' ? way.filter((n, i) => i && (one(n) || one(way[i - 1]))) : way, n = of(fit.length ? fit : way); if (n === undefined) return; const by = of(m.adj[n]).to;
+    if (want === 'MUD') S.trap(s, n, 'FOAM'); else { if (!s.traps.some(x => x.n === n)) S.trap(s, n, 'ORDERS'); if (want === 'HIJACK' && !s.traps.some(x => x.n === by)) S.trap(s, by, 'FOAM'); }
+  };
+  const shows = l => { const c = S.copy(s); c.combo = []; c.undo = []; for (const x of l) { if (S.why(c, x)) return false; S.spring(c, x); } for (let k = 0; k < 4 && !c.combo.some(x => x.kind === want); k++) S.advance(c); return c.combo.some(x => x.kind === want); };
+  const seek = () => { const l = S.ready(s), two = []; l.forEach(x => { two.push([x]); l.forEach(y => { if (x !== y) two.push([x, y]); }); }); const hit = two.sort((a, b) => a.length - b.length).find(shows); if (hit) hit.forEach(x => S.fire(s, x)); return !!hit; };
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
     if (s.phase === 'crew') { const p = s.places.filter(q => !S.staffed(s, q.d)), q = s.crew.filter(x => s.at[x.sign] === undefined); if (p.length && q.length) S.post(s, (s.goals && p.find(x => x.must) || p[0]).d, of(q).sign); else S.guard(s, of(s.crew).sign); if (r() < 0.2) S.post(s, of(s.places).d); continue; }
-    if (s.phase === 'stay') { S.stay(s, r() < 0.4); continue; } if (s.phase === 'plan') { if (!still) { for (let k = 0; k < 14; k++) place(); if (r() < 0.3) S.undo(s); } S.start(s); continue; }
-    for (let k = 0; k < 3 && s.phase === 'run' && !still; k++) if (r() < 0.45) act(); if (s.phase === 'run') S.step(s);
+    if (s.phase === 'stay') { S.stay(s, r() < 0.4); continue; } if (s.phase === 'plan') { if (!still) { if (want) for (let k = 0; k < 12; k++) lay(); for (let k = 0; k < (want ? 2 : 14); k++) place(); if (r() < 0.3) S.undo(s); } S.start(s); continue; }
+    if (want && s.phase === 'run' && !(s.combo || []).some(x => x.kind === want)) { if (!seek() && r() < 0.03) act(); } else for (let k = 0; k < 3 && s.phase === 'run' && !still; k++) if (r() < 0.45) act(); if (s.phase === 'run') S.step(s);
   } if (s.phase !== 'done') throw new Error('it does not end: ' + s.phase);
 }
 const all = [], playing = (which, s, seed) => () => which === 'dice' ? dicePlay(s, seed) : B.play(which, s, seed, { quick: which === 'careful', tries: 1 });
@@ -78,13 +87,19 @@ function one(name, bot, seed, opts, s, play) {
   if (SLICE < 99 && (!ONLY.length || ONLY.includes(name))) { const o = cut(opts), q = S.newRaid(seed, JSON.parse(JSON.stringify(o))), moves = movesOf(q, playing('dice', q, seed), true); all.push(record(name, 'dice', seed, o, moves, told(q))); play(); return; }
   if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play, bot === 'dice'); all.push(record(name, bot, seed, opts, moves, told(s))); }
 
+/** The lasting works two of the combos need: side streets of their way under RUBBLE, or ONE WAY. */
+function ground(s, k, seed) {
+  if (k === 'HIJACK') return []; const m = S.mapOf(s), r = W.rng(seed * 61 + 9), way = S.route(s, s.units[0]).slice(4, -2), on = new Set(way), n = W.deal(way, 1, r)[0], l = m.adj[n].filter(x => !on.has(x.to) && m.edges[x.e].city !== undefined);
+  const c = s.streets.corners[n], all = l.map(x => m.edges[x.e].city); return !all.length ? [] : [k === 'MUD' ? { kind: 'RUBBLE', n: c, all } : { kind: 'ONEWAY', e: all[0], from: c, all: all.map(e => [e, c]) }];
+}
 /** Raids by themselves, as bal.js raids: what somebody has by then, dealt by the seed; every seed another bot. */
 const HAVE = [[1, 1, 0], [3, 2, 1], [5, 3, 2], [6, 3, 4]];
-function alone(seed) {
+function alone(seed, want) {
   for (let raid = 0; raid < 3; raid++) {
     const r = W.rng(seed * 57 + raid), [powers, sigs, majors] = HAVE[raid], power = W.deal(S.POWERS, 4, r).concat(W.deal(S.POWERS, 4, r)).slice(0, powers), crew = [0, 1, 2].map(k => ({ sign: S.signOf(seed, k), kind: S.CLASSES[(seed + k) % 4] })), talents = {}; crew.forEach((x, k) => { talents[x.sign] = k < sigs ? W.deal(GR.SIGS.filter(i => GR.LINES_OF[i].cls === x.kind), 1, r) : []; });
     for (let i = 0; i < majors; i++) { const x = crew[i % 3]; talents[x.sign].push(W.deal(GR.MAJORS_OF[x.kind].filter(k => !talents[x.sign].includes(k)), 1, r)[0]); } crew.forEach(x => talents[x.sign].push(W.deal(GR.MINOR, 1, r)[0]));
     const w = W.worldOf(seed), sd = S.raidSeed(seed, raid), more = w.districts.map(d => d.i).filter(d => d !== w.home && !w.start.includes(d) && w.districts[d].next.some(i => w.start.includes(i))), held = w.start.concat(W.deal(more, raid, r)), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] }), opts = { raid, hard: seed % 3 > 0 && raid > 0, power, world: seed, held, target, base, crew, talents, more: GR.WAVE.EVIDENCE[raid] }, bot = BOTS[(seed + raid) % 3], s = S.newRaid(sd, opts);
+    if (want) { for (const k of want) if ((found[k] || 0) < 3) { const o = Object.assign(cut(opts), { lasting: ground(s, k, seed) }), copy = () => S.newRaid(sd, JSON.parse(JSON.stringify(o))), t = copy(); dicePlay(t, seed, k); if (!t.combo.some(c => c.kind === k)) continue; found[k] = (found[k] || 0) + 1; const q = copy(), moves = movesOf(q, () => dicePlay(q, seed, k), true); all.push(record('aimed_' + k + '_' + seed + '_' + raid, 'dice', sd, o, moves, told(q))); } continue; }
     one('alone_' + seed + '_' + raid, bot, sd, opts, s, playing(bot, s, seed));
   }
 }
@@ -96,7 +111,7 @@ function campaign(seed) {
     let at = null; S.newRaid = (sd, o) => { at = [sd, o]; return make(sd, o); }; G.again(); S.newRaid = make; const bot = BOTS[(seed + n) % 3]; one('campaign_' + seed + '_' + n, bot, at[0], at[1], c.s, playing(bot, c.s, seed * 10 + n)); n++; const no = S.closeRaid(c); if (no) throw new Error('close: ' + no);
   }
 }
-fs.mkdirSync(OUT, { recursive: true }); span(arg('campaigns')).forEach(campaign); span(arg('alone')).forEach(alone);
+fs.mkdirSync(OUT, { recursive: true }); span(arg('campaigns')).forEach(campaign); span(arg('alone')).forEach(x => alone(x)); const found = {}, wanted = (arg('want', 'HIJACK,WRONGWAY,MUD')).split(','); span(arg('aimed')).forEach(x => { if (wanted.some(k => (found[k] || 0) < 3)) alone(x, wanted); });
 // what was met: what no raid here shows is not compared
 const met = {}, see = (k, x) => { met[k] = met[k] || {}; met[k][x] = (met[k][x] || 0) + 1; }; all.forEach(q => { const s = q.s; see('raid', s.raid + (s.hard ? ' hard' : '')); see('bot', q.bot); (s.combo || []).forEach(c => see('combo', c.kind)); s.power.forEach(k => see('upgrade', k)); Object.values(s.talents || {}).flat().forEach(k => see('talent', k)); Object.keys(s.sites).forEach(k => see('site', k)); s.crew.forEach(x => see('class', x.kind)); see('end', s.result.clean ? 'clean' : s.result.stayed ? 'stayed' : 'left'); s.gone.forEach(k => see('card', k)); });
 all.forEach(q => JSON.parse(fs.readFileSync(path.join(OUT, q.name + '.json'))).moves.forEach(m => see('move', m[0])));

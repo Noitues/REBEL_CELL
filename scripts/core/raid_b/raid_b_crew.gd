@@ -34,6 +34,8 @@ static func outfit(s: RaidBState) -> void:
 		for k in q.traps:
 			_add(s, k, q.sign, i if last else -1)
 		s.hand_blocks += q.roadblocks
+	_add_spares(s)
+	s.drops = 1 + (s.rules.lift_drops if s.has_upgrade("LIFT") else 0)
 	s.yard = s.rules.freight * int(s.sites.get("FREIGHT", 0))
 	s.radio = 0
 	supply(s)
@@ -56,7 +58,7 @@ static func outfit(s: RaidBState) -> void:
 static func supply(s: RaidBState) -> void:
 	var r := s.rules
 	var had := s.hand_blocks
-	var more := r.garage * int(s.sites.get("GARAGE", 0))
+	var more := r.garage * int(s.sites.get("GARAGE", 0)) + (r.minute_more if s.has_upgrade("MINUTE") else 0)
 	s.hand_blocks = maxi(had, mini(r.roadblocks_held + more, had + r.roadblocks + more + (r.holder_blocks if s.skill == "SAPPER" else 0)))
 	if s.is_last():
 		s.gunned = []
@@ -74,10 +76,19 @@ static func supply(s: RaidBState) -> void:
 	s.gates = gates
 	s.placed_blocks = []
 	s.placed_traps = []
+	if s.sites.has("HARBOR"):
+		s.used = PackedInt32Array(Array(s.used).filter(func(i: int) -> bool: return s.map.kinds[s.map.spans[i]] != RaidBoardCity.Kind.BRIDGE))
+	s.twins = r.at_rank(r.twins, s.rank("DOUBLE")) if s.has_upgrade("DOUBLE") else 0
 	s.moved = 0
 	s.live_block = false
 	s.live_trap = false
 	s.undo = []
+
+
+## The kinds of trap the crew brings, in their order.
+static func kinds(s: RaidBState) -> Array[String]:
+	return RaidBState.TRAPS.filter(func(k: String) -> bool:
+		return s.crew.any(func(q: RaidBPerson) -> bool: return s.rules.class_of(q.kind).brings.has(k)))
 
 
 ## The sites with somebody there now: {kind: how many}. One that has fallen brings nothing.
@@ -247,6 +258,25 @@ static func lose_place(s: RaidBState, i: int) -> void:
 	own[i] = _none()
 	s.own = own
 	s.bag = s.bag.filter(func(p: RaidBPiece) -> bool: return p.place != i)
+
+
+## The traps upgrades add: nobody's.
+static func _add_spares(s: RaidBState) -> void:
+	var r := s.rules
+	var have := kinds(s)
+	var more: Array = []
+	for family in r.family_gives:
+		if not s.has_upgrade(family):
+			continue
+		var gives := Array(r.family_gives[family])
+		var ours := gives.filter(func(k: String) -> bool: return have.has(k))
+		more.append(gives[0] if ours.is_empty() else ours[0])
+	if s.has_upgrade("MINUTE"):
+		var l: Array = have if not have.is_empty() else ["JAM"]
+		more.append_array(RaidBDice.new(s.order.seed_number * 47 + 5).deal(l + l + l, r.at_rank(r.minute_traps, s.rank("MINUTE"))))
+	for k: String in more:
+		s.kit[k] += 1
+		s.hand_traps += 1
 
 
 static func _add(s: RaidBState, kind: String, sign: String, place: int) -> void:

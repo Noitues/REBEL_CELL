@@ -10980,3 +10980,5 @@ Open questions for the designer:
 - Slice 3: roadblocks (held ones, those of the MARKET, a SAPPER's and a GUNNER's own in the last raid), moving them, STEEL GATES, taking back, the reason why not, SPILL, SLAMMED SHUT and GATE JAM. The 30 combos are `content/raid_b/combo_*.tres` (new schema `RaidBComboData`); how the others happen follows with the traps.
 - STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
 - The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
+- Slices 4 to 7: the five traps, scouts, commanders, bridges, containers, cards, all 30 combos and all upgrades. `RaidBTargets.why` is the one rule for what can be used; RUN's stops and TRIPWIRES ask the same. New numbers in `RaidBData` (groups Traps and Upgrades), the browser's.
+- Lists of a raid are replaced, never changed in place (`Array.assign` changes in place): a look ahead shares them. `test_raid_b_raid.gd` holds that after every move.

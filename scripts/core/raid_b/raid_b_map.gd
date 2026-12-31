@@ -6,9 +6,10 @@ extends RefCounted
 const NONE := -1
 const FAR := RaidBWays.FAR
 
-## Per corner: its number in the city, whose it is (RaidBHold), the tunnel it lies in or -1.
+## Per corner: its number in the city, whose it is (RaidBHold), where it lies in metres, the tunnel it lies in or -1.
 var city_corner: PackedInt32Array = []
 var zone: PackedInt32Array = []
+var spots: PackedVector2Array = []
 var tunnel_of: PackedInt32Array = []
 ## Per street: its number in the city, its ends, its kind (RaidBoardCity.Kind), whose it is; 1: nobody gets through.
 var city_street: PackedInt32Array = []
@@ -40,6 +41,7 @@ var lines: PackedInt32Array = []
 var goals: PackedInt32Array = []
 var aims: PackedInt32Array = []
 
+var _areas: Dictionary[Vector2i, PackedInt32Array] = {}
 var _hops: Dictionary[int, PackedInt32Array] = {}
 var _fields: Dictionary[Array, RaidBField] = {}
 var _walks: Dictionary[Array, PackedInt32Array] = {}
@@ -54,6 +56,7 @@ func _init(city: RaidBCity, hold: RaidBHold, streets: RaidBStreets, lasting: Arr
 	for i in city_corner.size():
 		number[city_corner[i]] = i
 		zone.append(hold.corners[city_corner[i]])
+		spots.append(city.corners[city_corner[i]])
 	var street_number: Dictionary[int, int] = {}
 	for e in city.ends.size():
 		var a := number[city.ends[e].x]
@@ -141,6 +144,48 @@ func walk_from(from: PackedInt32Array, blocks: PackedInt32Array, shut: PackedInt
 		_walks.clear()
 		_walks[key] = far(from, no)
 	return _walks[key]
+
+
+## The corners within `r` blocks of corner `n`, in their order; in a tunnel all of the tunnel.
+func area(n: int, r: int) -> PackedInt32Array:
+	if tunnel_of[n] >= 0:
+		return tunnels[tunnel_of[n]]
+	var key := Vector2i(n, r)
+	if not _areas.has(key):
+		_areas[key] = near(PackedInt32Array([n]), r)
+	return _areas[key]
+
+
+## The corners within `r` blocks of any of `from`, in their order.
+func near(from: PackedInt32Array, r: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for n in zone.size():
+		for a in from:
+			if hop(a)[n] <= r:
+				out.append(n)
+				break
+	return out
+
+
+## The street that leads from corner `a` to corner `b` beside it, or -1.
+func street_between(a: int, b: int) -> int:
+	for i in range(first[a], first[a + 1]):
+		if to[i] == b:
+			return by[i]
+	return NONE
+
+
+## The middle of street `e`, as the crow flies, in metres.
+func middle(e: int) -> Vector2:
+	return (spots[ends[e].x] + spots[ends[e].y]) / 2.0
+
+
+## Whether a ONE WAY street begins or ends at corner `n`.
+func is_one_way(n: int) -> bool:
+	for i in range(first[n], first[n + 1]):
+		if one[by[i]] >= 0:
+			return true
+	return false
 
 
 ## Where somebody going to `goal` (-1: the site of the raid or our HQ) goes.

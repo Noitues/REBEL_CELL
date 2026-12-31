@@ -7,7 +7,7 @@ const NOT_NOW := RaidBCrew.NOT_NOW
 const Phase := RaidBState.Phase
 const Kind := RaidBUnit.Kind
 const FAR := RaidBWays.FAR
-const _THEY_WALK := "They walk. One held roadblock and one held trap a round can still go up."
+const THEY_WALK := "They walk. One held roadblock and one held trap a round can still go up."
 const _SEALED := "That seals the map. They need one way through."
 const _GATE_STAYS := "The STEEL GATE stays where it is."
 const _BLOCKED := "There is a roadblock here."
@@ -155,7 +155,7 @@ static func no_gate(s: RaidBState, e: int) -> String:
 	for x in g.streets:
 		near = mini(near, mini(walk[s.map.ends[x].x], walk[s.map.ends[x].y]))
 	if s.phase == Phase.PLAN and near < s.rules.ahead:
-		return _too_near(s, near)
+		return too_near(s, near)
 	return _SEALED if _sealed_with(s, g.streets) != null else ""
 
 
@@ -272,7 +272,7 @@ static func _none_left(s: RaidBState, e: int) -> String:
 	if run and s.market > 0:
 		return ""
 	if run and s.live_block and not minute:
-		return _THEY_WALK
+		return THEY_WALK
 	if not run and minute and s.placed_blocks.size() >= s.rules.minute_blocks:
 		return "LAST MINUTE: only %d roadblocks while you plan. The rest while they walk." % s.rules.minute_blocks
 	if s.hand_blocks > 0 or _brick_for(s, e) >= 0:
@@ -320,7 +320,7 @@ static func _cannot_stand(s: RaidBState, e: int, near: int) -> String:
 	var walk := walk_from(s)
 	var d := mini(walk[m.ends[e].x], walk[m.ends[e].y])
 	if d < near:
-		return _too_near(s, d)
+		return too_near(s, d)
 	var u := _sealed_with(s, PackedInt32Array([e]))
 	if u == null:
 		return ""
@@ -332,7 +332,8 @@ static func _nearest(s: RaidBState) -> int:
 	return 0 if s.phase == Phase.RUN and (s.market > 0 or s.has_upgrade("MINUTE")) else s.rules.ahead
 
 
-static func _too_near(s: RaidBState, d: int) -> String:
+## Why nothing may go up `d` blocks from the nearest unit.
+static func too_near(s: RaidBState, d: int) -> String:
 	return "%s. Pieces go at least %d blocks of walking from every unit." % ["A unit stands here" if d < 1 else "A unit is 1 block away", s.rules.ahead]
 
 
@@ -455,6 +456,8 @@ static func _slam(s: RaidBState, e: int, pass_by: Array[RaidBPassing], how: Stri
 				units.append(q.unit)
 		if not units.is_empty():
 			RaidBCombos.happened(s, "SLAMMED", id, RaidBMap.NONE, e, units, n)
+	for c in s.shut:
+		RaidBSpring.box_in(s, c, e, id)
 
 
 ## GATE JAM: a STEEL GATE shut on a crowd.

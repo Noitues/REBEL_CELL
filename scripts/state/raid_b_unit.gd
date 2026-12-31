@@ -128,6 +128,23 @@ func stick(steps: int, by: String = "") -> bool:
 	return true
 
 
+## Free to walk and to speak: in the streets, not held, not sent back.
+func is_free() -> bool:
+	return not out and corner >= 0 and not hold and not back
+
+
+## Held, or standing in a GRIDLOCK or in the dark.
+func is_stuck() -> bool:
+	return hold > 0 or jam > 0
+
+
+## It smashes the roadblock on street `e`, so many steps.
+func start_smashing(e: int, steps: int) -> void:
+	smash_street = e
+	smash_left = steps
+	climbs = false
+
+
 ## It is not smashing or climbing any more.
 func stop_smashing() -> void:
 	smash_street = -1

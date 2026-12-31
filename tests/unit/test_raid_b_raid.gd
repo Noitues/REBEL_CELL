@@ -26,7 +26,7 @@ func test_every_raid_is_the_browsers() -> void:
 
 ## Without this a judge that sees nothing would pass everything.
 func test_the_judge_sees_a_difference() -> void:
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join("alone_1_0.json")))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join("alone_1_2.json")))
 	f["then"][3]["was"]["ev"] = 1
 	var path := "user://raid_b_judge.json"
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(f))
@@ -37,14 +37,22 @@ func test_the_judge_sees_a_difference() -> void:
 	assert_string_contains(other.wrong[0], "ev is")
 
 
+## A look ahead shares the raid's lists: whoever changes one in place instead of replacing it changes the raid itself.
 func test_looking_ahead_leaves_the_raid_as_it_is() -> void:
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join("campaign_9_3.json")))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join("campaign_5_3.json")))
 	var raid := RaidB.open(judge.order_of(f), judge.ground, RaidBJudge.RULES)
-	var was := RaidBTold.of(raid.state)
-	raid.reach()
-	raid.ahead()
-	var c := raid.state.copy()
-	c.phase = RaidBState.Phase.RUN
-	for i in 12:
-		RaidBWalk.advance(c)
-	assert_eq(JSON.stringify(RaidBTold.of(raid.state)), JSON.stringify(was))
+	var changed := PackedInt32Array()
+	for i: int in f["moves"].size():
+		var events: Array[Dictionary] = []
+		judge.move(raid, f["moves"][i], events)
+		if raid.state.phase != RaidBState.Phase.RUN:
+			continue
+		var was := JSON.stringify(RaidBTold.of(raid.state))
+		var c := raid.state.copy()
+		for x in RaidBTargets.ready(c):
+			RaidBSpring.spring(c, x)
+		for k in 12:
+			RaidBWalk.advance(c)
+		if JSON.stringify(RaidBTold.of(raid.state)) != was:
+			changed.append(i)
+	assert_eq(changed, PackedInt32Array())

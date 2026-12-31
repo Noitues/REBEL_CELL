@@ -84,7 +84,11 @@ After slice 9: 200 raids. After each slice: its raids green, a small set committ
 2. runend goes on with `aim`, `orders` and `ahead` of the campaign, only what a raid needs to begin and end. The round of the campaign is the port's.
 3. One fixed city for every campaign, the drawn one (seed 1).
 
+4. **The raid gives no levels** (rule of the joined game, `BLevels`): a level comes only from a won netrun. The raid reads each operative's `lv` and wheel. Writing its result back leaves `lv`, `xp` and `offers` in `BCampaignState` as they were.
+
 ## 7. Done
 
 - Slice 1, and slice 2 with it (looking ahead is in every compared state): 129 raids, 2,560 moves, 0 differ. Raids of whole campaigns with lasting works, four last raids among them.
 - Slice 3: 129 raids, 11,041 moves, 0 differ, refusals and their words and moves taken back included. A look ahead takes 1.8 ms on average, 17 at most.
+- Slices 4 to 7 at once: the browser always fires traps and combos together, so they cannot be judged apart. 444 raids, 38,727 moves, 0 differ: 36 without upgrades, 129 of the usual ones (campaigns and last raids among them), 270 more seeds, 9 aimed. All 30 combos, all upgrades, sites and cards came up. Not seen, so not compared: `guard`, and the bots' `spring` and `settle`; the bots play with slice 10. HIJACK, WRONG WAY and DEEP MUD never do by dice alone: `raid_record.js --aimed` looks for them and lays RUBBLE or a ONE WAY beside their way. A look ahead takes 3.4 ms on average, 23 at most.
+- What is left of the moves for slice 8: `aim` and `retool` only say why not, for both belong to talents.

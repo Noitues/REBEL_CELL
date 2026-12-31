@@ -7,7 +7,7 @@ extends RefCounted
 enum Phase { CREW, PLAN, RUN, STAY, DONE }
 
 ## The five traps, in the order everything is looked at in.
-const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+const TRAPS: Array[String] = RaidBData.TRAPS
 
 ## What the raid was made from; the same for all copies.
 var order: RaidBOrder = null
@@ -73,6 +73,31 @@ var shut: PackedInt32Array = []:
 ## Corners and streets shut for so many steps.
 var shut_corners: Dictionary[int, int] = {}
 var shut_streets: Dictionary[int, int] = {}
+
+## Corners that still burn, are dark, held by a JAM or a REVOLVING DOOR, covered with FOAM, or sticky (FLYTRAP); trucks that plug a corner (unit, corner).
+var dark: Array[RaidBZone] = []
+var fires: Array[RaidBZone] = []
+var jams: Array[RaidBZone] = []
+var doors: Array[RaidBZone] = []
+var foams: Array[RaidBZone] = []
+var sticky: Array[RaidBZone] = []
+var tails: Array[Vector2i] = []
+## Bridges and overpasses used (RaidBMap.spans), containers dropped from overpasses, streets a wreck shuts, steps a boat loads faster; the run down a street beside a ONE WAY that shut it (spring, street).
+var used: PackedInt32Array = []
+var dropped: int = 0
+var wrecks: PackedInt32Array = []
+var load: int = 0
+var wrong: Vector2i = Vector2i(-1, -1)
+## Traps that have sprung; corners that had one from an earlier raid; the FIXER at the site has made one ready again; FOAM has sprung.
+var fired: Array[RaidBTrap] = []
+var old_traps: PackedInt32Array = []
+var rearmed: bool = false
+var foamed: bool = false
+## A card was burned; traps REROUTE may still move; waves of people sent back; families that have given a piece back.
+var card_played: bool = false
+var rewire: int = 0
+var wave: int = 0
+var paid: PackedStringArray = []
 
 ## What sites, upgrades and cards still allow.
 var drops: int = 1
@@ -153,6 +178,26 @@ func copy() -> RaidBState:
 	c.shut = shut
 	c.shut_corners = shut_corners
 	c.shut_streets = shut_streets
+	c.dark = dark
+	c.fires = fires
+	c.jams = jams
+	c.doors = doors
+	c.foams = foams
+	c.sticky = sticky
+	c.tails = tails
+	c.used = used
+	c.dropped = dropped
+	c.wrecks = wrecks
+	c.load = load
+	c.wrong = wrong
+	c.fired = fired
+	c.old_traps = old_traps
+	c.rearmed = rearmed
+	c.foamed = foamed
+	c.card_played = card_played
+	c.rewire = rewire
+	c.wave = wave
+	c.paid = paid
 	c.drops = drops
 	c.wires = wires
 	c.yard = yard
@@ -210,6 +255,11 @@ func posted(d: int) -> String:
 		if at.get(q.sign, RaidBMap.NONE) == d:
 			return q.sign
 	return ""
+
+
+## Those in the streets now.
+func on_map() -> Array[RaidBUnit]:
+	return units.filter(func(u: RaidBUnit) -> bool: return not u.out and u.corner >= 0)
 
 
 ## Those in the streets or on their way from the first entry; later units count from the moment their round begins.

@@ -4,11 +4,13 @@ extends RefCounted
 
 var id: int = 0
 var step: int = 0
-## What it was: a trap's kind, WALL, GATE, BOX or BRIDGE; a trap's corner, a gate's street; whose trap; how a roadblock came: held, moved or market.
+## What it was: a trap's kind, WALL, GATE, BOX or BRIDGE; a trap's corner, a gate's street, a bridge's number; whose trap, of which place, doubled; how a roadblock came: held, moved or market; whose container: yard.
 var piece: String = ""
 var corner: int = -1
 var street: int = -1
 var who: String = ""
+var place: int = -1
+var twin: bool = false
 var wall: String = ""
 
 

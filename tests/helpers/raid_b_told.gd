@@ -9,21 +9,21 @@ static func of(s: RaidBState) -> Dictionary:
 	var o := {
 		"asks": s.asks.map(func(a: RaidBAsk) -> Dictionary: return {"i": a.place, "who": a.who, "lost": a.lost}),
 		"at": s.at, "bag": s.bag.map(func(p: RaidBPiece) -> Dictionary: return _some({"kind": p.kind, "who": p.who}, {"from": p.place})),
-		"blocks": s.blocks, "brickAt": s.brick_at, "bricks": s.bricks, "burnt8": 0, "cards": s.cards, "chained": -1,
+		"blocks": s.blocks, "brickAt": s.brick_at, "bricks": s.bricks, "burnt8": 1 if s.card_played else 0, "sacrificed": s.card_played, "rearmed": s.rearmed, "foamed": s.foamed, "wrong": null if s.wrong.x < 0 else {"run": s.wrong.x, "e": s.wrong.y}, "cards": s.cards, "chained": -1,
 		"closedE": s.shut_streets, "closedN": s.shut_corners, "combo": s.combos.map(_combo), "could": s.could,
 		"crew": s.crew.map(func(q: RaidBPerson) -> Dictionary: return {"sign": q.sign, "kind": q.kind}),
-		"dark": [], "did": s.did.map(_deed), "doors": [], "dropped": 0, "drops": s.drops, "due": s.due, "ev": s.evidence, "fast": s.fast,
-		"fired": [], "fires": [], "foams": [], "fuses": [],
+		"dark": s.dark.map(_zone.bind(true)), "did": s.did.map(_deed), "doors": s.doors.map(_zone.bind(false)), "dropped": s.dropped, "drops": s.drops, "due": s.due, "ev": s.evidence, "fast": s.fast,
+		"fired": s.fired.map(_trap.bind(true)), "fires": s.fires.map(_zone.bind(false)), "foams": s.foams.map(_zone.bind(false)), "fuses": [],
 		"gates": s.gates.map(func(g: RaidBGate) -> Dictionary: return {"es": g.streets, "open": g.open, "opens": g.opens, "shuts": g.shuts}),
-		"giftAt": {}, "gifts": [], "goals": null, "gone": s.cards_burned, "gunned": s.gunned, "jams": [], "kit": s.kit,
+		"giftAt": {}, "gifts": [], "goals": null, "gone": s.cards_burned, "gunned": s.gunned, "jams": s.jams.map(_zone.bind(false)), "kit": s.kit,
 		"left": s.stayed.map(func(q: RaidBLeft) -> Dictionary: return {"sign": q.sign, "kind": q.kind, "i": q.place}),
-		"lines": null, "live": {"block": s.live_block, "trap": s.live_trap}, "load": 0, "locks": s.locks, "market": s.market, "marks": s.marks, "mended": s.mended, "moved": s.moved,
-		"outside": s.outside, "own": s.own if s.is_last() else null, "paid": [], "phase": ["crew", "plan", "run", "stay", "done"][s.phase],
-		"placed": {"blocks": s.placed_blocks, "traps": s.placed_traps.map(func(t: RaidBTrap) -> Dictionary: return {"n": t.corner, "kind": t.kind})}, "plays": s.plays.map(_play), "radio": s.radio, "result": _result(s.result), "rewire": 0,
+		"lines": null, "live": {"block": s.live_block, "trap": s.live_trap}, "load": s.load, "locks": s.locks, "market": s.market, "marks": s.marks, "mended": s.mended, "moved": s.moved,
+		"outside": s.outside, "own": s.own if s.is_last() else null, "paid": s.paid, "phase": ["crew", "plan", "run", "stay", "done"][s.phase],
+		"placed": {"blocks": s.placed_blocks, "traps": s.placed_traps.map(func(t: RaidBTrap) -> Dictionary: return {"n": t.corner, "kind": t.kind})}, "plays": s.plays.map(_play), "radio": s.radio, "result": _result(s.result), "rewire": s.rewire,
 		"round": s.round, "safe": s.safe, "shut": s.shut, "sites": s.sites, "skill": s.skill, "small": {}, "springs": s.springs,
-		"start": s.start, "steps": s.steps, "sticky": [], "stock": {"blocks": s.hand_blocks, "traps": s.hand_traps}, "t": s.time,
-		"tails": [], "thrown": s.thrown, "traps": s.traps.map(_trap), "twin": s.twins, "used": [], "wave": 0, "who": s.who, "wires": s.wires,
-		"wrecks": [], "yard": s.yard, "ahead": null,
+		"start": s.start, "steps": s.steps, "sticky": s.sticky.map(_zone.bind(false)), "stock": {"blocks": s.hand_blocks, "traps": s.hand_traps}, "t": s.time,
+		"tails": s.tails.map(func(z: Vector2i) -> Dictionary: return {"u": z.x, "n": z.y}), "thrown": s.thrown, "traps": s.traps.map(_trap), "twin": s.twins, "used": s.used, "wave": s.wave, "who": s.who, "wires": s.wires,
+		"wrecks": s.wrecks, "yard": s.yard, "ahead": null,
 	}
 	if s.is_last():
 		o["goals"] = s.goals.map(func(g: RaidBGoal) -> Dictionary: return {"n": g.corner, "d": g.district, "kind": g.kind, "fell": g.fell})
@@ -63,25 +63,49 @@ static func _some(o: Dictionary, more: Dictionary) -> Dictionary:
 	return o
 
 
-static func _trap(t: RaidBTrap) -> Dictionary:
-	return _some({"n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung}, {"from": t.place})
+static func _zone(z: RaidBZone, is_dark: bool) -> Dictionary:
+	var o := {"n": z.corner, "area": z.area, "len": z.length, "es": z.streets if not z.streets.is_empty() else null}
+	if z.spring:
+		o["id"] = z.spring
+	if is_dark:
+		o.merge({"age": z.age, "every": z.every, "skip": z.skip, "mute": z.mute})
+	return o
+
+
+static func _trap(t: RaidBTrap, is_fired: bool = false) -> Dictionary:
+	if is_fired:
+		return _some({"n": t.corner, "kind": t.kind, "who": t.who, "twin": t.twin, "id": t.spring}, {"from": t.place})
+	return _some({"free": t.free, "boom": t.returned, "n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung}, {"from": t.place})
 
 
 static func _combo(c: RaidBCombo) -> Dictionary:
-	return _some({"kind": c.kind, "id": c.spring, "step": c.step, "round": c.round, "us": c.units}, {"n": c.corner, "e": c.street, "len": c.length})
+	return _some({"back": c.back, "bridge": c.bridge, "trap": c.trap, "kind": c.kind, "id": c.spring, "step": c.step, "round": c.round, "us": c.units}, {"n": c.corner, "e": c.street, "len": c.length, "corners": c.corners, "up": c.up})
 
 
 static func _deed(d: RaidBDeed) -> Dictionary:
-	var o := _some({"id": d.id, "step": d.step, "who": d.who, "wall": d.wall}, {"trap": d.corner})
-	if d.piece == "GATE":
-		o["gate"] = d.street
+	var o := _some({"id": d.id, "step": d.step, "who": d.who, "twin": d.twin}, {"trap": d.corner, "from": d.place})
+	match d.piece:
+		"WALL":
+			o["wall"] = d.wall
+		"BOX":
+			o["yard" if d.wall == "yard" else "box"] = true
+		"BRIDGE":
+			o["bridge"] = d.street
+		"GATE":
+			o["gate"] = d.street
+		_:
+			o["kind"] = d.piece
 	return o
 
 
 static func _play(p: RaidBPlay) -> Dictionary:
 	var o := _some({"bought": p.bought, "crowd": p.crowd, "us": p.units, "round": p.round, "step": p.step}, {"n": p.corner, "e": p.street})
-	if p.piece != "":
-		o.merge({"piece": p.piece, "who": p.who, "lost": p.crowd, "out": p.out})
+	if p.piece == RaidBPlay.CARD:
+		o["out"] = p.out
+	elif p.piece != "":
+		o.merge({"piece": p.piece, "who": p.who, "lost": p.lost, "out": p.out})
+	if RaidBState.TRAPS.has(p.piece):
+		o.merge({"door": p.door, "next": p.next})
 	if p.helper != "":
 		o["two"] = {"piece": p.helper, "who": p.helper_who}
 	return o

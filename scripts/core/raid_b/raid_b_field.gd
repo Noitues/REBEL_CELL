@@ -13,6 +13,8 @@ var d: PackedInt32Array = []
 var cost: PackedInt32Array = []
 ## Undisturbed walks from a corner (RaidBAhead).
 var strolls: Dictionary[int, RaidBStroll] = {}
+## The same for bikes, which stop at ready traps: by the corner and those traps.
+var rides: Dictionary[Array, RaidBStroll] = {}
 
 var _next: PackedInt32Array = []
 # the map's own lists: holding the map itself, which remembers this, would keep both for ever

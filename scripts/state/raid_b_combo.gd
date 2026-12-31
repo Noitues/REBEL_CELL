@@ -14,3 +14,9 @@ var corner: int = -1
 var street: int = -1
 ## Its number in steps or blocks (-1: none).
 var length: int = -1
+## They were sent back, not held; corners it covers; a bridge did it; the trap that came back; steps a bridge is up.
+var back: bool = false
+var corners: int = -1
+var bridge: bool = false
+var trap: String = ""
+var up: int = -1

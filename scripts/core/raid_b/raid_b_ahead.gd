@@ -71,15 +71,21 @@ static func burns_in(s: RaidBState, falls: PackedInt32Array, t: int) -> int:
 			if not s.goals[i].fell and not (falls[i] != NEVER and falls[i] < k):
 				n += 1
 		v += n * (2 if k <= s.fast else 1)
-	return v
+	return v + RaidBCombos.number(s, "LOADING", &"n") * mini(t, s.load)
 
 
 ## With nobody held, turned, cutting or smashing and nothing shut, the rest of the raid can be read off the streets: steps for each unit as in `arrivals`. Empty when it cannot.
 static func calm(s: RaidBState) -> PackedInt32Array:
 	var no := PackedInt32Array()
 	var m := s.map
-	if not s.shut_corners.is_empty() or not s.shut_streets.is_empty():
+	if not s.shut_corners.is_empty() or not s.shut_streets.is_empty() or not s.dark.is_empty() or not s.doors.is_empty():
 		return no
+	var wired := RaidBTraps.wired(s)
+	var wires := RaidBTraps.reach(s, wired) if wired != null else PackedInt32Array()
+	# traps the scout cuts on its way and when; those a bike comes to
+	var gone: Dictionary[int, int] = {}
+	var cut := PackedInt32Array()
+	var ridden := PackedInt32Array()
 	var last := s.is_last()
 	if last and s.round < m.lines.size() and m.aims[s.round] >= 0 and not s.stands_at(m.aims[s.round]):
 		return no
@@ -99,15 +105,20 @@ static func calm(s: RaidBState) -> PackedInt32Array:
 		if u.hold or u.goo or u.back or u.cut or u.smash_street >= 0 or u.over >= 0 or u.corner < 0 and u.group:
 			return no
 		var w := stroll(s, u, u.spot())
-		if w == null:
+		if w == null or _comes_near(w, wires):
 			return no
+		_note_traps(s, u, w, cut, ridden)
 		walks.append(w)
 		begins.append(maxi(1, u.wait) if u.corner < 0 else u.jam)
 		groups.append(u.group)
 		on.append(u.corner >= 0)
 		out[u.id] = begins[-1] + w.time
+		for t in w.stops:
+			var n := w.corners[w.at[t]]
+			if not gone.has(n):
+				gone[n] = begins[-1] + t + w.late(t) + s.rules.cut
 	if not later:
-		return out
+		return no if _any(cut, ridden) else out
 	var use := useful(s)
 	var before := 0
 	var due := s.due[s.round]
@@ -119,7 +130,7 @@ static func calm(s: RaidBState) -> PackedInt32Array:
 			if not last or groups[i] == r:
 				crossed = mini(crossed, 1 if on[i] and not walks[i].cross[r] else begins[i] + maxi(1, walks[i].cross[r]))
 		if crossed < when and not (r == s.round and s.could):
-			crossed = maxi(crossed, _first_use(use, walks, begins, on, before) + 1)
+			crossed = maxi(crossed, _first_use(use, gone, walks, begins, on, before) + 1)
 		when = maxi(mini(when, crossed), before + 1)
 		before = when
 		var clock := s.rules.last_clock if last else s.rules.clock
@@ -129,15 +140,16 @@ static func calm(s: RaidBState) -> PackedInt32Array:
 			if u.out or u.group != r + 1:
 				continue
 			var w := stroll(s, u, u.door)
-			if w == null:
+			if w == null or _comes_near(w, wires):
 				return no
+			_note_traps(s, u, w, cut, ridden)
 			walks.append(w)
 			begins.append(when + i)
 			groups.append(u.group)
 			on.append(false)
 			out[u.id] = when + i + w.time
 			i += 1
-	return out
+	return no if _any(cut, ridden) else out
 
 
 ## The corners a unit would walk from where it is, to its goal.
@@ -158,31 +170,93 @@ static func route(s: RaidBState, u: RaidBUnit) -> PackedInt32Array:
 	return out
 
 
-## One unit's undisturbed walk from corner `n`; null when it meets a roadblock to smash, or there is no way.
+## One unit's undisturbed walk from corner `n`; null when it meets a roadblock to smash, or there is no way. A scout stops to cut what it finds, a bike at every ready trap.
 static func stroll(s: RaidBState, u: RaidBUnit, n: int) -> RaidBStroll:
 	var f := s.map.field(s, u.way_key())
-	var w: RaidBStroll = f.strolls.get(n)
-	if w == null:
-		w = _stroll(s, f, u, n)
+	var w: RaidBStroll
+	if u.pace() > 1:
+		var stops := PackedInt32Array()
+		for t in s.traps:
+			if not t.cool:
+				stops.append(t.corner)
+		w = f.rides.get([n, stops])
 		if w == null:
-			return null
-		f.strolls[n] = w
-	return null if w.smashes else w
+			w = _stroll(s, f, u, n, stops)
+			if w == null:
+				return null
+			f.rides[[n, stops]] = w
+	else:
+		w = f.strolls.get(n)
+		if w == null:
+			w = _stroll(s, f, u, n, [])
+			if w == null:
+				return null
+			f.strolls[n] = w
+	if w.smashes:
+		return null
+	if u.kind != Kind.SCOUT or s.traps.is_empty():
+		return w
+	var stops := PackedInt32Array()
+	for i in range(1, w.corners.size()):
+		if w.corners[i] != f.goal and _is_unfound(s, w.corners[i]):
+			stops.append(w.at.find(i))
+	return w if stops.is_empty() else w.stopping(stops, s.rules.cut)
 
 
-## The pieces somebody could be caught with, each as the corners where one has to stand for it: a bridge from the ends of its street.
-static func useful(s: RaidBState) -> Array[PackedInt32Array]:
-	var out: Array[PackedInt32Array] = []
+## The pieces somebody could be caught with: a trap from the corners it reaches, one that shuts its corner from a block before it, a bridge or container from the ends of its street.
+static func useful(s: RaidBState) -> Array[RaidBUseful]:
+	var out: Array[RaidBUseful] = []
 	var m := s.map
-	for e in m.spans:
-		if m.kinds[e] == RaidBoardCity.Kind.OVERPASS and s.drops < 1:
+	for t in s.traps:
+		if t.wired or t.cool:
 			continue
-		var at := PackedInt32Array()
-		for n: int in [m.ends[e].x, m.ends[e].y]:
-			if not m.is_place(n):
-				at.append(n)
-		out.append(at)
+		var there := RaidBTraps.reach(s, t)
+		if RaidBTraps.shuts(s, t.kind):
+			there = m.near(there, 1)
+		out.append(RaidBUseful.new(_off_places(m, there), t.corner))
+	for i in m.spans.size():
+		if not RaidBTargets.is_spent(s, i):
+			var q := m.ends[m.spans[i]]
+			out.append(RaidBUseful.new(_off_places(m, PackedInt32Array([q.x, q.y]))))
 	return out
+
+
+static func _off_places(m: RaidBMap, there: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for n in there:
+		if not m.is_place(n):
+			out.append(n)
+	return out
+
+
+static func _is_unfound(s: RaidBState, n: int) -> bool:
+	for t in s.traps:
+		if t.corner == n and not t.found:
+			return true
+	return false
+
+
+## Whether a walk comes near the trap that springs by itself.
+static func _comes_near(w: RaidBStroll, wires: PackedInt32Array) -> bool:
+	return not wires.is_empty() and _any(w.corners, wires)
+
+
+## The traps a scout cuts on this walk, and those a bike stops at: when one is among both, who comes first counts, and nothing can be read off.
+static func _note_traps(s: RaidBState, u: RaidBUnit, w: RaidBStroll, cut: PackedInt32Array, ridden: PackedInt32Array) -> void:
+	for t in w.stops:
+		cut.append(w.corners[w.at[t]])
+	if u.pace() < 2:
+		return
+	for t in s.traps:
+		if not t.cool and w.corners.find(t.corner, 1) > 0:
+			ridden.append(t.corner)
+
+
+static func _any(a: PackedInt32Array, b: PackedInt32Array) -> bool:
+	for n in b:
+		if a.has(n):
+			return true
+	return false
 
 
 static func _nobody(s: RaidBState) -> PackedInt32Array:
@@ -219,7 +293,7 @@ static func _until_in(s: RaidBState, falls: PackedInt32Array) -> int:
 	return s.rules.horizon
 
 
-static func _stroll(s: RaidBState, f: RaidBField, u: RaidBUnit, n: int) -> RaidBStroll:
+static func _stroll(s: RaidBState, f: RaidBField, u: RaidBUnit, n: int, stops: PackedInt32Array) -> RaidBStroll:
 	var m := s.map
 	var w := RaidBStroll.new()
 	var es := PackedInt32Array()
@@ -257,6 +331,8 @@ static func _stroll(s: RaidBState, f: RaidBField, u: RaidBUnit, n: int) -> RaidB
 				if m.jam.has(w.corners[i]):
 					stuck = s.rules.gridlock
 					break
+				if stops.has(w.corners[i]):
+					break
 		w.at.append(i)
 	w.time = w.at.size() - 1
 	var rest := m.hop(f.goal)
@@ -271,20 +347,21 @@ static func _stroll(s: RaidBState, f: RaidBField, u: RaidBUnit, n: int) -> RaidB
 
 
 ## The first step after `before` at which somebody stands where a piece could be used on them.
-static func _first_use(use: Array[PackedInt32Array], walks: Array[RaidBStroll], begins: PackedInt32Array, on: Array[bool], before: int) -> int:
+static func _first_use(use: Array[RaidBUseful], gone: Dictionary[int, int], walks: Array[RaidBStroll], begins: PackedInt32Array, on: Array[bool], before: int) -> int:
 	var v := FAR
 	for p in use:
+		var end: int = gone.get(p.trap, FAR)
 		for q in walks.size():
 			var w := walks[q]
 			for i in w.at.size():
-				var from := begins[q] + i if i or not on[q] else 0
-				if from >= v:
+				var from := begins[q] + i + w.late(i) if i or not on[q] else 0
+				if from >= v or from >= end:
 					break
-				if not p.has(w.corners[w.at[i]]):
+				if not p.corners.has(w.corners[w.at[i]]):
 					continue
-				var until := begins[q] + i if i + 1 < w.at.size() else FAR
+				var until := begins[q] + i + w.late(i + 1) if i + 1 < w.at.size() else FAR
 				var t := maxi(from, before + 1)
-				if t <= until and t < v:
+				if t <= until and t < end and t < v:
 					v = t
 					break
 	return v
