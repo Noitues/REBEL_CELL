@@ -289,3 +289,14 @@ func test_the_world_can_compile_every_shader_of_the_board() -> void:
 	for key: String in RaidBoardStage.SHADERS:
 		var made := WorldShaders.of("raid_" + key)
 		assert_gt(made.get_shader_uniform_list().size(), 0, "%s: a shader that does not compile knows none of its uniforms" % key)
+
+
+func test_the_first_of_them_is_the_one_whose_way_is_drawn() -> void:
+	var view := _view()
+	view.open(_model("late"), 0)
+	for f: Dictionary in view.model.frames:
+		var way: Array = f["routes"][0] if not (f["routes"] as Array).is_empty() else []
+		var at := view.marks._nearest(f)
+		var there := (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not way.is_empty() and not u["out"] and int(u["back"]) <= 0 and int(u["corner"]) == int(way[0]))
+		if not there.is_empty():
+			assert_true(there.any(func(u: Dictionary) -> bool: return int(u["id"]) == at), "step %d: the largest sign stands at the head of the red line" % int(f["step"]))
