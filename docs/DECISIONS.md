@@ -21924,6 +21924,13 @@ Open questions for the designer:
   first time somebody stands in reach.
 - **NETWORK** opens the port's old map (E3.T3, READY . GOES), another game to a newcomer. Default: hidden in the first campaign until its last uses are on the city.
 - ISSUE on the wares of the MAINFRAME. Default: BUY.
+## The mouse that plays (31 Dec, doors)
+- 2,000 tests send moves to the rules or signals to the signs; none pressed the screen. `tools/playtest/play_by_mouse.py` does nothing else (docs/TEST_SUITE.md). What it found first and what became the rule:
+- An empty frame over the World takes no mouse (`BGame._frame_takes_mouse`): in the street no room could be chosen but with the keys.
+- One press may send two moves. What a move buries is freed from the next frame on (`BView.free_buried(true)`), never in the frame of the press: CONTINUE with cards and implant skipped crashed.
+- What hides a link in the street is looked for only in sight, however far the link goes (`StreetRouteOverlay._dark_in_sight`): the run at their HQ stood still for minutes.
+- The HQ tab is the table's wherever the table can be opened, the NETWORK map too, and never while a raid or a flight has the screen; then the city under it opens neither HQ nor MARKET. TO THE CITY goes while the table lies there.
+- Whoever is not in the crew any more after a raid was taken (`RaidOver._then`).
 - A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
   lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
 - What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.

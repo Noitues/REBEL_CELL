@@ -7,16 +7,19 @@ signal over
 
 ## Never pressed: it ends the program, the campaign or the settings the run stands on.
 const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
-const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back"]
-const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "keep", "stay", "go", "jack in"]
+const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
+const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in", "defend", "to the posts", "step"]
 const STUCK_AFTER := 40
 ## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.
 const PATIENCE := 30.0
+const REAL_PATIENCE := 90.0  # of the clock on the wall: a street is built beside the game, which runs faster than time here
 const RESTS := 4.0
 const LOOKS := 0.2
 const HASTY := 0.06
 const WHOLE := 0.7  # of the screen: what covers that much is a page, not a sign in the way
 const KEPT := 10
+## Presses before it goes home to the title once, and comes back with BREACH.
+const LEAVES := 70
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -26,7 +29,12 @@ var ear := ErrorEar.new()
 var findings: Array[Dictionary] = []
 var steps_most := 400
 var helped := 0.85
+## Looks into few pages and leaves them at once: the short version.
+var brisk := false
 var out := ""
+var looked := 0  # microseconds spent looking
+## Pressed before anything else: the way into the save that was laid ready.
+var first: Control
 var step := 0
 var clock := 0.0
 ## Screens seen and how often something was pressed on each.
@@ -42,6 +50,13 @@ var _odd: Dictionary = {}  # what looked wrong at the last look
 var _swept: Dictionary = {}
 var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
+## How often it came back to the campaign from the title.
+var back := 0
+var _home := 0
+var _left := ""  # the campaign as it was left for the title
+var _fought := false  # it was left in the middle of a raid
+var _raid := 0
+var _pressed := ""
 var _turns := 0
 var _helps := false
 var _at := Vector2(640, 400)
@@ -71,7 +86,28 @@ func _on_applied(move: String, answer: Dictionary) -> void:
 	_went_on()
 	if move.begins_with("send") or move == "fw:send":
 		_turns += 1
+	print("    -> %s" % move)
 	_last.append("    -> %s" % move)
+
+
+## The board of the raid on show.
+func _board() -> RaidBoardView:
+	for n: RaidBoardView in game.find_children("*", "RaidBoardView", true, false):
+		if n.is_visible_in_tree() and n.model != null:
+			return n
+	return null
+
+
+func _campaign() -> String:
+	return BCampaignSave.to_text(BCampaignSave.save(game.gs))
+
+
+## The first place where two saves part.
+func _differs(a: String, b: String) -> String:
+	var i := 0
+	while i < mini(a.length(), b.length()) and a[i] == b[i]:
+		i += 1
+	return "at %d of %d / %d: ...%s | ...%s" % [i, a.length(), b.length(), a.substr(maxi(0, i - 60), 140), b.substr(maxi(0, i - 60), 140)]
 
 
 func _went_on() -> void:
@@ -82,10 +118,10 @@ func _went_on() -> void:
 ## Where the player is, in one word.
 func place() -> String:
 	var at := "title"
-	if game.gs != null:
-		at = String(game.gs.c.screen)
-	elif game.view is BTitleView:
+	if game.view is BTitleView:
 		at = "title/%s" % (game.view as BTitleView).page_name
+	elif game.gs != null:
+		at = String(game.gs.c.screen)
 	var layer := WorldPanels.layer()
 	return at + ("+%s" % layer.current if layer != null and layer.current != &"" else "") + ("+overlay" if game.overlay != null else "")
 
@@ -101,13 +137,24 @@ func play() -> void:
 			break
 		var at := place()
 		if at != _place:
-			if at.begins_with("end") and game.gs != null:
+			if at.begins_with("end") and ends.is_empty() and game.gs != null:
 				ends.append(String(game.gs.c.result))
 			if at.get_slice("+", 0) != _place.get_slice("+", 0):
 				_went_on()
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
+			if _left != "" and not at.begins_with("title"):
+				back += 1
+				var now := _campaign()
+				if now != _left:
+					_find("NOT THE SAME", "the campaign that comes back is not the one that was left: %s" % _differs(_left, now), at)
+				if _fought and _board() == null:
+					_find("BEGUN AGAIN", "the raid that was left in the middle waits before its first step", at, "raid")
+				_left = ""
+		if _eyes.raid != _raid:
+			_raid = _eyes.raid
+			_went_on()
 		await _check(seen)
 		if at == "fight" and _helps and _turns >= HELP_AFTER:
 			_turns = 0
@@ -128,9 +175,11 @@ func play() -> void:
 # --- looking ------------------------------------------------------------------------------------
 
 func _look() -> Array[Dictionary]:
+	var t0 := Time.get_ticks_usec()
 	_eyes.look(get_tree().root, get_viewport().get_visible_rect(), Vector2(rng.randf(), rng.randf()))
+	looked += Time.get_ticks_usec() - t0
 	var front := _front()
-	return _eyes.found.filter(func(f: Dictionary) -> bool: return bool(f["enabled"]) and (front == null or front.is_ancestor_of(f["on"])))
+	return _eyes.found.filter(func(f: Dictionary) -> bool: return bool(f["enabled"]) and (front == null or front.is_ancestor_of(f["on"]) or f["on"] is PanelTabs))
 
 
 ## The page that lies over everything else, if one does: what is under it is not meant to be pressed.
@@ -152,11 +201,12 @@ func _rest() -> Array[Dictionary]:
 	var from := clock
 	var before := ""
 	var hasty := rng.randf() < HASTY
-	while clock - from < PATIENCE:
+	var real := Time.get_ticks_msec()
+	while clock - from < PATIENCE or Time.get_ticks_msec() - real < REAL_PATIENCE * 1000.0:
 		await _wait(LOOKS)
 		var seen := _look().filter(func(f: Dictionary) -> bool: return _worth(f) > 0.0)
 		var now := ",".join(seen.map(func(f: Dictionary) -> String: return "%s%s" % [f["key"], "" if f["board"] else str((f["at"] as Vector2).snappedf(4.0))]))
-		if seen.all(func(f: Dictionary) -> bool: return f["on"] is PanelTabs) and clock - from < PATIENCE * 0.5:
+		if seen.all(func(f: Dictionary) -> bool: return f["on"] is PanelTabs) and Time.get_ticks_msec() - real < REAL_PATIENCE * 500.0:
 			before = now  # the tabs are always there: the place itself is not ready
 			continue
 		if not seen.is_empty() and (hasty or now == before or clock - from > RESTS):
@@ -167,14 +217,33 @@ func _rest() -> Array[Dictionary]:
 
 ## How much it likes to press `f`.
 func _worth(f: Dictionary) -> float:
+	var likes := _likes(f)
+	if brisk and likes < 100.0:
+		var says := String(f["words"]).to_lower()
+		if _front() != null or game.overlay != null:  # out of the page again, sooner or later
+			return likes * (12.0 if says.contains("back") or says.contains("resume") or says.contains("main menu") else 1.0)
+		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and ends.is_empty() and _board() == null:
+			return 40.0  # it is time to go home
+		if f["on"] is PanelTabs or f["on"] is RaidBoardPageTab:
+			return likes * 0.2
+		if f["on"].name == &"Go":  # STEP and START of a raid
+			return likes * 4.0
+	return likes
+
+
+func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
+	if says.contains("main menu"):
+		return 6.0 if step - _home > LEAVES and ends.is_empty() and not (brisk and _board() != null) else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
+	if f["on"] == first or (_left != "" and String(f["key"]).contains("/Breach]")):
+		return 100.0
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
-		w = 2.5
+		w = 8.0 if f["key"] == _pressed else 4.0  # a room is chosen with one press and entered with the next
 	elif f["on"] is FwHandCard:
 		var s := game.view as FwFightScreen
 		w = 3.0 if s != null and s.controller != null and s.controller.picked < 0 and s.controller.playable((f["on"] as FwHandCard).index) else 0.05
@@ -184,12 +253,16 @@ func _worth(f: Dictionary) -> float:
 		if s != null and s.controller != null and s.controller.state != null:
 			could = range(s.controller.state.hand.size()).any(func(h: int) -> bool: return s.controller.playable(h))
 		w = 0.3 if could else 8.0
+	elif String(f["key"]).begins_with("Shield"):
+		w = 6.0  # it covers the board until it is pressed
+	elif says == "back" and not f["button"]:
+		w = 0.12 * (1.0 + _since)
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
-		w = 2.5 if _since < STUCK_AFTER / 2 else 6.0
+		w = 4.0 if _since < STUCK_AFTER / 2 else 8.0
 	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
-		w = 0.12 if _since < STUCK_AFTER / 2 else 1.0
+		w = 0.12 * (1.0 + _since)
 	return w / (1.0 + 2.0 * float(_tried.get(f["key"], 0)))
 
 
@@ -221,6 +294,20 @@ func _in_the_way(c: Control, at: Vector2) -> Control:
 	return null if top == c or (top != null and c.is_ancestor_of(top)) else top if top != null else c
 
 
+## `top` belongs to a page that lies over all of the picture, and over `c` with it.
+func _on_a_page(top: Control, c: Control) -> bool:
+	var most := get_viewport().get_visible_rect().get_area() * WHOLE
+	var n: Node = top
+	while n != null and not n.is_ancestor_of(c):
+		var page := n as Control
+		if page != null and String(page.name).ends_with("Picker"):
+			return true  # a sheet that is meant to lie over what opened it
+		if page != null and (page == top or page.mouse_filter == Control.MOUSE_FILTER_STOP) and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
+			return true
+		n = n.get_parent()
+	return false
+
+
 func _press_one(seen: Array[Dictionary]) -> bool:
 	var left := seen.duplicate()
 	while not left.is_empty():
@@ -229,7 +316,8 @@ func _press_one(seen: Array[Dictionary]) -> bool:
 		if not is_instance_valid(f["on"]):
 			continue
 		for at: Vector2 in f["points"]:
-			if get_viewport().get_visible_rect().has_point(at) and _in_the_way(f["on"], at) == null:
+			if get_viewport().get_visible_rect().has_point(at) and (f.has("first") or _in_the_way(f["on"], at) == null):
+				_point(at)
 				await get_tree().process_frame
 				await get_tree().process_frame
 				_do(f, at)
@@ -247,12 +335,20 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	if _in_page == 0:
 		_since += 1  # reading is no standstill
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
+	_pressed = f["key"]
+	if String(f["words"]).to_lower().contains("main menu"):
+		_home = step
+		_fought = _board() != null
+		_left = _campaign()
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
+	if OS.has_environment("MOUSE_TIMES"):
+		print("     real %.1f s, of it looking %.1f s, frames %d" % [Time.get_ticks_msec() / 1000.0, looked / 1e6, Engine.get_process_frames()])
 	print(line)
 	_last.append(line)
 	while _last.size() > KEPT * 2:
 		_last.pop_front()
+	first = null
 	_button(true)
 	_button(false)
 
@@ -283,14 +379,17 @@ func _choose(from: Array) -> Dictionary:
 
 func _hear() -> void:
 	for e: Dictionary in ear.take():
+		if String(e["where"]).contains("rendering/dummy"):
+			continue  # a headless game has no pictures to read back
 		_find("ERROR", "%s\n%s\n%s" % [e["what"], e["where"], e["way"]], place(), "%s|%s" % [e["what"], e["where"]])
 
 
 ## Signs that are not where they can be pressed, words that are cut: told when it is so at two looks in a row.
 func _check(seen: Array[Dictionary]) -> void:
 	var now: Dictionary = {}
+	var front := _front()
 	for f in _eyes.found:
-		if f["button"] and not f["scrolls"] and float(f["shown"]) < 0.6:
+		if (front == null or front.is_ancestor_of(f["on"])) and f["button"] and not f["scrolls"] and float(f["shown"]) > 0.02 and float(f["shown"]) < 0.6:  # all of it: put away
 			now["OUTSIDE|%s" % f["key"]] = "%d %% of it is in the picture: %s" % [roundi(float(f["shown"]) * 100.0), f["area"]]
 	for c in _eyes.words:
 		if is_instance_valid(c) and MouseEyes.is_cut(c):
@@ -298,14 +397,13 @@ func _check(seen: Array[Dictionary]) -> void:
 	var state := "%s:%s" % [_place, ",".join(seen.map(func(f: Dictionary) -> String: return f["key"] if not f["board"] else ""))]
 	if not _swept.has(state):
 		_swept[state] = true
-		var most := get_viewport().get_visible_rect().get_area() * WHOLE
 		for f in seen:
 			if not f["button"] or not is_instance_valid(f["on"]):
 				continue
 			var under: Array[Control] = []
 			for at: Vector2 in f["points"]:
 				var top := _in_the_way(f["on"], at)
-				if top != null and top != f["on"] and (top.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, top.size)).get_area() < most:
+				if top != null and top != f["on"] and not _on_a_page(top, f["on"]):
 					under.append(top)
 			if under.size() >= 3:
 				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s" % [under.size(), _eyes._key(under[0])]
