@@ -1,5 +1,18 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, NOT finished yet: HQ is the table of notebooks, `claude/helper-panels` at 51aa9deff
+Pushed; its own tests are green (`test_hq_table`, 9; `test_b_screens_flow` and `test_sc1_hq_screens`, 20). The wider check is running. I put the result here; do not take the hash before that.
+
+- **Steps 1 to 4 stand and the game opens the table** from the map: HQ in 8 ms, a book in 21 ms on this machine (`films/hq_table_game.mp4`).
+- **`/root`**: a doctrine is picked up and put on a wedge; REPAIR. **ROSTER**: CREW, POSTS (who is posted where, and the safety net), HOLSTER while a wheel holds SECOND HOLSTER. **ARCHIVE** as in the HQ tab. **WAR CHEST**: WORKSHOP, ORDER, ARMORY (`films/hq_table_workshop.jpg`, `_order`, `_armory`, `_posts`).
+- Every buy of the neon screen is there and sends the same move; a test presses each. Refusals are grey with the campaign's reason.
+- The number strips lie over the open book, so credits can be read while buying. A new number is slapped on, the old strip goes to bits.
+- **For answer:** `BGame.overlay` is an `HqTable` now, with the same calls and signals as `BHqScreen` (`root_rect`, `wedge_middle`, `wedge_outline`, `root_picture`, `root_visible`, `picked`, `closed`). What is built on `BHqScreen` has to move over.
+
+**Questions**
+1. `BHqScreen`: nothing opens it any more. My pick: it stays until answer has moved, then I delete it with its tests in a commit of its own.
+2. The map's MARKET door still opens the port's weapons screen, which sells the same as WAR CHEST's ARMORY. My pick: the door opens WAR CHEST at ARMORY, and the old screen goes the same way as `BHqScreen`.
+
 ## 2026-12-31, finished: padlock, deletions, answer's hooks, `claude/helper-panels` at ae0fe9b29
 Three commits on 3ad8e2d9b; what they do is under "Built since" in the entry below. Checked against 3ad8e2d9b: parse and rule checks clean; 34 selected scripts, 237 tests, 236 passed or pending, one failed.
 
