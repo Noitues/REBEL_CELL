@@ -7,9 +7,20 @@ extends "res://tools/b_capture/b_hud1_capture.gd"
 const DROP_T := 0.3
 const TURN_T := 0.62
 
+var _books: BHudBooks = null
+
+
+## The game has no dock any more (PAUSE, HQ and CREW hang in the bar, WorldPanels): this one is ours.
+func _dock() -> BHudBooks:
+	if _books == null:
+		_books = BHudBooks.new()
+		game.add_child(_books)
+	_books.set_session(game.gs)
+	return _books
+
 
 func _log_dock(name: String) -> void:
-	var b: BHudBooks = game.books
+	var b: BHudBooks = _dock()
 	print("phb5: ", name, " dock_rect=", NbTabSlide.dock_rect(b.size), " size=", b.size)
 
 
@@ -17,7 +28,7 @@ func _states(name: String, roster: bool) -> void:
 	await _frames(SETTLE)
 	_log_dock(name)
 	await _shot(name + "_a_parked", 2)
-	var b: BHudBooks = game.books
+	var b: BHudBooks = _dock()
 	var ok: bool = b.open_roster() if roster else b.open_archive()
 	if not ok:
 		print("phb4: open refused ", name)

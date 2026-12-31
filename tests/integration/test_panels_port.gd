@@ -1,0 +1,245 @@
+extends GutTest
+## Slice 2 (docs/storyboards/PORT_PANELS.md): PAUSE, HQ and CREW over the port's game. Opened on the map, the street, in the fight and in the raid, each
+## in the middle of something and left open for three seconds: the same state, the same moment, and no press leaks through
+## (docs/storyboards/transitions/group_panels.md, section 5). CREW is the ROSTER, HQ the ARCHIVE, both read from the campaign as it is.
+
+const OPEN_S := 3.0
+const SEED := 2
+const SAVE := "user://gut_panels_port.save"
+const LOGS := "user://gut_panels_port_logs"
+## Presses that do something in a mode when they reach it.
+const LOUD: Array[int] = [KEY_1, KEY_2, KEY_Q, KEY_E, KEY_X, KEY_Z, KEY_R, KEY_V, KEY_TAB, KEY_SPACE, KEY_ENTER, KEY_M]
+
+var game: BGame
+var layer: PanelLayer
+
+
+func before_each() -> void:
+	BJumpDriver.enable()
+	game = (load("res://scenes/b/b_game.tscn") as PackedScene).instantiate()
+	game.save_path = SAVE
+	game.log_dir = LOGS
+	add_child_autofree(game)
+	layer = WorldPanels.layer()
+
+
+func after_each() -> void:
+	layer.close_now()
+	assert_false(get_tree().paused, "nothing leaves the tree standing")
+	BCampaignSession.dev_allowed = false
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+
+
+## The campaign driven to the first `screen` (in a fight: a four-wedge one), and shown.
+func _to(screen: String) -> BCampaignSession:
+	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
+	var d := BJumpDriver.new()
+	d.gs = g
+	for i in 200:
+		if g.c.screen == screen and (screen != BCampaignState.SCREEN_FIGHT or g.ss.fw != null):
+			break
+		var m: String = d.next_move(BJumpDriver.RAID_INCOMING if screen == BCampaignState.SCREEN_BRIEF else BJumpDriver.HQ_READY)
+		if m == "" or not bool(g.move(m)["ok"]):
+			break
+	assert_eq(g.c.screen, screen, "driven there")
+	game.gs = g
+	game.refresh()
+	await _frames(3)
+	return g
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _key(code: int) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		get_viewport().push_input(e, true)
+
+
+func _click(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = at
+		e.global_position = at
+		e.pressed = down
+		get_viewport().push_input(e, true)
+
+
+func _roster() -> BRosterBook:
+	return (layer.page() as PanelRosterPage).book
+
+
+func _archive() -> BDossierScreen:
+	return (layer.page() as PanelArchivePage).book
+
+
+func _snapshot() -> String:
+	return JSON.stringify(game.gs.digest()) + str(game.gs.inputs)
+
+
+## Opens the panels over `scene` in the middle of a motion, presses everything, closes, and compares.
+func _stands(where: StringName) -> void:
+	var fired := [0]
+	var moved := Node2D.new()
+	game.add_child(moved)
+	var tw := moved.create_tween()
+	tw.tween_property(moved, "position:x", 100.0, 2.0)
+	# fixed-wait-ok: nothing waits for it: it must stand still under the panel
+	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: fired[0] += 1)
+	await _frames(6)
+	assert_eq(WorldPanels.place().mode, where)
+	var before := _snapshot()
+	_key(KEY_C)
+	assert_eq(layer.current, &"crew", "%s: C opens CREW" % where)
+	assert_true(layer.page() is PanelRosterPage)
+	assert_true(get_tree().paused, "%s: the tree stands" % where)
+	var x := moved.position.x
+	var clock := GameClock.msec()
+	assert_between(x, 0.01, 99.0, "%s: opened in the middle of a motion" % where)
+	for k in LOUD:
+		_key(k)
+		await get_tree().process_frame
+	var stirred := await BoundedWait.until(get_tree(), func() -> bool: return moved.position.x != x or GameClock.msec() != clock or fired[0] != 0, OPEN_S)
+	assert_false(stirred, "%s: nothing of the game stirs while it is open" % where)
+	assert_eq(layer.current, &"crew", "%s: a key of the game closes nothing" % where)
+	_key(KEY_H)
+	assert_eq(layer.current, &"hq", "%s: H turns over without closing" % where)
+	assert_true(get_tree().paused, "%s: the game never runs in between" % where)
+	assert_eq(moved.position.x, x, "%s: the motion stood" % where)
+	assert_eq(GameClock.msec(), clock, "%s: the game's clock stood" % where)
+	assert_eq(fired[0], 0, "%s: a timer of the game stood" % where)
+	_click(Vector2(4, 716))  # beside everything: it closes, and counts for nothing else
+	assert_eq(layer.current, &"", "%s: a press beside closes" % where)
+	assert_false(get_tree().paused, "%s: the game goes on" % where)
+	assert_almost_eq(float(GameClock.msec()), float(clock), 60.0, "%s: from the same moment" % where)
+	assert_eq(_snapshot(), before, "%s: the same state" % where)
+	await _frames(4)
+	assert_gt(moved.position.x, x, "%s: the motion goes on" % where)
+	assert_lt(moved.position.x, 100.0, "%s: from where it stood, not from its end" % where)
+
+
+func test_the_map_stands_still_under_them() -> void:
+	await _to(BCampaignState.SCREEN_MAP)
+	await _stands(&"city")
+
+
+func test_the_street_stands_still_under_them() -> void:
+	await _to(BCampaignState.SCREEN_NETRUN)
+	await _stands(&"run")
+
+
+func test_the_fight_stands_still_under_them() -> void:
+	await _to(BCampaignState.SCREEN_FIGHT)
+	await _stands(&"fight")
+
+
+func test_the_raid_stands_still_under_them() -> void:
+	await _to(BCampaignState.SCREEN_BRIEF)
+	await _stands(&"raid")
+
+
+func test_the_title_has_none_and_pause_leads_back_to_it() -> void:
+	assert_null(WorldPanels.place())
+	_key(KEY_C)
+	assert_eq(layer.current, &"")
+	await _to(BCampaignState.SCREEN_MAP)
+	assert_true(layer.tabs.visible)
+	game.open_menu()
+	assert_eq(layer.current, &"pause")
+	layer.pause_menu.quit_to_main()
+	assert_null(game.gs)
+	assert_null(WorldPanels.place())
+	assert_true(FileAccess.file_exists(SAVE), "saved on the way")
+
+
+func test_in_a_fight_crew_reads_as_it_is_and_offers_nothing_refused() -> void:
+	var g := await _to(BCampaignState.SCREEN_FIGHT)
+	var o: BOperativeState = g.ss.runner()
+	g.ss.fw.state.integrity -= 4
+	layer.open(&"crew")
+	var tag := _roster().find_child("Tag_%d" % o.id, true, false) as Label
+	assert_eq(tag.text, "HP %d / %d" % [g.ss.fw.state.integrity, g.ss.fw.scale], "as they are now")
+	for q in g.c.crew:
+		for b in _roster().find_children("Move_*_%d" % q.id, "", true, false):
+			assert_true((b as VerbSticker).disabled, "%s is grey" % b.name)
+	_roster().open_op(o.id)
+	assert_null(_roster().find_child("DeckSticker", true, false), "no deck is laid out in a fight")
+	_key(KEY_H)
+	assert_eq(_archive().section, BDossierScreen.SEC_CELL, "HQ opens at OUR CELL")
+	assert_true(_archive().open_entry(BDossierScreen.KIND_ENEMIES, g.ss.fw.enemy_id))
+	assert_eq(_archive().status_of(BDossierScreen.KIND_ENEMIES, g.ss.fw.enemy_id), BArchiveLog.SEEN, "the machine is in the book from now on")
+
+
+func test_a_move_made_on_the_crew_page_is_made_and_the_page_reads_again() -> void:
+	var g := await _to(BCampaignState.SCREEN_MAP)
+	var k: String = g.cr.op_classes[1]
+	g.add_op(k, g.roll_set(PackedStringArray([k]))[0])  # the last active one cannot sit out
+	var id: int = g.c.crew[0].id
+	assert_eq(g.crew_why("bench", str(id)), {}, "the campaign takes it")
+	layer.open(&"crew")
+	(_roster().find_child("Move_bench_%d" % id, true, false) as VerbSticker).pressed.emit()
+	assert_true(g.is_benched(id))
+	await _frames(2)
+	assert_eq(layer.current, &"crew", "it stays open")
+	assert_not_null(_roster().find_child("Move_field_%d" % id, true, false), "and offers the way back")
+	(_roster().find_child("Move_sell_%d" % id, true, false) as VerbSticker).pressed.emit()
+	assert_true(layer.page().asks())
+	_key(KEY_ESCAPE)
+	await _frames(2)
+	assert_eq(layer.current, &"crew", "Esc answers the question first")
+	assert_not_null(g.c.op(id), "nobody was sold")
+	_roster().open_op(id)
+	(_roster().find_child("DeckSticker", true, false) as VerbSticker).pressed.emit()
+	assert_eq(layer.current, &"")
+	assert_true(bool(game.view.get("stack_open")), "the map lays the Slap Stack out")
+
+
+func test_who_did_not_come_back_has_a_leaf_and_the_boss_a_paper() -> void:
+	var g := await _to(BCampaignState.SCREEN_FIGHT)
+	var o: BOperativeState = g.ss.runner()
+	g.c.safety_net = false
+	layer.open(&"crew")
+	assert_null(_roster().find_child("LostSticker", true, false), "nobody is lost yet")
+	layer.close_now()
+	game.apply_intent(BJumpDriver.DEV_LOSE)
+	if g.c.op(o.id) != null:
+		game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	layer.open(&"crew")
+	_roster().open_lost()
+	var cell := _roster().find_child("Lost_%d" % o.id, true, false)
+	assert_not_null(cell)
+	assert_not_null(cell.find_child("Redacted", true, false))
+	_roster().back()
+	await _frames(1)
+	assert_null(_roster().find_child("Lost_%d" % o.id, true, false), "BACK: the crew")
+	assert_eq(layer.current, &"crew")
+	layer.open(&"hq")
+	_archive().show_section(BDossierScreen.SEC_REPORTS)
+	var st := g.boss_state()
+	assert_eq(_archive().find_child("BossPaper", true, false) != null, st != null, "the boss's paper, when the boss is a four-wedge one")
+	if st != null:
+		(_archive().find_child("BossPaper", true, false) as VerbSticker).pressed.emit()
+		assert_not_null(_archive().find_child("BossDoc", true, false))
+
+
+func test_a_right_click_opens_the_archive_there() -> void:
+	var g := await _to(BCampaignState.SCREEN_MAP)
+	var k := String(g.c.crew[0].deck[0].k)
+	WorldPanels.place().look_up = func(_at: Vector2) -> PackedStringArray: return PackedStringArray([ArchiveLookup.STICKERS, k])
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT
+	e.pressed = true
+	e.position = Vector2(600, 400)
+	e.global_position = e.position
+	get_viewport().push_input(e, true)
+	assert_eq(layer.current, &"hq")
+	assert_eq(_archive().kind, BDossierScreen.KIND_STICKERS)
+	assert_eq(String(_archive().rows(_archive().kind)[_archive().picked]["id"]), k)

@@ -57,14 +57,6 @@ const CELL_PHOTO := Vector2(180.0, 290.0)
 const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(140.0, 88.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
-const CELL_WEAPON := Vector2(150.0, 192.0)
-const WEAPON_SCALE := 0.62
-const WEAPON_TAPE_TEX := "tray/tape.png"  ## the cell's masking tape (FWB44)
-const WEAPON_TAPE_DEG := -14.0
-const WEAPON_TAPE_INSET := Vector2(0.06, 0.0)
-const WEAPON_NOTE := Vector2(134.0, 42.0)
-const WEAPON_NOTE_TILT := 3.0
-const WEAPON_NOTE_PX := 13
 const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
 const PHOTO_W := 140.0
@@ -99,6 +91,8 @@ var kind: String = KIND_OPERATIVES
 ## PHB1: the section shown, and (REPORTS) the report whose document lies on the right page (-1 = the latest).
 var section: String = SEC_FILES
 var report_picked: int = -1
+## `report_picked` for the boss's paper.
+const BOSS_PAPER := -2
 ## PHB1: built into a notebook stage (the HUD dock) instead of the HQ workshop frame: no scrim, head or doors; the dock owns ESC.
 var embedded: bool = false
 ## PHB1: the crew list of OUR CELL asked for the ROSTER spread (the dock opens it).
@@ -268,6 +262,13 @@ func rows(k: String) -> Array:
 				var m: BImplantData = gs.K.implants[id]
 				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": TextDb.t(m, "text"),
 					"rarity": m.rarity})
+		KIND_ENEMIES when gs.fw_perks():  # the netrun's fights are four-wedge: the page fills with the machines met there
+			var foes: Dictionary = FwContent.shared().enemies
+			for id in _sorted(foes):
+				var fe: FwEnemyData = foes[id]
+				var does: String = "%s: %s." % [fe.power, fe.power_text] if fe.power != "" else ""
+				out.append({"id": id, "name": TextDb.t(fe, "display_name"), "kind": "%s . %d HP A WEDGE" % [fe.tier, fe.wedge_hp],
+					"text": ("%s Leaves %s." % [does, fe.signature_status]).strip_edges()})
 		KIND_ENEMIES:
 			var protos: Dictionary = {}
 			for rid in gs.K.protocols:
@@ -337,8 +338,6 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 			return CELL_PHOTO
 		KIND_TALENTS:
 			return CELL_TALENT
-		KIND_WEAPONS:
-			return CELL_WEAPON
 	return CELL_POST
 
 
@@ -576,8 +575,6 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			cell.add_child(chip)
 		KIND_TALENTS:
 			cell.add_child(_talent_cell(r, c))
-		KIND_WEAPONS:
-			cell.add_child(_weapon_cell(r, c, idx, tilt))
 		_:
 			cell.add_child(_post(r, c, idx, tilt))
 	var st: int = status_of(kind, String(r["id"]))
@@ -647,46 +644,6 @@ func _talent_cell(r: Dictionary, c: Vector2) -> Control:
 	fw.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fw.position = Vector2(4.0, nm.position.y + nm.size.y + 1.0)
 	holder.add_child(fw)
-	return holder
-
-
-## KVG6: a weapon as its NF34-38 die-cut sticker (FwWeaponCard, no price) scaled down and taped on the page; the post-it stays for the handwritten note
-## (rarity and numbers in pen). A weapon the kit has no art for keeps the plain post-it.
-func _weapon_cell(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
-	var id: String = String(r["id"])
-	var res: Resource = gs.RK.weapons.get(id) as Resource
-	if res == null or not FwWeaponCardModel.has_art(id):
-		return _post(r, c, idx, tilt)
-	var holder := Control.new()
-	holder.name = "Weapon_" + id
-	holder.size = c
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var card := FwWeaponCard.new()
-	card.name = "Sticker"
-	card.show_price = false
-	card.setup(id, res, gs.RK.cfg, String(r["name"]), 0, 0, idx == picked)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.focus_mode = Control.FOCUS_NONE
-	card.scale = Vector2.ONE * WEAPON_SCALE
-	var cr: Rect2 = card.card_rect()
-	var top: Vector2 = Vector2((c.x - cr.size.x * WEAPON_SCALE) * 0.5, 8.0)
-	card.position = top - cr.position * WEAPON_SCALE
-	holder.add_child(card)
-	var tex: Texture2D = TalentWheelUi.texture(WEAPON_TAPE_TEX) if TalentWheelUi.on() else null
-	if tex != null:  # the cell's masking tape (cream, translucent), one strip across a top corner of the sticker
-		var tp := TextureRect.new()
-		tp.name = "Tape"
-		tp.texture = tex
-		tp.stretch_mode = TextureRect.STRETCH_SCALE
-		tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tp.size = tex.get_size() * WEAPON_SCALE
-		tp.pivot_offset = tp.size * 0.5
-		tp.rotation_degrees = WEAPON_TAPE_DEG
-		tp.position = top + Vector2(WEAPON_TAPE_INSET.x * cr.size.x * WEAPON_SCALE, 0.0) - tp.size * 0.5
-		holder.add_child(tp)
-	var note: Control = NotebookPieces.post_it(String(r["kind"]), WEAPON_NOTE, idx, WEAPON_NOTE_TILT, WEAPON_NOTE_PX)
-	note.position = Vector2((c.x - WEAPON_NOTE.x) * 0.5, top.y + cr.size.y * WEAPON_SCALE - 6.0)
-	holder.add_child(note)
 	return holder
 
 
@@ -941,6 +898,11 @@ func _report_pages() -> void:
 		none.name = "NoReports"
 		none.position = Vector2(PAGE_PAD.x + 8.0, y)
 		lp.add_child(none)
+		y += LINE_PX + 24.0
+	var boss: FwState = gs.boss_state()
+	if boss != null:
+		_boss_paper(lp, rp, boss, y + rs.size() * 40.0 + 10.0, rs.is_empty())
+	if rs.is_empty() or report_picked == BOSS_PAPER:
 		return
 	var pick: int = report_picked if report_picked >= 0 and report_picked < rs.size() else rs.size() - 1
 	for i in rs.size():
@@ -960,6 +922,29 @@ func _report_pages() -> void:
 			tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
 			tr("Everything of value in the building has been taken. The inventory is attached.")]:
 		py = _line(rp, String(ln), py, LINE_PX - 4)
+
+
+## The paper stolen from the boss (FwBossDoc), the last thing in the list: on page `rp` when it was asked for or nothing else is there.
+func _boss_paper(lp: Control, rp: Control, boss: FwState, y: float, alone: bool) -> void:
+	var words: String = TextDb.t(FwContent.shared().enemies[boss.enemy_id], "display_name")
+	var on: bool = alone or report_picked == BOSS_PAPER
+	var b: VerbSticker = BVerb.sticker(words, VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.PINK, TAB_PX, 0.0)
+	b.name = "BossPaper"
+	BVerb.seat(b, Vector2(PAGE_PAD.x, y), Vector2(lp.size.x - PAGE_PAD.x * 2.0 - 40.0, 34.0))
+	b.pressed.connect(func() -> void:
+		report_picked = BOSS_PAPER
+		refresh())
+	lp.add_child(b)
+	if not on:
+		return
+	var sheet: Rect2 = FwBossDoc.panel_rect()
+	var k: float = minf((rp.size.x - PAGE_PAD.x * 2.0) / sheet.size.x, (rp.size.y - PAGE_PAD.y * 2.0) / sheet.size.y)
+	var doc := FwBossDoc.new()
+	doc.name = "BossDoc"
+	doc.setup(FwBossDoc.params()["canvas"][0] * k)
+	doc.position = (rp.size - sheet.size * k) * 0.5 - sheet.position * k
+	rp.add_child(doc)
+	doc.show_panel(FwBossModel.boss_panel(boss, FwContent.shared()), words)
 
 
 ## The left page's header (the kind in pen on a highlighter swipe), as `_head` draws it.

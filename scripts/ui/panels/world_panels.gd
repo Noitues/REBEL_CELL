@@ -69,6 +69,12 @@ static func read(mode: StringName) -> PanelFacts:
 	return how.call(mode) if how.is_valid() else PanelFacts.new()
 
 
+## The campaign the pages are read from (null: none, the pages show PanelFacts).
+static func session() -> BCampaignSession:
+	var how := first_of(&"session")
+	return how.call() if how.is_valid() else null
+
+
 ## `what` (a Callable of PanelPlace) of the place that has the screen, or of the next one below that has one.
 static func first_of(what: StringName) -> Callable:
 	for p in _standing():

@@ -122,7 +122,8 @@ func toggle(id: StringName) -> void:
 		open(id)
 
 
-## Opens `id` over the game, or turns over to it from the open one. `at` is where on it: a person's id for CREW, &"root" or &"upgrade" for HQ.
+## Opens `id` over the game, or turns over to it from the open one. `at` is where on it: a person's id for CREW, &"root" or &"upgrade" for HQ,
+## [kind, id] of an entry for the ARCHIVE.
 func open(id: StringName, at: Variant = null) -> void:
 	if not is_inside_tree() or WorldPanels.place() == null:
 		return
@@ -149,6 +150,10 @@ func open(id: StringName, at: Variant = null) -> void:
 		(_page as PanelSheet).start = at
 		(_page as PanelSheet).picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
 		(_page as PanelSheet).moved.connect(func(a: int, b: int) -> void: moved.emit(a, b))
+	_page.done.connect(close)
+	_page.turn.connect(open, CONNECT_DEFERRED)  # the page that asks is gone by then
+	if _page is PanelBookPage:
+		(_page as PanelBookPage).start = at
 	_page.fill(mode, WorldPanels.read(mode))
 	_play(OPEN if from_game or _phase == CLOSE else SWITCH)
 	opened.emit(id)
@@ -171,6 +176,8 @@ func refresh() -> void:
 		var sheet := _page as PanelSheet
 		sheet.facts = WorldPanels.read(sheet.mode)
 		sheet.build()
+	elif _page != null:
+		_page.again()
 
 
 ## The open page (null: none).
@@ -220,8 +227,11 @@ func _make(id: StringName) -> PanelPage:
 			close_now()
 			if leave.is_valid():
 				leave.call())
+		p.menu.save_first = WorldPanels.first_of(&"save")
 		p.at = WorldPanels.first_of(&"pause_at")
 		return p
+	if WorldPanels.session() != null:
+		return PanelArchivePage.new() if id == &"hq" else PanelRosterPage.new()
 	return HqPage.new() if id == &"hq" else CrewPage.new()
 
 
@@ -345,6 +355,8 @@ func _input(event: InputEvent) -> void:
 	if _page is PanelSheet and (_page as PanelSheet).ends(event):
 		_take(event)  # one press ends what plays, no more
 		return
+	if _page != null and _page.asks():
+		return  # a question lies on the page: it is answered first
 	var id := _asked(event)
 	if id == &"pause" and event is InputEventKey and current == &"pause":
 		return  # the menu's own: it closes its page first, then itself
@@ -358,6 +370,8 @@ func _input(event: InputEvent) -> void:
 			toggle(id)
 		return
 	if current == &"pause":
+		return
+	if _look_up(event):
 		return
 	if _page.take_key(event):
 		_take(event)
@@ -378,12 +392,33 @@ func _input_closed(event: InputEvent) -> void:
 		return
 	var id := _asked(event)
 	if id == &"":
+		_look_up(event)
 		return
 	# Esc belongs to the scene first (a dialog, a card in hand, the last play taken back), but it never skips what plays.
 	if id == &"pause" and not event is InputEventMouseButton and MotionSkip.running(place.node).is_empty():
 		return
 	_take(event)
 	open(id)
+
+
+## A press with the right button on something the ARCHIVE has a page of opens it there. True when it did.
+func _look_up(event: InputEvent) -> bool:
+	var press := event as InputEventMouseButton
+	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_RIGHT:
+		return false
+	var entry := PackedStringArray()
+	if standing():
+		entry = _page.found(press.global_position)
+	elif WorldPanels.first_of(&"look_up").is_valid():
+		entry = WorldPanels.first_of(&"look_up").call(press.global_position)
+	if entry.size() != 2:
+		return false
+	_take(event)
+	if _page is PanelArchivePage:
+		(_page as PanelArchivePage).show_entry(entry)
+	else:
+		open(&"hq", entry)
+	return true
 
 
 ## Esc over a place that has no use for it itself.

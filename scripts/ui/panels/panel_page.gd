@@ -3,6 +3,11 @@ extends Control
 ## One page of the panels always within reach. What lands first goes into `first`, everything else into `rest`; PanelLayer moves both.
 ## A page shows, it never changes the game.
 
+## Its own way out was pressed.
+signal done
+## It asks for another panel, `at` as in PanelLayer.open.
+signal turn(id: StringName, at: Variant)
+
 var first := Control.new()
 var rest := Control.new()
 
@@ -19,6 +24,21 @@ func _init() -> void:
 ## Builds the page for `mode` (PanelLayer.MODES) from the facts. Called once, in the tree.
 func fill(_mode: StringName, _facts: PanelFacts) -> void:
 	pass
+
+
+## The game changed under the page: it is read again.
+func again() -> void:
+	pass
+
+
+## True while a question lies on the page: it is answered before anything else hears a key or a press.
+func asks() -> bool:
+	return false
+
+
+## The ARCHIVE's [kind, id] of what lies under the pointer on the page, empty for nothing.
+func found(_at: Vector2) -> PackedStringArray:
+	return PackedStringArray()
 
 
 ## A key while the page is open. True when it was the page's own.

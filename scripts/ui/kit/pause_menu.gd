@@ -22,6 +22,9 @@ extends Control
 signal resumed
 signal quit_to_title
 
+## `func() -> bool`: saves the campaign before the player leaves for the title or the desktop (PanelPlace.save).
+var save_first := Callable()
+
 var settings_panel: SettingsPanel = null
 ## Parity CODEX-01: the Codex open from the menu (the title's book), or null.
 var codex_note: CodexBook = null
@@ -437,13 +440,21 @@ func confirm_abandon_campaign() -> void:
 
 ## Quit to Main Menu: saves the campaign, then asks the screen for the title (its sticker's press, and GA1's `act`).
 func quit_to_main() -> void:
-	quit_to_title.emit()
+	if _saved():
+		quit_to_title.emit()
+	else:
+		_open_exit(ExitDialogs.not_saved(), quit_to_title.emit)
+
+
+## The campaign of the place that opened the menu is safe, or there is none.
+func _saved() -> bool:
+	return not save_first.is_valid() or bool(save_first.call())
 
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
 func confirm_quit() -> void:
 	_open_exit(ExitDialogs.quit(false), func() -> void:
-		if not RunManager.quit_game():  # not saved: it says so and asks again
+		if not _saved() or not RunManager.quit_game():  # not saved: it says so and asks again
 			_open_exit(ExitDialogs.not_saved(), RunManager.quit_game.bind(true)))
 
 
