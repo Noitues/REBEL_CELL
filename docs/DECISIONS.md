@@ -22265,3 +22265,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ## 2026-12-31: The case file after batch 30: three lines that were no longer true (group end)
 - Raids on the city are told by what they are about: NOTHING FOUND or EVIDENCE FOUND, with what our HQ lost of it; it said HELD and "HQ HIT, HELD" also when our HQ was not hit. PURGE stands only before a raid the rules call one (today none).
 - The report counts raids "without result" (all evidence burned) instead of "clean" and "damaged", which counted raids that found evidence as clean. NETWORK AT CLOSURE is SITES AT CLOSURE, exploits are hacks as everywhere else, and nobody is "reserve": whoever is at home and not benched stands in the raid. Wording: the helper's choice.
+
+## 2026-12-31: Batch 30 (orchestrator)
+- **The first measurement on the designer's computer** (batch 29): city, street and fight above 400 pictures a second, the raid 61, held back by our own code on the processor and not by the card. So no picture quality goes; the raid's code is made cheaper first, then a freeze of 5 s in the city and two jerks a second in the street.
+- **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
+- Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
+- **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
