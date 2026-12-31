@@ -21514,6 +21514,16 @@ Open questions for the designer:
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
 
+## The first item of threaded work runs alone (`FirstRun`, 2026-12-31)
+
+- **Why.** Godot 4.7.2 (its current master too) is not safe when two threads run a line for the first time that compares or calculates with a value of
+  unknown type: it marks its cache as filled before the function pointer is in it, and the second thread calls an empty pointer (signal 11). `x == null`
+  is such a line, for a `Variant` and for every object. It took down a test in the city's plots (`CityParcels`), and the game lays out its city the same way.
+- **What.** `FirstRun.run(what, work, i)`: the first item of each kind of work in a process runs alone, the others wait for it, later ones run freely.
+  `CityParallel.map` and the four groups of worker tasks (city records, chunks, bake slices, the fight's backdrop) go through it. No plot changes.
+- **What it leaves.** A line that the first item does not reach can still meet its first run on two threads. In threaded code: known types,
+  `is Vector2` instead of `!= null` on a `Variant`. Single worker tasks beside the main thread are not covered.
+
 ## The end of a campaign in the played game (group "end", 2026-12-31)
 
 - **Their boss beaten:** the last fight itself becomes the picture: its papers fall, its ring parts with the door, then H3 as on the board, and the file (`BCampaignEnd`).
