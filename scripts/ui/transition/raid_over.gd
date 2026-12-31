@@ -17,6 +17,8 @@ const NONE := CityViewModel.NOWHERE
 ## The city is the player's; the board may go.
 signal ended
 
+## Not the campaign's first raid: the same, a little faster (`RaidOverLook.pace_again`).
+var again := false
 var city: CityView
 var board: RaidBoardView
 var _raid: WorldRaid
@@ -162,7 +164,7 @@ func complete_motion() -> void:
 func _process(delta: float) -> void:
 	if not _on or MotionSkip.pause_open(self):
 		return
-	_t += minf(delta, EDGE.longest_step)
+	_t += minf(delta, EDGE.longest_step) * (LOOK.pace_again if again else 1.0)
 	if _t >= seconds():
 		_finish()
 	else:

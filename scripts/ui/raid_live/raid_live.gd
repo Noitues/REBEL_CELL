@@ -73,9 +73,9 @@ func prepare(p_raid: RaidB, city: RaidBoardCity, book: RaidBoardBook, known: Pac
 
 
 ## The prepared raid is played on `p_view` from here on; `near`: its houses, if they are built already.
-func show_on(p_view: RaidBoardView, near: CityNear = null) -> void:
+func show_on(p_view: RaidBoardView, near: CityNear = null, seen: Array[String] = []) -> void:
 	view = p_view
-	view.open(model, 0, false, [], near)
+	view.open(model, 0, false, seen, near)
 	for p in view.parts():
 		if p is RaidBoardRound:
 			_round = p

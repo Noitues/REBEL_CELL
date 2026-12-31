@@ -22,6 +22,8 @@ func test_from_the_map_to_the_posts_through_the_raid_and_home() -> void:
 	assert_null(_trip.board, "no board before the player goes")
 	_trip.coming.to_the_posts.emit()
 	assert_signal_emitted(_trip, "at_the_posts")
+	assert_true(_trip.board.cues.running(), "the board is laid out")
+	assert_eq(_trip.board.cues._left.back(), _trip.board.look.list(RaidBoardOpening.FROM_CITY_LATER).back(), "quickly: it is not the first raid")
 	assert_false(_round.view.visible, "the map has become the raid's table")
 	var live := _trip.live
 	await BoundedWait.until(get_tree(), func() -> bool:
