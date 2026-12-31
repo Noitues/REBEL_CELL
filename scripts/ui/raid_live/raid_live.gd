@@ -125,7 +125,7 @@ func play(move: Dictionary) -> void:
 	var had := raid.state.combos.size()
 	var events: Array[Dictionary] = []
 	raid.state.report = null
-	var q := _act(move, events)
+	var q := RaidBInput.act(raid, move, events)
 	if q.is_empty():
 		return
 	if q[1] != "":
@@ -319,44 +319,3 @@ static func _shown(beside: RaidB, picture: RaidBPicture, events: Array[Dictionar
 	out.frame = as_read(picture.frame(beside.state, events, did))
 	out.outlook = beside.outlook(when, events)
 	return out
-
-
-## Does `move`: [what was done in the board's words, why not or ""]; empty: nothing the raid knows.
-func _act(move: Dictionary, events: Array[Dictionary]) -> Array:
-	var s := raid.state
-	match move["do"]:
-		"post":
-			var ours := PackedInt32Array([s.order.world.home])
-			ours.append_array(s.order.held)
-			return ["post", raid.post(ours[int(move["site"])], move["sign"])]
-		"wall":
-			return ["roadblock", raid.block(int(move["street"]))]
-		"trap":
-			return ["trap", raid.trap(int(move["corner"]), move["kind"])]
-		"take_back":
-			if move.has("street"):
-				return ["taken_back", raid.block(int(move["street"]))]
-			return ["taken_back", raid.trap(int(move["corner"]), "")]
-		"drive":
-			return ["moved", raid.drive(int(move["from"]), int(move["to"]))]
-		"double":
-			return ["doubled", raid.twin(int(move["corner"]))]
-		"wire":
-			return ["wired", raid.wire(int(move["corner"]))]
-		"gate":
-			return ["gate", raid.gate(int(move["street"]))]
-		"again":
-			return ["again", raid.rearm(int(move["corner"]))]
-		"reroute":
-			return ["rerouted", raid.rewire(int(move["from"]), int(move["to"]))]
-		"burn":
-			return ["burned", raid.burn(move["card"])]
-		"container":
-			return ["container", raid.fire(RaidBUse.yard(int(move["street"]), int(move["off"])))]
-		"spring":
-			if move.has("trap"):
-				return ["trap_sprung", raid.fire(RaidBUse.trap(int(move["trap"])))]
-			return ["feature", raid.fire(RaidBUse.span(int(move["feature"])))]
-		"stay":
-			return ["stay", raid.stay(move["yes"], events)]
-	return []

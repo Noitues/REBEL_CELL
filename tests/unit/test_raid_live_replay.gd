@@ -61,6 +61,17 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	assert_signal_emitted(live, "left", "one is all this raid allows")
 	assert_eq(live.moves.size(), same, "all the player did, in order")
 	assert_eq(live.moves[-1]["do"], "keep")
+	var again := RaidB.open(judge.order_of(order), judge.ground, RULES)
+	var kept: Array[Dictionary] = []
+	kept.assign(JSON.parse_string(JSON.stringify(live.moves)))
+	assert_eq(RaidBInput.replay(again, kept), "", "the saved moves alone")
+	assert_eq(again.state.phase, RaidBState.Phase.DONE)
+	assert_eq(_plays(again.state), _plays(live.raid.state), "give the same raid again, without board and looks ahead")
+
+
+## How the raid ended and what every act of ours bought.
+static func _plays(s: RaidBState) -> Array:
+	return [s.evidence, s.steps, s.result.cost, s.combos.size(), s.plays.map(func(p: RaidBPlay) -> Array: return [p.piece, p.corner, p.street, p.lost, p.out, p.bought])]
 
 
 ## The campaign the raid was made from, as far as the recording says.
