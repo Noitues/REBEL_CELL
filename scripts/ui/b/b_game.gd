@@ -297,16 +297,20 @@ func set_dev_strip(on: bool) -> void:
 	refresh()
 
 
+var _panel_place: PanelPlace
+
+
 ## Says to the panels always within reach (WorldPanels) which mode the screen is and what they may ask of it. PAUSE, HQ and CREW are theirs, with their
 ## tabs and keys; the title has none.
 func _tell_panels() -> void:
-	var p := WorldPanels.here(self, PANEL_MODES.get(gs.c.screen, &"city"), Callable(), not is_node_ready())
+	_panel_place = WorldPanels.here(self, PANEL_MODES.get(gs.c.screen, &"city"), Callable(), not is_node_ready())
+	var p := _panel_place
 	p.session = func() -> BCampaignSession: return gs
 	p.act = func(m: String) -> void: apply_intent(m)
 	p.look_up = _look_up
 	# also before the page stands, and on the NETWORK map: the table opens from there too, and its tab is the mouse's only way out of it
 	var on_city := BCityPage.is_on() and gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF]
-	p.hq = _toggle_table if on_city and gs.c.adv.is_empty() else Callable()
+	p.hq = _toggle_table if on_city and gs.c.adv.is_empty() and not (view is BCityPage and (view as BCityPage).holds()) else Callable()
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
 	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
@@ -1221,7 +1225,9 @@ func _set_view(sc: Script) -> void:
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
-			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
+			(view as BCityPage).raid_requested.connect(func() -> void:
+				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
+				(view as BCityPage).play_raid())
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).telling.connect(func(on: bool) -> void:

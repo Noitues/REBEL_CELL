@@ -8,10 +8,11 @@ signal over
 ## Never pressed: it ends the program, the campaign or the settings the run stands on.
 const NEVER: Array[String] = ["quit", "delete", "restart", "log folder", "options", "settings", "reset"]
 const SELDOM: Array[String] = ["menu", "title", "slots", "practice", "abandon", "pause", "esc", "network", "skip", "archive", "crew", "hq", "undo", "back", "market", "deflect"]
-const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in"]
+const ONWARD: Array[String] = ["send it", "end turn", "continue", "start", "next", "confirm", "leave", "launch", "begin", "take", "pick", "fight", "enter", "done", "breach", "keep", "stay", "go", "jack in", "defend", "to the posts", "step"]
 const STUCK_AFTER := 40
 ## Seconds of the game: how long it waits for something to press, how long for the picture to rest, how often it looks.
 const PATIENCE := 30.0
+const REAL_PATIENCE := 90.0  # of the clock on the wall: a street is built beside the game, which runs faster than time here
 const RESTS := 4.0
 const LOOKS := 0.2
 const HASTY := 0.06
@@ -45,6 +46,7 @@ var _odd: Dictionary = {}  # what looked wrong at the last look
 var _swept: Dictionary = {}
 var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
+var _raid := 0
 var _turns := 0
 var _helps := false
 var _at := Vector2(640, 400)
@@ -105,13 +107,16 @@ func play() -> void:
 			break
 		var at := place()
 		if at != _place:
-			if at.begins_with("end") and game.gs != null:
+			if at.begins_with("end") and ends.is_empty() and game.gs != null:
 				ends.append(String(game.gs.c.result))
 			if at.get_slice("+", 0) != _place.get_slice("+", 0):
 				_went_on()
 				_turns = 0
 				_helps = rng.randf() < helped
 			_place = at
+		if _eyes.raid != _raid:
+			_raid = _eyes.raid
+			_went_on()
 		await _check(seen)
 		if at == "fight" and _helps and _turns >= HELP_AFTER:
 			_turns = 0
@@ -158,11 +163,12 @@ func _rest() -> Array[Dictionary]:
 	var from := clock
 	var before := ""
 	var hasty := rng.randf() < HASTY
-	while clock - from < PATIENCE:
+	var real := Time.get_ticks_msec()
+	while clock - from < PATIENCE or Time.get_ticks_msec() - real < REAL_PATIENCE * 1000.0:
 		await _wait(LOOKS)
 		var seen := _look().filter(func(f: Dictionary) -> bool: return _worth(f) > 0.0)
 		var now := ",".join(seen.map(func(f: Dictionary) -> String: return "%s%s" % [f["key"], "" if f["board"] else str((f["at"] as Vector2).snappedf(4.0))]))
-		if seen.all(func(f: Dictionary) -> bool: return f["on"] is PanelTabs) and clock - from < PATIENCE * 0.5:
+		if seen.all(func(f: Dictionary) -> bool: return f["on"] is PanelTabs) and Time.get_ticks_msec() - real < REAL_PATIENCE * 500.0:
 			before = now  # the tabs are always there: the place itself is not ready
 			continue
 		if not seen.is_empty() and (hasty or now == before or clock - from > RESTS):
@@ -192,12 +198,14 @@ func _worth(f: Dictionary) -> float:
 		if s != null and s.controller != null and s.controller.state != null:
 			could = range(s.controller.state.hand.size()).any(func(h: int) -> bool: return s.controller.playable(h))
 		w = 0.3 if could else 8.0
+	elif String(f["key"]).begins_with("Shield"):
+		w = 6.0  # it covers the board until it is pressed
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
 		w = 2.5 if _since < STUCK_AFTER / 2 else 6.0
 	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
-		w = 0.12 if _since < STUCK_AFTER / 2 else 1.0
+		w = 0.12 * (1.0 + _since)
 	return w / (1.0 + 2.0 * float(_tried.get(f["key"], 0)))
 
 
@@ -229,6 +237,18 @@ func _in_the_way(c: Control, at: Vector2) -> Control:
 	return null if top == c or (top != null and c.is_ancestor_of(top)) else top if top != null else c
 
 
+## `top` belongs to a page that lies over all of the picture, and over `c` with it.
+func _on_a_page(top: Control, c: Control) -> bool:
+	var most := get_viewport().get_visible_rect().get_area() * WHOLE
+	var n: Node = top
+	while n != null and not n.is_ancestor_of(c):
+		var page := n as Control
+		if page != null and page.mouse_filter == Control.MOUSE_FILTER_STOP and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
+			return true
+		n = n.get_parent()
+	return false
+
+
 func _press_one(seen: Array[Dictionary]) -> bool:
 	var left := seen.duplicate()
 	while not left.is_empty():
@@ -237,7 +257,8 @@ func _press_one(seen: Array[Dictionary]) -> bool:
 		if not is_instance_valid(f["on"]):
 			continue
 		for at: Vector2 in f["points"]:
-			if get_viewport().get_visible_rect().has_point(at) and _in_the_way(f["on"], at) == null:
+			if get_viewport().get_visible_rect().has_point(at) and (f.has("first") or _in_the_way(f["on"], at) == null):
+				_point(at)
 				await get_tree().process_frame
 				await get_tree().process_frame
 				_do(f, at)
@@ -303,7 +324,7 @@ func _hear() -> void:
 func _check(seen: Array[Dictionary]) -> void:
 	var now: Dictionary = {}
 	for f in _eyes.found:
-		if f["button"] and not f["scrolls"] and float(f["shown"]) < 0.6:
+		if f["button"] and not f["scrolls"] and float(f["shown"]) > 0.02 and float(f["shown"]) < 0.6:  # all of it: put away
 			now["OUTSIDE|%s" % f["key"]] = "%d %% of it is in the picture: %s" % [roundi(float(f["shown"]) * 100.0), f["area"]]
 	for c in _eyes.words:
 		if is_instance_valid(c) and MouseEyes.is_cut(c):
@@ -311,14 +332,13 @@ func _check(seen: Array[Dictionary]) -> void:
 	var state := "%s:%s" % [_place, ",".join(seen.map(func(f: Dictionary) -> String: return f["key"] if not f["board"] else ""))]
 	if not _swept.has(state):
 		_swept[state] = true
-		var most := get_viewport().get_visible_rect().get_area() * WHOLE
 		for f in seen:
 			if not f["button"] or not is_instance_valid(f["on"]):
 				continue
 			var under: Array[Control] = []
 			for at: Vector2 in f["points"]:
 				var top := _in_the_way(f["on"], at)
-				if top != null and top != f["on"] and (top.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, top.size)).get_area() < most:
+				if top != null and top != f["on"] and not _on_a_page(top, f["on"]):
 					under.append(top)
 			if under.size() >= 3:
 				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s" % [under.size(), _eyes._key(under[0])]

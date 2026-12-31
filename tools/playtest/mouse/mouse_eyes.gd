@@ -13,6 +13,8 @@ const LEAST := 6.0
 var found: Array[Dictionary] = []
 ## Labels and signs that are seen: {key, on}. For what is cut off.
 var words: Array[Control] = []
+## How the raid board stands, in a number: another one when the raid has gone on.
+var raid := 0
 var _names := PlaytestBridge.new()
 var _box := Rect2()
 var _shift := Vector2.ZERO
@@ -54,12 +56,18 @@ func _walk(n: Node, alpha: float, clip: Rect2) -> void:
 
 
 func _take(c: Control, area: Rect2, clip: Rect2, alpha: float) -> void:
+	if c is RaidBoardSpoils:
+		_plays(c)
+		return
 	if (c is Label or c is BaseButton) and clip.intersects(area) and alpha >= SEEN:
 		words.append(c)
 	if c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		return
 	if c.get_parent() is StreetRouteView and c == c.get_parent().get("_hit"):
 		_rooms(c, c.get_parent())
+		return
+	if c is RaidBoardView:
+		_raid(c)
 		return
 	var board := _under(c)
 	if board.is_valid():
@@ -75,6 +83,9 @@ func _take(c: Control, area: Rect2, clip: Rect2, alpha: float) -> void:
 	var spread: Array[Vector2] = []
 	for at: Vector2 in [Vector2(0.5, 0.5), Vector2(0.3, 0.4), Vector2(0.7, 0.6), Vector2(0.3, 0.7), Vector2(0.7, 0.3)]:
 		spread.append(part.position + part.size * at)
+	if b == null:  # a ground beside something that lies on it
+		for at: Vector2 in [Vector2(0.04, 0.5), Vector2(0.96, 0.5), Vector2(0.5, 0.96), Vector2(0.04, 0.94), Vector2(0.96, 0.94)]:
+			spread.append(part.position + part.size * at)
 	found.append({"key": _key(c), "words": _word(c), "at": spread[0], "points": spread, "on": c, "enabled": b == null or not b.disabled,
 			"board": false, "button": b != null, "area": area, "shown": most, "scrolls": clip != _box})
 
@@ -107,8 +118,6 @@ func _under(c: Control) -> Callable:
 		return _in_answer.bind(c)
 	if c is CityView:
 		return _in_city.bind(c)
-	if c is RaidBoardView:
-		return _in_raid.bind(c)
 	if c.get_parent() is FwFightView and c == (c.get_parent() as FwFightView).frame:
 		return _in_fight.bind(c.get_parent())
 	if c is PanelTabs:
@@ -143,11 +152,53 @@ func _in_answer(p: Vector2, v: AnswerView) -> Variant:
 	return _in_city(p, v)
 
 
-func _in_raid(p: Vector2, v: RaidBoardView) -> Variant:
-	if v.model == null or v.held:
-		return null
-	var at := v.marks.hands.aim(p)
-	return "%s %d" % [at["what"], int(at["id"])] if at["what"] != "" and not v.marks.hands.move(at).is_empty() else null
+## The corners, streets, posts and machines of the raid that answer a press now, each asked where it lies: a net would take seconds here too.
+func _raid(v: RaidBoardView) -> void:
+	if v.model == null or v.held or v.marks.frame().is_empty():
+		return
+	raid = v.marks.frame().hash()
+	var tries: Array[Vector2] = []
+	var data := v.model.data
+	for i in v.model.corners.size():
+		tries.append(v.marks._at(i))
+	for i in (data["streets"] as Array).size():
+		tries.append(v.marks.bar_at(i)[0])
+	for q: Dictionary in data["places"]:
+		tries.append(v.marks.site_pixel(int(q["site"])))
+	for i in (data["features"] as Array).size():
+		tries.append(v.marks.feature_at(i))
+	if v.marks.frame()["phase"] == "keep" and v.marks.own_plays:
+		for i in (v.marks.frame()["keep"] as Array).size():
+			tries.append(v.marks.play_pixel(i))
+	var there: Dictionary = {}
+	for p in tries:
+		if not p.is_finite() or not _box.has_point(p):
+			continue
+		var at := v.marks.hands.aim(p)
+		if at["what"] != "" and not v.marks.hands.move(at).is_empty():
+			var what := "%s %d" % [at["what"], int(at["id"])]
+			if not there.has(what):
+				there[what] = [] as Array[Vector2]
+			(there[what] as Array[Vector2]).append(p)
+	for what: String in there:
+		_place(what, v, there[what], "raid %s" % v.marks.frame()["phase"])
+
+
+## The plays that can be kept after a raid; they hear the mouse before every control does.
+func _plays(c: RaidBoardSpoils) -> void:
+	if not c.visible or c.motion_running():
+		return
+	for i in c.plays.size():
+		var p := c.seat(i)
+		if c.at(p) == i:
+			_place("play %d" % i, c, [p] as Array[Vector2], "kept")
+			found[-1]["first"] = true
+
+
+## Something on the board `c` that lies at `there`.
+func _place(what: String, c: Control, there: Array[Vector2], board: String) -> void:
+	found.append({"key": "%s [%s]" % [what, board], "words": what, "at": there[0], "points": there, "on": c, "enabled": true, "board": true, "button": false,
+			"area": Rect2(there[0], Vector2.ZERO), "shown": 1.0, "scrolls": false})
 
 
 func _in_fight(p: Vector2, v: FwFightView) -> Variant:
@@ -176,8 +227,7 @@ func _rooms(c: Control, v: StreetRouteView) -> void:
 			if p.is_finite() and _box.has_point(p) and v.overlay.node_at(p) == id:
 				there.append(p)
 		if not there.is_empty():
-			found.append({"key": "room %s [street]" % id, "words": "room", "at": there[0], "points": there, "on": c, "enabled": true, "board": true, "button": false,
-					"area": Rect2(there[0], Vector2.ZERO), "shown": 1.0, "scrolls": false})
+			_place("room %s" % id, c, there, "street")
 
 
 ## Every place of board `c`, each at the middle of what the net caught of it.
