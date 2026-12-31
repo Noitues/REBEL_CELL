@@ -29,6 +29,7 @@ uniform vec3 paint_all : source_color = vec3(1.0); // over all of its paint
 uniform vec3 stain : source_color = vec3(0.6, 0.42, 0.27);
 uniform vec4 lamp_at = vec4(0.0); // the street lamp nearest to it (world), w = how much of its light comes this far
 uniform vec3 lamp_color : source_color = vec3(1.0, 0.8, 0.5);
+uniform vec4 shop = vec4(0.0); // the shops beside a unit: their light (linear), and from which side of the picture (-1 left, 1 right; 0: from both, faintly)
 uniform float neon = 1.0; // the tubes on both sides of the street along its edges
 uniform vec4 deck = vec4(0.0); // the highway over it: a stretch of it (world), half its width, its underside
 uniform vec2 deck_size = vec2(1.5, 1.0);
@@ -113,7 +114,13 @@ void fragment() {
 		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
 		float side = dot(way.xz, across);
 		// pale paint takes no more of the tubes than dark: a white truck stays white, not pink
-		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6);
+		if (abs(shop.w) > 0.01) { // one side of it stands in the shops' light, a hard coloured edge; the other in the dark
+			float on = side * sign(shop.w), much = abs(shop.w) * neon * (1.0 - hot);
+			float lies = step(way.y, 0.86) * (on > 0.52 ? 1.0 : (on > 0.3 ? 0.25 : 0.0));
+			paint *= mix(1.0, on < -0.1 ? 0.36 : (lies > 0.5 ? 0.4 : 0.72), much);
+			paint += shop.rgb * (0.12 + min(bare, vec3(0.3)) * 1.7) * much * lies * (0.75 + 0.75 * step(0.45, edge));
+		}
+		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6) * (1.0 - abs(shop.w));
 		paint += tube * (0.03 + min(bare, vec3(0.12)) * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.6 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
 		col = mix(paint, paint * 0.95 + bare * 0.06 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 		vec3 eye = INV_VIEW_MATRIX[2].xyz;

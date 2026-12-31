@@ -546,6 +546,11 @@ func test_shut_streets_are_dark_on_the_map() -> void:
 	for q: Array in f["closed_streets"]:
 		assert_true(shut.has(int(q[0])))
 	assert_not_null(view.stage._barred.mesh)
+	var dark := RaidBoardShutWays.dark(f)
+	assert_gt((f["roadblocks"] as Array).size(), 0)
+	for e: float in f["roadblocks"]:
+		assert_true(dark.has(int(e)), "a street with a roadblock is dark too")
+	assert_eq(view.stage._barred._of, dark)
 	var way := view.model.course(shut[0]).duplicate()
 	view.stage.shut_ways([])
 	assert_null(view.stage._barred.mesh)

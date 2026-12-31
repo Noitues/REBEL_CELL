@@ -720,3 +720,44 @@ func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
 	simulate(view, 80, 0.05)
 	assert_eq(view.stage.lamps.size(), 0, "and dark on the map")
 	assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
+
+
+func test_a_squad_listens_and_turns_about_as_one() -> void:
+	var view := _view("found", 1)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(2)
+	var listened := {}
+	for i in 130:
+		simulate(view, 1, 0.02)
+		var voice := _voice(view)
+		if voice._t == INF:
+			continue
+		var times: Array = voice._hears.values()
+		assert_lt(float(times.max()) - float(times.min()), 0.15, "together")
+		for id: int in voice._hears:
+			var st: Dictionary = view.stage.figures._states[id]
+			if "LISTENS" in String(st["does"]) or st["kind"] != "TROOPER":
+				listened[id] = true
+	assert_eq(listened.size(), 3, "all of them have listened first")
+
+
+## The camera of FALSE ORDERS stands so that they march away from it, on the two next to the sign, and they look at the sign as they listen.
+func test_a_squad_marches_away_from_the_camera() -> void:
+	var view := _view("found", 1)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(2)
+	var voice := _voice(view)
+	assert_eq(voice._squad().size(), 2)
+	assert_between(voice.behind(), -voice._n(&"BEHIND_MOST"), voice._n(&"BEHIND_MOST"))
+	var u: Dictionary = voice._squad()[0]
+	var way := (view.model.corners[int((u["way_back"] as Array)[0])] - view.model.corners[int(u["corner"])]).normalized()
+	var listened := false
+	for i in 130:
+		simulate(view, 1, 0.02)
+		if voice._t < INF and view.stage.near() >= 0.999:
+			var eye := view.stage.figures.facing.z  # from the city to the camera
+			assert_lt(way.dot(Vector2(eye.x, eye.z).normalized()), -0.5, "their backs are seen")
+			listened = listened or "LISTENS" in String(view.stage.figures._states[int(u["id"])]["does"])
+	assert_true(listened)
+	simulate(view, 80, 0.05)
+	assert_eq(view.stage.stand if view.stage.near() > 0.0 else Vector2.ZERO, Vector2.ZERO)
