@@ -10,9 +10,9 @@ Read from `port-campaign-b` at f5b1b990b (2026-12-31), beside `claude/helper-pan
 | CREW (C) | `CrewPage` US | `BRosterBook`: everyone, then one person's spread with the talent wheel | 01, 02 |
 | CREW | `CrewPage` LOST | **nothing**: the state keeps only the names (`c.lost_ops`) | |
 | HQ (H) | `HqPage` OURS | `BDossierScreen` OUR CELL: crew, numbers, small `/root`; read only | 03 |
-| HQ | the boss's paper, `PanelMemo` | nothing in a book: tapes on the map's tier 3 sites (`BBossTape`), a readout in the boss fight (`Boss1Panel`) | 16 |
+| HQ | the boss's paper, `PanelMemo` | nothing in a book: tapes on the map's tier 3 sites (`BBossTape`), and the stolen document `FwBossDoc` in the four-wedge boss fight | 16 |
 | HQ | `HqPage` FOR THE RAID | nothing in the book; what we own is bought and laid in HQ, the briefing and the raid | 13 |
-| | (we have none) | ARCHIVE: FILES (8 kinds) and INCIDENT REPORTS | 05-12, 04 |
+| HQ | (we have none) | ARCHIVE: FILES (8 kinds) and INCIDENT REPORTS | 05-12, 04 |
 | | `PanelOffer`, picking on HQ | doctrine pick on `BHqScreen` (**seen**); talent picks in the raid's plan or aftermath | 13 |
 | PAUSE (Esc) | `PausePage` with `PauseMenu` | `BMenuScreen`: **not taken**, pause stays as it is | |
 
@@ -46,7 +46,7 @@ Everything after a "+" is **not shown by the port today**.
 - Text goes through `tr` / `TextDb`: leave it, no new keys.
 
 ## What of ours goes
-**Goes with the pages:** `notebook_look` (+ `.tres`), `notebook_kit`, `notebook_cover`, `talent_wheel`, `root_wheel`, `root_sign`, `sticker_hand`, `buff_card` (+ look), `panel_sheet`, `panel_lens`, and `panel_facts` once the raid and the labs no longer read it. **Stays:** `panel_memo` (the boss's paper, ruled), `panel_offer`, `choice_mark`, and `panel_kit` (the first night draws with it).
+**Goes with the pages:** `notebook_look` (+ `.tres`), `notebook_kit`, `notebook_cover`, `talent_wheel`, `root_wheel`, `root_sign`, `sticker_hand`, `buff_card` (+ look), `panel_sheet`, `panel_lens`, and `panel_facts` once the raid and the labs no longer read it. **Stays for now:** `panel_memo` (until the ARCHIVE has its page from `FwBossDoc`), `panel_offer`, `choice_mark`, and `panel_kit` (the first night draws with it).
 
 **Clashes on the day of the join:** `NotebookLook`, `NotebookCover` and `TalentWheel` are class names on both sides, and `content/config/notebook_look.tres` is the same path with other contents. Two classes of one name do not load: ours are renamed in the join's merge (`PanelNotebookLook`, `PanelNotebookCover`, `PanelTalentWheel`, `panel_notebook_look.tres`).
 
@@ -60,3 +60,9 @@ Everything after a "+" is **not shown by the port today**.
 5. ENEMIES fills as they are met. No weapon stickers in the ARCHIVE. Light tape on the photos. Prices on HQ in paper ink.
 
 This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and starts on that merge once it is pushed. The three classes and the `.tres` are renamed in the merge: **not again here**.
+
+## What `art-pass` adds (6f2961bc, its `docs/DECISIONS.md`)
+- **HQ is a table of notebooks** (designer, 1 Dec): "HQ direction: the notebook table", in place of the neon HQ. Closed books fanned on a dark desk covered in stickers and graffiti; the picked one slides to the centre and opens. `/root` in front, with ROSTER, ARCHIVE and WAR CHEST (workshop, inventory, depot, vault, repair, deflect heat). No later word on it was found up to 12 Dec. **The port does not have it** (picture 13 is the neon HQ), and only the briefs (`docs/handoff/art_dv5/briefs/DV10` to `DV14`) are on the branch, no pictures.
+- **`/root` is newer than our plate:** on that table the title box reads `/root` and the hub of the wheel reads DOCTRINE; the REPAIR sticker lies clear of the wheel. The DV8 paint stays. Its art is not on `art-pass` either: no file there carries it, only the briefs DV7 and DV8.
+- **The boss's paper is ready:** `FwBossDoc` (kit `assets/fw/kit/boss_doc/`, icons for the bosses' powers) is in the port and draws the paper with its redaction bars. The ARCHIVE page should use it, so `panel_memo` can go.
+- **The safety net** belongs in the ROSTER (designer, 1 Dec).
