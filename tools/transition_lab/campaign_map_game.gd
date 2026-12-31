@@ -6,7 +6,8 @@ extends "res://tools/transition_lab/doors_today.gd"
 ##   --edge=START: title, OVERTHROW, the page of choices, START, the city
 ##   --edge=LOST: the campaign is lost on the city, its file, MAIN MENU, the dark title, OVERTHROW, START     --edge=WON: won, MAIN MENU
 ##   --edge=AGAIN: won, NEW CAMPAIGN on the file     --edge=FILE: a lost campaign is opened from the slots of the dark title, and closed
-##   --edge=STOP: the campaign is abandoned from PAUSE
+##   --edge=STOP: the campaign is abandoned from PAUSE     --edge=OTHER: a run of another campaign from the dark title and back
+##   --edge=OUT: a campaign that is lost with a run in its street     --edge=BOSS: won, out of the boss's run
 ##   bash tools/cloud/render.sh out.avi 20 res://tools/transition_lab/campaign_map_game.tscn -- --edge=MAP
 
 const THINKS := 0.9
@@ -240,3 +241,76 @@ func _stop() -> void:
 	hq._settings_panel.exit_dialog.confirmed.emit()
 	hq = await _arrived(RunManager.HQ_SCENE, 0.0)
 	await _lies(hq)
+
+
+## A campaign that ends straight out of a run in its street: the run's photo goes with the camera up to the file.
+func _out() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.start_run()
+	var net: Node = await _open(RunManager.NETRUN_SCENE)
+	await _stay(1.0)
+	var s := RunManager.netrun
+	DemoSetup.walk(s, 3)
+	DemoSetup.end_run(s, "died")
+	DemoSetup.end_campaign(RunManager.campaign, CampaignState.Outcome.LOST)
+	RunManager.autosave()
+	await _leave_run(net)
+
+
+## The boss is beaten in the fight's own room, which is not in the city yet: the real rules end the campaign.
+func _boss() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	var boss: SiteData = null
+	for site in RunManager.corporation.city_grid.sites:
+		if site.objective == RC.SiteObjective.CENTRAL_SERVER:
+			boss = site
+	var c := RunManager.campaign
+	c.exploits.append_array([0, 1, 2])
+	for id in c.grid.neighbors(boss.id, RunManager.corporation.city_grid):
+		c.grid.site(id)["status"] = GridState.SiteStatus.CLEARED
+	DemoSetup.set_rank(c.roster[0], 5)
+	RunManager.start_run(RunManager.campaign.roster[0].id, boss.id)
+	var net: Node = await _open(RunManager.NETRUN_SCENE)
+	await _stay(1.0)
+	DemoSetup.walk(RunManager.netrun, RunManager.netrun.run.map.layer_count())
+	DemoSetup.end_run(RunManager.netrun, "completed")
+	_say("outcome %d" % RunManager.campaign.outcome)
+	RunManager.autosave()
+	await _leave_run(net)
+
+
+func _leave_run(net: Node) -> void:
+	net._report(RunManager.netrun.last_events)
+	net._show_current()
+	while net.run_end == null or net.run_end.motion_running() or net.run_end.verb.disabled or not net.run_end.verb.visible:
+		await get_tree().process_frame
+		if net.run_end != null and net.run_end.waiting():
+			net.run_end.go_on()
+	await _stay(0.8)
+	_say("the verb")
+	net.run_end.verb.pressed.emit()
+	await _lies(await _arrived(RunManager.HQ_SCENE, 0.0))
+
+
+## The title is dark after a loss, a run of another campaign is open: BREACH, its street, SAVE & QUIT, and the title is lit.
+func _other() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.start_run()
+	RunManager.autosave()
+	RunManager.save_slot = "gut_doors_2"
+	RunManager.reset()
+	_save(false)
+	DemoSetup.end_campaign(RunManager.campaign, CampaignState.Outcome.LOST)
+	RunManager.autosave()
+	RunManager.reset()
+	var t: Node = await _title(1.0)
+	_say("BREACH")
+	t.load_slot(SLOT)
+	var net := await _arrived(RunManager.NETRUN_SCENE, 1.2)
+	_say("QUIT TO MAIN MENU")
+	RunManager.delete_slot("gut_doors_2")
+	net._to_title()
+	await _arrived(RunManager.TITLE_SCENE, 3.0)

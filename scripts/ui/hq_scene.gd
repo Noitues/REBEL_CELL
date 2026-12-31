@@ -6981,12 +6981,21 @@ var _end_lock_fitted: bool = false
 var _end_dossier: AuditDossier = null
 
 
+## The key of what DISPATCH says to the end of `c`.
+static func end_line(c: CampaignState) -> String:
+	match c.outcome:
+		CampaignState.Outcome.WON:
+			return "win"
+		CampaignState.Outcome.ABANDONED:
+			return "stopped_whole" if c.living_operatives().size() == c.roster.size() else "stopped"
+	return "loss"
+
+
 func show_end() -> void:
 	var c := RunManager.campaign
-	var won := c.outcome == CampaignState.Outcome.WON
 	if subtitle_strip != null and is_instance_valid(subtitle_strip):
 		subtitle_strip.set_lines(END_SUBTITLE_LINES)  # before the line is paged for the band
-	Dialogue.speak("win" if won else "loss", RC.Voice.DISPATCH, c.corporation_id, &"", c.campaign_seed)
+	Dialogue.speak(end_line(c), RC.Voice.DISPATCH, c.corporation_id, &"", c.campaign_seed)
 	if CityCampaignMap.is_on():
 		_show_end_in_city()
 	elif c.outcome == CampaignState.Outcome.LOST and RansomLock.plays_now():

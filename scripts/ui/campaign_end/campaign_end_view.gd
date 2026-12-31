@@ -22,6 +22,7 @@ var _prints := Callable()
 var _run: CameraRun
 var _was_over := false
 var _warm := 0
+var _stage: RunEndStage  # the end of the run that led here: its house keeps that light while the camera sees it
 
 
 func _init() -> void:
@@ -48,6 +49,8 @@ func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, told: Dossi
 	city.open(self, model, World.of_session().shown() != null)
 	city.world.set_fires([])
 	if bridge != null:
+		bridge.glows_after = false
+		bridge.keeper = _keep
 		bridge.there.connect(go, CONNECT_ONE_SHOT)
 	else:
 		_warm = WARM
@@ -65,6 +68,20 @@ func go() -> void:
 	_run.ended.connect(_up, CONNECT_ONE_SHOT)
 
 
+func _keep(end: RunEndStage) -> void:
+	end.carry_to(self)
+	_stage = end
+	if _run == null or not _run.running():
+		_let_go()
+
+
+func _let_go() -> void:
+	if is_instance_valid(_stage):
+		_stage.leave(1.0)
+		_stage.queue_free()
+	_stage = null
+
+
 func _process(_delta: float) -> void:
 	if _warm > 0:
 		_warm -= 1
@@ -79,6 +96,7 @@ func _show(p: WorldPose) -> void:
 
 
 func _up(_skipped: bool) -> void:
+	_let_go()
 	city.world.tint_front()
 	city.world.glow_front(false)
 	var shot: Image = null

@@ -81,7 +81,12 @@ func test_a_won_run_goes_up_to_the_city_that_tells_it() -> void:
 	await _end("completed")
 	var done := RunManager.campaign.runs_completed
 	var stage: RunEndStage = _scene.run_end
+	var place_of_end := stage.place as EndWorld
+	var hung := (_scene.street_view as WorldRouteView).ground().shutters
+	assert_not_null(hung)
 	_press()
+	assert_null((_scene.street_view as WorldRouteView).ground().shutters, "the page has nothing to take down when it goes")
+	assert_true(place_of_end.stands_with.is_valid(), "its room and shutters stand as long as the last picture does")
 	assert_true((_saved()["run"] as Dictionary).is_empty(), "the run is over in the save, before the climb")
 	assert_eq(int(_saved()["campaign"]["runs_completed"]), done)
 	var hq := await _next(RunManager.HQ_SCENE)
@@ -95,6 +100,7 @@ func test_a_won_run_goes_up_to_the_city_that_tells_it() -> void:
 	assert_has(view.model.ours, place)
 	assert_true(not is_instance_valid(stage) or not stage.photo.visible, "the photo is the city's")
 	assert_null(World.of_session().street, "the street is gone")
+	assert_true(hung._nodes.is_empty(), "and what hung in it")
 	assert_eq(var_to_str(_saved()["campaign"]), var_to_str(JSON.parse_string(JSON.stringify(RunManager.campaign.to_dict()))), "telling it changes nothing")
 
 

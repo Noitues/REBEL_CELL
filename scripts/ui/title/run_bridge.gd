@@ -27,6 +27,9 @@ static var _now: RunBridge
 
 ## A run's end that is carried over the change, on the picture; who takes it takes it out of here.
 var brings: RunEndStage = null
+## `func(end: RunEndStage)`: takes what was brought once its picture has faded, with the light its house has, for as long as the camera sees that; not
+## valid: it all goes with this.
+var keeper := Callable()
 ## The camera stands in a run's street, or before it, and the next scene goes on from there (`across`).
 var crosses := false
 ## The campaign's city that the title goes on with (null: the title's own, nobody's ground).
@@ -35,6 +38,8 @@ var model: CityViewModel = null
 ## A campaign is over (`home_from_end`), or was already where this began: the light the next screen finds.
 var ending := TitleCity.Ending.NONE
 var last_light := 1.0
+## Whether the streets glow again where power comes, once this is over; the end of a campaign says for itself.
+var glows_after := true
 ## The slot whose next campaign is chosen right after the title is reached ("": none).
 var again := ""
 
@@ -194,6 +199,7 @@ static func across(screen: Control, scene: String, end: RunEndStage = null) -> b
 	b.crosses = true
 	if end != null:
 		b.brings = end
+		end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])  # it is a picture now, without words under the pointer
 		end.carry_to(b)
 	b._change(scene, b._across)
 	return true
@@ -230,7 +236,7 @@ func complete_motion() -> void:
 	if is_instance_valid(_word):
 		_word.complete_motion()
 	if _clear >= 0.0:
-		queue_free()
+		_cleared()
 
 
 ## The title is there: this is its city now.
@@ -240,7 +246,7 @@ func give(city: TitleCity) -> void:
 
 func _exit_tree() -> void:
 	Fx.hold_saved(false)
-	if _last != RunManager.TITLE_SCENE and is_instance_valid(_world):
+	if glows_after and _last != RunManager.TITLE_SCENE and is_instance_valid(_world):
 		_world.glow_front(true)  # where power comes the streets glow again
 	_clear_street()
 
@@ -410,9 +416,17 @@ func _process(delta: float) -> void:
 		_clear += minf(delta, EdgeLayer.LOOK.longest_step)
 		_picture.modulate.a = 1.0 - smoothstep(0.0, CLEAR, _clear)
 		if _keeps_end():
-			brings.leave(1.0 - _picture.modulate.a)
+			brings.modulate.a = _picture.modulate.a
 		if _clear >= maxf(CLEAR, _city.look.photo_out) or not Motion.animating():
-			queue_free()
+			_cleared()
+
+
+## Nothing of this is on the picture any more.
+func _cleared() -> void:
+	if _keeps_end() and keeper.is_valid():
+		brings.modulate.a = 0.0
+		keeper.call(brings)
+	queue_free()
 
 
 ## The next screen is there and ready to be seen.

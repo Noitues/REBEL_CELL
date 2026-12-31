@@ -33,6 +33,29 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 	assert_not_null(Dialogue.line("dj"))
 
 
+func test_an_abandoned_campaign_has_its_own_line_and_claims_nothing_untrue() -> void:
+	var hq: GDScript = load("res://scripts/ui/hq_scene.gd")
+	RunManager.scene_switching_enabled = false
+	RunManager.save_slot = "gut_test"
+	RunManager.new_campaign(7)
+	var c := RunManager.campaign
+	c.outcome = CampaignState.Outcome.ABANDONED
+	assert_eq(hq.end_line(c), "stopped_whole")
+	c.roster[0].alive = false
+	assert_eq(hq.end_line(c), "stopped", "somebody was lost")
+	c.outcome = CampaignState.Outcome.LOST
+	assert_eq(hq.end_line(c), "loss")
+	c.outcome = CampaignState.Outcome.WON
+	assert_eq(hq.end_line(c), "win")
+	for corp: StringName in [&"solace", &"meridian", &"halcyon", &"orbital"]:
+		for key in ["stopped", "stopped_whole"]:
+			assert_not_null(Dialogue.line(key, RC.Voice.DISPATCH, corp), "%s for %s" % [key, corp])
+	RunManager.delete_slot("gut_test")
+	RunManager.reset()
+	RunManager.save_slot = RunManager.DEFAULT_SLOT
+	RunManager.scene_switching_enabled = true
+
+
 func test_line_choice_is_deterministic_and_salted() -> void:
 	var a := Dialogue.line("bark:perfect", RC.Voice.STREET_MERC, &"", &"breaker", 1)
 	var b := Dialogue.line("bark:perfect", RC.Voice.STREET_MERC, &"", &"breaker", 1)

@@ -17,6 +17,7 @@ var home_light := 1.0
 ## A campaign is played from here: the city's light comes with the camera, away from what the last one left.
 var begins := false
 var _back := 0.0  # how far it has come
+var _least := 1.0  # the least of the city's light on the way up: from there it goes on coming on the way down
 var _model: CityViewModel
 var _lit := -1.0
 
@@ -83,6 +84,8 @@ func take(model: CityViewModel) -> void:
 	world.end_of_lights(1.0 if ending == Ending.LOST else 0.0)
 	world.core.set_gate(0.0 if ending == Ending.NONE else 1.0)
 	_core(1.0 if ending == Ending.NONE else 0.0)
+	if ending == Ending.NONE:
+		world.drop_fronts([])  # nobody's ground has no light of its own
 	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure
@@ -113,10 +116,15 @@ func _light(share: float) -> void:
 	if share == _lit:
 		return
 	_lit = share
-	_back = maxf(_back, 1.0 - share) if begins else 0.0
+	if begins:
+		_least = minf(_least, share)
+		_back = maxf(_back, 1.0 - _least + _least * (share - _least) / maxf(1.0 - _least, 0.001))
 	if ending == Ending.WON:
 		_core(_back)
-		world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+		if _back < 1.0:
+			world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+		else:
+			world.drop_fronts(HqFacts.everywhere())
 	elif ending == Ending.LOST:
 		world.drop_fronts(HqFacts.everywhere())
 		if begins:
