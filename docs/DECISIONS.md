@@ -10961,3 +10961,14 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+
+## The ground of the slow-burn raid in the game's own rules (port R2, 2026-12-31)
+
+- `scripts/core/raid_b/`: districts, sites and their kinds, whose each block is, tiers, the streets a raid is fought on, the last raid's too. The numbers are `content/config/raid_b_ground.tres`.
+- The map is not stored twice: `content/city/city.json` holds the same corners, streets, houses and river as the browser's `maps.js`, and the blocks ground.js works out. Corners, streets and blocks have one numbering for the board, the rules and the browser.
+- The same seed gives the same ground as in the browser: `tools/raid_b/ground_fixture.js` writes down what the browser says, `tests/unit/test_raid_b_ground.gd` compares four campaigns, `tools/raid_b/compare_ground.gd` any number.
+- `streets` of `joined.js` (which site they come for when the wanted one lies too deep, works lifted, a start at their HQ) came along as `RaidBSearch`, `tiersOf` as `RaidBTiers`. Not taken over: the offer of three runs of version 13 (`offer`, `offerLast`), which the joined campaign does not use.
+
+Open questions for the designer:
+- `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
+- The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
