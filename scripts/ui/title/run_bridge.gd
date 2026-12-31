@@ -169,6 +169,20 @@ static func to_city(screen: Control, city: TitleCity, facts: CityViewModel, chan
 	return true
 
 
+## As `to_city`, for a campaign that begins: the first night is told on the way (`FirstNight`). `first`: it is the first one of whoever plays here.
+static func first_night(screen: Control, city: TitleCity, facts: CityViewModel, first: bool, change: Callable) -> bool:
+	if under_way() != null:
+		return false
+	var b := _begin(screen, city)
+	var from := city.world.shown()
+	city.take(facts)
+	var night := FirstNight.new()
+	b.add_child(night)
+	night.asks.connect(func() -> void: b._change(change, b._across), CONNECT_ONE_SHOT)
+	night.rise(city.world, facts, from, first)
+	return true
+
+
 ## From the city view of the campaign `facts` home to the title, which `change` puts up. `covered`: a page lies over the city now, and the city comes
 ## through it first. False: the caller goes the old way.
 static func home_from_city(screen: Control, facts: CityViewModel, change: Callable, covered: bool = false) -> bool:

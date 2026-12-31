@@ -71,6 +71,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size if screen.size.y > 0.0 else screen.get_viewport_rect().size)  # a page that is put up with the game has no size yet
 	take(model)
+	world.build_house().set_light(home_light if ending == Ending.LOST else 1.0)  # it stands there before anybody flies to it
 	show_from(now)
 
 
@@ -211,6 +212,7 @@ func go_dark(share: float) -> void:
 		world.core.set_ours(ours, ours)
 	elif ending == Ending.LOST:
 		return  # nothing else burns any more
+	world.build_house().set_light(1.0 - smoothstep(look.quit_core, 1.0, share))
 	world.end_of_lights()
 	var home := world.at(CityViewModel.HOME)
 	var left := home.distance_to(GenomeCore.SITE) * pow(1.0 - share, 1.0 / look.out_slow)

@@ -250,6 +250,23 @@ func _busy() -> bool:
 	return _overlay != null or confirm_visible() or page_name == FLIGHT
 
 
+# --- Practice ------------------------------------------------------------------------------------
+
+## Home into our own room for one fight that counts for nothing (`BPracticePage`), and back to the menu.
+func press_practice() -> void:
+	if _busy() or city == null:
+		return
+	var from := (more_rows[&"practice"] as Control).get_global_rect().get_center()
+	_leave()
+	var practice := BPracticePage.new()
+	add_child(practice)
+	practice.over.connect(func() -> void:
+		practice.queue_free()
+		show_main()
+		SlappedOn.play([verbs[VERB_BREACH], verbs[VERB_OVERTHROW]] as Array[VerbSticker]))
+	practice.start(city, from)
+
+
 # --- A new campaign ------------------------------------------------------------------------------
 
 ## OVERTHROW: a new campaign in the first free slot; the slots when there is none.
@@ -346,13 +363,23 @@ func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
 		show_main()
 		game.show_refusal(why)
 		return
-	_set_off(from)
+	_set_off(from, fresh)
 
 
-func _set_off(from: Vector2) -> void:
+## Whoever plays here has no other campaign than the one that begins.
+func _first_ever() -> bool:
+	return range(1, BSaveSlots.COUNT + 1).all(func(i: int) -> bool: return i == _for or game.slots.is_free(i))
+
+
+func _set_off(from: Vector2, fresh: bool) -> void:
+	FirstNight.forget()
 	if city == null:
 		game.refresh()
 		return
+	if fresh and FirstNight.is_on():
+		FirstNight.expect(_first_ever())
+		if city.ending == TitleCity.Ending.NONE and RunBridge.first_night(self, city, BCityPage.facts_of(game.gs).model, _first_ever(), game.refresh):
+			return
 	city.begins = true
 	BCityPage.remember(game.gs)
 	var run := RunOnStreet.of(game.gs) if game.gs.c.screen in BCampaignSession.STREET_SCREENS else null
@@ -537,6 +564,8 @@ func _more_window() -> TitlePaper:
 	more.body.name = "MoreList"
 	if not game.own_file():
 		_row(more.body, &"slots", "Campaign slots", show_slots, "C", "The three campaigns: start, load or delete.")
+	if city != null and PracticeFlight.is_on():
+		_row(more.body, &"practice", "Practice", press_practice, "P", "One guided fight at home. Nothing is saved, earned or lost.")
 	_row(more.body, &"logs", "Open log folder", open_logs, "L", "The session logs, one file for each campaign.")
 	_row(more.body, &"options", "Options", show_options, "O", "Video, sound, keys, effects.")
 	_row(more.body, &"quit", "Quit", confirm_quit, "ESC", "Leave REBEL_CELL (asks first).")
@@ -673,6 +702,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if game.own_file():
 				return
 			show_slots()
+		KEY_P:
+			if not more_rows.has(&"practice"):
+				return
+			press_practice()
 		KEY_L:
 			open_logs()
 		KEY_O:
