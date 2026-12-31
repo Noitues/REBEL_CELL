@@ -1,5 +1,30 @@
 # Report: city (newest first)
 
+# THE JOIN STANDS: 9f936b9b1
+
+On ddaaea53a, with hub batch 28 (446b3f84e), rooms 6bc37010c, world 716231bd6 and walls cb6478dff merged in. **Nothing of your new five points is in it yet;** they come next.
+
+**Pictures:** `films/city_five_states.jpg` (the joined city), `films/city_join_before_after.jpg` (left ddaaea53a, right the join), `films/city_dive_joined.mp4` (JACK IN down to the street), `films/city_join_other_views.jpg` (title, Solace's quarter, a street, a raid's map).
+
+**What comes from whom**
+- One map of quarters: world's `CityQuarters`. My two noise patterns are gone. It stands in `raid_board.gdshaderinc` with its colours, and the raid's board gets the same picture, so city view, street and raid board read one source.
+- Ours on the map: my hue for each district, lime line, landmarks, scar. The small lights now cluster by world's quarters.
+- Theirs on the map: the green quarter, neon quarters and guides of 87eb7a85f, with windows clustered by the same map.
+- Calm round every place, the dive (dark wet roads, lamps, light that keeps together near by) and the climb: as world and rooms made them. The map's look fades out between 4200 and 2200 metres of picture width.
+- My helper for the hues is called `CityHues` now; `CityQuarters` is world's. `cv_pair`, `cv_cold`, `cv_warm`, `cv_neon` and `cv_calm` keep their names and arguments.
+
+**Conflicts solved:** `world_look_data` and `test_the_climb` keep both sides. `raid_mirror` is the hub's version, it differed from walls' in one name only.
+
+**Not the same yet:** a district of ours has my one hue on the map, but world's two colours in the street and on the raid's board.
+
+**Tests:** 886 chosen by the difference to the hub, and 727 more (all raid tests, the climb, lints; many are in both). The same single one failed in both: `test_no_bare_id_sort`, because of world's new `card_minute.gd`. It sorts frame times, so I put it on the test's list of proven cases, and the test passes by itself. 8 and 1 pending. The full suite was not run.
+
+**Cost of the city view:** 15 draw calls, 247 000 triangles, as before. On the software renderer, in turn with ddaaea53a: 666 and 671 ms, 676 and 704 ms. The street and the raid's board were not measured after the join.
+
+**The blurred check:** first picture ours 106, Solace 75, bay 50; last picture ours 62, Solace 47, bay 52.
+
+**Seen in your messages, not in this join:** runend's `_post_of` and `fade` (claude/helper-runend) and cityraid 37d40fc22. The black circle under the chevron goes with the next round.
+
 # THE MAP LEADS: ddaaea53a
 
 On 87eb7a85f. **For the critics:** `films/city_five_states.jpg`, single pictures in `films/city_states/`. **For you:** `films/city_before_after.jpg` (left 87eb7a85f, right now), `films/city_before_after_blurred.jpg`, and `films/city_win_line.mp4` (a win told, with the new line).
