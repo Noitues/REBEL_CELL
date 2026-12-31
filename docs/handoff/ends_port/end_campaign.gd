@@ -20,6 +20,12 @@ static func at(gs: BCampaignSession) -> At:
 	return At.GOES_ON
 
 
+## Whether a net caught the one who just lost, at their HQ or on any run: DOWN pulls their photo back up in place of crossing it out.
+static func net_caught(gs: BCampaignSession) -> bool:
+	var c := gs.c
+	return c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.kind == StreetOfferState.K_LOST and c.offer.saved
+
+
 ## The boss's five powers in the order of its table (sites A3 to E3), which are the Core's lengths from the lowest up: {id, name, site, out}. One is
 ## out while its site is ours, and burns again when they take it back.
 static func powers(gs: BCampaignSession) -> Array[Dictionary]:

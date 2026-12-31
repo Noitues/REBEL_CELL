@@ -11082,3 +11082,5 @@ Ruled by the orchestrator, 2026-12-31:
 - The found streets are not saved: the same campaign gives the same raid, so after loading the campaign asks again.
 - Held against the browser (`tools/raid_b/next_fixture.js`, `tools/raid_b/compare_next.gd`): 40 campaigns, 3,863 questions, 0 differ.
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
+
+- The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
