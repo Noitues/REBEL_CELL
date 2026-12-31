@@ -138,6 +138,10 @@ uniform vec4 core_quarter = vec4(0.0); // the light round their tower: x, z, rea
 uniform float neon_life = 0.0; // a few quarters of theirs that burn in neon
 uniform float traffic_life = 0.0; // their main streets
 uniform float bank_life = 0.0; // their lights in the water
+uniform float their_blocks = 0.0; // how far their windows keep together: blocks lit, blocks dark (0: an even grain)
+uniform float guide_life = 0.0; // the few main roads that lead the eye
+uniform float water_life = 0.0; // how much of the night's light the water holds
+uniform float our_gain = 1.0; // our ground, as the brightest of all
 uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
 const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
 
@@ -146,6 +150,12 @@ float cv_core(vec2 p) {
 	if (core_quarter.w <= 0.0) return 0.0;
 	float r = distance(p, core_quarter.xy) / core_quarter.z * (0.7 + 0.6 * rb_noise(p * 0.045 + 3.0));
 	return (r < 0.22 ? 1.0 : (r < 0.45 ? 0.6 : (r < 0.72 ? 0.32 : (r < 1.0 ? 0.13 : 0.0)))) * core_quarter.w * (1.0 - cv_cut(p));
+}
+
+// How many of its windows burn on their ground, against an even grain: a third fewer in all, but together.
+float cv_blocks(vec2 p) {
+	float n = rb_noise(p * 0.017 + 71.0) * 0.72 + rb_noise(p * 0.05 + 17.0) * 0.28;
+	return mix(1.0, n > 0.56 ? 1.45 : (n > 0.5 ? 0.35 : 0.03), their_blocks);
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.

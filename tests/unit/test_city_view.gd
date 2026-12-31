@@ -382,3 +382,19 @@ func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
 	m.finish()
 	assert_eq(m.at("call"), 0.0)
 	assert_false(m.running())
+
+
+## The main roads that lead the eye are the same every time, run through the houses, and light what stands beside them and nothing far off.
+func test_the_main_roads_lead_the_eye() -> void:
+	var city := RaidBoardCity.read(RaidBFought.CITY)
+	var guides := CityGuides.of(city)
+	assert_eq(guides.streets.keys(), CityGuides.of(city).streets.keys(), "the same roads every time")
+	assert_gt(guides.streets.size(), CityGuides.MANY, "each is a run of several streets")
+	var dark := 0
+	for i in city.courses.size():
+		var mid := city.courses[i][0]
+		if guides.streets.has(i):
+			assert_gt(guides.light_at(mid), 0.5, "street %d is lit" % i)
+		elif guides.light_at(mid) == 0.0:
+			dark += 1
+	assert_gt(dark, city.courses.size() / 2, "most of the city lies out of their light")

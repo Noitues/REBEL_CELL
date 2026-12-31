@@ -4,7 +4,8 @@ extends RefCounted
 ## a pixel. Same blocks, streets and river as the raid board's city; a mass is as high as the true houses under it, with the
 ## high ones drawn higher and thinner and the low ones melted together. Pure geometry; the materials carry the light.
 ##
-## Vertex data: UV = metres along the wall and up (a roof: metres in from its rim, 0); UV2 = seed, part (`Part`);
+## Vertex data: UV = metres along the wall and up (a roof: metres in from its rim, 0); UV2 = seed, part (`Part`)
+## and up to a quarter more, how much light of a main road falls on it (CityGuides);
 ## CUSTOM0 = the wall's length, its height, metres under its foot, 0; CUSTOM1 = the mass's middle (world x, z), its half width and its top (metres).
 
 enum Part { WALL, ROOF, SIGN }
@@ -35,6 +36,7 @@ var _v := PackedVector3Array()
 var _n := PackedVector3Array()
 var _uv := PackedVector2Array()
 var _uv2 := PackedVector2Array()
+var _guides: CityGuides
 var _c0 := PackedFloat32Array()
 var _c1 := PackedFloat32Array()
 var _mid := Vector2.ZERO
@@ -50,8 +52,9 @@ func _init(p_metre: float) -> void:
 
 
 ## The masses of all blocks of `city`. With `map` each says it stands on its own block's ground, so that it changes with that block.
-func masses(city: RaidBoardCity, map: CityBlockMap = null) -> ArrayMesh:
+func masses(city: RaidBoardCity, map: CityBlockMap = null, guides: CityGuides = null) -> ArrayMesh:
 	_map = map
+	_guides = guides
 	var houses := {}  # cell -> [[middle, height, area]]
 	var great: Array[int] = []
 	for i in city.footprints.size():
@@ -240,19 +243,22 @@ func _box(poly: PackedVector2Array, low: float, up: float) -> void:
 const RIM := 12.0
 
 
-## Streets as ribbons: UV = metres along, -1 to 1 across; UV2 = its number, its kind (as RaidBoardCity.Kind; 9 = the highway).
-func streets(city: RaidBoardCity, deck_height: float) -> ArrayMesh:
+## Streets as ribbons: UV = metres along, -1 to 1 across; UV2 = its number, its kind (as RaidBoardCity.Kind; 9 = the highway;
+## a quarter more: one of the main roads that lead the eye, CityGuides).
+func streets(city: RaidBoardCity, deck_height: float, guides: CityGuides = null) -> ArrayMesh:
 	_map = null
+	_guides = null
 	for i in city.courses.size():
 		if city.kinds[i] != RaidBoardCity.Kind.TUNNEL:
-			var wide := AVENUE * 0.8 if city.kinds[i] == RaidBoardCity.Kind.AVENUE else STREET * 0.72
-			_ribbon(city.courses[i], wide, 0.6 if city.kinds[i] == RaidBoardCity.Kind.AVENUE else 0.4, i, city.kinds[i])
+			var avenue := city.kinds[i] == RaidBoardCity.Kind.AVENUE or (guides != null and guides.streets.has(i))
+			var kind := float(city.kinds[i]) if guides == null or not guides.streets.has(i) else RaidBoardCity.Kind.AVENUE + 0.25
+			_ribbon(city.courses[i], AVENUE * 0.8 if avenue else STREET * 0.72, 0.6 if avenue else 0.4, i, kind)
 	for i in city.decks.size():
 		_ribbon(city.decks[i], 13.0, deck_height, 5000 + i, 9)
 	return _mesh()
 
 
-func _ribbon(line: PackedVector2Array, half: float, up: float, n: int, kind: int) -> void:
+func _ribbon(line: PackedVector2Array, half: float, up: float, n: int, kind: float) -> void:
 	var along := 0.0
 	_whose(line, up, n)
 	for k in line.size() - 1:
@@ -276,11 +282,11 @@ func _whose(poly: PackedVector2Array, up: float, n: int) -> void:
 	_seed = float(posmod(n, 997))
 
 
-func _vertex(p: Vector2, up: float, normal: Vector3, uv: Vector2, part: int, more: Array) -> void:
+func _vertex(p: Vector2, up: float, normal: Vector3, uv: Vector2, part: float, more: Array) -> void:
 	_v.append(Vector3(p.x, up, p.y) * metre)
 	_n.append(normal)
 	_uv.append(uv)
-	_uv2.append(Vector2(_seed, part))
+	_uv2.append(Vector2(_seed, part + (_guides.light_at(p) * 0.25 if _guides != null else 0.0)))
 	_c0.append_array(PackedFloat32Array(more))
 	_c1.append_array(PackedFloat32Array([_mid.x, _mid.y, _half, _top]))
 

@@ -90,9 +90,8 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		node.material_override = m
 		_view.add_child(node)
 	_all(&"their_life", look.their_life)
-	_all(&"neon_life", look.neon_life)
-	_all(&"traffic_life", look.traffic_life)
-	_all(&"bank_life", look.bank_life)
+	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
+		_all(key, look.get(key))
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
