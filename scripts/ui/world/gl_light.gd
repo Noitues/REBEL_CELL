@@ -123,4 +123,4 @@ static func fill(many: MultiMesh, count: int, white := on()) -> void:
 	many.instance_count = count
 	if white:
 		for i in count:
-			many.set_instance_color(i, Color.WHITE)
+			many.set_instance_color(i, Palette.NO_TINT)

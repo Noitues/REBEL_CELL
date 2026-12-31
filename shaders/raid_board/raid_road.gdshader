@@ -176,7 +176,8 @@ void fragment() {
 
 	if (kind != LAMP) col = rb_cap(col, 0.42);
 	col = mix(rb_linear(far_tone) * (kind == WALK ? 1.5 : 1.0), col, stuff);
-	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(19.0, 13.5, 6.0) : torch > 0.9 ? vec3(9.0, 5.4, 1.9) : (torch > 0.4 ? vec3(4.6, 2.7, 1.1) : vec3(1.7, 1.4, 1.2)), step(0.1, torch) * stuff);
+	col = kind == LAMP ? col : rb_night(col, dark * stuff);
+	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
 	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
 }

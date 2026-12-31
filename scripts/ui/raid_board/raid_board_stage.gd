@@ -556,6 +556,7 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 ## The light frame `f` leaves on the city: blackouts and fires, one spot per corner they cover.
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
+	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
 	_all(&"fire_spots", _glow(f.get("fires", [])))
 	var heeds := _heeds(f)
 	if _ways_share > 0.0:  # now the turn is about where the piece may go

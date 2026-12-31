@@ -392,6 +392,11 @@ func glow_front(on: bool) -> void:
 	_all(&"front_hot", look.front_hot if on else 0.0)
 
 
+## The edge of a front in `light`, for as long as it runs; without one white-hot again.
+func tint_front(light: Variant = null) -> void:
+	_all(&"front_first", null if light == null else Vector3((light as Color).r, (light as Color).g, (light as Color).b))
+
+
 static func _give(list: Array[ShaderMaterial], key: StringName, value: Variant) -> void:
 	for m in list:
 		m.set_shader_parameter(key, value)
