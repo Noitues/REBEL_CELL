@@ -63,3 +63,16 @@ func test_a_lost_netrun_fight_leaves_hq_integrity_alone() -> void:
 	if gs.c.street != null:
 		var after: Dictionary = BGame.run_health(gs)
 		assert_eq(int(after["hp"]), FwStreetAdapter.integrity_in(gs.c.street.hp, gs.c.street.max_hp, int(after["max"])))
+
+
+func test_the_pages_of_a_netrun_say_the_health_the_bar_says() -> void:
+	var gs: BCampaignSession = _first_street()
+	assert_not_null(gs)
+	assert_ne(gs.c.street.max_hp, int(BGame.run_health(gs)["max"]), "the run counts on another scale than the bar, else this proves nothing")
+	gs.c.street.hp -= 4
+	gs.c.offer = StreetOfferState.new()
+	var shop := BOfferView.new()
+	shop.gs = gs
+	var said: String = shop._read_of("patch", "")["sub"]
+	shop.free()
+	assert_string_contains(said, "%d/%d" % [int(BGame.run_health(gs)["hp"]), int(BGame.run_health(gs)["max"])], "the shop's MED PATCH")

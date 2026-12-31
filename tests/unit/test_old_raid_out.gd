@@ -83,7 +83,8 @@ func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
 		gs = _crewed(out)
 		var book: BRosterBook = add_child_autofree(BRosterBook.new())
 		book.setup(gs)
-		assert_eq(_words(book).contains("TRAITS"), not out, "ROSTER, the crew")
+		for old: String in ["WEAPONS", "TRAITS"]:  # with the old raid they stand there only where the wheel leaves room
+			assert_false(out and _words(book).contains(old), "ROSTER, the crew: " + old)
 		assert_eq(book.find_children("Job_*", "", true, false).size() == gs.c.crew.size() * 2, out, "ROSTER, both jobs of everybody in their place")
 		var verbs := book.find_children("Verbs_*", "Control", true, false)
 		book.call("_point_at", gs.c.crew[-1].id)

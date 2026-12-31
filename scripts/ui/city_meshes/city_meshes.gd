@@ -192,8 +192,9 @@ func _start(kind: String, build: Callable) -> void:
 	var nr := _asked
 	var task := -1
 	if on_threads():
+		var what := &"city far" if kind == "far" else &"city near"  # near, home and spot are built by the same lines
 		task = WorkerThreadPool.add_task(func() -> void:
-			box.append(build.call())
+			FirstRun.run(what, func(_i: int) -> void: box.append(build.call()), 0)
 			_tell.call_deferred(id, kind, nr))
 	else:
 		box.append(build.call())

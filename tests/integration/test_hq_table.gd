@@ -173,6 +173,26 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	assert_not_null(page.find_child("Why", true, false), "and the page says why")
 
 
+func test_the_words_of_a_doctrine_pick_it_up_and_a_press_on_the_paper_keeps_the_book_open() -> void:
+	g.c.doc_runs = 5
+	g.cell_step()
+	table.refresh()
+	table.pick(HqTable.ROOT)
+	await _settled()
+	var page := table.page as HqRootPage
+	var words := page.find_child("WordsOffer1", true, false) as Control
+	_click(words.get_global_transform() * (words.size * 0.5))
+	assert_eq(page.held, 1, "the words pick up their piece")
+	var paper := page.paper()
+	_click(paper.position + Vector2(paper.size.x * 0.75, paper.size.y - 30.0))
+	await _settled()
+	assert_eq(table.page, page, "a press on empty paper does not put the book away")
+	assert_eq(table.stage.state, NotebookStage.State.OPEN)
+	_click(Vector2(6.0, HqTable.LOOK.area.y - 6.0))
+	await _settled()
+	assert_lt(table.picked_place, 0, "a press beside it does")
+
+
 func test_two_of_one_colour_lie_apart() -> void:
 	var a := PackedStringArray(["b_cell_doctrine_ghost", "b_cell_doctrine_early_warning", "b_cell_doctrine_leak"])
 	assert_eq(HqRootPage.apart(a), [0, 2, 1] as Array[int])

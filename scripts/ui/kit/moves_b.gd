@@ -464,6 +464,14 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 					var nm: String = "%s %s" % [a.to_upper(), o.cs]
 					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
 						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+	if RaidBGains.SCREENS.has(c.screen):
+		var raid_offer := RaidBGains.offer(gs)
+		for q in raid_offer:
+			for drop: Dictionary in RaidBGains.carried(gs) if q["full"] else [{"id": ""}]:
+				var um := RaidBGains.move_of(q["id"], drop["id"])
+				moves.append(GameMoves.mv(um, "RAID UPGRADE: take %s, rank %d%s" % [q["id"], q["rank"], "" if drop["id"] == "" else " for " + drop["id"]], func(_x: Dictionary) -> String: return send.call(um)))
+		if not raid_offer.is_empty():
+			moves.append(GameMoves.mv(RaidBGains.move_of(""), "RAID UPGRADE: take none", func(_x: Dictionary) -> String: return send.call(RaidBGains.move_of(""))))
 	for o in c.crew:
 		if not gs.wheel_on() or not gs.levels.why(o.id).is_empty():
 			continue
@@ -512,11 +520,18 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 	return moves
 
 
-## The weapons tab: locker merges, armory buys, workshop weapon slots and orders (the moves the WEAPONS screen sends).
+## The ARMORY: pieces for the next raid; in a campaign of the old raid locker merges, armory buys, workshop weapon slots and orders (the moves the WEAPONS screen sends).
 static func _weapons(game: BGame, send: Callable) -> Array:
 	var gs: BCampaignSession = game.gs
 	var c: BCampaignState = gs.c
 	var moves: Array = []
+	if gs.old_raid_out:
+		for kind in RaidBBag.kinds():
+			for q: Array in [[RaidBBag.BUY, "ARMORY: buy a %s for the next raid", RaidBBag.why(gs, kind) == ""], [RaidBBag.BACK, "ARMORY: give a %s back", RaidBBag.count(gs, kind) > 0]]:
+				var pm := "%s:%s" % [q[0], kind]
+				if q[2]:
+					moves.append(GameMoves.mv(pm, q[1] % kind, func(_x: Dictionary) -> String: return send.call(pm), [], "%d credits" % RaidBBag.price(gs, kind) if q[0] == RaidBBag.BUY else ""))
+		return moves
 	for o in c.crew:
 		if (gs.ws_why("slot", str(o.id)) as Dictionary).is_empty():
 			var sm: String = "ws:slot:%d" % o.id

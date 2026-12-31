@@ -7,6 +7,7 @@ const BEHIND := Vector2.ONE * -1e4
 const INKED := 3.0
 const TIER := "TIER %d" # TR
 const THEIR_HQ := "SOLACE HQ" # TR
+const LOST := "LOST"
 const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"} # TR
 
 var stage: CityViewGround
@@ -39,6 +40,8 @@ var loses: Array[int] = []:
 		queue_redraw()
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
+## Our HQ shows red now (`CityView._flicker`).
+var home_red := false
 
 
 func _init(p_stage: CityViewGround, p_moves: CityMoves) -> void:
@@ -53,6 +56,11 @@ func _init(p_stage: CityViewGround, p_moves: CityMoves) -> void:
 func px(id: int) -> Vector2:
 	var at := stage.pixel(stage.at(id))
 	return at if at.is_finite() else BEHIND
+
+
+## Where the disc of place `id` hangs: under their tower when that can be taken, else on the place itself.
+func spot(id: int) -> Vector2:
+	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else Vector2.ZERO)
 
 
 ## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).
@@ -86,7 +94,7 @@ func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
 	var best := CityViewModel.NOWHERE
 	var far := reach
 	for id in ids:
-		var d := px(id).distance_to(p)
+		var d := minf(px(id).distance_to(p), spot(id).distance_to(p))
 		if d < far:
 			far = d
 			best = id
@@ -96,12 +104,16 @@ func _nearest(ids: Array[int], p: Vector2, reach: float) -> int:
 func _draw() -> void:
 	if model == null:
 		return
+	_border()
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
-		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
+		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_big, Palette.TEXT_HI)
 	for id in model.places():
 		if id in loses:
 			continue
-		_beam(px(id), moves.at("lamp%d" % id) * _here(id), id == CityViewModel.THEIRS)
+		if id == CityViewModel.THEIRS:
+			_shaft(px(id), moves.at("lamp%d" % id) * _here(id))
+		else:
+			_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
@@ -110,27 +122,25 @@ func _draw() -> void:
 			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
 		_home(px(CityViewModel.HOME))
-	for id in far():  # its lamp is out, and it says why
-		if id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked:
-			continue
-		_coin(id, px(id), look.coin_ours, Palette.DISABLED)
-		if id == hot_far:
+	for id in far():  # nobody can go there yet: no sign until it is pointed at, and then it says why
+		if id == hot_far and not (id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked):
+			_coin(id, px(id), look.coin_ours, Palette.DISABLED)
 			words(self, tr(model.sites[id]["name"]), px(id) + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_MID)
 			words(self, model.far[id], px(id) + Vector2(look.coin_ours + 12.0, 18.0), look.text_small, Palette.STICKER_SAFE)
 	for id in model.places():
-		var c := px(id)
+		var c := spot(id)
 		if _here(id) <= 0.0:
 			continue
 		if id in loses:
 			_coin(id, c, look.coin_ours, Palette.DISABLED)
 			continue
 		if id != picked and id == hot:
-			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
+			draw_arc(c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		var back := picked != CityViewModel.NOWHERE and id != picked
 		if id in model.ours:  # it stays ours: the next site there is only a ring round our sign
 			_next_ring(c, _here(id), back and id != hot)
-		elif id != CityViewModel.THEIRS:
-			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+		else:
+			_coin(id, c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
@@ -141,7 +151,10 @@ func _draw() -> void:
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
 		if not model.free.has(id) or _here(id) <= 0.0:
-			_coin(id, c, look.coin_ours, Palette.DISABLED)  # the view crosses it out in pencil
+			_coin(id, c, look.coin_ours, Palette.SIGN_RED.darkened(0.45))  # the view crosses it out in pencil
+			if picked == CityViewModel.NOWHERE:
+				words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_HI)
+				words(self, LOST, c + Vector2(look.coin_ours + 12.0, 20.0), look.text_name, Palette.SIGN_RED)
 	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
 
@@ -181,12 +194,12 @@ func _here(id: int) -> float:
 
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
-		words(self, tr(THEIR_HQ), c + Vector2(look.coin + 8.0, 0), look.text_big, Palette.STICKER_SAFE)
+		words(self, tr(THEIR_HQ), c + Vector2(look.finale_coin + 14.0, look.finale_text * 0.36), look.finale_text, Palette.STICKER_SAFE)
 		return
 	words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
-	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 18.0), look.text_small, Palette.STICKER_SAFE)
+	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 21.0), look.text_name, Palette.STICKER_SAFE)
 	if model.free[id].has("power"):  # known from the start: which power of the boss it takes
-		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 62.0, 12.0), 7.0)
+		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 76.0, 14.0), 8.0)
 
 
 ## True when a sign at `at` can be on the screen. Too far off it a polygon cannot be told from a line, and the engine complains.
@@ -201,7 +214,26 @@ func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
 	draw_circle(at, r, fill, true, -1.0, true)
-	RaidBoardGlyphs.site(self, model.sites[id]["kind"], at, r * 0.62, Palette.VINYL_INK)
+	if id == CityViewModel.THEIRS:
+		_helix(at, r * 0.68, Palette.VINYL_INK)
+	else:
+		RaidBoardGlyphs.site(self, model.sites[id]["kind"], at, r * 0.62, Palette.VINYL_INK)
+
+
+## The sign of THE GENOME CORE: two strands that cross, and the bridges between them.
+func _helix(at: Vector2, r: float, ink: Color) -> void:
+	var wide := maxf(2.0, r * 0.17)
+	var strands: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]
+	for i in 17:
+		var y := lerpf(-r, r, i / 16.0)
+		var x := sin(i / 16.0 * TAU) * r * 0.5
+		strands[0].append(at + Vector2(x, y))
+		strands[1].append(at + Vector2(-x, y))
+	for y: float in [-0.66, -0.34, 0.34, 0.66]:
+		var x := absf(sin((y + 1.0) * 0.5 * TAU)) * r * 0.5
+		draw_line(at + Vector2(-x, y * r), at + Vector2(x, y * r), ink, wide * 0.7, true)
+	for s in strands:
+		draw_polyline(s, ink, wide, true)
 
 
 ## A deeper site can be taken at a place of ours, `at`: it has come up by `share`, and is `dim` while another one is picked.
@@ -258,24 +290,54 @@ func _home(at: Vector2) -> void:
 		draw_arc(at, r + 8.0 + 26.0 * (1.0 - gain), 0, TAU, 48, Color(Palette.CELL_PINK, gain), 4.0, true)
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
-	draw_circle(at, r, Palette.CELL_PINK, true, -1.0, true)
+	var tint := Palette.SIGN_RED if home_red else Palette.CELL_PINK
+	draw_circle(at, r, tint, true, -1.0, true)
 	RaidBoardGlyphs.site(self, "HQ", at, r * 0.62, Palette.VINYL_INK)
 	var most := 10
 	for i in most:
-		var box := Rect2(at + Vector2((i - most * 0.5) * 7.0 + 1.0, r + 9.0), Vector2(5, 8))
+		var box := Rect2(at + Vector2((i - most * 0.5) * (look.home_bar.x + look.home_gap) + look.home_gap * 0.5, r + 10.0), look.home_bar)
 		draw_rect(box.grow(2.0), Palette.VINYL_EXTRUDE)
 		var full := i < health
-		draw_rect(box, Palette.CELL_PINK.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
+		draw_rect(box, tint.lerp(Palette.TEXT_HI, gain if i == health - 1 else 0.0) if full else Palette.VINYL_EXTRUDE)
 		if not full:
 			draw_rect(box, Palette.SIGN_RED, false, 1.5)
 
 
+## One thin line of our light round all that is ours: on the map only, in the street half of it would lie behind the eye.
+func _border() -> void:
+	if stage.map_share <= 0.0:
+		return
+	var seen := get_viewport_rect().grow(look.lamp_reach)
+	var ids: Array[int] = []
+	ids.assign(model.ours.filter(stage.is_run_out))  # it closes round a new place once our light is all over it
+	for line in stage.outline.around(ids):
+		var on := PackedVector2Array()
+		for p in line:
+			var at := stage.pixel(p)
+			if not at.is_finite():
+				return
+			on.append(at)
+		if seen.intersects(PencilShapes.bounds(on)):
+			draw_polyline(on, Color(Palette.CELL_ACID, look.our_line_glow * stage.map_share), look.our_line.y, true)
+			draw_polyline(on, Color(Palette.CELL_ACID, stage.map_share), look.our_line.x, true)
+
+
 ## The light a place stands in, from above: two hard bands.
-func _beam(at: Vector2, strength: float, theirs: bool = false) -> void:
+func _beam(at: Vector2, strength: float) -> void:
 	if strength <= 0.0 or not _seen(at):
 		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
-		if theirs:  # their tower stands in it and keeps its own light
-			c = Color(Color(stage.tower.look.light, 1.0).lightened(0.2), q.z * strength * look.their_beam)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))
+
+
+## The light round their tower, from the top of the picture to its foot: the tower itself stands clear in the middle and keeps its green.
+func _shaft(at: Vector2, strength: float) -> void:
+	if strength <= 0.0 or not _seen(at):
+		return
+	var mid := lerpf(look.shaft.x, look.shaft.y, 0.4)
+	for side: float in [-1.0, 1.0]:
+		for band: Vector3 in [Vector3(look.shaft.x, mid, look.shaft_light.x), Vector3(mid, look.shaft.y, look.shaft_light.y)]:
+			var c := Color(Palette.STICKER_SAFE, band.z * strength)
+			draw_polygon(PackedVector2Array([Vector2(at.x + side * band.x, 0), Vector2(at.x + side * band.y, 0), at + Vector2(side * band.y, 0), at + Vector2(side * band.x, 0)]),
+				PackedColorArray([Color(c, c.a * 0.7), Color(c, c.a * 0.7), c, c]))

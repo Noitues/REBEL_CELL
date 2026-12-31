@@ -1,6 +1,6 @@
 extends Control
 ## One campaign played with the mouse alone (`MousePlayer`); see tools/playtest/play_by_mouse.py, which starts it.
-##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85]
+##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--save=<a save to go on from>]
 
 const DIR := "user://by_mouse"
 
@@ -30,18 +30,24 @@ func _ready() -> void:
 	game.session_log_on = false
 	var seed := int(args.get("seed", "1"))
 	var from := String(args.get("from", "title"))
-	if from != "title":
+	if args.has("save"):
+		from = "save"
+		DirAccess.copy_absolute(String(args["save"]), ProjectSettings.globalize_path(game.slots.path_of(1)))
+	elif from != "title":
 		_put(seed, from, int(args.get("lose-boss", "0")))
 	player.game = game
 	player.rng.seed = seed
 	player.steps_most = int(args.get("steps", "400"))
+	player.brisk = args.has("brisk")
 	player.helped = String(args.get("helped", str(player.helped))).to_float()
 	player.out = String(args.get("out", ""))
 	add_child(game)
 	game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if from != "title":
+		player.first = (game.view as BTitleView).verbs[BTitleView.VERB_BREACH]
 	add_child(player)
 	await player.play()
-	var told := {"seed": seed, "from": from, "steps": player.step, "moves": player.moves, "seconds": roundi(player.clock), "been": player.been, "ends": player.ends, "findings": player.findings}
+	var told := {"seed": seed, "from": from, "steps": player.step, "moves": player.moves, "seconds": roundi(player.clock), "been": player.been, "back": player.back, "ends": player.ends, "findings": player.findings}
 	if player.out != "":
 		var file := FileAccess.open(player.out.path_join("played.json"), FileAccess.WRITE)
 		file.store_string(JSON.stringify(told, "\t"))
@@ -50,14 +56,20 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## A campaign its pilot has played to `screen` lies in the first slot.
-func _put(seed: int, screen: String, lose_boss: int) -> void:
-	var bot := BCampaignBot.new()
-	bot.enable()
-	bot.lose_boss = lose_boss
-	bot.gs = BCampaignSession.new_campaign(seed)
-	for i in BJumpDriver.MAX_MOVES:
-		if bot.gs.c.screen == screen or bot.is_state(screen):
-			break
-		bot.gs.move(bot.next_move(""))
-	BSaveFile.write_atomic(game.slots.path_of(1), BCampaignSave.to_text(BCampaignSave.save(bot.gs)))
+## A campaign its pilot has played to `where` lies in the first slot: a state to jump to (its own seed), or the first time the campaign stands on that screen.
+func _put(seed: int, where: String, lose_boss: int) -> void:
+	var gs: BCampaignSession
+	if where in BJumpDriver.STATES:
+		gs = BJumpDriver.reach(where)
+	else:
+		var bot := BCampaignBot.new()
+		bot.enable()
+		bot.lose_boss = lose_boss
+		bot.gs = BCampaignSession.new_campaign(seed)
+		for i in BJumpDriver.MAX_MOVES:
+			if bot.gs.c.screen == where:
+				break
+			bot.gs.move(bot.next_move(""))
+		gs = bot.gs
+	assert(gs != null and gs.c.screen != BCampaignState.SCREEN_END, "no running campaign stands at %s" % where)
+	BSaveFile.write_atomic(game.slots.path_of(1), BCampaignSave.to_text(BCampaignSave.save(gs)))

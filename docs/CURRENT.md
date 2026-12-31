@@ -3,7 +3,7 @@
 One page that says which version of everything counts today, where it is, and what it replaced.
 **Read this before any other document, plate or screen.** When another document disagrees with this page, this page wins and the other one gets fixed.
 
-Last checked: 2026-12-31 with batch 28 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
+Last checked: 2026-12-31 with batch 29 (from the designer's words, the browser build J2.13, GitHub, and the log of the art session up to 2026-12-14).
 
 ## How it is kept true
 1. **The newest word of the designer wins**, whatever file it is in. Then this page, then the browser build (rules only), then the newest approved plate (look only), then everything else.
@@ -55,7 +55,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: how it opens and how a round ends | The order is slapped down and stamped, the hand and the crew come with it, their route writes itself, START comes last; 5 s the first time, 3 s later; a click shows all and takes what it is on | 31 Dec | `raid_board_opening.gd`, `raid_board_round.gd`, `raid_shots/clock.tres` | confirmed; hand and crew with the order, and the click: orchestrator |
 | Raid: how it ends | At the site's own house, in the street: held, burned, found, HQ holds, HQ falls | 30 Dec | `raid_board_endings.gd`, `raid_board_house.gd` | confirmed |
 | Raid: camera after a trap | It stays while the second half of a combo is in reach, both traps in the picture; empty ground, the wheel or another move leaves; after the last event it goes straight to the site | 31 Dec | `raid_board_view.gd`, `raid_shots/hold.tres` | orchestrator |
-| Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house | 30 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
+| Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house, from close before one of them, whose torch then shines in our eyes | 31 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
 | Raid: violet | Only what is ours in FALSE ORDERS: the sign and the arrows it throws on the road. Enemies are red; who walks the wrong way is hollow red. A BLACKOUT without a sign throws no arrows | 31 Dec | `raid_board_props.gd`, `raid_board_glyphs.gd`, `raid_body.gdshader` | orchestrator |
 | Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page. It is the only menu: three slots with the port's saves, stickers with their plain word in marker, the rest on notebook paper | 31 Dec | `b_title_view.gd`, `title_city.gd`, `run_bridge.gd`; film lab `tools/transition_lab/b_doors_lab.tscn` | in the game |
 | City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the game |

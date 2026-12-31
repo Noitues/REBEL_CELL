@@ -291,6 +291,10 @@ func _goods(pg: Control) -> void:
 	head.name = "GoodsHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
+	var one: Label = NotebookPieces.pen("TAKE ONE", PEN_PX + 2)
+	one.name = "TakeOne"
+	one.position = Vector2(pg.size.x - PAD.x - one.size.x, y + (head.size.y - one.size.y) * 0.5)
+	pg.add_child(one)
 	y += head.size.y + 10.0
 	for i in offers.size():
 		if String((offers[i] as Dictionary)["kind"]) != "op":
@@ -367,7 +371,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
 			row.add_child(note2)
-			title = tr("UPGRADE")  # the post-it already says which
+			title = "FOR OUR HQ" if id == "repair" else tr("UPGRADE")  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
 	if kind == "op":
 		tx = PHOTO_W + 28.0
@@ -435,6 +439,12 @@ func _jobs_of(row: Control, o: BOperativeState, x: float) -> void:
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arrow.draw.connect(func() -> void: NotebookInk.arrow(arrow, from, tip, LACK_BOW, NotebookPieces.PEN, NotebookLook.shared().mark_px, 7.0))
 	row.add_child(arrow)
+
+
+## The taped piece of offer `i` on the sheet; null: it is not there.
+func piece_of(i: int) -> Control:
+	var row := find_child("Offer_%d" % i, true, false)
+	return row.get_child(0) as Control if row != null else null
 
 
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).

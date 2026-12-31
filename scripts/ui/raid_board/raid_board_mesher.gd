@@ -859,18 +859,30 @@ func _zone_finder(model: RaidBoardModel, area: Rect2) -> Callable:
 		return RaidBoardModel.Zone.CORP
 
 
-## Every street of the city inside `area`, with its traffic, and the highway decks above them.
+## Every street of the city inside `area`, with its traffic, and the highway decks above them. What it is besides its kind: 1 an avenue, 2 on your ground,
+## 4 one of the main roads that lead the eye (CityGuides).
 func streets(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 	_clear()
+	var zone_at := _zone_finder(model, area)
+	var guides := CityGuides.of(model.city)
 	for i in model.city.courses.size():
 		var line := model.city.courses[i]
 		var kind := model.city.kinds[i]
 		if kind == RaidBoardCity.Kind.TUNNEL or not area.grow(200.0).has_point(line[0]):
 			continue
-		_ribbon(line, look.avenue_half if kind == RaidBoardCity.Kind.AVENUE else look.street_half, STREET_Y, look.roof_line[0], Ribbon.CITY, i)
+		_ribbon(line, look.avenue_half if kind == RaidBoardCity.Kind.AVENUE else look.street_half, STREET_Y, look.roof_line[0], Ribbon.CITY, i,
+			int(kind == RaidBoardCity.Kind.AVENUE) + 2 * int(_ours_beside(line, zone_at)) + 4 * int(guides.streets.has(i)))
 	for i in model.city.decks.size():
 		_ribbon(model.city.decks[i], look.deck_half, look.deck_height, look.roof_line[0], Ribbon.DECK, i)
 	return _mesh()
+
+
+## Whether your ground lies on a side of the street `line`.
+func _ours_beside(line: PackedVector2Array, zone_at: Callable) -> bool:
+	var k := (line.size() - 1) / 2
+	var off := (line[k + 1] - line[k]).normalized().orthogonal() * look.road_half * 2.0
+	var mid := (line[k] + line[k + 1]) * 0.5
+	return zone_at.call(mid + off) == RaidBoardModel.Zone.YOURS or zone_at.call(mid - off) == RaidBoardModel.Zone.YOURS
 
 
 ## The blueprint: the streets this raid can use, by kind, and the outline of your ground and of the DMZ.
@@ -890,7 +902,7 @@ func plan(model: RaidBoardModel, area: Rect2) -> ArrayMesh:
 			"works", "dead":
 				kind = Ribbon.PLAN_SHUT
 		var half := look.plan_half * (0.7 if s["kind"] == "alley" else 1.0)
-		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i)
+		_ribbon(model.course(i), half, PLAN_Y, Color(look.plan_line, 0.7 if int(s["zone"]) == RaidBoardModel.Zone.YOURS else 0.28), kind, i, i + 1)
 	return _mesh()
 
 
@@ -942,9 +954,9 @@ func _borders(model: RaidBoardModel, area: Rect2) -> void:
 			_ribbon(PackedVector2Array([a + shift, b + shift]), look.border_half, BORDER_Y, look.border if z == RaidBoardModel.Zone.YOURS else Color(look.border_dmz, 0.5), Ribbon.BORDER, k)
 
 
-func _ribbon(line: PackedVector2Array, half: float, up: float, color: Color, kind: Ribbon, id: int) -> void:
+func _ribbon(line: PackedVector2Array, half: float, up: float, color: Color, kind: Ribbon, id: int, more: int = 0) -> void:
 	var along := 0.0
-	var tag := Vector2(kind, float(id % 97) / 97.0)
+	var tag := Vector2(kind, float(id % 97) / 97.0 + more)
 	for k in line.size():
 		var before := (line[k] - line[k - 1]).normalized() if k > 0 else (line[1] - line[0]).normalized()
 		var after := (line[k + 1] - line[k]).normalized() if k < line.size() - 1 else before

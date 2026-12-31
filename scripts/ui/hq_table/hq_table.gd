@@ -115,7 +115,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
@@ -212,7 +212,8 @@ func back() -> void:
 func _beside(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		back()
+		if moving() or page == null or not page.paper().has_point(click.position):  # a press on the open book's own paper is no press beside it
+			back()
 
 
 var _sliding: Tween

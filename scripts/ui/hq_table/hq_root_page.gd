@@ -236,6 +236,19 @@ func _row(p: HqPiece, id: String, row: int, high: float, state: String) -> void:
 	rule.position = called.position + Vector2(0, called.size.y)
 	_right.add_child(called)
 	_right.add_child(rule)
+	if p.fx != null:
+		_right.add_child(_press_on(p, Rect2(called.position, Vector2(wide, called.size.y + rule.size.y))))
+
+
+## The words beside a piece are pressed like the piece itself.
+func _press_on(p: HqPiece, at: Rect2) -> Control:
+	var out := Control.new()
+	out.name = "Words" + p.name
+	out.position = at.position
+	out.size = at.size
+	out.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	out.gui_input.connect(p.take_press)
+	return out
 
 
 ## The narrowest width, `wide` at most, at which `words` take no more lines than there: so the last line is never one word alone.

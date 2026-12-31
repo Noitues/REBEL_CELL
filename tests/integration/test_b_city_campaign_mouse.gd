@@ -216,6 +216,7 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 	game.view.call("start_campaign", SEED)
 	assert_true(game.gs.c.city_mode, "the title starts a city-mode campaign")
 	assert_not_null(game.gs.city, "with its city map")
+	game.gs.old_raid_out = false  # a campaign of the old raid, as this test plays it: with weapons, merges and their armory
 	var steps: int = 0
 	while steps < MAX_STEPS and game.gs.c.screen != BCampaignState.SCREEN_END and not _covered():
 		steps += 1

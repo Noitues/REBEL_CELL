@@ -87,6 +87,13 @@ func _keep(end: RunEndStage) -> void:
 		_let_go()
 
 
+## The run that ended the campaign is still in the picture (`end`): its words fall off, its place stays until the camera is up.
+func take_over(end: RunEndStage) -> void:
+	end.carry_to(self)
+	end.fall_off()
+	_stage = end
+
+
 func _let_go() -> void:
 	if is_instance_valid(_stage):
 		_stage.leave(1.0)

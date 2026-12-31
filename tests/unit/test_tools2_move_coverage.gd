@@ -36,7 +36,8 @@ func test_every_move_head_the_screens_emit_is_listed_in_moves_b() -> void:
 	for h in heads:
 		assert_true(MovesB.HEADS.has(h), "move head '%s' (%s) is not named in MovesB.HEADS: list it for the testers" % [h, found[h]])
 	for h in MovesB.HEADS:
-		assert_true(found.has(h) or made.has(h) or h == "round", "MovesB.HEADS names '%s' but no screen emits it any more" % h)
+		assert_true(found.has(h) or made.has(h) or h in ["round", "talent"],  # these two are put together before they are sent
+			 "MovesB.HEADS names '%s' but no screen emits it any more" % h)
 
 
 func test_the_four_wedge_fight_moves_are_the_adapters() -> void:

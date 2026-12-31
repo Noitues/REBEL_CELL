@@ -4,7 +4,7 @@ extends Resource
 ## sequence's first frame; sizes are px on the 1280x720 screen.
 
 ## The pairs that are a place or a size, not a time.
-const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "case_closed_at", "folder_at", "buttons_at", "button_px", "car", "car_speed"]
+const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wall", "overthrown_at", "verb_at", "report_at", "crew_at", "ours_at", "folder_at", "buttons_at", "button_px", "car", "car_speed"]
 
 @export_group("H1: to their HQ, the first time")
 @export var line_types := Vector2(0.0, 0.5)
@@ -156,7 +156,9 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 ## The stamp on their report: how large its letters are, how it leans (degrees). It lies where the sheet is empty.
 @export var stamp_px: float = 34.0
 @export var stamp_lean: float = 10.0
-@export var case_closed_at := Vector2(1052, 112)
+## Our word on the city, under the Core and between their papers: its middle and the size of its letters.
+@export var ours_at := Vector2(500, 432)
+@export var ours_px: float = 60.0
 @export var folder_at := Vector2(58, 34)
 @export var folder_wide: float = 1130.0
 @export var buttons_at := Vector2(1090, 698)

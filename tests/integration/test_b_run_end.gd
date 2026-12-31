@@ -135,6 +135,14 @@ func test_nobody_left_goes_on_to_the_campaigns_end() -> void:
 	assert_null(World.of_session().street)
 
 
+func _offer_that_can_be_taken(page: BNetrunRewardView) -> int:
+	for i in 9:
+		var take := page.find_child("Move_nr_take_%d" % i, true, false) as BaseButton
+		if take != null and not take.disabled:
+			return i
+	return -1
+
+
 func test_a_won_run_is_taken_then_paid_then_told() -> void:
 	var site := [""]
 	await _play_until(func() -> bool:
@@ -155,8 +163,17 @@ func test_a_won_run_is_taken_then_paid_then_told() -> void:
 		assert_gt(stage.photo.position.x, stage.size.x - 1.0, "the photo has made room")
 		assert_eq(_game.hud.heat_gauge.heat, stage.heat_before(), "the bar waits for the city to count")
 		assert_gt(_game.gs.c.heat, stage.heat_before(), "the run made us hotter")
-		_game.apply_intent("nr:skip")
+		var free := _offer_that_can_be_taken(page)
+		assert_gte(free, 0, "something can be taken")
+		var piece := page.piece_of(free)
+		var left: WeakRef = weakref(piece)
+		Motion.force_live = true
+		page.intent.emit("nr:take:%d" % free)
 		assert_ne(_game.view, page, "the papers are on their way out")
+		await get_tree().process_frame
+		assert_false(page.is_ancestor_of(piece), "what was taken does not go down with the papers")
+		assert_true(await BoundedWait.until(get_tree(), func() -> bool: return left.get_ref() == null, 10.0), "it went behind the photo")
+		Motion.force_live = false
 	else:
 		stage.verb.pressed.emit()
 	var city := await _city()

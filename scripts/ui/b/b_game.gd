@@ -303,14 +303,20 @@ func set_dev_strip(on: bool) -> void:
 	refresh()
 
 
+var _panel_place: PanelPlace
+
+
 ## Says to the panels always within reach (WorldPanels) which mode the screen is and what they may ask of it. PAUSE, HQ and CREW are theirs, with their
 ## tabs and keys; the title has none.
 func _tell_panels() -> void:
-	var p := WorldPanels.here(self, PANEL_MODES.get(gs.c.screen, &"city"), Callable(), not is_node_ready())
+	_panel_place = WorldPanels.here(self, PANEL_MODES.get(gs.c.screen, &"city"), Callable(), not is_node_ready())
+	var p := _panel_place
 	p.session = func() -> BCampaignSession: return gs
 	p.act = func(m: String) -> void: apply_intent(m)
 	p.look_up = _look_up
-	p.hq = _toggle_table if view is BCityPage and gs.c.adv.is_empty() and _city_or(view_of(gs.c.screen)) == BCityPage else Callable()
+	# also before the page stands, and on the NETWORK map: the table opens from there too, and its tab is the mouse's only way out of it
+	var on_city := BCityPage.is_on() and gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF]
+	p.hq = _toggle_table if on_city and gs.c.adv.is_empty() and not (view is BCityPage and (view as BCityPage).holds()) else Callable()
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
 	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
@@ -354,6 +360,8 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
+	if _to_city != null:
+		_to_city.hide()  # it hangs over everything: not over the way home, nor over the title
 	if view is BEndPage and (view as BEndPage).home(show_title):
 		return
 	if stage.view != null and RunBridge.home(self, stage.view, show_title):
@@ -405,7 +413,7 @@ func _exit_tree() -> void:
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
 		_kept_map = null
-	BView.free_buried()
+	BView.leave_buried()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -424,6 +432,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 ## The title. No campaign is on show there: what was is in its file.
 func show_title() -> void:
 	gs = null
+	network_open = false
+	_to_city_sign()
 	session_log = null
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
@@ -512,7 +522,7 @@ func start_jump(state: String) -> bool:
 		return false
 	save_path = BJumpDriver.slot_path(state)
 	_drop_street_bg()
-	BView.free_buried()
+	BView.free_buried(true)
 	gs = g
 	save_game()
 	_msg.text = ""
@@ -524,7 +534,7 @@ func start_jump(state: String) -> bool:
 func apply_intent(m: String) -> Dictionary:
 	if gs == null or m == "":
 		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
-	BView.free_buried()
+	BView.free_buried(true)
 	var screen_before: String = String(gs.c.screen)
 	var fw_before: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
 	var owned_before: int = fw_before.state.owned("P") if fw_before != null else 0
@@ -639,11 +649,8 @@ var _offered := 0
 func take_campaign(made: Variant, path: String, fresh: bool) -> String:
 	if not made is BCampaignSession:
 		return BHqWhy.text(made as Dictionary) if made is Dictionary else "This save cannot be loaded."
-	# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
-	if (made as BCampaignSession).left_old_raid and not BSaveFile.keep_copy(path):
-		return "This save cannot be loaded: its file could not be copied."
 	_drop_street_bg()
-	BView.free_buried()
+	BView.free_buried(true)
 	gs = made
 	save_path = path
 	session_log = null
@@ -674,7 +681,7 @@ func _bring(key: String, fresh: bool) -> bool:
 		_veil = null
 	var stopped := {}
 	if fresh and gs != null and gs.c.screen != BCampaignState.SCREEN_END and TitleCity.stands():
-		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs)}
+		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs), "hand": _in_hand()}
 	var why := take_campaign(loader.take(key), save_path, fresh)
 	if why != "":
 		_msg.text = why
@@ -682,6 +689,14 @@ func _bring(key: String, fresh: bool) -> bool:
 	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh, stopped):
 		refresh()
 	return true
+
+
+## Where the photos of our people lie on the city now (`PeopleRow.seats`); {}: another screen is on show.
+func _in_hand() -> Dictionary[String, Vector4]:
+	var city := view as BCityPage
+	if city == null or overlay != null or stage.view != null or city.round.view == null:
+		return {}
+	return city.round.view.hand.seats()
 
 
 func _on_made(key: String) -> void:
@@ -918,7 +933,7 @@ func refresh() -> void:
 		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
 			move_child(ending, _body.get_index())
 			_frame_page(true)
-		elif not on_city:
+		elif not on_city and not (c.screen == BCampaignState.SCREEN_END and BEndPage.is_on()):
 			ending.drop()
 	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
@@ -982,7 +997,7 @@ func open_network(on: bool = true) -> void:
 
 func _to_city_sign() -> void:
 	if _to_city != null:
-		_to_city.visible = network_open
+		_to_city.visible = network_open and overlay == null  # the HQ table takes the whole picture
 		return
 	if not network_open:
 		return
@@ -1106,7 +1121,10 @@ func _show_end() -> void:
 	end.title_pressed.connect(_to_title)
 	end.new_pressed.connect(_next_campaign)
 	end.is_up.connect(stage.leave)
+	end.is_up.connect(ending.let_go)
 	end.setup(gs, last.hand_over())
+	if ending.stage != null:
+		end.view.take_over(ending.hand_over(stage))
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).
@@ -1225,6 +1243,7 @@ func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	add_child(c)
 	fit_under_bar(c, under_bar and not _barless())  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
+	_to_city_sign()
 
 
 func _close_overlay() -> void:
@@ -1269,7 +1288,9 @@ func _set_view(sc: Script) -> void:
 			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
-			(view as BCityPage).raid_requested.connect((view as BCityPage).play_raid)
+			(view as BCityPage).raid_requested.connect(func() -> void:
+				_panel_place.hq = Callable()  # no table and no MARKET over a raid: its HQ tab is the page of the notebook
+				(view as BCityPage).play_raid())
 			(view as BCityPage).raid_done.connect(refresh)
 			(view as BCityPage).in_street.connect(refresh)
 			(view as BCityPage).telling.connect(func(on: bool) -> void:
