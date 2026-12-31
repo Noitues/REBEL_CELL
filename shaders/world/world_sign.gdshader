@@ -17,7 +17,7 @@ void vertex() {
 
 void fragment() {
 	float on = ws_lit(ws_uv(at.xz).x) - at.y * 10.0;
-	if (on < 0.0 || ws_hole(at)) discard;
+	if (on < 0.0 || ws_hole(at, CAMERA_POSITION_WORLD)) discard;
 	vec3 paint = texture(board, UV).rgb;
 	float most = max(paint.r, max(paint.g, paint.b)), white = min(paint.r, min(paint.g, paint.b)) / max(most, 0.001);
 	paint = mix(paint, most * mix(tone.rgb, vec3(1.0), 0.22), max(white * 0.85, tone.a)); // a tube has a colour, also where it is brightest

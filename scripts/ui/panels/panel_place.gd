@@ -21,15 +21,14 @@ var leave := Callable()
 var session := Callable()
 ## `func(move: String) -> void`: a page asks for a move of the campaign; the page reads the campaign again after it.
 var act := Callable()
+## `func() -> void`: HQ is a place of its own here (the table of notebooks), which its tab and key open in place of the ARCHIVE. Never taken from the place below.
+var hq := Callable()
 ## `func(op_id: int) -> void`: lays out that person's deck, for which the panel closes. Left empty where no deck can be laid out.
 var show_deck := Callable()
 ## `func(at: Vector2) -> PackedStringArray`: the ARCHIVE's [kind, id] of what lies under the pointer, empty for nothing.
 var look_up := Callable()
 ## `func() -> bool`: saves the campaign before the player leaves; false: it could not be saved, and the pause menu asks again.
 var save := Callable()
-## `func() -> void`: starts this fight or raid again; `restart_word` is what its row in PAUSE calls it, FIGHT or RAID. Never taken from the place below.
-var restart_fight := Callable()
-var restart_word := "FIGHT"
 ## `func() -> void`: starts the campaign again with the same seed. Nobody has one: no row in PAUSE.
 var restart_campaign := Callable()
 ## It hears an Esc nobody else wants itself, and asks for PAUSE.

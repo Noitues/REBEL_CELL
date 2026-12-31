@@ -69,6 +69,11 @@ func opening(_model: RaidBoardModel) -> void:
 		view.marks.route.drawn = 1.0
 
 
+## Whether the raid is still being laid out: the hand is not there yet.
+func plays() -> bool:
+	return _playing
+
+
 func shown(_before: Dictionary, _frame: Dictionary, _jump: bool) -> void:
 	_stands = true
 	if _playing:  # the raid goes on before it was all there; the view has put the panels where they are now

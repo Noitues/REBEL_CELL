@@ -154,6 +154,8 @@ var _looped := 0  # how many units have a loop round them, or are due one
 var _went := false  # somebody walks, or walked, in this frame
 var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds since that unit was reached
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
+## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
+var lamp_leans: Dictionary = {}
 var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
 var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark under it
 var _now: Dictionary = {}
@@ -833,7 +835,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var from := model.corners[int(stood[id]["corner"])]
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
-		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": look.drop_seconds if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
+		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": stage.props.boxes.takes if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
 		if box < 0 and stage.near() > 0.5:
 			for p in parts:
 				var falls := p.falls(stood[id], f)
@@ -899,7 +901,11 @@ func _break(q: Dictionary) -> void:
 	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0, q.get("falls", {})):
 		return
 	var r := look.unit_px * k() / stage.px(1.0) * look.metre
-	stage.bits.burst(stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"])), r * look.symbol_bit_high, r * look.symbol_bit_far)
+	var spots := stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"]))
+	if q["boxed"]:  # out from under it, all at the blow
+		for spot in spots:
+			spot["after"] = 0.0
+	stage.bits.burst(spots, r * look.symbol_bit_high, r * look.symbol_bit_far * (look.number(&"MAP_BITS_FAR") if q["boxed"] else 1.0))
 
 
 func _world(p: Vector2) -> Vector3:
@@ -2389,7 +2395,8 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(id, u)
-	at += told.get("by", Vector2.ZERO)
+	if not RaidBoardHeaps.is_mark(big):  # a small mark stays in its row, also when it cuts a trap
+		at += told.get("by", Vector2.ZERO)
 	if id == first and stage.near() < 0.5:  # it is the nearest to the site
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
