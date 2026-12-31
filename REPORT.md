@@ -1,5 +1,50 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 4: the run's end in the joined game, and what a raid leaves behind. `claude/helper-runend` 294dc0838
+
+**1. The end of a run, up to the city, on fight's tree: done.** Filmed in the joined game (`b_game`), no cut in any of them:
+- **Lost** (`port_lost`): DEFEAT, the ring goes to them, the photo comes out of its hub, DOWN, everything falls, out by the window, street, TO THE CITY, climb, news.
+- **The net caught them** (`port_net`): the photo falls and is pulled back up; white sticker SAFETY NET USED; they are back in the hand in the city.
+- **Won** (`port_won`): TAKEN, the loot, climb, news. MOVE IN / BACK TO HQ wait at the place.
+- The same net and the Continue into an end in the old game: `game_net`, `game_end_continue`.
+- Credits lost: no line in the picture; the city counts them down.
+- One press fewer after a lost fight: DEFEAT has its CONTINUE already, so the end has none of its own.
+- Grey walls at the start of a film are my film lab, which does not wait for the street; I cut those 4 seconds off. In the game the camera waits.
+
+**2. What stays after a raid, and the raid's end in the campaign: the rules are done, no page yet.**
+- `RaidBAfter`: ground, HQ, people, the newest upgrade, unused pieces, works on lost ground. `RaidBKeep` and `RaidBBuild`: the best plays, where each may go, what it becomes. `RaidBShop`: prices, bag, taking back.
+- The next raid is now given what still stands, the talents and EARLY WARNING. Evidence is J2.13's 16/62/64/50.
+- Against browser build J2.13: 19 raids of 6 campaigns, 0 differ, with 385 questions about where a work may go and 16 plays kept. Half of those raids are recorded as if all had burned, because the browser's bot hardly ever manages that. The next raids recorded anew from J2.13: 164 questions, 0 differ.
+- **Not in it:** bought pieces are not handed to the raid yet, and HAGGLER is not paid yet. Both need fields in raidend's raid (asked). Nothing calls these rules in the game yet: that is the join of the raid.
+- The six fight and netrun numbers of J2.13 are in `docs/DECISIONS.md` with what each would change here.
+
+**3. Who has what of the raid** (agreed with raidend's message)
+| Part | Who |
+| --- | --- |
+| Everything inside a raid, talents, upgrades, pieces standing in it, bought pieces in it, the traps that pay a HAGGLER counted | raidend |
+| Which raid comes, its streets, what it is given; what it leaves; the raid's end in the campaign; buying; paying the HAGGLER | runend |
+
+**4. Proposal: where the pieces are bought. I build nothing of it before you agree.**
+- **Place:** the city, at the stop before a raid, where their order already hangs over the city (F1). No new page: one more sign, FOR THIS RAID, beside MARKET.
+- **Look:** a press opens a strip of our own stickers at the lower edge, where the hand lies: ROADBLOCK, then the five traps, each with its price. The city stays in view with the raid's way drawn on it.
+- **Buying:** a press on a sticker puts it on a pile on the right, and the credits count down. A press on the pile takes the last one back for what it cost.
+- **What it says:** the price is the next one's and changes at once. "2 of 3" beside the roadblocks, "1 of 2" beside the traps. Greyed with the reason when full or too dear.
+- **After it:** the pile goes along with the camera to the posts, and lies in the raid's hand marked FOR THIS RAID.
+- A raid that comes at once has no stop, so nothing can be bought (browser rule).
+
+**5. Proposal: KEEP IT HERE.** On the city after the raid, once what was lost has been told: up to three stickers in the hand, each with its play ("Round 2: ONYX's FOAM and a container ..."). The one under the mouse shows its work at its place on the map; a click there or anywhere else it fits puts it down for good; KEEP NOTHING beside them. It needs a height at which single streets can be told apart. Would you give this picture to me, to city or to raidend?
+
+**Checks on 294dc0838** (fight 29a047df4, city bb7cd13f7 and raidend ba28ee4ff are merged in)
+- `parse_check.gd` on the whole tree: exit 0, without `docs/handoff/ends_port`, which Godot ignores on purpose.
+- `test_b_run_end` 4 tests, `test_b_stage` 9, `test_city_view` 19, `test_run_bridge` 4, `test_raid_b_after` 3, `test_raid_b_next` 6, `test_no_bare_id_sort` 2, `test_suite_integrity` 8: 0 failing.
+- Precommit against fight 29a047df4 is still running; its line follows here.
+
+**For you**
+- `docs/CURRENT.md`, two rows to change when you join: "How a run ends" is now also true for the joined game, with the safety net; "Rules of the whole game" is J2.13. I left the page alone.
+- For city: ROSTER and ARCHIVE appear at the start of the climb; MENU waits for the news. All three should wait.
+
+**Next, without waiting:** the fields for bought pieces and the HAGGLER as soon as raidend has them. Pictures of 4 and 5 after your answer.
+
 ## 2026-12-31, 3 (short state): the safety net is mine, answer to end
 
 **Finished:** the ends joined to the city, bcaaede49 (your batch 17). Aim, orders and ahead for the new raid, 74214ff60.
