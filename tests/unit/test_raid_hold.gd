@@ -307,27 +307,50 @@ func test_the_camera_leaves_when_nothing_is_in_reach() -> void:
 	assert_false(view.at_event())
 
 
+## The scout burns first and is passed; the camera ends close on the others, and the one loop is round them.
 func test_the_name_of_a_flashover_comes_once_to_the_last_who_burn() -> void:
-	var view := _at_the_foam()
-	view.show_frame(12)
-	_play_on(view, 1.0)
-	view.show_frame(13)
-	var t := 0.0
-	var acts := {}
-	while t < 9.0 and view.at_event() and not view.marks._edges.has("combo1"):
-		_play_on(view, 0.05)
-		view.stage._process(0.05)
-		view.stage.effects._process(0.05)  # the fire runs on
-		t += 0.05
-		if view.marks._edges.has("combo0"):
-			assert_true(view.marks.named(), "no loop round the first before all have their name")
-	assert_true(view.marks._edges.has("combo1") and (view.marks.get_node("ComboName") as RaidSticker).visible)
-	for p: Vector2 in view._points_of("all"):
-		assert_true(view.stage.room().grow(1.0).has_point(view.stage.pixel(p)), "each of them is in the picture")
-	assert_eq(view._points_of("rest").size(), view._points_of("all").size() - 1)
-	for id: int in [1, 3, 4]:
-		acts[view.stage.figures._states[id]["name"]] = true
-	assert_eq(acts.size(), 3, "no two of them do the same")
+	for how: int in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _at_the_foam()
+		view.show_frame(12)
+		_play_on(view, 1.0)
+		view.event.force = how as RaidBoardEvent.Length
+		view.show_frame(13)
+		var t := 0.0
+		var acts := {}
+		var wide := 0.0
+		var first_seen := false
+		var loops := 0
+		var named := false
+		while t < 9.0 and view.at_event():
+			_play_on(view, 0.05)
+			view.stage._process(0.05)
+			view.stage.effects._process(0.05)  # the fire runs on
+			t += 0.05
+			if not view.at_event():
+				break
+			var room := view.stage.room()
+			var all := view._points_of("all")
+			if view.stage.near() > 0.99 and view.marks._edges.is_empty():
+				wide = maxf(wide, view._seen().size.x)
+				first_seen = first_seen or room.has_point(view.stage.pixel(all[0]))
+			var now := view.marks._edges.keys().filter(func(k: Variant) -> bool: return str(k).begins_with("combo"))
+			loops = maxi(loops, now.size())
+			if now.is_empty():
+				continue
+			named = named or view.marks.named()
+			assert_true(named, "no loop before all have their name")
+			var line: PackedVector2Array = view.marks._edges[now[0]]
+			for p: Vector2 in view._points_of("rest"):
+				assert_true(room.grow(1.0).has_point(view.stage.pixel(p)), "each of the group is in the picture")
+				assert_true(Geometry2D.is_point_in_polygon(view.stage.pixel(p), line), "and in the loop")
+			assert_false(Geometry2D.is_point_in_polygon(view.stage.pixel(all[0]), line), "the scout is not")
+			if acts.is_empty():
+				for id: int in [1, 3, 4]:
+					acts[view.stage.figures._states[id]["name"]] = true
+				assert_lt(view._seen().size.x, wide * 0.6, "the camera has come close on them")
+		assert_eq(loops, 1, "one loop")
+		assert_true(first_seen, "the first who burns is passed at the start")
+		assert_eq(acts.size(), 3, "no two of them do the same")
 
 
 func test_the_arrow_that_power_adds_comes_last_and_its_station_answers() -> void:
