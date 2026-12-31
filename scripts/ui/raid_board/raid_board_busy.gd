@@ -13,6 +13,9 @@ const FLICKERS := 24.0
 ## Heights over the street of what runs down it, and of the cutters (own heights).
 const LOW := 0.06
 const CUTTERS := 0.16
+## The middle of its body, where the bolt goes in, and from how far off (own heights) it leaps up to it.
+const BODY := 0.62
+const LEAPS := 1.1
 const ALONG := 12
 ## Bent over its work; and as the spark goes through it.
 const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
@@ -228,7 +231,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 		var hit: float = _t - _run["hits"][id] if _t >= 0.0 else -1.0
 		if hit >= 0.0:
 			q["pose"] = STIFF
-			q["white"] = true
+			q["white"] = hit < _n(&"BUSY_WHITE")
 		else:
 			var pose := WORKS.duplicate()
 			var beat := _works * 7.0 + id
@@ -341,16 +344,16 @@ func _spark(id: int, beat: int) -> void:
 			var p := RaidBoardMarks.along(way, d)
 			var side := (RaidBoardMarks.along(way, minf(long, d + 1.0)) - RaidBoardMarks.along(way, maxf(0.0, d - 1.0))).normalized().orthogonal()
 			var off := (RaidBoardEffects.luck(beat * 17 + k * 5) - 0.5) * _high() * 0.3 * (0.0 if k == 0 else 1.0)
-			pts.append(_world(p + side * off, LOW))
+			pts.append(_world(p + side * off, lerpf(BODY, LOW, smoothstep(0.0, _high() * LEAPS, long - d))))
 	_light("spark %d" % id, pts, _n(&"BUSY_WIDE") * 3.0 * _high() * view.look.metre)
 
 
-## The arc through its cutters, in three branches.
+## The bolt in its body, that runs down into the road in three branches.
 func _arc(id: int, at: Vector2, beat: int, hit: float) -> void:
 	var on := hit >= 0.0 and hit < _n(&"BUSY_ARC")
 	for i in BRANCHES:
 		var pts := PackedVector3Array()
 		if on:
 			var way := Vector2.RIGHT.rotated(TAU * (i + 0.3 * RaidBoardEffects.luck(beat / 2 + i)) / BRANCHES + 0.5) * _high() * _n(&"BUSY_REACH")
-			pts = jagged(_world(at, CUTTERS), _world(at + way, 0.05 + 0.5 * float(i == 1)), _high() * 0.2 * view.look.metre, beat + i * 11)
+			pts = jagged(_world(at, BODY), _world(at + way, 0.02), _high() * 0.2 * view.look.metre, beat + i * 11)
 		_light("arc %d %d" % [id, i], pts, _n(&"BUSY_WIDE") * 1.6 * _high() * view.look.metre)

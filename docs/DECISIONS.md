@@ -20942,6 +20942,7 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - In a raid the board's own bare ground lies only under its houses and right beside them (`wr_ground`); round it the city goes on, a little darker (`raid_round`), with its shore, docks and sea.
 - On ground that is not ours about a quarter of a near house's windows are lit from above, in the city's cold colours (`their_life`), two in five on the high ones: with fewer the blocks round a run's street were a dark patch half way down.
 - THE BLOOM on a street's walls turns the corner and dies away in the depth of the side wall.
+- The smoke over our ground thins as it grows in the picture and is gone at 85 % of its height (`too_tall`): a camera that rises through it saw brown columns. By size, not by distance: the lens is long.
 - Every far mass stands on its own block's ground (`CityBlockMap.own_middle`), and a block's edge belongs to it: a mass whose middle fell on nobody's ground stayed in a raid as a black hollow house.
 - While a choice is open the street's ordinary windows stand back (`world_look.tres` `window_back`: light, warmth). A room's lit back wall is before the panels of its front (`ROOM_BACK`), which hid it at some houses.
 - On the way down the eye lies down earlier (`WorldPose.LIES`), houses without power have a few lit windows also from close, and the street's wet ground comes only when the city's roads there are as dark (`world_look.tres` `wet`), without an edge.
@@ -21193,3 +21194,28 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - A fight has the whole picture, without the bar, as on its approved plates: the ring hangs on the room's door. A won fight breaks the lock there and the store behind it is open.
 - The first press on a room picks it, the second goes in. Esc opens the menu wherever nothing on show has a use for the key; in a fight it first lets go of a card in the hand.
 - The rules count a room as walked when it is entered. On the street it is ours only when it is won.
+
+## 2026-12-31 - The end pictures on the port's campaign (group "end", orchestrator's order; docs/handoff/raid_reintegration/PORT_ENDS.md)
+- The Core's five lengths are the port's five tier-3 sites A3 to E3 from the lowest up; one is out while its site is ours, and burns again when they retake it (J2.12: off for good).
+- `HqFacts.tries`: H1 is short from the second way up on, also when the safety net caught the first one and nobody fell.
+- The port keeps only the callsign of a lost operative. `BCrewBook` (hand-over, not in the game yet) notes who won which site and who fell where; it is swept after each move, outside rules and digest.
+
+- Ruled by the orchestrator: our folder stays the last paper; the safety net at the boss is DOWN with the photo pulled back up; "we stop" plays, short, for NEW CAMPAIGN over a running campaign.
+- The file leaves out what a campaign does not keep (`DossierFacts.NOT_KEPT`: schematics, nodes down, ICE with ANNEX B).
+
+## The ground of the slow-burn raid in the game's own rules (port R2, 2026-12-31)
+
+- `scripts/core/raid_b/`: districts, sites and their kinds, whose each block is, tiers, the streets a raid is fought on, the last raid's too. The numbers are `content/config/raid_b_ground.tres`.
+- The map is not stored twice: `content/city/city.json` holds the same corners, streets, houses and river as the browser's `maps.js`, and the blocks ground.js works out. Corners, streets and blocks have one numbering for the board, the rules and the browser.
+- The same seed gives the same ground as in the browser: `tools/raid_b/ground_fixture.js` writes down what the browser says, `tests/unit/test_raid_b_ground.gd` compares four campaigns, `tools/raid_b/compare_ground.gd` any number.
+- `streets` of `joined.js` (which site they come for when the wanted one lies too deep, works lifted, a start at their HQ) came along as `RaidBSearch`, `tiersOf` as `RaidBTiers`. Not taken over: the offer of three runs of version 13 (`offer`, `offerLast`), which the joined campaign does not use.
+
+Ruled by the orchestrator, 2026-12-31:
+- One fixed city for every campaign, the drawn one: seed 1 (`city_seed`, `RaidBGround.the_city`). The seed of a campaign changes everything else.
+- The corp's HQ stands where its tower is drawn (`corp_at`, -3141, -950), its ways begin at the nearest corner. The browser has it elsewhere; the comparison with the browser keeps the browser's place (`corp_by_seed`).
+- The streets of a raid are found by a worker when it is announced, and kept: a search takes 0.1 s, in rare cases several seconds.
+
+## An event our HQ owes waits until the city has told the run (2026-12-31)
+
+- With the city as the map, every third won run (`hq_event_every_runs`) stayed on its last picture for good: the HQ page went on to the event at once, while the bridge from the run waited for the HQ page. The same after CONTINUE at the title. Now the city comes first and tells what the run changed, then the event opens (`HqScene._open_owed_event`).
+- A run after which the campaign is over: its last picture goes as the campaign's end page comes, not in one frame.
