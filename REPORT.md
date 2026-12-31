@@ -15,9 +15,11 @@
 - Alone: large prints, the wheel beside the photo, what the next level offers by name and what gives it ("WIN A RUN"). In blue, not red: a level costs no credits. Latest three tickets.
 - All of this only with `upgrades_won` on. With it off, traits and weapons keep their place (a test caught me taking it).
 
-**Checked:** 19 scripts, each by itself, 0 failing at the end; one test skips itself without the 3D city, as before. Not every one ran again after the very last change. No wide run, no full suite, `upgrades_won` still off.
+**Checked:** 16 scripts, each by itself, 0 failing at the end; one test skips itself without the 3D city, as before. Not every one ran again after the very last change. No wide run, no full suite, `upgrades_won` still off.
 
-**Next:** new hire, then WAR CHEST with what we won, then ARCHIVE.
+**With raidend's work in 30:** raidend changed `b_roster_book.gd` too (`_brings`, `health_words`); I changed the crew's cells, `_carried` and `_known` there. If the merge does not go by itself, give it to me. BRINGS TO A RAID on a person's left page stays as raidend made it for now.
+
+**Next:** new hire; WAR CHEST (two leaves now, raidend's) and ARCHIVE once I have batch 30 to build on.
 
 ## 2026-12-31, finished: PICK YOUR FIRST OPERATIVE, `claude/helper-panels` at 125bd81a3
 **Pair:** `films/pairs/first_operative_before.jpg` and `_after.jpg`, 1920x1080, same campaign, out of the game (after: with `upgrades_won` on, in my throwaway copy only; I did not turn the switch).
@@ -80,15 +82,15 @@ Your (4): the critics' 18, 21 and 22; and what "end" passed on from you. On top 
 
 ## 2026-12-31, finished: TAPE EVERYWHERE, NO BAR OVER THE FIRST OPERATIVE, `claude/helper-panels` at 34b2732b1
 Your (2) and (3), and the two wishes. On top of 1a48fd728 and 83ab90494.
-- **HQ's tags** are pieces of the same torn paper tape with the numbers in our hand; "CREDITS 64" is now "$64" in our lime. **RAID AT 25** stands on the Heat tape itself; when a raid comes, the red words stay under it, by its sticker. **A tab's corner peels** under the pointer. Picture: `films/tape_everywhere.jpg` (the title boxes of the books are empty there only because that picture was taken with half-loaded scripts; the names are unchanged).
-- **The first operative** has no bar any more (`films/page_first_operative.jpg`, from the joined game). You gave 04 to firstnight in the second message; this was done before I read it that way, so please tell them the bar is out and the spread is mine as it stands. `test_hud1_one_bar` now asks for no bar there.
+- **HQ's tags** are pieces of the same torn paper tape with the numbers in our hand; "CREDITS 64" is now "$64" in our lime. **RAID AT 25** stands on the Heat tape itself; when a raid comes, the red words stay under it, by its sticker. **A tab's corner peels** under the pointer. Picture: `films/tape_everywhere.jpg (taken away later, in the history)` (the title boxes of the books are empty there only because that picture was taken with half-loaded scripts; the names are unchanged).
+- **The first operative** has no bar any more (`films/pairs/first_operative_before.jpg`, from the joined game). You gave 04 to firstnight in the second message; this was done before I read it that way, so please tell them the bar is out and the spread is mine as it stands. `test_hud1_one_bar` now asks for no bar there.
 - **Checked:** 10 scripts that touch it, each by itself, 0 failing. No wide run.
 
 **Next:** ROSTER, DOCTRINE and PAUSE after the two critics: fuller pages, what the cell has done so far.
 
 ## 2026-12-31, finished: THE WAY BACK FROM THE HQ TABLE WITH THE MOUSE ALONE, **83ab90494**
 One small commit, to be taken by itself: `git cherry-pick 83ab90494` goes onto your 446b3f84e without conflict.
-- A white BACK sticker in the lower left of the table, always there, with a book open too (`films/hq_table_back.jpg`).
+- A white BACK sticker in the lower left of the table, always there, with a book open too (`films/hq_table_back.jpg (taken away later, in the history)`).
 - A press beside the books does the same as BACK and Esc: what moves ends, an open book goes back to its place, with none open HQ closes.
 - A test does it with the mouse alone, both ways. **Checked:** `test_hq_table` 12 tests, 0 failing, on my branch and on 446b3f84e with only this commit; `test_root_way` and `test_visual_lint` 0 failing on my branch.
 
@@ -108,7 +110,7 @@ One small commit, to be taken by itself: `git cherry-pick 83ab90494` goes onto y
 **Real, and already mended in 29 or on my branch:** 04 (first operative), 16 (THE SITE, "CORPORATE SECURITY DIVISION"), 18, 22, the black discs in 17.
 **Real and open:** 27: CASE CLOSED covers lines of the file (end has it in 42211d8a9). 20, 21: HEAT, HQ, CREDITS and CREW as black boxes in the old look; mine, after the top edge.
 
-**The top edge** (`films/top_edge.jpg`: city, street, raid, fight, from the joined game; `films/top_edge_close.jpg`): Heat is filled in by orange marker on a strip of torn paper tape, number in our hand, raids as small red stickers; what a choice adds is open marker strokes. PAUSE, HQ and CREW are three small stickers cut to their own signs, whole, key small beside. HQ, MARKET and $ now stand directly on the photos as one group; without the two doors the $ goes to the left over the first photo.
+**The top edge** (`films/top_edge.jpg`: city, street, raid, fight, from the joined game; `films/top_edge_close.jpg (taken away later, in the history)`): Heat is filled in by orange marker on a strip of torn paper tape, number in our hand, raids as small red stickers; what a choice adds is open marker strokes. PAUSE, HQ and CREW are three small stickers cut to their own signs, whole, key small beside. HQ, MARKET and $ now stand directly on the photos as one group; without the two doors the $ goes to the left over the first photo.
 - It is **one piece of code for all places**, so it is in all of them at once; if you want it otherwise, it is changed in one place, or leave 1a48fd728 out.
 - **Street, fight and raid show no Heat**, as before (the raid has its own bar there); I added none.
 - "Here you may choose" is now one sign everywhere, chevrons without a disc: two calls changed in answer's `answer_news.gd` and firstnight's `first_night.gd`.
@@ -148,7 +150,7 @@ Built on 8a4df26e3 (batch 27). Not joined with 28 and not with helper-1.
 **3. The first operative. Yes, the page is still met, in every campaign:** the first night stops at "who goes first" and shows exactly this page. It is a spread of the notebook now: left the three with their implants, right the person picked or pointed at, large, with the cards they bring, and START. Another PICK now takes the place of the first; before, one had to press DROP. Same moves, no new rule.
 - The port's cyan bar still lies over the top of it until 28.
 
-**Pictures** (taken from the pages alone, not in the game): `films/page_first_operative.jpg`, `page_roster.jpg`, `page_pause.jpg`, `page_root.jpg`.
+**Pictures** (taken from the pages alone, not in the game): `films/pairs/first_operative_before.jpg`, `page_roster.jpg`, `page_pause.jpg`, `page_root.jpg`.
 
 **Checked** against 8a4df26e3: parse and rules clean. The wide check ran out of its 25 minutes before it had a total. One test failed in what it ran, and it was a real fault of mine (the second PICK); mended, passes. The scripts it did not reach I ran by themselves: 0 failing. No single run has all of it green, and smoke and validate were not run. No picture from inside the joined game yet: that comes with the round on 28.
 
