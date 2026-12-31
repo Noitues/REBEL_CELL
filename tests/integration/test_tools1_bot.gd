@@ -3,15 +3,12 @@ extends GutTest
 ## read, `act` = the move's own run), headless, to a win or a loss; every screen it meets lists at least one move (a screen with
 ## nothing to decide may say `waiting`, never for long). The bot never reads the session to choose: it sees ids and names only.
 
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const SCENE := "res://scenes/b/b_game.tscn"
 const SEED := 2
 const BOT_SEED := 20261210
-## The raid of the pilot route has its own: with it the cell holds. The picks depend on what the screens list, so a new move in a list can make another one needed.
-const RAID_BOT_SEED := 1
 const MAX_MOVES := 6000
 const MAX_WAIT := 40
-## Moves on one raid plan before the bot sends the round.
-const PLAN_MOVES := 4
 ## Frames awaited after each move.
 const MOVE_FRAMES := 2
 ## Fight plays before the bot ends its turn.
@@ -69,11 +66,6 @@ func _pick(listing: Dictionary, counters: Dictionary) -> Dictionary:
 			for m in ok:
 				if String(m["id"]) == want:
 					return m
-	if scr == "raid_plan" and int(counters["raid_plan"]) > PLAN_MOVES:
-		counters["raid_plan"] = 0
-		for m in moves:
-			if String(m["id"]) in ["send_it", "continue"]:
-				return m
 	if scr == "map":
 		var sites: Array = ok.filter(func(m: Dictionary) -> bool: return String(m["id"]).begins_with("site:"))
 		if not sites.is_empty():
@@ -126,10 +118,9 @@ func test_a_seeded_bot_plays_a_whole_campaign_through_game_moves() -> void:
 
 
 ## The pilot (model moves, fights passed with dev:win) takes the campaign to a raid briefing; on every step the listing of the screen
-## shown is read and must list a move. Then the listing bot plays the raid (brief, plan, playback, aftermath) back to the map, and the
+## shown is read and must list a move. Then the rules play the raid back to the map (it has no screen, and the listing says so), and the
 ## HQ overlay is opened and closed through its moves.
-func test_the_pilot_route_lists_a_move_on_every_screen_and_the_raid_plays_through_moves() -> void:
-	rng.seed = RAID_BOT_SEED
+func test_the_pilot_route_lists_a_move_on_every_screen_up_to_the_raid() -> void:
 	var listing: Dictionary = _listing()
 	var new_m: Dictionary = GameMoves.find(listing, "new_campaign")
 	assert_eq(String((new_m["run"] as Callable).call({"seed": SEED})), "")
@@ -137,6 +128,7 @@ func test_the_pilot_route_lists_a_move_on_every_screen_and_the_raid_plays_throug
 	var d := BJumpDriver.new()
 	d.gs = game.gs
 	var guard: int = 0
+	var hq_read: bool = false
 	while not d.is_state(BJumpDriver.RAID_INCOMING) and guard < 3000:
 		guard += 1
 		listing = _listing()
@@ -144,44 +136,34 @@ func test_the_pilot_route_lists_a_move_on_every_screen_and_the_raid_plays_throug
 		seen[scr] = int(seen.get(scr, 0)) + 1
 		if not listing.has("waiting"):
 			assert_gt((listing["moves"] as Array).size(), 0, "screen '%s' lists a move" % scr)
+		if scr == "map" and not listing.has("waiting") and not hq_read and game.gs.c.adv.is_empty():
+			hq_read = true
+			_read_hq()
 		var m: String = d.next_move(BJumpDriver.RAID_INCOMING)
 		assert_ne(m, "", "the pilot has a move on %s: %s" % [game.gs.c.screen, d.failure])
 		if m == "":
 			return
 		game.apply_intent(m)
 	assert_true(d.is_state(BJumpDriver.RAID_INCOMING), "reached the raid briefing")
-	var counters: Dictionary = {}
-	var played: int = 0
-	var waits: int = 0
-	while played < 1200 and not game.gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_END]:  # a lost campaign is no way back to the map
-		listing = _listing()
-		var scr2: String = String(listing["screen"])
-		seen[scr2] = int(seen.get(scr2, 0)) + 1
-		if listing.has("waiting"):
-			waits += 1
-			assert_lt(waits, MAX_WAIT, "stuck waiting on '%s'" % scr2)
-			await wait_frames(2)
-			continue
-		waits = 0
-		assert_gt((listing["moves"] as Array).size(), 0, "screen '%s' lists a move" % scr2)
-		var pick: Dictionary = _pick(listing, counters)
-		var args: Dictionary = (GameMoves.fill_args(pick, {}) as Dictionary).get("args", {})
-		(pick["run"] as Callable).call(args)
-		await wait_frames(1)  # a closing dialog or a screen change settles, as the bridge waits for it
-		played += 1
-	for must in ["raid_brief", "raid_plan", "raid_after"]:
-		assert_true(seen.has(must), "met the %s screen: %s" % [must, str(seen)])
-	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP, "the raid ended back on the map")
-	await wait_frames(2)
 	listing = _listing()
-	var hq: Dictionary = GameMoves.find(listing, "open_hq")
+	assert_eq(String(listing["screen"]), "raid", "the listing names the raid")
+	assert_true(listing.has("waiting"), "and says that it is waited for")
+	assert_true(Driver.play_old_raid(game.gs), "the raid played back to the map")
+	game.refresh()
+	assert_true(game.gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_END], "the raid is over")
+	assert_true(hq_read, "the HQ was opened from the map")
+	gut.p("TOOLS1 pilot route screens: %s" % str(seen))
+
+
+## The HQ door on the map: it opens and closes through its moves.
+func _read_hq() -> void:
+	var hq: Dictionary = GameMoves.find(_listing(), "open_hq")
 	assert_false(hq.is_empty(), "the map lists the HQ door")
 	if hq.is_empty():
 		return
 	(hq["run"] as Callable).call({})
-	listing = _listing()
+	var listing: Dictionary = _listing()
 	assert_eq(listing["screen"], "hq")
 	assert_false(GameMoves.find(listing, "back").is_empty(), "the HQ lists BACK")
 	((GameMoves.find(listing, "back"))["run"] as Callable).call({})
 	assert_eq(_listing()["screen"], "map")
-	gut.p("TOOLS1 pilot route screens: %s" % str(seen))

@@ -21785,3 +21785,11 @@ Open questions for the designer:
 - The shop stands in the rooms group's back room. A page of a netrun has the whole picture since the bar went, so `ShopRoom.share` counts in the whole picture.
 - The runner's name stands on their card on every page, the fight's plate included (`FwFightView.show_name`); without a runner it says OPERATIVE.
 - The lock of TAKE and TAKE IT hangs outside the sticker's corner: the word stays whole.
+
+### The port's old raid screens are gone (2026-12-31)
+- Deleted: 31 scripts of `scripts/ui/raid/` (`BRaidView` and what only it used), `raid_noir_stage.tres`, the 17 labs that filmed only them (four more lost their raid part) and the tests of their look. A raid is briefed and fought in the city.
+- Seven scripts there stay, because the map behind NETWORK, the class pick and the HQ use them: `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`.
+- The rules of the old raid stay with their tests: a save is its moves played again. The two campaigns played by mouse let the rules play the raids (`b_flow_driver.gd`, the golden's own moves).
+- Where no city stands (only without a renderer, so in tests) the brief is a stand-in page. The game does not decide a raid by itself there.
+- The two bots that play a campaign through the listed moves let the rules play an old raid; the listing says "the raid waits in the city".
+- The options no longer list the old screens' keys (Z, W A S D, Tab, V in a raid).
