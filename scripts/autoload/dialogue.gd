@@ -405,6 +405,28 @@ func say(speaker: int, text: String, seconds: float = 0.0, corporation_id: Strin
 		_next()
 
 
+## True while a run's end goes on into the city: what was earned with it is said once the city has told its news (`say_awards`), never over the Heat line.
+var awards_wait := false
+var _awards: Array[String] = []
+
+
+## Says what was earned: at once, or later when it came `at_the_end` of a run and `awards_wait`.
+func say_award(text: String, at_the_end: bool) -> void:
+	if awards_wait and at_the_end:
+		_awards.append(text)
+	else:
+		say(RC.Voice.NARRATOR, text)
+
+
+## Nothing waits any more: what was kept back is said.
+func say_awards() -> void:
+	awards_wait = false
+	var kept := _awards
+	_awards = []
+	for text in kept:
+		say(RC.Voice.NARRATOR, text)
+
+
 ## ANIM-R6 B12: a line already on the page itself (an event's story on its paper): kept in
 ## the history and sent to voice-over (`line_spoken`) as `say` does, but never shown in the
 ## bar (it repeated the page word for word).

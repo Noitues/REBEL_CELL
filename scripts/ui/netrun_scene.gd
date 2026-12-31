@@ -173,6 +173,7 @@ func _ready() -> void:
 	_entry_wanted = RunManager.take_street_entry()
 	UiTheme.apply(self)
 	MotionSkip.register(self)  # ANIM-R5: the route move completes with every other motion
+	Dialogue.awards_wait = CityCampaignMap.is_on() and RunManager.has_active_run()
 	# Subtitles sit in the top band, clear of every control (H20); combat docks its own.
 	Dialogue.dock_default()
 	Settings.hints_changed.connect(_relabel_route)

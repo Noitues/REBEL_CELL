@@ -406,7 +406,7 @@ func sync_profile_with_campaign() -> void:
 		new_achievements.append(id)
 		var d := Achievements.definition(id)
 		if has_node("/root/Dialogue"):
-			get_node("/root/Dialogue").say(RC.Voice.NARRATOR, "Achievement: %s. %s" % [d.get("title", id), d.get("text", "")])
+			get_node("/root/Dialogue").say_award("Achievement: %s. %s" % [d.get("title", id), d.get("text", "")], netrun != null and netrun.run.is_over())
 	save_profile()
 
 

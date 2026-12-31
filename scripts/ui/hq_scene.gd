@@ -1109,6 +1109,8 @@ func _set_panel(p: Control, name: String) -> void:
 		if wireframe.city != null:
 			wireframe.city.ring_halos = true
 	_clear_city_map()
+	if name != CITY_PAGE:
+		Dialogue.say_awards()
 	# City map screens: clicks fall through the empty panel area to the map.
 	var on_city := name in ["hq", "raid", "raid_playout", "raid_summary", "raid_tide", "end_lock"] or name.begins_with("city")
 	(_panel_host.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE if on_city else Control.MOUSE_FILTER_STOP
@@ -1934,6 +1936,7 @@ func show_city(by: String = "") -> void:
 	var bridge := RunBridge.under_way()
 	if bridge == null or not bridge.crosses:
 		map.open(facts, urgent)
+		Dialogue.say_awards()
 		if bridge != null:
 			map.wait()
 			bridge.there.connect(map.rise, CONNECT_ONE_SHOT)
@@ -1943,7 +1946,9 @@ func show_city(by: String = "") -> void:
 	if turn == null:
 		turn = CityTurn.of(CityViewModel.NOWHERE, 0, false, facts.model, facts.model)
 	map.open(facts, urgent, turn.before)
-	map.round.free.connect(_open_owed_event, CONNECT_ONE_SHOT)
+	map.round.free.connect(func() -> void:
+		Dialogue.say_awards()
+		_open_owed_event(), CONNECT_ONE_SHOT)
 	bridge.there.connect(func() -> void: map.tell(turn, bridge.brings), CONNECT_ONE_SHOT)
 
 

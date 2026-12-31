@@ -41,6 +41,7 @@ func after_each() -> void:
 	RunManager.reset()
 	RunManager.save_slot = RunManager.DEFAULT_SLOT
 	RunManager.scene_switching_enabled = true
+	Dialogue.say_awards()
 	Fx.hold_saved(false)
 	World.of_session().drop_street()
 
@@ -110,6 +111,23 @@ func test_a_lost_run_goes_up_to_the_city_that_tells_it() -> void:
 	assert_eq(hq.panel_name, hq.CITY_PAGE)
 	assert_null(CityRunMemory.take(hq.city_map.facts, RunManager.corporation), "what the run changed has been told")
 	assert_does_not_have(hq.city_map.facts.people, who, "who is DOWN is not at hand any more")
+
+
+func test_what_the_run_earned_is_said_after_the_news() -> void:
+	RunManager.profile.achievements.clear()
+	var said: Array[String] = []
+	var hear := func(_who: int, text: String) -> void: said.append(text)
+	Dialogue.line_spoken.connect(hear)
+	await _end("completed")
+	Dialogue.say_award("Achievement: earned with it", true)
+	Dialogue.say_award("Achievement: earned on the way", false)
+	assert_does_not_have(said, "Achievement: earned with it", "Heat is about to be told there")
+	assert_has(said, "Achievement: earned on the way")
+	_press()
+	assert_not_null(await _next(RunManager.HQ_SCENE))
+	Dialogue.line_spoken.disconnect(hear)
+	assert_has(said, "Achievement: earned with it")
+	assert_false(Dialogue.awards_wait)
 
 
 func test_an_event_our_hq_owes_comes_after_the_news() -> void:

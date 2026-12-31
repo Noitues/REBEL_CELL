@@ -120,6 +120,7 @@ var _page_for: String = ""
 
 func _ready() -> void:
 	UiTheme.apply(self)
+	Dialogue.say_awards()  # no city comes any more to say them after
 	# Capture variants (ANIM-6): --demo-set / --demo-speed tune a copy of the motion table.
 	MotionDemo.apply_args()
 	Dialogue.dock_default()
