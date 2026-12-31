@@ -1,5 +1,14 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 17:35: BLACKOUT on the map is tested, take `b99ec8f75` for batch 30
+
+- All raid tests: 530, 529 pass, 0 fail, 1 pending (SENTRY golden, not ours). Pre-check: 141 tests, 0 failing. Not run: the full suite.
+- It contains hub `1df95d010`. In that merge `raid_board_endings.gd` had a conflict; both sides are kept.
+- Changed outside my own files: `raid_board_marks.gd`, `raid_board_stage.gd`, `raid_board_props.gd`, `raid_board_part.gd`, `raid_board_figures.gd`, the building and street shaders.
+- Film `films/blackout_map.mp4`, sheet `films/blackout_map_sheet.jpg`.
+
+The critic's answers to the five boards have arrived; BUSY HANDS, BACKFIRE and STAMPEDE are being built to them on clock's `2cfba861e`. Nothing of those is in `b99ec8f75`.
+
 ## 31 Dec, 16:30: boards for the critics, before anything is built
 
 Nothing below is built. While they are judged I do what needs no board: the pairs for BLACKOUT, JAM, KILL SWITCH, and the torch of BLACKOUT.
