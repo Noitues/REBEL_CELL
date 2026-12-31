@@ -21693,7 +21693,6 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 
 Open questions for the designer:
 - The first run of a campaign opens with the same guided fight. Whoever has practised plays it twice. Default: it stays; it has SKIP GUIDE.
-- That guided fight stands before the run's first room, so it is on a black ground, with a cut from the street. Practice shows how it could look in a room. Default: nothing changed here, it belongs to the fight in the street.
 - The words US, THEIRS, START HERE, END THERE and PRACTICE are proposals.
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
@@ -21714,3 +21713,12 @@ Open questions for the designer:
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+
+## The guided first fight has a house in the street (slice 5, 2026-12-31)
+
+- It stood on a black ground with a cut, because the rules know no room for it. Now the picture of its street (`RunOnStreet`) has one more house before the run's first rooms, id `door`: in by the window, the ring on
+  the door, out into the same street, and the pencil's ways to the first rooms begin there. The rules, the seeds and the saves are as they were; nothing of the house is saved.
+- Our own room before one leaves was the other choice. The street costs less (every flight was there already), and the fight comes after JACK IN.
+- Won, its ring breaks like any other and the store behind it stands open. Nothing is given: the guided fight pays nothing. Left by SKIP GUIDE or lost, the page goes off the ring and the door stays shut (`LockStays`).
+- The house counts as walked afterwards, also when the guide was skipped: it is where the run comes from.
+- Every won or lost fight in the street: the ring that breaks or drains is the one after the last turn (`BStage._ring_now`). It was the one before it, and it took the page's own ring away while that faded.
