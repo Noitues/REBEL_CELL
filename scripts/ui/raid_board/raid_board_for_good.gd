@@ -5,7 +5,7 @@ extends RaidBoardPart
 ## And CRUSH: one lies half under the container with his chest and his sign out, of another the legs, and the big one with it is under it too; they go to digits after the name. View only.
 
 ## Whoever comes behind it stops so far behind its middle (own heights).
-const FOLLOWS := 1.7
+const FOLLOWS := 2.0
 ## So far (own heights) further in than it stood are the feet of the one whose chest is out, and so high it lies.
 const FEET_IN := 0.42
 const LIES_HIGH := 0.16
@@ -26,7 +26,7 @@ const CHEST_AT := Vector2(0.3, 0.3)
 const FAR_AT := Vector2(0.08, -0.4)
 const LOOP_PAST := 0.45
 ## Sparks fly from the truck at these seconds after the blow.
-const SPARKS: Array[float] = [0.0, 0.3, 0.62, 1.0, 1.5]
+const SPARKS: Array[float] = [1.1, 1.5]
 
 var _box := -1  # the street a container is coming down on or has just come down on
 var _t := 0.0  # seconds since it is down, less than 0 before
