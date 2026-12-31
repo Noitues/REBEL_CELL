@@ -106,8 +106,10 @@ func _choices() -> void:
 	await hand.go(view.marks.get_global_transform() * view.marks.px(CityViewModel.HOME))
 	hand.press("our HQ")
 	await hand.wait(LOOK)
-	var hq := game.overlay as BHqScreen
-	await hand.go((hq.buttons["doc:pick:1"] as Control).get_global_rect().get_center())
+	var hq := game.overlay as HqTable
+	await _until(func() -> bool: return hq.picked_place == HqTable.ROOT and not hq.moving())
+	await hand.wait(LOOK)
+	await hand.go(((hq.page as HqRootPage).pieces[1] as Control).get_global_rect().get_center())
 	hand.press("a doctrine")
 	await hand.wait(LOOK * 0.5)
 	await hand.go(hq.wedge_middle(4))

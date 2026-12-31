@@ -21260,9 +21260,9 @@ Ruled by the orchestrator, 2026-12-31:
 
 ## 2026-12-31 - The way to /root and back in the port's pages (storyboard G2, group "answer")
 
-- `RootWay` lies over `BHqScreen`: the house's coin grows into the wheel, the doctrine slams onto its wedge, the wheel goes home into the house. Look: `content/config/root_way_look.tres` (`RootWayLookData`, rule 8, smoke check `_root_way_look`).
+- `RootWay` lies over HQ's table of notebooks (`HqTable`): the house's coin grows into the wheel on the cover of `/root`, the book opens by itself when a doctrine waits, the torn piece slams onto its wedge, the wheel goes home into the house. Look: `content/config/root_way_look.tres` (`RootWayLookData`, rule 8, smoke check `_root_way_look`).
 - The torn edge of the first build is left out: in the port a doctrine sticker is the whole wedge, so what lands is already the new wedge.
-- **Open for the designer:** opened while a doctrine waits, the HQ closes by itself once none waits any more (board G2, shots 9 and 10). Opened for anything else it stays. Is that right for a page where one can also buy and repair?
+- **Open for the designer:** opened while a doctrine waits, the table closes by itself once none waits any more (board G2, shots 9 and 10). Opened for anything else it stays. Is that right for a page where one can also buy and repair?
 
 ## 2026-12-31 - A level is given on CREW's page, reached from the photo (storyboard G1, group "answer")
 

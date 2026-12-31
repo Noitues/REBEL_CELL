@@ -5,7 +5,7 @@ const FREE := 4
 
 var gs: BCampaignSession
 var view: AnswerView
-var hq: BHqScreen
+var hq: HqTable
 var way: RootWay
 var closes := 0
 
@@ -40,9 +40,9 @@ func _open(waits: bool) -> void:
 	view.end_news()
 	var holder: Control = add_child_autofree(Control.new())
 	holder.size = Vector2(1280, 720)
-	hq = (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	holder.add_child(hq)
+	hq = HqTable.new()
 	hq.setup(gs)
+	holder.add_child(hq)
 	way = RootWay.over(hq, view)
 	hq.intent.connect(func(m: String) -> void: hq.show_result(m, gs.move(m)))
 	closes = 0
@@ -63,25 +63,40 @@ func _lay_out() -> void:
 		await get_tree().process_frame
 
 
+## The open /root.
+func _root() -> HqRootPage:
+	if hq.picked_place < 0:
+		hq.pick(HqTable.ROOT)
+	Motion.force_live = false  # the opening book takes a picture of its page: there is none without a screen
+	hq.finish()
+	await _lay_out()
+	hq.finish()
+	Motion.force_live = true
+	assert_false(hq.moving())
+	return hq.page as HqRootPage
+
+
 func test_the_house_is_the_wheel_and_goes_home_when_nothing_waits() -> void:
 	await _open(true)
 	assert_true(view.marks.hq_away, "the map does not show it twice")
-	assert_false(hq.platter_slot.visible)
+	assert_false(hq.wheel().visible)
 	assert_gt(hq.z_index, view.signs.z_index, "nothing of the city lies over the page")
 	await _lay_out()
 	assert_eq(way.phase, &"grow")
 	_press()
 	assert_eq(way.phase, &"")
-	assert_true(hq.platter_slot.visible, "the page's own wheel")
+	assert_true((hq.books[HqTable.ROOT] as HqRootBook).wheel.visible, "the cover's own wheel")
+	assert_eq(hq.picked_place, HqTable.ROOT, "/root opens: something waits there")
+	var root: HqRootPage = await _root()
 	assert_eq(hq.modulate.a, 1.0)
 	var id := gs.c.doc_offer[1]
-	hq.doc_sel = 1
-	hq._on_wedge(FREE)
+	root._take(1)
+	root._on_wedge(FREE)
 	assert_eq(way.phase, &"slam")
 	assert_eq(gs.c.doc.get(FREE), id, "the rules have it at once")
-	assert_false(hq.platter_slot.visible, "also after the page's redraw")
-	assert_false((way._disc.get_node("DoctrineLayer") as RootDoctrineLayer).doc.has(FREE), "before the blow")
-	assert_eq((way._next.get_node("DoctrineLayer") as RootDoctrineLayer).doc[FREE], id, "after it")
+	assert_false(root.wheel.visible, "also after the page's redraw")
+	assert_false((way._disc as HqWheel).doc.has(FREE), "before the blow")
+	assert_eq((way._next as HqWheel).doc[FREE], id, "after it")
 	way._t = way.look.slam * 0.5
 	way._show()
 	assert_true(way._sticker.visible and not way._next.visible)
@@ -114,12 +129,14 @@ func test_the_page_stays_when_it_was_not_opened_to_choose() -> void:
 	gs.c.doc_runs = 5
 	gs.cell_step()
 	hq.refresh()
-	hq.doc_sel = 0
-	hq._on_wedge(FREE)
+	assert_eq(hq.picked_place, -1, "the books lie closed")
+	var root: HqRootPage = await _root()
+	root._take(0)
+	root._on_wedge(FREE)
 	_press()
 	assert_eq(closes, 0)
 	assert_eq(way.phase, &"")
-	assert_true(hq.platter_slot.visible)
+	assert_true(root.wheel.visible)
 
 
 func test_another_page_in_its_place_leaves_nothing_over() -> void:

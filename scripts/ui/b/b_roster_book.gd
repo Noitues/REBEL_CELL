@@ -9,6 +9,8 @@ extends Control
 ## and word is the session's / the content's; it changes no state. Signals go up: `closed` (ESC, BACK on the crew page),
 ## `deck_requested(op_id)`, `picked(op_id)` (a runner opened, the map's own selection follows).
 
+## Its pages were laid anew: other people, or one person's.
+signal laid
 signal closed
 signal deck_requested(op_id: int)
 signal picked(op_id: int)
@@ -179,6 +181,7 @@ func _rebuild() -> void:
 		op_id = -1
 		_crew_pages()
 	_place()
+	laid.emit()
 
 
 # ------------------------------------------------------------------ the crew page

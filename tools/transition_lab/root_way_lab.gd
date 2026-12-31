@@ -1,5 +1,5 @@
 extends Control
-## Lab: a doctrine that waits at our HQ (G2) in the port's own pages: the city, `BHqScreen` over it, `RootWay` between them, played by a scripted hand.
+## Lab: a doctrine that waits at our HQ (G2) in the port's own pages: the city, HQ's table over it, `RootWay` between them, played by a scripted hand.
 ##   bash tools/cloud/render.sh <out.avi> 24 res://tools/transition_lab/root_way_lab.tscn [-- --later]
 ## `--later`: closed without choosing.
 
@@ -8,7 +8,7 @@ const REST := 0.6
 
 var view := AnswerView.new()
 var gs := BCampaignSession.new_campaign(2)
-var hq: BHqScreen = null
+var hq: HqTable = null
 var hand: LabHand
 
 
@@ -34,11 +34,13 @@ func _ready() -> void:
 	await hand.wait(REST)
 	await hand.go(view.marks.px(CityViewModel.HOME))
 	hand.press("press on HQ")
-	await hand.wait(1.2)
+	while hq.moving() or hq.picked_place < 0:
+		await get_tree().process_frame
+	await hand.wait(REST)
 	if "--later" in OS.get_cmdline_user_args():
 		hq.closed.emit()
 	else:
-		await hand.go((hq.buttons["doc:pick:1"] as Control).get_global_rect().get_center())
+		await hand.go(((hq.page as HqRootPage).pieces[1] as Control).get_global_rect().get_center())
 		hand.press("the doctrine")
 		await hand.wait(REST)
 		await hand.go(hq.wedge_middle(WEDGE))
@@ -50,13 +52,10 @@ func _ready() -> void:
 
 ## As `BGame.open_hq` does it.
 func _open() -> void:
-	hq = (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
+	hq = HqTable.new()
+	hq.setup(gs)
 	add_child(hq)
 	move_child(hq, hand.get_index())
-	hq.scale = Vector2.ONE * 0.93
-	hq.position = Vector2(0, 50)
-	hq.size = Vector2(size.x / 0.93, size.y)
-	hq.setup(gs)
 	RootWay.over(hq, view)
 	hq.intent.connect(func(m: String) -> void:
 		hq.show_result(m, gs.move(m))

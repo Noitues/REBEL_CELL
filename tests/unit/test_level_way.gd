@@ -120,11 +120,15 @@ func test_a_doctrine_is_put_on_root_and_the_city_is_back() -> void:
 	_game.refresh()
 	Motion.force_live = true
 	_view().waiting_pressed.emit(CityViewModel.HOME)
-	var hq := _game.overlay as BHqScreen
+	var hq := _game.overlay as HqTable
 	assert_not_null(hq)
-	await _until(func() -> bool: return hq.platter_slot.visible)
-	hq.doc_sel = 0
-	hq._on_wedge(FREE)
+	await _until(func() -> bool: return hq.picked_place == HqTable.ROOT)
+	Motion.force_live = false  # the opening book takes a picture of its page: there is none without a screen
+	hq.finish()
+	await _until(func() -> bool: return not hq.moving())
+	Motion.force_live = true
+	(hq.page as HqRootPage)._take(0)
+	(hq.page as HqRootPage)._on_wedge(FREE)
 	assert_true(_game.gs.c.doc.has(FREE))
 	await _until(func() -> bool: return _game.overlay == null)
 	assert_eq(_view().model.choices, 0)

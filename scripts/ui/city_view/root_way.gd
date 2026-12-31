@@ -1,8 +1,8 @@
 class_name RootWay
 extends Control
-## The way between our HQ on the city map and the HQ screen (G2): the house's coin grows into the wheel /root where it stands on the page, a doctrine
-## that is put on it is slapped down, and when the page closes the wheel shrinks back into the house. The page is `BHqScreen`; this lies over it and
-## only moves pictures. It reads and writes no game state. It frees itself.
+## The way between our HQ on the city map and the table of notebooks (G2): the house's coin grows into the wheel on the cover of /root, the book opens
+## when a doctrine waits, the one that is put on the wheel is slapped down, and when HQ closes the wheel shrinks back into the house. The table is
+## `HqTable`; this lies over it and only moves pictures. It reads and writes no game state. It frees itself.
 
 ## &"grow" there, &"" the player's time, &"slam", &"home".
 var phase: StringName = &"grow"
@@ -11,7 +11,7 @@ var look := RootWayLookData.shipped()
 ## Over all that the city view raises among its own (a photo in the hand, the sign of what waits).
 const OVER_CITY := 3
 
-var _hq: BHqScreen
+var _hq: HqTable
 var _view: CityView
 ## Opened because a doctrine waits: when none does any more it goes home by itself.
 var _to_choose := false
@@ -22,7 +22,9 @@ var _disc: Control = null
 ## The wheel as it will be, from the blow on.
 var _next: Control = null
 var _coin := Control.new()
-var _sticker := Control.new()
+var _sticker: HqPiece = null
+## How far the wedge is turned from upright.
+var _turn := 0.0
 var _flash := Control.new()
 var _wedge := PackedVector2Array()
 var _mid := Vector2.ZERO
@@ -31,8 +33,8 @@ var _small := 1.0
 var _hq_at := Vector2.ZERO
 
 
-## Lays the way over `hq`, which was just opened (set up, in the tree) from the city `view`. Call it before anybody else listens to `hq.closed`.
-static func over(hq: BHqScreen, view: CityView) -> RootWay:
+## Lays the way over the table `hq`, which was just opened (set up, in the tree) from the city `view`. Call it before anybody else listens to `hq.closed`.
+static func over(hq: HqTable, view: CityView) -> RootWay:
 	var way := RootWay.new()
 	way._hq = hq
 	way._view = view
@@ -49,7 +51,7 @@ static func over(hq: BHqScreen, view: CityView) -> RootWay:
 func _init() -> void:
 	name = "RootWay"
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for c: Control in [_coin, _sticker, _flash] as Array[Control]:
+	for c: Control in [_coin, _flash] as Array[Control]:
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 		c.hide()
 		add_child(c)
@@ -163,16 +165,10 @@ func _fly(u: float) -> void:
 
 ## The house over the wheel: all of it on the map, its hub on the page.
 func _place(mid: Vector2, u: float) -> void:
-	var r := lerpf(_view.look.coin_home, _at.size.x * 0.5, u) * lerpf(1.0, _hub(), smoothstep(0.0, look.house.x, u))
+	var r := lerpf(_view.look.coin_home, _at.size.x * 0.5, u) * lerpf(1.0, HqTable.LOOK.hub, smoothstep(0.0, look.house.x, u))
 	_coin.position = mid
 	_coin.scale = Vector2.ONE * r / _view.look.coin_home
 	_coin.modulate.a = 1.0 - smoothstep(look.house.x, look.house.y, u)
-
-
-## The bare middle of the wheel, as a share of it.
-func _hub() -> float:
-	var disc := _disc.get_child(0) as HqPlatter if _disc != null else null
-	return disc.look.r_in if disc != null and disc.look != null else 1.0
 
 
 ## The house as it stands on the map.
@@ -197,6 +193,8 @@ func _landed() -> void:
 	_coin.hide()
 	_drop(_disc)
 	_disc = null
+	if _to_choose:
+		_hq.pick(HqTable.ROOT)
 
 
 # --- The slap -------------------------------------------------------------------------------------
@@ -209,28 +207,18 @@ func _picked(n: int, wedge: int, from: Vector2, radius: float) -> void:
 	_next = _picture(c.doc.merged({wedge: id}))
 	_next.hide()
 	_wedge = _hq.wedge_outline(wedge)
-	_mid = _hq.wedge_middle(wedge)
 	_from = from
-	var box := Rect2(_mid, Vector2.ZERO)
-	for p in _wedge:
-		box = box.expand(p)
-	_small = radius * 2.0 / maxf(box.size.x, box.size.y)
-	_drop(_sticker)
-	_sticker = Control.new()
-	_sticker.mouse_filter = MOUSE_FILTER_IGNORE
-	_sticker.draw.connect(_draw_sticker.bind(id, wedge, c.root_dmg.has(wedge)))
+	# the piece as it is painted on the wheel (HqWheel): its paper's middle is so far out, so large, turned with its place
+	var wheel := _next as HqWheel
+	var k := wheel.radius() * _at.size.x / wheel.size.x / HqTable.LOOK.wedge_radius
+	_turn = wheel.turn_of(wheel.wedge_of.find(wedge))
+	_mid = _at.get_center() + (HqPiece.PAPER.get_center() - HqTable.LOOK.wedge_middle).rotated(_turn) * k
+	_sticker = HqPiece.new(id, HqPiece.PAPER.size * k, false)
+	_small = radius * 2.0 / minf(_sticker.size.x, _sticker.size.y)
 	add_child(_sticker)
 	_hq_at = _hq.position
 	_hq.root_visible(false)
 	_begin(&"slam")
-
-
-## The doctrine as it will lie on the wheel, its middle at (0, 0).
-func _draw_sticker(id: String, wedge: int, cracked: bool) -> void:
-	var disc := _next.get_child(0) as HqPlatter
-	var r := _at.size.x * 0.5
-	HqStickerKit.doctrine_wedge(_sticker, _at.get_center() - _mid, disc.look.r_in * r, disc.look.r_out * r, disc.wedge_deg(wedge), 360.0 / disc.wedge_count(), id,
-			RootDoctrineLayer.tag_color(BCellDoctrine.doc_of(id).tags[0]), cracked)
 
 
 func _slap() -> void:
@@ -238,7 +226,8 @@ func _slap() -> void:
 	var after := _t - look.slam - look.stop
 	var hit := down >= 1.0
 	_sticker.visible = not hit
-	_sticker.position = _from.lerp(_mid, down * down)
+	_sticker.position = _from.lerp(_mid, down * down) - _sticker.size * 0.5
+	_sticker.rotation = lerp_angle(0.0, _turn, down)
 	_sticker.scale = Vector2.ONE * lerpf(_small, 1.0, down) * lerpf(look.lift, 1.0, down * down)
 	_disc.visible = not hit
 	_next.visible = hit
@@ -259,9 +248,10 @@ func _stuck() -> void:
 	_hq.position = _hq_at
 	_hq.root_visible(true)
 	_flash.hide()
-	_sticker.hide()
+	_drop(_sticker)
 	_drop(_disc)
 	_drop(_next)
+	_sticker = null
 	_disc = null
 	_next = null
 	if _to_choose and _hq.gs.c.doc_offer.is_empty():
