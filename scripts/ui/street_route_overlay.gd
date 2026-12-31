@@ -58,6 +58,8 @@ var lit_all := false
 var dots := false
 ## How far the whole run is in the picture (0 to 1): then the signs are larger.
 var spread := 0.0
+## The rooms on offer have their words right of their windows: the arrow leaves them their place.
+var words_right := true
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -887,7 +889,7 @@ func _lay_arrow(tid: String, kk: float) -> void:
 func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	var rooms: Array[Rect2] = []
 	for id: String in state["options"]:
-		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k()))
+		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k() if words_right else 0.0))
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
 	var boards: Array[Rect2] = []
 	if covers.is_valid():

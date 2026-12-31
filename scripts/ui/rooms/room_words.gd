@@ -91,6 +91,7 @@ func _process(_delta: float) -> void:
 		if s.visible:
 			seen.append(id)
 	var fits := _choose_sides(seen, k)
+	_overlay.words_right = seen.any(func(id: String) -> bool: return _sides[id] > 0.0)
 	for id in seen:
 		var s: VinylSticker = _words[id]
 		s.place_center((_clear(_box(id, float(_sides[id]), k)).get_center() / k).round())

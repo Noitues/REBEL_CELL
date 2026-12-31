@@ -102,8 +102,8 @@ static func _of(id: int) -> PanelPlace:
 static func _changed() -> void:
 	_nodes = _nodes.filter(is_instance_id_valid)
 	var now := place()
-	if is_instance_valid(_layer):
-		_layer.place_is(now)
+	if now != null or is_instance_valid(_layer):
+		layer().place_is(now)  # also the one that is made for it
 	if now != null:
 		_seat(now)
 

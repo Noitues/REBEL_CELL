@@ -92,8 +92,7 @@ func _init(ground: CityViewGround = null) -> void:
 
 
 func _ready() -> void:
-	var gs := WorldPanels.session()  # a new campaign: the city comes up behind the page that asks for the first operative
-	WorldPanels.here(self, &"first" if gs != null and gs.c.screen == BCampaignState.SCREEN_OPS else &"city")
+	WorldPanels.here(self, &"city")
 
 
 ## Opens on the city in JSON file `city` with `p_model`. `map`, `from`, `to`: see CityViewGround.open.
