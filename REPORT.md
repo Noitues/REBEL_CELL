@@ -1,5 +1,53 @@
 # Report: city (newest first)
 
+## 31 Dec, 05:30: slice 3 joined with slice 1, their HQ, the level rule, the critics' four points
+
+**Finished: `bb7cd13f7`** on `claude/helper-city`: fight's 6cd214a44 and answer's bd7335123 are merged in. Fight's newer d0dab7c60 (hub batches 19, 20) is not in yet: it is my next step.
+
+**Films (12 pictures a second)**
+- `films/city_round_joined.mp4`, 32 s: city, street, one room with its fight, reward, city. On slice 1's street; the purple street is gone.
+- `films/city_to_their_hq.mp4`, 22 s: storyboard H1 in the game, three powers out, then the first room.
+- `films/city_run_lost.mp4`, 15 s: somebody does not come back, credits are counted down.
+
+**Is it a round without a cut? Not wholly.** City to street to room: none. Two places are left, both at the end of a run:
+1. The reward page after a won site has its own background: a hard cut there.
+2. The way home then starts inside the closed room and goes through its wall for some frames. Runend's last picture belongs exactly there; I leave both to them.
+
+Only the first room is played, its fight won by the test key; the rest of the street is cleared at once.
+
+**The critics**
+1. Until the first run has started: PUT SOMEONE ON A PLACE in marker beside the photo, which lifts. Tabs are larger, credits always stand beside them.
+2. Words, below.
+3. New film, above.
+4. The way up takes 1.7 s instead of 2.2 s; when the city is the player's again, every open place flares once. MOVE IN / BACK TO HQ are there as soon as the camera stands. Part of the waiting they saw was my film script. After a raid the flare comes too, but I have not seen it on film.
+
+**Words: one per act**
+
+| Act | Found | My pick |
+|---|---|---|
+| start a netrun | JACK IN (city, port's map); "SEND" as my own tab | JACK IN. The tab is CREW now |
+| end a turn in the fight | SEND IT | SEND IT, for nothing else |
+| move to a site | MOVE IN (city); GO, "move up to", "Move X up" (`b_map_view.gd` 790 to 858) | MOVE IN; the port's map should say it too |
+| stay where one was | BACK TO x (city); STAY, "hold x" (port's map) | BACK TO x |
+| the run itself | netrun (most pages); "run" (bar) | NETRUN |
+| start or go on with the game | "BREACH on the title picks it up" (`exit_dialogs.gd` 49, 50; `b_title_view.gd`) | doors' START / CONTINUE; BREACH goes |
+| an enemy's wheel | BREACHER, BREACH (standing) (`b_wheel_breach.tres`, generated) | leave it: then breach means only this |
+
+Changed by me: SEND to CREW. The others lie in files of others; say who does it.
+
+**Their HQ:** up the Core, our struck lengths and their burning ones, the gate, then its first rooms in the street at the Core.
+
+**Questions**
+1. **The climb does not fit the port's rules as it stands.** The port's run there is an ordinary street: 10 steps, up to 3 rooms side by side, 24 to 28 rooms (4 seeds). H1b and rooms' `HelixRouteData` have two strands. Which gives way? My proposal: a third window per floor, since the rules are the port's. Until you say so it stays in the street.
+2. Who won a site, and who fell at their HQ, is not shown on the way there: it needs end's crew book (slice 5). Fine as it is until then?
+
+**Batch 15's rule** (an owed event waits): the port has events only in rooms, none at our HQ. Nothing to guard.
+
+**Tests.** `c9aa3f640` against 6cd214a44, 169 scripts: one failure, `test_import_b` (answer's two level numbers written into a generated file). Fixed, passes now. One of three processes was killed for want of memory; all its scripts then passed alone. `bb7cd13f7` against that: 149 tests, 0 failing. The quick precommit check against c9aa3f640: parse, smoke, content and tests all green. Full suite not run; taking up a saved run is not tested.
+`test_sc4a_dev_strip` takes about 500 s instead of the 20 s in the manifest, on fight's 6cd214a44 as well: not from here, but it makes every wider run slow.
+
+**Files of others touched:** `b_game.gd`, `b_stage.gd` (`leave(keep)`), `run_bridge.gd` (`takes`), `run_on_street.gd` (comment), `hq_approach.gd` (`go_in(to)`), `answer_view.gd` (credits), `b_cell_config.tres`.
+
 ## 31 Dec, 03:35: slice 3, first part. `claude/helper-city` at fdc3f054e
 
 The city is the map of the joined game. The branch is a real merge of fight's c9ce90689 with ours; it does not contain slice 1 or the hub's batches 13 and later.
