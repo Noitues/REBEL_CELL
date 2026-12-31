@@ -282,7 +282,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	_hang(way["streets"])
 	_t = 0.0
 	_find_stuck(now)
-	_loop = PackedVector2Array([_stall, _spot()]) if _stuck >= 0 else looks("victim", now)
+	_loop = PackedVector2Array([_stall.lerp(_spot(), _n(&"LOOP_SHORT")), _spot()]) if _stuck >= 0 else looks("victim", now)
 	var at_once := jump or before.is_empty() or Settings.reduce_motion or not view.at_event()
 	_starts = view.stage.props.jam.contact() + _n(&"LIGHTS_AFTER") if _kind == "JAM" else _n(&"LIGHTS_AFTER")
 	var most := 1.0
@@ -457,16 +457,21 @@ func _follow(at_once: bool) -> void:
 		_piles.append(n)
 
 
-## No car of the jam stands in the stall, or where its stands will.
+## No car of the jam stands in the stall, or where its stands will, or drives through them to its place.
 func _clear_round_stall() -> void:
 	for q: Dictionary in view.stage.props.jam.piles.values():
 		var mm := (q["node"] as MultiMeshInstance3D).multimesh
 		for i in mm.instance_count:
-			var at := mm.get_instance_transform(i).origin / view.look.metre
-			if Vector2(at.x, at.z).distance_to(_stall) < _n(&"STALL_ROOM") or _bazaar != null and Vector2(at.x, at.z).distance_to(view.marks.spots()[_stuck]) < _n(&"BAZAAR_ROOM"):
+			var at: Vector2 = q["spots"][i][0]
+			var from := at - (q["spots"][i][1] as Vector2) * _n(&"CAR_COMES") if _bazaar != null else at
+			if _far_from(_stall, from, at) < _n(&"STALL_ROOM") or _bazaar != null and _far_from(view.marks.spots()[_stuck], from, at) < _n(&"BAZAAR_ROOM"):
 				var was := mm.get_instance_custom_data(i)
 				was.a = 1.0
 				mm.set_instance_custom_data(i, was)
+
+
+static func _far_from(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
 
 
 ## A step later: the star stands as long as one of them is held.

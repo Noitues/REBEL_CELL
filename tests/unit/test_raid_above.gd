@@ -298,6 +298,15 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 				assert_lt(market._bazaar.opens(market._bazaar.sides.size() - 1), market._bazaar.snaps())
 				for side in market._bazaar.sides:
 					least = minf(least, (market._spot() + side * view.look.number(&"BAZAAR_ROUND")).distance_to(market._stall))
+				if market._bazaar != null and market._t < 0.2:
+					for q: Dictionary in view.stage.props.jam.piles.values():
+						var mm := (q["node"] as MultiMeshInstance3D).multimesh
+						for i in mm.instance_count:
+							if mm.get_instance_custom_data(i).a < 0.5:
+								var place: Vector2 = q["spots"][i][0]
+								for back: float in [0.0, 20.0, 40.0, 60.0, 80.0]:
+									if (place - (q["spots"][i][1] as Vector2) * back).distance_to(market._stall) < view.look.number(&"STALL_ROOM"):
+										fail_test("a car drives through the stall")
 				if market._t < market._slams and view.at_event() and view.stage.figures._states.has(market._stuck):
 					assert_eq(float(view.stage.figures._states[market._stuck]["hit"]), 0.0, "nothing strikes it before the market does")
 				if how == "press" and market._t > market._starts:

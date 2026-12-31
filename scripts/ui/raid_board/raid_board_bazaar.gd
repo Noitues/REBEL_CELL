@@ -28,6 +28,8 @@ const BELTS: Array[float] = [0.56, 0.82]
 ## The bulb and its wire, in metres: how thick, and how far the bulb hangs under it.
 const WIRE := 0.42
 const HUNG := 1.1
+## All its lamps are out when so much of its end is over (share); then it folds away.
+const LAMPS_OUT := 0.6
 
 var look: RaidBoardLookData
 ## Which way each stand is from the machine (city, 1 long), in the order they open.
@@ -97,14 +99,17 @@ func snaps() -> float:
 	return opens(maxi(0, sides.size() - 1)) + _n(&"STAND_TAKES") + _n(&"SNAP_AFTER")
 
 
-## As it is `t` seconds after the strings set off, `gone` (0 to 1) of its lights out again.
+## As it is `t` seconds after the strings set off, `gone` (0 to 1) of it over again: first all lamps go out, one by one, then what is dark folds away.
 func play(t: float, gone: float) -> void:
 	visible = t > 0.0 and gone < 1.0
 	if not visible:
 		return
+	var dark := gone / LAMPS_OUT
+	var folds := clampf((gone - LAMPS_OUT) / (1.0 - LAMPS_OUT), 0.0, 1.0)
 	for i in _stands.size():
 		var out := 0.7 * (1.0 - float(i + 1) / _stands.size())  # the last that came goes first
-		var open := sprung((t - opens(i)) / _n(&"STAND_TAKES")) * (1.0 - smoothstep(out, out + 0.3, gone))
+		(_stands[i]["mat"] as ShaderMaterial).set_shader_parameter(&"dark", 1.0 if dark > out + 0.15 else 0.0)
+		var open := sprung((t - opens(i)) / _n(&"STAND_TAKES")) * (1.0 - smoothstep(out, out + 0.3, folds))
 		var node: Node3D = _stands[i]["node"]
 		node.visible = open > 0.01
 		node.scale = Vector3(0.35 + 0.65 * open, maxf(0.01, open), 0.35 + 0.65 * open) * _n(&"BAZAAR_HIGH") * look.metre
@@ -112,14 +117,14 @@ func play(t: float, gone: float) -> void:
 			var came := clampf((t - opens(i) + _n(&"CART_ROLLS")) / _n(&"CART_ROLLS"), 0.0, 1.0)
 			var at := _from.lerp(_stands[i]["at"], 1.0 - pow(1.0 - came, 2.0))
 			node.position = _up(at, RaidBoardFigures.ROAD)
-			node.visible = came > 0.05 and gone < out + 0.3
-			node.scale = Vector3.ONE * _n(&"BAZAAR_HIGH") * look.metre * smoothstep(0.0, 0.3, came) * (1.0 - smoothstep(out, out + 0.3, gone)) + Vector3.ONE * 0.001
+			node.visible = came > 0.05 and folds < out + 0.3
+			node.scale = Vector3.ONE * _n(&"BAZAAR_HIGH") * look.metre * smoothstep(0.0, 0.3, came) * (1.0 - smoothstep(out, out + 0.3, folds)) + Vector3.ONE * 0.001
 		(_stands[i]["cloth"] as Node3D).rotation.x = lerpf(HANGS, 0.0, open)
 		(_stands[i]["mat"] as ShaderMaterial).set_shader_parameter(&"flash", 1.0 if t > opens(i) and t - opens(i) < look.hit_hold else 0.0)
 	for i in _crates.size():
 		var falls := clampf((t - opens(i + 1)) / _n(&"CRATES_FALL"), 0.0, 1.0)
 		var node: Node3D = _crates[i]["node"]
-		node.visible = falls > 0.0 and gone < 0.5
+		node.visible = falls > 0.0 and folds < 0.5
 		node.position = _up(_crates[i]["at"], RaidBoardFigures.ROAD + _n(&"CRATES_FROM") * (1.0 - falls * falls))
 	var n := 0
 	for q in _strings:
@@ -130,7 +135,7 @@ func play(t: float, gone: float) -> void:
 		for k in ON_STRING + 1:
 			var s := float(k) / ON_STRING * ran
 			points.append(a.lerp(b, s) - Vector3.UP * a.distance_to(b) * float(q["sag"]) * 4.0 * s * (1.0 - s))
-		n = _lay(points, n, ran > 0.0, 1.0 - gone * 1.4 + 0.4 * float(q["late"]) * (1.0 - gone))
+		n = _lay(points, n, ran > 0.0, 1.01 - dark * 1.3 + 0.3 * float(q["late"]), folds < 0.4)
 	var tight := sprung((t - snaps() + _n(&"SNAP_TAKES")) / _n(&"SNAP_TAKES"))
 	for k in BELTS.size():
 		var wide := lerpf(_n(&"BAZAAR_ROUND") * 0.9, _high * _n(&"BELT_WIDE"), tight)
@@ -138,7 +143,7 @@ func play(t: float, gone: float) -> void:
 		for j in ON_BELT + 1:
 			var way := Vector2.RIGHT.rotated(TAU * j / ON_BELT)
 			points.append(_up(_spot + way * wide, lerpf(_n(&"BAZAAR_HIGH"), _high * BELTS[k] + way.x * 1.5 * (1.0 if k == 0 else -1.0), tight)))
-		n = _lay(points, n, tight > 0.0, 1.0 - gone * 1.4)
+		n = _lay(points, n, tight > 0.0, 1.01 - dark, folds < 0.4)
 
 
 ## The machine is at city point `at` now: the belts are round it.
@@ -146,16 +151,16 @@ func follows(at: Vector2) -> void:
 	_spot = at
 
 
-## Bulbs and wire along `points`, from number `n` on; `lit`: so much of the string still burns, from its beginning. The number after the last.
-func _lay(points: PackedVector3Array, n: int, there: bool, lit: float) -> int:
+## Bulbs and wire along `points`, from number `n` on; `lit`: so much of the string still burns, from its beginning; `hangs`: the wire is still there. The number after the last.
+func _lay(points: PackedVector3Array, n: int, there: bool, lit: float, hangs: bool) -> int:
 	for k in points.size() - 1:
 		var a := points[k]
 		var b := points[k + 1]
-		if there and a.distance_squared_to(b) > 0.000001 and float(k) / points.size() < lit:
+		if there and hangs and a.distance_squared_to(b) > 0.000001:
 			var along := (b - a).normalized()
 			var side := along.cross(Vector3.UP).normalized() if absf(along.y) < 0.99 else Vector3.RIGHT
 			_wires.set_instance_transform(n, Transform3D(Basis(side * WIRE * look.metre, side.cross(along) * WIRE * look.metre, b - a), (a + b) * 0.5))
-			_bulbs.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), b - Vector3.UP * HUNG * look.metre))
+			_bulbs.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), b - Vector3.UP * HUNG * look.metre) if float(k) / points.size() < lit else _nowhere())
 		else:
 			_wires.set_instance_transform(n, _nowhere())
 			_bulbs.set_instance_transform(n, _nowhere())
