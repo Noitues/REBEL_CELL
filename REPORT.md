@@ -1,5 +1,20 @@
 # Report: city (newest first)
 
+# PAIRS FOR POINTS 1, 2 AND 3 (speckle, our colours, lost land): 37a85623f
+
+The `_after.jpg` in `films/pairs/` are new. Still old in them: the tower, HQ hurt, the black badge.
+
+- **Our colours:** amber, hot pink, gold, nothing else; violet-pink is one tube in fifteen. Walls a third darker, streets and shop fronts brighter.
+- **One exception to "never on neighbours":** three hues cannot do it in this city, I searched all ways. One short border has the same hue on both sides, with ink between; it is the shortest there is.
+- **One hue everywhere:** map, street, title and raid board read the same (`raid_map_after.jpg`, `title_after.jpg`). Our HQ's quarter is amber, so **the title turned from plum to amber-brown**. If you want the title pink again, HQ's quarter has to be the pink one, on the map too: one number. Your call.
+- **Lost land:** charcoal, hatched where the fire ran, embers, one column of smoke. It lies in the ground.
+
+**Tests:** the ones of the city view, far city, campaign and lints pass on this state. **The wide run of point 1 is void:** I had not imported the second worktree it ran in, and the machine ran out of memory. A new one follows for the finished round, please do not merge before it.
+
+**For world:** `cv_evening` ends with the map now (your one line, `* on_map`), in 37a85623f. Nothing to do about the hues: `cv_warm`, `cv_neon`, `cv_tube` give them, names and arguments are the same. The start picture has to be taken again after this.
+
+Next: Solace, then HQ hurt and the badge.
+
 # PAIRS FOR POINT 1, SPECKLE AND EMPTY PLATES: c5148f8d6
 
 `films/pairs/1_…5_…_before.jpg` (9f936b9b1) and `_after.jpg`: same state, same camera, 1920x1080, no captions. **Only point 1 is in them**: khaki, red, the tower and the black badge are still the old ones.
