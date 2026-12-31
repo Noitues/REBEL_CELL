@@ -196,6 +196,11 @@ func _place(room: BStage) -> EndPlace:
 	if _edge != RunEndStage.TAKEN:  # the rules count a room as walked when it is entered: this one is not ours
 		view.ground().set_room_walked(node, 0.0)
 		view.ground().set_room_door(node, 0.0)
+	var crown := view as HelixRouteView
+	if crown != null and crown.last_room != null:
+		var last := EndCrown.new(view.ground().world, crown.give_last_room())
+		last.lift = lift
+		return last
 	var place := EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), view.room_now)
 	place.lift = lift
 	return place

@@ -15,6 +15,7 @@ const DROP := 760.0
 var end := End.LOST
 var file: AuditDossier
 var snow: PaperSnow
+var cars: SkyCars
 ## What still lies over the city from the edge before (H3's word and row): it goes down in the first beat.
 var leaving: Control
 var _report: LooseSheet
@@ -22,7 +23,7 @@ var _beside: Array[LooseSheet] = []
 var _closed: VinylSticker
 var _buttons: Array[VinylButton] = []
 var _dust: Control
-var _late := 0.0  # seconds since it came to rest: the last papers still fall
+var _late := 0.0  # seconds since it came to rest: papers still fall
 
 
 ## Which end it is, what the file says and its prints; before `setup`.
@@ -37,10 +38,30 @@ func _build() -> void:
 	world.show_from(HqPose.far().world_pose(world.look.metre))
 	world.core.set_gate(1.0)
 	_buttons = [file.main_menu_button, file.new_campaign_button]
-	if end == End.WON:
+	var won := end == End.WON
+	var colors: Array[Color] = [Palette.PAPER, Palette.NET_CYAN, Palette.CELL_PINK]
+	if not won:
+		colors = [Palette.PAPER, Palette.TALENT_TEAL]
+	cars = SkyCars.new(LOOK, colors, world.look.metre, 1.0 if won else LOOK.lost_cars)
+	world.add_place(cars)
+	if won:
 		_loosen()
 	else:
 		_folder()
+	_verbs()
+
+
+## Both verbs in one row under the sheets, the same for every end.
+func _verbs() -> void:
+	var right := LOOK.buttons_at
+	for i in [1, 0]:
+		var b := _buttons[i]
+		b.get_parent().remove_child(b)
+		add_child(b)
+		b.sticker.font_step = roundi(LOOK.button_px.y if i == 1 else LOOK.button_px.x)
+		b.refit()
+		b.position = right - b.size
+		right.x -= b.size.x + LOOK.button_gap
 
 
 func _loosen() -> void:
@@ -65,13 +86,6 @@ func _loosen() -> void:
 	_report.add_child(file.case_stamp)
 	file.case_stamp.position = Vector2(LOOK.report_wide - file.case_stamp.size.x - 14.0, 84.0)
 	_closed = _word(tr(CLOSED), VinylSticker.Fill.YELLOW, LOOK.word_px * 1.15, LOOK.case_closed_at, -6.0)
-	var right := LOOK.buttons_at
-	for b: VinylButton in [_buttons[1], _buttons[0]]:
-		b.get_parent().remove_child(b)
-		add_child(b)
-		b.refit()
-		b.position = right - b.size
-		right.y -= b.size.y + 12.0
 	_knocks = [Vector2(LOOK.sheet_lands.y, LOOK.knock_px * 0.6), Vector2(LOOK.sticker_slap.y, LOOK.knock_px * 0.8)]
 
 
@@ -113,6 +127,7 @@ func length() -> float:
 
 
 func _show(t: float) -> void:
+	cars.seek(part(t, LOOK.cars_come))
 	if leaving != null and is_instance_valid(leaving):
 		var gone := part(t, LOOK.words_go)
 		leaving.position.y = 420.0 * gone * gone
@@ -141,9 +156,28 @@ func _show(t: float) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if snow != null and not motion_running() and _t >= length() and Motion.animating() and _late < snow.length() and not MotionSkip.pause_open(self):
+	if not motion_running() and _t >= length() and Motion.animating() and not MotionSkip.pause_open(self):
 		_late += minf(delta, STEP_MOST)
-		snow.seek(_t + _late)
+		if snow != null:
+			snow.seek(_t + _late)
+		_stir()
+
+
+## The wind over the roofs gets under the loose papers, one after another.
+func _stir() -> void:
+	for i in file.notes.size():
+		file.notes[i].rotation_degrees = file.notes[i].tilt + LOOK.stir_note * _wind(i)
+	if end == End.WON:
+		var loose: Array[LooseSheet] = [_report]
+		loose.append_array(_beside)
+		for i in loose.size():
+			loose[i].rotation_degrees = loose[i].turn + LOOK.stir_sheet * _wind(i)
+
+
+## Gusts, -1 to 1, that reach paper `i` a little later than the one before; none at the start.
+func _wind(i: int) -> float:
+	var t := maxf(_late - i * 0.35, 0.0)
+	return sin(t * 2.6) * maxf(0.0, sin(t * 0.7))
 
 
 ## A flat line of dust that runs out from under the folder as it lands.
@@ -161,5 +195,7 @@ func _draw_dust() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(cars):
+		cars.queue_free()  # not as it leaves the tree: it changes its place there for the way home
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(file) and file.get_parent() == null:
 		file.free()

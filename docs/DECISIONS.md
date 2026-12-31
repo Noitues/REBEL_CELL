@@ -2033,6 +2033,16 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
 - The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
 - The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- Seen by a run the Core is black glass with its light inside (`GenomeCore.set_glass`, off for everybody else), its halls have tanks with strands (`WorldRoom.set_tanks`), and up to `helix.low` metres the World is told a near look, so that the street's houses stand at its foot. The Core is the lamp of these pictures: bloom (`helix.lamp`), more of its light on the houses, its mirror in the wet plaza, a lit haze (`HelixGlow`) and two signs (`HelixSign`); red is only a thin line and turning lamps in the length we climb in, a length that is out has cracks in our lime; the crown burns on when DEEP is out, for the boss is still in it. A run with a street's shape (up to four rooms a step, several first rooms; the joined game's HQ run) climbs too: a step is two floors of the Core, its rooms the lower and upper windows of both strands, and one of the model's bridges lies between every two steps (`HelixRouteData.paired`, at most `helix.steps` steps and the crown).
+- A picked or hovered room dims the rest of the picture by a third at most (`hover.cut_level` 0.2 -> 0.68, `cut_desat` 0.7 -> 0.25), in streets and on the climb: the old power cut read as a black screen before every room.
+- The run at their HQ of the joined game goes up THE GENOME CORE: `RunWorld.route` gives the climb for `RunOnStreet.at_their_hq` and `BStage` shows it with `HelixRouteView`. The boss's
+  powers come from the campaign (`RunOnStreet.powers`: out while the site each hangs on is ours). At the crown the fight's lock is the last room's own. In the overview only the
+  rooms walked, on offer and the last have stickers, the others are dots until one is pointed at. A length that is out carries thin lines in our lime. Esc lets go of a picked room
+  for good (`node_selected("")`): it took one press instead of two to go in afterwards.
+- The boss's room at the crown has a light of its own (`helix.last`: white-mint, the brightest room, `RoomLock.light_room`) over the one every fight has. A rack on the way says RACK, only a
+  run's last one TARGET; the crown says BOSS. The memo asks GO IN (BREACH is an enemy's wheel). The bridges of a length that is out carry its thin lime line.
+- The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
+- The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
@@ -21348,7 +21358,7 @@ Ruled by the orchestrator, 2026-12-31:
 ## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
 
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
@@ -21437,7 +21447,7 @@ Open questions for the designer:
 ## Oxanium for two small labels of the fight; the hub's batches 15 to 17 in the joined tree (2026-12-31)
 
 - FREE LOSSES and ENERGY n / m are set in Oxanium 700, as the designer's kit has them (orchestrator, 31 December). This replaces the note above that kept Oxanium out. The font comes from github.com/google/fonts, SIL OFL 1.1 (`assets/fonts/OFL_Oxanium.txt`). Nothing else uses it.
-- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (docs/handoff/ends_port) fills the file instead.
+- Left out of the hub's batches because they play the old campaign: `hq_scene.gd` and with it the owed event of our HQ, `runend_game`, `test_run_end_to_city.gd`, `DossierFacts.build`. The ends' `end_campaign.gd` (`scripts/ui/hq_edge/`) fills the file instead.
 - Esc in a fight lets go of the card in the hand; with an empty hand it opens the menu. There is no undo in the fight, so Z does nothing.
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
@@ -21479,6 +21489,7 @@ Open questions for the designer:
 
 - **Why:** in the port a level comes only from its own raid (XP for each round, or training in the raid's plan). That raid is replaced by J2.12's, which gives none, so nobody would level up.
 - **Rule:** J2.12's. Each won netrun puts one level into a pool (`levels_won` 1), nobody goes above level 5 (`level_max`), both in `b_cell_config.tres`. The player gives it on the map or at the raid briefing, never while a raid runs. The offer of talents is the port's own.
+- **Code:** `scripts/core/b_levels.gd`, pool in `BCampaignState.levels`, test `test_b_levels.gd`. City mode only, so the prototype's goldens never see it. No page shows the pool yet: that comes with the city as the map and the talent page in CREW.
 - **Code:** `BLevels` and its patch wait in `docs/handoff/answer_port/` for the joined tree. Nothing in today's game changes.
 - **Open questions for the designer:** (1) Is this where the port's levels should come from? (2) The wheel is full at level 4, so level 5 replaces stickers: right, or should 4 be the highest? (3) The bench talent that gives XP has no use any more: a new one, or out?
 
@@ -21609,6 +21620,9 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 - The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
 - The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.
+
+- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
+- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
 
 ## 2026-12-31: the campaign told to the raid (`RaidBCampaign`)
@@ -21684,6 +21698,26 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+
+## The first item of threaded work runs alone (`FirstRun`, 2026-12-31)
+
+- **Why.** Godot 4.7.2 (its current master too) is not safe when two threads run a line for the first time that compares or calculates with a value of
+  unknown type: it marks its cache as filled before the function pointer is in it, and the second thread calls an empty pointer (signal 11). `x == null`
+  is such a line, for a `Variant` and for every object. It took down a test in the city's plots (`CityParcels`), and the game lays out its city the same way.
+- **What.** `FirstRun.run(what, work, i)`: the first item of each kind of work in a process runs alone, the others wait for it, later ones run freely.
+  `CityParallel.map` and the four groups of worker tasks (city records, chunks, bake slices, the fight's backdrop) go through it. No plot changes.
+- **What it leaves.** A line that the first item does not reach can still meet its first run on two threads. In threaded code: known types,
+  `is Vector2` instead of `!= null` on a `Variant`. Single worker tasks beside the main thread are not covered.
+
+## The end of a campaign in the played game (group "end", 2026-12-31)
+
+- **Their boss beaten:** the last fight itself becomes the picture: its papers fall, its ring parts with the door, then H3 as on the board, and the file (`BCampaignEnd`).
+- **A lost fight at the head of the Core** ends there: the room goes dark and the camera backs out of it until the Core stands behind the photo, burning as before (`EndCrown`). It used to cut to a house in the street.
+- **Nobody left:** what the climb had lit goes dark while the camera rises, then our own ground from the edge inward, our HQ last.
+- **We stop:** RESTART CAMPAIGN is the only way to a new campaign over a running one, so it plays there, short, and without a file: another campaign follows at once.
+- The file says again why the campaign closed, how each raid went and who was caught; an older copy of the adapter had been joined.
+- **Our HQ falls in a raid:** from the black house on the raid's board up over the city (`HqLost`, `CityRound.rise_from_hq`), then the same file as at every end. Whoever is the last
+  one lost in a raid that our HQ survives: the raid is told on the map first, then our ground goes dark as at "nobody left".
 - Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.

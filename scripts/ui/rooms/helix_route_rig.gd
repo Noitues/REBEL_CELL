@@ -117,6 +117,10 @@ func _hang_signs() -> void:
 			_signs.append(sign)
 
 
+## The haze of the climb's lamps goes over so many seconds when the camera leaves for the city.
+const GLOW_GOES := 1.2
+
+
 ## The Core stays as the run saw it when its page goes, for a camera that still looks at it.
 func leave_standing() -> Callable:
 	hall = null
@@ -124,6 +128,11 @@ func leave_standing() -> Callable:
 	left_standing.emit()
 	if _windows != null:
 		_windows.stay()
+	var lamp: Dictionary = HelixRouteData.helix()["lamp"]
+	if Motion.animating():
+		world.create_tween().tween_method(func(k: float) -> void: world.set_glow(k, float(lamp["bloom"]), float(lamp["from"])), 1.0, 0.0, GLOW_GOES)
+	else:
+		world.set_glow(0.0, 0.0, 1.0)
 	return _take_from()
 
 

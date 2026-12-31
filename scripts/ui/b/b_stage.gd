@@ -132,6 +132,27 @@ func is_ready() -> bool:
 	return view == null or view.rig.is_prepared()
 
 
+## The lock on show; it is not the stage's any more.
+func give_lock() -> RoomLock:
+	var out := lock
+	lock = null
+	return out
+
+
+## The ring of the fight on show as it stands, for the one who takes it into the tree; null: there was none.
+func ring_picture() -> RingPicture:
+	return null if _wheel.is_empty() else RingPicture.of(_wheel, "live")
+
+
+## The hub of that ring on the screen (px).
+func hub_box() -> Rect2:
+	if lock == null or _wheel.is_empty():
+		return Rect2()
+	var at := lock.ring_px()
+	var r := float(at["radius"]) * float(_wheel["geometry"]["R0"]) / float(_wheel["geometry"]["R1"])
+	return Rect2((at["center"] as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0)
+
+
 ## True while the camera is on its way into a room or out of it.
 func moving() -> bool:
 	return passage != null and passage.playing
@@ -239,7 +260,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		_begin(way)
 		if fight and lock == null and view is HelixRouteView:
 			lock = (view as HelixRouteView).last_lock()
-	elif fight and view.room_now() == null and not is_instance_valid(lock):  # their HQ's last room is no hall of the street: its ring says that we are in it
+	elif fight and not view.has_room() and not is_instance_valid(lock):  # their HQ's last room is no hall of the street: its ring says that we are in it
 		_hang_lock("in_fight")
 		_bake_hand(gs)
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
@@ -345,7 +366,7 @@ func _shut(ended: bool = false) -> void:
 	if is_instance_valid(lock):
 		if ended and view is HelixRouteView and (view as HelixRouteView).last_lock() == lock:
 			lock.face = null
-		else:
+		elif not lock.stays:
 			lock.take_down()
 	lock = null
 

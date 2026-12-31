@@ -5,6 +5,8 @@ extends HqEdge
 
 ## The verb under the last picture was pressed: on to their file on us.
 signal file_asked
+## The camera has left the last room: what the fight lay in may go.
+signal room_left
 
 const TAKEN := "TAKEN" # TR
 const WORD := "OVERTHROWN" # TR
@@ -17,6 +19,8 @@ const ROW_MOST := 10
 var ring: Texture2D
 var papers: Texture2D
 var hub := Rect2()
+## `func(share: float)`: lifts what the way into the fight left over the picture (`EndWorld.fight_lifts`), or not valid.
+var lift := Callable()
 var button: VinylButton
 var _hero: CrewPrint
 var _bits: FallingBits
@@ -28,6 +32,11 @@ var _row: Array[CrewPrint] = []
 var _path: CameraPath
 var _core_from_face := 1.0  # how high the Core stands on the screen from the street, and where
 var _foot_from_face := Vector2.ZERO
+
+
+## The last room as the fight has left it, already in the World; before `setup`. Without one it hangs up its own.
+func in_room(room: HqLastRoom) -> void:
+	_room = room
 
 
 ## The fight as it was, for the first beats; before `setup`.
@@ -45,8 +54,11 @@ func _build() -> void:
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
 	_foot_from_face = _px(LOOK.hero_up)
-	_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre, size.x / size.y)
-	world.add_place(_room)
+	if _room == null:
+		_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre, size.x / size.y)
+		world.add_place(_room)
+	elif ring != null:
+		_room.lock.face = ring
 	if papers != null:
 		_hung = _picture(papers, Rect2(Vector2.ZERO, size))
 		_bits = FallingBits.new()
@@ -71,6 +83,11 @@ func _exit_tree() -> void:
 		_room.queue_free()
 	if is_instance_valid(world):
 		world.tint_front()
+
+
+## The papers fall: until then they lie as the fight has left them.
+func falls() -> bool:
+	return _t >= LOOK.fight_falls.x
 
 
 func length() -> float:
@@ -122,7 +139,12 @@ func _light(t: float) -> void:
 
 
 func _fight(t: float) -> void:
+	if _room.visible and t >= LOOK.way_down.x:
+		lift = Callable()  # what it lifts goes with the room
+		room_left.emit()
 	_room.visible = t < LOOK.way_down.x
+	if lift.is_valid():
+		lift.call(part(t, Vector2(0.0, LOOK.fight_falls.x)))
 	var o := part(t, LOOK.leaves)
 	_room.put(0.04 * minf(o * 6.0, 1.0) + 0.96 * o * o, part(t, LOOK.hero_out))  # it gives with a jerk, then runs
 	if papers == null:

@@ -114,6 +114,11 @@ const PATH := "res://content/config/run_end_look.tres"
 ## middle here (shares of the picture), when the run was lost and when it was won.
 @export var world_seen_bu := 13.0
 @export var world_high := 0.8
+## We stopped: the ground of the next campaign comes on in so many seconds.
+@export var new_ground: float = 1.4
+## Lost in the last room of their HQ (`EndCrown`): the camera goes back from it so far, and so high (metres), with this lens.
+@export var crown_back := Vector2(300.0, 50.0)
+@export var crown_lens: float = 64.0
 @export var world_down_at := Vector2(0.22, 0.53)
 @export var world_taken_at := Vector2(0.36, 0.53)
 ## What our door lamp throws on the front we took, and how high it hangs (metres).
@@ -167,10 +172,8 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var row_at := 0.4
 @export var row_lean := 3.5
 @export var row_slide_px := 900.0
-## How close over our HQ the camera comes up out of the street (share of the city view's width at rest), and the hard steps in which a
-## district of ours goes dark.
+## How close over our HQ the camera comes up out of the street (share of the city view's width at rest).
 @export var city_close := 0.2
-@export var district_steps := 3.0
 ## Where the row of the lost hangs once the city lies under it (share of the height): clear of our ground.
 @export var last_row_at := 0.15
 ## The last house with light: half its width and its height, the radius of its light on the streets (px at 1080) and how strong that is.

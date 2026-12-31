@@ -172,6 +172,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 var stage: BStage = null
 ## How a run ends in the picture, up to the city.
 var ending: BRunEnd = null
+## How the campaign ends in the picture, up to its file.
+var last: BCampaignEnd = null
 
 
 func _ready() -> void:
@@ -225,6 +227,9 @@ func _ready() -> void:
 	_build_top()
 	_build_log()
 	add_child(ending)
+	last = BCampaignEnd.new()
+	last.over.connect(refresh)
+	add_child(last)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -426,6 +431,7 @@ func show_title() -> void:
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
+	last.drop()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -666,11 +672,14 @@ func _bring(key: String, fresh: bool) -> bool:
 	if _veil != null:
 		_veil.queue_free()
 		_veil = null
+	var stopped := {}
+	if fresh and gs != null and gs.c.screen != BCampaignState.SCREEN_END and TitleCity.stands():
+		stopped = {"model": BCityPage.facts_of(gs).model, "people": EndCampaign.living(gs)}
 	var why := take_campaign(loader.take(key), save_path, fresh)
 	if why != "":
 		_msg.text = why
 		return false
-	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh):
+	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh, stopped):
 		refresh()
 	return true
 
@@ -873,6 +882,9 @@ func refresh() -> void:
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	_tell_panels()
 	fill_hud(hud, gs, true, ending.heat_told(c.heat))
+	if gs.get_instance_id() != _hud_prev_gs:  # another campaign: its numbers stand at once
+		hud.stats.complete_motion()
+		hud.heat_gauge.complete_motion()
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	var runner := c.op(c.street.op) if c.street != null else null
 	card.show_run(runner.cs if runner != null else "", int(gs.run_health().get("hp", 0)), gs.free_losses(), c.credits, c.street.unb_credits if c.street != null else 0)
@@ -887,6 +899,20 @@ func refresh() -> void:
 			view = null
 			_view_script = null
 		_frame_page(ending.pays_out())
+		_refresh_log()
+		return
+	if last.takes(gs, stage, ending, view):
+		_ground.hide()
+		_frame_page(false)
+		if view is FwFightScreen and last.is_ancestor_of(view):
+			view = null  # its papers fall off the door there
+		elif view is BCityPage and last.showing() == null:
+			_refresh_log()  # the raid's board stands on it until the camera is up
+			return
+		elif view != null:
+			BView.bury(view)
+			view = null
+		_view_script = null
 		_refresh_log()
 		return
 	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
@@ -1076,7 +1102,7 @@ func _show_end() -> void:
 	end.title_pressed.connect(_to_title)
 	end.new_pressed.connect(_next_campaign)
 	end.is_up.connect(stage.leave)
-	end.setup(gs)
+	end.setup(gs, last.hand_over())
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).

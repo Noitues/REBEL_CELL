@@ -658,6 +658,12 @@ func hush_round(at: Vector2, reach: float, share: float) -> void:
 	_hush_kept = true
 
 
+## What steps back for `hush_round` comes forth again: `left` (1 to 0) of it is left. For whoever holds the board and tells its last seconds.
+func hush_left(left: float) -> void:
+	_hush.w = _hush_goal.w * left
+	_all(&"hush", _hush)
+
+
 ## Something is hit at city point `at`: its light, of colour `tone`, falls on the street, the walls and whoever stands within `reach` metres and is gone
 ## after `seconds`.
 func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
