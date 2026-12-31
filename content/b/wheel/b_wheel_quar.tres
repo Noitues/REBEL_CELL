@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "QUARANTINE [counters: VIRUS]"
+layout = "FIREWALL:2,NODE:4,TURRET:2,ICE:2,RELAY:1"
+layout_counts = {
+"FIREWALL": 2,
+"ICE": 2,
+"NODE": 4,
+"RELAY": 1,
+"TURRET": 2
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = "key"
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("VIRUS")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "VIRUS"
+how = ""
+how_to_beat = [{
+"answers": ["OVERLOAD", "SCRAMBLE", "COUNTERMEASURE"],
+"build": "VIRUS",
+"weak": "Slow; QUARANTINE clears the virus."
+}]
+wst = PackedStringArray()
+rule = "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). RUPTURE and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them."
+cnt = {
+"k": "quar",
+"type": "FIREWALL",
+"x": 4
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_quar"
+proto_id = "quar"

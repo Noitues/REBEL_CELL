@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "DOUBLETAP"
+cls = "SAPPER"
+cost_line = "The corp's enrage starts 1 turn earlier in every fight."
+cost_when = "deck"
+display_name = "DOUBLE TAP"
+family = "delay"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_double"
+kind = "UNIQUE"
+line = "Every late action of yours happens twice."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_DOUBLE"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

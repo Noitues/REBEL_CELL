@@ -1,0 +1,311 @@
+{
+ "id": "SCRAMBLE",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 7,
+   "file": "refs/vector/cards/SCRAMBLE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 7,
+   "file": "refs/vector/cards/SCRAMBLE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 7,
+   "file": "refs/vector/cards/SCRAMBLE/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 7,
+   "file": "refs/vector/cards/SCRAMBLE/halftone.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 1,
+   "file": "refs/vector/cards/SCRAMBLE/art_items.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 12,
+   "file": "refs/vector/cards/SCRAMBLE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/SCRAMBLE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/SCRAMBLE/marks.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/SCRAMBLE/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 7
+  },
+  {
+   "role": "die_cut",
+   "leaves": 7
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 7
+  },
+  {
+   "role": "halftone",
+   "leaves": 7
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 12
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@JAM",
+     "@SPREAD"
+    ],
+    "x": 8,
+    "y": -6,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "JAM",
+    "x": -32.8,
+    "y": -6,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "SPREAD",
+    "x": 48.8,
+    "y": -6,
+    "s": 80
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "SCRAMBLE",
+    "fs": 41.00946372239748,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    224.9472
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "NOW",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-104,-54 C-40,-54 -20,50 60,50",
+   "stroke_width": 36.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-6.0,-24.0 L30.0,0.0 L-6.0,24.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    199.6512,
+    186.16
+   ]
+  },
+  {
+   "d": "M-104,50 C-40,50 -20,-54 60,-54",
+   "stroke_width": 36.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-6.0,-24.0 L30.0,0.0 L-6.0,24.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    199.6512,
+    98.4672
+   ]
+  },
+  {
+   "d": "M-104,-2 C-60,-2 -40,-30 0,-12 C30,2 40,0 60,-2",
+   "stroke_width": 36.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M-6.0,-24.0 L30.0,0.0 L-6.0,24.0Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    199.6512,
+    142.3136
+   ]
+  },
+  {
+   "d": "M-110,-72 H-100 A8,8 0 0 1 -92,-64 V64 A8,8 0 0 1 -100,72 H-110 A8,8 0 0 1 -118,64 V-64 A8,8 0 0 1 -110,-72Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/SCRAMBLE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

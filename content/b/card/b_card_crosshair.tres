@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "CROSSHAIR"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "rare"
+kind = "POS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray("POINTER")
+price_credits = 18
+text_base = "Every corp segment a pointer lands on this END TURN is EXPOSED 1, then takes 6 damage. Partners: NUDGE, SHOVE, REVERSE, CALIBRATE."
+text_up1 = "Every corp segment a pointer lands on this END TURN is EXPOSED 1, then takes 8 damage. Costs 1. Partners: NUDGE, SHOVE, REVERSE, CALIBRATE."
+text_up2 = "Every corp segment a pointer lands on this END TURN is EXPOSED 1, then takes 8 damage. Costs 1. Partners: NUDGE, SHOVE, REVERSE, CALIBRATE. ++: draw a payload."
+has_ok_rule = true
+has_why = true
+nm = ""
+ops = {
+"base": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 0,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}],
+"up1": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 2,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}],
+"up2": [{
+"op": "branch",
+"sel": "corp_ptr_now",
+"then": [{
+"n": 1,
+"op": "status",
+"sel": "it",
+"st": "EXPOSED"
+}, {
+"n": {
+"add": 2,
+"lv": "b18Cross"
+},
+"op": "hit",
+"sel": "it"
+}]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_ptr_now"
+}], [{
+"c": "exists",
+"sel": "corp_ptr_now"
+}], [{
+"c": "exists",
+"sel": "corp_ptr_now"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "no pointer lands on a corp segment this END TURN"
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "GUNNER"
+card_kind = "POS"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_card_crosshair"
+proto_id = "CROSSHAIR"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BLayoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_layout_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Split"
+width = 11
+height = 9
+hq_cell = PackedInt32Array(8, 4)
+paths = [{
+"cells": [[0, 4], [1, 4], [2, 4], [3, 4], [3, 3], [3, 2], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [8, 2], [8, 3], [8, 4]]
+}, {
+"cells": [[0, 4], [1, 4], [2, 4], [3, 4], [3, 5], [3, 6], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [8, 6], [8, 5], [8, 4]]
+}]
+sites = [[1, 4], [5, 1], [5, 7]]
+no_build = []
+spur = []
+note = "one entry splits into two approaches that reach the HQ from opposite sides"
+validator_errors = PackedStringArray()
+id = &"b_layout_split"
+proto_id = "split"

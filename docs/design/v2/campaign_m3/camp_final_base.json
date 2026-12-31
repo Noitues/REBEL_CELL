@@ -1,0 +1,205 @@
+{
+ "lever": {},
+ "breach_p": {
+  "0": 0.922,
+  "1": 0.787,
+  "2": 0.643
+ },
+ "cfg": {
+  "R": "13",
+  "BACKSTOP": "5",
+  "ELITE_H": "2",
+  "EXPLOIT_H": "5",
+  "DEATH_BASE": "10",
+  "RACK_H": "{1: 2, 2: 3, 3: 5, 4: 8}",
+  "RACK_SCH": "{1: 10, 2: 17, 3: 29, 4: 50}",
+  "CYC_FIGHT": "20",
+  "CYC_ELITE": "35",
+  "CYC_KEEP": "0.5",
+  "CYC_PER_SCH": "10",
+  "ASSET_P": "0.4",
+  "START_SCH": "20",
+  "ROOKIE": "15",
+  "MAX_ROSTER": "2",
+  "HOME_MAX": "50",
+  "DOSE_EVERY": "4",
+  "CLEAN": "10",
+  "REPAIR": "15",
+  "RUNHP": "{1: 30, 2: 31, 3: 32, 4: 33}",
+  "STAR_SLOTS": "3",
+  "STAR_TYPES": "6",
+  "P_MET": "0.1",
+  "BUG_RATIO": "{1: (1.0, 1.29, 1.32), 2: (1.0, 1.29, 1.32), 3: (1.0, 1.13, 1.33)}",
+  "BREACH_P": "{0: 0.7, 1: 0.6, 2: 0.5}",
+  "PLAN": "(5, 5, 3)",
+  "MAX_RUNS": "80",
+  "NBANK": "600"
+ },
+ "res": {
+  "careful": {
+   "n": 2000,
+   "breached": 31.8,
+   "city_lost": 1.1,
+   "win": 65.0,
+   "timeout": 2.1,
+   "loss": 32.9,
+   "runs": 29.6,
+   "raids": 8.43,
+   "deaths": 3.21,
+   "jacks": 1.94,
+   "reclaims": 7.42,
+   "peak_inf": 2.84,
+   "inf_at": {
+    "5": [
+     0.01,
+     2000
+    ],
+    "10": [
+     0.09,
+     2000
+    ],
+    "15": [
+     0.46,
+     1993
+    ],
+    "20": [
+     0.81,
+     1801
+    ],
+    "25": [
+     1.32,
+     1082
+    ],
+    "30": [
+     2.02,
+     548
+    ]
+   },
+   "raid_tiers": {
+    "BREACHED": 3.8,
+    "DAMAGED": 67.9,
+    "HOLDS": 2.7,
+    "SITES LOST": 25.6
+   },
+   "ghosts": 2,
+   "home_hits": 6.04,
+   "trig": {
+    "major": 3.06,
+    "retaliation": 0.39,
+    "heat": 4.53,
+    "backstop": 0.44
+   },
+   "final_heat": 97.6
+  },
+  "plan": {
+   "n": 2000,
+   "breached": 46.9,
+   "city_lost": 1.6,
+   "win": 48.0,
+   "timeout": 3.6,
+   "loss": 48.5,
+   "runs": 34.5,
+   "raids": 11.06,
+   "deaths": 4.08,
+   "jacks": 3.18,
+   "reclaims": 9.76,
+   "peak_inf": 3.88,
+   "inf_at": {
+    "5": [
+     0.01,
+     2000
+    ],
+    "10": [
+     0.1,
+     2000
+    ],
+    "15": [
+     0.68,
+     1985
+    ],
+    "20": [
+     0.99,
+     1835
+    ],
+    "25": [
+     1.28,
+     1516
+    ],
+    "30": [
+     1.67,
+     995
+    ]
+   },
+   "raid_tiers": {
+    "BREACHED": 4.2,
+    "DAMAGED": 72.5,
+    "HOLDS": 3.0,
+    "SITES LOST": 20.2
+   },
+   "ghosts": 2,
+   "home_hits": 8.49,
+   "trig": {
+    "major": 3.55,
+    "retaliation": 0.58,
+    "heat": 6.73,
+    "backstop": 0.19
+   },
+   "final_heat": 100.0
+  },
+  "hungry": {
+   "n": 2000,
+   "breached": 50.9,
+   "city_lost": 1.6,
+   "win": 44.5,
+   "timeout": 3.0,
+   "loss": 52.5,
+   "runs": 32.9,
+   "raids": 10.76,
+   "deaths": 3.85,
+   "jacks": 2.91,
+   "reclaims": 9.44,
+   "peak_inf": 4.24,
+   "inf_at": {
+    "5": [
+     0.01,
+     2000
+    ],
+    "10": [
+     0.12,
+     2000
+    ],
+    "15": [
+     0.86,
+     1973
+    ],
+    "20": [
+     1.24,
+     1800
+    ],
+    "25": [
+     1.53,
+     1439
+    ],
+    "30": [
+     1.97,
+     926
+    ]
+   },
+   "raid_tiers": {
+    "BREACHED": 4.7,
+    "DAMAGED": 71.2,
+    "HOLDS": 3.3,
+    "SITES LOST": 20.8
+   },
+   "ghosts": 2,
+   "home_hits": 8.16,
+   "trig": {
+    "major": 3.53,
+    "retaliation": 0.62,
+    "heat": 6.47,
+    "backstop": 0.14
+   },
+   "final_heat": 100.0
+  }
+ }
+}

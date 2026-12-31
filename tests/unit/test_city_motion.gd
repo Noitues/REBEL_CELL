@@ -111,16 +111,18 @@ func test_rows_are_uniform_by_arc_length_and_the_bake_matches_the_cpu() -> void:
 
 
 func test_the_lanes_on_the_city_model_are_deterministic() -> void:
-	var m := CityModel.build(CITY_CONFIG, 7, MODEL_RECT)
+	# The model rect is the densest built 48-lot window of the layout (the P1 layout turned the old fixed rect into park), so the avenues
+	# the lanes follow are really there whatever the layout does; the terrain-slope test below keeps MODEL_RECT.
+	var m := CityModel.build(CITY_CONFIG, 7, CityWindow.densest(7, MODEL_RECT.size.x))
 	var s1 := CityMotionSite.from_model(m, CITY_CONFIG)
 	var l1 := CitySkyLanes.build(cfg, s1)
 	var l2 := CitySkyLanes.build(cfg, CityMotionSite.from_model(m, CITY_CONFIG))
-	assert_gte(l1.roads.size(), 6, "the busiest avenues carry at least the six straight roads")
+	assert_gte(l1.roads.size(), 4, "the busiest avenues carry the straight roads (round 39: lines no longer bridge gaps, so a dense model rect keeps at least four)")
 	assert_eq(l1.rows.size(), l2.rows.size())
 	for r in l1.rows.size():
 		assert_eq(l1.rows[r]["points"], l2.rows[r]["points"], "row %d the same each build" % r)
 	assert_gt(l1.street_rows.size(), 0, "busy avenues carry street traffic")
-	assert_gt(s1.roofs.size(), 500, "every building's roof reaches the layers")
+	assert_gt(s1.roofs.size(), 500, "every building's roof reaches the layers")  # the densest window holds about 750
 	assert_true(s1.bounds.has_point(s1.home), "home inside the city's bounds")
 
 
@@ -212,7 +214,8 @@ func test_ambient_props_are_seeded() -> void:
 	var tallest := 0.0
 	for rf in site.roofs:
 		tallest = maxf(tallest, float(rf["h"]))
-	assert_almost_eq((a.aviation[0]["pos"] as Vector3).y, tallest, 0.001, "aviation lights start on the tallest roof")
+	if not a.aviation.is_empty():  # look1 (2026-11-23) sets aviation_count = 0
+		assert_almost_eq((a.aviation[0]["pos"] as Vector3).y, tallest, 0.001, "aviation lights start on the tallest roof")
 	assert_gt(a.billboards.size(), 0)
 	for i in a.billboards.size():
 		for j in range(i + 1, a.billboards.size()):
@@ -362,7 +365,7 @@ func test_the_car_lod_swaps_at_the_configured_zooms() -> void:
 	assert_true(layers._car_mmis[CitySkyTraffic.CarTier.CLOSE].visible)
 	layers.set_ortho(cfg.car_close_below * (1.0 + cfg.lod_hysteresis * 1.5))
 	assert_eq(layers.car_tier, CitySkyTraffic.CarTier.MEDIUM)
-	assert_false(layers.sky_cars_visible(), "no sky-lane cars in the netrun transit at its fit")
+	assert_true(layers.sky_cars_visible(), "LIFE4: the netrun transit shows its sky-lane cars too (the city looks alive everywhere)")
 	layers.set_ortho(60.0)
 	# The layer carries the seeded traffic (the headless renderer keeps no instance colours).
 	var mm := layers._car_mmis[0].multimesh
@@ -420,3 +423,33 @@ func _road(name: String) -> Dictionary:
 		if rd["name"] == name:
 			return rd
 	return {}
+
+
+## G1 round 9: street cars ride the road: every street row point stands street_height over the ground (a bridge: its deck) of a street lot, never over a plaza, park or open water,
+## and none runs on an elevated highway's lots.
+func test_street_cars_ride_the_street_lots_at_road_height() -> void:
+	var m := CityModel.build(CITY_CONFIG, 7, MODEL_RECT)
+	var s := CityMotionSite.from_model(m, CITY_CONFIG)
+	var l := CitySkyLanes.build(cfg, s)
+	assert_gt(l.street_rows.size(), 0)
+	var checked := 0
+	for row: Dictionary in l.street_rows:
+		var pts: PackedVector3Array = row["points"]
+		for k in range(0, pts.size(), 16):
+			var lot := s.world_to_lot(pts[k])
+			var cell := Vector2i(floori(lot.x), floori(lot.y))
+			# Within half a lot of a street lot (the lane side offset moves a point across the lot edge).
+			var near := false
+			for d: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				near = near or s.street_lots.has(cell + d)
+			assert_true(near, "a street car point stands on a street lot")
+			var want := s.road_height(lot, cfg.street_height)
+			assert_almost_eq(pts[k].y, want, 0.35, "at road height (terrain slope across the lane offset)")
+			checked += 1
+	assert_gt(checked, 20)
+	for lot: Vector2i in s.street_lots:
+		assert_false(m.terrain != null and m.terrain.road_class(lot.x, lot.y) in CityMotionSite.HIGHWAY_CLASSES, "highway lots carry no street cars")
+	for a: Dictionary in s.avenues.slice(0, 5):
+		for run: Dictionary in s.avenue_runs(a, 3):
+			var d := (run["b"] as Vector2) - (run["a"] as Vector2)
+			assert_gte(maxf(absf(d.x), absf(d.y)), 3.0, "runs are at least three lots")

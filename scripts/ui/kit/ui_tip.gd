@@ -10,6 +10,26 @@ extends RefCounted
 const COLUMNS := 56
 
 
+## PRT1 (designer 2026-11-24 4A): the game shows no hover tooltips. A control's one-line note (what a tooltip used to say) is
+## kept as metadata for the playtest bridge and the tests; nothing draws it. The rule text lives on the page / post-it.
+const NOTE_META := &"note"
+
+
+## Keeps `text` as `c`'s note (never a hover popup); an empty text clears it.
+static func note(c: Control, text: String) -> void:
+	if c == null:
+		return
+	if text == "":
+		c.remove_meta(NOTE_META)
+	else:
+		c.set_meta(NOTE_META, text)
+
+
+## The note kept on `c` ("" when none).
+static func noted(c: Control) -> String:
+	return String(c.get_meta(NOTE_META, "")) if c != null else ""
+
+
 ## `text` with line breaks so no line runs past COLUMNS / text scale characters. Existing
 ## line breaks are kept.
 static func fold(text: String) -> String:

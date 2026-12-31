@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "CHAIN"
+band = "WEAK"
+cell = "boss"
+class_id = "GUNNER"
+strength_row = 6
+boss = true
+deck = PackedStringArray("BREACH", "BREACH", "BREACH", "DAISY CHAIN", "DOMINO+", "FOLLOW-UP", "FOLLOW-UP", "FORTIFY", "FORTIFY", "NUDGE", "OVERCLOCK", "PINCER", "RICOCHET+")
+deck_size = 13
+implants = PackedStringArray("CHAINRX", "HEATSINK", "FAILSAFE")
+id = &"b_ref_deck_chain_weak_boss"
+proto_id = "CHAIN/WEAK/boss"

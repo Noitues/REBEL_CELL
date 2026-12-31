@@ -1,0 +1,75 @@
+FX5-2 seams (ART-FX1, designer reel notes round 1): code_bits, holo_glitch, number_pop, peel_away. Applies on top of
+docs/handoff/art_fx1/FX_seams.patch (checked: origin/port-campaign-b b6ff8ded2 + FX_seams.patch, then
+`git apply --check docs/handoff/art_fx1/FX5_2_seams.patch`). Needs the art/fx5-2 kit files merged first.
+
+Wired in the diff (BFightPlay._fx3c_start):
+  K_HIT        the number_pop `damage` stamp is gone (#63): the hit plays and the wedge's own label shows the new number.
+  K_TAKE_US    FxFamCodeBits `take_us` (#19 / #59): ctx.hub = the wheel's centre, ink = our vinyl; owner-colour bits rise
+               from the hub like a water line until the wedge is filled (the beat lands at its end, 1.0).
+  K_TAKE_CORP  HoloGlitch `take_corp` comes in from the rim (ctx.from = the wedge's point past R_OUT) with corp-colour bits
+               on the front and settles on the corp's own colour (#19 / #85).
+
+Call sites for build (one call each; null = motion off: the HUD's own number still changes):
+  HUD "+N" stickers (#65 / #67 / #68), host = the screen root over the HUD (BGame), item one of heat credits hq crew hp:
+    var c := FxFamNumberPop.hud_ctx(self, &"credits", "+%d" % gain, seed)   # {} when that HUD item is not shown
+    if not c.is_empty(): FxFamNumberPop.play(&"credits_count", c, self)      # hud_tag for hq / crew; heat_rail for heat
+  Placement alone (FX5-1's Heat "+1" sticker_slap): FxFamNumberPop.hud_place(host, &"heat") -> {at, size, rect}
+  A sticker dissolving into bits (FX5-1's SEND IT on the wheel core):
+    FxFamCodeBits.play(&"dissolve", {seed, at, size, paint | label + sticker_color, to, ink, poly?}, host)
+  Peel (FxPeelAway.play(ctx, host, false, &"<ev>")): pass ctx.paint (the real sticker, e.g. FxFightCtx.of_card's) so the
+    real die-cut peels; `undo` takes the same ctx as the discard (at = its spot, to = where it went) and plays it backwards.
+Removed events: number_pop damage, hp_dip (the hit alone; integrity damage is ImpactPunch health_change on the core bar).
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 6546d9d9a..b8d9e4736 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -486,9 +486,7 @@ func _fx3c_start() -> void:
+ 		var fp: FxPlayer = null
+ 		match kd:
+ 			K_ATTACK, K_HIT:
+-				fp = ImpactPunch.play(StringName(kd), ctx, self)
+-				if kd == K_HIT:
+-					_fx4_number(b, ctx)
++				fp = ImpactPunch.play(StringName(kd), ctx, self)  # FX5-2 (#63): the hit alone, the new number under it
+ 			K_SHIELD:
+ 				fp = FxKit.play(FxKit.SHIELD, ctx, self)
+ 			K_HEALTH:
+@@ -509,9 +507,18 @@ func _fx3c_start() -> void:
+ 					ctx["at"] = at
+ 					ctx["holo"] = false
+ 					fp = GlassShatter.play(&"block_break", ctx, self)
++			K_TAKE_US:
++				# FX5-2 (#19 / #59): our bits rise from the hub like water until the wedge is ours (the board lands at the end)
++				ctx["hub"] = center
++				ctx["ink"] = DefaceLook.shared().vinyl_ours
++				fp = FxFamCodeBits.play(&"take_us", ctx, self)
+ 			K_TAKE_CORP, K_FLASH:
+ 				var look: DefaceLook = DefaceLook.shared()
+ 				ctx["from"] = center
++				if kd == K_TAKE_CORP and int(b.get("tgt", -1)) >= 0:
++					# FX5-2 (#19 / #85): the corp comes in from the rim toward the hub, leaving its own colour
++					var k: Dictionary = (view.get_script() as Script).get_script_constant_map()
++					ctx["from"] = view.call("seg_point", int(b["tgt"]), float(k["R_OUT"]) + 40.0)
+ 				ctx["poly_color"] = look.enamel_corp
+ 				if kd == K_TAKE_CORP:
+ 					ctx["was_color"] = look.vinyl_ours
+@@ -519,18 +526,6 @@ func _fx3c_start() -> void:
+ 		b["fx_on"] = fp != null
+ 
+ 
+-## FX4 seam (number_pop `damage`): a hit beat's number stamps from the wedge's hp before the hit to after it (`now`
+-## is the board before this beat lands); the view's own label shows the result. Motion off: nothing plays.
+-func _fx4_number(b: Dictionary, ctx: Dictionary) -> void:
+-	var tgt: int = int(b.get("tgt", -1))
+-	if now == null or tgt < 0 or tgt >= now.segs.size():
+-		return
+-	var amt: int = int(b.get("amt", 0))
+-	var hp0: int = now.segs[tgt].hp
+-	FxFamNumberPop.play(&"damage", {"seed": int(ctx.get("seed", 0)), "at": ctx.get("at", Vector2.ZERO),
+-		"from_text": str(hp0), "to_text": str(hp0 - amt), "delta": "-%d" % amt}, self)
+-
+-
+ ## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
+ ## on the slot); its pawl, ticks and thunk play once as the beat starts (they do not drive the wheel: this does). The
+ ## curve is the same with motion off (only the player is skipped).

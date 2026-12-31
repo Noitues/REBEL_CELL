@@ -17,11 +17,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 ## The game
 | Part | Current version | Since | Where | Certainty |
 |---|---|---|---|---|
-| Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/` on the designer's computer | confirmed |
+| Rules of the whole game | Browser build **J2.12**, "Rebel Cell: joined campaign" | 28 Dec | [artifact](https://claude.ai/artifact/L9S74BbP2xTHd25q6wZCfD) (designer's account); source `tools/proto_web/joined2/` (here since 30 Dec, byte for byte from `claude/recursing-bhabha-971500` at ed8da4f0; read only, J2.13 is being built there) | confirmed |
 | First corporation | **Solace** (Solace Biosystems). Its HQ is the Genome Core, the double helix | 30 Dec | `storyboards/plates/solace_hq_*.jpg` | confirmed |
 | Crew classes | **GUNNER, SAPPER, HACKER, FIXER**. Three given at the start | 29 Dec | `tools/fight_lab/fixtures/crew_facts.json` | confirmed |
 | Netrun fight | **Four-wedge**, engine v28: one ring of 12 wedges, 4 ours and 8 theirs at the start in most fights, four kinds (ATTACK, DEFEND, HEAL, STATUS), three needles, 3 energy, 5 cards, SEND IT | 30 Dec (engine 10 Dec) | `tools/fight_lab/RULES.md`, recorded fights in `tools/fight_lab/fixtures/` | confirmed |
-| Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules and gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
+| Raid | **Slow Burn 13**: a column walks real streets in 3 groups, we place roadblocks and spring 5 traps by hand and burn evidence; 5 unit kinds, 6 site kinds | 28 Dec | rules in words: `design/raid_breach/RAID_RULES.md`, in code: `tools/proto_web/joined2/raid_rules.js`; gaps: `handoff/raid_reintegration/ROADMAP.md`; recordings `tools/raid_board_lab/fixtures/` | confirmed |
 | Input | **Mouse and keyboard only. No gamepad support**, not later either | 30 Dec | | confirmed |
 | Language | **English only.** No translations, no choice of language | 30 Dec | | confirmed |
 | Who can be destroyed in a raid | Only by the container, WIPEOUT, BACKFIRE and BUSY HANDS. A truck that rams a wall drives on | 29 Dec | as above | confirmed |
@@ -81,7 +81,8 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `claude/helper-*` | Parts of this work, joined one by one | current |
 | `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **designer's computer only**; newest known 14 Dec |
 | `art-pass` | The art kit, plates, standing rules, approved plates | GitHub has **17 Nov**; newer on the designer's computer |
-| `art/fw1`, `art/wv1`, `port-b/s8f`, `claude/recursing-bhabha-971500` | Art and port branches named in the log | designer's computer only |
+| `art/fw1`, `art/wv1`, `port-b/s8f` | Art and port branches named in the log | designer's computer only |
+| `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
 
 ## Retired: do not use as a guide
 | Retired | Replaced by | Still shown in |

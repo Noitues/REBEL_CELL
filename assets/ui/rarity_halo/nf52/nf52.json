@@ -1,0 +1,272 @@
+{
+ "doc": "NF52 rarity spray halo (designer 2026-12-12: C3, one size, the tier is the colour only). Page paint behind the sticker. Units 'base px' = px of the 148 x 108 reward sticker box at 1x.",
+ "box": [
+  148.0,
+  108.0
+ ],
+ "canvas_base": [
+  276,
+  236
+ ],
+ "margin_base": 64,
+ "size_k": 1.28,
+ "size_rule": "ellipse radii = size_k x half the sticker box (w/2, h/2), centred on the sticker; the same for every tier; scale the texture by box / reference box; loot faces: box = silhouette bbox",
+ "tier_rgb": {
+  "uncommon": [
+   45,
+   60,
+   150
+  ],
+  "rare": [
+   135,
+   95,
+   10
+  ],
+  "epic": [
+   140,
+   25,
+   50
+  ],
+  "unique": [
+   22,
+   20,
+   30
+  ]
+ },
+ "tier_names": {
+  "uncommon": "dark blue",
+  "rare": "dark ochre",
+  "epic": "maroon",
+  "unique": "ink black"
+ },
+ "tier_rgb_alt_p1": {
+  "uncommon": [
+   0,
+   168,
+   160
+  ],
+  "rare": [
+   45,
+   60,
+   150
+  ],
+  "epic": [
+   140,
+   25,
+   50
+  ],
+  "unique": [
+   22,
+   20,
+   30
+  ]
+ },
+ "tier_rgb_on_ink": {
+  "uncommon": [
+   30,
+   215,
+   200
+  ],
+  "rare": [
+   120,
+   130,
+   240
+  ],
+  "epic": [
+   235,
+   70,
+   100
+  ],
+  "unique": [
+   236,
+   232,
+   220
+  ]
+ },
+ "alpha": 0.96,
+ "variants": 3,
+ "variant_rule": "variant = crc32(card id utf8) % 3; mirror x when (crc32 >> 8) & 1; never by tier",
+ "seeds": [
+  5201,
+  5202,
+  5203
+ ],
+ "character": {
+  "edge": "prob = clip((1.12 - d/wobble) / 0.3), d = radius / (size_k * half box); solid inside, speckled outer 0.3; grain = 1 base px random cells; blur 0.5 base px",
+  "wobble": [
+   [
+    5,
+    0.11,
+    1
+   ],
+   [
+    9,
+    0.07,
+    2
+   ],
+   [
+    14,
+    0.05,
+    3
+   ]
+  ],
+  "drips": {
+   "count": 2,
+   "x_share": [
+    -0.35,
+    0.28
+   ],
+   "jitter": 3.0,
+   "top_share": 0.8,
+   "len": [
+    9,
+    15
+   ],
+   "width": 2.4,
+   "bulb": [
+    2.2,
+    2.0,
+    2.6
+   ]
+  },
+  "dots": {
+   "count": 8,
+   "radius_share": [
+    1.03,
+    1.18
+   ],
+   "r": [
+    0.7,
+    1.6
+   ]
+  }
+ },
+ "coverage_mean": 0.2917,
+ "textures": {
+  "mask": "halo_mask_v{v}_{s}x.png (L, white = paint)",
+  "tier": "halo_{tier}_v{v}_{s}x.png (RGBA, colour = tier_rgb, alpha = mask)",
+  "scales": [
+   1,
+   2
+  ]
+ },
+ "overlap": {
+  "choice": "A slot cap",
+  "slot_base": 112.0,
+  "ramp_base": 16.0,
+  "rule_A": "when a slot has a neighbour, multiply the halo alpha by clip((midline - |x|) / ramp, 0, 1) on that side, midline = half the slot spacing; the halo bleeds freely up / down and on a side without a neighbour",
+  "rule_B": "no cap, halos overlap and the higher tier paints on top (shown on the sheet, not chosen)"
+ },
+ "paper_rgb": [
+  [
+   218,
+   210,
+   190
+  ],
+  [
+   251,
+   248,
+   242
+  ]
+ ],
+ "bodies": {
+  "ATTACK": [
+   255,
+   61,
+   168
+  ],
+  "BLOCK": [
+   92,
+   148,
+   244
+  ],
+  "CHAIN": [
+   76,
+   217,
+   100
+  ],
+  "DELAY": [
+   154,
+   160,
+   170
+  ],
+  "DISABLE": [
+   176,
+   124,
+   255
+  ],
+  "DRAW": [
+   255,
+   226,
+   0
+  ],
+  "MARK": [
+   255,
+   106,
+   61
+  ],
+  "POS": [
+   180,
+   172,
+   252
+  ],
+  "POWER": [
+   255,
+   154,
+   46
+  ],
+  "DARK_TEST": [
+   30,
+   32,
+   48
+  ]
+ },
+ "golden": [
+  [
+   "ACIDRAIN",
+   "burst",
+   "ATTACK"
+  ],
+  [
+   "FIRESTORM",
+   "burst",
+   "ATTACK"
+  ],
+  [
+   "BULWARK",
+   "shield",
+   "BLOCK"
+  ],
+  [
+   "TIMEBOMB",
+   "bomb",
+   "DELAY"
+  ],
+  [
+   "TOXIN",
+   "wriggle",
+   "CHAIN"
+  ],
+  [
+   "ANCHOR",
+   "spin",
+   "POS"
+  ],
+  [
+   "AEGIS",
+   "tag",
+   "POWER"
+  ],
+  [
+   "PROBE",
+   "tag",
+   "DRAW"
+  ]
+ ],
+ "states": {
+  "rest": "halo on the page behind the sticker",
+  "peel_lift": "page paint: the halo stays put, the sticker lifts off its splat (sticker scale 1.06, up 8 px, tilt 4 deg, bigger shadow)",
+  "slam": "halo puffs: scale 1.08 over 3 frames, alpha 1 -> 0.7, back to 1 when the sticker lands",
+  "dissolve": "halo alpha fades with the sticker (x0.4 at the half-way frame), no scale change"
+ }
+}

@@ -1,0 +1,92 @@
+FX3-A seams (ART-FX3, batch A: sticker_slap, stamp_thunk, peel_away, refuse). Applies to the tree as of 0def9b80e (without the
+FX1a seam patch; the hunks do not overlap it). `git apply docs/handoff/art_fx1/FX3_A_seams.patch`.
+
+Shake fix (known bug): the effects' ctx.shake is the view's `_wheel` layer, never the BFightView (shaking the view blanked the FX
+layer one frame at contact; reproduced in the lab, gone with the wheel shaken). FxFightCtx.of_beat / of_card still pass `view`: build
+should pass `view.get("_wheel")` there too (core file, not touched here).
+
+In this patch (real piece, fight): refuse card + wedge (press_card / click_wedge refusals), sticker_slap `block` (the BLOCK status
+landing in BFightPlay._land_to). Call shape for every other event (the screens' own seams, per family; ctx keys in each family's
+header; Motion off returns null and the screen shows its end state):
+  FxStickerSlap.play({seed, at, size, label, poly_color, accent, shake}, host, false, &"<event>")
+    block retaken bought sold crew brief_sticker outcome_sticker crew_result go_stay heat_tag   (status stamps guard / mark / virus: keep)
+  FxStampThunk.play({seed, at, label, poly_color, accent, shake, budget}, host, false, &"<event>")
+    taken lost held target_acquired cleared site_claimed incoming closed saved level_up turn
+    (turn / saved: pass budget 0.15; lost / held / target_acquired are Moments: shake the wheel or board layer, not the view)
+  FxPeelAway.play({seed, at, size, to, label, poly_color, paint, budget}, host, false, &"<event>")
+    discard (to = Deleted tab) expiry (budget 0.2) undo (to = hand) toast_out overlay_close sell_tear_out reward_skip
+  FxRefuse.play({seed, at, poly}, host, false, &"<event>")
+    card wedge place price nothing_picked disabled_reason move
+Missing resolver hooks (FX0): status_decrease_expiry (no event when a status expires), a LOST / TAKEN result event on the fight
+(the cine owns it), card undo / put-back (no event), place_refused and move_refused (the reason is shown, no signal), hq / shop
+purchases (BOUGHT / SOLD) and the heat tag have only their screens' own state changes.
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 63e57e763..cd816126c 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -479,6 +479,8 @@ func _land_to(t: float) -> void:
+ 		if float(b["t0"]) + float(b["dur"]) * float(LAND[String(b["kind"])]) > t:
+ 			break
+ 		land(now, b, replay.trace)
++		if String(b["kind"]) == K_STATUS and String(b.get("id", "")) == DefaceMarks.ST_BLOCK and int(b["amt"]) > 0 and view != null 				and is_instance_valid(view):
++			view.call("fx3a_block", int(b["tgt"]), String(b.get("word", "")), _look.status_color(DefaceMarks.ST_BLOCK, "buff"))  # FX3-A seam
+ 		if int(b["k"]) >= 0:
+ 			replay.at = int(b["k"]) + 1
+ 		if String(b["kind"]) == K_SPIN and view != null and is_instance_valid(view):
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..3a07f78d7 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -1178,6 +1178,7 @@ func press_card(hi: int) -> void:
+ 	var c: TakeoverCardState = s.deck.hand[hi]
+ 	var w: Dictionary = fs.why_not(c)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"card", hi)
+ 		return
+ 	var d: BCardData = fs.C.card(c.k)
+ 	if TakeoverSession.TARGETED.has(d.target):
+@@ -1197,6 +1198,35 @@ func press_card(hi: int) -> void:
+ 	intent.emit("play:%d" % hi)
+ 
+ 
++## FX3-A seam: a refused card (`what` = &"card", `i` = hand index) or wedge (&"wedge", `i` = wedge): the pink pen X over it
++## (FxRefuse, whisper, nothing moves). Motion off: nothing plays and the refusal shows as before.
++func _fx3a_refuse(what: StringName, i: int) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var ctx: Dictionary = {"seed": hash([String(what), i, fs.s.turn])}
++	if what == &"card":
++		var card: Control = find_child("Card_%d" % i, true, false) as Control
++		if card == null:
++			return
++		var r := Rect2(card.get_global_rect().position - get_global_rect().position, card.get_global_rect().size)
++		ctx["at"] = r.get_center()
++		ctx["poly"] = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
++	else:
++		ctx["at"] = seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
++		ctx["poly"] = wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"]))
++	FxRefuse.play(ctx, self, false, what)
++
++
++## FX3-A seam: a BLOCK sticker lands on wedge `i` (the status gain's landing): the sticker_slap `block` drop, the wheel layer
++## (never this view: shaking the view blanked the FX layer for a frame) taking the 2 px shake. Colour: the owner's.
++func fx3a_block(i: int, word: String, color: Color) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var chord: float = 2.0 * (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5 * sin(deg_to_rad(float(k["SLOT_DEG"])) * 0.5)
++	var ctx: Dictionary = {"seed": hash(["block", i, fs.s.turn]), "label": word, "poly_color": color, "accent": color,
++		"at": seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5),
++		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel}
++	FxStickerSlap.play(ctx, self, false, &"block")
++
++
+ ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
+ func click_wedge(i: int) -> void:
+ 	if replay != null:
+@@ -1207,6 +1237,7 @@ func click_wedge(i: int) -> void:
+ 	var c: TakeoverCardState = fs.s.deck.hand[held]
+ 	var w: Dictionary = fs.target_why(c, i)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"wedge", i)
+ 		return
+ 	var hi: int = held
+ 	held = -1

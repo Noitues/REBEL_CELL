@@ -1,0 +1,648 @@
+{
+  "note": "Tag template proposal (designer item A, 2026-11-30). Breadth only: axes, values, carriers, hook vocabulary. See TAG_TEMPLATE.md. Defaults marked q = open question in QUESTIONS.md.",
+  "status": "BREADTH TEMPLATE, designer answers 1-7 applied 2026-11-30",
+  "families": {
+    "GUARD": {
+      "netrun": "BLOCK",
+      "raid": [
+        "BLOCK",
+        "MEND"
+      ],
+      "scaler": "guard / barricade hp"
+    },
+    "JAM": {
+      "netrun": "DISABLE",
+      "raid": [
+        "SLOW"
+      ],
+      "scaler": "jam stacks / held units"
+    },
+    "CORRODE": {
+      "netrun": "VIRUS",
+      "raid": [
+        "SHRED"
+      ],
+      "scaler": "virus / burn stacks, EXPOSED",
+      "new_raid_values": [
+        "BURN"
+      ]
+    },
+    "BLAST": {
+      "netrun": "SPLASH",
+      "raid": [
+        "BOMBARD"
+      ],
+      "scaler": "units / segments hit"
+    },
+    "HUNT": {
+      "netrun": "MARK",
+      "raid": [
+        "SNIPE"
+      ],
+      "scaler": "marks / priority targets"
+    },
+    "FUSE": {
+      "netrun": "DELAY",
+      "raid": [
+        "TRAP"
+      ],
+      "scaler": "charges / armed traps",
+      "new_raid_values": [
+        "TRAP"
+      ]
+    },
+    "STEER": {
+      "netrun": "POINTER",
+      "raid": [
+        "REDIRECT"
+      ],
+      "scaler": "moves / redirected units"
+    },
+    "FLOW": {
+      "netrun": "ENERGY",
+      "raid": [
+        "ECON"
+      ],
+      "scaler": "energy / credits"
+    },
+    "INTEL": {
+      "netrun": "DRAW",
+      "raid": [
+        "SUPPORT"
+      ],
+      "scaler": "cards drawn / reach granted"
+    },
+    "SURGE": {
+      "netrun": "FIRE",
+      "raid": [
+        "RATE"
+      ],
+      "scaler": "fires / shots",
+      "new_raid_values": [
+        "RATE"
+      ]
+    },
+    "MOMENTUM": {
+      "netrun": "CHAIN",
+      "raid": [
+        "ON_KILL_CHAIN"
+      ],
+      "scaler": "takes / kills this turn or round"
+    },
+    "RIG": {
+      "netrun": "POWER",
+      "raid": [
+        "KIT"
+      ],
+      "scaler": "powers in play / stars / slots"
+    },
+    "_colorless": {
+      "raid": [
+        "DAMAGE"
+      ]
+    }
+  },
+  "axes": {
+    "object_type": [
+      "card",
+      "unique",
+      "implant",
+      "talent",
+      "weapon",
+      "weapon_rider",
+      "mod",
+      "device",
+      "trait",
+      "trait_synergy",
+      "chain_seam",
+      "raid_relic",
+      "site_asset",
+      "cell_doctrine",
+      "class",
+      "assist"
+    ],
+    "scope": [
+      "NETRUN",
+      "RAID",
+      "CAMPAIGN",
+      "BOTH"
+    ],
+    "rarity": [
+      "STARTER",
+      "COMMON",
+      "UNCOMMON",
+      "RARE",
+      "EPIC",
+      "UNIQUE"
+    ],
+    "tier": [
+      "SIGNATURE",
+      "MAJOR",
+      "MINOR",
+      "SEAM"
+    ],
+    "class": [
+      "FIXER",
+      "GUNNER",
+      "HACKER",
+      "SAPPER",
+      "NEUTRAL"
+    ],
+    "range_band": [
+      "NEAR",
+      "MID",
+      "FAR"
+    ],
+    "position": [
+      "CROSSING",
+      "ALONE",
+      "LINKED",
+      "DUG_IN",
+      "NO_GO",
+      "FRONT"
+    ],
+    "defense": [
+      "ARMOR n",
+      "SHIELD n",
+      "HP"
+    ],
+    "target_state": [
+      "JAMMED",
+      "SLOWED",
+      "FROZEN",
+      "HELD",
+      "BURNING",
+      "CORRUPTED",
+      "EXPOSED",
+      "MARKED",
+      "PULLED",
+      "KNOCKED",
+      "DISRUPTED",
+      "STUNNED",
+      "REVEALED",
+      "HURT",
+      "LOW_HP"
+    ],
+    "segment_type": [
+      "CACHE",
+      "CORE",
+      "FIREWALL",
+      "ICE",
+      "NODE",
+      "RELAY",
+      "SPAWNER",
+      "TURRET"
+    ],
+    "segment_state": [
+      "MARKED",
+      "INFECTED",
+      "CORRODE",
+      "EXPOSED",
+      "WEAKENED",
+      "STUN",
+      "SEALED",
+      "CHARGED",
+      "GUARDED",
+      "JAMMED"
+    ],
+    "card_kind": [
+      "ATTACK",
+      "POWER",
+      "POS"
+    ],
+    "keyword": [
+      "EXHAUST",
+      "INNATE",
+      "RETAIN",
+      "ONE_PER_CELL",
+      "JUNK",
+      "UNPLAYABLE",
+      "AREA"
+    ],
+    "card_target": [
+      "none",
+      "corp",
+      "corpv",
+      "ours",
+      "adj",
+      "dir"
+    ],
+    "cost": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "X"
+    ],
+    "zone": [
+      "hand",
+      "draw",
+      "discard",
+      "exhaust"
+    ],
+    "campaign_tag": [
+      "CREW",
+      "INFO",
+      "WAR"
+    ],
+    "boss_ability (corp)": [
+      "carries target_kind, defense, damage_kind, target_state, segment_state, punished family"
+    ],
+    "run_event": [
+      "reward",
+      "shop",
+      "rest",
+      "netrun_start",
+      "netrun_end",
+      "raid_start",
+      "raid_end",
+      "site_claimed",
+      "site_lost",
+      "level_up",
+      "merge"
+    ],
+    "fire_pattern": [
+      "AUTO",
+      "HEAVY",
+      "RAMP",
+      "ALPHA",
+      "BUILD",
+      "TECH"
+    ],
+    "damage_type": {
+      "KINETIC": "normal; cut by ARMOR",
+      "ENERGY": "ignores ARMOR, weak to SHIELD",
+      "BURN": "DoT, vs INFANTRY",
+      "CRYO": "slow / freeze, vs FAST",
+      "SONIC": "stun, breaks SHIELD, vs RANGED / SWARM",
+      "VIRUS": "corruption DoT, spreads, vs ROBOT / VEHICLE"
+    },
+    "damage_tags": [
+      "PIERCE (passes SHIELD)",
+      "AP (ignores ARMOR)",
+      "EXPLOSIVE (area on impact)",
+      "LINE",
+      "CHAIN",
+      "SPLIT",
+      "INDIRECT",
+      "DELAYED",
+      "TRAP",
+      "DISRUPT",
+      "KNOCKBACK",
+      "DOT",
+      "SILENT"
+    ],
+    "delivery": [
+      "DIRECT",
+      "PLACED",
+      "AURA"
+    ],
+    "enemy_body": [
+      "INFANTRY",
+      "VEHICLE",
+      "ROBOT",
+      "BOSS"
+    ],
+    "enemy_behavior_pairs (default first)": {
+      "speed": [
+        "NORMAL",
+        "FAST",
+        "SLOW"
+      ],
+      "layer": [
+        "GROUND",
+        "FLYING"
+      ],
+      "reach": [
+        "MELEE",
+        "RANGED"
+      ],
+      "approach": [
+        "DIRECT",
+        "STEALTH"
+      ],
+      "entry": [
+        "FRONT",
+        "FLANK"
+      ],
+      "focus": [
+        "OBJECTIVE",
+        "OPERATIVES",
+        "DEVICES"
+      ],
+      "group": [
+        "SOLO",
+        "SWARM"
+      ]
+    },
+    "card_lifetime": [
+      "DECK",
+      "FIGHT",
+      "TURN"
+    ],
+    "card_origin": [
+      "REWARD",
+      "STARTER",
+      "CREATED",
+      "CORP"
+    ],
+    "card_enters": [
+      "DRAW",
+      "DISCARD",
+      "HAND",
+      "EXHAUST"
+    ],
+    "delayed_charge (both sides)": "state CHARGED(n turns, value, owner); triggers ON_CHARGE_SET, ON_DETONATE; filter IF_CHARGED(owner); answer = kill/defuse first or defense + integrity above the value (GUARD)"
+  },
+  "carries": {
+    "card": {
+      "scope": "NETRUN",
+      "carry": [
+        "rarity",
+        "class",
+        "family(1-2)",
+        "card_kind",
+        "keyword",
+        "cost",
+        "card_target",
+        "segment_state(applies)",
+        "damage_tags(target)",
+        "card_lifetime",
+        "card_origin",
+        "card_enters"
+      ]
+    },
+    "unique": {
+      "scope": "NETRUN",
+      "carry": [
+        "rarity=UNIQUE",
+        "class",
+        "family(1)"
+      ]
+    },
+    "implant": {
+      "scope": "NETRUN",
+      "carry": [
+        "rarity",
+        "family(1)",
+        "applies_to: FIGHT|BENCH|STREET (v1.2; raid halves removed, Q7 2026-12-02)"
+      ]
+    },
+    "talent": {
+      "scope": "BOTH",
+      "carry": [
+        "tier",
+        "class(signature)",
+        "family(1)"
+      ]
+    },
+    "cell_doctrine": {
+      "scope": "BOTH",
+      "carry": [
+        "family(1) or campaign_tag"
+      ]
+    },
+    "weapon": {
+      "scope": "RAID",
+      "carry": [
+        "rarity",
+        "class(bias)",
+        "family(0-2)",
+        "fire_pattern(1-2)",
+        "damage_type(1)",
+        "damage_tags(1)",
+        "delivery",
+        "range_band",
+        "target_state(applies)"
+      ]
+    },
+    "weapon_rider": {
+      "scope": "RAID",
+      "carry": [
+        "star(3|4)",
+        "family"
+      ]
+    },
+    "mod": {
+      "scope": "RAID",
+      "carry": [
+        "rarity",
+        "family(0-1)",
+        "damage_type(convert)",
+        "damage_tags(convert)",
+        "range_band"
+      ]
+    },
+    "device": {
+      "scope": "RAID",
+      "carry": [
+        "rarity",
+        "class(signature)",
+        "family(1)",
+        "delivery",
+        "damage_type",
+        "target_state(applies)"
+      ]
+    },
+    "trait": {
+      "scope": "RAID",
+      "carry": [
+        "class(signature)",
+        "family(1)"
+      ]
+    },
+    "trait_synergy": {
+      "scope": "RAID",
+      "carry": []
+    },
+    "chain_seam": {
+      "scope": "RAID",
+      "carry": []
+    },
+    "raid_relic": {
+      "scope": "RAID",
+      "carry": [
+        "rarity",
+        "family"
+      ]
+    },
+    "site_asset": {
+      "scope": "RAID",
+      "carry": [
+        "family",
+        "delivery"
+      ]
+    },
+    "class": {
+      "scope": "BOTH",
+      "carry": [
+        "class",
+        "family(2)",
+        "fire_pattern(affinity)"
+      ]
+    },
+    "assist": {
+      "scope": "BOTH",
+      "carry": [
+        "class(benched operative)",
+        "family(1)",
+        "rarity",
+        "uses=1 per fight",
+        "restock=ON_SHOP (paid)"
+      ],
+      "ruling": "designer P2 2026-11-30"
+    }
+  },
+  "hooks": {
+    "triggers": {
+      "both": [
+        "ON_FIGHT_START|ON_RAID_START",
+        "ON_TURN_START|ON_ROUND_START",
+        "ON_TURN_END|ON_ROUND_END",
+        "ON_FIRST(n, per)",
+        "ON_EVERY_NTH(n)",
+        "ON_APPLY(state)",
+        "ON_STATE_EXPIRES(state)",
+        "ON_DAMAGE_TAKEN",
+        "ON_BLOCKED",
+        "ON_LOSE(segment|site|operative)"
+      ],
+      "netrun": [
+        "ON_PLAY(family|card_kind|keyword|cost)",
+        "ON_TAKE",
+        "ON_DRAW",
+        "ON_EXHAUST",
+        "ON_DISCARD",
+        "ON_SHUFFLE",
+        "ON_POINTER_LANDS",
+        "ON_FIRE",
+        "ON_CARD_ENTERS(origin, zone)",
+        "ON_CHARGE_SET",
+        "ON_DETONATE",
+        "ON_ASSIST_USED"
+      ],
+      "raid": [
+        "ON_PLACE",
+        "ON_SHOT",
+        "ON_FIRST_SHOT",
+        "ON_HIT(damage_type|tag)",
+        "ON_KILL(body|behavior)",
+        "ON_SMASH",
+        "ON_UNIT_ENTERS(range|cell)",
+        "ON_REDIRECT"
+      ],
+      "campaign": [
+        "ON_REWARD",
+        "ON_SHOP",
+        "ON_LEVEL_UP",
+        "ON_MERGE",
+        "ON_SITE_CLAIMED",
+        "ON_SITE_LOST",
+        "ON_HEAT"
+      ],
+      "netrun_street": [
+        "ON_NODE_ENTER(node_kind)",
+        "ON_STREET_REWARD(take|skip)"
+      ]
+    },
+    "filters": [
+      "IF_FAMILY",
+      "IF_TARGET(body|behavior)",
+      "IF_TARGET_STATE",
+      "IF_DEFENSE",
+      "IF_SEGMENT_TYPE",
+      "IF_CLASS",
+      "IF_FIRE_PATTERN",
+      "IF_DAMAGE_TYPE",
+      "IF_DAMAGE_TAG",
+      "IF_POSITION",
+      "IF_RANGE",
+      "IF_COUNT",
+      "IF_LOW",
+      "IF_SCOPE",
+      "IF_CHARGED(owner)"
+    ],
+    "scalers": [
+      "PER_COUNT(x, zone|field|crew|wheel|this_turn|this_round)",
+      "PER_STACK(state)",
+      "PER_STAR",
+      "PER_LEVEL",
+      "EQUAL_TO(x)",
+      "X_COST",
+      "RAMP",
+      "MULTIPLY",
+      "PERMANENT"
+    ],
+    "verbs": [
+      "DAMAGE",
+      "APPLY(state)",
+      "GAIN(resource)",
+      "DRAW",
+      "CREATE(card)",
+      "MOVE(enemy|pointer)",
+      "BLOCK",
+      "PLACE",
+      "REPEAT",
+      "CONVERT(x as y)",
+      "MODIFY_RULE",
+      "SPREAD(state)"
+    ]
+  },
+  "gate_after_depth_pass": "no ORPHAN tag, no UNANSWERED enemy behavior, every grower at verdict OK, boss balance target met",
+  "units_today (non-default only)": {
+    "T Trooper": [
+      "INFANTRY"
+    ],
+    "B Bike": [
+      "VEHICLE",
+      "FAST"
+    ],
+    "D Drone": [
+      "ROBOT",
+      "FLYING"
+    ],
+    "E EMP Drone": [
+      "ROBOT",
+      "FLYING",
+      "RANGED",
+      "focus OPERATIVES"
+    ],
+    "F Flanker": [
+      "INFANTRY",
+      "RANGED",
+      "FLANK",
+      "focus OPERATIVES"
+    ],
+    "H Heavy": [
+      "INFANTRY",
+      "ARMOR 1"
+    ],
+    "R Riot": [
+      "INFANTRY",
+      "ARMOR 2"
+    ],
+    "S Sniper": [
+      "INFANTRY",
+      "RANGED",
+      "focus OPERATIVES"
+    ],
+    "M Mortar": [
+      "VEHICLE",
+      "RANGED (INDIRECT)",
+      "focus OPERATIVES"
+    ],
+    "W Wrecker": [
+      "VEHICLE",
+      "focus DEVICES"
+    ],
+    "HQ boss abilities": [
+      "BOSS"
+    ]
+  },
+  "boss_balance_target (designer 7)": "mean win rate over reference builds about equal per boss; single builds may be strong vs one boss and weak vs another; builds = primary family + supplemental answers",
+  "sources": [
+    "designer rulings A-D, P2, answers 1-7 (2026-11-30)",
+    "HQ_BOSSES.md game-v2 2a01c9daa (triage, mutation, bloom buds)"
+  ],
+  "version_note": "v1.2 (2026-12-02): ON_ASSIST_USED netrun, street triggers, AREA keyword, implants NETRUN only."
+}

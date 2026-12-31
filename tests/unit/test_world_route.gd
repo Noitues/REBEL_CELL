@@ -202,16 +202,14 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 
 
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
-	var corp: CorporationData = load("res://content/corporations/solace.tres")
 	var seen := {}
-	for s in corp.city_grid.sites:
-		var there := RunWorld.place_of(corp, s.id)
-		assert_eq(there, RunWorld.place_of(corp, s.id))
-		assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
-		assert_gte(_world.layer.street_of(there.x, there.y).x, 0, "%s has a street" % s.id)
-		var key := "%d %s" % [mini(s.tier, 3), there]
-		assert_false(seen.has(key) and s.tier < 4, "%s and %s" % [s.id, seen.get(key)])
-		seen[key] = s.id
+	for tier in range(1, 4):
+		for order in 5:  # the campaign has five sites of each tier
+			var there := RunWorld.place_of(tier, order)
+			assert_false(there.x in [CityViewModel.HOME, CityViewModel.THEIRS])
+			assert_gte(_world.layer.street_of(there.x, there.y).x, 0, "%d of tier %d has a street" % [order, tier])
+			assert_false(seen.has(there), "%d of tier %d and %s" % [order, tier, seen.get(there)])
+			seen[there] = "%d of tier %d" % [order, tier]
 
 
 func test_the_street_chooses_houses_that_hold_every_room_of_the_run() -> void:

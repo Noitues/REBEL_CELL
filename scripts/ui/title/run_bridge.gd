@@ -33,7 +33,10 @@ var _run: CameraRun
 var _picture := TextureRect.new()
 var _photo: RunnerPhoto
 var _word: Label
-var _to := ""  # the scene that is waited for
+var _waiting := false  # for the next page
+var _ready_of := Callable()
+## Where the photo goes when the run's page is there: the crew's tab.
+var photo_to := Rect2()
 var _then := Callable()
 var _waited := 0.0
 var _seen := 0
@@ -46,61 +49,52 @@ static func under_way() -> RunBridge:
 	return _now if is_instance_valid(_now) and not _now.is_queued_for_deletion() else null
 
 
-## The phases of a run that wait in a room of its street.
-const IN_ROOM: Array[RunState.Phase] = [RunState.Phase.COMBAT, RunState.Phase.REWARD, RunState.Phase.SHOP, RunState.Phase.EVENT, RunState.Phase.REST,
-	RunState.Phase.WORKSHOP]
-
-
 ## True when the open run waits in a street of the World: before a choice, or in a room of it.
-static func takes(s: NetrunSession) -> bool:
-	return s != null and RunWorld.is_on() and s.run.kind != "boss" and RunManager.corporation != null and s.run.map != null \
-		and (s.run.phase == RunState.Phase.MAP or s.run.phase in IN_ROOM and s.run.current_node_id != &"")
+static func takes(run: RunOnStreet) -> bool:
+	return run != null and RunWorld.is_on() and not run.at_their_hq and (not run.in_room or run.current != "")
 
 
 ## Where the run's page will have its camera (`WorldRouteView`): there the flight ends; before the room, if the run is in one. Null when the run does not fit the World's street.
-static func stand_of(route: WorldRouteData, s: NetrunSession, screen: Vector2) -> WorldPose:
+static func stand_of(route: WorldRouteData, run: RunOnStreet, screen: Vector2) -> WorldPose:
 	if route.error != "":
 		return null
 	route.set_picture(screen, StreetRouteView.usable_of(screen))
-	var options: Array = []
-	for id in s.available_nodes():
-		options.append(String(id))
-	return route.decision_state(String(s.run.current_node_id), options)["stand"]
+	return route.decision_state(run.current, run.options)["stand"]
 
 
-## From the title of `city` down to the open run. The photo comes from `from` on the screen. False: not from here, the caller goes the old way.
-static func down(screen: Control, city: TitleCity, from: Vector2) -> bool:
-	var s := RunManager.netrun
-	if not takes(s) or under_way() != null:
+## From the title of `city` down to the open `run`. The photo comes from `from` on the screen; `change` puts the run's page up when the camera is there,
+## `ready` says that it may be seen. False: not from here, the caller goes the old way.
+static func down(screen: Control, city: TitleCity, from: Vector2, run: RunOnStreet, change: Callable, ready: Callable = Callable()) -> bool:
+	if not takes(run) or under_way() != null:
 		return false
-	var route := RunWorld.route(s, RunManager.corporation, screen.size)
-	var goal := stand_of(route, s, screen.size)
+	var route := RunWorld.route(run, screen.size)
+	var goal := stand_of(route, run, screen.size)
 	if goal == null:
 		return false
 	var b := _begin(screen, city)
 	b._route = route
 	b._goal = goal
-	RunManager.warm(RunManager.NETRUN_SCENE)
-	b._bring({"class_id": s.run.operative.class_id, "name": s.run.operative.name}, from, screen.size)
+	b._ready_of = ready
+	b._bring(run.who, from, screen.size)
 	b._run = CameraRun.start(b, city.to_run(route.site, goal), b._show_down)
-	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.NETRUN_SCENE, b._clear_up), CONNECT_ONE_SHOT)
+	b._run.ended.connect(func(_skipped: bool) -> void: b._change(change, b._clear_up), CONNECT_ONE_SHOT)
 	return true
 
 
 ## From the street of `view` home to the title. False: the camera is in a room, or the street does not stand.
-static func home(screen: Control, view: StreetRouteView) -> bool:
+## `change` puts the title up while the picture is held.
+static func home(screen: Control, view: StreetRouteView, change: Callable) -> bool:
 	var there := view as WorldRouteView
 	if there == null or not there.visible or there.room_now() != null or not there.rig.is_prepared() or under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
 	b._route = there.data as WorldRouteData
-	RunManager.warm(RunManager.TITLE_SCENE)
 	b._picture.visible = true
 	b._picture.modulate.a = 0.0
 	b._small = b.create_tween()
 	var t := b._small
 	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
-	t.tween_callback(b._change.bind(RunManager.TITLE_SCENE, b._fly_home))
+	t.tween_callback(b._change.bind(change, b._fly_home))
 	return true
 
 
@@ -180,7 +174,7 @@ func _clear_up() -> void:
 	_clear = 0.0
 	if _photo == null:
 		return
-	var tab: Rect2 = (get_tree().current_scene.get(&"hud") as HudBar).crew_tab()
+	var tab: Rect2 = photo_to
 	var to := tab.get_center() if tab.has_area() else Vector2(_picture.size.x * 0.5, 0.0)
 	_small = create_tween()
 	var t := _small.set_trans(PHOTO_TRANS).set_ease(PHOTO_EASE)
@@ -244,26 +238,24 @@ func _saved() -> Label:
 
 # --- The change of scene ------------------------------------------------------------------------
 
-func _change(scene: String, then: Callable) -> void:
+func _change(put_up: Callable, then: Callable) -> void:
 	_picture.visible = true
 	_picture.modulate.a = 1.0
-	_to = scene
+	_waiting = true
 	_then = then
-	RunManager.change_scene(scene)
-	if not RunManager.scene_switching_enabled:
-		queue_free()
+	put_up.call()
 
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_run) and _run.running() and _route != null and _goal != null and _city.world.street.is_done():
 		_run.go_on()
-	if _to != "":
+	if _waiting:
 		_waited += delta
 		if not _there():
 			return
 		_seen += 1
 		if _seen > DRAWN:
-			_to = ""
+			_waiting = false
 			_then.call()
 	elif _clear >= 0.0:
 		_clear += minf(delta, EdgeLayer.LOOK.longest_step)
@@ -272,9 +264,6 @@ func _process(delta: float) -> void:
 			queue_free()
 
 
-## The next screen is there and ready to be seen.
+## The next page is ready to be seen.
 func _there() -> bool:
-	var now := get_tree().current_scene
-	if now == null or now.scene_file_path != _to:
-		return false
-	return _waited > LONGEST or not now.has_method(&"arrival_ready") or now.call(&"arrival_ready")
+	return _waited > LONGEST or not _ready_of.is_valid() or bool(_ready_of.call())

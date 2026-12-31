@@ -175,7 +175,6 @@ func _hold() -> void:
 	_waiting = true
 	seek(_wait_at())
 	_go.visible = true
-	_go.grab_focus()
 
 
 func _rest() -> void:
@@ -183,7 +182,6 @@ func _rest() -> void:
 	_asked = true
 	seek(_look.length(_row()))
 	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
-	verb.grab_focus()
 	rested.emit()
 
 
@@ -192,6 +190,15 @@ func leave(k: float) -> void:
 	modulate.a = 1.0 - k
 	if place != null:
 		place.leave(k)
+
+
+## Enter and space press the one button there is (no control takes focus: FOCUS1).
+static func _accept() -> Shortcut:
+	var key := InputEventAction.new()
+	key.action = &"ui_accept"
+	var out := Shortcut.new()
+	out.events = [key]
+	return out
 
 
 ## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
@@ -367,14 +374,14 @@ func _build_words() -> void:
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
-	verb.sticker.outlined = false
+	verb.shortcut = _accept()
 	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
 	verb.sticker.fit_fold_room(verb.sticker.text)  # (in the tree only) its corner lifts under the focus: never over a letter
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
 	_go.name = "GoOn"
 	_go.visible = false
-	_go.sticker.outlined = false
+	_go.shortcut = _accept()
 	_go.pressed.connect(go_on)
 	add_child(_go)
 	_go.sticker.fit_fold_room(_go.sticker.text)

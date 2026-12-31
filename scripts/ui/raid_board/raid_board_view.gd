@@ -235,7 +235,8 @@ func at_end() -> bool:
 	return _index >= model.frames.size() - 1
 
 
-## The raid is over and nothing is left to choose: the board goes, the city stays. `left` says when.
+## The raid is over and nothing is left to choose: the board goes, the city stays, and the camera stays where the ending has left it: at the house, or over
+## the whole raid. `left` says when.
 func leave_board() -> void:
 	if _leaving >= 0.0:
 		return
@@ -249,9 +250,7 @@ func leave_board() -> void:
 	_ending_due = false
 	_leaving = 0.0
 	_homes.clear()
-	_door = false
-	if _in > 0.0:
-		_leave(RaidBoardEndings.LOOK.leave_door)
+	_stay = INF
 	for p in _parts:
 		p.leaves_board()
 	if Settings.reduce_motion:
@@ -272,9 +271,9 @@ func leaving() -> bool:
 func leave_now() -> void:
 	if not leaving():
 		return
-	_in = 0.0
+	_in = _goal
 	_pan = 1.0
-	stage.push(_close, 0.0)
+	stage.push(_close, _in)
 	_leaving = RaidBoardEndings.LOOK.leave_over
 	_go_from_board(0.0)
 
@@ -284,10 +283,11 @@ func _go_from_board(delta: float) -> void:
 	var times := RaidBoardEndings.LOOK
 	if report.paper != null:
 		report.position.y += size.y * delta / times.leave_report
+		report.lighten(clampf(report.position.y / size.y, 0.0, 1.0))
 		if report.position.y >= size.y or delta <= 0.0:
 			report.clear()
 			report.position.y = 0.0
-	if _in > 0.0:
+	if _in != _goal or _pan < 1.0:
 		return
 	_leaving += delta
 	var out := smoothstep(0.0, times.leave_panels, _leaving)
@@ -303,11 +303,11 @@ func _go_from_board(delta: float) -> void:
 		elif c in [_paper, fuse]:
 			to = Vector2(from.x, -c.size.y - EDGE * 2.0)
 		c.position = from.lerp(to, out)
-	var dark := smoothstep(times.leave_plan, times.leave_planned, _leaving)
+	var dark := smoothstep(times.leave_plan, times.leave_planned, _leaving) if _goal <= 0.0 else out  # at the house there is no blueprint to wait for
 	marks.modulate.a = 1.0 - dark
 	var all := PencilShapes.bounds(PackedVector2Array(model.corners))
 	stage.plan_within(model.target_at((model.data["targets"] as Array).size() - 1), lerpf(all.size.length() + times.leave_soft, 0.0, dark), times.leave_soft)
-	if _leaving < times.leave_over:
+	if _leaving < (times.leave_over if _goal <= 0.0 else times.leave_panels):
 		return
 	_leaving = INF
 	var middles := {}
@@ -319,6 +319,9 @@ func _go_from_board(delta: float) -> void:
 	for q in record.marks:
 		if q["kind"] != RaidOverRecord.Mark.NONE:
 			q["half"] = marks.mark_size(q["kind"] == RaidOverRecord.Mark.LOOP) * 720.0 / size.y
+			q["under"] = q["at"]
+	for p in _parts:
+		p.hands_over(record)
 	left.emit(record)
 
 

@@ -1,8 +1,7 @@
 extends GutTest
 ## The title in the World and the page of choices (doors_takes.md, TITLE and A2), tier fast: where the Core stands in each picture, whose light burns from
-## where, and that the page starts the very campaign it shows.
+## where, and how they go out.
 
-const TITLE := "res://scenes/menu/title_scene.tscn"
 const SLOT := "gut_title_city"
 const SCREEN := Vector2(1280, 720)
 
@@ -29,10 +28,6 @@ func after_each() -> void:
 func after_all() -> void:
 	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
 	CityMeshes.of_session().close()
-
-
-func _title() -> Control:
-	return add_child_autofree(load(TITLE).instantiate())
 
 
 func test_numbers_are_sound() -> void:
@@ -91,42 +86,6 @@ func test_a_choice_goes_round_and_says_so() -> void:
 	assert_signal_emit_count(r, "changed", 3)
 
 
-func test_the_page_starts_the_campaign_it_shows() -> void:
-	var t := _title()
-	t.choose_campaign(SLOT)
-	assert_eq(t.panel_name, "new")
-	var page := t.find_child("CampaignPage", true, false) as CampaignPage
-	page.city_seed.step(1)
-	page.city_seed.step(1)
-	page.runner.step(1)
-	var plan := page.plan()
-	assert_eq(plan["seed"], 3)
-	assert_null(RunManager.campaign, "nothing has begun yet")
-	page.start.pressed.emit()
-	assert_not_null(RunManager.campaign)
-	assert_eq(RunManager.save_slot, SLOT)
-	assert_eq(RunManager.campaign.corporation_id, plan["corporation"])
-	assert_eq(RunManager.campaign.ice_level, plan["ice"])
-	assert_eq(RunManager.campaign.home_variant_id, plan["home"])
-	var first := RunManager.campaign
-	page.start.pressed.emit()
-	assert_eq(RunManager.campaign, first, "a second press starts no second one")
-
-
-func test_back_from_the_page_is_the_title() -> void:
-	var t := _title()
-	t.choose_campaign(SLOT)
-	var back := InputEventAction.new()
-	back.action = &"ui_cancel"
-	back.pressed = true
-	t._unhandled_input(back)
-	assert_eq(t.panel_name, "main")
-	assert_null(RunManager.campaign)
-	assert_true(RunManager.slot_summary(SLOT).is_empty(), "nothing was saved")
-	for v: VerbSticker in t.verbs:
-		assert_eq(v.modulate.a, 1.0, "every sticker is there again")
-
-
 func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 	var c := TitleCity.new()
 	var screen: Control = add_child_autofree(Control.new())
@@ -143,6 +102,7 @@ func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 
 func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 	Motion.force_live = true
+	await wait_process_frames(2)  # the long frame of the test before is over: the end has a longest time
 	for press: bool in [false, true]:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]

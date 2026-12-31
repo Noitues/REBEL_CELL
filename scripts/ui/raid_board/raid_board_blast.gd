@@ -25,6 +25,11 @@ var _done: Dictionary = {}  # what has happened: "id met", "id down"
 var _over := false  # somebody pressed: all of it has
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(trails) and trails.get_parent() == null:  # no city was built: it never got there
+		trails.free()
+
+
 func built(stage: RaidBoardStage) -> void:
 	_tumble = RaidBoardTumble.new(view.look)
 	if trails.get_parent() == null:

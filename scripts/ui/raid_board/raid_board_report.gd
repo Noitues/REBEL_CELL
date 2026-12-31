@@ -109,6 +109,11 @@ func clear() -> void:
 	_sheets.queue_redraw()
 
 
+## The board is left and the paper slides away, `share` of the way: the light comes back with it.
+func lighten(share: float) -> void:
+	_dark.modulate.a = LOOK.report_dim * (1.0 - share)
+
+
 ## Shows the report on `result` (RaidBoardModel's last frame) of the raid on `site`, its centre as near to `at` as the screen allows;
 ## `jump` puts all of it there at once. `targets` are the names of the places the last raid went for: only they get a row, of all the places
 ## the result knows (an ordinary raid says none: its site is in the head).

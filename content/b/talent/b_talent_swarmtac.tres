@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SWARM TACTICS"
+text = "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
+class_id = "HACKER"
+ops = {
+"base": [{
+"field": "shots",
+"if": {
+"c": "r_tag",
+"tag": "AUTO"
+},
+"mode": "add",
+"n": {
+"cap": {
+"lv": "swarmTacMax"
+},
+"count": "r_auto_ops_near",
+"radius": 2
+},
+"op": "r_act"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "HACKER"
+grower_tier = "SIGNATURE"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": "PER_COUNT",
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_swarmtac"
+proto_id = "SWARMTAC"
