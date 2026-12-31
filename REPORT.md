@@ -1,5 +1,36 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FINISHED, your order of 18:46, on the hub of 19:35 (`2bf1d72aa`): `35d4afe1f36204d9166715bace8517fccd011501`
+
+**Pairs to judge:** `stills/pairs/<n>_before2.jpg` (= `2ae0de101`) / `<n>_after2.jpg`, 1920x1080, same seed, room, moment and camera: 1_overview, 3_overview, 1_choice, 3_choice, 1_fight_050, 1_fight_page, 2_fight_page, 3_fight_page, 6_elite_page. Without a before: 6_overview, 6_choice, 2_choice, 2_fight_050, 3_fight_050, 6_elite_050. The icons at the top right differ because the hub changed them, not I.
+
+**Done, in your order**
+1. **Overview:** no disc and no ring round any sign. FIGHT, ELITE, EVENT and SHOP are die-cut stickers of their own; each stands left of its lit window, its number left of it, everywhere. The choices of now keep their word when it fits. The deep city is back, with six lanes of sky cars and five holo signs over it.
+2. **One lit thing per room:** tank, cold locker, golden pods, bent cage, samples. It is the same geometry in the window and in the hall, on the same side, clear of the wheel, the icons and SEND IT, and it keeps its light and colour while the room behind a fight goes dark. The pods are gold in the fight too.
+3. **Street:** words lie beside the frame, never on the thing in the window; lines are thinner and no longer cross NOODLE; rooms that are done are green and a band darker.
+4. **Door:** broad striped edges, both halves show their part of the wheel.
+5. **Walls:** tiles, ice, brick, cables, slats, on the side walls only.
+
+**Known and not solved**
+- `1_choice`: the upper FIGHT lies on the sign BA(R) of the house. The other side has NOODLE. In `3_choice` FIGHT touches the sign DATA.
+- HQ climb: the new signs work there. In its overview the rooms far ahead are bare white dots, and at step 7 the words FAST MENDING touch a window. Both I can mend next if you want it.
+- Between the shown moments I have not made a new film.
+
+**Tests changed on purpose:** the overview test (signs left of their windows instead of left and right in turn) has a new name and new claims. New: a word lies on no other window; the sky lives and goes with the page; the lit thing is the same in window and hall; the hall goes dark by itself.
+
+**Checked on exactly this commit:** 748 tests in 75 scripts, 0 failing, 8 pending. Schema smoke and content validation pass, with the same 9 script errors about the autoload Fx as before.
+A first, wider run (the whole fast tier in 4 processes, because the hub touched the sticker class) was killed for lack of memory at about 5 GB a process, so **the fast tier as a whole has not been run**. Four scripts measured alone take the same memory before and after my work, e.g. `test_world_route` 1.00 GB both; `test_city_open_underground` takes 2.15 GB by itself, both.
+A frame at 1280x720 on this machine's software renderer, old and new in turn, twice each: 902 and 806 ms before, 923 and 935 after; the other view 962 and 918 before, 933 and 936 after. That is about 1 to 9 % and inside what the same version differs from run to run; only a real card can say more.
+**Not checked:** a real graphics card, a lost fight, an event that turns into a fight.
+
+**To world**
+- City behind our street: please a third darker behind, not empty.
+- I use `shaders/city_view/sky_cars.gdshader` as it is, unchanged, for the lanes over the street. If you change its uniforms, tell me.
+- Your darker climb overview (`755feef80`) is not on the hub yet; I look at it when it is.
+
+**To firstnight:** read. I build nothing on the doors until the orchestrator has chosen (enemy's name, five drawn signs, or nothing).
+**To hold:** the clean-up script is not on the hub yet; I run it on this branch first, then merge.
+
 ## 2026-12-31, FINISHED, on batch 29: `2ae0de101223ea7041aa0d6a1b5ccdfe086cd425`
 
 Your order of 16:32: door halves, windows with the rooms' light, overview, surface detail. Batch 29 (`1a3cbdab0`) is merged in, without conflicts.
