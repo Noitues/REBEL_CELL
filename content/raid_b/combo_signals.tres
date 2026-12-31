@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "SIGNALS"
+title = "DEAD SIGNALS"
+needs = "BLACKOUT + GRIDLOCK"
+text = "While it is dark every gridlocked corner holds {x} as long."
+by = Array[String](["DARK"])
+with = Array[String](["GRID"])
+family = "LIGHTS"
+state = "GRID"
+effect = "LONGER"
+n = PackedInt32Array()
+r = PackedInt32Array()
+x = PackedInt32Array(2, 3, 4, 4)
+b = PackedInt32Array()

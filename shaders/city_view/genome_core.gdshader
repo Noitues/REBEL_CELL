@@ -180,7 +180,7 @@ vec3 bridge_tube(vec3 p, vec3 n, vec3 d, vec3 light, float on) {
 	else if (n.y > 0.5) c = mix(light * 0.22, ICE * 1.1, step(abs(fract(along / 0.55) - 0.5), 0.2) * 0.5);
 	else c = up < 0.10 || up > 0.9 ? ICE * 1.25 : (up < 0.2 ? light * 0.85 : light * 0.07 + vec3(0.01, 0.03, 0.045));
 	c = mix(c, vec3(0.02, 0.035, 0.04), ribs * step(-0.5, n.y));
-	return mix(vec3(0.02, 0.03, 0.03) + LIME * (up < 0.03 || up > 0.97 ? 0.9 : 0.0) + vec3(0.0, 0.02, 0.03), c, on);
+	return mix(vec3(0.02, 0.03, 0.03) + LIME * (abs(n.y) < 0.5 && (up < 0.07 || (up > 0.45 && up < 0.49)) ? 0.9 : 0.0) + vec3(0.0, 0.02, 0.03), c, on);
 }
 
 // The towers' light in the wet ground at `p`: where the mirrored look meets a strand, drawn long and torn by the puddles.
