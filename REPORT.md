@@ -104,6 +104,29 @@ On 54d5078cf. **Look at** `films/city_before_after.jpg` (left before, right afte
 **All of it can be turned** in `CityViewLookData`: core_quarter, neon_life, traffic_life, bank_life, our_glow, their_beam.
 
 **Tests:** 7 scripts chosen by diff, 96 tests; then 16 with title, first night, world, tower and all that scan the sources, 140 tests; 0 failing in both. Full suite not run.
+# THE LIT CITY HAS SHAPES: 87eb7a85f
+
+On f56132e27. **For the critics:** the new sheet `films/city_five_states.jpg`, single pictures in `films/city_states/`. **For you:** `films/city_before_after.jpg` (left f56132e27, right now) and `films/city_before_after_blurred.jpg` (the same, blurred by 40 px).
+
+**1. The speckle:** windows on ground that is not ours keep together: quarters lit, quarters nearly dark, patches of about 600 m; their roof lights and small signs follow. Counted in the first picture: lit area 23 % less in the east, 33 % less by Solace. The contrast from block to block rose from 0.25 to 0.65 and from 0.35 to 0.62.
+
+**2. Five main roads** shine as guides, white-green on theirs, warm on ours. The game picks them from the city: the longest straight runs with houses on both sides. From the slant the houses hide the road itself, so its light also lies on the walls and roofs beside it. **Not fully what you asked:** by Solace and through the teal quarter they read as one line; in the east high houses still break them into pieces.
+
+**3. Neon** is half as strong again.
+
+**4. The last picture** keeps its blue quarters and its water: the water holds 80 % more light everywhere, the bank more of the city's.
+
+**The blurred check,** brightness of 255 in the first picture: ours 104 and warm, Solace 85 and cold, nobody's east 38, the bay 50. In the last: ours 74, Solace 53, the bay 58. So ours leads in both, but **in the last picture the bay is a little brighter than Solace,** which has lost its powers by then. The coast reads in all five. If Solace should stay second to the end, raise `core_least`.
+
+**Numbers** in `CityViewLookData`: their_blocks, guide_life, neon_life, water_life, bank_life, core_quarter, our_gain. How many roads: `CityGuides.MANY`. The size of the patches is in the shader (`cv_blocks`).
+
+**Cost:** still 15 draw calls and 247 000 triangles. A picture takes 551 and 594 ms on the software renderer; the shaders of f56132e27 took 583 in the same hour, so no difference I can measure. Finding the roads takes about 50 ms once, on the thread that builds the city. Not measured on a real card.
+
+**Other views looked at,** as stills: title, Solace's quarter from the street's height, a street, a raid's map. Nothing wrong there. Not looked at: the first night and the end of a campaign in motion.
+
+**Tests:** 5 scripts by diff, 57 tests; then 16 scripts with title, world, first night, tower and all that scan the sources, 157 tests; 0 failing in both. New test for the main roads. Full suite not run.
+
+**Still open, cityraid's:** right after DEFEND the lamps of two places flash, the Heat line says RAID AT 50 and their way is drawn again as an arc.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
