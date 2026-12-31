@@ -79,6 +79,23 @@ func test_each_book_opens_and_goes_back() -> void:
 	assert_signal_emitted(table, "closed")
 
 
+func test_the_mouse_alone_finds_the_way_back() -> void:
+	watch_signals(table)
+	var sticker := table.find_child("Back", true, false) as Control
+	var beside := Vector2(1270, 710)
+	for way: Vector2 in [sticker.get_global_rect().get_center(), beside]:
+		_click(table.books[HqTable.CHEST].get_global_transform() * Vector2(150, 70))
+		await _settled()
+		assert_eq(table.picked_place, HqTable.CHEST)
+		var closed: int = get_signal_emit_count(table, "closed")
+		_click(way)
+		await _settled()
+		assert_eq(table.picked_place, -1, "the open book goes back first")
+		assert_signal_emit_count(table, "closed", closed)
+		_click(way)
+		assert_signal_emit_count(table, "closed", closed + 1, "then HQ closes")
+
+
 func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
 	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
