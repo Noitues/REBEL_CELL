@@ -442,7 +442,9 @@ func quit_to_main() -> void:
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
 func confirm_quit() -> void:
-	_open_exit(ExitDialogs.quit(false), func() -> void: RunManager.quit_game())
+	_open_exit(ExitDialogs.quit(false), func() -> void:
+		if not RunManager.quit_game():  # not saved: it says so and asks again
+			_open_exit(ExitDialogs.not_saved(), RunManager.quit_game.bind(true)))
 
 
 ## Opens `d` over the menu, centred on the screen as its panel takes its size, `on_yes` on its

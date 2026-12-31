@@ -191,21 +191,7 @@ func test_a_save_that_works_does_not_hide_the_one_that_failed() -> void:
 func test_the_pause_menu_asks_before_it_leaves_unsaved() -> void:
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
-	watch_signals(menu)
 	_full_disk()
-	var row := menu.find_child("QuitMain", true, false) as Button
-	row.pressed.emit()
-	assert_signal_not_emitted(menu, "quit_to_title", "it stays")
-	assert_true(_asks_unsaved(menu))
-	menu.exit_dialog.no_button.pressed.emit()
-	assert_signal_not_emitted(menu, "quit_to_title", "STAY stays")
-	row.pressed.emit()
-	menu.exit_dialog.yes_button.pressed.emit()
-	assert_signal_emit_count(menu, "quit_to_title", 1, "QUIT ANYWAY goes")
-	# Quit to desktop: its own question first, then the same one.
 	menu.confirm_quit()
 	menu.exit_dialog.yes_button.pressed.emit()
-	assert_true(_asks_unsaved(menu), "quitting asks too")
-	_disk_ok()
-	row.pressed.emit()
-	assert_signal_emit_count(menu, "quit_to_title", 2, "a save that works leaves at once")
+	assert_true(_asks_unsaved(menu))

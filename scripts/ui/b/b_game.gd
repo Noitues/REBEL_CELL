@@ -107,6 +107,8 @@ var mounts: Dictionary = {}
 var save_path: String = SAVE_PATH
 ## SAVE2: the campaign is saved after every applied move; the session log goes to `log_dir` (tests point both elsewhere).
 var autosave: bool = true
+## How the program is left (a test puts its own in).
+var leave_program: Callable = func() -> void: get_tree().quit()
 var session_log_on: bool = true
 var log_dir: String = BSessionLog.DIR
 var session_log: BSessionLog = null
@@ -478,6 +480,7 @@ func save_game(quiet: bool = false) -> bool:
 		return false
 	# SAVE2: through the temp file; a failed write leaves the last good save as it was
 	if not BSaveFile.write_atomic(save_path, BCampaignSave.to_text(BCampaignSave.save(gs))):
+		SignalBus.save_failed.emit(save_path, FileAccess.get_open_error())  # NOT SAVED, whoever asked for it
 		if not quiet:
 			_msg.text = tr("The save could not be written.")
 		return false
@@ -980,9 +983,21 @@ func _confirm_quit() -> void:
 	if _quit_dialog != null and is_instance_valid(_quit_dialog):
 		return
 	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
+	_ask_to_quit(d, _quit)
+
+
+## Saves once more and goes; when that fails it says so and asks again: nobody leaves without knowing it.
+func _quit() -> void:
+	if gs == null or not autosave or save_game(true):
+		leave_program.call()
+	else:
+		_ask_to_quit(ExitDialogs.not_saved(), leave_program)
+
+
+func _ask_to_quit(d: ConfirmDialog, then: Callable) -> void:
 	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
 	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
-	d.confirmed.connect(func() -> void: get_tree().quit())
+	d.confirmed.connect(then)
 	_quit_dialog = d
 	add_child(d)
 

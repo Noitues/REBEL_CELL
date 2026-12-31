@@ -117,3 +117,29 @@ func test_only_the_newest_ten_logs_stay() -> void:
 		f.close()
 	BSessionLog.prune(LOGS, BSessionLog.KEEP)
 	assert_eq(DirAccess.get_files_at(LOGS).size(), BSessionLog.KEEP)
+
+
+func test_a_save_that_fails_is_said_and_nobody_leaves_without_knowing_it() -> void:
+	game.new_campaign(2)
+	var left := [0]
+	game.leave_program = func() -> void: left[0] += 1
+	watch_signals(SignalBus)
+	game._confirm_quit()
+	game._quit_dialog.confirmed.emit()
+	assert_eq(left[0], 1, "saved: it goes")
+	assert_signal_not_emitted(SignalBus, "save_failed")
+	game._quit_dialog.free()
+	var good := FileAccess.get_file_as_string(SAVE)
+	DirAccess.make_dir_recursive_absolute(SAVE + BSaveFile.TMP_SUFFIX)  # a disk that takes nothing
+	game._confirm_quit()
+	var asked := game._quit_dialog
+	asked.confirmed.emit()
+	assert_eq(left[0], 1, "it stays")
+	assert_signal_emitted(SignalBus, "save_failed")
+	assert_ne(game._quit_dialog, asked)
+	assert_eq(game._quit_dialog.name, "NotSaved")
+	game._quit_dialog.confirmed.emit()
+	assert_eq(left[0], 2, "QUIT ANYWAY goes")
+	assert_eq(FileAccess.get_file_as_string(SAVE), good, "the last good save is as it was")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + BSaveFile.TMP_SUFFIX))
+	Fx.saved_failed = false
