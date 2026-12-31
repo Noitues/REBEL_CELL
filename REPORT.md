@@ -1,5 +1,22 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, third: the critics' round (BACKFIRE, BUSY HANDS, STAMPEDE)
+
+**Finished hash: `3eb1cceb`** on `claude/helper-raid-clock` (hub 10a6d450, batch 14, merged). Films: `films/package7` and `films/round2`; stills for a new blind reading: `films/round2/still_*.jpg`.
+
+1. **BACKFIRE.** The still the critics saw (critics_O) is the old general scene, from before my part was joined: three trucks parked on the car, no flames. In the joined scene the flames stand high under and between the two trucks at the peak (`still_backfire_peak`). These are still my own flames. I take hold's fire when it is in the hub. Please note: my class is already called `RaidBoardFlames`, in `raid_board_flames.gd`; if hold's has the same name and file, that merge will conflict.
+   **The white chequer** was no rendering fault but a rule in `raid_body.gdshader`: the blocks about to come off a machine were painted solid white. Mended for every machine that breaks up, CRUSH and WIPEOUT too: those blocks now carry a white 0 or 1 on dark, so the body turns into digits before the digits fly (`still_backfire_break_up`). I have looked at it in BACKFIRE and BUSY HANDS only, not in CRUSH or WIPEOUT.
+2. **BUSY HANDS.** The bolt leaps off the road into the scout's body and runs down from there into the road; the scout is thrown up stiff, flashes and is covered in digits before it breaks. The sticker is drawn at 0.55 of its size during the event. 3.8 s first, 2.9 later, as before.
+3. **STAMPEDE.** Before the order they face the jam and shove at it in waves. Then they turn and really run: bent forward, long strides, 69 m/s instead of 52. The camera no longer runs along with them, which had made the run look like standing still: it holds the jam and the crowd in one picture to the end. 4.3 s first, 3.25 later. No old film beside the new one.
+
+**Hooks, own commit "raid units: ..."** (figures, poses, shader; please check): `runs` and `presses` in a part's `stands()`; `run` in RaidBoardPoses; `rb_digit` in raid_board.gdshaderinc. The voice part now answers `looks("maker")` for STAMPEDE.
+
+**Checks on the merged tree:** parse check and import clean; wide run 247 tests, 0 failing, 3 pending, PASSED, no ERROR lines. test_raid_voice.gd 22/22 (two new: the jam and the run in one picture; the running stride), test_raid_blast.gd 17/17 before the merge and in the wide run. No full suite run.
+
+**What I would still doubt in STAMPEDE:** the jam's cars are dark, so a stranger may not see at once that they are what shuts the way. Brighter tail lights would help, but the jam is hold's.
+
+**Questions:** none. Next for me: hold's fire in BACKFIRE when it is there, or your notes.
+
 ## 2026-12-31, second: your two notes on package 7 are done
 
 **Finished hash: `5ea697c3`** on `claude/helper-raid-clock` (hub ad1831c2 merged, which has no batch 12 yet, so the three parts are not in the view's list there; I filmed them with `--parts`).
