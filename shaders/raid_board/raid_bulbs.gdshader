@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // The strings of bulbs of a MARKET DAY: hard dots that face the camera, one after another as the front comes by, and the wire they hang on.
 // VERTEX = the bulb's place, UV = the corner of its square, UV2 = how far along it is (metres) and its number.
 uniform float front = 0.0; // so far the lights have run (metres)

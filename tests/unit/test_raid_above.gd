@@ -87,68 +87,6 @@ func test_a_container_and_those_it_hits_streets_away_are_in_one_picture() -> voi
 	assert_same(view.marks.frame(), view.model.frames[4])
 
 
-func test_the_lights_run_from_the_stall_down_every_street_one_block_further() -> void:
-	var market := _model("marketday")
-	assert_eq(RaidBoardMarket.stall_of(market, market.frames[5], 54), 74)
-	var way := RaidBoardMarket.star(market, 74, [54] as Array[int], [53] as Array[int])
-	var ran := {}
-	for q: Array in way["streets"]:
-		ran[q[0]] = q[1]
-	assert_eq(ran.size(), 3, "all three streets at the crossing: %s" % [ran])
-	assert_eq(ran[74], 0.0, "it begins at the stall")
-	assert_almost_eq(float(ran[72]), 61.0, 2.0)
-	assert_almost_eq(float(way["far"][53]), 182.0, 3.0)
-
-
-## MARKET DAY, however it is seen: the stall is a stall, the trap closes first, then the lights bring it to those one block further, and all of them
-## have their beads before the name comes. It ends the same at a press and with reduced motion.
-func test_market_day_ends_the_same_however_it_is_seen() -> void:
-	var ends: Array = []
-	for how: String in ["first", "later", "press", "reduced"]:
-		Settings.reduce_motion = how == "reduced"
-		var view := _open("marketday", 4)
-		if how == "later":
-			view.event.seen.append("MARKET DAY")
-		view.show_frame(5)
-		var market: RaidBoardMarket = null
-		for p in view._parts:
-			if p is RaidBoardMarket:
-				market = p
-		assert_eq((view.stage.props.walls.standing[74] as MeshInstance3D).mesh, market._mesh, "%s: a stall, no barrier" % how)
-		assert_ne((view.stage.props.walls.standing[29] as MeshInstance3D).mesh, market._mesh, "the other is a roadblock")
-		if how in ["first", "later"]:
-			var took := 0.0
-			var lights := INF
-			var named := INF
-			while view.at_event() and took < 9.0:
-				simulate(view, 1, 0.02)
-				took += 0.02
-				if market._front > 0.0:
-					lights = minf(lights, took)
-				if view.marks.named() and view.marks._named.visible:
-					named = minf(named, took)
-			assert_lt(took, 5.4 if how == "first" else 3.9, how)
-			assert_lt(lights, named, "the name comes after the lights")
-			for id: int in market._due:
-				assert_gt(float(market._due[id]), market._starts, "caught by the lights, not before them")
-			assert_eq(market._due.size(), 3)
-		elif how == "press":
-			simulate(view, 10, 0.02)
-			view.finish()
-		simulate(view, 5, 0.02)
-		assert_gt(market._front, 61.0 + 304.0, "%s: lit to the end of the longest street" % how)
-		assert_not_null(market._lights, "%s: the lights stand" % how)
-		var held: Array = []
-		for u: Dictionary in view.marks.frame()["units"]:
-			if (RaidBoardMarket.of(view.marks.frame())["us"] as Array).has(u["id"]):
-				held.append([u["id"], u["hold"]])
-		ends.append([held, market._piles, view.stage.props.jam.piles.keys()])
-		assert_eq(ends[-1], ends[0], how)
-		view.show_frame(6, true)
-		assert_not_null(market._lights, "they are held still")
-	Settings.reduce_motion = false
-
-
 func test_when_one_picture_cannot_hold_them_the_map_shows_it() -> void:
 	var drop := _model("drop")
 	assert_true(RaidBoardDrops.fits(drop, 48, 14.0, 300.0))
@@ -219,3 +157,65 @@ func test_a_press_writes_the_red_line_at_once() -> void:
 	view.finish()
 	assert_eq(view.marks.route._lines[0]["way"].slice(0, 3), (view.model.frames[3]["routes"][0] as Array).slice(0, 3))
 	assert_false(view.marks.route.moving())
+
+
+func test_the_lights_run_from_the_stall_down_every_street_one_block_further() -> void:
+	var market := _model("marketday")
+	assert_eq(RaidBoardMarket.stall_of(market, market.frames[5], 54), 74)
+	var way := RaidBoardMarket.star(market, 74, [54] as Array[int], [53] as Array[int])
+	var ran := {}
+	for q: Array in way["streets"]:
+		ran[q[0]] = q[1]
+	assert_eq(ran.size(), 3, "all three streets at the crossing: %s" % [ran])
+	assert_eq(ran[74], 0.0, "it begins at the stall")
+	assert_almost_eq(float(ran[72]), 61.0, 2.0)
+	assert_almost_eq(float(way["far"][53]), 182.0, 3.0)
+
+
+## MARKET DAY, however it is seen: the stall is a stall, the trap closes first, then the lights bring it to those one block further, and all of them
+## have their beads before the name comes. It ends the same at a press and with reduced motion.
+func test_market_day_ends_the_same_however_it_is_seen() -> void:
+	var ends: Array = []
+	for how: String in ["first", "later", "press", "reduced"]:
+		Settings.reduce_motion = how == "reduced"
+		var view := _open("marketday", 4)
+		if how == "later":
+			view.event.seen.append("MARKET DAY")
+		view.show_frame(5)
+		var market: RaidBoardMarket = null
+		for p in view._parts:
+			if p is RaidBoardMarket:
+				market = p
+		assert_eq((view.stage.props.walls.standing[74] as MeshInstance3D).mesh, market._mesh, "%s: a stall, no barrier" % how)
+		assert_ne((view.stage.props.walls.standing[29] as MeshInstance3D).mesh, market._mesh, "the other is a roadblock")
+		if how in ["first", "later"]:
+			var took := 0.0
+			var lights := INF
+			var named := INF
+			while view.at_event() and took < 9.0:
+				simulate(view, 1, 0.02)
+				took += 0.02
+				if market._front > 0.0:
+					lights = minf(lights, took)
+				if view.marks.named() and view.marks._named.visible:
+					named = minf(named, took)
+			assert_lt(took, 5.4 if how == "first" else 3.9, how)
+			assert_lt(lights, named, "the name comes after the lights")
+			for id: int in market._due:
+				assert_gt(float(market._due[id]), market._starts, "caught by the lights, not before them")
+			assert_eq(market._due.size(), 3)
+		elif how == "press":
+			simulate(view, 10, 0.02)
+			view.finish()
+		simulate(view, 5, 0.02)
+		assert_gt(market._front, 61.0 + 304.0, "%s: lit to the end of the longest street" % how)
+		assert_not_null(market._lights, "%s: the lights stand" % how)
+		var held: Array = []
+		for u: Dictionary in view.marks.frame()["units"]:
+			if (RaidBoardMarket.of(view.marks.frame())["us"] as Array).has(u["id"]):
+				held.append([u["id"], u["hold"]])
+		ends.append([held, market._piles, view.stage.props.jam.piles.keys()])
+		assert_eq(ends[-1], ends[0], how)
+		view.show_frame(6, true)
+		assert_not_null(market._lights, "they are held still")
+	Settings.reduce_motion = false
