@@ -7,8 +7,6 @@ extends RefCounted
 ## The pages a waiting choice opens, both the game's own: a person's talents, and `/root` at our HQ.
 const TALENTS := &"talents"
 const ROOT := &"root"
-const BOSSES := "res://content/fourwedge/fw_boss.tres"
-const BOSS := "autoclave"
 
 ## The run: its campaign site and its operative (their id in the rules).
 var id := ""
@@ -31,31 +29,31 @@ static func leaving(rules: BCampaignSession, places: Dictionary, way: Callable =
 	return out
 
 
-## The city as the rules stand now, with what only the answers need: the tier that is open, the boss's abilities, what waits at our HQ, a raid that is
-## drawn but waits for the question where the runner stays.
+## The city as the rules stand now, with what only the answers need: the tier that is open, and whom a level can be given to.
 static func city(rules: BCampaignSession, places: Dictionary, way: Callable = Callable()) -> CityCampaign:
 	var out := CityCampaign.of(rules, places, way)
 	var c := rules.c
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ and rules.site_state(s) != "locked":
 			out.model.tier = maxi(out.model.tier, int(s["tier"]))
-	out.model.choices = c.doc_q + c.mend_q + (0 if c.doc_offer.is_empty() else 1)
-	out.model.powers.clear()
-	for a in abilities():
-		out.model.powers.append(String(c.site(a["site"]).get("state", "")) != "claimed")
-	if out.model.raid.is_empty() and not c.raid_q.is_empty() and c.street == null:
-		var hit: Variant = rules.raid.route_for(c.raid_q[0]).get("sr")
-		out.model.raid = out._line(CityCampaign.post_of(String(hit["target"])) if hit is Dictionary else CityViewModel.HOME, way)
+	out.model.power_names.assign(abilities().map(func(a: Dictionary) -> String: return a["name"]))
+	for i in out.people.size():
+		out.model.crew[i]["level"] = rules.levels.why(out.people[i]).is_empty()
 	return out
 
 
 ## The boss's abilities in the rules' own order (the lowest length of the Core first): [{name, site: whose fall switches it off}].
 static func abilities() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var boss: Dictionary = (load(BOSSES) as FwBossData).bosses[BOSS]
+	var boss: Dictionary = (load(CityCampaign.BOSSES) as FwBossData).bosses[CityCampaign.BOSS]
 	for key in boss["abilities"]:
 		out.append({"name": String(boss["names"][key]), "site": String((boss["sites"] as Dictionary).find_key(key))})
 	return out
+
+
+## Whether this is a run of campaign `rules`.
+func of_campaign(rules: BCampaignSession) -> bool:
+	return _rules == rules
 
 
 ## Whether the campaign shows the city again, so that it can be told. The reward of the run comes first; a lost campaign has its own end.
@@ -87,15 +85,12 @@ static func asks(rules: BCampaignSession, place: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var c := rules.c
 	if place == CityViewModel.HOME and (not c.doc_offer.is_empty() or c.mend_q > 0):
-		out.append({"page": ROOT, "op": 0, "why": _refused(rules, BCampaignSession.DOC_SCREENS)})
+		out.append({"page": ROOT, "op": 0, "why": {} if c.screen in BCampaignSession.DOC_SCREENS else {"ok": false, "why": BCampaignSession.WHY_SCREEN, "screen": c.screen}})
 	for o in c.crew:
-		if not o.offers.is_empty() and CityCampaign.post_of(c.station_of(o.id)) == place:
-			out.append({"page": TALENTS, "op": o.id, "why": _refused(rules, [BCampaignState.SCREEN_AFTER])})
+		var no := rules.levels.why(o.id)
+		if no.get("why", "") != BLevels.WHY and CityCampaign.post_of(c.station_of(o.id)) == place:
+			out.append({"page": TALENTS, "op": o.id, "why": no})
 	return out
-
-
-static func _refused(rules: BCampaignSession, screens: Array[String]) -> Dictionary:
-	return {} if rules.c.screen in screens else {"ok": false, "why": BCampaignSession.WHY_SCREEN, "screen": rules.c.screen}
 
 
 func _name_of(runner: int) -> String:
@@ -117,8 +112,3 @@ func _line_up(after: CityCampaign, runner: int, lost: bool) -> void:
 		gone["lost"] = lost
 		after.model.crew.insert(at, gone)
 		after.people.insert(at, op)
-
-
-## Whether this is a run of campaign `rules`.
-func of_campaign(rules: BCampaignSession) -> bool:
-	return _rules == rules

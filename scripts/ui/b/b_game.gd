@@ -347,8 +347,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The title screen (new campaign with a seed, continue from the save).
 func show_title() -> void:
-	stage.leave()
 	_ground.show()
+	stage.leave()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -902,6 +902,50 @@ func refresh() -> void:
 	_refresh_log()
 
 
+## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
+var _ground: ColorRect = null
+## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
+var network_open: bool = false
+var _raid_open: bool = false
+var _to_city: RaidSticker = null
+const TO_CITY := "TO THE CITY"
+
+
+## The view of the screen that is on, `sc`: the city's page where the city stands for it.
+func _city_or(sc: Script) -> Script:
+	if not RAID_SCREENS.has(gs.c.screen):
+		_raid_open = false
+	if gs.c.screen != BCampaignState.SCREEN_MAP:
+		network_open = false
+	if not BCityPage.is_on() or network_open or _raid_open:
+		return sc
+	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
+
+
+func open_network(on: bool = true) -> void:
+	network_open = on
+	refresh()
+
+
+func _take_raid() -> void:
+	_raid_open = true
+	refresh()
+
+
+func _to_city_sign() -> void:
+	if _to_city != null:
+		_to_city.visible = network_open
+		return
+	if not network_open:
+		return
+	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
+	_to_city.focus_mode = Control.FOCUS_NONE
+	_to_city.pressed.connect(open_network.bind(false))
+	add_child(_to_city)
+	_to_city.reset_size()
+	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
+
+
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
 func _lay_page() -> void:
 	var c: BCampaignState = gs.c
@@ -947,50 +991,6 @@ func _frame_page(under: bool) -> void:
 func _on_stage_ui(k: float) -> void:
 	hud.modulate.a = k
 	books.modulate.a = k
-
-
-## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
-var _ground: ColorRect = null
-## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
-var network_open: bool = false
-var _raid_open: bool = false
-var _to_city: RaidSticker = null
-const TO_CITY := "TO THE CITY"
-
-
-## The view of the screen that is on, `sc`: the city's page where the city stands for it.
-func _city_or(sc: Script) -> Script:
-	if not RAID_SCREENS.has(gs.c.screen):
-		_raid_open = false
-	if gs.c.screen != BCampaignState.SCREEN_MAP:
-		network_open = false
-	if not BCityPage.is_on() or network_open or _raid_open:
-		return sc
-	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
-
-
-func open_network(on: bool = true) -> void:
-	network_open = on
-	refresh()
-
-
-func _take_raid() -> void:
-	_raid_open = true
-	refresh()
-
-
-func _to_city_sign() -> void:
-	if _to_city != null:
-		_to_city.visible = network_open
-		return
-	if not network_open:
-		return
-	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
-	_to_city.focus_mode = Control.FOCUS_NONE
-	_to_city.pressed.connect(open_network.bind(false))
-	add_child(_to_city)
-	_to_city.reset_size()
-	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## FWB32: the --takeover flag on a new campaign (before its first street); `--fw` and no flag keep the shipped four-wedge.

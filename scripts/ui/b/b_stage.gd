@@ -34,6 +34,8 @@ var end_of_run := Callable()
 var run: RunOnStreet = null
 
 var _key := ""
+## A street stands in the World that is ours to take down.
+var _kept := false
 var _screen := ""
 var _in_room := false
 var _wheel: Dictionary = {}
@@ -56,7 +58,7 @@ static func is_on() -> bool:
 func show_run(gs: BCampaignSession) -> bool:
 	var now := RunOnStreet.of(gs) if is_on() and gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if not RunBridge.takes(now):
-		leave()
+		leave(BCityPage.awaits(gs))
 		return false
 	var key := "%d %s %d" % [gs.c.seed, now.site, gs.c.street.street_no]
 	if key != _key:
@@ -75,15 +77,17 @@ func show_run(gs: BCampaignSession) -> bool:
 	return true
 
 
-## The run is over or put away: the street goes, or (`stays`) it is left for a camera that still looks at it.
-func leave(stays: bool = false) -> void:
+## The run is over or put away: the street goes. `keep`: it stays standing in the World, because the city takes the camera up out of it (`BCityPage`).
+func leave(keep: bool = false) -> void:
 	_drop_passage()
 	_shut()
 	if view != null:
 		view.queue_free()
 		view = null
-		if not stays:
-			World.of_session().drop_street()
+		_kept = true
+	if _kept and not keep:
+		_kept = false
+		World.of_session().drop_street()
 	run = null
 	_key = ""
 	_in_room = false
@@ -93,11 +97,6 @@ func leave(stays: bool = false) -> void:
 func stage_fight(fight: FwFightScreen) -> void:
 	fight.view.wheel.clear = true
 	_wheel = fight.view.wheel.state
-
-
-## The lost fight has fallen: its lock on the door goes with it.
-func lock_falls() -> void:
-	_shut()
 
 
 ## True once the room's lock has been broken.
@@ -182,7 +181,7 @@ func _to_room(gs: BCampaignSession) -> void:
 		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
 	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
 		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
-			_lose(gs)
+			lose(gs)
 		else:
 			_open_lock()
 	else:
@@ -218,7 +217,7 @@ func _open_lock() -> void:
 
 
 ## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
-func _lose(gs: BCampaignSession) -> void:
+func lose(gs: BCampaignSession) -> void:
 	losing = LockLosing.new()
 	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
 	add_child(losing)

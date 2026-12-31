@@ -33,6 +33,8 @@ var round: CityRound
 var facts: CityCampaign
 var _away := false
 var _telling := false
+## The way to their HQ (storyboard H1) while it runs.
+var _approach: HqApproach
 ## What MOVE IN changes, while it is pointed at.
 var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
@@ -84,6 +86,11 @@ static func stood() -> CityViewModel:
 	return _run.before.model if _run != null else null
 
 
+## The run just left is still to be told by the city of campaign `rules`: its street stays until then.
+static func awaits(rules: BCampaignSession) -> bool:
+	return is_on() and _run != null and _run.of_campaign(rules) and rules.c.screen != BCampaignState.SCREEN_END
+
+
 func _init() -> void:
 	name = "BCityPage"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,6 +102,7 @@ func _init() -> void:
 	round.free.connect(_told)
 	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
 	round.view.waiting_pressed.connect(_waits)
+	round.view.level_pressed.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -159,6 +167,7 @@ func _open() -> void:
 	var world := World.of_session()
 	var stands := world.shown()
 	round.view.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], facts.model if turn == null else turn.before)
+	world.core.set_alarm([])  # a run at their HQ left it red
 	if turn == null:
 		if brings != null:
 			brings.leave(1.0)
@@ -173,6 +182,7 @@ func _open() -> void:
 	round.view.answer(turn)
 	round.view.take_over(brings)
 	brings = null
+	round.view.show_at(0.0)  # else the first picture still has the hand and the names of the city at rest
 	round.view.play()
 
 
@@ -189,7 +199,7 @@ func _go(site: int, person: int) -> bool:
 	if not facts.runs.has(site):
 		return false
 	var run := CityAnswer.leaving(gs, _places(), _way, facts.runs[site], facts.people[person])
-	_away = site != CityViewModel.THEIRS  # their HQ has no street yet: the port's own page comes at once
+	_away = true
 	_run = run
 	intent.emit(facts.run_move(site, person))
 	if gs.c.street == null:
@@ -197,7 +207,28 @@ func _go(site: int, person: int) -> bool:
 		_run = null
 	if _away:
 		_deal()
+	if _away and site == CityViewModel.THEIRS:
+		_to_their_hq(facts.people[person])
+		return false  # its camera is led by the approach
 	return _away
+
+
+## At THE GENOME CORE instead of down into a street: up its lengths, to the gate, and on to the first rooms of the run (H1).
+func _to_their_hq(op: int) -> void:
+	var stand := _stand()
+	if stand == null:
+		_arrived(CityViewModel.THEIRS, 0)
+		return
+	var world := round.view.world()
+	round.view.hold(true)
+	create_tween().tween_property(round.view, ^"modulate:a", 0.0, round.view.look.shift_seconds)  # all at once: the camera may have to wait for the street
+	_approach = HqApproach.new()
+	add_child(_approach)
+	_approach.setup(world, facts.their_hq(op))
+	_approach.rested.connect(func(_skipped: bool) -> void:
+		_approach.rested.connect(func(_again: bool) -> void: _arrived(CityViewModel.THEIRS, 0), CONNECT_ONE_SHOT)
+		_approach.go_in(stand), CONNECT_ONE_SHOT)
+	_approach.play()
 
 
 func _street_of(site: int) -> Dictionary:

@@ -113,6 +113,11 @@ func lay_fight(page: CanvasItem, picture: Texture2D, p_hub: Rect2) -> void:
 	fight.visible = false
 
 
+## The player has read the lost fight already, and went on from it: the photo comes and the fight falls in one move.
+func has_read() -> void:
+	_asked = true
+
+
 ## Plays the edge; at once at its end under reduce effects or headless.
 func play() -> void:
 	if _instant():
@@ -132,6 +137,7 @@ func complete_motion() -> void:
 	if _wait_at() > _t and not _asked:
 		_hold()
 		return
+	_call_photo(_wait_at())
 	_rest()
 
 

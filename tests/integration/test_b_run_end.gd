@@ -59,9 +59,13 @@ func _lose(net: bool, last: bool = false) -> int:
 	else:
 		_second(g)
 	g.c.safety_net = net
-	g.ss.street_death(op, {}, null)
-	_game.refresh()
-	await _stage_waits()
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	for i in MOVES:
+		if g.c.screen != BCampaignState.SCREEN_FIGHT:
+			break
+		assert_null(_game.ending.stage, "the player reads the lost fight on its own page")
+		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	_at_rest()
 	return op.id
 
 
@@ -72,9 +76,13 @@ func _second(g: BCampaignSession) -> void:
 		g.c.crew.back().cs = "OTHER"
 
 
-func _stage_waits() -> void:
-	assert_not_null(_game.ending.stage, "the end is in the picture")
-	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.ending.stage == null or _game.ending.stage.waiting() or not _game.ending.is_processing(), 10.0))
+## It is told, and the player has not gone on.
+func _at_rest() -> void:
+	var stage := _game.ending.stage
+	assert_not_null(stage, "the end is in the picture")
+	assert_false(stage.waiting(), "nothing is asked twice")
+	assert_true(stage.verb.visible)
+	assert_false(_game.hud.visible)
 
 
 ## The city has the screen and has told all.
@@ -89,16 +97,11 @@ func test_a_lost_fight_stands_then_falls_and_the_city_tells_it() -> void:
 	var who := await _lose(false)
 	var stage := _game.ending.stage
 	assert_eq(stage.edge, RunEndStage.DOWN)
-	assert_true(stage.waiting(), "the player reads the lost fight")
-	assert_true(_game.view is FwFightScreen, "it still stands")
-	assert_not_null(_game.stage.lock)
-	assert_false(_game.hud.visible)
-	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD, "the rules wait")
-	stage.go_on()
 	assert_null(_game.view, "the fight is gone")
 	assert_null(_game.stage.lock, "with its lock")
+	assert_null(_game.stage.losing)
 	assert_eq(stage.photo.crossed, 1.0)
-	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD)
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD, "the rules wait")
 	stage.verb.pressed.emit()
 	var city := await _city()
 	assert_false(who in city.facts.people, "who is DOWN is not at hand")
@@ -109,7 +112,6 @@ func test_the_net_brings_the_runner_home_and_nothing_is_won() -> void:
 	var stage := _game.ending.stage
 	assert_eq(stage.edge, RunEndStage.NET)
 	var site := _game.stage.run.site
-	stage.go_on()
 	assert_eq(stage.photo.crossed, 0.0)
 	assert_true(stage.caught.visible, "the net is spent, and it says so")
 	stage.verb.pressed.emit()
@@ -124,7 +126,6 @@ func test_nobody_left_goes_on_to_the_campaigns_end() -> void:
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_END)
 	var stage := _game.ending.stage
 	assert_eq(stage.edge, RunEndStage.DOWN)
-	stage.go_on()
 	stage.verb.pressed.emit()
 	await get_tree().process_frame
 	assert_null(_game.ending.stage)
@@ -140,7 +141,6 @@ func test_a_won_run_is_taken_then_paid_then_told() -> void:
 		return _game.ending.stage != null, "a won run")
 	var stage := _game.ending.stage
 	assert_eq(stage.edge, RunEndStage.TAKEN)
-	await _stage_waits()
 	if _game.gs.c.screen == BCampaignState.SCREEN_NRWARD:
 		assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BNetrunRewardView, 10.0), "its reward lies over it")
 		assert_same(_game.ending.stage, stage)

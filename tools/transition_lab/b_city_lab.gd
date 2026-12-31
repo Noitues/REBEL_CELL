@@ -1,7 +1,7 @@
 extends Control
-## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. The rooms are left out: each run is won by the
-## rules' own end of a street.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds]
+## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. Of the rooms only the first is seen, its
+## fight won at once; then the run is won by the rules' own end of a street.
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out] [lost: a run that is lost, with credits]
 
 const SEED := 2
 const LOOK := 1.2
@@ -26,6 +26,12 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.is_valid_int():
 			rounds = int(a)
+	if "hq" in OS.get_cmdline_user_args():
+		await _their_hq()
+		rounds = 0
+	if "lost" in OS.get_cmdline_user_args():
+		await _lost()
+		rounds = 0
 	for i in rounds:
 		await _round(i % 2 == 0)
 	await _wait(LOOK * 2.0)
@@ -45,7 +51,8 @@ func _round(moves_in: bool) -> void:
 	await _wait(LOOK * 1.5)
 	view.go()
 	await _until(func() -> bool: return _page() == null)
-	await _wait(LOOK)
+	await _wait(LOOK * 1.5)
+	await _room()
 	_win()
 	await _wait(LOOK)
 	game.apply_intent("nr:skip")
@@ -67,6 +74,64 @@ func _round(moves_in: bool) -> void:
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()
+
+
+## Somebody does not come back, and 30 of the credits are gone with them.
+func _lost() -> void:
+	var g := game.gs
+	g.add_op(g.c.crew[0].cls, g.c.crew[0])
+	g.c.credits = 40
+	game.refresh()
+	await _wait(LOOK * 1.5)
+	var view := _page().round.view
+	view.pick_site(view.model.places()[0])
+	view.send_person(view.model.at_hand()[0])
+	await _wait(LOOK)
+	view.go()
+	await _until(func() -> bool: return _page() == null)
+	await _wait(LOOK)
+	var o := g.c.op(g.c.street.op)  # as `StreetSession` does it
+	g.c.lost_ops.append(o.cs)
+	g.c.crew.erase(o)
+	g.c.credits = 10
+	g.to_city(true)
+	game.refresh()
+	await _until(func() -> bool: return _page() != null and _page().sign_of(&"network") != null)
+
+
+func _their_hq() -> void:
+	var g := game.gs
+	for s in g.c.sites:
+		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
+			g.claim_site(s, StreetState.new())
+	g.c.stn_at[g.c.crew[0].id] = "A3"
+	g.c.screen = BCampaignState.SCREEN_MAP
+	game.refresh()
+	await _wait(LOOK * 2.0)
+	var view := _page().round.view
+	view.pick_site(CityViewModel.THEIRS)
+	await _wait(LOOK * 1.5)
+	view.send_person(0)
+	await _wait(LOOK * 1.5)
+	view.go()
+	await _until(func() -> bool: return _page() == null)
+	await _wait(LOOK * 1.5)
+	await _room()
+
+
+## The first room, its fight won at once: the camera ends where a run really ends, in a room.
+func _room() -> void:
+	BCampaignSession.dev_allowed = true
+	if game.stage.run == null:
+		return
+	game.apply_intent("go:" + String(game.stage.run.options[0]))
+	await _until(func() -> bool: return game.view is FwFightScreen and not game.stage.moving())
+	await _wait(LOOK)
+	game.apply_intent("dev:win")
+	await _wait(LOOK * 1.5)
+	game.apply_intent(FwStreetAdapter.MOVE_CONTINUE)
+	await _until(func() -> bool: return game.view != null and not game.view is FwFightScreen and not game.stage.moving())
+	await _wait(LOOK)
 
 
 ## The street is cleared, as `StreetSession` says it at its end; the page of its reward is passed.

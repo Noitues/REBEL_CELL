@@ -68,6 +68,22 @@ func run_move(place: int, person: int) -> String:
 	return "site:%s@%d" % [runs.get(place, ""), people[person]]
 
 
+## What the way to their HQ tells of this campaign when the operative `op` goes there. Who won which site and who fell there is not known here: those
+## photos stay away.
+func their_hq(op: int) -> HqFacts:
+	var out := HqFacts.new()
+	out.corp_name = _rules.c.corp
+	out.boss = BOSS.to_upper()
+	for a in CityAnswer.abilities():
+		out.powers.append({"name": a["name"], "out": String(_rules.c.site(a["site"]).get("state", "")) == "claimed",
+			"place": model.sites[place_of(a["site"]).x]["name"]})
+	out.ours.assign(model.ours)
+	out.tries = int(_rules.c.boss_retry.get("n", 0))
+	var o := _rules.c.op(op)
+	out.who = {"name": o.cs, "class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "id": StringName(o.cs)}
+	return out
+
+
 ## Why `person` cannot go to `place` now, as the rules answer a move ({}: they can).
 func why_not(place: int, person: int) -> Dictionary:
 	return _rules.site_why(runs.get(place, ""), people[person])
@@ -223,10 +239,14 @@ func _free(way: Callable) -> void:
 		var s := c.site(id)
 		var gives: Array[String] = []
 		if id != HQ:
-			gives.append("place")
+			gives.assign(["place", "level"])
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
 		var hit := raid_to(place, who)
 		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
+		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
+		if power >= 0:
+			gives.append("boss")
+			model.free[place]["power"] = power
 
 
 ## The rules' refusals `whys` in few words: from where it is too far.

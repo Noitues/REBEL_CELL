@@ -64,13 +64,8 @@ func _starts(gs: BCampaignSession, last: bool) -> bool:
 func _end() -> void:
 	var stage := _game.ending.stage
 	_say("end %s" % stage.edge)
-	await _until(func() -> bool: return stage.waiting() or not stage.verb.disabled and stage.verb.visible and not stage.motion_running() or _game.view is BNetrunRewardView, "a verb")
+	await _until(func() -> bool: return not stage.verb.disabled and stage.verb.visible and not stage.motion_running() or _game.view is BNetrunRewardView, "a verb")
 	await _wait(READ)
-	if stage.waiting():
-		_say("CONTINUE")
-		stage.go_on()
-		await _until(func() -> bool: return stage.verb.visible and not stage.motion_running(), "the last verb")
-		await _wait(READ)
 	if _game.view is BNetrunRewardView:
 		_say("reward")
 		await _wait(READ)

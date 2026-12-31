@@ -8,19 +8,18 @@ extends Control
 signal intent(move: String)
 ## The state on show has to be shown once more: this has let go of the screen.
 signal over
-## The lost fight has fallen: its page and its lock go.
+## No page is under it any more.
 signal fell
 
 const CONTINUE := "continue"
-## The ring's empty middle as a share of its radius: the photo comes out of it.
-const HUB := 0.56
 
 ## What is on show now; null: no end.
 var stage: RunEndStage = null
+## False: every page comes as the port has it (tests of the street alone).
+var on := true
 ## The city stands behind a stage that is gone, for a camera that still looks at the street: called once nobody sees it any more.
 var _take_down := Callable()
 var _edge := &""
-var _fight: FwFightScreen = null
 ## The last room's page: it drops away as TAKEN begins.
 var _sheet: Control = null
 ## It has the screen: the player has not gone on yet.
@@ -35,19 +34,23 @@ func _init() -> void:
 	name = "RunEnd"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	set_process(false)
 
 
 ## How the run in `room` has ended in `gs` (`RunEndStage`'s edges); empty: it goes on, or it was left.
 static func edge_of(gs: BCampaignSession, room: BStage) -> StringName:
 	var c := gs.c
 	if c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.kind == StreetOfferState.K_LOST:
-		return RunEndStage.NET if c.offer.saved else RunEndStage.DOWN
+		return RunEndStage.NET if c.offer.saved else _down(room)
 	if c.screen == BCampaignState.SCREEN_END and c.end_kind == "cell":
-		return RunEndStage.DOWN
+		return _down(room)
 	if c.street == null and room.run != null and String(c.site(room.run.site).get("state", "")) == "claimed":
 		return RunEndStage.TAKEN
 	return &""
+
+
+## Lost in a fight, which falls, or without one.
+static func _down(room: BStage) -> StringName:
+	return RunEndStage.DOWN if room.lock != null else RunEndStage.DOWN_STREET
 
 
 ## Shows the end of the run of `gs`, whose last room `room` still shows; `page` is the page over it. True while it has the screen; false: the caller shows its page
@@ -55,12 +58,11 @@ static func edge_of(gs: BCampaignSession, room: BStage) -> StringName:
 func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 	if stage != null:
 		return _holds
-	if room.view == null or room.run == null or not room.view.rig.is_prepared():
+	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
 		return false  # their HQ has no street, or the game was loaded here: the page says it
 	_edge = edge_of(gs, room)
 	if _edge == &"":
 		return false
-	_fight = page as FwFightScreen
 	_sheet = page if _edge == RunEndStage.TAKEN else null
 	_lost_page = gs.c.screen == BCampaignState.SCREEN_REWARD
 	_pays = gs.c.screen == BCampaignState.SCREEN_NRWARD
@@ -112,22 +114,20 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 		_sheet.reparent(stage)
 	stage.setup(_edge, _place(room), {"class_id": room.run.who.get("class_id", &""), "id": StringName(String(room.run.who.get("name", ""))), "name": room.run.who.get("name", "")},
 		{"from": mini(from, c.heat), "to": c.heat, "max": gs.K.lv("heatMax"), "marks": before.lines if before != null else ([] as Array[int])}, c.corp, _sheet)
-	stage.photo_due.connect(_lay_fight.bind(room))
 	stage.verb_pressed.connect(_go_on)
 	stage.rested.connect(_rested)
-	stage.fell.connect(func() -> void:
-		room.lock_falls()
-		fell.emit())
-	set_process(true)
-
-
-## The last turn is still played on the ring: the end comes after it.
-func _process(_delta: float) -> void:
-	if is_instance_valid(_fight) and _fight.view.is_playing():
-		return
-	set_process(false)
-	if stage != null:  # none yet: this has just come into the tree
-		stage.play()
+	stage.fell.connect(fell.emit)
+	if _edge in RunEndStage.FROM_FIGHT and room.lock != null:  # the port's own CONTINUE is the look back at the lost fight: no second one
+		stage.has_read()
+		room.end_of_run = func(_gs: BCampaignSession) -> RunEndStage:
+			room.losing.drained.connect(stage.play)
+			return stage
+		room.lose(gs)
+		room.end_of_run = Callable()
+	else:
+		if _edge != RunEndStage.TAKEN:
+			fell.emit()  # no fight that falls: the page goes at once
+		stage.play.call_deferred()
 
 
 func _place(room: BStage) -> EndPlace:
@@ -141,24 +141,6 @@ func _place(room: BStage) -> EndPlace:
 	var place := EndWorld.new(view.ground().world, String((view.data.rooms()[node] as Dictionary)["bay"]), view.room_now)
 	place.lift = lift
 	return place
-
-
-func _lay_fight(room: BStage) -> void:
-	if not is_instance_valid(_fight):
-		return
-	var hub := Rect2()
-	if room.lock != null:
-		var ring := room.lock.ring_px()
-		var wide := Vector2.ONE * float(ring["radius"]) * HUB
-		hub = Rect2((ring["center"] as Vector2) - wide * 0.5, wide)
-	stage.lay_fight(_fight, _picture(), hub)
-
-
-## The screen as it stands (null: there is none).
-func _picture() -> Texture2D:
-	if DisplayServer.get_name() == "headless":
-		return null
-	return ImageTexture.create_from_image(get_viewport().get_texture().get_image())
 
 
 ## TAKEN is at rest: what the run brings lies over it now, and its own moves go on from here.

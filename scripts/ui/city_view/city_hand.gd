@@ -26,6 +26,8 @@ var hot := -1
 var hot_posted := -1
 var refused := -1
 var money := 0
+## What the run that is told now has changed of it: it stands beside the number.
+var earned := 0
 var _stand: Array[String] = []
 var _from: Array[Vector4] = []
 var _flights: Array[Dictionary] = []
@@ -273,16 +275,19 @@ func _draw() -> void:
 		return
 	var on := moves.at("tab")
 	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
-	if on > 0.0:
-		room.size.x += 62.0 * on
+	var sum := "$%d" % money
+	var wide := Palette.display().get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	room.size.x += 18.0 + wide
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
 		CityViewSigns.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, 24), line.size), Palette.CELL_PINK)
-	if on > 0.5:
-		CityViewSigns.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
+	var at := _tab(1).end + Vector2(18, -7)
+	CityViewSigns.words(self, sum, at, look.text_name, Palette.CELL_ACID)
+	if earned != 0:
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(wide + 22.0, 0), look.text_name, Palette.STICKER_SAFE)
 	var in_hand := model.in_hand()
 	for s in in_hand.size():  # where somebody was taken from
 		var i := in_hand[s]

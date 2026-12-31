@@ -42,6 +42,7 @@ var raid: Dictionary = {}
 ## Who waits in their HQ, one of five by the campaign's number; the powers they still have, as bars of light on the tower, from the foot up.
 var boss := ""
 var powers: Array[bool] = [true, true, true, true, true]
+var power_names: Array[String] = Opening.POWERS.duplicate()
 
 
 ## Who can be sent, as places in `crew`.

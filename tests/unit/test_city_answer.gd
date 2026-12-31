@@ -68,6 +68,7 @@ func test_a_won_place_is_told_with_who_took_it_and_the_tier_it_opens() -> void:
 	assert_eq([t.before.tier, t.after.tier], [1, 2])
 	assert_true(t.after.crew[t.runner].get("asked", false), "stay or come back is still to be said")
 	assert_eq(_kinds(t).has(K.TIER), t.after.raid.is_empty(), "what is next is told unless they come first")
+	assert_eq([t.before.crew[t.runner]["level"], t.after.crew[t.runner]["level"]], [false, true], "a won run gives a level")
 	assert_true(_kinds(t).has(K.CHOICE), "the first place of tier 1 brings a sticker for /root")
 	assert_eq(CityAnswer.asks(_g, CityViewModel.HOME)[0]["page"], CityAnswer.ROOT)
 	assert_eq(CityAnswer.asks(_g, CityViewModel.HOME)[0]["why"], {})
@@ -76,7 +77,7 @@ func test_a_won_place_is_told_with_who_took_it_and_the_tier_it_opens() -> void:
 func test_a_sticker_picked_is_no_news_and_waits_no_more() -> void:
 	_won("A1")
 	assert_true(bool(_g.move("doc:pick:0@0")["ok"]))
-	assert_eq(CityAnswer.asks(_g, CityViewModel.HOME), [] as Array[Dictionary])
+	assert_false(CityAnswer.asks(_g, CityViewModel.HOME).any(func(a: Dictionary) -> bool: return a["page"] == CityAnswer.ROOT))
 	assert_eq(CityAnswer.city(_g, _places).model.choices, 0)
 
 
@@ -119,6 +120,8 @@ func test_a_third_tier_place_switches_off_the_ability_its_own_fight_reads() -> v
 	var t := _won("C3").turn(_places)
 	var gone := t.power_taken()
 	assert_eq(CityAnswer.abilities()[gone]["site"], "C3")
+	assert_eq(t.after.power_names[gone], "REGROWTH")
+	assert_eq(CityViewModel.new().power_names[gone], "MORE", "the others' names stay theirs")
 	var held := TakeoverBoss1.held_ids(_g.c.sites, _g.K, BCampaignSession.TIERS)
 	for i in t.after.powers.size():
 		assert_eq(t.after.powers[i], not held.has(CityAnswer.abilities()[i]["site"]), "as the boss's fight will have it")
@@ -177,11 +180,14 @@ func test_a_resumed_run_tells_the_same() -> void:
 
 func test_a_level_waits_where_its_owner_stands_and_the_answer_says_when_the_rules_take_it() -> void:
 	var o := _g.c.crew[0]
-	o.offers = [[{"k": "CQB", "core": true}]]
+	_g.c.levels = 1
 	var ask: Dictionary = CityAnswer.asks(_g, CityViewModel.HOME)[0]
 	assert_eq([ask["page"], ask["op"]], [CityAnswer.TALENTS, o.id])
 	var took := bool(_g.move("talent:%d@0" % o.id)["ok"])
 	assert_eq((ask["why"] as Dictionary).is_empty(), took, "the page offers a pick exactly when the rules take it")
+	assert_true(took)
+	assert_eq(CityAnswer.asks(_g, CityViewModel.HOME), [] as Array[Dictionary], "given, and none left")
+	_g.c.levels = 1
 	_take("A1")
 	_g.c.stn_at[o.id] = "A1"
 	assert_eq(CityAnswer.asks(_g, CityCampaign.place_of("A1").x).size(), 1)

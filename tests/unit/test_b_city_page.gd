@@ -167,3 +167,29 @@ func test_the_question_comes_with_the_photo_and_an_answer_ends_the_news() -> voi
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page()._telling)
 	assert_false(_page().asking())
+
+
+func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> void:
+	RunWorld.forced = true
+	var g := _game.gs
+	for s in g.c.sites:
+		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
+			g.claim_site(s, StreetState.new())
+	g.c.stn_at[g.c.crew[0].id] = "A3"
+	g.c.screen = BCampaignState.SCREEN_MAP
+	_game.refresh()
+	var facts := _page().facts.their_hq(g.c.crew[0].id)
+	assert_eq(facts.burning(), [false, false, true, false, true] as Array[bool], "A3, B3 and D3 are ours")
+	var view := _page().round.view
+	assert_true(view.pick_site(CityViewModel.THEIRS))
+	assert_true(view.send_person(0))
+	view.go()
+	assert_true(_page().holds(), "the page keeps the screen on the way")
+	await wait_until(func() -> bool: return _game.stage.run != null, 10.0)
+	assert_true(_game.stage.run.at_their_hq)
+	assert_false(_game.view is BCityPage)
+	var run := RunOnStreet.of(g)
+	var there := RunBridge.stand_of(RunWorld.route(run, _game.size), run, _game.size)
+	assert_true(World.of_session().shown().same_as(there), "no jump from the way to the street's page")
+	RunWorld.forced = false
+	_game.stage.leave()
