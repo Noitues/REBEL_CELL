@@ -1,5 +1,28 @@
 # Report of group runend (newest first)
 
+## Report 23: the final numbers on film, all inside your limits
+
+At **139b8077ac** (the hash you have for 32), a later run on batch 30, 12 fps:
+
+| Joint | Your limit | Before | Now |
+|---|---|---|---|
+| last pick -> report | 3.5 | 5.2 | 3.1 |
+| report -> city, all told | 3.5 | 5.1 to 5.5 | 3.3; with a tier's word 3.4 |
+| pick -> street | 1.4 | 2.0 | 1.3 |
+
+**Films:** `films/evening_run_after.mp4`, `films/evening_raid_after.mp4`; the ones from before are `evening_run.mp4` and `evening_raid.mp4`.
+**Strips, every third frame:** `films/keep_to_city_before.jpg` and `_after.jpg` (the jump), `films/news_of_a_raid_before.jpg` and `_after.jpg` (the false way).
+
+These pairs are not from the same state: "before" is my own join on batch 29, "after" is batch 30, where cityraid has moved the camera at KEEP. Same seed, same place lost. They are 1280x720, not 1920x1080.
+
+**New, found in the "after" strip, not mended yet:** when a run brings a raid, the red ring round the wanted place goes on, off, on, off and on again within about 1.5 s, before it stays with the way. It blinked once before; since my mend of the false way it blinks twice, because the news now rings the place sooner. Cause: `CityView` starts the ring afresh whenever its model is shown again (`_follow`) and when the way is found (`draw_way_again`). city is changing both functions, so I leave 139b8077ac as it is and mend this on 32: a ring that has been shown stays. It is no reason to hold my hash back, but you should know it is in there.
+
+**Left from the table of Report 20:** #6 event, #7 shop walls, #8 SKIP, #9 ROSTER are with their owners. #2 is done.
+
+**The longest waits now:** TO THE POSTS -> START 4.0 s, KEEP -> city 4.0 s, both once per raid. **Question for you:** shall I bring these two down as well, to 3 s say? Until you answer I leave them.
+
+**Next, when 32 is out:** the same walk on it, with an eye on city's camera move when a raid's way becomes known.
+
 ## Report 22: 139b8077ac for batch 32, wide check green
 
 **139b8077ac against 3aed80c93 (batch 30):** parse, smoke and content clean; the quick step 54 tests, then 332 tests in 8 batches; 0 failing, 0 pending. It can go into 32. It stays on batch 30, as you said.
