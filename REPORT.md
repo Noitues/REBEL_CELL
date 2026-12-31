@@ -1,6 +1,6 @@
 # Reports of group "doors" (newest first)
 
-# doors: for batch 27 — finished hash 96e4d0f27 (31 Dec, 11:40 UTC)
+# doors: for batch 27 — finished hash 96e4d0f27 (31 Dec, 11:29 UTC)
 
 One branch with everything you named: hub 814cab38e, panels 3067e4b2b, firstnight 768a3d86e.
 
@@ -8,6 +8,9 @@ One branch with everything you named: hub 814cab38e, panels 3067e4b2b, firstnigh
 The one was `test_tools2_move_coverage`: panels took the old HQ screen away, and the test did not look where a talent is taken now
 (`TalentPickPanel.move_text`; the move itself was never missing). Mended in 96e4d0f27, that test is green. After it I ran this test only, not the
 wide run again: the commit changes nothing but the test file.
+
+**firstnight d4a6c74e7 stands on top of this hash** (the guided fight's house, the ring read when the door opens). They report 180 selected scripts,
+0 failing. If you take that one you have both; I have not looked at their two new commits yet and merge them next.
 
 **Your points**
 1. `test_import_b`: green. The importer's extra fields are out again, the levels have a file of their own. This takes back what my last report said
