@@ -120,7 +120,7 @@ func _draw() -> void:
 		if id in model.ours:  # it stays ours: the next site there is only a ring round our sign
 			_next_ring(c, _here(id), back and id != hot)
 		elif id != CityViewModel.THEIRS:
-			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
+			_coin(id, c, look.coin * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
 			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):

@@ -37,6 +37,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
 @export var lamp_hot: float = 1.2
 @export var lamp_rest: float = 0.95
+## When the city is the player's again every open place flares once, one after the other: seconds, seconds between two, how much larger its sign, how much brighter its lamp.
+@export var call_seconds: float = 0.7
+@export var call_step: float = 0.07
+@export var call_grows: float = 0.45
+@export var call_light: float = 0.6
 ## The places that can be taken come up one after the other (`CityView.raise_lamps`): seconds each, seconds apart.
 @export var lamp_comes: Vector2 = Vector2(0.35, 0.12)
 ## How much darker the city is while a raid would be drawn, and while the market is open.
@@ -89,7 +94,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var hand_at: Vector2 = Vector2(40, 584)
 @export var hand_step: float = 112.0
 @export var card_size: Vector2 = Vector2(100, 124)
-@export var tabs_at: Vector2 = Vector2(40, 526)
+@export var tabs_at: Vector2 = Vector2(40, 516)
+@export var tabs_px: int = 24
+## The line that says what to do, the first time: from the upper right corner of the last photo; its letters.
+@export var hint_at: Vector2 = Vector2(26, 44)
+@export var hint_px: int = 26
 ## How far a card is lifted that is pointed at; how far the photos lift when it is their turn.
 @export var lift: float = 22.0
 @export var ask_lift: float = 6.0

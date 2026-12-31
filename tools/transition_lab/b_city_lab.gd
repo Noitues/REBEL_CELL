@@ -4,7 +4,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds] [hq: the run at their HQ, with three of their powers out] [lost: a run that is lost, with credits]
 
 const SEED := 2
-const LOOK := 1.2
+const LOOK := 0.9
 const LONGEST := 60.0
 
 var game := BGame.new()
