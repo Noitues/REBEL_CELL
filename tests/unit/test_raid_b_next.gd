@@ -1,7 +1,7 @@
 extends GutTest
 ## The raid that comes next in a campaign (`RaidBNext`) against the browser's answers, and the worker that finds it (`RaidBScout`).
 
-const ANSWERS := "res://tests/fixtures/raid_b/next.json"
+const ANSWERS := "res://tests/fixtures/raid_b/raids_of_campaigns.json"
 
 var check: RaidBNextCheck
 

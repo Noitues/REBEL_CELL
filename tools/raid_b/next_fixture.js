@@ -2,7 +2,7 @@
 // counted as won, and at every stop at the HQ, at every map (for each netrun offered, won and lost) and in every raid the question and the answer.
 // Nothing in the browser build is changed.
 // Usage: node tools/raid_b/next_fixture.js <first seed> <last seed> <out.json> [raids a campaign]
-// The committed set: node tools/raid_b/next_fixture.js 2 3 tests/fixtures/raid_b/next.json 5
+// The committed set: node tools/raid_b/next_fixture.js 2 3 tests/fixtures/raid_b/raids_of_campaigns.json 5
 'use strict';
 const fs = require('fs'), path = require('path'), web = path.join(__dirname, '../proto_web/joined2');
 const A = require(path.join(web, 'node_api.js')), G = A.core(), S = G.S, W = S.G, B = require(path.join(web, 'raid_bot.js')), K = require(path.join(web, 'camp_bot.js'))(G, B);
