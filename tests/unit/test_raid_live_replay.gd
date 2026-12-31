@@ -4,11 +4,8 @@ extends GutTest
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
 const PATIENCE := 900
-## The frames after the raid belong to the campaign, not to the raid's rules.
 ## What the recording still says of a unit that is out, and the rules clear: nobody draws it.
 const GONE := ["hold", "by", "back", "way_back"]
-## What the campaign adds to the result when the raid is closed (closeRaid): not the raid's rules.
-const CLOSED := ["hq", "lost_upgrade", "people", "places", "holds"]
 const AFTER := ["gain", "gained", "keep", "kept"]
 
 
@@ -21,6 +18,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	var live: RaidLive = add_child_autofree(RaidLive.new())
 	var refused: PackedStringArray = []
 	live.refused.connect(func(why: String) -> void: refused.append(why))
+	live.after = RaidLiveAfter.new(judge.ground, _stand(judge.order_of(order)), func(_s: RaidBStand) -> Array: return [2, true])
 	live.open(RaidB.open(judge.order_of(order), judge.ground, RULES), view, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
 	for k: String in ["corners", "streets", "sites", "targets", "places", "features", "joins", "crew", "evidence"]:
 		assert_eq(_text(live.model.data[k]), _text(told[k]), "the ground: %s" % k)
@@ -46,6 +44,38 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 		same += 1
 	assert_eq(same, 69, "from the first post to the end")
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
+	live.play({"do": "step"})
+	for n in PATIENCE:
+		if live.model.frames.size() > same:
+			break
+		await get_tree().process_frame
+	var plays: Array = live.model.frames[-1].get("keep", [])
+	var foam := plays.find_custom(func(q: Dictionary) -> bool: return q["piece"] == "FOAM")
+	assert_eq(_text(plays[foam] if foam >= 0 else null), _text(frames[same]["keep"][0]), "FUSE's FOAM may stay where it lay")
+	watch_signals(live)
+	live.play({"do": "keep", "play": foam})
+	assert_eq(live.after.aftermath.stand.lasting.back()["kind"], "RUBBLE", "and it stays")
+	assert_eq(live.model.frames[-1]["phase"], "kept")
+	live.play({"do": "step"})
+	await get_tree().process_frame
+	assert_signal_emitted(live, "left", "one is all this raid allows")
+	assert_eq(live.moves.size(), same, "all the player did, in order")
+	assert_eq(live.moves[-1]["do"], "keep")
+
+
+## The campaign the raid was made from, as far as the recording says.
+static func _stand(o: RaidBOrder) -> RaidBStand:
+	var s := RaidBStand.new()
+	s.held = o.held
+	s.open = o.open
+	s.wanted = o.streets.target
+	s.raids = o.raid
+	s.lasting = o.lasting
+	s.crew = o.crew
+	s.upgrades = o.upgrades
+	s.hq = o.hq
+	s.campaign_seed = o.world.seed_number
+	return s
 
 
 ## The fields in which two frames are not the same, with both values.
@@ -68,8 +98,6 @@ static func _bare(f: Dictionary) -> Dictionary:
 	for u: Dictionary in out["units"]:
 		for k: String in GONE if u["out"] else []:
 			u.erase(k)
-	for k: String in CLOSED:
-		(out["result"] as Dictionary).erase(k)
 	return out
 
 
