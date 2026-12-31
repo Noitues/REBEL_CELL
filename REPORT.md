@@ -1,5 +1,42 @@
 # Report: fight (newest first)
 
+## The shop sells for the fight (`3bb48578f`): done. Bot table, picture, list of texts
+
+Picture: `films/shop_new.jpg` (the real room; below it the page after a fight, which is next).
+
+**The rule** (`fw_seam_config.tres`: `shop_goods`, on): three four-wedge stickers, rolled from the campaign's stream with an elite's odds (30 / 45 / 25, as the old shop had the richer row), $8 / $12 / $18 by rarity as today. A bought one is in the next fight's deck. UPGRADE, CALIBRATE and REMOVE are gone and refused by the rules; so is the implants' UPGRADE **in the shop** (your row 1; the page after a netrun still has it until you decide).
+**Saves:** an added key, `shopGoods`; **no new format number is needed**, 15 stays free. An old save replays as it was played and has the new shop from loading on. If it stands in a shop at that moment, that shop has its implant and MED PATCH but no stickers.
+**The looks, your six points:** TAKE everywhere; UPGRADE gone; three stickers of more than twice the size fill the board; the hatch has a frame in every place; the sentence is gone, a grey price with a red stroke says it; tag and TAKE are one button. The book on the counter shows the deck that is played.
+
+**Bot table.** 36 campaigns x 4 classes x levels 1 to 4 = 432 streets a row (426 compared, the same in all rows). Share of sites taken:
+
+| Shop, and what the bot buys | level 1 | 2 | 3 | 4 | all | health left | stickers bought |
+|---|---|---|---|---|---|---|---|
+| before (old deck), dearest first | 44% | 75% | 87% | 96% | 75% | 25.6 | 3.9 |
+| now, dearest first | 35% | 71% | 83% | 92% | 70% | 24.6 | 3.8 |
+| now, cheapest first | 32% | 77% | 86% | 91% | 71% | 24.7 | 4.0 |
+| now, one a shop | 36% | 72% | 83% | 95% | 72% | 25.1 | 1.9 |
+| now, nothing | 40% | 71% | 82% | 92% | 71% | 24.3 | 0 |
+
+How to read it: **"nothing" wins as often as the rows that buy**, so the shop's stickers neither help nor hurt this bot. The 4 points between "before" and "nothing" cannot come from the goods (neither changes the fight's deck); the new roll takes other dice, and that is about the size of chance here. Limits: the bot looks one card ahead, buys by price and never by what fits its deck, so it says nothing about a player who chooses. It does say that the shop is no shortcut to winning. Lab: `tools/fw_lab/shop_goods_rates.gd`.
+
+**Tests:** wide run (40 groups), 1 real failure (a list still named two gone moves), mended and run again green; `test_playtest_tools` fails here as always (Windows only).
+
+**Texts with code words (your point 6). The cause was larger than brackets:** every implant was described by its text for the OLD fight (SNAP NUDGE, but also CHAIN REACTOR "+1 energy for each segment you take", which is not what it does now). The four-wedge row of each implant has its own true line, so all implant papers show that now, without touching a generated file. What is left has code words in the four-wedge lines themselves. Old to new, **not changed yet, for your yes**; source `tools/proto_web/joined2/fw.js` and its export data, then export and import again:
+
+| Where | Old | New |
+|---|---|---|
+| DEEP WELL | Skip a card reward: the next fight starts with +2 energy (fight input: enBonus). | Skip a card reward: the next fight starts with +2 energy. |
+| DOSSIER CHIP | The first corp wedge under a needle each fight gets 1 MARK (checked at the fight's start and each time the wheel turns; several: the first clockwise from the top needle). | The first corp wedge under a needle each fight gets 1 MARK. |
+| LIVE WIRE | The first wedge you take each turn acts at once (as the power card BREACH does for every wedge). | The first wedge you take each turn acts at once. |
+| LONG ARM (talent) | The signature's reach is +1 (see sig_reach). | Your signature reaches 1 further. |
+| EXTRA MAG (talent) | The signature's number is +1 (see sig_number). | Your signature's number is 1 higher. |
+| REGULATOR | The free-card limit does not exist in four-wedge. | none: not offered any more (row 9) |
+
+Whether the lines of the two talents are drawn anywhere I have not checked. The texts of the targets (`CFG.execHp` and so on) and of the wedge states are not shown on any page I found. The old cards' texts ("Partners: ...") and the old implants' go with the old fight; I leave them.
+
+**Waiting for you:** the ten rows of the deck table below, and the six texts above. **Next, without waiting:** the still of the fight before / after for the critics' points, then VICTORY and the page after a fight, then the second deletion commit.
+
 ## The deck fault: every place that touches the old deck (read in the code at ff5542b7a, live settings of a new campaign)
 
 **Your larger worry is not so: the stickers after a fight reach the four-wedge deck.** `card:` puts them into `op.fw_cards` whenever the page comes from a four-wedge fight, and `FwStreetAdapter.loadout` reads them. REROLL and PACK RAT's second page roll the same table.
