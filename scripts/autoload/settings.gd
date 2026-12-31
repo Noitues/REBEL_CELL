@@ -58,6 +58,11 @@ var language: String = "en"
 var window_mode: int = WindowMode.WINDOWED
 var resolution: Vector2i = Vector2i(1280, 720)
 var vsync: bool = true
+## How the edges of the 3D pictures are smoothed, and how many of the window's pixels each way they are worked out in, in percent (`PictureQuality`).
+var smooth_edges: StringName = &"4x"
+const SMOOTH_EDGES: Array[StringName] = [&"4x", &"2x", &"off"]
+var picture_3d: StringName = &"100"
+const PICTURE_3D: Array[StringName] = [&"100", &"85", &"70"]
 var show_fps: bool = false
 ## Map views on the city show a legend (claimed / cleared / corporate, glyphs).
 var map_legend: bool = true
@@ -193,6 +198,8 @@ func set_heat_glitch(value: bool) -> void:
 
 ## Whether the last input came from a pad: hints then name pad buttons (H20).
 var pad_active: bool = false
+## Whether the last press came from the mouse: whatever gets the focus then does not show it (UiFocus).
+var by_mouse: bool = false
 ## The device id of the last pad that sent input (-1 before any): auto glyphs follow it.
 var _pad_device: int = -1
 ## Stick motion below this doesn't count as switching to the pad.
@@ -228,6 +235,7 @@ func observe_device(event: InputEvent) -> void:
 			device = event.device
 	elif event is InputEventKey or event is InputEventMouseButton:
 		pad = false
+		by_mouse = event is InputEventMouseButton
 	if device != _pad_device:
 		_pad_device = device
 		if pad == pad_active and pad and pad_glyph_set == &"auto":
@@ -491,6 +499,18 @@ func set_vsync(value: bool) -> void:
 	_apply()
 
 
+func set_smooth_edges(value: StringName) -> void:
+	if SMOOTH_EDGES.has(value):
+		smooth_edges = value
+		_apply()
+
+
+func set_picture_3d(value: StringName) -> void:
+	if PICTURE_3D.has(value):
+		picture_3d = value
+		_apply()
+
+
 func set_show_fps(value: bool) -> void:
 	show_fps = value
 	_apply()
@@ -683,6 +703,7 @@ func to_dict() -> Dictionary:
 	return {"reduce_effects": reduce_effects, "flash_limiter": flash_limiter, "heat_glitch": heat_glitch, "text_scale": text_scale,
 		"subtitles": subtitles, "subtitle_typing": subtitle_typing, "master_volume": master_volume, "music_volume": music_volume, "sfx_volume": sfx_volume,
 		"language": language, "window_mode": window_mode, "resolution": [resolution.x, resolution.y], "vsync": vsync,
+		"smooth_edges": String(smooth_edges), "picture_3d": String(picture_3d),
 		"show_fps": show_fps, "map_legend": map_legend, "system_log": system_log, "keybinds": keybinds.duplicate(), "tutorial_done": tutorial_done, "assist_mode": assist_mode,
 		"colorblind_mode": String(colorblind_mode), "high_contrast": high_contrast,
 		"reduce_motion": reduce_motion, "resolve_speed": String(resolve_speed), "pad_glyph_set": String(pad_glyph_set),
@@ -705,6 +726,8 @@ func from_dict(d: Dictionary) -> void:
 	var r: Array = d.get("resolution", [1280, 720])
 	resolution = Vector2i(int(r[0]), int(r[1])) if r.size() == 2 else Vector2i(1280, 720)
 	vsync = bool(d.get("vsync", true))
+	smooth_edges = _pick(d.get("smooth_edges", ""), SMOOTH_EDGES)
+	picture_3d = _pick(d.get("picture_3d", ""), PICTURE_3D)
 	show_fps = bool(d.get("show_fps", false))
 	map_legend = bool(d.get("map_legend", true))
 	system_log = bool(d.get("system_log", false))

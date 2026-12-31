@@ -152,6 +152,23 @@ func test_the_hall_stands_until_the_street_is_back_and_a_won_door_stays_open() -
 	assert_true((_world.street.fronts.rooms["r2_1"] as Node3D).visible)
 
 
+func test_from_inside_a_hall_the_city_is_not_drawn_and_is_there_again_outside() -> void:
+	var stood := _world.shown()
+	var hall := WorldRoom.behind(_world.street, "r2_1", RoomMaterial.FIGHT_KIND, false, "solace")
+	hall.open_in(_world)
+	for pose: WorldPose in [hall.whole_pose(16.0 / 9.0), hall.ring_pose(16.0 / 9.0)]:
+		_world.show_from(pose)
+		assert_eq(_world._eye.cull_mask, World.EVERYTHING & ~World.CITY, "its walls are all there is to see")
+	assert_eq(hall.hall.layers & World.CITY, 0, "the hall itself is no city")
+	assert_eq((_world.street.houses.get_child(0) as VisualInstance3D).layers, World.CITY)
+	_world.show_from(hall.window_pose(16.0 / 9.0, 1.2))
+	assert_eq(_world._eye.cull_mask, World.EVERYTHING, "before the window the whole street is seen")
+	_world.show_from(hall.whole_pose(16.0 / 9.0))
+	hall.leave()
+	assert_eq(_world._eye.cull_mask, World.EVERYTHING, "no hall, no walls")
+	_world.show_from(stood)
+
+
 func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
 	var rest: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]["at_rest"]
 	for kind: String in rest:

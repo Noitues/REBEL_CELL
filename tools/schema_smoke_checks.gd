@@ -20,6 +20,7 @@ func run() -> int:
 		+ _raid_over_look() \
 		+ _world() \
 		+ _raid_b_ground() \
+		+ _raid_b() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _first_night_look() \
@@ -2418,5 +2419,21 @@ func _raid_b_ground() -> int:
 	bad.nearest = 0
 	print("Ground of the raid, bad values (expect 2): ", bad.validate().size())
 	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+## RaidBData (the numbers of the slow-burn raid) and its classes: what is shipped validates, bad values are refused.
+func _raid_b() -> int:
+	var fails := 0
+	var d: RaidBData = load(RaidBData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBData = d.duplicate()
+	bad.smash = 0
+	bad.troopers = PackedInt32Array([3])
+	var nobody := RaidBClassData.new()
+	print("The slow-burn raid, bad values (expect 2, 2): ", bad.validate().size(), ", ", nobody.validate().size())
+	if bad.validate().size() != 2 or nobody.validate().size() != 2:
 		fails += 1
 	return fails

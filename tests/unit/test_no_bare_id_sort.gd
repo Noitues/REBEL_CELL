@@ -30,11 +30,12 @@ const ALLOWED: Array[String] = [
 	"schema_check.gd:keys", "lint_static_cli.gd:keys", "perf_pack.gd:sorted", "perf_pack.gd:names",
 	"visual_lint_static.gd:out", "visual_lint_static.gd:sorted",
 	"parity_check.gd:keys", "parity_check.gd:sorted_shapes", "parity_check.gd:hs", "h7_campaign.gd:sl", "h7_campaign.gd:lost", "h7_result.gd:out", "h7_sim.gd:decoys", "h7_sim.gd:_ids", "h7_sim.gd:pair", "h7_sim.gd:sites", "flow_check.gd:out", "flow_check.gd:perm",  # frozen raid design labs (tools/raid_lab_*): lab-local keys, parity-pinned order
-	"na25_e2e_lab.gd:sorted",   # frame times (floats)
+	"na25_e2e_lab.gd:sorted", "world_cost.gd:took",   # frame times (floats)
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
+	"raid_b_map.gd:jam", "raid_b_map.gd:es", "raid_b_map.gd:l", "raid_b_map.gd:ns",  # the same (PackedInt32Array)
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
 	"b_reward_screen.gd:letters", "nb_painter.gd:xs",   # RF1: a PackedStringArray of single letters (text order is its natural order) / PackedFloat32Array x positions (IdSort takes an Array, a packed one would not sort in place)
