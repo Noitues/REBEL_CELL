@@ -181,7 +181,7 @@ func _draw() -> void:
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			if _here(id) >= 1.0:
 				_label(id, c)
-	if hit != CityViewModel.NOWHERE:  # what they would come for: under the ring, their arrow comes from the side
+	if hit != CityViewModel.NOWHERE and hit != picked:  # what they would come for: under the ring, their arrow comes from the side
 		words(self, tr(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)

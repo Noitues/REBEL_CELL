@@ -62,6 +62,7 @@ func test_heat_and_raid_come_as_they_were_shown() -> void:
 			_win(now.runs[place])
 			assert_eq(_g.c.heat, clampi(start + int(now.model.free[place]["heat"]), 0, _g.K.lv("heatMax")), now.runs[place])
 			var line: Dictionary = now.model.free[place]["raid"]
+			assert_true(line.is_empty() or (line["way"] as PackedVector2Array).is_empty(), "nobody knows by which way yet")
 			_g.to_city(false)
 			assert_eq(_g.c.screen == BCampaignState.SCREEN_BRIEF, not line.is_empty(), "%s at %d" % [now.runs[place], start])
 			if not line.is_empty() and _g.c.screen == BCampaignState.SCREEN_BRIEF:

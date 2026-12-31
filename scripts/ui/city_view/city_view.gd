@@ -235,7 +235,8 @@ func _instant() -> bool:
 ## The camera, the lights, the name, the Heat line and their raid go to what is chosen now.
 func _follow(seconds: float) -> void:
 	moves.instant = _instant()
-	var far := not _raid().is_empty()
+	var raid := _raid()
+	var far := not raid.is_empty() and (int(raid["to"]) != choice.site or not (raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty())  # what is told of it lies elsewhere
 	_from = _pose if _pose != Vector3.ZERO else _rest
 	_to = _rest if choice.site == CityViewModel.NOWHERE or far else stage.leaned(_rest, choice.site)
 	if marks.picked != choice.site:
@@ -257,7 +258,7 @@ func _follow(seconds: float) -> void:
 	_route_of = CityViewModel.NOWHERE
 	marks.hit = CityViewModel.NOWHERE
 	_preview(model.free[choice.site]["heat"] if choice.site != CityViewModel.NOWHERE else 0)
-	if far:
+	if not raid.is_empty():
 		moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x, maxf(look.raid_after.x, seconds))
 	if choice.site != CityViewModel.NOWHERE:
 		moves.go("name", 1.0, 0.01, look.name_after)

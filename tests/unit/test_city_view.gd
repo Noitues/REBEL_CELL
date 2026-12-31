@@ -482,6 +482,20 @@ func test_the_place_won_last_keeps_a_warm_edge_until_something_is_lost() -> void
 	assert_lt((ground._mats[0].get_shader_parameter(&"fresh") as Vector4).x, 0.0)
 
 
+func test_a_raid_a_place_would_bring_is_ringed_without_a_way_nobody_knows_and_the_camera_still_leans_in() -> void:
+	var view := _open()
+	var m := _campaign.model()
+	var id: int = m.places()[0]
+	m.free[id]["raid"] = {"to": id, "way": PackedVector2Array()}
+	view.show_model(m)
+	view.pick_site(id)
+	view.end_motion()
+	view._process(0.0)
+	assert_eq(view.marks.hit, id, "the ring")
+	assert_eq(view._dashes, [] as Array[PackedVector2Array])
+	assert_lt(view._pose.z, view._rest.z, "nothing else has to be seen")
+
+
 ## Their HQ can be taken: its disc is the largest, can be pressed, and all else is darker.
 func test_the_way_to_their_hq_leads_the_picture() -> void:
 	var view := _open()

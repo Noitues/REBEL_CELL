@@ -163,7 +163,7 @@ func _read(places: Dictionary, way: Callable) -> void:
 	_boss()
 	_ground()
 	_crew()
-	_free(way)
+	_free()
 	if not c.rctx.is_empty():
 		var sr: Variant = c.rctx.get("sr")
 		model.raid = _line(post_of(String(sr["target"])) if sr is Dictionary else CityViewModel.HOME, way)
@@ -225,7 +225,7 @@ func _crew() -> void:
 			"lost": false, "far": {}, "level": not o.offers.is_empty(), "pull_out": 0})
 
 
-func _free(way: Callable) -> void:
+func _free() -> void:
 	var c := _rules.c
 	model.open = _rules.site_state(c.site(HQ)) == "open"
 	var ids: Array = c.sites.map(func(s: Dictionary) -> String: return s["id"])
@@ -254,7 +254,7 @@ func _free(way: Callable) -> void:
 			gives.assign(["place", "level"])
 			model.sites[place]["gives"] = LESS_HEAT if bool(s["heatObj"]) and String(s["state"]) == "open" else HACK if s["hack"] != null else String(s["kind"])
 		var hit := raid_to(place, who)
-		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else _line(hit, way)}
+		model.free[place] = {"tier": int(s["tier"]), "heat": heat_of(place, who), "gives": gives, "raid": {} if hit == CityViewModel.NOWHERE else {"to": hit, "way": PackedVector2Array()}}  # by which way is not known before the rules have found it
 		var power := CityAnswer.abilities().find_custom(func(a: Dictionary) -> bool: return a["site"] == id)
 		if power >= 0:
 			gives.append("boss")
