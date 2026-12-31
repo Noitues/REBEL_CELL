@@ -13,6 +13,9 @@ const BROKEN: Array[PackedScene] = [preload("res://assets/raid/props/broken0.glb
 ## Lengths of a broken roadblock, of all its pieces.
 const HALVES := 5
 const HALF_FAR := 24.0
+## How fast a plate of armour flies on and up (world units a second, at full size).
+const PLATE_FAR := 60.0
+const PLATE_UP := 190.0
 const GRAVITY := 260.0
 const ORDER := 5
 const CRACK_ORDER := 2
@@ -190,6 +193,22 @@ func _thin(mat: ShaderMaterial, size: float) -> ShaderMaterial:
 		var key := &"line" if m == mat else &"width"
 		m.set_shader_parameter(key, float(m.get_shader_parameter(key)) * share)
 	return mat
+
+
+## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units.
+func plate(at: Vector3, along: Vector3, big: float) -> void:
+	if Settings.reduce_effects:
+		return
+	var b := MeshInstance3D.new()
+	b.mesh = mesh_of(SLABS[0])
+	b.material_override = RaidBoardParts.skin(big, ORDER, true)
+	(b.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", Palette.PAPER)
+	(b.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.35)
+	b.position = at
+	b.rotation = Vector3(0.6, 0.4, 0.2)
+	b.scale = Vector3(1.0, 0.6, 1.0) * big
+	add_child(b)
+	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
 
 
 ## `count` sparks fly from world point `at`, most of them `along`.

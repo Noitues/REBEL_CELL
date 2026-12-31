@@ -20,6 +20,8 @@ const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
 const STARTS_HERE := "RUNS START HERE"
 const BACK_TO := "BACK TO %s"
+const FOR_THIS_RAID := "FOR THIS RAID"
+const CREW := "CREW"
 const HINT := "PUT SOMEONE ON A PLACE"
 const OURS := "HQ"
 const MARKET := "MARKET"
@@ -45,6 +47,7 @@ var _approach: HqApproach
 var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
 var _cover := Control.new()
+var _pieces: RaidPieces
 var _signs: Dictionary[StringName, RaidSticker] = {}
 
 
@@ -56,6 +59,8 @@ static func is_on() -> bool:
 ## Campaign `rules` as the city shows it.
 static func facts_of(rules: BCampaignSession) -> CityCampaign:
 	var out := CityAnswer.city(rules, _places(), _way)
+	if rules.c.screen == BCampaignState.SCREEN_BRIEF:  # the hand sells what a raid needs
+		out.model.goods = RaidPieces.goods(rules)
 	var asks := out.asks()
 	if not asks.is_empty():  # they stand at the place until it is said where they stay
 		out.model.crew[asks["person"]]["site"] = asks["place"]
@@ -108,6 +113,13 @@ func _init() -> void:
 	round.view.level_pressed.connect(_open_person.bind(true))
 	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
+	_pieces = RaidPieces.new(round.view)
+	_pieces.intent.connect(intent.emit)
+	round.view.bought.connect(func(what: String) -> void:
+		_pieces.fly(what)
+		intent.emit(what))
+	add_child(_pieces)
+	_pieces.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cover.hide()
 	add_child(_cover)
@@ -227,6 +239,7 @@ func play_raid() -> void:
 		return
 	_away = true
 	_deal()
+	round.view.signs.hide()  # whose level waits is no matter of the raid
 	raid.intent.connect(intent.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
 	raid.play()
@@ -234,6 +247,7 @@ func play_raid() -> void:
 
 func _raid_over(lost: bool) -> void:
 	_away = false
+	round.view.signs.show()
 	_calls = true
 	if not lost:
 		raid.queue_free()
@@ -319,6 +333,11 @@ func _deal() -> void:
 	_signs.clear()
 	_says.hide()
 	round.view.marks.loses = []
+	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
+	if not buys:
+		round.view.show_market(false)
+	_pieces.visible = gs.c.screen == BCampaignState.SCREEN_BRIEF
+	_pieces.show_pile(gs, buys)
 	round.view.hand.hint = HINT if gs.streets_started == 0 and facts.model.ours.size() == 1 else ""
 	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
 	if _away or _telling:
@@ -332,18 +351,30 @@ func _deal() -> void:
 		round.view.call_out()
 	_calls = false
 	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
-	net.position = look.network_at - net.size
+	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
+	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
+	net.position = corner - net.size
 	var at := look.doors_at
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
-	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
+	if raided:
 		if raid == null:
 			raid = RaidOfCampaign.new(self)
 			raid.known.connect(_raid_known)
 			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
-		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		_pieces_sign()
+
+
+## The sign beside MARKET: the hand holds what can be bought for this raid, or the people again.
+func _pieces_sign() -> void:
+	var on := round.view.choice.market
+	var s := _sticker(&"pieces", CREW if on else FOR_THIS_RAID, RaidSticker.YELLOW, 1.5, func() -> void:
+		round.view.show_market(not on)
+		_deal())
+	s.position = round.view.hand.row_end() + Vector2(round.view.look.pieces_gap, -s.size.y * 0.5)
 
 
 func _ask(asks: Dictionary) -> void:

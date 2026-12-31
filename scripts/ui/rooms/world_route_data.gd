@@ -141,4 +141,6 @@ func _stand(ids: Array, least: float) -> WorldPose:
 		from = minf(from, float(rooms()[id]["u"]))
 		to = maxf(to, float(rooms()[id]["u"]))
 	var across := maxf(least, (to - from + float(_look()["room_air"])) / _free.size.x)
-	return _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)
+	var out := _world.street_pose((from + to) * 0.5 - (_free.get_center().x - 0.5) * across, across)
+	out.target.y = float(_look()["decision_up"]) * _world.look.metre  # low enough for the wet road
+	return out
