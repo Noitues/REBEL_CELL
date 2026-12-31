@@ -1,3 +1,23 @@
+# 436e3305a: FINISHED (31 December) - your two finds from 17:02; hub up to 1a3cbdab0 (batch 29, with doors d53945a68) merged in
+
+**1. A raid left in the middle goes on where it was left.** Every accepted move goes into the save. CONTINUE does them again and stands at the same picture: no DEFEND, no MARKET, no scene.
+- Added key `raid_left`, no new format number; 15 stays raidend's (told). Old saves begin the raid as today.
+- Tests: left while planning, between two STEPs and at KEEP, in one raid: same campaign afterwards as without leaving. Seven damaged lists: the raid begins anew, no crash. One real save, written and loaded.
+- In the real picture (`films/bh11_continued.png`): 12 of 12 moves, same picture, board there 3.6 s after CONTINUE, most of it the flight. One save takes 1.6 ms.
+- If a list is damaged, the player starts at DEFEND's scene again, without the MARKET in between.
+
+**2. PAUSE, HQ and CREW over a campaign's raid** (`bh11_hq.png`, `bh11_crew.png`): traps and roadblocks left and who brings them, combos landed, HQ health, the doctrine wheel, whose site switches off which power of their boss; who stands where, and HURT, AT HQ for whoever is on the bench. **Hearts:** people have no health of their own in these rules, so only our HQ's is shown.
+
+**Also mended:** an error in the log when a raid is left (`raid_board_backfire`); in the merge I kept the MARKET's roadblock lit while they walk.
+
+**Files of others touched:** `b_game.gd`, `b_city_page.gd`, `b_campaign_save.gd`, `b_campaign_session.gd`, `raid_b_fought.gd`, `raid_b_input.gd`, and in `panels/`: panel_layer, panel_facts, hq_page, crew_page, raid_panels.
+
+**Tests:** 30 scripts, 312 tests: 4 failed, all but one from my merge or my new test. Those three are mended and green again. The fourth, "a raid is won by hand", met a rare drawing error (a polygon without area) once and passed in 4 further runs: **cause not found.** Full suite not run.
+
+**Still open for you:** the 5.9 s when somebody is caught (entry below).
+
+---
+
 # ed672354e: FINISHED (31 December) - on hub 1df95d010 (batches 29 and 30 were not on the hub branch yet)
 
 **Holding STEP.** A small white tab with a double arrow sits at STEP's corner (`films/bh10_step.png`) while nobody of theirs is near one of our pieces or the site and nothing is asked. Held, STEP stays pressed in and they walk on; it lets go by itself. By hand: 8 steps in 3.5 s. With all four hurt: 32 s to the end, was 38.
