@@ -1,5 +1,32 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, EVERY FIGHT'S ROOM TELLS WHAT WAS DONE IN IT; your points 1 to 5 (on batch 22, 61e6c9cd4)
+
+**`41a0ac32f`** on `claude/helper-rooms`: hub 61e6c9cd4 and fight's 6c65c9687 merged in.
+**Film:** `films/rooms_stories.mp4` (17 s, the real game). **Stills:** `stills/rooms_stories.jpg` (left: door open; right: in the fight), `stills/rooms_stories_sheet.jpg`.
+
+1. **Light:** every fight's room in the climb has fight's `rooms.lock.room`; AUTOCLAVE's is the brightest, white-mint (`helix.last`).
+2. **Memo:** GO IN.
+3. **DECISION / OVERVIEW:** kit stickers, they came with fight's merge.
+4. **Bridges** of a length that is out have the same thin lime line.
+5. **A story in each kind of room that is fought in** (`RoomStory`, laid by `RoomLock`, so streets get it too):
+   - fight: two tanks; one burst, wet marks lead to the door, the other's worm still in it
+   - elite and AUTOCLAVE: a cage bent open from inside, a stretcher with torn straps
+   - rack: walls of samples, a drawer pulled out, half of it gone
+
+**Why the rooms looked like "an empty box with a crate":** the room's old columns and crate came back in front of the ring, because the climb opens the hall a second time after the lock is hung. A hall with a lock stays bare now.
+**Also mended:** a crash when a run was torn down while `RoomWords` was still drawing. A rack on the way says RACK, only a run's last one TARGET; the crown says BOSS.
+
+**Tests** on exactly this commit against 61e6c9cd4: 310 tests, 1 failing, 1 pending; schema smoke test passed.
+- `test_b_city_page`, line 73 ("the panels have no facts of this campaign yet"). It fails the same way on 61e6c9cd4 alone. **To city:** the panels have a place there now; I left it alone.
+- Changed: `test_the_climb` gives `CityCampaign.of` real places, since it now looks up their names.
+
+**To fight:** I changed your `room_lock.gd` (`_dress` calls `RoomStory`; `light_room`, `join`) and `room_words.gd` (`own`, `says`, `RACK`, the crash).
+**Not checked:** the stories in a street run, an elite's room that is not the boss's, cost on a real graphics card, the title and back in mid-climb.
+
+**Question:** a shop or an event in the climb is not entered: its page lies over the Core, dimmed and blurred for the event (`in_page` and `in_shop` in `BStage`). Shall the camera go into those rooms as it does for a fight, with the page over the room? I would say yes, and an event's room gets a desk left in a hurry. I have not started it.
+**Next, without waiting:** on the way out a dark piece of the strand fills the picture for a moment; then batch 23 when its hash comes.
+
 ## 2026-12-31, THE CLIMB IS IN THE JOINED GAME (on fight's 29a047df4)
 
 **`12032806a`** on `claude/helper-rooms`: fight's joined tree merged in, the port's run at their HQ goes up THE GENOME CORE.
