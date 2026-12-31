@@ -1,5 +1,32 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: ONE FACE PER PERSON, THE EMPTY PAGES, THE FIRST OPERATIVE, `claude/helper-panels` at 8ba244400
+Built on 8a4df26e3 (batch 27). Not joined with 28 and not with helper-1.
+
+**1. One face per person.** `PersonFace` is the only place that picks a face, from class and name. The city's photo always showed the first face of the class: that was the second Ozzy. Now the city, the way out, the end of a run, the reports, the files and the campaign's end show the notebook's drawing, on beige paper where they hang as beige polaroids. `test_person_face` compares every name in every class in all these places, and fails when another script draws a portrait.
+- The raid's crew cards draw signs of the class and the title's slots draw nobody. No portrait was wrong there, so I added none.
+- There are four drawings to a class. Two people of one class can look alike when a cell has two of a class.
+- One line each in `city_hand_photo.gd`, `runner_photo.gd` and `portrait_art.gd`.
+
+**2. The empty pages.**
+- **CREW:** everybody's own talent wheel and implants stand large under their photo; the free places are two small frames in the corner. Up to four people get wide cells. Weapons and traits are written only where room is left, so they mostly show on the person's own page now. When they go, nothing is missing.
+- **PAUSE:** larger stickers, and the photos of our cell along the foot.
+- **/root:** the doctrines share the height of the page; under them ANOTHER ONE FOR, what still brings a doctrine (a site of tier 2, 10 netruns won, 5 so far). It is read from the rules, nothing new.
+
+**3. The first operative. Yes, the page is still met, in every campaign:** the first night stops at "who goes first" and shows exactly this page. It is a spread of the notebook now: left the three with their implants, right the person picked or pointed at, large, with the cards they bring, and START. Another PICK now takes the place of the first; before, one had to press DROP. Same moves, no new rule.
+- The port's cyan bar still lies over the top of it until 28.
+
+**Pictures** (taken from the pages alone, not in the game): `films/page_first_operative.jpg`, `page_roster.jpg`, `page_pause.jpg`, `page_root.jpg`.
+
+**Checked** against 8a4df26e3: parse and rules clean. The wide check ran out of its 25 minutes before it had a total. One test failed in what it ran, and it was a real fault of mine (the second PICK); mended, passes. The scripts it did not reach I ran by themselves: 0 failing. No single run has all of it green, and smoke and validate were not run. No picture from inside the joined game yet: that comes with the round on 28.
+
+**For your join**
+- helper-1 (cec999d72) clashes with the hub, not with me, in `b_game.gd` `load_game`: its `BOldRaidSave.open` has to go into the hub's loader. I tried it and took it back.
+- With me it clashes in `b_start_pairs.gd`: keep mine, and put its one `if` round the body of `_small()`. In `b_roster_book.gd` `circuit_groups`: `BHqLook.bench_text` from the hub, `TalentW2Text.words` from helper-1.
+- `hq_table_look.gd`: `piece_ours` is a share of the row now, no longer a size.
+
+**Waiting for:** 28, then one run of the tool with sheets without captions.
+
 ## 2026-12-31: THE WHOLE GAME FOR THE CRITICS, taken on batch 27 (8a4df26e3) with `claude/helper-panels` at 264b88cf2
 All on this branch:
 - `films/critics_game_01.jpg` to `films/critics_game_27.jpg`: 1920x1080, in the order a player meets them.
