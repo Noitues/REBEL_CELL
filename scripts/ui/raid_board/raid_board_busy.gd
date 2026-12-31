@@ -22,6 +22,8 @@ const ALONG := 12
 
 ## How near (own heights) to the trap that goes off somebody has to stand to have done it, and how he does: bent, his gun down on it.
 const BY_IT := 2.4
+## He stays there until the scout goes to pieces, then he is off to where he is by the rules in so many seconds.
+const GOES_ON := 0.5
 const HACKS := {"hip": Vector3(0.0, -0.12, 0.04), "turn": Vector3(0.4, 0.0, 0.0), "gun": Vector3(0.45, 0.0, 0.0), "head": Vector3(0.3, 0.0, 0.0), "lead": Vector3(0.0, 0.0, 0.14)}
 ## Bent over its work; and as the spark goes through it.
 const WORKS := {"hip": Vector3(0, -0.13, 0.12), "turn": Vector3(0.2, 0, 0), "feet": -0.06, "lead": Vector3(-0.3, 0.05, 0.16), "head": Vector3(0.45, 0, 0)}
@@ -216,9 +218,30 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r)])
 
 
-## Whoever stands nearest to the trap that goes off has it at his gun's end until the spark is where it goes: it was he.
+## Whoever stands nearest to the trap that goes off has it at his gun's end until the scout goes to pieces: it was he.
 func _by_it(units: Dictionary) -> void:
 	var from: Vector2 = (_run["way"][_run["us"][0]] as PackedVector2Array)[0]
+	if not _run.has("by"):
+		_run["by"] = _nearest(units, from)
+		if units.has(_run["by"]):
+			_run["by_at"] = units[_run["by"]]["at"]
+	if not units.has(_run["by"]):
+		return
+	var q: Dictionary = units[_run["by"]]
+	var gone := (_t - float(_run["hits"][_run["us"][0]]) - _n(&"BUSY_STIFF")) / GOES_ON
+	if gone >= 1.0:
+		return
+	q["at"] = (_run["by_at"] as Vector2).lerp(q["at"], smoothstep(0.0, 1.0, gone))
+	if gone > 0.0:
+		return
+	var off := from - (q["at"] as Vector2)
+	if off.length() > 1.0:
+		q["look"] = off.normalized()
+	q["pose"] = HACKS
+
+
+## The trooper nearest to `from`, no further off than BY_IT; -1 = nobody.
+func _nearest(units: Dictionary, from: Vector2) -> int:
 	var best := -1
 	var least := _high() * BY_IT
 	var ids := units.keys()
@@ -228,11 +251,7 @@ func _by_it(units: Dictionary) -> void:
 		if units[id]["unit"]["kind"] == "TROOPER" and not _run["saved"].has(id) and off < least:
 			best = id
 			least = off
-	if best < 0:
-		return
-	if least > 1.0:
-		units[best]["look"] = (from - (units[best]["at"] as Vector2)).normalized()
-	units[best]["pose"] = HACKS
+	return best
 
 
 func stands(units: Dictionary, _delta: float) -> void:
@@ -249,7 +268,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 					units[id]["at"] = view.model.corners[n] + (off.normalized() if off.length() > 0.1 else Vector2.RIGHT) * room
 	if _over:
 		return
-	if _t >= 0.0 and _t < float(_run["hits"][_run["us"][0]]):
+	if _t >= 0.0:
 		_by_it(units)
 	for id: int in _run["us"]:
 		if not units.has(id):
