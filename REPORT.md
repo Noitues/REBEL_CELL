@@ -1,5 +1,17 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 19:35: MUTINY and CRUSH built (WIP)
+
+Stills at the same places as `before/`: `films/round5/after/09a 09b` (MUTINY), `01a 01b` (CRUSH).
+- **MUTINY**: the camera now stands to the side, so shooter, shot and commander are next to each other. The commander holds up a shield of light; the shot cracks it (left), it bursts, and the next shot throws the commander back (right). The road glows less than the hit.
+- **CRUSH**: the container strikes with its low end, stands steep on the trooper (left), then falls over both (right). Star and trooper's sign stay lit and clear; no dust before them. A dent can no longer cut into a sign.
+- "Same camera": raid, frame and moment are the same, but both cameras stand elsewhere, as the grey stills had them.
+
+Hooks: figures (pins that move, `hit`), boxes, part (`all_of` follows who is thrown back), body shader.
+Tests run singly: voice 33/33, above 26/26, blows 4/4. **The whole raid set has not run yet**, so this hash is not finished. 01b was filmed before the loop was made a little wider on the left.
+
+Next: ROADBLOCK FOR GOOD, SPILL, MARKET DAY, BLIND PANIC, and WIPEOUT last, on hold's new foam (hold has promised `carve`).
+
 ## 2026-12-31, 18:20: four grey stills staged anew
 
 `films/round5/grey2/`: `03a 03b 04a 04b 05a 05b 07a 07b`, file names say nothing.
