@@ -18,11 +18,10 @@ const SEEDS: Array = [2, 7, 11]
 ## `test_tools2_move_coverage` scans the screens' scripts for the heads they emit and fails on one that is not named here.
 const HEADS: Dictionary = {
 	"advance": "map: advance:yes / advance:no", "assist": "takeover fight: assist:OID@WEDGE", "continue": "fight, reward, raid, aftermath",
-	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
+	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
 	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
-	"upgrade": "shop, event, HQ: upgrade:CARD",
 }
 
 
@@ -321,6 +320,8 @@ static func _reward(game: BGame) -> Dictionary:
 
 
 static func _card_name(gs: BCampaignSession, k: String) -> String:
+	if gs.c.fw_goods and FwContent.shared().cards.has(k):
+		return (FwContent.shared().cards[k] as FwCardData).display_name
 	var d: BCardData = gs.K.card(k)
 	return TextDb.t(d, "display_name") if d != null else k
 
@@ -333,7 +334,7 @@ static func _shop(game: BGame) -> Dictionary:
 		var m: String = "buy:%s" % k
 		if (gs.ss.shop_why("buy", String(k)) as Dictionary).is_empty():
 			moves.append(_intent(m, "BUY payload %s" % _card_name(gs, String(k)), game, m,
-				"%d credits" % PriceRules.hag(gs.c, PriceRules.card_price(String(k), gs.K))))
+				"%d credits" % gs.ss.sticker_price(k)))
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
 	var op: BOperativeState = gs.ss.runner()

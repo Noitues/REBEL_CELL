@@ -1,7 +1,6 @@
 extends Node
-## The shop of a netrun without the way to it, as pictures: `-- --out=<dir> [--seed=3] [--buy=3]`: shut and with the sticker book open.
+## The shop of a netrun without the way to it, as pictures: `-- --out=<dir> [--seed=3] [--won=4] [--money=40] [--imps=3]`: shut and with the sticker book open.
 
-const DECK_SIZE := 12
 const WAIT := 40
 
 
@@ -19,10 +18,9 @@ func _ready() -> void:
 	IdSort.sort_ids(classes)
 	op.cls = String(classes[0])
 	c.crew.append(op)
-	var cards: Array = gs.K.cards.keys()
-	IdSort.sort_ids(cards)
-	for i in DECK_SIZE:
-		op.deck.append(TakeoverCardState.make(2000 + i, String(cards[i % cards.size()]), 0))
+	var cards := FwLootConfigData.shipped().pool(FwContent.shared())
+	for i in int(args.get("won", "4")):
+		op.fw_cards.append(String(cards[i * 5 % cards.size()]))
 	c.credits = int(args.get("money", "40"))
 	var ids: Array = gs.K.implants.keys()
 	IdSort.sort_ids(ids)
@@ -34,7 +32,7 @@ func _ready() -> void:
 	c.street.max_hp = 30
 	c.offer = StreetOfferState.new()
 	c.offer.kind = StreetOfferState.K_SHOP
-	c.offer.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), int(args.get("buy", "3")), true, gs.K.lv("rewardClass"), gs.K)
+	c.offer.buy = FwLoot.roll_shop(c.rng, FwContent.shared())
 	var sale := RewardRules.roll_imps(c, 1, gs.K)
 	c.offer.imp_sale = sale[0] if not sale.is_empty() else ""
 	if args.has("sale"):
@@ -50,7 +48,7 @@ func _ready() -> void:
 	game.gs = gs
 	game.refresh()
 	await _still(args, "shop")
-	for b in game.view.find_children("Thing_impup*", "Button", true, false).slice(0, 1):
+	for b in game.view.find_children("Thing_own*", "Button", true, false).slice(0, 1):
 		(b as Button).pressed.emit()
 		await _still(args, "mine")
 	(game.view.find_child("SlapStackNotebook", true, false) as ShopC2OpenBook).pressed.emit()

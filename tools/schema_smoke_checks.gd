@@ -2132,7 +2132,7 @@ func _fwb9_seam_config() -> int:
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	var cfg: FwSeamConfigData = load(FwSeamConfigData.CONFIG_PATH) as FwSeamConfigData
 	print("FWB9 shipped seam config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
-	if cfg == null or cfg.check(c).size() != 0 or cfg.netrun_fight != FwSeamConfigData.FIGHT_FOUR_WEDGE:
+	if cfg == null or cfg.check(c).size() != 0 or cfg.netrun_fight != FwSeamConfigData.FIGHT_FOUR_WEDGE or not cfg.shop_goods:
 		return fails + 1
 	var bad: FwSeamConfigData = cfg.duplicate(true)
 	bad.netrun_fight = "waves"

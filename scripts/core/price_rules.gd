@@ -27,6 +27,11 @@ static func card_price(k: String, K: TakeoverContent) -> int:
 	return K.lv("priceCard%s" % RewardRules.RARITY_LETTER[K.card(k).rarity])
 
 
+## A four-wedge sticker costs what an old one of its rarity did.
+static func fw_card_price(d: FwCardData, K: TakeoverContent) -> int:
+	return K.lv("priceCard%s" % d.rarity)
+
+
 ## Page `impP(k)`: the implant's own price (the export resolves priceImpDefault).
 static func implant_price(k: String, K: TakeoverContent) -> int:
 	return ImplantPrices.price(K.implants[k] as BImplantData, K)
