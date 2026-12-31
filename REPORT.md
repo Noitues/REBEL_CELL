@@ -1,5 +1,19 @@
 # Reports of group "end", newest first
 
+## a59c3df4c: FINISHED (on 5327d6388), "we stop" has faces
+
+- The crew's photos come up whole and stay while our ground goes dark. By the light of our HQ alone they are turned face down, one after another; then that light goes out; then the photos are taken off and the new campaign's ground comes on. 5.1 s, it was 5.0. I took "face down", not the notebook: one move, no new object.
+- Film `stopped_faces.mp4`; from inside a climb it plays the same (filmed, looked at, not uploaded). New sheet of the four: `four_ends.jpg`, no captions. For you: top left won, top right nobody left, bottom left HQ falls, bottom right we stop. Only "we stop" is a new still; the other three are the ones from before.
+- The light of our last lamp is wider and softer than before. "Nobody left" uses the same lamp, so it changes there too; I have not filmed that one again.
+- Up to eight photos; a test checks that all of them are on the screen, face up until the last light, face down before it goes out.
+- Files outside my group: a comment in `run_bridge.gd` (doors), and in `runner_photo.gd` exactly runend's own line for the class, so that it joins without a clash.
+
+**Two things I saw and did not change:**
+- **One person, two faces.** `CityHandPhoto` (city hand, nobody left, we stop) always takes face no. 0 of a class; the won row and the file take the face that belongs to the name (`PortraitBust.variant_for`, "the same on every screen"). So Ozzy has a visor and a mohawk in the city and is bald in the file, and two Gunners look like twins. One line in `city_hand_photo.gd`, for city.
+- **A pause before "we stop"** when it starts on the city map: about two and a half seconds of empty city, while the camera travels from where it stands to where it stands (`run_bridge.gd`, `_rise`). The photos in the hand vanish at its start. For doors, if you want it shorter.
+
+**Checked**: test_run_end_stage 8, test_b_campaign_end 7, test_suite_integrity 8 on the final code; test_b_run_end 4 and test_end_campaign 10 before the last touch to lamp and film scene. All pass. No wide run.
+
 ## 5327d6388: FINISHED (42211d8a9 with hub 446b3f84e, batch 28)
 
 **The weakest of the four ends: "we stop".** Stills: `four_ends.jpg` (one sheet, no captions). For you, not for the critics: top left won, top right nobody left, bottom left HQ falls, bottom right we stop. "Nobody left" is a frame of runend's film with my photos; the other three are mine, "we stop" from batch 27, won and HQ falls from 28.
