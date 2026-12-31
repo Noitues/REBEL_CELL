@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 25, lab only 74, missing 11. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 28, lab only 71, missing 11. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -19,7 +19,7 @@ In the game 25, lab only 74, missing 11. "In the game": the game plays it today.
 | P2 | Pause to title | in the game | now, no cut |  |
 | P3 | Resume into an open room | in the game | a fight, in the World, a fight and a shop, in the World, event, rest, workshop, cache |  |
 | P4 | Quit to desktop | in the game | from the title, from the pause menu |  |
-| H7 | Case file to title | lab only | won, lost, in the game today | built, not joined to the game yet |
+| H7 | Case file to title | in the game | won, lost, in the game today |  |
 
 ## City
 | Id | What | State | Versions | Note |
@@ -93,8 +93,8 @@ In the game 25, lab only 74, missing 11. "In the game": the game plays it today.
 | H3 | Won | lab only | two lost, the last one alive |  |
 | H4 | Our HQ falls, their file, home to the title: one take | lab only | now |  |
 | H3t | The last fight, H3, the file, home to the title: one take | lab only | now |  |
-| H6 | The case file: won | lab only | now |  |
-| H6l | The case file: lost | lab only | lost, we stopped |  |
+| H6 | The case file: won | in the game | now |  |
+| H6l | The case file: lost | in the game | lost, we stopped |  |
 
 ## Panels, always within reach
 | Id | What | State | Versions | Note |
