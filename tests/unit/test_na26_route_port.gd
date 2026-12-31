@@ -1,6 +1,6 @@
 extends GutTest
-## NA-26: the street route is the netrun's route page; the City Grid view stays as the zoom-out (designer D6): street -> GRID VIEW
-## -> the whole Grid -> ROUTE VIEW -> the street, with no game state changed; a run whose street cannot be derived falls back to the
+## NA-26: the street route is the netrun's route page; GRID VIEW is the zoom-out (designer D6): up from the street to the World's city and
+## back down, with no game state changed (on the fallback page still the City Grid page with its ROUTE VIEW); a run whose street cannot be derived falls back to the
 ## transit list page. Headless.
 
 const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
@@ -40,6 +40,8 @@ func test_zoom_out_to_the_grid_and_back_changes_no_state() -> void:
 	_scene.start_run(1)
 	await get_tree().process_frame
 	assert_not_null(_scene.street_view, "the street page")
+	while not _scene.street_view.rig.is_prepared() or _scene.street_view.entry_active:
+		await get_tree().process_frame
 	var s := RunManager.netrun
 	var before := s.state_hash()
 	var campaign_before := RunManager.campaign.state_hash()
@@ -48,13 +50,14 @@ func test_zoom_out_to_the_grid_and_back_changes_no_state() -> void:
 	zoom.pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_null(_scene.street_view, "the street is left")
-	assert_true(_scene.city_overlay is CityMapOverlay, "the City Grid view shows the run's path")
-	var back := _scene._panel.find_child("GridZoom", true, false) as Button
-	assert_eq(back.text, tr("ROUTE VIEW"), "the same button zooms back")
-	back.pressed.emit()
+	var up: RunCityLook = _scene.city_look
+	assert_not_null(up, "up over the city")
+	assert_not_null(_scene.street_view, "the street stays where it is: one city, one camera")
+	assert_null(_scene.city_overlay, "no page of its own")
+	up.go_back()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	assert_null(_scene.city_look, "down again")
 	assert_not_null(_scene.street_view, "back on the street")
 	assert_eq(s.state_hash(), before, "the zoom is a view: the run is unchanged")
 	assert_eq(RunManager.campaign.state_hash(), campaign_before)
@@ -73,3 +76,5 @@ func test_without_a_street_the_transit_page_lists_the_choices_and_zooms_too() ->
 	zoom.pressed.emit()
 	await get_tree().process_frame
 	assert_true(_scene.city_overlay is CityMapOverlay, "GRID VIEW works from the fallback too")
+	var back := _scene._panel.find_child("GridZoom", true, false) as Button
+	assert_eq(back.text, "ROUTE VIEW", "the same button zooms back")

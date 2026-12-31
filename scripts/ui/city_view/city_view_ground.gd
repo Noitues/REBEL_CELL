@@ -117,7 +117,7 @@ func set_places(model: CityViewModel) -> void:
 			p += Vector2.from_angle(turn) * lerpf(120.0, 480.0, RaidBoardEffects.luck(i + 61))
 			at.append(Vector3(p.x, p.y, 0.4))
 	_smoke.multimesh.instance_count = 0
-	_smoke.multimesh.instance_count = at.size()
+	GlLight.fill(_smoke.multimesh, at.size())
 	var face := camera.transform().basis
 	for i in at.size():
 		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)

@@ -317,6 +317,17 @@ func test_a_street_thrown_away_while_it_loads_never_stops_the_next() -> void:
 	assert_true(_world.street.is_done())
 
 
+func test_every_front_of_a_run_has_a_sign_and_no_room_is_behind_one() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	var fronts := _world.street.fronts
+	assert_eq(fronts.summary["bare"], 0, "every front has a board besides its shop's")
+	for s: Dictionary in fronts.plan["signs"]:
+		if s["kind"] == WorldStreetSigns.KIND:
+			assert_false(fronts._on_room(s), "%s hangs before a room" % s["id"])
+
+
 func test_light_is_a_pool() -> void:
 	var light := WorldStreetLight.new()
 	light.pool(Vector2(0, 30), Vector2(20, 20), Color.WHITE, 1.0)

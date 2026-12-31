@@ -31,6 +31,8 @@ var money := 0
 ## Our HQ's health in tenths.
 var health := 10
 var open := false
+## The highest tier that can be fought for; 0: not said, then ground of a new tier is told as new places.
+var tier := 0
 ## Things to be chosen at our HQ (an upgrade, a sticker).
 var choices := 0
 var raid: Dictionary = {}
@@ -104,8 +106,7 @@ func in_sight() -> Array[int]:
 	return out
 
 
-## The same facts as the city's memory keeps them, to be compared with the next ones (`CityNews`). The tier is left out: ground of a new tier is told as
-## new places.
+## The same facts as the city's memory keeps them, to be compared with the next ones (`CityNews`).
 func shown() -> CityShown:
 	var out := CityShown.new()
 	out.ours.assign(ours.map(_name))
@@ -123,6 +124,7 @@ func shown() -> CityShown:
 		if not powers[i]:
 			out.powers_lost.append(i)
 	out.hq_open = open
+	out.tier = tier
 	out.choices = choices
 	out.heat = heat
 	out.raid_due = not raid.is_empty()

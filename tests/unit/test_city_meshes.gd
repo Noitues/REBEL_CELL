@@ -28,6 +28,18 @@ func _verts(m: ArrayMesh) -> PackedVector3Array:
 	return m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 
 
+## The corners of all triangles of `meshes`, sorted.
+func _corners(meshes: Array[ArrayMesh]) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for m in meshes:
+		var a := m.surface_get_arrays(0)
+		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			out.append(verts[i])
+	out.sort()
+	return out
+
+
 ## World middles of the houses of `m`, each once.
 func _middles(m: ArrayMesh) -> Dictionary:
 	var out := {}
@@ -122,7 +134,14 @@ func test_a_spot_and_letting_go() -> void:
 	holder.prepare_spot(SITE + Vector2(900, 0))  # the player picks another site before the first is done
 	assert_null(holder.borrow_spot(SITE))
 	var spot := holder.borrow_spot(SITE + Vector2(900, 0))
-	assert_gt(_verts(spot.houses).size(), 1000)
+	assert_gt(_verts(spot.whole()).size(), 1000)
+	var direct := CityNear.new()
+	var bare := RaidBoardModel.new()
+	bare.city = holder.borrow_far().city
+	bare.data = {"blocks": CityFar.nobodys(bare.city), "streets": [], "targets": [], "box": [0.0, 0.0, 0.0, 0.0]}
+	direct._houses(bare, _look, holder.borrow_far(), spot.quarter)
+	assert_gt(spot.tiles.size(), 1)
+	assert_true(_corners(spot.tiles) == _corners([direct.houses]), "in tiles stands what stood in one mesh")
 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
 	holder.drop_spot(SITE + Vector2(900, 0))
 	var kept: WeakRef = weakref(spot)

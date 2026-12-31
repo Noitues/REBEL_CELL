@@ -4,6 +4,8 @@ extends RefCounted
 ## several things happen at once. Rules only, no node and no camera: the view asks, and does it.
 
 ## A combo's close look may be this much wider: it is about more than one of them.
+## A list of this end is for a container that puts out only those who stand streets away.
+const FAR := "_FAR"
 const COMBO_ROOM := 1.35
 ## A crowd that turns round is seen from so much further off than others: its circle stays under the bar.
 const CROWD_ROOM := 1.15
@@ -119,8 +121,19 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]))
+	if q["what"] == TRAP and q["name"] == &"DARK" and _far_from(before, now, trap) > look.number(&"BOX_NEAR"):
+		q["dives"] = false  # no picture has both the power box and one it takes the light from: that is told on the map
 	q["list"] = _list_of(q, before, now)
+	if String(q["list"]).ends_with(FAR) and not RaidBoardDrops.fits(_model, street, look.number(&"DROP_IN"), look.number(&"DROP_FITS")):
+		q["dives"] = false  # no picture from close shows both what falls and whom it hits: the map does
+		q["list"] = &"AGAIN"
 	return q
+
+
+## How far (metres) the nearest that the trap at corner `n` gets stands from it; 0 when it gets nobody.
+func _far_from(before: Dictionary, now: Dictionary, n: int) -> float:
+	var ids := caught_in(_model, before, now)
+	return 0.0 if ids.is_empty() else _model.corners[int(RaidBoardRams.unit_of(now, ids[0])["corner"])].distance_to(_model.corners[n])
 
 
 ## Where the truck comes from that rams street `e` in frame `f`: half way from its corner to the wall.
@@ -148,8 +161,8 @@ func _list_of(q: Dictionary, before: Dictionary, now: Dictionary) -> StringName:
 		return StringName(own + "_AGAIN") if look.has_list(StringName(own + "_AGAIN")) else &"AGAIN"
 	if q["what"] == TRAP and caught_in(_model, before, now).is_empty():
 		own = StringName(own + "_ALONE")  # nobody to look at
-	if q["what"] == NAME and int(q["street"]) >= 0 and look.has_list(StringName(own + "_FAR")) and RaidBoardDrops.under(_model, int(q["street"])).is_empty():
-		own = StringName(own + "_FAR")  # all it hits stand streets away
+	if q["what"] == NAME and int(q["street"]) >= 0 and look.has_list(StringName(own + FAR)) and RaidBoardDrops.under(_model, int(q["street"])).is_empty():
+		own = StringName(own + FAR)  # all it hits stand streets away
 	if q["length"] == Length.LATER and look.has_list(StringName(own + "_LATER")):
 		return StringName(own + "_LATER")
 	return own if look.has_list(own) else &"TRAP"

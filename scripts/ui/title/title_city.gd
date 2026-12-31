@@ -9,14 +9,26 @@ var title: WorldPose
 var over: WorldPose
 var core: WorldPose
 var rest: WorldPose
+## How the last campaign ended: the city keeps it until another one is played. NONE: one is running, or there never was one.
+enum Ending { NONE, WON, LOST }
+var ending := Ending.NONE
+## After a loss: how much of our last light still burns, 1 all of it (`FileLeaves` puts it out).
+var home_light := 1.0
+## A campaign is played from here: the city's light comes with the camera, away from what the last one left.
+var begins := false
+var _back := 0.0  # how far it has come
 var _model: CityViewModel
 var _lit := -1.0
+
+
+## Tests: taken without a screen too (the camera moves, nothing is drawn).
+static var forced := false
 
 
 ## True when the city can be drawn here and its files are in the build.
 static func takes() -> bool:
 	var l := load(TitleCityLook.CONFIG_PATH) as TitleCityLook
-	return CityView3D.can_render() and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
+	return (forced or CityView3D.can_render()) and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
 
 
 ## The places of the city as facts for the World: nobody's ground yet but our HQ's.
@@ -53,7 +65,6 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
 	take(model)
-	world.end_of_lights(0.0)  # a campaign that was lost put them out
 	show_from(now)
 
 
@@ -69,12 +80,21 @@ func take(model: CityViewModel) -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
+	world.end_of_lights(1.0 if ending == Ending.LOST else 0.0)
+	world.core.set_gate(0.0 if ending == Ending.NONE else 1.0)
+	_core(1.0 if ending == Ending.NONE else 0.0)
+	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure
 	rest = WorldPose.new(Vector3(r.x, 0, r.y) * world.look.metre, world.look.yaw_deg, world.look.pitch_deg, r.z * world.look.metre, 0.0)
 	_lit = -1.0
 	if stood != null:
 		show_from(stood)
+
+
+## Whose ground it shows.
+func model() -> CityViewModel:
+	return _model
 
 
 ## The camera stands at `pose`, and the city has the light that belongs to it.
@@ -88,9 +108,19 @@ func show_from(pose: WorldPose) -> void:
 ## Seen from our roof every window burns. Higher up it is a map: theirs goes dark from the edge inward until only our ground is lit.
 ## `share`: how far from home it still burns, 1 all of it. It follows the camera, so the way back lights the city again.
 func _light(share: float) -> void:
+	if ending != Ending.NONE and not begins:
+		share = 1.0  # it is as it was left, wherever the camera goes
 	if share == _lit:
 		return
 	_lit = share
+	_back = maxf(_back, 1.0 - share) if begins else 0.0
+	if ending == Ending.WON:
+		_core(_back)
+		world.set_wide_front(HqFacts.everywhere(), GenomeCore.SITE, HqEdge.LOOK.city_far * (1.0 - _back))
+	elif ending == Ending.LOST:
+		world.drop_fronts(HqFacts.everywhere())
+		if begins:
+			world.end_of_lights(1.0 - _back)
 	var home := world.at(CityViewModel.HOME)
 	var most := 0.0
 	for id: int in _model.sites:
@@ -100,20 +130,79 @@ func _light(share: float) -> void:
 		var ours := id in _model.ours
 		var left := clampf(pow(share, look.out_slow) * most / maxf(world.reach(id, home), 1.0), 0.0, 1.0)
 		var near := ours or id in _model.near or _model.near.is_empty()
-		ground[id] = Vector4(1.0, 1.0 if id in _model.free else 0.0, 0.0 if near else 1.0 - smoothstep(0.0, 0.2, left), 0.0)
-		world.set_front(id, home, 1.0 if ours else left)
+		ground[id] = Vector4(0.0 if ending == Ending.LOST else 1.0, 1.0 if id in _model.free and ending == Ending.NONE else 0.0, 0.0 if near else 1.0 - smoothstep(0.0, 0.2, left), 0.0)
+		var lit := 1.0 if ours else left
+		if ending == Ending.LOST:
+			lit = minf(lit, _back) if begins or id != CityViewModel.HOME else home_light
+		world.set_front(id, home, lit)
 	world.set_ground(ground)
+
+
+## The Core: 0 it is ours after a win, 1 theirs, as ever.
+func _core(theirs: float) -> void:
+	var won := ending == Ending.WON
+	world.core.set_ours(1.0 - minf(1.0, theirs * 2.0) if won else 0.0, 1.0 - minf(1.0, theirs * 2.0) if won else 0.0)
+	var levels: Array[float] = []
+	for on: bool in _model.powers:
+		levels.append((maxf(0.0, theirs * 2.0 - 1.0) if won else 1.0) if on else 0.0)
+	world.core.set_levels(levels)
+
+
+## The campaign is over and the camera rises to where its file comes down. `k`, 0 to 1. Lost: our light goes out from the edges home, and ours alone is
+## left. Won: the Core becomes ours, and its light runs out over all the city.
+func end_light(p_ending: Ending, k: float) -> void:
+	if k >= 1.0:
+		ending = p_ending
+		_lit = -1.0
+		_light(1.0)
+		if ending == Ending.WON:
+			_core(0.0)
+		return
+	var home := world.at(CityViewModel.HOME)
+	if p_ending == Ending.LOST:
+		for id: int in _model.sites:
+			if id in _model.ours and id != CityViewModel.HOME:
+				world.set_front(id, home, 1.0 - k)
+			elif id != CityViewModel.HOME:
+				world.set_front(id, home, (1.0 - k) * maxf(0.0, _lit))
+		return
+	world.core.set_levels(GenomeCore.even(1.0 - minf(1.0, k * 3.0)))
+	world.core.set_ours(clampf(k * 3.0 - 1.0, 0.0, 1.0), clampf(k * 3.0 - 2.0, 0.0, 1.0))
+	if _lit < 1.0:  # from the street everything burns already
+		var theirs := HqFacts.everywhere().filter(func(id: int) -> bool: return not id in _model.ours)
+		world.set_wide_front(theirs, GenomeCore.SITE, HqEdge.LOOK.city_far * k)
+
+
+## Up to the stand over the whole city; from the title and out of a street by way of the air over it.
+func to_far() -> CameraPath:
+	var path := CameraPath.new(world.shown())
+	var now := world.shown()
+	if now.same_as(title):  # houses stand before it: over our roofs first
+		return path.to(over, look.to_over, &"fall").to(far(), look.to_far, &"land")
+	var high := look.run_wide * world.look.metre
+	if now.wide < high:
+		path.to(WorldPose.new(now.target, now.yaw, look.run_pitch, high, look.lens), look.run_up, &"fall")
+	return path.to(far(), look.to_far, &"land" if now.wide < high else &"travel")
+
+
+## Where the case file comes down (`HqCaseFile`).
+func far() -> WorldPose:
+	return HqPose.far().world_pose(world.look.metre)
 
 
 ## The lights go out for good: the Core, then everything from there to our feet, our own last. `share`: 0 all lit, 1 all dark.
 func go_dark(share: float) -> void:
-	var powers: Array[float] = []
-	powers.resize(GenomeCore.POWERS)
-	powers.fill(1.0 - smoothstep(0.0, look.quit_core, share))
-	world.core.set_levels(powers)
+	world.core.set_levels(GenomeCore.even(0.0 if ending == Ending.WON else 1.0 - smoothstep(0.0, look.quit_core, share)))
+	if ending == Ending.WON:
+		var ours := 1.0 - smoothstep(0.0, look.quit_core, share)
+		world.core.set_ours(ours, ours)
+	elif ending == Ending.LOST:
+		return  # nothing else burns any more
 	world.end_of_lights()
 	var home := world.at(CityViewModel.HOME)
 	var left := home.distance_to(GenomeCore.SITE) * pow(1.0 - share, 1.0 / look.out_slow)
+	if ending == Ending.WON:  # it burns everywhere, on nobody's ground too
+		world.set_wide_front(HqFacts.everywhere(), home, 0.0 if share >= 1.0 else left)
 	for id: int in _model.sites:
 		world.set_front(id, home, 0.0 if share >= 1.0 else clampf(left / maxf(world.reach(id, home), 1.0), 0.0, 1.0))
 

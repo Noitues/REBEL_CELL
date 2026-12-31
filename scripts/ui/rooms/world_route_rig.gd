@@ -140,6 +140,26 @@ func open_hall(id: String) -> WorldRoom:
 	return hall
 
 
+## What this page hung in the street stays when the page goes, for a camera that still looks at it: the hall, the shutters, the Bloom. The caller calls
+## what it gets here once nobody sees the street any more.
+func leave_standing() -> Callable:
+	var kept := [hall, shutters, bloom, world.street]
+	hall = null
+	_hall_id = ""
+	shutters = null
+	bloom = null
+	return _take_down.bind(kept)
+
+
+static func _take_down(kept: Array) -> void:
+	if is_instance_valid(kept[0]):
+		(kept[0] as WorldRoom).leave()
+	if kept[1] != null:
+		(kept[1] as WorldShutters).clear()
+	if kept[2] != null and is_instance_valid(kept[3]):
+		(kept[2] as WorldBloom).clear()
+
+
 ## The hall goes; its bay is on the front again.
 func close_hall() -> void:
 	if is_instance_valid(hall):
