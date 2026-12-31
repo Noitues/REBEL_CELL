@@ -119,15 +119,21 @@ vec3 ws_rooms_wall(vec2 p) {
 }
 
 // `off_wall` = metres from the wall over the ground.
+// Rooms that stand over each other lie one behind the other on it, each with its own colour: the strongest is seen, they are never added up to white.
 vec3 ws_rooms_ground(float u, float off_wall, float wet) {
 	vec3 sum = vec3(0.0);
+	float most = 0.0;
 	for (int i = 0; i < WS_ROOMS; i++) {
 		vec4 l = room_light[i];
 		if (l.w <= 0.0) continue;
 		float side = abs(u - l.x) / (l.z * 1.15 + off_wall * 0.16) + (ws_noise(vec2(u * 0.8, off_wall * 0.35)) - 0.5) * 0.5;
 		float k = clamp(1.0 - abs(off_wall - l.y * 0.55) / (room_reach.y * 0.35), 0.0, 1.0); // as in a mirror: the higher its window, the nearer to us
 		float stripe = 0.5 + 0.5 * step(0.4, ws_noise(vec2(u * 1.1 + 5.0, off_wall * 0.07)));
-		sum += room_color[i].rgb * l.w * (side < 0.7 ? 1.0 : (side < 1.1 ? 0.4 : 0.0)) * floor(k * 6.0 + 0.7) / 6.0 * stripe * mix(0.3, 1.0, wet);
+		float here = l.w * (side < 0.7 ? 1.0 : (side < 1.1 ? 0.4 : 0.0)) * k * stripe;
+		if (here <= most) continue;
+		most = here;
+		vec3 c = room_color[i].rgb;
+		sum = max(mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, 1.5), vec3(0.0)) * floor(here * 6.0 + 0.7) / 6.0;
 	}
-	return sum;
+	return sum * 0.5 * mix(0.3, 1.0, wet);
 }

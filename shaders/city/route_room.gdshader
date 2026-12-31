@@ -653,7 +653,7 @@ void fragment() {
 	if (key.x > 0.0 && !in_store && surf != 5 && surf != 6) {
 		float d = length((v_l - key_at) * vec3(1.0, 0.8, 0.7)) / key.z + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 4.0) - 0.5) * 0.14;
 		float band = d < 0.30 ? 1.0 : (d < 0.52 ? 0.58 : (d < 0.78 ? 0.28 : (d < 1.05 ? 0.10 : 0.0)));
-		float takes = 0.03 + rcl_luma(own) * 1.5 + (surf == 7 ? 0.20 : 0.0); // the wheel's steel is dark, and it shines
+		float takes = 0.03 + rcl_luma(own) * 1.5 + (surf == 7 ? 0.42 : 0.0); // the wheel's steel is dark, and it shines
 		c += mix(rests, 1.0, key_rests.x) * key_col * energy * (1.0 - walked_k * 0.7) * band * (takes * key.x + rim * key.y);
 	}
 	if (pool_k > 0.0) {
