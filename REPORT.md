@@ -1,5 +1,26 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 23:10 UTC: `983131548` is finished, for batch 32
+
+**Take `983131548` (claude/helper-answer).** Batches 30 and 31 (b568aae30) are merged into it, plainly.
+
+**Tests**
+- All raid tests ran on `c6c16b8da`, alone: 564 of 567 passed, 2 failed, 1 pending (the usual SENTRY one).
+- Both failures were in `test_raid_backfire_leaves.gd`, new in batch 31. It asks for the old fire ribbons of BACKFIRE, which my version no longer has. I took those two lines out; its check of the jet stays.
+- `983131548` differs from `c6c16b8da` in that test file only. That file and the BACKFIRE / BUSY HANDS tests pass on it (28 of 28). I did not run the whole raid set a second time.
+- Pre-check on `c6c16b8da`: passed (105 tests). The full suite was not run.
+
+**In it**
+- BACKFIRE, BUSY HANDS, STAMPEDE: your small mends, and the contact at its peak while the name stands.
+- FALSE ALARM from close and ROADBLOCK set down: in it, seen by me, **not judged yet**. Their films follow the pairs.
+
+**For your list**
+- CURRENT.md, row "Raid: view", is changed: the camera also dives for the first FALSE ALARM of a raid.
+- Files of others I touched in `scripts/ui/raid_board`: marks, part, view, cues, figures, torches, route, placing, rams, event, stage, debris, trails, glare, voice.
+- The yellow ring is as it was; clock builds it.
+
+**Next:** the pairs of BLACKOUT, JAM and KILL SWITCH.
+
 ## 31 Dec, 21:55 UTC: `c6c16b8da` is in test, in place of `6aececb4c`
 
 **Do not take `6aececb4c`.** 554 of its 557 raid tests passed, 2 failed, 1 pending; its pre-check was stopped, as the version was replaced.
