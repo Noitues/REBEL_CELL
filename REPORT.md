@@ -4,11 +4,13 @@ The person who owns this project has agreed to reports being written here. Criti
 
 ## 27. The pairs for the blind judges, and the plan for points 1 to 4: work `c730dd3a9`
 
-**For batch 30 take `c730dd3a9`.** On top of the merges of report 26 it has two small changes: `MAP_LEFT` is gone into `map_round` (now 0.1), and STEP is pink in the last turn again. After the first 45 tests passed, after the second 39 and then the scripts it touches again; the 493 were run on the merge itself (`94b0908a0`).
+**Batch 30 has `94b0908a0`; if it is still open, take `c730dd3a9`,** otherwise it comes with my next one. It has two small changes more: `MAP_LEFT` is gone into `map_round` (now 0.1), and STEP is pink in the last turn again. After the first 45 tests passed, after the second 39 and then the scripts it touches again; the 493 were run on the merge itself (`94b0908a0`).
 
 **The pairs:** `films/pairs/map_1_a.jpg`, `map_1_b.jpg` (while we plan), `map_2_a`, `map_2_b` (first turn, third step), `map_3_a`, `map_3_b` (last turn, sixth step). Same raid, moment and camera, 1920x1080. The newer ones are from `9287953d4`, before STEP went back to pink, so in pair 3 it is still red there: please tell the judges not to count that, or I render that one again.
 
 What I see in the newer ones myself: the hearts run into the lower edge of the picture; in the first turn Ozzy's hologram stands on a roadblock; two points sit so tight on their signs that they are hard to see. All of it belongs to points 1 and 5.
+
+**The second arrow of POWER, looked at:** `films/power_second_point.jpg`, three times enlarged. The second point comes out from behind the first one, away from the sign, on every sign that was turned round. It reads as one longer point with a joint. I looked at the finished state only, not at the flash with which it comes.
 
 ### The plan, to be critiqued before I build: `films/plan_map_last_turn.jpg`
 
