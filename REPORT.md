@@ -1,5 +1,17 @@
 # World: reports (newest first)
 
+## 24e018ed4 - FINISHED, take this instead of dab3c2abf: with rooms' 1607165f8, and FirstRun (2026-12-31)
+
+Your two messages of 10:56 and 11:07 reached me after dab3c2abf. Everything under dab3c2abf below holds here too.
+
+- **rooms 1607165f8 is merged in.** We had both cured the noise in the far city's windows; one cure is left, in the shader itself. rooms' fix of the ten times too large crosses is kept.
+- **One thing changed in rooms' rule:** the near side of a street goes down only when the camera looks across it. On the way up from a taken street, that hid the street. From 10 to 20 degrees down it now goes down anyway (`bow_steep`). THE CLIMB looks level and keeps rooms' picture; a test holds both.
+- **FirstRun:** wedges, near quarters, far city and the street's plan go through it. I took `scripts/core/first_run.gd` from end 65939949a unchanged, without its test: that comes with end's branch.
+- **Cost with rooms' windows:** the city 352 ms, 4.0 s down 617, the street 582 (before my work 399, 569, 598). So the middle of the dive is about 8 % dearer than before. Measured on d08ad75e3, before `bow_steep`.
+- **Better by the merge:** the target at 4.4 s stands out less, since its neighbours have living windows too.
+- **Pictures and film** are made new: `films/world_district_round.mp4`, `world_district_before_after.jpg` (its 3.0 s from dab3c2abf), `world_climb_before_after.jpg`. In the last one the warm windows on the right come from batch 27: those quarters are ours there.
+- **Tests:** quick check green (39 tests). Eighteen scripts passed on d08ad75e3; five of them again on this hash. Full suite not run. The real round runs through without an error; `whole_loop` was run on 3e58a7105, not again.
+
 ## dab3c2abf - FINISHED: the city lit by district, the middle of the dive, the far city behind THE CLIMB (2026-12-31)
 
 Batch 27 (8a4df26e3) is merged in. rooms' files were left alone. No row of CURRENT.md changes.
