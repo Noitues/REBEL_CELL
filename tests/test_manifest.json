@@ -45,14 +45,6 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_b_next.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_raid_b_ground.gd": {
 			"seconds": 14.0,
 			"tier": "fast"
@@ -1937,13 +1929,21 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_left.gd": {
-			"seconds": 55.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_picture_quality.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_next.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_left.gd": {
+			"seconds": 55.0,
+			"tier": "full"
 		}
 	}
 }
