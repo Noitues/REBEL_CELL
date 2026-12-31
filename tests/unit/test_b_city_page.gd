@@ -164,15 +164,38 @@ func test_network_is_the_ports_own_map_and_back() -> void:
 	assert_not_null(_page())
 
 
-func test_a_raid_that_was_called_stands_in_the_city_until_it_is_taken_up() -> void:
+func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
 	_game.gs.maybe_raid()
 	_game.refresh()
 	assert_not_null(_page(), "the city, not the raid's page")
 	assert_eq(_page().round.view.model.places(), [] as Array[int])
 	assert_false(_page().round.view.model.raid.is_empty())
-	_page().sign_of(&"raid").pressed.emit()
-	assert_true(_shows(BCampaignState.SCREEN_BRIEF))
+	var page := _page()
+	page.sign_of(&"raid").pressed.emit()
+	assert_true(page.holds(), "the raid has the city")
+	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
+	var raid := page.raid
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
+	raid.trip.coming.to_the_posts.emit()
+	var home := [false]
+	page.raid_done.connect(func() -> void: home[0] = true)
+	var over := func() -> bool:
+		if home[0] or page.raid == null or page.raid.trip == null:
+			return home[0]
+		var trip := page.raid.trip
+		var now := trip.live
+		if not now.is_busy() and not now.is_running() and now.after.is_ready():
+			now.play({"do": "step"} if now.raid.state.phase == RaidBState.Phase.DONE else RaidLivePlayer.next(now))
+		if is_instance_valid(trip.board):
+			trip.board.finish()
+		return home[0]
+	assert_true(await BoundedWait.until(get_tree(), over, 120.0), "the city is the player's again")
+	assert_false(page.holds())
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_MAP, "and the raid is over for the rules")
+	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
+	assert_eq(page.facts.model.raid, {}, "none waits")
+	assert_not_null(page.sign_of(&"network"))
 
 
 func test_a_repair_is_bought_by_the_rules() -> void:

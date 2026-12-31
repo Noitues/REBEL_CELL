@@ -2,6 +2,20 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: J2.13 is in the port
+
+- **The browser copy** under `tools/proto_web/joined2` is J2.13 (`d996593dc`), in one commit of its own, exactly their files.
+- **In the rules now:** pieces bought for one raid (used after everything else, marked so that they do not stay), HAGGLER's 4 credits for each trap that springs, their new refusal words, evidence 64 and 50 for the third and last raid. Turning a trap into another kind (`retool`) is gone.
+- **Against the browser J2.13, after every move:** 292 raids, 26,246 moves, 0 differ in the end. 71 of them are raids of whole campaigns. The board's picture was compared in 7 raids, 622 pictures, 0 differ. All raids in the tests are recorded anew: 54 now, with one for HAGGLER.
+- **One raid differed at first:** VETERAN HANDS adds a unit that PINNED holds already, and the browser then writes that unit down twice in the combo. It changes nothing in play. The port now does the same.
+- **Not in yet:** the new texts for the cards, the combo families and "how long does this trap work". They belong to the words before a click (12.2), which are not ported.
+- **Checks:** pre-commit is red for one test, `test_anim_r6_rules` (`Settings.by_mouse`), which the hub brought along and still has. cityraid knows.
+- **With the others:** runend fills in what was bought, leaves it out of what stays and pays HAGGLER's credits. cityraid replayed a recorded raid of 69 pictures through the live board and found the rules right.
+
+**Questions for you**
+1. The unit listed twice (above): mend it in both, or leave it?
+2. The slowest search for RUN's stops took 26 s in one step, with six programs running beside it (245 ms on average in campaigns). The picture does not stop, but RUN would wait. I look into that next, before the words of 12.2, unless you say otherwise.
+
 ## 2026-12-31: state of the port of the raid's rules (you asked for it)
 
 Your messages of 03:16 and 04:17 reached me only at 04:36.
@@ -21,7 +35,7 @@ Your messages of 03:16 and 04:17 reached me only at 04:36.
 | 2 aim and orders, the order of play around a raid | runend, on the hub; compared by them |
 | 12.2 warnings before a click | why something is refused: done. What a click would do, shown beforehand (who is not caught, which combo it would make, who is silenced): open |
 | 10 what stays for good after a raid; what a raid's end changes in the campaign | open, runend's |
-| J2.13 (bought pieces, HAGGLER credits) | not begun, by your order |
+| J2.13 (bought pieces, HAGGLER credits) | done, see above |
 
 **Against the browser, after every single move:**
 

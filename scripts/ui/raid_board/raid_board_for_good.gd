@@ -39,7 +39,7 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	var e := _barred(before, frame)
 	view.stage.figures.wrecks = RaidBoardDrops.under(view.model, e) if e >= 0 else ([] as Array[int])
-	if jump or not view.at_event() or before.is_empty() or RaidBoardMarks.fresh_box(before, frame) < 0:
+	if jump or not view.at_event() or view._what.is_empty() or before.is_empty() or RaidBoardMarks.fresh_box(before, frame) < 0:
 		return
 	for q: Dictionary in view.look.list(view._what["list"]):
 		if q["do"] == "leave":

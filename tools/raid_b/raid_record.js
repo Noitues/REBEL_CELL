@@ -19,10 +19,10 @@ const A = require(path.join(web, 'node_api.js')), G = A.core(), S = G.S, GR = S.
 const arg = (k, none) => { const i = process.argv.indexOf('--' + k); return i < 0 ? none : process.argv[i + 1]; }, span = x => { if (!x) return []; const [a, b] = x.split('-').map(Number), l = []; for (let i = a; i <= (b || a); i++) l.push(i); return l; };
 const OUT = process.argv[2], SLICE = +arg('slice', 99), ONLY = (arg('only', '') || '').split(',').filter(x => x);
 
-const MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'twin', 'wire', 'gate', 'aim', 'start', 'step', 'fire', 'sacrifice', 'drive', 'rearm', 'rewire', 'retool', 'stay', 'spring', 'settle']; // the last two: how the bots set off two pieces at once
+const MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'twin', 'wire', 'gate', 'aim', 'start', 'step', 'fire', 'sacrifice', 'drive', 'rearm', 'rewire', 'stay', 'spring', 'settle']; // the last two: how the bots set off two pieces at once
 const own = {}; MOVES.forEach(k => { own[k] = S[k]; });
 /** Left out: what is only words, a cache, the bots' or the same all raid long. */
-const NOT = new Set(['units', 'undo', 'streets', 'said', 'works', 'lk', 'acts', 'talents', 'packs', 'seed', 'world', 'power', 'places', 'old', 'aims', 'c8', 'way8', 'wasOpen', 'lines', 'small', 'was', 'late', 'told', 'seen', 'off', 'blind', 'ghost', 'stone', 'early', 'more', 'given', 'raid', 'hard', 'hq']);
+const NOT = new Set(['units', 'undo', 'streets', 'said', 'works', 'lk', 'acts', 'talents', 'packs', 'seed', 'world', 'power', 'places', 'old', 'aims', 'c8', 'way8', 'wasOpen', 'lines', 'small', 'was', 'late', 'told', 'seen', 'off', 'blind', 'ghost', 'stone', 'early', 'bought', 'more', 'given', 'raid', 'hard', 'hq']);
 /** A list of whole numbers as its length and one number, as in ground_fixture.js. */
 const sum = l => { let h = 7; for (const v of l) h = (h * 31 + v + 11) % 2147483647; return [l.length, h]; };
 /** A value with its keys in order, with no empty fields; a trail as `sum` of its corners from now back. */
@@ -95,7 +95,7 @@ function dicePlay(s, seed, want, skill) {
   const act = () => {
     if (walls) { const x = r(); if (x < 0.45 || !s.blocks.length) place(); else if (x < 0.9) S.drive(s, of(s.blocks), r() < 0.5 ? street() : of(m.adj[m.edges[of(s.blocks)].a]).e); else if (s.gates.length) S.gate(s, of(of(s.gates).es)); return; }
     const x = r(), ready = S.ready(s).filter(q => !S.why(s, q)); if (x < 0.4) { if (ready.length) S.fire(s, of(ready)); } else if (x < 0.5) place(); else if (x < 0.6 && s.blocks.length) S.drive(s, of(s.blocks), street()); else if (x < 0.65 && s.gates.length) S.gate(s, of(of(s.gates).es));
-    else if (x < 0.72 && s.fired.length) S.rearm(s, of(s.fired).n); else if (x < 0.8 && s.traps.length) S.rewire(s, of(s.traps).n, near()); else if (x < 0.84 && s.traps.length) S.retool(s, of(s.traps).n, of(S.KINDS)); else if (x < 0.88 && s.cards.length) S.sacrifice(s, of(s.cards)); else if (s.yard > 0) { const e = street(), w = S.why(s, { yard: e }), off = /^Choose/.test(w) ? of(S.openers(s, e)) : undefined; if (!w || off !== undefined) S.fire(s, off === undefined ? { yard: e } : { yard: e, off }); }
+    else if (x < 0.72 && s.fired.length) S.rearm(s, of(s.fired).n); else if (x < 0.8 && s.traps.length) S.rewire(s, of(s.traps).n, near()); else if (x < 0.88 && s.cards.length) S.sacrifice(s, of(s.cards)); else if (s.yard > 0) { const e = street(), w = S.why(s, { yard: e }), off = /^Choose/.test(w) ? of(S.openers(s, e)) : undefined; if (!w || off !== undefined) S.fire(s, off === undefined ? { yard: e } : { yard: e, off }); }
   };
   // aimed: the traps of the combo beside each other on somebody's way, and whatever makes it come up now or in the next steps
   const lay = () => {
@@ -131,22 +131,24 @@ function ground(s, k, seed) {
 }
 /** Raids by themselves, as bal.js raids: what somebody has by then, dealt by the seed; every seed another bot. */
 const HAVE = [[1, 1, 0], [3, 2, 1], [5, 3, 2], [6, 3, 4]];
+/** What was bought for a raid (J2.13), dealt by the seed: every third raid without. */
+function bought(seed) { const r = W.rng(seed * 83 + 11); return seed % 3 === 0 ? null : { blocks: Math.floor(r() * (GR.BUY.wall[2] + 1)), traps: Array.from({ length: Math.floor(r() * (GR.BUY.trap[2] + 1)) }, () => S.KINDS[Math.floor(r() * S.KINDS.length)]) }; }
 function alone(seed, want) {
   for (let raid = 0; raid < 3; raid++) {
     const r = W.rng(seed * 57 + raid), [powers, sigs, majors] = HAVE[raid], power = W.deal(S.POWERS, 4, r).concat(W.deal(S.POWERS, 4, r)).slice(0, powers), crew = [0, 1, 2].map(k => ({ sign: S.signOf(seed, k), kind: S.CLASSES[(seed + k) % 4] })), talents = {}; crew.forEach((x, k) => { talents[x.sign] = k < sigs ? W.deal(GR.SIGS.filter(i => GR.LINES_OF[i].cls === x.kind), 1, r) : []; });
     for (let i = 0; i < majors; i++) { const x = crew[i % 3]; talents[x.sign].push(W.deal(GR.MAJORS_OF[x.kind].filter(k => !talents[x.sign].includes(k)), 1, r)[0]); } crew.forEach(x => talents[x.sign].push(W.deal(GR.MINOR, 1, r)[0]));
-    const w = W.worldOf(seed), sd = S.raidSeed(seed, raid), more = w.districts.map(d => d.i).filter(d => d !== w.home && !w.start.includes(d) && w.districts[d].next.some(i => w.start.includes(i))), held = w.start.concat(W.deal(more, raid, r)), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] }), opts = { raid, hard: seed % 3 > 0 && raid > 0, power, world: seed, held, target, base, crew, talents, more: GR.WAVE.EVIDENCE[raid] }, bot = BOTS[(seed + raid) % 3], s = S.newRaid(sd, opts);
+    const w = W.worldOf(seed), sd = S.raidSeed(seed, raid), more = w.districts.map(d => d.i).filter(d => d !== w.home && !w.start.includes(d) && w.districts[d].next.some(i => w.start.includes(i))), held = w.start.concat(W.deal(more, raid, r)), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] }), opts = { raid, hard: seed % 3 > 0 && raid > 0, power, world: seed, held, target, base, crew, talents, bought: bought(seed + raid), more: GR.WAVE.EVIDENCE[raid] }, bot = BOTS[(seed + raid) % 3], s = S.newRaid(sd, opts);
     if (want) { for (const k of want) if ((found[k] || 0) < 3) { const o = Object.assign(cut(opts), { lasting: ground(s, k, seed) }), copy = () => S.newRaid(sd, JSON.parse(JSON.stringify(o))), t = copy(); dicePlay(t, seed, k); if (!t.combo.some(c => c.kind === k)) continue; found[k] = (found[k] || 0) + 1; const q = copy(), moves = movesOf(q, () => dicePlay(q, seed, k), true); all.push(record('aimed_' + k + '_' + seed + '_' + raid, 'dice', sd, o, moves, told(q))); } continue; }
     one('alone_' + seed + '_' + raid, bot, sd, opts, s, playing(bot, s, seed));
   }
 }
 /** Talents that do not change what a trap does to whom: here the browser's own notes say whether they did anything. */
-const HAND = ['FORT', 'TRANSF', 'OVERSEER', 'QUICK'];
+const HAND = ['FORT', 'TRANSF', 'OVERSEER', 'QUICK', 'HAGGLE', 'W_FOREMAN'];
 /** Raids by themselves for the talents that hardly ever matter when dice alone play: the whole crew has the talent and brings its traps. */
 function skilled(seed, ids) {
   ids.forEach((id, i) => {
-    if ((shown[id] || 0) >= 3) return; const raid = seed % 3, w = W.worldOf(seed), sd = S.raidSeed(seed, raid), r = W.rng(seed * 71 + i), cls = GR.LINES_OF[id].cls, crew = [0, 1, 2].map(k => ({ sign: S.signOf(seed, k), kind: k < 2 ? cls : S.CLASSES[(seed + k) % 4] })), talents = {}, held = w.start.slice(), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] });
-    crew.forEach(x => { talents[x.sign] = [id, W.deal(GR.MINOR, 1, r)[0]]; }); const opts = { raid, hard: seed % 2 > 0 && raid > 0, power: W.deal(S.POWERS, raid * 2, r), world: seed, held, target, base, crew, talents, more: GR.WAVE.EVIDENCE[raid] }, copy = () => S.newRaid(sd, JSON.parse(JSON.stringify(opts)));
+    if ((shown[id] || 0) >= +arg('shows', 3)) return; const raid = seed % 3, w = W.worldOf(seed), sd = S.raidSeed(seed, raid), r = W.rng(seed * 71 + i), cls = GR.LINES_OF[id].cls, crew = [0, 1, 2].map(k => ({ sign: S.signOf(seed, k), kind: k < 2 ? cls : S.CLASSES[(seed + k) % 4] })), talents = {}, held = w.start.slice(), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] });
+    crew.forEach(x => { talents[x.sign] = [id, W.deal(GR.MINOR, 1, r)[0]]; }); const opts = { raid, hard: seed % 2 > 0 && raid > 0, power: W.deal(S.POWERS, raid * 2, r), world: seed, held, target, base, crew, talents, bought: bought(seed + i), more: GR.WAVE.EVIDENCE[raid] }, copy = () => S.newRaid(sd, JSON.parse(JSON.stringify(opts)));
     const t = copy(); dicePlay(t, seed, null, id); if (!t.shown8 && !(HAND.includes(id) && t.works.some(q => q.id === id))) return; shown[id] = (shown[id] || 0) + 1; const q = copy(), moves = movesOf(q, () => dicePlay(q, seed, null, id), true); delete q.shown8; all.push(record('skilled_' + id + '_' + seed, 'dice', sd, opts, moves, told(q)));
   });
 }
@@ -155,7 +157,7 @@ function campaign(seed) {
   const g = new A.Game({ seed }), j = g.j, c = j.c, make = S.newRaid; G.game = j; let n = 0, guard = 0;
   while (G.phase() !== 'end' && guard++ < 300 && n < 7) {
     const p = G.phase(); if (p === 'net') { const r = g.apply({ type: 'skip' }); if (!r.ok) throw new Error('skip: ' + r.why); continue; } if (p !== 'raid') { K.step(); continue; }
-    let at = null; S.newRaid = (sd, o) => { at = [sd, o]; return make(sd, o); }; G.again(); S.newRaid = make; const bot = BOTS[(seed + n) % 3]; one('campaign_' + seed + '_' + n, bot, at[0], at[1], c.s, playing(bot, c.s, seed * 10 + n)); n++; const no = S.closeRaid(c); if (no) throw new Error('close: ' + no);
+    let at = null; S.newRaid = (sd, o) => { o.bought = o.bought || bought(seed + n); at = [sd, o]; return make(sd, o); }; c.s = G.again(); S.newRaid = make; const bot = BOTS[(seed + n) % 3]; one('campaign_' + seed + '_' + n, bot, at[0], at[1], c.s, playing(bot, c.s, seed * 10 + n)); n++; const no = S.closeRaid(c); if (no) throw new Error('close: ' + no);
   }
 }
 fs.mkdirSync(OUT, { recursive: true }); span(arg('campaigns')).forEach(campaign); span(arg('alone')).forEach(x => alone(x)); const shown = {}, skills = (arg('skill', '') || '').split(',').filter(x => x); span(arg('skilled')).forEach(x => skilled(x, skills.length ? skills : GR.SIGS.concat(GR.MAJORS).filter(k => GR.LINES_OF[k].kind && !['EXEC', 'OVERRIDE', 'REFIT'].includes(k)))); const found = {}, wanted = (arg('want', 'HIJACK,WRONGWAY,MUD')).split(','); span(arg('aimed')).forEach(x => { if (wanted.some(k => (found[k] || 0) < 3)) alone(x, wanted); });

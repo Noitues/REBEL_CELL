@@ -189,9 +189,14 @@ func _label(id: int, c: Vector2) -> void:
 		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 62.0, 12.0), 7.0)
 
 
+## True when a sign at `at` can be on the screen. Too far off it a polygon cannot be told from a line, and the engine complains.
+func _seen(at: Vector2) -> bool:
+	return get_viewport_rect().grow(look.lamp_reach).has_point(at)
+
+
 ## A disc with the place's sign.
 func _coin(id: int, at: Vector2, r: float, fill: Color) -> void:
-	if r < 2.0:  # it only begins to come up: its sign has no area yet
+	if r < 2.0 or not _seen(at):  # it only begins to come up: its sign has no area yet
 		return
 	draw_circle(at + Vector2(0, 3), r + INKED + 1.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
 	draw_circle(at, r + INKED, Palette.STICKER_DIE_CUT, true, -1.0, true)
@@ -244,6 +249,8 @@ func _gives(at: Vector2) -> void:
 
 ## Our HQ: a pink house, its health as blocks under it.
 func _home(at: Vector2) -> void:
+	if not _seen(at):
+		return
 	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
 	var r := look.coin_home
@@ -265,7 +272,7 @@ func _home(at: Vector2) -> void:
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
-	if strength <= 0.0 or not get_viewport_rect().grow(look.lamp_reach).has_point(at):  # so far off that a polygon cannot be told from a line
+	if strength <= 0.0 or not _seen(at):
 		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)

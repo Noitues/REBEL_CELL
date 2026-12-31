@@ -330,6 +330,14 @@ const ZONES := 3
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
+## A piece worth a look pulses: by this share of its size, so many times a second.
+@export var hint_grows: float = 0.22
+@export var hint_beats: float = 1.1
+## A few marker words at a place: how large (px at 1080), how long they stand (seconds, and more for each letter), and how long they take to go.
+@export var words_px: float = 38.0
+@export var words_seconds: float = 1.6
+@export var words_letter_seconds: float = 0.045
+@export var words_fade_seconds: float = 0.35
 @export var peel_seconds: float = 0.32
 ## A hit: how long its light stands before the effect runs (seconds), how long it all takes, how wide the light falls (metres), how far
 ## it knocks the camera (px at 1080).

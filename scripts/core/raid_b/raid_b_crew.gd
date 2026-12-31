@@ -39,7 +39,16 @@ static func outfit(s: RaidBState) -> void:
 	s.drops = 1 + (s.rules.lift_drops if s.has_upgrade("LIFT") else 0)
 	s.yard = s.rules.freight * int(s.sites.get("FREIGHT", 0))
 	s.radio = 0
+	s.spare_blocks = 0
+	s.spare_traps = {}
+	s.hired = []
 	supply(s)
+	for k in s.order.bought_traps:
+		s.kit[k] += 1
+		s.hand_traps += 1
+		s.spare_traps[k] = int(s.spare_traps.get(k, 0)) + 1
+	s.spare_blocks = s.order.bought_blocks
+	s.hand_blocks += s.spare_blocks
 	if last:
 		for q in s.crew:
 			var i := place_of(s, q)
@@ -58,9 +67,11 @@ static func outfit(s: RaidBState) -> void:
 ## What every planning brings on top of what is still in hand.
 static func supply(s: RaidBState) -> void:
 	var r := s.rules
-	var had := s.hand_blocks
+	# what was bought does not count towards what may be held
+	s.spare_blocks = mini(s.spare_blocks, s.hand_blocks)
+	var had := s.hand_blocks - s.spare_blocks
 	var more := r.garage * int(s.sites.get("GARAGE", 0)) + (r.minute_more if s.has_upgrade("MINUTE") else 0)
-	s.hand_blocks = maxi(had, mini(r.roadblocks_held + more, had + r.roadblocks + more + (r.holder_blocks if s.skill == "SAPPER" else 0)))
+	s.hand_blocks = s.spare_blocks + maxi(had, mini(r.roadblocks_held + more, had + r.roadblocks + more + (r.holder_blocks if s.skill == "SAPPER" else 0)))
 	if s.is_last():
 		s.gunned = []
 		var bricks := s.bricks.duplicate()

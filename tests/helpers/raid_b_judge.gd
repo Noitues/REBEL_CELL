@@ -149,6 +149,10 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.more = int(given.get("more", 0))
 	o.burned = PackedStringArray(given.get("gone", []))
 	o.dealt = int(given.get("dealt", 0))
+	var bought: Variant = given.get("bought")
+	if bought is Dictionary:
+		o.bought_blocks = int(bought["blocks"])
+		o.bought_traps = PackedStringArray(bought["traps"])
 	o.early = given.get("early", false)
 	return o
 
@@ -201,8 +205,6 @@ func move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 			return raid.rearm(int(m[1]))
 		"rewire":
 			return raid.rewire(int(m[1]), int(m[2]))
-		"retool":
-			return raid.retool(int(m[1]), m[2])
 		"fire":
 			return raid.fire(_use(m[1]))
 		"sacrifice":

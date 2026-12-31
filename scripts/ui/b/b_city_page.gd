@@ -8,6 +8,8 @@ signal in_street
 signal network_requested
 ## The raid at hand is to be played.
 signal raid_requested
+## A raid is over and told: the screen of the rules may come.
+signal raid_done
 signal workshop_requested(tab: String)
 signal hq_requested
 ## The city tells what a run has brought (`on`), and is done with it.
@@ -32,6 +34,8 @@ var brings: RunEndStage = null
 var round: CityRound
 var facts: CityCampaign
 var _away := false
+## The raid that waits, from when it is known until it is over.
+var raid: RaidOfCampaign
 var _telling := false
 ## The city is about to be the player's again: what is open says so.
 var _calls := true
@@ -200,7 +204,32 @@ func _open() -> void:
 	round.view.play()
 
 
+## The raid at hand has the city from now on: what else is open goes, and the page keeps the screen until it is told (`raid_done`).
+func play_raid() -> void:
+	if _away or raid == null or raid.waits == null:
+		return
+	_away = true
+	_deal()
+	raid.intent.connect(intent.emit)
+	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
+	raid.play()
+
+
+func _raid_over(lost: bool) -> void:
+	_away = false
+	_calls = true
+	if not lost:
+		raid.queue_free()
+		raid = null
+		facts = facts_of(gs)
+		round.view.show_model(facts.model)
+		_deal()
+	raid_done.emit()
+
+
 func _told() -> void:
+	if raid != null and _away:
+		return
 	_telling = false
 	telling.emit(false)
 	facts = facts_of(gs)
@@ -292,6 +321,9 @@ func _deal() -> void:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
+		if raid == null:
+			raid = RaidOfCampaign.new(self)
+			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
 		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
 
