@@ -814,13 +814,17 @@ func holster_move(b: String) -> Dictionary:
 	return _ok()
 
 
+## The deck `op` brings into a four-wedge fight, without what implants add.
+func fw_deck(op: BOperativeState) -> PackedStringArray:
+	return FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), c.seed)["deck"]
+
+
 ## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
 ## unique cards) without the dead card (rarity J), sorted by id, each once.
 func fw_holster_keys(op: BOperativeState) -> Array:
 	var content: FwContent = FwContent.shared()
-	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
 	var seen: Dictionary = {}
-	for k in lo["deck"]:
+	for k in fw_deck(op):
 		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
 		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
 			seen[String(k)] = true

@@ -50,7 +50,10 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 	for o in game.gs.c.cand:
 		assert_not_null(_button_for(game.view, "op:" + o.cls), "a PICK sticker for %s" % o.cls)
 	var pick: String = game.gs.c.cand[2].cls
+	_button_for(game.view, "op:" + game.gs.c.cand[1].cls).pressed.emit()
 	_button_for(game.view, "op:" + pick).pressed.emit()
+	assert_eq(Array(game.gs.c.pick), [pick], "another PICK takes the place of the first")
+	assert_not_null(game.view.find_child("DeckRow", true, false), "the cards they bring lie on the right page")
 	start = _button_for(game.view, "start")
 	assert_false(start.disabled, "one pick arms START")
 	start.pressed.emit()

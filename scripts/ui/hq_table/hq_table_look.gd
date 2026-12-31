@@ -74,9 +74,15 @@ extends Resource
 ## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
 @export var rows_at := Vector2(34, 92)
 @export var row_offer := 158.0
+## Those on the wheel share the page: a row is at least and at most so high, its piece so much of it.
 @export var row_ours := 84.0
+@export var row_ours_most := 150.0
+@export_range(0.0, 1.0) var piece_ours := 0.86
 @export var piece := Vector2(140, 140)
-@export var piece_ours := Vector2(72, 72)
+## What brings the next one: under them, from the foot of the page up.
+@export var next_px := 18
+@export var next_row := 30.0
+@export var next_foot := 24.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
 @export var name_px := 22
