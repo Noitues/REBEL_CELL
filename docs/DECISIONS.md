@@ -10762,6 +10762,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - In a raid the board's own bare ground lies only under its houses and right beside them (`wr_ground`); round it the city goes on, a little darker (`raid_round`), with its shore, docks and sea.
 - On ground that is not ours about a quarter of a near house's windows are lit from above, in the city's cold colours (`their_life`), two in five on the high ones: with fewer the blocks round a run's street were a dark patch half way down.
 - THE BLOOM on a street's walls turns the corner and dies away in the depth of the side wall.
+- The smoke over our ground thins as it grows in the picture and is gone at 85 % of its height (`too_tall`): a camera that rises through it saw brown columns. By size, not by distance: the lens is long.
 - Every far mass stands on its own block's ground (`CityBlockMap.own_middle`), and a block's edge belongs to it: a mass whose middle fell on nobody's ground stayed in a raid as a black hollow house.
 - While a choice is open the street's ordinary windows stand back (`world_look.tres` `window_back`: light, warmth). A room's lit back wall is before the panels of its front (`ROOM_BACK`), which hid it at some houses.
 - On the way down the eye lies down earlier (`WorldPose.LIES`), houses without power have a few lit windows also from close, and the street's wet ground comes only when the city's roads there are as dark (`world_look.tres` `wet`), without an edge.
