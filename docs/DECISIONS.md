@@ -10614,6 +10614,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The street has joined: E1 is one path of `World` from the street to the lean on the site (after a loss to REST), 2.2 s and a breath. Front, first block and "a raid is at hand" are the city view's; `AnswerLight` and its shader are gone. `CityNewsLookData` lost `fall`, `first_wide`, the `front_*` numbers, `road_beside` and `raid_dark` and got `peel` (the word under the photo), `photo_shrinks`, `dying_from`, `flare`; `photo_size` is gone too, the photo is as large as run end left it. The lab's runs use the rules' own places (`world_1.json`).
 - `CityNewsLookData` has two more look numbers for a loss: `photo_lost_size` and `dying` (the lost block's light goes out in a flicker). No rule reads them.
 - G2, the choice that waits at our HQ, plays in `tools/transition_lab/root_lab.tscn` on panels' real page. Lab only; it changes no state itself.
+- G1, a level is given, plays in `tools/transition_lab/level_lab.tscn` on panels' real CREW page: photo to page, the talent and its two small ones slapped in, the level ticks, photo home. Lab only. `CityNewsLookData` got `number_stays` and `number_goes`; no rule reads them.
+- G3, a new tier and their HQ opening, plays in `answer_lab.tscn` (`--run=tier2`, `--run=hq`). For their HQ the camera leaves the slant and leans in over the roofs of the street H1 uses; the five powers are named from the foot up, then the gate opens.
+  The news hand over to the city view by themselves when all is told. New schema `OpeningLookData` (`content/config/opening_look.tres`), checked in `tools/schema_smoke_checks.gd`; no rule reads it. `CityViewModel.tier` says the highest open
+  tier; 0, as the game's campaign leaves it, means not said: then ground of a new tier is told as new places. What waited to be chosen before a run waits still after it.
 
 ## 2026-12-30 - Pause, HQ and crew open in every mode, over a game that stands still
 - Three tabs hang at the top in the city, on the street and in a fight (the raid follows): PAUSE, HQ (H) and CREW (C). An open one stops the scene tree under a photo of its last frame; it goes on from the same frame and
@@ -10905,12 +10909,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
 
-## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
-- `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
-- The suites about the old street ask for it (`RunWorld.refused`); the player's rules (a press only ends the way in, a number key on the way out picks at once, pause holds the camera) are tested on the World too (`test_world_run_flow.gd`).
-- **Not on the World yet:** the Bloom's look of a Solace run (`WorldRouteView.set_bloom`); the state and its words are there.
-- **Mended (World):** the street's rules measure their sign texts on a thread with fonts of its own; with the shared ones the game could crash while a page was drawn (`world_street_builder.gd`).
-
 ## 2026-12-30 - THE BLOOM grows on the World's street (storyboard group "rooms")
 - Asked by the orchestrator: vines and glow on the windows of the rooms its front has passed, in the World's own materials, nothing laid over the picture.
 - `WorldBloom` reads the front and the band of the rules (`BloomState`, look only) and tells the street's materials (`world_bloom.gdshaderinc`: fronts, shutters,
@@ -10929,17 +10927,18 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
 
+## 2026-12-30 - P2 out of a room or a fight (storyboard group "doors")
+- QUIT TO MAIN MENU in a room of the World's street leaves by the window, as the way out of a room does (`room_out`), then flies home. The page fades over its own room first; its screen stands still meanwhile, so nothing changes after the save. A press is for the whole way.
+- What the run's page hung in the street (hall, shutters, Bloom) stays until the camera is home: `WorldRouteRig.leave_standing`. Before, the shutters went when the scene changed, in sight.
+- `TitleCity.forced`: tests take the way home without a screen.
+- The light that follows the camera on the title's flights has no glowing rim (`World.glow_front`); it is back when a flight lands anywhere but at the title, for power that comes.
+- SAVED (`SavedWord`) stands bottom right on every way out, while the picture stands, and is gone before the camera moves. `TitleCityLook.quit_says_at` is gone.
+- A new campaign from the title clears the last light front of the one before.
+
 ## 2026-12-30 - The last fight's room is a fight's room; the Core's plinth has a ground (storyboard group "end")
 - `WorldRoom.alone` makes a hall that is in no house, `RoomLock.hang_in` hangs the lock in it without a street view; `night_behind` (`route_room.gdshader`, off by default) leaves the store out. Used by `HqLastRoom` (H3).
 - `GenomeCoreDeck`: stairs beside each gate, a wall at the rim, a stepped middle with Solace's cross, lines of light, lamps, parked cars. It burns with the lowest power, in our colour once the Core is ours. Numbers: `GenomeCoreLookData`, group Plinth.
 - `HqEdgeLookData`: `room_wall`, `room_door`, `ring_px`, `ring_up` are gone, a fight's own numbers hold; all from `taken_peel` on is 0.5 s later, so TAKEN is held longer (orchestrator).
-
-## 2026-12-30 - H7, from the campaign's end home to the title (storyboard group "doors")
-- `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
-- **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(false)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
-- `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
-- For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
-
 
 - F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
@@ -10960,6 +10959,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
 - Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.
 
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
 ## 2026-12-30 - No run starts while a tide raid waits (orchestrator's ruling, until the browser's raid rules are joined)
 - `CampaignRules.launch_error` refuses every run while a tide raid waits (`tide_raid_waits`) and says why; HQ opens on the raid itself then, so there is always
   one of the two. Before, a run was accepted and opened on a raid page that does not exist for the tide: an empty screen.
@@ -10977,3 +10979,12 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+
+- **GRID VIEW out of a run's street is the World's own city view, only looked at (2026-12-30, group "rooms", asked for by the orchestrator).** `RunCityLook`: the one camera goes up out of the street (`World.ascend`) to city's `CityView` with the campaign as it is; the run's own place is picked and says YOUR RUN; there are no photos, no JACK IN, and nothing can be chosen. A press, Esc, Z, Enter, Space or Backspace dives back (`down_again`) to the very stand, view and chosen room it left. The street stays built below. The run's bar and PAUSE / HQ / CREW stay. The old Grid page (`_grid_zoomed`) is only reached from the old street and the transit page now; it goes with them. Another window size gives the street back at once. Numbers: `street_route.tres` world `here_at`, `back_at`.
+
+## 2026-12-30 - The city on a computer without Vulkan (group "end", orchestrator's order)
+- On OpenGL Godot hands colour inputs over in sRGB and wants ALBEDO and the sky in sRGB; our shaders reckon in linear light, so the city was nearly black. `GlLight.all` (called by `Settings` before the first scene) adds the conversion to the text of our 3D shaders, only when `gl_compatibility` runs. With Vulkan no shader is touched.
+- Found by folder (`shaders/world`, `city_view`, `raid_board`, `run_end`) plus two named files; `test_gl_light.gd` fails for a 3D shader used in `scripts/ui` that is in neither. The old city's shaders stay as they are.
+- A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
+- `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
+- `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.

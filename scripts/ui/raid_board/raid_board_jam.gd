@@ -167,7 +167,7 @@ func pile(z: Dictionary, jump: bool) -> Dictionary:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = _car
-	mm.instance_count = spots.size()
+	GlLight.fill(mm, spots.size())
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * look.car_long * look.metre), _props.world(spots[i][0], 1.4)))
@@ -236,7 +236,7 @@ func _park(yards: Array[Array]) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = RaidBoardDebris.mesh_of(SEDAN)
-	mm.instance_count = spots.size()
+	GlLight.fill(mm, spots.size())
 	for i in spots.size():
 		mm.set_instance_transform(i, spots[i])
 		var there := 0.0  # no way to come

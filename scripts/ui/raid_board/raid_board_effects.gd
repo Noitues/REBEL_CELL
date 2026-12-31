@@ -401,7 +401,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = mesh
-	mm.instance_count = count
+	GlLight.fill(mm, count)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.render_priority = over

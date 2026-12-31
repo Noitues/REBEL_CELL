@@ -3,8 +3,8 @@ extends CityView
 ## The city view on the World that also answers a run: E1's flight (out of the street of the run up to the lean on its site; no cut) and E2 (what changed).
 ## It is given a `CityTurn`; what is told and when comes from `CityNews` and `CityNewsLookData`. One clock shows it (`show_at`), so any second can be looked at. A press ends it and acts, as everywhere in the city view.
 
-## Our HQ was pressed while a choice waits there.
-signal home_pressed
+## A place was pressed where a choice waits: our HQ, or that of somebody's photo.
+signal waiting_pressed(site: int)
 ## All of a run is told: the city is the player's again.
 signal answered
 
@@ -22,12 +22,18 @@ var signs: AnswerNews
 ## Seconds since the camera left the street.
 var clock := 0.0
 var playing := false
-## A choice waits at our HQ.
-var choosing := false
 var _way: CameraPath
 var _back: CameraPath
 var _near: WorldPose
 var _dies_at := 0.0
+## What opens with this run, if something does, and its word.
+var _opening: Opening = null
+var _word: RaidSticker = null
+var _leaves: Tween = null
+## What waited to be chosen before this run and waits still: [site, px beside it].
+var _still: Array = []
+## How far the crew's photos are seen: they step back while the camera is over their HQ.
+var _here := 1.0
 ## The run's end, whose last picture the flight takes over; its lights in the street stay until the street goes.
 var _end: RunEndStage = null
 var _asleep := false
@@ -39,6 +45,7 @@ var _crossed := 0
 
 func _init() -> void:
 	super(World.of_session())
+	MotionSkip.register_passive(self)
 
 
 ## See CityView.
@@ -57,6 +64,8 @@ func answer(turn: CityTurn) -> void:
 	choice.market = false
 	undo_all()
 	_shown = "?"  # nothing yet: the first picture makes its facts
+	_opening = null
+	_still = (signs.state.get("waits", []) as Array).filter(func(w: Array) -> bool: return int(w[0]) == CityViewModel.HOME or _holder(int(w[0])) != NOBODY)
 	_dies_at = 0.0
 	_wall = Vector4.ZERO
 	clock = 0.0
@@ -69,10 +78,53 @@ func answer(turn: CityTurn) -> void:
 	var here := stage.rest(case.before)
 	if case.site != NOWHERE and not case.lost:
 		here = stage.leaned(here, case.site)
+	for n in told.news:
+		if n.kind in [K.TIER, K.HQ_OPEN]:
+			_open_up(n)
 	_near = world().on_slant(here)
 	_way = CameraPath.new(_near)
-	_back = CameraPath.new(_near).to(world().on_slant(rest), tell.draw_back, &"land")
+	_back = CameraPath.new(_near).to(_opening.way.first() if _opening != null else world().on_slant(rest), tell.draw_back, &"land")
 	world().show_from(now if _asleep else _near)  # the run's camera stays in its street
+
+
+## Something opens with news `n`: first the camera goes back to REST as it was, with only the place just won besides.
+func _open_up(n: CityNewsItem) -> void:
+	var mid := CityViewModel.new()
+	mid.sites = case.before.sites
+	mid.ours = case.after.ours
+	for id: int in case.before.free:
+		if id != case.site:
+			mid.free[id] = case.before.free[id]
+	var home := stage.at(CityViewModel.HOME)
+	var from := world().on_slant(stage.rest(mid))
+	var to := world().on_slant(stage.rest(case.after))
+	var o := OpeningLookData.shipped()
+	var core := Vector3(GenomeCore.SITE.x, 0, GenomeCore.SITE.y)
+	var metre := world().look.metre
+	var close := HqPose.seen(o.lean_eye, core + Vector3.UP * o.lean_at, o.lean_lens).world_pose(metre)
+	var foot := HqPose.seen(o.gate_eye, core + Vector3.UP * o.gate_at, o.gate_lens).world_pose(metre)
+	_opening = Opening.new(n, from, to, close, foot, func(id: int) -> float: return home.distance_to(stage.at(id)))
+	_word = RaidSticker.new(_opening.word, UiTheme.DISPLAY, RaidSticker.YELLOW, -3.0).stamp_only()
+	add_child(_word)
+	_word.reset_size()
+	_word.hide()
+
+
+## The word of what opened, `t` seconds after its news began.
+func _show_word(t: float) -> void:
+	var s := _opening.slap(t)
+	_word.visible = s.y > 0.0
+	_word.modulate.a = s.y
+	_word.scale = Vector2.ONE * s.x
+	position = Vector2(0, maxf(s.z, _opening.knock(t)))
+	var at := Vector2.ZERO
+	if _opening.hq:
+		at = marks.px(CityViewModel.THEIRS) + _opening.look.hq_word_at
+	else:
+		for id in _opening.places:
+			at += marks.px(id) / _opening.places.size()
+		at += _opening.look.word_at
+	_word.position = at.clamp(_word.size * 0.5 + Vector2(20, 90), size - _word.size * 0.5 - Vector2(20, 20)) - _word.size * 0.5
 
 
 func world() -> World:
@@ -151,19 +203,24 @@ func _process(dt: float) -> void:
 ## A press counts for what stood under it as it was made, not for what the camera's jump to its end puts there.
 func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
-	var home := choosing and event is InputEventMouse and marks.px(CityViewModel.HOME).distance_to((event as InputEventMouse).position) < look.coin_home * 1.4
-	if signs != null and signs.hot != home:
-		signs.hot = home
+	var calls := _waits_under((event as InputEventMouse).position) if case == null and event is InputEventMouse else NOWHERE
+	if signs != null and signs.hot != calls:
+		signs.hot = calls
 		signs.queue_redraw()
-	if case == null and home and b != null:
+	if calls != NOWHERE and b == null:  # one word is enough there: the place's own stay away
+		_calm()
+		accept_event()
+	elif calls != NOWHERE and b != null:
 		if b.is_pressed() and b.button_index == MOUSE_BUTTON_LEFT:
-			signs.hot = false  # the page comes between it and the pointer
-			home_pressed.emit()
+			signs.hot = NOWHERE  # the page comes between it and the pointer
+			waiting_pressed.emit(calls)
 		accept_event()
 	elif case == null:
 		super(event)
 	elif b != null and b.is_pressed():
 		var site := marks.free_at(b.position, look.point_reach) if marks.modulate.a > 0.5 else NOWHERE
+		if _here < 0.5 and site != CityViewModel.THEIRS:  # the camera is at their HQ, nothing else is seen
+			site = NOWHERE
 		_give_over()
 		if case == null and b.button_index == MOUSE_BUTTON_LEFT and site != NOWHERE:
 			pick_site(site)
@@ -184,12 +241,84 @@ func end_news() -> void:
 	_give_over()
 
 
-## What waited at our HQ is chosen: the sign goes.
-func chosen() -> void:
-	choosing = false
-	signs.hot = false
-	signs.state["waits"] = signs.state["waits"].filter(func(w: Array) -> bool: return w[0] != CityViewModel.HOME)
+## Nothing of the view's own is pointed at.
+func _calm() -> void:
+	hand.hot_posted = -1
+	hand.hot = -1
+	marks.hot = NOWHERE
+	_tip = ""
+	_light()
+
+
+## The place under `px` where a choice waits, NOWHERE: none.
+func _waits_under(px: Vector2) -> int:
+	for w: Array in signs.state.get("waits", []):
+		var id := int(w[0])
+		var i := _holder(id)
+		if marks.px(id).distance_to(px) < look.coin_home * 1.4 if id == CityViewModel.HOME else i != NOBODY and hand.photos[i].area().has_point(px):
+			return id
+	return NOWHERE
+
+
+## Who of the crew stands at place `site`.
+func _holder(site: int) -> int:
+	return model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", NOWHERE)) == site)
+
+
+func who_holds(site: int) -> String:
+	return model.crew[_holder(site)]["sign"]
+
+
+func _by_sign(who: String) -> int:
+	return model.crew.find_custom(func(p: Dictionary) -> bool: return p["sign"] == who)
+
+
+## Where `who`'s photo is on the screen: its middle, its size as a share of a card in the hand, its tilt.
+func photo_place(who: String) -> Vector4:
+	var p := hand.photos[_by_sign(who)]
+	var mid := p.position + p.size * 0.5
+	return Vector4(mid.x, mid.y, p.scale.y, p.rotation_degrees)
+
+
+## The photo again, for the way to a page.
+func photo_copy(who: String) -> CityHandPhoto:
+	var p := hand.photos[_by_sign(who)]
+	var c := CityHandPhoto.new(p.person, look)
+	c.posted = p.posted
+	return c
+
+
+## `who`'s photo is on its way or on a page: the map does not show it a second time. "": everybody is here.
+func away(who: String) -> void:
+	var gone := _by_sign(who) if who != "" else NOBODY
+	for i in hand.photos.size():
+		hand.photos[i].modulate.a = 0.0 if i == gone else 1.0
+	signs.away = int(model.crew[gone].get("site", NOWHERE)) if gone != NOBODY else NOWHERE
 	signs.queue_redraw()
+
+
+## Something is to be chosen at the photo at `site`.
+func wait_at(site: int) -> void:
+	signs.state["waits"].append([site, AT_PHOTO])
+
+
+## What waited at `site` is chosen: the sign goes.
+func chosen(site: int) -> void:
+	signs.hot = NOWHERE
+	signs.state["waits"] = signs.state["waits"].filter(func(w: Array) -> bool: return w[0] != site)
+	signs.queue_redraw()
+
+
+## `who` has level `n` now: the number stands where the sign stood, for a moment.
+func levelled(who: String, n: int) -> void:
+	var site := int(model.crew[_by_sign(who)].get("site", NOWHERE))
+	chosen(site)
+	signs.state["levels"] = signs.state.get("levels", []) + [[site, AT_PHOTO, n]]
+	signs.number = 1.0
+	var fade := signs.create_tween()  # it stands still with the city while a page is open
+	fade.tween_interval(tell.number_stays)
+	fade.tween_property(signs, ^"number", 0.0, tell.number_goes)
+	fade.tween_callback(func() -> void: signs.state["levels"] = [])
 
 
 ## The house beats once: something came home.
@@ -212,12 +341,30 @@ func _give_over() -> void:
 		p.modulate.a = 1.0
 	choice.site = NOWHERE
 	choice.person = NOBODY
+	position = Vector2.ZERO
+	if _word != null:  # it is read a moment longer, then it goes; what it says is on the map
+		var o := _opening.look
+		_leaves = _word.create_tween()
+		_leaves.tween_interval(0.0 if _opening.hq else o.word_stays)
+		_leaves.tween_property(_word, ^"modulate:a", 0.0, o.word_goes)
+		_leaves.tween_callback(_word.queue_free)
+		_word = null
 	var c := case
-	choosing = choosing or c.brings_choice()
 	case = null
 	show_model(c.after)
 	end_motion()
 	answered.emit()
+
+
+## MotionSkip: the word of what opened is still there after the news.
+func motion_running() -> bool:
+	return _leaves != null and _leaves.is_running()
+
+
+## MotionSkip: a press takes it away.
+func complete_motion() -> void:
+	if motion_running():
+		_leaves.custom_step(60.0)  # longer than it can take
 
 
 ## The one camera at `p`; what hangs on places goes with it.
@@ -234,7 +381,7 @@ func show_at(t: float) -> void:
 	told.time = clampf(t - way_seconds(), 0.0, CityNews.seconds(told.news))
 	var begun := t >= way_seconds()
 	var pose := _way.at(t) as WorldPose
-	var state := {"waits": []}
+	var state := {"waits": _still.duplicate()}
 	var key := ""
 	var won := case.site != NOWHERE and not case.lost
 	var front := 0.0
@@ -255,6 +402,7 @@ func show_at(t: float) -> void:
 	var wanted := NOWHERE
 	var burns := 1.0
 	var waking := 0.0
+	var opens := -1.0
 	for n in told.news:
 		var into := told.into(n)
 		if not begun or into < 0.0:
@@ -282,6 +430,7 @@ func show_at(t: float) -> void:
 					burns = tell.flare if u < 0.25 else 1.0 - (u - 0.25) / 0.75
 					key += "%d" % n.number
 			K.CHOICE:
+				state["waits"] = state["waits"].filter(func(w: Array) -> bool: return int(w[0]) != CityViewModel.HOME)
 				state["waits"].append([CityViewModel.HOME, AT_HOME, 1.0 + 0.7 * (1.0 - u)])
 			K.RECRUIT:
 				key += "r"
@@ -290,15 +439,30 @@ func show_at(t: float) -> void:
 				line.add = n.to - roundi(moves.at("heat"))
 				if u >= 1.0 and case.after.raid.is_empty():
 					line.next = case.after.next_line()
-			K.LAMPS, K.TIER, K.HQ_OPEN:
-				if n.kind == K.HQ_OPEN:
-					key += "h"
+			K.LAMPS:
 				waking = minf(1.0, u / 0.7)
 				for i in n.sites.size():
 					var v := clampf((into - i * tell.lamp_apart) / (n.seconds * 0.7), 0.0, 1.0)
 					if v > 0.15:
-						key += "l%d" % i
+						key += "l%d." % i
 						lamps[int(String(n.sites[i]))] = v * look.lamp_rest
+			K.TIER, K.HQ_OPEN:
+				opens = into
+				pose = _opening.way.at(into) as WorldPose
+				waking = _opening.wakes(into)
+				key += "n" if waking > 0.0 else ""
+				key += "o" if _opening.lamp(into, CityViewModel.THEIRS) > 0.0 and _opening.hq else ""
+				var back := _opening.map(into)
+				for id: int in lamps:
+					lamps[id] *= back
+				for id: int in case.after.places():
+					moves.put("come%d" % id, (back if back > 0.05 else 0.0) if id != CityViewModel.THEIRS else 1.0)
+				for i in n.sites.size():
+					var id := int(String(n.sites[i]))
+					var v := _opening.lamp(into, id)
+					if v > 0.15:
+						key += "l%d." % i
+						lamps[id] = v * look.lamp_rest * (back if id != CityViewModel.THEIRS else 1.0)
 			K.RAID:
 				key += "x"
 				lamps = {}
@@ -314,7 +478,7 @@ func show_at(t: float) -> void:
 	for id: int in model.sites:
 		moves.put("own%d" % id, 1.0 if id in model.ours else 0.0)
 		moves.put("wake%d" % id, 1.0 if _awake(model, id) else 0.0)
-	moves.put("gate", 1.0 if model.open else 0.0)
+	moves.put("gate", _opening.gate(opens) if opens >= 0.0 and _opening.hq else 1.0 if model.open and _opening == null else 0.0)
 	for id: int in lamps:
 		moves.put("lamp%d" % id, lamps[id])
 	moves.put("dark", dark)
@@ -338,10 +502,16 @@ func show_at(t: float) -> void:
 	_fronts(won, front, waking)
 	if burns != 1.0:
 		_burn(burns)
+	if opens >= 0.0:
+		_show_word(opens)
+		if _opening.hq:
+			_lengths(opens, state)
 	lamp_share = seen
 	_lights(dark <= 0.0, won, lamps)
+	_here = _opening.map(opens) if opens >= 0.0 else 1.0
+	state["here"] = _here * seen
 	marks.modulate.a = seen
-	hand.self_modulate.a = seen
+	hand.self_modulate.a = seen * _here
 	signs.show_state(state)
 	_runner(photo, pop, locked, seen)
 
@@ -353,6 +523,19 @@ func _burn(share: float) -> void:
 	for i in case.before.powers.size():
 		levels.append(share if i == gone else 1.0 if case.before.powers[i] else 0.0)
 	world().core.set_levels(levels)
+
+
+## Their HQ's five lengths flare from the foot up, `t` seconds after its news began; beside each stands the power it is.
+func _lengths(t: float, state: Dictionary) -> void:
+	var levels: Array[float] = []
+	var list := []
+	for i in case.after.powers.size():
+		levels.append(_opening.length(t, i) if case.after.powers[i] else 0.0)
+		if _opening.named(t, i):
+			var up := world().core.length_of(i)
+			list.append([i, (up.x + up.y) * 0.5, Vector2(_opening.look.names_off, 0), case.after.powers[i]])
+	world().core.set_levels(levels)
+	state["lengths"] = list
 
 
 ## Ground that lies open to a fight in `m`, ours or not.
@@ -380,16 +563,15 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"open", &"gone"]:
+	for f: StringName in [&"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
 		m.set(f, b.get(f))
-	m.near = case.after.near if "l" in key else b.near
+	m.near = case.after.near if "l" in key or "n" in key else b.near
+	m.open = b.open or "o" in key
 	m.ours = b.ours.duplicate()
 	m.free = b.free.duplicate()
 	m.crew = b.crew.duplicate(true)
 	if case.lost:
 		m.crew[case.runner]["lost"] = true
-	if "h" in key:
-		m.open = true
 	if "g" in key:
 		m.ours.append(case.site)
 		m.free.erase(case.site)
@@ -400,7 +582,7 @@ func _model(key: String) -> void:
 	if "r" in key:
 		m.crew.append(case.after.crew.back())
 	for i in told.news.back().sites.size() if not told.news.is_empty() else 0:
-		if "l%d" % i in key:
+		if "l%d." % i in key:
 			var id := int(String(told.news.back().sites[i]))
 			m.free[id] = case.after.free[id]
 	if "x" in key:
@@ -435,7 +617,7 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 	if case.site == NOWHERE or _wall == Vector4.ZERO:
 		return
 	for i in hand.photos.size():
-		hand.photos[i].modulate.a = seen if i != case.runner else 1.0
+		hand.photos[i].modulate.a = (seen if i != case.runner else 1.0) * _here
 	var p := hand.photos[case.runner]
 	var at := marks.px(case.site)
 	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
@@ -459,4 +641,4 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 	for i in hand.photos.size():
 		var post := int(model.crew[i].get("site", NOWHERE)) if i < model.crew.size() else NOWHERE
 		if marks.posts.has(post):
-			marks.posts[post] = hand.photos[i].area().get_center()
+			marks.posts[post] = marks.px(post).lerp(hand.photos[i].area().get_center(), _here)
