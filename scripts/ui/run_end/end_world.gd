@@ -256,6 +256,17 @@ func home_box() -> Rect2:
 	return box
 
 
+func mark_box() -> Rect2:
+	if _ours == null or _ours.mark == null:
+		return Rect2()
+	var half := (_ours.mark.mesh as QuadMesh).size * 0.5
+	var box := Rect2()
+	for i in 4:
+		var at: Vector2 = world.camera.project(_ours.mark.global_transform * Vector3(half.x * (1.0 if i % 2 == 1 else -1.0), half.y * (1.0 if i > 1 else -1.0), 0.0))
+		box = Rect2(at, Vector2.ZERO) if i == 0 else box.expand(at)
+	return box
+
+
 func leave(k: float) -> void:
 	if k >= 1.0:
 		_clear()

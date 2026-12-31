@@ -77,6 +77,12 @@ const NOTE_W := 216.0
 const HEART_PX := 46.0
 ## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
 const FACE_X := 12.0
+## Nothing carried that could be upgraded: the implant for sale has the whole window. Its chip (px, where), its note there and how much larger.
+const WIDE_CHIP := 128.0
+const WIDE_AT := Vector2(6.0, 92.0)
+const WIDE_NOTE_AT := Vector2(152.0, 86.0)
+const WIDE_NOTE := 1.45
+const WIDE_COL_W := 300.0
 const FACE_Y := 26.0
 const UP_RULE_Y := 170.0
 const UP_TOP := 192.0
@@ -326,13 +332,19 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	var d: BImplantData = gs.K.implants.get(id) as BImplantData
 	var why: Dictionary = gs.ss.shop_why("buyimp", id)
 	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
+	var wide := gs.c.imps.is_empty()
+	var col := WIDE_COL_W if wide else BOX_COL_W
 	if d != null:  # what it does, beside its name
-		host.add_child(ImplantChipDress.loose_note(d, NOTE_AT, NOTE_W))
+		var says := ImplantChipDress.loose_note(d, WIDE_NOTE_AT if wide else NOTE_AT, (host.size.x - WIDE_NOTE_AT.x) / WIDE_NOTE if wide else NOTE_W)
+		if wide:
+			says.scale = Vector2.ONE * WIDE_NOTE
+			host.add_child(_chip(d, WIDE_CHIP, WIDE_AT, shade))
+		host.add_child(says)
 	# its name, the build line, ISSUE and the red price
-	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.HEADING if wide else UiTheme.LABEL), Palette.TEXT_HI)
 	nm.name = "ImplantName"
 	nm.position = Vector2(BOX_COL_X, 0.0)
-	nm.size = Vector2(BOX_COL_W, 0.0)
+	nm.size = Vector2(col, 0.0)
 	nm.clip_text = true
 	host.add_child(nm)
 	var sub := BRewardLook.text("%s . %s" % [d.rarity if d != null else "common", d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
@@ -343,7 +355,7 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 		var cl := BRewardLook.text(carrier, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 		cl.name = "ImplantCarrier"
 		cl.position = Vector2(BOX_COL_X, sub.position.y + sub.get_minimum_size().y + UiTheme.SP_XS)
-		cl.size = Vector2(BOX_COL_W, 0.0)
+		cl.size = Vector2(col, 0.0)
 		cl.clip_text = true
 		host.add_child(cl)
 	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.implant_price(id, gs.K)), false, why, o.buy.size())
@@ -381,19 +393,23 @@ func _counter_box(host: Control, o: StreetOfferState) -> void:
 	var id: String = o.imp_sale
 	var d: BImplantData = gs.K.implants.get(id) as BImplantData
 	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not gs.ss.shop_why("buyimp", id).is_empty() else Palette.NO_TINT
-	# the offered chip on top of the pile (the notebook's chip with its brief post-it and tape tags, ImplantChipDress)
+	host.add_child(_chip(d, IMP_CHIP_PX, BOX_AT + (Vector2(BStashLook.MOUTH.get_center().x, BStashLook.MOUTH.get_center().y) - BStashLook.BOX_SIZE * 0.5) * BOX_SCALE \
+		- Vector2.ONE * IMP_CHIP_PX * 0.5 + Vector2(0.0, BOX_CHIP_DY), shade))
+
+
+## The notebook's chip of implant `d` with its tape, `px` large at `at`.
+func _chip(d: BImplantData, px: float, at: Vector2, shade: Color) -> Control:
 	var die := Control.new()
 	die.name = "ImplantChip"
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	die.size = Vector2.ONE * IMP_CHIP_PX
-	die.position = BOX_AT + (Vector2(BStashLook.MOUTH.get_center().x, BStashLook.MOUTH.get_center().y) - BStashLook.BOX_SIZE * 0.5) * BOX_SCALE \
-		- die.size * 0.5 + Vector2(0.0, BOX_CHIP_DY)
+	die.size = Vector2.ONE * px
+	die.position = at
 	var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 	var rarity: String = d.rarity if d != null else "common"
 	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false, d.id if d != null else ""))
 	die.modulate = shade
-	host.add_child(die)
 	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, false)
+	return die
 
 
 ## The med patch as a thing: the first-aid kit on the counter; the mouse on it has the clerk tell of it.
@@ -439,7 +455,7 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 ## "Need 20 Credits" (the real price, designer ruling) for a credits refusal, else "".
 ## What a patch heals, in the integrity the runner's card and the fight count.
 func _patch_gives() -> int:
-	return roundi(gs.K.lv("patchHeal") * float(gs.run_health()["max"]) / maxf(gs.c.street.max_hp, 1.0))
+	return roundi(gs.K.lv("patchHeal") * FwStreetAdapter.integrity_per_health(gs.c.street))
 
 
 func _need(why: Dictionary) -> String:
@@ -548,7 +564,7 @@ func _clerk(o: StreetOfferState) -> void:
 	offer.name = "ImplantBox"  # PTE1 MF6: the idle block is the implants' box
 	offer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	offer.position = BOX_AREA.position
-	offer.size = BOX_AREA.size
+	offer.size = BOX_AREA.size if not gs.c.imps.is_empty() else Vector2(BOX_AREA.size.x, CLERK.size.y - BOX_AREA.position.y - UiTheme.SP_S)
 	p.add_child(offer)
 	_implant_box(offer, o)  # PTE1 MF6: the implants' cardboard box stands where the free-move block was
 	_read_box = Control.new()
@@ -564,6 +580,8 @@ func _clerk(o: StreetOfferState) -> void:
 	t2.name = "PayAtWindow"
 	t2.position = Vector2(CLERK.size.x - FACE_X - t2.get_minimum_size().x, UiTheme.SP_S)
 	p.add_child(t2)
+	if gs.c.imps.is_empty():
+		return
 	var rule := ColorRect.new()
 	rule.color = Color(cy, 0.5)
 	rule.position = Vector2(FACE_X, UP_RULE_Y - UiTheme.SP_XS)

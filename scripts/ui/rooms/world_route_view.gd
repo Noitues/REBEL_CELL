@@ -3,8 +3,8 @@ extends StreetRouteView
 ## The run's street page over the `World` (docs/storyboards/WORLD.md): one camera from room to street to room, no swap. The player's rules (choice, number
 ## keys, Z, Esc, pencil, arrow, power cut) are `StreetRouteView`'s own; here is only where the camera stands and what a room is.
 
-const TOGGLE_PX := 13.0
-const TOGGLE_OFF := 0.5
+const TOGGLE_PX := 24.0
+const TOGGLE_KEY := "[Z]"
 
 var _street_stand: WorldPose = null
 var _room_stand: WorldPose = null
@@ -27,16 +27,26 @@ func _refresh_tags() -> void:
 	overlay.tags = {}
 
 
-## Two small words of the kit in the corner: the one on show is whole.
+## One sticker of the kit in the corner names the other view, its key beside it.
 func _toggle_word(word: String) -> Button:
-	return VerbSticker.new(word, VerbSticker.Fill.WHITE, TOGGLE_PX, 0.0)
+	return VerbSticker.new("STREET" if word == "DECISION" else word, VerbSticker.Fill.WHITE, TOGGLE_PX, -2.0)
+
+
+func _build_toggle() -> void:
+	super()
+	var box := _toggle_box as HBoxContainer
+	box.alignment = BoxContainer.ALIGNMENT_END
+	var key := BRewardLook.text(TOGGLE_KEY, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	key.name = "ToggleKey"
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(key)
 
 
 func _sync_toggle() -> void:
 	super()
 	if _toggle_dec != null and _toggle_ov != null:
-		_toggle_dec.modulate.a = 1.0 if _toggle_dec.button_pressed else TOGGLE_OFF
-		_toggle_ov.modulate.a = 1.0 if _toggle_ov.button_pressed else TOGGLE_OFF
+		_toggle_dec.visible = not _toggle_dec.button_pressed
+		_toggle_ov.visible = not _toggle_ov.button_pressed
 
 
 func _make_rig() -> RouteRig:

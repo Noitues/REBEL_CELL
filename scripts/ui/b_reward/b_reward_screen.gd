@@ -788,6 +788,11 @@ func _build_left(k: StringName) -> void:
 		_left.add_child(dp)
 
 
+## Street health `hp` as the integrity the runner's card shows.
+func _integrity(hp: int) -> int:
+	return FwStreetAdapter.integrity_in(hp, gs.c.street.max_hp, FwSeamConfigData.shipped().integrity_scale)
+
+
 ## PTR1 RW5: the hacker's log of the fight just won, a handwritten ledger: integrity lost, the clock and its challenge, segments
 ## held, credits stolen, Heat. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
@@ -795,12 +800,12 @@ func _build_hacker_log(y0: float) -> float:
 	var s: StreetState = c.street
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
-	var lost: int = maxi(0, int(s.hp_at.get(n.layer, s.hp)) - s.hp) if n != null else 0
+	var lost: int = maxi(0, _integrity(int(s.hp_at.get(n.layer, s.hp))) - _integrity(s.hp)) if n != null else 0
 	var stolen: int = int(rec.get("credFast", 0))
 	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
 		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
 		["turns", tr("turns to win"), str(int(rec.get("turns", 0))), Palette.INK],
-		["stolen", tr("credits stolen"), "+%d cr" % stolen, Palette.GAIN_INK if stolen > 0 else Palette.PAPER_INK_SOFT]]
+		["stolen", tr("credits stolen"), "+$%d" % stolen, Palette.GAIN_INK if stolen > 0 else Palette.PAPER_INK_SOFT]]
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", tr("heat raised"), TextDb.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
@@ -998,7 +1003,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
 		rows.append([tr("upgrade 1 payload"), "", sel_term == "upgrade"])
 		if s.hp < s.max_hp:
-			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
+			rows.append([tr("restore: +%d run health") % roundi(gs.K.lv("termHeal") * FwStreetAdapter.integrity_per_health(s)), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat"), "", true])
 	else:
 		var sfx: String = ""
@@ -1043,7 +1048,8 @@ func _build_bank(y: float) -> float:
 ## Mid SERVER RACK: the heal the bank gives (rackHeal, not over the max), as health a > b / max.
 func _build_rack_heal(y: float) -> void:
 	var s: StreetState = gs.c.street
-	var gain: int = maxi(0, mini(gs.K.lv("rackHeal"), s.max_hp - s.hp))
+	var now: int = _integrity(s.hp)
+	var gain: int = _integrity(mini(s.hp + gs.K.lv("rackHeal"), s.max_hp)) - now
 	var p := Control.new()
 	p.name = "RackHeal"
 	p.position = Vector2(BNotebookLook.LEFT_X, y)
@@ -1053,7 +1059,7 @@ func _build_rack_heal(y: float) -> void:
 	items["heal"] = p
 	var l: Label = BNotebookLook.word(tr("RESTORE %d") % gain if gain > 0 else tr("HEALTH FULL"), UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
 	p.add_child(l)
-	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [now, now + gain, _integrity(s.max_hp)], UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	r.position = Vector2(l.get_minimum_size().x + UiTheme.SP_M, 2.0)
 	p.add_child(r)
 

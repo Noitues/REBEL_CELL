@@ -21669,3 +21669,12 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+
+### The netrun as one hand, second round (orchestrator's order, 2026-12-31)
+
+- What the netrun shows of health is counted in the fight's integrity everywhere (`FwStreetAdapter.integrity_per_health`): the log's loss, the rack's and the terminal's gain, an event's heal, the med patch. The rules heal as before. Texts made from the export (a unique's "max health is 3 lower", the campaign's "+8 operative health") still count the street's health.
+- Prices of the incident report, the events and a sale are red or plain "$N" like everywhere, never "CR" or "c". What is given (a new operative) has no price.
+- Incident report: the photo of the site is clipped to the free half of the left sheet (`SitePhoto`). It is the street itself, taken as TAKEN comes to rest and cut out round our mark: a grey print, only our lime keeps its colour. Where no street stood (a save loaded on that page), a street of the city with the mark sprayed over it. TAKE and SKIP are as large as the stash's sticker.
+- Shop: who carries no implant that could be upgraded sees the implant for sale over the whole clerk's window.
+- Street: one white sticker names the other view, OVERVIEW or STREET, with its key [Z]; the word DECISION is gone from the screen.
+- TARGET's word and arrow in the street have a dark rim four times as wide (`GreasePencilMark.rim`), for they lie over lit walls.

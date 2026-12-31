@@ -24,8 +24,19 @@ const NOTE_SIZE := Vector2(190.0, 84.0)
 const TEXT_X := 226.0
 const PEN_PX := 16
 const HEAD_PX := 26
-const TAKE_PX := 18.0
-const SKIP_PX := 16.0
+const TAKE_PX := 28.0
+const SKIP_PX := 26.0
+## Where TAKE stands in a row (its slot), and what the words leave free for it.
+const TAKE_SLOT := Vector2(124.0, 56.0)
+const TAKE_ROOM := 104.0
+## A price, in the red pencil: its size.
+const PRICE_PX := 26
+## The site's photo on the report: its size at most (it keeps its shape where the words leave less), its tilt, the free paper over it.
+const SITE_SIZE := Vector2(330.0, 208.0)
+const SITE_TILT := 2.2
+const SITE_FREE := 14.0
+const SKIP_SLOT := Vector2(110.0, 56.0)
+const SELL_PX := 14.0
 const MONO_PX := 14
 ## The letterhead band's height, the redaction bar's height, the report's paper and the corporation's ink.
 const BAND_H := 52.0
@@ -41,6 +52,8 @@ const MENDER_LIFT := 24.0
 var look: BOpsLook = BOpsLook.shared()
 ## The street the run was won in is behind it (`BLootOver`): no picture and no dim of its own.
 var over_street := false
+## The house just taken as the street showed it, cut out round our mark (`BRunEnd`); null: a photo from elsewhere in the city.
+var site_picture: Texture2D = null
 var _stage: Control = null
 ## How far the papers have come (`slide`).
 var _slid := 1.0
@@ -96,6 +109,15 @@ func _rebuild() -> void:
 		mp.offset_bottom = -MENDER_LIFT
 		mp.intent.connect(func(m: String) -> void: intent.emit(m))
 		add_child(mp)
+	slide(_slid)
+
+
+## The report shows `picture` of the site from now on (null: as it does).
+func show_site(picture: Texture2D) -> void:
+	if picture == null:
+		return
+	site_picture = picture
+	_rebuild()
 	slide(_slid)
 
 
@@ -205,7 +227,7 @@ func _report(pg: Control) -> void:
 			y += BAR_H + 8.0
 	# the cell's intercepted ledger, in the same typed hand
 	y += 10.0
-	var ledger: Label = _typed("%s: %s %d  %s %d / %d" % [tr("INTERCEPTED LEDGER"), tr("CREDITS"), c.credits, tr("CREW"), c.crew.size(), gs.roster_cap()],
+	var ledger: Label = _typed("%s: $%d  %s %d / %d" % [tr("INTERCEPTED LEDGER"), c.credits, tr("CREW"), c.crew.size(), gs.roster_cap()],
 		MONO_PX, w, CORP_INK.lightened(0.2))
 	ledger.name = "Ledger"
 	ledger.position = Vector2(PAD.x, y)
@@ -221,7 +243,7 @@ func _report(pg: Control) -> void:
 		var col_w: float = w * 0.5
 		for n in c.crew.size():
 			var o: BOperativeState = c.crew[n]
-			var sell: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL %s") % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SKIP_PX - 2.0)
+			var sell: VerbSticker = BVerb.sticker("%s +$%d" % [tr("SELL %s") % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SELL_PX)
 			sell.name = "Move_sell_%d" % o.id
 			sell.set_meta("move", "sell:%d" % o.id)
 			var sm: String = "sell:%d" % o.id
@@ -230,11 +252,17 @@ func _report(pg: Control) -> void:
 			sell.pressed.connect(func() -> void: _ask_sell(who, price, sm))
 			BVerb.seat(sell, Vector2(PAD.x + col_w * (n % 2) + 4.0, y + 44.0 * (n / 2)), Vector2(col_w - 12.0, 40.0))
 			pg.add_child(sell)
+	else:
+		var shown := SITE_SIZE * minf(1.0, (pg.size.y - PAD.y - y - SITE_FREE) / SITE_SIZE.y)
+		var photo := SitePhoto.new(site_picture, look.backdrop_texture, shown)
+		photo.position = pg.size - PAD - shown
+		photo.rotation_degrees = SITE_TILT
+		pg.add_child(photo)
 	var skip: VerbSticker = BVerb.sticker(tr("SKIP"), VerbSticker.Fill.WHITE, SKIP_PX)
 	skip.name = "Move_nr_skip"
 	skip.set_meta("move", "nr:skip")
 	skip.pressed.connect(func() -> void: intent.emit("nr:skip"))
-	BVerb.seat(skip, Vector2(PAD.x, pg.size.y - 80.0), Vector2(150.0, 54.0))
+	BVerb.seat(skip, Vector2(PAD.x, pg.size.y - 80.0), SKIP_SLOT)
 	pg.add_child(skip)
 
 
@@ -329,20 +357,21 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		tx = PHOTO_W + 28.0
 	elif kind != "imp" and kind != "impup":
 		tx = NOTE_SIZE.x + 24.0
-	var t1: Label = NotebookPieces.pen(title, PEN_PX + 2, row.size.x - tx - 110.0)
+	var t1: Label = NotebookPieces.pen(title, PEN_PX + 2, row.size.x - tx - TAKE_ROOM)
 	t1.position = Vector2(tx, 10.0)
 	row.add_child(t1)
 	var sub_h: float = 0.0
 	if sub != "":
-		var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - 110.0)
+		var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - TAKE_ROOM)
 		t2.position = Vector2(tx, 10.0 + t1.size.y + 2.0)
 		row.add_child(t2)
 		sub_h = t2.size.y
 	var price: int = int(e["price"])
-	var pr: Label = NotebookPieces.pen("%d %s" % [price, tr("CR")], PEN_PX + 2)
-	pr.name = "Price"
-	pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 8.0)
-	row.add_child(pr)
+	if price > 0:
+		var pr: Label = BRewardLook.text(BCostPen.credit_text(price), Palette.pencil(), PRICE_PX, Palette.PENCIL_THREAT)
+		pr.name = "Price"
+		pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)
+		row.add_child(pr)
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)
@@ -351,7 +380,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		UiTip.note(take, tr("Roster full: sell an operative.") if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else tr("Not enough credits."))
 	var mv: String = "nr:take:%d" % i
 	take.pressed.connect(func() -> void: intent.emit(mv))
-	BVerb.seat(take, Vector2(row.size.x - 100.0, row.size.y * 0.5 - 20.0), Vector2(110.0, 46.0))
+	BVerb.seat(take, Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5, (row.size.y - TAKE_SLOT.y) * 0.5), TAKE_SLOT)
 	row.add_child(take)
 	return h
 
