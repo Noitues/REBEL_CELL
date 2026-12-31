@@ -34,6 +34,10 @@ func with_file(p_end: End, p_facts: DossierFacts, prints: Array[Dictionary]) -> 
 	file.new_campaign_pressed.connect(func() -> void: new_campaign_pressed.emit())
 
 
+func panel_mode() -> StringName:
+	return &"over"
+
+
 func _build() -> void:
 	world.show_from(HqPose.far().world_pose(world.look.metre))
 	world.core.set_gate(1.0)
@@ -48,6 +52,9 @@ func _build() -> void:
 		_loosen()
 	else:
 		_folder()
+	file.case_stamp.font_size = roundi(LOOK.stamp_px)
+	file.case_stamp.tilt = -LOOK.stamp_lean
+	file.case_stamp.refit()
 	_verbs()
 
 
@@ -84,7 +91,6 @@ func _loosen() -> void:
 	add_child(_report)
 	file.case_stamp.get_parent().remove_child(file.case_stamp)
 	_report.add_child(file.case_stamp)
-	file.case_stamp.position = Vector2(LOOK.report_wide - file.case_stamp.size.x - 14.0, 84.0)
 	_closed = _word(tr(CLOSED), VinylSticker.Fill.YELLOW, LOOK.word_px * 1.15, LOOK.case_closed_at, -6.0)
 	_knocks = [Vector2(LOOK.sheet_lands.y, LOOK.knock_px * 0.6), Vector2(LOOK.sticker_slap.y, LOOK.knock_px * 0.8)]
 
@@ -156,6 +162,8 @@ func _show(t: float) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if _report != null:
+		file.case_stamp.position = file.free_spot(_report)  # the sheet finds its length by and by
 	if not motion_running() and _t >= length() and Motion.animating() and not MotionSkip.pause_open(self):
 		_late += minf(delta, STEP_MOST)
 		if snow != null:

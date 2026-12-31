@@ -21,7 +21,12 @@ var _knocks: Array[Vector2] = []  # when, how strong
 
 
 func _ready() -> void:
-	WorldPanels.here(self, &"city")
+	WorldPanels.here(self, panel_mode())
+
+
+## What it is to PAUSE, HQ and CREW (PanelLayer.MODES).
+func panel_mode() -> StringName:
+	return &"city"
 
 
 ## Lays the sequence over `p_world`; it stands on its first picture until `play`. The street at their HQ is best built before (`World.prepare_street`).

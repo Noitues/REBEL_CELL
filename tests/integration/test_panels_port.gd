@@ -216,6 +216,8 @@ func test_who_did_not_come_back_has_a_leaf_and_the_boss_a_paper() -> void:
 	var g := await _to(BCampaignState.SCREEN_FIGHT)
 	var o: BOperativeState = g.ss.runner()
 	g.c.safety_net = false
+	g.add_op(o.cls, o.copy()).cs = "MOTH"  # somebody is left: without anybody the campaign is over, and CREW with it
+	g.crew_book.sweep(g)
 	layer.open(&"crew")
 	assert_null(_roster().find_child("LostSticker", true, false), "nobody is lost yet")
 	layer.close_now()
