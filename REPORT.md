@@ -9,7 +9,8 @@
 - **KEEP IT HERE, please object if you want it otherwise:** cityraid's board can show it already (up to three stickers, the work at its place, KEEP NOTHING, before the camera goes back). So they show it, I keep the rules, and I build no second one.
 - **Open:** a raid's moves must become inputs of the session, because a save is replayed. Told to cityraid; I build the session's side when their raid runs in the game.
 - **EARLY WARNING** (f1d2ef50d): "A raid shows all its groups from the start.", J2.13's own words and exactly the rule. Changed in the prototype page, exported, imported; `check_import` and `validate` 0, test_import_b 17 and test_pcw1_cell_doctrine 12, 0 failing. Two things to know: until the new raid is in, the line promises more than the old raid shows; and `strings.csv` is some 130 lines behind the tree, I changed only this one line of it.
-- **294dc0838:** its precommit still runs. The film of the loot waits for it.
+- **294dc0838, its precommit, still no line:** parse, smoke, import, validate and rules are 0. At 06:28Z one of the two test halves was killed for lack of memory, because I ran a test of my own beside it. The other half (96 scripts) runs on; the 59 scripts the killed one had not finished run again on the same untouched tree, in groups of ten. So there will be no single line of precommit but the sums of both, and I say so. No test had failed until then (39 of the killed half were through).
+- **The bar over the loot keeps the old Heat** (city's hint: it said 3, then the city counted from 0 to 3): written, not tested yet, comes with the film.
 
 ## 2026-12-31, 5: the loot over the street. `claude/helper-runend` d7302a439 (NOT to be taken yet)
 
