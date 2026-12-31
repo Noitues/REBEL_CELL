@@ -17,13 +17,13 @@ Picture: `stills/join_fight_port_beside_plate.jpg` (left column the port; top ri
 The port's fight is the approved look nearly line for line. **So the game takes the port's fight view, and our lab's own drawing of the face stays in
 the lab.** What we add is the room, the lock, the way in and out. Seen in the picture: SPIKE has no sticker art in that lab scene, only a plain card; still to be checked in the game.
 
-## Two answers needed from the designer
+## Ruled (orchestrator, 31 Dec)
 
-1. **Which rules?** "The game is the port's" and `CURRENT.md` (J2.12 is the newest word) do not agree; see f. I go on with the port's rules, and make J2.12 a slice of its own.
-   Slices 1 to 3 and 5 do not depend on the answer. **Slice 4 does:** RaidBoard shows J2.12's raid, and the port plays another one.
-2. **Which city?** The port builds a new city for every campaign (designer, 16 Nov). Our World stands on one fixed city (CURRENT, 30 Dec, newer). I follow the newer: the port's
-   rules do not need a built city (they run on an abstract site list, "golden mode"), and `RunWorld.place_of` gives each of its sites a stretch of our streets.
-   What is lost: another city every campaign, and the names and places that came from it.
+1. **Rules:** the port's for fight, netrun, HQ, rewards and campaign. **The raid is J2.12's**; raidend and runend port it. The port's own raid is not built into our board; it stays
+   runnable behind a switch until theirs is in.
+2. **City:** one fixed city for every campaign, the drawn one (seed 1). Sites and districts are given out on it; what differs per campaign is who sits where.
+3. **Fight:** the port's screen, with our room, lock, way in and out.
+4. **Panels:** our tabs stay, the port's books inside; its HQ screen is a place on the map. C opens CREW everywhere, so HOLO / CITY in the port's raid gets another key.
 
 ## a) The 85 files
 
@@ -74,7 +74,7 @@ The port has one owner, `BGame` (`scripts/ui/b/b_game.gd`): `apply_intent(move)`
 | run's end | screen `nreward`; a lost fight | `RunEndStage`; the last frame of a loss as agreed with that group |
 | WorldPanels | `_build_books`, `open_hq`, `open_workshop`, `open_menu` | our tabs (Esc, H, C), the port's books inside: CREW opens its ROSTER, HQ its ARCHIVE at OUR CELL, PAUSE stays ours. `BHudBooks` is not created. The port's HQ and weapons screens change things, so they are places of the map, not panels. Page by page: `docs/storyboards/PORT_PANELS.md` on `claude/helper-panels` (proposal, three points to rule) |
 | CityView | screen `map`, `ops` | the port's sites as our places; `site_state` gives open, ours, lost. `BMapView` stays until this is accepted |
-| RaidBoard | screens `brief`, `raid`, `after` | only with J2.12's raid (question 1). Until then `BRaidView` |
+| RaidBoard | screens `brief`, `raid`, `after` | with J2.12's raid. Until then `BRaidView`, behind a switch |
 | title | `show_title`, `new_campaign`, `load_game` | `TitleCity`; resume through `RunBridge.down` |
 | campaign's end | screen `end` (`_show_mounted`) | `BEndScreen`'s facts in our dossier and last flight |
 
@@ -88,7 +88,7 @@ A new class `BStage` holds this staging, so that `b_game.gd` gets only calls and
 | 1 | World behind the game; street, rooms and fight in it; lock and door | rooms (street, rooms) and fight (hall, lock) | a run from the first choice to the last room without a cut |
 | 2 | WorldPanels round the port's notebook, HQ, workshop, menu | panels | each opens from street, fight and city, and nothing moves behind; who is out reads as they are in the fight (`ss.fw.state`), FILES / ENEMIES fills from the four-wedge fight, BENCH and SELL are grey where they are refused |
 | 3 | CityView as the map; city to street and back | city (with batch 12) | choose a site, run, come home, claim |
-| 4 | Raid | raid | after question 1. If J2.12: rules first, then RaidBoard. If the port's: its raid screen stands in our city |
+| 4 | Raid: J2.12's rules, then RaidBoard on them | raidend, runend | a raid from the warning to the city again; the port's raid only behind its switch |
 | 5 | Title, resume, run's end, campaign's end, lights out | title, runend | a campaign from title to title in one World |
 | 6 | J2.12's other rules (f), if wanted | rules | one rule set at a time, each with its fixtures from the browser |
 | 7 | Take out what no one shows any more; sounds; one look over the whole | all | full suite once |
@@ -130,7 +130,6 @@ on the new fight, and whether the guided first fight and the uniques are to stay
 
 ## Risks
 
-- Both sides use key C: our CREW tab, and HOLO / CITY in the port's raid. One of them needs another key (slice 2).
 - The renames of our three notebook classes are done in the merge; no group should do them again on its branch.
 - The port draws its own city for map and street. With the World behind it both would stand at once, so slice 1 must not build theirs (`prefetch_city`, `_warm_screens`).
 - The full suite takes much memory (about 5 GB a process here): two shards at most on a machine with 16 GB.
