@@ -11,7 +11,6 @@ signal frozen(on: bool)
 
 const SPOTS := 12
 ## As many places can make the streets round them shine.
-const HEEDS := 24
 ## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
 const GATE_SEEN := 0.5
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
@@ -29,6 +28,8 @@ const FURTHER := 1.1
 const OVERDRAW := 160.0
 ## The blueprint is out of the picture when so much of the city is what it is made of.
 const PLAN_GONE := 0.9
+## From this much `stuff` on there are lights in the wet (`raid_mirror.gdshader`).
+const WET_FROM := 0.01
 ## On the way in from the city the blueprint comes up in this last share of it.
 const PLAN_RISES := 0.31
 ## In `hush_in` seconds the city is there but for e to the minus this.
@@ -68,6 +69,12 @@ var _barred: RaidBoardShutWays  # and those nobody gets through
 var _ways: RaidBoardLitWays  # the streets that may take what is in hand
 var _ways_share := 0.0
 var _ways_least := 0.0
+## Which streets of the raid somebody uses.
+var in_use: RaidBoardInUse
+var _used: Dictionary = {}  # the frame `in_use` has seen
+var _shine := PackedFloat32Array()  # per street: the light it has now
+var _shine_image: Image
+var _shine_map: ImageTexture
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 var _sunk := Vector3.ZERO
@@ -153,8 +160,12 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_view.add_child(gunfire)
 	_view.add_child(bits)
 	_all(&"far_light", look.far_light)
+	_all(&"map_light", look.map_light)
+	_all(&"map_roads", look.map_roads)
 	_all(&"focus_fall", look.far_fall * look.metre)
 	_all(&"fire_color", look.fire)
+	_all(&"quarter_map", CityQuarters.build().texture())  # the same quarters as the city view's
+	_all(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"hatch", look.border_dmz)
 	(_mats["ground"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"metre", look.metre)
@@ -193,6 +204,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	if near != null:
 		houses.mesh = null
 		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
+		_fit_houses()
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
 		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads, "mirror": near.mirrors}
@@ -217,6 +229,12 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 		_ways.clear()
 	shut_ways([])
 	_ways_share = 0.0
+	in_use = RaidBoardInUse.new(model)
+	_used = {}
+	_shine = in_use.light.duplicate()
+	_shine_image = Image.create(maxi(1, _shine.size()), 1, false, Image.FORMAT_RF)
+	_shine_map = ImageTexture.create_from_image(_shine_image)
+	_all(&"in_use", _shine_map)
 	set_light({})
 
 
@@ -330,6 +348,16 @@ func stand_in(spots: Array, tall: Array = []) -> void:
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
 	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
+
+
+## No house stands between the camera and the units drawn at `spots` (city metres): it sinks as one comes behind it.
+func keep_in_sight(spots: Array[Vector2]) -> void:
+	var out := PackedVector4Array()
+	for p in spots.slice(0, SPOTS):
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+	while out.size() < SPOTS:
+		out.append(Vector4.ZERO)
+	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"shows", out)
 
 
 func set_torches(torches: PackedVector4Array) -> void:
@@ -455,6 +483,14 @@ func _on_screen(pts: PackedVector2Array) -> Rect2:
 	return PencilShapes.bounds(on)
 
 
+## What stands on roofs and hangs on walls, and the lights in the wet, are drawn only as far down as their shaders show them.
+func _fit_houses() -> void:
+	var stuff: Variant = (_mats["building"] as ShaderMaterial).get_shader_parameter(&"stuff")
+	var much: float = stuff if stuff is float else 0.0
+	CityNear.fit(_meshes["building"], much)
+	(_meshes["mirror"] as Node3D).visible = much >= WET_FROM
+
+
 ## The camera goes down into the street, `share` of the way; things are `small` of the way (0 to 1) to the size that fits
 ## it, and the city `stuff` of the way from the map's colours to what it is made of.
 func _sink(share: float, small: float, stuff: float = 1.0) -> void:
@@ -473,6 +509,7 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	(_air.material as ShaderMaterial).set_shader_parameter(&"low", share)
 	(_air.material as ShaderMaterial).set_shader_parameter(&"size", size)
 	_all(&"stuff", share * lerpf(look.stuff_least, 1.0, stuff))
+	_fit_houses()
 	props.low = share
 	figures.low = share
 	props.bulk = bulk
@@ -703,6 +740,7 @@ func _shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
 
 
 func _process(delta: float) -> void:
+	_turn_light(delta / look.use_seconds)
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
 	gunfire.advance(delta)
@@ -753,34 +791,27 @@ func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
 	_all(&"fire_spots", _glow(f.get("fires", [])))
-	var heeds := _heeds(f)
-	if _ways_share > 0.0:  # now the turn is about where the piece may go
-		for i in heeds.size():
-			heeds[i].z *= 1.0 - _ways_share
+	if not is_same(f, _used) and not f.is_empty():
+		var opened := _used.is_empty()
+		_used = f
+		in_use.see(f, look.use_turning, look.use_ours, look.use_site)
+		if opened or Settings.reduce_motion:
+			_turn_light(1.0)
+	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go
 	var least := lerpf(look.heed_least, _ways_least, _ways_share)
-	_all(&"heeds", heeds)
 	_all(&"heed_least", least)
 	if _ways != null:
 		_ways.material.set_shader_parameter(&"heed_least", lerpf(least, 1.0, _ways_share))
 
 
-## What frame `f` is about: where units and traps are, and the site they go for (world x, z, reach).
-func _heeds(f: Dictionary) -> PackedVector4Array:
-	var at := {}
-	for u: Dictionary in f.get("units", []):
-		if not u["out"] and int(u["corner"]) >= 0:
-			at[int(u["corner"])] = true
-	for t: Dictionary in f.get("traps", []):
-		at[int(t["corner"])] = true
-	for g: Dictionary in model.data["targets"]:
-		at[int(g["corner"])] = true
-	var out := PackedVector4Array()
-	for n: int in at:
-		if out.size() < HEEDS:
-			out.append(Vector4(model.corners[n].x, model.corners[n].y, look.heed_reach, 0.0) * look.metre)
-	while out.size() < HEEDS:
-		out.append(Vector4.ZERO)
-	return out
+## The streets go on, by `step` at most, to the light `in_use` has for them.
+func _turn_light(step: float) -> void:
+	if in_use == null or _shine == in_use.light:
+		return
+	for i in _shine.size():
+		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
+		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
+	_shine_map.update(_shine_image)
 
 
 ## How far (metres) effect `z` reaches from its corner: one round spot over every corner it covers.

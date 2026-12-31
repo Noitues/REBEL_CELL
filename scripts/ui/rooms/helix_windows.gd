@@ -7,6 +7,7 @@ var world: World
 ## Node id -> its hall.
 var halls: Dictionary[String, WorldRoom] = {}
 var glow: HelixGlow = null
+var square: HelixSquare = null
 var signs: Array[HelixSign] = []
 var _rooms: Dictionary
 var _seen: Array[String] = []
@@ -71,7 +72,7 @@ func _nearest(ids: Array[String], eye: Vector3) -> Array[String]:
 
 ## All of it leaves the Core.
 func clear() -> void:
-	for node: Variant in halls.values() + signs + [glow]:
+	for node: Variant in halls.values() + signs + [glow, square]:
 		if is_instance_valid(node):
 			(node as Node).queue_free()
 	halls.clear()

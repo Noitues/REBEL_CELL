@@ -85,7 +85,6 @@ func _run() -> void:
 		game.refresh()
 		await _frames(2)
 	await _archive_and_open_strip()
-	await _raid_shots()
 	print("phb1_capture: done")
 	get_tree().quit()
 
@@ -144,26 +143,3 @@ func _archive_and_open_strip() -> void:
 	WorldPanels.layer().close_now()
 	await _frames(90)
 	await _shot("closed_again", 10)
-
-
-func _raid_shots() -> void:
-	await _fresh()
-	var d := BJumpDriver.new()
-	game.gs = d.run(BJumpDriver.RAID_INCOMING, BCitySource.maker())
-	if game.gs == null:
-		print("phb1_capture: no raid: ", d.failure)
-		return
-	game.refresh()
-	await _shot("dock_brief", 90)
-	for step in [["dock_raid_setup", 90], ["dock_raid_playback", 20]]:
-		var v: BRaidView = game.view as BRaidView
-		var b: Variant = v.buttons.get("Primary") if v != null else null
-		if b is Button and not (b as Button).disabled:
-			(b as Button).pressed.emit()
-		print("phb1_capture: ", step[0], " screen=", game.gs.c.screen, " view=", game.view)
-		await _shot(String(step[0]), int(step[1]))
-	WorldPanels.layer().open(&"crew")
-	await _frames(60)
-	print("phb1_capture: raid view books_open = ", game.view.get("books_open"))
-	await _shot("raid_roster_open", 60)
-	WorldPanels.layer().close_now()

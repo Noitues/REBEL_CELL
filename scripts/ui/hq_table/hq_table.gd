@@ -63,6 +63,8 @@ func _ready() -> void:
 	for i in 4:
 		var s := HqStrip.new()
 		s.rotation_degrees = LOOK.strip_turns[i]
+		s.ink = [Palette.HEAT_B, Palette.STICKER_FILL_PINK[1], Palette.CELL_ACID, Palette.CLEAR][i]
+		s.rimmed = i == 2  # our lime needs the dark round it
 		strips.append(s)
 		add_child(s)
 	for i in 4:
@@ -85,7 +87,7 @@ func _ready() -> void:
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
-	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "CREDITS %d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
+	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "$%d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])
 	_lay_strips(false)

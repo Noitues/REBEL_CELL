@@ -41,6 +41,7 @@ var _targets: Array[Dictionary] = []  # {at: px, after: seconds after the first 
 var _delays: Dictionary = {}  # unit id -> the same, for whoever changes with it
 var _dies: Dictionary = {}  # whom KILL SWITCH ends
 var _died_at := Vector2.INF  # where its symbol was (px)
+var _looms: RaidBoardLooming  # that one, large over the map
 var _held_by_spikes: Dictionary = {}  # unit id -> the corner where the spikes hold it
 var _spikes: RaidBoardSpikes
 var _go_waits := false
@@ -80,6 +81,9 @@ func _rest() -> void:
 	_targets.clear()
 	_delays.clear()
 	_dies = {}
+	if _looms != null:
+		_looms.queue_free()
+		_looms = null
 	if _go_waits:
 		_go_waits = false
 		view.go.visible = view._lets_next(view.phase)
@@ -182,6 +186,12 @@ func _aim(before: Dictionary, frame: Dictionary) -> void:
 		if _id == KILL:
 			_dies = u
 			_died_at = marks.beads._seen.get(int(u["id"]), _targets[0]["at"])
+			var k := view.size.y / 1080.0
+			_looms = RaidBoardLooming.new(view.look, u, _died_at, view.size.y * _n(&"KILL_LARGE"), Rect2(Vector2(0.0, _n(&"KILL_UNDER") * k), view.size - Vector2(0.0, _n(&"KILL_UNDER") * k)))
+			_looms.show_behind_parent = true  # the ash flies before it
+			_top.add_child(_looms)
+			_targets[0]["at"] = _looms.chest()
+			_looms.play(0.0, _hit, _n(&"KILL_DARK"), _n(&"KILL_BITS"), 0.0)
 
 
 ## The flame at the end of their paper, on the screen.
@@ -231,6 +241,8 @@ func advance(delta: float) -> void:
 		_t += delta
 		_hit += delta
 		_flip()
+		if _looms != null:
+			_looms.play(RaidBoardBazaar.sprung((_t - _n(&"KILL_RISES")) / _n(&"KILL_RISE")), _hit, _n(&"KILL_DARK"), _n(&"KILL_BITS"), delta)
 		if _go_waits and _hit >= _ends() and view.phase == &"run":
 			_go_waits = false
 			view.go.visible = view._lets_next(view.phase)
@@ -396,21 +408,22 @@ func _draw_top() -> void:
 			at = _along(from, q["at"], side, share, k)
 		_flake(at, _along(from, q["at"], side, minf(1.0, share + 0.03), k) - at, i, 1.0 - 0.35 * share, k)
 	_draw_digits(k)
+	var large := _n(&"KILL_SPARKS") if _looms != null else 1.0
 	for q in _targets:
 		var gone := (_hit - float(q["after"])) / HIT_SECONDS
 		if gone < 0.0 or gone > 1.0:
 			continue
 		for i in HIT_SPARKS:
 			var way := Vector2.RIGHT.rotated(TAU * i / HIT_SPARKS + RaidBoardEffects.luck(i))
-			var far := HIT_FAR * k * (1.0 - pow(1.0 - gone, 2.0)) * lerpf(0.6, 1.1, RaidBoardEffects.luck(i + 3))
+			var far := HIT_FAR * k * large * (1.0 - pow(1.0 - gone, 2.0)) * lerpf(0.6, 1.1, RaidBoardEffects.luck(i + 3))
 			var a: Vector2 = q["at"] + way * far
-			_top.draw_line(a, a - way * SPARK * k * (1.0 - gone), Palette.RESIST_GOLD if i % 2 else Palette.HEAT_FLAGGED, 3.0 * k, true)
+			_top.draw_line(a, a - way * SPARK * k * large * (1.0 - gone), Palette.RESIST_GOLD if i % 2 else Palette.HEAT_FLAGGED, 3.0 * k, true)
 
 
 ## It breaks into 0s and 1s, over the trap or the wall that may be where it stood.
 func _draw_digits(k: float) -> void:
 	var t := _hit - _n(&"KILL_DARK")
-	if _id != KILL or _dies.is_empty() or t < 0.0 or view.stage.near() >= 0.5:
+	if _id != KILL or _dies.is_empty() or _looms != null or t < 0.0 or view.stage.near() >= 0.5:
 		return
 	var r := view.look.unit_px * k
 	var font := Palette.mono()

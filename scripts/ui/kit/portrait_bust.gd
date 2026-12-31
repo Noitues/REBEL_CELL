@@ -46,11 +46,11 @@ static func print_sheet(class_id: StringName) -> Texture2D:
 
 
 ## The rookie variant `operative_id` wears (0..VARIANTS-1): a hash of class and id, so it is
-## the same on every screen and run; an empty id (a class's own face, an unhired rookie) is 0.
+## the same on every screen and run, however a screen spells the name (Ozzy, OZZY); an empty id (a class's own face, an unhired rookie) is 0.
 static func variant_for(class_id: StringName, operative_id: StringName) -> int:
 	if operative_id == &"":
 		return 0
-	return posmod(hash("%s/%s" % [class_id, operative_id]), VARIANTS)
+	return posmod(hash("%s/%s" % [class_id, String(operative_id).left(1).to_upper() + String(operative_id).substr(1).to_lower()]), VARIANTS)
 
 
 ## The atlas cell of `variant` / `frame` (px).

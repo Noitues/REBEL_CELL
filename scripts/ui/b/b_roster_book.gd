@@ -37,6 +37,18 @@ const MATE_PX := 15
 const MATE_FOOT := 62.0
 ## LEVEL UP on a person's right page (px).
 const LEVEL := Vector2(130.0, 44.0)
+## People to a page before they get less room. With fewer than three to a page the notes stand beside the photo; how much of the cell the photo has
+## then, and where the notes start under its top.
+const MATES_ROOMY := 2
+const MATE_PHOTO_BESIDE := 0.5
+const MATE_NOTES := 14.0
+## What a person carries: their wheel in small, at most so wide (px), and the implants beside it.
+const CARRY_WHEEL := 210.0
+const CARRY_CHIP := 46.0
+const CARRY_GAP := 8.0
+## The places still free, in small at the foot of the right page (px): a frame, the gap between two.
+const FREE := Vector2(40.0, 52.0)
+const FREE_GAP := 10.0
 const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
@@ -212,24 +224,27 @@ func _crew_pages() -> void:
 	var slots: int = maxi(gs.roster_cap(), crew.size())
 	_heading(_book.left_page, tr("ROSTER"))
 	var i: int = 0
-	var per_page: int = ceili(float(slots) / 2.0)
+	var per_page: int = maxi(MATES_ROOMY, ceili(crew.size() / 2.0))
 	for page in [_book.left_page, _book.right_page]:
 		var pg: Control = page
 		var cols: int = maxi(1, mini(per_page, floori(pg.size.x / CREW_CELL.x)))
-		var wide: float = minf(MATE_W, floorf(pg.size.x / cols))
+		var wide: float = floorf(pg.size.x / cols)
 		var x0: float = (pg.size.x - cols * wide) * 0.5
 		var top: float = PAGE_PAD.y + HEAD_H + CREW_TOP
 		var room := Vector2(wide, (pg.size.y - top - MATE_FOOT) / maxf(1.0, ceilf(per_page / float(cols))))
 		for n in per_page:
-			if i >= slots:
+			if i >= crew.size():
 				break
 			@warning_ignore("integer_division")
 			var origin := Vector2(x0 + (n % cols) * room.x, top + (n / cols) * room.y)
-			if i < crew.size():
-				pg.add_child(_crew_cell(crew[i], origin, room))
-			else:
-				pg.add_child(_empty_cell(origin, i, room.x))
+			pg.add_child(_crew_cell(crew[i], origin, room))
 			i += 1
+	for n in slots - crew.size():
+		var frame := DashedFrame.new(FREE)
+		frame.name = "Empty_%d" % n
+		var foot := _book.right_page.size - PAGE_PAD - FREE
+		frame.position = foot - Vector2((slots - crew.size() - 1 - n) * (FREE.x + FREE_GAP), 0)
+		_book.right_page.add_child(frame)
 	_back_sticker(false)
 	if not gs.archive.lost.is_empty():
 		var b: VerbSticker = BVerb.sticker("LOST", VerbSticker.Fill.WHITE, 15.0, 0.0)
@@ -330,7 +345,7 @@ func health_words(o: BOperativeState) -> String:
 	if is_out(o):
 		var now: Dictionary = gs.run_health()
 		return "HP %d / %d" % [now["hp"], now["max"]]
-	var full: int = FwSeamConfigData.shipped().integrity_scale if gs.fw_perks() \
+	var full: int = gs.full_integrity(o) if gs.fw_perks() \
 		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
 	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
 
@@ -341,14 +356,16 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	cell.position = origin
 	cell.size = room
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var photo_w: float = room.x * MATE_PHOTO
+	var beside: bool = room.x > MATE_W * 1.2
+	var photo_w: float = room.x * (MATE_PHOTO_BESIDE if beside else MATE_PHOTO)
 	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), photo_w, o.id, _tilt(o.id))
-	ph.position = Vector2((room.x - photo_w) * 0.5, 8.0)
+	ph.position = Vector2(8.0 if beside else (room.x - photo_w) * 0.5, 8.0)
 	cell.add_child(ph)
-	var y: float = ph.position.y + ph.size.y + 8.0
+	var x: float = ph.position.x + photo_w + 12.0 if beside else 8.0
+	var y: float = ph.position.y + (MATE_NOTES if beside else ph.size.y + 8.0)
 	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
-		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, room.x - 12.0)
-		l.position = Vector2(8.0, y)
+		var l: Label = NotebookPieces.pen(String(ln), MATE_PX, room.x - x - 4.0)
+		l.position = Vector2(x, y)
 		cell.add_child(l)
 		y += l.size.y + 2.0
 	var hit := Control.new()
@@ -366,11 +383,11 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	cell.add_child(hit)
 	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
 	var benched: bool = gs.is_benched(o.id)
-	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), MATE_PX, room.x - 12.0)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), MATE_PX, room.x - x - 4.0)
 	tag.name = "Tag_%d" % o.id
-	tag.position = Vector2(8.0, y)
+	tag.position = Vector2(x, y)
 	cell.add_child(tag)
-	y += tag.size.y + 4.0
+	y = maxf(y + tag.size.y, ph.position.y + ph.size.y if beside else 0.0) + 4.0
 	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, MATE_VERB_PX)
 	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
 	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
@@ -391,9 +408,42 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 	sl.pressed.connect(func() -> void: _ask_sell(who, price, slm))
 	BVerb.seat(sl, Vector2(room.x * 0.46, y), Vector2(room.x * 0.54, MATE_VERB_H))
 	cell.add_child(sl)
-	_known(cell, o, y + MATE_VERB_H + 8.0)
+	_known(cell, o, _carried(cell, o, y + MATE_VERB_H + CARRY_GAP))
 	return cell
 
+
+## What `o` carries, as large as the cell allows, from `y` down: their wheel of talents, and the implants that work for them. Where it ends.
+func _carried(cell: Control, o: BOperativeState, y: float) -> float:
+	var chips: Array[BImplantData] = []
+	for k in gs.c.imps:
+		if BCarrierLine.on(gs) and gs.c.carrier_of(String(k)) == o.id and gs.K.implants.has(String(k)):
+			chips.append(gs.K.implants[String(k)])
+	var side: float = CARRY_CHIP + CARRY_GAP if not chips.is_empty() else 0.0
+	var wide: float = minf(minf(CARRY_WHEEL, cell.size.x - side), cell.size.y - y)
+	if gs.wheel_on() and wide > CARRY_CHIP:
+		var wheel := TalentWheelView.new()
+		wheel.name = "SmallWheel"
+		wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wheel.position = Vector2(0.0, y)
+		wheel.size = Vector2.ONE * wide
+		cell.add_child(wheel.setup(gs.RK, gs.raid.op_seen(o), TalentWheelView.Mode.VIEW))
+		if wheel.is_w2():
+			var pencil := TalentPencil.new(wheel, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty())
+			wheel.add_child(pencil)
+			pencil.small = true
+	for i in chips.size():
+		var chip := Control.new()
+		chip.name = "Chip_" + chips[i].id
+		chip.position = Vector2(wide + CARRY_GAP, y + i * (CARRY_CHIP + CARRY_GAP))
+		chip.size = Vector2.ONE * CARRY_CHIP
+		if chip.position.y + CARRY_CHIP > cell.size.y:
+			chip.free()
+			break
+		var d := chips[i]
+		chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), d.build.substr(0, 1) if d.build != "" else "I", d.rarity, false, d.id))
+		UiTip.note(chip, "%s\n%s" % [TextDb.t(d, "display_name"), ImplantChipDress.description(d)])
+		cell.add_child(chip)
+	return y + wide + CARRY_GAP
 
 ## What is known of `o`, in pen from `y` down as far as the cell has room: weapons with their stars, talents, traits.
 func _known(cell: Control, o: BOperativeState, y: float) -> void:
@@ -402,7 +452,7 @@ func _known(cell: Control, o: BOperativeState, y: float) -> void:
 		parts = [parts[1]]
 	for part: Array in parts:
 		var words: Array = part[1]
-		if words.is_empty():
+		if words.is_empty() or part[0] == "TALENTS" and gs.wheel_on():  # the wheel says them
 			continue
 		var head: Label = NotebookPieces.pen(part[0], MATE_PX, 0.0, NotebookLook.shared().grey_pen)
 		var l: Label = NotebookPieces.pen(", ".join(PackedStringArray(words)), MATE_PX, cell.size.x - 12.0)
@@ -434,28 +484,6 @@ func _arms(o: BOperativeState) -> Array:
 		var st2: int = int(kp.get("st", 1))
 		out.append(_weapon_name(String(kp["k"])) + (" " + _stars(st2) if st2 > 1 else ""))
 	return out
-
-
-## A crew place with nobody in it: a dotted outline the size of a photo, nothing written.
-func _empty_cell(origin: Vector2, idx: int, wide: float) -> Control:
-	var photo_w: float = wide * MATE_PHOTO
-	var c := Control.new()
-	c.name = "Empty_%d" % idx
-	c.position = origin + Vector2((wide - photo_w) * 0.5, 8.0)
-	c.size = Vector2(photo_w, photo_w * 1.3)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var look: NotebookLook = NotebookLook.shared()
-	c.draw.connect(func() -> void:
-		var r := Rect2(Vector2.ZERO, c.size)
-		var pts: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
-		for k in 4:
-			var a: Vector2 = pts[k]
-			var b: Vector2 = pts[k + 1]
-			var n: int = maxi(2, int(a.distance_to(b) / 10.0))
-			for s in n:
-				var t0: float = float(s) / float(n)
-				c.draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.5 / float(n)), Color(look.grey_pen, 0.7), 1.6, true))
-	return c
 
 
 # ------------------------------------------------------------------ one operative's spread

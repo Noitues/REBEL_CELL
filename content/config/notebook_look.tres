@@ -63,6 +63,8 @@ grey_pen = Color(0.353, 0.376, 0.471, 1)
 highlight = Color(1, 0.886, 0, 0.59)
 acid = Color(0.831, 1, 0, 1)
 turf_paper_ink = Color(0.366, 0.44, 0, 1)
+highlight_free = Color(0.353, 0.376, 0.471, 0.13)
+highlight_next = Color(0.831, 1, 0, 0.55)
 cyan = Color(0.361, 0.882, 1, 1)
 rarity_inks = {
 "common": Color(0.431, 0.455, 0.51, 1),

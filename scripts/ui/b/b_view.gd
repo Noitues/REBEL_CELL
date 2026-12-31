@@ -69,6 +69,9 @@ func make_move_button(text: String, move: String, why: String = "") -> Control:
 
 ## Nodes taken off a screen since the last move, freed at the next one (see `bury`).
 static var _graveyard: Array[Node] = []
+## No press sends more moves than this. Its button is in its signal until the last one is through.
+const MOVES_OF_A_PRESS := 4
+static var _moves := 0
 
 
 ## Takes `n` off its parent and frees it at the next applied move (BGame calls `free_buried` first thing): a rebuild runs
@@ -80,16 +83,32 @@ static func bury(n: Node) -> void:
 		return
 	if n.get_parent() != null:
 		n.get_parent().remove_child(n)
+	n.set_meta(&"buried", Vector2i(Engine.get_process_frames(), _moves))
 	_graveyard.append(n)
 
 
 ## Frees what the earlier moves buried (their signals have returned by now). Only BGame calls it, before a move.
-static func free_buried() -> void:
+## `done`: not what this very press may have buried. It may send two moves (CONTINUE with cards and implant both skipped): its button is still in its signal.
+static func free_buried(done: bool = false) -> void:
+	_moves += 1
 	var dead: Array[Node] = _graveyard
 	_graveyard = []
 	for n in dead:
+		if done and is_instance_valid(n):
+			var at: Vector2i = n.get_meta(&"buried")
+			if at.x == Engine.get_process_frames() and _moves - at.y <= MOVES_OF_A_PRESS:
+				_graveyard.append(n)
+				continue
 		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.get_parent() == null:
 			n.free()
+
+
+## The game goes: what is still buried goes at the end of the frame, since a press may be what ends it.
+static func leave_buried() -> void:
+	for n in _graveyard:
+		if is_instance_valid(n) and n.get_parent() == null:
+			n.queue_free()
+	_graveyard = []
 
 
 ## Removes every child built by `_rebuild` under `holder` (freed at the next move, `bury`).

@@ -257,6 +257,11 @@ func _walkers() -> Array[int]:
 	return out
 
 
+## Person `i` after the raid. Who is not in the crew any more was taken: a raid that ends the campaign leaves nobody.
+func _then(i: int) -> Dictionary:
+	return _after.crew[i] if i < _after.crew.size() else _before.crew[i].merged({"lost": true}, true)
+
+
 ## Everybody: at their place, on the way, or in the hand, where the city view has them.
 func _people(t: float, dead: float) -> void:
 	var look := city.look
@@ -274,8 +279,9 @@ func _people(t: float, dead: float) -> void:
 		var now := from.lerp(home, share)
 		now.y -= sin(share * PI) * LOOK.arc
 		var out := part(t, LOOK.photos)
-		var taken: bool = _after.crew[i].get("lost", false) and not _before.crew[i].get("lost", false)
-		p.person = _after.crew[i] if taken and dead >= LOOK.taken_at else _before.crew[i]
+		var then := _then(i)
+		var taken: bool = then.get("lost", false) and not _before.crew[i].get("lost", false)
+		p.person = then if taken and dead >= LOOK.taken_at else _before.crew[i]
 		p.posted = share <= 0.0 and not taken
 		p.lit = false
 		p.visible = out > 0.0

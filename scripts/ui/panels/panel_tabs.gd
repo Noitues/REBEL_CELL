@@ -6,19 +6,24 @@ signal pressed(id: StringName)
 
 const IDS: Array[StringName] = [&"pause", &"hq", &"crew"]
 const ACTIONS := {&"pause": &"open_settings", &"hq": &"open_hq", &"crew": &"open_crew"}
-const RIM := 3
-const CORNER := 10
+const TILTS: Array[float] = [-4.0, 3.0, -3.0]
 
 var look: PanelLook
 var open: StringName = &"":
 	set(v):
 		open = v
-		queue_redraw()
+		_show()
 ## The panels on which a choice waits: their tabs carry the sign, small.
 var waits: Array[StringName] = []:
 	set(v):
 		waits = v
-		queue_redraw()
+		_show()
+## The panels there are where the player is now; the others have no tab and no key.
+var shown: Array[StringName] = IDS:
+	set(v):
+		shown = v
+		_show()
+var tabs: Array[PanelTab] = []
 var _over := -1
 
 
@@ -32,18 +37,28 @@ func _init(p_look: PanelLook) -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	mouse_exited.connect(func() -> void: _hover(-1))
 	Settings.hints_changed.connect(queue_redraw)
+	for i in IDS.size():
+		var t := PanelTab.new(IDS[i], look, TILTS[i])
+		t.position = tab_rect(i).position
+		t.show_behind_parent = true  # the keys stay in front
+		tabs.append(t)
+		add_child(t)
 
 
-## The tab's rectangle on the sheet, hanging or lifted.
+## The panels that still answer something in `mode` (PanelLayer.MODES): a campaign that is over has no HQ and no crew any more, their file has both.
+static func of_mode(mode: StringName) -> Array[StringName]:
+	return [&"pause"] as Array[StringName] if mode == &"over" else IDS
+
+
+## The tab's rectangle on the sheet.
 func tab_rect(i: int) -> Rect2:
-	var y := 0.0 if IDS[i] == open else -look.tab_lift
-	return Rect2(Vector2(i * (look.tab_size.x + look.tab_gap), y), look.tab_size)
+	return Rect2(Vector2(i * (look.tab_size.x + look.tab_gap), look.tab_drop), look.tab_size)
 
 
 ## The tab under a point of the screen, &"" for none.
 func tab_at(at: Vector2) -> StringName:
 	for i in IDS.size():
-		if tab_rect(i).has_point(at - global_position):
+		if shown.has(IDS[i]) and tab_rect(i).has_point(at - global_position):
 			return IDS[i]
 	return &""
 
@@ -65,52 +80,29 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _hover(i: int) -> void:
-	if i != _over:
-		_over = i
-		queue_redraw()
+	if i == _over:
+		return
+	if _over >= 0:
+		tabs[_over].fx.hover_exit()
+	_over = i
+	if i >= 0:
+		tabs[i].fx.hover_enter(tabs[i].get_local_mouse_position())
 
 
+func _show() -> void:
+	for t in tabs:
+		t.visible = shown.has(t.id)
+		t.lit = t.id == open
+		t.waits = waits.has(t.id)
+	queue_redraw()
+
+
+## The keys, small, beside their stickers.
 func _draw() -> void:
+	var font := Palette.display()
 	for i in IDS.size():
-		var lit := IDS[i] == open
-		var r := tab_rect(i)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Palette.STICKER_FILL_YELLOW[0] if lit else Palette.VINYL_INK
-		sb.border_color = Palette.STICKER_DIE_CUT
-		sb.set_border_width_all(RIM)
-		sb.border_width_top = 0
-		sb.corner_radius_bottom_left = CORNER
-		sb.corner_radius_bottom_right = CORNER
-		sb.shadow_color = Palette.SHADOW
-		sb.shadow_size = RIM + 1
-		var light := 1.0 if open != &"" or _over == i else look.tab_rest
-		sb.border_color = sb.border_color * Color(light, light, light)
-		draw_style_box(sb, r)
-		var ink := Palette.VINYL_INK if lit else Palette.TEXT_HI * Color(light, light, light)
-		var at := r.position + Vector2(look.tab_size.x * 0.5, look.tab_size.y * 0.42)
-		match IDS[i]:
-			&"pause":
-				for x: float in [-0.72, 0.18]:
-					draw_rect(Rect2(at + Vector2(x, -0.82) * look.tab_sign, Vector2(0.54, 1.64) * look.tab_sign), ink)
-			&"hq":
-				RaidBoardGlyphs.site(self, "HQ", at, look.tab_sign, ink if lit else Palette.CELL_PINK)
-			&"crew":
-				_heads(at, ink, sb.bg_color)
-		if waits.has(IDS[i]):
-			ChoiceMark.draw(self, r.position + Vector2(look.tab_size.x - 9.0, 13.0), 0.55)
-		var words := InputPrompt.chip_text(ACTIONS[IDS[i]]).trim_prefix("[").trim_suffix("]")
-		var font := Palette.display()
-		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tab_letter).x
-		draw_string(font, r.position + Vector2((look.tab_size.x - w) * 0.5, look.tab_size.y * 0.9), words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tab_letter, ink)
-
-
-func _heads(at: Vector2, ink: Color, ground: Color) -> void:
-	var s := look.tab_sign
-	for q: Array in [[Vector2(-0.64, -0.27), 0.41, 0.64], [Vector2(0.64, -0.27), 0.41, 0.64], [Vector2(0, -0.45), 0.55, 0.82]]:
-		var c: Vector2 = at + q[0] * s
-		draw_circle(c, (q[1] + 0.14) * s, ground, true, -1.0, true)
-		draw_circle(c, q[1] * s, ink, true, -1.0, true)
-		var body := PackedVector2Array()
-		for k in 13:
-			body.append(c + Vector2(cos(PI + PI * k / 12.0) * q[2], q[1] + 0.82 + sin(PI + PI * k / 12.0) * 0.73) * s)
-		draw_colored_polygon(body, ink)
+		if shown.has(IDS[i]):
+			var r := tab_rect(i)
+			var words := InputPrompt.chip_text(ACTIONS[IDS[i]]).trim_prefix("[").trim_suffix("]")
+			var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tab_letter).x
+			CityViewSigns.words(self, words, Vector2(r.end.x - w, r.end.y - 1.0), look.tab_letter, Palette.TEXT_HI)

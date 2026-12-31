@@ -113,6 +113,13 @@ func _values(r: RaidBoardReport) -> Array:
 	return r._rows.map(func(q: Dictionary) -> String: return (q["value"] as Label).text)
 
 
+func test_the_report_has_a_line_for_each_combo() -> void:
+	var r := _report()
+	r.open(&"solace", "RADIO MAST", _result({"combos": [{"word": "CAR FIRE", "times": 2}, {"word": "FLOAT", "times": 1}]}), Vector2(300, 360), true)
+	assert_eq(_values(r), ["47", "-53%", "CAUGHT", "×2", "×1"])
+	assert_eq(((r._rows[3]["row"] as Control).get_child(0) as Label).text, "CAR FIRE")
+
+
 func test_the_last_report_names_every_person_and_target() -> void:
 	var r := _report()
 	r.open(&"solace", "HQ", _result({"share": 30, "back": 5, "holds": true, "hq": {"before": 80, "after": 55}, "people": [{"who": "KITE", "gone": true}, {"who": "DRIFT", "gone": false}],
@@ -371,6 +378,26 @@ func test_those_who_come_too_late_come_after_the_fire() -> void:
 	assert_eq(now.size(), RaidBoardSpoils.LOOK.late_seen, "a few of them watch")
 	for id: int in now:
 		assert_eq(now[id]["at"], Vector2(5, 5), "where the rules have them")
+
+
+func test_no_house_stands_before_the_street_they_come_up() -> void:
+	var view := _board("spoils")
+	var ends := _endings(view)
+	view.show_frame(view._index + 1)
+	_until(view, RaidBoardPart.ENDING)
+	assert_ne(view._open_on, Vector2.INF)
+	assert_eq(view._open_wide, RaidBoardSpoils.LOOK.late_open)
+	var first: Dictionary = ends._runners[0]
+	var at: Vector2 = view.marks.spots()[first["id"]]
+	assert_lt(Geometry2D.get_closest_point_to_segment(view._open_on, at, at + first["from"]).distance_to(view._open_on), view._open_wide, "round where it runs")
+
+
+func test_no_leg_of_a_standing_scout_points_away_from_us() -> void:
+	for i in 24:
+		var yaw := i * TAU / 24.0 + 0.05
+		var stands := RaidBoardFigures.squared(yaw)
+		assert_lt(absf(sin(2.0 * stands)), sin(deg_to_rad(30.0)), "square to us from %f" % yaw)
+		assert_lt(absf(stands - yaw), PI * 0.25, "and still looks about that way")
 
 
 func test_a_place_that_falls_is_crossed_out_and_stamped_after_the_question() -> void:

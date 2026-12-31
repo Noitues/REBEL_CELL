@@ -1,8 +1,8 @@
 class_name RaidBoardBoomerang
 extends RaidBoardPart
 ## Package 5 of the raid board, BOOMERANG: on a step they run back into a trap of ours. It bursts before the first of them: they skid into the foam, lean
-## back against it and are held as they lean. A loop with the trap's light under it is drawn round trap, street and all of
-## them in one go. Trap sticker and beads are away meanwhile; the trap is ready again as the camera leaves.
+## back against it and are held as they lean. Before that it flashes behind them and they turn round to it. A loop with the trap's light under it is drawn round trap, street and all of
+## them in one go; as it closes the sticker lies there again: the trap is ready. The beads wait until the camera leaves.
 ## Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const KEY := "boomerang"
@@ -14,6 +14,7 @@ const HEAD := 20.0
 ## It keeps so far (px) from the edge of the picture.
 const EDGE := 12.0
 const FOAM_FLUNG := 18
+const FOAM_SPLASH := 9
 
 var _t := INF  # seconds since that step began; INF: none is on
 var _corner := -1
@@ -23,6 +24,9 @@ var _contact := 0.0  # when the first of them steps on it
 var _flung := false
 var _wiped := 0.0  # how much of the line is gone again
 var _way := PackedVector2Array()  # the street (city) they run back by, from the trap
+var _turns := INF  # seconds since the trap flashed at them, before that step; INF: it has not
+var _hears: Dictionary = {}  # unit id -> the way it turns to then
+var _splashed := 0  # so many of them have thrown up foam
 var _slides: Dictionary = {}  # unit id -> seconds after the step at which it is in the foam and skids
 
 
@@ -44,6 +48,9 @@ func _rest() -> void:
 	_wiped = 0.0
 	_way = PackedVector2Array()
 	_slides.clear()
+	_turns = INF
+	_hears.clear()
+	_splashed = 0
 	view.stage.figures.glow_at = Vector4.ZERO
 
 
@@ -53,6 +60,28 @@ static func of(now: Dictionary) -> Dictionary:
 		if c["word"] == RaidBoardHits.BACK:
 			return c
 	return {}
+
+
+## Before the step: the trap flashes behind them, and they turn round to it.
+func cue(q: Dictionary) -> void:
+	var c := of(view._frame)
+	if q.get("what", "") != "TURN" or c.is_empty() or Settings.reduce_motion:
+		return
+	_turns = 0.0
+	_corner = int(c["corner"])
+	view.stage.stickers.glint(_corner)
+	var at := view.model.corners[_corner]
+	view.stage.props.debris.flash(view.stage.props.world(at), _n(&"CALL_BIG"), view.look.trap_color(_kind_at(_corner)))
+	for id: int in c["us"]:
+		if view.marks.spots().has(id):
+			_hears[id] = (at - (view.marks.spots()[id] as Vector2)).normalized()
+
+
+func _kind_at(n: int) -> String:
+	for t: Dictionary in view._frame["traps"]:
+		if int(t["corner"]) == n:
+			return t["kind"]
+	return ""
 
 
 ## They are caught before the trap, on the way they came: not beyond it.
@@ -123,10 +152,20 @@ func takes(what: StringName) -> bool:
 
 
 func advance(delta: float) -> void:
+	_turns += delta
 	if _t == INF:
 		return
+	var was := _t
 	_t += delta
 	var stickers := view.stage.stickers
+	if was < _lands() and _t >= _lands():  # it lies there again, before them
+		stickers.own.erase(_corner)
+		stickers.glint(_corner)
+	if _kind == "FOAM" and _splashed < _slides.size() and _t >= float(_slides.values()[_splashed]):
+		var by: Vector2 = view.marks.spots().get(_slides.keys()[_splashed], view.model.corners[_corner])
+		view.stage.props.debris.throw(Vector3(by.x, 0.0, by.y) * view.look.metre, FOAM_SPLASH, "FOAM")
+		view.stage.effects.tug(by)
+		_splashed += 1
 	if _t >= _contact and not _flung:
 		_flung = true
 		stickers.own[_corner] = {"key": "away", "draw": func(_on: Control, _at: Vector2, _r: float) -> void: pass}
@@ -138,9 +177,7 @@ func advance(delta: float) -> void:
 	if _t > _lands() + 1.0 and not view.marks.named():
 		_wiped += delta / _n(&"FLY_WIPES")
 		if _wiped >= 1.0:
-			var there := _corner
 			_rest()
-			stickers.glint(there)
 			return
 	view.marks.lay()
 
@@ -167,6 +204,16 @@ func _shine() -> void:
 
 ## They run until the foam has their feet, then the rest of them goes on: they skid towards the trap, half turned, lean back against it, and stay so.
 func stands(units: Dictionary, _delta: float) -> void:
+	if _turns != INF and _t == INF:
+		for id: int in _hears:
+			if units.has(id):
+				var share := smoothstep(_n(&"CALL_LATE"), _n(&"CALL_LATE") + _n(&"CALL_TURN"), _turns)
+				units[id]["look"] = (_hears[id] as Vector2).rotated(PI * _n(&"CALL_FROM") * (1.0 - share))
+				units[id]["aims"] = true
+				if _turns >= _n(&"CALL_LATE"):
+					units[id]["does"] = "ABOUT"
+					units[id]["since"] = _turns - _n(&"CALL_LATE")
+		return
 	if _t == INF or _way.size() < 2:
 		return
 	var i := 0

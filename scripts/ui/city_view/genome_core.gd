@@ -55,6 +55,13 @@ func _init(metre := 0.1, p_look: GenomeCoreLookData = null) -> void:
 	set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
 
 
+## The ground of its square, in metres of the city: no house stands on it.
+static func ground() -> PackedVector2Array:
+	var own := load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData
+	var r := Rect2(SITE, Vector2.ZERO).grow(own.wide * own.plinth.x * 0.5)
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
 ## Metres above the ground where its highest length ends.
 func top() -> float:
 	return look.plinth.y + _high

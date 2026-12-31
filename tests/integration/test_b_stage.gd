@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RunWorld.forced = false
+	BCityPage.forced = false
 	AudioDirector.muted = false
 	World.of_session().drop_street()
 
@@ -126,6 +127,37 @@ func test_a_room_is_chosen_with_the_mouse() -> void:
 	if own != null:
 		(own as CanvasLayer).show()
 	assert_eq(String(street.selected_id), id, "the press reaches the house")
+
+
+## Found by the mouse that plays: the table could only be left with Esc.
+func test_the_hq_tab_leaves_the_table() -> void:
+	BCityPage.forced = true
+	await _play_to(BCampaignState.SCREEN_MAP)
+	assert_true(WorldPanels.place().hq.is_valid(), "the tab is the table's as soon as the city stands")
+	_game.open_hq()
+	assert_not_null(_game.overlay, "the table stands")
+	WorldPanels.layer().toggle(&"hq")
+	assert_null(_game.overlay, "its tab puts it away")
+	assert_false(WorldPanels.layer().standing(), "and no notebook comes instead")
+
+
+## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
+func test_a_button_outlives_its_own_press() -> void:
+	await get_tree().process_frame
+	BView.free_buried()
+	var b := Button.new()
+	add_child(b)
+	BView.bury(b)
+	_game.apply_intent("no move at all")
+	assert_true(is_instance_valid(b), "a second move of the same press lets it be")
+	await get_tree().process_frame
+	_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(b), "the next press frees it")
+	var many := Node.new()
+	BView.bury(many)
+	for i in BView.MOVES_OF_A_PRESS + 1:
+		_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(many), "moves without a frame between them pile nothing up")
 
 
 func test_a_run_is_taken_up_again_in_its_room() -> void:

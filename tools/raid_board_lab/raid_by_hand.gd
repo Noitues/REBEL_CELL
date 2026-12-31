@@ -11,6 +11,8 @@ const LOOKS := 0.12
 const THINKS := 0.35
 const PATIENCE := 14.0
 
+## All it said, for a test.
+var lines: PackedStringArray = []
 var _view := RaidBoardView.new()
 var _pointer := Control.new()
 var _at := Vector2(640, 420)
@@ -60,6 +62,7 @@ func _process(delta: float) -> void:
 
 
 func _say(line: String) -> void:
+	lines.append(line)
 	print("%6.2f  %2d  %s" % [_t, _frame, line])
 
 
@@ -134,13 +137,14 @@ func _hit(what: String, where: Callable, done: Callable) -> bool:
 		if not what.begins_with("burn") and (where.call() as Vector2).distance_to(_at) > 12.0:
 			_say("MOVED AWAY under the pointer: %s, %.0f px" % [what, (where.call() as Vector2).distance_to(_at)])
 			continue
+		var plays: bool = is_instance_valid(_view) and (_view.cues.running() or _view._waits)  # then the first press ends what is shown
 		await _click()
 		if done.call():
 			if idle > 0:
 				_say("%s took %d clicks" % [what, idle + 1])
 			return true
 		idle += 1
-		_say("DEAD CLICK on %s (running %s, lands in %.2f)" % [what, _view.cues.running(), _view._lands_in])
+		_say("%s on %s (running %s, lands in %.2f)" % ["ENDED WHAT PLAYED" if plays else "DEAD CLICK", what, _view.cues.running(), _view._lands_in])
 		await _wait(0.4)
 	return false
 
@@ -154,7 +158,7 @@ func _until_ready(what: String, c: Callable) -> bool:
 			_say("goes on by itself after %.2f" % (_t - from))
 			return false
 		var b: Variant = c.call()
-		if b is Control and (b as Control).is_visible_in_tree() and (b as Control).modulate.a > 0.5 and not (b is BaseButton and (b as BaseButton).disabled):
+		if b is Control and (b as Control).is_visible_in_tree() and (b as Control).modulate.a > 0.5 and Rect2(Vector2.ZERO, size).has_point((b as Control).get_global_rect().get_center()) and not (b is BaseButton and (b as BaseButton).disabled):
 			var kept := _t - _came
 			if kept > THINKS + 0.2:
 				_say("%s ready %.2f after the last" % [what, kept])

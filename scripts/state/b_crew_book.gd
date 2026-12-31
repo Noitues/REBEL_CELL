@@ -64,6 +64,11 @@ func person(id: int) -> Dictionary:
 	return {}
 
 
+## The site of the run under way or of the last one ("": no run yet).
+func last_site() -> String:
+	return _place
+
+
 ## The one who is on a run or was on the last one ({}: no run yet).
 func runner() -> Dictionary:
 	return person(_runner)

@@ -1312,7 +1312,7 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 	var bpp: float = cam.ortho / maxf(_vs().x, 1.0)
 	var lift: float = CityStopSeam.stop_lift(cfg)
 	var off: Vector2 = _sites.position
-	var st: Array[Dictionary] = RaidStopMarks.stops(b, BRaidView.STEP_BRIEF, false)
+	var st: Array[Dictionary] = RaidStopMarks.stops(b, RaidStopMarks.STEP_BRIEF, false)
 	for s in st:
 		var key: String = BMapBeacon.HOME if bool(s["hq"]) else String(s["id"])
 		var cell: Rect2i = (places[key]["cell"] as Rect2i) if places.has(key) else Rect2i()

@@ -131,3 +131,13 @@ func test_a_press_ends_the_telling_a_panel_holds_it_and_reduce_motion_skips_it()
 	assert_eq(run.share(run.news[-1]), 1.0, "all told")
 	assert_true(CityNewsRun.new(run.news, true).over(), "reduce motion: the end at once")
 	assert_true(CityNewsRun.new([] as Array[CityNewsItem]).over(), "nothing changed: nothing to wait for")
+
+
+func test_a_tier_that_brings_no_place_in_reach_is_told_at_once() -> void:
+	var now := _before().copy()
+	now.tier += 1
+	var alone := CityNews.between(_before(), now, _look)
+	assert_eq(_kinds(alone), [K.TIER])
+	assert_eq(alone[0].seconds, _look.tier_alone)
+	now.free.append(&"new")
+	assert_eq(CityNews.between(_before(), now, _look)[0].seconds, _look.tier)

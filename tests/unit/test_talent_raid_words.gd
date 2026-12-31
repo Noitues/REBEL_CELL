@@ -35,3 +35,16 @@ func test_roster_and_archive_say_it() -> void:
 	var rows := archive.rows(BDossierScreen.KIND_TALENTS)
 	assert_true(rows.any(func(r: Dictionary) -> bool: return String(r["text"]).contains(want)), "ARCHIVE")
 	assert_true(rows.any(func(r: Dictionary) -> bool: return String(r["text"]).contains(TalentW2Text.raid("AFTER"))), "one that only the wheel has")
+
+
+func test_a_cross_trained_one_says_the_card_it_puts_in_the_deck() -> void:
+	var fights := FwContent.shared()
+	var map := FwCampaignMapData.shipped()
+	var seen := 0
+	for id: String in TalentWheel2.cfg().w2_talents:
+		if TalentWheel2.cross_of(id) == "":
+			continue
+		var card: String = (fights.perks[map.talents[id]] as FwPerkData).adds_card
+		assert_eq(TalentW2Text.netrun(id), "Puts one %s in your deck." % fights.cards[card].display_name, id)
+		seen += 1
+	assert_eq(seen, 12)

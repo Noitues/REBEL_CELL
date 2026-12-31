@@ -49,16 +49,6 @@ func test_the_raid_grade_lifts_the_city_into_the_mid_tones_with_lit_pools() -> v
 	assert_gt(look.raid_grade_off_value, 0.5, "the rest dimmed, still readable as places")
 
 
-func test_a_slot_diamond_grows_to_the_minimum_within_its_cap() -> void:
-	var poly := PackedVector2Array([Vector2(0, -2), Vector2(4, 0), Vector2(0, 2), Vector2(-4, 0)])
-	var grown: PackedVector2Array = BRaidBoard.slot_poly(poly, Vector2.ZERO, 3.0, 6.0, 1.4)
-	assert_almost_eq(grown[1].x, 4.0 * 1.4, 0.001, "a tiny cell grows only up to the cap")
-	grown = BRaidBoard.slot_poly(poly, Vector2.ZERO, 3.0, 3.6, 1.4)
-	assert_almost_eq(grown[1].x, 4.0 * 1.2, 0.001, "to the minimum when under the cap")
-	grown = BRaidBoard.slot_poly(poly, Vector2(10, 10), 12.0, 6.0, 1.4)
-	assert_eq(grown, poly, "a cell already past the minimum keeps its size")
-
-
 func test_pencil_rings_are_hero_width_over_a_drop_shadow() -> void:
 	var look: RaidLook = RaidLook.shared()
 	assert_true(look.pencil_ring_hero, "the rings take the kit's hero width")
