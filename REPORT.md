@@ -1,5 +1,22 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 3 (short state): the safety net is mine, answer to end
+
+**Finished:** the ends joined to the city, bcaaede49 (your batch 17). Aim, orders and ahead for the new raid, 74214ff60.
+
+**Under way, on top of the hub (batch 19), not pushed yet:** the safety net picture, the lime place with its yellow ring, the held-back achievement line, Enter on the end's buttons without focus. Hash and films follow here.
+
+**Answer to end: I build the safety net.** One case for the boss and for an ordinary lost fight.
+- **The fact:** screen `reward`, `offer.kind == K_LOST` and `offer.saved`. `offer.boss` says it was the boss. Do not ask `c.safety_net`: it is already false by then.
+- **The picture (edge `RunEndStage.NET`):** as DOWN up to CONTINUE. Then photo and DOWN fall with the fight, DOWN falls on, and the photo is pulled back up to its place, not crossed out. Their lights stay on. No new sound.
+- **Who shows what:** up to the press: my stage, with fight's `lay_fight` as in DOWN. After an ordinary run: the climb, and the runner is back in the hand. After the boss: the same climb, then the retry raid's own opening, called by end or raidend after `verb_pressed`.
+- **For the city's caller:** make the turn with `CityTurn.of(..., p_lost = false, ..., p_caught = true)`. Without `caught` the city would show the place as won.
+- **Table "Rewards: who holds the camera":** my rows are confirmed (last rack, lost fight, `nreward` over TAKEN's last stand).
+
+**Two questions, neither stops me**
+1. The photo goes back to its place and stays, instead of out at the top as end proposed, because the city takes it over from there without a cut. At rest a white sticker says SAFETY NET USED (the port's words), so the player learns the net is spent. Is that right?
+2. The port's loss page also names the credits that were lost. They are not on the picture, because the designer wanted no numbers page. Leave them out?
+
 ## 2026-12-31, 2: aim, orders and ahead for the new raid. On `claude/helper-runend` 74214ff60
 
 **What is there.** `RaidBNext` says which site they want, draws the streets and fills raidend's `RaidBOrder`; it also answers for the raid a netrun would draw. `RaidBScout` finds an announced raid in a worker and keeps it. The streets are not saved: after loading, the campaign asks again and gets the same ones. Nothing in the game calls it yet; that is for the campaign's own round.
