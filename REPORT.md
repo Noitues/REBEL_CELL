@@ -1,5 +1,18 @@
 # Reports of group "doors" (newest first)
 
+# doors: the picture check for raid, street and loot — 36ee491cc (31 Dec, 19:50 UTC)
+
+For batch 30: this hash. Against 54db77f26 only the tool changed.
+
+Three more short runs in a window (130 presses in all): the raid (plan and steps), street, fight, loot page, CREW, HQ table. **Every sign that can be pressed is in the
+picture, and nothing that looks like a sign is dead.** Two alarms on the way were the check's own fault, both looked at in their pictures: START and STEP of the raid
+(the board sets their light in every frame, so hiding them did not hold), and BACK on a book that was just closing. The check is mended and was run again on raid and loot.
+Not looked at with a window: the end of a campaign and the store.
+
+**A correction to the report below**: "ten more long runs" were eight.
+
+Next: batch 30's parts when you name its hash. Nothing of mine is open.
+
 # doors: stores, NEW CAMPAIGN, the picture check — 54db77f26 (31 Dec, 19:00 UTC)
 
 On hub 1a3cbdab0 (batch 29), with 9d2f5eaf8 (PATCH) in it.
