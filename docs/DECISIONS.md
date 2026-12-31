@@ -10979,3 +10979,4 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - Ruled by the orchestrator: our folder stays the last paper; the safety net at the boss is DOWN with the photo pulled back up; "we stop" plays, short, for NEW CAMPAIGN over a running campaign.
 - The file leaves out what a campaign does not keep (`DossierFacts.NOT_KEPT`: schematics, nodes down, ICE with ANNEX B).
+- Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.

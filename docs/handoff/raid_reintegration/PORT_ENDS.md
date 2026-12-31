@@ -55,14 +55,14 @@ but stays on the length they put out.
 |---|---|
 | Cause of the end in one line (`headline`) | **stays**: our STATUS says "home server BREACHED" even when nobody was left |
 | Fates: CAPTURED for who was at our HQ when it fell, "last seen" for the others | **stays** |
-| Raids one by one, with their Heat | **stays**, in place of the line "raids" |
+| Raids one by one, with their Heat | **stays**, on a sheet of its own under the crew's; the report keeps the line with their number |
 | Sites by chain and tier | **stays** as "held, taken" |
-| After a win: a heart and "for ..." by each of our dead | **stays**, pencilled in the file |
+| After a win: a heart and "for ..." by each of our dead | **stays**, in our marker in the file |
 | NEW CAMPAIGN with the next seed, MAIN MENU | **stays**, on our two stickers |
 | Desk, HUD bar, crumb, dial, survey photo, carbons, routing slip, THE CITY IS OURS, WE GOT OUT | **goes**: the World, H3 and the stamp show it |
 
 From our own file schematics, "down", ANNEX B (ICE, earlier campaigns) and the note's "flag ICE" are left out when the campaign has no such fact (`DossierFacts.NOT_KEPT`): **built**.
-The lines that come in from the port's page are not built yet; they come in slice 5.
+The lines from the port's page are **built** too, but for NEW CAMPAIGN with the next seed, which is the port's own move (slice 5). Somebody caught is not counted in "still at large" (the port counts them).
 
 ## Rewards: who holds the camera
 
