@@ -77,6 +77,7 @@ func _raise() -> void:
 	_windows.halls = halls.duplicate()
 	_windows.glow = _glow
 	_windows.signs = _signs.duplicate()
+	_windows.square = _square
 	_windows.look(_hall_id)
 	for id: String in _light:
 		_show_room(id)

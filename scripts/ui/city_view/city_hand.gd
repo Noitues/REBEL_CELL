@@ -188,6 +188,13 @@ func arrange() -> void:
 	queue_redraw()
 
 
+## The hand is seen by `k`, and the small photos on the map with it.
+func fade(k: float) -> void:
+	self_modulate.a = k
+	for p in pins:
+		p.modulate.a = k
+
+
 ## Who is posted where: at the place, those of one place side by side.
 func _pin() -> void:
 	while pins.size() < photos.size():

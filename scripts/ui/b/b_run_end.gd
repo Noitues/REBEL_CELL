@@ -187,6 +187,7 @@ func _place(room: BStage) -> EndPlace:
 	if view is HelixRouteView:
 		view.stand_behind(view.modulate.r)
 		view.ground().set_room_walked(room.run.current, 0.0)
+		(view as HelixRouteView).powers.hide()  # what the boss has left is no news any more
 		var core := EndCore.new(view.ground().world, view.room_now(), (view as HelixRouteView).last_room)
 		core.lift = EndWorld.fight_lifts(view)
 		return core

@@ -918,7 +918,7 @@ func refresh() -> void:
 		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
 			move_child(ending, _body.get_index())
 			_frame_page(true)
-		elif not on_city:
+		elif not on_city and not (c.screen == BCampaignState.SCREEN_END and BEndPage.is_on()):
 			ending.drop()
 	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
@@ -1108,7 +1108,10 @@ func _show_end() -> void:
 	end.title_pressed.connect(_to_title)
 	end.new_pressed.connect(_next_campaign)
 	end.is_up.connect(stage.leave)
+	end.is_up.connect(ending.let_go)
 	end.setup(gs, last.hand_over())
+	if ending.stage != null:
+		end.view.take_over(ending.hand_over(stage))
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).
