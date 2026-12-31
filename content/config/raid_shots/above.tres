@@ -131,6 +131,9 @@ numbers = Dictionary[StringName, float]({
 &"BELT_WIDE": 0.34,
 &"BAZAAR_CLOTH": 0.35,
 &"BAZAAR_FAN": 5.0,
+&"CART_ROLLS": 0.28,
+&"CRATES_FALL": 0.2,
+&"CRATES_FROM": 24.0,
 &"BAZAAR_BEFORE": 22.0,
 &"BAZAAR_GLOW": 0.55,
 &"STALL_DARK": 0.2

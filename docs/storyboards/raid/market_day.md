@@ -53,7 +53,7 @@ The blind critics (6.3 / 6.8): "floating light balls look like bokeh; nothing sa
 
 1. The trooper marches up to the crossing; the stall beside it is dark, its cloth down. Both are in the picture from here to the end.
 2. The stall springs open. Bulbs on wires, warm and pink, shoot across the road.
-3. Small stands fold out round the machine, one after another, each from the other side. Each bumps it on to the next.
+3. Carts roll out of it, stands with a lit sign fold out and stacks of crates come down round the machine, one after another, each from the other side. Each bumps it on to the next.
 4. The strings snap tight round it and pull it towards the stall: a white and pink light. 0.3 s later the name comes, over the machine. The loop leans round both.
 5. The lights go out one by one and the stands fold away. The machine stays, held. The star of lights down the streets stays on the map as before.
 

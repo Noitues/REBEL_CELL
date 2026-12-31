@@ -14,6 +14,13 @@ const HANGS := 1.75
 const SPRING := 0.35
 ## Where they stand round the machine (turns: 0 to the right of the picture, a quarter towards us), in the order they open: each from the other side.
 const ROUND: Array[float] = [0.02, 0.5, 0.88, 0.64, 0.36, 0.14]
+## Every other one is a cart on wheels that rolls out of the stall to its place; the others fold out where they stand, with a lit sign on top.
+const WHEEL := 0.17
+const SIGN := Vector3(0.62, 0.3, 0.08)
+## Crates that come down stacked in the gaps between them (turns round the machine), and how many are in a stack.
+const GAPS: Array[float] = [0.94, 0.57, 0.22]
+const STACK := 3
+const CRATE := 0.3
 ## Bulbs on each string from stand to stand, and on each of the belts round the machine, which lie so high (shares of its height).
 const ON_STRING := 11
 const ON_BELT := 18
@@ -26,6 +33,8 @@ var look: RaidBoardLookData
 ## Which way each stand is from the machine (city, 1 long), in the order they open.
 var sides := PackedVector2Array()
 var _stands: Array[Dictionary] = []  # {node, cloth, at, mat}
+var _crates: Array[Dictionary] = []  # {node, at}
+var _from := Vector2.ZERO  # the stall
 var _strings: Array[Dictionary] = []  # {a, b: world ends, from: seconds it sets off, takes, sag, tone, late: how late it goes out (0 to 1)}
 var _bulbs: MultiMesh
 var _wires: MultiMesh
@@ -44,6 +53,7 @@ func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float
 	name = "Bazaar"
 	_spot = spot
 	_high = high
+	_from = stall
 	var cloths: Array[Color] = [Palette.CELL_PINK, look.lamp]
 	for i in ROUND.size():
 		var way := right * cos(TAU * ROUND[i]) + near * sin(TAU * ROUND[i])
@@ -52,6 +62,10 @@ func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float
 			continue  # the stall itself stands there
 		sides.append(way)
 		_stands.append(_stand(at, near.rotated((0.5 - RaidBoardEffects.luck(i + 5)) * 0.9), cloths[i % 2], i))
+	for i in GAPS.size():
+		var at := spot + (right * cos(TAU * GAPS[i]) + near * sin(TAU * GAPS[i])) * _n(&"BAZAAR_ROUND") * 1.05
+		if at.distance_to(stall) >= _n(&"BAZAAR_CLEAR"):
+			_crates.append(_stack(at, i))
 	var tall := _n(&"BAZAAR_HIGH")
 	var order := range(sides.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return right.angle_to(sides[a]) < right.angle_to(sides[b]))
@@ -94,8 +108,19 @@ func play(t: float, gone: float) -> void:
 		var node: Node3D = _stands[i]["node"]
 		node.visible = open > 0.01
 		node.scale = Vector3(0.35 + 0.65 * open, maxf(0.01, open), 0.35 + 0.65 * open) * _n(&"BAZAAR_HIGH") * look.metre
+		if _stands[i]["rolls"]:
+			var came := clampf((t - opens(i) + _n(&"CART_ROLLS")) / _n(&"CART_ROLLS"), 0.0, 1.0)
+			var at := _from.lerp(_stands[i]["at"], 1.0 - pow(1.0 - came, 2.0))
+			node.position = _up(at, RaidBoardFigures.ROAD)
+			node.visible = came > 0.05 and gone < out + 0.3
+			node.scale = Vector3.ONE * _n(&"BAZAAR_HIGH") * look.metre * smoothstep(0.0, 0.3, came) * (1.0 - smoothstep(out, out + 0.3, gone)) + Vector3.ONE * 0.001
 		(_stands[i]["cloth"] as Node3D).rotation.x = lerpf(HANGS, 0.0, open)
 		(_stands[i]["mat"] as ShaderMaterial).set_shader_parameter(&"flash", 1.0 if t > opens(i) and t - opens(i) < look.hit_hold else 0.0)
+	for i in _crates.size():
+		var falls := clampf((t - opens(i + 1)) / _n(&"CRATES_FALL"), 0.0, 1.0)
+		var node: Node3D = _crates[i]["node"]
+		node.visible = falls > 0.0 and gone < 0.5
+		node.position = _up(_crates[i]["at"], RaidBoardFigures.ROAD + _n(&"CRATES_FROM") * (1.0 - falls * falls))
 	var n := 0
 	for q in _strings:
 		var ran := clampf((t - float(q["from"])) / float(q["takes"]), 0.0, 1.0)
@@ -225,6 +250,18 @@ func _stand(at: Vector2, to: Vector2, tone: Color, i: int) -> Dictionary:
 	var tube := tone
 	tube.a = RaidBoardParts.LAMP
 	body.box(Vector3(0, COUNTER - 0.1, STAND.y * 0.38), Vector3(STAND.x * 0.86, 0.05, 0.05), tube)
+	var rolls := i % 2 == 0
+	if rolls:
+		for x: float in [-w * 0.75, w * 0.75]:
+			body.plate(RaidBoardParts.ring(10, WHEEL), 0.06, Transform3D(Basis.IDENTITY, Vector3(x, WHEEL, STAND.y * 0.4)), look.asphalt.lightened(0.1))
+			body.plate(RaidBoardParts.ring(6, WHEEL * 0.4), 0.08, Transform3D(Basis.IDENTITY, Vector3(x, WHEEL, STAND.y * 0.4)), look.pavement)
+	else:  # a sign over its back edge
+		var frame := Vector3(0.0, 1.0 + SIGN.y * 0.7, -d)
+		body.box(frame, SIGN + Vector3(0.08, 0.08, -0.02), wood.darkened(0.6))
+		var face := look.plan_line
+		face.a = RaidBoardParts.LAMP
+		body.box(frame + Vector3(0.0, SIGN.y * 0.18, 0.02), Vector3(SIGN.x * 0.86, SIGN.y * 0.26, SIGN.z), face)
+		body.box(frame + Vector3(-SIGN.x * 0.14, -SIGN.y * 0.22, 0.02), Vector3(SIGN.x * 0.55, SIGN.y * 0.2, SIGN.z), tube)
 	var cloth := RaidBoardParts.new(1.0)
 	var wide := STAND.x * 1.1 / STRIPES
 	for k in STRIPES:  # it hangs on its back edge
@@ -245,4 +282,21 @@ func _stand(at: Vector2, to: Vector2, tone: Color, i: int) -> Dictionary:
 	node.position = _up(at, RaidBoardFigures.ROAD)
 	node.rotation.y = atan2(to.x, to.y)
 	add_child(node)
-	return {"node": node, "cloth": top, "at": at, "mat": skin}
+	return {"node": node, "cloth": top, "at": at, "mat": skin, "rolls": rolls}
+
+
+## Crates stacked at city point `at`.
+func _stack(at: Vector2, i: int) -> Dictionary:
+	var parts := RaidBoardParts.new(1.0)
+	var wood := look.rust.lerp(look.pavement, 0.4)
+	for k in STACK:
+		var turn := (RaidBoardEffects.luck(i * 5 + k) - 0.5) * 0.9
+		parts.box(Vector3((RaidBoardEffects.luck(i + k * 3) - 0.5) * 0.08, CRATE * (k + 0.5), 0.0), Vector3.ONE * CRATE, wood.darkened(0.12 * k), Vector3(0, turn, 0))
+		parts.box(Vector3(0.0, CRATE * (k + 0.5), 0.0), Vector3(CRATE * 1.04, CRATE * 0.16, CRATE * 1.04), look.bins[(i + k) % look.bins.size()].lightened(0.25), Vector3(0, turn, 0))
+	var node := MeshInstance3D.new()
+	node.mesh = parts.commit()
+	node.material_override = RaidBoardParts.skin(_n(&"BAZAAR_HIGH") * look.metre, RaidBoardFigures.ORDER, true)
+	node.scale = Vector3.ONE * _n(&"BAZAAR_HIGH") * look.metre
+	node.visible = false
+	add_child(node)
+	return {"node": node, "at": at}
