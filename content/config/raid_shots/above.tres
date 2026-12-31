@@ -144,6 +144,7 @@ numbers = Dictionary[StringName, float]({
 &"BULB_BIG": 2.1,
 &"BULB_LEAST": 9.0,
 &"BULB_APART": 17.0,
+&"BULB_FAINT": 0.62,
 &"BULB_OVER": 6.0,
 &"MARCH_FROM": 34.0,
 &"MARCH_TAKES": 1.3,
