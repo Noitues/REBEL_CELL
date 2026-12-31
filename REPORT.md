@@ -1,5 +1,15 @@
 # Report of group runend (newest first)
 
+## Report 19: wide check of 5a468f4c85 green, for batch 30
+
+**5a468f4c85 against 1a3cbdab0:** 459 tests in 8 batches, 0 failing, 1 pending; parse, smoke and content clean. It can go into 30.
+
+**For the merge into 30:** NETWORK is gone with firstnight's 11b984f01. What I had made to keep it off the coins goes with it: `_network_up` and its call in `b_city_page.gd`, `network_at` and `network_air` in `city_view_look_data.gd`, and in `test_b_city_page.gd` the half of `test_network_never_lies_...` that looks for the sign. `BCityPage.clear_of` and `CityView.coins_at_rest` may stay if city wants them for its line; otherwise they can go too.
+
+**Pair for "under our mark"**, 1920x1080, same state and frame: `films/under_our_mark_before.jpg`, `films/under_our_mark_after.jpg`.
+
+**The walk of one evening:** the lab is on my branch (7e5490f4f3, `tools/transition_lab/evening_lab.tscn`; nothing of the game is changed by it). I am filming it now on a state I joined here from firstnight 11b984f01, helper-1 a9180cccb and fight 7db1eef1c. fight's commit conflicts with helper-1's in seven files. I put those together only for the film, without tests, and push nothing of it: the real joining is yours. The table comes first, then the mends, on your batch 30.
+
 ## Report 18: the way into a run, its weakest joins mended; the playtest bridge; on batch 29
 
 `claude/helper-runend` is at **5a468f4c85**, with your batch 29 (1a3cbdab0) merged in. When hold's script has a hash, I run it first and merge after.
