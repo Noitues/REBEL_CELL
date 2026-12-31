@@ -1,5 +1,26 @@
 # World: reports (newest first)
 
+## dab3c2abf - FINISHED: the city lit by district, the middle of the dive, the far city behind THE CLIMB (2026-12-31)
+
+Batch 27 (8a4df26e3) is merged in. rooms' files were left alone. No row of CURRENT.md changes.
+
+**Pictures:** `films/world_district_before_after.jpg` (left before, right now: the city, then 3.0, 3.8 and 4.4 s down), `films/world_district_page.jpg` (the real page with its pins),
+`films/world_climb_before_after.jpg`. **Film:** `films/world_district_round.mp4`, the real game: city, street, room, taken, city (36 s).
+
+- **By district:** light keeps together in quarters of about 430 m, with dark ground between. Each has two colours: a warm and a neon one on our ground, two cold ones on theirs. Main streets are light veins. The harbour is calm.
+- **Pins:** for 230 m round every place the city is quiet.
+- **Middle of the dive:** roads are dark, wet asphalt with lamps and lane marks from about 3.0 s. The pale slabs are gone: they were the light on the chosen place, which never went out on the way down. The target's fronts come later and climb faster; its neighbours have more shop light.
+- **THE CLIMB:** the far city's windows and streets stand behind the near houses, and the noise in its windows is gone (it was there before, too).
+- **Cost:** not dearer. City 399 -> 358 ms, 4.0 s down 569 -> 568, street 598 -> 563, on a processor without a card; two runs differ by up to 10 %. Table in WORLD_COST.md.
+- **Stutters:** the new map takes 58 ms in the pool, and 0.3 ms in a picture when places change. The table under d6b7d1ab2 was not measured again on this hash.
+
+**Not yet good, by my own eye:**
+1. At 4.4 s the target still shows for about a tenth of a second as a cut-off strip, while its light climbs.
+2. Between 3.0 and 3.5 s the houses round the target are darker than before and after that.
+3. No blind critic has seen this. Your 6.6 and 7.0 are not measured again.
+
+**Tests:** quick check green (19 tests); fourteen scripts round city, World, title, shaders, first uses and the lint pass, with a new one for the quarters. The full suite was not run. `whole_loop --auto` and the real round run through without a script or shader error.
+
 ## 50794ae00 - FINISHED, for batch 27: fight's turning wedge and my store in one (2026-12-31)
 
 Hub 814cab38e and fight 881dac4d8 are merged in, and fight's b89f1ecdb (one line, the colour rule was red without it). Please take this instead of d6b7d1ab2.
