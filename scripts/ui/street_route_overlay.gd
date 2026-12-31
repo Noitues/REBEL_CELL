@@ -25,6 +25,8 @@ const ARROW_TRIES := 41
 const ARROW_AIR := 8.0
 ## Kept free beside it for the word that says what it is (`RoomWords`), px.
 const ARROW_WORD := 180.0
+## A word that moves less than this is where it was (px): it only answers the pointer.
+const SAID_MOVES := 6.0
 const HEAD_PX := 20.0
 const SHAFT_PX := 64.0
 const WORD_BACK := 30.0
@@ -855,6 +857,17 @@ func _lay_target() -> void:
 	_lay_arrow(tid, kk)
 
 
+## What is written at the rooms lies at `rects` now (px): the arrow makes room when that is somewhere else than before.
+func keep_clear_of(rects: Array[Rect2]) -> void:
+	var same := rects.size() == said.size()
+	for i in rects.size() if same else 0:
+		same = same and rects[i].position.distance_to(said[i].position) < SAID_MOVES and rects[i].size.distance_to(said[i].size) < SAID_MOVES
+	if not same:
+		said = rects
+		if _arrow_mark != null:
+			_lay_arrow(StreetRouteRules.target_of(data.run_graph), k())
+
+
 func _lay_arrow(tid: String, kk: float) -> void:
 	var show_it := _arrow_k > 0.001 and usable.size.x > 0.0 and not intro
 	var box := rig.room_box_px(tid)
@@ -870,9 +883,11 @@ func _lay_arrow(tid: String, kk: float) -> void:
 		e = TargetEdgeMarker.edge_point(usable, cc + d * usable.size.length(), margin)
 	var at: Vector2 = e["at"]
 	var dir: Vector2 = e["dir"]
-	var wsize := _arrow_word.global_rect().size
+	var written := _arrow_word.global_rect()
+	var wsize := written.size
+	var off := written.position - _arrow_word.global_position  # its letters do not begin where it stands
 	at += _clear_of_rooms(Rect2(at, Vector2.ZERO).expand(at - dir * (SHAFT_PX + WORD_BACK) * kk).grow_individual(0.0, wsize.y * 0.5, 0.0, wsize.y * 0.5)
-		.merge(Rect2(at - dir * (SHAFT_PX + WORD_BACK) * kk - wsize * 0.5, wsize)), absf(dir.x) >= absf(dir.y))
+		.merge(Rect2(at - dir * (SHAFT_PX + WORD_BACK) * kk - wsize * 0.5 + off, wsize)), absf(dir.x) >= absf(dir.y))
 	var tail := at - dir * SHAFT_PX * kk
 	_arrow_mark.clear()
 	for s in PencilShapes.arrow(PackedVector2Array([tail, tail.lerp(at, 0.5), at]), HEAD_PX * kk, ARROW_SEED):

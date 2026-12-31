@@ -91,17 +91,18 @@ func _process(_delta: float) -> void:
 		if s.visible:
 			seen.append(id)
 	var fits := _choose_sides(seen, k)
-	_overlay.said.clear()
+	var said: Array[Rect2] = []
 	for id in seen:
 		var s: VinylSticker = _words[id]
 		s.place_center((_clear(_box(id, float(_sides[id]), k)).get_center() / k).round())
 		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
 		if s.modulate.a > 0.5:
 			var box := s.get_transform() * s.body_rect
-			_overlay.said.append(Rect2(box.position * k, box.size * k))
+			said.append(Rect2(box.position * k, box.size * k))
 			var note := _note_of(id)
 			if note.has_area():
-				_overlay.said.append(Rect2(note.position * k, note.size * k))
+				said.append(Rect2(note.position * k, note.size * k))
+	_overlay.keep_clear_of(said)
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
