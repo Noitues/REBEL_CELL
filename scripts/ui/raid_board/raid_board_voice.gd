@@ -23,6 +23,9 @@ var _shove := INF  # seconds since the one in front shoved at what is in its way
 var _panics := false  # it is dark where they are: they do not know where it comes from
 var _glances := -1  # whose torch swings aside before the order, and since when
 var _glance := INF
+var _down := -1  # who of the crowd is trampled
+var _treads := 0.0  # seconds after they turned at which that happens
+var _trod := false
 var _burst := false  # the crowd has broken loose
 var _touch: Dictionary = {}  # unit id -> true: this step it meets those who run, and has not yet
 
@@ -37,6 +40,8 @@ func opening(_model: RaidBoardModel) -> void:
 
 
 func _rest() -> void:
+	_down = -1
+	_trod = false
 	_t = INF
 	_hears.clear()
 	_ahead.clear()
@@ -92,6 +97,8 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 				var back: Array = first.get("way_back", [])
 				_run_way = _file_way(first, back if not back.is_empty() else [int(first["came"])])
 				_file = rows(view, pack, _run_way, now, {})
+				_down = trampled().x
+				_treads = treads()
 		if not _pack.is_empty():  # it runs through the crowd from what is in its way
 			line = _pack + line.filter(func(id: int) -> bool: return not _pack.has(id))
 		var apart := minf(_n(&"HEAR_APART" if _pack.is_empty() else &"PACK_APART"), _n(&"HEAR_ALL") / maxi(1, line.size()))
@@ -129,7 +136,7 @@ func swing(id: int, since: float) -> float:
 func facts() -> Dictionary:
 	if _t == INF:
 		return {}
-	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": turned() + _n(&"RUN_STARTS") - _t}
+	return {"turned": turned() - _t} if _pack.is_empty() else {"turned": turned() - _t, "settled": turned() + _treads + _n(&"TREAD_NAMED") - _t}
 
 
 func takes(what: StringName) -> bool:
@@ -141,12 +148,34 @@ func running() -> bool:
 	return not _pack.is_empty() and _t < INF and _t > turned()
 
 
+## Who of the crowd goes down, and who runs over it: whoever is before the big one, or before the last.
+func trampled() -> Vector2i:
+	var big := 0
+	for i in _pack.size() - 1:
+		if RaidBoardRams.unit_of(view.marks.frame(), _pack[i]).get("kind", "") == "COMMANDER":
+			big = i
+	return Vector2i(_pack[big + 1], _pack[big]) if _pack.size() > 1 else Vector2i(-1, -1)
+
+
+## Seconds after they turned at which the foot of who runs over it is on whoever went down.
+func treads() -> float:
+	var who := trampled()
+	if who.x < 0:
+		return 0.0
+	var t := 0.0
+	while t < _n(&"RUN_TAKES") and float((_file[who.y] as Vector2).x) + ran(who.y, t) < float((_file[who.x] as Vector2).x) + ran(who.x, t) - _n(&"TREAD_AT"):
+		t += 0.02
+	return t
+
+
 ## How far (metres) unit `id` of the crowd has run at `t` seconds after they turned: the last to leave stumbles, and makes up for it.
 func ran(id: int, t: float) -> float:
 	var i := _pack.find(id)
 	var since := t - (_pack.size() - 1 - i) * _n(&"RUN_APART")  # whoever is the farthest from the block has the road before it
 	if since <= 0.0:
 		return 0.0
+	if id == _down:  # it does not get far
+		return _n(&"DOWN_FAR") * smoothstep(0.0, 1.0, since / _n(&"DOWN_TAKES"))
 	var gone := _n(&"RUN_SPEED") * (since - _n(&"RUN_STARTS") * (1.0 - exp(-since / _n(&"RUN_STARTS"))))
 	return gone - (_n(&"TRIP_LOSES") * trip(since) if i == 0 else 0.0)
 
@@ -166,13 +195,9 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
 
 
-## "ahead": where the crowd will be when half its run is over.
+## "ahead": where one of them is trampled.
 func points(what: String) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	if what == "ahead" and not _pack.is_empty():
-		for id in _pack:
-			out.append(_on_way(_run_way, (_file[id] as Vector2) + Vector2(_n(&"RUN_SEEN"), 0.0)))
-	return out
+	return PackedVector2Array([_lies_at()]) if what == "ahead" and _down >= 0 else PackedVector2Array()
 
 
 ## The camera turns so that a STAMPEDE runs across the picture, not into it.
@@ -193,17 +218,19 @@ static func across(way: Vector2, look: RaidBoardLookData) -> int:
 	return 1 if way.dot(right) * way.dot(into) >= 0.0 else -1
 
 
-## The loop of a STAMPEDE holds the end of the jam and those who run from it: what did it and what came of it.
+## Where who is trampled lies (city).
+func _lies_at() -> Vector2:
+	return _on_way(_run_way, (_file[_down] as Vector2) * Vector2(1.0, _n(&"DOWN_ASIDE")) + Vector2(_n(&"DOWN_FAR"), 0.0))
+
+
+## The loop of a STAMPEDE holds who is trampled and who tramples it.
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if combo["word"] != CROWDED or _pack.is_empty():
 		return out
-	for id in _pack:
-		out.append(_on_way(_run_way, (_file[id] as Vector2) + Vector2(_n(&"RUN_LOOP"), 0.0)))
-	var first := RaidBoardRams.unit_of(view.marks.frame(), _pack[0])
-	var from := view.model.corners[int(first["corner"])]
-	for far: float in [_n(&"JAM_SEEN") * 0.4, _n(&"JAM_SEEN")]:
-		out.append(from.move_toward(looks("maker", view.marks.frame())[0], far))
+	var r := _n(&"RUN_LOOP")
+	for off: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		out.append(_lies_at() + off * r)
 	return out
 
 
@@ -305,7 +332,8 @@ func advance(delta: float) -> void:
 	_glance += delta
 	if _t == INF:
 		return
-	_t += delta
+	var on_it := _t - turned() - _treads
+	_t += delta * (_n(&"TREAD_SLOW") if _down >= 0 and on_it > 0.0 and on_it < _n(&"TREAD_HOLDS") else 1.0)  # the big foot stays on it for the eye
 	var first: float = _hears.values().min()
 	if not _pack.is_empty() and view.at_event():
 		_break_loose()
@@ -401,6 +429,9 @@ func _press(units: Dictionary, pack: Array) -> void:
 func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 	var t := _t - turned()
 	var gone := ran(id, t)
+	if id == _down and gone > 0.0:
+		_lies(id, q, spot, gone)
+		return
 	if gone <= 0.0:
 		view.marks.crept_to(id, Vector2.ZERO)
 		q["at"] = spot
@@ -431,6 +462,28 @@ func _flees(id: int, q: Dictionary, spot: Vector2) -> void:
 		if big:
 			var way: Vector2 = q["look"]
 			view.stage.props.debris.throw(on, int(_n(&"LITTER")), "RAM", Vector3(-way.x, 0.0, -way.y))
+
+
+## The one that is trampled: it falls on its face, and is pressed flat as the big one goes over it.
+func _lies(id: int, q: Dictionary, spot: Vector2, gone: float) -> void:
+	var place: Vector2 = _file[id]
+	var share := gone / _n(&"DOWN_FAR")
+	var at := _on_way(_run_way, Vector2(place.x + gone, place.y * lerpf(1.0, _n(&"DOWN_ASIDE"), share)))
+	var after := _t - turned() - _treads
+	q["at"] = at
+	q["look"] = _heads(_run_way, place.x + gone)
+	view.marks.crept_to(id, at - spot)
+	var falls := smoothstep(0.25, 1.0, share)
+	q["place"] = Transform3D(Basis(Vector3.RIGHT, PI * 0.46 * falls), Vector3(0.0, 0.16 * falls, -0.35 * falls))
+	q["flat"] = lerpf(1.0, _n(&"DOWN_FLAT"), smoothstep(-0.05, 0.02, after))
+	q["pose"] = {"lead": Vector3(0.2, 0.0, 0.3) * falls, "rear": Vector3(-0.2, 0.1, -0.2) * falls, "head": Vector3(-0.7, 0.3, 0.0) * falls, "gun": Vector3(-1.0, 0.5, 0.0) * falls}
+	if after >= 0.0 and not _trod:
+		_trod = true
+		var on := view.stage.props.world(at)
+		view.stage.strike(at, _n(&"LOOSE_REACH"), view.look.lamp, _n(&"STRIKE_FADES"))
+		view.stage.props.debris.dust(on, _n(&"WAKE_BIG"))
+		view.stage.props.debris.sparks(on, int(_n(&"LOOSE_LITTER")), Vector3.UP)
+		view.marks.hits.knock(q["look"], _n(&"TREAD_KNOCK"))
 
 
 ## Whoever those who run meet on this step turns at the touch, not before: a puff of dust, and it is one of them.

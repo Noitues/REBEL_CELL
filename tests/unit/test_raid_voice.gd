@@ -252,6 +252,7 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 	var part := _voice(view)
 	var order: Array[int] = []
 	var ran := {}
+	var part_down := -1
 	var named_at := INF
 	var roofs := false
 	var seen := 0
@@ -275,6 +276,7 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 		if view.marks.named() and view.marks._word_wait <= 0.0 and named_at == INF:
 			named_at = part._t
 			assert_true(part.running(), "the name comes while they run")
+			part_down = part._down
 	assert_true(roofs, "the roofs beside them are lit")
 	simulate(view, 40, 0.05)
 	assert_eq(part._roofs, 0.0, "and dark on the map")
@@ -282,11 +284,14 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 	assert_eq(order.size(), 5)
 	assert_eq(order[0], 5, "from the block backwards")
 	for id: int in ran:
-		assert_gt(float(ran[id]), 80.0, "all of them run, back where they came from")
+		if id == part_down:
+			assert_almost_eq(float(ran[id]), view.look.number(&"DOWN_FAR"), 0.5, "it is trampled where it fell")
+		else:
+			assert_gt(float(ran[id]), 60.0, "all others run, back where they came from")
 	assert_lt(named_at, INF)
 
 
-func test_a_stampede_shows_the_jam_and_the_run_in_one_picture() -> void:
+func test_a_stampede_shows_who_is_trampled_and_by_whom() -> void:
 	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
 		var view := _view("stampede", 7)
 		view.event.force = length
@@ -301,17 +306,22 @@ func test_a_stampede_shows_the_jam_and_the_run_in_one_picture() -> void:
 			simulate(view, 1, 0.02)
 			if part._t == INF and view.stage.near() >= 0.5 and view.stage.figures._states.has(5):
 				pressed = pressed or (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]) > 1.0
-			if part._t < INF and part._t > part.turned() + 1.0:
+			if part._t < INF and part._t > part.turned() + part._treads + 0.05:
 				break
 		assert_true(pressed, "they shove at it before they hear the order")
-		assert_true(room.has_point(view.stage.pixel(jam[0])), "what held them is still in the picture")
-		for id: int in [5, 6, 7]:
-			assert_true(room.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d too" % id)
-			assert_eq(float(view.stage.figures._states[id]["run"]), 1.0, "%d runs" % id)
-		assert_gt(part.ran(7, part._t - part.turned()), 30.0, "away from it")
+		var who := part.trampled()
+		var states := view.stage.figures._states
+		assert_eq(states[who.y]["kind"], "COMMANDER", "the big one runs over the one before it")
+		assert_eq(part._down, who.x)
+		assert_eq(float(states[who.y]["run"]), 1.0)
+		for id: int in [who.x, who.y]:
+			assert_true(room.has_point(view.stage.pixel(states[id]["at"])), "%d is in the picture" % id)
+		assert_lt((states[who.x]["at"] as Vector2).distance_to(states[who.y]["at"]), view.look.body_high * view.stage.bulk, "they touch")
+		var lies := (view.stage.figures._bodies[who.x].get_node("Model") as Node3D).global_transform.basis.y.normalized()
+		assert_lt(absf(lies.y), 0.4, "it lies on the road")
 
 
-func test_the_loop_of_a_stampede_holds_the_end_of_the_jam_and_the_crowd() -> void:
+func test_the_loop_of_a_stampede_holds_who_is_trampled_and_who_does_it() -> void:
 	var view := _view("stampede", 7)
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.show_frame(8)
@@ -320,9 +330,8 @@ func test_the_loop_of_a_stampede_holds_the_end_of_the_jam_and_the_crowd() -> voi
 		if view.marks.named() and view.marks._named.visible and view._pan >= 1.0:
 			break
 	var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
-	var from := view.model.corners[19]
-	assert_true(loop.has_point(view.stage.pixel(from.move_toward(view.model.corners[20], 30.0))), "the first cars of the jam")
-	for id: int in [5, 6, 7]:
+	var who := _voice(view).trampled()
+	for id: int in [who.x, who.y]:
 		assert_true(loop.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d" % id)
 
 
@@ -716,7 +725,7 @@ func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
 			assert_true(view.stage.lamps.has(&"loose"))
 		if view.marks.named() and view.marks._word_wait <= 0.0:
 			named = minf(named, t)
-	assert_almost_eq(named, burst, 0.25, "under the name")
+	assert_between(named - burst, 0.3, 1.8, "they are off, one is trampled, then the name")
 	simulate(view, 80, 0.05)
 	assert_eq(view.stage.lamps.size(), 0, "and dark on the map")
 	assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
