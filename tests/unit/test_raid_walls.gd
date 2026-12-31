@@ -385,6 +385,7 @@ func test_a_heap_makes_way_for_what_is_yours() -> void:
 		var view := _view(q[0], q[1])
 		view.event.off = true
 		view.framing.whole = true  # where the streets are closest
+		view.show_frame(q[1], true)
 		for i in range(q[1] + 1, q[2] + 1):
 			view.show_frame(i)
 			for t in 24:

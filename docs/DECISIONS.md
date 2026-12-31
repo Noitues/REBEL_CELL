@@ -21449,7 +21449,10 @@ Open questions for the designer:
 - No forecast and no outcome in words (orchestrator, on the designer's ruling "no hints in the raid"): when they stop because a piece of ours could act, the piece pulses and those in its reach are ringed. Written are only what changed (TRUCK BROKE THROUGH) and why a move is refused, one marker line that goes by itself. What is pointed at is explained on a post-it, no blue box on the board.
 - A trap has a close picture only when somebody stands in it.
 - The yellow ring goes round all that is on a corner and lies under the symbols.
-- Open: the rules also stop them when they are close to the site, at its door, or when a commander frees somebody. No piece belongs to these stops, so nothing is shown yet.
+- The picture from above is about the raid (`RaidBoardFraming`, orchestrator): in planning the site, their ways and our posts and traps; while they walk, them, their ways and the site. It draws nearer slowly and only when it is worth it. One turn of the wheel outwards shows the whole raid until it is turned back.
+- The city has its houses to the edge of the picture, beside the panels too (`detail_far`, `far_light`).
+- The city shows their real way before DEFEND as soon as it is found, and none before that.
+- The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
 - STEP is one step. Held down they walk on until the rules say something is worth a stop (`RaidB.outlook`), and stop there; there is no RUN button beside it. In a live raid these stops count, not the board's own guess from the recordings (`RaidBoardRound.ruled`).

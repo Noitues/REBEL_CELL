@@ -1086,3 +1086,14 @@ func test_the_picture_from_above_keeps_the_raid_in_it_and_only_draws_nearer_when
 	view.look_closer(view.size * 0.5, false)
 	view._process(view.look.frame_seconds)
 	assert_almost_eq(view.stage.zoom(), 1.0, 0.001, "a turn of the wheel shows the whole raid")
+
+
+func test_next_can_be_pressed_after_every_end_of_a_raid() -> void:
+	for raid: String in ["first", "last", "late"]:
+		var view := _open(raid)
+		var done := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
+		view.show_frame(done - 1, true)
+		view.show_frame(done)
+		var there := await BoundedWait.until(get_tree(), func() -> bool: return view.phase == RaidBoardPart.REPORT and view.go.visible and view.go.modulate.a > 0.9, 60.0)
+		assert_true(there, "%s: NEXT is there and can be seen" % raid)
+		assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "%s: and takes the press" % raid)

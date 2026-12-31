@@ -976,8 +976,9 @@ func is_down() -> bool:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_down() else Control.MOUSE_FILTER_STOP
-	if is_down():
+	var gone := is_down() and not _door  # at the door it is NEXT, and it comes when all is told
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if gone else Control.MOUSE_FILTER_STOP
+	if gone:
 		_rests = 0.0
 		_go_dim = true
 		go.modulate.a = 0.0 if Settings.reduce_motion else move_toward(go.modulate.a, 0.0, delta / look.go_fade)
@@ -991,7 +992,7 @@ func _dim_go(delta: float) -> void:
 			go.slap()
 	_go_dim = dim
 	if dim:
-		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 else look.go_rest, delta / look.go_fade)  # none down in the street
+		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door else look.go_rest, delta / look.go_fade)  # none down in the street
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
