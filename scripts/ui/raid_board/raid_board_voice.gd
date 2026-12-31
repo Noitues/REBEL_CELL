@@ -4,6 +4,8 @@ extends RaidBoardPart
 ## nearest to the trap first; their arrows write themselves on the road from their feet, and they walk off along them. Its lists and times are in
 ## content/config/raid_shots/voice.tres. View only.
 
+## Combos for which another part turns the camera (`behind`).
+const OTHERS: Array[String] = [RaidBoardMutiny.WORD, "SPILL"]
 const ORDERS := "ORDERS"
 const TRUCK := "TRUCK"
 const PANIC := "BLIND PANIC"
@@ -260,7 +262,8 @@ func _seen_along(u: Dictionary) -> Vector2:
 ## The camera turns, no further than BEHIND_MOST, so that a squad which turns about marches away from it, a little to one side.
 func behind() -> float:
 	var now := view.marks.coming() if _t == INF else view.marks.frame()
-	if String(view.what().get("list", &"")).begins_with(RaidBoardMutiny.WORD):  # that part turns it
+	var list := String(view.what().get("list", &""))
+	if OTHERS.any(func(word: String) -> bool: return list.begins_with(word)):  # another part turns it
 		return INF
 	if not looks("maker", now).is_empty():
 		var ahead := _seen_along(RaidBoardRams.unit_of(now, packs(view.model, now)[0][0]))
