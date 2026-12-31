@@ -21786,3 +21786,4 @@ Open questions for the designer:
 - Two old faults of the far city, seen from low down everywhere: a mass's own number wavered from pixel to pixel in perspective, so its windows and signs were
   noise (now flat, as near houses had it), and Solace's cross on a roof was ten times too large and covered it whole.
 - The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.

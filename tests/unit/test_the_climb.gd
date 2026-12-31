@@ -348,3 +348,13 @@ func test_the_city_stands_behind_the_square() -> void:
 	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
 	world._levels()
 	assert_eq((world._shared[0].get_shader_parameter(&"sight") as Vector4).z, 0.0, "the eye looks along the street: no house goes down for it")
+
+
+func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	assert_eq(world._across(), 0.0)
+	world._pose.pitch = world.numbers.bow_steep.y
+	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")
