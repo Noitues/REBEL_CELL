@@ -35,8 +35,8 @@ var aim := -1:
 		queue_redraw()
 ## The place under the pointer, -1 for none; only while `pickable`.
 var hot := -1
-## What the free place under the pointer glows in: the paint of the piece in hand. Clear: nothing is held.
-var brush := Color.TRANSPARENT:
+## What the free place under the pointer glows in: the paint of the piece in hand. CLEAR: nothing is held.
+var brush := Palette.CLEAR:
 	set(c):
 		brush = c
 		queue_redraw()
