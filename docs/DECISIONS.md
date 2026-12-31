@@ -22145,3 +22145,8 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - Defaults of ours, not ruled: (1) the pick before the first raid lies ready from the start but is asked only after the first run, so that a new campaign opens on the city. (2) A pick can be declined (TAKE NONE). (3) The ARMORY sells pieces for the next raid before one is called too, not only while one waits. (4) Somebody with no room drops an upgrade they choose.
 - BENCH and FIELD stay: who is benched is not in the raid, helps in fights and pays through BENCH talents. The browser's raid has no bench.
 - Out by name, for only the old raid reads them: BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT, weapon slots, orders, merges.
+
+## 2026-12-31: One pen line where something is closed or unknown (orchestrator, after blind critics)
+- The critics chose the new panels in all seven pairs, with one remark: "the winners gained beauty and lost meaning". Where something is closed or unknown, 2 to 6 words in pen; nothing where it is plain.
+- Built in WAR CHEST, ARCHIVE, DOCTRINE and PAUSE. The short words of the raid upgrades (`patch_says`) are ours, from the raid's own rules; the whole rule stays under the mouse.
+- **Open question for the designer:** the closed cover of `/root` still has its black hub, as on the approved still, though no black circles is the rule. Open, the hub is paper.

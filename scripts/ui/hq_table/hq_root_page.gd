@@ -178,7 +178,7 @@ func _sketches(y: float, foot: float) -> void:
 	for id: String in BCellDoctrine.docs():
 		if gs.cell.offered(id) and not gs.c.doc.values().has(id):
 			ids.append(id)
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var wide := book.right_page.size.x - LOOK.rows_at.x * 2.0
 	var across := floori(wide / LOOK.sketch.x)
 	var down := floori((foot - y) / LOOK.sketch.y)
