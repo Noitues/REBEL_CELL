@@ -1,5 +1,34 @@
 # Report of group runend (newest first)
 
+## Report 14: 27 merged; the last runner lost joins the campaign's end; the tiny photo is gone
+
+`claude/helper-runend` is at **4e2068aa19**, with hub 8a4df26e3 merged in. Ready for you to take.
+
+Films, each with its sheet (.jpg):
+
+- `films/port_core_nobody.mp4`: **the last runner lost at their HQ.** Word, photo and Heat line fall off, and the end's camera sets off from the very picture the run left. The Core keeps its open halls until the camera is over the whole city, then the case file comes. No cut. Before, the photo was dropped at once and the Core lost its halls under the camera.
+- `films/port_nobody.mp4`: the same in a street, joined the same way.
+- `films/port_core_up.mp4`: **dying at their HQ outside a fight** (`down_street_core`). See the question below. The name of one of the boss's powers (LONG SEALS) hung over the whole fall; it is hidden now.
+
+**The tiny crossed photo:** the city's hand keeps a small photo at the place of each posted runner, and it took its fade from the picture before. So it stood there whole for one picture. Mended in `city_hand.gd` (`fade`). The film shows it gone.
+
+**Question: giving up a run.** I found no such move in today's game: not in the rules (`street_session.gd`), not in the pause menu. So there is nothing to film under that name. What plays DOWN without a fight is a runner who dies outside one, and the film shows that: the lab calls the rules' own `street_death` on the climb. I have added no way to give up. If one is meant to exist, tell me whose it is; the picture for it is ready.
+
+**`by_mouse`:** batch 27 had it mended already, nothing for me to do.
+
+**Checks on 4e2068aa19** (against 8a4df26e3): parse of the whole tree, smoke, import and validate clean. The scripts chosen by the diff, 55 of them in eight batches: 398 tests, 0 failing, 1 pending. The step before them: 23 tests, 0 failing. `test_b_run_end_at_hq` has 7 tests now (2 new), 0 failing. The full suite was not run.
+
+**Files of others I changed:** `campaign_end_view.gd` (end: new `take_over`, nothing else touched), `b_game.gd`, `city_hand.gd` and `answer_view.gd` (city).
+
+**Two things to know**
+
+- The merge commit 573cf62bf8 has git's default message without the attribution lines. It was pushed before I noticed, and I do not rewrite a pushed branch.
+- Seen, not touched: in `port_core_up` a level sign pops onto the crossed photo as the city takes over. A dead runner has no level to choose. I have not looked into where it comes from; it may be the lab's campaign. I look at it next.
+
+**Passed on:** raidend wants old raid saves opened with `BOldRaidSave.open`. That belongs into doors' `BCampaignLoader` now; I told both.
+
+**Next:** that level sign. WON and LOST wait for panels' one source of portraits.
+
 ## Report 13: reading saves ahead is doors' work, mine is out
 
 Doors has your ruling A already: `BCampaignLoader` on `claude/helper-doors` (96e4d0f277) reads the slot CONTINUE would open as soon as the title stands, away from the main thread. My `BSaveAhead` did the same and nothing used it, so it is removed from `claude/helper-runend`, now **c7c1782205**. On it: parse check of the whole tree clean, test_suite_integrity 8 tests, 0 failing. Report 12 stands otherwise; the word for batch 27 is still to come.
