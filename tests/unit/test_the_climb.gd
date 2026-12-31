@@ -492,3 +492,19 @@ func test_behind_a_fight_the_hall_goes_dark_by_itself_and_not_the_whole_picture(
 	assert_almost_eq(float(view.room_now().hall.material_override.get_shader_parameter(&"still")), 0.6, 0.001)
 	assert_almost_eq(view.light_now(), 0.6, 0.001)
 	view.stand_in_light(1.0)
+
+
+func test_from_afar_a_sticker_hides_as_little_of_the_other_strand_as_it_can() -> void:
+	var view := await _stand_after(7)
+	view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	await wait_process_frames(3)
+	var words: RoomWords = view.find_child("RoomWords", true, false)
+	for id: String in words.on_show():
+		var hidden := {}
+		for side: float in [1.0, -1.0]:
+			hidden[side] = 0.0
+			for other: String in view.data.rooms():
+				if other != id:
+					hidden[side] += view.rig.room_box_px(other).intersection(words._box(id, side, words.scale.x)).get_area()
+		var side := float(words._sides[id])
+		assert_lte(hidden[side], hidden[-side] + 1.0, id)

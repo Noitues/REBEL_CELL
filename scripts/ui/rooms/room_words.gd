@@ -115,7 +115,7 @@ func _box(id: String, side: float, k: float) -> Rect2:
 
 
 ## Puts the words of `ids` on that side of their windows where more of them lie on no other window, sign or board, left before right; one that has no room
-## there goes to the other. The rooms whose word has room. While the camera moves they stay where they are.
+## there goes to the other, and where neither has any, to where it hides less. The rooms whose word has room. While the camera moves they stay where they are.
 func _choose_sides(ids: Array[String], k: float) -> Array[String]:
 	var taken: Array[Rect2] = []
 	var owner_of: Array[String] = []
@@ -128,21 +128,32 @@ func _choose_sides(ids: Array[String], k: float) -> Array[String]:
 		for board: PackedVector2Array in _overlay.covers.call():
 			taken.append(StreetRouteOverlay._box_of(board))
 	var free := {}
+	var covered := {}  # px² of what each would hide
 	var count := {1.0: 0, -1.0: 0}
 	var page := Rect2(Vector2.ZERO, _overlay.size)
 	for id in ids:
 		for side: float in [1.0, -1.0]:
 			var box := _box(id, side, k)
-			free[[id, side]] = page.encloses(box) and not range(taken.size()).any(func(n: int) -> bool: return taken[n].intersects(box) and (n >= owner_of.size() or owner_of[n] != id))
+			var over := box.get_area() - page.intersection(box).get_area()
+			for n in taken.size():
+				if n >= owner_of.size() or owner_of[n] != id:
+					over += taken[n].intersection(box).get_area()
+			covered[[id, side]] = over
+			free[[id, side]] = over < 1.0
 			count[side] += int(free[[id, side]])
 	var best := -1.0 if count[-1.0] >= count[1.0] else 1.0
 	var out: Array[String] = []
 	for id in ids:
 		if not (_overlay.rig.moving() and _sides.has(id)):
-			_sides[id] = -best if free[[id, -best]] and not free[[id, best]] else best
+			_sides[id] = -best if less(covered[[id, -best]], covered[[id, best]]) else best
 		if free[[id, _sides[id]]]:
 			out.append(id)
 	return out
+
+
+## Whether `a` px² are hidden instead of `b` by more than a hair.
+static func less(a: float, b: float) -> bool:
+	return a < b - 1.0
 
 
 ## How large the words of the rooms `ids` can be so that no two of one house touch.
