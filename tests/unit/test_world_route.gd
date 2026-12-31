@@ -218,6 +218,41 @@ func test_a_fights_lock_hangs_in_the_hall_where_the_ring_is_drawn() -> void:
 	assert_false(is_instance_valid(lock), "the lock is gone with it")
 
 
+func test_the_way_into_a_fight_shows_the_room_before_the_ring_shuts() -> void:
+	for way: String in ["in_fight", "in_elite", "in_rack"]:
+		var plan: Dictionary = StreetRouteConfigData.shipped().passages[way]
+		assert_gte(float(plan["shut"][0]) - float(plan["camera"][1]), 0.44, way + ": the camera stands in the lit room first")
+		assert_gte(float(plan["page"]), float(plan["shut"][1]), way + ": the page comes on the shut lock")
+		assert_gte(float(plan["dim"][0]), float(plan["shut"][0]), way + ": the light stays until the ring shuts")
+	var lock := RoomLock.hang(_view, "L3_1", StreetRouteConfigData.shipped().passages["in_fight"])
+	var hall := _view.room_now()
+	var mat: ShaderMaterial = hall.hall.material_override
+	assert_ne(mat.get_shader_parameter(&"tint"), Palette.NO_TINT, "the room stands in the corporation's colour")
+	var ring := lock.find_child("LeafLeft", true, false).get_child(-1) as MeshInstance3D
+	assert_eq((ring.material_override as ShaderMaterial).get_shader_parameter(&"window_half"), mat.get_shader_parameter(&"window_half"), "the ring too is seen through the window only")
+	lock.shut(0.0)
+	var wide := float(mat.get_shader_parameter(&"door_open"))
+	assert_gt(wide, 0.2)
+	hall.set_door(0.0)
+	assert_eq(float(mat.get_shader_parameter(&"door_open")), wide, "the lock alone moves the door it hangs on")
+	lock.shut(1.0)
+	assert_eq(float(mat.get_shader_parameter(&"door_open")), 0.0)
+	lock.take_down()
+	assert_false(hall.has_lock)
+	_view.passage_end()
+
+
+func test_every_room_to_choose_says_what_it_is() -> void:
+	var words := _view.overlay.get_node(^"RoomWords") as RoomWords
+	var options: Array = _view.run_state()["options"]
+	assert_gt(options.size(), 0)
+	for id: String in options:
+		assert_has(words.on_show(), id)
+	assert_eq(_view.overlay.tags, {}, "no tag says it a second time")
+	assert_eq(RoomWords.word_of("fight"), "FIGHT")
+	assert_eq(RoomWords.word_of("rest"), "REST")
+
+
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:
 	var seen := {}
 	for chain: String in ["A", "B", "C", "D", "E"]:

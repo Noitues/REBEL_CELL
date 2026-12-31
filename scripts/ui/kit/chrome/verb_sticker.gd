@@ -62,6 +62,8 @@ var base_size: float = 40.0
 var tilt: float = 0.0
 ## The letter index drawn as the red rebel fist (-1: none).
 var fist_at: int = -1
+## A small sticker: its lock hangs on the die-cut's corner, off the letters.
+var lock_outside := false
 ## The label is already translated.
 var pre_translated := false
 
@@ -120,6 +122,8 @@ const CURL_SHADOW_PX := 3.0
 ## (the rest of the ring over the cut's edge: it sits on the sticker's corner, clear of the lettering, never off the
 ## image's corner) and its ring's own radius down from the die-cut's top.
 const LOCK_SEAT_SHARE := 0.45
+## How far past the corner the lock of a small sticker (`lock_outside`) is centred, in badge radii.
+const LOCK_HANG := 0.5
 
 
 ## The baked art key for a screen-title word ("OPTIONS" -> "title_options"), or "" when the
@@ -607,9 +611,14 @@ func kit_body() -> Rect2:
 func _draw_state(body: Rect2, right_edge: Callable) -> void:
 	var st := state()
 	if st == KitState.DISABLED:
-		KitState.draw_lock_badge(self, lock_badge_at(body, right_edge))
+		KitState.draw_lock_badge(self, lock_corner_of(body) if lock_outside else lock_badge_at(body, right_edge))
 	else:
 		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st)
+
+
+## Where the lock of a small sticker hangs: past the top right corner of its die-cut `body`.
+static func lock_corner_of(body: Rect2) -> Vector2:
+	return Vector2(body.end.x, body.position.y) + Vector2(1.0, -1.0) * KitState.BADGE_R * LOCK_HANG
 
 
 ## Where the disabled lock badge (radius `r`, its ring 1 px past) centres on a sticker whose die-cut is `body`

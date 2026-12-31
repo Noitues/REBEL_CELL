@@ -10,9 +10,9 @@ const REST := 0.35
 const LIST := 0.2
 
 var title := ""
-var _words := ""
 ## What no tip lies over (screen px): the evidence.
 var clear := Rect2()
+var _words := ""
 var _age := INF
 var _on := Rect2()
 

@@ -65,9 +65,27 @@ func _walk(file: String) -> Dictionary:
 	return out
 
 
+## The book lies in the middle, whole, and what is written on it stands on its pages.
+func _book_lies(v: BRewardScreen, out: Dictionary) -> void:
+	var book := v.get_node_or_null(^"Page/NotebookBook") as NotebookBook
+	if book == null or not v.get_node(^"Page/LeftPage").visible:
+		return
+	var is_at := Rect2(book.position, book.size * book.scale)
+	var wide := maxf(v.size.x, 1280.0)
+	if absf(is_at.get_center().x - wide * 0.5) > 1.0 or is_at.position.x < 0.0 or is_at.end.x > wide:
+		out["fails"].append("the book lies at %s" % is_at)
+	var want := book.position + (Vector2(0.0, BNotebookLook.SHIFT) - book.look.book_rect.position) * book.scale
+	for page: String in ["LeftPage", "RightPage"]:
+		var on := v.get_node("Page/" + page) as Control
+		if on.position.distance_to(want) > 0.1 or on.scale != book.scale:
+			out["fails"].append("%s has left the book" % page)
+
+
 func _page_move(i: int, m: String, out: Dictionary) -> void:
 	var gs: BCampaignSession = game.gs
 	var v := game.view as BRewardScreen
+	if v != null:
+		_book_lies(v, out)
 	if v == null:
 		out["fails"].append("move %d %s: the %s screen is not the reward page" % [i, m, gs.c.screen])
 		return

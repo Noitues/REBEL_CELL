@@ -82,6 +82,6 @@ void fragment() {
 		}
 	}
 	a *= there; // the highway over what happens is out of the picture
-	ALBEDO = col * rb_hush(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));
+	ALBEDO = col * rb_hush(at.xz) * rb_dropped(at.xz) + rb_fire(at.xz, rc_time(TIME)) * (kind == BORDER ? 0.0 : mix(0.7, 0.3, stuff));
 	ALPHA = a;
 }

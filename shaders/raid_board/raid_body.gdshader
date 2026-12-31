@@ -103,7 +103,7 @@ void fragment() {
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
 		paint *= dim;
-		paint = mix(paint, vec3(0.75, 0.5, 0.3) * (0.4 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by a pale rim
+		paint = mix(paint, vec3(1.0, 0.4, 0.07) * (0.5 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by an orange rim
 		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
 		paint += vec3(0.07, 0.1, 0.13) * step(0.74, edge) * step(-0.1, way.y); // a cold line of sky light
@@ -128,6 +128,6 @@ void fragment() {
 	}
 	float blaze = flash * hot * step(0.87, COLOR.a); // as fire takes it, it is a dark shape before that light, with its ink and its symbol
 	col *= 1.0 - 0.78 * blaze;
-	ALBEDO = mix(col, col * 2.1 + 0.05, (1.0 - blaze) * flash * step(0.87, COLOR.a)); // a hard light on it, its shape stays
+	ALBEDO = mix(col, col * 2.1 + 0.05, (1.0 - blaze) * flash * step(0.87, COLOR.a)) * rb_dropped(at.xz); // a hard light on it, its shape stays
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

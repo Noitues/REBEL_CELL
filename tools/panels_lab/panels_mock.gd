@@ -182,7 +182,7 @@ func _draw_tabs(on: Control) -> void:
 
 func _pause() -> void:
 	var m := PauseMenu.new()
-	m.position = Vector2((size.x - PauseMenu.MENU_SIZE.x) * 0.5, 120)
+	m.position = Vector2((size.x - PauseMenu.book_size().x) * 0.5, 120)
 	for s in m.get_children():
 		if s is GlassScrim:
 			s.hide()

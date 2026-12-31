@@ -76,10 +76,10 @@
 			{"id": "H6l", "name": "The case file: lost", "state": "game", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
 		]},
 		{"name": "Panels, always within reach", "entries": [
-			{"id": "P1", "name": "Pause, options, codex", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
-			{"id": "PA", "name": "A panel opens", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 2 of the join.", "versions": []},
-			{"id": "PB", "name": "From one panel to another", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 2 of the join.", "versions": []},
-			{"id": "PC", "name": "A panel closes", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 2 of the join.", "versions": []},
+			{"id": "P1", "name": "Pause, options, codex", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=P1"]}]},
+			{"id": "PA", "name": "A panel opens", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PA"]}]},
+			{"id": "PB", "name": "From one panel to another", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PB"]}]},
+			{"id": "PC", "name": "A panel closes", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PC"]}]},
 			{"id": "PR", "name": "Panels in the middle of a raid", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/panels_raid_lab.tscn", "args": ["--shots=middle:20", "--film"]}]},
 			{"id": "PW", "name": "HQ in the middle of the dive into a street", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []}
 		]},
