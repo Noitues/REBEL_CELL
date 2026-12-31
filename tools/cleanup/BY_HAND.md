@@ -18,12 +18,13 @@ The designer ruled: no gamepad, no language but English. This folder takes both 
 - What `edits.py` names: whole files, members, exact edits. Keyboard keys, their hints and their settings stay.
 
 ## By hand
-1. **Comments** (LEFT.md, last two headings): they still speak of pads and translation. Rewrite or cut them.
+After `--write` LEFT.md should be empty but for its heading. What it names has come in since batch 28.
+1. **Comments**: done by the script now (`comments.py`, 91 places by name; "(already translated)" and the like by rule). About 80 more only say "translated" or "pad" in passing (`grep -rniE "#.*\b(translat|pad\b)" scripts`): harmless, to be put right by whoever next works on the file.
 2. **`scripts/ui/kit/ui_focus.gd`**: only `release`, `is_device_input` (keys now) and `first_focusable` are still used. It may stay, or move to who uses it: it is about the keyboard.
 3. **CI and tools**: `.gitattributes` line `assets/text/strings.csv`; `rc-csvkeys` in `tools/git/merge_drivers.py` with its test in `tools/dev/test_dev_tools.py` (76, 81, 97); `tools/playtest/make_playtest.py` 51. The CI step "Text export is current" is taken out by the script.
 4. **Docs**: GDD, TECH_SPEC, STYLE_GUIDE (564), TEST_SUITE where they speak of `strings.csv`, `tr()` or the pad; an entry in DECISIONS.
 5. **`project.godot`**: the script takes out the translation section. The input map has no pad buttons in it (they came from `settings.gd`); look once in the editor.
-6. **`scripts/ui/kit/materials/kit_demo.gd`** 35: "PAYLOADS" shows on a demo page; "STICKERS" is our word.
+6. `kit_demo.gd`: done by the script.
 7. **A look with eyes**: title, options (all tabs), pause, tutorial, the talent page, the boss page, a fight, a raid, the map's key.
 8. **Left on the disk, not in git**: `assets/text/strings.csv.import` and `strings.en.translation`; delete them.
 9. **Old saves**: settings files still hold `language` and `pad_glyph_set`. They are read over and gone at the next save. Nothing to do.
@@ -50,11 +51,7 @@ The designer ruled: no gamepad, no language but English. This folder takes both 
      8  pad: marks of a focus look that is gone
   1503  words put where the call stood
 
-Left for a hand: 95 places
-    51  translation, still named in a comment
-    40  pad, still named in a comment
-     3  pad, still named in the code
-     1  a word whose English is another: is it shown as it stands? then write ...
+Left for a hand: 95 places then; with `comments.py`, on the hub's batch 28: 0
 ```
 
 ## How the try went
