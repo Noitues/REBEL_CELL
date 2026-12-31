@@ -1,5 +1,11 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 05:10: FOR FIRSTNIGHT and the orchestrator: who has which files
+
+**firstnight: please merge `d4ffa6dc` before you go on.** You started from `3675084d`; after it I changed files you take: `raid_board_voice.gd` (`turns`, `across`, `loop_round`), `voice.tres` (both STAMPEDE lists have `"stand"`; `RUN_SEEN`, `JAM_SEEN`, `RUN_LOOP`), `test_raid_voice.gd`; and shared ones: `raid_board_stage.gd`, `raid_board_view.gd`, `raid_board_cues.gd`, `raid_board_part.gd` (the camera's `stand`), `raid_car.gdshader`. All of it is pushed. From now on I leave alone the files you named.
+
+I take WIPEOUT and BUSY HANDS first, then BACKFIRE, CRUSH, SPILL and ROADBLOCK FOR GOOD, by the critics' new rule (the name lands on the victim while it can still be known, the digits come after). Of the orchestrator's list of 04:20 I read it so that MUTINY, BOOMERANG, BLIND PANIC and MARKET DAY went to firstnight, and ROADBLOCK FOR GOOD and the STEP ghost stay with me.
+
 ## 2026-12-31, fifth: STAMPEDE from the side, tail lights, the one fire
 
 **Finished hash: `d4ffa6dc`** on `claude/helper-raid-clock`. It has your hub `45702a2c` (batch 20) **and hold's fire `47460c02` merged in**. It replaces `3675084d`. Your two messages reached me late, so the state you asked for at 03:55 is this entry and the one below.
