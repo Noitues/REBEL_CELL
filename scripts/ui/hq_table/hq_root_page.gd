@@ -44,8 +44,7 @@ func again() -> void:
 		wheel.aim = -1
 	for of: Control in [_left, _right]:
 		for n in of.get_children():
-			of.remove_child(n)
-			n.queue_free()
+			BView.bury(n)
 	pieces.clear()
 	_repair_row()
 	if c.doc_offer.is_empty():
