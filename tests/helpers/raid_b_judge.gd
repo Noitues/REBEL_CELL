@@ -1,0 +1,140 @@
+class_name RaidBJudge
+extends RefCounted
+## Plays the raids that tools/raid_b/raid_record.js wrote down through the game's own rules and says where the first
+## difference is. Used by the test on the committed set and by tools/raid_b/compare_raid.gd on any other.
+
+const RULES := preload("res://content/config/raid_b.tres")
+const NONE := RaidBMap.NONE
+
+var ground: RaidBGround
+## What differed, a raid a line; moves played; answers and states compared.
+var wrong: PackedStringArray = []
+var moves: int = 0
+## The slowest look ahead, and all of them, in milliseconds, when `clock` tells microseconds. A test measures nothing.
+var slowest: float = 0.0
+var looking: float = 0.0
+var looks: int = 0
+var clock: Callable = func() -> int: return 0
+
+var _worlds: Dictionary[int, RaidBWorld] = {}
+
+
+func _init() -> void:
+	ground = RaidBGroundCheck.new().ground
+
+
+## Plays the raid in `path` to its end, or to the first difference.
+func play(path: String) -> void:
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var raid := RaidB.open(order_of(f), ground, RULES)
+	var want: Dictionary = f["first"]
+	if _differs(f["name"], "before the first move", want, RaidBTold.of(raid.state)):
+		return
+	var list: Array = f["moves"]
+	for i in list.size():
+		var then: Dictionary = f["then"][i]
+		var events: Array[Dictionary] = []
+		var no := _move(raid, list[i], events)
+		moves += 1
+		var place := "move %d %s" % [i, list[i]]
+		for k: String in then["was"]:
+			if then["was"][k] == null:
+				want.erase(k)
+			else:
+				want[k] = then["was"][k]
+		if no != str(then.get("no", "")):
+			wrong.append("%s, %s: said '%s', the browser '%s'" % [f["name"], place, no, then.get("no", "")])
+			return
+		var from: int = clock.call()
+		if raid.state.phase == RaidBState.Phase.RUN:
+			raid.ahead()
+			var took: float = (clock.call() - from) / 1000.0
+			slowest = maxf(slowest, took)
+			looking += took
+			looks += 1
+		if _differs(f["name"], place, want, RaidBTold.of(raid.state)):
+			return
+		if then.has("ev") and _differs(f["name"], place + " events", {"ev": then["ev"]}, {"ev": RaidBTold.plain(events)}):
+			return
+
+
+## What the game would give the raid of file `f`.
+func order_of(f: Dictionary) -> RaidBOrder:
+	var given: Dictionary = f["opts"]
+	var o := RaidBOrder.new()
+	var seed_number := int(given["world"])
+	if not _worlds.has(seed_number):
+		_worlds[seed_number] = ground.world_of(seed_number)
+	o.world = _worlds[seed_number]
+	o.seed_number = int(f["seed"])
+	o.raid = int(given["raid"])
+	o.hard = given["hard"]
+	o.held = PackedInt32Array(given["held"])
+	o.open = PackedInt32Array(given.get("open", []))
+	o.streets = streets_of(given["base"])
+	o.lasting.assign(given.get("lasting", []))
+	for q: Dictionary in given["crew"]:
+		o.crew.append(RaidBPerson.new(q["sign"], q["kind"]))
+	o.upgrades = PackedStringArray(given["power"])
+	for k: String in given.get("locks", {}):
+		o.locks[k] = int(given["locks"][k])
+	o.who = str(given["who"]) if given.get("who") != null else ""
+	o.hq = int(given.get("hq", 100))
+	o.more = int(given.get("more", 0))
+	o.burned = PackedStringArray(given.get("gone", []))
+	o.dealt = int(given.get("dealt", 0))
+	return o
+
+
+## The streets as the browser has them; raid_b_ground_check.gd has the same table the other way.
+static func streets_of(b: Dictionary) -> RaidBStreets:
+	var s := RaidBStreets.new()
+	s.seed_number = int(b["seed"])
+	s.outside = int(b["out"])
+	s.low = Vector2(b["box"][0][0], b["box"][1][0])
+	s.high = Vector2(b["box"][0][1], b["box"][1][1])
+	for k: String in ["start", "from", "target", "site", "house", "way", "loose"]:
+		s.set(k, int(b[k]))
+	for k: String in ["works", "lines", "gates", "joins", "comes", "corners"]:
+		s.set(k, PackedInt32Array(b[k]))
+	s.last = b.get("last", false)
+	if s.last:
+		s.view = int(b["view"])
+		for k: String in ["pair", "goals", "aims"]:
+			s.set(k, PackedInt32Array(b[k]))
+		for l: Array in b["legs"]:
+			s.legs.append(Vector2i(l[0], l[1]))
+	return s
+
+
+func _move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
+	match m[0]:
+		"guard":
+			return raid.guard(m[1])
+		"post":
+			return raid.post(int(m[1]), str(m[2]) if m.size() > 2 and m[2] != null else "")
+		"start":
+			return raid.start()
+		"step":
+			events.append_array(raid.step())
+			return ""
+		"stay":
+			return raid.stay(m.size() > 1 and m[1], events)
+	return "no such move: %s" % m[0]
+
+
+func _differs(name: String, place: String, want: Dictionary, have: Dictionary) -> bool:
+	want = RaidBTold.plain(want)
+	var keys := want.keys()
+	for k: String in have:
+		if not want.has(k):
+			keys.append(k)
+	keys.sort()
+	for k: String in keys:
+		var a: Variant = want.get(k)
+		var b: Variant = have.get(k)
+		if typeof(a) == typeof(b) and a == b:
+			continue
+		wrong.append("%s, %s: %s is %s, in the browser %s" % [name, place, k, JSON.stringify(b).left(300), JSON.stringify(a).left(300)])
+		return true
+	return false

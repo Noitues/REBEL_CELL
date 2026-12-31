@@ -1,0 +1,194 @@
+class_name HelixRouteData
+extends WorldRouteData
+## The run at their HQ (`SolaceHqGraph`) on THE GENOME CORE (docs/storyboards/transitions/H1b_the_climb.md): which node of the run stands behind which window
+## of the two strands, the ways between them, and the camera's stands round the helix. The first room is behind the gate in the plinth, the last is the crown.
+## Same rooms, links and rules as every route; a run with more rungs than the Core has room for leaves `error` set.
+
+## Points of a way for each floor it climbs.
+const STEPS := 6
+
+var core: GenomeCore
+var rungs := 0
+
+
+var _kinds: Dictionary = {}
+var _turn := 0.0  # the floor whose front the last choice was seen from
+
+
+## The climb of `graph` (`NetrunArtExport.run_graph_json`) in the city `world` shows. `kinds`: node id -> what a room looks like where the map alone does not
+## say it (`HqLadderWords.kind_overrides`: a Ward rest).
+static func of_ladder(world: World, graph: Dictionary, corp: String, kinds: Dictionary = {}) -> HelixRouteData:
+	var d := HelixRouteData.new()
+	d._kinds = kinds
+	d.run_graph = JSON.parse_string(JSON.stringify(graph))
+	d.site = CityViewModel.THEIRS
+	d.corp_id = corp
+	d._world = world
+	d.core = world.core
+	d.rungs = int(d.run_graph["layers"]) - 2
+	if d.rungs < 1 or d.rungs * 2 + 1 > GenomeCore.MOST_ROOMS:
+		d.error = "the Core has no room for %d rungs" % d.rungs
+		return d
+	d._place()
+	return d
+
+
+## The floor of rung `r` (from 1): the first is just over the plinth, the others go evenly from the lowest bridge to the highest; with as many rungs as the
+## model has steps from bridge to bridge, one bridge for every step.
+func floor_of(r: int) -> int:
+	var on: Dictionary = helix()
+	if r <= 1:
+		return int(on["first"])
+	return roundi(lerpf(on["bridges"][0], on["bridges"][1], 0.0 if rungs <= 2 else float(r - 2) / (rungs - 2)))
+
+
+## How high (metres above the ground) the run's step `layers` is, 1 = the gate; a fraction: between two.
+func height_of(layers: float) -> float:
+	var low := clampi(floori(layers), 0, rungs + 2)
+	return lerpf(_high(low), _high(mini(low + 1, rungs + 2)), clampf(layers - low, 0.0, 1.0))
+
+
+func _high(layer: int) -> float:
+	if layer <= 0:
+		return -float(helix()["bloom"]["full"])
+	if layer == 1:
+		return 0.0
+	return core.strand(GenomeCore.FLOORS if layer >= rungs + 2 else floor_of(layer - 1), 0, GenomeCore.WINDOW_UP).y
+
+
+static func helix() -> Dictionary:
+	return _look()["helix"]
+
+
+func _place() -> void:
+	var rooms := {}
+	for n: Dictionary in run_graph["nodes"]:
+		var id := String(n["id"])
+		node_ids.append(id)
+		var layer := int(n["layer"])
+		var kind := String(_kinds.get(id, n["type"]))
+		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
+		if layer == 1:
+			room.merge(_gate())
+		elif layer == rungs + 2:
+			room.merge(_crown())
+		else:
+			room["tube"] = int(n["index"])
+			room["floor"] = floor_of(layer - 1)
+			room["oval"] = true
+			room["window"] = core.window(room["floor"], room["tube"])
+			room["half"] = GenomeCore.WINDOW * core.unit()
+		var w: Transform3D = room["window"]
+		var h: Vector2 = room["half"]
+		room["corners"] = PackedVector3Array([_at(w * Vector3(-h.x, -h.y, 0)), _at(w * Vector3(h.x, -h.y, 0)), _at(w * Vector3(h.x, h.y, 0)), _at(w * Vector3(-h.x, h.y, 0))])
+		# The hall as every route tells it (plan x, plan y, height; BU), at its floor's height: how deep it is, and which room is higher.
+		var hall: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]
+		var foot := float(room["floor"])
+		var top := foot + float(hall["high"])
+		var broad := float(hall["wide"])
+		var deep := float(hall["deep"])
+		room["front"] = [[0.0, 0.0, foot], [broad, 0.0, foot], [broad, 0.0, top], [0.0, 0.0, top]]
+		room["back"] = [[0.0, deep, foot], [broad, deep, foot], [broad, deep, top], [0.0, deep, top]]
+		rooms[id] = room
+	var edges: Array = []
+	for e: Dictionary in run_graph["edges"]:
+		edges.append({"a": e["a"], "b": e["b"], "path": _way(rooms[e["a"]], rooms[e["b"]])})
+	derive = {"rooms": rooms, "edges": edges}
+
+
+func _gate() -> Dictionary:
+	var g: Array = helix()["gate"]  # half as wide, as high as it is; metres
+	var out := core.look.wide * core.look.plinth.x * 0.5
+	return {"window": Transform3D(Basis.IDENTITY, Vector3(GenomeCore.SITE.x, float(g[1]) * 0.5, GenomeCore.SITE.y + out)), "half": Vector2(g[0], float(g[1]) * 0.5), "floor": 0}
+
+
+func _crown() -> Dictionary:
+	var c: Array = helix()["crown"]  # half as wide, half as high, how far before the axis; metres
+	var out := core.front(GenomeCore.FLOORS)
+	return {"window": Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), core.strand(GenomeCore.FLOORS, 0).lerp(core.strand(GenomeCore.FLOORS, 1), 0.5) + Vector3.UP * float(c[1]) + out * float(c[2])),
+		"half": Vector2(c[0], c[1]), "floor": GenomeCore.FLOORS}
+
+
+## Whether `id` is the boss's room.
+func is_crown(id: String) -> bool:
+	return int(rooms().get(id, {}).get("layer", 0)) == rungs + 2
+
+
+func _at(metres: Vector3) -> Vector3:
+	return metres * _world.look.metre
+
+
+## The way from room `a` to room `b`: over the bridge of `a`'s floor when `b` is in the other strand, then up that strand from window to window.
+func _way(a: Dictionary, b: Dictionary) -> Array:
+	var out: Array = [_point((a["window"] as Transform3D).origin)]
+	if int(a["tube"]) >= 0 and int(b["tube"]) >= 0:
+		var low := float(a["floor"])
+		var high := float(b["floor"])
+		if int(a["tube"]) != int(b["tube"]):
+			out.append(_point(core.window(low, int(b["tube"])).origin))
+		var n := maxi(2, roundi((high - low) * STEPS))
+		for i in range(1, n):
+			out.append(_point(core.window(lerpf(low, high, float(i) / n), int(b["tube"])).origin))
+	out.append(_point((b["window"] as Transform3D).origin))
+	return out
+
+
+func _point(metres: Vector3) -> Array:
+	var p := _at(metres)
+	return [p.x, p.y, p.z]
+
+
+## The choice from `current`; the overview then stands on the same side of the Core, so that the camera goes straight back to it.
+func decision_state(current: String, options: Array) -> Dictionary:
+	var on := _floors([current] + options)
+	var turn := lerpf(on.x, on.y, float(helix()["decision"]["round"]))
+	if turn != _turn:
+		_turn = turn
+		_states.erase("ov")
+	return super(current, options)
+
+
+## The lowest and the highest floor of the rooms `ids`.
+func _floors(ids: Array) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for id: String in ids:
+		if rooms().has(id):
+			var f := float(rooms()[id]["floor"])
+			out = Vector2(minf(out.x, f), maxf(out.y, f))
+	return out if is_finite(out.x) else Vector2.ZERO
+
+
+## The whole Core.
+func overview_state() -> Dictionary:
+	if not _states.has("ov"):
+		var o: Dictionary = helix()["overview"]
+		_states["ov"] = {"stand": _before(float(o["floor"]), float(o["wide"]), float(o["lens"]), float(o["up"]), _turn), "rec": {}}
+	return _states["ov"]
+
+
+## The stand before the rooms `ids`: the eye is before the front of the highest one's floor, so that both strands stand left and right.
+func _stand(ids: Array, _least: float) -> WorldPose:
+	var on := _floors(ids)
+	var low := on.x
+	var high := on.y
+	var d: Dictionary = helix()["decision"]
+	return _before(lerpf(low, high, float(d["at"])) + GenomeCore.WINDOW_UP / GenomeCore.FLOOR, float(d["wide"]), float(d["lens"]), float(d["up"]), lerpf(low, high, float(d["round"])))
+
+
+## Before `floor`, `wide` metres of the free part of the picture at the axis; `up`: the eye that share of its distance higher. `turn`: the floor whose front it
+## stands before (none: the same).
+func _before(floor: float, wide: float, lens: float, up: float, turn := -1.0) -> WorldPose:
+	var out := core.front(turn if turn >= 0.0 else floor)
+	var mid := core.strand(floor, 0).lerp(core.strand(floor, 1), 0.5)
+	var across := wide / _free.size.x
+	var far := across * 0.5 / tan(deg_to_rad(lens) * 0.5)
+	var eye := mid + (out + Vector3.UP * up).normalized() * far
+	var aim := mid + Vector3.UP.cross(out) * -(_free.get_center().x - 0.5) * across + Vector3.UP * (_free.get_center().y - 0.5) * across / _aspect
+	return EyePose.at(_at(eye), aim - eye, lens, float(helix()["reach"]) * _world.look.metre)
+
+
+## That, leaning a little to `node`.
+func hover_state(dec: Dictionary, node: String) -> Dictionary:
+	var from := EyePose.seeing(dec["stand"])
+	var to := (_at((rooms()[node]["window"] as Transform3D).origin) - from.eye).normalized()
+	return {"stand": EyePose.at(from.eye, from.way.slerp(to, float(helix()["hover_lean"])), from.lens, from.reach), "rec": {}}

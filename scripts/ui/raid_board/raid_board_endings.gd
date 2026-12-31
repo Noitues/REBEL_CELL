@@ -545,7 +545,7 @@ func aftermath(frame: Dictionary, jump: bool) -> void:
 				_keep(frame)
 			else:
 				spoils.clear()
-			_dealt = _dealt and _another()
+			_dealt = _dealt and frame["more"]
 
 
 ## The plays come back as the stickers they were; those of a second pick (`jump`) just lie there.
@@ -555,6 +555,8 @@ func _deal(jump: bool) -> void:
 	_fresh = false
 	_dealt = false
 	_chosen = -1
+	for q: Dictionary in view.model.book.all("works"):
+		spoils.names[String(q["id"])] = String(q["name"]).to_upper()
 	spoils.open(view._frame["keep"], _place_of, jump, int(view.model.data.get("raid", 1)) > 2)
 
 
@@ -571,12 +573,7 @@ func _keep(frame: Dictionary) -> void:
 	if built_.is_empty() or i < 0:
 		spoils.keep_none()
 	else:
-		spoils.keep(i, _another())
-
-
-## Whether one more may be kept after this one.
-func _another() -> bool:
-	return view._index + 1 < view.model.frames.size() and view.model.frames[view._index + 1]["phase"] == "keep"
+		spoils.keep(i, frame["more"])
 
 
 func _point(i: int) -> void:
