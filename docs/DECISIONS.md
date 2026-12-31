@@ -21481,3 +21481,4 @@ Open questions for the designer:
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+- A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
