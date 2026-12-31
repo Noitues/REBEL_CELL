@@ -28,10 +28,14 @@ var _lit := false
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		for node: Node in [siren, beam, shade]:
-			if is_instance_valid(node) and node.get_parent() == null:  # no city was built: it never got there
-				node.free()
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if is_instance_valid(siren) and siren.get_parent() == null:  # no city was built: they never got there; one by one, for a typed loop fails on what is freed
+		siren.free()
+	if is_instance_valid(beam) and beam.get_parent() == null:
+		beam.free()
+	if is_instance_valid(shade) and shade.get_parent() == null:
+		shade.free()
 
 
 func built(stage: RaidBoardStage) -> void:
