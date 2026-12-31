@@ -21544,3 +21544,13 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+## 2026-12-31: KEEP IT HERE only in the streets of the raid just fought; which raid is due
+
+- After a raid played in the game a play is offered only with a place in that raid's own streets (`RaidBKeep`, `here`), for the raid's map cannot show another. One
+  that fits nowhere there is not offered. The browser build looks all over our ground; without `here` the rule is still the browser's, and held against it.
+- `RaidBCampaign.waiting` / `following`: the raid the campaign has called (a Heat mark's, or after a fight lost against the boss the last kind, which comes for our
+  HQ), and the one after it. The last kind is HARD, the others are not for now; the browser makes one HARD too when a run of tier 2 or 3 draws it.
+- A finished raid is ONE input of the campaign, `raid_b:` and the player's moves as JSON (`RaidBFought`, `RaidBInput`). The campaign opens the raid itself, plays it again
+  and works out the result; the board hands over none. It is refused, with nothing changed, when no raid waits or it is not over. A save is still its seed and its inputs.
+- Not yet told by such a raid: the campaign's list of raids (`BCampaignState.raids`), from which the armory draws its goods and the end page counts, and the milestone for held raids.
+- The runner's photo at a run's end showed the hacker's face for every class (`RunOnStreet.who` gave the class, not its portrait). Now it is their own, as in the city.

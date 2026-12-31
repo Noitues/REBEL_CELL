@@ -4,6 +4,9 @@ extends RefCounted
 ## a finished raid did to it (`take`). What only the raids know (what still stands in the streets, whom they came for, how many there were) comes from the stand
 ## that the raid before left.
 
+## Chain of sites -> for each tier [district, which stretch of its street].
+const PLACES := "res://content/city/port_places.json"
+const NOWHERE := -1
 const CLAIMED := "claimed"
 ## Lost to them again.
 const TAKEN := "taken"
@@ -16,6 +19,15 @@ var district_of: Callable
 
 func _init(where: Callable) -> void:
 	district_of = where
+
+
+## With the places the campaign's sites have in the one city.
+static func in_the_city() -> RaidBCampaign:
+	var chains: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
+	return RaidBCampaign.new(func(id: String) -> int:
+		var chain: Array = chains.get(id.left(1), [])
+		var tier := id.substr(1).to_int()
+		return int(chain[tier - 1][0]) if tier >= 1 and tier <= chain.size() else NOWHERE)
 
 
 ## How campaign `c` stands. `kept`: as the last raid left it (`RaidBAftermath.stand`), null before the first one. Neither is changed.
@@ -42,6 +54,26 @@ func stand(c: BCampaignState, kept: RaidBStand = null) -> RaidBStand:
 	s.scorched = c.doc_on(BCellDoctrine.PID_SCORCHED)
 	s.early = c.doc_on(BCellDoctrine.PID_EARLY_WARNING)
 	return s
+
+
+## The raid that waits for the player in the campaign of `gs`, or null. The campaign has called it already (`BCampaignRaid.begin_raid`): the one of a Heat
+## mark, or after a fight lost against the boss the last kind, which comes for our HQ.
+func waiting(gs: BCampaignSession, last_kind: int) -> RaidBWaiting:
+	if gs.c.screen != BCampaignState.SCREEN_BRIEF or gs.c.rctx.is_empty():
+		return null
+	var kind := gs.raid.thr_list().find(int(gs.c.rctx["thr"]))
+	return RaidBWaiting.new(kind, kind == last_kind, stand(gs.c, gs.c.raid_b))
+
+
+## The raid that comes after the one at hand if nothing else happens: one that is called already, else that of the next Heat mark, else the last kind again.
+func following(gs: BCampaignSession, last_kind: int) -> RaidBWaiting:
+	var c := gs.c
+	var kind := last_kind
+	if not c.raid_q.is_empty():
+		kind = gs.raid.thr_list().find(c.raid_q[0])
+	elif not bool(c.boss_retry.get("pend", false)) and not gs.raid.next_thr().is_empty():
+		kind = int(gs.raid.next_thr()["idx"])
+	return RaidBWaiting.new(kind, kind == last_kind)
 
 
 ## The districts that are ours: one of its sites at least is claimed and none was lost again. In the order they came; those of `before` stay first.
