@@ -202,8 +202,11 @@ func test_a_file_that_cannot_be_loaded_leaves_the_title_and_the_file() -> void:
 	var before := _read(1)
 	_start()
 	_title().press_continue()
-	assert_eq(_title().page_name, BTitleView.MAIN)
-	assert_ne(game.refusal_text(), "")
+	assert_eq(_title().page_name, BTitleView.SLOTS, "its paper says why")
+	var paper := (_title().find_child("SlotsPage", true, false) as SlotsPage).files[0]
+	assert_eq((paper.find_child("Says", true, false) as Label).text, String(_title().refused[1]))
+	assert_ne(String(_title().refused[1]), "")
+	assert_null(paper.load_button)
 	assert_null(game.gs)
 	assert_eq(_read(1), before)
 

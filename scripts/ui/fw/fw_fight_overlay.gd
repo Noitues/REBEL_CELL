@@ -26,6 +26,8 @@ var r0: float = 146.0
 var r1: float = 372.0
 ## Wheel positions (0 = top needle, clockwise) to outline, and the one under the mouse (-1 = none).
 var legal_pos: Array[int] = []
+## Those of them where the picked card would change nothing.
+var idle_pos: Array[int] = []
 var hover_pos: int = -1
 var energy: int = 0
 var energy_max: int = 0
@@ -184,6 +186,12 @@ func _mark_text(at: Vector2, size_kit: Vector2, x_kit: float, word: String, t: D
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## A wedge the card may go on but would change nothing is as dark as those it cannot go on; only its outline says that it may.
+func _draw_idle(wv: Dictionary) -> void:
+	for p in idle_pos:
+		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
+
+
 func you_colour(wv: Dictionary) -> Color:
 	return Color(String(wv["you"]))
 
@@ -211,6 +219,7 @@ func _draw() -> void:
 	if hover_pos >= 0:
 		draw_colored_polygon(sector(hover_pos), Color(FwKit.WHITE, HOVER_ALPHA))
 	_draw_boss_marks(wv)
+	_draw_idle(wv)
 	for p in 12 if not legal_pos.is_empty() else 0:
 		if p not in legal_pos:
 			draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))

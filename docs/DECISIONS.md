@@ -21933,6 +21933,19 @@ were won, and the Heat raised to 25, by dev moves). Mended:
 - Raid, a campaign's first one only: PRESS in marker beside the first trap that would catch somebody, for as long as that one can go off, never again (orchestrator's ruling). A card that is grey says
   why when it is pressed, left of the hand, in every raid: POST YOUR CREW FIRST, NONE LEFT, ONE TRAP A TURN, ONE ROADBLOCK A TURN. Words are proposals. `RaidBoardPress` is a part of the board.
 
+- The guided first fight (orchestrator's rulings): a NEXT sticker hangs on the note while another line follows (the `>>` is gone). OURS and THEIRS stand once, at the first line, under the count in the
+  hub, in its two colours. At the first card the guide never spoke of a drawn mouse with its right button lit stands over it until the player has pressed there; the cards in hand can be looked up now.
+  A wedge where a RANGE would change nothing is dark: the turn is played once with it and once without, and the boards are compared.
+
+- Where a price is paid (shop, event) the counter shows one sum, all that can be spent. A campaign that cannot be taken up says why on its own paper among the
+  slots, not over the radio's line.
+
+- NEW CAMPAIGN is the cell's file on the Genome Core (orchestrator's rulings on the plan): a large manila folder, cut by the left and lower edges, with a photo taken by the game's camera from under the
+  tower (`core_photo.tscn`, `core_photo.py`), a red ring and a short stroke off the paper, without an arrow head. START can be pressed from the first frame. Whoever has no other campaign is not asked for a
+  seed; later it is the number on the file's tab.
+
+- The raid's order over the city blacks out the groups that the board blacks out (orchestrator: the board is right).
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:

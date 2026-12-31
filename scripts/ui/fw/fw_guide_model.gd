@@ -33,6 +33,21 @@ static func lines(s: FwState, c: FwContent) -> Array[Dictionary]:
 	return out
 
 
+## Whether the colours of both sides are told: at the first line of the fight.
+static func tells_sides(s: FwState, c: FwContent) -> bool:
+	return s.guide and c.guide != null and s.outcome == "" and s.gi == 0
+
+
+## The first card in hand that the guide's own lines never spoke of, once the player plays freely (-1 none): there a right press is taught.
+static func new_card(s: FwState, c: FwContent) -> int:
+	if not s.guide or c.guide == null or s.outcome != "" or not FwGuide.step(s, c).is_empty():
+		return -1
+	for h in s.hand.size():
+		if not c.guide.deck.has(s.hand[h]):
+			return h
+	return -1
+
+
 ## A key that changes when the lines change (the overlay starts reading from the first line again).
 static func key(s: FwState, c: FwContent) -> String:
 	return "%d:%d:%s" % [s.gi, s.turn, "x" if s.outcome != "" else ""]
