@@ -163,7 +163,7 @@ func arrange() -> void:
 		p.lit = i == held or i == choice.person
 		p.posted = where.begins_with("post")
 		p.hot = i == hot_posted
-		var home := model.post_of(i)
+		var home := _post_of(i)
 		p.post = String(model.sites[home]["kind"]) if home != CityViewModel.NOWHERE and not p.posted else ""
 		p.z_index = 2 if i == held else (1 if p.lit or p.hot else 0)
 		p.visible = where != "hand" or moves.at("p%d" % slot) > 0.0
@@ -195,6 +195,11 @@ func fade(k: float) -> void:
 		p.modulate.a = k
 
 
+## Where person `i` is posted; who is down has no post.
+func _post_of(i: int) -> int:
+	return CityViewModel.NOWHERE if model.crew[i].get("lost", false) else model.post_of(i)
+
+
 ## Who is posted where: at the place, those of one place side by side.
 func _pin() -> void:
 	while pins.size() < photos.size():
@@ -205,7 +210,7 @@ func _pin() -> void:
 		pins.append(n)
 	var beside := {}
 	for i in pins.size():
-		var at := model.post_of(i) if i < photos.size() else CityViewModel.NOWHERE
+		var at := _post_of(i) if i < photos.size() else CityViewModel.NOWHERE
 		pins[i].visible = at != CityViewModel.NOWHERE and _stand[i] in ["hand", "up"]
 		if not pins[i].visible:
 			continue

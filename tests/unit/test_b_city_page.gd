@@ -116,6 +116,14 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
+	var hand := _page().round.view.hand
+	assert_ne(hand.photos[0].post, "", "with its sign on their photo")
+	hand.model.crew[0]["lost"] = true
+	hand.arrange()
+	assert_false(hand.pins[0].visible, "who is down has no post")
+	assert_eq(hand.photos[0].post, "")
+	hand.model.crew[0]["lost"] = false
+	hand.arrange()
 	assert_gt(_page().round.view.model.places().size(), 0)
 	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
 	assert_true(_page().round.view.hand.photos.size() > 0)
