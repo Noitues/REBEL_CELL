@@ -2140,9 +2140,10 @@ func _fwb9_seam_config() -> int:
 	bad.elite_integrity_malus = 15
 	bad.integrity_scale = 0
 	bad.win_credits = -1
+	bad.health_step = 0
 	bad.starter_deck = PackedStringArray(["NOCARD"])
 	var why: String = ",".join(bad.check(c))
-	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits"]:
+	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits", "health_step"]:
 		if not why.contains(w):
 			print("FWB9 seam config did not refuse: ", w)
 			fails += 1

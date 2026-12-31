@@ -126,6 +126,6 @@ func _work(job: Dictionary) -> void:
 	else:
 		gs = BOldRaidSave.open(job["save"], null, null, BCitySource.maker())
 		# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
-		if gs is BCampaignSession and (gs as BCampaignSession).inputs.size() != (job["save"]["inputs"] as Array).size() and not BSaveFile.keep_copy(job["path"]):
+		if gs is BCampaignSession and (gs as BCampaignSession).left_old_raid and not BSaveFile.keep_copy(job["path"]):
 			gs = {"why": "copy", "text": "This save cannot be loaded."}
 	job["out"]["gs"] = gs

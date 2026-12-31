@@ -18,6 +18,7 @@ var boss: FwBossData = null
 var status_ids: PackedStringArray = PackedStringArray()
 ## Status id -> FwStatusData.
 var statuses: Dictionary = {}
+var _acting: Array[String] = []
 var _shared: bool = false
 
 static var _cache: FwContent = null
@@ -28,6 +29,18 @@ static func shared() -> FwContent:
 	if _cache == null:
 		_cache = load_dir(FwConfigData.CONFIG_PATH.get_base_dir() + "/")
 	return _cache
+
+
+## The status ids that count as statuses (reading 1): the ones a status card carries, sorted. Looked up once: a fight asks for them at every action.
+func acting_statuses() -> Array[String]:
+	if _acting.is_empty():
+		var out: Array[String] = []
+		for k in status_ids:
+			if statuses[k].reading != 0:
+				out.append(k)
+		out.make_read_only()
+		_acting = out
+	return _acting
 
 
 ## Reads every .tres under `dir`.

@@ -115,7 +115,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: CLOSE QUARTERS",
 "kind": "MAJOR",
 "not_offered_to_class": "SAPPER",
-"text_netrun": "Holds CLOSE QUARTERS at half strength: Your payloads deal +1 to a corp wedge that touches one of your wedges.",
+"text_netrun": "Puts one BLAST in your deck.",
 "text_raid": "Holds CLOSE QUARTERS at half strength: +1 damage on hits within 1 cell."
 },
 "CT_HAGGLE": {
@@ -123,7 +123,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: HAGGLER",
 "kind": "MAJOR",
 "not_offered_to_class": "FIXER",
-"text_netrun": "Holds HAGGLER at half strength: Everything this runner buys on the street costs 1 credit less.",
+"text_netrun": "Puts one DRAIN in your deck.",
 "text_raid": "Holds HAGGLER at half strength: Every weapon, device and mod in the raid shops costs 1 less."
 },
 "CT_OVERSEER": {
@@ -131,7 +131,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: OVERSEER",
 "kind": "MAJOR",
 "not_offered_to_class": "FIXER",
-"text_netrun": "Holds OVERSEER at half strength: The first POWER payload you play in each fight costs 1 less.",
+"text_netrun": "Puts one TURRET MODE in your deck.",
 "text_raid": "Holds OVERSEER at half strength: Devices right next to it work as if a TINKER stood beside them."
 },
 "CT_RANGEFINDER": {
@@ -139,7 +139,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: RANGE FINDER",
 "kind": "MAJOR",
 "not_offered_to_class": "GUNNER",
-"text_netrun": "Holds RANGE FINDER at half strength: Your payloads can target a corp wedge within 2 of one of yours.",
+"text_netrun": "Puts one AIM in your deck.",
 "text_raid": "Holds RANGE FINDER at half strength: Half the long-range damage penalty."
 },
 "CT_SHRAPNEL": {
@@ -147,7 +147,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: SHRAPNEL",
 "kind": "MAJOR",
 "not_offered_to_class": "SAPPER",
-"text_netrun": "Holds SHRAPNEL at half strength: When one of your delayed charges goes off, both neighbors of the target take a quarter of it.",
+"text_netrun": "Puts one DELAY in your deck.",
 "text_raid": "Holds SHRAPNEL at half strength: Its splash and blast damage +1."
 },
 "CT_STATIC": {
@@ -155,7 +155,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: STATIC BURST",
 "kind": "MAJOR",
 "not_offered_to_class": "HACKER",
-"text_netrun": "Holds STATIC BURST at half strength: A corp wedge you disable also takes 1 that ignores its shield.",
+"text_netrun": "Puts one JAM in your deck.",
 "text_raid": "Holds STATIC BURST at half strength: Each unit its jam hits also takes 1 that ignores armor."
 },
 "CT_SWARMTAC": {
@@ -163,7 +163,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: SWARM TACTICS",
 "kind": "MAJOR",
 "not_offered_to_class": "HACKER",
-"text_netrun": "Holds SWARM TACTICS at half strength: A payload that hits a MARKED wedge also hits every other MARKED wedge for 1.",
+"text_netrun": "Puts one MARK in your deck.",
 "text_raid": "Holds SWARM TACTICS at half strength: Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +2)."
 },
 "CT_VETHANDS": {
@@ -171,7 +171,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: VETERAN HANDS",
 "kind": "MAJOR",
 "not_offered_to_class": "GUNNER",
-"text_netrun": "Holds VETERAN HANDS at half strength: An upgraded payload deals +1 per upgrade it carries.",
+"text_netrun": "Puts one HOT in your deck.",
 "text_raid": "Holds VETERAN HANDS at half strength: +1 damage a hit per star above 1 of the weapon."
 },
 "CT_W_DEADSHOT": {
@@ -179,7 +179,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: DEADSHOT",
 "kind": "MAJOR",
 "not_offered_to_class": "GUNNER",
-"text_netrun": "Holds DEADSHOT at half strength: A payload hit that leaves a corp wedge at 1 integrity or less takes it.",
+"text_netrun": "Puts one FOLLOW-UP in your deck.",
 "text_raid": "Holds DEADSHOT at half strength: +1 damage at 4 or more nodes; a hit that leaves a unit at 1 or less kills it."
 },
 "CT_W_FOREMAN": {
@@ -187,7 +187,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: FOREMAN",
 "kind": "MAJOR",
 "not_offered_to_class": "FIXER",
-"text_netrun": "Holds FOREMAN at half strength: GUARD you place on a wedge also covers its two neighbors at a quarter.",
+"text_netrun": "Puts one REFLECT in your deck.",
 "text_raid": "Holds FOREMAN at half strength: Barricades within 2 of its spot +1 integrity."
 },
 "CT_W_GHOST": {
@@ -195,7 +195,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: GHOST",
 "kind": "MAJOR",
 "not_offered_to_class": "HACKER",
-"text_netrun": "Holds GHOST at half strength: A disabled corp wedge cannot counterattack.",
+"text_netrun": "Puts one HAYWIRE in your deck.",
 "text_raid": "Holds GHOST at half strength: Jams +1, and +1 damage to a jammed unit on every hit."
 },
 "CT_W_WRECK": {
@@ -203,7 +203,7 @@ w2_talents = {
 "display_name": "CROSS-TRAINED: WRECKER",
 "kind": "MAJOR",
 "not_offered_to_class": "SAPPER",
-"text_netrun": "Holds WRECKER at half strength: No netrun effect (the first payload would be played once).",
+"text_netrun": "Puts one VIRUS in your deck.",
 "text_raid": "Holds WRECKER at half strength: +1 damage per hit and one more action on tick 1."
 },
 "DEEP": {

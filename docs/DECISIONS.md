@@ -21900,3 +21900,22 @@ Open questions for the designer:
 ## Raid board: BACKFIRE is one shot in one line (2026-12-31)
 - Seen from the side: roadblock, truck, car. The car shoots a jet of fire under the truck while it still shoves and lifts it by its tail (0.8 s); that is the picture before the name. The truck is thrown back on to the car: name on it, loop round both, digits after.
 - The second truck waits farther back, so that it covers nothing.
+## 2026-12-31: The twelve cross-trained talents say what they do
+- **"Puts one BLAST in your deck."** and so on, one card each (`FwPerkData.adds_card`), in place of "holds ... at half strength", which was the fight before this one. Page, export, import and
+  `strings.csv`; the line of the old raid stays, only its own screens show it. A test compares every sentence with the card the rules add.
+
+## 2026-12-31: Max health may count in the four-wedge fight (prepared, off, waits for the designer)
+- **Today everybody starts a run with 15 integrity of 15**, whatever a class, a level, OVERVOLT or a unique says. `health_counts` in `content/config/fw_seam_config.tres` changes that: 30 health is 15,
+  every full 2 above or below is 1. **Off**: no golden, no save and no fight changes. It has no effect on Takeover.
+- **Rounding (proposed): every part by itself, towards none.** Class, levels, the hack and each unique are rounded alone: FIXER 16, HACKER 14, GUNNER and SAPPER 15, a level +1, OVERVOLT +4, the uniques
+  of 3 and 4 health -1 and -2. So a text can name one true number whatever else its holder has; rounded as one sum, a unique of 3 would cost 1 for one class and 2 for another.
+- **Heals (proposed): whole numbers.** With the switch on a heal of 6 or 5 gives 3 for everybody, never a share of the maximum.
+- **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
+- Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.
+
+## 2026-12-31: A late campaign loads in under two thirds of the time, to the same bit
+- **Two campaigns of 1,150 and 1,100 moves: 0.80 s to 0.53 s, 0.76 s to 0.45 s** (the best of eight each), 2,252 states on the way the same. The city's own model is not in it.
+- **Where the time went:** SEND IT about half of it, placing the sites on the city a fifth, reading the whole campaign after every move a fifth.
+- `BCityMap._building_near` asks for the distance before it looks at the street beside a building. The same building wins, as the nearest one that passes is the same in either order.
+- `BCampaignSession.move`: a card or SEND IT changes the fight alone, so the cell, the archive and the crew's book are not read again after it.
+- `FwContent.acting_statuses` is looked up once, not for every wedge and action; `FwResolver.count` is the engine's own count.
