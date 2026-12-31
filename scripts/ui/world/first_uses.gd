@@ -38,6 +38,7 @@ const DRAWN: Dictionary[String, Array] = {
 	"res://shaders/raid_board/raid_pool.gdshader": [PLAIN, 34359738385],
 	"res://shaders/raid_board/raid_car.gdshader": [34359799935],
 	"res://shaders/raid_board/raid_dust.gdshader": [PLAIN],
+	"res://shaders/raid_board/raid_spark.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_scorch.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_flash.gdshader": [PLAIN],
 	"res://shaders/raid_board/raid_bits.gdshader": [PLAIN],

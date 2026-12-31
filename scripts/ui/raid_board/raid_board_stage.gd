@@ -147,6 +147,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	props = RaidBoardProps.new(look)
 	_view.add_child(props)
 	props.boxes.drops.connect(_shadow)
+	props.debris.lit.connect(_lit)
 	stickers = RaidBoardFlatStickers.new(look)
 	_view.add_child(stickers)
 	works = RaidBoardWorks.new(look, props)
@@ -712,6 +713,12 @@ func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
 	_all(&"strike_color", tone)
 	_all(&"strike", _strike)
 	figures.strike = _strike
+
+
+## A flash or sparks light what stands round them, if no greater light does.
+func _lit(at: Vector3, reach: float, tone: Color, seconds: float) -> void:
+	if _strike.w * _strike.z < reach * look.metre:
+		strike(Vector2(at.x, at.z) / look.metre, reach, tone, seconds)
 
 
 ## The light of the last hit goes down.

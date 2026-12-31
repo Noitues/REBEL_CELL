@@ -68,6 +68,7 @@ void fragment() {
 	vec2 m = at.xz / metre;
 	float worn = rb_cloud(m * 0.05), fine = rb_cloud(m * 0.21 + 3.0);
 	float level = rb_level(m), wet = step(0.5, level); // puddles; what stands on its head in them is raid_mirror.gdshader's
+	float damp = kind == WALK ? 0.15 : max(wet, smoothstep(0.38, 0.5, level) * 0.7); // so wet that it mirrors: puddles, and round them
 	float ends = smoothstep(0.0, 12.0, min(UV.x, UV2.y - UV.x)); // no light stops short where one street ends and the next begins
 	float y = abs(UV.y), left = min(COLOR.r > 0.5 ? UV.x : 1000.0, COLOR.g > 0.5 ? UV2.y - UV.x : 1000.0);
 	vec3 col;
@@ -120,7 +121,8 @@ void fragment() {
 			float fall = 1.08 * exp(-dot(d, d) / 200.0);
 			fall *= n > 7.0 ? 1.0 : mod(floor(floor(COLOR.a * 255.0 + 0.5) / exp2(n)), 2.0); // not every one was put up
 			fall *= smoothstep(lamp_step * 0.5, lamp_step * 0.34, abs(d.x)) * ends;
-			float lies = 0.5 * clamp(fall, 0.0, 1.0) + 0.5 * floor(clamp(fall + 0.06 * (fine - 0.5), 0.0, 1.0) * 3.0 + 0.3) / 3.0; // half in three steps, half as light falls: rings only would be a stain
+			float drawn_out = fall + (rb_broken(at.xz, normalize(eye.xz), damp) - 0.5) * mix(0.3, 0.8, damp) * smoothstep(0.03, 0.4, fall);
+			float lies = 0.5 * clamp(fall, 0.0, 1.0) + 0.5 * floor(clamp(drawn_out, 0.0, 1.0) * 3.0 + 0.3) / 3.0; // half in three steps the street breaks, half as light falls
 			col += vec3(1.0, 0.5, 0.13) * (0.012 + 2.6 * dot(col, vec3(0.3, 0.5, 0.2))) * lies * lies * 1.5 * (1.0 - dark) * smoothstep(road_half + 1.0, road_half + 9.0, left);
 		}
 	}
@@ -151,6 +153,6 @@ void fragment() {
 	col = kind == LAMP ? col : rb_night(col, dark * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;
 	vec3 seen = col * (kind == LAMP ? 1.0 : rb_focus(at.xz) * rb_hush(at.xz) * rb_dropped(at.xz)) * mix(1.0, 0.35, dark * (1.0 - min(torch, 1.0))) * mix(vec3(1.0), torch > 1.1 ? vec3(14.0, 14.5, 14.0) : torch > 0.9 ? vec3(5.8, 6.1, 6.6) : (torch > 0.4 ? vec3(2.9, 3.1, 3.6) : vec3(1.4, 1.5, 1.7)), step(0.1, torch) * stuff);
 	if (kind != LAMP && stuff > 0.5) seen = rb_cap(seen, torch > 1.1 ? 0.75 : 0.33);
-	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
-	ALBEDO += (min(seen, vec3(0.2)) * 3.0 + 0.05) * rb_struck(at, vec3(0.0, 1.0, 0.0)) * stuff;
+	ALBEDO = mix(seen + rb_fire(at.xz, rc_time(TIME)) * 0.5, rb_burning(seen, at.xz, normalize(eye.xz), damp, rc_time(TIME)) + (at.y > 0.4 ? vec3(0.0) : rb_mirrored(at.xz, normalize(INV_VIEW_MATRIX[2].xz), rc_time(TIME))), stuff);
+	ALBEDO += (min(seen, vec3(0.2)) * 3.0 + 0.05) * rb_struck_street(at.xz, normalize(eye.xz), damp) * stuff;
 }

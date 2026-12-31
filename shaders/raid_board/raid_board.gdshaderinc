@@ -98,6 +98,14 @@ float rb_noise(vec2 p) {
 	return mix(mix(rb_hash(i), rb_hash(i + vec2(1.0, 0.0)), f.x), mix(rb_hash(i + vec2(0.0, 1.0)), rb_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// How light lies on the street at `p`: stretched towards the camera and torn into streaks where it is wet (`wet` 1), caught by the grain of the asphalt where
+// not. About 0 to 1, to be added to how strong it is there. `eye`: the way to the camera, flat, 1 long.
+float rb_broken(vec2 p, vec2 eye, float wet) {
+	float across = dot(p, vec2(-eye.y, eye.x)), along = dot(p, eye);
+	float streak = rb_noise(vec2(across * 3.1, along * 0.26)) * 0.62 + rb_noise(vec2(across * 1.3 + 4.0, along * 1.7)) * 0.38;
+	return mix(rb_noise(p * 5.0) * 0.45 + rb_noise(p * 1.3) * 0.3 + 0.12, streak, wet);
+}
+
 vec3 rb_fire(vec2 p, float time) {
 	float f = 0.0, torn = 0.72 + 0.56 * rb_noise(p * 0.55) + 0.18 * rb_noise(p * 1.9); // no round pools: the street breaks them up
 	for (int i = 0; i < SPOTS; i++) {
@@ -108,15 +116,16 @@ vec3 rb_fire(vec2 p, float time) {
 	return fire_color * mix(vec3(0.9, 0.62, 0.35), vec3(1.25, 1.1, 1.0), smoothstep(0.3, 0.9, f)) * band; // the further, the redder
 }
 
-// Ground of colour `c` at `p` with a fire by it: the night goes, and three ragged bands of its light come: yellow at the flames, orange, a dark red.
-vec3 rb_burning(vec3 c, vec2 p, float time) {
-	float f = 0.0, torn = 0.8 + 0.4 * rb_noise(p * 0.7) + 0.22 * rb_noise(p * 2.6);
+// Ground of colour `c` at `p` with a fire by it: the night goes, and its light comes, yellow at the flames, orange, a dark red, broken as the street breaks it.
+vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
+	float f = 0.0, torn = 0.86 + 0.28 * rb_noise(p * 0.7);
 	for (int i = 0; i < SPOTS; i++) {
 		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.2 * pow(distance(p, fire_spots[i].xy) * torn / fire_spots[i].z, 2.0)) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
 	}
+	f += (rb_broken(p, eye, wet) - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
 	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
-	vec3 lit = f > 0.62 ? vec3(7.5, 2.9, 0.5) : (f > 0.34 ? vec3(4.2, 1.15, 0.16) : (f > 0.13 ? vec3(1.9, 0.5, 0.16) : vec3(0.0)));
-	return f > 0.13 ? c * 0.3 + grey * lit : c;
+	vec3 lit = mix(vec3(1.7, 0.42, 0.15), vec3(4.2, 1.15, 0.16), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
+	return mix(c, c * 0.3 + grey * lit, smoothstep(0.08, 0.2, f));
 }
 
 // Its flames in the wet of the road at `p`: broken streaks that run to the camera (`eye`: its way, flat, 1 long), hot only near them.
@@ -208,6 +217,26 @@ vec3 rb_struck(vec3 at, vec3 way) {
 	float far = length(to) / strike.z * (0.84 + 0.32 * rb_noise(at.xz * 0.7 + at.y * 0.5));
 	float face = dot(way, normalize(vec3(to.x, 0.3 * length(to) + 0.5, to.y)));
 	return strike_color * strike.w * (far < 0.3 ? 1.0 : (far < 0.62 ? 0.55 : (far < 1.0 ? 0.22 : 0.0))) * (face > 0.2 ? 1.0 : 0.35);
+}
+
+// The light of a hit on the street: no round blotch. Bright only in the wet and near, a dull shimmer on the rough of it.
+vec3 rb_struck_street(vec2 p, vec2 eye, float wet) {
+	if (strike.w <= 0.0) return vec3(0.0);
+	vec2 o = p - strike.xy;
+	float along = dot(o, eye), across = dot(o, vec2(-eye.y, eye.x));
+	float near = 1.0 - length(vec2(across, along * (along > 0.0 ? mix(0.85, 0.5, wet) : 1.15))) / strike.z;
+	if (near <= 0.0) return vec3(0.0);
+	float shine = near * near * 1.1 + (rb_broken(p, eye, wet) - 0.5) * mix(0.5, 1.15, wet) * smoothstep(0.0, 0.35, near);
+	float hard = shine > 0.95 ? 1.0 : (shine > 0.6 ? 0.6 : (shine > 0.32 ? 0.3 : (shine > 0.14 ? 0.12 : 0.0)));
+	return strike_color * strike.w * mix(0.55 * near * near + 0.45 * hard, hard * 1.15, wet);
+}
+
+// And on the edges of what stands in it: it comes round them. `edge`: 0 where a face looks at the camera, 1 where it turns away.
+vec3 rb_struck_rim(vec3 at, vec3 way, float edge) {
+	if (strike.w <= 0.0) return vec3(0.0);
+	vec2 to = strike.xy - at.xz;
+	float far = length(to) / strike.z;
+	return strike_color * strike.w * step(far, 1.0) * (1.0 - far * 0.7) * step(0.52, edge) * step(-0.25, dot(way, normalize(vec3(to.x, 0.2, to.y))));
 }
 
 // What stands between the camera and the event at `open_at` (world x, z, reach; w = how far it is opened) is cut away there. Less than 0:

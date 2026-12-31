@@ -2,7 +2,8 @@ class_name RaidBoardBoomerang
 extends RaidBoardPart
 ## Package 5 of the raid board, BOOMERANG: on a step they run back into a trap of ours. It bursts before the first of them: they skid into the foam, lean
 ## back against it and are held as they lean. Before that it flashes behind them and they turn round to it. A loop with the trap's light under it is drawn round trap, street and all of
-## them in one go; as it closes the sticker lies there again: the trap is ready. The beads wait until the camera leaves.
+## them in one go. Before the first of them our violet arrow lies, bent round: they were sent back. The trap's own sticker comes back as the camera leaves, before
+## that it would lie over the foam; the beads wait as long.
 ## Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const KEY := "boomerang"
@@ -41,6 +42,8 @@ func opening(_model: RaidBoardModel) -> void:
 func _rest() -> void:
 	if _corner >= 0:
 		view.stage.stickers.own.erase(_corner)
+	if view.stage.props.arrows != null:
+		view.stage.props.arrows.unbend()
 	_t = INF
 	_corner = -1
 	_us = []
@@ -145,7 +148,16 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 				if _way.is_empty():
 					_way = _street_of(now, id)
 				view.marks.hits.meet(id, maxf(view.marks.walk_left(), -view.marks.since(u)) if _kind in ["FOAM", "FIRE"] else view.marks.walk_left(), at)
+		_sent_back()
 		return
+
+
+## Our bent arrow lies before the first of them, on the foam as it comes up.
+func _sent_back() -> void:
+	if _way.size() < 2:
+		return
+	var to := (_way[0] - RaidBoardMarks.along(_way, _n(&"BACK_NOSE"))).normalized()
+	view.stage.props.arrows.bend(_way[0] + to * _n(&"TURN_BEFORE"), to, _n(&"TURN_ROUND"), _n(&"TURN_WIDE"), _n(&"TURN_HIGH"))
 
 
 func _lands() -> float:
@@ -171,12 +183,8 @@ func advance(delta: float) -> void:
 	_turns += delta
 	if _t == INF:
 		return
-	var was := _t
 	_t += delta
 	var stickers := view.stage.stickers
-	if was < _lands() and _t >= _lands():  # it lies there again, before them
-		stickers.own.erase(_corner)
-		stickers.glint(_corner)
 	if _kind == "FOAM" and _splashed < _slides.size() and _t >= float(_slides.values()[_splashed]):
 		var by: Vector2 = view.marks.spots().get(_slides.keys()[_splashed], view.model.corners[_corner])
 		view.stage.props.debris.throw(Vector3(by.x, 0.0, by.y) * view.look.metre, FOAM_SPLASH, "FOAM")
@@ -193,7 +201,9 @@ func advance(delta: float) -> void:
 	if _t > _lands() + 1.0 and not view.marks.named():
 		_wiped += delta / _n(&"FLY_WIPES")
 		if _wiped >= 1.0:
+			var n := _corner
 			_rest()
+			stickers.glint(n)  # it lies there again: ready
 			return
 	view.marks.lay()
 
@@ -204,6 +214,7 @@ func finishes() -> void:
 		_flung = true
 		_t = maxf(_t, _lands())
 		view.stage.stickers.own.erase(_corner)
+		_sent_back()
 		view.marks.lay()
 
 
