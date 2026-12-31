@@ -21674,3 +21674,7 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - **Loading:** a raid of a save is played again (`RaidBState.again`) without reports, and nobody asks before every step whether it is decided; what a play cost them is counted only for the kinds
   that stayed. `RaidBJudge` plays every recorded raid both ways and wants the same end and the same plays. The districts of the one city are drawn once (`RaidBFought.city`), and the search for
   raid 4's streets drops a try as soon as the first group does not fit. Ten late raids (`time_replay.gd`): 0.6 s with nothing kept (it was 2.6 to 3), 1.1 to 1.3 s with a play kept after each (it was 5.9).
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.

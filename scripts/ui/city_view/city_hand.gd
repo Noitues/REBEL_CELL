@@ -284,6 +284,13 @@ func _tab(k: int) -> Rect2:
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
 
+## Where the row over the hand ends: right edge, middle.
+func row_end() -> Vector2:
+	var wide := Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var last := _tab(1)
+	return Vector2(last.end.x + 28.0 + wide, last.get_center().y)
+
+
 func _draw() -> void:
 	if model == null:
 		return
