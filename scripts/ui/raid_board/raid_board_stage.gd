@@ -59,6 +59,8 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _strike := Vector4.ZERO  # what was hit just now: x, z and reach of its light (world), what is left of it
+var _strike_fades := 1.0  # in so many seconds
 var _ways: RaidBoardLitWays  # the streets that may take what is in hand
 var _ways_share := 0.0
 var _ways_least := 0.0
@@ -539,6 +541,28 @@ func hush_round(at: Vector2, reach: float, share: float) -> void:
 	_hush_kept = true
 
 
+## Something is hit at city point `at`: its light, of colour `tone`, falls on the street, the walls and whoever stands within `reach` metres and is gone
+## after `seconds`.
+func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
+	if Settings.reduce_effects or Settings.reduce_motion:
+		return
+	_strike = Vector4(at.x * look.metre, at.y * look.metre, reach * look.metre, 1.0)
+	_strike_fades = maxf(0.01, seconds)
+	figures.strike_color = tone
+	_all(&"strike_color", tone)
+	_all(&"strike", _strike)
+	figures.strike = _strike
+
+
+## The light of the last hit goes down.
+func _fade_strike(delta: float) -> void:
+	if _strike.w <= 0.0:
+		return
+	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades)
+	_all(&"strike", _strike)
+	figures.strike = _strike
+
+
 ## The city comes back.
 func unhush() -> void:
 	if _hush_kept:
@@ -550,6 +574,7 @@ func unhush() -> void:
 func _process(delta: float) -> void:
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	_fade_strike(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
 		_hush = _hush.lerp(_hush_goal, share)

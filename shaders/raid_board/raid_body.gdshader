@@ -102,6 +102,7 @@ void fragment() {
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
 		paint *= dim;
+		paint += (bare * 1.1 + 0.05) * rb_struck(at, way);
 		paint = mix(paint, vec3(1.0, 0.4, 0.07) * (0.5 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by a pale rim
 		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));

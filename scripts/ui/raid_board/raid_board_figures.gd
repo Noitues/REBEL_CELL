@@ -108,6 +108,8 @@ var bits: RaidBoardBits
 const SHONE_FAR := 0.7
 const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
+var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
+var strike_color := Palette.NO_TINT
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
@@ -213,6 +215,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
+		mat.set_shader_parameter(&"strike", strike)
+		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)

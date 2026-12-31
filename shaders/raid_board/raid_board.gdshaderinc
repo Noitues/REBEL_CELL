@@ -181,6 +181,19 @@ float rb_hush(vec2 p) {
 	return 1.0 - hush.w * smoothstep(hush.z * 0.75, hush.z * 1.35, distance(p, hush.xy));
 }
 
+// A hit is a light: x, z and reach of what was struck just now, and how much of its light is left; its colour.
+uniform vec4 strike = vec4(0.0);
+uniform vec3 strike_color : source_color = vec3(1.0, 0.8, 0.5);
+
+// That light on a face at `at` that looks along `way`: three hard steps, their edges torn; half of it on what looks away.
+vec3 rb_struck(vec3 at, vec3 way) {
+	if (strike.w <= 0.0) return vec3(0.0);
+	vec2 to = strike.xy - at.xz;
+	float far = length(to) / strike.z * (0.84 + 0.32 * rb_noise(at.xz * 0.7 + at.y * 0.5));
+	float face = dot(way, normalize(vec3(to.x, 0.3 * length(to) + 0.5, to.y)));
+	return strike_color * strike.w * (far < 0.3 ? 1.0 : (far < 0.62 ? 0.55 : (far < 1.0 ? 0.22 : 0.0))) * (face > 0.2 ? 1.0 : 0.35);
+}
+
 // What stands between the camera and the event at `open_at` (world x, z, reach; w = how far it is opened) is cut away there. Less than 0:
 // gone; from there on how far `at` is from the cut, in shares of the reach.
 uniform vec4 open_at;
