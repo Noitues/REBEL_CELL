@@ -80,7 +80,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `claude/helper-*` | Parts of this work, joined one by one | current |
 | `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **on GitHub since 30 Dec** (f5b1b990b, nothing half done); takes the old game out and brings its own (`scenes/b/b_game.tscn`); being joined, led by `claude/helper-fight` |
 | `port-b/s8f` | Player text, the street staged as one run | on GitHub (b25b7027b); already inside `port-campaign-b` |
-| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub (396bd811, 30 Dec); never fetch it whole (2.7 GB). Its `docs/APPROVED_PLATES.md` and `DESIGN_PILLARS.md` are drafts, not confirmed |
+| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub in full (6f2961bc, 31 Dec); 5.6 GB: **never fetch it whole**, take single files. Fight plates and kits: `docs/handoff/art_fw1/port/refs/` (`wheel/`, `fight_header/`, `fight_ui/`, `boss_doc/`, `sticker_fx/`, `rarity_halo/`, `perks/`, `fight_guide/`, `bench_assist/`). `docs/APPROVED_PLATES.md` has rows still TO CONFIRM |
 | `vertical-slice-wip` | Session tools, onboarding, a review of 2 Nov; no game rules | on GitHub (cf3837f6), not joined |
 | `art/fw1`, `art/wv1` | Named in the log | not in the clone we asked (31 Dec) |
 | `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
@@ -88,6 +88,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 ## Retired: do not use as a guide
 | Retired | Replaced by | Still shown in |
 |---|---|---|
+| Raid look "BREACH" (isometric blueprint grid, `docs/concepts/raid_breach_r9/BPC_50_*` on `art-pass`, approved 12 Dec) | The top-down raid board of this branch: "Your new raid view is newer and approved" (designer, 30 Dec) | `docs/APPROVED_PLATES.md` on `art-pass` |
 | Two wheels, 30 ticks, enemy wheel and pointer | Four-wedge fight | `CLAUDE.md`, `GDD.md`, `MILESTONES.md`, `TECH_SPEC.md`, `STYLE_GUIDE.md`, `ART_BIBLE.md`, the game on `main` |
 | "Deface v3", the 12-wedge takeover plates (15 Nov) | plates `fight_*.jpg` | the art session's log |
 | The browser's fight picture as a look | It shows **rules only** | `plates/browser_*.jpg` |
