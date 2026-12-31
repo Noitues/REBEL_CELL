@@ -114,7 +114,7 @@ void fragment() {
 		float side = dot(way.xz, across);
 		// pale paint takes no more of the tubes than dark: a white truck stays white, not pink
 		if (abs(shop.w) > 0.01) { // one side of it stands in the shops' light, a hard coloured edge; the other in the dark
-			float on = side * sign(shop.w), much = abs(shop.w) * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
+			float on = side * sign(shop.w), much = abs(shop.w) * neon * (1.0 - hot);
 			float lies = step(way.y, 0.86) * (on > 0.52 ? 1.0 : (on > 0.3 ? 0.25 : 0.0));
 			paint *= mix(1.0, on < -0.1 ? 0.36 : (lies > 0.5 ? 0.4 : 0.72), much);
 			paint += shop.rgb * (0.12 + min(bare, vec3(0.3)) * 1.7) * much * lies * (0.75 + 0.75 * step(0.45, edge));
