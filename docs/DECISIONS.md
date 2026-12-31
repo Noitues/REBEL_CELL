@@ -22114,3 +22114,10 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
+
+## 2026-12-31: English, mouse and keyboard only: translation and gamepad are out of the code (designer 2026-12-30)
+- "no gamepad support and no other language but english support". Taken out in one go by `tools/cleanup/english_keyboard.py`: the word list (`strings.csv`), `TextDb`, `tr()` and its marks, the Language tab, pad input, glyphs and prompts, their tests. Every word stands where it is said, as the player read it before; the content's words come from the content (`ContentText`), so the importer writes sticker and Integrity itself.
+- Keyboard keys, their hints and their rebinding stay. An old settings file may still hold a language or a glyph set: it is read without a complaint and not written again.
+- The Steam Deck's own first-start settings go with it: it is a pad machine.
+- The merge driver for `strings.csv` is gone: run `python tools/git/merge_drivers.py install` once more, or remove `merge.rc-csvkeys` from `.git/config`; leaving it does no harm.
+- `tools/cleanup` stays until every open branch has run it, then it goes.

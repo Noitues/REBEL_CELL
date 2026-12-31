@@ -418,7 +418,7 @@ Story beats, voice and Terminal events are kept from the earlier design where th
 - **9.3 Heat feedback:** Heat shows in the world (alarm beacons, then searchlights, then police lights as bands rise;
   distortion pulses when a mark is crossed), never as a HUD tint. A full-screen glitch is an Options extra, off by default.
 - **9.4 Input:** hover for previews and right-click to inspect; Space ends the turn, Z or Ctrl+Z undoes, number keys play
-  cards. Red is reserved. Text scale, high contrast and gamepad are deferred until gameplay is final.
+  cards. Red is reserved. Text scale and high contrast are deferred until gameplay is final. Mouse and keyboard only, English only (designer 2026-12-30).
 
 ## 10. Audio
 Kept from the earlier design: a click for each wheel step, a heavy hit on a take, music by context (HQ and city lo-fi,

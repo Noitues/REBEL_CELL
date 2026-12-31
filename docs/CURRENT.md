@@ -155,4 +155,4 @@ Nothing is open now.
 - [ ] `CLAUDE.md`: the first lines (30-tick wheels, current milestone) and this page first under "Read before working".
 - [ ] Mark `MILESTONES.md`, `GAP_ANALYSIS.md` and the old handoffs as history, at their top.
 - [ ] Every session, helper and art session starts from this page and changes it with its work.
-- [ ] Take out gamepad and translation: the options page's Language tab and pad glyphs, pad prompts and pad input in the scenes, `pad_glyph.gd`, the export tool, and their tests. Keyboard focus and keyboard prompts stay.
+- [x] Take out gamepad and translation (31 Dec, `tools/cleanup/`; that folder goes once every open branch has run it): the options page's Language tab and pad glyphs, pad prompts and pad input in the scenes, `pad_glyph.gd`, the export tool, and their tests. Keyboard focus and keyboard prompts stay.
