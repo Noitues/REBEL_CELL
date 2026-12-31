@@ -1,5 +1,30 @@
 # Report: city (newest first)
 
+# ONE WINDOW-GOLD, LAST ROUND: 491340e54
+
+Your six points on top of d0f1a5f2d. Pairs in `films/pairs/`, 1920x1080, no captions, before = d0f1a5f2d. You asked for HQ HURT and LATE; the other three states are there too. For HQ HURT also `4_hq_hurt_before_2c3e772d8.jpg`, the older picture.
+
+1. **Ours is one gold** in every state. Quarters differ by brightness (four steps, never the same side by side) and by their windows: close together, whole lit floors, or few. No other hue is left on our ground but the pink of home.
+2. **HQ hurt:** health strip back to full size; marker off the pink, on the outer side; the ground beside the fire darker, the rest of ours a step darker, so that the fire is the brightest. The line to the marker is longer for it, and it crosses the pink.
+3. **Late:** the disc and its name are on SOLACE's side, left of the foot. While it can be taken, the tower burns bright green, whatever powers it has lost, with its beam.
+4. **After a win:** the glow is about a third of before; windows are visible. The bright edge stays.
+5. **Raid announced:** the thin first stretch runs straight, round our ground. It no longer follows the streets.
+6. **Nobody's ground:** at most 12 neon groups, blue or violet, calm between them; three signs to read on the first evening (NOODLES, ARCADE, 24H). They are real signs in the 3D city, far from every place's name, and go out when the ground there is ours or close to ours. HOTEL lies outside the picture.
+
+**Where I am least sure:**
+- Late, the quarters are apart but close; hue was what told them apart best.
+- The three words are mine. They are shops, not places. One list in `city_neon.gd` changes them.
+
+**Tests:** 75 scripts chosen by the change against hub 1a3cbdab0: 727 tests, 0 failing, 9 pending. New: neon groups off every place, ours one hue, no detour. Fast tier and full suite: not run, for your gate.
+
+**Cost** (software renderer, both states twice in turn): 702 / 696 ms a picture against 637 / 579 ms for 9f936b9b1, about 15 % more, within the scatter of the last rounds (12 to 16 %).
+
+**Looked at as well:** title, street from low, raid map: no script or shader errors.
+
+**Not looked at in motion:** the glow of a new place joining, the ending after SOLACE falls, the end of a campaign.
+
+**Merge:** on my branch as it is, no hub merged. The blinking red ring is runend's, on batch 32; I have not touched `_follow` or `draw_way_again` this round.
+
 # NEON BACK, OURS DEEPER: d0f1a5f2d
 
 Your six points on top of 2c3e772d8. Pairs in `films/pairs/`, 1920x1080, no captions. Before = the five stills taken at 8a74cbf17; 2c3e772d8 after it changed only the raid preview, which none of the five shows.
