@@ -9,7 +9,7 @@
   - The two cars belonged to the jam and drove straight through the stall. Cars whose way in crosses the stall or the market are now left out; a test looks for cars in the stall.
 - **Also changed since the first sheet:** he no longer drops to his knees when the jam closes, he stays on his feet until the market has him.
 - **Walls' coloured edge light: not in.** It is on their branch, not in the hub. Once you have merged both, it should fall on him by itself, as it is in the shader of all machines. `raid_body.gdshader` has a small change of mine too (`dark`: lamps off), so expect to merge that file. I have not tried the two together.
-- **Checks:** all raid tests 503, 502 passing, 0 failing, 1 pending. Pre-check against the hub `814cab38e`: 50 tests, 0 failing. Visual lint and suite integrity pass. Not run: the wide selection and the full suite.
+- **Checks:** all raid tests 503, 502 passing, 0 failing, 1 pending (a SENTRY golden, not from this work). Pre-check against the hub `814cab38e`: 50 tests, 0 failing. Visual lint and suite integrity pass. Not run: the wide selection and the full suite.
 - **Hub `814cab38e` is merged in.** Three conflicts in wording and one test list entry, your side kept.
 - **CURRENT.md:** no row changed. DECISIONS.md and `docs/storyboards/raid/market_day.md` are up to date.
 
