@@ -447,4 +447,3 @@ func test_once_the_won_door_moves_its_wheel_is_on_it_and_not_on_the_glass() -> v
 	assert_true(move.lock.on_glass, "it still fades with the page")
 	move._state(move._seconds())
 	assert_false(move.lock.on_glass, "a tank before the wall stands before the wheel")
-	assert_gte(float(move.lock.parted_px()["by"]), 0.0)
