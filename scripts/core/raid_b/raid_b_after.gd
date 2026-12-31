@@ -33,6 +33,7 @@ static func close(next: RaidBNext, data: RaidBAfterData, stand: RaidBStand, s: R
 		then.late += 1
 	elif is_extra:
 		then.extra += 1
+	out.credits = s.haggled
 	then.locks = {}
 	then.bag_blocks = 0
 	then.bag_traps = PackedStringArray()
@@ -83,7 +84,7 @@ static func _lose_ground(out: RaidBAftermath, w: RaidBWorld, s: RaidBState) -> v
 			then.open.append(d)
 
 
-## Roadblocks and traps nobody used, on ground we keep: those in the streets of this raid, and older ones elsewhere.
+## Roadblocks and traps nobody used, on ground we keep: those in the streets of this raid, and older ones elsewhere. What was bought for the raid is gone.
 static func _leave_pieces(then: RaidBStand, hold: RaidBHold, s: RaidBState) -> void:
 	var m := s.map
 	var blocks := PackedInt32Array()
@@ -91,12 +92,12 @@ static func _leave_pieces(then: RaidBStand, hold: RaidBHold, s: RaidBState) -> v
 		if not m.city_street.has(e):
 			blocks.append(e)
 	for e in s.blocks:
-		if not m.steel[e]:
+		if not m.steel[e] and not s.hired.has(e):
 			blocks.append(m.city_street[e])
 	then.standing_blocks = PackedInt32Array(Array(blocks).filter(func(e: int) -> bool: return hold.streets[e] == RaidBHold.YOURS))
 	var traps: Array[RaidBTrap] = then.standing_traps.filter(func(t: RaidBTrap) -> bool: return not m.city_corner.has(t.corner))
 	for t in s.traps:
-		if t.sprung:
+		if t.sprung or t.bought:
 			continue
 		var lies := RaidBTrap.new()
 		lies.corner = m.city_corner[t.corner]

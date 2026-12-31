@@ -21534,9 +21534,30 @@ new raid without a table of its own. Read, never written:
 - **PACK RAT, SCORCHED EARTH, EARLY WARNING:** as talent and doctrine of the campaign.
 - What stands in the streets, whom they came for and how many raids there were comes from the stand the last raid left.
 
-Open questions for the designer:
-- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet: a raid gets none.
-- The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
+- **The way back** (`RaidBCampaign.take`): every site of a lost district is the corp's again, who was lost is gone as after a lost run (their weapons stay as far
+  as there is room), our HQ loses the same share of its health, whoever stood on lost ground falls back to our HQ. Heat stays: only runs move it. What only
+  the raids know is kept in `BCampaignState.raid_b`; it is not saved, because a save is replayed.
+
+- EARLY WARNING says what it does in this raid, in J2.13's own words: "A raid shows all its groups from the start." The old raid, as long as it is played,
+  still only shows one round more.
+
+Open questions for the designer (answered for now by the orchestrator, the designer can overturn both):
+- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet. For now: none in the first joined version, the raid takes an empty list.
+- The campaign starts with no district of ours, the browser build with three. For now: a raid goes for our HQ then, that is the pressure wanted; but none may
+  come before the first run has been played.
+
+## 2026-12-31: KEEP IT HERE only in the streets of the raid just fought; which raid is due
+
+- After a raid played in the game a play is offered only with a place in that raid's own streets (`RaidBKeep`, `here`), for the raid's map cannot show another. One
+  that fits nowhere there is not offered. The browser build looks all over our ground; without `here` the rule is still the browser's, and held against it.
+- `RaidBCampaign.waiting` / `following`: the raid the campaign has called (a Heat mark's, or after a fight lost against the boss the last kind, which comes for our
+  HQ), and the one after it. The last kind is HARD, the others are not for now; the browser makes one HARD too when a run of tier 2 or 3 draws it.
+- A finished raid is ONE input of the campaign, `raid_b:` and the player's moves as JSON (`RaidBFought`, `RaidBInput`). The campaign opens the raid itself, plays it again
+  and works out the result; the board hands over none. It is refused, with nothing changed, when no raid waits or it is not over. A save is still its seed and its inputs.
+- Such a raid stands in the campaign's list of raids like the old ones: the armory has fresh goods after it, the end page counts it, doctrines and the bench get what every
+  raid gives them. HELD (also for the milestone) is a raid in which everything was burned, for the site they come for is lost in every one; OVERRUN one in which our HQ fell.
+- Open question for the designer: SCORCHED EARTH takes health from the corp's HQ for every raid that costs us a site. With the new rules that is every raid. Kept as it is.
+- The runner's photo at a run's end showed the hacker's face for every class (`RunOnStreet.who` gave the class, not its portrait). Now it is their own, as in the city.
 
 ## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
 
@@ -21569,3 +21590,5 @@ Open questions for the designer:
 - Cards still in the draw pile are painted ahead too, one a picture: no plate stands in for a card on a new turn.
 - Shop, layout untouched: the counter goes on to the window's edges under warm, cyan and magenta light; the clerk's lines are larger, whole and lighter. Who carries an implant is said as "works for OZZY".
 - Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.
