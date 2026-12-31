@@ -125,7 +125,7 @@ func _settle() -> void:
 	var units := (_marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and not _marks._told(u).has("at"))
 	var heaps := laid(_marks, units)
 	var order := heaps.keys()
-	order.sort()
+	IdSort.sort_ids(order)
 	var sizes := {}
 	for c: int in order:
 		sizes[c] = _boxes(heaps[c])
