@@ -1,7 +1,7 @@
 class_name BWorkshopScreen
 extends Control
 ## SC1 (B-107 plates, NOTES section 2; designer 2026-11-16 "separate high-quality screens, not one tabbed overlay"): the
-## shared frame of the HQ workshop screens (Talents, the ARCHIVE), an overlay on the city
+## shared frame of the ARCHIVE, an overlay on the city
 ## map: the map dimmed and blurred behind it, the door column (CREW / MARKET / DEFENSE, the active door ringed), the HUD
 ## tape (HQ integrity, credits, Heat), HQ / WORKSHOP with the screen's title, its sibling tabs, ESC. A screen extends
 ## this and builds its page in `_build_page`. Signal Up, Call Down: the screens emit move ids (`intent`), BGame applies
@@ -18,7 +18,6 @@ signal tab_requested(tab: String)
 signal defense_requested()
 
 const TAB_WEAPONS := "weapons"
-const TAB_TALENTS := "talents"
 ## PTH1 HQ8: the DOSSIER (the HQ's TALENTS door): a screen of its own, not one of the sibling tabs.
 const TAB_DOSSIER := "dossier"
 ## The one tab left; weapons are bought in WAR CHEST, on the table of HQ (HqTable).
