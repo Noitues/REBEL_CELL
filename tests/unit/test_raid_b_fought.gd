@@ -1,0 +1,96 @@
+extends GutTest
+## A finished raid as one input of the campaign (`RaidBFought`): the campaign plays it again from what the player did and comes to the same end.
+
+var _g: BCampaignSession
+var _reads: RaidBCampaign
+var _last: int = RaidBNextCheck.RULES.last_kind
+
+
+func before_each() -> void:
+	_g = _campaign()
+	_reads = RaidBCampaign.in_the_city()
+
+
+## A campaign that holds two sites, and the raid of the first Heat mark waits.
+func _campaign() -> BCampaignSession:
+	var g := BCampaignSession.new_campaign(2)
+	for i in g.pick_n():
+		g.move("op:%s" % g.c.cand[i].cls)
+	g.move("start")
+	for id: String in ["C1", "D1"]:
+		g.c.claim_seq += 1
+		g.c.site(id)["state"] = "claimed"
+		g.c.site(id)["claimedAt"] = g.c.claim_seq
+	g.heat_add(30)
+	g.maybe_raid()
+	return g
+
+
+## The raid that waits, played to its end: [the raid, its moves, how the campaign stood before].
+func _played() -> Array:
+	var now := _reads.waiting(_g, _last)
+	var next := RaidBNext.new(RaidBFought.ground())
+	var raid := RaidB.open(next.order(next.ground.the_city(), now.stand, now.kind, now.hard), next.ground, RaidBJudge.RULES)
+	var moves := RaidBPlayer.play(raid)
+	assert_eq(raid.state.phase, RaidBState.Phase.DONE, "the player came to the end")
+	return [raid, moves, now]
+
+
+func _as_move(moves: Array) -> String:
+	return "%s:%s" % [RaidBFought.MOVE, JSON.stringify(moves)]
+
+
+## What the raid changed, as text.
+func _told(g: BCampaignSession) -> String:
+	return var_to_str([g.digest(), RaidBScout._values(g.c.raid_b), g.c.lost_ops, g.c.rctx])
+
+
+func test_the_campaign_plays_it_again_and_goes_on() -> void:
+	var played := _played()
+	var now: RaidBWaiting = played[2]
+	var next := RaidBNext.new(RaidBFought.ground())
+	var after := RaidBAfter.close(next, load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData, now.stand, (played[0] as RaidB).state)
+	var heat := _g.c.heat
+	assert_eq(_g.move(_as_move(played[1])), {"ok": true})
+	assert_eq(_g.c.raid_b.raids, 1)
+	assert_eq(_g.c.raid_b.hq, after.stand.hq)
+	assert_eq(_g.c.raid_b.held, after.stand.held)
+	assert_eq(_reads.held(_g.c), after.stand.held)
+	assert_eq(_g.c.heat, heat)
+	assert_eq(_g.c.screen, BCampaignState.SCREEN_MAP)
+	assert_eq(_g.c.rctx, {}, "it is fought")
+	assert_null(_reads.waiting(_g, _last))
+	var again := _campaign()
+	again.move(_as_move(played[1]))
+	assert_eq(_told(again), _told(_g), "the same moves, the same campaign")
+
+
+func test_a_kept_work_stays_and_only_one_that_was_offered() -> void:
+	var played := _played()
+	var raid: RaidB = played[0]
+	var now: RaidBWaiting = played[2]
+	var next := RaidBNext.new(RaidBFought.ground())
+	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
+	var after := RaidBAfter.close(next, numbers, now.stand, raid.state)
+	var then := _reads.following(_g, _last)
+	var keep := RaidBKeep.new(next.ground, numbers, RaidBJudge.RULES, after, next.order(next.ground.the_city(), after.stand, then.kind, then.hard), 0, raid.state.map)
+	assert_gt(keep.offers.size(), 0, "this raid had a play worth keeping")
+	var before := _told(_g)
+	assert_false(_g.move(_as_move(played[1] + [{"do": "keep", "work": {"kind": "NONE", "e": 1}}]))["ok"])
+	var work := keep.offers[0].at
+	assert_eq(_g.move(_as_move(played[1] + [{"do": "keep", "work": work}, {"do": "nothing"}])), {"ok": true})
+	assert_ne(_told(_g), before)
+	assert_eq(_g.c.raid_b.lasting.back()["kind"], work["kind"])
+	assert_eq(RaidBBuild.is_same_spot(_g.c.raid_b.lasting.back(), work), true)
+
+
+func test_what_is_no_finished_raid_changes_nothing() -> void:
+	var moves: Array = _played()[1]
+	var was := [_g.c.screen, _g.c.credits, _g.c.hq_hp, _g.c.crew.size(), _g.c.rctx.duplicate(true)]
+	for no: Array in [[], moves.slice(0, -1), [{"do": "fly"}]]:
+		assert_false(_g.move(_as_move(no))["ok"])
+	assert_false(_g.move(RaidBFought.MOVE + ":not a list")["ok"])
+	assert_eq([_g.c.screen, _g.c.credits, _g.c.hq_hp, _g.c.crew.size(), _g.c.rctx], was)
+	assert_null(_g.c.raid_b)
+	_g.move(_as_move(moves))
+	assert_false(_g.move(_as_move(moves))["ok"], "no second time")
