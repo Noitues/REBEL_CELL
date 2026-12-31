@@ -85,6 +85,7 @@ var _in := 0.0  # how far it is there
 var _goal := 0.0
 ## Where what stands before the event is cut away (city metres), INF: nowhere.
 var _open_on := Vector2.INF
+var _open_wide := 0.0  # how far round it; 0: as the look says
 var _peopled := false  # someone is, or was, in the picture of this event
 var _stay := 0.0  # seconds until it goes back (INF: the player looks)
 var _combo_open := false  # the camera stays for the second half of a combo
@@ -406,6 +407,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		var n := int(q["trap"])
 		var box := RaidBoardMarks.fresh_box(before, _frame)
 		var jam := RaidBoardEvent.is_jam(_frame, n)
+		_open_wide = 0.0
 		_open_on = model.corners[n] if jam else (q["place"] if box >= 0 and n < 0 else Vector2.INF)  # a highway over it is cut away
 		event.took(q, _frame)
 		_begin(q, event.room(q, _frame))
@@ -784,6 +786,12 @@ func drag(by: Vector2) -> void:
 	stage.push(_close, 1.0)
 
 
+## Down in the street the houses before city point `at` sink, `wide` metres round it; INF: none.
+func sink_before(at: Vector2, wide: float) -> void:
+	_open_on = at
+	_open_wide = wide
+
+
 ## Where a raid ends: the camera goes to the site, with room beside it for what is asked and for the report.
 func _go_to_the_door(jump: bool) -> void:
 	if _door:
@@ -796,6 +804,7 @@ func _go_to_the_door(jump: bool) -> void:
 	var where := {}
 	for p in _parts:
 		where.merge(p.door(target))
+	sink_before(Vector2.INF, 0.0)
 	if not where.is_empty():
 		_go_close(stage.area_with(where["at"], where["wide"], where["to"]))
 	else:
@@ -894,7 +903,7 @@ func _process(delta: float) -> void:
 			p.arrived(phase)
 	for p in _parts:
 		p.advance(delta)
-	stage.open_up(_open_on, look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
+	stage.open_up(_open_on, _open_wide if _open_wide > 0.0 else look.open_wide, smoothstep(0.4, 1.0, _in) if _open_on != Vector2.INF else 0.0)
 	_light_panels(delta)
 	_make_way(delta)
 	_dim_go(delta)

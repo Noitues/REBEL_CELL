@@ -31,6 +31,8 @@ const MODELS := {
 ## How much of a model the foam hides (share of its height).
 ## No two of them walk in step (radians of the gait).
 ## Who stands keeps so much of the way it looked: from so high up a leg that is further off goes behind the body.
+## A scout that stands is square to us but for this share of what it was off: on the slant one leg points straight away from us, up into the air.
+const SQUARE := 0.3
 ## Under a container a unit is pressed so much wider, and is seen for so many seconds as it lands.
 const SPREAD := 1.25
 const UNDER_FOR := 0.36
@@ -368,6 +370,8 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	st["way"] = goal
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
+	if went <= 0.01 and kind == "SCOUT" and held == 0.0 and not q.has("presses"):
+		goal = lerpf(goal, squared(goal), low)
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
 	if q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who walks across the picture is half turned to us, or its far leg is lost behind it
@@ -485,6 +489,12 @@ func _danger(id: int, q: Dictionary, st: Dictionary, k: Dictionary) -> void:
 		st["to"] = atan2(foot.x, foot.z)
 		return
 	st["to"] = wrapf(_yaw({"look": way.normalized()}, 0.0) - float(st["yaw"]), -PI, PI)
+
+
+## Where a scout that would stand turned by `yaw` (radians) stands instead: nearer the next quarter turn.
+static func squared(yaw: float) -> float:
+	var quarter := roundf(yaw / (PI * 0.5)) * PI * 0.5
+	return quarter + (yaw - quarter) * SQUARE
 
 
 ## The way it faces: where it goes, or as it did.
