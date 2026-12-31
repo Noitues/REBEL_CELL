@@ -46,13 +46,17 @@ Everything after a "+" is **not shown by the port today**.
 - Text goes through `tr` / `TextDb`: leave it, no new keys.
 
 ## What of ours goes
-**Goes with the pages:** `notebook_look` (+ `.tres`), `notebook_kit`, `notebook_cover`, `talent_wheel`, `root_wheel`, `root_sign`, `sticker_hand`, `buff_card` (+ look), `panel_sheet`, `panel_lens`, and `panel_facts` once the raid and the labs no longer read it. **Stays until ruled:** `panel_memo` (the boss's paper), `panel_offer`, `choice_mark`, and `panel_kit` (the first night draws with it).
+**Goes with the pages:** `notebook_look` (+ `.tres`), `notebook_kit`, `notebook_cover`, `talent_wheel`, `root_wheel`, `root_sign`, `sticker_hand`, `buff_card` (+ look), `panel_sheet`, `panel_lens`, and `panel_facts` once the raid and the labs no longer read it. **Stays:** `panel_memo` (the boss's paper, ruled), `panel_offer`, `choice_mark`, and `panel_kit` (the first night draws with it).
 
-**Clashes on the day of the join:** `NotebookLook`, `NotebookCover` and `TalentWheel` are class names on both sides, and `content/config/notebook_look.tres` is the same path with other contents. Two classes of one name do not load: ours must be renamed before the join. I can do that now, on my branch, without merging.
+**Clashes on the day of the join:** `NotebookLook`, `NotebookCover` and `TalentWheel` are class names on both sides, and `content/config/notebook_look.tres` is the same path with other contents. Two classes of one name do not load: ours are renamed in the join's merge (`PanelNotebookLook`, `PanelNotebookCover`, `PanelTalentWheel`, `panel_notebook_look.tres`).
 
-**Order:** rename ours; join; session through `PanelPlace`; CREW; HQ; look-up; mend the list; delete ours.
+**Order:** join; session through `PanelPlace`; CREW; HQ; look-up; mend the list; delete ours.
 
-## To rule
-1. HQ tab = the ARCHIVE at OUR CELL (**my pick**), or the port's HQ screen, read only outside the map?
-2. LOST page: keep it as a third spread of CREW (**my pick**; the state must then keep the person, not only the name), or drop it?
-3. The boss's paper: a page of the ARCHIVE (**my pick**), or drop it?
+## Ruled (orchestrator, 2026-12-31)
+1. The HQ tab opens the ARCHIVE at OUR CELL. The port's HQ and weapons screens are places opened from the city map.
+2. The page for lost crew stays; the state must then keep the person, not only the name.
+3. The boss's paper becomes a page of the ARCHIVE. PAUSE stays as it is.
+4. In a fight or a run CREW shows who is out with their real health, and offers no move the game refuses.
+5. ENEMIES fills as they are met. No weapon stickers in the ARCHIVE. Light tape on the photos. Prices on HQ in paper ink.
+
+This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and starts on that merge once it is pushed. The three classes and the `.tres` are renamed in the merge: **not again here**.
