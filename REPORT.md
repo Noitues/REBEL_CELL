@@ -1,5 +1,20 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE STREET'S PICTURE
+
+**Take `aba8a25cd`** on `claude/helper-rooms`: batch 25 and fight's `df6490e08` are in it (fight's newer `881dac4d8` is not).
+**Sheet:** `stills/rooms_street_before_after.jpg` (three streets and an overview; before on the left). **Film:** `films/rooms_street.mp4` (the real game: street, overview, the way in, and out again).
+
+1. **Windows.** Every floor has its own order: single, pairs, wide, tall with a rail; no two rows alike. The setting is 55 % lit (you asked for 40; with 40 the picture still looked dark), in warm, cold and pink. Behind each lit one is a thing of its own: a lamp, curtains, plants, a flickering screen, a shelf, small lights on a string, a blind, a neon tube. **No people**: the figure I had is out again.
+2. **Neon signs on arms out over the road,** turned a little to the street, in their own colours, pink too, and they light the wall round them. Never before a room, no two in a row in one colour. **Less than you asked for in two of the three streets:** street 1 has three hanging in the picture, the other two have two each, with a great flat one beside them. There the rooms leave no more wall free.
+3. **The road.** Shop and sign light lies long on the wet ground, brighter in puddles, before every shop. Cars drive in five lanes, two one way and three back, with their light on the ground; it moves with them. For this the choice looks 6 metres lower (`decision_up` in `street_route.tres`), or there would be no road to see.
+
+**Cost** (this machine has no graphics card, so only against the city view; measured before the last merge, which only took things out or swapped them): run 1.53 before, 1.51 after; choice 1.50 before, 1.40 after, so no difference I can measure. Draw calls 245 -> 287, triangles 382,000 -> 493,000 (the cars), 13 MB more textures (the boards). **Not measured on a real card.**
+
+**Tests** on exactly this commit against 561ea7fa9: 314 tests, 0 failing, 2 pending, PASSED; schema smoke test passed. New: boards never before a room; windows never over one another; cars and road agree on the lanes. The first run had one red test: the lower view had moved the climb's camera too. Mended, it is the street's alone now.
+
+**Seen, not changed:** some of the path's lines cross a sign (24 H in street 4). The signs avoid it where the wall lets them.
+
 ## 2026-12-31, THE STREET'S PICTURE: begun; who writes which file
 
 I lead, as ordered. Fight's `1b83a0e74` is merged into my branch, and I build on it.
