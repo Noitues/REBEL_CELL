@@ -10990,3 +10990,10 @@ Ruled by the orchestrator, 2026-12-31:
 
 - With the city as the map, every third won run (`hq_event_every_runs`) stayed on its last picture for good: the HQ page went on to the event at once, while the bridge from the run waited for the HQ page. The same after CONTINUE at the title. Now the city comes first and tells what the run changed, then the event opens (`HqScene._open_owed_event`).
 - A run after which the campaign is over: its last picture goes as the campaign's end page comes, not in one frame.
+
+## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
+
+- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
+- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
+- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
