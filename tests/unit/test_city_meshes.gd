@@ -25,7 +25,10 @@ func after_all() -> void:
 
 
 func _verts(m: ArrayMesh) -> PackedVector3Array:
-	return m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var out := PackedVector3Array()
+	for s in m.get_surface_count():
+		out.append_array(m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX])
+	return out
 
 
 ## The corners of all triangles of `meshes`, sorted.
@@ -43,7 +46,9 @@ func _corners(meshes: Array[ArrayMesh]) -> PackedVector3Array:
 ## World middles of the houses of `m`, each once.
 func _middles(m: ArrayMesh) -> Dictionary:
 	var out := {}
-	var who: PackedFloat32Array = m.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM1]
+	var who := PackedFloat32Array()
+	for s in m.get_surface_count():
+		who.append_array(m.surface_get_arrays(s)[Mesh.ARRAY_CUSTOM1])
 	for i in range(0, who.size(), 4):
 		if who[i + 3] > 0.0:
 			out[Vector2(who[i], who[i + 1]) / _look.metre] = who[i + 3]
@@ -69,7 +74,7 @@ func test_every_block_has_one_build() -> void:
 	var near := _holder.borrow_near("works")
 	assert_between(near.quarter.size(), 30, 200)
 	var lost := 0
-	var houses := _middles(near.houses)
+	var houses := _middles(near.whole())
 	var filled := {}
 	for p: Vector2 in houses:
 		var b := far.blocks.block_at(p)
@@ -101,7 +106,7 @@ func test_the_thread_builds_what_a_direct_call_builds() -> void:
 	var direct := CityNear.of_raid(_model, _look, far)
 	var near := _holder.borrow_near("works")
 	assert_true(_verts(far.mass) == _verts(_holder.borrow_far().mass))
-	assert_true(_verts(direct.houses) == _verts(near.houses))
+	assert_true(_verts(direct.whole()) == _verts(near.whole()))
 	assert_true(_verts(direct.shades) == _verts(near.shades))
 	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
 
@@ -126,6 +131,13 @@ func test_a_great_block_is_one_pyramid() -> void:
 					return
 
 
+func _bare(city: RaidBoardCity) -> RaidBoardModel:
+	var out := RaidBoardModel.new()
+	out.city = city
+	out.data = {"blocks": CityFar.nobodys(city), "streets": [], "targets": [], "box": [0.0, 0.0, 0.0, 0.0]}
+	return out
+
+
 func test_a_spot_and_letting_go() -> void:
 	var holder := CityMeshes.new()
 	holder.open(DIR + "city.json", _look)
@@ -135,13 +147,9 @@ func test_a_spot_and_letting_go() -> void:
 	assert_null(holder.borrow_spot(SITE))
 	var spot := holder.borrow_spot(SITE + Vector2(900, 0))
 	assert_gt(_verts(spot.whole()).size(), 1000)
-	var direct := CityNear.new()
-	var bare := RaidBoardModel.new()
-	bare.city = holder.borrow_far().city
-	bare.data = {"blocks": CityFar.nobodys(bare.city), "streets": [], "targets": [], "box": [0.0, 0.0, 0.0, 0.0]}
-	direct._houses(bare, _look, holder.borrow_far(), spot.quarter)
+	var mesher := CityNear.new()._houses(_bare(holder.borrow_far().city), _look, holder.borrow_far(), spot.quarter)
 	assert_gt(spot.tiles.size(), 1)
-	assert_true(_corners(spot.tiles) == _corners([direct.houses]), "in tiles stands what stood in one mesh")
+	assert_true(_corners(spot.tiles) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
 	holder.drop_spot(SITE + Vector2(900, 0))
 	var kept: WeakRef = weakref(spot)

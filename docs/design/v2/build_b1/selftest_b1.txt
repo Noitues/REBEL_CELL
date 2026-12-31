@@ -1,0 +1,9 @@
+B1 selftest {}: PASS; preview==resolve 1394 END TURN options; replays 4; hooks-off == N1 pool 12; live: shot-chip slice fires 0, block-chip landings 0, free soaks 0, Bugs drawn 0 []
+B1 selftest {'E_FW': 'shot:0,shot:4,shot:2'}: PASS; preview==resolve 1339 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 2977, block-chip landings 0, free soaks 0, Bugs drawn 0 []
+B1 selftest {'E_FW': 'block:1,block:3,block:5'}: PASS; preview==resolve 1222 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 0, block-chip landings 1334, free soaks 0, Bugs drawn 0 []
+B1 selftest {'E_FREESOAK': '2'}: PASS; preview==resolve 1468 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 0, block-chip landings 0, free soaks 691, Bugs drawn 0 []
+B1 selftest {'E_BUG': '2'}: PASS; preview==resolve 1380 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 0, block-chip landings 0, free soaks 0, Bugs drawn 240 []
+B1 selftest {'E_FREESOAK': '2', 'E_FW': 'shot:0,shot:4,shot:2', 'E_TIER': '3', 'E_NODEN': '0,0,10,3,6,0', 'E_WU': '3', 'E_WMAX': '5'}: PASS; preview==resolve 1483 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 3417, block-chip landings 0, free soaks 687, Bugs drawn 0 []
+B1 selftest {'E_BUG': '2', 'E_TIER': '3', 'E_NODEN': '0,0,10,3,6,0', 'E_WU': '3', 'E_WMAX': '5'}: PASS; preview==resolve 1432 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 0, block-chip landings 0, free soaks 0, Bugs drawn 240 []
+B1 selftest {'E_BUG': '1', 'E_FREESOAK': '1', 'E_FW': 'shot:0,block:1,shot:4', 'E_TIER': '4', 'E_NODEN': '0,0,10,3,6,0', 'E_WU': '3', 'E_WMAX': '6'}: PASS; preview==resolve 1470 END TURN options; replays 4; hooks-off == N1 pool 0; live: shot-chip slice fires 2204, block-chip landings 708, free soaks 448, Bugs drawn 120 []
+DONE

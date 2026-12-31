@@ -5,6 +5,8 @@ extends CityView
 
 ## A place was pressed where a choice waits: our HQ, or that of somebody's photo.
 signal waiting_pressed(site: int)
+## The sign of a level was pressed on the photo of `person` (in `model.crew`) in the hand; the photo itself is still taken up to be sent.
+signal level_pressed(person: int)
 ## All of a run is told: the city is the player's again.
 signal answered
 
@@ -51,11 +53,31 @@ func _init() -> void:
 ## See CityView.
 func open(city: String, map: Texture2D, from: float, to: float, p_model: CityViewModel) -> void:
 	super(city, map, from, to, p_model)
-	signs = AnswerNews.new(stage)
+	signs = AnswerNews.new(stage, hand)
 	signs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	signs.z_index = 2  # over the photo it stands at
 	add_child(signs)
 	signs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_what_waits()
+
+
+## See CityView: with new facts it is new what waits to be chosen.
+func show_model(p_model: CityViewModel, by: String = "") -> void:
+	super(p_model, by)
+	if signs != null and case == null:
+		_what_waits()
+
+
+## The signs of what waits by the facts alone, as in a game that was loaded: at our HQ, and at who stands at a place. (In the hand the photo says it.)
+func _what_waits() -> void:
+	var waits := []
+	if model.choices > 0:
+		waits.append([CityViewModel.HOME, AT_HOME])
+	for p in model.crew:
+		if p.get("level", false) and int(p.get("site", NOWHERE)) != NOWHERE:
+			waits.append([int(p["site"]), AT_PHOTO])
+	signs.state["waits"] = waits
+	signs.queue_redraw()
 
 
 ## The run `turn` is over: gets ready to tell it, on the city as it stood before. `take_over` and `play` start it.
@@ -143,6 +165,8 @@ func take_over(end: RunEndStage) -> void:
 	_end = end
 	if end != null:
 		_wall = end.hand_over()
+	elif case.site != NOWHERE:  # nobody hung the photo up: beside the light that runs through the street, not on it
+		_wall = Vector4(tell.wall_at.x, tell.wall_at.y, tell.wall_size, look.tilt_deg)
 	_asleep = false
 	show()
 	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
@@ -173,8 +197,14 @@ func way_seconds() -> float:
 	return _way.seconds() + tell.breath
 
 
+## The camera has come to rest over the city and tells: what stands at its places can be used.
+func stands() -> bool:
+	return playing and clock >= way_seconds()
+
+
 func seconds() -> float:
-	return way_seconds() + CityNews.seconds(told.news)
+	var counts := tell.money_seconds + tell.money_stays if case.after.money != case.before.money else 0.0
+	return way_seconds() + maxf(CityNews.seconds(told.news), counts)
 
 
 func play() -> void:
@@ -204,10 +234,20 @@ func _process(dt: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var b := event as InputEventMouseButton
 	var calls := _waits_under((event as InputEventMouse).position) if case == null and event is InputEventMouse else NOWHERE
-	if signs != null and signs.hot != calls:
+	var person := signs.face_at((event as InputEventMouse).position) if case == null and event is InputEventMouse and hand.held == NOBODY else NOBODY
+	if signs != null and (signs.hot != calls or signs.hot_face != person):
 		signs.hot = calls
+		signs.hot_face = person
 		signs.queue_redraw()
-	if calls != NOWHERE and b == null:  # one word is enough there: the place's own stay away
+	if person != NOBODY and b == null:
+		_calm()
+		accept_event()
+	elif person != NOBODY and b.is_pressed():
+		if b.button_index == MOUSE_BUTTON_LEFT:
+			signs.hot_face = NOBODY
+			level_pressed.emit(person)
+		accept_event()
+	elif calls != NOWHERE and b == null:  # one word is enough there: the place's own stay away
 		_calm()
 		accept_event()
 	elif calls != NOWHERE and b != null:
@@ -293,6 +333,7 @@ func away(who: String) -> void:
 	var gone := _by_sign(who) if who != "" else NOBODY
 	for i in hand.photos.size():
 		hand.photos[i].modulate.a = 0.0 if i == gone else 1.0
+	signs.away_face = gone
 	signs.away = int(model.crew[gone].get("site", NOWHERE)) if gone != NOBODY else NOWHERE
 	signs.queue_redraw()
 
@@ -313,7 +354,7 @@ func chosen(site: int) -> void:
 func levelled(who: String, n: int) -> void:
 	var site := int(model.crew[_by_sign(who)].get("site", NOWHERE))
 	chosen(site)
-	signs.state["levels"] = signs.state.get("levels", []) + [[site, AT_PHOTO, n]]
+	signs.state["levels"] = signs.state.get("levels", []) + [[site, AT_PHOTO, n, _by_sign(who)]]
 	signs.number = 1.0
 	var fade := signs.create_tween()  # it stands still with the city while a page is open
 	fade.tween_interval(tell.number_stays)
@@ -328,6 +369,8 @@ func beat() -> void:
 
 ## All is told: from here on it is the city view and nothing else, with the signs of what waits.
 func _give_over() -> void:
+	if case == null:
+		return  # it is told already
 	clock = seconds()
 	show_at(clock)
 	if _end != null:
@@ -337,6 +380,7 @@ func _give_over() -> void:
 	world().drop_street()
 	stage.set_seed(NOWHERE)
 	news = false
+	hand.earned = 0
 	for p in hand.photos:
 		p.modulate.a = 1.0
 	choice.site = NOWHERE
@@ -393,6 +437,9 @@ func show_at(t: float) -> void:
 	var ring := 0.0
 	moves.put("heat", case.before.heat)
 	moves.put("heat+", 1.0)
+	moves.put("money", lerpf(case.before.money, case.after.money, clampf((t - way_seconds()) / tell.money_seconds, 0.0, 1.0)))
+	hand.earned = case.after.money - case.before.money if begun else 0
+	hand.queue_redraw()
 	line.add = case.after.heat - case.before.heat
 	line.due = false
 	line.next = _crossed
@@ -423,6 +470,8 @@ func show_at(t: float) -> void:
 				pop = 0.35 * maxf(0.0, 1.0 - into / tell.photo)
 				locked = into >= tell.photo
 				if n.level and into >= tell.photo + tell.padlock:
+					key += "v"  # whoever else could take it shows it too
+					state["waits"] = state["waits"].filter(func(w: Array) -> bool: return int(w[0]) != case.site)
 					state["waits"].append([case.site, AT_PHOTO, 1.0 + 0.7 * maxf(0.0, 1.0 - (into - tell.photo - tell.padlock) / 0.12)])
 			K.POWER:
 				key += "b"
@@ -533,7 +582,7 @@ func _lengths(t: float, state: Dictionary) -> void:
 		levels.append(_opening.length(t, i) if case.after.powers[i] else 0.0)
 		if _opening.named(t, i):
 			var up := world().core.length_of(i)
-			list.append([i, (up.x + up.y) * 0.5, Vector2(_opening.look.names_off, 0), case.after.powers[i]])
+			list.append([i, (up.x + up.y) * 0.5, Vector2(_opening.look.names_off, 0), case.after.powers[i], case.after.power_names[i]])
 	world().core.set_levels(levels)
 	state["lengths"] = list
 
@@ -563,7 +612,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
+	for f: StringName in [&"far", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key or "n" in key else b.near
 	m.open = b.open or "o" in key
@@ -576,7 +625,10 @@ func _model(key: String) -> void:
 		m.ours.append(case.site)
 		m.free.erase(case.site)
 	if "p" in key:
-		m.crew[case.runner] = case.after.crew[case.runner]
+		m.crew[case.runner] = case.after.crew[case.runner].duplicate()
+	if "v" in key:
+		for i in m.crew.size():
+			m.crew[i]["level"] = case.after.crew[i].get("level", false)
 	if "b" in key:
 		m.powers = case.after.powers
 	if "r" in key:

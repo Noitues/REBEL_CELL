@@ -778,7 +778,7 @@ func set_room_bare(id: String, bare: bool) -> void:
 	var elite := false
 	for n: Dictionary in data.run_graph["nodes"]:
 		elite = elite or String(n["id"]) == id and bool(n["elite"])
-	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true)
+	m.mesh = StreetRoomKit.build_mesh(room, kind, elite, _light_color(cfg["elite"] if elite and kind == "router" else cfg["colors"][kind]), cfg, true, true)
 
 
 var _whole: Dictionary = {}  # node id -> the mesh with everything in it, while the room is bare
@@ -818,6 +818,11 @@ func room_corners_px(id: String, at: NetrunPose = null) -> PackedVector2Array:
 			return PackedVector2Array()
 		out.append(s)
 	return out
+
+
+## The line round room `id`'s opening in screen px, closed by its first point (empty when one is behind the camera).
+func room_outline_px(id: String) -> PackedVector2Array:
+	return room_corners_px(id)
 
 
 ## The bounding box of room `id`'s front in screen px (empty Rect2 when not in front of the camera).

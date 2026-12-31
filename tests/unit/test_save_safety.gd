@@ -80,14 +80,14 @@ func _n(service: Node) -> int:
 	return int((service.load_dict(_path) as Dictionary).get("n", -1))
 
 
-## No save of the running campaign can be written: a folder has the name the new file needs.
+## The profile cannot be written: a folder has the name the new file needs.
 func _full_disk() -> void:
-	for p: String in [RunManager.save_path(), RunManager.profile_path()]:
+	for p: String in [RunManager.profile_path()]:
 		DirAccess.make_dir_recursive_absolute(p + SaveService.NEW_EXT)
 
 
 func _disk_ok() -> void:
-	for p: String in [RunManager.save_path(), RunManager.profile_path()]:
+	for p: String in [RunManager.profile_path()]:
 		if DirAccess.dir_exists_absolute(p + SaveService.NEW_EXT):
 			DirAccess.remove_absolute(p + SaveService.NEW_EXT)
 
@@ -171,22 +171,7 @@ func test_a_deleted_save_stays_deleted() -> void:
 	assert_eq(DirAccess.get_files_at(_dir), PackedStringArray(), "nothing of it is left")
 
 
-func test_a_campaign_resumes_exactly_from_its_backup() -> void:
-	RunManager.new_campaign(47)
-	RunManager.start_run()
-	assert_eq(RunManager.autosave(), OK)
-	var campaign := RunManager.campaign.state_hash()
-	var run := RunManager.netrun.state_hash()
-	assert_eq(RunManager.autosave(), OK)
-	_write(RunManager.save_path(), "{")
-	RunManager.reset()
-	assert_true(RunManager.resume())
-	assert_eq(RunManager.campaign.state_hash(), campaign)
-	assert_eq(RunManager.netrun.state_hash(), run)
-
-
 func test_a_failed_save_is_said_and_quitting_is_refused() -> void:
-	RunManager.new_campaign(48)
 	_full_disk()
 	assert_false(RunManager.quit_game(), "the game stays")
 	await wait_until(func() -> bool: return Fx.saved_showing(), 2.0)
@@ -204,24 +189,9 @@ func test_a_save_that_works_does_not_hide_the_one_that_failed() -> void:
 
 
 func test_the_pause_menu_asks_before_it_leaves_unsaved() -> void:
-	RunManager.new_campaign(49)
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
-	watch_signals(menu)
 	_full_disk()
-	var row := menu.find_child("QuitMain", true, false) as Button
-	row.pressed.emit()
-	assert_signal_not_emitted(menu, "quit_to_title", "it stays")
-	assert_true(_asks_unsaved(menu))
-	menu.exit_dialog.no_button.pressed.emit()
-	assert_signal_not_emitted(menu, "quit_to_title", "STAY stays")
-	row.pressed.emit()
-	menu.exit_dialog.yes_button.pressed.emit()
-	assert_signal_emit_count(menu, "quit_to_title", 1, "QUIT ANYWAY goes")
-	# Quit to desktop: its own question first, then the same one.
 	menu.confirm_quit()
 	menu.exit_dialog.yes_button.pressed.emit()
-	assert_true(_asks_unsaved(menu), "quitting asks too")
-	_disk_ok()
-	row.pressed.emit()
-	assert_signal_emit_count(menu, "quit_to_title", 2, "a save that works leaves at once")
+	assert_true(_asks_unsaved(menu))

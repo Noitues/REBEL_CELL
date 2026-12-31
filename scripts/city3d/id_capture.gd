@@ -1,7 +1,7 @@
 class_name IdCapture
 extends RefCounted
 ## NA-ID: the general Godot id capture (PIPELINE_SPEC 12.0). One `write()` call stores `beauty.png`, `id.png`, `depth.png` and
-## `capture.json` for the current camera of a CityView3D (street rig, HQ compound page, landmark or city frame). Views are read, never
+## `capture.json` for the current camera of a CityView3D (street, HQ compound page, landmark or city frame). Views are read, never
 ## changed for good: the id pass swaps materials, hides the network / sky / fog and draws the ground as class 4, and every swap is restored; no
 ## RNG, no save, no world state is touched. Classes and the byte rules: `IdCaptureClasses`, NA_ID_CLASSES.md.
 
@@ -11,18 +11,16 @@ const DEPTH := preload("res://shaders/city/route_depth.gdshader")
 const SETTLE_FRAMES := 3
 
 var view: CityView3D = null
-var rig: RouteRig = null
 var _tree: SceneTree = null
 var _mats: Dictionary = {}  # class -> ShaderMaterial
 var _saved: Array = []  # [mesh, previous material_override, previous visible]
 var _ground_shown: Array[Node3D] = []  # ground nodes visible before the pass (the pass hides them; the capture shows them again)
 
 
-## `p_view`: the CityView3D to read; `p_rig`: its RouteRig when the frame is the street netrun (its rooms, fog and clock join the pass).
-func _init(p_tree: SceneTree, p_view: CityView3D, p_rig: RouteRig = null) -> void:
+## `p_view`: the CityView3D to read.
+func _init(p_tree: SceneTree, p_view: CityView3D) -> void:
 	_tree = p_tree
 	view = p_view
-	rig = p_rig
 
 
 ## Writes the capture into `dir` (made if missing). `meta` keys: `kind`, `view`, `look`, `look_blend`, `corp`, `exempt`, `run`,
@@ -31,7 +29,7 @@ func _init(p_tree: SceneTree, p_view: CityView3D, p_rig: RouteRig = null) -> voi
 ## pixels per class), "beauty", "id", "depth"} (the images).
 func write(dir: String, meta: Dictionary) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var anim := _freeze(meta)
+	var anim_t := float(meta.get("anim_t", 0.0))
 	var beauty := view.get_texture().get_image()
 	beauty.save_png("%s/beauty.png" % dir)
 	_begin_id()
@@ -39,22 +37,14 @@ func write(dir: String, meta: Dictionary) -> Dictionary:
 	var idimg := view.get_texture().get_image()
 	idimg.save_png("%s/id.png" % dir)
 	# depth.png: 16-bit linear camera depth, BU x 100, nearest-sampled, no UI.
-	var quad: MeshInstance3D = null
-	if rig != null:
-		rig.set_depth_pass(true)
-	else:
-		quad = make_depth_quad()
-		view.camera.add_child(quad)
+	var quad: MeshInstance3D = make_depth_quad()
+	view.camera.add_child(quad)
 	await _frames()
 	var dimg := view.get_texture().get_image()
 	Png16.save_gray16("%s/depth.png" % dir, dimg.get_width(), dimg.get_height(), Png16.samples_from_rg(dimg))
-	if rig != null:
-		rig.set_depth_pass(false)
-	else:
-		quad.queue_free()
+	quad.queue_free()
 	_end_id()
-	_thaw(anim)
-	var cap := capture_dict(view, beauty.get_width(), beauty.get_height(), meta, float(anim["t"]))
+	var cap := capture_dict(view, beauty.get_width(), beauty.get_height(), meta, anim_t)
 	var f := FileAccess.open("%s/capture.json" % dir, FileAccess.WRITE)
 	if f == null:
 		return {"ok": false}
@@ -110,7 +100,7 @@ func end_id() -> void:
 	_end_id()
 
 
-## The class of every mesh the pass overrides: {GeometryInstance3D: class} (landmark layer meshes 1, the `id_ground` node of a glb compound 4; the ground meshes and `id_ground` groups 4; `id_link` groups 3; `id_mover` groups 6, a mover under a landmark staying 6; with no rig every other visible mesh outside the buildings is class 2).
+## The class of every mesh the pass overrides: {GeometryInstance3D: class} (landmark layer meshes 1, the `id_ground` node of a glb compound 4; the ground meshes and `id_ground` groups 4; `id_link` groups 3; `id_mover` groups 6, a mover under a landmark staying 6; every other visible mesh outside the buildings is class 2).
 func classify() -> Dictionary:
 	var out: Dictionary = {}
 	var lm := view.layer(&"landmarks")
@@ -137,13 +127,12 @@ func classify() -> Dictionary:
 			if view.is_ancestor_of(n):
 				for m in _meshes(n):
 					out[m] = pair[1]
-	if rig == null:
-		# Everything else still visible (roof props, dressing, heat and fx) is city; the buildings carry their own id_mode and keep it.
-		for g in view.find_children("*", "GeometryInstance3D", true, false):
-			var gi := g as GeometryInstance3D
-			if out.has(gi) or view.camera.is_ancestor_of(gi) or not gi.is_visible_in_tree() or gi.material_override == view.building_material():
-				continue
-			out[gi] = IdCaptureClasses.CITY
+	# Everything else still visible (roof props, dressing, heat and fx) is city; the buildings carry their own id_mode and keep it.
+	for g in view.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if out.has(gi) or view.camera.is_ancestor_of(gi) or not gi.is_visible_in_tree() or gi.material_override == view.building_material():
+			continue
+		out[gi] = IdCaptureClasses.CITY
 	return out
 
 
@@ -181,10 +170,7 @@ func _begin_id() -> void:
 	for n in view.id_ground_nodes():
 		if n.visible:
 			_ground_shown.append(n)
-	if rig != null:
-		rig.set_id_pass(true)
-	else:
-		view.set_id_pass(true, true)
+	view.set_id_pass(true, true)
 	for n in _ground_shown:
 		n.visible = true  # the pass hid the ground; class 4 draws it (a ground the view had hidden stays class 0)
 	var cls := classify()
@@ -204,27 +190,9 @@ func _end_id() -> void:
 			mi.visible = s[2]
 	_saved.clear()
 	_ground_shown.clear()
-	if rig != null:
-		rig.set_id_pass(false)
-	else:
-		view.set_id_pass(false)
+	view.set_id_pass(false)
 
 
 func _frames() -> void:
 	for _i in SETTLE_FRAMES:
 		await _tree.process_frame
-
-
-## Freezes the scene clock (the rig's) at meta `anim_t`, or where it stands. Returns {"t": the frozen time, "prev": the time to put back}.
-func _freeze(meta: Dictionary) -> Dictionary:
-	if rig == null:
-		return {"t": float(meta.get("anim_t", 0.0)), "prev": 0.0}
-	var prev := rig.anim_t()
-	var t := float(meta["anim_t"]) if meta.has("anim_t") else prev
-	rig.freeze_anim(true, t)
-	return {"t": t, "prev": prev}
-
-
-func _thaw(anim: Dictionary) -> void:
-	if rig != null:
-		rig.freeze_anim(false, float(anim["prev"]))

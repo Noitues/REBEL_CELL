@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "RELAY"
+text = "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2)."
+class_id = ""
+ops = {
+"base": [{
+"field": "reach_bonus",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = "MINOR"
+tag = "SUPPORT"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_relay"
+proto_id = "W_RELAY"

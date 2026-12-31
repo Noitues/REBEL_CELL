@@ -175,7 +175,7 @@ static func _named(list: String, ids: Array) -> Array:
 
 
 static func _talent(id: String) -> Dictionary:
-	var kinds := {"changes_the_signature_card_level_2": TalentWheel.CORE, "majors": TalentWheel.MAJOR, "minors": TalentWheel.MINOR}
+	var kinds := {"changes_the_signature_card_level_2": PanelTalentWheel.CORE, "majors": PanelTalentWheel.MAJOR, "minors": PanelTalentWheel.MINOR}
 	for list: String in kinds:
 		for t: Dictionary in _read()["talents"][list]:
 			if t["id"] == id:

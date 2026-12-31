@@ -12,11 +12,22 @@ float rb_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
+uniform float dark_runs = 0.0;
+
+// Whether the pixel at `p` (FRAGCOORD.xy) of a thing that is `seen` (0 not at all, 1 whole) is left out: a fine grid that closes.
+bool rb_unseen(vec2 p, float seen) {
+	ivec2 c = ivec2(p) & ivec2(3);
+	int b = c.x ^ c.y;
+	int n = ((b & 1) << 3) | ((c.y & 1) << 2) | (b & 2) | ((c.y & 2) >> 1);
+	return (float(n) + 0.5) / 16.0 >= seen;
+}
+
 // 0 (lit) to 1 (blacked out).
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * 0.8, dark_spots[i].z * 1.15, distance(p, dark_spots[i].xy))));
+		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), distance(p, dark_spots[i].xy))));
 	}
 	return d;
 }
@@ -31,8 +42,17 @@ float rb_out(vec2 p, float low) {
 	return d;
 }
 
-// A blackout that is still running: what it takes next flares up once.
-uniform float dark_runs = 0.0;
+// How much brighter (0 to 1, in hard steps) the street is right before a running dark, and the line where the light ends.
+vec2 rb_dark_edge(vec2 p) {
+	vec2 e = vec2(0.0);
+	for (int i = 0; i < SPOTS; i++) {
+		if (dark_spots[i].w > 0.0) {
+			float far = distance(p, dark_spots[i].xy) - dark_spots[i].z;
+			e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
+		}
+	}
+	return e * dark_runs;
+}
 
 float rb_dying(vec2 p) {
 	float d = 0.0;
@@ -99,6 +119,18 @@ vec3 rb_burning(vec3 c, vec2 p, float time) {
 	return f > 0.13 ? c * 0.3 + grey * lit : c;
 }
 
+// Its flames in the wet of the road at `p`: broken streaks that run to the camera (`eye`: its way, flat, 1 long), hot only near them.
+vec3 rb_mirrored(vec2 p, vec2 eye, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.6 * pow(distance(p, fire_spots[i].xy) / fire_spots[i].z, 2.0)));
+	}
+	if (f < 0.12) return vec3(0.0);
+	float across = dot(p, vec2(-eye.y, eye.x)), along = dot(p, eye);
+	float streak = rb_noise(vec2(across * 3.4 + 0.1 * sin(along * 2.6 + time * 3.0), along * 0.22)) * step(0.36, rb_noise(vec2(across * 1.6, along * 1.9 - time * 0.4))); // the rain breaks them
+	return streak > 0.72 && f > 0.4 ? vec3(0.62, 0.17, 0.014) : (streak > 0.6 ? vec3(0.22, 0.045, 0.008) * min(1.0, f * 1.6) : vec3(0.0));
+}
+
 // The fire's light on a face at `at` that looks along `way`: hard, and only on the side to the flames.
 vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	float f = 0.0;
@@ -115,7 +147,7 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 // That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
 vec3 rb_on_wall(vec3 f) {
 	float much = f.r / max(fire_color.r, 0.001);
-	return fire_color * (much > 0.9 ? 0.9 : (much > 0.5 ? 0.6 : (much > 0.2 ? 0.3 : 0.0)));
+	return fire_color * (much > 0.9 ? 0.62 : (much > 0.5 ? 0.42 : (much > 0.2 ? 0.22 : 0.0)));
 }
 
 // Colour `c` of a wall in that light: its lamps and windows go down in it, orange and no paler.

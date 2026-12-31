@@ -1,0 +1,2489 @@
+{
+ "note": "Corp side, fixed (never scales off the player). layout: 12 slots clockwise. spins: wheel steps per turn, cycled (turn t uses spins[(t-1) % n]). opening / loop: the buffs the corp puts on its wedges at the start of each turn, [target, card]; target = a slot or \"N\" = every corp wedge under a needle that turn. A wall slot has double health. elites (v23, designer 2026-12-09): the elite enemy set, its own pool, never drawn for a normal fight; the prototype's run takes one of them as fight 3 (FW.runEnemies(family, elite)).",
+ "enemies": {
+  "autoclave": {
+   "id": "autoclave",
+   "name": "AUTOCLAVE",
+   "tier": "BOSS",
+   "guide": false,
+   "boss": "autoclave",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 4,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 10,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    1,
+    2,
+    -1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "RANGE"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      11,
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 10
+  },
+  "training": {
+   "id": "training",
+   "name": "TRAINING WHEEL",
+   "tier": "GUIDED",
+   "guide": true,
+   "boss": "",
+   "wedge_hp": 4,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 1,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    }
+   ],
+   "spins": [
+    1
+   ],
+   "opening": [
+    [],
+    []
+   ],
+   "loop": [
+    []
+   ],
+   "enrage_from": 99
+  },
+  "intake": {
+   "id": "intake",
+   "name": "INTAKE DAEMON",
+   "tier": "NORMAL",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 8,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "STATUS"
+    }
+   ],
+   "spins": [
+    1,
+    2,
+    -1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "RANGE"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 8
+  },
+  "sepsis": {
+   "id": "sepsis",
+   "name": "SEPSIS CLUSTER",
+   "tier": "NORMAL",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 8,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 7,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 10,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 11,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    }
+   ],
+   "spins": [
+    2,
+    1,
+    -1,
+    -2,
+    3
+   ],
+   "opening": [
+    [],
+    [
+     [
+      1,
+      "VIRUS"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      6,
+      "VIRUS"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "VIRUS"
+     ],
+     [
+      1,
+      "ALL"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      6,
+      "VIRUS"
+     ],
+     [
+      5,
+      "RANGE"
+     ]
+    ]
+   ],
+   "enrage_from": 8
+  },
+  "warden": {
+   "id": "warden",
+   "name": "QUARANTINE WARDEN",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "JAM",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    3,
+    2,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "VIRUS"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      9,
+      "ALL"
+     ],
+     [
+      9,
+      "VIRUS"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 7
+  },
+  "purge": {
+   "id": "purge",
+   "name": "PURGE WARD",
+   "tier": "COUNTER",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "STERILE",
+   "power_text": "its HEALs also strip 1 of every status",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "DEFEND"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    2,
+    3,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      8,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "VIRUS"
+     ]
+    ]
+   ],
+   "enrage_from": 8
+  },
+  "strike": {
+   "id": "strike",
+   "name": "PREVENTATIVE CARE",
+   "tier": "COUNTER",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 8,
+   "walls": [],
+   "signature_status": "MARK",
+   "power": "PREDATOR",
+   "power_text": "its THREAT ATTACK aims at your wedge holding the most buffs",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    2,
+    -1,
+    1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "MARK"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "RANGE"
+     ]
+    ]
+   ],
+   "enrage_from": 8
+  },
+  "firebreak": {
+   "id": "firebreak",
+   "name": "FIREBREAK",
+   "tier": "COUNTER",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 6,
+   "walls": [
+    2,
+    7,
+    11
+   ],
+   "signature_status": "VIRUS",
+   "power": "BULKHEAD",
+   "power_text": "a corp wedge that breaks gives 1 block to the corp wedge on each side (it holds through your next turn); three walls have double health",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "STATUS"
+    }
+   ],
+   "spins": [
+    1,
+    2,
+    -1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "RANGE"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 8
+  },
+  "contra": {
+   "id": "contra",
+   "name": "CONTRAINDICATION",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "TOXIN",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    3,
+    2,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "TOXIN"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "TOXIN"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "TOXIN"
+     ],
+     [
+      5,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      7,
+      "TOXIN"
+     ],
+     [
+      7,
+      "RANGE"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 7
+  },
+  "scar": {
+   "id": "scar",
+   "name": "SCAR TISSUE",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "CORRODE",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    2,
+    -1,
+    1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "CORRODE"
+     ]
+    ],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "RANGE"
+     ]
+    ]
+   ],
+   "enrage_from": 7
+  },
+  "crash": {
+   "id": "crash",
+   "name": "CRASH CART",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    1,
+    2,
+    -1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      5,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      9,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 7
+  },
+  "sedate": {
+   "id": "sedate",
+   "name": "SEDATION WARD",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [],
+   "signature_status": "WEAKENED",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    2,
+    1,
+    -1,
+    -2,
+    3
+   ],
+   "opening": [
+    [],
+    [
+     [
+      1,
+      "WEAKENED"
+     ],
+     [
+      1,
+      "ALL"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      1,
+      "WEAKENED"
+     ],
+     [
+      1,
+      "ALL"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "WEAKENED"
+     ],
+     [
+      1,
+      "ALL"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "WEAKENED"
+     ],
+     [
+      1,
+      "ALL"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "RANGE"
+     ]
+    ]
+   ],
+   "enrage_from": 7
+  },
+  "lifesup": {
+   "id": "lifesup",
+   "name": "LIFE SUPPORT",
+   "tier": "ELITE",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 9,
+   "walls": [
+    5
+   ],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "STATUS"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    2,
+    3,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      11,
+      "VIRUS"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  },
+  "isolation": {
+   "id": "isolation",
+   "name": "ISOLATION UNIT",
+   "tier": "RACK",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 10,
+   "walls": [
+    3,
+    9
+   ],
+   "signature_status": "JAM",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    3,
+    2,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "RANGE"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      11,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "RANGE"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  },
+  "surgical": {
+   "id": "surgical",
+   "name": "SURGICAL SUITE",
+   "tier": "RACK",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 13,
+   "walls": [],
+   "signature_status": "MARK",
+   "power": "PREDATOR",
+   "power_text": "its THREAT ATTACK aims at your wedge holding the most buffs",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    2,
+    -1,
+    1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "MARK"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      1,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "MARK"
+     ],
+     [
+      7,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "RANGE"
+     ],
+     [
+      9,
+      "MARK"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  },
+  "dialysis": {
+   "id": "dialysis",
+   "name": "DIALYSIS LOOP",
+   "tier": "RACK",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 11,
+   "walls": [],
+   "signature_status": "TOXIN",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    1,
+    2,
+    -1,
+    3,
+    -2
+   ],
+   "opening": [
+    [],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "TOXIN"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "TOXIN"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      6,
+      "MEDIC"
+     ],
+     [
+      7,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "DRAIN"
+     ],
+     [
+      3,
+      "AMP"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      7,
+      "TOXIN"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      0,
+      "MEDIC"
+     ],
+     [
+      7,
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "DRAIN"
+     ],
+     [
+      9,
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  },
+  "defib": {
+   "id": "defib",
+   "name": "DEFIB BANK",
+   "tier": "RACK",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 10,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "HEAL"
+    }
+   ],
+   "spins": [
+    1,
+    -2,
+    2,
+    3,
+    -1
+   ],
+   "opening": [
+    [],
+    [
+     [
+      1,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      5,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      9,
+      "BOMB"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ],
+    [
+     [
+      1,
+      "BOMB"
+     ],
+     [
+      9,
+      "ALL"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  },
+  "sterile": {
+   "id": "sterile",
+   "name": "STERILE FIELD",
+   "tier": "RACK",
+   "guide": false,
+   "boss": "",
+   "wedge_hp": 13,
+   "walls": [],
+   "signature_status": "CORRODE",
+   "power": "STERILE",
+   "power_text": "its HEALs also strip 1 of every status",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 1,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 2,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 3,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 8,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 9,
+     "owner": "CORP",
+     "type": "HEAL"
+    },
+    {
+     "slot": 10,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "CORP",
+     "type": "ATTACK"
+    }
+   ],
+   "spins": [
+    2,
+    1,
+    -1,
+    -2,
+    3
+   ],
+   "opening": [
+    [],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ]
+    ]
+   ],
+   "loop": [
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "AMP"
+     ],
+     [
+      0,
+      "NULL"
+     ]
+    ],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      5,
+      "CORRODE"
+     ],
+     [
+      5,
+      "AMP"
+     ],
+     [
+      6,
+      "NULL"
+     ]
+    ],
+    [
+     [
+      1,
+      "THORNS"
+     ],
+     [
+      7,
+      "THORNS"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "RANGE"
+     ],
+     [
+      11,
+      "AMP"
+     ],
+     [
+      0,
+      "NULL"
+     ]
+    ]
+   ],
+   "enrage_from": 6
+  }
+ },
+ "run_order": [
+  "intake",
+  "sepsis",
+  "warden"
+ ],
+ "counter_by_family": {
+  "virus": "purge",
+  "delay": "strike",
+  "chain": "firebreak",
+  "block": "sepsis"
+ },
+ "elites": [
+  "warden",
+  "contra",
+  "scar",
+  "crash",
+  "sedate",
+  "lifesup"
+ ]
+}

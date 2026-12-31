@@ -1,0 +1,198 @@
+{
+ "note": "G3 (v70-1, designer 2026-12-01, effects-by-class sheet round 3, ruling 2B): one bench assist per class, the same for every operative of the class. A benched operative (alive, on the roster, not the runner in a netrun, not in the raid) offers it once per fight / raid stop (TRAINER held by the runner, netrun: twice), a FREE move (no energy, no credits, no turn end). The three bench majors add the rider listed on every row. Rules: ENGINE_ORDER.md section AG. Lever assist2. G4 (v71-1, designer 2026-12-01: no active bench actions in raids): lever assistRaid 0, the assists are NETRUN only; the raid lines of G3 are kept in raid_old (lever assistRaid 1 brings them back).",
+ "schema": [
+  "id",
+  "object_type",
+  "scope",
+  "class",
+  "family",
+  "rarity5",
+  "uses",
+  "restock",
+  "hook",
+  "netrun_line",
+  "raid_line",
+  "netrun_effect",
+  "raid_effect",
+  "numbers",
+  "riders",
+  "lever",
+  "new_1201",
+  "raid_old"
+ ],
+ "rows": [
+  {
+   "id": "b_assist_sapper",
+   "object_type": "ASSIST",
+   "scope": "NETRUN",
+   "class": "SAPPER",
+   "family": null,
+   "rarity5": null,
+   "uses": 1,
+   "restock": null,
+   "hook": null,
+   "netrun_line": "Put a TIME BOMB on one corp wedge, free",
+   "netrun_effect": "charge.set kind bomb on a corp wedge (the TIME BOMB card's chargeSet)",
+   "numbers": {
+    "netrun": {}
+   },
+   "riders": [
+    {
+     "major": "MENDER",
+     "netrun": "+2 integrity on your weakest wedge",
+     "raid_old": "+2 hp on your weakest barricade"
+    },
+    {
+     "major": "BANKER",
+     "netrun": "your next payload is free",
+     "raid_old": "your next Resupply buy costs 2 less"
+    },
+    {
+     "major": "FAST LEARNER",
+     "netrun": "draws 1 payload",
+     "raid_old": "one operative gets 1 more tick-1 action"
+    }
+   ],
+   "lever": "assist2",
+   "new_1201": true,
+   "raid_old": {
+    "line": "Drop a mine on any node",
+    "effect": "MINE device placed through addDev + placeDev (the bought mine's checks and burst)",
+    "numbers": {}
+   }
+  },
+  {
+   "id": "b_assist_hacker",
+   "object_type": "ASSIST",
+   "scope": "NETRUN",
+   "class": "HACKER",
+   "family": null,
+   "rarity5": null,
+   "uses": 1,
+   "restock": null,
+   "hook": null,
+   "netrun_line": "Disable one corp wedge for a turn",
+   "netrun_effect": "the scrambled list (the SCRAMBLE card): the wedge's protocol does not run this END TURN",
+   "numbers": {
+    "netrun": {}
+   },
+   "riders": [
+    {
+     "major": "MENDER",
+     "netrun": "+2 integrity on your weakest wedge",
+     "raid_old": "+2 hp on your weakest barricade"
+    },
+    {
+     "major": "BANKER",
+     "netrun": "your next payload is free",
+     "raid_old": "your next Resupply buy costs 2 less"
+    },
+    {
+     "major": "FAST LEARNER",
+     "netrun": "draws 1 payload",
+     "raid_old": "one operative gets 1 more tick-1 action"
+    }
+   ],
+   "lever": "assist2",
+   "new_1201": true,
+   "raid_old": {
+    "line": "Jam every unit on one node for 2 ticks",
+    "effect": "u.jam on every unit on the node in ticks 1 to asJam of the next round (the JAMMER state: it skips its next step)",
+    "numbers": {
+     "jam_ticks": 2
+    }
+   }
+  },
+  {
+   "id": "b_assist_gunner",
+   "object_type": "ASSIST",
+   "scope": "NETRUN",
+   "class": "GUNNER",
+   "family": null,
+   "rarity5": null,
+   "uses": 1,
+   "restock": null,
+   "hook": null,
+   "netrun_line": "Deal 4 to one corp wedge",
+   "netrun_effect": "hit() single target, card damage class (shield and ADAPT apply; no runner talent or implant adds)",
+   "numbers": {
+    "netrun": {
+     "damage": 4
+    }
+   },
+   "riders": [
+    {
+     "major": "MENDER",
+     "netrun": "+2 integrity on your weakest wedge",
+     "raid_old": "+2 hp on your weakest barricade"
+    },
+    {
+     "major": "BANKER",
+     "netrun": "your next payload is free",
+     "raid_old": "your next Resupply buy costs 2 less"
+    },
+    {
+     "major": "FAST LEARNER",
+     "netrun": "draws 1 payload",
+     "raid_old": "one operative gets 1 more tick-1 action"
+    }
+   ],
+   "lever": "assist2",
+   "new_1201": true,
+   "raid_old": {
+    "line": "One shot of 4 at any unit in sight",
+    "effect": "one KINETIC hit at tick 0 of the next round on a unit in an operative's reach (armor and shield apply)",
+    "numbers": {
+     "damage": 4
+    }
+   }
+  },
+  {
+   "id": "b_assist_fixer",
+   "object_type": "ASSIST",
+   "scope": "NETRUN",
+   "class": "FIXER",
+   "family": null,
+   "rarity5": null,
+   "uses": 1,
+   "restock": null,
+   "hook": null,
+   "netrun_line": "Put 4 GUARD on one of your wedges",
+   "netrun_effect": "s.guard of the wedge + 4 (hits blocked)",
+   "numbers": {
+    "netrun": {
+     "guard": 4
+    }
+   },
+   "riders": [
+    {
+     "major": "MENDER",
+     "netrun": "+2 integrity on your weakest wedge",
+     "raid_old": "+2 hp on your weakest barricade"
+    },
+    {
+     "major": "BANKER",
+     "netrun": "your next payload is free",
+     "raid_old": "your next Resupply buy costs 2 less"
+    },
+    {
+     "major": "FAST LEARNER",
+     "netrun": "draws 1 payload",
+     "raid_old": "one operative gets 1 more tick-1 action"
+    }
+   ],
+   "lever": "assist2",
+   "new_1201": true,
+   "raid_old": {
+    "line": "Fully mend one barricade",
+    "effect": "a barricade device to its full hp (devHp0)",
+    "numbers": {}
+   }
+  }
+ ],
+ "trainer": {
+  "major": "TRAINER",
+  "netrun": "each bench assist can be used 2 times in a fight (the runner holds it)",
+  "raid": "none (the raid line is the extra upgrade option)"
+ }
+}

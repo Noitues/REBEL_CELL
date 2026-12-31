@@ -55,4 +55,4 @@ NETWORK is the whole old page with TO THE CITY on it. What is done there stays t
 A place that shares its site with others has up to three streets: the map asks for the run's own stretch (`RunWorld.place_of`), else the street is torn down
 under the arriving camera.
 
-Films: `campaign_map.mp4`, `campaign_home.mp4`, `campaign_left.mp4`, `campaign_pages.mp4`. Lab: `tools/transition_lab/campaign_map_game.tscn`.
+Films: `campaign_map.mp4`, `campaign_home.mp4`, `campaign_left.mp4`, `campaign_pages.mp4`. Lab: `tools/transition_lab/campaign_map_game.tscn`. These films are of the old campaign; its page is gone. The page of the joined game is `BCityPage` (docs/DECISIONS.md, 31 Dec), its lab `tools/transition_lab/b_city_lab.tscn`.

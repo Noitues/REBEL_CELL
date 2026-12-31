@@ -83,6 +83,24 @@ func test_who_does_not_come_back_is_crossed_and_the_place_stays_theirs() -> void
 	assert_false(_round.view.send_person(RUNNER))
 
 
+func test_credits_lost_with_a_run_are_counted_down_before_everybodys_eyes() -> void:
+	_open()
+	var view := _round.view
+	var before := _campaign.model()
+	var after := _campaign.model()
+	before.money = 40
+	after.money = 10
+	view.answer(CityTurn.of(CityViewModel.NOWHERE, RUNNER, false, before, after))
+	view.take_over(null)
+	view.show_at(view.way_seconds() - 0.01)
+	assert_eq([roundi(view.moves.at("money")), view.hand.earned], [40, 0], "nothing before the camera is up")
+	view.show_at(view.way_seconds() + view.tell.money_seconds)
+	assert_eq([roundi(view.moves.at("money")), view.hand.earned], [10, -30])
+	assert_almost_eq(view.seconds() - view.way_seconds(), view.tell.money_seconds + view.tell.money_stays, 0.001, "and it can be read")
+	view.play()
+	assert_eq([view.hand.money, view.hand.earned], [10, 0])
+
+
 func test_the_news_are_what_differs_between_the_two_models() -> void:
 	var before := _campaign.model()
 	_campaign.win(PLACE, RUNNER)
@@ -182,3 +200,28 @@ func test_from_the_fallen_hq_to_the_case_file() -> void:
 	assert_eq(WorldPanels.place().mode, &"city", "PAUSE, HQ and CREW are within reach over the file")
 	WorldPanels.left(file)
 	assert_null(WorldPanels.place(), "and go with it: the title has none")
+
+
+func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_is_pressed() -> void:
+	_open()
+	var view := _round.view
+	var case := AnswerCases.named("port")
+	case.open_in(view)
+	assert_eq(view.signs.face_at(view.hand.photos[0].area().position + AnswerNews.AT_FACE), CityViewChoice.NOBODY, "not won yet")
+	view.end_news()
+	await get_tree().process_frame
+	watch_signals(view)
+	var photo := view.hand.photos[0].area()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = photo.position + AnswerNews.AT_FACE
+	view._gui_input(press)
+	assert_signal_emitted_with_parameters(view, "level_pressed", [0])
+	assert_eq(view.hand.held, CityViewChoice.NOBODY)
+	assert_eq(view.signs.face_at(photo.get_center()), CityViewChoice.NOBODY, "the photo is there to be sent")
+	var given := _campaign.model()
+	for p in given.crew:
+		p["level"] = false
+	view.show_model(given)
+	assert_eq(view.signs.face_at(press.position), CityViewChoice.NOBODY, "given: no sign is left")

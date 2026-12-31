@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BUnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unit_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Crawler"
+color = "#a1887f"
+hp_lever = "HPK"
+hp_value = 16
+spd = 1
+br = 4
+smash = 3
+armor = 1
+air = false
+flank = false
+fast = false
+wreck = false
+rng = ""
+shield = ""
+shield_lever = ""
+shield_value = 0
+stealth = 0
+slow_n = 1
+swarm = 0
+text = "A siege tracked hauler: moves on every 2nd step only. Armor 1. Smashes a barricade for 3."
+tell = ""
+ops = {
+"base": [{
+"n": {
+"lv": "slowEvery"
+},
+"op": "rule_mod",
+"rule": "r_unit_slow"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unit_k"
+proto_id = "K"

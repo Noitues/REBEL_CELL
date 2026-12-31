@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "OVERSEER"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "OVERSEER"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = "PER_COUNT"
+hook_trigger = "ON_TURN_END"
+hook_verb = "GAIN"
+id = &"fw_perk_i_overseer"
+kind = "IMPLANT"
+line = "At the end of SEND IT, your weakest wedge heals 1 per power in play."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "I_OVERSEER"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

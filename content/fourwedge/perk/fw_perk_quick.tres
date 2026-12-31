@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "QUICK"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "QUICK DRAW"
+family = ""
+hook_filters = PackedStringArray("IF_SCOPE")
+hook_scaler = ""
+hook_trigger = "ON_TURN_START"
+hook_verb = "REPEAT"
+id = &"fw_perk_quick"
+kind = "MAJOR"
+line = "At the start of each turn, your first wedge under a needle (clockwise from the top) does one plain action right away, before you play cards."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "QUICK"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

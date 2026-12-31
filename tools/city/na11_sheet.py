@@ -1,6 +1,6 @@
 """NA-11 capture sheet: HQ page and a street canyon, before | after the layout rules (rows), one JPEG.
 Usage: python tools/city/na11_sheet.py --before <dir with hq_lb1p0/beauty.png, street_lb1p0/beauty.png> --after <dir> --out <jpg>
-Inputs come from tools/city/na22_lab.gd (`--rules=0` for the before frames)."""
+Inputs come from the retired tools/city/na22_lab.gd (G5ART; `--rules=0` made the before frames)."""
 import argparse
 import os
 

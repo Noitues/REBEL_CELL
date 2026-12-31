@@ -9,7 +9,8 @@ extends Control
 ## switch them); Accessibility in two columns: EFFECTS & MOTION switches on the left (name in
 ## CAPS, what it does in Plex, ON / OFF pills; HEAT GLITCH with its LIMITED chip), and on
 ## the right the text-scale slider with its live sample, the colour-blind and resolve-speed
-## tiles and the Heat glitch preview; the close button and pad prompts at the foot. C's
+## tiles and the Heat glitch preview; the close button and the toggle key hint at the foot (no pad
+## prompts: mouse and keyboard only). C's
 ## behaviour is unchanged: the same widgets (CheckButton, OptionButton, HSlider) drive the
 ## same Settings setters, built once, moved between sections.
 
@@ -18,6 +19,22 @@ signal closed
 ## H24 S3/S4: the section names and action labels are keys ("# TR"); the panel shows its
 ## words as given, translated where they are set.
 const SECTIONS := ["Accessibility", "Display", "Audio", "Controls", "Language"] # TR
+## OPTS1: Campaign B's tabs (the old game's panel keeps SECTIONS). Only settings Campaign B reads.
+const B_SECTIONS := ["Video", "Audio", "Controls", "Effects"] # TR
+## OPTS1: the keys Campaign B reads (it reads raw keycodes, not InputMap actions, so the list is read-only):
+## [what it does, the key as shown, the KEY_ constant, the file that handles it].
+const B_KEYS := [
+	["Play a card", "1-9", "KEY_1", "scripts/ui/b/b_fight_view.gd"], # TR
+	["SEND IT", "Space", "KEY_SPACE", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Undo", "Z", "KEY_Z", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Menu / put a card back", "Esc", "KEY_ESCAPE", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Go (street)", "Enter", "KEY_ENTER", "scripts/ui/b/b_street_view.gd"], # TR
+	["Grid view (street)", "G", "KEY_G", "scripts/ui/b/b_street_view.gd"], # TR
+	["Pan the raid city", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Raid look-through (hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Raid execution view", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Dossier (HQ)", "T", "KEY_T", "scripts/ui/b_hq/b_hq_screen.gd"], # TR
+]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR
 	&"end_turn": "End turn", &"rewind": "Rewind", &"toggle_ring": "Nudge ring (outer / inner)", # TR
 	&"toggle_nudge_wheel": "Nudge wheel (mine / target)", # TR
@@ -42,12 +59,11 @@ const SUBTITLES_WORDS := "Subtitles (every spoken line, with the speaker's name)
 const ASSIST_WORDS := "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)" # TR
 ## Parity OPT-01 (round 31's foot) and the designer's ruling (Q12, 2026-10-06, round 44 `options.png`): RESET ALL TABS puts
 ## every setting of every tab back to its default (a terminal button, never a sticker); the pad's Y
-## does the same (the prompt row says so).
+## does the same (no prompt says so: mouse and keyboard only).
 const RESET_WORDS := "Reset all tabs" # TR
 const RESET_TIP := "Puts every setting on every tab back to its default." # TR
 ## The line beside the button (round 44: "every tab back to its defaults").
 const RESET_LINE := "every tab back to its defaults" # TR
-const RESET_PROMPT := "reset all" # TR
 ## The settings each tab's RESET TO DEFAULTS puts back ([Settings property, its setter]); the
 ## Controls tab also resets the key binds (Settings.reset_keybinds).
 const RESETS := {
@@ -55,12 +71,20 @@ const RESETS := {
 		[&"heat_glitch", &"set_heat_glitch"], [&"high_contrast", &"set_high_contrast"], [&"subtitles", &"set_subtitles"],
 		[&"subtitle_typing", &"set_subtitle_typing"], [&"assist_mode", &"set_assist_mode"], [&"text_scale", &"set_text_scale"],
 		[&"colorblind_mode", &"set_colorblind_mode"], [&"resolve_speed", &"set_resolve_speed"]],
-	"Display": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"show_fps", &"set_show_fps"],
+	"Display": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"smooth_edges", &"set_smooth_edges"], [&"picture_3d", &"set_picture_3d"], [&"show_fps", &"set_show_fps"],
 		[&"map_legend", &"set_map_legend"], [&"system_log", &"set_system_log"],
 		[&"palette_skin", &"set_palette_skin"]],
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
 	"Controls": [[&"pad_glyph_set", &"set_pad_glyph_set"]],
 	"Language": [[&"language", &"set_language"]]}
+const EDGES_WORDS := ["4x", "2x", "OFF"]
+const PICTURE_WORDS := ["100 %", "85 %", "70 %"]
+## OPTS1: what RESET ALL TABS puts back in the Campaign B panel (its tabs' settings only).
+const B_RESETS := {
+	"Video": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"],
+		[&"smooth_edges", &"set_smooth_edges"], [&"picture_3d", &"set_picture_3d"], [&"show_fps", &"set_show_fps"]],
+	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
+	"Effects": [[&"reduce_effects", &"set_reduce_effects"], [&"reduce_motion", &"set_reduce_motion"], [&"flash_limiter", &"set_flash_limiter"]]}
 const COLORBLIND_HEADING := "Color-blind correction (patterns and glyphs stay the main cue)" # TR
 const RESOLVE_SPEED_HEADING := "Resolve speed after SEND IT (hold Fast-forward to speed it up)" # TR
 const GLYPH_HEADING := "Pad button glyphs" # TR
@@ -103,8 +127,8 @@ const SCREEN_ROOM := 150.0
 
 ## Why the last key pressed while rebinding was refused (Controls section).
 var _bind_note: Label = null
-## Set by a modal host (the pause menu): D-pad focus never leaves the panel.
-var trap_focus: bool = false
+## OPTS1: true in the Campaign B panel (set by _init).
+var campaign_b: bool = false
 ## One column always (set by a narrow host: the pause menu's MENU_SIZE).
 var compact: bool = false
 ## Where the Options were opened from (the header: "> PAUSED // OPTIONS"); translated.
@@ -133,6 +157,8 @@ var sfx_slider: HSlider
 var mode_option: OptionButton
 var resolution_option: OptionButton
 var vsync_check: CheckButton
+var edges_option: OptionButton
+var picture_option: OptionButton
 var fps_check: CheckButton
 var legend_check: CheckButton
 var log_check: CheckButton
@@ -164,7 +190,7 @@ var max_height: float = 0.0:
 		_queue_fit()
 ## The widest the panel may be (px; 0 = no cap): the host's room.
 var max_width: float = 0.0
-## The header's and foot's hints (`[LB] [RB] switch tab`, the pad prompts, "saved to profile"):
+## The foot's hints (the reset line, "saved to profile"; A-219.2: no `toggle [ENTER]` hint, no row holds focus):
 ## shown below STACK_FROM; at big text they give their rows to the section (the keys still work).
 var _hints: Array[Control] = []
 var _tabs: HFlowContainer
@@ -173,7 +199,12 @@ var _key_buttons: Dictionary = {}
 var _label_counter: int = 0
 
 
-func _init() -> void:
+## `b_mode`: the Campaign B panel (tabs VIDEO, AUDIO, CONTROLS, EFFECTS; no text scale, color-blind, pad glyphs,
+## subtitles, assist mode or old-wheel glitch preview).
+func _init(b_mode: bool = false) -> void:
+	campaign_b = b_mode
+	if campaign_b:
+		section = B_SECTIONS[0]
 	custom_minimum_size = Vector2(WIDTH_ONE, 360)
 	TextDb.shown_as_given(self)
 	window = CrtWindow.new("OPTIONS")
@@ -192,7 +223,7 @@ func _init() -> void:
 	_tabs.add_theme_constant_override("h_separation", 6)
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab_row.add_child(_tabs)
-	for name in SECTIONS:
+	for name in sections():
 		var b := MenuChip.new(tr(name))
 		b.plate = &"tab"  # ui31.tabs plates (round 31)
 		b.pre_translated = true
@@ -204,10 +235,7 @@ func _init() -> void:
 		b.pressed.connect(func() -> void: show_section(n))
 		_tabs.add_child(b)
 		_tab_buttons[name] = b
-	var switch_hint := Chrome.caps_label("[LB] [RB] %s" % tr("switch tab"), UiTheme.CAPTION, Palette.TEXT_LO)
-	switch_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tab_row.add_child(switch_hint)
-	_hints.append(switch_hint)
+	# CO2 batch 2 kit 2 (mouse and keyboard only): no "[LB] [RB] switch tab" pad hint; the tabs are clicked.
 	_body = VBoxContainer.new()
 	_body.name = "Body"
 	_body.add_theme_constant_override("separation", 4)
@@ -248,11 +276,13 @@ func _init() -> void:
 	_scale_block = _text_scale_block()
 	glitch_preview = HeatGlitchPreview.new()
 	mode_option = OptionButton.new()
+	mode_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	for m in MODE_WORDS:
 		mode_option.add_item(tr(m))
 	mode_option.select(Settings.window_mode)
 	mode_option.item_selected.connect(func(i: int) -> void: Settings.set_window_mode(i))
 	resolution_option = OptionButton.new()
+	resolution_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	for i in Settings.RESOLUTIONS.size():
 		var r: Vector2i = Settings.RESOLUTIONS[i]
 		resolution_option.add_item("%d x %d" % [r.x, r.y])
@@ -260,12 +290,15 @@ func _init() -> void:
 			resolution_option.select(i)
 	resolution_option.item_selected.connect(func(i: int) -> void: Settings.set_resolution(Settings.RESOLUTIONS[i]))
 	vsync_check = _check(tr("V-sync"), Settings.vsync, Settings.set_vsync)
+	edges_option = _choice("EdgesOption", EDGES_WORDS, Settings.SMOOTH_EDGES, Settings.smooth_edges, Settings.set_smooth_edges)
+	picture_option = _choice("PictureOption", PICTURE_WORDS, Settings.PICTURE_3D, Settings.picture_3d, Settings.set_picture_3d)
 	fps_check = _check(tr("Show frame rate"), Settings.show_fps, Settings.set_show_fps)
 	legend_check = _check(tr("Map legend on the city views"), Settings.map_legend, Settings.set_map_legend)
 	legend_check.name = "LegendCheck"
 	log_check = _check(tr("System log strip at the foot of the screen"), Settings.system_log, Settings.set_system_log)
 	log_check.name = "LogCheck"
 	language_option = OptionButton.new()
+	language_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	var langs := Settings.available_languages()
 	for i in langs.size():
 		language_option.add_item(langs[i])
@@ -273,15 +306,17 @@ func _init() -> void:
 			language_option.select(i)
 	language_option.item_selected.connect(func(i: int) -> void: Settings.set_language(langs[i]))
 	# The foot (round 31): RESET TO DEFAULTS, Close (the pointer's way out; B / Esc close too),
-	# the pad prompts (A toggle, B close, Y reset), "saved to profile".
+	# "saved to profile" (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip and
+	# RESET ALL TABS is its own button; A-219.2: no toggle key hint, a click toggles a row).
 	var foot := HFlowContainer.new()
 	foot.name = "Foot"
 	foot.add_theme_constant_override("h_separation", 18)
 	box.add_child(foot)
 	reset_button = Button.new()
+	reset_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	reset_button.name = "ResetDefaults"
 	reset_button.text = tr(RESET_WORDS).to_upper()
-	reset_button.tooltip_text = UiTip.fold(tr(RESET_TIP))
+	UiTip.note(reset_button, UiTip.fold(tr(RESET_TIP)))
 	reset_button.theme_type_variation = UiTheme.TERMINAL_BUTTON  # B5: a terminal button, never a sticker
 	reset_button.pressed.connect(reset_all_tabs)
 	foot.add_child(reset_button)
@@ -291,6 +326,7 @@ func _init() -> void:
 	foot.add_child(reset_line)
 	_hints.append(reset_line)
 	var close := Button.new()
+	close.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close.name = "Close"
 	close_button = close
 	close.pressed.connect(func() -> void: closed.emit())
@@ -300,10 +336,6 @@ func _init() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(spacer)
-	for p in [[JOY_BUTTON_A, tr("toggle")], [JOY_BUTTON_B, tr("close")], [JOY_BUTTON_Y, tr(RESET_PROMPT)]]:
-		var pair := PadPrompts.make_pair(int(p[0]), String(p[1]))
-		foot.add_child(pair)
-		_hints.append(pair)
 	var saved := Chrome.caps_label(tr("saved to profile"), UiTheme.CAPTION, Palette.TEXT_LO)
 	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(saved)
@@ -317,7 +349,12 @@ func _init() -> void:
 	title_sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_sticker)
 	resized.connect(_place_sticker)
-	show_section("Accessibility")
+	show_section(section)
+
+
+## The tabs of this panel.
+func sections() -> Array:
+	return B_SECTIONS if campaign_b else SECTIONS
 
 
 ## "LIMITED: ..." under HEAT GLITCH while the flash limiter or reduce effects holds it to its
@@ -377,6 +414,13 @@ func show_section(name: String) -> void:
 	_release(_body, keep)
 	_key_buttons.clear()
 	match name:
+		"Video":
+			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check,
+					_heading("Smooth edges"), edges_option, _heading("3D picture"), picture_option, fps_check]:
+				_body.add_child(w)
+		"Effects":
+			for w in [_heading(tr("EFFECTS & MOTION")), reduce_check, reduce_motion_check, flash_check]:
+				_body.add_child(w)
 		"Accessibility":
 			var left := _column("Left")
 			left.add_child(_heading(tr("EFFECTS & MOTION")))
@@ -400,12 +444,23 @@ func show_section(name: String) -> void:
 			cols.add_child(right)
 			_body.add_child(cols)
 		"Display":
-			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check, fps_check, legend_check, log_check,
+			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check,
+					_heading("Smooth edges"), edges_option, _heading("3D picture"), picture_option, fps_check, legend_check, log_check,
 					_heading(tr(SKIN_HEADING)), skin_option]:
 				_body.add_child(w)
 		"Audio":
 			for w in [_heading(tr("Master volume")), master_slider, _heading(tr("Music volume")), music_slider, _heading(tr("SFX volume")), sfx_slider]:
 				_body.add_child(w)
+		"Controls" when campaign_b:
+			_body.add_child(_labelled(tr("KEYS")))
+			var kgrid := GridContainer.new()
+			kgrid.name = "KeyList"
+			kgrid.columns = 2
+			kgrid.add_theme_constant_override("h_separation", 24)
+			_body.add_child(kgrid)
+			for row in B_KEYS:
+				kgrid.add_child(_labelled(tr(String(row[0]))))
+				kgrid.add_child(_labelled(String(row[1])))
 		"Controls":
 			_body.add_child(_heading(tr(GLYPH_HEADING)))
 			_body.add_child(glyph_option)
@@ -418,6 +473,7 @@ func show_section(name: String) -> void:
 				var l := _labelled(tr(String(ACTION_LABELS.get(action, String(action)))))
 				grid.add_child(l)
 				var b := Button.new()
+				b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 				b.text = _key_name(Settings.key_for(action))
 				var a: StringName = action
 				b.pressed.connect(func() -> void: begin_rebind(a))
@@ -429,6 +485,7 @@ func show_section(name: String) -> void:
 			_bind_note.custom_minimum_size.x = BIND_NOTE_WIDTH
 			_body.add_child(_bind_note)
 			var reset := Button.new()
+			reset.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 			reset.name = "ResetKeys"
 			reset.text = tr("Reset to defaults").to_upper()
 			reset.pressed.connect(func() -> void: Settings.reset_keybinds(); show_section("Controls"))
@@ -438,11 +495,6 @@ func show_section(name: String) -> void:
 				_body.add_child(w)
 	custom_minimum_size.x = WIDTH_TWO if (name == "Accessibility" and two_columns()) else one_column_width()
 	UiWrap.fit(self)
-	if trap_focus:
-		UiFocus.trap(self)  # inside the pause menu: focus stays in the panel
-	else:
-		UiFocus.link_layout(self)  # the section swapped its controls
-	UiFocus.focus_first(_body)
 	_queue_fit()
 
 
@@ -510,7 +562,7 @@ func _sync_scale() -> void:
 ## The widgets built once in _init (they move between the body and off the tree).
 func _persistent() -> Array[Control]:
 	return [reduce_check, flash_check, heat_glitch_check, subtitles_check, typing_check, assist_check, master_slider, music_slider,
-		sfx_slider, mode_option, resolution_option, vsync_check, fps_check, legend_check, log_check, language_option,
+		sfx_slider, mode_option, resolution_option, vsync_check, edges_option, picture_option, fps_check, legend_check, log_check, language_option,
 		reduce_motion_check, high_contrast_check, colorblind_tiles, resolve_tiles, glyph_option, _scale_block, glitch_preview, skin_option]
 
 
@@ -577,8 +629,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if b == JOY_BUTTON_LEFT_SHOULDER or b == JOY_BUTTON_RIGHT_SHOULDER:
-			var i := SECTIONS.find(section) + (1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
-			show_section(SECTIONS[wrapi(i, 0, SECTIONS.size())])
+			var i := sections().find(section) + (1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
+			show_section(sections()[wrapi(i, 0, sections().size())])
 			get_viewport().set_input_as_handled()
 
 
@@ -590,11 +642,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## binds back to their defaults, then the open tab shows again.
 func reset_all_tabs() -> void:
 	var defaults: Object = (Settings.get_script() as GDScript).new()
-	for tab in SECTIONS:
-		for pair in RESETS.get(tab, []):
+	for tab in sections():
+		for pair in (B_RESETS if campaign_b else RESETS).get(tab, []):
 			Settings.call(StringName(pair[1]), defaults.get(StringName(pair[0])))
 	(defaults as Node).free()
-	Settings.reset_keybinds()
+	if not campaign_b:
+		Settings.reset_keybinds()
 	sync_widgets()
 	show_section(section)
 
@@ -611,6 +664,7 @@ func sync_widgets() -> void:
 		(pair[0] as HSlider).set_value_no_signal(float(pair[1]))
 	_sync_scale()
 	for pair in [[colorblind_option, Settings.COLORBLIND_MODES, Settings.colorblind_mode], [resolve_speed_option, Settings.RESOLVE_SPEEDS, Settings.resolve_speed],
+			[edges_option, Settings.SMOOTH_EDGES, Settings.smooth_edges], [picture_option, Settings.PICTURE_3D, Settings.picture_3d],
 			[skin_option, Settings.PALETTE_SKINS, Settings.palette_skin], [glyph_option, Settings.PAD_GLYPH_SETS, Settings.pad_glyph_set]]:
 		(pair[0] as OptionButton).select(maxi(0, (pair[1] as Array).find(pair[2])))
 	for t in [colorblind_tiles, resolve_tiles]:
@@ -638,6 +692,7 @@ func _check(text: String, value: bool, setter: Callable) -> CheckButton:
 ## ART-0 C: a choice row: `words[i]` (keys) for `values[i]`; picking one calls `setter`.
 func _choice(node_name: String, words: Array, values: Array[StringName], current: StringName, setter: Callable) -> OptionButton:
 	var o := OptionButton.new()
+	o.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	o.name = node_name
 	for w in words:
 		o.add_item(tr(String(w)))
@@ -649,6 +704,7 @@ func _choice(node_name: String, words: Array, values: Array[StringName], current
 ## A slider in the v2 look: a cyan track and fill, a white grabber (round 31 TEXT SCALE).
 func _slider(text: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> HSlider:
 	var s := HSlider.new()
+	s.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	s.name = text.replace(" ", "")
 	s.min_value = lo
 	s.max_value = hi
@@ -684,10 +740,16 @@ static func _grabber() -> Texture2D:
 	return _grab_tex
 
 
-## M14 12Q-MENUS: the room under a heading's words (px): the focus brackets' reach outside a row (their offset and
-## stroke), so a focused row's brackets never touch the heading over it.
+## M14 12Q-MENUS: the room under a heading's words (px). A-219: the focus brackets that set it are gone; the room is
+## kept (HEADING_CLEARANCE) so no settings layout moves.
 static func heading_clearance() -> float:
-	return StyleBoxBrackets.OFFSET + StyleBoxBrackets.current_thickness()
+	return HEADING_CLEARANCE * (HC_CLEARANCE_K if Settings.high_contrast else 1.0)
+
+
+## The room under a heading (px) and its high-contrast share (the old brackets' 7 px offset + 3 px stroke, 4 px under
+## high contrast).
+const HEADING_CLEARANCE := 10.0
+const HC_CLEARANCE_K := 1.1
 
 
 ## A section heading: terminal CAPS, cyan, caption step (round 31 "EFFECTS & MOTION").
@@ -793,7 +855,6 @@ func _ready() -> void:
 	if head != null:
 		head.text = "> " + window.title.to_upper()
 	_place_sticker()
-	UiFocus.focus_first(self)
 
 
 ## "Close [Esc]" / "Close [B]": the hint follows the device and the binds (H20).

@@ -16,12 +16,16 @@ const ZONES := 3
 @export var metre: float = 0.1
 @export var distance: float = 2600.0
 ## Screen room kept clear of the raid's streets: left, top, right, bottom (px).
-@export var safe: Vector4 = Vector4(350, 140, 320, 50)
+@export var safe: Vector4 = Vector4(350, 140, 345, 50)
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
 @export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
+## Nobody who is caught stands nearer than this to the big sticker while the camera is there.
+@export var go_clear: float = 95.0
 @export var order_peek: float = -24.0
 @export var yield_seconds: float = 0.25
+## On its way back to the map the camera is so near (0 the map, 1 the event) when they come in again: before that somebody would lie under them.
+@export_range(0.0, 1.0) var yield_until: float = 0.3
 
 @export_group("City")
 ## Building heights are cut to this share, so no street of the raid hides behind a tower.
@@ -116,8 +120,8 @@ const ZONES := 3
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.0) var foam_lump: float = 0.85
-@export_range(0.1, 1.5) var foam_hollow: float = 0.6
-@export_range(0.0, 1.0) var foam_knee: float = 0.2
+@export_range(0.1, 1.5) var foam_hollow: float = 0.26
+@export_range(0.0, 1.0) var foam_knee: float = 0.8
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
 @export var foam_crown: float = 26.0
 @export var foam_crown_wide: float = 34.0
@@ -160,13 +164,13 @@ const ZONES := 3
 @export var smoke_step: float = 9.0
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
-@export var smoke_color: Color = Color("#4a3d38")
+@export var smoke_color: Color = Color("#2c2527")
 ## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
 @export var soot: Color = Color("#f2e4d4")
 @export var soot_stain: Color = Color("#332b28")
 @export var soot_first: Color = Color("#996b45")
 ## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
-@export var street_smoke: Vector3 = Vector3(2, 0.85, 16)
+@export var street_smoke: Vector3 = Vector3(2, 1.0, 18)
 ## Where it begins, over the street: in the tips of the flames (metres); how far (metres) smoke on the map keeps from a unit and from a route.
 @export var smoke_tip: float = 12.0
 @export var smoke_clear: Vector2 = Vector2(75, 38)
@@ -212,7 +216,7 @@ const ZONES := 3
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
-## The same of a unit our orders have turned round: it takes their violet with it.
+## The same of a unit our orders have turned round: only the edge of its symbol is lit.
 @export_range(0.0, 1.0) var pool_turned: float = 0.3
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
@@ -281,8 +285,6 @@ const ZONES := 3
 ## (metres) it keeps round the event.
 @export var zoom_seconds: float = 0.55
 @export var close_seconds: float = 2.6
-## It waits this long down there for another event that comes right after.
-@export var linger: float = 1.0
 @export var close_grow: Vector2 = Vector2(20, 15)
 @export var close_least: Vector2 = Vector2(116, 72)
 ## The same under a container: nearer, its landing fills the picture.

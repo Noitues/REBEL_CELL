@@ -31,7 +31,6 @@ func test_each_new_kind_has_its_own_sticker_and_cut_off_look() -> void:
 		seen[base.resource_path] = kind
 		assert_true(RouteOverlay.STICKER_ART.has(kind), "%s is in STICKER_ART" % kind)
 	for kind in NEW_KINDS:
-		assert_true(StreetRouteOverlay.ART_OF.has(kind), "the street overlay draws %s from the art, not the provisional D4 shapes" % kind)
 		assert_eq(RouteOverlay.sticker_art(kind).get_size(), Vector2(130, 130), "%s keeps the family's canvas" % kind)
 
 

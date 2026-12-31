@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 5
+glyph = "S"
+fire_text = "Fires for you: +1 energy."
+protocol_name = "REINFORCE"
+protocol_text = "2 damage to each of your neighbors, then takes back one of them with 3 or less integrity left (the weaker; ties: lower index): it becomes corp, but does nothing until the next END TURN."
+ops = {
+"fire": [{
+"n": 1,
+"op": "energy",
+"when": "now_or_next"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"cfg": "pro.spawnDmg"
+},
+"op": "hit",
+"sel": "self_ours_nb",
+"src": "protocol"
+}, {
+"hp_max": {
+"cfg": "pro.spawn"
+},
+"op": "retake",
+"sel": "self_ours_nb_weakest"
+}]
+}
+raid_role = "one fewer reinforcement in the column"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "DAMAGE"
+}
+id = &"b_protocol_spawner"
+proto_id = "SPAWNER"

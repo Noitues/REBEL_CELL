@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "KILLZONE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "rare"
+kind = "FIRE"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray("FIRE")
+price_credits = 18
+text_base = "Every NODE and TURRET you own also [FIRES|fires] at END TURN, like a pointer (LOCK-ON on all). Partners: LOCK-ON, SUPPRESSION, GHOST POINTER."
+text_up1 = "Every NODE and TURRET you own also [FIRES|fires] at END TURN, like a pointer (LOCK-ON on all). Costs 1. Partners: LOCK-ON, SUPPRESSION, GHOST POINTER."
+text_up2 = "Every NODE and TURRET you own also [FIRES|fires] at END TURN, like a pointer (LOCK-ON on all). Costs 1. Partners: LOCK-ON, SUPPRESSION, GHOST POINTER. ++: draw a payload."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}],
+"up1": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}],
+"up2": [{
+"op": "lockon",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}], [{
+"c": "exists",
+"sel": "ours_type",
+"types": ["TURRET", "NODE"]
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_killzone"
+proto_id = "KILLZONE"

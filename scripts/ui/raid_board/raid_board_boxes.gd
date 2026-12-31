@@ -75,11 +75,11 @@ func spot(e: int) -> Vector2:
 	return down[e]["spot"]
 
 
-## City points along the containers that are down or about to be: what lies on the road makes room there.
+## City points along the containers that are down or about to touch the road: what lies there makes room.
 func ground() -> Array:
 	var out: Array = []
 	for e: int in down:
-		if float(down[e]["t"]) > look.number(&"DROP_FALLS"):
+		if float(down[e]["t"]) > look.number(&"DROP_PRESSES"):
 			continue
 		var way := _box_way(e).x
 		for i: float in [-0.4, 0.0, 0.4]:

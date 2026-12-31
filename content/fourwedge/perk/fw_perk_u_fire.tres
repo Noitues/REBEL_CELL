@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "NEXUS"
+cls = "GUNNER"
+cost_line = "The corp's first ATTACK wedge to act each turn hits for 1 more."
+cost_when = "deck"
+display_name = "CROSSFIRE NEXUS"
+family = "fire"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_fire"
+kind = "UNIQUE"
+line = "An ATTACK wedge of yours that sits beside another ATTACK wedge of yours also hits that neighbor's targets."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_FIRE"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

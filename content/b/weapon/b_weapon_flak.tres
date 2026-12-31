@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Flak Cannon"
+abbr = "FLK"
+type_tags = PackedStringArray("HEAVY", "EXPLOSIVE")
+rarity = "rare"
+cost = 4
+shots = 1
+damage = 4
+reach = 2
+roles = PackedStringArray("BOMBARD")
+starter_bias_classes = PackedStringArray()
+text = "1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = true
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "bigflak"
+star4_rider_text = "★4 AIRBURST: the splash also hits the cells before and behind the target."
+ops = {
+"base": [{
+"field": "splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_ahead",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_flak"
+proto_id = "FLAK"

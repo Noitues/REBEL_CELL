@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TIME BOMB"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "uncommon"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY", "SPLASH")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "DELAYED: put a charge on a corp segment (anywhere). In 2 END TURNs (this turn's counts as the first) it takes 8 damage and its corp neighbors 2. Lost if you take the segment first. Shown on the wheel."
+text_up1 = "DELAYED: put a charge on a corp segment (anywhere). In 2 END TURNs (this turn's counts as the first) it takes 11 damage and its corp neighbors 2. Lost if you take the segment first. Shown on the wheel."
+text_up2 = "DELAYED: put a charge on a corp segment (anywhere). In 2 END TURNs (this turn's counts as the first) it takes 11 damage and its corp neighbors 2. Lost if you take the segment first. Shown on the wheel. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = "TIME BOMB"
+ops = {
+"base": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 0,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}],
+"up1": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}],
+"up2": [{
+"delay": {
+"lv": "bombDelay"
+},
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"kind": "bomb",
+"op": "charge",
+"sel": "target",
+"splash": {
+"lv": "bombSplash"
+}
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}], [{
+"c": "seg_no_charge"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("BLAST", "DELAY")
+tag_hook = {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_timebomb"
+proto_id = "TIMEBOMB"

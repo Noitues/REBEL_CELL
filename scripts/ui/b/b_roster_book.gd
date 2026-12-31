@@ -1,0 +1,617 @@
+class_name BRosterBook
+extends Control
+## PNA1 NB5 / NB6: the ROSTER notebook, open over the city map (a click on the closed ROSTER book). Page one is the crew: each
+## operative a taped instant photo with its graffiti name and a few pen notes (class, level, station); a click opens that
+## operative's own spread: the left page a big taped photo, the name in graffiti, pen notes (class, HP, station), the traits
+## as circled tags and the weapons as post-its; the right page their talents as a pen-drawn circuit (TalentCircuit: the
+## taken ones lit and highlighted), then their implants taped to the page. The mouse on a talent or a weapon lays its rule text on
+## a post-it. The runner's deck (the old Slap Stack sheet) is one sticker away (`deck_requested`). A view: every number
+## and word is the session's / the content's; it changes no state. Signals go up: `closed` (ESC, BACK on the crew page),
+## `deck_requested(op_id)`, `picked(op_id)` (a runner opened, the map's own selection follows).
+
+signal closed
+signal deck_requested(op_id: int)
+signal picked(op_id: int)
+## PRS2: a crew move the player asked for (`bench:ID`, `field:ID`, `sell:ID`); the map view passes it up.
+signal intent(move: String)
+
+## PHB2 (designer 2026-11-29, A): the ROSTER spread is the same size as the reward screen's deck page: the kit's one open-book size
+## (NotebookLook.book_rect), the same paper margins (its page_inset).
+static func book_size() -> Vector2:
+	return NotebookLook.shared().book_rect.size
+## The crew page: a photo's width, one cell (px), the pen notes' offset beside the photo, the grid's top under the page header.
+const CREW_PHOTO_W := 100.0
+const CREW_CELL := Vector2(128.0, 300.0)
+const CREW_TOP := 24.0
+const PAGE_PAD := Vector2(24.0, 18.0)
+const HEAD_H := 44.0
+## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
+## the circuit's box in the right page, the chip's die.
+const BIG_PHOTO_W := 214.0
+const NOTES_X := 252.0
+const WEAPON_POST := Vector2(147.0, 86.0)
+const WEAPONS_Y := 396.0
+const CIRCUIT_AT := Vector2(14.0, 22.0)
+const CIRCUIT_SIZE := Vector2(490.0, 296.0)
+## PTT2b: the wheel's top on the right page (under its heading).
+const WHEEL_TOP := 44.0
+## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
+const TAG_H := 24.0
+const TAG_PX := 17
+const TAG_PAD := 12.0
+const RULE_W := 210.0
+const RULE_PAD := 12.0
+## The circuit's leaves per group at most (the taken ones first, then the ones open to pick).
+const LEAVES_MAX := 5
+const SCRIM_A := 0.55
+## A lost person's cell (px), and the black bar over their photo: how far it stands out at each side, its height, its place as a share of the width.
+const LOST_CELL_H := 252.0
+const REDACTED_OVER := 5.0
+const REDACTED_H := 22.0
+const REDACTED_AT := 0.5
+
+## Off where the book lies on a page that darkens the screen itself.
+var own_scrim: bool = true
+## The Slap Stack can be laid out from here.
+var decks: bool = true
+## The leaf of those who did not come back is open instead of the crew's.
+var lost_leaf: bool = false
+var gs: BCampaignSession = null
+## The operative whose spread is open (-1 = the crew page).
+var op_id: int = -1
+var _stage: Control = null
+var _book: NotebookBook = null
+var _rule: Control = null
+
+
+func _init() -> void:
+	name = "RosterBook"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+
+
+## Call Down: the session this book reads, and the operative opened first (-1: the crew page).
+func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
+	gs = session
+	op_id = p_op
+	_rebuild()
+	return self
+
+
+func _ready() -> void:
+	(func() -> void:
+		if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:  # PHB1: a book closed at once (or under a focus-disabled parent) never takes focus
+			grab_focus()).call_deferred()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_place()
+
+
+## PNC1 (2.4): the open book's node (the book on its desk, without the scrim), what the notebook stage opens and closes.
+func stage_node() -> Control:
+	return _stage
+
+
+## Opens operative `id`'s spread (false when they are not in the crew).
+func open_op(id: int) -> bool:
+	if gs == null or gs.c.op(id) == null:
+		return false
+	var was: int = op_id
+	op_id = id
+	picked.emit(id)
+	if was == id:
+		_rebuild()
+	else:
+		_turned(&"page_turn", -1, _rebuild)
+	return true
+
+
+## Back to the crew page (true), or out of the book when already there (false; `closed` was sent).
+func back() -> bool:
+	if op_id >= 0 or lost_leaf:
+		op_id = -1
+		lost_leaf = false
+		_turned(&"sheet_back", 1, _rebuild)
+		return true
+	closed.emit()
+	return false
+
+
+## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
+## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
+func _turned(ev: StringName, dir: int, change: Callable) -> void:
+	var old: Texture2D = FxESeams.still(self)
+	change.call()
+	if old == null or _book == null:
+		return
+	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
+	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
+
+
+## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
+func _ask_sell(who: String, price: int, move: String) -> void:
+	if has_node("SellConfirm"):
+		return
+	BSellConfirm.open(self, who, price).accepted.connect(func() -> void: intent.emit(move))
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
+		accept_event()
+		back()
+
+
+func _place() -> void:
+	if _stage == null:
+		return
+	_stage.position = ((size - book_size()) * 0.5).round()
+
+
+func _rebuild() -> void:
+	for ch in get_children():
+		ch.queue_free()
+	_rule = null
+	if gs == null:
+		return
+	var scrim := ColorRect.new()
+	scrim.name = "Scrim"
+	scrim.color = Color(BMapLook.GLASS, SCRIM_A)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	scrim.visible = own_scrim
+	add_child(scrim)
+	_stage = Control.new()
+	_stage.name = "Stage"
+	_stage.size = book_size()
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stage)
+	_book = NotebookPieces.book(Vector2.ZERO, book_size().y, true)  # PHB3: equal pages
+	_stage.add_child(_book)
+	if op_id >= 0 and gs.c.op(op_id) != null:
+		_spread(gs.c.op(op_id))
+	elif lost_leaf:
+		_lost_pages()
+	else:
+		op_id = -1
+		_crew_pages()
+	_place()
+
+
+# ------------------------------------------------------------------ the crew page
+
+func _crew_pages() -> void:
+	var crew: Array = gs.c.crew
+	var slots: int = maxi(gs.roster_cap(), crew.size())
+	_heading(_book.left_page, tr("ROSTER"))
+	var i: int = 0
+	var per_page: int = ceili(float(slots) / 2.0)
+	for page in [_book.left_page, _book.right_page]:
+		var pg: Control = page
+		var cols: int = maxi(1, mini(per_page, floori(pg.size.x / CREW_CELL.x)))
+		var x0: float = (pg.size.x - cols * CREW_CELL.x) * 0.5
+		for n in per_page:
+			if i >= slots:
+				break
+			var origin := Vector2(x0 + (n % cols) * CREW_CELL.x, PAGE_PAD.y + HEAD_H + CREW_TOP + (n / cols) * CREW_CELL.y)
+			if i < crew.size():
+				pg.add_child(_crew_cell(crew[i], origin, i))
+			else:
+				pg.add_child(_empty_cell(origin, i))
+			i += 1
+	_back_sticker(false)
+	if not gs.archive.lost.is_empty():
+		var b: VerbSticker = BVerb.sticker("LOST", VerbSticker.Fill.WHITE, 15.0, 0.0)
+		b.name = "LostSticker"
+		BVerb.seat(b, Vector2(160.0, book_size().y - 52.0), Vector2(100.0, 32.0))
+		b.pressed.connect(open_lost)
+		_stage.add_child(b)
+
+
+## Turns to those who did not come back.
+func open_lost() -> void:
+	lost_leaf = true
+	_turned(&"page_turn", -1, _rebuild)
+
+
+## Those who did not come back, the last one first: the photo under a black bar, who they were, where it was and who was there.
+func _lost_pages() -> void:
+	var gone: Array[Dictionary] = gs.archive.lost.duplicate()
+	gone.reverse()
+	_heading(_book.left_page, "LOST")
+	var at: int = 0
+	for pg: Control in [_book.left_page, _book.right_page]:
+		var cols: int = maxi(1, floori(pg.size.x / CREW_CELL.x))
+		var rows: int = maxi(1, floori((pg.size.y - PAGE_PAD.y - HEAD_H - CREW_TOP) / LOST_CELL_H))
+		var x0: float = (pg.size.x - cols * CREW_CELL.x) * 0.5
+		for n in cols * rows:
+			if at >= gone.size():
+				break
+			@warning_ignore("integer_division")
+			pg.add_child(_lost_cell(gone[at], Vector2(x0 + (n % cols) * CREW_CELL.x, PAGE_PAD.y + HEAD_H + CREW_TOP + (n / cols) * LOST_CELL_H)))
+			at += 1
+	_back_sticker(true)
+
+
+func _lost_cell(e: Dictionary, origin: Vector2) -> Control:
+	var o: BOperativeState = BArchiveLog.person_of(e)
+	var cell := Control.new()
+	cell.name = "Lost_%d" % o.id
+	cell.position = origin
+	cell.size = Vector2(CREW_CELL.x, LOST_CELL_H)
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), CREW_PHOTO_W, o.id, _tilt(o.id))
+	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
+	cell.add_child(ph)
+	var bar := ColorRect.new()
+	bar.name = "Redacted"
+	bar.color = Palette.INK
+	bar.size = Vector2(CREW_PHOTO_W + REDACTED_OVER * 2.0, REDACTED_H)
+	bar.position = ph.position + Vector2(-REDACTED_OVER, CREW_PHOTO_W * REDACTED_AT)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var word := Label.new()
+	word.text = "REDACTED"
+	word.add_theme_font_override("font", Palette.mono())
+	word.add_theme_font_size_override("font_size", NotebookLook.shared().note_px)
+	word.add_theme_color_override("font_color", Palette.PAPER)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	word.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bar.add_child(word)
+	cell.add_child(bar)
+	var foe := FwContent.shared().enemies.get(String(e["enemy"])) as FwEnemyData
+	var y: float = ph.position.y + ph.size.y + 8.0
+	for ln: String in ["%s  LV%d" % [_class_name(o.cls).to_upper(), o.lv], String(e["place"]).to_upper(), foe.display_name if foe != null else ""]:
+		if ln == "":
+			continue
+		var l: Label = NotebookPieces.pen(ln, 15, CREW_CELL.x - 12.0)
+		l.position = Vector2(8.0, y)
+		cell.add_child(l)
+		y += l.size.y + 2.0
+	return cell
+
+
+## The word at the top of page `pg`, on a swipe of the highlighter.
+func _heading(pg: Control, words: String) -> void:
+	var head: Label = NotebookPieces.pen(words, 26)
+	head.name = "Header"
+	head.position = PAGE_PAD
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
+	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
+	pg.add_child(sw)
+	pg.add_child(head)
+
+
+## True for whoever is on the netrun now.
+func is_out(o: BOperativeState) -> bool:
+	return gs.c.street != null and gs.c.street.op == o.id
+
+
+## Where `o` is: at a post of the map, or out on a street.
+func where_words(o: BOperativeState) -> String:
+	if is_out(o):
+		return "OUT: %s" % gs.c.street.name.to_upper()
+	return BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])
+
+
+## The health of `o`: as it is now while they are out; else what they set out with. With the four-wedge fight both are on that fight's scale.
+func health_words(o: BOperativeState) -> String:
+	if is_out(o):
+		var now: Dictionary = gs.run_health()
+		return "HP %d / %d" % [now["hp"], now["max"]]
+	var full: int = FwSeamConfigData.shipped().integrity_scale if gs.fw_perks() \
+		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
+	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
+
+
+func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
+	var cell := Control.new()
+	cell.name = "Crew_%d" % o.id
+	cell.position = origin
+	cell.size = CREW_CELL
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), CREW_PHOTO_W, o.id, _tilt(o.id))
+	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
+	cell.add_child(ph)
+	var y: float = ph.position.y + ph.size.y + 8.0
+	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
+		var l: Label = NotebookPieces.pen(String(ln), 14, CREW_CELL.x - 12.0)
+		l.position = Vector2(8.0, y)
+		cell.add_child(l)
+		y += l.size.y + 2.0
+	var hit := Control.new()
+	hit.name = "Hit"
+	hit.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var oid: int = o.id
+	ArchiveLookup.tag(hit, ArchiveLookup.OPERATIVES, o.cls)  # PHB1: right-click looks the class up
+	hit.gui_input.connect(func(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			open_op(oid))
+	cell.add_child(hit)
+	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
+	var benched: bool = gs.is_benched(o.id)
+	var tag: Label = NotebookPieces.pen(health_words(o) if is_out(o) else tr("BENCH") if benched else tr("ACTIVE"), 15, CREW_CELL.x - 12.0)
+	tag.name = "Tag_%d" % o.id
+	tag.position = Vector2(8.0, y)
+	cell.add_child(tag)
+	y += tag.size.y + 4.0
+	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, 12.0)
+	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
+	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
+	sw.set_meta("move", swm)
+	sw.lock_outside = true
+	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
+	sw.pressed.connect(func() -> void: intent.emit(swm))
+	BVerb.seat(sw, Vector2(0.0, y), Vector2(58.0, 34.0))
+	cell.add_child(sw)
+	var sl: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL"), gs.sell_price(o)], VerbSticker.Fill.WHITE, 12.0)
+	sl.name = "Move_sell_%d" % o.id
+	var slm: String = "sell:%d" % o.id
+	sl.set_meta("move", slm)
+	sl.lock_outside = true
+	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
+	var who: String = o.cs.to_upper()
+	var price: int = gs.sell_price(o)
+	sl.pressed.connect(func() -> void: _ask_sell(who, price, slm))
+	BVerb.seat(sl, Vector2(58.0, y), Vector2(68.0, 34.0))
+	cell.add_child(sl)
+	return cell
+
+
+## A crew place with nobody in it: a dotted outline the size of a photo, nothing written.
+func _empty_cell(origin: Vector2, idx: int) -> Control:
+	var c := Control.new()
+	c.name = "Empty_%d" % idx
+	c.position = origin + Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
+	c.size = Vector2(CREW_PHOTO_W, CREW_PHOTO_W * 1.3)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look: NotebookLook = NotebookLook.shared()
+	c.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, c.size)
+		var pts: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
+		for k in 4:
+			var a: Vector2 = pts[k]
+			var b: Vector2 = pts[k + 1]
+			var n: int = maxi(2, int(a.distance_to(b) / 10.0))
+			for s in n:
+				var t0: float = float(s) / float(n)
+				c.draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.5 / float(n)), Color(look.grey_pen, 0.7), 1.6, true))
+	return c
+
+
+# ------------------------------------------------------------------ one operative's spread
+
+func _spread(o: BOperativeState) -> void:
+	var L: Control = _book.left_page
+	var R: Control = _book.right_page
+	var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), BIG_PHOTO_W, o.id, -_tilt(o.id))
+	ph.name = "BigPhoto"
+	ph.position = Vector2(PAGE_PAD.x, PAGE_PAD.y + 8.0)
+	L.add_child(ph)
+	# pen notes beside the photo
+	var look: NotebookLook = NotebookLook.shared()
+	var y: float = PAGE_PAD.y + 26.0
+	var nw: float = L.size.x - NOTES_X - 14.0
+	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
+		health_words(o), where_words(o)]
+	var ai: int = 0
+	for ln in lines:
+		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
+		l.name = "Note"
+		l.position = Vector2(NOTES_X, y)
+		L.add_child(l)
+		L.add_child(NotebookPieces.arrow(Vector2(NOTES_X - 4.0, y + l.size.y * 0.5), Vector2(NOTES_X - 26.0, y + l.size.y * 0.5 + 8.0), 0.2, o.id + ai))
+		ai += 1
+		y += l.size.y + 6.0
+	# the traits as circled tags
+	y += 8.0
+	var seed: int = o.id * 31
+	for k in o.traits:
+		# PNC1 (2.7): a trait is a TAG sticker (the masking-tape strip with the word, as the implant chips' tags), not a written word
+		var tw: String = _talent_name(String(k)).to_upper()
+		var tag_w: float = Palette.hand().get_string_size(tw, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_PX).x + TAG_PAD * 2.0
+		var strip: Control = ImplantChipDress.tag_strip(tw, Vector2(tag_w, TAG_H), -2.0 + float(seed % 5))
+		strip.name = "Tag"
+		strip.position = Vector2(NOTES_X + 4.0, y)
+		L.add_child(strip)
+		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))), ArchiveLookup.TRAITS, String(k)))
+		y += TAG_H + 6.0
+		seed += 1
+	# weapons: post-its
+	var wh: Label = NotebookPieces.pen(tr("WEAPONS"), 18)
+	wh.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
+	var wsw: ColorRect = NotebookPieces.highlight(Vector2(wh.size.x + 16.0, wh.size.y * 0.7), 1, -1.0)
+	wsw.position = wh.position + Vector2(-6.0, wh.size.y * 0.2)
+	L.add_child(wsw)
+	L.add_child(wh)
+	var ws: Array = []
+	for k in o.starters:
+		ws.append([String(k), 0])
+	for kp in o.keep:
+		ws.append([String(kp["k"]), int(kp.get("st", 1))])
+	var cols: int = maxi(1, floori((L.size.x - PAGE_PAD.x * 2.0) / (WEAPON_POST.x + 6.0)))
+	for n in mini(ws.size(), cols * 2):
+		var k: String = String(ws[n][0])
+		var st: int = int(ws[n][1])
+		var text: String = _weapon_name(k).to_upper() + ("\n" + BHqLook.stars(st) if st > 0 else "")
+		var p: Control = NotebookPieces.post_it(text, WEAPON_POST, n + 1, _tilt(n + o.id) * 2.0)
+		p.name = "Weapon_%d" % n
+		var at := Vector2(PAGE_PAD.x + (n % cols) * (WEAPON_POST.x + 6.0), WEAPONS_Y + (n / cols) * (WEAPON_POST.y + 8.0))
+		p.position = at
+		L.add_child(p)
+		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
+	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
+	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
+		var d: Resource = gs.K.implants.get(k, null)
+		return TextDb.t(d, "display_name") if d != null else k)
+	if carry != "":
+		var cl: Label = NotebookPieces.pen(carry, 14, L.size.x - PAGE_PAD.x * 2.0)
+		cl.name = "CarriesLine"
+		cl.position = Vector2(PAGE_PAD.x, WEAPONS_Y + 2.0 * (WEAPON_POST.y + 8.0) + 4.0)
+		L.add_child(cl)
+	_deck_and_back(o)
+	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.
+	if gs.wheel_on():
+		_wheel_page(o, R)
+	else:
+		var circuit := TalentCircuit.new()
+		circuit.name = "Circuit"
+		circuit.position = CIRCUIT_AT
+		circuit.size = CIRCUIT_SIZE
+		R.add_child(circuit.setup(circuit_groups(o)))
+		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
+			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## Where the photo of the person whose spread is open stands on the screen; empty in the crew's list.
+func photo_rect() -> Rect2:
+	var ph := _book.left_page.get_node_or_null("BigPhoto") as Control if _book != null and is_instance_valid(_book) else null
+	return ph.get_global_rect() if ph != null else Rect2()
+
+
+## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.
+func _wheel_page(o: BOperativeState, R: Control) -> void:
+	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
+	head.name = "WheelHeader"
+	head.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 0, -1.0)
+	sw.position = head.position + Vector2(-6.0, head.size.y * 0.2)
+	R.add_child(sw)
+	R.add_child(head)
+	var rec: Dictionary = gs.raid.op_seen(o)
+	var wv := TalentWheelView.new()
+	wv.name = "Wheel"
+	wv.position = Vector2(0.0, WHEEL_TOP)
+	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
+	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
+	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
+	if not o.offers.is_empty():  # a level-up waits: the pick is made in the raid's plan or its aftermath
+		var n: Label = NotebookPieces.pen(BHqWhy.tr_fmt(TextDb.mark("%d talent offers wait for the next raid's aftermath."), [o.offers.size()]), 14, R.size.x - PAGE_PAD.x * 2.0)
+		n.name = "OffersWait"
+		n.position = Vector2(PAGE_PAD.x, R.size.y - n.size.y - 10.0)
+		R.add_child(n)
+
+
+## The talent circuit's groups for `o`: one hub for the class's own talents, one for the any-class ones the operative has (and the
+## ones open to pick now), each leaf {text, tip, taken}. Pure of the view (tests read it).
+func circuit_groups(o: BOperativeState) -> Array:
+	var own: Array = []
+	var any: Array = []
+	var offered: Array = []
+	if not o.offers.is_empty():
+		for off in o.offers[0]:
+			offered.append(String(off.get("k", "")))
+	var ids: Array = gs.RK.talents.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		var t: BTalentData = gs.RK.talents[id]
+		var taken: bool = o.tal.has(String(id))
+		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
+		var bench: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
+		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text") + ("\n" + bench if bench != "" else ""),
+			"taken": taken, "bench": bench != ""}
+		if t.class_id == o.cls:
+			own.append(leaf)
+		elif t.class_id == "" and (taken or offered.has(String(id))):
+			any.append(leaf)
+	own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return bool(a["taken"]) and not bool(b["taken"]))
+	any.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return bool(a["taken"]) and not bool(b["taken"]))
+	var out: Array = []
+	if not own.is_empty():
+		out.append({"name": _class_name(o.cls).to_upper(), "ink": 1, "leaves": own.slice(0, LEAVES_MAX)})
+	if not any.is_empty():
+		out.append({"name": tr("ANY CLASS"), "ink": 0, "leaves": any.slice(0, LEAVES_MAX)})
+	return out
+
+
+func _deck_and_back(o: BOperativeState) -> void:
+	_back_sticker(true)
+	if not decks:
+		return
+	var dk: VerbSticker = BVerb.sticker(tr("Slap Stack"), VerbSticker.Fill.YELLOW, 15.0, 0.0)
+	dk.name = "DeckSticker"
+	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
+	var oid: int = o.id
+	dk.pressed.connect(func() -> void: deck_requested.emit(oid))
+	_stage.add_child(dk)
+
+
+func _back_sticker(in_spread: bool) -> void:
+	var b: VerbSticker = BVerb.sticker(tr("BACK"), VerbSticker.Fill.WHITE, 15.0, 0.0)
+	b.name = "BackSticker"
+	b.set_meta(&"in_spread", in_spread)
+	BVerb.seat(b, Vector2(40.0, book_size().y - 52.0), Vector2(100.0, 32.0))
+	b.pressed.connect(func() -> void: back())
+	_stage.add_child(b)
+
+
+## A hit area over `r` (in the left page) that lays `tip` on a post-it when the mouse is on it.
+func _tip_area(r: Rect2, tip: String) -> Control:
+	var c := Control.new()
+	c.name = "Tip"
+	c.position = r.position
+	c.size = r.size
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	c.mouse_entered.connect(func() -> void: _show_rule("", tip, r.position + Vector2(r.size.x * 0.3, r.size.y), _book.left_page))
+	return c
+
+
+## Lays `tip` (under `head` when given) on a post-it near `at` (in the page `host`'s px), kept inside the book.
+func _show_rule(head: String, tip: String, at: Vector2, host: Control) -> void:
+	if _rule != null:
+		_rule.queue_free()
+		_rule = null
+	if tip == "":
+		return
+	var text: String = (head + "\n" + tip) if head != "" else tip
+	var px: int = NotebookLook.shared().note_px
+	var th: float = Palette.hand().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, RULE_W - RULE_PAD * 2.0, px).y
+	var sz := Vector2(RULE_W, th + RULE_PAD * 2.0)
+	_rule = NotebookPieces.post_it(text, sz, 0, -2.0, px)
+	_rule.name = "RulePostIt"
+	var p: Vector2 = at + host.position
+	p.x = clampf(p.x, 10.0, book_size().x - sz.x - 10.0)
+	p.y = clampf(p.y, 10.0, book_size().y - sz.y - 10.0)
+	_rule.position = p
+	_rule.z_index = 5
+	_stage.add_child(_rule)
+
+
+func _tilt(k: int) -> float:
+	return float(absi(hash(k)) % 2001) / 1000.0 - 1.0
+
+
+func _class_name(k: String) -> String:
+	var d: Resource = gs.K.classes.get(k)
+	return TextDb.t(d, "display_name") if d != null else k
+
+
+func _weapon_name(k: String) -> String:
+	var w: BWeaponData = gs.RK.weapons.get(k)
+	return TextDb.t(w, "display_name") if w != null else k
+
+
+func _weapon_text(k: String) -> String:
+	var w: BWeaponData = gs.RK.weapons.get(k)
+	return TextDb.t(w, "text") if w != null else ""
+
+
+func _talent_name(k: String) -> String:
+	var d: Resource = gs.RK.talents.get(k)
+	if d == null:
+		d = gs.RK.traits.get(k)
+	return TextDb.t(d, "display_name") if d != null else k
+
+
+func _talent_text(k: String) -> String:
+	var d: Resource = gs.RK.talents.get(k)
+	if d == null:
+		d = gs.RK.traits.get(k)
+	return TextDb.t(d, "text") if d != null else ""

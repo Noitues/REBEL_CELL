@@ -1,0 +1,26 @@
+ok   selftest8.py (M8 .. M3) still passes on the M9 code
+ok   (0) no M9 lever: 60 campaigns x 3 modes replay the M8 code exactly (55963 chars)
+ok   (1) an unguarded ROUTE through no owned Site hits home
+ok   (1) a gate of its type guards home (type rule)
+ok   (1) a gate of another type does not
+ok   (1) gate placements: the last owned Site before home on each ROUTE, any type (t1_b x D/N/E offered)
+ok   (1) gates_of: an E sentry on t1_a (last owned before home on ROUTE a) gates E
+ok   (1) line rule: the sentry gates only the ROUTE it stands last on, when the types match
+FAIL (1) no lever: only the first owned Site of each line is a placement (no t1_b N)
+ok   (2) cards won since the last raid are in the next hand (40 raids), the hand stays 5, then the list clears
+ok   (2) weighted stars pay defense cards (4.03 per campaign) and every dealt card is a won one
+ok   (3) a GUARD shields its Site for 1 beam (hit by the 3rd line), the upgraded card for 2 (not hit)
+ok   (3) two refits scale every pool by REFIT_F^2
+ok   (2) good pools = greedy x GOOD_F per node
+ok   (3) role policy: Rank 1 no choice, Rank 2 on post -> station card, Rank 3 running -> refit, Rank 4 no choice
+ok   (3) refit policy: 2 refits at Ranks 2 / 3
+ok   (3) wounds fire under the fall rule (0.25 per campaign; post Site left DOWN 5.28)
+ok   (4) SPREAD adds no INFECTED when it only spends DOSEs (and adds 1 without the lever)
+ok   (4) one jack-out point: no run leaves at the layer-4 Rack (11 left at layer 6)
+ok   (4) Hold folded into SET: combat selftest with the Hold-less deck passes (preview == result, set 0 offered, seeded replay)
+ok   (5) a reclaimed Firewall Relay is a fixed sentry of its type: blocks the first beam at its Site
+ok   (5) a DOWN Firewall Relay has no effect
+ok   (5) a Safehouse keeps its station card in hand (30 raids)
+ok   (5) a Proxy Relay on the ROUTE takes 1 off the home hit
+ok   (r) seeded replay with every M9 lever: 30 campaigns identical (preview == result asserted in each raid)
+M9 SELFTEST FAIL: ['(1) no lever: only the first owned Site of each line is a placement (no t1_b N)']

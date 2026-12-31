@@ -332,7 +332,6 @@ func test_every_panels_key_is_known_as_one() -> void:
 
 func test_hq_asked_for_during_an_edge_ends_it_and_opens_on_the_new_screen() -> void:
 	Motion.force_live = true
-	RunManager.new_campaign(7)
 	var a := _arrival()
 	WorldPanels.here(a, &"city")
 	var panels := WorldPanels.layer()
@@ -371,7 +370,6 @@ func test_lights_out_ends_in_the_dark_once_and_at_once_on_a_press() -> void:
 
 func test_lights_out_leaves_the_game_standing_under_its_panel() -> void:
 	Motion.force_live = true
-	RunManager.new_campaign(7)
 	WorldPanels.here(_arrival(), &"city")
 	var panels := WorldPanels.layer()
 	panels.open(&"pause")
@@ -403,11 +401,17 @@ func test_a_plan_may_keep_the_press() -> void:
 		plan.keep_press = keeps
 		Fx.cross(plan, _switch)
 		await wait_until(func() -> bool: return Fx.edge.opening(), 5.0)
-		button.grab_focus()
+		var there := InputEventMouseMotion.new()  # with the mouse: no key reaches a button that has no shortcut (FOCUS1)
+		there.position = button.get_global_rect().get_center()
+		there.global_position = there.position
+		get_viewport().push_input(there, true)
 		for down: bool in [true, false]:
-			var e := _key(KEY_ENTER)
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.position = there.position
+			e.global_position = there.position
 			e.pressed = down
-			get_viewport().push_input(e)
+			get_viewport().push_input(e, true)
 		assert_false(Fx.edge.running(), "the press ends the edge")
 		assert_eq(hits[0], 0 if keeps else 1, "keep_press %s" % keeps)
 

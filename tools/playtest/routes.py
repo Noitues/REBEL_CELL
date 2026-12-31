@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -34,7 +35,7 @@ import blackbox as bb  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 ROUTES = ROOT / "tools" / "playtest" / "routes"
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+BUILD = Path(os.environ.get("REBEL_PLAYTEST_BUILD") or (ROOT / ".claude" / "worktrees" / "playtest-build"))  # env: test a route against another worktree
 REC_SESSIONS = ROOT / ".playtest_sessions" / "_routes"
 MIN_TOL = 0.06
 
@@ -86,9 +87,21 @@ def do_action(hwnd: int, act: dict) -> None:
         time.sleep(act["seconds"])
 
 
+KEYS_DIR = "_keys"
+
+
+def keys_file(name: str) -> Path:
+    return ROUTES / KEYS_DIR / ("%s.json" % name)
+
+
 def load(name: str, build: str | None = None) -> dict | None:
+    """The route recorded for `build`, else the build-independent keyboard route of that name (routes/_keys/NAME.json:
+    steps without checkpoint frames, so no pixel comparison and nothing to re-record when the art changes; game v2)."""
     f = route_file(name, build)
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    k = keys_file(name)
+    return json.loads(k.read_text(encoding="utf-8")) if k.exists() else None
 
 
 def play(hwnd_fn, name: str, build: str, log=print, fail_dir: str = "") -> tuple[bool, str]:

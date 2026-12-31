@@ -14,6 +14,9 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
+// Art lane B: a colour multiplier on the lit surface (the chosen room's look on the netrun street: warm in the combat pose, our
+// colour when won; BStreetMotion). White = none.
+uniform vec3 tint : source_color = vec3(1.0);
 uniform bool id_mode = false;
 uniform vec3 id_color = vec3(0.0);
 // The back wall: 0 = a plain wall, 1 = a door of two leaves, 2 = a roll shutter.
@@ -42,6 +45,7 @@ uniform vec3 lamp_tint : source_color = vec3(1.0);
 // Its middle and half its size, the mesh's own axes; 0 = no window.
 uniform vec3 window_mid = vec3(0.0);
 uniform vec2 window_half = vec2(0.0);
+uniform bool window_oval = false;
 // A room at rest (`passages.common.hall.at_rest`): one light of its own at `glow_at` (the mesh's own axes) in one colour, in hard bands `glow_reach` BU wide;
 // and an opening through its back wall: `gate` (left, foot, right, head from the wall's middle, BU), `gate_wall` thick. Behind it lies `view_tex`, `view_deep`
 // behind the wall and `view_half` large (`gate_kind` 1), or a store lit in `store_light` (2). `gate_bars` = panes across and up.
@@ -223,7 +227,8 @@ void fragment() {
 	int surf = int(face.x + 0.5);
 	if (window_half.x > 0.0 && v_eye.z > window_mid.z && v_l.z < window_mid.z - 0.03) {
 		vec2 through = mix(v_eye, v_l, (v_eye.z - window_mid.z) / (v_eye.z - v_l.z)).xy - window_mid.xy;
-		if (abs(through.x) > window_half.x || abs(through.y) > window_half.y) {
+		vec2 share = abs(through) / window_half;
+		if (window_oval ? dot(share, share) > 1.0 : max(share.x, share.y) > 1.0) {
 			discard;
 		}
 	}
@@ -515,7 +520,7 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	c *= energy;
+	c *= energy * tint;
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
 		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));

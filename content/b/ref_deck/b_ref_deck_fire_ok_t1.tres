@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRefDeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_deck_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+build = "FIRE"
+band = "OK"
+cell = "t1"
+class_id = "GUNNER"
+strength_row = 3
+boss = false
+deck = PackedStringArray("BREACH", "BREACH", "BREACH", "BURST", "CROSSFIRE", "DAISY CHAIN", "FOCUSED FIRE", "FOLLOW-UP", "FORTIFY", "GUN LINE+", "NUDGE", "OVERCLOCK", "PINCER")
+deck_size = 13
+implants = PackedStringArray("PILOTLIGHT", "AUTOLOADER")
+id = &"b_ref_deck_fire_ok_t1"
+proto_id = "FIRE/OK/t1"

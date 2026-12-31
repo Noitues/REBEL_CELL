@@ -12,6 +12,8 @@ signal frozen(on: bool)
 const SPOTS := 12
 ## As many places can make the streets round them shine.
 const HEEDS := 24
+## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
+const GATE_SEEN := 0.5
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
@@ -20,6 +22,8 @@ const SHADERS := {
 }
 ## Camera width used to measure the raid before it is fitted.
 const MEASURE := 1000.0
+## The camera goes back by this much at a time until nobody stands under the big sticker.
+const FURTHER := 1.1
 ## City drawn past the edges of the screen (metres), so a tower's foot off screen still shows its top.
 const OVERDRAW := 160.0
 ## The blueprint is out of the picture when so much of the city is what it is made of.
@@ -64,6 +68,8 @@ var _sunk := Vector3.ZERO
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
+## How else than usual the camera stands down in the street (degrees): turned by x, lower by y.
+var stand := Vector2.ZERO
 var _air := ColorRect.new()
 
 
@@ -74,7 +80,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view.name = "City"
-	_view.msaa_3d = Viewport.MSAA_4X
+	PictureQuality.follow(_view)
 	_view.own_world_3d = true
 	add_child(_view)
 	texture = _view.get_texture()
@@ -162,10 +168,15 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	_fit(screen)
 	var area := _seen(screen)
 	var mesher := RaidBoardMesher.new(look)
+	var houses: MeshInstance3D = _meshes["building"]
+	for tile in houses.get_children():
+		tile.free()
 	if near != null:
+		houses.mesh = null
+		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
-		var made := {"ground": near.ground, "building": near.houses, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
 		for key: String in made:
 			(_meshes[key] as MeshInstance3D).mesh = made[key]
 	else:
@@ -275,14 +286,15 @@ func freeze(on: bool) -> void:
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.
 ## Units stand at `spots` (city metres), seen from the street, or none are to be made room for: foam, flames and lamp posts mind them.
-func stand_in(spots: Array) -> void:
+## Foam stands deep round those of them that are in `tall`.
+func stand_in(spots: Array, tall: Array = []) -> void:
 	var out := PackedVector4Array()
 	for p: Vector2 in spots.slice(0, SPOTS):
-		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 1.0 if tall.has(p) else 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"stands", out)
-	effects.stand_in(out, not spots.is_empty())
+	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
 
 
@@ -345,8 +357,8 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	_sunk = Vector3(share, small, stuff)
 	low = share
 	bulk = lerpf(1.0, look.low_bulk, small)
-	camera.yaw_deg = look.yaw_deg + look.low_turn * share
-	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
+	camera.yaw_deg = look.yaw_deg + (look.low_turn + stand.x) * share
+	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch - stand.y, share)
 	_all(&"low", share)
 	(_meshes["plan"] as Node3D).visible = share * stuff < PLAN_GONE  # down there no blueprint crosses the picture
 	(_air.material as ShaderMaterial).set_shader_parameter(&"shade", look.edge_shade)
@@ -390,12 +402,13 @@ func area_with(at: Vector2, wide: float, to: float) -> Rect2:
 
 
 ## The city's rectangle that puts the middle of `pts` (city metres) on `to` of the picture (0 to 1 across and down it) with `wide` metres of city
-## across the picture, or more when they would not all be in the room otherwise, for the camera down in the street.
-func area_round(pts: PackedVector2Array, wide: float, to: Vector2) -> Rect2:
+## across the picture, or more when they would not all be in the room otherwise, for the camera down in the street. Nobody of `also` stands on
+## screen rectangle `taken` then, where that costs none of `pts`. `from`: how it stands there, as `stand`.
+func area_round(pts: PackedVector2Array, wide: float, to: Vector2, also: PackedVector2Array = [], taken: Rect2 = Rect2(), from: Vector2 = Vector2.ZERO) -> Rect2:
 	var was := camera
 	camera = was.copy()
-	camera.yaw_deg = look.yaw_deg + look.low_turn
-	camera.pitch_deg = look.low_pitch
+	camera.yaw_deg = look.yaw_deg + look.low_turn + from.x
+	camera.pitch_deg = look.low_pitch - from.y
 	camera.ortho = wide * look.metre
 	var free := _room(camera.viewport)
 	var on := PackedVector2Array()
@@ -408,6 +421,12 @@ func area_round(pts: PackedVector2Array, wide: float, to: Vector2) -> Rect2:
 	camera.ortho *= more
 	var there := city_point(box.get_center() if more <= 1.0 else camera.viewport * 0.5 + (box.get_center() - camera.viewport * 0.5) / more)
 	there += city_point(free.get_center()) - city_point(mid)
+	if taken.has_area():
+		var off := _clear_of(taken, also, pts, free, free.get_center() - pixel(there))
+		if off == Vector2.INF:  # not with this much city: a little further away
+			camera = was
+			return area_round(pts, wide * FURTHER, to, also, taken, from)
+		there = city_point(pixel(there) - off)
 	var unit := Rect2(there - Vector2(0.5, 0.5 * free.size.y / free.size.x), Vector2(1.0, free.size.y / free.size.x))
 	on.clear()
 	for p: Vector2 in [unit.position, Vector2(unit.end.x, unit.position.y), unit.end, Vector2(unit.position.x, unit.end.y)]:
@@ -434,6 +453,25 @@ func push(area: Rect2, share: float) -> void:
 	camera.ortho = _home_ortho * pow(closest, share)
 	camera.target = _home.lerp(there, (1.0 - camera.ortho / _home_ortho) / maxf(0.001, 1.0 - closest))
 	_aim()
+
+
+## How far the picture moves (pixels) so that nobody of `also` stands on `taken`: to the left or up, whichever is less and leaves `pts` in `free`.
+## `by`: how far everything lies from where it is in the camera now. INF: not from this near.
+func _clear_of(taken: Rect2, also: PackedVector2Array, pts: PackedVector2Array, free: Rect2, by: Vector2) -> Vector2:
+	var need := Vector2.ZERO
+	for p in also:
+		var at := pixel(p) + by
+		if taken.has_point(at):
+			need = need.max(at - taken.position)
+	if need == Vector2.ZERO:
+		return need
+	var ways: Array[Vector2] = [Vector2(-need.x, 0.0), Vector2(0.0, -need.y)]
+	if need.y < need.x:
+		ways.reverse()
+	for way in ways:
+		if Array(pts).all(func(p: Vector2) -> bool: return free.has_point(pixel(p) + by + way)):
+			return way
+	return Vector2.INF if camera.ortho < MEASURE else Vector2.ZERO
 
 
 ## The way in from the city map: `share` 0 looks as the map's camera does, wider; 1 is the whole raid from above.
@@ -510,6 +548,7 @@ func unhush() -> void:
 
 
 func _process(delta: float) -> void:
+	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)

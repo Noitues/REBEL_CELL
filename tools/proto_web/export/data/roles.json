@@ -1,0 +1,590 @@
+{
+ "note": "ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",
+ "roles": {
+  "BLOCK": {
+   "ic": "▣",
+   "tx": "stops the front (barricades, walls, bulwark)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "BOMBARD": {
+   "ic": "✹",
+   "tx": "area damage: weak per target, strong on a bunched or held group",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "DAMAGE": {
+   "ic": "•",
+   "tx": "plain damage: no role of its own",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "ECON": {
+   "ic": "¤",
+   "tx": "pays for kills and savings",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "MEND": {
+   "ic": "✚",
+   "tx": "keeps blocks standing (repair drone, mender)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "RATE": {
+   "ic": "»",
+   "tx": "a fast low-damage weapon: many shots and arcs a tick (tesla, bounty carbine); needs the weapon C6 lever",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "REDIRECT": {
+   "ic": "⤳",
+   "tx": "changes where units walk (gate, lure)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "SHRED": {
+   "ic": "✂",
+   "tx": "exposes targets: every other source then deals more",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "SLOW": {
+   "ic": "⏱",
+   "tx": "holds units in the kill zone (tar, jams, stun, sticky rounds, lure)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "SNIPE": {
+   "ic": "◎",
+   "tx": "high single-target damage; full value on a pinned front unit",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "SUPPORT": {
+   "ic": "✦",
+   "tx": "buffs neighbors and reach (relay, spotter, beacon, decoy)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "TRAP": {
+   "ic": "⌖",
+   "tx": "a placed thing that fires when a unit steps onto it (thermite, razor wire); needs the weapon C6 lever",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  }
+ },
+ "role_order": [
+  "SLOW",
+  "BLOCK",
+  "MEND",
+  "BOMBARD",
+  "SNIPE",
+  "SHRED",
+  "REDIRECT",
+  "SUPPORT",
+  "ECON"
+ ],
+ "role_tab": {
+  "D": {
+   "BARRICADE": [
+    "BLOCK"
+   ],
+   "BEACON": [
+    "SUPPORT"
+   ],
+   "DECOY": [
+    "SUPPORT"
+   ],
+   "DRONE": [
+    "MEND"
+   ],
+   "GATE": [
+    "REDIRECT"
+   ],
+   "LURE": [
+    "SLOW",
+    "REDIRECT"
+   ],
+   "MAST": [
+    "SUPPORT"
+   ],
+   "MINE": [
+    "BOMBARD"
+   ],
+   "SENTRY": [
+    "SNIPE"
+   ],
+   "SHOCK": [
+    "BOMBARD"
+   ],
+   "TAR": [
+    "SLOW"
+   ]
+  },
+  "M": {
+   "ANTIAIR": [],
+   "ANTIARM": [],
+   "BELT": [],
+   "CHOKE": [],
+   "HOT": [],
+   "OPENER": [
+    "SNIPE"
+   ],
+   "REACH": [
+    "SUPPORT"
+   ],
+   "SHRED": [
+    "SHRED"
+   ],
+   "SLOW": [
+    "SLOW"
+   ],
+   "SOLO": [],
+   "SPLASH": [
+    "BOMBARD"
+   ]
+  },
+  "R": {
+   "COOLHAND": [
+    "SNIPE"
+   ],
+   "DEMO": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "INVESTOR": [
+    "ECON"
+   ],
+   "LONER": [
+    "SNIPE"
+   ],
+   "POINTMAN": [
+    "SNIPE"
+   ],
+   "SCAVENGER": [
+    "ECON"
+   ],
+   "SPOTTER": [
+    "SUPPORT"
+   ],
+   "STEADY": [
+    "SUPPORT"
+   ],
+   "TINKER": [
+    "SUPPORT"
+   ],
+   "WIRED": [
+    "SLOW"
+   ]
+  },
+  "T": {
+   "BANK": [
+    "ECON"
+   ],
+   "COMBO": [
+    "SHRED"
+   ],
+   "EXEC": [
+    "SNIPE"
+   ],
+   "FORT": [
+    "BLOCK"
+   ],
+   "HAGGLE": [
+    "ECON"
+   ],
+   "HEAD": [
+    "ECON"
+   ],
+   "MENDER": [
+    "MEND"
+   ],
+   "OVERRIDE": [
+    "SHRED"
+   ],
+   "OVERSEER": [
+    "SUPPORT"
+   ],
+   "PACK": [
+    "ECON"
+   ],
+   "RANGEFINDER": [
+    "SNIPE"
+   ],
+   "REACH": [
+    "SUPPORT"
+   ],
+   "RESON": [
+    "BOMBARD"
+   ],
+   "SCOPE": [
+    "SNIPE"
+   ],
+   "SHRAPNEL": [
+    "BOMBARD"
+   ],
+   "SIGNAL": [
+    "SLOW"
+   ],
+   "STATIC": [
+    "SHRED"
+   ]
+  },
+  "W": {
+   "BARRIER": [
+    "BLOCK"
+   ],
+   "BLADE": [
+    "SNIPE"
+   ],
+   "BOUNTYG": [
+    "ECON",
+    "RATE"
+   ],
+   "BULWARK": [
+    "BLOCK"
+   ],
+   "CHARGE": [
+    "BLOCK",
+    "BOMBARD"
+   ],
+   "COIL": [
+    "SNIPE"
+   ],
+   "CROSS": [
+    "SNIPE"
+   ],
+   "CRYO": [
+    "SLOW"
+   ],
+   "DRONES": [],
+   "EMP": [
+    "SLOW"
+   ],
+   "FLAK": [
+    "BOMBARD"
+   ],
+   "FLAMER": [
+    "BOMBARD"
+   ],
+   "GAUSS": [
+    "SNIPE"
+   ],
+   "GL": [
+    "BOMBARD"
+   ],
+   "JAMMER": [
+    "SLOW"
+   ],
+   "LANCE": [
+    "SHRED"
+   ],
+   "LANEG": [],
+   "LONG": [
+    "SNIPE"
+   ],
+   "MARKS": [
+    "SNIPE"
+   ],
+   "MORTAR": [
+    "BOMBARD"
+   ],
+   "NAIL": [
+    "BLOCK"
+   ],
+   "ORBIT": [
+    "BOMBARD"
+   ],
+   "PISTOL": [],
+   "POD": [
+    "BOMBARD"
+   ],
+   "PRISM": [
+    "SNIPE"
+   ],
+   "PULSE": [
+    "SNIPE"
+   ],
+   "RAIL": [
+    "SNIPE"
+   ],
+   "SHOTGUN": [
+    "SNIPE"
+   ],
+   "SLICK": [
+    "SLOW",
+    "BOMBARD"
+   ],
+   "SMG": [],
+   "SONIC": [
+    "SLOW"
+   ],
+   "TESLA": [
+    "RATE"
+   ],
+   "THERM": [
+    "TRAP"
+   ],
+   "WIRE": [
+    "BLOCK",
+    "TRAP"
+   ],
+   "WORMP": [
+    "SHRED"
+   ]
+  }
+ },
+ "class_roles": {
+  "FIXER": [
+   "BLOCK",
+   "MEND"
+  ],
+  "GUNNER": [
+   "SNIPE",
+   "SUPPORT"
+  ],
+  "HACKER": [
+   "SLOW",
+   "SHRED"
+  ],
+  "SAPPER": [
+   "BOMBARD",
+   "BLOCK"
+  ]
+ },
+ "engine_tables": {
+  "weapon_order": [
+   "SMG",
+   "RAIL",
+   "GL",
+   "FLAMER",
+   "NAIL",
+   "CHARGE",
+   "BARRIER",
+   "JAMMER",
+   "DRONES",
+   "LANCE",
+   "PISTOL",
+   "BLADE",
+   "LONG",
+   "SHOTGUN",
+   "MARKS",
+   "COIL",
+   "WIRE",
+   "SLICK",
+   "LANEG",
+   "PULSE",
+   "MORTAR",
+   "CROSS",
+   "BULWARK",
+   "FLAK",
+   "BOUNTYG",
+   "EMP",
+   "WORMP",
+   "GAUSS",
+   "SONIC",
+   "CRYO",
+   "THERM",
+   "TESLA",
+   "PRISM",
+   "POD",
+   "ORBIT"
+  ],
+  "device_order": [
+   "BARRICADE",
+   "MINE",
+   "TAR",
+   "SHOCK",
+   "DECOY",
+   "BEACON",
+   "SENTRY",
+   "MAST",
+   "DRONE",
+   "LURE",
+   "GATE"
+  ],
+  "mod_order": [
+   "REACH",
+   "SLOW",
+   "ANTIAIR",
+   "ANTIARM",
+   "SHRED",
+   "CHOKE",
+   "SPLASH",
+   "OPENER",
+   "SOLO",
+   "BELT",
+   "HOT"
+  ],
+  "trait_order": [
+   "COOLHAND",
+   "POINTMAN",
+   "DEMO",
+   "TWOGUN",
+   "SPOTTER",
+   "WIRED",
+   "OVERCLOCK",
+   "GHOST",
+   "SCAVENGER",
+   "BRAWLER",
+   "STEADY",
+   "TINKER",
+   "MASTER",
+   "LONER",
+   "CROSSFIRE",
+   "STOIC",
+   "INVESTOR",
+   "OPPORTUNIST"
+  ],
+  "talent_order": [
+   "REACH",
+   "DMG",
+   "SHOT",
+   "PIERCE",
+   "FORT",
+   "AP",
+   "HEAD",
+   "SIGNAL",
+   "LEARN",
+   "QUICK",
+   "EXEC",
+   "TANK",
+   "SKEET",
+   "STAR",
+   "CROSS",
+   "HOLSTER",
+   "COMBO",
+   "PACK",
+   "BANK",
+   "SCOPE",
+   "OVERRIDE",
+   "RESON",
+   "SHRAPNEL",
+   "CQB",
+   "STATIC",
+   "SWARMTAC",
+   "RANGEFINDER",
+   "VETHANDS",
+   "MENDER",
+   "OVERSEER",
+   "HAGGLE",
+   "TRAINER"
+  ],
+  "synergy_order": [
+   "DEADEYE",
+   "KNOCKBACK",
+   "DEMOLITION",
+   "KILL BOX",
+   "AKIMBO",
+   "UPLINK",
+   "BLACKOUT",
+   "BULLET HOSE",
+   "PHANTOM",
+   "BOUNTY",
+   "BREACHER",
+   "MORTAR",
+   "VOLLEY",
+   "SCRAPPER"
+  ],
+  "chain_order": [
+   "HELD + BOMBARD",
+   "BLOCK + MEND",
+   "PIN + SNIPE",
+   "SHRED + ANY",
+   "REDIRECT + HELD",
+   "SUPPORT + REACH",
+   "ECON + COMBO"
+  ],
+  "talent_stack": [
+   "REACH",
+   "DMG",
+   "SHOT"
+  ],
+  "unit_tags": {
+   "tank": [
+    "H",
+    "R"
+   ],
+   "skeet": [
+    "B",
+    "D"
+   ],
+   "skeet_tags": [
+    "FLYING",
+    "FAST"
+   ],
+   "snipe_resist": [
+    "H"
+   ]
+  },
+  "strike_rank": {
+   "H": 5,
+   "R": 4,
+   "M": 4,
+   "B": 3,
+   "S": 3,
+   "W": 3,
+   "T": 2,
+   "D": 1,
+   "E": 1,
+   "F": 0
+  },
+  "relic_effects": {
+   "fence": {
+    "income": 1
+   },
+   "longrifle": {
+    "shop_weapon": "LONG"
+   },
+   "armorer": {
+    "merge_n": 2
+   },
+   "claymore": {
+    "claymore": 1
+   }
+  },
+  "auction": {
+   "weapon": "LONG",
+   "p": 0.5,
+   "star_weapon": 1,
+   "star_other": 2
+  },
+  "max_traits": 3,
+  "link_default": {
+   "id": "LINK",
+   "k": "armor"
+  },
+  "class_weapon_syn": {
+   "FIXER": "BUILD",
+   "GUNNER": "LONG",
+   "HACKER": "TECH",
+   "SAPPER": "SHORT"
+  },
+  "note": "slice S6: key orders of WPN / DEV / MODS / TRAITS / TALENTS (shop rolls, talent offers), STACK (stacking talents), unit letters the resolver tests inline (dmgOf tank / skeet, the Heavy SNIPE resist), the SPAWNER strike rank (newState), the class weapon synergy (CLASSSYN weapon id), the link of a pair without its own LINKFX (LINKDEF)"
+ }
+}

@@ -48,8 +48,12 @@ var _picture := TextureRect.new()
 var _photo: RunnerPhoto
 var _word: SavedWord
 var _said := false
-var _to := ""  # the scene that is waited for
-var _last := ""
+var _waiting := false  # for the next page
+var _to_title := false
+var _still: Control  # the screen that stands still meanwhile
+var _ready_of := Callable()
+## Where the photo goes when the run's page is there: the crew's tab.
+var photo_to := Rect2()
 var _then := Callable()
 var _waited := 0.0
 var _seen := 0
@@ -68,62 +72,51 @@ static func under_way() -> RunBridge:
 	return _now if is_instance_valid(_now) and not _now.is_queued_for_deletion() else null
 
 
-## The phases of a run that wait in a room of its street.
-const IN_ROOM: Array[RunState.Phase] = [RunState.Phase.COMBAT, RunState.Phase.REWARD, RunState.Phase.SHOP, RunState.Phase.EVENT, RunState.Phase.REST,
-	RunState.Phase.WORKSHOP]
-
-
 ## True when the open run waits in a street of the World: before a choice, or in a room of it.
-static func takes(s: NetrunSession) -> bool:
-	return s != null and RunWorld.is_on() and s.run.kind != "boss" and RunManager.corporation != null and s.run.map != null \
-		and (s.run.phase == RunState.Phase.MAP or s.run.phase in IN_ROOM and s.run.current_node_id != &"")
+static func takes(run: RunOnStreet) -> bool:
+	return run != null and RunWorld.is_on() and (not run.in_room or run.current != "")
 
 
 ## Where the run's page will have its camera (`WorldRouteView`): there the flight ends; before the room, if the run is in one. Null when the run does not fit the World's street.
-static func stand_of(route: WorldRouteData, s: NetrunSession, screen: Vector2) -> WorldPose:
+static func stand_of(route: WorldRouteData, run: RunOnStreet, screen: Vector2) -> WorldPose:
 	if route.error != "":
 		return null
 	route.set_picture(screen, StreetRouteView.usable_of(screen))
-	var options: Array = []
-	for id in s.available_nodes():
-		options.append(String(id))
-	return route.decision_state(String(s.run.current_node_id), options)["stand"]
+	return route.decision_state(run.current, run.options)["stand"]
 
 
-## From the title of `city` down to the open run. The photo comes from `from` on the screen. False: not from here, the caller goes the old way.
-static func down(screen: Control, city: TitleCity, from: Vector2) -> bool:
-	var s := RunManager.netrun
-	if not takes(s) or under_way() != null:
+## From the title of `city` down to the open `run`. The photo comes from `from` on the screen; `change` puts the run's page up when the camera is there,
+## `ready` says that it may be seen. False: not from here, the caller goes the old way.
+static func down(screen: Control, city: TitleCity, from: Vector2, run: RunOnStreet, change: Callable, ready: Callable = Callable()) -> bool:
+	if not takes(run) or under_way() != null:
 		return false
-	var route := RunWorld.route(s, RunManager.corporation, screen.size)
-	var goal := stand_of(route, s, screen.size)
+	var route := RunWorld.route(run, screen.size)
+	var goal := stand_of(route, run, screen.size)
 	if goal == null:
 		return false
 	var b := _begin(screen, city)
 	b._route = route
 	b._goal = goal
-	RunManager.warm(RunManager.NETRUN_SCENE)
-	b._bring({"class_id": s.run.operative.class_id, "name": s.run.operative.name}, from, screen.size)
+	b._ready_of = ready
+	b._bring(run.who, from, screen.size)
 	b._run = CameraRun.start(b, city.to_run(route.site, goal), b._show_down)
-	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.NETRUN_SCENE, b._clear_up), CONNECT_ONE_SHOT)
+	b._run.ended.connect(func(_skipped: bool) -> void: b._change(change, b._clear_up), CONNECT_ONE_SHOT)
 	return true
 
 
-## From the street of `view` home to the title; out of a room of it by the window first. `screen` stands still from now on: it is saved, and nothing
-## may change behind the picture. False: the street does not stand here.
-static func home(screen: Control, view: StreetRouteView) -> bool:
+## From the street of `view` home to the title; out of a room of it by the window first. `screen` stands still until the camera is home: it is saved, and
+## nothing may change behind the picture. `change` puts the title up while the picture is held. False: the street does not stand here.
+static func home(screen: Control, view: StreetRouteView, change: Callable) -> bool:
 	var there := view as WorldRouteView
 	if there == null or not there.visible or not there.rig.is_prepared() or under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
 	b._route = there.data as WorldRouteData
-	RunManager.warm(RunManager.TITLE_SCENE)
 	b._picture.visible = true
 	b._picture.modulate.a = 0.0
+	b._to_title = true
+	b._still = screen
 	screen.process_mode = Node.PROCESS_MODE_DISABLED
-	var owner := screen.get_viewport().gui_get_focus_owner()
-	if owner != null:
-		owner.release_focus()
 	b._small = b.create_tween()
 	var t := b._small
 	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
@@ -135,35 +128,35 @@ static func home(screen: Control, view: StreetRouteView) -> bool:
 		b._show_leaving(0.0)
 		t.tween_method(b._show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
 	t.tween_callback(b._in_street.bind(there))
-	t.tween_callback(b._change.bind(RunManager.TITLE_SCENE, b._fly_home))
+	t.tween_callback(b._change.bind(change, b._fly_home))
 	return true
 
 
-## From the title of `city` up to the city view of the campaign `facts`, whose scene comes under the standing camera. False: the caller goes the old way.
-static func to_city(screen: Control, city: TitleCity, facts: CityViewModel) -> bool:
+## From the title of `city` up to the city view of the campaign `facts`; `change` puts it up under the standing camera. False: the caller goes the old way.
+static func to_city(screen: Control, city: TitleCity, facts: CityViewModel, change: Callable) -> bool:
 	if under_way() != null:
 		return false
 	var b := _begin(screen, city)
 	city.take(facts)
-	RunManager.warm(RunManager.HQ_SCENE)
 	b._run = CameraRun.start(b, city.to_rest(), city.show_from)
-	b._run.ended.connect(func(_skipped: bool) -> void: b._change(RunManager.HQ_SCENE, b._across), CONNECT_ONE_SHOT)
+	b._run.ended.connect(func(_skipped: bool) -> void: b._change(change, b._across), CONNECT_ONE_SHOT)
 	return true
 
 
-## From the city view of the campaign `facts` home to the title. False: the caller goes the old way.
-static func home_from_city(screen: Control, facts: CityViewModel) -> bool:
+## From the city view of the campaign `facts` home to the title, which `change` puts up. False: the caller goes the old way.
+static func home_from_city(screen: Control, facts: CityViewModel, change: Callable) -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
 	b.model = facts
-	b._change(RunManager.TITLE_SCENE, b._fly_home)
+	b._to_title = true
+	b._change(change, b._fly_home)
 	return true
 
 
-## From the last picture of a campaign, `end`, home to the title of `city`'s light: the scene changes under the paper, then it leaves (`FileLeaves`).
+## From the last picture of a campaign, `end`, home to the title of `city`'s light: `change` puts it up under the paper, then it leaves (`FileLeaves`).
 ## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
-static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, slot: String = "") -> bool:
+static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: String = "") -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
@@ -179,15 +172,14 @@ static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, slo
 	end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	end.reparent(b)
 	b._end = end
-	RunManager.warm(RunManager.TITLE_SCENE)
-	b._change(RunManager.TITLE_SCENE, b._file_goes)
+	b._change(change, b._file_goes)
 	b._picture.modulate = b._world.modulate
 	return true
 
 
-## The change to `scene` while the camera stands and the World's living picture hides it: `there` says that it can be seen. `end`: a run's end that
+## `change` while the camera stands and the World's living picture hides it: `there` says that it can be seen. `end`: a run's end that
 ## stays on the picture meanwhile. False: one is under way.
-static func across(screen: Control, scene: String, end: RunEndStage = null) -> bool:
+static func across(screen: Control, change: Callable, end: RunEndStage = null) -> bool:
 	if under_way() != null:
 		return false
 	var b := _begin(screen, TitleCity.new())
@@ -195,7 +187,7 @@ static func across(screen: Control, scene: String, end: RunEndStage = null) -> b
 	if end != null:
 		b.brings = end
 		end.carry_to(b)
-	b._change(scene, b._across)
+	b._change(change, b._across)
 	return true
 
 
@@ -240,7 +232,9 @@ func give(city: TitleCity) -> void:
 
 func _exit_tree() -> void:
 	Fx.hold_saved(false)
-	if _last != RunManager.TITLE_SCENE and is_instance_valid(_world):
+	if is_instance_valid(_still):
+		_still.process_mode = Node.PROCESS_MODE_INHERIT
+	if not _to_title and is_instance_valid(_world):
 		_world.glow_front(true)  # where power comes the streets glow again
 	_clear_street()
 
@@ -287,7 +281,7 @@ func _clear_up() -> void:
 	_clear = 0.0
 	if _photo == null:
 		return
-	var tab: Rect2 = (get_tree().current_scene.get(&"hud") as HudBar).crew_tab()
+	var tab: Rect2 = photo_to
 	var to := tab.get_center() if tab.has_area() else Vector2(_picture.size.x * 0.5, 0.0)
 	_small = create_tween()
 	var t := _small.set_trans(PHOTO_TRANS).set_ease(PHOTO_EASE)
@@ -382,29 +376,26 @@ func _say_saved() -> void:
 
 # --- The change of scene ------------------------------------------------------------------------
 
-func _change(scene: String, then: Callable) -> void:
+func _change(put_up: Callable, then: Callable) -> void:
 	_picture.visible = true
 	_picture.modulate = Palette.NO_TINT
-	_to = scene
-	_last = scene
+	_waiting = true
 	_then = then
-	if scene == RunManager.TITLE_SCENE:
+	if _to_title:
 		_say_saved()
-	RunManager.change_scene(scene)
-	if not RunManager.scene_switching_enabled:
-		queue_free()
+	put_up.call()
 
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_run) and _run.running() and _route != null and _goal != null and _city.world.street.is_done():
 		_run.go_on()
-	if _to != "":
+	if _waiting:
 		_waited += delta
 		if not _there():
 			return
 		_seen += 1
 		if _seen > DRAWN and not is_instance_valid(_word):
-			_to = ""
+			_waiting = false
 			_then.call()
 	elif _clear >= 0.0:
 		_clear += minf(delta, EdgeLayer.LOOK.longest_step)
@@ -415,9 +406,6 @@ func _process(delta: float) -> void:
 			queue_free()
 
 
-## The next screen is there and ready to be seen.
+## The next page is ready to be seen.
 func _there() -> bool:
-	var now := get_tree().current_scene
-	if now == null or now.scene_file_path != _to:
-		return false
-	return _waited > LONGEST or not now.has_method(&"arrival_ready") or now.call(&"arrival_ready")
+	return _waited > LONGEST or not _ready_of.is_valid() or bool(_ready_of.call())

@@ -1,16 +1,16 @@
 {
 	"groups": [
 		{"name": "Title and doors", "entries": [
-			{"id": "A1", "name": "Launch to title", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=A1"]}]},
-			{"id": "A2", "name": "Title to a new campaign", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=A2"]}, {"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=a2"]}]},
+			{"id": "A1", "name": "Launch to title", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
+			{"id": "A2", "name": "Title to a new campaign", "state": "lab", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": [{"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=a2"]}]},
 			{"id": "A3", "name": "New campaign to the first city", "state": "lab", "note": "", "versions": [{"name": "first", "scene": "transition_lab/firstnight_lab.tscn", "args": ["--edge=A3_first"]}, {"name": "later", "scene": "transition_lab/firstnight_lab.tscn", "args": ["--edge=A3_later"]}]},
-			{"id": "A4", "name": "Continue to the city", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=A4"]}, {"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=a4"]}]},
-			{"id": "A5", "name": "Continue into a run", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=A5"]}, {"name": "in the World, out and in again", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=A5P2"]}]},
+			{"id": "A4", "name": "Continue to the city", "state": "lab", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": [{"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=a4"]}]},
+			{"id": "A5", "name": "Continue into a run", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
 			{"id": "A6", "name": "Title to practice and back", "state": "lab", "note": "the fight in it is a stand-in", "versions": [{"name": "there and back", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6"]}, {"name": "only in", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6_in"]}, {"name": "only home", "scene": "transition_lab/practice_lab.tscn", "args": ["--edge=A6_home"]}]},
-			{"id": "P2", "name": "Pause to title", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P2"]}, {"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=p2"]}]},
-			{"id": "P3", "name": "Resume into an open room", "state": "game", "note": "", "versions": [{"name": "a fight", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3"]}, {"name": "in the World, a fight and a shop", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3W"]}, {"name": "in the World, event, rest, workshop, cache", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P3W2"]}]},
-			{"id": "P4", "name": "Quit to desktop", "state": "game", "note": "", "versions": [{"name": "from the title", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P4"]}, {"name": "from the pause menu", "scene": "transition_lab/lights_out_lab.tscn", "args": []}]},
-			{"id": "H7", "name": "Case file to title", "state": "game", "note": "", "versions": [{"name": "won", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_won"]}, {"name": "lost", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_lost"]}, {"name": "in the game today", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=H7"]}]}
+			{"id": "P2", "name": "Pause to title", "state": "lab", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": [{"name": "no cut", "scene": "transition_lab/takes_lab.tscn", "args": ["--take=p2"]}]},
+			{"id": "P3", "name": "Resume into an open room", "state": "game", "note": "", "versions": [{"name": "a fight", "scene": "fight_lab/stage_lab.tscn", "args": ["--boss", "--rooms=1"]}]},
+			{"id": "P4", "name": "Quit to desktop", "state": "lab", "note": "", "versions": [{"name": "from the pause menu", "scene": "transition_lab/lights_out_lab.tscn", "args": []}]},
+			{"id": "H7", "name": "Case file to title", "state": "lab", "note": "built, not joined to the game yet", "versions": [{"name": "won", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_won"]}, {"name": "lost", "scene": "transition_lab/title_from_end.tscn", "args": ["--edge=H7_lost"]}]}
 		]},
 		{"name": "City", "entries": [
 			{"id": "B1", "name": "Pick a site", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/city_lab.tscn", "args": ["--edge=b1"]}]},
@@ -21,31 +21,31 @@
 			{"id": "G5", "name": "Market, repair, recruit", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/city_lab.tscn", "args": ["--edge=g5"]}]}
 		]},
 		{"name": "Into a room", "entries": [
-			{"id": "C1", "name": "Street into a fight", "state": "game", "note": "the netrun is played in the World", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C1"]}]},
-			{"id": "C1e", "name": "Street into an elite fight", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C1e"]}]},
-			{"id": "C1r", "name": "Street into a server rack", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C1r"]}]},
-			{"id": "C2", "name": "Fight: from the door to the last turn", "state": "lab", "note": "the four-wedge screen is a stand-in", "versions": [{"name": "router", "scene": "fight_lab/fight_room.tscn", "args": ["--fight=router"]}, {"name": "elite", "scene": "fight_lab/fight_room.tscn", "args": ["--fight=elite"]}]},
-			{"id": "C3", "name": "Street into the mainframe", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C3"]}]},
-			{"id": "C4", "name": "Street to a terminal event and back", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C4"]}, {"name": "an answer, and on", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C4", "--choice=0"]}]},
-			{"id": "C5", "name": "Street to the rest room", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C5"]}]},
-			{"id": "C5w", "name": "Street to the workshop", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C5w"]}]},
+			{"id": "C1", "name": "Street into a fight", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=1"]}]},
+			{"id": "C1e", "name": "Street into an elite fight", "state": "game", "note": "", "versions": [{"name": "four rooms, one of them such a fight", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=4"]}]},
+			{"id": "C1r", "name": "Street into a server rack", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--want=server_rack", "--rooms=2"]}]},
+			{"id": "C2", "name": "Fight: from the door to the last turn", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=1", "--turns=3"]}, {"name": "the boss of a street", "scene": "fight_lab/stage_lab.tscn", "args": ["--boss", "--rooms=1", "--turns=3"]}]},
+			{"id": "C3", "name": "Street into the mainframe", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--want=mainframe", "--rooms=2"]}]},
+			{"id": "C4", "name": "Street to a terminal event and back", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--want=terminal", "--rooms=2"]}]},
+			{"id": "C5", "name": "Street to the rest room", "state": "missing", "note": "The game as it is now has no such room.", "versions": []},
+			{"id": "C5w", "name": "Street to the workshop", "state": "missing", "note": "The game as it is now has no such room.", "versions": []},
 			{"id": "C7", "name": "Street to the grid view and back", "state": "missing", "note": "in the game (key Z in the street), but no lab plays it alone", "versions": []},
-			{"id": "C8", "name": "Street to the cache", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C8"]}]}
+			{"id": "C8", "name": "Street to the cache", "state": "missing", "note": "The game as it is now has no such room.", "versions": []}
 		]},
 		{"name": "Out of a room, end of a run", "entries": [
-			{"id": "C6", "name": "A room back to the street", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=C6"]}]},
-			{"id": "D1", "name": "Fight won, the door opens", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=won"]}]},
-			{"id": "D2", "name": "Reward to the next room", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/rooms_lab.tscn", "args": ["--edge=D2"]}]},
-			{"id": "D3", "name": "DOWN: a fight is lost", "state": "game", "note": "", "versions": [{"name": "the real run screen", "scene": "transition_lab/runend_game.tscn", "args": ["--end=lost"]}, {"name": "now", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=D3"]}, {"name": "in the World", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=W3"]}]},
-			{"id": "D3s", "name": "DOWN: given up in the street", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=D3_map"]}, {"name": "in the World", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=W3_map"]}]},
-			{"id": "D4", "name": "TAKEN: a run is won", "state": "game", "note": "", "versions": [{"name": "the real run screen", "scene": "transition_lab/runend_game.tscn", "args": ["--end=won"]}, {"name": "now", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=D4_taken"]}, {"name": "in the World", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=W4"]}, {"name": "from inside the room", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=R4"]}]},
-			{"id": "H5", "name": "The last runner is lost", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=H5_last"]}]},
-			{"id": "H5s", "name": "We stop: a campaign is given up", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/runend_lab.tscn", "args": ["--edge=H5_stop"]}]}
+			{"id": "C6", "name": "A room back to the street", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=2"]}]},
+			{"id": "D1", "name": "Fight won, the door opens", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=1"]}]},
+			{"id": "D2", "name": "Reward to the next room", "state": "game", "note": "", "versions": [{"name": "now", "scene": "fight_lab/stage_lab.tscn", "args": ["--rooms=2"]}]},
+			{"id": "D3", "name": "DOWN: a fight is lost", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
+			{"id": "D3s", "name": "DOWN: given up in the street", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
+			{"id": "D4", "name": "TAKEN: a run is won", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
+			{"id": "H5", "name": "The last runner is lost", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
+			{"id": "H5s", "name": "We stop: a campaign is given up", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []}
 		]},
 		{"name": "The city answers", "entries": [
 			{"id": "E1", "name": "Back to the city, and what changed: won", "state": "lab", "note": "E1 and E2 are one piece", "versions": [{"name": "tier 2", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=won"]}, {"name": "tier 3", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=all"]}]},
 			{"id": "E1l", "name": "Back to the city: somebody lost", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=lost"]}]},
-			{"id": "E1f", "name": "A run's end as one flight, from the fight's last turn to the city", "state": "lab", "note": "D3 or D4, then E1, E2", "versions": [{"name": "lost", "scene": "transition_lab/runend_flight.tscn", "args": ["--fight=lost"]}, {"name": "won", "scene": "transition_lab/runend_flight.tscn", "args": ["--fight=server_rack"]}]},
+			{"id": "E1f", "name": "A run's end as one flight, from the fight's last turn to the city", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []},
 			{"id": "E1r", "name": "Back to the city: the run draws a raid", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=raid"]}]},
 			{"id": "E1n", "name": "Back to the city: a visit, nothing changed", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/answer_lab.tscn", "args": ["--run=none"]}]},
 			{"id": "G1", "name": "A level is given", "state": "lab", "note": "", "versions": [{"name": "one level", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1"]}, {"name": "two people", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1_two"]}, {"name": "closed without choosing", "scene": "transition_lab/level_lab.tscn", "args": ["--edge=G1_later"]}]},
@@ -62,13 +62,13 @@
 			{"id": "F6b", "name": "Raid over, back to the city: we burned it", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/cityraid_joined.tscn", "args": ["--edge=F6b"]}]},
 			{"id": "Fx", "name": "F7, F2, the end and F6 in one go", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/cityraid_joined.tscn", "args": ["--edge=auto"]}]},
 			{"id": "E0", "name": "The round: a runner goes, the run ends, the city", "state": "lab", "note": "the run itself is left out", "versions": [{"name": "won", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=run"]}, {"name": "lost", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=lost"]}, {"name": "a raid", "scene": "transition_lab/round_lab.tscn", "args": ["--edge=raid"]}]},
-			{"id": "LOOP", "name": "The whole game once round: title, run, city, raid, city", "state": "lab", "note": "about a minute and a half", "versions": [{"name": "now", "scene": "transition_lab/whole_loop.tscn", "args": ["--auto"]}]},
+			{"id": "LOOP", "name": "The whole game once round: city, run, city, raid, city", "state": "lab", "note": "about a minute and a half", "versions": [{"name": "now", "scene": "transition_lab/whole_loop.tscn", "args": ["--auto"]}]},
 			{"id": "F3", "name": "Posts, plan, walk, site", "state": "lab", "note": "one by one in the raid groups", "versions": [{"name": "a whole turn", "scene": "raid_board_lab/raid_turn_mock.tscn", "args": []}]},
 			{"id": "F8", "name": "Raid in the middle of a run", "state": "missing", "note": "dropped with the old rules", "versions": []}
 		]},
 		{"name": "The end of a campaign", "entries": [
 			{"id": "H1", "name": "To their HQ, through the gate, into the first rooms", "state": "lab", "note": "", "versions": [{"name": "first", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H1_first"]}, {"name": "again", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H1_again"]}, {"name": "none of their powers out", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H1_none"]}]},
-			{"id": "H2", "name": "Gate to boss: the boss in his phases", "state": "lab", "note": "the four-wedge screen is a stand-in", "versions": [{"name": "now", "scene": "fight_lab/fight_room.tscn", "args": ["--fight=boss"]}]},
+			{"id": "H2", "name": "Gate to boss: the boss in his phases", "state": "missing", "note": "Its scene played the old game, which is gone; the fight in their HQ comes with slice 3 of the join.", "versions": []},
 			{"id": "H3", "name": "Won", "state": "lab", "note": "", "versions": [{"name": "two lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3"]}, {"name": "the last one alive", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H3_last"]}]},
 			{"id": "H4", "name": "Our HQ falls, their file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/lost_to_title.tscn", "args": ["--edge=lost_title"]}]},
 			{"id": "H3t", "name": "The last fight, H3, the file, home to the title: one take", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/end_to_title.tscn", "args": ["--edge=won_title"]}]},
@@ -76,12 +76,12 @@
 			{"id": "H6l", "name": "The case file: lost", "state": "game", "note": "", "versions": [{"name": "lost", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_lost"]}, {"name": "we stopped", "scene": "transition_lab/end_lab.tscn", "args": ["--edge=H6_stop"]}]}
 		]},
 		{"name": "Panels, always within reach", "entries": [
-			{"id": "P1", "name": "Pause, options, codex", "state": "game", "note": "", "versions": [{"name": "now", "scene": "transition_lab/doors_today.tscn", "args": ["--edge=P1"]}]},
-			{"id": "PA", "name": "A panel opens", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_lab.tscn", "args": ["--out=user://all_transitions", "--screens=combat_start", "--edge=PA"]}]},
-			{"id": "PB", "name": "From one panel to another", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_lab.tscn", "args": ["--out=user://all_transitions", "--screens=combat_start", "--edge=PB"]}]},
-			{"id": "PC", "name": "A panel closes", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_lab.tscn", "args": ["--out=user://all_transitions", "--screens=combat_start", "--edge=PC"]}]},
+			{"id": "P1", "name": "Pause, options, codex", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=P1"]}]},
+			{"id": "PA", "name": "A panel opens", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PA"]}]},
+			{"id": "PB", "name": "From one panel to another", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PB"]}]},
+			{"id": "PC", "name": "A panel closes", "state": "game", "note": "", "versions": [{"name": "in a fight", "scene": "transition_lab/panels_port_lab.tscn", "args": ["--edge=PC"]}]},
 			{"id": "PR", "name": "Panels in the middle of a raid", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/panels_raid_lab.tscn", "args": ["--shots=middle:20", "--film"]}]},
-			{"id": "PW", "name": "HQ in the middle of the dive into a street", "state": "lab", "note": "", "versions": [{"name": "now", "scene": "transition_lab/world_panels_lab.tscn", "args": []}]}
+			{"id": "PW", "name": "HQ in the middle of the dive into a street", "state": "missing", "note": "Its scene played the old game, which is gone; it comes back with slice 5 of the join.", "versions": []}
 		]},
 		{"name": "Raid: opening and our hand", "entries": [
 			{"id": "R1", "name": "The raid opens", "state": "lab", "note": "", "versions": [{"name": "first", "scene": "raid_board_lab/raid_clock_film.tscn", "args": ["--raid=hand", "--mode=first"]}, {"name": "later", "scene": "raid_board_lab/raid_clock_film.tscn", "args": ["--raid=hand", "--mode=later"]}]},

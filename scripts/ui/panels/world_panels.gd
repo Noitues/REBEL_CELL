@@ -66,7 +66,13 @@ static func layer() -> PanelLayer:
 ## What the pages say in `mode` now.
 static func read(mode: StringName) -> PanelFacts:
 	var how := first_of(&"facts")
-	return how.call(mode) if how.is_valid() else PanelFacts.of_game(place().node)
+	return how.call(mode) if how.is_valid() else PanelFacts.new()
+
+
+## The campaign the pages are read from (null: none, the pages show PanelFacts).
+static func session() -> BCampaignSession:
+	var how := first_of(&"session")
+	return how.call() if how.is_valid() else null
 
 
 ## `what` (a Callable of PanelPlace) of the place that has the screen, or of the next one below that has one.
@@ -113,8 +119,9 @@ static func _seat(p: PanelPlace) -> void:
 		top = top.get_parent()
 	if not p.arriving and top.is_node_ready() and _layer.get_parent() == null:
 		_hang(view)
-	else:
-		_seat_later.call_deferred()
+		if _layer.get_parent() == view:
+			return  # else a scene round the place is still in its _ready
+	_seat_later.call_deferred()
 
 
 static func _seat_later() -> void:

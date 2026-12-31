@@ -190,12 +190,13 @@ func _build() -> void:
 			if foldable():
 				# H24 K1: folded, the key is this one line; it opens over the map.
 				fold_button = Button.new()
+				fold_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 				fold_button.name = "KeyToggle"
 				fold_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 				fold_button.text = CityMapOverlay.tr_word("MAP KEY")
 				fold_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				fold_button.add_theme_font_size_override("font_size", fs)
-				fold_button.tooltip_text = UiTip.fold(CityMapOverlay.tr_word("The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too."))
+				UiTip.note(fold_button, UiTip.fold(CityMapOverlay.tr_word("The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too.")))
 				fold_button.pressed.connect(_on_key_pressed)
 				fold_button.mouse_entered.connect(_on_hover_open)
 				IconMark.attach(fold_button, StatIcon.MORE if not opened else StatIcon.CODEX)
@@ -286,6 +287,7 @@ func set_opened(value: bool, by_hover: bool = false) -> void:
 	_fit_columns()
 	update_minimum_size()
 	fold_changed.emit()
+	_settle_later()
 	if site_markers:
 		show_all_changed.emit(opened)  # ART-5 5d: the opened key (pad, pointer) shows every Site
 
@@ -346,6 +348,29 @@ func _slide_rows(opening: bool) -> void:
 		_rows_folded()
 	else:
 		tw.finished.connect(_rows_folded)
+
+
+## F2 C8: whatever the slide did (a tween ended early by a rebuild or a pause), the key ends in its state: open = rows shown, folded =
+## rows hidden and the one-line size (PB-V2-004: the MAP KEY stayed a big empty box after Esc).
+func _settle_later() -> void:
+	if not is_inside_tree():
+		return
+	_settle_token += 1
+	var token := _settle_token
+	await get_tree().create_timer(Motion.seconds(FOLD_MOTION) + SETTLE_GRACE).timeout
+	if token != _settle_token or not is_instance_valid(self) or _grid == null:
+		return
+	if opened or not foldable():
+		fold_slide = 1.0
+		_grid.visible = true
+		_fit_columns()
+		update_minimum_size()
+	else:
+		_rows_folded()
+
+
+const SETTLE_GRACE := 0.15
+var _settle_token: int = 0
 
 
 ## The fold's slide ended: the rows hide and the key takes its one-line size.
@@ -517,7 +542,7 @@ func _build_marker_rows(into: Container, fs: int) -> void:
 	show_all_cell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	show_all_cell.text = UiTip.for_input(CityMapOverlay.tr_word(SHOW_ALL), CityMapOverlay.tr_word(SHOW_ALL_PAD))
 	show_all_cell.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	show_all_cell.tooltip_text = UiTip.fold(UiTip.for_input(CityMapOverlay.tr_word(SHOW_ALL_TIP), CityMapOverlay.tr_word(SHOW_ALL_TIP_PAD)))
+	UiTip.note(show_all_cell, UiTip.fold(UiTip.for_input(CityMapOverlay.tr_word(SHOW_ALL_TIP), CityMapOverlay.tr_word(SHOW_ALL_TIP_PAD))))
 	show_all_cell.mouse_filter = Control.MOUSE_FILTER_STOP
 	show_all_cell.add_theme_font_size_override("font_size", fs)
 	show_all_cell.add_theme_color_override("font_color", PaletteSkins.chrome(Palette.NET_CYAN))
@@ -542,7 +567,7 @@ func _marker_row(row_name: String, key: String, swatch: Control, words: String, 
 	row.set_meta(&"meaning", key)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # translated here, once
-	row.tooltip_text = UiTip.fold(SiteMarker.meaning(key) if SiteMarker.MEANINGS.has(key) else CityMapOverlay.tr_word("A raid's route toward your HOME SERVER."))
+	UiTip.note(row, UiTip.fold(SiteMarker.meaning(key) if SiteMarker.MEANINGS.has(key) else CityMapOverlay.tr_word("A raid's route toward your HOME SERVER.")))
 	row.add_theme_constant_override("separation", roundi(ICON_SWATCH_GAP * Settings.text_scale * 0.5))
 	row.add_child(swatch)
 	var l := _text(words, fs)

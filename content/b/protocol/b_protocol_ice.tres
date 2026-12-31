@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 6
+glyph = "I"
+fire_text = "Tough. Fires for you: +1 integrity to itself."
+protocol_name = "INFECT"
+protocol_text = "1 virus on each of your neighbors (it ticks 2 a turn)."
+ops = {
+"fire": [{
+"n": 1,
+"op": "heal",
+"sel": "self"
+}],
+"passive": [],
+"proto": [{
+"mode": "add",
+"n": {
+"cfg": "pro.ice"
+},
+"op": "virus",
+"sel": "self_ours_nb_open"
+}]
+}
+raid_role = "nothing (cold storage)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "APPLY"
+}
+id = &"b_protocol_ice"
+proto_id = "ICE"

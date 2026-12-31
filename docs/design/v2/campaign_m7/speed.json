@@ -1,0 +1,1946 @@
+[
+ {
+  "name": "P331_careful_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "careful",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1278,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 42.6,
+  "mean_win": 10.9,
+  "med_win": 11,
+  "fastest_heat": [
+   2,
+   10,
+   7,
+   6,
+   14,
+   21,
+   25,
+   27,
+   35
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.7,
+   9.5,
+   11.5,
+   18.3,
+   25.0,
+   31.0,
+   35.4,
+   42.3,
+   49.5
+  ],
+  "raids_fast": 3.61
+ },
+ {
+  "name": "P331_careful_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "careful",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1581,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 52.7,
+  "mean_win": 10.7,
+  "med_win": 10,
+  "fastest_heat": [
+   2,
+   12,
+   6,
+   8,
+   16,
+   20,
+   27,
+   31,
+   39
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.6,
+   9.6,
+   11.3,
+   18.3,
+   24.9,
+   31.0,
+   35.2,
+   42.5,
+   48.5
+  ],
+  "raids_fast": 3.53
+ },
+ {
+  "name": "P331_hungry_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "hungry",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 920,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 30.7,
+  "mean_win": 11.3,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   13,
+   12,
+   16,
+   28,
+   35,
+   46,
+   48,
+   62
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   5.0,
+   13.0,
+   14.8,
+   18.7,
+   27.2,
+   37.4,
+   47.3,
+   55.1,
+   63.8,
+   71.6
+  ],
+  "raids_fast": 4.72
+ },
+ {
+  "name": "P331_hungry_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "hungry",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1151,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 38.4,
+  "mean_win": 11.0,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   13,
+   14,
+   18,
+   27,
+   36,
+   49,
+   55,
+   71
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.9,
+   12.9,
+   14.9,
+   18.6,
+   27.4,
+   37.5,
+   47.6,
+   55.2,
+   64.2,
+   71.7
+  ],
+  "raids_fast": 4.68
+ },
+ {
+  "name": "P331_plan_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "plan",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 887,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 29.6,
+  "mean_win": 11.4,
+  "med_win": 11,
+  "fastest_heat": [
+   6,
+   11,
+   8,
+   12,
+   19,
+   30,
+   43,
+   47,
+   61
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.8,
+   12.6,
+   14.1,
+   17.8,
+   26.2,
+   35.9,
+   45.4,
+   53.0,
+   61.7,
+   69.3
+  ],
+  "raids_fast": 4.67
+ },
+ {
+  "name": "P331_plan_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "plan",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1105,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 36.8,
+  "mean_win": 11.1,
+  "med_win": 11,
+  "fastest_heat": [
+   6,
+   11,
+   8,
+   12,
+   19,
+   30,
+   37,
+   41,
+   51
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    3,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    3,
+    "t2_virus"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.8,
+   12.5,
+   14.3,
+   17.8,
+   26.2,
+   35.9,
+   45.5,
+   52.9,
+   61.9,
+   69.3
+  ],
+  "raids_fast": 4.65
+ },
+ {
+  "name": "P432_careful_nost",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "careful",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1198,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 39.9,
+  "mean_win": 11.0,
+  "med_win": 11,
+  "fastest_heat": [
+   2,
+   12,
+   6,
+   10,
+   18,
+   17,
+   27,
+   34,
+   43
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.7,
+   9.4,
+   11.5,
+   18.3,
+   23.1,
+   29.7,
+   36.8,
+   42.9,
+   48.9
+  ],
+  "raids_fast": 3.44
+ },
+ {
+  "name": "P432_careful_st",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "careful",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1449,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 48.3,
+  "mean_win": 10.8,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   12,
+   8,
+   10,
+   20,
+   19,
+   29,
+   36,
+   41
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.6,
+   9.6,
+   11.3,
+   18.3,
+   22.6,
+   29.4,
+   36.3,
+   42.5,
+   48.0
+  ],
+  "raids_fast": 3.38
+ },
+ {
+  "name": "P432_hungry_nost",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "hungry",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 828,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 27.6,
+  "mean_win": 11.5,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   13,
+   12,
+   16,
+   28,
+   36,
+   54,
+   63,
+   74
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.9,
+   13.0,
+   14.6,
+   18.4,
+   27.2,
+   34.6,
+   43.6,
+   54.6,
+   64.1,
+   69.6
+  ],
+  "raids_fast": 4.4
+ },
+ {
+  "name": "P432_hungry_st",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "hungry",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1072,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 35.7,
+  "mean_win": 11.2,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   13,
+   14,
+   16,
+   25,
+   31,
+   36,
+   47,
+   58
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.9,
+   12.9,
+   14.8,
+   18.5,
+   27.5,
+   34.7,
+   43.7,
+   54.6,
+   64.2,
+   69.5
+  ],
+  "raids_fast": 4.39
+ },
+ {
+  "name": "P432_plan_nost",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "plan",
+  "station": false,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 787,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 26.2,
+  "mean_win": 11.5,
+  "med_win": 11,
+  "fastest_heat": [
+   4,
+   11,
+   10,
+   16,
+   25,
+   31,
+   40,
+   47,
+   53
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.7,
+   12.7,
+   14.0,
+   17.7,
+   26.2,
+   33.4,
+   42.1,
+   52.6,
+   61.9,
+   67.5
+  ],
+  "raids_fast": 4.35
+ },
+ {
+  "name": "P432_plan_st",
+  "plan": [
+   4,
+   3,
+   2
+  ],
+  "mode": "plan",
+  "station": true,
+  "win": 100.0,
+  "min": 10,
+  "n_min": 1000,
+  "lt8": 0,
+  "at8": 0,
+  "le10": 33.3,
+  "mean_win": 11.2,
+  "med_win": 11,
+  "fastest_heat": [
+   6,
+   11,
+   8,
+   12,
+   19,
+   27,
+   39,
+   46,
+   55
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "scrub_records"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_b"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_c"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.8,
+   12.5,
+   14.2,
+   17.7,
+   26.3,
+   33.3,
+   42.0,
+   52.5,
+   61.9,
+   67.7
+  ],
+  "raids_fast": 4.34
+ },
+ {
+  "name": "RUSH_careful_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "careful",
+  "station": false,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 1477,
+  "lt8": 0,
+  "at8": 1477,
+  "le10": 92.9,
+  "mean_win": 8.9,
+  "med_win": 9,
+  "fastest_heat": [
+   2,
+   12,
+   11,
+   19,
+   21,
+   33,
+   38
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.6,
+   13.2,
+   20.1,
+   24.4,
+   31.3,
+   38.2,
+   43.3
+  ],
+  "raids_fast": 2.75
+ },
+ {
+  "name": "RUSH_careful_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "careful",
+  "station": true,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 1601,
+  "lt8": 0,
+  "at8": 1601,
+  "le10": 94.0,
+  "mean_win": 8.8,
+  "med_win": 8,
+  "fastest_heat": [
+   4,
+   12,
+   13,
+   21,
+   22,
+   32,
+   34
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   3.3,
+   10.6,
+   13.3,
+   20.2,
+   24.4,
+   31.3,
+   38.1,
+   43.0
+  ],
+  "raids_fast": 2.75
+ },
+ {
+  "name": "RUSH_hungry_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "hungry",
+  "station": false,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 1057,
+  "lt8": 0,
+  "at8": 1057,
+  "le10": 85.9,
+  "mean_win": 9.2,
+  "med_win": 9,
+  "fastest_heat": [
+   6,
+   17,
+   23,
+   32,
+   38,
+   50,
+   59
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.9,
+   12.9,
+   18.5,
+   27.1,
+   34.2,
+   43.0,
+   53.6,
+   60.9
+  ],
+  "raids_fast": 3.7
+ },
+ {
+  "name": "RUSH_hungry_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "hungry",
+  "station": true,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 1188,
+  "lt8": 0,
+  "at8": 1188,
+  "le10": 90.3,
+  "mean_win": 9.1,
+  "med_win": 9,
+  "fastest_heat": [
+   6,
+   15,
+   21,
+   32,
+   36,
+   49,
+   60
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    3,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   5.0,
+   12.9,
+   18.6,
+   27.4,
+   34.4,
+   43.2,
+   53.9,
+   61.5
+  ],
+  "raids_fast": 3.69
+ },
+ {
+  "name": "RUSH_plan_nost",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "plan",
+  "station": false,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 975,
+  "lt8": 0,
+  "at8": 975,
+  "le10": 84.1,
+  "mean_win": 9.3,
+  "med_win": 9,
+  "fastest_heat": [
+   6,
+   11,
+   13,
+   23,
+   26,
+   38,
+   49
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.8,
+   12.5,
+   17.8,
+   26.2,
+   33.1,
+   41.5,
+   51.7,
+   58.7
+  ],
+  "raids_fast": 3.67
+ },
+ {
+  "name": "RUSH_plan_st",
+  "plan": [
+   3,
+   3,
+   1
+  ],
+  "mode": "plan",
+  "station": true,
+  "win": 100.0,
+  "min": 8,
+  "n_min": 1119,
+  "lt8": 0,
+  "at8": 1119,
+  "le10": 89.0,
+  "mean_win": 9.1,
+  "med_win": 9,
+  "fastest_heat": [
+   6,
+   11,
+   13,
+   23,
+   26,
+   38,
+   49
+  ],
+  "fastest_log": [
+   [
+    "netrun",
+    1,
+    "claim",
+    0,
+    "t1_a"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    1,
+    "t2_intel"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_b"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_breach"
+   ],
+   [
+    "netrun",
+    1,
+    "claim",
+    2,
+    "t1_c"
+   ],
+   [
+    "netrun",
+    2,
+    "claim",
+    2,
+    "t2_virus"
+   ],
+   [
+    "netrun",
+    3,
+    "claim",
+    2,
+    "t3_core"
+   ],
+   [
+    "breach",
+    4,
+    "breach",
+    3,
+    null
+   ]
+  ],
+  "heat_by_run_min_plus1": [
+   4.8,
+   12.6,
+   18.0,
+   26.4,
+   33.3,
+   41.7,
+   52.0,
+   59.2
+  ],
+  "raids_fast": 3.67
+ }
+]
