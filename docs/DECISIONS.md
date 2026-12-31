@@ -22279,3 +22279,10 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31: The raid's map after the blind reading: who comes, where next (group walls, for batch 32)
+- **Signs** keep the outline they have in the order, whole and upright. Their way is a chevron of its own beside them, a gap off, on the side they go. (Orchestrator: they are the designer's own and must be told apart at a glance.)
+- **Light follows the game:** away from the ways in use and the site the city is a third darker and less coloured; along them it is brighter and warm, round the site brightest. No raised houses: one city, no second model of it.
+- **The sign of the site** stands on its corner. Only where its plate, whoever holds it, a trap, a roadblock or a crossing of their way would have no room it stands beside it, at most as far as it is wide, for the whole raid; seen from as far off as the camera goes it has one second place. Their line runs down its street to the end and never bends to the sign.
+- **Dots** on the red line: the end of their next step and the end of each of their turns. That is our reading of "real stops"; corners they only pass have none.
+- **LAST TURN** stands at the top before the count of the pages.

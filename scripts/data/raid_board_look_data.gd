@@ -99,6 +99,10 @@ const ZONES := 3
 
 @export_group("Blueprint")
 @export var plan_half: float = 13.0
+## Seconds in which the sign of the site goes to its place beside its corner, where it needs one.
+@export var site_moves: float = 0.35
+## The dark bed under a street in play is so many times as wide.
+@export var plan_bed: float = 1.7
 @export var plan_line: Color = Color("#5ce1ff")
 @export var plan_fill: Color = Color("#0c2836")
 @export var border: Color = Color("#d4ff00")
@@ -303,7 +307,7 @@ const ZONES := 3
 @export var turn_most: Vector2 = Vector2(150, 110)
 ## On the map a street is in play or it is not. All light has the one somebody walks in the next step; so much every other on their way, a turning off it, one
 ## with a piece of ours. They change over so many seconds; the others keep heed_least of their line.
-@export_range(0.0, 1.0) var use_way: float = 0.3
+@export_range(0.0, 1.0) var use_way: float = 0.58
 @export_range(0.0, 1.0) var use_turning: float = 0.0
 @export_range(0.0, 1.0) var use_ours: float = 0.3
 @export var use_seconds: float = 0.35
@@ -388,17 +392,23 @@ const ZONES := 3
 ## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
 @export_range(0.0, 1.0) var map_roads: float = 0.22
 ## In the World: the city round the raid's own quarters. Our own are the brightest of all.
-@export_range(0.0, 1.0) var map_round: float = 0.7
-## So much of the roofs' own colours is seen under the map, away from the streets in play.
-@export_range(0.0, 1.0) var map_hues: float = 1.0
-## Under the map the city is so much darker along the streets in play, so much lighter round our places and so much redder round the site in their last turn;
-## how far each reaches (metres), and how much of the red comes and goes.
-@export_range(0.0, 1.0) var floor_quiet: float = 0.7
+@export_range(0.0, 1.0) var map_round: float = 0.47
+## So much of the roofs' own colours is seen under the map along the streets in play and round the site (x), and away from them (y).
+@export var map_hues: Vector2 = Vector2(1.0, 0.45)
+## Under the map the light follows the game: away from the streets in play and the site the city is so much darker, in those streets and round it so much brighter, and so warm. It is so much
+## lighter round our places and so much redder round the site in their last turn; how far each reaches (metres), and how much of the red comes and goes.
+@export_range(0.0, 1.0) var floor_away: float = 0.33
+@export var floor_warm: Color = Color("#ff9a45")
+@export var floor_warmth: float = 3.6
+@export var floor_play: float = 1.9
+@export var floor_site_reach: float = 330.0
+## Our other places have so much of the light the site has.
+@export_range(0.0, 1.0) var floor_others: float = 0.6
 @export var floor_ours: float = 2.2
 @export var floor_alarm: float = 4.5
 ## In their last turn the city has so much less light, and keeps its colours.
-@export_range(0.0, 1.0) var floor_last: float = 0.35
-@export var floor_quiet_reach: float = 90.0
+@export_range(0.0, 1.0) var floor_last: float = 0.25
+@export var floor_play_reach: float = 120.0
 @export var floor_ours_reach: float = 210.0
 @export var floor_alarm_reach: float = 460.0
 @export_range(0.0, 1.0) var floor_beat: float = 0.45

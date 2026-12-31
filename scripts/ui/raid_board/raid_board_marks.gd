@@ -28,15 +28,19 @@ const FIRST_BEAT := 1.8
 const FIRST_GROWS := 0.1
 ## The crosshair on the site (its radii); in the last turn it beats so fast (radians a second), and rings come in on it from so far.
 const CROSS_R := 1.34
-## A sign off its corner: at most so far (in its ring), tried in so many steps and ways; a bar keeps so much of its length from it.
-const MOST_OFF := 2.2
-const OFF_STEPS := 11
-const OFF_WAYS := 16
-const BAR_ROOM := 0.6
-## A crowd at a corner is so much wider than one unit: the plate leaves room for it.
-const CROWD_ROOM := 1.6
-## What a px of plate or person outside the picture costs, or of a roadblock under the plate, against a px of way: more than all else.
+## A sign off its corner is tried in so many steps to each side.
+const OFF_STEPS := 8
+## What a px of plate or person outside the picture or under a panel costs, against a px of way.
 const CUT_COSTS := 40.0
+## A crowd at a crossing is so much wider than one unit: the plate leaves room for it.
+const CROWD_ROOM := 1.6
+## What a px of it there costs: less than a roadblock without a place.
+const CROWD_COSTS := 6.0
+## Seen from so much farther off than when its place was found it has another one; that one is kept under so much more than its number.
+const WIDER := 0.85
+const WHOLE := 1000
+## So near (`stage.near()`) the camera is still over the map.
+const OVER_MAP := 0.05
 ## Its stem, so wide at the sign (in its size).
 const STEM := 0.2
 ## So far (in its ring) from the site no sign of the city's stands on the red way.
@@ -45,7 +49,7 @@ const LAST_PULSE := 5.0
 const LAST_RING := 1.7
 ## What stands beside it then, how large, how far from its plate (px), how it leans.
 const LAST_WORD := "LAST TURN" # TR
-const LAST_STEP := UiTheme.DISPLAY
+const LAST_STEP := UiTheme.HEADING
 const LAST_GAP := 16.0
 const LAST_TILT := -0.06
 ## So many hearts a raid can cost; each so large (its share of the room it has).
@@ -152,6 +156,8 @@ var stage: RaidBoardStage
 var model: RaidBoardModel
 ## Where panels are: no words there.
 var keep_clear: Array[Rect2] = []
+## A panel that is not there yet but may come (px): the sign of the site keeps off that too.
+var later := Rect2()
 ## Lab: a combo's word stays on, for stills.
 var hold_words := false
 ## What the pointer is on: a yellow circle where a click does something, a red slash where it may not go (A-129).
@@ -187,10 +193,13 @@ var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds s
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
 ## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
 var lamp_leans: Dictionary = {}
-var _moved: Dictionary = {}  # site -> how far its sign stands off its corner (px), in frame `_moved_by`, with the map so large
-var _moved_by: Dictionary = {}
-var _moved_k := 0.0
-var _moved_off: Array[Rect2] = []  # and beside which panels
+var _bars: Dictionary = {}  # street -> bar_at, as long as `_bars_for` holds: camera, frame, the sign's place
+var _bars_for: Array = []
+var _grounds: Array[Array] = []
+var _placed_px := 0.0  # so long 100 metres were then
+var _placed_t := -INF  # when it was found, and whether the camera came down before that: then it goes there
+var _glides := false
+var _placed: Dictionary = {}  # site -> how far its sign stands off its corner (px at 1080), for the whole raid
 var _sides: Dictionary = {}  # site -> how far from its sign its light stands (px at 1080p)
 var _sided: Dictionary = {}  # the frame that is for
 ## Where the pointer is (px).
@@ -312,6 +321,9 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_late = {}
 	_walk_each = 0.0
 	rings = to_come(f)
+	if jump:
+		_glides = false
+		_placed_t = -INF
 	_walks.clear()
 	_cleared = false
 	_walked = 1.0
@@ -609,6 +621,8 @@ func _loops_due() -> int:
 func finish() -> void:
 	_was = {}
 	still = true
+	_glides = false
+	_placed_t = -INF
 	_walked = 1.0
 	hits.clear()
 	_doomed = _doomed.filter(func(q: Dictionary) -> bool: return not q.has("falls"))  # they are gone
@@ -1049,106 +1063,90 @@ func ring_r(i: int) -> float:
 	return r * CROSS_R if r > look.site_px * k() * 1.01 else r
 
 
-## So far (px) from its corner the sign of the site they come for stands on the map: off a roadblock whose street is too short to lie clear of it. A stem
-## leads back to the corner.
+## So far (px) from its corner the sign of the site they come for stands on the map: not at all, unless its plate or whoever holds it would be out of the picture
+## or under a panel there; then no further to the side than it is wide with its ring, nor up or down than it is high. It is found once, as soon as the camera stands over the map, and stays for the whole raid;
+## with the camera as far off as it goes, the whole raid in the picture, there is one more.
 func off_corner(i: int) -> Vector2:
-	if stage.near() >= 0.5 or _now["phase"] == "done" or _over_now or site_r(i) <= look.site_px * k() * 1.01:
+	if stage.near() >= 0.5 or _now["phase"] in ["crew", "done"] or _over_now or site_r(i) <= look.site_px * k() * 1.01:
 		return Vector2.ZERO
-	if not is_same(_moved_by, _now) or _moved_k != stage.px(100.0) or _moved_off != keep_clear:
-		_moved_off = keep_clear.duplicate()
-		_moved_by = _now
-		_moved_k = stage.px(100.0)
-		_moved.clear()
-	if not _moved.has(i):
-		_moved[i] = _make_way(i)
-	return (_moved[i] as Vector2) * (1.0 - stage.near() * 2.0)
+	var long := stage.px(100.0)
+	var wide := _placed.has(i) and long < _placed_px * WIDER  # the player looks at the whole raid: the same signs, far closer together
+	var key := i + (WHOLE if wide else 0)
+	if not _placed.has(key):
+		if not still or stage.near() > OVER_MAP or keep_clear.is_empty():
+			_glides = true
+			if not wide:
+				return Vector2.ZERO
+			key = i
+		else:
+			_placed[key] = _make_way(i) / k()
+			if not wide:
+				_placed_px = long
+				_placed_t = _t if _glides and not Settings.reduce_motion else -INF
+	return (_placed[key] as Vector2) * k() * (1.0 - smoothstep(OVER_MAP, 0.5, stage.near())) * smoothstep(0.0, look.site_moves, _t - _placed_t)
 
 
 func _make_way(i: int) -> Vector2:
 	var q: Dictionary = model.data["sites"][i]
 	var at := stage.pixel(Vector2(q["x"], q["y"]))
-	var ring := ring_r(i)
-	var clear := ring + look.barrier_px * BAR_ROOM * k()
-	var bars: Array[Vector2] = []
-	for e: float in _now["roadblocks"]:
-		var bar := bar_at(int(e))[0]
-		if bar.distance_to(at) < clear * 2.0 + ring * MOST_OFF:
-			bars.append(bar)
-	var others: Array[Vector2] = []
-	for u: Dictionary in _now["units"]:
-		if not u["out"] and int(u["corner"]) >= 0:
-			others.append(_at(int(u["corner"])))
-	for t: Dictionary in _now["traps"]:
-		others.append(_at(int(t["corner"])))
 	var called: String = q["name"] if heaps.life_px(q["name"]) > 0.0 else ""
-	var who := RaidBoardModel.who_at(_now, i)
-	if bars.all(func(b: Vector2) -> bool: return b.distance_to(at) >= clear) and _plate_costs(at, called, bars, others) == 0.0 and _post_costs(i, at, who, bars, others) == 0.0:
-		return Vector2.ZERO
-	var room := Rect2(Vector2.ZERO, size).grow(-ring)
 	var out := Vector2.ZERO
-	var least := INF
-	for far in range(1, OFF_STEPS + 1):
-		for turn in OFF_WAYS:
-			var by := Vector2.RIGHT.rotated(TAU * turn / OFF_WAYS) * ring * MOST_OFF * far / OFF_STEPS
-			var costs := by.length()
-			for b in bars:
-				costs += maxf(0.0, clear - b.distance_to(at + by)) * 6.0
-				var past := Geometry2D.get_closest_point_to_segment(b, at, at + by).distance_to(b)  # their arrow and the stem go this way
-				costs += maxf(0.0, look.barrier_px * k() - past) * 6.0
-			for o in others:
-				costs += maxf(0.0, ring - o.distance_to(at + by)) * 2.0
-			costs += _plate_costs(at + by, called, bars, others) + _post_costs(i, at + by, who, bars, others)
-			if called != "" and heaps.name_box(at + by, called).grow(ring * STEM).has_point(at):  # the stem's foot is seen
-				costs += ring
-			if not room.has_point(at + by) or keep_clear.any(func(p: Rect2) -> bool: return p.grow(ring).has_point(at + by)):
-				costs += ring * 3.0
+	var near: Array[PackedVector2Array] = []  # the streets with a roadblock, in px
+	for e: float in _now["roadblocks"]:
+		var line := PackedVector2Array()
+		for p in model.course(int(e)):
+			line.append(stage.pixel(p))
+		near.append(line)
+	var least := _place_costs(i, at, called, near)
+	if least <= 0.0:
+		return out
+	var step := ring_r(i) * 2.0 / OFF_STEPS
+	for y in range(-OFF_STEPS, OFF_STEPS + 1):
+		for x in range(-OFF_STEPS, OFF_STEPS + 1):
+			var by := Vector2(x, y) * step
+			var costs := by.length() + _place_costs(i, at + by, called, near)
 			if costs < least - 0.5:
 				least = costs
 				out = by
 	return out
 
 
-## How badly (px, 0: it is free) the plate of site `called` lies when its sign is at `at` (px): out of the picture, under a panel, over one of `bars` or of `others` (units and traps). No
-## name, no plate.
-func _plate_costs(at: Vector2, called: String, bars: Array[Vector2], others: Array[Vector2]) -> float:
-	if called == "":
-		return 0.0
-	var plate := heaps.name_box(at, called)
-	var seen := plate.intersection(Rect2(Vector2.ZERO, size).grow(-heaps.PLATE_EDGE * k()))
-	var out := (plate.size.x - seen.size.x + plate.size.y - seen.size.y) * CUT_COSTS
-	for p in keep_clear:
-		var over := plate.intersection(p).size
-		out += minf(over.x, over.y) * 6.0
-	for b in bars:
-		var half := look.barrier_px * BAR_ROOM * k()
-		if plate.grow(half).has_point(b):
-			out += minf(b.y - plate.position.y + half, minf(b.x - plate.position.x, plate.end.x - b.x) + half) * CUT_COSTS
-	for o in others:
-		var over := plate.intersection(Rect2(o, Vector2.ZERO).grow(look.unit_px * CROWD_ROOM * k())).size
-		out += minf(over.x, over.y) * 6.0
-	return out
+## How badly (px, 0: it is free) site `i`, `called` so on its plate ("": it has none), lies with its sign at `at` (px): plate or keeper out of the picture or
+## under a panel, the cards to burn that may come too; plate on a trap or a crossing of their way; or a street with a roadblock (`barred`, px) hidden so far that its bar has no place left.
+func _place_costs(i: int, at: Vector2, called: String, barred: Array[PackedVector2Array]) -> float:
+	var panels := keep_clear.duplicate()
+	if later.has_area():
+		panels.append(later)
+	var out := _hidden(heaps.name_box(at, called), Rect2(Vector2.ZERO, size).grow(-heaps.PLATE_EDGE * k()), panels) if called != "" else 0.0
+	var plate := heaps.name_box(at, called) if called != "" else Rect2(at, Vector2.ZERO)
+	if called != "":
+		var home := int(model.data["targets"][aimed_at(i)]["corner"])
+		for way: Array in _now["routes"]:
+			for n: float in way.slice(1):
+				if int(n) != home:
+					var on := plate.intersection(Rect2(_at(int(n)), Vector2.ZERO).grow(look.unit_px * CROWD_ROOM * k())).size
+					out += minf(on.x, on.y) * CROWD_COSTS
+		for t: Dictionary in _now["traps"]:
+			var over := plate.intersection(Rect2(_at(int(t["corner"])), Vector2.ZERO).grow(look.trap_px * k())).size
+			out += minf(over.x, over.y) * CUT_COSTS
+	for line in barred:
+		var free := 0.0
+		for j in range(1, line.size()):
+			var parts := maxi(1, ceili(line[j - 1].distance_to(line[j]) / (BAR_STEP * k())))
+			for n in parts + 1:
+				var p := line[j - 1].lerp(line[j], float(n) / parts)
+				free = maxf(free, minf(p.distance_to(at) - ring_r(i), p.distance_to(p.clamp(plate.position, plate.end))))
+		out += maxf(look.barrier_px * 0.5 * k() - free, 0.0) * CUT_COSTS
+	return out + minf(_hidden(_post_box(i, at, 1.0), _post_room(), panels), _hidden(_post_box(i, at, -1.0), _post_room(), panels))
 
 
-## The same for `who` holds site `i`, on the better of their two sides of its sign at `at` (px).
-func _post_costs(i: int, at: Vector2, who: String, bars: Array[Vector2], others: Array[Vector2]) -> float:
-	if who == "":
-		return 0.0
-	var least := INF
-	for side: float in [1.0, -1.0]:
-		var box := _post_box(i, at, side)
-		var seen := box.intersection(_post_room())
-		var out := (box.size.x - seen.size.x + box.size.y - seen.size.y) * CUT_COSTS
-		for p in keep_clear:
-			var over := box.intersection(p).size
-			out += minf(over.x, over.y) * 6.0
-		for b in bars:
-			var over := box.intersection(Rect2(b, Vector2.ZERO).grow(look.barrier_px * BAR_ROOM * k())).size
-			out += minf(over.x, over.y) * 6.0
-		for o in others:
-			var over := box.intersection(Rect2(o, Vector2.ZERO).grow(look.unit_px * k())).size
-			out += minf(over.x, over.y) * 2.0
-		least = minf(least, out)
-	return least
+func _hidden(box: Rect2, room: Rect2, panels: Array[Rect2]) -> float:
+	var seen := box.intersection(room)
+	var out := box.size.x - seen.size.x + box.size.y - seen.size.y
+	for p in panels:
+		var over := box.intersection(p).size
+		out += minf(over.x, over.y)
+	return out * CUT_COSTS
 
 
 ## Whoever holds site `i` with their name (px), on one `side` (1 right, -1 left) of its large sign at `at`, and where there is room for them: under the fuse.
@@ -1438,41 +1436,17 @@ func lay() -> void:
 		_icons.queue_redraw()
 
 
-## LAST TURN in red pencil beside the plate of the site, on the side that is free.
+## LAST TURN in red pencil at the top, before the count of the pages.
 func _lay_last() -> void:
-	if stage.near() >= 0.5 or model.last_stand(_now).is_empty() or missing.has(ROUTES):
+	if stage.near() >= 0.5 or model.last_stand(_now).is_empty() or missing.has(ROUTES) or keep_clear.is_empty():
 		return
-	var at := last_at()
-	if at != Vector2.INF:
-		_pencil.word("last", LAST_WORD, at, LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT)
+	_pencil.word("last", LAST_WORD, last_at(), LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT)
 
 
-## The middle (px) of that word; INF: no room for it anywhere.
+## The middle (px) of that word: left of the bar, which is the first of the panels.
 func last_at() -> Vector2:
-	var t := (model.data["targets"] as Array).size() - 1
-	var at := target_pixel(t)
-	var plate := heaps.name_box(at, model.data["targets"][t]["name"])
-	var word := PencilSet.word_size(LAST_WORD, LAST_STEP) * k() + Vector2(0, 14) * k()
-	var room := Rect2(Vector2.ZERO, size).grow(-heaps.PLATE_EDGE * k())
-	var taken := heaps.ours()
-	for u: Dictionary in _now["units"]:
-		if not u["out"] and int(u["corner"]) >= 0:
-			taken.append(Rect2(_at(int(u["corner"])), Vector2.ZERO).grow(look.unit_px * 1.5 * k()))
-	taken.append_array(keep_clear)
-	taken.append_array(route.ends(look.site_px * heaps.WAY_CLEAR * k(), look.site_px * 0.4 * k()))
-	var best := Vector2.INF
-	var least := word.y
-	for high: float in [plate.get_center().y, at.y]:
-		for side: float in [1.0, -1.0]:
-			var mid := Vector2(at.x + side * (plate.size.x * 0.5 + LAST_GAP * k() + word.x * 0.5), high)
-			var box := Rect2(mid - word * 0.5, word)
-			if not room.encloses(box):
-				continue
-			var costs := RaidBoardHeaps._cover([box], Vector2.ZERO, taken)
-			if costs < least:
-				least = costs
-				best = mid
-	return best
+	var bar := keep_clear[0]
+	return Vector2(bar.position.x - LAST_GAP * k() - PencilSet.word_size(LAST_WORD, LAST_STEP).x * 0.5 * k(), bar.position.y + RaidBoardFuse.HEIGHT * 0.5 * k())
 
 
 func _lay_pencil() -> void:
@@ -1885,9 +1859,22 @@ func feature_at(i: int) -> Vector2:
 ## Where a roadblock lies in street `e` on the map (px), and the way its street runs there: in its middle, or as near to it as the sign of no site
 ## covers it; where the whole street is under one, as far from it as it goes.
 func bar_at(e: int) -> Array[Vector2]:
+	var now := [stage.pixel(Vector2.ZERO), stage.pixel(Vector2(500, 500)), size, _now, _placed.size(), minf(_t - _placed_t, look.site_moves), _over_now]
+	if _bars_for.is_empty() or range(now.size()).any(func(n: int) -> bool: return not is_same(now[n], _bars_for[n])):
+		_bars_for = now
+		_bars.clear()
+		_grounds.clear()
+	if not _bars.has(e):
+		_bars[e] = _find_bar(e)
+	return (_bars[e] as Array[Vector2]).duplicate()
+
+
+func _find_bar(e: int) -> Array[Vector2]:
+	if _grounds.is_empty():
+		_grounds = _site_grounds()
 	var m := model.middle(e)
 	var clear := (look.site_px + look.barrier_px * 0.5) * k()
-	var most := minf(off_sites(stage.pixel(m[0])), clear)
+	var most := minf(_off_grounds(stage.pixel(m[0]), _grounds), clear)
 	if most < clear:
 		var line := model.course(e)
 		var middle := m[0]
@@ -1898,7 +1885,7 @@ func bar_at(e: int) -> Array[Vector2]:
 				var p := line[i - 1].lerp(line[i], float(j) / steps)
 				if minf(p.distance_to(line[0]), p.distance_to(line[-1])) < BAR_STEP:
 					continue
-				var off := minf(off_sites(stage.pixel(p)), clear)
+				var off := minf(_off_grounds(stage.pixel(p), _grounds), clear)
 				var d := p.distance_to(middle)
 				if off > most or (off == most and d < best):
 					most = off
@@ -1908,12 +1895,29 @@ func bar_at(e: int) -> Array[Vector2]:
 	return [at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
 
 
-## How far pixel `p` is from the nearest site, a large one as if it were one of the others.
+## How far pixel `p` is from the nearest site, a large one, or its plate, as if it were one of the others.
 func off_sites(p: Vector2) -> float:
-	var out := INF
+	return _off_grounds(p, _site_grounds())
+
+
+## The ground each site takes on the screen: at, its reach over that of an ordinary one (px), and its plate where it has one.
+func _site_grounds() -> Array[Array]:
+	var out: Array[Array] = []
 	for i in (model.data["sites"] as Array).size():
 		var q: Dictionary = model.data["sites"][i]
-		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - ring_r(i) + look.site_px * k())
+		var at := stage.pixel(Vector2(q["x"], q["y"])) + off_corner(i)
+		var plate := heaps.name_box(at, q["name"]) if stage.near() < 0.5 and aimed_at(i) >= 0 and heaps.life_px(q["name"]) > 0.0 else Rect2()
+		out.append([at, ring_r(i) - look.site_px * k(), plate])
+	return out
+
+
+func _off_grounds(p: Vector2, grounds: Array[Array]) -> float:
+	var out := INF
+	for g in grounds:
+		out = minf(out, (g[0] as Vector2).distance_to(p) - float(g[1]))
+		var plate: Rect2 = g[2]
+		if plate.has_area():
+			out = minf(out, p.distance_to(p.clamp(plate.position, plate.end)) + look.site_px * k())
 	return out
 
 
@@ -1958,6 +1962,8 @@ func _slot(at: Vector2) -> void:
 func _draw_over() -> void:
 	if _now.is_empty():
 		return
+	if not missing.has(ROUTES):
+		route.draw_flat(_over, false)
 	var s := k()
 	var used: Array = _now["used"]
 	var live := {}  # features that would catch somebody
@@ -2116,6 +2122,8 @@ func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 
 
 func _sites() -> void:
+	if not missing.has(ROUTES):
+		route.draw_flat(_over, true)
 	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
 	var which := {}

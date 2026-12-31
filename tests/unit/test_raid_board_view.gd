@@ -279,6 +279,7 @@ func test_a_name_keeps_out_of_the_panels() -> void:
 	var t := (view.model.data["targets"] as Array).size() - 1
 	marks.heaps.advance(0.0)
 	marks.keep_clear.append(Rect2(marks.heaps.name_box(marks.target_pixel(t), target["name"]).get_center(), Vector2.ZERO).grow(20.0 * marks.k()))
+	marks._placed.clear()  # its place is found once a raid: with that panel there
 	marks.heaps.advance(0.0)
 	for q in marks.keep_clear:
 		assert_false(marks.heaps.name_box(marks.target_pixel(t), target["name"]).grow(-6.0 * marks.k()).intersects(q), "it stands clear: %s" % [marks.heaps.name_box(marks.target_pixel(t), target["name"]).intersection(q)])

@@ -93,6 +93,12 @@ func _next_street(u: Dictionary, ends: Array[int], f: Dictionary) -> int:
 	return model.street_between(int(way[0]), int(way[1])) if way.size() > 1 else -1
 
 
+## So many steps the street from corner `a` to corner `b` takes them.
+func cost(a: int, b: int) -> float:
+	var e := model.street_between(a, b)
+	return _cost[e] if e >= 0 else 1.0
+
+
 ## How far (0 to 1) unit `id` hangs behind the first of them: 1 is a whole turn's walk or more.
 func lag(id: int, first: int) -> float:
 	var own: float = far.get(id, INF)

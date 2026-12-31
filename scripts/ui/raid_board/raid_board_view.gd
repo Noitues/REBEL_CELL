@@ -31,6 +31,8 @@ const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
+## So many cards to burn can lie at the lower edge.
+const BURN_MOST := 3
 ## An upgrade you carry, beside the map (px).
 const CARRIED := 40.0
 const CARRIED_GAP := 6
@@ -1271,6 +1273,8 @@ func _build_hud() -> void:
 func _keep_clear() -> void:
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	var most := BURN_MOST * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
+	marks.later = Rect2((size.x - most) * 0.5, size.y - RaidBurnRow.OUT.z, most, RaidBurnRow.OUT.z)
 	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
 	if wide > 0.0:
 		marks.keep_clear.append(Rect2((size.x - wide) * 0.5, size.y - RaidBurnRow.OUT.z, wide, RaidBurnRow.OUT.z))
