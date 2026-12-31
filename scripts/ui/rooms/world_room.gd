@@ -54,6 +54,17 @@ static func alone(p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
 	return out
 
 
+## A hall behind an opening of its own that `p_window` (BU) is the size of, in no house of a street: whoever asks for it places it, the opening's middle in its
+## origin, z out of it. From outside only what is seen through the opening is there. `oval`: that shape.
+static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool, corp_id: String) -> WorldRoom:
+	var out := WorldRoom.new()
+	out.name = "Hall"
+	out._build(AABB(Vector3(-p_window.x * 0.5, -p_window.y * 0.5, 0.0), Vector3(p_window.x, p_window.y, 0.0)), p_kind, elite, corp_id)
+	out._mat.set_shader_parameter(&"window_oval", oval)
+	out.get_node(^"Window").free()
+	return out
+
+
 func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	var cfg := StreetRouteConfigData.shipped()
 	look = cfg.passages["common"]["hall"]
@@ -198,9 +209,17 @@ func show_alley(key: String, page: Vector2, pixels: Vector2i) -> void:
 ## Asks `world` for the hole this hall stands in. `World` keeps one; the hall gives it back when it leaves.
 func open_in(world: World) -> void:
 	_world = world
+	world.hall = self
 	var box := Transform3D(Basis.IDENTITY, window)
 	world.open_bay(id, (global_transform * box).affine_inverse(), Vector4(window_size.x, window_size.y, float(look["wide"]), float(look["high"])) * 0.5,
 		Vector3(float(look["before"]), _front - window.z, _wall.z - window.z - float(look["store"])))
+
+
+## Whether an eye at `at` (world) stands in this hall, `room` clear of its walls: then its walls are all there is to see.
+func holds(at: Vector3, room: float) -> bool:
+	var p := global_transform.affine_inverse() * at
+	var air := room / global_basis.x.length()
+	return absf(p.x - _wall.x) < float(look["wide"]) * 0.5 - air and absf(p.y - _wall.y) < float(look["high"]) * 0.5 - air and p.z < _front - air and p.z > _wall.z + air
 
 
 ## The hall as `StreetRoomKit.frame_of` reads a room (plan x, plan y = -z, height; BU): what hangs on its walls is a child of this node.
@@ -259,6 +278,11 @@ func set_light(level: float, drain: float) -> void:
 	_mat.set_shader_parameter(&"drain", drain)
 
 
+## How much stronger than in a street its light is, for a room that is looked at from far off. Call it after `set_light`.
+func set_shine(k: float) -> void:
+	_mat.set_shader_parameter(&"energy", float(_mat.get_shader_parameter(&"energy")) * k)
+
+
 ## The dark behind a fight's ring, `k` of it.
 func set_pool(k: float) -> void:
 	_mat.set_shader_parameter(&"pool_k", k)
@@ -303,4 +327,6 @@ func out_path(world: World, to: WorldPose) -> CameraPath:
 func leave() -> void:
 	if is_instance_valid(_world):
 		_world.open_bay("")
+		if _world.hall == self:
+			_world.hall = null
 	queue_free()

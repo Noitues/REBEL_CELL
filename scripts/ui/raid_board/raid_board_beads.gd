@@ -382,7 +382,7 @@ func under_models(on: CanvasItem) -> void:
 	_turn()
 	_halves(on)
 	_ring(on)
-	if _marks.stage.near() < 0.5:
+	if _marks.stage.near() < 0.5 or (_marks.at_door and _now["phase"] == "done"):  # nobody counts any more
 		return
 	var k := _marks.k()
 	var told := PackedVector2Array()

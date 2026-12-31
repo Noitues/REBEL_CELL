@@ -393,7 +393,9 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "keep")
 	view.show_frame(i, true)
 	assert_null(view.report.paper, "the report has been read")
-	assert_eq(view.go.text, "KEEP NONE")
+	assert_eq(view.go.text, "KEEP NOTHING")
+	for c: Control in [view._paper, view._hand, view.crew]:
+		assert_false(c.visible, "%s has nothing to do here" % c.name)
 	watch_signals(view)
 	for n in (view.model.frames[i]["keep"] as Array).size():
 		(view.find_child("Spoils", true, false) as RaidBoardSpoils).chosen.emit(n)
@@ -492,8 +494,14 @@ func test_what_is_pointed_at_is_explained() -> void:
 	for card: RaidBoardCard in view.cards.values():
 		card.mouse_entered.emit()
 		assert_true(view.tip.visible, "%s says what it does" % card.kind)
+		assert_false(Rect2(view.tip.position, view.tip.size).intersects(Rect2(view.fuse.position, view.fuse.size)), "the evidence stays in sight")
 		card.mouse_exited.emit()
 	assert_false(view.tip.visible)
+	for sign: String in view.crew.rows:
+		var row: Control = view.crew.rows[sign]
+		row.mouse_entered.emit()
+		assert_false(Rect2(view.tip.global_position, view.tip.size).intersects(view.crew.get_global_rect()), "nor does it lie on the others")
+		row.mouse_exited.emit()
 	for group: String in ["upgrades", "units", "classes", "sites", "works"]:
 		for q: Dictionary in book.all(group):
 			assert_ne(String(q["name"]), "", "%s %s has a name" % [group, q["id"]])
@@ -816,24 +824,146 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
-func test_the_camera_comes_down_with_the_step_before_and_the_sticker_lies_under_it() -> void:
+## STEP is gone while the camera is down; once the name stands a press anywhere goes on; with the map it is there again.
+func test_step_is_gone_at_an_event_and_a_press_anywhere_goes_on() -> void:
+	var view := _open("turn")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
+	view.show_frame(i - 1, true)
+	watch_signals(view)
+	view.show_frame(i)
+	_run_on(view, 6.0, view.told)
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible, "its name is down")
+	assert_true(view.cues.running(), "and the rest still plays")
+	_run_on(view, view.look.go_back + 0.1)
+	assert_true(view.cues.running())
+	assert_eq(view.go.modulate.a, 0.0, "no ghost of STEP in the picture")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_IGNORE, "nor anything to hit there")
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = view.go.get_global_rect().get_center()
+	view._gui_input(press)
+	assert_signal_emit_count(view, "go_pressed", 1, "one press goes on")
+	view.go.pressed.emit()
+	assert_signal_emit_count(view, "go_pressed", 2, "and so does the key")
+	_run_on(view, 12.0, func() -> bool: return not view.is_down() and view.go.modulate.a >= 1.0)
+	assert_eq(view.go.modulate.a, 1.0, "it is back with the map")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP)
+
+
+func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "trap_sprung")
 	view.show_frame(i - 2, true)
 	view.show_frame(i - 1)
-	assert_true(view.at_event())
 	_run_on(view, 3.0, func() -> bool: return not view.cues.running())
-	assert_eq(view.stage.near(), 1.0, "it is there before they are")
+	assert_false(view.at_event(), "nobody has pressed: it stays the map")
+	assert_eq(view.stage.near(), 0.0)
 	var n := RaidBoardView.sprung_corner(view.model.frames[i - 1], view.model.frames[i])
-	assert_true(view.stage.stickers.visible and view.stage.stickers._lie.has(n))
-	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
-	var at := view.stage.camera.target
 	view.show_frame(i)
-	assert_true(view._waits, "one breath")
-	_run_on(view, 1.0, func() -> bool: return not view._waits)
-	assert_eq(view.stage.camera.target, at, "the camera is still for it")
+	assert_true(view.at_event() and view._waits, "first the camera")
+	_run_on(view, 3.0, func() -> bool: return view.stage.near() >= 1.0 or not view._waits)
+	assert_true(view.stage.stickers.visible and view.stage.stickers._lie.has(n), "the sticker lies there until it goes off")
+	_run_on(view, 2.0, func() -> bool: return not view._waits)
 	_run_on(view, 0.04)
 	assert_false(view.stage.stickers._lie.has(n), "and it is off the road")
+	_run_on(view, 1.0, func() -> bool: return view.stage.near() >= 1.0)
+	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
+
+
+func test_a_click_that_ends_what_plays_takes_the_trap_it_is_on() -> void:
+	var view := _open("two")
+	view.show_frame(1, true)
+	view.show_frame(2)
+	view._process(0.05)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var trap := RaidBoardHands.target("corner", int(view.model.frames[2]["reaches"][0]["trap"]))
+	click.position = view.marks.spot_of(trap)
+	watch_signals(view)
+	view._gui_input(click)
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "spring", "trap": int(trap["id"])}])
+
+
+func test_a_click_on_the_street_only_ends_what_plays() -> void:
+	var view := _open("two")
+	view.show_frame(1, true)
+	view.show_frame(2)
+	view._process(0.05)
+	assert_eq(view.wanted(Vector2(4, 4)), RaidBoardHands.NOTHING)
+	watch_signals(view)
+	view.take(RaidBoardHands.NOTHING)
+	assert_signal_not_emitted(view, "played")
+
+
+func test_the_sticker_that_is_sprung_keeps_off_step() -> void:
+	for wide: float in [1280.0, 1920.0]:
+		var view := _open("first")
+		view.size = Vector2(wide, wide * 9.0 / 16.0)
+		view.show_frame(32, true)
+		view.show_frame(33)
+		_run_on(view, 3.0, func() -> bool: return view._in >= 1.0)
+		var step := Rect2(view.go.position, view.go.size)
+		for p in view.marks.sticker_round(view._trap):
+			assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
+func test_step_puts_reroute_back_on_its_card() -> void:
+	var view := _open("extras")
+	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["did"] == "rerouted")
+	view.show_frame(i, true)
+	view._hold(RaidBoardHands.REROUTE)
+	view.show_frame(i + 1)
+	assert_eq(view.model.frames[i + 1]["did"], "step")
+	assert_eq(view.marks.hands.held, "")
+
+
+func test_nobody_stands_in_a_container() -> void:
+	var view := _open("first")
+	view.show_frame(11, true)
+	view.show_frame(12)
+	_run_on(view, 3.0, func() -> bool: return not view._waits)
+	assert_gte(view.stage.near(), 0.5)
+	var box := RaidBoardDrops.spot(view.model, 21, view.look.number(&"DROP_IN"))
+	assert_lt((view.marks._spots[2] as Vector2).distance_to(view.model.corners[15]), 260.0, "it still stands at its corner")
+	assert_gt((view.marks._spots[2] as Vector2).distance_to(box), view.look.box_size.x * 0.5 * view.stage.bulk, "beside the container, not in it")
+
+
+func test_the_last_event_of_a_raid_is_seen_from_close_and_then_its_end() -> void:
+	var view := _open("two")
+	view.show_frame(2, true)
+	view.show_frame(3)
+	view.show_frame(5, true)
+	view.show_frame(6)
+	assert_eq(view.what()["name"], &"WIPEOUT")
+	assert_true(view.at_event(), "the second one of this raid, and the one that decides it")
+	_run_on(view, 6.0, view.told)
+	assert_false(view._door, "first this")
+	_run_on(view, 6.0, func() -> bool: return view._door)
+	assert_true(view._door, "then the door")
+	assert_eq(view._in, 1.0, "straight from there, not over the map")
+	_run_on(view, 12.0, func() -> bool: return view.phase == RaidBoardPart.REPORT)
+	assert_eq(view.phase, RaidBoardPart.REPORT)
+
+
+func test_the_board_shows_the_same_whatever_comes_next() -> void:
+	var one := _open("two")
+	var other := _open("two")
+	for i: int in [2, 5]:  # the recording springs a trap after both of these steps
+		assert_eq(one.model.frames[i + 1]["did"], "trap_sprung")
+		other.model.frames = one.model.frames.slice(0, i + 1)  # the player has not done anything yet
+		for view: RaidBoardView in [one, other]:
+			view.show_frame(i - 1, true)
+			view.show_frame(i)
+		for seconds: float in [0.5, 1.5]:
+			for view: RaidBoardView in [one, other]:
+				_run_on(view, seconds)
+			assert_eq(one.stage.camera.target, other.stage.camera.target, "the camera")
+			assert_eq(one.at_event(), other.at_event())
+			assert_eq(one.phase, other.phase)
+			assert_eq(one.what(), other.what())
+			assert_eq(one.marks.caught, other.marks.caught)
 
 
 func test_with_reduced_motion_a_frame_is_there_at_once_and_plays_out_too() -> void:

@@ -3,23 +3,16 @@ extends RefCounted
 ## The dice of the slow-burn raid: the same numbers from the same seed as `rng(seed)` of the browser build, so that a
 ## raid here is the raid there. The seed itself comes from the campaign; nothing else in the raid is chance.
 
-const WORD := 0xFFFFFFFF
-const WHOLE := 4294967296.0
-
-var _at: int = 0
+var _rng: ProtoRng
 
 
 func _init(seed_number: int) -> void:
-	_at = int(float(seed_number) * 2654435761.0) & WORD
+	_rng = ProtoRng.from_state(ProtoRng.fight_seed(seed_number))
 
 
 ## The next number, 0 up to but not 1.
 func next() -> float:
-	_at = (_at + 0x6D2B79F5) & WORD
-	var t := _at
-	t = ((t ^ (t >> 15)) * (t | 1)) & WORD
-	t = (t ^ (t + (((t ^ (t >> 7)) * (t | 61)) & WORD))) & WORD
-	return float(t ^ (t >> 14)) / WHOLE
+	return _rng.next_float()
 
 
 ## A whole number from 0 up to but not `count`.

@@ -44,6 +44,11 @@ static func start(owner: Node, path: CameraPath, show_pose: Callable, lane: Stri
 	return run
 
 
+## How far it is, 0 to 1.
+func share() -> float:
+	return clampf(_t / maxf(_path.seconds(), 0.001), 0.0, 1.0)
+
+
 ## The last pose now; `ended` once.
 func end() -> void:
 	if _on:

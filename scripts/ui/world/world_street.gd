@@ -22,6 +22,8 @@ var road := MeshInstance3D.new()
 var longest := 0.0
 var _middle := Vector2.ZERO
 var _house: ShaderMaterial
+## The near houses round it.
+var houses: Node3D
 var _look: WorldLookData
 var _metre := 0.1
 var _done := false
@@ -144,11 +146,8 @@ func finish() -> void:
 
 func _join() -> void:
 	near = CityMeshes.of_session().borrow_spot(_middle)
-	var node := MeshInstance3D.new()
-	node.name = "Houses"
-	node.mesh = near.houses
-	node.material_override = _house
-	add_child(node)
+	houses = near.stand("Houses", _house)
+	add_child(houses)
 	add_child(fronts.root)
 	mats.append_array(fronts.mats.all)
 	var wet := ShaderMaterial.new()
@@ -158,6 +157,7 @@ func _join() -> void:
 	road.mesh = _ground()
 	road.material_override = wet
 	add_child(road)
+	World.outdoors(self)
 	_done = true
 
 

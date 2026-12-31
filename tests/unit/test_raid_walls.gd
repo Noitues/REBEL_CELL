@@ -520,3 +520,17 @@ func test_a_heap_without_room_is_one_symbol_and_pointing_tells_the_rest() -> voi
 	assert_true(units.any(func(u: Dictionary) -> bool: return view.marks.turned_round(u)))
 	for u: Dictionary in units:
 		assert_eq(view.unit_words(u).contains("Walks the wrong way."), int(u["back"]) > 0)
+
+
+## Our sign throws the arrows of the way back, in its colour. Whom a BLACKOUT turns round without a sign gets none, only the hollow symbol.
+func test_only_our_sign_throws_arrows() -> void:
+	var view := _view("late", 33)
+	view.event.off = true
+	view.show_frame(34)
+	var turned := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return int(u["back"]) > 0 and not u["out"] and not u["dark"])
+	assert_gt(turned.size(), 0, "somebody walks the wrong way in the light")
+	assert_null(view.stage.props.arrows._arrows)
+	view = _view("found", 1)
+	view.show_frame(2)
+	assert_not_null(view.stage.props.arrows._arrows)
+	assert_eq((view.stage.props.arrows._arrows.material_override as ShaderMaterial).get_shader_parameter(&"tone"), view.look.orders)

@@ -32,7 +32,14 @@ var crosses := false
 ## The campaign's city that the title goes on with (null: the title's own, nobody's ground).
 var model: CityViewModel = null
 
+## A campaign is over (`home_from_end`), or was already where this began: the light the next screen finds.
+var ending := TitleCity.Ending.NONE
+var last_light := 1.0
+## The slot whose next campaign is chosen right after the title is reached ("": none).
+var again := ""
+
 var _city: TitleCity
+var _end: HqCaseFile
 var _world: World
 var _route: WorldRouteData
 var _goal: WorldPose
@@ -151,6 +158,30 @@ static func home_from_city(screen: Control, facts: CityViewModel) -> bool:
 	var b := _begin(screen, TitleCity.new())
 	b.model = facts
 	b._change(RunManager.TITLE_SCENE, b._fly_home)
+	return true
+
+
+## From the last picture of a campaign, `end`, home to the title of `city`'s light: the scene changes under the paper, then it leaves (`FileLeaves`).
+## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
+static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, slot: String = "") -> bool:
+	if under_way() != null or not TitleCity.takes():
+		return false
+	var b := _begin(screen, TitleCity.new())
+	b.model = city.model()
+	b.ending = city.ending
+	b.last_light = city.home_light
+	b.again = slot
+	b._said = true  # the file is the last word
+	var owner := screen.get_viewport().gui_get_focus_owner()
+	if owner != null:
+		owner.release_focus()
+	end.complete_motion()
+	end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
+	end.reparent(b)
+	b._end = end
+	RunManager.warm(RunManager.TITLE_SCENE)
+	b._change(RunManager.TITLE_SCENE, b._file_goes)
+	b._picture.modulate = b._world.modulate
 	return true
 
 
@@ -320,6 +351,11 @@ func _fly_home() -> void:
 	_leaves = null
 	if _pressed and _run.running():
 		_run.end()
+
+
+func _file_goes() -> void:
+	_picture.visible = false
+	FileLeaves.start(_end, _city).landed.connect(_home.bind(false), CONNECT_ONE_SHOT)
 
 
 func _show_home(p: WorldPose) -> void:

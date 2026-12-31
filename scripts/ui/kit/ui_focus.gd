@@ -50,7 +50,7 @@ static func _focus_now(target, only_if_lost: bool = false, fallback = null) -> v
 	if first == null and fallback != null and is_instance_valid(fallback) and fallback is Node:
 		first = first_focusable(fallback as Node)
 	if first != null:
-		first.grab_focus()
+		first.grab_focus(Settings.by_mouse)
 
 
 ## Focus to give back when a modal closes (the pause menu restores the hand's focus).

@@ -7,6 +7,7 @@ extends RefCounted
 ## the old rule (lever boss1Camp at 0).
 enum At { GOES_ON, THROWN_BACK, WON, NOBODY_LEFT, HQ_FELL, REPELLED }
 
+const CLOSED_BY := {At.NOBODY_LEFT: "no operative left", At.HQ_FELL: "home server BREACHED", At.REPELLED: "attack REPELLED"}
 const ENDS := {"won": At.WON, "cell": At.NOBODY_LEFT, "hq": At.HQ_FELL, "boss": At.REPELLED}
 
 
@@ -17,6 +18,12 @@ static func at(gs: BCampaignSession) -> At:
 	if c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.kind == StreetOfferState.K_LOST and c.offer.boss:
 		return At.THROWN_BACK
 	return At.GOES_ON
+
+
+## Whether a net caught the one who just lost, at their HQ or on any run: DOWN pulls their photo back up in place of crossing it out.
+static func net_caught(gs: BCampaignSession) -> bool:
+	var c := gs.c
+	return c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.kind == StreetOfferState.K_LOST and c.offer.saved
 
 
 ## The boss's five powers in the order of its table (sites A3 to E3), which are the Core's lengths from the lowest up: {id, name, site, out}. One is
@@ -66,6 +73,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 	var d := DossierFacts.new()
 	var corp := load("res://content/corporations/%s.tres" % c.corp.to_lower()) as CorporationData
 	d.won = c.result == "won"
+	d.closed_by = CLOSED_BY.get(at(gs), "")
 	d.corporation_id = corp.id
 	d.corporation_name = corp.display_name
 	d.corporation_letterhead = corp.letterhead_name
@@ -86,6 +94,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 			d.raids_lost += 1
 		else:
 			d.raids_won += 1
+		d.raid_log.append({"heat": int(r["heat"]), "words": _raid_words(r, d.heat_max)})
 	for s in c.sites:
 		if String(s["id"]) != BCampaignState.HQ:
 			d.held += 1 if s["state"] == "claimed" else 0
@@ -99,11 +108,25 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 		var row := print_of(p)
 		row.merge({"class_name": String(p["cls"]).capitalize(), "rank": p["lv"], "alive": not lost, "runs": p["runs"],
 			"post": "" if post in ["", BCampaignState.HQ] else String(places[CityCampaign.place_of(post).x]["name"])})
+		if at(gs) == At.HQ_FELL and post == BCampaignState.HQ:
+			row["caught"] = true
+		elif not d.won and row["post"] != "":
+			row["seen"] = row["post"]
 		d.crew.append(row)
 		d.deaths += 1 if lost else 0
 		if d.most_troublesome.is_empty() or row["runs"] > d.most_troublesome["runs"]:
 			d.most_troublesome = row
 	return d
+
+
+## How one raid went, in the words of the port's own page.
+static func _raid_words(r: Dictionary, purge: int) -> String:
+	var words := "HELD"
+	if r["grade"] == BCampaignRaid.GRADE_REACHED:
+		words = "HQ BREACHED, HELD"
+	elif r["grade"] == BCampaignRaid.GRADE_OVERRUN:
+		words = "OVERRUN, HQ LOST" if int(r["hqAfter"]) <= 0 else "OVERRUN, CELL SURVIVED"
+	return ("PURGE: " if int(r["heat"]) >= purge else "") + words
 
 
 static func _boss() -> Dictionary:

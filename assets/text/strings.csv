@@ -87,7 +87,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
 %s   SKIPPED,%s   SKIPPED
 %s   TAKEN: %s,%s   TAKEN: %s
-%s  (home server BREACHED),%s  (home server BREACHED)
 %s  //  AUDIT %d,%s  //  AUDIT %d
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
 %s  //  NOTICE,%s  //  NOTICE
@@ -1432,7 +1431,7 @@ JAM: no JAM card in hand,JAM: no JAM card in hand
 K%d,K%d
 KEEP,KEEP
 KEEP GOING,KEEP GOING
-KEEP NONE,KEEP NONE
+KEEP NOTHING,KEEP NOTHING
 KEEP PLANNING,KEEP PLANNING
 KNOWN BEAM,KNOWN BEAM
 Key,Key

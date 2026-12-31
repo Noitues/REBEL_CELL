@@ -7,8 +7,10 @@ extends RefCounted
 const RIM := 40.0
 ## A block that is left out stands here, so that every other one keeps its number.
 const AWAY := Vector2(1e6, 1e6)
+const TILE := 320.0
 
-var houses: ArrayMesh
+## The houses, whole houses to a tile of `TILE` metres: what is not in the picture is not drawn.
+var tiles: Array[ArrayMesh] = []
 var shades: ArrayMesh
 var ground: ArrayMesh
 var streets: ArrayMesh
@@ -53,13 +55,81 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
 	return out
 
 
+## The buildings `mesher` has just made, cut between houses into tiles `wide` units across; what stands in a yard is a tile of its own.
+static func _tiles(mesher: RaidBoardMesher, wide: float) -> Array[ArrayMesh]:
+	var parts: Dictionary[Vector2i, RaidBoardMesher] = {}
+	var order: Array[Vector2i] = []
+	var whose := mesher._whose
+	var to := PackedInt32Array()  # where each point went, in its own tile
+	to.resize(mesher._verts.size())
+	var tile_of: Array[Vector2i] = []
+	var from := 0
+	var starts := PackedInt32Array()
+	while from < mesher._verts.size():
+		var end := from + 1
+		while end < mesher._verts.size() and whose[end * 4] == whose[from * 4] and whose[end * 4 + 1] == whose[from * 4 + 1]:
+			end += 1
+		var yard := whose[from * 4 + 2] <= 0.0
+		var key := Vector2i.MAX if yard else Vector2i(floori(whose[from * 4] / wide), floori(whose[from * 4 + 1] / wide))
+		if not parts.has(key):
+			parts[key] = RaidBoardMesher.new(mesher.look)
+			order.append(key)
+		var part := parts[key]
+		var shift := part._verts.size() - from
+		for i in range(from, end):
+			to[i] = i + shift
+		part._verts.append_array(mesher._verts.slice(from, end))
+		part._normals.append_array(mesher._normals.slice(from, end))
+		part._colors.append_array(mesher._colors.slice(from, end))
+		part._uv.append_array(mesher._uv.slice(from, end))
+		part._uv2.append_array(mesher._uv2.slice(from, end))
+		part._light.append_array(mesher._light.slice(from, end))
+		part._whose.append_array(whose.slice(from * 4, end * 4))
+		starts.append(from)
+		tile_of.append(key)
+		from = end
+	for i in range(0, mesher._index.size(), 3):
+		var part := parts[tile_of[starts.bsearch(mesher._index[i], false) - 1]]
+		for k in 3:
+			part._index.append(to[mesher._index[i + k]])
+	var out: Array[ArrayMesh] = []
+	for key in order:
+		out.append(parts[key]._mesh())
+	return out
+
+
+## All its houses as one mesh, for who has to look at each of them.
+func whole() -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for t in tiles:
+		for i in t.get_surface_count():
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(i), [], {}, t.surface_get_format(i))
+	return out
+
+
+## The houses as nodes under one called `named`, drawn with `material`.
+func stand(named: String, material: Material) -> Node3D:
+	var out := Node3D.new()
+	out.name = named
+	hang(out, material)
+	return out
+
+
+## The same under `place`.
+func hang(place: Node3D, material: Material) -> void:
+	for mesh in tiles:
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.material_override = material
+		place.add_child(node)
+
+
 ## Builds the houses of the blocks `list`, as high as `far` draws them, and returns the mesher that did it.
 func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list: PackedInt32Array) -> RaidBoardMesher:
 	var map := far.blocks
 	quarter = list
 	var mesher := RaidBoardMesher.new(look)
 	if list.is_empty():
-		houses = ArrayMesh.new()
 		shades = ArrayMesh.new()
 		_mark(far.city.blocks.size())
 		return mesher
@@ -74,7 +144,7 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]
 	var made := mesher.buildings(part, box)
-	houses = made[0]
+	tiles = _tiles(mesher, TILE * look.metre)
 	shades = made[1]
 	var filled := {}  # a block no house was left in keeps its masses
 	for i in range(0, mesher._whose.size(), 4):

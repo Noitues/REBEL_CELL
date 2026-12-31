@@ -152,7 +152,7 @@ func _set_off() -> void:
 
 ## `first`: the step that START took.
 func _step(before: Dictionary, frame: Dictionary, first: bool) -> void:
-	if view.at_event() or view.marks.closing:
+	if view.at_event():
 		return
 	if first:
 		_go_waits = true
@@ -268,7 +268,7 @@ func _turn(before: Dictionary, frame: Dictionary) -> void:
 			view.cards[kind].set_count(had)
 			view.cards[kind].disabled = off or had < 1
 	var fresh := {}
-	var at_once: bool = view.at_event() or view.marks.closing
+	var at_once: bool = view.at_event()
 	for u: Dictionary in frame["units"]:
 		if int(u["group"]) == int(frame["round"]):
 			fresh[int(u["id"])] = view.look.step_seconds + _n(&"RING_FIRST")
