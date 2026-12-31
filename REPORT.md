@@ -1,5 +1,10 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: paper hub on the closed cover too: `claude/helper-panels` at 8793b8437
+**Take 8793b8437 for batch 31, not fed178f50.** It is the merge of batch 30 and everything in the report below, plus this one change: your message of 20:14 asks for a paper hub on the closed cover, fed178f50 had marble there. The word DOCTRINE is a little narrower, so it stays inside the hub, open and closed. The question in DECISIONS is closed with your reason.
+Picture: `films/pairs/table_closed_after.jpg`, a new one, from a test scene.
+**Checked at 8793b8437:** precommit check against fed178f50, 22 tests, 0 failing. test_hq_table, test_root_way, test_visual_lint singly, 0 failing, just before a number got its name. The real game was not run again after this change.
+
 ## 2026-12-31, finished: batch 30 merged, for batch 31: `claude/helper-panels` at fed178f50
 **This is the hash for batch 31.** It holds the carvings, the seven points of the critic (report below) and batch 30 (3aed80c93). The clean-up script was not run.
 **Conflicts:** save and session: the hub's side. `b_offer_view`: the hub's words for a card of the four-wedge deck, ours for a card of the old one. `piece_of` was in twice, kept once. CURRENT and the two tests: ours.
