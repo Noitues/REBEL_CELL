@@ -8,7 +8,7 @@ display_name = "STATIC"
 holder = "runner"
 side = "debuff"
 icon = "STA"
-text = "Your payload damage is 25% lower (rounded up, never below 1). Stacks = turns left."
+text = "Your sticker damage is 25% lower (rounded up, never below 1). Stacks = turns left."
 ops = {
 "base": [{
 "if": {
