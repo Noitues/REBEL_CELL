@@ -21768,3 +21768,5 @@ Open questions for the designer:
   lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
 - What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.
 - In the last room of their HQ the fight's own ring says that we are in it (`BStage`): it is no hall of the street, and every refresh had gone into it anew and lost the ring.
+- Nobody left: the campaign's end (`CampaignEndView.take_over`) goes on from the picture of the run that ended it. Word, photo and Heat line fall off, and street or Core stay as the run
+  saw them until the camera is over the whole city. Where that end cannot be drawn the port's own page comes as before.

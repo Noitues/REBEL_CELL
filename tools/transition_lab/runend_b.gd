@@ -1,7 +1,8 @@
 extends Control
 ## Films how a run ends in the campaign as it is played (`BGame`, `BRunEnd`), pressed by itself: the room, its fight, the end, up to the city and what it tells.
 ##   --edge=LOST: the first fight lost (D3)     --edge=NET: the same, and the safety net catches them     --edge=WON: the last room won (D4), its reward skipped
-##   --edge=CORE: lost in a fight of the run at their HQ after three rooms, or after --step=<n>; NETCORE: the same with the safety net
+##   --edge=CORE: lost in a fight of the run at their HQ after three rooms, or after --step=<n>; NETCORE: the same with the safety net; LASTCORE and LAST: nobody is left
+##   (their HQ, a street); UPCORE: the runner dies at their HQ outside a fight
 ##   --edge=BUY: a raid waits, and pieces are bought for it on the city
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/runend_b.tscn -- --edge=LOST
 ## Prints "RUNEND <what> frame <n>" at every joint.
@@ -28,7 +29,7 @@ func _ready() -> void:
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child(_game)
-	var core := edge in ["CORE", "NETCORE"]
+	var core := edge in ["CORE", "NETCORE", "LASTCORE", "UPCORE"]
 	var gs := ClimbStand.campaign() if core else BCampaignSession.new_campaign(2, null, null, Callable(), true)
 	_pilot.gs = gs
 	if core:
@@ -41,13 +42,23 @@ func _ready() -> void:
 	while not core and not _starts(gs, edge == "WON"):
 		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 	gs.c.safety_net = edge in ["NET", "NETCORE"]
-	if gs.c.crew.size() < 2:  # somebody is left
+	if edge in ["LAST", "LASTCORE"]:
+		gs.c.crew.assign([gs.c.op(gs.c.street.op)])
+	elif gs.c.crew.size() < 2:  # somebody is left
 		gs.add_op(gs.c.crew[0].cls, gs.c.crew[0].copy())
 		gs.c.crew.back().cs = "FLINT"
 	_game.gs = gs
 	_game.refresh()
 	await _until(func() -> bool: return _game.stage.view != null and _game.stage.view.rig.is_prepared() and not _game.stage.moving(), "the street")
 	await _wait(READ)
+	if edge == "UPCORE":
+		var st := gs.c.street
+		gs.ss.street_death(gs.c.op(st.op), {}, st.node(st.cur))
+		_game.refresh()
+		await _end()
+		print("RUNEND DONE")
+		get_tree().quit()
+		return
 	_say("room")
 	_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 	await _until(func() -> bool: return _game.view is FwFightScreen and not _game.stage.moving(), "the fight")
@@ -117,6 +128,11 @@ func _end() -> void:
 	else:
 		_say("TO THE CITY")
 		stage.verb.pressed.emit()
+	if _game.gs.c.screen == BCampaignState.SCREEN_END:
+		await _until(func() -> bool: return _game.view is BEndPage and (_game.view as BEndPage).view.file != null, "the case file")
+		_say("case file")
+		await _wait(TAIL)
+		return
 	await _until(func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).facts != null, "the city")
 	var city := _game.view as BCityPage
 	await _until(func() -> bool: return not city._telling, "the news")

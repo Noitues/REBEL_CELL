@@ -264,6 +264,20 @@ func hand_over() -> Vector4:
 	return out
 
 
+## Nobody takes the photo over (the campaign is over): word, photo and Heat line fall off, the place stays until `leave`. Without motion they are gone.
+func fall_off() -> void:
+	verb.visible = false
+	var said: Array[Control] = [caught if caught != null else word, photo, gauge]
+	if _instant():
+		for c in said:
+			c.visible = false
+		return
+	var away := create_tween().set_parallel()
+	for i in said.size():
+		away.tween_property(said[i], "position:y", said[i].position.y + size.y * 1.5, _look.word_off_s * (1.0 + 0.25 * i)).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
+	away.tween_property(said[0], "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
+
+
 ## Shows the edge at `t` seconds.
 func seek(t: float) -> void:
 	_t = t

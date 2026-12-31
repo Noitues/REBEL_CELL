@@ -566,7 +566,7 @@ func show_at(t: float) -> void:
 	_here = _opening.map(opens) if opens >= 0.0 else 1.0
 	state["here"] = _here * seen
 	marks.modulate.a = seen
-	hand.self_modulate.a = seen * _here
+	hand.fade(seen * _here)
 	signs.show_state(state)
 	_runner(photo, pop, locked, seen)
 
