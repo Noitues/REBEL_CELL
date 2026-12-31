@@ -21565,3 +21565,22 @@ Open questions for the designer:
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
+
+## The first night and practice are in the game (slice 5, 2026-12-31)
+
+- **START of a new campaign plays the first night** (A3): the power goes out on the way home from their tower, US, THEIRS, up to the city. Then the game's own first question, who goes first (`BOpsView`), in the place of the
+  board's first upgrade: this campaign has none. When the map opens, the morning is played on it: the ways out, START HERE, END THERE, the hand. So one take is played by two `FirstNight`s: `RunBridge.first_night` (`rise`) and `FirstNight.over` (`dawn`).
+- **First or later:** the long one (about 8 s) is for whoever has no other campaign in a slot, everybody else gets the short one (about 1.5 s). It is not remembered: with all slots deleted it is a first night again.
+- After an ended campaign START keeps the way it had (the light comes back on the way up); the morning is played there too. RESTART CAMPAIGN has neither.
+- MENU, NETWORK and the hint at the photo come when the morning is over (`BCityPage._open`).
+- **Practice** (A6) is a line in MORE, "Practice", key P. SIMULATE stays off the title (A-217). It plays the rules' guided fight (`FwGuideData`), the same seed every time, in our own room (`BPracticePage`), over the title: there is no session, so nothing
+  can be saved, earned or lost. SKIP GUIDE, ESC and CONTINUE lead home, won or lost. The tag says PRACTICE.
+- The camera in our room stands so that the fight screen's ring lies exactly on the one on the wall (`practice_look.tres` `eye_back`, `eye_up`).
+- Our house stands in the title's city from the start (`TitleCity.open`) and goes dark with the rest when the game is left.
+- `PracticeFlight.LESSONS` are not used in the game: the guided fight brings its own words.
+- Both switches (`first_night_look.tres`, `practice_look.tres`: `on`) are on.
+
+Open questions for the designer:
+- The first run of a campaign opens with the same guided fight. Whoever has practised plays it twice. Default: it stays; it has SKIP GUIDE.
+- That guided fight stands before the run's first room, so it is on a black ground, with a cut from the street. Practice shows how it could look in a room. Default: nothing changed here, it belongs to the fight in the street.
+- The words US, THEIRS, START HERE, END THERE and PRACTICE are proposals.

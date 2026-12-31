@@ -17,6 +17,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_first_start.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_save_slots.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
