@@ -1,5 +1,13 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 5: the loot over the street. `claude/helper-runend` d7302a439 (NOT to be taken yet)
+
+**Precommit of 294dc0838: late, by my mistake.** I edited the loot page in the same tree while the check was running on it, so that run proves nothing and I stopped it. A new one runs on the untouched 294dc0838 (base 29a047df4) since about 05:45Z; nobody edits there. Please wait with 294dc0838 until its line is here.
+
+**The loot after TAKEN lies over the street:** built. Photo and TAKEN go out at their side, the street a third darker, the two papers slide in from below and leave the same way; no picture of their own. Any press ends the move at once. Parse check clean on the changed files; `run_tests: 4 tests, 0 failing` (test_b_run_end), 3 and 8 for the two page tests. **Not yet seen in a picture:** the film follows once the precommit is through (both at once had run the machine out of memory).
+
+**KEEP IT HERE:** I asked cityraid which moment and hash to build on. **Next:** the film, then buying before a raid.
+
 ## 2026-12-31, 4: the run's end in the joined game, and what a raid leaves behind. `claude/helper-runend` 294dc0838
 
 **1. The end of a run, up to the city, on fight's tree: done.** Filmed in the joined game (`b_game`), no cut in any of them:
@@ -37,7 +45,7 @@
 **Checks on 294dc0838** (fight 29a047df4, city bb7cd13f7 and raidend ba28ee4ff are merged in)
 - `parse_check.gd` on the whole tree: exit 0, without `docs/handoff/ends_port`, which Godot ignores on purpose.
 - `test_b_run_end` 4 tests, `test_b_stage` 9, `test_city_view` 19, `test_run_bridge` 4, `test_raid_b_after` 3, `test_raid_b_next` 6, `test_no_bare_id_sort` 2, `test_suite_integrity` 8: 0 failing.
-- Precommit against fight 29a047df4 is still running; its line follows here.
+- Precommit against fight 29a047df4: NOT done yet, see report 5.
 
 **For you**
 - `docs/CURRENT.md`, two rows to change when you join: "How a run ends" is now also true for the joined game, with the safety net; "Rules of the whole game" is J2.13. I left the page alone.
