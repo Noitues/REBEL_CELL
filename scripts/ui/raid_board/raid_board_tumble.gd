@@ -8,16 +8,18 @@ extends RefCounted
 const AXLE := Vector3(0.0, 0.245, 0.46)
 const MIDDLE := Vector3(0.0, 0.38, 0.0)
 const RINGS: Array[Vector3] = [Vector3(0.0, 0.245, 0.46), Vector3(0.0, 0.245, -0.44)]
-## Length of a bike; how high its middle lies when it is on its side, and how far over it lies then (radians).
+## Length of a bike; how far over it lies in the end (radians): its two wheels to the camera.
 const LONG := 1.4
-const LIES_HIGH := 0.22
-const LIES := 1.4
+const LIES := 1.3
 ## It has turned so far (radians) as the foam grips, and when it leaves the wheel; the rest of the turn is in the air.
 const GRIPPED := 0.3
 const LEAVES := PI * 0.5
 ## It leaves the wheel after so much of the somersault's time, and rolls over on its side in the last so much of the flight.
 const LEAVES_AT := 0.3
 const ROLLS := 0.45
+## It hangs after so much of the flight, and moves on meanwhile at so much of its speed.
+const HANGS_AT := 0.42
+const CREEPS := 0.12
 ## Its front lifts so far (radians) as it jumps forward.
 const LIFTS := 0.4
 
@@ -27,6 +29,8 @@ var high := 0.0  # so high above a straight line its middle flies
 var far := 0.0  # bike lengths from the wheel to where it comes down
 var slide := 0.0  # and so far it slides on
 var slides := 0.0  # for so many seconds
+var lies := 0.0  # so high its middle lies in the end: on the foam, not under it
+var hangs := 0.0  # and so many seconds longer it is seen over the road, upside down
 
 
 func _init(look: RaidBoardLookData) -> void:
@@ -36,6 +40,8 @@ func _init(look: RaidBoardLookData) -> void:
 	far = look.number(&"WIPE_FAR")
 	slide = look.number(&"WIPE_SLIDE")
 	slides = look.number(&"WIPE_SLIDES")
+	lies = look.number(&"WIPE_LIES_HIGH")
+	hangs = look.number(&"WIPE_HANGS")
 
 
 ## How it stands as it jumps forward, `s` (0 to 1) of the way to the foam: its front wheel lifts and is down again.
@@ -51,7 +57,14 @@ func reach() -> float:
 
 ## When it hits the street.
 func lands() -> float:
-	return grip + over
+	return grip + over + hangs
+
+
+## Second `t` without the time it hangs over the road, where it all but stands still.
+func _flown(t: float) -> float:
+	var top := grip + over * lerpf(LEAVES_AT, 1.0, HANGS_AT)
+	var held := clampf(t - top, 0.0, hangs)
+	return t - held * (1.0 - CREEPS) - (hangs * CREEPS * clampf((t - top - hangs) / maxf(0.001, grip + over - top), 0.0, 1.0) if t > top + hangs else 0.0)
 
 
 ## Where the whole of it is `t` seconds after the foam has its wheel.
@@ -63,8 +76,8 @@ func place(t: float) -> Transform3D:
 		var turned := GRIPPED * smoothstep(0.0, 1.0, t / grip) if t < grip else lerpf(GRIPPED, LEAVES, pow((t - grip) / (leaves - grip), 1.4))
 		return Transform3D(Basis.IDENTITY, AXLE) * Transform3D(Basis(Vector3.RIGHT, turned), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -AXLE)
 	var from := AXLE + Basis(Vector3.RIGHT, LEAVES) * (MIDDLE - AXLE)
-	var to := Vector3(0.0, LIES_HIGH, AXLE.z + far * LONG)
-	var s := clampf((t - leaves) / (lands() - leaves), 0.0, 1.0)
+	var to := Vector3(0.0, lies, AXLE.z + far * LONG)
+	var s := clampf((_flown(t) - leaves) / (grip + over - leaves), 0.0, 1.0)
 	var at := from.lerp(to, s) + Vector3.UP * high * 4.0 * s * (1.0 - s)
 	at.z += slide * (1.0 - pow(1.0 - clampf((t - lands()) / slides, 0.0, 1.0), 2.0))
 	var way := Basis(Vector3.BACK, LIES * smoothstep(1.0 - ROLLS, 1.0, s)) * Basis(Vector3.RIGHT, lerpf(LEAVES, TAU, s))
