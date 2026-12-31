@@ -22121,3 +22121,8 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
+
+## 2026-12-31: One whole evening walked: three faults on the way to and from a raid (storyboard group "runend")
+- After KEEP the picture jumped to the whole city for 0.8 s and back: the city took its camera back before the board had gone (`RaidFromCity._leave`). It gets it when the board has left.
+- On the way up from a raid the small photos of who starts from a place stood still on the screen. They stay at their places (`CityHand.pin`); a place that is lost has none, and its sign goes from the card of who started there at the same moment.
+- The news of a run drew a raid's way straight from SOLACE HQ, which was not the one its rules then found. The news say which place they want; the way is drawn when it is known, as on the city at rest.

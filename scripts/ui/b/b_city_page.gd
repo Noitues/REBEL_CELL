@@ -201,6 +201,8 @@ func _open() -> void:
 	var turn: CityTurn = null
 	if _run != null and _run.of_campaign(gs) and _run.ready():
 		turn = _run.turn(places(), _way)
+		if not turn.after.raid.is_empty():  # which place they want is known; how they come its rules have still to find (`_facts`)
+			turn.after.raid["way"] = PackedVector2Array()
 	_run = null
 	var world := World.of_session()
 	var stands := world.shown()
