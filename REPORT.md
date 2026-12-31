@@ -1,5 +1,22 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, finished: `d851319cf` on claude/helper-end
+- **The file leaves out what the campaign does not keep:** schematics, "down", ICE and annex B are gone for a port campaign; today's game still prints them. Your three rulings are in PORT_ENDS.md and DECISIONS.md. Tests: 116 selected against my last push, 0 failing, 0 pending; the adapter's test in the port's tree 10 of 10.
+- **Asked, answers awaited in their REPORT.md:** city about the five lengths (they fill them from `EndCampaign.powers`; who shows a length lighting up again), runend about DOWN with the photo pulled back up and the camera table.
+- **The 67 pending tests:** none hides a fault that I could prove in what we keep. I ran 64 of them another way:
+
+| How many | Why pending | What I found |
+|---|---|---|
+| 55 | big text, high contrast, gamepad: put off by the designer | run once with the switch open: 51 pass. The 4 that fail: mouse words without a pad version (2), a key hint after a change to pad and back, a loot card under pad focus. All are about the pad |
+| 8 | `test_city_shaders_render` needs a renderer | run in a window: all 8 pass. Worth a windowed run at each gate, as nothing else runs them |
+| 2 | `test_city3d_grid`: the old flat city no longer matches the 3D one | not run; the port has dropped this test, so it goes with the join |
+| 1 | `test_plan1_b_repro`, the control click | in a window the test runner's own window lies over the button, so it can never pass there |
+| 1 | `test_anim_p1_flow`, "no placed route map" | not run another way; gives up without checking anything. JOIN_PLAN already takes this script out |
+
+- **Two more, found with the switch open, at text 2.0 only (both pass at 1.0):** a toast covers Breaker's result chips, and the codex's Back button runs under the ticker. Both belong to the put-off group.
+- **One open doubt:** in a window `test_plan1_b_repro` also says that Esc and Z do not clear an aimed card (headless it passes), and then it ran out of time. The runner's window may be swallowing the keys; I did not prove it. It tests the old fight screen, which the port has not got. Worth one try by hand in the port's fight: aim a card, press Esc.
+- **Next:** slice 5 when fight's joined tree is up. No question open to you.
+
 ## 2026-12-31, finished: `0fc946c9e` on claude/helper-end (my part of the join)
 - **Page:** `docs/handoff/raid_reintegration/PORT_ENDS.md`. **Adapter, test and hand-over:** `docs/handoff/ends_port/`. **Picture:** `docs/handoff/raid_reintegration/stills/port_ends.jpg`: H1, H3 and H6 with facts recorded from two real campaigns of the port, played by its own bot.
 - **The boss's five powers are our five lengths, one to one:** sites A3 to E3 from the lowest up. City's README says the bars have no meaning there; that line is wrong, `EndCampaign.powers(gs)` gives them. Other than in J2.12, a power burns again when they retake its site.
