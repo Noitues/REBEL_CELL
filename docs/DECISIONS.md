@@ -34,6 +34,16 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — The first hour asks for nothing a newcomer cannot know or pay
+- **Why:** the first hour was played by mouse from the title to the doctrine after the first raid; the orchestrator ruled on the list that came of it.
+- **Rules, for a campaign in the city that begins now** (`BCampaignSession.plain_start`; the save says it as `plainStart`, a save without the word is played on as it was):
+  - The first choice of a raid upgrade offers only those in `RaidBAfterData.first_words`; there each says a plain sentence in place of its rule. Later choices are dealt and worded as before.
+  - One of the stolen goods at least costs no more than the cell has: when all are dearer, the cheapest goes for what there is. Somebody new does not count as goods.
+  - The guided fight begins with the health of every other fight (`FwSeamConfigData.integrity_scale`), practice too.
+- **Pages:** one thing in the stash is chosen from the start; goods that are too dear are grey and not struck; no ring on the counter's box; HQ and CREW are not there before the first operative is chosen; the raid's bar is called EVIDENCE.
+- **Words:** a place that was never ours says in one line what it brings (`CityCampaign.BRINGS`, after the raid's book), an elite in one line what it is, until one was fought. The deck is called DECK. Out: SLAP STACK, NODE 1 ROUTER, SERVER RACK > BANK, the line about the elite pool. TO THE POSTS stays.
+- **In the raid pictures only** ("no hints in the raid", 29 December; the orchestrator agreed): START is white until something was placed or the pointer goes to it, and until then the cards that can be taken carry the `ChoiceMark`; the sign of RUBBLE and GRIDLOCK, when one is kept, carries one of theirs with a bead for every step it is held there. A roadblock's sticker would be wrong: rubble gives none.
+
 ### 2026-12-31 — Raid board: foam that reads as foam
 - Foam is round bubbles in clusters on greater heads, pale mint on top, with flat tongues at its edges. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
 - It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
