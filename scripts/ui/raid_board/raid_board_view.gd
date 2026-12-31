@@ -95,6 +95,7 @@ var stamps: Array[RaidLostStamp] = []
 var _leaving := -1.0  # seconds since the board is left; INF: it is; less than 0: it is not
 var _report_in := INF  # seconds until the report on the raid comes
 var _arrived := 1.0  # how far the way in from the map is done
+var framing: RaidBoardFraming  # what the picture from above is about
 var _zoom := -1  # the step of look_steps the player looks at, -1 = not looking
 var _door := false  # the camera is at the site, where the raid ends
 var _drag := Vector2.INF  # where the player holds the map
@@ -183,6 +184,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	marks.own_pyre = not _taken(RaidBoardPart.PYRE)  # after `opening`: whether a part can depends on the raid
 	marks.own_plays = not _taken(RaidBoardPart.KEEP)
 	stage.show_raid(model, size, near)
+	framing = RaidBoardFraming.new(look, stage)
 	for p in _parts:
 		p.built(stage)
 	_build_hud()
@@ -376,6 +378,9 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_index = clampi(i, 0, model.frames.size() - 1)
 	_frame = model.frames[_index]
 	_know(i, jump)
+	if before.is_empty() or _frame["did"] in ["step", "start"]:
+		framing.whole = false
+	_frame_map(jump)
 	pick.clear()
 	_over_waits = false
 	_stop()
@@ -747,12 +752,27 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_stands(Vector2.ZERO)
 
 
+## The picture from above goes where the frame at hand wants it (RaidBoardFraming).
+func _frame_map(jump: bool = false) -> void:
+	framing.heed(model, _frame, marks.to_come(_frame), jump)
+	if not framing.moves() and _in < 1.0 and _arrived >= 1.0:
+		stage.push(_seen(), smoothstep(0.0, 1.0, _in))
+
+
 ## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
 func look_closer(p: Vector2, closer: bool) -> void:
 	finish(false)
 	_stop()
 	settle()
 	var to := _zoom + (1 if closer else -1)
+	if _zoom < 0 and _goal <= 0.0 and framing.whole != not closer:  # over the map: the whole raid, and back
+		framing.whole = not closer
+		_frame_map()
+		return
+	while closer and to < look.look_steps.size() and look.look_steps[to] > stage.home_wide() * look.look_worth:
+		to += 1
+	if not closer and to >= 0 and look.look_steps[to] > stage.home_wide() * look.look_worth:
+		to = -1
 	if to >= look.look_steps.size():
 		return
 	_zoom = maxi(-1, to)
@@ -901,7 +921,7 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	if leaving():
 		_go_from_board(delta)
-	marks.still = _in == _goal and _pan >= 1.0
+	marks.still = _in == _goal and _pan >= 1.0 and not framing.moves()
 	_play(delta)
 
 
@@ -933,7 +953,10 @@ func _move_camera(delta: float) -> void:
 			_wipes -= delta
 			if _wipes <= 0.0:
 				_leave(look.zoom_seconds)
+	var framed := framing.advance(delta)
 	if _in == _goal and _pan >= 1.0:
+		if framed and _in < 1.0:
+			stage.push(_seen(), 0.0)
 		if _in <= 0.0 and _event:
 			_event = false
 			stage.safe = look.safe
