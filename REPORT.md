@@ -1,5 +1,13 @@
 # Report: fight (newest first)
 
+## 31 Dec, 05:42: the hub is merged (6c65c9687)
+
+- `claude/helper-fight` stands on the hub e6828fa4b, with the street-to-fight work of the entry below (e748492cc) on top. **That work is not in batch 22**, which has my 29a047df4: please take 6c65c9687 next.
+- `hover.cut_level` 0.68 and `cut_desat` 0.25 are now the same as rooms' in batch 22 (I had 0.6 and 0.3). I have not made a new picture with them; with my slightly darker values the street stayed readable and the chosen room was the brightest (see the film).
+- Runend made `BStage._lose` public as `lose`; mine still has the old name. When the two meet, theirs is right.
+- Tests after the merge: 11 scripts (stage, lock, World's route, run bridge, raid rules, kit register, integrity), all green. No full run.
+- Next: batch 22 as soon as it is on the hub. It touches `BStage` where I did (the city hides the first second itself, I hold the picture), so I will join those two by hand.
+
 ## 31 Dec, 05:38: from the street into the fight and out again, and the critics' list (e748492cc)
 
 Film: `films/street_to_fight.mp4` (17 s: choosing, the way in, a turn, won, the reward, back to the street). Still: `films/shop_note.jpg`.
