@@ -32,6 +32,8 @@ const VERB_TILTS: Array[float] = [-2.0, -1.0]
 const TITLE_STICKER_PX := 30.0
 const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
+## From the concept's place for the motto: clear of what the first sticker says.
+const MOTTO_BY := Vector2(90, -20)
 ## The menu goes so fast (seconds) when the camera leaves the title.
 const LEAVE_SECONDS := 0.15
 ## A city that has been on the page for so long is built in advance.
@@ -425,7 +427,7 @@ func _build_page() -> Control:
 	# The motto in grease pencil across the sign's lower right corner (round 33); it takes no room of its own.
 	var motto := PencilWords.new(tr("NEVER SLEEP"), MOTTO_TILT, true, PencilWords.MOTTO_ART)
 	motto.name = "Motto"
-	motto.position = PencilWords.motto_at()
+	motto.position = PencilWords.motto_at() + MOTTO_BY
 	motto.size = motto.get_combined_minimum_size()
 	pg.add_child(motto)
 	var plan := HBoxContainer.new()
@@ -479,10 +481,9 @@ func _build_verbs(rows: Control) -> void:
 		says.position = Vector2(w + UiTheme.SP_M, (h - says.get_combined_minimum_size().y) * 0.5)
 
 
-## The campaign BREACH goes on with, in a few words.
+## Where the campaign lies that BREACH goes on with; THE CELL says the rest of it.
 func _continue_line() -> String:
-	var where := "slot %d,  " % slot if slot > 0 else ""
-	return where + "%d fights,  Heat %d" % [int(summary["fights"]), int(summary["heat"])]
+	return "slot %d" % slot if slot > 0 else ""
 
 
 ## One numbered verb row: the sticker alone (it takes focus). `line` is the small save line under it ("" = none).
@@ -505,7 +506,7 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(s)
-	slot.add_child(_says(id, line))
+	slot.add_child(_says(id, line, live))
 	row.add_child(slot)
 	rows.add_child(row)
 	verbs[id] = s
@@ -513,12 +514,12 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 
 
 ## What the sticker does, in marker beside it, and `line` small under it ("": nothing).
-func _says(id: StringName, line: String) -> VBoxContainer:
+func _says(id: StringName, line: String, live: bool) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.name = "Says"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", SAYS_GAP)
-	var ink := Palette.PAPER if line != "" or id != VERB_BREACH else Palette.TEXT_LO
+	var ink := Palette.PAPER if live else Palette.TEXT_LO
 	for it: Array in [[SAYS[id], SAYS_PX, "Word"], [line, TitlePaper.SMALL_PX, "SaveLine"]]:
 		if it[0] == "":
 			continue

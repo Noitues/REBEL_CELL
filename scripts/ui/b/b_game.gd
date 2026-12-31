@@ -305,9 +305,6 @@ func _tell_panels() -> void:
 	p.look_up = _look_up
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
-	var fight := gs.c.screen == BCampaignState.SCREEN_FIGHT
-	p.restart_fight = restart if fight or gs.c.screen == BCampaignState.SCREEN_RAID else Callable()
-	p.restart_word = "FIGHT" if fight else "RAID"
 	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
 	p.show_deck = _show_deck if gs.c.screen == BCampaignState.SCREEN_MAP and not mounts.has(gs.c.screen) else Callable()
 

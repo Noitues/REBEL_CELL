@@ -21442,8 +21442,8 @@ Open questions for the designer:
 - **No cut:** START, CONTINUE, MAIN MENU and RESTART CAMPAIGN are flights (`RunBridge`). The page that asks for the first operative lies over the city, not over the painted safehouse, because title, page and map are one picture then.
 - **No wait over the roofs:** the street of a run that is open is built while the player looks at the title.
 - **The end of a campaign** (screen `end`) is `CampaignEndView` with the adapter `EndCampaign`; the port's own end page stays for a computer that cannot draw the city. NEW CAMPAIGN on the file takes the next free slot, or its own when there is none.
-- **RESTART FIGHT / RAID / CAMPAIGN** are set by `BGame` and keep the slot. The campaign that starts again has the same seed.
-- **Open for the designer:** may the first pick lie over the live city, as it does now?
+- **RESTART THE CAMPAIGN** keeps the slot and the seed. A fight or a raid is not started again: that would undo the dice (orchestrator).
+- The first pick lies over the live city (orchestrator, 31 Dec: yes).
 
 ## 2026-12-31 - The joined game: a won netrun gives a level, the player says whom (orchestrator; open for the designer)
 
@@ -21531,7 +21531,6 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 ## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
 
 - Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
-- `levels_won` and `level_max` of `b_cell_config.tres` are the port's own: the importer writes them (`CELL_PORT_FIELDS`), so the next import keeps them.
 ## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
 - The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.

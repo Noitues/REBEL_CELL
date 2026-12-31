@@ -208,8 +208,6 @@ const WHEEL_TALENT_DIR := "talent_wheel"
 ## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres
 ## (BCellDoctrineData) from cell_doctrine.json; both schemas stay hand-written. Field name -> type ("int", "bool", "strs", "dict").
 const CELL_FIELDS: Array = [["doctrine_on", "bool"], ["slots_max", "int"], ["pick_n", "int"], ["milestones", "strs"], ["bench_talents", "dict"]]
-## Fields of the port alone (J2.12, BLevels); they stand before `bench_talents`, in the schema's order.
-const CELL_PORT_FIELDS: Dictionary = {"levels_won": 1, "level_max": 5}
 const CELL_CONFIG_FILE := "b_cell_config.tres"
 ## One doctrine row's fields, in the .tres property order (id and proto_id last, like every per-row kind).
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
@@ -636,9 +634,6 @@ func cell_config_tres() -> String:
 	var s: String = "[gd_resource type=\"Resource\" script_class=\"BCellConfigData\" load_steps=2 format=3]\n\n"
 	s += "[ext_resource type=\"Script\" path=\"%s/b_cell_config_data.gd\" id=\"1_cfg\"]\n\n[resource]\nscript = ExtResource(\"1_cfg\")\n" % SCHEMA_DIR
 	for f in CELL_FIELDS:
-		if f[0] == "bench_talents":
-			for k in CELL_PORT_FIELDS:
-				s += "%s = %s\n" % [k, var_to_str(CELL_PORT_FIELDS[k])]
 		s += "%s = %s\n" % [f[0], var_to_str(cell_props[f[0]])]
 	return s
 

@@ -263,14 +263,11 @@ func test_the_photos_are_of_the_picture() -> void:
 	assert_true(end.photos(null, [])[0].has("caption"), "without a picture there are the words")
 
 
-func test_a_fight_and_the_campaign_can_be_started_again_from_the_pause() -> void:
+func test_the_campaign_can_be_started_again_out_of_a_fight() -> void:
 	_put(1, _at(BCampaignState.SCREEN_FIGHT))
 	_start()
 	_title().press_continue()
 	await _landed()
-	var here := WorldPanels.place()
-	assert_eq(here.restart_word, "FIGHT")
-	assert_true(here.restart_fight.is_valid())
 	WorldPanels.first_of(&"restart_campaign").call()
 	await _landed()
 	assert_eq(game.gs.c.seed, SEED)
@@ -294,6 +291,9 @@ func test_the_street_breach_goes_down_to_is_built_under_the_title() -> void:
 func test_every_sticker_says_in_plain_words_what_it_does() -> void:
 	var says: Array = _title().page.find_children("Word", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_eq(says, ["CONTINUE", "NEW CAMPAIGN"])
+	_put(1, _at(BCampaignState.SCREEN_MAP))
+	game.show_title()
+	assert_eq((_title().page.find_child("SaveLine", true, false) as Label).text.strip_edges(), "slot 1", "the cell's page says the rest")
 	assert_eq(_title().find_children("*", "CrtWindow", true, false).size(), 0, "no frame is left on the title")
 
 
