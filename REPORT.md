@@ -1,5 +1,45 @@
 # Reports of group "end", newest first
 
+## Raid board, cost on the processor: what costs what, and where it stands (WIP, not to be joined yet)
+
+Hash so far: `c0fc1ae80` on `claude/helper-end`, marked WIP: hub b568aae30 (batch 31) + raid-hold 1ccac8503. Still to come: pictures laid over each other, the raid set of tests, the table windowed on the final hash.
+
+**How it is measured**: `tools/raid_board_lab/raid_cost.tscn` plays the recorded raid "wipeout" and stops at five stands; `tools/dev/script_profile.gd` lists every function with its time and calls, and the longest picture by itself. This machine is slower than the designer's and has no card, so compare the columns, not the numbers alone.
+
+**Before** (ms a picture, windowed, the raid's own work on the main thread):
+
+| Stand | usual | 1 in 20 | 1 in 100 | longest | draw calls |
+|---|---|---|---|---|---|
+| map at rest | 15.8 | 21.2 | 31.7 | 48.5 | 1005 |
+| planning | 11.3 | 12.1 | 12.6 | 12.8 | 785 |
+| down in the street | 18.1 | 18.8 | 19.8 | 20.1 | 226 |
+| a turn is played | 23.4 | 24.7 | 27.3 | 27.3 | 161 |
+| an event | 18.4 | 20.3 | 24.1 | **102** | 226 |
+
+**What it was**
+1. The camera worked out its directions (sines and all) for every single point it projected: about 5,000 points a picture for the pencil's way round the machines alone, 12 of the 14 ms down in the street.
+2. On the map everything was drawn anew in every picture, though at rest only the first one's halo, the crosshair, our crew's beacons and what is armed move.
+3. The heaps of signs were laid twice a picture; some 30 parts were asked for each unit though 5 have an answer; 968 shader values were set for the light of a house that was not lit.
+4. The ~100 ms picture is not a shader: it is the riot foam's body (a net of some thousand knots), worked out in the very picture in which it bursts.
+
+**Now, scripts only, headless, same machine, one after the other** (ms a picture, usual / longest):
+
+| Stand | before | now |
+|---|---|---|
+| map at rest | 6.2 | 1.5 / 2.5 |
+| planning | 4.1 | 1.0 / 1.5 |
+| down in the street | 14.7 | 5.2 / 5.3 |
+| a turn is played | 21.6 | 5.5 / 9.0 |
+| an event | 14.0 / about 80 | 5.4 / **21** |
+
+The foam is worked out in another thread while the camera flies to the trap. "Before" here was measured without batch 31; the final table takes both from the same base.
+
+**Next from me**: the pixel comparison, tests, the final table, then the hash without WIP.
+
+**For the others**: a part of the board may say `beats(layer)`: BEATS (moves by itself all the time), SETTLES (the rule: only while something happens), STILL. Small lines of this kind are in rams (walls), posting and bridge (hold). I saw walls' 8d8dd1418 and hold's 447c6a4dd; I have not taken them. Both touch the same functions of `raid_board_marks.gd` and `raid_board_fuse.gd`: if they are finished, tell me and I join them into mine, so that you do not have to.
+
+**firstnight's two remarks on my pages** (raid upgrade asked before the first raid; KEEP RUBBLE says nothing of its use): both seem right to me; I do them when you say so.
+
 ## db1f7109c: FINISHED (on hub 40d1ec4f8), the papers after batch 30
 
 **Checked against helper-1's ad45e938e (their batch 30), not the joined batch: that is not out yet.** I look once more when it is.
