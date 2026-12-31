@@ -195,8 +195,8 @@ func _thin(mat: ShaderMaterial, size: float) -> ShaderMaterial:
 	return mat
 
 
-## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units.
-func plate(at: Vector3, along: Vector3, big: float) -> void:
+## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units; `up`: so many times as high as one that bursts off by itself.
+func plate(at: Vector3, along: Vector3, big: float, up: float = 1.0) -> void:
 	if Settings.reduce_effects:
 		return
 	var b := MeshInstance3D.new()
@@ -208,11 +208,11 @@ func plate(at: Vector3, along: Vector3, big: float) -> void:
 	b.rotation = Vector3(0.6, 0.4, 0.2)
 	b.scale = Vector3(1.0, 0.6, 1.0) * big
 	add_child(b)
-	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
+	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * up * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
 
 
-## `count` sparks fly from world point `at`, most of them `along`.
-func sparks(at: Vector3, count: int, along: Vector3) -> void:
+## `count` sparks fly from world point `at`, most of them `along`, the less `fan` is the closer.
+func sparks(at: Vector3, count: int, along: Vector3, fan: float = 2.4) -> void:
 	if Settings.reduce_effects:
 		return
 	var tones: Array[StandardMaterial3D] = []
@@ -229,7 +229,7 @@ func sparks(at: Vector3, count: int, along: Vector3) -> void:
 		var b := MeshInstance3D.new()
 		b.mesh = bar
 		b.material_override = tones[i % tones.size()]
-		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * 2.4).normalized()
+		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * fan).normalized()
 		var v := way * lerpf(40.0, 95.0, RaidBoardEffects.luck(i + 7)) * bulk + Vector3.UP * lerpf(20.0, 70.0, RaidBoardEffects.luck(i + 13)) * bulk
 		b.basis = Basis.looking_at(v.normalized())
 		b.position = at + Vector3.UP * 0.6

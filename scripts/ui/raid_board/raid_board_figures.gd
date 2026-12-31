@@ -96,6 +96,7 @@ const FUME_BULK := 0.7
 const FUME_FROM := Vector2(0.75, -0.6)
 
 ## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
+var blows: RaidBoardBlows  # what blows leave on them
 var wrecks: Array[int] = []
 ## Who is caught half under a container that comes down and is seen there until it goes to pieces: id -> {at: where its feet are (city metres), high: over the
 ## road (own heights), basis: how it lies, flat: what is left of its height}. Its lamps blink.
@@ -139,6 +140,7 @@ var bulk := 1.0
 
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
+	blows = RaidBoardBlows.new(p_look)
 	name = "Figures"
 
 
@@ -217,8 +219,10 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	_let_go(delta)
 	_come_apart(delta)
 	visible = near > 0.01
+	blows.advance(delta)
 	if not visible:
 		knocks.clear()
+		blows.clear()
 		for st: Dictionary in _states.values():
 			st["new"] = true  # whatever happens meanwhile has happened when they are seen again
 		return
@@ -240,17 +244,19 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			_add(id, u["kind"], q["at"])
 		var b: Node3D = _bodies[id]
 		var st := _live(id, q, delta)
-		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x, ROAD * low, q["at"].y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
+		var gives := blows.given(id)
+		b.transform = Transform3D(stand.scaled(Vector3.ONE * maxf(near, 0.01) * look.body_high * bulk * look.metre), Vector3(q["at"].x + gives.x, ROAD * low, q["at"].y + gives.y) * look.metre + facing.z * IN_FRONT * maxf(0.0, 1.0 - low * 8.0))
 		var model: Node3D = b.get_node("Model")
 		var turned: float = st["yaw"] + clampf(st["to"], -FACE_MOST, FACE_MOST) * float(st["pose"].get("face", 0.0))
 		var pose := RaidBoardActs.both(st["pose"], st["play"])
 		if q.has("pose"):
 			pose = pose.merged(q["pose"], true)  # a part has it do something of its own
 		var places := RaidBoardRig.solve(u["kind"], st["rest"], st, pose, st["to"], st["lead"], Basis(Vector3.UP, turned).inverse() * (stand.inverse() * facing.z))
-		model.transform = Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
+		model.transform = Transform3D(stand.inverse() * blows.leans(id) * stand, Vector3.ZERO) * Transform3D(Basis(Vector3.UP, turned).scaled(Vector3(1.0, q.get("flat", 1.0), 1.0)), Vector3.ZERO) * (q.get("place", Transform3D.IDENTITY) as Transform3D) * (places["root"] as Transform3D)
 		for part: Node3D in model.get_children():
 			part.transform = places[part.name]
 		var mat: ShaderMaterial = st["mat"]
+		blows.paint(id, model, mat)
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
@@ -577,6 +583,12 @@ func slams(delta: float) -> PackedVector2Array:
 		if float(st["since"]) >= at and float(st["since"]) - delta < at:
 			out.append(st["at"])
 	return out
+
+
+## Unit `id` is hit at world point `at` on the way `way`: a dent, a plate of its armour, and it gives way (RaidBoardBlows.strike).
+func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO) -> void:
+	if _bodies.has(id):
+		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies)
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.
