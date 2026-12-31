@@ -402,3 +402,13 @@ func test_no_house_stands_on_the_square() -> void:
 				round_it += int(p.distance_to(GenomeCore.SITE) < 250.0)
 	assert_eq(on, 0)
 	assert_gt(round_it, 100, "but round it they do")
+
+
+func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	assert_eq(world._across(), 0.0)
+	world._pose.pitch = world.numbers.bow_steep.y
+	assert_eq(world._across(), 1.0, "over the roofs it would hide the street")

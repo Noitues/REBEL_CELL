@@ -141,3 +141,6 @@ I would not worry about lights and shadows (none), see-through layers (1.5 at th
 
 So it is not dearer. The first version was (city 465): it went through 32 places for every point. The quiet round a place is now in the quarters' map.
 That map (208 x 208) takes 58 ms in the pool once, and 0.3 ms on the main thread when the places change. THE CLIMB's own stands were not measured.
+
+With rooms' living windows and the near side left standing (d08ad75e3): city 352, down 4.0 s 617, down 5.2 s 660, the street 582 ms; 40 to 50 more draws and about
+120,000 more triangles from 4.0 s down to the street. `bow_steep` came after this measurement.

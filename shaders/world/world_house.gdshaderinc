@@ -2,6 +2,7 @@
 // lines without power, tubes and lit streets with it. Down in the street what it is made of takes over (`stuff`).
 // 1 while the city's lights go out for good (the game ends): then a near house goes dark with its ground too.
 uniform float lights_out = 0.0;
+uniform float wh_wakes = 0.55; // how lively it is there
 uniform float rooms_lit = 0.6; // of a near house's windows
 uniform vec2 rooms_strong = vec2(0.9, 1.6); // how bright one is at least and at most
 
@@ -58,26 +59,34 @@ vec3 wh_room(vec2 f, float h, float wide, float soft) {
 }
 
 vec3 wh_from_up(vec2 house, vec2 p, vec3 way, vec2 uv, float part, float seed, float ws_up, float tall_m, vec3 now, float s) {
-	float power = cv_state(house).x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0)), lively = cv_lively(house);
+	float power = cv_state(house).x, one = rb_hash(vec2(seed, 3.0)), two = rb_hash(vec2(seed, 29.0));
+	float lively = max(cv_lively(house), wh_wakes * cv_calm(house)); // it was quiet round a place for its pin: from near it wakes
 	vec3 stone = mix(vec3(0.05, 0.047, 0.078), vec3(0.075, 0.062, 0.082), step(0.5, one)) * 0.5 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 base = mix(vec3(0.0065, 0.0088, 0.019) * (0.8 + 0.4 * two), stone, power), col;
 	float left = way.x < -0.4 ? 1.0 : 0.0, high = step(95.0, tall_m), glow = ws_up < 16.0 ? 1.0 : (ws_up < 38.0 ? 0.3 : 0.0);
 	vec3 street = mix(cv_tube(p, 0.5), vec3(1.0, 0.62, 0.3), 0.25);
+	// the quarter's two colours, as its masses farther out have them; on their ground cold ones, while they have power
+	float pair = cv_pair(house), theirs = (1.0 - power) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life;
+	vec3 cold_one = cv_cold(pair, 0.0), cold_two = cv_cold(pair, 1.0);
 	if (part < 0.75) {
 		vec2 cell = floor(uv / vec2(23.0, 19.0)), f = fract(uv / vec2(23.0, 19.0));
 		float pane = step(0.22, f.x) * step(f.x, 0.7) * step(0.25, f.y) * step(f.y, 0.72), h = rb_hash(cell + seed);
 		col = base * (left > 0.5 ? 0.95 : 0.42);
 		col += vec3(1.0, 0.68, 0.3) * pane * step(1.0 - 0.05 - 0.15 * high - 0.5 * lively, h) * power * step(16.0, ws_up);
 		col += street * glow * 0.8 * power;
+		float wash = lively * (ws_up < 22.0 ? 1.0 : (ws_up < 48.0 ? 0.5 : 0.22)) * (left > 0.5 ? 1.0 : 0.7);
+		col += mix(cv_warm(pair), cv_neon(pair), step(0.5, two)) * 0.13 * wash * power + mix(cold_one, cold_two, step(0.72, two)) * 0.12 * wash * theirs;
+		col += cold_one * (0.04 + 0.32 * lively) * step(ws_up, 16.0) * (left > 0.5 ? 1.0 : 0.6) * theirs;
 		// on their ground the windows the mass had go on burning
-		col += cv_cool(cell, seed) * (left > 0.5 ? 1.0 : 0.7) * pane * step(16.0, ws_up) * step(1.0 - 0.05 - 0.08 * high - 0.42 * lively, h) * (1.0 - power) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life;
+		col += mix(cold_one + vec3(0.12, 0.14, 0.14), rb_hash(cell * 1.7 + seed) > 0.93 ? vec3(0.62, 0.36, 0.15) : cold_two, step(0.6, rb_hash(cell * 1.7 + seed))) * 1.4 * (left > 0.5 ? 1.0 : 0.7) * pane * step(16.0, ws_up) * step(1.0 - 0.07 - 0.08 * high - 0.5 * lively, h) * theirs;
 	} else if (part > 2.5 && part < 3.5) {
 		col = mix(vec3(0.046, 0.058, 0.1), base * 2.8, power);
+		col = mix(col, cold_two * 0.8, step(1.0 - 0.02 - 0.16 * lively, rb_hash(vec2(seed, 57.0))) * theirs);
 		col = mix(col, cv_tube(house, one) * 1.15, step(1.0 - 0.03 - 0.13 * lively - 0.3 * high, rb_hash(vec2(seed, 51.0))) * power);
 	} else {
 		col = base * (part > 1.5 && part < 2.5 ? 0.9 : 1.6);
 		vec2 q = p / metre / 13.0; // roof lamps, as the mass had them
-		col += (power > 0.5 ? cv_lamp(floor(q), seed) : cv_cool(floor(q), seed) * (1.0 - lights_out) * (1.0 - cv_cut(house)) * their_life)
+		col += (power > 0.5 ? cv_lamp(floor(q), seed) : cold_two * theirs)
 			* cv_grain(q, 0.09 + 0.06 * lively, 3.0, fwidth(q)) * 0.9 * step(1.5, part);
 	}
 	if (part < 0.75) {
