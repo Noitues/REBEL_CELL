@@ -22235,3 +22235,12 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
   climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
 - `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
   the city's look has moved on. It compares pictures, not files: a change nobody can see is none.
+### Everything a campaign gives is for the deck the fights are played with (2026-12-31; orchestrator's order of 15:30, ten points)
+- All of it hangs on the one switch `FwSeamConfigData.shop_goods` and the one save value `shopGoods` of the entry before this. A campaign that was begun earlier replays as it was played (its first implants too: `BCampaignSession.new_campaign(..., p_goods)`) and has the new goods from loading on. No new format number.
+- **Implant UPGRADE** is gone from the page after a netrun. **The stash** has no UPGRADE; an event that would upgrade a sticker (CRATE) gives its own fallback, and its page says so beforehand.
+- **Boss prep** (the old POWER cards after the last rack of a tier 3 street) gives way to the four-wedge offer; beside it the old rule for **uniques** holds again (`RewardRules.unique_roll`: by class level, three to choose from, one per campaign). A unique brings no old dead card and takes no health outside the fight: its four-wedge row says what it costs.
+- **SUPPLY LINES and the black market's BUY** roll the four-wedge offer, every sticker with the same weight (no enemy's table). **OPEN SOURCE**: one more sticker in an offer, after a reroll too.
+- **SELL and REMOVE** take won or bought stickers only (`StreetSession.won_stickers`), never what the deck began with. REMOVE's price is the old one and rises as before. It hangs as a price tag on the sticker in the shop's open book.
+- **Hacks:** the effect "1 POWER card" is out. ARMOR takes 2 health from each of the HQ boss's wedges, KILL starts its enrage 4 turns later (`hackBossHp`, `hackEsc`, the exported levers); until now neither reached the four-wedge fight. Heat has no effect in the fight, as before.
+- **REGULATOR** is not offered (state DROP in the four-wedge table: it would do nothing).
+- **Every page that shows a deck** asks `FwStreetAdapter.shown_deck`: the map's note and sheet, the reward page's sheet, the dossier's count, the ARCHIVE's stickers and marks. A sticker without a rules line in its data (AMP, RANGE, the statuses) has one in `FwCardWords`.

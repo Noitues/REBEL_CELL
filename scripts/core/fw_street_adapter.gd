@@ -171,6 +171,26 @@ static func deck_of(op: BOperativeState, camp_seed: int) -> PackedStringArray:
 	return loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), camp_seed)["deck"]
 
 
+## Whether implant `k` has no rule in the four-wedge fight (REGULATOR).
+static func is_dropped(k: String) -> bool:
+	var row := _row(FwCampaignMapData.shipped().implants, k, FwContent.shared())
+	return row != null and row.state == FwPerkData.STATE_DROP
+
+
+## The deck of `op` as every page shows it, [{k, up}] for each sticker: the one the campaign's netrun fights are played with.
+static func shown_deck(c: BCampaignState, op: BOperativeState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if op == null:
+		return out
+	if c.fw_goods:
+		for k in deck_of(op, c.seed):
+			out.append({"k": k, "up": 0})
+	else:
+		for x in op.deck:
+			out.append({"k": x.k, "up": x.up})
+	return out
+
+
 static func _row(table: Dictionary, id: String, p_content: FwContent) -> FwPerkData:
 	var pid: String = String(table.get(id, ""))
 	return p_content.perks.get(pid) as FwPerkData if pid != "" else null
@@ -240,10 +260,11 @@ static func seed_of(street_seed: int) -> int:
 ## A four-wedge fight for street node `n`, operative `op` at run health `hp` / `p_max`, street fight seed `street_seed`, with the
 ## implants `imps` the street fight would bring and `banked_en` energy the street banked (DEEP WELL). `bmap` null = the shipped table.
 ## `full` = the runner's full integrity (0: everybody's). `camp_seed` = the campaign seed (the signature of an operative that holds none is drafted from it).
+## `edge` = what is added to the fight's corp_hp_bonus and enrage_shift.
 static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, street_seed: int, imps: PackedStringArray,
 		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0,
 		held: PackedStringArray = PackedStringArray(), bench: PackedStringArray = PackedStringArray(), rack: String = "",
-		full: int = 0) -> FwStreetAdapter:
+		full: int = 0, edge: Dictionary = {}) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
 	a.held_sites = held
@@ -264,7 +285,8 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 	var deck: PackedStringArray = lo["deck"]
 	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_start,
 		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"],
-		"corp_hp_bonus": seam.elite_corp_hp_bonus if n.is_elite() else 0, "enrage_shift": seam.elite_enrage_shift if n.is_elite() else 0,
+		"corp_hp_bonus": (seam.elite_corp_hp_bonus if n.is_elite() else 0) + int(edge.get("corp_hp_bonus", 0)),
+		"enrage_shift": (seam.elite_enrage_shift if n.is_elite() else 0) + int(edge.get("enrage_shift", 0)),
 		"held": Array(held), "bench": Array(bench)})
 	return a
 

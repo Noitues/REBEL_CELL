@@ -366,7 +366,7 @@ static func _shop(game: BGame) -> Dictionary:
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
 	var op: BOperativeState = gs.ss.runner()
-	for cd in op.deck:
+	for cd in gs.ss.won_stickers(op) if gs.c.fw_goods else op.deck:
 		for w in ["upgrade", "remove", "transform"]:
 			if (gs.ss.shop_why(w, str(cd.id)) as Dictionary).is_empty():
 				moves.append(_intent("%s:%d" % [w, cd.id], "%s %s" % [w.to_upper(), _card_name(gs, cd.k)], game, "%s:%d" % [w, cd.id]))

@@ -127,7 +127,7 @@ var city_cfg: BCityConfigData = null
 ## RC1: with a valid `p_city_maker` and `city_mode` on in the city config, the campaign is in city mode: its own city
 ## seed, the config's corp (Solace; the pick draws no RNG, so no stream moves) and the city map built from the city.
 static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable(),
-		p_draft_signature: bool = true, p_fight: String = "") -> BCampaignSession:
+		p_draft_signature: bool = true, p_fight: String = "", p_goods: bool = true) -> BCampaignSession:
 	var g := BCampaignSession.new()
 	g.draft_signature = p_draft_signature  # FWB14: false only while a save made before drafting replays
 	g.city_cfg = load(BCityConfigData.CONFIG_PATH) as BCityConfigData
@@ -147,7 +147,10 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	var C := BCampaignState.new()
 	g.c = C
 	C.fw_perks = g.fw_perks()
-	g._goods_start()
+	if p_goods:  # false only while a campaign begun before the four-wedge goods is played again: the first implants depend on it
+		g._goods_start()
+	else:
+		g.fw_goods_from = NEVER
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
@@ -702,7 +705,7 @@ func _goods_start() -> void:
 	goods_step()
 
 
-## Turns the shop to the four-wedge deck once `fw_goods_from` inputs are played. A shop that stands open then keeps its implant and its patch; its
+## Turns the campaign's goods to the four-wedge deck once `fw_goods_from` inputs are played. A shop that stands open then keeps its implant and its patch; its
 ## stickers of the old deck are gone.
 func goods_step() -> void:
 	if c.fw_goods or fw_goods_from == NEVER or inputs.size() < fw_goods_from:
@@ -738,7 +741,7 @@ func apply_input(inp: Variant) -> bool:
 func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
-	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
+	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight, fw_goods_from == 0)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
@@ -1021,6 +1024,8 @@ func shop_why(w: String, x: String) -> Dictionary:
 			var aim: Dictionary = cell.repair_why(x)  # PCW1: `hq:W` mends the /root wedge W first
 			return aim if not aim.is_empty() else _lack(shop_hq_cost())
 		"remove", "upgrade":
+			if c.fw_goods:
+				return _no(StreetSession.WHY_NOT_OFFERED, {"ware": w})
 			var f: Dictionary = c.find_card(int(x)) if x.is_valid_int() else {}
 			if f.is_empty():
 				return _no(StreetSession.WHY_NO_CARD, {"card": x})
@@ -1505,7 +1510,7 @@ func enter_site(id: String, op_id: int) -> Dictionary:
 		st = maxi(1, st - RK.cfg.reclaim_ease)
 	c.district = {"site": s["id"], "st": st, "name": s["name"], "seed": s["seed"], "streetNo": int(s["tries"]) - 1, "boss": is_hq, "reclaim": reclaim}
 	c.offer = null
-	if is_hq and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
+	if is_hq and not c.fw_goods and c.hacks.has(StreetSession.hack_of(StreetSession.HACK_POWER)):
 		for k in RewardRules.roll_powers(c, K.lv("hackPower"), K):
 			o.deck.append(TakeoverCardState.make(c.uid, k, 0))
 			c.uid += 1
@@ -1631,6 +1636,8 @@ func _nr_entry(pool: String) -> Dictionary:
 			var got: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.hag(c, PriceRules.implant_price(got[0], K))}
 		"impup":
+			if c.fw_goods:  # no fight reads an implant's upgrade
+				return {}
 			var held: Array = []
 			for k in c.imps:
 				if not c.imp_up.has(k):
