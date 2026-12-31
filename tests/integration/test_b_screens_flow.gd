@@ -124,7 +124,7 @@ func test_title_new_campaign_opens_the_class_pick() -> void:
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_OPS)
 	assert_string_contains((game.get_node("TopBar/Status") as Label).text, "SEED %d" % SEED)
 	var start: Button = _button_for(game.view, "start")
-	assert_true(start.disabled, "START waits for two picks")
+	assert_false(start.disabled, "START takes whoever is shown: nothing waits")
 
 
 func test_seeded_campaign_to_the_first_claim_through_the_views() -> void:

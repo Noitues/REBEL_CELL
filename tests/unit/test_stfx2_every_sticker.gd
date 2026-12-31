@@ -22,6 +22,7 @@ const OPEN: Array[String] = []
 
 ## Not stickers in the art (the one-line reason each). Their stickers, where they hold any, are the converted classes above.
 const NOT_STICKER: Array[String] = [
+	"hq_surface",  # the table itself, wood or steel, with old stickers worn into it: nothing on it can be pressed
 	"b_fight_cine",  # cinematic driver of the fight view (bits, wheel unfold); the notebook it raises is ClosedNotebook
 	"b_fight_play",  # SEND IT playback driver (the slap itself is FxStickerSlap, a one-shot landing)
 	"b_street_cine",  # swap driver street <-> netrun plate; its room stickers are the netrun stickers

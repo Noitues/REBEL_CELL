@@ -166,7 +166,7 @@ const JACK_WAIT_FRAMES := 900
 const BODY_TOP := HudBar.BAND_HEIGHT
 const RAID_SCREENS: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
 ## What a screen is to the panels (PanelLayer.MODES); what is not here is the city.
-const PANEL_MODES := {BCampaignState.SCREEN_NETRUN: &"run", BCampaignState.SCREEN_REWARD: &"run", BCampaignState.SCREEN_SAFE: &"run",
+const PANEL_MODES := {BCampaignState.SCREEN_OPS: &"first", BCampaignState.SCREEN_NETRUN: &"run", BCampaignState.SCREEN_REWARD: &"run", BCampaignState.SCREEN_SAFE: &"run",
 	BCampaignState.SCREEN_EVENT: &"run", BCampaignState.SCREEN_NRWARD: &"run", BCampaignState.SCREEN_FIGHT: &"fight",
 	BCampaignState.SCREEN_BRIEF: &"raid", BCampaignState.SCREEN_RAID: &"raid", BCampaignState.SCREEN_AFTER: &"raid", BCampaignState.SCREEN_END: &"over"}
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
