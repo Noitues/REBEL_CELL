@@ -220,7 +220,7 @@ func _worth(f: Dictionary) -> float:
 	var likes := _likes(f)
 	if brisk and likes < 100.0:
 		var says := String(f["words"]).to_lower()
-		if _front() != null:  # out of the page again, sooner or later
+		if _front() != null or game.overlay != null:  # out of the page again, sooner or later
 			return likes * (12.0 if says.contains("back") or says.contains("resume") or says.contains("main menu") else 1.0)
 		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and ends.is_empty() and _board() == null:
 			return 40.0  # it is time to go home

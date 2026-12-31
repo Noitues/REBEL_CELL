@@ -52,6 +52,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_give_back()
+
+
+## The map has its photo again.
+func _give_back() -> void:
 	if is_instance_valid(_view) and _view.signs != null:
 		_view.away("")
 
@@ -178,4 +183,5 @@ func _free() -> void:
 	phase = &""
 	set_process(false)
 	hide()
+	_give_back()
 	queue_free()

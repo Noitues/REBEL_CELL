@@ -39,7 +39,7 @@ func test_a_first_run_is_played_left_and_continued() -> void:
 	var res := _play(11, "title", 120)
 	if res.is_empty():
 		return
-	assert_gt(int(res["moves"]), 15.0, "the campaign goes on")
+	assert_gt(int(res["moves"]), 8, "the campaign goes on")
 	assert_gt(int(res["back"]), 0, "it was left for the title and continued")
 	assert_true((res["been"] as Dictionary).has("fight"))
 

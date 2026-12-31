@@ -146,6 +146,19 @@ func test_the_hq_tab_leaves_the_table_from_the_network_map_too() -> void:
 	_game.open_network(false)
 
 
+## Found by the mouse that plays: it hung over the title, and a press on it broke the way into the campaign.
+func test_to_the_city_does_not_hang_over_the_title() -> void:
+	BCityPage.forced = true
+	await _play_to(BCampaignState.SCREEN_MAP)
+	_game.open_network()
+	assert_true(_game._to_city.visible)
+	_game._to_title()
+	assert_false(_game._to_city.visible, "not on the way home")
+	_game.show_title()
+	assert_false(_game._to_city.visible, "nor there")
+	assert_false(_game.network_open, "the city comes back as the city")
+
+
 ## Found by the mouse that plays: CONTINUE on a reward with cards and implant skipped sends two moves, and the second freed the pressed button: the game crashed.
 func test_a_button_outlives_its_own_press() -> void:
 	await get_tree().process_frame

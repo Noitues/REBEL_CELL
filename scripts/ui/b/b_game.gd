@@ -363,6 +363,8 @@ func _to_title() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
+	if _to_city != null:
+		_to_city.hide()  # it hangs over everything: not over the way home, nor over the title
 	if view is BEndPage and (view as BEndPage).home(show_title):
 		return
 	if stage.view != null and RunBridge.home(self, stage.view, show_title):
@@ -433,6 +435,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 ## The title. No campaign is on show there: what was is in its file.
 func show_title() -> void:
 	gs = null
+	network_open = false
+	_to_city_sign()
 	session_log = null
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
