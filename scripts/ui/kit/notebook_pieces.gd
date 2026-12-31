@@ -72,6 +72,7 @@ static func pen(text: String, px: int, w: float = 0.0, ink: Color = Palette.NO_T
 	l.text = text
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("font", Palette.hand())
+	l.add_theme_color_override("font_shadow_color", Color(Palette.SHADOW, 0.0))  # ink has no shadow, whatever the page lies on
 	l.add_theme_font_size_override("font_size", px)
 	l.add_theme_color_override("font_color", PEN if ink == Palette.NO_TINT else ink)
 	if w > 0.0:
