@@ -93,6 +93,17 @@ func deal(p_model: CityViewModel, bought: Dictionary = {}) -> void:
 			goods[k].shut = goods[k].poor or not model.goods[k].get("can", true)
 
 
+## Where each one's photo lies on the screen, by name: its middle, its width (px) and its turn (degrees).
+func seats() -> Dictionary[String, Vector4]:
+	var out: Dictionary[String, Vector4] = {}
+	for p in photos:
+		if p.is_visible_in_tree() and p.modulate.a > 0.0:
+			var t := p.get_global_transform()
+			var mid := t * (p.size * 0.5)
+			out[String(p.person["sign"]).to_upper()] = Vector4(mid.x, mid.y, p.size.x * t.get_scale().x, rad_to_deg(t.get_rotation()))
+	return out
+
+
 ## Good `kind` flies to screen px `to`; `then` is called as it lands.
 func fly_good(kind: String, to: Vector2, then: Callable) -> void:
 	var k := model.goods.find_custom(func(g: Dictionary) -> bool: return g["do"] == kind)

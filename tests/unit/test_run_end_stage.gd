@@ -126,6 +126,11 @@ func test_we_stop_turns_the_faces_down_before_the_last_light() -> void:
 	lights.size = Vector2(1280, 720)
 	lights.setup(LastLightsStage.STOP, null, people)
 	var screen := Rect2(Vector2.ZERO, lights.size)
+	lights.row.seats = {"HEX": Vector4(60, 640, 90, 3.0)}
+	lights.seek(0.0)
+	var hex := lights.row.get_child(0) as RunnerPhoto
+	assert_almost_eq(hex.get_transform() * (hex.size * 0.5), Vector2(60, 640), Vector2.ONE * 0.1, "it begins where it lay in the city's hand")
+	assert_almost_eq(hex.size.x * hex.scale.x, 90.0, 0.1, "as large as it was there")
 	lights.seek(float(row["ground"][1]))
 	for p: RunnerPhoto in lights.row.get_children():
 		assert_eq([p.turned, p.crossed], [0.0, 0.0], "%s is whole" % p.caption)

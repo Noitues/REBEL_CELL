@@ -24,8 +24,8 @@ var _playing := false
 
 
 ## `p_ground`: our ground in the city that stands under this view. `people`: the lost in the order they went (NOBODY LEFT) or the
-## living (WE STOP), as PeopleRow takes them.
-func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary]) -> void:
+## living (WE STOP), as PeopleRow takes them. `p_row`: their row, if it lies on the screen already.
+func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary], p_row: PeopleRow = null) -> void:
 	name = "LastLightsStage"
 	edge = p_edge
 	ground = p_ground
@@ -41,9 +41,13 @@ func setup(p_edge: StringName, p_ground: LastGround, people: Array[Dictionary]) 
 	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_window.draw.connect(_draw_window)
 	add_child(_window)
-	row = PeopleRow.new()
-	add_child(row)
-	row.setup(people, edge == LAST, _look)
+	row = p_row
+	if row != null:
+		row.reparent(self)
+	else:
+		row = PeopleRow.new()
+		add_child(row)
+		row.setup(people, edge == LAST, _look)
 	seek(0.0)
 
 

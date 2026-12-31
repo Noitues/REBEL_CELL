@@ -5,6 +5,9 @@ extends Control
 
 ## Where the row hangs (its middle, share of the height).
 var high := 0.0
+## Where the living lay before they come to us, by name: the middle on the screen, the width (px) and the turn (degrees) of each one's photo in the city's
+## hand. Who is not in it comes up from below.
+var seats: Dictionary[String, Vector4] = {}
 var _look: RunEndLookData = null
 var _photos: Array[RunnerPhoto] = []
 var _new: int = -1
@@ -60,7 +63,7 @@ func drop(k: float) -> void:
 		_put(_photos[i], _place(i) + Vector2(0.0, size.y * own * own), _look.row_scale, _tilt(i) * (1.0 + own * 3.0), 1.0)
 
 
-## The living, by our own hand, one after another from the left: they come up from below (`up`, 0 .. 1), are turned face down (`turn`) and
+## The living, by our own hand, one after another from the left: they come up out of the city's hand (`up`, 0 .. 1), are turned face down (`turn`) and
 ## taken off the table again (`off`).
 func ours(up: float, turn: float, off: float) -> void:
 	var by := minf(_look.stop_scale, size.x * _look.stop_wide / maxf(1.0, _photos.size() * _look.photo_px.x * _px() * (1.0 + _look.row_gap)))
@@ -68,8 +71,11 @@ func ours(up: float, turn: float, off: float) -> void:
 		var p := _photos[i]
 		p.turned = smoothstep(0.0, 1.0, _own(turn, i))
 		var gone := _own(off, i)
-		var below := (size.y * (1.0 - high) + p.size.y) * maxf(pow(1.0 - _own(up, i), 3.0), gone * gone)
-		_put(p, _place(i, by) + Vector2(0.0, below), by, _tilt(i), 1.0)
+		var way := smoothstep(0.0, 1.0, _own(up, i))
+		var under := Vector2(0.0, size.y * (1.0 - high) + p.size.y)
+		var to := _place(i, by)
+		var seat: Vector4 = seats.get(p.caption.to_upper(), Vector4(to.x, to.y + under.y, by * p.size.x, _tilt(i)))
+		_put(p, Vector2(seat.x, seat.y).lerp(to, way) + under * gone * gone, lerpf(seat.z / maxf(1.0, p.size.x), by, way), lerpf(seat.w, _tilt(i), way), 1.0)
 		p.scale.x *= maxf(absf(cos(PI * p.turned)), 0.02)
 
 
