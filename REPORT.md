@@ -5,7 +5,7 @@
 Still: `films/words_and_book.jpg` (street, reward, street after the fight). The film `street_to_fight.mp4` is from before these changes.
 
 1. **Hover words are out**, with their class and test. The question in DECISIONS is closed. I have no sign to name that cannot be read without words; I have not tested that with a player.
-2. **The reward's book** lies in the middle, whole, with the room behind it. It is 1.31 times as large, not quite a third: more would go past the edges of the screen. A book with much in it grows less, so that it stays off the CONTINUE button.
+2. **The reward's book** lies in the middle, whole, with the room behind it. It is 1.28 times as large, not quite a third: more would go past the edges of the screen. A book with much in it grows less, so that it stays off the CONTINUE button.
 3. **The words at the windows** are a third larger and stand right of the number and the sign, clear of both.
 4. **PictureHold:** city's hold is not in e6828fa4b, so there is nothing double yet. I check it when batch 22 is on the hub.
 
