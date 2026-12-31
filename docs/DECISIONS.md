@@ -21457,3 +21457,10 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet. For now: none in the first joined version, the raid takes an empty list.
 - The campaign starts with no district of ours, the browser build with three. For now: a raid goes for our HQ then, that is the pressure wanted; but none may
   come before the first run has been played.
+
+## 2026-12-31: KEEP IT HERE only in the streets of the raid just fought; which raid is due
+
+- After a raid played in the game a play is offered only with a place in that raid's own streets (`RaidBKeep`, `here`), for the raid's map cannot show another. One
+  that fits nowhere there is not offered. The browser build looks all over our ground; without `here` the rule is still the browser's, and held against it.
+- `RaidBCampaign.kind_due`: the raid of the oldest Heat mark crossed; with none, after a fight lost against the boss, the last kind, which comes for our HQ. This is the
+  order the campaign has already.

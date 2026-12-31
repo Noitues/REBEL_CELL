@@ -43,6 +43,27 @@ func test_a_bought_trap_never_stays_and_the_haggler_is_paid() -> void:
 	assert_eq(then.credits, 8)
 
 
+func test_a_play_is_offered_only_with_a_place_the_board_can_show() -> void:
+	var check := RaidBAfterCheck.new()
+	var moved := 0
+	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(ANSWERS))["campaigns"]:
+		for row: Dictionary in c["rows"]:
+			if row["over"] or not row.has("plays"):
+				continue
+			var stand := RaidBAfterCheck.stand_of(int(c["seed"]), row["stand"])
+			var s := check.ended(stand, row)
+			var after := RaidBAfter.close(check.next, DATA, stand, s, row["more"])
+			var order := check._next_order(after.stand, row)
+			var anywhere := RaidBKeep.new(check.next.ground, DATA, RaidBJudge.RULES, after, order)
+			after = RaidBAfter.close(check.next, DATA, stand, s, row["more"])
+			var here := RaidBKeep.new(check.next.ground, DATA, RaidBJudge.RULES, after, order, 0, s.map)
+			for o in here.offers:
+				assert_true(s.map.city_corner.has(o.at["n"]) if o.at.has("n") else s.map.city_street.has(o.at["e"]), "%s lies in the streets of this raid" % o.title)
+				assert_eq(here.build.why(o.at), "")
+			moved += int(anywhere.offers.map(func(o: RaidBOffer) -> Dictionary: return o.at) != here.offers.map(func(o: RaidBOffer) -> Dictionary: return o.at))
+	assert_gt(moved, 0, "somewhere the browser would have gone elsewhere")
+
+
 func test_every_piece_makes_the_next_of_its_sort_dearer() -> void:
 	var s := RaidBStand.new()
 	assert_eq(RaidBShop.price(DATA, s, RaidBShop.ROADBLOCK), 8)
