@@ -201,17 +201,17 @@ func _manage() -> void:
 		_note("doc_pick")
 	else:
 		gut.p("TOOLS2: the doctrine is off in this campaign (no doc_pick listed)")
-	# a weapon merge on the workshop's weapons tab
-	assert_eq(await _act("open_weapons"), "", "the weapons tab opens")
+	# a weapon merge in WAR CHEST, behind the MARKET door
+	assert_eq(await _act("open_market"), "", "WAR CHEST opens")
+	var table := game.overlay as HqTable
+	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.ARMORY], "at its ARMORY")
 	listing = _listing()
-	assert_eq(String(listing["screen"]), "workshop_weapons")
+	assert_eq(String(listing["screen"]), "hq")
 	var merge: String = _first(listing, "lmerge:")
-	assert_ne(merge, "", "the weapons tab lists a locker merge")
+	assert_ne(merge, "", "it lists a locker merge")
 	if merge != "":
 		assert_eq(await _act(merge), "", "the merge runs")
 		_note("lmerge")
-	assert_eq(await _act("tab:dossier"), "", "the dossier tab opens")
-	assert_eq(String(_listing()["screen"]), "workshop_dossier")
 	assert_eq(await _act("back"), "")
 	# a sell
 	listing = _listing()

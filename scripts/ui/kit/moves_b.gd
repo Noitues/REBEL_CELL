@@ -161,10 +161,9 @@ static func _map(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
 			v.emit_signal("hq_requested")
 			return ""))
-		for tab in BWorkshopScreen.TABS:
-			moves.append(GameMoves.mv("open_" + tab, "HQ " + tab.to_upper(), func(_a: Dictionary) -> String:
-				v.emit_signal("workshop_requested", tab)
-				return ""))
+		moves.append(GameMoves.mv("open_market", "MARKET (WAR CHEST, its ARMORY)", func(_a: Dictionary) -> String:
+			v.emit_signal("workshop_requested", BWorkshopScreen.TAB_WEAPONS)
+			return ""))
 	if moves.is_empty():
 		return {"screen": "map", "waiting": "no site can be run and no cell can move"}
 	return {"screen": "map", "moves": moves}
@@ -725,6 +724,8 @@ static func _after(game: BGame, rv: BRaidView) -> Array:
 
 static func _end(game: BGame) -> Dictionary:
 	var v: Control = game.view
+	if v != null and is_instance_valid(v) and v.has_method("press_new"):
+		return _title(game)  # BACK TO THE TITLE was pressed: the ended campaign is still the game's until another begins
 	if v == null or not is_instance_valid(v) or not v.has_signal("new_campaign"):
 		return {"screen": "end", "waiting": "the end screen is loading"}
 	var seed_next: int = game.gs.c.seed + 1

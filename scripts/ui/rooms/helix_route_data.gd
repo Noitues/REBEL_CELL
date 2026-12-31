@@ -6,9 +6,16 @@ extends WorldRouteData
 
 ## Points of a way for each floor it climbs.
 const STEPS := 6
+## Floors from one bridge of the model to the next.
+const STEP_FLOORS := 3
 
 var core: GenomeCore
 var rungs := 0
+## The run is a street's (`paired`): no room behind the gate, up to four rooms a step. A step then has two floors of the Core, the lower and the upper window
+## of each strand, and one of the model's bridges lies between every two steps.
+var paired := false
+var _last := 0  # the crown's step
+var _row: Dictionary = {}  # node id -> how many rooms its step has
 
 
 var _kinds: Dictionary = {}
@@ -25,18 +32,50 @@ static func of_ladder(world: World, graph: Dictionary, corp: String, kinds: Dict
 	d.corp_id = corp
 	d._world = world
 	d.core = world.core
-	d.rungs = int(d.run_graph["layers"]) - 2
-	if d.rungs < 1 or d.rungs * 2 + 1 > GenomeCore.MOST_ROOMS:
+	d._last = int(d.run_graph["layers"])
+	d._count_rows()
+	d.rungs = d._last - (1 if d.paired else 2)
+	if d.rungs < 1 or d.rungs > int(helix()["steps"]) if d.paired else d.rungs < 1 or d.rungs * 2 + 1 > GenomeCore.MOST_ROOMS:
 		d.error = "the Core has no room for %d rungs" % d.rungs
 		return d
 	d._place()
 	return d
 
 
+func _count_rows() -> void:
+	var of_layer := {}
+	for n: Dictionary in run_graph["nodes"]:
+		of_layer[int(n["layer"])] = int(of_layer.get(int(n["layer"]), 0)) + 1
+	for n: Dictionary in run_graph["nodes"]:
+		_row[String(n["id"])] = of_layer[int(n["layer"])]
+	paired = int(of_layer.get(1, 0)) > 1 or of_layer.values().max() > 2
+
+
+## Where room `index` of a step with `count` rooms is: x the strand (0, 1), y 0 the lower or 1 the upper window. The first half is in the strand that stands
+## left in the picture, from the foot up, the rest in the right one.
+static func place_in_step(index: int, count: int) -> Vector2i:
+	var first := ceili(count * 0.5)
+	return Vector2i(1, index) if index < first else Vector2i(0, index - first)
+
+
+## The floors that have a bridge of the run's.
+func bridges() -> Array[int]:
+	var out: Array[int] = []
+	if not paired:
+		for r in range(2, rungs + 1):
+			out.append(floor_of(r))
+		return out
+	for i in range(1, int(helix()["steps"])):
+		out.append(i * STEP_FLOORS)
+	return out
+
+
 ## The floor of rung `r` (from 1): the first is just over the plinth, the others go evenly from the lowest bridge to the highest; with as many rungs as the
 ## model has steps from bridge to bridge, one bridge for every step.
 func floor_of(r: int) -> int:
 	var on: Dictionary = helix()
+	if paired:
+		return roundi(lerpf(0.0, int(on["steps"]) - 1, 0.0 if rungs <= 1 else float(r - 1) / (rungs - 1))) * STEP_FLOORS + 1
 	if r <= 1:
 		return int(on["first"])
 	return roundi(lerpf(on["bridges"][0], on["bridges"][1], 0.0 if rungs <= 2 else float(r - 2) / (rungs - 2)))
@@ -44,16 +83,16 @@ func floor_of(r: int) -> int:
 
 ## How high (metres above the ground) the run's step `layers` is, 1 = the gate; a fraction: between two.
 func height_of(layers: float) -> float:
-	var low := clampi(floori(layers), 0, rungs + 2)
-	return lerpf(_high(low), _high(mini(low + 1, rungs + 2)), clampf(layers - low, 0.0, 1.0))
+	var low := clampi(floori(layers), 0, _last)
+	return lerpf(_high(low), _high(mini(low + 1, _last)), clampf(layers - low, 0.0, 1.0))
 
 
 func _high(layer: int) -> float:
 	if layer <= 0:
 		return -float(helix()["bloom"]["full"])
-	if layer == 1:
+	if layer == 1 and not paired:
 		return 0.0
-	return core.strand(GenomeCore.FLOORS if layer >= rungs + 2 else floor_of(layer - 1), 0, GenomeCore.WINDOW_UP).y
+	return core.strand(GenomeCore.FLOORS if layer >= _last else floor_of(layer if paired else layer - 1), 0, GenomeCore.WINDOW_UP).y
 
 
 static func helix() -> Dictionary:
@@ -68,10 +107,17 @@ func _place() -> void:
 		var layer := int(n["layer"])
 		var kind := String(_kinds.get(id, n["type"]))
 		var room := {"kind": kind if StreetRoomKit.is_kind(kind) else n["type"], "elite": n["elite"], "u": 0.0, "bay": "", "bld": "", "layer": layer, "tube": -1, "oval": false}
-		if layer == 1:
+		if layer == 1 and not paired:
 			room.merge(_gate())
-		elif layer == rungs + 2:
+		elif layer == _last:
 			room.merge(_crown())
+		elif paired:
+			var at := place_in_step(int(n["index"]), _row[id])
+			room["tube"] = at.x
+			room["floor"] = floor_of(layer) + at.y
+			room["oval"] = true
+			room["window"] = core.window(room["floor"], room["tube"])
+			room["half"] = GenomeCore.WINDOW * core.unit()
 		else:
 			room["tube"] = int(n["index"])
 			room["floor"] = floor_of(layer - 1)
@@ -109,9 +155,19 @@ func _crown() -> Dictionary:
 		"half": Vector2(c[0], c[1]), "floor": GenomeCore.FLOORS}
 
 
+## Whether `id` is the first room, behind the gate in the plinth.
+func is_gate(id: String) -> bool:
+	return not paired and int(rooms().get(id, {}).get("layer", 0)) == 1
+
+
+## Whether the street at the gate is near in the picture for who stands at `current` ("": before the gate).
+func is_low(current: String) -> bool:
+	return current == "" or height_of(float(rooms()[current]["layer"]) + 1.0) <= float(helix()["low"][0])
+
+
 ## Whether `id` is the boss's room.
 func is_crown(id: String) -> bool:
-	return int(rooms().get(id, {}).get("layer", 0)) == rungs + 2
+	return int(rooms().get(id, {}).get("layer", 0)) == _last
 
 
 func _at(metres: Vector3) -> Vector3:
@@ -125,6 +181,11 @@ func _way(a: Dictionary, b: Dictionary) -> Array:
 		var low := float(a["floor"])
 		var high := float(b["floor"])
 		if int(a["tube"]) != int(b["tube"]):
+			if paired: # up its own strand to the bridge between the two steps
+				var bridge := float(floor_of(int(b["layer"])) - 1)
+				for i in range(1, roundi((bridge - low) * STEPS) + 1):
+					out.append(_point(core.window(minf(low + float(i) / STEPS, bridge), int(a["tube"])).origin))
+				low = bridge
 			out.append(_point(core.window(low, int(b["tube"])).origin))
 		var n := maxi(2, roundi((high - low) * STEPS))
 		for i in range(1, n):
@@ -166,8 +227,10 @@ func overview_state() -> Dictionary:
 	return _states["ov"]
 
 
-## The stand before the rooms `ids`: the eye is before the front of the highest one's floor, so that both strands stand left and right.
+## The stand before the rooms `ids`: before the gate where H1 (`HqApproach`) comes to rest, so that the run begins in its last picture; else the eye is before the front of the highest one's floor, so that both strands stand left and right.
 func _stand(ids: Array, _least: float) -> WorldPose:
+	if ids.all(is_gate):
+		return EyePose.seeing(HqPose.gate().world_pose(_world.look.metre))
 	var on := _floors(ids)
 	var low := on.x
 	var high := on.y
@@ -184,7 +247,13 @@ func _before(floor: float, wide: float, lens: float, up: float, turn := -1.0) ->
 	var far := across * 0.5 / tan(deg_to_rad(lens) * 0.5)
 	var eye := mid + (out + Vector3.UP * up).normalized() * far
 	var aim := mid + Vector3.UP.cross(out) * -(_free.get_center().x - 0.5) * across + Vector3.UP * (_free.get_center().y - 0.5) * across / _aspect
-	return EyePose.at(_at(eye), aim - eye, lens, float(helix()["reach"]) * _world.look.metre)
+	return EyePose.at(_at(eye), aim - eye, lens, _reach(eye.y) * _world.look.metre)
+
+
+## How far off what the eye looks at is said to be: the World builds the houses of the street for a near look, the lights of the city for a far one.
+func _reach(high: float) -> float:
+	var low: Array = helix()["low"]  # up to this height (m), so near
+	return float(low[1]) if high <= float(low[0]) else float(helix()["reach"])
 
 
 ## That, leaning a little to `node`.
