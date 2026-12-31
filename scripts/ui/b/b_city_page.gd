@@ -237,6 +237,7 @@ func play_raid() -> void:
 	_deal()
 	raid.intent.connect(intent.emit)
 	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
+	raid.at_the_posts.connect(_pieces.hide)  # what was bought is in the board's hand now
 	raid.play()
 
 
