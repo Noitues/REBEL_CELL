@@ -21933,6 +21933,8 @@ were won, and the Heat raised to 25, by dev moves). Mended:
   tower (`core_photo.tscn`, `core_photo.py`), a red ring and a short stroke off the paper, without an arrow head. START can be pressed from the first frame. Whoever has no other campaign is not asked for a
   seed; later it is the number on the file's tab.
 
+- The raid's order over the city blacks out the groups that the board blacks out (orchestrator: the board is right).
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:
