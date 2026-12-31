@@ -198,8 +198,11 @@ func show_main() -> void:
 
 
 func show_slots() -> void:
-	if _busy():
-		return
+	if not _busy():
+		_open_slots()
+
+
+func _open_slots() -> void:
 	var old := game.slots.take_over()
 	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS, refused)
 	all.load_pressed.connect(load_slot)
@@ -214,15 +217,19 @@ func _titled(word: String, content: Control) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override(&"separation", PAGE_BOX_GAP)
+	box.add_child(_title_sticker(word))
+	box.add_child(content)
+	return box
+
+
+func _title_sticker(word: String) -> VerbSticker:
 	var s := VerbSticker.new(word, VerbSticker.Fill.YELLOW, TITLE_STICKER_PX, TITLE_STICKER_TILT, VerbSticker.title_art(word))
 	s.pre_translated = true
 	s.name = "TitleSticker"
 	s.focus_mode = Control.FOCUS_NONE
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	box.add_child(s)
-	box.add_child(content)
-	return box
+	return s
 
 
 ## Asks, then the campaign in `which` is gone for good.
@@ -306,7 +313,7 @@ func choose_campaign(which: int) -> void:
 func _open_choices() -> void:
 	if _for < 0 or page_name == NEW:
 		return
-	choices = CampaignPage.new(game.fresh_seed())
+	choices = CampaignPage.new(game.fresh_seed(), _first_ever())
 	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
 	choices.back_pressed.connect(show_main)
 	var rests := Timer.new()  # a city that is only leafed past is not built
@@ -315,8 +322,9 @@ func _open_choices() -> void:
 	rests.timeout.connect(_ask_chosen)
 	choices.add_child(rests)
 	choices.city_seed.changed.connect(func(_i: int) -> void: rests.start())
-	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_set_page(_titled("NEW CAMPAIGN", choices), NEW)
+	choices.add_child(_title_sticker("NEW CAMPAIGN"))
+	_set_page(choices, NEW)
+	choices.enter()
 	_ask_chosen()
 
 
@@ -366,7 +374,7 @@ func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
 	var why := game.take_campaign(game.loader.take(key), _path(which), fresh)
 	if why != "" and which > 0:
 		refused[which] = why
-		show_slots()
+		_open_slots()
 		return
 	if why != "":
 		show_main()
@@ -413,10 +421,14 @@ func _open_end() -> void:
 
 ## The page is out of the way at once, and nothing on it can be pressed any more.
 func _leave() -> void:
+	var starts := page_name == NEW and page == choices
 	_scrim.hide()  # its shadows go with it
 	page_name = FLIGHT
 	ticker.visible = false
-	LeavingPage.start(page, LEAVE_SECONDS)
+	if starts:
+		choices.leave()
+	else:
+		LeavingPage.start(page, LEAVE_SECONDS)
 
 
 ## The game ends (`Fx.lights_out`): it is the city that goes dark. False: no city here.
