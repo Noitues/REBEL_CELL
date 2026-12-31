@@ -21866,6 +21866,41 @@ Open questions for the designer:
   rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
 - **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
 - **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+## 2026-12-31: The city's map data is kept on disk, and CONTINUE does not build the city's model
+- **`BCityStore` keeps `BCitySource.city` in `user://city`**, about 210 KB a city, the newest 12. The loader asks for it on its worker; only when it is not there is the plan and model built, as before.
+- **The file's name is what it was made of:** seed and switches, every script and content file of the game, the engine, and what the two city configs hold in memory. Any change is another file, so an old
+  city can never reach new rules. Broken, cut off or foreign: built again and written over.
+- **Off for tests and tools** (`BCitySource.store` is null): only the game's loader opens it. The model is still built for a city nobody has played yet, and for the old map behind NETWORK.
+
+## 2026-12-31: The twelve cross-trained talents say what they do
+- **"Puts one BLAST in your deck."** and so on, one card each (`FwPerkData.adds_card`), in place of "holds ... at half strength", which was the fight before this one. Page, export, import and
+  `strings.csv`; the line of the old raid stays, only its own screens show it. A test compares every sentence with the card the rules add.
+
+## 2026-12-31: Max health may count in the four-wedge fight (prepared, off, waits for the designer)
+- **Today everybody starts a run with 15 integrity of 15**, whatever a class, a level, OVERVOLT or a unique says. `health_counts` in `content/config/fw_seam_config.tres` changes that: 30 health is 15,
+  every full 2 above or below is 1. **Off**: no golden, no save and no fight changes. It has no effect on Takeover.
+- **Rounding (proposed): every part by itself, towards none.** Class, levels, the hack and each unique are rounded alone: FIXER 16, HACKER 14, GUNNER and SAPPER 15, a level +1, OVERVOLT +4, the uniques
+  of 3 and 4 health -1 and -2. So a text can name one true number whatever else its holder has; rounded as one sum, a unique of 3 would cost 1 for one class and 2 for another.
+- **Heals (proposed): whole numbers.** With the switch on a heal of 6 or 5 gives 3 for everybody, never a share of the maximum.
+- **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
+  With 9 for 15, or 2 health for a lost wedge, it wins 1 to 4 in a hundred less, nearly all at level 1; FIXER's health for HACKER's turns about 1 street in 100 (4 to 6 at level 1).
+- Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.
+- **ECHO CHAMBER and FIRST STRIKE would then be paid for twice:** the four-wedge fight has its own price for them (your wedges start with 2 or 1 less health), beside the max health of the old
+  fight. The max-health part has to go before the switch is turned on.
+
+## 2026-12-31: A late campaign loads in under two thirds of the time, to the same bit
+- **Two campaigns of 1,150 and 1,100 moves: 0.80 s to 0.53 s, 0.76 s to 0.45 s** (the best of eight each), 2,252 states on the way the same. The city's own model is not in it.
+- **Where the time went:** SEND IT about half of it, placing the sites on the city a fifth, reading the whole campaign after every move a fifth.
+- `BCityMap._building_near` asks for the distance before it looks at the street beside a building. The same building wins, as the nearest one that passes is the same in either order.
+- `BCampaignSession.move`: a card or SEND IT changes the fight alone, so the cell, the archive and the crew's book are not read again after it.
+- `FwContent.acting_statuses` is looked up once, not for every wedge and action; `FwResolver.count` is the engine's own count.
 
 ## Raid board: STAMPEDE shows what they run from (2026-12-31)
 - Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
@@ -21883,3 +21918,14 @@ Open questions for the designer:
 - The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
 - A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
 - Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31 - Uniques, healing and the exported game (group "raidend", orchestrator's order of 15:30)
+- A unique in the campaign's deck is shown as the four-wedge fight plays it, everywhere: that fight's card, rule and price (`UniqueCard`, `BCardText.of`). No rule changed.
+- `StreetSession.heal_gives(n)` says what a heal gives now, in the integrity the bar shows; the shop, SERVER RACK, first aid and events show it. At full health it is 0.
+  A room that is still ahead (`BStreetInfo`) keeps the usual number, for nobody knows the health on arrival.
+- An exported game showed none of 1,327 of the kit's pictures (the boss's paper, fight header, guide, weapon cards, talent wheel): it holds them only as the
+  engine imported them, and `FwKit.load_png` read the file itself. It now takes the imported picture when there is no file; they are imported without loss.
+- All three export presets ship the same files, the fonts' licences among them, as those licences ask.
+- `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
+- The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
+- START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.

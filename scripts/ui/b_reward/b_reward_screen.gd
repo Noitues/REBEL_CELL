@@ -798,7 +798,7 @@ func _build_left(k: StringName) -> void:
 
 ## Street health `hp` as the integrity the runner's card shows.
 func _integrity(hp: int) -> int:
-	return FwStreetAdapter.integrity_in(hp, gs.c.street.max_hp, FwSeamConfigData.shipped().integrity_scale)
+	return gs.ss.integrity_at(hp)
 
 
 ## PTR1 RW5: the hacker's log of the fight just won, a handwritten ledger: integrity lost, the clock and its challenge, segments
@@ -1011,7 +1011,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
 		rows.append([tr("upgrade 1 payload"), "", sel_term == "upgrade"])
 		if s.hp < s.max_hp:
-			rows.append([tr("restore: +%d run health") % roundi(gs.K.lv("termHeal") * FwStreetAdapter.integrity_per_health(s)), "", sel_term == "heal"])
+			rows.append([tr("restore: +%d run health") % gs.ss.heal_gives(gs.K.lv("termHeal")), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat"), "", true])
 	else:
 		var sfx: String = ""
@@ -1057,7 +1057,7 @@ func _build_bank(y: float) -> float:
 func _build_rack_heal(y: float) -> void:
 	var s: StreetState = gs.c.street
 	var now: int = _integrity(s.hp)
-	var gain: int = _integrity(mini(s.hp + gs.K.lv("rackHeal"), s.max_hp)) - now
+	var gain: int = gs.ss.heal_gives(gs.K.lv("rackHeal"))
 	var p := Control.new()
 	p.name = "RackHeal"
 	p.position = Vector2(BNotebookLook.LEFT_X, y)

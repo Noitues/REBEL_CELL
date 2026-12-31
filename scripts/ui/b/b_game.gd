@@ -642,6 +642,9 @@ var _offered := 0
 func take_campaign(made: Variant, path: String, fresh: bool) -> String:
 	if not made is BCampaignSession:
 		return BHqWhy.text(made as Dictionary) if made is Dictionary else "This save cannot be loaded."
+	# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
+	if (made as BCampaignSession).left_old_raid and not BSaveFile.keep_copy(path):
+		return "This save cannot be loaded: its file could not be copied."
 	_drop_street_bg()
 	BView.free_buried()
 	gs = made

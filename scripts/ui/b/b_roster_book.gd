@@ -407,7 +407,7 @@ func health_words(o: BOperativeState) -> String:
 	if is_out(o):
 		var now: Dictionary = gs.run_health()
 		return "HP %d / %d" % [now["hp"], now["max"]]
-	var full: int = FwSeamConfigData.shipped().integrity_scale if gs.fw_perks() \
+	var full: int = gs.full_integrity(o) if gs.fw_perks() \
 		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
 	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
 

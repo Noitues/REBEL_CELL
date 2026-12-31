@@ -238,7 +238,7 @@ static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 
 ## A sticker's full rules text at upgrade `up` (the words the page is for).
 static func card_text(d: BCardData, up: int) -> String:
-	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+	return BCardText.of(d, up)
 
 
 func _draw_arrow() -> void:
