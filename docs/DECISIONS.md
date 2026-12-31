@@ -1966,6 +1966,11 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
   powers come from the campaign (`RunOnStreet.powers`: out while the site each hangs on is ours). At the crown the fight's lock is the last room's own. In the overview only the
   rooms walked, on offer and the last have stickers, the others are dots until one is pointed at. A length that is out carries thin lines in our lime. Esc lets go of a picked room
   for good (`node_selected("")`): it took one press instead of two to go in afterwards.
+- The boss's room at the crown has a light of its own (`helix.last`: white-mint, the brightest room, `RoomLock.light_room`) over the one every fight has. A rack on the way says RACK, only a
+  run's last one TARGET; the crown says BOSS. The memo asks GO IN (BREACH is an enemy's wheel). The bridges of a length that is out carry its thin lime line.
+- What was done in a room stands along its side walls while it is fought in (`RoomStory`, laid by `RoomLock`): a fight's room two tanks, one burst and its worm gone; an elite's and the
+  boss's a cage bent open from inside and a stretcher with torn straps; a rack's a wall of samples, one drawer out. Nothing of a human shape. A hall with a lock in it stays bare of its kind's
+  own things, also when the camera's hall is opened anew: they stood before the ring in the climb.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
@@ -21351,6 +21356,15 @@ Open questions for the designer:
 - As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
 - After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
 - The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
+## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
+- While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
+- The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
+- The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.
+
+Open questions for the designer:
+- `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
+- The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
+
 ### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
 - A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
 - Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
@@ -21586,3 +21600,5 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
+- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.

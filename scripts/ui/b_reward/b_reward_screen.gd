@@ -670,12 +670,20 @@ func _lay_book() -> void:
 	var high := BOOK_ROOM.y - BOOK_ROOM.x
 	var k := clampf(minf((wide - BOOK_SIDE * 2.0) / _book.size.x, high / _book.size.y), 1.0, BOOK_GROW)
 	var from := NotebookLook.shared().book_rect.position
-	var at := Vector2((wide - _book.size.x * k) * 0.5, maxf(from.y, BOOK_ROOM.x + (high - _book.size.y * k) * 0.5)).round()
+	var middle := (wide - _book.size.x * k) * 0.5
+	if _book.size.y * k > high:  # it reaches down to the button: beside it
+		middle = maxf(0.0, minf(middle, _confirm_at().x - BOOK_SIDE - _book.size.x * k))
+	var at := Vector2(middle, maxf(from.y, BOOK_ROOM.x + (high - _book.size.y * k) * 0.5)).round()
 	_book.position = at
 	_book.scale = Vector2.ONE * k
 	for pg: Control in [_left, _right]:
 		pg.position = at + (Vector2(0.0, BNotebookLook.SHIFT) - from) * k
 		pg.scale = Vector2.ONE * k
+
+
+## Where the button lies: at the right edge of the picture.
+func _confirm_at() -> Vector2:
+	return Vector2(maxf(size.x, REF_W) - BOOK_SIDE - CONFIRM_SIZE.x, CONFIRM_AT.y + BNotebookLook.SHIFT)
 
 
 ## The lowest edge (in `base` + the node's own page-px frame) of what `n` shows; full-page containers hold nothing themselves.
@@ -785,6 +793,8 @@ func _build_confirm(k: StringName) -> void:
 	b.refit()
 	b.name = "Confirm"
 	var home: Vector2 = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
+	if _book != null:
+		home = _confirm_at()
 	if k == K_LOST and _printout != null:
 		home = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)

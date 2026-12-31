@@ -82,7 +82,7 @@ func _pass_over(n: int, there: bool) -> void:
 func _choose() -> void:
 	var id := _pilot.next_move(BJumpDriver.NETRUN_BOSS).trim_prefix("go:")
 	for other: String in _game.stage.run.options:
-		if String(_game.stage.view.data.rooms()[other]["kind"]) == String(_args.get("want", "")):
+		if _game.stage.view.overlay.kind_name(other) == String(_args.get("want", "")):
 			id = other
 	_game.stage.view.select(id)
 	await _look("chosen")

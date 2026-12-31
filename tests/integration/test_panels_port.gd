@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	layer.close_now()
+	Settings.by_mouse = false
 	assert_false(get_tree().paused, "nothing leaves the tree standing")
 	BCampaignSession.dev_allowed = false
 	if FileAccess.file_exists(SAVE):

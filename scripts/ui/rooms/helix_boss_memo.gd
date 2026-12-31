@@ -2,16 +2,16 @@ class_name HelixBossMemo
 extends CorpMemo
 ## The warning before the crown (docs/storyboards/transitions/H1b_the_climb.md, shot 8): a stolen memo of the corporation about its own boss, with black bars
 ## where it does not say what a power does. Five rows, in the order of the Core's lengths, the highest on top; what we have put out has our cross beside
-## it. BREACH and BACK are asked for here and decided by the page. English only. View only.
+## it. GO IN and BACK are asked for here and decided by the page. English only. View only.
 
-signal breach_pressed
+signal go_pressed
 signal back_pressed
 
 const ROW_PX := 18
 const BODY_INK := Palette.PAPER_TYPE_INK
 
 var facts: HqFacts
-var breach: StickerButton
+var go_in: StickerButton
 var back: StickerButton
 var _tween: Tween = null
 var _goal := 0.0
@@ -39,9 +39,9 @@ func _init(p_facts: HqFacts, p_corp: String, p_colour: Color) -> void:
 	body.add_child(gap)
 	var asks := HBoxContainer.new()
 	asks.add_theme_constant_override(&"separation", 16)
-	breach = _ask("BREACH", Palette.NOTE_PINK, breach_pressed)
+	go_in = _ask("GO IN", Palette.NOTE_PINK, go_pressed)
 	back = _ask("BACK", Palette.NOTE_YELLOW, back_pressed)
-	asks.add_child(breach)
+	asks.add_child(go_in)
 	asks.add_child(back)
 	body.add_child(asks)
 
@@ -98,7 +98,7 @@ func come(page: Vector2) -> void:
 
 ## Somebody pulls it away again; it frees itself.
 func go(page: Vector2) -> void:
-	breach.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	go_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_going = true
 	_goal = page.x + size.x * 0.05
