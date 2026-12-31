@@ -11037,3 +11037,23 @@ Ruled by the orchestrator, 2026-12-31:
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
 - The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
 - The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.
+
+Open questions for the designer:
+- `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
+- The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
+
+## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
+
+- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
+- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- Slice 3: roadblocks (held ones, those of the MARKET, a SAPPER's and a GUNNER's own in the last raid), moving them, STEEL GATES, taking back, the reason why not, SPILL, SLAMMED SHUT and GATE JAM. The 30 combos are `content/raid_b/combo_*.tres` (new schema `RaidBComboData`); how the others happen follows with the traps.
+- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
+- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
+- Slices 4 to 7: the five traps, scouts, commanders, bridges, containers, cards, all 30 combos and all upgrades. `RaidBTargets.why` is the one rule for what can be used; RUN's stops and TRIPWIRES ask the same. New numbers in `RaidBData` (groups Traps and Upgrades), the browser's.
+- Slice 8, talents: the 12 signatures and 16 major talents are `content/raid_b/talent_*.tres` (new schema `RaidBTalentData`), what minor ones add is in `RaidBData` (`minors`, `minor_more`, `minor_texts`), the numbers in its group Talents. Whether two talents of one kind meet at a corner is settled by the nearer post. The browser's retired talents do nothing there and are not taken over.
+- Slice 9, what RUN stops for (`RaidBHalt`, `RaidBWatch`): each thing is told once, `RaidBState.notes` holds what was told. The numbers are in `RaidBData`, group What RUN stops for; the twelve combos the player reads by name have a `hint` in `RaidBComboData`.
+- Looking ahead runs on a worker (`RaidBAside`) over `RaidB.beside()`, a copy with a map of its own; `RaidB.take()` brings back what was told.
+- Slice 10, what an act of ours did, in words (`RaidBReport`, made by `RaidBPlaying.says`; `RaidBTales`, `RaidBMisses`), and which talent just worked (`RaidBWorked`). The sentences stand in the code in plain English, like the refusals.
+- Slice 11, the raid as the board draws it (`RaidBPicture`): the ground once, a frame after every move, in the form `RaidBoardModel` reads. New in `RaidBData`: `trap_upgrades` and `upgrade_titles`, for what a trap's corner says of itself; validation asks for both.
+- The raid board plays a live raid (`RaidLive`): moves of `RaidBoardView` go to `RaidB`, the next frame and what RUN stops for are made on the worker, one move waits meanwhile; while they walk a step the next is worked out early, and an act makes that void. GO lets them walk until something is worth a stop, GO again stops them. A frame goes through JSON once, so the board gets the same form as from a recorded raid. Until the join only the lab `tools/raid_b/raid_live_lab.tscn` opens it.
+- Lists of a raid are replaced, never changed in place (`Array.assign` changes in place): a look ahead shares them. `test_raid_b_raid.gd` holds that after every move.
