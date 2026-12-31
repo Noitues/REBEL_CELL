@@ -21951,3 +21951,10 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### 2026-12-31 - The title keeps its dark towers; the start picture is part of the gate (branch claude/helper-world)
+
+- Fronts on far masses (`wl_front`) belong to the ring round the Core, and to every view from down in a street. On the title, on the flight and in the
+  climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
+- `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
+  the city's look has moved on. It compares pictures, not files: a change nobody can see is none.

@@ -577,6 +577,7 @@ func _levels() -> void:
 	_eye.environment.fog_density = numbers.air * deep * (1.0 - low) / air.reach_now(air_from if air_from > 0.0 else camera.eye_distance())
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
+	_give(_shared, &"low_fronts", low)
 	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
 	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)

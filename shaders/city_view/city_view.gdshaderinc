@@ -227,7 +227,7 @@ vec3 cv_night_neon(vec2 p) {
 
 // How far our HQ's own ground is lit: one number for the whole picture, for the vertex stage.
 float cv_evening() {
-	return our_glow.w <= 0.0 ? 0.0 : our_glow.w * cv_state(our_glow.xy).x;
+	return our_glow.w <= 0.0 ? 0.0 : our_glow.w * cv_state(our_glow.xy).x * on_map;
 }
 
 // The warmth of our ground on what stands round it.
