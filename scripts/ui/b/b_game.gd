@@ -178,6 +178,7 @@ func _ready() -> void:
 	ending = BRunEnd.new()
 	ending.intent.connect(func(m: String) -> void: apply_intent(m))
 	ending.over.connect(refresh)
+	ending.bar.connect(_on_stage_ui)
 	ending.fell.connect(func() -> void:
 		if view != null:
 			BView.bury(view)
@@ -858,7 +859,7 @@ func refresh() -> void:
 		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
 			view = null
 			_view_script = null
-		_frame_page(false)
+		_frame_page(ending.pays_out())
 		_refresh_log()
 		return
 	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
@@ -891,6 +892,8 @@ func refresh() -> void:
 		if view is BCityPage:
 			(view as BCityPage).brings = ending.hand_over(stage)
 			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
+		if view is BNetrunRewardView and ending.lies_under():
+			ending.lay_loot(view as BNetrunRewardView)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):

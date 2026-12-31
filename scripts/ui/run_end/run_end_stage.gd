@@ -63,6 +63,9 @@ var _called := false
 var _fell := false
 var _late := false
 var _sheet_at := 0.0
+## How far photo, word and Heat line have made room for a page (`step_aside`), and the dark over the street meanwhile.
+var _aside := 0.0
+var _under: ColorRect = null
 
 
 ## Builds the edge `p_edge` over `p_place`, which stands at the run's last room (null: no street). `who`: `class_id`, `id`, `name` of the
@@ -199,6 +202,23 @@ func _rest() -> void:
 	seek(_look.length(_row()))
 	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
 	rested.emit()
+
+
+## Makes room for a page over the street, 0 .. 1: photo and word go out at their side, the Heat line fades, the street goes darker.
+func step_aside(k: float) -> void:
+	_aside = k
+	if _under == null:
+		_under = ColorRect.new()
+		_under.name = "Under"
+		_under.color = Palette.DESK_DARK
+		_under.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_under)
+		move_child(_under, 0)
+	_under.color.a = _look.aside_dark * k
+	_under.visible = k > 0.0
+	_lay()
+	gauge.modulate.a = _k(&"heat") * (1.0 - k)
 
 
 ## The stage goes with the way back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
@@ -480,6 +500,11 @@ func _lay() -> void:
 	photo.pivot_offset = photo.size * 0.5
 	photo.position = _photo_at(photo.size, px)
 	_lay_word()
+	if _aside > 0.0:
+		var right := photo.position.x + photo.size.x * 0.5 > size.x * 0.5
+		var way := (size.x - photo.position.x + photo.size.x * 0.5) if right else -photo.position.x - photo.size.x * 1.5
+		photo.position.x += way * _aside * _aside
+		word.position.x += way * _aside * _aside
 	_go.position = Vector2(photo.position.x + (photo.size.x - _go.size.x) * 0.5, size.y - _look.verb_margin_px.y * px - _go.size.y)
 	verb.position = size - _look.verb_margin_px * px - verb.size
 

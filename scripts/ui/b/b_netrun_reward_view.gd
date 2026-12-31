@@ -37,7 +37,13 @@ const MENDER_INSET := 16.0
 const MENDER_LIFT := 24.0
 
 var look: BOpsLook = BOpsLook.shared()
+## The street the run was won in is behind it (`BLootOver`): no picture and no dim of its own.
+var over_street := false
 var _stage: Control = null
+## How far the papers have come (`slide`).
+var _slid := 1.0
+## The second paper starts so much later, as a share of the way.
+const LATE := 0.25
 
 
 func _ready() -> void:
@@ -54,7 +60,7 @@ func _rebuild() -> void:
 	_stage = null
 	if gs == null:
 		return
-	if look.backdrop_texture != null:
+	if look.backdrop_texture != null and not over_street:
 		var bg := TextureRect.new()
 		bg.name = "Backdrop"
 		bg.texture = look.backdrop_texture
@@ -68,6 +74,7 @@ func _rebuild() -> void:
 	dim.color = look.backdrop_dim
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.visible = not over_street
 	add_child(dim)
 	_stage = Control.new()
 	_stage.name = "Stage"
@@ -87,6 +94,22 @@ func _rebuild() -> void:
 		mp.offset_bottom = -MENDER_LIFT
 		mp.intent.connect(func(m: String) -> void: intent.emit(m))
 		add_child(mp)
+	slide(_slid)
+
+
+## The two papers on their way from below the picture (0) to their place (1), one after the other.
+func slide(k: float) -> void:
+	_slid = k
+	if _stage == null:
+		return
+	var n := 0
+	for paper: Control in _stage.get_children():
+		var left := 1.0 - clampf(k * (1.0 + LATE) - LATE * n, 0.0, 1.0)
+		paper.position.y = SHEET_TOP + get_viewport_rect().size.y * left * left * left
+		n += 1
+	for c in get_children():
+		if c != _stage and c is Control:
+			(c as Control).modulate.a = k
 
 
 ## One sheet of paper on the desk: a plain control (so its tilt holds) with a soft shadow and the paper under its content.

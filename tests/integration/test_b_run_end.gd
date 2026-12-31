@@ -148,8 +148,15 @@ func test_a_won_run_is_taken_then_paid_then_told() -> void:
 		assert_false(stage.verb.visible, "the page's own way goes on")
 		assert_lt(_game.ending.get_index(), _game._body.get_index())
 		assert_not_null(World.of_session().street, "the street is still there")
+		var page := _game.view as BNetrunRewardView
+		assert_false((page.get_node("Dim") as Control).visible, "the street is behind it, not a picture of its own")
+		assert_null(page.get_node_or_null("Backdrop"))
+		assert_gt(stage.photo.position.x, stage.size.x - 1.0, "the photo has made room")
 		_game.apply_intent("nr:skip")
+		assert_ne(_game.view, page, "the papers are on their way out")
 	else:
 		stage.verb.pressed.emit()
 	var city := await _city()
 	assert_true(CityCampaign.place_of(site[0]).x in city.facts.model.ours)
+	assert_eq(_game.ending.find_children("*", "BNetrunRewardView", true, false).size(), 0, "nothing of the papers is left")
+	assert_eq(_game.hud.modulate.a, 1.0, "the bar is whole again for the next page")

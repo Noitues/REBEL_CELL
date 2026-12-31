@@ -136,6 +136,9 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var word_under_px := 76.0
 ## The word falls out of the picture in this long as the camera goes up to the city (s).
 @export var word_off_s := 0.4
+## A page comes over the street: seconds until photo and word have made room, and how much darker the street is under it.
+@export var aside_s := 0.55
+@export_range(0.0, 1.0) var aside_dark := 0.34
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
 @export var knock_s := 0.12

@@ -10,6 +10,8 @@ signal intent(move: String)
 signal over
 ## No page is under it any more.
 signal fell
+## The top bar comes and goes with the page that lies over the end, 0 .. 1.
+signal bar(k: float)
 
 const CONTINUE := "continue"
 
@@ -26,6 +28,7 @@ var _sheet: Control = null
 var _holds := false
 ## The run has a reward: its page comes over TAKEN.
 var _pays := false
+var _loot: BLootOver = null
 ## The rules wait on their page of a lost room.
 var _lost_page := false
 
@@ -57,6 +60,8 @@ static func _down(room: BStage) -> StringName:
 ## (over the stage, when there is one: a run's reward comes over TAKEN).
 func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 	if stage != null:
+		if _loot != null and not _holds and gs.c.screen != BCampaignState.SCREEN_NRWARD:
+			_loot_goes()
 		return _holds
 	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
 		return false  # their HQ has no street, or the game was loaded here: the page says it
@@ -74,6 +79,35 @@ func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 ## Whether the page that comes now lies over the stage: a run's reward, over TAKEN.
 func lies_under() -> bool:
 	return stage != null and not _holds and _pays
+
+
+## The run's reward `page` lies over the street now.
+func lay_loot(page: BNetrunRewardView) -> void:
+	_loot = BLootOver.new(page, stage)
+	_loot.moved.connect(bar.emit)
+	_loot.gone.connect(_loot_gone)
+	add_child(_loot)
+
+
+## The papers are on their way out.
+func pays_out() -> bool:
+	return _loot != null and _holds
+
+
+func _loot_goes() -> void:
+	_holds = true
+	_loot.page.reparent(self)
+	_loot.page.set_anchors_preset(Control.PRESET_TOP_LEFT)  # it stays as large as it was
+	_loot.leave.call_deferred()
+
+
+func _loot_gone() -> void:
+	_loot.page.queue_free()
+	_loot.queue_free()
+	_loot = null
+	_holds = false
+	bar.emit(1.0)
+	over.emit()
 
 
 ## The city takes over what is on show in `room`, or null when nothing is. The street stays under the camera until `let_go`; all else of the run goes.
@@ -95,6 +129,10 @@ func let_go() -> void:
 
 ## No city comes: what is on show goes at once.
 func drop() -> void:
+	if _loot != null and not _holds:
+		_loot.queue_free()
+		_loot = null
+		bar.emit(1.0)
 	if stage != null and not _holds:
 		stage.leave(1.0)
 		stage.queue_free()
