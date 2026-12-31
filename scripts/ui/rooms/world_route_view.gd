@@ -25,6 +25,7 @@ func room_now() -> WorldRoom:
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
 	_fit()
 	super(current, visited, options, animate)
+	ground().asks = not options.is_empty()
 
 
 func _on_resized() -> void:

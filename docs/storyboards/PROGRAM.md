@@ -118,3 +118,6 @@ What rule 4 means in practice:
 
 ## Panels are the composition notebook (designer, 2026-12-30)
 All of our panels (crew, HQ, archive, combos, the sticker choice) take the composition notebook look: `briefs/notebook.md`, `plates/notebook_*.jpg`. It is built already on the designer's local branches; until they are pushed, layout and motion are built with stand-in art in one look file.
+
+## Open points
+- **Memory of the one city.** Highest use of the program, played with `tools/transition_lab/all_transitions.tscn` at 320 by 180 on a renderer without a graphics card, so pictures and meshes count in it: F1 (plain city) 1.4 GB, H3 "two lost" 1.9 GB, A5 (CONTINUE into a run's street) 2.7 GB (2026-12-30). Not compared with the time before the World's fronts. Group end measures the same on the graphics side.
