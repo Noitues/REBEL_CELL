@@ -71,7 +71,7 @@ static func unit_shape(kind: String, at: Vector2, r: float) -> PackedVector2Arra
 
 
 ## `hollow`: only its edge is lit, dark inside: it was turned round and walks the wrong way. `held`: what holds it, as its edge (a small one has no beads).
-static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Color.TRANSPARENT) -> void:
+static func unit(ci: CanvasItem, kind: String, at: Vector2, r: float, fill: Color, hollow: bool = false, held: Color = Palette.CLEAR) -> void:
 	var ring := unit_shape(kind, at, r)
 	var under := PackedVector2Array()
 	for p in ring:

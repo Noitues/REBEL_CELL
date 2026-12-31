@@ -33,7 +33,7 @@ func _build(look: Dictionary) -> void:
 		var l := Label3D.new()
 		l.text = TEXT[i]
 		l.font = FONT
-		l.font_size = 128
+		l.font_size = int(look["px"])
 		l.pixel_size = each / 150.0
 		l.outline_size = 0
 		l.shaded = false
