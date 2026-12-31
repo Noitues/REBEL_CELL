@@ -736,13 +736,18 @@ func boss_loss(op: BOperativeState, rec: Dictionary) -> Dictionary:
 ## Page `loseRunner` (v43, lockerRule 1): the weapon locker of a lost operative goes to the cell's shared inventory
 ## (C.carry, best star first, cut to the raid inventory size incl. bought slots); it arrives in the next raid.
 func lose_locker(op: BOperativeState) -> void:
-	if K.lv("lockerRule") == 0 or op.keep.is_empty():
+	stash_locker(c, K, RK, op)
+
+
+## The same without a street: the weapons of `op`, who is gone, stay with the cell as far as there is room.
+static func stash_locker(to: BCampaignState, levers: TakeoverContent, weapons: RaidContent, op: BOperativeState) -> void:
+	if levers.lv("lockerRule") == 0 or op.keep.is_empty():
 		return
 	for e in op.keep:
-		c.carry.append({"k": e["k"], "st": e["st"]})
-	c.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
-	var rk: RaidContent = RK if RK != null else RaidContent.shared()
-	c.carry = c.carry.slice(0, rk.lever(rk.cfg, "ARMORY") + int(c.up.get("inv", 0)))
+		to.carry.append({"k": e["k"], "st": e["st"]})
+	to.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
+	var rk: RaidContent = weapons if weapons != null else RaidContent.shared()
+	to.carry = to.carry.slice(0, rk.lever(rk.cfg, "ARMORY") + int(to.up.get("inv", 0)))
 
 
 func bank_run() -> void:

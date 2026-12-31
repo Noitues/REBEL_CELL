@@ -316,7 +316,7 @@ func _row(on: CanvasItem, u: Dictionary, held: Dictionary, at: Vector2, gap: flo
 		on.draw_circle(at, rim * grown, Palette.VINYL_INK, true, -1.0, true)
 		on.draw_circle(at, big * grown * 1.15, c, true, -1.0, true)
 		var font := Palette.display()
-		var px := roundi(big * grown * 2.0)
+		var px := maxi(1, roundi(big * grown * 2.0))
 		on.draw_string(font, at + Vector2(-font.get_string_size(str(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, font.get_ascent(px) * 0.4), str(shown), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.VINYL_INK)
 		if flick:
 			_bolt(on, at + Vector2(big * grown, 0), big, late)

@@ -24,6 +24,12 @@ const PATH := "res://content/config/shop_c2_look.tres"
 @export var brush_lines: int = 18
 @export var brush_ink: Color = Palette.NO_TINT
 
+## How far the counter goes on past its own rect, right and down (px): to the window's edges, whatever the page leaves free. And the light that lies on
+## it: per pool x, y and half width of the counter's own (shares of its width; y of its height), and its colour (alpha = strength).
+@export var counter_past: Vector2 = Vector2.ZERO
+@export var pools: Array[Vector3] = []
+@export var pool_inks: PackedColorArray = PackedColorArray()
+
 @export_group("Roll")
 ## The deck's sticker roll (DeckRoll): the backing paper, the curl's shade at its top and foot (px, ink), the
 ## perforation between its two rows (dash, gap px, ink), and the roll's core shade at its left end (px, ink).

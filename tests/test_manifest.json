@@ -1918,7 +1918,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 4.0,
+			"seconds": 75.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_left.gd": {
@@ -1962,6 +1962,22 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_campaign.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid_long.gd": {
+			"seconds": 160.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_b_warnings.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_fought.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
 		}

@@ -7,8 +7,9 @@ extends SubViewport
 var alley: MainframeFacade = null
 
 
-## The back alley, laid out like a page `page` large (the canvas' own pixels) and drawn `pixels` large. `key` = the visit: which of its nights.
-static func of_alley(key: String, page: Vector2, pixels: Vector2i) -> RoomPicture:
+## The back alley, laid out like a page `page` large (the canvas' own pixels) and drawn `pixels` large. `key` = the visit: which of its nights; `hangs`: how far its sign
+## hangs below the page's top, under the run's bar, and how large it is on its plate, over the shop's counter.
+static func of_alley(key: String, page: Vector2, pixels: Vector2i, hangs: Vector2) -> RoomPicture:
 	var out := RoomPicture.new()
 	out.name = "Alley"
 	out.size = pixels.max(Vector2i.ONE)
@@ -18,9 +19,14 @@ static func of_alley(key: String, page: Vector2, pixels: Vector2i) -> RoomPictur
 	# The World stands at night: never the alley by day.
 	var state := MainframeFacade.state_for(key)
 	out.alley = MainframeFacade.new(&"night" if state == &"day" else state)
+	out.alley.top_clear = hangs.x
 	out.alley.sign.sequence_index = absi(key.hash()) % MainframeSign.SEQUENCE_ORDER.size()
 	out.alley.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	out.add_child(out.alley)
+	# Once it is in the tree, or the sign takes its own least size again.
+	out.alley.ready.connect(func() -> void:
+		out.alley.sign.custom_minimum_size = Vector2.ZERO
+		out.alley.sign_share = hangs.y)
 	return out
 
 

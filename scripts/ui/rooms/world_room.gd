@@ -206,7 +206,7 @@ func _open_wall(o: Dictionary) -> void:
 func show_alley(key: String, page: Vector2, pixels: Vector2i) -> void:
 	if alley != null or not (rest.get("opening", {}) as Dictionary).has("alley"):
 		return
-	alley = RoomPicture.of_alley(key, page, pixels)
+	alley = RoomPicture.of_alley(key, page, pixels, Vector2(rest["opening"]["sign"][0], rest["opening"]["sign"][1]))
 	add_child(alley)
 	_mat.set_shader_parameter(&"view_tex", alley.get_texture())
 
