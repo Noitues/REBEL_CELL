@@ -1,5 +1,15 @@
 # Reports of group "end", newest first
 
+## e82a00ce3: FINISHED (on ed37a918f, with hub 1df95d010)
+
+- **"We stop" begins at once.** The photos lie in the city's hand and rise from exactly there, larger, into the row: nobody is gone in between. The 2.5 s were a camera trip from the city's stand to the same stand; it is left out when the camera stands there already. If it stands elsewhere the photos wait in their places until it has arrived; I have not filmed that case. From a climb they come from below, as before (filmed again, no errors).
+- Film: `stopped_hand.mp4` (in place of `stopped_faces.mp4`). The sheet of the four stays as it is: its picture has not changed.
+- Files outside my group: `run_bridge.gd` and `b_game.gd` (doors), `city_hand.gd` (city: one new function, `seats()`, where each photo lies). Both are told.
+- **A failing test of mine since 42211d8a9, mended:** `test_city_round` still asked for HQ and CREW over the file, which your order took away. I had not run it then. It asks for PAUSE alone now. If you see that test red in 29, this is the cure.
+- The critics' three points (one word, LV, Fixer and Gunner) are in ed37a918f, below.
+
+**Checked on this code**: test_run_end_stage 8, test_b_campaign_end 7, test_end_to_title 4, test_city_round 10, test_city_view 23, test_first_night 4, test_run_bridge 4, test_hq_edges 15, test_world_panels 5, test_panels_pages 10, test_suite_integrity 8: all pass. No wide run.
+
 ## ed37a918f: FINISHED (on a59c3df4c; take this one, not 905ec8cb0), after the two blind critics
 
 - **One word on their paper.** AT LARGE, red, stays alone on the report. Our yellow word is **OURS** and lies on the lit city under the Core, on no paper; it goes down with the papers on the way home. A test holds it clear of both sheets. Lost keeps their CASE CLOSED. The word is my choice: say so if you want another. Still: `file_ours.jpg`.
