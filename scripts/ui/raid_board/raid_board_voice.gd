@@ -466,7 +466,10 @@ func lanes(pack: Array, now: Dictionary) -> Dictionary:
 func _runs_at(id: int, gone: float) -> Vector2:
 	var spot: Vector2 = view.marks.spots().get(id, _run_way[0])
 	var place: Vector2 = _file[id]
-	return spot.lerp(_on_way(_run_way, Vector2(place.x + gone, place.y)), smoothstep(0.0, _n(&"RUN_JOINS"), gone))
+	var to := _on_way(_run_way, Vector2(place.x + gone, place.y)) - spot
+	var down := to.project(_heads(_run_way, place.x + gone))
+	var joined := smoothstep(0.0, _n(&"RUN_JOINS"), gone)
+	return spot + (to - down) * (1.0 - pow(1.0 - joined, 2.0)) + down * joined * joined  # into the street first, then down it: nobody cuts the corner
 
 
 ## Puts the units `pack` of frame `now` on `way` (city), the first at its beginning, one behind another and a little to the left and the right in
