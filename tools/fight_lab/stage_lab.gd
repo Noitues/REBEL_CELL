@@ -3,6 +3,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
 ## `--want=<kind>`: goes into such a room wherever there is one.
+## `--hq`: the run at their HQ, at its last fight.  `--hq=street`: at its first choice.
 ## `--lose`: the first fight is lost instead.
 ## `--out=<dir>`: pictures of the moments instead, `--short`: only the last of each way in; `--boss`: straight to the last room of a tier 3 street.
 
@@ -37,8 +38,10 @@ func _ready() -> void:
 	_game.autosave = false
 	add_child(_game)
 	_pilot = BJumpDriver.new()
-	var to := BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
+	var to := BJumpDriver.CAMPAIGN_BOSS if _args.has("hq") else BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
 	_pilot.gs = BJumpDriver.reach(to) if to != "" else BCampaignSession.new_campaign(int(_args.get("seed", "2")), null, null, Callable(), true)
+	if _args.get("hq", "") == "street":
+		_pilot.gs = _hq_street()
 	_pass_over(int(_args.get("run", "0")), to != "")
 	_game.gs = _pilot.gs
 	_game.refresh()
@@ -54,6 +57,14 @@ func _ready() -> void:
 	await _look("end")
 	print("STAGE DONE")
 	get_tree().quit()
+
+
+## The run at their HQ, before its first choice.
+func _hq_street() -> BCampaignSession:
+	_pilot.gs = BJumpDriver.reach(BJumpDriver.HQ_READY)
+	while _pilot.gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		_pilot.gs.move(_pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	return _pilot.gs
 
 
 ## Plays on without pictures to the street of run `n`.
