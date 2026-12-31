@@ -27,8 +27,9 @@ func _run() -> void:
 	await get_tree().process_frame
 	if warm:
 		var t0: int = Time.get_ticks_usec()
-		var n: int = BGame.warm_covers()
-		print("nb1w: warm_covers %d motifs %.1f ms" % [n, float(Time.get_ticks_usec() - t0) / 1000.0])
+		BGame.warm_covers()
+		NbCoversAhead.finish()
+		print("nb1w: warm_covers %.1f ms" % [float(Time.get_ticks_usec() - t0) / 1000.0])
 	var look: NotebookLook = NotebookLook.shared()
 	var roster := ClosedNotebook.new(tr("ROSTER"))
 	print("nb1w: ROSTER %.1f ms" % await _first_frame_ms(roster))

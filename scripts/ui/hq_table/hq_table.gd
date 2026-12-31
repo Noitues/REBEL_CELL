@@ -37,8 +37,8 @@ func _init() -> void:
 
 
 ## Paints what the four covers need while the game loads. Returns how many pictures.
-static func warm() -> int:
-	return HqClosedBook.prewarm_all()
+static func covers() -> Array[Array]:
+	return HqClosedBook.covers()
 
 
 ## Call Down: the campaign this table shows (read only).

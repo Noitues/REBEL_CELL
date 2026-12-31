@@ -134,6 +134,7 @@ func _mesh() -> ArrayMesh:
 		a[Mesh.ARRAY_CUSTOM1] = _whose
 		flags |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+	CityShelf.remember(mesh, a, flags)
 	return mesh
 
 

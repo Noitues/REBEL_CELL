@@ -52,13 +52,16 @@ func _init(p_title: String = "", p_style: int = NotebookCoverArt.STYLE_ROSTER) -
 ## every motif texture), so the first open finds them warm. Call while the game loads, with the real size the notebook is shown at.
 ## Returns the motif count. Pure apart from the NbMotifs / marble caches.
 static func prewarm(p_title: String, p_style: int, p_size: Vector2, p_lines: bool = false) -> int:
+	var c := cover_of(p_title, p_style, p_size, p_lines)
+	NotebookCover.marble_texture(c[0])
+	return NotebookCover.prewarm(c[0], c[1], 1.0, c[2])
+
+
+## That cover as `NbCoversAhead` paints it: [seed, size, label's height].
+static func cover_of(p_title: String, p_style: int, p_size: Vector2, p_lines: bool = false) -> Array:
 	var look: NotebookLook = NotebookLook.shared()
-	var spine_w: float = look.closed_spine_w * NotebookCover.SPINE_WIDEN_K
-	var body := Vector2(p_size.x - spine_w, p_size.y)
-	var big: bool = p_lines and p_size.y >= look.cover_lines_min_h
-	var seed_n: int = NotebookCover.seed_for(p_title, p_style == NotebookCoverArt.STYLE_ARCHIVE)
-	NotebookCover.marble_texture(seed_n)
-	return NotebookCover.prewarm(seed_n, body, 1.0, 1.4 if big else 1.0)
+	var body := Vector2(p_size.x - look.closed_spine_w * NotebookCover.SPINE_WIDEN_K, p_size.y)
+	return [NotebookCover.seed_for(p_title, p_style == NotebookCoverArt.STYLE_ARCHIVE), body, 1.4 if p_lines and p_size.y >= look.cover_lines_min_h else 1.0]
 
 
 ## Resizes the book (px) and its title scale (the pivot follows).

@@ -45,6 +45,7 @@ var street: WorldStreet
 var raid: WorldRaid
 var _far: CityFar
 var _pose: WorldPose
+var _before: TextureRect  # `show_before`
 var _open := false
 ## The distance (world units) the air is measured by, for a camera that comes close to something: else the air would close round it. 0: how far the pose looks.
 var air_from := 0.0
@@ -179,6 +180,21 @@ static func outdoors(node: Node) -> void:
 
 func _drawn_once() -> void:
 	self_modulate.a = 1.0
+	if _before != null:
+		_before.queue_free()
+		_before = null
+
+
+## `picture` stands where the city will be until it has been drawn once: its first picture takes seconds on a cold card.
+func show_before(picture: Texture2D) -> void:
+	_before = TextureRect.new()
+	_before.texture = picture
+	_before.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_before.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_before.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_before.show_behind_parent = true
+	add_child(_before)
+	_before.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 ## The city stands (somebody has opened it).

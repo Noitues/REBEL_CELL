@@ -22,6 +22,8 @@ var _model: CityViewModel
 var _lit := -1.0
 
 
+## The city from the title's stand (made by tools/transition_lab/splash_shot.tscn).
+const SPLASH := "res://assets/title/boot_splash.png"
 ## Tests: taken without a screen too (the camera moves, nothing is drawn).
 static var forced := false
 
@@ -67,6 +69,8 @@ func framed(eye: Vector3, on: Vector2) -> WorldPose:
 func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> void:
 	world = World.of_session()
 	world.lend(screen)
+	if not stay and world.shown() == null and ResourceLoader.exists(SPLASH):
+		world.show_before(load(SPLASH) as Texture2D)  # the engine has shown this very picture since the program started
 	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size if screen.size.y > 0.0 else screen.get_viewport_rect().size)  # a page that is put up with the game has no size yet

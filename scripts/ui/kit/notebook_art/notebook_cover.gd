@@ -346,6 +346,7 @@ static func signature(p_seed: int, p_size: Vector2, p_baked: bool = true) -> int
 ## The cover's layout for (seed, size): pure and deterministic; nothing intersects the label box; pieces keep apart.
 static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false, label_h_mul: float = 1.0) -> Array[Dictionary]:
 	var ck: String = "%d|%d|%d|%d|%d" % [p_seed, roundi(p_size.x), roundi(p_size.y), 1 if p_baked else 0, roundi(label_h_mul * 100.0)]
+	NbCoversAhead.finish()
 	if _cache.has(ck):
 		return _cache[ck]
 	var u: float = p_size.x / DESIGN_SIZE.x
@@ -735,13 +736,20 @@ static func generate(ci: CanvasItem, rect: Rect2, p_seed: int, label_h_mul: floa
 ## NB1h: paints (and caches) every motif texture of the cover of (`p_seed`, `p_size`) for an on-screen scale `screen_scale`, so the
 ## first draw finds them warm (call while loading). Returns the number of motifs. Pure apart from the NbMotifs cache.
 static func prewarm(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, label_h_mul: float = 1.0) -> int:
-	var n: int = 0
+	var all := motifs(p_seed, p_size, screen_scale, label_h_mul)
+	for m: Array in all:
+		NbMotifs.texture(m[0], m[1], m[2], m[3], m[4], m[5])
+	return all.size()
+
+
+## The motifs of that cover, each as what `NbMotifs.texture` is asked for.
+static func motifs(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, label_h_mul: float = 1.0) -> Array[Array]:
+	var out: Array[Array] = []
 	for e in layout(p_seed, p_size, true, label_h_mul):
 		if e["kind"] == &"motif":
 			var s: float = e["s"]
-			NbMotifs.texture(int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]), e.get("hero", false))
-			n += 1
-	return n
+			out.append([int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]), e.get("hero", false)])
+	return out
 
 
 ## Paints `elems` (a layout of `p_seed` for a front of `p_size`) with the top-left at `origin`: scuffs, then every piece.
@@ -758,10 +766,15 @@ static func paint(ci: CanvasItem, origin: Vector2, p_size: Vector2, p_seed: int,
 ## NB1f: the marble of a seed: black irregular blotches and white ones (soft grey edge), thin white / grey veins through the black and
 ## dark ones through the white, a few white flecks, all from domain-warped simplex noise seeded by `p_seed` (pure, cached per seed).
 static func marble_texture(p_seed: int) -> ImageTexture:
+	NbCoversAhead.finish()
 	if _marble_cache.has(p_seed):
 		return _marble_cache[p_seed]
-	var img := marble_image(p_seed)
-	var tex := ImageTexture.create_from_image(img)
+	return take_marble(p_seed, marble_image(p_seed))
+
+
+## Keeps `painted` as the marble of a seed; main thread.
+static func take_marble(p_seed: int, painted: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(painted)
 	_marble_cache[p_seed] = tex
 	return tex
 
