@@ -1,5 +1,52 @@
 # Report: fight (newest first)
 
+## The critic's points are built, batch 30 is joined, pairs X / Y are there: `45b89fb3b` on `claude/helper-fight`
+
+**The ten rows:** `7db1eef1c` holds all ten, and it is in batch 30 already. `45b89fb3b` lies on top of the hub as of `3aed80c93`.
+
+**Pairs** (`films/pairs/`, 1920x1080, no captions, same seed and same moment): `fight_x/_y`, `fight_turn_2_x/_y`, `victory_x/_y`, `page_x/_y`, `shop_x/_y`. The side of the new one changes from pair to pair; the key is the last line of this entry, please do not hand it to the critic. Single states of the new one in `films/states/`: `too_dear`, `under_pointer`, `page_told`, `defeat`. The pairs were taken before I joined batch 30, so both sides have the old buttons at the top right; the states (but `defeat`) have the new ones. The old `pair_*` files, `round3` and `netrun_sheet` are deleted for room.
+
+### What was built
+| Point | Now |
+|---|---|
+| A1 hand | 150 px, 180 under the pointer. One number at the top, the cost in cobalt; the key on a small grey cap under the sticker. Too dear: the whole sticker fades, only the cost stays; a click shakes the energy pips |
+| A2 tags | Always to be seen under the three needles, the others only under the pointer. THREAT words, type words and hover sentences are gone |
+| A3 JAMMED | No word: a red slash through the action's picture. The pale red number beside it is how many turns it stays jammed |
+| A4 health | 40 px in its box, no drip over it |
+| A5 turn | Only on the calendar. The ring with the 6 and the arrow legend are deleted, with their pictures |
+| B end | Room dark, numbers and signs leave the wheel, our colours lit; lost: they go out one after another. The word on a torn strip above the hub, the score stays in the hub. CONTINUE takes a click or key 0.5 s after |
+| C page | Stickers 1.7 times as large, one line for the one pointed at, above REROLL. One figure for the credits, what was stolen in lime. Spray means rarity, on the page as in the shop: none on a common one |
+
+**Found while looking:** at the start of a fight the hand could show plain dark plates with a name until the stickers were made. Now the place stays empty and the sticker appears when it is ready.
+**Not perfect:** on the page a drip of the rare spray can touch the told line (`page_told`). It stays readable.
+
+### The texts
+Five changed at the source (`joined2/fw.js`), in the export's data and imported again; REGULATOR stays as it is, not offered. **One limit:** `replay_golden.js` cannot run on this branch, because the page it reads (`four_wedge.html`) is not in it. Instead: the import check passes, the port's golden fights are green in the wide run, and the prototype's own check is green in the part I ran (`check.js shape`, 3303 tests). Only the `line` field of five rows changed.
+
+### Does a bot win more when it buys only what fits its deck? No.
+Same 432 streets in each row, share of sites taken. "Fits" = the deck already has a sticker of that family (the basic ones do not count).
+
+| buys | level 1 | 2 | 3 | 4 | all | health left | bought |
+|---|---|---|---|---|---|---|---|
+| all it can pay, dearest first | 33% | 78% | 79% | 91% | 70% | 24.3 | 3.6 |
+| only what fits | 35% | 75% | 83% | 94% | 72% | 24.9 | 2.4 |
+| only what fits, and takes what fits after a fight | 39% | 68% | 76% | 94% | 69% | 24.4 | 1.9 |
+| nothing | 36% | 76% | 82% | 93% | 72% | 24.8 | 0 |
+
+**The differences are too small to tell the rows apart: buying nothing does as well as any way of buying.** So by what you said the shop needs stronger goods, not more of them. The limit of this: the bot plays by a fixed script and does not play round a combination, so somebody who builds one may gain more. I changed no price and no goods.
+
+### Second deletion
+Out: the header's ring with its pictures, the arrow legend with its pictures, and two capture tools nothing called. **Kept, because they are used:** `raid_noir`, `RaidHoloLook` (city view, city shader, schema check), `RaidLook`, `BRaidPlaceModel` (raid marks, two tools, tests).
+
+### Tests
+Wide run of all groups on the joined state `b6ce0d104`: green but for `test_playtest_tools` (Windows only, fails here as always). After it one small commit (the empty places in the hand); the fight, card, sticker and stage tests were run again on that one: green.
+
+### Questions, nothing waits for them
+1. The hack that once gave a POWER card still says so in its text. Off the list, or a four-wedge sticker in its place?
+2. Stronger goods for the shop: shall I make a proposal, as a table with bot numbers, before anything is changed?
+
+Key (not for the critic), the new one is: `fight_y`, `fight_turn_2_x`, `victory_x`, `page_y`, `shop_x`.
+
 ## The ten rows are in: `7db1eef1c` on `claude/helper-fight`. And five pairs for the critics (their code is NOT on the branch yet)
 
 **Please merge `7db1eef1c`, not 3bb48578f alone.** All ten rows hang on the one switch (`shop_goods`) and the one save value (`shopGoods`, an added key; **no format 16 is needed**). A campaign begun earlier replays as it was played, its first implants too, and has the new goods from loading on.
