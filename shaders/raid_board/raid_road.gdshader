@@ -146,6 +146,7 @@ void fragment() {
 	// from above it is a street of the city view, low: the blueprint over it is what counts
 	float lively = rb_lively(at.xz);
 	vec3 from_up = rb_linear(far_tone) + mix(vec3(0.95, 0.42, 0.1), rb_quarter_tube(at.xz, 0.5), 0.8 * step(0.75, lively)) * (0.09 + 0.09 * lively) * map_light * (1.0 - dark);
+	from_up = rb_floor(mix(from_up, dot(from_up, vec3(0.3, 0.5, 0.2)) * vec3(0.35, 0.55, 0.85), step(0.0001, floor_box.z)), at.xz, rc_time(TIME)); // under the map only the plan has a colour
 	col = mix(from_up * (kind == WALK ? 0.7 : 1.0), col, stuff);
 	vec2 edge = rb_dark_edge(at.xz) * stuff;
 	col = kind == LAMP ? col : rb_night(col, dark * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;

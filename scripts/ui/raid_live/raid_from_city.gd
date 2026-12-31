@@ -22,6 +22,7 @@ var _id := ""
 var _site := 0
 var _sites: Array[int] = []
 var _ways: Array[PackedVector2Array] = []
+var _first := false  # the campaign has had no raid before
 
 
 func _init(round_: CityRound, city_after: Callable) -> void:
@@ -68,6 +69,7 @@ func line() -> Dictionary:
 ## `won`: what a run has just won, if it brought it.
 func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewModel.NOWHERE) -> void:
 	var model := live.model
+	_first = first
 	coming = RaidAtHandCity.new(_round.view)
 	add_child(coming)
 	coming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -86,6 +88,9 @@ func _down() -> void:
 	var opening := RaidBoardOpening.new()
 	opening.from_city = true
 	board.join(opening)
+	var press := RaidBoardPress.new()
+	press.learns = _first
+	board.join(press)
 	var near := CityMeshes.of_session().borrow_near(_id)
 	live.show_on(board, near)
 	posts = RaidToPosts.new()

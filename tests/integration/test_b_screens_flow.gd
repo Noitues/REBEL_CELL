@@ -67,8 +67,6 @@ func _through_view(m: String) -> Dictionary:
 		if screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
 			v.call("press_card", int(m.substr(5).get_slice("@", 0)))
 			v = game.view
-		if v is BOfferView:
-			(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its deck moves
 		if v is BRewardScreen:
 			(v as BRewardScreen).select_move(m)  # SC3: the pick selects, CONTINUE / TAKE IT sends it
 			if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
@@ -126,7 +124,7 @@ func test_title_new_campaign_opens_the_class_pick() -> void:
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_OPS)
 	assert_string_contains((game.get_node("TopBar/Status") as Label).text, "SEED %d" % SEED)
 	var start: Button = _button_for(game.view, "start")
-	assert_true(start.disabled, "START waits for two picks")
+	assert_false(start.disabled, "START takes whoever is shown: nothing waits")
 
 
 func test_seeded_campaign_to_the_first_claim_through_the_views() -> void:

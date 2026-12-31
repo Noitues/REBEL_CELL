@@ -189,3 +189,23 @@ func test_a_won_run_is_taken_then_paid_then_told() -> void:
 	assert_true(CityCampaign.place_of(site[0]).x in city.facts.model.ours)
 	assert_eq(_game.ending.find_children("*", "BNetrunRewardView", true, false).size(), 0, "nothing of the papers is left")
 	assert_eq(_game.hud.modulate.a, 1.0, "the bar is whole again for the next page")
+
+
+## Found by the mouse that plays: the picture of the run's end outlived the way home to the title, and the campaign that came back got it once more,
+## without its street: a script error in every frame on the loot page.
+func test_nothing_of_a_run_s_end_outlives_the_way_to_the_title() -> void:
+	await _play_until(func() -> bool: return _game.ending.stage != null, "a won run")
+	var held := BCampaignSave.to_text(BCampaignSave.save(_game.gs))
+	_game.show_title()
+	assert_null(_game.ending.stage, "left while the end had the screen")
+	for on_the_page: bool in [false, true]:
+		_game.gs = BCampaignSave.load_save(BCampaignSave.from_text(held))
+		_game.refresh()
+		assert_null(_game.ending.stage, "the campaign that comes back has no old picture")
+		assert_true(_game.view is BNetrunRewardView, "its own page is there")
+		assert_true(_game.view.is_visible_in_tree())
+		if on_the_page:
+			_game.apply_intent("nr:skip")
+			assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_NRWARD, "and it goes on")
+		else:
+			_game.show_title()

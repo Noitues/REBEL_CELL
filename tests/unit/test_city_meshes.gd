@@ -83,7 +83,7 @@ func test_every_block_has_one_build() -> void:
 	assert_lt(lost, houses.size() / 100, "near houses stand in the quarter's blocks, where the shader shows them")
 	var empty := 0
 	var massed := {}
-	for p: Vector2 in _middles(far.mass):
+	for p: Vector2 in _middles(far.whole_mass()):
 		massed[far.blocks.block_at(p)] = true
 	assert_false(massed.has(-1), "a mass on nobody's ground would never give way to the houses")
 	for b in near.quarter:
@@ -105,7 +105,7 @@ func test_the_thread_builds_what_a_direct_call_builds() -> void:
 	var far := CityFar.build(city, _look)
 	var direct := CityNear.of_raid(_model, _look, far)
 	var near := _holder.borrow_near("works")
-	assert_true(_verts(far.mass) == _verts(_holder.borrow_far().mass))
+	assert_true(_verts(far.whole_mass()) == _verts(_holder.borrow_far().whole_mass()))
 	assert_true(_verts(direct.whole()) == _verts(near.whole()))
 	assert_true(_verts(direct.shades) == _verts(near.shades))
 	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
@@ -115,7 +115,7 @@ func test_the_masses_in_tiles_are_the_masses_in_one() -> void:
 	var far := _holder.borrow_far()
 	assert_gt(far.masses.size(), 20)
 	var one := _verts(CityViewMesher.new(_look.metre).masses(far.city, far.blocks))
-	var tiled := _verts(far.mass)
+	var tiled := _verts(far.whole_mass())
 	one.sort()
 	tiled.sort()
 	assert_true(one == tiled, "nothing lost, nothing twice")
@@ -128,7 +128,7 @@ func test_a_great_block_is_one_pyramid() -> void:
 	var g := CityGreatBlock.all(city)[1]
 	var mid := PencilShapes.bounds(city.footprints[g]).get_center()
 	var tops := {}  # what the masses' mesher draws there
-	for v in _verts(_holder.borrow_far().mass):
+	for v in _verts(_holder.borrow_far().whole_mass()):
 		var p := Vector2(v.x, v.z) / _look.metre
 		if PencilShapes.bounds(city.footprints[g]).grow(1.0).has_point(p):
 			tops[snappedf(v.y / _look.metre, 0.1)] = maxf(tops.get(snappedf(v.y / _look.metre, 0.1), 0.0), absf(p.x - mid.x))

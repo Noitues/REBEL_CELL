@@ -51,8 +51,8 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		cards = RaidBoardMastCards.new(view.look)
 		view._extra.add_child(cards)
 		view._explain(cards, String(view.model.book.of("sites", RADIO).get("name", "")), String(view.model.book.of("sites", RADIO).get("says", "")))
-	var had := cards.left if not before.is_empty() else 0
-	cards.set_left(left_in(now))
+	var had := left_in(before) if not before.is_empty() else 0
+	cards.set_left(left_in(now) if now["phase"] == "plan" else 0)  # they are laid while a round is planned, and only then in the way
 	_wait_for(0)
 	if not starts(before, now) or cards.left <= had or Settings.reduce_motion:
 		return

@@ -63,7 +63,7 @@ func _win() -> void:
 func _told() -> void:
 	_page().round.view.end_motion()
 	for i in 600:
-		if _page().sign_of(&"network") != null or _page().sign_of(&"back") != null:
+		if _page().sign_of(&"hq") != null or _page().sign_of(&"back") != null:
 			return
 		await get_tree().process_frame
 
@@ -95,7 +95,7 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	var won := CityCampaign.place_of(String(_game.gs.c.adv["site"])).x
 	assert_true(won in _page().round.view.model.ours)
 	assert_true(_page().asking(), "the city waits for the answer")
-	assert_null(_page().sign_of(&"network"))
+	assert_null(_page().sign_of(&"hq"))
 	assert_not_null(_page().sign_of(&"back"))
 	var out := _page().facts.lost_by_moving()
 	assert_gt(out.size(), 0, "who moves in starts from there")
@@ -108,7 +108,7 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page().asking())
 	assert_eq(CityCampaign.post_of(_game.gs.c.station_of(_game.gs.c.crew[0].id)), won)
-	assert_not_null(_page().sign_of(&"network"))
+	assert_not_null(_page().sign_of(&"hq"))
 	var model := _page().round.view.model
 	for place in out:
 		assert_false(place in model.places())
@@ -166,11 +166,10 @@ func test_the_tabs_wait_for_the_news() -> void:
 	assert_eq(WorldPanels.place().node, _game)
 
 
-func test_network_is_the_ports_own_map_and_back() -> void:
-	_page().sign_of(&"network").pressed.emit()
-	assert_true(_shows(BCampaignState.SCREEN_MAP))
-	_game._to_city.pressed.emit()
-	assert_not_null(_page())
+func test_nothing_leads_from_the_city_to_the_old_map() -> void:
+	assert_null(_page().sign_of(&"network"))
+	for word in _page().find_children("*", "RaidSticker", true, false):
+		assert_ne((word as RaidSticker).text, "NETWORK")
 
 
 func test_the_news_of_a_raid_draw_no_way_before_the_rules_have_found_one() -> void:
@@ -228,7 +227,7 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_true(WorldPanels.place().hq.is_valid(), "the table is there again")
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
 	assert_eq(page.facts.model.raid, {}, "none waits")
-	assert_not_null(page.sign_of(&"network"))
+	assert_not_null(page.sign_of(&"hq"))
 
 
 func test_no_level_sign_stays_over_a_raid() -> void:
@@ -236,7 +235,7 @@ func test_no_level_sign_stays_over_a_raid() -> void:
 	_game.gs.maybe_raid()
 	_game.refresh()
 	var look := _page().round.view.look
-	assert_almost_eq(_page().sign_of(&"network").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
+	assert_almost_eq(_page().sign_of(&"raid").get_rect().end, look.raid_at, Vector2.ONE, "clear of where they start")
 	assert_true(_page().round.view.signs.visible)
 	await wait_until(func() -> bool: return _page().raid != null and _page().raid.waits != null, 20.0)
 	_page().play_raid()
@@ -299,21 +298,6 @@ func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> vo
 	assert_true(World.of_session().shown().same_as(there), "no jump from the way to the street's page")
 	RunWorld.forced = false
 	_game.stage.leave()
-
-
-func test_network_never_lies_on_a_place_that_can_be_taken() -> void:
-	var box := Rect2(1100, 500, 150, 40)
-	assert_eq(BCityPage.clear_of(box, [Vector2(300, 300)], 30.0), box.position, "nothing is there: it stays")
-	assert_eq(BCityPage.clear_of(box, [Vector2(1200, 520)], 30.0), Vector2(1100, 450), "just above the coin")
-	assert_eq(BCityPage.clear_of(box, [Vector2(1200, 520), Vector2(1150, 440)], 30.0), Vector2(1100, 370), "and above the next one")
-	var view := _page().round.view
-	for id in view.model.places():
-		view.pick_site(id)
-		view.end_motion()
-		await get_tree().process_frame  # the page hears of it a frame later
-		var net := _page().sign_of(&"network")
-		for c in view.coins_at_rest():
-			assert_false(Rect2(net.position, net.size).grow(view.look.coin).has_point(c), "with place %d chosen" % id)
 
 
 func test_a_new_campaign_says_once_that_somebody_is_put_on_a_place() -> void:

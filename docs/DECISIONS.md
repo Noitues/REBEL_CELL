@@ -2006,9 +2006,10 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 ### 2026-12-31 — Raid board: who a trap is about is in its picture
 - FOAM alone is seen close on the first it catches; the foam climbs the legs (`RaidBoardFigures.sunk_in`) and the pulls are harder.
 - CAR FIRE alone goes down to the street only when somebody stands one street before it and goes there next (`RaidBoardShy.who`); they come up, stop, shield themselves and back off, because it shuts its corner. It still burns and holds nobody. Otherwise it stays on the map.
-- BOOMERANG: the trap flashes, they turn round to it, run in, foam bursts up round each; as the loop closes its sticker lies there again, inside the loop. This replaces "the sticker stays away until the camera leaves"; the beads still wait.
-- FLASHOVER: from the moment before the blow the camera takes in all it holds and only pushes in along that one line; the first one stays in the picture and has its loop under the same name.
+- BOOMERANG: the trap flashes, they turn round to it, run in, foam bursts up round each; as the loop closes its sticker lies there again, inside the loop. This replaces "the sticker stays away until the camera leaves"; the beads still wait. They come to lie one before, the others by turns on either side of the street, each with an arm out of the foam, and the camera comes a third closer.
+- FLASHOVER: the camera sees all it holds at the blow and then goes down to the group, twice as close; whoever burnt first is only passed. One loop, round the group. This replaces "one camera line, the first one stays and has its own loop".
 - A burnt house: houses before the street they run up sink (`RaidBoardView.sink_before`), and whoever comes looks at the fire. A scout that stands is square to us: on the slant one leg points up into the air.
+- A leaning loop that the picture's edge cuts by less than a fifth leans on, smaller (`RaidBoardMarks.LOOP_CUT`); before, it became an upright one and crossed who stood at its corners.
 - FALSE ORDERS with our POWER: +0.2 s after the last arrow one more snaps on, before each symbol that was turned round (and at the end of the lit road arrows), with the bolt and light of the late bead, and the station answers. It is there in the frame of the order only.
 - `raid_carfire.json` is made by hand from `raid_first.json`, frames 35 to 37: no recorded raid has somebody before a plain CAR FIRE.
 
@@ -21525,6 +21526,12 @@ Open questions for the designer:
 - In every close picture a house between the camera and a unit sinks as the unit comes behind it (`keep_in_sight`), so nobody runs out of sight.
 - While the camera stays down for the second half of a combo STEP is there: the player may go on without it. When a round begins the camera comes up at once.
 - `test_raid_by_hand` plays a won and a lost raid with real presses from DEFEND back to the city; a press that does nothing is a failure (full tier, 5 minutes).
+- Five more raids played by hand (2026-12-31), the worst first. In the raid on HQ a roadblock took 1.6 to 1.8 s before the next press counted: every street was asked for a way round it. A roadblock can seal the map only on a way somebody uses now, so only those are asked (`RaidBPlacing._is_spare`); the answer is the same, 0.25 s.
+- Where a trap may go can differ from kind to kind: in the raid on HQ each place has its own, and the RADIO MAST gives any kind the crew brings for the DMZ. The board lit every free corner for every trap, which the rules then refused, and greyed a card out as soon as the crew's own were gone, so the mast's could not be laid. The live frame says the corners for each kind (`trap_corners`, `RaidBLaying.corners_by_kind`); a press on another corner tells why not.
+- The picture from above is at rest 0.9 s after a step (was 1.6): signs slid away under the pointer.
+- The page of combos has a BACK sticker where STEP lies; Esc and a press beside it go on working. The RADIO MAST's cards are in the hand only while a round is planned, and our HQ is part of the picture then. At KEEP the picture holds every place on offer.
+- STEP says that it can be held: a small double arrow at its corner whenever nobody of theirs is near one of our pieces or the site and nothing is asked. Held, it stays pressed in and they walk on; it lets go by itself as soon as something can be decided (`RaidBoardRunOn`).
+- Their report is written while it is still shown how the raid ended, so both are over together (`report_soonest`): NEXT is there 1.3 to 2.2 s after the last step instead of 2.2 to 3.1, and 4.7 instead of 6.5 when somebody is caught. Nothing of the scene is cut; one press ends both.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
@@ -21914,6 +21921,14 @@ were won, and the Heat raised to 25, by dev moves). Mended:
 - FOR THIS RAID: a card that is pointed at says what it does, in the raid's own words (`RaidBTrapWords`), before it is paid for.
 - QUIT: the wall of our house sinks into the dark like those beside it (`OurHouse.set_dark`). It kept its brick because only the city's own houses knew that the light goes for good.
 
+- NETWORK is gone from the city (orchestrator's ruling: if a player needs none of the old map, take the sticker away). What the old map still sends in this campaign is on the city (JACK IN, MOVE IN,
+  BACK TO HQ, MARKET, DEFEND) or in HQ (posts, bench, sale, second holster, talents, doctrines, mending). SCRUB, DAEMONS, boosts and ring segments belong to the campaign before this one. RECRUIT has
+  no button anywhere, not on the old map either: who joins comes from STOLEN GOODS. The old map stays the page of a game whose city is switched off.
+- A sticker of the kit whose word changes while it is lifted under the pointer stays in sight (`VinylSticker._rebuild`): GO IN was there for the keys only, never for the mouse.
+
+- Raid, a campaign's first one only: PRESS in marker beside the first trap that would catch somebody, for as long as that one can go off, never again (orchestrator's ruling). A card that is grey says
+  why when it is pressed, left of the hand, in every raid: POST YOUR CREW FIRST, NONE LEFT, ONE TRAP A TURN, ONE ROADBLOCK A TURN. Words are proposals. `RaidBoardPress` is a part of the board.
+
 New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
 
 Open questions for the designer:
@@ -21922,7 +21937,6 @@ Open questions for the designer:
   first run never sees it in the fights that follow, and nothing says so. Default: it sells four-wedge stickers, as the reward after a fight does.
 - **A trap on the road springs only when it is pressed**, and nothing says so: a JAM was bought, laid, driven over, and did nothing. Default: in the first raid the word PRESS in marker beside the ring the
   first time somebody stands in reach.
-- **NETWORK** opens the port's old map (E3.T3, READY . GOES), another game to a newcomer. Default: hidden in the first campaign until its last uses are on the city.
 - ISSUE on the wares of the MAINFRAME. Default: BUY.
 ## The mouse that plays (31 Dec, doors)
 - 2,000 tests send moves to the rules or signals to the signs; none pressed the screen. `tools/playtest/play_by_mouse.py` does nothing else (docs/TEST_SUITE.md). What it found first and what became the rule:
@@ -21945,23 +21959,6 @@ Open questions for the designer:
   rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
 - **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
 - **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.
-
-## Raid board: STAMPEDE shows what they run from (2026-12-31)
-- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
-- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
-- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
-
-## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
-- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
-  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
-- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
-  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
-- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
-- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
-  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
-- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
-- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
-- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
 - While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
 - A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
 - Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
@@ -22114,6 +22111,122 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - An elite's heartbeat no longer puts the picture in the dark: as the door shuts all of the room's light turns red and goes back in four steps (`passages.in_elite.beat`, `rooms.lock.beat`); the light falls behind the wheel only after it. This closes the open question of the last section: the orchestrator said yes, by the designer's rule that nothing goes dark. The designer has not answered it in person; their word wins.
 - `tools/transition_lab/street_walk.tscn` plays a whole street of the real game, every room in and out, and prints how long each way takes and how long the camera stands in it.
 - The worst three of that walk, mended: (1) every ordinary fight stood in the same room. Now three take turns by the step of the street: the tanks, cold lockers with one door torn off, shelves of eggs with a row hatched (`RoomStory`). (2) The camera stood half a second in the open room before the door shut; it is 0.2 s now (fight 1.55 s, elite 1.97 s, rack 1.65 s, each 0.3 s less). The order of this morning, to see the lit room first, still holds; its test asks for 0.14 s instead of 0.44 s. (3) The shop's window was a dark hole on the way in: the room shines there (`passages.in_shop.shine`) and has its own light when its page comes.
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
+
+## Raid board: BACKFIRE is one shot in one line (2026-12-31)
+- Seen from the side: roadblock, truck, car. The car shoots a jet of fire under the truck while it still shoves and lifts it by its tail (0.8 s); that is the picture before the name. The truck is thrown back on to the car: name on it, loop round both, digits after.
+- The second truck waits farther back, so that it covers nothing.
+
+## 2026-12-31: what is not a combo, held against STAMPEDE: BLACKOUT, KILL SWITCH, JAM
+
+Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT, ROADBLOCK, KILL SWITCH, ACCELERANT and FALSE ALARM, and the two or three weakest again. Rules unchanged; view only.
+
+- **One of them, large, in all three.** BLACKOUT and JAM from close are now about one unit, a trooper where one is near enough, because only a trooper has a face and arms. It changes places with whoever stands foremost at the same corner (in the picture only).
+- **BLACKOUT:** the box blows in its face, and afterwards its torch shines into ours. New look words "box" and "gropes". `trap_dark.md` 0.
+- **BLACKOUT on the map** (the orchestrator: this is what is mostly seen): whole blocks flare up and go out from the box, the signs in it have torches as long as it is dark, and one walks into another. No black disc: the edge follows blocks, houses keep a little of their tone. `RaidBoardPart.symbol` can give a sign a torch.
+- **JAM:** two cars of its own, one takes its legs, one stops at its knees; it beats on the hood. New part `RaidBoardPinch`, new look word "pinch". 0.4 and 0.5 s longer than its board. `trap_jam.md` 0.
+- **KILL SWITCH stays on the map** (the camera goes down only for what CURRENT.md names). The unit stands large *over* the map instead, in a small view of its own, for about 2 s. It is destroyed, so it breaks into 0s and 1s. `burn_card.md` 0.
+- **Left as they are:** ACCELERANT (it is about the fire in the bar, not about somebody), FALSE ALARM and the ROADBLOCK set down (readable on the map; what they lack is in the report of the films branch).
+- **ARROWS_LONG 270 to 290:** the arrows of FALSE ORDERS are 286 m long since the close view behind the squad; with 270 the last was never written before POWER added its own.
+
+**Open question for the designer:** may a unit stand large over the map for a moment, as KILL SWITCH does it now, or should the map show signs only? Default: yes, only where a card ends somebody.
+## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
+- While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
+  of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
+- The climb has clear air (`helix.haze`, metres: from where, how far it lets see); the street's own haze made its city grey. It comes and goes in
+  `WorldLookData.air_seconds` (the climb begins in the last picture of the way there: no cut), and a rig that leaves late takes nothing from the next one.
+- `HelixRouteData.is_low` is gone: the street is in every picture of the climb, so the climb always waits for it.
+- A few wide roads carry a stream of white and red traffic light toward the foot (`helix.lead`: strength, how far beside the foot a road may pass, how far out), the avenue past the square too (`ws_stream`); the overview looks down a
+  little more steeply (`helix.overview.up` 0.12 -> 0.31), or the houses hid every road.
+- The street's dark paving ends some way from its street (`ws_paved`): from high up it had covered the river as well.
+- A path of the run goes on BEHIND a board that hangs over the road (`StreetRouteOverlay.covers`), as it does behind the Core's bridges: no line over "24 H".
+- Steam in the street is broader at its foot and thinner, so that no column looks like somebody standing there. No people anywhere: there is a test.
+
+## 2026-12-31 - Uniques, healing and the exported game (group "raidend", orchestrator's order of 15:30)
+- A unique in the campaign's deck is shown as the four-wedge fight plays it, everywhere: that fight's card, rule and price (`UniqueCard`, `BCardText.of`). No rule changed.
+- `StreetSession.heal_gives(n)` says what a heal gives now, in the integrity the bar shows; the shop, SERVER RACK, first aid and events show it. At full health it is 0.
+  A room that is still ahead (`BStreetInfo`) keeps the usual number, for nobody knows the health on arrival.
+- An exported game showed none of 1,327 of the kit's pictures (the boss's paper, fight header, guide, weapon cards, talent wheel): it holds them only as the
+  engine imported them, and `FwKit.load_png` read the file itself. It now takes the imported picture when there is no file; they are imported without loss.
+- All three export presets ship the same files, the fonts' licences among them, as those licences ask.
+- `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
+- The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
+- START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
+- The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
+- Merged with group world's haze by height (`World.SEES`, `CLEARS`): theirs is the street's air, the climb's `ClimbAir` comes over it. Their dark wet road keeps its
+  colours; it only ends where `ws_paved` ends.
+- The raid's house builder now fills open ground with low houses wherever near houses stand (batch 26 / 27), so they stood on the Core's square too. Near houses
+  leave `GenomeCore.ground()` free (`CityNear.of_spot`); the raid's own quarter is untouched.
+- One city from two (orchestrator, 2026-12-31): the light of the far city keeps together by ONE map, `CityQuarters` (group world: lit hearts, dark ground between, a warm and a neon colour, quiet round each place); `cv_blocks` reads it too, the city's two noise patterns are gone. On the map (`on_map`) ground that is not ours has the city group's light (green quarter, neon quarters, main roads as guides) and each district of ours its leading hue (`CityHues`, was `CityQuarters` in e3b407d0f); from low down all is world's. The shaders of the far city belong to the group city.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+- The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
+- The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
+  two halves of the door before the camera is there; it never did, because it was painted before the last room had its lock. ELITES still have their dark heartbeat
+  (storyboard c1, `in_elite.dark`): open question for the designer.
+- A mass of the city that is seen from so near that a pixel is under 2.6 m of its wall gets a front (`wl_front`): plaster between piers, ledges, framed windows, ink
+  at its edges, and people at home though the quarter is unlit.
+- What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
+  traffic stands for them. 150 000 triangles fewer in the climb's overview.
+- The far city's masses are cut into tiles of 1000 m (`CityFar.masses`, `CityViewMesher.mass_tiles`): what is behind the camera is not worked on. `CityFar.mass`
+  puts them together for whoever has to look at each.
+- From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
+  that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.
+
+### 2026-12-31: the raid board costs what the street costs (world)
+- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
+- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+### 2026-12-31 - The start of the game: the city from the first second (branch claude/helper-world)
+
+Measured from outside with `tools/transition_lab/cold_start.tscn` (a cloud machine, software drawing, 1280 x 720).
+
+- **The engine's start picture is the title's own city** (`assets/title/boot_splash.png`, taken with `tools/transition_lab/splash_shot.tscn`, no longer
+  the old violet plate). It is there about half a second after the start; the real city takes its place where it stands. `World.show_before` keeps it
+  while the card draws its first picture (3 to 4 s here); before, that time was an empty dark screen. **Take it again whenever the city's look, the
+  title's stand or its light changes.**
+- **`CityShelf`**: the far city and the houses round our HQ are kept in `user://world` (4.7 MB), named by a hash of the scripts and content they are made
+  from and the engine. 5.0 s of building become 0.4 s of reading. No file, a broken one or another build's: it is built, as before. Only the game's own
+  city; tests keep nothing.
+- **The notebooks' covers** (2.7 s on the main thread before the title) are painted by a thread once the title is seen (`NbCoversAhead`); whoever opens a
+  notebook earlier waits for them.
+- **The old map's model** belongs to NETWORK alone: `MapAhead` has it made once the player has stood in the city for 3 s, or at once when NETWORK is
+  opened. CONTINUE itself stops waiting for it with `BCityStore` (branch claude/helper-1).
+- Open: 13 to 15 s of every start are the engine reading 338,000 lines of scripts on one thread, before the first line of the game runs. The heavy
+  autoloads, the World and the title hang together in one knot of 1,189 files.
+
+### 2026-12-31 - An exported game was broken in two ways (branch claude/helper-world)
+
+Found by raidend, checked with `godot --export-pack` and the pack played beside the editor.
+
+- `scripts/city3d/id_capture.gd` used `Png16` from `tools/`, which no export holds: that script, and with it RunManager and 28 more loads, did not
+  compile. `png16.gd` lies in `scripts/city3d` now.
+- `@export var x: PackedInt32Array = []` loses the values its .tres gives it when the project is exported: 65 lists in 33 files came empty, all the
+  raid's numbers per raid and all combo values. Written `= PackedInt32Array()` they arrive (43 declarations in 7 scripts, no value changed). All 46,204
+  stored values of content, scenes and assets are now the same in the pack as in the editor.
+- `test_export_whole.gd` watches both. After a change of a script's exported lists, `.godot/exported` must be deleted before an export: Godot keeps the
+  converted files and does not notice.
+### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
+
+- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+### The shop's upper half, a first picture (2026-12-31; replaced in part by the next entry)
+- The clerk's terminal is gone. `BShopHatch` is the hatch: the implant for sale hangs there with its price tag, those carried lie on the sill under YOURS. One paper tells of the chosen thing, and one sticker under it (ISSUE or UPGRADE) does it. Nothing scrolls. A long text is written smaller.
+- All carried implants cost the same to upgrade, so one price tag hangs beside UPGRADE instead of one per chip.
+- UPGRADE is a sticker on a sheet of backing paper on the board; MED PATCH is the first-aid kit on the counter with its tag. LEAVE has no second line.
+- Goods, prices and move ids are the same.
+### The shop sells for the deck the fights are played with (2026-12-31; orchestrator's order of 14:39)
+- `FwSeamConfigData.shop_goods` (on): the MAINFRAME offers three stickers of the four-wedge deck (`FwLoot.roll_shop`, seeded campaign stream, content id ties), and a bought one goes into the runner's `fw_cards`. Until now everything it sold went into the old Takeover deck, which no netrun fight uses.
+- **Odds** are those after an elite (30 / 45 / 25), because the old shop used the richer row too. **Prices** are today's: $8 / $12 / $18 by rarity (`PriceRules.fw_card_price`).
+- UPGRADE, CALIBRATE and REMOVE of old cards and the implants' UPGRADE are refused and not shown: the four-wedge engine knows no upgrades. Whether REMOVE comes back for won stickers is the orchestrator's decision.
+- **Saves:** an added key `shopGoods` (from which input on the shop is the new one), no new format number. An older save replays under the old rules and has the new shop from loading on; a shop that is open at that moment keeps its implant and MED PATCH and has no stickers.
+- **Implants are described by their four-wedge row** wherever their paper is shown (`ImplantChipDress.description`; the ARCHIVE too). Their own texts tell of the old fight ("Snap nudge: ... (corpAllAct: doubles) ...") and stay in the generated files for it.
+- **The page:** the three stickers fill the board; the price tag is the button (`BTakeTag`: TAKE and the price in one). What is too dear has a grey price with a red stroke, and no sentence. The hatch has its own frame where no room is behind it. This replaces ISSUE, UPGRADE and the sheet of backing paper in the entry above.
 
 ## 2026-12-31: The table of notebooks is not black (designer)
 - "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
@@ -22126,3 +22239,40 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - After KEEP the picture jumped to the whole city for 0.8 s and back: the city took its camera back before the board had gone (`RaidFromCity._leave`). It gets it when the board has left.
 - On the way up from a raid the small photos of who starts from a place stood still on the screen. They stay at their places (`CityHand.pin`); a place that is lost has none, and its sign goes from the card of who started there at the same moment.
 - The news of a run drew a raid's way straight from SOLACE HQ, which was not the one its rules then found. The news say which place they want; the way is drawn when it is known, as on the city at rest.
+- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds` (a street is in play or it is not: those they walk and those with a piece of ours shine, the rest keeps `heed_least`), `front_size`, `tail_size`, `tail_dark`, `count_size` (only the first of them is large and lit; equal ones are one sign with a number), `site_big`, `site_beside` (the site they come for is the large one, whoever holds it stands beside its sign), `floor_quiet`, `floor_ours`, `floor_alarm`, `floor_beat` and the three `floor_*_reach` (the city is dark along the streets in play, light round our places, red at the site in their last turn), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### 2026-12-31 - The title keeps its dark towers; the start picture is part of the gate (branch claude/helper-world)
+
+- Fronts on far masses (`wl_front`) belong to the ring round the Core, and to every view from down in a street. On the title, on the flight and in the
+  climb's overview their far houses are dark again. The evening light round our HQ is on the map only.
+- `tools/transition_lab/splash_shot.tscn -- --check` compares `assets/title/boot_splash.png` with the living title: "SPLASH IS OLD" and exit code 1 when
+  the city's look has moved on. It compares pictures, not files: a change nobody can see is none.
+### Everything a campaign gives is for the deck the fights are played with (2026-12-31; orchestrator's order of 15:30, ten points)
+- All of it hangs on the one switch `FwSeamConfigData.shop_goods` and the one save value `shopGoods` of the entry before this. A campaign that was begun earlier replays as it was played (its first implants too: `BCampaignSession.new_campaign(..., p_goods)`) and has the new goods from loading on. No new format number.
+- **Implant UPGRADE** is gone from the page after a netrun. **The stash** has no UPGRADE; an event that would upgrade a sticker (CRATE) gives its own fallback, and its page says so beforehand.
+- **Boss prep** (the old POWER cards after the last rack of a tier 3 street) gives way to the four-wedge offer; beside it the old rule for **uniques** holds again (`RewardRules.unique_roll`: by class level, three to choose from, one per campaign). A unique brings no old dead card and takes no health outside the fight: its four-wedge row says what it costs.
+- **SUPPLY LINES and the black market's BUY** roll the four-wedge offer, every sticker with the same weight (no enemy's table). **OPEN SOURCE**: one more sticker in an offer, after a reroll too.
+- **SELL and REMOVE** take won or bought stickers only (`StreetSession.won_stickers`), never what the deck began with. REMOVE's price is the old one and rises as before. It hangs as a price tag on the sticker in the shop's open book.
+- **Hacks:** the effect "1 POWER card" is out. ARMOR takes 2 health from each of the HQ boss's wedges, KILL starts its enrage 4 turns later (`hackBossHp`, `hackEsc`, the exported levers); until now neither reached the four-wedge fight. Heat has no effect in the fight, as before.
+- **REGULATOR** is not offered (state DROP in the four-wedge table: it would do nothing).
+- **Every page that shows a deck** asks `FwStreetAdapter.shown_deck`: the map's note and sheet, the reward page's sheet, the dossier's count, the ARCHIVE's stickers and marks. A sticker without a rules line in its data (AMP, RANGE, the statuses) has one in `FwCardWords`.
+
+## 2026-12-31: Raid upgrades are on for new campaigns, weapons and traits are out (group raidend, batch 30)
+- Built on the designer's two answers above. `upgrades_won` is on; `BCampaignSession.old_raid_out` is set for a campaign in the city that begins now, and the save says it (`raidUpgrades`, format 15). An older save replays with it off: its weapons, Armory and credits stay. Every page before and after: `docs/storyboards/raid/gains.md`.
+- Defaults of ours, not ruled: (1) the pick before the first raid lies ready from the start but is asked only after the first run, so that a new campaign opens on the city. (2) A pick can be declined (TAKE NONE). (3) The ARMORY sells pieces for the next raid before one is called too, not only while one waits. (4) Somebody with no room drops an upgrade they choose.
+- BENCH and FIELD stay: who is benched is not in the raid, helps in fights and pays through BENCH talents. The browser's raid has no bench.
+- Out by name, for only the old raid reads them: BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT, weapon slots, orders, merges.
+
+## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
+- "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
+
+## 2026-12-31: The case file after batch 30: three lines that were no longer true (group end)
+- Raids on the city are told by what they are about: NOTHING FOUND or EVIDENCE FOUND, with what our HQ lost of it; it said HELD and "HQ HIT, HELD" also when our HQ was not hit. PURGE stands only before a raid the rules call one (today none).
+- The report counts raids "without result" (all evidence burned) instead of "clean" and "damaged", which counted raids that found evidence as clean. NETWORK AT CLOSURE is SITES AT CLOSURE, exploits are hacks as everywhere else, and nobody is "reserve": whoever is at home and not benched stands in the raid. Wording: the helper's choice.
+
+## 2026-12-31: Batch 30 (orchestrator)
+- **The first measurement on the designer's computer** (batch 29): city, street and fight above 400 pictures a second, the raid 61, held back by our own code on the processor and not by the card. So no picture quality goes; the raid's code is made cheaper first, then a freeze of 5 s in the city and two jerks a second in the street.
+- **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
+- Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
+- **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.

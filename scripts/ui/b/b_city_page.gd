@@ -1,11 +1,10 @@
 class_name BCityPage
 extends BView
 ## The city as the campaign's map (screens `map` and `brief`): it shows a `CityCampaign`, asks for moves in the rules' own words, and holds the way down
-## into a run and the news of the one that is over. What the city has no sign for yet is behind NETWORK, the port's own map (`BMapView`).
+## into a run and the news of the one that is over.
 
 ## The camera stands in the street: the run's own page may come (`holds` is over).
 signal in_street
-signal network_requested
 ## The raid at hand is to be played.
 signal raid_requested
 ## A raid is over and told: the screen of the rules may come.
@@ -15,7 +14,6 @@ signal hq_requested
 ## The city tells what a run has brought (`on`), and is done with it.
 signal telling(on: bool)
 
-const NETWORK := "NETWORK"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
 const STARTS_HERE := "RUNS START HERE"
@@ -48,6 +46,8 @@ var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
 var _cover := Control.new()
 var _pieces: RaidPieces
+## Raid upgrades are being chosen (null: none is due).
+var gains: RaidGainSheet
 var _signs: Dictionary[StringName, RaidSticker] = {}
 
 
@@ -113,7 +113,6 @@ func _init() -> void:
 			hq_requested.emit()
 		else:
 			_open_person(round.view.model.crew.find_custom(func(p: Dictionary) -> bool: return int(p.get("site", CityViewModel.NOWHERE)) == site), true))
-	round.view.site_picked.connect(func(_site: int) -> void: _network_up(round.view.look.lean_seconds))
 	round.view.level_pressed.connect(_open_person.bind(true))
 	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
@@ -338,7 +337,7 @@ func _arrived(_site: int, _person: int) -> void:
 
 # --- The stickers ---------------------------------------------------------------------------------
 
-## What can be pressed besides the city itself: HQ and MARKET over the hand, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+## What can be pressed besides the city itself: HQ and MARKET over the hand, the raid at hand in the corner; at the place just won the question where its runner stays.
 func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
@@ -360,52 +359,40 @@ func _deal() -> void:
 	if not asks.is_empty():
 		_ask(asks)
 		return
+	if gs.c.screen == BCampaignState.SCREEN_BRIEF and raid == null:
+		raid = RaidOfCampaign.new(self)
+		raid.known.connect(_raid_known)
+		add_child(raid)
+	if _gain():
+		return
 	if _calls:
 		round.view.call_out()
 	_calls = false
-	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
-	var net := _sticker(&"network", NETWORK, RaidSticker.WHITE if raided else RaidSticker.YELLOW, -2.0, network_requested.emit)
-	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
-	net.position = corner - net.size
-	_network_up(0.0)
 	var at := look.doors_at
 	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
-	if raided:
-		if raid == null:
-			raid = RaidOfCampaign.new(self)
-			raid.known.connect(_raid_known)
-			add_child(raid)
+	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
-		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		raid.position = look.raid_at - raid.size
 		_pieces_sign()
 
 
-## NETWORK goes up from its corner as far as it must to lie on no place that can be taken, in `seconds`: the picture moves when one is chosen.
-func _network_up(seconds: float) -> void:
-	var net := sign_of(&"network")
-	if net == null or gs.c.screen == BCampaignState.SCREEN_BRIEF:
-		return
-	var look := round.view.look
-	var to := clear_of(Rect2(look.network_at - net.size, net.size), round.view.coins_at_rest(), look.coin + look.network_air)
-	if seconds <= 0.0 or not Motion.animating():
-		net.position = to
-	else:
-		net.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(net, ^"position", to, seconds)
-
-
-## Where `box` lies on none of the circles of `radius` round `coins`: straight up from its place, as little as it takes.
-static func clear_of(box: Rect2, coins: Array[Vector2], radius: float) -> Vector2:
-	var hit := true
-	while hit:
-		hit = false
-		for c in coins:
-			if box.grow(radius - 0.5).has_point(c):
-				box.position.y = c.y - radius - box.size.y
-				hit = true
-	return box.position
+## Raid upgrades come before anything else of the city. Returns whether they are being chosen.
+func _gain() -> bool:
+	if gains == null and RaidGainSheet.due(gs):
+		gains = RaidGainSheet.new(gs)
+		gains.intent.connect(intent.emit)
+		gains.done.connect(func() -> void:
+			gains.queue_free()
+			gains = null
+			hears(true)
+			_deal())
+		add_child(gains)
+		gains.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hears(false)
+	return gains != null
 
 
 ## The sign beside MARKET: the hand holds what can be bought for this raid, or the people again.

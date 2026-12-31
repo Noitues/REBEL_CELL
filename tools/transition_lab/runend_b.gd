@@ -148,7 +148,7 @@ func _in(gs: BCampaignSession) -> void:
 		gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 	_game.gs = gs
 	_game.refresh()
-	await _until(func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).sign_of(&"network") != null, "the city")
+	await _until(func() -> bool: return _game.view is BCityPage and (_game.view as BCityPage).sign_of(&"hq") != null, "the city")
 	var view := (_game.view as BCityPage).round.view
 	await _wait(READ)
 	_say("a place")

@@ -38,6 +38,8 @@ batches/
 __pycache__/
 world_cost_card.txt
 card_minute.txt
+card_minute.log
+card_minute_import.log
 world_cost.log
 
 # FwKit reads its files raw at runtime: the keep-importer sidecars ship (EXPORT1)
