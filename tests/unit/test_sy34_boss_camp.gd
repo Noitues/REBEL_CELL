@@ -345,7 +345,7 @@ func test_the_hq_fight_screen_shows_the_boss_look() -> void:
 
 func test_the_save_records_the_lever_and_old_saves_map_to_it() -> void:
 	var sv: Dictionary = BCampaignSave.save(BCampaignSession.new_campaign(3))
-	assert_eq(int(sv["version"]), 14)
+	assert_eq(int(sv["version"]), BCampaignSave.VERSION)
 	assert_eq(int(sv["boss1Camp"]), _keep_camp, "the save says boss1Camp")
 	assert_false(sv.has("bossHq"), "and no longer bossHq")
 	var old: Dictionary = sv.duplicate(true)

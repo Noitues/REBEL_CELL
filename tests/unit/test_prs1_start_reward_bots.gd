@@ -148,6 +148,7 @@ func test_taking_an_offer_costs_its_price_and_does_its_effect() -> void:
 	if g == null:
 		return
 	g.c.credits = 5000
+	g.old_raid_out = false
 	var seen: Dictionary = {}
 	for pool in g.sc.reward_pools:
 		var e: Dictionary = g._nr_entry(String(pool))
@@ -155,6 +156,7 @@ func test_taking_an_offer_costs_its_price_and_does_its_effect() -> void:
 			continue
 		seen[pool] = true
 		var gs: BCampaignSession = _to_reward()
+		gs.old_raid_out = false  # weapons and what the workshop sold for them are paid in a campaign of the old raid only
 		gs.c.credits = 5000
 		gs.c.nr = [gs._nr_entry(String(pool))]
 		var e2: Dictionary = gs.c.nr[0]

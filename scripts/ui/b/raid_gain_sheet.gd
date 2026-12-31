@@ -55,7 +55,7 @@ func _ask() -> void:
 
 ## The answer goes up; what the campaign carries then is what the sheet shows.
 func _take(id: String, drop: String) -> void:
-	if _closes or pick.motion_running():
+	if _closes:
 		return
 	var before := gs.c.raid_wins.owed
 	intent.emit(RaidBGains.move_of(id, drop))
