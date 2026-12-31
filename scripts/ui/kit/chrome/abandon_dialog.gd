@@ -2,7 +2,7 @@ class_name AbandonDialog
 extends ConfirmDialog
 ## ART-10 4C (ART_BIBLE v2 §4.13 "Abandon dialog", round 33 `abandon_dialog.jpg`): the confirm
 ## for losing something for good, on 2D's ConfirmDialog / HudDialogPanel (`> CONFIRM // TITLE`,
-## CANNOT UNDO in HARM, yellow CANCEL with the default focus, the pink verb). Under the question
+## CANNOT UNDO in HARM, white CANCEL with the default focus, the pink verb). Under the question
 ## its body in Plex, then the costs (terminal CAPS names, live numbers, two pairs a row), the
 ## Heat line in HARM and what stays in GAIN. View only: the caller says what the costs are and
 ## what a confirm does.
@@ -81,16 +81,15 @@ func _init(question: String, yes_text: String, title: String, body: String = "",
 		box.move_child(extra[i], rule_at + i)
 
 
-## The answers are abandon.py's own stickers (baked by tools/art/bake_menus_r33.py: `dialog_cancel`,
-## `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
+## The verb is abandon.py's own sticker (baked by tools/art/bake_menus_r33.py: `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
 ## them, with the terminal caption under each. A word with no baked art (or a translated one) is
 ## the kit's vinyl sticker in the same fill.
 func _sticker(row: Container, word: String, note: String, paint: Color) -> Button:
-	var safe := paint == HudSkin.VINYL_YELLOW
+	var safe := paint == HudSkin.VINYL_SAFE
 	var shown := String(word)
 	var key := ART_PREFIX + word.to_lower().replace(" ", "_")
-	var art := key if shown == word and ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png") else ""
-	var s := VerbSticker.new(shown, VerbSticker.Fill.YELLOW if safe else VerbSticker.Fill.PINK,
+	var art := key if not safe and shown == word and ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png") else ""
+	var s := VerbSticker.new(shown, VerbSticker.Fill.WHITE if safe else VerbSticker.Fill.PINK,
 		STICKER_PX, SAFE_TILT if safe else VERB_TILT, art)
 	s.pre_translated = true
 	s.name = "Sticker"
