@@ -393,6 +393,8 @@ func test_a_plan_may_keep_the_press() -> void:
 	var button := Button.new()
 	a.add_child(button)
 	button.size = Vector2(200, 100)
+	button.shortcut = Shortcut.new()  # keys reach a button by its shortcut and never by focus (FOCUS1)
+	button.shortcut.events = [_key(KEY_ENTER)]
 	var hits := [0]
 	button.pressed.connect(func() -> void: hits[0] += 1)
 	for keeps: bool in [true, false]:
@@ -402,10 +404,7 @@ func test_a_plan_may_keep_the_press() -> void:
 		Fx.cross(plan, _switch)
 		await wait_until(func() -> bool: return Fx.edge.opening(), 5.0)
 		for down: bool in [true, false]:
-			var e := InputEventMouseButton.new()
-			e.button_index = MOUSE_BUTTON_LEFT
-			e.position = button.get_global_rect().get_center()
-			e.global_position = e.position
+			var e := _key(KEY_ENTER)
 			e.pressed = down
 			get_viewport().push_input(e)
 		assert_false(Fx.edge.running(), "the press ends the edge")
