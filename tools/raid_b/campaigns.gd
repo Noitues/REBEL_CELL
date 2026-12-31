@@ -1,0 +1,27 @@
+extends SceneTree
+## Whole campaigns in the city, to see how hard the raids make them: every fight is won (`dev:win`), every raid is played by its rules by the same simple player
+## (`raid_player.gd`), each seed once with raid upgrades and once without.
+##   godot --headless --path . -s tools/raid_b/campaigns.gd -- --from=1 --to=100 --out=<file.jsonl>
+
+const UPGRADES: Array[bool] = [true, false]
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await process_frame
+	var args := {"from": "1", "to": "1", "out": ""}
+	for a in OS.get_cmdline_user_args():
+		args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
+	var file := FileAccess.open(args["out"], FileAccess.WRITE)
+	var bot: GDScript = load("res://tools/raid_b/campaign_player.gd")
+	for number in range(int(args["from"]), int(args["to"]) + 1):
+		for upgrades in UPGRADES:
+			var start := Time.get_ticks_msec()
+			var told: Dictionary = bot.new().campaign(number, upgrades)
+			told.merge({"seed": number, "upgrades": upgrades, "seconds": (Time.get_ticks_msec() - start) / 1000.0})
+			file.store_line(JSON.stringify(told))
+			file.flush()
+	quit()
