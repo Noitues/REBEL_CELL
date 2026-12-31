@@ -112,6 +112,8 @@ extends Resource
 ## Their machines that are still under way come and stand round it: where (metres along its front and before it), from how far off, when the first
 ## comes, how long after it the next, and how long one is under way.
 @export var hq_round: Array[Vector2] = [Vector2(-20, 20), Vector2(20, 24), Vector2(-46, 12), Vector2(0, 33), Vector2(47, 14), Vector2(-40, 34)]
+## So many metres before its front nothing may stand in the way of the eye.
+@export var hq_free: float = 16.0
 @export var hq_from: float = 130.0
 @export var hq_comes: float = 0.3
 @export var hq_next: float = 0.22

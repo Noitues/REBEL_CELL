@@ -400,6 +400,7 @@ func test_an_hq_with_nothing_left_goes_dark_and_hands_over() -> void:
 	_until(view, RaidBoardPart.ENDING)
 	var ends := _endings(view)
 	assert_eq(ends._how, RaidBoardEndings.How.HQ_FELL)
+	assert_ne(view._open_on, Vector2.INF, "what stands before our house is out of the way")
 	var house: RaidBoardHouse = ends.houses[ends._target]
 	ends._age = ends._late + ends.LOOK.hq_falls + ends.LOOK.hq_falling + 0.05
 	ends._show()
@@ -461,7 +462,10 @@ func test_a_raid_that_stood_in_the_world_already_falls_without_a_picture_in_betw
 	var view := _board("hqfalls", 0)
 	view.show_frame(view.model.frames.size() - 1, true)
 	CityMeshes.of_session().prepare_near("hqfalls", view.model)
+	var ours := world.build_house()
 	world.open_raid(view.stage, CityMeshes.of_session().borrow_near("hqfalls"))
+	world.raid.front(world.at(CityViewModel.HOME), WorldRaid.FULL)
+	assert_false(ours.visible, "our house stands there once, and it is the raid's")
 	view.stage.push(view.closest(), 1.0)
 	var stood := WorldPose.from(CityPose.of(view.stage.camera))
 	world.stand(world.rest(campaign.model()))  # the map lets go of the raid: its camera is home
@@ -471,6 +475,7 @@ func test_a_raid_that_stood_in_the_world_already_falls_without_a_picture_in_betw
 	lost.play(world, view, "hqfalls", [0, 1] as Array[int])
 	assert_true(world.shown().same_as(stood), "at the black door again before anything is drawn")
 	lost.complete_motion()
+	assert_true(ours.visible, "the raid is gone, the city has its own again")
 	Motion.force_live = false
 
 
