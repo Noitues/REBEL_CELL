@@ -2,6 +2,25 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 14. Sheets for the third blind reading, on the hub `6e97064a9`: work `a83ccaa7a`
+
+**The sheets:** `films/critics3_A.jpg` to `critics3_Q.jpg`, one moment each, six numbered stills in order (A1 to A6): the map before, four close, the map after. C has no map after: another moment follows at once there. `critics3_R.jpg` is planning (R1 posting the crew, R2 the plan begins, R3 the plan is laid), `critics3_S.jpg` the map of three full raids. File names and pictures carry only letters.
+
+**Please check:**
+- I do not have pack p15: it is neither in the repository nor on a films branch. I followed your description. If its shape differs, send me the numbers of stills and the size.
+- The game's own name stands in the stills where the player sees it (still 5, in some 4 too). For a reading without names, leave these stills out; tell me if I should cut them.
+- P and Q are new letters: two combos that were not in my part before. A to O kept theirs.
+
+**Mended on the way:** on the joined hub a crew light leans aside from the way of the raid. My crowds did not know that, and the scout at the HQ lay on ROOK's name again. Now they keep off the leaning light and off the names of the crew; where over and under the symbol are both taken, the small marks stand beside it. That touches one line of `raid_board_posting.gd` (it tells the marks how far a light leans). R and S show it; the small map stills in A to Q were taken just before.
+
+**Seen, not touched:** SPILL (its sheet, still 2) first shows a food stall for a moment and only then the bike, elsewhere.
+
+**Tests:** raid regression on the merged hub, tests 322 of 322, bad 0, 494 s. Not run: full suite, schema smoke test, content validation.
+
+### KEY, not for critics
+
+A BACKFIRE, B FALSE ORDERS, C WIPEOUT, D ROADBLOCK FOR GOOD, E MUTINY, F MARKET DAY, G JAM, H STAMPEDE, I BLACKOUT, J CRUSH, K BOOMERANG, L BLIND PANIC, M FOAM, N CAR FIRE, O BUSY HANDS, P FLASHOVER, Q SPILL; R planning, S the map.
+
 ## 13. The nearest is large, names go to the free side: work `74d625727`
 
 - **The nearest unit** is now the large one of its corner and has its white arrow; only a COMMANDER stays before it. So the scout in the HQ picture is still a small mark: it stands with the COMMANDER.
