@@ -21462,5 +21462,5 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 
 - After a raid played in the game a play is offered only with a place in that raid's own streets (`RaidBKeep`, `here`), for the raid's map cannot show another. One
   that fits nowhere there is not offered. The browser build looks all over our ground; without `here` the rule is still the browser's, and held against it.
-- `RaidBCampaign.kind_due`: the raid of the oldest Heat mark crossed; with none, after a fight lost against the boss, the last kind, which comes for our HQ. This is the
-  order the campaign has already.
+- `RaidBCampaign.waiting` / `following`: the raid the campaign has called (a Heat mark's, or after a fight lost against the boss the last kind, which comes for our
+  HQ), and the one after it. The last kind is HARD, the others are not for now; the browser makes one HARD too when a run of tier 2 or 3 draws it.

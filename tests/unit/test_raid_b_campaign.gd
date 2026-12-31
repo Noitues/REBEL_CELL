@@ -143,19 +143,35 @@ func test_hq_lost_or_nobody_left_ends_the_campaign() -> void:
 	assert_eq([_g.c.screen, _g.c.end_kind], [BCampaignState.SCREEN_END, "cell"])
 
 
-func test_which_raid_is_due() -> void:
+func _kind(w: RaidBWaiting) -> int:
+	return -1 if w == null else w.kind
+
+
+func test_which_raid_waits_and_which_follows() -> void:
 	var last := RaidBNextCheck.RULES.last_kind
-	assert_eq(_reads.kind_due(_g, last), -1, "none in a new campaign")
+	assert_null(_reads.waiting(_g, last), "none in a new campaign")
+	assert_eq(_kind(_reads.following(_g, last)), 0, "the first Heat mark's comes next")
 	_g.heat_add(60)
-	assert_eq(_reads.kind_due(_g, last), 0, "two marks crossed: the first one first")
-	_g.c.boss_retry = {"n": 1, "pend": true}
-	assert_eq(_reads.kind_due(_g, last), 0, "a raid of the Heat bar goes before the one after a lost boss")
-	_g.c.raid_q.remove_at(0)
-	assert_eq(_reads.kind_due(_g, last), 1)
+	assert_true(_g.maybe_raid())
+	var w := _reads.waiting(_g, last)
+	assert_eq([w.kind, w.hard, w.is_extra], [0, false, false], "two marks crossed: the first one first")
+	assert_eq(w.stand.crew.size(), _g.c.crew.size())
+	assert_eq(_kind(_reads.following(_g, last)), 1, "the other one is called already")
 	_g.c.raid_q.clear()
-	assert_eq(_reads.kind_due(_g, last), last, "then the boss's: the last kind, for our HQ")
-	_g.c.boss_retry["pend"] = false
-	assert_eq(_reads.kind_due(_g, last), -1)
-	_g.c.boss_retry["pend"] = true
-	_g.c.screen = BCampaignState.SCREEN_END
-	assert_eq(_reads.kind_due(_g, last), -1, "nothing comes after the end")
+	assert_eq(_kind(_reads.following(_g, last)), 2, "else the next mark's")
+	_g.c.boss_retry = {"n": 1, "pend": true}
+	assert_eq(_kind(_reads.following(_g, last)), last)
+
+
+func test_after_a_lost_boss_the_last_kind_waits() -> void:
+	_g.c.boss_retry = {"n": 1, "pend": true}
+	assert_true(_g.maybe_raid())
+	var w := _reads.waiting(_g, RaidBNextCheck.RULES.last_kind)
+	assert_eq([w.kind, w.hard], [RaidBNextCheck.RULES.last_kind, true])
+
+
+func test_the_sites_lie_where_the_city_shows_them() -> void:
+	var there := RaidBCampaign.in_the_city()
+	for s: Dictionary in _g.c.sites:
+		if s["id"] != BCampaignState.HQ:
+			assert_eq(there.district_of.call(String(s["id"])), CityCampaign.place_of(String(s["id"])).x, String(s["id"]))
