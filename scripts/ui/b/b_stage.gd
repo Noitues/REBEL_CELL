@@ -136,10 +136,12 @@ func _open(now: RunOnStreet, key: String) -> bool:
 		return false
 	_key = key
 	_kept = false
-	view = WorldRouteView.new()
+	view = HelixRouteView.new() if route is HelixRouteData else WorldRouteView.new()
 	view.name = "Street"
 	add_child(view)
 	view.setup(route, null, now.current, now.visited, now.options)
+	if view is HelixRouteView:
+		(view as HelixRouteView).tell(now.facts())
 	view.node_selected.connect(_on_selected)
 	view.node_confirmed.connect(_go)
 	view.ready_to_show.connect(_stands)
@@ -204,6 +206,8 @@ func _to_room(gs: BCampaignSession) -> void:
 			_hang_lock(way)
 			_bake_hand(gs)
 		_begin(way)
+		if fight and lock == null and view is HelixRouteView:
+			lock = (view as HelixRouteView).last_lock()
 	elif fight and view.room_now() == null:
 		_hang_lock("in_fight")
 		_bake_hand(gs)

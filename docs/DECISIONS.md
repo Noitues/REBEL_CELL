@@ -1985,6 +1985,16 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
 - The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
 - The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- Seen by a run the Core is black glass with its light inside (`GenomeCore.set_glass`, off for everybody else), its halls have tanks with strands (`WorldRoom.set_tanks`), and up to `helix.low` metres the World is told a near look, so that the street's houses stand at its foot. The Core is the lamp of these pictures: bloom (`helix.lamp`), more of its light on the houses, its mirror in the wet plaza, a lit haze (`HelixGlow`) and two signs (`HelixSign`); red is only a thin line and turning lamps in the length we climb in, a length that is out has cracks in our lime; the crown burns on when DEEP is out, for the boss is still in it. A run with a street's shape (up to four rooms a step, several first rooms; the joined game's HQ run) climbs too: a step is two floors of the Core, its rooms the lower and upper windows of both strands, and one of the model's bridges lies between every two steps (`HelixRouteData.paired`, at most `helix.steps` steps and the crown).
+- A picked or hovered room dims the rest of the picture by a third at most (`hover.cut_level` 0.2 -> 0.68, `cut_desat` 0.7 -> 0.25), in streets and on the climb: the old power cut read as a black screen before every room.
+- The run at their HQ of the joined game goes up THE GENOME CORE: `RunWorld.route` gives the climb for `RunOnStreet.at_their_hq` and `BStage` shows it with `HelixRouteView`. The boss's
+  powers come from the campaign (`RunOnStreet.powers`: out while the site each hangs on is ours). At the crown the fight's lock is the last room's own. In the overview only the
+  rooms walked, on offer and the last have stickers, the others are dots until one is pointed at. A length that is out carries thin lines in our lime. Esc lets go of a picked room
+  for good (`node_selected("")`): it took one press instead of two to go in afterwards.
+- The boss's room at the crown has a light of its own (`helix.last`: white-mint, the brightest room, `RoomLock.light_room`) over the one every fight has. A rack on the way says RACK, only a
+  run's last one TARGET; the crown says BOSS. The memo asks GO IN (BREACH is an enemy's wheel). The bridges of a length that is out carry its thin lime line.
+- The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
+- The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
 
