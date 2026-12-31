@@ -297,6 +297,16 @@ func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_p
 	_page().sign_of(&"pieces").pressed.emit()
 	assert_true(view.choice.market)
 	assert_eq(view.model.goods.size(), 1 + RaidBData.TRAPS.size())
+	view.hand.hot = 0
+	pile._explain()
+	assert_eq([pile.tip.title, pile.tip.visible], ["ROADBLOCK", true], "what it does is told before it is paid for")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not _page().raid.trap_words().is_empty(), 60.0), "their streets are found")
+	view.hand.hot = 1
+	pile._explain()
+	assert_eq(pile.tip._words, _page().raid.trap_words()["JAM"], "in the raid's own words")
+	view.hand.hot = -1
+	pile._explain()
+	assert_false(pile.tip.visible)
 	var cost := RaidBBag.price(g, RaidBShop.ROADBLOCK)
 	view._buy(0)
 	assert_eq(RaidBBag.count(g, RaidBShop.ROADBLOCK), 1)

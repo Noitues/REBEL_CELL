@@ -2,6 +2,7 @@ extends Control
 ## The joined game played by a hand from outside, for a film of what a new player does: the game stands still until the next line comes in, so whoever plays can
 ## look at a still first. Everything goes in as the mouse and the keys; nothing is decided here but the turns of `turn` and `fight`.
 ##   HAND=<file with the lines> SHOTS=<folder> bash tools/cloud/render.sh <out.avi> 10 res://tools/transition_lab/b_hour_lab.tscn
+## KEEP=1 leaves the campaign of the last play to CONTINUE.
 ## Lines: `w SECONDS`, `m X Y` (go there), `c X Y` (press there), `d X Y X2 Y2` (carry), `k KEY`, `p CARD WEDGE` (a card of the hand on a wedge, both seen on the
 ## screen), `send`, `turn`, `fight` (turns to the end, by the greedy player), `win` (dev: the fight is won), `heat N` (dev: that much more Heat), `s NAME` (a still), `q`.
 
@@ -25,8 +26,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var at := ProjectSettings.globalize_path(DIR)
 	DirAccess.make_dir_recursive_absolute(at)
-	for f in DirAccess.get_files_at(at):
+	for f in DirAccess.get_files_at(at) if OS.get_environment("KEEP") == "" else PackedStringArray():
 		DirAccess.remove_absolute(at.path_join(f))
+	if OS.get_environment("KEEP") != "":
+		BJumpDriver.enable()  # its save may hold `win` and `heat`
 	game.slots = BSaveSlots.new(DIR)
 	game.save_path = game.slots.path_of(1)
 	game.session_log_on = false

@@ -244,7 +244,7 @@ func _goods(pg: Control) -> void:
 	head.name = "GoodsHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
-	var one: Label = NotebookPieces.pen(tr("TAKE ONE"), PEN_PX + 2)
+	var one: Label = NotebookPieces.pen("TAKE ONE", PEN_PX + 2)
 	one.name = "TakeOne"
 	one.position = Vector2(pg.size.x - PAD.x - one.size.x, y + (head.size.y - one.size.y) * 0.5)
 	pg.add_child(one)

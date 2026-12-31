@@ -1338,7 +1338,7 @@ func _build_reward(k: StringName) -> void:
 	if o.supply:
 		var supply: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs
 		note = supply if note == "" else supply + "  -  " + note
-	_page_head(pg, tr("TAKE ONE") if pages.has(P_CARDS) else tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
+	_page_head(pg, "TAKE ONE" if pages.has(P_CARDS) else tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
 		_build_reroll(pg, o)

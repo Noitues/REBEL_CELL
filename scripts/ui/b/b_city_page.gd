@@ -115,6 +115,7 @@ func _init() -> void:
 	add_child(round)
 	_pieces = RaidPieces.new(round.view)
 	_pieces.intent.connect(intent.emit)
+	_pieces.words = func() -> Dictionary: return raid.trap_words() if raid != null else {}
 	round.view.bought.connect(func(what: String) -> void:
 		_pieces.fly(what)
 		intent.emit(what))
