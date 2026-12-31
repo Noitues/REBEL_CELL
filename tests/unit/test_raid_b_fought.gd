@@ -60,6 +60,11 @@ func test_the_campaign_plays_it_again_and_goes_on() -> void:
 	assert_eq(_g.c.screen, BCampaignState.SCREEN_MAP)
 	assert_eq(_g.c.rctx, {}, "it is fought")
 	assert_null(_reads.waiting(_g, _last))
+	assert_eq(_g.c.raids.size(), 1, "and counted")
+	var rec: Dictionary = _g.c.raids[0]
+	assert_eq([rec["grade"], rec["hq0"], rec["hqAfter"]], [RaidBCampaign.grade_of(after), _campaign().c.hq_hp, _g.c.hq_hp])
+	assert_eq(rec["sitesLost"].size(), after.lost.size())
+	assert_eq(_g.c.doc_held, 1 if after.result.clean else 0)
 	var again := _campaign()
 	again.move(_as_move(played[1]))
 	assert_eq(_told(again), _told(_g), "the same moves, the same campaign")
@@ -94,3 +99,16 @@ func test_what_is_no_finished_raid_changes_nothing() -> void:
 	assert_null(_g.c.raid_b)
 	_g.move(_as_move(moves))
 	assert_false(_g.move(_as_move(moves))["ok"], "no second time")
+
+
+func test_a_raid_is_held_when_everything_was_burned() -> void:
+	var after := RaidBAftermath.new()
+	after.stand = RaidBStand.new()
+	after.result = RaidBResult.new()
+	after.lost = PackedInt32Array([4])
+	after.stand.hq = 60
+	assert_eq(RaidBCampaign.grade_of(after), BCampaignRaid.GRADE_REACHED)
+	after.result.clean = true
+	assert_eq(RaidBCampaign.grade_of(after), BCampaignRaid.GRADE_HELD, "the site is lost in every raid")
+	after.stand.hq = 0
+	assert_eq(RaidBCampaign.grade_of(after), BCampaignRaid.GRADE_OVERRUN)

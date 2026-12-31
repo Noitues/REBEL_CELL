@@ -21474,7 +21474,9 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   HQ), and the one after it. The last kind is HARD, the others are not for now; the browser makes one HARD too when a run of tier 2 or 3 draws it.
 - A finished raid is ONE input of the campaign, `raid_b:` and the player's moves as JSON (`RaidBFought`, `RaidBInput`). The campaign opens the raid itself, plays it again
   and works out the result; the board hands over none. It is refused, with nothing changed, when no raid waits or it is not over. A save is still its seed and its inputs.
-- Not yet told by such a raid: the campaign's list of raids (`BCampaignState.raids`), from which the armory draws its goods and the end page counts, and the milestone for held raids.
+- Such a raid stands in the campaign's list of raids like the old ones: the armory has fresh goods after it, the end page counts it, doctrines and the bench get what every
+  raid gives them. HELD (also for the milestone) is a raid in which everything was burned, for the site they come for is lost in every one; OVERRUN one in which our HQ fell.
+- Open question for the designer: SCORCHED EARTH takes health from the corp's HQ for every raid that costs us a site. With the new rules that is every raid. Kept as it is.
 - The runner's photo at a run's end showed the hacker's face for every class (`RunOnStreet.who` gave the class, not its portrait). Now it is their own, as in the city.
 
 ## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
