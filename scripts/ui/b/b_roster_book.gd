@@ -330,9 +330,7 @@ func health_words(o: BOperativeState) -> String:
 	if is_out(o):
 		var now: Dictionary = gs.run_health()
 		return "HP %d / %d" % [now["hp"], now["max"]]
-	var full: int = gs.full_integrity(o) if gs.fw_perks() \
-		else gs.K.lv("runHp%s" % o.cls) + gs.K.lv("runHpPerLv") * maxi(0, o.lv - 1)
-	return BHqWhy.tr_fmt(TextDb.mark("HP %d"), [full])
+	return ""
 
 
 func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
@@ -474,7 +472,7 @@ func _spread(o: BOperativeState) -> void:
 	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
 		health_words(o), where_words(o)]
 	var ai: int = 0
-	for ln in lines:
+	for ln in lines.filter(func(words: String) -> bool: return words != ""):
 		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
 		l.name = "Note"
 		l.position = Vector2(NOTES_X, y)

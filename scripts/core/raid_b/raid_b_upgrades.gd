@@ -2,7 +2,7 @@ class_name RaidBUpgrades
 extends RefCounted
 ## How upgrades are won (RAID_RULES.md): a raid pays by how much burned, a site by its tier; each pick is one of three, a new one or
 ## a rank more of one we have. With all places taken a new one replaces another with all its ranks. A pure port of `offerPicks`
-## and `pick` in `tools/proto_web/joined2/raid_rules.js`. Nothing of it happens while `RaidBAfterData.upgrades_won` is off.
+## and `pick` in `tools/proto_web/joined2/raid_rules.js`. The campaign asks for it through `RaidBGains`.
 ## The order: `won_...`, then `deal`, then `why` and `take`, and `deal` again until it offers nothing.
 
 const NOT_NOW := "Not now."
@@ -44,7 +44,7 @@ func deal(stand: RaidBStand, wins: RaidBWins) -> bool:
 
 ## Whether taking `id` asks which one it replaces.
 func must_drop(stand: RaidBStand, id: String) -> bool:
-	return not stand.upgrades.has(id) and _kinds(stand).size() >= data.carried
+	return not stand.upgrades.has(id) and kinds(stand).size() >= data.carried
 
 
 ## Why `id` cannot be taken for `drop`, or "". `id` "": keep what we have.
@@ -71,14 +71,13 @@ func take(stand: RaidBStand, wins: RaidBWins, id: String, drop: String = "") -> 
 
 
 func _owe(wins: RaidBWins, picks: int) -> void:
-	if data.upgrades_won:
-		wins.owed += picks
+	wins.owed += picks
 
 
 ## One we do not have and one we have, if there are such, and the rest from both.
 func _drawn(stand: RaidBStand, dice: RaidBDice) -> PackedStringArray:
 	var fresh := Array(data.upgrades).filter(func(k: String) -> bool: return not stand.upgrades.has(k) and _useful(k, stand.crew))
-	var more := _kinds(stand).filter(func(k: String) -> bool: return stand.upgrades.count(k) < rules.ranks)
+	var more := kinds(stand).filter(func(k: String) -> bool: return stand.upgrades.count(k) < rules.ranks)
 	fresh = dice.deal(fresh, fresh.size())
 	more = dice.deal(more, more.size())
 	var out: Array = []
@@ -100,7 +99,7 @@ func _useful(id: String, crew: Array[RaidBPerson]) -> bool:
 
 
 ## The different upgrades we carry, in the order the first rank of each came.
-static func _kinds(stand: RaidBStand) -> Array:
+static func kinds(stand: RaidBStand) -> Array:
 	var out: Array = []
 	for k in stand.upgrades:
 		if not out.has(k):

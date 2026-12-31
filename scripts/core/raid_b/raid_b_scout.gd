@@ -50,9 +50,10 @@ func _wait() -> void:
 
 
 ## Everything `stand` says as plain values, to tell whether two are the same: every field, so a new one cannot be forgotten here. Only what
-## was bought is no question: it changes nothing of the streets (`RaidBShop.hand_over`).
+## was bought and the upgrades are no question: they change nothing of the streets (`RaidBShop.hand_over`).
 func _plain(stand: RaidBStand) -> String:
 	var s := stand.copy()
+	s.upgrades = []
 	s.bag_blocks = 0
 	s.bag_traps = []
 	s.bought_blocks = 0

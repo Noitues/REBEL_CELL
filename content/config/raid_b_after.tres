@@ -47,5 +47,6 @@ upgrade_needs = Dictionary[String, PackedStringArray]({
 "GAS": PackedStringArray("FIRE"),
 "LIGHTS": PackedStringArray("DARK")
 })
+upgrades_won = true
 site_picks = PackedInt32Array(0, 1, 1)
 talents_out = PackedStringArray("LEARN", "TRAINER")

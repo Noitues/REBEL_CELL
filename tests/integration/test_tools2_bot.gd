@@ -204,7 +204,7 @@ func _manage() -> void:
 	# a weapon merge in WAR CHEST, behind the MARKET door
 	assert_eq(await _act("open_market"), "", "WAR CHEST opens")
 	var table := game.overlay as HqTable
-	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.ARMORY], "at its ARMORY")
+	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.leaves_of(table.gs).size() - 1], "at its ARMORY")
 	listing = _listing()
 	assert_eq(String(listing["screen"]), "hq")
 	var merge: String = _first(listing, "lmerge:")

@@ -14,6 +14,15 @@ static func of(s: RaidBState, kind: String) -> String:
 	return " ".join(parts)
 
 
+## What a trap of this kind does with the upgrades `upgrades`, before there is a raid.
+static func at_home(rules: RaidBData, upgrades: PackedStringArray, kind: String) -> String:
+	var s := RaidBState.new()
+	s.rules = rules
+	s.order = RaidBOrder.new()
+	s.order.upgrades = upgrades
+	return _does(s, kind)
+
+
 ## The same for the trap that stands on corner `n`: how long it lasts there and what makes it so, and whom it does nothing to; "" without one.
 static func on_corner(s: RaidBState, n: int) -> String:
 	var t := RaidBTraps.at(s, n)

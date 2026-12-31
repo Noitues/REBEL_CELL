@@ -45,7 +45,7 @@ func lv(id: String) -> int:
 
 ## The armory rule is on (campaign lever armoryRule).
 func on() -> bool:
-	return lv("armoryRule") != 0
+	return lv("armoryRule") != 0 and not g.old_raid_out
 
 
 # ---------------------------------------------------------------- seeds and offers

@@ -10,6 +10,7 @@ extends BJumpDriver
 ##                   lowest free).
 ##   - ev:OPTION[:CARD]  on a data event (SY32, page evBot): scrub at Heat 40+, pry with 20+ credits, buy with 30+, sell above 14 cards, a
 ##                   dirty job at low Heat and credits, else leave.
+##   - raid_up:ID[@DROP]  when raid upgrades were won: the first on offer, for the oldest one we carry when there is no room.
 ##   - holster:      the default (first payload by id) is kept: no move.
 ##   - SUPPLY LINES: one reroll when credits allow, then the first offered card by id (page: best card score; the port has no TKB score).
 ##   - assist:OID@W  each bench assist with a target, on the wedge whose position scores best after it (our wedge hp minus the corp's,
@@ -78,6 +79,11 @@ func _choice_move() -> String:
 			if mv != "":
 				_count("doc")
 				return mv
+	if RaidBGains.SCREENS.has(c.screen):
+		var ups := RaidBGains.offer(gs)
+		if not ups.is_empty():
+			_count("raid_up")
+			return RaidBGains.move_of(ups[0]["id"], RaidBGains.carried(gs)[0]["id"] if ups[0]["full"] else "")
 	if c.screen == BCampaignState.SCREEN_NRWARD and gs.K.lv("assist2") != 0:
 		return _nr_op_move()
 	if c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.supply and not c.offer.card_taken:

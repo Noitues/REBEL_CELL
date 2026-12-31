@@ -80,6 +80,7 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 				return no
 	reads.take(gs, now.stand, after)
 	if gs.c.screen != BCampaignState.SCREEN_END:
+		RaidBGains.won_raid(gs, after.result, reads.following(gs, last).kind)
 		gs.raid.after_done()
 	return ""
 

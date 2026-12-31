@@ -1,6 +1,6 @@
 extends GutTest
-## How upgrades are won (`RaidBUpgrades`), against whole campaigns of the browser (`tools/raid_b/upgrades_fixture.js`), and that the game does it
-## nowhere yet.
+## How upgrades are won (`RaidBUpgrades`), against whole campaigns of the browser (`tools/raid_b/upgrades_fixture.js`), and how a campaign of the game
+## does it (`RaidBGains`): what pays one, the choice as a move, the save, and an old save that knows nothing of it.
 
 const ANSWERS := "res://tests/fixtures/raid_b/upgrades_won.json"
 const DATA := preload("res://content/config/raid_b_after.tres")
@@ -16,7 +16,7 @@ func test_upgrades_are_offered_and_taken_as_in_the_browser() -> void:
 	var offers := 0
 	var full := 0
 	for c: Dictionary in file["campaigns"]:
-		var u := RaidBUpgrades.new(_on(), RULES)
+		var u := RaidBUpgrades.new(DATA, RULES)
 		var stand := RaidBStand.new()
 		var wins := RaidBWins.new()
 		stand.campaign_seed = int(c["seed"])
@@ -48,24 +48,8 @@ func test_upgrades_are_offered_and_taken_as_in_the_browser() -> void:
 	assert_gt(full, 10, "a full hand gives one up")
 
 
-func test_nothing_is_won_while_the_switch_is_off() -> void:
-	assert_false(DATA.upgrades_won, "the designer has not said yes")
-	var u := RaidBUpgrades.new(DATA, RULES)
-	var stand := RaidBStand.new()
-	var wins := RaidBWins.new()
-	var result := RaidBResult.new()
-	result.up = 2
-	u.won_at_start(wins)
-	u.won_raid(wins, result, 1)
-	u.won_site(wins, 3)
-	assert_eq(wins.owed, 0)
-	assert_false(u.deal(stand, wins))
-	assert_eq(wins.dealt, 0, "no dice thrown")
-	assert_eq(u.why(stand, wins, "WIRES"), RaidBUpgrades.NOT_NOW)
-
-
 func test_a_copy_goes_its_own_way() -> void:
-	var u := RaidBUpgrades.new(_on(), RULES)
+	var u := RaidBUpgrades.new(DATA, RULES)
 	var stand := RaidBStand.new()
 	var wins := RaidBWins.new()
 	stand.crew = [RaidBPerson.new("MOTH", "FIXER")]
@@ -79,7 +63,110 @@ func test_a_copy_goes_its_own_way() -> void:
 	assert_eq(then.upgrades.size(), 1)
 
 
-func _on() -> RaidBAfterData:
-	var d: RaidBAfterData = DATA.duplicate()
-	d.upgrades_won = true
-	return d
+func _campaign(seed_number: int = 2) -> BCampaignSession:
+	var g := BCampaignSession.new_campaign(seed_number, null, null, BCitySource.maker())
+	g.guided_first = false
+	for i in g.pick_n():
+		g.move("op:%s" % g.c.cand[i].cls)
+	g.move("start")
+	return g
+
+
+## A site of `tier` won as a street does it at its end.
+func _win(g: BCampaignSession, id: String) -> void:
+	g.c.district = {"site": id}
+	g.c.street = StreetState.new()
+	g.c.street.op = g.c.crew[0].id
+	g.c.street.done = true
+	g._after_street("")
+
+
+func test_a_new_campaign_opens_with_a_pick_and_a_site_of_tier_2_or_3_brings_one() -> void:
+	var g := _campaign()
+	assert_true(g.old_raid_out, "in the city, by the switch")
+	assert_eq(RaidBGains.offer(g).size(), DATA.offered)
+	assert_eq(RaidBGains.move(g, "NO SUCH"), RaidBUpgrades.NOT_OFFERED)
+	var first: String = RaidBGains.offer(g)[0]["id"]
+	assert_true(g.move(RaidBGains.move_of(first))["ok"])
+	assert_eq(RaidBGains.carried(g), [{"id": first, "rank": 1}])
+	assert_eq(RaidBGains.offer(g).size(), 0)
+	assert_false(g.move(RaidBGains.move_of(""))["ok"], "nothing lies there")
+	for row: Array in [["C1", 0], ["C2", 1], ["C3", 1]]:
+		_win(g, row[0])
+		assert_eq(g.c.raid_wins.owed, row[1], row[0])
+		if row[1] > 0:
+			g.c.screen = BCampaignState.SCREEN_MAP
+			g.c.nr.clear()
+			assert_true(g.move(RaidBGains.move_of(""))["ok"], "none of them is an answer too")
+			assert_eq(g.c.raid_wins.owed, 0)
+	assert_eq(RaidBGains.carried(g).size(), 1)
+
+
+func test_with_all_places_taken_one_goes() -> void:
+	var g := _campaign()
+	g.c.raid_b.upgrades = PackedStringArray(Array(DATA.upgrades).filter(func(k: String) -> bool: return not g.c.raid_wins.offer.has(k)).slice(0, DATA.carried))
+	var had := g.c.raid_b.upgrades.duplicate()
+	var new := g.c.raid_wins.offer[0]
+	assert_true(RaidBGains.offer(g)[0]["full"])
+	assert_false(g.move(RaidBGains.move_of(new))["ok"], "which one goes?")
+	assert_true(g.move(RaidBGains.move_of(new, had[1]))["ok"])
+	assert_eq(Array(g.c.raid_b.upgrades), [had[0], had[2], had[3], new])
+
+
+func test_the_raid_reads_what_is_carried_and_pieces_are_sold_before_it_is_called() -> void:
+	var g := _campaign()
+	g.move(RaidBGains.move_of(g.c.raid_wins.offer[0]))
+	g.c.site("C1")["state"] = "claimed"
+	g.c.site("C1")["claimedAt"] = 1
+	g.c.credits = 100
+	assert_true(g.move("%s:WALL" % RaidBBag.BUY)["ok"], "the ARMORY sells before a raid is called")
+	assert_eq(RaidBBag.count(g, "WALL"), 1)
+	g.heat_add(30)
+	g.maybe_raid()
+	var last := (load(RaidBGroundData.CONFIG_PATH) as RaidBGroundData).last_kind
+	var now := RaidBCampaign.in_the_city().waiting(g, last)
+	var next := RaidBNext.new(RaidBFought.ground())
+	var order := next.order(next.ground.the_city(), now.stand, now.kind, now.hard)
+	order.upgrades = PackedStringArray()  # its streets were found before the choice
+	RaidBShop.hand_over(now.stand, order)
+	assert_eq([order.upgrades, order.bought_blocks], [g.c.raid_b.upgrades, 1])
+
+
+func test_nothing_sells_or_pays_a_weapon() -> void:
+	var g := _campaign()
+	g.c.credits = 1000
+	for move: String in ["ws:slot:%d" % g.c.crew[0].id, "ws:inv", "ws:depot", "ws:vault", "ws:dev:%s" % g.cr.workshop_devices[0], "ws:order:SMG", "arm:w:HQ:0@%d" % g.c.crew[0].id, "arm:d:HQ:0"]:
+		assert_false(g.move(move)["ok"], move)
+	assert_eq(g.c.credits, 1000)
+	assert_eq(g.armory.stations().size() + g.merge.moves().size(), 0)
+	g.c.hq_hp -= 3
+	for n in 60:
+		g.roll_netrun_reward()
+		assert_gt(g.c.nr.size(), 1, "no empty page")
+		for e: Dictionary in g.c.nr:
+			assert_true(e["kind"] in ["op", "imp", "impup"] or e["id"] == "repair", str(e["id"]))
+
+
+func test_the_save_says_it_and_an_older_one_is_played_on_as_it_was() -> void:
+	var g := _campaign()
+	g.move(RaidBGains.move_of(g.c.raid_wins.offer[1]))
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(BCampaignSave.save(g)))
+	assert_eq([int(kept["version"]), int(kept["raidUpgrades"])], [BCampaignSave.VERSION, 1])
+	var again: Variant = BCampaignSave.load_save(kept, null, null, BCitySource.maker())
+	assert_true(again is BCampaignSession, str(again))
+	assert_eq(RaidBGains.carried(again), RaidBGains.carried(g))
+	# format 14: the same campaign as it was played before there were raid upgrades
+	var old := BCampaignSession.new_campaign(2, null, null, BCitySource.maker())
+	old.old_raid_out = false
+	for i in old.pick_n():
+		old.move("op:%s" % old.c.cand[i].cls)
+	old.move("start")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(BCampaignSave.save(old)))
+	d["version"] = 14
+	d.erase("raidUpgrades")
+	var opened: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
+	assert_true(opened is BCampaignSession, str(opened))
+	assert_false((opened as BCampaignSession).old_raid_out)
+	assert_null((opened as BCampaignSession).c.raid_wins)
+	assert_gt((opened as BCampaignSession).armory.stations().size(), 0, "its armory sells weapons as before")
+	assert_eq(int(BCampaignSave.save(opened)["raidUpgrades"]), 0, "saved again, it still says so")

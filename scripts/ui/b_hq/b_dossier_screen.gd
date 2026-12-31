@@ -227,7 +227,7 @@ func rows(k: String) -> Array:
 		KIND_OPERATIVES:
 			for id in _sorted(gs.K.classes):
 				var d: BClassData = gs.K.classes[id]
-				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": tr("CLASS . %d HP") % d.run_hp,
+				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": "CLASS",
 					"text": TextDb.t(d, "raid_role_text"), "cls": true})
 		KIND_TRAITS:
 			for id in _sorted(gs.RK.traits):

@@ -32,7 +32,7 @@ static func make(p_g: BCampaignSession) -> BCampaignMerge:
 
 ## The rule is on (campaign lever mergeAnytime).
 func on() -> bool:
-	return g.K.lv("mergeAnytime") != 0
+	return g.K.lv("mergeAnytime") != 0 and not g.old_raid_out
 
 
 ## Page `wkey(q)`: a weapon key from a key, its upper case, or its key / name without spaces, dashes and case.
