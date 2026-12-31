@@ -22278,3 +22278,8 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - The orchestrator confirmed the four defaults of batch 30: the first pick after the first run, TAKE NONE, the ARMORY sells before a raid is called, whoever has no room chooses what goes.
 - Every rank II and III card of a raid upgrade is a whole sentence with a subject. The class badge on an upgrade has the sticker's own colour, no black disc.
 - Not changed, only proposed (REPORT.md of helper 1): less evidence in the second raid (`wave_evidence`, second number, 62).
+
+## 2026-12-31: The second raid has less evidence than in the browser (orchestrator, on helper 1's measurement; batch 32)
+- `wave_evidence`, second value: 62 → **26**. Ours, not the browser's: with four people instead of five, a strong bot that buys and chooses well held the second raid in 17% of tries, with 26 in about 36% (the browser's own bot: 33%). One number in `content/config/raid_b_ground.tres` undoes it. The first raid stays.
+- `wave_evidence_before` keeps the browser's row: for the parity tests, and for raids fought before this.
+- A save replays its inputs, so raids already fought are replayed as they were, without signatures and with 62 (`raidsFrom` in the save, no new format number); every raid after loading is a new one. Without it a campaign saved in batch 30 with raids behind it would be refused (`tests/fixtures/raid_b/saved_in_batch_30.json`).

@@ -41,6 +41,7 @@ static func stand_of(campaign_seed: int, row: Dictionary) -> RaidBStand:
 	for k: String in from["locks"]:
 		s.locks[k] = int(from["locks"][k])
 	s.pack = from["pack"]
+	s.as_before = true  # with the browser's evidence, not ours
 	return s
 
 

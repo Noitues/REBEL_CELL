@@ -135,7 +135,9 @@ const CONFIG_PATH := "res://content/config/raid_b_ground.tres"
 @export var turn_seed: int = 100003
 @export var late_evidence: int = 12
 ## Evidence on top of the raid's own since the campaign was joined, by kind. Cards more with a PACK RAT.
-@export var wave_evidence: PackedInt32Array = PackedInt32Array([16, 62, 64, 50])
+@export var wave_evidence: PackedInt32Array = PackedInt32Array([16, 26, 64, 50])
+## The same as the browser has it: what its answers are compared with, and what the raids of a campaign were made of before ours differed (`RaidBStand.as_before`).
+@export var wave_evidence_before: PackedInt32Array = PackedInt32Array([16, 62, 64, 50])
 @export var pack_cards: int = 1
 
 @export_group("Lasting works")
@@ -158,8 +160,8 @@ func validate() -> Array[String]:
 		out.append("ring_least: at least as many as starts")
 	if last_in.size() != 2:
 		out.append("last_in: one for the second group, one for the third")
-	if wave_evidence.size() != last_kind + 1:
-		out.append("wave_evidence: one for each kind of raid")
+	if wave_evidence.size() != last_kind + 1 or wave_evidence_before.size() != last_kind + 1:
+		out.append("wave_evidence, wave_evidence_before: one for each kind of raid")
 	if view_last.is_empty():
 		out.append("view_last: at least one view")
 	return out

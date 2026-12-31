@@ -72,7 +72,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
 		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
-		"shopGoods": gs.fw_goods_from}
+		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -130,6 +130,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	gs.fw_goods_from = goods_from
 	gs.c.fw_goods = false
 	gs.goods_step()
+	gs.raids_from = int(d.get("raidsFrom", BCampaignSession.NEVER))  # a save without the key had fought its raids without signatures and with the browser's evidence
+	gs.raids_step()
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= 8 else 0  # SY28 migration: format 7 = wheel2 0
@@ -176,6 +178,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	if (want is Dictionary or d.has("route")) and RaidDigest.canon(BRaidState.normalize(route_of(gs))) != RaidDigest.canon(BRaidState.normalize(d.get("route"))):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	gs.sell_four_wedge()
+	gs.raids_as_today()
 	if d.get("log") is Array:
 		var L: Array[Dictionary] = []
 		for x in d["log"]:

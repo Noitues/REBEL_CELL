@@ -170,3 +170,40 @@ func test_the_save_says_it_and_an_older_one_is_played_on_as_it_was() -> void:
 	assert_null((opened as BCampaignSession).c.raid_wins)
 	assert_gt((opened as BCampaignSession).armory.stations().size(), 0, "its armory sells weapons as before")
 	assert_eq(int(BCampaignSave.save(opened)["raidUpgrades"]), 0, "saved again, it still says so")
+
+
+func test_a_campaign_with_two_raids_behind_it_opens_and_has_the_new_ones_from_then_on() -> void:
+	var was := BCampaignSession.dev_allowed
+	BCampaignSession.dev_allowed = true  # the bot that played it won its fights by `dev:win`
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/raid_b/saved_in_batch_30.json"))
+	var then := []
+	var opened: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker(), func(g: BCampaignSession, _at: int) -> void: then.append(g.c.raids_now))
+	assert_true(opened is BCampaignSession, str(opened).left(300))
+	if opened is BCampaignSession:
+		var gs: BCampaignSession = opened
+		assert_eq(gs.c.raids.size(), 2)
+		assert_false(then.has(true), "what it had fought is played again as it was")
+		assert_true(gs.c.raids_now)
+		assert_eq(gs.raids_from, (d["inputs"] as Array).size())
+		assert_false(RaidBCampaign.in_the_city().stand(gs.c).as_before)
+		var kept: Dictionary = JSON.parse_string(JSON.stringify(BCampaignSave.save(gs)))
+		assert_eq(int(kept["raidsFrom"]), gs.raids_from)
+		var again: Variant = BCampaignSave.load_save(kept, null, null, BCitySource.maker())
+		assert_true(again is BCampaignSession and (again as BCampaignSession).c.raids_now, str(again).left(300))
+		d["raidsFrom"] = 0
+		assert_false(BCampaignSave.load_save(d, null, null, BCitySource.maker()) is BCampaignSession, "without that the save would not open: the raids went another way")
+	BCampaignSession.dev_allowed = was
+
+
+func test_the_second_raid_has_our_evidence_and_only_what_is_compared_with_the_browser_has_its_own() -> void:
+	var ground := RaidBFought.ground()
+	var stand := RaidBStand.new()
+	stand.campaign_seed = 2
+	stand.held = PackedInt32Array([ground.the_city().start[0]])
+	var next := RaidBNext.new(ground)
+	assert_eq(next.order(ground.the_city(), stand, 1, false).more, ground.rules.wave_evidence[1])
+	stand.as_before = true
+	assert_eq(next.order(ground.the_city(), stand.copy(), 1, false).more, ground.rules.wave_evidence_before[1])
+	for kind in [0, 2, 3]:
+		assert_eq(ground.rules.wave_evidence[kind], ground.rules.wave_evidence_before[kind], "one number is ours")
+	assert_lt(ground.rules.wave_evidence[1], ground.rules.wave_evidence_before[1])
