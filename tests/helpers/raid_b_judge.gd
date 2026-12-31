@@ -84,6 +84,9 @@ func play(path: String) -> void:
 			longest = maxf(longest, time)
 			stopping += time
 			stopped += 1
+			if stops.any(func(w: RaidBStop) -> bool: return w.units.is_empty() and w.what in [RaidBStop.What.NEAR, RaidBStop.What.MOVE, RaidBStop.What.VOICE, RaidBStop.What.DOOR]):
+				wrong.append("%s, %s: a stop does not say whom it is about" % [f["name"], place])
+				return
 			if _differs(f["name"], place + " stops", {"l": then["stops"]}, {"l": RaidBTold.stops(stops)}):
 				return
 		if f.get("words", false) and (_differs(f["name"], place + " words", {"l": then.get("say")}, {"l": RaidBTold.report(raid.state.report)}) or _differs(f["name"], place + " talents", {"l": then.get("works")}, {"l": RaidBTold.worked(raid.state.worked)})):
