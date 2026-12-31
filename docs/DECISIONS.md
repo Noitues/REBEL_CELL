@@ -22318,3 +22318,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+### 2026-12-31: The city behind our street steps back while the whole run is looked at (asked for by group "rooms", built by "world")
+- `World.step_back(share)`: all of the city but the prepared street loses light, by `WorldLookData.steps_back` (0.58 of the light, which looks not quite a third
+  darker); its windows stay lit. No new shader: it goes through `street_dark`, which city and street take apart. It comes back by itself on the way up to the city.
+- The page of the run says how far (`WorldRouteRig.over`, 0 at the choice, 1 at the overview).
+- `shaders/city_view/sky_cars.gdshader` also drives the lanes over the run (`RunSky`): tell group "rooms" before its uniforms change.

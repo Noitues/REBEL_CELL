@@ -33,6 +33,10 @@ const SEES := Vector2(24.0, 130.0)
 const CLEARS := Vector2(38.0, 110.0)
 ## Between these shares of the way (`fronts`) the light climbs the street's fronts: late and quickly, or they stand there half made.
 const CLIMBS := Vector2(0.14, 0.62)
+## Light left where all is out: `NIGHT` in world_street.gdshaderinc.
+const NIGHT := 0.13
+## The city has wholly stepped back (`step_back`) once the camera is so far down at the street (share of `WorldLookData.low`).
+const STEPS_BACK_BY := 0.2
 ## `set_street_power`: as ever.
 const POWER_ALL := 1000000.0
 
@@ -80,6 +84,9 @@ var _power := POWER_ALL  # metres round the street's site that have light
 var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
 var _stood: WorldPose
 var _early := false  # it may be done before the city is open, too
+var _out := 0.0  # how far the lights are out (`set_dark`)
+var _stepped := 0.0  # how far the city behind the street has stepped back
+var _down_at := 0.0  # how far the camera is down at the street
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -281,6 +288,7 @@ func drop_street() -> void:
 	CityMeshes.of_session().drop_spot(street.middle())
 	street.queue_free()
 	street = null
+	_stepped = 0.0
 	set_dark(0.0)
 	open_bay("")
 	_levels()
@@ -335,9 +343,23 @@ func ascend(pose: WorldPose, seconds: float = 0.0) -> CameraRun:
 
 ## The lights of the street and of all that is seen from it: 0 on, 1 out. What shines on its own: `WorldStreet.set_front_light`, `keep_sign`.
 func set_dark(share: float) -> void:
-	_give(_shared, &"street_dark", share)
+	_out = share
+	_dim_city()
 	if street != null:
 		_give(street.mats, &"street_dark", share)
+
+
+## The city behind the prepared street steps back, 0 not at all, 1 by `WorldLookData.steps_back`; the street keeps its light. For whoever shows the
+## whole run. It comes back by itself as the camera leaves the street for the city.
+func step_back(share: float) -> void:
+	if share != _stepped:
+		_stepped = share
+		_dim_city()
+
+
+func _dim_city() -> void:
+	var behind := _stepped * numbers.steps_back * smoothstep(0.0, STEPS_BACK_BY, _down_at) / (1.0 - NIGHT)
+	_give(_shared, &"street_dark", maxf(_out, behind))
 
 
 ## Runs `path` (of `WorldPose`s) with the one camera; start it from `shown()`.
@@ -577,6 +599,9 @@ func _levels() -> void:
 	_sky.set_shader_parameter(&"deep", deep)
 	_give(_shared, &"low_eye", deep)
 	_give(_shared, &"low_fronts", low)
+	if low != _down_at:
+		_down_at = low
+		_dim_city()
 	set_on_map((1.0 - falls(wide, MAP_ENDS)) * (1.0 - deep))
 	_give(_shared, &"from_low", deep)
 	_sky.set_shader_parameter(&"low", low)
