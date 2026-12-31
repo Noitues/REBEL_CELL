@@ -142,39 +142,6 @@ func test_no_word_on_a_face_is_cut() -> void:
 	assert_gt(tag_w, 0.0)
 
 
-func test_the_weapons_screen_draws_sticker_cards() -> void:
-	var game: BGame = add_child_autofree(load("res://scenes/b/b_game.tscn").instantiate())
-	game.new_campaign(4)
-	var g: BCampaignSession = game.gs
-	game.apply_intent("op:" + g.cr.op_classes[0])
-	game.apply_intent("op:" + g.cr.op_classes[1])
-	assert_true(bool(game.apply_intent("start")["ok"]))
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
-	var s := game.overlay as BWeaponsScreen
-	assert_not_null(s)
-	var cards: Array[FwWeaponCard] = []
-	for n in s.find_children("Offer_*", "FwWeaponCard", true, false):
-		cards.append(n as FwWeaponCard)
-	assert_gt(cards.size(), 0, "the market stocks sticker cards")
-	var of: Dictionary = g.armory.offers(BCampaignArmory.HQ)
-	g.c.credits = 0
-	s.refresh()
-	s = game.overlay as BWeaponsScreen
-	for n in s.find_children("Offer_*", "FwWeaponCard", true, false):
-		var c := n as FwWeaponCard
-		var is_w: bool = String(c.name).begins_with("Offer_w_")
-		var i: int = int(String(c.name).get_slice("_", 2))
-		var price: int = int((of["wp"] if is_w else of["dp"])[i])
-		assert_eq(c.price, price, "%s shows the market price" % c.name)
-		assert_eq(c.shown()["poor"], g.c.credits < price and not (of["sold"]["w" if is_w else "d"] as Array).has(i), "%s: poor iff the credits do not reach it" % c.name)
-	g.c.credits = 999
-	s.refresh()
-	s = game.overlay as BWeaponsScreen
-	for n in s.find_children("Offer_*", "FwWeaponCard", true, false):
-		assert_false((n as FwWeaponCard).shown()["poor"], "%s affordable with 999 credits" % n.name)
-	BView.free_buried()
-
-
 # --- WS2 (art NF38): the can't-afford strip sits at its kind's anchor, clear of the banner, the number, the glyph and the number picto --------
 
 ## An oriented rect (centre, half extents, angle in the kit's counter-clockwise degrees, y down) and a disc; true when they overlap.

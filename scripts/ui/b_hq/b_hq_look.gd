@@ -93,6 +93,21 @@ static func glass(edge: Color, fill: Color = GLASS, pad: float = 6.0) -> GlassPa
 	return GlassPanel.make(edge, fill, pad)
 
 
+## The words of a BENCH talent entry ({effect, n}; "" = none).
+static func bench_text(e: Dictionary) -> String:
+	if e.is_empty():
+		return ""
+	var n: int = int(e.get("n", 0))
+	match String(e.get("effect", "")):
+		BCellConfigData.BENCH_XP_ACTIVE:
+			return String(TranslationServer.translate("BENCH: each active operative +%d XP after a netrun")) % n
+		BCellConfigData.BENCH_CREDITS:
+			return String(TranslationServer.translate("BENCH: +%d credits after a netrun")) % n
+		BCellConfigData.BENCH_REPAIR:
+			return String(TranslationServer.translate("BENCH: mends %d /root wedge after a netrun")) % n
+	return ""
+
+
 ## Stars as text (the raid screens' asterisk stars: one per star).
 static func stars(st: int) -> String:
 	return "*".repeat(maxi(1, st))

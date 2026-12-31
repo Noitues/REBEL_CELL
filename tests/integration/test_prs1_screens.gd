@@ -46,6 +46,7 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 	var start: Button = _button_for(game.view, "start")
 	assert_not_null(start)
 	assert_true(start.disabled, "START waits for the pick")
+	assert_eq((game.view.find_child("StartNote", true, false) as Label).text, "PICK SOMEBODY FIRST", "and says so")
 	for o in game.gs.c.cand:
 		assert_not_null(_button_for(game.view, "op:" + o.cls), "a PICK sticker for %s" % o.cls)
 	var pick: String = game.gs.c.cand[2].cls
@@ -88,18 +89,3 @@ func test_the_reward_page_plays_take_and_skip() -> void:
 	assert_eq(cr0 - game.gs.c.credits, int(first["price"]), "the page's price is what is paid")
 	assert_ne(game.gs.c.screen, BCampaignState.SCREEN_NRWARD, "the page closes on a take")
 	assert_gte(rich, 0)
-
-
-func test_the_hq_crew_panel_has_no_recruit_door() -> void:
-	_new()
-	game.gs.move("op:" + game.gs.c.cand[0].cls)
-	game.gs.move("start")
-	var hq: BHqScreen = (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	var holder := Control.new()
-	holder.size = Vector2(1280, 720)
-	add_child_autofree(holder)
-	holder.add_child(hq)
-	hq.setup(game.gs)
-	assert_null(hq.find_child("Door_RECRUIT", true, false), "RECRUIT left the HQ")
-	assert_not_null(hq.find_child("Door_ARCHIVE", true, false), "the ARCHIVE door stays")
-	BView.free_buried()

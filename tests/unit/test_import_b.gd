@@ -26,8 +26,6 @@ const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig
 	"b_raid_view.gd": ["thr"],  # S8c: the raid screen's work order reads rctx `thr` (the Heat mark), not the step
 	"b_end_screen.gd": ["ARCHIVE"],  # A-136: the D1 memo's department label (tr), not the card
 	"b_raid_board.gd": ["REACH"],  # art world r3: the held weapon's REACH chip caption (tr), not the mod
-	"b_weapons_screen.gd": ["DMG", "REACH"],  # SC1b: the weapon card's stat-bar captions (tr), not the talent / mod
-	"b_hq_screen.gd": ["STAR", "ARCHIVE"],
 	"raid_round_resolver.gd": ["sh"],  # SY24: the frame record key of a unit's shield pool (the page frame field), not the plan step "sh"
 	"b_street_run.gd": ["sl"],  # a local dictionary key (the under-street slot), not the plan step
 	"b_jump_driver.gd": ["cr"],  # the credits pay kind, as in b_campaign_session.gd
