@@ -1,5 +1,34 @@
 # World: reports (newest first)
 
+## 8d80bf67 - FINISHED: what the World costs, and a room that no longer draws the city (2026-12-31)
+
+Batch 16 is merged in. The table for every stand is in `docs/handoff/raid_reintegration/WORLD_COST.md`; before and after side by side in `films/world_cost.jpg`
+(before on the left of each pair).
+
+**Counted.** No lights and no shadows anywhere. 15 to 250 draws of the World, 250,000 to 750,000 triangles, up to 13 layers in the street, 210 to 295 MB at 1280 x 720.
+On lavapipe the street takes about 1.45 times as long as the city view, the raid map about 1.75 times.
+
+**Lowered, with no visible change** (moving light stopped, pictures compared pixel by pixel; only the raid pages differ, in about 230 pixels, as two runs of the same code do):
+- In a room the city outside is no longer drawn: 1.37 -> 0.31 of the city view's time. Compared for all seven kinds of room.
+- City view: 555,000 -> 247,000 triangles. Street with a choice open: 492,000 -> 382,000.
+- The street itself is hardly faster (1.52 -> 1.42, and 5 % of that is noise). I found nothing more there that would not be seen.
+
+**What I would worry about on a middling laptop card**, first things first (from the counts, not from a card):
+1. The pixels in the street and at the choice at 1920 x 1080. Smooth edges 2x or a smaller 3D picture would help, but both show a little.
+2. The 500 to 730 draws of the 2D pages at the choice and on the raid map: rooms' and raid board's ground.
+3. The raid's houses as one mesh of 474,000 triangles, and its traffic with 356,000 see-through ones in the closest look: raid board's and cityraid's ground.
+
+**The six leftover objects: not mended.** It is no combination of scripts. The same list, started three times at once, leaves them in one run and not in the
+other two; the count was 6 or 7. They are plain RefCounted objects with reference count 0, so it looks like a race at exit; what makes them I did not find.
+Shortest lists it was seen with: 10 and 14 scripts.
+
+**Checked:** parse and rules clean; precommit's choice 532 tests, 0 failing, 14 pending, red only for the six leftovers; 30 scripts that touch the World
+295 tests, 0 failing; the whole loop from the city through rooms, raid and back filmed and looked at. The full suite was not run.
+
+**Not known:** every time here is lavapipe's. If anybody has a real card: `tools/transition_lab/world_cost.tscn` prints its milliseconds.
+
+**Question to you:** should smooth edges (4x / 2x) become a graphics setting? I have not begun it.
+
 ## 31 Dec 2026, second: finished hash `d838c190`
 
 951ed1cb + batch 12 + batch 13 (ae4df28e) + the points below. Half height and the signs with THE BLOOM are in it; see the report under this one.
