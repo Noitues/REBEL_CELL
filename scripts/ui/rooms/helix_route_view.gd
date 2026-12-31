@@ -8,10 +8,17 @@ extends WorldRouteView
 var powers: HelixPowers = null
 ## Where the boss is fought; there while we go in and are in it.
 var last_room: HqLastRoom = null
+## The warning while the crown is picked.
+var memo: HelixBossMemo = null
 
 
 func _make_rig() -> RouteRig:
 	return HelixRouteRig.new()
+
+
+func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
+	(rig as HelixRouteRig).on_street = climb().is_low(current)
+	super(current, visited, options, animate)
 
 
 ## The campaign's facts of the boss: which of the five powers burn, and what they are called.
@@ -24,17 +31,42 @@ func _refresh(animate: bool, seconds: float) -> void:
 	super(animate, seconds)
 	if powers == null:
 		powers = HelixPowers.new(rig as HelixRouteRig)
+		overlay.arrow_beside = float(HelixRouteData.helix()["arrow"])
+		overlay.behind = (rig as HelixRouteRig).behind_bridge
+		overlay.line_share = float(HelixRouteData.helix()["line"])
+		overlay.target_left = true
+		overlay.target_word = Vector2(HelixRouteData.helix()["target"][0], HelixRouteData.helix()["target"][1])
 		overlay.add_sibling(powers)
 		powers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	(rig as HelixRouteRig).offer(_state["options"])
 	var next := -1.0
 	for id: String in _state["options"]:
 		next = float(data.rooms()[id]["floor"])
+	overlay.dots = base_view == StreetRouteRules.View.OVERVIEW
 	powers.look_at(next, base_view == StreetRouteRules.View.OVERVIEW)
+	_warn(selected_id != "" and climb().is_crown(selected_id) and powers.facts != null)
+
+
+## The boss's memo beside the crown, or none. While it lies there the names stand on it and not on the Core.
+func _warn(on: bool) -> void:
+	if on == is_instance_valid(memo):
+		return
+	powers.names = not on
+	if not on:
+		memo.go(size)
+		memo = null
+		return
+	memo = HelixBossMemo.new(powers.facts, powers.facts.corp_name, Palette.corp_color(StringName(data.corp_id)))
+	add_child(memo)
+	memo.come(size)
+	memo.breach_pressed.connect(confirm)
+	memo.back_pressed.connect(_escape)
 
 
 ## The room of the last fight hangs before the crown (group "end": `HqLastRoom`): while the camera goes back into it, its lock shuts between us and the Core.
 func _find_inside(stand: Dictionary) -> void:
 	_drop_last()
+	_warn(false)
 	if not climb().is_crown(_pass_room):
 		super(stand)
 		return
@@ -50,6 +82,14 @@ func _find_inside(stand: Dictionary) -> void:
 
 func climb() -> HelixRouteData:
 	return data as HelixRouteData
+
+
+## The lock on the door of the last room while we go in and are in it, else null.
+func last_lock() -> RoomLock:
+	if not is_instance_valid(last_room):
+		return null
+	last_room.lock.join(self, _pass_room)
+	return last_room.lock
 
 
 func _drop_last() -> void:
@@ -76,7 +116,7 @@ func _stand_inside() -> void:
 
 ## The last room's lock at share `u` of the way in.
 func _shut_last(u: float) -> void:
-	if last_room == null:
+	if last_room == null or not is_instance_valid(last_room.lock):
 		return
 	var at := float(HelixRouteData.helix()["window_at"])
 	last_room.visible = u >= at

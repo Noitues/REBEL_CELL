@@ -54,11 +54,11 @@ func _build() -> void:
 
 
 ## On from the gate, once it has `rested` there: back along the street, past every room between us and them, to the first ones, where a run begins
-## (`World.first_pose`). It rests a second time when it is there.
-func go_in() -> void:
+## (`World.first_pose`), or to `to`, where the run's own page has its camera. It rests a second time when it is there.
+func go_in(to: WorldPose = null) -> void:
 	if not world.has_street(CityViewModel.THEIRS):
 		world.finish_street()
-	var first := HqPose.of(world.first_pose(), world.look.metre)
+	var first := HqPose.of(to if to != null else world.first_pose(), world.look.metre)
 	_on = CameraPath.new(HqPose.gate()).to(HqPose.back(first, LOOK.in_high), LOOK.in_seconds * LOOK.in_over, &"fall").to(first, LOOK.in_seconds * (1.0 - LOOK.in_over), &"land")
 	_gate_px = _gate_wide()
 	_going = true

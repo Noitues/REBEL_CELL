@@ -68,6 +68,10 @@ const REROLL_LOOP := 14.0
 ## PTR1 RW12: the book is at least this tall (page px) and keeps this much under its lowest content.
 const BOOK_MIN_H := 360.0
 const BOOK_PAD := 56.0
+## The reward's book lies in the middle, this much larger where there is room for it: between the crumb and the button, and this far from the sides.
+const BOOK_GROW := 1.33
+const BOOK_ROOM := Vector2(56.0, 606.0)
+const BOOK_SIDE := 14.0
 ## PTR1 RW5: the hacker's log: the entries' top and their step.
 const HLOG_Y := 166.0
 const HLOG_STEP := 30.0
@@ -146,6 +150,7 @@ var _page: Control = null
 ## pick -> land moment (StickerPeel.start(sticker, pocket)).
 var _left: Control = null
 var _right: Control = null
+var _book: NotebookBook = null
 ## Reward A2 art on the hooks: the kraft deck pocket in `Deck`, the program pick's peel and tether.
 var _pocket: DeckPocket = null
 ## PTH1 RW3: the Slap Stack sheet is open over the page, its page, and the sheet node.
@@ -522,12 +527,13 @@ func _pose_flight() -> void:
 			continue
 		var c: Control = ctl
 		var rest: Array = _fly_ctls[ctl]
-		var from_c: Vector2 = (rest[0] as Vector2) + c.size * 0.5
+		var half := c.size * 0.5 * c.get_parent_control().get_global_transform().get_scale()
+		var from_c: Vector2 = (rest[0] as Vector2) + half
 		var mid: Vector2 = from_c.lerp(mouth, 0.5) + (mouth - from_c).orthogonal() * bend
 		var p: Vector2 = from_c.lerp(mid, travel).lerp(mid.lerp(mouth, travel), travel)
 		c.scale = (rest[1] as Vector2) * lerpf(1.0, FLY_LIFT_SCALE, lift) * lerpf(1.0, FLY_LAND_SCALE, travel)
 		c.rotation = float(rest[2]) + FLY_LIFT_TURN * lift * (1.0 - travel)
-		c.global_position = p - c.size * 0.5
+		c.global_position = p - half
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -562,6 +568,7 @@ func _rebuild() -> void:
 	_event_page = null
 	_confirm = null
 	_pocket = null
+	_book = null
 	_peel = null
 	var c: BCampaignState = gs.c
 	if c.offer != _offer:
@@ -627,6 +634,9 @@ func _rebuild() -> void:
 		if _stack_open:
 			_build_stack_sheet(_runner(), book)
 			book.position.x = roundf((REF_W - book.size.x) * 0.5)  # PHB3: the spread sits whole on the screen
+		else:
+			_book = book
+			_lay_book()
 	if _event_page == null:  # EV1: a data event takes its moves from its own rows, no TAKE IT
 		_build_confirm(k)
 	if _stack_open:  # PHB3: nothing lies over the spread (crumb, heat note, confirm)
@@ -645,6 +655,27 @@ func _book_height() -> float:
 			if ch is Control and (ch as Control).visible:
 				bottom = maxf(bottom, _bottom_of(ch as Control, 0.0))
 	return maxf(BOOK_MIN_H, bottom + BNotebookLook.SHIFT + BOOK_PAD - NotebookLook.shared().book_rect.position.y)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_lay_book()
+
+
+## The book and what is written on its pages: in the middle of the picture, larger, never smaller than it is drawn.
+func _lay_book() -> void:
+	if not is_instance_valid(_book) or _left == null or _right == null:
+		return
+	var wide := maxf(size.x, REF_W)
+	var high := BOOK_ROOM.y - BOOK_ROOM.x
+	var k := clampf(minf((wide - BOOK_SIDE * 2.0) / _book.size.x, high / _book.size.y), 1.0, BOOK_GROW)
+	var from := NotebookLook.shared().book_rect.position
+	var at := Vector2((wide - _book.size.x * k) * 0.5, maxf(from.y, BOOK_ROOM.x + (high - _book.size.y * k) * 0.5)).round()
+	_book.position = at
+	_book.scale = Vector2.ONE * k
+	for pg: Control in [_left, _right]:
+		pg.position = at + (Vector2(0.0, BNotebookLook.SHIFT) - from) * k
+		pg.scale = Vector2.ONE * k
 
 
 ## The lowest edge (in `base` + the node's own page-px frame) of what `n` shows; full-page containers hold nothing themselves.
