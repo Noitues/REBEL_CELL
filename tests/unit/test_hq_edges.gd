@@ -66,6 +66,11 @@ func test_to_their_hq() -> void:
 	var second := HqApproach.new()
 	await _play(second, f)
 	assert_true(second.again)
+	var caught := _facts()
+	caught.tries = 1
+	var third := HqApproach.new()
+	await _play(third, caught)
+	assert_true(third.again, "up there before, though nobody fell")
 	assert_lt(second.length(), first.length() * 0.5, "the second time is short")
 
 
