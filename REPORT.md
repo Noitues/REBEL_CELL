@@ -1,5 +1,61 @@
 # World: reports (newest first)
 
+## 755feef80 - FINISHED: the title has its dark towers back; paper for the start scene (2026-12-31)
+
+One commit on 494895ecd.
+
+**A correction first.** The report below said the skyline patch held both changes and that its third picture showed both. It held only the limit on rooms'
+fronts; I had tried the two one at a time and never together. Now both are in, and `films/skyline_three.jpg` is new: before the join, joined, now.
+
+**1. Skyline.** Fronts only in the ring round the Core and from down in a street; the evening light only on the map (city's own wording of the line, so
+the two branches do not clash). Same stand, before and after:
+
+| | changed |
+|---|---|
+| city from above, down to the street, the street, the choice | nothing to see |
+| foot of the climb | the ring keeps its fronts; a few houses behind it are dark |
+| climb, step 4; flight to the Core; half height | their far houses lose the warm windows and pale walls |
+| **the climb's overview** | **darker and calmer all over, the Core stands out more. Rooms should look at this one**, it is their picture |
+
+Checked: the check before a commit, 16 tests, 0 failing; world 25, title 8, climb 23, Core 3, city view 29, all pass. `--check`: fits (0.2). City's next
+state makes it old again; I take the last picture when that joins.
+
+**2. Paper: what is read before the title.** Exported, second start: 6,900 ms until the game's first line. **RunManager alone is 5,750 of them.** The
+engine takes 500, the content about 600. RunManager knows Fx, Fx knows Settings, Settings knows the playtest bridge, and that knows the whole game.
+
+*The five greatest parts of the 283,000 lines it pulls in:*
+
+| | lines | needed for the title's city? |
+|---|---|---|
+| `scripts/ui/kit` (HUD, notebook, map marks, motion) | 55,000 | hardly: Motion, Palette |
+| `scripts/core` (rules) | 45,000 | no |
+| `scripts/city3d` (the old map's city) | 42,000 | a few builders |
+| `scripts/ui/raid_board` | 29,000 | its shaders and house builders, not the board |
+| `scripts/ui/raid` | 17,000 | no |
+
+*In this order the knot comes apart* (lines the start still needs, after each cut; counted, not tried):
+
+| what the start no longer knows | left | whose |
+|---|---|---|
+| BGame | 243,000 | mine |
+| the playtest bridge (one line in Settings; a tool, and in every player's start) | 224,000 | raidend |
+| PanelLayer (Fx, RunManager) | 206,000 | panels |
+| WorldRoom | 187,000 | rooms |
+| HqEdge (one line in the title) | 145,000 | HQ |
+| the old map's CityView3D | 129,000 | city |
+| RaidBoardView, RaidBoardStage | 97,000 | walls, cityraid |
+| HudBar, NeonCity (Fx) | 82,000 | HUD |
+| CityPrewarm (RunManager), CityMapOverlay | 55,000 | city |
+| WorldStreet, PageTransition | **45,000** | rooms, Fx |
+
+- **What to expect:** at the same speed per line, about 1 s of reading instead of 5.75, so the living city some 4 to 5 s earlier. An estimate.
+- **What comes behind the still picture:** nothing. The still goes when the city lives; the rest is read on a thread while the title is seen, and the
+  first press waits for it if it is quicker.
+- **What I try first, before any cut:** whether reading 240,000 lines on a thread makes the title stutter. If it does, the plan has to change.
+- **How:** Settings, Fx and RunManager ask for these by name when they need them, not by class. No rule and no save changes.
+
+**3. The exported game's walk (a raid and a run):** I have offered raidend to do it and wait for their answer.
+
 ## 494895ecd - FINISHED: the start of the game on city's join; an exported game keeps its numbers (2026-12-31)
 
 On city's ce65cc13b, with dc9f431ce and the export repair d51be77bd in it. raidend's 8a564d7b8 is already in the hub.
