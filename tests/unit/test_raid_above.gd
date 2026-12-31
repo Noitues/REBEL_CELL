@@ -93,6 +93,47 @@ func test_when_one_picture_cannot_hold_them_the_map_shows_it() -> void:
 	assert_false(RaidBoardDrops.fits(drop, 48, 14.0, 200.0))
 
 
+## Two of them stay in sight, half under it, until the name has been read; then they go to digits.
+func test_who_is_crushed_is_seen_until_the_name_was_read() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := RaidBoardView.new()
+		add_child_autofree(view)
+		view.join(RaidBoardForGood.new())
+		view.size = Vector2(1280, 720)
+		view.event.force = length
+		view.open(_model("crush"), 7)
+		view.show_frame(8)
+		var figures := view.stage.figures
+		for i in 100:
+			_play(view, 0.05)
+			if view.marks._named != null and view.marks._named.visible:
+				break
+		assert_eq(figures._pinned.size(), 2, "the name lands on them")
+		for q in figures._pinned:
+			assert_true((q["body"] as Node3D).visible)
+			assert_true([7, 8, 9].has(q["id"]))
+			var at := (q["body"] as Node3D).global_position / view.look.metre
+			assert_lt(Vector2(at.x, at.z).distance_to(view.stage.props.boxes.spot(11)), view.look.box_size.x * view.look.low_bulk, "by the container")
+		_play(view, view.look.number(&"DROP_LIES"))
+		assert_eq(figures._pinned.size(), 0)
+		assert_gt(view.stage.bits.flying(), 0)
+		assert_true(view.at_event() or length == RaidBoardEvent.Length.LATER)
+
+
+func test_a_press_leaves_nobody_under_the_container() -> void:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.join(RaidBoardForGood.new())
+	view.size = Vector2(1280, 720)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(_model("crush"), 7)
+	view.show_frame(8)
+	_play(view, 1.6)
+	view.finish()
+	assert_eq(view.stage.figures._pinned.size(), 0)
+	assert_eq(view.stage.figures.pins.size(), 0)
+
+
 # --- ROADBLOCK FOR GOOD --------------------------------------------------------------------
 
 func _good(at: int) -> RaidBoardView:

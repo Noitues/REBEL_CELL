@@ -377,18 +377,35 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		_run_until(view, func() -> bool: return part._t > part._blast() + part._flip.takes * 0.6)
 		assert_true(view.stage.figures._bodies.has(2), "it flies")
 		assert_true(part.flames.burns())
-		_run_until(view, func() -> bool: return part._t > part._lands() + 0.1)
-		assert_false(view.stage.figures._bodies.has(2) or view.stage.figures._bodies.has(3), "both are gone as it lands")
+		_run_until(view, func() -> bool: return part._t > part._rests() + 0.1)
+		assert_true(view.stage.figures._bodies.has(2) and view.stage.figures._bodies.has(3), "it lies there and burns")
+		var roof: Vector3 = (view.stage.figures._bodies[2].get_node("Model") as Node3D).global_transform.basis.y
+		assert_gt(Vector2(roof.x, roof.z).dot(part._eye()), 0.0, "its roof with the square looks to the camera")
 		assert_gt((part._run["ends"] as Vector2).distance_to(wall), stood.distance_to(wall) + 20.0, "away from the roadblock")
 		assert_true(view.stage.props.walls.standing.has(90), "which stands")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
-		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds what is left of them")
+		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds it")
+		assert_true(view.stage.figures._bodies.has(2), "the name lands on it")
+		_run_until(view, func() -> bool: return part._t > part._rests() + view.look.number(&"FLIP_LIES") + 0.1)
+		assert_false(view.stage.figures._bodies.has(2) or view.stage.figures._bodies.has(3), "then both go to pieces")
+		assert_true(view.marks._named.visible, "under the name")
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 
 
 # --- SPILL ----------------------------------------------------------------------------------
+
+## Wheels to the camera and saddle away it would look as if it stood: it always falls the other way.
+func test_a_fallen_bike_has_its_saddle_to_the_camera() -> void:
+	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)
+	var eye := Vector2(0.6, 0.8)
+	for k in 8:
+		var way := Vector2.RIGHT.rotated(k * PI * 0.25 + 0.1)
+		var how := RaidBoardLaydown.fallen(way, eye)
+		var saddle := lay.place(lay.stops(), 0.0, how).basis * Vector3.UP
+		assert_gt((Vector2(way.y, -way.x) * saddle.x + way * saddle.z).dot(eye), 0.3, "%d" % k)
+
 
 func test_a_bike_goes_down_on_its_side_and_never_leaves_the_road() -> void:
 	var lay := RaidBoardLaydown.new(RaidBoardView.LOOK)

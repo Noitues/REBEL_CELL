@@ -52,12 +52,26 @@ func at(t: float, to: Vector2, way: Vector2) -> Vector2:
 	return to - way * left(t) + way.orthogonal() * BOW * 4.0 * gone * (1.0 - gone)
 
 
-## How it stands or lies; `up` (0 to 1) = how far it has got up again.
-func place(t: float, up: float = 0.0) -> Transform3D:
+## Which way it turns (x) and to which side it falls (y), 1 or -1 each, so that its saddle ends towards `eye` and its wheels away from it: the other way
+## round it looks as if it stood. `way` = the way it goes, `eye` = to the camera (both over the ground).
+static func fallen(way: Vector2, eye: Vector2) -> Vector2:
+	var best := Vector2.ONE
+	var most := -INF
+	for turn: float in [1.0, -1.0]:
+		for side: float in [1.0, -1.0]:
+			var saddle := Vector2(way.y, -way.x) * -side * cos(TURNED) + way * side * turn * sin(TURNED)
+			if saddle.dot(eye) > most + 0.001:
+				most = saddle.dot(eye)
+				best = Vector2(turn, side)
+	return best
+
+
+## How it stands or lies; `up` (0 to 1) = how far it has got up again, `how` = to which side (`fallen`).
+func place(t: float, up: float = 0.0, how: Vector2 = Vector2.ONE) -> Transform3D:
 	if t <= 0.0:
 		return Transform3D.IDENTITY
 	var brake := smoothstep(0.0, 1.0, t / brakes)
 	var fall := pow(clampf((t - brakes) / DROPS, 0.0, 1.0), 2.0) * (1.0 - up)
-	var turn := lerpf(STEPS_OUT * brake, TURNED, smoothstep(0.0, 1.0, (t - brakes) / (slides * 0.7))) * (1.0 - up)
-	var way := Basis(Vector3.UP, turn) * Basis(Vector3.BACK, LIES * fall) * Basis(Vector3.RIGHT, DIPS * brake * (1.0 - fall) * (1.0 - up))
+	var turn := lerpf(STEPS_OUT * brake, TURNED, smoothstep(0.0, 1.0, (t - brakes) / (slides * 0.7))) * (1.0 - up) * how.x
+	var way := Basis(Vector3.UP, turn) * Basis(Vector3.BACK, LIES * fall * how.y) * Basis(Vector3.RIGHT, DIPS * brake * (1.0 - fall) * (1.0 - up))
 	return Transform3D(way, Vector3(0.0, lerpf(MIDDLE.y, LIES_HIGH, fall), 0.0) - way * MIDDLE)
