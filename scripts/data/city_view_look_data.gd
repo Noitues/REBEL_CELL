@@ -5,6 +5,9 @@ extends Resource
 
 const CONFIG_PATH := "res://content/config/city_view_look.tres"
 
+## The city view is the map of the campaign in the game; off: the old HQ page is.
+@export var on: bool = false
+
 @export_group("Camera")
 @export var yaw_deg: float = 135.0
 @export_range(20.0, 90.0) var pitch_deg: float = 40.0
@@ -27,6 +30,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var deck_height: float = 19.0
 
 @export_group("Light")
+## How much of a night's life the ground has that is not ours: cold windows and a few small signs. 0: nearly dark.
+@export_range(0.0, 1.0) var their_life: float = 1.0
 ## A lamp's reach on the ground (metres); how bright the lamps of places not picked stay; how much brighter one shines that is pointed at.
 @export var lamp_reach: float = 330.0
 @export_range(0.0, 1.0) var lamp_other: float = 0.4
@@ -98,6 +103,16 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var drag_from: float = 8.0
 ## Right edge and middle of the verb.
 @export var verb_at: Vector2 = Vector2(1236, 648)
+## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
+@export var network_at: Vector2 = Vector2(1256, 540)
+@export var network_gap: float = 14.0
+## MENU while the panels' tabs are not there: its upper left corner.
+@export var menu_at: Vector2 = Vector2(24, 20)
+## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
+@export var stay_at: Vector2 = Vector2(-44, -20)
+@export var stay_gap: float = 8.0
+## TO THE CITY on the old HQ page: its upper left corner.
+@export var to_city_at: Vector2 = Vector2(560, 74)
 
 @export_group("Heat line (px)")
 @export var heat_bar: Rect2 = Rect2(340, 22, 560, 20)
@@ -140,6 +155,9 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
+	for key in ["network_at", "to_city_at", "menu_at"]:
+		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
+			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:
 		out.append("heat_bar: must end by 915, the panels' stickers hang right of it")
 	return out

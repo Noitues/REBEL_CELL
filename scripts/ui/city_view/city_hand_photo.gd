@@ -50,7 +50,7 @@ func _draw() -> void:
 		draw_rect(all.grow(4.0 if lit else 6.0), Palette.STICKER_SAFE)
 	draw_rect(all, Palette.PAPER)
 	var pic := Rect2(Vector2(6, 6), Vector2(size.x - 12.0, size.y - 32.0))
-	var at := PortraitBust.print_texture(FACES[person["cls"]], 0) as AtlasTexture
+	var at := PortraitBust.print_texture(FACES.get(person["cls"], StringName(person["cls"])), 0) as AtlasTexture
 	var region := PortraitBust.square_region(at.region)
 	region.size.y = minf(region.size.y, region.size.x * pic.size.y / pic.size.x)
 	draw_texture_rect_region(at.atlas, pic, region, look.photo_light.lerp(look.photo_lost, clampf(written * 3.0, 0.0, 1.0)) if lost else look.photo_light)

@@ -21023,6 +21023,7 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
 - **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(0.0)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
 - `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
+- The way up from the title to the city began at the top: `World.rest` moves the camera to measure. `TitleCity.take` puts it back; `tests/unit/test_title_and_city.gd` holds both ends of the way and that leaving and coming back changes nothing.
 - The title stays dark after a loss until a new campaign starts (orchestrator).
 - CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
 
@@ -21045,6 +21046,17 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - `AnswerView` and `AnswerNews` of group "answer" are out of the lab and in `scripts/ui/city_view/`.
 - When our HQ has fallen, the round does not lead back to the city: `hq_fell(record)`, and board and picture stay for the campaign's end.
 - The lamps on the places go with the signs on the way down: seen from the street's height they were a hard yellow patch on the ground.
+- The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
+
+## 2026-12-30 - The city view can be the campaign's map in the real game (group "city")
+- **Schema:** `CityViewLookData` has `on` (true; false: the old HQ page as it was), `their_life` (how much light burns on ground that is not ours: cold windows, side streets, few signs), `network_at`, `network_gap`, `to_city_at`; checked by `validate` in the schema smoke test. While `on`, runs are played on the World too.
+- `CityCampaign` translates today's campaign for the city view and is the only class that knows both; it asks `CampaignRules` for every number. Rules are unchanged.
+- Several campaign sites share one place of the city. The place stands for a lost one first, then the lowest id; the next comes up when it is won.
+- What the city has no sign for stays on the old HQ page, which opens over the city with NETWORK. List: `docs/storyboards/transitions/city_campaign.md`.
+- Somebody stationed can be called back for nothing under today's rules, so their photo says CALL BACK, without a price or a lock.
+### Open questions for the designer
+- A place that is ours can be offered again for its next site. Shall the coming campaign have one site for each place?
+- Claiming, upgrading and stationing are on the old page only. Which of them stay in the new campaign, and so need a sign in the city?
 
 ## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
 - `StreetRouteConfigData.world.on` is true. A run whose street cannot hold it (`WorldRouteData.error`) keeps the old street (`NetrunScene._route_of`), so `StreetRouteView` stays until no run needs it.
@@ -21151,3 +21163,13 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - Six stickers of ours do not wear the port's `StickerFx` yet (`JOIN_PENDING` in `test_stfx2_every_sticker.gd`: tabs, offers, the sticker in the hand, /root's wheel, the loot sheet,
   the street's overlay). Their look was approved on plates, so they are not changed here. The list may only shrink.
 - A save that failed is said (NOT SAVED), and QUIT asks again before it leaves unsaved; in the port both were silent. The rule is the hub's (P2, "nobody leaves without knowing it").
+## 2026-12-31 - The port's campaign on the drawn city (storyboard group "city", with the orchestrator)
+
+- Every site of the port has a fixed place and stretch in the one drawn city (`content/city/port_places.json`): chains go outward from the five districts beside our HQ. A run's street comes from the same table.
+- The city is the map of the joined game (`BCityPage`, screens `map` and `brief`; switched with `CityViewLookData.on`). A place, a person and JACK IN are the rules' `site:` move; the
+  run is told when the map comes back, after its reward page.
+- After a won run the city asks MOVE IN or BACK TO the runner's post, at the place just won (`advance:yes|no`). Until then nothing else can be pressed, as in the rules.
+- A raid that was called stands in the city as DEFEND; the press opens the port's own raid page.
+- What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
+- MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
+- **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.

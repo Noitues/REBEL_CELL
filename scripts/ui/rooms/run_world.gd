@@ -10,16 +10,16 @@ static var forced := false
 static var refused := false
 
 
-## True when runs are played on the World (`StreetRouteConfigData.world.on`).
+## True when runs are played on the World (`StreetRouteConfigData.world.on`), as they are when the campaign is.
 static func is_on() -> bool:
-	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or BCityPage.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.
 static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
-	var place := place_of(run.tier, run.order)
+	var place := CityCampaign.place_of(run.site)
 	world.prepare_street(place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), place.y)
 	return WorldRouteData.of_graph(world, place.x, run.graph, run.corp, place.y)
 

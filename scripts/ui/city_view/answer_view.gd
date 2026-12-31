@@ -86,10 +86,11 @@ func sleep() -> void:
 	hide()
 
 
-## The verb of `end` was pressed: camera, photo and Heat line go on from where they stand.
+## The verb of `end` was pressed: camera, photo and Heat line go on from where they stand. Null: the run was left, only the camera comes up.
 func take_over(end: RunEndStage) -> void:
 	_end = end
-	_wall = end.hand_over()
+	if end != null:
+		_wall = end.hand_over()
 	_asleep = false
 	show()
 	_way = CameraPath.new(world().shown()).to(_near, tell.rise)

@@ -1,0 +1,79 @@
+extends Control
+## Films the joined game's round on the city: the first runs of a new campaign, as a player would press them. The rooms are left out: each run is won by the
+## rules' own end of a street.
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_city_lab.tscn -- [rounds]
+
+const SEED := 2
+const LOOK := 1.2
+const LONGEST := 60.0
+
+var game := BGame.new()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	game.autosave = false
+	game.session_log_on = false
+	add_child(game)
+	game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await get_tree().process_frame
+	game.gs = BCampaignSession.new_campaign(SEED, null, null, BCitySource.maker())
+	game.gs.guided_first = false
+	for i in game.gs.pick_n():
+		game.gs.move("op:%s" % game.gs.c.cand[0].cls)
+	game.apply_intent("start")
+	var rounds := 2
+	for a in OS.get_cmdline_user_args():
+		if a.is_valid_int():
+			rounds = int(a)
+	for i in rounds:
+		await _round(i % 2 == 0)
+	await _wait(LOOK * 2.0)
+	get_tree().quit()
+
+
+func _page() -> BCityPage:
+	return game.view as BCityPage
+
+
+func _round(moves_in: bool) -> void:
+	await _wait(LOOK * 1.5)
+	var view := _page().round.view
+	view.pick_site(view.model.places()[0])
+	await _wait(LOOK * 1.5)
+	view.send_person(view.model.at_hand()[0])
+	await _wait(LOOK * 1.5)
+	view.go()
+	await _until(func() -> bool: return _page() == null)
+	await _wait(LOOK)
+	_win()
+	await _wait(LOOK)
+	game.apply_intent("nr:skip")
+	await _until(func() -> bool: return _page() != null and (_page().asking() or _page().sign_of(&"network") != null))
+	await _wait(LOOK * 2.0)
+	if _page().asking():
+		var answer := _page().sign_of(&"move_in") if moves_in else _page().sign_of(&"back")
+		answer.pressed.emit()
+	await _wait(LOOK * 1.5)
+	if _page() != null and _page().sign_of(&"raid") != null:
+		game.gs.move("dev:calm")
+		game.refresh()
+
+
+## The street is cleared, as `StreetSession` says it at its end; the page of its reward is passed.
+func _win() -> void:
+	var g := game.gs
+	g.c.street.done = true
+	g._after_street(StreetSession.OVER_CLEARED)
+	game.refresh()
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _until(there: Callable) -> void:
+	var t := 0.0
+	while not there.call() and t < LONGEST:
+		t += get_process_delta_time()
+		await get_tree().process_frame

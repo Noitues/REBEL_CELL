@@ -109,6 +109,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_house = _house_like(_mats[0])
 	_home_house = _house_like(_mats[0])
 	_home_house.set_shader_parameter(&"home_house", 1.0)
+	_give([_house, _home_house] as Array[ShaderMaterial], &"their_life", look.their_life)
 	_harbour = _house_like(_mats[0])
 	_harbour.shader = WorldHarbour.SHADER
 	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
