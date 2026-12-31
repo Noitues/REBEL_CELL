@@ -1,6 +1,13 @@
 # STAMPEDE: storyboard
 Drawn: `stampede.jpg`. t = 0 is the player's press. "Today" = `r27/films/orders.avi` 4.6-7.6 s.
 
+
+## 0. As built (31 Dec, second round)
+- As they break loose the cars lurch a good half length at them. The one right before the bumpers is pushed off its feet and falls on its back in the light; the next one stumbles over it and scrambles on all fours.
+- The others are faster and further apart, so that the road between is seen, and the name waits 0.4 s until they are out of the way.
+- The loop holds the first cars, the one that lies there and the one over it.
+- Code: `raid_board_voice.gd` (`_next`, `_trips`, `_stumbles`), `raid_board_glare.gd` (`lurch`). Numbers: `voice.tres` FALL_*, TRIP_*, LURCH_*.
+
 ## 0. As built since 2026-12-31 (replaces the shots of section 4)
 One picture before the name, with what they run from and all of them in it, touching, and every one of them looking at it. No digits: nobody is destroyed.
 

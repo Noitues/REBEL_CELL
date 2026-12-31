@@ -341,6 +341,10 @@ func test_the_name_and_the_loop_of_a_stampede_are_on_the_one_that_fell() -> void
 		assert_true(loop.has_point(view.stage.pixel(_body(view, part._pack[0]))), "the one that lies in their light")
 		assert_true(room.encloses(loop), "whole in the picture")
 		assert_almost_eq(view.marks._named.get_rect().get_center().x, view.stage.pixel(part._lies()).x, view.marks._named.size.x * 0.5, "its name over it")
+		var next: int = part._pack[part._next()]
+		assert_lt(_body(view, next).distance_to(_body(view, part._pack[0])), view.look.body_high * view.look.low_bulk, "the next one is over it")
+		assert_true(loop.has_point(view.stage.pixel(_body(view, next))), "and in the loop")
+		assert_gt(part._glare.position.length(), 0.0, "the cars have lurched at them")
 		var fell := _body(view, part._pack[0])
 		simulate(view, 10, 0.02)
 		assert_almost_eq(_body(view, part._pack[0]).distance_to(fell), 0.0, 0.5, "it lies while the name is read")

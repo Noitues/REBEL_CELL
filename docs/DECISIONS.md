@@ -21905,7 +21905,14 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - **Left as they are:** ACCELERANT (it is about the fire in the bar, not about somebody), FALSE ALARM and the ROADBLOCK set down (readable on the map; what they lack is in the report of the films branch).
 - **ARROWS_LONG 270 to 290:** the arrows of FALSE ORDERS are 286 m long since the close view behind the squad; with 270 the last was never written before POWER added its own.
 
-**Open question for the designer:** may a unit stand large over the map for a moment, as KILL SWITCH does it now, or should the map show signs only? Default: yes, only where a card ends somebody.
+**Ruled (orchestrator, 31 Dec):** a unit may stand large over the map for a moment only where a card destroys somebody (KILL SWITCH). That is what makes it special; FALSE ALARM and a ROADBLOCK set down are lifted by other means.
+
+## 2026-12-31: BUSY HANDS, BACKFIRE, STAMPEDE, second round; the torch of BLACKOUT
+
+After two blind critics and a critic of the boards. Rules unchanged; view only.
+- **The pose changes at the instant of contact**; that carries a hit more than any arc or flame. BUSY HANDS: the cutting arm stays in the box and the body jerks against it.
+- BACKFIRE: the truck burns black, with fire before and behind it, and scrapes. STAMPEDE: the cars lurch, one falls, the next stumbles over it; the loop holds these and no others. Its name comes 0.4 s later.
+- The torch that shines in our eyes is a small round core with a wide soft glare, no star. It swells as it swings past us, about twice in a scene (flash limit: three a second).
 ## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
 - While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
   of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.

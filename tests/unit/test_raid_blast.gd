@@ -307,15 +307,15 @@ func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 		assert_eq(way[0], view.model.corners[139], "from the one that went off")
 		assert_eq(way[way.size() - 1], view.model.corners[138], "to the one it cuts")
 		assert_true(view.stage.stickers.own.has(138), "still bitten")
-		_run_until(view, func() -> bool: return busy.trails.has("spark 0"))
+		_run_until(view, func() -> bool: return busy.arcs._threads.has("spark 0"))
 		assert_true(view.stage.figures._bodies.has(0), "it works on while the spark comes")
-		assert_false(busy.trails.has("arc 0 0"), "nothing is in it before the current is in the box")
+		assert_false(busy.arcs._threads.has("main 0"), "nothing is in it before the current is in the box")
 		assert_true(busy.work.cutter.visible, "its cutter in the box")
-		_run_until(view, func() -> bool: return busy.trails.has("arc 0 0"))
+		_run_until(view, func() -> bool: return busy.arcs._threads.has("main 0"))
 		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		assert_true(view.stage.figures._bodies.has(0), "the name lands on it as it stands in the arc")
-		assert_true(busy.trails.has("arc 0 0"))
+		assert_true(busy.arcs._threads.has("main 0"))
 		assert_true(busy.work.box.visible, "the box it works at stands there")
 		assert_true(busy.cables.has("cable 0"), "and hangs on the other trap")
 		assert_eq(view.stage.stickers.own[138]["key"], "hidden" + RaidBoardBusy.SMALL, "no sticker in the loop")
@@ -357,6 +357,26 @@ func test_nobody_steps_on_the_trap_we_keep() -> void:
 	assert_gt(least, view.look.body_high * view.look.low_bulk * view.look.number(&"BUSY_ROOM") * 0.49)
 
 
+## What its name says is in its body: it is thrown back from the box, three times, and its cutter stays in it. The current dies with the jerks.
+func test_busy_hands_jerks_against_the_arm_that_is_stuck() -> void:
+	var view := _view("busy", 4)
+	view.show_frame(5)
+	var busy := _busy(view)
+	var hit := func() -> float: return busy._t - float(busy._run["hits"][0]) if busy._t >= 0.0 else -INF
+	assert_ne(_run_until(view, func() -> bool: return hit.call() > -0.08), -1.0)
+	assert_false(busy.arcs._threads.has("main 0") or busy.arcs._threads.has("spark 0"), "a breath of dark before it")
+	var chest := view.stage.figures.chest(0)
+	var tool := busy.work.cutter.global_position
+	for i in RaidBoardBusy.JERKS.size():
+		_run_until(view, func() -> bool: return hit.call() > i * view.look.number(&"BUSY_JERK") + 0.1)
+		assert_true(busy.arcs._threads.has("main 0"), "jerk %d" % i)
+		assert_gt(view.stage.figures.chest(0).distance_to(chest), 0.12 * busy._high() * view.look.metre, "jerk %d throws it" % i)
+		assert_almost_eq(busy.work.cutter.global_position.distance_to(tool), 0.0, 0.01, "the cutter stays")
+	_run_until(view, func() -> bool: return hit.call() > view.look.number(&"BUSY_STIFF") + 0.05)
+	assert_false(busy.arcs._threads.has("main 0"))
+	assert_eq(view.stage.figures.glow_at, Vector4.ZERO, "its light is out")
+
+
 func test_busy_hands_ends_the_same_pressed_or_still() -> void:
 	for way: String in ["pressed", "still", "jumped"]:
 		Settings.reduce_motion = way == "still"
@@ -367,6 +387,8 @@ func test_busy_hands_ends_the_same_pressed_or_still() -> void:
 			view.finish()
 			simulate(view, 1, TICK)
 			assert_eq(_busy(view).trails._ribbons.size(), 0)
+			assert_eq(_busy(view).arcs._threads._ribbons.size(), 0)
+			assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		simulate(view, 30, TICK)
 		assert_false(view.stage.figures._bodies.has(0), way)
 		assert_false(view.stage.stickers.own.has(138), way)
@@ -413,6 +435,8 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		_run_until(view, func() -> bool: return part._t > part._blast() + part._flip.takes * 0.6)
 		assert_true(view.stage.figures._bodies.has(2), "it flies")
 		assert_true(part.flames.burns())
+		assert_gt(part._puffs, 2, "it draws smoke behind it")
+		assert_false(view.stage.bared.is_empty(), "no lamp post before it")
 		_run_until(view, func() -> bool: return part._t > part._rests() + 0.1)
 		assert_true(view.stage.figures._bodies.has(2) and view.stage.figures._bodies.has(3), "it lies there and burns")
 		var roof: Vector3 = (view.stage.figures._bodies[2].get_node("Model") as Node3D).global_transform.basis.y

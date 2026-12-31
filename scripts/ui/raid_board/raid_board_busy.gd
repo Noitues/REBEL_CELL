@@ -51,6 +51,7 @@ var _whole: Array[int] = []  # corners whose sticker is whole again, still small
 var _done: Dictionary = {}
 var _over := false
 var _lit := false
+var _stood: Dictionary = {}  # unit id -> where the others were as it began
 var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
 
 
@@ -102,6 +103,7 @@ func _clear() -> void:
 	_t = -1.0
 	_works = 0.0
 	_done.clear()
+	_stood.clear()
 	_kept.clear()
 	_over = false
 	if is_instance_valid(work):
@@ -255,7 +257,20 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	var r := _high() * _n(&"BUSY_LOOP")
 	at = view.stage.city_point(view.stage.pixel(at) + Vector2.UP * view.stage.px(_high()) * _n(&"BUSY_RISEN"))  # round the scout, that stands over it
 	var box := view.stage.city_point(view.stage.pixel(_box_at(_run["us"][0])) + Vector2.UP * view.stage.px(_high()) * _n(&"BUSY_RISEN"))
-	return PackedVector2Array([at + Vector2(r, 0), at - Vector2(r, 0), at + Vector2(0, r), at - Vector2(0, r), box])
+	var who: Vector2 = view.stage.figures._states[_run["us"][0]]["at"] if view.stage.figures._states.has(_run["us"][0]) else at
+	var thrown := view.stage.pixel(who) + Vector2(-_side(_run["us"][0]) * 0.5, -_n(&"BUSY_RISEN")) * view.stage.px(_high())  # as far as it is thrown
+	return PackedVector2Array([at + Vector2(0, r), at - Vector2(0, r), box, view.stage.city_point(thrown)])
+
+
+## All others stay where they stood as it began, until the scout goes to pieces: nobody walks through the picture.
+func _wait(units: Dictionary) -> void:
+	var gone := (_t - float(_run["hits"][_run["us"][0]]) - _n(&"BUSY_STAYS")) / GOES_ON
+	for id: int in units:
+		if _run["saved"].has(id):
+			continue
+		if not _stood.has(id):
+			_stood[id] = units[id]["at"]
+		units[id]["at"] = (_stood[id] as Vector2).lerp(units[id]["at"], smoothstep(0.0, 1.0, gone))
 
 
 ## Whoever stands nearest to the trap that goes off has it at his gun's end until the scout goes to pieces: it was he.
@@ -309,6 +324,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 	if _over:
 		return
 	if _t >= 0.0:
+		_wait(units)
 		_by_it(units)
 	for id: int in _run["us"]:
 		if not units.has(id):
@@ -444,7 +460,7 @@ func _spark(id: int) -> void:
 		var takes := maxf(0.01, float(_run["hits"][id]) - _n(&"BUSY_WAITS") - _n(&"BUSY_BREATH"))
 		var head := pow(clampf(ran / takes, 0.0, 1.0), 1.3)
 		pts = _on_cable(id, head, maxf(0.0, head - _n(&"BUSY_TAIL") / maxf(1.0, _long(_run["way"][id]))))
-	_light("spark %d" % id, pts, _n(&"BUSY_WIDE") * 1.8 * _high() * view.look.metre)
+	arcs.along("spark %d" % id, pts, _n(&"BUSY_THREAD") * 1.6 * _high() * view.look.metre, _n(&"BUSY_FRAYS") * _high() * view.look.metre, floori(_t * _n(&"BUSY_SHAPES") * 2.0), _blue(), view.stage.figures.facing.z)
 
 
 ## Where the box of the trap stands that `id` cuts: beside it in the picture, on the side the cable comes from.
@@ -476,10 +492,15 @@ func _put_work() -> void:
 	var high := _high() * _n(&"BUSY_TOOL") * view.look.metre
 	var chest := figures.chest(id)
 	work.cutter.visible = false
-	if near and chest != Vector3.INF:
+	if near and _run.has("tool"):  # it is stuck there
+		work.cutter.global_transform = _run["tool"]
+		work.cutter.visible = true
+	elif near and chest != Vector3.INF:
 		var into := _world(there + out * _high() * _n(&"BUSY_TOOL_FRONT"), BOX_MIDDLE)
 		chest += Vector3(out.x, 0.0, out.y) * _high() * _n(&"BUSY_TOOL_FRONT") * view.look.metre  # before its body, not in it
 		RaidBoardWork.hold(work.cutter, into + (chest - into).normalized() * high * RaidBoardWork.LONG * 0.95, into, high)
+		if _t >= 0.0 and _t >= float(_run["hits"][id]) - _n(&"BUSY_BREATH"):
+			_run["tool"] = work.cutter.global_transform
 	var by: int = _run.get("by", -1)
 	work.second.visible = false
 	if near and figures._bodies.has(by) and _t >= 0.0 and _t < float(_run["hits"][id]) + _n(&"BUSY_STIFF"):
@@ -529,7 +550,7 @@ func _arc(id: int, _at: Vector2, _beat: int, hit: float) -> void:
 		_done["%d jerk %d" % [id, i]] = true
 		view.stage.strike(_box_at(id), _n(&"BUSY_LIGHT") * (1.0 - 0.25 * i), _blue(), _n(&"STRIKE_FADES"))
 		if i > 0:
-			view.stage.props.debris.dust(figures.chest(id), _n(&"BUSY_SMOKE"))
+			view.stage.props.debris.dust(figures.chest(id) - figures.facing.z * _high() * 0.5 * view.look.metre + Vector3.UP * _high() * 0.45 * view.look.metre, _n(&"BUSY_SMOKE"), view.look.soot_stain)
 	var high := _high() * view.look.metre
 	var eye := figures.facing.z
 	var model: Node3D = figures._bodies[id].get_node("Model")

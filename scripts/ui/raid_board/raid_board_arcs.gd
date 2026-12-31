@@ -40,6 +40,15 @@ func thread(key: String, from: Vector3, to: Vector3, wide: float, bends: float, 
 		_lit("%s fork %d" % [key, i], fork, wide * 0.5, tone, eye)
 
 
+## Current that runs along `line` (world, its head first), fraying to both sides by up to `frays` (world units). Fewer than two points: it is gone.
+func along(key: String, line: PackedVector3Array, wide: float, frays: float, shape: int, tone: Color, eye: Vector3) -> void:
+	var pts := PackedVector3Array()
+	for i in line.size():
+		var on := line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]
+		pts.append(line[i] + on.cross(Vector3.UP).normalized() * (RaidBoardEffects.luck(shape * 31 + i * 7) - 0.5) * 2.0 * frays)
+	_lit(key, pts, wide, tone, eye)
+
+
 func _lit(key: String, pts: PackedVector3Array, wide: float, tone: Color, eye: Vector3) -> void:
 	_threads.draw(key + " seam", pts, wide * SEAM, Color(tone, SEAM_SEEN), eye)
 	_threads.draw(key, pts, wide, Palette.STICKER_DIE_CUT, eye, 1)

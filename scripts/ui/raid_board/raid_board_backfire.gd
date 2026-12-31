@@ -16,7 +16,7 @@ const ASIDE := 3.2
 ## The one behind leans so far (radians) when the first comes down on its nose.
 const KNOCKED := 0.22
 ## The jet, from the outside in: how wide (shares of FLIP_JET), how far it goes towards white.
-const JET: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.62, 0.5), Vector2(0.28, 1.0)]
+const JET: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.6, 0.5), Vector2(0.2, 0.8)]
 const JET_POINTS := 9
 ## How high over the road it runs, and how far it sways (own heights).
 const JET_HIGH := 0.2
@@ -260,6 +260,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 		q["ram"] = 0.0
 		if i == 0:
 			q["soot"] = smoothstep(0.0, 1.0, (t + _n(&"FLIP_RUNS")) / _n(&"FLIP_RUNS")) if t < 0.0 else 1.0  # it blackens in the jet
+			q["charred"] = float(q["soot"]) * _n(&"FLIP_CHARRED")
 		if i == 0 and t < 0.0:
 			q["ram"] = 0.5 + 0.5 * sin(_shoved * SHOVES * PI)
 			q["place"] = _lifted(smoothstep(0.0, 1.0, (_t - _n(&"FLIP_CAR") - _n(&"JET_TAKES")) / (_n(&"FLIP_RUNS") - _n(&"JET_TAKES"))) * (1.0 + 0.12 * sin(_shoved * 60.0)))

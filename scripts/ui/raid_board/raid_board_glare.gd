@@ -21,6 +21,7 @@ var _look: RaidBoardLookData
 var _cars: ShaderMaterial
 var _beams: StandardMaterial3D
 var _stars: Array[MeshInstance3D] = []
+var _to := Vector2.ZERO  # the way from the crowd to them
 var _hot: StandardMaterial3D
 var _wedges: MeshInstance3D
 var _rays: Array[Vector4] = []
@@ -34,6 +35,7 @@ func _n(key: StringName) -> float:
 ## Builds the last cars of `jam` before city point `at`, `way` = from the crowd to them; without `cars` there is nothing to see but the light.
 func raise(look: RaidBoardLookData, jam: RaidBoardJam, at: Vector2, way: Vector2, cars: bool) -> void:
 	_look = look
+	_to = way
 	name = "Glare"
 	if not cars:
 		return
@@ -109,6 +111,14 @@ func bulk(share: float, low: float, to_us: Vector3) -> void:
 	for node in _stars:
 		node.position = (node.get_meta(&"at") as Vector3) + to_us * (over + 0.3)
 		node.visible = low > 0.5
+
+
+## All of them have jumped so many metres at the crowd.
+func lurch(far: float) -> void:
+	var on := -_to * far
+	position = Vector3(on.x, 0.0, on.y) * _look.metre
+	for i in shine.size():
+		shine[i] += Vector4(position.x, position.z, 0.0, 0.0)
 
 
 ## The jam has its own cars back.
