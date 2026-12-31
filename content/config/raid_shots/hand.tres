@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
 
+; A roadblock comes down (RaidBoardSlam), seconds from the click: SLAM_BRAKES the car behind it brakes, _NUDGE it touches it (_GIVES px), _BACKS it drives off (_OFF how fast), _GONE all of it is over; _LINE
+; their line runs against it, _PRESS flat along it, _FEELS to each side; _DUST how long the dust runs, _KNOCK share of a trap's knock.
+; FALSE ALARM from close (RaidBoardAlarm). Own heights: ALARM_FAR from the one in front back to the siren, _WALKS it stands short of its corner, _BEFORE road seen before it, _ROOM nobody else in it; _KERB share of
+; half the road; _ASIDE degrees the camera stands aside. Seconds since it goes off: _LAST the rearmost turns, _APART each one before it, _STOPS the first one stands, _THINKS then until it turns, _TURNS it takes, _MEET
+; they run into each other; then _GOES until they run, _EMPTY the empty street. _PACE, _RUNS: metres a second. The beam: _ROUNDS a second, _FROM where it begins (share of a round), _BEAM long and _REACH its light
+; (metres), _STRONG and _LIGHT how bright, _HARD how sharp its edge on them. _DIMS: how much darker their signs are than it.
 ; PLACING. HAND_ASIDE: how far (px) the piece in hand is beside the pointer over one that lies there. PICK: seconds from the card to the pointer. MAGNET: how far the piece is drawn from the pointer to its place, in MAGNET_SECONDS. HAND_BIG: how large it is in hand, HAND_NEAR as it lies half down; HAND_CURL its raised corner.
 ; LIT: seconds the streets take to light up; LIT_LEAST what the others keep of their light, LIT_POST all of them while a person is in hand; LIT_REACH how far (metres) a free crossing shines. HUSHED: what the order, the evidence and START keep.
 ; CURL: how far a corner of a fresh piece stands up, CURL_UP seconds after its slap. LINE_AFTER: from a roadblock's click to the red line; LINE_BACK the same when one is taken off.
@@ -23,9 +29,52 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "after": 0.85, "do": "part", "what": "wake"},
 {"on": "called", "after": 1.2, "do": "part", "what": "ready"},
 {"on": "called", "after": 1.4, "do": "out"}
+],
+&"FALSE ALARM": [
+{"on": "called", "do": "look", "behind": true, "look": "fooled", "wide": 96.0, "at": Vector2(0.5, 0.56), "to": 0.6},
+{"on": "there", "after": 0.1, "do": "spring"},
+{"on": "turned", "do": "leave", "to": 0.6},
+{"on": "turned", "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
+&"SLAM_KNOCK": 0.7,
+&"SLAM_DUST": 0.55,
+&"SLAM_BRAKES": 0.36,
+&"SLAM_NUDGE": 0.62,
+&"SLAM_GIVES": 6.0,
+&"SLAM_BACKS": 1.5,
+&"SLAM_OFF": 2.4,
+&"SLAM_GONE": 2.5,
+&"SLAM_LINE": 0.8,
+&"SLAM_PRESS": 0.18,
+&"SLAM_FEELS": 0.24,
+&"ALARM_FAR": 5.0,
+&"ALARM_KERB": 0.62,
+&"ALARM_WALKS": 1.0,
+&"ALARM_BEFORE": 1.7,
+&"ALARM_ASIDE": 34.0,
+&"ALARM_ROOM": 7.0,
+&"ALARM_DIMS": 0.45,
+&"ALARM_LAST": 0.35,
+&"ALARM_APART": 0.14,
+&"ALARM_STOPS": 1.05,
+&"ALARM_THINKS": 0.4,
+&"ALARM_TURNS": 0.14,
+&"ALARM_MEET": 1.95,
+&"ALARM_GOES": 0.4,
+&"ALARM_EMPTY": 1.25,
+&"ALARM_PACE": 12.0,
+&"ALARM_RUNS": 95.0,
+&"ALARM_ROUNDS": 0.55,
+&"ALARM_FROM": 0.12,
+&"ALARM_BEAM": 170.0,
+&"ALARM_STRONG": 0.6,
+&"ALARM_REACH": 150.0,
+&"ALARM_LIGHT": 1.6,
+&"ALARM_HARD": 6.0,
+&"ALARM_KNOCK": 0.6,
+&"ALARM_DUST": 0.5,
 &"PICK": 0.1,
 &"MAGNET": 0.6,
 &"MAGNET_SECONDS": 0.08,

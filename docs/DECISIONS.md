@@ -21913,6 +21913,13 @@ After two blind critics and a critic of the boards. Rules unchanged; view only.
 - **The pose changes at the instant of contact**; that carries a hit more than any arc or flame. BUSY HANDS: the cutting arm stays in the box and the body jerks against it.
 - BACKFIRE: the truck burns black, with fire before and behind it, and scrapes. STAMPEDE: the cars lurch, one falls, the next stumbles over it; the loop holds these and no others. Its name comes 0.4 s later.
 - The torch that shines in our eyes is a small round core with a wide soft glare, no star. It swells as it swings past us, about twice in a scene (flash limit: three a second).
+
+## 2026-12-31: FALSE ALARM from close; a ROADBLOCK set down has weight
+
+Ruled by the orchestrator after the boards had been to a critic. Rules unchanged; view only.
+- **FALSE ALARM has the camera the first time in a raid** (CURRENT.md, Raid: view). It is no trap: the first trap of the same turn keeps its close look. Board `storyboards/raid/false_alarm.md`.
+- **ROADBLOCK set down** stays on the map: it lands, dust runs, a car brakes late and nudges it, their line runs flat against it, feels to both sides and goes on. The line answers 0.8 s after the click (was 0.25). Nothing waits for it: the next click ends it.
+
 ## 2026-12-31 - The city under the climb, and paths behind signs (storyboard group "rooms", orchestrator's order of 10:43)
 - While a run climbs THE GENOME CORE the real houses round it stand at every height, in the overview too (`ClimbAir`, `helix.low`): floors of windows
   of true size, roof things, boards, Solace's cross on walls and roofs. Beyond that ring the far city stays the cheap one.
