@@ -123,7 +123,7 @@ numbers = Dictionary[StringName, float]({
 &"ARROWS_WRITE": 0.35,
 &"ARROWS_LONG": 270.0,
 &"BEHIND_ASIDE": 24.0,
-&"BEHIND_MOST": 132.0,
+&"BEHIND_MOST": 60.0,
 &"SQUAD": 2.0,
 &"WALK_OFF": 27.0,
 &"PACK_LEAST": 3.0,

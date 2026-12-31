@@ -741,8 +741,8 @@ func test_a_squad_listens_and_turns_about_as_one() -> void:
 	assert_eq(listened.size(), 3, "all of them have listened first")
 
 
-## The camera of FALSE ORDERS stands so that they march away from it, on the two next to the sign, and they look at the sign as they listen.
-func test_a_squad_marches_away_from_the_camera() -> void:
+## The camera of FALSE ORDERS turns as far as it may (BEHIND_MOST) to the side from which more of their backs is seen, on the two next to the sign, and they look at the sign as they listen.
+func test_the_camera_turns_to_the_backs_of_a_squad() -> void:
 	var view := _view("found", 1)
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.show_frame(2)
@@ -751,12 +751,14 @@ func test_a_squad_marches_away_from_the_camera() -> void:
 	assert_between(voice.behind(), -voice._n(&"BEHIND_MOST"), voice._n(&"BEHIND_MOST"))
 	var u: Dictionary = voice._squad()[0]
 	var way := (view.model.corners[int((u["way_back"] as Array)[0])] - view.model.corners[int(u["corner"])]).normalized()
+	var plain := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var before := way.dot(-Vector2(cos(plain), -sin(plain)))  # how much they would come at the camera without a turn
 	var listened := false
 	for i in 130:
 		simulate(view, 1, 0.02)
 		if voice._t < INF and view.stage.near() >= 0.999:
 			var eye := view.stage.figures.facing.z  # from the city to the camera
-			assert_lt(way.dot(Vector2(eye.x, eye.z).normalized()), -0.5, "their backs are seen")
+			assert_lt(way.dot(Vector2(eye.x, eye.z).normalized()), minf(before - 0.4, 0.3), "they do not come at us")
 			listened = listened or "LISTENS" in String(view.stage.figures._states[int(u["id"])]["does"])
 	assert_true(listened)
 	simulate(view, 80, 0.05)
