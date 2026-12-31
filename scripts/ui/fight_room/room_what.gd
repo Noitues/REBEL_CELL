@@ -23,8 +23,8 @@ var layout := 0
 ## What the store behind its door keeps (`route_room.gdshader`, `store_fill`).
 var store := 0
 ## The room's key light, and what its walls take of it (a tint).
-var key := Color.WHITE
-var tint := Color.WHITE
+var key := Palette.WHITE_HOT
+var tint := Palette.WHITE_HOT
 
 
 ## What a `kind` room is that is the `lane`th of step `layer`; null for a room nobody fights in.
