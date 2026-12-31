@@ -150,6 +150,26 @@ func test_our_hq_falls_in_a_raid_then_their_file() -> void:
 	assert_false(is_instance_valid(stood[0]), "the board is gone")
 
 
+func test_the_last_one_lost_in_a_raid_then_who_is_gone_and_their_file() -> void:
+	_game.gs = FallenStand.campaign()
+	_game.refresh()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BCityPage, LONG))
+	var c := _game.gs.c
+	for o: BOperativeState in c.crew.duplicate():  # as `RaidBCampaign.take` leaves it
+		RaidBCampaign.in_the_city()._lose(_game.gs, o.cs)
+	_game.gs.crew_book.sweep(_game.gs)
+	c.result = "lost"
+	c.end_kind = "cell"
+	c.screen = BCampaignState.SCREEN_END
+	(_game.view as BCityPage).raid_done.emit()
+	assert_not_null(_game.last.lights, "from the map, not at once to the file")
+	assert_eq(_game.last.lights.row.get_child_count(), c.lost_ops.size())
+	assert_null(_game.view)
+	var end := await _file()
+	assert_eq(end.told.closed_by, EndCampaign.CLOSED_BY[EndCampaign.At.NOBODY_LEFT])
+	assert_eq(end.city.home_light, 0.0)
+
+
 func test_an_ended_campaign_that_is_loaded_shows_its_file_at_once() -> void:
 	await _last_fight()
 	var gs := _game.gs

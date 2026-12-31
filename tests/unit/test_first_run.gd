@@ -18,7 +18,7 @@ func test_the_first_item_runs_alone_and_every_item_once() -> void:
 		seen["now"] = int(seen["now"]) + 1
 		lock.unlock()
 		if not FirstRun.is_warm(what):
-			OS.delay_msec(30)  # time for the others to come
+			OS.delay_msec(30)  # fixed-wait-ok: room for the others to break in; none may, however long it is
 			lock.lock()
 			seen["beside_first"] = int(seen["beside_first"]) + int(seen["now"]) - 1
 			lock.unlock()
