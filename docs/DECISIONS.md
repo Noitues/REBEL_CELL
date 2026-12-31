@@ -21662,3 +21662,8 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.

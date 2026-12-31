@@ -1,6 +1,21 @@
 # STAMPEDE: storyboard
 Drawn: `stampede.jpg`. t = 0 is the player's press. "Today" = `r27/films/orders.avi` 4.6-7.6 s.
 
+## 0. As built since 2026-12-31 (replaces the shots of section 4)
+One picture before the name, with what they run from and all of them in it, touching, and every one of them looking at it. No digits: nobody is destroyed.
+
+| Time from "called" (first; later) | What is seen |
+|---|---|
+| 0 to 1.05; 0 to 0.65 | The camera goes down and round, across the shut street: left the last cars of the jam, noses to us and them; right before the bumpers the crowd in one knot, two abreast, the commander behind the first two. They shove. |
+| the order | Every headlight flares up (`RaidBoardGlare`: stars, hard beams, light on the street and on the bodies). All of them face it, throw an arm up and give way: **the picture before the name**, held 0.85 s. |
+| then | They break away and run back down the road, towards us. The last one falls on its back, its feet to the lamps, its arm before its eyes. |
+| 0.4 later | STAMPEDE over the one that lies there, loop round the lamps and it. It lies until the name was read, then gets up and runs after the others. |
+
+- Shut by a fire or a raised bridge: the same acting and the same light on them, without the cars (no scene of that kind was filmed).
+- The cars with their noses to the crowd stand in the place of cars of the jam; those are hidden meanwhile and come back.
+- On the map, and with reduce motion, nothing changed.
+- Numbers: `content/config/raid_shots/voice.tres`, HUDDLE_, GLARE_, BEAM_, STAR_, DAZZLE_, PRESS_, FALL_, LOOP_TO.
+
 ## 1. Idea
 The crowd's moment. They stand packed against a way that is shut, and one false order turns all of them. The player feels a dam break the wrong way. Understood: **shut the way first; then they run twice as far and drag along whoever they meet.**
 
