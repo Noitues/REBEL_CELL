@@ -1,3 +1,38 @@
+# 6d7158b19: FINISHED (31 December) - on hub 446b3f84e; five more raids by hand
+
+**Two faults a player hits, please take them soon:**
+1. **RADIO MAST:** its traps could not be laid once the crew's own of that kind were gone: the card was grey. That is just when they are wanted.
+2. **Raid on HQ:** each place has its own traps there, but the board lit every free corner for every trap, and the rules then refused. In one raid that was 37 presses for nothing.
+
+Now only corners that take the trap in hand are lit; a press on another tells whose streets they are.
+
+**Seconds waited per turn (your point 4), before and after:**
+
+| raid | placing a roadblock or trap | STEP, middle | raid as a whole |
+|---|---|---|---|
+| on HQ (seed 9) | 2.8 -> 1.1 | 2.5 -> 1.4 | 228 -> 76 |
+| the other four | 0.9 to 1.4 | 1.2 to 1.3 | 38 to 113 |
+
+These are headless and include about 0.8 s of the tool's own pointer. The cause at HQ was in the rules: a roadblock was tested against every street for sealing the map (1.6 to 1.8 s). Now only streets somebody needs are tested, 0.25 s, with the same answers. This is in raidend's files (`raid_b_placing`, `raid_b_laying`, `raid_b_field`); I tell raidend.
+
+**Third mended:** the picture is at rest 0.9 s after a step (was 1.6). Signs still slide up to 32 px under a quick pointer.
+
+**Your (1) and (2):** the combo page has a BACK sticker where STEP lies (`films/bh9_combo_page.png`); Esc already worked. The mast's cards are there only while a round is planned, and our HQ is in the picture then. That they never touch HQ I have not checked in a raid with a mast.
+
+**Also:** at KEEP the offers hung over the lower edge; now all are in the picture (`films/bh9_keep.png`).
+
+**Film (3):** `films/bh9_raid_lost.mp4`, a whole lost raid. It is on c22f26bbc, so its KEEP still has the old edge.
+
+**Dull or slow, left as it is:**
+- Up to 8 STEPs in a row with nothing to do. Holding STEP runs on, but nothing says so. **Do you want that shown?**
+- With all four hurt, nobody can be posted: 38 s of mostly STEP, and nothing may stay.
+- One event a raid costs about 3 s before STEP is back; a press ends it.
+- After the last step, 5 to 10 s until the first offer.
+
+**Tests:** 12 raid scripts and 2 of the checks, all green at the end, among them the raid by hand, won and lost, on this state. One was red on the way: the browser's recording does not know the new list of corners; it is left out there and has its own test (`test_raid_last_hand`). Not run: raid_b_raid_long, the full suite.
+
+---
+
 # 37d40fc22: FINISHED (31 December) - on hub batch 27; the raid played by hand is a test now
 
 **The new test found a second fault, please take it soon.** When a trap sets up a combo, the camera stays down for the second half, and STEP was gone there: nothing said how to go on. STEP is there now, and the camera comes up when a round begins. This is in batch 26 and 27.
@@ -10,7 +45,7 @@
 
 **Film:** `films/bh8_raid_won.mp4`, the whole WON raid (on 6a88913ce, the same but for STEP over a combo that is set up; that does not come up in it). The lost one is being filmed now.
 
-**Tests:** 121 scripts of raid, city, saves and the climb ran before the merge of 27, in small groups (more at once ran out of memory). One is red: `test_city_pg2` (heights of the old city, golden digests). I changed nothing it reads against the hub, so it should be red there too; I have not run it there. After the merge: 9 scripts, 123 tests, and the raid by hand, all green. The full suite was not run.
+**Tests:** 120 scripts of raid, city, saves and the climb ran before the merge of 27, in small groups (more at once ran out of memory). One is red: `test_city_pg2`; it is red on the hub 8a4df26e3 too. After the merge: 9 scripts, 123 tests, and the raid by hand, all green. The full suite was not run.
 
 **Seen, not changed:** the mast's four small cards can lie over our HQ on the board while they walk.
 
