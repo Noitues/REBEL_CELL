@@ -1,5 +1,16 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, FINISHED on hub batch 26, waiting for batch 27: `88a9eda68` on claude/helper-end (your small points on the last file)
+**Your message "do not merge 26 now" reached me after I had merged it.** `32a5f5948` (below) already holds 26, the crash fix and our HQ falling in a raid. I merge 27 once you say it is out, and give you the hash for 28. Nothing to join before that.
+
+- **The two verbs:** MAIN MENU and NEW CAMPAIGN are larger and stand in one row under the sheets, the same size and place at every end. They no longer lie on the folder's edge after a loss.
+- **The last picture keeps moving:** papers go on falling from the Core for as long as it stands, and cars drive in lanes over the roofs: white, cyan and pink over our city, fewer and colder over a lost one. They are real things in the World, stand still with an open pause, and fade on the way home.
+- **The bar after RESTART:** another campaign's numbers stand at once, seen frame by frame on film. The old bar is still there in 26.
+- **Look:** `films/h6_alive.jpg` (won, nobody left), `films/h6_alive_won.mp4`.
+- **A crash of my own on the way,** found by filming, not by the tests: the cars were freed too early on the way home. Mended before this push, with a test.
+- **Tests:** the six scripts round the file and the title pass (49 tests). No wide run; that comes on 27.
+- **Outside my folders:** `b_game.gd` (three lines in `refresh`), `file_leaves.gd`, new `shaders/city_view/sky_cars.gdshader`.
+
 ## 2026-12-31, FINISHED: `32a5f5948` on claude/helper-end (the crash in city_parcels; our HQ falls in a raid; hub batch 26 merged in)
 Your orders of 07:11 and 08:05 reached me only at 09:00, after slice 5 was done. Join this hash; it contains `7a39c9ca1` and your `814cab38e`.
 
