@@ -225,7 +225,7 @@ func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 		assert_true(view.stage.figures._bodies.has(0), "and is there as it is hit")
 		_run_until(view, func() -> bool: return busy._bitten.is_empty())
 		assert_false(view.stage.figures._bodies.has(0), "then it is gone")
-		assert_false(view.stage.stickers.own.has(138), "and the trap is whole")
+		assert_eq(view.stage.stickers.own[138]["key"], RaidBoardBusy.SMALL, "and the trap is whole")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
 		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
@@ -312,7 +312,7 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		assert_true(view.stage.props.walls.standing.has(90), "which stands")
 		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
 		_assert_named_by_its_loop(view)
-		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(wall)), "the loop holds it")
+		assert_true((view.marks._loops_of(view.marks._circled())[0] as Rect2).has_point(view.stage.pixel(part._run["ends"])), "the loop holds what is left of them")
 		assert_ne(_run_until(view, func() -> bool: return not view.cues.running()), -1.0)
 		assert_signal_emit_count(view, "played_out", 1)
 

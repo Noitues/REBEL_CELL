@@ -171,8 +171,8 @@ func facts() -> Dictionary:
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "BACKFIRE":
 		return PackedVector2Array()
-	var across: Vector2 = (_run["way"] as Vector2).orthogonal() * _high() * _n(&"FLIP_LOOP")
-	return PackedVector2Array([_run["wall"] - across, _run["wall"] + across])
+	var from: Vector2 = _run["from"][_run["us"][0]]
+	return PackedVector2Array([from.lerp(_run["ends"], _n(&"FLIP_LOOP")), _run["ends"]])  # round the fire and what is left of them in it
 
 
 func stands(units: Dictionary, _delta: float) -> void:
