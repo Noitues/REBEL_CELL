@@ -6,7 +6,13 @@
 
 **The loot after TAKEN lies over the street:** built. Photo and TAKEN go out at their side, the street a third darker, the two papers slide in from below and leave the same way; no picture of their own. Any press ends the move at once. Parse check clean on the changed files; `run_tests: 4 tests, 0 failing` (test_b_run_end), 3 and 8 for the two page tests. **Not yet seen in a picture:** the film follows once the precommit is through (both at once had run the machine out of memory).
 
-**KEEP IT HERE:** I asked cityraid which moment and hash to build on. **Next:** the film, then buying before a raid.
+**The campaign told to the raid:** `RaidBCampaign.stand(c, kept)` gives cityraid what `RaidBScout` needs, out of the campaign we play. The thirteen districts of both cities are the same. `run_tests: 5 tests, 0 failing` (test_raid_b_campaign). It only reads; the way back into the campaign comes next. I put it before the buying because cityraid waits for it, and the buying needs it too.
+
+**Two questions to the designer, in DECISIONS:** the raid's upgrades have no source in this campaign (a raid gets none); and the campaign starts with no district of ours, so a raid before the first won run goes straight for our HQ.
+
+**A mistake of mine found and put right:** `RaidBScout` did not notice when only the talents, EARLY WARNING or what stands in the streets had changed, and would have given the older raid back. It is in 294dc0838 too; nothing in the game calls it yet. `run_tests: 7 tests, 0 failing` (test_raid_b_next).
+
+**KEEP IT HERE:** I asked cityraid for one stop before the camera leaves the raid map. **Next:** the film of the loot, the way back into the campaign, then buying.
 
 ## 2026-12-31, 4: the run's end in the joined game, and what a raid leaves behind. `claude/helper-runend` 294dc0838
 
