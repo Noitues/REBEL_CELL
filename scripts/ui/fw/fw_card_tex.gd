@@ -129,13 +129,24 @@ static func wax_over(base: Image, w: Image, m: Transform2D, card_id: String) -> 
 	var wid: int = w.get_width()
 	var hei: int = w.get_height()
 	var out := Image.create(wid, hei, false, Image.FORMAT_RGBA8)
-	for y in hei:
-		for x in wid:
+	# a pixel takes its colour from no farther than `amp` away: off the group there is nothing to move
+	var px: PackedByteArray = w.get_data()
+	var off: int = ceili(absf(amp) * 0.75 * (lin.x.length() + lin.y.length())) + 2
+	var used: Rect2i = w.get_used_rect().grow(off).intersection(Rect2i(0, 0, wid, hei))
+	for y in range(used.position.y, used.end.y):
+		for x in range(used.position.x, used.end.x):
 			var p := Vector2(x + 0.5, y + 0.5)
 			var q: Vector2 = inv * p
 			var d: Color = _sample(disp, q + ph)
 			var src_p: Vector2 = p + lin * (amp * Vector2(d.r - 0.5, d.g - 0.5))
 			if src_p.x < 0.0 or src_p.y < 0.0 or src_p.x >= wid or src_p.y >= hei:
+				continue
+			var x0: int = clampi(int(floor(src_p.x - 0.5)), 0, wid - 1)
+			var x1: int = mini(x0 + 1, wid - 1)
+			var row0: int = clampi(int(floor(src_p.y - 0.5)), 0, hei - 1)
+			var row1: int = mini(row0 + 1, hei - 1) * wid
+			row0 *= wid
+			if px[(row0 + x0) * 4 + 3] + px[(row0 + x1) * 4 + 3] + px[(row1 + x0) * 4 + 3] + px[(row1 + x1) * 4 + 3] == 0:
 				continue
 			var c: Color = _bilinear(w, src_p)
 			if c.a <= 0.0:

@@ -258,7 +258,7 @@ func _assert_all_there(view: RaidBoardView, why: String) -> void:
 	for key: String in panels:
 		assert_eq(panels[key].visible, _places[key][0], "%s: %s is there or not" % [why, key])
 		assert_almost_eq(panels[key].position, _places[key][1], Vector2.ONE * 0.5, "%s: %s in its place" % [why, key])
-	assert_eq(view.stage.zoom(), 1.0, why + ": the camera is still")
+	assert_eq(view.stage.nearer(), 1.0, why + ": the camera is still")
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
 
 
@@ -273,7 +273,7 @@ func test_the_board_opens_one_thing_after_another() -> void:
 	assert_false(plan.visible, "no blueprint yet")
 	assert_false(view.stage._meshes["road"].visible, "nor black gaps where it will be: the city's own streets are lit")
 	_run(view, 1.3 + TICK)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 	assert_true(plan.visible and view.stage._meshes["road"].visible)
 	_run(view, 0.3)
 	assert_true(view._paper.visible, "their order")
@@ -389,7 +389,7 @@ func test_the_way_in_starts_where_the_city_looked() -> void:
 	assert_almost_eq(view.stage.camera.ortho, from.ortho, 0.01)
 	assert_almost_eq(view.stage.camera.target, from.target, Vector3.ONE * 0.01)
 	_run(view, 1.4)
-	assert_eq(view.stage.zoom(), 1.0, "and ends over the raid")
+	assert_eq(view.stage.nearer(), 1.0, "and ends over the raid")
 	view.open(view.model, 0, true)
 	assert_eq(view.stage.camera.yaw_deg, view.look.arrive_from.x, "that was for one raid")
 

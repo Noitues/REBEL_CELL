@@ -36,6 +36,7 @@ const ALLOWED: Array[String] = [
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
 	"raid_b_build.gd:near",  # the same: corners at a corner (PackedInt32Array)
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
+	"city_view_ground.gd:all", "world_cost.gd:took",  # metres, milliseconds (floats)
 	"hq_wheel.gd:out",  # places on the wheel (ints)
 	"raid_b_map.gd:jam", "raid_b_map.gd:es", "raid_b_map.gd:l", "raid_b_map.gd:ns",  # the same (PackedInt32Array)
 	"raid_b_laying.gd:out", "raid_b_picture.gd:keys", "raid_b_picture.gd:out", "raid_b_placing.gd:from", "raid_b_placing.gd:out", "raid_b_shapes.gd:out", "raid_b_traps.gd:out", "raid_b_turning.gd:blocks", "raid_b_warnings.gd:blocks",  # the same: corners, streets, groups (ints)

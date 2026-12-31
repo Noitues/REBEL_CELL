@@ -174,12 +174,9 @@ func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
 	for kind: String in rest:
 		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
 		assert_not_null(hall, kind)
-		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
-		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
-		if hall.alley != null:
-			# The page finds the sign where the old shop page has it.
-			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
-			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		hall.show_sign("a visit", Vector2i(1280, 720))
+		assert_eq(hall.sign != null, kind == "mainframe", "only the shop has the sign: " + kind)
+		assert_eq(hall.get_node_or_null(^"Shop") != null, kind == "mainframe")
 		var word: RoomPicture = null
 		for c in hall.get_children():
 			word = c if c.name == &"Word" else word
