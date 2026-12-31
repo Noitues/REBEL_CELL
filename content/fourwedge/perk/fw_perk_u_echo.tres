@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "ECHO"
+cls = "FIXER"
+cost_line = "Your wedges start every fight with 2 less health."
+cost_when = "deck"
+display_name = "ECHO CHAMBER"
+family = "rewire"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_echo"
+kind = "UNIQUE"
+line = "The numbers on your other powers count double: DEADLINE, AMPLIFIER, WIDE BAND, SPOILS, LIFELINE, SHORT CIRCUIT, FEEDBACK."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_ECHO"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

@@ -45,8 +45,7 @@ sight line inside the wedge to the subject's sides, or when its screen box cover
 | `RcLookOcclusion.screen_box(project, box)` | a world box's screen rect (empty behind the eye) |
 
 Call sites: `BackdropCatalog.view_cut / occludes / projected_box` (combat close-ups, numbers from CityConfig
-`backdrop_close_*`). Netrun's moving rig keeps its spec-pinned cone (`OcclusionHelper`, a twin of
-`tools/netrun_art/occlusion.py`), which fades the same obstacles (cut / ghost / dissolve) instead of a hard cut.
+`backdrop_close_*`). (Netrun's old moving rig had its own spec-pinned cone, `OcclusionHelper`; it is retired with the legacy street, G5ART.)
 
 ## Module 6: light, spill, glow, bloom (`RcLookLight`)
 
@@ -119,7 +118,7 @@ The street netrun's look in one place, read from where it already lives (no copi
 
 **Rulings (designer and art-pass, 2026-10-22).** (a) Both facade washes stay: they own different facades (the city wash only changes the DECISION frame, the r2 wash carries the OVERVIEW foreground). (b) The megastructure is dropped (designer): it was an art-direction ask (v3_aaa critique 5, PIPELINE_SPEC 13.1 `dressing.signs`), ported with the plate rules but never built in Godot, and on street seed 1 the rule found no spot. (d) The fog density is one constant.
 
-**Pins.** `tests/unit/test_rc_look_street.gd` (fast): the ramps equal RevealTiers / NetrunArtUnits, the numbers come from their configs, the r2 plan's sign tiers (the Python twin's copy in `street_r2.tres`) equal `aaa.emit`, `RouteRig.ROOM_MAX` equals city_building's room arrays.
+**Pins.** `tests/unit/test_rc_look_street.gd` (fast): the ramp equals NetrunArtUnits' smoothstep (the RevealTiers twin is retired, G5ART), the numbers come from their configs, the r2 plan's sign tiers (the Python twin's copy in `street_r2.tres`) equal `aaa.emit`, `RouteRig.ROOM_MAX` equals city_building's room arrays.
 
 ## Module 11: signage and neon (`RcLookSign`)
 
@@ -337,7 +336,7 @@ fallback (`BinaryBits._draw`) also needs the spin phase and the PAPER start. `Bi
 
 One table for what a Blender export's glTF material slot name means for the look, per naming family: `lm_*` (landmark_toon
 roles), `hq_*` (aliases of the landmark slots), `hq_sx_*` (the Solace AAA-2 compound: listed, its table is fenced) and the
-street kit's plain names (StreetR2Materials surfaces, the fallback ones included). Pure lookup: no material is assigned
+street kit's plain names (the retired street kit's material surfaces, the fallback ones included). Pure lookup: no material is assigned
 here, the views keep assigning by role at runtime, so nothing draws differently.
 
 | API | What |
@@ -355,10 +354,9 @@ committed. The plugin is enabled in `project.godot` beside GUT; a folder joins t
 `post_import_dirs`. Pilot: `assets/raid/uplink/` and `assets/city/roof_props/`.
 
 **Tests.** `tests/unit/test_rc_look_slots.gd` (fast): the map is valid and equals LandmarkMaterials.ROLES / BEAM and
-HqCompoundMaterials.LANDMARK_NAME; the street names equal `StreetR2Materials.for_slot` by behaviour (prefix and fallback
-included); every glb under `assets/` lists every slot; the pilots carry the stamp.
+HqCompoundMaterials.LANDMARK_NAME; every glb under `assets/` lists every slot; the pilots carry the stamp.
 
 **Car lights (designer ruling via art-pass, after A-097).** `headlight_emit` (role `car_head`, warm white) and
-`taillight_emit` (`car_tail`, red) are emissive: `StreetR2Materials.for_slot` gives the neon surface a fixed `light_color`,
+`taillight_emit` (`car_tail`, red) are emissive: the street kit's materials (retired, G5ART) gave the neon surface a fixed `light_color`,
 numbers in `street_r2_render.tres` `lamps.car_head_color / _emit`, `car_tail_color / _emit` (colours = the city car's
 `headlight` / `street_tail`). No view places `ground_car.glb` yet, so no frame changes.

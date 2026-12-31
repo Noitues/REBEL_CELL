@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TRIPWIRE"
+cost = 2
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "uncommon"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray("DELAY")
+price_credits = 12
+text_base = "DELAYED: a charge on every EXPOSED corp segment that has none; it goes off next END TURN for 8 damage to it. Partners: EXPOSE, OPEN WIDE, DEADLINE."
+text_up1 = "DELAYED: a charge on every EXPOSED corp segment that has none; it goes off next END TURN for 11 damage to it. Partners: EXPOSE, OPEN WIDE, DEADLINE."
+text_up2 = "DELAYED: a charge on every EXPOSED corp segment that has none; it goes off next END TURN for 11 damage to it. Partners: EXPOSE, OPEN WIDE, DEADLINE. ++: costs 1."
+has_ok_rule = true
+has_why = true
+nm = ""
+ops = {
+"base": [{
+"delay": 1,
+"dmg": {
+"add": 0,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}],
+"up1": [{
+"delay": 1,
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}],
+"up2": [{
+"delay": 1,
+"dmg": {
+"add": 3,
+"lv": "bombDmg"
+},
+"fixed": true,
+"kind": "bomb",
+"op": "charge",
+"sel": "corp_exposed_no_charge",
+"splash": 0
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}], [{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}], [{
+"c": "exists",
+"sel": "corp_exposed_no_charge"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "no EXPOSED corp segment without a charge"
+up2_rider = ""
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
+id = &"b_card_tripwire"
+proto_id = "TRIPWIRE"

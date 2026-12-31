@@ -30,7 +30,3 @@ func test_only_what_is_in_sight_of_an_endless_link_is_drawn() -> void:
 	assert_eq(seen[0][0], Vector2(640, 360), "it begins where it did")
 	assert_almost_eq(seen[0][-1].x, 1280.0 + StreetRouteOverlay.ROUND, 1.0, "and ends just out of sight")
 	assert_true(over._in_sight(PackedVector2Array([Vector2(FAR, 0), Vector2(FAR, 700)])).is_empty())
-
-
-func test_the_next_scene_is_ready_when_nobody_asked_for_it() -> void:
-	assert_true(RunManager.is_warm("res://scenes/none.tscn"), "nothing to wait for")

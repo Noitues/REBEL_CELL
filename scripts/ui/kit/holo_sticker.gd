@@ -29,10 +29,9 @@ func _init(p_verb: String = "", p_plate: String = "", ts: float = 1.0, fill: int
 	text_scale = ts
 	verb_px_base = p_verb_px
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
 	sticker = VinylSticker.new()
-	sticker.outlined = false  # designer, 2026-12-11: the corner peels, no outline
 	sticker.name = "Vinyl"
 	sticker.text = verb
 	sticker.shape = VinylSticker.Shape.WORD
@@ -56,10 +55,8 @@ func _init(p_verb: String = "", p_plate: String = "", ts: float = 1.0, fill: int
 	sticker.resized.connect(_fit)
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(_set_hot.bind(true))
-	focus_exited.connect(_set_hot.bind(false))
 	button_down.connect(func() -> void: sticker.set_state(VinylSticker.State.PRESSED))
-	button_up.connect(func() -> void: sticker.set_state(VinylSticker.State.HOVER if (has_focus() or is_hovered()) else VinylSticker.State.REST))
+	button_up.connect(func() -> void: sticker.set_state(VinylSticker.State.HOVER if is_hovered() else VinylSticker.State.REST))
 	_fit()
 
 

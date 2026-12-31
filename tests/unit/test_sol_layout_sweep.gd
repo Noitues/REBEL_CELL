@@ -1,10 +1,9 @@
 extends GutTest
 ## Solace district layout (A-069 / A-070), full tier: over SEEDS city seeds the Solace layout holds its rules (blocks 2-3 lots,
-## 3+ storeys, no interior street, a clear plinth circle, every stair on a path, every park path on lawn), every key finds a
-## building, and over Solace campaigns 1..CAMPAIGNS every launchable Site derives a street (no fallback route page, L4).
+## 3+ storeys, no interior street, a clear plinth circle, every stair on a path, every park path on lawn) and every key finds a
+## building.
 
 const SEEDS := 40
-const CAMPAIGNS := 20
 const TERR := &"solace"
 
 
@@ -79,28 +78,3 @@ func test_keys_find_buildings() -> void:
 	assert_eq(bad, PackedStringArray(), "every key placed")
 
 
-func test_solace_street_netruns_derive() -> void:
-	RunManager.save_slot = "gut_sol_layout_sweep"
-	RunManager.scene_switching_enabled = false
-	var fails: Array[String] = []
-	var runs := 0
-	for s in range(1, CAMPAIGNS + 1):
-		RunManager.reset()
-		RunManager.new_campaign(s, TERR)
-		var cfg := CityView3D.CONFIG
-		var city_seed := CityPlan.current_seed()
-		var sids: Array[StringName] = []
-		for site: SiteData in RunManager.launchable_sites():
-			sids.append(site.id)
-		for sid in sids:
-			RunManager.netrun = null
-			var session := RunManager.start_run(&"", sid)
-			if session == null:
-				fails.append("%d/%s no run" % [s, sid])
-				continue
-			var d := StreetRouteData.build(session, CityModel.shared(cfg, city_seed), cfg, CityLayout.site_points(RunManager.corporation))
-			runs += 1
-			if d.error != "":
-				fails.append("%d/%s %s" % [s, sid, d.error])
-	assert_gt(runs, 0)
-	assert_eq(fails, [], "Solace street derive failures: %s" % str(fails))

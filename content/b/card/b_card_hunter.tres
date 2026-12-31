@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "HUNTER-KILLER"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "corp"
+archetype = "control"
+archetype_name = "Control"
+rarity = "uncommon"
+kind = "MARK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("MARK")
+builds_v18 = PackedStringArray()
+price_credits = 12
+text_base = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Needs TAG, PROFILE."
+text_up1 = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Costs 0. Needs TAG, PROFILE."
+text_up2 = "Take a MARKED corp segment (anywhere) with 3 or less integrity; its corp neighbors become MARKED, so the next HUNTER-KILLER has a target. Costs 0. Needs TAG, PROFILE. ++: EXPOSED 1 on the target."
+has_ok_rule = true
+has_why = false
+nm = "HUNTER-KILLER"
+ops = {
+"base": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}],
+"up1": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}],
+"up2": [{
+"op": "take",
+"sel": "target"
+}, {
+"op": "mark",
+"sel": "target_corp_nb_post"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = [[{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}], [{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}], [{
+"c": "seg_marked"
+}, {
+"c": "seg_hp_le",
+"n": {
+"lv": "markHuntHp"
+}
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": ["IF_TARGET_STATE", "IF_LOW"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CAPTURE"
+}
+id = &"b_card_hunter"
+proto_id = "HUNTER"

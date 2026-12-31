@@ -1,0 +1,457 @@
+<title>Rebel Cell Telegraphed Tactics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a street plan of one Sump block (8x8, top-down, no grid lines) on the left, squad, NET deck and forecast on the right. Single dark look by choice. */
+:root{--bg:#0d1117;--panel:#151b24;--line:#283241;--fg:#d9e2ec;--dim:#7d8b9c;--us:#36d6c3;--corp:#c792ea;--warn:#ffb547;--bad:#ff5d6c;--good:#7ee787;--gold:#ffe066;--net:#5ef2ff;
+  --display:"Oxanium","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+h1{font-family:var(--display);font-size:20px;letter-spacing:.06em;margin:0;text-transform:uppercase}
+button,select,input{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--us)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--us);outline-offset:1px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(260px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;max-width:560px;height:auto;display:block;background:#0a0e13;border:1px solid var(--line);border-radius:8px;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.stats b{font-family:var(--display);font-size:20px}
+.fc{font-size:12px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.fc .n{color:var(--bad)}.fc .g{color:var(--good)}.fc .s{color:var(--gold)}.fc .d{color:var(--dim)}.fc .c{color:var(--net)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{width:150px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.op .nm{font-family:var(--display);font-size:14px;color:var(--us)}.op .tx{font-size:10px;color:var(--dim);line-height:1.3}
+.op.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.op.down{opacity:.35;cursor:default}.op.spent .nm{color:var(--dim)}
+.op .acts{display:flex;gap:3px;flex-wrap:wrap}.op .acts button{padding:2px 5px;font-size:11px}.op .acts button.on{border-color:var(--gold);color:var(--gold)}
+.netbox{border:1px solid #1f5560;border-radius:6px;background:#0f1d22;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.netbox .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--display);color:var(--net);font-size:15px}
+.netbox .pip{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid var(--net);margin-right:3px;vertical-align:-1px}.netbox .pip.on{background:var(--net)}
+.netbox .progs{display:flex;gap:5px;flex-wrap:wrap}.netbox .progs button{border-color:#1f5560;font-size:11px;padding:3px 7px}.netbox .progs button.on{border-color:var(--net);color:var(--net);box-shadow:0 0 0 1px var(--net)}
+.netbox .tx{font-size:10.5px;color:var(--dim);line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.end{background:#14302c;border-color:var(--us);font-weight:600;padding:8px 14px}
+.hint{font-family:var(--display);font-size:15px;color:var(--gold);min-height:20px}
+.note{font-size:11px;color:var(--dim);line-height:1.45;max-width:78ch}
+.banner{font-family:var(--display);font-size:17px;padding:8px 10px;border-radius:4px}.banner.won{background:#173a22;color:var(--good)}.banner.lost{background:#3a1720;color:var(--bad)}
+.log{font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:150px;overflow:auto}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel)}details summary{cursor:pointer;font-family:var(--display)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px;margin-top:8px}.grid2 label{display:flex;justify-content:space-between;gap:6px;font-size:11px;align-items:center}.grid2 input[type=number],.grid2 input[type=text]{width:64px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;color:var(--dim)}.legend b{color:var(--fg);font-family:var(--display)}
+.kit label{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.35;margin:4px 0;color:var(--dim)}.kit label b{color:var(--fg);font-family:var(--display)}
+ul.ch{margin:6px 0 0 0;padding-left:18px;font-size:11px;color:var(--dim);line-height:1.45}
+</style>
+
+<div class="top"><h1>Telegraphed Tactics</h1>
+  <label>Fight <select id="fight"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:64px"></label><button id="newBtn">New fight</button><button id="restart">Restart (R)</button></div>
+<p class="note">A corp security sweep is hitting the Sump, one block of our district. Every corp unit shows exactly what it will do at END TURN: the red line is its shot, the gold number is the order they fire in. Those orders travel over the corp's own network, and our <b>Hacker</b> is plugged into it. Each turn the Cell gets <b>NET</b> to <b>rewrite the orders</b> of units near the Hacker: turn a shot onto its own side (REROUTE) or hold it back a turn (HOLD). The rest you do on the street: four operatives, two actions each, to move, hit and shove. A <b>Netwatch</b> sysop firewalls the units around it; take it down to open them up. Every corp unit downed by corp fire feeds back +1 NET. A typical turn: walk the Hacker in, rewrite what you can reach, shove and shoot the rest. Keep at least <span id="needTx"></span> of the 3 objectives standing until the sweep pulls out after END TURN <span id="roundsTx"></span>.</p>
+<div class="wrap">
+  <svg id="map" viewBox="0 0 560 560" role="img" aria-label="Street plan of the Sump block"></svg>
+  <div class="side">
+    <div id="banner"></div>
+    <div class="stats"><span>END TURN <b id="rnd"></b>/<b id="rnds"></b></span><span>Standing <b id="objs"></b>/3 (need <span id="need"></span>)</span><span>Corp <b id="corpN"></b></span></div>
+    <div class="fc" id="fc"></div>
+    <div class="hint" id="hint"></div>
+    <div class="netbox" id="netbox"></div>
+    <div class="ops" id="ops"></div>
+    <div class="row"><button class="end" id="endBtn">END TURN (Space)</button><button id="undo">Undo (Z)</button></div>
+    <details open class="kit"><summary>Campaign kit (unlocks over a run; toggling restarts)</summary><div id="kit"></div></details>
+    <details open><summary>Who is who</summary><div class="legend" id="legend"></div></details>
+    <details><summary>How it works / keys</summary><p class="note">
+    <b>Your turn.</b> Two kinds of moves, in any order. <b>Street:</b> pick an operative (number keys, or click it), then MOVE (Q), ATTACK (W) or SPECIAL (E), then a gold tile. Each operative has 2 actions a turn, its SPECIAL only once. <b>Net:</b> pick a program (A REROUTE, S HOLD, D LOOP, F SPOOF), then a corp unit inside the cyan uplink zone (within <span id="linkTx"></span> tiles of the Hacker). Each program costs NET; NET refills each turn. Each corp order can be rewritten once a turn (LOOP is the one exception: it stacks on a REROUTE). Hover anything to see the forecast with it. Z undoes, R restarts, Esc cancels, Space ends the turn.<br>
+    <b>Rewrites stay visible.</b> The corp's original order is ghosted in grey; the rewritten one is drawn in bright cyan. A HELD unit stands still and fires its same order at the next END TURN instead (it cannot be held twice in a row).<br>
+    <b>Firewall.</b> A Netwatch sysop and every unit in the 3x3 square around it (purple frame, lock mark) cannot be rewritten. Netwatch has no gun; it walks to cover the most units.<br>
+    <b>Feedback.</b> Each corp unit downed by corp fire (its own side's shot or slam) at END TURN gives +1 NET next turn, up to +<span id="fbTx"></span>. Momentum: the first corp unit each operative drops in a turn gives that operative +1 action.<br>
+    <b>Shoves.</b> A unit pushed into another unit: both take <span id="bumpTx"></span>. Into a building, rubble or the map edge: it takes <span id="bumpTx2"></span>. Into the <b>Cut</b> (the sunken expressway): a walker falls and is gone; drones fly over it. Objectives and turrets never move. A pushed corp unit keeps its aim, so its shot moves with it (except the Enforcer's SHOVE, which also turns the order the way it pushed).<br>
+    <b>END TURN</b>, in this order: 1 your charges blow (<span id="chgTx"></span> damage to each neighbor, pushed 1 away); 2 corp units fire in their gold order, each along its line (shots hit whatever stands there when they fire, corp units too; held units skip); 3 if fewer than the needed objectives stand, or the whole squad is down, you lose; after the last END TURN you win; 4 reinforcements drop in at the gold street mouths (if a unit stands there, the drop lands at the nearest free street mouth instead); 5 every corp unit (except held ones) moves and sends its next order (it goes for objectives first, then operatives, and never aims at its own side).<br>
+    The forecast is END TURN resolved on a copy: a red tag on a token is its hp after END TURN (✕ = down), green on a corp unit.</p></details>
+    <details><summary>What changed (refine 11-06)</summary><ul class="ch">
+      <li><b>The twist: hack the telegraph.</b> The corp's shown shots are orders on its network, and the Cell rewrites them. Each turn you get 2 NET (+1 on turn 1) for REROUTE (1: turn an order a new way, usually onto its own side) and HOLD (1: the order fires a turn late and the unit stands still). The kit adds LOOP and SPOOF.</li>
+      <li><b>The corp pushes back.</b> Rewrites only reach units in the Hacker's uplink zone (3 tiles, drawn in cyan), so the Hacker has to walk into danger. A new corp unit, Netwatch, firewalls the 3x3 square around itself (purple frame, lock marks): those orders are safe until you take it down on the street. A turn is "move the Hacker in, break the firewall, rewrite, then shove and shoot what is left".</li>
+      <li>Every rewrite is drawn: the original order ghosted in grey, the new one bright cyan and tagged REROUTED; held orders show II / HELD.</li>
+      <li>Feedback: each corp unit its own side downs gives +1 NET next turn (up to +2), so a good rewrite pays for the next one. Turrets are now corp guns you can turn.</li>
+      <li>Hacker HIJACK (machines only) is gone; the Hacker's SPECIAL is BOOST, +1 NET this turn. The Hacker starts in the middle of the block.</li>
+      <li>Balance: Ghost SWAP (was dominant) reaches 2 tiles, not 3. Enforcer SHOVE is free once a turn and spins the shoved unit's order the way it was pushed: the street version of REROUTE. Gunner LINE does 2 damage to the first unit hit. Standing on a drop no longer stalls it (it lands at the nearest free street mouth), which removes the bot's old trick of parking the squad on the drops.</li>
+      <li>Turn 1: +1 NET on every fight; on Medium and Hard (objectives 2 hp) the corp's first orders are sent from where it drops in, before it closes in, so turn 1 is never lost before you can act.</li>
+      <li>Fights: Easy (objectives 3 hp, 6 turns), new Medium (2 hp, 7 turns), Hard (2 hp, 8 turns, a bigger sweep, a Sniper and two Netwatch). Campaign kit (LOOP, SPOOF, relay drone, ICEPICK, Sapper); built-in bot (TAC_BOT).</li>
+    </ul></details>
+    <details><summary>Levers (apply restarts)</summary><div class="grid2" id="levers"></div><div class="row" style="margin-top:8px"><button id="apply">Apply and restart</button></div></details>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ---------- content ---------- */
+const W=8,H=8,T=70;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]],DN=["north","east","south","west"];
+// . street   # building   ~ the Cut (sunken expressway)   G/S/M objectives
+const MAP=["...##...",".#....#.",".#.G..#.","~~...S..","....#...",".#.M..~~",".#....#.","...##..."];
+const ENTRIES=[[1,0],[6,0],[7,2],[0,6],[1,7],[6,7]];
+const CORP_START=[[2,0],[5,0],[0,1],[7,1],[7,4],[0,7],[5,7],[7,7]];
+const TURRET_SPOTS=[[7,3],[0,4],[2,7]];
+const OP_START=[[2,3],[4,2],[3,4],[2,5],[4,6],[5,4]];
+const OBJ={G:{n:"Generator",l:"GEN"},S:{n:"Server",l:"SRV"},M:{n:"Mast",l:"MST"}};
+const OPS={
+  ENFORCER:{n:"Enforcer",l:"EN",hp:4,mv:3,atk:"adj",dmg:1,sp:"SHOVE",atx:"PUNCH: 1 damage to a corp unit next to you.",stx:"SHOVE{free}: push a unit next to you 1 tile away.{turn}"},
+  GUNNER:{n:"Gunner",l:"GU",hp:3,mv:3,atk:"ray",dmg:1,sp:"LINE",atx:"SHOT: 1 damage to the first thing in a straight line, and knocks it 1 tile back.",stx:"LINE: {line} damage to the first unit in a straight line, 1 to every unit behind it up to a building; each knocked 1 tile back."},
+  HACKER:{n:"Hacker",l:"HK",hp:3,mv:3,atk:"near",dmg:1,sp:"BOOST",uplink:true,atx:"ZAP: 1 damage to a corp unit within 2 tiles. Uplink: rewrites reach corp units within {link} tiles.",stx:"BOOST: +1 NET this turn."},
+  SAPPER:{n:"Sapper",l:"SP",hp:3,mv:3,atk:"adj",dmg:1,sp:"CHARGE",atx:"KNIFE: 1 damage to a corp unit next to you.",stx:"CHARGE: set a charge on an empty street next to you; it blows at END TURN."},
+  GHOST:{n:"Ghost",l:"GH",hp:3,mv:4,phase:true,atk:"adj",dmg:2,sp:"SWAP",atx:"BACKSTAB: 2 damage to a corp unit next to you. Moves 4, through units.",stx:"SWAP: trade places with any unit within {swap} tiles (not turrets or objectives)."},
+  RELAY:{n:"Relay drone",l:"RL",hp:1,mv:4,atk:"none",dmg:0,sp:"",uplink:true,relay:true,atx:"Flies a 2nd uplink: rewrites also reach corp units within {link} tiles of it. No gun. Does not count as squad.",stx:""}
+};
+const CORP={
+  TROOPER:{n:"Trooper",l:"TR",hp:3,mv:3,atk:"ray",dmg:2,rng:3,tx:"Rifle: 2 damage to the first thing within 3 tiles in a line."},
+  BREACHER:{n:"Breacher",l:"BR",hp:4,mv:3,atk:"adj",dmg:3,obj:true,tx:"Breach charge: 3 damage next to it. Always goes for objectives."},
+  HEAVY:{n:"Heavy",l:"HV",hp:5,mv:2,atk:"slam",dmg:2,tx:"Slam: 2 damage next to it and pushes the target 1 tile."},
+  DRONE:{n:"Drone",l:"DR",hp:2,mv:4,atk:"adj",dmg:1,fly:true,tx:"Flies over buildings and the Cut. 1 damage next to it."},
+  SNIPER:{n:"Sniper",l:"SN",hp:3,mv:1,atk:"ray",dmg:2,rng:8,tx:"2 damage to the first thing in a line, any range. Moves 1."},
+  TURRET:{n:"Turret",l:"TU",hp:3,mv:0,atk:"ray",dmg:2,rng:8,fixed:true,tx:"Bolted down: never moves or gets pushed. 2 damage along a line, any range. REROUTE it and it is your gun for a turn."},
+  NETWATCH:{n:"Netwatch",l:"NW",hp:2,mv:3,atk:"none",dmg:0,wall:true,tx:"Sysop, no gun. Firewalls itself and every unit in the 3x3 square around it: those orders cannot be rewritten. Walks to cover the most units."}
+};
+const PROGS={
+  REROUTE:{key:"a",cost:"costRe",tx:"turn one order to a new direction (it fires that way at END TURN)."},
+  HOLD:{key:"s",cost:"costHold",tx:"the order skips this END TURN; the unit stands still and fires the same order next END TURN."},
+  LOOP:{key:"d",cost:"costLoop",kit:"loop",tx:"an order you already rerouted (or spoofed) fires twice, back to back."},
+  SPOOF:{key:"f",cost:"costSpoof",kit:"spoof",tx:"tag one corp unit as hostile: every corp gun that could hit it this END TURN turns on it (firewalled ones ignore it)."}
+};
+/* Campaign kit: unlockable upgrades a run could earn (each backed by levers). */
+const KIT=[["loop","LOOP program","a rerouted order fires twice (1 NET, on top of the REROUTE). Two rifle shots drop a breacher, and every corp unit its own side downs is +1 NET next turn."],
+  ["spoof","SPOOF program","tag one corp unit: every corp gun that could hit it turns on it (1 NET). It reaches guns outside the uplink zone, as long as the tagged unit is inside."],
+  ["relay","Relay drone","a flying 1 hp drone that carries a second uplink zone. Park it by the Netwatch, keep the Hacker safe."],
+  ["icepick","ICEPICK","rewrite firewalled orders for +1 NET each."],
+  ["sapper","Sapper joins","a fifth operative with CHARGE, a bomb that blows at END TURN and shoves everything next to it."]];
+const BASE={rounds:6,need:2,objHp:3,bump:1,swapRng:2,chargeDmg:2,refund:1,opHp:0,lineDmg:2,shoveFree:1,shoveTurn:1,calm1:0,open1:1,
+  net:2,link:3,fbMax:2,costRe:1,costHold:1,costLoop:1,costSpoof:1,iceCost:1,
+  squad:"ENFORCER,GUNNER,HACKER,GHOST",start:"TROOPER,BREACHER,HEAVY,DRONE,TROOPER",turrets:1,
+  waves:"TROOPER,NETWATCH|DRONE,BREACHER,TROOPER|BREACHER,TROOPER|HEAVY,TROOPER,DRONE|BREACHER,TROOPER|",
+  kit:{loop:false,spoof:false,relay:false,icepick:false,sapper:false}};
+const FIGHTS={easy:{},
+  medium:{rounds:7,objHp:2,calm1:1,waves:"TROOPER,NETWATCH|DRONE,BREACHER,TROOPER|BREACHER,TROOPER|HEAVY,TROOPER,DRONE|BREACHER,TROOPER|BREACHER,TROOPER|"},
+  hard:{rounds:8,objHp:2,turrets:2,calm1:1,start:"TROOPER,BREACHER,HEAVY,DRONE,TROOPER,SNIPER,NETWATCH",waves:"BREACHER,TROOPER,DRONE|HEAVY,DRONE,TROOPER|SNIPER,BREACHER,NETWATCH|BREACHER,TROOPER,TROOPER|HEAVY,BREACHER,DRONE|TROOPER,DRONE,BREACHER|BREACHER,TROOPER,HEAVY|"}};
+const LEVERS=[["rounds","END TURNs to hold","n"],["need","Objectives that must stand","n"],["objHp","Objective hp","n"],["net","NET per turn","n"],["link","Uplink range (tiles)","n"],["fbMax","Feedback NET cap","n"],
+  ["costRe","REROUTE cost","n"],["costHold","HOLD cost","n"],["costLoop","LOOP cost (kit)","n"],["costSpoof","SPOOF cost (kit)","n"],["iceCost","ICEPICK extra cost (kit)","n"],
+  ["bump","Shove collision damage","n"],["chargeDmg","Charge damage","n"],["lineDmg","LINE damage to the first unit","n"],["shoveFree","SHOVE free (1) or an action (0)","n"],["shoveTurn","SHOVE also turns the order (1/0)","n"],["swapRng","SWAP range","n"],
+  ["refund","Momentum (1 on, 0 off)","n"],["calm1","Turn 1 orders from the street mouths (1/0)","n"],["open1","Extra NET on turn 1","n"],["opHp","Extra operative hp","n"],["turrets","Corp turrets (0-3)","n"],
+  ["squad","Squad (4 of ENFORCER, GUNNER, HACKER, SAPPER, GHOST)","t"],["start","Corp start units","t"],["waves","Drops after each END TURN (| between turns)","t"]];
+let cfg=null;
+function mk(f,kit){const c=JSON.parse(JSON.stringify(BASE));Object.assign(c,JSON.parse(JSON.stringify(FIGHTS[f]||{})));if(kit)Object.assign(c.kit,kit);return c}
+function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
+function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clone=s=>Object.assign({},s,{map:s.map.map(r=>r.slice()),units:s.units.map(u=>Object.assign({},u)),charges:s.charges.map(c=>Object.assign({},c)),arr:s.arr.map(a=>Object.assign({},a)),ev:null,hits:null});
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const list=t=>t.split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+/* ---------- engine ---------- */
+const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const ter=(s,x,y)=>s.map[y][x];
+const at=(s,x,y)=>s.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+const solid=(s,x,y)=>!inb(x,y)||ter(s,x,y)==="#"||ter(s,x,y)==="r";
+const def=u=>u.side==="us"?OPS[u.t]:u.side==="corp"?CORP[u.t]:null;
+const fixed=u=>u.side==="obj"||u.t==="TURRET";
+const flies=u=>(u.side==="corp"&&!!CORP[u.t].fly)||u.t==="RELAY";
+const name=u=>u.side==="obj"?OBJ[u.t].n:def(u).n;
+const ops=s=>s.units.filter(u=>u.side==="us");
+const squadUp=s=>s.units.filter(u=>u.side==="us"&&u.t!=="RELAY");
+const corp=s=>s.units.filter(u=>u.side==="corp");
+const objs=s=>s.units.filter(u=>u.side==="obj");
+const man=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const shoots=u=>u.side==="corp"&&CORP[u.t].atk!=="none";
+function say(s,c,t){if(s.ev)s.ev.push([c,t])}
+function opKeys(){const k=list(cfg.squad).filter(x=>OPS[x]&&x!=="RELAY").slice(0,4);if(cfg.kit.sapper&&!k.includes("SAPPER"))k.push("SAPPER");if(cfg.kit.relay)k.push("RELAY");return k}
+function newFight(seed){
+  const s={rng:(seed*2654435761)|0,round:1,map:MAP.map(r=>r.split("")),units:[],charges:[],arr:[],uid:1,outcome:"",phase:"play",ev:null,hits:null,net:cfg.net+cfg.open1,fb:0};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=s.map[y][x];if(OBJ[c])s.units.push({id:s.uid++,side:"obj",t:c,x,y,hp:cfg.objHp})}
+  opKeys().slice(0,OP_START.length).forEach((k,i)=>{const [x,y]=OP_START[i];s.units.push({id:s.uid++,side:"us",t:k,x,y,hp:OPS[k].hp+(k==="RELAY"?0:cfg.opHp),ap:2,sp:false,ref:false,shv:false})});
+  const cs=shuffle(s,CORP_START.slice());list(cfg.start).filter(k=>CORP[k]&&k!=="TURRET").slice(0,cs.length).forEach((k,i)=>spawn(s,k,cs[i][0],cs[i][1]));
+  const ts=shuffle(s,TURRET_SPOTS.slice());for(let i=0;i<Math.min(cfg.turrets,ts.length);i++)spawn(s,"TURRET",ts[i][0],ts[i][1]);
+  const wv=cfg.waves.split("|");for(let r=1;r<cfg.rounds;r++){const ks=list(wv[r-1]||"").filter(k=>CORP[k]&&k!=="TURRET");const en=shuffle(s,ENTRIES.slice());ks.slice(0,en.length).forEach((k,i)=>s.arr.push({round:r,t:k,x:en[i][0],y:en[i][1]}))}
+  plan(s,!!cfg.calm1);return s}
+function spawn(s,k,x,y){s.units.push({id:s.uid++,side:"corp",t:k,x,y,hp:CORP[k].hp,dir:2,ord:0,d0:2,o0:0,hold:false,wasHeld:false,rw:"",spoofed:false})}
+function kill(s,u,src){u.hp=0;if(u.side==="obj")s.map[u.y][u.x]="r";
+  if(u.side==="corp"&&src&&src.side==="us"&&s.phase==="play"&&cfg.refund&&!src.ref&&src.hp>0){src.ref=true;src.ap++;say(s,"g",`${name(src)} gets +1 action (momentum).`)}
+  if(u.side==="corp"&&src&&src.side==="corp"&&s.phase==="end"&&s.fb<cfg.fbMax){s.fb++;say(s,"c",`Feedback: +1 NET next turn.`)}
+  s.units=s.units.filter(v=>v.hp>0)}
+function dmg(s,u,d,src,why){if(!u||u.hp<=0||d<=0)return;const b=u.hp;u.hp-=d;if(s.hits)s.hits.push({x:u.x,y:u.y,d});
+  const bad=u.side!=="corp";say(s,bad?"n":"g",`${name(u)} ${b}→${Math.max(0,u.hp)}${u.hp<=0?" DOWN":""} (${why})`);if(u.hp<=0)kill(s,u,src)}
+function push(s,u,dir,src){if(!u||u.hp<=0)return;if(fixed(u)){say(s,"d",`${name(u)} does not budge.`);return}
+  const nx=u.x+DIRS[dir][0],ny=u.y+DIRS[dir][1];const v=inb(nx,ny)?at(s,nx,ny):null;
+  if(v){dmg(s,u,cfg.bump,src,"slammed into "+name(v));dmg(s,v,cfg.bump,src,"hit by "+name(u));return}
+  if(solid(s,nx,ny)){dmg(s,u,cfg.bump,src,"slammed into a wall");return}
+  if(ter(s,nx,ny)==="~"&&!flies(u)){u.x=nx;u.y=ny;say(s,u.side==="us"?"n":"g",`${name(u)} falls into the Cut. DOWN`);if(s.hits)s.hits.push({x:nx,y:ny,d:9});kill(s,u,src);return}
+  u.x=nx;u.y=ny}
+/** first unit along a line, or null; walls stop it (the Cut does not) */
+function ray(s,x,y,dir,rng){for(let i=1;i<=rng;i++){const nx=x+DIRS[dir][0]*i,ny=y+DIRS[dir][1]*i;if(solid(s,nx,ny))return null;const v=at(s,nx,ny);if(v)return v}return null}
+function rayTiles(s,x,y,dir,rng){const o=[];for(let i=1;i<=rng;i++){const nx=x+DIRS[dir][0]*i,ny=y+DIRS[dir][1]*i;if(solid(s,nx,ny))break;o.push([nx,ny]);if(at(s,nx,ny)&&rng<99)break}return o}
+/** what this corp unit's shot would hit right now */
+function aimHit(s,u,dir){const d=CORP[u.t];if(d.atk==="none")return null;if(d.atk==="ray")return ray(s,u.x,u.y,dir,d.rng);const nx=u.x+DIRS[dir][0],ny=u.y+DIRS[dir][1];return inb(nx,ny)?at(s,nx,ny)||null:null}
+function shotTiles(s,u,dir){const d=CORP[u.t];if(d.atk==="none")return[];return d.atk==="ray"?rayTiles(s,u.x,u.y,dir,d.rng):[[u.x+DIRS[dir][0],u.y+DIRS[dir][1]]].filter(([x,y])=>inb(x,y))}
+function strike(s,u){const d=CORP[u.t];const v=aimHit(s,u,u.dir);if(!v){say(s,"d",`${u.ord}. ${d.n} fires ${DN[u.dir]}: nothing there.`);return}
+  dmg(s,v,d.dmg,u,`${u.ord}. ${d.n}`);if(d.atk==="slam"&&v.hp>0)push(s,v,u.dir,u)}
+function reach(s,u,mv){const fly=flies(u),ph=u.side==="us"&&OPS[u.t].phase;const seen=new Set([u.x+","+u.y]);let fr=[[u.x,u.y]];const out=[];
+  for(let k=0;k<mv;k++){const nf=[];for(const [x,y] of fr)for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;const key=nx+","+ny;if(!inb(nx,ny)||seen.has(key))continue;
+    const c=ter(s,nx,ny);const o=at(s,nx,ny);
+    if(fly){if(o&&o.side!==u.side)continue}else{if(c!==".")continue;if(o&&!(ph&&o.side!=="obj"))continue}
+    seen.add(key);nf.push([nx,ny]);if(c==="."&&!o&&!s.charges.some(q=>q.x===nx&&q.y===ny))out.push([nx,ny])}fr=nf}
+  return out.sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
+const nearObj=(s,x,y)=>{let m=99;for(const o of objs(s))m=Math.min(m,Math.abs(o.x-x)+Math.abs(o.y-y));return m===99?0:m};
+/** corp AI: each unit in id order moves and sends the order it likes best; Netwatch moves last, to cover the most units. calm: orders sent from where they stand (turn 1). */
+function plan(s,calm){const cs=corp(s).sort((a,b)=>(shoots(a)?0:1)-(shoots(b)?0:1)||a.id-b.id);let n=0;
+  for(const u of cs){const d=CORP[u.t];
+    if(u.hold){u.hold=false;u.wasHeld=true}
+    else{u.wasHeld=false;const cands=[[u.x,u.y]].concat(d.mv&&!calm?reach(s,u,d.mv):[]);const ox=u.x,oy=u.y;let best=null;
+      for(const [x,y] of cands){u.x=x;u.y=y;const dist=nearObj(s,x,y);
+        if(d.atk==="none"){let c=0;for(const v of corp(s))if(v!==u&&shoots(v)&&cheb(v,{x,y})<=1)c++;const key=c*100-dist*2-(x===ox&&y===oy?0:1);if(!best||key>best.key)best={key,x,y,dir:2};continue}
+        for(let dir=0;dir<4;dir++){const v=aimHit(s,u,dir);let sc=0;
+          if(v)sc=v.side==="obj"?(d.obj?14:10):v.side==="us"?(d.obj?3:7)+(v.hp<=d.dmg?2:0):-10;
+          const key=sc*100-dist*2-(x===ox&&y===oy?0:1);if(!best||key>best.key)best={key,x,y,dir}}}
+      u.x=best.x;u.y=best.y;u.dir=best.dir}
+    u.ord=shoots(u)?++n:0;u.d0=u.dir;u.o0=u.ord;u.rw="";u.spoofed=false;u.loop=false}}
+function check(s){if(objs(s).length<cfg.need)s.outcome="lost";else if(!squadUp(s).length)s.outcome="lost"}
+/** END TURN on s (in place); fills s.ev / s.hits when they are arrays */
+function resolve(s){if(s.outcome)return;s.phase="end";s.fb=0;
+  for(const c of s.charges){say(s,"s",`Charge blows at ${c.x+1},${c.y+1}.`);for(let dir=0;dir<4;dir++){const v=inb(c.x+DIRS[dir][0],c.y+DIRS[dir][1])?at(s,c.x+DIRS[dir][0],c.y+DIRS[dir][1]):null;if(v){dmg(s,v,cfg.chargeDmg,{side:"us"},"charge");if(v.hp>0)push(s,v,dir,null)}}}
+  s.charges=[];
+  for(const u of corp(s).sort((a,b)=>a.ord-b.ord)){if(u.hp<=0||!(u.ord>0))continue;if(u.hold){say(s,"c",`${u.ord}. ${CORP[u.t].n}: order HELD, fires next END TURN.`);continue}strike(s,u);if(u.loop&&u.hp>0)strike(s,u)}
+  check(s);if(!s.outcome&&s.round>=cfg.rounds){s.outcome="won";say(s,"g","The sweep pulls out. The block holds.")}
+  if(s.outcome){s.phase="play";return}
+  for(const a of s.arr.filter(a=>a.round===s.round)){let p=[a.x,a.y];if(at(s,a.x,a.y)){const fr=ENTRIES.filter(([x,y])=>!at(s,x,y)).sort((m,n)=>(Math.abs(m[0]-a.x)+Math.abs(m[1]-a.y))-(Math.abs(n[0]-a.x)+Math.abs(n[1]-a.y))||m[1]-n[1]||m[0]-n[0]);p=fr[0]||null;if(p)say(s,"s",`${CORP[a.t].n} drop is blocked; it lands at the next free street mouth.`)}if(p)spawn(s,a.t,p[0],p[1]);else{a.round++;say(s,"s",`${CORP[a.t].n} drop held back one turn (every mouth blocked).`)}}
+  check(s);if(s.outcome){s.phase="play";return}
+  plan(s,false);for(const u of ops(s)){u.ap=2;u.sp=false;u.ref=false;u.shv=false}s.net=cfg.net+s.fb;s.round++;s.phase="play"}
+function endTurn(s){s.ev=[];s.hits=[];resolve(s);const ev=s.ev;s.ev=null;s.hits=null;return ev}
+/* ---------- the net: rewrite the corp's orders ---------- */
+const uplinks=s=>ops(s).filter(u=>OPS[u.t].uplink);
+const inLink=(s,v)=>uplinks(s).some(h=>man(h,v)<=cfg.link);
+const walled=(s,v)=>corp(s).some(w=>CORP[w.t].wall&&cheb(w,v)<=1);
+const progOn=p=>!PROGS[p].kit||cfg.kit[PROGS[p].kit];
+/** NET cost to rewrite unit v with program p (null = cannot reach it) */
+function costOf(s,p,v){if(!v||v.side!=="corp"||!inLink(s,v)||(v.rw&&p!=="LOOP"))return null;let c=cfg[PROGS[p].cost];if(walled(s,v)){if(!cfg.kit.icepick)return null;c+=cfg.iceCost}return c}
+function spoofers(s,v){const o=[];for(const q of corp(s)){if(q===v||!(q.ord>0)||q.hold||q.rw||walled(s,q))continue;if(aimHit(s,q,q.dir)===v)continue;for(let dir=0;dir<4;dir++)if(aimHit(s,q,dir)===v){o.push([q,dir]);break}}return o}
+/** every legal NET action */
+function netLegal(s){const o=[];if(s.outcome)return o;
+  for(const p of Object.keys(PROGS)){if(!progOn(p))continue;
+    for(const v of corp(s)){const c=costOf(s,p,v);if(c==null||c>s.net)continue;
+      if(p==="REROUTE"){if(!(v.ord>0)||v.hold)continue;for(let dir=0;dir<4;dir++)if(dir!==v.dir)o.push({k:"net",p,tg:v.id,dir,x:v.x,y:v.y})}
+      else if(p==="HOLD"){if(!(v.ord>0)||v.hold||v.wasHeld)continue;o.push({k:"net",p,tg:v.id,dir:-1,x:v.x,y:v.y})}
+      else if(p==="LOOP"){if(!(v.ord>0)||v.loop||(v.rw!=="REROUTE"&&v.rw!=="SPOOF"))continue;o.push({k:"net",p,tg:v.id,dir:-1,x:v.x,y:v.y})}
+      else if(p==="SPOOF"){if(spoofers(s,v).length)o.push({k:"net",p,tg:v.id,dir:-1,x:v.x,y:v.y})}}}
+  return o}
+function playNet(s,a){const v=s.units.find(w=>w.id===a.tg);const p=a.p;
+  s.net-=costOf(s,p,v);
+  if(p==="LOOP"){v.loop=true;say(s,"c",`LOOP: ${name(v)} fires twice.`);return}
+  if(p==="REROUTE"){v.dir=a.dir;v.rw="REROUTE";say(s,"c",`REROUTE: ${name(v)} now fires ${DN[a.dir]}.`)}
+  else if(p==="HOLD"){v.hold=true;v.rw="HOLD";say(s,"c",`HOLD: ${name(v)} fires next END TURN.`)}
+  else if(p==="SPOOF"){v.rw="SPOOF";v.spoofed=true;for(const [q,dir] of spoofers(s,v)){q.dir=dir;q.rw="SPOOF";say(s,"c",`SPOOF: ${name(q)} turns ${DN[dir]} onto ${name(v)}.`)}}}
+/** every legal action of kind k ("move","attack","special") for operative u */
+function legal(s,u,k){if(!u||u.side!=="us"||u.hp<=0||s.outcome)return[];const d=OPS[u.t];const o=[];const A=(x,y,dir,ex)=>o.push(Object.assign({u:u.id,k,x,y,dir},ex||{}));
+  const free=k==="special"&&d.sp==="SHOVE"&&cfg.shoveFree;if(u.ap<=0&&!free)return o;if(free&&u.shv)return o;
+  const nbr=dir=>{const x=u.x+DIRS[dir][0],y=u.y+DIRS[dir][1];return inb(x,y)?[x,y,at(s,x,y)]:null};
+  if(k==="move"){for(const [x,y] of reach(s,u,d.mv))A(x,y,-1);return o}
+  if(k==="attack"){
+    if(d.atk==="adj")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&n[2]&&n[2].side==="corp")A(n[0],n[1],dir)}
+    if(d.atk==="ray")for(let dir=0;dir<4;dir++){const v=ray(s,u.x,u.y,dir,99);if(v)A(v.x,v.y,dir)}
+    if(d.atk==="near")for(const v of corp(s))if(man(u,v)<=2)A(v.x,v.y,-1);
+    return o}
+  if(u.sp&&!free)return o;
+  if(d.sp==="SHOVE")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&n[2]&&!fixed(n[2]))A(n[0],n[1],dir)}
+  if(d.sp==="LINE")for(let dir=0;dir<4;dir++){if(rayTiles(s,u.x,u.y,dir,99).some(([x,y])=>at(s,x,y)))A(u.x,u.y,dir)}
+  if(d.sp==="BOOST")A(u.x,u.y,-1);
+  if(d.sp==="CHARGE")for(let dir=0;dir<4;dir++){const n=nbr(dir);if(n&&!n[2]&&ter(s,n[0],n[1])==="."&&!s.charges.some(q=>q.x===n[0]&&q.y===n[1]))A(n[0],n[1],dir)}
+  if(d.sp==="SWAP")for(const v of s.units)if(v!==u&&!fixed(v)&&man(u,v)<=cfg.swapRng)A(v.x,v.y,-1);
+  return o}
+function allLegal(s,u){return legal(s,u,"move").concat(legal(s,u,"attack"),legal(s,u,"special"))}
+const same=(a,b)=>a.u===b.u&&a.k===b.k&&a.x===b.x&&a.y===b.y&&a.dir===b.dir&&a.p===b.p&&a.tg===b.tg&&a.tg2===b.tg2;
+/** apply an operative or NET action; false if illegal */
+function play(s,a){if(a.k==="net"){if(!netLegal(s).some(b=>same(a,b)))return false;playNet(s,a);return true}
+  const u=s.units.find(v=>v.id===a.u);if(!u||!legal(s,u,a.k).some(b=>same(a,b)))return false;const d=OPS[u.t];
+  if(a.k==="special"&&d.sp==="SHOVE"&&cfg.shoveFree)u.shv=true;else u.ap--;
+  if(a.k==="move"){u.x=a.x;u.y=a.y}
+  else if(a.k==="attack"){const v=d.atk==="ray"?ray(s,u.x,u.y,a.dir,99):at(s,a.x,a.y);dmg(s,v,d.dmg,u,d.atx.split(":")[0]);if(d.atk==="ray"&&v&&v.hp>0)push(s,v,a.dir,u)}
+  else{u.sp=true;
+    if(d.sp==="SHOVE"){const v=at(s,a.x,a.y);push(s,v,a.dir,u);if(cfg.shoveTurn&&v&&v.hp>0&&v.side==="corp"&&v.ord>0&&!v.hold&&!fixed(v)&&v.dir!==a.dir){v.dir=a.dir;say(s,"c",`${name(v)} is shoved round: it now fires ${DN[a.dir]}.`)}}
+    else if(d.sp==="LINE"){const vs=rayTiles(s,u.x,u.y,a.dir,999).map(([x,y])=>at(s,x,y)).filter(Boolean);const first=vs[0];for(const v of vs.reverse()){dmg(s,v,v===first?cfg.lineDmg:1,u,"LINE");if(v.hp>0)push(s,v,a.dir,u)}}
+    else if(d.sp==="BOOST"){s.net++;say(s,"c","BOOST: +1 NET.")}
+    else if(d.sp==="CHARGE")s.charges.push({x:a.x,y:a.y});
+    else if(d.sp==="SWAP"){const v=at(s,a.x,a.y);[u.x,u.y,v.x,v.y]=[v.x,v.y,u.x,u.y]}}
+  check(s);return true}
+/* ---------- UI ---------- */
+let S=null,undo=[],selId=0,mode="move",netP="",hj=0,hover=null,log=[];
+function act(a){undo.push(clone(S));S.ev=[];if(!play(S,a)){S=undo.pop();return}const e=S.ev;S.ev=null;log.unshift(`T${S.round}: ${describe(a)}`+(e.length?" · "+e.map(x=>x[1]).join(" · "):""));
+  hj=0;hover=null;if(a.k==="net"){if(!netLegal(S).some(b=>b.p===netP))netP=""}else{const u=S.units.find(v=>v.id===a.u);if(!u||!allLegal(S,u).length)selId=0;else if(!legal(S,u,mode).length)mode=["move","attack","special"].find(m=>legal(S,u,m).length)||"move"}render()}
+function describe(a){if(a.k==="net")return a.p;const u=S.units.find(v=>v.id===a.u)||{};const d=OPS[u.t]||{n:"?"};return `${d.n} ${a.k==="move"?"moves":a.k==="attack"?d.atx.split(":")[0]:d.sp}${a.dir>=0&&(a.k!=="move")?" "+DN[a.dir]:""}`}
+function start(){S=newFight(+$("seed").value||1);undo=[];selId=0;mode="move";netP="";hj=0;hover=null;log=["The sweep is in the block. Read the red lines; the Hacker can rewrite the ones in the cyan zone."];render()}
+function view(){let st=S;if(hover){const t=clone(S);if(play(t,hover))st=t}const f=clone(st);f.ev=[];f.hits=[];resolve(f);return{st,f}}
+/** action for clicking tile (x,y) in the current selection */
+function tileAction(x,y){
+  if(netP){const ls=netLegal(S).filter(a=>a.p===netP);
+    if(netP==="REROUTE"){if(!hj)return null;const m=S.units.find(v=>v.id===hj);if(!m)return null;return ls.find(a=>a.tg===hj&&m.x+DIRS[a.dir][0]===x&&m.y+DIRS[a.dir][1]===y)||null}
+    return ls.find(a=>a.x===x&&a.y===y)||null}
+  const u=S.units.find(v=>v.id===selId);if(!u)return null;const ls=legal(S,u,mode);
+  if((mode==="attack"&&OPS[u.t].atk==="ray")||(mode==="special"&&OPS[u.t].sp==="LINE")){for(const a of ls)if(rayTiles(S,u.x,u.y,a.dir,99).some(([tx,ty])=>tx===x&&ty===y))return a;return null}
+  if(mode==="special"&&OPS[u.t].sp==="BOOST")return x===u.x&&y===u.y?ls[0]||null:null;
+  return ls.find(a=>a.x===x&&a.y===y)||null}
+function litTiles(){const o=new Set();
+  if(netP){const ls=netLegal(S).filter(a=>a.p===netP);
+    if(netP==="REROUTE"&&hj){const m=S.units.find(v=>v.id===hj);for(const a of ls)if(a.tg===hj){const x=m.x+DIRS[a.dir][0],y=m.y+DIRS[a.dir][1];if(inb(x,y))o.add(x+","+y)}return o}
+    for(const a of ls)o.add(a.x+","+a.y);return o}
+  const u=S.units.find(v=>v.id===selId);if(!u)return o;const ls=legal(S,u,mode);
+  if((mode==="attack"&&OPS[u.t].atk==="ray")||(mode==="special"&&OPS[u.t].sp==="LINE")){for(const a of ls)for(const [x,y] of rayTiles(S,u.x,u.y,a.dir,99))o.add(x+","+y);return o}
+  for(const a of ls)o.add(a.x+","+a.y);return o}
+const BLD_SEED=(x,y)=>((x*73+y*151)%7);
+function drawMap(st){let o=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#05070a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#1c2633" stroke-width="3"/></pattern><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  o+=`<rect width="560" height="560" fill="#11161d"/>`;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(MAP[y][x]==="#"||MAP[y][x]==="~")continue;const cx=x*T+35,cy=y*T+35;
+    if(x+1<W&&MAP[y][x+1]===".")o+=`<line x1="${cx}" y1="${cy}" x2="${cx+T}" y2="${cy}" stroke="#2a323d" stroke-width="1" stroke-dasharray="6 6"/>`;
+    if(y+1<H&&MAP[y+1][x]===".")o+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+T}" stroke="#2a323d" stroke-width="1" stroke-dasharray="6 6"/>`}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=MAP[y][x],X=x*T,Y=y*T;
+    if(c==="#"){const k=BLD_SEED(x,y);o+=`<rect x="${X+4}" y="${Y+4}" width="62" height="62" rx="3" fill="#1a2230" stroke="#2c3a4d"/><rect x="${X+12+k*3}" y="${Y+14}" width="12" height="9" fill="#232d3d"/><rect x="${X+40}" y="${Y+40-k*2}" width="16" height="10" fill="#232d3d"/>`;
+      if(k%3===0)o+=`<line x1="${X+8}" y1="${Y+62}" x2="${X+40}" y2="${Y+62}" stroke="${k%2?"#ff5dc8":"#36d6c3"}" stroke-opacity=".45" stroke-width="2"/>`}
+    else if(c==="~"){o+=`<rect x="${X}" y="${Y}" width="70" height="70" fill="url(#hatch)"/>`}
+    else if(OBJ[c]){const live=st.map[y][x]!=="r";o+=`<rect x="${X+3}" y="${Y+3}" width="64" height="64" rx="4" fill="${live?"#1d2a1c":"#191b1f"}" stroke="${live?"#ffe066":"#3a3f47"}" stroke-width="${live?2:1}"/>`;
+      if(!live)o+=`<path d="M${X+12} ${Y+14} L${X+58} ${Y+56} M${X+56} ${Y+12} L${X+16} ${Y+58}" stroke="#3a3f47" stroke-width="3"/><text x="${X+35}" y="${Y+40}" text-anchor="middle" font-size="10" fill="#7d8b9c">rubble</text>`}}
+  o+=`<text x="70" y="${3*T+40}" text-anchor="middle" font-family="Oxanium" font-size="11" fill="#55606e" letter-spacing="2">THE CUT</text><text x="490" y="${5*T+40}" text-anchor="middle" font-family="Oxanium" font-size="11" fill="#55606e" letter-spacing="2">THE CUT</text>`;
+  return o}
+const stx=d=>d.stx.replace("{swap}",cfg.swapRng).replace("{line}",cfg.lineDmg).replace("{free}",cfg.shoveFree?" (free, once a turn)":"").replace("{turn}",cfg.shoveTurn?" A corp unit you shove is spun round: its order now fires the way you pushed (TURNED).":"");
+const atx=d=>d.atx.replace("{link}",cfg.link);
+function pips(cx,y,hp,col){let o="";const n=Math.max(0,hp);const w=n*7;for(let i=0;i<n;i++)o+=`<rect x="${cx-w/2+i*7+1}" y="${y}" width="5" height="5" fill="${col}"/>`;return o}
+/** a shot line from unit u facing dir; style: "red" (corp order), "net" (rewritten), "ghost" (the original before a rewrite), "held" */
+function shotSvg(st,u,dir,style){const tiles=shotTiles(st,u,dir);if(!tiles.length)return"";const [ex,ey]=tiles[tiles.length-1];const hit=aimHit(st,u,dir);const cx=u.x*T+35,cy=u.y*T+35,tx=ex*T+35,ty=ey*T+35;
+  const col=style==="net"?"#5ef2ff":style==="ghost"?"#6b7584":style==="held"?"#5ef2ff":"#ff5d6c";let o="";
+  if(style==="red"||style==="net")for(const [x,y] of tiles)o+=`<rect x="${x*T+6}" y="${y*T+6}" width="58" height="58" rx="4" fill="${col}" fill-opacity="${hit&&hit.x===x&&hit.y===y?.18:.06}" pointer-events="none"/>`;
+  const sx=cx+DIRS[dir][0]*21,sy=cy+DIRS[dir][1]*21,bx=tx-DIRS[dir][0]*(hit?22:8),by=ty-DIRS[dir][1]*(hit?22:8);
+  const dash=style==="ghost"?'stroke-dasharray="3 5"':style==="held"?'stroke-dasharray="2 6"':CORP[u.t].atk==="ray"?'stroke-dasharray="7 4"':"";
+  o+=`<line x1="${sx}" y1="${sy}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${style==="ghost"||style==="held"?1.6:style==="net"?3:2.5}" ${dash} ${style==="net"?'filter="url(#glow)"':""} pointer-events="none"/>`;
+  const px=-DIRS[dir][1],py=DIRS[dir][0];const tip=`${bx+DIRS[dir][0]*8},${by+DIRS[dir][1]*8} ${bx+px*6},${by+py*6} ${bx-px*6},${by-py*6}`;
+  o+=style==="ghost"||style==="held"?`<polygon points="${tip}" fill="none" stroke="${col}" stroke-width="1.4" pointer-events="none"/>`:`<polygon points="${tip}" fill="${col}" pointer-events="none"/>`;
+  return o}
+function render(){const {st,f}=view();const svg=$("map");let o=drawMap(st);const lit=litTiles();
+  // uplink zone (always shown faintly; brighter while a program is picked or the Hacker is selected)
+  const ul=uplinks(st);const selU=st.units.find(v=>v.id===selId);const strong=!!netP||(selU&&OPS[selU.t]&&OPS[selU.t].uplink);
+  const inZ=(x,y)=>inb(x,y)&&ul.some(h=>Math.abs(h.x-x)+Math.abs(h.y-y)<=cfg.link);
+  if(!S.outcome)for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!inZ(x,y))continue;o+=`<rect x="${x*T}" y="${y*T}" width="70" height="70" fill="#5ef2ff" fill-opacity="${strong?.09:.05}" pointer-events="none"/>`;
+    const X=x*T,Y=y*T,E=[[0,-1,X,Y,X+T,Y],[1,0,X+T,Y,X+T,Y+T],[0,1,X,Y+T,X+T,Y+T],[-1,0,X,Y,X,Y+T]];for(const [dx,dy,x1,y1,x2,y2] of E)if(!inZ(x+dx,y+dy))o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5ef2ff" stroke-opacity="${strong?.9:.55}" stroke-width="1.6" stroke-dasharray="4 4" pointer-events="none"/>`}
+  // Netwatch firewalls
+  for(const w of corp(st).filter(w=>CORP[w.t].wall)){const X=(w.x-1)*T+2,Y=(w.y-1)*T+2;o+=`<rect x="${X}" y="${Y}" width="${3*T-4}" height="${3*T-4}" rx="8" fill="#c792ea" fill-opacity=".05" stroke="#c792ea" stroke-width="1.5" stroke-dasharray="10 5" pointer-events="none"/>`}
+  // drops this END TURN
+  for(const a of st.arr.filter(a=>a.round===st.round)){const X=a.x*T,Y=a.y*T;o+=`<rect x="${X+2}" y="${Y+2}" width="66" height="66" rx="5" fill="none" stroke="#ffe066" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${X+5}" y="${Y+64}" font-size="11" font-weight="600" fill="#ffe066">+${CORP[a.t].l}</text>`}
+  for(const c of st.charges){const X=c.x*T+35,Y=c.y*T+35;o+=`<circle cx="${X}" cy="${Y}" r="15" fill="#3a2410" stroke="#ffb547" stroke-width="2" stroke-dasharray="4 3"/><text x="${X}" y="${Y+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="13" fill="#ffb547">C</text>`}
+  // orders: ghost of the original first, then the live one
+  if(!S.outcome)for(const u of corp(st)){if(!(u.ord>0))continue;
+    if(u.hold){o+=shotSvg(st,u,u.dir,"held");continue}
+    if(u.dir!==u.d0)o+=shotSvg(st,u,u.d0,"ghost");
+    o+=shotSvg(st,u,u.dir,u.dir!==u.d0?"net":"red")}
+  for(const k of lit){const [x,y]=k.split(",").map(Number);const c=netP?"#5ef2ff":"#ffe066";o+=`<rect x="${x*T+3}" y="${y*T+3}" width="64" height="64" rx="5" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2" pointer-events="none"/>`}
+  if(hj){const m=st.units.find(v=>v.id===hj);if(m)o+=`<rect x="${m.x*T+1}" y="${m.y*T+1}" width="68" height="68" rx="6" fill="none" stroke="#5ef2ff" stroke-width="3" pointer-events="none"/>`}
+  const fu=new Map(f.units.map(u=>[u.id,u]));
+  for(const u of st.units){const X=u.x*T,Y=u.y*T,cx=X+35,cy=Y+35;
+    if(u.side==="obj"){o+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="17" fill="#ffe066">${OBJ[u.t].l}</text><text x="${cx}" y="${Y+62}" text-anchor="middle" font-size="9" fill="#b9b27a">${OBJ[u.t].n}</text>`+pips(cx,Y+43,u.hp,"#ffe066")}
+    else if(u.side==="us"){const s=u.id===selId;const rl=u.t==="RELAY";o+=rl?`<polygon points="${cx},${cy-17} ${cx+17},${cy} ${cx},${cy+17} ${cx-17},${cy}" fill="#0f2a30" stroke="${s?"#ffe066":"#5ef2ff"}" stroke-width="${s?3:2}"/>`:`<circle cx="${cx}" cy="${cy}" r="19" fill="#123c39" stroke="${s?"#ffe066":"#36d6c3"}" stroke-width="${s?3:2}"/>`;
+      o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="${rl?"#5ef2ff":"#36d6c3"}">${OPS[u.t].l}</text>`+pips(cx,Y+58,u.hp,"#36d6c3");
+      if(OPS[u.t].uplink&&!rl)o+=`<text x="${X+62}" y="${Y+64}" text-anchor="end" font-size="9" fill="#5ef2ff">uplink</text>`;
+      for(let i=0;i<u.ap;i++)o+=`<circle cx="${cx-(u.ap-1)*4+i*8}" cy="${Y+8}" r="2.6" fill="#ffe066"/>`;if(u.sp)o+=`<text x="${X+5}" y="${Y+13}" font-size="9" fill="#55606e">sp</text>`}
+    else{const wl=walled(st,u);o+=`<rect x="${cx-18}" y="${cy-18}" width="36" height="36" rx="5" fill="${u.t==="TURRET"?"#2a1530":u.t==="NETWATCH"?"#1c1030":"#24162f"}" stroke="${u.spoofed?"#5ef2ff":"#c792ea"}" stroke-width="${u.spoofed?3:2}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Oxanium" font-weight="700" font-size="14" fill="#c792ea">${CORP[u.t].l}</text>`+pips(cx,Y+58,u.hp,"#c792ea");
+      if(wl)o+=`<g pointer-events="none"><rect x="${X+52}" y="${Y+50}" width="10" height="8" rx="1" fill="#c792ea"/><path d="M${X+54} ${Y+50} v-3 a3 3 0 0 1 6 0 v3" fill="none" stroke="#c792ea" stroke-width="1.6"/></g>`;
+      if(!S.outcome&&u.ord>0){const rw=u.ord!==u.o0;o+=`<circle cx="${X+11}" cy="${Y+11}" r="8" fill="${rw?"#5ef2ff":u.hold?"#0d1117":"#ffe066"}" stroke="${u.hold?"#5ef2ff":"none"}"/><text x="${X+11}" y="${Y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="${u.hold?"#5ef2ff":"#0d1117"}">${u.hold?"II":u.ord}</text>`;
+        if(rw)o+=`<text x="${X+24}" y="${Y+12}" font-size="10" fill="#6b7584" text-decoration="line-through">${u.o0}</text>`;
+        if(u.hold)o+=`<text x="${cx}" y="${Y+14}" text-anchor="middle" font-size="9" font-weight="700" fill="#5ef2ff">HELD</text>`;
+        else if(u.rw==="REROUTE"||u.rw==="SPOOF"||u.dir!==u.d0)o+=`<text x="${X+24}" y="${Y+12}" font-size="9" font-weight="700" fill="#5ef2ff">${u.rw==="SPOOF"?"SPOOFED":u.rw==="REROUTE"?"REROUTED":"TURNED"}${u.loop?" x2":""}</text>`}
+      if(u.spoofed)o+=`<text x="${cx}" y="${Y+12}" text-anchor="middle" font-size="9" font-weight="700" fill="#5ef2ff">TAGGED</text>`}
+    if(!S.outcome){const g=fu.get(u.id);const nh=g?g.hp:0;if(nh<u.hp){o+=`<rect x="${X+44}" y="${Y+18}" width="24" height="16" rx="3" fill="${u.side==="corp"?"#173a22":"#3a1720"}"/><text x="${X+56}" y="${Y+30}" text-anchor="middle" font-size="11" font-weight="700" fill="${u.side==="corp"?"#7ee787":"#ff5d6c"}">${nh>0?"→"+nh:"✕"}</text>`}}
+    const tip=u.side==="corp"?(u.ord>0?` Order ${u.ord}: fires ${DN[u.dir]}${u.hold?" (HELD to next END TURN)":""}${u.dir!==u.d0?" (was "+DN[u.d0]+")":""}.`:"")+(walled(st,u)?" Firewalled.":"")+" "+CORP[u.t].tx:u.side==="us"?" "+atx(OPS[u.t])+" "+stx(OPS[u.t]):"";
+    o+=`<rect x="${X}" y="${Y}" width="70" height="70" fill="transparent"><title>${name(u)}: ${u.hp} hp.${tip}</title></rect>`}
+  svg.innerHTML=o;
+  $("rnd").textContent=Math.min(S.round,cfg.rounds);$("rnds").textContent=cfg.rounds;$("objs").textContent=objs(S).length;$("need").textContent=cfg.need;$("corpN").textContent=corp(S).length;
+  const ev=f.ev||[];
+  $("fc").innerHTML=S.outcome?"":`<b>This END TURN${st!==S?" (with this action)":""}:</b> standing ${objs(st).length} → ${objs(f).length<objs(st).length?'<span class="n">'+objs(f).length+"</span>":objs(f).length} · squad ${squadUp(st).length} → ${squadUp(f).length} · corp ${corp(st).length} → ${corp(f).length}${f.fb?` · <span class="c">+${f.fb} NET feedback</span>`:""}${f.outcome==="won"?' · <span class="g">BLOCK HOLDS</span>':f.outcome==="lost"?' · <span class="n">BLOCK LOST</span>':""}<br>`+ev.map(([k,t])=>`<span class="${k}">${t}</span>`).join("<br>");
+  $("banner").innerHTML=S.outcome?`<div class="banner ${S.outcome}">${S.outcome==="won"?`The block holds with ${objs(S).length}/3 standing and ${squadUp(S).length} operatives up.`:"The sweep breaks the block."} R restarts.</div>`:"";
+  // NET deck
+  const nb=$("netbox");const linkUp=uplinks(S).length>0;let h=`<div class="hd">NET <span>${[...Array(Math.max(S.net,cfg.net))].map((_,i)=>`<span class="pip${i<S.net?" on":""}"></span>`).join("")}</span><span style="font-size:12px;color:var(--dim)">${S.net} left · refills to ${cfg.net} each turn</span></div>`;
+  if(!linkUp)h+=`<div class="tx" style="color:var(--bad)">No uplink: the Hacker is down. No rewrites.</div>`;
+  h+=`<div class="progs" id="progs"></div><div class="tx">${netP?`<b style="color:var(--net)">${netP}</b> (${cfg[PROGS[netP].cost]} NET): ${PROGS[netP].tx}`:"Pick a program, then a corp unit in the cyan zone. Locked units (purple frame) are firewalled by Netwatch."}</div>`;
+  nb.innerHTML=h;const pb=$("progs");
+  for(const p of Object.keys(PROGS)){if(!progOn(p))continue;const b=el("button",netP===p?"on":"",`${p} ${cfg[PROGS[p].cost]} (${PROGS[p].key.toUpperCase()})`);b.disabled=!netLegal(S).some(a=>a.p===p);b.title=PROGS[p].tx;b.onclick=()=>pickProg(p);pb.append(b)}
+  const box=$("ops");box.innerHTML="";const squad=opKeys();
+  squad.forEach((k,i)=>{const u=S.units.find(v=>v.side==="us"&&v.t===k&&v.hp>0);const d=OPS[k];const c=el("div","op"+(u&&u.id===selId?" sel":"")+(u?"":" down")+(u&&u.ap<=0?" spent":""));
+    c.innerHTML=`<span class="nm">${i+1}. ${d.n} ${u?"· "+u.hp+" hp · "+u.ap+" act":"· DOWN"}</span><span class="tx">${atx(d)}</span>${d.stx?`<span class="tx">${stx(d)}</span>`:""}`;
+    if(u){const ac=el("div","acts");const ms=[["move","Move Q"]];if(d.atk!=="none")ms.push(["attack","Attack W"]);if(d.sp)ms.push(["special",d.sp+" E"]);
+      for(const [m,l] of ms){const b=el("button",u.id===selId&&mode===m&&!netP?"on":"",l);b.disabled=!legal(S,u,m).length;b.onclick=e=>{e.stopPropagation();netP="";selId=u.id;mode=m;hj=0;hover=null;render()};ac.append(b)}c.append(ac);c.onclick=()=>pick(u.id)}
+    box.append(c)});
+  const su=S.units.find(v=>v.id===selId);
+  $("hint").textContent=S.outcome?"":netP?(netP==="REROUTE"?(hj?"Click the tile next to it in the direction it should fire.":"Click a corp unit to reroute."):`Click a corp unit to ${netP}.`):!su?"Pick an operative (number keys) or a NET program (A S D F). Space ends the turn.":!lit.size?`${OPS[su.t].n} has no ${mode==="special"?OPS[su.t].sp:mode} target. Q/W/E to switch.`:mode==="special"&&OPS[su.t].sp==="BOOST"?"Click the Hacker to BOOST (+1 NET).":`${OPS[su.t].n}: click a gold tile to ${mode==="special"?OPS[su.t].sp:mode}.`;
+  $("endBtn").disabled=!!S.outcome;$("undo").disabled=!undo.length;$("log").textContent=log.join("\n");
+  $("needTx").textContent=cfg.need;$("roundsTx").textContent=cfg.rounds;$("bumpTx").textContent=cfg.bump;$("bumpTx2").textContent=cfg.bump;$("chgTx").textContent=cfg.chargeDmg;$("linkTx").textContent=cfg.link;$("fbTx").textContent=cfg.fbMax}
+function pickProg(p){if(S.outcome||!progOn(p))return;netP=netP===p?"":p;selId=0;hj=0;hover=null;render()}
+function pick(id){const u=S.units.find(v=>v.id===id);if(!u||u.side!=="us"||S.outcome)return;netP="";if(selId===id){selId=0}else{selId=id;mode=["move","attack","special"].find(m=>legal(S,u,m).length)||"move"}hj=0;hover=null;render()}
+function tileAt(e){const r=$("map").getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return inb(x,y)?[x,y]:null}
+$("map").addEventListener("click",e=>{const t=tileAt(e);if(!t||S.outcome)return;const [x,y]=t;
+  if(netP&&netP==="REROUTE"&&!hj){const m=at(S,x,y);if(m&&netLegal(S).some(a=>a.p===netP&&(a.tg===m.id||a.tg2===m.id))){hj=m.id;render();return}}
+  const a=tileAction(x,y);if(a){act(a);return}
+  if(netP&&hj){const m=at(S,x,y);if(m&&netLegal(S).some(b=>b.p===netP&&(b.tg===m.id||b.tg2===m.id))){hj=m.id;render();return}}
+  const v=at(S,x,y);if(v&&v.side==="us"){pick(v.id);return}});
+$("map").addEventListener("mousemove",e=>{const t=tileAt(e);const a=t?tileAction(t[0],t[1]):null;if(JSON.stringify(a)!==JSON.stringify(hover)){hover=a;render()}});
+$("map").addEventListener("mouseleave",()=>{if(hover){hover=null;render()}});
+$("endBtn").onclick=()=>{if(S.outcome)return;selId=0;netP="";hj=0;hover=null;const r=S.round;const ev=endTurn(S);undo=[];log.unshift(`END TURN ${r}: `+ev.map(x=>x[1]).join(" · "));render()};
+$("undo").onclick=()=>{if(undo.length){S=undo.pop();hj=0;hover=null;log.shift();render()}};
+$("restart").onclick=start;$("newBtn").onclick=()=>{$("seed").value=(+$("seed").value||1)+1;start()};$("seed").onchange=start;$("fight").onchange=()=>{const kit=cfg.kit;cfg=mk($("fight").value,kit);legend();buildLevers();start()};
+function buildLevers(){const b=$("levers");b.innerHTML="";for(const [k,l,t] of LEVERS){const lb=el("label","");lb.append(document.createTextNode(l));const i=el("input");i.type=t==="t"?"text":"number";i.value=cfg[k];i.id="lv_"+k;if(t==="t")i.style.width="150px";lb.append(i);b.append(lb)}}
+$("apply").onclick=()=>{for(const [k,,t] of LEVERS)cfg[k]=t==="t"?$("lv_"+k).value:Math.max(0,+$("lv_"+k).value||0);legend();start()};
+function buildKit(){const b=$("kit");b.innerHTML="";for(const [k,n,t] of KIT){const lb=el("label","");const i=el("input");i.type="checkbox";i.checked=!!cfg.kit[k];i.onchange=()=>{cfg.kit[k]=i.checked;legend();start()};lb.append(i);const sp=el("span");sp.innerHTML=`<b>${n}</b>: ${t}`;lb.append(sp);b.append(lb)}}
+function legend(){const b=$("legend");b.innerHTML="";for(const t of Object.values(CORP)){b.append(el("b","",t.l+" "+t.n));b.append(el("span","",`${t.hp} hp, moves ${t.mv}. ${t.tx}`))}
+  b.append(el("b","","GEN SRV MST"));b.append(el("span","","Your objectives (gold). Shots and shoves hurt them like anything else. Destroyed = rubble (blocks like a building)."));
+  b.append(el("b","","Red line"));b.append(el("span","","A corp order: the shot it fires at END TURN, in its gold number's turn."));
+  b.append(el("b","","Cyan line"));b.append(el("span","","An order you rewrote. The grey dotted line is what it was going to do. II / HELD: fires a turn late."));
+  b.append(el("b","","Cyan zone"));b.append(el("span","",`The uplink: corp units within ${cfg.link} tiles of the Hacker${cfg.kit.relay?" or the relay drone":""} can be rewritten.`));
+  b.append(el("b","","Purple frame"));b.append(el("span","","Netwatch's firewall. Units inside (lock mark) cannot be rewritten"+(cfg.kit.icepick?" unless you pay ICEPICK's +"+cfg.iceCost+" NET.":".")));
+  b.append(el("b","","Gold dashes"));b.append(el("span","","A corp drop arrives here after this END TURN. Standing on it only moves the drop to the nearest free street mouth."))}
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;const k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();$("endBtn").click()}else if(k==="z")$("undo").click();else if(k==="r")start();
+  else if(k==="escape"){if(hj)hj=0;else{selId=0;netP=""}hover=null;render()}
+  else if(/^[1-6]$/.test(k)){const t=opKeys()[+k-1];const u=t&&S.units.find(v=>v.side==="us"&&v.t===t);if(u)pick(u.id)}
+  else if("asdf".includes(k)&&k.length===1){const p=Object.keys(PROGS).find(q=>PROGS[q].key===k);if(p)pickProg(p)}
+  else if("qwe".includes(k)&&k.length===1&&selId){mode={q:"move",w:"attack",e:"special"}[k];netP="";hj=0;hover=null;render()}});
+cfg=mk("easy");legend();buildKit();buildLevers();start();
+window.TAC={get S(){return S},set S(v){S=v;render()},newFight,play,legal,allLegal,netLegal,canRewrite:(s,v)=>!v.hold&&costOf(s,"REROUTE",v)!=null,endTurn,resolve,plan,aimHit,clone,fastClone:clone,ops,corp,objs,squadUp,cfg:()=>cfg,setCfg:c=>{cfg=c},mk,OPS,CORP,PROGS,KIT,render};
+</script>
+<script>
+/* Bot for balance checks (console: TAC_BOT.table("hard",16,"REROUTE"), or async TAC_BOT.jobs([{f:"easy",ban:"HOLD"}],[1..16]) then read TAC_BOT.RES / TAC_BOT.DONE).
+   Greedy: at each step it tries every legal action (each operative action, plus a move followed by one more action of the same operative, plus every
+   NET rewrite), resolves END TURN on a copy (which also sends the corp's next orders), scores objectives, squad and corp hp and the next orders'
+   threat, and takes the best action while it beats doing nothing. ban: an operative (removed), a SPECIAL or a program name, or NET (no rewrites); "+" joins. */
+window.TAC_BOT=(()=>{const T=window.TAC;const BAN=new Set();let api;
+const CL=s=>T.fastClone(s);
+function acts(s){const o=[];for(const u of T.ops(s)){for(const a of T.allLegal(s,u)){if(a.k==="special"&&BAN.has(T.OPS[u.t].sp))continue;o.push(a)}}
+  if(!BAN.has("NET"))for(const a of T.netLegal(s))if(!BAN.has(a.p))o.push(a);return o}
+function score(f){const c=T.cfg();let v=0;const ob=T.objs(f),op=T.squadUp(f),cp=T.corp(f);
+  if(f.outcome==="lost")return -1e4+ob.length*10+op.length;
+  if(f.outcome==="won")return 1e4+ob.length*40+ob.reduce((a,u)=>a+u.hp,0)*5+op.length*8;
+  v+=ob.length*40+ob.reduce((a,u)=>a+u.hp,0)*8+op.length*12+op.reduce((a,u)=>a+u.hp,0)*3-cp.length*5-cp.reduce((a,u)=>a+u.hp,0)*1.5+(f.net-c.net)*2;
+  if(ob.length<=c.need)v-=20;
+  let reach=f.net;/* next turn's orders the uplink can reach count less: the Cell can rewrite them (as many as it has NET) */
+  for(const u of cp){if(!(u.ord>0))continue;const h=T.aimHit(f,u,u.dir);if(!h)continue;const d=T.CORP[u.t].dmg;let p=0;
+    if(h.side==="obj")p=(d>=h.hp?(ob.length<=c.need?60:25):12);else if(h.side==="us")p=(d>=h.hp?10:4);else if(h.side==="corp")v+=3;
+    if(p&&reach>0&&T.canRewrite(f,u)){reach--;p*=api.LINKW}v-=p}
+  return v}
+function value(s){const f=CL(s);T.resolve(f);return score(f)}
+function step(s){let bv=value(s)+0.01,best=null,ba=null;
+  for(const a of acts(s)){const t=CL(s);if(!T.play(t,a))continue;let v=value(t),bt=t;
+    if(a.k==="special"&&T.OPS[t.units.find(x=>x.id===a.u).t].sp==="BOOST")for(const a2 of T.netLegal(t)){if(BAN.has(a2.p)||BAN.has("NET"))continue;const t2=CL(t);if(!T.play(t2,a2))continue;const v2=value(t2)-0.05;if(v2>v){v=v2;bt=t}}
+    if(a.k==="net"&&a.p==="REROUTE"&&!BAN.has("LOOP"))for(const a2 of T.netLegal(t)){if(a2.p!=="LOOP")continue;const t2=CL(t);if(!T.play(t2,a2))continue;const v2=value(t2)-0.05;if(v2>v){v=v2;bt=t}}
+    if(a.k==="move"){const u=t.units.find(x=>x.id===a.u);if(u&&u.ap>0)for(const a2 of T.allLegal(t,u)){if(a2.k==="move")continue;if(a2.k==="special"&&BAN.has(T.OPS[u.t].sp))continue;const t2=CL(t);if(!T.play(t2,a2))continue;const v2=value(t2)-0.05;if(v2>v){v=v2;bt=t}}}
+    if(v>bv){bv=v;best=bt;ba=a}}
+  if(best){const u=ba.k==="net"?null:s.units.find(x=>x.id===ba.u);const key=ba.k==="net"?ba.p:ba.k==="special"?T.OPS[u.t].sp:null;best.used=Object.assign({},s.used||{});if(key)best.used[key]=(best.used[key]||0)+1}
+  return best}
+function turn(s){let cur=s;for(let k=0;k<40;k++){const b=step(cur);if(!b)break;cur=b}return cur}
+function runOne(fight,seed,ban,over){const keep=T.cfg();const c=T.mk(fight,over&&over.kit);const o=Object.assign({},over||{});delete o.kit;Object.assign(c,o);
+  BAN.clear();if(ban)for(const b of ban.split("+")){if(T.OPS[b])c.squad=c.squad.split(",").filter(x=>x.trim()!==b).join(",");else BAN.add(b)}
+  T.setCfg(c);let s=T.newFight(seed);let n=0,lostAt=0;
+  while(!s.outcome&&n<20){s=turn(s);const u=s.used;T.endTurn(s);s.used=u;n++}
+  if(s.outcome==="lost")lostAt=s.round;
+  const r={won:s.outcome==="won",turns:s.round,lostAt,objs:T.objs(s).length,ops:T.squadUp(s).length,used:s.used||{}};T.setCfg(keep);BAN.clear();return r}
+function agg(rs){const n=rs.length;let w=0,t=0,ob=0,op=0,l1=0;const u={};for(const x of rs){if(x.won)w++;if(x.lostAt===1)l1++;t+=x.turns;ob+=x.objs;op+=x.ops;for(const k in x.used)u[k]=(u[k]||0)+x.used[k]}
+  return `${w}/${n} len ${(t/n).toFixed(1)} lostT1 ${l1} objs ${(ob/n).toFixed(2)} ops ${(op/n).toFixed(2)}`+(Object.keys(u).length?" use "+Object.keys(u).sort().map(k=>k+":"+(u[k]/n).toFixed(1)).join(" "):"")}
+function table(f,n,ban,over){const rs=[];for(let sd=1;sd<=n;sd++)rs.push(runOne(f,sd,ban,over));return `${f} ban ${ban||"-"}: ${agg(rs)}`}
+function jobs(list,seeds){api.RES=[];api.DONE=false;const q=[];for(const j of list)for(const sd of seeds)q.push([j,sd]);const acc=new Map();
+  const stp=()=>{if(!q.length){api.DONE=true;return}const [j,sd]=q.shift();const a=acc.get(j)||[];a.push(runOne(j.f,sd,j.ban,j.over));acc.set(j,a);
+    if(a.length===seeds.length)api.RES.push(`${j.tag||""} ${j.f} ban ${j.ban||"-"}${j.over&&j.over.kit?" kit "+Object.keys(j.over.kit).filter(k=>j.over.kit[k]).join("+"):""}: ${agg(a)}`);setTimeout(stp,0)};setTimeout(stp,0)}
+api={jobs,runOne,table,value,turn,RES:[],DONE:true,LINKW:0.5};return api})();
+</script>

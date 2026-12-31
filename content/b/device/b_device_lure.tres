@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Lure"
+abbr = "LURE"
+color = "#ff9ec4"
+cost_lever = "dcLure"
+hp_lever = "devDecoyHp"
+job = "catches ground units"
+rar = 1
+text = "Stands BESIDE the road. The first time each ground unit ends a step within 2 cells of it, that unit skips its next 1 move (it stops to take the bait) and the Lure loses 1 hp. A Bike stops at once. Drones fly past. Partners: KILLZONE, WIDE (more ticks under fire); Wreckers smash it."
+roles = PackedStringArray("SLOW", "REDIRECT")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "lureTurns"
+},
+"op": "rule_mod",
+"rule": "r_dev_lure"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray("PULLED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("JAM", "AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_lure"
+proto_id = "LURE"

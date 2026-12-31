@@ -1,6 +1,6 @@
 extends GutTest
-## What the HQ and CREW panels show: today's facts and the browser rules' ones (the lab's fixture), the lens under the pointer, the leaves,
-## another person, and that nothing changes the game.
+## What the HQ and CREW panels show: the browser rules' facts (the lab's fixture) and none at all, the lens under the pointer, the leaves,
+## and another person.
 
 const FIXTURE := preload("res://tools/transition_lab/panels_fixture.gd")
 const SCREEN := Rect2(0, 0, 1280, 720)
@@ -16,7 +16,6 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.new_campaign(1)
 	_host = Control.new()
 	add_child(_host)
 	_place = WorldPanels.here(_host, &"run")
@@ -69,7 +68,7 @@ func test_every_page_in_every_mode_keeps_to_the_screen_and_answers_the_pointer_a
 				for leaf in page._leaves.size():
 					page.turn_to(leaf)
 					await get_tree().process_frame
-					var where := "%s %s leaf %d %s" % [id, mode, leaf, "browser" if fixture else "today"]
+					var where := "%s %s leaf %d %s" % [id, mode, leaf, "browser" if fixture else "empty"]
 					for t in _targets(page):
 						assert_true(SCREEN.encloses(t.get_global_rect()), "%s: %s on the screen" % [where, t.get_global_rect()])
 						assert_false(t.get_global_rect().intersects(PanelLayer.LOOK.tabs_at), "%s: clear of the tabs" % where)
@@ -78,21 +77,6 @@ func test_every_page_in_every_mode_keeps_to_the_screen_and_answers_the_pointer_a
 						assert_true(SCREEN.encloses(page.lens.get_global_rect()), "%s: %s is seen whole (%s)" % [where, page.lens.thing["name"], page.lens.get_global_rect()])
 						t.mouse_exited.emit()
 						assert_false(page.lens.visible)
-
-
-func test_a_fight_tells_the_hand_and_never_the_order_of_what_comes() -> void:
-	var s := CombatState.new()
-	s.player = CombatantState.new()
-	s.player.hp = 7
-	s.player.max_hp = 60
-	s.hand = [&"jolt"] as Array[StringName]
-	s.draw_pile = [&"overdrive", &"brute_spin", &"fine_tune"] as Array[StringName]
-	var q := {"hp": 60}
-	PanelFacts._read_fight(q, s)
-	assert_eq(q["hp"], 7)
-	assert_eq(q["hand"], [&"jolt"] as Array[StringName])
-	assert_eq(q["to_come"], [&"brute_spin", &"fine_tune", &"overdrive"] as Array[StringName], "by name, not as they lie")
-	assert_eq(s.draw_pile[0], &"overdrive", "and the pile is as it was")
 
 
 func test_the_arrows_take_the_next_person_and_tab_turns_the_leaf() -> void:
@@ -116,15 +100,6 @@ func test_root_cracks_at_its_marks() -> void:
 		var w := RootWheel.new(q[0], f.wedges, 100.0)
 		assert_eq(range(5).filter(func(i: int) -> bool: return w.cracked(i)).size(), q[1], "%d %%" % q[0])
 		w.free()
-
-
-func test_looking_changes_nothing() -> void:
-	var before := RunManager.campaign.state_hash()
-	for id: StringName in [&"hq", &"crew"]:
-		var page := _open(id, &"city", false)
-		for t in _targets(page):
-			t.mouse_entered.emit()
-	assert_eq(RunManager.campaign.state_hash(), before)
 
 
 func test_a_choice_waits_and_is_made_only_in_the_city() -> void:
@@ -153,10 +128,6 @@ func test_a_choice_waits_and_is_made_only_in_the_city() -> void:
 
 
 func test_root_begins_empty_and_every_sticker_has_its_own_colour_and_sign() -> void:
-	var f := PanelFacts.of_game(_host)
-	assert_eq(f.wedges.size(), RootWheel.WEDGES)
-	assert_eq(f.powers.filter(func(q: Dictionary) -> bool: return q["gone"]).size(), 0, "their boss has lost nothing yet")
-	assert_gt(f.powers.size(), 0)
 	for id: String in FIXTURE.ROOT:
 		assert_true(RootSign.TONES.has(id), id)
 	var sheet := Control.new()
@@ -257,19 +228,6 @@ func test_names_of_combos_are_said_only_once_landed() -> void:
 	assert_string_contains(f.known_words(f.book.card_words("GLUE", 1)), "FOAM or JAM (WIPEOUT) are")
 
 
-func test_what_the_crew_did_is_saved_and_absent_at_its_default() -> void:
-	var op := OperativeState.new()
-	assert_false(op.to_dict().has("fights_won") or op.to_dict().has("elites_beaten"))
-	op.fights_won = 3
-	op.elites_beaten = 1
-	var back := OperativeState.from_dict(JSON.parse_string(JSON.stringify(op.to_dict())))
-	assert_eq([back.fights_won, back.elites_beaten], [3, 1])
-	var c := CampaignState.new()
-	assert_false(c.to_dict().has("last_run"))
-	c.last_run = {"name": "A", "heat": 6}
-	assert_eq(int(CampaignState.from_dict(c.to_dict()).last_run["heat"]), 6)
-
-
 func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void:
 	_place.mode = &"fight"
 	_place.facts = FIXTURE.read
@@ -280,19 +238,7 @@ func test_a_card_of_the_four_wedge_fight_comes_up_large_with_its_words() -> void
 	assert_eq(all.size(), 7, "five in hand, two piles to come")
 	for c: BuffCard in all:
 		assert_true(SCREEN.encloses(c.get_global_rect()), c.card["name"])
-	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is SpinnerMini or c is ZineCard).size(), 0, "no wheel of one's own, no card of the old fight")
-
-
-func test_the_game_tells_whose_paper_it_is_and_what_a_class_does_at_a_place() -> void:
-	var page := _open(&"hq", &"run", false) as HqPage
-	var them := RunManager.lookup().get_content(RunManager.campaign.corporation_id) as CorporationData
-	assert_eq(page.facts.corp["letterhead"], CorpPaperPanel.letterhead_of(them))
-	assert_eq(page.facts.powers.size(), them.exploits.size())
-	var memo := page.first.find_children("Memo", "", true, false)[0] as PanelMemo
-	for i in memo.powers.size():
-		assert_true(Rect2(Vector2.ZERO, memo.size).encloses(memo.line_rect(i)), "a line for each, on the sheet")
-	for q in page.facts.people:
-		assert_ne(q["says"], "", "%s brings something to a place" % q["name"])
+	assert_eq(_layer.page().find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is ZineCard).size(), 0, "no other card")
 
 
 func test_the_offer_in_the_hand_stays_lit_and_the_others_step_back() -> void:

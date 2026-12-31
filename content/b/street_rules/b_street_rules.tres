@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BStreetRulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_street_rules_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+node_labels = {
+"boss": "BLOCK SERVER",
+"elite": "ELITE",
+"event": "TERMINAL",
+"fight": "ROUTER",
+"rack": "SERVER RACK",
+"shop": "MAINFRAME"
+}
+room_labels = {
+"boss": "BOSS",
+"elite": "ELITE",
+"event": "EVENT",
+"fight": "FIGHT",
+"rack": "SERVER RACK",
+"safe": "SAFEHOUSE",
+"shop": "MAINFRAME"
+}
+story_labels = PackedStringArray("ground floor", "2nd floor", "3rd floor", "top floor")
+places_mid = PackedStringArray("lobby", "parking deck", "loading dock", "3rd floor offices", "atrium", "skybridge", "server floor", "maintenance shaft", "sublevel archive", "courier hall", "cafeteria", "security desk")
+arch_pool_tier1 = PackedStringArray("firewall", "swarm", "gyro")
+arch_pool_tier2plus = PackedStringArray("firewall", "swarm", "gyro", "bunker", "berserk", "mimic", "immune", "phoenix", "tracer", "noise", "landfill", "shatter", "warden", "citadel", "vault", "piledriver", "tsunami")
+counter_wheels = PackedStringArray("purge", "firebreak", "defuse", "breach", "quar", "null", "gyrolock", "drain", "failover", "mirror", "throttle")
+asset_keys = PackedStringArray("TURRET", "RELAY", "NODE", "SPAWNER", "CACHE", "FIREWALL")
+asset_cap = 3
+implant_exclusive = [["LONGNUDGE", "SNAPNUDGE"]]
+offer_rules = "rollOffer(R,classes,n,rich,nClass): n cards, at least nClass from the class pools, rest neutral; weights rwC/rwU/rwR + tr where tr = 0 normal, 1 rich (street tier < 3) or 2 rich (tier 3); POWER kind only when rich. rollImps: weights iwC/U/R + 1 or 2 (tier 3)."
+generation_note = "Street = CL.streetDepth layers of 1..4 nodes (rows 0-3), links forward; seed = Math.imul(seed,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593 (stream 'street', see rng.json). The generation order (streetGen in code_only 'street.streetGen') is part of the contract: shuffles and chance() calls must happen in that order for identical streets. Node types: fight (ROUTER), elite, event (TERMINAL), shop (MAINFRAME), rack (SERVER RACK), boss. Rewards per node type: see the street flow in ENGINE_ORDER.md."
+id = &"b_street_rules"
+proto_id = "street_rules"

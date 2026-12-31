@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = "DEEP"
+card = ""
+cls = ""
+cost_line = ""
+cost_when = ""
+display_name = "DEEP CUT"
+family = ""
+hook_filters = PackedStringArray("IF_LOW")
+hook_scaler = ""
+hook_trigger = "ON_HEAL"
+hook_verb = "GAIN"
+id = &"fw_perk_deep"
+kind = "MINOR"
+line = "A heal is +1 on a wedge of yours at half health or less."
+n = 1
+n2 = 0
+of_signature = ""
+proto_id = "DEEP"
+sig_number = ""
+sig_reach = ""
+state = "FIGHT"

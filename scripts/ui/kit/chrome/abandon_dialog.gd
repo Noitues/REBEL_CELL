@@ -83,7 +83,7 @@ func _init(question: String, yes_text: String, title: String, body: String = "",
 
 
 ## The answers are abandon.py's own stickers (baked by tools/art/bake_menus_r33.py: `dialog_cancel`,
-## `dialog_delete`, `dialog_burn_it`, each with its lime focus halo), tilted as abandon.py places
+## `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
 ## them, with the terminal caption under each. A word with no baked art (or a translated one) is
 ## the kit's vinyl sticker in the same fill.
 func _sticker(row: Container, word: String, note: String, paint: Color) -> Button:
@@ -95,7 +95,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 		STICKER_PX, SAFE_TILT if safe else VERB_TILT, art)
 	s.pre_translated = true
 	s.name = "Sticker"
-	s.tooltip_text = tr(note) if note != "" else ""
+	UiTip.note(s, tr(note) if note != "" else "")
 	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var col := VBoxContainer.new()
 	col.name = "SafeAnswer" if safe else "VerbAnswer"
@@ -122,7 +122,6 @@ func require_hold() -> void:
 	hold_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# The signal runs before the Button's own input: an accept taken here never presses it.
 	yes_button.gui_input.connect(_on_verb_input)
-	yes_button.focus_exited.connect(release_hold)
 
 
 ## How long the hold lasts (s): `dialog_hold_confirm`'s duration, raw.
@@ -138,6 +137,16 @@ func _on_verb_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo():
 		start_hold()
 	elif not event.is_pressed():
+		release_hold()
+
+
+## F5: the A key is held like the pad's accept (it fills the ring; letting go empties it).
+func _yes_key(down: bool) -> void:
+	if not hold_to_confirm:
+		super._yes_key(down)
+	elif down:
+		start_hold()
+	else:
 		release_hold()
 
 

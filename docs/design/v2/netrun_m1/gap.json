@@ -1,0 +1,281 @@
+{
+ "gap_off": {
+  "greedy": {
+   "n": 40,
+   "pct": 13.75
+  },
+  "look": {
+   "n": 20,
+   "pct": 9.5
+  },
+  "look3": {
+   "n": 20,
+   "pct": 9.5
+  },
+  "L2_minus_L3": {
+   "n": 20,
+   "pp": 0.0,
+   "se": 1.11
+  },
+  "G_minus_L2": {
+   "n": 20,
+   "pp": 4.0,
+   "se": 1.84
+  },
+  "L2_minus_L3_s1_20": {
+   "n": 20,
+   "pp": 0.0,
+   "se": 1.11
+  },
+  "bias_old_minus_new_gap_s1_20": {
+   "n": 20,
+   "pp": -0.17,
+   "se": 1.65
+  },
+  "old_L2_minus_new_L2": {
+   "n": 20,
+   "pp": -1.0,
+   "se": 0.77
+  },
+  "old_L3_minus_new_L3": {
+   "n": 20,
+   "pp": -0.83,
+   "se": 1.69
+  },
+  "hidechk": true,
+  "l3_sets": [
+   0,
+   0
+  ],
+  "cards": {
+   "greedy": {
+    "Brace": 0.247,
+    "Firewall": 0.186,
+    "Hold": 0.227,
+    "Nudge": 0.418,
+    "Pull": 0.216,
+    "Shove": 0.232,
+    "Spin2": 0.299,
+    "Spin3": 0.103,
+    "Strike": 0.351,
+    "Trigger": 0.345,
+    "Twist": 0.077,
+    "turns": 4.85
+   },
+   "look": {
+    "Brace": 0.245,
+    "Firewall": 0.184,
+    "Hold": 0.204,
+    "Nudge": 0.378,
+    "Pull": 0.204,
+    "Shove": 0.224,
+    "Spin2": 0.347,
+    "Spin3": 0.153,
+    "Strike": 0.327,
+    "Trigger": 0.367,
+    "Twist": 0.163,
+    "turns": 4.9
+   },
+   "look3": {
+    "Brace": 0.247,
+    "Firewall": 0.155,
+    "Hold": 0.196,
+    "Nudge": 0.351,
+    "Pull": 0.206,
+    "Shove": 0.206,
+    "Spin2": 0.299,
+    "Spin3": 0.134,
+    "Strike": 0.32,
+    "Trigger": 0.381,
+    "Twist": 0.175,
+    "turns": 4.85
+   }
+  }
+ },
+ "gap_ch": {
+  "greedy": {
+   "n": 70,
+   "pct": 12.76
+  },
+  "look": {
+   "n": 70,
+   "pct": 11.24
+  },
+  "look3": {
+   "n": 70,
+   "pct": 8.71
+  },
+  "L2_minus_L3": {
+   "n": 70,
+   "pp": 2.52,
+   "se": 1.05
+  },
+  "G_minus_L2": {
+   "n": 70,
+   "pp": 1.52,
+   "se": 1.02
+  },
+  "L2_minus_L3_s1_20": {
+   "n": 20,
+   "pp": -0.33,
+   "se": 1.82
+  },
+  "bias_old_minus_new_gap_s1_20": {
+   "n": 20,
+   "pp": 3.0,
+   "se": 2.06
+  },
+  "old_L2_minus_new_L2": {
+   "n": 20,
+   "pp": -0.33,
+   "se": 2.4
+  },
+  "old_L3_minus_new_L3": {
+   "n": 20,
+   "pp": -3.33,
+   "se": 1.76
+  },
+  "hidechk": true,
+  "l3_sets": [
+   53,
+   275
+  ],
+  "cards": {
+   "greedy": {
+    "Brace": 0.232,
+    "Firewall": 0.199,
+    "Hold": 0.214,
+    "Nudge": 0.377,
+    "Pull": 0.25,
+    "Shove": 0.226,
+    "Spin2": 0.292,
+    "Spin3": 0.127,
+    "Strike": 0.361,
+    "Trigger": 0.322,
+    "Twist": 0.102,
+    "turns": 4.74
+   },
+   "look": {
+    "Brace": 0.231,
+    "Firewall": 0.181,
+    "Hold": 0.211,
+    "Nudge": 0.33,
+    "Pull": 0.193,
+    "Shove": 0.234,
+    "Spin2": 0.289,
+    "Spin3": 0.126,
+    "Strike": 0.365,
+    "Trigger": 0.31,
+    "Twist": 0.14,
+    "turns": 4.89
+   },
+   "look3": {
+    "Brace": 0.229,
+    "Firewall": 0.183,
+    "Hold": 0.203,
+    "Nudge": 0.333,
+    "Pull": 0.217,
+    "Shove": 0.217,
+    "Spin2": 0.31,
+    "Spin3": 0.145,
+    "Strike": 0.359,
+    "Trigger": 0.319,
+    "Twist": 0.159,
+    "turns": 4.93
+   }
+  }
+ },
+ "gap_tw": {
+  "greedy": {
+   "n": 40,
+   "pct": 13.75
+  },
+  "look": {
+   "n": 40,
+   "pct": 9.42
+  },
+  "look3": {
+   "n": 40,
+   "pct": 9.17
+  },
+  "L2_minus_L3": {
+   "n": 40,
+   "pp": 0.25,
+   "se": 0.9
+  },
+  "G_minus_L2": {
+   "n": 40,
+   "pp": 4.33,
+   "se": 1.81
+  },
+  "L2_minus_L3_s1_20": {
+   "n": 20,
+   "pp": 1.17,
+   "se": 1.48
+  },
+  "bias_old_minus_new_gap_s1_20": {
+   "n": 20,
+   "pp": 0.0,
+   "se": 2.04
+  },
+  "old_L2_minus_new_L2": {
+   "n": 20,
+   "pp": -1.67,
+   "se": 1.29
+  },
+  "old_L3_minus_new_L3": {
+   "n": 20,
+   "pp": -1.67,
+   "se": 1.27
+  },
+  "hidechk": true,
+  "l3_sets": [
+   24,
+   154
+  ],
+  "cards": {
+   "greedy": {
+    "Brace": 0.247,
+    "Firewall": 0.186,
+    "Hold": 0.227,
+    "Nudge": 0.418,
+    "Pull": 0.216,
+    "Shove": 0.232,
+    "Spin2": 0.299,
+    "Spin3": 0.103,
+    "Strike": 0.351,
+    "Trigger": 0.345,
+    "Twist": 0.077,
+    "turns": 4.85
+   },
+   "look": {
+    "Brace": 0.239,
+    "Firewall": 0.178,
+    "Hold": 0.223,
+    "Nudge": 0.391,
+    "Pull": 0.183,
+    "Shove": 0.228,
+    "Spin2": 0.32,
+    "Spin3": 0.137,
+    "Strike": 0.355,
+    "Trigger": 0.365,
+    "Twist": 0.162,
+    "turns": 4.92
+   },
+   "look3": {
+    "Brace": 0.222,
+    "Firewall": 0.206,
+    "Hold": 0.18,
+    "Nudge": 0.376,
+    "Pull": 0.196,
+    "Shove": 0.222,
+    "Spin2": 0.335,
+    "Spin3": 0.119,
+    "Strike": 0.345,
+    "Trigger": 0.366,
+    "Twist": 0.144,
+    "turns": 4.85
+   }
+  }
+ }
+}

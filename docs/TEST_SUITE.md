@@ -123,7 +123,7 @@ pull_request triggers are kept as a commented block to restore after ART-12).
 | Pre-commit: parse-check staged `.gd`, smoke / validate only when touched, diff-selected tests | `bash tools/precommit.sh` | seconds to ~1 min |
 | Hand-back: the same over the whole branch vs main | `bash tools/precommit.sh --base main` | 1–3 min |
 | See which scripts a change selects and why | `python tools/select_tests.py --list [--base main]` | |
-| Several path substrings at once | `python tools/run_tests.py --select wheel --select rng` | |
+| Several path substrings at once | `python tools/run_tests.py --select takeover --select rng` | |
 | Content generators are a no-op against `content/` (regen into a temp copy, diff, exit 1 on any difference) | `python tools/content_gen/check_regen.py [gen_name ...]` | seconds |
 
 `select_tests.py` maps changed files to test scripts (a changed test selects itself; a changed
@@ -138,13 +138,22 @@ hand-back. `--check-only` parse errors (Godot 4.7) show before any test starts.
 `tests/test_manifest.json` lists every test script once with its measured seconds and its
 tier:
 
-- `fast`: every pure-core rule script (wheel math, resistance, targeting, statuses,
-  preview == result, rewind and checkpoints, seeded replay, RNG, map generator, raid
-  resolver, save round trip, content, cards, Firmware, Daemons, campaign and Heat
-  rules...), the suite integrity check, the campaign flow and menus, and the screen
-  scripts that run in under 5 s. 77 scripts, about 115 s of test time.
+- `fast`: every pure-core rule script (the Takeover fight core: card play, END TURN,
+  plans, forecast; the street; the raid round, layout validator and docking; the
+  campaign and Heat rules; content checks; RNG; save round trip; preview == result;
+  seeded replay), the **golden parity** scripts (`test_takeover_golden_fights`,
+  `test_street_golden`, `test_raid_golden`, `test_campaign_golden`: they replay the
+  prototype's recorded fights, raids and full campaigns move for move and compare a
+  state digest after each), the suite integrity check, the **flow** scripts (one per
+  screen of the B game: menu, HQ / city, street, fight, shop, raid, end) and the screen
+  scripts that run in under 5 s. About 420 scripts.
 - `full`: the rest (the big screen, city and animation sweeps). They run only in the
   full suite.
+
+- `importer`: the Campaign B importer test (`test_import_b.gd`; port slice S1). It also runs in the full suite and in
+  `--tier all`; `python tools/run_tests.py --tier importer` runs only it. It writes under `user://b_import_test` and
+  removes it. `tools/precommit.sh` additionally runs `tools/import_b/import_b.gd` and `check_import.gd` when the export,
+  a `scripts/data/b_*` schema or `tools/import_b/` changes.
 
 - `deferred`: scripts whose only purpose is text scale above 1.0, high contrast, gamepad
   (pad focus, pad glyphs) or colour-blind / greyscale checks (designer ruling 2026-10-13:
@@ -161,8 +170,8 @@ tier:
 When you add a test script, add it to the manifest with a tier (`seconds` can be a guess;
 `python tools/run_tests.py --update-times` measures it). `test_suite_integrity.gd` fails
 on a script missing from the manifest, a listed script that does not exist, a script
-with no test, or a fast tier without the rule guards (preview, rewind, replay, RNG, wheel
-math, raid resolver, map generator, save service, the integrity check itself).
+with no test, or a fast tier without the rule guards (preview, replay, RNG, the golden
+parity scripts, the raid resolver, the street, the save service, the integrity check itself).
 
 ## Test-run switches (inert outside GUT)
 
@@ -238,7 +247,7 @@ late or a timer firing before the tween it waits for lands the assert early. Use
   the motion took less its two longest frames, for "ends in its time" asserts.
 - `await BoundedWait.frozen_frames(get_tree(), n)`: `n` frames with `Engine.time_scale`
   0, for an assert that a motion is still under way after the layout's frames.
-- Count events instead of catching a state mid-way (`WheelView.tag_flips`), and poll
+- Count events instead of catching a state mid-way (a view's event counter), and poll
   view-side queries (`motion_busy()`, `PageTransition.running()`, `FlightFx.active_count()`).
 
 `test_suite_integrity.gd` fails on a fixed wait or a wall-clock read in a test script that
@@ -313,6 +322,10 @@ of tests (ANIM-R5; it had grown to 40 s). That every test script compiles is
 most of a minute on its own. The parallel runner also reports any script that did not run.
 
 ## The 2026-09-27 optimization pass
+
+_Historical record of the v0.9 suite: the wheel and v2-era scripts named in the tables below no longer exist. Kept for the
+method, not as a current inventory. End state (G5c): the Waves, Tide and wheel test scripts are deleted by G5b; the tiers
+are `fast`, `full`, `importer` and `deferred`._
 
 ### Before and after
 

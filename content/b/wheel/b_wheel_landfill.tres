@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LANDFILL [counters: DRAW]"
+layout = "CACHE:3,NODE:3,TURRET:2,RELAY:2,SPAWNER:1,ICE:1"
+layout_counts = {
+"CACHE": 3,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 2,
+"SPAWNER": 1,
+"TURRET": 2
+}
+plan_id = "landfill"
+plan_steps = PackedStringArray("bn", "gl", "pg")
+wall_rule = ""
+wall_param = 0
+seal_rule = "weak"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = "wave"
+hp = -1
+counters = "DRAW"
+how = "Keep RECYCLE and spare hand slots; a BURN left in hand costs health."
+how_to_beat = []
+wst = PackedStringArray()
+rule = "Plan: dump 2 BURN (1 health each at END TURN while held), dump 2 GLITCH (clog your hand), purge your marks and charges. Junk is shuffled into your draw pile."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_landfill"
+proto_id = "landfill"

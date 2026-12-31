@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "GUNNER"
+plan = "Your own segments are the guns: make them fire again and again."
+weak = "Needs TURRETs and NODEs; a FIREWALL wheel shields everything."
+counter = "firewall"
+capstone = "SUPPRESSION"
+answers = PackedStringArray("OVERLOAD", "SHRAPNEL", "PAYLOAD")
+cards = PackedStringArray("OVERCLOCK", "SALVO", "LOCKON", "CROSSFIRE", "HARDPOINT", "SUPPRESSION", "BURST", "COVERFIRE", "KILLZONE", "CALIBRATION", "FOCUSEDFIRE", "GUNLINE", "REDLINE")
+imps = PackedStringArray("AUTOLOADER", "GHOSTPTR", "LIVEWIRE", "DEADMAN", "SLEEPER", "HAIRTRIGGER", "CORTEX")
+payoff = PackedStringArray("FOCUSEDFIRE", "GUNLINE", "KILLZONE", "SUPPRESSION", "SALVO")
+scaling = PackedStringArray("HARDPOINT", "LOCKON")
+setup = PackedStringArray("BURST", "OVERCLOCK", "CROSSFIRE")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("BURST", "COVERFIRE", "KILLZONE", "CALIBRATION", "FOCUSEDFIRE", "GUNLINE")
+implant_up_text = "start with THORNS 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "THORNS"
+}]
+}
+id = &"b_build_fire"
+proto_id = "FIRE"

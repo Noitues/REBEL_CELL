@@ -1,0 +1,144 @@
+{
+ "id": "RANGE",
+ "family": "UNIQUE",
+ "layers": [
+  {
+   "role": "emblems",
+   "leaves": 19,
+   "file": "refs/vector/cards/RANGE/emblems.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 2,
+   "file": "refs/vector/cards/RANGE/art_items.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/RANGE/numbers.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/RANGE/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/RANGE/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "emblems",
+   "leaves": 19
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "number",
+   "args": {
+    "value": "1",
+    "x": 0,
+    "y": -60,
+    "w": 70,
+    "h": 74,
+    "style": "sten",
+    "col": "#c6ff2e"
+   },
+   "matrix": [
+    0.7812,
+    0,
+    0,
+    0.7812,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "RANGE",
+    "fs": 46.875,
+    "col": "#ff9a1f",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.7812,
+    0,
+    0,
+    0.7812,
+    144,
+    198.684
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [],
+ "decomposed": false,
+ "full_svg": "refs/vector/cards/RANGE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

@@ -55,14 +55,12 @@ func set_ram(value: int, maximum: int) -> void:
 
 
 func _refresh_tip() -> void:
-	tooltip_text = tr("RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.") % [ram, max_ram]
+	UiTip.note(self, tr("RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.") % [ram, max_ram])
 	# PB-SOL-1 C-05: what a spent cost is (it reads as "debt"): gone for this turn, owed to nothing.
-	tooltip_text += "
-" + tr("A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it.")
+	var extra: String = "\n" + tr("A play's RAM leaves at once and comes back with the next refill: there is no debt. A RESPIN locks the plays before it.")
 	if next_turn >= 0:
-		tooltip_text += "
-" + tr("If the turn ends as planned, the next one starts with %d RAM.") % next_turn
-	tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		extra += "\n" + tr("If the turn ends as planned, the next one starts with %d RAM.") % next_turn
+	UiTip.note(self, UiTip.noted(self) + extra)
 
 
 ## ANIM-R2 E9: what a respin, a card or an extra nudge just spent rises off the count as

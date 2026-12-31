@@ -1,0 +1,631 @@
+{
+ "note": "Operative traits and trait x tag synergies (slice S1x): a synergy applies when its trait holder wields a weapon of tag g.",
+ "traits": {
+  "BRAWLER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "near_dmg",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc brawler; dmgOf L2492"
+   ]
+  },
+  "COOLHAND": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "cool",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc cool; shot L2526-2528, dmgOf L2502"
+   ]
+  },
+  "CROSSFIRE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "lv": "crossfireDmg"
+     },
+     "if": {
+      "c": "r_near_x"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2437 nearX L2338"
+   ]
+  },
+  "DEMO": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "wall",
+     "mode": "add",
+     "n": 3,
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "blast",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "blast"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_add",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc demo L2382-2383"
+   ]
+  },
+  "GHOST": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "nogo_ok",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "sup_order_last",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "spotFree; rangedPhase L2516"
+   ]
+  },
+  "INVESTOR": {
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_interest_cap",
+     "n": {
+      "lv": "investorInt"
+     }
+    }
+   ],
+   "engine": [
+    "imaxOf L2451 (each in the crew)"
+   ]
+  },
+  "LONER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "dmg",
+     "mode": "add",
+     "n": {
+      "lv": "lonerDmg"
+     },
+     "if": {
+      "c": "r_alone"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": {
+      "lv": "lonerRng"
+     },
+     "if": {
+      "c": "r_alone"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2373, L2437; aloneOp L2337"
+   ],
+   "text_levers": [
+    "lonerR"
+   ]
+  },
+  "MASTER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "star_add",
+     "mode": "add",
+     "n": {
+      "lv": "masterStars"
+     },
+     "if": {
+      "c": "r_solo_weapon"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc st L2372"
+   ]
+  },
+  "OPPORTUNIST": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "vs_held_dmg",
+     "mode": "add",
+     "n": {
+      "lv": "oppDmg"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc opp L2438; dmgOf L2493"
+   ]
+  },
+  "OVERCLOCK": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "t1extra",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc t1extra L2379"
+   ]
+  },
+  "POINTMAN": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "pointman",
+     "mode": "add",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc pointman; dmgOf L2492"
+   ]
+  },
+  "SCAVENGER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "kill_pay",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "kill L2488 (bounty 3 / scrap / scav 1, first match)"
+   ]
+  },
+  "SPOTTER": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "ops_other",
+     "radius": 1,
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "opCalc rb L2362 (neighbors within 1)"
+   ]
+  },
+  "STEADY": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "opCalc rb L2361"
+   ]
+  },
+  "STOIC": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "armor_sup",
+     "mode": "add",
+     "n": {
+      "lv": "stoicArmor"
+     }
+    }
+   ],
+   "engine": [
+    "opCalc L2369 stoic"
+   ]
+  },
+  "TINKER": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "devices",
+     "radius": {
+      "lv": "tinkReach"
+     },
+     "field": "tinker",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "tink L2465"
+   ],
+   "text_known_stale": {
+    "base": {
+     "2": "page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale"
+    }
+   },
+   "text_levers": [
+    "devTinkMine",
+    "devTinkShock",
+    "devTinkTar",
+    "devTinkSentry"
+   ]
+  },
+  "TWOGUN": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "slots",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "slots L2232"
+   ],
+   "text_fixed": {
+    "2": "holds 2 weapons: slots 1 + 1"
+   }
+  },
+  "WIRED": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "jam",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "jam"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "wired_hits",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc jam L2382, wiredHits L2379 (non-jam weapons only)"
+   ]
+  }
+ },
+ "synergies": {
+  "DEADEYE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "chain",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "chain_max",
+     "mode": "set",
+     "n": 3
+    }
+   ],
+   "engine": [
+    "wCalc chain; kill L2536"
+   ]
+  },
+  "KNOCKBACK": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "knock",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc knock; kill L2535"
+   ]
+  },
+  "DEMOLITION": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "splash_mul",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_behind",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "blast",
+     "mode": "mul",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "blast"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "blast_radius",
+     "mode": "max",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "blast"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2381-2383, L2385"
+   ]
+  },
+  "KILL BOX": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "wall",
+     "mode": "mul",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "spikes",
+     "mode": "max",
+     "n": 2,
+     "if": {
+      "c": "r_has",
+      "field": "wall"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc wall L2382"
+   ]
+  },
+  "AKIMBO": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "akimbo",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc L2379 shots x2, dmg + akimboDmg"
+   ]
+  },
+  "UPLINK": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "all_ops",
+     "radius": 0,
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "opCalc T.uplink L2363"
+   ]
+  },
+  "BLACKOUT": {
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "all_ops",
+     "radius": 0,
+     "field": "blackout",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "teamOf T.blackout"
+   ]
+  },
+  "BULLET HOSE": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "hose",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc hose L2379"
+   ]
+  },
+  "PHANTOM": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "silent_mul",
+     "mode": "set",
+     "n": 3,
+     "if": {
+      "c": "r_has",
+      "field": "silent_mul"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "nogo_ok",
+     "mode": "set",
+     "n": 1
+    }
+   ],
+   "engine": [
+    "wCalc silentX L2373; spotFree"
+   ],
+   "text_fixed": {
+    "2": "the base SILENT multiplier it replaces"
+   }
+  },
+  "BOUNTY": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "kill_pay",
+     "mode": "set",
+     "n": 3
+    }
+   ],
+   "engine": [
+    "kill L2488"
+   ],
+   "text_fixed": {
+    "1": "the default kill pay it replaces"
+   }
+  },
+  "BREACHER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "breacher",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "engine": [
+    "wCalc breacher; dmgOf L2503"
+   ],
+   "text_fixed": {
+    "1": "near radius: within 1 node (dmgOf L2492)"
+   }
+  },
+  "MORTAR": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "rng",
+     "mode": "add",
+     "n": 2
+    },
+    {
+     "op": "r_act",
+     "field": "splash_behind",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "splash_ahead",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "splash"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc L2380-2381"
+   ]
+  },
+  "VOLLEY": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "vol_shots",
+     "mode": "add",
+     "n": 1
+    },
+    {
+     "op": "r_aura",
+     "to": "ops_other",
+     "radius": 1,
+     "field": "vol_shots",
+     "mode": "add",
+     "n": 1,
+     "if": {
+      "c": "r_tag",
+      "tag": "AUTO"
+     }
+    }
+   ],
+   "engine": [
+    "wCalc vol L2379 (self, and a SPOTTER with an AUTO weapon beside)"
+   ]
+  },
+  "SCRAPPER": {
+   "ops": [
+    {
+     "op": "r_act",
+     "field": "kill_pay",
+     "mode": "set",
+     "n": {
+      "lv": "scrapPay"
+     }
+    }
+   ],
+   "engine": [
+    "kill L2488 scrap"
+   ],
+   "text_fixed": {
+    "1": "the default kill pay it replaces"
+   }
+  }
+ }
+}

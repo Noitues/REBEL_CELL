@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "OVERCLOCKED CORTEX"
+rarity = "uncommon"
+price_credits = 33
+text = "Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1."
+plus = "start with THORNS 1 (FIRE bonus)"
+spike = false
+build = "FIRE"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "seg_fired_twice"
+},
+"on": "fire.ours",
+"once": "fight",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "trigFocus"
+},
+"op": "status",
+"sel": "runner",
+"st": "FOCUS"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = "ON_FIRE"
+text_old = "Overclocked cortex: start every fight with FOCUS 1."
+price_credits_old = 17
+carrier = "ONE_OPERATIVE"
+price_base = 17
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_FIRE",
+"verb": "APPLY"
+}
+id = &"b_implant_cortex"
+proto_id = "CORTEX"

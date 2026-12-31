@@ -3,7 +3,7 @@ extends RefCounted
 ## The route stickers' drawing kit (ART_BIBLE v2 4.6 "hybrid D"): the node sticker (a vinyl die-cut in its kind's colour,
 ## one outline ring carrying the state: lime walked, orange selectable, white not yet, dim grey cut off), the state ring, the
 ## node-type shape badge, the TARGET loop and the operative token. NA-26 retired the 2D route page that mounted it as a
-## CityMapOverlay (the run's route is the street view now, `StreetRouteView`); what stays is the static drawing the HQ run's
+## CityMapOverlay (the run's route is the B street view now); what stays is the static drawing the HQ run's
 ## compound (`HqRunView`) and the route key (`RouteLegend`) share. 
 
 const STATE_WALKED := "walked"

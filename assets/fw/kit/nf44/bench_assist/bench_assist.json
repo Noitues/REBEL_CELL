@@ -1,0 +1,177 @@
+{
+ "version": "nf44",
+ "piece": "bench_assist",
+ "side": "cell (graph paper, taped; operative stickers)",
+ "frame": [
+  1280,
+  720
+ ],
+ "units": "game px in the 1280 x 720 frame; @2x same layout",
+ "panel": {
+  "rect": [
+   32,
+   200,
+   253,
+   246
+  ],
+  "rect_note": "ASSIST_RECT (48,300,380,330) x 2/3 = 253 x 220, grown to 246 tall so four plates fit (free space below to y 580)",
+  "sheet": {
+   "file": "sheet",
+   "size": [
+    253,
+    246
+   ],
+   "tilt_deg_ccw": 0.6,
+   "shadow": {
+    "file": "sheet_shadow",
+    "pad": 12,
+    "offset": [
+     1.5,
+     2.5
+    ]
+   }
+  },
+  "tapes": [
+   {
+    "file": "tape_0",
+    "centre": [
+     70,
+     4
+    ],
+    "deg": 7
+   },
+   {
+    "file": "tape_1",
+    "centre": [
+     190,
+     4
+    ],
+    "deg": -5
+   }
+  ],
+  "title": {
+   "text": "BENCH ASSIST",
+   "on": "fight_guide/note_tape 9-slice",
+   "rect": [
+    14,
+    12,
+    150,
+    26
+   ],
+   "font": "assets/fonts/PermanentMarker-Regular.ttf",
+   "px": 16,
+   "colour": [
+    22,
+    26,
+    38
+   ]
+  },
+  "hint": {
+   "font": "assets/fonts/IBMPlexSansCondensed-Medium.ttf",
+   "px": 13,
+   "colour": [
+    22,
+    26,
+    38
+   ],
+   "rect": [
+    22,
+    44,
+    224,
+    30
+   ]
+  },
+  "rows": {
+   "first_y": 78,
+   "x": 16,
+   "pitch": 40,
+   "plate_png_size": [
+    231,
+    51
+   ],
+   "plate_body": [
+    215,
+    35
+   ]
+  }
+ },
+ "plate": {
+  "ready": "plate_ready",
+  "used": "plate_used",
+  "size": [
+   231,
+   51
+  ],
+  "pad": 8,
+  "nine_slice_margin": [
+   46,
+   19,
+   52,
+   19
+  ],
+  "badge_centre_in_body": [
+   18,
+   17.5
+  ],
+  "badge_diameter": 27,
+  "name": {
+   "font": "assets/fonts/Anton-Regular.ttf",
+   "px": 19,
+   "colour_ready": [
+    22,
+    26,
+    38
+   ],
+   "colour_used": [
+    226,
+    228,
+    234
+   ],
+   "x_in_body": 38,
+   "tracking_px": 0.8
+  },
+  "tally": {
+   "files": "tally_1 .. tally_5 (= uses left; 5 = four strokes and the slash)",
+   "size": [
+    28,
+    18
+   ],
+   "right_edge_in_body": 207,
+   "none_when_used": true
+  },
+  "states": {
+   "ready": "orange sticker, ink badge with the class picto, tally = uses left",
+   "used": "grey sticker, no tally (the word READY / USED is not printed; used = grey)",
+   "picked": "NF43 lift (shadow grows); no outline",
+   "hover": "NF43 peel"
+  }
+ },
+ "pictos": {
+  "gunner": {
+   "png": "picto_gunner",
+   "used": "picto_gunner_used",
+   "svg": "picto_gunner.svg",
+   "box": 24
+  },
+  "sapper": {
+   "png": "picto_sapper",
+   "used": "picto_sapper_used",
+   "svg": "picto_sapper.svg",
+   "box": 24
+  },
+  "hacker": {
+   "png": "picto_hacker",
+   "used": "picto_hacker_used",
+   "svg": "picto_hacker.svg",
+   "box": 24
+  },
+  "fixer": {
+   "png": "picto_fixer",
+   "used": "picto_fixer_used",
+   "svg": "picto_fixer.svg",
+   "box": 24
+  }
+ },
+ "pictos_note": "24 px box, centred on the badge; GUNNER crosshair, SAPPER bomb, HACKER chip, FIXER spanner. Orange on the ink badge; _used = light grey on the dark-grey badge.",
+ "words_in_game": "class names from FwBossModel.assist_name; the READY / USED words move into the tally and the colour"
+}

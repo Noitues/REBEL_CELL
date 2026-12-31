@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WARDEN [counters: DELAY]"
+layout = "FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1"
+layout_counts = {
+"CACHE": 1,
+"FIREWALL": 3,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 2,
+"TURRET": 2
+}
+plan_id = "warden"
+plan_steps = PackedStringArray("sh", "ch", "st3", "tl")
+wall_rule = "key"
+wall_param = 0
+seal_rule = "hit"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = ""
+hp = -1
+counters = "DELAY"
+how = "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other payloads cost +1 (a second TOLL adds nothing)."
+how_to_beat = []
+wst = PackedStringArray("HARDEN")
+rule = "HARDEN: untouched corp segments gain 1 integrity each END TURN. Plan: shield up, charge, heavy strike, dump toll."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_warden"
+proto_id = "warden"

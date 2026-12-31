@@ -150,7 +150,8 @@ enum NormalPool { EASY, HARD }
 
 # --- Campaign ---
 enum ThresholdKind { MINOR, MAJOR, PURGE }
-enum RaidTriggerSource { HEAT_THRESHOLD, TERRITORY_CLAIM, NODE_BUILT, STORY, RETALIATION }
+## CORE (P1, GDD 11.6): the Genome Core's answer to a failed breach retry (v2 Core raid, a fixed HOME hit).
+enum RaidTriggerSource { HEAT_THRESHOLD, TERRITORY_CLAIM, NODE_BUILT, STORY, RETALIATION, CORE }
 ## Numeric rule changes shared by ICE levels and Heat thresholds.
 enum RuleModifierType {
 	HEAT_GAIN_PCT,
