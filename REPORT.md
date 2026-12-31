@@ -1,5 +1,16 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## TO JOIN: 2a91ea4c, on hub 45702a2c (batch 20)
+Your list of 03:55, points 1 to 4, all in this hash.
+- (1) HUB merged. One conflict, DECISIONS.md, both entries kept. RAID TESTS: all 27 raid scripts, visual_lint, suite_integrity, gl_light: 353 tests, 0 failing. No full suite.
+- (2) FOAM: see the section below (74b74693).
+- (3) THE WALL is three masses of different height, the street and black smoke between them: flashover_last.jpg. Every fourth hearth is a mass now, no two in a row as high (`MASSES`, `MASS_STEPS` in raid_board_effects.gd). The middle and the right one still come close to each other for the blink of the burst; from 0.3 s after it they stand clear. This is every burning street, so clock and walls get it too.
+- (4) `tools/raid_board_lab/flash_limit.py`. FLASHOVER now: 14.1 % light, 4.1 % red (limit 25 %).
+- Films anew: flashover_whole, flashover_street, stills _peak, _last, _troopers.
+- SEEN AFTER THE MERGE: STEP is back at the lower right as soon as the name stands (`told()` in raid_board_view.gd, "a press goes on"). You had praised it as hidden. It is the hub's own rule, so I left it: say if it should stay hidden until the camera leaves.
+- MARKET DAY and the stall are in the hub already, so I do not build them.
+- (5) NEXT, I am at it: FREIGHT, then HARBOR, RADIO, what is left of MARKET, and the film of a burnt house.
+
 ## FOAM, your two points of 03:01, on the hub e97eec75: 74b74693
 This is the hash to join: hybrid fire and foam together, hub batch 18 merged. Look at foam_close.jpg (CRUSH, the closest) and flashover_peak / _last / _troopers.jpg, taken anew with both. Films anew: crush_first, foam, foam_wipeout, foam_boomerang, flashover_whole, flashover_street.
 - (1) NO POINTS: the long tongues are gone; round flat lobes thin out, single bubbles lie beyond them.
@@ -10,7 +21,6 @@ This is the hash to join: hybrid fire and foam together, hub batch 18 merged. Lo
 - MERGE: one conflict, raid_body.gdshader: my orange rim and the hub's `rb_dark` line are both kept. `looks()` in raid_board_hold.gd is the hub's one function, untouched.
 - TESTS on the merged tree: 208 in 13 scripts (the twelve of below and visual_lint), 0 failing; the hub's two lint failures are gone. No full suite.
 - carfire.mp4 and backfire.mp4 are of 47460c02, before the merge.
-- NEXT: I wait for your word on fire and foam before the sites, as you ordered.
 
 ## THE ONE FIRE, your hybrid of 01:58: 47460c02
 Stills first: flashover_peak.jpg (7.2 s), flashover_last.jpg (9.2 s), flashover_troopers.jpg (10.2 s). Films, already new: flashover_whole.mp4, flashover_street.mp4, carfire.mp4, backfire.mp4. I hold it against effects.jpg and 06599304 and find it better than both of my versions. Whether clock and walls may take it is yours to say.
