@@ -3,7 +3,7 @@ extends Control
 ## look at a still first. Everything goes in as the mouse and the keys; nothing is decided here but the turns of `turn` and `fight`.
 ##   HAND=<file with the lines> SHOTS=<folder> bash tools/cloud/render.sh <out.avi> 10 res://tools/transition_lab/b_hour_lab.tscn
 ## Lines: `w SECONDS`, `m X Y` (go there), `c X Y` (press there), `d X Y X2 Y2` (carry), `k KEY`, `p CARD WEDGE` (a card of the hand on a wedge, both seen on the
-## screen), `send`, `turn`, `fight` (turns to the end, by the greedy player), `win` (dev: the fight is won), `s NAME` (a still), `q`.
+## screen), `send`, `turn`, `fight` (turns to the end, by the greedy player), `win` (dev: the fight is won), `heat N` (dev: that much more Heat), `s NAME` (a still), `q`.
 
 const Greedy := preload("res://tests/integration/test_fwb9_street_run.gd")
 const DIR := "user://hour_lab"
@@ -106,6 +106,10 @@ func _do(a: PackedStringArray) -> void:
 		"win":
 			BJumpDriver.enable()
 			game.apply_intent("dev:win")
+			await _wait(REST)
+		"heat":
+			BJumpDriver.enable()
+			game.apply_intent("dev:heat:" + a[1])
 			await _wait(REST)
 		"fight":
 			for i in TURNS:

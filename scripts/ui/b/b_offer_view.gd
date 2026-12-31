@@ -398,11 +398,11 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	heart.draw.connect(func() -> void: BShopLook.draw_heart(heart, Rect2(Vector2.ZERO, heart.size)))
 	board.add_child(heart)
 	var tx: float = IMP_X + HEART_PX + UiTheme.SP_S
-	var head := BRewardLook.text(tr("+%d RUN HEALTH") % gs.K.lv("patchHeal"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	var head := BRewardLook.text(tr("+%d RUN HEALTH") % gs.shown_health(gs.K.lv("patchHeal")), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	head.position = Vector2(tx, PATCH_TOP)
 	board.add_child(head)
 	var step: int = PriceRules.patch_price(o.patches + 1, gs.K) - PriceRules.patch_price(o.patches, gs.K)
-	var info := BRewardLook.text(tr("you %d/%d") % [s.hp, s.max_hp] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
+	var info := BRewardLook.text(tr("you %d/%d") % [gs.shown_health(s.hp), gs.shown_health(s.max_hp)] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
 		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
 	board.add_child(info)
@@ -459,8 +459,8 @@ func _read_of(w: String, x: String) -> Dictionary:
 				"price": PriceRules.hag(gs.c, PriceRules.upgrade_sticker_price(gs.ss.runner(), K)), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
 		"patch":
 			var s: StreetState = gs.c.street
-			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [s.hp, s.max_hp],
-				"text": tr("+%d RUN HEALTH") % K.lv("patchHeal"), "price": PriceRules.patch_price(gs.c.offer.patches, K),
+			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [gs.shown_health(s.hp), gs.shown_health(s.max_hp)],
+				"text": tr("+%d RUN HEALTH") % gs.shown_health(K.lv("patchHeal")), "price": PriceRules.patch_price(gs.c.offer.patches, K),
 				"free": false, "need": _need(gs.ss.shop_why("patch", ""))}
 	return {}
 

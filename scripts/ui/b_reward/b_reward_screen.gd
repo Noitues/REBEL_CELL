@@ -854,7 +854,7 @@ func _build_hacker_log(y0: float) -> float:
 	var s: StreetState = c.street
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
-	var lost: int = maxi(0, int(s.hp_at.get(n.layer, s.hp)) - s.hp) if n != null else 0
+	var lost: int = maxi(0, gs.shown_health(int(s.hp_at.get(n.layer, s.hp))) - gs.shown_health(s.hp)) if n != null else 0
 	var stolen: int = int(rec.get("credFast", 0)) + int(rec.get("credOver", 0)) + int(rec.get("credWin", 0))
 	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
 		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
@@ -1110,9 +1110,11 @@ func _build_rack_heal(y: float) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_left.add_child(p)
 	items["heal"] = p
-	var l: Label = BNotebookLook.word(tr("RESTORE %d") % gain if gain > 0 else tr("HEALTH FULL"), UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
+	var now := gs.shown_health(s.hp)
+	var then := gs.shown_health(s.hp + gain)
+	var l: Label = BNotebookLook.word(tr("RESTORE %d") % (then - now) if gain > 0 else tr("HEALTH FULL"), UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
 	p.add_child(l)
-	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [now, then, gs.shown_health(s.max_hp)], UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	r.position = Vector2(l.get_minimum_size().x + UiTheme.SP_M, 2.0)
 	p.add_child(r)
 

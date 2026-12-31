@@ -201,7 +201,7 @@ func _beside(event: InputEvent) -> void:
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		if moving():
 			finish()
-		else:
+		elif page == null or not page.paper().has_point(click.position):  # a press on the open book's own paper is no press beside it
 			put_back()
 
 

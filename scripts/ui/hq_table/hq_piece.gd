@@ -33,9 +33,14 @@ func take(on: bool) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	take_press(event)
+
+
+## A press on this piece, or on what belongs to it.
+func take_press(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
+		get_viewport().set_input_as_handled()
 		pressed.emit()
 
 

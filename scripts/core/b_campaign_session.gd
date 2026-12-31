@@ -309,8 +309,16 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
-	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
+	return {"hp": shown_health(c.street.hp), "max": _integrity_scale()}
+
+
+## The run health `hp` of the netrun going on as every page says it: on the fight's scale, like the bar (`run_health`). 0 outside a netrun.
+func shown_health(hp: int) -> int:
+	return FwStreetAdapter.integrity_in(hp, c.street.max_hp, _integrity_scale()) if c.street != null else 0
+
+
+func _integrity_scale() -> int:
+	return (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 
 
 ## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.
