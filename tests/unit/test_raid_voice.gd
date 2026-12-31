@@ -70,16 +70,16 @@ func test_false_orders_reach_one_after_another_and_all_end_the_same() -> void:
 		simulate(view, 150, 0.02)
 		assert_eq(_voice(view)._t, INF, "%s: it is over" % how)
 		assert_eq(view.stage.props.arrows.written, INF, "%s: every arrow is there" % how)
-		ends.append([10, 20, 26].map(func(id: int) -> Color: return view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id))))
+		ends.append([10, 20, 26].map(func(id: int) -> bool: return view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), id))))
 	for e: Array in ends:
-		assert_eq(e, [RaidBoardView.LOOK.orders, RaidBoardView.LOOK.orders, RaidBoardView.LOOK.orders])
+		assert_eq(e, [true, true, true])
 
 
 func test_whoever_has_not_heard_it_yet_is_red_and_stands() -> void:
 	var view := _view("found", 1)
 	view.event.force = RaidBoardEvent.Length.FIRST
 	view.show_frame(2)
-	var violet: Array[int] = []  # how many of the three, tick by tick
+	var hollow: Array[int] = []  # how many of the three, tick by tick
 	for i in 130:
 		simulate(view, 1, 0.02)
 		if _voice(view)._t == INF:
@@ -88,24 +88,24 @@ func test_whoever_has_not_heard_it_yet_is_red_and_stands() -> void:
 		for id: int in _voice(view)._hears:
 			var u := RaidBoardRams.unit_of(view.marks.frame(), id)
 			var heard: bool = _voice(view)._t >= float(_voice(view)._hears[id])
-			if view.marks._tint(u) == view.look.orders:
+			if view.marks.turned_round(u):
 				n += 1
 			assert_false(view.stage.figures.knocks.has(id), "nobody spins")
 			if not heard:
 				assert_lt((view.stage.figures._states[id]["at"] as Vector2).distance_to(view.marks.spots()[id]), 1.0, "it stands until it hears")
-		if violet.is_empty() or violet[-1] != n:
-			violet.append(n)
-	assert_eq(violet, [0, 1, 2, 3] as Array[int])
+		if hollow.is_empty() or hollow[-1] != n:
+			hollow.append(n)
+	assert_eq(hollow, [0, 1, 2, 3] as Array[int])
 
 
-func test_on_the_map_they_turn_violet_one_by_one_too() -> void:
+func test_on_the_map_they_turn_hollow_one_by_one_too() -> void:
 	var view := _view("found", 1)
 	view.event.off = true
 	view.show_frame(2)
 	var seen := {}
 	for i in 60:
 		simulate(view, 1, 0.02)
-		seen[[10, 20, 26].filter(func(id: int) -> bool: return view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders).size()] = true
+		seen[[10, 20, 26].filter(func(id: int) -> bool: return view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), id))).size()] = true
 	assert_eq(seen.keys(), [0, 1, 2, 3])
 
 
@@ -265,7 +265,7 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 			assert_lt(_off_road(view, at), 2.0 if id == 6 else 9.0, "%d keeps its feet in the street" % id)
 			if part._t == INF:
 				continue
-			if part._pack.has(id) and view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.orders and not order.has(id):
+			if part._pack.has(id) and view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), id)) and not order.has(id):
 				order.append(id)
 			var gone := part.ran(id, part._t - part.turned())
 			if part._t < part.turned():
@@ -366,12 +366,12 @@ func test_whom_they_meet_turns_at_the_touch() -> void:
 	for i in 60:
 		simulate(view, 1, 0.02)
 		for id: int in [2, 10, 11]:
-			if view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), id)) == view.look.enemy:
+			if not view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), id)):
 				red[id] = i
 	assert_eq(red.keys().size(), 3, "all three set out red")
 	for id: int in red:
 		assert_between(red[id], 3, 40, "%d turns on the way, neither at once nor never" % id)
-	assert_eq(view.marks._tint(RaidBoardRams.unit_of(view.marks.frame(), 5)), view.look.orders)
+	assert_true(view.marks.turned_round(RaidBoardRams.unit_of(view.marks.frame(), 5)))
 
 
 func _boomerang(view: RaidBoardView) -> RaidBoardBoomerang:
@@ -551,7 +551,7 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 	view.show_frame(8)
 	var part := _mutiny(view)
 	var raised := 0.0
-	var shone := Color.BLACK
+	var shone := -1.0
 	var blinks := 0
 	var near_to := INF
 	var turned: Array[int] = []  # in turn
@@ -565,14 +565,14 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 			continue
 		for u: Dictionary in view.marks.frame()["units"]:
 			var id := int(u["id"])
-			if int(u["back"]) > 0 and not turned.has(id) and view.marks._tint(u) == view.look.orders:
+			if int(u["back"]) > 0 and not turned.has(id) and view.marks.turned_round(u):
 				turned.append(id)
 		if view.marks._word_wait > 0.0:
 			assert_true(turned.all(func(id: int) -> bool: return id == 6 or part._near.has(id)), "before the name only those round the star have turned")
 		for id: int in [5, 6]:
 			if view.stage.near() >= 0.999:
 				assert_lt(_off_road(view, view.stage.figures._states[id]["at"]), 9.0, "%d stays in the street" % id)
-		var star: Color = view.stage.figures._states[6]["mat"].get_shader_parameter(&"sign_color")
+		var star: float = view.stage.figures._states[6]["mat"].get_shader_parameter(&"hollow")
 		if star != shone:
 			shone = star
 			blinks += 1
@@ -580,18 +580,18 @@ func test_in_a_mutiny_the_star_turns_last_and_is_alone_in_the_loop() -> void:
 			near_to = minf(near_to, (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.stage.figures._states[6]["at"]))
 			assert_gt((view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]), 20.0, "it has run at the commander")
 			assert_gt(part._rearing(), 0.99, "which has shied back")
-			assert_eq(star, view.look.orders, "its star is yours")
+			assert_eq(star, 1.0, "its star is hollow")
 			var c := RaidBoardMutiny.of(view.marks.frame())
 			assert_eq(view.marks._met_by(c).size(), 1, "the loop is round the star and nobody else")
 	assert_lt(t, 6.1)
-	assert_eq(blinks, 4, "red, violet, red, violet")
+	assert_eq(blinks, 4, "full, hollow, full, hollow")
 	assert_between(near_to, part._n(&"AIM_FROM") - 5.0, part._n(&"AIM_FROM") + 25.0, "it stops before it")
 	assert_gt(raised, 0.2, "it points on before they have their orders")
 	assert_eq(turned.slice(0, part._near.size() + 1), [5, 6] as Array[int], "the one next to it, then the star itself")
 	simulate(view, 100, 0.02)
 	for u: Dictionary in view.marks.frame()["units"]:
 		if int(u["back"]) > 0:
-			assert_eq(view.marks._tint(u), view.look.orders, "in the end all of them")
+			assert_true(view.marks.turned_round(u), "in the end all of them")
 
 
 func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
@@ -605,4 +605,4 @@ func test_a_press_ends_a_mutiny_and_all_have_turned() -> void:
 	assert_eq(_mutiny(view)._spared, 0.0, "and no window stays lit in the dark")
 	for u: Dictionary in view.marks.frame()["units"]:
 		if int(u["back"]) > 0:
-			assert_eq(view.marks._tint(u), view.look.orders)
+			assert_true(view.marks.turned_round(u))

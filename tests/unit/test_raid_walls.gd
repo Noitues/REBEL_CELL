@@ -443,3 +443,50 @@ func test_the_steel_of_a_gate_is_not_on_the_map() -> void:
 	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 0)
 	view.stage.works.seen = 1.0
 	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 1)
+
+
+## The late, hard raid: whatever stands on neighbouring corners, two thirds of every symbol are free and its middle is, and no number lies on the
+## middle of another symbol. The commander is before the others of its corner and a third larger.
+func test_a_crowd_can_be_read() -> void:
+	var view := _view("late", 56)
+	view.event.off = true
+	var marks := view.marks
+	for i in range(57, 67):
+		view.show_frame(i, true)
+		marks._process(0.05)
+		var units: Array = (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+		var r := view.look.unit_px * marks.k()
+		var drawn: Array = []  # [its shape, middle, size, kind, corner, how many], the last on top
+		var laid := RaidBoardHeaps.laid(marks, units)
+		for c: int in laid:
+			for q: Array in laid[c]:
+				var at: Vector2 = marks.heaps.at(c) + q[2]
+				drawn.append([RaidBoardGlyphs.unit_shape(q[0]["kind"], at, r * q[3]), at, r * q[3], q[0]["kind"], c, q[1]])
+			var stars: Array = (laid[c] as Array).filter(func(q: Array) -> bool: return q[0]["kind"] == "COMMANDER")
+			if not stars.is_empty():
+				assert_eq((laid[c] as Array)[-1][0]["kind"], "COMMANDER", "on top")
+				assert_almost_eq(float(stars[0][3]), RaidBoardHeaps.STAR_BIG * (float(laid[c][0][3]) if laid[c].size() > 1 else 1.0), 0.01)
+				var star: Vector2 = marks.heaps.at(c) + stars[0][2]
+				assert_eq(marks.unit_at(star).get("kind", ""), "COMMANDER", "and pointing at it finds it")
+		for a in drawn.size():
+			var over := drawn.slice(a + 1).map(func(q: Array) -> PackedVector2Array: return q[0])
+			var free := 0
+			var all := 0
+			var middle := true
+			for x in range(-12, 13):
+				for y in range(-12, 13):
+					var p: Vector2 = drawn[a][1] + Vector2(x, y) * float(drawn[a][2]) * 0.11
+					if not Geometry2D.is_point_in_polygon(p, drawn[a][0]):
+						continue
+					all += 1
+					var hidden := over.any(func(shape: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, shape))
+					free += int(not hidden)
+					if hidden and p.distance_to(drawn[a][1]) < float(drawn[a][2]) * 0.2:
+						middle = false
+			assert_gte(free / float(all), 0.66, "frame %d: %s on corner %d is %d %% free" % [i, drawn[a][3], drawn[a][4], 100 * free / all])
+			assert_true(middle, "frame %d: the middle of %s on corner %d is free" % [i, drawn[a][3], drawn[a][4]])
+			if int(drawn[a][5]) > 1:
+				var number: Vector2 = drawn[a][1] + RaidBoardHeaps.COUNT_AT * float(drawn[a][2])
+				for b in drawn.size():
+					if b != a:
+						assert_gt(number.distance_to(drawn[b][1]), float(drawn[b][2]) * 0.9, "frame %d: the number of %s on corner %d is its own" % [i, drawn[a][3], drawn[a][4]])
