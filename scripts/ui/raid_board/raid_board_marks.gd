@@ -128,6 +128,11 @@ const BAD_R := 1.5
 ## The phases after a raid: a play is kept.
 ## How far apart (in stickers) two plays on one spot are.
 const PLAY_STEP := 3.4
+## So long (seconds) after a frame came all that moves on the map for it has moved; so long after the pointer or the hand did something, what answers it.
+## `carried` to `struck` are at IN_HAND in `_drawn_for`.
+const SETTLES := 3.0
+const ANSWERS := 1.0
+const IN_HAND := 6
 const AFTER := ["gain", "gained", "keep", "kept"]
 ## Sites at the edge while the crew goes to its posts: how far outside the raid's room (px, less than 0 = inside), and apart (in sites).
 const EDGE_OUT := -44.0
@@ -185,6 +190,11 @@ var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark 
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _walks: Dictionary = {}  # unit id -> its way (city metres)
+var _stirs := 0.0  # seconds all of the map is still drawn in every picture (`stir`)
+var _drawn_for: Array = []  # what it was drawn for last
+var _looks_over := false  # the sheets are laid only to see whether they are right
+var _shown_features := PackedVector2Array()  # where the features are (px)
+var _by_pointer: Array[int] = []
 var _bulk := 1.0  # the size of things `_spots` was made for
 var _spots: Dictionary = {}  # unit id -> where its model stands (city metres)
 var _left: Dictionary = {}  # the same, one frame before
@@ -215,9 +225,9 @@ var _aim := Transform2D()
 var _t := 0.0
 var _under := Control.new()
 var _pencil: PencilSet
-var _over := Control.new()
+var _over := RaidBoardLayer.new()
 ## The units' symbols: they give way to the models as the camera comes near.
-var _icons := Control.new()
+var _icons := RaidBoardLayer.new()
 ## A combo's circle and word: over the units it caught.
 var _call: PencilSet
 var _rings: PencilSet  # round who and what a piece of ours is about: under the symbols, so none is crossed out by it
@@ -375,6 +385,8 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	if _ending and _walked >= 1.0:
 		_end(jump)
 	_lay_pencil()
+	stir()
+	_looks_over = false
 	_under.queue_redraw()
 	_over.queue_redraw()
 
@@ -1313,15 +1325,56 @@ func _process(delta: float) -> void:
 		if _word_left <= 0.0:
 			end_combo()
 	if not Settings.reduce_motion:
+		_draw_what_moves(delta)
+
+
+## Something happens on the map for `seconds`: until then every picture draws all of it. What only beats is drawn in every picture anyhow.
+func stir(seconds: float = SETTLES) -> void:
+	_stirs = maxf(_stirs, seconds)
+
+
+func _draw_what_moves(delta: float) -> void:
+	var cam := stage.camera
+	var here := [cam.ortho, cam.target, cam.yaw_deg, cam.pitch_deg, size, carried, hands.held, hands.from, hands.person, pointed, hinted, struck, _eventful, _over_now, at_door, missing.hash(), sizes.hash(), crosses.hash(), rings.hash(),
+			lamp_leans.hash(), keep_clear.hash(), houses.size()]
+	if here != _drawn_for:
+		if _drawn_for.is_empty() or here.slice(IN_HAND, IN_HAND + 6) != _drawn_for.slice(IN_HAND, IN_HAND + 6):
+			stir(ANSWERS)  # a part may answer it
+		_drawn_for = here
+		stir(0.0001)
+	if _walked < 1.0 or not _slaps.is_empty() and _slaps.values().max() < look.slap_seconds or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0:
+		stir(0.0001)
+	if _by_pointer != _features_by_pointer():
+		stir(0.0001)
+	_looks_over = _stirs <= 0.0
+	_stirs -= delta
+	if not _looks_over:
 		_under.queue_redraw()
 		_over.queue_redraw()
 		_icons.queue_redraw()
+		return
+	if _over.beat():
+		_over.queue_redraw()  # laid again, with what is drawn as it is
+		_under.queue_redraw()
+	if _icons.visible and _icons.beat():
+		_icons.queue_redraw()
+
+
+## The features (their places in `_shown_features`) the pointer is near to: they show.
+func _features_by_pointer() -> Array[int]:
+	var out: Array[int] = []
+	for i in _shown_features.size():
+		if _shown_features[i].distance_to(pointer) <= FEATURE_NEAR * k():
+			out.append(i)
+	return out
 
 
 ## Lays the pencil anew, after a part changed what is on the board.
 func lay() -> void:
 	if not _now.is_empty():
+		stir()
 		_lay_pencil()
+		_looks_over = false
 		_under.queue_redraw()
 		_over.queue_redraw()
 		_icons.queue_redraw()
@@ -1553,6 +1606,26 @@ func _parts_draw(layer: StringName, on: Control) -> void:
 		p.draws(layer, on)
 
 
+## The same on sheets of `on`: those that beat have one each, the others between them share theirs.
+func _sheets_of_parts(layer: StringName, on: RaidBoardLayer) -> void:
+	var calm: Array[RaidBoardPart] = []
+	for p in parts:
+		if not p.beats(layer):
+			calm.append(p)
+			continue
+		if not calm.is_empty():
+			on.sheet(_draw_parts.bind(calm, layer, on))
+			calm = []
+		on.sheet(_draw_parts.bind([p] as Array[RaidBoardPart], layer, on), true)
+	if not calm.is_empty():
+		on.sheet(_draw_parts.bind(calm, layer, on))
+
+
+func _draw_parts(some: Array[RaidBoardPart], layer: StringName, on: RaidBoardLayer) -> void:
+	for p in some:
+		p.draws(layer, on.pen)
+
+
 ## How the parts want unit `u` shown on the map.
 func _told(u: Dictionary) -> Dictionary:
 	var out := {}
@@ -1629,7 +1702,7 @@ func _plays() -> void:
 	for i in plays.size():
 		var at := play_pixel(i)
 		_armed(at, look.trap_px * k())
-		RaidBoardGlyphs.work(_over, plays[i]["kind"], at, look.trap_px * k(), look.border)
+		RaidBoardGlyphs.work(_over.pen, plays[i]["kind"], at, look.trap_px * k(), look.border)
 
 
 ## The work a play would leave (or left).
@@ -1821,6 +1894,8 @@ func _draw_over() -> void:
 			live[int(q["feature"])] = true
 		elif q.has("trap"):
 			armed[int(q["trap"])] = true
+	_over.begin(_looks_over)
+	_shown_features.clear()
 	for i in (model.data["features"] as Array).size() if _eventful < 0.5 and not missing.has(PIECES) else 0:
 		var f: Dictionary = model.data["features"][i]
 		if (_now["containers"] as Array).has(float(f["street"])):
@@ -1828,74 +1903,102 @@ func _draw_over() -> void:
 		if f["type"] == "BRIDGE" and _taken(RaidBoardPart.BRIDGES):
 			continue
 		var at := feature_at(i)
+		_shown_features.append(at)
 		if at.distance_to(pointer) > FEATURE_NEAR * s and (not on_way.has(int(f["street"])) or (_crowded(at) or _at_the_ring(at)) and not live.has(i)):
 			continue  # it says something only where they walk, and to whoever looks for it
-		if live.has(i):
-			_armed(at, 14.0 * s)
-		RaidBoardGlyphs.feature(_over, f["type"], at, 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(at))
+		_over.sheet(_feature.bind(f["type"], at, live.has(i), used.has(float(i)) or _crowded(at)), live.has(i))
+	_by_pointer = _features_by_pointer()
+	_over.sheet(_barriers)
+	_sheets_of_parts(&"pieces", _over)
+	_sites()
+	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
+		_over.sheet(_trap.bind(t, armed), armed.has(int(t["corner"])) or not hinted.is_empty())
+	_over.sheet(_draw_edges)
+	if not _taken(RaidBoardPart.AGAIN):
+		_over.sheet(_set_again)
+	if not _taken(RaidBoardPart.BEADS):
+		_over.sheet(func() -> void: beads.under_models(_over.pen), stage.near() >= 0.5)
+	_over.sheet(_peeling)
+	_sheets_of_parts(&"over", _over)
+	_over.sheet(_plays, own_plays and not (_now.get("keep", []) as Array).is_empty())
+	_over.sheet(_in_hand, hands.held == RaidBoardHands.POST)
+	_over.end()
+
+
+func _feature(type: String, at: Vector2, live: bool, faint: bool) -> void:
+	if live:
+		_armed(at, 14.0 * k())
+	RaidBoardGlyphs.feature(_over.pen, type, at, 11.0 * k(), look.plan_line, faint)
+
+
+func _barriers() -> void:
 	if stage.near() < 0.95 and not _taken(RaidBoardPart.WALLS):
 		for e: float in _now["roadblocks"]:
 			if stage.works.is_gate(int(e)) or (hands.held == RaidBoardHands.DRIVE and hands.from == int(e)):
 				continue
 			_barrier(int(e), look.border, 1.0 - stage.near())
-	_parts_draw(&"pieces", _over)
-	_sites()
+
+
+## The sticker of trap `t`; `armed`: the corners of those that would catch somebody.
+func _trap(t: Dictionary, armed: Dictionary) -> void:
+	var s := k()
 	var rigs := not _taken(RaidBoardPart.RIGS)
-	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
-		var told := _told_trap(t)
-		if told.get("hide", false):
-			continue
-		var at: Vector2 = _at(int(t["corner"])) + told.get("by", Vector2.ZERO)
-		_over.draw_set_transform(at * Vector2(0.0, 1.0 - _tipped()), 0.0, Vector2(1.0, _tipped()))
-		if _eventful > 0.5 and at.y < look.trap_px * s + TOP_BAR * s:
-			continue  # half under the fuse it says nothing
-		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
-		if armed.has(int(t["corner"])):
-			_armed(at, look.trap_px * s)
-		var big := lerpf(SLAP_FROM, 1.0, down * down) * _pulse("corner", int(t["corner"]))
-		var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
-		if t["wired"] and rigs:
-			_wire(at, look.trap_px * s)
-		if t["twin"] and rigs:
-			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
-		if told.has("curl"):
-			RaidBoardGlyphs.trap_sticker(_over, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, told["curl"], 0.35 if lifted else 1.0)
-			continue
-		beads.trap(_over, t, at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.35 if lifted else 1.0)
-	_over.draw_set_transform(Vector2.ZERO)
-	_draw_edges()
-	if not _taken(RaidBoardPart.AGAIN):
-		_set_again()
-	if not _taken(RaidBoardPart.BEADS):
-		beads.under_models(_over)
+	var told := _told_trap(t)
+	if told.get("hide", false):
+		return
+	var at: Vector2 = _at(int(t["corner"])) + told.get("by", Vector2.ZERO)
+	_over.pen.draw_set_transform(at * Vector2(0.0, 1.0 - _tipped()), 0.0, Vector2(1.0, _tipped()))
+	if _eventful > 0.5 and at.y < look.trap_px * s + TOP_BAR * s:
+		return  # half under the fuse it says nothing
+	var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
+	if armed.has(int(t["corner"])):
+		_armed(at, look.trap_px * s)
+	var big := lerpf(SLAP_FROM, 1.0, down * down) * _pulse("corner", int(t["corner"]))
+	var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
+	if t["wired"] and rigs:
+		_wire(at, look.trap_px * s)
+	if t["twin"] and rigs:
+		RaidBoardGlyphs.trap_sticker(_over.pen, t["kind"], at + TWIN_AT * look.trap_px * s, look.trap_px * s * big, look.trap_color(t["kind"]).darkened(0.25) if int(t["cool"]) == 0 else Palette.DISABLED)
+	if told.has("curl"):
+		RaidBoardGlyphs.trap_sticker(_over.pen, t["kind"], at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, told["curl"], 0.35 if lifted else 1.0)
+		return
+	beads.trap(_over.pen, t, at, look.trap_px * s * big, look.trap_color(t["kind"]) if int(t["cool"]) == 0 else Palette.DISABLED, 1.0 - down, 0.35 if lifted else 1.0)
+
+
+## Sprung stickers on their way off.
+func _peeling() -> void:
+	var s := k()
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
 		var off := Vector2(-70, -150) * s * gone * gone
 		if stage.near() > 0.5:  # it is thrown aside: whoever set it off stays in sight
 			off = PEEL_FROM * look.trap_px * s * (1.0 + PEEL_ON * gone)
-		RaidBoardGlyphs.trap_sticker(_over, q["kind"], _at(q["corner"]) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
-	_parts_draw(&"over", _over)
-	_plays()
+		RaidBoardGlyphs.trap_sticker(_over.pen, q["kind"], _at(q["corner"]) + off, look.trap_px * s * (1.0 + 0.15 * sin(gone * PI)) * (1.0 - 0.45 * gone), look.trap_color(q["kind"]), gone, clampf(gone * 0.8, 0.0, 0.62), 1.0 - smoothstep(0.7, 1.0, gone))
+
+
+## What the pointer carries, and why it may not go there.
+func _in_hand() -> void:
+	var s := k()
 	if carried == Vector2.INF or _taken(RaidBoardPart.HAND):
 		return
 	match hands.held:
 		"":
 			pass
 		RaidBoardHands.WALL, RaidBoardHands.DRIVE:
-			RaidBoardGlyphs.barrier(_over, carried, Vector2.UP, look.barrier_px * s * 1.4, look.border)
+			RaidBoardGlyphs.barrier(_over.pen, carried, Vector2.UP, look.barrier_px * s * 1.4, look.border)
 		RaidBoardHands.POST:
 			_beacon(carried, hands.person)
 		RaidBoardHands.YARD when hands.from >= 0:
 			pass  # it hangs over its street; the pointer chooses the roadblock that goes
 		RaidBoardHands.REROUTE when hands.from >= 0:
 			var kind := kind_at(hands.from)
-			RaidBoardGlyphs.trap_sticker(_over, kind, carried, look.trap_px * s * 1.55, look.trap_color(kind), 1.0)
+			RaidBoardGlyphs.trap_sticker(_over.pen, kind, carried, look.trap_px * s * 1.55, look.trap_color(kind), 1.0)
 		_:
-			RaidBoardGlyphs.trap_sticker(_over, hands.held, carried, look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
+			RaidBoardGlyphs.trap_sticker(_over.pen, hands.held, carried, look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
 	if hands.held == RaidBoardHands.YARD and hands.from >= 0:
-		RaidBoardGlyphs.trap_sticker(_over, hands.held, stage.pixel(model.middle(hands.from)[0]), look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
+		RaidBoardGlyphs.trap_sticker(_over.pen, hands.held, stage.pixel(model.middle(hands.from)[0]), look.trap_px * s * 1.55, look.piece_color(hands.held), 1.0)
 	if pointed["what"] != "" and not pointed["ok"] and pointed["why"] != "":
-		RaidBoardGlyphs.why(_over, pointed["why"], spot_of(pointed) + Vector2(-1, 1) * look.trap_px * 1.9 * s, look.trap_px * 0.85 * s, look)
+		RaidBoardGlyphs.why(_over.pen, pointed["why"], spot_of(pointed) + Vector2(-1, 1) * look.trap_px * 1.9 * s, look.trap_px * 0.85 * s, look)
 
 
 ## How flat (1 upright) the stickers on the map lie as the camera comes down: at the bottom they are the ones on the road.
@@ -1912,7 +2015,7 @@ func _draw_edges() -> void:
 		var line: PackedVector2Array = _edges[key]
 		var part := PencilShapes.trim(line, PencilShapes.length_of(line) * m.wiped_share, PencilShapes.length_of(line) * m.progress)
 		if part.size() > 1:
-			_over.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
+			_over.pen.draw_polyline(part, Palette.VINYL_EXTRUDE, m.width() + look.loop_edge * 2.0 * size.y / 1080.0, true)
 
 
 ## Mark `key` of a part's pencil runs along `line` (px): the dark under it.
@@ -1933,10 +2036,10 @@ func _wire(at: Vector2, r: float) -> void:
 	var a := at + Vector2(-WIRE_LONG, 0.5) * r
 	var b := at + Vector2(WIRE_LONG, -0.35) * r
 	for c: Array in [[Palette.VINYL_EXTRUDE, 6.0], [look.upgrade_color(&"WIRES"), 3.0]]:
-		_over.draw_line(a, b, c[0], float(c[1]) * k(), true)
+		_over.pen.draw_line(a, b, c[0], float(c[1]) * k(), true)
 	for p: Vector2 in [a, b]:
-		_over.draw_line(p + Vector2(0, -0.5) * r, p + Vector2(0, 0.4) * r, Palette.VINYL_EXTRUDE, 8.0 * k(), true)
-		_over.draw_line(p + Vector2(0, -0.45) * r, p + Vector2(0, 0.35) * r, Palette.STICKER_DIE_CUT, 4.5 * k(), true)
+		_over.pen.draw_line(p + Vector2(0, -0.5) * r, p + Vector2(0, 0.4) * r, Palette.VINYL_EXTRUDE, 8.0 * k(), true)
+		_over.pen.draw_line(p + Vector2(0, -0.45) * r, p + Vector2(0, 0.35) * r, Palette.STICKER_DIE_CUT, 4.5 * k(), true)
 
 
 ## Sprung traps the FIXER can set again: the print the sticker left, with a spanner on it.
@@ -1945,15 +2048,15 @@ func _set_again() -> void:
 	for q: Array in RaidBoardHands.again(_now):
 		var at := _at(int(q[0]))
 		if kind_at(int(q[0])) == "":
-			RaidBoardGlyphs.trap_sticker(_over, q[1], at, r, Palette.DISABLED, 0.0, 0.0, 0.55)
+			RaidBoardGlyphs.trap_sticker(_over.pen, q[1], at, r, Palette.DISABLED, 0.0, 0.0, 0.55)
 		var badge := at + Vector2(0.85, 0.85) * r
-		_over.draw_circle(badge, r * 0.75, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		_over.draw_circle(badge, r * 0.62, look.border, true, -1.0, true)
-		RaidBoardGlyphs.solid(_over, "FIXER", badge, r * 0.5, Palette.VINYL_INK)
+		_over.pen.draw_circle(badge, r * 0.75, Palette.STICKER_DIE_CUT, true, -1.0, true)
+		_over.pen.draw_circle(badge, r * 0.62, look.border, true, -1.0, true)
+		RaidBoardGlyphs.solid(_over.pen, "FIXER", badge, r * 0.5, Palette.VINYL_INK)
 
 
 ## A piece that would catch somebody now glows and beats.
-func _armed(at: Vector2, r: float, on: Control = _over) -> void:
+func _armed(at: Vector2, r: float, on: Control = _over.pen) -> void:
 	var beat := 0.5 if Settings.reduce_motion else 0.5 + 0.5 * sin(_t * PULSE * 2.0)
 	on.draw_circle(at, r * (1.55 + 0.25 * beat), Color(look.plan_line, 0.16 + 0.16 * beat), true, -1.0, true)
 	on.draw_arc(at, r * (1.55 + 0.25 * beat), 0, TAU, 30, Palette.STICKER_DIE_CUT, 2.0 * k(), true)
@@ -1962,11 +2065,10 @@ func _armed(at: Vector2, r: float, on: Control = _over) -> void:
 func _barrier(street: int, color: Color, share: float = 1.0) -> void:
 	var m := model.middle(street)
 	var at := stage.pixel(m[0])
-	RaidBoardGlyphs.barrier(_over, at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized(), look.barrier_px * k() * share, color)
+	RaidBoardGlyphs.barrier(_over.pen, at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized(), look.barrier_px * k() * share, color)
 
 
 func _sites() -> void:
-	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
 	var targets := {}
 	var which := {}
 	var with_house := {}
@@ -1977,53 +2079,60 @@ func _sites() -> void:
 		if houses.has(i):
 			with_house[model.corners[int(g["corner"])]] = houses[i]
 	var sites: Array = model.data["sites"]
-	var own_posts := not _taken(RaidBoardPart.POSTS)
 	for i in sites.size():
-		var q: Dictionary = sites[i]
-		var beat := 1.0 + beat_of(i)
-		var r := (site_r(i) if stage.near() <= 0.5 else still_r) * beat
-		var who := RaidBoardModel.who_at(_now, i)
-		var city_at := Vector2(q["x"], q["y"])
-		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
-		if missing.has(PIECES) and not targets.has(city_at):
-			continue
-		var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
-		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift() + off_corner(i)
-		var aimed := targets.has(city_at)
-		if with_house.has(city_at) and stage.near() > 0.5:
-			var roof := stage.camera.project(with_house[city_at]["roof"])
-			var seen := Rect2(Vector2.ZERO, size).has_point(roof - Vector2(0, look.beacon_px * 0.5 * k()))  # no name without its light
-			var still: String = with_house[city_at].get("still", "")
-			if seen and (still != "" or who != "" and not _over_now and not targets[city_at]):
-				_beacon(roof, still if still != "" else who, beat)
-			continue
-		if with_house.has(city_at) and _over_now:
-			at = stage.pixel(with_house[city_at]["middle"])
-		if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
-			continue
-		if aimed and _over_now and stage.near() > 0.5 and stage.effects.pyre != Vector2.INF:
-			continue  # it burns, and is circled: that says it
-		if not aimed and not crewing and keep_clear.any(func(r2: Rect2) -> bool: return r2.grow(r).has_point(at)):
-			continue
-		var lost: bool = targets.get(city_at, false)
-		if who != "" and not (aimed and (lost or _over_now)):
-			if own_posts:
-				_beacon(foot_of(i, at), who, beat)
-		elif crewing and own_posts:
-			_empty_post(at, r)
-		if not crewing and off_corner(i) != Vector2.ZERO:
-			_stem(at, at - off_corner(i), r)
-		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
-		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
-		RaidBoardGlyphs.site(_over, q["kind"], at, r * 0.56, Palette.VINYL_INK)
-		if aimed:
-			if not lost and not _over_now:
-				_crosshair(at, r * CROSS_R * float(crosses.get(which[city_at], 1.0)), stage.near() < 0.5 and not model.last_stand(_now).is_empty())
-		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
-			_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center() - Vector2(0, heaps.life_px(q["name"]) * 0.5), q["name"], Palette.TEXT_HI)
-			if not _over_now and heaps.life_px(q["name"]) > 0.0:
-				_life(heaps.name_box(at, q["name"]))
+		var city_at := Vector2(sites[i]["x"], sites[i]["y"])
+		_over.sheet(_site.bind(i, targets, which, with_house), targets.has(city_at) or with_house.has(city_at) or not _taken(RaidBoardPart.POSTS))
+
+
+## The sign of site `i`. By city point: `targets` those the raid is after (true: lost), `which` of them it is, and `with_house` its house.
+func _site(i: int, targets: Dictionary, which: Dictionary, with_house: Dictionary) -> void:
+	var still_r := look.site_px * k() * (0.6 if _over_now and stage.near() > 0.5 else 1.0)
+	var own_posts := not _taken(RaidBoardPart.POSTS)
+	var q: Dictionary = model.data["sites"][i]
+	var beat := 1.0 + beat_of(i)
+	var r := (site_r(i) if stage.near() <= 0.5 else still_r) * beat
+	var who := RaidBoardModel.who_at(_now, i)
+	var city_at := Vector2(q["x"], q["y"])
+	var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
+	if missing.has(PIECES) and not targets.has(city_at):
+		return
+	var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
+	var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift() + off_corner(i)
+	var aimed := targets.has(city_at)
+	if with_house.has(city_at) and stage.near() > 0.5:
+		var roof := stage.camera.project(with_house[city_at]["roof"])
+		var seen := Rect2(Vector2.ZERO, size).has_point(roof - Vector2(0, look.beacon_px * 0.5 * k()))  # no name without its light
+		var still: String = with_house[city_at].get("still", "")
+		if seen and (still != "" or who != "" and not _over_now and not targets[city_at]):
+			_beacon(roof, still if still != "" else who, beat)
+		return
+	if with_house.has(city_at) and _over_now:
+		at = stage.pixel(with_house[city_at]["middle"])
+	if not Rect2(Vector2.ZERO, size).grow(-r).has_point(at):
+		return
+	if aimed and _over_now and stage.near() > 0.5 and stage.effects.pyre != Vector2.INF:
+		return  # it burns, and is circled: that says it
+	if not aimed and not crewing and keep_clear.any(func(r2: Rect2) -> bool: return r2.grow(r).has_point(at)):
+		return
+	var lost: bool = targets.get(city_at, false)
+	if who != "" and not (aimed and (lost or _over_now)):
+		if own_posts:
+			_beacon(foot_of(i, at), who, beat)
+	elif crewing and own_posts:
+		_empty_post(at, r)
+	if not crewing and off_corner(i) != Vector2.ZERO:
+		_stem(at, at - off_corner(i), r)
+	_over.pen.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
+	_over.pen.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
+	_over.pen.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
+	RaidBoardGlyphs.site(_over.pen, q["kind"], at, r * 0.56, Palette.VINYL_INK)
+	if aimed:
+		if not lost and not _over_now:
+			_crosshair(at, r * CROSS_R * float(crosses.get(which[city_at], 1.0)), stage.near() < 0.5 and not model.last_stand(_now).is_empty())
+	if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
+		_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center() - Vector2(0, heaps.life_px(q["name"]) * 0.5), q["name"], Palette.TEXT_HI)
+		if not _over_now and heaps.life_px(q["name"]) > 0.0:
+			_life(heaps.name_box(at, q["name"]))
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
@@ -2052,8 +2161,8 @@ func _lift() -> Vector2:
 func _empty_post(at: Vector2, r: float) -> void:
 	var turn := 0.0 if Settings.reduce_motion else _t * 0.6
 	for i in 8:
-		_over.draw_arc(at, r * 1.4, turn + TAU * i / 8.0, turn + TAU * (i + 0.55) / 8.0, 6, look.border, 3.0 * k(), true)
-	_over.draw_colored_polygon(PackedVector2Array([at, at + Vector2(-0.8, -2.4) * r, at + Vector2(0.8, -2.4) * r]), Color(look.border, 0.16))
+		_over.pen.draw_arc(at, r * 1.4, turn + TAU * i / 8.0, turn + TAU * (i + 0.55) / 8.0, 6, look.border, 3.0 * k(), true)
+	_over.pen.draw_colored_polygon(PackedVector2Array([at, at + Vector2(-0.8, -2.4) * r, at + Vector2(0.8, -2.4) * r]), Color(look.border, 0.16))
 
 
 ## The life of the site in `box` (px) under its name: a heart for each they can take, whole when it is safe; the next one to save is the large one.
@@ -2062,7 +2171,7 @@ func _life(box: Rect2) -> void:
 	var step := heaps.life_px(model.data["targets"].back()["name"])
 	for i in HEARTS:
 		var at := Vector2(box.get_center().x + (i - (HEARTS - 1) * 0.5) * step, box.end.y - step * 0.4)
-		RaidBoardGlyphs.heart(_over, at, step * (0.52 if i == saved else 0.4), Palette.GAIN if i < saved else Palette.HARM, i < saved)
+		RaidBoardGlyphs.heart(_over.pen, at, step * (0.52 if i == saved else 0.4), Palette.GAIN if i < saved else Palette.HARM, i < saved)
 
 
 ## The TARGET mark (A-161): a red crosshair.
@@ -2071,9 +2180,9 @@ func _stem(at: Vector2, to: Vector2, r: float) -> void:
 	var side := (to - at).normalized().orthogonal() * r * STEM
 	for p: Array in [[Palette.VINYL_EXTRUDE, 5.0], [Palette.STICKER_DIE_CUT, 2.5]]:
 		var wide := 1.0 + float(p[1]) * k() / side.length()
-		_over.draw_colored_polygon(PackedVector2Array([at + side * wide, at - side * wide, to]), p[0])
-		_over.draw_circle(to, (4.0 + float(p[1])) * k(), p[0], true, -1.0, true)
-	_over.draw_circle(to, 4.0 * k(), look.enemy, true, -1.0, true)
+		_over.pen.draw_colored_polygon(PackedVector2Array([at + side * wide, at - side * wide, to]), p[0])
+		_over.pen.draw_circle(to, (4.0 + float(p[1])) * k(), p[0], true, -1.0, true)
+	_over.pen.draw_circle(to, 4.0 * k(), look.enemy, true, -1.0, true)
 
 
 func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
@@ -2083,13 +2192,13 @@ func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
 		beat = 0.0 if Settings.reduce_motion else pow(0.5 + 0.5 * sin(_t * LAST_PULSE), 3.0) * r * 0.12
 		for i in 2:
 			var share := 0.35 + 0.4 * i if Settings.reduce_motion else fposmod(_t * LAST_PULSE / TAU + i * 0.5, 1.0)
-			_over.draw_arc(at, r * lerpf(LAST_RING, 1.1, share), 0.0, TAU, 48, Color(Palette.PENCIL_THREAT, share * 0.8), 5.0 * k(), true)
+			_over.pen.draw_arc(at, r * lerpf(LAST_RING, 1.1, share), 0.0, TAU, 48, Color(Palette.PENCIL_THREAT, share * 0.8), 5.0 * k(), true)
 	for pass_color: Array in [[Palette.VINYL_EXTRUDE, w * 2.0], [Palette.PENCIL_THREAT, w]]:
 		for i in 4:
 			var a := TAU * i / 4.0
-			_over.draw_arc(at, r + beat, a + 0.22, a + TAU / 4.0 - 0.22, 14, pass_color[0], pass_color[1], true)
+			_over.pen.draw_arc(at, r + beat, a + 0.22, a + TAU / 4.0 - 0.22, 14, pass_color[0], pass_color[1], true)
 			var d := Vector2.RIGHT.rotated(a)
-			_over.draw_line(at + d * (r * 0.8 + beat), at + d * (r * 1.3 + beat), pass_color[0], pass_color[1], true)
+			_over.pen.draw_line(at + d * (r * 0.8 + beat), at + d * (r * 1.3 + beat), pass_color[0], pass_color[1], true)
 
 
 func _name(at: Vector2, text: String, color: Color) -> void:
@@ -2098,9 +2207,9 @@ func _name(at: Vector2, text: String, color: Color) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 	var p := at + Vector2(-w.x * 0.5, w.y * 0.3)
 	p.y = maxf(p.y, (TOP_BAR + NAME_CLEAR) * k())  # clear of the fuse
-	_over.draw_rect(Rect2(p + Vector2(-5.0 * k(), -font.get_ascent(px) - 1.0 * k()), Vector2(w.x + 10.0 * k(), w.y + 1.0 * k())), Color(Palette.VINYL_EXTRUDE, 0.72))
-	_over.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
-	_over.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+	_over.pen.draw_rect(Rect2(p + Vector2(-5.0 * k(), -font.get_ascent(px) - 1.0 * k()), Vector2(w.x + 10.0 * k(), w.y + 1.0 * k())), Color(Palette.VINYL_EXTRUDE, 0.72))
+	_over.pen.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(7 * k()), Palette.VINYL_EXTRUDE)
+	_over.pen.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 
 
 ## The class beacon of the operative `sign` who holds a site (the R3 art).
@@ -2113,7 +2222,7 @@ func _beacon(at: Vector2, sign: String, beat: float = 1.0) -> void:
 			return
 		var scale := look.beacon_px * k() / 100.0 * beat
 		var f := RaidBeaconLayer.frame_at(_t)
-		_over.draw_texture_rect_region(tex, Rect2(at - RaidBeaconLayer.PAD_PX * scale, RaidBeaconLayer.FRAME_PX * scale),
+		_over.pen.draw_texture_rect_region(tex, Rect2(at - RaidBeaconLayer.PAD_PX * scale, RaidBeaconLayer.FRAME_PX * scale),
 			Rect2(Vector2(RaidBeaconLayer.FRAME_PX.x * f, 0), RaidBeaconLayer.FRAME_PX))
 		_name(at + Vector2(look.site_px * 1.35 * k() + 22 * k(), -RaidBeaconLayer.FRAME_PX.y * scale * 0.45), sign, look.border)
 
@@ -2130,11 +2239,9 @@ func _units() -> void:
 		all.append(u)
 		if _walks.has(int(u["id"])) and share_of(int(u["id"])) < 1.0:
 			going.append(u)
+	_icons.begin(_looks_over)
 	var laid := heaps.lay(all)
-	for u in going:
-		_walker(u)
-	for q in _doomed:
-		_unit(q["unit"], stage.pixel(_fated(q)), 1.0)
+	_icons.sheet(_on_the_way.bind(going))
 	var at := PackedVector2Array()
 	var shown: Array[Array] = []  # [unit, how many, how large]
 	var loose: Array[bool] = []  # a part holds it: it stands apart from the others there
@@ -2148,17 +2255,38 @@ func _units() -> void:
 			at.append(stage.pixel(told["at"]) if told.has("at") else heaps.at(c) + q[2])
 			loose.append(told.has("at"))
 	at = _aside(at, look.unit_px * STACK_STEP * k(), loose)
-	for i in shown.size():
+	var beat := shown.find_custom(func(q: Array) -> bool: return int(q[0]["id"]) == first)  # it breathes
+	for part: Array in [[0, shown.size(), false]] if beat < 0 else [[0, beat, false], [beat, beat + 1, true], [beat + 1, shown.size(), false]]:
+		if part[0] < part[1]:
+			_icons.sheet(_standing.bind(shown, at, part[0], part[1]), part[2])
+	_icons.sheet(_counts.bind(shown, at))
+	_sheets_of_parts(&"symbols", _icons)
+	_icons.end()
+
+
+## The symbols of those who walk, and of those who are out.
+func _on_the_way(going: Array) -> void:
+	for u: Dictionary in going:
+		_walker(u)
+	for q in _doomed:
+		_unit(q["unit"], stage.pixel(_fated(q)), 1.0)
+
+
+## The symbols `from` to `to` (without it) of `shown` ([unit, how many, how large]), which stand at `at` (px).
+func _standing(shown: Array[Array], at: PackedVector2Array, from: int, to: int) -> void:
+	for i in range(from, to):
 		var mates := PackedVector2Array()  # who else stands at its corner
 		var others := PackedVector2Array()  # and at the next ones
 		for j in shown.size():
 			if j != i and not RaidBoardHeaps.is_mark(shown[j][2]):
 				(mates if int(shown[j][0]["corner"]) == int(shown[i][0]["corner"]) else others).append(at[j])
 		_unit(shown[i][0], at[i], shown[i][2], mates, others)
+
+
+func _counts(shown: Array[Array], at: PackedVector2Array) -> void:
 	for i in shown.size():
 		if int(shown[i][1]) > 1 and not RaidBoardHeaps.is_mark(shown[i][2]):
 			_count(shown[i][0], at[i], shown[i][1], shown[i][2])
-	_parts_draw(&"symbols", _icons)
 
 
 ## Points `at` (px) moved apart until none is nearer than `least` to another, each no further than that from where it was. Only pairs of which
@@ -2621,15 +2749,15 @@ func _unit(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array = P
 	if id == first:  # it is the first at the site: the only one that shines
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		if stage.near() < 0.5:
-			_icons.draw_circle(at, r * lerpf(1.6, 2.6, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
+			_icons.pen.draw_circle(at, r * lerpf(1.6, 2.6, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
 			r *= 1.0 + FIRST_GROWS * beat
 		for i in 3:
-			_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(look.enemy, 0.07 + 0.03 * i), true, -1.0, true)
+			_icons.pen.draw_circle(at, r * (2.3 - i * 0.4), Color(look.enemy, 0.07 + 0.03 * i), true, -1.0, true)
 	var point := PackedVector2Array() if small else beads.point(u, at, r, mates, others)
-	beads.again(_icons, u, point, r, others, Palette.STICKER_DIE_CUT if turned_round(u) else _tint(u))
-	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if small and int(held(u)["hold"]) > 0 else Palette.CLEAR, point)
+	beads.again(_icons.pen, u, point, r, others, Palette.STICKER_DIE_CUT if turned_round(u) else _tint(u))
+	RaidBoardGlyphs.unit(_icons.pen, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if small and int(held(u)["hold"]) > 0 else Palette.CLEAR, point)
 	if not small:
-		beads.below(_icons, u, at, r)
+		beads.below(_icons.pen, u, at, r)
 
 
 ## How many symbol `u` at `at` (px) stands for, `big` large: a large figure on a slip of paper at its upper right.
@@ -2641,6 +2769,6 @@ func _count(u: Dictionary, at: Vector2, count: int, big: float) -> void:
 	var mid := at + by + RaidBoardHeaps.COUNT_AT * r
 	var wide := font.get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var half := Vector2(maxf(wide * 0.5 + px * 0.16, px * RaidBoardHeaps.COUNT_BIG.x), px * RaidBoardHeaps.COUNT_BIG.y)
-	_icons.draw_rect(Rect2(mid - half, half * 2.0).grow(2.0 * k()), Palette.VINYL_EXTRUDE)
-	_icons.draw_rect(Rect2(mid - half, half * 2.0), Palette.STICKER_DIE_CUT)
-	_icons.draw_string(font, mid + Vector2(-wide * 0.5, font.get_ascent(px) * 0.4), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.VINYL_INK)
+	_icons.pen.draw_rect(Rect2(mid - half, half * 2.0).grow(2.0 * k()), Palette.VINYL_EXTRUDE)
+	_icons.pen.draw_rect(Rect2(mid - half, half * 2.0), Palette.STICKER_DIE_CUT)
+	_icons.pen.draw_string(font, mid + Vector2(-wide * 0.5, font.get_ascent(px) * 0.4), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.VINYL_INK)

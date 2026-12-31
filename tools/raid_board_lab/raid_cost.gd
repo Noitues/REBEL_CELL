@@ -15,9 +15,13 @@ const DIR := "res://tools/raid_board_lab/fixtures/"
 const STANDS: Array[String] = ["map", "plan", "close", "turn", "event"]
 ## Pictures before a stand is measured: it has only just come.
 const COMES := 40
+## And before one at rest: what came with the frame has come to its end.
+const RESTS := 240
 ## `--shots`: the pictures of a stand that are kept, and for how many before each the city is drawn.
 const KEPT := {"map": [0], "plan": [0], "close": [0], "turn": [20, 50], "event": [30, 60, 110, 200]}
 const DRAWN := 3
+## What is drawn may ask others to draw, which come after it in the same picture.
+const HOPS := 3
 const LONGEST := 3000
 
 var view: RaidBoardView
@@ -91,7 +95,7 @@ func _stand(s: String, frame: int) -> void:
 		await get_tree().process_frame
 	if s in ["map", "plan"]:
 		view.show_frame(frame, true)
-		for i in COMES:
+		for i in RESTS:
 			await get_tree().process_frame
 		await _watch(s, func() -> bool: return _took.size() < int(arg["n"]))
 	elif s == "close":
@@ -101,7 +105,7 @@ func _stand(s: String, frame: int) -> void:
 		await _until(func() -> bool: return not view.cues.running())
 		view.finish(false)
 		view._stay = INF
-		for i in COMES:
+		for i in RESTS:
 			await get_tree().process_frame
 		await _watch(s, func() -> bool: return _took.size() < int(arg["n"]))
 	else:
@@ -187,10 +191,13 @@ static func busy() -> int:
 
 ## The last `_process` of this picture is through; what was asked to be drawn is laid down right after it.
 func laid() -> void:
-	_told.call_deferred(_began)
+	_told.call_deferred(_began, HOPS)
 
 
-func _told(began: int) -> void:
+func _told(began: int, hops: int) -> void:
+	if hops > 0:
+		_told.call_deferred(began, hops - 1)
+		return
 	_laid = Time.get_ticks_usec()
 	if _on:
 		_took.append((_laid - began) / 1000.0)

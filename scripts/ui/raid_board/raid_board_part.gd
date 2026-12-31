@@ -195,6 +195,12 @@ func draws(_layer: StringName, _on: Control) -> void:
 	pass
 
 
+## Whether what it draws on layer `layer` moves by itself for as long as it is there. Else it is drawn anew only while something happens on the map
+## (`RaidBoardMarks.stir`): for some seconds after a frame, a phase or a cue, and when the pointer or the hand does something.
+func beats(_layer: StringName) -> bool:
+	return false
+
+
 ## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.
 func pencils(_call: PencilSet) -> void:
 	pass

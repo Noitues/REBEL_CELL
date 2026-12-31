@@ -298,15 +298,25 @@ func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]
 		return lines
 	var r := _marks.stage.px(look.body_high * _marks.stage.bulk * MODEL_R)
 	var out: Array[PackedVector2Array] = []
+	var stand := PackedVector2Array()  # the middles of the models (px)
+	for at: Vector2 in _marks.spots().values():
+		stand.append(_marks.stage.pixel(at) - Vector2(0, r * 0.8))
 	for line in lines:
+		var near := PackedVector2Array()  # those it can come to
+		var box := PencilShapes.bounds(line).grow(r + 1.0)
+		for at in stand:
+			if box.has_point(at):
+				near.append(at)
 		var run := PackedVector2Array()
 		var long := PencilShapes.length_of(line)
 		var steps := maxi(1, ceili(long / (r * 0.12)))
 		for i in steps + 1:
 			var p := RaidBoardMarks.along(line, long * i / steps)
 			var free := true
-			for at: Vector2 in _marks.spots().values():
-				free = free and p.distance_to(_marks.stage.pixel(at) - Vector2(0, r * 0.8)) > r
+			for at in near:
+				if p.distance_to(at) <= r:
+					free = false
+					break
 			if free:
 				run.append(p)
 			if (not free or i == steps) and not run.is_empty():

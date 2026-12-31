@@ -109,6 +109,7 @@ var phase := &""
 var held := false
 var _parts: Array[RaidBoardPart] = []
 var _shown: RaidBoardModel  # the raid the marks have shown a frame of
+var _stirred := &""  # the phase the map was stirred for last
 var _rested := false  # the camera has come to rest in this phase
 var _over_waits := false  # the raid is over, and its last event is still seen
 var _ending_due := false  # the raid is over; how it ended is shown once the camera is there
@@ -955,6 +956,9 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	if leaving():
 		_go_from_board(delta)
+	if cues.running() or _waits or _scene or _lands_in > 0.0 or phase != _stirred or leaving():
+		_stirred = phase
+		marks.stir()
 	marks.still = _in == _goal and _pan >= 1.0 and not framing.moves()
 	_play(delta)
 

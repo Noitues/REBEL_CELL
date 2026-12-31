@@ -309,6 +309,10 @@ func _posts() -> Array[Dictionary]:
 	return out
 
 
+func beats(layer: StringName) -> bool:
+	return layer == &"pieces"
+
+
 func draws(layer: StringName, on: Control) -> void:
 	if layer != &"pieces" or view.stage.near() > 0.95:
 		return

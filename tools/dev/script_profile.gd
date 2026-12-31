@@ -1,7 +1,7 @@
 extends SceneTree
 ## Listens to a running game as the editor's profiler does and prints what each script function took, stand by stand (`RaidCost` says BEGIN / END in its
 ## own window; here a stand is told by the game's output lines). Nothing in the game has to change for it.
-##   godot --headless --path . -s tools/dev/script_profile.gd -- --port=6107 --out=<file> [--top=45]
+##   godot --headless --path . -s tools/dev/script_profile.gd -- --port=6107 --out=<file> [--top=45] [--native]   (--native: what the scripts call of the engine is told apart too)
 ##   then the game:  godot --path . --remote-debug tcp://127.0.0.1:6107 --fixed-fps 60 res://<scene>.tscn -- <args>
 ## Columns: ms a picture in the function itself, ms with all it calls, calls a picture. The numbers are higher than without the profiler (each call is
 ## timed): they say where the time goes, not how much of it there is.
@@ -32,7 +32,6 @@ func _process(_delta: float) -> bool:
 			_link = PacketPeerStream.new()
 			_link.input_buffer_max_size = 1 << 26
 			_link.stream_peer = _server.take_connection()
-			_link.put_var(["profiler:servers", 1, [true, [4096, false]]])
 		return false
 	var tcp := _link.stream_peer as StreamPeerTCP
 	tcp.poll()
@@ -58,6 +57,7 @@ func _hear(m: Variant) -> void:
 						_stand = l.trim_prefix("BEGIN ").strip_edges()
 						_sums.clear()
 						_pictures = 0
+						_link.put_var(["profiler:servers", 1, [true, [4096, _arg.has("native")]]])
 					elif l.begins_with("END "):
 						_close()
 		"servers:profile_frame":
@@ -99,6 +99,7 @@ func _close() -> void:
 		var q: Array = _sums[id]
 		_out.append(HEAD % ["%.3f" % (q[0] * 1000.0 / of), "%.3f" % (q[1] * 1000.0 / of), "%.1f" % (q[2] / of), _names.get(id, str(id))])
 	_stand = ""
+	_link.put_var(["profiler:servers", 1, [false]])
 
 
 func _tell() -> void:
