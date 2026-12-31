@@ -21536,6 +21536,9 @@ Open questions for the designer:
 - Over a raid of the campaign HQ and CREW say what the raid says (`RaidPanels`, with the campaign's part from `RaidPanelFacts`): a place with facts of its own shows the pages of those, not the campaign's notebooks. Whoever is on the bench reads HURT, AT HQ. People have no health of their own in a raid, so none is shown.
 - With none of a kind left, that trap's card stays lit and says how many free traps the RADIO MAST still gives, and only the DMZ's corners take it (as the rules always allowed).
 - Where roadblocks lie on the picture is kept in a table (`RaidBoardBars`), made anew only when the camera, the size or the raid changes: the pointer asks for every street at every move.
+- Our HQ holds in every raid that came for it and left something of it, not only in the last one (`RaidLiveAfter.holds`): it is shown hurt, by its share of the floors, and gets our sticker. Before, any HQ that lost health was shown going dark and falling apart.
+- When somebody stayed and is caught, the catch keeps its 0.9 s and all round it goes faster (`person_pace`: twice at first, five times once a report has been seen; the camera's ways and the offers never more than twice, so that nothing looks cut).
+- A play that may stay lies as near to its place as nothing covers it: not under the evidence bar, NEXT, a site's sign or a person. A thin line leads back to its place.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
