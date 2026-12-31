@@ -56,7 +56,7 @@ static func _moves(s: RaidBState) -> Array:
 	return out
 
 
-## DOUBLE UP and TRIPWIRES (left, and the traps they may go on), a container of the FREIGHT YARD (its streets, and which roadblock has to go for one that would leave no way), REROUTE (each trap and where it may go), traps a FIXER can set again, cards, steps that burn double.
+## DOUBLE UP and TRIPWIRES (left, and the traps they may go on), a container of the FREIGHT YARD (its streets, and which roadblock has to go for one that would leave no way), REROUTE (each trap and where it may go), traps a FIXER can set again, the side streets a GHOST can choose from (each trap, where it sends them, all it could), cards, steps that burn double.
 static func _extras(s: RaidBState, on: bool) -> Dictionary:
 	var run := s.phase == Phase.RUN
 	var again := RaidBLaying.sprung(s) if run and RaidBLaying.can_mend(s) else PackedInt32Array()
@@ -75,6 +75,7 @@ static func _extras(s: RaidBState, on: bool) -> Dictionary:
 		"yard": {"left": s.yard, "streets": streets, "instead": instead},
 		"reroute": {"left": s.rewire, "from": _reroutes(s) if run and s.rewire > 0 else []},
 		"again": Array(again).map(func(n: int) -> Array: return [n, _kind_at(s, n)]),
+		"aim": _aims(s) if on else [],
 		"cards": Array(s.cards) if run and not s.card_played else [], "fast": s.fast, "radio": {"left": s.radio if on else 0},
 	}
 
@@ -82,6 +83,16 @@ static func _extras(s: RaidBState, on: bool) -> Dictionary:
 ## The corners of the traps on which `act` could be done, tried on a copy.
 static func _may(s: RaidBState, act: Callable) -> Array:
 	return s.traps.filter(func(t: RaidBTrap) -> bool: return act.call(s.copy(), t.corner) == "").map(func(t: RaidBTrap) -> int: return t.corner)
+
+
+static func _aims(s: RaidBState) -> Array:
+	var out := []
+	for t in s.traps:
+		var now := RaidBShapes.side(s, t) if not t.cool else -1
+		var can := RaidBShapes.sides(s, t.corner) if now >= 0 else PackedInt32Array()
+		if can.size() > 1:
+			out.append([t.corner, now, Array(can)])
+	return out
 
 
 static func _reroutes(s: RaidBState) -> Array:
