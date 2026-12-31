@@ -16,7 +16,7 @@ world = {"on": true, "city": "res://content/city/city.json", "districts": "res:/
 	"helix": {"first": 1, "steps": 9, "bridges": [3, 24], "gate": [15.0, 10.0], "crown": [26.0, 15.0, 26.0], "hall": 0.92, "deep": 44.0, "reach": 11000.0, "low": [260.0, 320.0], "window_at": 0.6, "arrow": 10.0, "line": 0.55, "bridge_high": 5.0, "pane": 36.0, "target": [43.0, 0.0],
 	"lamp": {"houses": 2.6, "far": 1.7, "bloom": 0.85, "from": 0.8},
 	"glow": {"round": 900.0, "high": 900.0, "core": 0.10, "dead": 0.35, "horizon": 0.30, "town_high": 190.0, "halo": 150.0, "town": [0.55, 0.16, 0.70]},
-	"sign": {"at": [[1.0, 13.0], [25.0, 11.0]], "off": 27.0, "out": 8.0, "wide": 8.0, "letter": 7.0, "light": [0.45, 1.0, 0.80], "plate": [0.01, 0.03, 0.035], "gain": 2.4, "dead": 0.05, "rim": 1.3},
+	"sign": {"at": [[1.0, 13.0], [25.0, 11.0]], "off": 27.0, "out": 8.0, "wide": 8.0, "letter": 7.0, "px": 128, "light": [0.45, 1.0, 0.80], "plate": [0.01, 0.03, 0.035], "gain": 2.4, "dead": 0.05, "rim": 1.3},
 	"tanks": [0.12, 0.80, 0.50], "hover_lean": 0.08, "shine": 1.3, "offered": 3.2, "view": 0.4, "bloom": {"full": 38.0},
 		"powers": {"stutter": 0.5, "flare": 1.7, "beside": 0.62, "free": [0.26, 0.14, 0.985, 0.9]},
 		"memo": {"wide": 372.0, "row": 30.0, "bars_at": 112.0, "cross": 24.0, "right": 26.0, "y": 0.56},

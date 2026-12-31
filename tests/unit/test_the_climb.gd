@@ -94,7 +94,10 @@ func test_fewer_rungs_have_their_places_too_and_too_many_say_so() -> void:
 func test_a_power_that_burns_is_red_where_we_climb_and_one_that_is_out_is_dark() -> void:
 	var view := await _stand_after(5)
 	assert_eq(view.powers.facts.powers.size(), HelixPowers.LENGTHS, "the campaign itself says what the boss has")
-	assert_eq(view.powers.facts.powers.map(func(p: Dictionary) -> bool: return not p["out"]), CityCampaign.of(_game.gs, {}).model.powers, "as the city shows them")
+	var places := {}
+	for i in range(CityViewModel.HOME, CityViewModel.THEIRS + 1):
+		places[i] = {"name": "P%d" % i, "at": Vector2(i, 0)}
+	assert_eq(view.powers.facts.powers.map(func(p: Dictionary) -> bool: return not p["out"]), CityCampaign.of(_game.gs, places).model.powers, "as the city shows them")
 	view.tell(_boss([0, 1, 4]))
 	var core := World.of_session().core
 	var here := view.powers.length_at(float(view.climb().rooms()[_options()[0]]["floor"]))

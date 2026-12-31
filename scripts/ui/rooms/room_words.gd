@@ -44,7 +44,7 @@ func take(id: String) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _overlay == null or _overlay.data == null or _overlay.intro or not is_visible_in_tree():
+	if _overlay == null or _overlay.data == null or not is_instance_valid(_overlay.rig) or _overlay.intro or not is_visible_in_tree():
 		visible = _overlay != null and not _overlay.intro
 		return
 	var now := on_show()
