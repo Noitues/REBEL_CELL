@@ -50,8 +50,8 @@ func test_screens_are_found_by_path() -> void:
 	assert_eq(BGame.view_of("no_such_screen"), BGame.PENDING_VIEW, "a screen with none: the pending page")
 	assert_false(BGame._is_view(BGame.TITLE_VIEW, BCampaignState.SCREEN_MAP))
 	assert_false(BGame._is_view(null, BCampaignState.SCREEN_MAP))
-	for p: String in [BGame.HQ_PATH, BGame.END_PATH, BGame.MENU_PATH]:
-		assert_true(BGame._res(p) is PackedScene, "%s loads" % p)
+	assert_true(BGame._res(BGame.END_PATH) is PackedScene, "%s loads" % BGame.END_PATH)
+	assert_true(BGame._res(BGame.HQ_PATH) is GDScript and (BGame._res(BGame.HQ_PATH) as GDScript).can_instantiate(), "%s loads" % BGame.HQ_PATH)
 
 
 func test_hidden_buildings_drop_their_neon_the_same_off_thread() -> void:

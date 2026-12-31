@@ -91,6 +91,8 @@ var armory: BCampaignArmory = null
 var merge: BCampaignMerge = null
 ## PCW1: /root wedge damage, the doctrine stickers and milestones, the BENCH talents.
 var cell: BCellDoctrine = null
+## The levels a won netrun gives and the player hands out (J2.12).
+var levels: BLevels = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
@@ -139,6 +141,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
 	g.cell = BCellDoctrine.make(g)
+	g.levels = BLevels.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -297,10 +300,46 @@ func sell_price(o: BOperativeState) -> int:
 	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
 
 
+## The integrity of whoever is on a netrun ({hp, max}), {} outside one: on the fight's scale, live in a fight, the run health carried to that scale
+## (FwStreetAdapter.integrity_in) everywhere else on the street.
+func run_health() -> Dictionary:
+	if c.street == null:
+		return {}
+	if ss != null and ss.fw != null and ss.fw.state != null:
+		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
+	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
+
+
+## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.
+const BOSS_PAPER_FAMILY := "virus"
+
+
+## The boss of the campaign's HQ as the ARCHIVE's paper shows it (FwBossModel.boss_panel reads it): the fight against it while it is on, else that fight
+## as it would begin with the sites the cell holds now. Null when the campaign's boss is not a four-wedge one. Changes nothing.
+func boss_state() -> FwState:
+	if ss != null and ss.fw != null and not ss.fw.state.bz.is_empty():
+		return ss.fw.state
+	var spec: Dictionary = TakeoverBoss1.hq_spec(c.sites, c.seed, K, TIERS) if fw_perks() else {}
+	if spec.is_empty():
+		return null
+	var n := StreetNodeState.new()
+	n.type = StreetNodeState.T_BOSS
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	var foe: String = FwStreetAdapter.enemy_for(n, seam)
+	return FwFight.new_fight(FwContent.shared(), foe, 1, BOSS_PAPER_FAMILY, seam.starter_deck, seam.mode, -1, {"held": spec["held"]})
+
+
+## Where BENCH, FIELD and SELL are taken: the map, the raid briefing and the netrun-complete page.
+const CREW_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_NRWARD]
+
+
 ## PRS2: why crew move `a:b` is refused now ({} = legal). Pure; the same check the move runs (preview == result).
 func crew_why(a: String, b: String) -> Dictionary:
 	if not b.is_valid_int() or c.op(int(b)) == null:
 		return _no(WHY_NO_OP, {"op": b})
+	if not CREW_SCREENS.has(c.screen):
+		return _no(WHY_SCREEN, {"screen": c.screen})
 	var o: BOperativeState = c.op(int(b))
 	match a:
 		"bench":
@@ -559,9 +598,16 @@ func recruit_cost() -> int:
 func move(m: String) -> Dictionary:
 	var sc0: String = c.screen
 	var raids0: int = c.raids.size()
+	var crew0: Array[BOperativeState] = c.crew.duplicate()
+	var fell: Dictionary = archive.whereabouts(self)
+	var lost0: int = c.lost_ops.size()
 	var r: Dictionary = move0(m)
 	cell_step()
 	archive.sweep(self)
+	if c.lost_ops.size() > lost0:
+		for o in crew0:
+			if not c.crew.has(o):
+				archive.add_lost(o, fell)
 	inputs.append(m)
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
@@ -686,6 +732,8 @@ func move0(m: String) -> Dictionary:
 		return cell.move(b)
 	if a == MEND_MOVE and DOC_SCREENS.has(c.screen):
 		return cell.mend(b)
+	if a == BLevels.MOVE and cell.on() and BLevels.SCREENS.has(c.screen):
+		return levels.move(b)
 	if a == TAL_MOVE and WS_SCREENS.has(c.screen):
 		return raid.tal_move(b)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
@@ -1430,6 +1478,8 @@ func _after_street(kind: String) -> void:
 	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
 	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
 	if rewarded:
+		if cell.on():
+			levels.won()
 		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
@@ -1748,6 +1798,7 @@ func digest() -> Dictionary:
 		"last": c.last.get("outcome") if not c.last.is_empty() else null}
 	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
 		out["cell"] = cell.digest()
+		out["levels"] = c.levels
 	if not c.boss_retry.is_empty():  # SY34: absent until the first boss loss (every golden reads boss1Camp 0)
 		var br: Dictionary = c.boss_retry.duplicate()
 		out["boss_retry"] = br

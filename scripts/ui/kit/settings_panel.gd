@@ -32,8 +32,9 @@ const B_KEYS := [
 	["Grid view (street)", "G", "KEY_G", "scripts/ui/b/b_street_view.gd"], # TR
 	["Pan the raid city", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"], # TR
 	["Raid look-through (hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["Raid execution view", "C", "KEY_C", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["Dossier (HQ)", "T", "KEY_T", "scripts/ui/b_hq/b_hq_screen.gd"], # TR
+	["Raid execution view", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["HQ", "H", "KEY_H", "scripts/autoload/settings.gd"],
+	["CREW", "C", "KEY_C", "scripts/autoload/settings.gd"],
 ]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR
 	&"end_turn": "End turn", &"rewind": "Rewind", &"toggle_ring": "Nudge ring (outer / inner)", # TR
@@ -77,14 +78,14 @@ const RESETS := {
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
 	"Controls": [[&"pad_glyph_set", &"set_pad_glyph_set"]],
 	"Language": [[&"language", &"set_language"]]}
+const EDGES_WORDS := ["4x", "2x", "OFF"]
+const PICTURE_WORDS := ["100 %", "85 %", "70 %"]
 ## OPTS1: what RESET ALL TABS puts back in the Campaign B panel (its tabs' settings only).
 const B_RESETS := {
 	"Video": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"],
 		[&"smooth_edges", &"set_smooth_edges"], [&"picture_3d", &"set_picture_3d"], [&"show_fps", &"set_show_fps"]],
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
 	"Effects": [[&"reduce_effects", &"set_reduce_effects"], [&"reduce_motion", &"set_reduce_motion"], [&"flash_limiter", &"set_flash_limiter"]]}
-const EDGES_WORDS := ["4x", "2x", "OFF"]
-const PICTURE_WORDS := ["100 %", "85 %", "70 %"]
 const COLORBLIND_HEADING := "Color-blind correction (patterns and glyphs stay the main cue)" # TR
 const RESOLVE_SPEED_HEADING := "Resolve speed after SEND IT (hold Fast-forward to speed it up)" # TR
 const GLYPH_HEADING := "Pad button glyphs" # TR

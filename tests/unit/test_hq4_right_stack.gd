@@ -67,3 +67,48 @@ func test_wheel_is_centred_on_the_screen() -> void:
 	var rp: Rect2 = BHqScreen.STAGE_RECTS["REPAIR"]
 	assert_gte(r.position.x, cr.end.x, "the wheel clears the crew panel")
 	assert_lte(r.end.x, rp.position.x, "and the right stack")
+
+
+## For the city's answer: where /root and its wedges stand, what is picked before the move goes, the wheel as a picture.
+func test_the_screen_says_where_root_stands_and_what_is_picked() -> void:
+	await _mount(Vector2(1280, 720))
+	gs.c.doc_runs = 5
+	gs.cell_step()
+	assert_false(gs.c.doc_offer.is_empty(), "a doctrine waits")
+	screen.refresh()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var r := screen.root_rect()
+	assert_true(Rect2(0, 0, 1280, 720).encloses(r) and r.has_area(), "on the screen: %s" % r)
+	var wheel := screen.platter_slot.get_child(0) as HqPlatter
+	for w in gs.c.hq_max:
+		var mid := screen.wedge_middle(w)
+		assert_true(Geometry2D.is_point_in_polygon(mid, screen.wedge_outline(w)), "wedge %d round its middle" % w)
+		assert_eq(wheel.wedge_at(wheel.get_global_transform().affine_inverse() * mid), w, "a press there is a press on it")
+	screen.refresh()
+	assert_eq(screen.root_rect(), r, "while the new page is not laid out yet")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(screen.root_rect(), r, "and after")
+	var sent: Array[String] = []
+	screen.intent.connect(func(m: String) -> void: sent.append(m))
+	var said: Array = []
+	screen.picked.connect(func(n: int, w: int, from: Vector2, radius: float) -> void: said.assign([n, w, from, radius, sent.size()]))
+	var free := 0
+	while gs.c.doc.has(free):
+		free += 1
+	screen.doc_sel = 1
+	screen._on_wedge(free)
+	assert_eq(said.slice(0, 2), [1, free])
+	assert_true((screen.buttons["doc:pick:1"] as Control).get_global_rect().has_point(said[2]) and float(said[3]) > 0.0, "from the sticker")
+	assert_eq(said[4], 0, "said before the move goes")
+	assert_eq(sent, ["doc:pick:1@%d" % free] as Array[String])
+	var pic := screen.root_picture({free: gs.c.doc_offer[1]})
+	screen.add_child(pic)
+	assert_eq((pic.get_node("DoctrineLayer") as RootDoctrineLayer).doc, {free: gs.c.doc_offer[1]})
+	assert_false(gs.c.doc.has(free), "a picture changes nothing")
+	screen.root_visible(false)
+	screen.refresh()
+	assert_false(screen.platter_slot.visible, "hidden through a redraw")
+	screen.root_visible(true)
+	assert_true(screen.platter_slot.visible)

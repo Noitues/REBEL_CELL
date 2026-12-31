@@ -36,6 +36,8 @@ var end_of_run := Callable()
 var run: RunOnStreet = null
 
 var _key := ""
+## A street stands in the World that is ours to take down.
+var _kept := false
 var _screen := ""
 var _in_room := false
 var _wheel: Dictionary = {}
@@ -59,7 +61,7 @@ static func is_on() -> bool:
 func show_run(gs: BCampaignSession) -> bool:
 	var now := RunOnStreet.of(gs) if is_on() and gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if not RunBridge.takes(now):
-		leave()
+		leave(BCityPage.awaits(gs))
 		return false
 	var key := "%d %s %d" % [gs.c.seed, now.site, gs.c.street.street_no]
 	if key != _key:
@@ -78,14 +80,17 @@ func show_run(gs: BCampaignSession) -> bool:
 	return true
 
 
-## The run is over or put away: the street goes.
-func leave() -> void:
+## The run is over or put away: the street goes. `keep`: it stays standing in the World, because the city takes the camera up out of it (`BCityPage`).
+func leave(keep: bool = false) -> void:
 	_let_go()
 	_drop_passage()
 	_shut()
 	if view != null:
 		view.queue_free()
 		view = null
+		_kept = true
+	if _kept and not keep:
+		_kept = false
 		World.of_session().drop_street()
 	run = null
 	_key = ""
@@ -116,10 +121,12 @@ func _open(now: RunOnStreet, key: String) -> bool:
 		push_warning("BStage: the street of %s does not stand in the World (%s)" % [now.site, route.error])
 		return false
 	_key = key
-	view = WorldRouteView.new()
+	view = HelixRouteView.new() if route is HelixRouteData else WorldRouteView.new()
 	view.name = "Street"
 	add_child(view)
 	view.setup(route, null, now.current, now.visited, now.options)
+	if view is HelixRouteView:
+		(view as HelixRouteView).tell(now.facts())
 	view.node_selected.connect(_on_selected)
 	view.node_confirmed.connect(_go)
 	view.ready_to_show.connect(_stands)
@@ -184,6 +191,8 @@ func _to_room(gs: BCampaignSession) -> void:
 			_hang_lock(way)
 			_bake_hand(gs)
 		_begin(way)
+		if fight and lock == null and view is HelixRouteView:
+			lock = (view as HelixRouteView).last_lock()
 	elif fight and view.room_now() == null:
 		_hang_lock("in_fight")
 		_bake_hand(gs)
@@ -213,11 +222,15 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		var ring := RingPicture.of(FwWheelModel.from_fight(fw.state, fw.content), "door")
 		lock.add_child(ring)
 		lock.face = ring.get_texture()
+	var begun: Array[String] = []
 	for id: String in fw.state.hand:
+		if not FwCardView.has_art(id) or id in begun:
+			continue
+		begun.append(id)
+		FwCardView.baked_texture(self, id)  # not waited for: a card takes several frames, and all are there before the page is
+		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		if FwCardView.has_art(id):
-			await FwCardView.baked_texture(self, id)
 
 
 func _hang_lock(way: String) -> void:
@@ -287,8 +300,6 @@ func _begin(way: String) -> void:
 	if way == RoomPassage.OUT and is_instance_valid(lock):
 		lock.on_glass = false  # from the street the ring is seen through the window only
 	passage.start(view, run.current, way)
-	if passage != null:  # else it was over at once
-		WorldPanels.left(passage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2; the bar has its own
 
 
 func _on_page_due() -> void:

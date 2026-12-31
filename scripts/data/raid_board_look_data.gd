@@ -120,8 +120,8 @@ const ZONES := 3
 ## Up close: a lump's size there (share of `foam_bubble`, before the look's own bulk), how wide the hollow round a unit is (share of the room it
 ## asks for), and the height of the foam in it (share of that room).
 @export_range(0.1, 1.0) var foam_lump: float = 0.85
-@export_range(0.1, 1.5) var foam_hollow: float = 0.6
-@export_range(0.0, 1.0) var foam_knee: float = 0.2
+@export_range(0.1, 1.5) var foam_hollow: float = 0.26
+@export_range(0.0, 1.0) var foam_knee: float = 0.8
 ## The first burst of it: how high its crown jumps (metres), from how far round (metres), and the seconds until it has closed round the legs.
 @export var foam_crown: float = 26.0
 @export var foam_crown_wide: float = 34.0
@@ -164,13 +164,13 @@ const ZONES := 3
 @export var smoke_step: float = 9.0
 @export var smoke_high: float = 210.0
 @export var smoke_big: float = 21.0
-@export var smoke_color: Color = Color("#4a3d38")
+@export var smoke_color: Color = Color("#2c2527")
 ## A unit that has burnt (RaidBoardFigures): what is left of its paint, the stains on it, and what those are before.
 @export var soot: Color = Color("#f2e4d4")
 @export var soot_stain: Color = Color("#332b28")
 @export var soot_first: Color = Color("#996b45")
 ## Up close a column of it stands over the street at every so many-th hearth, this high (share of the car's), from how many clouds.
-@export var street_smoke: Vector3 = Vector3(2, 0.85, 16)
+@export var street_smoke: Vector3 = Vector3(2, 1.0, 18)
 ## Where it begins, over the street: in the tips of the flames (metres); how far (metres) smoke on the map keeps from a unit and from a route.
 @export var smoke_tip: float = 12.0
 @export var smoke_clear: Vector2 = Vector2(75, 38)
@@ -216,7 +216,7 @@ const ZONES := 3
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
-## The same of a unit our orders have turned round: it takes their violet with it.
+## The same of a unit our orders have turned round: only the edge of its symbol is lit.
 @export_range(0.0, 1.0) var pool_turned: float = 0.3
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0
@@ -237,7 +237,7 @@ const ZONES := 3
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
 @export var arrow_step: float = 30.0
-@export var arrow_big: float = 22.0
+@export var arrow_big: float = 16.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")

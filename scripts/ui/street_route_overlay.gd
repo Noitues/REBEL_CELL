@@ -13,6 +13,8 @@ const WORD_TARGET := "TARGET"
 const TARGET_SHARE := 1.75
 const TARGET_SQUASH := 0.86
 const TARGET_FONT := 20
+## How finely (px) a line is asked where something hides it.
+const HIDE_STEP_PX := 4.0
 ## Share of the TARGET word's width kept free round it by the safe-frame test (its -0.12 rad tilt, the pencil wobble).
 const TARGET_WORD_PAD := 0.15
 ## Places tried along the edge of the frame for an arrow that would lie on a room.
@@ -30,6 +32,8 @@ const KEYLINE_W := 3.0
 const CHIP_FONT := 14
 const TAG_FONT := 14
 const GLOW_ALPHA := 0.18
+## A dot, as a share of a sticker's radius.
+const DOT_R := 0.3
 const DIM_IDLE := 0.7
 
 ## The rig that gives the projections, the run data and the state (`current`, `visited`, `options`).
@@ -42,6 +46,8 @@ var selected: String = ""
 var tags: Dictionary = {}
 ## True while the legend is hovered: the whole graph lights (D7).
 var lit_all := false
+## Only the rooms on offer, those walked and the last one have their stickers, the others are dots until something is pointed at (a whole climb in one picture).
+var dots := false
 ## The usable area (px in this control): the frame minus the HUD, legend and ROUTE window; the pencil clips to it and the arrow
 ## stands on its border. `avoid` are the UI rects the wax must keep clear of.
 var usable: Rect2 = Rect2()
@@ -65,6 +71,16 @@ var _clip: Control = null
 var _pencil: PencilSet = null
 var _arrow_mark: GreasePencilMark = null
 var _arrow_word: GreasePencilWord = null
+## The arrow to a TARGET over the picture stands this near its edge (px), its word level beside it (0: as ever, the word behind its tail).
+var arrow_beside := 0.0
+## The pencil lines between the rooms are this share as thick as in a street.
+var line_share := 1.0
+## The TARGET's word by its circle: its size, its tilt (rad).
+var target_word := Vector2(TARGET_FONT, -0.12)
+## That word stands to the left of its circle.
+var target_left := false
+## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
+var behind := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -295,6 +311,13 @@ func _layout_stickers() -> void:
 			_chip_rects[oid] = Rect2(Vector2(c.x - r - cs * 1.05, c.y - cs * 0.5), Vector2(cs, cs))
 
 
+## True while room `id` is only a dot (`dots`).
+func is_dot(id: String) -> bool:
+	if not dots or lit_all or focus != "" or data.derive["edges"].all(func(e: Dictionary) -> bool: return e["a"] != id):
+		return false
+	return not _node_state(id) in [StreetRouteRules.STATE_WALKED, StreetRouteRules.STATE_NEXT] and id != String(state["current"])
+
+
 func _dim_of(id: String) -> float:
 	var st := _node_state(id)
 	if lit_all or branch.has(id) or id == focus or st == StreetRouteRules.STATE_WALKED or st == StreetRouteRules.STATE_NEXT:
@@ -335,7 +358,7 @@ func _draw_links(kk: float, r: float) -> void:
 	for row: Dictionary in _collect_links(kk, r):
 		var style: Dictionary = row["style"]
 		var col: Color = row["color"]
-		var width: float = float(style["width"]) * kk
+		var width: float = float(style["width"]) * kk * line_share
 		for run: PackedVector2Array in row["runs"]:
 			if float(style["glow"]) > 0.0:
 				draw_polyline(run, Color(col, GLOW_ALPHA * col.a), width * 3.0, true)
@@ -393,6 +416,10 @@ func _collect_links(kk: float, r: float) -> Array:
 			if next_k <= 0.0:
 				continue
 			rs = rs.slice(0, maxi(2, ceili(float(rs.size()) * next_k)))
+		if behind.is_valid():
+			for part in _seen_parts(e["path"], rs):
+				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
+			continue
 		var wobbled := PackedVector2Array()
 		for i in rs.size():
 			var j := _wobble(String(row[1]), i) * wob
@@ -423,6 +450,31 @@ static func _arched(pts: PackedVector2Array) -> PackedVector2Array:
 		var t := float(i) / float(n - 1)
 		out.append(from + chord * t + norm * lift * sin(PI * t))
 	return out
+
+
+## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.
+func _seen_parts(path: Array, pts: PackedVector2Array) -> Array[PackedVector2Array]:
+	var dark := PackedVector2Array()
+	for i in path.size() - 1:
+		var a := Vector3(path[i][0], path[i][1], path[i][2])
+		var b := Vector3(path[i + 1][0], path[i + 1][1], path[i + 1][2])
+		var n := maxi(1, ceili(rig.to_screen(path[i]).distance_to(rig.to_screen(path[i + 1])) / HIDE_STEP_PX))
+		for j in n + 1:
+			var p := a.lerp(b, float(j) / n)
+			if behind.call(p):
+				dark.append(rig.to_screen([p.x, p.y, p.z]))
+	var out: Array[PackedVector2Array] = [PackedVector2Array()]
+	for p in pts:
+		var off := false
+		for q in dark:
+			if q.distance_squared_to(p) < HIDE_STEP_PX * HIDE_STEP_PX:
+				off = true
+				break
+		if not off:
+			out[-1].append(p)
+		elif not out[-1].is_empty():
+			out.append(PackedVector2Array())
+	return out.filter(func(run: PackedVector2Array) -> bool: return run.size() > 1)
 
 
 ## The link pencil as it is drawn now: each link's runs of points (px in this control). The wax-clear test reads them.
@@ -528,6 +580,10 @@ static func _kind_to_type(kind_id: String) -> String:
 
 
 func _draw_sticker(id: String, p: Vector2, r: float, kk: float) -> void:
+	if is_dot(id):
+		draw_circle(p, r * DOT_R, Color(RouteInk.KEYLINE, 0.9))
+		draw_circle(p, r * DOT_R - 1.5 * kk, RouteInk.RING_UNAVAILABLE)
+		return
 	var st := _node_state(id)
 	var dim := _dim_of(id)
 	var ring_r := r - RING_W * 0.5 * kk
@@ -710,11 +766,12 @@ func _lay_target() -> void:
 		_pencil.circle("target_loop", c, Vector2(rr, rr * TARGET_SQUASH), GreasePencilMark.Ink.THREAT, LOOP_SEED, PencilSet.AUTO, true)
 		if not target_said:
 			var wk := maxf(kk, 0.5)
-			var wsz := PencilSet.word_size(tword, TARGET_FONT) * wk
-			var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, usable.size))
+			var tf := int(target_word.x)
+			var wsz := PencilSet.word_size(tword, tf) * wk
+			var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, Vector2(minf(usable.size.x, c.x + rr) if target_left else usable.size.x, usable.size.y)))
 			var base: Vector2 = place["baseline"]
-			var wc := PencilSet.centre_of(base, tword, TARGET_FONT, wk, -0.12)
-			_pencil.word("target_word", tword, wc, TARGET_FONT, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, -0.12)
+			var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
+			_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
 	_pencil.end()
 	_lay_arrow(tid, kk)
 
@@ -726,7 +783,7 @@ func _lay_arrow(tid: String, kk: float) -> void:
 		_arrow_mark.visible = false
 		_arrow_word.visible = false
 		return
-	var margin := float(_cfg().target["margin_px"]) * kk
+	var margin := (arrow_beside if arrow_beside > 0.0 else float(_cfg().target["margin_px"])) * kk
 	var e := TargetEdgeMarker.edge_point(usable, box.get_center(), margin)
 	if bool(e["inside"]):
 		var cc := usable.get_center()
@@ -742,6 +799,8 @@ func _lay_arrow(tid: String, kk: float) -> void:
 	for s in PencilShapes.arrow(PackedVector2Array([tail, tail.lerp(at, 0.5), at]), HEAD_PX * kk, ARROW_SEED):
 		_arrow_mark.add_stroke(s)
 	_arrow_word.position = tail - dir * WORD_BACK * kk - wsize * 0.5
+	if arrow_beside > 0.0 and absf(dir.y) > absf(dir.x):
+		_arrow_word.position = tail.lerp(at, 0.5) + Vector2(WORD_BACK * 0.6 * kk, -wsize.y * 0.5)
 	_arrow_mark.visible = true
 	_arrow_word.visible = true
 	_arrow_mark.modulate.a = _arrow_k

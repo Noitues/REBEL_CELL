@@ -67,7 +67,7 @@ void fragment() {
 	float light = dot(way, normalize(vec3(-0.45, 0.8, 0.3)));
 	vec3 col = tone * (light > 0.66 ? vec3(1.45, 1.35, 1.38) : (light > 0.12 ? vec3(0.66, 0.6, 0.65) : vec3(0.22, 0.19, 0.24)));
 	float hot = 1.0 - smoothstep(0.1, 0.5, age);
-	col += vec3(0.95, 0.27, 0.035) * (way.y < -0.42 ? 0.95 : (way.y < -0.08 ? 0.3 : 0.0)) * floor(hot * 3.0 + 0.6) / 3.0; // the fire below, on what looks down at it
+	col += vec3(0.8, 0.15, 0.012) * (way.y < -0.5 ? 0.9 : (way.y < -0.2 ? 0.25 : 0.0)) * floor(hot * 3.0 + 0.6) / 3.0; // the fire below, on what looks down at it
 	col = mix(mix(tone * 0.13, col * 0.62, 0.8), col, step(0.035, left)); // lined where it stands before the street or another
 	ALBEDO = col * mix(1.0, 0.6, rb_dark(at));
 	ALPHA = 1.0;

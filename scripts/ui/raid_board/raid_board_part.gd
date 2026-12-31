@@ -133,6 +133,11 @@ func looks(_what: String, _frame: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
 
 
+## Which way the camera turns for a look with "stand": 1 as it says, -1 the other way; 0: this part does not mind.
+func turns() -> int:
+	return 0
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()

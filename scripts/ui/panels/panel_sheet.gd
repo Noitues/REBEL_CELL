@@ -30,8 +30,6 @@ const SKIP_AT := Vector2(1108, 82)
 const SKIP := 10.0
 const SKIP_SIZE := Vector2(70, 32)
 
-## One of the offers was taken: what for (PanelFacts.choice's "of" and "at") and its id.
-signal picked(of: StringName, at: Variant, id: String)
 ## A sticker of /root was moved from one wedge to another; two change places.
 signal moved(from: int, to: int)
 

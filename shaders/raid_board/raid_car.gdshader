@@ -18,6 +18,7 @@ varying float seed;
 varying float hazards; // how bright they blink
 varying float taxi;
 varying float extra; // 1: a sign or tube of its own, that is lit parked or not
+varying float stops; // more than 0: a tail light, so bright
 varying vec3 at;
 varying vec3 way;
 varying vec4 far;
@@ -36,6 +37,8 @@ void vertex() {
 	VERTEX *= step(back, INSTANCE_CUSTOM.z > 2.5 ? 1.5 : (street ? 8.0 : 3.6)) * (1.0 - gone);
 	float jerk = contact + 0.3 + INSTANCE_CUSTOM.x * 0.0008;
 	back += 0.14 * queue * (2.0 - smoothstep(jerk, jerk + 0.07, age) - smoothstep(jerk + 0.2, jerk + 0.27, age));
+	stops = COLOR.a < 0.12 && COLOR.r > COLOR.g * 2.0 && part < 0.5 && lit > 0.5 ? mix(0.6, 1.0, step(left, 0.35)) : 0.0; // tail lights: brighter as it brakes, and as long as it stands
+	VERTEX += (NORMAL * 0.03 + vec3(0.0, 0.03, 0.0)) * stops;
 	VERTEX.z -= back;
 	float beat = (age - contact - 0.65) / 0.3;
 	hazards = beat < 0.0 ? 0.0 : (beat < 2.0 ? step(fract(beat), 0.5) : (street && age < 60.0 ? 0.3 : step(0.5, fract(rc_time(TIME) * 1.3 + seed))));
@@ -64,6 +67,7 @@ void fragment() {
 	col *= mix(1.0, 0.45, rb_dark(at.xz)) * mix(0.45, 1.0, lit) * mix(1.0, 1.7, smoothstep(0.7, 1.0, bulk)); // a parked one steps back
 	if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * mix(0.25, 2.6, mix(lit, 0.75 * (1.0 - 0.7 * rb_dark(at.xz)), extra));
 	else if (COLOR.a < 0.37) col = hazard * mix(0.12, 1.8, hazards);
-	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz);
+	if (stops > 0.0) col = mix(vec3(1.0, 0.04, 0.03), vec3(1.0, 0.35, 0.25), 0.35 * stops) * 3.2 * stops;
+	ALBEDO = (col + rb_linear(paint) * rb_fire_on(at, way, rc_time(TIME)) * step(0.5, COLOR.a)) * rb_hush(at.xz) * rb_dropped(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }
