@@ -184,6 +184,7 @@ func _boss() -> void:
 
 func _ground() -> void:
 	model.ours.append(CityViewModel.HOME)
+	var won_at := 0
 	for s in _rules.c.sites:
 		var id := String(s["id"])
 		var place := place_of(id).x
@@ -194,6 +195,9 @@ func _ground() -> void:
 			model.gone.append(place)
 		if String(s["state"]) == "claimed" and not place in model.ours:
 			model.ours.append(place)
+		if String(s["state"]) == "claimed" and int(s.get("claimedAt", 0)) > won_at:
+			won_at = int(s["claimedAt"])
+			model.fresh = place
 		if place != CityViewModel.THEIRS and not place in model.near:
 			model.near.append(place)
 	for place in lies:
@@ -204,6 +208,8 @@ func _ground() -> void:
 			if place in model.gone and not place in model.scars:
 				model.scars.append(place)
 	IdSort.sort_ids(model.scars)
+	if not model.scars.is_empty() or model.fresh in model.gone:
+		model.fresh = CityViewModel.NOWHERE
 	for place in model.gone:  # one of its sites is lost: the place is
 		model.ours.erase(place)
 	IdSort.sort_ids(model.ours)

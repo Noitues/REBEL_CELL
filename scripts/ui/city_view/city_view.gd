@@ -58,6 +58,9 @@ var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
 var _route_of := CityViewModel.NOWHERE
 var _dashes: Array[PackedVector2Array] = []
+var _leads: Array[PackedVector2Array] = []
+var _lead_to := Vector2.INF
+var _lead_way := PackedVector2Array()
 var _alarmed := CityViewModel.NOWHERE  # the place whose raid has been announced
 var _cut_at := Vector3.ZERO  # where the camera stood when the dashes were laid
 var _tip := ""
@@ -303,8 +306,9 @@ func _light() -> void:
 		if id == marks.hot:
 			k = look.lamp_hot
 		moves.go("lamp%d" % id, k, 0.1)
-	var dark := look.raid_dark if not _raid().is_empty() else look.finale_dark if model.finale() else 0.0
+	var dark := look.raid_dark if not _raid().is_empty() else 0.0
 	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
+	moves.go("outside", look.raid_outside if not model.raid.is_empty() else look.finale_outside if model.finale() else 0.0, look.dark_seconds)
 	_dirty = true
 
 
@@ -315,6 +319,8 @@ func _raid() -> Dictionary:
 
 ## The way of the raid at hand is known now: it is drawn from its start.
 func draw_way_again() -> void:
+	_rest = stage.rest(model)  # where they start comes into the picture
+	_follow(look.shift_seconds)
 	_route_of = CityViewModel.NOWHERE
 	moves.put("raid", 0.0)
 	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
@@ -376,6 +382,7 @@ func _apply() -> void:
 	_lamps()
 	stage.set_fires(model.fires.map(func(id: int) -> Vector4: return Vector4(stage.at(id).x, stage.at(id).y, look.fire.x, look.fire.y)))
 	stage.set_hush(moves.at("dark"))
+	stage.set_outside(moves.at("outside"))
 	line.heat = moves.at("heat")
 	line.lines = model.lines
 	line.drawn = 1.0 if pulling != NOBODY else moves.at("heat+")
@@ -498,6 +505,7 @@ func _draw_plan() -> void:
 			_cut_at = _pose
 			_route_of = int(raid["to"])
 			_dashes = _cut(raid.get("way", PackedVector2Array()), marks.px(_route_of))
+			_leads = _lead(raid.get("way", PackedVector2Array()))
 		var n := ceili(share * _dashes.size())
 		for i in n:
 			var dash: Array[PackedVector2Array] = [_dashes[i]]
@@ -572,8 +580,22 @@ func _why_not_hot() -> String:
 	return model.too_far(model.in_hand()[hand.hot], choice.site)
 
 
+## From their HQ along the streets, round our ground and off the way they take from there, to where the raid at hand starts, as dashes on the screen: they are seen to come from there.
+func _lead(way: PackedVector2Array) -> Array[PackedVector2Array]:
+	var none: Array[PackedVector2Array] = []
+	if way.is_empty() or way[0].distance_to(stage.at(CityViewModel.THEIRS)) < look.lead_from:
+		return none
+	if _lead_to != way[0]:
+		_lead_to = way[0]
+		_lead_way = CityWays.along(CityMeshes.of_session().borrow_far().city, stage.at(CityViewModel.THEIRS), way[0], func(p: Vector2) -> bool:
+			return stage.whose(p) in model.ours or (p.distance_to(way[0]) > look.lead_clear and Array(way).any(func(q: Vector2) -> bool: return q.distance_to(p) < look.lead_clear)))
+	return _cut(_lead_way, stage.pixel(way[0]))
+
+
 func _draw_tip() -> void:
 	if not _told() and not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
+		for i in ceili(moves.at("raid") * _leads.size()):
+			_over.draw_polyline(_leads[i], Color(Palette.SIGN_RED, look.lead_line.y), look.lead_line.x, true)
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
 	var why := _why_not_hot()
 	if why != "":

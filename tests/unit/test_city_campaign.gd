@@ -107,6 +107,16 @@ func test_ground_that_was_lost_comes_before_the_next_of_its_place() -> void:
 	assert_false(place in now.model.ours)
 
 
+func test_the_place_won_last_is_known_until_one_is_lost() -> void:
+	assert_eq(_now().model.fresh, CityViewModel.NOWHERE)
+	for id: String in ["A1", "B1"]:
+		_win(id)
+		assert_eq(_now().model.fresh, CityCampaign.place_of(id).x)
+	_g.c.site("A1")["state"] = "taken"
+	_g.c.raids.append({"sitesLost": ["A1"]})
+	assert_eq(_now().model.fresh, CityViewModel.NOWHERE, "nothing to celebrate")
+
+
 func test_their_hq_opens_with_the_hacks() -> void:
 	for i in _g.K.lv("hacksNeeded"):
 		for t in 3:

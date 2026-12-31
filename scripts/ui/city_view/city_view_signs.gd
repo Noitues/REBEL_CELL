@@ -166,6 +166,9 @@ func _draw() -> void:
 		if id in loses:
 			_coin(id, c, look.coin_ours, Palette.DISABLED)
 			continue
+		if id == CityViewModel.THEIRS:
+			for r: float in [look.finale_light.x, look.finale_light.y]:
+				draw_circle(c, r, Color(Palette.STICKER_SAFE, look.finale_light.z * _here(id)), true, -1.0, true)
 		if id != picked and id == hot:
 			draw_arc(c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		var back := picked != CityViewModel.NOWHERE and id != picked
