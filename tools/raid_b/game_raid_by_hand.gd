@@ -1,7 +1,8 @@
 extends "res://tools/raid_b/city_raid_by_hand.gd"
 ## A raid of the game itself with the mouse (`BGame`): a campaign holds a few places, its Heat has just called a raid, the city says so; DEFEND, their
 ## order, TO THE POSTS, the raid, the report, and the city as the rules of the campaign have it afterwards.
-##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1]
+##   godot --path . res://tools/raid_b/game_raid_by_hand.tscn [-- --quick] [--seed=2] [--sites=3] [--raid=1] [--win=300]
+##   --win: it plays the best of so many raids tried in the rules first; with --look it only says how they went.
 ##   --quick: the raid is played by itself. --sites: how many places are ours. --raid: which of the raids Heat calls, 1 to 4.
 
 var _game := BGame.new()
@@ -34,6 +35,15 @@ func _ready() -> void:
 	trip = page.raid.trip
 	_live = trip.live
 	_live.refused.connect(_on_refused)
+	if _number("--win=", 0) > 0:
+		var best := RaidWinner.new()
+		var order := page.raid._scout.order()
+		best.search(order, page.raid._scout.next.ground, RULES, _number("--win=", 0))
+		_script = best.moves
+		_say("the best raid: %d of %d left, %d moves" % [best.left, _live.raid.state.start, _script.size()])
+		if OS.get_cmdline_user_args().has("--look"):
+			get_tree().quit()
+			return
 	var arrived := [false, false]
 	trip.ready_to_go.connect(func() -> void: arrived[0] = true)
 	trip.at_the_posts.connect(func() -> void: arrived[1] = true)
