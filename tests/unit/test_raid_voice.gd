@@ -459,12 +459,16 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 		view.show_frame(raid[1])
 		var part := _boomerang(view)
 		var away := false
+		var road := 0.0
 		var t := 0.0
 		while get_signal_emit_count(view, "played_out") == 0 and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
 			if part._t == INF:
 				continue
+			for id: int in part._us:
+				if view.stage.figures._states.has(id):
+					road = maxf(road, _off_road(view, view.stage.figures._states[id]["at"]))
 			if part._t < part._contact - 0.03:
 				assert_true(part.flown() == 0.0 and not part._flung, "nothing goes off before somebody steps on it")
 				for q: Dictionary in view.stage.effects._foams.values():
@@ -478,12 +482,13 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 				assert_eq(part.flown(), 1.0, "first the loop, then the name")
 		assert_lt(t, 5.0, raid[0])
 		assert_true(away, "it flew")
+		assert_lt(road, view.look.road_half, "nobody is pushed out of the street on the way in")
 		var trap: Vector2 = view.model.corners[raid[2]]
 		var from: Vector2 = view.model.corners[raid[3]]
 		for id: int in part._us:
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
-				assert_lt(_off_road(view, view.marks.spots()[id]), 9.0, "and in the street")
+				assert_lt(_off_road(view, view.marks.spots()[id]), view.look.road_half, "and in the street, between the houses")
 		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again, with them")
 		assert_true(part.takes(RaidBoardPart.BEADS), "and so are the beads")
 		simulate(view, 120, 0.02)
