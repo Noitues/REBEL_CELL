@@ -1,5 +1,48 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 16:30: boards for the critics, before anything is built
+
+Nothing below is built. While they are judged I do what needs no board: the pairs for BLACKOUT, JAM, KILL SWITCH, and the torch of BLACKOUT.
+
+**BLACKOUT on the map is new since `53d495824`:** `b99ec8f75`, film `films/blackout_map.mp4`, sheet `films/blackout_map_sheet.jpg`. Your message of 13:55 (map first) reached me only after I had done the close one. **Do not take that hash yet:** all raid tests are running on it.
+
+### BUSY HANDS (`boards/busy_hands.jpg`, painted over clock's stills of round 4)
+Built on clock's box, cutter and cable, which stay. In one sentence: the current comes down the cable, through the cutter, into the scout, and it cannot let go.
+
+| | What is seen |
+|---|---|
+| 1. The current comes (0.45 s) | A thin white-hot thread runs along the cable on the road and lights the road beside it. The scout still cuts, one small spark at the cutter |
+| 2. Contact (0.3 s) | One main arc from the box through the cutter into its chest, thin, with fine branches. From there arcs crawl along its limbs and jump from the feet to the road. Hard blue-white light on the side of the scout that looks to the box, and a pool of it on the road |
+| 3. It cannot let go (1.1 s, under the name) | Three jerks, each another pose, all six limbs, each weaker. Smoke from its joints, its eye flickers and goes out |
+| 4. It falls to 0s and 1s | Beginning at the chest, where the current went in |
+
+- The grey star on the ground is gone. The arcs change shape, but the light on the road flares only with the three jerks (mind the flash limit).
+- The troopers at the cars stand one body's width further from it; nobody stands in the loop.
+
+### BACKFIRE (text only: same shot, same times)
+While the jet burns: orange light on the truck's underside and tail, the rims of its rear wheels glowing. From the blast on: its tail scorched black, a trail of smoke behind it in the air, and it smokes as it lies. The pale wedges at the upper right go: I look for where they come from first.
+
+### STAMPEDE (text only: same shot up to the name)
+The pack stays in the picture until the name stands. It runs in a loose line, a body's width between any two, each in another pose, with the dark road between them. The loop goes round all of them instead of the empty road, and the one that fell is the nearest to us, in front.
+
+### FALSE ALARM
+What it does: those it fools turn round. From close only the first time in a raid, as you decided; that is a new line in CURRENT.md row 51. After that on the map as today.
+
+1. The nearest trooper of the group, large, from the front, walking toward us with the others behind it.
+2. The alarm goes off behind them: a red light turns on a wall at the end of the street, and its beam passes over their backs.
+3. The front one stops in mid-step, its head goes round first, then the gun, then all of it. Those behind have turned already, and it walks into the back of one.
+4. They run back into the red light. The street before us is empty.
+
+### ROADBLOCK set down
+On the map, no close look. In one sentence: it is heavy, and the street feels it.
+
+1. It falls out of the hand on to the street (0.15 s), with its shadow growing under it.
+2. It lands: dust to both sides along the street, and the lines of that street jump and settle, the nearest most.
+3. The next car brakes: its headlights dip, it stands across the lane.
+4. The red line runs up against it, bends back and takes its new way, instead of jumping to it. The signs that are turned away show a turned arrow for a moment.
+
+**Order I build in:** BUSY HANDS, BACKFIRE, STAMPEDE, FALSE ALARM, ROADBLOCK.
+
 ## 31 Dec, the three weakest are done again: take `53d495824` (claude/helper-answer)
 
 Films, 24 frames a second, and sheets in `films/`: `blackout`, `jam` (each the first time, then the later, shorter version), `kill_switch`. The verdict on all six is the entry below.
