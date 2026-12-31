@@ -87,7 +87,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.1, "do": "out"}
 ],
 &"STAMPEDE": [
-{"on": "called", "do": "look", "stand": Vector2(24, -12), "look": "all+maker", "wide": 200.0, "at": Vector2(0.5, 0.58), "to": 0.55},
+{"on": "called", "do": "look", "stand": Vector2(24, 0), "look": "all+maker", "wide": 230.0, "at": Vector2(0.5, 0.58), "to": 0.55},
 {"on": "called", "after": 0.2, "do": "part", "what": "SHOVE"},
 {"on": "there", "do": "hush", "look": "all+maker", "by": 0.3, "round": 150.0},
 {"on": "there", "after": 0.5, "do": "spring"},
@@ -97,7 +97,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.2, "do": "out"}
 ],
 &"STAMPEDE_LATER": [
-{"on": "called", "do": "look", "stand": Vector2(24, -12), "look": "all+maker", "wide": 200.0, "at": Vector2(0.5, 0.58), "to": 0.55},
+{"on": "called", "do": "look", "stand": Vector2(24, 0), "look": "all+maker", "wide": 230.0, "at": Vector2(0.5, 0.58), "to": 0.55},
 {"on": "called", "after": 0.2, "do": "part", "what": "SHOVE"},
 {"on": "there", "do": "hush", "look": "all+maker", "by": 0.3, "round": 150.0},
 {"on": "there", "after": 0.1, "do": "spring"},
