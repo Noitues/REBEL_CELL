@@ -65,8 +65,7 @@ func _film() -> void:
 	await _wait(1.2)
 	await _go(gate, s.available_nodes()[0])
 	await _wait(0.6)
-	_mark("cut")
-	_net.street_view.wake_on_street()
+	_mark("cut1")
 	var shop := 4
 	while not s.run.map.nodes_in_layer(shop).any(func(n: Dictionary) -> bool: return n["type"] == RC.InfilNodeType.MAINFRAME):
 		shop += 1
