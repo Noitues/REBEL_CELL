@@ -403,9 +403,11 @@ func _gain() -> bool:
 		gains.done.connect(func() -> void:
 			gains.queue_free()
 			gains = null
+			round.view.signs.show()
 			hears(true)
 			_deal())
 		add_child(gains)
+		round.view.signs.hide()  # they stand over the photos, so also over a sheet
 		gains.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		hears(false)
 	return gains != null
