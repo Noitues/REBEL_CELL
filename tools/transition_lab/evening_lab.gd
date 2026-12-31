@@ -224,7 +224,7 @@ func _run(rooms: int) -> void:
 	var city := _game.view as BCityPage
 	if city.asking():
 		await _click(_named(["MOVE IN", "BACK TO"]))
-		await _joint("the city after the answer", func() -> bool: return not city.asking() and city.sign_of(&"network") != null and not _named(["NETWORK"]).is_empty())
+		await _joint("the city after the answer", func() -> bool: return not city.asking() and not _named(["MARKET"]).is_empty())
 
 
 func _next_room() -> String:
@@ -270,7 +270,7 @@ func _raid() -> void:
 		else:
 			await _click(_row_of(trip.board.go))
 			await _until_other(live, phase)
-	await _joint("the city after the raid", func() -> bool: return not page.holds() and not _named(["NETWORK"]).is_empty())
+	await _joint("the city after the raid", func() -> bool: return not page.holds() and not _named(["MARKET"]).is_empty())
 
 
 func _until_other(live: RaidLive, phase: String) -> void:
@@ -291,7 +291,7 @@ func _table() -> void:
 	if _game.overlay != null:
 		await _joint("the table again", func() -> bool: return not _game.overlay.call("moving") and not _named(["BACK"]).is_empty())
 		await _click(_named(["BACK"]))
-	await _joint("the city after the table", func() -> bool: return _game.overlay == null and not _named(["NETWORK"]).is_empty())
+	await _joint("the city after the table", func() -> bool: return _game.overlay == null and not _named(["MARKET"]).is_empty())
 
 
 func _shown(c: Control) -> bool:
