@@ -15,6 +15,14 @@ float rb_hash(vec2 p) {
 // A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
 uniform float dark_runs = 0.0;
 
+// Whether the pixel at `p` (FRAGCOORD.xy) of a thing that is `seen` (0 not at all, 1 whole) is left out: a fine grid that closes.
+bool rb_unseen(vec2 p, float seen) {
+	ivec2 c = ivec2(p) & ivec2(3);
+	int b = c.x ^ c.y;
+	int n = ((b & 1) << 3) | ((c.y & 1) << 2) | (b & 2) | ((c.y & 2) >> 1);
+	return (float(n) + 0.5) / 16.0 >= seen;
+}
+
 // 0 (lit) to 1 (blacked out).
 float rb_dark(vec2 p) {
 	float d = 0.0;

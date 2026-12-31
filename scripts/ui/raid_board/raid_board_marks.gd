@@ -182,6 +182,8 @@ var _call: PencilSet
 ## The pencil line of their way in; the beads that count how long they are held.
 var route: RaidBoardRoute
 var beads: RaidBoardBeads
+## Where those who stand together are drawn on the map, so that they hide nothing of yours.
+var heaps := RaidBoardHeaps.new(self)
 ## In the next frame that is shown the red line changes so many seconds later (a part's `waits`).
 var line_waits := 0.0
 ## The moment something strikes.
@@ -288,6 +290,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
 	stage.props.show_frame(f, _before, jump or Settings.reduce_motion)
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
+	heaps.turn(jump)
 	stage.set_light(f)
 	_charges.clear()
 	if hits.striking():
@@ -648,7 +651,7 @@ func _met_by(c: Dictionary) -> PackedVector2Array:
 			_met_since.append(since(u))
 			var chest := Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 			if stage.near() < 0.5 or not _spots.has(int(u["id"])):
-				pts.append(_at(int(u["corner"])) - chest)
+				pts.append((heaps.at(int(u["corner"])) if stage.near() < 0.5 else _at(int(u["corner"]))) - chest)
 				continue
 			var at: Vector2 = _spots[int(u["id"])]
 			if alone or _taken(RaidBoardPart.CROWD):
@@ -1052,6 +1055,7 @@ func _process(delta: float) -> void:
 	stage.props.advance(delta, stage.near())
 	stage.stickers.lay(_now["traps"], model.corners, _spots.values() if _walked >= 1.0 else [], stage.near())
 	_stand(delta)
+	heaps.advance(delta)
 	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
 	stage.set_light(_now)
@@ -1236,7 +1240,7 @@ func unit_at(p: Vector2) -> Dictionary:
 	for u: Dictionary in _now.get("units", []):
 		if u["out"] or int(u["corner"]) < 0:
 			continue
-		var at := _at(int(u["corner"]))
+		var at := heaps.at(int(u["corner"]))
 		if stage.near() >= 0.5 and _spots.has(int(u["id"])):
 			at = stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4))
 		if at.distance_to(p) < most:
@@ -1421,7 +1425,7 @@ func _free_places() -> void:
 ## Whether a unit's symbol stands so near screen pixel `at` that a small mark there only clutters it.
 func _crowded(at: Vector2) -> bool:
 	for u: Dictionary in _now["units"]:
-		if not u["out"] and int(u["corner"]) >= 0 and _at(int(u["corner"])).distance_to(at) < look.unit_px * CROWD * k():
+		if not u["out"] and int(u["corner"]) >= 0 and heaps.at(int(u["corner"])).distance_to(at) < look.unit_px * CROWD * k():
 			return true
 	return false
 
@@ -1791,35 +1795,23 @@ func _beacon(at: Vector2, sign: String, beat: float = 1.0) -> void:
 func _units() -> void:
 	if _now.is_empty():
 		return
-	var stacks := {}  # corner -> {look key: [units]}
+	var stand: Array = []
 	for u: Dictionary in _now["units"]:
 		if u["out"] or int(u["corner"]) < 0:
 			continue
 		if _walks.has(int(u["id"])) and share_of(int(u["id"])) < 1.0:
 			_walker(u)
 			continue
-		var c := int(u["corner"])
-		if not stacks.has(c):
-			stacks[c] = {}
-		var key := "%s/%d/%s/%s%s" % [u["kind"], int(u["hold"]), int(u["back"]) > 0, u["dark"], _told(u).get("at", "")]
-		if not (stacks[c] as Dictionary).has(key):
-			stacks[c][key] = []
-		(stacks[c][key] as Array).append(u)
+		stand.append(u)
 	for q in _doomed:
 		_unit(q["unit"], stage.pixel(_fated(q)), 1)
 	var shown: Array[Array] = []  # [unit, how many, its corner]
 	var at := PackedVector2Array()
-	for c: int in stacks:
-		var l: Array = (stacks[c] as Dictionary).values()
-		l.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]["kind"] == "COMMANDER") < int(b[0]["kind"] == "COMMANDER"))  # it is drawn last
-		var wide := l.any(func(q: Array) -> bool: return int(q[0]["hold"]) > 0)
-		var step := look.unit_px * STACK_STEP * k() * (HELD_STEP if wide else 1.0)
-		var rows := ceili(l.size() / float(ROW_OF))
-		for i in l.size():
-			var row := i / ROW_OF
-			var here := mini(ROW_OF, l.size() - row * ROW_OF)
-			shown.append([l[i][0], (l[i] as Array).size(), c])
-			at.append(_at(c) + Vector2((i % ROW_OF - (here - 1) * 0.5) * step, (row - (rows - 1) * 0.5) * step))
+	var laid := RaidBoardHeaps.laid(self, stand)
+	for c: int in laid:
+		for q: Array in laid[c]:
+			shown.append([q[0], q[1], c])
+			at.append(heaps.at(c) + q[2])
 	for i in shown.size():
 		var told := _told(shown[i][0])
 		if told.has("at"):
@@ -1851,7 +1843,8 @@ func _walker(u: Dictionary) -> void:
 	var share := share_of(int(u["id"]))
 	var big := 1.0 if not _is_new(int(u["id"])) else smoothstep(0.0, COMES_IN, share)
 	if big > 0.0:
-		_unit(u, stage.pixel(_told(u).get("at", along(way, PencilShapes.length_of(way) * share))), 1, big)
+		var on := along(way, PencilShapes.length_of(way) * share) + heaps.walker(int((_was.get(int(u["id"]), {}) as Dictionary).get("corner", -1)), int(u["corner"]), share)
+		_unit(u, stage.pixel(_told(u).get("at", on)), 1, big)
 
 
 ## The colour of a unit's symbol: the enemy's red; what is sent back wears your orders, what is in the dark stays red, only dimmer.

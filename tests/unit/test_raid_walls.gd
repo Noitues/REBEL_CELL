@@ -377,3 +377,65 @@ func test_nothing_hides_a_roadblock_on_the_map() -> void:
 					assert_true(rams.covered(int(e)), "%s: bar %d lies over the tile" % [q[0], e])
 			assert_eq(marks.hands._street(at), int(e), "it is taken where it is seen")
 	assert_eq(under, 1, "one street, at the CRANE YARD, is under its sign from end to end")
+
+
+## Heaps used to lie on the power box and on the cars of a JAM: they make way along a street of their corner, stay nearer to it than to the next, and what they made way for stays.
+func test_a_heap_makes_way_for_what_is_yours() -> void:
+	for q: Array in [["panic", 2, 6, 0.35], ["marketday", 4, 5, 0.6]]:  # at a MARKET DAY two corners side by side are jammed
+		var view := _view(q[0], q[1])
+		view.event.off = true
+		for i in range(q[1] + 1, q[2] + 1):
+			view.show_frame(i)
+			for t in 24:
+				view.marks._process(0.1)
+		var marks := view.marks
+		var units: Array = (marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+		var laid := RaidBoardHeaps.laid(marks, units)
+		var before := 0.0
+		var after := 0.0
+		var mine := marks.heaps.ours()
+		for c: int in laid:
+			var boxes := marks.heaps._boxes(laid[c])
+			before += RaidBoardHeaps._cover(boxes, marks._at(c), mine)
+			after += RaidBoardHeaps._cover(boxes, marks.heaps.at(c), mine)
+			var gone := marks.heaps.aside(c)
+			for o in view.model.corners.size():
+				if o != c and view.model.street_between(c, o) >= 0:
+					assert_lte(gone.length(), (view.model.corners[c] + gone).distance_to(view.model.corners[o]) + 0.01, "%s: heap %d is still at its own corner" % [q[0], c])
+		assert_gt(before, 20.0, "%s: something was covered" % q[0])
+		assert_lt(after, before * float(q[3]), "%s: and is not" % q[0])
+		assert_eq(marks.heaps.ours(), mine, "it never moves")
+		var were := marks.heaps.goes.duplicate()
+		view.show_frame(q[2], true)
+		marks._process(0.01)
+		assert_eq(marks.heaps.goes.keys(), were.keys(), "%s: the same when it is shown at once" % q[0])
+
+
+## All five kinds lie, and the sign of the BLIND PANIC stands beside the power box, not before it.
+func test_the_full_map_has_everything_on_it() -> void:
+	var view := _view("full", 0)
+	for i in range(1, 15):
+		view.show_frame(i)
+	var f := view.marks.frame()
+	assert_eq(f["phase"], "plan")
+	var kinds := {}
+	for t: Dictionary in f["traps"]:
+		kinds[t["kind"]] = true
+	assert_eq(kinds.size(), 5)
+	var called := view.stage.props.sign_names().map(func(key: String) -> String: return key.get_slice(" ", 0))
+	assert_true(called.has("ORDERS") and called.has("DARK"), str(called))
+	for t in 24:
+		view.marks._process(0.1)
+	var laid := RaidBoardHeaps.laid(view.marks, (f["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+	for c: int in laid:
+		assert_lt(RaidBoardHeaps._cover(view.marks.heaps._boxes(laid[c]), view.marks.heaps.at(c), view.marks.heaps.ours()), 3.0, "heap %d hides nothing" % c)
+
+
+## On the map a gate is its symbol; its steel comes as the camera goes down.
+func test_the_steel_of_a_gate_is_not_on_the_map() -> void:
+	var view := _view("gateplan", 1)
+	view.stage._process(0.05)
+	assert_eq(view.stage.works.seen, 0.0)
+	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 0)
+	view.stage.works.seen = 1.0
+	assert_eq((view.stage.works._gates[146]["frame"] as MeshInstance3D).layers, 1)
