@@ -21404,3 +21404,13 @@ new raid without a table of its own. Read, never written:
 Open questions for the designer:
 - The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet: a raid gets none.
 - The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
+
+## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
+
+- Choosing a room no longer blacks the street out (`hover.cut_level` 0.68, `cut_desat` 0.25, by rooms): what is not chosen steps back, the chosen room stays bright.
+- The way into a fight takes 1.9 s (it was 0.95): the camera goes through the window in 0.9 s and stands in the lit room; the door is open on the store and the ring hangs on its two halves. After half a second the halves run together, that is the lock, and only then the page fades in and the light falls. An elite's heartbeat comes after that; a rack's way is as long. A press skips it, as before.
+- The room of a fight stands in the corporation's colour (`rooms.lock.room`, Solace's green) and keeps 0.62 of its light behind the wheel (it was 0.42). The wheel stays the brightest.
+- Until the street of a run stands, the picture before it stays (`PictureHold`), then fades in 0.25 s. The city's slice brings its own way there; then this is only for a start without the city.
+- Each room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST ...; `RoomWords`). The port's names Router, Terminal, Mainframe stay on the pages. DECISION and OVERVIEW are two small kit stickers.
+- The fight says one plain line on hover for a wedge's two numbers, x2, the count in the hub, the header and the four arrows (`FwFightWords`). The screen itself is unchanged. This departs from "no hover tooltips" (PRT1, 2026-11-24): **open for the designer**, it is one function to take out (`FwFightView.words_at`).
+- In the shop the implant's yellow note hangs on the free column of the pegboard, or lies on the counter when more than four stickers are for sale. It lay over the clerk's list.
