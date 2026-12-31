@@ -319,3 +319,32 @@ func test_four_rooms_of_a_step_are_two_windows_on_each_strand_with_a_bridge_to_t
 			assert_false(int(climb.rooms()[id]["floor"]) in climb.bridges(), "%s is on no bridge's floor" % id)
 	assert_eq(spots.size(), nodes.size(), "no two rooms share a window")
 	assert_eq(range(1, 10).map(climb.floor_of), [1, 4, 7, 10, 13, 16, 19, 22, 25])
+
+
+func test_the_stalls_stand_free_on_the_square_and_their_light_goes_with_them() -> void:
+	var view := await _stand_after(0)
+	var rig := view.rig as HelixRouteRig
+	var core: GenomeCore = rig.world.core
+	var helix := HelixRouteData.helix()
+	var at: Array = helix["stalls"]["at"]
+	var size: Array = helix["stalls"]["size"]
+	var deck := (core.get_node("Deck") as MeshInstance3D).material_override as ShaderMaterial
+	assert_eq(deck.get_shader_parameter(&"stalls"), at.size())
+	assert_lte(at.size(), 8, "the ground has room for so many lights")
+	for one: Array in at:
+		var far := maxf(absf(one[0]), absf(one[1]))
+		var side := minf(absf(one[0]), absf(one[1]))
+		assert_gt(side - float(size[0]) * 0.5, float(helix["square"]["way"]), "%s leaves the way in free" % one[3])
+		assert_gt(far - float(size[2]) * 0.5, float(helix["square"]["out"]) + float(helix["square"]["trough"][2]) * 0.5, "%s stands behind no planter" % one[3])
+		assert_lt(far + float(size[2]) * 0.5, core.look.bay.y - 4.2, "%s stands on no parked car" % one[3])
+	rig.free()
+	assert_eq(deck.get_shader_parameter(&"stalls"), 0, "no light without a stall")
+
+
+func test_the_city_stands_behind_the_square() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	world._levels()
+	assert_eq((world._shared[0].get_shader_parameter(&"sight") as Vector4).z, 0.0, "the eye looks along the street: no house goes down for it")

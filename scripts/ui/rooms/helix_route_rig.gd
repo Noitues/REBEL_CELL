@@ -11,6 +11,7 @@ var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
 var on_street := false
 var _square: HelixSquare
+var _stalls: HelixStalls
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
@@ -47,6 +48,8 @@ func _raise() -> void:
 	world.add_place(_glow)
 	_square = HelixSquare.new(world.core, metre)
 	world.add_place(_square)
+	_stalls = HelixStalls.new(world.core, metre)
+	world.add_place(_stalls)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -146,6 +149,8 @@ func _exit_tree() -> void:
 		_glow.queue_free()
 	if is_instance_valid(_square):
 		_square.queue_free()
+	if is_instance_valid(_stalls):
+		_stalls.queue_free()
 	_signs.clear()
 	if is_instance_valid(world) and is_instance_valid(world.core):
 		if is_instance_valid(_pane):
@@ -153,6 +158,7 @@ func _exit_tree() -> void:
 		world.core.open_rooms([], PackedVector3Array(), [])
 		world.core.set_bloom(0.0, 1.0, 0.0)
 		world.core.set_glass(0.0)
+		world.core.set_stalls()
 	if is_instance_valid(world):
 		world.set_glow(0.0, 0.0, 1.0)
 

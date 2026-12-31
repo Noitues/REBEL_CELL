@@ -38,7 +38,7 @@ vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, f
 		}
 	} else {
 		now *= 0.72;
-		if (core > 0.15 && two > 0.7 && wide > 22.0) now = mix(now, teal * 0.9, wl_cross(mid, wide * 0.24) * core);
+		if (core > 0.15 && two > 0.6 && wide > 14.0) now = mix(now, teal * 0.9, wl_cross(mid, wide * 0.5) * core);
 		else if (core > 0.15) now += teal * 0.35 * core * step(uv.x, 1.6) * step(0.45, one);
 	}
 	return mix(col, now, low_eye) * (1.0 + core_ours.x * core_ours.y * power);
