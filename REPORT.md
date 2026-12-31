@@ -1,5 +1,16 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, finished: `138250f49` on claude/helper-end (batch 19 merged; the leak is found)
+- **The leak:** your first suspicion was right. A street asks for 7 furniture models on the side. Thrown away while they load, it left them to "a later street" (`WorldStreetBuilder._late`); at the quit there is none. In ten runs with a count printed, the three that leaked (6, 7, 5 objects) had 6, 7, 5 models left there; the others had 0.
+- **Mended:** they are taken when the root leaves the tree, or at once when the quit itself throws the street away. Asked in turns, never taken before the status says loaded.
+- **Proof:** the four scripts side by side, 0 leaks in 40 runs (before: 8 of 19 without my last change, 9 of 14 with it, 3 of 10 on the merged tree). Also a quit straight after a street was asked for: 6 leaked before, 0 now, headless and in a window. A new test in `test_world.gd`.
+- **Same hole in `RunManager.warm`:** a scene warmed and never opened. Quitting in the middle of that load gave 10 errors, now none. 28 small objects still leak there, also when the scene is taken as it should be, but not with a plain `load`. I take that for the engine's own and left it. Tests never go that way (scene switching is off).
+- **Not explained:** your single DummyMesh. It may be one of these models, I did not see it myself. If it comes again, send me the shard's list of scripts.
+- **For fight:** the joined tree has the same builder and needs this change; it comes with the hub.
+- **DOWN with the photo pulled back up, my half:** `EndCampaign.net_caught(gs)`, true at their HQ and after an ordinary run. The picture itself is runend's.
+- **Tests:** selection against the hub, 318 tests, 0 failing, 2 pending, runner PASSED (before `net_caught`, which touches only the hand-over folder). Adapter in the port's tree 10 of 10. No full suite.
+- **Next:** slice 5 when slice 1 is on fight's branch.
+
 ## 2026-12-31, finished: `c18ee0360` on claude/helper-end (first part of slice 5)
 - **Our folder now says what the port's end page said better:** what closed the campaign, the raids one by one (a sheet of its own), CAPTURED for who was at our HQ, "last seen" for the others, and after a win a pink heart and "for NAME" at our dead. Picture: `films/port_file_lines.jpg` (on the right I set one of the crew to dead, as nobody fell in the won campaign I recorded).
 - **Seen in today's game:** only the heart. The other lines need facts only the port has.
