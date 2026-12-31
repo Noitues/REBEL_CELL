@@ -13,7 +13,7 @@ Films `bh2_<raid>.mp4` on `claude/helper-cityraid-films` (`bh2_first_end`: the e
 | 4 | Gone in these raids: STEP's corner is kept free, nobody who is caught stands under it. | hand 24-26 |
 | 5 | Gone, in the whole game: the ring comes only after a key press. | all |
 | 6 | The first piece can be taken after 1.5-2 s (was 4.5-5); a press during the opening shows all of it. | hand 1.5 |
-| 7, 17 | Gone. The piece stays in hand; right click or its card puts it back. "hand" takes 27 s to the same step instead of 33. | hand 9-15 |
+| 7, 17 | Gone. The piece stays in hand; right click or its card puts it back. "hand" takes 26 s to the same step instead of 31. | hand 9-15 |
 | 8 | STEP is there when the name is; a press goes on. The second time in a raid stays short. | two 9.9 |
 | 9 | The report is three times as fast from the second raid of a campaign on; a press shows all. The first is as it was. | two 20 |
 | 10 | No change. | |
