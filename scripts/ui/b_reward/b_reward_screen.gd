@@ -120,6 +120,10 @@ const STASH_PICKER_AT := Vector2(752.0, 78.0)
 ## EV1: where a data event's page stands (frame px), and the page itself.
 const EVENT_PAGE_AT := Vector2(330.0, 110.0)
 var _event_page: BEventPage = null
+## This page lies over the World's street (an event) and not in a room.
+var over_street := false
+## How far under the picture a page that slides in begins, in pictures.
+const SLIDE_FROM := 1.05
 const STASH_PICKER := Vector2(340.0, 440.0)
 const STASH_TARGET := Vector2(88, 64)
 ## The hand stamp's foot under the page head's top (px), clear of the head's note.
@@ -563,6 +567,16 @@ func _press_leave() -> void:
 	confirm()
 
 
+## `k` of the way of a page that slides in over the street from below it; its shade comes with it.
+func lay_in(k: float) -> void:
+	if _page == null:
+		return
+	_page.position.y = roundf(REF_H * SLIDE_FROM * pow(1.0 - clampf(k, 0.0, 1.0), 3.0))
+	for c in get_children():
+		if c is GlassScrim:
+			(c as GlassScrim).modulate.a = clampf(k * 2.0, 0.0, 1.0)
+
+
 func _rebuild() -> void:
 	clear(self)
 	buttons.clear()
@@ -590,7 +604,7 @@ func _rebuild() -> void:
 	var scrim := GlassScrim.full_screen()
 	var won := not kind() in [K_TERMINAL, K_LOST]
 	# An event is a paper over the street (C4): the street gave up its light but for the event's own window, and that is to be seen.
-	var over_street: bool = kind() == K_TERMINAL and bool(get_meta(&"room_behind", false))
+	over_street = kind() == K_TERMINAL and bool(get_meta(&"room_behind", false))
 	scrim.dim_alpha = BRewardLook.STORE_DIM if won else BRewardLook.EVENT_DIM if over_street else BRewardLook.BACKDROP_DIM
 	scrim.blur_px = BRewardLook.STORE_BLUR if won else BRewardLook.EVENT_BLUR if over_street else -1.0
 	scrim.sync()

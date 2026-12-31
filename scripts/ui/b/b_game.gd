@@ -211,6 +211,9 @@ func _ready() -> void:
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
+	stage.page_slides.connect(func(k: float) -> void:
+		if view is BRewardScreen:
+			(view as BRewardScreen).lay_in(k))
 	stage.ui_changed.connect(_on_stage_ui)
 	_body = Control.new()
 	_body.name = "Body"
@@ -1021,6 +1024,8 @@ func _page_leaves(carried: bool) -> void:
 			if c is GlassScrim:
 				(c as GlassScrim).visible = false  # it darkened the room for reading: the things stay there, the dark does not
 		stage.passage.carry(view)
+	elif stage.moving() and view is BRewardScreen and (view as BRewardScreen).over_street:
+		stage.passage.slide_off(view)
 	else:
 		BView.bury(view)
 	view = null

@@ -22409,3 +22409,8 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ## 2026-12-31: ROSTER on the table: one BACK, POSTS with photos (runend's walk through the game)
 - One BACK on the screen, the table's: it leaves somebody's pages first, then puts the book away. The stickers that turn the leaves stand beside the spine, clear of the signs of PAUSE, HQ and CREW.
 - POSTS shows our people as photos with where they are, and calls the sites by their names; two sites of one district are numbered. With no site taken yet it says so in one line.
+## 2026-12-31 - Who waits, a box that comes and goes, a shop that keeps its colour (storyboard group "rooms", orchestrator's order of 20:12)
+
+- A plain fight's door in the street says FIGHT and, small below it, its enemy's own name, the one the fight has as its title (`RunOnStreet.enemies`, `RoomWords.names`). This takes back "the enemy's sign stays unshown" for plain fights. An elite's door still names nobody: the order speaks of fights only. In the overview the names would be too small to read and are not shown.
+- An event's page slides in over the street from below and off again as the camera goes on (`slide` of `passages.in_page` and `passages.out`). The camera still goes into no room there.
+- A room that was not fought for (shop, rest, event) turns our green only when the camera is out of its window (`passages.out.ours`); before, the shop changed colour round the player as LEAVE was pressed.

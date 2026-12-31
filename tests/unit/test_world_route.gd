@@ -402,3 +402,33 @@ func test_the_sky_behind_the_street_lives_and_goes_with_the_page() -> void:
 	assert_true(is_instance_valid(sky))
 	assert_gt(sky.get_child_count(), 3, "lanes and holo signs")
 	assert_gt((sky.get_node(^"Lanes") as MultiMeshInstance3D).multimesh.instance_count, 50)
+
+
+func test_a_room_turns_ours_only_when_the_camera_is_out_of_it() -> void:
+	var plan: Dictionary = StreetRouteConfigData.shipped().passages["out"]
+	_view.passage_begin("L3_1", true, {})
+	_view.passage_end()
+	assert_eq(_view.rig.room_walked_of("L3_1"), 0.0)
+	_view.passage_begin("L3_1", false)
+	assert_eq(_view.rig.room_walked_of("L3_1"), 0.0, "its own colour while we are in it")
+	_view.passage_camera(RoomPath.go_out(float(plan["ours"][0]) / float(plan["camera"][1])))
+	var pane := _view.rig.room_box_px("L3_1")
+	assert_true(Rect2(Vector2.ZERO, _view.size).encloses(pane), "its whole window is before us: %s" % pane)
+	_view.passage_ours(1.0)
+	assert_gt(_view.rig.room_walked_of("L3_1"), 0.0)
+	_view.passage_end()
+
+
+func test_a_fight_says_who_waits_small_under_its_word() -> void:
+	var words: RoomWords = _view.find_child("RoomWords", true, false)
+	_view.name_enemies({"L3_1": "INTAKE DAEMON"} as Dictionary[String, String])
+	await wait_process_frames(3)
+	for id: String in words.on_show():
+		assert_eq(words._name(id) != null, id == "L3_1")
+		if id == "L3_1":
+			var word: VinylSticker = words._words[id]
+			var who: VinylSticker = words._names[id]
+			assert_eq(who.text, "INTAKE DAEMON")
+			assert_gt(who.position.y + who.pivot_offset.y, word.position.y + word.pivot_offset.y, "under it")
+			assert_lt(who.body_rect.size.y, word.body_rect.size.y * 0.7, "small")
+			assert_false(words._box(id, float(words._sides[id]), words.scale.x).intersects(_view.rig.room_box_px(id)), "beside the window")
