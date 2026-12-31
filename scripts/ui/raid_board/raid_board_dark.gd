@@ -95,14 +95,18 @@ func ahead() -> Vector2:
 func places(spots: Dictionary, now: Dictionary) -> void:
 	if not _mine() or not view.at_event():
 		return
-	var id := subject(_now(), int(view.what()["corner"]))
+	foremost(view.model, spots, now, subject(_now(), int(view.what()["corner"])))
+
+
+## Unit `id` changes places in `spots` with whoever of frame `now` stands nearest to the corner it is at.
+static func foremost(m: RaidBoardModel, spots: Dictionary, now: Dictionary, id: int) -> void:
 	var n := int(RaidBoardRams.unit_of(now, id).get("corner", -1))
 	if n < 0 or not spots.has(id):
 		return
 	var first := id
 	for u: Dictionary in now["units"]:
 		var other := int(u["id"])
-		if int(u["corner"]) == n and spots.has(other) and (spots[other] as Vector2).distance_to(view.model.corners[n]) < (spots[first] as Vector2).distance_to(view.model.corners[n]) - 0.1:
+		if int(u["corner"]) == n and spots.has(other) and (spots[other] as Vector2).distance_to(m.corners[n]) < (spots[first] as Vector2).distance_to(m.corners[n]) - 0.1:
 			first = other
 	var was: Vector2 = spots[id]
 	spots[id] = spots[first]
@@ -257,7 +261,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 			var u: Dictionary = (q["unit"] as Dictionary).duplicate()
 			u["dark"] = false
 			q["unit"] = u
-		if id == _feels and view.at_event() and q["unit"]["kind"] == FACED:
+		if id == _feels and view.at_event() and _mine() and int(view.what()["corner"]) == _corner and q["unit"]["kind"] == FACED:
 			_gropes(units, id, since)
 			way = q["torch"]
 		var lit := since >= 0.0 and (since >= _n(&"TORCH_ON") or fmod(since / _n(&"TORCH_ON") * FLICKS, 1.0) <= 0.5)

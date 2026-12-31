@@ -1,6 +1,14 @@
 # JAM
 Drawn: `trap_jam.jpg`. Facts: `raid_orders.json` frames 5-7 (nobody on the corner), `raid_dark.json` 3-6 (three held, one block off). Metres = picture width.
 
+## 0. As built from close (31 Dec 2026)
+It is about **one** of those it holds (`RaidBoardPinch.subject`): a trooper if one stands about as near as the nearest. It stands in the middle of its corner; the camera looks across its street, 24 degrees into its face.
+1. Green. It sees the headlights come and throws an arm up.
+2. The car **behind** takes its legs from under it, at the first touch; it goes down on the hood of the car **before** it, that stops at its knees 0.16 s later. Sparks at both bumpers, the lamp is red.
+3. Between the two bumpers it beats on the hood with its fist until the camera leaves.
+
+3.4 s the first time in a raid, 2.7 s later (0.4 and 0.5 s longer than the board, so that it is seen beating). The two cars are its own; the rest is the traffic of `RaidBoardJam`, which makes room for them. With nobody caught, or on the map: as below.
+
 ## 1. Idea
 The city's own traffic closes like a fist. Every light goes green at once, everyone drives, and the crossing locks with the unit in the middle. The player enjoys that they only touched a lamp.
 

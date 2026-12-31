@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/raid_shots_data.gd" id="1"]
 
+; BLACKOUT from close. DARK_FACED: metres from the box within which a trooper is preferred, DARK_ASIDE: degrees the camera looks into its face from the side, DARK_HIGH: heights of it that are in the picture.
+; BOX_FITS: seconds from one fit of the burning box to the next, BOX_LIGHT, BOX_REACH, BOX_LIT_HIGH: how strong, how far (metres), from how high; BOX_STREET: the same light on the road; BOX_BACK: metres it starts back.
+; TORCH_LIT: how much its own torch lights it, TORCH_SWINGS (radians) every TORCH_SWEEP seconds; TORCH_MISSES: from how straight at us on it flares, from TORCH_SMALL to TORCH_FLARE metres; TORCH_LONG, TORCH_FALLS, TORCH_BEAM: its beam; TORCH_PALE, TORCH_HOT: its colour. FEEL_STOOP: radians it bends.
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -125,7 +128,7 @@ numbers = Dictionary[StringName, float]({
 &"SIGN_KERB": 0.3,
 &"SIGN_AFTER": 0.25,
 &"ARROWS_WRITE": 0.35,
-&"ARROWS_LONG": 270.0,
+&"ARROWS_LONG": 290.0,
 &"BEHIND_ASIDE": 24.0,
 &"BEHIND_MOST": 132.0,
 &"SQUAD": 2.0,

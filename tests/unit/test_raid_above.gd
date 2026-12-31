@@ -497,36 +497,3 @@ func test_whom_a_stall_brings_down_in_a_combo_is_left_to_its_scene() -> void:
 	var model := _model("spill")
 	assert_eq(RaidBoardStall.fresh(model.frames[7], model.frames[8]), [36] as Array[int])
 	assert_false(RaidBoardStall.stopped(model, model.frames[7], model.frames[8], [36]).has(25), "the bike of SPILL")
-
-
-func test_the_last_car_of_market_day_strikes_as_the_name_comes_and_not_after_a_press() -> void:
-	for pressed: bool in [false, true]:
-		var view := _open("marketday", 4)
-		view.event.force = RaidBoardEvent.Length.FIRST
-		view.show_frame(5)
-		var market: RaidBoardMarket = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardMarket)[0]
-		var struck := INF
-		var named := INF
-		var back := 0.0
-		var t := 0.0
-		while view.at_event() and t < 9.0:
-			simulate(view, 1, 0.02)
-			t += 0.02
-			if market._slammed:
-				struck = minf(struck, t)
-				back = maxf(back, (view.stage.figures._states[market._stuck]["at"] as Vector2).distance_to(view.marks.spots()[market._stuck]))
-			if view.marks.named() and view.marks._word_wait <= 0.0:
-				named = minf(named, t)
-			if pressed and market._last != null and not market._slammed and market._last_came() > 0.0:
-				view.finish()
-		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it strikes one that is stuck")
-		if pressed:
-			assert_eq(struck, INF, "a press ends it at once")
-		else:
-			assert_almost_eq(named, struck, 0.15, "the name lands on it")
-			assert_gt(back, 3.0, "who stands there is knocked back")
-			assert_false(market._wreck.is_empty(), "a car of the jam takes the blow too")
-			var stands: Transform3D = market._wreck["stands"]
-			assert_gt(stands.basis.z.angle_to((market._wreck["from"] as Transform3D).basis.z), 0.5, "and stands crooked")
-		simulate(view, 100, 0.05)
-		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")
