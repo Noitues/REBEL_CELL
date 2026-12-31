@@ -1,5 +1,12 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, NOT finished yet: on the hub, and MARKET, `claude/helper-panels` at d08883062
+Do not take the hash yet: the wide check against e6828fa4b is running. f1f4516ac below is finished and can be taken.
+
+- The hub e6828fa4b is merged by name. Nine files met; ours were the newer ones in the code, the test list and the word list have both sides.
+- The map's MARKET door opens WAR CHEST at its ARMORY (your answer to question 2). The port's weapons screen has no door any more; it goes together with `BHqScreen`.
+- Both campaigns played by mouse now do everything of HQ on the table.
+
 ## 2026-12-31, finished: PAUSE as a page, the table in the game, the fuller ROSTER, `claude/helper-panels` at f1f4516ac
 Contains `claude/helper-fight` 29a047df4 and `claude/helper-answer` feb471115. Checked against the join (78a6ed18d): parse, content and rule checks clean; 258 selected tests, 0 failing, 16 pending. No full run.
 
@@ -28,9 +35,8 @@ Contains `claude/helper-fight` 29a047df4 and `claude/helper-answer` feb471115. C
 - **end:** `docs/handoff/ends_port/end_campaign.gd` and its test name `BCrewBook`, which is only in their own folder. The parse check fails on them whenever they are in the diff, so I checked from the join (78a6ed18d) onward and not from 51aa9deff.
 
 **Questions**
-1. `BHqScreen`: my pick stays, I delete it with its tests once answer has moved to the table. Has answer moved?
-2. The map's MARKET door: my pick is that it opens WAR CHEST at ARMORY.
-3. The map's doors CREW and DEFENSE both open the table now, and they are the map's way to it. My pick: one door, HQ, in their place; the city group makes it.
+1. Has answer moved from `BHqScreen` to the table? Then I delete it, with the weapons screen and their tests.
+2. The map's doors CREW and DEFENSE both open the table now, and they are the map's way to it. My pick: one door, HQ, in their place; the city group makes it.
 
 ## 2026-12-31, NOT finished yet: HQ is the table of notebooks, `claude/helper-panels` at 51aa9deff
 Pushed; its own tests are green (`test_hq_table`, 9; `test_b_screens_flow` and `test_sc1_hq_screens`, 20). The wider check is running. I put the result here; do not take the hash before that.
