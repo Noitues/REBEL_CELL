@@ -1,5 +1,22 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 17:30: grey stills of all seven, for the critics
+
+`films/round5/grey/`, 1280x720, `NNa` left (just before the name), `NNb` right (with it). Real machines, real camera angle, no city, no effect. Red = the symbol, always on. Made by `tools/raid_board_lab/raid_grey.tscn`, so every place in them can be moved in a minute.
+
+What each should show without a word:
+1. **CRUSH** (01): the container comes down steeply tilted, its low corner is on the trooper already; then it lies on both, star and one arm free.
+2. **ROADBLOCK FOR GOOD** (02): nose in, rear wheels off the road, bonnet folded; then down, bits out to both sides, scrapes where the container stood.
+3. **WIPEOUT** (03): a trench across the picture, the bike large at its near end, a wave of foam before it; then the wave is down and the front wheel is bent.
+4. **SPILL** (04): the bike takes the open end of the stall, the pale post snaps; then the awning hangs behind it and the stall leans the way of the blow.
+5. **BLIND PANIC** (05): one fires into its comrade's side while both torches point elsewhere, a second fires at nothing; our sign stands behind it all.
+6. **MUTINY** (06): the shield in the line of fire, first piece out; then it is in pieces and the commander rears back.
+7. **MARKET DAY** (07): three carts, one hit on the leg, three anchored cables; then down on that side. The gap is towards us.
+
+Doubts of my own: in 05 the machine that is hit shows us its front (their backs carry no symbol from this side), so the hit comes from the side, not from behind. In 02 the bent container is not shown yet.
+
+I go on with the consequence helper; the pictures follow these stills once your critics have read them.
+
 ## 2026-12-31, 16:50: your four decisions: finished
 
 **Finished hash: `5b37e62ac`** on `claude/helper-raid-clock`. Batch 28 (`446b3f84e`) and cityraid's `37d40fc22` are merged in, conflicts settled.
