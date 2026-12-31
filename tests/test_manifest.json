@@ -1900,6 +1900,10 @@
 		"res://tests/unit/test_run_on_street.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
+		},
+		"res://tests/integration/test_b_stage.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
 		}
 	}
 }

@@ -1,0 +1,237 @@
+class_name BStage
+extends Control
+## Where a run is seen: the street and the rooms of the one `World` behind the game's pages (docs/handoff/raid_reintegration/JOIN_PLAN.md, slice 1). `BGame`
+## shows it every state after a move (`show_run`); it moves the camera, says when a page may lie over the room (`page_due`) and when one goes (`page_leaves`), and
+## tells which room was chosen (`intent`). It changes nothing of the game. Without a picture (headless) every way ends at once.
+
+## A campaign move: the chosen room.
+signal intent(move: String)
+## The page of the screen on show may be laid over the room now.
+signal page_due
+## The page on show goes: whoever has it hands it over as `RoomPassage.carry` takes it, or puts it away (`carried` false).
+signal page_leaves(carried: bool)
+## The bar and everything else of the street's page: `k` of it there.
+signal ui_changed(k: float)
+## The page of a won fight fades off the lock: `k` of it is there.
+signal page_fades(k: float)
+## The state on show has to be shown once more: the street it waited for stands.
+signal stands
+
+## The pages whose things stay lying in the room when we leave it.
+const LEFT_IN_ROOM: Array[String] = [BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE]
+
+var view: WorldRouteView = null
+var passage: RoomPassage = null
+## The lock on the door of the room of a fight, and its opening while and after that is won.
+var lock: RoomLock = null
+var opening: LockOpening = null
+## The run as it was shown last; null in no run.
+var run: RunOnStreet = null
+
+var _key := ""
+var _screen := ""
+var _in_room := false
+var _wheel: Dictionary = {}
+var _pick := ""
+var _left_screen := ""
+
+
+func _init() -> void:
+	name = "Stage"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## True where runs are played on the World: it can be seen, or a test wants it.
+static func is_on() -> bool:
+	return RunWorld.forced or RunWorld.is_on() and CityView3D.can_render()
+
+
+## Shows the run of `gs` as it is now. False: this is no run in a street of the World, the caller shows its screen by itself.
+func show_run(gs: BCampaignSession) -> bool:
+	var now := RunOnStreet.of(gs) if is_on() and gs.c.screen in BCampaignSession.STREET_SCREENS else null
+	if not RunBridge.takes(now):
+		leave()
+		return false
+	var key := "%d %s %d" % [gs.c.seed, now.site, gs.c.street.street_no]
+	if key != _key:
+		leave()
+		if not _open(now, key):
+			return false
+	run = now
+	_left_screen = _screen
+	_screen = gs.c.screen
+	if not run.in_room:
+		_to_street()
+	elif not view.rig.is_prepared():
+		return true  # taken up again in a room: the street has to stand first, then `_stands` goes on
+	else:
+		_to_room(gs)
+	return true
+
+
+## The run is over or put away: the street goes.
+func leave() -> void:
+	_drop_passage()
+	_shut()
+	if view != null:
+		view.queue_free()
+		view = null
+		World.of_session().drop_street()
+	run = null
+	_key = ""
+	_in_room = false
+
+
+## The fight on show is `fight`: it stands in the room and its ring is the lock.
+func stage_fight(fight: FwFightScreen) -> void:
+	fight.view.wheel.clear = true
+	_wheel = fight.view.wheel.state
+
+
+## True once the room's lock has been broken.
+func is_open() -> bool:
+	return opening != null
+
+
+## True while the camera is on its way into a room or out of it.
+func moving() -> bool:
+	return passage != null and passage.playing
+
+
+# --- The street -------------------------------------------------------------------------------
+
+func _open(now: RunOnStreet, key: String) -> bool:
+	var route := RunWorld.route(now, size)
+	if route.error != "":
+		push_warning("BStage: the street of %s does not stand in the World (%s)" % [now.site, route.error])
+		return false
+	_key = key
+	view = WorldRouteView.new()
+	view.name = "Street"
+	add_child(view)
+	view.setup(route, null, now.current, now.visited, now.options)
+	view.node_selected.connect(_on_selected)
+	view.node_confirmed.connect(_go)
+	view.ready_to_show.connect(_stands)
+	return true
+
+
+## The street stands now: a run that was taken up again in a room goes in there.
+func _stands() -> void:
+	if run != null and run.in_room and not _in_room:
+		stands.emit()
+
+
+func _on_selected(id: String) -> void:
+	if id == _pick:
+		_go(id)
+	else:
+		_pick = id
+
+
+func _go(id: String) -> void:
+	_pick = ""
+	if run != null and id in run.options:
+		intent.emit("go:" + id)
+
+
+func _to_street() -> void:
+	_pick = ""
+	if _in_room:
+		_in_room = false
+		_begin(RoomPassage.OUT)
+	elif not moving():
+		page_leaves.emit(false)
+		view.set_run_state(run.current, run.visited, run.options)
+
+
+# --- The rooms --------------------------------------------------------------------------------
+
+func _to_room(gs: BCampaignSession) -> void:
+	var fight := _screen == BCampaignState.SCREEN_FIGHT
+	if not _in_room:
+		_in_room = true
+		var fresh: bool = passage == null and view.run_state()["current"] != run.current  # else it was taken up again here
+		# The rules count a room as walked when it is entered; to be seen it is ours when it is won.
+		var ours := run.visited.filter(func(id: String) -> bool: return id != run.current or _screen == BCampaignState.SCREEN_REWARD)
+		view.set_run_state(run.current, ours, [], false)
+		var way := _way_in(fight, fresh)
+		if fight:
+			_hang_lock(way)
+		_begin(way)
+	elif fight and view.room_now() == null:
+		_hang_lock("in_fight")
+		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
+	elif moving() and passage.way == RoomPassage.Way.IN:
+		pass  # its page comes with the camera, as it is then
+	elif opening != null and opening.playing:
+		pass  # its page lies over the open store
+	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null \
+			and not (gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST):
+		_open_lock()
+	else:
+		if fight and is_open():
+			_shut()  # the next one waits in the same room
+			_hang_lock("in_fight")
+		page_due.emit()
+
+
+func _hang_lock(way: String) -> void:
+	_shut()
+	lock = RoomLock.hang(view, run.current, StreetRouteConfigData.shipped().passages[way])
+
+
+func _open_lock() -> void:
+	opening = LockOpening.new()
+	opening.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
+	opening.opened.connect(func() -> void: page_due.emit())
+	add_child(opening)
+	opening.start(lock, _wheel)
+
+
+## The lock and what is left of the ring go.
+func _shut() -> void:
+	if opening != null:
+		opening.queue_free()
+		opening = null
+	if is_instance_valid(lock):
+		lock.take_down()
+	lock = null
+
+
+func _way_in(fight: bool, fresh: bool) -> String:
+	var room: Dictionary = view.data.rooms()[run.current]
+	var way := RoomPassage.way_in_of(String(room["kind"]), bool(room["elite"]) and fresh, true)
+	if fight:
+		return way if way in ["in_fight", "in_elite", "in_rack"] else "in_fight"
+	return way if way in ["in_shop", "in_page"] else "in_still"
+
+
+func _begin(way: String) -> void:
+	_drop_passage()
+	passage = RoomPassage.new()
+	passage.options_source = func() -> Array: return run.options if run != null else []
+	passage.page_due.connect(_on_page_due)
+	passage.ui_changed.connect(func(k: float) -> void: ui_changed.emit(k))
+	passage.ended.connect(func(_skipped: bool) -> void:
+		if passage.way == RoomPassage.Way.OUT:
+			_shut()
+		passage = null
+		ui_changed.emit(1.0))
+	add_child(passage)
+	passage.start(view, run.current, way)
+
+
+func _on_page_due() -> void:
+	if passage.way == RoomPassage.Way.IN:
+		page_due.emit()
+		return
+	page_leaves.emit(passage.playing and _left_screen in LEFT_IN_ROOM and passage.view.passage_wall().has_area())
+	view.set_run_state(run.current, run.visited, run.options)
+
+
+func _drop_passage() -> void:
+	if passage != null and is_instance_valid(passage):
+		passage.drop()
+	passage = null

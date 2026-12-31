@@ -1,0 +1,144 @@
+extends Control
+## Lab: a run of the real game on the World (`BStage`), pressed by itself: the street, a room, its fight, what it gives, the street again.
+##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
+## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
+## `--out=<dir>`: PNGs of the moments instead; `--boss`: straight to the last room of a tier 3 street.
+
+const GAME := preload("res://scenes/b/b_game.tscn")
+const LOOKS := 0.8
+## Seconds of the ways that are kept as pictures.
+const WAY_IN: Array[float] = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
+const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
+
+var _args := {}
+var _game: BGame
+var _pilot: BJumpDriver
+var _out := ""
+var _n := 0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		_args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	_out = String(_args.get("out", ""))
+	if _out != "":
+		DirAccess.make_dir_recursive_absolute(_out)
+	AudioDirector.muted = true
+	BJumpDriver.enable()
+	_game = GAME.instantiate()
+	_game.autosave = false
+	add_child(_game)
+	_pilot = BJumpDriver.new()
+	var to := BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
+	_pilot.gs = BJumpDriver.reach(to) if to != "" else BCampaignSession.new_campaign(int(_args.get("seed", "2")), null, null, Callable(), true)
+	_pass_over(int(_args.get("run", "0")), to != "")
+	_game.gs = _pilot.gs
+	_game.refresh()
+	while _game.stage.view == null or not _game.stage.view.rig.is_prepared() or _game.stage.moving():
+		await get_tree().process_frame
+	await _look("street" if to == "" else "again")
+	for i in int(_args.get("rooms", "2")):
+		if _game.gs.c.screen == BCampaignState.SCREEN_NETRUN:
+			await _choose()
+		await _room()
+		if _game.stage.view == null:
+			break
+	await _look("end")
+	print("STAGE DONE")
+	get_tree().quit()
+
+
+## Plays on without pictures to the street of run `n`.
+func _pass_over(n: int, there: bool) -> void:
+	var gone := 0
+	while not there:
+		if _pilot.gs.c.screen == BCampaignState.SCREEN_NETRUN and _pilot.gs.c.street.path.is_empty():
+			if gone == n:
+				return
+			gone += 1
+		_pilot.gs.move(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
+
+
+func _choose() -> void:
+	var id := _pilot.next_move(BJumpDriver.NETRUN_BOSS).trim_prefix("go:")
+	_game.stage.view.select(id)
+	await _look("chosen")
+	_game.stage.view.select(id)
+	await _way(WAY_IN, "in")
+
+
+## Everything of a room, until the street or the end of the run.
+func _room() -> void:
+	var turns := 0
+	while _game.gs.c.screen in BCampaignSession.STREET_SCREENS and _game.gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		await _look(_game.gs.c.screen)
+		var fight := _game.view as FwFightScreen
+		if fight != null and fight.controller.outcome() == "" and turns < int(_args.get("turns", "1")):
+			turns += 1
+			fight._on_send_it()
+			await _wait(0.6)
+			await _still("acts")
+			while fight.view.is_playing():
+				await get_tree().process_frame
+			await _look("turn")
+			continue
+		if fight != null and fight.controller.outcome() != "":
+			await _wait(LOOKS)
+			await _still("over")
+		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
+		await _opens()
+	await _way(WAY_OUT, "out")
+
+
+## The lock of a won fight breaks.
+func _opens() -> void:
+	var o := _game.stage.opening
+	if o == null or not o.playing:
+		return
+	if _out != "":
+		o.set_process(false)
+		for t in OPENS:
+			o._process(t - o._t)
+			await _still("opens_%03d" % int(t * 100.0))
+		o.set_process(true)
+	while is_instance_valid(o) and o.playing:
+		await get_tree().process_frame
+
+
+## The camera's way, with its pictures.
+func _way(at: Array[float], what: String) -> void:
+	var p := _game.stage.passage
+	if p == null:
+		return
+	if _out != "":
+		p.set_process(false)
+		for t in at:
+			if is_instance_valid(p) and t < p.total_seconds():
+				p._process(t - p.elapsed())
+				await _still("%s_%02d" % [what, int(t * 100.0)])
+		if is_instance_valid(p):
+			p.set_process(true)
+	while is_instance_valid(p) and p.playing:
+		await get_tree().process_frame
+
+
+func _look(what: String) -> void:
+	await _wait(LOOKS)
+	await _still(what)
+
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _still(what: String) -> void:
+	if _out == "":
+		return
+	for i in 2:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [_out, _n, what], 0.9)
+	_n += 1

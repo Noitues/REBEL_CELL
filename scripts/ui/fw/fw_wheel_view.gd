@@ -36,6 +36,11 @@ var _r1: float = 372.0
 ## needles stay put), and the share every drip is drawn to (the fresh drips grow after the spin). 0 / 1 at rest.
 var spin_deg: float = 0.0
 var drip_k: float = 1.0
+## No ground of its own: the wheel hangs in a room that is seen round it.
+var clear := false:
+	set(v):
+		clear = v
+		queue_redraw()
 
 
 ## Loads the still's state and bakes the paint and drips. Returns false when the kit has no such still.
@@ -263,9 +268,10 @@ func _draw() -> void:
 		return
 	## The role layers (kit SVGs, camera already inside them) carry every shape and icon; text comes from FwSvgText; our painted
 	## wedges get the FwWedgePaint bake and the FwDripPass drips between paper and ink (the layers' own paint is filter-made).
-	draw_rect(Rect2(Vector2.ZERO, size), _pal("bg", "#07090d"))
 	var wedges: Array = state.get("wedges", [])
-	_draw_layer("backdrop")
+	if not clear:
+		draw_rect(Rect2(Vector2.ZERO, size), _pal("bg", "#07090d"))
+		_draw_layer("backdrop")
 	var spin_xf: Transform2D = _spin_xf()
 	draw_set_transform_matrix(spin_xf)
 	_draw_layer("wheel_base")
