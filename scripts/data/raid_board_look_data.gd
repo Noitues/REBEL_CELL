@@ -540,6 +540,17 @@ func number(key: StringName) -> float:
 @export var loop_after: float = 0.25
 @export var loop_next: float = 0.1
 @export var loop_stay: float = 0.6
+## A loop down in the street is so thin (share of a pencil's width), stands so long (seconds) and then goes back to so much of itself in so many seconds.
+@export_range(0.1, 1.0) var loop_thin: float = 0.55
+@export var loop_stands: float = 0.5
+@export_range(0.0, 1.0) var loop_rest: float = 0.4
+@export var loop_fades: float = 0.25
+## The blow stays at its height while its name stands: from so long (seconds) before the name until so long before it goes, its light and its sparks go on
+## at so much of their pace once they are so old (share of their life).
+@export var peak_from: float = 0.35
+@export var peak_ends: float = 0.15
+@export_range(0.0, 1.0) var peak_pace: float = 0.05
+@export_range(0.0, 1.0) var peak_age: float = 0.3
 ## The camera waits this long (seconds) for the pencil to be wiped off before it leaves.
 @export var wipe_seconds: float = 0.4
 ## The dark edge under a loop (px at 1080p, more than the wax on each side).

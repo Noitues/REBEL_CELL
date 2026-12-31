@@ -732,7 +732,7 @@ func strike(at: Vector2, reach: float, tone: Color, seconds: float) -> void:
 func _fade_strike(delta: float) -> void:
 	if _strike.w <= 0.0:
 		return
-	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades)
+	_strike.w = maxf(0.0, _strike.w - delta / _strike_fades * (look.peak_pace if props.debris.still and _strike.w < 1.0 - look.peak_age else 1.0))
 	_all(&"strike", _strike)
 	figures.strike = _strike
 
@@ -757,6 +757,7 @@ func _process(delta: float) -> void:
 	_turn_light(delta / look.use_seconds)
 	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
+	gunfire.still = props.debris.still
 	gunfire.advance(delta)
 	_fade_strike(delta)
 	if _hush_kept:
