@@ -70,7 +70,7 @@ lists = Dictionary[StringName, Array]({
 &"SPILL": [
 {"on": "called", "do": "part", "what": "spill", "aim": 0.85},
 {"on": "called", "do": "spring"},
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 10), "look": "victim", "wide": 96.0, "at": Vector2(0.5, 0.62), "to": 0.55},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 15), "look": "victim", "wide": 100.0, "at": Vector2(0.52, 0.7), "to": 0.55},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
 {"on": "settled", "after": 0.04, "do": "name"},
 {"on": "settled", "after": 1.44, "do": "hush", "by": 0.0},
@@ -80,7 +80,7 @@ lists = Dictionary[StringName, Array]({
 &"SPILL_LATER": [
 {"on": "called", "do": "part", "what": "spill", "aim": 0.6},
 {"on": "called", "do": "spring"},
-{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 10), "look": "victim", "wide": 96.0, "at": Vector2(0.5, 0.62), "to": 0.5},
+{"on": "called", "do": "look", "behind": true, "stand": Vector2(0, 15), "look": "victim", "wide": 100.0, "at": Vector2(0.52, 0.7), "to": 0.5},
 {"on": "contact", "do": "hush", "look": "victim", "by": 0.32, "round": 60.0},
 {"on": "settled", "after": 0.04, "do": "name"},
 {"on": "settled", "after": 1.44, "do": "hush", "by": 0.0},
@@ -137,7 +137,9 @@ numbers = Dictionary[StringName, float]({
 &"SPILL_SEEN": 1.4,
 &"SPILL_FAR": 40.0,
 &"SPILL_NEXT": 0.1,
-&"SPILL_LOOP": 0.35,
+&"SPILL_LOOP": 0.75,
+&"SPILL_WARM": 0.6,
+&"SPILL_WARM_FAR": 42.0,
 &"BLOW_BACK": 0.5,
 &"BLOW_DEEP": 0.12,
 &"BLOW_DENT": 0.3,

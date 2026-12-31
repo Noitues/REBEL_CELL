@@ -172,6 +172,7 @@ func _break(q: Dictionary) -> void:
 func _unbreak() -> void:
 	if _broken != null:
 		_broken.queue_free()
+		view.stage.lamps.erase(&"broken")
 		if is_instance_valid(_stood):
 			_stood.mesh = _stood_mesh
 			for n in _stood.get_children():
@@ -223,7 +224,9 @@ func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "SPILL":
 		return PackedVector2Array()
 	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
-	return PackedVector2Array([at - _run["way"] * _high() * _n(&"SPILL_LOOP"), view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
+	if _run["stall"]:  # round its front wheel, the cloth on it and the post
+		return PackedVector2Array([at, at + _run["way"] * _high() * _n(&"SPILL_LOOP")])
+	return PackedVector2Array([at - _run["way"] * _high() * 0.35, view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 
 func shown(_before: Dictionary, frame: Dictionary, jump: bool) -> void:
@@ -284,6 +287,8 @@ func advance(delta: float) -> void:
 		_break(_run)
 	if _broken != null:
 		_broken.visible = view.stage.near() > 0.3
+		var by := _world(_run["wall"]) + Vector3(_run["way"].y, 0.0, -_run["way"].x) * _high() * view.look.metre * 0.6
+		view.stage.lamps[&"broken"] = Vector4(by.x, by.z, _n(&"SPILL_WARM_FAR") * view.look.metre, _n(&"SPILL_WARM") * _broken.lit() * smoothstep(0.3, 1.0, view.stage.near()))
 	if _wet != null:
 		_wet.visible = skids.visible
 	for id: int in _lies.keys():
@@ -357,7 +362,7 @@ func _draw_slick() -> void:
 		var top := _lay.at(_lay.stops() * float(q[0]), _run["to"], _run["way"]) + over * float(q[1]) - down * float(q[2]) * 0.5
 		columns.append({"at": top, "long": float(q[2]) * _high(), "wide": float(q[3]) * _high(), "tone": _neon(int(q[4]))})
 	_dry()
-	_wet = RaidBoardWet.new(view.look, columns, down.normalized(), _high(), view.look.asphalt)
+	_wet = RaidBoardWet.new(view.look, columns, down.normalized(), view.look.asphalt)
 	_wet.position.y = SKID_HIGH * 0.5
 	view.stage.add_to_city(_wet)
 

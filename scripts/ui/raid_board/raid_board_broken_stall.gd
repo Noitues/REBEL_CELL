@@ -30,6 +30,14 @@ const BROKEN := 1.0
 ## So far all of it is shoved along.
 const SHOVED := 0.12
 
+## Its lamps hang on the side to the camera and on the one the machine comes from: how many, how big, how far under the cloth.
+const LAMPS := Vector2i(4, 5)
+const LAMP := 0.042
+const HANGS := 0.13
+## Those that come down with the cloth go out when it is so far down; the others swing so far (radians).
+const OUT_AT := 0.45
+const SWINGS := 0.5
+
 static var _cloths: Array[ArrayMesh] = []
 
 var _mat: ShaderMaterial
@@ -38,6 +46,8 @@ var _cloth := MeshInstance3D.new()
 var _low := Node3D.new()  # the post that is hit, up to where it breaks; the rest hangs on it
 var _high := Node3D.new()
 var _rest := Node3D.new()
+var _lamps: Array[Dictionary] = []  # {node: it hangs there, at: over the road, off: its dark one}
+var _down := 0.0
 
 
 func _init(look: RaidBoardLookData) -> void:
@@ -71,7 +81,50 @@ func _init(look: RaidBoardLookData) -> void:
 		parts.box(at, Vector3(WARE, WARE * 0.6, WARE), wood.lightened(0.1), Vector3(0, 0.2 * (i % 3 - 1), 0))
 		parts.box(at + Vector3.UP * WARE * 0.34, Vector3(WARE * 0.8, WARE * 0.2, WARE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
 	_piece(_rest, parts)
+	_hang_lamps()
 	show_at(0.0, 0.0)
+
+
+## How much (0 to 1) of its light is still on.
+func lit() -> float:
+	return 1.0 - 0.55 * smoothstep(OUT_AT, 1.0, _down)
+
+
+func _hang_lamps() -> void:
+	var warm := _look.lamp
+	warm.a = RaidBoardParts.LAMP
+	var wide := STANDS.x * 0.5 + OVER * 0.6
+	var deep := STANDS.z * 0.5 + OVER * 0.6
+	var spots: Array[Vector2] = []
+	for i in LAMPS.x:
+		spots.append(Vector2(wide, lerpf(deep, -deep, i / float(LAMPS.x - 1))))
+	for i in LAMPS.y:
+		spots.append(Vector2(lerpf(wide, -wide, (i + 1.0) / LAMPS.y), -deep))
+	for at in spots:
+		var node := Node3D.new()
+		add_child(node)
+		var bulbs: Array[Node3D] = []
+		for tone: Color in [warm, _look.pavement]:
+			var parts := RaidBoardParts.new(1.0)
+			parts.box(Vector3.DOWN * HANGS * 0.5, Vector3(0.015, HANGS, 0.015), _wood().darkened(0.5))
+			parts.box(Vector3.DOWN * HANGS, Vector3.ONE * LAMP * 2.0, tone, Vector3(0.6, 0.7, 0.0))
+			_piece(node, parts)
+			bulbs.append(node.get_child(-1))
+		_lamps.append({"node": node, "at": at, "on": bulbs[0], "off": bulbs[1]})
+
+
+## The lamps hang on the cloth as it is; those that have come down are out.
+func _swing(bent: float, down: float) -> void:
+	for i in _lamps.size():
+		var q := _lamps[i]
+		var at: Vector2 = q["at"]
+		var node: Node3D = q["node"]
+		var high := cloth_high(at.x, at.y, down)
+		node.position = Vector3(at.x, high, at.y + _cloth.position.z)
+		node.rotation.x = SWINGS * (bent * 0.4 + sin(PI * down)) * (0.5 + 0.5 * RaidBoardEffects.luck(i))
+		var out := down > OUT_AT and high < STANDS.y * 0.75
+		(q["on"] as Node3D).visible = not out
+		(q["off"] as Node3D).visible = out
 
 
 func _wood() -> Color:
@@ -93,6 +146,8 @@ func show_at(bent: float, down: float) -> void:
 	_rest.position.z = shoved
 	_cloth.position.z = shoved
 	_rest.rotation.x = 0.06 * down
+	_down = down
+	_swing(bent, down)
 
 
 func _piece(under: Node3D, parts: RaidBoardParts) -> void:
