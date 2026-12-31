@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://tools/b_capture/b_raid_capture.gd" id="1_cap"]
-
-[node name="BRaidCapture" type="Node"]
-script = ExtResource("1_cap")

@@ -16,90 +16,6 @@ func before_all() -> void:
 	_start = (raids[0] as Dictionary)["start"]
 
 
-func _lv(c6: int = 1) -> BRaidConfigData:
-	var lv: BRaidConfigData = K.cfg.duplicate() as BRaidConfigData
-	lv.r_weapon6 = c6
-	return lv
-
-
-func _rows(kinds: Array) -> Array:
-	var m: Dictionary = {}
-	for kd in kinds:
-		m[String(kd)] = 1
-	return [{"round": 1, "lanes": {1: m}}]
-
-
-func test_legend_lists_only_the_c5_kinds_that_come_in_id_order() -> void:
-	assert_eq(RaidLegend.kinds_in(_rows(["Z", "T", "A"])), ["A", "Z"] as Array[String])
-	assert_eq(RaidLegend.kinds_in(_rows(["T", "B"])), [] as Array[String], "no C5 unit, no units block")
-	assert_eq(RaidLegend.kinds_in(_rows(["N", "K", "Z", "A"])), ["A", "K", "N", "Z"] as Array[String])
-
-
-func test_legend_numbers_are_the_configs() -> void:
-	var lv: BRaidConfigData = _lv()
-	lv.stealth_r = 5
-	lv.swarm_pack = 4
-	assert_string_contains(RaidLegend.unit_line("Z", lv), "5", "the rover's reveal range")
-	assert_string_contains(RaidLegend.unit_line("N", lv), "4", "the swarm's bodies")
-	assert_ne(RaidLegend.unit_line("A", lv), "")
-	assert_ne(RaidLegend.unit_line("K", lv), "")
-	assert_eq(RaidLegend.unit_line("T", lv), "", "a kind with no legend line")
-
-
-func test_six_states_carry_their_tick_counts_and_follow_the_lever() -> void:
-	var lv: BRaidConfigData = _lv()
-	var rows: Array[Dictionary] = RaidLegend.state_rows(lv)
-	assert_eq(rows.size(), 6)
-	var ticks: Dictionary = {"D": lv.disrupt_ticks, "U": lv.stun_ticks, "L": lv.slow_ticks, "F": lv.frz_ticks, "B": lv.burn_ticks, "C": lv.cor_ticks}
-	for r in rows:
-		assert_string_contains(String(r["line"]), str(ticks[String(r["letter"])]), "%s names its ticks" % r["letter"])
-	assert_true(RaidLegend.states_on(lv))
-	assert_false(RaidLegend.states_on(_lv(0)), "no C6 weapons, no states block")
-	assert_eq(RaidLegend.line_count(_rows(["A", "Z"]), _lv(0)), 3, "units block only: head and two rows")
-	assert_eq(RaidLegend.line_count(_rows(["A", "Z"]), lv), 3 + 7, "units block and the states block")
-	assert_eq(RaidLegend.line_count(_rows(["T"]), null), 0, "no config, no legend")
-
-
-func test_every_legend_line_fits_the_unfolded_order() -> void:
-	var look: RaidLook = RaidLook.shared()
-	var f: Font = Palette.mono()
-	var lines: Array[String] = []
-	for kd in RaidLegend.KINDS:
-		lines.append(RaidLegend.unit_line(kd, _lv()))
-	for r in RaidLegend.state_rows(_lv()):
-		lines.append(String(r["line"]))
-	var room: float = look.doc_width - look.doc_pad * 2.0 - look.legend_line * look.legend_icon_share * 2.6
-	for t in lines:
-		assert_lte(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.legend_px).x, room, "'%s' fits" % t)
-	assert_gte(look.cap_1080(float(look.legend_px), true), look.min_cap_1080, "the legend's text is 16 px cap too")
-
-
-func test_the_document_grows_with_the_legend() -> void:
-	var o := RaidWorkOrderLook.new()
-	o.rows = _rows(["A", "Z"])
-	o.size = Vector2(1920, 1080)
-	var h0: float = o.doc_rect().size.y
-	o.lv = _lv()
-	var h1: float = o.doc_rect().size.y
-	assert_almost_eq(h1 - h0, o.look.legend_line * 10.0, 0.01, "ten legend lines")
-	o.free()
-
-
-func test_the_six_states_each_have_a_ring_and_a_baked_icon() -> void:
-	var look: RaidLook = RaidLook.shared()
-	var st: Dictionary = RaidLookMarks.unit_statuses(look, "DULFBC")
-	assert_eq((st["pips"] as Array).size(), 0, "no state falls back to a lettered pip")
-	var seen: Dictionary = {}
-	for s in (st["ring"] as Array):
-		seen[String(s)] = true
-		assert_true(RaidVehicle.STATUSES.has(String(s)), "%s is a baked status" % s)
-	assert_eq(seen.size(), 6, "six distinct rings")
-	assert_eq(RaidLookMarks.unit_statuses(look, "HSJ")["pips"], ["J"], "the old jam keeps its pip")
-	for pair in RaidLegend.STATES:
-		var ring: Array = RaidLookMarks.unit_statuses(look, String(pair[0]))["ring"]
-		assert_eq(ring, [String(pair[1])], "%s draws its own ring" % pair[0])
-
-
 func test_the_live_feed_shows_a_pip_per_state_and_never_red() -> void:
 	var look: RaidLook = RaidLook.shared()
 	var pips: Array[Dictionary] = RaidLookMarks.status_pips(look, "HDUFLBCJ")
@@ -164,11 +80,3 @@ func test_the_shooter_cell_names_its_docked_weapon() -> void:
 
 func test_chain_runner_and_override_are_the_raid_notices() -> void:
 	assert_eq(RaidLookMarks.NOTICE_PROCS, [RaidRoundResolver.P_CHAIN_RUNNER, RaidRoundResolver.P_OVERRIDE] as Array[String])
-
-
-func test_a_raid_card_shows_no_implant_chips_at_scope2() -> void:
-	# the raid view itself draws no implant chip from a roster entry (implants are netrun-only)
-	for path in ["res://scripts/ui/raid/b_raid_roster.gd", "res://scripts/ui/raid/b_raid_view.gd", "res://scripts/ui/raid/b_raid_shelf.gd",
-			"res://scripts/ui/raid/look/raid_crew_look.gd"]:
-		var src: String = FileAccess.get_file_as_string(path)
-		assert_false(src.contains("ImplantChip") or src.contains("imxI"), "%s draws no implant chips" % path)

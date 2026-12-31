@@ -21925,3 +21925,11 @@ Open questions for the designer:
 - `BCityMap._building_near` asks for the distance before it looks at the street beside a building. The same building wins, as the nearest one that passes is the same in either order.
 - `BCampaignSession.move`: a card or SEND IT changes the fight alone, so the cell, the archive and the crew's book are not read again after it.
 - `FwContent.acting_statuses` is looked up once, not for every wedge and action; `FwResolver.count` is the engine's own count.
+
+### The port's old raid screens are gone (2026-12-31)
+- Deleted: 31 scripts of `scripts/ui/raid/` (`BRaidView` and what only it used), `raid_noir_stage.tres`, the 17 labs that filmed only them (four more lost their raid part) and the tests of their look. A raid is briefed and fought in the city.
+- Seven scripts there stay, because the map behind NETWORK, the class pick and the HQ use them: `b_raid_look`, `b_raid_place_model`, `look/raid_glyphs`, `raid_look`, `raid_look_marks`, `raid_stop_marks`, `raid_stop_marks_layer`.
+- The rules of the old raid stay with their tests: a save is its moves played again. The two campaigns played by mouse let the rules play the raids (`b_flow_driver.gd`, the golden's own moves).
+- Where no city stands (only without a renderer, so in tests) the brief is a stand-in page. The game does not decide a raid by itself there.
+- The two bots that play a campaign through the listed moves let the rules play an old raid; the listing says "the raid waits in the city".
+- The options no longer list the old screens' keys (Z, W A S D, Tab, V in a raid).
