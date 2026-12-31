@@ -1,109 +1,39 @@
 # Report: city (newest first)
 
-# HQ AND MARKET, THE TABS, AND PAINT THAT TRAVELS: b692360b1
+# THE MAP LEADS: ddaaea53a
 
-On batch 23 (6e97064a9), with panels b29ad80f1 merged in. For batch 25.
+On 87eb7a85f. **For the critics:** `films/city_five_states.jpg`, single pictures in `films/city_states/`. **For you:** `films/city_before_after.jpg` (left 87eb7a85f, right now), `films/city_before_after_blurred.jpg`, and `films/city_win_line.mp4` (a win told, with the new line).
 
-**Films:** `films/city_round_joined.mp4` (a whole round with the new row; made at 3777e7d1f, before the paint and batch 23) and `films/wedge_paint_spin.mp4` (two turns of the four-wedge fight, b692360b1; the wheel spins at about 0:10).
+**1. The climax.** When SOLACE HQ can be attacked its disc is the largest on the map (radius 33), with a yellow shaft round the green tower and a big yellow name. All the rest of the city is a quarter darker while it waits, ours too. The top of the tower and of the shaft leave the picture behind the Heat bar.
 
-**What is new**
-- Lower left: HQ and MARKET are doors, the credits stand beside them. HQ opens the table of notebooks, MARKET opens it at WAR CHEST. The hand is always the people. The MENU sticker is gone.
-- PAUSE, HQ and CREW come only when the news of a run are told.
-- Leaving says "CONTINUE on the title picks it up", no BREACH.
-- **Paint:** a wedge of ours is painted once, where it stands then; blots, torn edge, splashes and drips turn with it. No jump, at most the number of pictures of before. The blurred icon under the sign stays upright.
+**2. Our ground.**
+- Each quarter keeps one warm hue (amber, pink, orange-red, warm white); no two neighbours share one, and a test checks that.
+- About half of the small lights are gone (the shader's lamp share is 46 % of before); the rest stand in clusters on 29 % of the ground. Counted as bright pixels the drop is smaller, 14 % in the last picture and 27 % in the fourth, because that count also takes lit roofs for lights.
+- Great blocks of ours are landmarks with a line of light round each step. Ink lies between quarters.
+- One lime line runs round all that is ours, along the bank. It closes round a new place once our light is all over it. The lime is only this line, not lights at the edge.
 
-**Questions**
-1. The drips turn with the wedge, as dried paint, so after a spin they no longer run down; pools can stand at the outer rim. I would keep it: running them anew would be the jump again. Fine?
-2. Seen in the spin film, old, not from this change: **the numbers and our icons stand still while the wedges turn below them**, and jump over at the end. Cause: `FwSvgText.draw_item` sets the drawing back to no turn after each text, and the crisp icons drawn after it lose the turn too. Mending it changes the look of the fight (the hub must then be kept still), so I left it to fight and told them.
+**3. Hurt.** House's bar is half as large again. At 3 tenths or less, house and bar flicker red 1.5 times a second (limit 3); reduce motion: steady red. A place the last raid took lies in a dark red scar with embers. It stays until the next raid is over or the place is won back; I took that as "the next turn", say if you mean the next run.
 
-**Tests**
-- 8 scripts (city page, run's end, the bot, wheel paint, fight flow, id sort, suite): 50 tests, 0 failing. Schema smoke test: exit 0.
-- An earlier run before batch 23 (140 scripts, stopped with one of three shards unfinished) had three red scripts: test_tools1_bot, test_no_bare_id_sort (panels had mended both) and test_b_run_end (I took runend's own two lines). All three are green now.
-- The wide run on b692360b1 is going; its result comes here.
-- Not seen on film: the table of notebooks opened from the city, and the flare after a raid (waits for cityraid). Full suite not run.
-# STICKER DOORS, WHAT MOVE IN SHOWS, A RAID FROM THE CITY: 2648d58c7
+**4. Raid waiting.** DEFEND is 1.5 times as large and pink, NETWORK white.
 
-On batch 24 (bbf5a785b), with cityraid d1add5bb3 merged in. **Its wide run is going; take it only when the result stands here.**
+**5. Signs.** SOLACE HQ's name is larger and white while shut. TIER is a size larger. My proposal, built: a place out of reach has no disc until it is pointed at, then it says why. A lost place has the red slash, its name and LOST in red. LOST is a new word on the map: yours to approve.
 
-**The wide run on b692360b1 (119 scripts) was not green.** Take 2648d58c7 instead. What it found:
-- test_b_city_page: the sign of our HQ was drawn far off the screen and the engine complained. Mended: signs off the screen are not drawn.
-- test_the_climb: (a) runend's end of a run took over a fight lost on the climb, which its own comment rules out ("their HQ has no street"); one condition added in `b_run_end.gd`. (b) a lock left behind: your own line of batch 24.
-- One shard broke off while test_b_city_page ran; its other scripts passed alone. Cause not found; it may be the crash you gave to end.
+**6. The hint's arrow** ends at the nearest place ahead, here NORTH MAST.
 
-**Films:** `films/city_doors.mp4` (HQ, MARKET, the table; 12 s) and `films/city_round_joined.mp4` (new).
+**The blurred check,** brightness of 255: first picture ours 116, Solace 85, bay 50. Last picture ours 59, Solace 47, bay 52. Before this round the last was 74, 53, 58: the quarter of darkness costs that, and our lead over Solace fell from 21 to 12. If the critics call the last picture dull, turn `finale_dark` (0.25) down first.
 
-**Done**
-- HQ and MARKET are white stickers, the corner peels, credits in lime beside them.
-- **Key H:** the HQ tab at the top has the same key and opened the ARCHIVE. On the city both now open the table of notebooks (the ARCHIVE is one of them) and close it again. Two small additions in panels' files (`PanelPlace.hq`, `PanelLayer.open`).
-- MOVE IN: only RUNS START HERE. The places were not hollow yet while it was pointed at; now their lamps go out then.
-- The way up ends with any press, as before (test_b_city_page's flows end it that way).
-- City to raid and back: in cityraid's film (`bh6_raid_in_the_game.mp4`) there is no cut on the way home, the places come up again and flare. Next cityraid gives the map the real start and way, so the red way is the same before and after DEFEND.
+**Found and fixed on the way:** the line made errors down in the street, where half of it lies behind the camera. It is drawn on the map only.
 
-**Tests so far on this state's parts:** city page 10, climb 13, each 0 failing, both before batch 24 was merged.
-# FOR BATCH 26: 8b31adc74 IS GREEN
+**Tests:** 558 chosen by the difference and 140 more, 0 failing, 8 pending (they need a window), at e3b407d0f. After the last change (two shader files) 160 again, 0 failing. The full suite was not run.
 
-On batch 25 (561ea7fa9), with cityraid 66c545ac3 (the map shows the way a raid really takes, none before it is known).
+**Cost:** 15 draw calls and 247 000 triangles, as before. On the software renderer, old and new shaders in turn: 598 and 647 ms, 687 and 707 ms. So 3 to 8 % slower, about as much as two runs differ. Measured before the last shader change; not measured on a real graphics card.
 
-**The wide run** (206 scripts, on 34b9eb590; 8b31adc74 adds one line to a test):
-- 0 failing tests. Two shards ran to their end (137 scripts, 1059 tests, 15 pending).
-- The third was killed by the system: **out of memory** (kernel log: this process 5 GB, all three 14 GB on a 15 GB machine). Its scripts were then run one by one: all pass. That very likely explains the broken shard of the run before too. On these machines a wide run wants `-j 2`.
-- test_panels_pages left the setting `by_mouse` changed, on the hub as well: one line puts it back. Green now.
-- Full suite not run.
+**Other views looked at,** as stills before the last change, which acts on the map only: title, Solace's quarter, a street, a raid's map. Nothing wrong. Not looked at: the first night, the end of a campaign, a saved run taken up again, the red flicker in motion (tested only).
 
-**Not seen on film yet:** the red way before DEFEND, now that it is the real one.
-**Merge note:** `raid_board_for_good.gd`: your new block kept, with cityraid's guard `view._what.is_empty()` in the condition after it.
+**Numbers** in `CityViewLookData`: our_hues, our_line, quarter_ink, finale_*, shaft, home_*. The clusters are in the shader (`cv_our_blocks`).
 
-The films of the entry below still show this state's row and doors.
-# FOR BATCH 26: TAKE 2882cc454, NOT 8b31adc74
+**A fault of mine:** my last reports went to the bottom of this file, not the top. They are in order now, newest first.
 
-**Correction:** 8b31adc74 was not green. test_visual_lint_static was red (two `Color.TRANSPARENT` in raid_board_tip.gd and raid_board_words.gd, from cityraid's merge). A selection by diff did not pick that test, so my wide run had not shown it. Mended, both take `Palette.CLEAR`; cityraid is told.
-
-**New in 2882cc454,** both seen in the film `films/city_raid_way.mp4` (9 s):
-- While a raid is at hand DEFEND and NETWORK hang in the lowest corner, where JACK IN is else. NETWORK had covered the place their way starts from.
-- The sign of a waiting level is away while a raid runs. It had stood loose over the city and over the raid board.
-- The red way starts at SILK MARKET before and after DEFEND. **Still open, cityraid's:** before it is a wavy line, after DEFEND that is wiped and drawn again as an arc.
-
-**Tests:** 13 scripts, 111 tests, 0 failing: city page, raid from the city, city view, level way, panels' raid, and the 8 that scan the sources (lints, tokens, sorts). The wide run of the entry below stands on 34b9eb590; it was not repeated for this small change. Full suite not run.
-# THE RAID IS ANNOUNCED IN RED, AND FIVE STILLS OF THE CITY: 54d5078cf
-
-On batch 26 (814cab38e).
-
-**For the critics:** `films/city_five_states.jpg`, no captions, read row by row: first evening, after a win, raid announced, HQ hurt, late campaign. The single pictures lie in `films/city_states/`. Places are won and the raid is called by the campaign's own rules; credits, Heat and the damage are set by the lab (`b_city_states.tscn`). The game's own words are in the pictures.
-
-**Film:** `films/city_raid_way.mp4` (new, 7 s). In it the name still stands 7 px higher and grazes the ring; the stills show it as it is now.
-
-**The announcement**
-- The pencil draws their real way, then **red light flares once on the place they want** (1.1 s) and its sign grows with it. I read "red flare" as light on the ground, like the flare of the open places, not as a rocket. Say so if you meant one.
-- Once for each raid, not again after buying or closing a panel. Reduce motion: only the end picture.
-
-**Two faults the film showed, mended**
-- The arrow ran over the sign of the place. It was laid while the camera still moved, and it ended where the streets end, not at the ring. It now stays on the ground and stops outside the ring.
-- The arrow crossed the name. The name stands under the ring now, as in cityraid's picture after DEFEND.
-
-**Still open, cityraid's (told):** right after DEFEND the lamps of RAVEN MAST and CRANE YARD come on for a moment, the Heat line says RAID AT 50, and the way is drawn a second time as an arc.
-
-**Tests:** chosen by diff against 814cab38e: 14 scripts, 132 tests, 0 failing (on 14c3d346b). After the last move of the name: 11 scripts, 112 tests, 0 failing, with all that scan the sources. Full suite not run.
-# A LIT CITY, BEFORE AND AFTER: f56132e27
-
-On 54d5078cf. **Look at** `films/city_before_after.jpg` (left before, right after, the five states from top to bottom). Single pictures: `films/city_states/`; new sheet `films/city_five_states.jpg`; `films/city_alive.mp4` (5 s, the traffic moves).
-
-**1. What is not ours,** all cold and a step below ours:
-- Solace's quarter glows green-white from its tower. It sinks with each power taken, so a late city also shows how weak they are.
-- Their main streets: a pale ribbon with moving head and tail lights.
-- A few quarters in neon: blue, violet, teal. No pink or amber there, those are ours.
-- The bank lies in the water, green before their tower.
-
-**2. First evening:** our ground is the warmest thing and warms the houses round it. The extra warmth fades as we grow and is gone at seven places. Less smoke while we are small; it had covered half of our ground.
-
-**3. SOLACE HQ:** the beam is green and weaker there. Lengths of the tower without power now stand in dim green instead of grey, so the whole tower can be read; what burns is clearly brighter. The light at its foot stays yellow: it can be taken.
-
-**Cost:** 15 draw calls and 247 000 triangles, before and after. Time of a picture on the software renderer: 530 ms before, 550 and 556 after (4 to 5 %). Not measured on a real card.
-
-**The same light is in every view of the one city.** I looked at the title's skyline with the tower, a street, a room's door and a raid's map: nothing wrong there. Not looked at: the first night and the end of a campaign in motion.
-
-**All of it can be turned** in `CityViewLookData`: core_quarter, neon_life, traffic_life, bank_life, our_glow, their_beam.
-
-**Tests:** 7 scripts chosen by diff, 96 tests; then 16 with title, first night, world, tower and all that scan the sources, 140 tests; 0 failing in both. Full suite not run.
 # THE LIT CITY HAS SHAPES: 87eb7a85f
 
 On f56132e27. **For the critics:** the new sheet `films/city_five_states.jpg`, single pictures in `films/city_states/`. **For you:** `films/city_before_after.jpg` (left f56132e27, right now) and `films/city_before_after_blurred.jpg` (the same, blurred by 40 px).
@@ -127,6 +57,116 @@ On f56132e27. **For the critics:** the new sheet `films/city_five_states.jpg`, s
 **Tests:** 5 scripts by diff, 57 tests; then 16 scripts with title, world, first night, tower and all that scan the sources, 157 tests; 0 failing in both. New test for the main roads. Full suite not run.
 
 **Still open, cityraid's:** right after DEFEND the lamps of two places flash, the Heat line says RAID AT 50 and their way is drawn again as an arc.
+# A LIT CITY, BEFORE AND AFTER: f56132e27
+
+On 54d5078cf. **Look at** `films/city_before_after.jpg` (left before, right after, the five states from top to bottom). Single pictures: `films/city_states/`; new sheet `films/city_five_states.jpg`; `films/city_alive.mp4` (5 s, the traffic moves).
+
+**1. What is not ours,** all cold and a step below ours:
+- Solace's quarter glows green-white from its tower. It sinks with each power taken, so a late city also shows how weak they are.
+- Their main streets: a pale ribbon with moving head and tail lights.
+- A few quarters in neon: blue, violet, teal. No pink or amber there, those are ours.
+- The bank lies in the water, green before their tower.
+
+**2. First evening:** our ground is the warmest thing and warms the houses round it. The extra warmth fades as we grow and is gone at seven places. Less smoke while we are small; it had covered half of our ground.
+
+**3. SOLACE HQ:** the beam is green and weaker there. Lengths of the tower without power now stand in dim green instead of grey, so the whole tower can be read; what burns is clearly brighter. The light at its foot stays yellow: it can be taken.
+
+**Cost:** 15 draw calls and 247 000 triangles, before and after. Time of a picture on the software renderer: 530 ms before, 550 and 556 after (4 to 5 %). Not measured on a real card.
+
+**The same light is in every view of the one city.** I looked at the title's skyline with the tower, a street, a room's door and a raid's map: nothing wrong there. Not looked at: the first night and the end of a campaign in motion.
+
+**All of it can be turned** in `CityViewLookData`: core_quarter, neon_life, traffic_life, bank_life, our_glow, their_beam.
+
+**Tests:** 7 scripts chosen by diff, 96 tests; then 16 with title, first night, world, tower and all that scan the sources, 140 tests; 0 failing in both. Full suite not run.
+
+# THE RAID IS ANNOUNCED IN RED, AND FIVE STILLS OF THE CITY: 54d5078cf
+
+On batch 26 (814cab38e).
+
+**For the critics:** `films/city_five_states.jpg`, no captions, read row by row: first evening, after a win, raid announced, HQ hurt, late campaign. The single pictures lie in `films/city_states/`. Places are won and the raid is called by the campaign's own rules; credits, Heat and the damage are set by the lab (`b_city_states.tscn`). The game's own words are in the pictures.
+
+**Film:** `films/city_raid_way.mp4` (new, 7 s). In it the name still stands 7 px higher and grazes the ring; the stills show it as it is now.
+
+**The announcement**
+- The pencil draws their real way, then **red light flares once on the place they want** (1.1 s) and its sign grows with it. I read "red flare" as light on the ground, like the flare of the open places, not as a rocket. Say so if you meant one.
+- Once for each raid, not again after buying or closing a panel. Reduce motion: only the end picture.
+
+**Two faults the film showed, mended**
+- The arrow ran over the sign of the place. It was laid while the camera still moved, and it ended where the streets end, not at the ring. It now stays on the ground and stops outside the ring.
+- The arrow crossed the name. The name stands under the ring now, as in cityraid's picture after DEFEND.
+
+**Still open, cityraid's (told):** right after DEFEND the lamps of RAVEN MAST and CRANE YARD come on for a moment, the Heat line says RAID AT 50, and the way is drawn a second time as an arc.
+
+**Tests:** chosen by diff against 814cab38e: 14 scripts, 132 tests, 0 failing (on 14c3d346b). After the last move of the name: 11 scripts, 112 tests, 0 failing, with all that scan the sources. Full suite not run.
+
+# FOR BATCH 26: TAKE 2882cc454, NOT 8b31adc74
+
+**Correction:** 8b31adc74 was not green. test_visual_lint_static was red (two `Color.TRANSPARENT` in raid_board_tip.gd and raid_board_words.gd, from cityraid's merge). A selection by diff did not pick that test, so my wide run had not shown it. Mended, both take `Palette.CLEAR`; cityraid is told.
+
+**New in 2882cc454,** both seen in the film `films/city_raid_way.mp4` (9 s):
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner, where JACK IN is else. NETWORK had covered the place their way starts from.
+- The sign of a waiting level is away while a raid runs. It had stood loose over the city and over the raid board.
+- The red way starts at SILK MARKET before and after DEFEND. **Still open, cityraid's:** before it is a wavy line, after DEFEND that is wiped and drawn again as an arc.
+
+**Tests:** 13 scripts, 111 tests, 0 failing: city page, raid from the city, city view, level way, panels' raid, and the 8 that scan the sources (lints, tokens, sorts). The wide run of the entry below stands on 34b9eb590; it was not repeated for this small change. Full suite not run.
+
+# FOR BATCH 26: 8b31adc74 IS GREEN
+
+On batch 25 (561ea7fa9), with cityraid 66c545ac3 (the map shows the way a raid really takes, none before it is known).
+
+**The wide run** (206 scripts, on 34b9eb590; 8b31adc74 adds one line to a test):
+- 0 failing tests. Two shards ran to their end (137 scripts, 1059 tests, 15 pending).
+- The third was killed by the system: **out of memory** (kernel log: this process 5 GB, all three 14 GB on a 15 GB machine). Its scripts were then run one by one: all pass. That very likely explains the broken shard of the run before too. On these machines a wide run wants `-j 2`.
+- test_panels_pages left the setting `by_mouse` changed, on the hub as well: one line puts it back. Green now.
+- Full suite not run.
+
+**Not seen on film yet:** the red way before DEFEND, now that it is the real one.
+**Merge note:** `raid_board_for_good.gd`: your new block kept, with cityraid's guard `view._what.is_empty()` in the condition after it.
+
+The films of the entry below still show this state's row and doors.
+
+# STICKER DOORS, WHAT MOVE IN SHOWS, A RAID FROM THE CITY: 2648d58c7
+
+On batch 24 (bbf5a785b), with cityraid d1add5bb3 merged in. **Its wide run is going; take it only when the result stands here.**
+
+**The wide run on b692360b1 (119 scripts) was not green.** Take 2648d58c7 instead. What it found:
+- test_b_city_page: the sign of our HQ was drawn far off the screen and the engine complained. Mended: signs off the screen are not drawn.
+- test_the_climb: (a) runend's end of a run took over a fight lost on the climb, which its own comment rules out ("their HQ has no street"); one condition added in `b_run_end.gd`. (b) a lock left behind: your own line of batch 24.
+- One shard broke off while test_b_city_page ran; its other scripts passed alone. Cause not found; it may be the crash you gave to end.
+
+**Films:** `films/city_doors.mp4` (HQ, MARKET, the table; 12 s) and `films/city_round_joined.mp4` (new).
+
+**Done**
+- HQ and MARKET are white stickers, the corner peels, credits in lime beside them.
+- **Key H:** the HQ tab at the top has the same key and opened the ARCHIVE. On the city both now open the table of notebooks (the ARCHIVE is one of them) and close it again. Two small additions in panels' files (`PanelPlace.hq`, `PanelLayer.open`).
+- MOVE IN: only RUNS START HERE. The places were not hollow yet while it was pointed at; now their lamps go out then.
+- The way up ends with any press, as before (test_b_city_page's flows end it that way).
+- City to raid and back: in cityraid's film (`bh6_raid_in_the_game.mp4`) there is no cut on the way home, the places come up again and flare. Next cityraid gives the map the real start and way, so the red way is the same before and after DEFEND.
+
+**Tests so far on this state's parts:** city page 10, climb 13, each 0 failing, both before batch 24 was merged.
+
+# HQ AND MARKET, THE TABS, AND PAINT THAT TRAVELS: b692360b1
+
+On batch 23 (6e97064a9), with panels b29ad80f1 merged in. For batch 25.
+
+**Films:** `films/city_round_joined.mp4` (a whole round with the new row; made at 3777e7d1f, before the paint and batch 23) and `films/wedge_paint_spin.mp4` (two turns of the four-wedge fight, b692360b1; the wheel spins at about 0:10).
+
+**What is new**
+- Lower left: HQ and MARKET are doors, the credits stand beside them. HQ opens the table of notebooks, MARKET opens it at WAR CHEST. The hand is always the people. The MENU sticker is gone.
+- PAUSE, HQ and CREW come only when the news of a run are told.
+- Leaving says "CONTINUE on the title picks it up", no BREACH.
+- **Paint:** a wedge of ours is painted once, where it stands then; blots, torn edge, splashes and drips turn with it. No jump, at most the number of pictures of before. The blurred icon under the sign stays upright.
+
+**Questions**
+1. The drips turn with the wedge, as dried paint, so after a spin they no longer run down; pools can stand at the outer rim. I would keep it: running them anew would be the jump again. Fine?
+2. Seen in the spin film, old, not from this change: **the numbers and our icons stand still while the wedges turn below them**, and jump over at the end. Cause: `FwSvgText.draw_item` sets the drawing back to no turn after each text, and the crisp icons drawn after it lose the turn too. Mending it changes the look of the fight (the hub must then be kept still), so I left it to fight and told them.
+
+**Tests**
+- 8 scripts (city page, run's end, the bot, wheel paint, fight flow, id sort, suite): 50 tests, 0 failing. Schema smoke test: exit 0.
+- An earlier run before batch 23 (140 scripts, stopped with one of three shards unfinished) had three red scripts: test_tools1_bot, test_no_bare_id_sort (panels had mended both) and test_b_run_end (I took runend's own two lines). All three are green now.
+- The wide run on b692360b1 is going; its result comes here.
+- Not seen on film: the table of notebooks opened from the city, and the flare after a raid (waits for cityraid). Full suite not run.
+
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
