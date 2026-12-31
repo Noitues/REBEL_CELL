@@ -22121,4 +22121,4 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 
 ## 2026-12-31: The case file after batch 30: three lines that were no longer true (group end)
 - Raids on the city are told by what they are about: NOTHING FOUND or EVIDENCE FOUND, with what our HQ lost of it; it said HELD and "HQ HIT, HELD" also when our HQ was not hit. PURGE stands only before a raid the rules call one (today none).
-- The report counts raids "without result" (all evidence burned) instead of "clean" and "damaged", which counted raids that found evidence as clean. NETWORK AT CLOSURE is SITES AT CLOSURE. Wording: the helper's choice.
+- The report counts raids "without result" (all evidence burned) instead of "clean" and "damaged", which counted raids that found evidence as clean. NETWORK AT CLOSURE is SITES AT CLOSURE, exploits are hacks as everywhere else, and nobody is "reserve": whoever is at home and not benched stands in the raid. Wording: the helper's choice.

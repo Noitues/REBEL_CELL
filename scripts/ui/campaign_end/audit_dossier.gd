@@ -176,9 +176,9 @@ func report_lines() -> PackedStringArray:
 		out.append(field(tr("STATUS"), "%s  (%s)" % [tr(style.verb), facts.closed_by if facts.closed_by != "" else "HQ LOST"]))
 	out.append("")
 	out.append(tr("ACTIVITY"))
-	out.append("  " + field(tr("netruns"), tr("%d   (%d operatives lost)") % [f.runs_started, f.deaths]))
+	out.append("  " + field(tr("netruns"), "%d   (%d of the crew lost)" % [f.runs_started, f.deaths]))
 	out.append("  " + field(tr("raids"), _raids()))
-	out.append("  " + field(tr("exploits"), tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
+	out.append("  " + field("hacks", tr("%d / %d extracted") % [f.exploits_held, f.exploits_total]))
 	if f.schematics != DossierFacts.NOT_KEPT:
 		out.append("  " + field(tr("schematics"), tr("%d held") % f.schematics))
 	out.append("")
@@ -391,7 +391,7 @@ func _build_personnel() -> void:
 		elif String(r["post"]) != "":
 			fate = tr("AT LARGE (stationed: %s)") % String(r["post"])
 		else:
-			fate = tr("AT LARGE (reserve)")
+			fate = tr("AT LARGE")
 		var fate_label := _typed(fate, FIELD_PX, false, Palette.END_STAMP_RED if not alive else Palette.END_TYPE_INK)
 		fate_label.name = "Fate"
 		fate_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
