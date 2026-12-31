@@ -111,7 +111,11 @@ static func note_trap(s: RaidBState, t: RaidBTrap) -> void:
 	for talent in s.rules.talents:
 		var fits := talent.kind == t.kind or talent.kind == "ANY" or talent.kind == "COPY" and q != null and q.kind == "FIXER" or talent.id == "RESON" and t.kind == "FIRE"
 		if fits and not _QUIET.has(talent.id) and at(s, talent.id, t.corner):
-			note(s, talent.id, talent.title, t.corner)
+			if talent.id == "HAGGLE":
+				s.haggled += s.rules.haggle
+				note(s, talent.id, "+%d credits" % s.rules.haggle, t.corner)
+			else:
+				note(s, talent.id, talent.title, t.corner)
 	var more := more_at(s, t.kind, t.corner)
 	if more:
 		note(s, t.kind, "+%d" % more, t.corner)

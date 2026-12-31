@@ -99,11 +99,6 @@ func aim(n: int, to: int) -> String:
 	return RaidBLaying.aim(state, n, to)
 
 
-## A HAGGLER turns the ready trap on corner `n` into another kind.
-func retool(n: int, kind: String) -> String:
-	return RaidBLaying.retool(state, n, kind)
-
-
 ## Everything that can still be set off, whether or not it would do anything now.
 func ready() -> Array[RaidBUse]:
 	return RaidBTargets.ready(state)
