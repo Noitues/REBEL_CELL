@@ -65,6 +65,11 @@ func line() -> Dictionary:
 	return trip.line() if trip != null else {"to": to_of(gs), "way": PackedVector2Array()}
 
 
+## What the traps do in the raid that waits, by kind; empty until its streets are found.
+func trap_words() -> Dictionary:
+	return trip.live.model.data.get("trap_words", {}) if trip != null else {}
+
+
 ## The place the next raid on the campaign of `session` comes for.
 static func to_of(session: BCampaignSession) -> int:
 	var ground := RaidBFought.ground()

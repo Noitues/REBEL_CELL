@@ -274,6 +274,10 @@ func _goods(pg: Control) -> void:
 	head.name = "GoodsHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
+	var one: Label = NotebookPieces.pen("TAKE ONE", PEN_PX + 2)
+	one.name = "TakeOne"
+	one.position = Vector2(pg.size.x - PAD.x - one.size.x, y + (head.size.y - one.size.y) * 0.5)
+	pg.add_child(one)
 	y += head.size.y + 10.0
 	for i in offers.size():
 		if String((offers[i] as Dictionary)["kind"]) != "op":

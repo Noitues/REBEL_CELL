@@ -21854,6 +21854,36 @@ Open questions for the designer:
 - Won, its ring breaks like any other and the store behind it stands open. Nothing is given: the guided fight pays nothing. Left by SKIP GUIDE or lost, the page goes off the ring and the door stays shut (`LockStays`).
 - The house counts as walked afterwards, also when the guide was skipped: it is where the run comes from.
 - Every won or lost fight in the street: the ring that breaks or drains is the one after the last turn (`BStage._ring_now`). It was the one before it, and it took the page's own ring away while that faded.
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+## The first hour, played by somebody who knows nothing (firstnight, 2026-12-31)
+
+Played by the mouse from the title over the guided fight and the first run to the city, HQ, MARKET and the first raid (`tools/transition_lab/b_hour_lab.tscn`; most fights
+were won, and the Heat raised to 25, by dev moves). Mended:
+
+- What is chosen by its picture is chosen by its words and its paper too: the whole sheet of an operative, the words beside a doctrine. A press on the paper of an open book of HQ no longer puts the
+  book away; a press beside it does.
+- A doctrine in hand lights every free place of the wheel in its colour (`HqWheel.FREE_LIGHT`). In a fight the wedges the held card cannot go on are dark (`FwFightOverlay.BARRED_ALPHA`).
+- The credits in the log of a won fight are all that were stolen, not a part of them.
+- The arrow of PUT SOMEONE ON A PLACE ends at the chosen place, that of "This is what will happen" at the number that was struck out. SEND IT is dim once the fight is over, also under the pointer.
+- FOR THIS RAID: a card that is pointed at says what it does, in the raid's own words (`RaidBTrapWords`), before it is paid for.
+- QUIT: the wall of our house sinks into the dark like those beside it (`OurHouse.set_dark`). It kept its brick because only the city's own houses knew that the light goes for good.
+
+New words, proposals until the designer has seen them: GO IN (the sign of a chosen room), TAKE ONE (the stickers of a won fight, the STOLEN GOODS after a run).
+
+Open questions for the designer:
+
+- **The MAINFRAME sells for the boss's deck only.** Its stickers and UPGRADE go to the Takeover deck; the four-wedge fights of the street use another (`fw_cards`). Whoever buys CALIBRATE for $8 in the
+  first run never sees it in the fights that follow, and nothing says so. Default: it sells four-wedge stickers, as the reward after a fight does.
+- **A trap on the road springs only when it is pressed**, and nothing says so: a JAM was bought, laid, driven over, and did nothing. Default: in the first raid the word PRESS in marker beside the ring the
+  first time somebody stands in reach.
+- **NETWORK** opens the port's old map (E3.T3, READY . GOES), another game to a newcomer. Default: hidden in the first campaign until its last uses are on the city.
+- ISSUE on the wares of the MAINFRAME. Default: BUY.
 - A run lost at their HQ ends in the one picture too (`EndCore`): the room goes dark, the camera goes back out of the Core's window, tips over and falls beside the Core to over the
   lit city. The last room has a door and the night behind it: that opens and the camera falls out there. Caught by the safety net it stays before the window. Taking their HQ stays the campaign's end.
 - What a run hung in the Core belongs to `HelixWindows`: it opens the halls that look at the eye, for the run's rig, and by itself after the page has gone until the city has the picture.
