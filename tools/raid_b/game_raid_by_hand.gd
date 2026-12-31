@@ -22,9 +22,10 @@ func _ready() -> void:
 	_pointer.draw.connect(_draw_pointer)
 	add_child(_pointer)
 	_campaign(_number("--seed=", 2), _number("--sites=", 3), _number("--raid=", 1))
+	_say("open: %s, %s" % [_game.gs.c.screen, _game.view])
 	await _until(func() -> bool: return _game.view is BCityPage)
 	var page := _game.view as BCityPage
-	await _until(func() -> bool: return page.sign_of(&"raid") != null and page.round.view.stands())
+	await _until(func() -> bool: return page.sign_of(&"raid") != null)
 	page.raid_done.connect(func() -> void: _home = true)
 	await _wait(2.0)
 	_say("a raid waits: Heat %d, ours %s" % [_game.gs.c.heat, page.facts.model.ours])

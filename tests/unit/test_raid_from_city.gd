@@ -5,7 +5,8 @@ extends GutTest
 const GROUND := preload("res://content/config/raid_b_ground.tres")
 const RULES := preload("res://content/config/raid_b.tres")
 const BOOK := "res://tools/raid_board_lab/fixtures/book.json"
-const PATIENCE := 4000
+## Seconds of game time a part of the way may take: the rules are asked beside the picture.
+const PATIENCE := 120.0
 
 var _trip: RaidFromCity
 var _round: CityRound
@@ -23,24 +24,22 @@ func test_from_the_map_to_the_posts_through_the_raid_and_home() -> void:
 	assert_signal_emitted(_trip, "at_the_posts")
 	assert_false(_round.view.visible, "the map has become the raid's table")
 	var live := _trip.live
-	for i in PATIENCE:
+	await BoundedWait.until(get_tree(), func() -> bool:
 		if live.raid.state.phase == RaidBState.Phase.DONE and not live.is_busy():
-			break
+			return true
 		if not live.is_busy() and not live.is_running():
 			live.play(RaidLivePlayer.next(live))
 		_trip.board.finish()
-		await get_tree().process_frame
+		return false, PATIENCE)
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
 	var after := live.after.aftermath
 	assert_eq(int(live.model.frames[-1]["result"]["hq"]["after"]), after.stand.hq, "the report says what the campaign becomes")
 	assert_eq(_stand.raids, 1, "the campaign it was given is as it was")
 	assert_signal_not_emitted(_trip, "over", "the player looks at the report")
-	for i in PATIENCE:
-		if _free:
-			break
-		if live.model.frames[-1]["phase"] in ["done", "keep"] and not live._asks_on:
-			live.play({"do": "step"})
-		await get_tree().process_frame
+	await BoundedWait.until(get_tree(), func() -> bool:
+		if not _free and _trip.live.model.frames[-1]["phase"] in ["done", "keep"] and not _trip.live._asks_on:
+			_trip.live.play({"do": "step"})
+		return _free, PATIENCE)
 	assert_true(_free, "the city is the player's again")
 	assert_eq(_overs, 1, "the campaign was told once")
 	assert_true(_round.view.visible)

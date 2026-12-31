@@ -8,13 +8,9 @@ signal intent(id: String)
 ## The city is the player's again, or, `lost`, the campaign is over with our HQ.
 signal ended(lost: bool)
 
-const MOVE := "raid_b:"
 const GROUND: RaidBGroundData = preload("res://content/config/raid_b_ground.tres")
 const RULES: RaidBData = preload("res://content/config/raid_b.tres")
 const BOOK := "res://content/config/raid_board_book.json"
-
-static var _ground: RaidBGround
-static var _city := ""
 
 var gs: BCampaignSession
 var trip: RaidFromCity
@@ -36,18 +32,9 @@ func _init(page: BCityPage) -> void:
 	waits = _reads.waiting(gs, GROUND.last_kind)
 	if waits == null:
 		return
-	var ground := the_ground()
+	var ground := RaidBFought.ground()
 	_scout = RaidBScout.new(ground, ground.the_city())
 	_scout.ask(waits.stand, waits.kind, waits.hard)
-
-
-## The city as the raid's rules see it: made once, from the city the campaign is played on.
-static func the_ground() -> RaidBGround:
-	var path := (load(TitleCityLook.CONFIG_PATH) as TitleCityLook).city
-	if _ground == null or _city != path:
-		_city = path
-		_ground = RaidBGround.new(RaidBCity.new(_map(), GROUND), GROUND)
-	return _ground
 
 
 static func _map() -> RaidBoardCity:
@@ -93,7 +80,7 @@ func _comes(_then: RaidBStand) -> Array:
 
 
 func _over(_a: RaidBAftermath) -> void:
-	intent.emit(MOVE + JSON.stringify(trip.live.moves))
+	intent.emit(RaidBFought.MOVE + ":" + JSON.stringify(trip.live.moves))
 
 
 ## The rules have answered: the city as the campaign has it now.

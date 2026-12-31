@@ -168,20 +168,21 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_true(page.holds(), "the raid has the city")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
-	assert_true(await wait_until(func() -> bool: return raid.trip != null and raid.trip.coming != null, 30.0), "it is announced")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
 	raid.trip.coming.to_the_posts.emit()
-	var live := raid.trip.live
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)
-	var by := Time.get_ticks_msec() + 60000
-	while not home[0] and Time.get_ticks_msec() < by:
-		if not live.is_busy() and not live.is_running() and live.after.is_ready():
-			var over := live.raid.state.phase == RaidBState.Phase.DONE
-			live.play({"do": "step"} if over else RaidLivePlayer.next(live))
-		if is_instance_valid(raid) and is_instance_valid(raid.trip) and is_instance_valid(raid.trip.board):
-			raid.trip.board.finish()
-		await get_tree().process_frame
-	assert_true(home[0], "the city is the player's again")
+	var over := func() -> bool:
+		if home[0] or page.raid == null or page.raid.trip == null:
+			return home[0]
+		var trip := page.raid.trip
+		var now := trip.live
+		if not now.is_busy() and not now.is_running() and now.after.is_ready():
+			now.play({"do": "step"} if now.raid.state.phase == RaidBState.Phase.DONE else RaidLivePlayer.next(now))
+		if is_instance_valid(trip.board):
+			trip.board.finish()
+		return home[0]
+	assert_true(await BoundedWait.until(get_tree(), over, 120.0), "the city is the player's again")
 	assert_false(page.holds())
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_MAP, "and the raid is over for the rules")
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")

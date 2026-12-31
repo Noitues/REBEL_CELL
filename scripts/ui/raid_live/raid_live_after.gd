@@ -42,7 +42,7 @@ func close(s: RaidBState) -> Dictionary:
 		var w := s.order.world
 		_aside.ask(func() -> RaidBKeep:
 			var order := next.order(w, after.stand, comes[0], comes[1])
-			return null if order == null else RaidBKeep.new(next.ground, NUMBERS, s.rules, after, order))
+			return null if order == null else RaidBKeep.new(next.ground, NUMBERS, s.rules, after, order, 0, s.map))
 	return _facts(s)
 
 

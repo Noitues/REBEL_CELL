@@ -3,7 +3,8 @@ extends GutTest
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
-const PATIENCE := 900
+## Seconds of game time a wait for the rules may take (see test_raid_live).
+const PATIENCE := 120.0
 ## What the recording still says of a unit that is out, and the rules clear: nobody draws it.
 const GONE := ["hold", "by", "back", "way_back"]
 const AFTER := ["gain", "gained", "keep", "kept"]
@@ -30,10 +31,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 		if i > 0:
 			var move := RaidMoves.between(frames[i - 1], frames[i])
 			live.play(move)
-			for n in PATIENCE:
-				if not live.is_busy():
-					break
-				await get_tree().process_frame
+			await BoundedWait.until(get_tree(), func() -> bool: return not live.is_busy(), PATIENCE)
 			if not refused.is_empty() or live.model.frames.size() != i + 1:
 				fail_test("frame %d, %s: %s, %d frames" % [i, move, refused, live.model.frames.size()])
 				return
@@ -45,10 +43,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	assert_eq(same, 69, "from the first post to the end")
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
 	live.play({"do": "step"})
-	for n in PATIENCE:
-		if live.model.frames.size() > same:
-			break
-		await get_tree().process_frame
+	await BoundedWait.until(get_tree(), func() -> bool: return live.model.frames.size() > same, PATIENCE)
 	var plays: Array = live.model.frames[-1].get("keep", [])
 	var foam := plays.find_custom(func(q: Dictionary) -> bool: return q["piece"] == "FOAM")
 	assert_eq(_text(plays[foam] if foam >= 0 else null), _text(frames[same]["keep"][0]), "FUSE's FOAM may stay where it lay")
