@@ -1,5 +1,21 @@
 # Report: city (newest first)
 
+# PAIRS FOR POINT 1, SPECKLE AND EMPTY PLATES: c5148f8d6
+
+`films/pairs/1_…5_…_before.jpg` (9f936b9b1) and `_after.jpg`: same state, same camera, 1920x1080, no captions. **Only point 1 is in them**: khaki, red, the tower and the black badge are still the old ones.
+
+- **Windows** of theirs burn only in the hearts of quarters, as bands of lit floors, no longer as dots. Each heart has the light of its shops: teal, blue, pale, one in four warm sodium.
+- **Planes** between are two steps above black, ink edges stay.
+- **Empty plates:** the city has 141 blocks without a house, that was the slab beside Solace and the black area at the right. They are yards now, and so are the bare pieces of other blocks: rows of containers, sheds, half-built houses, cranes, pits, floodlights.
+- **High houses** in four clusters, not two or three: the fourth stands beside the way from our HQ to Solace, else the title lost its skyline. Everywhere else 50 m at most.
+- The water holds a little more light.
+
+**It is the same city everywhere**, so the title changes too: other towers right of Solace, a crane in the distance (`films/pairs/title_after.jpg`). For world: the start picture has to be taken again.
+
+**Cost of the city view:** 293 000 triangles (247 000 before), 80 draws (15 before, by rooms' tiles), 707 ms against 704 ms at 9f936b9b1 on the software renderer.
+
+**Tests:** the ones for the far city pass (11 of 11, two new). The wide run is on its way. Next: our hues and the lost land.
+
 # PLAN FOR THE FIVE POINTS (nothing built yet, for the critics)
 
 **First, the join:** ce65cc13b is through its tests: 834 chosen by the difference to 9f936b9b1, 0 failing, 8 pending (they need a window). The full suite was not run.
