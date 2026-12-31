@@ -9,7 +9,7 @@ const PIECE := 8.0
 ## Its light reaches so many times as far as the street is wide; over the ground (metres).
 const REACH := 3.4
 const UP := 0.6
-const ORDER := 3
+const ORDER := 4
 
 var _verts := PackedVector3Array()
 var _uv := PackedVector2Array()

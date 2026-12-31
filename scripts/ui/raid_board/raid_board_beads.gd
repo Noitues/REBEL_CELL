@@ -31,9 +31,9 @@ const SHRINKS := 0.09
 const FALLS := 0.55
 const TURNS := 0.35
 ## The way next: an arrow this far from the symbol (radii), so long and half so wide; as a bar, before a corner that is shut, so thick and half so wide.
-const TICK_AT := 2.6
-const TICK_LONG := 1.1
-const TICK_WIDE := 0.8
+const TICK_AT := 2.3
+const TICK_LONG := 0.76
+const TICK_WIDE := 0.54
 ## Its dark rim (radii); who stands this near to the line it points along is passed first.
 const TICK_RIM := 0.17
 const TICK_CLEAR := 1.5
@@ -291,7 +291,7 @@ func _tick(on: CanvasItem, u: Dictionary, at: Vector2, r: float, mates: PackedVe
 	var rim := r * TICK_RIM * open
 	var over := d.orthogonal() * rim
 	on.draw_colored_polygon(PackedVector2Array([tip + side * head + d * rim * 1.6 + over * 0.4, tip - side * head + d * rim * 1.6 - over * 0.4, foot - side * wide - d * rim - over * 1.5, foot + side * wide - d * rim + over * 1.5]), Palette.VINYL_INK)
-	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT)
+	on.draw_colored_polygon(PackedVector2Array([tip + side * head, tip - side * head, foot - side * wide, foot + side * wide]), Palette.STICKER_DIE_CUT if int(u["id"]) == _marks.first else _marks._tint(u))  # white: only the nearest to the site
 
 
 ## A row of beads in the middle of `at` for unit `u`, held as `held` says: `gap` apart, `big` with a dark `rim` round each (px); `pops`: they come one by one.

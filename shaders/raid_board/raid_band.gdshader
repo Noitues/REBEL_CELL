@@ -13,6 +13,9 @@ uniform float front = 0.0;
 uniform float bulk = 1.0;
 uniform float out_share = 0.0;
 uniform float light = 0.34;
+uniform vec4 boom = vec4(0.0); // a flashover: that part of the street burns at once, as in raid_flame.gdshader
+uniform vec4 last = vec4(0.0);
+uniform float last_runs = 0.55;
 varying vec3 at;
 
 void vertex() {
@@ -20,7 +23,10 @@ void vertex() {
 }
 
 void fragment() {
-	float there = smoothstep(0.0, 0.25, front - UV2.x) * smoothstep(0.55, 0.8, bulk);
+	float comes = UV2.x, off = distance(at.xz, boom.xy), off_last = distance(at.xz, last.xy);
+	if (off < boom.z) comes = min(comes, boom.w + 0.15 * off / boom.z);
+	if (off_last < last.z) comes = min(comes, last.w + last_runs * off_last / last.z);
+	float there = smoothstep(0.0, 0.25, front - comes) * smoothstep(0.55, 0.8, bulk);
 	if (there <= 0.0) discard;
 	float run = rc_time(TIME), y = abs(UV.y) * reach;
 	float lick = rb_noise(vec2(UV.x * 0.11, sign(UV.y) * 7.0 + run * 1.1)) * 0.6 + rb_noise(vec2(UV.x * 0.3 + 40.0, run * 2.1 + UV.y)) * 0.4;
