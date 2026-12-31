@@ -21,7 +21,7 @@ func lay(left: Control, right: Control) -> void:
 ## The raid upgrades we carry, each with what it does at its rank.
 func _upgrades(left: Control) -> void:
 	_head(left, "RAID UPGRADES", LOOK.chest_head)
-	var book := RaidBoardBook.read(RaidOfCampaign.BOOK)
+	var book := RaidBoardBook.read(RaidBoardBook.PATH)
 	var y := LOOK.chest_top
 	for q in RaidBGains.carried(gs):
 		var s := RaidUpgradeSticker.new(RaidBoardView.LOOK, book, q["id"], q["rank"])

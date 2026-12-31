@@ -14,7 +14,7 @@ const EDGE := 26.0
 var gs: BCampaignSession
 var pick := RaidBoardPick.new(RaidBoardView.LOOK)
 var none := RaidSticker.new(NONE, UiTheme.HEADING, RaidSticker.WHITE, TILT)
-var _book := RaidBoardBook.read(RaidOfCampaign.BOOK)
+var _book := RaidBoardBook.read(RaidBoardBook.PATH)
 var _asked: Array[Dictionary] = []
 var _closes := false
 

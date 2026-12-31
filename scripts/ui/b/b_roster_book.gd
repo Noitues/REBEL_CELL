@@ -571,7 +571,7 @@ func _brings(o: BOperativeState, L: Control) -> void:
 		card.position = at
 		card.set_count(1)
 		L.add_child(card)
-		L.add_child(_tip_area(Rect2(at, card.size * BRINGS_GROW), HqChestPieces.says(gs, kind)))
+		L.add_child(_tip_area(Rect2(at, card.size * BRINGS_GROW), RaidBoardCard.says(gs, kind)))
 		at.x += card.size.x * BRINGS_GROW + 14.0
 
 

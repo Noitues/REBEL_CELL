@@ -3,6 +3,8 @@ extends RefCounted
 ## The words and pieces of the raid that no frame repeats: the twelve named combos, the upgrades, the units, the classes, the sites,
 ## the lasting works, the cards that can be burned. Today the browser build's own (`tools/raid_board_lab/export_fixtures.js book`), later content. No rules in here.
 
+const PATH := "res://content/config/raid_board_book.json"
+
 ## The combos in the order of their page.
 var combos: Array = []
 var upgrades: Array = []

@@ -19,8 +19,9 @@ func lay(left: Control, right: Control) -> void:
 		var kind: String = RaidBoardView.CARDS[n][0]
 		var at := LOOK.offers_at + Vector2(n % LOOK.offers_across, n / LOOK.offers_across) * LOOK.piece_step
 		var why := RaidBBag.why(gs, kind)
+		var says := RaidBoardCard.says(gs, kind)
 		var move := "%s:%s" % [RaidBBag.BUY, kind]
-		_card(left, n, 1, at, move, why, "%s\n%s" % [says(gs, kind), why] if why != "" else says(gs, kind))
+		_card(left, n, 1, at, move, why, "%s\n%s" % [says, why] if why != "" else says)
 		_price(left, RaidBBag.price(gs, kind), at + LOOK.piece_price)
 		var have := RaidBBag.count(gs, kind)
 		if have > 0:
@@ -33,13 +34,6 @@ func lay(left: Control, right: Control) -> void:
 	for q: Array in [[RaidBShop.ROADBLOCK, "ROADBLOCKS"], [RaidBData.TRAPS[0], "TRAPS"]]:
 		_pen(right, OF % [RaidBBag.count_of_sort(gs, q[0]), RaidBBag.most(q[0]), q[1]], Vector2(LOOK.chest_head.x, y), LOOK.rule_px)
 		y += LOOK.rule_px * 1.6
-
-
-## What a piece of `kind` does in a raid of the campaign `session`.
-static func says(session: BCampaignSession, kind: String) -> String:
-	if kind == RaidBShop.ROADBLOCK:
-		return RaidBoardView.WALL_SAYS
-	return RaidBTrapWords.at_home(load(RaidBData.CONFIG_PATH) as RaidBData, session.c.raid_b.upgrades if session.c.raid_b != null else PackedStringArray(), kind)
 
 
 ## Piece `n` of the board's hand as a card with `count` dots, that sends `move`.

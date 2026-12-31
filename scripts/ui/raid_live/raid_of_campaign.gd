@@ -14,7 +14,7 @@ signal ended(lost: bool)
 
 const GROUND: RaidBGroundData = preload("res://content/config/raid_b_ground.tres")
 const RULES: RaidBData = preload("res://content/config/raid_b.tres")
-const BOOK := "res://content/config/raid_board_book.json"
+const BOOK := RaidBoardBook.PATH
 
 var gs: BCampaignSession
 var trip: RaidFromCity

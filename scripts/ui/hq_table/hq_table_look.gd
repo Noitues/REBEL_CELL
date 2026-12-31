@@ -132,7 +132,7 @@ extends Resource
 @export var piece_price := Vector2(46, 150)
 @export var pieces_foot := 118.0
 ## The raid upgrades we carry: from one to the next, and where their words start.
-@export var upgrade_row := 104.0
+@export var upgrade_row := 124.0
 @export var upgrade_words := 72.0
 ## How far words keep from the page's outer edge.
 @export var page_edge := 52.0
