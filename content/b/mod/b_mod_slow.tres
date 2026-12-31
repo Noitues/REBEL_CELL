@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Sticky Rounds"
+cost = 2
+rar = 1
+text = "Every unit it hits skips its next 1 move. Partners: SHOCK, MINE, a TAR pile-up; KILLZONE."
+ops = {
+"base": [{
+"field": "slick",
+"mode": "max",
+"n": {
+"lv": "mdSlow"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_slow"
+proto_id = "SLOW"

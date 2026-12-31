@@ -63,16 +63,6 @@ var _pass_street: NetrunPose = null
 var _pass_inside: NetrunPose = null
 
 
-## The data of the run `session` on the game's city, or a data object with `error` set. The city model is the shared one (built on
-## this thread when no scene has built it yet).
-static func build_data(session: NetrunSession, corp: CorporationData) -> StreetRouteData:
-	var cfg := CityView3D.CONFIG
-	var model := CityModel.shared(cfg, CityPlan.current_seed())
-	var out := StreetRouteData.build(session, model, cfg, CityLayout.site_points(corp))
-	out.corp_id = String(corp.id)
-	return out
-
-
 ## Builds the view for `p_data`; call once, after adding to the tree. `current` / `visited` / `options` are the run's position.
 func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: Array, options: Array) -> void:
 	data = p_data

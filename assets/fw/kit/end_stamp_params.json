@@ -1,0 +1,5 @@
+{
+ "note": "FWB19 kit params for the end stamp (ours, not the art kit's): the DEFEAT colours (designer 2026-12-09: red). 'blue' is the art kit's (end_stamp_motion.json words.DEFEAT); 'red' is the alternative (WV.bad #ff2a4a family, bottom to top, picked by the build: art has not seen it). A red palette tints the blue paint layers by the colour difference per coat.",
+ "defeat_palette": "red",
+ "alt": {"red": ["#c81e3c", "#ff2a4a", "#ff9aa8"]}
+}

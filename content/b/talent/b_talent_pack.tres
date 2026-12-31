@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "PACK RAT"
+text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
+class_id = ""
+ops = {
+"base": [{
+"n": 1,
+"op": "rule_mod",
+"rule": "r_keep_extra"
+}]
+}
+tier = ""
+tag = ""
+new_1129 = false
+tag_class = "NEUTRAL"
+grower_tier = "MAJOR"
+text_old = ""
+retired_wheel2 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_talent_pack"
+proto_id = "PACK"

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Repair Drone"
+abbr = "DRN"
+color = "#9be0a0"
+cost_lever = "dcDrone"
+hp_lever = "devHp"
+job = "mends barricades"
+rar = 2
+text = "Stands BESIDE the road. Every barricade within 2 cells of it (a Barricade device or a BUILD weapon's wall, on any path) mends 1 hp a tick, up to the hp it had at the start of the round. Partners: FORTRESS (Barrier Kit, Bulwark Plate), a MENDER. Wreckers smash it."
+roles = PackedStringArray("MEND")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"field": "wall_mend",
+"mode": "add",
+"n": {
+"lv": "droneMend"
+},
+"op": "r_aura",
+"radius": {
+"lv": "droneReach"
+},
+"to": "walls"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_drone"
+proto_id = "DRONE"

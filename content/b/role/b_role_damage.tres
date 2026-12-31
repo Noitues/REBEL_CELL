@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRoleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_role_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+icon = "•"
+text = "plain damage: no role of its own"
+ops = {
+"base": []
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_role_damage"
+proto_id = "DAMAGE"

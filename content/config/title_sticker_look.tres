@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="TitleStickerLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/materials/title_sticker_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scale_k = 2.0
+lettering_px = 120
+seeds = {
+"BREACH": 50,
+"OVERTHROW": 52,
+"SIMULATE": 51
+}
+fist_slot = 7
+fist_advance_k = 1.18
+fist_height_k = 1.16
+fist_top_lift = 0.18
+split_px = 3.0
+calm_strength = 0.6
+burst_strength = 1.0
+burst_frames = 2
+band_k = 3.0
+band_h = Vector2(3, 9)
+band_shift = Vector2(3, 7)
+line_base = 2.0
+line_k = 2.0
+line_h = Vector2(1, 2)
+line_grow_px = 2.0
+ghost_alpha = 0.95
+bake_keys = {
+"BREACH": "breach",
+"OVERTHROW": "",
+"SIMULATE": ""
+}
+shadow_offset_k = Vector2(0.05, 0.1)
+shadow_alpha = 0.45
+shadow_blur_px = 4

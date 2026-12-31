@@ -220,8 +220,8 @@ func streaks(on: CanvasItem) -> void:
 			on.draw_line(_marks.stage.pixel(trail[i][0]), _marks.stage.pixel(trail[i + 1][0]), Color(look.enemy, 0.75 * left), maxf(1.0, r * 2.0 * left), true)
 
 
-## Under the symbol of unit `u` at `at` (px), `r` big: how long it is held, else where it goes. Always true: the marks draw nothing there.
-func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> bool:
+## Under the symbol of unit `u` at `at` (px), `r` big: how long it is held.
+func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
 	_turn()
 	var id := int(u["id"])
 	_seen[id] = at
@@ -236,12 +236,21 @@ func below(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> bool:
 	var row := at + Vector2(0, r * 1.5)
 	if int(held["hold"]) > 0:
 		_row(on, u, held, row, APART * _marks.k(), ROUND * _marks.k(), RIM * _marks.k(), true)
-		return true
+		return
 	if free < look.number(&"HOLD_POP") and _was.has(id):
 		_burst(on, _was[id], row, APART * _marks.k(), ROUND * _marks.k(), free)
-	if int(u["next"]) >= 0 and _now["phase"] == "run" and not _marks.walking():
+
+
+## Where unit `u` at `at` (px), `r` big, goes next, unless it is held.
+func next(on: CanvasItem, u: Dictionary, at: Vector2, r: float) -> void:
+	_turn()
+	var id := int(u["id"])
+	var held := _marks.held(u)
+	if _freed.has(id) and _ring_in(id) > 0.0:
+		held = _was.get(id, held)
+	var free := _free_since(u)
+	if int(held["hold"]) <= 0 and int(u["next"]) >= 0 and _now["phase"] == "run" and not _marks.walking():
 		_tick(on, u, at, r, clampf(free / look.number(&"HOLD_TICK_TURNS"), 0.05, 1.0) if free != INF else 1.0)
-	return true
 
 
 ## Where unit `u` goes next: an arrow, or a bar when nobody gets in there. `open` = how far it has unfolded.

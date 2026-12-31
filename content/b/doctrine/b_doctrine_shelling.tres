@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_doctrine_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Shelling"
+text = "Mortars replace some Troopers: they shell the operator nearest to them and everyone linked to it, so clumping is punished. Spread out (no LINKS), keep reach, or give them a DECOY."
+counter_text = "spreading out (no LINKS), a DECOY, long reach, killing Mortars early"
+punish = "NEST"
+ops = {
+"base": [{
+"at": 2,
+"every": 3,
+"from": "T",
+"op": "r_wave",
+"to": "M"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "CONVERT"
+}
+id = &"b_doctrine_shelling"
+proto_id = "SHELLING"

@@ -165,6 +165,8 @@ func take_over(end: RunEndStage) -> void:
 	_end = end
 	if end != null:
 		_wall = end.hand_over()
+	elif case.site != NOWHERE:  # nobody hung the photo up: beside the light that runs through the street, not on it
+		_wall = Vector4(tell.wall_at.x, tell.wall_at.y, tell.wall_size, look.tilt_deg)
 	_asleep = false
 	show()
 	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
@@ -195,8 +197,14 @@ func way_seconds() -> float:
 	return _way.seconds() + tell.breath
 
 
+## The camera has come to rest over the city and tells: what stands at its places can be used.
+func stands() -> bool:
+	return playing and clock >= way_seconds()
+
+
 func seconds() -> float:
-	return way_seconds() + CityNews.seconds(told.news)
+	var counts := tell.money_seconds + tell.money_stays if case.after.money != case.before.money else 0.0
+	return way_seconds() + maxf(CityNews.seconds(told.news), counts)
 
 
 func play() -> void:
@@ -361,6 +369,8 @@ func beat() -> void:
 
 ## All is told: from here on it is the city view and nothing else, with the signs of what waits.
 func _give_over() -> void:
+	if case == null:
+		return  # it is told already
 	clock = seconds()
 	show_at(clock)
 	if _end != null:
@@ -370,6 +380,7 @@ func _give_over() -> void:
 	world().drop_street()
 	stage.set_seed(NOWHERE)
 	news = false
+	hand.earned = 0
 	for p in hand.photos:
 		p.modulate.a = 1.0
 	choice.site = NOWHERE
@@ -426,6 +437,9 @@ func show_at(t: float) -> void:
 	var ring := 0.0
 	moves.put("heat", case.before.heat)
 	moves.put("heat+", 1.0)
+	moves.put("money", lerpf(case.before.money, case.after.money, clampf((t - way_seconds()) / tell.money_seconds, 0.0, 1.0)))
+	hand.earned = case.after.money - case.before.money if begun else 0
+	hand.queue_redraw()
 	line.add = case.after.heat - case.before.heat
 	line.due = false
 	line.next = _crossed
@@ -598,7 +612,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
+	for f: StringName in [&"far", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key or "n" in key else b.near
 	m.open = b.open or "o" in key

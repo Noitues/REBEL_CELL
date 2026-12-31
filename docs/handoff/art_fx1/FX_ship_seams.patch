@@ -1,0 +1,466 @@
+FX-SHIP seams (ART-FX1): THE one seam patch for build = FX_seams + FX5_1 + FX5_2 + FX5_3 applied in sequence on
+port-campaign-b @ 2abbe69e6, exported as one diff (5 files: b_fight_play.gd, b_fight_view.gd, b_roster_book.gd,
+b_dossier_screen.gd, toast_note.gd). Designer approved shipping 2026-11-28. Needs art/fx4 (this branch) merged first:
+the FX kit (scripts/ui/kit/fx/**, content/config/fx/**, shaders/kit/fx_page_turn.gdshader, the psa1_* / panel / book ui_motion
+entries). `git apply docs/handoff/art_fx1/FX_ship_seams.patch`. Supersedes FX_seams / FX5_{1,2,3}_seams (kept for history).
+
+LEFT OUT (designer paused raid FX): the whole scripts/ui/raid/b_raid_view.gd hunk set of FX_seams.patch (WorldKillBurst /
+  WorldSpawnTracer / PlaceSnap via WorldFxRaidCues.of_tick on the playback tick; _fx_hold hit-stop on the playback clock;
+  _fx_pen / _fx_world / _fx_host / _fx_play / _fx_tick / _fx_place / _fx_place_event; click_cell place_snap wiring) and
+  anything in raid_feed_layer.gd (none was in the patches). ImpactPunch hq_damage on the raid view is not wired either.
+  Raid outcome moments (raid_held / raid_lost) still ship as call sites below; they need no raid-view hunk.
+
+Call sites in this diff: BFightPlay._fx3c_start / _ratchet_off / _land_to / _draw, BFightView._rebuild / nudge / _commit_pressed /
+  press_card / click_wedge / fx3a_block, ToastNote._place, BRosterBook (notebook via FxESeams.book), BDossierScreen (page turn).
+
+Strings build must add (strings.csv, then export_text): "STILL AT LARGE" (stamp held / target_acquired, raid_held),
+  "TARGET CAPTURED" (raid_lost), "CAPTURED" (the round-2 raid_lost / crew stamp), "x2" (WheelRatchet double_activation label).
+  (SHIELD already exists.)
+
+Hooks build must add (no event today; one call each, null = motion off -> end state):
+  HUD stickers: credits / crew / heat change -> var c := FxFamNumberPop.hud_ctx(host, &"credits"|&"crew"|&"heat", "+N", seed);
+    if not c.is_empty(): FxFamNumberPop.play(&"credits_count" | &"hud_tag" | &"heat_rail", c, host); heat "+1" sticker_slap heat_tag at
+    FxFamNumberPop.hud_place(host, &"heat").
+  Resolver events: crew_death; seal / BULWARK / FIREWALL stops (stamp_thunk held / glass_shatter seal); countdown resolver events
+    (stamp_thunk turn / incoming at CENTER); status expiry (peel_away expiry); LOST / TAKEN result; card undo / put-back; place_refused /
+    move_refused; hq / shop BOUGHT / SOLD; corp_special_other; double_activation's second firing; retaken
+    (FxFamPenDrawOn.play(&"retaken", {poly, center, at}, host) on a wedge we take back).
+  PNC1 notebook: FxESeams.book / turn (notebook_open, page_turn left / right) from the notebook host.
+
+----- original headers of the merged patches (history) -----
+FX4 seams (ART-FX1): the one seam patch for build, every effect family (FX1a kit + batches A-E, 126 events). Replaces
+FX1a_seams.patch and FX3_{A,b,c,D,E}_seams.patch (kept for history). Checked with `git apply --check` on
+origin/port-campaign-b b6ff8ded2 and on art/fx4. Needs the FX kit from art/fx4 (scripts/ui/kit/fx/**,
+content/config/fx/**, the psa1_* / raid_* / panel / book ui_motion entries) merged first.
+`git apply docs/handoff/art_fx1/FX_seams.patch`
+
+Wired in the diff (real pieces):
+  BFightPlay._fx3c_start  attack / hit -> ImpactPunch; hit also number_pop `damage` with the wedge's hp before / after
+                          (_fx4_number: `now` before the beat lands, b.amt); health -> ImpactPunch health_change;
+                          shield -> FxKit fx_shield (FX1a tape); shatter -> GlassShatter shatter_seal / plank / wall;
+                          BLOCK guard 0 -> GlassShatter block_break; take_corp / flash -> HoloGlitch. fx_on: the beat's
+                          own drawing steps aside. Replaces FX1a's _fx_start.
+  BFightPlay._ratchet_off K_SPIN reads the ratchet curve (WheelRatchet.spin_off; spin2 = apply.rot_add); the wheel shakes,
+                          never the view (FxFightCtx.shake_of).
+  BFightPlay._land_to     BLOCK status landing -> FxStickerSlap `block` (fx3a_block).
+  BFightView              card play -> FxFamCodeBits `card_play` (FxFightCtx.of_card: at = to, poly = the target wedge);
+                          SEND IT -> FxFamPressIn `send_it`; refused card / wedge -> FxRefuse; nudge -> WheelRatchet.
+  ToastNote._place        FxESeams.drop toast_note / hq_result_toast.
+Shake: every ctx.shake is the view's `_wheel` (FxFightCtx.shake_of); FxPlayer swaps a host target for its `_wheel` too
+(shaking the node the FX layer lives under blanked it for a frame at contact).
+
+Call sites for build (one call each; null = motion off: show the end state; ctx keys in each family's header):
+  FxStickerSlap.play(ctx, host, false, &"<ev>")  retaken bought sold crew brief_sticker outcome_sticker crew_result go_stay heat_tag
+  FxStampThunk.play(ctx, host, false, &"<ev>")   taken lost held target_acquired cleared site_claimed incoming closed saved level_up turn
+  FxPeelAway.play(ctx, host, false, &"<ev>")     discard expiry undo toast_out overlay_close sell_tear_out reward_skip
+  FxRefuse.play(ctx, host, false, &"<ev>")       place price nothing_picked disabled_reason move
+  FxFamPenDrawOn.play(&"<ev>", ctx, host)        route threat_route ring outline x_mark strike chain_link reach_hatch legal_cells frame_select ink_over_pencil
+  FxFamCodeBits.play(&"<ev>", ctx, host)         gain_ram take_us reward_bits room_bits credits_flight
+  FxFamNumberPop.play(&"<ev>", ctx, host)        hp_dip raid_hit counter credits_count charge_tick hud_tag heat_rail
+  FxFamPressIn.play(&"<ev>", ctx, host)          deploy verb chip continue menu_chip (ctx.press = the Control)
+  HoloGlitch.play(&"<ev>", ctx, host)            intent_reveal shield_wall corp_plate hq_open screen_enter_raid screen_leave_raid loading_done corp_special_other
+  WheelRatchet.play(&"double_activation", ctx, host)
+  FxESeams.drop / book / moment                  panel_drop (menu_toggle map_door_* menu_open work_order_unfold rows_rise_in
+                                                 map_beacon_pop sign_warmup), notebook_open (PNC1 hosts the book: roster
+                                                 slap_stack archive_door page_turn archive_tab sheet_back), moment_outcome
+                                                 (combat_loss raid_held raid_lost level_up campaign_end)
+
+Resolver hooks build must add (no event today):
+  crew_death (world_kill_burst crew: our crew member dies in the raid), status expiry (peel_away expiry), seal / BULWARK /
+  FIREWALL stops (stamp_thunk held / glass_shatter seal: a stop has no beat of its own), countdowns (stamp_thunk turn /
+  incoming), a LOST / TAKEN result event on the fight (the cine owns it), card undo / put-back, place_refused and
+  move_refused (the reason is shown, no signal), hq / shop purchases (BOUGHT / SOLD), the heat tag change, corp_special_other
+  (a per-type corp special), double_activation's second firing, intent_reveal "new this turn".
+Budgets standing in (NEEDS ui_motion entries when wired): corp_plate / screen wipes / hq_open on psa1_take, loading_done and
+intent_reveal on intent_flip, hq_damage on psa1_attack, double_activation on psa1_flash.
+
+FX5-1 seams (ART-FX1 round 1): applies on top of docs/handoff/art_fx1/FX_seams.patch (git apply FX_seams.patch, then
+this). Needs art/fx5-1's families. Changes:
+  BFightPlay._fx3c_start K_SHIELD -> FxStickerSlap `shield` (the crystal, then the SHIELD sticker; #3), was FxKit fx_shield.
+  BFightView._commit_pressed -> FxFamPressIn.send_it(ctx + core = CENTER, done): peel, slap on the core, code bits; MOVE_END
+                          is emitted from `done` (at once when motion is off; #71).
+  BFightView.fx3a_block    ctx + poly (the wedge) + center: BLOCK grows the crystal first (#8).
+Call sites for build (new): FxFamPenDrawOn.play(&"retaken", {poly, center, at}, host) on a wedge we take back (#9);
+  WheelRatchet.play(&"double_activation", {poly, at, poly_color, label = tr("x2")}, host) on a pointer's second firing;
+  FxStampThunk held / target_acquired and FxMomentOutcome raid_held / raid_lost with the corp's words STILL AT LARGE /
+  TARGET CAPTURED (strings to add); sticker_slap heat_tag at FxFamNumberPop.hud_place(host, &"heat") with label "+1"; stamp turn at CENTER.
+
+FX5-2 seams (ART-FX1, designer reel notes round 1): code_bits, holo_glitch, number_pop, peel_away. Applies on top of
+docs/handoff/art_fx1/FX_seams.patch (checked: origin/port-campaign-b b6ff8ded2 + FX_seams.patch, then
+`git apply --check docs/handoff/art_fx1/FX5_2_seams.patch`). Needs the art/fx5-2 kit files merged first.
+
+Wired in the diff (BFightPlay._fx3c_start):
+  K_HIT        the number_pop `damage` stamp is gone (#63): the hit plays and the wedge's own label shows the new number.
+  K_TAKE_US    FxFamCodeBits `take_us` (#19 / #59): ctx.hub = the wheel's centre, ink = our vinyl; owner-colour bits rise
+               from the hub like a water line until the wedge is filled (the beat lands at its end, 1.0).
+  K_TAKE_CORP  HoloGlitch `take_corp` comes in from the rim (ctx.from = the wedge's point past R_OUT) with corp-colour bits
+               on the front and settles on the corp's own colour (#19 / #85).
+
+Call sites for build (one call each; null = motion off: the HUD's own number still changes):
+  HUD "+N" stickers (#65 / #67 / #68), host = the screen root over the HUD (BGame), item one of heat credits hq crew hp:
+    var c := FxFamNumberPop.hud_ctx(self, &"credits", "+%d" % gain, seed)   # {} when that HUD item is not shown
+    if not c.is_empty(): FxFamNumberPop.play(&"credits_count", c, self)      # hud_tag for hq / crew; heat_rail for heat
+  Placement alone (FX5-1's Heat "+1" sticker_slap): FxFamNumberPop.hud_place(host, &"heat") -> {at, size, rect}
+  A sticker dissolving into bits (FX5-1's SEND IT on the wheel core):
+    FxFamCodeBits.play(&"dissolve", {seed, at, size, paint | label + sticker_color, to, ink, poly?}, host)
+  Peel (FxPeelAway.play(ctx, host, false, &"<ev>")): pass ctx.paint (the real sticker, e.g. FxFightCtx.of_card's) so the
+    real die-cut peels; `undo` takes the same ctx as the discard (at = its spot, to = where it went) and plays it backwards.
+Removed events: number_pop damage, hp_dip (the hit alone; integrity damage is ImpactPunch health_change on the core bar).
+
+FX5-3 seams (ART-FX1, designer notes #126-#128): notebook_open page turns LEFT and RIGHT on the splayed spread.
+Applies on art/fx4's FX_seams.patch (and FX3_E_seams.patch). The family and its seam calls are in the tree
+(FxNotebookOpen.turn / FxESeams.turn, FxESeams.still, FxESeams.page_rects); the view call sites below are for build
+(PNC1 hosts the notebook). The FX5-3 clips were filmed with exactly this diff applied (the lab only clicked the views).
+
+  FxESeams.turn(host, &"page_turn"|&"archive_tab"|&"sheet_back", dir, old, left, right, seed)
+      dir -1 = LEFT turn (on: the RIGHT page lifts, bends, travels left and lands; its back is the new left page)
+      dir +1 = RIGHT turn (back: the LEFT page travels right). `old` = FxESeams.still(host) taken BEFORE the rebuild;
+      call turn AFTER the rebuild: the new spread is the real book under the sheet (its back reads the screen).
+      Null (motion off / headless): the rebuilt book simply shows.
+  ARCHIVE (BDossierScreen): turn_to(n) -> page_turn, left when n > spread; show_kind(k) -> archive_tab, left when k is
+      further along KINDS. ROSTER (BRosterBook): open_op(id) -> page_turn left (crew page to the operative's file);
+      back() from a file -> sheet_back right. Same kind / same spread / same operative: no turn.
+  The slap stack's StickerSheet is one page, not a spread: it keeps PageFlip (fight page flip) for now; NEEDS a ruling
+  if its page arrows should become the spread turn too.
+
+diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
+index 63e57e763..55617faac 100644
+--- a/scripts/ui/b/b_fight_play.gd
++++ b/scripts/ui/b/b_fight_play.gd
+@@ -460,10 +460,11 @@ func _process(delta: float) -> void:
+ 		return
+ 	_t += delta
+ 	_land_to(_t)
++	_fx3c_start()
+ 	var off: float = 0.0
+ 	for b in _active():
+ 		if String(b["kind"]) == K_SPIN:
+-			off = float(b["amt"]) * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++			off = _ratchet_off(b)
+ 	if view != null and is_instance_valid(view) and not is_equal_approx(off, float(view.get("spin_off"))):
+ 		view.call("set_spin_off", off)
+ 	if _t >= total:
+@@ -472,6 +473,84 @@ func _process(delta: float) -> void:
+ 	queue_redraw()
+ 
+ 
++## FX3-C seam (ART-FX3, batch C): the beat's family event (attack / hit / health -> ImpactPunch, shatter / a BLOCK
++## torn -> GlassShatter, take_corp / flash -> HoloGlitch), started once as the beat starts, fitted into the beat's
++## seconds; the beat's own drawing then steps aside. Motion off: no player, the beat draws as before.
++func _fx3c_start() -> void:
++	for b in _active():
++		if b.has("fx_on") or view == null or not is_instance_valid(view):
++			continue
++		var kd: String = String(b["kind"])
++		var ctx: Dictionary = FxFightCtx.of_beat(view, b, float(b["dur"]))
++		var center: Vector2 = (view.get_script() as Script).get_script_constant_map()["CENTER"]
++		var fp: FxPlayer = null
++		match kd:
++			K_ATTACK, K_HIT:
++				fp = ImpactPunch.play(StringName(kd), ctx, self)  # FX5-2 (#63): the hit alone, the new number under it
++			K_SHIELD:
++				# FX5-1 (#3): a seal / plank / wall rises: blue bits up the wedge, clear glass, a sheen, the SHIELD sticker
++				# drops (the corp's colour: the event's own)
++				var tape: Vector2 = ctx.get("size", Vector2(66, 30))
++				ctx["size"] = Vector2(maxf(tape.x, 66.0), maxf(tape.y, 30.0))
++				ctx["label"] = TranslationServer.translate("SHIELD")
++				fp = FxStickerSlap.play(ctx, self, false, &"shield")
++			K_HEALTH:
++				ctx["at"] = center
++				ctx["from"] = center
++				ctx.erase("poly")
++				fp = ImpactPunch.play(&"health_change", ctx, self)
++			K_SHATTER:
++				var ap: Dictionary = b["apply"]
++				var ev: StringName = &"shatter_wall" if ap.has("wall") else (&"shatter_plank" if ap.has("pw") else &"shatter_seal")
++				fp = GlassShatter.play(ev, ctx, self)
++			K_BLOCK:
++				if int((b["apply"] as Dictionary).get("guard", 1)) == 0:
++					var sz: Vector2 = ctx.get("size", Vector2(64, 30))
++					var at: Vector2 = _spot(int(b["tgt"]), String(b["id"]), String(b["word"]))
++					ctx["poly"] = PackedVector2Array([at - sz * 0.5, at + Vector2(sz.x, -sz.y) * 0.5, at + sz * 0.5,
++						at + Vector2(-sz.x, sz.y) * 0.5])
++					ctx["at"] = at
++					ctx["holo"] = false
++					fp = GlassShatter.play(&"block_break", ctx, self)
++			K_TAKE_US:
++				# FX5-2 (#19 / #59): our bits rise from the hub like water until the wedge is ours (the board lands at the end)
++				ctx["hub"] = center
++				ctx["ink"] = DefaceLook.shared().vinyl_ours
++				fp = FxFamCodeBits.play(&"take_us", ctx, self)
++			K_TAKE_CORP, K_FLASH:
++				var look: DefaceLook = DefaceLook.shared()
++				ctx["from"] = center
++				if kd == K_TAKE_CORP and int(b.get("tgt", -1)) >= 0:
++					# FX5-2 (#19 / #85): the corp comes in from the rim toward the hub, leaving its own colour
++					var k: Dictionary = (view.get_script() as Script).get_script_constant_map()
++					ctx["from"] = view.call("seg_point", int(b["tgt"]), float(k["R_OUT"]) + 40.0)
++				ctx["poly_color"] = look.enamel_corp
++				if kd == K_TAKE_CORP:
++					ctx["was_color"] = look.vinyl_ours
++				fp = HoloGlitch.play(&"take_corp" if kd == K_TAKE_CORP else &"corp_special_flash", ctx, self)
++		b["fx_on"] = fp != null
++
++
++## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
++## on the slot); its pawl, ticks and thunk play once as the beat starts (they do not drive the wheel: this does). The
++## curve is the same with motion off (only the player is skipped).
++func _ratchet_off(b: Dictionary) -> float:
++	var amt: float = float(b["amt"])
++	if not b.has("ratchet"):
++		var ev: StringName = &"spin2" if (b["apply"] as Dictionary).has("rot_add") else &"spin"
++		var k: Dictionary = (view.get_script() as Script).get_script_constant_map() if view != null else {}
++		var ctx: Dictionary = {"seed": hash(["spin", int(b["k"]), amt, float(b["t0"])]), "amt": amt,
++			"budget": float(b["dur"]), "center": k.get("CENTER", Vector2.ZERO), "r_out": k.get("R_OUT", 0.0),
++			"slot_deg": k.get("SLOT_DEG", 30.0), "shake": FxFightCtx.shake_of(view) if view != null else null}
++		b["ratchet"] = WheelRatchet.plan(ev, ctx)
++		if view != null:
++			WheelRatchet.play(ev, ctx, self)
++	var p: Dictionary = b["ratchet"]
++	if p.is_empty():
++		return amt * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
++	return WheelRatchet.spin_off(p, _u(b) * float(b["dur"]), amt)
++
++
+ func _land_to(t: float) -> void:
+ 	var moved: bool = false
+ 	while _next < beats.size():
+@@ -479,6 +558,8 @@ func _land_to(t: float) -> void:
+ 		if float(b["t0"]) + float(b["dur"]) * float(LAND[String(b["kind"])]) > t:
+ 			break
+ 		land(now, b, replay.trace)
++		if String(b["kind"]) == K_STATUS and String(b.get("id", "")) == DefaceMarks.ST_BLOCK and int(b["amt"]) > 0 and view != null 				and is_instance_valid(view):
++			view.call("fx3a_block", int(b["tgt"]), String(b.get("word", "")), _look.status_color(DefaceMarks.ST_BLOCK, "buff"))  # FX3-A seam
+ 		if int(b["k"]) >= 0:
+ 			replay.at = int(b["k"]) + 1
+ 		if String(b["kind"]) == K_SPIN and view != null and is_instance_valid(view):
+@@ -554,6 +635,8 @@ func _draw() -> void:
+ 		return
+ 	for b in _active():
+ 		var u: float = _u(b)
++		if bool(b.get("fx_on", false)):
++			continue  # FX3-C: the family draws it
+ 		match String(b["kind"]):
+ 			K_ATTACK:
+ 				_draw_attack(b, u)
+diff --git a/scripts/ui/b/b_fight_view.gd b/scripts/ui/b/b_fight_view.gd
+index d1f4c0c38..6f0ccc6df 100644
+--- a/scripts/ui/b/b_fight_view.gd
++++ b/scripts/ui/b/b_fight_view.gd
+@@ -165,7 +165,7 @@ func _rebuild() -> void:
+ 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
+ 	var still: Image = _page_still(s)
+ 	for ch in get_children():
+-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay):  # PSA1: a playback frees itself
++		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
+ 			bury(ch)
+ 	_faces.clear()
+ 	_page = null
+@@ -636,6 +636,10 @@ func nudge(dir: int) -> void:
+ 	_carry_override = Vector2.INF
+ 	intent.emit("play:%d@%s" % [hi, "+1" if dir > 0 else "-1"])
+ 	_pending_dissolve = {}
++	# FX3-C seam: the board already shows the nudged wheel; it ratchets over from where it was (one hop, tick, thunk)
++	var fd: float = float(dir)
++	WheelRatchet.play(&"nudge", {"seed": hash(["nudge", hi, dir]), "amt": fd, "center": CENTER, "r_out": R_OUT,
++		"slot_deg": SLOT_DEG, "shake": self, "turn": func(off: float) -> void: set_spin_off(off - fd)}, self)
+ 
+ 
+ ## True when the carried sticker is over the wheel's drop zone (a sticker without an aim plays there).
+@@ -715,7 +719,10 @@ func _commit_pressed() -> void:
+ 		_end_replay()
+ 		return
+ 	_committing = true
+-	intent.emit(TakeoverSession.MOVE_END)
++	# FX5-1 (#71): the SEND IT sticker peels from its top-right corner, slaps on the wheel core and dissolves into code
++	# bits; then the SEND IT sequence runs. Motion off: at once.
++	FxFamPressIn.send_it({"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size,
++		"core": CENTER, "shake": _wheel}, self, func() -> void: intent.emit(TakeoverSession.MOVE_END))
+ 
+ 
+ ## The fight the wheel shows: the one before COMMIT while the replay runs, else the fight now.
+@@ -1178,11 +1185,13 @@ func press_card(hi: int) -> void:
+ 	var c: TakeoverCardState = s.deck.hand[hi]
+ 	var w: Dictionary = fs.why_not(c)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"card", hi)
+ 		return
+ 	var d: BCardData = fs.C.card(c.k)
+ 	if TakeoverSession.TARGETED.has(d.target):
+ 		if hover >= 0 and fs.can_target(c, hover):
+ 			held = -1
++			_fx_card(hi, hover)
+ 			intent.emit("play:%d@%d" % [hi, hover])
+ 			return
+ 		held = -1 if held == hi else hi
+@@ -1194,9 +1203,46 @@ func press_card(hi: int) -> void:
+ 		_rebuild()
+ 		return
+ 	held = -1
++	_fx_card(hi, -1)
+ 	intent.emit("play:%d" % hi)
+ 
+ 
++## FX4 seam (ART-FX1, code_bits card_play): hand sticker `hi` lifts off its card, slaps down on wedge `i` (-1: the
++## hub) and decompiles into code bits that sink into it; the board already shows the result. Motion off: nothing plays.
++func _fx_card(hi: int, i: int) -> void:
++	FxFamCodeBits.play(&"card_play", FxFightCtx.of_card(self, hi, i), self, &"", true)
++
++
++## FX3-A seam: a refused card (`what` = &"card", `i` = hand index) or wedge (&"wedge", `i` = wedge): the pink pen X over it
++## (FxRefuse, whisper, nothing moves). Motion off: nothing plays and the refusal shows as before.
++func _fx3a_refuse(what: StringName, i: int) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var ctx: Dictionary = {"seed": hash([String(what), i, fs.s.turn])}
++	if what == &"card":
++		var card: Control = find_child("Card_%d" % i, true, false) as Control
++		if card == null:
++			return
++		var r := Rect2(card.get_global_rect().position - get_global_rect().position, card.get_global_rect().size)
++		ctx["at"] = r.get_center()
++		ctx["poly"] = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
++	else:
++		ctx["at"] = seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
++		ctx["poly"] = wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"]))
++	FxRefuse.play(ctx, self, false, what)
++
++
++## FX3-A seam: a BLOCK sticker lands on wedge `i` (the status gain's landing): the sticker_slap `block` drop, the wheel layer
++## (never this view: shaking the view blanked the FX layer for a frame) taking the 2 px shake. Colour: the owner's.
++func fx3a_block(i: int, word: String, color: Color) -> void:
++	var k: Dictionary = (get_script() as Script).get_script_constant_map()
++	var chord: float = 2.0 * (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5 * sin(deg_to_rad(float(k["SLOT_DEG"])) * 0.5)
++	var ctx: Dictionary = {"seed": hash(["block", i, fs.s.turn]), "label": word, "poly_color": color, "accent": color,
++		"at": seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5),
++		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel,
++		"poly": wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"])), "center": CENTER}  # FX5-1 (#3, #8): the crystal first
++	FxStickerSlap.play(ctx, self, false, &"block")
++
++
+ ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
+ func click_wedge(i: int) -> void:
+ 	if replay != null:
+@@ -1207,9 +1253,11 @@ func click_wedge(i: int) -> void:
+ 	var c: TakeoverCardState = fs.s.deck.hand[held]
+ 	var w: Dictionary = fs.target_why(c, i)
+ 	if not w.is_empty():
++		_fx3a_refuse(&"wedge", i)
+ 		return
+ 	var hi: int = held
+ 	held = -1
++	_fx_card(hi, i)
+ 	intent.emit("play:%d@%d" % [hi, i])
+ 
+ 
+diff --git a/scripts/ui/b/b_roster_book.gd b/scripts/ui/b/b_roster_book.gd
+index 88b907d11..a3a519848 100644
+--- a/scripts/ui/b/b_roster_book.gd
++++ b/scripts/ui/b/b_roster_book.gd
+@@ -87,9 +87,13 @@ func stage_node() -> Control:
+ func open_op(id: int) -> bool:
+ 	if gs == null or gs.c.op(id) == null:
+ 		return false
++	var was: int = op_id
+ 	op_id = id
+ 	picked.emit(id)
+-	_rebuild()
++	if was == id:
++		_rebuild()
++	else:
++		_turned(&"page_turn", -1, _rebuild)
+ 	return true
+ 
+ 
+@@ -97,12 +101,23 @@ func open_op(id: int) -> bool:
+ func back() -> bool:
+ 	if op_id >= 0:
+ 		op_id = -1
+-		_rebuild()
++		_turned(&"sheet_back", 1, _rebuild)
+ 		return true
+ 	closed.emit()
+ 	return false
+ 
+ 
++## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
++## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
++func _turned(ev: StringName, dir: int, change: Callable) -> void:
++	var old: Texture2D = FxESeams.still(self)
++	change.call()
++	if old == null or _book == null:
++		return
++	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
++	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
++
++
+ ## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
+ func _ask_sell(who: String, price: int, move: String) -> void:
+ 	if has_node("SellConfirm"):
+diff --git a/scripts/ui/b_hq/b_dossier_screen.gd b/scripts/ui/b_hq/b_dossier_screen.gd
+index 643c5656c..f97a66f48 100644
+--- a/scripts/ui/b_hq/b_dossier_screen.gd
++++ b/scripts/ui/b_hq/b_dossier_screen.gd
+@@ -71,10 +71,17 @@ func _subtitle() -> String:
+ func show_kind(k: String) -> bool:
+ 	if not KINDS.has(k):
+ 		return false
+-	kind = k
+-	spread = 0
+-	picked = -1
+-	refresh()
++	var dir: int = -1 if KINDS.find(k) > KINDS.find(kind) else 1
++	var same: bool = k == kind
++	var go: Callable = func() -> void:
++		kind = k
++		spread = 0
++		picked = -1
++		refresh()
++	if same:
++		go.call()
++	else:
++		_turned(&"archive_tab", dir, go)
+ 	return true
+ 
+ 
+@@ -190,9 +197,26 @@ func spreads(k: String) -> int:
+ 
+ ## Turns the book to spread `n` (clamped).
+ func turn_to(n: int) -> void:
+-	spread = clampi(n, 0, spreads(kind) - 1)
+-	picked = -1
+-	refresh()
++	var to: int = clampi(n, 0, spreads(kind) - 1)
++	var go: Callable = func() -> void:
++		spread = to
++		picked = -1
++		refresh()
++	if to == spread:
++		go.call()
++	else:
++		_turned(&"page_turn", -1 if to > spread else 1, go)
++
++
++## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
++## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
++func _turned(ev: StringName, dir: int, change: Callable) -> void:
++	var old: Texture2D = FxESeams.still(self)
++	change.call()
++	if old == null or _book == null:
++		return
++	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
++	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
+ 
+ 
+ ## Lays entry `i` (of the whole kind) as the one whose rule shows.
+diff --git a/scripts/ui/kit/toast_note.gd b/scripts/ui/kit/toast_note.gd
+index 463f751a7..9c937bfd3 100644
+--- a/scripts/ui/kit/toast_note.gd
++++ b/scripts/ui/kit/toast_note.gd
+@@ -94,6 +94,7 @@ func _place() -> void:
+ 		# its first line only, "...has no f"): take the size again then.
+ 		_resize.call_deferred()
+ 	_put(host)
++	FxESeams.drop(host, self, &"toast_note", &"paper", get_index())  # FX3-E seam: the slip drops on tape
+ 
+ 
+ func _resize() -> void:

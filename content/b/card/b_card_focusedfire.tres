@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "FOCUSED FIRE"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "adj"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "FIRE"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("GUNNER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("FIRE")
+builds_v18 = PackedStringArray("FIRE")
+price_credits = 12
+text_base = "6 damage to a corp segment [NEXT] plus 1 for each TURRET and NODE you own (at most 6 extra). Partners: CROSSFIRE, HARDPOINT, SPLICE."
+text_up1 = "7 damage to a corp segment [NEXT] plus 1 for each TURRET and NODE you own (at most 7 extra). Partners: CROSSFIRE, HARDPOINT, SPLICE."
+text_up2 = "7 damage to a corp segment [NEXT] plus 1 for each TURRET and NODE you own (at most 7 extra). Partners: CROSSFIRE, HARDPOINT, SPLICE. ++: EXPOSED 1 on the target."
+has_ok_rule = false
+has_why = false
+nm = "FOCUSED FIRE"
+ops = {
+"base": [{
+"n": {
+"sum": [{
+"add": 0,
+"lv": "b18Focus"
+}, {
+"cap": {
+"add": 0,
+"lv": "b18FocusMax"
+},
+"count": "guns_owned"
+}]
+},
+"op": "hit",
+"sel": "target"
+}],
+"up1": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Focus"
+}, {
+"cap": {
+"add": 1,
+"lv": "b18FocusMax"
+},
+"count": "guns_owned"
+}]
+},
+"op": "hit",
+"sel": "target"
+}],
+"up2": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Focus"
+}, {
+"cap": {
+"add": 1,
+"lv": "b18FocusMax"
+},
+"count": "guns_owned"
+}]
+},
+"op": "hit",
+"sel": "target"
+}, {
+"n": 1,
+"op": "status",
+"sel": "target",
+"st": "EXPOSED"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("backdoor_ok")
+tags = PackedStringArray("backdoor_ok")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "exp"
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("HOT")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_focusedfire"
+proto_id = "FOCUSEDFIRE"

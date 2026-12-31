@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BPlanStepData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_plan_step_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "WALL"
+effects = [{
+"kind": "wall",
+"params": {}
+}]
+ops = {
+"base": [{
+"op": "wall_corp",
+"rule": "plan"
+}]
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "PLACE"
+}
+id = &"b_plan_step_wl"
+proto_id = "wl"

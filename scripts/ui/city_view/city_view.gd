@@ -390,13 +390,29 @@ func _apply() -> void:
 	_over.queue_redraw()
 
 
+## What is open flares once, from our HQ outward: here somebody can go now.
+func call_out() -> void:
+	var home := stage.at(CityViewModel.HOME)
+	var all := model.places()
+	all.sort_custom(func(a: int, b: int) -> bool:
+		var da := home.distance_squared_to(stage.at(a))
+		var db := home.distance_squared_to(stage.at(b))
+		return a < b if da == db else da < db)
+	for n in all.size():
+		var key := "call%d" % all[n]
+		moves.put(key, 0.0)
+		if not moves.instant:
+			moves.go(key, 1.0, look.call_seconds * 0.3, n * look.call_step)
+			moves.then(key, 0.0, look.call_seconds * 0.7)
+
+
 func _lamps() -> void:
 	if model == null:
 		return
 	var out := []
 	for id in model.places():
 		var p := stage.at(id)
-		out.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0) * lamp_share))
+		out.append(Vector4(p.x, p.y, look.lamp_reach, (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * lamp_share))
 	stage.set_spots(out)
 
 
@@ -512,9 +528,19 @@ func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
 	return out
 
 
+## Why the one pointed at in the hand cannot go to the picked place.
+func _why_not_hot() -> String:
+	if choice.market or choice.site == CityViewModel.NOWHERE or _told() or hand.hot < 0 or hand.hot >= model.in_hand().size():
+		return ""
+	return model.too_far(model.in_hand()[hand.hot], choice.site)
+
+
 func _draw_tip() -> void:
 	if not _told() and not _dashes.is_empty() and _route_of != CityViewModel.NOWHERE and moves.at("raid") > 0.0:
 		RaidBoardGlyphs.unit(_over, "TROOPER", _dashes[0][0], 14.0, Palette.SIGN_RED)
+	var why := _why_not_hot()
+	if why != "":
+		CityViewSigns.words(_over, why, look.hand_at + Vector2(hand.hot * look.hand_step, -look.lift - 10.0), look.text_name, Palette.STICKER_SAFE)
 	if _tip != "":
 		CityViewSigns.words(_over, _tip, _tip_at, look.text_name, Palette.STICKER_SAFE)
 
@@ -591,6 +617,7 @@ func _point(e: InputEventMouseMotion) -> void:
 			_tip_at = Vector2(minf(r.get_center().x + 14.0, size.x - 230.0), r.position.y - 16.0)  # beside the dashes: under the photo are signs
 		if posted < 0 and hand.hot < 0:
 			hot = marks.free_at(e.position, look.point_reach)
+		marks.hot_far = marks.far_at(e.position, look.point_reach) if posted < 0 and hand.hot < 0 and hot == CityViewModel.NOWHERE else CityViewModel.NOWHERE
 	if hot != marks.hot:
 		marks.hot = hot
 		_light()
@@ -644,7 +671,7 @@ func _release(at: Vector2) -> void:
 	var site := marks.free_at(at, look.drop_reach)
 	hand.photos[i].slash = false
 	hand.held = NOBODY
-	if site == CityViewModel.NOWHERE or not i in model.at_hand():
+	if site == CityViewModel.NOWHERE or not i in model.at_hand() or model.too_far(i, site) != "":
 		if choice.person == i:
 			choice.person = NOBODY
 		_refuse(i)

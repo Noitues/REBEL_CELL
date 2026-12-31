@@ -70,7 +70,7 @@ func test_smears_hang_down_within_reach_and_are_deterministic() -> void:
 		var b := CityWater._smear_mesh(_cfg, plan, [])
 		assert_eq(a["count"], b["count"], "seed %d: same plan, same smears" % s)
 		total += int(a["count"])
-		var mesh: ArrayMesh = a["mesh"]
+		var mesh: ArrayMesh = MeshBlueprint.realize(a["mesh"]) as ArrayMesh
 		if mesh == null:
 			continue
 		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -81,7 +81,7 @@ func test_smears_hang_down_within_reach_and_are_deterministic() -> void:
 			var foot := v[q * 6]
 			var far := v[q * 6 + 5]
 			var rel := Vector2(far.x - foot.x, far.z - foot.z)
-			assert_lte(rel.length(), reach + 0.01, "seed %d: within the reach" % s)
+			assert_lte(rel.length(), reach * 1.001, "seed %d: within the reach" % s)  # PG0: relative (the reach is 6x longer)
 			assert_gt(rel.dot(down), 0.0, "seed %d: runs down the screen" % s)
 			assert_lt(absf(rel.cross(down)), 0.01, "seed %d: straight down" % s)
 			assert_gte(uv[q * 6 + 5].x, 0.0)
@@ -96,3 +96,26 @@ func test_seabed_lifts_island_land_at_night() -> void:
 	assert_not_null(lift, "the seabed material carries land_night_lift from cfg.seabed_water")
 	assert_gt(float(lift), 0.0, "island land is lifted at night")
 	assert_true(m.shader.code.contains("land_night_lift * night"), "the lift scales with the night share (off by day)")
+
+
+## G1 round 9: a river is a low quay (its wall only `river_wall_h` over the water, the bay keeps `seawall_h`), no pier or shore-light smear starts from a river lot, and the quay offset
+## pushes a chain toward the water by exactly the asked distance.
+func test_river_quay_is_low_and_has_no_piers_or_smears() -> void:
+	assert_lt(_cfg.river_wall_h, _cfg.seawall_h, "the river surface lies just under the street")
+	assert_gt(_cfg.river_deck_h, 0.0)
+	var plan := CityPlan.for_seed(CityPlan.current_seed())
+	if plan.a2 == null:
+		pending("no A2 plan")
+		return
+	var river := 0
+	for j in range(plan.a2.rect.position.y, plan.a2.rect.end.y):
+		for i in range(plan.a2.rect.position.x, plan.a2.rect.end.x):
+			if CityWater.is_river_lot(plan, i, j):
+				river += 1
+				assert_true(plan.is_water(i, j), "a river lot is water")
+	assert_gt(river, 0, "the plan has a river")
+	assert_false(CityWater.is_river_lot(plan, 100000, 100000), "outside the raster is not river")
+	var chain: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(2, 0)]
+	var off := CityWater._offset_chain(chain, 0.5)
+	for q in off:
+		assert_almost_eq(absf(q.y), 0.5, 0.0001)

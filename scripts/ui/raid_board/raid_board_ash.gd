@@ -258,7 +258,7 @@ func _ends() -> float:
 	return last + (_n(&"KILL_DARK") + _n(&"KILL_BITS") if _id == KILL else _n(&"FLIP") if _id == GHOST else _n(&"SPIKE_OPEN") * 2.0)
 
 
-## Whoever FALSE ALARM reaches spins once and is violet on its other side.
+## Whoever FALSE ALARM reaches spins once and is hollow on its other side.
 func _flip() -> void:
 	if _id != GHOST:
 		return

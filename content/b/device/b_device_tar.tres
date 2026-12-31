@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Tar"
+abbr = "TAR"
+color = "#8a6d3b"
+cost_lever = "dcTar"
+hp_lever = "devHp"
+job = "slows the column"
+rar = 1
+text = "Goes on a ROAD cell. Every ground unit that steps on it, on any path through it, skips its next 2 moves (a Bike stops at once). Stays all raid. A unit it slowed takes 2x from a Shock Fence or Mine on its next step."
+roles = PackedStringArray("SLOW")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "tarTurns"
+},
+"op": "rule_mod",
+"rule": "r_dev_tar"
+}]
+}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray("DEVICES")
+applies = PackedStringArray("SLOWED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_tar"
+proto_id = "TAR"

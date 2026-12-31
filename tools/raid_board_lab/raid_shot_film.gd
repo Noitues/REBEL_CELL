@@ -5,7 +5,7 @@ extends Control
 ## mode: first, later, again (as the first time in a campaign, a later one, the second time in a raid), map (nothing has the camera); without it as
 ## the rules say. `--parts=ClassName,...` joins parts (RaidBoardPart) that the board does not have by itself yet.
 ## `--stills=2.15,2.4 --out=<path>`: single pictures at these seconds and one at the end, <path>_2.15.png and <path>_end.png, as large as the window
-## (a film is always 1280 wide): with --resolution 1920x1080 --fixed-fps 12 and without --write-movie.
+## (a film is always 1280 wide); `--tell=658,262` points at that pixel before the last one: with --resolution 1920x1080 --fixed-fps 12 and without --write-movie.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const MODES := {"first": RaidBoardEvent.Length.FIRST, "later": RaidBoardEvent.Length.LATER, "again": RaidBoardEvent.Length.AGAIN}
@@ -23,7 +23,7 @@ var _to := ""
 
 
 func _ready() -> void:
-	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": "", "stills": "", "out": ""}
+	var args := {"raid": "turn", "from": "1", "to": "1", "mode": "", "parts": "", "stills": "", "out": "", "tell": ""}
 	for a in OS.get_cmdline_user_args():
 		args[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	_to = args["out"]
@@ -54,6 +54,9 @@ func _ready() -> void:
 	while view.at_event() and _t - since < STAYS:
 		await get_tree().process_frame
 	await _wait(AFTER)
+	if args["tell"] != "":
+		view._tell_map(Vector2(float(String(args["tell"]).get_slice(",", 0)), float(String(args["tell"]).get_slice(",", 1))) * view.size / Vector2(get_window().size))
+		await _wait(RaidBoardTip.REST * 2.0)
 	if _to != "":
 		await _still("end")
 	print("FILM DONE")

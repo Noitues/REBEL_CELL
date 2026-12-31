@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "HACKER"
+plan = "Tag the weak segments, then cash every mark in one turn."
+weak = "Marks are cleared by a PURGE DAEMON; slow if the marks are not cashed."
+counter = "purge"
+capstone = "KILLLIST"
+answers = PackedStringArray("SCRAMBLE", "DISARM", "OVERLOAD")
+cards = PackedStringArray("TAG", "PROFILE", "EXECUTE", "DETONATE", "HUNTER", "KILLLIST", "EXPLOIT", "SPLICE", "DOSSIER", "COLLECTOR", "DEATHWARRANT", "DEEPSCAN", "FALSEFLAG", "AUDIT", "TETHERLINE", "SPOTLIGHT")
+imps = PackedStringArray("TRACKER", "DOSSIERCHIP", "MARKSMAN")
+payoff = PackedStringArray("COLLECTOR", "DEATHWARRANT", "EXECUTE", "DETONATE", "HUNTER", "EXPLOIT")
+scaling = PackedStringArray("HUNTER")
+setup = PackedStringArray("DOSSIER", "TAG", "PROFILE")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("DOSSIER", "COLLECTOR", "DEATHWARRANT", "DEEPSCAN", "FALSEFLAG", "AUDIT")
+implant_up_text = "the weakest corp segment starts MARKED too"
+implant_up_ops = {
+"base": [{
+"on": "fight.start",
+"op": "trigger",
+"then": [{
+"n_sel": 1,
+"op": "mark",
+"sel": "corp_weakest",
+"unmarked": true
+}]
+}]
+}
+id = &"b_build_mark"
+proto_id = "MARK"

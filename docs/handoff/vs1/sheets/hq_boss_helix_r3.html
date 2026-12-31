@@ -1,0 +1,76 @@
+<title>Helix Boss Round 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1f24;--mut:#5d636e;--card:#ffffff;--line:#d9d6cc;--acc:#0b6e69;--def:#e3f3f1;--warn:#8a4b00;--a:#b3541e;--t:#6a4fb3;--c:#1f7a4d;--g:#2a6fb0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--a:#f0935a;--t:#b39cf0;--c:#5fd19a;--g:#6fb4f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--fg:#e8e6df;--mut:#9aa1ad;--card:#1c1f25;--line:#30343d;--acc:#4fd1c5;--def:#16302f;--warn:#f0b35a;--a:#f0935a;--t:#b39cf0;--c:#5fd19a;--g:#6fb4f0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:24px;margin:0;text-wrap:balance}h2{font-size:19px;margin:18px 0 0;border-bottom:2px solid var(--acc);padding-bottom:4px}
+p{margin:0;color:var(--mut);max-width:75ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q h3{margin:0;font-size:17px}.q .w{color:var(--mut);font-size:14px}
+.you{border-left:3px solid var(--warn);padding-left:10px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.row>*{min-width:0}
+svg{max-width:100%;height:auto;flex:0 0 auto}
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.ph div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px;min-width:0}
+.ph b{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.05em;display:block;font-weight:700}
+ul{margin:0;padding-left:20px;font-size:14px}ol.o{list-style:none;margin:0;padding-left:0;display:flex;flex-direction:column;gap:4px}
+ol.o li{padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-size:15px}ol.o li.d{background:var(--def);border-color:var(--acc)}ol.o li b{color:var(--acc)}
+.fmt{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.la{color:var(--a);font-weight:700}.lt{color:var(--t);font-weight:700}.lc{color:var(--c);font-weight:700}.lg{color:var(--g);font-weight:700}
+</style>
+<main>
+<h1>Helix boss, round 3</h1>
+<p>The DNA boss rebuilt on your round 2 answer. Four calls at the bottom, starting with the question you asked.</p>
+
+<div class="q">
+<div class="you">Your note: I like the pairing. Every wedge acts each round; paired wedges are enhanced by the pairing, and again by the pointers doubling their action. Endurance adds pointers and your mutations, which permanently change a wedge's letter. Phase 3 continues the escalation. Should pairs the player owns also be enhanced?</div>
+</div>
+
+<h2>How it plays</h2>
+<div class="q">
+<div class="row">
+<svg id="w" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Wheel of twelve lettered wedges; each wedge is bonded to the wedge straight across"></svg>
+<ul style="flex:1 1 260px">
+<li><b>Twelve wedges, six pairs.</b> Each wedge is bonded to the wedge straight across. Every wedge shows a letter.</li>
+<li><b>A pair is correct</b> when the two letters fit (<span class="la">A</span> with <span class="lt">T</span>, <span class="lc">C</span> with <span class="lg">G</span>) and one side owns both wedges. The bond line across the wheel lights up (four lit, two broken in the picture).</li>
+<li><b>The letter is the action.</b> <span class="la">A</span> attacks, <span class="lt">T</span> spreads toxin (virus), <span class="lc">C</span> cures (repairs), <span class="lg">G</span> guards (shields).</li>
+<li><b>Every wedge acts each round.</b> A wedge in a correct pair acts stronger. A wedge under a pointer acts twice. Both stack.</li>
+<li><b>Real DNA detail:</b> a C-G pair holds three bonds and an A-T pair two, so the C-G bonus is the larger one.</li>
+</ul>
+</div>
+<div class="ph">
+<div><b>Phase 1: engine</b>The boss opens with all six pairs correct and three pointers. Take one wedge of a pair and the bond goes dark: the wedge left behind acts at normal strength. You break pairs faster than the wheel grinds you down.</div>
+<div><b>Phase 2: endurance</b>A pointer is added on a fixed schedule. You gain mutations: a mutation changes one wedge's letter for the rest of the fight. On a corp wedge it breaks the pair and changes what that wedge does. On your own wedge it can complete a pair.</div>
+<div><b>Phase 3: puzzle</b>More pointers and more mutations. The corp starts rewriting too: one letter a turn, shown a turn ahead, to bring its pairs back. The core takes double damage on any turn the corp has no correct pair.</div>
+</div>
+</div>
+
+<h2>Your calls</h2>
+<div id="s"></div>
+<div class="fmt">Answer like: 1A 2A 3C 4A</div>
+<p>If a call gets no answer I take the marked default. Nothing is built from this sheet; Autoclave is prototyped first.</p>
+</main>
+<script>
+const NS="http://www.w3.org/2000/svg",sv=document.getElementById("w"),LET="ACGATCTGCTCA".split(""),COL={A:"--a",T:"--t",C:"--c",G:"--g"};
+const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e};
+const pt=(i,r)=>{const t=(i*30-75)*Math.PI/180;return[130+r*Math.cos(t),130+r*Math.sin(t)]};
+mk("circle",{cx:130,cy:130,r:118,fill:"none",stroke:"var(--line)","stroke-width":2});
+for(let i=0;i<6;i++){const a=pt(i,78),b=pt(i+6,78);mk("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:i<4?"var(--acc)":"var(--line)","stroke-width":i<4?2.5:1.5,"stroke-dasharray":i<4?"":"4 4"})}
+for(let i=0;i<12;i++){const t=(i*30-90)*Math.PI/180;mk("line",{x1:130+92*Math.cos(t),y1:130+92*Math.sin(t),x2:130+118*Math.cos(t),y2:130+118*Math.sin(t),stroke:"var(--line)","stroke-width":1.5});
+const p=pt(i,104);const tx=mk("text",{x:p[0],y:p[1]+6,"text-anchor":"middle","font-size":17,"font-weight":700,fill:"var("+COL[LET[i]]+")"});tx.textContent=LET[i]}
+mk("circle",{cx:130,cy:130,r:14,fill:"var(--card)",stroke:"var(--acc)","stroke-width":2});
+const Q=[
+["1. Are pairs the player owns enhanced too?","Your question. A wedge keeps its letter when you capture it, so you can end up owning both ends of a bond.",["Yes, the same bonus: a correct pair you own acts stronger, exactly like the corp's","Yes, but only while a pointer is on one of the two wedges","No: the player only gains by breaking the corp's pairs"],0,"It makes every mutation a two-sided choice (break their pair or complete mine) and gives the player a reason to take both ends of a bond instead of any six wedges."],
+["2. Does the letter decide the action?","Today a wedge's type (turret, node, relay) decides what it does.",["Yes: A attacks, T spreads toxin, C cures, G guards, on this boss's wheel","No: wedges keep their normal types; letters only decide pairing"],0,"Then a mutation changes what a wedge does, not only whether it is paired, which is what makes mutating a corp wedge a real decision."],
+["3. Where do mutations come from?","The player's tool from phase 2 on.",["You gain one each time you capture a wedge","A fixed number each turn, beside your hand","Mutation cards shuffled into your deck for this fight, as you chose for triage cards"],2,"The same delivery as the Triage boss, so the two bosses teach one habit."],
+["4. Does the corp rewrite letters back in phase 3?","The puzzle step: without it phase 3 is only bigger numbers.",["Yes: one letter a turn, shown a turn ahead","No: only more pointers and more mutations, as you guessed"],0,"A visible countermove gives you something to race; it is on the forecast, so nothing is hidden."]
+];
+const L="ABCD",s=document.getElementById("s");
+Q.forEach(q=>{const d=document.createElement("div");d.className="q";const h=document.createElement("h3");h.textContent=q[0];
+const w=document.createElement("div");w.className="w";w.textContent=q[1];const ol=document.createElement("ol");ol.className="o";
+q[2].forEach((o,j)=>{const li=document.createElement("li");if(j===q[3])li.className="d";const b=document.createElement("b");b.textContent=L[j]+"  ";li.append(b,document.createTextNode(o+(j===q[3]?"  (my default: "+q[4]+")":"")));ol.appendChild(li)});
+d.append(h,w,ol);s.appendChild(d)});
+</script>

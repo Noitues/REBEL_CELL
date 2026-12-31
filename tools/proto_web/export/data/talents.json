@@ -1,0 +1,984 @@
+{
+ "note": "A level-up offers 3 (rollOffer). Some talents stack (see pickTalent in code_only).",
+ "talents": [
+  {
+   "id": "AP",
+   "n": "AP ROUNDS",
+   "tx": "Its hits ignore armor.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BANK",
+   "n": "BANKER",
+   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop.",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_interest_cap",
+      "n": {
+       "lv": "bankInt"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "ENERGY"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "COMBO",
+   "n": "CHAIN RUNNER",
+   "tx": "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round.",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "chain_energy",
+      "n": {
+       "lv": "chainTalent"
+      },
+      "per": "holder"
+     },
+     {
+      "op": "r_act",
+      "field": "vs_hurt_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "comboRaidDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "BOTH",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CQB",
+   "c": "SAPPER",
+   "n": "CLOSE QUARTERS",
+   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "near_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "cqbDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CROSS",
+   "n": "CROSS-TRAINED",
+   "retired_wheel2": true,
+   "tx": "Learns one more trait (named on the offer).",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_extra_trait",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "DMG",
+   "n": "HOLLOW POINTS",
+   "tx": "+1 damage per hit.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "EXEC",
+   "n": "EXECUTIONER",
+   "tx": "A hit that leaves a unit at 2 hp or less kills it.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "exec",
+      "mode": "set",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FORT",
+   "n": "FORTIFIER",
+   "tx": "Barricades on nodes within 1 of its spot +3 hp.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_aura",
+      "to": "walls",
+      "radius": 1,
+      "field": "wall_hp",
+      "mode": "add",
+      "n": 3
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HAGGLE",
+   "c": "FIXER",
+   "n": "HAGGLER",
+   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys).",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_shop_discount",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "FIXER",
+   "family": [
+    "ENERGY"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HEAD",
+   "n": "HEADHUNTER",
+   "tx": "Its first kill each round pays 2 credits.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "head_pay",
+      "mode": "set",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "ENERGY"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HOLSTER",
+   "n": "SECOND HOLSTER",
+   "tx": "Holds one more weapon.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "slots",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "LEARN",
+   "n": "FAST LEARNER",
+   "tx": "Earns double XP.",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_xp_mul",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "MENDER",
+   "c": "FIXER",
+   "n": "MENDER",
+   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_aura",
+      "to": "walls",
+      "radius": 2,
+      "field": "wall_mend",
+      "mode": "max",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REFLECT"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "OVERRIDE",
+   "n": "OVERRIDE",
+   "tx": "+1 damage to a JAMMED unit, every hit.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "vs_jam_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "overrideDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "VIRUS"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "OVERSEER",
+   "c": "FIXER",
+   "n": "OVERSEER",
+   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_aura",
+      "to": "devices",
+      "radius": {
+       "lv": "tinkReach"
+      },
+      "field": "tinker",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "FIXER",
+   "family": [
+    "DRAW"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PACK",
+   "n": "PACK RAT",
+   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare.",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_keep_extra",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "ENERGY"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PIERCE",
+   "n": "OVERPENETRATION",
+   "tx": "Each hit also deals 1 to every unit on the node behind the target.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "pierce_behind",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "QUICK",
+   "n": "QUICK DRAW",
+   "tx": "One more action on tick 1.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "t1extra",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "RANGEFINDER",
+   "c": "GUNNER",
+   "n": "RANGE FINDER",
+   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "band_pct",
+      "mode": "max",
+      "n": 0
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "GUNNER",
+   "family": [
+    "MARK"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REACH",
+   "n": "LONG ARM",
+   "tx": "+1 reach.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "reach_bonus",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "DRAW"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "RESON",
+   "n": "RESONANCE",
+   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3).",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "reson",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SCOPE",
+   "n": "LONG SHOT",
+   "tx": "+2 damage on hits at 4 or more nodes from the target.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "far_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "longShotDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "MARK"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHOT",
+   "n": "EXTRA MAG",
+   "tx": "+1 shot for each shooting weapon.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shots",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHRAPNEL",
+   "c": "SAPPER",
+   "n": "SHRAPNEL",
+   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash_add",
+      "mode": "add",
+      "n": {
+       "lv": "shrapnelAdd"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "blast",
+      "mode": "add",
+      "n": {
+       "lv": "shrapnelAdd"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "blast"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SIGNAL",
+   "n": "SIGNAL BOOST",
+   "tx": "Jams +1 and jam reach +1.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "jam",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SKEET",
+   "n": "SKEET",
+   "tx": "+2 damage on flying and fast units.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "skeet_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "STAR",
+   "n": "STAR POWER",
+   "tx": "Its weapons count one star higher.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "star_add",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "STATIC",
+   "c": "HACKER",
+   "n": "STATIC BURST",
+   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "jam_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "staticDmg"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "HACKER",
+   "family": [
+    "VIRUS"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SWARMTAC",
+   "c": "HACKER",
+   "n": "SWARM TACTICS",
+   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shots",
+      "mode": "add",
+      "n": {
+       "count": "r_auto_ops_near",
+       "radius": 2,
+       "cap": {
+        "lv": "swarmTacMax"
+       }
+      },
+      "if": {
+       "c": "r_tag",
+       "tag": "AUTO"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "HACKER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_COUNT"
+   }
+  },
+  {
+   "id": "TANK",
+   "n": "TANK BUSTER",
+   "tx": "+2 damage on Heavies and Riots.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "tank_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TRAINER",
+   "n": "TRAINER",
+   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build.",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_xp_team",
+      "n": {
+       "lv": "trainerXp"
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "REWIRE"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "VETHANDS",
+   "c": "GUNNER",
+   "n": "VETERAN HANDS",
+   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "count": "r_star_above_1",
+       "mul": {
+        "lv": "vetDmg"
+       }
+      }
+     }
+    ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "grower_tier": "SIGNATURE",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STAR"
+   }
+  }
+ ],
+ "xp_levers": [
+  8,
+  19,
+  35,
+  58
+ ]
+}

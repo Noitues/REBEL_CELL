@@ -302,11 +302,9 @@ func test_the_board_opens_one_thing_after_another() -> void:
 func test_a_click_on_a_trap_opens_the_board_and_springs_it() -> void:
 	var view := _opened("two", RaidBoardEvent.Length.FIRST)
 	var trap := RaidBoardHands.target("corner", int(view.model.frames[0]["reaches"][0]["trap"]))
-	for i in 200:
-		if not view.marks.missing.has(RaidBoardMarks.PIECES):
-			break
-		view._process(0.05)
+	_run(view, 1.5)
 	assert_true(view.cues.running(), "it still plays")
+	assert_true(view.marks.missing.has(RaidBoardMarks.PIECES), "the other pieces are still to come, the traps lie there")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true

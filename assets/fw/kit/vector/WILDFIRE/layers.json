@@ -1,0 +1,269 @@
+{
+ "id": "WILDFIRE",
+ "family": "POWER",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/WILDFIRE/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/WILDFIRE/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/WILDFIRE/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/WILDFIRE/halftone.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/WILDFIRE/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 24,
+   "file": "refs/vector/cards/WILDFIRE/icons.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/WILDFIRE/title.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 24
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "3",
+     "@ALLFOES"
+    ],
+    "x": 0,
+    "y": -4.5,
+    "s": 48.8
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "3",
+    "x": -24.888,
+    "y": -4.5,
+    "w": 35.135999999999996,
+    "h": 50.751999999999995,
+    "style": "sten",
+    "col": "#ffd21f"
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "ALLFOES",
+    "x": 19.910399999999996,
+    "y": -4.5,
+    "s": 48.8
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "@EXPOSED",
+     "@DOWN"
+    ],
+    "x": 0,
+    "y": 56.5,
+    "s": 48.8
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "EXPOSED",
+    "x": -24.887999999999998,
+    "y": 56.5,
+    "s": 48.8
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "DOWN",
+    "x": 24.887999999999998,
+    "y": 56.5,
+    "s": 48.8
+   },
+   "matrix": [
+    0.8544,
+    0,
+    0,
+    0.8544,
+    147.6481,
+    142.9385
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "WILDFIRE",
+    "fs": 37.5,
+    "col": "#ff9a1f",
+    "rot": -14,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    242.332
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M51.9,-77.1 A98,98 0 1 1 -51.9,-77.1",
+   "stroke_width": 46.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M0,-126 V-50",
+   "stroke_width": 50.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/WILDFIRE.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

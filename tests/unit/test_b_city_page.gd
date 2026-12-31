@@ -1,0 +1,207 @@
+extends GutTest
+## The city as the map of the game (`BCityPage` in `BGame`): a place, a person, JACK IN is the rules' own move; the city tells the run that was won, asks
+## where its runner stays, and hands a raid that was called to the raid's page.
+
+const SAVE := "user://test_b_city_page.json"
+
+var _game: BGame
+
+
+func before_each() -> void:
+	BCityPage.forced = true
+	_game = BGame.new()
+	_game.autosave = false
+	_game.session_log_on = false
+	_game.save_path = SAVE
+	add_child_autofree(_game)
+	_game.size = Vector2(1280, 720)
+	_game.gs = BCampaignSession.new_campaign(2)
+	_game.gs.guided_first = false
+	for i in _game.gs.pick_n():
+		_game.apply_intent("op:%s" % _game.gs.c.cand[0].cls)
+	_game.apply_intent("start")
+
+
+func after_each() -> void:
+	BCityPage.forced = false
+	Motion.force_live = false
+
+
+func after_all() -> void:
+	World.of_session().free()  # it stands on the meshes that go
+	CityMeshes.of_session().close()
+
+
+func _page() -> BCityPage:
+	return _game.view as BCityPage
+
+
+## The port's own page of `screen` is on.
+func _shows(screen: String) -> bool:
+	return _game.view.get_script() == BGame.view_of(screen)
+
+
+func _send() -> void:
+	var view := _page().round.view
+	assert_true(view.pick_site(view.model.places()[0]))
+	assert_true(view.send_person(view.model.at_hand()[0]))
+	view.go()
+
+
+## The run that is open is won as the street does it at its end.
+func _win() -> void:
+	var g := _game.gs
+	var s := g.c.site(String(g.c.district["site"]))
+	g.heat_add(g.clear_heat(s))
+	g.claim_site(s, g.c.street)
+	var op := g.c.street.op
+	g.to_city(true)
+	g.c.adv = {"op": op, "site": s["id"]}
+	_game.refresh()
+
+
+func _told() -> void:
+	_page().round.view.end_motion()
+	for i in 600:
+		if _page().sign_of(&"network") != null or _page().sign_of(&"back") != null:
+			return
+		await get_tree().process_frame
+
+
+func test_jack_in_is_the_rules_own_move_and_the_run_comes_when_the_camera_stands() -> void:
+	assert_not_null(_page(), "the campaign opens on the city")
+	assert_null(WorldPanels.place(), "the panels have no facts of this campaign yet")
+	var site: String = _page().facts.runs[_page().round.view.model.places()[0]]
+	_send()
+	assert_not_null(_game.gs.c.street, "the run is open")
+	assert_eq(String(_game.gs.c.district["site"]), site)
+	for i in 600:
+		if _page() == null:
+			break
+		await get_tree().process_frame
+	assert_null(_page(), "the run's own page")
+
+
+func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> void:
+	_send()
+	for i in 600:
+		if _page() == null:
+			break
+		await get_tree().process_frame
+	_win()
+	assert_not_null(_page())
+	await _told()
+	var won := CityCampaign.place_of(String(_game.gs.c.adv["site"])).x
+	assert_true(won in _page().round.view.model.ours)
+	assert_true(_page().asking(), "the city waits for the answer")
+	assert_null(_page().sign_of(&"network"))
+	assert_not_null(_page().sign_of(&"back"))
+	var out := _page().facts.lost_by_moving()
+	assert_gt(out.size(), 0, "who moves in starts from there")
+	for place in out:
+		assert_true(_page().facts.name_of(place) in _page()._says.text)
+	_page().sign_of(&"move_in").pressed.emit()
+	assert_eq(_game.gs.c.adv, {})
+	assert_false(_page().asking())
+	assert_eq(CityCampaign.post_of(_game.gs.c.station_of(_game.gs.c.crew[0].id)), won)
+	assert_not_null(_page().sign_of(&"network"))
+	var model := _page().round.view.model
+	for place in out:
+		assert_false(place in model.places())
+		assert_eq(model.far[place], "TOO FAR FROM %s" % _page().facts.name_of(won))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
+	assert_gt(_page().round.view.model.places().size(), 0)
+	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
+	assert_true(_page().round.view.hand.photos.size() > 0)
+	_send()
+	assert_not_null(_game.gs.c.street, "the next run")
+
+
+func test_network_is_the_ports_own_map_and_back() -> void:
+	_page().sign_of(&"network").pressed.emit()
+	assert_true(_shows(BCampaignState.SCREEN_MAP))
+	_game._to_city.pressed.emit()
+	assert_not_null(_page())
+
+
+func test_a_raid_that_was_called_stands_in_the_city_until_it_is_taken_up() -> void:
+	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
+	_game.gs.maybe_raid()
+	_game.refresh()
+	assert_not_null(_page(), "the city, not the raid's page")
+	assert_eq(_page().round.view.model.places(), [] as Array[int])
+	assert_false(_page().round.view.model.raid.is_empty())
+	_page().sign_of(&"raid").pressed.emit()
+	assert_true(_shows(BCampaignState.SCREEN_BRIEF))
+
+
+func test_a_repair_is_bought_by_the_rules() -> void:
+	_game.gs.c.hq_hp -= 5
+	_game.gs.c.credits = 500
+	_game.refresh()
+	var hp := _game.gs.c.hq_hp
+	_page().round.view.bought.emit("repair")
+	assert_gt(_game.gs.c.hq_hp, hp)
+	assert_eq(_page().round.view.model.money, _game.gs.c.credits)
+
+
+func test_the_question_comes_with_the_photo_and_an_answer_ends_the_news() -> void:
+	_send()
+	for i in 600:
+		if _page() == null:
+			break
+		await get_tree().process_frame
+	Motion.force_live = true
+	_win()
+	var view := _page().round.view
+	assert_null(_page().sign_of(&"move_in"), "still on the way up")
+	view.clock = view.way_seconds() + 0.01
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_page()._telling, "the city has more to tell")
+	assert_not_null(_page().sign_of(&"move_in"))
+	_page().sign_of(&"back").pressed.emit()
+	Motion.force_live = false
+	assert_eq(_game.gs.c.adv, {})
+	assert_false(_page()._telling)
+	assert_false(_page().asking())
+
+
+func test_the_run_at_their_hq_goes_to_the_core_and_on_to_its_first_rooms() -> void:
+	RunWorld.forced = true
+	var g := _game.gs
+	for s in g.c.sites:
+		if int(s["tier"]) < 3 or String(s["id"]) in ["A3", "B3", "D3"]:
+			g.claim_site(s, StreetState.new())
+	g.c.stn_at[g.c.crew[0].id] = "A3"
+	g.c.screen = BCampaignState.SCREEN_MAP
+	_game.refresh()
+	var facts := _page().facts.their_hq(g.c.crew[0].id)
+	assert_eq(facts.burning(), [false, false, true, false, true] as Array[bool], "A3, B3 and D3 are ours")
+	var view := _page().round.view
+	assert_true(view.pick_site(CityViewModel.THEIRS))
+	assert_true(view.send_person(0))
+	view.go()
+	assert_true(_page().holds(), "the page keeps the screen on the way")
+	await wait_until(func() -> bool: return _game.stage.run != null, 10.0)
+	assert_true(_game.stage.run.at_their_hq)
+	assert_false(_game.view is BCityPage)
+	var run := RunOnStreet.of(g)
+	var there := RunBridge.stand_of(RunWorld.route(run, _game.size), run, _game.size)
+	assert_true(World.of_session().shown().same_as(there), "no jump from the way to the street's page")
+	RunWorld.forced = false
+	_game.stage.leave()
+
+
+func test_a_new_campaign_says_once_that_somebody_is_put_on_a_place() -> void:
+	var hand := _page().round.view.hand
+	assert_true(hand.hinting())
+	_send()
+	assert_false(hand.hinting(), "somebody is on their way")
+	await wait_until(func() -> bool: return not _game.view is BCityPage, 10.0)
+	_win()
+	await wait_until(func() -> bool: return _page() != null and _page().asking(), 10.0)
+	_page().sign_of(&"back").pressed.emit()
+	assert_false(_page().round.view.hand.hinting(), "and it is known from then on")
