@@ -78,7 +78,7 @@ func _tanks() -> void:
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
 func _worm(mid: Vector3, r: float) -> void:
 	var dark := _glow * 0.16  # never black: a hard dark shape on light is the loudest thing in a room
-	var rim := _glow.lerp(Color.WHITE, 0.4) * 1.1  # the light that comes round it
+	var rim := _glow.lerp(Palette.NO_TINT, 0.4) * 1.1  # the light that comes round it
 	var was := PackedVector3Array()
 	for i in LINKS + 1:
 		var k := float(i) / LINKS
@@ -110,7 +110,7 @@ func _flat(q: Array, tone: Color) -> void:
 
 ## The broken glass of a tank at `at`: every side ends in splinters with light on their edge, the rest lies round it.
 func _burst(at: Vector3, r: float, low: float, tall: float) -> void:
-	var rim := _glow.lerp(Color.WHITE, 0.55) * 1.2
+	var rim := _glow.lerp(Palette.NO_TINT, 0.55) * 1.2
 	for i in ROUND:
 		var from := Vector3(sin(TAU * i / ROUND), 0.0, cos(TAU * i / ROUND)) * r
 		var to := Vector3(sin(TAU * (i + 1) / ROUND), 0.0, cos(TAU * (i + 1) / ROUND)) * r
