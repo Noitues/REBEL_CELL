@@ -10923,17 +10923,18 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `World.prepare_street` and `prepare_home` open `CityMeshes` again if someone closed it since; a street that waited for the closed meshes goes. Only tests close it.
 - `NetrunScene._resume_in_room`: a page that was asked for while the street was built stands; the fight is not built a second time.
 
+## 2026-12-30 - P2 out of a room or a fight (storyboard group "doors")
+- QUIT TO MAIN MENU in a room of the World's street leaves by the window, as the way out of a room does (`room_out`), then flies home. The page fades over its own room first; its screen stands still meanwhile, so nothing changes after the save. A press is for the whole way.
+- What the run's page hung in the street (hall, shutters, Bloom) stays until the camera is home: `WorldRouteRig.leave_standing`. Before, the shutters went when the scene changed, in sight.
+- `TitleCity.forced`: tests take the way home without a screen.
+- The light that follows the camera on the title's flights has no glowing rim (`World.glow_front`); it is back when a flight lands anywhere but at the title, for power that comes.
+- SAVED (`SavedWord`) stands bottom right on every way out, while the picture stands, and is gone before the camera moves. `TitleCityLook.quit_says_at` is gone.
+- A new campaign from the title clears the last light front of the one before.
+
 ## 2026-12-30 - The last fight's room is a fight's room; the Core's plinth has a ground (storyboard group "end")
 - `WorldRoom.alone` makes a hall that is in no house, `RoomLock.hang_in` hangs the lock in it without a street view; `night_behind` (`route_room.gdshader`, off by default) leaves the store out. Used by `HqLastRoom` (H3).
 - `GenomeCoreDeck`: stairs beside each gate, a wall at the rim, a stepped middle with Solace's cross, lines of light, lamps, parked cars. It burns with the lowest power, in our colour once the Core is ours. Numbers: `GenomeCoreLookData`, group Plinth.
 - `HqEdgeLookData`: `room_wall`, `room_door`, `ring_px`, `ring_up` are gone, a fight's own numbers hold; all from `taken_peel` on is 0.5 s later, so TAKEN is held longer (orchestrator).
-
-## 2026-12-30 - H7, from the campaign's end home to the title (storyboard group "doors")
-- `FileLeaves` (`scripts/ui/title/file_leaves.gd`): their folder is taken away or our sheets slide down, and the camera flies from the end's far pose to the title over one city. In the lab only (`tools/transition_lab/title_from_end.tscn`), because H3 and H6 are not in the game yet.
-- **After a loss the houses round us go dark on the title too**, not only the streets: `World.end_of_lights(false)` takes that back, `TitleCity.open` does so. `World.glow_front(false)`: a front that goes out does not glow white-hot.
-- `TitleCityLook` has five new times ("After a campaign"), checked by its `validate`.
-- For the designer: how long does the title stay dark after a loss? Default: until a new campaign starts.
-
 
 - F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
