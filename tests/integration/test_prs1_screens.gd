@@ -47,6 +47,7 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 	var start: Button = _button_for(game.view, "start")
 	assert_not_null(start)
 	assert_true(start.disabled, "START waits for the pick")
+	assert_eq((game.view.find_child("StartNote", true, false) as Label).text, "PICK SOMEBODY FIRST", "and says so")
 	for o in game.gs.c.cand:
 		assert_not_null(_button_for(game.view, "op:" + o.cls), "a PICK sticker for %s" % o.cls)
 	var pick: String = game.gs.c.cand[2].cls
