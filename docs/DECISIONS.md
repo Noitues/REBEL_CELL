@@ -21234,6 +21234,7 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
 - J2.13 is in (browser build d996593dc). What is bought for one raid is `RaidBOrder.bought_blocks` and `bought_traps`; it is used after everything else and marked (`RaidBState.hired`, `RaidBTrap.bought`), so the campaign can leave it out of what stays. HAGGLER pays `RaidBData.haggle` for each trap that springs in their streets (`RaidBState.haggled`, paid by the campaign); turning a trap into another kind is gone. `wave_evidence` is 16, 62, 64, 50.
+- What the board says before a click is in the core (`RaidBWarnings`, `RaidBPartners`, `RaidBTrapWords.on_corner`, `RaidBTally`), compared with the browser. New number `RaidBData.wall_worth` (10): what a street that a combo makes a wall counts for in the order of the combos on the last sheet; the page has it in its code.
 
 ## 2026-12-31 - The join: `port-campaign-b` is the game, our World is how it is shown (orchestrator's assignment; step 0)
 
