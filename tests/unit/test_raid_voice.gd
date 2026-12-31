@@ -174,9 +174,10 @@ func _only_grows(view: RaidBoardView) -> bool:
 
 
 func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
-	var view := _view("dark", 0)
+	var view := _view("panic", 2)
 	view.event.force = RaidBoardEvent.Length.FIRST
-	view.show_frame(1)
+	view.show_frame(3)
+	assert_true(view.at_event(), "its power box and those it gets are in one picture")
 	var part := _dark(view)
 	var torches: Array[int] = []
 	var ran := -1.0
@@ -185,9 +186,9 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 	view.event.off = true
 	view.show_frame(1)
 	assert_true(_only_grows(view), "on the map: nor there")
-	view = _view("dark", 0)
+	view = _view("panic", 2)
 	view.event.force = RaidBoardEvent.Length.FIRST
-	view.show_frame(1)
+	view.show_frame(3)
 	part = _dark(view)
 	for i in 170:
 		simulate(view, 1, 0.02)
@@ -201,7 +202,36 @@ func test_first_the_dark_then_nothing_then_the_torches_one_by_one() -> void:
 			assert_eq(n, 0, "no torch yet")
 		elif torches.is_empty() or n > torches[-1]:
 			torches.append(n)
-	assert_eq(torches.filter(func(n: int) -> bool: return n > 0), [1, 2] as Array[int])
+	torches = torches.filter(func(n: int) -> bool: return n > 0)
+	assert_gt(torches.size(), 1)
+	for i in torches.size():
+		assert_eq(torches[i], i + 1, "one after another")
+
+
+func test_a_blackout_far_from_all_it_gets_is_told_on_the_map() -> void:
+	var view := _view("dark", 0)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(1)
+	assert_eq(view.what()["name"], &"DARK")
+	assert_false(view.what()["dives"], "788 m: no picture has the power box and one of them")
+	assert_false(view.at_event())
+	simulate(view, 100, 0.02)
+	assert_eq(view.stage.near(), 0.0)
+
+
+func test_the_power_box_and_the_board_stand_large_where_it_is_about_them() -> void:
+	for at: int in [3, 5]:
+		var view := _view("panic", at - 1)
+		view.event.force = RaidBoardEvent.Length.FIRST
+		view.show_frame(at)
+		simulate(view, 50, 0.02)
+		var told: Dictionary = view.stage.props.told
+		assert_eq(told.size(), 1)
+		var called: String = told.keys()[0]
+		assert_gt(float(told[called]["big"]), 1.5, called)
+		assert_ne(view.stage.props.sign_at(called), Vector3.INF, "%s stands there" % called)
+		view.finish()
+		assert_eq(float(told[called].get("flash", 0.0)), 0.0)
 
 
 ## How far (metres) city point `at` is from the middle of the nearest street.
@@ -439,7 +469,7 @@ func _torchlight(torches: PackedVector4Array, reach_of_one: float, p: Vector2) -
 ## It is safe to look at: the torches make no spot of the street brighter and darker again more than three times in any second. One step of their
 ## light is hardly to be seen; two are a tenth of full brightness and more.
 func test_no_spot_flashes_more_than_three_times_a_second() -> void:
-	for raid: Array in [["panic", 5], ["panic", 3], ["dark", 1], ["mutiny", 8]]:
+	for raid: Array in [["panic", 5], ["panic", 3], ["mutiny", 8]]:
 		var view := _view(raid[0], int(raid[1]) - 1)
 		view.event.force = RaidBoardEvent.Length.FIRST
 		watch_signals(view)
