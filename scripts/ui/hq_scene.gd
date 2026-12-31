@@ -242,6 +242,8 @@ func _ready() -> void:
 		show_start()
 	elif RunManager.campaign.is_over():
 		show_end()
+	elif RunBridge.under_way() != null:  # it holds the picture until this scene can be seen: an owed event waits (`_open_owed_event`)
+		show_hq()
 	elif not RunManager.open_due_venue_event():  # EV-02 hosts: an HQ_VIEW event owed after a netrun waits here
 		show_hq()
 
@@ -1932,12 +1934,25 @@ func show_city(by: String = "") -> void:
 		if bridge != null:
 			map.wait()
 			bridge.there.connect(map.rise, CONNECT_ONE_SHOT)
+			_open_owed_event()
 		return
 	var turn: CityTurn = CityRunMemory.take(facts, RunManager.corporation) if not RunManager.has_active_run() else null
 	if turn == null:
 		turn = CityTurn.of(CityViewModel.NOWHERE, 0, false, facts.model, facts.model)
 	map.open(facts, urgent, turn.before)
+	map.round.free.connect(_open_owed_event, CONNECT_ONE_SHOT)
 	bridge.there.connect(func() -> void: map.tell(turn, bridge.brings), CONNECT_ONE_SHOT)
+
+
+## The event our HQ owes (`RunManager.venue_event_due`), once the city has told all it had to: its page comes under the city's picture.
+func _open_owed_event() -> void:
+	if not is_inside_tree() or panel_name != CITY_PAGE or not RunManager.scene_switching_enabled or RunManager.venue_event_due() < 0:
+		return
+	if RunBridge.under_way() != null:  # the change that brought us here ends first
+		RunBridge.under_way().tree_exited.connect(_open_owed_event, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	if RunManager.start_venue_event() != null:
+		RunBridge.across(self, RunManager.NETRUN_SCENE)
 
 
 ## The old HQ page, with everything the city has no sign for.

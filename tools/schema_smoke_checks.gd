@@ -28,6 +28,7 @@ func run() -> int:
 		+ _genome_core_look() \
 		+ _world() \
 		+ _first_night_look() \
+		+ _raid_b_ground() \
 		+ _practice_look() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
@@ -1657,3 +1658,18 @@ func _practice_look() -> int:
 	bad.eye_back = bad.deep
 	print("Practice look, bad values (expect 2): ", bad.validate().size())
 	return fails + (0 if bad.validate().size() == 2 else 1)
+
+
+## RaidBGroundData (the ground of the slow-burn raid): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_ground() -> int:
+	var fails := 0
+	var d: RaidBGroundData = load(RaidBGroundData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad := RaidBGroundData.new()
+	bad.way = Vector2i(18, 12)
+	bad.nearest = 0
+	print("Ground of the raid, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails

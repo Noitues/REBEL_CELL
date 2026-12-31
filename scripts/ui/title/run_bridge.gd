@@ -264,9 +264,14 @@ func _clear_up() -> void:
 		0.0, 1.0, _city.look.photo_out)
 
 
+## True while nobody has taken the run's end from here: the next screen is not the city (the campaign is over).
+func _keeps_end() -> bool:
+	return is_instance_valid(brings) and brings.get_parent() == self
+
+
 func _across() -> void:
 	there.emit()
-	if brings != null:  # the photo is the city's from here: the same World is under the picture, nothing to fade
+	if brings != null and not _keeps_end():  # the photo is the city's from here: the same World is under the picture, nothing to fade
 		queue_free()
 	else:
 		_clear_up()
@@ -368,6 +373,8 @@ func _process(delta: float) -> void:
 	elif _clear >= 0.0:
 		_clear += minf(delta, EdgeLayer.LOOK.longest_step)
 		_picture.modulate.a = 1.0 - smoothstep(0.0, CLEAR, _clear)
+		if _keeps_end():
+			brings.leave(1.0 - _picture.modulate.a)
 		if _clear >= maxf(CLEAR, _city.look.photo_out) or not Motion.animating():
 			queue_free()
 

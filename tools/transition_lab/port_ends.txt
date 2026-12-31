@@ -53,7 +53,7 @@
 "runs": 0
 }]),
 "deaths": 1,
-"down": 0,
+"down": -1,
 "exploits_held": 3,
 "exploits_total": 5,
 "heat": 100,
@@ -74,12 +74,12 @@
 "rank": 1,
 "runs": 7
 },
-"next_ice": 0,
+"next_ice": -1,
 "raids_lost": 2,
 "raids_won": 0,
 "runs_completed": 0,
 "runs_started": 11,
-"schematics": 0,
+"schematics": -1,
 "taken": 0,
 "won": false
 },
@@ -218,7 +218,7 @@
 "runs": 0
 }]),
 "deaths": 0,
-"down": 0,
+"down": -1,
 "exploits_held": 3,
 "exploits_total": 5,
 "heat": 70,
@@ -239,12 +239,12 @@
 "rank": 1,
 "runs": 6
 },
-"next_ice": 0,
+"next_ice": -1,
 "raids_lost": 0,
 "raids_won": 0,
 "runs_completed": 0,
 "runs_started": 10,
-"schematics": 0,
+"schematics": -1,
 "taken": 0,
 "won": false
 },
@@ -378,7 +378,7 @@
 "runs": 0
 }]),
 "deaths": 0,
-"down": 0,
+"down": -1,
 "exploits_held": 3,
 "exploits_total": 5,
 "heat": 70,
@@ -399,12 +399,12 @@
 "rank": 1,
 "runs": 7
 },
-"next_ice": 0,
+"next_ice": -1,
 "raids_lost": 1,
 "raids_won": 0,
 "runs_completed": 0,
 "runs_started": 11,
-"schematics": 0,
+"schematics": -1,
 "taken": 0,
 "won": false
 },
@@ -538,7 +538,7 @@
 "runs": 0
 }]),
 "deaths": 0,
-"down": 0,
+"down": -1,
 "exploits_held": 3,
 "exploits_total": 5,
 "heat": 70,
@@ -559,12 +559,12 @@
 "rank": 1,
 "runs": 6
 },
-"next_ice": 0,
+"next_ice": -1,
 "raids_lost": 0,
 "raids_won": 0,
 "runs_completed": 0,
 "runs_started": 10,
-"schematics": 0,
+"schematics": -1,
 "taken": 0,
 "won": true
 },

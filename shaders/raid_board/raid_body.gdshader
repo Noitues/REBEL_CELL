@@ -102,7 +102,7 @@ void fragment() {
 		}
 		paint *= dim;
 		paint = mix(paint, vec3(0.75, 0.5, 0.3) * (0.4 + bare), hot * step(0.68, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)))) * step(0.0, way.y)); // against the flames it stands out by a pale rim
-		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (0.3 + bright);
+		paint += sign_color * sign_color * UV2.y * UV2.y * (0.55 - 0.35 * hot) * (1.0 + 1.5 * rb_dark(at.xz)) * (0.3 + bright);
 		float edge = 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz)));
 		paint += vec3(0.07, 0.1, 0.13) * step(0.74, edge) * step(-0.1, way.y); // a cold line of sky light
 		vec2 across = normalize(INV_VIEW_MATRIX[0].xz);
@@ -115,8 +115,8 @@ void fragment() {
 		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us
 		col += rim_color * hot * (step(0.56, dot(way, beyond)) + 0.6 * step(0.62, edge) * step(-0.1, way.y)) * (0.62 + bare * 0.3);
 	} else if (COLOR.a < 0.12) col = rb_linear(COLOR.rgb) * 1.9 * (1.0 - blink * step(0.5, fract(rc_time(TIME) * 1.4))) * (UV2.y > 0.1 && fract(rc_time(TIME) * 1.5 + UV2.y) > 0.5 ? 0.3 : 1.0);
-	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45); // the symbol is a lamp: it shines the same in any light
-	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot);
+	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45) * mix(vec3(1.0), vec3(1.5, 0.75, 0.75), rb_dark(at.xz)); // the symbol is a lamp: it shines the same in any light
+	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot) * mix(vec3(1.0), 0.45 + 0.9 * sign_color, rb_dark(at.xz));
 	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * (3.4 - 1.9 * hot); // no glow over the red while it burns
 	if (gone > 0.0 && left < 0.16) { // what is next to come off is 0s and 1s already, white on dark, a digit a block
 		vec3 flat_way = abs(cross(dFdx(fig), dFdy(fig)));
