@@ -68,6 +68,8 @@ var _was := Rect2()  # where it pans from, when it is close already
 var _pan := 1.0
 var _pan_takes := 1.0  # seconds
 var _ease := "both"
+var _stand := Vector2.ZERO  # how the camera comes to stand (RaidBoardStage.stand), and how it stood before
+var _stand_was := Vector2.ZERO
 var _in_takes := 1.0  # seconds from the map to there, or back
 ## What the frame that is shown does when.
 var cues := RaidBoardCues.new()
@@ -534,6 +536,7 @@ func _go_look(q: Dictionary) -> void:
 	if q.has("until"):
 		takes = maxf(0.0, cues.until(q["until"], takes))
 	stage.safe = look.event_safe
+	var stand := _stand_of(q)
 	var area := _area_of(q)
 	if _event and _goal >= 1.0 and area.position.distance_to(_close.position) < NUDGE and absf(area.size.x - _close.size.x) < NUDGE * 0.5:
 		return  # it is there, but for a step
@@ -546,6 +549,7 @@ func _go_look(q: Dictionary) -> void:
 		_pan = 0.0
 	_pan_takes = takes
 	_ease = q.get("ease", "both")
+	_stands(stand)
 
 
 ## What a cue shows (city metres).
@@ -556,7 +560,23 @@ func _area_of(q: Dictionary) -> Rect2:
 	var off := marks.held_at() + marks.sticker_round(_trap)
 	for t: Dictionary in marks.frame().get("traps", []):  # the ones that only lie there too
 		off.append_array(marks.sticker_round(int(t["corner"])))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], off, Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], off, Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0), _stand_of(q))
+
+
+## How the camera stands for look `q`: turned to the side its part asks for.
+func _stand_of(q: Dictionary) -> Vector2:
+	var stand: Vector2 = q.get("stand", Vector2.ZERO)
+	for p in _parts:
+		if stand.x != 0.0 and p.turns() != 0:
+			return Vector2(stand.x * p.turns(), stand.y)
+	return stand
+
+
+## The camera comes to stand as `stand` says (RaidBoardStage.stand): at once from the map, on its way when it is down already.
+func _stands(stand: Vector2) -> void:
+	_stand_was = stage.stand if _in > 0.0 else stand
+	_stand = stand
+	stage.stand = _stand_was
 
 
 ## The city points of look `what`; several, joined with "+".
@@ -640,6 +660,7 @@ func finish(tell: bool = true) -> void:
 		_go_look(last if last.get("look", "") != "rest" else last.merged({"look": "all", "at": Vector2(0.5, 0.5)}, true))  # nobody has seen the first yet
 	_in = _goal
 	_pan = 1.0
+	stage.stand = _stand
 	stage.push(_close, _in)
 	marks.finish()
 	for p in _parts:
@@ -723,6 +744,7 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_close = area
 	_wipes = 0.0
 	_goal = 1.0
+	_stands(Vector2.ZERO)
 
 
 ## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
@@ -920,6 +942,7 @@ func _move_camera(delta: float) -> void:
 		return
 	_in = move_toward(_in, _goal, delta / maxf(_in_takes, 0.001)) if not Settings.reduce_motion else _goal
 	_pan = minf(1.0, _pan + delta / maxf(_pan_takes, 0.001))
+	stage.stand = _stand_was.lerp(_stand, RaidBoardCues.eased(_pan, _ease))
 	stage.push(_seen(), smoothstep(0.0, 1.0, _in))
 
 

@@ -1953,6 +1953,16 @@ bumped and old campaign files are refused with a clear message (no migration; `R
 **Raids are PROVISIONAL:** the designer has not approved the raid rules or the raid screen; every doc says so until he rules.
 S0a findings that change PORT_SPEC section 2 are in `docs/design/campaign_b/S0_INVENTORY.md` (the old wheel schemas, firmware
 and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); the name map is a draft in `NAME_MAP.md`.
+### 2026-12-31 — H1b: the run at Solace's HQ climbs THE GENOME CORE
+- A run of kind "hq" against Solace stands on the Core in the World (`HelixRouteData` / `Rig` / `View`), not on a street. Rules, map and links are untouched; the places come from the map's own number of rungs (first floor 1, then evenly from the lowest bridge to the highest). More than 24 rooms: the page falls back as before.
+- Links to the other tower keep their mark (`across_keys`) but are not drawn as raised arcs there (`StreetRouteOverlay.arched`): they run over the real bridge. The page's own line says so.
+- `GenomeCore.open_rooms`: what the model has where a room stands is not drawn when seen through that room's window. Nothing is open by default.
+- The boss's powers (`HelixRouteView.tell(HqFacts)`) light and name the five lengths. Today's campaign has no such facts, so nobody calls it yet; the joined campaign will.
+- The way in to the crown goes back into group "end"'s `HqLastRoom`, whose lock shuts between us and the Core.
+- The TARGET circle takes the sticker's place now, not that of the picture before (it lagged in every street too).
+- THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
+- Schema: `StreetRouteConfigData.world` has the key `helix`.
+
 ### 2026-12-31 — Raid board: foam that reads as foam
 - Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close small bubbles are drawn onto the great heads by the shader and its shadows are round; far heads lend half of theirs to those at the burst (`LENT`), the number of lumps is the same. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
 - It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
