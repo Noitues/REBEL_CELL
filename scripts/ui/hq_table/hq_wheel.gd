@@ -35,6 +35,11 @@ var aim := -1:
 		queue_redraw()
 ## The place under the pointer, -1 for none; only while `pickable`.
 var hot := -1
+## What the free place under the pointer glows in: the paint of the piece in hand. Clear: nothing is held.
+var brush := Color.TRANSPARENT:
+	set(c):
+		brush = c
+		queue_redraw()
 var pickable := false:
 	set(on):
 		pickable = on
@@ -160,7 +165,7 @@ func _draw() -> void:
 	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
 	for p in wedge_of.size():
 		if p == hot and pickable:
-			draw_colored_polygon(outline(p), Color(LOOK.wheel_paper, 0.22))
+			draw_colored_polygon(outline(p), Color(LOOK.wheel_paper, 0.22) if brush.a == 0.0 else Color(brush, LOOK.glow))
 		draw_line(c, c + Vector2.UP.rotated(p * span()) * r, LOOK.wheel_line, LINE if touching(posmod(p - 1, wedge_of.size())) else LINE * 3.0, true)
 	for p in wedge_of.size():
 		_wedge(p, c, r)
