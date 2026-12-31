@@ -40,7 +40,7 @@ func _settled() -> void:
 
 
 func _told() -> Array:
-	return _view.marks.frame()["extras"]["aim"]
+	return _view.marks.frame().get("side_streets", [])
 
 
 ## Lays FALSE ORDERS where they have more than one side street.

@@ -28,10 +28,9 @@ func _init(p_marks: RaidBoardMarks) -> void:
 ## What can be chosen in frame `f`: [{corner, to, street, on: that is where they go now, line: the light (px), its last point the sign's place}].
 func of(f: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var told: Variant = RaidBoardHands.extra(f, "aim")
-	if not told is Array or _marks.hands.held in OTHERS or _marks.stage.near() >= 0.5:
+	if _marks.hands.held in OTHERS or _marks.stage.near() >= 0.5:
 		return out
-	for q: Array in told:
+	for q: Array in f.get("side_streets", []):
 		for to: float in q[2]:
 			var e := _marks.model.street_between(int(q[0]), int(to))
 			if e >= 0:

@@ -104,7 +104,7 @@ func move(t: Dictionary) -> Dictionary:
 	return {"do": "trap", "kind": held, "corner": id} if held != "" else {}
 
 
-## What frame `f` says of the extra piece `what` ("double", "wire", "yard", "reroute", "again", "aim", "cards"); null when it says nothing.
+## What frame `f` says of the extra piece `what` ("double", "wire", "yard", "reroute", "again", "cards"); null when it says nothing.
 static func extra(f: Dictionary, what: String) -> Variant:
 	return (f.get("extras", {}) as Dictionary).get(what)
 

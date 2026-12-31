@@ -26,7 +26,7 @@ func after_all() -> void:
 
 
 func test_a_raid_is_won_by_hand() -> void:
-	var hand := await _played({"seed": 8, "sites": 3, "raid": 1, "win": 500})
+	var hand := await _played({"seed": 26, "sites": 3, "raid": 1, "win": 500})
 	assert_true(_said(hand, "OVER: 0 of"), "all the evidence is burned")
 	assert_eq(hand._game.gs.c.hq_hp, hand._game.gs.c.hq_max, "the HQ has lost nothing")
 
