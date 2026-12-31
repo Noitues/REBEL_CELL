@@ -12,7 +12,7 @@ static var refused := false
 
 ## True when runs are played on the World (`StreetRouteConfigData.world.on`).
 static func is_on() -> bool:
-	return not refused and (forced or bool(StreetRouteConfigData.shipped().world["on"]))
+	return not refused and (forced or BCityPage.is_on() or bool(StreetRouteConfigData.shipped().world["on"]))
 
 
 ## The route of `run` on the World's street, seen on a screen of `size`; `error` is set when it cannot stand there.

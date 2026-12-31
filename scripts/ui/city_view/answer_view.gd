@@ -143,6 +143,8 @@ func take_over(end: RunEndStage) -> void:
 	_end = end
 	if end != null:
 		_wall = end.hand_over()
+	elif case.site != NOWHERE:  # nobody hung the photo up: beside the light that runs through the street, not on it
+		_wall = Vector4(tell.wall_at.x, tell.wall_at.y, tell.wall_size, look.tilt_deg)
 	_asleep = false
 	show()
 	_way = CameraPath.new(world().shown()).to(_near, tell.rise)
@@ -171,6 +173,11 @@ func undo_all() -> void:
 ## How long the flight takes to the first news, and all of it.
 func way_seconds() -> float:
 	return _way.seconds() + tell.breath
+
+
+## The camera has come to rest over the city and tells: what stands at its places can be used.
+func stands() -> bool:
+	return playing and clock >= way_seconds()
 
 
 func seconds() -> float:
@@ -571,7 +578,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
+	for f: StringName in [&"far", &"powers", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"open", &"gone"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key or "n" in key else b.near
 	m.open = b.open or "o" in key

@@ -96,6 +96,9 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## A photo at a place where somebody is locked, as a share of the hand's, and how far from its coin.
 @export var posted_scale: float = 0.52
 @export var posted_at: Vector2 = Vector2(50, -30)
+## The small photo at the place where somebody is posted who can be sent.
+@export var pin_scale: float = 0.36
+@export var pin_at: Vector2 = Vector2(36, -20)
 @export var sent_scale: float = 1.0
 ## The same when a raid is drawn as well and the camera has not leaned in.
 @export var sent_scale_far: float = 0.8
@@ -108,6 +111,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
 @export var network_at: Vector2 = Vector2(1256, 540)
 @export var network_gap: float = 14.0
+## MENU while the panels' tabs are not there: its upper left corner.
+@export var menu_at: Vector2 = Vector2(24, 20)
+## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
+@export var stay_at: Vector2 = Vector2(-44, -20)
+@export var stay_gap: float = 8.0
 ## TO THE CITY on the old HQ page: its upper left corner.
 @export var to_city_at: Vector2 = Vector2(560, 74)
 
@@ -152,7 +160,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "to_city_at"]:
+	for key in ["network_at", "to_city_at", "menu_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

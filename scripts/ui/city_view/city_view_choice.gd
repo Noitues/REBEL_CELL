@@ -15,12 +15,14 @@ func pick(m: CityViewModel, id: int) -> bool:
 	if not m.can_take(id) or id == site:
 		return false
 	site = id
+	if person != NOBODY and m.too_far(person, id) != "":
+		person = NOBODY
 	return true
 
 
 ## Sends (or, without a place, takes up) person `i` of `m`. False when they are not free or already chosen.
 func send(m: CityViewModel, i: int) -> bool:
-	if i == person or not i in m.at_hand():
+	if i == person or not i in m.at_hand() or (site != CityViewModel.NOWHERE and m.too_far(i, site) != ""):
 		return false
 	person = i
 	return true
@@ -46,7 +48,7 @@ func ready() -> bool:
 func fit(m: CityViewModel) -> void:
 	if not m.can_take(site):
 		site = CityViewModel.NOWHERE
-	if not person in m.at_hand():
+	if not person in m.at_hand() or (site != CityViewModel.NOWHERE and m.too_far(person, site) != ""):
 		person = NOBODY
 
 

@@ -21252,3 +21252,15 @@ Ruled by the orchestrator, 2026-12-31:
 - MAIN MENU and NEW CAMPAIGN on the file fly home under the paper (`RunBridge.home_from_end`, `FileLeaves`). NEW CAMPAIGN goes on to the page of choices and keeps the slot, as before.
 - The title keeps the light the campaign saved last has left (`TitleCity.ending`): dark after a loss, all ours after a win. It changes when another campaign is saved. An abandoned campaign counts as lost.
 - BREACH offers only a campaign that is still running (`RunManager.latest_slot(true)`, H7 question 1); one that is over is opened from the slots.
+## 2026-12-31 - The port's campaign on the drawn city (storyboard group "city", with the orchestrator)
+
+- Every site of the port has a fixed place and stretch in the one drawn city (`content/city/port_places.json`): chains go outward from the five districts beside our HQ. A run's street comes from the same table.
+- The city is the map of the joined game (`BCityPage`, screens `map` and `brief`; switched with `CityViewLookData.on`). A place, a person and JACK IN are the rules' `site:` move; the
+  run is told when the map comes back, after its reward page.
+- After a won run the city asks MOVE IN or BACK TO the runner's post, at the place just won (`advance:yes|no`). Until then nothing else can be pressed, as in the rules.
+- A raid that was called stands in the city as DEFEND; the press opens the port's own raid page.
+- Reach is told by the rules' own answer: an open place nobody can go to has a grey coin and says from where it is too far; MOVE IN says that runs start there and what falls out of
+  reach. Somebody who cannot reach the picked place is not sent. A small photo hangs at a post, and the photo in the hand carries that place's sign.
+- What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
+- MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
+- **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
