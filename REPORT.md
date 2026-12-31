@@ -1,5 +1,20 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: POSTS says what a place is for: `claude/helper-panels` at dac4ca4ab
+From 9cb1183fc (batch 32), for batch 33.
+**Pairs**, `films/pairs/<name>_before.jpg` / `_after.jpg`, 1920x1080, same campaign, same state, a test scene, before at 9cb1183fc: `posts_first_evening` (one person, no site), `posts_two_sites`, `posts_nine_sites`. They take the place of `roster_posts_after`.
+- Each place of ours is a torn ticket: the city's sign, what it does in a raid in 3 to 5 words (the whole rule under the mouse), after RUN the signs of the sites a netrun can start at from there, and a photo of who stands there.
+- Nobody there: sign and words grey, an empty dashed photo, because the ability needs somebody (GDD 7.3).
+- Few places: the free rows show what can be taken next, dashed and grey, "Take it first". One of each kind.
+- The one picked: "is here" at their place instead of a grey GO. A site with somebody in it: grey GO and "full".
+- The left page: larger photos while there are few of us.
+- With more than about six places the tickets get low: only sign, name, photo and stickers stay; the rule is still under the mouse.
+
+**HQ and CREW before the first operative:** already done by firstnight in 125bd81a3 and in batch 32. I looked in the running game: only PAUSE stands there. I changed nothing and added a test: no tab, H and C open nothing, all three come with the first operative. So nothing is left to agree on.
+**Checked:** precommit check at the commit before that test, 36 tests, 0 failing. test_panels_port with the new test singly, 0 failing. The panels chapter of the real game, 5 pictures, no script error, but it does not open POSTS. The start chapter gave its pictures up to the first operative, then my own time limit of 280 s ended it. No full suite. The new tests set up their state themselves, as the designer's new rule asks.
+**Mine, please look:** the short words (`post_says` in `hq_table_look.tres`), above all "Room for everybody" for HQ, and RUN with signs only, no names.
+**Weak spot:** with one person or three the left page still has free paper.
+
 ## 2026-12-31, finished: paper hub on the closed cover too: `claude/helper-panels` at 8793b8437
 **Take 8793b8437 for batch 31, not fed178f50.** It is the merge of batch 30 and everything in the report below, plus this one change: your message of 20:14 asks for a paper hub on the closed cover, fed178f50 had marble there. The word DOCTRINE is a little narrower, so it stays inside the hub, open and closed. The question in DECISIONS is closed with your reason.
 Picture: `films/pairs/table_closed_after.jpg`, a new one, from a test scene.
