@@ -26,14 +26,26 @@ var locks: Dictionary[String, int] = {}
 var hq: int = 100
 ## Somebody of us is a PACK RAT: a card more is dealt.
 var pack: bool = false
+## What stands and lies in the streets from earlier raids, by the city's numbers.
+var standing_blocks: PackedInt32Array = []
+var standing_traps: Array[RaidBTrap] = []
+## What each of us has, by call sign: ids of talents, a minor one as often as they have it.
+var talents: Dictionary[String, PackedStringArray] = {}
+## Ground we lose always lies open, burned clean or not (SCORCHED EARTH).
+var scorched: bool = false
+## Bought for the raid at hand (`RaidBShop`), and how many of each sort were bought in the whole campaign.
+var bag_blocks: int = 0
+var bag_traps: PackedStringArray = []
+var bought_blocks: int = 0
+var bought_traps: int = 0
 
 
 ## One like it that can be changed without changing this one.
 func copy() -> RaidBStand:
 	var s := RaidBStand.new()
-	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack"]:
+	for k: String in ["campaign_seed", "wanted", "raids", "extra", "late", "hq", "pack", "scorched", "bag_blocks", "bought_blocks", "bought_traps"]:
 		s.set(k, get(k))
-	for k: String in ["held", "open", "hit", "crew", "upgrades", "burned", "locks"]:
+	for k: String in ["held", "open", "hit", "crew", "upgrades", "burned", "locks", "standing_blocks", "standing_traps", "talents", "bag_traps"]:
 		s.set(k, get(k).duplicate())
 	s.lasting = lasting.duplicate(true)
 	return s

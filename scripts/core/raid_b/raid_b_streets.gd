@@ -38,3 +38,13 @@ var aims: PackedInt32Array = []
 var legs: Array[Vector2i] = []
 ## Which of the views it needs.
 var view: int = 0
+
+
+## The same streets with these corners in play: for lasting works that came after they were drawn.
+func with_corners(list: PackedInt32Array) -> RaidBStreets:
+	var b := RaidBStreets.new()
+	for q in get_property_list():
+		if q["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			b.set(q["name"], get(q["name"]))
+	b.corners = list
+	return b
