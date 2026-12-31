@@ -1129,21 +1129,31 @@ func new_in_slot(slot: String) -> void:
 	_to_hq(null)
 
 
-## To the city view; a campaign that is over opens where the camera stands, and its file takes the camera on.
-func _fly_to_hq() -> bool:
-	if not RunManager.campaign.is_over():
-		city.begins = true
-		return RunBridge.to_city(self, city, CityCampaignMap.now().model)
+## A campaign that is over: the page goes, the scene changes where the camera stands, and the file takes the camera on (`CampaignEndView`).
+func _to_file() -> void:
+	panel_name = "flight"
+	ticker.visible = false
+	sub_foot.visible = false
+	if _leave(_panel).motion_running():
+		await _panel.hidden
 	if not RunBridge.across(self, RunManager.HQ_SCENE):
-		return false
-	RunBridge.under_way().ending = city.ending
-	RunBridge.under_way().last_light = city.home_light
-	return true
+		RunManager.change_scene(RunManager.HQ_SCENE)
+		return
+	var bridge := RunBridge.under_way()
+	if bridge != null:
+		bridge.ending = city.ending
+		bridge.last_light = city.home_light
 
 
 ## The HQ scene, without a word of loading: the page goes, `verb` (null: none) is used up, and what is left stands still until the HQ has drawn itself.
 func _to_hq(verb: VerbSticker) -> void:
-	if city != null and CityCampaignMap.is_on() and _fly_to_hq():
+	var over_city := city != null and CityCampaignMap.is_on()
+	if over_city and RunManager.campaign.is_over():
+		_to_file()
+		return
+	if over_city:
+		city.begins = true
+	if over_city and RunBridge.to_city(self, city, CityCampaignMap.now().model):
 		panel_name = "flight"
 		if verb != null:
 			StickerUsed.play(self, verb)

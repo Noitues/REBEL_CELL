@@ -6,6 +6,7 @@ extends "res://tools/transition_lab/doors_today.gd"
 ##   --edge=START: title, OVERTHROW, the page of choices, START, the city
 ##   --edge=LOST: the campaign is lost on the city, its file, MAIN MENU, the dark title, OVERTHROW, START     --edge=WON: won, MAIN MENU
 ##   --edge=AGAIN: won, NEW CAMPAIGN on the file     --edge=FILE: a lost campaign is opened from the slots of the dark title, and closed
+##   --edge=STOP: the campaign is abandoned from PAUSE
 ##   bash tools/cloud/render.sh out.avi 20 res://tools/transition_lab/campaign_map_game.tscn -- --edge=MAP
 
 const THINKS := 0.9
@@ -224,3 +225,18 @@ func _file() -> void:
 	_say("MAIN MENU")
 	hq.city_end.file.main_menu_pressed.emit()
 	await _arrived(RunManager.TITLE_SCENE, 3.0)
+
+
+func _stop() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	var hq: Node = await _open(RunManager.HQ_SCENE)
+	await _stay(0.8)
+	hq.open_settings()
+	await _stay(0.6)
+	hq._settings_panel.confirm_abandon_campaign()
+	await _stay(0.6)
+	_say("BURN IT")
+	hq._settings_panel.exit_dialog.confirmed.emit()
+	hq = await _arrived(RunManager.HQ_SCENE, 0.0)
+	await _lies(hq)

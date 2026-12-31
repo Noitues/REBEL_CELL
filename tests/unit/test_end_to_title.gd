@@ -140,3 +140,39 @@ func test_only_a_running_campaign_can_be_gone_on_with() -> void:
 	RunManager.autosave()
 	assert_eq(RunManager.latest_slot(), SLOT)
 	assert_ne(RunManager.latest_slot(true), SLOT)
+
+
+func test_the_photos_are_of_the_picture() -> void:
+	var hq := await _ended(CampaignState.Outcome.LOST)
+	var on := Rect2(Vector2.ZERO, SCREEN)
+	var at: Array = hq.city_end.points()
+	assert_true(at.any(func(p: Dictionary) -> bool: return p["home"]))
+	for p: Dictionary in at:
+		assert_true(on.has_point(p["at"]))
+	var shot := Image.create(int(SCREEN.x), int(SCREEN.y), false, Image.FORMAT_RGB8)
+	var prints: Array[Dictionary] = hq.end_photos(shot, at)
+	assert_not_null(prints[0].get("texture"))
+	assert_not_null(prints[1].get("texture"))
+
+
+func test_a_running_campaign_never_shows_its_end() -> void:
+	var hq := await _page(HQ)
+	assert_eq(hq.panel_name, hq.CITY_PAGE)
+	assert_null(hq.city_end)
+	assert_false(hq._home_from_end())
+
+
+func test_an_ended_campaign_opens_from_the_title_in_the_light_it_left() -> void:
+	DemoSetup.end_campaign(RunManager.campaign, CampaignState.Outcome.LOST)
+	RunManager.autosave()
+	var t := await _page(TITLE)
+	var asked: Array[String] = []
+	var note := func(path: String) -> void:
+		asked.append(path)
+		assert_eq(RunBridge.under_way() != null, true, "the city's picture is over the change")
+	SignalBus.scene_change_requested.connect(note)
+	t.load_slot(SLOT)
+	await BoundedWait.until(get_tree(), func() -> bool: return not asked.is_empty(), 10.0)
+	SignalBus.scene_change_requested.disconnect(note)
+	assert_eq(asked, [RunManager.HQ_SCENE] as Array[String])
+	assert_true(World.of_session().shown().same_as(t.city.title), "the camera has not moved")
