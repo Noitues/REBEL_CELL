@@ -354,3 +354,26 @@ func test_a_bridge_stands_up_for_two_steps_and_lies_down_again() -> void:
 	assert_eq(bridge.left(75), 2, "a bead for each step")
 	view.show_frame(30)
 	assert_eq(bridge.left(75), 1)
+
+
+## A full map: no sign of a bridge, a container or a site, and no trap at the end of a short street, hides a roadblock.
+func test_nothing_hides_a_roadblock_on_the_map() -> void:
+	var under := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		var half := view.look.barrier_px * 0.5 * marks.k()
+		var rams := _part(view, RaidBoardRams) as RaidBoardRams
+		for e: float in marks.frame()["roadblocks"]:
+			var at := marks.bar_at(int(e))[0]
+			if marks.off_sites(at) < (view.look.site_px + view.look.barrier_px * 0.2) * marks.k():
+				assert_true(rams.covered(int(e)), "%s: bar %d lies over the site" % [q[0], e])
+				under += 1
+			for i in (view.model.data["features"] as Array).size():
+				if int(view.model.data["features"][i]["street"]) == int(e):
+					assert_gt(marks.feature_at(i).distance_to(at), half + 11.0 * marks.k(), "%s: the sign is beside bar %d" % [q[0], e])
+			for t: Dictionary in marks.frame()["traps"]:
+				if marks._at(int(t["corner"])).distance_to(at) < view.look.trap_px * marks.k():
+					assert_true(rams.covered(int(e)), "%s: bar %d lies over the tile" % [q[0], e])
+			assert_eq(marks.hands._street(at), int(e), "it is taken where it is seen")
+	assert_eq(under, 1, "one street, at the CRANE YARD, is under its sign from end to end")

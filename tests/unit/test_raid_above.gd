@@ -60,11 +60,28 @@ func test_nobody_who_is_held_slides_under_the_container() -> void:
 		assert_eq(q["far"], int(q["unit"]["id"]) == 0, "the scout at the other end breaks after them")
 
 
-func test_who_stands_streets_away_breaks_once_the_map_is_seen() -> void:
+func test_a_container_and_those_it_hits_streets_away_are_in_one_picture() -> void:
 	var view := _open("drop", 3)
 	view.show_frame(4)
 	assert_eq(view._what["list"], &"CRUSH_FAR")
 	assert_eq(view._what["place"], RaidBoardDrops.spot(view.model, 48, view.look.number(&"DROP_IN")))
+	var shown := func(p: Vector2) -> bool: return Rect2(Vector2.ZERO, view.size).has_point(view.stage.pixel(p))
+	for i in 60:
+		_play(view, 0.05)
+		if view.cues.is_so("landed"):
+			break
+	assert_true(view.cues.is_so("landed"))
+	assert_gt(view.stage.near(), 0.5, "models, not signs")
+	var all := RaidBoardDrops.all_of_it(view.model, 48, view.look.number(&"DROP_IN"))
+	assert_eq(all.size(), 3, "the container and two crossings")
+	for p in all:
+		assert_true(shown.call(p), "%s is in the picture" % p)
+	assert_false(view.marks.named() and view.marks.get_node("ComboName").visible, "first they break")
+	_play(view, 0.55)
+	assert_eq(view.marks._doomed.size(), 0, "they break in that picture, not on the map")
+	assert_gt(view.stage.near(), 0.5)
+	_play(view, 0.2)
+	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
 	view.finish()
 	assert_false(view.cues.running())
 	assert_same(view.marks.frame(), view.model.frames[4])
@@ -130,3 +147,75 @@ func test_market_day_ends_the_same_however_it_is_seen() -> void:
 		view.show_frame(6, true)
 		assert_not_null(market._lights, "they are held still")
 	Settings.reduce_motion = false
+
+
+func test_when_one_picture_cannot_hold_them_the_map_shows_it() -> void:
+	var drop := _model("drop")
+	assert_true(RaidBoardDrops.fits(drop, 48, 14.0, 300.0))
+	assert_false(RaidBoardDrops.fits(drop, 48, 14.0, 200.0))
+
+
+# --- ROADBLOCK FOR GOOD --------------------------------------------------------------------
+
+func _good(at: int) -> RaidBoardView:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.join(RaidBoardForGood.new())
+	view.size = Vector2(1280, 720)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(_model("good"), at)
+	return view
+
+
+func _play(view: RaidBoardView, seconds: float) -> void:
+	for i in roundi(seconds / 0.05):
+		view._process(0.05)
+		view.marks._process(0.05)
+		view.stage._process(0.05)
+
+
+func test_one_that_falls_on_a_truck_bars_its_street_from_kerb_to_kerb() -> void:
+	var good := _model("good")
+	assert_true(RaidBoardDrops.bars(good, 29))
+	assert_false(RaidBoardDrops.bars(_model("crush"), 11), "a crowd: it lies on them")
+	var view := _good(3)
+	var boxes := view.stage.props.boxes
+	var ends := boxes.ends(29)
+	var way := RaidBoardDrops.way(good, 29, view.look.number(&"DROP_IN"))
+	assert_gt(absf((ends[1] - ends[0]).dot(way.orthogonal())), view.look.road_half * 2.0, "no gap on either side")
+	assert_lt(absf((ends[1] - ends[0]).normalized().dot(way)), 0.15, "square to the street")
+	assert_true(boxes.down[29].has("wreck"), "what is shown at once has its wreck too")
+
+
+func test_the_truck_stops_where_the_container_comes_down_and_its_wreck_stands_there() -> void:
+	var view := _good(2)
+	view.show_frame(3)
+	_play(view, 0.7)
+	assert_eq(view._what["list"], &"ROADBLOCK FOR GOOD")
+	var boxes := view.stage.props.boxes
+	assert_almost_eq(view.marks._doomed[0]["from"], boxes.truck_at(29), Vector2.ONE)
+	_play(view, 0.8)
+	var wreck: Node3D = boxes.down[29]["wreck"]
+	assert_true(wreck.visible)
+	assert_almost_eq(Vector2(wreck.position.x, wreck.position.z) / view.look.metre, boxes.truck_at(29), Vector2.ONE)
+
+
+func test_the_red_line_changes_once_the_map_is_seen() -> void:
+	var view := _good(2)
+	var was: Array = view.marks.route._lines[0]["way"]
+	view.show_frame(3)
+	_play(view, 2.4)
+	assert_true(view.at_event())
+	assert_eq(view.marks.route._lines[0]["way"], was, "they do not know yet")
+	_play(view, 2.4)
+	assert_eq(view.marks.route._lines[0]["way"].slice(0, 3), (view.model.frames[3]["routes"][0] as Array).slice(0, 3))
+	assert_false(view.at_event())
+
+
+func test_a_press_writes_the_red_line_at_once() -> void:
+	var view := _good(2)
+	view.show_frame(3)
+	_play(view, 1.5)
+	view.finish()
+	assert_eq(view.marks.route._lines[0]["way"].slice(0, 3), (view.model.frames[3]["routes"][0] as Array).slice(0, 3))
+	assert_false(view.marks.route.moving())

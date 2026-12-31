@@ -87,23 +87,24 @@ lists = Dictionary[StringName, Array]({
 {"on": "read", "after": 0.1, "do": "out"}
 ],
 &"STAMPEDE": [
-{"on": "called", "do": "look", "look": "all", "wide": 240.0, "at": Vector2(0.56, 0.57), "to": 0.55},
-{"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
-{"on": "there", "after": 0.05, "do": "part", "what": "SHOVE"},
-{"on": "there", "after": 0.35, "do": "spring"},
-{"on": "turned", "do": "look", "look": "ahead", "wide": 240.0, "at": Vector2(0.56, 0.61), "to": 2.4},
+{"on": "called", "do": "look", "look": "all+maker", "wide": 270.0, "at": Vector2(0.5, 0.36), "to": 0.55},
+{"on": "called", "after": 0.2, "do": "part", "what": "SHOVE"},
+{"on": "there", "do": "hush", "look": "all+maker", "by": 0.45, "round": 120.0},
+{"on": "there", "after": 0.5, "do": "spring"},
 {"on": "settled", "after": 0.25, "do": "name"},
-{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
-{"on": "read", "after": 0.4, "do": "out"}
+{"on": "settled", "after": 0.35, "do": "look", "look": "ahead+maker", "wide": 330.0, "at": Vector2(0.5, 0.52), "to": 1.6},
+{"on": "read", "after": 0.2, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.2, "do": "out"}
 ],
 &"STAMPEDE_LATER": [
-{"on": "called", "do": "look", "look": "all", "wide": 240.0, "at": Vector2(0.56, 0.57), "to": 0.55},
-{"on": "there", "do": "hush", "look": "all", "by": 0.45, "round": 75.0},
-{"on": "there", "do": "spring"},
-{"on": "turned", "do": "look", "look": "ahead", "wide": 240.0, "at": Vector2(0.56, 0.61), "to": 1.8},
+{"on": "called", "do": "look", "look": "all+maker", "wide": 270.0, "at": Vector2(0.5, 0.36), "to": 0.55},
+{"on": "called", "after": 0.2, "do": "part", "what": "SHOVE"},
+{"on": "there", "do": "hush", "look": "all+maker", "by": 0.45, "round": 120.0},
+{"on": "there", "after": 0.1, "do": "spring"},
 {"on": "settled", "after": 0.1, "do": "name"},
-{"on": "read", "after": 0.4, "do": "leave", "to": 0.55},
-{"on": "read", "after": 0.4, "do": "out"}
+{"on": "settled", "after": 0.2, "do": "look", "look": "ahead+maker", "wide": 330.0, "at": Vector2(0.5, 0.52), "to": 1.3},
+{"on": "read", "after": 0.2, "do": "leave", "to": 0.55},
+{"on": "read", "after": 0.2, "do": "out"}
 ]
 })
 numbers = Dictionary[StringName, float]({
@@ -122,14 +123,14 @@ numbers = Dictionary[StringName, float]({
 &"PACK_ASIDE": 6.0,
 &"PACK_FIRST": 0.1,
 &"PACK_APART": 0.06,
-&"SHOVE_TAKES": 0.25,
-&"SHOVE_FAR": 4.0,
+&"SHOVE_TAKES": 0.42,
+&"SHOVE_FAR": 2.5,
 &"RUN_STARTS": 0.25,
 &"RUN_APART": 0.07,
-&"RUN_SPEED": 52.0,
+&"RUN_SPEED": 69.0,
 &"RUN_TAKES": 4.0,
 &"ROOFS_TAKE": 0.4,
-&"RUN_SEEN": 50.0,
+&"RUN_SEEN": 80.0,
 &"TRIP_AFTER": 0.45,
 &"TRIP_TAKES": 0.6,
 &"TRIP_LOSES": 7.0,

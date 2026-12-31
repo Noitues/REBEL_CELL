@@ -9,6 +9,30 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_campaign.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_campaign_map.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_end.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_cityraid_joined.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_route.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_world_run_flow.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_round.gd": {
 			"seconds": 12.0,
 			"tier": "fast"
@@ -39,6 +63,10 @@
 		},
 		"res://tests/unit/test_file_leaves.gd": {
 			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_title_and_city.gd": {
+			"seconds": 8.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_run_bridge.gd": {
@@ -115,6 +143,14 @@
 		},
 		"res://tests/unit/test_tide_fx_seam.gd": {
 			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_ground.gd": {
+			"seconds": 14.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_run_end_to_city.gd": {
+			"seconds": 30.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_tide_raid_waits.gd": {
@@ -1617,6 +1653,10 @@
 			"seconds": 8.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_gl_light.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_shaders.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1939,22 +1979,6 @@
 		},
 		"res://tests/unit/test_panels_raid.gd": {
 			"seconds": 10.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_raid_end.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_cityraid_joined.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_route.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_world_run_flow.gd": {
-			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}

@@ -118,7 +118,12 @@ void fragment() {
 	else if (COLOR.a < 0.37) col = sign_color.b > sign_color.r ? mix(sign_color, vec3(1.0), 0.22) * 1.3 : sign_color * sign_color * vec3(1.35, 0.5, 0.45) * mix(vec3(1.0), vec3(1.5, 0.75, 0.75), rb_dark(at.xz)); // the symbol is a lamp: it shines the same in any light
 	else if (COLOR.a < 0.62) col = rb_linear(sign_color) * (1.7 - 0.35 * hot) * mix(vec3(1.0), 0.45 + 0.9 * sign_color, rb_dark(at.xz));
 	else col = mix(rb_linear(sign_color), vec3(1.0), 0.6) * (3.4 - 1.9 * hot); // no glow over the red while it burns
-	if (gone > 0.0 && left < 0.07) col = vec3(1.4); // it breaks off white-hot
+	if (gone > 0.0 && left < 0.16) { // what is next to come off is 0s and 1s already, white on dark, a digit a block
+		vec3 flat_way = abs(cross(dFdx(fig), dFdy(fig)));
+		vec3 in_block = fract(fig * 15.0);
+		vec2 on = flat_way.y > max(flat_way.x, flat_way.z) ? in_block.xz : (flat_way.x > flat_way.z ? in_block.zy : in_block.xy);
+		col = mix(col * 0.12, vec3(1.5), rb_digit(on, step(0.5, rb_hash(floor(fig.xy * 15.0) + floor(fig.z * 15.0) * 3.1))));
+	}
 	float blaze = flash * hot * step(0.87, COLOR.a); // as fire takes it, it is a dark shape before that light, with its ink and its symbol
 	col *= 1.0 - 0.78 * blaze;
 	ALBEDO = mix(col, col * 2.1 + 0.05, (1.0 - blaze) * flash * step(0.87, COLOR.a)); // a hard light on it, its shape stays

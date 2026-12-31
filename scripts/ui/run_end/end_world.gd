@@ -15,6 +15,8 @@ var record: Dictionary = {}
 var room: WorldRoom = null
 ## What the fight left lying over the room goes by a share of 0 .. 1 (`fight_lifts`); empty: nothing lies there.
 var lift := Callable()
+## Its stage is being carried from one screen to another (`RunEndStage.carry_to`): nothing goes out meanwhile.
+var carried := false
 var _find_room := Callable()
 var _lit := 0.0  # the room's light and our lime in it as the run ended
 var _walked := 0.0
@@ -66,7 +68,9 @@ func build() -> void:
 	_hold.name = "RunEnd"
 	_hold.transform = house["place"]
 	world.add_place(_hold)
-	board.tree_exited.connect(_clear)
+	board.tree_exited.connect(func() -> void:
+		if not carried:
+			_clear())
 	if edge == RunEndStage.TAKEN:
 		_hero = _frame(_look.world_taken_at)
 		_dress()

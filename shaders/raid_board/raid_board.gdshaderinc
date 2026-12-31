@@ -12,11 +12,14 @@ float rb_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
+uniform float dark_runs = 0.0;
+
 // 0 (lit) to 1 (blacked out).
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * 0.8, dark_spots[i].z * 1.15, distance(p, dark_spots[i].xy))));
+		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), distance(p, dark_spots[i].xy))));
 	}
 	return d;
 }
@@ -31,8 +34,17 @@ float rb_out(vec2 p, float low) {
 	return d;
 }
 
-// A blackout that is still running: what it takes next flares up once.
-uniform float dark_runs = 0.0;
+// How much brighter (0 to 1, in hard steps) the street is right before a running dark, and the line where the light ends.
+vec2 rb_dark_edge(vec2 p) {
+	vec2 e = vec2(0.0);
+	for (int i = 0; i < SPOTS; i++) {
+		if (dark_spots[i].w > 0.0) {
+			float far = distance(p, dark_spots[i].xy) - dark_spots[i].z;
+			e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
+		}
+	}
+	return e * dark_runs;
+}
 
 float rb_dying(vec2 p) {
 	float d = 0.0;
@@ -112,6 +124,18 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
+// That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
+vec3 rb_on_wall(vec3 f) {
+	float much = f.r / max(fire_color.r, 0.001);
+	return fire_color * (much > 0.9 ? 0.9 : (much > 0.5 ? 0.6 : (much > 0.2 ? 0.3 : 0.0)));
+}
+
+// Colour `c` of a wall in that light: its lamps and windows go down in it, orange and no paler.
+vec3 rb_by_fire(vec3 c, vec3 f) {
+	float much = clamp(f.r / max(fire_color.r, 0.001) * 1.4, 0.0, 1.0);
+	return min(c, mix(max(c, vec3(0.0)), vec3(0.62, 0.27, 0.075), much));
+}
+
 // The middle of the crooked facet that `p` lies in, of facets about 1 wide.
 vec2 rb_facet(vec2 p, float salt) {
 	vec2 cell = floor(p), best = p;
@@ -162,6 +186,14 @@ vec3 rb_cap(vec3 c, float most) {
 
 vec3 rb_linear(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(2.2)); // at an edge a tone can come in below 0, and one bad pixel blooms white
+}
+
+// A 0 (`one` = 0) or a 1 that fills the square `p` (0 to 1): 1 on its strokes.
+float rb_digit(vec2 p, float one) {
+	vec2 d = abs(p - 0.5);
+	float ring = step(max(d.x * 1.35, d.y), 0.42) * (1.0 - step(max(d.x * 2.6, d.y * 1.5), 0.36));
+	float bar = max(step(d.x, 0.11) * step(d.y, 0.42), step(d.x, 0.26) * step(0.1, p.y) * step(p.y, 0.24));
+	return mix(ring, bar, one);
 }
 
 // When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: along `way` (dot(xyz, p) + w runs from 0 to 1), in blocks.

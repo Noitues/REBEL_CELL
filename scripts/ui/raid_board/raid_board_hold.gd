@@ -5,6 +5,7 @@ extends RaidBoardPart
 
 var _shown: Dictionary = {}  # the frame that was looked at last
 var _wet := -1  # the corner of the JAM that is looked at from close
+var _hit: Dictionary = {}  # the container that puts out those held streets away has landed: {at: where}
 var _owes: Array[int] = []  # sites that answer once the last bead is there
 
 
@@ -12,12 +13,16 @@ func opening(_model: RaidBoardModel) -> void:
 	view.marks.beads.ticks = true
 	_shown = {}
 	_wet = -1
+	_hit = {}
 	view.stage.wet_crossing(_wet)
 	_owes.clear()
 
 
 ## Of a JAM the "victim" are all it holds near the first one, its "maker" the last cars of the queue towards that one; the crossing, when that one stands in the jam.
 func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	var far := _far_drop() if what == "victim" else PackedVector2Array()
+	if not far.is_empty():
+		return far
 	var n := int(view.what().get("trap", -1))
 	if not what in ["victim", "maker"] or not RaidBoardEvent.is_jam(frame, n) or view.what().get("what", &"") != RaidBoardEvent.TRAP:
 		return PackedVector2Array()
@@ -53,6 +58,24 @@ func enter(phase: StringName, frame: Dictionary, _jump: bool) -> void:
 	view.stage.wet_crossing(_wet)
 
 
+## Whom a container puts out that comes down streets away from them, and that container: one picture.
+func _far_drop() -> PackedVector2Array:
+	if not String(view._what.get("list", "")).ends_with(RaidBoardEvent.FAR):
+		return PackedVector2Array()
+	return RaidBoardDrops.all_of_it(view.model, int(view._what["street"]), view.look.number(&"DROP_IN"))
+
+
+## And one loop.
+func loop_round(combo: Dictionary) -> PackedVector2Array:
+	if int(combo["street"]) < 0 or view._what.get("street", -1) != int(combo["street"]):
+		return PackedVector2Array()
+	var out := _far_drop()
+	var mid := PencilShapes.bounds(out).get_center()
+	for i in out.size():  # a round line goes inside the corners of what it is laid in
+		out[i] = mid + (out[i] - mid) * view.look.number(&"DROP_LOOP")
+	return out
+
+
 func draws(layer: StringName, on: Control) -> void:
 	if layer == &"over":
 		view.marks.beads.streaks(on)
@@ -64,6 +87,7 @@ func advance(delta: float) -> void:
 	if _wet >= 0:
 		var jam := view.stage.props.jam
 		view.stage.wet_crossing(_wet, jam.piles.has(_wet), jam.lamp(_wet))
+	_shake_foam()
 	var f := view.marks.frame()
 	if not is_same(f, _shown):
 		_shown = f
@@ -77,6 +101,16 @@ func advance(delta: float) -> void:
 		for i in _owes:
 			view.marks.site_beat(i)
 		_owes.clear()
+
+
+## The foam they are held in jolts as that container lands.
+func _shake_foam() -> void:
+	if not String(view._what.get("list", "")).ends_with(RaidBoardEvent.FAR) or not view.cues.running():
+		_hit = {}
+		return
+	if view.cues.is_so("landed") and _hit.is_empty():
+		_hit = {"at": _far_drop()}
+		view.stage.effects.tug(_hit["at"][-1])
 
 
 ## The stickers on the road that a scout has bitten into, for the camera down there.

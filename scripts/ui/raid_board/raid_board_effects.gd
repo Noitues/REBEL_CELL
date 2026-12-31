@@ -77,7 +77,7 @@ const FOOT := Vector2(0.45, 1.5)
 ## The light of a flashover comes from its middle and so many places along its street, so far apart (metres).
 const BOOM_LAMPS := 4
 ## The last flashover runs from its middle to its edge in so many seconds (raid_flame.gdshader too).
-const LAST_RUNS := 0.12
+const LAST_RUNS := 0.55
 const BOOM_APART := 75.0
 ## The street's columns rise behind its flames; so many of them are left out; seconds until they are gone when the look at it is over.
 const COLUMN_OVER := OVER + 1
@@ -322,6 +322,19 @@ func _points(area: Array, step: float) -> PackedVector2Array:
 				out.append(line[k - 1].lerp(line[k], left / maxf(d, 0.001)))
 				left += step
 			left -= d
+	for i in (model.data["streets"] as Array).size():  # it does not end at a corner: who stands there has it all round
+		var s: Dictionary = model.data["streets"][i]
+		if area.has(float(s["a"])) == area.has(float(s["b"])):
+			continue
+		var line := model.course(i)
+		if area.has(float(s["b"])):
+			line.reverse()
+		var gone := 0.0
+		for k in range(1, line.size()):
+			var d := line[k - 1].distance_to(line[k])
+			for n in range(ceili(maxf(gone, 0.01) / step), floori(minf(gone + d, look.number(&"PAST_CORNER")) / step) + 1):
+				out.append(line[k - 1].lerp(line[k], (n * step - gone) / maxf(d, 0.001)))
+			gone += d
 	for n: float in area:
 		if not joined.has(n):
 			for i in 9:
@@ -401,7 +414,7 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = mesh
-	mm.instance_count = count
+	GlLight.fill(mm, count)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.render_priority = over

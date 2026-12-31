@@ -40,6 +40,7 @@ func from_fight(its_ring: Texture2D, before_it: Texture2D, our_hub: Rect2) -> vo
 func _build() -> void:
 	world.finish_street()
 	world.core.set_gate(1.0)
+	world.tint_front(LOOK.front_light)
 	_path = CameraPath.new(HqPose.last(LOOK.room_before)).rest(LOOK.way_through).to(HqPose.crown(), LOOK.way_down.x - LOOK.way_through, &"fall").to(HqPose.face(), LOOK.way_down.y - LOOK.way_down.x).rest(LOOK.way_out.x - LOOK.way_down.y).to(HqPose.far(), LOOK.way_out.y - LOOK.way_out.x)
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
@@ -68,6 +69,8 @@ func _build() -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(_room):
 		_room.queue_free()
+	if is_instance_valid(world):
+		world.tint_front()
 
 
 func length() -> float:

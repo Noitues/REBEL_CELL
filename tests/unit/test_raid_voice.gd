@@ -286,6 +286,39 @@ func test_a_stampede_turns_from_the_block_and_all_of_them_run_down_the_street() 
 	assert_lt(named_at, INF)
 
 
+func test_a_stampede_shows_the_jam_and_the_run_in_one_picture() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("stampede", 7)
+		view.event.force = length
+		view.show_frame(8)
+		var part := _voice(view)
+		var jam := part.looks("maker", view.model.frames[8])
+		assert_eq(jam.size(), 1)
+		assert_almost_eq(jam[0].distance_to((view.model.corners[19] + view.model.corners[20]) * 0.5), 0.0, 0.1, "half way down the street that is shut")
+		var pressed := false
+		var room := Rect2(Vector2.ZERO, view.size)
+		for k in 300:
+			simulate(view, 1, 0.02)
+			if part._t == INF and view.stage.near() >= 0.5 and view.stage.figures._states.has(5):
+				pressed = pressed or (view.stage.figures._states[5]["at"] as Vector2).distance_to(view.marks.spots()[5]) > 1.0
+			if part._t < INF and part._t > part.turned() + 1.0:
+				break
+		assert_true(pressed, "they shove at it before they hear the order")
+		assert_true(room.has_point(view.stage.pixel(jam[0])), "what held them is still in the picture")
+		for id: int in [5, 6, 7]:
+			assert_true(room.has_point(view.stage.pixel(view.stage.figures._states[id]["at"])), "%d too" % id)
+			assert_eq(float(view.stage.figures._states[id]["run"]), 1.0, "%d runs" % id)
+		assert_gt(part.ran(7, part._t - part.turned()), 30.0, "away from it")
+
+
+func test_who_runs_takes_longer_strides_bent_forward() -> void:
+	var walks := {"gait": 1.0, "go": 1.0, "t": 0.0, "act": 0.0, "hit": 0.0, "by": "", "ram": 0.0, "spun": 0.0}
+	var runs := walks.merged({"run": 1.0})
+	for kind: String in ["TROOPER", "COMMANDER", "SCOUT"]:
+		assert_gt(RaidBoardPoses.long(kind, runs), RaidBoardPoses.long(kind, walks) * 1.5, kind)
+	assert_gt((RaidBoardPoses.root("TROOPER", runs).basis * Vector3.UP).z, (RaidBoardPoses.root("TROOPER", walks).basis * Vector3.UP).z + 0.2)
+
+
 func test_the_step_after_takes_the_crowd_up_where_it_ran_to() -> void:
 	for raid: Array in [["stampede", 8, [5, 6, 7, 8, 9]], ["mutiny", -1, []]]:
 		var at: int = raid[1]
