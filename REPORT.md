@@ -1,5 +1,33 @@
 # Report: fight (newest first)
 
+## 31 Dec, 07:59: the netrun as one picture: sheet and list (batch 24 merged, c006c9525)
+
+Sheet: `films/netrun_sheet.jpg`, 19 pictures at 1280 from the real game (seed 2, first street; their HQ for the climb), numbers as below. Made with `stage_lab.tscn -- --want=new --rooms=8`, `--lose`, `--hq=street`. The scores are mine, not a blind critic's: use them for the order of work, not as proof.
+
+| Nr | State | Score | The one thing that holds it down |
+|---|---|---|---|
+| 11 | Shop (also the safe room) | 5 | A page from another game: its own blue city photo behind it, small grey terminal text over the edge of its frame, half the counter empty. |
+| 2 | Street, overview | 5 | The lower third is an empty dark square, and the word stickers cover each other. |
+| 7 | Won | 5.5 | VICTORY is good; under it a plain black box with tiny grey text and a CONTINUE that is no sticker. |
+| 1, 3, 12 | Street, picking, target room | 6 | The street is grey. The same street in picture 16 has warm windows and neon: **the game takes the light away while one chooses.** |
+| 10 | Event (stash) | 6 | The box lies on the left over a blurred nothing, and half of the picture is empty. |
+| 16 | Run lost, street | 6.5 | Fine light, but the photo hangs in the middle of a wall. |
+| 8, 9 | Reward | 6.5 | Clear, but half of the book is empty paper and the room behind it is almost black. |
+| 18 | Climb, overview | 6.5 | Six words written over each other at the foot. |
+| 14 | Run won, way out | 6.5 | The ring stands out over the right edge of the window. A fault. |
+| 15 | Run lost, photo | 7 | The room's shapes left and right are as loud as the photo. |
+| 4, 5, 13, 19 | Way in, fight | 7 | The bright column with the spiral pulls the eye from the wheel to the side (rooms' new `room_story`). |
+| 6 | Turn | 7 | Freshly drawn cards show as plain dark plates before they are stickers. A fault. |
+| 17 | Climb | 7.5 | The strands are strong; the ground under them is empty grey. |
+
+**There is no picture of a data event** (one with choices): no such room came on the two streets I played. The safe room is the shop's page in the port.
+
+**One hand in all of them** is broken in three places: the light (street, shop and book each have their own night), the buttons (CONTINUE under VICTORY), and small grey terminal text (shop, the line above the book).
+
+**Order in which I mend:** the light of the street; overview; VICTORY's box; the plates in the hand; the ring at the way out; shop; stash; reward. The shop's layout is the designer's own: there I change its light, text size and what is behind it, not where things lie.
+
+**For rooms:** 4, 5, 13, 15, 19 (column and jagged shapes: darker than the wheel, nothing bright beside SEND IT) and 17, 18. I do not touch these.
+
 ## 31 Dec, 07:28: batch 23 merged and looked at (26a7530a8)
 
 - **Your join of `BStage` is right.** I read it and played a room on it: street, way in, turn, won, reward, way out. `leave(keep)` lets the held picture go first; the two holds do not get in each other's way. The way from the city down into the street I have not played; that is on city's film.
