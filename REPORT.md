@@ -2,6 +2,25 @@
 
 The person who owns this project has agreed to reports being written here. The key to the critics' letters is left out on purpose: the critics are blind.
 
+## 4. Heaps make way, the gate, the fullest map: work `bb9206a5`
+
+Hub e97eec75 is merged in first (`82eee47e`): its single `looks()` is kept, mine is gone; the market tests were the same on both sides.
+
+**Tests:** raid regression at aa8ac693: 322 of 323. The one failure was the house rule on sorting ids, in my new file; fixed in `bb9206a5`, and that test and raid_walls (23 tests) pass. The regression was not run again after that one line. Not run: full suite, schema smoke test, content validation.
+
+1. **Units standing together:** a heap that would lie on a trap, a roadblock, a sign or the cars of a JAM goes aside along a street of its corner. It stays nearer to its own corner than to the next and keeps its number; what is yours never moves. New file `raid_board_heaps.gd`. Loops, pointing and walks follow the heap. `films/map_powerbox_1280.jpg`, `films/map_market_1280.jpg`.
+   Limit: where two corners side by side are jammed (MARKET DAY) there is not enough street; about half of the cover stays, but the front cars are seen.
+2. **Gate:** only its symbol on the map; the steel fades in as the camera goes down, the symbol goes. `films/gate_map_to_street.mp4`.
+3. **The fullest map:** `tools/raid_board_lab/fixtures/raid_full.json`, turn 14, made by `export_fixtures.js ... full` from joined2's rules: a hard raid (not the last one), a BLIND PANIC, and seven still follow the false orders when the next group comes. All five kinds lie, the FALSE ORDERS sign and the power box stand, with roadblocks, gates and 23 units. As for the other combo recordings, the traps in hand are dealt by the script, not earned. To see the sign, play it from frame 0: opened straight at turn 14 it is missing.
+   **Judged at 1280** (`films/map_full_1280.jpg`): every symbol can be told apart, and no heap covers anything. A new sign now takes the other side of its corner when it would stand before another and has more room there.
+   Weak: the two signs stand right on top of each other, like one tower; a gate bent by a truck looks like a loose chevron.
+
+**BLACKOUT's flare:** softer at the picture's edge gave 20.4 % instead of 20.8 %. Not worth it, left as it was.
+
+**Asked, no answer yet:** hold, to commit the flash script to `tools/`; cityraid, whether they have such a recording already or take this one.
+
+**Shared files touched:** `raid_board_marks.gd`, `raid_board_props.gd`, `raid_board_stage.gd`, `raid_board_works.gd`, `raid_board.gdshaderinc`, `raid_body.gdshader`, `raid_body_ink.gdshader`, `export_fixtures.js`.
+
 ## 3. Dark's edge, flashes, and the full map: work `ded4a477`
 
 Hub dc1cd70e is merged in. Two conflicts (`raid_board_view.gd`, `test_raid_above.gd`), both sides kept; hold's and my `looks()` in `raid_board_hold.gd` are joined into one.
