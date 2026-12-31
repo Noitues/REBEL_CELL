@@ -16,7 +16,7 @@ New pairs in `films/pairs/`, before = 9f936b9b1, 1920x1080, no captions. Hub 1a3
 
 **Tests:** 69 scripts chosen by the change against the hub: 668 tests, 0 failing, 9 pending, on d6e808a1d. After that only three camera numbers of the title changed (d2247e70a); I ran 8 scripts round the title and the way into the game again, all pass. The fast tier and the full suite have NOT been run: the fast tier did not finish here in useful time, so I stopped it. That is for your gate.
 
-**Cost** (software renderer, so only the comparison counts): the city takes 671 ms a picture, 707 before.
+**Cost** (software renderer, so only the comparison counts; both states measured twice in turn): the city takes about 655 ms a picture, the old state 9f936b9b1 about 580, so **some 13 % more**. Draw calls went from 15 to 80, triangles up 4 %. *Corrected: the first version of this report said "671, before 707"; that 707 was a state in between, not the old one.*
 
 **Looked at:** the five states, title, approach to Solace, crown, climb, raid map. **Not looked at in motion:** the ending after Solace falls, the end of a campaign, the dive film.
 
