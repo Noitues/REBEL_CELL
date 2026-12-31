@@ -104,6 +104,7 @@ func test_card_die_cut_is_restroked_to_five_px() -> void:
 func test_wedge_bake_runs_only_when_a_wedge_changes() -> void:
 	var v := FwWheelView.new()
 	add_child_autofree(v)
+	FwWheelView.forget_painted()
 	var before: int = FwWedgePaint.bake_count
 	assert_true(v.build("idle"))
 	var ours: int = v.baked_count()
@@ -120,6 +121,36 @@ func test_wedge_bake_runs_only_when_a_wedge_changes() -> void:
 	assert_true(v.retype_wedge(idx, "HEAL" if _type_of(v, idx) != "HEAL" else "ATTACK"))
 	assert_eq(FwWedgePaint.bake_count, settled + 1, "a changed wedge re-bakes that wedge alone")
 	assert_false(v.retype_wedge(99, "HEAL"))
+	settled = FwWedgePaint.bake_count
+	var next := FwWheelView.new()
+	add_child_autofree(next)
+	assert_true(next.build("idle"))
+	assert_eq(FwWedgePaint.bake_count, settled, "the next fight's wheel finds the paint of this one")
+	assert_eq(next.baked_count(), ours)
+
+
+## A spin moves every wedge: each takes its own paint along, turned with it, and nothing is painted again; a drip knows its wedge.
+func test_the_paint_travels_with_its_wedge() -> void:
+	var v := FwWheelView.new()
+	add_child_autofree(v)
+	assert_true(v.build("idle"))
+	var ours: Array = v.state["wedges"].filter(func(w: Dictionary) -> bool: return String(w["side"]) == "ours")
+	assert_gt(ours.size(), 1)
+	var painted: int = FwWedgePaint.bake_count
+	var tex: Texture2D = v._bakes[int(ours[0]["index"])]["tex"]
+	var other: Texture2D = v._bakes[int(ours[1]["index"])]["tex"]
+	assert_eq(v._bakes[int(ours[0]["index"])]["turn"], Transform2D.IDENTITY)
+	var at: float = ours[0]["angle_deg"]
+	ours[0]["angle_deg"] = ours[1]["angle_deg"]
+	ours[1]["angle_deg"] = at
+	v._assemble_wedges()
+	assert_eq(FwWedgePaint.bake_count, painted, "nothing is painted again")
+	assert_eq(v._bakes[int(ours[0]["index"])]["tex"], tex)
+	assert_eq(v._bakes[int(ours[1]["index"])]["tex"], other)
+	var turned: float = rad_to_deg((v._bakes[int(ours[0]["index"])]["turn"] as Transform2D).get_rotation())
+	assert_almost_eq(wrapf(turned - (float(ours[0]["angle_deg"]) - at), -180.0, 180.0), 0.0, 0.01, "as far as the wedge has gone")
+	for w: Dictionary in ours:
+		assert_true(v.drips().any(func(d: Dictionary) -> bool: return int(d["wedge"]) == int(w["index"])))
 
 
 func _type_of(v: FwWheelView, idx: int) -> String:

@@ -49,10 +49,21 @@ func _wait() -> void:
 		_task = -1
 
 
-## `stand` as plain values, to tell whether two are the same.
-func _plain(s: RaidBStand) -> String:
-	return var_to_str([s.campaign_seed, s.held, s.open, s.wanted, s.hit, s.raids, s.extra, s.late, s.lasting, s.upgrades, s.burned, s.locks,
-		s.hq, s.pack, s.crew.map(func(q: RaidBPerson) -> Array: return [q.sign, q.kind])])
+## Everything `stand` says as plain values, to tell whether two are the same: every field, so a new one cannot be forgotten here.
+func _plain(stand: RaidBStand) -> String:
+	return var_to_str(_values(stand))
+
+
+static func _values(of: Variant) -> Variant:
+	if of is Array:
+		return (of as Array).map(_values)
+	if not of is RefCounted:
+		return of
+	var out := []
+	for p: Dictionary in (of as RefCounted).get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			out.append(_values((of as RefCounted).get(p["name"])))
+	return out
 
 
 func _notification(what: int) -> void:

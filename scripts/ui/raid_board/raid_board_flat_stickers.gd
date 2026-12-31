@@ -15,6 +15,8 @@ const BY_CAR := 21.0
 var look: RaidBoardLookData
 ## Corner -> {key, draw: Callable(on, at, r)}: the sticker there is not whole, and drawn like this.
 var own: Dictionary = {}
+## None of them is seen: something plays that they would lie before.
+var away := false
 var _prints: Dictionary = {}  # kind and whether it rests -> SubViewport
 var _lie: Dictionary = {}  # corner -> {node, mat, key}
 var _glints: Dictionary = {}  # corner -> seconds it still glints
@@ -30,11 +32,12 @@ func clear() -> void:
 		(q["node"] as Node).queue_free()
 	_lie.clear()
 	_glints.clear()
+	away = false
 
 
 ## Lays the stickers of `traps` (a frame's) on the road at `corners` (city metres), dimmer where one of `stands` stands on it; none while `near` is less than a half: then they stand on the map.
 func lay(traps: Array, corners: PackedVector2Array, stands: Array, near: float) -> void:
-	visible = near >= 0.5
+	visible = near >= 0.5 and not away
 	if not visible:
 		return
 	var there := {}

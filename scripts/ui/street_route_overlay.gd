@@ -731,6 +731,10 @@ func target_share() -> float:
 	return StreetRouteRules.visible_share(target_box(), usable)
 
 
+## A sticker at the last room says TARGET: the pencil draws its ring only.
+var target_said := false
+
+
 ## True while the edge arrow is shown (or fading in).
 func arrow_showing() -> bool:
 	return _arrow_on
@@ -760,13 +764,14 @@ func _lay_target() -> void:
 		var c := at - origin
 		var rr := sticker_radius() * TARGET_SHARE
 		_pencil.circle("target_loop", c, Vector2(rr, rr * TARGET_SQUASH), GreasePencilMark.Ink.THREAT, LOOP_SEED, PencilSet.AUTO, true)
-		var wk := maxf(kk, 0.5)
-		var tf := int(target_word.x)
-		var wsz := PencilSet.word_size(tword, tf) * wk
-		var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, Vector2(minf(usable.size.x, c.x + rr) if target_left else usable.size.x, usable.size.y)))
-		var base: Vector2 = place["baseline"]
-		var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
-		_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
+		if not target_said:
+			var wk := maxf(kk, 0.5)
+			var tf := int(target_word.x)
+			var wsz := PencilSet.word_size(tword, tf) * wk
+			var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, Vector2(minf(usable.size.x, c.x + rr) if target_left else usable.size.x, usable.size.y)))
+			var base: Vector2 = place["baseline"]
+			var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
+			_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
 	_pencil.end()
 	_lay_arrow(tid, kk)
 

@@ -101,7 +101,7 @@ func _worm(mid: Vector3, r: float) -> void:
 			_flat([edge[0], on + jaw * 0.5, on - out * thick * 0.6 + jaw * 1.3, on - out * thick * 0.6 + jaw * 1.3], dark)
 		was = edge
 	var head := PI * 0.80 - 0.05 * TAU * COILS
-	_kit.box(mid + Vector3(cos(head), sin(head) * 1.25, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), Vector3(r * 0.11, r * 0.07, 0.01), Color(1.0, 0.95, 0.7) * 1.3, LIT)
+	_kit.box(mid + Vector3(cos(head), sin(head) * 1.25, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), Vector3(r * 0.11, r * 0.07, 0.01), Palette.NOIR_WIN_WARM_HI * 1.3, LIT)
 
 
 func _flat(q: Array, tone: Color) -> void:

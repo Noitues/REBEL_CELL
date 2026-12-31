@@ -216,7 +216,7 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 			break
 		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_FIGHT, "a lost last fight goes on to its page")
-	assert_not_null(_game.view)
+	assert_true(_game.view != null or _game.ending.stage != null, "its page, or the end of the run in the picture")
 
 
 func test_out_of_the_last_room_again_it_is_gone() -> void:

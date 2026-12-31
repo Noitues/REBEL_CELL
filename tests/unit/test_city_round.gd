@@ -42,7 +42,7 @@ func _send() -> CityViewModel:
 func _come_back(turn: CityTurn) -> void:
 	var end := RunEndStage.new()
 	add_child(end)
-	end.setup(RunEndStage.DOWN_STREET if turn.lost else RunEndStage.TAKEN, EndWorld.new(_round.view.world(), "r2_1"), {"class_id": &"breaker", "name": "ROOK"},
+	end.setup(RunEndStage.NET if turn.caught else RunEndStage.DOWN_STREET if turn.lost else RunEndStage.TAKEN, EndWorld.new(_round.view.world(), "r2_1"), {"class_id": &"breaker", "name": "ROOK"},
 		{"from": turn.before.heat, "to": turn.after.heat, "max": 100, "marks": turn.before.lines}, "SOLACE")
 	_round.run_over(turn, end)
 	assert_signal_not_emitted(_round, "free")
@@ -81,6 +81,34 @@ func test_who_does_not_come_back_is_crossed_and_the_place_stays_theirs() -> void
 	assert_false(PLACE in _round.view.marks.model.ours)
 	assert_true(_round.view.model.crew[RUNNER]["lost"])
 	assert_false(_round.view.send_person(RUNNER))
+
+
+func test_who_the_safety_net_caught_is_back_in_the_hand_and_the_place_stays_theirs() -> void:
+	var before: CityViewModel = await _send()
+	await _come_back(CityTurn.of(PLACE, RUNNER, false, before, _campaign.model(), true))
+	assert_false(PLACE in _round.view.marks.model.ours, "nothing was won")
+	assert_false(bool(_round.view.model.crew[RUNNER].get("lost", false)))
+	assert_false(_round.view.hand.photos[RUNNER].posted, "not locked anywhere")
+	assert_true(_round.view.pick_site(PLACE))
+	assert_true(_round.view.send_person(RUNNER), "and can go again")
+
+
+func test_a_deeper_site_won_at_a_place_of_ours_never_turns_it_dark() -> void:
+	_open()
+	var before := _round.view.model
+	before.ours.append(PLACE)
+	_campaign.win(PLACE, RUNNER)
+	var after := _campaign.model()
+	after.free[PLACE] = (before.free[PLACE] as Dictionary).duplicate(true)
+	after.free[PLACE]["tier"] = 3
+	var view: AnswerView = _round.view
+	view.answer(CityTurn.of(PLACE, RUNNER, false, before, after))
+	for i in 12:
+		view.show_at(view.seconds() * float(i) / 11.0)
+		assert_has(view.model.ours, PLACE)
+		assert_eq(view.model.ours.count(PLACE), 1)
+		assert_gt((view.stage._fronts[PLACE] as Vector4).z, 1e5, "lime all the time")
+	assert_eq(int(view.model.free[PLACE]["tier"]), 3, "and what lies deeper there is offered")
 
 
 func test_credits_lost_with_a_run_are_counted_down_before_everybodys_eyes() -> void:
@@ -202,6 +230,12 @@ func test_from_the_fallen_hq_to_the_case_file() -> void:
 	assert_null(WorldPanels.place(), "and go with it: the title has none")
 
 
+func _move_to(at: Vector2) -> InputEventMouseMotion:
+	var e := InputEventMouseMotion.new()
+	e.position = at
+	return e
+
+
 func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_is_pressed() -> void:
 	_open()
 	var view := _round.view
@@ -219,6 +253,10 @@ func test_a_level_that_can_go_to_anybody_waits_on_every_photo_and_only_its_sign_
 	view._gui_input(press)
 	assert_signal_emitted_with_parameters(view, "level_pressed", [0])
 	assert_eq(view.hand.held, CityViewChoice.NOBODY)
+	view._point(_move_to(photo.get_center()))
+	view.hand.arrange()
+	assert_lt(view.hand.photos[0].area().position.y, photo.position.y - 1.0, "the photo rises under the pointer")
+	assert_eq(view.signs.face_at(press.position), 0, "its sign stays where it was")
 	assert_eq(view.signs.face_at(photo.get_center()), CityViewChoice.NOBODY, "the photo is there to be sent")
 	var given := _campaign.model()
 	for p in given.crew:

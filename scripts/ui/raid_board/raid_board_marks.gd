@@ -26,6 +26,8 @@ const PULSE := 2.4
 ## The unit nearest to the site breathes so slowly (seconds), and grows by so much of its size.
 const FIRST_BEAT := 1.8
 const FIRST_GROWS := 0.1
+## While the raid still runs the cross on a lost site is so much smaller: it strikes out the site, not who stands beside it.
+const LOST_RUNS := 0.62
 const ROW_OF := 3
 const HELD_STEP := 1.6
 const COMBO_R := 54.0
@@ -933,7 +935,7 @@ func _lose_person(jump: bool) -> void:
 func _lay_end() -> void:
 	if not own_pyre and (stage.near() > 0.5 or _now["phase"] == "done"):
 		return  # up close it stands on the house, once it is told
-	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0)
+	var r := look.site_px * 1.8 * k() * (0.6 if stage.near() > 0.5 else 1.0 if _over_now else LOST_RUNS)
 	for i in _lost:
 		if _waits(i):
 			continue
@@ -1633,7 +1635,8 @@ func _draw_over() -> void:
 	_draw_edges()
 	if not _taken(RaidBoardPart.AGAIN):
 		_set_again()
-	beads.under_models(_over)
+	if not _taken(RaidBoardPart.BEADS):
+		beads.under_models(_over)
 	for q in _peels:
 		var gone: float = q["t"] / look.peel_seconds
 		var off := Vector2(-70, -150) * s * gone * gone
@@ -1785,7 +1788,7 @@ func _sites() -> void:
 			if not lost and not _over_now:
 				_crosshair(at, r * 1.55 * float(crosses.get(which[city_at], 1.0)))
 		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
-			_name(at + Vector2(0, r * (2.05 if not _over_now else 3.9)), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center(), q["name"], Palette.TEXT_HI)
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
@@ -1892,11 +1895,12 @@ func _units() -> void:
 	for i in shown.size():
 		if RaidBoardHeaps.is_mark(shown[i][2]):
 			continue
-		var mates := PackedVector2Array()  # who else is there
+		var mates := PackedVector2Array()  # who else stands at its corner
+		var others := PackedVector2Array()  # and at the next ones
 		for j in shown.size():
 			if j != i and not RaidBoardHeaps.is_mark(shown[j][2]):
-				mates.append(at[j])
-		_next(shown[i][0], at[i], shown[i][2], mates)
+				(mates if int(shown[j][0]["corner"]) == int(shown[i][0]["corner"]) else others).append(at[j])
+		_next(shown[i][0], at[i], shown[i][2], mates, others)
 	for i in shown.size():
 		if int(shown[i][1]) > 1 and not RaidBoardHeaps.is_mark(shown[i][2]):
 			_count(shown[i][0], at[i], shown[i][1], shown[i][2])
@@ -2342,12 +2346,12 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 		beads.below(_icons, u, at, r)
 
 
-## Where unit `u` at `at` (px), `big` large, goes next: over the street, outside of all `mates` (px) that stand close before it.
-func _next(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array) -> void:
+## Where unit `u` at `at` (px), `big` large, goes next: over the street, outside of all `mates` (px) at its corner, before the `others`.
+func _next(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array, others: PackedVector2Array) -> void:
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(int(u["id"]), u)
-	beads.next(_icons, u, at + told.get("by", Vector2.ZERO), look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0)), mates)
+	beads.next(_icons, u, at + told.get("by", Vector2.ZERO), look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0)), mates, others)
 
 
 ## How many symbol `u` at `at` (px) stands for, `big` large: on its lower right, with the edge of its own colour.

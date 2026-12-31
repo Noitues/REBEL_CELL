@@ -1,14 +1,17 @@
 class_name RaidBoardWreck
 extends Node3D
-## A truck with a container on its bonnet: the cab is pressed down, its front wheels stand out, its sign and lamps are dead. It stays with the
+## A truck with a container on its bonnet: the cab is pressed down, its front wheels stand out. Its lamps and its sign blink for a while, then they are dead. It stays with the
 ## container that bars its street. On the map the bar says it all, so there it is not seen. View only.
 
 const TRUCK := preload("res://assets/raid/units/truck.glb")
 ## So far behind the middle of the container the truck's middle is (own heights): its cab is under it.
-const BEHIND := 0.72
+const BEHIND := 1.0
 ## Its cab begins between these places along it (own heights, the front is 0.8), is this high still, and its wheels stand out so far.
 const CAB := Vector2(-0.05, 0.3)
 const PRESSED := 0.4
+## Its sign goes out so many seconds after the blow; before that it is on and off so often a second.
+const DIES_AFTER := 1.9
+const BLINKS := 1.4
 const SPLAY := 0.13
 const WEAR := 0.9
 ## It is there while the things of the raid are smaller than this share of their size on the map.
@@ -20,6 +23,7 @@ const CUSTOM := (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIF
 
 static var _mesh: ArrayMesh
 var look: RaidBoardLookData
+var _mat: ShaderMaterial
 
 
 func _init(p_look: RaidBoardLookData) -> void:
@@ -34,6 +38,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	mat.set_shader_parameter(&"stain", look.rust)
 	mat.set_shader_parameter(&"sign_color", Palette.VINYL_INK)
 	node.material_override = mat
+	_mat = mat
 	add_child(node)
 
 
@@ -42,6 +47,13 @@ func stand(at: Vector3, way: Vector2, bulk: float, there: bool) -> void:
 	visible = there and bulk < SMALL
 	var nose := Vector3(way.x, 0.0, way.y)
 	transform = Transform3D(Basis(Vector3.UP.cross(nose), Vector3.UP, nose).scaled(Vector3.ONE * look.body_high * bulk * look.metre), at)
+
+
+## It has been under the container for `seconds`: how much of its lamps and its sign is still on.
+func dying(seconds: float) -> void:
+	var on := seconds < DIES_AFTER and not Settings.reduce_motion and not Settings.reduce_effects
+	_mat.set_shader_parameter(&"sign_color", look.enemy if on and fposmod(seconds * BLINKS, 1.0) < 0.62 else Palette.VINYL_INK)
+	_mat.set_shader_parameter(&"blink", 1.0 if on else 0.0)
 
 
 ## The truck's parts in one mesh, with its front pressed down.

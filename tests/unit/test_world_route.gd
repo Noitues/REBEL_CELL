@@ -246,6 +246,7 @@ func test_every_room_to_choose_says_what_it_is() -> void:
 	for id: String in options:
 		assert_has(words.on_show(), id)
 	assert_eq(_view.overlay.tags, {}, "no tag says it a second time")
+	assert_false(_view.overlay.target_said, "the last room cannot be chosen yet: the pencil says it")
 	assert_eq(RoomWords.word_of("fight"), "FIGHT")
 	assert_eq(RoomWords.word_of("rest"), "REST")
 

@@ -10,6 +10,8 @@ func run() -> int:
 		+ _raid_board_look() \
 		+ _raid_end_look() \
 		+ _levels_config() \
+		+ _root_way_look() \
+		+ _level_way_look() \
 		+ _city_news_look() \
 		+ _run_end_look() \
 		+ _opening_look() \
@@ -22,6 +24,7 @@ func run() -> int:
 		+ _world() \
 		+ _raid_b_ground() \
 		+ _raid_b() \
+		+ _raid_b_after() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _first_night_look() \
@@ -2210,6 +2213,34 @@ func _raid_board_look() -> int:
 	return fails
 
 
+func _level_way_look() -> int:
+	var fails := 0
+	var lk := LevelWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := LevelWayLookData.new()
+	bad.home = 0.0
+	bad.print_over = Vector2.ONE
+	print("Level way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
+func _root_way_look() -> int:
+	var fails := 0
+	var lk := RootWayLookData.shipped()
+	if lk == null or not lk.validate().is_empty():
+		fails += 1
+	var bad := RootWayLookData.new()
+	bad.slam = 0.0
+	bad.house = Vector2.ONE
+	print("Root way look, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 func _levels_config() -> int:
 	var fails := 0
 	var cfg: BLevelsConfigData = load(BLevelsConfigData.CONFIG_PATH)
@@ -2438,7 +2469,23 @@ func _raid_b_ground() -> int:
 	return fails
 
 
-## RaidBData (the numbers of the slow-burn raid) and its classes: what is shipped validates, bad values are refused.
+## RaidBAfterData (what stays after a raid, what is bought for one): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_after() -> int:
+	var fails := 0
+	var d: RaidBAfterData = load(RaidBAfterData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBAfterData = d.duplicate()
+	bad.plays = 0
+	bad.trap = Vector3i(0, 10, 2)
+	bad.on_corner = PackedStringArray(["TOWER"])
+	print("After the raid, bad values (expect 3): ", bad.validate().size())
+	if bad.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+## RaidBData (the numbers of the slow-burn raid), its classes, combos and talents: what is shipped validates, bad values are refused.
 func _raid_b() -> int:
 	var fails := 0
 	var d: RaidBData = load(RaidBData.CONFIG_PATH)
@@ -2447,8 +2494,13 @@ func _raid_b() -> int:
 	var bad: RaidBData = d.duplicate()
 	bad.smash = 0
 	bad.troopers = PackedInt32Array([3])
+	bad.trap_reach = {"JAM": 0}
 	var nobody := RaidBClassData.new()
-	print("The slow-burn raid, bad values (expect 2, 2): ", bad.validate().size(), ", ", nobody.validate().size())
-	if bad.validate().size() != 2 or nobody.validate().size() != 2:
+	var nothing := RaidBComboData.new()
+	nothing.n = PackedInt32Array([1, 2])
+	var idle := RaidBTalentData.new()
+	idle.kind = "TRUCK"
+	print("The slow-burn raid, bad values (expect 6, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails
