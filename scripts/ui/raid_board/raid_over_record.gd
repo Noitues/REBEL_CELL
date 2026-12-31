@@ -7,7 +7,8 @@ enum Mark { NONE, CROSS, LOOP }
 
 ## The camera on the last frame: {centre: city metres, wide: metres across the picture, yaw, pitch: degrees}.
 var pose: Dictionary = {}
-## One for each site they went for: {id, name, at: city metres, kind: Mark, half: half its size on the last frame, px at 1280x720}.
+## One for each site they went for: {id, name, at: city metres, kind: Mark, half: half its size on the last frame, px at 1280x720; under: the city
+## point its middle covers there}.
 var marks: Array[Dictionary] = []
 ## The same sites: {id, name, taken, burned}, as the raid's result has them. taken: lost to us; burned: its blocks are nobody's
 ## ground now (false: the corp's). How much was found is another matter: whether all burned say the mark (LOOP) and `embers`.
@@ -60,7 +61,7 @@ static func of(model: RaidBoardModel, middles: Dictionary) -> RaidOverRecord:
 		elif taken:
 			kind = Mark.CROSS
 		out.places.append({"id": int(targets[i].get("id", -1)), "name": name, "taken": taken, "burned": burned})
-		out.marks.append({"id": int(targets[i].get("id", -1)), "name": name, "at": at, "kind": kind, "half": Vector2.ZERO})
+		out.marks.append({"id": int(targets[i].get("id", -1)), "name": name, "at": at, "kind": kind, "half": Vector2.ZERO, "under": at})
 		if last and result["clean"] and not out.holds:
 			out.embers.append(at)
 	return out

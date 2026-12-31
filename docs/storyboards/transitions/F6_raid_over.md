@@ -5,7 +5,7 @@ Sheet: `F6_raid_over.jpg`. Film: `cityraid_joined --edge=F6` (found), `--edge=F6
 We straighten up from the table and see what it cost, on the ground itself. At the end the player knows what is dark, who is back, and that the next run can be chosen.
 
 ## 2. From and to
-- **From:** last frame of `leave_board`: the raid's pose, no panels, no plan, one mark on the site (red cross or yellow loop). The city still shows the owners of before.
+- **From:** last frame of `leave_board`: the raid's pose, no panels, no plan, one mark on the site (red cross or yellow loop). **Or the house's door**, when nothing is chosen after the report (the last raid: HELD or FOUND, a wipeout): the camera does not go up to the map first, it rises from the house in one move, `up` (0.75 s) longer, the mark shrinking with it; all other beats are so much later. Sheet: `F6_from_the_house.jpg`. Test entry: `round_lab --edge=raid --raid=held`. The city still shows the owners of before.
 - **To:** REST of the **new** ground. Hand full, lamps on, next raid's mark named. Everything can be pressed.
 - **Carries across:** the mark, on its house.
 

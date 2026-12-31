@@ -134,7 +134,6 @@ func ring(at: Vector3, wide: float, tone: Color) -> void:
 	mat.shader = RING
 	mat.render_priority = CRACK_ORDER
 	mat.set_shader_parameter(&"tone", tone)
-	mat.set_shader_parameter(&"dust", look.dust_color)
 	node.material_override = mat
 	add_child(node)
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})

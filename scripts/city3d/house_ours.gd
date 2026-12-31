@@ -77,7 +77,10 @@ func build_front(record: Dictionary, rooms: Array[Rect2], signs: Array, out: flo
 
 func _dress(push: float, boards: Array, rooms: Array[Rect2]) -> void:
 	var mark := _paint_mark(push, boards, rooms)
-	_hang_windows(push, boards, rooms + ([mark] as Array[Rect2] if mark.has_area() else [] as Array[Rect2]))
+	var kept: Array[Rect2] = rooms.duplicate()  # a sum of arrays does not stay typed
+	if mark.has_area():
+		kept.append(mark)
+	_hang_windows(push, boards, kept)
 	_hang_roof(push)
 	_hang_neon(push, boards)
 	set_height(0.0)
