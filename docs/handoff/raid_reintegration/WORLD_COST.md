@@ -125,3 +125,19 @@ In this order. None of it is measured on a card; it is what the counts point to.
 4. **Memory**: about 300 MB at the most at 1280 x 720. No worry on a card with 2 GB; the least sure on a laptop whose graphics share the computer's memory.
 
 I would not worry about lights and shadows (none), see-through layers (1.5 at the most), the World's own 10 to 250 draws, or half a million triangles.
+
+## The city lit by district (2026-12-31)
+
+`world_lab --measure`, llvmpipe, 1280 x 720, ms a picture, one run each; two runs of the same state differ by up to about 10 %. Draws, triangles and memory are the same.
+
+| stand | before | now |
+|---|---|---|
+| city | 399 | 358 |
+| the Core from the city | 334 | 315 |
+| down, 2.5 s | 276 | 253 |
+| down, 4.0 s | 569 | 568 |
+| down, 5.2 s | 667 | 623 |
+| the street | 598 | 563 |
+
+So it is not dearer. The first version was (city 465): it went through 32 places for every point. The quiet round a place is now in the quarters' map.
+That map (208 x 208) takes 58 ms in the pool once, and 0.3 ms on the main thread when the places change. THE CLIMB's own stands were not measured.

@@ -21775,3 +21775,4 @@ Open questions for the designer:
   `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+- For THE CLIMB: from over the roofs (38 to 110 m) the street's haze lets see farther (`World.SEES`, `CLEARS`), so the lit far city stands behind the near houses. With a low eye the walls carry the light and quarters are not told apart. What is one value for a whole face is `flat` in the far city's shaders; interpolated, it was noise in the windows.
