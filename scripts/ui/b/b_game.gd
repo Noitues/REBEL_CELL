@@ -1153,6 +1153,8 @@ func open_menu() -> void:
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	overlay = c
+	if view is BCityPage:
+		(view as BCityPage).hears(false)
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
 	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
@@ -1163,6 +1165,8 @@ func _close_overlay() -> void:
 	if overlay != null:
 		BView.bury(overlay)
 		overlay = null
+		if view is BCityPage:
+			(view as BCityPage).hears(true)
 		refresh()
 
 
@@ -1201,7 +1205,11 @@ func _set_view(sc: Script) -> void:
 			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(_take_raid)
 			(view as BCityPage).in_street.connect(refresh)
-			(view as BCityPage).menu_requested.connect(toggle_menu)
+			(view as BCityPage).telling.connect(func(on: bool) -> void:
+				if on:
+					WorldPanels.left(self)  # PAUSE, HQ and CREW come when the news are told
+				else:
+					_tell_panels())
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 
