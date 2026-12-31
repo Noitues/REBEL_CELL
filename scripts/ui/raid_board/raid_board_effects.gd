@@ -67,9 +67,11 @@ const SPLASH := Vector3(1.3, 0.2, 1.15)
 const SPLASH_BIG := Vector2(0.55, 0.85)
 const SPLASHES := 0.8
 const SPLASH_ALONG := 0.9
-## Fire along a street stands in masses: so many of the hearths are one, a few of them great; how high the others and those are, and how far they stand out
+## Fire along a street stands in masses: one hearth in so many is one, a few of them great; how high the others and those are, and how far they stand out
 ## of line (shares of a hearth's step). So many of its flames are its middle, this near to it, and between them it is low.
-const MASSES := 0.55
+const MASSES := 4
+## Up close they are so high, one after the other along a street (0: the lowest, below 1: the highest), and between them it is low: the street is seen.
+const MASS_STEPS: Array[float] = [0.95, 0.1, 0.55]
 const GREAT_MASSES := 0.3
 const MASS_SIZES := Vector2(0.6, 0.85)
 const MASS_GREAT := 1.35
@@ -626,15 +628,15 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 
 ## Whether fire stands high at hearth `n` of a street.
 func _massive(n: int) -> bool:
-	return luck(n * 13 + 5) < MASSES
+	return n % MASSES == 1
 
 
 ## What flame `k` of hearth `n` is up close (raid_flame.gdshader): one great body of fire to a mass and two beside it, small ones before their feet; the
 ## others are there on the map only.
 func _kind(n: int, k: int) -> float:
 	if _massive(n):
-		return 3.0 if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES else MAP_ONLY))
-	return 2.0 if k == 0 else (1.0 if k < 3 else MAP_ONLY)
+		return 3.0 + MASS_STEPS[n / MASSES % MASS_STEPS.size()] if k == 0 else (2.0 if k < 3 else (1.0 if k >= MASS_FLAMES else MAP_ONLY))
+	return 1.0 if k < 3 else MAP_ONLY
 
 
 ## Where on or by the car its flame `i` stands, in shares of its length; `toward` = to the camera.

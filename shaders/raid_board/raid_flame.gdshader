@@ -72,7 +72,7 @@ void vertex() {
 	if (mass > 1.0 - near_size.z) there *= vec2(1.0, near_size.y) * mix(1.0, 1.25, vary); // a few tall tongues out of the low bed
 	float kind = INSTANCE_CUSTOM.w;
 	if (near_high.z > 0.0 && !of_car) {
-		float tall = kind > 2.5 ? near_high.z * mix(0.7, 1.35, vary) : (kind > 1.5 ? near_high.y * mix(0.6, 1.4, vary) : near_high.x * mix(0.5, 1.5, vary));
+		float tall = kind > 2.5 ? near_high.z * mix(0.5, 1.35, kind - 3.0) : (kind > 1.5 ? near_high.y * mix(0.6, 1.4, vary) : near_high.x * mix(0.5, 1.5, vary));
 		there = kind < 0.0 ? vec2(0.0) : vec2(kind > 1.5 ? 1.15 : 1.3, 1.0) * tall;
 	}
 	if (kind > 1.5) down = mix(down, 1.0, 0.6); // the great ones last
