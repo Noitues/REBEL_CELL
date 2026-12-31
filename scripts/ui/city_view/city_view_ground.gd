@@ -12,6 +12,8 @@ const LAMPS := 8
 const FIRES := 12
 ## Into how many equal shares of its ground a district is cut for its front.
 const SHARES := 20
+## A front that has left its district behind (metres).
+const FAR := 1e7
 
 var look: CityViewLookData
 var camera := CityIsoCamera.new()
@@ -31,7 +33,12 @@ var _ground: Dictionary[int, Array] = {}
 ## The same, only where houses are.
 var _built: Dictionary[int, Array] = {}
 var _fronts := PackedVector4Array()
+var _quarters := PackedVector4Array()
 var _reach: Dictionary = {}
+## How much of a map the picture is (`set_on_map`).
+var map_share := 0.0
+## The border of our ground.
+var outline: CityOutline
 ## Their HQ.
 var tower: GenomeCore
 
@@ -99,6 +106,13 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 				part.material_override = m
 				node.add_child(part)
 	_all(&"their_life", look.their_life)
+	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
+		_all(key, look.get(key))
+	_quarters = _hues()
+	_all(&"our_quarters", _quarters)
+	_all(&"quarter_ink", look.quarter_ink * look.metre)
+	outline = CityOutline.new(_map, from, to, far.blocks)
+	set_on_map(1.0)
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
@@ -118,6 +132,12 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 ## The places of `model`, and smoke over our ground (thick and dark where it burns).
 func set_places(model: CityViewModel) -> void:
 	_sites = model.sites
+	var small := 1.0 - clampf((model.ours.size() - 1.0) / (look.our_glow_until - 1.0), 0.0, 1.0)
+	var home := self.at(CityViewModel.HOME) * look.metre
+	_all(&"our_glow", Vector4(home.x, home.y, look.our_glow.x * look.metre, look.our_glow.y * small))
+	for id in _quarters.size():
+		_quarters[id].w = 1.0 if id in model.scars else 0.0
+	_all(&"our_quarters", _quarters)
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
 	var pins: PackedVector2Array = []  # round every place the city is quiet: its pin has to read
 	for id: int in _sites:
@@ -129,7 +149,7 @@ func set_places(model: CityViewModel) -> void:
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
-	for i in look.smokes:
+	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])
 			var turn := RaidBoardEffects.luck(i + 5) * TAU
@@ -142,6 +162,21 @@ func set_places(model: CityViewModel) -> void:
 		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)
 		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), Vector3(at[i].x, 40.0, at[i].y) * look.metre))
 		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), at[i].z, 0, 0))
+
+
+## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).
+func set_on_map(share: float) -> void:
+	map_share = share
+	_all(&"on_map", share)
+
+
+## The hue of each district as light.
+func _hues() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for hue in CityHues.pick(_map, MOST, look.our_hues.size()):
+		var c := look.our_hues[hue].srgb_to_linear()
+		out.append(Vector4(c.r, c.g, c.b, 0.0))
+	return out
 
 
 ## The city is drawn at the window's own pixels, not at the size it is laid out in.
@@ -187,8 +222,13 @@ func set_home_light(metres: float, strength: float) -> void:
 ## the houses, a cluster at a time. Less share: it runs back. `wakes`: the same front, without the heat, turns shut ground into theirs.
 func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> void:
 	var behind := look.front_edge * (1.5 + look.front_late)  # so that the last houses are lit at the end
-	var far := 1e6 if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
+	var far := FAR * look.metre if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
 	run_front(id, from, far / look.metre, wakes)
+
+
+## No front is still on its way over district `id`: all of it is as it will be.
+func is_run_out(id: int) -> bool:
+	return _fronts[id].w != 1.0 or _fronts[id].z >= FAR * look.metre
 
 
 ## The same, the front `metres` from where it started: districts that share a front share the number.
@@ -228,6 +268,8 @@ func set_seed(id: int, metres: float = 0.0) -> void:
 ## Their HQ: which of its five lengths burn, from the foot up, and how far its gate is open (0 to 1).
 func set_tower(bars: Array[bool], gate: float) -> void:
 	tower.show_state(bars, gate)
+	var strong := lerpf(look.core_least, 1.0, tower.strength()) if tower.strength() > 0.0 else 0.0
+	_all(&"core_quarter", Vector4(GenomeCore.SITE.x, GenomeCore.SITE.y, look.core_quarter.x, 0.0) * look.metre + Vector4(0, 0, 0, look.core_quarter.y * strong))
 
 
 ## How far (metres) from `from` a front stands when `share` of district `id`'s built ground lies behind it (1: all of it).

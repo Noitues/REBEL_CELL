@@ -26,13 +26,14 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	var out := CityFar.new()
 	out.city = p_city
 	out.blocks = CityBlockMap.build(p_city, look.metre)
+	var guides := CityGuides.of(p_city)
 	out.quarters = CityQuarters.build()
 	var bare := RaidBoardModel.new()
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
 	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
-	out.masses = CityViewMesher.new(look.metre).mass_tiles(p_city, out.blocks)
-	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height)
+	out.masses = CityViewMesher.new(look.metre).mass_tiles(p_city, out.blocks, guides)
+	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height, guides)
 	return out
 
 
