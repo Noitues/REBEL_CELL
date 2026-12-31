@@ -81,7 +81,7 @@ func tell(what: String) -> PackedStringArray:
 		var s := int(j["at"])
 		seconds[s] = seconds.get(s, 0) + 1
 	var in_order := seconds.keys()
-	in_order.sort()
+	in_order.sort_custom(func(a: int, b: int) -> bool: return a < b)
 	out.append("%s: %d jerks. In which second how many: %s" % [what, jerks.size(),
 		", ".join(in_order.map(func(s: int) -> String: return "%d: %d" % [s, seconds[s]]))])
 	var longest := jerks.duplicate()

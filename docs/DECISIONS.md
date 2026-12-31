@@ -22409,3 +22409,11 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ## 2026-12-31: ROSTER on the table: one BACK, POSTS with photos (runend's walk through the game)
 - One BACK on the screen, the table's: it leaves somebody's pages first, then puts the book away. The stickers that turn the leaves stand beside the spine, clear of the signs of PAUSE, HQ and CREW.
 - POSTS shows our people as photos with where they are, and calls the sites by their names; two sites of one district are numbered. With no site taken yet it says so in one line.
+
+## 2026-12-31: Batch 31 (orchestrator)
+- **English, keyboard and mouse only, in the code too**: the script of `tools/cleanup/` ran on batch 30, hold's hand edits (545dca6da) on top. A branch from before comes over with `tools/cleanup/join.sh <hub>`.
+- **The designer's 5 s freeze in the city was our own warming up**: every shader and mesh was drawn once and waited for the driver. Now they hang there hidden and are built beside; waited for: 28 programs in the city, 47 street, 81 fight, 83 raid before, 0 after. The street's jerks are not explained yet; `card_minute` now says what each one was.
+- **Blind pairs decide, no scores** (designer): city map, street and rooms, new campaign, guided fight, raid map, fight, six raid moments: the new won everywhere but in the late city map, which was built again.
+- **From here on for all named combos: the contact stays at its peak while the name stands**, the yellow ring is thin and fades. For batch 32.
+- **Second raid**: evidence 62 -> 26 (about 117 -> 81), for batch 32. A strong bot holds it in 36% then (17% before; the browser's own bot holds its second raid in 33%). One number undoes it.
+- The enemy's own name stands small under FIGHT on a street door (batch 32); this changes "the enemy's sign is not shown at the door", which stays true for signs.
