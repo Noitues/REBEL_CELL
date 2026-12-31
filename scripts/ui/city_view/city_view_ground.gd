@@ -38,7 +38,7 @@ func _init(p_look: CityViewLookData) -> void:
 	name = "Stage"
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.msaa_3d = Viewport.MSAA_4X
+	PictureQuality.follow(_view)
 	_view.own_world_3d = true
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_view)

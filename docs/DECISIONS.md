@@ -11029,3 +11029,8 @@ Ruled by the orchestrator, 2026-12-31:
 
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
+
+## 2026-12-31 - Two graphics rows, and the raid's houses in tiles (group "world", orchestrator's order)
+- Options, Display: SMOOTH EDGES (4x / 2x / OFF) and 3D PICTURE (100 / 85 / 70 %), defaults as it always looked. Additive keys `smooth_edges`, `picture_3d` in the settings file; `PictureQuality.follow(view)` puts them on a 3D view of the city. English only.
+- `CityNear.houses` is gone: every near house is in `tiles`. `RaidBoardStage.show_raid` hangs them under its node "Building". The parked cars of `RaidBoardJam` stand in tiles too. Agreed with cityraid.
+- `world_cost.tscn --card`: the designer's own measurement in one text file, the command is in `WORLD_COST.md`.
