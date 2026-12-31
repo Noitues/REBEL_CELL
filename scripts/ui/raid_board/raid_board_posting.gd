@@ -104,6 +104,7 @@ func _lean_all(delta: float) -> void:
 	for q in _posts():
 		if q["who"] != "":
 			var wants := _wants_lean(q["at"])
+			view.marks.lamp_leans[q["i"]] = wants  # the crowds keep off it
 			_leans[q["i"]] = wants if Settings.reduce_motion or not _leans.has(q["i"]) else move_toward(_leans[q["i"]], wants, deg_to_rad(_n(&"POST_LEAN")) * delta / _n(&"POST_LEAN_SECONDS"))
 
 

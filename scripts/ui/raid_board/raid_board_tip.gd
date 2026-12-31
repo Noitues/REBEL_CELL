@@ -1,6 +1,6 @@
 class_name RaidBoardTip
 extends PanelContainer
-## What the thing pointed at is and does, in the game's own tip. One at a time, beside the thing, inside the screen.
+## What the thing pointed at is and does, on a post-it. One at a time, beside the thing, inside the screen.
 
 const GAP := 10.0
 ## Seconds the pointer rests on something of the map before it is explained.
@@ -8,6 +8,14 @@ const REST := 0.35
 
 ## What is further left than this share of the screen is a row of the crew: its tip stands beside the list, never over the row above.
 const LIST := 0.2
+## So many letters a line of the note has, and how large they are (px at 1080).
+const COLUMNS := 34
+const WORDS_PX := 21
+const TITLE_PX := 25
+const PAD := Vector2(16, 12)
+## The corner that curls up (px at 1080).
+const CURL := 16.0
+const NOTE: PauseLook = preload(PauseLook.PATH)
 
 var title := ""
 ## What no tip lies over (screen px): the evidence.
@@ -19,7 +27,6 @@ var _on := Rect2()
 
 func _init() -> void:
 	name = "Tip"
-	theme_type_variation = &"TooltipPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
@@ -40,9 +47,40 @@ func tell(on: Rect2, p_title: String, words: String, rest: bool = false) -> void
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	add_child(UiTip.make(words, p_title))
+	add_child(_written(words, p_title))
 	_age = 0.0 if rest else REST
 	_process(0.0)
+
+
+func _written(words: String, p_title: String) -> Control:
+	var k := (get_parent() as Control).size.y / 1080.0 if get_parent() is Control else 1.0
+	var pad := StyleBoxEmpty.new()
+	pad.set_content_margin_all(PAD.y * k)
+	pad.content_margin_left = PAD.x * k
+	pad.content_margin_right = PAD.x * k
+	add_theme_stylebox_override(&"panel", pad)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", roundi(2 * k))
+	for line: Array in [[p_title.to_upper(), Palette.display(), TITLE_PX], [UiTip.fold_to(words, COLUMNS), Palette.body_medium(), WORDS_PX]]:
+		if line[0] == "":
+			continue
+		var l := Label.new()
+		l.text = line[0]
+		l.add_theme_font_override(&"font", line[1])
+		l.add_theme_font_size_override(&"font_size", roundi(line[2] * k))
+		l.add_theme_color_override(&"font_color", NOTE.note_ink)
+		l.add_theme_color_override(&"font_shadow_color", Palette.CLEAR)
+		l.add_theme_constant_override(&"outline_size", 0)
+		box.add_child(l)
+	return box
+
+
+func _draw() -> void:
+	var c := CURL * size.y / maxf(size.y, CURL * 3.0)
+	var sheet := PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, size.y - c), Vector2(size.x - c, size.y), Vector2(0, size.y)])
+	draw_colored_polygon(Transform2D(0.0, NOTE.note_shadow_by * 0.6) * sheet, NOTE.note_shadow)
+	draw_colored_polygon(sheet, NOTE.note_paper)
+	draw_colored_polygon(PackedVector2Array([Vector2(size.x - c, size.y), Vector2(size.x, size.y - c), size - Vector2(c, c)]), NOTE.note_paper.lightened(0.35))
 
 
 func drop() -> void:

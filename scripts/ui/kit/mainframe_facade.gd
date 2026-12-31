@@ -20,6 +20,8 @@ const RAIN_LEN := Vector2(10.0, 26.0)
 const RAIN_SLANT := 0.16
 const RAIN_ALPHA := Vector2(0.10, 0.28)
 const RAIN_SPEED := 900.0
+## How far round the plate the sign's own light has its frame in it (px).
+const PLATE_AIR := 6.0
 
 var state: StringName = &"night"
 ## The sign's top keeps below this y (the top bar covers the screen's top): the picture moves
@@ -30,6 +32,11 @@ var top_clear: float = 0.0:
 		top_clear = v
 		_place_sign()
 		queue_redraw()
+## How large the sign is on its plate, from the plate's upper left: smaller where something covers the plate's foot.
+var sign_share: float = 1.0:
+	set(v):
+		sign_share = v
+		_place_sign()
 var sign: MainframeSign
 var _base: Texture2D
 var _spill_blue: Texture2D
@@ -92,7 +99,8 @@ func plate_rect() -> Rect2:
 
 
 func _place_sign() -> void:
-	sign.fit_plate(plate_rect())
+	var plate := plate_rect()
+	sign.fit_plate(Rect2(plate.position, plate.size * sign_share))
 	_spill_layer.queue_redraw()
 
 
@@ -107,9 +115,22 @@ func _draw_spill() -> void:
 	var s := sign.spill()
 	var r := picture_rect()
 	if s.x > 0.0:
-		_spill_layer.draw_texture_rect(_spill_blue, r, false, Color(Palette.NO_TINT, clampf(s.x, 0.0, 1.0)))
+		_spill(_spill_blue, r, Color(Palette.NO_TINT, clampf(s.x, 0.0, 1.0)))
 	if s.y > 0.0:
-		_spill_layer.draw_texture_rect(_spill_red, r, false, Color(Palette.NO_TINT, clampf(s.y, 0.0, 1.0)))
+		_spill(_spill_red, r, Color(Palette.NO_TINT, clampf(s.y, 0.0, 1.0)))
+
+
+## The sign's light `tex` on the street. It has the full sign's letters in it: behind a smaller one the plate stays without.
+func _spill(tex: Texture2D, r: Rect2, tone: Color) -> void:
+	if sign_share >= 1.0:
+		_spill_layer.draw_texture_rect(tex, r, false, tone)
+		return
+	var off := plate_rect().grow(PLATE_AIR)
+	var per := tex.get_size() / r.size
+	for part: Rect2 in [Rect2(r.position, Vector2(r.size.x, off.position.y - r.position.y)), Rect2(r.position.x, off.end.y, r.size.x, r.end.y - off.end.y),
+			Rect2(r.position.x, off.position.y, off.position.x - r.position.x, off.size.y), Rect2(off.end.x, off.position.y, r.end.x - off.end.x, off.size.y)]:
+		if part.has_area():
+			_spill_layer.draw_texture_rect_region(tex, part, Rect2((part.position - r.position) * per, part.size * per), tone)
 
 
 func _process(delta: float) -> void:

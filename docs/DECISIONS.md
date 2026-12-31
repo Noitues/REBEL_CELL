@@ -1992,10 +1992,23 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
 - What was done in a room stands along its side walls while it is fought in (`RoomStory`, laid by `RoomLock`): a fight's room two tanks, one burst and its worm gone; an elite's and the
   boss's a cage bent open from inside and a stretcher with torn straps; a rack's a wall of samples, one drawer out. Nothing of a human shape. A hall with a lock in it stays bare of its kind's
   own things, also when the camera's hall is opened anew: they stood before the ring in the climb.
+- Only the first choice of the climb sees the near houses of the street; from the second on the city's far lights are on (`helix.low` 260 -> 125 m): the choices after it looked out on dark roofs.
+- While there is a wheel, the things beside it (`RoomStory`) give a quarter of their light (`rooms.lock.story.beside_wheel`), so that nothing beside the wheel is brighter than about 40 % of it; they have it all on the way in and when the door is open. The worm is dark green, no longer black.
+- From afar the names of the boss's powers stand in one column right of the Core, each with a thin line to its length (`helix.powers.column`).
+- The Core's plinth is a lit square while a run climbs over it, whatever burns above: its lamps do not hang on the lowest power then, its lines are ours where that power is out, the wet stone shows both, and planters and low lights stand on it (`HelixSquare`, `helix.square`). In the city view it stays as it was.
+- A shop's page comes on over its alley once the camera stands (`in_shop.show`, 0.25 s, and the bar with it); it was there from one frame to the next while the camera still moved. The page brings no alley of its own then: the room's is behind it.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.
 - THE BLOOM climbs the strands as high as its front stands in the run (`GenomeCore.set_bloom`). A Ward rest has the hall of a rest room (the map has it as an ordinary room with a mark).
 - Schema: `StreetRouteConfigData.world` has the key `helix`.
+
+### 2026-12-31 — Raid board: what our sites do, on the map
+- A container without a named combo comes down on the map in 1.3 s (board site_powers): the yard's marker beats, its crane light turns to the street, the shadow opens, it lands at 0.7. One from an OVERPASS has the overpass as its marker and no beam (`RaidBoardSites`, `raid_shots/above.tres`).
+- The HARBOR's boat comes once the end of a round has been told and the new group stands (1.1 s, `RaidBoardBoat`); until then its sheets lie on the evidence. It takes the nearest stretch of river the player can see, to the next bridge; when panels cover all of it, it leaves from the marker towards the river. A marker the map leaves out (left column, or not in the picture) is there while the boat is.
+- On the map every container is a sign of its own: green as all that is ours, ribbed where a roadblock is striped, larger, across its street. The box itself is seen only from close by. Where somebody is left at the corner it came down at, the sign lies further into the street.
+- MARKET: a roadblock the market throws up looks like a stall on the map for as long as it stands: a lime and white awning over its bar, warm bulbs along the edge. The marker answers at the click, whoever it stops has the beads from 0.45 s on, the nearest first, 0.06 s apart. `RaidBoardStall`.
+- RADIO: its traps are no kind of trap yet (the rules: 2 more a round for the DMZ, of any kind the crew brings), so the hand shows one small card with a mast for each that is left, not two trap cards. They fly in from the mast once START is there. A trap laid with one keeps a little mast. The frame says it: `extras.radio.left`, and `free` on a trap; `export_fixtures.js` writes both from the rules' state. `raid_works.json` was not exported again (the browser build is not in the repo): its `radio.left` of 2 is filled in from the rules (one mast with somebody at it, round 0, no trap laid). `RaidBoardRadio`, `RaidBoardMastCards`.
+- A street lamp that would hide a unit goes with its whole post, not from the unit's middle up: no stump is left in the foam. Loose froth lies against a head as large as it is up close.
 
 ### 2026-12-31 — Raid board: foam that reads as foam
 - Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close the great heads have facets, and small round bubbles sit in threes in the folds between them and at their feet; their open tops stay bare. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
@@ -21233,6 +21246,8 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+- J2.13 is in (browser build d996593dc). What is bought for one raid is `RaidBOrder.bought_blocks` and `bought_traps`; it is used after everything else and marked (`RaidBState.hired`, `RaidBTrap.bought`), so the campaign can leave it out of what stays. HAGGLER pays `RaidBData.haggle` for each trap that springs in their streets (`RaidBState.haggled`, paid by the campaign); turning a trap into another kind is gone. `wave_evidence` is 16, 62, 64, 50.
+- What the board says before a click is in the core (`RaidBWarnings`, `RaidBPartners`, `RaidBTrapWords.on_corner`, `RaidBTally`), compared with the browser. New number `RaidBData.wall_worth` (10): what a street that a combo makes a wall counts for in the order of the combos on the last sheet; the page has it in its code.
 
 ## 2026-12-31 - The join: `port-campaign-b` is the game, our World is how it is shown (orchestrator's assignment; step 0)
 
@@ -21337,6 +21352,20 @@ Ruled by the orchestrator, 2026-12-31:
 ## 2026-12-31 - START and CONTINUE end on the city view (storyboard group "doors")
 - With the city as the campaign's map, both fly from where the title's camera is to the city view (`RunBridge.to_city`), whose page comes under the standing camera. `HeldPicture` stays only for a build or a screen without the city.
 
+## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
+- While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
+- The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
+- The button after a raid says KEEP NOTHING, as in the browser. `raid_late.json` is a hard third raid for looking at a full board.
+
+Open questions for the designer:
+- `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
+- The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
+
+## A lost fight in the joined game (2026-12-31)
+
+- As approved (storyboard fight_start_won_lost, L1): the fight's page fades off the ring; what was ours on it becomes theirs from the top down both sides, the hub empties, the room falls to a third of its light, the door stays shut. `LockLosing`; `LockMove` is what it shares with the opening of a won fight.
+- After it comes the port's loss page, over the dark room. When the run's end is joined (slice 5) it sets `BStage.end_of_run`: then no page comes, and the runner's photo comes out of the ring's hub. Room and door stay until the fight has fallen (`RunEndStage.fell`).
+- The stamp DEFEAT and its CONTINUE panel are the port's and stay; they fade with the page.
 ## 2026-12-31 - The end of a campaign goes through the city to a title that knows it (H6 and H7, storyboard group "doors")
 - With the city on, `hq_scene.show_end` opens `CampaignEndView` in place of the lock and the dossier's page: the camera rises from where it is over the whole city, our light goes out (lost, abandoned) or runs out from the Core (won), and `HqCaseFile` comes down. Without the city the old pages stay. It takes `HqFacts` and `DossierFacts`, so the joined campaign can use it unchanged. H3 and H5 are not in it.
 - MAIN MENU and NEW CAMPAIGN on the file fly home under the paper (`RunBridge.home_from_end`, `FileLeaves`). NEW CAMPAIGN goes on to the page of choices and keeps the slot, as before.
@@ -21460,6 +21489,15 @@ Open questions for the designer:
 
 - Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
 
+## The raid of the campaign on the city (2026-12-31)
+
+- DEFEND on the city's page plays the raid that waits (`RaidOfCampaign`): the board is played by the rules, and at the end the campaign gets one input, `raid_b:` and what the player did. The old raid's pages are no longer reached from the city.
+- The raid's words are content now: `content/config/raid_board_book.json`, the same as the browser's (`tools/raid_board_lab/fixtures/book.json`).
+- No forecast and no outcome in words (orchestrator, on the designer's ruling "no hints in the raid"): when they stop because a piece of ours could act, the piece pulses and those in its reach are ringed. Written are only what changed (TRUCK BROKE THROUGH) and why a move is refused, one marker line that goes by itself. What is pointed at is explained on a post-it, no blue box on the board.
+- A trap has a close picture only when somebody stands in it.
+- The yellow ring goes round all that is on a corner and lies under the symbols.
+- Open: the rules also stop them when they are close to the site, at its door, or when a commander frees somebody. No piece belongs to these stops, so nothing is shown yet.
+
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
 - STEP is one step. Held down they walk on until the rules say something is worth a stop (`RaidB.outlook`), and stop there; there is no RUN button beside it. In a live raid these stops count, not the board's own guess from the recordings (`RaidBoardRound.ruled`).
 - START takes the first step by itself only when nothing can be done before it; else STEP waits for the player.
@@ -21531,6 +21569,22 @@ J2.13 changed the browser's netrun fight. The port keeps its own rules; each of 
 ## 2026-12-31 - The new campaign's city: one offer, not one per look (storyboard group "doors")
 
 - Every city that is built stays in memory (about 170 MB). NEW CAMPAIGN therefore offers the same seed until a campaign has begun, and a seed that is only leafed past is not built in advance.
+## 2026-12-31 - What stays after a raid, and the pieces bought for one (group "runend")
+
+- `RaidBAfter.close` takes a finished raid into the campaign: ground, HQ, people, the newest upgrade, pieces nobody used, works on lost ground. `RaidBKeep` offers the best plays and leaves them as lasting works (`RaidBBuild` says what one takes and whether it can stand). `RaidBShop` has the prices and the bag. All of them change a `RaidBStand` only; no page shows them yet.
+- Numbers and names are in the new schema `RaidBAfterData` (`content/config/raid_b_after.tres`), the browser's. The least evidence a raid begins with is J2.13's: `wave_evidence` 16, 62, 64, 50.
+- Held against browser build J2.13: `tools/raid_b/after_fixture.js`, 19 raids of 6 campaigns. Every other raid is recorded as if everything had burned, because the browser's bot hardly ever does that.
+- One difference on purpose: a work says from which raid it is by the number of raids fought. The browser counts the lines of the Heat bar there, so its last raids are all called 3.
+- ENTRENCH counts with the health our HQ has after the raid, SCORCHED EARTH with the health before it, as in the browser.
+
+### Open questions for the designer
+J2.13 changed the browser's netrun fight. The port keeps its own rules; each of these would be a change here:
+- **`CORP_WAITS` 0:** the corp's wedges act from turn 1. In the port they would no longer be jammed in the first turn: the first SEND IT hurts, block and JAM in turn 1 are worth far more, cards that only pay later less.
+- **`STREET`:** corp health and damage by tier: tier 2 health 8 to 5, tier 3 health 16 to 8 and damage 1 to 4, their HQ health 19 to 11 and damage 1 to 4. In the port: enemies that fall sooner and hit harder from tier 3 on. Made for a corp that acts in turn 1; without that it is only easier.
+- **`FOE`:** more health for four bosses, in percent: AUTOCLAVE 210 to 240, THE BLOOM 600 to 700, TRIAGE 18 to 22, INFORMED CONSENT 420 to 540; HELIX stays. In the port: longer boss fights.
+- **`HAGGLE_SHOP`:** a MAINFRAME offers a HAGGLER two cards and one implant more. In the port: a bigger shop for one talent of the FIXER, which is only worth it if REFLECT earns (next line).
+- **REFLECT of a HAGGLER:** pays 1 credit for each damage its block stops, 8 a fight at most, and no longer heals. In the port: the talent would earn instead of keeping them alive.
+- **EXECUTIONER:** takes a wedge at 2 health or less for everybody, 3 or less for a GUNNER, and says so. In the port: only the words and who gets the 3 would change.
 ## 2026-12-31 - A click that ends a sequence is not lost; the sprung sticker keeps off STEP (group "cityraid", orchestrator's order)
 - While the opening, an event or the way back to the map runs, a click ends it and also takes the trap under the pointer (`RaidBoardView.wanted` / `take`). A click on the street only ends it.
 - The camera of an event counts the road stickers of the sprung trap and of those that only lie there among what must stay clear of STEP (`RaidBoardMarks.sticker_round`), at 1280 and 1920.
@@ -21558,8 +21612,49 @@ new raid without a table of its own. Read, never written:
 - What stands in the streets, whom they came for and how many raids there were comes from the stand the last raid left.
 
 Open questions for the designer:
-- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet: a raid gets none.
+- The four upgrades of the raid's traps have no source in this campaign yet: a raid gets none.
 - The campaign starts with no district of ours, the browser build with three. The first raid therefore goes straight for our HQ when no run was won before it.
+- **The way back** (`RaidBCampaign.take`): every site of a lost district is the corp's again, who was lost is gone as after a lost run (their weapons stay as far
+  as there is room), our HQ loses the same share of its health, whoever stood on lost ground falls back to our HQ. Heat stays: only runs move it. What only
+  the raids know is kept in `BCampaignState.raid_b`; it is not saved, because a save is replayed.
+
+- EARLY WARNING says what it does in this raid, in J2.13's own words: "A raid shows all its groups from the start." The old raid, as long as it is played,
+  still only shows one round more.
+
+Open questions for the designer (answered for now by the orchestrator, the designer can overturn both):
+- The upgrades of the raid (`RaidBOrder.upgrades`) have no source in this campaign yet. For now: none in the first joined version, the raid takes an empty list.
+- The campaign starts with no district of ours, the browser build with three. For now: a raid goes for our HQ then, that is the pressure wanted; but none may
+  come before the first run has been played.
+
+## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
+
+- Choosing a room no longer blacks the street out (`hover.cut_level` 0.68, `cut_desat` 0.25, by rooms): what is not chosen steps back, the chosen room stays bright.
+- The way into a fight takes 1.9 s (it was 0.95): the camera goes through the window in 0.9 s and stands in the lit room; the door is open on the store and the ring hangs on its two halves. After half a second the halves run together, that is the lock, and only then the page fades in and the light falls. An elite's heartbeat comes after that; a rack's way is as long. A press skips it, as before.
+- The room of a fight stands in the corporation's colour (`rooms.lock.room`, Solace's green) and keeps 0.62 of its light behind the wheel (it was 0.42). The wheel stays the brightest.
+- Until the street of a run stands, the picture before it stays (`PictureHold`), then fades in 0.25 s. The city's slice brings its own way there; then this is only for a start without the city.
+- Each room to choose has its word on a kit sticker at its window (FIGHT, ELITE, EVENT, SHOP, TARGET, REST ...; `RoomWords`). The port's names Router, Terminal, Mainframe stay on the pages. DECISION and OVERVIEW are two small kit stickers.
+- The fight says one plain line on hover for a wedge's two numbers, x2, the count in the hub, the header and the four arrows (`FwFightWords`). The screen itself is unchanged. This departs from "no hover tooltips" (PRT1, 2026-11-24): **open for the designer**, it is one function to take out (`FwFightView.words_at`).
+- In the shop the implant's yellow note hangs on the free column of the pegboard, or lies on the counter when more than four stickers are for sale. It lay over the clerk's list.
+## PAUSE is a page of the notebook (confirmed by the designer, 2026-12-31)
+
+- "ok to start it now"; keeping the old menu was only to save work. The same book as CREW and HQ, no blue box: stickers with their key in marker beside them, the red two-press warnings in red pen, the questions (quit, not saved) on a taped note (`NoteConfirm`). Functions, keys and signals are the old ones.
+- OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
+- CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
+- Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+- The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
+- One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
+## 2026-12-31: KEEP IT HERE only in the streets of the raid just fought; which raid is due
+
+- After a raid played in the game a play is offered only with a place in that raid's own streets (`RaidBKeep`, `here`), for the raid's map cannot show another. One
+  that fits nowhere there is not offered. The browser build looks all over our ground; without `here` the rule is still the browser's, and held against it.
+- `RaidBCampaign.waiting` / `following`: the raid the campaign has called (a Heat mark's, or after a fight lost against the boss the last kind, which comes for our
+  HQ), and the one after it. The last kind is HARD, the others are not for now; the browser makes one HARD too when a run of tier 2 or 3 draws it.
+- A finished raid is ONE input of the campaign, `raid_b:` and the player's moves as JSON (`RaidBFought`, `RaidBInput`). The campaign opens the raid itself, plays it again
+  and works out the result; the board hands over none. It is refused, with nothing changed, when no raid waits or it is not over. A save is still its seed and its inputs.
+- Such a raid stands in the campaign's list of raids like the old ones: the armory has fresh goods after it, the end page counts it, doctrines and the bench get what every
+  raid gives them. HELD (also for the milestone) is a raid in which everything was burned, for the site they come for is lost in every one; OVERRUN one in which our HQ fell.
+- Open question for the designer: SCORCHED EARTH takes health from the corp's HQ for every raid that costs us a site. With the new rules that is every raid. Kept as it is.
+- The runner's photo at a run's end showed the hacker's face for every class (`RunOnStreet.who` gave the class, not its portrait). Now it is their own, as in the city.
 
 ## From the street into a fight, and what the route and the fight say (orchestrator's order after the critics, 2026-12-31)
 
@@ -21577,8 +21672,26 @@ Open questions for the designer:
 - OPTIONS is one spread (`OptionsSpread`) with the settings the campaign reads, the same list as the title's OPTIONS. The rows PAUSE still showed from the retired game (text scale, colour-blind, pad glyphs, subtitles, assist, resolve speed, skin, map legend, system log, language, the old key binds) are not on it: nothing in the campaign reads them.
 - CODEX (`CodexSpread`) tells the rules of this campaign: `BTakeoverRulesData.keyword_glossary` and the statuses of the wheel. The old `Codex` told those of the retired game (30 ticks, Firmware, Cycles).
 - Gone from `PauseMenu`: the rows to abandon a run or a campaign and the share code, which had led nowhere since the port.
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.
 - Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+
+### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
+
+- The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks down on the street from higher (`overview_pitch` 4 -> 14, `overview_up` 95): city up to the bar and roofs in front instead of empty sky and road.
+- Words of rooms shrink together where rooms stand close (`RoomWords.LEAST`), so that none covers another in the overview.
+- The end of a fight is the stamp and one CONTINUE sticker: the black box under VICTORY and its line of numbers are gone.
+- From outside, a house is open only where one looks through the room's window (`ws_hole` takes the eye): the wall beside the window stays, and with it no part of a ring hangs over the wall.
+- Cards still in the draw pile are painted ahead too, one a picture: no plate stands in for a card on a new turn.
+- Shop, layout untouched: the counter goes on to the window's edges under warm, cyan and magenta light; the clerk's lines are larger, whole and lighter. Who carries an implant is said as "works for OZZY".
+- Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
+- Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
+  one. What may stay is worked out again only when something stayed or a wreck shuts a street.
+- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
+- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
+- HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
+- MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
