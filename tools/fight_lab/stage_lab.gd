@@ -2,7 +2,7 @@ extends Control
 ## Lab: a run of the real game on the World (`BStage`), pressed by itself: the street, a room, its fight, what it gives, the street again.
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
-## `--out=<dir>`: PNGs of the moments instead; `--boss`: straight to the last room of a tier 3 street.
+## `--out=<dir>`: pictures of the moments instead, `--short`: none of the camera on its way; `--boss`: straight to the last room of a tier 3 street.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const LOOKS := 0.8
@@ -67,7 +67,7 @@ func _choose() -> void:
 	_game.stage.view.select(id)
 	await _look("chosen")
 	_game.stage.view.select(id)
-	await _way(WAY_IN, "in")
+	await _way(WAY_IN if not _args.has("short") else [] as Array[float], "in")
 
 
 ## Everything of a room, until the street or the end of the run.
@@ -90,7 +90,7 @@ func _room() -> void:
 			await _still("over")
 		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
 		await _opens()
-	await _way(WAY_OUT, "out")
+	await _way(WAY_OUT if not _args.has("short") else [] as Array[float], "out")
 
 
 ## The lock of a won fight breaks.
@@ -100,7 +100,7 @@ func _opens() -> void:
 		return
 	if _out != "":
 		o.set_process(false)
-		for t in OPENS:
+		for t in OPENS if not _args.has("short") else [] as Array[float]:
 			o._process(t - o._t)
 			await _still("opens_%03d" % int(t * 100.0))
 		o.set_process(true)
