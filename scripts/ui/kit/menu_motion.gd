@@ -13,7 +13,7 @@ extends Control
 ## `text` never changes, so screen readers and tests read it all and nothing re-lays out);
 ## its font colours go clear while this control draws the typed part on top, a character
 ## at a time. A press completes the motion; a press that works the menu passes on (ANIM-R2,
-## MotionSkip): a focus move (arrows, D-pad, Tab), an accept (Enter, Space, A) and a click
+## MotionSkip): a focus move (arrows, Tab), an accept (Enter, Space) and a click
 ## on one of the menu's lines, since a menu must never drop a fast tap (Down then Enter the
 ## next frame activates the new line). Other presses are consumed. The first focus
 ## after `attach` (a page opening or refreshing) shows at once: the page's own entrance is
@@ -189,9 +189,9 @@ func _start_typing() -> void:
 	_type_tween.tween_callback(_end_typing)
 
 
-## The line's words as it draws them (translated when it translates).
+## The line's words as it draws them.
 func _shown_words() -> String:
-	return _line.atr(_line.text) if _line != null else ""
+	return _line.text if _line != null else ""
 
 
 func _set_typed(k: int) -> void:

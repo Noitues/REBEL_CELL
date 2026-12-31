@@ -140,7 +140,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	_give([_house, _home_house] as Array[ShaderMaterial], &"their_life", look.their_life)
 	_harbour = _house_like(_mats[0])
 	_harbour.shader = WorldHarbour.SHADER
-	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour))
+	add_place(WorldHarbour.build(layer.harbour, look.metre, _harbour, _far.yards))
 	core = tower
 	_shared.append_array(core.materials())
 	for part: ShaderMaterial in [_mats[SHADERS.keys().find("mass")], _mats[SHADERS.keys().find("road")], _house, _home_house]:
@@ -382,7 +382,6 @@ func _process(delta: float) -> void:
 			_early = not _first.step()
 			if not _early:
 				_first = null
-			_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _early else SubViewport.UPDATE_WHEN_VISIBLE
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()
@@ -457,7 +456,7 @@ func _hand_map() -> Vector4:
 func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WorldShaders.of("house")
-	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at"]:
+	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at", &"our_quarters"]:
 		m.set_shader_parameter(key, like.get_shader_parameter(key))
 	for key: String in ["rust", "neon", "warm", "cool"]:
 		if RaidBoardView.LOOK.get(key) != null:

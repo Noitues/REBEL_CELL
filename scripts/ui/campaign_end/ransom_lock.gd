@@ -63,7 +63,7 @@ const DROP_TURN := 40.0
 const COUNTDOWN_FORMAT := "00:%05.2f"
 
 var style: CorpHouseStyle = null
-## The house name as printed (translated), the home server's integrity and the network's
+## The house name as printed, the home server's integrity and the network's
 ## node count (the notice's fields).
 var house_shown: String = ""
 ## Why the station is lost when no home server fell (translated; H5 NOBODY LEFT); "" = the house's own line. Set before `setup`.
@@ -175,7 +175,7 @@ func setup(corporation_id: StringName, display_name: String, p_home_now: int, p_
 	padlocks.draw.connect(_draw_padlocks)
 	add_child(padlocks)
 	_build_notice()
-	verb_stamp = RubberStamp.new(tr(style.verb), style.accent(), UiTheme.DISPLAY, STAMP_TILT)
+	verb_stamp = RubberStamp.new(String(style.verb), style.accent(), UiTheme.DISPLAY, STAMP_TILT)
 	verb_stamp.name = "VerbStamp"
 	add_child(verb_stamp)
 	for spec in sticker_specs:
@@ -231,11 +231,11 @@ func _build_notice() -> void:
 	col.add_child(bar)
 	var head_row := HBoxContainer.new()
 	bar.add_child(head_row)
-	var who := _label(tr("%s  //  NOTICE") % house_shown.to_upper(), Palette.mono(), UiTheme.LABEL, style.back())
+	var who := _label("%s  //  NOTICE" % house_shown.to_upper(), Palette.mono(), UiTheme.LABEL, style.back())
 	who.name = "House"
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head_row.add_child(who)
-	head_row.add_child(_label(tr(style.ref), Palette.mono(), UiTheme.BODY, style.back()))
+	head_row.add_child(_label(String(style.ref), Palette.mono(), UiTheme.BODY, style.back()))
 	# The body: the seal beside the head line, the sub line, the fields and the progress.
 	var body := MarginContainer.new()
 	for side in ["left", "right", "top"]:
@@ -255,11 +255,11 @@ func _build_notice() -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override(&"separation", roundi(UiTheme.SP_S * s))
 	row.add_child(words)
-	var head := _label(tr(style.head), style.head_font(), UiTheme.HEADING, Palette.END_HOUSE_TEXT)
+	var head := _label(String(style.head), style.head_font(), UiTheme.HEADING, Palette.END_HOUSE_TEXT)
 	head.name = "Head"
 	UiWrap.whole_words(head)  # whole words, never mid-word (ART-0 F)
 	words.add_child(head)
-	var sub := _label(tr(style.sub) if reason == "" else reason, Palette.body(), UiTheme.BODY, style.color())
+	var sub := _label(String(style.sub) if reason == "" else reason, Palette.body(), UiTheme.BODY, style.color())
 	sub.name = "Sub"
 	UiWrap.whole_words(sub)  # whole words, never mid-word (ART-0 F)
 	words.add_child(sub)
@@ -280,7 +280,7 @@ func _build_notice() -> void:
 	var clock_col := VBoxContainer.new()
 	clock_col.add_theme_constant_override(&"separation", 0)
 	clock.add_child(clock_col)
-	clock_col.add_child(_label(tr("WIPE IN"), Palette.mono(), UiTheme.TITLE, style.color()))
+	clock_col.add_child(_label("WIPE IN", Palette.mono(), UiTheme.TITLE, style.color()))
 	countdown_label = _label(COUNTDOWN_FORMAT % 0.0, Palette.mono(), UiTheme.HERO, style.accent())
 	countdown_label.add_theme_font_size_override(&"font_size", UiTheme.font_px_at(UiTheme.HERO, minf(s, COUNTDOWN_SCALE_CAP)))
 	countdown_label.name = "Countdown"
@@ -289,7 +289,7 @@ func _build_notice() -> void:
 	for side in ["left", "right", "bottom"]:
 		foot.add_theme_constant_override("margin_" + side, roundi(UiTheme.SP_L * s))
 	col.add_child(foot)
-	var footer := _label(tr("decryption is not offered.  your station is no longer yours."), Palette.mono(), UiTheme.BODY, Palette.TEXT_MID)
+	var footer := _label("decryption is not offered.  your station is no longer yours.", Palette.mono(), UiTheme.BODY, Palette.TEXT_MID)
 	UiWrap.whole_words(footer)  # whole words, never mid-word (ART-0 F)
 	foot.add_child(footer)
 
@@ -297,7 +297,6 @@ func _build_notice() -> void:
 func _label(t: String, f: Font, step: int, c: Color) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # translated where built
 	l.add_theme_font_override(&"font", f)
 	l.add_theme_font_size_override(&"font_size", UiTheme.font_px(step))
 	l.add_theme_color_override(&"font_color", c)
@@ -490,7 +489,7 @@ func _apply() -> void:
 	verb_stamp.scale = Vector2.ONE * lerpf(amp, 1.0, ease(v, VERB_EASE)) if amp > 0.0 else Vector2.ONE
 	# The fields and the countdown.
 	countdown_label.text = COUNTDOWN_FORMAT % (Motion.amplitude(COUNTDOWN) * (1.0 - phase(COUNTDOWN)))
-	fields_label.text = tr("HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d") % [home_now, home_max, _locks_landed, _lock_count]
+	fields_label.text = "HOME SERVER  %02d/%d   //   NODES ENCRYPTED  %d/%d" % [home_now, home_max, _locks_landed, _lock_count]
 	progress.queue_redraw()
 	_apply_stickers()
 

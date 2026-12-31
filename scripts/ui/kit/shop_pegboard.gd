@@ -69,7 +69,7 @@ static func tape(key: String, ts: float = 1.0) -> Control:
 		t.set_meta(&"words", key)
 		return t
 	var l := Label.new()
-	l.text = TranslationServer.translate(key).to_upper()
+	l.text = String(key).to_upper()
 	l.name = "Tape"
 	l.add_theme_font_override(&"font", Palette.display())
 	l.add_theme_font_size_override(&"font_size", roundi(TAPE_PX * ts))

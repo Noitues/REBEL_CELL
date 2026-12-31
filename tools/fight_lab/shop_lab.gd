@@ -37,7 +37,7 @@ func _ready() -> void:
 	c.offer.imp_sale = sale[0] if not sale.is_empty() else ""
 	if args.has("sale"):
 		# the implant with the most to say
-		var long := func(k: Variant) -> int: return TextDb.t(gs.K.implants[k], TakeoverTrig2.text_field(gs.K.implants[k], gs.K)).length()
+		var long := func(k: Variant) -> int: return ContentText.t(gs.K.implants[k], TakeoverTrig2.text_field(gs.K.implants[k], gs.K)).length()
 		for k: Variant in ids:
 			if long.call(k) > long.call(c.offer.imp_sale):
 				c.offer.imp_sale = String(k)

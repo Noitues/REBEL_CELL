@@ -80,7 +80,7 @@ func _fx_hover(on: bool) -> void:
 func _fit() -> void:
 	var f: Font = Palette.display()
 	var px: int = UiTheme.font_px(LETTER_STEP)
-	var w: Vector2 = Vector2(f.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_ascent(px))
+	var w: Vector2 = Vector2(f.get_string_size(String(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_ascent(px))
 	custom_minimum_size = w + (PAD + Vector2(BORDER, BORDER)) * 2.0
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
@@ -126,8 +126,8 @@ func _paint_slab(ci: CanvasItem, origin: Vector2) -> void:
 	_round(ci, slab, Palette.VINYL_INK)
 	var f: Font = Palette.display()
 	var px: int = UiTheme.font_px(LETTER_STEP)
-	var tw: float = f.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	ci.draw_string(f, Vector2(-tw * 0.5, (f.get_ascent(px) - f.get_descent(px)) * 0.5), tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px,
+	var tw: float = f.get_string_size(String(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	ci.draw_string(f, Vector2(-tw * 0.5, (f.get_ascent(px) - f.get_descent(px)) * 0.5), String(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px,
 		ink if not disabled else Palette.DISABLED)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

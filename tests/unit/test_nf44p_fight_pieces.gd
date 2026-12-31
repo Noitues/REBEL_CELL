@@ -26,7 +26,7 @@ func test_the_guide_note_fits_every_line_of_the_guide_and_sits_in_its_rect() -> 
 		var rect: Rect2 = FwGuideOverlay._rect_for(at)
 		for w: String in FwGuideOverlay.words():
 			g.from_rect = rect
-			g.line = TextDb.ui(w, w)
+			g.line = w
 			g.more = true
 			g._build_sticker()
 			assert_lte(g.text_node.height(), g.text_room + 0.01, "'%s' fits the %s note" % [w, at])

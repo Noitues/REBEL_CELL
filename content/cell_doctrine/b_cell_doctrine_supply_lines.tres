@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "SUPPLY LINES"
-text = "Every runner picks a payload reward at the start of a netrun."
+text = "Every runner picks a sticker reward at the start of a netrun."
 tags = PackedStringArray("WAR")
 effect = "start_reward"
 amount = 1

@@ -42,7 +42,7 @@ static func owner_of(node: Node) -> Control:
 	return node.get_viewport().gui_get_focus_owner()
 
 
-## A-219: no-op (no D-pad neighbours: there is no focus to move).
+## A-219: no-op: there is no focus to move.
 static func link_layout(_root: Node) -> void:
 	pass
 
@@ -62,7 +62,7 @@ static func release(view: Control) -> void:
 ## True when `event` is a key or pad input a modal view should keep from the screen behind it (number keys entering
 ## map nodes, Space).
 static func is_device_input(event: InputEvent) -> bool:
-	return event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion
+	return event is InputEventKey
 
 
 ## A-219: no-op (no focus to keep inside a modal).

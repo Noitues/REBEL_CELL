@@ -11,8 +11,7 @@ extends VBoxContainer
 ## segments), the corporation's crest (`CorpSeal`, the art pass's exported emblems) for a
 ## corporation or an enemy, else the section's StatIcon (the art pass's icon set) in ink.
 ## The STORY section (HQ-B Q8) heads the tabs while a campaign is loaded.
-## Pad / keyboard: the tabs are a row (LB / RB switch them from anywhere in the book); the page
-## takes focus as one stop: up / down scroll it by a quarter view and move on at either end.
+## The tabs are a row; up / down scroll the page by a quarter view.
 ## Reads Codex entries only. View only.
 ## B5 (integration review D11 / Q13, round 44 B_menus `codex.png`): the Codex is the Cell's own knowledge, so it is
 ## TERMINAL GLASS, never paper: one CrtWindow `> CODEX // WHAT THE CELL KNOWS` (its tag the number of entries) holds
@@ -42,12 +41,12 @@ const SCROLL_STEP := 0.25
 ## room (at 2.0 the view was at its least height).
 const ONE_ROW_FROM := 1.6
 ## The page's caption (a key): the terminal window's header.
-const CAPTION := "CODEX // WHAT THE CELL KNOWS" # TR
+const CAPTION := "CODEX // WHAT THE CELL KNOWS"
 ## Plan 2 Codex search: the field's placeholder (a key) and the results' heading (a key, with the count).
-const SEARCH_HINT := "> SEARCH THE CODEX" # TR
-const RESULTS_HEAD := "SEARCH: %d FOUND" # TR
+const SEARCH_HINT := "> SEARCH THE CODEX"
+const RESULTS_HEAD := "SEARCH: %d FOUND"
 ## B5: the window's tag (a key) and the section whose entries open the holo card.
-const ENTRIES_TAG := "%d ENTRIES" # TR
+const ENTRIES_TAG := "%d ENTRIES"
 const CORP_SECTION := "Corporations"
 ## B5: the glyph tile's fill and its edge's alpha (round 44 b44.glyph_tile: navy (8, 18, 34), the accent at 200/255),
 ## and the selected row's cyan wash (alpha).
@@ -121,19 +120,18 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 	max_width = p_max_width
 	add_theme_constant_override("separation", UiTheme.SP_S)
 	# B5 (D11): one terminal window holds the tabs and the page.
-	frame = CrtWindow.new(tr(CAPTION))
+	frame = CrtWindow.new(String(CAPTION))
 	frame.name = "Frame"
 	var count := 0
 	for k in entries:
 		count += (entries[k] as Array).size()
-	frame.tag_label.text = tr(ENTRIES_TAG) % count
-	frame.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	frame.tag_label.text = String(ENTRIES_TAG) % count
 	frame.body.add_theme_constant_override("separation", UiTheme.SP_XS if one_row() else UiTheme.SP_S)  # big text: the entries keep the room
 	add_child(frame)
 	search = LineEdit.new()
 	search.focus_mode = Control.FOCUS_CLICK  # A-219: no UI focus (a text field takes the keys a click gives it)
 	search.name = "Search"
-	search.placeholder_text = tr(SEARCH_HINT)
+	search.placeholder_text = String(SEARCH_HINT)
 	search.clear_button_enabled = true
 	search.add_theme_font_override(&"font", Palette.mono())
 	search.text_changed.connect(_on_search_changed)
@@ -155,7 +153,7 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 		tab_scroll = ScrollContainer.new()
 		tab_scroll.name = "TabScroll"
 		tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		# No bar (its room is the page's): the cues, the wheel, the focus and LB / RB move the row.
+		# No bar (its room is the page's): the cues, the wheel and the focus move the row.
 		tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 		tab_scroll.follow_focus = true
 		tab_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -175,11 +173,10 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 		frame.body.add_child(tabs)
 	tabs.name = "Tabs"
 	for key in entries:
-		var b := MenuChip.new(tr(String(key)))
+		var b := MenuChip.new(String(key))
 		b.plate = &"tab"  # round 31 ui31.tabs plates
 		b.pre_translated = true
 		b.name = tab_name(String(key))
-		b.set_meta(UiFocus.META_NO_SCALE, true)
 		var n: String = key
 		b.pressed.connect(show_section.bind(n))
 		tabs.add_child(b)
@@ -192,7 +189,6 @@ func _init(p_entries: Dictionary, p_max_height: float = 0.0, p_max_width: float 
 	# As wide as its columns (no empty paper beside them); at big text as wide as the tabs' row
 	# over it (one column there).
 	page.size_flags_horizontal = Control.SIZE_FILL if one_row() else Control.SIZE_SHRINK_BEGIN
-	page.set_meta(UiFocus.META_NO_SCALE, true)
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		page.add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	page.gui_input.connect(_on_page_input)
@@ -321,7 +317,7 @@ func show_section(name_key: String) -> void:
 	section = name_key
 	for k in _tab_buttons:
 		(_tab_buttons[k] as MenuChip).selected = k == name_key
-	heading.text = tr(name_key).to_upper()
+	heading.text = String(name_key).to_upper()
 	for c in columns.get_children():
 		columns.remove_child(c)
 		c.queue_free()
@@ -359,7 +355,7 @@ func current_tab() -> MenuChip:
 	return _tab_buttons.get(section) as MenuChip
 
 
-## Moves `step` tabs on (wrapping) and focuses that tab (LB / RB).
+## Moves `step` tabs on (wrapping) and focuses that tab.
 func step_section(step: int) -> void:
 	var keys := entries.keys()
 	if keys.is_empty():
@@ -369,8 +365,8 @@ func step_section(step: int) -> void:
 
 
 ## M14 12Q-MENUS: the cues' words, a key each ("< +%d" left, "+%d >" right).
-const CUE_PREV := "< +%d" # TR
-const CUE_NEXT := "+%d >" # TR
+const CUE_PREV := "< +%d"
+const CUE_NEXT := "+%d >"
 
 
 ## M14 12Q-MENUS: whether the cue on `side` (-1 left, 1 right) has tabs to scroll to (it takes clicks then).
@@ -380,16 +376,14 @@ func cue_live(side: int) -> bool:
 
 
 ## M14 12Q-MENUS: a cue chip beside the tabs' row (`side` -1 left, 1 right): a tab plate counting the tabs hidden
-## on its side; a click scrolls the row to them. Never a focus stop (the pad's focus walks the tabs and the row
-## follows it; LB / RB switch them).
+## on its side; a click scrolls the row to them. Never a focus stop.
 func _cue_chip(p_name: String, side: int) -> MenuChip:
-	var c := MenuChip.new(tr(CUE_PREV if side < 0 else CUE_NEXT) % 0)
+	var c := MenuChip.new(String(CUE_PREV if side < 0 else CUE_NEXT) % 0)
 	c.name = p_name
 	c.plate = &"tab"
 	c.pre_translated = true
 	c.focus_mode = Control.FOCUS_NONE
-	c.set_meta(UiFocus.META_NO_SCALE, true)
-	UiTip.note(c, UiTip.fold(tr("More sections this way: the tabs scroll to them.")))
+	UiTip.note(c, UiTip.fold("More sections this way: the tabs scroll to them."))
 	c.pressed.connect(scroll_tabs.bind(side))
 	return c
 
@@ -448,20 +442,10 @@ func _refresh_cues() -> void:
 		var live := int(pair[1]) > 0
 		c.modulate.a = 1.0 if live else 0.0  # G2R-4: an arrow shows only with something to page to (its room stays, so the row never reflows)
 		c.mouse_filter = Control.MOUSE_FILTER_STOP if live else Control.MOUSE_FILTER_IGNORE
-		var words := tr(String(pair[2])) % int(pair[1])
+		var words := String(pair[2]) % int(pair[1])
 		if c.text != words:
 			c.text = words
 			c.refit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	if event is InputEventJoypadButton and event.pressed:
-		var b := (event as InputEventJoypadButton).button_index
-		if b == JOY_BUTTON_LEFT_SHOULDER or b == JOY_BUTTON_RIGHT_SHOULDER:
-			step_section(1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
-			get_viewport().set_input_as_handled()
 
 
 func _entry(name_key: String, item: Dictionary, text_w: float = -1.0) -> Control:
@@ -843,7 +827,7 @@ func show_results(query: String) -> void:
 	_corp_items.clear()
 	holo_card = null
 	var rows := Codex.search(entries, query)
-	heading.text = tr(RESULTS_HEAD) % rows.size()
+	heading.text = String(RESULTS_HEAD) % rows.size()
 	var col := VBoxContainer.new()
 	col.name = "Results"
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE

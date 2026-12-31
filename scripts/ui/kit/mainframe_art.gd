@@ -95,6 +95,6 @@ static func draw_9(ci: CanvasItem, name: String, r: Rect2, edge: float, modulate
 ## The label-maker word for `word` as the concept drew it (its English art; null when the
 ## player's language says it otherwise: then the word is lettered live).
 static func dymo(word: String) -> Texture2D:
-	if TranslationServer.translate(word) != word:
+	if String(word) != word:
 		return null
 	return tex("dymo_" + word.to_lower().replace(" ", "_"))

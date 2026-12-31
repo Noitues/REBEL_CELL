@@ -8,7 +8,7 @@ display_name = "ADAPT"
 holder = "wheel"
 side = "buff"
 icon = "ADP"
-text = "The wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
+text = "The wheel resists the damage source that dealt the most last turn (sticker, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
 ops = {
 "base": [{
 "add": {

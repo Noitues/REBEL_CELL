@@ -45,20 +45,20 @@ static func status_stickers(s: TakeoverState, i: int, C: TakeoverContent, look: 
 	var out: Array[Dictionary] = []
 	var g: TakeoverSegmentState = s.segs[i]
 	if g.virus > 0:
-		out.append(_sticker(ST_VIRUS, TranslationServer.translate("VIRUS"), "buff", look, value_text(MODE_STACKS, g.virus)))
+		out.append(_sticker(ST_VIRUS, "VIRUS", "buff", look, value_text(MODE_STACKS, g.virus)))
 	var guard: int = int(s.guard.get(i, 0))
 	if guard > 0:
-		out.append(_sticker(ST_BLOCK, TranslationServer.translate("BLOCK"), "buff", look, value_text(MODE_STACKS, guard)))
+		out.append(_sticker(ST_BLOCK, "BLOCK", "buff", look, value_text(MODE_STACKS, guard)))
 	if s.marks.has(i):
-		out.append(_sticker(ST_MARK, TranslationServer.translate("MARK"), "debuff", look, ""))
+		out.append(_sticker(ST_MARK, "MARK", "debuff", look, ""))
 	for ch in s.charges:
 		if int(ch["i"]) != i:
 			continue
 		if String(ch.get("k", "")) == CHARGE_BOMB:
-			out.append(_sticker(ST_BOMB, TranslationServer.translate("TIME BOMB"), "debuff", look,
+			out.append(_sticker(ST_BOMB, "TIME BOMB", "debuff", look,
 				charge_text(int(ch["left"]), -int(ch.get("dmg", 0)))))
 		else:
-			out.append(_sticker(ST_LOCK, TranslationServer.translate("TIME LOCK"), "buff", look,
+			out.append(_sticker(ST_LOCK, "TIME LOCK", "buff", look,
 				charge_text(int(ch["left"]), int(ch.get("hp", 0)))))
 	var keys: Array = g.st.keys()
 	IdSort.sort_ids(keys)
@@ -66,7 +66,7 @@ static func status_stickers(s: TakeoverState, i: int, C: TakeoverContent, look: 
 		var d: BStatusData = C.statuses.get(String(k), null)
 		if d == null or int(g.st[k]) <= 0:
 			continue
-		out.append(_sticker(String(k), TextDb.t(d, "display_name"), d.side, look,
+		out.append(_sticker(String(k), ContentText.t(d, "display_name"), d.side, look,
 			value_text(look.value_mode(String(k), d.duration_rule), int(g.st[k]))))
 	return out
 
@@ -81,7 +81,7 @@ static func runner_stickers(s: TakeoverState, C: TakeoverContent, look: DefaceLo
 		var v: Variant = s.rs[k]
 		if d == null or not (v is int) or int(v) <= 0:
 			continue
-		out.append(_sticker(String(k), TextDb.t(d, "display_name"), d.side, look,
+		out.append(_sticker(String(k), ContentText.t(d, "display_name"), d.side, look,
 			value_text(look.value_mode(String(k), d.duration_rule), int(v))))
 	return out
 
@@ -96,13 +96,13 @@ static func value_text(mode: String, v: int) -> String:
 		MODE_NONE:
 			return ""
 		MODE_TURNS:
-			return TranslationServer.translate("1 turn") if v == 1 else TranslationServer.translate("%d turns") % v
+			return "1 turn" if v == 1 else "%d turns" % v
 	return "x%d" % v
 
 
 ## The pencil of a delayed charge: "2 turns, then -6" (the countdown is forecast).
 static func charge_text(left: int, amount: int) -> String:
-	return TranslationServer.translate("%s, then %s") % [value_text(MODE_TURNS, left), TextDb.signed(amount)]
+	return "%s, then %s" % [value_text(MODE_TURNS, left), ContentText.signed(amount)]
 
 
 ## The pencil "1 turn" by your walls (a player wall lasts the turn: the resolver clears them at its end).
@@ -120,10 +120,10 @@ static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictiona
 		var b: TakeoverSegmentState = t.segs[i]
 		if a.is_ours() and not b.is_ours():
 			out.append({"seg": i, "kind": MARK_LOST, "ink": INK_THREAT, "arrow": false,
-				"text": TranslationServer.translate("LOST %d HP") % -s.cfg.hp_per_loss if s.cfg.hp_per_loss > 0
-					else TranslationServer.translate("LOST")})
+				"text": "LOST %d Integrity" % -s.cfg.hp_per_loss if s.cfg.hp_per_loss > 0
+					else "LOST"})
 		elif not a.is_ours() and b.is_ours():
-			out.append({"seg": i, "kind": MARK_TAKEN, "ink": INK_PLAN, "arrow": false, "text": TranslationServer.translate("TAKEN")})
+			out.append({"seg": i, "kind": MARK_TAKEN, "ink": INK_PLAN, "arrow": false, "text": "TAKEN"})
 		elif a.hp != b.hp:
 			var good: bool = (b.hp < a.hp) != a.is_ours()
 			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": false, "text": str(b.hp)})
@@ -162,15 +162,15 @@ static func step_word(e: Dictionary) -> String:
 	var a: int = int(e["amount"])
 	match String(e["kind"]):
 		TakeoverForecast.KIND_DAMAGE:
-			return TextDb.signed(-a)
+			return ContentText.signed(-a)
 		TakeoverForecast.KIND_HEAL:
-			return TextDb.signed(a)
+			return ContentText.signed(a)
 		TakeoverForecast.KIND_VIRUS:
-			return TextDb.signed(a) + "V"
+			return ContentText.signed(a) + "V"
 		TakeoverForecast.KIND_FLIP:
-			return TranslationServer.translate("TAKEN") if a == 1 else TranslationServer.translate("RETAKEN")
+			return "TAKEN" if a == 1 else "RETAKEN"
 		TakeoverForecast.KIND_HEALTH:
-			return TranslationServer.translate("%s HP") % TextDb.signed(a)
+			return "%s Integrity" % ContentText.signed(a)
 	return str(a)
 
 
@@ -230,7 +230,7 @@ static func outcome_stamp(s: TakeoverState) -> Dictionary:
 	if s.outcome == "":
 		return {}
 	var won: bool = s.outcome == "won"
-	return {"won": won, "stamp": TranslationServer.translate("WHEEL TAKEN") if won else TranslationServer.translate("FIGHT LOST"),
+	return {"won": won, "stamp": "WHEEL TAKEN" if won else "FIGHT LOST",
 		"pencil": ""}
 
 
@@ -311,7 +311,7 @@ static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg
 	var dg: int = int(t.guard.get(seg, 0)) - int(s.guard.get(seg, 0))
 	if dg != 0:
 		var gamt: int = maxi(int(t.guard.get(seg, 0)), int(s.guard.get(seg, 0)))
-		out.append({"from": acting_on(trace, seg), "to": seg, "word": TranslationServer.translate("BLOCK x%d") % gamt, "cat": CAT_DEF,
+		out.append({"from": acting_on(trace, seg), "to": seg, "word": "BLOCK x%d" % gamt, "cat": CAT_DEF,
 			"kind": FK_BLOCK, "name": "BLOCK", "amt": gamt})
 	var ids: Array = s.segs[seg].st.keys()
 	for k in t.segs[seg].st.keys():
@@ -323,9 +323,9 @@ static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg
 		var sd: BStatusData = C.statuses.get(String(k), null) if C != null else null
 		if d == 0 or sd == null:
 			continue
-		var nm: String = TextDb.t(sd, "display_name").to_upper()
+		var nm: String = ContentText.t(sd, "display_name").to_upper()
 		var samt: int = maxi(int(t.segs[seg].st.get(k, 0)), int(s.segs[seg].st.get(k, 0)))
-		out.append({"from": acting_on(trace, seg), "to": seg, "word": TranslationServer.translate("%s x%d") % [nm, samt], "cat": CAT_OTHER,
+		out.append({"from": acting_on(trace, seg), "to": seg, "word": "%s x%d" % [nm, samt], "cat": CAT_OTHER,
 			"kind": FK_STATUS, "name": nm, "amt": samt})
 	return out
 

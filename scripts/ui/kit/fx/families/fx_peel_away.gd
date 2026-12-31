@@ -14,7 +14,7 @@ extends RefCounted
 ## dotted streak: speed and a hard stop are enough). `undo` is the discard run backwards: the sticker comes back from
 ## where it went (ctx.to: the Deleted tab) to its spot (ctx.at), turning flat, and its corner lays down last.
 ## Plans come from FxKit.plan on the kit's tiers and these events; the player draws the family's kinds. Pure and seeded
-## (ctx.seed). Context: seed, at (where it sits), size, to (optional: where it goes), label (translated), poly_color
+## (ctx.seed). Context: seed, at (where it sits), size, to (optional: where it goes), label, poly_color
 ## (its colour), accent (optional: the streak's colour), paint (optional: the owner's real sticker), budget.
 ## Per kind: spread_px = how far it goes when there is no ctx.to, cone_deg = its turn on the way, knock = the fold
 ## (share), reach_px = how small it ends (share of its size), count = the smear's ghosts.

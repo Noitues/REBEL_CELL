@@ -32,13 +32,17 @@ const SEC_GAP := 8.0
 const SEC_RAISE := 8.0
 ## The silhouette of a not-yet-met entry: its ink (the page's pen, dim), the word on it, and the tint of a SEEN-only entry.
 const UNKNOWN_WORD := "???"
-const UNKNOWN_A := 0.78
+## The empty frame of an entry not met: its rim, how much darker its pane, the pencil's lines and how far apart, its shadow.
+const UNKNOWN_RIM := 7.0
+const UNKNOWN_DARK := 0.12
+const UNKNOWN_LINES := 0.45
+const UNKNOWN_STEP := 9.0
+const UNKNOWN_SHADOW := 0.35
 const SEEN_DARKEN := 0.2
-const UNKNOWN_WORD_A := 0.85
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
 ## PCW1: the OUR CELL doctrine wheel's side (px, at most).
-const CELL_WHEEL_PX := 224.0
+const CELL_WHEEL_PX := 250.0
 const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
@@ -53,13 +57,30 @@ const PAGE_PAD := Vector2(22.0, 14.0)
 const HEAD_H := 44.0
 const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
-const CELL_PHOTO := Vector2(180.0, 290.0)
+## A class: across the page, two on each. With the old raid out its jobs stand beside the photo: a print for each trap it brings, then one for each family of
+## cards it may fight with; their places from the cell's corner.
+const CELL_PHOTO := Vector2(388.0, 218.0)
+const CLASS_PHOTO := 146.0
+const CLASS_TILT := 2.6
+const CLASS_JOBS_X := 166.0
+const CLASS_RAID := Vector2(104.0, 70.0)
+const CLASS_FIGHT := Vector2(68.0, 56.0)
+const CLASS_SIGN_PX := 19
+const CLASS_ROW := 102.0
+const CLASS_GAP := 8.0
+const CLASS_WORD_PX := 15
+## The crew in OUR CELL: a photo's width, and from one to the next.
+const MATE_W := 108.0
+const MATE_STEP := Vector2(134.0, 196.0)
+const MATE_GAP := 12.0
+## The foot of the right page: how much of our city we hold, and the tickets of what we took last.
+const CELL_LAND := 150.0
 const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(150.0, 104.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
 const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
-const PHOTO_W := 140.0
+const PHOTO_W := 122.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(142.0, 94.0)
 ## A weapon or a machine: its name and its numbers, readable without the pointer.
@@ -75,7 +96,7 @@ const FAMILY_OTHER := "OTHER"
 const FAMILY_ORDER: Array[String] = ["ATTACK", "DEFEND", "HEAL", "STATUS", FAMILY_OTHER]
 ## The family of a wheel tag for a talent the kit does not draw (data: the kit folder's tag_family.json).
 const TAG_FAMILY_JSON := "res://assets/fw/kit/talent_wheel/tag_family.json"
-## The strings.csv key of the page's title (a label key, not a content id).
+## The page's title.
 const TITLE_KEY := "ARCHIVE"
 const CHIP_DIE := 92.0
 const RULE_W := 210.0
@@ -111,7 +132,7 @@ func tab() -> String:
 
 
 func _title() -> String:
-	return tr(TITLE_KEY)
+	return String(TITLE_KEY)
 
 
 func _subtitle() -> String:
@@ -227,19 +248,19 @@ func rows(k: String) -> Array:
 		KIND_OPERATIVES:
 			for id in _sorted(gs.K.classes):
 				var d: BClassData = gs.K.classes[id]
-				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": "",
-					"text": TextDb.t(d, "raid_role_text"), "cls": true})
+				out.append({"id": id, "name": ContentText.t(d, "display_name"), "kind": "",
+					"text": ContentText.t(d, "raid_role_text"), "cls": true})
 		KIND_TRAITS:
 			for id in _sorted(gs.RK.traits):
 				var t: Resource = gs.RK.traits[id]
-				out.append({"id": id, "name": TextDb.t(t, "display_name"), "kind": tr("TRAIT"), "text": TextDb.t(t, "text")})
+				out.append({"id": id, "name": ContentText.t(t, "display_name"), "kind": "TRAIT", "text": ContentText.t(t, "text")})
 		KIND_TALENTS:
 			for id in _sorted(gs.RK.talents):
 				var t: BTalentData = gs.RK.talents[id]
 				var tag: String = TalentWheel.tag_of(String(id), gs.RK)
 				var fam: String = talent_family(String(id), tag)
-				out.append({"id": id, "name": TextDb.t(t, "display_name"), "family": fam, "tag": tag,
-					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TalentW2Text.words(String(id), t)})
+				out.append({"id": id, "name": ContentText.t(t, "display_name"), "family": fam, "tag": tag,
+					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else "ANY CLASS", "text": TalentW2Text.words(String(id), t)})
 			# the wheel kit's own talents (AFTERSHOCK, BAD WIRING ...) that no raid talent file carries: name, family and rule from the kit
 			var have: Dictionary = {}
 			for r0 in out:
@@ -249,7 +270,7 @@ func rows(k: String) -> Array:
 					continue
 				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
 				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
-					"kind": tr("ANY CLASS"), "text": _kit_rule(key, kt)})
+					"kind": "ANY CLASS", "text": _kit_rule(key, kt)})
 			if gs.old_raid_out:
 				var silent := (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).talents_out
 				out = out.filter(func(r: Dictionary) -> bool: return not silent.has(String(r["id"]).trim_prefix("b_talent_").to_upper()))
@@ -260,9 +281,9 @@ func rows(k: String) -> Array:
 		KIND_WEAPONS:
 			for id in _sorted(gs.RK.weapons):
 				var w: BWeaponData = gs.RK.weapons[id]
-				out.append({"id": id, "name": TextDb.t(w, "display_name"),
-					"kind": tr("DMG %d . SHOTS %d . REACH %d") % [w.damage, w.shots, w.reach],
-					"text": TextDb.t(w, "text"), "rarity": w.rarity})
+				out.append({"id": id, "name": ContentText.t(w, "display_name"),
+					"kind": "DMG %d . SHOTS %d . REACH %d" % [w.damage, w.shots, w.reach],
+					"text": ContentText.t(w, "text"), "rarity": w.rarity})
 		KIND_STICKERS when gs.c.fw_goods:
 			var fw := FwContent.shared().cards
 			for id in _sorted(fw):
@@ -274,19 +295,19 @@ func rows(k: String) -> Array:
 				var c: BCardData = gs.K.cards[id]
 				if c.junk:
 					continue
-				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": c.kind.to_upper(),
+				out.append({"id": id, "name": ContentText.t(c, "display_name"), "kind": c.kind.to_upper(),
 					"text": BCardText.of(c), "rarity": c.rarity})
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": ImplantChipDress.description(m),
+				out.append({"id": id, "name": ContentText.t(m, "display_name"), "kind": "IMPLANT", "text": ImplantChipDress.description(m),
 					"rarity": m.rarity})
 		KIND_ENEMIES when gs.fw_perks():  # the netrun's fights are four-wedge: the page fills with the machines met there
 			var foes: Dictionary = FwContent.shared().enemies
 			for id in _sorted(foes):
 				var fe: FwEnemyData = foes[id]
 				var does: String = "%s: %s." % [fe.power, fe.power_text] if fe.power != "" else ""
-				out.append({"id": id, "name": TextDb.t(fe, "display_name"), "kind": "%s . %d HP A WEDGE" % [fe.tier, fe.wedge_hp],
+				out.append({"id": id, "name": ContentText.t(fe, "display_name"), "kind": "%s . %d HP A WEDGE" % [fe.tier, fe.wedge_hp],
 					"text": ("%s Leaves %s." % [does, fe.signature_status]).strip_edges()})
 		KIND_ENEMIES:
 			var protos: Dictionary = {}
@@ -295,12 +316,12 @@ func rows(k: String) -> Array:
 				protos[pd.proto_id] = pd
 			for id in _sorted(protos):
 				var pd2: BProtocolData = protos[id]
-				out.append({"id": id, "name": pd2.protocol_name if pd2.protocol_name != "" else String(id), "kind": tr("ENEMY WEDGE . %d HP") % pd2.hp,
+				out.append({"id": id, "name": pd2.protocol_name if pd2.protocol_name != "" else String(id), "kind": "ENEMY WEDGE . %d HP" % pd2.hp,
 					"text": "%s %s" % [pd2.fire_text, pd2.protocol_text]})
 		KIND_UNITS:
 			for id in _sorted(gs.RK.units):
 				var u: BUnitData = gs.RK.units[id]
-				out.append({"id": id, "name": TextDb.t(u, "display_name"), "kind": tr("RAID UNIT . SPD %d") % u.spd, "text": TextDb.t(u, "text")})
+				out.append({"id": id, "name": ContentText.t(u, "display_name"), "kind": "RAID UNIT . SPD %d" % u.spd, "text": ContentText.t(u, "text")})
 	return out
 
 
@@ -327,11 +348,11 @@ static func _tag_family() -> Dictionary:
 ## M11HQ: the family's word on the page.
 static func family_word(fam: String) -> String:
 	match fam:
-		"ATTACK": return TranslationServer.translate("ATTACK")
-		"DEFEND": return TranslationServer.translate("DEFEND")
-		"HEAL": return TranslationServer.translate("HEAL")
-		"STATUS": return TranslationServer.translate("STATUS")
-	return TranslationServer.translate("OTHER")
+		"ATTACK": return "ATTACK"
+		"DEFEND": return "DEFEND"
+		"HEAL": return "HEAL"
+		"STATUS": return "STATUS"
+	return "OTHER"
 
 
 ## M11HQ: the spray colour of a family: the kit's paint palette, its middle tone (a neutral grey for OTHER).
@@ -519,33 +540,33 @@ func _foot(p: Control) -> void:
 		return
 	var y: float = BOOK_AT.y + BOOK_H - 70.0
 	if spread > 0:
-		var pv: VerbSticker = BVerb.sticker(tr("PREV"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+		var pv: VerbSticker = BVerb.sticker("PREV", VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 		pv.name = "Prev"
 		BVerb.seat(pv, Vector2(BOOK_AT.x + 40.0, y), TAB_SLOT)
 		pv.pressed.connect(func() -> void: turn_to(spread - 1))
 		p.add_child(pv)
 	if spread < n - 1:
-		var nx: VerbSticker = BVerb.sticker(tr("NEXT"), VerbSticker.Fill.YELLOW, TAB_PX, 0.0)
+		var nx: VerbSticker = BVerb.sticker("NEXT", VerbSticker.Fill.YELLOW, TAB_PX, 0.0)
 		nx.name = "Next"
 		BVerb.seat(nx, Vector2(BOOK_AT.x + 1080.0 - 40.0 - TAB_SLOT.x, y), TAB_SLOT)
 		nx.pressed.connect(func() -> void: turn_to(spread + 1))
 		p.add_child(nx)
 	var c: Label = NotebookPieces.pen("%d / %d" % [spread + 1, n], 16)
 	c.name = "PageCount"
-	c.position = Vector2(BOOK_AT.x + 1080.0 * 0.5 - c.size.x * 0.5, y + 6.0)
+	c.position = Vector2(BOOK_AT.x + BOOK_W * 0.75 - c.size.x * 0.5, y + 6.0)  # on the right page, out of the spine
 	p.add_child(c)
 
 
 static func _kind_word(k: String) -> String:
 	match k:
-		KIND_OPERATIVES: return TranslationServer.translate("OPERATIVES")
-		KIND_TALENTS: return TranslationServer.translate("TALENTS")
-		KIND_TRAITS: return TranslationServer.translate("TRAITS")
-		KIND_WEAPONS: return TranslationServer.translate("WEAPONS")
-		KIND_STICKERS: return TranslationServer.translate("STICKERS")
-		KIND_ENEMIES: return TranslationServer.translate("ENEMIES")
-		KIND_UNITS: return TranslationServer.translate("UNITS")
-	return TranslationServer.translate("IMPLANTS")
+		KIND_OPERATIVES: return "OPERATIVES"
+		KIND_TALENTS: return "TALENTS"
+		KIND_TRAITS: return "TRAITS"
+		KIND_WEAPONS: return "WEAPONS"
+		KIND_STICKERS: return "STICKERS"
+		KIND_ENEMIES: return "ENEMIES"
+		KIND_UNITS: return "UNITS"
+	return "IMPLANTS"
 
 
 ## One entry in its cell on the page: the thing itself (a taped photo, a post-it, a die-cut sticker, a taped chip) and a hit area
@@ -561,15 +582,15 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	var tilt: float = _tilt(String(r["id"]))
 	match kind:
 		KIND_OPERATIVES:
-			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), PHOTO_W, idx, tilt)
-			ph.position = Vector2((c.x - ph.size.x) * 0.5, 4.0)
+			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), CLASS_PHOTO, idx, tilt * CLASS_TILT)
+			ph.position = Vector2(2.0, 8.0)
 			cell.add_child(ph)
-			var y: float = ph.position.y + ph.size.y + 2.0
-			for ln in [String(r["kind"]), brief_to(String(r["text"]), NOTE_CHARS)].filter(func(words: String) -> bool: return words != ""):
-				var note: Label = NotebookPieces.pen(ln, 14, c.x - 16.0)
-				note.position = Vector2(8.0, y)
+			if gs.old_raid_out and gs.fw_perks():
+				_class_jobs(cell, String(r["id"]))
+			else:
+				var note: Label = NotebookPieces.pen(brief_to(String(r["text"]), NOTE_CHARS), CLASS_WORD_PX, c.x - CLASS_JOBS_X)
+				note.position = Vector2(CLASS_JOBS_X, 24.0)
 				cell.add_child(note)
-				y += note.size.y + 2.0
 		KIND_STICKERS:
 			var d: BCardData = null if gs.c.fw_goods else gs.K.cards.get(String(r["id"])) as BCardData
 			if idx % 4 == 1:
@@ -584,7 +605,7 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			nt.position = Vector2(3.0, STICKER_BOX.y + 2.0)
 			cell.add_child(nt)
 			if idx % 3 == 0:  # a pen note between the stickers, as the reference's margins carry
-				var words: Array[String] = [tr("KEEP"), tr("TRY THIS"), tr("COMBO"), tr("CHEAP")]
+				var words: Array[String] = ["KEEP", "TRY THIS", "COMBO", "CHEAP"]
 				var pn: Label = NotebookPieces.pen(words[(idx / 3) % words.size()], 12, 0.0)
 				pn.rotation_degrees = -8.0
 				pn.position = Vector2(c.x - pn.size.x - 4.0, 2.0)
@@ -619,6 +640,33 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	if kind == KIND_IMPLANTS:
 		cell.move_child(hit, 0)  # PNC1 (2.6): behind the post-its, so a "1/2" flip arrow takes its own press
 	return cell
+
+
+## What class `cls` does in a raid, and under it what it may do in a fight. One sign a row: the row is the job.
+func _class_jobs(cell: Control, cls: String) -> void:
+	var traps := (load(RaidBData.CONFIG_PATH) as RaidBData).class_of(cls).brings
+	var raids := PackedStringArray()
+	for k in traps:
+		if not raids.has(k):
+			raids.append(k)
+	if raids.is_empty():
+		raids.append(JobPrint.AGAIN)
+	var y := 8.0
+	for row: Array in [[JobPrint.RAID, raids, CLASS_RAID], [JobPrint.FIGHT, JobPrint.fights_of(cls), CLASS_FIGHT]]:
+		var x := CLASS_JOBS_X
+		var one: Vector2 = row[2]
+		for i in (row[1] as PackedStringArray).size():
+			var job := JobPrint.new(row[0], row[1][i], one, [-2.4, 1.8, -1.2][i % 3])
+			job.sign_px = CLASS_SIGN_PX
+			job.position = Vector2(x, y)
+			job.get_node("Sign").visible = i == 0
+			cell.add_child(job)
+			var n := traps.count(row[1][i]) if row[0] == JobPrint.RAID else 1
+			var word := NotebookPieces.pen(job.word() + (" x%d" % n if n > 1 else ""), CLASS_WORD_PX)
+			word.position = Vector2(x + (one.x - word.size.x) * 0.5, y + one.y + 1.0)
+			cell.add_child(word)
+			x += one.x + CLASS_GAP
+		y += CLASS_ROW
 
 
 ## M11HQ (HQ8): a talent in the wheel kit's look: the family's spray with its drip, the stencil picto (a talent with no kit art keeps its perk
@@ -752,21 +800,35 @@ func _show_rule() -> void:
 	page.add_child(_rule)
 
 
-## PHB1: the "???" silhouette of a cell of `c` px (an entry the cell has not met).
+## PHB1: the place of an entry the cell has not met, in a cell of `c` px: a frame taped to the page with nothing in it yet.
 func _silhouette(c: Vector2) -> Control:
-	var box := Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
+	var person := kind == KIND_OPERATIVES
+	var box := Vector2(CLASS_PHOTO, CLASS_PHOTO * 1.12) if person else Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
 	var s := Control.new()
 	s.name = "Unknown"
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.size = c
+	var at := Vector2(2.0 if person else (c.x - box.x) * 0.5, 10.0)
 	s.draw.connect(func() -> void:
-		var r := Rect2(Vector2((c.x - box.x) * 0.5, 6.0), box)
-		s.draw_rect(r, Color(Palette.INK, UNKNOWN_A))
-		s.draw_rect(r, Color(NotebookPieces.PEN, 0.5), false, 1.4))
+		var r := Rect2(at, box)
+		s.draw_rect(Rect2(at + Vector2(1, 3), box), Color(Palette.SHADOW, UNKNOWN_SHADOW))
+		s.draw_rect(r, NotebookLook.shared().photo_frame)
+		var pane := r.grow(-UNKNOWN_RIM)
+		s.draw_rect(pane, NotebookLook.shared().photo_frame.darkened(UNKNOWN_DARK))
+		var ink := Color(NotebookLook.shared().grey_pen, UNKNOWN_LINES)
+		var x := pane.position.x - pane.size.y
+		while x < pane.end.x:  # hatched in pencil
+			var from := maxf(x, pane.position.x)
+			var to := minf(x + pane.size.y, pane.end.x)
+			if to > from:
+				s.draw_line(Vector2(from, pane.end.y - (from - x)), Vector2(to, pane.end.y - (to - x)), ink, 1.0, true)
+			x += UNKNOWN_STEP)
+	var tape := NotebookPieces.tape(box.x * 0.34, 4.0)
+	tape.position = at + Vector2((box.x - tape.size.x) * 0.5, -tape.size.y * 0.55)
+	s.add_child(tape)
 	var l: Label = NotebookPieces.pen(UNKNOWN_WORD, 22)
 	l.name = "UnknownWord"
-	l.position = Vector2((c.x - l.size.x) * 0.5, 6.0 + (box.y - l.size.y) * 0.5)
-	l.modulate = Color(Palette.NO_TINT, UNKNOWN_WORD_A)
+	l.position = at + (box - l.size) * 0.5
 	s.add_child(l)
 	return s
 
@@ -788,9 +850,9 @@ func _sections_row(p: Control) -> void:
 
 static func _section_word(sec: String) -> String:
 	match sec:
-		SEC_CELL: return TranslationServer.translate("OUR CELL")
-		SEC_REPORTS: return TranslationServer.translate("INCIDENT REPORTS")
-	return TranslationServer.translate("FILES")
+		SEC_CELL: return "OUR CELL"
+		SEC_REPORTS: return "INCIDENT REPORTS"
+	return "FILES"
 
 
 ## One pen line on `pg` at `y`; returns the y under it.
@@ -807,21 +869,22 @@ func _cell_pages() -> void:
 	var c: BCampaignState = gs.c
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
-	_head_on(lp, tr("OUR CELL"))
-	var y: float = PAGE_PAD.y + HEAD_H
-	var act: Array[BOperativeState] = gs.active_crew()
-	y = _line(lp, "%s (%d)" % [tr("CREW ACTIVE"), act.size()], y)
-	for o in act:
-		y = _line(lp, "%s . %s . %s %d" % [o.cs.to_upper(), o.cls.to_upper(), tr("LV"), o.lv], y, LINE_PX - 4)
-	var bench: int = 0
+	_head_on(lp, "OUR CELL")
+	var seats := gs.active_max()
+	var benched: Array[BOperativeState] = []
 	for o in c.crew:
-		if not act.has(o):
-			bench += 1
-	y = _line(lp, "%s (%d)" % [tr("BENCH"), bench], y + 6.0)
-	for o in c.crew:
-		if not act.has(o):
-			y = _line(lp, "%s . %s" % [o.cs.to_upper(), o.cls.to_upper()], y, LINE_PX - 4)
-	var open: VerbSticker = BVerb.sticker(tr("OPEN ROSTER"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+		if gs.is_benched(o.id):
+			benched.append(o)
+	var top := PAGE_PAD.y + HEAD_H + 6.0
+	_mates(lp, gs.active_crew(), mini(seats, gs.roster_cap()), top)
+	if gs.roster_cap() > seats or not benched.is_empty():
+		top += MATE_STEP.y
+		var word := NotebookPieces.pen("BENCH", LINE_PX)
+		word.name = "Bench"
+		word.position = Vector2(PAGE_PAD.x, top - 8.0)
+		lp.add_child(word)
+		_mates(lp, benched, gs.roster_cap() - seats, top + word.size.y)
+	var open: VerbSticker = BVerb.sticker("OPEN ROSTER", VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 	open.name = "OpenRoster"
 	BVerb.seat(open, Vector2(PAGE_PAD.x + 8.0, lp.size.y - 70.0), TAB_SLOT + Vector2(40.0, 0.0))
 	open.pressed.connect(func() -> void: roster_requested.emit())
@@ -837,13 +900,37 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	ry = _line(rp, tr("SLAP STACK: %d stickers") % stack, ry)
+	ry = _line(rp, "SLAP STACK: %d stickers" % stack, ry)
 	if not gs.old_raid_out:
-		ry = _line(rp, tr("ARMORY: %d weapons") % weapons, ry)
-	for ln in [tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
-			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
-		ry = _line(rp, String(ln), ry)
+		ry = _line(rp, "ARMORY: %d weapons" % weapons, ry)
 	_cell_wide(rp, ry + 10.0)
+	var held := NotebookPieces.pen("TERRITORY: %d / %d sites" % [claimed, c.sites.size()], LINE_PX)
+	held.position = Vector2(PAGE_PAD.x + 8.0, rp.size.y - CELL_LAND)
+	rp.add_child(held)
+	TakenTicket.lay(rp, TakenTicket.taken(gs).slice(0, 4), Rect2(PAGE_PAD.x + 8.0, held.position.y + held.size.y + 6.0, rp.size.x - PAGE_PAD.x * 2.0, CELL_LAND - held.size.y - 20.0))
+
+
+## A row of photos with class and level under each, and an empty frame for each of the `seats` nobody has.
+func _mates(page: Control, crew: Array[BOperativeState], seats: int, y: float) -> void:
+	var n := maxi(crew.size(), seats)
+	var step := minf(MATE_STEP.x, (page.size.x - PAGE_PAD.x * 2.0) / maxi(1, n))
+	var wide := minf(MATE_W, step - MATE_GAP)
+	for i in n:
+		var at := Vector2(PAGE_PAD.x + i * step, y)
+		if i >= crew.size():
+			var free := DashedFrame.new(Vector2(wide, wide * 1.12))
+			free.name = "Free"
+			free.position = at
+			page.add_child(free)
+			continue
+		var o := crew[i]
+		var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), wide, o.id, _tilt(o.cs) * CLASS_TILT)
+		ph.name = "Mate_%d" % o.id
+		ph.position = at
+		page.add_child(ph)
+		var under := NotebookPieces.pen("%s  LV%d" % [o.cls, o.lv], CLASS_WORD_PX)
+		under.position = at + Vector2((wide - under.size.x) * 0.5, ph.size.y + 2.0)
+		page.add_child(under)
 
 
 ## PCW1 OUR CELL cell-wide: the wheel of /root as on its cover (HqWheel; read only), the doctrine
@@ -852,17 +939,18 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var c: BCampaignState = gs.c
 	var w: float = rp.size.x - PAGE_PAD.x * 2.0
 	var on: bool = gs.cell != null and gs.cell.on()
-	var head: String = tr("CELL-WIDE: nothing yet") if not on else \
-		"%s %d / %d" % [tr("CELL-WIDE: DOCTRINE"), c.doc.size(), gs.cell.slots()]
+	var head: String = "CELL-WIDE: nothing yet" if not on else \
+		"%s %d / %d" % ["CELL-WIDE:", c.doc.size(), gs.cell.slots()]
 	var slot: Label = NotebookPieces.pen(head, LINE_PX - 4, w)
 	slot.name = "CellWideSlot"
 	slot.position = Vector2(PAGE_PAD.x + 8.0, y0)
 	rp.add_child(slot)
 	if not on:
 		return
-	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0)
+	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0 - CELL_LAND)
 	var wheel := HqWheel.new()  # as painted on the cover of /root
 	wheel.name = "CellWheel"
+	wheel.on_paper = true
 	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 22.0)
 	wheel.size = Vector2(side, side)
 	rp.add_child(wheel)
@@ -875,18 +963,18 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	for k in ws:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(c.doc[k]))
 		if d != null:
-			y = _line_at(rp, "%s%s" % [TextDb.t(d, "display_name"), (" (" + tr("OFF") + ")") if c.root_dmg.has(int(k)) else ""], x, y, lw)
+			y = _line_at(rp, "%s%s" % [ContentText.t(d, "display_name"), (" (" + "OFF" + ")") if c.root_dmg.has(int(k)) else ""], x, y, lw)
 	for cb in c.doc_combos:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(cb["id"]))
 		if d != null:
-			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
+			y = _line_at(rp, "%s: %s" % ["COMBO", ContentText.t(d, "display_name")], x, y, lw)
 	for o in c.crew:
 		for t in o.tal:
 			var bt: String = BHqLook.bench_text(gs.cell.bench_of(t))
 			if bt != "":
 				var tal: BTalentData = gs.RK.talents.get(t, null)
-				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t
-				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + tr("ACTIVE") + ")"], x, y, lw)
+				var nm: String = ContentText.t(tal, "display_name").to_upper() if tal != null else t
+				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + "ACTIVE" + ")"], x, y, lw)
 
 
 ## The rule of a talent only the wheel's kit knows, with what it does in a raid.
@@ -907,11 +995,11 @@ func _line_at(page: Control, words: String, x: float, y: float, w: float) -> flo
 func _report_pages() -> void:
 	var lp: Control = _book.left_page
 	var rp: Control = _book.right_page
-	_head_on(lp, tr("INCIDENT REPORTS"))
+	_head_on(lp, "INCIDENT REPORTS")
 	var rs: Array[Dictionary] = gs.archive.reports if gs.archive != null else ([] as Array[Dictionary])
 	var y: float = PAGE_PAD.y + HEAD_H
 	if rs.is_empty():
-		var none: Label = NotebookPieces.pen(tr("No documents taken yet."), LINE_PX, lp.size.x - PAGE_PAD.x * 2.0)
+		var none: Label = NotebookPieces.pen("No documents taken yet.", LINE_PX, lp.size.x - PAGE_PAD.x * 2.0)
 		none.name = "NoReports"
 		none.position = Vector2(PAGE_PAD.x + 8.0, y)
 		lp.add_child(none)
@@ -935,15 +1023,15 @@ func _report_pages() -> void:
 		return
 	var rr: Dictionary = rs[pick]
 	var py: float = PAGE_PAD.y + 8.0
-	for ln in [tr("CORPORATE SECURITY DIVISION"), tr("INCIDENT REPORT // CONFIDENTIAL"), tr("SUBJECT: unauthorized incursion, %s.") % String(rr["name"]).to_upper(),
-			tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
-			tr("Everything of value in the building has been taken. The inventory is attached.")]:
+	for ln in ["CORPORATE SECURITY DIVISION", "INCIDENT REPORT // CONFIDENTIAL", "SUBJECT: unauthorized incursion, %s." % String(rr["name"]).to_upper(),
+			"The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold.",
+			"Everything of value in the building has been taken. The inventory is attached."]:
 		py = _line(rp, String(ln), py, LINE_PX - 4)
 
 
 ## The paper stolen from the boss (FwBossDoc), the last thing in the list: on page `rp` when it was asked for or nothing else is there.
 func _boss_paper(lp: Control, rp: Control, boss: FwState, y: float, alone: bool) -> void:
-	var words: String = TextDb.t(FwContent.shared().enemies[boss.enemy_id], "display_name")
+	var words: String = ContentText.t(FwContent.shared().enemies[boss.enemy_id], "display_name")
 	var on: bool = alone or report_picked == BOSS_PAPER
 	var b: VerbSticker = BVerb.sticker(words, VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.PINK, TAB_PX, 0.0)
 	b.name = "BossPaper"

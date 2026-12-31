@@ -65,7 +65,6 @@ static func motto_at() -> Vector2:
 
 func _init(p_words: String = "", p_tilt: float = 0.0, p_crown: bool = false, p_art: String = "") -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if p_art != "" and ResourceLoader.exists(p_art):
 		_tex = load(p_art) as Texture2D
 	_holder = Node2D.new()

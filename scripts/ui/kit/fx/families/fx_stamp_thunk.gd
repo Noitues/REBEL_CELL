@@ -8,7 +8,7 @@ extends RefCounted
 ## squeezes out in wet speckle at the rim; the block lifts off a beat sooner (one hard beat, 2 px shake). Losing FX2
 ## options (B rocker, C double tap with its permanent ghost) are gone: ids stamp_thunk_b / _c in history.
 ## Plans come from FxKit.plan on the kit's tiers and these events; the player draws the family's kinds and hands the
-## kit's own to FxDrawKit. Pure and seeded (ctx.seed). Context: seed, at, label (translated), size (optional: the
+## kit's own to FxDrawKit. Pure and seeded (ctx.seed). Context: seed, at, label, size (optional: the
 ## print's frame), poly_color (the owner's ink), accent (optional: the speckle's colour), budget, shake.
 ## Per kind: size_px = the frame's line (px), spread_px = the print's height when ctx.size is not given, cone_deg =
 ## the most the print tilts (seeded either way).

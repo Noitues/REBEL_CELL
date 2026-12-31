@@ -7,6 +7,7 @@ extends RefCounted
 ## operations (`ops`) validated against the vocabulary.
 ## Used by import_b.gd (the tool), check_import.gd and the tuning test. No class_name: preload it.
 
+const OurWords := preload("res://tools/import_b/our_words.gd")
 const BContent := preload("res://scripts/data/b_content_data.gd")
 
 const SCHEMA_DIR := "res://scripts/data"
@@ -688,7 +689,12 @@ func build() -> bool:
 	_build_singletons()
 	_cross_checks()
 	_check_ops()
+	OurWords.put(wheel_props)
+	for r: Dictionary in cell_rows + wheel_rows:
+		OurWords.put(r)
 	for k in kinds.keys():
+		for e: Dictionary in kinds[k]:
+			OurWords.put(e["props"])
 		kinds[k].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
 	_report_counts()
 	return errors.is_empty()

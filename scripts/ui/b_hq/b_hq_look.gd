@@ -100,11 +100,11 @@ static func bench_text(e: Dictionary) -> String:
 	var n: int = int(e.get("n", 0))
 	match String(e.get("effect", "")):
 		BCellConfigData.BENCH_XP_ACTIVE:
-			return String(TranslationServer.translate("BENCH: each active operative +%d XP after a netrun")) % n
+			return "BENCH: each active operative +%d XP after a netrun" % n
 		BCellConfigData.BENCH_CREDITS:
-			return String(TranslationServer.translate("BENCH: +%d credits after a netrun")) % n
+			return "BENCH: +%d credits after a netrun" % n
 		BCellConfigData.BENCH_REPAIR:
-			return String(TranslationServer.translate("BENCH: mends %d /root wedge after a netrun")) % n
+			return "BENCH: mends %d /root wedge after a netrun" % n
 	return ""
 
 

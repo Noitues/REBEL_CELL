@@ -16,91 +16,90 @@ const BUTTON_ROW_HEIGHT := 40.0
 ## B-TEACH: the event the scene sends when your wheel reads PERFECT after your play (the AIM beat ends on it).
 const AIM_PERFECT := "aim_perfect"
 
-## ANIM-R5 combat 9: the steps' titles and texts are translation keys (`# TR`: exported,
-## translated where they are shown; the tutorial stayed English under pseudolocalisation).
+## The steps' titles and texts.
 const STEPS: Array[Dictionary] = [
 	{
 		"title":
-			"THE WHEEL",  # TR
+			"THE WHEEL",
 		"text":
-			"The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.",  # TR
+			"The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.",
 		"until": "",
 	},
 	{
 		"title":
-			"THE TAGS",  # TR
+			"THE TAGS",
 		"text":
-			"The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.",  # TR
+			"The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.",
 		"until": "",
 	},
 	{
 		"title":
-			"AIM",  # TR
+			"AIM",
 		"text":
-			"Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.",  # TR
+			"Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.",
 		"until": AIM_PERFECT,
 	},
 	{
 		"title":
-			"FREE NUDGE",  # TR
+			"FREE NUDGE",
 		"text":
-			"FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.",  # TR
+			"FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.",
 		"until": "nudge",
 	},
 	{
 		"title":
-			"SWITCHES",  # TR
+			"SWITCHES",
 		"text":
-			"{nudge_switch}",  # TR
+			"{nudge_switch}",
 		"until": "",
 	},
 	{
 		"title":
-			"RESISTANCE",  # TR
+			"RESISTANCE",
 		"text":
-			"Enemy wheels resist: each point absorbs one tick of your nudges. Flip and Respin are blocked while it is up. Strip it, breach the Hub, or spin past it.",  # TR
+			"Enemy wheels resist: each point absorbs one tick of your nudges. Flip and Respin are blocked while it is up. Strip it, breach the Hub, or spin past it.",
 		"until": "",
 	},
 	{
 		"title":
-			"CARDS",  # TR
+			"CARDS",
 		"text":
-			"Cards spin, nudge and flip wheels, and cost RAM. {card_how} The dashed arc shows where a card lands before you commit.",  # TR
+			"Cards spin, nudge and flip wheels, and cost RAM. {card_how} The dashed arc shows where a card lands before you commit.",
 		"until": "card",
 	},
 	{
 		"title":
-			"STAGED",  # TR
+			"STAGED",
 		"text":
-			"A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.",  # TR
+			"A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.",
 		"until": "",
 	},
 	{
 		"title":
-			"RAM FORECAST",  # TR
+			"RAM FORECAST",
 		"text":
-			"The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played.",  # TR
+			"The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played.",
 		"until": "",
 	},
 	{
 		"title":
-			"UNDO",  # TR
+			"UNDO",
 		"text":
-			"{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.",  # TR
+			"{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.",
 		"until": "rewind",
 	},
 	{
 		"title":
-			"SEND IT",  # TR
+			"SEND IT",
 		"text":
-			"Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses.",  # TR
+			"Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses.",
 		"until": "turn_start",
 	},
 	{
 		"title":
-			"HEAT & BANKING",  # TR
+			"HEAT & BANKING",
 		"text":
-			"Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out.",  # TR
+			"Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out.",
 		"until": "",
 	},
 ]
@@ -115,15 +114,14 @@ var row: HBoxContainer
 func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 	custom_minimum_size = p_size
 	size = p_size
-	note = TerminalNote.new(tr("TUTORIAL"), Vector2(p_size.x, p_size.y - BUTTON_ROW_HEIGHT)).make_reference()
+	note = TerminalNote.new("TUTORIAL", Vector2(p_size.x, p_size.y - BUTTON_ROW_HEIGHT)).make_reference()
 	add_child(note)
 	row = HBoxContainer.new()
 	row.position = Vector2(10, p_size.y - BUTTON_ROW_HEIGHT + 2)
 	add_child(row)
 	next_button = Button.new()
 	next_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
-	next_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # its words translate in _show (once)
-	next_button.text = tr("Next")
+	next_button.text = "Next"
 	next_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	next_button.pressed.connect(advance)
 	# B-TEACH (PT-002 C9: NEXT looked greyed out): it wears the lit terminal color; Skip stays quiet.
@@ -132,8 +130,7 @@ func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 	row.add_child(next_button)
 	skip_button = Button.new()
 	skip_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
-	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	skip_button.text = tr("Skip tutorial")
+	skip_button.text = "Skip tutorial"
 	skip_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	skip_button.pressed.connect(skip)
 	row.add_child(skip_button)
@@ -269,15 +266,15 @@ func _render() -> void:
 	var s: Dictionary = STEPS[step]
 	var all := pages()
 	page = clampi(page, 0, all.size() - 1)
-	var head := "[b]%d/%d %s[/b]" % [step + 1, STEPS.size(), tr(String(s["title"]))]
+	var head := "[b]%d/%d %s[/b]" % [step + 1, STEPS.size(), String(s["title"])]
 	if all.size() > 1 and not _compact:
 		head += " (%d/%d)" % [page + 1, all.size()]
 	# ART-2 2D (audit P2: "Next" read as greyed with no reason): what moves it on, in words.
 	var more := page < all.size() - 1
 	var is_last := step == STEPS.size() - 1 and not more
-	var reason := tr("More on the next page: press NEXT.") if more else (tr("Press NEXT to go on.") if String(s["until"]) == "" else tr("Do it in the fight to go on (or press NEXT)."))
+	var reason := "More on the next page: press NEXT." if more else ("Press NEXT to go on." if String(s["until"]) == "" else "Do it in the fight to go on (or press NEXT).")
 	if is_last:  # C-2: the button says FINISH on the last page, so the line says FINISH
-		reason = tr("Press FINISH to close the tutorial.") if String(s["until"]) == "" else tr("Do it in the fight to finish (or press FINISH).")
+		reason = "Press FINISH to close the tutorial." if String(s["until"]) == "" else "Do it in the fight to finish (or press FINISH)."
 	UiTip.note(next_button, UiTip.fold(reason))
 	note.append(head)
 	if _compact:
@@ -288,7 +285,7 @@ func _render() -> void:
 		note.label.append_text("[color=#%s]%s[/color]" % [HudSkin.TERMINAL_HI.to_html(false), reason])
 	note.label.scroll_to_line.call_deferred(0)  # the step title first, at any text scale
 	var last := step == STEPS.size() - 1 and page == all.size() - 1
-	next_button.text = tr("Finish") if last else tr("Next")
+	next_button.text = "Finish" if last else "Next"
 	# ANIM-R6 A16: Next pulses when it is what moves the tutorial on (a step no play of the
 	# fight ends, or a page to turn), so the box never sits unread on one step.
 	# M14 12Q-ACCESS (L81): not under high contrast: the pulse dips Next's alpha, and its words
@@ -307,33 +304,19 @@ func next_pulsing() -> bool:
 	return _pulse != null and _pulse.is_valid()
 
 
-## Step `i`'s text with the current binds filled in (pad buttons when a pad is in use).
+## Step `i`'s text with the current binds filled in.
 static func step_text(i: int) -> String:
 	var keys := {}
 	for action in [&"nudge_left", &"nudge_right", &"rewind", &"end_turn", &"inspect"]:
 		keys[String(action)] = Settings.hint(action)
-	var pad := Settings.pad_active
-	var t := func(k: String) -> String: return message(k)
-	keys.inspect_how = t.call("Press %s on") % Settings.key_text(&"inspect") if pad else t.call("Hover or right-click")  # TR
+	keys.inspect_how = "Hover or right-click"
 	var has_keys := Settings.key_text(&"nudge_left") != ""
-	keys.nudge_keys = (t.call("%s turns it back, %s forward.") % [Settings.key_text(&"nudge_left"), Settings.key_text(&"nudge_right")]) if has_keys else ""  # TR
-	keys.nudge_switch = (t.call("%s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.") % [Settings.key_text(&"toggle_nudge_wheel"), Settings.key_text(&"toggle_ring")]) if has_keys else t.call("The wheel with the lit rim is the one a nudge turns.")  # TR
-	keys.card_how = (t.call("Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels).") % [Settings.key_text(&"ui_accept"), Settings.key_text(&"ui_accept"), Settings.key_text(&"ui_cancel")]) if pad else t.call("Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards.")  # TR
-	keys.undo_how = t.call("UNDO %s") % Settings.hint(&"rewind")  # TR
-	# ANIM-R5 combat 9: the step translated, its keys filled in, then pseudolocalised once (so the
-	# {placeholders} survive a scrambled build).
-	var text := message(String(STEPS[i]["text"])).format(keys).replace("  ", " ")  # an empty {nudge_keys} leaves no gap
-	return String(TranslationServer.pseudolocalize(text)) if TranslationServer.pseudolocalization_enabled else text
-
-
-## `key` in the player's language from the loaded catalogues, else `key` itself (never
-## pseudolocalised here: step_text does that once, after filling the placeholders).
-static func message(key: String) -> String:
-	for locale in [TranslationServer.get_locale(), String(ProjectSettings.get_setting("internationalization/locale/fallback", "en"))]:
-		var cat := TranslationServer.get_translation_object(locale)
-		if cat != null and String(cat.get_message(key)) != "":
-			return String(cat.get_message(key))
-	return key
+	keys.nudge_keys = ("%s turns it back, %s forward." % [Settings.key_text(&"nudge_left"), Settings.key_text(&"nudge_right")]) if has_keys else ""
+	keys.nudge_switch = ("%s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns." % [Settings.key_text(&"toggle_nudge_wheel"), Settings.key_text(&"toggle_ring")]) if has_keys else "The wheel with the lit rim is the one a nudge turns."
+	keys.card_how = "Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards."
+	keys.undo_how = "UNDO %s" % Settings.hint(&"rewind")
+	var text := String(STEPS[i]["text"]).format(keys).replace("  ", " ")  # an empty {nudge_keys} leaves no gap
+	return text
 
 
 func current_title() -> String:

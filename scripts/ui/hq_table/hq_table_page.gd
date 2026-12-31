@@ -28,6 +28,11 @@ func again() -> void:
 	pass
 
 
+## One step back inside the book. False when there is none: then the book goes back to its place.
+func step_back() -> bool:
+	return false
+
+
 ## The two pages' paper, in this control's px.
 func paper() -> Rect2:
 	return Rect2(book.position, book.size)

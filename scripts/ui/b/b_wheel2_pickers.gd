@@ -128,7 +128,7 @@ func _btn(text: String, move: String, why: String, on: bool) -> Button:
 
 
 func _holster_row(v: VBoxContainer, op: BOperativeState) -> void:
-	v.add_child(_head("%s: %s" % [op.cs.to_upper(), tr("SECOND HOLSTER, PICK A PAYLOAD")]))
+	v.add_child(_head("%s: %s" % [op.cs.to_upper(), "SECOND HOLSTER, PICK A STICKER"]))
 	var row := HFlowContainer.new()
 	row.name = "Holster_%d" % op.id
 	row.add_theme_constant_override("h_separation", 4)
@@ -138,13 +138,13 @@ func _holster_row(v: VBoxContainer, op: BOperativeState) -> void:
 	for key in gs.holster_keys(op):
 		var mv: String = "%s:%d:%s" % [BCampaignSession.HOLSTER_MOVE, op.id, String(key)]
 		var d: BCardData = gs.K.card(String(key))
-		row.add_child(_btn(TextDb.t(d, "display_name") if d != null else String(key), mv, gs.holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
+		row.add_child(_btn(ContentText.t(d, "display_name") if d != null else String(key), mv, gs.holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
 
 
 ## FWB14 (G4): the four-wedge SECOND HOLSTER: one button per card of the operative's fight deck (`fwholster:OPID:KEY`), the picked one lit
 ## (the family signature card until one is picked). Shown while the netrun fight is four-wedge; the pick stays until changed.
 func _fw_holster_row(v: VBoxContainer, op: BOperativeState) -> void:
-	v.add_child(_head("%s: %s" % [op.cs.to_upper(), tr("SECOND HOLSTER, PICK THE CARD THAT STARTS IN YOUR HAND")]))
+	v.add_child(_head("%s: %s" % [op.cs.to_upper(), "SECOND HOLSTER, PICK THE CARD THAT STARTS IN YOUR HAND"]))
 	var row := HFlowContainer.new()
 	row.name = "FwHolster_%d" % op.id
 	row.add_theme_constant_override("h_separation", 4)
@@ -157,7 +157,7 @@ func _fw_holster_row(v: VBoxContainer, op: BOperativeState) -> void:
 
 
 func _mender_row(v: VBoxContainer) -> void:
-	v.add_child(_head(tr("MENDER: MEND A CRACKED /ROOT WEDGE (%d WAITING)") % gs.c.mend_q))
+	v.add_child(_head("MENDER: MEND A CRACKED /ROOT WEDGE (%d WAITING)" % gs.c.mend_q))
 	var row := HFlowContainer.new()
 	row.name = "Mender"
 	row.add_theme_constant_override("h_separation", 4)

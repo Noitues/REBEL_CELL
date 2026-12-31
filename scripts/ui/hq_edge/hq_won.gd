@@ -8,9 +8,9 @@ signal file_asked
 ## The camera has left the last room: what the fight lay in may go.
 signal room_left
 
-const TAKEN := "TAKEN" # TR
-const WORD := "OVERTHROWN" # TR
-const VERB := "THEIR FILE" # TR
+const TAKEN := "TAKEN"
+const WORD := "OVERTHROWN"
+const VERB := "THEIR FILE"
 ## The winner's photo in the row against the others.
 const WINNER := 1.33
 const ROW_MOST := 10
@@ -74,9 +74,9 @@ func _build() -> void:
 		add_child(_row[i])
 	_hero = CrewPrint.new(facts.who, LOOK.hero, -4.0, false)
 	add_child(_hero)
-	_taken = _word(tr(TAKEN), VinylSticker.Fill.YELLOW, LOOK.word_px, LOOK.hero_wall + Vector2(4, LOOK.hero.y * 0.5 + 40.0), -3.0)
-	_word_up = _word(tr(WORD), VinylSticker.Fill.YELLOW, LOOK.overthrown_px, LOOK.overthrown_at, -4.0)
-	button = VinylButton.new(tr(VERB), VinylSticker.Fill.PINK, roundi(LOOK.verb_px))
+	_taken = _word(String(TAKEN), VinylSticker.Fill.YELLOW, LOOK.word_px, LOOK.hero_wall + Vector2(4, LOOK.hero.y * 0.5 + 40.0), -3.0)
+	_word_up = _word(String(WORD), VinylSticker.Fill.YELLOW, LOOK.overthrown_px, LOOK.overthrown_at, -4.0)
+	button = VinylButton.new(String(VERB), VinylSticker.Fill.PINK, roundi(LOOK.verb_px))
 	button.pressed.connect(func() -> void: file_asked.emit())
 	add_child(button)
 	_knocks = [Vector2(0.02, LOOK.knock_px * 1.6), Vector2(LOOK.leaves.x, LOOK.knock_px), Vector2(LOOK.hero_slap.y, LOOK.knock_px), Vector2(LOOK.taken_slap.y, LOOK.knock_px), Vector2(LOOK.overthrown.y, LOOK.knock_px)]

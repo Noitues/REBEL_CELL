@@ -27,7 +27,7 @@ at it. If the task needs something you were not given, say so in RC_NOTES and se
 - Tabs for indentation (match the file). Keep line order and blank lines unless the task is formatting.
 - Never rename a public symbol, change a signature, a signal, an exported property, a `const`
   name or a string key unless the task says so: other files you cannot see depend on them.
-- Never touch `.uid` sidecars, `project.godot`, `.tres`/`.tscn` files or `strings.csv`.
+- Never touch `.uid` sidecars, `project.godot`, or `.tres`/`.tscn` files.
 
 ## Output: the RC envelope (nothing outside it)
 ```

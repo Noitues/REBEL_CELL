@@ -1,11 +1,10 @@
 extends Node
 ## Settings autoload: accessibility (GDD 9.6, STYLE_GUIDE 6), display, audio, key
-## bindings, language and onboarding flags, persisted to user://settings.json. Views
+## bindings and onboarding flags, persisted to user://settings.json. Views
 ## read these and listen to `changed`; nothing here touches game state.
 
 signal changed
-## The on-screen key hints changed: a setting changed, or the player switched between the
-## keyboard/mouse and a pad (hints then name pad buttons).
+## The on-screen key hints changed: a setting they depend on did.
 signal hints_changed
 
 const PATH := "user://settings.json"
@@ -53,8 +52,6 @@ var subtitle_typing: bool = true
 var master_volume: float = 1.0
 var music_volume: float = 0.6
 var sfx_volume: float = 0.8
-## Locale code ("en"); applied to the TranslationServer (GDD 10 localisation pipeline).
-var language: String = "en"
 var window_mode: int = WindowMode.WINDOWED
 var resolution: Vector2i = Vector2i(1280, 720)
 var vsync: bool = true
@@ -101,56 +98,12 @@ var reduce_motion: bool = false
 ## SEND IT resolve speed (ART_BIBLE §10): one of RESOLVE_SPEEDS (Motion.resolve_time_scale).
 var resolve_speed: StringName = &"x1"
 const RESOLVE_SPEEDS: Array[StringName] = [&"x1", &"x2", &"instant"]
-## Pad prompt glyphs (ART_BIBLE §12): one of PAD_GLYPH_SETS; auto detects the pad in use
-## (effective_glyph_set). The glyphs themselves are drawn by PadGlyph (ART-0 F).
-var pad_glyph_set: StringName = &"auto"
-const PAD_GLYPH_SETS: Array[StringName] = [&"auto", &"xbox", &"playstation", &"switch", &"deck"]
-## ART_BIBLE §5.4: the text scale a first run on a Steam Deck starts at.
-const TEXT_SCALE_STEAM_DECK := 1.2
-## ART_BIBLE §13: the city quality tier a first run on a Steam Deck starts at (1 = medium).
-const CITY_QUALITY_STEAM_DECK := 1
 ## The city's quality tier (0 low, 1 medium, 2 high); -1 = the renderer's default. A Deck's
 ## first run sets it (apply_first_run_defaults). ART-0 C: saved and restored now; the
 ## city renderer of ART-1 reads it (main's city has one quality today).
 var city_quality: int = -1
 ## The highest city quality tier.
 const CITY_QUALITY_MAX := 2
-## The Deck's screen (a 1280x800 Linux screen with a Deck pad counts as a Deck).
-const STEAM_DECK_SCREEN := Vector2i(1280, 800)
-## The environment variable Steam sets to 1 on a Deck.
-const STEAM_DECK_ENV := "SteamDeck"
-## Tests inject a device probe here (see device_probe); empty = the real device.
-var device_probe_override: Dictionary = {}
-## Joy-name substrings (lower case) per glyph set, checked in this order; no match = xbox.
-const GLYPH_NAME_RULES: Array = [
-	[&"deck", ["steam deck"]],
-	[&"switch", ["nintendo", "switch", "joy-con", "joycon"]],
-	[&"playstation", ["playstation", "dualsense", "dualshock", "sony"]],
-	[&"xbox", ["xbox", "xinput"]],
-]
-## Controller defaults (GAP_ANALYSIS P2 11), added to every action at startup next to the
-## keyboard keys (Xbox layout; Godot maps other pads onto it). ui_* navigation keeps
-## Godot's own pad bindings.
-const CONTROLLER_BINDS := {
-	&"nudge_left": JOY_BUTTON_LEFT_SHOULDER, &"nudge_right": JOY_BUTTON_RIGHT_SHOULDER,
-	&"cycle_target": JOY_BUTTON_Y, &"end_turn": JOY_BUTTON_X, &"rewind": JOY_BUTTON_BACK,
-	&"inspect": JOY_BUTTON_LEFT_STICK, &"respin": JOY_BUTTON_RIGHT_STICK, &"open_settings": JOY_BUTTON_START,
-}
-## The triggers switch which wheel (LT) and which ring (RT) the pad's nudges drive (H21:
-## the on-screen pickers are gone since cards are aimed by dragging; the nudge arrows are
-## mouse targets).
-const CONTROLLER_AXIS_BINDS := {&"toggle_nudge_wheel": JOY_AXIS_TRIGGER_LEFT, &"toggle_ring": JOY_AXIS_TRIGGER_RIGHT}
-const PAD_AXIS_NAMES := {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT", JOY_AXIS_RIGHT_X: "RS", JOY_AXIS_RIGHT_Y: "RS"}
-## Art pass W9 (§10): hold the right stick in any direction to fast-forward the SEND IT
-## resolve (every face button, shoulder, trigger and stick click already has a job; the
-## right stick has none). One event per axis direction.
-const CONTROLLER_STICK_BINDS := {&"resolve_fast_forward": [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]}
-## Menu and focus navigation on the pad (the D-pad moves focus, A presses, B backs out).
-const UI_PAD_BINDS := {
-	&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B,
-	&"ui_up": JOY_BUTTON_DPAD_UP, &"ui_down": JOY_BUTTON_DPAD_DOWN,
-	&"ui_left": JOY_BUTTON_DPAD_LEFT, &"ui_right": JOY_BUTTON_DPAD_RIGHT,
-}
 
 
 func _ready() -> void:
@@ -167,7 +120,7 @@ func _ready() -> void:
 	PlaytestBridge.install(self)  # A1: action mode, only when REBEL_PLAYTEST_ACTIONS is set
 	load_settings()
 	apply_keybinds()
-	apply_controller_bindings()
+	free_own_keys()
 	apply_display()
 	sync_colorblind_layer()
 
@@ -196,22 +149,8 @@ func set_heat_glitch(value: bool) -> void:
 	_apply()
 
 
-## Whether the last input came from a pad: hints then name pad buttons (H20).
-var pad_active: bool = false
 ## Whether the last press came from the mouse: whatever gets the focus then does not show it (UiFocus).
 var by_mouse: bool = false
-## The device id of the last pad that sent input (-1 before any): auto glyphs follow it.
-var _pad_device: int = -1
-## Stick motion below this doesn't count as switching to the pad.
-const PAD_SWITCH_DEADZONE := 0.5
-## Xbox-layout button names for hints (Godot maps other pads onto this layout).
-const PAD_NAMES := {
-	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
-	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_BACK: "View",
-	JOY_BUTTON_START: "Menu", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3",
-	JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down",
-	JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right",
-}
 ## Short names for long key names in hints.
 const SHORT_KEY_NAMES := {"Escape": "Esc", "Backspace": "Bksp", "Delete": "Del"}
 
@@ -220,36 +159,10 @@ func _input(event: InputEvent) -> void:
 	observe_device(event)
 
 
-## Switches the hints to the device `event` came from (a pad button or a firm stick push:
-## the pad; a key or a mouse button: keys). ANIM-R3 A4: MotionSkip.consume calls it too, so
-## a pad press that ends a motion (and never reaches this node) still switches the prompts.
+## Whether the last press was a key or the mouse. MotionSkip.consume calls it too: a press that ends a motion never reaches this node.
 func observe_device(event: InputEvent) -> void:
-	var pad := pad_active
-	var device := _pad_device
-	if event is InputEventJoypadButton:
-		pad = true
-		device = event.device
-	elif event is InputEventJoypadMotion:
-		if absf((event as InputEventJoypadMotion).axis_value) >= PAD_SWITCH_DEADZONE:
-			pad = true
-			device = event.device
-	elif event is InputEventKey or event is InputEventMouseButton:
-		pad = false
+	if event is InputEventKey or event is InputEventMouseButton:
 		by_mouse = event is InputEventMouseButton
-	if device != _pad_device:
-		_pad_device = device
-		if pad == pad_active and pad and pad_glyph_set == &"auto":
-			hints_changed.emit()  # another pad: its glyphs
-	if pad != pad_active:
-		set_pad_active(pad)
-
-
-## Switches the hints between keyboard keys and pad buttons.
-func set_pad_active(value: bool) -> void:
-	if value == pad_active:
-		return
-	pad_active = value
-	hints_changed.emit()
 
 
 ## The name of a physical key as the player's keyboard layout prints it (the Controls grid,
@@ -264,25 +177,20 @@ static func key_name(physical: int) -> String:
 	return String(SHORT_KEY_NAMES.get(name, name))
 
 
-## What to press for `action` on the device in use: a pad button name when the pad is in
-## use, else the bound key ("" when the action has none on that device).
+## What to press for `action`: the bound key ("" when the action has none).
 func key_text(action: StringName) -> String:
 	if not InputMap.has_action(action):
 		return ""
 	for ev in InputMap.action_get_events(action):
-		if pad_active and ev is InputEventJoypadButton:
-			return String(PAD_NAMES.get((ev as InputEventJoypadButton).button_index, "Pad %d" % (ev as InputEventJoypadButton).button_index))
-		if pad_active and ev is InputEventJoypadMotion:
-			return String(PAD_AXIS_NAMES.get((ev as InputEventJoypadMotion).axis, "Stick"))
-		if not pad_active and ev is InputEventKey:
+		if ev is InputEventKey:
 			var k := ev as InputEventKey
 			return key_name(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
-		if not pad_active and ev is InputEventMouseButton:
+		if ev is InputEventMouseButton:
 			return MOUSE_NAMES.get((ev as InputEventMouseButton).button_index, "Mouse")
 	return ""
 
 
-## A bracketed hint for labels ("[Q]", "[LB]"), or "" when the device has no button for it.
+## A bracketed hint for labels ("[Q]"), or "" when no key is bound to it.
 func hint(action: StringName) -> String:
 	var t := key_text(action)
 	return "[%s]" % t if t != "" else ""
@@ -358,87 +266,10 @@ func set_resolve_speed(value: StringName) -> void:
 	_apply()
 
 
-## Sets the pad glyph set (one of PAD_GLYPH_SETS; anything else is ignored).
-func set_pad_glyph_set(value: StringName) -> void:
-	if not PAD_GLYPH_SETS.has(value):
-		return
-	pad_glyph_set = value
-	_apply()
-
-
 ## Sets the city quality tier (-1 = the renderer's default, else 0..CITY_QUALITY_MAX).
 func set_city_quality(value: int) -> void:
 	city_quality = clampi(value, -1, CITY_QUALITY_MAX)
 	_apply()
-
-
-## The glyph set prompts draw now: the chosen set, or under auto the one detected from
-## the pad in use (glyph_set_for_joy_name of active_joy_name; xbox with no pad).
-func effective_glyph_set() -> StringName:
-	if pad_glyph_set != &"auto":
-		return pad_glyph_set
-	return glyph_set_for_joy_name(active_joy_name())
-
-
-## The name of the pad in use: the last pad that sent input, else the first connected
-## one ("" with none).
-func active_joy_name() -> String:
-	var pads := Input.get_connected_joypads()
-	if _pad_device >= 0 and pads.has(_pad_device):
-		return Input.get_joy_name(_pad_device)
-	return Input.get_joy_name(pads[0]) if not pads.is_empty() else ""
-
-
-## The glyph set for a pad called `joy_name` (Input.get_joy_name): Steam Deck -> deck;
-## Nintendo / Switch / Joy-Con -> switch; PlayStation / DualSense / DualShock / Sony or a
-## "PS<n>" word -> playstation; anything else (Xbox, XInput, unknown) -> xbox.
-static func glyph_set_for_joy_name(joy_name: String) -> StringName:
-	var n := joy_name.to_lower()
-	for rule in GLYPH_NAME_RULES:
-		for part in rule[1]:
-			if n.contains(part):
-				return rule[0]
-		if rule[0] == &"playstation":
-			# "PS4 Controller", "PS5": a word "ps" or "ps<digit>" (never "gamepads").
-			for word in n.replace("-", " ").replace("_", " ").split(" ", false):
-				if word == "ps" or (word.length() == 3 and word.begins_with("ps") and word[2].is_valid_int()):
-					return &"playstation"
-	return &"xbox"
-
-
-## The device facts the Steam Deck check reads (the injected override in tests).
-func device_probe() -> Dictionary:
-	if not device_probe_override.is_empty():
-		return device_probe_override
-	var names := PackedStringArray()
-	for d in Input.get_connected_joypads():
-		names.append(Input.get_joy_name(d))
-	var screen := Vector2i.ZERO
-	if DisplayServer.get_name() != "headless":
-		screen = DisplayServer.screen_get_size()
-	return {"feature": OS.has_feature("steamdeck"), "env": OS.get_environment(STEAM_DECK_ENV),
-		"os": OS.get_name(), "screen": screen, "joy_names": names}
-
-
-## Whether `probe` (device_probe's keys) describes a Steam Deck: the steamdeck feature
-## tag, SteamDeck=1, or a 1280x800 Linux screen with a Steam Deck pad.
-static func is_steam_deck_from(probe: Dictionary) -> bool:
-	if bool(probe.get("feature", false)) or String(probe.get("env", "")) == "1":
-		return true
-	if String(probe.get("os", "")) != "Linux" or probe.get("screen", Vector2i.ZERO) != STEAM_DECK_SCREEN:
-		return false
-	for joy in probe.get("joy_names", PackedStringArray()):
-		if glyph_set_for_joy_name(String(joy)) == &"deck":
-			return true
-	return false
-
-
-## First run (no settings file yet): device defaults, today the Deck's text scale (§5.4)
-## and its city quality tier (§13).
-func apply_first_run_defaults(probe: Dictionary) -> void:
-	if is_steam_deck_from(probe):
-		text_scale = TEXT_SCALE_STEAM_DECK
-		city_quality = CITY_QUALITY_STEAM_DECK
 
 
 func set_subtitles(value: bool) -> void:
@@ -464,21 +295,6 @@ func set_music_volume(value: float) -> void:
 func set_sfx_volume(value: float) -> void:
 	sfx_volume = clampf(value, 0.0, 1.0)
 	_apply()
-
-
-func set_language(code: String) -> void:
-	language = code if code != "" else "en"
-	TranslationServer.set_locale(language)
-	_apply()
-
-
-## Locales with a translation loaded, "en" first.
-func available_languages() -> PackedStringArray:
-	var out := PackedStringArray(["en"])
-	for l in TranslationServer.get_loaded_locales():
-		if not out.has(l):
-			out.append(l)
-	return out
 
 
 func set_window_mode(mode: int) -> void:
@@ -565,7 +381,7 @@ func reset_keybinds() -> void:
 			InputMap.action_add_event(action, ev)
 		if RUNTIME_ACTIONS.has(action) and InputMap.action_get_events(action).is_empty():
 			InputMap.action_add_event(action, _key_event(int(RUNTIME_ACTIONS[action])))
-	apply_controller_bindings()  # the reset erased the pad buttons too (H18)
+	free_own_keys()
 	_apply()
 
 
@@ -593,8 +409,8 @@ func key_for(action: StringName) -> int:
 	return 0
 
 
-## Adds CONTROLLER_BINDS to the input map (once per action; keyboard binds untouched).
-func apply_controller_bindings() -> void:
+## Space and Tab are the game's own keys: Godot's menus let go of them.
+func free_own_keys() -> void:
 	# Space is End Turn (GDD 9.5): it must not also press whatever button has focus.
 	for ev in InputMap.action_get_events(&"ui_accept"):
 		if ev is InputEventKey and ((ev as InputEventKey).keycode == KEY_SPACE or (ev as InputEventKey).physical_keycode == KEY_SPACE):
@@ -603,47 +419,6 @@ func apply_controller_bindings() -> void:
 	for ev in InputMap.action_get_events(&"ui_focus_next"):
 		if ev is InputEventKey and ((ev as InputEventKey).keycode == KEY_TAB or (ev as InputEventKey).physical_keycode == KEY_TAB) and not (ev as InputEventKey).shift_pressed:
 			InputMap.action_erase_event(&"ui_focus_next", ev)
-	for binds in [CONTROLLER_BINDS, UI_PAD_BINDS]:
-		for action in binds:
-			if not InputMap.has_action(action):
-				continue
-			var has_pad := false
-			for ev in InputMap.action_get_events(action):
-				if ev is InputEventJoypadButton and ev.button_index == binds[action]:
-					has_pad = true
-			if not has_pad:
-				var pad := InputEventJoypadButton.new()
-				pad.button_index = binds[action]
-				pad.device = -1
-				InputMap.action_add_event(action, pad)
-	for action in CONTROLLER_STICK_BINDS:
-		if not InputMap.has_action(action):
-			continue
-		for axis in CONTROLLER_STICK_BINDS[action]:
-			for dir in [-1.0, 1.0]:
-				var found := false
-				for ev in InputMap.action_get_events(action):
-					if ev is InputEventJoypadMotion and (ev as InputEventJoypadMotion).axis == axis and signf((ev as InputEventJoypadMotion).axis_value) == dir:
-						found = true
-				if not found:
-					var stick := InputEventJoypadMotion.new()
-					stick.axis = axis
-					stick.axis_value = dir
-					stick.device = -1
-					InputMap.action_add_event(action, stick)
-	for action in CONTROLLER_AXIS_BINDS:
-		if not InputMap.has_action(action):
-			continue
-		var has_axis := false
-		for ev in InputMap.action_get_events(action):
-			if ev is InputEventJoypadMotion and (ev as InputEventJoypadMotion).axis == CONTROLLER_AXIS_BINDS[action]:
-				has_axis = true
-		if not has_axis:
-			var motion := InputEventJoypadMotion.new()
-			motion.axis = CONTROLLER_AXIS_BINDS[action]
-			motion.axis_value = 1.0
-			motion.device = -1
-			InputMap.action_add_event(action, motion)
 
 
 func set_assist_mode(value: bool) -> void:
@@ -702,11 +477,11 @@ func apply_display() -> void:
 func to_dict() -> Dictionary:
 	return {"reduce_effects": reduce_effects, "flash_limiter": flash_limiter, "heat_glitch": heat_glitch, "text_scale": text_scale,
 		"subtitles": subtitles, "subtitle_typing": subtitle_typing, "master_volume": master_volume, "music_volume": music_volume, "sfx_volume": sfx_volume,
-		"language": language, "window_mode": window_mode, "resolution": [resolution.x, resolution.y], "vsync": vsync,
+		"window_mode": window_mode, "resolution": [resolution.x, resolution.y], "vsync": vsync,
 		"smooth_edges": String(smooth_edges), "picture_3d": String(picture_3d),
 		"show_fps": show_fps, "map_legend": map_legend, "system_log": system_log, "keybinds": keybinds.duplicate(), "tutorial_done": tutorial_done, "assist_mode": assist_mode,
 		"colorblind_mode": String(colorblind_mode), "high_contrast": high_contrast,
-		"reduce_motion": reduce_motion, "resolve_speed": String(resolve_speed), "pad_glyph_set": String(pad_glyph_set),
+		"reduce_motion": reduce_motion, "resolve_speed": String(resolve_speed),
 		"city_quality": city_quality, "palette_skin": String(palette_skin)}
 
 
@@ -720,8 +495,6 @@ func from_dict(d: Dictionary) -> void:
 	master_volume = clampf(float(d.get("master_volume", 1.0)), 0.0, 1.0)
 	music_volume = clampf(float(d.get("music_volume", 0.6)), 0.0, 1.0)
 	sfx_volume = clampf(float(d.get("sfx_volume", 0.8)), 0.0, 1.0)
-	language = String(d.get("language", "en"))
-	TranslationServer.set_locale(language)
 	window_mode = clampi(int(d.get("window_mode", 0)), 0, 2)
 	var r: Array = d.get("resolution", [1280, 720])
 	resolution = Vector2i(int(r[0]), int(r[1])) if r.size() == 2 else Vector2i(1280, 720)
@@ -745,7 +518,6 @@ func from_dict(d: Dictionary) -> void:
 	high_contrast = bool(d.get("high_contrast", false))
 	reduce_motion = bool(d.get("reduce_motion", false))
 	resolve_speed = _pick(d.get("resolve_speed", ""), RESOLVE_SPEEDS)
-	pad_glyph_set = _pick(d.get("pad_glyph_set", ""), PAD_GLYPH_SETS)
 	city_quality = clampi(int(d.get("city_quality", -1)), -1, CITY_QUALITY_MAX)
 	# NA-26: "always_show_all_nodes" (ART-7 3B, D13) is a legacy key: an old file carrying it loads, and the value is not read.
 	# Drop it from the load at the next save-version bump.
@@ -760,14 +532,12 @@ static func _pick(value: Variant, allowed: Array[StringName]) -> StringName:
 
 
 ## ANIM-R6 D9: every value of this autoload a test may change: what is saved (`to_dict`)
-## and what lives only this session (`pad_active`, which device named the hints). Tests
+## and what lives only this session (`by_mouse`). Tests
 ## take one before they change anything and `restore` it after; the suite guard
 ## (tests/helpers/suite_guard.gd) compares one per test script.
 func snapshot() -> Dictionary:
 	var d := to_dict()
-	d["pad_active"] = pad_active
 	d["by_mouse"] = by_mouse
-	d["device_probe_override"] = device_probe_override.duplicate()
 	return d
 
 
@@ -779,9 +549,7 @@ func restore(snap: Dictionary) -> void:
 	for action in snap.get("keybinds", {}):
 		keybinds[String(action)] = int(snap["keybinds"][action])
 	apply_keybinds()
-	pad_active = bool(snap.get("pad_active", false))
 	by_mouse = bool(snap.get("by_mouse", false))
-	device_probe_override = (snap.get("device_probe_override", {}) as Dictionary).duplicate()
 	_apply()
 
 
@@ -832,8 +600,6 @@ func load_settings() -> void:
 	if not FileAccess.file_exists(path):
 		# A first run (W9, §5.4). Test runs keep the plain defaults unless a probe is
 		# injected, so the suite never depends on the machine it runs on.
-		if not is_test_run() or not device_probe_override.is_empty():
-			apply_first_run_defaults(device_probe())
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary:

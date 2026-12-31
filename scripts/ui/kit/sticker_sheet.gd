@@ -165,7 +165,7 @@ func _build() -> void:
 			var x := Label.new()
 			x.name = "Count_%s" % String(e["k"])
 			x.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			x.text = tr("x%d") % int(e["count"])
+			x.text = "x%d" % int(e["count"])
 			x.position = at + Vector2(look.sheet_sticker_box.x - 26.0, look.sheet_sticker_box.y - 22.0)
 			x.add_theme_font_override("font", Palette.hand())
 			x.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
@@ -173,7 +173,7 @@ func _build() -> void:
 			_body.add_child(x)
 		i += 1
 	if show_back:
-		_back = DogEarTab.new(tr("Back"), false)
+		_back = DogEarTab.new("Back", false)
 		_back.name = "Back"
 		_back.position = Vector2.ZERO
 		_back.pressed.connect(func() -> void: back_pressed.emit())
@@ -198,7 +198,7 @@ func _build() -> void:
 		_count_label = Label.new()
 		_count_label.name = "PageCount"
 		_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_count_label.text = tr("%d / %d") % [(page / 2 if flat else page) + 1, spreads if flat else page_count()]
+		_count_label.text = "%d / %d" % [(page / 2 if flat else page) + 1, spreads if flat else page_count()]
 		_count_label.position = _next.position + Vector2(-64.0, 0.0)
 		_count_label.add_theme_font_override("font", Palette.hand())
 		_count_label.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
@@ -277,7 +277,7 @@ func _draw() -> void:
 	draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.pen)
 	NotebookInk.underline(self, at.x, at.x + w, at.y + 6.0, look.pen, 1.6, title.hash(), look)
 	if entries.is_empty():
-		var none: String = tr("Nothing here.")
+		var none: String = "Nothing here."
 		draw_string(font, Vector2(size.x * 0.5 - font.get_string_size(none, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.5),
 			none, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look.pen, 0.6))
 

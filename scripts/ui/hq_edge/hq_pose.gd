@@ -55,7 +55,7 @@ static func face() -> HqPose:
 ## From the street up at power `i` of `core`.
 static func length(core: GenomeCore, i: int) -> HqPose:
 	var l := core.length_of(i)
-	return seen(EYE, _core((l.x + l.y) * 0.5), 52.0, NEAR)
+	return seen(EYE, _core((l.x + l.y) * 0.5 / GenomeCore.grown()), 52.0, NEAR)
 
 
 ## Before the gate in the plinth.
@@ -65,7 +65,7 @@ static func gate() -> HqPose:
 
 ## Level with its head: where the last fight was.
 static func crown() -> HqPose:
-	return seen(Vector3(-3080, 600, -480), _core(640), 64.0)
+	return seen(_before(Vector3(-3080, 600, -480)), _core(640), 64.0)
 
 
 ## In the room of the last fight, whose door stands between it and `crown`; level, as a fight is looked at.
@@ -135,5 +135,11 @@ func at_core() -> float:
 	return cos(_off().x)
 
 
+## An eye before it, as far off and as high as the size of the Core asks for.
+static func _before(eye_at: Vector3) -> Vector3:
+	return _core(0.0) + (eye_at - _core(0.0)) * GenomeCore.grown()
+
+
+## `high` metres up the Core, of its size as it was measured (`GenomeCore.COMPOSED`).
 static func _core(high: float) -> Vector3:
-	return Vector3(GenomeCore.SITE.x, high, GenomeCore.SITE.y)
+	return Vector3(GenomeCore.SITE.x, high * GenomeCore.grown(), GenomeCore.SITE.y)
