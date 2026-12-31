@@ -10954,6 +10954,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
   and a resumed event's fight, stand the same way. A reward out of an event lies over the same dimmed street.
 - Still an old city, not mended here: GRID VIEW, the raid in the middle of a run (setup, playout), a run in the corporation's HQ with its gate.
 
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
 ## 2026-12-30 - No run starts while a tide raid waits (orchestrator's ruling, until the browser's raid rules are joined)
 - `CampaignRules.launch_error` refuses every run while a tide raid waits (`tide_raid_waits`) and says why; HQ opens on the raid itself then, so there is always
   one of the two. Before, a run was accepted and opened on a raid page that does not exist for the tide: an empty screen.
@@ -10971,3 +10974,5 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+
+- **GRID VIEW out of a run's street is the World's own city view, only looked at (2026-12-30, group "rooms", asked for by the orchestrator).** `RunCityLook`: the one camera goes up out of the street (`World.ascend`) to city's `CityView` with the campaign as it is; the run's own place is picked and says YOUR RUN; there are no photos, no JACK IN, and nothing can be chosen. A press, Esc, Z, Enter, Space or Backspace dives back (`down_again`) to the very stand, view and chosen room it left. The street stays built below. The run's bar and PAUSE / HQ / CREW stay. The old Grid page (`_grid_zoomed`) is only reached from the old street and the transit page now; it goes with them. Another window size gives the street back at once. Numbers: `street_route.tres` world `here_at`, `back_at`.

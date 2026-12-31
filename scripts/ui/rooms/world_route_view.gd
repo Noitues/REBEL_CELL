@@ -120,6 +120,37 @@ func set_asleep(on: bool) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 
 
+# --- GRID VIEW: the camera leaves for the city view (`RunCityLook`) ---------------------------------
+
+var _kept_choice := ""
+
+
+## The camera goes up to the city from what is seen now: nothing is pointed at and no key works here until `back_from_city`.
+func leave_for_city() -> void:
+	_kept_choice = selected_id
+	selected_id = ""
+	hover_id = ""
+	_refresh(false, 0.0)
+	set_process_unhandled_key_input(false)
+
+
+## Stickers, pencil, arrow and the two buttons at `share` of themselves.
+func fade_signs(share: float) -> void:
+	for c: Control in [overlay, _toggle_box]:
+		c.modulate.a = share
+		c.visible = share > 0.0
+	if share > 0.0:
+		rig.pose_changed.emit()  # they hang on the houses while the camera goes
+
+
+## The camera is back at the stand it left: the same choice, with the same room taken.
+func back_from_city() -> void:
+	fade_signs(1.0)
+	set_process_unhandled_key_input(true)
+	_refresh(false, 0.0)
+	select(_kept_choice)
+
+
 # --- Entry: the same beats, the World's camera ------------------------------------------------------
 
 func _entry_stand(st: Dictionary) -> void:
