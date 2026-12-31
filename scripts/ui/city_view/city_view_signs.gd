@@ -58,9 +58,43 @@ func px(id: int) -> Vector2:
 	return at if at.is_finite() else BEHIND
 
 
-## Where the disc of place `id` hangs: under their tower when that can be taken, else on the place itself.
+## Where the disc of place `id` hangs: beside the foot of their tower when that can be taken, off our HQ while it burns, else on the place itself.
 func spot(id: int) -> Vector2:
-	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else Vector2.ZERO)
+	return px(id) + (look.finale_at if id == CityViewModel.THEIRS and model.finale() else look.home_lift if id == CityViewModel.HOME and hurt() else Vector2.ZERO)
+
+
+## Our HQ is nearly down.
+func hurt() -> bool:
+	return health <= look.home_low
+
+
+## Where every coin on the map hangs, whoever's it is (px).
+func coins() -> Array[Vector2]:
+	var out: Array[Vector2] = [spot(CityViewModel.HOME)]
+	for id: int in model.places() + model.ours + model.gone:
+		out.append(spot(id))
+	return out
+
+
+## What is written beside the coins, about (px).
+func names() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for id: int in model.places() + model.gone:
+		var wide := Palette.display().get_string_size(String(model.sites[id]["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+		out.append(Rect2(spot(id) + Vector2(look.coin, -20.0), Vector2(wide + 14.0, 44.0)))
+	return out
+
+
+## What no line may go over besides the coins: our HQ's health, and the picked place's name and what it gives (px).
+func never_crossed() -> Array[Rect2]:
+	var home := spot(CityViewModel.HOME)
+	var bar := Vector2(10.0 * (look.home_bar.x + look.home_gap), look.home_bar.y)
+	var out: Array[Rect2] = [Rect2(home + Vector2(-bar.x * 0.5, look.coin_home + 10.0), bar)]
+	if picked != CityViewModel.NOWHERE:
+		var wide := (model.free[picked]["gives"] as Array).size() * look.gives_gap
+		out.append(Rect2(px(picked) + gives_at - Vector2(wide * 0.5, 22), Vector2(wide, 60)))
+		out.append(Rect2(px(picked) + look.name_at + Vector2(-20, -8), Vector2(150, 34)))
+	return out
 
 
 ## The place at screen px `p` that can be taken, within `reach` px (NOWHERE: none).
@@ -110,9 +144,7 @@ func _draw() -> void:
 	for id in model.places():
 		if id in loses:
 			continue
-		if id == CityViewModel.THEIRS:
-			_shaft(px(id), moves.at("lamp%d" % id) * _here(id))
-		else:
+		if id != CityViewModel.THEIRS:  # their tower is a light itself
 			_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
@@ -121,7 +153,7 @@ func _draw() -> void:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
 			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
-		_home(px(CityViewModel.HOME))
+		_home(spot(CityViewModel.HOME), px(CityViewModel.HOME))
 	for id in far():  # nobody can go there yet: no sign until it is pointed at, and then it says why
 		if id == hot_far and not (id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked):
 			_coin(id, px(id), look.coin_ours, Palette.DISABLED)
@@ -263,26 +295,30 @@ func _gives(at: Vector2) -> void:
 			continue
 		var c := at + Vector2((i - (gives.size() - 1) * 0.5) * look.gives_gap, 10.0 * (1.0 - share))
 		var kind := String(gives[i])
-		draw_circle(c, 17.0 * lerpf(1.25, 1.0, share), Palette.VINYL_EXTRUDE, true, -1.0, true)
+		draw_circle(c, 19.0 * lerpf(1.25, 1.0, share), Palette.STICKER_DIE_CUT, true, -1.0, true)
+		draw_circle(c, 16.5 * lerpf(1.25, 1.0, share), Palette.CELL_ACID, true, -1.0, true)
 		var word := String(GIFTS.get(kind, model.sites[picked].get("gives", "")))
 		words(self, word, c + Vector2(0, 32), look.text_small, Palette.CELL_ACID, true)
 		match kind:
 			"place":
-				RaidBoardGlyphs.site(self, model.sites[picked]["kind"], c, 10.0, Palette.CELL_ACID)
+				RaidBoardGlyphs.site(self, model.sites[picked]["kind"], c, 10.0, Palette.VINYL_INK)
 			"level":
 				for y: float in [-3.0, 6.0]:
-					draw_polyline(PackedVector2Array([c + Vector2(-8, y + 3), c + Vector2(0, y - 5), c + Vector2(8, y + 3)]), Palette.CELL_ACID, 4.0, true)
+					draw_polyline(PackedVector2Array([c + Vector2(-8, y + 3), c + Vector2(0, y - 5), c + Vector2(8, y + 3)]), Palette.VINYL_INK, 4.0, true)
 			"upgrade":
-				draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Palette.CELL_ACID, 5.0)
-				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.CELL_ACID, 5.0)
+				draw_line(c + Vector2(0, -10), c + Vector2(0, 10), Palette.VINYL_INK, 5.0)
+				draw_line(c + Vector2(-10, 0), c + Vector2(10, 0), Palette.VINYL_INK, 5.0)
 			"boss":
 				CityPowerSign.paint(self, int(model.free[picked]["power"]), c, 13.0, true)
 
 
 ## Our HQ: a pink house, its health as blocks under it.
-func _home(at: Vector2) -> void:
+func _home(at: Vector2, foot: Vector2) -> void:
 	if not _seen(at):
 		return
+	if at != foot:  # a leash to the house it is off
+		draw_line(at, foot, Palette.VINYL_EXTRUDE, 6.0, true)
+		draw_line(at, foot, Palette.STICKER_DIE_CUT, 2.5, true)
 	at = at.round()  # the bars are too small for half pixels
 	var gain := moves.at("gain")
 	var r := look.coin_home
@@ -329,15 +365,3 @@ func _beam(at: Vector2, strength: float) -> void:
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)
 		draw_polygon(PackedVector2Array([at + Vector2(-q.x, 0), at + Vector2(-q.y, -190), at + Vector2(q.y, -190), at + Vector2(q.x, 0)]), PackedColorArray([c, Color(c, 0.0), Color(c, 0.0), c]))
-
-
-## The light round their tower, from the top of the picture to its foot: the tower itself stands clear in the middle and keeps its green.
-func _shaft(at: Vector2, strength: float) -> void:
-	if strength <= 0.0 or not _seen(at):
-		return
-	var mid := lerpf(look.shaft.x, look.shaft.y, 0.4)
-	for side: float in [-1.0, 1.0]:
-		for band: Vector3 in [Vector3(look.shaft.x, mid, look.shaft_light.x), Vector3(mid, look.shaft.y, look.shaft_light.y)]:
-			var c := Color(Palette.STICKER_SAFE, band.z * strength)
-			draw_polygon(PackedVector2Array([Vector2(at.x + side * band.x, 0), Vector2(at.x + side * band.y, 0), at + Vector2(side * band.y, 0), at + Vector2(side * band.x, 0)]),
-				PackedColorArray([Color(c, c.a * 0.7), Color(c, c.a * 0.7), c, c]))

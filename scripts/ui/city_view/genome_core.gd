@@ -9,6 +9,8 @@ const BEAM := preload("res://shaders/city_view/genome_core_beam.gdshader")
 const POWERS := 5
 ## Where it stands in the browser city (metres: east, south).
 const SITE := Vector2(-3141, -950)
+## Metres from wall to wall, see `grown`.
+const COMPOSED := 200.0
 ## What the model's materials are to the shader: 0 stone, 1 tube, 2 window, 3 dark metal.
 ## The model's own measures (`hq_preset.py`: plate units; `UNIT` is one of them in the model's file): two tubes `TUBE` thick round one axis, `STRAND` from it;
 ## a floor is `FLOOR` high and `TWIST` degrees on from the one below, the first at `START`; a floor's window is a level oval, `WINDOW` half its size, its middle
@@ -60,6 +62,11 @@ static func ground() -> PackedVector2Array:
 	var own := load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData
 	var r := Rect2(SITE, Vector2.ZERO).grow(own.wide * own.plinth.x * 0.5)
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
+## How many times as large as `COMPOSED` it is: what is said in metres about pictures of it (where an eye stands before it, how high it looks) was measured there.
+static func grown() -> float:
+	return (load(GenomeCoreLookData.CONFIG_PATH) as GenomeCoreLookData).wide / COMPOSED
 
 
 ## Metres above the ground where its highest length ends.

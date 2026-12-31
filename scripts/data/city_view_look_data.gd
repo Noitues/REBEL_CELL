@@ -18,7 +18,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var room: Rect2 = Rect2(130, 100, 960, 570)
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
-@export var tower_room: float = 96.0
+@export var tower_room: float = 126.0
 ## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
 @export var raid_room: Vector2 = Vector2(24, 60)
 ## PICKED: closer by this share, the place this share of the way to that px.
@@ -42,11 +42,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
 @export_range(0.0, 1.0) var their_blocks: float = 1.0
 @export_range(0.0, 3.0) var guide_life: float = 1.1
-@export_range(0.0, 3.0) var water_life: float = 0.8
+@export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
-@export_range(1.0, 2.0) var our_gain: float = 1.25
+@export_range(1.0, 2.0) var our_gain: float = 1.5
 ## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff9d26"), Color("#ff4f9a"), Color("#ff4a22"), Color("#ffd48c")])
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff8c1a"), Color("#ffd35c")])
 @export var quarter_ink: float = 16.0
 ## The line of light round all that is ours: its width (px) and that of its glow, how strong the glow.
 @export var our_line: Vector2 = Vector2(2.0, 7.0)
@@ -54,11 +54,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Their HQ can be taken: how much darker all the rest is while it waits; its disc (px) and where that hangs from the tower's foot; its name.
 @export_range(0.0, 1.0) var finale_dark: float = 0.25
 @export var finale_coin: float = 33.0
-@export var finale_at: Vector2 = Vector2(0, 40)
+@export var finale_at: Vector2 = Vector2(66, 6)
 @export var finale_text: int = 30
-## The shaft of light round the tower: from so far to so far beside its middle (px), how strong its inner and its outer band.
-@export var shaft: Vector2 = Vector2(17, 52)
-@export var shaft_light: Vector2 = Vector2(0.5, 0.28)
 ## How far its light lies on the ground against a lamp's.
 @export var finale_reach: float = 1.9
 ## The warmth round our HQ on the first evening: reach (metres) and strength; it is gone when so many places are ours.
@@ -109,6 +106,14 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var home_bar: Vector2 = Vector2(8, 12)
 @export var home_gap: float = 3.0
 @export var home_low: int = 3
+## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
+@export var home_burnt: float = 260.0
+@export var home_smoke: float = 2.7
+@export var home_lift: Vector2 = Vector2(-84, -50)
+## The word HQ while it burns: scorched, and in the light of the fire, by turns.
+@export_range(0.0, 1.0) var door_soot: float = 0.45
+@export var door_burnt: Color = Color("#a08c84")
+@export var door_lit: Color = Color("#ffa050")
 @export var home_flicker: Vector2 = Vector2(0.42, 0.26)
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
 @export var point_reach: float = 34.0
