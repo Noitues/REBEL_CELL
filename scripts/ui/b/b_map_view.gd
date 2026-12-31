@@ -722,7 +722,7 @@ func _fill_card(s: Dictionary) -> void:
 		grid.add_child(_txt(String(r[1]), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI, true))
 	v.add_child(grid)
 	var after: int = clampi(gs.c.heat + gs.clear_heat(s), 0, gs.K.lv("heatMax"))
-	v.add_child(_txt(tr("Heat after the run: %d") % after, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
+	v.add_child(_txt("Heat after the netrun: %d" % after, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
 	var uq: String = unique_line(s)
 	if uq != "":
 		var ul: Label = _txt(uq, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
@@ -772,32 +772,32 @@ func _advance_stickers() -> void:
 	var o: BOperativeState = c.op(int(c.adv["op"]))
 	var site: Dictionary = c.site(String(c.adv["site"]))
 	var from_id: String = c.station_of(o.id) if o != null else BCampaignState.HQ
-	var from_name: String = tr("our HQ") if from_id == BCampaignState.HQ else String(c.site(from_id).get("name", from_id))
+	var from_name: String = "HQ" if from_id == BCampaignState.HQ else String(c.site(from_id).get("name", from_id))
 	var to_name: String = String(site.get("name", c.adv["site"]))
 	var layer := Control.new()
 	layer.name = "AdvanceLayer"
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(layer)
-	var stay := BAdvanceSticker.new("STAY", Palette.TEXT_HI, STAY_TILT, tr("hold %s") % from_name)
+	var stay := BAdvanceSticker.new("BACK TO " + from_name.to_upper(), Palette.TEXT_HI, STAY_TILT)
 	stay.name = "Move_advance_no"
 	stay.set_meta("move", "advance:no")
 	stay.set_meta("at", from_id)
-	UiTip.note(stay, tr("hold %s") % from_name)
+	UiTip.note(stay, "Back to %s" % from_name)
 	stay.pressed.connect(func() -> void: intent.emit("advance:no"))
 	layer.add_child(stay)
 	var gw: Dictionary = go_why()
 	if gw.is_empty():
-		var go := BAdvanceSticker.new("GO", Palette.CELL_ACID, GO_TILT, tr("move up"))
+		var go := BAdvanceSticker.new("MOVE IN", Palette.CELL_ACID, GO_TILT)
 		go.name = "Move_advance_yes"
 		go.set_meta("move", "advance:yes")
 		go.set_meta("at", String(c.adv["site"]))
-		UiTip.note(go, tr("move up to %s") % to_name)
+		UiTip.note(go, "Move in at %s" % to_name)
 		go.pressed.connect(func() -> void: intent.emit("advance:yes"))
 		layer.add_child(go)
-	var line: String = tr("DISPATCH // %s is ours. Move %s up, or hold %s?") % [to_name, o.cs if o != null else "?", from_name]
+	var line: String = "DISPATCH // %s is ours. Does %s move in, or go back to %s?" % [to_name, o.cs if o != null else "?", from_name]
 	if not gw.is_empty():
-		line = tr("DISPATCH // %s is ours. %s holds %s: %s") % [to_name, o.cs if o != null else "?", from_name, BWords.why(gw)]
+		line = "DISPATCH // %s is ours. %s goes back to %s: %s" % [to_name, o.cs if o != null else "?", from_name, BWords.why(gw)]
 	# critic r1 (city, placeholder skin): the dispatch line in the dock's glass with the lime edge, the keys as kit chips
 	var disp := PanelContainer.new()
 	disp.name = "Dispatch"
@@ -813,8 +813,8 @@ func _advance_stickers() -> void:
 	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keys.add_theme_constant_override("separation", UiTheme.SP_S)
 	if gw.is_empty():
-		keys.add_child(BMapLook.chip(tr("G  GO"), Palette.CELL_ACID))
-	keys.add_child(BMapLook.chip(tr("S  STAY"), Palette.TEXT_HI))
+		keys.add_child(BMapLook.chip("G  MOVE IN", Palette.CELL_ACID))
+	keys.add_child(BMapLook.chip("S  BACK", Palette.TEXT_HI))
 	layer.add_child(keys)
 	_pencil = PencilSet.under(layer)  # critic r1 (city 3): the wax arrow STAY > GO and the ring round GO's site, over the stickers
 
@@ -834,7 +834,7 @@ func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_
 	head.name = "SiteHead"
 	v.add_child(head)
 	var who: String = o.cs.to_upper() if o != null else "?"
-	v.add_child(_txt(tr("CREW HERE  %s") % who if can_go else tr("CREW  %s  holds %s") % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan(), true))
+	v.add_child(_txt(tr("CREW HERE  %s") % who if can_go else "CREW  %s  back to %s" % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan(), true))
 	var gives: PackedStringArray = PackedStringArray()
 	var a: Variant = site.get("assets")
 	if a is Dictionary:
@@ -849,10 +849,10 @@ func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_
 	gl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	gl.custom_minimum_size.x = ADVANCE_PANEL_W - 24.0
 	v.add_child(gl)
-	var stay: Label = _txt(tr("S  STAY   hold %s") % from_name, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
+	var stay: Label = _txt("S  BACK TO %s" % from_name.to_upper(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
 	stay.name = "OptionStay"
 	v.add_child(stay)
-	var go: Label = _txt(tr("G  GO     move up to %s") % to_name if can_go else tr("GO     not possible now"), UiTheme.font_px(UiTheme.BODY),
+	var go: Label = _txt("G  MOVE IN" if can_go else "MOVE IN: not possible now", UiTheme.font_px(UiTheme.BODY),
 		Palette.CELL_ACID if can_go else Palette.TEXT_LO)
 	go.name = "OptionGo"
 	v.add_child(go)

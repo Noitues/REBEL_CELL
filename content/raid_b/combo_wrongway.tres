@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "WRONGWAY"
+title = "WRONG WAY"
+needs = "FALSE ORDERS + ONE WAY street"
+text = "The street they run down beside it shuts behind them for {n}."
+by = Array[String](["ORDERS"])
+with = Array[String](["ONEWAY"])
+family = "TALK"
+state = "RUN"
+effect = "SHUT"
+n = PackedInt32Array(6, 12, 16, 16)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

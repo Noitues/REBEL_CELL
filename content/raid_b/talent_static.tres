@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaidBTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_talent_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "STATIC"
+title = "STATIC BURST"
+cls = "HACKER"
+signature = true
+at_post = false
+kind = "DARK"
+text = "BLACKOUT moves along with the first unit it catches."

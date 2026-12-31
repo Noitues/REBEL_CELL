@@ -5,7 +5,7 @@ map (slice 3) does. The rule already runs: every won netrun puts a level into th
 
 ## Levels (ruled by the orchestrator, 31 Dec; open for the designer)
 
-- **A won netrun gives one level, the player says whom** (J2.12: LEVELS_WON 1, MAX_LEVEL 5, both in `b_cell_config.tres`). A lost run gives none, and the raid gives none.
+- **A won netrun gives one level, the player says whom** (J2.12: LEVELS_WON 1, MAX_LEVEL 5, both in `b_levels_config.tres`). A lost run gives none, and the raid gives none.
 - They lie in one pool until given. The chevrons stand at everybody who could take one, as in the approved film with two people.
 - The offer is the port's own. In the port everybody starts with their signature, so each level is one of three sheets: a MAJOR and two MINORs.
 - **The wheel is full at level 4.** The sheet of level 5 replaces stickers that are there (`sheetFull`, the port's own rule for a full wheel).

@@ -3,7 +3,7 @@ extends Control
 ## The hand at the lower left: the people who can be sent, or what the market sells, in the same places. It also carries every photo
 ## that is not in it: on its way, beside the place picked, at the place they hold.
 
-const SEND := "SEND" # TR
+const CREW := "CREW"
 const MARKET := "MARKET" # TR
 ## How far below its place a card waits that is not in the hand (px).
 const UNDER := 170.0
@@ -26,6 +26,10 @@ var hot := -1
 var hot_posted := -1
 var refused := -1
 var money := 0
+## What to do, said to somebody who has never done it ("": nothing).
+var hint := ""
+## What the run that is told now has changed of it: it stands beside the number.
+var earned := 0
 var _stand: Array[String] = []
 var _from: Array[Vector4] = []
 var _flights: Array[Dictionary] = []
@@ -232,7 +236,7 @@ func _goal(i: int, slot: int, where: String) -> Vector4:
 	if where == "up" or (slot == hot and not choice.market and not model.crew[i].get("lost", false)):
 		home.y -= look.lift
 	else:
-		home.y -= look.ask_lift * moves.at("ask")
+		home.y -= look.lift * 0.5 if hinting() else look.ask_lift * moves.at("ask")
 	return home
 
 
@@ -253,7 +257,7 @@ func photo_at(p: Vector2) -> int:
 	return -1
 
 
-## The tab at px `p`: 0 SEND, 1 MARKET, -1 none.
+## The tab at px `p`: 0 CREW, 1 MARKET, -1 none.
 func tab_at(p: Vector2) -> int:
 	for k in 2:
 		if _tab(k).grow(6.0).has_point(p):
@@ -263,9 +267,9 @@ func tab_at(p: Vector2) -> int:
 
 func _tab(k: int) -> Rect2:
 	var font := Palette.display()
-	var first := font.get_string_size(tr(SEND), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
-	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
-	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, 26))
+	var first := font.get_string_size(CREW, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
 
 func _draw() -> void:
@@ -273,21 +277,44 @@ func _draw() -> void:
 		return
 	var on := moves.at("tab")
 	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
-	if on > 0.0:
-		room.size.x += 62.0 * on
+	var sum := "$%d" % money
+	var wide := Palette.display().get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	room.size.x += 18.0 + wide
 	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
 	for k in 2:
 		var r := _tab(k)
-		CityViewSigns.words(self, tr([SEND, MARKET][k]), r.position + Vector2(0, 19), look.text_name, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+		CityViewSigns.words(self, [CREW, tr(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
-	draw_rect(Rect2(line.position + Vector2(0, 24), line.size), Palette.CELL_PINK)
-	if on > 0.5:
-		CityViewSigns.words(self, "$%d" % money, _tab(1).end + Vector2(18, -7), look.text_name, Palette.CELL_ACID)
+	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
+	var at := _tab(1).end + Vector2(18, -8)
+	CityViewSigns.words(self, sum, at, look.tabs_px, Palette.CELL_ACID)
+	if earned != 0:
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(wide + 22.0, 0), look.tabs_px, Palette.STICKER_SAFE)
 	var in_hand := model.in_hand()
+	if hinting():
+		_hint(look.hand_at + Vector2((in_hand.size() - 1) * look.hand_step + look.card_size.x, 0) + look.hint_at)
 	for s in in_hand.size():  # where somebody was taken from
 		var i := in_hand[s]
 		if not choice.market and (i == held or (i == choice.person and choice.site != CityViewModel.NOWHERE)):
 			_slot(Rect2(look.hand_at + Vector2(s * look.hand_step, 0), look.card_size), model.crew[i]["sign"])
+
+
+## Nobody is chosen yet, and somebody has to be told that this is how it goes.
+func hinting() -> bool:
+	return hint != "" and not choice.market and choice.person == CityViewChoice.NOBODY and held == CityViewChoice.NOBODY and not model.at_hand().is_empty() \
+			and model.raid.is_empty() and not model.places().is_empty()
+
+
+## The line in marker beside the photos, underlined, with an arrow up to the city.
+func _hint(at: Vector2) -> void:
+	var font := Palette.hand()
+	var wide := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
+	draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
+	draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
+	var tip := at + Vector2(wide + 58.0, -48.0)
+	for w: Array in [[9.0, Palette.VINYL_EXTRUDE], [4.0, Palette.STICKER_SAFE]]:
+		draw_polyline(PackedVector2Array([at + Vector2(0, 9), at + Vector2(wide + 8.0, 6), at + Vector2(wide + 38.0, -12), tip]), w[1], w[0], true)
+		draw_polyline(PackedVector2Array([tip + Vector2(-17, 7), tip, tip + Vector2(1, 19)]), w[1], w[0], true)
 
 
 func _slot(r: Rect2, sign_name: String) -> void:

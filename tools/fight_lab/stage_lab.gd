@@ -3,13 +3,16 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 40 res://tools/fight_lab/stage_lab.tscn -- [--seed=2] [--rooms=2] [--turns=1] [--run=0]
 ## `--turns`: how many turns of a fight are played before it is won by the dev move. `--run`: how many runs are passed over first.
 ## `--want=<kind>`: goes into such a room wherever there is one.
+## `--hq`: the run at their HQ, at its last fight.  `--hq=street`: at its first choice.
+## `--lose`: the first fight is lost instead.
 ## `--out=<dir>`: pictures of the moments instead, `--short`: only the last of each way in; `--boss`: straight to the last room of a tier 3 street.
 
 const GAME := preload("res://scenes/b/b_game.tscn")
 const LOOKS := 0.8
 ## Seconds of the ways that are kept as pictures.
-const WAY_IN: Array[float] = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+const WAY_IN: Array[float] = [0.3, 0.55, 0.75, 0.95, 1.35, 1.5, 1.6, 1.68, 1.78]
 const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
+const DRAINS: Array[float] = [0.05, 0.15, 0.3, 0.45]
 ## The last picture of a way in, this long before its end (s).
 const JUST_BEFORE := 0.02
 const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
@@ -31,12 +34,15 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(_out)
 	AudioDirector.muted = true
 	BJumpDriver.enable()
+	await get_tree().process_frame
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child(_game)
 	_pilot = BJumpDriver.new()
-	var to := BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
+	var to := BJumpDriver.CAMPAIGN_BOSS if _args.has("hq") else BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
 	_pilot.gs = BJumpDriver.reach(to) if to != "" else BCampaignSession.new_campaign(int(_args.get("seed", "2")), null, null, Callable(), true)
+	if _args.get("hq", "") == "street":
+		_pilot.gs = _hq_street()
 	_pass_over(int(_args.get("run", "0")), to != "")
 	_game.gs = _pilot.gs
 	_game.refresh()
@@ -54,6 +60,14 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## The run at their HQ, before its first choice.
+func _hq_street() -> BCampaignSession:
+	_pilot.gs = BJumpDriver.reach(BJumpDriver.HQ_READY)
+	while _pilot.gs.c.screen != BCampaignState.SCREEN_NETRUN:
+		_pilot.gs.move(_pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	return _pilot.gs
+
+
 ## Plays on without pictures to the street of run `n`.
 func _pass_over(n: int, there: bool) -> void:
 	var gone := 0
@@ -68,7 +82,7 @@ func _pass_over(n: int, there: bool) -> void:
 func _choose() -> void:
 	var id := _pilot.next_move(BJumpDriver.NETRUN_BOSS).trim_prefix("go:")
 	for other: String in _game.stage.run.options:
-		if String(_game.stage.view.data.rooms()[other]["kind"]) == String(_args.get("want", "")):
+		if _game.stage.view.overlay.kind_name(other) == String(_args.get("want", "")):
 			id = other
 	_game.stage.view.select(id)
 	await _look("chosen")
@@ -94,21 +108,23 @@ func _room() -> void:
 		if fight != null and fight.controller.outcome() != "":
 			await _wait(LOOKS)
 			await _still("over")
-		_game.apply_intent(_pilot.next_move(BJumpDriver.NETRUN_BOSS))
-		await _opens()
+		var lose := fight != null and fight.controller.outcome() == "" and _args.has("lose")
+		_game.apply_intent(BJumpDriver.DEV_LOSE if lose else _pilot.next_move(BJumpDriver.NETRUN_BOSS))
+		await _moves()
 	await _way(WAY_OUT, "out")
 
 
-## The lock of a won fight breaks.
-func _opens() -> void:
-	var o := _game.stage.opening
+## The lock of a won fight breaks; that of a lost one becomes all theirs.
+func _moves() -> void:
+	var o: LockMove = _game.stage.opening if _game.stage.opening != null else _game.stage.losing
 	if o == null or not o.playing:
 		return
 	if _out != "":
+		var at := OPENS if o is LockOpening else DRAINS
 		o.set_process(false)
-		for t in OPENS.slice(0, 0 if _args.has("short") else OPENS.size()):
+		for t in at.slice(0, 0 if _args.has("short") else at.size()):
 			o._process(t - o._t)
-			await _still("opens_%03d" % int(t * 100.0))
+			await _still("%s_%03d" % ["opens" if o is LockOpening else "drains", int(t * 100.0)])
 		o.set_process(true)
 	while is_instance_valid(o) and o.playing:
 		await get_tree().process_frame

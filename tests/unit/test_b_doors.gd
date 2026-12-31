@@ -303,3 +303,14 @@ func test_the_new_page_offers_the_same_city_until_a_campaign_has_begun() -> void
 	_title().press_new()
 	await _new_page()
 	assert_eq(int(_title().choices.plan()["seed"]), first, "leafing through the menu builds no city after city")
+
+
+func test_the_options_of_the_title_are_the_page_pause_opens() -> void:
+	_title().show_options()
+	var pages := _title().find_children("*", "OptionsSpread", true, false)
+	assert_eq(pages.size(), 1)
+	(pages[0] as OptionsSpread).back_button.pressed.emit()
+	assert_null(_title()._overlay)
+	_title().confirm_quit()
+	assert_true(_title()._confirm is NoteConfirm, "a question is a note, too")
+	_title()._confirm.cancelled.emit()

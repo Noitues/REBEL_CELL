@@ -1,5 +1,5 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
-//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
+//   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | late | extras | works | book
 //   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gateplan | gatebreak | full | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
@@ -172,9 +172,9 @@ function frame(s, ev, did) {
 }
 
 /** A plain player: roadblocks where they lengthen the way most, traps on the way ahead, each sprung when it reaches the most. */
-function play(s, stays) {
-  const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); board(s, ''); if (s.phase === 'crew') s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
-  shot(null, '');
+function play(s, stays, posts) {
+  const f = [], shot = (ev, did) => f.push(frame(s, ev, did)); board(s, ''); if (posts) { shot(null, ''); for (const q of s.crew.slice()) { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') { S.post(s, p.d, q.sign); shot(null, 'post'); } } } if (s.phase === 'crew') s.crew.forEach(q => { const p = s.places.find(x => !S.staffed(s, x.d)); if (p && s.phase === 'crew') S.post(s, p.d, q.sign); });
+  if (!posts) shot(null, '');
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
     if (s.phase === 'stay') { S.stay(s, !!stays); shot(null, 'stay'); continue; }
     if (s.phase === 'plan') {
@@ -196,6 +196,7 @@ if (wants('raids')) write('city.json', city());
 if (wants('book')) write('book.json', book());
 
 /** Raid number `raid` (0 to 3) on the ground and with the crew a campaign has at `jump` (false, 'raid2' or 'last'). */
+let dealt = null; // what the raid that is played was given: {seed, opts}
 let camp = null; // the campaign of the raid that is played
 /** After the raid: which plays may be kept, and where each would go; then the board with the first of them built. */
 function picked(s) {
@@ -228,7 +229,8 @@ function setUp(seed, jump, raid, built) {
   }
   if (built) built(c, target, base);
   camp = c;
-  return S.newRaid(S.raidSeed(c.seed, raid), { raid, hard: raid > 0, power: c.power, gone: c.gone, world: c.seed, held: c.held, open: c.open, lasting: c.lasting, target, base, crew: c.crew, standing: c.standing, hq: c.hq });
+  dealt = { seed: S.raidSeed(c.seed, raid), opts: JSON.parse(JSON.stringify({ raid, hard: raid > 0, power: c.power, gone: c.gone, world: c.seed, held: c.held, open: c.open, lasting: c.lasting, target, base, crew: c.crew, standing: c.standing, hq: c.hq })) };
+  return S.newRaid(dealt.seed, JSON.parse(JSON.stringify(dealt.opts)));
 }
 // Three points of a campaign: the first raid, a middle raid and the last one (two sites, then the HQ). Of the seeds
 // tried, the one whose raid shows the most combos, named ones first, is kept: the board has to be able to show them.
@@ -299,9 +301,10 @@ function pick(name, run) {
   let best = null, oops = false; const t0 = Date.now();
   for (const [jump, raid] of run.raids || (run.first ? [[false, 0]] : []).concat(run.only ? [] : [['raid2', 1], ['raid2', 2]])) for (let seed = 1; seed <= run.seeds; seed++) for (const how of run.ways) {
     let s, f; try { s = setUp(seed, jump, raid, run.built); f = s && run.go(s, how); } catch (e) { if (!oops) console.log("  skipped:", String(e.stack).slice(0, 300)); oops = true; continue; } if (!f) continue;
-    const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid };
+    const v = kindsNear(f) + (run.worth ? run.worth(f) : 0); if (!best || v > best.v) best = { v, seed, s, f, how, raid, dealt };
   }
   if (!best) return console.log(name, 'nothing'); const o = board(best.s, name); o.campaign_seed = best.seed; o.frames = best.f; write('raid_' + name + '.json', o);
+  if (run.order) { const { lasting, held, open, world, map, ...base } = best.s.streets; write('order_' + name + '.json', { ...best.dealt, opts: { ...best.dealt.opts, base } }); } // for a raid by the game's own rules
   console.log('  seed', best.seed, 'raid', best.raid, 'way', best.how.join(), 'worth', best.v, '|', best.f.map(q => q.did + (q.combos.length ? ':' + q.combos.map(c => c.kind) : '')).join(' '), (Date.now() - t0) + 'ms');
 }
 const WAYS = []; for (const at of [4, 6]) for (const gap of [-1, 1, 2]) for (const wait of [1, 2]) WAYS.push([at, gap, wait]);
@@ -338,6 +341,9 @@ function byHand(s) {
 }
 const mOf = s => S.mapOf(s);
 RICH = true; pick('hand', { seeds: 5, ways: ONCE, first: true, go: byHand });
+/** The third raid of a campaign from the first post to what is kept: four in the crew, a commander, three groups, every kind of trap laid if it can be. */
+pick('late', { seeds: 24, ways: ONCE, raids: [['raid2', 2]], order: true, go: s => { if (s.crew.length < 4) return null; const f = play(s, false, true), q = f[f.length - 1]; if (q.phase !== 'done' || !q.units.some(u => u.kind === 'COMMANDER' && u.came >= 0) || new Set(q.units.filter(u => u.came >= 0).map(u => u.group)).size < 3) return null; return f.concat(picked(s), kept(s)); },
+  worth: f => new Set([].concat(...f.map(q => q.traps.map(t => t.kind)))).size * 40 + new Set([].concat(...f.map(q => q.combos.filter(c => c.word).map(c => c.kind)))).size * 10 });
 /** A GUNNER on duty drives a roadblock elsewhere, and the frame says who did it. */
 const gunner = c => { c.crew = c.crew.map((q, i) => i ? q : Object.assign({}, q, { kind: 'GUNNER' })); };
 pick('moved', { seeds: 12, ways: ONCE, built: gunner, go: s => { const f = byHand(s); if (!f) return null; const i = f.findIndex(q => q.did === 'moved' && (q.by || []).some(b => b.act === 'moved')); return i < 3 ? null : f.slice(i - 3, i + 4); } });

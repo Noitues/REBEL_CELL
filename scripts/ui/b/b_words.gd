@@ -23,6 +23,11 @@ static func why(r: Dictionary) -> String:
 		"rule", "junk":
 			var t: String = clean_text(String(r.get("text", "")))
 			return t if t != "" else _t(TranslationServer.translate("The payload's own rule refuses it."))
+		"level_refused":
+			match String(r.get("rule", "")):
+				"highest": return "Level %d is the highest." % int(r.get("max", 0))
+				"none_to_give": return "No level to give: a won run brings one."
+				"nothing_to_offer": return "Nothing is left to learn."
 		"workshop_refused":
 			match String(r.get("rule", "")):
 				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))
@@ -215,7 +220,7 @@ static func code_word(code: String) -> String:
 		"site_claimed": return _t(TranslationServer.translate("Already yours."))
 		"no_such_operative": return _t(TranslationServer.translate("Pick an operative first."))
 		"out_of_reach": return _t(TranslationServer.translate("Out of reach from where this operative is stationed."))
-		"advance_pending": return _t(TranslationServer.translate("Choose stay or advance first."))
+		"advance_pending": return "First choose: MOVE IN or BACK."
 		"no_advance": return _t(TranslationServer.translate("Nothing to advance into."))
 		"crew_full": return _t(TranslationServer.translate("The crew is full."))
 		"not_offered": return _t(TranslationServer.translate("Not on offer."))

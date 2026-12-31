@@ -347,7 +347,7 @@ func _seek_house() -> void:
 	for l: Light3D in _near:
 		l.light_energy = float(_near[l]) * lerpf(1.0, _look.near_lamps, 1.0 - theirs if edge == RunEndStage.TAKEN else _k(&"dark"))
 	# Behind a lost fight the street already stands as it will be seen.
-	var near := 1.0 if edge == RunEndStage.DOWN else smoothstep(0.0, 1.0, _k(&"push"))
+	var near := 1.0 if edge in RunEndStage.FROM_FIGHT else smoothstep(0.0, 1.0, _k(&"push"))
 	var from := _pose if _hero == null else _pose.mix(_hero, near)
 	street.rig.set_pose(from.mix(_pose_in, smoothstep(0.0, 1.0, _k(&"creep"))))
 	if _edge != null:

@@ -80,7 +80,7 @@ func test_title_with_a_save_continues_it() -> void:
 	assert_null(t.find_child("Continue", true, false), "stickers alone: no CRT chip beside BREACH")
 	t.call("confirm_quit")
 	var q := t.get("_confirm") as ConfirmDialog
-	assert_true(q.yes_button is SendItSticker and q.no_button is SendItSticker, "the quit dialog is two stickers")
+	assert_true(q.yes_button is VerbSticker and q.no_button is VerbSticker, "the quit dialog is two stickers")
 	q.queue_free()
 	t.set("_confirm", null)
 	assert_true(t.call("press_continue"))

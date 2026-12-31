@@ -8,8 +8,6 @@ doctrine_on = true
 slots_max = 6
 pick_n = 3
 milestones = PackedStringArray("tier:1", "held:1", "hack:1", "netruns:5", "tier:2", "netruns:10")
-levels_won = 1
-level_max = 5
 bench_talents = {
 "BANK": {
 "effect": "credits",

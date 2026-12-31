@@ -24,6 +24,8 @@ var _heard: RaidBoardCard  # one of the cards whose press is heard
 var _held_for := 0.0  # seconds STEP has been held down
 var _ran := false  # it walked on by itself: letting go is no press
 var _news := false  # this frame has something to decide
+## The rules themselves say when there is something to decide (`decide`), not the frames.
+var ruled := false
 
 
 func opening(_model: RaidBoardModel) -> void:
@@ -46,7 +48,8 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	_knocks.clear()
 	_listen()
 	var known: Array = frame.get("groups_known", [])
-	_news = _asks(before, frame)
+	if not ruled:
+		_news = _asks(before, frame)
 	if jump or Settings.reduce_motion or not frame["phase"] in ["crew", "plan", "run"]:
 		view._column.show_known(known)
 		view._column.ink(0.0)
@@ -143,8 +146,18 @@ func _start() -> void:
 	_started = true
 
 
+## Whether the next frame has something to decide: whoever holds STEP down stops there, and after START nobody takes the first step for the player.
+func decide(yes: bool) -> void:
+	_news = yes
+
+
+## They go, unless something can be done before they do: then STEP waits for the player.
 func _set_off() -> void:
 	if not _setting_off:
+		return
+	if ruled and _news:
+		_setting_off = false
+		_show_go()
 		return
 	view.fuse.light(false)
 	view.go_pressed.emit()  # whoever owns the rules answers with their first step

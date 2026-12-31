@@ -171,6 +171,38 @@ func points(what: String) -> PackedVector2Array:
 	return out
 
 
+## The camera turns so that a STAMPEDE runs across the picture, not into it.
+func turns() -> int:
+	var now := view.marks.coming()
+	if looks("maker", now).is_empty():
+		return 0
+	var first := RaidBoardRams.unit_of(now, packs(view.model, now)[0][0])
+	var back: Array = first.get("way_back", [])
+	return across(view.model.corners[int(back[0]) if not back.is_empty() else int(first["came"])] - view.model.corners[int(first["corner"])], view.look)
+
+
+## To which side (1, -1) the camera turns from where it stands in the street, so that `way` runs more across the picture.
+static func across(way: Vector2, look: RaidBoardLookData) -> int:
+	var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+	var right := Vector2(sin(yaw), cos(yaw))
+	var into := Vector2(cos(yaw), -sin(yaw))
+	return 1 if way.dot(right) * way.dot(into) >= 0.0 else -1
+
+
+## The loop of a STAMPEDE holds the end of the jam and those who run from it: what did it and what came of it.
+func loop_round(combo: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if combo["word"] != CROWDED or _pack.is_empty():
+		return out
+	for id in _pack:
+		out.append(_on_way(_run_way, (_file[id] as Vector2) + Vector2(_n(&"RUN_LOOP"), 0.0)))
+	var first := RaidBoardRams.unit_of(view.marks.frame(), _pack[0])
+	var from := view.model.corners[int(first["corner"])]
+	for far: float in [_n(&"JAM_SEEN") * 0.4, _n(&"JAM_SEEN")]:
+		out.append(from.move_toward(looks("maker", view.marks.frame())[0], far))
+	return out
+
+
 func cue(q: Dictionary) -> void:
 	if q.get("what", "") == "SHOVE" and not Settings.reduce_motion:
 		_shove = 0.0

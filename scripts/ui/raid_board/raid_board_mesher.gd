@@ -4,7 +4,7 @@ extends RefCounted
 ## Pure geometry from the city and the look; the materials carry the light.
 
 ## A ribbon's kind, as `raid_street.gdshaderinc` reads it.
-enum Ribbon { CITY, PLAN, PLAN_TUNNEL, PLAN_BRIDGE, PLAN_DECK, PLAN_SHUT, BORDER, DECK }
+enum Ribbon { CITY, PLAN, PLAN_TUNNEL, PLAN_BRIDGE, PLAN_DECK, PLAN_SHUT, BORDER, DECK, PLAN_BARRED }
 
 ## Heights of the flat layers in metres, so none fights another.
 ## The bare ground under the blocks, and how far past the screen it reaches.
@@ -871,6 +871,14 @@ func lit(lines: Array[PackedVector2Array]) -> ArrayMesh:
 	_clear()
 	for i in lines.size():
 		_ribbon(lines[i], look.plan_half, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN, i)
+	return _mesh()
+
+
+## The streets `lines` of the plan as nobody gets through them, over it.
+func shut(lines: Array[PackedVector2Array]) -> ArrayMesh:
+	_clear()
+	for i in lines.size():
+		_ribbon(lines[i], look.plan_half, PLAN_Y + LIT_OVER, look.plan_line, Ribbon.PLAN_BARRED, i)
 	return _mesh()
 
 

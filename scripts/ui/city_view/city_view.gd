@@ -390,13 +390,29 @@ func _apply() -> void:
 	_over.queue_redraw()
 
 
+## What is open flares once, from our HQ outward: here somebody can go now.
+func call_out() -> void:
+	var home := stage.at(CityViewModel.HOME)
+	var all := model.places()
+	all.sort_custom(func(a: int, b: int) -> bool:
+		var da := home.distance_squared_to(stage.at(a))
+		var db := home.distance_squared_to(stage.at(b))
+		return a < b if da == db else da < db)
+	for n in all.size():
+		var key := "call%d" % all[n]
+		moves.put(key, 0.0)
+		if not moves.instant:
+			moves.go(key, 1.0, look.call_seconds * 0.3, n * look.call_step)
+			moves.then(key, 0.0, look.call_seconds * 0.7)
+
+
 func _lamps() -> void:
 	if model == null:
 		return
 	var out := []
 	for id in model.places():
 		var p := stage.at(id)
-		out.append(Vector4(p.x, p.y, look.lamp_reach, moves.at("lamp%d" % id) * moves.at("come%d" % id, 1.0) * lamp_share))
+		out.append(Vector4(p.x, p.y, look.lamp_reach, (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * lamp_share))
 	stage.set_spots(out)
 
 

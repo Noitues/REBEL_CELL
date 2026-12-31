@@ -9,6 +9,7 @@ func run() -> int:
 	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy22_implant_halves() + _sy35_pga2_schema() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas() + _fwb1_fw_schemas() + _fwb9_seam_config() + _fwb12_campaign_map() + _fwb16_loot_config() \
 		+ _raid_board_look() \
 		+ _raid_end_look() \
+		+ _levels_config() \
 		+ _city_news_look() \
 		+ _run_end_look() \
 		+ _opening_look() \
@@ -21,6 +22,7 @@ func run() -> int:
 		+ _world() \
 		+ _raid_b_ground() \
 		+ _raid_b() \
+		+ _raid_b_after() \
 		+ _raid_to_posts_look() \
 		+ _title_city_look() \
 		+ _first_night_look() \
@@ -2209,6 +2211,20 @@ func _raid_board_look() -> int:
 	return fails
 
 
+func _levels_config() -> int:
+	var fails := 0
+	var cfg: BLevelsConfigData = load(BLevelsConfigData.CONFIG_PATH)
+	if cfg == null or not cfg.validate().is_empty():
+		fails += 1
+	var bad := BLevelsConfigData.new()
+	bad.levels_won = -1
+	bad.level_max = 0
+	print("Levels config, bad values (expect 2): ", bad.validate().size())
+	if bad.validate().size() != 2:
+		fails += 1
+	return fails
+
+
 func _raid_end_look() -> int:
 	var fails := 0
 	var lk: RaidEndLookData = load("res://content/config/raid_end_look.tres")
@@ -2423,7 +2439,23 @@ func _raid_b_ground() -> int:
 	return fails
 
 
-## RaidBData (the numbers of the slow-burn raid) and its classes: what is shipped validates, bad values are refused.
+## RaidBAfterData (what stays after a raid, what is bought for one): the shipped numbers validate, bad ones are refused by name.
+func _raid_b_after() -> int:
+	var fails := 0
+	var d: RaidBAfterData = load(RaidBAfterData.CONFIG_PATH)
+	if d == null or not d.validate().is_empty():
+		fails += 1
+	var bad: RaidBAfterData = d.duplicate()
+	bad.plays = 0
+	bad.trap = Vector3i(0, 10, 2)
+	bad.on_corner = PackedStringArray(["TOWER"])
+	print("After the raid, bad values (expect 3): ", bad.validate().size())
+	if bad.validate().size() != 3:
+		fails += 1
+	return fails
+
+
+## RaidBData (the numbers of the slow-burn raid), its classes, combos and talents: what is shipped validates, bad values are refused.
 func _raid_b() -> int:
 	var fails := 0
 	var d: RaidBData = load(RaidBData.CONFIG_PATH)
@@ -2432,8 +2464,13 @@ func _raid_b() -> int:
 	var bad: RaidBData = d.duplicate()
 	bad.smash = 0
 	bad.troopers = PackedInt32Array([3])
+	bad.trap_reach = {"JAM": 0}
 	var nobody := RaidBClassData.new()
-	print("The slow-burn raid, bad values (expect 2, 2): ", bad.validate().size(), ", ", nobody.validate().size())
-	if bad.validate().size() != 2 or nobody.validate().size() != 2:
+	var nothing := RaidBComboData.new()
+	nothing.n = PackedInt32Array([1, 2])
+	var idle := RaidBTalentData.new()
+	idle.kind = "TRUCK"
+	print("The slow-burn raid, bad values (expect 6, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "GATEJAM"
+title = "GATE JAM"
+needs = "STEEL GATE shut on a crowd"
+text = "Everyone within {r} of the gate is stuck {n}."
+by = Array[String](["GATE"])
+with = Array[String]([])
+family = "ROADS"
+state = "ATGATE"
+effect = "STUCK"
+n = PackedInt32Array(4, 8, 11, 11)
+r = PackedInt32Array(1, 1, 2, 2)
+x = PackedInt32Array()
+b = PackedInt32Array()

@@ -97,6 +97,21 @@ static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool =
 	host.add_child(_tape(chip, d, key))
 
 
+## The post-it of `d` by itself, whole, at most `w` px wide: for a place where it would cover what it explains. It hangs at `at`.
+static func loose_note(d: BImplantData, at: Vector2, w: float) -> Control:
+	var p := _post_it(Rect2(), d, absi(d.id.hash()), w, true, 0.0, true, 0.0, true)
+	p.position = at
+	p.show_behind_parent = false
+	# Outside the tree a wrapped label says a height of its own that is not true yet: the paper is as tall as its text.
+	var l := p.get_child(0) as Label
+	var tall := Palette.hand().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, UiTheme.font_px(UiTheme.CAPTION), -1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y
+	l.custom_minimum_size = Vector2(l.size.x, tall)
+	l.size = l.custom_minimum_size
+	p.size.y = tall + POST_PAD * 2.0
+	return p
+
+
 static func _jitter(key: int, salt: int) -> float:
 	return float((key >> salt) % 2001) / 1000.0 - 1.0
 

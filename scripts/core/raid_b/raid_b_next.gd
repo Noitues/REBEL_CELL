@@ -43,12 +43,16 @@ func order(w: RaidBWorld, stand: RaidBStand, kind: int, hard: bool) -> RaidBOrde
 	o.open = found.open
 	o.streets = found.streets
 	o.lasting = stand.lasting.slice(0, stand.lasting.size() - found.dropped)
+	o.standing_blocks = stand.standing_blocks
+	o.standing_traps = stand.standing_traps
 	o.crew = stand.crew
+	o.talents = stand.talents
 	o.upgrades = stand.upgrades
 	o.locks = stand.locks
 	o.hq = stand.hq
 	o.more = rules.wave_evidence[kind] + (stand.late * rules.late_evidence if last else 0)
 	o.burned = stand.burned
+	o.early = stand.early
 	o.dealt = rules.pack_cards if stand.pack else 0
 	return o
 

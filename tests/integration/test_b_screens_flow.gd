@@ -266,22 +266,29 @@ func test_hq_opens_from_the_map_and_its_moves_answer_on_it() -> void:
 	var open: Button = game.view.find_child("OpenHq", true, false)
 	assert_not_null(open, "the map has the HQ button")
 	open.pressed.emit()
-	var hq: Control = game.overlay
-	assert_true(hq is BHqScreen, "the HQ workshop opens over the map")
+	var hq := game.overlay as HqTable
+	assert_not_null(hq, "HQ opens over the map")
+	assert_eq(hq.get_global_rect(), game.get_global_rect(), "it takes the whole screen")
 	var n0: int = game.gs.inputs.size()
-	var shop: Button = (hq as BHqScreen).buttons.get("shop:heat")
-	if shop == null:
-		shop = (hq as BHqScreen).buttons.get("ws:inv")
-	assert_not_null(shop)
+	hq.pick(HqTable.CHEST)
+	hq.finish()
+	var shop: VerbSticker = (hq.page as HqChestPage).leaves[0].buttons["shop:heat"]
 	if shop.disabled:
-		var r: Dictionary = game.apply_intent("shop:heat")
-		hq.call("show_result", "shop:heat", r)
+		hq.intent.emit("shop:heat")
+		assert_true(hq.refusal() != "", "the table says why not")
 	else:
 		shop.pressed.emit()
 	assert_eq(game.gs.inputs.size(), n0 + 1, "the HQ move went through the session")
-	assert_ne(String(hq.get("note")), "", "the HQ shows the answer")
-	(hq as BHqScreen).back()
-	assert_null(game.overlay, "BACK closes the HQ")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_viewport().push_input(esc, true)
+	hq.finish()
+	assert_eq(hq.picked_place, -1, "Esc puts the book back")
+	assert_eq(game.overlay, hq, "and HQ stays open")
+	get_viewport().push_input(esc, true)
+	assert_null(game.overlay, "Esc on the table closes HQ")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP)
 
 

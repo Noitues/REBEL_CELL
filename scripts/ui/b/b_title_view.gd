@@ -225,7 +225,7 @@ func _titled(word: String, content: Control) -> VBoxContainer:
 func confirm_delete(which: int) -> void:
 	if _busy():
 		return
-	var d := ConfirmDialog.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "DELETE SLOT", "It cannot be brought back.", true)
+	var d := NoteConfirm.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "It cannot be brought back.", true)
 	_ask(d, func() -> void:
 		game.slots.delete(which)
 		if which == slot or slot == 0:
@@ -606,25 +606,17 @@ func press_default_verb() -> void:
 
 # --- MORE actions ------------------------------------------------------------------------------
 
-## Options over the title (the kit's settings panel); closing it brings the title back.
+## Options over the title: the same spread of the notebook that PAUSE opens. Closing it brings the title back.
 func show_options() -> void:
 	if _busy():
 		return
-	var box := MarginContainer.new()
+	var box := CenterContainer.new()
 	box.name = "OptionsPage"
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(centre)
-	var panel := SettingsPanel.new(true)
-	panel.context = tr("TITLE")
-	box.add_theme_constant_override("margin_top", ceili(panel.sticker_rise()))
-	panel.max_height = size.y - panel.sticker_rise() - PAGE_MARGIN.y * 2.0
-	panel.max_width = size.x - PAGE_MARGIN.x * 2.0
-	panel.show_section(panel.section)
-	panel.closed.connect(close_options)
-	centre.add_child(panel)
+	var spread := OptionsSpread.new()
+	spread.closed.connect(close_options)
+	box.add_child(spread)
 	_margin.visible = false
 	_scrim.hide()
 	ticker.visible = false
@@ -645,7 +637,7 @@ func close_options() -> void:
 ## Quit asks first (a quit by a stray key is not wanted).
 func confirm_quit() -> void:
 	if not _busy():
-		_ask(ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", ""), game.leave_program)
+		_ask(NoteConfirm.new("Quit REBEL_CELL?", "QUIT", "KEEP GOING", "", false), game.leave_program)
 
 
 ## The folder of the session logs in the system's own file browser.

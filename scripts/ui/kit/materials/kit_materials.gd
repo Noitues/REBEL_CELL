@@ -44,6 +44,10 @@ const ALL: Dictionary = {
 	&"binary_bits": {"component": "BinaryBits", "tier": T2,
 		"shaders": ["res://shaders/kit/binary_bits.gdshader"],
 		"motions": [&"bits_flight"]},
+	# A lost fight's ring runs empty (LockLosing). Static shader (driven by `gone`, no clock).
+	&"lock_drain": {"component": "LockLosing", "tier": T0,
+		"shaders": ["res://shaders/kit/lock_drain.gdshader"],
+		"motions": []},
 	&"toon_ink": {"component": "ToonInkMaterial", "tier": T0,
 		"shaders": ["res://shaders/kit/toon_ink.gdshader", "res://shaders/kit/toon_ink_hull.gdshader"],
 		"motions": []},

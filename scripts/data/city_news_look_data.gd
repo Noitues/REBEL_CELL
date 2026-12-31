@@ -32,7 +32,7 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 
 @export_group("Way back (E1)")
 ## One flight, no cut, from the street to the city; then a breath.
-@export var rise: float = 2.2
+@export var rise: float = 1.7
 @export var breath: float = 0.15
 ## How far (metres) the one lit block reaches as the camera leaves it, and at the end of the flight: it grows, or the picture leaves nothing of it.
 @export var light_reach: Vector2 = Vector2(130, 480)
@@ -47,6 +47,9 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 ## Where the photo hangs over the street when no picture of the run's end hung it up: its middle (px) and size, clear of the light that runs through the middle.
 @export var wall_at: Vector2 = Vector2(1130, 560)
 @export var wall_size: float = 1.0
+## The credits count to what they are now once the camera is up, in so many seconds; then the difference still stands beside them for `money_stays`.
+@export var money_seconds: float = 0.6
+@export var money_stays: float = 0.6
 @export var photo_shrinks: float = 0.3
 ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
 @export var dying_from: float = 1200.0

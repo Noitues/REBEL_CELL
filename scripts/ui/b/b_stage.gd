@@ -19,12 +19,19 @@ signal stands
 
 ## The pages whose things stay lying in the room when we leave it.
 const LEFT_IN_ROOM: Array[String] = [BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE]
+## The signs of the street come in once it stands (s).
+const SIGNS_S := 0.2
 
 var view: WorldRouteView = null
 var passage: RoomPassage = null
 ## The lock on the door of the room of a fight, and its opening while and after that is won.
 var lock: RoomLock = null
 var opening: LockOpening = null
+## What a lost fight leaves on the door: the ring, all of it theirs, and an empty hub.
+var losing: LockLosing = null
+## `func(gs: BCampaignSession) -> RunEndStage`: makes the picture a run ends with, already played, when its fight was just lost; null: the page of the screen comes
+## instead. Empty until the run's end is joined (slice 5).
+var end_of_run := Callable()
 ## The run as it was shown last; null in no run.
 var run: RunOnStreet = null
 
@@ -36,6 +43,7 @@ var _in_room := false
 var _wheel: Dictionary = {}
 var _pick := ""
 var _left_screen := ""
+var _held: PictureHold = null
 
 
 func _init() -> void:
@@ -74,6 +82,7 @@ func show_run(gs: BCampaignSession) -> bool:
 
 ## The run is over or put away: the street goes. `keep`: it stays standing in the World, because the city takes the camera up out of it (`BCityPage`).
 func leave(keep: bool = false) -> void:
+	_let_go()
 	_drop_passage()
 	_shut()
 	if view != null:
@@ -127,20 +136,36 @@ func _open(now: RunOnStreet, key: String) -> bool:
 		return false
 	_key = key
 	_kept = false
-	view = WorldRouteView.new()
+	view = HelixRouteView.new() if route is HelixRouteData else WorldRouteView.new()
 	view.name = "Street"
 	add_child(view)
 	view.setup(route, null, now.current, now.visited, now.options)
+	if view is HelixRouteView:
+		(view as HelixRouteView).tell(now.facts())
 	view.node_selected.connect(_on_selected)
 	view.node_confirmed.connect(_go)
 	view.ready_to_show.connect(_stands)
+	if not view.rig.is_prepared():
+		view.fade_signs(0.0)  # no frames and no pencil on bare walls
+		_held = PictureHold.over(self)
 	return true
 
 
 ## The street stands now: a run that was taken up again in a room goes in there.
 func _stands() -> void:
+	_let_go()
+	if Motion.animating() and run != null and not run.in_room:
+		view.create_tween().tween_method(view.fade_signs, 0.0, 1.0, SIGNS_S)
+	else:
+		view.fade_signs(1.0)
 	if run != null and run.in_room and not _in_room:
 		stands.emit()
+
+
+func _let_go() -> void:
+	if is_instance_valid(_held):
+		_held.let_go()
+	_held = null
 
 
 func _on_selected(id: String) -> void:
@@ -181,17 +206,21 @@ func _to_room(gs: BCampaignSession) -> void:
 			_hang_lock(way)
 			_bake_hand(gs)
 		_begin(way)
+		if fight and lock == null and view is HelixRouteView:
+			lock = (view as HelixRouteView).last_lock()
 	elif fight and view.room_now() == null:
 		_hang_lock("in_fight")
 		_bake_hand(gs)
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
 	elif moving() and passage.way == RoomPassage.Way.IN:
 		pass  # its page comes with the camera, as it is then
-	elif opening != null and opening.playing:
-		pass  # its page lies over the open store
-	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null \
-			and not (gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST):
-		_open_lock()
+	elif opening != null and opening.playing or losing != null:
+		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
+	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
+		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
+			lose(gs)
+		else:
+			_open_lock()
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -199,11 +228,15 @@ func _to_room(gs: BCampaignSession) -> void:
 		page_due.emit()
 
 
-## The faces of the first hand are drawn while the camera is on its way: the fight begins with its stickers, not with plain plates.
+## The ring hangs on the door before there is a page. The faces of the first hand are drawn while the camera is on its way: the fight begins with its stickers, not with plain plates.
 func _bake_hand(gs: BCampaignSession) -> void:
 	var fw: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
 	if fw == null:
 		return
+	if lock != null and Motion.animating():
+		var ring := RingPicture.of(FwWheelModel.from_fight(fw.state, fw.content), "door")
+		lock.add_child(ring)
+		lock.face = ring.get_texture()
 	for id: String in fw.state.hand:
 		if not is_inside_tree():
 			return
@@ -224,11 +257,28 @@ func _open_lock() -> void:
 	opening.start(lock, _wheel)
 
 
+## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
+func lose(gs: BCampaignSession) -> void:
+	losing = LockLosing.new()
+	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
+	add_child(losing)
+	var end: RunEndStage = end_of_run.call(gs) if end_of_run.is_valid() else null
+	if end == null:
+		losing.drained.connect(func() -> void: page_due.emit())
+	else:
+		end.photo_due.connect(func() -> void: end.lay_fight(losing, losing.picture(), losing.hub_box()))
+		end.fell.connect(_shut)
+	losing.start(lock, _wheel)
+
+
 ## The lock and what is left of the ring go.
 func _shut() -> void:
 	if opening != null:
 		opening.queue_free()
 		opening = null
+	if losing != null:
+		losing.queue_free()
+		losing = null
 	if is_instance_valid(lock):
 		lock.take_down()
 	lock = null
@@ -248,12 +298,18 @@ func _begin(way: String) -> void:
 	passage.options_source = func() -> Array: return run.options if run != null else []
 	passage.page_due.connect(_on_page_due)
 	passage.ui_changed.connect(func(k: float) -> void: ui_changed.emit(k))
+	passage.door_shuts.connect(func(k: float) -> void:
+		if lock != null:
+			lock.shut(k))
+	passage.page_shows.connect(func(k: float) -> void: page_fades.emit(k))
 	passage.ended.connect(func(_skipped: bool) -> void:
 		if passage.way == RoomPassage.Way.OUT:
 			_shut()
 		passage = null
 		ui_changed.emit(1.0))
 	add_child(passage)
+	if way == RoomPassage.OUT and is_instance_valid(lock):
+		lock.on_glass = false  # from the street the ring is seen through the window only
 	passage.start(view, run.current, way)
 
 

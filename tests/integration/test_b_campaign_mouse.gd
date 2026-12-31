@@ -131,7 +131,7 @@ func _press(m: String) -> bool:
 		b = _through_doors(v, m)
 	if b == null:
 		return false
-	if game.overlay is BWorkshopScreen and game.overlay.is_ancestor_of(b):
+	if game.overlay is HqTable and game.overlay.is_ancestor_of(b):
 		workshop_hits[m.get_slice(":", 0)] = int(workshop_hits.get(m.get_slice(":", 0), 0)) + 1
 	if b.get_parent() != null and b.get_parent().name == "AdvanceLayer":
 		sticker_hits += 1
@@ -139,43 +139,18 @@ func _press(m: String) -> bool:
 	return true
 
 
-## The control of `m` on the open overlay; a workshop screen first gets the click that picks what `m` needs (the
-## card, the operative), as the player clicks a card before HIRE / BUY / TAKE.
+## The control of `m` on the open overlay.
 func _find_in_overlay(m: String) -> Button:
-	if game.overlay is BWorkshopScreen:
-		(game.overlay as BWorkshopScreen).select_move(m)
 	return _find(game.overlay, m)
 
 
-## SC1: weapons (STASH / armories, +SLOT, merges) live on the HQ screen behind the map's MARKET door (sibling tabs WEAPONS /
-## DOSSIER; M11HQ: CREW opens the HQ crew panel, whose moves the OpenHq pass reaches); the HQ upgrades behind DEFENSE (`OpenHq`, also on the
-## briefing and the aftermath). Opens each through its on-screen control until one shows `m`.
+## HQ, its workshop and its armory lie behind the map's door `OpenHq`, also on the briefing and the aftermath: the table of notebooks.
 func _through_doors(v: Control, m: String) -> Button:
-	var door: Button = v.find_child("DoorMarket", true, false)
-	if door != null:
-		door.pressed.emit()
-		for t in ["Tab_WEAPONS", "Tab_DOSSIER"]:
-			if not (game.overlay is BWorkshopScreen):
-				break
-			var tb: Button = game.overlay.find_child(t, true, false)
-			if tb == null:
-				break
-			tb.pressed.emit()
-			var b: Button = _find_in_overlay(m)
-			if b != null:
-				return b
-		_close_overlay()
-		v = game.view
 	var open: Button = v.find_child("OpenHq", true, false)
 	if open != null:
 		open.pressed.emit()
-		if game.overlay != null:
-			if m.begins_with("station:"):
-				# HQ2: the restation buttons moved from the map to the picked crew file of the HQ screen
-				var cf: Button = game.overlay.find_child("Crew_%d" % int(m.substr(8).get_slice("@", 0)), true, false) as Button
-				if cf != null:
-					cf.pressed.emit()
-			return _find(game.overlay, m)
+		if game.overlay is HqTable:
+			return HqTableHand.reach(game.overlay, m, _find)
 	return null
 
 
@@ -265,7 +240,7 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	gut.p("%s: %d moves pressed on screen, %d fight moves direct; screens %s; transitions %s" % [FILE, pressed,
 		direct, str(screens), str(hops.keys())])
 	gut.p("dead ends: %s" % (", ".join(dead) if not dead.is_empty() else "none"))
-	gut.p("SC1: pressed on the HQ workshop screens %s, on the STAY / GO stickers %d" % [str(workshop_hits), sticker_hits])
+	gut.p("pressed on the table of HQ %s, on the STAY / GO stickers %d" % [str(workshop_hits), sticker_hits])
 	assert_false(workshop_hits.has("recruit"), "M11HQ: no HQ screen hires")
 	# (the golden buys its weapon slots at raid briefings, where the city armory is closed: those go through the DEFENSE
 	# door's HQ upgrades; test_sc1_hq_screens buys a slot on the Weapons screen)

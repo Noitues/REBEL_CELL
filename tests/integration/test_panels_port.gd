@@ -25,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	layer.close_now()
+	Settings.by_mouse = false
 	assert_false(get_tree().paused, "nothing leaves the tree standing")
 	BCampaignSession.dev_allowed = false
 	if FileAccess.file_exists(SAVE):
@@ -288,3 +289,66 @@ func test_pause_offers_to_start_again_only_where_the_place_can() -> void:
 	fight.pressed.emit()
 	assert_eq(did, ["raid"] as Array[String])
 	assert_eq(WorldPanels.layer().current, &"", "the panel is gone")
+
+
+## For the city's answer: CREW at one person with the pick of their level open, where their photo stands, and what was picked.
+func test_crew_opens_at_a_person_with_their_level_waiting() -> void:
+	var g := await _to(BCampaignState.SCREEN_BRIEF)
+	g.c.screen = BCampaignState.SCREEN_AFTER  # where the rules take a level today
+	g.c.after = {"relicTaken": true, "relics": []}
+	game.refresh()
+	var o: BOperativeState = g.c.crew[0]
+	var rec: Dictionary = g.raid.op_seen(o)
+	assert_false(WorldPanels.layer().standing())
+	WorldPanels.layer().open(&"crew", {"op": o.id, "pick": true})
+	WorldPanels.layer().finish()
+	var page := WorldPanels.layer().page() as PanelRosterPage
+	assert_false(page.asks(), "no level waits: the page alone")
+	assert_true(Rect2(0, 0, 1280, 720).encloses(page.photo_rect()) and page.photo_rect().has_area(), "the photo stands at %s" % page.photo_rect())
+	var id := ""
+	for k: String in g.RK.talents:
+		var t: BTalentData = g.RK.talents[k]
+		if t.class_id.to_upper() == o.cls.to_upper() and TalentWheel.tier_of(k, g.RK) == BTalentData.TIER_SIGNATURE:
+			id = k
+	assert_ne(id, "", "a signature to offer")
+	o.offers = [[{"k": id, "core": true}]]
+	o.wheel = {}
+	assert_true(page.open_pick())
+	assert_true(page.asks(), "the pick is answered first")
+	watch_signals(WorldPanels.layer())
+	var pick := page.book.get_node("TalentPickPanel") as TalentPickPanel
+	pick.intent.emit(pick.move_text())
+	assert_signal_emitted_with_parameters(WorldPanels.layer(), "picked", [&"talent", o.id, "talent:%d@0" % o.id])
+	assert_true(o.offers.is_empty())
+
+
+## A level of the cell's pool: LEVEL UP on a person's page opens the pick, the pick takes the level; with none left the sticker is grey and says why.
+func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
+	var g := await _to(BCampaignState.SCREEN_MAP)
+	var o: BOperativeState = g.c.crew[0]
+	var was := o.lv
+	g.c.levels = 1
+	WorldPanels.layer().open(&"crew", o.id)
+	WorldPanels.layer().finish()
+	var page := WorldPanels.layer().page() as PanelRosterPage
+	var up := page.book.find_child("LevelSticker", true, false) as VerbSticker
+	assert_false(up.disabled)
+	up.pressed.emit()
+	var pick := page.book.get_node_or_null("TalentPickPanel") as TalentPickPanel
+	assert_not_null(pick, "the pick lies over the page")
+	assert_eq(pick.entries(), g.levels.offer(o.id), "what the rules offer")
+	pick.select(0)
+	pick.wheel.place_in_order()
+	assert_ne(pick.move_text(), "", "placed")
+	pick.intent.emit(pick.move_text())
+	assert_eq([o.lv, g.c.levels], [was + 1, 0], "the level is given")
+	await wait_process_frames(2)
+	up = page.book.find_child("LevelSticker", true, false) as VerbSticker
+	assert_true(up.disabled, "none left")
+	assert_eq(BHqWhy.text(g.levels.why(o.id)), "No level to give: a won run brings one.")
+	WorldPanels.layer().close_now()
+	g.c.levels = 1
+	var by_bot: Array = (MovesB.list(game)["moves"] as Array).filter(func(m: Dictionary) -> bool: return String(m["id"]).begins_with("talent:%d@" % o.id))
+	assert_eq(by_bot.size(), g.levels.offer(o.id).size(), "the test bot can give it too")
+	assert_eq(str((by_bot[0]["run"] as Callable).call({})), "")
+	assert_eq([o.lv, g.c.levels], [was + 2, 0])
