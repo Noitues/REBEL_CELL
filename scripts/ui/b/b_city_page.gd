@@ -331,6 +331,7 @@ func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
+	round.view.hand.doors = false
 	_says.hide()
 	round.view.marks.loses = []
 	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
@@ -355,6 +356,7 @@ func _deal() -> void:
 	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
 	net.position = corner - net.size
 	var at := look.doors_at
+	round.view.hand.doors = true
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap

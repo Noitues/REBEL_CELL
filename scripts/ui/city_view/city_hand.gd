@@ -28,6 +28,11 @@ var refused := -1
 var money := 0
 ## The hand is always the people: what is bought is bought elsewhere, and only the credits stand here. Else two words turn it over, CREW and MARKET.
 var only_people := false
+## With `only_people`: the page's doors stand over the photos, the credits behind them; without doors the credits begin the row.
+var doors := false:
+	set(on):
+		doors = on
+		queue_redraw()
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
 ## What the run that is told now has changed of it: it stands beside the number.
@@ -288,7 +293,7 @@ func _tab(k: int) -> Rect2:
 func row_end() -> Vector2:
 	var wide := Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	if only_people:  # the page's own doors stand in the row, the credits beside them
-		return Vector2(look.credits_at.x + wide, look.doors_at.y)
+		return Vector2(_purse_at().x + wide, look.doors_at.y)
 	var last := _tab(1)
 	return Vector2(last.end.x + 28.0 + wide, last.get_center().y)
 
@@ -297,7 +302,7 @@ func _draw() -> void:
 	if model == null:
 		return
 	if only_people:
-		_credits(look.credits_at)
+		_credits(_purse_at())
 	else:
 		_words()
 	var in_hand := model.in_hand()
@@ -321,6 +326,10 @@ func _words() -> void:
 	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
 	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
 	_credits(_tab(1).end + Vector2(18, -8))
+
+
+func _purse_at() -> Vector2:
+	return look.credits_at if doors else Vector2(look.doors_at.x, look.credits_at.y)
 
 
 func _wide() -> float:

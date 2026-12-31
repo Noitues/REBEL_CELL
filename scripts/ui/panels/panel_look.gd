@@ -8,11 +8,9 @@ extends Resource
 @export var tabs_at := Rect2(926, 0, 152, 52)
 @export var tab_size := Vector2(48, 50)
 @export var tab_gap := 4.0
-## How much higher a closed tab hangs than the open one.
-@export var tab_lift := 6.0
-## Light of the tabs while none is open and the pointer is elsewhere.
-@export_range(0.0, 1.0) var tab_rest := 0.86
-@export var tab_sign := 11.0
+## How far below the screen's edge they lie: whole, never cut by it.
+@export var tab_drop := 2.0
+@export var tab_sign := 13.0
 @export var tab_letter := 14
 
 @export_group("Picture behind")
