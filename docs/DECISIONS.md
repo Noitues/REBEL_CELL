@@ -1972,6 +1972,9 @@ and daemons in kept events, `MapGraph`, and the `RaidResolver` name collision); 
   boss's a cage bent open from inside and a stretcher with torn straps; a rack's a wall of samples, one drawer out. Nothing of a human shape. A hall with a lock in it stays bare of its kind's
   own things, also when the camera's hall is opened anew: they stood before the ring in the climb.
 - Only the first choice of the climb sees the near houses of the street; from the second on the city's far lights are on (`helix.low` 260 -> 125 m): the choices after it looked out on dark roofs.
+- While there is a wheel, the things beside it (`RoomStory`) give a quarter of their light (`rooms.lock.story.beside_wheel`), so that nothing beside the wheel is brighter than about 40 % of it; they have it all on the way in and when the door is open. The worm is dark green, no longer black.
+- From afar the names of the boss's powers stand in one column right of the Core, each with a thin line to its length (`helix.powers.column`).
+- The Core's plinth is a lit square while a run climbs over it, whatever burns above: its lamps do not hang on the lowest power then, its lines are ours where that power is out, the wet stone shows both, and planters and low lights stand on it (`HelixSquare`, `helix.square`). In the city view it stays as it was.
 - A shop's page comes on over its alley once the camera stands (`in_shop.show`, 0.25 s, and the bar with it); it was there from one frame to the next while the camera still moved. The page brings no alley of its own then: the room's is behind it.
 - The boss's warning is a stolen Solace memo with black bars (`HelixBossMemo`), beside the crown while the crown is picked. It needs `HqFacts`; without them there is none.
 - The run begins at `HqPose.gate()`, the picture H1 ends in; it waits for the street there. Frames, pencil and ROUTE of every World street wait until it is built.

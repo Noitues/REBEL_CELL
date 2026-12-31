@@ -104,6 +104,8 @@ varying flat vec4 face;
 varying vec3 v_w;
 // Where a mesh that hangs in the hall stands, in the hall's own axes (`RoomLock`): the hall's lamp and window are counted in them.
 instance uniform vec3 seat = vec3(0.0);
+// How much of its light a mesh gives: the things beside a wheel stand back while it is fought at (`RoomLock.quiet`).
+instance uniform float given = 1.0;
 varying vec3 v_l;
 varying flat vec3 v_eye;
 varying flat float v_bu;
@@ -551,7 +553,7 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	c *= energy * tint;
+	c *= energy * tint * given;
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
 		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));

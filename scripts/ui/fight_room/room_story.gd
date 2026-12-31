@@ -77,7 +77,7 @@ func _tanks() -> void:
 
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
 func _worm(mid: Vector3, r: float) -> void:
-	var dark := _prop * 0.35
+	var dark := _glow * 0.16  # never black: a hard dark shape on light is the loudest thing in a room
 	var rim := _glow.lerp(Color.WHITE, 0.4) * 1.1  # the light that comes round it
 	var was := PackedVector3Array()
 	for i in LINKS + 1:
