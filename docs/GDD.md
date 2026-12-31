@@ -339,7 +339,9 @@ Nothing we place kills. It delays them or turns them back; only a container or t
 
 30 **combos** work from the start (`content/raid_b/combo_*.tres`); 12 have a name on the board, such as WIPEOUT (FOAM
 on a bike: it is out), STAMPEDE (FALSE ORDERS with the way ahead shut: twice as far) or CRUSH (a container on those
-held: all of them out). The **upgrades** (four at most, ranks I to III) are in the rules, but nothing in the campaign gives one yet.
+held: all of them out). The **upgrades** (four at most, ranks I to III) are won: one of three before the first raid (asked after the
+first run), for a site of tier 2 or 3, and for a very good raid. Weapons and traits are out of new campaigns; the Armory sells
+roadblocks and traps for a single raid.
 
 ### 7.6 Stay behind
 When they stand at a site with evidence left, whoever holds it is asked: get out, or stay. Staying burns `stay` (10%)
@@ -442,9 +444,7 @@ Data driven, three layers (data, pure rules, views); `ProtoRng` streams; a close
 
 ## 13. Open items
 The designer's open questions live in `docs/DECISIONS.md` ("Open questions for the designer") and PORT_SPEC section 10.
-Those that touch this document: the designer's verdict on the raid once it is played in the game; what gives the raid's
-upgrades; what weapons and the Armory (5.3) are for, since the new raid knows no weapons;
-the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
+Those that touch this document: the designer's verdict on the raid once it is played in the game; the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
 code disagreements logged under G5C.
 
 ---

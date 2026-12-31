@@ -1,6 +1,6 @@
 # Raid upgrades in the place of weapons: what would change
 
-Read at hub `814cab38e` (batch 26), 2026-12-31. **Nothing is built, and the designer has not decided.** The new raid (GDD 7) reads no weapon, device, mod or trait. The proposal: the raid's own 15 UPGRADES (RAID_RULES 9: four at most, ranks I to III) take the weapons' place.
+Read at hub `814cab38e` (batch 26), 2026-12-31. **Decided by the designer and built since (batch 30, `raid/gains.md` shows every page); what follows is the plan as it was.** The new raid (GDD 7) reads no weapon, device, mod or trait. The proposal: the raid's own 15 UPGRADES (RAID_RULES 9: four at most, ranks I to III) take the weapons' place.
 
 **In short:** what the upgrades do is ported and judged; what is missing is getting them. All of it can stand behind one switch, `raidUpgrades`. With it off nothing changes, so no golden is touched.
 
