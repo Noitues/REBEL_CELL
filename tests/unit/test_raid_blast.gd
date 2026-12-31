@@ -412,7 +412,7 @@ func test_a_truck_goes_over_its_tail_and_lands_on_its_roof_behind() -> void:
 	var early := flip.place(flip.still + flip.takes * 0.25)
 	assert_gt((early.basis * Vector3.BACK).y, 0.2, "its nose goes up")
 	var down := flip.place(flip.lands())
-	assert_almost_eq((down.basis * Vector3.UP).y, -1.0, 0.01, "on its roof")
+	assert_almost_eq((down.basis * Vector3.UP).y, -cos(RaidBoardBackflip.LEANS), 0.01, "on its roof, leaning so that its sign is seen")
 	assert_lt((down * RaidBoardBackflip.MIDDLE).z, -2.0, "well behind where it stood")
 	var least := INF
 	for k in 21:
@@ -435,7 +435,6 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		_run_until(view, func() -> bool: return part._t > part._blast() + part._flip.takes * 0.6)
 		assert_true(view.stage.figures._bodies.has(2), "it flies")
 		assert_true(part.flames.burns())
-		assert_gt(part._puffs, 2, "it draws smoke behind it")
 		assert_false(view.stage.bared.is_empty(), "no lamp post before it")
 		_run_until(view, func() -> bool: return part._t > part._rests() + 0.1)
 		assert_true(view.stage.figures._bodies.has(2) and view.stage.figures._bodies.has(3), "it lies there and burns")

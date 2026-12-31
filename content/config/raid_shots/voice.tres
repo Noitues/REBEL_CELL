@@ -179,7 +179,7 @@ numbers = Dictionary[StringName, float]({
 &"TRIP_KNOCK": 0.9,
 &"TRIP_DUST": 0.12,
 &"PACK_DIMS": 0.62,
-&"RUN_OUT": 0.7,
+&"RUN_OUT": 0.5,
 &"TRIP_ASIDE": 3.0,
 &"LURCH_FAR": 13.0,
 &"LURCH_TAKES": 0.2,
