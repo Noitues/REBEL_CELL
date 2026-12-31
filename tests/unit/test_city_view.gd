@@ -300,6 +300,30 @@ func test_their_way_ends_outside_the_ring_even_when_the_streets_lead_round_the_p
 			assert_gt(p.distance_to(sign_at), 36.0)
 
 
+func test_the_light_of_the_city_tells_how_the_campaign_stands() -> void:
+	var view := _open()
+	var ground := view.stage
+	var told := func(key: StringName) -> float: return (ground._mats[0].get_shader_parameter(key) as Vector4).w
+	var m := _campaign.model()
+	m.ours.assign([CityViewModel.HOME])
+	ground.set_places(m)
+	assert_almost_eq(told.call(&"our_glow"), view.look.our_glow.y, 0.001, "the first evening is the warmest")
+	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + 2, "and not hidden by smoke")
+	m.ours.assign(range(view.look.our_glow_until))
+	ground.set_places(m)
+	assert_eq(told.call(&"our_glow"), 0.0)
+	var strong := []
+	for burning in [5, 2, 0]:
+		var bars: Array[bool] = []
+		for i in 5:
+			bars.append(i < burning)
+		ground.set_tower(bars, 0.0)
+		strong.append(told.call(&"core_quarter"))
+	assert_almost_eq(strong[0], view.look.core_quarter.y, 0.001)
+	assert_between(strong[1], view.look.core_quarter.y * view.look.core_least, strong[0] - 0.1, "it sinks with their powers")
+	assert_eq(strong[2], 0.0)
+
+
 func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
 	var view := _open(27)
 	_campaign.raid_due = true
