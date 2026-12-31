@@ -1,5 +1,24 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE SHOP IS ENTERED THROUGH ITS WINDOW, the small ones, and a lit city under the climb
+
+**`bcd1cbe22`** on `claude/helper-rooms`, on batch 22 (61e6c9cd4).
+**Film:** `films/rooms_shop.mp4` (the climb: in at the shop's window, the shop, out again). **Stills:** `stills/rooms_shop_sheet.jpg`, `stills/rooms_stories_street.jpg`, `stills/rooms_city_lit.jpg` (before, after).
+
+**The shop:** it was entered without a cut already, but its page was there from one frame to the next while the camera still moved. Now the camera comes to rest before the alley, then the page comes on over it (0.25 s, the bar with it). It uses the room's own alley and no longer brings a second one; the MAINFRAME sign hangs clear of the bar and the counter.
+
+**Your small ones:**
+1. Burst tank: no stripes, splintered edges with a light rim, shards on the floor. The shards lie below the picture in a fight's pose, so they are hardly seen.
+2. The worm: dark back, green belly in rings, light rim.
+3. Street runs: all three stories seen (tanks, an elite's cage, racks). **No room in the port is orange or pink:** `RoomLock` gives every fight's room Solace's colour. I tried orange light on the tanks and the racks for a still only; they hold.
+
+**Found on the way:** the climb's second and third choice looked out on dark roofs without windows. My limit for the near houses was too high (`helix.low` 260 -> 125 m); from the second choice on the city is lit. The first keeps the near street.
+
+**Tests** on exactly this commit against 61e6c9cd4: 347 tests, 1 failing, 2 pending; schema smoke test passed. The one is `test_b_city_page` line 73, which you have mended in 23.
+**New test:** the shop's page brings no alley of its own. **Shared files touched:** `b_offer_view.gd`, `mainframe_facade.gd` (`sign_share`), `room_passage.gd`.
+**Not checked:** the shop in a street run with these changes (same code), cost on a real graphics card, the title and back in mid-climb.
+**Next:** batch 23 when its hash comes.
+
 ## 2026-12-31, EVERY FIGHT'S ROOM TELLS WHAT WAS DONE IN IT; your points 1 to 5 (on batch 22, 61e6c9cd4)
 
 **`41a0ac32f`** on `claude/helper-rooms`: hub 61e6c9cd4 and fight's 6c65c9687 merged in.
