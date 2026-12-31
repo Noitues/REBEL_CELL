@@ -105,20 +105,22 @@ func test_step_takes_one_step() -> void:
 	assert_eq(_live.raid.state.steps, at + 1, "one, and they stand")
 
 
-func test_a_press_of_the_mouse_stops_them_and_the_button_under_it_does_not_start_them_again() -> void:
-	await _walk()
-	_live.play({"do": "go"})
-	assert_true(_live.is_running())
-	_live.press(true)
-	assert_false(_live.is_running(), "pressed anywhere")
-	var at := _live.raid.state.steps
-	_live.play({"do": "go"})
-	assert_false(_live.is_running(), "let go on RUN")
-	await _settled()
-	assert_lte(_live.raid.state.steps, at)
-	_live.press(true)
-	_live.play({"do": "go"})
-	assert_true(_live.is_running(), "the next press on RUN sets them off")
+func test_the_first_step_waits_when_there_is_something_to_do_before_it() -> void:
+	for i in MOST_MOVES:
+		var move := RaidLivePlayer.next(_live)
+		if move["do"] == "go":
+			break
+		_live.play(move)
+		await _settled()
+	_live.play({"do": "step"})
+	for i in PATIENCE:
+		if not _live.is_busy() and _view.go.visible:
+			break
+		_view._process(0.1)
+		await get_tree().process_frame
+	assert_eq(_live.model.frames[-1]["did"], "start")
+	assert_eq(_live.raid.state.steps, 0, "ONYX's BLACKOUT reaches them already: nobody walks before the player says so")
+	assert_true(_view.go.visible)
 
 
 func test_why_they_stopped_and_why_not_is_told_until_the_next_move() -> void:

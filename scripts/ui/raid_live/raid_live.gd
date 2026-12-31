@@ -2,7 +2,8 @@ class_name RaidLive
 extends Node
 ## Plays a raid by its rules (RaidB) on the raid board: what the player does there goes to the rules, and the board shows
 ## what came of it. Looking ahead and the board's next frame are worked out beside the picture, one after the other;
-## until the answer is in, one more move waits. STEP lets them walk one step, RUN until something is worth a stop.
+## until the answer is in, one more move waits. STEP is one step; the board asks for one after the other while it is held down,
+## until something is worth a stop. {"do": "go"} walks to there by itself (labs).
 
 ## The rules said no, and why.
 signal refused(why: String)
@@ -18,18 +19,17 @@ signal finished
 const Phase := RaidBState.Phase
 const When := RaidBOutlook.When
 
-## RUN and the few words, on the board.
+## The few words on the board.
 var hud: RaidLiveHud
 var raid: RaidB
 var view: RaidBoardView
 var model: RaidBoardModel
 
+var _round: RaidBoardRound
 var _picture := RaidBPicture.new()
 var _aside := RaidBAside.new()
 var _runs := false
 var _waits: Dictionary = {}
-## The last press stopped them: STEP or RUN under it does nothing more.
-var _halted := false
 ## Something was done since they last walked: what cannot wait is told before they walk on.
 var _acted := false
 ## The next step, worked out while they still walk this one: its question, 0 when there is none; its answer.
@@ -54,6 +54,10 @@ func open(p_raid: RaidB, p_view: RaidBoardView, city: RaidBoardCity, book: RaidB
 	data["frames"] = [_picture.frame(raid.state)]
 	model = RaidBoardModel.of(as_read(data), city, book)
 	view.open(model)
+	for p in view.parts():
+		if p is RaidBoardRound:
+			_round = p
+			_round.ruled = true
 	view.played.connect(play)
 	view.go_pressed.connect(play.bind({"do": "step"}))
 	view.played_out.connect(_on_played_out)
@@ -67,11 +71,10 @@ static func as_read(d: Dictionary) -> Dictionary:
 	return JSON.parse_string(JSON.stringify(d))
 
 
-## Does what the player did (RaidBoardHands, {"do": "step"} for START and STEP, {"do": "go"} for RUN). While a frame is being made, the newest move waits.
+## Does what the player did (RaidBoardHands, {"do": "step"} for START and STEP). While a frame is being made, the newest move waits.
 func play(move: Dictionary) -> void:
-	if move["do"] in ["go", "step"] and (_runs or _halted):  # they stop, however far the next frame is
+	if move["do"] in ["go", "step"] and _runs:  # they stop, however far the next frame is
 		_runs = false
-		_halted = false
 		return
 	if is_busy():
 		_waits = move
@@ -98,13 +101,6 @@ func play(move: Dictionary) -> void:
 	if raid.state.report != null:
 		reported.emit(raid.state.report)
 	_show(events, q[0], When.STEP if move["do"] == "stay" else When.NEVER)
-
-
-## The player pressed something. The mouse stops them wherever it is; a button acts when it is let go, so this one does not set them off again.
-func press(mouse: bool) -> void:
-	_halted = mouse and _runs
-	if mouse:
-		_runs = false
 
 
 ## Whether the board does not yet show how the raid stands.
@@ -136,11 +132,12 @@ func _put(shown: Shown) -> void:
 		_runs = false
 	if not shown.frame.is_empty():
 		model.frames.append(shown.frame)
+		_round.decide(not stops.is_empty())
 		view.show_frame(model.frames.size() - 1)
 	elif _runs:
 		_step()
 		return
-	if _runs and _waits.is_empty():
+	if (_runs or view.go.button_pressed and stops.is_empty() and raid.state.phase == Phase.RUN) and _waits.is_empty():
 		_look_early()
 	if not stops.is_empty():
 		stopped.emit(stops)
