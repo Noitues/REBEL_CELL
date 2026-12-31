@@ -146,6 +146,11 @@ func behind() -> float:
 	return INF
 
 
+## City points a lamp post may not stand before, besides where the units are.
+func keeps_clear() -> Array[Vector2]:
+	return []
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
