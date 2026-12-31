@@ -1,6 +1,32 @@
 # Reports of the walls helper, newest first
 
-The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
+The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
+
+## 29. Points 1 to 4 are built, three pairs and the empty card: work `9e026ed3a`
+
+On hub `1a3cbdab0` (merged in, my look numbers and endings kept). Colour was report 28.
+
+1. **The site.** One dark plate, always under the ring: name and five hearts, whole and red, green once safe, broken only when the site has fallen. The same rule in the bar at the top. Whoever holds the site stands at its upper left or upper right, away from the red arrow. The stem ends on the real corner. No roadblock was moved: the sign looks for a place where plate, person and arrow are free of roadblocks, panels and crowds.
+2. **Lines (4).** Bright cyan only from each unit to its next stop; the rest of their way at 0.3, not half: at half I could hardly tell them apart. One number, `use_way`, if you want it back. Their way makes a bow round the pink house.
+3. **Stops (3).** A red pencil dot for each stop, the next one larger, no edge. The slashes at the turns are gone.
+4. **Last turn (2).** The city keeps its hues and has a third less light, the real roofs round the site glow red, LAST TURN once in red pencil beside the plate.
+
+**The pairs:** `films/pairs/site_1_a`, `site_1_b` (while we plan), `site_2_a`, `site_2_b` (first turn, third step), `site_3_a`, `site_3_b` (last turn, sixth step). Same raid, moment and camera, 1920x1080, from the joined game. The older half is what won the last reading, so the colour of report 28 is part of the difference too, and in pair 3 STEP is still red in the older one: please have the judges leave that out.
+
+**The empty card:** `films/hand_empty_cards.jpg`, right side, five spent cards of six in the hand. They are only faint ghosts today; point 6 replaces them.
+
+**Tests:** the raid, world and city regression ran once, 504 tests, on the commit before the last: one failed, and rightly, a plate lay on a roadblock. That is fixed in `9e026ed3a`; after it I ran the two scripts that cover it (walls and raid board view, 65 of 65), not all 504 again. New tests for the plate, the person, the bow, the dots, LAST TURN and the hearts. The old test that let the plate move aside for a crowd now asks that it stays below and the crowd keeps clear of it, because that is your new rule. The full suite, the schema smoke test and the content validation I have not run.
+
+**What I see myself:**
+- The sign can stand elsewhere from one step to the next, because it makes way for units and roadblocks. I have looked at stills only, not at how that moves.
+- While we plan, the corner under the stem touches the upper edge of the plate.
+- The dots are not all centred on the line: it is drawn by hand and drifts a few px, so some look like a bulge on one side.
+- With the site at the upper edge (COPPER YARD) the stem lies over their arrow's point.
+
+**Next:** points 5 to 8.
+
+### KEY, not for critics
+Before (`9287953d4`): `site_1_a`, `site_2_a`, `site_3_b`. After (`9e026ed3a`): `site_1_b`, `site_2_b`, `site_3_a`.
 
 ## 28. The colour is back, for batch 30 if it is still open: work `786a655b7`
 
