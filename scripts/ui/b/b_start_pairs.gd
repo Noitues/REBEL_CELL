@@ -12,6 +12,8 @@ var book: NotebookBook
 ## What the right page says; laid anew when somebody else is pointed at.
 var _who := Control.new()
 var _shown := -1
+## Who is to be picked in place of the one that just went back.
+static var _instead := ""
 
 
 ## Builds the page from the session.
@@ -82,12 +84,21 @@ func _row(i: int) -> void:
 	row.add_child(b)
 
 
-## PICK or DROP; with no place left the last one picked goes back first.
+## PICK or DROP; with no place left the last one picked goes back first. Every move lays this page anew: the new one sends the second.
 func _take(cls: String) -> void:
 	var pick := gs.c.pick
 	if not pick.has(cls) and pick.size() >= gs.pick_n():
+		_instead = cls
 		intent.emit("op:" + String(pick[-1]))
-	intent.emit("op:" + cls)
+	else:
+		intent.emit("op:" + cls)
+
+
+func _ready() -> void:
+	var cls := _instead
+	_instead = ""
+	if cls != "":
+		_take.call_deferred(cls)
 
 
 func _start() -> void:
