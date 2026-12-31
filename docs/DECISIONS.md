@@ -22107,3 +22107,10 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - An elite's heartbeat no longer puts the picture in the dark: as the door shuts all of the room's light turns red and goes back in four steps (`passages.in_elite.beat`, `rooms.lock.beat`); the light falls behind the wheel only after it. This closes the open question of the last section: the orchestrator said yes, by the designer's rule that nothing goes dark. The designer has not answered it in person; their word wins.
 - `tools/transition_lab/street_walk.tscn` plays a whole street of the real game, every room in and out, and prints how long each way takes and how long the camera stands in it.
 - The worst three of that walk, mended: (1) every ordinary fight stood in the same room. Now three take turns by the step of the street: the tanks, cold lockers with one door torn off, shelves of eggs with a row hatched (`RoomStory`). (2) The camera stood half a second in the open room before the door shut; it is 0.2 s now (fight 1.55 s, elite 1.97 s, rack 1.65 s, each 0.3 s less). The order of this morning, to see the lit room first, still holds; its test asks for 0.14 s instead of 0.44 s. (3) The shop's window was a dark hole on the way in: the room shines there (`passages.in_shop.shine`) and has its own light when its page comes.
+
+## 2026-12-31: The table of notebooks is not black (designer)
+- "For the table of notebooks, can we change the table to be not black but maybe a wood grain or silver stainless steel? Black looks just like the notebooks."
+- Both are made in our own style, worn wood and brushed steel (`desk` in `hq_table_look.tres`); wood until the designer picks. It comes with batch 30.
+
+## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
+- TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
