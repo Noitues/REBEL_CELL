@@ -1,6 +1,6 @@
 extends Control
 ## One campaign played with the mouse alone (`MousePlayer`); see tools/playtest/play_by_mouse.py, which starts it.
-##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--everywhere=1] [--campaigns=2] [--save=<a save to go on from>]
+##   -- --seed=1 --steps=400 --out=<folder> [--from=title|map|netrun|raid|end|...] [--helped=0.85] [--brisk=1] [--everywhere=1] [--pictures=1] [--campaigns=2] [--save=<a save to go on from>]
 
 const DIR := "user://by_mouse"
 
@@ -40,6 +40,7 @@ func _ready() -> void:
 	player.steps_most = int(args.get("steps", "400"))
 	player.campaigns = int(args.get("campaigns", "1"))
 	player.everywhere = args.has("everywhere")
+	player.pictures = args.has("pictures")
 	player.brisk = args.has("brisk")
 	player.helped = String(args.get("helped", str(player.helped))).to_float()
 	player.out = String(args.get("out", ""))

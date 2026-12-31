@@ -73,6 +73,8 @@ def play(run: str, args: argparse.Namespace, out: Path) -> dict:
             f"--from={where or 'title'}", f"--helped={args.helped}", f"--campaigns={args.campaigns}"]
     if args.brisk:
         game.append("--brisk=1")
+    if args.pictures:
+        game.append("--pictures=1")
     if args.everywhere:
         game.append("--everywhere=1")
     if args.save:
@@ -113,7 +115,7 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF"]
+    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "ANOTHER RAID", "NOT SEEN", "NO SIGN", "COVERED", "OUTSIDE", "CUT OFF", "INNER NAME"]
     text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))
@@ -134,6 +136,7 @@ def main() -> int:
     p.add_argument("--timeout", type=int, default=1500, help="seconds for one run")
     p.add_argument("--window", action="store_true")
     p.add_argument("--brisk", action="store_true", help="look into few pages")
+    p.add_argument("--pictures", action="store_true", help="with --window: keep the picture before every press")
     p.add_argument("--everywhere", action="store_true", help="go home to the title once from every kind of page, and continue")
     p.add_argument("--campaigns", type=int, default=1, help="after an end, begin a new campaign at the title")
     p.add_argument("--save", default="", help="go on from this save")
