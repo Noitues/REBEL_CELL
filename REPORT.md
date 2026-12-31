@@ -18,7 +18,7 @@ Pairs: same state, same camera, 1920x1080, no captions. Each `before` was taken 
 Built as the plan had it, with your changes:
 - The photo is another picture than the tower beside it: taken by the game's camera from under the Core, near its windows. It is baked (`tools/transition_lab/core_photo.tscn`, then `core_photo.py`), so it costs nothing in the game. If the Core's look changes, it has to be taken again.
 - The red stroke is short and shaky, has no arrow head and ends in the air just past the paper.
-- START stands there from the first frame. The empty folder comes first, then the photo is laid on it: in my first version the whole file slid in and was over the limit for flashes (33 % of 25 %); now it is at 14.9 %, which is the flight alone, the same as the old page. On START the stamp ACTIVE falls and the file goes down while the camera already leaves; no time is added.
+- START stands there from the first frame. The empty folder comes first, then the photo is laid on it: in my first version the whole file slid in and was over the limit for flashes (33 %, 25 % are allowed); now it is at 14.9 %, which is the flight alone, the same as the old page. On START the stamp ACTIVE falls and the file goes down while the camera already leaves; no time is added.
 - A first campaign has no seed. Later it is the number on the file's tab. **It can be read among CAMPAIGN SLOTS and in the end file, not on PAUSE**: my plan said PAUSE too, that was wrong.
 
 # Guided fight
@@ -34,6 +34,22 @@ The wares needed no TAKE any more, batch 30 has the price tag as the button; one
 
 # Question
 **1. The enemy's sign on the door (12).** The enemies have no picture of their own, and of the five plain ones four carry the same signature, VIRUS, so a sign made from it would say the same on nearly every door. Two ways: (a) FIGHT stays, the enemy's name stands small below it (INTAKE DAEMON, PURGE WARD ...), the same name the fight has as its title; (b) five signs are drawn. Default: (a), and rooms builds it, as they are in that file now. Nothing is built.
+
+# NETWORK (from the round before, for world): what still needed the old map
+Nothing a player needs. What it sends in this campaign, and where that is now:
+
+| Move | Where |
+|---|---|
+| JACK IN, MOVE IN, BACK TO HQ, MARKET, DEFEND | city |
+| Sending somebody to another place, bench and back, sale, second holster, talents | HQ, ROSTER and CREW |
+| Doctrines, moving one, mending a cracked wedge | HQ, /root |
+| Buying for a raid, armory | city, FOR THIS RAID; HQ |
+| SCRUB, Heat terminal, DAEMONS, boosts, unlocks, ring segments, Exploits | belong to the campaign before this one; there is no such move here |
+| RECRUIT | no button anywhere, also not on the old map. Whoever joins comes from STOLEN GOODS |
+
+The sticker is gone, and so is its way back, TO THE CITY. **`docs/CURRENT.md`, row "City: the campaign's map": the sentence "Still only on the old page behind NETWORK" can go.**
+
+This is what a player needs. Which scripts still name the old map is world's own count; I have no list of that.
 
 # The first hour, point by point
 | # | Where | What a newcomer does not know | Now |
