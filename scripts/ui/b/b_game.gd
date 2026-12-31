@@ -831,6 +831,7 @@ func refresh() -> void:
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)
 	if stage.show_run(gs):
 		_drop_street_bg()
+		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
 		return
 	if mounts.has(c.screen):
