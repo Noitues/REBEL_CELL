@@ -1,6 +1,6 @@
 // A ribbon of street. UV = metres along it, -1 to 1 across; UV2 = its kind (below), a seed; COLOR = its line's colour.
 #include "raid_board.gdshaderinc"
-const float CITY = 0.0, PLAN = 1.0, PLAN_TUNNEL = 2.0, PLAN_BRIDGE = 3.0, PLAN_DECK = 4.0, PLAN_SHUT = 5.0, BORDER = 6.0, DECK = 7.0;
+const float CITY = 0.0, PLAN = 1.0, PLAN_TUNNEL = 2.0, PLAN_BRIDGE = 3.0, PLAN_DECK = 4.0, PLAN_SHUT = 5.0, BORDER = 6.0, DECK = 7.0, PLAN_BARRED = 8.0;
 uniform vec3 asphalt : source_color = vec3(0.03, 0.04, 0.09);
 uniform vec3 plan_fill : source_color = vec3(0.03, 0.06, 0.12);
 uniform float low = 0.0;
@@ -66,8 +66,12 @@ void fragment() {
 		col = vec3(0.007, 0.075, 0.12) * heed + line * (rail * dash * own * 3.0 * heed + tick * 0.12);
 		if (kind == PLAN_BRIDGE) col += line * step(0.6, fract(UV.x / 9.0)) * 0.12;
 		if (kind == PLAN_DECK) col += line * step(0.5, fract((UV.x + UV.y * 13.0) / 14.0)) * 0.05;
-		if (kind == PLAN_SHUT) col = mix(col, vec3(0.16, 0.17, 0.15), step(0.5, fract((UV.x + UV.y * 13.0) / 18.0)) * 0.7);
 		a = max(0.9, rail) * (1.0 - stuff) + rail * stuff * 0.03;
+		if (kind == PLAN_SHUT || kind == PLAN_BARRED) { // nobody gets through: no light, a broken line
+			float bit = step(0.55, fract(UV.x / 15.0)) * smoothstep(0.62 - aa, 0.62, y) * (1.0 - smoothstep(0.9 - aa, 0.9, y));
+			col = vec3(0.004, 0.008, 0.016) + vec3(0.1, 0.13, 0.17) * bit;
+			a = 1.0 - stuff;
+		}
 		col *= mix(1.0, 0.85, dark); // a plan needs no power
 		if (plan_out.w > 0.0) { // and is a street of the city again: the light of its shops, its cars
 			float gone = smoothstep(plan_out.z - plan_out.w, plan_out.z, distance(at.xz, plan_out.xy));

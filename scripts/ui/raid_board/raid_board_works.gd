@@ -25,6 +25,8 @@ const SHRINK := 0.5
 ## From close a gate is so much of its height, still as wide as its street: lower than the houses.
 const LOW := 0.7
 const STONES := 6
+## The lit outline of rubble lies so far behind its stones (metres): one edge round the heap.
+const RUBBLE_BACK := 6.0
 const STONE_STEP := 17.0
 const ARROWS := 1.6
 
@@ -50,6 +52,7 @@ var seen := 1.0:
 			_show(q)
 var props: RaidBoardProps
 var _model: RaidBoardModel
+var _slows: Array[ShaderMaterial] = []  # the rubble: on the map its edge is lit in amber, it slows them
 var _gates: Dictionary = {}  # street -> {frame, leaves, open: 0 to 1, from, want, t: seconds since it was told to move, takes, bent: 0 to 1, blow: way (city), torn, piece: the leaf that was torn off, falls: seconds since the plough lost it}
 var _mats: Array[ShaderMaterial] = []
 
@@ -61,6 +64,7 @@ func _init(p_look: RaidBoardLookData, p_props: RaidBoardProps) -> void:
 
 
 func open(p_model: RaidBoardModel) -> void:
+	_slows.clear()
 	_model = p_model
 	for c in get_children():
 		remove_child(c)
@@ -135,6 +139,8 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 
 
 func advance(delta: float) -> void:
+	for mat in _slows:
+		RaidBoardParts.light_edge(mat, look.jam, props.low, RaidBoardParts.ROUND, RUBBLE_BACK * look.metre)
 	for e: int in _gates:
 		var q: Dictionary = _gates[e]
 		q["t"] = float(q["t"]) + delta
@@ -311,6 +317,7 @@ func _rubble(e: int) -> void:
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", 0.8)
 		if n > 0:
 			(node.material_override as ShaderMaterial).set_shader_parameter(&"paint_all", look.pavement * look.works_paint)
+		_slows.append(node.material_override)
 		add_child(node)
 
 

@@ -534,3 +534,49 @@ func test_only_our_sign_throws_arrows() -> void:
 	view.show_frame(2)
 	assert_not_null(view.stage.props.arrows._arrows)
 	assert_eq((view.stage.props.arrows._arrows.material_override as ShaderMaterial).get_shader_parameter(&"tone"), view.look.orders)
+
+
+## A street nobody gets through loses its light, and only that one; it has it again when the way is free.
+func test_shut_streets_are_dark_on_the_map() -> void:
+	var view := _view("middle", 56)
+	var f: Dictionary = view.marks.frame()
+	var shut := RaidBoardShutWays.of(f)
+	for e: float in f["containers"]:
+		assert_true(shut.has(int(e)))
+	for q: Array in f["closed_streets"]:
+		assert_true(shut.has(int(q[0])))
+	assert_not_null(view.stage._barred.mesh)
+	var way := view.model.course(shut[0]).duplicate()
+	view.stage.shut_ways([])
+	assert_null(view.stage._barred.mesh)
+	assert_eq(view.model.course(shut[0]), way)
+
+
+## The nearest to the site breathes: nobody who still walks to it has a shorter way, and who walks the wrong way does not count.
+func test_the_nearest_to_the_site_is_marked() -> void:
+	var view := _view("late", 47)
+	for i in [47, 58, 64, 66]:
+		view.show_frame(i, true)
+		var f: Dictionary = view.marks.frame()
+		var front := RaidBoardFront.even(view.model, int(view.model.data["targets"][0]["corner"]), 1.0, RaidBoardShutWays.of(f))
+		var far := {}
+		for u: Dictionary in f["units"]:
+			if not u["out"] and int(u["corner"]) >= 0 and int(u["back"]) <= 0:
+				far[int(u["id"])] = front.far_to(int(u["corner"]))
+		assert_true(far.has(view.marks.first), "frame %d" % i)
+		assert_eq(far[view.marks.first], far.values().min(), "frame %d" % i)
+
+
+## Fire on the map is one band along its streets; laying it leaves the city's streets as they are.
+func test_a_fire_is_one_band_on_the_map() -> void:
+	var view := _view("turn", 13)
+	var fires: Array = view.marks.frame()["fires"]
+	assert_gt(fires.size(), 0)
+	for z: Dictionary in fires:
+		var lines := RaidBoardFireBand.lines_of(view.model, z["area"], 50.0)
+		assert_gt(lines.size(), 0)
+		assert_not_null((view.stage.effects._fires[int(z["at"])]["band"] as RaidBoardFireBand).mesh)
+	for i in (view.model.data["streets"] as Array).size():
+		var s: Dictionary = view.model.data["streets"][i]
+		var line := view.model.course(i)
+		assert_lt(line[0].distance_to(view.model.corners[int(s["a"])]), line[0].distance_to(view.model.corners[int(s["b"])]) + 0.01)

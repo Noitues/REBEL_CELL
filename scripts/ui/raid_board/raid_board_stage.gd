@@ -59,6 +59,7 @@ var _hush_left := 0.0
 ## How far, how wide and round what a cue has the city step back, for as long as it wants to.
 var _hush_goal := Vector4.ZERO
 var _hush_kept := false
+var _barred: RaidBoardShutWays  # and those nobody gets through
 var _ways: RaidBoardLitWays  # the streets that may take what is in hand
 var _ways_share := 0.0
 var _ways_least := 0.0
@@ -192,6 +193,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 	unhush()
 	if _ways != null:
 		_ways.clear()
+	shut_ways([])
 	_ways_share = 0.0
 	set_light({})
 
@@ -254,6 +256,17 @@ func light_ways(corners: Array[int], streets: Array[int], share: float, least: f
 	_ways.visible = share > 0.0
 	if share > 0.0:
 		_ways.lay(model, look, corners, streets, reach)
+
+
+## The streets `streets` lose their light: nobody gets through.
+func shut_ways(streets: Array[int]) -> void:
+	if _barred == null:
+		if streets.is_empty():
+			return
+		_barred = RaidBoardShutWays.new(_mats["plan"])
+		add_material(&"barred", _barred.material_override)
+		add_to_city(_barred)
+	_barred.lay(model, look, streets)
 
 
 ## The city is in the very first picture too: "when visible" goes by what was on the screen a picture ago, and a board just opened was not.
@@ -357,6 +370,8 @@ func _sink(share: float, small: float, stuff: float = 1.0) -> void:
 	camera.yaw_deg = look.yaw_deg + look.low_turn * share
 	camera.pitch_deg = lerpf(look.pitch_deg, look.low_pitch, share)
 	_all(&"low", share)
+	if _barred != null:
+		_barred.visible = share * stuff < PLAN_GONE
 	(_meshes["plan"] as Node3D).visible = share * stuff < PLAN_GONE  # down there no blueprint crosses the picture
 	(_air.material as ShaderMaterial).set_shader_parameter(&"shade", look.edge_shade)
 	_air.visible = share > 0.01
@@ -487,6 +502,9 @@ func arrive(share: float) -> void:
 	camera.target = from.target.lerp(_home, s)
 	var plan := smoothstep(1.0 - PLAN_RISES, 1.0, share)  # the blueprint gives way to the city as it does down in the street
 	(_meshes["plan"] as Node3D).visible = plan > 0.0
+	if _barred != null:
+		_barred.visible = plan > 0.0
+		(_barred.material_override as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
 	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	_aim()
