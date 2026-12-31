@@ -2,6 +2,34 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 31. Chevrons, light that follows the game and your five points: work `eff451274`, for batch 32
+
+On hub `3aed80c93` (merged in plainly). Three pairs: `films/pairs/light_1_*`, `light_2_*`, `light_3_*`.
+
+- **Signs.** Each keeps its whole outline from the order, upright. The way is a small chevron of its own in the same red and white, a gap off, on the side it goes. The same at the large one. No merging any more.
+- **1 Light.** Away from the game the roofs are a third darker and less coloured, the hue stays. Along the ways in use and round the site they are brighter, with warm light in the streets. No raised houses, so point 8 is settled.
+- **2 Their ways.** The rest of the way is at 0.58, on a dark bed 1.7 times as wide. The next stretch is as bright as before.
+- **3 The site's sign.** It stands on its corner. It stands beside it only where the plate, the person, a trap, a roadblock or a crossing of their way would have no room, and then no further than its own width. The place is found once a raid. The red line runs down its street and ends in a flat, filled head; it never bends to the sign.
+- **4 Red line.** A quarter thinner. Flat dots, centred, at two kinds of place: the end of their next step, and where one of their turns ends. That is my reading of "real stops"; tell me if you mean something else.
+- **5 LAST TURN** stands at the top, left of the count. At the bar's right end the menu buttons are in the way.
+
+More stills: `films/map_last_turn_crowd.jpg` (many units on the last turn), `films/map_site_beside_its_corner.jpg` (the most crowded site I have, the sign beside its corner).
+
+**What I see myself:**
+- In the raid of the pairs roadblocks lie round the site, so its sign stands a little above its corner there, and one bar touches the ring.
+- With the camera as far off as it goes (the player zooms out) the sign has one second place, because everything lies closer together there.
+- A sign's place is found when the map is first seen. A roadblock laid later moves along its street, not the sign; on a very short street it can still end up under the plate.
+
+**Tests I changed, because your rules changed:** the red way runs down its street (before: points at the sign), LAST TURN at the top (before: beside the plate), a dot only at real stops (before: at each corner), the chevron beside the sign (before: part of its outline). "No street is under the sign from end to end" is stricter now, 0 instead of 1. Two tests set the situation up differently: a panel is there before the sign finds its place, and a container is pressed on the street where its bar is shown. New: the sign keeps its place through four whole raids.
+
+**Speed:** finding the places of all roadblocks took 6 to 12 ms on this machine and is asked for whenever the mouse moves. It is kept now while nothing changes: 0.6 to 1.1 ms. The hub's log says the raid waits for our own code, so this may help there. I have not measured it on a real graphics card.
+
+**Checks:** raid, world and city regression on `eff451274`: 512 of 512. The World's shaders: nothing missing. Joined game played through for the stills: no script error; the known message of `raid_board_backfire.gd:46` when it is closed in the middle of a raid is still there. The pre-commit check: parse check and schema smoke test passed, and so did the tests it picked, 109 of 109. Not run: the full suite, the content validation. I have only looked at stills, not at the signs moving.
+
+**One slip of mine:** I once fetched without a branch name, which began to pull the large art branches. I stopped it and deleted the one unfinished file it had left. Nothing else was touched.
+
+**KEY, not for critics:** before (`9e026ed3a`) = light_1_b, light_2_a, light_3_b. After = light_1_a, light_2_b, light_3_a. The stills were taken just before the speed change, which moves nothing on the map.
+
 ## 30. Points 5, 6 and 7 are built: work `8d8dd1418`. Point 8 is not started
 
 **For the next batch take `8d8dd1418`;** it holds everything of report 29 too. The pairs of report 29 show points 1 to 4 alone (`9e026ed3a`), so the judges see only those.
