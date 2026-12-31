@@ -720,3 +720,22 @@ func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
 	simulate(view, 80, 0.05)
 	assert_eq(view.stage.lamps.size(), 0, "and dark on the map")
 	assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
+
+
+func test_a_squad_listens_and_turns_about_as_one() -> void:
+	var view := _view("found", 1)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(2)
+	var listened := {}
+	for i in 130:
+		simulate(view, 1, 0.02)
+		var voice := _voice(view)
+		if voice._t == INF:
+			continue
+		var times: Array = voice._hears.values()
+		assert_lt(float(times.max()) - float(times.min()), 0.15, "together")
+		for id: int in voice._hears:
+			var st: Dictionary = view.stage.figures._states[id]
+			if "LISTENS" in String(st["does"]) or st["kind"] != "TROOPER":
+				listened[id] = true
+	assert_eq(listened.size(), 3, "all of them have listened first")

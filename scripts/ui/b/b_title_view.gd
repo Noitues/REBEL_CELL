@@ -32,8 +32,12 @@ const VERB_TILTS: Array[float] = [-2.0, -1.0]
 const TITLE_STICKER_PX := 30.0
 const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
+## From the concept's place for the motto: under the sign, clear of what the first sticker says.
+const MOTTO_BY := Vector2(70, 4)
 ## The menu goes so fast (seconds) when the camera leaves the title.
 const LEAVE_SECONDS := 0.15
+## A city that has been on the page for so long is built in advance.
+const SEED_RESTS := 0.6
 
 var game: BGame = null
 ## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
@@ -223,7 +227,7 @@ func _titled(word: String, content: Control) -> VBoxContainer:
 func confirm_delete(which: int) -> void:
 	if _busy():
 		return
-	var d := ConfirmDialog.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "DELETE SLOT", "It cannot be brought back.", true)
+	var d := NoteConfirm.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "It cannot be brought back.", true)
 	_ask(d, func() -> void:
 		game.slots.delete(which)
 		if which == slot or slot == 0:
@@ -246,6 +250,23 @@ func _ask(d: ConfirmDialog, yes: Callable) -> void:
 ## True while something else has the player: a question, the options, a flight.
 func _busy() -> bool:
 	return _overlay != null or confirm_visible() or page_name == FLIGHT
+
+
+# --- Practice ------------------------------------------------------------------------------------
+
+## Home into our own room for one fight that counts for nothing (`BPracticePage`), and back to the menu.
+func press_practice() -> void:
+	if _busy() or city == null:
+		return
+	var from := (more_rows[&"practice"] as Control).get_global_rect().get_center()
+	_leave()
+	var practice := BPracticePage.new()
+	add_child(practice)
+	practice.over.connect(func() -> void:
+		practice.queue_free()
+		show_main()
+		SlappedOn.play([verbs[VERB_BREACH], verbs[VERB_OVERTHROW]] as Array[VerbSticker]))
+	practice.start(city, from)
 
 
 # --- A new campaign ------------------------------------------------------------------------------
@@ -285,9 +306,18 @@ func _open_choices() -> void:
 	choices = CampaignPage.new(game.fresh_seed())
 	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
 	choices.back_pressed.connect(show_main)
-	choices.city_seed.changed.connect(func(_i: int) -> void: game.loader.ask_new(int(choices.plan()["seed"])))
+	var rests := Timer.new()  # a city that is only leafed past is not built
+	rests.one_shot = true
+	rests.wait_time = SEED_RESTS
+	rests.timeout.connect(_ask_chosen)
+	choices.add_child(rests)
+	choices.city_seed.changed.connect(func(_i: int) -> void: rests.start())
 	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_set_page(_titled("NEW CAMPAIGN", choices), NEW)
+	_ask_chosen()
+
+
+func _ask_chosen() -> void:
 	game.loader.ask_new(int(choices.plan()["seed"]))
 
 
@@ -335,13 +365,23 @@ func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
 		show_main()
 		game.show_refusal(why)
 		return
-	_set_off(from)
+	_set_off(from, fresh)
 
 
-func _set_off(from: Vector2) -> void:
+## Whoever plays here has no other campaign than the one that begins.
+func _first_ever() -> bool:
+	return range(1, BSaveSlots.COUNT + 1).all(func(i: int) -> bool: return i == _for or game.slots.is_free(i))
+
+
+func _set_off(from: Vector2, fresh: bool) -> void:
+	FirstNight.forget()
 	if city == null:
 		game.refresh()
 		return
+	if fresh and FirstNight.is_on():
+		FirstNight.expect(_first_ever())
+		if city.ending == TitleCity.Ending.NONE and RunBridge.first_night(self, city, BCityPage.facts_of(game.gs).model, _first_ever(), game.refresh):
+			return
 	city.begins = true
 	BCityPage.remember(game.gs)
 	var run := RunOnStreet.of(game.gs) if game.gs.c.screen in BCampaignSession.STREET_SCREENS else null
@@ -414,7 +454,7 @@ func _build_page() -> Control:
 	# The motto in grease pencil across the sign's lower right corner (round 33); it takes no room of its own.
 	var motto := PencilWords.new(tr("NEVER SLEEP"), MOTTO_TILT, true, PencilWords.MOTTO_ART)
 	motto.name = "Motto"
-	motto.position = PencilWords.motto_at()
+	motto.position = PencilWords.motto_at() + MOTTO_BY
 	motto.size = motto.get_combined_minimum_size()
 	pg.add_child(motto)
 	var plan := HBoxContainer.new()
@@ -468,10 +508,9 @@ func _build_verbs(rows: Control) -> void:
 		says.position = Vector2(w + UiTheme.SP_M, (h - says.get_combined_minimum_size().y) * 0.5)
 
 
-## The campaign BREACH goes on with, in a few words.
+## Where the campaign lies that BREACH goes on with; THE CELL says the rest of it.
 func _continue_line() -> String:
-	var where := "slot %d,  " % slot if slot > 0 else ""
-	return where + "%d fights,  Heat %d" % [int(summary["fights"]), int(summary["heat"])]
+	return "slot %d" % slot if slot > 0 else ""
 
 
 ## One numbered verb row: the sticker alone (it takes focus). `line` is the small save line under it ("" = none).
@@ -494,7 +533,7 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(s)
-	slot.add_child(_says(id, line))
+	slot.add_child(_says(id, line, live))
 	row.add_child(slot)
 	rows.add_child(row)
 	verbs[id] = s
@@ -502,12 +541,12 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 
 
 ## What the sticker does, in marker beside it, and `line` small under it ("": nothing).
-func _says(id: StringName, line: String) -> VBoxContainer:
+func _says(id: StringName, line: String, live: bool) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.name = "Says"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", SAYS_GAP)
-	var ink := Palette.PAPER if line != "" or id != VERB_BREACH else Palette.TEXT_LO
+	var ink := Palette.PAPER if live else Palette.TEXT_LO
 	for it: Array in [[SAYS[id], SAYS_PX, "Word"], [line, TitlePaper.SMALL_PX, "SaveLine"]]:
 		if it[0] == "":
 			continue
@@ -526,6 +565,8 @@ func _more_window() -> TitlePaper:
 	more.body.name = "MoreList"
 	if not game.own_file():
 		_row(more.body, &"slots", "Campaign slots", show_slots, "C", "The three campaigns: start, load or delete.")
+	if city != null and PracticeFlight.is_on():
+		_row(more.body, &"practice", "Practice", press_practice, "P", "One guided fight at home. Nothing is saved, earned or lost.")
 	_row(more.body, &"logs", "Open log folder", open_logs, "L", "The session logs, one file for each campaign.")
 	_row(more.body, &"options", "Options", show_options, "O", "Video, sound, keys, effects.")
 	_row(more.body, &"quit", "Quit", confirm_quit, "ESC", "Leave REBEL_CELL (asks first).")
@@ -595,20 +636,17 @@ func press_default_verb() -> void:
 
 # --- MORE actions ------------------------------------------------------------------------------
 
-## Options over the title: the same spread of the notebook as in PAUSE (OptionsSpread); closing it brings the title back.
+## Options over the title: the same spread of the notebook that PAUSE opens. Closing it brings the title back.
 func show_options() -> void:
 	if _busy():
 		return
-	var box := MarginContainer.new()
+	var box := CenterContainer.new()
 	box.name = "OptionsPage"
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var centre := CenterContainer.new()
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(centre)
-	var panel := OptionsSpread.new()
-	panel.closed.connect(close_options)
-	centre.add_child(panel)
+	var spread := OptionsSpread.new()
+	spread.closed.connect(close_options)
+	box.add_child(spread)
 	_margin.visible = false
 	_scrim.hide()
 	ticker.visible = false
@@ -629,7 +667,7 @@ func close_options() -> void:
 ## Quit asks first (a quit by a stray key is not wanted).
 func confirm_quit() -> void:
 	if not _busy():
-		_ask(ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", ""), game.leave_program)
+		_ask(NoteConfirm.new("Quit REBEL_CELL?", "QUIT", "KEEP GOING", "", false), game.leave_program)
 
 
 ## The folder of the session logs in the system's own file browser.
@@ -665,6 +703,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if game.own_file():
 				return
 			show_slots()
+		KEY_P:
+			if not more_rows.has(&"practice"):
+				return
+			press_practice()
 		KEY_L:
 			open_logs()
 		KEY_O:

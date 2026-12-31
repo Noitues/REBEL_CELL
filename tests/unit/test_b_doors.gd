@@ -291,4 +291,26 @@ func test_the_street_breach_goes_down_to_is_built_under_the_title() -> void:
 func test_every_sticker_says_in_plain_words_what_it_does() -> void:
 	var says: Array = _title().page.find_children("Word", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_eq(says, ["CONTINUE", "NEW CAMPAIGN"])
+	_put(1, _at(BCampaignState.SCREEN_MAP))
+	game.show_title()
+	assert_eq((_title().page.find_child("SaveLine", true, false) as Label).text.strip_edges(), "slot 1", "the cell's page says the rest")
 	assert_eq(_title().find_children("*", "CrtWindow", true, false).size(), 0, "no frame is left on the title")
+
+
+func test_the_new_page_offers_the_same_city_until_a_campaign_has_begun() -> void:
+	var first := game.fresh_seed()
+	assert_eq(game.fresh_seed(), first)
+	_title().press_new()
+	await _new_page()
+	assert_eq(int(_title().choices.plan()["seed"]), first, "leafing through the menu builds no city after city")
+
+
+func test_the_options_of_the_title_are_the_page_pause_opens() -> void:
+	_title().show_options()
+	var pages := _title().find_children("*", "OptionsSpread", true, false)
+	assert_eq(pages.size(), 1)
+	(pages[0] as OptionsSpread).back_button.pressed.emit()
+	assert_null(_title()._overlay)
+	_title().confirm_quit()
+	assert_true(_title()._confirm is NoteConfirm, "a question is a note, too")
+	_title()._confirm.cancelled.emit()

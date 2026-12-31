@@ -301,13 +301,6 @@ the suite (`.gutconfig.json` for the single process, `-gpre_run_script` /
   engine's exit-leak lines (`... leaked at exit`, `RIDs ... were leaked.`, `resources still
   in use at exit`: what a shard left allocated when it quit): the run fails on them.
 
-### Objects left at the end of a shard (two leaks, mended 2026-12-31)
-
-- **What they were:** 5 to 7 plain `RefCounted`: street models asked for on a thread and never taken (now `take_late`). One `DummyMesh`: the headless renderer loses meshes when two threads make them at once (headless they are now made on the main thread; players never had it).
-- **How to look for the next one:** run the suspects with `--verbose`: the exit then names each object's class. Repeat the same list ten times before you believe a halving; a race hides in single runs. What only comes with several processes at once is a race between threads.
-- **Nodes:** `Node.print_orphan_nodes()` in the script's `after_all` names each with its script (so a third one was found: the lock of a room that has no place).
-- **What helps to tell it apart:** reference count 0 = lost by a thread, not held by anybody. Then look at who asks for something on a worker and may go before it is there.
-
 ### Headless has no RenderingDevice
 
 Tests run `--headless`: the dummy renderer never posts a frame and there is no

@@ -20,10 +20,11 @@ var _more := Button.new()
 
 func _init(head: String, p_options: Array[Dictionary], at: int = 0) -> void:
 	add_theme_constant_override(&"separation", UiTheme.SP_S)
-	var l := TitlePaper.pen(head, TitlePaper.WORD_PX, true)
-	l.custom_minimum_size.x = ART_NAME_W
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_child(l)
+	if head != "":  # otherwise the paper's own title says it
+		var l := TitlePaper.pen(head, TitlePaper.WORD_PX, true)
+		l.custom_minimum_size.x = ART_NAME_W
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(l)
 	for b: Button in [_less, value, _more]:
 		TitlePaper.as_line(b)
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

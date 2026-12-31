@@ -31,7 +31,9 @@ func _init(s: RaidBState, title: String, piece: String, corner: int, street: int
 	_springs = s.springs
 	_units = s.walking()
 	# a copy that looks ahead asks for the raid it makes, not for what that bought
-	if not s.quiet:
+	if s.again and not s.quiet:
+		_play.was = s.copy()
+	elif not s.quiet:
 		_look(s)
 		for u in _units:
 			_were.append(u.copy())
@@ -51,7 +53,7 @@ func of_trap(s: RaidBState, t: RaidBTrap) -> void:
 
 ## It is piece `x`, about to be set off: everything is to be told of it.
 func tells(s: RaidBState, x: RaidBUse) -> void:
-	if s.quiet:
+	if s.quiet or s.again:
 		return
 	_full = true
 	var t := RaidBTraps.at(s, x.number) if x.what == RaidBUse.What.TRAP else null
@@ -81,7 +83,10 @@ func is_worth(steps: int) -> void:
 static func wired(s: RaidBState, t: RaidBTrap) -> RaidBPlaying:
 	var c := _unwired(s)
 	var p := RaidBPlaying.new(c, "", "", t.corner, RaidBMap.NONE)
-	p._look(c)
+	if s.again:
+		p._play.was = c
+	else:
+		p._look(c)
 	p.of_trap(s, t)
 	p._play.title = "the wired " + p._play.title
 	p._units = s.walking()
@@ -90,8 +95,12 @@ static func wired(s: RaidBState, t: RaidBTrap) -> RaidBPlaying:
 
 ## The wired trap has gone off. Returns how many come later, and the most steps one of them lost.
 func tripped(s: RaidBState) -> Vector2i:
+	if s.again:
+		_leave_for_later(_unwired(s))
+		_put(s)
+		return Vector2i.ZERO
 	var after := RaidBAhead.arrivals(_unwired(s))
-	_count(s, _play, _units, _reach, after)
+	_count(s.rules, _play, _units, _reach, after)
 	_put(s)
 	var out := Vector2i.ZERO
 	for u in s.units:
@@ -105,11 +114,15 @@ func tripped(s: RaidBState) -> Vector2i:
 func done(s: RaidBState) -> void:
 	if s.quiet:
 		return
+	if s.again:
+		_leave_for_later(s.copy())
+		_put(s)
+		return
 	var p := _play
 	var now := RaidBAhead.prospect(s)
 	var after := RaidBAhead.arrivals(s)
 	p.bought = now.value - _value
-	_count(s, p, _units, _reach, after)
+	_count(s.rules, p, _units, _reach, after)
 	s.report = _report(s, now, after)
 	if _worth:
 		p.bought = _worth
@@ -256,6 +269,24 @@ static func _joined(list: PackedStringArray) -> String:
 	return " ".join(Array(list).filter(func(t: String) -> bool: return t != ""))
 
 
+## Counts what play `p` cost them, if that was left for later.
+static func count_later(rules: RaidBData, p: RaidBPlay) -> void:
+	if p.was == null:
+		return
+	var units: Array[RaidBUnit] = []
+	for i in p.there:
+		units.append(p.then.units[i])
+	_count(rules, p, units, RaidBAhead.arrivals(p.was), RaidBAhead.arrivals(p.then))
+	p.was = null
+	p.then = null
+
+
+func _leave_for_later(then: RaidBState) -> void:
+	_play.then = then
+	for u in _units:
+		_play.there.append(u.id)
+
+
 func _look(s: RaidBState) -> void:
 	_reach = RaidBAhead.arrivals(s)
 	_stood = RaidBAhead.prospect(s)
@@ -285,7 +316,7 @@ static func _unwired(s: RaidBState) -> RaidBState:
 
 ## The best roadblock of a planning, by what the crowd would gain without it.
 static func plan(s: RaidBState) -> void:
-	if s.placed_blocks.is_empty():
+	if s.placed_blocks.is_empty() or s.again:
 		return
 	var value := RaidBAhead.prospect(s).value
 	var reach := RaidBAhead.arrivals(s)
@@ -298,7 +329,7 @@ static func plan(s: RaidBState) -> void:
 		var p := RaidBPlay.new()
 		p.title = "a ROADBLOCK"
 		p.bought = value - RaidBAhead.prospect(s).value
-		_count(s, p, s.walking(), RaidBAhead.arrivals(s), reach)
+		_count(s.rules, p, s.walking(), RaidBAhead.arrivals(s), reach)
 		if best == null or p.crowd > best.crowd:
 			best = p
 	s.blocks = was
@@ -308,11 +339,11 @@ static func plan(s: RaidBState) -> void:
 
 
 ## Steps the crowd comes later, and how many of them do; whoever never gets there does not count. Whoever is out counts as so many steps.
-static func _count(s: RaidBState, p: RaidBPlay, units: Array[RaidBUnit], before: PackedInt32Array, after: PackedInt32Array) -> void:
+static func _count(rules: RaidBData, p: RaidBPlay, units: Array[RaidBUnit], before: PackedInt32Array, after: PackedInt32Array) -> void:
 	for u in units:
 		p.out += 1 if u.out else 0
 		if u.out or before[u.id] < 0 or after[u.id] <= before[u.id]:
 			continue
 		p.units += 1
 		p.lost += after[u.id] - before[u.id]
-	p.crowd = p.lost + s.rules.out_worth * p.out
+	p.crowd = p.lost + rules.out_worth * p.out

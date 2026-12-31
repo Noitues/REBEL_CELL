@@ -11,6 +11,8 @@ const OLD_FILE := "campaign_b.save"
 const FILE := "campaign_b_%d.save"
 ## Says that the old save has been taken over; written after the copy.
 const TAKEN_FILE := "campaign_b.taken"
+## Where a test run has its slots.
+const TEST_DIR := "user://gut_slots"
 
 ## The folder of the saves (tests point it elsewhere).
 var dir := "user://"
@@ -20,6 +22,17 @@ var written := func(path: String) -> int: return FileAccess.get_modified_time(pa
 
 func _init(p_dir: String = "user://") -> void:
 	dir = p_dir
+
+
+## The slots of whoever plays here. A test run never touches them: it has free slots of its own each time.
+static func of_player() -> BSaveSlots:
+	for a in OS.get_cmdline_args():
+		if a.ends_with("gut_cmdln.gd"):
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TEST_DIR))
+			for f in DirAccess.get_files_at(TEST_DIR):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DIR.path_join(f)))
+			return BSaveSlots.new(TEST_DIR)
+	return BSaveSlots.new()
 
 
 ## The save file of slot `slot` (1 .. COUNT).

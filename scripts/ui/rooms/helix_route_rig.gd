@@ -208,11 +208,11 @@ func _show_room(id: String) -> void:
 	halls[id].set_door(room_door_of(id))
 
 
-## How much brighter than in a street a room is from out here; one with a lit view behind it (the shop's) has light enough of its own.
+## How much brighter than in a street a room is from out here; the shop's sign has light enough of its own.
 func _shine_of(id: String) -> float:
 	var on := HelixRouteData.helix()
 	var k := float(on["offered"] if id in _offered else on["shine"])
-	return k * float(on["view"]) if halls[id].alley != null else k
+	return k * float(on["view"]) if halls[id].rest.has("shop") else k
 
 
 func set_room_bare(id: String, bare: bool) -> void:

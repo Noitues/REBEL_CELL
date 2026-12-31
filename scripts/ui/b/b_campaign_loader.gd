@@ -1,7 +1,7 @@
 class_name BCampaignLoader
 extends Node
 ## Makes a campaign, or plays a saved one back, on a worker while the screen goes on living. What is asked for early (the title: the campaign saved last,
-## the seed that is shown) is there when it is wanted. One is worked on at a time; the last one asked for comes next. Without a picture it is made at once.
+## the seed that is shown) is there when it is wanted. One is worked on at a time; the last one asked for comes next. Without a picture it is made when it is taken.
 
 ## The campaign `key` is there (`take`).
 signal made(key: String)
@@ -43,7 +43,7 @@ func has(key: String) -> bool:
 
 ## The campaign `key` as it waits here; null when it is not there or could not be loaded. Only to be read.
 func look_at(key: String) -> BCampaignSession:
-	var out: Variant = (_there["out"] as Dictionary).get("gs") if has(key) else null
+	var out: Variant = _out() if has(key) else null
 	return out if out is BCampaignSession else null
 
 
@@ -51,9 +51,16 @@ func look_at(key: String) -> BCampaignSession:
 func take(key: String) -> Variant:
 	if not has(key):
 		return null
-	var out: Variant = (_there["out"] as Dictionary).get("gs")
+	var out: Variant = _out()
 	_there = {}
 	return out
+
+
+func _out() -> Variant:
+	var out: Dictionary = _there["out"]
+	if not out.has("gs"):
+		_work(_there)
+	return out["gs"]
 
 
 func _ask(job: Dictionary) -> String:
@@ -65,7 +72,6 @@ func _ask(job: Dictionary) -> String:
 	set_process(true)
 	if not CityView3D.can_render():
 		_next = {}
-		_work(job)
 		_there = job
 	else:
 		_go_on()

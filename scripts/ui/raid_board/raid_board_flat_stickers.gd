@@ -17,6 +17,8 @@ var look: RaidBoardLookData
 var own: Dictionary = {}
 ## None of them is seen: something plays that they would lie before.
 var away := false
+## While the camera is at an event only the stickers of these corners are seen, and those a part has a hand in (`own`); empty: all of them.
+var only: Array[int] = []
 var _prints: Dictionary = {}  # kind and whether it rests -> SubViewport
 var _lie: Dictionary = {}  # corner -> {node, mat, key}
 var _glints: Dictionary = {}  # corner -> seconds it still glints
@@ -33,6 +35,7 @@ func clear() -> void:
 	_lie.clear()
 	_glints.clear()
 	away = false
+	only.clear()
 
 
 ## Lays the stickers of `traps` (a frame's) on the road at `corners` (city metres), dimmer where one of `stands` stands on it; none while `near` is less than a half: then they stand on the map.
@@ -51,6 +54,7 @@ func lay(traps: Array, corners: PackedVector2Array, stands: Array, near: float) 
 			(_lie[n]["node"] as Node).queue_free()
 		_lie[n] = _put(t["kind"], int(t["cool"]) > 0, key, corners[n], (own.get(n, {}) as Dictionary).get("draw", Callable()))
 	for n: int in _lie:
+		(_lie[n]["node"] as Node3D).visible = only.is_empty() or only.has(n) or own.has(n) or _glints.has(n)
 		var trodden := stands.any(func(p: Vector2) -> bool: return p.distance_to(corners[n]) < look.flat_sticker * 2.0)
 		var light := look.flat_light if trodden else 1.0
 		if _glints.has(n):

@@ -64,7 +64,7 @@ func frame(s: RaidBState, events: Array[Dictionary] = [], did: String = "") -> D
 		"phase": PHASES[s.phase], "round": s.round, "step": s.steps, "evidence": s.evidence, "did": did,
 		"stock": {"roadblocks": RaidBPlacing.left(s), "traps": s.kit.duplicate()},
 		"groups_known": _groups_known(s), "routes": _routes(s), "units": s.units.map(_unit.bind(s)),
-		"roadblocks": Array(s.blocks), "traps": s.traps.map(func(t: RaidBTrap) -> Dictionary: return {"corner": t.corner, "kind": t.kind, "wired": t.wired, "cool": t.cool, "twin": t.twin, "found": t.found}),
+		"roadblocks": Array(s.blocks), "traps": s.traps.map(_trap),
 		"used": Array(s.used), "wrecks": Array(s.wrecks), "containers": Array(s.shut),
 		"closed_corners": _shut(s.shut_corners), "closed_streets": _shut(s.shut_streets),
 		"jams": _zones(s.jams + s.doors), "foams": _zones(s.foams), "fires": _zones(s.fires), "dark": _zones(s.dark),
@@ -292,3 +292,11 @@ static func _first_of(s: RaidBState, kind: String) -> String:
 static func _site(s: RaidBState, act: String, kind: String) -> Dictionary:
 	var names := s.posts.filter(func(p: RaidBPost) -> bool: return p.kind == kind and s.posted(p.district) != "").map(func(p: RaidBPost) -> String: return RaidBNames.site(s.rules, s.order.world, p.district))
 	return {"act": act, "site": kind, "names": names}
+
+
+## `free`: it was laid with one of the RADIO MAST's.
+static func _trap(t: RaidBTrap) -> Dictionary:
+	var out := {"corner": t.corner, "kind": t.kind, "wired": t.wired, "cool": t.cool, "twin": t.twin, "found": t.found}
+	if t.free:
+		out["free"] = true
+	return out

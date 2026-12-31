@@ -76,11 +76,11 @@ func test_title_with_a_save_continues_it() -> void:
 	var t: Control = game.view
 	assert_false((t.get("verbs")[&"breach"] as Button).disabled)
 	assert_not_null(t.find_child("ProfileTags", true, false), "the profile of the save")
-	assert_not_null(t.find_child("SaveLine", true, false), "the save's one small line under BREACH")
+	assert_null(t.find_child("SaveLine", true, false), "only a slot is named there, this save lies in none")
 	assert_null(t.find_child("Continue", true, false), "stickers alone: no CRT chip beside BREACH")
 	t.call("confirm_quit")
 	var q := t.get("_confirm") as ConfirmDialog
-	assert_true(q.yes_button is SendItSticker and q.no_button is SendItSticker, "the quit dialog is two stickers")
+	assert_true(q.yes_button is VerbSticker and q.no_button is VerbSticker, "the quit dialog is two stickers")
 	q.queue_free()
 	t.set("_confirm", null)
 	assert_true(t.call("press_continue"))

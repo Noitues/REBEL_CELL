@@ -107,3 +107,12 @@ func test_the_latest_is_the_one_saved_last_and_the_running_one_leaves_out_what_i
 	assert_eq(slots.latest(true), 1)
 	assert_eq(slots.slot_of(slots.path_of(3)), 3)
 	assert_eq(slots.slot_of("user://elsewhere.save"), 0)
+
+
+func test_a_test_run_has_free_slots_of_its_own() -> void:
+	var mine := BSaveSlots.of_player()
+	assert_ne(mine.dir, "user://", "never the player's")
+	var f := FileAccess.open(mine.path_of(1), FileAccess.WRITE)
+	f.store_string("x")
+	f.close()
+	assert_eq(BSaveSlots.of_player().first_free(), 1)
