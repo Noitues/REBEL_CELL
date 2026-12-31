@@ -1,5 +1,30 @@
 # Reports of group "end", newest first
 
+## 42211d8a9: FINISHED (on 765fed077 and hub 64addcd7c), the file can be read, only PAUSE when it is over
+
+**The file (panels' no. 14)**: `file_words.jpg`
+- CASE CLOSED and AT LARGE lie where the report is empty, right of NETWORK AT CLOSURE, a little smaller. Our yellow CASE CLOSED (won) sits on the sheet's top corner. A test holds the stamp against every line of the report, at both ends.
+- PAUSE, HQ, CREW: once the campaign is over only PAUSE stays, tab and key. HQ and CREW answer nothing any more; the file has both. It is a new panel mode, `over`. The folder's own tab moved left, clear of PAUSE.
+- **For panels:** `panel_layer.gd` and `panel_tabs.gd` are changed for it, and `test_panels_port`: it opened CREW after the only operative was lost, in a campaign that was over. It has a second person now and all its checks are as before.
+- Merge with 28: `hq_won.gd` got `panel_mode()`, nothing where EndCrown was.
+
+**"stopped" filmed again** on batch 27: `stopped_27.mp4`, no cut, no error.
+
+**My endings with the mouse alone** (doors' `MousePlayer`; only the last fight is won or lost by the test key)
+- Won, nobody left, and NEW CAMPAIGN from both files: everything needed is on the screen and can be pressed, from CONTINUE to the title or the new campaign's page.
+- We stop (PAUSE, RESTART THE CAMPAIGN, once more): the same, to the first PICK of the new campaign.
+- Our HQ falls: **not finished yet**, running now.
+- **For doors:** in a raid the page of combos closes only by a press on the dark ground round it. The tool aims at the middle, finds the sheet there and is stuck. A player can get out, but nothing on that page says how.
+- My scene for this waits outside the branch until the tool is in the hub.
+
+**Wide run on 765fed077** (fast tier, 479 scripts): first try lost, one shard grew past 5 GB and the machine killed it. Now in twelve groups, two at a time. Groups 1 to 6 are through, 2 tests failing, neither from my changes:
+- `test_playtest_tools`: needs Windows (`ctypes.windll`).
+- `test_title_stickers`: only on my machine, old ignored import files of the deleted SIMULATE art. It passes in a clean tree.
+- Three prototype input tests (`test_shared_transitions`, `test_proto_hybrid_input`, `test_proto_combat_input`) are reported as leaving the setting `by_mouse` changed.
+Groups 7 to 12 follow here.
+
+**Checked on 42211d8a9's code**: test_hq_edges 15, test_file_leaves 6, test_b_campaign_end 7, test_end_to_title 4, test_panels_port 13, test_panels_pages 10, test_panels_raid 3, test_world_panels 5, test_b7_end_screen 15, test_b_run_end 4, test_suite_integrity 8, test_b_run_end_at_site 8, test_panels_port_rules 2, test_title_stickers 5: all pass.
+
 ## 765fed077: FINISHED for batch 28, merged once with hub batch 27 (8a4df26e3)
 
 **A correction first.** On 32a5f5948 I told you our HQ falls "without a cut". That was wrong: my own film `joined_fell.mp4` shows the dark city map for 3 frames between the black house and the rise. It is mended here (when the raid stands in the World already, nothing waits any more) and I looked at every frame from the black house to the rise, at 10 a second: `fell_house.mp4`.
