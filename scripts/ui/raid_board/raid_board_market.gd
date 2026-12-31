@@ -232,7 +232,7 @@ func _both() -> PackedVector2Array:
 	var behind := 1.0 / tan(deg_to_rad(view.look.low_pitch))
 	var tall := view.look.body_high * view.look.low_bulk
 	var stall := STALL * view.look.wall_high * view.look.low_bulk
-	return PackedVector2Array([_stall - right * stall.x * 0.5, _stall + right * stall.x * 0.5, _stall - near * stall.y * behind, _stall + near * stall.z,
+	return PackedVector2Array([_stall - right * stall.x * 0.5, _stall + right * stall.x * 0.5, _stall - near * stall.y * behind, _stall + near * (stall.z + _n(&"LOOP_BELOW")),
 		spot - right * tall * 0.4, spot + right * tall * 0.4, spot - near * tall * 1.1 * behind])
 
 
