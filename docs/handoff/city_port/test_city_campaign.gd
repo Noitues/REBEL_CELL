@@ -44,6 +44,8 @@ func test_the_first_ring_is_open_and_the_moves_are_the_rules_own() -> void:
 	assert_eq(now.model.ours, [CityViewModel.HOME] as Array[int])
 	assert_false(now.model.open)
 	assert_eq(now.model.at_hand().size(), _g.c.crew.size())
+	for p in now.model.crew:
+		assert_true(p["cls"] in ["SAPPER", "HACKER", "GUNNER", "FIXER"], "the names the photos know")
 	var place: int = now.model.places()[0]
 	assert_eq(now.why_not(place, 0), {})
 	assert_true(bool(_g.move(now.run_move(place, 0))["ok"]))

@@ -37,12 +37,18 @@ camera dives to one district and the run stands in another. The five edge distri
 
 - Heat of a run: `clear_heat` and the way there. Fights in the run can add more; that is not foretold.
 - The raid a run brings, and where it goes: the rules' own `RaidSiteBuilder.target`, on the campaign as it will be after that win.
-- Everybody can be sent, from where they are posted (`crew[i].from`). A post does not lock a person, unlike J2.12.
+- Everybody can be sent, from where they are posted (`crew[i].from`); the orchestrator confirmed it, J2.12 locks them (open in DECISIONS.md).
 - The sign for one place is worked out for the first person who can go; `heat_of` and `raid_to` give it for any other.
+
+## Seen
+
+`tools/transition_lab/port_rounds_lab.tscn` plays the first three runs of seed 2 on our city, from facts recorded in the port's tree while its bot played by the
+rules (`port_rounds.txt`). The raid that A3 was said to bring came, to the place shown. The bot normally deletes raids (`dev:calm`); here they were kept. In a whole campaign
+of the bot (won, nine sites) every run lay where the city showed it.
 
 ## Not there yet
 
-- No sign in the city: `advance`, `station`, lie low (`shop:heat`), safety net, bench / field / sell, workshop, doctrine picks (counted at our HQ only).
+- No sign in the city: `advance` (the city will ask it at the place just won), `station`, lie low (`shop:heat`), safety net, bench / field / sell, workshop, doctrine picks (counted at our HQ only).
 - The view does not draw `from`, and does not dim the people who cannot reach a picked place (`why_not` tells).
 - The five bars on their tower have no meaning in the port's rules and stay lit.
 - Site names of the port ("Neon Avenue at ...") are not shown: the drawn city's own names stand there.

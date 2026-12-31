@@ -134,7 +134,7 @@ func _ground() -> void:
 func _crew() -> void:
 	for o in _rules.c.crew:
 		people.append(o.id)
-		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls.to_lower(), "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
+		model.crew.append({"sign": o.cs.to_upper(), "cls": o.cls, "site": CityViewModel.NOWHERE, "from": post_of(_rules.c.station_of(o.id)),
 			"lost": false, "level": not o.offers.is_empty(), "pull_out": 0})
 
 

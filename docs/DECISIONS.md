@@ -10973,3 +10973,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+
+## 2026-12-31 - The port's campaign on the drawn city (storyboard group "city", with the orchestrator)
+
+- Every site of the port has a fixed place and stretch in the one drawn city (`docs/handoff/city_port/port_places.json`): chains go outward from the five districts beside our HQ. A run's street comes from the same table.
+- After a won run the city asks "stay or move into the site", at the place just won. Not built yet.
+- **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.

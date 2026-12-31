@@ -1,0 +1,947 @@
+[{
+"after": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 11,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}, {
+"cls": "HACKER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "DICE",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+10: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 2
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 8
+}]),
+&"health": 10,
+&"heat": 8,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 46,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0, 11]),
+&"raid": {},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"gives": "TURRET",
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"before": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+11: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 8
+}]),
+&"health": 10,
+&"heat": 0,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 0,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0]),
+&"raid": {},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"gives": "CACHE",
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"person": 0,
+"place": 11,
+"screen": "map",
+"site": "A1",
+"stretch": 0,
+"who": "Ozzy"
+}, {
+"after": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 10,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}, {
+"cls": "HACKER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "DICE",
+"site": -1
+}, {
+"cls": "FIXER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "JINX",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+10: {
+"gives": Array[String](["place"]),
+"heat": 11,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 3
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 8
+}]),
+&"health": 10,
+&"heat": 17,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 84,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0, 10, 11]),
+&"raid": {},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"gives": "HACK",
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"before": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 11,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}, {
+"cls": "HACKER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "DICE",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+10: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 2
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 8
+}]),
+&"health": 10,
+&"heat": 8,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 46,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0, 11]),
+&"raid": {},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"gives": "TURRET",
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"person": 0,
+"place": 10,
+"screen": "map",
+"site": "A2",
+"stretch": 0,
+"who": "Ozzy"
+}, {
+"after": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 10,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}, {
+"cls": "HACKER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "DICE",
+"site": -1
+}, {
+"cls": "FIXER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "JINX",
+"site": -1
+}, {
+"cls": "GUNNER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "NELL",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 4
+}]),
+&"health": 10,
+&"heat": 28,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 136,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0, 10, 11]),
+&"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"before": {
+&"choices": 0,
+&"crew": Array[Dictionary]([{
+"cls": "SAPPER",
+"from": 10,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "OZZY",
+"site": -1
+}, {
+"cls": "HACKER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "DICE",
+"site": -1
+}, {
+"cls": "FIXER",
+"from": 0,
+"level": false,
+"lost": false,
+"pull_out": 0,
+"sign": "JINX",
+"site": -1
+}]),
+&"free": {
+2: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+3: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 1
+},
+8: {
+"gives": Array[String](["place"]),
+"heat": 3,
+"raid": {},
+"tier": 1
+},
+10: {
+"gives": Array[String](["place"]),
+"heat": 11,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 3
+},
+12: {
+"gives": Array[String](["place"]),
+"heat": 8,
+"raid": {
+"to": 11,
+"way": PackedVector2Array(-3141, -950, -303, 788)
+},
+"tier": 1
+}
+},
+&"gone": Array[int]([]),
+&"goods": Array[Dictionary]([{
+"can": false,
+"do": "repair",
+"price": 8
+}]),
+&"health": 10,
+&"heat": 17,
+&"lines": Array[int]([25, 50, 75, 100]),
+&"money": 84,
+&"near": Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+&"open": false,
+&"ours": Array[int]([0, 10, 11]),
+&"raid": {},
+&"sites": {
+0: {
+"at": Vector2(373, -296),
+"kind": "HQ",
+"name": "HQ"
+},
+1: {
+"at": Vector2(-1818, -848),
+"kind": "HARBOR",
+"name": "ANCHOR HARBOR"
+},
+2: {
+"at": Vector2(-946, -242),
+"gives": "LESS HEAT",
+"kind": "HARBOR",
+"name": "FOG HARBOR"
+},
+3: {
+"at": Vector2(1333, 182),
+"gives": "RELAY",
+"kind": "RADIO",
+"name": "NORTH MAST"
+},
+4: {
+"at": Vector2(2743, -1396),
+"kind": "GARAGE",
+"name": "PISTON GARAGE"
+},
+5: {
+"at": Vector2(788, -2667),
+"kind": "POWER",
+"name": "DYNAMO STATION"
+},
+6: {
+"at": Vector2(2687, 797),
+"kind": "GARAGE",
+"name": "CHROME GARAGE"
+},
+7: {
+"at": Vector2(-1210, -3049),
+"kind": "POWER",
+"name": "COIL STATION"
+},
+8: {
+"at": Vector2(0, -1394),
+"gives": "LESS HEAT",
+"kind": "MARKET",
+"name": "PEPPER MARKET"
+},
+9: {
+"at": Vector2(2303, -2606),
+"kind": "MARKET",
+"name": "SILK MARKET"
+},
+10: {
+"at": Vector2(-1939, 1333),
+"gives": "HACK",
+"kind": "FREIGHT",
+"name": "IRON YARD"
+},
+11: {
+"at": Vector2(-303, 788),
+"kind": "RADIO",
+"name": "RAVEN MAST"
+},
+12: {
+"at": Vector2(1333, -1394),
+"gives": "RELAY",
+"kind": "FREIGHT",
+"name": "CRANE YARD"
+},
+13: {
+"at": Vector2(1818, 2121),
+"kind": "POWER",
+"name": "BOLT STATION"
+},
+30: {
+"at": Vector2(-3141, -950),
+"kind": "CORP",
+"name": "SOLACE"
+}
+}
+},
+"person": 0,
+"place": 10,
+"site": "A3",
+"stretch": 1,
+"who": "Ozzy"
+}]
