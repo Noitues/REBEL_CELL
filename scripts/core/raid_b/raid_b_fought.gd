@@ -62,7 +62,7 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 			kept.append(move["work"]["kind"])
 	RaidBAfter.count(numbers, raid.state, kept)
 	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
-	# the raid after this one says where a wreck or a work may stay; without either nobody needs it now
+	# with nothing kept and no wreck there is nothing that could stay: then nobody need ask what the raid after this one would be like
 	if not after.is_over() and not (kept.is_empty() and after.wrecks.is_empty()):
 		var then := reads.following(gs, last)
 		var following := next.order(w, after.stand, then.kind, then.hard)
