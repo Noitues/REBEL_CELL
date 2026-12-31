@@ -1,9 +1,9 @@
 /* ---- J2.12: talents. Those of level 2 change what the one signature card of a class does (FOLLOW-UP, BLAST, JAM, REFLECT), on every type of wedge; two new majors stand here too. With none of them a fight is what it was: nothing here is kept in a state unless it is needed.
-   State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), statuses heal it (3), cw = healed to full in the last turn. */
+   State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), what its block stops is paid (4), the statuses too (3), pd = credits it paid this turn, cw = healed to full in the last turn. */
 const TAL=["W_DEADSHOT","RANGEFINDER","VETHANDS","W_WRECK","SHRAPNEL","CQB","STATIC","SWARMTAC","W_GHOST","W_FOREMAN","OVERSEER","HAGGLE"];
 for(const k of TAL)PERKS[k]={nm:k,kind:"SIGNATURE",st:"FIGHT",n:0,line:"",hook:{trigger:"",filters:[]},n2:0};
-/* their numbers: SHRAPNEL, CLOSE QUARTERS, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN, HAGGLER: times what block stopped; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
-Object.assign(PERKS.SHRAPNEL,{n:8});Object.assign(PERKS.RANGEFINDER,{n:1});Object.assign(PERKS.SWARMTAC,{n:5});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:3});Object.assign(PERKS.HAGGLE,{n:5});Object.assign(PERKS.OVERSEER,{n:2}),Object.assign(PERKS.CQB,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
+/* their numbers: SHRAPNEL, CLOSE QUARTERS, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN: times what block stopped; HAGGLER: so much stopped by block pays one credit, most: credits a fight; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
+Object.assign(PERKS.SHRAPNEL,{n:8});Object.assign(PERKS.RANGEFINDER,{n:1});Object.assign(PERKS.SWARMTAC,{n:5});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:3});Object.assign(PERKS.HAGGLE,{n:3,most:6});Object.assign(PERKS.OVERSEER,{n:2}),Object.assign(PERKS.CQB,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
 PERKS.W_LINES={nm:"EXPOSED LINES",kind:"MAJOR",st:"FIGHT",n:2,line:"A debuff you put on a corp wedge that already has another one counts double.",hook:{trigger:"",filters:[]},n2:0};
 PERKS.W_COUNTER={nm:"COUNTERWEIGHT",kind:"MAJOR",st:"FIGHT",n:1,line:"A wedge of yours that was healed to full health this turn acts once at the start of your next turn, before you play.",hook:{trigger:"",filters:[]},n2:0};
 const keep=(w,k,n)=>{if(n>0)w[k]=n;else delete w[k]};
@@ -15,7 +15,7 @@ const swarmed=(s,t)=>s.tl==="SWARMTAC"&&t.o==="C"&&jmOf(t)>0;
 const turned=(s,i,I)=>reachOf(s,i,I.reach,I.ofs,I.all);
 const nears=(s,i,o)=>reachOf(s,i,1,s.w[i].o===o,false);
 /* what is left of a wedge's own when it changes sides */
-function xClean(t){delete t.jm;delete t.fs;delete t.ft;delete t.cw}
+function xClean(t){delete t.jm;delete t.fs;delete t.ft;delete t.cw;delete t.pd}
 /* what the marker on a wedge and the resolver read: the changed card on a wedge of yours, a changed JAM on a corp wedge */
 function xTal(s,i,R){const w=s.w[i];
   if(w.o==="C"){const j=jmOf(w);if(j>0&&s.tl!=="STATIC"&&R.acts!==undefined){if(!w.fl&&!R.bomb&&!w.sl&&!R.off&&R.t!=="NULL")R.acts=Math.max(0,R.times-(w.st.JAM-j));if(s.tl==="W_GHOST"&&R.ofs&&w.st.JAM===j){R.gh=true;R.tg=turned(s,i,R)}}return R}
@@ -50,17 +50,20 @@ function xJammed(s,t,was){if(t.o==="C"&&(s.tl==="STATIC"||s.tl==="SWARMTAC"||s.t
 function xJam(s,w,i,I){if(w.jm>w.st.JAM)keep(w,"jm",w.st.JAM);if(!w.jm||w.st.JAM>w.jm)return I;keep(w,"jm",w.jm-1);if(s.tl==="STATIC"){if(s.jq)s.jq.push(i);return I}
   w.st.JAM--;ovr(s,w,i);return Object.assign({},I,s.tl==="W_GHOST"&&I.ofs?{gh:1}:{})}
 /* REFLECT on a DEFEND: what the guarded wedge does with what its block stops */
-function xGuard(s,L,t){if(L.tl==="W_FOREMAN")t.ft=1;else if(L.tl==="HAGGLE")t.dr=true;else{t.rf=true;if(L.tl==="OVERSEER")t.mir=true}}
+function xGuard(s,L,t){if(L.tl==="W_FOREMAN")t.ft=1;else if(L.tl==="HAGGLE")t.ft=4;else{t.rf=true;if(L.tl==="OVERSEER")t.mir=true}}
 /* HEAL with REFLECT: more health than was needed */
-function xOver(L,t,n){if(L&&L.tl==="W_FOREMAN")t.fs=(t.fs||0)+n;else t.blk+=gb(t,n);if(L&&L.tl==="HAGGLE")t.dr=true}
+function xOver(L,t,n){if(L&&L.tl==="W_FOREMAN")t.fs=(t.fs||0)+n;else t.blk+=gb(t,n);if(L&&L.tl==="HAGGLE")t.ft=4}
 /* after the wedges are done: what the wedge itself keeps up, and the other side of CLOSE QUARTERS */
 function xDone(s,i,I,L,v,hit,fx){const w=s.w[i];if(w.o!=="P")return;
-  if(I.reflect){if(I.t==="ATTACK"){if(L.tl==="W_FOREMAN")w.ft=1;if(L.tl==="HAGGLE")w.dr=true}if(I.t==="STATUS"){w.mir=L.tl!=="W_FOREMAN"&&L.tl!=="HAGGLE";if(L.tl==="W_FOREMAN")w.ft=2;if(L.tl==="HAGGLE"){w.ft=3;w.dr=true}if(L.tl==="OVERSEER")w.rf=true}}
+  if(I.reflect){if(I.t==="ATTACK"){if(L.tl==="W_FOREMAN")w.ft=1;if(L.tl==="HAGGLE")w.ft=4}if(I.t==="STATUS"){w.mir=L.tl!=="W_FOREMAN"&&L.tl!=="HAGGLE";if(L.tl==="W_FOREMAN")w.ft=2;if(L.tl==="HAGGLE")w.ft=3;if(L.tl==="OVERSEER")w.rf=true}}
   if(L.tl==="CQB"){const n=I.t==="STATUS"?1+v:v;for(const j of I.fo||[]){const t=s.w[j];if(w.o!=="P"||w.hp<=0)break;if(I.t==="DEFEND"){if(t.o==="C")hit(j,n,0)}else if(t.o==="P"){const g=gb(t,n);t.blk+=g;fx.push({j,blk:g})}}}}
 /* block of a wedge stopped b */
-const xStop=(t,b)=>{if(b>0&&(t.ft===1||t.ft===2))t.fs=(t.fs||0)+b*PERKS.W_FOREMAN.n};
-/* a status thrown at a wedge that stops them: stored, or health */
-const xCatch=(s,t,n)=>{if(t.ft===2)t.fs=(t.fs||0)+n;else if(!t.core)healOn(s,t,n)};
+const xStop=(s,t,b)=>{if(b<=0)return;if(t.ft>2)xPay(s,t,b);else t.fs=(t.fs||0)+b*PERKS.W_FOREMAN.n};
+/* HAGGLER: n stopped are paid for, one credit for every so many of the fight, up to its limit. fk.hag = how many so far */
+function xPay(s,t,n){const P=PERKS.HAGGLE,was=paid(s);s.fk.hag=Math.min(P.n*P.most,(s.fk.hag||0)+n);const d=paid(s)-was;if(d>0){s.cred+=d;t.pd=(t.pd||0)+d}}
+const paid=s=>Math.floor((s.fk.hag||0)/PERKS.HAGGLE.n);
+/* a status thrown at a wedge that stops them: stored, or paid for */
+const xCatch=(s,t,n)=>{if(t.ft===2)t.fs=(t.fs||0)+n;else xPay(s,t,n)};
 /* who acted, and whom they touched: what SHRAPNEL goes off at */
 function xNote(s,i,own,fx){if(own!=="C")return;s.ac[i]=1;for(const f of fx)if(f.j!==i)s.hu[f.j]=1}
 /* SEND IT begins and ends */

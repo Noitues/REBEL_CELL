@@ -728,11 +728,11 @@ const wakes=(s,i)=>{const w=s.w[i],I=info(s,i);return w.o!=="C"||!(w.st.JAM>0)||
 const helpHit=(s,id,i)=>{const H=helperOf(s,id),w=s.w[i];return H.c==="GUNNER"?felt(s,i,Math.max(0,H.n+ex(w)-w.blk)):H.c==="SAPPER"?felt(s,i,H.n+ex(w)):H.n};
 const helpSpan=(s,id)=>{const H=helperOf(s,id);if(H.c!=="GUNNER"&&H.c!=="SAPPER")return[H.n,H.n];const l=s.w.map((w,j)=>j).filter(j=>canAssist(s,id,j)).map(j=>felt(s,j,H.n));return l.length?[Math.min(...l),Math.max(...l)]:[H.n,H.n]};
 /* ---- J2.12: talents. Those of level 2 change what the one signature card of a class does (FOLLOW-UP, BLAST, JAM, REFLECT), on every type of wedge; two new majors stand here too. With none of them a fight is what it was: nothing here is kept in a state unless it is needed.
-   State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), statuses heal it (3), cw = healed to full in the last turn. */
+   State of theirs: s.tl = the talent of level 2 of whoever runs; on a wedge jm = how much of its JAM came from a changed card, fs = what is stored for its next action, ft = what is stopped by its block is stored (1), the statuses too (2), what its block stops is paid (4), the statuses too (3), pd = credits it paid this turn, cw = healed to full in the last turn. */
 const TAL=["W_DEADSHOT","RANGEFINDER","VETHANDS","W_WRECK","SHRAPNEL","CQB","STATIC","SWARMTAC","W_GHOST","W_FOREMAN","OVERSEER","HAGGLE"];
 for(const k of TAL)PERKS[k]={nm:k,kind:"SIGNATURE",st:"FIGHT",n:0,line:"",hook:{trigger:"",filters:[]},n2:0};
-/* their numbers: SHRAPNEL, CLOSE QUARTERS, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN, HAGGLER: times what block stopped; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
-Object.assign(PERKS.SHRAPNEL,{n:8});Object.assign(PERKS.RANGEFINDER,{n:1});Object.assign(PERKS.SWARMTAC,{n:5});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:3});Object.assign(PERKS.HAGGLE,{n:5});Object.assign(PERKS.OVERSEER,{n:2}),Object.assign(PERKS.CQB,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
+/* their numbers: SHRAPNEL, CLOSE QUARTERS, RANGE FINDER: added to what it does; VETERAN HANDS: how many repeats are at full strength; FOREMAN: times what block stopped; HAGGLER: so much stopped by block pays one credit, most: credits a fight; WRECKER: 1 = an ATTACK uses up the block of your own wedges in reach too; SWARM TACTICS: more on every hit than MARK; OVERSEER: more goes back. n2 of FOREMAN and HAGGLER: 1 = an ATTACK does not add its own block to its hit. All measured with bal_talents.js */
+Object.assign(PERKS.SHRAPNEL,{n:8});Object.assign(PERKS.RANGEFINDER,{n:1});Object.assign(PERKS.SWARMTAC,{n:5});Object.assign(PERKS.VETHANDS,{n:1});Object.assign(PERKS.W_FOREMAN,{n:3});Object.assign(PERKS.HAGGLE,{n:3,most:6});Object.assign(PERKS.OVERSEER,{n:2}),Object.assign(PERKS.CQB,{n:1});Object.assign(PERKS.W_WRECK,{n:1});
 PERKS.W_LINES={nm:"EXPOSED LINES",kind:"MAJOR",st:"FIGHT",n:2,line:"A debuff you put on a corp wedge that already has another one counts double.",hook:{trigger:"",filters:[]},n2:0};
 PERKS.W_COUNTER={nm:"COUNTERWEIGHT",kind:"MAJOR",st:"FIGHT",n:1,line:"A wedge of yours that was healed to full health this turn acts once at the start of your next turn, before you play.",hook:{trigger:"",filters:[]},n2:0};
 const keep=(w,k,n)=>{if(n>0)w[k]=n;else delete w[k]};
@@ -744,7 +744,7 @@ const swarmed=(s,t)=>s.tl==="SWARMTAC"&&t.o==="C"&&jmOf(t)>0;
 const turned=(s,i,I)=>reachOf(s,i,I.reach,I.ofs,I.all);
 const nears=(s,i,o)=>reachOf(s,i,1,s.w[i].o===o,false);
 /* what is left of a wedge's own when it changes sides */
-function xClean(t){delete t.jm;delete t.fs;delete t.ft;delete t.cw}
+function xClean(t){delete t.jm;delete t.fs;delete t.ft;delete t.cw;delete t.pd}
 /* what the marker on a wedge and the resolver read: the changed card on a wedge of yours, a changed JAM on a corp wedge */
 function xTal(s,i,R){const w=s.w[i];
   if(w.o==="C"){const j=jmOf(w);if(j>0&&s.tl!=="STATIC"&&R.acts!==undefined){if(!w.fl&&!R.bomb&&!w.sl&&!R.off&&R.t!=="NULL")R.acts=Math.max(0,R.times-(w.st.JAM-j));if(s.tl==="W_GHOST"&&R.ofs&&w.st.JAM===j){R.gh=true;R.tg=turned(s,i,R)}}return R}
@@ -779,17 +779,20 @@ function xJammed(s,t,was){if(t.o==="C"&&(s.tl==="STATIC"||s.tl==="SWARMTAC"||s.t
 function xJam(s,w,i,I){if(w.jm>w.st.JAM)keep(w,"jm",w.st.JAM);if(!w.jm||w.st.JAM>w.jm)return I;keep(w,"jm",w.jm-1);if(s.tl==="STATIC"){if(s.jq)s.jq.push(i);return I}
   w.st.JAM--;ovr(s,w,i);return Object.assign({},I,s.tl==="W_GHOST"&&I.ofs?{gh:1}:{})}
 /* REFLECT on a DEFEND: what the guarded wedge does with what its block stops */
-function xGuard(s,L,t){if(L.tl==="W_FOREMAN")t.ft=1;else if(L.tl==="HAGGLE")t.dr=true;else{t.rf=true;if(L.tl==="OVERSEER")t.mir=true}}
+function xGuard(s,L,t){if(L.tl==="W_FOREMAN")t.ft=1;else if(L.tl==="HAGGLE")t.ft=4;else{t.rf=true;if(L.tl==="OVERSEER")t.mir=true}}
 /* HEAL with REFLECT: more health than was needed */
-function xOver(L,t,n){if(L&&L.tl==="W_FOREMAN")t.fs=(t.fs||0)+n;else t.blk+=gb(t,n);if(L&&L.tl==="HAGGLE")t.dr=true}
+function xOver(L,t,n){if(L&&L.tl==="W_FOREMAN")t.fs=(t.fs||0)+n;else t.blk+=gb(t,n);if(L&&L.tl==="HAGGLE")t.ft=4}
 /* after the wedges are done: what the wedge itself keeps up, and the other side of CLOSE QUARTERS */
 function xDone(s,i,I,L,v,hit,fx){const w=s.w[i];if(w.o!=="P")return;
-  if(I.reflect){if(I.t==="ATTACK"){if(L.tl==="W_FOREMAN")w.ft=1;if(L.tl==="HAGGLE")w.dr=true}if(I.t==="STATUS"){w.mir=L.tl!=="W_FOREMAN"&&L.tl!=="HAGGLE";if(L.tl==="W_FOREMAN")w.ft=2;if(L.tl==="HAGGLE"){w.ft=3;w.dr=true}if(L.tl==="OVERSEER")w.rf=true}}
+  if(I.reflect){if(I.t==="ATTACK"){if(L.tl==="W_FOREMAN")w.ft=1;if(L.tl==="HAGGLE")w.ft=4}if(I.t==="STATUS"){w.mir=L.tl!=="W_FOREMAN"&&L.tl!=="HAGGLE";if(L.tl==="W_FOREMAN")w.ft=2;if(L.tl==="HAGGLE")w.ft=3;if(L.tl==="OVERSEER")w.rf=true}}
   if(L.tl==="CQB"){const n=I.t==="STATUS"?1+v:v;for(const j of I.fo||[]){const t=s.w[j];if(w.o!=="P"||w.hp<=0)break;if(I.t==="DEFEND"){if(t.o==="C")hit(j,n,0)}else if(t.o==="P"){const g=gb(t,n);t.blk+=g;fx.push({j,blk:g})}}}}
 /* block of a wedge stopped b */
-const xStop=(t,b)=>{if(b>0&&(t.ft===1||t.ft===2))t.fs=(t.fs||0)+b*PERKS.W_FOREMAN.n};
-/* a status thrown at a wedge that stops them: stored, or health */
-const xCatch=(s,t,n)=>{if(t.ft===2)t.fs=(t.fs||0)+n;else if(!t.core)healOn(s,t,n)};
+const xStop=(s,t,b)=>{if(b<=0)return;if(t.ft>2)xPay(s,t,b);else t.fs=(t.fs||0)+b*PERKS.W_FOREMAN.n};
+/* HAGGLER: n stopped are paid for, one credit for every so many of the fight, up to its limit. fk.hag = how many so far */
+function xPay(s,t,n){const P=PERKS.HAGGLE,was=paid(s);s.fk.hag=Math.min(P.n*P.most,(s.fk.hag||0)+n);const d=paid(s)-was;if(d>0){s.cred+=d;t.pd=(t.pd||0)+d}}
+const paid=s=>Math.floor((s.fk.hag||0)/PERKS.HAGGLE.n);
+/* a status thrown at a wedge that stops them: stored, or paid for */
+const xCatch=(s,t,n)=>{if(t.ft===2)t.fs=(t.fs||0)+n;else xPay(s,t,n)};
 /* who acted, and whom they touched: what SHRAPNEL goes off at */
 function xNote(s,i,own,fx){if(own!=="C")return;s.ac[i]=1;for(const f of fx)if(f.j!==i)s.hu[f.j]=1}
 /* SEND IT begins and ends */
@@ -977,7 +980,7 @@ function anti(s,t,k,from){if(k==="JAM"&&from==="C"&&t.o==="P"&&s.pk.I_ANTIBODY&&
 function ovr(s,w,i){if(w.o==="C"&&w.st.JAM===0&&s.pk.OVERRIDE){w.hp-=pn(s,"OVERRIDE")+ex(w);brk(s,w,i,null)}}
 /* a status lands on t (from wedge src): immunity stops it, a mirror sends it back, AMPLIFIER adds 1 to yours */
 function applySt(s,t,k,n,src){if(t.res[k])return;if(anti(s,t,k,src.o))return;if(src.o==="P"&&s.pw.AMPLIFIER)n+=CFG.amplifier*pm(s);if(src.o==="P"&&k==="JAM")n+=pn(s,"SIGNAL");
-  if((t.mir||t.ft>1)&&src!==t){if(t.ft>1){xCatch(s,t,n);return}if(!src.res[k])src.st[k]=Math.min(CFG.stMax,src.st[k]+n);return}t.st[k]=Math.min(CFG.stMax,t.st[k]+xMore(s,t,k,n,src));if(src.o==="P")sideFx(s,t,k)}
+  if((t.mir||t.ft===2||t.ft===3)&&src!==t){if(t.ft){xCatch(s,t,n);return}if(!src.res[k])src.st[k]=Math.min(CFG.stMax,src.st[k]+n);return}t.st[k]=Math.min(CFG.stMax,t.st[k]+xMore(s,t,k,n,src));if(src.o==="P")sideFx(s,t,k)}
 /* a wedge broken to 0 FLIPS to the other side with flipHp; it does nothing until the next turn (BREACH: yours act at once) */
 function brk(s,t,j,fx){if(s.x)xFelt(s,t,j,fx);if(t.hp>0||t.sl>0||xShut(s,j))return false;if(t.core){t.hp=0;s.down=true;return false}/* the core never changes sides: at 0 the operative is down */
   /* DEAD HAND: before the corp takes your wedge, the corp wedges right beside it take damage */
@@ -1039,8 +1042,8 @@ function doAct(s,i,I,ev,late,n,rpt){const w=s.w[i];const own=w.o;const hay=!!I.g
     /* THORNS (phase 2): a wedge that hits it takes its THORNS (block does not stop it) */
     if(t.st.THORNS>0&&j!==i){const r=t.st.THORNS+ex(w);w.hp-=r;f.tn=r}
     /* DRAIN on a DEFEND: the guarded wedge restores health equal to the damage blocked */
-    if(b>0&&t.dr&&!t.core){const hl=healOn(s,t,s.tl==="HAGGLE"&&t.o==="P"?b*PERKS.HAGGLE.n:b);if(hl>0)f.hl=hl;else if(hl<0)f.tx=-hl}
-    if(t.ft)xStop(t,b);if(b>0&&t.rf){const r=b+(s.tl==="OVERSEER"&&t.o==="P"?PERKS.OVERSEER.n:0)+ex(w)+(t.o==="P"&&SG==="REFLECT"?pn(s,"SHOT"):0);w.hp-=r;f.rf=r}if(t.cm&&!anti(s,w,"JAM",t.o)){w.st.JAM=Math.min(CFG.stMax,w.st.JAM+CFG.counter+(t.o==="P"?pn(s,"SIGNAL"):0));if(t.o==="P")sideFx(s,w,"JAM")}
+    if(b>0&&t.dr&&!t.core){const hl=healOn(s,t,b);if(hl>0)f.hl=hl;else if(hl<0)f.tx=-hl}
+    if(t.ft)xStop(s,t,b);if(b>0&&t.rf){const r=b+(s.tl==="OVERSEER"&&t.o==="P"?PERKS.OVERSEER.n:0)+ex(w)+(t.o==="P"&&SG==="REFLECT"?pn(s,"SHOT"):0);w.hp-=r;f.rf=r}if(t.cm&&!anti(s,w,"JAM",t.o)){w.st.JAM=Math.min(CFG.stMax,w.st.JAM+CFG.counter+(t.o==="P"?pn(s,"SIGNAL"):0));if(t.o==="P")sideFx(s,w,"JAM")}
     /* EXECUTIONER: a hit that leaves a corp wedge low takes it */
     if(own==="P"&&t.o==="C"&&s.pk.EXEC&&t.hp>0&&t.hp<=pn(s,"EXEC")+(s.fam==="chain"?PERKS.EXEC.n2:0)){t.hp=0;if(s.x)know(s,t,j)}
     const j9=t.st.JAM;for(const k of I.sts)applySt(s,t,k,1+(own==="P"&&k===SG?shot:0),w);if(TL)xJammed(s,t,j9);if(own==="P"&&t.o==="C")for(const k of xst)applySt(s,t,k,1,w);steal(t);const over=-t.hp;
@@ -1127,7 +1130,7 @@ function resolve(s){const ev=[];if(s.outcome)return ev;const FZ=freeze(s);const 
       if(w.st.JAM>0&&!s.pk.I_DEMOLITIONS){w.st.JAM--;ev.push({k:"skip",i:L.i,o:"P",late:true,fx:[],snap:s.lite?null:clone(s.w)})}else doAct(s,L.i,L.I,ev,true,L.n+q)}
     s.late=[]};
   for(const o of ["P","C"]){s.done={};if(s.x)xPhase(s,o);
-    for(const w of s.w)if(w.o===o){w.blk=o==="P"&&s.pw.BULWARK?w.blk:w.kb;w.kb=0;w.res={};w.rf=w.cm=w.mir=false;w.fu=0;w.dr=false;if(w.ft)delete w.ft}
+    for(const w of s.w)if(w.o===o){w.blk=o==="P"&&s.pw.BULWARK?w.blk:w.kb;w.kb=0;w.res={};w.rf=w.cm=w.mir=false;w.fu=0;w.dr=false;if(w.ft)delete w.ft;if(w.pd)delete w.pd}
     for(const i of ord){if(o==="C"&&s.pk.I_FUSEWIRE&&s.tl!=="SHRAPNEL"&&s.w[i].o==="C"&&s.w[i].t==="ATTACK")runLate();activate(s,i,o,ev);
       while(s.q.length){const j=s.q.shift();const x=s.w[j];if(o==="P"&&x.o==="P"&&x.fl){x.fl=false;activate(s,j,"P",ev)}}}
     s.q=[];if(!owned(s,"C")||!owned(s,"P"))break}
@@ -1161,7 +1164,7 @@ function advance(s){const E=ENEMIES[s.eid];const left=s.en;const turned=!s.ancho
   s.en=CFG.energy-(s.pw.FIRSTSTRIKE?CFG.firstStrikeCut:0)+s.spoil+(s.pw.CAPACITOR?left:0)+pn(s,"I_OVERVOLT")+(left===0?pn(s,"I_LEDGERCHIP"):0);s.spoil=0;s.belt=0;s.show=s.reveal;s.reveal=false;
   /* CHAIN RUNNER: one card costs 1 less for each wedge you took last turn */
   s.disc=s.pk.COMBO?(s.tk.takes||0)*pn(s,"COMBO"):0;s.tk={};xHand(s);dossier(s);quick(s);xFirstActs(s);thaw(s,F1)}
-const board=s=>JSON.stringify([s.outcome,s.w.map(w=>[w.o,w.hp,w.blk,w.kb,w.st.VIRUS,w.st.JAM,w.st.MARK,w.b.join(","),w.fl?1:0,w.rf?1:0,w.cm?1:0,w.mir?1:0,w.hw?1:0,w.st.HAYWIRE,w.sd===true?1:w.sd||0,w.fu,w.dr?1:0,w.t[0],w.st.WEAKENED,w.st.TOXIN,w.st.EXPOSED,w.st.CORRODE,w.st.THORNS,w.sr,w.sl||0,w.ch||0].concat(w.jm||w.fs||w.ft||w.cw?[[w.jm||0,w.fs||0,w.ft||0,w.cw||0].join()]:[]))].concat(s.x?[s.x,s.hand]:[]));
+const board=s=>JSON.stringify([s.outcome,s.w.map(w=>[w.o,w.hp,w.blk,w.kb,w.st.VIRUS,w.st.JAM,w.st.MARK,w.b.join(","),w.fl?1:0,w.rf?1:0,w.cm?1:0,w.mir?1:0,w.hw?1:0,w.st.HAYWIRE,w.sd===true?1:w.sd||0,w.fu,w.dr?1:0,w.t[0],w.st.WEAKENED,w.st.TOXIN,w.st.EXPOSED,w.st.CORRODE,w.st.THORNS,w.sr,w.sl||0,w.ch||0].concat(w.jm||w.fs||w.ft||w.cw||w.pd?[[w.jm||0,w.fs||0,w.ft||0,w.cw||0].concat(w.pd?w.pd:[]).join()]:[]))].concat(s.x?[s.x,s.hand]:[]));
 const kv=o=>Object.keys(o).sort().map(k=>k+":"+o[k]).join(",");
 const digest=s=>JSON.stringify([s.turn,s.rot,s.en,s.enr,s.rng,s.hand,s.draw,s.discard,Object.keys(s.pw).sort(),s.spoil,s.bonus,s.show?1:0,s.rec,s.anchor?1:0,s.belt,s.integ,s.ib,s.down?1:0,s.life,Object.keys(s.pk).sort(),s.cred,s.disc,kv(s.tk),kv(s.fk),s.gi||0,kv(s.as||{}),s.bz?[s.bz.ph,s.bz.p3,s.bz.cur,s.bz.out.join("."),Object.keys(s.bz.off).sort().join(".")].join("/"):"",board(s)].concat(s.x?[s.x]:[],s.dmg?[s.dmg]:[],s.toll?["toll"+s.toll]:[]));
 /* SURGE X spends all your energy; BELT FEED makes the first OVERCLOCK of a turn free */
@@ -1260,7 +1263,7 @@ function runFight(run){return newFight(runEnemies(run.fam,run.elite,run.rack)[ru
 /* integrity carries from fight to fight */
 function bank(run,s){if(run.mode)run.integ=s.integ;return run}
 function take(run,cards){run.deck=run.deck.concat(cards);run.idx++;return run}
-Object.assign(BOSS,MORE);return{TAL,jmOf,swarmed,felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
+Object.assign(BOSS,MORE);return{TAL,paid,jmOf,swarmed,felt,whyHelp,whyPlay,idlePlay,added,wakes,helpHit,helpSpan,helperOf,LATE,tollOf,restSay,whyShut,fits:(a,b)=>FIT[a]===b,apart,poolSay,needles,share,offerSay,look,idle,spinsOf,openWheel,canDeal,deal,xShut,UNIQUES,PERKS,SIGNATURES,SIG_NUMBER,SIG_REACH,N,NEEDLES,CFG,STAT,STATUSES,KEYW,STATE_NAMES,tagsOf,states,kinds,CARDS,FAMILIES,POOL,RUN,STARTER,ENEMIES,ELITES,RACKS,rackOrder,rackOf,GUIDE,guideStep,BOSS,ASSIST,QORD,bars,bossPlan,canAssist,assist,assists,cname,mod,clone,pos,pointed,order,spinOf,script,newFight,reachOf,info,resolve,advance,board,digest,canPlay,play,moves,needsWedge,costOf,nudge,preview,endTurn,owned,newRun,offer,rewardPool,runFight,runEnemies,COUNTER,take,bank}
 })();
 /*ENGINE-END*/
 if (typeof module === "object" && module.exports) module.exports = FW;

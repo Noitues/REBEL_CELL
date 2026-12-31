@@ -20,7 +20,7 @@
     // ---- raid lines: their numbers ----
     LINE: {
       // the twelve signatures (J2.12): DEADSHOT holds the first so many times as long; RANGE FINDER: corners more in a row, for this share of the time each; CLOSE QUARTERS: corners more down the street; WRECKER: blocks of the street; SHRAPNEL: steps of fuse, times as long; SWARM TACTICS: blocks round, one of so many goes back
-      W_DEADSHOT: 3, RANGEFINDER: 1, RANGE_PART: 0.5, CQB: 3, W_WRECK: 3, WRECK_X: 1, FUSE: 3, FUSE_X: 2, SWARMTAC: 2, SWARM_PART: 2,
+      W_DEADSHOT: 3, RANGEFINDER: 1, RANGE_PART: 0.5, CQB: 3, W_WRECK: 3, WRECK_X: 1, HAGGLE: 4, FUSE: 3, FUSE_X: 2, SWARMTAC: 2, SWARM_PART: 2,
       // majors: NECROSIS slows for so many times as long as FOAM would hold; BAD WIRING: corners more in the row than a circle has from end to end
       NECRO: 3, BADW: 3,
       // talents that are no longer offered
@@ -99,7 +99,7 @@
     W_GHOST: { name: 'GHOST', cls: 'HACKER', sig: true, at: 'area', kind: 'ORDERS', say: 'FALSE ORDERS send them down a side street you choose, not back.' },
     W_FOREMAN: { name: 'FOREMAN', cls: 'FIXER', sig: true, at: 'post', say: 'The trap the FIXER makes ready comes back to your hand, to lay anywhere.' },
     OVERSEER: { name: 'OVERSEER', cls: 'FIXER', sig: true, at: 'area', kind: 'COPY', say: 'A FIXER\'s copied trap turns into whatever trap sprang last.' },
-    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', sig: true, at: 'post', say: 'The FIXER does not make a trap ready: once a raid they turn a ready one into another kind.' },
+    HAGGLE: { name: 'HAGGLER', cls: 'FIXER', sig: true, at: 'area', kind: 'ANY', say: 'Every trap that springs pays ' + L.HAGGLE + ' credits. The FIXER makes none ready.' },
     AP: { name: 'AP ROUNDS', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM leaves its corner open, and no commander frees whoever it holds.' },
     EXEC: { name: 'EXECUTIONER', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'JAM may be laid right at them.' },
     PIERCE: { name: 'OVERPENETRATION', cls: 'GUNNER', at: 'area', kind: 'JAM', say: 'While JAM holds, whoever comes to its corner is held too.' },
@@ -146,7 +146,7 @@
     W_GHOST: { card: 'JAM', say: 'Its JAM makes no wedge skip: what that wedge does next lands on its own side, harm too.', on: null },
     W_FOREMAN: { card: 'REFLECT', say: 'What block stops is stored: the next action of that wedge is stronger by 3 times as much.', on: ['own block', 'who it guards', 'spare heal', 'statuses too'] },
     OVERSEER: { card: 'REFLECT', say: 'Defense that hits back 2 harder: statuses are returned as well as damage.', on: ['+ its statuses', 'both return', '+ statuses', 'both return'] },
-    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: a wedge heals for 5 times what its block stops.', on: ['own block', 'who it guards', 'healed, too', 'statuses too'] }
+    HAGGLE: { card: 'REFLECT', say: 'Nothing goes back: 1 credit for every 3 that block stops, up to 6 a fight.', on: ['own block pays', 'their block pays', 'spare heal pays', 'statuses pay too'] }
   };
   /** Majors that are never offered, and why. */
   G.NOT_OFFERED = { LEARN: 'levels are given, not earned by running' };

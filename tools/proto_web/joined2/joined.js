@@ -2,7 +2,7 @@
 // What a campaign grows by is in growth.js (GR). Pure rules, no page: joined(S, N, GR) -> {begin, replay, digest, ...}. The same seed and moves give the same campaign, so seed + moves is the whole save.
 'use strict';
 (function (root) {
-  const BUILD = 'J2.13', SAME = [] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'aim', 'retool', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull', 'stand'];
+  const BUILD = 'J2.13', SAME = [] /* builds with the same rules: their saves go on */, STAY = 0.1 /* staying behind burns this share of the evidence a raid began with, in every raid (designer 2026-12-25) */, MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'start', 'step', 'fire', 'spring', 'settle', 'drive', 'rearm', 'aim', 'twin', 'wire', 'gate', 'rewire', 'sacrifice', 'stay'], WHOLE = ['closeRaid', 'pick', 'leave'], OWN = ['run', 'hq', 'back', 'runner', 'net', 'skip', 'on', 'level', 'stick', 'shift', 'repair', 'recruit', 'pull', 'stand'];
   const errOf = r => typeof r === 'string' ? r : r && r.err || '', NOT = 'Not now.', POOR = 'Not enough credits.';
 
   function joined(S, N, GR) {
@@ -169,7 +169,7 @@
     /** After a raid, before what it leaves is chosen. */
     S.HOOK.next = c => {
       const s = c.s, r = c.results[c.results.length - 1], hunted = u => u.out && u.n >= 0 && S.lineAt(s, 'HEAD', u.n); J.raids++; r.no = J.raids; r.heat = J.heat; r.after = J.nets.length; J.free8 = Object.keys(J.locks).filter(k => c.crew.some(q => q.sign === k)).sort(); J.locks = {}; J.pulled = 0; J.bag = { blocks: 0, traps: [] }; if (s.raid === LAST_KIND) J.late++; else if (J.after) J.extra++; J.after = false; J.cool = true; const say = [], pay = (n, id) => { J.C.credits += n; J.earnt += n; say.push(GR.LINES_OF[id].name + ': ' + n + ' credits.'); };
-      if (s.units.some(hunted)) pay(GR.LINE.HEAD, 'HEAD'); if (cell('BANK')) pay(GR.LINE.BANK, 'BANK'); if (cell('MENDER')) { const n = Math.min(L.HQ - c.hq, GR.LINE.MENDER); c.hq += n; if (n) say.push('MENDER: ' + n + '% HQ health.'); }
+      if (s.haggled) pay(s.haggled, 'HAGGLE'); if (s.units.some(hunted)) pay(GR.LINE.HEAD, 'HEAD'); if (cell('BANK')) pay(GR.LINE.BANK, 'BANK'); if (cell('MENDER')) { const n = Math.min(L.HQ - c.hq, GR.LINE.MENDER); c.hq += n; if (n) say.push('MENDER: ' + n + '% HQ health.'); }
       if (J.free8.length) say.unshift(freeSay()); r.cell = say; if (r.clean) earned('clean'); c.next = aim(c.held); c.pair = null; c.raid = Math.min(LAST_KIND, crossed(J.heat)); c.runs = []; const q = streets(c.held, c.open, c.raid, turnOf(c.raid)); c.base = q.base; c.start = q.base.start;
     };
     /** Who the raid just over set free, in a line, or ''. */
