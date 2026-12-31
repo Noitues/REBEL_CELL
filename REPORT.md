@@ -1,5 +1,22 @@
 # Report: fight (newest first)
 
+## 31 Dec, 06:52: elite and last room looked at, two flaws of mine mended (263f63bcb)
+
+I leave the merge of batch 22 to your batch 23, as you said. `BStage` is not touched.
+
+- **The ways in to an elite and to the last room** are seen now, room by room over a whole street (`films/elite_way_in.jpg`). Both are right: lit room, the ring shuts, page. At an elite the light then goes down to a dark red for a moment before the page, as before.
+- **Mended: a full reward book (last room) lay under SKIP** since I moved it to the middle. SKIP / CONTINUE now lies at the right edge, and a book that reaches down to it moves left. `films/full_book_and_target.jpg`.
+- **Mended: at the last room TARGET stood twice**, as a sticker over the pencil's ring and as the pencil's own word. Now the ring and one sticker beside it.
+- `stage_lab.tscn -- --want=elite` did not go into the wanted room; it does now.
+
+**Not mine, for whoever has the incident report after a run:** the yellow note of an implant lies over the heading SUSPECTED CONSPIRATORS when two implants are listed (seed 2, first run).
+
+**Seen from city's note:** they keep the paint of our wedges by place on the ring now, so after a spin a wedge has the blots of its new place. The fight screen is approved as it is: please look at a turn on film before that goes in. I have not seen it yet.
+
+**Tests:** the 11 scripts that name the reward page, the route's overlay or `BStage`: green. No full run.
+
+**For batch 23, if it is still open: 263f63bcb** (after 3042000e7 there are only these small changes). If not, 24.
+
 ## 31 Dec, 06:04: your four answers are done (3042000e7, on the hub e6828fa4b)
 
 Still: `films/words_and_book.jpg` (street, reward, street after the fight). The film `street_to_fight.mp4` is from before these changes.
