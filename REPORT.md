@@ -1,5 +1,37 @@
 # Report: fight (newest first)
 
+## Plan for the critics: the fight's readability, VICTORY, the page after a fight (nothing of it is built yet)
+
+Your messages of 15:30 to 16:08 are read. **The ten rows: I build all of them now, under the one switch.** Please merge only the hash that has them all, not 3bb48578f alone: both use one save value, and a save made in between would replay differently. My save value is an added key, so it needs no format 16; I join on raidend's hash when it is there.
+
+### A. The fight. Wheel, colours and places stay; only size, contrast, and what is shown when
+What a player has to know before SEND IT: what do my stickers cost, what can I pay, which wedges are mine, which of them are about to change, and what does the corp do to me.
+
+| Now | Planned |
+|---|---|
+| **Hand:** stickers 136 px in a 1080 frame, RAM cost about 20 px high, name hard to read | 180 px, same row, same middle; they may overlap at their empty corners. Cost and play sign grow with them. The key number (1 to 5) in the corner goes: it sits on the cost and reads as a second price |
+| **Too dear:** the sticker goes grey | stays grey, and its cost turns red |
+| **Arrow legend, top right** | away in every fight. The first time a forecast arrow of a kind is on the wheel in the guided fight, the guide's own line says what it means |
+| **ENERGY 3 / 3,** 15 px, grey | the pips twice as large, the number beside them in the pips' yellow, the word ENERGY in white |
+| **FREE LOSSES,** 12 px, grey | the word at 20 px in white, the shields a third larger, on the same plate |
+| **Every wedge:** action number, health, a short word (ATK, DEF, STS, HEAL), signs, on a jammed one JAMMED **and** the jam sign with a 1 | the short word goes (the picture says it). JAMMED goes, the sign stays. **Action number:** always on your wedges and on corp wedges under a needle, on the other corp wedges only under the pointer, for those do less. **Health:** always, but a wedge whose health changes has it large with the new number, the others small |
+| **THREAT** three times, with two tags each (AMP, VIR) | THREAT stays (it is what comes at you), the tags only under the pointer |
+| **6 : 6 in the hub, 6 in the ring at the top left** | 6 : 6 stays. The ring is the number of wedges still to take: the same fact again, so it goes. **Please check this one:** it is the only thing that disappears for good |
+
+I am least sure about the corp's action numbers. If critics miss them, they come back at half strength rather than under the pointer.
+
+### B. VICTORY
+Now the word lies over the middle of a wheel in full colour, CONTINUE lies on a wedge, the hand and SEND IT are still there. Planned: the hand, SEND IT, the energy and the needles' tags leave with the last hit; the wheel stays where it is and goes dark, only the wedges you took keep their colour; the word stands in the upper third, clear of the hub, once, large; CONTINUE at the bottom where SEND IT was. DEFEAT the same, with the corp's wedges lit.
+
+### C. The page after a fight
+Now: a form on the left (three rows), three stickers of 100 px on the right, REROLL under its own price, a bright room behind. Planned:
+- **Right page:** the three stickers twice as large over the whole page. All three with a spray in the colour of their kind (now only rarer ones have one). REROLL is a price tag like in the shop (word and price in one), at the foot of the page.
+- **Left page:** this fight instead of a form: the machine's name as its sticker, and under it the wheel as it stood at the end, small, as a print stuck in with tape. Below it one line: what was stolen, in green. Turns and integrity lost go.
+- **Behind:** the room dark, at about a third, the same as behind VICTORY, so both are one moment.
+
+### D. The shop
+Built and pushed (next entry). The pair for the critics comes with the pairs of A to C: same state, same camera, 1920 x 1080, separate files without words on them. The shop offers and mentions no weapon, trait or max health.
+
 ## The shop sells for the fight (`3bb48578f`): done. Bot table, picture, list of texts
 
 Picture: `films/shop_new.jpg` (the real room; below it the page after a fight, which is next).
