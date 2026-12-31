@@ -1,16 +1,15 @@
 class_name RaidLiveHud
 extends Control
-## A few words at the spot when a raid is live: why they stopped, and why the rules refused a move. It shows, nothing more.
+## What a live raid tells at the spot: why they stopped, without a word about what would come of it, and why the rules refused a move. It shows, nothing more.
+## A stop for a piece of ours: the piece pulses and those in its reach have the board's light. A stop because something changed: a few marker words there.
 
-const STOP := "STOP"
-const REFUSED := "NO"
-## Half of what the words stand beside: a trap with its ring (px at 1080).
-const SPOT := 34.0
+## What changed, by the rules' own kinds. The others have their own picture: a cross, a combo's name, the trap that sprang.
+const CHANGED: Dictionary[RaidBStop.What, String] = {RaidBStop.What.BROKE: "TRUCK BROKE THROUGH"}
 
-var words := RaidBoardTip.new()
+var words := RaidBoardWords.new()
 
 var _view: RaidBoardView
-## The stop that is told once they stand.
+## The stop that is shown once they stand.
 var _stop: RaidBStop = null
 
 
@@ -23,18 +22,14 @@ func _init(live: RaidLive, view: RaidBoardView) -> void:
 	live.refused.connect(_on_refused)
 	live.moved.connect(func() -> void:
 		_stop = null
-		words.drop())
+		_view.marks.hint({})
+		words.wipe())
 	view.played_out.connect(_tell)
 
 
 func _process(_delta: float) -> void:
-	words.clear = Rect2(_view.fuse.position, _view.fuse.size)
 	if _stop != null and not _view.cues.running():
 		_tell()
-
-
-func _k() -> float:
-	return size.y / 1080.0
 
 
 func _on_stopped(list: Array[RaidBStop]) -> void:
@@ -43,28 +38,23 @@ func _on_stopped(list: Array[RaidBStop]) -> void:
 
 func _on_refused(why: String) -> void:
 	_stop = null
-	words.drop()
-	words.tell(Rect2(get_local_mouse_position(), Vector2.ZERO).grow(SPOT * _k()), REFUSED, why)
+	words.write(get_local_mouse_position(), why.trim_suffix("."), Palette.PENCIL_THREAT)
 
 
 func _tell() -> void:
 	if _stop == null or _view.at_event():
 		return
-	var at := spot_of(_stop)
-	words.drop()
-	if at != Vector2.INF:
-		words.tell(Rect2(at, Vector2.ZERO).grow(SPOT * _k()), STOP, _stop.text)
+	var at := target_of(_stop)
+	if CHANGED.has(_stop.what) and int(at["id"]) >= 0:
+		words.write(_view.marks.spot_of(at), CHANGED[_stop.what], Palette.PENCIL_THREAT)
+	elif _stop.use != null:
+		at["us"] = Array(_stop.units)
+		_view.marks.hint(at)
 	_stop = null
 
 
-## Where stop `w` is on the screen (INF: nowhere in particular).
-func spot_of(w: RaidBStop) -> Vector2:
-	var what := "corner"
-	var id := w.corner
+## Where stop `w` is on the board.
+static func target_of(w: RaidBStop) -> Dictionary:
 	if w.use != null:
-		what = {RaidBUse.What.TRAP: "corner", RaidBUse.What.SPAN: "feature", RaidBUse.What.YARD: "street"}[w.use.what]
-		id = w.use.number
-	elif w.street != RaidBMap.NONE:
-		what = "street"
-		id = w.street
-	return _view.marks.spot_of(RaidBoardHands.target(what, id)) if id >= 0 else Vector2.INF
+		return RaidBoardHands.target({RaidBUse.What.TRAP: "corner", RaidBUse.What.SPAN: "feature", RaidBUse.What.YARD: "street"}[w.use.what], w.use.number)
+	return RaidBoardHands.target("street", w.street) if w.street != RaidBMap.NONE else RaidBoardHands.target("corner", w.corner)

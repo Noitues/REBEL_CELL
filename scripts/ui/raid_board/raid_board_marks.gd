@@ -124,6 +124,8 @@ var carried := Vector2.INF
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
 var caught: Array[int] = []
+## The piece of ours that is worth a look now (`hint`), as `pointed`.
+var hinted: Dictionary = {}
 ## What a part has not put on the board yet (ROUTES, RINGS, PLACES, PIECES, POSTS): it is not there for anybody.
 var missing: Array[StringName] = []
 ## Unit id -> the share of its size its symbol has on the map; who is not in it is as large as ever.
@@ -1181,6 +1183,10 @@ func _lay_pencil() -> void:
 		else:
 			var r := look.trap_px * BAD_R * k()
 			_slash("bad", at, r)
+	elif not hinted.is_empty():
+		_ring_units(hinted["us"])
+		if hinted["what"] != "corner":  # no sticker of ours lies there to pulse
+			_call.circle("hot", spot_of(hinted), Vector2.ONE * look.trap_px * 1.7 * k(), GreasePencilMark.Ink.PLAN, 5)
 	if struck != "":
 		for i in (model.data["sites"] as Array).size():
 			if RaidBoardModel.who_at(_now, i) == struck:
@@ -1213,6 +1219,20 @@ func _ring_units(us: Array) -> void:
 		elif us.has(u["id"]) and n >= 0 and not done.has(n):
 			done[n] = true
 			_call.circle("us%d" % n, _at(n), Vector2.ONE * look.unit_px * 2.0 * k(), GreasePencilMark.Ink.PLAN, n)
+
+
+## The piece at `t` (a target with the ids in its reach as `us`) is worth a look now: it pulses, and those in its reach have the light they have
+## when it is pointed at. Empty: none is.
+func hint(t: Dictionary) -> void:
+	hinted = t
+	_lay_pencil()
+
+
+## How much larger the piece at `what` `id` is drawn now.
+func _pulse(what: String, id: int) -> float:
+	if hinted.is_empty() or hinted["what"] != what or int(hinted["id"]) != id:
+		return 1.0
+	return 1.0 + look.hint_grows * (0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU * look.hint_beats))
 
 
 ## The screen pixel of target `t` (RaidBoardHands.aim).
@@ -1609,7 +1629,7 @@ func _draw_over() -> void:
 		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
 		if armed.has(int(t["corner"])):
 			_armed(at, look.trap_px * s)
-		var big := lerpf(SLAP_FROM, 1.0, down * down)
+		var big := lerpf(SLAP_FROM, 1.0, down * down) * _pulse("corner", int(t["corner"]))
 		var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
 		if t["wired"] and rigs:
 			_wire(at, look.trap_px * s)

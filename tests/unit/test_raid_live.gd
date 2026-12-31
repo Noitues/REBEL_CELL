@@ -125,15 +125,17 @@ func test_the_first_step_waits_when_there_is_something_to_do_before_it() -> void
 func test_why_they_stopped_and_why_not_is_told_until_the_next_move() -> void:
 	_live.play({"do": "wall", "street": 0})
 	assert_true(_live.hud.words.visible, "why not")
-	assert_eq(_live.hud.words.title, RaidLiveHud.REFUSED)
+	assert_ne(_live.hud.words.text, "")
 	await _walk()
-	assert_ne(_live.hud.words.title, RaidLiveHud.REFUSED, "the next move wipes it")
+	assert_false(_live.hud.words.visible, "the next move wipes it")
 	for i in MOST_MOVES:
 		_live.play({"do": "go"})
 		await _settled()
-		if _live.hud._stop != null or _live.hud.words.title == RaidLiveHud.STOP:
+		if not _view.marks.hinted.is_empty() or _live.hud._stop != null and _live.hud._stop.use != null:
 			break
 	await BoundedWait.until(get_tree(), func() -> bool:
 		_view.finish()
 		return _live.hud._stop == null, PATIENCE)
-	assert_eq(_live.hud.words.title, RaidLiveHud.STOP)
+	assert_false(_view.marks.hinted.is_empty(), "a piece is worth a look: it pulses")
+	assert_false((_view.marks.hinted["us"] as Array).is_empty(), "with those in its reach")
+	assert_false(_live.hud.words.visible, "and nothing is written about it")
