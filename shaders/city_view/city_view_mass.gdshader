@@ -11,12 +11,21 @@ varying vec4 wall; // its length, its height, metres under its foot
 varying vec3 house; // middle (world), half width
 varying float top;
 
+varying flat float warm;
+varying flat float their_core; // these three are the same on all of a house
+varying flat vec3 their_neon;
+varying flat vec3 our_shine;
+
 void vertex() {
+	warm = cv_warm();
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	way = NORMAL;
 	wall = CUSTOM0;
 	house = CUSTOM1.xyz;
 	top = CUSTOM1.w;
+	their_core = cv_core(house.xy);
+	their_neon = cv_neon(house.xy);
+	our_shine = cv_glow(house.xy, warm);
 }
 
 void fragment() {
@@ -41,6 +50,10 @@ void fragment() {
 	vec3 col = base * tone;
 	float lit = max(power, 0.6 * spot), heart = step(0.75, lively); // tubes and signs keep to the heart of a quarter
 	vec3 asleep = vec3(0.0); // what still burns on shut ground
+	float core = their_core * (1.0 - power);
+	vec3 neon = their_neon * (1.0 - power), night = CV_CORE * core * (0.5 + 0.5 * two); // what lies on their houses
+	if (!roof) night *= (left > 0.5 ? 1.1 : 0.4) * (wall.z < 1.0 && up < 40.0 ? 1.5 : 1.0);
+	night = night * 0.12 + neon * (roof ? 0.035 : (left > 0.5 ? 0.075 : 0.03)) * (wall.z < 1.0 && up < 30.0 && !roof ? 4.0 : 1.0);
 	if (!roof) {
 		float corner = min(UV.x, wall.x - UV.x), head = wall.y - UV.y;
 		float px = max(fwidth(UV.x), 0.01), py = max(fwidth(UV.y), 0.01);
@@ -117,6 +130,7 @@ void fragment() {
 		}
 		col *= 1.0 - 0.3 * step(0.6, rb_noise(q * 0.045 + seed)) * power; // grime
 		col = mix(col, edge, line);
+		night += (neon * step(0.6, three) * 0.75 + CV_CORE * core * step(0.7, two) * 0.35) * line; // tubes round their roofs
 		// a roof of theirs that works at night: a cold skylight, seldom a green board
 		vec2 r = abs(at.xz - house.xy) / metre;
 		if (great < 0.5 && kind > 0.66 && house.z > 14.0 && r.x < 5.0 && r.y < 9.0) col = mix(col, kind > 0.985 ? CV_THEIRS * 0.9 : vec3(0.26, 0.34, 0.48), awake);
@@ -127,7 +141,8 @@ void fragment() {
 		if (high > 0.5 && (one > 0.6 || power > 0.5 || great > 0.5) && up > top - 3.0 && length(b) < max(6.0, px * 1.4)) col = mix(vec3(1.0, 0.06, 0.04) * (1.0 + 0.7 * awake), tube, power * 0.6) * (0.55 + 0.45 * step(0.4, fract(rc_time(TIME) * 0.5 + one))) * 1.3;
 	}
 	col *= mix(1.0, 0.45, state.z * (1.0 - spot));
-	col += asleep * state.z * (1.0 - cv_cut(house.xy));
+	col += asleep * state.z * (1.0 - cv_cut(house.xy)) * (1.0 + 0.9 * core) + night;
+	col = col * (1.0 + 0.75 * warm * power) + our_shine * (roof ? 0.045 : (left > 0.5 ? 0.09 : 0.035)) * (0.6 + 0.4 * one);
 	col *= 1.0 + 0.8 * state.w;
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
 	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);

@@ -6,7 +6,10 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 #include "city_view.gdshaderinc"
 varying vec3 at;
 
+varying flat float warm;
+
 void vertex() {
+	warm = cv_warm();
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -25,12 +28,18 @@ void fragment() {
 	col += vec3(0.72, 0.31, 0.1) * awake * (0.05 + 0.75 * big) * step(y, 0.55); // their main roads: the same rivers, low
 	col += vec3(0.16, 0.075, 0.03) * state.z * big * cv_beside(at.xz) * step(y, 0.5) * 2.0;
 	col += vec3(0.035, 0.13, 0.14) * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life;
+	// their main streets are awake too: a pale ribbon, and the traffic on it is what is seen of it
+	float theirs = (1.0 - state.x) * big * (1.0 - deck) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * traffic_life;
+	col += vec3(0.24, 0.17, 0.12) * theirs * step(y, 0.7);
 	// traffic: tail lights one way, head lights the other
 	float side = sign(UV.y), run = UV.x * side - rc_time(TIME) * (deck > 0.5 ? 60.0 : 24.0) + UV2.x * 731.0, slot = floor(run / 62.0), f = run - slot * 62.0;
-	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), awake * big * 0.9)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
-	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(0.35, 1.1, max(max(power, deck * 0.7), awake * 0.6)), car);
+	float car = step(mix(0.95, big > 0.5 ? 0.35 : 0.75, max(max(power, deck * 0.8), max(awake * big, theirs) * 0.9)), rb_hash(vec2(slot, UV2.x + side))) * step(f, 15.0) * step(y, 0.85);
+	col = mix(col, (side > 0.0 ? vec3(1.0, 0.9, 0.68) : vec3(1.0, 0.12, 0.06)) * mix(0.35, 1.1, max(max(power, deck * 0.7), max(awake * 0.6, theirs))), car);
 	col = mix(col, vec3(0.75, 0.55, 0.26), spot * 0.8);
 	col *= mix(1.0, 0.6, state.z);
+	float night = (1.0 - state.x) * step(y, 0.8) * (0.4 + 0.6 * big);
+	col += (CV_CORE * cv_core(at.xz) * 0.3 + cv_neon(at.xz) * 0.42 * cv_beside(at.xz)) * night;
+	col = col * (1.0 + 0.5 * warm * power) + cv_glow(at.xz, warm) * 0.16;
 	col *= 1.0 + 0.8 * state.w;
 	col += cv_hot(at.xz) * step(y, 0.8);
 	col = cv_home(at.xz, col, 1.2, 0.0);
