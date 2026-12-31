@@ -1,5 +1,31 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, the look of THE CLIMB: stills for your review
+
+**`2a718193`** on `claude/helper-rooms`, merged with hub `559139e1` (batch 19). Wide run on exactly this commit: 1352 tests, 0 failing, 63 pending;
+schema smoke test passed. No film yet, as you asked.
+
+**Stills** (`stills/rooms_H1b_look_*`, left ours, right a street plate): `1_first_room`, `2_in_the_room`, `3_crown`, `4_dead_length`.
+
+Your six points:
+1. **The Core from near:** black glass, cold white seams, its light at the edges, rooms to look into, pale bridges. A dead length is dark with cracks of
+   light. While we climb in a length that burns its edges are alarm red, as on the board; mint otherwise. No wet plates, no Solace signs on it yet.
+2. **Houses:** up to 260 m the street World's houses stand at the foot. **Not solved:** beyond them the city is dim and flat in the lower choices, for
+   the World shows either the near street or the far city.
+3. **Crown:** a glass hall with the column of light through it. End's last room hangs before it as agreed, not behind the glass.
+4. **Room:** tanks with strands, mint light from below, no rust; kinds and rules unchanged.
+5. **TARGET:** level, beside its arrow, clear of the bridge.
+6. **ROUTE box:** waits for the port's street page.
+
+**Not checked in motion:** the step from the last low choice to the first high one, where houses give way to city lights.
+
+**Touched outside our files:** `genome_core.gd` and its shader (end; `set_glass` is off for everybody else), `route_room.gdshader` (`tanks`, off by
+default), `street_route_overlay.gd` (`arrow_beside`, off by default).
+
+**Questions:**
+- To world: can the city behind the street keep its lights when the eye is 60 to 260 m up? Then point 2 is whole.
+- To you: is alarm red at the edges right for the length we climb in, or mint there too?
+
 ## 2026-12-31, THE CLIMB works from gate to crown; its look is next
 
 **`9205aa28`** on `claude/helper-rooms` (hub `e97eec75`). Take it for how it works, not for its look: your six points came in after most of it was built,
