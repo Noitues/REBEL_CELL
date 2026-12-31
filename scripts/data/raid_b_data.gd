@@ -1,0 +1,118 @@
+class_name RaidBData
+extends Resource
+## The numbers of the slow-burn raid (docs/design/raid_breach/RAID_RULES.md), as the browser build has them after version
+## J2.12. An array has one entry a raid, first to last, if nothing else is said. A pair is least and most.
+
+const CONFIG_PATH := "res://content/config/raid_b.tres"
+
+@export var classes: Array[RaidBClassData] = []
+## What a site is called: the last word by its kind, the first one of these, so that no two of a city are called the same.
+@export var site_names: Dictionary[String, String] = {}
+@export var site_words: Dictionary[String, PackedStringArray] = {}
+## The cards, in the order they are dealt from.
+@export var cards: PackedStringArray = []
+
+@export_group("Evidence")
+## Evidence to burn, more in a HARD raid, more for every block they walk before our border.
+@export var evidence: PackedInt32Array = []
+@export var hard_evidence: PackedInt32Array = []
+@export var per_block: int = 2
+## The last raid has its own numbers in `last_...`.
+@export var last_evidence: int = 172
+## Shares burned that begin the four bands; what each mark of the bar costs, in percent of `full`, from nothing burned to all of it.
+@export var bands: PackedFloat64Array = []
+@export var band_cost: PackedInt32Array = []
+## Health our HQ loses at most.
+@export var full: PackedInt32Array = []
+## Health back for a HARD raid with all burned.
+@export var clean_back: int = 5
+## The share of all evidence that staying behind burns, in every raid (designer 2026-12-25; the browser's raid_rules.js alone has other numbers, joined.js sets this one).
+@export var stay: float = 0.1
+
+@export_group("The column")
+## Troopers of the first group; of the two later ones, in every raid but the last.
+@export var troopers: PackedInt32Array = []
+@export var late: PackedInt32Array = []
+## Specials more (trucks and bikes), and more of them in a HARD raid.
+@export var extra: PackedInt32Array = []
+@export var hard_extra: PackedInt32Array = []
+## Since the campaign was joined: troopers more in every group, and specials more.
+@export var wave_troopers: PackedInt32Array = []
+@export var wave_specials: PackedInt32Array = []
+@export var last_troopers: int = 5
+@export var last_late: Array[Vector2i] = []
+@export var last_extra: int = 4
+## Corners between one unit and the next: one of these.
+@export var gaps: PackedInt32Array = []
+## Steps after which the second and the third group come at the latest.
+@export var clock: PackedInt32Array = []
+@export var last_clock: PackedInt32Array = []
+## A commander's voice reaches so many blocks.
+@export var command: int = 3
+## Steps a truck needs for a roadblock, more for each GARAGE of ours, and for a STEEL GATE. Steps RUBBLE takes everybody, and a GRIDLOCK.
+@export var smash: int = 2
+@export var parked: int = 2
+@export var steel: int = 6
+@export var rubble: int = 3
+@export var gridlock: int = 2
+## Steps a scout needs for a trap.
+@export var cut: int = 3
+
+@export_group("What we bring")
+## So many of the crew bring one trap more of their own.
+@export var more_traps: PackedInt32Array = []
+@export var cards_dealt: int = 3
+## Roadblocks a planning brings, and how many of them can be held.
+@export var roadblocks: int = 2
+@export var roadblocks_held: int = 3
+## A SAPPER at the raided site: roadblocks more a round.
+@export var holder_blocks: int = 1
+## Sites with somebody there, `site_most` of a kind at most: roadblocks a round (GARAGE), traps for the DMZ a round (RADIO), thrown roadblocks a round (MARKET), containers a raid (FREIGHT), evidence a boat takes when a new group comes (HARBOR).
+@export var site_most: int = 2
+@export var garage: int = 1
+@export var radio: int = 2
+@export var market: int = 1
+@export var freight: int = 1
+@export var boat: int = 2
+## A STEEL GATE of ours opens and shuts so often a round.
+@export var gate_opens: int = 1
+@export var gate_shuts: int = 1
+
+@export_group("Looking ahead")
+## Nobody looks farther than so many steps ahead.
+@export var horizon: int = 250
+## Ways kept in mind for one raid.
+@export var ways_kept: int = 4000
+
+
+## The class called `id`, or null.
+func class_of(id: String) -> RaidBClassData:
+	for c in classes:
+		if c.id == id:
+			return c
+	return null
+
+
+## What is wrong with the numbers, in words; empty when nothing is.
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if classes.is_empty():
+		errors.append("raid: no classes")
+	for c in classes:
+		errors.append_array(c.validate())
+	var by_raid := {
+		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,
+		"hard_extra": hard_extra, "wave_troopers": wave_troopers, "wave_specials": wave_specials, "more_traps": more_traps,
+	}
+	for k: String in by_raid:
+		if by_raid[k].size() != evidence.size() or evidence.is_empty():
+			errors.append("raid: %s needs one number a raid" % k)
+	if band_cost.size() != bands.size() + 2:
+		errors.append("raid: band_cost needs a number for each mark of the bar")
+	if late.size() != 2 or last_late.size() != 2 or clock.size() != 2 or last_clock.size() != 2:
+		errors.append("raid: two later groups, no more, no fewer")
+	if smash < 1 or steel < 1 or rubble < 1 or gridlock < 0:
+		errors.append("raid: nothing is smashed or crossed in no time")
+	if gaps.is_empty() or horizon < 1:
+		errors.append("raid: gaps and horizon must not be empty")
+	return errors

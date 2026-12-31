@@ -1,18 +1,19 @@
 // The judge of the raid's port: plays raids with the browser's own rules and bots and writes, move by move, what the raid then is,
 // to hold the game's rules (scripts/core/raid_b) against. Nothing in the browser build is changed.
-// Usage: node tools/raid_b/raid_record.js <out folder> [--campaigns 1-4] [--alone 1-4] [--only <name>[,<name>]]
+// Usage: node tools/raid_b/raid_record.js <out folder> [--campaigns 1-4] [--alone 1-4] [--only <name>[,<name>]] [--slice 1]
+//   --slice: only what the port has by then (docs/handoff/raid_reintegration/PORT_PLAN.md 4): 1 nobody places anything. No upgrades, talents or leftovers, and dice play. Without it: all.
 //   --campaigns: every raid of these campaigns, their netruns counted as won: lasting works, locked posts, talents, the last raid.
 //   --alone: for each of these seeds the four kinds of raid by themselves, with upgrades and talents dealt by the seed; the seed settles who plays: one of the browser's two bots, or dice.
 // One file a raid, <name>.json:
-//   {name, bot, seed, opts: what newRaid is given (base: its streets), first: the raid before the first move, moves: [[move, ...arguments]],
-//    then: for each move {no: why it was refused, if it was, was: the fields it changed, asks: [[question, ...arguments, answer]]}}
-// A field is what `told` below says; a unit is a field of its own (u0, u1 ...). null: the field is gone. Names, reports and other words are left out,
+//   {name, bot, seed, opts: what newRaid is given (base: its streets as they were in the end), first: the raid before the first move, moves: [[move, ...arguments]],
+//    then: for each move {no: why it was refused, if it was, ev: what a step tells the board, was: the fields it changed, asks: [[question, ...arguments, answer]]}}
+// A field is what `told` below says; a unit is a field of its own (u0, u1 ...). null: the field is gone or nothing; what is false or nothing is left out, for the game has no third state. Names, reports and other words are left out,
 // but for the reasons in `asks`. Moves the bot only tried and took back are left out too; that the rest gives the same raid is checked here.
 'use strict';
 const fs = require('fs'), path = require('path'), web = path.join(__dirname, '../proto_web/joined2');
 const A = require(path.join(web, 'node_api.js')), G = A.core(), S = G.S, GR = S.GROW, W = S.G, B = require(path.join(web, 'raid_bot.js')), K = require(path.join(web, 'camp_bot.js'))(G, B);
 const arg = (k, none) => { const i = process.argv.indexOf('--' + k); return i < 0 ? none : process.argv[i + 1]; }, span = x => { if (!x) return []; const [a, b] = x.split('-').map(Number), l = []; for (let i = a; i <= (b || a); i++) l.push(i); return l; };
-const OUT = process.argv[2], ONLY = (arg('only', '') || '').split(',').filter(x => x);
+const OUT = process.argv[2], SLICE = +arg('slice', 99), ONLY = (arg('only', '') || '').split(',').filter(x => x);
 
 const MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'twin', 'wire', 'gate', 'aim', 'start', 'step', 'fire', 'sacrifice', 'drive', 'rearm', 'rewire', 'retool', 'stay', 'spring', 'settle']; // the last two: how the bots set off two pieces at once
 const own = {}; MOVES.forEach(k => { own[k] = S[k]; });
@@ -22,7 +23,7 @@ const NOT = new Set(['units', 'undo', 'streets', 'said', 'works', 'lk', 'acts', 
 const sum = l => { let h = 7; for (const v of l) h = (h * 31 + v + 11) % 2147483647; return [l.length, h]; };
 /** A value with its keys in order, with no empty fields; a trail as `sum` of its corners from now back. */
 function plain(v, k) {
-  if (v === undefined || v === null) return null; if (k === 'trail' || k === 'tr') { const l = []; for (let t = v; t; t = t.p) l.push(t.n); return sum(l); }
+  if (v === undefined || v === null || v === false || v === '' || k === 'goo' && !v) return null; if (k === 'trail' || k === 'tr') { const l = []; for (let t = v; t; t = t.p) l.push(t.n); return sum(l); }
   if (v instanceof Set) return [...v].sort((a, b) => a - b); if (Array.isArray(v) || ArrayBuffer.isView(v)) return Array.from(v, x => plain(x)); if (typeof v !== 'object') { if (typeof v === 'number' && !Number.isInteger(v)) throw new Error('not whole: ' + k + ' ' + v); return v; }
   const o = {}; Object.keys(v).sort().forEach(q => { const x = plain(v[q], q); if (x !== null) o[q] = x; }); return o;
 }
@@ -49,11 +50,14 @@ function movesOf(s, play) {
 /** The raid played again from its moves, written down. */
 function record(name, bot, seed, opts, moves, end) {
   const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), then = []; let was = told(s); const first = was;
-  moves.forEach(([k, ...a]) => { const no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: asks(s, r) }; if (typeof no === 'string' && no) o.no = no; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
-  const base = Object.assign({}, copy.base || {}, { corners: s.streets.corners }), text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
+  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
+  const { lasting, held, open, world, map, ...base } = s.streets, text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
 }
+/** What is given to a raid of this slice: no more than is ported by then. */
+const cut = o => SLICE > 9 ? o : Object.assign({}, o, SLICE < 7 ? { power: [] } : {}, SLICE < 8 ? { talents: {} } : {}, SLICE < 3 ? { standing: { blocks: [], traps: [] } } : {});
 /** A player that plays by dice alone: any move there is, on any place there is. For what the bots never do: gates, REROUTE, a HAGGLER, the cards. */
 function dicePlay(s, seed) {
+  const still = SLICE < 3;
   const r = W.rng(seed * 53 + 7), of = l => l[Math.floor(r() * l.length)], m = S.mapOf(s), near = () => { const u = of(S.live(s)); return u ? of(S.route(s, u).slice(0, 12)) : of(m.nodes).i; }, street = () => { const n = near(), l = of(m.adj[n]); return l ? l.e : 0; };
   const place = () => { const x = r(); if (x < 0.4) S.block(s, street()); else if (x < 0.85) S.trap(s, near(), of(S.KINDS)); else if (x < 0.9 && s.traps.length) S.twin(s, of(s.traps).n); else if (x < 0.93 && s.traps.length) S.wire(s, of(s.traps).n); else if (x < 0.96 && s.gates.length) S.gate(s, of(of(s.gates).es)); else if (s.traps.length) { const t = of(s.traps), l = S.sides(s, t.n); if (l.length) S.aim(s, t.n, of(l)); } };
   const act = () => {
@@ -62,13 +66,15 @@ function dicePlay(s, seed) {
   };
   for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
     if (s.phase === 'crew') { const p = s.places.filter(q => !S.staffed(s, q.d)), q = s.crew.filter(x => s.at[x.sign] === undefined); if (p.length && q.length) S.post(s, (s.goals && p.find(x => x.must) || p[0]).d, of(q).sign); else S.guard(s, of(s.crew).sign); if (r() < 0.2) S.post(s, of(s.places).d); continue; }
-    if (s.phase === 'stay') { S.stay(s, r() < 0.4); continue; } if (s.phase === 'plan') { for (let k = 0; k < 14; k++) place(); if (r() < 0.3) S.undo(s); S.start(s); continue; }
-    for (let k = 0; k < 3 && s.phase === 'run'; k++) if (r() < 0.45) act(); if (s.phase === 'run') S.step(s);
+    if (s.phase === 'stay') { S.stay(s, r() < 0.4); continue; } if (s.phase === 'plan') { if (!still) { for (let k = 0; k < 14; k++) place(); if (r() < 0.3) S.undo(s); } S.start(s); continue; }
+    for (let k = 0; k < 3 && s.phase === 'run' && !still; k++) if (r() < 0.45) act(); if (s.phase === 'run') S.step(s);
   } if (s.phase !== 'done') throw new Error('it does not end: ' + s.phase);
 }
 const all = [], playing = (which, s, seed) => () => which === 'dice' ? dicePlay(s, seed) : B.play(which, s, seed, { quick: which === 'careful', tries: 1 });
 const BOTS = ['plain', 'careful', 'dice'];
-function one(name, bot, seed, opts, s, play) { if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play); all.push(record(name, bot, seed, opts, moves, told(s))); }
+function one(name, bot, seed, opts, s, play) {
+  if (SLICE < 99 && (!ONLY.length || ONLY.includes(name))) { const o = cut(opts), q = S.newRaid(seed, JSON.parse(JSON.stringify(o))), moves = movesOf(q, playing('dice', q, seed)); all.push(record(name, 'dice', seed, o, moves, told(q))); play(); return; }
+  if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play); all.push(record(name, bot, seed, opts, moves, told(s))); }
 
 /** Raids by themselves, as bal.js raids: what somebody has by then, dealt by the seed; every seed another bot. */
 const HAVE = [[1, 1, 0], [3, 2, 1], [5, 3, 2], [6, 3, 4]];

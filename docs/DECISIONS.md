@@ -10972,3 +10972,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 Open questions for the designer:
 - `districts.json`, the city the game draws, is the campaign of seed 1. With another seed our HQ and every site lie elsewhere. Either every campaign is played on that one ground, or the views have to take the districts from the rules.
 - The tower of SOLACE stands at (-3141, -950) in the picture; for seed 1 the rules put the corp's HQ at (-4119, -1163). A raid that starts at their HQ (only when we hold nearly everything) would not start at the tower.
+
+## The slow-burn raid in the game's own rules (port R1, slice 1, 2026-12-31)
+
+- `RaidB` is the one door to a raid's rules, `RaidBState` the raid as it is; the numbers are `content/config/raid_b.tres`, the classes `content/raid_b/class_*.tres` (new schemas `RaidBData`, `RaidBClassData`). By now: who comes, posts, what the crew brings, the walk, rounds, evidence, STAY BEHIND, the end, the last raid's places, lasting works in their way. No piece can be placed yet.
+- Held against the browser move by move (`tools/raid_b/raid_record.js`, `tools/raid_b/compare_raid.gd`), with when each unit will be there after every move.
+- STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
+- The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.

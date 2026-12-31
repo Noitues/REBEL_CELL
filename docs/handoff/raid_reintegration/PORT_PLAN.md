@@ -23,7 +23,7 @@ Reference: `tools/proto_web/joined2/raid_rules.js` (J2.12) with `growth.js`, nev
 | `RaidBZone` | what lasts a while on some corners: dark, fire, foam, jam, revolving door, sticky, fuse |
 | `RaidBPlay` | what one act did, for the report and the lasting works |
 
-As in the browser, lists are **replaced, never changed in place**; that makes `copy()` cheap, and looking ahead is most of the work. The state has no reference to the browser's names except in one place, `RaidBTold`, which writes it in the judge's form.
+As in the browser, lists are **replaced, never changed in place**; that makes `copy()` cheap, and looking ahead is most of the work. The state has no reference to the browser's names except in one place, `RaidBTold` in `tests/helpers/raid_b_told.gd`, which writes it in the judge's form.
 
 ## 3. Rules (`scripts/core/raid_b/`)
 
@@ -71,15 +71,19 @@ After slice 9: 200 raids. After each slice: its raids green, a small set committ
 
 ## 5. What is risky
 
-- **Speed.** Every move looks ahead, and the browser's careful bot does it thousands of times a raid. The game needs it a few times a move, but RUN's stops need more. The browser's caches (ways by roadblocks) are ported with the rules, not later. Measured from slice 2 on; if a stop takes over 100 ms it is told.
+- **Speed.** Every move looks ahead, and RUN's stops look ahead a lot. **A worker does it, the picture never waits:** `RaidB` is asked on the main thread for moves only; `ahead`, `reach` and the stops are worked out on a copy in a `WorkerThreadPool` task, and the board shows the last answer until the new one is there. The copy gets a `RaidBMap` of its own, for the map remembers ways it was asked for, and two threads must not write to it. Built with slice 9. After slice 1 a look ahead takes 1.4 ms on average and 9 at most, with nothing in the streets. Finding a raid's streets (`RaidBSearch`, 0.1 s, once 7.5 s) goes to the worker as well.
 - **Order.** Hidden in the browser: `Array.sort` keeps the order of equals (here every sort gets a last key), object keys that look like numbers come sorted, others in the order they were added; `Set` and `Map` keep insertion. Where the result depends on it, the order is kept in an array and the line says so.
 - **Traps of JavaScript.** Missing fields (`undefined`) decide things: `u.to`, `t.from`, `d.u`. Each gets a named "none" value. `Math.round` rounds halves up. Nearly all state is whole numbers: the judge stops at any other.
 - **Hidden sharing.** Units are changed in place while lists are not; `copy()` must part exactly what the browser's does. The judge finds this only through `ahead`, so slice 2 comes early.
 - **Words.** Refusals and reports are part of the rules here: about a third of the text of the file. Reasons are compared, reports last.
 - **The old rules stay.** The tide raid and the auto-battle are not touched until the join.
 
-## 6. For the orchestrator
+## 6. Settled (orchestrator, 2026-12-31)
 
-1. `RaidBDice` over `ProtoRng`: `ProtoRng` and `ProtoNum` are on `port-campaign-b` only. Copy the two files here unchanged, so that the merge finds them the same?
-2. Balance numbers of J2.12 (`WAVE`, `RAID_COST`) are taken as they are.
-3. `aim`, `orders` and `ahead` of the campaign (which raid comes next) are R4. runend could go on with them.
+1. `ProtoRng` and `ProtoNum` came unchanged from `port-campaign-b`; `RaidBDice` lies over them.
+2. runend goes on with `aim`, `orders` and `ahead` of the campaign, only what a raid needs to begin and end. The round of the campaign is the port's.
+3. One fixed city for every campaign, the drawn one (seed 1).
+
+## 7. Done
+
+- Slice 1, and slice 2 with it (looking ahead is in every compared state): 129 raids, 2,560 moves, 0 differ. Raids of whole campaigns with lasting works, four last raids among them.
