@@ -20,6 +20,8 @@ const ZONES := 3
 ## The same while an event has the screen and the panels are out of the way, how much of the order stays in sight then (px), and how long
 ## the panels take to go or come (seconds).
 @export var event_safe: Vector4 = Vector4(130, 215, 190, 80)
+## Nobody who is caught stands nearer than this to the big sticker while the camera is there.
+@export var go_clear: float = 95.0
 @export var order_peek: float = -24.0
 @export var yield_seconds: float = 0.25
 

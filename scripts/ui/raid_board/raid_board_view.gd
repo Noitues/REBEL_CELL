@@ -557,7 +557,7 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"])
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at(), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
 
 
 ## The city points of look `what`; several, joined with "+".
@@ -926,6 +926,8 @@ func _make_way(delta: float) -> void:
 		var by := Vector2(size.x - _hand_x() + EDGE, 0)
 		if c == crew:
 			by = Vector2(-RaidBoardCrew.ROW.x - EDGE * 2.0, 0)
+		elif c == _extra:
+			by.x = size.x - (_homes[c] as Vector2).x + EDGE
 		elif c == _paper:
 			by = Vector2(0, look.order_peek - EDGE - _paper.size.y)
 		c.position = (_homes[c] as Vector2) + by * share
@@ -1009,7 +1011,12 @@ func _show_extras(jump: bool) -> void:
 		seen += int(card.visible)
 	_extra.columns = maxi(2, seen)  # they grow over the map, not down to the big sticker
 	_extra.size = Vector2.ZERO
-	_extra.position.x = size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
+	var x := size.x - EDGE - (RaidBoardCard.SIZE.x + HAND_GAP) * _extra.columns + HAND_GAP
+	if _homes.has(_extra):  # they are out of the way, or on it: their place has moved, they have not come back
+		_extra.position.x += x - (_homes[_extra] as Vector2).x
+		_homes[_extra] = Vector2(x, (_homes[_extra] as Vector2).y)
+	else:
+		_extra.position.x = x
 	if (extra_cards[RaidBoardHands.REROUTE] as RaidBoardCard).visible and not jump and _frame["did"] in ["burned", "rerouted"]:
 		_hold(RaidBoardHands.REROUTE)
 	var fast: Variant = RaidBoardHands.extra(_frame, "fast")
