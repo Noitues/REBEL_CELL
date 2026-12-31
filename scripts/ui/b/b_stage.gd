@@ -36,6 +36,8 @@ var end_of_run := Callable()
 var run: RunOnStreet = null
 
 var _key := ""
+## A street stands in the World that is ours to take down.
+var _kept := false
 var _screen := ""
 var _in_room := false
 var _wheel: Dictionary = {}
@@ -59,7 +61,7 @@ static func is_on() -> bool:
 func show_run(gs: BCampaignSession) -> bool:
 	var now := RunOnStreet.of(gs) if is_on() and gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if not RunBridge.takes(now):
-		leave()
+		leave(BCityPage.awaits(gs))
 		return false
 	var key := "%d %s %d" % [gs.c.seed, now.site, gs.c.street.street_no]
 	if key != _key:
@@ -78,14 +80,17 @@ func show_run(gs: BCampaignSession) -> bool:
 	return true
 
 
-## The run is over or put away: the street goes.
-func leave() -> void:
+## The run is over or put away: the street goes. `keep`: it stays standing in the World, because the city takes the camera up out of it (`BCityPage`).
+func leave(keep: bool = false) -> void:
 	_let_go()
 	_drop_passage()
 	_shut()
 	if view != null:
 		view.queue_free()
 		view = null
+		_kept = true
+	if _kept and not keep:
+		_kept = false
 		World.of_session().drop_street()
 	run = null
 	_key = ""
@@ -291,8 +296,6 @@ func _begin(way: String) -> void:
 	if way == RoomPassage.OUT and is_instance_valid(lock):
 		lock.on_glass = false  # from the street the ring is seen through the window only
 	passage.start(view, run.current, way)
-	if passage != null:  # else it was over at once
-		WorldPanels.left(passage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2; the bar has its own
 
 
 func _on_page_due() -> void:

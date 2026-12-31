@@ -15,8 +15,11 @@ const POP := 0.3
 const ALL := 100000.0
 ## A sign stands on the pavement of its corner, this many half roads from the middle.
 const KERB := 1.3
-## Two signs on the map are so far apart at least (of their height), if there is a side of the corner where they are.
-const SIGN_ROOM := 1.0
+## Two signs on the map are so far apart at least (of their height), beside each other or one behind another, if there is a side of the corner
+## where they are: closer they look like one.
+const SIGN_ROOM := Vector2(0.75, 1.9)
+## And its middle so far from a trap and a roadblock, which are drawn over it.
+const THING_ROOM := Vector2(0.6, 0.75)
 
 var look: RaidBoardLookData
 var facing := Basis.IDENTITY
@@ -29,6 +32,7 @@ var _model: RaidBoardModel
 var _signs: Dictionary = {}  # "KIND corner" -> {node, t, dying}
 ## What a part says of a sign ("KINDcorner", its node's name) down in the street: {big: of its size there, kerb: how far from the middle of the crossing it stands instead of KERB, flash: 0 to 1 white}.
 var told: Dictionary = {}
+var _lies := PackedVector2Array()  # the traps and roadblocks of the frame (city metres)
 var _darks: Dictionary = {}  # corner -> metres it has run
 ## The same as a part has it (RaidBoardDark), as long as it says so.
 var dark_told: Dictionary = {}
@@ -89,6 +93,11 @@ func headlights() -> PackedVector4Array:
 
 ## Shows frame `f`, that came after `before`; `jump` with everything as it is, not as it comes.
 func show_frame(f: Dictionary, before: Dictionary, jump: bool) -> void:
+	_lies.clear()
+	for t: Dictionary in f["traps"]:
+		_lies.append(_model.corners[int(t["corner"])])
+	for e: float in f["roadblocks"]:
+		_lies.append(_model.middle(int(e))[0])
 	var want := {}
 	for z: Dictionary in f["jams"]:
 		want["JAM %d" % int(z["at"])] = int(z["at"])
@@ -222,13 +231,18 @@ func _put_sign(kind: String, n: int) -> MeshInstance3D:
 func _side_of(n: int) -> float:
 	var out := 1.0
 	var most := -1.0
+	var across := Vector2(facing.x.x, facing.x.z).normalized()
 	for side: float in [1.0, -1.0]:
 		var at := _model.corners[n] + Vector2(facing.x.x, facing.x.z) * look.prop_side * side
 		var room := INF
 		for q: Dictionary in _signs.values():
 			if not q["dying"]:
-				room = minf(room, at.distance_to(_model.corners[int(q["at"])] + Vector2(facing.x.x, facing.x.z) * look.prop_side * float((q["node"] as Node).get_meta("side"))))
-		if room >= look.prop_high * SIGN_ROOM:
+				var off := at - _model.corners[int(q["at"])] - Vector2(facing.x.x, facing.x.z) * look.prop_side * float((q["node"] as Node).get_meta("side"))
+				room = minf(room, maxf(absf(off.dot(across)) / SIGN_ROOM.x, absf(off.cross(across)) / SIGN_ROOM.y))
+		var mid := at + Vector2.UP * look.prop_high * 0.5  # it stands up from there
+		for p in _lies:
+			room = minf(room, maxf(absf((mid - p).dot(across)) / THING_ROOM.x, absf((mid - p).cross(across)) / THING_ROOM.y))
+		if room >= look.prop_high:
 			return side
 		if room > most:
 			most = room

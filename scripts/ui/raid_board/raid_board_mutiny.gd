@@ -6,7 +6,7 @@ extends RaidBoardPart
 
 const WORD := "MUTINY"
 const NEVER := 1.0e4
-## Its star is violet, red, violet and stays so: far from three flashes a second.
+## Its star is hollow, full, hollow and stays so: far from three flashes a second.
 const BLINKS := 2
 
 var _t := INF  # seconds since the order went out; INF: none is on
@@ -221,6 +221,6 @@ func _acts(q: Dictionary) -> void:
 			back = _rearing() * lerpf(1.0, _n(&"REAR_KEEPS"), down)
 		var blink := floori((_t - float(_hears[_star])) / _n(&"BLINK"))
 		if view.at_event() and blink >= 0 and blink < BLINKS and blink % 2 == 1:
-			q["tint"] = view.look.enemy
+			q["hollow"] = false
 	q["pose"] = {"lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
 		"hip": Vector3(0.0, 0.04 * up + 0.1 * back, 0.05 * up - 0.16 * back), "turn": Vector3(-0.08 * up - _n(&"REAR_TIP") * back, 0.0, 0.0)}

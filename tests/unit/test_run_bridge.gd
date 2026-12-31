@@ -74,7 +74,7 @@ func test_only_a_run_in_a_street_is_flown_to() -> void:
 	_play_to(BCampaignState.SCREEN_FIGHT)
 	assert_true(RunBridge.takes(_run()), "in a room of the street")
 	run.at_their_hq = true
-	assert_true(RunBridge.takes(run), "their HQ has the street at its gate")
+	assert_true(RunBridge.takes(run), "and in the street at their HQ")
 
 
 func test_home_the_camera_stands_at_the_title() -> void:

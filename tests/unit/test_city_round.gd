@@ -83,6 +83,24 @@ func test_who_does_not_come_back_is_crossed_and_the_place_stays_theirs() -> void
 	assert_false(_round.view.send_person(RUNNER))
 
 
+func test_credits_lost_with_a_run_are_counted_down_before_everybodys_eyes() -> void:
+	_open()
+	var view := _round.view
+	var before := _campaign.model()
+	var after := _campaign.model()
+	before.money = 40
+	after.money = 10
+	view.answer(CityTurn.of(CityViewModel.NOWHERE, RUNNER, false, before, after))
+	view.take_over(null)
+	view.show_at(view.way_seconds() - 0.01)
+	assert_eq([roundi(view.moves.at("money")), view.hand.earned], [40, 0], "nothing before the camera is up")
+	view.show_at(view.way_seconds() + view.tell.money_seconds)
+	assert_eq([roundi(view.moves.at("money")), view.hand.earned], [10, -30])
+	assert_almost_eq(view.seconds() - view.way_seconds(), view.tell.money_seconds + view.tell.money_stays, 0.001, "and it can be read")
+	view.play()
+	assert_eq([view.hand.money, view.hand.earned], [10, 0])
+
+
 func test_the_news_are_what_differs_between_the_two_models() -> void:
 	var before := _campaign.model()
 	_campaign.win(PLACE, RUNNER)

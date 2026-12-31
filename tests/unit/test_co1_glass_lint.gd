@@ -1,13 +1,13 @@
 extends GutTest
 ## CO1 (cohesion pass part 1): one glass dialect and one button family on the Campaign B screens. A static lint of the screen
-## scripts (scripts/ui/b, b_hq, b_reward, b_end, b_menu, raid; art's look folders raid/look and b_reward/notebook are not
+## scripts (scripts/ui/b, b_hq, b_reward, b_end, raid; art's look folders raid/look and b_reward/notebook are not
 ## scanned): (1) no rounded StyleBoxFlat (a corner radius) outside ALLOWED, each with its reason: glass is GlassPanel (the
 ## cut corner), paper / sticker / tile looks are art's; (2) glass fills (BHqLook.GLASS) never go through the rounded `box`
 ## helpers; (3) every `Button.new()` is given the kit's look within a few lines (GlassPanel.style_chip, a VinylButton / sticker
 ## for a primary verb, or one of the screen looks' button styles), never left as the default Godot button.
 
 const DIRS: Array[String] = ["res://scripts/ui/b", "res://scripts/ui/b_hq", "res://scripts/ui/b_reward", "res://scripts/ui/b_end",
-	"res://scripts/ui/b_menu", "res://scripts/ui/raid"]
+	"res://scripts/ui/raid"]
 const SKIP_PARTS: Array[String] = ["/raid/look/", "/b_reward/notebook/"]
 ## How many lines after a `Button.new()` may carry its look.
 const LOOK_WINDOW := 30

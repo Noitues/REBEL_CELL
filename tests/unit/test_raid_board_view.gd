@@ -88,6 +88,37 @@ func test_the_evidence_bands_follow_the_marks() -> void:
 	assert_eq(m.band(0), 5, "all burned")
 
 
+func test_a_loop_leans_with_those_in_it_and_crosses_none() -> void:
+	var view := _open("turn")
+	var body := view.stage.px(view.look.body_high * view.stage.bulk)
+	var pts := PackedVector2Array([Vector2.ZERO, Vector2(3.0, 1.2) * body, Vector2(6.0, 2.4) * body])
+	var box := view.marks._clear_of(pts)
+	assert_almost_eq(float(view.marks._leans["angle"]), Vector2(6.0, 2.4).angle(), 0.01)
+	var line := view.marks._loop_line(box, 3)
+	for p in pts:
+		for q: Vector2 in RaidBoardMarks.LOOP_CLEARS:
+			assert_true(Geometry2D.is_point_in_polygon((p + q * body) * 0.98 + box.get_center() * 0.02, line), "%s of the one at %s" % [q, p])
+	var half: Vector2 = view.marks._leans["half"]
+	assert_lt(half.x * half.y, box.size.x * box.size.y * 0.25 * 0.8, "it lies closer than an upright one")
+
+
+func test_masses_of_fire_stand_apart_and_no_two_neighbours_are_as_high() -> void:
+	var view := _open("turn")
+	var fx := view.stage.effects
+	var before := -1.0
+	for n: int in range(1, 60):
+		var kinds := range(view.look.hearth_flames).map(func(k: int) -> float: return fx._kind(n, k))
+		var great := kinds.filter(func(q: float) -> bool: return q >= 3.0)
+		assert_eq(great.size(), 1 if fx._massive(n) else 0)
+		assert_eq(kinds.count(2.0), 2 if fx._massive(n) else 0)
+		assert_gt(kinds.count(1.0), 0, "small ones everywhere")
+		assert_gt(kinds.count(fx.MAP_ONLY), 0, "the others are there on the map only")
+		if fx._massive(n):
+			assert_false(fx._massive(n + 1) or fx._massive(n + 2), "the street is seen between them")
+			assert_gt(absf(float(great[0]) - before), 0.2)
+			before = great[0]
+
+
 func test_a_file_that_is_no_raid_is_refused() -> void:
 	assert_null(RaidBoardModel.read(DIR + "city.json", _city))
 	assert_null(RaidBoardCity.read(DIR + "raid_first.json"))
@@ -98,10 +129,14 @@ func test_a_sprung_trap_becomes_a_thing_in_the_city() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["foams"] as Array).is_empty())
 	view.show_frame(i - 1, true)
-	assert_eq(view.stage.effects.get_child_count(), 0, "a trap that waits is only a sticker")
+	var waits := (view.model.frames[i - 1]["traps"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "FIRE").size()
+	assert_eq(waits, 1)
+	assert_eq(view.stage.effects.get_child_count(), waits, "of the traps that wait only a CAR FIRE is more than a sticker: its car")
+	assert_false((view.stage.effects._parked.values()[0] as Node3D).visible, "and none of it on the map")
 	view.show_frame(i)
 	view.settle()
-	assert_eq(view.stage.effects.get_child_count(), 1, "the foam")
+	assert_true((view.stage.effects._parked.values()[0] as Node3D).visible, "down in the street it stands there")
+	assert_eq(view.stage.effects.get_child_count(), waits + 1, "the foam")
 	assert_eq(view.stage.near(), 1.0, "the first trap of a turn has its close look")
 	assert_null(view.marks.get_node_or_null("ComboName"))
 	i = _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
@@ -233,6 +268,16 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	assert_eq(view.stage.bits.flying(), 0, "and it ends")
 	var truck: Node = autofree((RaidBoardFigures.MODELS["TRUCK"] as PackedScene).instantiate())
 	assert_eq(RaidBoardBits.surface_of(truck.get_children(), 40).size(), 40)
+
+
+func test_foam_is_deep_only_round_what_is_tall() -> void:
+	var view := _open("crush")
+	view.show_frame(7, true)
+	var tall := view.marks._tall()
+	assert_gt(tall.size(), 0)
+	for u: Dictionary in view.model.frames[7]["units"]:
+		if view.marks._spots.has(int(u["id"])):
+			assert_eq(tall.has(view.marks._spots[int(u["id"])]), ["TROOPER", "COMMANDER"].has(u["kind"]), "unit %d, %s" % [int(u["id"]), u["kind"]])
 
 
 func test_a_container_stays_in_its_street_and_a_rammed_wall_does_not_cost_the_truck() -> void:
@@ -896,6 +941,46 @@ func test_the_sticker_that_is_sprung_keeps_off_step() -> void:
 		var step := Rect2(view.go.position, view.go.size)
 		for p in view.marks.sticker_round(view._trap):
 			assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
+func test_a_trap_that_only_lies_there_keeps_off_step_too() -> void:
+	for wide: float in [1280.0, 1920.0]:
+		var view := _open("late")
+		view.size = Vector2(wide, wide * 9.0 / 16.0)
+		view.show_frame(61, true)
+		view.show_frame(62)
+		assert_eq(view.model.frames[62]["did"], "feature")
+		_run_on(view, 3.0, func() -> bool: return view._in >= 1.0)
+		assert_gte(view.stage.near(), 0.5)
+		var step := Rect2(view.go.position, view.go.size)
+		for t: Dictionary in view.marks.frame()["traps"]:
+			for p in view.marks.sticker_round(int(t["corner"])):
+				assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
+
+
+func test_the_ring_of_the_next_group_keeps_off_a_roadblock() -> void:
+	var view := _open("late")
+	view.show_frame(11, true)
+	assert_true(view.marks.rings.has(1))
+	var bar := view.stage.pixel(view.model.middle(140)[0])
+	assert_almost_eq(view.marks.ring_at(1).distance_to(bar), view.look.number(&"RING_CLEAR") * view.marks.k(), 0.5)
+	view.show_frame(4, true)
+	assert_eq(view.marks.ring_at(1), view.marks._at(int(view.model.data["joins"][0])), "nothing beside it: on its corner")
+
+
+func test_the_light_of_the_crew_leans_off_the_way_they_take() -> void:
+	var view := _open("late")
+	var posting := RaidBoardPosting.new()
+	view.join(posting)
+	view.open(view.model, 10, true)
+	view._part_pressed()
+	view._process(0.05)
+	assert_lt(view.stage.near(), 0.5)
+	assert_ne(posting.light_of("HEX"), Vector2.INF)
+	var clear := view.look.number(&"POST_LEAN_CLEAR") * view.marks.k()
+	assert_gte(view.marks.route.off(posting.light_of("HEX")), clear - 0.5, "it leans")
+	assert_gt(absf(posting._leans.values().reduce(func(a: float, b: float) -> float: return maxf(absf(a), absf(b)), 0.0)), 0.1)
+	assert_true(posting._leans.values().has(0.0), "the others stand straight")
 
 
 func test_step_puts_reroute_back_on_its_card() -> void:

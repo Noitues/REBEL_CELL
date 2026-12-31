@@ -75,6 +75,7 @@ numbers = Dictionary[StringName, float]({
 &"DROP_NEXT": 0.1,
 &"DROP_HUDDLE": 0.5,
 &"DROP_FALLS": 0.3,
+&"DROP_PRESSES": 0.06,
 &"DROP_SHADE": 0.55,
 &"DROP_SHADE_FROM": 0.3,
 &"DROP_DARK": 0.62,
