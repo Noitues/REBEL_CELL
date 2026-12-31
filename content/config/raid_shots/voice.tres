@@ -300,7 +300,7 @@ numbers = Dictionary[StringName, float]({
 &"PANIC_SEEN": 10.0,
 &"LAMP_BEHIND": 0.95,
 &"LAMP_ASIDE": 0.5,
-&"SHOT_NAMED": 0.1,
+&"SHOT_NAMED": 0.13,
 &"SHOT_LASTS": 0.32,
 &"SHOT_STAR": 0.35,
 &"SHOT_ENDS": 0.75,
