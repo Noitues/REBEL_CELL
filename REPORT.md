@@ -64,6 +64,25 @@ The films of the entry below still show this state's row and doors.
 - The red way starts at SILK MARKET before and after DEFEND. **Still open, cityraid's:** before it is a wavy line, after DEFEND that is wiped and drawn again as an arc.
 
 **Tests:** 13 scripts, 111 tests, 0 failing: city page, raid from the city, city view, level way, panels' raid, and the 8 that scan the sources (lints, tokens, sorts). The wide run of the entry below stands on 34b9eb590; it was not repeated for this small change. Full suite not run.
+# THE RAID IS ANNOUNCED IN RED, AND FIVE STILLS OF THE CITY: 54d5078cf
+
+On batch 26 (814cab38e).
+
+**For the critics:** `films/city_five_states.jpg`, no captions, read row by row: first evening, after a win, raid announced, HQ hurt, late campaign. The single pictures lie in `films/city_states/`. Places are won and the raid is called by the campaign's own rules; credits, Heat and the damage are set by the lab (`b_city_states.tscn`). The game's own words are in the pictures.
+
+**Film:** `films/city_raid_way.mp4` (new, 7 s). In it the name still stands 7 px higher and grazes the ring; the stills show it as it is now.
+
+**The announcement**
+- The pencil draws their real way, then **red light flares once on the place they want** (1.1 s) and its sign grows with it. I read "red flare" as light on the ground, like the flare of the open places, not as a rocket. Say so if you meant one.
+- Once for each raid, not again after buying or closing a panel. Reduce motion: only the end picture.
+
+**Two faults the film showed, mended**
+- The arrow ran over the sign of the place. It was laid while the camera still moved, and it ended where the streets end, not at the ring. It now stays on the ground and stops outside the ring.
+- The arrow crossed the name. The name stands under the ring now, as in cityraid's picture after DEFEND.
+
+**Still open, cityraid's (told):** right after DEFEND the lamps of RAVEN MAST and CRANE YARD come on for a moment, the Heat line says RAID AT 50, and the way is drawn a second time as an arc.
+
+**Tests:** chosen by diff against 814cab38e: 14 scripts, 132 tests, 0 failing (on 14c3d346b). After the last move of the name: 11 scripts, 112 tests, 0 failing, with all that scan the sources. Full suite not run.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
