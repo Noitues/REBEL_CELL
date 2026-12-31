@@ -1,5 +1,8 @@
 # Reports of group "answer", newest first
 
+## 18:21 UTC: "previously freed object" in BACKFIRE
+- The check was there; the loop round it was the fault: `for ribbons: RaidBoardTrails in [...]` assigns the freed object to a typed variable before `is_instance_valid` is asked. For walls: untyped, or one `if` each.
+- `052b3e90e` has no such loop in BACKFIRE any more, so it goes away when you take that. My new FALSE ALARM had the same one: mended in `eebc5537c`. A raid opened and the game closed on that version: log clean. I did not reproduce the message on the hub's version.
 ## 18:17 UTC: your answer to the six pairs is in hand
 - `052b3e90e` (the version the pairs show): full raid run about a quarter through, no failure so far. I hand it over when it and the pre-check are done.
 - `a19f16a2d` (head of my branch, **work in progress, no film seen**): your small mends. BACKFIRE: high fire behind its flight, truck leaning to us, keeps the fire's colours until it lies, black clouds and pale rings out. BUSY HANDS: smaller, darker cutters at the claw, one white-cyan flash in the wires, a band of light over the crossing. STAMPEDE: no lamp post in the crowd, a foot comes down on the fallen one with a knock, the rest a band darker and gone sooner, name under the victim.
