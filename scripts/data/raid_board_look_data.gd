@@ -300,8 +300,14 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
-@export var heed_reach: float = 170.0
+## On the map the streets somebody uses shine (1: they walk it; so much a turning off their way, one with a piece of ours, the last one before the site), and
+## change over so many seconds; the others keep this share of their line.
+@export_range(0.0, 1.0) var use_turning: float = 0.42
+@export_range(0.0, 1.0) var use_ours: float = 0.62
+@export_range(1.0, 2.0) var use_site: float = 1.7
+@export var use_seconds: float = 0.35
+## What of the city would catch somebody is so much darker in a street nobody uses.
+@export_range(0.0, 1.0) var unused_dark: float = 0.5
 @export_range(0.0, 1.0) var heed_least: float = 0.26
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
@@ -364,6 +370,12 @@ const ZONES := 3
 @export var dark: Color = Color("#7d94ff")
 @export var enemy: Color = Color("#ff4433")
 @export var unit_px: float = 15.0
+## On the map the first of them is so many times as large, and whoever is a turn's walk or more behind it so many times, with so much less light.
+@export var front_size: float = 1.22
+@export var tail_size: float = 0.8
+@export_range(0.0, 1.0) var tail_dark: float = 0.42
+## Of the city view's light the city under the map has so much.
+@export_range(0.0, 1.0) var map_light: float = 0.5
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0

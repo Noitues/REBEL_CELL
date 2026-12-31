@@ -1833,6 +1833,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_board_in_use.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_parts.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
