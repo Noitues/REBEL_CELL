@@ -9,6 +9,7 @@ const OUTLINE_PX := 4.0
 const HOVER_ALPHA := 0.16
 ## While a card is held, the wedges it cannot go on stand in the dark: what is lit is where it goes.
 const BARRED_ALPHA := 0.55
+const IDLE_ALPHA := 0.38
 const ARC_STEPS := 10
 const HALF_DEG := 15.0
 ## FWB37 (engine v26): the boss marks. A barrier is a rule (and its tag) on the boundary between two wedge positions; an outlined wedge
@@ -186,10 +187,10 @@ func _mark_text(at: Vector2, size_kit: Vector2, x_kit: float, word: String, t: D
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## A wedge the card may go on but would change nothing is as dark as those it cannot go on; only its outline says that it may.
+## A wedge the card may go on but would change nothing is dark too and has no outline, yet less dark than those it cannot go on: ours stay ours.
 func _draw_idle(wv: Dictionary) -> void:
 	for p in idle_pos:
-		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
+		draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), IDLE_ALPHA))
 
 
 func you_colour(wv: Dictionary) -> Color:
@@ -224,6 +225,8 @@ func _draw() -> void:
 		if p not in legal_pos:
 			draw_colored_polygon(sector(p), Color(Color(String(wv["ink"])), BARRED_ALPHA))
 	for p: int in legal_pos:
+		if p in idle_pos:
+			continue
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], you, OUTLINE_PX, DASH_PX)

@@ -118,12 +118,16 @@ func _show_guide() -> void:
 		guide.hide_all()
 		return
 	var ov: FwFightOverlay = view.overlay
-	var picked: int = controller.picked
-	guide.show_moment(seq, FwGuideModel.key(s, c), func(at: String) -> Vector2:
-		return FwGuideModel.anchor(at, s, c, picked, ov.centre, ov.r0, ov.r1))
-	guide.tell_sides(ov.centre if FwGuideModel.tells_sides(s, c) else Vector2.INF)
 	var fresh := FwGuideModel.new_card(s, c)
-	guide.mouse.teach(FwGuideModel.card_point(fresh) if fresh >= 0 else Vector2.INF)
+	guide.teaches = FwGuideModel.card_point(fresh) if fresh >= 0 else Vector2.INF
+	guide.show_moment(seq, FwGuideModel.key(s, c), func(at: String) -> Vector2:
+		return FwGuideModel.anchor(at, s, c, ov.centre, ov.r0, ov.r1),
+	func(at: String) -> Vector2:
+		var h := FwGuideModel.card_of(at, s, c)
+		return FwGuideModel.card_point(h) if h >= 0 else Vector2.INF)
+	guide.tell_sides(ov.centre if FwGuideModel.tells_sides(s, c) else Vector2.INF)
+	if controller.picked >= 0 and FwGuide.step(s, c).is_empty():
+		guide.hush()
 
 
 ## SKIP on the guided fight: goes up as a campaign move (the street leaves the fight for its first room).

@@ -22419,3 +22419,8 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - A plain fight's door in the street says FIGHT and, small below it, its enemy's own name, the one the fight has as its title (`RunOnStreet.enemies`, `RoomWords.names`). This takes back "the enemy's sign stays unshown" for plain fights. An elite's door still names nobody: the order speaks of fights only. In the overview the names would be too small to read and are not shown.
 - An event's page slides in over the street from below and off again as the camera goes on (`slide` of `passages.in_page` and `passages.out`). The camera still goes into no room there.
 - A room that was not fought for (shop, rest, event) turns our green only when the camera is out of its window (`passages.out.ours`); before, the shop changed colour round the player as LEAVE was pressed.
+## 2026-12-31: One pencil mark, one target (firstnight, after a blind critic)
+- New campaign: the red line from the ringed window ends on that part of the tower, with a short tick; the photo is taken from further away, so that it is seen to be the tower; the folder has a crease, worn edges and the ring of a cup.
+- Guided fight: a play's line goes over its card to the one wedge that is meant; the last line points at a wedge of theirs, not at the count; the mouse stands at the new card, touches it, and comes only when the lines are read.
+- While a card is held in free play the guide says nothing (SKIP GUIDE stays). In a forced step note and line stay, they say where the held card goes.
+- Wedges where a RANGE changes nothing have no outline and are less dark than those it cannot go on.

@@ -14,6 +14,8 @@ const SEEDS := 99
 ## Where the file lies (its corner, px at 1280 x 720, from the page's lower left) and how it is turned.
 const FILE_AT := Vector2(-104.0, -536.0)
 const FILE_TILT := -4.0
+## The bend of the tower that is ringed in the photo (share of the page): where the title's camera has it once it stands before the Core.
+const BEND := Vector2(0.695, 0.39)
 ## The middle of START, from the page's lower left.
 const START_AT := Vector2(500.0, -78.0)
 ## BACK, and the seed on the tab (the file's px).
@@ -66,11 +68,13 @@ func _init(at: int = 1, first: bool = false) -> void:
 	back.pressed.connect(back_pressed.emit)
 	back.position = BACK_AT
 	file.add_child(back)
+	resized.connect(_aim)
 	resized.connect(_lay)
 
 
 func _ready() -> void:
 	set_process(false)
+	_aim()
 	_lay()
 
 
@@ -121,6 +125,11 @@ func complete_motion() -> void:
 	_t = ALL
 	_gone = GOES if _gone >= 0.0 else _gone
 	_lay()
+
+
+## The stroke ends on the tower however wide the window is.
+func _aim() -> void:
+	file.aim = Transform2D(deg_to_rad(FILE_TILT), Vector2(0.0, size.y) + FILE_AT).affine_inverse() * (size * BEND)
 
 
 func _lay() -> void:
