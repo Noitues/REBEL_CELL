@@ -21651,10 +21651,6 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.
 - Measured (`tools/raid_b/time_replay.gd`, eight sites, the last kind of raid): ten such raids cost about 3 s when a save is loaded, about 6 s when a play stays after every
   one. What may stay is worked out again only when something stayed or a wreck shuts a street.
-- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
-- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
-- HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
-- MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
 
 ## 2026-12-31 - The street's picture: lit windows, signs over the road, a wet road with traffic (storyboard group "rooms", orchestrator's order after the designer's "lit building windows, neon signs, bright neon light coming from store windows")
 - Windows (`WorldStreetWindows`, `world_window.gdshader`): every floor has its own order (one to a place, pairs, wide ones, tall ones with a rail), no two rows alike; about half are lit, in warm, cold and pink light, and behind each is something: a lamp, curtains, plants, a screen that flickers, a shelf, small lights on a string, a blind, a neon tube. Some dark ones are shut. Nobody stands behind any of them (no people in art). The run's rooms stay the brightest thing.
@@ -21687,3 +21683,7 @@ Open questions for the designer (answered for now by the orchestrator, the desig
   that stayed. `RaidBJudge` plays every recorded raid both ways and wants the same end and the same plays. The districts of the one city are drawn once (`RaidBFought.city`), and the search for
   raid 4's streets drops a try as soon as the first group does not fit. Ten late raids (`time_replay.gd`): 0.6 s with nothing kept (it was 2.6 to 3), 1.1 to 1.3 s with a play kept after each (it was 5.9).
 - While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- Meshes are made on threads only where there is a real renderer (`CityMeshes.on_threads`). The renderer of a headless run loses meshes that two threads make at once: a leaked DummyMesh, or a random "unimplemented base type". The game itself is as before.
+- What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
+- HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
+- MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
