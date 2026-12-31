@@ -2,6 +2,41 @@
 
 The person who owns this project has agreed to reports being written here. The key to the critics' letters is left out on purpose: the critics are blind.
 
+## 3. Dark's edge, flashes, and the full map: work `ded4a477`
+
+Hub dc1cd70e is merged in. Two conflicts (`raid_board_view.gd`, `test_raid_above.gd`), both sides kept; hold's and my `looks()` in `raid_board_hold.gd` are joined into one.
+
+**Tests:** raid regression 320 of 320 at 9c3bdb92. After it only the gate's symbol changed: raid_walls 20 of 20 and the neighbouring scripts pass. Not run: full suite, schema smoke test, content validation.
+
+- **BLACKOUT:** the dark runs with a hard edge: a pale line across the street, the asphalt brightest right before it, neon alive behind it. `films/blackout_edge.mp4`, `films/blackout_edge.jpg`.
+- **Flashes** (30 fps, worst 10-degree window with more than three a second, limit 25 %). Hold's script is not on any branch, so I wrote my own from hold's description; it is not a certified tool.
+
+| Film | Light | Red |
+|---|---|---|
+| BLACKOUT, new edge | 20.8 % | 0.2 % |
+| JAM | 12.5 % | 0.1 % |
+| BLIND PANIC | 12.7 % | 0.0 % |
+
+  BLACKOUT is under the limit, but not by much. MARKET DAY's figures in report 1 are shares of the whole picture, not of the worst window; it has not been measured this way.
+- **ROADBLOCK FOR GOOD:** the moment, not a fault. The loop is written 0.25 s after the name and stands; my still was taken before it. Checked in the merged tree. I cannot message hold: please pass it on if needed.
+
+**The map, planning turns, at 1920 and 1280.** Raids `last` turn 37 (13 roadblocks), `middle` 43 (4 trap kinds, 7 roadblocks) and `first` 26 (4 trap kinds, 7 roadblocks); also `gateplan`, `gatebreak`, `panic`. No recording has all five kinds lying at once. Four faults found, all fixed:
+1. The sign of a bridge or container covered the roadblock in its street: it now stands beside the bar.
+2. A roadblock in a very short street vanished under the trap tiles at its ends: the bar now lies over them (`map_short_street_1280.jpg`).
+3. A roadblock vanished under the CRANE YARD's sign: bars slide along their street clear of a site, or lie on its rim when there is no room. They are pointed at where they are seen.
+4. A gate was thin, dark and under the red line: it is now cut out in white, above the line. Zoom: `map_gate_zoom.jpg` (old one lower left).
+
+A new test covers 1 to 3. The trap tiles, the stall's roadblock, the bulbs and the power box can be told apart at 1280.
+
+**Still not good**
+- Units standing close together cover each other and what is under them: the power box in `map_powerbox_1280.jpg` is a third covered, the foremost cars in `map_market_1280.jpg` are hidden.
+- A gate's small 3D model shows beside its symbol, so it is seen twice.
+- BLIND PANIC's sign was not on the map in the planning turn I looked at, so it is not judged there.
+
+Stills: `films/map_early_*`, `map_mid_*`, `map_late_*`, `map_gate_*`, `map_powerbox_1280.jpg`, `map_market_1280.jpg`.
+
+**Shared files touched:** `raid_board_marks.gd`, `raid_board_hands.gd`, `raid_board_hold.gd`, `raid_board.gdshaderinc`, `raid_road.gdshader`, `raid_ground.gdshader`.
+
 ## 2. After the blind critics: work `d6ccc5cd`, films `9b267530`
 
 **Tests:** raid regression 295 of 295. After it only the sign of BLIND PANIC was moved; the affected tests pass, 49 of 49. Not run: full suite, schema smoke test, content validation.
