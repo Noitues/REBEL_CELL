@@ -24,7 +24,7 @@ static func undo(s: RaidBState) -> String:
 ## What street `e` says to a new roadblock now: "" when it can go up.
 static func no_block(s: RaidBState, e: int) -> String:
 	var no := _none_left(s, e)
-	return no if no != "" else _no_new_block(s, e, _nearest(s))
+	return no if no != "" else _no_new_block(s, e, _nearest(s, e))
 
 
 ## A roadblock on street `e`: while we plan, or, once a round, one held back while they walk. Again on a new one: takes it back (planning only).
@@ -44,7 +44,8 @@ static func block(s: RaidBState, e: int) -> String:
 		s.thrown = _with(s.thrown, e, false)
 		_hold_beside(s, e, s.rules.thrown_hold)
 	elif run:
-		s.live_block = true
+		# COUNTERWEIGHT: right behind them, and as often as they like
+		s.live_block = s.live_block or not RaidBTalents.is_behind(s, e)
 	else:
 		save(s)
 	s.blocks = _with(s.blocks, e)
@@ -113,7 +114,7 @@ static func drive(s: RaidBState, e: int, to: int) -> String:
 	s.blocks = _without(was, e)
 	s.outside -= out
 	var hold := r.at_rank(r.loose_hold, s.rank("LOOSE")) if loose else 0
-	var no := _no_new_block(s, to, 0 if hold else _nearest(s))
+	var no := _no_new_block(s, to, 0 if hold else _nearest(s, to))
 	if no != "":
 		s.blocks = was
 		s.outside += out
@@ -271,7 +272,7 @@ static func _none_left(s: RaidBState, e: int) -> String:
 	var minute := s.has_upgrade("MINUTE")
 	if run and s.market > 0:
 		return ""
-	if run and s.live_block and not minute:
+	if run and s.live_block and not minute and not RaidBTalents.is_behind(s, e):
 		return THEY_WALK
 	if not run and minute and s.placed_blocks.size() >= s.rules.minute_blocks:
 		return "LAST MINUTE: only %d roadblocks while you plan. The rest while they walk." % s.rules.minute_blocks
@@ -287,17 +288,17 @@ static func _no_new_block(s: RaidBState, e: int, near: int) -> String:
 	var no := _cannot_stand(s, e, near)
 	if no != "" or s.map.lane[e] == RaidBHold.YOURS:
 		return no
-	return no_ground(s, s.map.lane[e], false, RaidBCrew.places_at(s, e))
+	return no_ground(s, s.map.lane[e], false, RaidBCrew.places_at(s, e), RaidBTalents.more_on(s, "DMZ", e))
 
 
-## Why nothing may go on ground of this kind (RaidBHold), or "". `free`: pieces there that do not count. `places`: whose streets these are in the last raid.
-static func no_ground(s: RaidBState, whose: int, free: bool, places: PackedInt32Array) -> String:
+## Why nothing may go on ground of this kind (RaidBHold), or "". `free`: pieces there that do not count. `places`: whose streets these are in the last raid. `more`: pieces that may go there on top.
+static func no_ground(s: RaidBState, whose: int, free: bool, places: PackedInt32Array, more: int) -> String:
 	if whose == RaidBHold.YOURS:
 		return ""
 	if whose == RaidBHold.CORP:
 		return "Corp ground. Pieces go on your own blocks or in the DMZ."
 	var hacker := s.skill == "HACKER" or s.is_last() and not RaidBCrew.on_duty(s, "HACKER", places).is_empty()
-	if s.rules.outside + (s.rules.scavenge if hacker else 0) - s.outside < 1 and not free:
+	if s.rules.outside + (s.rules.scavenge if hacker else 0) + more - s.outside < 1 and not free:
 		return "No more in the DMZ: %s a raid." % ("1 piece" if s.outside == 1 else "%d pieces" % s.outside)
 	return ""
 
@@ -327,9 +328,9 @@ static func _cannot_stand(s: RaidBState, e: int, near: int) -> String:
 	return "The truck would have no way through." if u.kind == Kind.TRUCK else _SEALED
 
 
-## How near to a unit a roadblock may go up: right at them when the MARKET throws it or with LAST MINUTE, while they walk.
-static func _nearest(s: RaidBState) -> int:
-	return 0 if s.phase == Phase.RUN and (s.market > 0 or s.has_upgrade("MINUTE")) else s.rules.ahead
+## How near to a unit a roadblock may go up: right at them when the MARKET throws it or with LAST MINUTE, while they walk, and at any time behind them with COUNTERWEIGHT.
+static func _nearest(s: RaidBState, e: int) -> int:
+	return 0 if s.phase == Phase.RUN and (s.market > 0 or s.has_upgrade("MINUTE")) or RaidBTalents.is_behind(s, e) else s.rules.ahead
 
 
 ## Why nothing may go up `d` blocks from the nearest unit.

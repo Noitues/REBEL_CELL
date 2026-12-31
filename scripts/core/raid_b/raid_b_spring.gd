@@ -36,16 +36,51 @@ static func spring(s: RaidBState, x: RaidBUse, keep: bool = false, times: int = 
 		return _drop(s, x.number, x.off, RaidBCombos.began(s, RaidBDeed.new("BOX", "yard")))
 	if x.what == What.SPAN:
 		return _use_span(s, x.number)
-	var t: RaidBTrap = null
+	return _spring_trap(s, x.number, [], keep, times)
+
+
+## The fuse of a CAR FIRE has burned down (SHRAPNEL).
+static func light(s: RaidBState, f: RaidBFuse) -> PackedInt32Array:
+	s.could = true
+	return _go_off(s, f.trap, RaidBCast.of(s, f.trap), f.spring)
+
+
+## `wide`: the corners it covers together with the one that takes it along (RESONANCE).
+static func _spring_trap(s: RaidBState, n: int, wide: PackedInt32Array, keep: bool = false, times: int = 1) -> PackedInt32Array:
+	var lies: RaidBTrap = null
 	for q in s.traps:
-		if q.corner == x.number and not q.cool:
-			t = q
+		if q.corner == n and not q.cool:
+			lies = q
 			break
-	if t == null:
+	if lies == null:
 		return []
 	s.could = true
-	var c := RaidBCast.of(s, t, times)
-	s.foamed = s.foamed or t.kind == "FOAM"
+	var mates: Array[RaidBTrap] = []
+	if not keep and wide.is_empty():
+		mates = RaidBShapes.mates(s, lies)
+		if not mates.is_empty():
+			wide = RaidBTraps.reach(s, lies)
+	var t := lies if wide.is_empty() else lies.covering(wide)
+	var hit := PackedInt32Array()
+	if RaidBShapes.is_fused(s, t):
+		hit = _numbers(RaidBTargets.reached(s, t))
+		var id := _use_up(s, lies, keep)
+		_stop_cutting(s, n)
+		s.fuses = s.fuses + ([RaidBFuse.new(t, s.rules.fuse, id)] as Array[RaidBFuse])
+	else:
+		var c := RaidBCast.of(s, t, times)
+		s.foamed = s.foamed or t.kind == "FOAM"
+		hit = _go_off(s, t, c, _use_up(s, lies, keep))
+	for q in mates:
+		for i in _spring_trap(s, q.corner, wide):
+			if not hit.has(i):
+				hit.append(i)
+	RaidBTalents.follow(s, t.kind)
+	return hit
+
+
+## Trap `t` springs: gone, or, when it springs by itself, to be set again. Returns the number of the spring. `keep`: it stays as it is.
+static func _use_up(s: RaidBState, t: RaidBTrap, keep: bool) -> int:
 	var deed := RaidBDeed.new(t.kind)
 	deed.corner = t.corner
 	deed.twin = t.twin
@@ -57,9 +92,17 @@ static func spring(s: RaidBState, x: RaidBUse, keep: bool = false, times: int = 
 	elif not keep:
 		s.traps = s.traps.filter(func(q: RaidBTrap) -> bool: return q != t)
 		s.fired = s.fired + ([t.as_fired(id)] as Array[RaidBTrap])
+	return id
+
+
+static func _stop_cutting(s: RaidBState, n: int) -> void:
 	for u in s.units:
-		if u.corner == x.number:
+		if u.corner == n:
 			u.cut = 0
+
+
+static func _go_off(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> PackedInt32Array:
+	_stop_cutting(s, t.corner)
 	_work(s, t, c, id)
 	for k: String in ["BUSY", "WIPEOUT", "BACKFIRE"]:
 		var outs := _units(c, func(q: RaidBTouch) -> bool: return q.combo == k)
@@ -68,7 +111,7 @@ static func spring(s: RaidBState, x: RaidBUse, keep: bool = false, times: int = 
 		_splash(s, k, outs)
 	var plugged := _cover(s, t, c, id)
 	_tell(s, t, c, id, plugged)
-	return PackedInt32Array(c.units().map(func(u: RaidBUnit) -> int: return u.id))
+	return _numbers(c.units())
 
 
 ## BOXED IN: a container on street `e`, with every roadblock ahead of it, or only the one on street `wall` when that comes second.
@@ -130,7 +173,7 @@ static func _drop(s: RaidBState, e: int, off: int, id: int) -> PackedInt32Array:
 		s.wrecks = wrecks
 		RaidBCombos.happened(s, "GOOD", id, NONE, e, trucks, all.size())
 	box_in(s, e, NONE, id)
-	return PackedInt32Array(hit.map(func(u: RaidBUnit) -> int: return u.id))
+	return _numbers(hit)
 
 
 ## The streets nearest to street `e` a wreck could shut too.
@@ -167,7 +210,7 @@ static func _clear(s: RaidBState, e: int) -> void:
 ## What happens to each of them.
 static func _work(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> void:
 	if t.kind == "ORDERS":
-		_send_back(s, c, id)
+		_send_back(s, c, id, RaidBTalents.at(s, "HANDOFF", t.corner))
 	elif RaidBTraps.is_door(s, t.kind):
 		var there := c.touches.filter(func(q: RaidBTouch) -> bool: return not q.out)
 		for v in _values(there):
@@ -176,11 +219,18 @@ static func _work(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> void:
 		for q in c.touches:
 			if q.combo == "SIGNALS":
 				q.unit.jam = q.value
-			elif not q.out and t.kind != "DARK":
-				q.unit.stick(q.value, t.kind)
+			elif q.slows:
+				q.unit.goo = q.value
+			elif not q.out and t.kind != "DARK" and q.unit.stick(q.value, t.kind) and t.kind == "JAM":
+				# AP ROUNDS: no commander frees them
+				q.unit.firm = RaidBTalents.at(s, "AP", t.corner)
 
 
-static func _send_back(s: RaidBState, c: RaidBCast, id: int) -> void:
+## `passes`: they pass it on to the next one they meet (HANDOFF).
+static func _send_back(s: RaidBState, c: RaidBCast, id: int, passes: bool) -> void:
+	for q in c.touches:
+		if q.trail != null:
+			q.unit.trail = q.trail
 	var runs := c.touches.filter(func(q: RaidBTouch) -> bool: return not q.out and q.combo != "HIJACK")
 	for v in _values(runs):
 		RaidBTurning.turn(s, _units(c, func(q: RaidBTouch) -> bool: return runs.has(q) and q.value == v), v, 0, true, id)
@@ -194,6 +244,7 @@ static func _send_back(s: RaidBState, c: RaidBCast, id: int) -> void:
 			else:
 				u.start_smashing(q.aim_street, RaidBField.smash(s, q.aim_street))
 		u.herd = q.combo == "STAMPEDE"
+		u.passes = passes
 	for q in c.touches:
 		if q.combo != "HIJACK":
 			continue
@@ -214,10 +265,16 @@ static func _send_back(s: RaidBState, c: RaidBCast, id: int) -> void:
 ## The corners it shuts, darkens or covers. Returns how long each truck of a TAILBACK plugs its corner, the longest.
 static func _cover(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> int:
 	var zone := RaidBZone.new(t.corner, c.corners, c.length)
-	if t.kind == "JAM" and RaidBTraps.is_door(s, t.kind):
-		s.doors = s.doors + ([zone] as Array[RaidBZone])
+	var open := RaidBShapes.is_open(s, t)
+	if RaidBTraps.is_door(s, t.kind):
+		if not open:
+			s.doors = s.doors + ([zone] as Array[RaidBZone])
 	elif t.kind == "JAM":
-		s.shut_corners = _shut(s.shut_corners, c.corners, c.length)
+		if not open:
+			s.shut_corners = _shut(s.shut_corners, c.corners, c.length)
+		if RaidBTalents.at(s, "PIERCE", t.corner):
+			zone.pin = c.length
+			zone.firm = RaidBTalents.at(s, "AP", t.corner)
 		s.jams = s.jams + ([zone] as Array[RaidBZone])
 	elif t.kind == "FOAM":
 		s.foams = s.foams + ([zone] as Array[RaidBZone])
@@ -234,6 +291,7 @@ static func _cover(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> int:
 		_set_alight(s, t, c, id)
 	elif t.kind == "DARK":
 		c.dark.spring = id
+		_let_go_along(s, t, c)
 		s.dark = s.dark.filter(func(z: RaidBZone) -> bool: return not c.joins.has(z)) + ([c.dark] as Array[RaidBZone])
 		for u in s.on_map():
 			if u.kind == Kind.TRUCK:
@@ -260,7 +318,11 @@ static func _trap_flies(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> v
 
 static func _set_alight(s: RaidBState, t: RaidBTrap, c: RaidBCast, id: int) -> void:
 	s.shut_corners = _shut(s.shut_corners, c.fire, c.fire_length)
-	s.fires = s.fires + ([RaidBZone.new(t.corner, c.fire, c.fire_length, id)] as Array[RaidBZone])
+	var burning := RaidBZone.new(t.corner, c.fire, c.fire_length, id)
+	burning.streets = c.streets
+	s.fires = s.fires + ([burning] as Array[RaidBZone])
+	if not c.streets.is_empty():
+		s.shut_streets = _shut(s.shut_streets, c.streets, c.fire_length)
 	if not c.walls.is_empty():
 		s.shut_streets = _shut(s.shut_streets, c.walls, c.wall_length)
 	if not c.pools.is_empty():
@@ -292,6 +354,35 @@ static func _splash(s: RaidBState, k: String, outs: Array[RaidBUnit]) -> void:
 	for u in s.on_map():
 		if not u.back and outs.any(func(q: RaidBUnit) -> bool: return s.map.hop(q.corner)[u.corner] <= 1):
 			u.stick(n + (u.hold if k == "WIPEOUT" else 0), "FOAM")
+
+
+## STATIC BURST: whom this BLACKOUT goes along with, and what of those it joins stays where it is.
+static func _let_go_along(s: RaidBState, t: RaidBTrap, c: RaidBCast) -> void:
+	var z := c.dark
+	if RaidBTalents.at(s, "STATIC", t.corner):
+		var u := RaidBShapes.first(s, s.on_map().filter(func(q: RaidBUnit) -> bool: return c.corners.has(q.corner) and not RaidBWalk.in_place(s.map, q)))
+		z.with = u.id if u != null else RaidBZone.ANYBODY
+		z.reach = RaidBShapes.radius(s, t)
+		z.line = RaidBTalents.at(s, "BADW", t.corner)
+		var lists: Array[PackedInt32Array] = []
+		for q in c.joins:
+			lists.append(q.area)
+		z.fixed = RaidBTraps.joined(lists)
+		return
+	for q in c.joins:
+		if q.with != RaidBZone.STILL:
+			z.with = q.with
+			z.reach = q.reach
+			z.line = q.line
+			z.fixed = c.corners
+			return
+
+
+static func _numbers(units: Array[RaidBUnit]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for u in units:
+		out.append(u.id)
+	return out
 
 
 static func _units(c: RaidBCast, which: Callable) -> Array[RaidBUnit]:

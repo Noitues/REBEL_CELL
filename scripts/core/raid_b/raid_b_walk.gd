@@ -63,6 +63,7 @@ static func advance(s: RaidBState, events: Variant = null) -> void:
 	for g in moves:
 		g.unit.trail = g.trail
 		g.unit.corner = g.trail.corner
+	_carry_dark(s)
 	for g in moves:
 		_arrive_at(s, g, lights)
 	for i in pinned.size():
@@ -80,6 +81,7 @@ static func advance(s: RaidBState, events: Variant = null) -> void:
 	_pass_time(s)
 	for g in again:
 		_come_back(s, g.x, g.y)
+	_burn_down(s, events)
 	for q in wrong:
 		var n := RaidBCombos.number(s, "WRONGWAY", &"n")
 		var shut := s.shut_streets.duplicate()
@@ -236,9 +238,47 @@ static func _fire_ahead(s: RaidBState, u: RaidBUnit) -> RaidBZone:
 	var i := s.map.field(s, u.way_key()).next(u.corner)
 	if i >= 0:
 		for z in s.fires:
-			if z.area.has(s.map.to[i]):
+			if z.area.has(s.map.to[i]) or z.streets.has(s.map.by[i]):
 				return z
 	return null
+
+
+## STATIC BURST: the dark goes along with the one it caught, or with the first who comes in.
+static func _carry_dark(s: RaidBState) -> void:
+	if not s.dark.any(func(z: RaidBZone) -> bool: return z.with != RaidBZone.STILL):
+		return
+	var out: Array[RaidBZone] = []
+	for z in s.dark:
+		out.append(z)
+		if z.with == RaidBZone.STILL:
+			continue
+		var u := s.units[z.with] if z.with >= 0 else RaidBShapes.first(s, s.on_map().filter(func(q: RaidBUnit) -> bool: return z.area.has(q.corner) and not in_place(s.map, q)))
+		if u == null or u.out or u.corner < 0 or u.corner == z.corner and z.with == u.id:
+			continue
+		var y := z.copy()
+		y.with = u.id
+		y.corner = u.corner
+		y.area = RaidBTraps.joined([z.fixed, RaidBShapes.dark(s, u.corner, z.reach, z.line)])
+		out[-1] = y
+	s.dark = out
+
+
+## SHRAPNEL: a CAR FIRE on its fuse starts to burn.
+static func _burn_down(s: RaidBState, events: Variant) -> void:
+	if s.fuses.is_empty():
+		return
+	var lit: Array[RaidBFuse] = []
+	var left: Array[RaidBFuse] = []
+	for z in s.fuses:
+		if z.left > 1:
+			left.append(z.shorter())
+		else:
+			lit.append(z)
+	s.fuses = left
+	for z in lit:
+		var hit := RaidBSpring.light(s, z)
+		if events != null:
+			events.append({"type": "lit", "n": z.trap.corner, "us": hit})
 
 
 ## On along the quickest way; null when it stays where it is: it waits, or begins to smash or climb.
@@ -355,7 +395,7 @@ static func _cut(s: RaidBState, u: RaidBUnit, events: Variant) -> void:
 	if u.cut:
 		return
 	var here := s.traps.filter(func(t: RaidBTrap) -> bool: return t.corner == u.corner)
-	if here.is_empty():
+	if here.is_empty() or RaidBTalents.is_fort(s, u.corner):
 		return
 	if events != null:
 		events.append({"type": "gone", "n": u.corner, "u": u.id, "kinds": here.map(func(t: RaidBTrap) -> String: return t.kind), "who": here[0].who})
@@ -456,6 +496,7 @@ static func _fall(s: RaidBState, events: Variant) -> void:
 				after.append(u.id)
 		var lost := RaidBCrew.unlaid(s, i)
 		RaidBCrew.lose_place(s, i)
+		RaidBTalents.settle(s)
 		var who := s.posted(g.district)
 		if s.who.is_empty():
 			s.who = who

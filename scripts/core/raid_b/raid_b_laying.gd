@@ -10,7 +10,7 @@ const _FIXED := "The FIXER has done that already this raid."
 
 
 ## What corner `n` says to a new trap of this kind, whatever lies there: "" when it can go there.
-static func no_trap(s: RaidBState, n: int) -> String:
+static func no_trap(s: RaidBState, n: int, kind: String) -> String:
 	var m := s.map
 	if n < 0 or n >= m.zone.size():
 		return "No such corner."
@@ -19,9 +19,10 @@ static func no_trap(s: RaidBState, n: int) -> String:
 	if m.is_place(n):
 		return "This is the site itself."
 	var d := RaidBPlacing.walk_from(s)[n]
-	if d < s.rules.ahead:
+	var over := RaidBTalents.is_on_them(s, n, kind)
+	if d < s.rules.ahead and not over and not (kind == "JAM" and RaidBTalents.at(s, "EXEC", n)):
 		return RaidBPlacing.too_near(s, d)
-	return RaidBPlacing.no_ground(s, m.zone[n], s.sites.has("RADIO"), _places(s, n))
+	return "" if over else RaidBPlacing.no_ground(s, m.zone[n], s.sites.has("RADIO"), _places(s, n), RaidBTalents.more_at(s, "DMZ", n))
 
 
 ## How many traps of this kind can go on corner `n`: in the last raid those of whose streets it lies in, and nobody's.
@@ -44,14 +45,16 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 	var old := RaidBTraps.at(s, n)
 	if old != null:
 		return _take_back(s, old)
-	if run and s.live_trap and not s.has_upgrade("MINUTE"):
+	# QUICK DRAW: every JAM held back; FOREMAN: the trap that came back
+	var quick := kind == "JAM" and RaidBTalents.at(s, "QUICK", n)
+	if run and s.live_trap and not s.has_upgrade("MINUTE") and not quick and s.live_hand < 1:
 		return RaidBPlacing.THEY_WALK
 	# the RADIO MAST gives any kind the crew brings, in the DMZ
 	var out := n >= 0 and n < s.map.zone.size() and s.map.zone[n] != RaidBHold.YOURS
 	var free: bool = s.radio > 0 and out and s.map.zone[n] == RaidBHold.DMZ and (s.kit.get(kind, 0) > 0 or RaidBCrew.kinds(s).has(kind))
 	if s.hand_traps < 1 and not free:
 		return "You held no trap back." if run else "No trap left to set. Click a new one to take it back."
-	var no := no_trap(s, n)
+	var no := no_trap(s, n, kind)
 	if no != "":
 		return no
 	if not s.kit.has(kind):
@@ -59,10 +62,14 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 	if kit_at(s, n, kind) < 1 and not free:
 		return _no_kit(s, n, kind)
 	if run:
+		if s.live_trap and not quick and s.live_hand > 0:
+			s.live_hand -= 1
 		s.live_trap = true
 	else:
 		RaidBPlacing.save(s)
+	var over := RaidBTalents.is_on_them(s, n, kind)
 	var t := RaidBTrap.new()
+	t.over = over and out
 	t.corner = n
 	t.kind = kind
 	t.free = free
@@ -70,7 +77,7 @@ static func trap(s: RaidBState, n: int, kind: String) -> String:
 		s.radio -= 1
 	else:
 		_from_hand(s, t)
-		if out and not s.sites.has("RADIO"):
+		if out and not over and not s.sites.has("RADIO"):
 			s.outside += 1
 	lay(s, t)
 	s.placed_traps = s.placed_traps + ([t] as Array[RaidBTrap])
@@ -136,6 +143,8 @@ static func wire(s: RaidBState, n: int) -> String:
 static func rearm(s: RaidBState, n: int) -> String:
 	if s.skill != "FIXER" and (not s.is_last() or RaidBCrew.on_duty(s, "FIXER").is_empty()):
 		return "This trap is sprung."
+	if _can_mend(s) and RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
+		return "HAGGLER: this FIXER turns a ready trap into another kind instead."
 	if not _can_mend(s):
 		return _FIXED if s.phase == Phase.RUN else "Not now."
 	if not sprung(s).has(n):
@@ -153,12 +162,14 @@ static func rearm(s: RaidBState, n: int) -> String:
 				last = q
 		s.fired = s.fired.filter(func(q: RaidBTrap) -> bool: return q != last)
 		lay(s, last.as_new(n))
-	if s.is_last():
-		var mended := s.mended.duplicate()
-		mended.append(_fixers(s, n)[0].sign)
-		s.mended = mended
-	else:
-		s.rearmed = true
+	t = RaidBTraps.at(s, n)
+	if RaidBTalents.owns(s, _mender(s, n), "W_FOREMAN") and not t.wired:
+		s.traps = s.traps.filter(func(q: RaidBTrap) -> bool: return q != t)
+		s.kit[t.kind] += 1
+		s.hand_traps += 1
+		s.bag = s.bag + ([RaidBPiece.new(t.kind, t.who, NONE)] as Array[RaidBPiece])
+		s.live_hand += 1
+	_has_mended(s, n)
 	return ""
 
 
@@ -173,15 +184,18 @@ static func sprung(s: RaidBState) -> PackedInt32Array:
 			out.append(t.corner)
 	if s.is_last():
 		out = PackedInt32Array(Array(out).filter(func(n: int) -> bool: return not _fixers(s, n).is_empty()))
+	out = PackedInt32Array(Array(out).filter(func(n: int) -> bool: return not RaidBTalents.owns(s, _mender(s, n), "HAGGLE")))
 	out.sort()
 	return out
 
 
-## REROUTE: puts the ready trap of corner `n` on corner `to` while they walk, by the rules for laying one.
+## REROUTE, or FIELD REFIT to the next corner: puts the ready trap of corner `n` on corner `to` while they walk, by the rules for laying one.
 static func rewire(s: RaidBState, n: int, to: int) -> String:
-	if s.phase != Phase.RUN or s.rewire < 1:
-		return "Burn the card REROUTE first."
 	var t := RaidBTraps.at(s, n)
+	var fits := can_refit(s, t)
+	var refit := fits and to >= 0 and to < s.map.zone.size() and s.map.street_between(n, to) >= 0
+	if not refit and (s.phase != Phase.RUN or s.rewire < 1):
+		return "FIELD REFIT: only to the next corner." if fits else "Burn the card REROUTE first."
 	if t == null:
 		return "No trap here."
 	if t.cool:
@@ -193,7 +207,7 @@ static func rewire(s: RaidBState, n: int, to: int) -> String:
 	var counts := not s.sites.has("RADIO")
 	var out := 1 if counts and s.map.zone[n] != RaidBHold.YOURS and s.outside > 0 else 0
 	s.outside -= out
-	var no := no_trap(s, to)
+	var no := no_trap(s, to, t.kind)
 	if no != "":
 		s.outside += out
 		return no
@@ -204,25 +218,51 @@ static func rewire(s: RaidBState, n: int, to: int) -> String:
 	for u in s.units:
 		if u.corner == n:
 			u.cut = 0
-	s.rewire -= 1
+	if refit:
+		s.live_refit = true
+	else:
+		s.rewire -= 1
 	return ""
 
 
-## A GHOST's choice of side street: talents are not in yet, so nobody has FALSE ORDERS like that.
-static func aim(s: RaidBState, n: int, _to: int) -> String:
+## FIELD REFIT: whether trap `t` may move to the next corner now; once a round.
+static func can_refit(s: RaidBState, t: RaidBTrap) -> bool:
+	return t != null and s.phase == Phase.RUN and not s.live_refit and not t.cool and not t.wired and RaidBTalents.at(s, "REFIT", t.corner)
+
+
+## GHOST: chooses the side street for the FALSE ORDERS on corner `n`, by the corner it leads to.
+static func aim(s: RaidBState, n: int, to: int) -> String:
 	if s.phase != Phase.PLAN and s.phase != Phase.RUN:
 		return NOT_NOW
 	var t := RaidBTraps.at(s, n)
 	if t == null or t.cool:
 		return "No ready trap here."
-	return "These are no FALSE ORDERS of a GHOST."
+	if RaidBShapes.side(s, t) < 0:
+		return "These are no FALSE ORDERS of a GHOST."
+	if not RaidBShapes.sides(s, n).has(to):
+		return "Only a side street of this corner that they do not take anyway."
+	if s.phase == Phase.PLAN:
+		RaidBPlacing.save(s)
+	_swap(s, t, t.aimed(to))
+	return ""
 
 
-## A HAGGLER's exchange of a ready trap: talents are not in yet, so nobody can.
-static func retool(s: RaidBState, _n: int, _kind: String) -> String:
+## HAGGLER: turns the ready trap on corner `n` into another kind, once a raid, instead of making one ready.
+static func retool(s: RaidBState, n: int, kind: String) -> String:
 	if s.phase != Phase.RUN:
 		return "Only while they walk."
-	return "No ready trap here for a HAGGLER." if _can_mend(s) else _FIXED
+	if not _can_mend(s):
+		return _FIXED
+	var t := RaidBTraps.at(s, n)
+	if t == null or t.cool or t.wired or not RaidBTalents.owns(s, _mender(s, n), "HAGGLE"):
+		return "No ready trap here for a HAGGLER."
+	if not s.kit.has(kind):
+		return "No such trap."
+	if kind == t.kind:
+		return "It is one already."
+	_swap(s, t, t.turned_into(kind))
+	_has_mended(s, n)
+	return ""
 
 
 ## A trap comes back to the hand, to whoever brought it.
@@ -240,23 +280,26 @@ static func _take_back(s: RaidBState, old: RaidBTrap) -> String:
 	for i in s.placed_traps.size():
 		if placed < 0 and s.placed_traps[i].corner == old.corner:
 			placed = i
-	if s.phase == Phase.RUN or placed < 0:
+	# TRANSFUSION: one that has caught nobody
+	var again := placed < 0 and not old.cool and not old.wired and RaidBTalents.at(s, "TRANSF", old.corner)
+	if s.phase == Phase.RUN or placed < 0 and not again:
 		return "This one stays where it is."
 	RaidBPlacing.save(s)
 	if old.free:
 		s.radio += 1
 	else:
 		to_hand(s, old.kind, old.who, old.place)
-		if s.map.zone[old.corner] != RaidBHold.YOURS and not s.sites.has("RADIO") and not s.old_traps.has(old.corner):
+		if s.map.zone[old.corner] != RaidBHold.YOURS and not s.sites.has("RADIO") and not old.over and not s.old_traps.has(old.corner):
 			s.outside = maxi(0, s.outside - 1)
 	s.traps = s.traps.filter(func(t: RaidBTrap) -> bool: return t != old)
-	if old.twin:
+	if old.twin and placed >= 0:
 		s.twins += 1
 	if old.wired:
 		s.wires += 1
-	var left := s.placed_traps.duplicate()
-	left.remove_at(placed)
-	s.placed_traps = left
+	if placed >= 0:
+		var left := s.placed_traps.duplicate()
+		left.remove_at(placed)
+		s.placed_traps = left
 	return ""
 
 
@@ -318,6 +361,23 @@ static func _can_mend(s: RaidBState) -> bool:
 ## The FIXERS of the last raid who can still do that for corner `n`.
 static func _fixers(s: RaidBState, n: int) -> Array[RaidBPerson]:
 	return RaidBCrew.on_duty(s, "FIXER", _places(s, n)).filter(func(q: RaidBPerson) -> bool: return not s.mended.has(q.sign))
+
+
+## The FIXER who would do it for corner `n`, by call sign, or "".
+static func _mender(s: RaidBState, n: int) -> String:
+	if not s.is_last():
+		return s.who
+	var l := _fixers(s, n)
+	return "" if l.is_empty() else l[0].sign
+
+
+static func _has_mended(s: RaidBState, n: int) -> void:
+	if not s.is_last():
+		s.rearmed = true
+		return
+	var mended := s.mended.duplicate()
+	mended.append(_mender(s, n))
+	s.mended = mended
 
 
 static func _swap(s: RaidBState, t: RaidBTrap, other: RaidBTrap) -> void:

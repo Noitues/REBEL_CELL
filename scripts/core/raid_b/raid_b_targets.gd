@@ -58,6 +58,26 @@ static func affected(s: RaidBState, x: RaidBUse) -> Array[RaidBUnit]:
 	var t := RaidBTraps.at(s, x.number)
 	if t == null:
 		return []
+	var mates := RaidBShapes.mates(s, t)
+	if mates.is_empty():
+		return reached(s, t)
+	var wide := RaidBTraps.reach(s, t)
+	var all: Array[RaidBUnit] = []
+	for q: RaidBTrap in [t] + mates:
+		all.append_array(reached(s, q.covering(wide)))
+	return _in_order(s, all)
+
+
+## The same for one trap alone. `lit`: its fuse has burned down.
+static func reached(s: RaidBState, t: RaidBTrap, lit: bool = false) -> Array[RaidBUnit]:
+	if not lit and RaidBShapes.is_fused(s, t):
+		# SHRAPNEL: those it reaches when it starts to burn
+		var later := s.copy()
+		later.traps = later.traps.filter(func(q: RaidBTrap) -> bool: return q.corner != t.corner)
+		for k in s.rules.fuse:
+			RaidBWalk.advance(later)
+		var there := reached(later, t, true)
+		return s.units.filter(func(u: RaidBUnit) -> bool: return there.has(later.units[u.id]))
 	var c := RaidBCast.of(s, t)
 	var out := c.units()
 	match t.kind:
@@ -70,7 +90,11 @@ static func affected(s: RaidBState, x: RaidBUse) -> Array[RaidBUnit]:
 		"FIRE":
 			out.append_array(walkers(s, c.fire_length, c.fire))
 			out.append_array(c.balked)
+			for e in c.streets:
+				out.append_array(walkers(s, c.fire_length, [], e))
 		"JAM":
+			if RaidBShapes.is_open(s, t) and not RaidBTalents.at(s, "PIERCE", t.corner):
+				return out
 			var door := RaidBTraps.is_door(s, t.kind)
 			out.append_array(walkers(s, c.length, c.corners).filter(func(u: RaidBUnit) -> bool: return not (door and (u.kind == Kind.TRUCK or RaidBWalk.hears(s, u) != null))))
 	return _in_order(s, out)
@@ -196,7 +220,7 @@ static func trips(s: RaidBState, t: RaidBTrap) -> bool:
 		if t.kind == "JAM" and (u.kind == Kind.TRUCK or RaidBWalk.hears(s, u) != null):
 			continue
 		for i in _strides(s, plans, u):
-			if there.has(s.map.to[i]) and not s.blocks.has(s.map.by[i]):
+			if (there.has(s.map.to[i]) or c.streets.has(s.map.by[i])) and not s.blocks.has(s.map.by[i]):
 				return true
 	return false
 

@@ -19,6 +19,10 @@ var sprung: bool = false
 var free: bool = false
 var returned: bool = false
 var spring: int = 0
+## The side street a GHOST has chosen for FALSE ORDERS, by its corner (-1: none); laid right at somebody, so it counts for nothing in the DMZ (OVERRIDE); the corners it covers while it springs together with others (RESONANCE).
+var side: int = -1
+var over: bool = false
+var wide: PackedInt32Array = []
 
 
 ## A copy to be changed before anybody sees it.
@@ -37,6 +41,9 @@ func copy() -> RaidBTrap:
 	t.free = free
 	t.returned = returned
 	t.spring = spring
+	t.side = side
+	t.over = over
+	t.wide = wide
 	return t
 
 
@@ -73,6 +80,29 @@ func as_returned() -> RaidBTrap:
 func moved(n: int) -> RaidBTrap:
 	var t := as_found(false)
 	t.corner = n
+	t.side = -1
+	return t
+
+
+## The same with another side street for a GHOST's FALSE ORDERS.
+func aimed(n: int) -> RaidBTrap:
+	var t := copy()
+	t.side = n
+	return t
+
+
+## The same as a trap of another kind.
+func turned_into(other: String) -> RaidBTrap:
+	var t := copy()
+	t.kind = other
+	t.side = -1
+	return t
+
+
+## The same while it covers these corners together with others.
+func covering(corners: PackedInt32Array) -> RaidBTrap:
+	var t := copy()
+	t.wide = corners
 	return t
 
 

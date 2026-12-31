@@ -2,12 +2,21 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: port of the raid's rules, slice 8: talents
+
+- **Done:** all 12 signatures, all 16 major talents and the small ones, with `aim` (GHOST chooses the side street) and `retool` (HAGGLER turns a trap into another kind). Each talent is a `.tres` of its own.
+- **Against the browser:** 290 raids, 27,037 moves, 0 differ.
+- **Would the judge notice?** Each talent was switched off in turn in the port, and each time a raid differed. Ten of them hardly ever mattered when dice played, so the recorder now also plays raids that use them on purpose. 27 more raids are committed (2.7 MB); `test_raid_b_raid` takes 65 s instead of 30.
+- **Not compared:** the browser's notes on which talent just did something. They are words for the board and come with slice 10. The browser's retired talents (SCOPE, COMBO and others) do nothing there and are not taken over.
+- **Speed:** a look ahead takes 3 to 4 ms on average; 42 at most, 89 with three comparisons running at once.
+- **Next:** slice 9: lasting works, the last raid, RUN's stops, and the worker for looking ahead.
+
 ## 2026-12-31: port of the raid's rules, slices 4 to 7: traps, combos, sites, cards, upgrades
 
 - **Done:** the five traps, taking back, DOUBLE UP, TRIPWIRES, a FIXER's second use, REROUTE; scouts and commanders; bridges, overpasses, the FREIGHT YARD; the five cards; all 30 combos; all 15 upgrades with their ranks; traps left from earlier raids. Traps and combos cannot be judged apart in the browser, so this is one slice.
 - **Against the browser:** 444 raids, 38,727 moves, 0 differ, with every combo, upgrade, site and card at least once. Not seen yet: the moves `guard`, `spring` and `settle`. Three combos (HIJACK, WRONG WAY, DEEP MUD) never came up by dice; the recorder now looks for them, and they are right too. 17 raids are committed (1.8 MB, 30 s in the tests).
 - **Speed:** a look ahead takes 3.4 ms on average, 23 at most (1.8 and 17 after slice 3).
-- **Wider checks of slice 3:** 658 tests, 0 failing. Those of this slice are running; the result goes here.
+- **Wider checks of slice 3:** 658 tests, 0 failing. Those of this slice: 658 tests, 0 failing; the runner still says FAILED, for one shard leaked 6 objects at exit. That happens now and then and has not been traced; `test_raid_b_ground` alone leaks nothing.
 - **Taken in from group answer:** the raid gives no levels, it only reads them (PORT_PLAN 6).
 - **Next:** slice 8, the talents (`aim` and `retool` with them).
 

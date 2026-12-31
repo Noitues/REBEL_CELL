@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RaidBData" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RaidBData" load_steps=64 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/raid_b_data.gd" id="1"]
 [ext_resource type="Resource" path="res://content/raid_b/class_sapper.tres" id="2"]
@@ -35,6 +35,34 @@
 [ext_resource type="Resource" path="res://content/raid_b/combo_slammed.tres" id="37"]
 [ext_resource type="Resource" path="res://content/raid_b/combo_gatejam.tres" id="38"]
 [ext_resource type="Resource" path="res://content/raid_b/combo_loading.tres" id="39"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_deadshot.tres" id="200"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_rangefinder.tres" id="201"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_vethands.tres" id="202"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_cqb.tres" id="203"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_shrapnel.tres" id="204"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_wreck.tres" id="205"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_static.tres" id="206"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_swarmtac.tres" id="207"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_ghost.tres" id="208"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_foreman.tres" id="209"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_overseer.tres" id="210"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_haggle.tres" id="211"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_ap.tres" id="212"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_exec.tres" id="213"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_pierce.tres" id="214"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_quick.tres" id="215"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_chainb.tres" id="216"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_after.tres" id="217"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_necro.tres" id="218"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_reson.tres" id="219"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_override.tres" id="220"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_handoff.tres" id="221"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_badw.tres" id="222"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_lines.tres" id="223"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_fort.tres" id="224"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_transf.tres" id="225"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_refit.tres" id="226"]
+[ext_resource type="Resource" path="res://content/raid_b/talent_counter.tres" id="227"]
 
 [resource]
 script = ExtResource("1")
@@ -134,3 +162,18 @@ sticky_fly = 2
 twins = PackedInt32Array(1, 2, 3)
 wire_cool = PackedInt32Array(10, 8, 6)
 out_worth = 15
+talents = [ExtResource("200"), ExtResource("201"), ExtResource("202"), ExtResource("203"), ExtResource("204"), ExtResource("205"), ExtResource("206"), ExtResource("207"), ExtResource("208"), ExtResource("209"), ExtResource("210"), ExtResource("211"), ExtResource("212"), ExtResource("213"), ExtResource("214"), ExtResource("215"), ExtResource("216"), ExtResource("217"), ExtResource("218"), ExtResource("219"), ExtResource("220"), ExtResource("221"), ExtResource("222"), ExtResource("223"), ExtResource("224"), ExtResource("225"), ExtResource("226"), ExtResource("227")]
+minors = Dictionary[String, String]({"SHOT": "JAM", "W_TRACER": "JAM", "SIGNAL": "JAM", "W_SPIKE": "FOAM", "W_EDGE": "FOAM", "STEADY": "FOAM", "DEEP": "FOAM", "W_ACID": "FIRE", "W_FUSE": "FIRE", "REDLINE": "FIRE", "SHORTF": "FIRE", "STAR": "DARK", "SKEET": "DARK", "DMG": "DARK", "W_PATCH": "TRUCK", "W_SANDBAG": "TRUCK", "TANK": "TRUCK", "REACH": "DMZ", "W_RIG": "TRUCK", "FRESH": "DARK", "FAR": "JAM", "RETOOL": "FIRE", "W_RELAY": "DMZ", "W_TRIGGER": "DMZ", "W_TILL": "DMZ"})
+minor_more = Dictionary[String, int]({"JAM": 5, "FOAM": 5, "FIRE": 6, "DARK": 5, "TRUCK": 3, "DMZ": 3})
+minor_texts = Dictionary[String, String]({"JAM": "JAM holds {n} steps longer here.", "FOAM": "FOAM holds {n} steps longer here.", "FIRE": "CAR FIRE burns {n} steps longer here.", "DARK": "BLACKOUT lasts {n} steps longer here.", "TRUCK": "A truck needs {n} steps longer for a roadblock here.", "DMZ": "{n} more pieces may go in the DMZ here."})
+deadshot = 3
+range_finder = 1
+range_part = 2
+close_quarters = 3
+wrecker = 3
+fuse = 3
+fuse_times = 2
+swarm = 2
+swarm_part = 2
+necrosis = 3
+bad_wiring = 3

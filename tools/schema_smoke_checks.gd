@@ -1666,7 +1666,7 @@ func _raid_b_ground() -> int:
 	return fails
 
 
-## RaidBData (the numbers of the slow-burn raid), its classes and combos: what is shipped validates, bad values are refused.
+## RaidBData (the numbers of the slow-burn raid), its classes, combos and talents: what is shipped validates, bad values are refused.
 func _raid_b() -> int:
 	var fails := 0
 	var d: RaidBData = load(RaidBData.CONFIG_PATH)
@@ -1679,7 +1679,9 @@ func _raid_b() -> int:
 	var nobody := RaidBClassData.new()
 	var nothing := RaidBComboData.new()
 	nothing.n = PackedInt32Array([1, 2])
-	print("The slow-burn raid, bad values (expect 6, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size())
-	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2:
+	var idle := RaidBTalentData.new()
+	idle.kind = "TRUCK"
+	print("The slow-burn raid, bad values (expect 6, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 6 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails

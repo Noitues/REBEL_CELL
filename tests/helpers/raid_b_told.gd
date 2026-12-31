@@ -13,14 +13,14 @@ static func of(s: RaidBState) -> Dictionary:
 		"closedE": s.shut_streets, "closedN": s.shut_corners, "combo": s.combos.map(_combo), "could": s.could,
 		"crew": s.crew.map(func(q: RaidBPerson) -> Dictionary: return {"sign": q.sign, "kind": q.kind}),
 		"dark": s.dark.map(_zone.bind(true)), "did": s.did.map(_deed), "doors": s.doors.map(_zone.bind(false)), "dropped": s.dropped, "drops": s.drops, "due": s.due, "ev": s.evidence, "fast": s.fast,
-		"fired": s.fired.map(_trap.bind(true)), "fires": s.fires.map(_zone.bind(false)), "foams": s.foams.map(_zone.bind(false)), "fuses": [],
+		"fired": s.fired.map(_trap.bind(true)), "fires": s.fires.map(_zone.bind(false)), "foams": s.foams.map(_zone.bind(false)), "fuses": s.fuses.map(func(z: RaidBFuse) -> Dictionary: return {"t": _trap(z.trap), "left": z.left, "id": z.spring}),
 		"gates": s.gates.map(func(g: RaidBGate) -> Dictionary: return {"es": g.streets, "open": g.open, "opens": g.opens, "shuts": g.shuts}),
 		"giftAt": {}, "gifts": [], "goals": null, "gone": s.cards_burned, "gunned": s.gunned, "jams": s.jams.map(_zone.bind(false)), "kit": s.kit,
 		"left": s.stayed.map(func(q: RaidBLeft) -> Dictionary: return {"sign": q.sign, "kind": q.kind, "i": q.place}),
-		"lines": null, "live": {"block": s.live_block, "trap": s.live_trap}, "load": s.load, "locks": s.locks, "market": s.market, "marks": s.marks, "mended": s.mended, "moved": s.moved,
+		"lines": _places(s.lines) if s.talented else null, "live": {"block": s.live_block, "trap": s.live_trap, "hand": s.live_hand if s.live_hand else null, "refit": s.live_refit}, "load": s.load, "locks": s.locks, "market": s.market, "marks": s.marks, "mended": s.mended, "moved": s.moved,
 		"outside": s.outside, "own": s.own if s.is_last() else null, "paid": s.paid, "phase": ["crew", "plan", "run", "stay", "done"][s.phase],
 		"placed": {"blocks": s.placed_blocks, "traps": s.placed_traps.map(func(t: RaidBTrap) -> Dictionary: return {"n": t.corner, "kind": t.kind})}, "plays": s.plays.map(_play), "radio": s.radio, "result": _result(s.result), "rewire": s.rewire,
-		"round": s.round, "safe": s.safe, "shut": s.shut, "sites": s.sites, "skill": s.skill, "small": {}, "springs": s.springs,
+		"round": s.round, "safe": s.safe, "shut": s.shut, "sites": s.sites, "skill": s.skill, "small": _places(s.small), "springs": s.springs,
 		"start": s.start, "steps": s.steps, "sticky": s.sticky.map(_zone.bind(false)), "stock": {"blocks": s.hand_blocks, "traps": s.hand_traps}, "t": s.time,
 		"tails": s.tails.map(func(z: Vector2i) -> Dictionary: return {"u": z.x, "n": z.y}), "thrown": s.thrown, "traps": s.traps.map(_trap), "twin": s.twins, "used": s.used, "wave": s.wave, "who": s.who, "wires": s.wires,
 		"wrecks": s.wrecks, "yard": s.yard, "ahead": null,
@@ -67,6 +67,10 @@ static func _zone(z: RaidBZone, is_dark: bool) -> Dictionary:
 	var o := {"n": z.corner, "area": z.area, "len": z.length, "es": z.streets if not z.streets.is_empty() else null}
 	if z.spring:
 		o["id"] = z.spring
+	if z.pin:
+		o.merge({"pin": z.pin, "firm": z.firm})
+	if z.with != RaidBZone.STILL:
+		o.merge({"u": z.with, "shape": {"r": z.reach, "line": z.line}, "fix": z.fixed if not z.fixed.is_empty() else null})
 	if is_dark:
 		o.merge({"age": z.age, "every": z.every, "skip": z.skip, "mute": z.mute})
 	return o
@@ -75,11 +79,23 @@ static func _zone(z: RaidBZone, is_dark: bool) -> Dictionary:
 static func _trap(t: RaidBTrap, is_fired: bool = false) -> Dictionary:
 	if is_fired:
 		return _some({"n": t.corner, "kind": t.kind, "who": t.who, "twin": t.twin, "id": t.spring}, {"from": t.place})
-	return _some({"free": t.free, "boom": t.returned, "n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung}, {"from": t.place})
+	return _some({"free": t.free, "boom": t.returned, "n": t.corner, "kind": t.kind, "who": t.who, "found": t.found, "cool": t.cool, "twin": t.twin, "wired": t.wired, "live": t.live, "sprung": t.sprung, "over": t.over, "wide": t.wide if not t.wide.is_empty() else null}, {"from": t.place, "side": t.side})
 
 
 static func _combo(c: RaidBCombo) -> Dictionary:
 	return _some({"back": c.back, "bridge": c.bridge, "trap": c.trap, "kind": c.kind, "id": c.spring, "step": c.step, "round": c.round, "us": c.units}, {"n": c.corner, "e": c.street, "len": c.length, "corners": c.corners, "up": c.up})
+
+
+## Per talent the corners where it works, each with how much.
+static func _places(all: Dictionary) -> Dictionary:
+	var o := {}
+	for k: String in all:
+		var l := []
+		for n: int in all[k].size():
+			if all[k][n]:
+				l.append([n, all[k][n]])
+		o[k] = l
+	return o
 
 
 static func _deed(d: RaidBDeed) -> Dictionary:

@@ -83,7 +83,7 @@ func enters(n: int, i: int) -> bool:
 static func smash(s: RaidBState, e: int) -> int:
 	if s.map.steel[e]:
 		return s.rules.steel
-	return s.rules.smash + s.rules.parked * int(s.sites.get("GARAGE", 0))
+	return s.rules.smash + s.rules.parked * int(s.sites.get("GARAGE", 0)) + RaidBTalents.more_on(s, "TRUCK", e)
 
 
 func _price(s: RaidBState, truck: bool, bike: bool) -> void:

@@ -53,6 +53,15 @@ var gunned: PackedStringArray = []
 ## The round before the step a question interrupted.
 var asked_round: int = 0
 
+## Where the talents of those posted work: corners per district (RaidBArea); per talent 1 for a corner; how many minor ones, by what they add to. Somebody with talents in the raid is posted.
+var areas: Dictionary[int, RaidBArea] = {}
+var lines: Dictionary[String, PackedByteArray] = {}
+var small: Dictionary[String, PackedInt32Array] = {}:
+	set(v):
+		small = v
+		fields = {}
+var talented: bool = false
+
 ## In hand: roadblocks, traps in all and by kind, whose they are.
 var hand_blocks: int = 0
 var hand_traps: int = 0
@@ -82,6 +91,8 @@ var doors: Array[RaidBZone] = []
 var foams: Array[RaidBZone] = []
 var sticky: Array[RaidBZone] = []
 var tails: Array[Vector2i] = []
+## Fires that have been set off and start later (SHRAPNEL).
+var fuses: Array[RaidBFuse] = []
 ## Bridges and overpasses used (RaidBMap.spans), containers dropped from overpasses, streets a wreck shuts, steps a boat loads faster; the run down a street beside a ONE WAY that shut it (spring, street).
 var used: PackedInt32Array = []
 var dropped: int = 0
@@ -118,6 +129,9 @@ var placed_traps: Array[RaidBTrap] = []
 var outside: int = 0
 var live_block: bool = false
 var live_trap: bool = false
+## Traps a FOREMAN has back in hand and may lay on top this round; a trap has moved to the next corner (FIELD REFIT).
+var live_hand: int = 0
+var live_refit: bool = false
 var thrown: PackedInt32Array = []
 var moved: int = 0
 ## What went off, by number; the combos; what each act bought.
@@ -168,6 +182,10 @@ func copy() -> RaidBState:
 	c.mended = mended
 	c.gunned = gunned
 	c.asked_round = asked_round
+	c.areas = areas
+	c.lines = lines
+	c.small = small
+	c.talented = talented
 	c.hand_blocks = hand_blocks
 	c.hand_traps = hand_traps
 	c.kit = kit.duplicate()
@@ -185,6 +203,7 @@ func copy() -> RaidBState:
 	c.foams = foams
 	c.sticky = sticky
 	c.tails = tails
+	c.fuses = fuses
 	c.used = used
 	c.dropped = dropped
 	c.wrecks = wrecks
@@ -212,6 +231,8 @@ func copy() -> RaidBState:
 	c.outside = outside
 	c.live_block = live_block
 	c.live_trap = live_trap
+	c.live_hand = live_hand
+	c.live_refit = live_refit
 	c.thrown = thrown
 	c.moved = moved
 	c.springs = springs

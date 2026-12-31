@@ -203,7 +203,7 @@ func field(s: RaidBState, key: int) -> RaidBField:
 	var f: RaidBField = s.fields.get(key)
 	if f != null:
 		return f
-	var full: Array = [key, s.blocks, s.shut, int(s.sites.get("GARAGE", 0)) if key % 3 == 1 else 0]
+	var full: Array = [key, s.blocks, s.shut, int(s.sites.get("GARAGE", 0)) if key % 3 == 1 else 0, s.small.get("TRUCK") if key % 3 == 1 else null]
 	f = _fields.get(full)
 	if f == null:
 		if _fields.size() > s.rules.ways_kept:

@@ -118,7 +118,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 30.0,
+			"seconds": 65.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_ground.gd": {

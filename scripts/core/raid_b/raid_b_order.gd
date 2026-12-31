@@ -19,6 +19,8 @@ var standing_blocks: PackedInt32Array = []
 var standing_traps: Array[RaidBTrap] = []
 ## Call signs and classes, in the order of the roster.
 var crew: Array[RaidBPerson] = []
+## What each of them has, by call sign: ids of talents, a minor one as often as they have it.
+var talents: Dictionary[String, PackedStringArray] = {}
 ## Upgrades in the order they were gained, one entry a rank.
 var upgrades: PackedStringArray = []
 ## Who cannot leave their site: {call sign: district}; who holds the raided one, when that is settled.
@@ -29,3 +31,11 @@ var hq: int = 0
 var more: int = 0
 var burned: PackedStringArray = []
 var dealt: int = 0
+
+
+## Whether anybody has a talent.
+func has_talents() -> bool:
+	for sign in talents:
+		if not talents[sign].is_empty():
+			return true
+	return false

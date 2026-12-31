@@ -89,6 +89,10 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.lasting.assign(given.get("lasting", []))
 	for q: Dictionary in given["crew"]:
 		o.crew.append(RaidBPerson.new(q["sign"], q["kind"]))
+	var talents: Variant = given.get("talents")
+	if talents is Dictionary:
+		for k: String in talents:
+			o.talents[k] = PackedStringArray(talents[k])
 	o.upgrades = PackedStringArray(given["power"])
 	for k: String in given.get("locks", {}):
 		o.locks[k] = int(given["locks"][k])
@@ -184,7 +188,7 @@ func _answer(raid: RaidB, q: Array) -> String:
 		"noMove":
 			return raid.no_move(int(q[1]))
 		"noTrap":
-			return raid.no_trap(int(q[1]))
+			return raid.no_trap(int(q[1]), q[2])
 		"kitAt":
 			return str(raid.kit_at(int(q[1]), q[2]))
 		"why":

@@ -15,14 +15,18 @@ static func all(s: RaidBState, moves: Array[RaidBMove], broken: PackedInt32Array
 			if not g.back and s.doors.any(func(z: RaidBZone) -> bool: return z.area.has(g.unit.corner) and not z.area.has(g.from)):
 				RaidBWalk.at_door(s, g.unit, events)
 	_stick_to_flies(s, by)
+	_pin(s, moves)
 	if s.has_upgrade("STICKY"):
 		_stick_to_held(s, moves, by)
 	for g in moves:
 		if g.unit.ram:
 			_ram(s, g, by, broken)
+	var passed := _pass_on(s, moves, by)
 	for g in moves:
 		if g.back and not g.unit.ram and not g.unit.out:
 			_run_into(s, g, moves, by, events)
+	for h: Callable in passed:
+		h.call()
 
 
 ## FLYTRAP: whoever bumps into the stuck there, or stands before the shut corner they are on, is stuck too.
@@ -49,6 +53,48 @@ static func _stick_to_flies(s: RaidBState, by: Dictionary[int, RaidBMove]) -> vo
 			var more := RaidBCombos.number(s, "FLYTRAP", &"n") + (s.rules.sticky_fly if s.has_upgrade("STICKY") else 0)
 			if h and u.stick(h + more, "FOAM"):
 				RaidBCombos.happened(s, "FLYTRAP", z.spring, n, NONE, [u], u.hold)
+
+
+## OVERPENETRATION: whoever comes to a corner where a JAM holds is held too.
+static func _pin(s: RaidBState, moves: Array[RaidBMove]) -> void:
+	var pins := s.jams.filter(func(z: RaidBZone) -> bool: return z.pin > 0)
+	if pins.is_empty():
+		return
+	for g in moves:
+		if g.back or RaidBWalk.in_place(s.map, g.unit):
+			continue
+		for z: RaidBZone in pins:
+			if z.area.has(g.unit.corner) and not z.area.has(g.from):
+				if g.unit.stick(z.pin, "JAM"):
+					g.unit.firm = z.firm
+				break
+
+
+## HANDOFF: the next unit one of them meets goes back in turn, as far, once each. Looked at before they run into each other; returns what is then to be done.
+static func _pass_on(s: RaidBState, moves: Array[RaidBMove], by: Dictionary[int, RaidBMove]) -> Array[Callable]:
+	var out: Array[Callable] = []
+	var met: Array[RaidBUnit] = []
+	for g in moves:
+		var a := g.unit
+		if not g.back or not a.passes or a.out or a.ram or a.herd:
+			continue
+		for u in s.units:
+			if u.wave == a.wave or RaidBCombos.is_caught(u, "HANDOFF", a.run) or not _meets(g, u, by) or RaidBTurning.movable(s, [u], true).is_empty():
+				continue
+			if not met.has(u):
+				met.append(u)
+				out.append(_hand_over.bind(s, a, u, a.turn, a.wave, a.run))
+			break
+	return out
+
+
+static func _hand_over(s: RaidBState, a: RaidBUnit, u: RaidBUnit, n: int, wave: int, run: int) -> void:
+	a.passes = false
+	var caught := u.caught.duplicate()
+	caught.append("HANDOFF%d" % run)
+	u.caught = caught
+	RaidBTurning.turn(s, [u], n, wave, true, run)
+	u.passes = true
 
 
 ## STICKY: whoever walked into somebody held is held as long.

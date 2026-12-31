@@ -57,9 +57,9 @@ func trap(n: int, kind: String) -> String:
 	return RaidBLaying.trap(state, n, kind)
 
 
-## Why no trap can go on corner `n` now, whatever lies there, or "".
-func no_trap(n: int) -> String:
-	return RaidBLaying.no_trap(state, n)
+## Why no trap of this kind can go on corner `n` now, whatever lies there, or "".
+func no_trap(n: int, kind: String) -> String:
+	return RaidBLaying.no_trap(state, n, kind)
 
 
 ## How many traps of this kind can go on corner `n`.
@@ -82,7 +82,7 @@ func rearm(n: int) -> String:
 	return RaidBLaying.rearm(state, n)
 
 
-## REROUTE moves the ready trap of corner `n` to corner `to`.
+## REROUTE, or FIELD REFIT to the next corner, moves the ready trap of corner `n` to corner `to`.
 func rewire(n: int, to: int) -> String:
 	return RaidBLaying.rewire(state, n, to)
 
@@ -233,6 +233,9 @@ static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> R
 	for d in order.held:
 		if not wanted.has(d):
 			s.posts.append(RaidBPost.new(d, order.world.districts[d].kind, false))
+	if order.has_talents():
+		for p in s.posts:
+			s.areas[p.district] = ground.area_of(order.world, p.district, s.map)
 	for i in streets.pair.size():
 		s.goals.append(RaidBGoal.new(s.map.goals[i], streets.pair[i], order.world.districts[streets.pair[i]].kind))
 	s.due = PackedInt32Array([(rules.last_clock if streets.last else rules.clock)[0], RaidBMap.FAR])
@@ -336,6 +339,7 @@ func _leave_behind(q: RaidBPerson, i: int) -> void:
 	bricks[i] = 0
 	s.bricks = bricks
 	s.crew = s.crew.filter(func(x: RaidBPerson) -> bool: return x != q)
+	RaidBTalents.settle(s)
 	if s.who == q.sign:
 		s.who = ""
 		for x in s.crew:

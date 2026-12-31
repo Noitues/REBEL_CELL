@@ -78,7 +78,7 @@ static func burns_in(s: RaidBState, falls: PackedInt32Array, t: int) -> int:
 static func calm(s: RaidBState) -> PackedInt32Array:
 	var no := PackedInt32Array()
 	var m := s.map
-	if not s.shut_corners.is_empty() or not s.shut_streets.is_empty() or not s.dark.is_empty() or not s.doors.is_empty():
+	if not s.shut_corners.is_empty() or not s.shut_streets.is_empty() or not s.dark.is_empty() or not s.doors.is_empty() or not s.fuses.is_empty() or s.jams.any(func(z: RaidBZone) -> bool: return z.pin > 0):
 		return no
 	var wired := RaidBTraps.wired(s)
 	var wires := RaidBTraps.reach(s, wired) if wired != null else PackedInt32Array()
@@ -115,7 +115,7 @@ static func calm(s: RaidBState) -> PackedInt32Array:
 		out[u.id] = begins[-1] + w.time
 		for t in w.stops:
 			var n := w.corners[w.at[t]]
-			if not gone.has(n):
+			if not gone.has(n) and not RaidBTalents.is_fort(s, n):
 				gone[n] = begins[-1] + t + w.late(t) + s.rules.cut
 	if not later:
 		return no if _any(cut, ridden) else out

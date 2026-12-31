@@ -9,6 +9,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 @export var classes: Array[RaidBClassData] = []
 @export var combos: Array[RaidBComboData] = []
+@export var talents: Array[RaidBTalentData] = []
 ## What a site is called: the last word by its kind, the first one of these, so that no two of a city are called the same.
 @export var site_names: Dictionary[String, String] = {}
 @export var site_words: Dictionary[String, PackedStringArray] = {}
@@ -126,6 +127,25 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 ## Reports: steps one of them taken out counts for.
 @export var out_worth: int = 15
 
+@export_group("Talents")
+## Minor talents, by id: the kind of trap they make last longer round their owner's post, TRUCK (a truck needs longer for a roadblock) or DMZ (more pieces there); how much one of them adds, and its words.
+@export var minors: Dictionary[String, String] = {}
+@export var minor_more: Dictionary[String, int] = {}
+@export var minor_texts: Dictionary[String, String] = {}
+## DEADSHOT: times as long for the first. RANGE FINDER: corners down the street, for one part in so many. CLOSE QUARTERS, WRECKER: corners down the street.
+@export var deadshot: int = 3
+@export var range_finder: int = 1
+@export var range_part: int = 2
+@export var close_quarters: int = 3
+@export var wrecker: int = 3
+## SHRAPNEL: steps until the fire starts, times as long. SWARM TACTICS: blocks round, every so-manieth one goes. NECROSIS: times as long. BAD WIRING: corners more down the street.
+@export var fuse: int = 3
+@export var fuse_times: int = 2
+@export var swarm: int = 2
+@export var swarm_part: int = 2
+@export var necrosis: int = 3
+@export var bad_wiring: int = 3
+
 @export_group("Upgrades")
 ## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
 @export var loose: int = 3
@@ -160,6 +180,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var ways_kept: int = 4000
 
 var _by_id: Dictionary[String, RaidBComboData] = {}
+var _talent_by_id: Dictionary[String, RaidBTalentData] = {}
 
 
 ## The class called `id`, or null.
@@ -178,6 +199,14 @@ func combo_of(id: String) -> RaidBComboData:
 	return _by_id.get(id)
 
 
+## The signature or major talent called `id`, or null: a minor one, or none that does anything in a raid.
+func talent_of(id: String) -> RaidBTalentData:
+	if _talent_by_id.is_empty():
+		for t in talents:
+			_talent_by_id[t.id] = t
+	return _talent_by_id.get(id)
+
+
 ## The number of an upgrade at this rank; at least that of rank I.
 func at_rank(list: PackedInt32Array, rank: int) -> int:
 	return list[clampi(rank, 1, list.size()) - 1]
@@ -192,6 +221,13 @@ func validate() -> PackedStringArray:
 		errors.append_array(c.validate())
 	for c in combos:
 		errors.append_array(c.validate())
+	for t in talents:
+		errors.append_array(t.validate())
+	for k in minors:
+		if not minor_more.has(minors[k]) or not minor_texts.has(minors[k]):
+			errors.append("raid: minor talent %s does something without a number or words" % k)
+	if range_part < 1 or swarm_part < 1 or fuse < 1:
+		errors.append("raid: range_part, swarm_part and fuse are at least 1")
 	var by_raid := {
 		"evidence": evidence, "hard_evidence": hard_evidence, "full": full, "troopers": troopers, "extra": extra,
 		"hard_extra": hard_extra, "wave_troopers": wave_troopers, "wave_specials": wave_specials, "more_traps": more_traps,

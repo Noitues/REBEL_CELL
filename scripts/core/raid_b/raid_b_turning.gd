@@ -55,10 +55,10 @@ static func is_stopped(s: RaidBState, u: RaidBUnit) -> bool:
 	return i >= 0 and (s.shut_corners.has(s.map.to[i]) or s.shut_streets.has(s.map.by[i]))
 
 
-## The first roadblock a truck would pass on the way it came, `v` blocks back at most: (street, the corner it rams it from, blocks to there); street -1: none. One in the street itself, or one at a corner it comes to; never a STEEL GATE.
-static func ramming(s: RaidBState, u: RaidBUnit, v: int) -> Vector3i:
+## The first roadblock a truck would pass on this way back, `v` blocks back at most: (street, the corner it rams it from, blocks to there); street -1: none. One in the street itself, or one at a corner it comes to; never a STEEL GATE.
+static func ramming(s: RaidBState, trail: RaidBTrail, v: int) -> Vector3i:
 	var m := s.map
-	var t := u.trail
+	var t := trail
 	var i := 0
 	while t != null and i <= v:
 		for k in range(m.first[t.corner], m.first[t.corner + 1]):

@@ -9,6 +9,7 @@ const Phase := RaidBState.Phase
 
 ## Puts together what the raid begins with, from who is where. Done again whenever a post changes, before anything is placed.
 static func outfit(s: RaidBState) -> void:
+	RaidBTalents.settle(s)
 	s.kit = {}
 	for k in RaidBState.TRAPS:
 		s.kit[k] = 0
@@ -82,6 +83,8 @@ static func supply(s: RaidBState) -> void:
 	s.moved = 0
 	s.live_block = false
 	s.live_trap = false
+	s.live_hand = 0
+	s.live_refit = false
 	s.undo = []
 
 

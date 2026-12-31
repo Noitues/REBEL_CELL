@@ -10981,4 +10981,5 @@ Open questions for the designer:
 - STAY BEHIND burns a tenth in every raid. `raid_rules.js` alone has 0.08 and 0.04; `joined.js` sets the designer's 0.1 of 2026-12-25, and so does the game.
 - The generator is `ProtoRng`, taken unchanged from `port-campaign-b` with `ProtoNum`; `RaidBDice` lies over it.
 - Slices 4 to 7: the five traps, scouts, commanders, bridges, containers, cards, all 30 combos and all upgrades. `RaidBTargets.why` is the one rule for what can be used; RUN's stops and TRIPWIRES ask the same. New numbers in `RaidBData` (groups Traps and Upgrades), the browser's.
+- Slice 8, talents: the 12 signatures and 16 major talents are `content/raid_b/talent_*.tres` (new schema `RaidBTalentData`), what minor ones add is in `RaidBData` (`minors`, `minor_more`, `minor_texts`), the numbers in its group Talents. Whether two talents of one kind meet at a corner is settled by the nearer post. The browser's retired talents do nothing there and are not taken over.
 - Lists of a raid are replaced, never changed in place (`Array.assign` changes in place): a look ahead shares them. `test_raid_b_raid.gd` holds that after every move.

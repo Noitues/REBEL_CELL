@@ -231,6 +231,27 @@ func hold(w: RaidBWorld, held: PackedInt32Array, open: PackedInt32Array = []) ->
 	return g
 
 
+## Where the talents of somebody posted at district `d` work in the streets of raid map `m`: at the corners of the district, and in the DMZ beside it.
+func area_of(w: RaidBWorld, d: int, m: RaidBMap) -> RaidBArea:
+	var mine := w.districts[d].blocks
+	var edge := PackedInt32Array()
+	for k in mine:
+		edge.append_array(city.blocks[k].corners)
+	var near := RaidBWays.far(city, edge, [], rules.dmz + 1)
+	var a := RaidBArea.new()
+	for i in m.city_corner.size():
+		var n := m.city_corner[i]
+		var works := false
+		for k in city.blocks_at[n]:
+			if m.zone[i] == RaidBHold.YOURS:
+				works = works or mine.has(k)
+			elif m.zone[i] == RaidBHold.DMZ:
+				works = works or Array(city.blocks[k].corners).any(func(c: int) -> bool: return near[c] <= rules.dmz)
+		a.works.append(1 if works else 0)
+		a.far.append(0 if m.zone[i] == RaidBHold.YOURS else near[n])
+	return a
+
+
 ## The site a raid comes for: one we hold, more often one with a long border. `among`: only one of these when there are any (sites not raided before).
 func draw_site(w: RaidBWorld, all: PackedInt32Array, seed_number: int, among: PackedInt32Array = []) -> int:
 	var g := hold(w, all)
