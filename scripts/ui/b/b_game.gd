@@ -39,7 +39,6 @@ const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 const HQ_PATH := "res://scenes/b/b_hq.tscn"
 const END_PATH := "res://scenes/b/b_end.tscn"
-const MENU_PATH := "res://scenes/b/b_menu.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
 ## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
@@ -88,7 +87,7 @@ static func warm_covers() -> int:
 
 ## PERF4: every screen asked for on the loader thread, once the title shows (their first opening then finds them loaded).
 func _warm_screens() -> void:
-	var paths: Array[String] = [HQ_PATH, END_PATH, MENU_PATH]
+	var paths: Array[String] = [HQ_PATH, END_PATH]
 	for p: String in VIEW_PATHS.values():
 		if not paths.has(p):
 			paths.append(p)
@@ -107,8 +106,6 @@ var mounts: Dictionary = {}
 var save_path: String = SAVE_PATH
 ## SAVE2: the campaign is saved after every applied move; the session log goes to `log_dir` (tests point both elsewhere).
 var autosave: bool = true
-## How the program is left (a test puts its own in).
-var leave_program: Callable = func() -> void: get_tree().quit()
 var session_log_on: bool = true
 var log_dir: String = BSessionLog.DIR
 var session_log: BSessionLog = null
@@ -121,8 +118,6 @@ var _top: HBoxContainer = null
 var _status: Label = null
 ## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
 var hud: HudBar = null
-## PHB1: the HUD notebook dock (ROSTER / ARCHIVE) over every screen.
-var books: BHudBooks = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -149,19 +144,23 @@ const JACK_WAIT_FRAMES := 900
 ## HUD1: the one HUD bar's height; every screen lays out under it (the body starts here).
 const BODY_TOP := HudBar.BAND_HEIGHT
 const RAID_SCREENS: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
+## What a screen is to the panels (PanelLayer.MODES); what is not here is the city.
+const PANEL_MODES := {BCampaignState.SCREEN_NETRUN: &"run", BCampaignState.SCREEN_REWARD: &"run", BCampaignState.SCREEN_SAFE: &"run",
+	BCampaignState.SCREEN_EVENT: &"run", BCampaignState.SCREEN_NRWARD: &"run", BCampaignState.SCREEN_FIGHT: &"fight",
+	BCampaignState.SCREEN_BRIEF: &"raid", BCampaignState.SCREEN_RAID: &"raid", BCampaignState.SCREEN_AFTER: &"raid"}
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
 	BCampaignState.SCREEN_EVENT]
 
 
 ## The World behind a run (slice 1 of the join).
 var stage: BStage = null
-var _quit_dialog: ConfirmDialog = null
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().node_added.connect(_on_node_added_sound)  # M1AUDIO: a press on any button of the game clicks
 	var bg := ColorRect.new()
+	_ground = bg
 	bg.color = Palette.NIGHT_SKY
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -191,7 +190,6 @@ func _ready() -> void:
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
-	_build_books()
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -217,7 +215,6 @@ func _build_top() -> void:
 	hud = HudBar.new()
 	hud.name = "HudBar"
 	hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud.dock_reserve = NbTabSlide.dock_reserve()  # PHB6: the bar keeps its right end free for the tab dock
 	hud.custom_minimum_size.y = HudBar.BAND_HEIGHT
 	hud.set_screen("", "")
 	hud.loadout_button.visible = false
@@ -225,6 +222,7 @@ func _build_top() -> void:
 	hud.menu_button.name = "Menu_MENU"  # the bar's MENU is the host's MENU (tests and captures find it by this name)
 	hud.menu_pressed.connect(open_menu)
 	_top.add_child(hud)
+	hud.make_way(PanelLayer.LOOK.tabs_at, null)  # PAUSE, HQ and CREW hang in the bar's row
 	# The dev SEED words (the status label stays in the tree; the credit flights anchor on the bar).
 	_status = Label.new()
 	_status.name = "Status"
@@ -265,16 +263,57 @@ func set_dev_strip(on: bool) -> void:
 	refresh()
 
 
-## PHB1: the HUD notebook dock (ROSTER and ARCHIVE parked at the corner of every screen with a campaign; R / V / a click open them,
-## a right-click on an item looks it up). Above the screens and the HQ overlays, under the menu.
-func _build_books() -> void:
-	books = BHudBooks.new()
-	books.view_of = func() -> Object: return view
-	books.blocked_of = func() -> bool:
-		return (overlay != null and overlay.name == "MenuOverlay") or (_quit_dialog != null and is_instance_valid(_quit_dialog))
-	books.intent.connect(func(m: String) -> void: apply_intent(m))
-	books.visible = false
-	add_child(books)
+## Says to the panels always within reach (WorldPanels) which mode the screen is and what they may ask of it. PAUSE, HQ and CREW are theirs, with their
+## tabs and keys; the title has none.
+func _tell_panels() -> void:
+	var p := WorldPanels.here(self, PANEL_MODES.get(gs.c.screen, &"city"), Callable(), not is_node_ready())
+	p.session = func() -> BCampaignSession: return gs
+	p.act = func(m: String) -> void: apply_intent(m)
+	p.look_up = _look_up
+	p.save = func() -> bool: return not autosave or save_game(true)
+	p.leave = _to_title
+	p.show_deck = _show_deck if gs.c.screen == BCampaignState.SCREEN_MAP and not mounts.has(gs.c.screen) else Callable()
+
+
+## The ARCHIVE's [kind, id] of what lies under `at`: the tagged control there, else what the screen itself says (a wedge, a raid unit).
+func _look_up(at: Vector2) -> PackedStringArray:
+	var h: Variant = view.get("held") if view != null else null
+	if (h is int and int(h) >= 0) or (h is String and String(h) != ""):
+		return PackedStringArray()  # something is in the hand: this press puts it back
+	var hov: Control = get_viewport().gui_get_hovered_control()
+	var out: PackedStringArray = ArchiveLookup.find(hov) if hov != null else PackedStringArray()
+	if out.size() != 2 and view != null and view.has_method("lookup_at"):
+		out = view.call("lookup_at", at)
+	elif out.size() != 2 and view != null and view.get_meta("mounted", "") == FW_MOUNT:
+		out = _fw_look_up()
+	return out
+
+
+## The machine of the four-wedge fight, when the pointer is on a wedge of its and no card is in the hand.
+func _fw_look_up() -> PackedStringArray:
+	var fight: FwFightView = view.get("view")
+	var s: FwState = gs.ss.fw.state
+	var pos: int = fight.overlay.pos_at(fight.frame_mouse(), true)
+	if (view.get("controller") as FwFightController).picked >= 0 or pos == -1 \
+			or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
+		return PackedStringArray()
+	return PackedStringArray([ArchiveLookup.ENEMIES, gs.ss.fw.enemy_id])
+
+
+## CREW asks for the Slap Stack of `op_id`: the map lays it out.
+func _show_deck(op_id: int) -> void:
+	if view != null and view.has_method("open_stack"):
+		view.set("sel_op", op_id)
+		view.call("open_stack")
+
+
+## The player left from PAUSE; the campaign is saved by then.
+func _to_title() -> void:
+	if overlay != null:
+		BView.bury(overlay)
+		overlay = null
+	gs = null
+	show_title()
 
 
 func _build_log() -> void:
@@ -325,9 +364,6 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	elif k != null and k.pressed and not k.echo and k.keycode == KEY_F5 and dev_strip and BCampaignSession.dev_allowed:
 		apply_intent("dev:win")  # JUMPFIX: the fight on screen is won (a jump start / dev run only; refused otherwise)
 		accept_event()
-	elif k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE and stage.view != null and not stage.moving():
-		toggle_menu()  # nothing on show had a use for it
-		accept_event()
 	elif k != null and k.pressed and not k.echo and (k.keycode == KEY_F2 or k.keycode == KEY_F3):
 		set_dev_strip(not dev_strip)
 		accept_event()
@@ -335,11 +371,12 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The title screen (new campaign with a seed, continue from the save).
 func show_title() -> void:
+	_ground.show()
 	stage.leave()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
-	books.set_session(null)  # PHB1: no campaign, no books
+	WorldPanels.left(self)
 	fit_under_bar(_body, false)  # TITLE1: the title runs full bleed (no HUD bar over it)
 	view.call("setup", self)
 	_status.text = ""  # TITLE1: the sign is the title; no status words over it
@@ -733,8 +770,8 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, _view_script != TITLE_VIEW and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
-		if overlay != null and is_instance_valid(overlay) and overlay.name != "MenuOverlay":
+		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
+		if overlay != null and is_instance_valid(overlay):
 			fit_under_bar(overlay, true)
 
 
@@ -776,12 +813,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 ## HUD1 + M4FIX: the operative's integrity in a netrun ({hp, max}), {} outside a run. It is the fight's OPERATIVE number on the fight's
 ## integrity scale: live in a fight, the run health carried to that scale (FwStreetAdapter.integrity_in) everywhere else in the netrun.
 static func run_health(g: BCampaignSession) -> Dictionary:
-	if g.c.street == null:
-		return {}
-	if g.ss != null and g.ss.fw != null and g.ss.fw.state != null:
-		return {"hp": maxi(g.ss.fw.state.integrity, 0), "max": g.ss.fw.scale}
-	var scale: int = (g.ss.fw_seam.integrity_scale if g.ss != null and g.ss.fw_seam != null else FwSeamConfigData.shipped().integrity_scale)
-	return {"hp": FwStreetAdapter.integrity_in(g.c.street.hp, g.c.street.max_hp, scale), "max": scale}
+	return g.run_health()
 
 
 var _hud_prev: Dictionary = {}
@@ -827,14 +859,20 @@ func refresh() -> void:
 		return
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
+	if view is BCityPage and (view as BCityPage).holds():  # somebody is on the way down: the city stays until the camera stands in the street
+		return
+	if c.street != null and not view is BCityPage:
+		BCityPage.remember(gs)
 	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
-	books.set_session(gs if c.screen != BCampaignState.SCREEN_END else null)
+	_tell_panels()
 	fill_hud(hud, gs)
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
-	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)
+	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
+	_ground.visible = not on_city
+	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
 	if stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
@@ -850,7 +888,7 @@ func refresh() -> void:
 		_show_fw()
 		_refresh_log()
 		return
-	var sc: Script = view_of(c.screen)
+	var sc: Script = _city_or(view_of(c.screen))
 	if _street_flow(sc):
 		_refresh_log()
 		return
@@ -861,7 +899,54 @@ func refresh() -> void:
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
 		view.set("dev", dev_strip)  # BOSSUI1: the boss panel's site toggles are dev only
 	(view as BView).refresh(gs)
+	if sc == BCityPage:
+		hud.visible = false  # the city has its own Heat line and tabs
+	_to_city_sign()
 	_refresh_log()
+
+
+## What lies under every screen; the city's page is drawn on the World, which lies deeper still.
+var _ground: ColorRect = null
+## The city is the campaign's map (`BCityPage`): the port's own map stands behind its NETWORK, and a raid that was called waits there until it is taken up.
+var network_open: bool = false
+var _raid_open: bool = false
+var _to_city: RaidSticker = null
+const TO_CITY := "TO THE CITY"
+
+
+## The view of the screen that is on, `sc`: the city's page where the city stands for it.
+func _city_or(sc: Script) -> Script:
+	if not RAID_SCREENS.has(gs.c.screen):
+		_raid_open = false
+	if gs.c.screen != BCampaignState.SCREEN_MAP:
+		network_open = false
+	if not BCityPage.is_on() or network_open or _raid_open:
+		return sc
+	return BCityPage if gs.c.screen in [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF] else sc
+
+
+func open_network(on: bool = true) -> void:
+	network_open = on
+	refresh()
+
+
+func _take_raid() -> void:
+	_raid_open = true
+	refresh()
+
+
+func _to_city_sign() -> void:
+	if _to_city != null:
+		_to_city.visible = network_open
+		return
+	if not network_open:
+		return
+	_to_city = RaidSticker.new(TO_CITY, UiTheme.HEADING, RaidSticker.YELLOW, -2.0)
+	_to_city.focus_mode = Control.FOCUS_NONE
+	_to_city.pressed.connect(open_network.bind(false))
+	add_child(_to_city)
+	_to_city.reset_size()
+	_to_city.position = Vector2((size.x - _to_city.size.x) * 0.5, BODY_TOP + 12.0)
 
 
 ## The page of the screen on show, over the room of the World it belongs to (`BStage.page_due`).
@@ -901,14 +986,12 @@ func _page_leaves(carried: bool) -> void:
 ## A page under the bar, or (not `under`) one that has the whole picture.
 func _frame_page(under: bool) -> void:
 	hud.visible = under
-	books.visible = under and gs != null
 	fit_under_bar(_body, under)
 
 
 ## The bar comes and goes with the street's page.
 func _on_stage_ui(k: float) -> void:
 	hud.modulate.a = k
-	books.modulate.a = k
 
 
 ## FWB32: the --takeover flag on a new campaign (before its first street); `--fw` and no flag keep the shipped four-wedge.
@@ -1016,58 +1099,14 @@ func open_workshop(tab: String) -> void:
 	ws.defense_requested.connect(open_hq)
 
 
-## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
-## PTB1 CB24: ESC opens the menu, and ESC again closes the menu it opened. The MENU button always (re)opens it.
+## PAUSE, and away with it again when it is open.
 func toggle_menu() -> void:
-	if overlay != null and is_instance_valid(overlay) and overlay.name == "MenuOverlay":
-		_close_overlay()
-		return
-	open_menu()
+	WorldPanels.layer().toggle(&"pause")
 
 
+## PAUSE (WorldPanels): the tab in the bar, Esc, and whoever asks here.
 func open_menu() -> void:
-	_close_overlay()
-	var menu: Control = (_res(MENU_PATH) as PackedScene).instantiate()
-	menu.name = "MenuOverlay"
-	menu.set("save_path", save_path)
-	_open_overlay(menu, false)
-	move_child(menu, get_child_count() - 1)  # PHB1: the menu covers the HUD books
-	menu.call("setup", gs)
-	menu.connect("closed", _close_overlay)
-	menu.connect("new_campaign", func(sd: int) -> void:
-		new_campaign(sd)
-		_close_overlay())
-	menu.connect("loaded", func(g: BCampaignSession) -> void:
-		_close_overlay()
-		gs = g
-		_drop_street_bg()
-		_msg.text = ""
-		refresh())
-	menu.connect("quit_requested", _confirm_quit)  # CO2-b5: quitting asks first, as the title's does
-
-
-## Quit asks first (the dialog's keys are [ENTER] / [ESC]); a second press while it shows does nothing.
-func _confirm_quit() -> void:
-	if _quit_dialog != null and is_instance_valid(_quit_dialog):
-		return
-	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
-	_ask_to_quit(d, _quit)
-
-
-## Saves once more and goes; when that fails it says so and asks again: nobody leaves without knowing it.
-func _quit() -> void:
-	if gs == null or not autosave or save_game(true):
-		leave_program.call()
-	else:
-		_ask_to_quit(ExitDialogs.not_saved(), leave_program)
-
-
-func _ask_to_quit(d: ConfirmDialog, then: Callable) -> void:
-	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
-	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
-	d.confirmed.connect(then)
-	_quit_dialog = d
-	add_child(d)
+	WorldPanels.layer().open(&"pause")
 
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:
@@ -1116,6 +1155,11 @@ func _set_view(sc: Script) -> void:
 			view.connect("hq_requested", open_hq)
 		if view.has_signal("workshop_requested"):
 			view.connect("workshop_requested", open_workshop)
+		if view is BCityPage:
+			(view as BCityPage).network_requested.connect(open_network)
+			(view as BCityPage).raid_requested.connect(_take_raid)
+			(view as BCityPage).in_street.connect(refresh)
+			(view as BCityPage).menu_requested.connect(toggle_menu)
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 

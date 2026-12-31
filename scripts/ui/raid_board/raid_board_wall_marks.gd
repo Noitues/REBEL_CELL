@@ -19,6 +19,9 @@ const TURN := 0.5
 const DASHES := 5
 ## How far the leaves of an open gate have run out past their posts (share of a leaf).
 const SLID := 0.75
+## A gate that is rammed breaks open in the middle: so much of each leaf is off, and lies so far beyond it (shares of a leaf, of the length).
+const BREAK := 0.34
+const SCRAP := 0.5
 
 
 ## How long a bar with `left` of `full` stripes is (1: whole).
@@ -113,10 +116,14 @@ static func gate(ci: CanvasItem, at: Vector2, dir: Vector2, blow: Vector2, lengt
 		if torn and side < 0.0:
 			continue
 		var slid := side_way * side * SLID * open
-		var tip := at + slid + blow * length * 0.22 * bent
+		var tip := at + slid + blow * length * 0.22 * bent + side_way * side * BREAK * smoothstep(0.0, 0.5, bent)
 		if torn:  # what is left hangs on its post
 			tip = post - side_way.rotated(0.9 * side) * side * 0.8
 		leaves.append(PackedVector2Array([post + slid - side_way * side * 0.1, tip]))
+	if bent > 0.0 and not torn:  # a bit of its steel lies beside the break
+		var lies := at + blow * length * SCRAP + side_way * 0.55
+		var half := side_way.rotated(0.7) * 0.2 * smoothstep(0.0, 0.5, bent)
+		leaves.append(PackedVector2Array([lies - half, lies + half]))
 	for c: Array in [[Palette.VINYL_EXTRUDE, 19.0, 10.0], [Palette.STICKER_DIE_CUT, 14.0, 7.5], [color, 9.0, 5.0], [Color(bars, bars.a * lit), 3.5, 2.5]]:
 		for leaf in leaves:
 			ci.draw_line(leaf[0], leaf[1], c[0], float(c[1]) * k, true)

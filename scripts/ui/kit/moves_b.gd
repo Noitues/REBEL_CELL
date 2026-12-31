@@ -39,6 +39,10 @@ static func _list(game: BGame) -> Dictionary:
 		return {"screen": "loading", "waiting": "the city is loading"}
 	if game.gs == null:
 		return _title(game)
+	if WorldPanels.layer().standing():
+		return {"screen": "menu", "moves": [GameMoves.mv("close_menu", "RESUME (close what lies over the game)", func(_a: Dictionary) -> String:
+			WorldPanels.layer().close_now()
+			return "")]}
 	var ov: Control = game.overlay if game.overlay != null and is_instance_valid(game.overlay) else null
 	if ov != null:
 		return _overlay(game, ov)
@@ -68,7 +72,7 @@ static func _list(game: BGame) -> Dictionary:
 		_:
 			out = {"screen": c.screen, "waiting": "no moves listed for screen '%s'" % c.screen}
 	if out.has("moves") and c.screen != BCampaignState.SCREEN_END:
-		(out["moves"] as Array).append(GameMoves.mv("menu", "MENU (save, load, new campaign, quit)", func(_a: Dictionary) -> String:
+		(out["moves"] as Array).append(GameMoves.mv("menu", "PAUSE (options, codex, quit)", func(_a: Dictionary) -> String:
 			game.open_menu()
 			return ""))
 	return out
@@ -387,11 +391,6 @@ static func _nr_reward(game: BGame) -> Dictionary:
 static func _overlay(game: BGame, ov: Control) -> Dictionary:
 	var gs: BCampaignSession = game.gs
 	var moves: Array = []
-	if ov.name == "MenuOverlay":
-		moves.append(GameMoves.mv("close_menu", "RESUME (close the menu)", func(_a: Dictionary) -> String:
-			ov.emit_signal("closed")
-			return ""))
-		return {"screen": "menu", "moves": moves}
 	var send := func(m: String) -> String:
 		var before: int = gs.inputs.size()
 		ov.emit_signal("intent", m)

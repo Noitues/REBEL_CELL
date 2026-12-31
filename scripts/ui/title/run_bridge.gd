@@ -74,7 +74,7 @@ static func under_way() -> RunBridge:
 
 ## True when the open run waits in a street of the World: before a choice, or in a room of it.
 static func takes(run: RunOnStreet) -> bool:
-	return run != null and RunWorld.is_on() and not run.at_their_hq and (not run.in_room or run.current != "")
+	return run != null and RunWorld.is_on() and (not run.in_room or run.current != "")
 
 
 ## Where the run's page will have its camera (`WorldRouteView`): there the flight ends; before the room, if the run is in one. Null when the run does not fit the World's street.
@@ -154,8 +154,8 @@ static func home_from_city(screen: Control, facts: CityViewModel, change: Callab
 	return true
 
 
-## From the last picture of a campaign, `end`, home to the title of `city`'s light: the scene changes under the paper, then it leaves (`FileLeaves`).
-## `change` puts up the title; `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
+## From the last picture of a campaign, `end`, home to the title of `city`'s light: `change` puts it up under the paper, then it leaves (`FileLeaves`).
+## `slot`: a new campaign is chosen in it at once. False: the caller goes the old way.
 static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, change: Callable, slot: String = "") -> bool:
 	if under_way() != null or not TitleCity.takes():
 		return false

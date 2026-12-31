@@ -116,7 +116,7 @@ func _lookup_on_fight() -> void:
 	Input.parse_input_event(rc)
 	await _frames(90)
 	await _shot("lookup_after", 60)
-	game.books.close_now()
+	WorldPanels.layer().close_now()
 	await _frames(5)
 
 
@@ -128,7 +128,7 @@ func _archive_and_open_strip() -> void:
 	await _frames(SETTLE)
 	if game.gs.archive.reports.is_empty():
 		game.gs.archive.add_report("demo_site", "DEMO SITE")
-	game.books.open_archive()
+	WorldPanels.layer().open(&"hq")
 	var t0: int = Time.get_ticks_msec()
 	var at: Array[float] = [0.05, 0.3, 0.6, 0.9]
 	for i in at.size():
@@ -137,11 +137,11 @@ func _archive_and_open_strip() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(out_dir.path_join("open_%d.png" % i))
 	await _shot("archive_files", 90)
-	game.books.dossier.show_section(BDossierScreen.SEC_CELL)
+	(WorldPanels.layer().page() as PanelArchivePage).book.show_section(BDossierScreen.SEC_CELL)
 	await _shot("archive_cell", 30)
-	game.books.dossier.show_section(BDossierScreen.SEC_REPORTS)
+	(WorldPanels.layer().page() as PanelArchivePage).book.show_section(BDossierScreen.SEC_REPORTS)
 	await _shot("archive_reports", 30)
-	game.books.close_book()
+	WorldPanels.layer().close_now()
 	await _frames(90)
 	await _shot("closed_again", 10)
 
@@ -162,8 +162,8 @@ func _raid_shots() -> void:
 			(b as Button).pressed.emit()
 		print("phb1_capture: ", step[0], " screen=", game.gs.c.screen, " view=", game.view)
 		await _shot(String(step[0]), int(step[1]))
-	game.books.open_roster()
+	WorldPanels.layer().open(&"crew")
 	await _frames(60)
 	print("phb1_capture: raid view books_open = ", game.view.get("books_open"))
 	await _shot("raid_roster_open", 60)
-	game.books.close_now()
+	WorldPanels.layer().close_now()
