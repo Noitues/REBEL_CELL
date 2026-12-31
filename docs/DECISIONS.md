@@ -21786,3 +21786,12 @@ Open questions for the designer:
 ## 2026-12-31: The twelve cross-trained talents say what they do
 - **"Puts one BLAST in your deck."** and so on, one card each (`FwPerkData.adds_card`), in place of "holds ... at half strength", which was the fight before this one. Page, export, import and
   `strings.csv`; the line of the old raid stays, only its own screens show it. A test compares every sentence with the card the rules add.
+
+## 2026-12-31: Max health may count in the four-wedge fight (prepared, off, waits for the designer)
+- **Today everybody starts a run with 15 integrity of 15**, whatever a class, a level, OVERVOLT or a unique says. `health_counts` in `content/config/fw_seam_config.tres` changes that: 30 health is 15,
+  every full 2 above or below is 1. **Off**: no golden, no save and no fight changes. It has no effect on Takeover.
+- **Rounding (proposed): every part by itself, towards none.** Class, levels, the hack and each unique are rounded alone: FIXER 16, HACKER 14, GUNNER and SAPPER 15, a level +1, OVERVOLT +4, the uniques
+  of 3 and 4 health -1 and -2. So a text can name one true number whatever else its holder has; rounded as one sum, a unique of 3 would cost 1 for one class and 2 for another.
+- **Heals (proposed): whole numbers.** With the switch on a heal of 6 or 5 gives 3 for everybody, never a share of the maximum.
+- **What it does to the odds:** `tools/fw_lab/health_counts_rates.gd` plays the same street with the same dice, off and on. In 900 streets not one ended otherwise: fights are lost with the last wedge.
+- Before it goes on: the save has to say it (format 15), and the three health texts get their numbers.

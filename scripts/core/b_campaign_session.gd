@@ -83,6 +83,8 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## The seam between the street and its fights, where it is not the shipped one (null).
+var fw_seam: FwSeamConfigData = null
 ## Opened elsewhere than it was saved, for it was saved in a raid of the old kind (`BOldRaidSave`). Never saved.
 var left_old_raid: bool = false
 ## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
@@ -307,6 +309,16 @@ func sell_price(o: BOperativeState) -> int:
 	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
 
 
+## The integrity `o` starts a netrun's fights with.
+func full_integrity(o: BOperativeState) -> int:
+	var seam := fw_seam if fw_seam != null else FwSeamConfigData.shipped()
+	if not seam.health_counts:
+		return seam.integrity_scale
+	var street := StreetSession.make(c, K)
+	street.fw_seam = seam
+	return street.integrity_full(o)
+
+
 ## The integrity of whoever is on a netrun ({hp, max}), {} outside one: on the fight's scale, live in a fight, the run health carried to that scale
 ## (FwStreetAdapter.integrity_in) everywhere else on the street.
 func run_health() -> Dictionary:
@@ -314,7 +326,8 @@ func run_health() -> Dictionary:
 		return {}
 	if ss != null and ss.fw != null and ss.fw.state != null:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
-	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
+	var scale: int = c.street.integrity_full if c.street.integrity_full > 0 \
+		else (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
@@ -1458,6 +1471,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.site_id = String(c.district["site"])
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
+	ss.fw_seam = fw_seam
 	ss.RK = RK
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick
