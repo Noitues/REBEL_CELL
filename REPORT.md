@@ -1,5 +1,21 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: the blue bar is out of the netrun; hub batch 26 merged: `74e3d841b` (take this one)
+
+It contains the spin (`881dac4d8`). About 100 related scripts green on the merged state, compile check clean, no full run. Pictures: `films/netrun_before_after.jpg` (left before, right now; the two shops are different offers), `films/incident_report.jpg`.
+
+- **Blue bar:** gone from street, overview, reward, stash, event, shop, climb and the run's end. Every page now has the whole picture. The fight's runner card stands lower left on all of them, credits in lime beside it, credits not banked yet small behind (+$6). In the fight only its own card shows. The two small blue lines are gone too.
+- **Incident report:** no old bar over it. It has no bar at all; the city's comes with the city. The implant's note no longer covers SUSPECTED CONSPIRATORS.
+- **Reward:** the book is at its own size and the open store stands lit and nearly sharp behind it.
+- **Stash:** TAKE IT beside the box.
+- **Overview:** TARGET twice as large, same red as in the street.
+- **Shop's counter:** the sticker book lies open on it with the deck's own stickers (a press brings it up), the first-aid kit and the box of parts stand there. The implant's note moved from the pegboard into the clerk's window beside its name.
+- **Found on the way:** the med patch counted health out of 30 while the card shows 15. It now says +3 and 12/15; the rule is unchanged. I have not checked whether the stash's kit or events still count the old way.
+
+**Films from this container that go from the city into a run show the fight's room black.** Without Vulkan, Godot falls back to OpenGL, which has far fewer places for per-instance shader values. The project's own setting covers Vulkan, so I take it for a fault of the films, not the game; I could not check that on a real graphics card. Please look once at the first fight after JACK IN on the designer's machine.
+
+Open: the shop still has the city photo behind it until rooms' back room (554a1556d) reaches the hub. The event's room behind its page is not done. Port's own raid behind a switch waits for slice 4.
+
 ## 2026-12-31, latest: the spin; hub batch 25 merged: `881dac4d8` (take this one)
 
 `films/spin.mp4` (1280, one SEND IT with its turn). About 90 related scripts green, no full run.
