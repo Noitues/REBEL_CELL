@@ -7,7 +7,6 @@ const METRE := 0.1
 const LAMP_GAP := 35.0
 const CAR := preload("res://assets/raid/props/car.glb")
 const CAR_SHADER := preload("res://shaders/world/world_car.gdshader")
-const PEOPLE := preload("res://shaders/world/world_people.gdshader")
 ## Lamps and cars: dark steel.
 const STREET_THINGS := Vector2(0.7, 0.75)
 ## So many signs are loud and stand so far apart (metres); the rest are small ones, nearer to each other.
@@ -49,7 +48,6 @@ var _window_lit: ShaderMaterial
 var _back := 0.0
 var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
-var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
 ## The boards that hang: {id, uid (its house), words, u and up (metres along the street and above it), wide, high, node}.
 var signs: Array[Dictionary] = []
@@ -224,7 +222,6 @@ func _planned() -> void:
 	_todo.append(_street_props)
 	_todo.append(_steam)
 	_todo.append(_cars)
-	_todo.append(_people)
 	for id: String in _bays:
 		_todo.append(_room.bind(id))
 	for uid: String in _holders:
@@ -348,10 +345,6 @@ func _sign(s: Dictionary) -> void:
 		StreetR2Geometry.add(_frames[key], "solid", StreetR2SignBoards.frame_faces(s, SIGN_OUT))
 	var bu := WorldStreetPlan.BU
 	var at := Vector2(float(s["u0"]) + float(s["u1"]), float(s["z0"]) + float(s["z1"])) * 0.5 * bu
-	if shop:
-		for h in street.row:
-			if h["uid"] == key:
-				_shops.append(street.point(at.x + half_of(s) * 0.4, float(h["v"]) - WorldStreetPlan.SKIN - SIGN_OUT * WorldStreetPlan.BU - 0.9))
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
 	var tex: Dictionary = s["tex"]
 	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
@@ -490,23 +483,6 @@ func _cars() -> void:
 		list.append([street.point(u, [6.4, -26.0, 6.4][i % 3]), turn * Basis.from_scale(Vector3.ONE * long), WorldStreetPlan.luck(i + 5)])
 		u += _look.car_gap * (0.7 + 0.6 * luck)
 	_many("Cars", body, CAR_SHADER, list)
-
-
-## One or two people before some of the shops.
-func _people() -> void:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.62, 1.0)
-	quad.center_offset = Vector3(0, 0.5, 0)
-	var e := Vector3(street.along.x, 0, street.along.y)
-	var list: Array[Array] = []
-	for i in _shops.size():
-		if i % 2 > 0:
-			continue
-		for k in 1 + int(WorldStreetPlan.luck(i + 11) > 0.45):
-			var luck := WorldStreetPlan.luck(i * 3 + k)
-			var high := _look.person_high * (0.92 + 0.12 * luck) * METRE
-			list.append([_shops[i] + street.along * (k * 3.6 + luck * 2.0), Basis(e * high, Vector3(0, high, 0), Vector3(-e.z, 0, e.x) * high), luck])
-	_many("People", quad, PEOPLE, list)
 
 
 ## Steam from the ground before the fronts and out in the foreground.

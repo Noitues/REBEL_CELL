@@ -36,7 +36,7 @@ func _plan(r: Dictionary, luck: StreetR2Rng, floor_bu: float, keep: Array[Rect2]
 		return
 	cell = wide / n
 	var size := Vector2(cell * lerpf(0.5, 0.78, luck.random()), floor_bu * lerpf(0.46, 0.62, luck.random()))
-	var own := _look.window_lights[int(luck.random() * _look.window_lights.size()) % _look.window_lights.size()]
+	var own := _look.window_lights[int(luck.random() * 2.0)]  # one of the first two, the warm ones
 	var floors := int((float(r["h"]) - 0.4) / floor_bu)
 	stairs = _stairs(from, cell, n, floors, floor_bu, luck, keep)
 	for k in range(1, floors):
@@ -47,7 +47,7 @@ func _plan(r: Dictionary, luck: StreetR2Rng, floor_bu: float, keep: Array[Rect2]
 			var rect := Rect2(from + cell * (i + 0.5) - size.x * 0.5, floor_bu * (k + 0.22), size.x, size.y)
 			if keep.any(func(q: Rect2) -> bool: return q.intersects(rect)):
 				continue
-			var light := own if luck.random() < 0.72 else _look.window_lights[int(one * _look.window_lights.size()) % _look.window_lights.size()]
+			var light := own if luck.random() < 0.6 else _look.window_lights[int(one * _look.window_lights.size()) % _look.window_lights.size()]
 			light = light * lerpf(0.6, 1.1, luck.random())
 			light.a = 1.0 if lit else 0.0
 			list.append({"rect": rect, "light": light, "luck": one})

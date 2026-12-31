@@ -21658,3 +21658,5 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - What a pool task borrows (its fonts) is held by its owner until the task has been waited for (`WorldStreetBuilder._lent`): the pool lets go of it under its own lock, and the game could stand still for good.
 - HQ and MARKET on the city are white stickers. The HQ tab and its key (H) open the same table of notebooks there (`PanelPlace.hq`), and close it; the ARCHIVE is one of its notebooks. While the city asks where a runner stays they open the ARCHIVE as elsewhere.
 - MOVE IN, pointed at, says RUNS START HERE, and the lamps of the places that would be out of reach go out; no list of names.
+- No people in the run's street either (A-213): the figures before the shops (`world_people.gdshader`, `person_high`) and the "somebody" in lit windows are gone.
+- A street's windows are lit more often (`window_lit` 0.42 -> 0.55) and in real colours: most of a house in one of two ambers, now and then cyan, orange or pink; no grey-white rooms.
