@@ -7,7 +7,6 @@ const FAR := RaidBWays.FAR
 const NOBODY := -1
 const _UNKNOWN := -2
 
-var map: RaidBMap = null
 var goal: int = 0
 ## Steps to the goal from every corner; what every street costs, 0: closed to them.
 var d: PackedInt32Array = []
@@ -16,11 +15,20 @@ var cost: PackedInt32Array = []
 var strolls: Dictionary[int, RaidBStroll] = {}
 
 var _next: PackedInt32Array = []
+# the map's own lists: holding the map itself, which remembers this, would keep both for ever
+var _first: PackedInt32Array = []
+var _by: PackedInt32Array = []
+var _to: PackedInt32Array = []
+var _one: PackedInt32Array = []
 var _ways_of_one: bool = false
 
 
 func _init(s: RaidBState, key: int) -> void:
-	map = s.map
+	var map := s.map
+	_first = map.first
+	_by = map.by
+	_to = map.to
+	_one = map.one
 	goal = map.goal_corner(floori(key / 3.0) - 1)
 	var truck := key % 3 == 1
 	var bike := key % 3 == 2
@@ -55,10 +63,10 @@ func next(n: int) -> int:
 	var best := NOBODY
 	var v := FAR
 	if n != goal:
-		for i in range(map.first[n], map.first[n + 1]):
-			var q := cost[map.by[i]]
-			if q > 0 and d[map.to[i]] + q < v and enters(n, i):
-				v = d[map.to[i]] + q
+		for i in range(_first[n], _first[n + 1]):
+			var q := cost[_by[i]]
+			if q > 0 and d[_to[i]] + q < v and enters(n, i):
+				v = d[_to[i]] + q
 				best = i
 	_next[n] = best
 	return best
@@ -66,7 +74,7 @@ func next(n: int) -> int:
 
 ## Whether entry `i` may be walked from corner `n`: a ONE WAY may forbid it.
 func enters(n: int, i: int) -> bool:
-	return not _ways_of_one or map.one[map.by[i]] != n
+	return not _ways_of_one or _one[_by[i]] != n
 
 
 ## Steps a truck needs for the roadblock on street `e`.
@@ -77,6 +85,7 @@ static func smash(s: RaidBState, e: int) -> int:
 
 
 func _price(s: RaidBState, truck: bool, bike: bool) -> void:
+	var map := s.map
 	cost.resize(map.ends.size())
 	for e in cost.size():
 		var free := not map.closed[e] and not (truck and map.kinds[e] == RaidBoardCity.Kind.ALLEY)
