@@ -126,6 +126,18 @@ static func who_at(f: Dictionary, i: int) -> String:
 	return ""
 
 
+## The corners of the sites they still come for when frame `f` is in the last turn; none before it, nor once it is over.
+func last_stand(f: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	if int(f["round"]) < (data["joins"] as Array).size() or not f["phase"] in ["plan", "run"]:
+		return out
+	var gone := lost(f)
+	for i in (data["targets"] as Array).size():
+		if not gone.has(i):
+			out.append(int(data["targets"][i]["corner"]))
+	return out
+
+
 ## The place (metres) of the target `i`.
 func target_at(i: int) -> Vector2:
 	return corners[int(data["targets"][i]["corner"])]

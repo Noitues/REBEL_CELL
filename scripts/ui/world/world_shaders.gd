@@ -46,6 +46,8 @@ const RAID_PLACED := "\tat = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
 const RAID_LEFT_OUT := "\tvec2 of_house = CUSTOM1.z > 0.0 ? CUSTOM1.xy : VERTEX.xz;\n\tif (UV2.y > 3.5 && (sunk > 0.6 || (stuff < 0.1 && UV2.y < 8.5) || (stuff > 0.5 && UV2.y > 8.5 && UV2.y < 9.5 && hush.w > 0.02 && distance(of_house, hush.xy) < hush.z * 0.6))) VERTEX = vec3(0.0);\n"
 const RAID_GROUND := "\tif (wr_ground(cr_at) < 0.5) discard;\n"
 const RAID_FLAT := "\tif (wr_turn(cr_at) < 0.5) discard;\n"
+## Our own near houses beside a raid's quarters go down as the masses do.
+const ROUND_HOUSE := "\tALBEDO *= mix(1.0, raid_round, wr_turn(at.xz));\n"
 const RAID_PLAN := "\tALPHA *= raid_plan;\n"
 const SMOKE := "\tVERTEX *= 1.0 - wr_turn(MODEL_MATRIX[3].xz);\n"
 
@@ -65,7 +67,7 @@ static func of(part: String) -> Shader:
 			"road":
 				_made[part] = _with(CityViewGround.SHADERS["road"], PASSED, OPEN, LOW_ROAD + ROAD)
 			"house":
-				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE)
+				_made[part] = _with(RaidBoardStage.SHADERS["building"], HOUSE, HOLE, LIGHT + OURS + POWER + CORE_HOUSE + HAZE + ROUND_HOUSE)
 			"smoke":
 				_made[part] = _with(CityViewGround.SMOKE, SMOKE, "", "")
 			"raid_building":

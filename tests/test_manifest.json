@@ -2064,6 +2064,14 @@
 		"res://tests/unit/test_raid_last_hand.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_hand.gd": {
+			"seconds": 75.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_board_event.gd": {
+			"seconds": 130.0,
+			"tier": "fast"
 		}
 	}
 }
