@@ -4,6 +4,7 @@ extends Control
 ## pointed at. The window under a word is what is pressed: its corner peels when the room is hovered, it slams when the room is taken.
 
 const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
+const RACK := "RACK"
 const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
 ## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
 const LETTERS := 21
@@ -11,6 +12,8 @@ const LEAN := -3.0
 const AIR := 1.0
 const PAGE_H := 720.0
 
+## Rooms that say something of their own: id -> word.
+var own: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
 var _hot := ""
@@ -25,6 +28,15 @@ func _init(overlay: StreetRouteOverlay) -> void:
 ## The word for a room of `kind` (the overlay's kinds).
 static func word_of(kind: String) -> String:
 	return String(WORDS.get(kind, kind.replace("_", " ").to_upper()))
+
+
+## What room `id` says. Only the last rack of a run is its target.
+func says(id: String) -> String:
+	if own.has(id):
+		return own[id]
+	var kind := _overlay.kind_name(id)
+	var graph := _overlay.data.run_graph
+	return RACK if kind == "rack" and StreetRouteRules.layer_of(graph, id) < int(graph["layers"]) else word_of(kind)
 
 
 ## The rooms that have their word on show now.
@@ -66,7 +78,7 @@ func _process(_delta: float) -> void:
 
 
 func _word(id: String) -> VinylSticker:
-	var word := word_of(_overlay.kind_name(id))
+	var word := says(id)
 	if not _words.has(id):
 		var made := VinylSticker.new()
 		made.name = "Word"

@@ -133,9 +133,12 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 	var view := await _stand_after(_last())
 	var crown := String(_options()[0])
 	assert_true(view.climb().is_crown(crown))
+	assert_eq(view._words.says(crown), HelixRouteView.BOSS)
+	for id: String in view.climb().rooms():
+		assert_ne(view._words.says(id), "TARGET", "a rack on the way is not what we came for")
 	assert_null(view.last_room)
 	view.select(crown)
-	view.memo.breach.pressed.emit()
+	view.memo.go_in.pressed.emit()
 	assert_true(_game.view is FwFightScreen)
 	assert_not_null(view.last_room)
 	assert_true(view.last_room.visible)
@@ -186,7 +189,7 @@ func test_the_bosss_memo_lies_beside_the_crown_while_it_is_picked() -> void:
 	assert_eq(view.selected_id, "")
 	view.select(crown)
 	watch_signals(view)
-	view.memo.breach.pressed.emit()
+	view.memo.go_in.pressed.emit()
 	assert_signal_emitted_with_parameters(view, "node_confirmed", [crown])
 
 

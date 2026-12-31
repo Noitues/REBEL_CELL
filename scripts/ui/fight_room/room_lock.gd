@@ -194,6 +194,12 @@ func hold_light() -> void:
 	_energy = float(_mat.get_shader_parameter(&"energy"))
 
 
+## Another light for the room of this lock than every fight's: its colour, and how many times as bright.
+func light_room(colour: Color, times: float) -> void:
+	_mat.set_shader_parameter(&"tint", colour)
+	_energy *= times
+
+
 ## How many bars still lie across the door.
 func bars_up() -> int:
 	return _bars.filter(func(b: MeshInstance3D) -> bool: return b.visible).size()
