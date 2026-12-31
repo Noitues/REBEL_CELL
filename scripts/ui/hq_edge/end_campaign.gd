@@ -54,6 +54,17 @@ static func hq(gs: BCampaignSession, places: Dictionary) -> HqFacts:
 	return f
 
 
+## The prints of everybody we lost, in the order they went.
+static func lost(gs: BCampaignSession) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cs: String in gs.c.lost_ops:
+		for p in gs.crew_book.people:
+			if p["cs"] == cs and p["fate"] == BCrewBook.LOST:
+				out.append(print_of(p))
+				break
+	return out
+
+
 ## One of the crew as our photos take them; the face is the one the port's own pages show. {} gives an empty print.
 static func print_of(p: Dictionary) -> Dictionary:
 	return {"name": p.get("cs", ""), "class_id": BHqLook.CLASS_BUST.get(p.get("cls", ""), &""), "id": StringName(p.get("cs", "")),

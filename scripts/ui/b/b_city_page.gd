@@ -52,7 +52,7 @@ static func is_on() -> bool:
 
 ## Campaign `rules` as the city shows it.
 static func facts_of(rules: BCampaignSession) -> CityCampaign:
-	var out := CityAnswer.city(rules, _places(), _way)
+	var out := CityAnswer.city(rules, places(), _way)
 	var asks := out.asks()
 	if not asks.is_empty():  # they stand at the place until it is said where they stay
 		out.model.crew[asks["person"]]["site"] = asks["place"]
@@ -60,7 +60,8 @@ static func facts_of(rules: BCampaignSession) -> CityCampaign:
 	return out
 
 
-static func _places() -> Dictionary:
+## The places of the city the campaign is drawn in, by their number.
+static func places() -> Dictionary:
 	return TitleCity.places((load(TitleCityLook.CONFIG_PATH) as TitleCityLook).places)
 
 
@@ -73,7 +74,7 @@ static func _way(from: Vector2, to: Vector2) -> PackedVector2Array:
 ## The run that is open in `rules` belongs to this city, though nobody went from it here (a loaded game): what it brings is told from the save on.
 static func remember(rules: BCampaignSession) -> void:
 	if is_on() and rules.c.street != null and (_run == null or not _run.of_campaign(rules)):
-		_run = CityAnswer.leaving(rules, _places(), _way)
+		_run = CityAnswer.leaving(rules, places(), _way)
 
 
 ## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
@@ -165,7 +166,7 @@ func _open() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	var turn: CityTurn = null
 	if _run != null and _run.of_campaign(gs) and _run.ready():
-		turn = _run.turn(_places(), _way)
+		turn = _run.turn(places(), _way)
 	_run = null
 	var world := World.of_session()
 	var stands := world.shown()
@@ -201,7 +202,7 @@ func _told() -> void:
 func _go(site: int, person: int) -> bool:
 	if not facts.runs.has(site):
 		return false
-	var run := CityAnswer.leaving(gs, _places(), _way, facts.runs[site], facts.people[person])
+	var run := CityAnswer.leaving(gs, places(), _way, facts.runs[site], facts.people[person])
 	_away = true
 	_run = run
 	intent.emit(facts.run_move(site, person))

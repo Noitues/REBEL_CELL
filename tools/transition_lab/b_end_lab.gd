@@ -1,0 +1,89 @@
+extends Control
+## Films the end of a campaign in the joined game (`BGame`), from its last fight to the title: `won`, `nobody` (lost at their HQ, nobody is left), `stopped`.
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_end_lab.tscn -- won
+## Its campaign is played by the pilot; the last fight is won or lost by the test key. Dev tool.
+
+const GAME := preload("res://scenes/b/b_game.tscn")
+const LOOK := 1.2
+const LONGEST := 90.0
+
+var game: BGame
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	AudioDirector.muted = true
+	BJumpDriver.enable()
+	game = GAME.instantiate()
+	game.autosave = false
+	game.session_log_on = false
+	add_child(game)
+	var what := "won"
+	for a in OS.get_cmdline_user_args():
+		if has_method("_" + a):
+			what = a
+	await call("_" + what)
+	await _wait(LOOK * 2.0)
+	print("END done")
+	get_tree().quit()
+
+
+## The campaign stands in the last fight, the camera before its door.
+func _last_fight() -> void:
+	var pilot := BJumpDriver.new()
+	pilot.gs = ClimbStand.campaign()
+	while pilot.gs.c.screen != BCampaignState.SCREEN_FIGHT or pilot.gs.c.street.node(pilot.gs.c.street.cur).type != StreetNodeState.T_BOSS:
+		pilot.gs.move(pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	game.gs = pilot.gs
+	game.refresh()
+	await _until(func() -> bool: return game.view is FwFightScreen)
+	await _wait(LOOK * 2.0)
+
+
+func _won() -> void:
+	await _last_fight()
+	game.apply_intent(BJumpDriver.DEV_WIN)
+	await _wait(LOOK)
+	game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	await _until(func() -> bool: return game.last.won != null and game.last.won.button.visible and not game.last.won.motion_running())
+	await _wait(LOOK)
+	game.last.won.button.pressed.emit()
+	await _file()
+
+
+func _nobody() -> void:
+	await _last_fight()
+	var g := game.gs
+	for o in g.c.crew.duplicate():
+		if o.id != g.c.street.op:
+			g.c.crew.erase(o)
+			g.c.lost_ops.append(o.cs)
+			g.crew_book.person(o.id).merge({"fate": BCrewBook.LOST, "at": "B2"}, true)
+			g.crew_book._lost += 1
+	g.c.safety_net = false
+	game.apply_intent(BJumpDriver.DEV_LOSE)
+	await _wait(LOOK)
+	game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	await _until(func() -> bool: return game.ending.stage != null and game.ending.stage.verb.visible)
+	await _wait(LOOK)
+	game.ending.stage.verb.pressed.emit()
+	await _file()
+
+
+func _file() -> void:
+	await _until(func() -> bool: return game.view is BEndPage and (game.view as BEndPage).view.file != null)
+	await _wait(LOOK * 6.0)
+	(game.view as BEndPage).title_pressed.emit()
+	await _until(func() -> bool: return RunBridge.under_way() != null)
+	await _until(func() -> bool: return RunBridge.under_way() == null)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _until(there: Callable) -> void:
+	var t := 0.0
+	while not there.call() and t < LONGEST:
+		t += get_process_delta_time()
+		await get_tree().process_frame

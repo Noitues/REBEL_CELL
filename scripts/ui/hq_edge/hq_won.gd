@@ -30,6 +30,11 @@ var _core_from_face := 1.0  # how high the Core stands on the screen from the st
 var _foot_from_face := Vector2.ZERO
 
 
+## The last room as the fight has left it, already in the World; before `setup`. Without one it hangs up its own.
+func in_room(room: HqLastRoom) -> void:
+	_room = room
+
+
 ## The fight as it was, for the first beats; before `setup`.
 func from_fight(its_ring: Texture2D, before_it: Texture2D, our_hub: Rect2) -> void:
 	ring = its_ring
@@ -45,8 +50,11 @@ func _build() -> void:
 	world.show_from(HqPose.face().world_pose(world.look.metre))
 	_core_from_face = _core_px()
 	_foot_from_face = _px(LOOK.hero_up)
-	_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre, size.x / size.y)
-	world.add_place(_room)
+	if _room == null:
+		_room = HqLastRoom.new(HqPose.last(LOOK.room_before), ring, world.look.metre, size.x / size.y)
+		world.add_place(_room)
+	elif ring != null:
+		_room.lock.face = ring
 	if papers != null:
 		_hung = _picture(papers, Rect2(Vector2.ZERO, size))
 		_bits = FallingBits.new()

@@ -147,11 +147,11 @@ func _out_of(screen: Control, there: WorldRouteView, then: Callable) -> void:
 	_small = create_tween()
 	var t := _small
 	t.tween_property(_picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
-	if there.room_now() != null or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
+	if there.has_room() or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
 		_leaves = there
 		_left_light = Color(there.modulate, 1.0)
 		_left_cut = there.power_cut_now()
-		_left_at = there.passage_at() if there.room_now() != null else 0.0
+		_left_at = there.passage_at() if there.has_room() else 0.0
 		_show_leaving(0.0)
 		t.tween_method(_show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
 	t.tween_callback(_in_street.bind(there))

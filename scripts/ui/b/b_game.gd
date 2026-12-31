@@ -169,6 +169,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 var stage: BStage = null
 ## How a run ends in the picture, up to the city.
 var ending: BRunEnd = null
+## How the campaign ends in the picture, up to its file.
+var last: BCampaignEnd = null
 
 
 func _ready() -> void:
@@ -217,6 +219,9 @@ func _ready() -> void:
 	_build_top()
 	_build_log()
 	add_child(ending)
+	last = BCampaignEnd.new()
+	last.over.connect(refresh)
+	add_child(last)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -420,6 +425,7 @@ func show_title() -> void:
 	_msg.text = ""
 	_ground.visible = not TitleCity.takes()  # the title stands in the World, which lies deeper still
 	stage.leave()
+	last.drop()
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
@@ -873,6 +879,16 @@ func refresh() -> void:
 		_frame_page(ending.pays_out())
 		_refresh_log()
 		return
+	if last.takes(gs, stage, ending, view):
+		if view is FwFightScreen and last.is_ancestor_of(view):
+			view = null  # its papers fall off the door there
+		elif view != null:
+			BView.bury(view)
+			view = null
+		_view_script = null
+		_frame_page(false)
+		_refresh_log()
+		return
 	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
 		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
 			move_child(ending, _body.get_index())
@@ -1050,7 +1066,7 @@ func _show_end() -> void:
 	end.title_pressed.connect(_to_title)
 	end.new_pressed.connect(_next_campaign)
 	end.is_up.connect(stage.leave)
-	end.setup(gs)
+	end.setup(gs, last.hand_over())
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).

@@ -26,13 +26,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## The campaign that is over; once.
-func setup(session: BCampaignSession) -> void:
+## The campaign that is over; once. `before`: what its end has shown already (`BCampaignEnd.hand_over`), or null.
+func setup(session: BCampaignSession, before: Control = null) -> void:
 	if view != null:
 		return
 	gs = session
 	var places := TitleCity.places((load(TitleCityLook.CONFIG_PATH) as TitleCityLook).places)
 	view = CampaignEndView.new()
+	view.before = before
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(view)
 	view.main_menu_pressed.connect(title_pressed.emit)

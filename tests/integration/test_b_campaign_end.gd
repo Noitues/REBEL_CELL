@@ -1,0 +1,127 @@
+extends GutTest
+## How a campaign ends in the game as it is played (`BCampaignEnd`): the boss beaten in the last room, or nobody left, then its file over the city. One camera
+## all the way, and the rules are over before the first picture. Headless: the end states.
+
+const GAME := preload("res://scenes/b/b_game.tscn")
+const LONG := 20.0
+
+var _game: BGame
+
+
+func before_each() -> void:
+	RunWorld.forced = true
+	BCityPage.forced = true
+	TitleCity.forced = true
+	AudioDirector.muted = true
+	BJumpDriver.enable()
+	_game = GAME.instantiate()
+	_game.autosave = false
+	add_child_autofree(_game)
+
+
+func after_each() -> void:
+	RunWorld.forced = false
+	BCityPage.forced = false
+	TitleCity.forced = false
+	AudioDirector.muted = false
+	World.of_session().drop_street()
+
+
+func after_all() -> void:
+	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
+	CityMeshes.of_session().close()
+
+
+## The campaign stands in the last fight.
+func _last_fight() -> void:
+	var pilot := BJumpDriver.new()
+	pilot.gs = ClimbStand.campaign()
+	while pilot.gs.c.screen != BCampaignState.SCREEN_FIGHT or pilot.gs.c.street.node(pilot.gs.c.street.cur).type != StreetNodeState.T_BOSS:
+		pilot.gs.move(pilot.next_move(BJumpDriver.CAMPAIGN_BOSS))
+	_game.gs = pilot.gs
+	_game.refresh()
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is FwFightScreen, LONG), "in the last room")
+
+
+func _file() -> CampaignEndView:
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _game.view is BEndPage and (_game.view as BEndPage).view.file != null, LONG), "the file lies there")
+	assert_null(_game.last.showing())
+	return (_game.view as BEndPage).view
+
+
+func test_the_boss_beaten_in_the_last_room_then_their_file() -> void:
+	await _last_fight()
+	_game.apply_intent(BJumpDriver.DEV_WIN)
+	assert_null(_game.last.won, "the player reads the won fight on its own page")
+	_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	var won := _game.last.won
+	assert_not_null(won)
+	assert_null(_game.view, "the fight is a picture now")
+	assert_null(_game.stage.view, "and the climb is gone")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return not won.motion_running(), LONG))
+	assert_true(World.of_session().shown().same_as(HqPose.far().world_pose(World.of_session().look.metre)))
+	assert_eq(_game.last.showing(), won, "it waits for the player")
+	won.button.pressed.emit()
+	var end := await _file()
+	assert_eq(end.file.end, HqCaseFile.End.WON)
+	assert_eq(end.file.leaving, won, "its words go down under the file")
+	assert_eq(end.city.ending, TitleCity.Ending.WON)
+	assert_true(World.of_session().shown().same_as(end.city.far()))
+
+
+## Two lost before, one more now: all three hang there, in the order they went.
+func _lose_all() -> void:
+	var g := _game.gs
+	var last := g.c.street.op
+	for o: BOperativeState in g.c.crew.duplicate():
+		if o.id != last:
+			g.c.crew.erase(o)
+			g.c.lost_ops.append(o.cs)
+			g.crew_book.person(o.id)["fate"] = BCrewBook.LOST
+			g.crew_book._lost += 1
+	g.c.safety_net = false
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	for i in 400:
+		if g.c.screen != BCampaignState.SCREEN_FIGHT:
+			break
+		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+
+
+func test_nobody_left_then_their_file() -> void:
+	await _last_fight()
+	var crew := _game.gs.c.crew.map(func(o: BOperativeState) -> String: return o.cs)
+	_lose_all()
+	assert_eq(_game.gs.c.end_kind, "cell")
+	assert_eq(EndCampaign.lost(_game.gs).size(), crew.size())
+	assert_eq(EndCampaign.lost(_game.gs).back()["name"], _game.gs.c.lost_ops[-1])
+	assert_not_null(_game.ending.stage, "the run is told first")
+	assert_null(_game.last.showing())
+	_game.ending.stage.verb.pressed.emit()
+	assert_null(_game.ending.stage)
+	assert_not_null(_game.last.lights, "then who is gone")
+	var end := await _file()
+	assert_eq(end.file.end, HqCaseFile.End.LOST)
+	assert_eq(end.city.home_light, 0.0, "our last window went out before")
+	assert_eq(end.city.ending, TitleCity.Ending.LOST)
+
+
+func test_an_ended_campaign_that_is_loaded_shows_its_file_at_once() -> void:
+	await _last_fight()
+	var gs := _game.gs
+	gs.move(BJumpDriver.DEV_WIN)
+	gs.move(BJumpDriver.MOVE_CONTINUE)
+	_game.show_title()
+	_game.gs = gs
+	_game.refresh()
+	assert_null(_game.last.showing())
+	assert_true(_game.view is BEndPage)
+
+
+func test_the_title_takes_the_end_away_with_it() -> void:
+	await _last_fight()
+	_game.apply_intent(BJumpDriver.DEV_WIN)
+	_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	assert_not_null(_game.last.won)
+	_game.show_title()
+	assert_null(_game.last.showing())
+	assert_true(_game.view is BTitleView)

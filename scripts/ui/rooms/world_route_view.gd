@@ -53,6 +53,11 @@ func room_now() -> WorldRoom:
 	return ground().hall if is_instance_valid(ground().hall) else null
 
 
+## True while there is a room round the camera or before it: it does not have to go in again.
+func has_room() -> bool:
+	return room_now() != null
+
+
 func set_run_state(current: String, visited: Array, options: Array, animate: bool = true) -> void:
 	_fit()
 	super(current, visited, options, animate)
