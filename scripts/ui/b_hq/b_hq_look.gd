@@ -6,7 +6,7 @@ extends RefCounted
 ## classes their own. View only.
 
 ## Class -> the old-pass bust set its portrait borrows (art question: Campaign B class busts).
-const CLASS_BUST: Dictionary = {"GUNNER": &"breaker", "SAPPER": &"wrecker", "HACKER": &"ghost", "FIXER": &"rigger"}
+const CLASS_BUST: Dictionary = PersonFace.SETS
 ## Class -> its badge / band color on the cards (the plates: Gunner orange, Sapper violet, Hacker blue, Fixer green).
 const CLASS_COLOR: Dictionary = {"GUNNER": Palette.ROUTE_ELITE, "SAPPER": Palette.NEON_VIOLET, "HACKER": Palette.THREAT_ROUTE,
 	"FIXER": Palette.ROUTE_EVENT}
@@ -49,10 +49,10 @@ static func bust(cls: String, cs: String, size: Vector2) -> Control:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(bg)
-	var set_id: StringName = CLASS_BUST.get(cls.to_upper(), &"")
-	if set_id != &"" and PortraitBust.has_class(set_id):
+	var face := PersonFace.bust(StringName(cls), cs)
+	if face != null:
 		var tr := TextureRect.new()
-		tr.texture = PortraitBust.texture(set_id, PortraitBust.variant_for(set_id, StringName(cs)), PortraitBust.Frame.IDLE)
+		tr.texture = face
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)

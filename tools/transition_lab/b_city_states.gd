@@ -111,6 +111,7 @@ func _hurt() -> void:
 	last["state"] = "taken"
 	last["lostAssets"] = last["assets"]
 	last["assets"] = {}
+	c.raids.append({"dist": "", "thr": 0, "st": 1, "purge": false, "grade": BCampaignRaid.GRADE_REACHED, "heat": c.heat, "heatAfter": c.heat, "sitesLost": [String(last["id"])]})
 	for id in c.stn_at.keys():  # who stayed there is home again
 		if String(c.stn_at[id]) == String(last["id"]):
 			c.stn_at.erase(id)

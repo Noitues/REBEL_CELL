@@ -16,7 +16,7 @@ static func spot(model: RaidBoardModel, e: int, inside: float) -> Vector2:
 ## The way into the street (1 long) where its container lies, from the end it came down at.
 static func way(model: RaidBoardModel, e: int, inside: float) -> Vector2:
 	var step := _step(model, e, inside)
-	return (step[1] - step[0]).normalized()
+	return (step[-1] - step[0]).normalized()  # on a bend its second point is the first once more
 
 
 ## The metre of street `e` that begins where its container lies.

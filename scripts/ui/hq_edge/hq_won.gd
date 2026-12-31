@@ -46,6 +46,10 @@ func from_fight(its_ring: Texture2D, before_it: Texture2D, our_hub: Rect2) -> vo
 	hub = our_hub
 
 
+func panel_mode() -> StringName:
+	return &"over"
+
+
 func _build() -> void:
 	world.finish_street()
 	world.core.set_gate(1.0)

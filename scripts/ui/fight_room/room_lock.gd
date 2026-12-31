@@ -36,6 +36,8 @@ var _mat: ShaderMaterial
 var _cfg: Dictionary
 var _leaves: Array[Node3D] = []
 var _faces: Array[MeshInstance3D] = []
+var _beat := 0.0
+var _own_tint := Palette.NO_TINT  # the room's, while it beats
 var _bars: Array[MeshInstance3D] = []
 var _wall := Vector2.ZERO  # the back wall's size (BU)
 var _mid := Vector3.ZERO  # the ring's middle on the door
@@ -211,6 +213,19 @@ func hold_light() -> void:
 func light_room(colour: Color, times: float) -> void:
 	_mat.set_shader_parameter(&"tint", colour)
 	_energy *= times
+
+
+## Called in every picture of the way in, after its light: the room's light by `k` (0 to 1) red, and as much stronger (`rooms.lock.beat`: the colour, how many times as bright); 0: its own again.
+func beat(k: float) -> void:
+	if k <= 0.0 and _beat <= 0.0:
+		return
+	if _beat <= 0.0:
+		_own_tint = _mat.get_shader_parameter(&"tint")
+	_beat = k
+	var look: Dictionary = _cfg["beat"]
+	_mat.set_shader_parameter(&"tint", _own_tint.lerp(_rgb(look["light"]), k))
+	_mat.set_shader_parameter(&"energy", float(_mat.get_shader_parameter(&"energy")) * lerpf(1.0, float(look["times"]), k))
+	put_light(state.merged({"red": maxf(float(state["red"]), k)}, true))
 
 
 ## How many bars still lie across the door.
@@ -415,7 +430,7 @@ func _dress(depth: float) -> void:
 	var prop := _rgb(StreetRouteConfigData.shipped().rooms["prop"])
 	var solid := StreetRoomKit.Surface.PROP
 	var is_node: Dictionary = _view.data.rooms().get(room, {}) if _view != null else {}
-	RoomStory.lay(kit, _hall.kind if _hall != null else String(is_node.get("kind", "")), _hall.is_elite() if _hall != null else bool(is_node.get("elite", false)), _wall, depth, prop)
+	RoomStory.lay(kit, _hall.kind if _hall != null else String(is_node.get("kind", "")), _hall.is_elite() if _hall != null else bool(is_node.get("elite", false)), _wall, depth, prop, int(is_node.get("layer", 1)) - 1)
 	for side: float in [-1.0, 1.0]:
 		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
 	_beside = _mesh(kit, self)

@@ -33,24 +33,6 @@ func test_the_raid_grade_calms_the_city_off_the_route() -> void:
 	assert_gt(look.raid_grade_vignette_k, 0.0, "a soft vignette")
 
 
-func test_the_corridor_follows_only_the_route_still_to_come() -> void:
-	var legs: Array = [
-		{"pts": PackedVector2Array([Vector2(0, 0), Vector2(10, 0)]), "style": RaidStopMarks.STYLE_PASSED},
-		{"pts": PackedVector2Array([Vector2(10, 0), Vector2(20, 5), Vector2(30, 10)]), "style": RaidStopMarks.STYLE_APPROACH},
-		{"pts": PackedVector2Array([Vector2(30, 10), Vector2(40, 20)]), "style": RaidStopMarks.STYLE_APPROACH},
-		{"pts": PackedVector2Array([Vector2(40, 20), Vector2(50, 50)]), "style": RaidStopMarks.STYLE_OFF},
-	]
-	var r: PackedVector2Array = RaidLookSkin.route_corridor(legs, 64)
-	assert_eq(r, PackedVector2Array([Vector2(10, 0), Vector2(20, 5), Vector2(30, 10), Vector2(40, 20)]), "approach legs joined, no repeat")
-	var long := PackedVector2Array()
-	for i in 200:
-		long.append(Vector2(i, 0))
-	var thin: PackedVector2Array = RaidLookSkin.route_corridor([{"pts": long, "style": RaidStopMarks.STYLE_APPROACH}], 64)
-	assert_eq(thin.size(), 64, "thinned to the shader's array")
-	assert_eq(thin[0], long[0], "the first point kept")
-	assert_eq(thin[63], long[199], "the last point kept")
-
-
 func test_the_plan_step_names_the_target_and_the_next_stop() -> void:
 	var l: RaidStopMarksLayer = autofree(RaidStopMarksLayer.new())
 	var st: Array[Dictionary] = _st([RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END], [true, true, true])

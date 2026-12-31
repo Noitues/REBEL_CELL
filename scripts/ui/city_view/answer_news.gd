@@ -96,7 +96,4 @@ func _draw() -> void:
 
 ## Something is to be chosen here: two chevrons in our lime, the same sign wherever it stands.
 func _waits(at: Vector2, k: float) -> void:
-	draw_circle(at, (WAITS + 2.5) * k, Palette.STICKER_DIE_CUT, true, -1.0, true)
-	draw_circle(at, WAITS * k, Palette.VINYL_EXTRUDE, true, -1.0, true)
-	for y: float in [-2.5, 4.5]:
-		draw_polyline(PackedVector2Array([at + Vector2(-6, y + 2) * k, at + Vector2(0, y - 4) * k, at + Vector2(6, y + 2) * k]), Palette.CELL_ACID, 3.4 * k, true)
+	ChoiceMark.draw(self, at, k)

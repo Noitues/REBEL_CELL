@@ -201,6 +201,46 @@ func test_case_file() -> void:
 		assert_signal_emitted(e, "new_campaign_pressed")
 
 
+func test_the_stamp_covers_no_word_and_only_pause_is_left() -> void:
+	for how: HqCaseFile.End in [HqCaseFile.End.WON, HqCaseFile.End.LOST]:
+		var d := DossierFacts.new()
+		d.won = how == HqCaseFile.End.WON
+		var e := HqCaseFile.new()
+		e.with_file(how, d, [])
+		add_child_autofree(e)
+		e.size = _world.size
+		e.setup(_world, _facts())
+		await wait_process_frames(4)
+		e.seek(e.length())
+		await wait_process_frames(6)
+		var f := e.file.fields
+		var to := f.get_global_transform().affine_inverse() * e.file.case_stamp.get_global_transform()
+		var stamp := to * Rect2(Vector2.ZERO, e.file.case_stamp.size)
+		var frame := to * PackedVector2Array([Vector2.ZERO, Vector2(e.file.case_stamp.size.x, 0), e.file.case_stamp.size, Vector2(0, e.file.case_stamp.size.y)])
+		var font := f.get_theme_font(&"font")
+		var px := f.get_theme_font_size(&"font_size")
+		var high := font.get_height(px) + f.get_theme_constant(&"line_spacing")
+		var lines := e.file.report_lines()
+		for i in lines.size():
+			var words := Rect2(0, high * i, font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, high)
+			var corners := PackedVector2Array([words.position, Vector2(words.end.x, words.position.y), words.end, Vector2(0, words.end.y)])
+			assert_eq(Geometry2D.intersect_polygons(frame, corners).size(), 0, "%s: %s" % [how, lines[i]])
+		assert_true(f.get_rect().size.x + 30.0 >= stamp.end.x, "it is on the sheet")
+		var words: Array[Node] = e.find_children("*", "VinylSticker", false, false)
+		assert_eq(words.size(), 1 if d.won else 0, "won: one word of ours, lost: none")
+		for w: VinylSticker in words:
+			for sheet: Control in e.find_children("*", "LooseSheet", false, false):
+				assert_eq(Geometry2D.intersect_polygons(_outline(sheet, Rect2(Vector2.ZERO, sheet.size)), _outline(w, w.body_rect)).size(), 0, "it lies on the city, on no paper of theirs")
+		assert_eq(WorldPanels.layer().tabs.shown, [&"pause"] as Array[StringName])
+		WorldPanels.layer().open(&"crew")
+		assert_false(WorldPanels.layer().standing(), "nobody is left to look at but in the file")
+
+
+## The four corners of `r`, what is drawn of `c`, as it lies.
+func _outline(c: Control, r: Rect2) -> PackedVector2Array:
+	return c.get_transform() * PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+
+
 func test_no_stand_on_a_way_is_under_the_ground_or_in_a_house() -> void:
 	var first := HqApproach.new()
 	await _play(first, _facts())

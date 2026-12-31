@@ -14,11 +14,14 @@ var _city := PackedVector2Array()
 var _streets := PackedVector2Array()
 
 
-## From `start` to `target`; `way` = the streets they take (empty: only the stroke is known).
-func _init(start: Vector2, target: Vector2, way: PackedVector2Array = PackedVector2Array()) -> void:
+## From `start` to `target`; `way` = the streets they take (empty: only the stroke is known). `down`: it lies in them from the start,
+## for the map has shown it there before.
+func _init(start: Vector2, target: Vector2, way: PackedVector2Array = PackedVector2Array(), down: bool = false) -> void:
 	var bow := (target - start).orthogonal() * BOW
 	_city = even(PencilShapes.bezier(start, (start + target) * 0.5 + bow, target))
 	_streets = even(way) if way.size() > 1 else _city
+	if down:
+		_city = _streets
 
 
 ## The line in city metres, `laid` (0 to 1) of the way down into the streets.

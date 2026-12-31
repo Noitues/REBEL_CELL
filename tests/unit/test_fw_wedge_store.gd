@@ -59,3 +59,13 @@ func test_a_wheel_hands_its_paint_on() -> void:
 	assert_eq(FwWedgePaint.bake_count, before)
 	for index: int in first._bakes:
 		assert_eq(second._bakes[index]["tex"], first._bakes[index]["tex"])
+
+
+func test_a_wheel_leaves_the_kits_own_picture_as_it_was() -> void:
+	var before := var_to_str(FwKit.still_state("idle"))
+	var wheel := FwWheelView.new()
+	add_child_autofree(wheel)
+	wheel.build("idle")
+	for w in FwWedgeStore.ours(wheel.state):
+		w["angle_deg"] = float(w["angle_deg"]) + 30.0
+	assert_eq(var_to_str(FwKit.still_state("idle")), before)

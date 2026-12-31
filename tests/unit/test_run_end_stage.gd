@@ -113,6 +113,36 @@ func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)
 
 
+## We stop: everybody is there, whole, until only our last light is left; it goes out after the last face is turned down; then the table is empty.
+func test_we_stop_turns_the_faces_down_before_the_last_light() -> void:
+	var look := RunEndLookData.shipped()
+	var row: Dictionary = look.times["stop"]
+	assert_gte(float(row["turn"][0]), float(row["ground"][1]), "the faces are seen until the last light")
+	assert_gte(float(row["window"][0]), float(row["turn"][1]), "and that burns until the last one is turned")
+	var people: Array[Dictionary] = []
+	for who in ["HEX", "JAX", "MOTH", "TALLY", "VEX", "JUNO", "OZZY", "FLINT"]:
+		people.append({"class_id": &"breaker", "id": StringName(who), "name": who})
+	var lights: LastLightsStage = add_child_autofree(LastLightsStage.new())
+	lights.size = Vector2(1280, 720)
+	lights.setup(LastLightsStage.STOP, null, people)
+	var screen := Rect2(Vector2.ZERO, lights.size)
+	lights.row.seats = {"HEX": Vector4(60, 640, 90, 3.0)}
+	lights.seek(0.0)
+	var hex := lights.row.get_child(0) as RunnerPhoto
+	assert_almost_eq(hex.get_transform() * (hex.size * 0.5), Vector2(60, 640), Vector2.ONE * 0.1, "it begins where it lay in the city's hand")
+	assert_almost_eq(hex.size.x * hex.scale.x, 90.0, 0.1, "as large as it was there")
+	lights.seek(float(row["ground"][1]))
+	for p: RunnerPhoto in lights.row.get_children():
+		assert_eq([p.turned, p.crossed], [0.0, 0.0], "%s is whole" % p.caption)
+		assert_true(screen.encloses(p.get_transform() * Rect2(Vector2.ZERO, p.size)), "%s is on the screen" % p.caption)
+	lights.seek(float(row["window"][0]))
+	for p: RunnerPhoto in lights.row.get_children():
+		assert_eq(p.turned, 1.0, "%s lies face down" % p.caption)
+	lights.complete_motion()
+	for p: RunnerPhoto in lights.row.get_children():
+		assert_false(screen.intersects(p.get_transform() * Rect2(Vector2.ZERO, p.size)), "%s is taken off" % p.caption)
+
+
 ## The safety net: the photo falls with the fight, is pulled back to where it was and never crossed out; the word is gone and says what it cost.
 func test_the_safety_net_pulls_the_photo_back() -> void:
 	var look := RunEndLookData.shipped()

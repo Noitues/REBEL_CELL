@@ -128,6 +128,8 @@ func door(target: int) -> Dictionary:
 	if not _lots.has(target):
 		return {}
 	var hq: bool = (houses[target] as RaidBoardHouse).kind == RaidBoardHouse.HQ
+	if comes_late(view._frame["result"]):
+		_pick_runners(view._frame["units"])
 	return {"at": (_lots[target] as RaidBoardLot).middle(), "wide": LOOK.door_wide_hq if hq else LOOK.door_wide, "to": LOOK.door_at}
 
 
@@ -223,7 +225,12 @@ func _begin(result: Dictionary) -> float:
 
 ## Whether all burned while they were still on their way: then nobody stands at the fire yet.
 func _too_late() -> bool:
-	return not _result.is_empty() and _result.get("late", false) and _result["clean"] and not _result.get("holds", false) and not _result["stayed"]
+	return comes_late(_result)
+
+
+## Whether all had burned before they were there, and nobody was in it.
+static func comes_late(result: Dictionary) -> bool:
+	return not result.is_empty() and result.get("late", false) and result["clean"] and not result.get("holds", false) and not result["stayed"]
 
 
 ## Those who come round the corner to watch: the first few who have come by a street of the raid.
@@ -262,6 +269,21 @@ func _come_round(units: Dictionary) -> void:
 		units[q["id"]]["look"] = -out if run >= 0.9 else ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized()
 
 
+## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
+func _run_up() -> Vector2:
+	var spots := view.marks.spots()
+	var sum := Vector2.ZERO
+	var n := 0
+	for r in _runners:
+		if not spots.has(r["id"]):
+			continue
+		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
+		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
+			sum += mid
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
+
+
 func stands(units: Dictionary, _delta: float) -> void:
 	if _how == How.HQ_FELL and houses.has(_target) and view.phase in [ENDING, REPORT] and hq_gone(_result):
 		_come_round(units)
@@ -276,7 +298,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 			var run := _part(LOOK.late_comes + i * LOOK.late_next, LOOK.late_runs)
 			var from: Vector2 = _runners[i]["from"]
 			units[id]["at"] = (units[id]["at"] as Vector2) + from * (1.0 - run) * (1.0 - run)
-			units[id]["look"] = -from.normalized()
+			var fire := (_lots[_target] as RaidBoardLot).middle() - (units[id]["at"] as Vector2) if run >= 1.0 and _lots.has(_target) else Vector2.ZERO
+			units[id]["look"] = fire.normalized() if fire != Vector2.ZERO else -from.normalized()  # there, they look at the fire
 	units.clear()
 	units.merge(comes)
 
@@ -325,6 +348,8 @@ func _input(event: InputEvent) -> void:
 
 
 func advance(delta: float) -> void:
+	if view.phase in [DOOR, ENDING] and comes_late(view._frame["result"]):  # they find their places on the way down
+		view.sink_before(_run_up(), LOOK.late_open)
 	_tell_fallen(delta)
 	if view.phase == ENDING and _age != INF:
 		_age += delta

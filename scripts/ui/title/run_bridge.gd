@@ -42,6 +42,7 @@ var last_light := 1.0
 var glows_after := true
 ## We stop (storyboard H5): the campaign that was still running when another took its place, as `up` got it. Empty: none was.
 var _stopped := {}
+var _row: PeopleRow  # its people, from the hand they lay in
 ## The slot whose next campaign is chosen right after the title is reached (-1: none).
 var again := -1
 
@@ -125,7 +126,7 @@ static func home(screen: Control, view: StreetRouteView, change: Callable) -> bo
 
 ## From wherever the campaign on `screen` is up to the city view of the new one `facts`, which starts in its place; `change` puts its first page up there.
 ## `view`: the street the camera is in (null: in none). `stopped`: the campaign that still ran and is given up for it: `model` of its city, its living `people`
-## (`EndCampaign.living`); its lights go out first. False: the caller goes the old way.
+## (`EndCampaign.living`), and `hand`, where their photos lie on the screen (`PeopleRow.seats`); its lights go out first. False: the caller goes the old way.
 static func up(screen: Control, view: StreetRouteView, facts: CityViewModel, change: Callable, stopped: Dictionary = {}) -> bool:
 	if under_way() != null or not TitleCity.takes() or World.of_session().shown() == null:
 		return false
@@ -133,6 +134,8 @@ static func up(screen: Control, view: StreetRouteView, facts: CityViewModel, cha
 	var b := _begin(screen, TitleCity.new())
 	b._city.world = b._world
 	b._stopped = stopped
+	if not (stopped.get("hand", {}) as Dictionary).is_empty():
+		b._take_hand()
 	var rise := b._rise.bind(facts, change)
 	if there != null and there.visible and there.rig.is_prepared():
 		b._out_of(screen, there, rise)
@@ -411,6 +414,9 @@ func _rise(facts: CityViewModel, change: Callable) -> void:
 	_picture.modulate = Palette.NO_TINT
 	_leaves = null
 	_city.take(facts if _stopped.is_empty() else _stopped["model"])
+	if _row != null and _world.shown().same_as(_city.rest):  # we stand over the city already
+		_stop(facts, change)
+		return
 	_run = CameraRun.start(self, _city.run_to_rest(_route.site) if _route != null else _city.to_rest(), _city.show_from)
 	_run.ended.connect(func(_skipped: bool) -> void:
 		if _stopped.is_empty():
@@ -419,12 +425,22 @@ func _rise(facts: CityViewModel, change: Callable) -> void:
 			_stop(facts, change), CONNECT_ONE_SHOT)
 
 
-## Our people leave, our ground goes dark; then the ground of the new campaign comes on under the same camera.
+## The photos in the city's hand are ours from the first picture on: they lie where they lay while the city comes through its page.
+func _take_hand() -> void:
+	_row = PeopleRow.new()
+	add_child(_row)
+	_row.setup(_stopped["people"], false, RunEndLookData.shipped())
+	_row.seats = _stopped["hand"]
+	_row.high = RunEndLookData.shipped().stop_row_at
+	_row.ours(0.0, 0.0, 0.0)
+
+
+## Our people stay until our last light and are laid face down, then it is dark; then the ground of the new campaign comes on under the same camera.
 func _stop(facts: CityViewModel, change: Callable) -> void:
 	var look := RunEndLookData.shipped()
 	var lights := LastLightsStage.new()
 	add_child(lights)
-	lights.setup(LastLightsStage.STOP, LastGround.new(_world, _stopped["model"], look), _stopped["people"])
+	lights.setup(LastLightsStage.STOP, LastGround.new(_world, _stopped["model"], look), _stopped["people"], _row)
 	lights.rested.connect(func() -> void:
 		lights.queue_free()
 		var stands := _world.shown()

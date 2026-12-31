@@ -635,7 +635,7 @@ func set_id_pass(on: bool) -> void:
 
 ## The depth pass of PIPELINE_SPEC 12.0 on or off: a full-screen quad writing the linear camera depth in BU x 100 as 16 bits (R =
 ## high byte, G = low byte). Use it between `set_id_pass(true)` and `set_id_pass(false)` (the id pass hides the fog and the dressing),
-## a few frames before reading `view.get_texture()`; `tools/city/png16.gd` packs the result into `depth.png`.
+## a few frames before reading `view.get_texture()`; `scripts/city3d/png16.gd` packs the result into `depth.png`.
 func set_depth_pass(on: bool) -> void:
 	if on == (_depth_quad != null):
 		return

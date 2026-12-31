@@ -111,6 +111,18 @@ func test_the_thread_builds_what_a_direct_call_builds() -> void:
 	assert_eq(far.blocks.image.get_data(), _holder.borrow_far().blocks.image.get_data())
 
 
+func test_the_masses_in_tiles_are_the_masses_in_one() -> void:
+	var far := _holder.borrow_far()
+	assert_gt(far.masses.size(), 20)
+	var one := _verts(CityViewMesher.new(_look.metre).masses(far.city, far.blocks))
+	var tiled := _verts(far.mass)
+	one.sort()
+	tiled.sort()
+	assert_true(one == tiled, "nothing lost, nothing twice")
+	for t in far.masses:
+		assert_lt(maxf(t.get_aabb().size.x, t.get_aabb().size.z), 2.0 * CityViewMesher.TILE * _look.metre)
+
+
 func test_a_great_block_is_one_pyramid() -> void:
 	var city := _holder.borrow_far().city
 	var g := CityGreatBlock.all(city)[1]
@@ -149,7 +161,19 @@ func test_a_spot_and_letting_go() -> void:
 	assert_gt(_verts(spot.whole()).size(), 1000)
 	var mesher := CityNear.new()._houses(_bare(holder.borrow_far().city), _look, holder.borrow_far(), spot.quarter)
 	assert_gt(spot.tiles.size(), 1)
-	assert_true(_corners(spot.tiles) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	assert_true(_corners(spot.tiles + spot.fittings) == _corners([mesher._mesh()]), "in tiles stands what stood in one mesh")
+	for two: Array in [[spot.tiles, false], [spot.fittings, true]]:
+		var wrong := 0
+		for mesh: ArrayMesh in two[0]:
+			for uv2: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+				wrong += int((uv2.y > 3.5 and uv2.y < 8.5) != two[1])
+		assert_eq(wrong, 0, "what the shader throws away from above is in the fittings, and nothing else is")
+	var place := spot.stand("Houses", null)
+	CityNear.fit(place, 0.0)
+	assert_false((place.get_node("Fittings") as Node3D).visible)
+	CityNear.fit(place, 0.1)
+	assert_true((place.get_node("Fittings") as Node3D).visible)
+	place.free()
 	assert_signal_emitted_with_parameters(holder, "spot_ready", [SITE + Vector2(900, 0)])
 	holder.drop_spot(SITE + Vector2(900, 0))
 	var kept: WeakRef = weakref(spot)

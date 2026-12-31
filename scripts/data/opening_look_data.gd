@@ -13,6 +13,8 @@ const CONFIG_PATH := "res://content/config/opening_look.tres"
 @export var apart := 0.15
 @export var lamp := 0.2
 @export var word := 2.1
+## The same where no new place can be reached yet: nothing lights up that the word would wait for.
+@export var word_alone := 0.35
 ## The word stays so long after the news are told, then goes.
 @export var word_stays := 1.0
 @export var word_goes := 0.2

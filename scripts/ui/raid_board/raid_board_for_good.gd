@@ -2,19 +2,22 @@ class_name RaidBoardForGood
 extends RaidBoardPart
 ## ROADBLOCK FOR GOOD: the truck stops where its street is about to be barred, the loop goes from kerb to kerb, and the red line stays as it was
 ## until the map is seen again: then it is wiped from the bar on and written the other way.
-## And CRUSH: one lies half under the container with his chest and his sign out, of another the legs; they go to digits after the name. View only.
+## And CRUSH: one lies half under the container with his chest and his sign out, of another the legs, and the big one with it is under it too; they go to digits after the name. View only.
 
 ## Whoever comes behind it stops so far behind its middle (own heights).
 const FOLLOWS := 1.7
-## So far (own heights) in from the edge of the container are the feet of the one whose chest is out, and so far out those of the other; so far along it
-## from its middle they lie, and so high.
+## So far (own heights) in from the edge of the container are the feet of the one whose chest is out, and so far out those of the other; and so high they lie.
 const FEET_IN := 0.42
 const FEET_OUT := 0.5
-const ALONG := 0.2
 const LIES_HIGH := 0.16
-## They lie with their chest up and a little raised (radians). Who does not stand on two legs is only pressed down at the edge, to so much of its height.
+## So far (shares of its length) from its middle they lie along it.
+const PLACES: Array[float] = [0.24, -0.02, -0.42]
+## They lie with their chest up and a little raised (radians). Who does not stand on two legs is pressed down at the edge, to so much of its height, tipped so
+## far (radians) to the camera, its middle so far out.
 const RAISED := 0.3
-const LOW := 0.5
+const LOW := 0.62
+const TIPPED := 0.4
+const BIG_OUT := 0.12
 ## Sparks fly from the truck at these seconds after the blow.
 const SPARKS: Array[float] = [0.0, 0.3, 0.62, 1.0, 1.5]
 
@@ -67,7 +70,7 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 		_sparked = 0
 		view.stage.figures.pressed_for = view.look.number(&"DROP_LIES")
 		if e < 0:
-			_pin_two(before, fell)
+			_pin(before, fell)
 	if jump or not view.at_event() or view._what.is_empty() or before.is_empty() or RaidBoardMarks.fresh_box(before, frame) < 0:
 		return
 	for q: Dictionary in view.look.list(view._what["list"]):
@@ -75,14 +78,16 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 			view.marks.route.hold_back(view.look.drop_seconds + float(q["after"]) + float(q["to"]))
 
 
-## Two of those under the container of street `e` stay in sight at that edge of it that looks to the camera.
-func _pin_two(before: Dictionary, e: int) -> void:
+## Those under the container of street `e` stay in sight at that edge of it that looks to the camera, no more than three.
+func _pin(before: Dictionary, e: int) -> void:
 	var boxes := view.stage.props.boxes
 	if not boxes.down.has(e):
 		return
 	var ends := boxes.ends(e)
 	var along := (ends[1] - ends[0]).normalized()
 	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	if along.dot(Vector2(sin(eye), cos(eye))) < 0.0:
+		along = -along  # to the right in the picture
 	var out := along.orthogonal()
 	if out.dot(Vector2(-cos(eye), sin(eye))) < 0.0:
 		out = -out
@@ -93,13 +98,19 @@ func _pin_two(before: Dictionary, e: int) -> void:
 			if (RaidBoardRams.unit_of(before, id).get("kind", "") == "TROOPER") == walks:
 				ids.append(id)
 	var high := view.look.body_high * view.look.low_bulk
+	var long := ends[0].distance_to(ends[1])
 	var edge := boxes.spot(e) + out * view.look.box_size.z * view.look.low_bulk * 0.5
-	for i in mini(2, ids.size()):
-		var walks: bool = RaidBoardRams.unit_of(before, ids[i])["kind"] == "TROOPER"
-		var chest := i == 0
-		var up := Vector3(out.x, 0.0, out.y) * (1.0 if chest else -1.0)
-		var lies := Basis(up.cross(Vector3.UP), up, Vector3.UP).rotated(up.cross(Vector3.UP), RAISED if chest else 0.0) if walks else Basis(Vector3.UP, atan2(out.x, out.y))
-		view.stage.figures.pins[ids[i]] = {"at": edge + along * (ends[0].distance_to(ends[1]) * ALONG * (1.0 if chest else -1.0)) + out * high * ((-FEET_IN if chest else FEET_OUT) if walks else 0.0), "high": LIES_HIGH if walks else 0.0, "basis": lies, "flat": 1.0 if walks else LOW}
+	var walked := 0
+	for i in mini(PLACES.size(), ids.size()):
+		if RaidBoardRams.unit_of(before, ids[i])["kind"] == "TROOPER":
+			var chest := walked == 0
+			walked += 1
+			var up := Vector3(out.x, 0.0, out.y) * (1.0 if chest else -1.0)
+			var lies := Basis(up.cross(Vector3.UP), up, Vector3.UP).rotated(up.cross(Vector3.UP), RAISED if chest else 0.0)
+			view.stage.figures.pins[ids[i]] = {"at": edge + along * long * PLACES[i] + out * high * (-FEET_IN if chest else FEET_OUT), "high": LIES_HIGH, "basis": lies, "flat": 1.0}
+		else:  # as wide as the street: its near half is out, tipped up, its back with the sign to the camera
+			var over := Basis(Vector3.UP, atan2(out.x, out.y)).rotated(Vector3(along.x, 0.0, along.y), TIPPED * signf(Vector3(along.x, 0.0, along.y).cross(Vector3.UP).dot(Vector3(out.x, 0.0, out.y))))
+			view.stage.figures.pins[ids[i]] = {"at": edge + along * long * PLACES[i] + out * high * BIG_OUT, "high": 0.0, "basis": over, "flat": LOW}
 
 
 ## The blow is a light, and the truck throws sparks for a while.

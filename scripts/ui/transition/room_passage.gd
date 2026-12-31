@@ -23,6 +23,8 @@ signal opened
 signal door_shuts(k: float)
 ## The page of the room comes over it: `k` of it is there (`show` of a passage).
 signal page_shows(k: float)
+## An elite's room beats once: `k` 1 all of its light is red, 0 it is its own again.
+signal beats(k: float)
 ## The light comes back on an elite: its wheel `foe` times its size, everything else at `level` of its light (1, 1 = the fight).
 signal elite_stands(foe: float, level: float)
 ## The elite's word lands on the fight.
@@ -213,7 +215,10 @@ func _apply_in() -> void:
 	# The street loses its power behind us; a room that is a place of its own (`cut`) stands in all of its colour in the end.
 	var push := float(_common["push_power"])
 	view.passage_power(lerpf(lerpf(1.0, push, minf(1.0, u * 3.0)), float(_plan.get("cut", push)), smoothstep(0.6, 1.0, u)))
+	# A room that is lit for the page on its wall (the shop) shines on the way there (`shine` times), so that its window is no dark hole.
 	view.passage_light(lerpf(float(_common["answer_energy"]), float(_common["arrive_energy"]), NetrunCameraRig.ease(u)))
+	if _plan.has("shine"):
+		view.passage_shine(lerpf(float(_plan["shine"]), 1.0, smoothstep(0.6, 1.0, u)))
 	if _plan.has("floors"):
 		# The building goes on floor by floor from the street up, in hard steps.
 		view.passage_floors(_span("floors"))
@@ -228,18 +233,17 @@ func _apply_in() -> void:
 	var level := whole if d <= 0.0 else (lerpf(whole, still, 0.6) if d < 0.5 else still)
 	view.modulate = Color(level, level, level)
 	view.passage_pool(d if _plan.has("ring") else 0.0)
-	if _plan.has("dark"):
+	if _plan.has("beat"):
 		_apply_elite()
 	if _plan.has("hand") and _t >= _at("hand", 0) and not _opened:
 		_opened = true
 		opened.emit()
 
 
-## The elite's heartbeat: the room's light goes out but for a red rest of it; then its wheel stands there alone, too big; it settles,
+## The elite's heartbeat: as the door shuts all of the room's light turns red and goes back in steps, and nothing goes dark; then its wheel, too big; it settles,
 ## our side lights up in two steps, its word lands.
 func _apply_elite() -> void:
-	if _t >= _at("dark", 0) and _t < _at("dark", 1):
-		view.modulate = Palette.HARM * Color(float(_plan["dark_level"]), float(_plan["dark_level"]), float(_plan["dark_level"]), 1.0)
+	beats.emit(0.0 if _t < _at("beat", 0) else snappedf(1.0 - _span("beat"), 0.25))
 	if not _page_sent:
 		return
 	var lit := _span("light")
@@ -327,6 +331,7 @@ func _finish(skipped: bool) -> void:
 			# A press may end the way in anywhere: the room stands in the light it would have had.
 			view.passage_power(float(_plan.get("cut", _common["push_power"])))
 			view.passage_light(float(_common["arrive_energy"]))
+			beats.emit(0.0)
 		view.passage_end()
 	ui_changed.emit(1.0)
 	ended.emit(skipped)

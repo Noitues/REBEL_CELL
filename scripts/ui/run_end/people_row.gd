@@ -1,10 +1,13 @@
 class_name PeopleRow
 extends Control
 ## The crew as a row of photos (storyboard H5): the lost ones crossed out, coming in from both sides to the one that has just
-## gone out; or the living ones, whole, walking out to the left. A function of the numbers it is given; view only.
+## gone out; or the living ones, whole, who come up to us and are laid face down. A function of the numbers it is given; view only.
 
 ## Where the row hangs (its middle, share of the height).
 var high := 0.0
+## Where the living lay before they come to us, by name: the middle on the screen, the width (px) and the turn (degrees) of each one's photo in the city's
+## hand. Who is not in it comes up from below.
+var seats: Dictionary[String, Vector4] = {}
 var _look: RunEndLookData = null
 var _photos: Array[RunnerPhoto] = []
 var _new: int = -1
@@ -60,12 +63,25 @@ func drop(k: float) -> void:
 		_put(_photos[i], _place(i) + Vector2(0.0, size.y * own * own), _look.row_scale, _tilt(i) * (1.0 + own * 3.0), 1.0)
 
 
-## They walk out to the left, whole, one after another, 0 .. 1.
-func leave(k: float) -> void:
+## The living, by our own hand, one after another from the left: they come up out of the city's hand (`up`, 0 .. 1), are turned face down (`turn`) and
+## taken off the table again (`off`).
+func ours(up: float, turn: float, off: float) -> void:
+	var by := minf(_look.stop_scale, size.x * _look.stop_wide / maxf(1.0, _photos.size() * _look.photo_px.x * _px() * (1.0 + _look.row_gap)))
 	for i in _photos.size():
-		var n := _photos.size()
-		var own := clampf(k * (1.0 + 0.5 * (n - 1)) - 0.5 * i, 0.0, 1.0)
-		_put(_photos[i], _place(i) - Vector2(size.x * own * own, 0.0), _look.row_scale, _tilt(i) - 4.0 * own, 1.0)
+		var p := _photos[i]
+		p.turned = smoothstep(0.0, 1.0, _own(turn, i))
+		var gone := _own(off, i)
+		var way := smoothstep(0.0, 1.0, _own(up, i))
+		var under := Vector2(0.0, size.y * (1.0 - high) + p.size.y)
+		var to := _place(i, by)
+		var seat: Vector4 = seats.get(p.caption.to_upper(), Vector4(to.x, to.y + under.y, by * p.size.x, _tilt(i)))
+		_put(p, Vector2(seat.x, seat.y).lerp(to, way) + under * gone * gone, lerpf(seat.z / maxf(1.0, p.size.x), by, way), lerpf(seat.w, _tilt(i), way), 1.0)
+		p.scale.x *= maxf(absf(cos(PI * p.turned)), 0.02)
+
+
+## What photo `i` has of a move that goes along the row, each starting half way through the one before it.
+func _own(k: float, i: int) -> float:
+	return clampf(k * (1.0 + 0.5 * (_photos.size() - 1)) - 0.5 * i, 0.0, 1.0)
 
 
 ## When photo `i` comes: the nearest to the new one first, left before right.
@@ -86,8 +102,8 @@ func _put(p: RunnerPhoto, middle: Vector2, by: float, tilt: float, a: float) -> 
 	p.visible = a > 0.0
 
 
-func _place(i: int) -> Vector2:
-	var step := _look.photo_px.x * _px() * _look.row_scale * (1.0 + _look.row_gap)
+func _place(i: int, by: float = _look.row_scale) -> Vector2:
+	var step := _look.photo_px.x * _px() * by * (1.0 + _look.row_gap)
 	return Vector2(size.x * 0.5 + (float(i) - (_photos.size() - 1) * 0.5) * step, size.y * high)
 
 

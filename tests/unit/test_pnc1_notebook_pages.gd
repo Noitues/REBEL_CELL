@@ -142,6 +142,7 @@ func test_the_netrun_complete_page_is_the_stolen_documents() -> void:
 	v.refresh(g)
 	assert_not_null(v.find_child("ReportSheet", true, false), "the corporation's incident report")
 	assert_not_null(v.find_child("Letterhead", true, false), "on its letterhead")
+	assert_eq((v.find_child("CorpName", true, false) as Label).text, "SOLACE BIO", "from the one enemy")
 	assert_gt(v.find_children("Redaction", "ColorRect", true, false).size(), 0, "with redaction bars")
 	assert_not_null(v.find_child("GoodsHeader", true, false), "the stolen goods list")
 	assert_not_null(v.find_child("ConspiratorsHeader", true, false), "and the suspected conspirators")

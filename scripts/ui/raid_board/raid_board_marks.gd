@@ -311,6 +311,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.arrows.stands.clear()
+	stage.props.arrows.more = not beads.power_for(RaidBoardVoice.ORDERS, f).is_empty()
 	for u: Dictionary in f["units"]:
 		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
@@ -1670,7 +1671,7 @@ func _draw_over() -> void:
 			continue
 		if live.has(i):
 			_armed(at, 14.0 * s)
-		RaidBoardGlyphs.feature(_over, f["type"], at, 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(at))
+		RaidBoardGlyphs.feature(_over, f["type"], at, 11.0 * s, look.plan_line.darkened(0.0 if live.has(i) else look.unused_dark * (1.0 - minf(1.0, stage.in_use.light[int(f["street"])]))), used.has(float(i)) or _crowded(at))
 	if stage.near() < 0.95 and not _taken(RaidBoardPart.WALLS):
 		for e: float in _now["roadblocks"]:
 			if stage.works.is_gate(int(e)) or (hands.held == RaidBoardHands.DRIVE and hands.from == int(e)):
@@ -2007,6 +2008,13 @@ func _walker(u: Dictionary) -> void:
 
 ## The unit of frame `f` that has the shortest way to a site they are after and still stands (-1: nobody). Who walks the wrong way does not count.
 func _nearest(f: Dictionary) -> int:
+	if not (f["routes"] as Array).is_empty() and not (f["routes"][0] as Array).is_empty():  # the rules' word: who is there first, the one whose way is drawn
+		var lead := -1
+		for u: Dictionary in f["units"]:
+			if not u["out"] and int(u["back"]) <= 0 and int(u["corner"]) == int(f["routes"][0][0]) and (lead < 0 or int(u["id"]) < lead):
+				lead = int(u["id"])
+		if lead >= 0:
+			return lead
 	var shut := RaidBoardShutWays.of(f)
 	var out := -1
 	var least := INF
@@ -2029,7 +2037,19 @@ func _nearest(f: Dictionary) -> int:
 
 ## The colour of a unit's symbol: the enemy's red, only dimmer in the dark.
 func _tint(u: Dictionary) -> Color:
-	return look.enemy.darkened(0.12) if u["dark"] and int(u["back"]) <= 0 and stage.near() < 0.5 else look.enemy
+	if stage.near() >= 0.5:
+		return look.enemy
+	return look.enemy.darkened(maxf(0.12 if u["dark"] and int(u["back"]) <= 0 else 0.0, _behind(u) * look.tail_dark))
+
+
+## How far (0 to 1) unit `u` hangs behind the first of them, by the streets it has to walk.
+func _behind(u: Dictionary) -> float:
+	return stage.in_use.lag(int(u["id"]), first) if first >= 0 else 0.0
+
+
+## How large the symbol of `u` is drawn on the map: the first of them largest, the tail smallest. A part may ask for its own size on top.
+func _size_of(u: Dictionary) -> float:
+	return float(sizes.get(int(u["id"]), 1.0)) * lerpf(look.front_size, look.tail_size, _behind(u))
 
 
 ## Whether unit `u` is seen turned round and walks the wrong way: its symbol is hollow. Whoever has not heard the order yet is not.
@@ -2270,6 +2290,17 @@ func _clear_ways() -> void:
 	stage.props.clear_ways(ways, look.body_high * look.low_bulk * ROOM_MADE_BY, stage.near() < 0.01)
 
 
+## Where the units in the picture are drawn (city metres), from the street; none from above.
+func _drawn(out: Dictionary) -> Array[Vector2]:
+	var all: Array[Vector2] = []
+	if stage.near() > 0.0:
+		var seen := stage.room().grow(stage.px(look.body_high * stage.bulk))
+		for q: Dictionary in out.values():
+			if seen.has_point(stage.pixel(q["at"])):
+				all.append(q["at"])
+	return all
+
+
 ## City points in the picture where foam, flames and lamp posts make room: the units, those who are about to be out, the containers.
 func _in_the_way() -> Array:
 	var all: Array = stage.props.boxes.ground() + _doomed.map(func(q: Dictionary) -> Vector2: return q["from"]) + _spots.values()
@@ -2363,6 +2394,7 @@ func _stand(delta: float) -> void:
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
 	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall())
+	stage.keep_in_sight(_drawn(out))
 
 
 ## The way `way` for one who stands at `from` and will stand at `to`: beside its corners, and never back to a corner it has passed.
@@ -2397,7 +2429,7 @@ func held(u: Dictionary) -> Dictionary:
 
 func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 	var id := int(u["id"])
-	var r := look.unit_px * k() * big * float(sizes.get(id, 1.0))
+	var r := look.unit_px * k() * big * _size_of(u)
 	if r < 1.0:  # nothing to see yet
 		return
 	var told := _told(u)
@@ -2410,7 +2442,7 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
 		r *= 1.0 + FIRST_GROWS * beat
 	for i in 3:  # each symbol is a lamp: it glows on the map too
-		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
+		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), (0.07 + 0.03 * i) * (1.0 - 0.8 * _behind(u))), true, -1.0, true)
 	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if RaidBoardHeaps.is_mark(big) and int(held(u)["hold"]) > 0 else Palette.CLEAR)
 	if not RaidBoardHeaps.is_mark(big):
 		beads.below(_icons, u, at, r)
@@ -2421,12 +2453,12 @@ func _next(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array, ot
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(int(u["id"]), u)
-	beads.next(_icons, u, at + told.get("by", Vector2.ZERO), look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0)), mates, others)
+	beads.next(_icons, u, at + told.get("by", Vector2.ZERO), look.unit_px * k() * big * _size_of(u), mates, others)
 
 
 ## How many symbol `u` at `at` (px) stands for, `big` large: on its lower right, with the edge of its own colour.
 func _count(u: Dictionary, at: Vector2, count: int, big: float) -> void:
-	var r := look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0))
+	var r := look.unit_px * k() * big * _size_of(u)
 	var font := Palette.display()
 	var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
 	var by: Vector2 = _told(u).get("by", Vector2.ZERO)

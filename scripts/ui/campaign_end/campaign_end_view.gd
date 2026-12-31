@@ -35,7 +35,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	WorldPanels.here(self, &"city")
+	WorldPanels.here(self, &"over")
 
 
 ## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `p_told`: see `HqCaseFile`. `prints`:
@@ -85,6 +85,13 @@ func _keep(end: RunEndStage) -> void:
 	_stage = end
 	if _run == null or not _run.running():
 		_let_go()
+
+
+## The run that ended the campaign is still in the picture (`end`): its words fall off, its place stays until the camera is up.
+func take_over(end: RunEndStage) -> void:
+	end.carry_to(self)
+	end.fall_off()
+	_stage = end
 
 
 func _let_go() -> void:

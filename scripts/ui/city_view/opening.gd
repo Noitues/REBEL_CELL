@@ -74,7 +74,7 @@ func knock(t: float) -> float:
 
 ## The word's size and strength (0: it is not there), and how far it knocks the picture.
 func slap(t: float) -> Vector3:
-	var s := t - (look.hq_word if hq else look.word)
+	var s := t - (look.hq_word if hq else look.word_alone if places.is_empty() else look.word)
 	if s < 0.0:
 		return Vector3.ZERO
 	var down := clampf(s / look.slap, 0.0, 1.0)

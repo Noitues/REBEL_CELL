@@ -20,7 +20,7 @@ varying vec3 at;
 varying flat vec3 tone; // its colour: black, and it is not lit
 varying flat vec4 what;
 varying flat vec4 street;
-varying flat vec2 cam_way; // the way to the camera, flat, 1 long
+varying flat vec2 view_way; // the way to the camera, flat, 1 long
 varying float gone; // metres from it, towards the camera
 varying float away; // for a pool: metres before the wall
 
@@ -28,7 +28,7 @@ void vertex() {
 	what = CUSTOM0;
 	street = CUSTOM2;
 	vec3 e = INV_VIEW_MATRIX[2].xyz;
-	cam_way = normalize(e.xz);
+	view_way = normalize(e.xz);
 	float lean = length(e.xz) / max(e.y, 0.2); // how far before it a thing stands in the wet, for each metre it is high
 	vec2 out_of = NORMAL.xz, d = vec2(-out_of.y, out_of.x);
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -46,15 +46,15 @@ void vertex() {
 		lit *= step(rb_hash(vec2(UV2.y, UV2.x)), 0.78); // the others are shut
 		tone = rb_neon(rb_hash(vec2(UV2.y, UV2.x + 3.0)));
 	}
-	if (what.x < 1.5) lit *= smoothstep(0.05, 0.3, dot(out_of, cam_way)); // what looks away from us: nobody would see where that light comes from
+	if (what.x < 1.5) lit *= smoothstep(0.05, 0.3, dot(out_of, view_way)); // what looks away from us: nobody would see where that light comes from
 	tone *= lit;
 	gone = UV.y * (what.x == LAMP ? 20.0 : what.w * lean + smear);
 	away = UV.y * before;
 	if (what.x == POOL) p.xz += (d * UV.x * (what.y + 5.0) + out_of * away) * metre;
-	else if (what.x == SHOP) p.xz += (d * UV.x * what.y + cam_way * gone) * metre;
+	else if (what.x == SHOP) p.xz += (d * UV.x * what.y + view_way * gone) * metre;
 	else {
-		vec2 right = vec2(cam_way.y, -cam_way.x);
-		p.xz += (right * UV.x * (what.x == LAMP ? 1.6 : max(1.4, what.y * abs(dot(d, right)) + 0.4)) + cam_way * gone) * metre;
+		vec2 right = vec2(view_way.y, -view_way.x);
+		p.xz += (right * UV.x * (what.x == LAMP ? 1.6 : max(1.4, what.y * abs(dot(d, right)) + 0.4)) + view_way * gone) * metre;
 	}
 	what.zw *= lean;
 	if (lit <= 0.0) p = vec3(0.0, -1000.0, 0.0);
@@ -67,7 +67,7 @@ void fragment() {
 	float from_mid = abs(dot(at.xz - street.xy, vec2(-line.y, line.x))) / metre;
 	float road = from_mid < road_half ? 1.0 : (from_mid < walk_half ? 0.6 : 0.42); // slabs and yards give back less than asphalt
 	float wet = from_mid < road_half ? rb_wet(m) : 0.0;
-	vec2 q = vec2(dot(m, vec2(cam_way.y, -cam_way.x)), dot(m, cam_way)); // to the right, and towards the camera
+	vec2 q = vec2(dot(m, vec2(view_way.y, -view_way.x)), dot(m, view_way)); // to the right, and towards the camera
 	float ripple = rb_noise(vec2(q.x * 0.1, q.y * 1.0 - rc_time(TIME) * 0.35)), much = 0.0;
 	vec3 c = tone;
 	if (what.x == POOL) {
