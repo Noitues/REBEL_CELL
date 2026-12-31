@@ -21550,3 +21550,13 @@ Open questions for the designer:
 - The city map's two words beside the hand are doors: HQ opens the table of notebooks, MARKET its WAR CHEST; the credits stand beside them. The hand is always the people. The old MENU sticker is gone: PAUSE, HQ and CREW are the panels' tabs, and they come when the city has told what a run brought.
 - One word per act: JACK IN starts a netrun, MOVE IN and BACK TO x answer where the runner stays, SEND IT only ends a turn, NETRUN is the run, CONTINUE goes on with a saved campaign.
 - A wedge of ours is painted once, where it stands then, and takes that paint along when the wheel turns: blots, torn edge, splashes and dried drips turn with it, nothing jumps after a spin. Only the blurred icon under the sign stays upright (`FwWedgePaint.draw_mist`).
+
+### The pages of a netrun as one picture (orchestrator's order after the blind critics' 6.2 / 6.8, 2026-12-31)
+
+- The street keeps its light and warmth while a choice is open: `window_back` (0.1, 0), a picked room takes almost nothing from the rest (`hover.cut_level` 0.82, `cut_desat` 0.06), the rooms' own light 1.0. The overview looks down on the street from higher (`overview_pitch` 4 -> 14, `overview_up` 95): city up to the bar and roofs in front instead of empty sky and road.
+- Words of rooms shrink together where rooms stand close (`RoomWords.LEAST`), so that none covers another in the overview.
+- The end of a fight is the stamp and one CONTINUE sticker: the black box under VICTORY and its line of numbers are gone.
+- From outside, a house is open only where one looks through the room's window (`ws_hole` takes the eye): the wall beside the window stays, and with it no part of a ring hangs over the wall.
+- Cards still in the draw pile are painted ahead too, one a picture: no plate stands in for a card on a new turn.
+- Shop, layout untouched: the counter goes on to the window's edges under warm, cyan and magenta light; the clerk's lines are larger, whole and lighter. Who carries an implant is said as "works for OZZY".
+- Stash: in the middle, its UPGRADE sticker large on the note. A single implant of a reward has its note beside it; the log is written larger; the room behind is lighter (`BACKDROP_DIM` 0.34). A note under a chip is as tall as its text.

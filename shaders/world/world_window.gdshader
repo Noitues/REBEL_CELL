@@ -19,7 +19,7 @@ void vertex() {
 void fragment() {
 	vec2 s = ws_uv(at.xz), f = UV;
 	float up = at.y * 10.0, lit = ws_lit(s.x), luck = UV2.x;
-	if (up > lit || ws_hole(at)) discard;
+	if (up > lit || ws_hole(at, CAMERA_POSITION_WORLD)) discard;
 	float px = max(fwidth(f.x), fwidth(f.y)), near = 1.0 - smoothstep(0.06, 0.2, px);
 	float leaves = UV2.y > 1.5 ? 3.0 : 2.0, leaf = fract(f.x * leaves);
 	float frame = max(step(min(f.x, 1.0 - f.x), 0.05), step(min(f.y, 1.0 - f.y), 0.07));
