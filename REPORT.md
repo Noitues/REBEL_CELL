@@ -1,5 +1,25 @@
 # Report of group runend (newest first)
 
+## Report 24: the two raid waits, 2.8 s each; for 33, not for 32
+
+**36784a73bc** on `claude/helper-runend`, one commit on top of 139b8077ac, still batch 30. **32 stays with 139b8077ac.** I bring this onto 32 when it is out, mend the ring there, run the wide check and then hand you one hash for 33.
+
+| Joint, from the second raid on | Your limit | First raid (as before) | Now |
+|---|---|---|---|
+| TO THE POSTS -> START | 3.0 | 4.0 | 2.8 |
+| KEEP -> city | 3.0 | 4.0 | 2.8 |
+
+- **TO THE POSTS:** the board had a short opening for later raids already. The campaign never asked for it, because nobody told the board that a raid had been opened before. Now it is told.
+- **KEEP:** the way back runs 1.75 times as fast; same pictures, nothing cut, a press ends it.
+
+**Tests:** test_raid_from_city 1, test_cityraid_joined 5, test_city_round 11, test_raid_left 2, 0 failing; the check for the short opening fails on the old code. No wide check of this hash yet.
+
+**Films:** `films/evening_raid_later.mp4` (the raid part as a later raid), strips of every second frame `films/to_the_posts_later.jpg` and `films/keep_to_city_later.jpg`. The first raid's length is in `evening_raid_after.mp4`.
+
+**Seen, not mended:**
+1. **The lost ground turns red in one picture.** After KEEP it goes dark, stays dark while the camera goes up, and becomes red at once when MARKET comes. The colours are city's; I look at it on 32 and mend it there if it is still so, unless you say it is city's.
+2. **The campaign does not remember what a raid has shown.** The names of combos and the kinds of traps are shown at first-time length again in every raid: the board can take the list of what was seen, but it is always handed an empty one, and it is not saved. This touches the save. **Question for you:** mine, or cityraid's?
+
 ## Report 23: the final numbers on film, all inside your limits
 
 At **139b8077ac** (the hash you have for 32), a later run on batch 30, 12 fps:
