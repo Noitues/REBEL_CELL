@@ -16,7 +16,11 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 
 **Much faster in full raids (the commit after J2.13):** in late raids with 27 of them, one search for RUN's stops took up to 17 s (26 with other programs beside it), and RUN would have waited for it. The ways round shut corners were worked out afresh at every step, though the corners only count down. Now they are kept (`RaidBDetours`), and a step with a shut corner takes 0.3 ms instead of 15. 279 raids, 25,058 moves compared again, 0 differ. The worst step I still know takes about 4 s (19 roadblocks, so very many moves to try), another about 2 s (a real endless loop of FALSE ORDERS). On average it is well under 0.2 s, on a worker.
 
-**The selected tests of J2.13:** 194 of 196 pass. The two others are `Settings.by_mouse` and `test_raid_live` (a folded corner without area, `raid_board_hand_marks.gd`), both in cityraid's hands. Pre-commit stops at the first of them, so I ran the selected tests by themselves.
+**The selected tests of J2.13:** 194 of 196 pass. The two others are `Settings.by_mouse` and `test_raid_live` (a folded corner without area, `raid_board_hand_marks.gd`), both in cityraid's hands. Pre-commit stops at the first of them, so I ran the selected tests by themselves. cityraid has mended both since.
+
+**Merged:** the joined game and batch 23 of the hub (`61e6c9cd4`). Only the test list conflicted; every entry of yours and mine is in it. **My branch can join as it is:** nothing in the game calls the raid's rules yet.
+
+**Tests:** the recorded raids took 4 minutes in one script. The 13 longest have their own now (`test_raid_b_raid_long`, full tier); the other 41 stay in the fast tier (about 80 s).
 
 ## 2026-12-31: state of the port of the raid's rules (you asked for it)
 
