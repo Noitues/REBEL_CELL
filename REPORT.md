@@ -1,5 +1,21 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, levels and /root in the joined game (58b62aa5c, claude/helper-answer)
+
+- **Merged in:** your hub e6828fa4b, fight 6c65c9687, city b85db6b87, panels f1f4516ac. The wide test run on this hash is still going; its result comes here. Wait for it before you take the hash.
+- **A level can be given in the game.** On the city map, the sign on a photo or the waiting sign opens CREW at that person: the photo flies to the page, the talent is picked, the photo goes home (`LevelWay`).
+- **/root is on the table of notebooks** (`RootWay`). The house's coin grows into the wheel on the cover of `/root`. If a doctrine waits, the book opens by itself; the torn piece slams onto the wheel;
+  when HQ closes, the wheel shrinks back into the house. Film (lab, before the last merges): `films/G2_on_the_table.mp4`.
+- **What the wheel gets from me when a doctrine is picked:** a wheel with the old doctrines, the piece flying from where it lay to its painted place, a flash and a knock, then the wheel with the new one. Panels has nothing to add.
+- **`BHqScreen` can go** as far as I am concerned: nothing of mine uses it any more. I have told panels.
+- **Other groups' files I changed:** `b_game.gd` (`open_hq`), `b_city_page.gd` and its test, `city_hand.gd`. For `panel_roster_page.gd` I took panels' newer version. `CURRENT.md` needs no new row from me.
+- **Checks on 58b62aa5c:** smoke 0; 66 tests nearest to the change pass, panels' table test among them.
+- **Earlier wide run (feb471115, 165 scripts):** no failing test in the half that finished. The other half was killed for lack of memory while I was filming; of its 84 scripts run again alone, 83 pass.
+  `test_raid_route` failed there (12); on the merged tree it passes (16). I did not look for the cause in the old hash.
+- **Not checked yet:** the whole way (level, then doctrine) as a film in the played game; so far its doctrine half is covered by a test and by the lab film only.
+
+**For the designer, open (in DECISIONS):** when HQ was opened because a doctrine waited, it closes by itself once the doctrine is on the wheel. Default: it stays so.
+
 ## 31 Dec, the level rule is in the joined tree (bd7335123, claude/helper-answer)
 
 - **Take feb471115, not bd7335123:** the rule's two numbers lay in `b_cell_config.tres`, which the importer rewrites and which then lost them. They are in `content/config/b_levels_config.tres` now.
