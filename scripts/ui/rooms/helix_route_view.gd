@@ -38,6 +38,7 @@ func _refresh(animate: bool, seconds: float) -> void:
 		overlay.target_word = Vector2(HelixRouteData.helix()["target"][0], HelixRouteData.helix()["target"][1])
 		overlay.add_sibling(powers)
 		powers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	(rig as HelixRouteRig).offer(_state["options"])
 	var next := -1.0
 	for id: String in _state["options"]:
 		next = float(data.rooms()[id]["floor"])

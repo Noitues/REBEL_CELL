@@ -118,8 +118,8 @@ vec3 behind(vec3 p, vec3 face, vec3 d, vec3 light, float on) {
 		float cell = u / (storey.z * 0.62), up = (q.y - low) / (top - low), x = fract(cell) - 0.5;
 		float px = clamp(fwidth(p.y) / storey.z * 2.0, 0.02, 0.4);
 		float tank = step(abs(x), 0.40);
-		c = mix(vec3(0.05, 0.10, 0.10), light * (up < 0.2 ? 0.85 : (up < 0.5 ? 0.5 : 0.3)), tank);
-		c += ICE * 1.05 * tank * twist_at(x, up * 3.4 + floor(cell) * 1.7, px);
+		c = mix(vec3(0.05, 0.10, 0.10), light * (up < 0.2 ? 0.55 : (up < 0.5 ? 0.30 : 0.16)), tank);
+		c += mix(ICE, light, 0.6) * 0.34 * tank * twist_at(x, up * 3.4 + floor(cell) * 1.7, px);
 		if (up > 0.94) c = ICE;
 	} else if (d.y < 0.0) {
 		c = mix(ICE * 0.5, light * 0.75, 0.45 + 0.4 * deep);
@@ -209,7 +209,7 @@ vec3 wet_ground(vec3 p, vec3 d, float lit, vec3 light) {
 vec3 near_look(vec3 p, vec3 n, vec3 d, vec3 light, float on, float more, bool bridge, bool crown, float red, float in_it, float fifth) {
 	float grazing = 1.0 - abs(dot(n, d));
 	if (kind == 1 && p.y > storey.x + 26.6 * storey.y && distance(p.xz, middle) < 1.6) return light_column(p, d, light, on);
-	if (kind == 1) return mix(vec3(0.03, 0.05, 0.05), mix(ICE, light, 0.35) * 1.45 * more, on);
+	if (kind == 1) return mix(vec3(0.03, 0.05, 0.05), mix(ICE, light, 0.55) * 0.92 * more, on);
 	if (bridge) return bridge_tube(p, n, d, light, on);
 	if (crown) return crown_hall(p, n, d, light, on);
 	if (kind == 2) return behind(p, n, d, light, on);

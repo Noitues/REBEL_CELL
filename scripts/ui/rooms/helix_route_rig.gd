@@ -13,6 +13,7 @@ var on_street := false
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
+var _offered: Array = []
 var _seen: Array[String] = []
 var _bloom_now := INF  # metres above the ground
 var _bloom_goal := 0.0
@@ -170,12 +171,19 @@ func close_hall() -> void:
 		_show_room(was)
 
 
+## The rooms one can choose now: they shine, all the others stand back.
+func offer(ids: Array) -> void:
+	_offered = ids.duplicate()
+	for id in halls:
+		_show_room(id)
+
+
 func _show_room(id: String) -> void:
 	if not halls.has(id):
 		return
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	halls[id].set_light(lit, _drain if id == _hall_id else 0.0)
-	halls[id].set_shine(1.0 if id == _hall_id else float(HelixRouteData.helix()["shine"]))
+	halls[id].set_shine(1.0 if id == _hall_id else float(HelixRouteData.helix()["offered" if id in _offered else "shine"]))
 	halls[id].set_walked(room_walked_of(id))
 	halls[id].set_door(room_door_of(id))
 
