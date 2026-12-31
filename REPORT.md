@@ -1,5 +1,23 @@
 # Report: city (newest first)
 
+## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
+
+**`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
+
+**Film: `films/city_round_joined.mp4`, 37 s:** city, down into the street, a room, its fight, reward, out of the room, the street turns ours, TAKEN, the loot over the street, up into the city, MOVE IN. No cut, no wall. Still true: one room is played and won by the test key, then the rest of the street counts as cleared.
+
+**Your four points**
+1. The cut after a won site: gone, with runend's part.
+2. The flare after a raid on film: waits for cityraid. They build slice 4 on `c82e81646`; I told them where to join.
+3. MENU, ROSTER and ARCHIVE of old are still in this film: they go with batch 23. Then I do HQ and MARKET with the credits, the rule that all of it waits for the news, and look that none is left.
+4. `test_sc4a_dev_strip`: **491 s before, 69 s now**. After every spin each of our wedges was painted anew, pixel by pixel, because the paint hung on the wedge's number: 518 paintings in 506 moves. Now it belongs to the place on the ring and the type, and is kept: at most about 60. The painting itself is a quarter faster, byte for byte the same (60 compared). **The player gains too:** that was a stop of up to some seconds here after a turn. What changes to the eye: after a spin a wedge has the blots of its new place. Not 20 s: the rest is 60 first paintings, 19 rooms and the rules' own test. The manifest says 69 now. Files of fight: `fw_wheel_view.gd`, `fw_wedge_paint.gd`.
+
+**Words:** done in the port's map (MOVE IN, BACK TO x), the bar and the loss page (NETRUN), the bots' lists. Open: one line in `exit_dialogs.gd` ("BREACH on the title picks it up"); panels rewrote it, so I do it on batch 23. "Run health" and "runs the street" I left.
+
+**Seen in the film, not mine alone:** the bar over the loot says Heat 3 already, the city then starts at 0 and counts to 3. Runend's bar or my count should give way; I would let the bar over the loot keep the old number.
+
+**Tests.** 14 scripts round the join: 120 tests, 0 failing. The quick check against `c82e81646`: parse, smoke, content green, tests **red by one**: `test_raid_live` failed in its shard and passed alone. With five of the city's and raid's scripts before it, it passed as well (38 tests). It waits 600 frames for steps worked out on a side thread, so a busy machine may be the reason; not proven. For cityraid. Full suite not run.
+
 ## 31 Dec, 05:30: slice 3 joined with slice 1, their HQ, the level rule, the critics' four points
 
 **Finished: `bb7cd13f7`** on `claude/helper-city`: fight's 6cd214a44 and answer's bd7335123 are merged in. Fight's newer d0dab7c60 (hub batches 19, 20) is not in yet: it is my next step.
