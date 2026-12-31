@@ -32,6 +32,11 @@ static func takes() -> bool:
 	return (forced or CityView3D.can_render()) and FileAccess.file_exists(l.city) and FileAccess.file_exists(l.places) and ResourceLoader.exists(l.districts)
 
 
+## True when the city can be drawn here and somebody has opened it already: a page may lie over it.
+static func stands() -> bool:
+	return takes() and World.of_session().shown() != null
+
+
 ## The places of the city as facts for the World: nobody's ground yet but our HQ's.
 static func places(path: String) -> Dictionary:
 	var out := {}
@@ -64,7 +69,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	world.lend(screen)
 	var now := world.shown() if stay else title  # opening it moves the camera
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
-	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
+	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size if screen.size.y > 0.0 else screen.get_viewport_rect().size)  # a page that is put up with the game has no size yet
 	take(model)
 	show_from(now)
 
@@ -238,6 +243,11 @@ func to_run(site: int, goal: WorldPose) -> CameraPath:
 ## Up out of the street of `site` and home.
 func from_run(site: int) -> CameraPath:
 	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(title, look.run_home, &"land")
+
+
+## Up out of the street of `site` to the stand of the city view.
+func run_to_rest(site: int) -> CameraPath:
+	return CameraPath.new(world.shown()).to(_high(site, world.shown()), look.run_up, &"fall").to(rest, look.run_home, &"land")
 
 
 func _high(site: int, turned: CityPose) -> WorldPose:

@@ -116,25 +116,46 @@ static func home(screen: Control, view: StreetRouteView, change: Callable) -> bo
 	if there == null or not there.visible or not there.rig.is_prepared() or under_way() != null or not TitleCity.takes():
 		return false
 	var b := _begin(screen, TitleCity.new())
-	b._route = there.data as WorldRouteData
-	b._picture.visible = true
-	b._picture.modulate.a = 0.0
 	b._to_title = true
-	b._still = screen
-	screen.process_mode = Node.PROCESS_MODE_DISABLED
-	b._small = b.create_tween()
-	var t := b._small
-	t.tween_property(b._picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
-	if there.room_now() != null or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
-		b._leaves = there
-		b._left_light = Color(there.modulate, 1.0)
-		b._left_cut = there.power_cut_now()
-		b._left_at = there.passage_at() if there.room_now() != null else 0.0
-		b._show_leaving(0.0)
-		t.tween_method(b._show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
-	t.tween_callback(b._in_street.bind(there))
-	t.tween_callback(b._change.bind(change, b._fly_home))
+	b._out_of(screen, there, b._change.bind(change, b._fly_home))
 	return true
+
+
+## From wherever the campaign on `screen` is up to the city view of the new one `facts`, which starts in its place; `change` puts its first page up there.
+## `view`: the street the camera is in (null: in none). False: the caller goes the old way.
+static func up(screen: Control, view: StreetRouteView, facts: CityViewModel, change: Callable) -> bool:
+	if under_way() != null or not TitleCity.takes() or World.of_session().shown() == null:
+		return false
+	var there := view as WorldRouteView
+	var b := _begin(screen, TitleCity.new())
+	b._city.world = b._world
+	var rise := b._rise.bind(facts, change)
+	if there != null and there.visible and there.rig.is_prepared():
+		b._out_of(screen, there, rise)
+	else:
+		b._come_through(rise, true)
+	return true
+
+
+## The picture comes through `screen`, which stands still from now on, and the camera goes out of the room of `there` it may be in; then `then`.
+func _out_of(screen: Control, there: WorldRouteView, then: Callable) -> void:
+	_route = there.data as WorldRouteData
+	_picture.visible = true
+	_picture.modulate.a = 0.0
+	_still = screen
+	screen.process_mode = Node.PROCESS_MODE_DISABLED
+	_small = create_tween()
+	var t := _small
+	t.tween_property(_picture, ^"modulate:a", 1.0, COVER if Motion.animating() else 0.0)
+	if there.room_now() != null or there.passage_power_now() > 0.0:  # an event's page dims the street and leaves the camera in it
+		_leaves = there
+		_left_light = Color(there.modulate, 1.0)
+		_left_cut = there.power_cut_now()
+		_left_at = there.passage_at() if there.room_now() != null else 0.0
+		_show_leaving(0.0)
+		t.tween_method(_show_leaving, 0.0, 1.0, Motion.seconds(&"room_out") if Motion.animating() else 0.0)
+	t.tween_callback(_in_street.bind(there))
+	t.tween_callback(then)
 
 
 ## From the title of `city` up to the city view of the campaign `facts`; `change` puts it up under the standing camera. False: the caller goes the old way.
@@ -365,6 +386,15 @@ func _fly_home() -> void:
 	_leaves = null
 	if _pressed and _run.running():
 		_run.end()
+
+
+func _rise(facts: CityViewModel, change: Callable) -> void:
+	_picture.visible = true
+	_picture.modulate = Palette.NO_TINT
+	_leaves = null
+	_city.take(facts)
+	_run = CameraRun.start(self, _city.run_to_rest(_route.site) if _route != null else _city.to_rest(), _city.show_from)
+	_run.ended.connect(func(_skipped: bool) -> void: _change(change, _across), CONNECT_ONE_SHOT)
 
 
 func _file_goes() -> void:

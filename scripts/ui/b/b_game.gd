@@ -645,8 +645,7 @@ func _bring(key: String, fresh: bool) -> bool:
 	if why != "":
 		_msg.text = why
 		return false
-	stage.leave(true)
-	if not TitleCity.takes() or not RunBridge.across(self, refresh, null, true):
+	if not RunBridge.up(self, stage.view, BCityPage.facts_of(gs).model, refresh):
 		refresh()
 	return true
 
@@ -853,7 +852,7 @@ func refresh() -> void:
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
-	_ground.visible = not on_city
+	_ground.visible = not on_city and not (c.screen == BCampaignState.SCREEN_OPS and TitleCity.stands())
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
 	if stage.show_run(gs):
 		_drop_street_bg()

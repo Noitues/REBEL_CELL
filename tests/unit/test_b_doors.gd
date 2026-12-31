@@ -132,6 +132,8 @@ func test_a_new_campaign_goes_into_the_first_free_slot() -> void:
 	assert_true(_world().shown().same_as(_title().city.core), "beside the one it is about")
 	_title().start_campaign(SEED)
 	await _landed()
+	assert_true(_world().shown().target.is_finite() and _world().shown().wide > 0.0, "the camera stands over the city")
+	assert_false(game._ground.visible, "and the city is under the page that asks who goes first")
 	assert_eq(game.gs.c.seed, SEED)
 	assert_eq(int(game.slots.summary(2)["seed"]), SEED, "saved at once")
 	assert_eq(_read(1), before, "the other one is as it was")
@@ -220,6 +222,8 @@ func test_an_ended_campaign_opens_its_file_over_the_city_and_goes_home_with_the_
 	_title().load_slot(1)
 	var end := game.view as BEndPage
 	assert_not_null(end)
+	assert_eq(end.view.city.ending, TitleCity.Ending.LOST, "it opens in the light it left")
+	assert_false(_burns(5), "nothing burns again for it")
 	await _file(end)
 	assert_true(_world().shown().same_as(end.view.city.far()), "the camera is over the whole city")
 	await _landed()
@@ -272,3 +276,4 @@ func test_a_fight_and_the_campaign_can_be_started_again_from_the_pause() -> void
 	assert_eq(game.gs.inputs.size(), 0)
 	assert_eq(game.save_path, game.slots.path_of(1), "in its own slot")
 	assert_null(_world().street)
+	assert_almost_eq(_world().shown().pitch, _world().look.pitch_deg, 0.01, "the camera went up to the city with it")

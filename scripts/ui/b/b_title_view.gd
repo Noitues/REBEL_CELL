@@ -335,14 +335,18 @@ func _set_off(from: Vector2) -> void:
 	if run != null and RunBridge.down(self, city, from, run, game.refresh, game.stage.is_ready):
 		return
 	if game.gs.c.screen == BCampaignState.SCREEN_END:
-		if RunBridge.across(self, game.refresh):
-			var bridge := RunBridge.under_way()
-			if bridge != null:
-				bridge.ending = city.ending
-				bridge.last_light = city.home_light
+		if RunBridge.across(self, _open_end):
 			return
 	elif RunBridge.to_city(self, city, BCityPage.facts_of(game.gs).model, game.refresh):
 		return
+	game.refresh()
+
+
+## The end of this campaign is put up in the light it has left.
+func _open_end() -> void:
+	var bridge := RunBridge.under_way()
+	bridge.ending = city.ending
+	bridge.last_light = city.home_light
 	game.refresh()
 
 
