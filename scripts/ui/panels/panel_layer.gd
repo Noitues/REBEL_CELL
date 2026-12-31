@@ -17,7 +17,7 @@ const LOOK := preload("res://content/config/panel_look.tres")
 ## Over every scene's own layers, under Fx (100).
 const LAYER := 95
 ## `over`: the campaign is over, only PAUSE still answers something. `moving`: a flight between two places. The pages say what the place it came from said, and nothing can be chosen.
-const MODES: Array[StringName] = [&"city", &"run", &"fight", &"raid", &"moving", &"over"]
+const MODES: Array[StringName] = [&"city", &"run", &"fight", &"raid", &"moving", &"over", &"first"]
 const OPEN := &"panel_open"
 const SWITCH := &"panel_switch"
 const CLOSE := &"panel_close"
