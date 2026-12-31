@@ -34,6 +34,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-12-31 — Raid board: where a dropped container comes down, and who breaks when
+- A container comes down at the end of its street where most of those it hits stand (a tie: where the first of them stands), not in the middle; nobody slides under it.
+- Those it hits at the other end or streets away break after the ones under it.
+
 ### 2026-12-30 — Designer: raid view approved, pause stays, no weapon stickers, who approves what
 - The new raid view (real night city, streets as blueprint) is approved and replaces RAID_R9 (a). The pause menu keeps its look. Weapon and device stickers are dropped.
 - The looks of the netrun and the UI panels are approved in the art session, not on this branch. Everything else is decided here.
@@ -10989,3 +10993,6 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
 - `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
 - `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.
+
+## 2026-12-31 - The light over the city after the win has a warm edge (group "end", orchestrator)
+- `World.tint_front(light)` colours the first step of every light front, for as long as H3 runs (`HqEdgeLookData.front_light`); without a colour it is white-hot as before (city view, raids).
