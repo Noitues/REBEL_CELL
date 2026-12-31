@@ -7,7 +7,7 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 - **One test is red until your `Png16` move is in:** `test_export_no_tools_reads` names exactly that class and nothing else. With the file moved to `scripts/city3d/` (tried, not committed) it is green, and the game was exported that way. Everything else that `check.py pre` chose is green.
 - **Batch 30 is read and comes next.** This was nearly done when it arrived, so I closed it first.
 
-**1. The export: two programs built here with the official templates**, Linux 301 MB, Windows 337 MB (built, not started: no Windows here; and built before the last fixes). The Linux one ran from an empty folder: title, new campaign, crew, guided fight, street, a won fight, its reward, the next street. No script error.
+**1. The export: two programs built here with the official templates**, Linux 301 MB, Windows 337 MB (built, not started: no Windows here; and built before the last fixes). The Linux one ran from an empty folder: title, new campaign, crew, guided fight, street, a fight (lost: the random player), the pictures of the lost run, the next street. No script error.
 
 | Found | Who sees it | Now |
 |---|---|---|
@@ -19,7 +19,7 @@ This file lies on `claude/helper-1`, not on a films branch: this session may pus
 
 - The test now catches classes as well as paths, differing presets, and kit pictures that would not look the same.
 - `scripts/dev/export_smoke.tscn` says ok, but the finished program ignores a scene on its command line: start it with `godot --main-pack`.
-- Not tried: a raid, HQ, the shop and saving in the exported game; macOS; a real graphics card (drawn in software here).
+- Not tried: a won fight and its reward, a raid, HQ, the shop and saving in the exported game; macOS; a real graphics card (drawn in software here).
 
 **2. The playtest bridge** could no longer start a campaign in a window: it pressed START before the page was there. Mended. Still open, for runend: it does not know TO THE CITY on the picture after a lost run and offers the city's moves underneath, after which the next fight never comes. A person just clicks.
 
