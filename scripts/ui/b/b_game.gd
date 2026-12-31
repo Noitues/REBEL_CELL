@@ -1040,9 +1040,9 @@ func _frame_page(under: bool) -> void:
 	_show_card()
 
 
-## In a netrun the runner's card stands for the bar; over its end lies the city's own.
+## In a netrun the runner's card stands for the bar; over its end lies the city's own; a campaign that has not begun has nothing to count.
 func _barless() -> bool:
-	return gs.c.street != null or ending.stage != null
+	return gs.c.street != null or ending.stage != null or gs.c.screen == BCampaignState.SCREEN_OPS
 
 
 ## The name of who is on the street; "" when nobody is.

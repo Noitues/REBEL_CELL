@@ -7,8 +7,7 @@ const RAID_AT := "RAID AT %d"
 const DUE := "RAID"
 const BRINGS := "BRINGS A RAID"
 
-## How far each tooth of a torn edge, and each stroke of the hand, falls short (px).
-const TORN: Array[float] = [0.0, 3.5, 1.0, 5.0, 2.0, 4.0, 0.5, 3.0]
+const TORN := TornTape.TORN
 
 var look: CityViewLookData
 var heat := 0.0
@@ -36,7 +35,8 @@ func x_of(v: float) -> float:
 
 func _draw() -> void:
 	var bar := look.heat_bar
-	_tape(Rect2(bar.position.x - look.heat_tape.x, bar.position.y - look.heat_tape.y, bar.size.x + look.heat_tape.x + look.heat_tape.z, bar.size.y + look.heat_tape.y * 2.0))
+	TornTape.draw(self, Rect2(bar.position.x - look.heat_tape.x, bar.position.y - look.heat_tape.y, bar.size.x + look.heat_tape.x + look.heat_tape.z, bar.size.y + look.heat_tape.y * 2.0),
+			look.heat_paper, look.heat_rib)
 	_marker(bar.position.x, x_of(heat), Palette.HEAT_FLAGGED)
 	var from := x_of(heat)
 	var to := x_of(heat + add * drawn)
@@ -53,14 +53,16 @@ func _draw() -> void:
 		if here:  # the raid's own sign, as on the raid board
 			var m := Vector2(x, bar.end.y + 17)
 			_raid(m, look.heat_raid)
+			var warns := due or (over and drawn >= 1.0)
 			var says := DUE if due else BRINGS if over and drawn >= 1.0 else RAID_AT % l
 			var wide := Palette.display().get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
 			var at := m + Vector2(20.0 if x + 20.0 + wide < bar.end.x else -20.0 - wide, 8)
-			if due or (over and drawn >= 1.0):  # a warning: red letters cut out in white, like the sign
+			if warns:  # red letters cut out in white, like the sign
 				draw_string_outline(Palette.display(), at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, 8, Palette.STICKER_DIE_CUT)
 				draw_string(Palette.display(), at, says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, Palette.SIGN_RED)
-			else:
-				_text(says, at, look.text_name, Palette.TEXT_HI)
+			else:  # in our hand on the tape itself, where the marker has not come yet
+				var long := Palette.pencil().get_string_size(says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+				draw_string(Palette.pencil(), Vector2(x + 7.0 if x + 7.0 + long < bar.end.x else x - 7.0 - long, bar.end.y - 5.0), says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, pen)
 		elif l > heat:
 			_raid(Vector2(x, bar.end.y + 13), look.heat_raid * 0.6)
 	var hand := Palette.pencil()
@@ -71,24 +73,6 @@ func _draw() -> void:
 	draw_string(hand, Vector2(bar.position.x - 10.0 - w, foot + look.text_heat * 0.36), says, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_heat, Palette.HEAT_B)
 	if add > 0 and drawn > 0.0:
 		_text("+%d" % add, Vector2(bar.position.x - 50, bar.end.y + 28), look.text_big, Palette.HEAT_FLAGGED)
-
-
-## A strip of paper tape with torn ends, a little shadow under it.
-func _tape(r: Rect2) -> void:
-	var ring := PackedVector2Array()
-	var teeth := 7
-	for i in teeth + 1:
-		ring.append(Vector2(r.end.x - TORN[i % TORN.size()], lerpf(r.position.y, r.end.y, float(i) / teeth)))
-	for i in teeth + 1:
-		ring.append(Vector2(r.position.x + TORN[(i * 3 + 2) % TORN.size()], lerpf(r.end.y, r.position.y, float(i) / teeth)))
-	var under := PackedVector2Array()
-	for p in ring:
-		under.append(p + Vector2(2, 4))
-	draw_colored_polygon(under, Palette.SHADOW)
-	draw_colored_polygon(ring, look.heat_paper)
-	for i in 4:  # the paper's ribs
-		var y := lerpf(r.position.y, r.end.y, (i + 0.7) / 4.4)
-		draw_line(Vector2(r.position.x + 6.0, y), Vector2(r.end.x - 6.0, y + 0.8), look.heat_rib, 1.0, true)
 
 
 ## Filled in by hand: four strokes of the marker, darker where they overlap, none ending where the other does.
