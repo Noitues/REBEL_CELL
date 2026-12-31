@@ -3,8 +3,7 @@ extends RefCounted
 ## RAR4 (art NF52, designer 2026-12-12: C3 spray halo, one size, the tier is the color only): a spray halo painted on the page behind a
 ## sticker. One shape for every tier: the kit's tier textures share an alpha; the variant (3, with an optional mirror) comes from the card
 ## id's crc32, never from the tier. Numbers come from the kit recipe (assets/ui/rarity_halo/nf52/nf52.json) and the motion numbers from
-## content/config/rarity_halo.json. Starter and junk have no halo; common has the kit's shape in grey, shown only where every
-## sticker gets its spray (the reward page).
+## content/config/rarity_halo.json. Common (and starter / junk) has no halo.
 
 const RECIPE_PATH := "res://assets/ui/rarity_halo/nf52/nf52.json"
 const TEX_PATH := "res://assets/ui/rarity_halo/nf52/halo_%s_v%d_%dx.png"
@@ -40,7 +39,7 @@ static func motion() -> Dictionary:
 	return _motion
 
 
-## True for the tiers that carry a halo (starter and junk have none).
+## True for the tiers that carry a halo (common, starter and junk have none).
 static func has_halo(tier: String) -> bool:
 	return (recipe().get("tier_rgb", {}) as Dictionary).has(tier)
 

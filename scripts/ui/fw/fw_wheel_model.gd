@@ -69,6 +69,54 @@ static func corp_change_words(wedge: Dictionary) -> String:
 	return TextDb.mark("The corp changed it to %s this turn (a mode card on it ends this).") % String(wedge["type"])
 
 
+## The tags of a wedge of theirs that is not under a needle, by wheel position: they are not drawn on the wheel.
+static func hidden_tags(m: Dictionary) -> Dictionary:
+	var words: Dictionary = FwWheelSvg.glyphs()["BUFFT"]
+	var out: Dictionary = {}
+	for w: Dictionary in m.get("wedges", []):
+		if not bool(m.get("quiet", false)) or String(w["side"]) != "corp" or bool(w["under_needle"]):
+			continue
+		var say: Array[String] = []
+		for b: String in w["buffs"]:
+			if not FwPlay.MODE_SD.has(b):
+				say.append(String(words.get(b, b)))
+		if not say.is_empty():
+			out[int(w["slot"])] = say
+	return out
+
+
+## The ring as a fight leaves it: whose wedge is whose, the count in its hub, and nothing else written on it.
+static func after_fight(m: Dictionary) -> Dictionary:
+	var out := m.duplicate()
+	out["bare"] = true
+	out["reach"] = []
+	out["active_steps"] = []
+	out.erase("forecast")
+	return out
+
+
+## The ring of a lost fight once our wedges went out: all plates are theirs, the count stays.
+static func gone_out(m: Dictionary) -> Dictionary:
+	var out := LockLosing.all_theirs(m)
+	for k: String in ["ours_owned", "corp_owned", "needles"]:
+		out[k] = m[k]
+	out["bare_hub"] = false
+	return out
+
+
+## Our wedges by wheel position, from the top down both sides.
+static func ours_from_top(m: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for w: Dictionary in m["wedges"]:
+		if String(w["side"]) == "ours":
+			out.append(int(w["slot"]))
+	out.sort_custom(func(a: int, b: int) -> bool:
+		var da := mini(a, 12 - a)
+		var db := mini(b, 12 - b)
+		return da < db if da != db else a < b)
+	return out
+
+
 ## The forecast for the pen: {ours_owned, corp_owned, wedges: [{index, side, hp, block, statuses}]} after SEND IT (before the turn).
 static func forecast_of(s: FwState, c: FwContent) -> Dictionary:
 	var f: Dictionary = FwResolver.forecast(s, c)

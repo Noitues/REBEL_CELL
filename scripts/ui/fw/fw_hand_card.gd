@@ -2,17 +2,20 @@ class_name FwHandCard
 extends Control
 ## FWB7: one card in the fight's HAND. A card with kit art shows its baked face (FwCardView.baked_texture); a card without (most of
 ## the phase-1 set) shows a plain placeholder face: name, cost, readings, on paper with a kind-coloured rim. A click emits `pressed`
-## (Signal Up); the card never plays itself. KVG4: a card that cannot be played this turn is the kit's wvMute grey (saturate 0.2, no
-## fade); picked and hovered cards are lifted with a drop shadow and NO outline or rim (designer 2026-12-11, standing rule).
+## (Signal Up); the card never plays itself. A card that cannot be played this turn fades, only its cost stays; its number key lies under
+## it; picked and hovered cards are lifted with a drop shadow and NO outline or rim (designer 2026-12-11, standing rule).
 ## STFX1: the card wears a StickerFx (art NF43): hover peels a corner, a picked card lifts, a played one slams and dissolves (`play_dissolve`).
 
 signal pressed(index: int)
 
-const CARD_PX := 168.0
+const CARD_PX := 150.0
 const PICK_LIFT_PX := 22.0
-const MUTE_GREY := 0.8                      ## wvMute is feColorMatrix saturate 0.2: the mix toward luminance is 1 - 0.2
-const MUTE_DIM := 0.0                       ## no darkening: the kit's mute only drains the colour
-const MUTE_SHADER := preload("res://shaders/card_grey.gdshader")
+const FADE_SHADER := preload("res://shaders/hand_fade.gdshader")
+## The key that plays it, on a cap under the sticker: how far the cap's middle lies under the face, its size, its lettering.
+const KEY_DY := -4.0
+const KEY_BOX := Vector2(26.0, 24.0)
+const KEY_FS := 16
+const KEYS := 9
 const SHADOW_OFFSET := Vector2(3.0, 6.0)    ## the lift's drop shadow (the stickers' own offset, scaled to the card)
 const SHADOW_ALPHA := 0.38
 const SHADOW_STEPS := 5                     ## corner segments of the shadow's rounded shape
@@ -23,7 +26,7 @@ const SMALL_FS := 13
 const COST_R := 14.0
 ## FWB18a: a hovered card is drawn HOVER_SCALE times larger, its bottom edge on the row's, its centre on the card's, clamped inside
 ## the 1920x1080 frame; the row layout (this control's rect) never changes, and HOVER_Z puts it over its neighbours.
-const HOVER_SCALE := 2.0
+const HOVER_SCALE := 1.2
 const HOVER_Z := 20
 const HOVER_EDGE_PX := 6.0
 const FRAME_RECT := Rect2(0, 0, 1920, 1080)
@@ -38,6 +41,7 @@ var is_picked: bool = false
 var is_playable: bool = true
 var face: Texture2D = null
 var is_hovered: bool = false
+var _key: Control = null
 var fx: StickerFx = null            ## STFX1: the peel / lift / slam / dissolve overlay (it draws the card while it has anything to show)
 
 
@@ -57,10 +61,16 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	modulate.a = 1.0
-	material = _mute_material() if not (is_playable or is_picked) else null
+	material = _fade_material() if not (is_playable or is_picked) else null
+	if _key == null:
+		_key = Control.new()
+		_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_key.show_behind_parent = true
+		_key.draw.connect(_draw_key)
+		add_child(_key)
 	if fx == null:
 		fx = StickerFx.attach(self)
-		fx.hides_host = false   # the hovered card keeps its own plate behind the baked face
+		fx.hides_host = false
 		fx.visibility_changed.connect(queue_redraw)
 	_sync_fx()
 	if not mouse_entered.is_connected(_on_mouse_entered):
@@ -69,15 +79,23 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	queue_redraw()
 
 
-func _mute_material() -> ShaderMaterial:
+func _fade_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = MUTE_SHADER
-	m.set_shader_parameter("grey", MUTE_GREY)
-	m.set_shader_parameter("dim", MUTE_DIM)
+	m.shader = FADE_SHADER
 	return m
 
 
-## True when the card is drawn in the kit's mute grey.
+func _draw_key() -> void:
+	if index < 0 or index >= KEYS:
+		return
+	var r := Rect2(Vector2(CARD_PX * 0.5, PICK_LIFT_PX + CARD_PX + KEY_DY) - KEY_BOX * 0.5, KEY_BOX)
+	_key.draw_rect(r, Palette.INK)
+	_key.draw_rect(r.grow(-2.0), Color(String(FwWheelSvg.glyphs()["WV"]["dim"])))
+	_key.draw_string(FwKit.font_for("IBM Plex Mono", 700), Vector2(r.position.x, r.get_center().y + KEY_FS * 0.36), str(index + 1), HORIZONTAL_ALIGNMENT_CENTER,
+		KEY_BOX.x, KEY_FS, Palette.INK)
+
+
+## True when the card is faded: it cannot be played now.
 func is_muted() -> bool:
 	return material != null
 
@@ -191,15 +209,10 @@ func _draw() -> void:
 		var e: Rect2 = hover_rect(r)
 		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
 	var fx_draws: bool = fx != null and fx.visible   # STFX1: the fx draws the card and its shadow while it has anything to show
-	if is_lifted() and not fx_draws:
+	if is_lifted() and face == null and not fx_draws:
 		var sh := rounded_rect_poly(Rect2(r.position + SHADOW_OFFSET, r.size), CORNER_PX)
 		draw_colored_polygon(sh, Color(FwKit.BLACK, SHADOW_ALPHA))
 	if face != null:
-		if is_hovered:   # the baked face is transparent: a plate keeps the cards behind it from showing through
-			var pl := StyleBoxFlat.new()
-			pl.bg_color = Color(String(wv["plate"]))
-			pl.set_corner_radius_all(int(CORNER_PX))
-			draw_style_box(pl, r)
 		if not fx_draws:
 			draw_texture_rect(face, r, false)
 	elif not fx_draws:

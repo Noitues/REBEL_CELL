@@ -59,12 +59,8 @@ func test_tier_is_the_color_only_p2() -> void:
 			if found:
 				break
 		assert_true(found, t)
-	var plain := BRewardSticker.new().setup("AMP", 0, null, BOX)
-	assert_eq(plain.halo_tier(), "", "a common sticker has no spray")
-	plain.free()
-	plain = BRewardSticker.new().setup("AMP", 0, null, BOX, true)
-	assert_eq(plain.halo_tier(), "common", "but where every sticker has one")
-	plain.free()
+	assert_false(RarityHalo.has_halo("common"))
+	assert_null(RarityHalo.image("common", "AEGIS", BOX))
 
 
 func test_one_size_for_every_tier_scaled_by_the_box() -> void:

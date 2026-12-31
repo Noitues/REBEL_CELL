@@ -50,12 +50,16 @@ const FIGHT := preload("res://scripts/ui/b/b_fight_view.gd")
 const STICKER_SIZE := Vector2(148, 108)
 const MINI_SIZE := Vector2(76, 60)
 ## PTR1: the right page's rows. The REROLL sticker's top, the first row's top, the gap under a row, a row's section word.
-## The price tag of REROLL hangs beside the page's title.
-const REROLL_AT := Vector2(196.0, 14.0)
+## Under the rows: what the sticker under the mouse does, so high, and the price tag of REROLL.
+const TOLD_H := 38.0
+const TOLD_H_UNIQUE := 66.0
+const FOOT_GAP := 31.0
+const REROLL_X := 150.0
 const ROW_Y := 212.0
 ## A four-wedge sticker's box: as large as the page is wide for so many, smaller when other rows lie under them. Its face has air round it: boxes of a
 ## row stand FACE_STEP of their width apart.
 const FACE_BOX := 182.0
+const FACE_ROW_Y := 188.0
 const FACE_BOX_ROWS := 150.0
 const FACE_STEP := 0.96
 const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
@@ -78,6 +82,7 @@ const BOOK_ROOM := Vector2(56.0, 606.0)
 const BOOK_SIDE := 14.0
 ## PTR1 RW5: the hacker's log: the entries' top and their step.
 const HLOG_Y := 372.0
+const LIME_RIM := 8
 const HLOG_STEP := 38.0
 ## The ring as the fight left it: the middle of its print on the left page, how large, how it lies.
 const PRINT_AT := Vector2(216.0, 262.0)
@@ -165,6 +170,7 @@ var _left: Control = null
 var _right: Control = null
 var _book: NotebookBook = null
 ## Reward A2 art on the hooks: the kraft deck pocket in `Deck`, the program pick's peel and tether.
+var _told: Label = null  ## at the foot of the right page
 var _pocket: DeckPocket = null
 ## PTH1 RW3: the Slap Stack sheet is open over the page, its page, and the sheet node.
 var _stack_open: bool = false
@@ -832,7 +838,7 @@ func _build_print(y: float) -> float:
 		uv.append(Vector2(0.5, 0.5) + dir)
 	var t := Control.new()
 	t.name = "RingPrint"
-	t.draw.connect(func() -> void: t.draw_colored_polygon(round, Color.WHITE, uv, tex))
+	t.draw.connect(func() -> void: t.draw_colored_polygon(round, Palette.NO_TINT, uv, tex))
 	t.size = Vector2(PRINT_PX, PRINT_PX)
 	t.position = PRINT_AT - t.size * 0.5
 	t.pivot_offset = t.size * 0.5
@@ -852,7 +858,7 @@ func _build_hacker_log(y0: float) -> float:
 	var stolen: int = int(rec.get("credWin", 0)) + int(rec.get("credFast", 0)) + int(rec.get("credOver", 0))
 	var rows: Array[Array] = []  # [row id, what, the value, the value's ink]
 	if stolen > 0:
-		rows.append(["stolen", "credits stolen", "+$%d" % stolen, Palette.GAIN_INK])
+		rows.append(["stolen", "credits stolen", "+$%d" % stolen, Palette.CELL_ACID])
 	if lost > 0:
 		rows.append(["integrity", tr("integrity lost"), "-%d" % lost, Palette.HARM_INK])
 	if int(rec.get("heat", 0)) > 0:
@@ -867,6 +873,9 @@ func _build_hacker_log(y0: float) -> float:
 		_left.add_child(row)
 		row.add_child(BNotebookLook.small(String(r[1]), UiTheme.font_px(UiTheme.LABEL), Palette.INK))
 		var v: Label = BNotebookLook.word(String(r[2]), UiTheme.font_px(UiTheme.TITLE), r[3] as Color)
+		if r[3] == Palette.CELL_ACID:  # lime as all credits, on paper with a dark rim
+			v.add_theme_color_override("font_outline_color", Palette.INK)
+			v.add_theme_constant_override("outline_size", LIME_RIM)
 		v.position = Vector2(BNotebookLook.LEFT_W - v.get_minimum_size().x, -2.0)
 		row.add_child(v)
 		y += HLOG_STEP
@@ -1272,7 +1281,7 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 func _reward_sticker(pg: Control, key: String, at: Vector2, box: Vector2 = STICKER_SIZE) -> BRewardSticker:
 	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
 	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
-	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box, fw_offer)
+	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), box)
 	st.position = at
 	pg.add_child(st)
 	return st
@@ -1332,11 +1341,34 @@ func _build_reward(k: StringName) -> void:
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
 		y = _build_cards_row(pg, o) + ROW_GAP
-		_build_reroll(pg, o)  # over the sprays
 	if pages.has(P_IMPS):
 		y = _build_imps_row(pg, o, y) + ROW_GAP
 	if pages.has(P_UNIQ):
 		y = _build_uniq_row(pg, o, y) + ROW_GAP
+	_build_foot(pg, o, y - ROW_GAP + FOOT_GAP)
+
+
+## What the sticker under the mouse does (empty without one), and REROLL under it.
+func _build_foot(pg: Control, o: StreetOfferState, y: float) -> void:
+	if not o.loot.is_empty() or not (o.uq.get("opts", []) as Array).is_empty():
+		_told = BNotebookLook.label("", BNotebookLook.body(), UiTheme.font_px(UiTheme.LABEL), Palette.INK, true)
+		_told.name = "Told"
+		_told.position = Vector2(BNotebookLook.RIGHT_X, y)
+		var high := TOLD_H if (o.uq.get("opts", []) as Array).is_empty() else TOLD_H_UNIQUE
+		_told.size = Vector2(BNotebookLook.RIGHT_W, high)
+		_told.custom_minimum_size.y = high
+		pg.add_child(_told)
+		y += high
+	if _pages_now(o).has(P_CARDS):
+		_build_reroll(pg, o, y)
+
+
+## While the mouse is on `st`, the foot of the page tells what its sticker does.
+func _tells(st: BRewardSticker) -> void:
+	if st.fw_data == null:
+		return
+	st.mouse_entered.connect(func() -> void: _told.text = FwCardWords.of(st.fw_data))
+	st.mouse_exited.connect(func() -> void: _told.text = "")
 
 
 ## The programs' row; returns the y under it.
@@ -1345,17 +1377,19 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 	var box := _card_box(o)
 	var step: float = _row_step(n, box.x) if o.loot.is_empty() else box.x * FACE_STEP
 	var x: float = _row_x(n, step, box.x)
+	var top := ROW_Y if o.loot.is_empty() else FACE_ROW_Y
 	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = o.cards[i]
-		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, ROW_Y), box)
+		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, top), box)
+		_tells(st)
 		st.name = "Card_" + key
 		st.set_selected(sel_card == key)
 		st.pressed.connect(func() -> void: toggle_move("card:" + key))
 		items["card:" + key] = st
 		row.append(st)
 	_cap_row(row, step)
-	return ROW_Y + box.y
+	return top + box.y
 
 
 ## The box of a sticker in the first row.
@@ -1366,15 +1400,15 @@ func _card_box(o: StreetOfferState) -> Vector2:
 	return Vector2(side, side)
 
 
-## REROLL and its price are one price tag, beside the title. Off once a program is picked or sent; the price struck out when it is not covered.
-func _build_reroll(pg: Control, o: StreetOfferState) -> void:
+## REROLL and its price are one price tag, at the page's foot. Off once a program is picked or sent; the price struck out when it is not covered.
+func _build_reroll(pg: Control, o: StreetOfferState, y: float) -> void:
 	if o.power_pick:
 		return
 	var pr: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 	var rr := BTakeTag.new("REROLL", pr, {} if gs.c.purse() >= pr else {"why": StreetSession.WHY_CREDITS}, 0)
 	rr.name = "Move_reroll"
 	rr.set_meta("move", "reroll")
-	rr.hang_at(Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y) + REROLL_AT)
+	rr.hang_at(Vector2(BNotebookLook.RIGHT_X + REROLL_X, y))
 	rr.disabled = rr.disabled or _card_inked(o) or sel_card != ""
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
 	pg.add_child(rr)
@@ -1452,6 +1486,7 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	for i in n:
 		var key: String = String(opts[i])
 		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y))
+		_tells(st)
 		st.name = "Unique_" + key
 		st.set_selected(sel_uq == key)
 		st.pressed.connect(func() -> void: toggle_move("uniq:" + key))

@@ -181,10 +181,12 @@ func _lose_the_fight() -> void:
 func test_a_lost_fight_is_all_theirs_behind_a_shut_door() -> void:
 	await _play_to(BCampaignState.SCREEN_FIGHT)
 	var ring: FwWheelView = (_game.view as FwFightScreen).view.wheel
-	var kept := FwKit.layer(ring.still_name, "wedge_ink")
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	var kept := FwKit.layer(ring.still_name, "hub")
+	assert_not_null(kept)
 	_lose_the_fight()
 	var stage := _game.stage
-	assert_same(FwKit.layer("live", "wedge_ink"), kept, "the picture of theirs takes nothing away from the ring on show")
+	assert_same(FwKit.layer("live", "hub"), kept, "the picture of theirs takes nothing away from the ring on show")
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_REWARD)
 	assert_eq(_game.gs.c.offer.kind, StreetOfferState.K_LOST)
 	assert_not_null(stage.losing)

@@ -211,7 +211,7 @@ func _build_sticker() -> void:
 	_hover(_lift, false)
 
 
-## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, under the legend for the forecast, left of the wheel for the rest.
+## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, right of the wheel for the forecast, left of the wheel for the rest.
 static func _rect_for(at: String) -> Rect2:
 	if at == "card":
 		return STICKER_CARD

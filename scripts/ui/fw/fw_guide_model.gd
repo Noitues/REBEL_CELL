@@ -5,7 +5,6 @@ extends RefCounted
 
 ## The 1920x1080 frame points the fixed targets sit at (the kit's layout: FwFightView's constants).
 const SEND_AT := Vector2(1643, 960)
-const LEGEND_AT := Vector2(1530, 118)
 const NEEDLE_R_PAD: float = 4.0
 const WEDGE_DEG: float = 30.0
 const TOP_DEG: float = -90.0
@@ -54,7 +53,7 @@ static func anchor(at: String, s: FwState, c: FwContent, picked: int, centre: Ve
 		"send":
 			return SEND_AT
 		"forecast":
-			return LEGEND_AT
+			return Vector2(centre.x, centre.y - r0)  # the pen's arrows leave the top wedge there
 		"needle":
 			return Vector2(centre.x, centre.y - r1 - NEEDLE_R_PAD)
 		"taken":
