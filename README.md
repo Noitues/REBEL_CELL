@@ -20,4 +20,4 @@
 | flashover_peak, flashover_last, flashover_troopers (jpg) | stills of that take: the scout's peak 7.2 s, the last burst 9.2 s, the three with name and loop 10.2 s |
 | crush_first | 1920x1080: crush 8, first |
 | crush_later | 1920x1080: crush 8, later |
-| crush_drop | 1920x1080: drop 4, first (nobody held where it lands: CRUSH_FAR) |
+| crush_drop | 1920x1080: drop 4, first (all it hits stand streets away: CRUSH_FAR in one picture), code fc173d3d |
