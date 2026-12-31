@@ -22115,3 +22115,34 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - `test_export_no_tools_reads` also catches CLASSES of folders that are left out of the export, not only paths; `Png16` was one.
 - The playtest bridge's "new campaign" presses START when the page is there; the camera flies to it first since the title was made new.
 - START pressed in the 0.9 s before the camera lands on the city of a new campaign counts: the landing opened the page again and asked for another city, and the campaign that had been started never came.
+- The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
+- Merged with group world's haze by height (`World.SEES`, `CLEARS`): theirs is the street's air, the climb's `ClimbAir` comes over it. Their dark wet road keeps its
+  colours; it only ends where `ws_paved` ends.
+- The raid's house builder now fills open ground with low houses wherever near houses stand (batch 26 / 27), so they stood on the Core's square too. Near houses
+  leave `GenomeCore.ground()` free (`CityNear.of_spot`); the raid's own quarter is untouched.
+- One city from two (orchestrator, 2026-12-31): the light of the far city keeps together by ONE map, `CityQuarters` (group world: lit hearts, dark ground between, a warm and a neon colour, quiet round each place); `cv_blocks` reads it too, the city's two noise patterns are gone. On the map (`on_map`) ground that is not ours has the city group's light (green quarter, neon quarters, main roads as guides) and each district of ours its leading hue (`CityHues`, was `CityQuarters` in e3b407d0f); from low down all is world's. The shaders of the far city belong to the group city.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+- The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
+- The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
+  two halves of the door before the camera is there; it never did, because it was painted before the last room had its lock. ELITES still have their dark heartbeat
+  (storyboard c1, `in_elite.dark`): open question for the designer.
+- A mass of the city that is seen from so near that a pixel is under 2.6 m of its wall gets a front (`wl_front`): plaster between piers, ledges, framed windows, ink
+  at its edges, and people at home though the quarter is unlit.
+- What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
+  traffic stands for them. 150 000 triangles fewer in the climb's overview.
+- The far city's masses are cut into tiles of 1000 m (`CityFar.masses`, `CityViewMesher.mass_tiles`): what is behind the camera is not worked on. `CityFar.mass`
+  puts them together for whoever has to look at each.
+- From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
+  that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.
+
+### 2026-12-31: the raid board costs what the street costs (world)
+- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
+- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.
+
+### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
+
+- Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
