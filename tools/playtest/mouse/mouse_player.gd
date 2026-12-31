@@ -234,7 +234,7 @@ func _worth(f: Dictionary) -> float:
 func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
 	if says.contains("main menu"):
-		return 6.0 if step - _home > LEAVES and ends.is_empty() and not (brisk and _board() != null) else 0.0
+		return 6.0 if step - _home > LEAVES and ends.is_empty() and not ((brisk or _told.has("raid")) and _board() != null) else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
@@ -294,13 +294,17 @@ func _in_the_way(c: Control, at: Vector2) -> Control:
 	return null if top == c or (top != null and c.is_ancestor_of(top)) else top if top != null else c
 
 
+func _box(c: Control) -> Rect2i:
+	return Rect2i(c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size))
+
+
 ## `top` belongs to a page that lies over all of the picture, and over `c` with it.
 func _on_a_page(top: Control, c: Control) -> bool:
 	var most := get_viewport().get_visible_rect().get_area() * WHOLE
 	var n: Node = top
 	while n != null and not n.is_ancestor_of(c):
 		var page := n as Control
-		if page != null and String(page.name).ends_with("Picker"):
+		if page != null and (String(page.name).ends_with("Picker") or page.name == &"SlapStack"):
 			return true  # a sheet that is meant to lie over what opened it
 		if page != null and (page == top or page.mouse_filter == Control.MOUSE_FILTER_STOP) and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
 			return true
@@ -406,7 +410,7 @@ func _check(seen: Array[Dictionary]) -> void:
 				if top != null and top != f["on"] and not _on_a_page(top, f["on"]):
 					under.append(top)
 			if under.size() >= 3:
-				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s" % [under.size(), _eyes._key(under[0])]
+				now["COVERED|%s" % f["key"]] = "%d of 5 points lie under %s (%s under %s)" % [under.size(), _eyes._key(under[0]), _box(f["on"]), _box(under[0])]
 				_swept.erase(state)
 	for k: String in now:
 		if _odd.has(k):
