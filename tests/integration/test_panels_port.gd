@@ -170,6 +170,10 @@ func test_in_a_fight_crew_reads_as_it_is_and_offers_nothing_refused() -> void:
 	for q in g.c.crew:
 		for b in _roster().find_children("Move_*_%d" % q.id, "", true, false):
 			assert_true((b as VerbSticker).disabled, "%s is grey" % b.name)
+	for q in g.c.crew:
+		q.wheel = {}
+		_roster().open_op(q.id)
+		assert_eq(q.wheel, {}, "looking at somebody changes nothing about them")
 	_roster().open_op(o.id)
 	assert_null(_roster().find_child("DeckSticker", true, false), "no deck is laid out in a fight")
 	_key(KEY_H)
@@ -227,7 +231,11 @@ func test_who_did_not_come_back_has_a_leaf_and_the_boss_a_paper() -> void:
 	assert_eq(_archive().find_child("BossPaper", true, false) != null, st != null, "the boss's paper, when the boss is a four-wedge one")
 	if st != null:
 		(_archive().find_child("BossPaper", true, false) as VerbSticker).pressed.emit()
+		await _frames(1)
 		assert_not_null(_archive().find_child("BossDoc", true, false))
+		g.archive.add_report("x", "DEPOT 12")
+		_archive().refresh()
+		assert_not_null(_archive().find_child("Report_0", true, false), "beside the reports")
 
 
 func test_a_right_click_opens_the_archive_there() -> void:

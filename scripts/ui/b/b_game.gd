@@ -269,7 +269,20 @@ func _look_up(at: Vector2) -> PackedStringArray:
 	var out: PackedStringArray = ArchiveLookup.find(hov) if hov != null else PackedStringArray()
 	if out.size() != 2 and view != null and view.has_method("lookup_at"):
 		out = view.call("lookup_at", at)
+	elif out.size() != 2 and view != null and view.get_meta("mounted", "") == FW_MOUNT:
+		out = _fw_look_up()
 	return out
+
+
+## The machine of the four-wedge fight, when the pointer is on a wedge of its and no card is in the hand.
+func _fw_look_up() -> PackedStringArray:
+	var fight: FwFightView = view.get("view")
+	var s: FwState = gs.ss.fw.state
+	var pos: int = fight.overlay.pos_at(fight.frame_mouse(), true)
+	if (view.get("controller") as FwFightController).picked >= 0 or pos == -1 \
+			or s.wedges[FwBossModel.slot_at(s, gs.ss.fw.content, pos)].o != FwFight.OWNER_CORP:
+		return PackedStringArray()
+	return PackedStringArray([ArchiveLookup.ENEMIES, gs.ss.fw.enemy_id])
 
 
 ## CREW asks for the Slap Stack of `op_id`: the map lays it out.

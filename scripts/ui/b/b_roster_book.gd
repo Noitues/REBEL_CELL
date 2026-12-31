@@ -29,8 +29,8 @@ const HEAD_H := 44.0
 ## the circuit's box in the right page, the chip's die.
 const BIG_PHOTO_W := 214.0
 const NOTES_X := 252.0
-const WEAPON_POST := Vector2(112.0, 38.0)
-const WEAPONS_Y := 418.0
+const WEAPON_POST := Vector2(147.0, 86.0)
+const WEAPONS_Y := 396.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
 const CIRCUIT_SIZE := Vector2(490.0, 296.0)
 ## PTT2b: the wheel's top on the right page (under its heading).
@@ -317,7 +317,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	ph.position = Vector2((CREW_CELL.x - CREW_PHOTO_W) * 0.5, 8.0)
 	cell.add_child(ph)
 	var y: float = ph.position.y + ph.size.y + 8.0
-	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), where_words(o)]:
+	for ln in [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]), "OUT" if is_out(o) else where_words(o)]:
 		var l: Label = NotebookPieces.pen(String(ln), 14, CREW_CELL.x - 12.0)
 		l.position = Vector2(8.0, y)
 		cell.add_child(l)
@@ -477,7 +477,7 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	sw.position = head.position + Vector2(-6.0, head.size.y * 0.2)
 	R.add_child(sw)
 	R.add_child(head)
-	var rec: Dictionary = gs.raid.op_record(o)
+	var rec: Dictionary = gs.raid.op_seen(o)
 	var wv := TalentWheelView.new()
 	wv.name = "Wheel"
 	wv.position = Vector2(0.0, WHEEL_TOP)

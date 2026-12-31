@@ -878,6 +878,15 @@ func op_record(o: BOperativeState) -> Dictionary:
 	return r
 
 
+## `op_record` for a page that only shows `o`: who has no wheel yet still has none after it.
+func op_seen(o: BOperativeState) -> Dictionary:
+	var none: bool = o.wheel.is_empty()
+	var r: Dictionary = op_record(o)
+	if none:
+		o.wheel = {}
+	return r
+
+
 ## PTT2a: the talent wheel of `o`, given at first need (city mode): talents it already holds land as MAJORs, inner ring first
 ## (TalentWheel.adopt, the old-save default).
 func wheel_of(o: BOperativeState) -> Dictionary:

@@ -55,13 +55,16 @@ const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
 const CELL_PHOTO := Vector2(180.0, 290.0)
 const CELL_STICKER := Vector2(150.0, 140.0)
-const CELL_POST := Vector2(140.0, 88.0)
+const CELL_POST := Vector2(150.0, 104.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
 const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
 const PHOTO_W := 140.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
-const POST_SIZE := Vector2(124.0, 52.0)
+const POST_SIZE := Vector2(142.0, 94.0)
+## A weapon or a machine: its name and its numbers, readable without the pointer.
+const CELL_WIDE := Vector2(225.0, 104.0)
+const POST_WIDE := Vector2(212.0, 90.0)
 ## M11HQ (HQ8): a talent's cell (the wheel kit's look: family spray, stencil picto, name in pen), its spray / picto box, the pen sizes.
 const CELL_TALENT := Vector2(150.0, 154.0)
 const TALENT_ART := 100.0
@@ -338,6 +341,8 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 			return CELL_PHOTO
 		KIND_TALENTS:
 			return CELL_TALENT
+		KIND_WEAPONS, KIND_ENEMIES:
+			return CELL_WIDE
 	return CELL_POST
 
 
@@ -653,7 +658,7 @@ func _post(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
 	if r.has("rarity"):
 		tint = ["common", "uncommon", "rare"].find(String(r["rarity"]))
 	var line: String = ("\n" + String(r["kind"])) if kind == KIND_WEAPONS or kind == KIND_ENEMIES or kind == KIND_UNITS else ""
-	var p: Control = NotebookPieces.post_it(String(r["name"]).to_upper() + line, POST_SIZE, tint, tilt)
+	var p: Control = NotebookPieces.post_it(String(r["name"]).to_upper() + line, POST_WIDE if cell_of(kind) == CELL_WIDE else POST_SIZE, tint, tilt)
 	p.position = Vector2(6.0, 4.0)
 	var dd: Control = NotebookPieces.doodle(idx, Vector2(26.0, 16.0), idx + 1)
 	dd.position = Vector2(c.x - 30.0, c.y - 22.0)
@@ -902,9 +907,7 @@ func _report_pages() -> void:
 	var boss: FwState = gs.boss_state()
 	if boss != null:
 		_boss_paper(lp, rp, boss, y + rs.size() * 40.0 + 10.0, rs.is_empty())
-	if rs.is_empty() or report_picked == BOSS_PAPER:
-		return
-	var pick: int = report_picked if report_picked >= 0 and report_picked < rs.size() else rs.size() - 1
+	var pick: int = BOSS_PAPER if report_picked == BOSS_PAPER and boss != null else report_picked if report_picked >= 0 and report_picked < rs.size() else rs.size() - 1
 	for i in rs.size():
 		var r: Dictionary = rs[i]
 		var b: VerbSticker = BVerb.sticker("%02d  %s" % [int(r["n"]), String(r["name"]).to_upper()], VerbSticker.Fill.YELLOW if i == pick else VerbSticker.Fill.WHITE, TAB_PX, 0.0)
@@ -916,6 +919,8 @@ func _report_pages() -> void:
 			refresh())
 		lp.add_child(b)
 		y += 40.0
+	if pick < 0:
+		return
 	var rr: Dictionary = rs[pick]
 	var py: float = PAGE_PAD.y + 8.0
 	for ln in [tr("CORPORATE SECURITY DIVISION"), tr("INCIDENT REPORT // CONFIDENTIAL"), tr("SUBJECT: unauthorized incursion, %s.") % String(rr["name"]).to_upper(),
