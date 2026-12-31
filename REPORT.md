@@ -1,5 +1,19 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: `a40d41531` (take this one): batch 27 merged; the rooms behind shop and event, the name in the fight
+
+About 100 related scripts green, content check PASS, compile check clean (no full run). The broad run had one failure of my own (a place written like a time span in `street_route.tres`); fixed, and the affected scripts run again. Picture: `films/round3.jpg`.
+
+- **Shop:** stands in rooms' back room. Their share was counted for a page under the old bar; it now counts in the whole picture, so board, hatch and counter lie on their own.
+- **Event:** C4 says an event is a paper over the street and has no door, so the camera still goes into no room. It glides along the street until the event's own window, the only one lit, stands free beside the box, above TAKE IT. The street behind is not blurred any more: cars drive, windows live. On the way out it glides back. Seen in pictures with the stash; the other event page (rows of icons) ends 90 px before the window by its numbers, but I have no picture of it.
+- **Fight's plate:** the runner's name, nothing else. A test holds every name of the crew against the plate's width.
+
+**Merge:** one conflict in `b_game.gd` `refresh()`: both lines are needed (their ground test with TitleCity, my `hud.visible`).
+
+**For rooms:** I changed `world_route_view.gd` (`_beside`), `shop_room.gd` (`share`) and `passages.in_page.room_at`. They know.
+
+**Raidend's three points on the old raid screens** (rules in core stay; SCREEN_BRIEF needs another view when the city is off; `test_b_raid_flow` goes too) are noted for the deletion. Waiting for your word on that, and for the designer's on max health.
+
 ## 2026-12-31, latest: `81923c2a2` (take this one): the small ones, and a rule for you to decide
 
 Eight related scripts green, compile check clean. Picture: `films/small_ones.jpg`.
