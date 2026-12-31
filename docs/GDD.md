@@ -132,7 +132,7 @@ does to each segment, in order, and the health, owned and thrown-out totals. Wha
 ## 3. Campaign
 
 ### 3.1 The city and its sites
-A seed builds the city: 5 chains of 3 tiers of sites (tier 1 open; each won site opens the next tier of its chain),
+A seed fills the city: 5 chains of 3 tiers of sites (tier 1 open; each won site opens the next tier of its chain),
 your HQ and the Corp HQ to the east. Our HQ is next to every tier 1 site and the Corp HQ is next to every tier 3 site.
 A site is in one state: open (corp-held), claimed (yours), or taken (lost in a raid; a short street reclaims it). Every
 campaign is played on the same drawn city, where each site has its fixed place.
@@ -262,8 +262,8 @@ The designer has not played the raid in the game yet.
 - Site, streets and column are drawn from the campaign's seed and the ground we hold, never from what we bring.
 
 ### 7.2 What is at stake
-- **The site they come for is lost, however well we do.** What we save is our HQ: evidence that has not burned when they
-  arrive costs it health (3.4). All burned: nothing.
+- **In raids 1 to 3 the site they come for is lost, however well we do,** in raid 4 every place they
+  reach. What we save is our HQ: evidence that has not burned when they arrive costs it health (3.4). All burned: nothing.
 - Each step burns 1 evidence; in raid 4 1 for each of the three places that still stands. To burn: `evidence` +
   `wave_evidence` (45, 106, 124, 222 for raids 1 to 4) and `per_block` (2) for each block of their way outside our ground.
 - The cost falls along the marks `bands` (66, 75, 83, 92% burned), straight between them, from the raid's full price
@@ -348,7 +348,7 @@ In raid 4 it is asked at every place that falls; whoever gets out goes on to our
 HQ in raid 4 is caught, too, when under 66% has burned.
 
 ### 7.7 After a raid
-- The site is **lost**, with its ability and everything of ours on its ground. In raid 4 so is every site that fell.
+- The site (in raid 4 each that fell) is **lost**, with its ability and everything of ours on its ground.
   If all has burned, its blocks are left as DMZ, and the next site we take beside them brings them back.
 - HQ health is taken (3.4). A clean raid 4 gives `clean_back` (5%) back. Heat does not change.
 - Roadblocks and unsprung traps on ground we keep are still there next time. What was bought is gone.
