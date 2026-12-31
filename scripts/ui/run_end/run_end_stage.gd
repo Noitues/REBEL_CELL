@@ -19,7 +19,15 @@ const DOWN := &"down"
 ## Lost outside a fight (caught, an event, giving up): the street goes dark at once.
 const DOWN_STREET := &"down_street"
 
-const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN"} # TR
+## Lost in a fight, but the safety net catches the runner: as DOWN up to CONTINUE, then photo and word fall with the fight, the word goes on
+## falling and the photo is pulled back up. Nobody is lost, their lights stay on. The port says it with an offer `K_LOST` that is `saved`.
+const NET := &"net"
+## The edges that begin over a lost fight.
+const FROM_FIGHT: Array[StringName] = [DOWN, NET]
+
+const WORDS := {TAKEN: "TAKEN", DOWN: "DOWN", DOWN_STREET: "DOWN", NET: "DOWN"} # TR
+## What is there instead of the word once somebody was caught.
+const CAUGHT := "SAFETY NET USED"
 const VERB := "TO THE CITY" # TR
 const WORD_OFF := Tween.TRANS_QUAD
 const WORD_OFF_EASE := Tween.EASE_IN
@@ -30,6 +38,8 @@ var edge: StringName = TAKEN
 var place: EndPlace = null
 var photo: RunnerPhoto = null
 var word: VinylSticker = null
+## Only of the edge NET: the word at rest.
+var caught: VinylSticker = null
 var gauge: CityHeatLine = null
 var verb: VinylButton = null
 ## The page that leaves first (the loot sheet of the last fight); the stage moves it, its owner frees it.
@@ -68,7 +78,7 @@ func setup(p_edge: StringName, p_place: EndPlace, who: Dictionary, heat: Diction
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MotionSkip.register(self)
-	if place == null and edge != TAKEN:
+	if place == null and edge != TAKEN and edge != NET:
 		# No street under this run (an HQ run, or it could not be drawn): the picture behind still goes dark.
 		_shade = ColorRect.new()
 		_shade.color = Palette.DESK_DARK
@@ -156,7 +166,7 @@ func _wait_at() -> float:
 
 ## Asks the owner for the picture of the lost fight, once, just before the photo shows.
 func _call_photo(next: float) -> void:
-	if edge == DOWN and not _called and next >= float(_look.times[String(_row())]["photo"][0]):
+	if edge in FROM_FIGHT and not _called and next >= float(_look.times[String(_row())]["photo"][0]):
 		_called = true
 		photo_due.emit()
 
@@ -175,7 +185,6 @@ func _hold() -> void:
 	_waiting = true
 	seek(_wait_at())
 	_go.visible = true
-	_go.grab_focus()
 
 
 func _rest() -> void:
@@ -183,7 +192,6 @@ func _rest() -> void:
 	_asked = true
 	seek(_look.length(_row()))
 	HeatPoster.remember(_heat_before())  # the city counts from the old Heat
-	verb.grab_focus()
 	rested.emit()
 
 
@@ -204,6 +212,15 @@ func carry_to(parent: Node) -> void:
 		there.carried = false
 
 
+## Enter and space press the one button there is (no control takes focus: FOCUS1).
+static func _accept() -> Shortcut:
+	var key := InputEventAction.new()
+	key.action = &"ui_accept"
+	var out := Shortcut.new()
+	out.events = [key]
+	return out
+
+
 ## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
 ## The word falls off; the verb is gone with its press.
 func hand_over() -> Vector4:
@@ -211,12 +228,13 @@ func hand_over() -> Vector4:
 	var out := Vector4(c.x, c.y, photo.size.y / photo.card_size().y, photo.rotation_degrees)
 	photo.visible = false
 	gauge.visible = false
+	var said := caught if caught != null else word
 	if _instant():
-		word.visible = false
+		said.visible = false
 		return out
 	var away := create_tween().set_parallel()
-	away.tween_property(word, "position:y", word.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
-	away.tween_property(word, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
+	away.tween_property(said, "position:y", said.position.y + size.y, _look.word_off_s).set_trans(WORD_OFF).set_ease(WORD_OFF_EASE)
+	away.tween_property(said, "rotation_degrees", _look.word_tilt * 4.0, _look.word_off_s)
 	return out
 
 
@@ -301,6 +319,14 @@ func _build_person(who: Dictionary) -> void:
 	word.font_step = roundi(_look.word_px)
 	word.tilt_deg = _look.word_tilt
 	add_child(word)
+	if edge == NET:
+		caught = VinylSticker.new()
+		caught.name = "Caught"
+		caught.text = CAUGHT
+		caught.fill = VinylSticker.Fill.WHITE
+		caught.font_step = roundi(_look.caught_px)
+		caught.tilt_deg = _look.word_tilt
+		add_child(caught)
 
 
 ## A landing: big and clear, then flat on the wall. `k` 0 .. 1.
@@ -313,7 +339,7 @@ func _slap(node: Control, k: float, tilt: float, from: float) -> void:
 
 
 func _seek_person() -> void:
-	if edge == DOWN and hub.has_area():
+	if edge in FROM_FIGHT and hub.has_area():
 		_rise(_k(&"photo"))
 	else:
 		_slap(photo, _k(&"photo"), _look.photo_tilt, _look.drop_from)
@@ -329,10 +355,32 @@ func _seek_person() -> void:
 			_fell = true
 			fell.emit()
 	_slap(word, _k(&"word"), _look.word_tilt, _look.drop_from)
+	if caught != null:
+		_slap(caught, _k(&"caught"), _look.word_tilt, _look.drop_from)
+		_fall_and_back()
 	var shift := _knock(&"photo") + _knock(&"word")
 	position = shift
 	if place != null:
 		place.shift(shift)
+
+
+## The photo slips off its place with the word on it, and is pulled back up past its place and into it; the word goes on down.
+func _fall_and_back() -> void:
+	var slip := _k(&"slip")
+	var pull := _k(&"pull")
+	var deep := size.y * _look.slip_deep
+	if slip <= 0.0:
+		_lay_word()
+		if not hub.has_area():
+			photo.position = _photo_at(photo.size, _px())
+		return
+	var back := 1.0 - pow(1.0 - pull, 3.0) + sin(pull * PI) * _look.pull_over
+	photo.position = _photo_at(photo.size, _px()) + Vector2.DOWN * deep * slip * slip * (1.0 - back)
+	photo.rotation_degrees = _look.photo_tilt + _look.slip_tilt * slip * (1.0 - back)
+	_lay_word()
+	word.position.y += deep * slip * slip + size.y * pull
+	word.rotation_degrees += _look.slip_tilt * (slip + 2.0 * pull)
+	word.visible = word.visible and pull < 1.0
 
 
 ## The photo out of the hub of the runner's own wheel to its place.
@@ -377,6 +425,7 @@ func _build_words() -> void:
 	add_child(gauge)
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
+	verb.shortcut = _accept()
 	verb.sticker.outlined = false
 	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
@@ -385,6 +434,7 @@ func _build_words() -> void:
 	_go.name = "GoOn"
 	_go.visible = false
 	_go.sticker.outlined = false
+	_go.shortcut = _accept()
 	_go.pressed.connect(go_on)
 	add_child(_go)
 	_go.sticker.fit_fold_room(_go.sticker.text)
@@ -425,9 +475,16 @@ func _lay() -> void:
 	photo.size = _look.photo_px * px
 	photo.pivot_offset = photo.size * 0.5
 	photo.position = _photo_at(photo.size, px)
-	word.place_center(photo.position + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * px))
+	_lay_word()
 	_go.position = Vector2(photo.position.x + (photo.size.x - _go.size.x) * 0.5, size.y - _look.verb_margin_px.y * px - _go.size.y)
 	verb.position = size - _look.verb_margin_px * px - verb.size
+
+
+func _lay_word() -> void:
+	var under := _photo_at(photo.size, _px()) + Vector2(photo.size.x * 0.5, photo.size.y + _look.word_under_px * _px())
+	word.place_center(under)
+	if caught != null:
+		caught.place_center(under)
 
 
 ## Beside our door, on the side with more room.

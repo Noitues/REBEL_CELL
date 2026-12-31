@@ -2,6 +2,7 @@ extends "res://tools/fight_lab/fight_room.gd"
 ## Lab: a run's end as one flight, on the real pieces: the last turn of a recorded fight on the ring on the room's door (group fight), the
 ## end in that room and before its house (`RunEndStage`, `EndWorld`), up to the city and what it tells (group answer, E1 and E2).
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/runend_flight.tscn -- --fight=lost     (D3)
+##   ... --fight=lost --net   (the safety net catches them)
 ##   ... --fight=server_rack   (D4: the ring breaks, the loot, TAKEN)
 ## Prints "RUNEND <what> frame <n>" at every joint.
 
@@ -66,7 +67,7 @@ func _lost(end: Dictionary) -> void:
 	var page := Control.new()  # the fight's own screen, as the stage knows one
 	_glass.get_parent().add_child(page)
 	page.visibility_changed.connect(func() -> void: (_glass.get_parent() as CanvasLayer).visible = page.visible)
-	_make_stage(RunEndStage.DOWN)
+	_make_stage(RunEndStage.NET if _net_caught() else RunEndStage.DOWN)
 	_stage.photo_due.connect(func() -> void:
 		var ring := _lock.ring_px()
 		var hub := Vector2.ONE * float(ring["radius"]) * HUB
@@ -79,6 +80,10 @@ func _lost(end: Dictionary) -> void:
 	_say("CONTINUE")
 	_stage.go_on()
 	await _home(true)
+
+
+func _net_caught() -> bool:
+	return "--net" in OS.get_cmdline_user_args()
 
 
 func _out() -> void:
@@ -112,7 +117,8 @@ func _case(lost: bool) -> AnswerCases:
 	var c := AnswerCases.new()
 	var ours: Array[int] = []
 	ours.assign(AnswerCases.FIRST.filter(func(id: int) -> bool: return id != site))
-	c._run(site, RUNNER, ours, [site], 7, 14, [site] if lost else [1, 4, 6].filter(func(id: int) -> bool: return id != site), lost)
+	var caught := lost and _net_caught()
+	c._run(site, RUNNER, ours, [site], 7, 14, [site] if lost else [1, 4, 6].filter(func(id: int) -> bool: return id != site), lost and not caught, 0, caught)
 	return c
 
 

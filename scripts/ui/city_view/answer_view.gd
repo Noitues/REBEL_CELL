@@ -76,7 +76,7 @@ func answer(turn: CityTurn) -> void:
 	var now := world().shown()
 	var rest := stage.rest(case.after)
 	var here := stage.rest(case.before)
-	if case.site != NOWHERE and not case.lost:
+	if case.won():
 		here = stage.leaned(here, case.site)
 	for n in told.news:
 		if n.kind in [K.TIER, K.HQ_OPEN]:
@@ -383,7 +383,7 @@ func show_at(t: float) -> void:
 	var pose := _way.at(t) as WorldPose
 	var state := {"waits": _still.duplicate()}
 	var key := ""
-	var won := case.site != NOWHERE and not case.lost
+	var won := case.won()
 	var front := 0.0
 	var lamps := {}
 	var dark := 0.0
@@ -612,7 +612,7 @@ func _lights(on: bool, won: bool, lamps: Dictionary) -> void:
 	stage.set_spots(list)
 
 
-## The photo of who comes back: on the wall, then small at the place, where it is locked. Who is lost goes to the hand.
+## The photo of who comes back: on the wall, then small at the place, where it is locked. Who won nothing goes to the hand.
 func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 	if case.site == NOWHERE or _wall == Vector4.ZERO:
 		return
@@ -623,13 +623,13 @@ func _runner(up: float, pop: float, locked: bool, seen: float) -> void:
 	if not Rect2(-size, size * 3.0).has_point(at):  # not in front of the camera yet
 		at = Vector2(_wall.x, _wall.y)
 	var from := _wall
-	if case.lost:  # it crosses our lit city and must not hide it
+	if not case.won():  # it crosses our lit city and must not hide it
 		from.z = lerpf(_wall.z, tell.photo_lost_size, smoothstep(0.0, tell.photo_shrinks, up))
 	elif up < 1.0:  # the place lies outside the picture for a moment: the photo waits at its edge
 		var half := look.card_size * 0.5
 		at = at.clamp(half - look.posted_at, size - half - look.posted_at)
 	var goal := Vector4(at.x + look.posted_at.x, at.y + look.posted_at.y, look.posted_scale, 3.0 if case.site % 2 == 0 else -3.0)
-	if case.lost:
+	if not case.won():
 		goal = hand._hand_at(case.before.in_hand().find(case.runner))
 	var now := from.lerp(goal, CameraPath.eased(&"travel", minf(1.0, up / 0.8)))
 	p.visible = true

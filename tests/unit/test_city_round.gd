@@ -42,7 +42,7 @@ func _send() -> CityViewModel:
 func _come_back(turn: CityTurn) -> void:
 	var end := RunEndStage.new()
 	add_child(end)
-	end.setup(RunEndStage.DOWN_STREET if turn.lost else RunEndStage.TAKEN, EndWorld.new(_round.view.world(), "r2_1"), {"class_id": &"breaker", "name": "ROOK"},
+	end.setup(RunEndStage.NET if turn.caught else RunEndStage.DOWN_STREET if turn.lost else RunEndStage.TAKEN, EndWorld.new(_round.view.world(), "r2_1"), {"class_id": &"breaker", "name": "ROOK"},
 		{"from": turn.before.heat, "to": turn.after.heat, "max": 100, "marks": turn.before.lines}, "SOLACE")
 	_round.run_over(turn, end)
 	assert_signal_not_emitted(_round, "free")
@@ -81,6 +81,16 @@ func test_who_does_not_come_back_is_crossed_and_the_place_stays_theirs() -> void
 	assert_false(PLACE in _round.view.marks.model.ours)
 	assert_true(_round.view.model.crew[RUNNER]["lost"])
 	assert_false(_round.view.send_person(RUNNER))
+
+
+func test_who_the_safety_net_caught_is_back_in_the_hand_and_the_place_stays_theirs() -> void:
+	var before: CityViewModel = await _send()
+	await _come_back(CityTurn.of(PLACE, RUNNER, false, before, _campaign.model(), true))
+	assert_false(PLACE in _round.view.marks.model.ours, "nothing was won")
+	assert_false(bool(_round.view.model.crew[RUNNER].get("lost", false)))
+	assert_false(_round.view.hand.photos[RUNNER].posted, "not locked anywhere")
+	assert_true(_round.view.pick_site(PLACE))
+	assert_true(_round.view.send_person(RUNNER), "and can go again")
 
 
 func test_the_news_are_what_differs_between_the_two_models() -> void:

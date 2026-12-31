@@ -177,6 +177,14 @@ const PATH := "res://content/config/run_end_look.tres"
 
 static var _shipped: RunEndLookData = null
 
+@export_group("The safety net")
+## Photo and word slip so far down (share of the height) and tilt so much (degrees) before the photo is pulled back up; it goes past its place by
+## about `pull_over` of that way. The size of the word at rest.
+@export var slip_deep := 0.42
+@export var slip_tilt := 9.0
+@export var pull_over := 0.16
+@export var caught_px := 44.0
+
 
 ## The shipped look (loaded once, then cached).
 static func shipped() -> RunEndLookData:

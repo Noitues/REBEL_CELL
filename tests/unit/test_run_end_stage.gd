@@ -203,3 +203,54 @@ func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 			assert_signal_emitted(lights, "rested")
 			ends.append([(lights.row.get_child(0) as Control).position.snappedf(0.01), lights.clock(), ground.home().snappedf(0.01)])
 		assert_eq(ends[0], ends[1], "%s: played and skipped end the same" % edge)
+
+
+## The safety net: the photo falls with the fight, is pulled back to where it was and never crossed out; the word is gone and says what it cost.
+func test_the_safety_net_pulls_the_photo_back() -> void:
+	var look := RunEndLookData.shipped()
+	var pictures: Array = []
+	for skip in [false, true]:
+		var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+		stage.setup(RunEndStage.NET, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+		var row: Dictionary = look.times["net"]
+		stage.seek(float(row["slip"][0]))
+		var stood := stage.photo.position
+		if not skip:
+			stage.seek(float(row["pull"][0]))
+			assert_gt(stage.photo.position.y, stood.y + stage.size.y * 0.3, "it falls with the fight")
+			for i in 25:
+				stage.seek(look.length(RunEndStage.NET) * float(i) / 25.0)
+		stage.complete_motion()
+		assert_almost_eq(stage.photo.position.distance_to(stood), 0.0, 0.5, "and stands where it stood")
+		assert_eq(stage.photo.crossed, 0.0, "nobody is lost")
+		assert_false(stage.word.visible, "DOWN fell on")
+		assert_true(stage.caught.visible)
+		var picture := [stage.photo.position.snappedf(0.01), stage.photo.scale, snappedf(stage.photo.rotation_degrees, 0.01), stage.caught.position.snappedf(0.01),
+			stage.caught.scale, stage.verb.modulate.a]  # a Control that is moved often drifts by a ten-thousandth of a pixel
+		pictures.append(picture)
+	assert_eq(pictures[0], pictures[1], "one end state")
+
+
+## Enter presses the one button there is, though nothing takes the focus.
+func test_enter_goes_on_and_then_leaves() -> void:
+	var stage: RunEndStage = add_child_autofree(RunEndStage.new())
+	stage.setup(RunEndStage.NET, null, {"class_id": &"breaker", "id": &"op", "name": "HEX"}, {"from": 6, "to": 14, "max": 100})
+	watch_signals(stage)
+	stage.play()
+	assert_true(stage.waiting())
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing takes the focus")
+	_enter()
+	await _frames()
+	assert_false(stage.waiting(), "CONTINUE")
+	assert_signal_not_emitted(stage, "verb_pressed")
+	_enter()
+	await _frames()
+	assert_signal_emitted(stage, "verb_pressed", "TO THE CITY")
+
+
+func _enter() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_ENTER
+		e.pressed = down
+		get_viewport().push_input(e)
