@@ -38,6 +38,7 @@ var _ground: Dictionary[int, Array] = {}
 var _built: Dictionary[int, Array] = {}
 var _fronts := PackedVector4Array()
 var _quarters := PackedVector4Array()
+var _columns: Dictionary[int, int] = {}  # scarred place -> its column of smoke
 var _reach: Dictionary = {}
 ## How much of a map the picture is (`set_on_map`).
 var map_share := 0.0
@@ -154,7 +155,9 @@ func set_places(model: CityViewModel) -> void:
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
+	_columns.clear()
 	for id in model.scars:  # one column over what they have just burnt
+		_columns[id] = at.size()
 		at.append(Vector3(self.at(id).x, self.at(id).y, 1.0))
 	var hurt := model.health <= look.home_low
 	_all(&"home_hurt", Vector4(home.x, home.y, look.home_burnt * look.metre, 1.0 if hurt else 0.0))
@@ -170,7 +173,7 @@ func set_places(model: CityViewModel) -> void:
 	GlLight.fill(_smoke.multimesh, at.size())
 	var face := camera.transform().basis
 	for i in at.size():
-		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)
+		var k := _thick(i) if at[i].z > 0.9 else _thick(i) / 1.5
 		if at[i].z == FIRE:
 			k = look.home_smoke
 		var foot := Vector3(at[i].x, 40.0, at[i].y) * look.metre
@@ -178,6 +181,21 @@ func set_places(model: CityViewModel) -> void:
 			foot += face.x * look.smoke_size.x * look.metre * k * LEANS - Vector3.UP * 34.0 * look.metre
 		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), foot))
 		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), minf(at[i].z, 1.0), 1.0 if at[i].z == FIRE else 0.0, 0))
+
+
+## How much of the scar of place `id` and of the smoke over it is there, 0 to 1 (`set_places` shows all of it).
+func set_scar(id: int, share: float) -> void:
+	_quarters[id].w = share
+	_all(&"our_quarters", _quarters)
+	if _columns.has(id):
+		var i := _columns[id]
+		var stands := _smoke.multimesh.get_instance_transform(i)
+		_smoke.multimesh.set_instance_transform(i, Transform3D(stands.basis.orthonormalized().scaled(Vector3.ONE * _thick(i) * maxf(share, 0.001)), stands.origin))
+
+
+## How large the thick column of smoke number `i` is.
+func _thick(i: int) -> float:
+	return lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * 1.5
 
 
 ## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).

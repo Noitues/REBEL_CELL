@@ -30,6 +30,8 @@ extends Resource
 ## The lost quarter goes dark, the outer streets first; who was taken goes out with it, at this share of the way.
 @export var dies: Vector2 = Vector2(0.7, 1.25)
 @export_range(0.0, 1.0) var taken_at: float = 0.6
+## What has gone dark shows how it burned: the scar comes, and the smoke over it.
+@export var scar: Vector2 = Vector2(1.25, 1.9)
 ## The city's hush lifts.
 @export var lifts: Vector2 = Vector2(2.0, 2.4)
 
@@ -54,10 +56,12 @@ extends Resource
 ## Problems with the numbers (empty when valid).
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
-	for key in ["papers", "plan", "things", "light", "dies", "lifts", "heat", "bars", "photos", "home"]:
+	for key in ["papers", "plan", "things", "light", "dies", "scar", "lifts", "heat", "bars", "photos", "home"]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			errors.append("Raid over: %s must end after it starts." % key)
+	if scar.x < dies.y or scar.y > home.y:
+		errors.append("Raid over: the scar comes when the quarter is dark, and before all ends.")
 	if minf(minf(down, still), minf(back, near_wide)) <= 0.0:
 		errors.append("Raid over: down, still, back and near_wide must be above 0.")
 	if pace_again < 1.0:

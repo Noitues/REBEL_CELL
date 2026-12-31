@@ -94,6 +94,7 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	after.crew.append({"sign": "OZZY", "cls": "GUNNER", "site": NONE, "from": CityViewModel.HOME})
 	after.crew.append({"sign": "JUNO", "cls": "HACKER", "site": NONE, "from": WON})
 	after.health = 5
+	after.scars.assign([SITE])
 	var things := board.stage._place.get_children()
 	var shader := (board.stage._mats["building"] as ShaderMaterial).shader
 	var over := RaidOver.new()
@@ -130,7 +131,11 @@ func test_the_raid_over_gives_the_city_back_whole() -> void:
 	assert_ne(city.hand.photos[3].post, "")
 	assert_false(SITE in city.marks.model.ours)
 	assert_true(SITE in city.marks.model.gone)
+	assert_almost_eq(city.stage._quarters[SITE].w, 0.0, 0.001, "dark, and no scar yet")
+	over.show_at((RaidOver.LOOK.scar.x + RaidOver.LOOK.scar.y) * 0.5)
+	assert_almost_eq(city.stage._quarters[SITE].w, 0.5, 0.01, "it comes while the camera goes up")
 	over.show_at(over.seconds() - 0.001)
+	assert_eq(city.stage._quarters[SITE].w, 1.0, "all of it before the city is given back")
 	var rest := city.stage.pixel(city.stage.at(SITE))
 	var press := InputEventKey.new()
 	press.keycode = KEY_SPACE
