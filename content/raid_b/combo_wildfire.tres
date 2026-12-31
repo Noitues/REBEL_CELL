@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "WILDFIRE"
+title = "FLASHOVER"
+needs = "CAR FIRE + sprung FOAM"
+text = "The fire takes every corner the FOAM covers[, burns {n} longer] and holds those in it."
+hint = "First FOAM, then CAR FIRE beside it."
+by = Array[String](["FIRE"])
+with = Array[String](["FOAM"])
+family = "GAS"
+state = "FOAMED"
+effect = "SPREAD"
+n = PackedInt32Array(0, 4, 7, 7)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

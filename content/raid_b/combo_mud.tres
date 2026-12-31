@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "MUD"
+title = "DEEP MUD"
+needs = "FOAM + RUBBLE"
+text = "It holds them {x} as long."
+by = Array[String](["FOAM"])
+with = Array[String](["RUBBLE"])
+family = "GLUE"
+state = "RUBBLE"
+effect = "LONGER"
+n = PackedInt32Array()
+r = PackedInt32Array()
+x = PackedInt32Array(2, 3, 4, 4)
+b = PackedInt32Array()

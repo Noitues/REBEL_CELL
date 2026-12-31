@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "PANIC"
+title = "BLIND PANIC"
+needs = "FALSE ORDERS + BLACKOUT"
+text = "Whoever stands in the dark runs {b} further, {m} at most."
+hint = "First BLACKOUT, then FALSE ORDERS."
+by = Array[String](["ORDERS"])
+with = Array[String](["DARK"])
+family = "TALK"
+state = "DARK"
+effect = "BACK"
+n = PackedInt32Array(2, 5, 8, 8)
+r = PackedInt32Array()
+x = PackedInt32Array()
+b = PackedInt32Array()

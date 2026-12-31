@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RaidBComboData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/raid_b_combo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "CRUSH"
+title = "CRUSH"
+needs = "container + stuck units"
+text = "Everybody stuck on the street it hits[, and within {r} of it,] is out, {q} at most."
+hint = "First hold them on that street, then the container."
+by = Array[String](["BOX"])
+with = Array[String](["FOAM", "JAM"])
+family = "LIFT"
+state = "STUCK"
+effect = "OUT"
+n = PackedInt32Array()
+r = PackedInt32Array(0, 1, 2, 2)
+x = PackedInt32Array()
+b = PackedInt32Array()

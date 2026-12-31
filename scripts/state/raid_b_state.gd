@@ -7,7 +7,7 @@ extends RefCounted
 enum Phase { CREW, PLAN, RUN, STAY, DONE }
 
 ## The five traps, in the order everything is looked at in.
-const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
+const TRAPS: Array[String] = RaidBData.TRAPS
 
 ## What the raid was made from; the same for all copies.
 var order: RaidBOrder = null
@@ -53,6 +53,15 @@ var gunned: PackedStringArray = []
 ## The round before the step a question interrupted.
 var asked_round: int = 0
 
+## Where the talents of those posted work: corners per district (RaidBArea); per talent 1 for a corner; how many minor ones, by what they add to. Somebody with talents in the raid is posted.
+var areas: Dictionary[int, RaidBArea] = {}
+var lines: Dictionary[String, PackedByteArray] = {}
+var small: Dictionary[String, PackedInt32Array] = {}:
+	set(v):
+		small = v
+		fields = {}
+var talented: bool = false
+
 ## In hand: roadblocks, traps in all and by kind, whose they are.
 var hand_blocks: int = 0
 var hand_traps: int = 0
@@ -74,6 +83,33 @@ var shut: PackedInt32Array = []:
 var shut_corners: Dictionary[int, int] = {}
 var shut_streets: Dictionary[int, int] = {}
 
+## Corners that still burn, are dark, held by a JAM or a REVOLVING DOOR, covered with FOAM, or sticky (FLYTRAP); trucks that plug a corner (unit, corner).
+var dark: Array[RaidBZone] = []
+var fires: Array[RaidBZone] = []
+var jams: Array[RaidBZone] = []
+var doors: Array[RaidBZone] = []
+var foams: Array[RaidBZone] = []
+var sticky: Array[RaidBZone] = []
+var tails: Array[Vector2i] = []
+## Fires that have been set off and start later (SHRAPNEL).
+var fuses: Array[RaidBFuse] = []
+## Bridges and overpasses used (RaidBMap.spans), containers dropped from overpasses, streets a wreck shuts, steps a boat loads faster; the run down a street beside a ONE WAY that shut it (spring, street).
+var used: PackedInt32Array = []
+var dropped: int = 0
+var wrecks: PackedInt32Array = []
+var load: int = 0
+var wrong: Vector2i = Vector2i(-1, -1)
+## Traps that have sprung; corners that had one from an earlier raid; the FIXER at the site has made one ready again; FOAM has sprung.
+var fired: Array[RaidBTrap] = []
+var old_traps: PackedInt32Array = []
+var rearmed: bool = false
+var foamed: bool = false
+## A card was burned; traps REROUTE may still move; waves of people sent back; families that have given a piece back.
+var card_played: bool = false
+var rewire: int = 0
+var wave: int = 0
+var paid: PackedStringArray = []
+
 ## What sites, upgrades and cards still allow.
 var drops: int = 1
 var wires: int = 0
@@ -86,13 +122,33 @@ var cards_burned: PackedStringArray = []
 ## Steps that burn double.
 var fast: int = 0
 
-## Something was placed in this planning: posts are settled.
-var touched: bool = false
+## This planning, move by move, to take it back; what was placed in it. Pieces in the DMZ this raid; the held roadblock and the held trap of this round are up; stalls the MARKET threw; roadblocks moved this round.
+var undo: Array[RaidBUndo] = []
+var placed_blocks: PackedInt32Array = []
+var placed_traps: Array[RaidBTrap] = []
+var outside: int = 0
+var live_block: bool = false
+var live_trap: bool = false
+## Traps a FOREMAN has back in hand and may lay on top this round; a trap has moved to the next corner (FIELD REFIT).
+var live_hand: int = 0
+var live_refit: bool = false
+var thrown: PackedInt32Array = []
+var moved: int = 0
+## What went off, by number; the combos; what each act bought.
+var springs: int = 0
+var did: Array[RaidBDeed] = []
+var combos: Array[RaidBCombo] = []
+var plays: Array[RaidBPlay] = []
+## What the last act did, in words, or null; what talents did, the newest last.
+var report: RaidBReport = null
+var worked: Array[RaidBWorked] = []
 ## Everybody was too late, and all burns.
 var safe: bool = false
 var result: RaidBResult = null
-## Only in a copy that looks ahead: no questions, no reports; the places of the last raid stand whatever happens.
-var ghost: bool = false
+## What RUN has told.
+var notes := RaidBNotes.new()
+## Only in a copy that looks ahead: no combos are noted; the places of the last raid stand whatever happens.
+var quiet: bool = false
 var stone: bool = false
 ## The ways as the streets stand, by RaidBUnit.way_key; made anew when a roadblock, a container or a site changes.
 var fields: Dictionary[int, RaidBField] = {}
@@ -131,6 +187,10 @@ func copy() -> RaidBState:
 	c.mended = mended
 	c.gunned = gunned
 	c.asked_round = asked_round
+	c.areas = areas
+	c.lines = lines
+	c.small = small
+	c.talented = talented
 	c.hand_blocks = hand_blocks
 	c.hand_traps = hand_traps
 	c.kit = kit.duplicate()
@@ -141,6 +201,27 @@ func copy() -> RaidBState:
 	c.shut = shut
 	c.shut_corners = shut_corners
 	c.shut_streets = shut_streets
+	c.dark = dark
+	c.fires = fires
+	c.jams = jams
+	c.doors = doors
+	c.foams = foams
+	c.sticky = sticky
+	c.tails = tails
+	c.fuses = fuses
+	c.used = used
+	c.dropped = dropped
+	c.wrecks = wrecks
+	c.load = load
+	c.wrong = wrong
+	c.fired = fired
+	c.old_traps = old_traps
+	c.rearmed = rearmed
+	c.foamed = foamed
+	c.card_played = card_played
+	c.rewire = rewire
+	c.wave = wave
+	c.paid = paid
 	c.drops = drops
 	c.wires = wires
 	c.yard = yard
@@ -150,12 +231,40 @@ func copy() -> RaidBState:
 	c.cards = cards
 	c.cards_burned = cards_burned
 	c.fast = fast
-	c.touched = touched
+	c.placed_blocks = placed_blocks
+	c.placed_traps = placed_traps
+	c.outside = outside
+	c.live_block = live_block
+	c.live_trap = live_trap
+	c.live_hand = live_hand
+	c.live_refit = live_refit
+	c.thrown = thrown
+	c.moved = moved
+	c.springs = springs
+	c.did = did
+	c.combos = combos
+	c.plays = plays
+	c.report = report
+	c.worked = worked
 	c.safe = safe
 	c.result = result
-	c.ghost = ghost
+	c.notes = notes
+	c.quiet = true
 	c.stone = stone
 	c.fields = fields
+	return c
+
+
+## The same as copy(), with nothing in common that anybody writes on: for another thread, which gets `streets` for its own.
+func apart(streets: RaidBMap) -> RaidBState:
+	var c := copy()
+	c.map = streets
+	c.fields = {}
+	c.notes = notes.copy()
+	c.at = at.duplicate()
+	c.locks = locks.duplicate()
+	c.bag = bag.duplicate()
+	c.own = own.duplicate(true)
 	return c
 
 
@@ -182,12 +291,33 @@ func burning() -> int:
 	return 1 + standing().size()
 
 
+## The trap on corner `n` is another one now: RUN may tell of it anew.
+func forget(n: int) -> void:
+	if not quiet:
+		notes.pieces.erase(RaidBNotes.key_of(RaidBUse.What.TRAP, n))
+
+
+## What burns with the next step: twice as much while a card works, more in a LOADING BAY.
+func burns_now() -> int:
+	return (2 if fast > 0 else 1) * burning() + (RaidBCombos.number(self, "LOADING", &"n") if load > 0 else 0)
+
+
 ## Who is posted at district `d`, or "".
 func posted(d: int) -> String:
 	for q in crew:
 		if at.get(q.sign, RaidBMap.NONE) == d:
 			return q.sign
 	return ""
+
+
+## Those in the streets now.
+func on_map() -> Array[RaidBUnit]:
+	return units.filter(func(u: RaidBUnit) -> bool: return not u.out and u.corner >= 0)
+
+
+## Those in the streets or on their way from the first entry; later units count from the moment their round begins.
+func walking() -> Array[RaidBUnit]:
+	return units.filter(func(u: RaidBUnit) -> bool: return not u.out and u.group <= round)
 
 
 ## The one called so, or null.
@@ -201,3 +331,8 @@ func person(call_sign: String) -> RaidBPerson:
 ## Whether we have an upgrade.
 func has_upgrade(k: String) -> bool:
 	return order.upgrades.has(k)
+
+
+## The rank we have of an upgrade: 0 to 3.
+func rank(k: String) -> int:
+	return order.upgrades.count(k)
