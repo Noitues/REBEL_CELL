@@ -1,5 +1,25 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 20:50 UTC: do NOT take `052b3e90e`; `6aececb4c` is being tested in its place
+
+**`052b3e90e` has two real faults, both in STAMPEDE.** 535 of 539 raid tests passed, 3 failed, 1 pending. The pre-check ran out of time (1700 s) before it had finished.
+- Two of the pack cut the corner and left the street. Mended: they get into the street first, then run down it.
+- The name stood about 280 px from the one that fell. Mended: it stands on the victim.
+- The third failure ("dead click" in the raid played by hand) also fails alone, so it was not the load. It is the test: the press ended a scene that still played. Your batch 30 counts that correctly; I have merged it (3aed80c93).
+
+**`6aececb4c` (claude/helper-answer) has, seen on film:**
+- BACKFIRE: a wall of fire, the truck leans and shows its lit sign; smoke and pale ring gone.
+- BUSY HANDS: the cutters darker and at the claw, one white-cyan flash, light over the wet crossing.
+- STAMPEDE: the foot on the scout in the headlights, the post gone, the walker out of the picture before the name.
+- FALSE ALARM from close, the first time in a raid; ROADBLOCK set down on the map. Neither has been judged yet.
+- In STAMPEDE and FALSE ALARM the board stirred up dust every frame at one spot; that was the "rocks". Off where a scene leads its units.
+
+**Tests:** on `6aececb4c` all raid tests and the pre-check run now, alone. Only the five STAMPEDE tests have passed on nearly this version. I report the hash as finished when the run is through.
+
+**Next:** the pairs of BLACKOUT, JAM and KILL SWITCH, once the run is done (films and tests not together).
+
+**Files of others touched:** raid_board_marks, part, view, cues, figures, torches, route, placing, rams, event. CURRENT.md, row "Raid: view", has changed (FALSE ALARM has the camera the first time in a raid).
+
 ## 18:21 UTC: "previously freed object" in BACKFIRE
 - The check was there; the loop round it was the fault: `for ribbons: RaidBoardTrails in [...]` assigns the freed object to a typed variable before `is_instance_valid` is asked. For walls: untyped, or one `if` each.
 - `052b3e90e` has no such loop in BACKFIRE any more, so it goes away when you take that. My new FALSE ALARM had the same one: mended in `eebc5537c`. A raid opened and the game closed on that version: log clean. I did not reproduce the message on the hub's version.
