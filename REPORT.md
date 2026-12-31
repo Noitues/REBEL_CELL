@@ -1,5 +1,48 @@
 # Report: fight (newest first)
 
+## The ten rows are in: `7db1eef1c` on `claude/helper-fight`. And five pairs for the critics (their code is NOT on the branch yet)
+
+**Please merge `7db1eef1c`, not 3bb48578f alone.** All ten rows hang on the one switch (`shop_goods`) and the one save value (`shopGoods`, an added key; **no format 16 is needed**). A campaign begun earlier replays as it was played, its first implants too, and has the new goods from loading on.
+
+| Row | What it does now |
+|---|---|
+| 1, 7 | No implant UPGRADE after a netrun, no UPGRADE in the stash. CRATE pays its fallback, and its page says so beforehand |
+| 2, 3 | The last rack of a tier 3 street gives the four-wedge offer, and beside it the old rule for uniques (three to choose from, one per campaign) |
+| 4, 5 | SUPPLY LINES and the black market's buy roll the four-wedge offer. OPEN SOURCE: one more, after a reroll too |
+| 6 | SELL and REMOVE take won or bought stickers only. REMOVE is a price tag on the sticker in the shop's open book, $10, rising as before |
+| 8 | The POWER card is out. ARMOR: 2 health less on each of the HQ boss's wedges |
+| 9, 10 | REGULATOR is not offered. Map, reward page, dossier and ARCHIVE show the four-wedge deck |
+
+**One thing I added that my table had missed:** the hack KILL ("enrage later") did nothing in the four-wedge fight either. It now starts the boss's enrage 4 turns later, with the lever that was already there. If you do not want it, it is one line in `StreetSession._stolen_edge`.
+**A text that now promises too much:** the hack that gave a POWER card still says so in its own words. Take it off the list of hacks, or let it give a four-wedge sticker? It gives nothing until you say.
+**Uniques:** two of them still say "your max health is 3 / 4 lower" in their OLD text. In a new campaign that cost is not taken any more. raidend's change of their text prints "+ COST": when I join on it I will see to it that this sentence does not come back.
+
+**Bot table** (same 432 streets in every row, dearest sticker first, share of sites taken):
+
+| | level 1 | 2 | 3 | 4 | all | health left | bought |
+|---|---|---|---|---|---|---|---|
+| before | 44% | 75% | 87% | 96% | 76% | 25.7 | 4.0 |
+| shop only (3bb48578f) | 35% | 71% | 83% | 92% | 70% | 24.6 | 3.8 |
+| all ten rows | 33% | 78% | 79% | 91% | 70% | 24.3 | 3.6 |
+
+**The campaign does not get easier; for this bot it is 6 points harder,** nearly all of that already with the shop alone. No price needs to go up. The bot takes the first sticker and does not choose, and it plays single streets, not the HQ boss: what ARMOR and KILL are worth is not measured.
+**Tests:** wide run of 40 groups. Two tests still counted the old deck; changed to the new rule and green. `test_playtest_tools` fails here as always (Windows only).
+
+### Five pairs, 1920 x 1080, same state, same camera, no captions
+`films/pair_fight_*`, `pair_fight_turn2_*`, `pair_victory_*`, `pair_reward_*`, `pair_shop_*`, each `_before.jpg` and `_after.jpg`. The shop's two show different goods, because they sell for different decks. Before = ff5542b7a for the shop, 3bb48578f for the rest.
+
+Built as planned: larger hand and cost, white ENERGY and FREE LOSSES, no legend, no ring, no ATK / DEF words, no JAMMED words, their action numbers only under a needle (the others while the mouse is on the wedge); VICTORY over a dark wheel with nothing else in the way; the reward page.
+
+**Different from the plan:**
+- The hand is 168 px, not 180: at 180 one sticker's sign touched the next one's cost.
+- THREAT went and the tags AMP / VIR stayed (the plan had it the other way round). The red needle already says "threat"; the tags say what is added.
+- The stickers on the reward page are 1.7 times as large, not twice: at twice their sprays ran into one another. A common sticker's spray is grey.
+- Not built: the red cost on a sticker that is too dear (it stays grey), and the guide's line for the first arrow. Both can follow after the critics.
+
+The code of the pairs waits here, tested in 25 scripts; I put it on the branch when you say which points stay. `slice1_run.mp4` left this folder to keep it under 15 MB.
+
+**Still open with you:** the six text changes further down (your yes), and raidend's hash to join on.
+
 ## Plan for the critics: the fight's readability, VICTORY, the page after a fight (nothing of it is built yet)
 
 Your messages of 15:30 to 16:08 are read. **The ten rows: I build all of them now, under the one switch.** Please merge only the hash that has them all, not 3bb48578f alone: both use one save value, and a save made in between would replay differently. My save value is an added key, so it needs no format 16; I join on raidend's hash when it is there.
