@@ -74,6 +74,7 @@ void fragment() {
 	if (COLOR.a < 0.5 && inside > 7.5) glass = vec3(0.045, 0.042, 0.055) * (0.6 + 0.5 * step(0.35, fract(f.y * 9.0))); // shut
 	else if (COLOR.a < 0.5 && inside > 0.5) glass += step(min(f.x, 1.0 - f.x), 0.2 + 0.14 * luck) * vec3(0.03, 0.018, 0.03) * (0.6 + step(0.5, fract(f.x * 9.0)));
 	vec3 col = mix(glass, light, COLOR.a);
+	col = col * (1.0 - street_aside) + vec3(0.02) * ws_rooms_wall(vec2(s.x, up)); // the glass has some of it
 	bool mine = up < ours;
 	if (mine && COLOR.a > 0.5) col = our_light * (0.25 + 0.9 * dot(col, vec3(0.333)));
 	col = mix(col, vec3(0.012, 0.012, 0.022) + COLOR.rgb * COLOR.a * 0.05, max(frame, bars));

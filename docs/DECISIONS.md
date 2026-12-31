@@ -22422,6 +22422,19 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
 
+## 2026-12-31 - Who waits, a box that comes and goes, a shop that keeps its colour (storyboard group "rooms", orchestrator's order of 20:12)
+
+- A plain fight's door in the street says FIGHT and, small below it, its enemy's own name, the one the fight has as its title (`RunOnStreet.enemies`, `RoomWords.names`). This takes back "the enemy's sign stays unshown" for plain fights. An elite's door still names nobody: the order speaks of fights only. In the overview the names would be too small to read and are not shown.
+- An event's page slides in over the street from below and off again as the camera goes on (`slide` of `passages.in_page` and `passages.out`). The camera still goes into no room there.
+- A room that was not fought for (shop, rest, event) turns our green only when the camera is out of its window (`passages.out.ours`); before, the shop changed colour round the player as LEAVE was pressed.
+
+## 2026-12-31 - Each room's thing is a lamp; one sticker per room; the climb without bare dots (storyboard group "rooms", orchestrator's order of 20:53)
+- **Light.** Tank, ice, gold, cage and samples throw their colour onto walls, floor and the wheel's rim (`route_room.gdshader`, numbers `story.key*` in `street_route.tres`); in the street the rooms one can go to throw theirs onto the facade and the wet road (`WorldStreetBuilder.offer`, at most four). The things have grime and pencil strokes (`room_thing.gdshaderinc`). What is no choice is darker (`aside`).
+- **One sticker per room** (`RoomSign` on one `VinylSticker`): number, word, who waits, sign. It touches its window and lies on no board: the house gives its board up. The first choice says FIGHT too; that the sticker lifts is enough. `RoomWords.GO` is gone.
+- **Overview.** A sign hangs on its window's edge; where we are has one large sword and no other sign; the way walked is thicker; the holo signs are weaker; the road mirrors again (`wet` in `world_look.tres`, so the ground is wet a little earlier on the way down from the city too).
+- **Rooms.** Goods on both sides again, darker. An elite's cage is as high as its room, with what is in it.
+- **HQ climb.** Rooms far off show a small sign instead of a white dot; a power's name moves up or down until it touches no window.
+- **Tests changed on purpose:** the sign on the window's edge (was: beside it), the sticker touching its own window (was: covering nothing), FIGHT after the first press (was: GO IN), the elite's cage height. New: the light of the choices, one sword where we are.
 ## 2026-12-31: English, mouse and keyboard only: translation and gamepad are out of the code (designer 2026-12-30)
 - "no gamepad support and no other language but english support". Taken out in one go by `tools/cleanup/english_keyboard.py`: the word list (`strings.csv`), `TextDb`, `tr()` and its marks, the Language tab, pad input, glyphs and prompts, their tests. Every word stands where it is said, as the player read it before; the content's words come from the content (`ContentText`), so the importer writes sticker and Integrity itself.
 - Keyboard keys, their hints and their rebinding stay. An old settings file may still hold a language or a glyph set: it is read without a complaint and not written again.

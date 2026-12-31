@@ -16,6 +16,7 @@ const NO_RIM := Vector2(9.0, 9.0)
 ## and its row of small legs. Nothing of a human shape.
 const COILS := 1.65
 const LINKS := 34
+const WORM_LONG := 1.25  ## how much higher than broad it lies
 const CURL := Vector2(0.58, 0.16)
 ## How high the glass of the burst tank still stands, corner by corner, in shares of its height.
 const SHARDS: Array[float] = [0.10, 0.30, 0.16, 0.44, 0.24, 0.62, 0.30, 0.52, 0.18, 0.36, 0.08, 0.20]
@@ -28,10 +29,21 @@ const HERO := 12.0
 ## That thing in the hall, in shares of the back wall: its middle beside the ring, how high it stands, its size. There no word, icon or button of a fight lies on it.
 const HERO_AT := Vector2(0.390, 0.330)
 const HERO_SIZE := Vector2(0.225, 0.290)
+## A cage is as high as its room: its foot, its size.
+const CAGE_AT := Vector2(0.375, 0.015)
+const CAGE_SIZE := Vector2(0.250, 0.965)
+## The goods stand on the lit thing's side as well, behind it: this much of the depth further back, in this much of their tone; not what lies lower than this (BU).
+const GOODS_BACK := 0.23
+const GOODS_LIGHT := 0.45
+const GOODS_LOW := 0.06
+const GOODS_FRONT := 0.21  ## and no further out than this (share of the depth): there the lit thing stands
 ## And behind its window in the street: how far from the middle, how high, and how broad it may be for its height.
 const PANE_AT := 0.16
 const PANE_HIGH := 0.90
 const PANE_WIDE := 1.15
+## The light in a cage: from, to (shares of its height), how strong. And the eyes of what is in it: [across from its middle, up, size] in shares of the cage.
+const CAGE_LIGHT: Array = [[0.0, 0.34, 1.25], [0.34, 0.62, 0.85], [0.62, 0.80, 0.42], [0.80, 1.0, 0.20]]
+const CAGE_EYES: Array = [[-0.21, 0.665, 0.12], [0.08, 0.685, 0.16], [-0.05, 0.615, 0.06], [0.25, 0.64, 0.07]]
 ## Where it went: wet marks on the floor from the tank to the door, [x, z, size] (x and z in shares of half the wall and of the depth).
 const TRACKS: Array = [[-0.50, 0.50, 0.15], [-0.40, 0.36, 0.12], [-0.30, 0.42, 0.11], [-0.21, 0.27, 0.10], [-0.12, 0.32, 0.09], [-0.05, 0.16, 0.08]]
 
@@ -55,15 +67,21 @@ var _mark := 0.0  # what is drawn now is part of the lit thing (`HERO`)
 static func lay(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop: Color) -> void:
 	var s := _new(kit, what, wall, depth, prop)
 	var from := kit.count()
-	var foot := Vector3(HERO_AT.x * wall.x, HERO_AT.y * wall.y, depth * 0.30)
-	kit.box(foot * Vector3(1.0, 0.5, 1.0), Vector3(HERO_SIZE.x * wall.x, foot.y, depth * 0.16), prop, PROP)
-	s._hero(foot, HERO_SIZE.x * wall.x, HERO_SIZE.y * wall.y)
+	var caged := what.what == RoomWhat.CAGE
+	var at := CAGE_AT if caged else HERO_AT
+	var size := (CAGE_SIZE if caged else HERO_SIZE) * wall
+	var foot := Vector3(at.x * wall.x, at.y * wall.y, depth * 0.30)
+	kit.box(foot * Vector3(1.0, 0.5, 1.0), Vector3(size.x, foot.y, depth * 0.16), prop, PROP)
+	s._hero(foot, size.x, size.y)
+	var goods := kit.count()
 	match what.what:
 		RoomWhat.SAMPLES: s._samples()
 		RoomWhat.CAGE: s._cage()
 		RoomWhat.LOCKERS: s._lockers()
 		RoomWhat.EGGS: s._eggs()
 		_: s._tanks()
+	if not caged:
+		kit.again(goods, kit.count(), depth * GOODS_BACK, GOODS_LIGHT, GOODS_LOW, depth * GOODS_FRONT)
 	if what.layout == 1:
 		kit.mirror(from)
 
@@ -151,14 +169,14 @@ func _ice(mid: Vector3, wide: float, high: float, tone: float) -> void:
 
 
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
-func _worm(mid: Vector3, r: float) -> void:
+func _worm(mid: Vector3, r: float, long: float = WORM_LONG) -> void:
 	var dark := _glow * 0.16  # never black: a hard dark shape on light is the loudest thing in a room
 	var rim := _glow.lerp(Palette.NO_TINT, 0.4) * 1.1  # the light that comes round it
 	var was := PackedVector3Array()
 	for i in LINKS + 1:
 		var k := float(i) / LINKS
 		var a := PI * 0.80 - k * TAU * COILS
-		var out := Vector3(cos(a), sin(a) * 1.25, 0.0)
+		var out := Vector3(cos(a), sin(a) * long, 0.0)
 		var on := mid + out * r * CURL.x * (1.0 - 0.72 * k)
 		var thick := r * CURL.y * (1.0 - 0.75 * k) * (0.7 + 0.3 * minf(1.0, k * 9.0))
 		var edge := PackedVector3Array([on - out * thick, on + out * thick])
@@ -176,7 +194,7 @@ func _worm(mid: Vector3, r: float) -> void:
 			_flat([edge[0], on + jaw * 0.5, on - out * thick * 0.6 + jaw * 1.3, on - out * thick * 0.6 + jaw * 1.3], dark)
 		was = edge
 	var head := PI * 0.80 - 0.05 * TAU * COILS
-	_kit.box(mid + Vector3(cos(head), sin(head) * 1.25, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), Vector3(r * 0.11, r * 0.07, 0.01), Palette.NOIR_WIN_WARM_HI * 1.3, LIT)
+	_kit.box(mid + Vector3(cos(head), sin(head) * long, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), Vector3(r * 0.11, r * 0.07, 0.01), Palette.NOIR_WIN_WARM_HI * 1.3, LIT)
 
 
 func _flat(q: Array, tone: Color) -> void:
@@ -371,12 +389,14 @@ func _egg_wide(k: float) -> float:
 ## What the room is known by, `wide` and `high` over `foot`: the same behind its window and in its hall.
 func _hero(foot: Vector3, wide: float, high: float) -> void:
 	_mark = HERO
+	var from := _kit.count()
 	match _what:
 		RoomWhat.SAMPLES: _hero_samples(foot, wide, high)
 		RoomWhat.CAGE: _hero_cage(foot, wide, high)
 		RoomWhat.LOCKERS: _hero_locker(foot, wide, high)
 		RoomWhat.EGGS: _hero_eggs(foot, wide, high)
 		_: _hero_tank(foot, wide, high)
+	_kit.lay_over(from, HERO, foot, wide, high)
 	_mark = 0.0
 
 
@@ -437,22 +457,30 @@ func _hero_locker(foot: Vector3, wide: float, high: float) -> void:
 	_flat([hinge + out * 0.93, hinge + out, hinge + out + top * 1.04, hinge + out * 0.93 + top * 1.035], white * 0.8)
 
 
-## A cage bent open from inside; the wall behind it is torn too.
+## A cage as high as its place, and what is in it fills it: it has bent the bars out, and it looks at us.
 func _hero_cage(foot: Vector3, wide: float, high: float) -> void:
-	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.05), wide, high), _key * 0.80)
-	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.045), wide * 0.72, high * 0.80), _key * 1.25)
-	_breach(foot + Vector3(wide * 0.02, high * 0.50, -0.03), wide * 0.27, high * 0.33)
-	for y: float in [0.03, 0.97]:
-		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, high * 0.08, 0.12), _prop * 1.6, PROP)
+	for band: Array in CAGE_LIGHT:  # lit from below: the words of a fight lie over its upper end
+		_flat(_square(foot + Vector3(0.0, high * (float(band[0]) + float(band[1])) * 0.5, -0.05), wide, high * (float(band[1]) - float(band[0]))), _key * float(band[2]))
+	var own := _glow
+	_glow = _key
+	_worm(foot + Vector3(0.0, high * 0.47, 0.0), wide * 0.80, minf(high / wide * 0.80, 2.05))
+	_glow = own
+	for e: Array in CAGE_EYES:
+		var at := foot + Vector3(float(e[0]) * wide, float(e[1]) * high, 0.05)
+		var s := float(e[2]) * wide
+		_flat([at + Vector3(-s, s * 0.35, 0.0), at + Vector3(0.0, -s * 0.45, 0.0), at + Vector3(s, 0.0, 0.0), at + Vector3(0.0, s * 0.5, 0.0)], Palette.NOIR_WIN_WARM_HI * 1.3)
+		_flat([at + Vector3(-s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.10, s * 0.44, 0.005), at + Vector3(-s * 0.10, s * 0.44, 0.005)], _key * 0.10)
+	for y: float in [0.015, 0.985]:
+		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, minf(high * 0.05, wide * 0.10), 0.16), _prop * 1.6, PROP)
 	for i in 7:
-		var bend: float = [-0.02, -0.07, -0.17, 0.0, 0.17, 0.07, 0.02][i] * wide
-		var at := foot + Vector3((i / 6.0 - 0.5) * wide * 0.94, 0.0, 0.04)
-		if i == 3:
-			_beam(at, 0.0, high * 0.20, wide * 0.06, wide)
-			_beam(at, high * 0.82, high * 0.95, 0.0, wide)
+		var bend: float = [-0.02, -0.06, -0.15, 0.0, 0.15, 0.06, 0.02][i] * wide
+		var at := foot + Vector3((i / 6.0 - 0.5) * wide * 0.94, 0.0, 0.07)
+		if i == 3:  # this one is broken
+			_beam(at, 0.0, high * 0.16, wide * 0.08, wide)
+			_beam(at, high * 0.80, high * 0.97, 0.0, wide)
 			continue
-		_beam(at, 0.0, high * 0.5, bend, wide)
-		_beam(at + Vector3(bend, 0.0, 0.0), high * 0.5, high * 0.95, -bend, wide)
+		_beam(at, 0.0, high * 0.46, bend, wide)
+		_beam(at + Vector3(bend, 0.0, 0.0), high * 0.46, high * 0.97, -bend, wide)
 
 
 ## A rack of glowing samples, two of them gone.
@@ -474,17 +502,6 @@ func _beam(at: Vector3, low: float, high: float, lean: float, wide: float) -> vo
 	var w := wide * 0.024
 	_flat([at + Vector3(-w, low, 0), at + Vector3(w, low, 0), at + Vector3(w + lean, high, 0), at + Vector3(-w + lean, high, 0)], _prop * 0.6)
 	_flat([at + Vector3(w * 0.5, low, 0.004), at + Vector3(w, low, 0.004), at + Vector3(w + lean, high, 0.004), at + Vector3(w * 0.5 + lean, high, 0.004)], _key.lerp(Palette.NO_TINT, 0.3))
-
-
-## A hole torn into a wall round `mid`: a jagged rim that glows, and it is dark behind it.
-func _breach(mid: Vector3, wide: float, high: float) -> void:
-	for ring: Array in [[1.0, _key.lerp(Palette.NO_TINT, 0.25), 0.0], [0.84, _key * 0.10, 0.006]]:
-		for i in ROUND:
-			var q := [mid + Vector3(0.0, 0.0, ring[2])]
-			for n: int in [i, i + 1]:
-				var a := TAU * n / ROUND
-				q.append(mid + Vector3(cos(a) * wide, sin(a) * high, 0.0) * float(ring[0]) * (0.72 + 0.62 * SHARDS[n % ROUND]) + Vector3(0.0, 0.0, ring[2]))
-			_flat([q[0], q[1], q[2], q[2]], ring[1])
 
 
 func _cage() -> void:

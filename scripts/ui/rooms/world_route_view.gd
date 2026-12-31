@@ -23,6 +23,11 @@ func setup(p_data: StreetRouteData, model: CityModel, current: String, visited: 
 	overlay.add_child(_words)
 	overlay.covers = ground().boards_px
 	node_confirmed.connect(_words.take)
+	_offer(options)
+
+
+func _offer(options: Array) -> void:
+	ground().offered = Array(options.map(func(id: Variant) -> String: return String(data.rooms()[id]["bay"])), TYPE_STRING, &"", null)
 
 
 ## The rooms say what they are on stickers (`RoomWords`), not on tags.
@@ -114,6 +119,7 @@ func set_run_state(current: String, visited: Array, options: Array, animate: boo
 	_fit()
 	super(current, visited, options, animate)
 	ground().asks = not options.is_empty()
+	_offer(options)
 
 
 func _on_resized() -> void:

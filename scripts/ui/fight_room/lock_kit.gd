@@ -42,6 +42,26 @@ func mirror(from: int) -> void:
 		_p[i].x = -_p[i].x
 
 
+## The faces from corner `from` on that carry `mark` lie on one drawing, spread over `wide` and `high` over `foot`: UV 1 to 2 (below 1 a face has its ink rim).
+func lay_over(from: int, mark: float, foot: Vector3, wide: float, high: float) -> void:
+	for i in range(from, _p.size()):
+		if _f[i * 4 + 3] == mark:
+			_u[i] = Vector2.ONE + Vector2((_p[i].x - foot.x) / wide + 0.5, (_p[i].y - foot.y) / high)
+
+
+## What was added between corners `from` and `to` stands on the other side too, `back` further from the window and in `light` of its tone; nothing that lies on
+## the floor (below `low`) or would stand further out than `front`.
+func again(from: int, to: int, back: float, light: float, low: float, front: float) -> void:
+	for i in range(from, to, 3):
+		if maxf(_p[i].y, maxf(_p[i + 1].y, _p[i + 2].y)) < low or maxf(_p[i].z, maxf(_p[i + 1].z, _p[i + 2].z)) - back > front:
+			continue
+		for k: int in [i, i + 1, i + 2]:
+			_p.append(Vector3(-_p[k].x, _p[k].y, _p[k].z - back))
+			_c.append(Color(_c[k].r * light, _c[k].g * light, _c[k].b * light))
+			_u.append(_u[k])
+			_f.append_array(_f.slice(k * 4, k * 4 + 4))
+
+
 ## Nothing sticks out of `box`: what would is pressed flat against its side.
 func keep_in(box: AABB) -> void:
 	for i in _p.size():

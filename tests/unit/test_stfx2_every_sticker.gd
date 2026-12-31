@@ -52,6 +52,7 @@ const NOT_STICKER: Array[String] = [
 	"title_sticker_canvas",  # the baker canvas of tools/art/title_sticker_baker; the title words are baked textures
 	"nb_tab_dock",
 	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
+	"room_sign",  # the print on a room's sticker in the street; the body round it is a VinylSticker (RoomWords)
 	"helix_boss_memo",  # a corp print, a sheet of paper; GO IN and BACK on it are StickerButtons (fx)
 	"panel_sheet",  # the open book of a panel, a page
 	"title_paper",  # a page of the notebook on the title; no sticker on it
