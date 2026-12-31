@@ -2,6 +2,28 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 9. The critics' five points, violet arrows, STEP: work `688384fb` (hub `45702a2c` is merged)
+
+**Two commits:** `e6d82016` has the violet arrows and STEP, `688384fb` the five points. Pictures: before | after, each at 1280 and 1920.
+
+1. **Direction** (`films/map5_queue_*`): the arrowheads are nearly twice as large, have a dark rim and lie over the symbols. In a tight queue only one stands, outside of the first who goes there.
+2. **Shut streets** (`films/map5_middle_*`): no cyan, dark, a broken grey line. This also holds for streets closed for the whole raid. A container has a lit lime edge. **Rubble does not shut a street, it slows:** so it keeps its cyan and gets an amber edge.
+3. **Fire** (`films/map5_fire_*`): one burning band with its light on the houses, low tongues on it, no smoke puffs. Seen from the map only; close up hold's fire is as it was.
+4. **Urgency** (`films/map5_walk_after.mp4`): the unit with the shortest way to the site breathes, 1.8 s a beat. Who walks the wrong way does not count. With reduced motion it is a steady glow.
+5. **STEP** (`films/map5_no_step_close.jpg`): gone while the camera is down, for all. Once the name stands, a press anywhere or the key goes on.
+
+**Arrows of FALSE ORDERS:** violet, smaller and weaker, only where our sign throws them. The frames do not say who turned a unit round, so I go by whether a sign of ours stood when it turned. If a unit runs into a BLACKOUT while a sign stands elsewhere, it still gets arrows. `docs/CURRENT.md` has the line on violet.
+
+**Also mended:** some flames stood at the wrong end of a street, because a street's line was turned round in the city itself (`_points` in `raid_board_effects.gd`).
+
+**Weak:** where two symbols stand close, an arrow still touches the next one. The amber edge of rubble is thin at 1280. The band is not shown while a fire spreads, only its end.
+
+**For hold:** I touched `raid_board_effects.gd`, `raid_flame.gdshader` (`from_far`) and `raid_smoke.gdshader`, a few lines each. Hold works on the first two, so expect a small merge.
+
+**Tests:** raid regression, 339 of 340. The one that fails is not from this work: `no_bare_id_sort` finds `took.sort()` in `tools/transition_lab/world_cost.gd`, which came with the hub. I left it alone. Not run: full suite, schema smoke test, content validation.
+
+**Open:** fan or small marks (report 8). The blind sheets (critics3) wait for your word.
+
 ## 8. Which heap? The fan or the small marks: work `6c4460e0`
 
 Our messages crossed. You approved the fan (`c1129bfd`); before that you had asked for my heap, and I read that only afterwards, so it is built now too, as **one commit of its own** (`6c4460e0`) on top of the fan.
