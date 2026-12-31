@@ -283,3 +283,13 @@ vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
 float rb_cloud(vec2 p) {
 	return rb_noise(p) * 0.5 + rb_noise(p * 2.1 + 7.3) * 0.27 + rb_noise(p * 4.3 + 2.9) * 0.15 + rb_noise(p * 8.7) * 0.08;
 }
+
+// How deep the roadway lies at `m` (metres), 0 to 1.
+float rb_level(vec2 m) {
+	return rb_cloud(m * 0.05) + 0.08 * (rb_cloud(m * 0.21 + 3.0) - 0.5);
+}
+
+// 1 where it is under water.
+float rb_wet(vec2 m) {
+	return step(0.5, rb_level(m));
+}

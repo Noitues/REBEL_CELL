@@ -16,8 +16,8 @@ var hall: MeshInstance3D = null
 var _room: Dictionary = {}
 ## What makes a room that is not fought in a place of its own (`look.at_rest[kind]`); {} for the others.
 var rest: Dictionary = {}
-## The shop's back alley behind its opening; null in every other room.
-var alley: RoomPicture = null
+## The shop's sign on its back wall; null in every other room.
+var sign: RoomPicture = null
 ## World's name of its bay, "r<step>_<lane>".
 var id := ""
 var _mat: ShaderMaterial = null
@@ -67,6 +67,8 @@ static func at_window(p_window: Vector2, oval: bool, p_kind: String, elite: bool
 
 ## A room in THE GENOME CORE: tanks with strands along its side walls, their light (`colour`) from below. The rest of it stays what its kind is.
 func set_tanks(colour: Color) -> void:
+	if rest.has("shop"):
+		return  # nothing of theirs is in it
 	_mat.set_shader_parameter(&"tanks", Vector4(colour.r, colour.g, colour.b, 1.0))
 
 
@@ -106,6 +108,8 @@ func _build(bay: AABB, p_kind: String, elite: bool, corp_id: String) -> void:
 	hall.material_override = _mat
 	hall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(hall)
+	if rest.has("shop"):
+		_shop(rest["shop"])
 	var reveal := MeshInstance3D.new()
 	reveal.name = "Window"
 	reveal.mesh = StreetRoomKit.window_mesh(window.x, -window.z, y0, window.y - window_size.y * 0.5, window_size, float(look["frame"]), rooms)
@@ -198,17 +202,47 @@ func _open_wall(o: Dictionary) -> void:
 	# The picture behind it fills the page in the room's own pose, so its parts stand where they stood on the page.
 	var eye := _across() * 0.5 / tan(deg_to_rad(float(look["lens"]) * 0.5))
 	_mat.set_shader_parameter(&"view_half", Vector2(1.0, PAGE.y / PAGE.x) * _across() * 0.5 * (1.0 + deep / eye))
+	if o.has("sky"):
+		var night := GradientTexture2D.new()
+		night.gradient = Gradient.new()
+		night.gradient.colors = PackedColorArray([RoomMaterial.rgb(o["sky"][0]), RoomMaterial.rgb(o["sky"][1])])
+		night.fill_to = Vector2(0.0, 1.0)
+		_mat.set_shader_parameter(&"view_tex", night)
 	if o.has("picture"):
 		_mat.set_shader_parameter(&"view_tex", load(String(o["picture"])))
 
 
-## The shop's back alley of visit `key` behind the opening, on a page `page` large, `pixels` of the screen.
-func show_alley(key: String, page: Vector2, pixels: Vector2i) -> void:
-	if alley != null or not (rest.get("opening", {}) as Dictionary).has("alley"):
+## The shop's own things and its sign (`ShopRoom`); nothing of the corporation is on its walls.
+func _shop(shop: Dictionary) -> void:
+	_mat.set_shader_parameter(&"crest_k", 0.0)
+	var second: Dictionary = shop["light"]
+	var spot := _on_wall(Vector2(second["at"][0], second["at"][1]))
+	_mat.set_shader_parameter(&"glow_b_at", _wall + Vector3(spot.x, spot.y, float(second["at"][2])))
+	_mat.set_shader_parameter(&"glow_b_col", RoomMaterial.rgb(shop["pink"]))
+	_mat.set_shader_parameter(&"glow_b", Vector2(second["gain"], second["reach"]))
+	var things := MeshInstance3D.new()
+	things.name = "Shop"
+	var size := Vector2(look["wide"], look["high"])
+	things.mesh = ShopRoom.mesh(shop, size, _across(), _across() * 0.5 / tan(deg_to_rad(float(look["lens"]) * 0.5)))
+	things.material_override = _mat
+	things.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	things.position = _wall + Vector3.DOWN * size.y * 0.5
+	add_child(things)
+	things.set_instance_shader_parameter(&"seat", things.position)
+
+
+## The shop's sign of visit `key` on its wall, sharp for a picture `pixels` large.
+func show_sign(key: String, pixels: Vector2i) -> void:
+	if sign != null or not rest.has("shop"):
 		return
-	alley = RoomPicture.of_alley(key, page, pixels, Vector2(rest["opening"]["sign"][0], rest["opening"]["sign"][1]))
-	add_child(alley)
-	_mat.set_shader_parameter(&"view_tex", alley.get_texture())
+	var at: Array = rest["shop"]["sign"]  # its left and top on the page, and how high it is
+	sign = RoomPicture.of_sign(key, maxi(1, roundi(float(at[2]) * pixels.y / PAGE.y)))
+	add_child(sign)
+	var a := _on_wall(ShopRoom.share(Vector2(at[0], at[1])))
+	var high := a.y - _on_wall(ShopRoom.share(Vector2(at[0], float(at[1]) + float(at[2])))).y
+	var wide := high * sign.size.x / sign.size.y
+	_mat.set_shader_parameter(&"note_tex", sign.get_texture())
+	_mat.set_shader_parameter(&"note", Vector4(a.x + wide * 0.5, a.y - high * 0.5, wide, high))
 
 
 ## Asks `world` for the hole this hall stands in. `World` keeps one; the hall gives it back when it leaves.

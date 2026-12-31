@@ -5,9 +5,10 @@ extends StreetR2Builder
 
 const METRE := 0.1
 const LAMP_GAP := 35.0
+## As `WS_LANES` in world_street.gdshaderinc.
+const LANES := 5
 const CAR := preload("res://assets/raid/props/car.glb")
 const CAR_SHADER := preload("res://shaders/world/world_car.gdshader")
-const PEOPLE := preload("res://shaders/world/world_people.gdshader")
 ## Lamps and cars: dark steel.
 const STREET_THINGS := Vector2(0.7, 0.75)
 ## So many signs are loud and stand so far apart (metres); the rest are small ones, nearer to each other.
@@ -27,6 +28,7 @@ const KINDS: Array[String] = ["terminal", "router", "server_rack", "rest", "rout
 
 var street: WorldStreetPlan
 var mats := WorldStreetMaterials.new()
+var boards: Array[Array] = []  # those that hang over the road: [its node, its corners there]
 var _look: WorldLookData
 var _kinds := {}  # what stands in each room, from outside
 var _loads := PackedStringArray()  # models asked for and not collected yet
@@ -49,12 +51,13 @@ var _window_lit: ShaderMaterial
 var _back := 0.0
 var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
-var _shops := PackedVector2Array()  # places before the shops (metres)
 var rooms: Dictionary = {}
 ## The boards that hang: {id, uid (its house), words, u and up (metres along the street and above it), wide, high, node}.
 var signs: Array[Dictionary] = []
 ## What the lamps, shops and signs throw on the walls.
 var light := WorldStreetLight.new()
+## That as a picture, once all stands.
+var thrown: Texture2D
 
 
 ## Starts on the fronts of `p_street` with a run of `look.run_steps` steps; `work` builds them piece by piece, `raise` at once.
@@ -107,6 +110,7 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 	_task = WorkerThreadPool.add_task(func() -> void:
 		plan = StreetR2Rules.plan_pass(_seed, derive, _recs, {}, {"spikes": []})
 		WorldStreetSigns.add_missing(plan, _recs, uids, _seed, keep)
+		WorldStreetSigns.add_hanging(plan, _recs, uids, _seed, keep)
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
@@ -215,8 +219,11 @@ func _planned() -> void:
 				_facade(r, "", mid))
 	for file in _kit_files():
 		_todo.append(_props_of.mesh_of.bind(file))
-	for s: Dictionary in _chosen():
+	var flat := _chosen()
+	for s: Dictionary in flat:
 		_todo.append(_sign.bind(s))
+	for s: Dictionary in WorldStreetSigns.hanging_free(plan, flat, _look.hang_gap / WorldStreetPlan.BU, Vector2(1.0, 4.0) * StreetR2OneCity.floor_bu()):
+		_todo.append(_hang.bind(s))
 	_todo.append(_frames_up)
 	for r: Dictionary in _recs:
 		if _holders.has(r["uid"]):
@@ -224,7 +231,6 @@ func _planned() -> void:
 	_todo.append(_street_props)
 	_todo.append(_steam)
 	_todo.append(_cars)
-	_todo.append(_people)
 	for id: String in _bays:
 		_todo.append(_room.bind(id))
 	for uid: String in _holders:
@@ -232,7 +238,8 @@ func _planned() -> void:
 	_todo.append(func() -> void: _mirror(root))
 	_todo.append(func() -> void:
 		_lamps_and_shops()
-		mats.give(&"wall_light", light.texture())
+		thrown = light.texture()
+		mats.give(&"wall_light", thrown)
 		summary["tris"] = _tris)
 
 
@@ -285,7 +292,7 @@ func _chosen() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var loud: Array[Dictionary] = []
 	for s: Dictionary in plan["signs"]:
-		if not _holders.has(String(s["key"])) or _on_room(s) or _cut(s):
+		if s["kind"] == WorldStreetSigns.HANGS or not _holders.has(String(s["key"])) or _on_room(s) or _cut(s):
 			continue
 		if s["kind"] == "shopfront":
 			out.append(s)
@@ -348,10 +355,6 @@ func _sign(s: Dictionary) -> void:
 		StreetR2Geometry.add(_frames[key], "solid", StreetR2SignBoards.frame_faces(s, SIGN_OUT))
 	var bu := WorldStreetPlan.BU
 	var at := Vector2(float(s["u0"]) + float(s["u1"]), float(s["z0"]) + float(s["z1"])) * 0.5 * bu
-	if shop:
-		for h in street.row:
-			if h["uid"] == key:
-				_shops.append(street.point(at.x + half_of(s) * 0.4, float(h["v"]) - WorldStreetPlan.SKIN - SIGN_OUT * WorldStreetPlan.BU - 0.9))
 	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5 * bu
 	var tex: Dictionary = s["tex"]
 	signs.append({"id": String(s["id"]), "uid": key, "words": " ".join([tex.get("word", ""), tex.get("sub", ""), tex.get("ad", "")]).to_upper(), "u": at.x, "up": at.y,
@@ -362,6 +365,48 @@ func _sign(s: Dictionary) -> void:
 	tint = told
 	var small := _small.has(s["id"])
 	light.pool(at, half + (Vector2(9, 8) if shop or small else Vector2(24, 26)), tint, 0.4 if shop else (0.6 if small else 1.0))
+
+
+## A board on two arms over the pavement, turned a little to those who come along the street. It keeps its own colour.
+func _hang(s: Dictionary) -> void:
+	var hold: Node3D = _holders[s["key"]]
+	StreetR2SignBoards.new(hold, _mats, _fonts).add(s, specs[s["id"]], 0.0)
+	var board := hold.get_node("sign_" + String(s["id"])) as MeshInstance3D
+	(board.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"tone", Color(_color_of(s), 0.0))
+	var bu := WorldStreetPlan.BU
+	var luck := StreetR2Rng.stream(_seed, "hang", [s["id"]])
+	var turn := deg_to_rad(luck.uniform(_look.hang_turn.x, _look.hang_turn.y)) * (-1.0 if float(s["u0"]) > street.site_u / bu + _look.street_across / bu else 1.0)
+	var mid := Vector2(float(s["u0"]) + float(s["u1"]), float(s["z0"]) + float(s["z1"])) * 0.5
+	var half := Vector2(float(s["u1"]) - float(s["u0"]), float(s["z1"]) - float(s["z0"])) * 0.5
+	var y := float(s["d"])
+	var body := StreetR2Geometry.new_bucket()
+	StreetR2Geometry.add(body, "solid", StreetR2Geometry.prim_faces(["box", mid.x - half.x, y + 0.02, mid.y - half.y, mid.x + half.x, y + 0.3, mid.y + half.y, WorldStreetWindows.BOX], 4))
+	StreetR2Geometry.add(body, "solid", StreetR2SignBoards.frame_faces(s, 0.0))
+	_hold = hold
+	_add_mesh("hang_" + String(s["id"]), body, Vector3.ZERO)
+	var out := _look.hang_out / bu
+	var pivot := StreetR2Geometry.world([mid.x, y, mid.y])
+	var there := Transform3D(Basis(Vector3.UP, turn), pivot + Vector3(0, 0, out)) * Transform3D(Basis.IDENTITY, -pivot)
+	board.transform = there
+	(hold.get_child(-1) as Node3D).transform = there
+	var arms := StreetR2Geometry.new_bucket()
+	for up: float in [mid.y - half.y * 0.6, mid.y + half.y * 0.6]:
+		StreetR2Geometry.add(arms, "solid", StreetR2Geometry.beam_faces([mid.x, y + 0.6, up], [mid.x, y - out + 0.15, up], 0.1, WorldStreetWindows.IRON))
+	_add_mesh("arms_" + String(s["id"]), arms, Vector3.ZERO)
+	var corners := PackedVector3Array()
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		corners.append(StreetR2Geometry.world([mid.x + half.x * c.x, y, mid.y + half.y * c.y]))
+	boards.append([board, corners])
+	summary["hanging"] = int(summary.get("hanging", 0)) + 1
+	light.pool(mid * bu, half * bu + Vector2(20, 18), _color_of(s), _look.hang_throw)
+
+
+## The corners of every board that hangs out over the road, in the world.
+func boards_at() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	for b: Array in boards:
+		out.append((b[0] as Node3D).global_transform * (b[1] as PackedVector3Array))
+	return out
 
 
 ## The colour a sign throws: the strongest of those it is drawn in.
@@ -466,7 +511,7 @@ func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) ->
 	for i in list.size():
 		var p: Vector2 = list[i][0]
 		many.set_instance_transform(i, Transform3D(list[i][1], Vector3(p.x, 0.0, p.y) * METRE))
-		many.set_instance_custom_data(i, Color(list[i][2], 0, 0, 0))
+		many.set_instance_custom_data(i, list[i][2] if list[i][2] is Color else Color(list[i][2], 0, 0, 0))
 	var node := MultiMeshInstance3D.new()
 	node.name = node_name
 	node.multimesh = many
@@ -474,7 +519,7 @@ func _many(node_name: String, mesh: Mesh, shader: Shader, list: Array[Array]) ->
 	root.add_child(node)
 
 
-## Parked cars: few, along both kerbs and out in the foreground.
+## Cars: a few stand along the kerb and out in the foreground, the others drive.
 func _cars() -> void:
 	var model := CAR.instantiate()
 	var body: Mesh = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
@@ -487,26 +532,21 @@ func _cars() -> void:
 		var luck := WorldStreetPlan.luck(i)
 		var long := _look.car_long * METRE
 		var turn := Basis(Vector3.UP.cross(e), Vector3.UP, e) if luck < 0.5 else Basis(-Vector3.UP.cross(e), Vector3.UP, -e)
-		list.append([street.point(u, [6.4, -26.0, 6.4][i % 3]), turn * Basis.from_scale(Vector3.ONE * long), WorldStreetPlan.luck(i + 5)])
+		list.append([street.point(u, [7.4, -26.0, 7.4][i % 3]), turn * Basis.from_scale(Vector3.ONE * long), WorldStreetPlan.luck(i + 5)])
 		u += _look.car_gap * (0.7 + 0.6 * luck)
+	for lane in LANES:  # those that drive: all at u = 0, the shader knows the way (`ws_lane`)
+		var ahead := e if lane < 2 else -e
+		for i in _look.lane_cars:
+			list.append([street.point(0.0, _lane_at(lane)), Basis(Vector3.UP.cross(ahead), Vector3.UP, ahead) * Basis.from_scale(Vector3.ONE * _look.car_long * METRE),
+				Color(WorldStreetPlan.luck(i + lane * 3), lane + 1.0, i, _look.lane_cars)])
 	_many("Cars", body, CAR_SHADER, list)
+	mats.all[-1].set_shader_parameter(&"car_long", _look.car_long)
+	(root.get_node(^"Cars") as GeometryInstance3D).custom_aabb = AABB(Vector3(-500, -60, -500), Vector3(1000, 120, 1000))  # they drive out of what it knows of
 
 
-## One or two people before some of the shops.
-func _people() -> void:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.62, 1.0)
-	quad.center_offset = Vector3(0, 0.5, 0)
-	var e := Vector3(street.along.x, 0, street.along.y)
-	var list: Array[Array] = []
-	for i in _shops.size():
-		if i % 2 > 0:
-			continue
-		for k in 1 + int(WorldStreetPlan.luck(i + 11) > 0.45):
-			var luck := WorldStreetPlan.luck(i * 3 + k)
-			var high := _look.person_high * (0.92 + 0.12 * luck) * METRE
-			list.append([_shops[i] + street.along * (k * 3.6 + luck * 2.0), Basis(e * high, Vector3(0, high, 0), Vector3(-e.z, 0, e.x) * high), luck])
-	_many("People", quad, PEOPLE, list)
+## Lane `i`, metres from the middle of the road (`ws_lane`).
+static func _lane_at(i: int) -> float:
+	return 2.6 - i * 4.4 - (1.4 if i > 1 else 0.0)
 
 
 ## Steam from the ground before the fronts and out in the foreground.

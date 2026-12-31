@@ -79,6 +79,23 @@ func test_each_book_opens_and_goes_back() -> void:
 	assert_signal_emitted(table, "closed")
 
 
+func test_the_mouse_alone_finds_the_way_back() -> void:
+	watch_signals(table)
+	var sticker := table.find_child("Back", true, false) as Control
+	var beside := Vector2(1270, 710)
+	for way: Vector2 in [sticker.get_global_rect().get_center(), beside]:
+		_click(table.books[HqTable.CHEST].get_global_transform() * Vector2(150, 70))
+		await _settled()
+		assert_eq(table.picked_place, HqTable.CHEST)
+		var closed: int = get_signal_emit_count(table, "closed")
+		_click(way)
+		await _settled()
+		assert_eq(table.picked_place, -1, "the open book goes back first")
+		assert_signal_emit_count(table, "closed", closed)
+		_click(way)
+		assert_signal_emit_count(table, "closed", closed + 1, "then HQ closes")
+
+
 func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 	var said := table.strips.map(func(s: HqStrip) -> String: return s.words)
 	assert_eq(said, ["HEAT %d" % g.c.heat, "HQ %d/%d" % [g.c.hq_hp, g.c.hq_max], "CREDITS %d" % g.c.credits, "CREW %d/%d" % [g.c.crew.size(), g.roster_cap()]])
@@ -208,6 +225,23 @@ func test_the_war_chest_sells_what_the_neon_screen_sells() -> void:
 	chest.turn(0)
 	for m: String in shop.buttons:
 		assert_true((shop.buttons[m] as VerbSticker).disabled, m + ": no money")
+
+
+func test_a_price_is_the_one_the_move_charges() -> void:
+	g.c.doc = {0: "b_cell_doctrine_black_budget"}
+	g.cell.refresh()
+	g.c.credits = 1000
+	assert_lt(g.ws_cost("inv"), g.K.lv("buyInv"), "BLACK BUDGET lowers it")
+	table.pick(HqTable.CHEST)
+	await _settled()
+	var shop := (table.page as HqChestPage).leaves[0]
+	for k: String in ["inv", "depot", "vault"]:
+		var cost := g.ws_cost(k)
+		var said := table.page.find_children("*", "GreasePencilWord", true, false).map(func(n: Node) -> String: return (n as GreasePencilWord).text)
+		assert_has(said, BCostPen.credit_text(cost), "the price of %s is on the page" % k)
+		var had := g.c.credits
+		_buys(shop, "ws:" + k)
+		assert_eq(had - g.c.credits, cost, k)
 
 
 func _buys(leaf: HqLeaf, move: String) -> void:

@@ -88,6 +88,20 @@ func route() -> WorldRouteData:
 	return data as WorldRouteData
 
 
+## The boards that hang over the road before the wall, as outlines on the screen: the paths on the wall go on behind them.
+func boards_px() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if world.street == null or not world.street.is_done():
+		return out
+	for corners in world.street.fronts.boards_at():
+		var area := PackedVector2Array()
+		for c in corners:
+			area.append(_px(c))
+		if not Array(area).any(func(p: Vector2) -> bool: return not p.is_finite()):
+			out.append(area)
+	return out
+
+
 # --- Camera -----------------------------------------------------------------------------------
 
 ## The camera stands at `p` now.

@@ -72,6 +72,12 @@ var shown_to: float = 1.0e6:
 ## The font px the word was last laid at (text_step's guard).
 var _drawn_px: int = -1
 
+## The dark rim under the letters (`GreasePencilMark.rim`).
+var rim: float:
+	get:
+		return _mark.rim
+	set(v):
+		_mark.rim = v
 var _mark: GreasePencilMark = null
 ## Characters RC Wax lacks, in the TrueType twin: the wax grain over its shadow copy.
 var _fallback: Node2D = null

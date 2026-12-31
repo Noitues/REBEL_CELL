@@ -17,6 +17,8 @@ var room: WorldRoom = null
 var lift := Callable()
 ## Its stage is being carried from one screen to another (`RunEndStage.carry_to`): nothing goes out meanwhile.
 var carried := false
+## Takes down what the run's page left standing in the street (`WorldRouteRig.leave_standing`): it goes with this place, not with the page.
+var stands_with := Callable()
 var _find_room := Callable()
 var _lit := 0.0  # the room's light and our lime in it as the run ended
 var _walked := 0.0
@@ -256,6 +258,17 @@ func home_box() -> Rect2:
 	return box
 
 
+func mark_box() -> Rect2:
+	if _ours == null or _ours.mark == null:
+		return Rect2()
+	var half := (_ours.mark.mesh as QuadMesh).size * 0.5
+	var box := Rect2()
+	for i in 4:
+		var at: Vector2 = world.camera.project(_ours.mark.global_transform * Vector3(half.x * (1.0 if i % 2 == 1 else -1.0), half.y * (1.0 if i > 1 else -1.0), 0.0))
+		box = Rect2(at, Vector2.ZERO) if i == 0 else box.expand(at)
+	return box
+
+
 func leave(k: float) -> void:
 	if k >= 1.0:
 		_clear()
@@ -263,6 +276,9 @@ func leave(k: float) -> void:
 
 ## Everything of the end goes, and the house has its own light again.
 func _clear() -> void:
+	if stands_with.is_valid():
+		stands_with.call()
+	stands_with = Callable()
 	if _hold == null:
 		return
 	if is_instance_valid(world):

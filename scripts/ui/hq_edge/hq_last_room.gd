@@ -22,6 +22,7 @@ func _init(stand: HqPose, ring: Texture2D, metre: float, aspect: float) -> void:
 	transform = Transform3D(Basis.looking_at(stand.way, Vector3.UP).scaled(Vector3.ONE * size * metre), (stand.eye + stand.way * LOOK.room_before + Vector3.UP * up) * metre)
 	lock = RoomLock.hang_in(hall, aspect, true)
 	lock.face = ring
+	lock.stays = true
 	lock.hold_light()
 	put(0.0, 0.0)
 

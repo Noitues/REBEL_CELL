@@ -99,9 +99,13 @@ func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
 
 
 func _ready() -> void:
-	(func() -> void:
-		if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:  # PHB1: a book closed at once (or under a focus-disabled parent) never takes focus
-			grab_focus()).call_deferred()
+	_take_focus.call_deferred()
+
+
+## PHB1: a book closed at once (or under a focus-disabled parent) never takes focus. A method: the engine drops its call with the book, a lambda's it reports.
+func _take_focus() -> void:
+	if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:
+		grab_focus()
 
 
 func _notification(what: int) -> void:
@@ -394,6 +398,8 @@ func _crew_cell(o: BOperativeState, origin: Vector2, room: Vector2) -> Control:
 ## What is known of `o`, in pen from `y` down as far as the cell has room: weapons with their stars, talents, traits.
 func _known(cell: Control, o: BOperativeState, y: float) -> void:
 	var parts: Array = [["WEAPONS", _arms(o)], ["TALENTS", Array(o.tal).map(_talent_name)], ["TRAITS", Array(o.traits).map(_talent_name)]]
+	if gs.old_raid_out:
+		parts = [parts[1]]
 	for part: Array in parts:
 		var words: Array = part[1]
 		if words.is_empty():
@@ -479,7 +485,7 @@ func _spread(o: BOperativeState) -> void:
 	# the traits as circled tags
 	y += 8.0
 	var seed: int = o.id * 31
-	for k in o.traits:
+	for k in ([] if gs.old_raid_out else Array(o.traits)):
 		# PNC1 (2.7): a trait is a TAG sticker (the masking-tape strip with the word, as the implant chips' tags), not a written word
 		var tw: String = _talent_name(String(k)).to_upper()
 		var tag_w: float = Palette.hand().get_string_size(tw, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_PX).x + TAG_PAD * 2.0
@@ -490,7 +496,33 @@ func _spread(o: BOperativeState) -> void:
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))), ArchiveLookup.TRAITS, String(k)))
 		y += TAG_H + 6.0
 		seed += 1
-	# weapons: post-its
+	if not gs.old_raid_out:
+		_weapons(o, L)
+	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
+	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
+		var d: Resource = gs.K.implants.get(k, null)
+		return TextDb.t(d, "display_name") if d != null else k)
+	if carry != "":
+		var cl: Control = NotebookPieces.post_it(carry, CARRY_POST, 2, _tilt(o.id + 1) * 2.0, WEAPON_LARGE_PX - 4)
+		cl.name = "CarriesLine"
+		cl.position = CARRY_AT
+		L.add_child(cl)
+	_deck_and_back(o)
+	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.
+	if gs.wheel_on():
+		_wheel_page(o, R)
+	else:
+		var circuit := TalentCircuit.new()
+		circuit.name = "Circuit"
+		circuit.position = CIRCUIT_AT
+		circuit.size = CIRCUIT_SIZE
+		R.add_child(circuit.setup(circuit_groups(o)))
+		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
+			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## The raid weapons of `o` on post-its, on the left page `L`.
+func _weapons(o: BOperativeState, L: Control) -> void:
 	var wh: Label = NotebookPieces.pen(tr("WEAPONS"), 18)
 	wh.position = Vector2(PAGE_PAD.x, WEAPONS_Y - 28.0)
 	var wsw: ColorRect = NotebookPieces.highlight(Vector2(wh.size.x + 16.0, wh.size.y * 0.7), 1, -1.0)
@@ -515,27 +547,6 @@ func _spread(o: BOperativeState) -> void:
 		p.position = at
 		L.add_child(p)
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, post), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
-	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
-	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
-		var d: Resource = gs.K.implants.get(k, null)
-		return TextDb.t(d, "display_name") if d != null else k)
-	if carry != "":
-		var cl: Control = NotebookPieces.post_it(carry, CARRY_POST, 2, _tilt(o.id + 1) * 2.0, WEAPON_LARGE_PX - 4)
-		cl.name = "CarriesLine"
-		cl.position = CARRY_AT
-		L.add_child(cl)
-	_deck_and_back(o)
-	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.
-	if gs.wheel_on():
-		_wheel_page(o, R)
-	else:
-		var circuit := TalentCircuit.new()
-		circuit.name = "Circuit"
-		circuit.position = CIRCUIT_AT
-		circuit.size = CIRCUIT_SIZE
-		R.add_child(circuit.setup(circuit_groups(o)))
-		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
-			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
 
 
 ## Where the photo of the person whose spread is open stands on the screen; empty in the crew's list.
@@ -560,6 +571,8 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
 	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
+	if wv.is_w2():
+		wv.add_child(TalentPencil.new(wv, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty()))
 	_level_sticker(o, R)
 
 
@@ -610,8 +623,8 @@ func circuit_groups(o: BOperativeState) -> Array:
 		var t: BTalentData = gs.RK.talents[id]
 		var taken: bool = o.tal.has(String(id))
 		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
-		var bench: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
-		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text") + ("\n" + bench if bench != "" else ""),
+		var bench: String = BHqLook.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
+		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TalentW2Text.words(String(id), t) + ("\n" + bench if bench != "" else ""),
 			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:
 			own.append(leaf)
@@ -708,6 +721,7 @@ func _talent_name(k: String) -> String:
 
 func _talent_text(k: String) -> String:
 	var d: Resource = gs.RK.talents.get(k)
-	if d == null:
-		d = gs.RK.traits.get(k)
+	if d != null:
+		return TalentW2Text.words(k, d)
+	d = gs.RK.traits.get(k)
 	return TextDb.t(d, "text") if d != null else ""

@@ -29,6 +29,10 @@ var _holds := false
 ## The run has a reward: its page comes over TAKEN.
 var _pays := false
 var _loot: BLootOver = null
+## The Heat line has so much of the picture's top: it is not in the photo.
+const HEAT_LINE := 0.13
+## The house as it stood when TAKEN came to rest (`_shoot`).
+var _site: Texture2D = null
 ## The rules wait on their page of a lost room.
 var _lost_page := false
 
@@ -63,10 +67,10 @@ func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 		if _loot != null and not _holds and gs.c.screen != BCampaignState.SCREEN_NRWARD:
 			_loot_goes()
 		return _holds
-	if not on or room.view == null or room.run == null or room.run.at_their_hq or not room.view.rig.is_prepared():
-		return false  # their HQ has no street, or the game was loaded here: the page says it
+	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
+		return false  # the game was loaded here: the page says it
 	_edge = edge_of(gs, room)
-	if _edge == &"":
+	if _edge == &"" or (_edge == RunEndStage.TAKEN and room.run.at_their_hq):  # their HQ taken is the campaign's end
 		return false
 	_sheet = page if _edge == RunEndStage.TAKEN else null
 	_lost_page = gs.c.screen == BCampaignState.SCREEN_REWARD
@@ -83,6 +87,8 @@ func lies_under() -> bool:
 
 ## The run's reward `page` lies over the street now.
 func lay_loot(page: BNetrunRewardView) -> void:
+	page.show_site(_site)
+	_site = null
 	_loot = BLootOver.new(page, stage)
 	_loot.moved.connect(bar.emit)
 	_loot.gone.connect(_loot_gone)
@@ -178,6 +184,12 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 
 func _place(room: BStage) -> EndPlace:
 	var view := room.view
+	if view is HelixRouteView:
+		view.stand_behind(view.modulate.r)
+		view.ground().set_room_walked(room.run.current, 0.0)
+		var core := EndCore.new(view.ground().world, view.room_now(), (view as HelixRouteView).last_room)
+		core.lift = EndWorld.fight_lifts(view)
+		return core
 	var node := room.run.current
 	view.stand_behind(view.modulate.r)
 	var lift := EndWorld.fight_lifts(view)
@@ -192,9 +204,24 @@ func _place(room: BStage) -> EndPlace:
 ## TAKEN is at rest: what the run brings lies over it now, and its own moves go on from here.
 func _rested() -> void:
 	if _pays:
+		_site = _shoot()
 		stage.verb.hide()
 		_holds = false
 		over.emit.call_deferred()
+
+
+## The house just taken, as it stands on the screen with our mark on it, for the report; null where it does not show.
+func _shoot() -> Texture2D:
+	var mark := stage.mark_box()
+	var on := stage.size
+	if not mark.has_area() or not Rect2(Vector2.ZERO, on).encloses(mark) or DisplayServer.get_name() == "headless":
+		return null
+	var seen := stage.get_viewport().get_texture().get_image()
+	if seen == null or seen.is_empty():
+		return null
+	var k := Vector2(seen.get_size()) / on
+	var part := SitePhoto.cut(mark, Rect2(0.0, on.y * HEAT_LINE, on.x, on.y * (1.0 - HEAT_LINE)), BNetrunRewardView.SITE_SIZE)
+	return ImageTexture.create_from_image(seen.get_region(Rect2i(part.position * k, part.size * k)))
 
 
 func _go_on() -> void:

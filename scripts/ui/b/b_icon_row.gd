@@ -50,7 +50,7 @@ func setup(key: String, field: Color, line: String, tip: String, ink: Color, px:
 ## the netrun line) on hover. `k` = the raid content that knows the talent's tag (null: the neutral pictogram).
 static func of_talent(id: String, k: RaidContent, raid: bool, ink: Color, px: int) -> BIconRow:
 	var tag: String = TalentWheel.tag_of(id, k) if k != null else ""
-	var full: String = TalentW2Text.raid(id) if raid else TalentW2Text.netrun(id)
+	var full: String = TalentW2Text.old_raid(id) if raid else TalentW2Text.netrun(id)
 	var nm: String = TalentW2Text.name_of(id)
 	return BIconRow.new().setup(TalentPictograms.key_of(tag), TalentStickerKit.tag_fill(tag), nm, nm + "\n" + full, ink, px)
 

@@ -81,3 +81,8 @@ Film: branch `claude/helper-firstnight-films`, `films/A3_first.mp4`, `films/A3_l
 - **The first night has two ways out**, the rules' two tier 1 places (NORTH MAST, RAVEN MAST), not three as drawn.
 - Smoke is off while the camera is low. Later campaigns: 1.5 s up, then the pick, then 1.2 s.
 - Joined behind a switch (`on` in `first_night_look.tres`, off): START, then the first `CityView` that opens. Still from outside: who is new, the three upgrades and the crew come from outside.
+
+## 11. In the game (slice 5). Where it differs, this counts
+Film: `films/first_start.mp4`, `films/later_start.mp4`. Lab: `b_first_lab.tscn -- first|later`.
+- Between the night and the morning the first operative is chosen, on the game's own page over the city. There is no first upgrade, so nothing flies to our house and no arrow asks for it.
+- START HERE stands to the right of our house: on its left is the hint at the photo. The city has five ways out.

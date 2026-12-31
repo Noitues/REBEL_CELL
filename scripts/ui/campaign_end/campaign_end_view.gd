@@ -6,6 +6,8 @@ extends Control
 
 signal main_menu_pressed
 signal new_campaign_pressed
+## The camera is over the whole city: what stood where it came from is not seen any more.
+signal is_up
 
 ## So many frames the World is drawn before the camera leaves: a picture that was not on the screen yet is empty at first.
 const WARM := 3
@@ -17,11 +19,14 @@ var city := TitleCity.new()
 var file: HqCaseFile
 var _end := HqCaseFile.End.LOST
 var _facts: HqFacts
-var _told: DossierFacts
+var told: DossierFacts
 var _prints := Callable()
 var _run: CameraRun
 var _was_over := false
 var _warm := 0
+## What the end showed before this (`BCampaignEnd`), or null: the camera is over the city by then, and its light is told.
+var before: Control
+var _stage: RunEndStage  # the end of the run that led here: its house keeps that light while the camera sees it
 
 
 func _init() -> void:
@@ -33,24 +38,31 @@ func _ready() -> void:
 	WorldPanels.here(self, &"city")
 
 
-## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `told`: see `HqCaseFile`. `prints`:
+## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `p_told`: see `HqCaseFile`. `prints`:
 ## `func(shot: Image, points: Array) -> Array[Dictionary]`, the photos in the file out of the city's last picture (null: none was drawn).
-func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, told: DossierFacts, prints: Callable) -> void:
+func open(end: HqCaseFile.End, model: CityViewModel, facts: HqFacts, p_told: DossierFacts, prints: Callable) -> void:
 	_end = end
 	_facts = facts
-	_told = told
+	told = p_told
 	_prints = prints
 	var bridge := RunBridge.under_way()
 	if bridge != null and bridge.ending != TitleCity.Ending.NONE:  # it was over before: the title had its light
 		_was_over = true
 		city.ending = bridge.ending
 		city.home_light = bridge.last_light
+	if before != null:
+		_was_over = true
+		city.ending = TitleCity.Ending.WON if end == HqCaseFile.End.WON else TitleCity.Ending.LOST
+		city.home_light = 1.0 if end == HqCaseFile.End.WON else 0.0
+		before.reparent(self)
 	city.open(self, model, World.of_session().shown() != null)
 	city.world.set_fires([])
 	if bridge != null:
+		bridge.glows_after = false
+		bridge.keeper = _keep
 		bridge.there.connect(go, CONNECT_ONE_SHOT)
 	else:
-		_warm = WARM
+		_warm = WARM if before == null else 1
 
 
 ## The camera sets off.
@@ -61,8 +73,25 @@ func go() -> void:
 	if won and not _was_over:
 		city.world.tint_front(HqEdge.LOOK.front_light)
 		city.world.glow_front(true)
+	if before != null and city.world.shown().same_as(city.far()):
+		_up(false)
+		return
 	_run = CameraRun.start(self, city.to_far(), _show)
 	_run.ended.connect(_up, CONNECT_ONE_SHOT)
+
+
+func _keep(end: RunEndStage) -> void:
+	end.carry_to(self)
+	_stage = end
+	if _run == null or not _run.running():
+		_let_go()
+
+
+func _let_go() -> void:
+	if is_instance_valid(_stage):
+		_stage.leave(1.0)
+		_stage.queue_free()
+	_stage = null
 
 
 func _process(_delta: float) -> void:
@@ -79,6 +108,8 @@ func _show(p: WorldPose) -> void:
 
 
 func _up(_skipped: bool) -> void:
+	_let_go()
+	is_up.emit()
 	city.world.tint_front()
 	city.world.glow_front(false)
 	var shot: Image = null
@@ -90,7 +121,11 @@ func _up(_skipped: bool) -> void:
 	file = HqCaseFile.new()
 	file.main_menu_pressed.connect(main_menu_pressed.emit)
 	file.new_campaign_pressed.connect(new_campaign_pressed.emit)
-	file.with_file(_end, _told, _prints.call(shot, points()))
+	file.with_file(_end, told, _prints.call(shot, points()))
+	if _end == HqCaseFile.End.WON:
+		file.leaving = before
+	elif before != null:
+		before.queue_free()
 	add_child(file)
 	file.setup(city.world, _facts)
 	if _end != HqCaseFile.End.WON:  # our last light is for the way home

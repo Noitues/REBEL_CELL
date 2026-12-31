@@ -47,14 +47,17 @@ func _tell() -> void:
 	var at := target_of(_stop)
 	if CHANGED.has(_stop.what) and int(at["id"]) >= 0:
 		words.write(_view.marks.spot_of(at), CHANGED[_stop.what], Palette.PENCIL_THREAT)
-	elif _stop.use != null:
+	elif _stop.use != null or not _stop.units.is_empty():
 		at["us"] = Array(_stop.units)
 		_view.marks.hint(at)
 	_stop = null
 
 
-## Where stop `w` is on the board.
+## Where stop `w` is on the board: the piece it is about, the first of several, or the roadblock to move; else the place where it happens.
 static func target_of(w: RaidBStop) -> Dictionary:
-	if w.use != null:
-		return RaidBoardHands.target({RaidBUse.What.TRAP: "corner", RaidBUse.What.SPAN: "feature", RaidBUse.What.YARD: "street"}[w.use.what], w.use.number)
+	var use: RaidBUse = w.use if w.use != null or w.pieces.is_empty() else w.pieces[0]
+	if use != null:
+		return RaidBoardHands.target({RaidBUse.What.TRAP: "corner", RaidBUse.What.SPAN: "feature", RaidBUse.What.YARD: "street"}[use.what], use.number)
+	if w.block != RaidBMap.NONE:
+		return RaidBoardHands.target("street", w.block)
 	return RaidBoardHands.target("street", w.street) if w.street != RaidBMap.NONE else RaidBoardHands.target("corner", w.corner)
