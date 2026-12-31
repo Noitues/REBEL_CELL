@@ -51,6 +51,13 @@ func _ready() -> void:
 	while _game.stage.view == null or not _game.stage.view.rig.is_prepared() or _game.stage.moving():
 		await get_tree().process_frame
 	await _look("street" if to == "" else "again")
+	if _args.get("want", "") == "new":
+		_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
+		await _look("overview")
+		_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
+		await _wait(LOOKS)
+		_game.stage.view.select(_game.stage.run.options[0])
+		await _look("picked")
 	for i in int(_args.get("rooms", "2")):
 		if _game.gs.c.screen == BCampaignState.SCREEN_NETRUN:
 			await _choose()
@@ -87,11 +94,6 @@ func _choose() -> void:
 		var kind := _game.stage.view.overlay.kind_name(other)
 		if kind == String(_args.get("want", "")) or _args.get("want", "") == "new" and not _been.has(kind):
 			id = other
-	if _args.get("want", "") == "new" and _been.is_empty():
-		_game.stage.view.set_base_view(StreetRouteRules.View.OVERVIEW)
-		await _look("overview")
-		_game.stage.view.set_base_view(StreetRouteRules.View.DECISION)
-		await _wait(LOOKS)
 	_been[_game.stage.view.overlay.kind_name(id)] = true
 	_game.stage.view.select(id)
 	await _look("chosen")
