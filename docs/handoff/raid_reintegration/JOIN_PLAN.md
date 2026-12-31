@@ -6,7 +6,8 @@ its own; what is said to work below was run there (31 Dec 2026).
 ## Where the trial stands
 
 - The merge gave 66 conflicts in the 85 files. All are resolved by a script, so it can be repeated when batch 12 comes.
-- Every script under `scripts/` compiles. 21 scripts do not: 7 old tests and 14 labs, all built on the old game (list in b and e).
+- Every script compiles. For that 11 labs and 4 tests that played the old game were taken out, and single checks in 7 other tests (list in b and e).
+- The joined game starts, and its scripted player opens the HQ, plays the guided fight and wins it.
 - In the joined tree the port's own campaign tests pass: a whole golden campaign and a city campaign pressed through with the mouse, the raid flow (5), the
   screens flow up to the point where the run was cut off. **Not yet run:** the rest of its tests and the other golden runs; our labs; the game by hand.
 - `RunOnStreet` (new, 80 lines) turns the port's run into what our street needs. Two campaigns' streets were tried: every one stands on the World's
@@ -58,7 +59,7 @@ dressing, the dossier, some of the kit. They are restored and need nothing of th
 | panels | `crew_page` old wheel, `panel_sheet` old cards | dropped |
 | end | `dossier_facts.build` | dropped; plain facts, to be filled in slice 5 |
 | kit | `face_text`, `spinner_mini` | dropped |
-| labs | `rooms_today`, `rooms_lab`, `doors_today`, `firstnight_today`, `answer_today`, `runend_lab`, `runend_game`, `runend_flight`, `panels_lab`, `modes_probe`, `lights_out_lab`, `panels_mock`, `fight_room` | those that show "today's" old screens go, their films stay. `fight_room`, `runend_flight`, `panels_mock` and `lights_out_lab` are rewired by their groups |
+| labs | `rooms_today`, `rooms_lab`, `doors_today`, `firstnight_today`, `answer_today`, `runend_lab`, `runend_game`, `runend_flight`, `panels_lab`, `modes_probe`, `lights_out_lab`, `panels_mock`, `fight_room` | `panels_mock` and `lights_out_lab` run again. The others are taken out and stay readable in the hub's history; the list of transitions says for each with which slice it comes back |
 
 ## c) The seams
 
@@ -99,9 +100,10 @@ A new class `BStage` holds this staging, so that `b_game.gd` gets only calls and
 - **Go, their rule or screen is gone:** `test_vertical_pass2`, `abandon_quit`, `anim_p1_flow`, `anim_r2_city`, `anim_r3_combat`, `anim_r4_combat`, `anim_r5_city`, `anim_r5_combat`, `anim_r5_netrun`,
   `anim_r6_combat`, `anim_r6_netrun`, `art11_campaign_end`, `art12b_skin_chrome`, `b5_netrun_pages`, `bloom_wiring`, `heat_all`, `horizontal_pass20/21_screens`, `na23_route_flow`,
   `parity_netrun`, `plan1_1b_menu`, `street_override_hold`, `w1r1_sticker_fold`; and of ours `test_tide_raid_waits` (the raid inside an old run).
-- **Need the new game as fixture:** `test_run_bridge`, `world_run_flow`, `room_passages`, `room_lock`, `world_route` (one check) in slice 1; `panels_pages`, `panels_stand_still` in slice 2;
-  `run_end_stage`, `title_city`, `practice_flight`, `whole_loop` in slice 5; `save_safety` (three checks) in slice 0.
-  Until their slice, a check that cannot run is written down here, not switched off in silence.
+- **Taken out until their slice writes them again on the new game** (their subject stays, their old screen is gone): `room_passages`, `world_run_flow`, the lock hanging in the room (`room_lock`) and
+  taking up a run in its own room (`run_bridge`) in slice 1; eight checks of `panels_stand_still`, four of `panels_pages` in slice 2; `run_end_stage`, two checks of `title_city`, one of
+  `practice_flight` in slice 5; resuming from the backup file (`save_safety`) in slice 5, because the port writes its campaign save itself.
+- **Already on the new game:** `run_bridge` (flight there and home), `world_route`.
 - **New:** `test_run_on_street`.
 
 ## f) The port's campaign (10 Dec) and the browser's J2.12 (newer)
