@@ -1,5 +1,27 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB works from gate to crown; its look is next
+
+**`9205aa28`** on `claude/helper-rooms` (hub `e97eec75`). Take it for how it works, not for its look: your six points came in after most of it was built,
+and none of them is in it yet.
+- New since `78a12bb9`: the run begins at `HqPose.gate()`, the picture H1 ends in, and waits for the street there; the boss's warning is a stolen Solace
+  memo with black bars, five rows, BREACH and BACK (`HelixBossMemo`), it moves by the motion config and joins MotionSkip.
+- The memo and the names need `HqFacts`: only lab and test call `HelixRouteView.tell()` today. Without them there is no memo and the Core shines.
+- Wide run on exactly this commit: 1350 tests, 0 failing, 63 pending. Schema smoke test passed one commit earlier (`deb0c794`).
+- **Correction:** the wide run announced for `78a12bb9` ran on the older `2e5d3b41` by mistake (a leftover file blocked the checkout). The run above
+  is the first true one with the frames that wait for the street, so it covers them too.
+- Film: made before I read your message, not pushed, as you want the look first.
+
+**Next:** the six points, then three stills beside one of our street stills. Then the port's run (layers, key, sites A3 to E3) on fight's tree, and
+whether GRID VIEW and the waiting frames hold there.
+
+**For end:** the run now starts at your `HqPose.gate()`, so `HqApproach.go_in()` and its test can go once this is in the hub. Point 1 and 3 change how
+`GenomeCore` and the crown look from near; nothing lit by default, as agreed.
+
+**For CURRENT.md:** once taken in, the row "Raids at their HQ" gets the climb: `scripts/ui/rooms/helix_*`.
+
+**Questions:** none.
+
 ## 2026-12-31, frames wait for the street; THE CLIMB: stills
 
 **`78a12bb9`** on `claude/helper-rooms`, merged with hub `e97eec75` (batch 18).
