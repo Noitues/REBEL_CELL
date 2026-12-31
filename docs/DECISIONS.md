@@ -22074,3 +22074,9 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
 - How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
 - The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+## 2026-12-31: Critics compare, they no longer score (designer)
+- "For the critics do a comparison, not an overall score. We have our direction from the art director, so have critics critique that plan, but for the results, show before and after and have them choose which is better. We are beyond needing to hit the score, just want to get specific improvements."
+- **Plan:** critics read the storyboard or list of changes before it is built and say what is wrong or missing in it.
+- **Result:** the same moment before and after, same camera and state, as X and Y in random order and without saying which is new. Each critic picks one for each point the change was meant for, says why, and names what the other does better. The new one stays when it wins; a point it loses goes back to its group.
+- The goal of an average of 8 is dropped.
