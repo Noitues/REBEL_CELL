@@ -1,0 +1,132 @@
+class_name RaidBoardBrokenStall
+extends Node3D
+## The stall a BIKE runs into (SPILL): one post is hit and bends, breaks, and its striped cloth comes down over whoever hit it; the post before that
+## one stays and sticks through the cloth. It stands in for the stall of RaidBoardMarket as long as the camera is there. View only, no clock of its own:
+## `show_at` says how it is. Lengths are own heights of a machine; x = to the camera, z = the way the machine came.
+
+## How wide (across the road), how high and how deep it stands, and how far its cloth hangs over.
+const STANDS := Vector3(1.45, 1.22, 0.84)
+const OVER := 0.13
+const HEM := 0.12
+const STRIPES := 7
+const PIECES := 8
+const POST := 0.09
+const COUNTER := Vector3(1.12, 0.46, 0.44)
+const WARES := 4
+const WARE := 0.2
+## Its cloth is higher where the machine comes from.
+const SLOPE := 0.2
+## In so many steps the cloth comes down.
+const STEPS := 9
+## How high it lies on the machine, how long the machine is under it, how high on the road, and where across it begins to come down and is all down.
+const ON_IT := 0.54
+const UNDER_IT := 0.42
+const ON_ROAD := 0.05
+const DOWN := Vector2(-0.45, 0.5)
+## The post that is hit breaks so high; so far (radians) it is bent when it breaks, and lies when it is broken.
+const BREAKS := 0.36
+const BENT := 0.5
+const BROKEN := 1.0
+## So far all of it is shoved along.
+const SHOVED := 0.12
+
+static var _cloths: Array[ArrayMesh] = []
+
+var _mat: ShaderMaterial
+var _look: RaidBoardLookData
+var _cloth := MeshInstance3D.new()
+var _low := Node3D.new()  # the post that is hit, up to where it breaks; the rest hangs on it
+var _high := Node3D.new()
+var _rest := Node3D.new()
+
+
+func _init(look: RaidBoardLookData) -> void:
+	_look = look
+	_mat = RaidBoardParts.skin(look.body_high * look.low_bulk * look.metre, RaidBoardProps.ORDER, true)
+	_mat.set_shader_parameter(&"wear", look.number(&"STALL_WEAR"))
+	if _cloths.is_empty():
+		for i in STEPS:
+			_cloths.append(_cloth_at(i / float(STEPS - 1)))
+	var wood := _wood()
+	for q: Node3D in [_cloth, _low, _rest]:
+		add_child(q)
+	_low.add_child(_high)
+	_cloth.material_override = _mat
+	_low.position = post()
+	_high.position = Vector3.UP * BREAKS
+	var parts := RaidBoardParts.new(1.0)
+	parts.box(Vector3.UP * BREAKS * 0.5, Vector3(POST, BREAKS, POST), wood)
+	_piece(_low, parts)
+	parts = RaidBoardParts.new(1.0)
+	var over := STANDS.y + SLOPE * 0.3 - BREAKS
+	parts.box(Vector3.UP * over * 0.5, Vector3(POST, over, POST), wood)
+	_piece(_high, parts)
+	parts = RaidBoardParts.new(1.0)
+	for at: Vector3 in [Vector3(post().x, 0, -post().z), Vector3(-post().x, 0, -post().z), Vector3(-post().x, 0, post().z)]:
+		parts.box(at + Vector3.UP * STANDS.y * 0.5, Vector3(POST, STANDS.y, POST), wood)
+	parts.box(Vector3(-0.08, COUNTER.y * 0.5, 0.04), COUNTER, wood.darkened(0.25))
+	parts.box(Vector3(-0.08, COUNTER.y, 0.04), Vector3(COUNTER.x * 1.08, 0.05, COUNTER.z * 1.15), wood.lightened(0.15))
+	for i in WARES:
+		var at := Vector3(-0.08 + COUNTER.x * lerpf(-0.38, 0.38, i / float(WARES - 1)), COUNTER.y + WARE * 0.35, 0.02)
+		parts.box(at, Vector3(WARE, WARE * 0.6, WARE), wood.lightened(0.1), Vector3(0, 0.2 * (i % 3 - 1), 0))
+		parts.box(at + Vector3.UP * WARE * 0.34, Vector3(WARE * 0.8, WARE * 0.2, WARE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
+	_piece(_rest, parts)
+	show_at(0.0, 0.0)
+
+
+func _wood() -> Color:
+	return _look.rust.lerp(_look.pavement, 0.25)
+
+
+## Where the post stands that is hit.
+static func post() -> Vector3:
+	return Vector3(STANDS.x * 0.5, 0.0, -STANDS.z * 0.5)
+
+
+## The post is bent by `bent` (0 to 1, then it breaks), and the cloth has come down by `down` (0 to 1).
+func show_at(bent: float, down: float) -> void:
+	_cloth.mesh = _cloths[roundi(clampf(down, 0.0, 1.0) * (STEPS - 1))]
+	_low.rotation.x = lerpf(BENT * bent, BROKEN, down)
+	_high.rotation.x = -BENT * bent * 1.35
+	_high.visible = down < 0.3  # then it is under the cloth
+	var shoved := SHOVED * (bent * 0.35 + down * 0.65)
+	_rest.position.z = shoved
+	_cloth.position.z = shoved
+	_rest.rotation.x = 0.06 * down
+
+
+func _piece(under: Node3D, parts: RaidBoardParts) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = parts.commit()
+	node.material_override = _mat
+	under.add_child(node)
+
+
+## How high the cloth is over (x, z), `down` (0 to 1) of the way down.
+static func cloth_high(x: float, z: float, down: float) -> float:
+	var up := STANDS.y + 0.04 - SLOPE * z / STANDS.z * 0.6
+	var near := smoothstep(DOWN.x, DOWN.y, x)
+	var on := ON_IT * smoothstep(UNDER_IT, 0.0, z) * smoothstep(0.0, 0.42, x)
+	var lies := maxf(ON_ROAD, on)
+	var falls := clampf(down * 1.35 - 0.35 * (1.0 - near), 0.0, 1.0)  # its loose corner first
+	return lerpf(up, lerpf(up - 0.1, lies, near), falls * falls)
+
+
+func _cloth_at(down: float) -> ArrayMesh:
+	var parts := RaidBoardParts.new(1.0)
+	var tones: Array[Color] = [Palette.STICKER_DIE_CUT, _look.rust.lightened(0.12)]
+	var wide := STANDS.x + OVER * 2.0
+	var deep := STANDS.z + OVER * 2.0
+	for i in STRIPES:
+		var a := (-0.5 + i / float(STRIPES)) * wide
+		var b := (-0.5 + (i + 1.0) / STRIPES) * wide
+		for k in PIECES:
+			var c := (-0.5 + k / float(PIECES)) * deep
+			var d := (-0.5 + (k + 1.0) / PIECES) * deep
+			var q := PackedVector3Array([Vector3(a, cloth_high(a, c, down), c), Vector3(b, cloth_high(b, c, down), c), Vector3(b, cloth_high(b, d, down), d), Vector3(a, cloth_high(a, d, down), d)])
+			parts.sheet(q, [k == 0, true, k == PIECES - 1, true], (q[2] - q[0]).cross(q[1] - q[3]).normalized(), tones[i % 2])
+		for z: float in [-deep * 0.5, deep * 0.5]:  # its hem hangs down
+			var hem := PackedVector3Array([Vector3(a, cloth_high(a, z, down), z), Vector3(b, cloth_high(b, z, down), z)])
+			hem.append_array([Vector3(b, maxf(0.01, hem[1].y - HEM), z * 1.03), Vector3(a, maxf(0.01, hem[0].y - HEM), z * 1.03)])
+			parts.sheet(hem, [false, true, true, true], Vector3(0.0, 0.0, signf(z)), tones[i % 2])
+	return parts.commit()
