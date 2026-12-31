@@ -57,6 +57,11 @@ func show_run(who: String, integrity: int, shields: int, credits: int, loose: in
 	queue_redraw()
 
 
+## Where the panel stands (px).
+func panel_rect() -> Rect2:
+	return _plate.get_transform() * FwFightUi.operative_rect()
+
+
 ## Where the credits stand (global px): what is won flies there.
 func money_rect() -> Rect2:
 	return get_global_transform_with_canvas() * _money_box()
@@ -76,7 +81,7 @@ func _draw_marks(op: Dictionary) -> void:
 
 
 func _money_box() -> Rect2:
-	var panel: Rect2 = _plate.get_transform() * FwFightUi.operative_rect()
+	var panel := panel_rect()
 	var wide := Palette.display().get_string_size("$%d" % _credits, HORIZONTAL_ALIGNMENT_LEFT, -1, MONEY_PX).x
 	return Rect2(panel.end.x + MONEY_GAP, panel.position.y + panel.size.y * MONEY_FOOT - MONEY_PX, wide, MONEY_PX)
 
