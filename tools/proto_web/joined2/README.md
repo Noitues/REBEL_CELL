@@ -1,6 +1,6 @@
-# The joined campaign (J2.12)
+# The joined campaign (J2.13)
 
-A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced by its bots** (J2.12, chapter Balance): the crew plan wins 31 of 100, the mixed plan wins 15 of 60, the star plan wins 5 of 40. No person has played these numbers yet.
+A campaign map you choose netruns on freely, Heat that draws raids, and the corp HQ at the end. A netrun is a street of Campaign B with the four-wedge fight on every fighting step; a raid is Slow Burn 13. Whole, error free and **balanced by its bots** (J2.13, chapter Balance): the crew plan wins 24 of 100, the mixed plan wins 12 of 60, the star plan wins 3 of 40. No person has played these numbers yet.
 
 Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2` starts after two raids, `&jump=last` with the corp HQ open.
 
@@ -12,9 +12,218 @@ Open `index.html` (no server needed). `?seed=3` starts campaign 3, `&jump=raid2`
 4. **Heat** rises by 7, 8 or 10 a netrun, won or lost, 12 for a site you had and lost. The netrun that takes it over 25, 50, 75 or 100 draws that raid; past 100 every netrun draws one. Before the raid you stop once at your HQ.
 5. **A level** is a choice of three (two at level 5). Level 2: a talent that changes the signature card of the class and its traps. Levels 3 to 5: a major from the class's list of four and two minors. In a raid a talent or a major changes the traps of its kind on the ground its owner is posted at and in the DMZ beside it.
 6. **/root** has five wedges. Five firsts bring a sticker each (one of three). Every fifth of its health the HQ loses cracks a wedge; its sticker does nothing until the HQ is healed.
-7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time.
+7. **Between raids** credits repair the HQ (+5%) and hire people, dearer each time. At the stop before a raid they also buy roadblocks and traps for that raid.
 8. **The corp HQ** holds one of five bosses. The seed draws it, the map names it and its five abilities from the first day. Win it and the campaign is won. Lost: who ran is lost, and a raid comes at the present Heat. No limit on tries, but a raid after each, whatever you hold.
 9. Lost: the HQ is gone, or nobody is left.
+
+## What J2.13 changed: the corp acts from turn 1, credits buy pieces for a raid, HAGGLER earns credits
+
+The brief is `docs/design/raid_breach/BRIEF_JOINED2_J213.md`. Saves of older builds are refused with the reason.
+
+### A. The corp acts from turn 1
+
+Until now every corp wedge was jammed in turn 1. Now every corp wedge acts from the first SEND IT on, in every fight, and the forecast shows it before the first card. `CORP_WAITS` in `growth.js` is 0; 1 brings the old rule back, and the recorded fights of J2.12 then replay to the bit (part `first` of `check.js`).
+
+| rule that began in turn 2 | now | why |
+| --- | --- | --- |
+| WAITING ROOM: its sleepers | unchanged, the first wakes in turn 3 | its own rule (call in the brief) |
+| RAPID RESPONSE: its first claim | from turn 1, was turn 2 | it waited only because nothing of the corp acted before |
+| NIGHT SHIFT rests in odd turns, IRON LUNG is at half strength in odd turns | unchanged, so turn 1 is their quiet one | their own rhythm |
+| the empty first line of every script | unchanged: in turn 1 the corp acts plain, its buffs come from turn 2 on | it is a script, not a pause; filling it in would be a new rule for every enemy |
+| AUTOCLAVE outlines in turn 1 and seals from turn 2; TRIAGE, THE BLOOM, INFORMED CONSENT, HELIX | unchanged; their plain wedges now act in turn 1 | boss rules are not in this step |
+| ENRAGE and the price of long boss fights | the same turns as before | they count turns, not actions of the corp |
+
+What leaned on the old quiet turn, all of it left as it is (no card and no implant of the player's was changed):
+
+- **Far stronger:** IRON HIDE and RIG (block at the start was gone before anybody hit it), and in turn 1 every DEFEND, COUNTER, THORNS, REFLECT and every JAM, on cards and from a HACKER who helps.
+- **Weaker in turn 1:** what hits a jammed wedge harder or makes use of JAM that is already there (SHORT CIRCUIT, DEAD AIR, OVERRIDE), because nobody starts jammed. OVERDRAW, POWER cards and cards that only pay later cost more now: whoever plays them in turn 1 has less block that turn.
+- **Dead:** none.
+
+### B. Extra pieces for the raid at hand
+
+At the stop at your HQ before a raid credits buy roadblocks and traps for that raid, traps of any kind, whether or not somebody in the crew brings it. They come on top of what the crew brings, are laid by the same rules (held back, planning limits, never sealing the map, the talents of whoever is posted where they lie), are used after your own, and are gone when the raid ends, also those that never went up. Each purchase makes the next one of its sort dearer for the rest of the campaign. Until the raid starts a purchase can be taken back for what it cost. BLACK BUDGET counts. A raid that comes at once (PULL OUT over a line) has no stop, so nothing can be bought for it.
+
+### C. HAGGLER
+
+- **In a fight** REFLECT returns nothing and heals nothing. One credit for each damage that its block stops, at most 8 a fight: on ATTACK the wedge's own block (which still goes into the hit, as with the plain card), on DEFEND the block of the wedges it guards, on HEAL the block of the wedges it heals (health not needed becomes block, as with the plain card), on STATUS its own block, and each status thrown at it pays one too. The wedge shows `PAY 2◈` when this turn will pay, the panel says how much of the 8 has been paid and what this turn adds. The credits lie with the others of the street: safe at a SERVER RACK or the end, lost with the netrun.
+- **In a raid** every trap that springs in this person's area pays 4 credits, shown at the trap and in the summary, paid when the raid is over. Their FIXER makes no trap ready, and no longer turns one into another kind.
+- **A MAINFRAME** offers them two more cards and one more implant (`HAGGLE_SHOP`), said where the talent is chosen.
+
+### D. Texts and small bugs
+
+TRIAGE says that block keeps patients out. THE BLOOM says on how many wedges its health lies, NEEDS is gone from a wedge that is no longer yours, and its legend says that VIRUS and hits come off first. AUTOCLAVE says that wedges are sealed for as many turns as they show. EXECUTIONER speaks of a GUNNER, not of a family. A second BLAST says that it does nothing more (that was in since J2.12). The buttons under the wheel shrink instead of running over the panels, the offer of INFORMED CONSENT comes in two lines. A held trap: "only those you did not lay then can go up now". A JAM says that its corner opens when its own time is up, even if somebody is held longer. FALSE ORDERS says that a truck goes half as far. KILL SWITCH takes "the unit that would reach you first". A truck that smashes a gate or a roadblock shows its countdown whoever else stands there. Rank II of the family upgrades gives numbers. HARD explains itself under the cursor at your HQ. A group comes "in 10 steps or sooner". The first step of a tier 2 or 3 street offers no fight twice (240 streets in the test). Node API: an upgrade without a name is refused, raid cards are listed with name and id and taken by either, and whoever has helped in this fight is no longer "ready".
+
+### E. A alone: the corp acts from turn 1, every number as in J2.12
+
+| what | crew, 12501-12540 | mixed, 12601-12624 | star, 12701-12716 |
+| --- | --- | --- | --- |
+| **won** | **7 of 40 (18%)** | **7 of 24 (29%)** | **0 of 16 (0%)** |
+| netruns won, tier 1 | 129 of 131 (98%) | 76 of 77 (99%) | 38 of 40 (95%) |
+| netruns won, tier 2 | 117 of 169 (69%) | 71 of 111 (64%) | 43 of 43 (100%) |
+| netruns won, tier 3 | 73 of 147 (50%) | 46 of 91 (51%) | 10 of 10 (100%) |
+| came to the corp HQ | 9 of 40 (23%) | 13 of 24 (54%) | 2 of 16 (13%) |
+| tries there won | 7 of 9 (78%) | 7 of 15 (47%) | 0 of 2 (0%) |
+| how campaigns end | the HQ is gone in a raid 29, won 7, nobody left after raid 3, nobody left after netrun 1 | the HQ is gone in a raid 16, won 7, nobody left after netrun 1 | the HQ is gone in a raid 16 |
+| a raid cost the HQ, by raid | 1% / 19% / 43% / 74% | 1% / 21% / 41% / 69% | 1% / 23% / 44% / 78% |
+| credits | 498.8 earned, 305.3 spent at the HQ and 129.8 on the street (4.5 repairs, 2.9 recruits), 56.0 never spent | 529.8 earned, 331.8 spent at the HQ and 128.0 on the street (4.9 repairs, 3.1 recruits), 58.9 never spent | 331.8 earned, 234.2 spent at the HQ and 69.1 on the street (5.5 repairs, 1.7 recruits), 28.5 never spent |
+| bought for a raid | - | - | - |
+| fights | 68.1 (5.8 a netrun, 4.3 turns a fight) a campaign; 87% won without losing health | 72.3 (5.6 a netrun, 4.4 turns a fight) a campaign; 88% won without losing health | 40.0 (6.6 a netrun, 3.2 turns a fight) a campaign; 93% won without losing health |
+
+Against J2.12 (31%, 25%, 13%): the crew plan loses the most, nearly all of it on the street (tier 2 from 73% to 69%, tier 3 from 55% to 50%, and fewer reach the corp HQ). The raids cost about the same, the third a little more. The classes moved together in campaigns: GUNNER (70%), SAPPER (72%), HACKER (74%), FIXER (61%).
+
+### How long fights are
+
+The strong bot on streets as campaigns had come to them. "Decided from turn" is the first turn from which three more plays with other draws and wheel turns all end as the fight did. J2.12 and A alone play the same streets; the third table is from campaigns with the final numbers.
+
+J2.12:
+
+| tier | fights | turns: median (middle half, longest) | decided from turn: median (middle half) | decided by turn 3 | won | won ones that cost health | health lost in a won one |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 64 | 3 (2 to 3, 6) | 1 (1 to 1) | 100% | 100% | 3% | 0.3 |
+| 2 | 70 | 5 (4 to 6, 12) | 1 (1 to 1) | 100% | 100% | 11% | 0.7 |
+| 3 | 70 | 4 (3 to 5, 7) | 1 (1 to 1) | 93% | 91% | 19% | 1.9 |
+| corp HQ street | 53 | 4 (2 to 5, 9) | 1 (1 to 1) | 100% | 94% | 14% | 1.0 |
+| boss | 7 | 7 (7 to 10, 14) | 1 (1 to 7) | 57% | 43% | 33% | 8.7 |
+
+A alone:
+
+| tier | fights | turns: median (middle half, longest) | decided from turn: median (middle half) | decided by turn 3 | won | won ones that cost health | health lost in a won one |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 64 | 3 (2 to 3, 7) | 1 (1 to 1) | 100% | 100% | 8% | 0.5 |
+| 2 | 63 | 4 (4 to 6, 14) | 1 (1 to 1) | 98% | 100% | 14% | 0.9 |
+| 3 | 62 | 4 (3 to 5, 10) | 1 (1 to 1) | 94% | 85% | 11% | 1.4 |
+| corp HQ street | 62 | 4 (2 to 5, 9) | 1 (1 to 1) | 100% | 95% | 10% | 0.8 |
+| boss | 9 | 7 (6 to 8, 12) | 1 (1 to 1) | 78% | 44% | 50% | 7.5 |
+
+J2.13, final numbers:
+
+| tier | fights | turns: median (middle half, longest) | decided from turn: median (middle half) | decided by turn 3 | won | won ones that cost health | health lost in a won one |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 60 | 4 (3 to 5, 8) | 1 (1 to 1) | 100% | 100% | 7% | 0.4 |
+| 2 | 63 | 4 (3 to 6, 11) | 1 (1 to 1) | 92% | 94% | 10% | 1.2 |
+| 3 | 63 | 3 (2 to 4, 9) | 1 (1 to 1) | 98% | 90% | 11% | 0.9 |
+| corp HQ street | 58 | 3 (2 to 4, 5) | 1 (1 to 1) | 100% | 93% | 17% | 1.4 |
+| boss | 8 | 7 (6 to 8, 35) | 6 (1 to 7) | 50% | 38% | 67% | 7.7 |
+
+**Most fights are decided from turn 1 on, before and after.** What decides them is the deck and the health somebody comes with, not the turns: on the same board another order of the cards gives the same end. Acting from turn 1 made fights neither longer nor shorter and cost a little more health; with the final numbers (less health, more damage) a fight takes 3.5 turns instead of 4.3. Only bosses are open for longer.
+
+### Balance (J2.13)
+
+Strong netrun bot, quick raid bot (`--tries 1`), seeds used for nothing before.
+
+| what | crew, 16001-16100 | mixed, 13201-13260 | star, 13401-13440 |
+| --- | --- | --- | --- |
+| **won** | **24 of 100 (24%)** | **12 of 60 (20%)** | **3 of 40 (8%)** |
+| netruns won, tier 1 | 309 of 311 (99%) | 185 of 189 (98%) | 102 of 102 (100%) |
+| netruns won, tier 2 | 305 of 378 (81%) | 180 of 223 (81%) | 96 of 96 (100%) |
+| netruns won, tier 3 | 244 of 456 (54%) | 150 of 262 (57%) | 5 of 5 (100%) |
+| came to the corp HQ | 30 of 100 (30%) | 22 of 60 (37%) | 5 of 40 (13%) |
+| tries there won | 24 of 31 (77%) | 12 of 23 (52%) | 3 of 5 (60%) |
+| how campaigns end | the HQ is gone in a raid 66, won 24, nobody left after netrun 6, nobody left after raid 4 | the HQ is gone in a raid 43, won 12, nobody left after raid 3, nobody left after corp HQ 1, nobody left after netrun 1 | the HQ is gone in a raid 36, won 3, nobody left after corp HQ 1 |
+| a raid cost the HQ, by raid | 1% / 19% / 39% / 74% | 2% / 20% / 41% / 76% | 1% / 21% / 40% / 70% |
+| credits | 547.7 earned, 307.4 spent at the HQ and 195.4 on the street (3.8 repairs, 2.3 recruits), 39.6 never spent | 540.6 earned, 309.0 spent at the HQ and 190.6 on the street (4.0 repairs, 2.2 recruits), 37.1 never spent | 309.7 earned, 172.4 spent at the HQ and 106.8 on the street (3.8 repairs, 1.4 recruits), 29.9 never spent |
+| bought for a raid | 2.8 roadblocks and 2.2 traps a campaign (DARK 222); something in 169 of 390 raids | 2.9 roadblocks and 2.1 traps a campaign (DARK 128); something in 110 of 240 raids | 0.6 roadblocks and 0.4 traps a campaign (DARK 16); something in 15 of 169 raids |
+| fights | 71.5 (5.8 a netrun, 3.5 turns a fight) a campaign; 89% won without losing health | 70.8 (5.9 a netrun, 3.5 turns a fight) a campaign; 89% won without losing health | 36.8 (6.7 a netrun, 2.6 turns a fight) a campaign; 95% won without losing health |
+
+| who runs (crew and mixed) | tier 1 | tier 2 | tier 3 | corp HQ | all |
+| --- | --- | --- | --- | --- | --- |
+| **GUNNER** | 133 of 135 (99%) | 60 of 110 (55%) | 22 of 118 (19%) | 1 of 3 (33%) | 216 of 366 (59%) |
+| **SAPPER** | 148 of 149 (99%) | 139 of 155 (90%) | 158 of 227 (70%) | 5 of 9 (56%) | 450 of 540 (83%) |
+| **HACKER** | 217 of 219 (99%) | 238 of 261 (91%) | 207 of 318 (65%) | 30 of 41 (73%) | 692 of 839 (82%) |
+| **FIXER** | 71 of 72 (99%) | 48 of 75 (64%) | 7 of 55 (13%) | 0 of 1 (0%) | 126 of 203 (62%) |
+| GUNNER, DEADSHOT | 9 of 9 (100%) | 17 of 21 (81%) | 10 of 42 (24%) | 1 of 2 (50%) | 37 of 74 (50%) |
+| GUNNER, RANGE FINDER | 5 of 5 (100%) | 18 of 21 (86%) | 4 of 36 (11%) | 0 of 0 | 27 of 62 (44%) |
+| GUNNER, VETERAN HANDS | 8 of 8 (100%) | 20 of 24 (83%) | 8 of 38 (21%) | 0 of 1 (0%) | 36 of 71 (51%) |
+| SAPPER, CLOSE QUARTERS | 6 of 6 (100%) | 33 of 33 (100%) | 49 of 66 (74%) | 3 of 3 (100%) | 91 of 108 (84%) |
+| SAPPER, SHRAPNEL | 11 of 11 (100%) | 29 of 29 (100%) | 48 of 68 (71%) | 1 of 2 (50%) | 89 of 110 (81%) |
+| SAPPER, WRECKER | 13 of 13 (100%) | 43 of 43 (100%) | 61 of 91 (67%) | 1 of 4 (25%) | 118 of 151 (78%) |
+| HACKER, STATIC BURST | 7 of 7 (100%) | 78 of 79 (99%) | 84 of 117 (72%) | 18 of 20 (90%) | 187 of 223 (84%) |
+| HACKER, SWARM TACTICS | 6 of 6 (100%) | 69 of 70 (99%) | 37 of 90 (41%) | 5 of 11 (45%) | 117 of 177 (66%) |
+| HACKER, GHOST | 11 of 11 (100%) | 68 of 69 (99%) | 86 of 108 (80%) | 7 of 10 (70%) | 172 of 198 (87%) |
+| FIXER, FOREMAN | 4 of 4 (100%) | 10 of 10 (100%) | 4 of 19 (21%) | 0 of 1 (0%) | 18 of 34 (53%) |
+| FIXER, OVERSEER | 9 of 9 (100%) | 6 of 6 (100%) | 1 of 13 (8%) | 0 of 0 | 16 of 28 (57%) |
+| FIXER, HAGGLER | 4 of 4 (100%) | 16 of 17 (94%) | 2 of 21 (10%) | 0 of 0 | 22 of 42 (52%) |
+
+| by level (crew and mixed) | GUNNER | SAPPER | HACKER | FIXER |
+| --- | --- | --- | --- | --- |
+| tier 2, level 1 | 5 of 44 (11%) | 34 of 50 (68%) | 23 of 43 (53%) | 16 of 42 (38%) |
+| tier 2, level 2 | 46 of 57 (81%) | 90 of 90 (100%) | 177 of 180 (98%) | 29 of 29 (100%) |
+| tier 2, level 3 and more | 9 of 9 (100%) | 15 of 15 (100%) | 38 of 38 (100%) | 3 of 4 (75%) |
+| tier 3, level 1 | 0 of 2 (0%) | 0 of 2 (0%) | 0 of 3 (0%) | 0 of 2 (0%) |
+| tier 3, level 2 | 2 of 61 (3%) | 58 of 96 (60%) | 37 of 78 (47%) | 4 of 33 (12%) |
+| tier 3, level 3 and more | 20 of 55 (36%) | 100 of 129 (78%) | 170 of 237 (72%) | 3 of 20 (15%) |
+
+Bosses beaten, of the tries that reached them, all three plans: autoclave 8/15, bloom 6/6, helix 8/12, informed 9/12, triage 8/10.
+
+**How these seeds came about.** Three sets of numbers were played on fresh seeds. The final one won 22 of the first 85 crew campaigns on 13001 on (26%), and was chosen on that result; the crew column above is therefore a new run on seeds 16001 on. The other two: tier 3 with 22 more health and 1 more damage won 31 of 100 (seeds 14001 on) but no FIXER won a tier 3 netrun (0 of 31); tier 3 with 8 and 3 won 17 of 50 (15001 on), too many.
+
+**Against the targets.** Met: crew and mixed 20 to 30%, tier 3 lost about half the time or a little less. Missed: the star plan is under the 17% wanted; the classes are 24 points apart, not 12; the talents of GUNNER and of FIXER are close together, those of HACKER 21 points apart (SWARM TACTICS behind).
+
+### What a HAGGLER has after three netruns
+
+The same 23 or 24 people, streets and seeds with each talent (tiers 1, 2 and 2), then six tier 3 enemies one by one (`bal_haggle.js`).
+
+| talent | three netruns won | earned a won netrun, of it from REFLECT | spent on the way | cards, implants after three | tier 3 fights won with the starter deck, health lost | the same after three netruns |
+| --- | --- | --- | --- | --- | --- | --- |
+| OVERSEER | 21 of 23 | 56.1, 0.0 | 14.0 | 19.8, 11.6 | 1%, 14.9 | 94%, 2.2 |
+| FOREMAN | 21 of 24 | 55.8, 0.0 | 14.9 | 19.7, 11.5 | 20%, 13.0 | 98%, 1.8 |
+| HAGGLER | 16 of 23 | 64.5, 8.6 | 15.3 | 20.4, 11.9 | 0%, 15.0 | 86%, 3.6 |
+
+Cards, implants and the last column: the 14 seeds on which every one of them won all three.
+
+In a single fight with the starter deck HAGGLER is the weakest or level with the weakest, and wins fewer first netruns of tier 2; whoever comes through three netruns has about the same deck and wins a little less often.
+
+### What a bought piece is worth
+
+31 raids taken from campaigns of A (10 or 11 of each kind from the second on), played again with the pieces added. "First price" and the last column are at the first prices tried (12 +6, 25 +12); the prices now are 8 +4 and 20 +10.
+
+| bought | first price | raid 1 | raid 2 | raid 3 | raid 4 | all: evidence | all: HQ % saved | HQ % for 10 credits |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 roadblock | 8 | 0.0 | -1.2 | 4.5 | -0.2 | 1.5 | 1.0 (± 1.3) | 1.3 |
+| 3 roadblocks | 36 | 0.0 | -2.5 | 6.5 | -0.6 | -0.8 | 1.1 (± 2.0) | 0.3 |
+| JAM | 20 | 0.0 | -2.7 | 9.6 | -0.2 | 6.6 | 2.2 (± 2.2) | 1.1 |
+| FOAM | 20 | 0.0 | -0.5 | 8.3 | -3.0 | 6.1 | 1.6 (± 2.7) | 0.8 |
+| CAR FIRE | 20 | 0.0 | -2.1 | 6.7 | 4.3 | 5.8 | 3.0 (± 2.4) | 1.5 |
+| BLACKOUT | 20 | 0.0 | -0.5 | 9.5 | 2.8 | 10.5 | 4.0 (± 2.6) | 2.0 |
+| FALSE ORDERS | 20 | 0.0 | -1.9 | 2.1 | 2.5 | 4.2 | 0.9 (± 1.9) | 0.4 |
+| 3 roadblocks, 2 traps | 86 | 0.0 | -0.1 | 8.2 | 1.5 | 7.4 | 3.2 (± 1.9) | 0.4 |
+
+Raids: 0, 11, 11, 11; without anything they cost 0%, 17%, 51%, 75%. A repair gives 5% for 15 credits, 6 more each time: 3.3, 2.4, 1.9, 1.5, 1.3, 1.1% for 10 credits.
+
+At the first raid nothing is worth buying; at the third a trap other than FALSE ORDERS saves about as much for a credit as the first repair and more than the later ones; at the last the map is mostly lost either way and the error is as large as the effect. So neither is right every time. The bot weighs both by these numbers: its purchases are in the table of campaigns.
+
+### Numbers that changed
+
+| lever | J2.12 | J2.13 | why |
+| --- | --- | --- | --- |
+| `CORP_WAITS` | (1) | 0 | part A |
+| `STREET` 2: health | 8 | 5 | with the corp acting in turn 1 GUNNER and FIXER lost most tries there; SAPPER and HACKER of level 2 win nearly all of them either way |
+| `STREET` 3: health, damage | 16, 1 | 8, 4 | more damage is what still costs SAPPER and HACKER something, more health is what costs FIXER most |
+| `STREET` 4: health, damage | 19, 1 | 11, 4 | the same for the street at the corp HQ |
+| `FOE`, bosses, health in % | autoclave 210, bloom 600, triage 18, informed 420, helix 330 | 240, 700, 22, 540, 330 | whoever reached a boss won 57 of 66 tries in the tuning runs; HELIX stays |
+| `WAVE.EVIDENCE` | 16, 62, 68, 56 | 16, 62, 64, 50 | for the star plan |
+| `BUY` | | wall 8 +4, at most 3; trap 20 +10, at most 2 | part B |
+| `LINE.HAGGLE`, `PERKS.HAGGLE`, `HAGGLE_SHOP` | heals 4 (5) | 4 credits a trap; 1 credit a damage, at most 8 a fight; 2 cards, 1 implant | part C |
+| `worth.json` | | measured again, half of the old number kept | part A changes what cards are worth |
+
+### Design calls (J2.13)
+
+1. **The class gap stays, and it is the open question.** SAPPER and HACKER win far more netruns than GUNNER and FIXER. With the corp acting from turn 1 it matters whether you can stop a wedge or break it at once, and those two can. Ten sets of street numbers were tried. More health for the corp costs FIXER most, more damage costs GUNNER most, and neither costs SAPPER or HACKER much. So it cannot be repaired with enemy numbers alone; it needs something on the cards or talents of GUNNER and FIXER, which this step was not to touch.
+2. **FOREMAN and OVERSEER kept their numbers.** FOREMAN 4 for 3 and OVERSEER 3 for 2 were tried in 40 runs of four netruns: 7 of 60 came through all four before and after. A FIXER starts with one REFLECT among ten cards, so the number on it hardly matters.
+3. **HAGGLER pays 1 credit for each damage, up to 8 a fight,** not 1 for 3 up to 6: with that REFLECT paid 1.5 credits a netrun, because one card stops two or three damage a turn. A limit of 12 paid hardly more than 8.
+4. **The bigger MAINFRAME for a HAGGLER stays.** 24 people each: with it 14 won three netruns in a row, without it 12; they spend about 2 credits more a netrun and have one implant more. A small help. Most of what they earn goes home, since a street has one or two places to spend it.
+5. **OVERPENETRATION kept its number.** It is still by far the best major (a third more fights won), but its number is 1, so less would be nothing, and it belongs to the weakest class.
+6. **What the bot buys before a raid** is measured in raids that campaigns had come to: BLACKOUT first, now and then roadblocks. In those raids FALSE ORDERS and CAR FIRE did nearly as well or worse within the error; a person who sees the map can choose better. At first prices one BLACKOUT saves about as much HQ health for a credit as a repair, nothing at the first raid, more at the third.
+7. **Prices for pieces are lower than the brief's start** (roadblock 12 +6 and trap 25 +12): at those a roadblock was never worth it against a repair.
+8. **HELIX is the hardest boss from turn 1 on** when none of its abilities is off: it wins or loses within three or four turns. Its rule was left alone and its health was not raised with the others'.
+9. **JAM "HELD 24"** is right when upgrades hold somebody longer than the corner stays shut; the trap's text says so now instead of changing a number.
+10. **`bal.js bosses` measures the bare bosses** (without the health of `FOE`) against hand-made decks, as before. How bosses do in the game is in the table of campaigns.
+
+### Where to see it
+
+- **The corp acts in turn 1, and HAGGLER:** `index.html?seed=34&jump=raid2`, take the netrun at HERON HARBOR with LATCH, any first step. REFLECT is in the opening hand; put it on a wedge under attack: the wedge shows `PAY`, the panel what the fight has paid.
+- **Buying pieces:** `index.html?seed=5&jump=last`, netrun RUBBER GARAGE with FLINT, *Win this netrun*, go on: the stop before the raid with 350 credits (BLACK BUDGET is on, so 6 and 18). Buy, take back, buy again, then plan: the pieces are used after your own.
+- **The old rule for comparison:** `CORP_WAITS: 1` in `growth.js`.
 
 ## What J2.12 changed: talents change what you do, not how much
 
@@ -39,7 +248,7 @@ The card on each type of wedge. Under a needle a wedge acts once more, and each 
 | GHOST | puts JAM: no skip, but what it does next lands on its own side: an attack or a status harms the corp, a heal or a guard goes on as it was | as before | as before | 1 more of it | twice |
 | FOREMAN | its own block goes into the hit as before; 3 times what its block stops is stored for its next action | what the guarded wedges stop is stored for theirs | health that was not needed is stored | statuses thrown at it are stored too | the first of the two actions uses the store |
 | OVERSEER | the statuses on it go to its target | what is stopped goes back 2 harder, statuses too | statuses of the healed wedge go to the corp wedge beside it | both go back | twice |
-| HAGGLER | its own block goes into the hit as before; it heals for 5 times what its block stops | so do the wedges it guards; nothing goes back | the same, and health not needed is block | statuses thrown at it are health | twice |
+| HAGGLER (since J2.13) | its own block goes into the hit as before; each damage its block stops pays 1 credit, up to 8 a fight | what the wedges it guards stop pays; nothing goes back | what the block of the healed wedges stops pays, and health not needed is block | each status thrown at it pays 1 credit | the limit is for the fight, not the card |
 
 SWARM TACTICS and GHOST change nothing on DEFEND and HEAL: JAM only makes your own wedges immune there.
 
@@ -60,7 +269,7 @@ SWARM TACTICS and GHOST change nothing on DEFEND and HEAL: JAM only makes your o
 | GHOST (FALSE ORDERS) | sends them down the side street you choose | HEAD-ON, BOOMERANG only when you choose the way they came |
 | FOREMAN | the trap made ready again comes to your hand, to lay anywhere, also after the one trap of the round | any combo a second time, elsewhere |
 | OVERSEER | the copied trap turns into the kind that sprang last | the second half of whatever you just began |
-| HAGGLER | instead of making one ready again: once a raid a ready trap turns into another kind | the missing half of a combo |
+| HAGGLER (since J2.13) | makes none ready; every trap that springs in this person's area pays 4 credits | money for the HQ, people and the next raid |
 | AP ROUNDS (JAM) | the corner stays open, no commander frees those it holds | |
 | EXECUTIONER (JAM) | may be laid right at them | |
 | OVERPENETRATION (JAM) | whoever comes to the corner while it holds is held too | TAILBACK becomes a hold |
@@ -757,6 +966,11 @@ Whole campaigns with the bosses as strong as they are now: chapter Balance.
 | `fw_talents.js` | the twelve talents of level 2 on the street and the majors of J2.12: their rules, and their numbers (`PERKS[...].n`). `make_net.js` puts it into `fw.js` |
 | `check_talents.js`, `check_traps.js` | the tests of J2.12: every changed card on all four types of wedge, on yours and on the corp's, forecast equal to result; every changed trap in the area of its owner, outside it and with `TALENT_REACH` own |
 | `bal_worth.js` | measures every card and implant for `worth.json`; `write rows.json --old 0.5` writes it |
+| `check_first.js` | the tests of J2.13 A: every enemy and every boss in turn 1, forecast equal to result; with `CORP_WAITS` 1 the recorded fights of J2.12 |
+| `check_buy.js` | the tests of J2.13 B: buying, taking back, limits, prices, pieces gone after the raid |
+| `bal_buy.js` | what bought pieces save in raids taken from campaigns (`bal.js campaigns --snaps dir/`), against a repair |
+| `bal_haggle.js` | what a FIXER of each talent earns, spends and has after three netruns |
+| `bal_turns.js` | how long fights are and from which turn on the winner stays the same, on fights taken from campaigns |
 | `check_crew.js` | the tests of J2.6: the lock (A1 to A6), the pull-out (B1 to B3), help by level (C1 to C4), old saves |
 | `check_ground.js` | the tests of J2.9: what a lost wedge costs in every way there is (`ground`), who rests over a street, a replay and a save (`rest`), the stop at the HQ in all three cases, the raid named there and a talent given there (`halt`) |
 | `check_bits.js` | the tests of J2.10: fights begin without shields and each source of one works from 0, forecast equal to result (`shields`); the cost never rises when more burns, meets the old marks, and the bar, the result, the stop at the HQ, the line after a lost try and the node API give the same number (`bits`) |
@@ -1089,7 +1303,7 @@ What the plan left open or could not be done as written.
 
 J2.2, the new enemies:
 
-19. **Every corp wedge is jammed in turn 1** (an old rule), so rules that act begin in turn 2: WAITING ROOM's first sleeper wakes in turn 3, RAPID RESPONSE claims from turn 2 on.
+19. **The corp acts from turn 1** (J2.13; before, every corp wedge was jammed in turn 1). RAPID RESPONSE claims from turn 1 on; WAITING ROOM's first sleeper wakes in turn 3, as its own rule says.
 20. **"Defended" is block:** RAPID RESPONSE and OVERFLOW WARD are turned away by any block the marked wedge holds once your side has acted. A wedge they take costs 1 health like any other lost wedge; the last wedge is never taken by a rule.
 21. **ISOLATION DOOR:** the wedge behind the door still acts. The corp's last wedge has no door, so the fight can always be won.
 22. **CLINICAL TRIAL** copies only cards that sit on a wedge. A first card that plays at once is copied nowhere.

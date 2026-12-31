@@ -15,6 +15,34 @@ func test_the_campaign_goes_on_as_in_the_browser() -> void:
 	assert_eq(check.wrong.slice(0, 5), PackedStringArray(), "%d differences" % check.wrong.size())
 
 
+func test_a_bought_trap_never_stays_and_the_haggler_is_paid() -> void:
+	var check := RaidBAfterCheck.new()
+	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ANSWERS))["campaigns"][0]
+	var row: Dictionary = c["rows"][0]
+	var stand := RaidBAfterCheck.stand_of(int(c["seed"]), row["stand"])
+	var s := check.ended(stand, row)
+	s.traps.clear()
+	var after := RaidBAfter.close(check.next, DATA, stand, s)
+	var hold := check.next.ground.hold(s.order.world, after.stand.held, after.stand.open)
+	var at := -1
+	for n in s.map.city_corner.size():
+		if hold.mine(s.map.city_corner[n]):
+			at = n
+			break
+	assert_gt(at, -1, "a corner of ours in the streets of the raid")
+	var trap := RaidBTrap.new()
+	trap.corner = at
+	trap.kind = "JAM"
+	s.traps.append(trap)
+	var before := after.stand.standing_traps.size()
+	assert_eq(RaidBAfter.close(check.next, DATA, stand, s).stand.standing_traps.size(), before + 1, "our own lies there next time")
+	trap.bought = true
+	s.haggled = 8
+	var then := RaidBAfter.close(check.next, DATA, stand, s)
+	assert_eq(then.stand.standing_traps.size(), before, "a bought one does not")
+	assert_eq(then.credits, 8)
+
+
 func test_every_piece_makes_the_next_of_its_sort_dearer() -> void:
 	var s := RaidBStand.new()
 	assert_eq(RaidBShop.price(DATA, s, RaidBShop.ROADBLOCK), 8)
@@ -28,6 +56,15 @@ func test_every_piece_makes_the_next_of_its_sort_dearer() -> void:
 	assert_eq(RaidBShop.price(DATA, s, "FOAM"), 20)
 	assert_eq(RaidBShop.unbuy(DATA, s, RaidBShop.ROADBLOCK), 8)
 	assert_eq(s.bag_blocks + s.bag_traps.size(), 0)
+
+
+func test_the_raid_gets_the_bag_when_it_begins() -> void:
+	var s := RaidBStand.new()
+	RaidBShop.buy(s, RaidBShop.ROADBLOCK)
+	RaidBShop.buy(s, "JAM")
+	var o := RaidBOrder.new()
+	RaidBShop.hand_over(s, o)
+	assert_eq([o.bought_blocks, o.bought_traps], [1, PackedStringArray(["JAM"])])
 
 
 func test_only_so_many_for_one_raid_and_only_what_we_can_pay() -> void:
