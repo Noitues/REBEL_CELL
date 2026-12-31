@@ -332,6 +332,16 @@ func test_busy_hands_goes_from_the_other_trap_to_this_one() -> void:
 		assert_false(String((view.stage.stickers.own.get(138, {}) as Dictionary).get("key", "")).begins_with("hidden"), "and the trap is seen again")
 
 
+## However short the look is: the camera stays until the victim has gone to pieces.
+func test_the_camera_never_leaves_before_the_end_of_the_picture() -> void:
+	var breaks := {"WIPEOUT": SHOTS.numbers[&"WIPE_LIES"], "BACKFIRE": SHOTS.numbers[&"FLIP_LIES"], "BUSY HANDS": SHOTS.numbers[&"BUSY_STIFF"] - SHOTS.numbers[&"BUSY_JOLTS"]}
+	for word: String in breaks:
+		for key: StringName in [StringName(word), StringName(word + "_LATER")]:
+			for q: Dictionary in SHOTS.lists[key]:
+				if q["do"] == "leave" and q["on"] == "settled":
+					assert_gt(float(q["after"]), float(breaks[word]) + 0.15, key)
+
+
 func test_nobody_steps_on_the_trap_we_keep() -> void:
 	var view := _view("busy", 4)
 	view.show_frame(5)
