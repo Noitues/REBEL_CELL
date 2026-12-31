@@ -2,6 +2,25 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 7. A crowd can be read; turned round is hollow: work `c1129bfd`
+
+Your picks (1) to (3), built. They answer report 6; its proposal is void.
+
+**Tests:** raid regression on this state, 324 of 324. Not run: full suite, schema smoke test, content validation.
+
+**Before | after**, from cityraid's late raid: `films/crowd_58_`, `64_`, `65_`, `66_1280_before_after.jpg`, `films/crowd_58_` and `65_1920_before_after.jpg`; whole map `films/late_crowd_1280.jpg`, `late_crowd_1920.jpg`. Close up: `films/turned_round_before_after.jpg`, `films/mutiny_star_before_after.jpg`.
+
+1. **Fan:** three kinds or more, 20 % smaller (smaller still from four on), each to the lower left of the one behind it, so that every lower right corner is free for its number. Heaps on neighbouring corners now make way for each other too. The commander lies on top and is a third larger. A new test measures frames 57 to 66 of the late raid: of every symbol at least 66 % are free, and its middle.
+   **One thing more than you asked:** two kinds are a fan as well when the next heap is close; side by side they ran into it. With room they stand side by side as before.
+2. **Number:** on the lower right of its own symbol, with a red edge, one per kind. If some of a kind are held or turned round and others not, they are two symbols with a number each.
+3. **Turned round:** red and hollow, on the map and close up; the small arrow points away from the site as before. The lit arrows on the road are red now too, they were violet. The trap FALSE ORDERS, its sign and its card stay violet: they are yours, not the enemy's. In a MUTINY the commander's star goes hollow, full, hollow.
+
+Also: pointing at a symbol in a heap now finds that unit, not just any on the corner; the small arrows lie under the symbols.
+
+**For you to look at:** the red arrows on the road close up are large and bright, the same red as the route to the site. They point the other way, but I am not sure a new player sees that at once. If you want them weaker or hollow, say so.
+
+**Shared files touched:** `raid_board_marks.gd`, `raid_board_glyphs.gd`, `raid_board_figures.gd`, `raid_board_beads.gd` (the small arrow is its own function), `raid_board_arrows.gd`, `raid_board_mutiny.gd`, `raid_board_ash.gd` and `raid_board_look_data.gd` (a comment each), `raid_body.gdshader`, `test_raid_voice.gd` (it asked for the violet, now for hollow; same cases). cityraid's `raid_late.json` lies on my branch as an identical copy, for the test.
+
 ## 6. A question: crowds in a late raid (nothing changed)
 
 cityraid played a late, hard raid with up to 22 units out and could not read my symbols at a glance (L1 to L4 in their `PLAYED_BY_HAND.md`). I looked at frames 58, 64, 65 and 66 of their recording on `cad5f09d` at 1280: **they are right**. `films/late_crowd_1280.jpg`. The fullest map I judged has 23 units, but standing far apart; this one has them on neighbouring corners about 40 px apart, and heaps make way for what is yours, not for each other.
