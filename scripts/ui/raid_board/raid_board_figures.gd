@@ -158,6 +158,15 @@ func clear() -> void:
 	knocks.clear()
 
 
+## What `of` says of city point `at`, asked again only when unit `st` stands elsewhere.
+func _where(st: Dictionary, key: String, at: Vector2, of: Callable) -> Vector4:
+	var last: Array = st.get(key, [])
+	if last.is_empty() or last[0] != at:
+		last = [at, of.call(at)]
+		st[key] = last
+	return last[1]
+
+
 ## The stretch of highway nearest to city point `p` (world x, z of its two ends), all 0 when none is near.
 func _deck_by(p: Vector2) -> Vector4:
 	var most := look.deck_half + look.body_high
@@ -258,7 +267,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"sign_color", q["tint"])
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
-		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
+		mat.set_shader_parameter(&"lamp_at", _where(st, "lamp", q["at"], _lamp_by))
 		mat.set_shader_parameter(&"strike", strike)
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
@@ -275,7 +284,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
-		var over := _deck_by(q["at"]) if low > 0.5 else Vector4.ZERO
+		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"deck", over)
 			m.set_shader_parameter(&"deck_size", Vector2(look.deck_half, look.deck_height - look.deck_deep) * look.metre)

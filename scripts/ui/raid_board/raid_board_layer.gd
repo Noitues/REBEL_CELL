@@ -4,25 +4,29 @@ extends Control
 ## drawn anew in every picture. Whoever draws on a sheet draws on `pen`.
 ## The layer lays its sheets when it is asked to be drawn (`begin`, `sheet` for each, `end`).
 
+## When a sheet is drawn anew: only when it is laid as another one (another `key`); also in every picture while something happens on the map; always.
+enum { STILL, SETTLES, BEATS }
+
 ## The sheet that is drawn just now.
 var pen: Control = self
 var _what: Array[Callable] = []
-var _beats: Array[bool] = []
+var _when: Array[int] = []
+var _keys: Array = []
 var _count := 0  # of those that lie there
 var _turn := 0  # whose turn it is to be looked over
-var _quiet := false
+var _all := true
 var _was := 0
 
 
-## The sheets are laid now. `quiet`: nothing has happened, they are only looked over: what is drawn stays.
-func begin(quiet: bool = false) -> void:
-	_quiet = quiet
+## The sheets are laid now. `all`: each is drawn anew, for they lie elsewhere (another frame, the camera, the hand).
+func begin(all: bool = true) -> void:
+	_all = all
 	_was = _count
 	_count = 0
 
 
-## The next sheet: `what` draws it. `beats`: it is drawn anew in every picture.
-func sheet(what: Callable, beats: bool = false) -> void:
+## The next sheet: `what` draws it, `when` (STILL, SETTLES, BEATS); `key`: what it shows, where that is not the same for the whole of a frame.
+func sheet(what: Callable, when: int = SETTLES, key: Variant = null) -> void:
 	var i := _count
 	_count += 1
 	if i == get_child_count():
@@ -31,30 +35,35 @@ func sheet(what: Callable, beats: bool = false) -> void:
 		add_child(c)
 		c.draw.connect(_draw_sheet.bind(i))
 		_what.append(what)
-		_beats.append(beats)
+		_when.append(-1)
+		_keys.append(null)
+	if _all or i >= _was or _when[i] != when or _keys[i] != key:
+		(get_child(i) as Control).queue_redraw()
 	_what[i] = what
-	_beats[i] = beats
+	_when[i] = when
+	_keys[i] = key
 
 
 func end() -> void:
-	var all := not _quiet or _was != _count
 	for i in maxi(_count, _was):
-		var c := get_child(i) as Control
-		c.visible = i < _count
-		if all and i < _count:
-			c.queue_redraw()
+		(get_child(i) as Control).visible = i < _count
 
 
-## Another picture in which nothing has happened: those that beat, and one of the others in turn, so that nothing stays wrong for long. True: all have had
-## their turn, and may be laid again.
-func beat() -> bool:
+## Another picture, with every sheet where it was. `happens`: something still does on the map. Else those that beat are drawn, and one of the others in turn,
+## so that nothing stays wrong for long. True: all have had their turn, and are to be laid again.
+func beat(happens: bool) -> bool:
 	for i in _count:
-		if _beats[i]:
+		if _when[i] == BEATS or happens and _when[i] == SETTLES:
 			(get_child(i) as Control).queue_redraw()
-	if _count == 0:
+	if happens or _count == 0:
 		return true
 	_turn = (_turn + 1) % _count
 	(get_child(_turn) as Control).queue_redraw()
+	return _turn == 0
+
+
+## Whether each has just had its turn.
+func rounds() -> bool:
 	return _turn == 0
 
 

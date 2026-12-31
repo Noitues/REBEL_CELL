@@ -11,20 +11,30 @@ var yaw_deg: float = 135.0:
 	set(v):
 		yaw_deg = v
 		_turned = true
+		version += 1
 var pitch_deg: float = 40.0:
 	set(v):
 		pitch_deg = v
 		_turned = true
-var target: Vector3 = Vector3.ZERO
+		version += 1
+var target: Vector3 = Vector3.ZERO:
+	set(v):
+		target = v
+		version += 1
 var ortho: float = 440.0:
 	set(v):
 		ortho = v
 		_turned = true
-var viewport: Vector2 = Vector2(1920, 1080)
+		version += 1
+var viewport: Vector2 = Vector2(1920, 1080):
+	set(v):
+		viewport = v
+		version += 1
 var distance: float = 2600.0:
 	set(v):
 		distance = v
 		_turned = true
+		version += 1
 ## Parity S-HQRUN: the horizontal field of view (degrees) of a perspective view; 0 = the
 ## orthographic iso camera (every view but the DISPATCH canyon's HQ-run page). In perspective
 ## `ortho` stays the view's width (BU) at the target's depth: the eye stands `eye_distance()`
@@ -33,6 +43,7 @@ var fov_deg: float = 0.0:
 	set(v):
 		fov_deg = v
 		_turned = true
+		version += 1
 ## ART zoom rules: the vertical lens shift of a perspective view (share of the frame height the frustum is raised, so the horizon sits at 0.5 + shift) and its near plane (BU; 0 = the view default). 0 = the camera as before.
 var shift_y: float = 0.0
 var near_bu: float = 0.0
@@ -42,7 +53,10 @@ var roll_deg: float = 0.0:
 	set(v):
 		roll_deg = v
 		_turned = true
+		version += 1
 
+## Another number each time the camera is not as it was: what was projected with the last one lies elsewhere now.
+var version := 0
 var _turned := true  # the three below are not those of the numbers above any more
 var _forward := Vector3.ZERO
 var _right := Vector3.ZERO

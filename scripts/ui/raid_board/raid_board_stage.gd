@@ -54,6 +54,7 @@ var _place: Node = _view  # where what is in the city hangs: its own view, or th
 var _eye := Camera3D.new()
 var _mats: Dictionary = {}
 var _meshes: Dictionary = {}
+var _said: Dictionary = {}  # what `_all` told them last
 var _home_ortho := MEASURE
 var _home := Vector3.ZERO
 var _whole_ortho := MEASURE  # the whole raid's picture; `_home` is the part of it the raid is about now (RaidBoardFraming)
@@ -182,6 +183,9 @@ func _init(p_look: RaidBoardLookData) -> void:
 
 
 func _all(key: StringName, value: Variant) -> void:
+	if _said.has(key) and typeof(_said[key]) == typeof(value) and _said[key] == value:
+		return
+	_said[key] = value
 	for m: ShaderMaterial in _mats.values():
 		m.set_shader_parameter(key, value)
 
@@ -335,6 +339,7 @@ func _drawn_once() -> void:
 ## Material `m` of a part is lit as the city is: the light, the dark, the camera's distance come to it with everyone else's.
 func add_material(key: StringName, m: ShaderMaterial) -> void:
 	_mats[String(key)] = m
+	_said.clear()  # it has not heard any of it
 
 
 ## The city is not drawn anew while something stands over the whole board (`on`).
@@ -646,6 +651,7 @@ func arrive(share: float) -> void:
 		(_barred.material_override as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
 	(_meshes["road"] as Node3D).visible = share >= 1.0  # its road bed is one dark tone from above: until then the city's own lit streets are seen
 	(_mats["plan"] as ShaderMaterial).set_shader_parameter(&"stuff", 1.0 - plan)
+	_said.erase(&"stuff")  # it has its own now
 	_aim()
 
 

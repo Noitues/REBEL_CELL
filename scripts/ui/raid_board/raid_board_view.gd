@@ -109,6 +109,7 @@ var phase := &""
 var held := false
 var _parts: Array[RaidBoardPart] = []
 var _shown: RaidBoardModel  # the raid the marks have shown a frame of
+var _dimmed := -1.0  # how light the order is drawn
 var _stirred := &""  # the phase the map was stirred for last
 var _rested := false  # the camera has come to rest in this phase
 var _over_waits := false  # the raid is over, and its last event is still seen
@@ -1038,10 +1039,13 @@ func _dim_go(delta: float) -> void:
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
 func _light_panels(delta: float) -> void:
+	var mouse := get_global_mouse_position()
 	for c: Control in [_paper, fuse]:
-		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light * hushed
+		var to := 1.0 if c.get_global_rect().has_point(mouse) else look.rest_light * hushed
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
-	_paper.paper.dim(_paper.modulate.v)
+	if _paper.modulate.v != _dimmed:
+		_dimmed = _paper.modulate.v
+		_paper.paper.dim(_dimmed)
 	if not _go_dim:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
 

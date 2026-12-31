@@ -19,6 +19,8 @@ const OFF_RING := 1.3
 ## Half the stroke across it where a turn ends (px).
 const TURN_R := 17.0
 
+var _round: Array = []  # what `round_models` was asked last, and what it said
+var _broken: Array[PackedVector2Array] = []
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
 var drawn := -1.0
@@ -301,6 +303,9 @@ func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]
 	var stand := PackedVector2Array()  # the middles of the models (px)
 	for at: Vector2 in _marks.spots().values():
 		stand.append(_marks.stage.pixel(at) - Vector2(0, r * 0.8))
+	var here := [lines, r, stand]
+	if here == _round:
+		return _broken
 	for line in lines:
 		var near := PackedVector2Array()  # those it can come to
 		var box := PencilShapes.bounds(line).grow(r + 1.0)
@@ -323,4 +328,6 @@ func round_models(lines: Array[PackedVector2Array]) -> Array[PackedVector2Array]
 				if run.size() > 2 or long < r:
 					out.append(run)
 				run = PackedVector2Array()
+	_round = here
+	_broken = out
 	return out

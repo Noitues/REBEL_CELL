@@ -132,7 +132,7 @@ const PLAY_STEP := 3.4
 ## `carried` to `struck` are at IN_HAND in `_drawn_for`.
 const SETTLES := 3.0
 const ANSWERS := 1.0
-const IN_HAND := 6
+const IN_HAND := 2
 const AFTER := ["gain", "gained", "keep", "kept"]
 ## Sites at the edge while the crew goes to its posts: how far outside the raid's room (px, less than 0 = inside), and apart (in sites).
 const EDGE_OUT := -44.0
@@ -190,9 +190,17 @@ var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark 
 var _now: Dictionary = {}
 var _before: Dictionary = {}
 var _walks: Dictionary = {}  # unit id -> its way (city metres)
+var _bars: Dictionary = {}  # street -> `bar_at`, for the camera and the signs as `_bars_for` has them
+var _bars_for: Array = []
+var _bars_in := -1
+var _bars_with := -1
+var _aimed: Dictionary = {}  # `aimed_at`, of model `_aimed_in`
+var _aimed_in: RaidBoardModel
+var _faces: Dictionary = {}  # unit id -> [what `_down_street` was asked for it, what it said]
 var _stirs := 0.0  # seconds all of the map is still drawn in every picture (`stir`)
 var _drawn_for: Array = []  # what it was drawn for last
-var _looks_over := false  # the sheets are laid only to see whether they are right
+var _afresh := true  # everything on the map lies elsewhere than in the picture before, or is another frame's
+var _happens := true  # something may still move on it
 var _shown_features := PackedVector2Array()  # where the features are (px)
 var _by_pointer: Array[int] = []
 var _bulk := 1.0  # the size of things `_spots` was made for
@@ -221,7 +229,7 @@ var _beats: Dictionary = {}  # site -> seconds since its sign beat
 var _slaps: Dictionary = {}  # corner -> seconds since its sticker came down
 var _peels: Array[Dictionary] = []  # sprung stickers on their way off: kind, corner, t
 var _named: RaidSticker
-var _aim := Transform2D()
+var _aimed_with := -1  # the camera the pencil was laid for
 var _t := 0.0
 var _under := Control.new()
 var _pencil: PencilSet
@@ -247,6 +255,8 @@ var hits: RaidBoardHits
 var name_seconds := 0.0
 ## The parts of the board, that may stand, move and draw things here.
 var parts: Array[RaidBoardPart] = []
+var _sayers: Dictionary = {}  # `_who_say`
+var _sayers_of := -1
 ## A part of the board shows the fire at the end, or what may be kept: then the marks do not.
 var own_pyre := true
 ## The camera is where the raid ends.
@@ -301,9 +311,11 @@ func _at(corner: int) -> Vector2:
 func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> void:
 	if model != p_model:
 		_fronts.clear()
+		_faces.clear()
 	model = p_model
 	_before = _now
 	_now = f
+	_bars.clear()
 	_late = {}
 	_walk_each = 0.0
 	rings = to_come(f)
@@ -386,7 +398,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 		_end(jump)
 	_lay_pencil()
 	stir()
-	_looks_over = false
+	_afresh = true
 	_under.queue_redraw()
 	_over.queue_redraw()
 
@@ -528,7 +540,7 @@ func sticker_round(n: int) -> PackedVector2Array:
 func since(u: Dictionary) -> float:
 	var id := int(u["id"])
 	if _was.has(id) and is_same(_due, _now):
-		for p in parts:
+		for p in _who_say(&"met"):
 			var met := p.met(u)
 			if met != INF:
 				return met
@@ -970,6 +982,7 @@ func _end(jump: bool) -> void:
 	_ending = false
 	var was := _lost
 	_lost = model.lost(_now)
+	_bars.clear()
 	for i in _lost:
 		if not own_pyre or was.has(i) or jump or Settings.reduce_motion or Settings.reduce_effects:
 			continue
@@ -1033,6 +1046,15 @@ func site_r(i: int) -> float:
 
 ## Which of their targets site `i` is, -1: none.
 func aimed_at(i: int) -> int:
+	if not is_same(_aimed_in, model):
+		_aimed_in = model
+		_aimed.clear()
+	if not _aimed.has(i):
+		_aimed[i] = _aimed_at(i)
+	return _aimed[i]
+
+
+func _aimed_at(i: int) -> int:
 	var q: Dictionary = model.data["sites"][i]
 	for t in (model.data["targets"] as Array).size():
 		if model.target_at(t).is_equal_approx(Vector2(q["x"], q["y"])):
@@ -1303,12 +1325,14 @@ func _process(delta: float) -> void:
 	stage.props.advance(delta, stage.near())
 	stage.stickers.lay(_now["traps"], model.corners, _spots.values() if _walked >= 1.0 else [], stage.near())
 	_stand(delta)
-	heaps.advance(delta)
+	if not Settings.reduce_motion:
+		_see_what_moves(delta)
+	heaps.advance(delta, rests())
 	_icons.modulate.a = (1.0 - stage.near()) * (AFTERWARDS if _over_now else 1.0)
 	_icons.visible = _icons.modulate.a > 0.01
 	stage.set_light(_now)
-	if stage.camera.ortho != _aim.x.x or stage.camera.target.x != _aim.origin.x or stage.camera.target.z != _aim.origin.y:
-		_aim = Transform2D(Vector2(stage.camera.ortho, 0), Vector2.ZERO, Vector2(stage.camera.target.x, stage.camera.target.z))
+	if stage.camera.version != _aimed_with or _happens or Settings.reduce_motion:
+		_aimed_with = stage.camera.version
 		_lay_pencil()
 	if route.moving():
 		route.advance(delta)
@@ -1325,7 +1349,7 @@ func _process(delta: float) -> void:
 		if _word_left <= 0.0:
 			end_combo()
 	if not Settings.reduce_motion:
-		_draw_what_moves(delta)
+		_draw_what_moves()
 
 
 ## Something happens on the map for `seconds`: until then every picture draws all of it. What only beats is drawn in every picture anyhow.
@@ -1333,30 +1357,29 @@ func stir(seconds: float = SETTLES) -> void:
 	_stirs = maxf(_stirs, seconds)
 
 
-func _draw_what_moves(delta: float) -> void:
-	var cam := stage.camera
-	var here := [cam.ortho, cam.target, cam.yaw_deg, cam.pitch_deg, size, carried, hands.held, hands.from, hands.person, pointed, hinted, struck, _eventful, _over_now, at_door, missing.hash(), sizes.hash(), crosses.hash(), rings.hash(),
+## Whether nothing has happened on the map for a while: what stands there stands where it did in the picture before.
+func rests() -> bool:
+	return not _happens and not _afresh and not Settings.reduce_motion
+
+
+func _see_what_moves(delta: float) -> void:
+	var here := [stage.camera.version, size, carried, hands.held, hands.from, hands.person, pointed, hinted, struck, _eventful, _over_now, at_door, missing.hash(), sizes.hash(), crosses.hash(), rings.hash(),
 			lamp_leans.hash(), keep_clear.hash(), houses.size()]
+	_afresh = here != _drawn_for or _by_pointer != _features_by_pointer()
 	if here != _drawn_for:
 		if _drawn_for.is_empty() or here.slice(IN_HAND, IN_HAND + 6) != _drawn_for.slice(IN_HAND, IN_HAND + 6):
 			stir(ANSWERS)  # a part may answer it
 		_drawn_for = here
-		stir(0.0001)
-	if _walked < 1.0 or not _slaps.is_empty() and _slaps.values().max() < look.slap_seconds or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0:
-		stir(0.0001)
-	if _by_pointer != _features_by_pointer():
-		stir(0.0001)
-	_looks_over = _stirs <= 0.0
+	_happens = _stirs > 0.0 or _walked < 1.0 or not _peels.is_empty() or not _beats.is_empty() or not _doomed.is_empty() or stage.props.arrows.flick > 0.0
 	_stirs -= delta
-	if not _looks_over:
+
+
+func _draw_what_moves() -> void:
+	if _afresh or _over.beat(_happens):
+		_over.queue_redraw()  # it is laid again
+	if _afresh or _happens or _over.rounds():
 		_under.queue_redraw()
-		_over.queue_redraw()
-		_icons.queue_redraw()
-		return
-	if _over.beat():
-		_over.queue_redraw()  # laid again, with what is drawn as it is
-		_under.queue_redraw()
-	if _icons.visible and _icons.beat():
+	if _icons.visible and (_afresh or _icons.beat(_happens)):
 		_icons.queue_redraw()
 
 
@@ -1374,7 +1397,7 @@ func lay() -> void:
 	if not _now.is_empty():
 		stir()
 		_lay_pencil()
-		_looks_over = false
+		_afresh = true
 		_under.queue_redraw()
 		_over.queue_redraw()
 		_icons.queue_redraw()
@@ -1598,27 +1621,47 @@ func _event_pixel(c: Dictionary) -> Vector2:
 
 ## Whether a part draws `what` itself.
 func _taken(what: StringName) -> bool:
-	return parts.any(func(p: RaidBoardPart) -> bool: return p.takes(what))
+	for p in _who_say(&"takes"):
+		if p.takes(what):
+			return true
+	return false
+
+
+## The parts that have an answer of their own to `what` (a function of RaidBoardPart): some are asked for every unit in every picture.
+func _who_say(what: StringName) -> Array[RaidBoardPart]:
+	if _sayers_of != parts.size():
+		_sayers_of = parts.size()
+		_sayers.clear()
+	if not _sayers.has(what):
+		var out: Array[RaidBoardPart] = []
+		for p in parts:
+			var said := 0
+			for m: Dictionary in (p.get_script() as Script).get_script_method_list():  # RaidBoardPart's own is among them
+				said += int(m["name"] == what)
+			if said != 1:
+				out.append(p)
+		_sayers[what] = out
+	return _sayers[what]
 
 
 func _parts_draw(layer: StringName, on: Control) -> void:
-	for p in parts:
+	for p in _who_say(&"draws"):
 		p.draws(layer, on)
 
 
-## The same on sheets of `on`: those that beat have one each, the others between them share theirs.
+## The same on sheets of `on`: those that follow each other share one, as long as they are drawn anew at the same times.
 func _sheets_of_parts(layer: StringName, on: RaidBoardLayer) -> void:
-	var calm: Array[RaidBoardPart] = []
-	for p in parts:
-		if not p.beats(layer):
-			calm.append(p)
-			continue
-		if not calm.is_empty():
-			on.sheet(_draw_parts.bind(calm, layer, on))
-			calm = []
-		on.sheet(_draw_parts.bind([p] as Array[RaidBoardPart], layer, on), true)
-	if not calm.is_empty():
-		on.sheet(_draw_parts.bind(calm, layer, on))
+	var some: Array[RaidBoardPart] = []
+	var when := -1
+	for p in _who_say(&"draws"):
+		var its := p.beats(layer)
+		if its != when and not some.is_empty():
+			on.sheet(_draw_parts.bind(some, layer, on), when, some)
+			some = []
+		when = its
+		some.append(p)
+	if not some.is_empty():
+		on.sheet(_draw_parts.bind(some, layer, on), when, some)
 
 
 func _draw_parts(some: Array[RaidBoardPart], layer: StringName, on: RaidBoardLayer) -> void:
@@ -1629,7 +1672,7 @@ func _draw_parts(some: Array[RaidBoardPart], layer: StringName, on: RaidBoardLay
 ## How the parts want unit `u` shown on the map.
 func _told(u: Dictionary) -> Dictionary:
 	var out := {}
-	for p in parts:
+	for p in _who_say(&"symbol"):
 		out.merge(p.symbol(u))
 	return out
 
@@ -1637,7 +1680,7 @@ func _told(u: Dictionary) -> Dictionary:
 ## How the parts want the sticker of trap `t` shown on the map.
 func _told_trap(t: Dictionary) -> Dictionary:
 	var out := {}
-	for p in parts:
+	for p in _who_say(&"sticker"):
 		out.merge(p.sticker(t))
 	return out
 
@@ -1808,6 +1851,18 @@ func feature_at(i: int) -> Vector2:
 ## Where a roadblock lies in street `e` on the map (px), and the way its street runs there: in its middle, or as near to it as the sign of no site
 ## covers it; where the whole street is under one, as far from it as it goes.
 func bar_at(e: int) -> Array[Vector2]:
+	var here := [stage.camera.version, size, _over_now, _lost.size()] if _bars_in != Engine.get_process_frames() or _bars_with != stage.camera.version else _bars_for
+	_bars_in = Engine.get_process_frames()
+	_bars_with = stage.camera.version
+	if here != _bars_for:
+		_bars_for = here
+		_bars.clear()
+	if not _bars.has(e):
+		_bars[e] = _bar_at(e)
+	return (_bars[e] as Array[Vector2]).duplicate()
+
+
+func _bar_at(e: int) -> Array[Vector2]:
 	var m := model.middle(e)
 	var clear := (look.site_px + look.barrier_px * 0.5) * k()
 	var most := minf(off_sites(stage.pixel(m[0])), clear)
@@ -1894,7 +1949,7 @@ func _draw_over() -> void:
 			live[int(q["feature"])] = true
 		elif q.has("trap"):
 			armed[int(q["trap"])] = true
-	_over.begin(_looks_over)
+	_over.begin(_afresh)
 	_shown_features.clear()
 	for i in (model.data["features"] as Array).size() if _eventful < 0.5 and not missing.has(PIECES) else 0:
 		var f: Dictionary = model.data["features"][i]
@@ -1906,22 +1961,23 @@ func _draw_over() -> void:
 		_shown_features.append(at)
 		if at.distance_to(pointer) > FEATURE_NEAR * s and (not on_way.has(int(f["street"])) or (_crowded(at) or _at_the_ring(at)) and not live.has(i)):
 			continue  # it says something only where they walk, and to whoever looks for it
-		_over.sheet(_feature.bind(f["type"], at, live.has(i), used.has(float(i)) or _crowded(at)), live.has(i))
+		var faint := used.has(float(i)) or _crowded(at)
+		_over.sheet(_feature.bind(f["type"], at, live.has(i), faint), RaidBoardLayer.BEATS if live.has(i) else RaidBoardLayer.STILL, [i, at, faint])
 	_by_pointer = _features_by_pointer()
 	_over.sheet(_barriers)
 	_sheets_of_parts(&"pieces", _over)
 	_sites()
 	for t: Dictionary in _now["traps"] if stage.near() < 0.5 else []:  # down there they lie on the road
-		_over.sheet(_trap.bind(t, armed), armed.has(int(t["corner"])) or not hinted.is_empty())
-	_over.sheet(_draw_edges)
+		_over.sheet(_trap.bind(t, armed), RaidBoardLayer.BEATS if armed.has(int(t["corner"])) or not hinted.is_empty() else RaidBoardLayer.SETTLES if _slaps.has(int(t["corner"])) or t.has("bites") else RaidBoardLayer.STILL, [t["corner"], _told_trap(t), _walked < 1.0])
+	_over.sheet(_draw_edges, RaidBoardLayer.SETTLES, _edges.keys())
 	if not _taken(RaidBoardPart.AGAIN):
 		_over.sheet(_set_again)
 	if not _taken(RaidBoardPart.BEADS):
-		_over.sheet(func() -> void: beads.under_models(_over.pen), stage.near() >= 0.5)
+		_over.sheet(func() -> void: beads.under_models(_over.pen), RaidBoardLayer.BEATS if stage.near() >= 0.5 else RaidBoardLayer.SETTLES)
 	_over.sheet(_peeling)
 	_sheets_of_parts(&"over", _over)
-	_over.sheet(_plays, own_plays and not (_now.get("keep", []) as Array).is_empty())
-	_over.sheet(_in_hand, hands.held == RaidBoardHands.POST)
+	_over.sheet(_plays, RaidBoardLayer.BEATS if own_plays and not (_now.get("keep", []) as Array).is_empty() else RaidBoardLayer.STILL)
+	_over.sheet(_in_hand, RaidBoardLayer.BEATS if hands.held == RaidBoardHands.POST else RaidBoardLayer.STILL)
 	_over.end()
 
 
@@ -2079,9 +2135,10 @@ func _sites() -> void:
 		if houses.has(i):
 			with_house[model.corners[int(g["corner"])]] = houses[i]
 	var sites: Array = model.data["sites"]
+	var own_posts := not _taken(RaidBoardPart.POSTS)
 	for i in sites.size():
 		var city_at := Vector2(sites[i]["x"], sites[i]["y"])
-		_over.sheet(_site.bind(i, targets, which, with_house), targets.has(city_at) or with_house.has(city_at) or not _taken(RaidBoardPart.POSTS))
+		_over.sheet(_site.bind(i, targets, which, with_house), RaidBoardLayer.BEATS if targets.has(city_at) or with_house.has(city_at) or own_posts else RaidBoardLayer.SETTLES if _beats.has(i) else RaidBoardLayer.STILL)
 
 
 ## The sign of site `i`. By city point: `targets` those the raid is after (true: lost), `which` of them it is, and `with_house` its house.
@@ -2239,8 +2296,8 @@ func _units() -> void:
 		all.append(u)
 		if _walks.has(int(u["id"])) and share_of(int(u["id"])) < 1.0:
 			going.append(u)
-	_icons.begin(_looks_over)
-	var laid := heaps.lay(all)
+	_icons.begin(_afresh)
+	var laid := heaps.lay_once(all)
 	_icons.sheet(_on_the_way.bind(going))
 	var at := PackedVector2Array()
 	var shown: Array[Array] = []  # [unit, how many, how large]
@@ -2256,7 +2313,7 @@ func _units() -> void:
 			loose.append(told.has("at"))
 	at = _aside(at, look.unit_px * STACK_STEP * k(), loose)
 	var beat := shown.find_custom(func(q: Array) -> bool: return int(q[0]["id"]) == first)  # it breathes
-	for part: Array in [[0, shown.size(), false]] if beat < 0 else [[0, beat, false], [beat, beat + 1, true], [beat + 1, shown.size(), false]]:
+	for part: Array in [[0, shown.size(), RaidBoardLayer.SETTLES]] if beat < 0 else [[0, beat, RaidBoardLayer.SETTLES], [beat, beat + 1, RaidBoardLayer.BEATS], [beat + 1, shown.size(), RaidBoardLayer.SETTLES]]:
 		if part[0] < part[1]:
 			_icons.sheet(_standing.bind(shown, at, part[0], part[1]), part[2])
 	_icons.sheet(_counts.bind(shown, at))
@@ -2687,7 +2744,10 @@ func _stand(delta: float) -> void:
 				at = stands.lerp(at, 1.0 - exp(-(run - 1.0) * 3.0))
 				ram = maxf(0.001, exp(-(run - 1.0) * look.ram_charge * 4.0))
 		if stage.near() > 0.5 and int(u["smash"]) < 0 and not _charges.has(id) and not (_walks.has(id) and _walked < 1.0):
-			ahead = _down_street(at, int(u["corner"]), ahead)
+			var asked := [at, int(u["corner"]), ahead]
+			if not _faces.has(id) or _faces[id][0] != asked:
+				_faces[id] = [asked, _down_street(at, int(u["corner"]), ahead)]
+			ahead = _faces[id][1]
 		out[id] = {"unit": u, "at": at, "tint": _tint(u), "hollow": turned_round(u), "look": ahead, "ram": ram}
 	for q in _doomed:
 		var u: Dictionary = q["unit"]
