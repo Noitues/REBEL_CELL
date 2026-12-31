@@ -103,6 +103,10 @@ const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
+## A light in the street that falls on all of them: world x, y, z, how far it reaches (0: none), and its colour. Whoever sets it takes it away.
+var glow_at := Vector4.ZERO
+var glow_color := Color.BLACK
+var _glowed := false
 var _breaking: Array[Dictionary] = []  # {body, mat, rest, age}
 var _surfaces: Dictionary = {}  # [kind, how many] -> the spots its digits come from
 var _pool: ArrayMesh
@@ -162,12 +166,28 @@ func below(id: int) -> float:
 	return float(CLEAR.get(_states[id]["kind"], 0.4)) * look.body_high * bulk * facing.z.y if _states.has(id) else 0.0
 
 
+## The muzzle of a trooper's rifle, in heights from its shoulder joint (tools/art_pipeline/raid/build_raid_units.py, `gun`).
+const MUZZLE := Vector3(0.45, -0.17, 0.52)
+
+
+## Where (world) the muzzle of trooper `id` is as it stands now; Vector3.INF when it has none.
+func muzzle(id: int) -> Vector3:
+	if not _bodies.has(id) or _states[id]["kind"] != "TROOPER":
+		return Vector3.INF
+	return (_bodies[id].get_node("Model/arm") as Node3D).global_transform * MUZZLE
+
+
+## The middle (world) of unit `id` as it stands now; Vector3.INF when it has no model.
+func chest(id: int) -> Vector3:
+	return (_bodies[id].get_node("Model/body") as Node3D).global_position if _bodies.has(id) else Vector3.INF
+
+
 ## Whether a model stands in `area` (city metres).
 func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, hollow: its symbol is lit only at its edge, look: the way it goes, ram: 1 as it strikes a wall, aims: it looks exactly that way, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
@@ -187,6 +207,8 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 	var stand := Basis(upright.get_rotation_quaternion().slerp(facing.get_rotation_quaternion(), LEAN * (1.0 - low)))
 	var shine := torches.duplicate()  # of a moment ago
 	torches.clear()
+	var glows := glow_at.w > 0.0 or _glowed
+	_glowed = glow_at.w > 0.0
 	for id: int in units:
 		var q: Dictionary = units[id]
 		var u: Dictionary = q["unit"]
@@ -208,6 +230,9 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
+		if glows:
+			mat.set_shader_parameter(&"door_at", glow_at)
+			mat.set_shader_parameter(&"door_color", Vector3(glow_color.r, glow_color.g, glow_color.b))
 		var free: bool = knocks.has(id) and float(knocks[id]["after"]) > 0.0
 		mat.set_shader_parameter(&"flash", 1.0 if q.get("white", false) or knocks.has(id) and not free and float(knocks[id]["white"]) > 0.0 else 0.0)
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
@@ -352,6 +377,9 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 	_act(id, q, st, held, went > 0.01, stops, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
+	if q.has("aims"):  # its whole body is behind the gun
+		st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
+		return st
 	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way

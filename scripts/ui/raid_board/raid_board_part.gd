@@ -29,6 +29,8 @@ const RIGS := &"rigs"
 const LOOP := &"loop"
 ## When those that were sent back run off: they do not wait for the name of the combo.
 const RUNS := &"runs"
+## The beads that count how long who stands in the street is held.
+const BEADS := &"beads"
 ## The crowd of a combo runs: its loop and its name go with it.
 const CROWD := &"crowd"
 ## And of the hand: the small rings where what is in hand may go; what hangs at the pointer, with the sign beside a red slash; who stands at a site and
