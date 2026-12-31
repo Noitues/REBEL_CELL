@@ -1,0 +1,266 @@
+class_name RaidBoardSpill
+extends RaidBoardPart
+## SPILL (docs/storyboards/raid/spill.md), package 7 of the raid board: a roadblock comes down just ahead of a BIKE at full speed. The camera sees the
+## roadblock, runs up the street to the bike, and that goes down on its side and slides until it lies, stuck but whole; those behind it brake. It
+## lies there for as long as it is held. View only; its clock runs from the cue "spill".
+
+const KIND := "BIKE"
+## It is seen from so far off (metres), at most.
+const COMES := 130.0
+const SKID_POINTS := 16
+const SKID_HIGH := 0.35
+## Seconds between two showers of sparks under it.
+const SPARKS_EVERY := 0.07
+## Whoever brakes behind it dips so fast again.
+const NODS := 6.0
+const WHEELS := {"spin": 18.0}
+## Its headlamp is so far before its middle (own heights).
+const LAMP := 0.6
+
+var skids := RaidBoardTrails.new()
+var _lay: RaidBoardLaydown
+var _run: Dictionary = {}  # what is on: {frame, id: the bike, to: where it will lie (city), way: the way it goes, bend: where the camera turns, waits: unit id -> second it is held}
+var _t := 0.0
+var _aim := 0.0  # the second it brakes
+var _sparked := 0.0
+var _done: Dictionary = {}
+var _over := false
+var _lies: Dictionary = {}  # bikes that lie on the road (unit id -> seconds since they get up; less than 0: they do not yet)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(skids) and skids.get_parent() == null:  # no city was built: it never got there
+		skids.free()
+
+
+func built(stage: RaidBoardStage) -> void:
+	_lay = RaidBoardLaydown.new(view.look)
+	if skids.get_parent() == null:
+		stage.add_to_city(skids)
+
+
+func opening(_model: RaidBoardModel) -> void:
+	_end()
+	_lies.clear()
+	skids.clear()
+
+
+func leave(phase: StringName) -> void:
+	if phase == EVENT:
+		_end()
+
+
+func finishes() -> void:
+	_over = true
+
+
+func _end() -> void:
+	_run = {}
+	_done.clear()
+	_over = false
+
+
+func _n(name: StringName) -> float:
+	return view.look.number(name)
+
+
+func _high() -> float:
+	return view.look.body_high * view.look.low_bulk
+
+
+## The combo SPILL of `frame`, empty when it has none.
+static func spill_of(frame: Dictionary) -> Dictionary:
+	for c: Dictionary in frame.get("combos", []):
+		if c["word"] == "SPILL":
+			return c
+	return {}
+
+
+## The bike of the SPILL in `frame` that is nearest to the roadblock by the streets, where it comes to lie, and who else is held; empty when there is none.
+func _plan(frame: Dictionary) -> Dictionary:
+	var c := spill_of(frame)
+	if c.is_empty() or int(c["street"]) < 0:
+		return {}
+	var wall: Dictionary = view.model.data["streets"][int(c["street"])]
+	var mid := view.model.middle(int(c["street"]))[0]
+	var fronts: Array[RaidBoardFront] = [RaidBoardFront.even(view.model, int(wall["a"]), 1.0), RaidBoardFront.even(view.model, int(wall["b"]), 1.0)]
+	var best := {}
+	var least := INF
+	for u: Dictionary in view.marks.frame()["units"]:  # as they were: still on their way
+		if u["kind"] != KIND or u["out"] or int(u["corner"]) < 0 or not (c["us"] as Array).has(u["id"]):
+			continue
+		var far := minf(fronts[0].far_to(int(u["corner"])), fronts[1].far_to(int(u["corner"])))
+		if best.is_empty() or far < least or (far == least and int(u["id"]) < int(best["id"])):
+			best = u
+			least = far
+	if best.is_empty():
+		return {}
+	var n := int(best["corner"])
+	var front := fronts[0] if fronts[0].far_to(n) <= fronts[1].far_to(n) else fronts[1]
+	var near := int(wall["a"]) if front == fronts[0] else int(wall["b"])
+	var line := RaidBoardBusy.street(view.model, front, near, n) if near != n else PackedVector2Array([view.model.corners[n]])
+	line.insert(0, mid)  # from the roadblock to the bike
+	var last := line[line.size() - 1]
+	var to := view.marks.out_from_under(last, n)
+	var q := {"frame": frame, "id": int(best["id"]), "to": to, "way": (line[line.size() - 2] - last).normalized(), "bend": _bend(line), "waits": {}}
+	var others: Array[Array] = []
+	for u: Dictionary in frame["units"]:
+		if int(u["hold"]) > 0 and String(u["by"]) == "" and not u["out"] and int(u["corner"]) >= 0 and int(u["id"]) != int(best["id"]) and int(RaidBoardRams.unit_of(view.marks.frame(), int(u["id"])).get("hold", 0)) == 0:
+			others.append([view.model.corners[int(u["corner"])].distance_to(to), int(u["id"])])
+	others.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	q["waits"][q["id"]] = 0.0
+	for i in others.size():
+		q["waits"][others[i][1]] = _n(&"SPILL_NEXT") * (i + 1)
+	return q
+
+
+## The point of `line` that is farthest off the straight one between its ends; where it is straight, its middle.
+static func _bend(line: PackedVector2Array) -> Vector2:
+	var a := line[0]
+	var b := line[line.size() - 1]
+	var out := a.lerp(b, 0.5)
+	var most := 20.0
+	for p in line:
+		var off := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+		if off > most:
+			most = off
+			out = p
+	return out
+
+
+## "victim": the bike and its slide; "maker": where the street turns on the way to it.
+func looks(what: String, frame: Dictionary) -> PackedVector2Array:
+	var q := _run if not _run.is_empty() else _plan(frame)
+	if q.is_empty() or not what in ["victim", "maker"]:
+		return PackedVector2Array()
+	return PackedVector2Array([q["bend"]]) if what == "maker" else PackedVector2Array([q["to"], q["to"] - q["way"] * _lay.far])
+
+
+## Cue {do: "part", what: "spill", aim: seconds until the bike brakes}.
+func cue(q: Dictionary) -> void:
+	if q.get("what", "") != "spill" or Settings.reduce_motion:
+		return
+	_end()
+	_run = _plan(view.marks.coming())
+	_t = 0.0
+	_aim = float(q.get("aim", 0.0))
+	_sparked = 0.0
+
+
+## Seconds since the first of them lies still.
+func _since() -> float:
+	return _t - _aim - _lay.stops()
+
+
+func met(u: Dictionary) -> float:
+	var id := int(u["id"])
+	if _run.is_empty() or _over or not (_run["waits"] as Dictionary).has(id):
+		return INF
+	return _since() - float(_run["waits"][id])
+
+
+func facts() -> Dictionary:
+	return {"contact": -_since(), "settled": -_since()} if not _run.is_empty() else {}
+
+
+func loop_round(combo: Dictionary) -> PackedVector2Array:
+	if _run.is_empty() or combo["word"] != "SPILL":
+		return PackedVector2Array()
+	return PackedVector2Array([_run["to"], _run["to"] - _run["way"] * _lay.far * _n(&"SPILL_LOOP")])
+
+
+func shown(_before: Dictionary, frame: Dictionary, jump: bool) -> void:
+	if not _run.is_empty() and not is_same(frame, _run["frame"]):
+		_end()
+	var held := {}
+	for u: Dictionary in frame["units"]:
+		if int(u["hold"]) > 0 and String(u["by"]) == "" and not u["out"]:
+			held[int(u["id"])] = true
+	for id: int in _lies.keys():
+		if held.has(id):
+			continue
+		skids.draw("%d" % id, PackedVector3Array(), 0.0, Palette.INK, Vector3.UP)
+		if jump or Settings.reduce_motion:
+			_lies.erase(id)
+		elif float(_lies[id]) < 0.0:
+			_lies[id] = 0.0
+	for id: Variant in spill_of(frame).get("us", []):
+		var u := RaidBoardRams.unit_of(frame, int(id))
+		if held.has(int(id)) and u["kind"] == KIND:
+			_lies[int(id)] = -1.0
+
+
+func stands(units: Dictionary, _delta: float) -> void:
+	if view.stage.near() < 0.01:
+		return
+	for id: int in _lies:
+		if units.has(id):
+			units[id]["place"] = _lay.place(_lay.stops(), clampf(float(_lies[id]) / _n(&"SPILL_RISES"), 0.0, 1.0))
+			units[id]["pose"] = WHEELS if float(_lies[id]) < 0.0 else {}
+	if _run.is_empty():
+		return
+	var first: int = _run["id"]
+	for id: int in _run["waits"]:
+		if not units.has(id):
+			continue
+		var q: Dictionary = units[id]
+		if id != first:
+			q["ram"] = exp(-NODS * met(q["unit"])) if not _over and met(q["unit"]) >= 0.0 else 0.0
+			continue
+		var t := _t - _aim if not _over else _lay.stops()
+		q["look"] = _run["way"]
+		q["at"] = _lay.at(maxf(t, -COMES / _lay.speed()), _run["to"], _run["way"])
+		q["place"] = _lay.place(t)
+		view.marks.spots()[id] = q["at"]  # its beads are there
+		if t < _lay.down():
+			var turned: Vector2 = (_run["way"] as Vector2).rotated(-_lay.place(t).basis.get_euler().y)
+			var lamp: Vector2 = (q["at"] + turned * _high() * LAMP) * view.look.metre
+			view.stage.props.walls.headlights = PackedVector4Array([Vector4(lamp.x, lamp.y, turned.x * RaidBoardRams.SHINES, turned.y * RaidBoardRams.SHINES)])
+
+
+func advance(delta: float) -> void:
+	skids.visible = view.stage.near() > 0.3
+	for id: int in _lies.keys():
+		if float(_lies[id]) >= 0.0:
+			_lies[id] = float(_lies[id]) + delta
+			if float(_lies[id]) >= _n(&"SPILL_RISES"):
+				_lies.erase(id)
+	if _run.is_empty():
+		return
+	_t += delta
+	var t := _t - _aim if not _over else _lay.stops()
+	_draw_skid(minf(t, _lay.stops()))
+	if _over:
+		return
+	var at := _lay.at(t, _run["to"], _run["way"])
+	var along := Vector3(_run["way"].x, 0.0, _run["way"].y)
+	var debris := view.stage.props.debris
+	if t >= 0.0 and _once("brakes"):
+		debris.dust(_world(at), RaidBoardMarks.CREEP_DUST * 2.0)
+	if t >= _lay.down() and _once("down"):
+		view.marks.hits.knock(Vector2(0.4, 1.0), _n(&"SPILL_KNOCK"))
+	if t >= _lay.down() and t < _lay.stops() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
+		_sparked = t
+		debris.sparks(_world(at), int(_n(&"SPILL_SPARKS")), along)
+
+
+## The black mark its slide leaves on the road, up to `t`.
+func _draw_skid(t: float) -> void:
+	if t <= 0.0:
+		return
+	var pts := PackedVector3Array()
+	for k in SKID_POINTS:
+		pts.append(_world(_lay.at(t * (1.0 - k / float(SKID_POINTS - 1)), _run["to"], _run["way"])) + Vector3.UP * SKID_HIGH)
+	skids.draw("%d" % int(_run["id"]), pts, _n(&"SPILL_SKID") * _high() * view.look.metre, Palette.INK, Vector3.UP)
+
+
+## True the first time it is asked for `what`.
+func _once(what: String) -> bool:
+	if _done.has(what):
+		return false
+	_done[what] = true
+	return true
+
+
+func _world(p: Vector2) -> Vector3:
+	return Vector3(p.x, 0.0, p.y) * view.look.metre

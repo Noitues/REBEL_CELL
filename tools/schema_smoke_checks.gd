@@ -20,6 +20,7 @@ func run() -> int:
 		+ _raid_board_look() \
 		+ _run_end_look() \
 		+ _city_news_look() \
+		+ _opening_look() \
 		+ _edge_look() \
 		+ _city_view_look() \
 		+ _raid_at_hand_look() \
@@ -1468,6 +1469,15 @@ func _city_news_look() -> int:
 	var bad := CityNewsLookData.new()
 	bad.heat = 0.0
 	print("City news look, bad values (expect 1): ", bad.validate().size())
+	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
+
+
+## OpeningLookData (a new tier, their HQ opens): the shipped one validates, a beat that ends before it begins is refused.
+func _opening_look() -> int:
+	var lk: OpeningLookData = load(OpeningLookData.CONFIG_PATH)
+	var bad := OpeningLookData.new()
+	bad.back = Vector2(1.0, 0.5)
+	print("Opening look, bad values (expect 1): ", bad.validate().size())
 	return (0 if lk != null and lk.validate().is_empty() else 1) + (0 if bad.validate().size() == 1 else 1)
 
 

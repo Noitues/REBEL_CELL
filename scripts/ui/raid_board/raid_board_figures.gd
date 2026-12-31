@@ -504,7 +504,7 @@ func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	mm.instance_count = BURNS.size()
+	GlLight.fill(mm, BURNS.size())
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x, BURN_SIZE.y * (1.0 - 0.12 * i), 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
@@ -534,7 +534,7 @@ func _fume(b: Node3D, on: bool, tall: float, at_once: bool, delta: float) -> voi
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = card
-		mm.instance_count = FUMES
+		GlLight.fill(mm, FUMES)
 		for i in FUMES:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3((RaidBoardEffects.luck(i + 3) - 0.5) * 0.35, FUME_FROM.x * tall, FUME_FROM.y)))
 			mm.set_instance_custom_data(i, Color(FUMES_AFTER, RaidBoardEffects.luck(i + 17), float(i) / FUMES, FUME_HIGH * look.body_high * bulk * look.metre))

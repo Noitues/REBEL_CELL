@@ -288,6 +288,11 @@ func _send_page() -> void:
 		view.passage_find_street()
 
 
+## It goes no further: the camera stays where it is, for somebody else to take it from there.
+func stop_here() -> void:
+	playing = false
+
+
 ## Ends it as if it had never played: no signal, no page (another page is taking over).
 func drop() -> void:
 	playing = false

@@ -4,6 +4,7 @@ extends Control
 ##   bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/world_lab.tscn -- --edge=down|up|title|on     [--site=<id>] [--stretch=0..2]
 ##   --edge=up --seconds=2.2: the way up in another time
 ##   --edge=jack: the real city view: a place, a person, JACK IN, down, and up again
+##   --first: the first round, only our HQ is ours     --life=0..1: how much light burns on their ground
 ##   ... world_lab.tscn -- --out=<dir> --stills=down:0.0,down:3.0,run:0,title:0     (single frames)     --measure     (what it costs on this machine)
 
 const LONG := {"raid": 1.8, "down": 9.6, "up": 4.0, "title": 3.2, "on": 3.0}
@@ -41,6 +42,13 @@ func _ready() -> void:
 	site = int(arg.get("site", "1"))
 	stretch = int(arg.get("stretch", "0"))
 	up = float(arg.get("seconds", "0"))
+	if arg.has("life"):  # their ground's own light, to compare
+		world.look = world.look.duplicate()
+		world.look.their_life = float(arg["life"])
+	if arg.has("first"):  # the first round of a campaign: only our HQ is ours
+		campaign.ours = [CityViewModel.HOME]
+		campaign.free = [1, 2, 3, 4, 8]
+		campaign.tier_open = 1
 	if not site in campaign.free:
 		campaign.free.append(site)
 	campaign.ours.erase(site)
@@ -176,7 +184,7 @@ func _facts() -> void:
 	var m := campaign.model()
 	var state := {}
 	for id: int in m.sites:
-		state[id] = Vector4(1.0 if id in m.ours else 0.0, 0.0, 0.0 if id in m.ours or id in m.free else 0.6, 0.0)
+		state[id] = Vector4(1.0 if id in m.ours else 0.0, 0.0, 0.0 if id in m.ours or id in m.near else 1.0, 0.0)
 	world.set_ground(state)
 	var at := world.at(site)
 	world.set_spots([Vector4(at.x, at.y, world.look.lamp_reach, world.look.lamp_rest)])

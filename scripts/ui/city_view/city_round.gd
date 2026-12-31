@@ -21,6 +21,10 @@ const MARKS: Dictionary[RaidOverRecord.Mark, RaidOver.Mark] = {RaidOverRecord.Ma
 var view := AnswerView.new()
 var way: CityRunWay
 var over: RaidOver
+## Asked before anybody goes, `func(site: int, person: int) -> bool`; not set: they go.
+var may_go := Callable()
+## Where the run's own page has its camera, asked once they go, `func() -> WorldPose`; not set or null: before the first rooms.
+var stand_of := Callable()
 var _person := CityView.NOBODY
 var _fell_on: RaidBoardView
 var _fell_raid := ""
@@ -40,9 +44,18 @@ func _init(seed_of: Callable) -> void:
 
 
 func _go(site: int, person: int, _photo: Rect2, _coin: Vector2) -> void:
+	if may_go.is_valid() and not may_go.call(site, person):
+		return
 	_person = person
 	sent.emit(site, person)
-	way.down(site)
+	way.down(site, stand_of.call() if stand_of.is_valid() else null)
+
+
+## Down into the street of the run that is open at `site` already.
+func resume(site: int) -> void:
+	_person = CityView.NOBODY
+	sent.emit(site, _person)
+	way.down(site, stand_of.call() if stand_of.is_valid() else null)
 
 
 func _arrived() -> void:
