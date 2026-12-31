@@ -22271,3 +22271,10 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **The old map's model is no longer made in the background**: since NETWORK is gone nothing leads to it.
 - Raid balance to aim for, measured with a bot that spends its credits on pieces: first raid held in about 6 of 10, second in about 4 of 10. Today's bot, which buys nothing, never holds the second. Being measured; one lever at most.
 - **Colour belongs to an owner on the city map** (for batch 31): pink only home, amber to gold ours, green Solace, red danger, the rest dim.
+
+## 2026-12-31: Signatures count in raids, a GHOST can choose its side street (group raidend, batch 31)
+- **The signature everybody is drafted with now works in a raid** (`RaidBCampaign.talents_of`). Only the wheel knows it, and the raid read only the list of taken talents, so the 16 signatures with a raid rule did nothing. An older save has it from its next raid on.
+- **`{"do": "aim", "corner", "to"}`** is a move of the raid (`RaidBInput`): the rule for the GHOST's side street was there, but no move reached it. The board has no control for it yet: FALSE ORDERS of a GHOST take the first side street until it has one.
+- The orchestrator confirmed the four defaults of batch 30: the first pick after the first run, TAKE NONE, the ARMORY sells before a raid is called, whoever has no room chooses what goes.
+- Every rank II and III card of a raid upgrade is a whole sentence with a subject. The class badge on an upgrade has the sticker's own colour, no black disc.
+- Not changed, only proposed (REPORT.md of helper 1): less evidence in the second raid (`wave_evidence`, second number, 62).
