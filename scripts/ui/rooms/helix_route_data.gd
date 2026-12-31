@@ -12,6 +12,7 @@ var rungs := 0
 
 
 var _kinds: Dictionary = {}
+var _turn := 0.0  # the floor whose front the last choice was seen from
 
 
 ## The climb of `graph` (`NetrunArtExport.run_graph_json`) in the city `world` shows. `kinds`: node id -> what a room looks like where the map alone does not
@@ -137,21 +138,39 @@ func _point(metres: Vector3) -> Array:
 	return [p.x, p.y, p.z]
 
 
+## The choice from `current`; the overview then stands on the same side of the Core, so that the camera goes straight back to it.
+func decision_state(current: String, options: Array) -> Dictionary:
+	var on := _floors([current] + options)
+	var turn := lerpf(on.x, on.y, float(helix()["decision"]["round"]))
+	if turn != _turn:
+		_turn = turn
+		_states.erase("ov")
+	return super(current, options)
+
+
+## The lowest and the highest floor of the rooms `ids`.
+func _floors(ids: Array) -> Vector2:
+	var out := Vector2(INF, -INF)
+	for id: String in ids:
+		if rooms().has(id):
+			var f := float(rooms()[id]["floor"])
+			out = Vector2(minf(out.x, f), maxf(out.y, f))
+	return out if is_finite(out.x) else Vector2.ZERO
+
+
 ## The whole Core.
 func overview_state() -> Dictionary:
 	if not _states.has("ov"):
 		var o: Dictionary = helix()["overview"]
-		_states["ov"] = {"stand": _before(float(o["floor"]), float(o["wide"]), float(o["lens"]), float(o["up"])), "rec": {}}
+		_states["ov"] = {"stand": _before(float(o["floor"]), float(o["wide"]), float(o["lens"]), float(o["up"]), _turn), "rec": {}}
 	return _states["ov"]
 
 
 ## The stand before the rooms `ids`: the eye is before the front of the highest one's floor, so that both strands stand left and right.
 func _stand(ids: Array, _least: float) -> WorldPose:
-	var low := INF
-	var high := -INF
-	for id: String in ids:
-		low = minf(low, float(rooms()[id]["floor"]))
-		high = maxf(high, float(rooms()[id]["floor"]))
+	var on := _floors(ids)
+	var low := on.x
+	var high := on.y
 	var d: Dictionary = helix()["decision"]
 	return _before(lerpf(low, high, float(d["at"])) + GenomeCore.WINDOW_UP / GenomeCore.FLOOR, float(d["wide"]), float(d["lens"]), float(d["up"]), lerpf(low, high, float(d["round"])))
 

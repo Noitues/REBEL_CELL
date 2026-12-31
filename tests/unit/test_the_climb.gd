@@ -78,6 +78,7 @@ func test_places_come_from_the_maps_own_count_and_every_choice_is_in_the_picture
 		for o: String in options:
 			var w: Transform3D = climb.rooms()[o]["window"]
 			assert_gt((stand.eye - w.origin * rig.world.look.metre).dot(w.basis.z), 0.0, "%s from %s: its window looks at us" % [o, id])
+			assert_gt(EyePose.seeing(climb.overview_state()["stand"]).way.dot(stand.way), 0.8, "the overview is on the same side")
 			assert_true(view.overlay.usable.has_point(rig.room_box_px(o).get_center()), "%s from %s is in the free part of the picture" % [o, id])
 
 
