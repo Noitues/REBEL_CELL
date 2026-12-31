@@ -20,9 +20,15 @@ const AIR := 0.22
 ## Past the pencil's ring round the last room, in widths of its window.
 const AIR_TARGET := (StreetRouteOverlay.LOOP_AIR - 1.0) * 0.5
 const PAGE_H := 720.0
+## A line by hand under a word: its lettering in letters of the word, and its air to it.
+const NOTE := 0.62
+const NOTE_AIR := 0.25
+const RIM := 7
 
 ## Rooms that say something of their own: id -> word.
 var own: Dictionary[String, String] = {}
+## Kinds of rooms that are new to the player: kind -> a line under their word.
+var notes: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
 var _hot := ""
@@ -87,7 +93,7 @@ func _process(_delta: float) -> void:
 	var fits := _choose_sides(seen, k)
 	for id in seen:
 		var s: VinylSticker = _words[id]
-		s.place_center((_box(id, float(_sides[id]), k).get_center() / k).round())
+		s.place_center((_clear(_box(id, float(_sides[id]), k)).get_center() / k).round())
 		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
@@ -95,6 +101,34 @@ func _process(_delta: float) -> void:
 		_hot = _overlay.focus
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
+	queue_redraw()
+
+
+## The lines under the words of rooms new to the player; none over the whole run.
+func _draw() -> void:
+	if notes.is_empty() or _overlay.spread > 0.5:
+		return
+	var px := roundi(LETTERS * _overlay.size.y / PAGE_H * NOTE)
+	for id: String in _words:
+		var s: VinylSticker = _words[id]
+		var note := String(notes.get(_overlay.kind_name(id), ""))
+		if note == "" or not s.visible:
+			continue
+		var wide := Palette.hand().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var box := s.get_transform() * s.body_rect
+		var at := Vector2(clampf(box.position.x, 0.0, maxf(0.0, _overlay.size.x / scale.x - wide)), box.end.y + px * (1.0 + NOTE_AIR))
+		draw_string_outline(Palette.hand(), at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, px, RIM, Palette.VINYL_EXTRUDE)
+		draw_string(Palette.hand(), at, note, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.STICKER_SAFE)
+
+
+## `box` of a word, moved down until PAUSE, HQ and CREW are free.
+func _clear(box: Rect2) -> Rect2:
+	var tabs := WorldPanels.layer().tabs
+	if not tabs.is_visible_in_tree():
+		return box
+	var there := get_global_transform().affine_inverse() * tabs.get_global_rect()
+	there = Rect2(there.position * scale, there.size * scale)
+	return Rect2(Vector2(box.position.x, there.end.y), box.size) if box.intersects(there) else box
 
 
 ## Where the word of room `id` lies on `side` of its window, words `k` large (px).

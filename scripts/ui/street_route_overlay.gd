@@ -882,18 +882,23 @@ func _lay_arrow(tid: String, kk: float) -> void:
 	_arrow_word.modulate.a = _arrow_k
 
 
-## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose:
-## the shortest way, up or left first; zero when there is no free place.
+## How far the arrow with its word (`mark`) moves along its edge of the frame, up and down or (`upright` false) sideways, to lie on no room one can choose
+## and, where there is such a place, on no lit board either: the shortest way, up or left first; zero when there is no free place.
 func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	var rooms: Array[Rect2] = []
 	for id: String in state["options"]:
 		rooms.append(rig.room_box_px(id).grow(ARROW_AIR * k()).grow_side(SIDE_RIGHT, ARROW_WORD * k()))
 	var step := Vector2(0.0, mark.size.y * 0.25) if upright else Vector2(mark.size.x * 0.25, 0.0)
-	for i in ARROW_TRIES:
-		var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
-		var there := Rect2(mark.position + by, mark.size)
-		if (i == 0 or usable.encloses(there)) and not rooms.any(func(b: Rect2) -> bool: return b.intersects(there)):
-			return by
+	var boards: Array[Rect2] = []
+	if covers.is_valid():
+		for board: PackedVector2Array in covers.call():
+			boards.append(_box_of(board))
+	for taken: Array[Rect2] in ([rooms + boards, rooms] as Array[Array]):
+		for i in ARROW_TRIES:
+			var by := step * float((i + 1) / 2) * (-1.0 if i % 2 == 1 else 1.0)
+			var there := Rect2(mark.position + by, mark.size)
+			if (i == 0 or usable.encloses(there)) and not taken.any(func(b: Rect2) -> bool: return b.intersects(there)):
+				return by
 	return Vector2.ZERO
 
 
