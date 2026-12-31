@@ -34,7 +34,8 @@ void fragment() {
 	// on the map they are what leads the eye
 	col += vec3(0.72, 0.31, 0.1) * on_map * awake * (0.05 + 0.75 * big) * step(y, 0.55); // their main roads: the same rivers, low
 	col += vec3(0.16, 0.075, 0.03) * on_map * state.z * big * cv_beside(at.xz) * step(y, 0.5) * 2.0;
-	col += vec3(0.035, 0.13, 0.14) * on_map * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life * cv_blocks(at.xz);
+	col += vec3(0.035, 0.13, 0.14) * on_map * (1.0 - power) * (1.0 - big) * (1.0 - deck) * (0.35 + 0.65 * lively) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * step(y, 0.6) * their_life * min(cv_blocks(at.xz), 1.0);
+	col += cv_shops(at.xz) * cv_heart(at.xz) * on_map * (1.0 - power) * (1.0 - deck) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * their_life * step(y, 0.7) * (y < 0.4 ? 1.15 : 0.5); // the shops of a heart
 	// their main streets are awake too: a pale ribbon, and the traffic on it is what is seen of it
 	float theirs = on_map * (1.0 - state.x) * big * (1.0 - deck) * cv_beside(at.xz) * (1.0 - cv_cut(at.xz)) * traffic_life;
 	col += vec3(0.24, 0.17, 0.12) * theirs * step(y, 0.7);

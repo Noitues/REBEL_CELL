@@ -21922,3 +21922,9 @@ Open questions for the designer:
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### 2026-12-31: the city seen from above, first of the critics' five points (city)
+
+- On the map their windows burn only in the hearts of quarters (`cv_heart`), as bands of lit floors and not as dots; between two hearts are clean planes two steps above black. Each heart has the light of its shops (`cv_shops`): cold ones, one in four low sodium.
+- The 141 blocks of the city without a house, and the bare pieces of others, are yards now (`CityYards`): rows of containers, sheds, half-built houses, cranes, pits, floodlights. The same in the map, the title and the street. Masses and their hand-over to near houses are as they were.
+- High houses keep together in four clusters (`CityViewMesher.SKYLINES`), elsewhere a mass is at most 50 m high. One cluster stands beside the way from our HQ to Solace, so the title keeps its skyline.

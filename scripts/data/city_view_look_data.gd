@@ -42,7 +42,7 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Their windows keep together, blocks lit and blocks dark (0: an even grain); the five main roads that lead the eye; how much light the water holds.
 @export_range(0.0, 1.0) var their_blocks: float = 1.0
 @export_range(0.0, 3.0) var guide_life: float = 1.1
-@export_range(0.0, 3.0) var water_life: float = 0.8
+@export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.25
 ## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.

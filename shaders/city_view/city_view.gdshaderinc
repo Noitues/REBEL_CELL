@@ -194,6 +194,17 @@ float cv_blocks(vec2 p) {
 	return mix(1.0, rb_block_lit(p), their_blocks);
 }
 
+// 1 in the bright heart of a quarter: on the map their windows burn only there, and between two hearts are clean planes.
+float cv_heart(vec2 p) {
+	return step(0.7, rb_lively(p));
+}
+
+// What the shops of such a heart light the street with: three quarters of four cold, each its own; the fourth low sodium.
+vec3 cv_shops(vec2 p) {
+	float n = rb_quarter_number(p);
+	return n < 0.32 ? vec3(0.10, 0.62, 0.66) : (n < 0.58 ? vec3(0.24, 0.42, 0.95) : (n < 0.76 ? vec3(0.5, 0.72, 0.78) : vec3(0.85, 0.44, 0.17)));
+}
+
 // The hue of the quarter of ours at `p`; w = scarred.
 vec4 cv_quarter(vec2 p) {
 	int id = cv_id(p);

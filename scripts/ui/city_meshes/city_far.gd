@@ -17,6 +17,8 @@ var mass: ArrayMesh:
 		return out
 var soil: ArrayMesh
 var road: ArrayMesh
+## What stands on the blocks without a house (CityYards.boxes).
+var yards: Array[Array] = []
 var blocks: CityBlockMap
 var quarters: CityQuarters
 
@@ -32,7 +34,9 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
 	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
-	out.masses = CityViewMesher.new(look.metre).mass_tiles(p_city, out.blocks, guides)
+	var mesher := CityViewMesher.new(look.metre)
+	out.masses = mesher.mass_tiles(p_city, out.blocks, guides)
+	out.yards = CityYards.boxes(p_city, mesher.bare)
 	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height, guides)
 	return out
 
