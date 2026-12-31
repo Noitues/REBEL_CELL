@@ -1,3 +1,25 @@
+# d1add5bb3: FINISHED (31 December) - a raid of the campaign, from the city and back, in the game
+
+Stands on hub 6e97064a9 (batch 23), runend 7c887ed7e, city 3777e7d1f.
+
+- **It runs in the campaign.** Heat calls the raid, DEFEND on the city's page, their order, TO THE POSTS, the raid by the rules, the report, what may stay, up to the city. One camera, no cut. At the end the campaign gets only what the player did (`raid_b:` + the moves) and plays it again by itself.
+- **Film:** `films/bh6_raid_in_the_game.mp4` (played with the mouse; one place lost, HQ 20 to 18). It was made just before your rulings: it still shows the blue STOP box. The new film follows.
+- **Your rulings are in:**
+  - No STOP box. The piece pulses, those in its reach are ringed. TRUCK BROKE THROUGH and "why not" are one marker line that goes by itself. Tips are post-its: `films/bh6_words.png`.
+  - No close picture of a trap without somebody in it.
+  - L4: one yellow ring round all on a corner, under walls' small marks (same picture).
+- KEEP offers only places in this raid's streets (runend's rule).
+- Tests wait for the rules by time, not by frames.
+- **Tests:** 9 scripts, 140 tests, 0 failing; schema smoke and content validation pass. The full suite was not run.
+
+**Open**
+1. When our HQ falls, the end screen still comes with a cut. The end group hangs the way up there (`RaidOfCampaign.ended(true)`).
+2. The rules also stop them near the site, at its door, and when a commander frees somebody. No piece belongs to these stops, so the board shows nothing. My proposal: raidend names the units meant, and I ring them.
+3. Before DEFEND the city draws the way from SOLACE HQ, afterwards the real one from where they start. My proposal: the city shows the real one as soon as it is known. I do that next if you do not object.
+4. A raid in the middle of a run cannot happen today: the campaign calls raids only in the city. So I did not test it.
+
+---
+
 # 7dc4b7dd7: FINISHED (31 December) - the board on live rules
 
 On top of f894d0a48 (waiting for review). The joined game e6828fa4b is merged in.
