@@ -8,6 +8,12 @@ const OUTLINE := 40
 
 ## Node id -> its hall (every room but the crown).
 var halls: Dictionary[String, WorldRoom] = {}
+## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
+var on_street := false
+var _glow: HelixGlow = null
+var _pane: MeshInstance3D = null
+var _signs: Array[HelixSign] = []
+var _offered: Array = []
 var _seen: Array[String] = []
 var _bloom_now := INF  # metres above the ground
 var _bloom_goal := 0.0
@@ -19,7 +25,7 @@ func climb() -> HelixRouteData:
 
 
 func _process(delta: float) -> void:
-	if not _built and world.is_open():
+	if not _built and world.is_open() and (not on_street or world.has_street(CityViewModel.THEIRS)):
 		_built = true
 		_raise()
 		prepared.emit()
@@ -32,15 +38,23 @@ func _process(delta: float) -> void:
 
 
 func _raise() -> void:
+	var lamp: Dictionary = HelixRouteData.helix()["lamp"]
+	world.core.set_glass(1.0, float(lamp["houses"]), float(lamp["far"]))
+	world.set_glow(1.0, float(lamp["bloom"]), float(lamp["from"]))
 	var metre := world.look.metre
+	_glow = HelixGlow.new(world.core, metre)
+	world.add_place(_glow)
+	_hang_signs()
+	_close_crown()
 	for id: String in room_ids():
 		var r: Dictionary = data.rooms()[id]
-		if int(r["layer"]) == climb().rungs + 2:
+		if climb().is_crown(id):
 			continue
 		var look: Dictionary = StreetRouteConfigData.shipped().passages["common"]["hall"]
 		var half: Vector2 = r["half"]
 		var bu := maxf(half.x * 2.0 * float(HelixRouteData.helix()["hall"]) / float(look["wide"]), 0.01)  # metres of the hall's BU
 		var hall_of := WorldRoom.at_window(half * 2.0 / bu, r["oval"], r["kind"], r["elite"], data.corp_id)
+		hall_of.set_tanks(RoomMaterial.rgb(HelixRouteData.helix()["tanks"]))
 		var w: Transform3D = r["window"]
 		hall_of.transform = Transform3D(w.basis * bu * metre, w.origin * metre)
 		world.add_place(hall_of)
@@ -50,9 +64,52 @@ func _raise() -> void:
 		_show_room(id)
 
 
+## Whether a bridge of the run stands between the eye and `p` (world units).
+func behind_bridge(p: Vector3) -> bool:
+	var eye := world.camera.transform().origin
+	var metre := world.look.metre
+	var core := climb().core
+	var tall := float(HelixRouteData.helix()["bridge_high"]) * metre
+	for floor in climb().bridges():
+		var a := core.strand(floor, 0) * metre
+		var b := core.strand(floor, 1) * metre
+		var along := (b - a).normalized()
+		var hit: Variant = Plane(along.cross(Vector3.UP), a).intersects_segment(eye, p)
+		if hit == null or (hit as Vector3).distance_to(p) < metre:
+			continue
+		var on := (hit as Vector3) - a
+		if on.y > 0.0 and on.y < tall and on.dot(along) > 0.0 and on.dot(along) < a.distance_to(b):
+			return true
+	return false
+
+
+## Glass behind the column of light, where the crown is open from front to back.
+func _close_crown() -> void:
+	for id in room_ids():
+		if climb().is_crown(id):
+			var r: Dictionary = data.rooms()[id]
+			var w: Transform3D = r["window"]
+			var metre := world.look.metre
+			_pane = world.core.pane((r["half"] as Vector2) * 2.0)
+			_pane.transform = Transform3D(w.basis, (w.origin - w.basis.z * float(HelixRouteData.helix()["pane"])) * metre)
+			world.add_place(_pane)
+
+
+## Solace's name in light, on both strands wherever the look tells it (`sign.at`: the floor, metres over its windows).
+func _hang_signs() -> void:
+	for spot: Array in HelixRouteData.helix()["sign"]["at"]:
+		for tube in 2:
+			var sign := HelixSign.beside(climb().core.window(float(spot[0]), tube), -1.0 if tube == 0 else 1.0, float(spot[1]), world.look.metre)
+			world.add_place(sign)
+			_signs.append(sign)
+
+
 ## The halls whose windows look at the eye stand open, the others are the Core's own.
 func _open_seen() -> void:
 	var eye := world.camera.transform().origin
+	_glow.look_from(eye)
+	for s in _signs:
+		s.set_lit(world.core.power_at(s.position.y / world.look.metre))
 	var now: Array[String] = []
 	for id: String in halls:
 		var h := halls[id]
@@ -79,9 +136,20 @@ func _exit_tree() -> void:
 		if is_instance_valid(halls[id]):
 			halls[id].queue_free()
 	halls.clear()
+	for s in _signs:
+		if is_instance_valid(s):
+			s.queue_free()
+	if is_instance_valid(_glow):
+		_glow.queue_free()
+	_signs.clear()
 	if is_instance_valid(world) and is_instance_valid(world.core):
+		if is_instance_valid(_pane):
+			world.core.drop_pane(_pane)
 		world.core.open_rooms([], PackedVector3Array(), [])
 		world.core.set_bloom(0.0, 1.0, 0.0)
+		world.core.set_glass(0.0)
+	if is_instance_valid(world):
+		world.set_glow(0.0, 0.0, 1.0)
 
 
 func open_hall(id: String) -> WorldRoom:
@@ -103,14 +171,28 @@ func close_hall() -> void:
 		_show_room(was)
 
 
+## The rooms one can choose now: they shine, all the others stand back.
+func offer(ids: Array) -> void:
+	_offered = ids.duplicate()
+	for id in halls:
+		_show_room(id)
+
+
 func _show_room(id: String) -> void:
 	if not halls.has(id):
 		return
 	var lit := float(_light.get(id, 0.0)) / float(StreetRouteConfigData.shipped().rooms["energy_lit"])
 	halls[id].set_light(lit, _drain if id == _hall_id else 0.0)
-	halls[id].set_shine(1.0 if id == _hall_id else float(HelixRouteData.helix()["shine"]))
+	halls[id].set_shine(1.0 if id == _hall_id else _shine_of(id))
 	halls[id].set_walked(room_walked_of(id))
 	halls[id].set_door(room_door_of(id))
+
+
+## How much brighter than in a street a room is from out here; one with a lit view behind it (the shop's) has light enough of its own.
+func _shine_of(id: String) -> float:
+	var on := HelixRouteData.helix()
+	var k := float(on["offered"] if id in _offered else on["shine"])
+	return k * float(on["view"]) if halls[id].alley != null else k
 
 
 func set_room_bare(id: String, bare: bool) -> void:

@@ -18,7 +18,7 @@ void vertex() {
 void fragment() {
 	if (UV.x > written) discard;
 	float wave = fract(UV.x / 170.0 - rc_time(TIME) * 1.3);
-	ALBEDO = tone * tone * mix(1.32, 2.9, step(0.7, wave)); // lit, not painted
+	ALBEDO = tone * tone * mix(0.95, 1.9, step(0.7, wave)); // lit, not painted
 	float grit = rb_cloud(at.xz * 1.6);
 	float torn = rb_noise(at.xz * vec2(5.0, 1.3)) * 0.6 + rb_noise(at.xz * 9.0) * 0.4; // light thrown on rough, wet asphalt: it breaks up
 	float bars = step(0.3, fract((at.x + at.z) * 1.7)); // thrown in lines, as every sign of ours is

@@ -250,7 +250,8 @@ func select(id: String) -> void:
 ## Confirms the selected option (Enter, the host's confirm button).
 func confirm() -> void:
 	if selected_id != "" and (_state["options"] as Array).has(selected_id):
-		node_confirmed.emit(selected_id)
+		var id := selected_id  # who hears it first may clear the choice; the next still has to hear what it was
+		node_confirmed.emit(id)
 
 
 ## The legend hover lights the whole graph (D7).
@@ -442,6 +443,7 @@ func _escape(consume: bool = false) -> int:
 			selected_id = ""
 			hover_id = ""
 			_refresh(true, rig.t_hover_out_seconds())
+			node_selected.emit("")
 		StreetRouteRules.Esc.BACK_TO_DECISION:
 			set_base_view(StreetRouteRules.View.DECISION)
 		StreetRouteRules.Esc.PAUSE:
