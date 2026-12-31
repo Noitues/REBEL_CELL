@@ -25,6 +25,8 @@ const MARK := 0.56
 const MARK_STEP := 2.6
 const MARK_AT := 2.25
 const MARK_HELD_AT := 2.9
+## A light of the crew takes so much (in the size of its picture) over its site.
+const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
 const STAR_BIG := 1.33
 ## And takes so many times their width, its row of marks so many times as low.
@@ -116,10 +118,27 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 				x += half * 2.0
 		else:
 			var y := (MARK_HELD_AT if int(l[0][0]["hold"]) > 0 else MARK_AT) * r * (STAR_AT if l[0][0]["kind"] == "COMMANDER" else 1.0)
+			var row := Rect2(marks._at(c) + Vector2(-l.size() * 0.5 * MARK_STEP * MARK * r, y - MARK * r * ROUND), Vector2(l.size() * MARK_STEP * MARK, MARK * ROUND * 2.0) * r)
+			var over := Rect2(row.position - Vector2(0, y * 2.0), row.size)
+			var lamps := beacons(marks)
+			if lamps.any(func(q: Rect2) -> bool: return q.intersects(row)) and not lamps.any(func(q: Rect2) -> bool: return q.intersects(over)):
+				y = -y  # never on a light of the crew: over the heap then
 			for i in range(1, l.size()):
 				heap.append([l[i][0], l[i].size(), Vector2((i - l.size() * 0.5) * MARK_STEP * MARK * r, y), MARK, l[i]])
 			heap.append([l[0][0], l[0].size(), Vector2.ZERO, STAR_BIG if l[0][0]["kind"] == "COMMANDER" else 1.0, l[0]])
 		out[c] = heap
+	return out
+
+
+## Where the lights of the crew stand at their sites on the map (px).
+static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var sites: Array = marks.model.data["sites"]
+	for i in sites.size():
+		if RaidBoardModel.who_at(marks.frame(), i) != "":
+			var foot := marks.stage.pixel(Vector2(sites[i]["x"], sites[i]["y"])) - Vector2(0, marks.look.site_px * 0.6 * marks.k())
+			var big := LAMP * marks.look.beacon_px * marks.k()
+			out.append(Rect2(foot - Vector2(big.x * 0.5, big.y), big))
 	return out
 
 

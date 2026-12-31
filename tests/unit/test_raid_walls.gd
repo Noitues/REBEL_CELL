@@ -580,3 +580,24 @@ func test_a_fire_is_one_band_on_the_map() -> void:
 		var s: Dictionary = view.model.data["streets"][i]
 		var line := view.model.course(i)
 		assert_lt(line[0].distance_to(view.model.corners[int(s["a"])]), line[0].distance_to(view.model.corners[int(s["b"])]) + 0.01)
+
+
+## A small mark is never on a light of the crew when the other side of its heap is free.
+func test_no_small_mark_lies_on_a_beacon() -> void:
+	var view := _view("late", 58)
+	view.event.off = true
+	var up := 0
+	for i in range(58, 67):
+		view.show_frame(i, true)
+		var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
+		var lamps := RaidBoardHeaps.beacons(view.marks)
+		for c: int in heaps:
+			for q: Array in heaps[c]:
+				if not RaidBoardHeaps.is_mark(q[3]):
+					continue
+				var by: Vector2 = q[2]
+				up += int(by.y < 0.0)
+				var on := lamps.any(func(l: Rect2) -> bool: return l.has_point(view.marks._at(c) + by))
+				var other := lamps.any(func(l: Rect2) -> bool: return l.grow(view.look.unit_px * view.marks.k()).has_point(view.marks._at(c) + Vector2(by.x, -by.y)))
+				assert_true(not on or other, "frame %d corner %d" % [i, c])
+	assert_gt(up, 0, "it does happen")
