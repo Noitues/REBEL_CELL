@@ -974,7 +974,7 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 		var on := marks.carried
 		_hold("" if jump else _next_in_hand())
 		_carries = on if marks.hands.held != "" else Vector2.INF
-	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NONE", "kept": "NEXT"} # TR
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "LET GO", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
 	var before := marks.frame() if not marks.frame().is_empty() and _shown == model else {}
@@ -1023,7 +1023,7 @@ func _lay_down(jump: bool) -> void:
 		card.disabled = card.disabled or used["roadblock" if kind == "WALL" else "trap"] or not (plan or _frame["phase"] == "run")
 	_show_extras(jump)
 	for c: Control in [_paper, fuse, _hand, crew, page_tab, _carried, _extra]:
-		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0)
+		c.visible = not _frame.has("offer") and (c != page_tab or model.book.combos.size() > 0) and (c == fuse or not _frame["phase"] in ["keep", "kept"])  # there: only what may stay
 	if _frame.has("built"):
 		var b: Dictionary = _frame["built"]
 		for q: Array in b["all"]:

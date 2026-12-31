@@ -176,7 +176,7 @@ extends Resource
 @export var report_lost: float = 1.5
 @export var report_told: float = 1.8
 ## How much faster it goes once the player has seen it in a raid before.
-@export var report_again: float = 1.5
+@export var report_again: float = 3.0
 ## How long a row takes to land and from what size it comes; how long the stamp does and from what size; how far the paper jumps under it (px).
 @export var report_blow: Vector2 = Vector2(0.12, 1.55)
 @export var report_stamp: Vector2 = Vector2(0.12, 2.2)
@@ -193,9 +193,12 @@ extends Resource
 
 @export_group("Spoils")
 ## What may stay: half a sticker's side, the pencil's ring round a place it takes (px), and how many widths apart two at one place lie.
-@export var keep_px: float = 19.0
+@export var keep_px: float = 36.0
 @export var keep_ring: float = 19.0
 @export var keep_apart: float = 1.5
+## The words under one: how large (px), and how much air is between it and them.
+@export var keep_word_px: int = 22
+@export var keep_word_air: float = 10.0
 ## How strong the others are while one is pointed at.
 @export var keep_rest: float = 0.6
 ## Seconds: from one sticker to the next, how long one lands, when the first turns over, how long that takes, when all lie there.

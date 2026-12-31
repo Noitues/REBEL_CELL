@@ -555,6 +555,8 @@ func _deal(jump: bool) -> void:
 	_fresh = false
 	_dealt = false
 	_chosen = -1
+	for q: Dictionary in view.model.book.all("works"):
+		spoils.names[String(q["id"])] = String(q["name"]).to_upper()
 	spoils.open(view._frame["keep"], _place_of, jump, int(view.model.data.get("raid", 1)) > 2)
 
 

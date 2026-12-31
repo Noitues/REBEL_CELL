@@ -393,7 +393,9 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "keep")
 	view.show_frame(i, true)
 	assert_null(view.report.paper, "the report has been read")
-	assert_eq(view.go.text, "KEEP NONE")
+	assert_eq(view.go.text, "LET GO")
+	for c: Control in [view._paper, view._hand, view.crew]:
+		assert_false(c.visible, "%s has nothing to do here" % c.name)
 	watch_signals(view)
 	for n in (view.model.frames[i]["keep"] as Array).size():
 		(view.find_child("Spoils", true, false) as RaidBoardSpoils).chosen.emit(n)

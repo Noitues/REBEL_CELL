@@ -205,7 +205,7 @@ func _play_keep(called: String) -> void:
 	var spoils := RaidBoardSpoils.new(_view.look)
 	add_child(spoils)
 	spoils.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var none := _next_sticker("KEEP NONE") # TR
+	var none := _next_sticker("LET GO") # TR
 	spoils.dealt.connect(func() -> void:
 		none.show()
 		none.slap())
