@@ -12,7 +12,10 @@ var wheel := HqWheel.new()
 ## The offers as they lie on the page, each with its number in the campaign's offer.
 var pieces: Dictionary = {}
 ## The offer that is picked up, -1 for none.
-var held := -1
+var held := -1:
+	set(n):
+		held = n
+		wheel.brush = Color.TRANSPARENT if n < 0 else LOOK.paint_glow.get(_paint(gs.c.doc_offer[n]), Color.TRANSPARENT)
 var repair: VerbSticker
 var _right := Control.new()
 var _left := Control.new()
