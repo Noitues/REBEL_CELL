@@ -287,3 +287,55 @@ func test_a_container_from_an_overpass_has_the_overpass_as_its_marker() -> void:
 	assert_eq(sites._feature, 7)
 	assert_gt(sites._place(47)[0].distance_to(view.stage.pixel(model.corners[RaidBoardDrops.end_of(model, 47)])), view.look.unit_px * view.marks.k(), "clear of them")
 	assert_eq(RaidBoardSites.overpass_of(_model("site_freight"), _model("site_freight").frames[3], _model("site_freight").frames[4]), -1)
+
+
+func test_the_boat_takes_its_evidence_when_the_new_group_stands() -> void:
+	for how: String in ["plays", "press", "next", "reduce", "jump"]:
+		Settings.reduce_motion = how == "reduce"
+		var view := _open("site_harbor", 4)
+		var boat: RaidBoardBoat = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardBoat)[0]
+		view.show_frame(5, how == "jump")
+		if how in ["reduce", "jump"]:
+			assert_eq(view.fuse._left, 29, "%s: it is gone at once" % how)
+			assert_eq(boat._t, INF)
+			continue
+		assert_eq(view.fuse._left, 31, "one sheet burned with the step, two lie there still")
+		var waited := 0.0
+		while boat._t < 0.0 and waited < 5.0:
+			simulate(view, 1, 0.02)
+			waited += 0.02
+		assert_false(view.cues.running(), "the end of the round has been told")
+		assert_false(view.marks.walking(), "the new group stands")
+		assert_true(view.go.visible, "nothing waits for the boat")
+		assert_gt(PencilShapes.length_of(boat._way), 0.0)
+		if how == "plays":
+			var counted := INF
+			var took := 0.0
+			while boat._t != INF and took < 3.0:
+				simulate(view, 1, 0.02)
+				took += 0.02
+				if view.fuse._left == 29:
+					counted = minf(counted, took)
+			assert_almost_eq(counted, 0.4, 0.05)
+			assert_almost_eq(took, 1.1, 0.05)
+		elif how == "press":
+			assert_false(boat.pressed(), "the press was meant for something else")
+		else:
+			view.show_frame(6)
+			assert_eq(boat._t, INF)
+			continue
+		assert_eq(view.fuse._left, 29, how)
+	Settings.reduce_motion = false
+
+
+func test_the_boat_goes_along_the_river_where_it_is_seen() -> void:
+	var bend := RaidBoardBoat.middle_of(PackedVector2Array([Vector2(0, 0), Vector2(0, 100), Vector2(0, 200), Vector2(40, 200), Vector2(40, 100), Vector2(40, 0)]))
+	for p in bend:
+		assert_almost_eq(p.x, 20.0, 0.01)
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(600, 0)])
+	var is_free := func(p: Vector2) -> bool: return p.x > 90.0 and p.x < 500.0
+	var way := RaidBoardBoat.stretch(line, Vector2(200, 50), 100.0, 250.0, is_free)
+	assert_almost_eq(way[0].x, 200.0, RaidBoardBoat.PIECE)
+	assert_gt(way[-1].x, 400.0, "the longer way")
+	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 450.0, 900.0, is_free).is_empty(), "too short")
+	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 10.0, 900.0, func(_p: Vector2) -> bool: return false).is_empty())

@@ -11,7 +11,7 @@ const DIR := "res://tools/raid_board_lab/fixtures/"
 const MODES := {"first": RaidBoardEvent.Length.FIRST, "later": RaidBoardEvent.Length.LATER, "again": RaidBoardEvent.Length.AGAIN}
 ## Seconds before the first frame, after the last, and at most on one that never says it has played out (the end of a raid).
 const BEFORE := 0.5
-const AFTER := 1.0
+const AFTER := 1.6
 const MOST := 14.0
 ## The camera may wait for the second half of a combo as long as nobody does anything: so long the film waits with it.
 const STAYS := 1.5

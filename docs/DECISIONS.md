@@ -36,6 +36,7 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ### 2026-12-31 — Raid board: what our sites do, on the map
 - A container without a named combo comes down on the map in 1.3 s (board site_powers): the yard's marker beats, its crane light turns to the street, the shadow opens, it lands at 0.7. One from an OVERPASS has the overpass as its marker and no beam (`RaidBoardSites`, `raid_shots/above.tres`).
+- The HARBOR's boat comes once the end of a round has been told and the new group stands (1.1 s, `RaidBoardBoat`); until then its sheets lie on the evidence. It takes the nearest stretch of river the player can see, to the next bridge; when panels cover all of it, it leaves from the marker towards the river. A marker the map leaves out (left column, or not in the picture) is there while the boat is.
 - On the map every container is a sign of its own: green as all that is ours, ribbed where a roadblock is striped, larger, across its street. The box itself is seen only from close by. Where somebody is left at the corner it came down at, the sign lies further into the street.
 
 ### 2026-12-31 — Raid board: foam that reads as foam
