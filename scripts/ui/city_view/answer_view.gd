@@ -618,7 +618,7 @@ func _model(key: String) -> void:
 	_shown = key
 	var m := CityViewModel.new()
 	var b := case.before
-	for f: StringName in [&"far", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone"]:
+	for f: StringName in [&"far", &"powers", &"power_names", &"boss", &"sites", &"goods", &"lines", &"money", &"health", &"fires", &"gone", &"scars"]:
 		m.set(f, b.get(f))
 	m.near = case.after.near if "l" in key or "n" in key else b.near
 	m.open = b.open or "o" in key
@@ -670,7 +670,7 @@ func _lights(on: bool, won: bool, lamps: Dictionary) -> void:
 		if id == case.site and won:
 			continue
 		var p := stage.at(id)
-		list.append(Vector4(p.x, p.y, look.lamp_reach, lamps[id] * lamp_share if on else 0.0))
+		list.append(Vector4(p.x, p.y, look.lamp_reach * (look.finale_reach if id == CityViewModel.THEIRS else 1.0), lamps[id] * lamp_share if on else 0.0))
 	stage.set_spots(list)
 
 

@@ -102,7 +102,7 @@ func test_an_unknown_event_shows_only_the_price() -> void:
 	var p: BEventPage = _page(ss)
 	var line: String = (p.rows["pry"].get_child(0) as BIconRow).line_text()
 	assert_false(line.contains("->"), "no effect is told: %s" % line)
-	assert_true(line.contains("c"), "the price is: %s" % line)
+	assert_true(line.contains("$"), "the price is: %s" % line)
 
 
 func test_a_card_shows_its_rarity() -> void:

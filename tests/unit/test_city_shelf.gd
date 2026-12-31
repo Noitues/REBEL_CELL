@@ -36,7 +36,10 @@ func test_the_far_city_comes_back_as_it_was_built() -> void:
 	assert_true(CityShelf.write("far", _packed))
 	var back := CityShelf.fetch("far") as CityFar
 	assert_not_null(back)
-	_same_mesh(_far.mass, back.mass, "masses")
+	assert_eq(back.masses.size(), _far.masses.size())
+	for i in _far.masses.size():
+		_same_mesh(_far.masses[i], back.masses[i], "masses %d" % i)
+	assert_eq(back.quarters.texture().get_image().get_data(), _far.quarters.texture().get_image().get_data(), "the map of the quarters")
 	_same_mesh(_far.soil, back.soil, "soil")
 	_same_mesh(_far.road, back.road, "roads")
 	assert_eq(back.blocks.image.get_data(), _far.blocks.image.get_data(), "the map of the blocks")
@@ -63,7 +66,7 @@ func test_the_houses_round_a_place_come_back_as_they_were_built() -> void:
 
 
 func test_what_was_kept_no_longer_holds_its_arrays_twice() -> void:
-	assert_false(_far.mass.has_meta(CityShelf.ARRAYS))
+	assert_false(_far.masses[0].has_meta(CityShelf.ARRAYS))
 	assert_false(_far.soil.has_meta(CityShelf.ARRAYS))
 
 

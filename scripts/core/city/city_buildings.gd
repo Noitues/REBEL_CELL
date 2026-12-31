@@ -97,7 +97,7 @@ static func make(p_parcels: CityParcels, p_blocks: CityBlocks, p_graph: StreetGr
 		w._size_arrays(n, p_blocks.count(), false)
 		for bi in range(spans[ci].x, spans[ci].y):
 			w._block(bi)
-		return w)
+		return w, &"city buildings")
 	for ci in spans.size():
 		var w: CityBuildings = parts_of[ci]
 		for bi in range(spans[ci].x, spans[ci].y):
@@ -376,7 +376,7 @@ func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictiona
 	var tower := t == T_CORP_TOWER or t == T_OFFICE_TOWER or t == T_RES_TOWER
 	var fp := fp_plain
 	if tower:
-		fp = fp_tower_known if fp_tower_known != null else _footprint(i, land, float(fld["coverage"]), true)
+		fp = fp_tower_known if fp_tower_known is PackedVector2Array else _footprint(i, land, float(fld["coverage"]), true)
 	# Retail ground floor.
 	var rg := false
 	if t != T_CORP_TOWER and t != T_WAREHOUSE and t != T_FACTORY and t != T_SHED and parcels.campus[i] == 0:

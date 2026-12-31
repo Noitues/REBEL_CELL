@@ -31,6 +31,8 @@ var yard_cars: Array[Array] = []
 var quarter: PackedInt32Array = []
 var _row: Image
 var _texture: ImageTexture
+## Ground that stays without houses (metres).
+var _bare: Array[PackedVector2Array] = []
 
 
 ## The quarter of raid `model`. Runs on any thread.
@@ -60,6 +62,7 @@ static func of_spot(at: Vector2, reach: float, look: RaidBoardLookData, far: Cit
 		if far.blocks.middles[i].distance_to(at) <= reach or (here >= 0 and far.blocks.groups[i] == far.blocks.groups[here]):
 			list.append(i)
 	var out := CityNear.new()
+	out._bare.append(GenomeCore.ground())  # the mesher fills open ground with low houses
 	out._houses(bare, look, far, list)
 	return out
 
@@ -223,6 +226,7 @@ func _houses(model: RaidBoardModel, look: RaidBoardLookData, far: CityFar, list:
 	part.corners = model.corners
 	part.city = _only(far.city, look, map, list)
 	part.data = model.data.duplicate()
+	part.lots.append_array(_bare)
 	var small := box.grow(-look.detail_far)  # the mesher adds that again; a small box turns inside out and comes back
 	part.data["box"] = [small.position.x, small.position.y, small.end.x, small.end.y]
 	var made := mesher.buildings(part, box)

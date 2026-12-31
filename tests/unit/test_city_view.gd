@@ -300,6 +300,30 @@ func test_their_way_ends_outside_the_ring_even_when_the_streets_lead_round_the_p
 			assert_gt(p.distance_to(sign_at), 36.0)
 
 
+func test_the_light_of_the_city_tells_how_the_campaign_stands() -> void:
+	var view := _open()
+	var ground := view.stage
+	var told := func(key: StringName) -> float: return (ground._mats[0].get_shader_parameter(key) as Vector4).w
+	var m := _campaign.model()
+	m.ours.assign([CityViewModel.HOME])
+	ground.set_places(m)
+	assert_almost_eq(told.call(&"our_glow"), view.look.our_glow.y, 0.001, "the first evening is the warmest")
+	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + 2, "and not hidden by smoke")
+	m.ours.assign(range(view.look.our_glow_until))
+	ground.set_places(m)
+	assert_eq(told.call(&"our_glow"), 0.0)
+	var strong := []
+	for burning in [5, 2, 0]:
+		var bars: Array[bool] = []
+		for i in 5:
+			bars.append(i < burning)
+		ground.set_tower(bars, 0.0)
+		strong.append(told.call(&"core_quarter"))
+	assert_almost_eq(strong[0], view.look.core_quarter.y, 0.001)
+	assert_between(strong[1], view.look.core_quarter.y * view.look.core_least, strong[0] - 0.1, "it sinks with their powers")
+	assert_eq(strong[2], 0.0)
+
+
 func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
 	var view := _open(27)
 	_campaign.raid_due = true
@@ -358,3 +382,114 @@ func test_a_number_goes_there_and_back_and_a_finish_ends_both_ways() -> void:
 	m.finish()
 	assert_eq(m.at("call"), 0.0)
 	assert_false(m.running())
+
+
+## The main roads that lead the eye are the same every time, run through the houses, and light what stands beside them and nothing far off.
+func test_the_main_roads_lead_the_eye() -> void:
+	var city := RaidBoardCity.read(RaidBFought.CITY)
+	var guides := CityGuides.of(city)
+	assert_eq(guides.streets.keys(), CityGuides.of(city).streets.keys(), "the same roads every time")
+	assert_gt(guides.streets.size(), CityGuides.MANY, "each is a run of several streets")
+	var dark := 0
+	for i in city.courses.size():
+		var mid := city.courses[i][0]
+		if guides.streets.has(i):
+			assert_gt(guides.light_at(mid), 0.5, "street %d is lit" % i)
+		elif guides.light_at(mid) == 0.0:
+			dark += 1
+	assert_gt(dark, city.courses.size() / 2, "most of the city lies out of their light")
+
+
+func test_one_closed_line_runs_round_our_ground_and_stays_on_land() -> void:
+	var view := _open()
+	var ids: Array[int] = [CityViewModel.HOME]
+	var lines := view.stage.outline.around(ids)
+	assert_eq(lines.size(), 1)
+	assert_eq(lines[0][0], lines[0][-1], "closed")
+	assert_true(Geometry2D.is_point_in_polygon(view.stage.at(CityViewModel.HOME) + Vector2(-300, 0), lines[0]))
+	var sea := 0
+	var all := 0
+	ids.assign(view.model.sites.keys().filter(func(id: int) -> bool: return id != CityViewModel.THEIRS))
+	for line in view.stage.outline.around(ids):
+		all += line.size()
+		for p in line:
+			if Geometry2D.is_point_in_polygon(p, CityMeshes.of_session().borrow_far().city.river):
+				sea += 1
+	assert_lt(sea, all / 50, "along the bank: it crosses only the narrow river inside our ground")
+
+
+func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_lost() -> void:
+	var view := _open()
+	var ground := view.stage
+	for y in range(8, 1024, 8):
+		for x in range(8, 1024, 8):
+			var a := CityHues.district(ground._map, x, y)
+			var b := CityHues.district(ground._map, x - 8, y)
+			if a != b and a >= 0 and b >= 0 and a < 15 and b < 15 and ground._quarters[a] == ground._quarters[b]:
+				fail_test("%d and %d have one hue" % [a, b])
+				return
+	var m := _campaign.model()
+	m.scars.assign([GARAGE])
+	ground.set_places(m)
+	assert_eq(ground._quarters[GARAGE].w, 1.0)
+	m.scars.clear()
+	ground.set_places(m)
+	assert_eq(ground._quarters[GARAGE].w, 0.0)
+
+
+## Their HQ can be taken: its disc is the largest, can be pressed, and all else is darker.
+func test_the_way_to_their_hq_leads_the_picture() -> void:
+	var view := _open()
+	var m := _campaign.model()
+	m.open = true
+	m.free[CityViewModel.THEIRS] = {"tier": 4, "heat": 0, "gives": [], "raid": {}}
+	view.show_model(m)
+	view.end_motion()
+	assert_almost_eq(view.moves.at("dark"), view.look.finale_dark, 0.001)
+	assert_gt(view.look.finale_coin, view.look.coin)
+	assert_eq(view.marks.free_at(view.marks.spot(CityViewModel.THEIRS), 5.0), CityViewModel.THEIRS)
+	m.free.erase(CityViewModel.THEIRS)
+	view.show_model(m)
+	view.end_motion()
+	assert_eq(view.moves.at("dark"), 0.0)
+
+
+func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_with_reduced_motion() -> void:
+	var view := _open()
+	view.marks.health = view.look.home_low + 1
+	view._process(0.1)
+	assert_false(view.marks.home_red)
+	view.marks.health = view.look.home_low
+	for i in 30:
+		view._process(0.1)
+		assert_true(view.marks.home_red, "steady")
+	Motion.force_live = true
+	view.moves.instant = false
+	var times: Array[float] = []
+	var was := true
+	for i in 600:
+		view._process(0.01)
+		if view.marks.home_red and not was:
+			times.append(i * 0.01)
+		was = view.marks.home_red
+	assert_gt(times.size(), 3)
+	assert_true(FlashLimiter.stream_is_safe(times))
+	assert_eq(view.look.validate(), [] as Array[String])
+
+
+func test_the_arrow_of_the_hint_ends_at_a_place() -> void:
+	var view := _open()
+	var tip := view.hand.hint_tip(Vector2(300, 600))
+	var near := view.model.places().map(func(id: int) -> float: return view.marks.spot(id).distance_to(tip))
+	assert_almost_eq(float(near.min()), view.look.coin + 12.0, 0.5)
+
+
+func test_the_raids_board_shows_the_same_quarters_as_the_city() -> void:
+	var stage: RaidBoardStage = autofree(RaidBoardStage.new(RaidBoardView.LOOK))
+	var view := _open()
+	for key: String in ["building", "road", "plan"]:
+		var there: Texture2D = stage._mats[key].get_shader_parameter(&"quarter_map")
+		assert_not_null(there, key)
+		assert_eq(there.get_size(), (view.stage._mats[0].get_shader_parameter(&"quarter_map") as Texture2D).get_size())
+		assert_eq(stage._mats[key].get_shader_parameter(&"quarter_at"), view.stage._mats[0].get_shader_parameter(&"quarter_at"))
+	assert_same(CityQuarters.build(), CityMeshes.of_session().borrow_far().quarters)

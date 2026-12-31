@@ -78,10 +78,18 @@ func test_our_ground_goes_dark_from_the_outside_in_and_the_hq_last() -> void:
 	city.set_places(campaign.model())
 	city.stand(Vector3(500, 300, 400))
 	var fell := city.shown()
+	var theirs: int = campaign.model().sites.keys().filter(func(id: int) -> bool: return not id in campaign.ours)[0]
+	for id: int in campaign.model().sites:
+		city.set_front(id, city.at(id), 1.0)  # as the climb leaves it: all of the city burns
 	var ground := LastGround.new(city, campaign.model(), RunEndLookData.shipped())
 	ground.rise(0.0)
 	assert_true(city.shown().same_as(fell), "the rise starts where the run ended, without a jump")
+	assert_true(city.has_front(theirs), "and in the light it ended in")
 	ground.rise(1.0)
+	assert_false(city.has_front(theirs), "up there only our ground burns")
+	assert_true(city.has_front(CityViewModel.HOME))
+	ground.set_out(1.0)
+	assert_false(city.has_front(CityViewModel.HOME), "until that is dark as well")
 	var order := ground.order()
 	assert_eq(order.size(), campaign.ours.size(), "every district of ours")
 	assert_eq(order[-1], CityViewModel.HOME, "the HQ is the last one")

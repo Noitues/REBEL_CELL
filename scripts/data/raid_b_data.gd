@@ -137,6 +137,8 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var minors: Dictionary[String, String] = {}
 @export var minor_more: Dictionary[String, int] = {}
 @export var minor_texts: Dictionary[String, String] = {}
+## Talents that work for the whole crew, wherever their owner is posted, and their words.
+@export var crew_texts: Dictionary[String, String] = {}
 ## DEADSHOT: times as long for the first. RANGE FINDER: corners down the street, for one part in so many. CLOSE QUARTERS, WRECKER: corners down the street.
 @export var deadshot: int = 3
 @export var range_finder: int = 1
@@ -239,6 +241,15 @@ func talent_of(id: String) -> RaidBTalentData:
 	return _talent_by_id.get(id)
 
 
+## What talent `id` does in a raid, for a page away from the board: "here" is where its owner is posted. "": nothing.
+func talent_words(id: String) -> String:
+	var t := talent_of(id)
+	var out: String = t.text if t != null else crew_texts.get(id, "")
+	if minors.has(id):
+		out = String(minor_texts[minors[id]]).format({"n": minor_more[minors[id]]})
+	return RegEx.create_from_string("\\bhere\\b").sub(out, "where they are posted", true)
+
+
 ## The number of an upgrade at this rank; at least that of rank I.
 func at_rank(list: PackedInt32Array, rank: int) -> int:
 	return list[clampi(rank, 1, list.size()) - 1]
@@ -258,6 +269,9 @@ func validate() -> PackedStringArray:
 	for k in minors:
 		if not minor_more.has(minors[k]) or not minor_texts.has(minors[k]):
 			errors.append("raid: minor talent %s does something without a number or words" % k)
+	for k in crew_texts:
+		if crew_texts[k].is_empty():
+			errors.append("raid: talent %s of the whole crew has no words" % k)
 	if range_part < 1 or swarm_part < 1 or fuse < 1:
 		errors.append("raid: range_part, swarm_part and fuse are at least 1")
 	if haggle < 0:

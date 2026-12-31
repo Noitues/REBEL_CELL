@@ -210,13 +210,14 @@ func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> v
 	var stand := HqPose.last(HqEdge.LOOK.room_before)
 	assert_almost_eq(EyePose.seeing(World.of_session().shown()).eye, stand.eye * World.of_session().look.metre, Vector3.ONE * 0.05, "group \"end\" goes on from here")
 	assert_same(_game.stage.lock, view.last_room.lock)
+	assert_eq(_game.stage._way_in(true, true), "in_fight", "its light stays on: no heartbeat in the dark")
 	_game.apply_intent(BJumpDriver.DEV_LOSE)
 	for i in 400:
 		if _game.gs.c.screen != BCampaignState.SCREEN_FIGHT:
 			break
 		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
 	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_FIGHT, "a lost last fight goes on to its page")
-	assert_true(_game.view != null or _game.ending.stage != null, "its page, or the end of the run in the picture")
+	assert_true(_game.ending.stage.place is EndCore, "seen where they fell, at the head of the Core: no page over it")
 
 
 func test_out_of_the_last_room_again_it_is_gone() -> void:
@@ -262,22 +263,19 @@ func test_the_first_choice_is_seen_from_the_street_and_the_next_from_higher_up()
 	var view := await _stand_after(0)
 	var climb := view.climb()
 	var first := EyePose.seeing(climb.decision_state("", _options())["stand"])
-	assert_true((view.rig as HelixRouteRig).on_street, "its houses are in the picture")
+	assert_true(view.rig.world.has_street(CityViewModel.THEIRS), "its houses are in the picture")
 	view = await _stand_after(1)
 	assert_gt(EyePose.seeing(climb.decision_state(_game.stage.run.current, _options())["stand"]).eye.y, first.eye.y)
 
 
-func test_the_core_is_glass_only_while_a_run_climbs_it_and_its_low_rooms_wait_for_the_street() -> void:
+func test_the_core_is_glass_only_while_a_run_climbs_it_and_waits_for_the_street() -> void:
 	var view := await _stand_after(1)
 	var core := World.of_session().core
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 1.0)
 	var rig := view.rig as HelixRouteRig
 	var signs := rig._signs.duplicate()
 	assert_gt(signs.size(), 0, "Solace's name stands on its towers")
-	var climb := view.climb()
-	assert_true(climb.is_low(""))
-	assert_true(climb.is_low(_game.stage.run.current))
-	assert_false(climb.is_low(str((_game.gs.c.street.layers[climb.rungs - 1][0] as StreetNodeState).id)), "from high up the street is not near")
+	assert_true(view.rig.world.has_street(CityViewModel.THEIRS), "and never without its street: it is in every picture of the climb")
 	view.rig.free()
 	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 0.0, "the city has its own look again")
 	await get_tree().process_frame
@@ -348,6 +346,69 @@ func test_the_city_stands_behind_the_square() -> void:
 	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
 	world._levels()
 	assert_eq((world._shared[0].get_shader_parameter(&"sight") as Vector4).z, 0.0, "the eye looks along the street: no house goes down for it")
+
+
+func test_the_houses_round_the_core_are_real_ones_from_high_up_too_and_the_city_forgets_it_after() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	await _stand_after(4)
+	view = _game.stage.view as HelixRouteView
+	await get_tree().process_frame  # the first view is gone by now, and took nothing of this one's along
+	assert_eq(world.air.of, view.rig as Node)
+	for pose: CityPose in [view.climb().decision_state(_game.stage.run.current, _options())["stand"], view.climb().overview_state()["stand"]]:
+		view.rig.stand_at(pose)
+		var specks := world._eye.position.y / world.look.metre >= world.numbers.houses_to.y
+		assert_eq(world.street.houses.visible, not specks, "they stand, but from so high up the far city's own houses do")
+		assert_gt((world._shared[0].get_shader_parameter(&"street_eye") as Vector2).y, World.SEES.y, "and the air is clear as far as the run looks")
+	assert_gt((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0, "streets with traffic lead to the foot")
+	assert_false((world.street.fronts.root.get_node(^"Cars") as Node3D).visible, "from up here the light of the traffic stands for the cars")
+	assert_false((world.street.fronts.root.get_node(^"Wet_Cars") as Node3D).visible, "and a dry street mirrors nothing")
+	view.rig.stand_at(view.climb().decision_state("", _options())["stand"])
+	assert_true((world.street.fronts.root.get_node(^"Cars") as Node3D).visible)
+	assert_true((world.street.fronts.root.get_node(^"Wet_Cars") as Node3D).visible)
+	view.rig.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(world.air.is_there(), "the street's own air again")
+	assert_eq((world._shared[0].get_shader_parameter(&"lead") as Vector3).x, 0.0)
+
+
+func test_the_air_of_the_climb_comes_and_goes_little_by_little() -> void:
+	var air := ClimbAir.new()
+	var street := Vector2(0, 24)
+	var one: Node = autofree(Node.new())
+	var next: Node = autofree(Node.new())
+	air.haze = Vector2(100, 1000)
+	air.rise(one)
+	assert_eq(air.haze_now(street), street, "the first picture is the last one of the way there")
+	assert_true(air.go(0.5))
+	assert_between(air.haze_now(street).y, street.y + 1.0, 999.0)
+	air.go(1.0)
+	assert_almost_eq(air.haze_now(street).y, 1000.0, 0.01)
+	air.rise(next)
+	air.fall(one)
+	assert_false(air.go(1.0), "who leaves late takes nothing from the next")
+	air.fall(next)
+	air.go(1.0)
+	assert_eq(air.haze_now(street), street)
+
+
+func test_no_house_stands_on_the_square() -> void:
+	var view := await _stand_after(0)
+	var world: World = view.rig.world
+	world.finish_street()
+	var ground := Geometry2D.offset_polygon(GenomeCore.ground(), -4.0)[0]  # an awning may reach over its edge
+	var on := 0
+	var round_it := 0
+	for tile in world.street.near.tiles:
+		for s in tile.get_surface_count():
+			for v: Vector3 in tile.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var p := Vector2(v.x, v.z) / world.look.metre
+				on += int(Geometry2D.is_point_in_polygon(p, ground))
+				round_it += int(p.distance_to(GenomeCore.SITE) < 250.0)
+	assert_eq(on, 0)
+	assert_gt(round_it, 100, "but round it they do")
 
 
 func test_from_a_steep_eye_the_near_side_goes_down_along_the_street_too() -> void:

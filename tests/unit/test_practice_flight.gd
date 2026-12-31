@@ -74,7 +74,7 @@ func test_the_way_is_free_and_our_window_in_sight() -> void:
 	_flight.go_in(_world, _title)
 	var home := _world.at(CityViewModel.HOME)
 	_near = CityMeshes.of_session().borrow_home(home).whole().generate_triangle_mesh()
-	_far = CityMeshes.of_session().borrow_far().mass.generate_triangle_mesh()
+	_far = CityMeshes.of_session().borrow_far().whole_mass().generate_triangle_mesh()
 	_round = Vector3(home.x, _world.numbers.home_reach * 0.9, home.y) * _world.look.metre
 	var cam := CityIsoCamera.new()
 	cam.viewport = Vector2(1280, 720)

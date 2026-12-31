@@ -6,6 +6,25 @@ uniform float wh_wakes = 0.55; // how lively it is there
 uniform float rooms_lit = 0.6; // of a near house's windows
 uniform vec2 rooms_strong = vec2(0.9, 1.6); // how bright one is at least and at most
 
+// Solace's quarter from near: its sign in light high on a wall and lying on a roof, pale green edges. `off` metres from the wall's middle, `down` from its top;
+// on a roof (`part` 1) `off` and `down` are metres from the house's middle; `core` how much of the quarter it is.
+vec3 wh_theirs(vec3 now, float part, vec2 off, float down, float wide, float high, float seed, float core) {
+	const vec3 teal = vec3(0.3, 1.0, 0.72);
+	float one = rb_hash(vec2(seed, 71.0)), two = rb_hash(vec2(seed, 83.0));
+	if (part < 0.75) {
+		if (one < 0.6 || wide < 20.0 || high < 26.0) return now;
+		vec2 q = vec2(off.x, down - 13.0), a = abs(q);
+		float cross_on = step(max(a.x, a.y), 6.0) * step(min(a.x, a.y), 1.9), r = length(q);
+		return mix(now, vec3(0.6, 1.0, 0.85) * 1.3, cross_on * core) + teal * core * (1.0 - cross_on) * (r < 9.0 ? 0.2 : (r < 14.0 ? 0.08 : 0.0));
+	}
+	if (part < 1.5) {
+		vec2 a = abs(off);
+		float arm = wide * 0.24;
+		return two > 0.6 && wide > 28.0 ? mix(now, teal * 0.9, step(max(a.x, a.y), arm) * step(min(a.x, a.y), arm * 0.3) * core) : now + teal * 0.012 * core;
+	}
+	return part > 2.5 && part < 3.5 && one > 0.35 ? mix(now, teal * 1.15, core * 0.8) : now;
+}
+
 // What is behind a lit window of a near house: `f` over its pane, `h` its luck, `wide` its width to its height, `soft` 1 where it is too far off for things. The
 // same rooms as the street's own fronts have (world_window.gdshader), in fewer words.
 vec3 wh_room(vec2 f, float h, float wide, float soft) {

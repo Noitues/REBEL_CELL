@@ -20,7 +20,7 @@ const LONG_LOW := "float along = dot(m, to_eye) * mix(1.0, 0.3, low_eye),"
 const BANK := "* near * 0.6;"
 const BANK_CALM := "* near * near * near * 0.2;"
 const LOW_ROAD := "\tALBEDO = wl_road(ALBEDO, UV, at.xz, CAMERA_POSITION_WORLD.xz, number, big, mix(mix(vec3(0.95, 0.42, 0.1), cv_tube(at.xz, 0.5), 0.75), cold, burns), max(power, 0.8 * burns), wl_core(at.xz));\n"
-const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n"
+const CORE_HOUSE := "\tALBEDO += core_glow(at, out_dir);\n\tif (stuff > 0.0 && UV2.y < 3.5) ALBEDO = mix(ALBEDO, wh_theirs(ALBEDO, UV2.y, UV2.y < 0.75 ? vec2((UV2.y - 0.25) * fwidth(UV.x) / max(fwidth(UV2.y), 0.00001), 0.0) : from_mid.xy, top, from_mid.z, tall, ws_number, wl_core(at.xz - from_mid.xy * metre)), stuff);\n"
 const LIGHT := "\tALBEDO = wh_from_up(at.xz - from_mid.xy * metre, at.xz, out_dir, UV, UV2.y, ws_number, up, tall, ALBEDO, stuff) * mix(1.0, 0.25, ws_bowed);\n"
 const POWER := "\tALBEDO *= ws_power(at.xz);\n"
 ## Our own light round our HQ (the first night).
@@ -35,8 +35,8 @@ const ROOMS_LIVE := "\t\tcol += mix(lamp * on * 1.5, wh_room((f - vec2(0.2, 0.25
 const HOLE := "\tif (ws_hole(at, CAMERA_POSITION_WORLD)) discard;\n"
 const OPEN := "\tif (ws_open(cr_at) || wr_ground(cr_at) >= 0.5) discard;\n"
 const HAZE := "\tALBEDO = ws_haze(ws_night(ALBEDO, 0.0), VERTEX.z, at.y * 10.0);\n"
-const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), UV2.x > 2.5 && UV2.x < 3.5 ? pow(street_front.w, 4.0) : street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n"
-const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.7 + ws_paving(at.xz) * 0.25, street_front.w), 0.0), VERTEX.z, 0.0) * mix(1.0, raid_round * 0.6, wr_turn(at.xz));\n"
+const SOIL := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ws_paving(at.xz), UV2.x > 2.5 && UV2.x < 3.5 ? pow(ws_paved(at.xz), 4.0) : ws_paved(at.xz)), 0.0), VERTEX.z, 0.0) * mix(1.0, 0.5 + raid_round, wr_turn(at.xz));\n\tALBEDO += ws_stream(ws_uv(at.xz), rc_time(TIME), fwidth(ws_uv(at.xz).x)) * lead.x * 0.5;\n"
+const ROAD := "\tALBEDO = ws_haze(ws_night(mix(ALBEDO, ALBEDO * 0.7 + ws_paving(at.xz) * 0.25, ws_paved(at.xz)), 0.0), VERTEX.z, 0.0) * mix(1.0, raid_round * 0.6, wr_turn(at.xz));\n\tALBEDO += wl_stream(at.xz, UV) + ws_stream(ws_uv(at.xz), rc_time(TIME), fwidth(ws_uv(at.xz).x)) * lead.x * 0.5;\n"
 
 ## The raid's own shaders: a house comes up out of the ground, all flat things begin where the front has been, the blueprint can sink into its streets.
 const RAID_HOUSE := "\tfloat cr = wr_house(CUSTOM1.xy);\n\tif (cr <= 0.0) VERTEX = vec3(0.0); else VERTEX.y *= cr;\n"

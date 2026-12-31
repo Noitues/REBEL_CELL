@@ -2088,7 +2088,7 @@ static func prefetch_model(p_cfg: CityConfig, p_seed: int, urgent: bool = true) 
 		recs.append(CityModel.recorder(p_seed))
 		rects.append(CityModel.chunk_rect(p_cfg, key))
 	var threads := -1 if urgent else maxi(1, OS.get_processor_count() - PREFETCH_FREE_THREADS)
-	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: recs[i].record(rects[i]), keys.size(), threads, true,
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: FirstRun.run(&"city record", func(k: int) -> void: recs[k].record(rects[k]), i), keys.size(), threads, true,
 		"CityModel")
 	_jobs[k] = {"task": task, "recs": recs, "keys": keys, "rects": rects, "urgent": urgent}
 
