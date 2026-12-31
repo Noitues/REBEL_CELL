@@ -12,6 +12,8 @@ const ROOT := &"root"
 var id := ""
 var op := 0
 var before: CityCampaign
+## The safety net was still there when they went.
+var net := false
 var _rules: BCampaignSession
 
 
@@ -23,6 +25,7 @@ static func leaving(rules: BCampaignSession, places: Dictionary, way: Callable =
 	out.id = p_id if p_id != "" else String(rules.c.district.get("site", ""))
 	out.op = p_op if p_id != "" else (rules.c.street.op if rules.c.street != null else 0)
 	out.before = city(rules, places, way)
+	out.net = rules.c.safety_net
 	return out
 
 
@@ -66,14 +69,14 @@ func turn(places: Dictionary, way: Callable = Callable()) -> CityTurn:
 	var runner := before.people.find(op)
 	var lost := c.op(op) == null and c.lost_ops.has(_name_of(runner))
 	var won := not lost and id != BCampaignState.HQ and String(c.site(id).get("state", "")) == "claimed"
-	var site := CityCampaign.place_of(id).x if won or lost else CityViewModel.NOWHERE
+	var caught := net and not c.safety_net and not lost and not won  # they lost and came home alive
+	var site := CityCampaign.place_of(id).x if won or lost or caught else CityViewModel.NOWHERE
 	_line_up(after, runner, lost)
 	if won:
-		was.ours.erase(site)  # the second stretch of a street whose first is ours: the block just won is the news
 		if int(c.adv.get("op", 0)) == op:  # they stand at the place until it is said where they stay
 			after.model.crew[after.people.find(op)]["site"] = site
 			after.model.crew[after.people.find(op)]["asked"] = true
-	return CityTurn.of(site, before.people.find(op), lost, was, after.model)
+	return CityTurn.of(site, before.people.find(op), lost, was, after.model, caught)
 
 
 ## What a press on `place` asks for, in the order it waits: [{page, op (TALENTS only), why: the rules' refusal, {} when it can be picked now}]. Our HQ is

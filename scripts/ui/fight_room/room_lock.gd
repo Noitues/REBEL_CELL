@@ -57,9 +57,17 @@ static func hang(view: StreetRouteView, id: String, stand: Dictionary, bars: int
 	if view is WorldRouteView:
 		lock._hall = (view as WorldRouteView).ground().open_hall(id)
 		if lock._hall == null:
+			lock.free()
 			return null  # this room has no place in the World's street
 	lock._build(view, stand, bars)
 	return lock
+
+
+## A lock that was hung in a hall of its own (`hang_in`) is the one of room `id` of `view` from now on: the last room of the climb.
+func join(view: StreetRouteView, id: String) -> void:
+	room = id
+	_rig = view.rig
+	_view = view
 
 
 ## Hangs a lock in `hall`, a hall no street view knows (`WorldRoom.alone`), seen in a picture `aspect` wide for its height. With `night` there is no store
@@ -77,11 +85,14 @@ static func hang_in(hall: WorldRoom, aspect: float, night: bool, framed: bool = 
 
 ## Takes the lock off: the door is the wall's own again.
 func take_down() -> void:
+	if _hall != null:
+		_hall.has_lock = false
 	_mat.set_shader_parameter(&"locked", false)
 	_mat.set_shader_parameter(&"lime_run", 0.0)
 	_mat.set_shader_parameter(&"plate_k", 1.0)
 	_mat.set_shader_parameter(&"livery_k", 0.0)
 	_mat.set_shader_parameter(&"door", _door_was)
+	_mat.set_shader_parameter(&"tint", Palette.NO_TINT)
 	_bare(false)
 	queue_free()
 
@@ -154,6 +165,15 @@ func put(s: Dictionary) -> void:
 	put_light(s)
 
 
+## The way in: the door stands open (0) and shuts with the ring on it (1). Heavy: it tears loose and runs into its stop.
+func shut(k: float) -> void:
+	state["open"] = 1.0 - k * k * k
+	for i in _leaves.size():
+		_leaves[i].position.x = (-1.0 if i == 0 else 1.0) * _way()
+		_seat(_leaves[i])
+	_mat.set_shader_parameter(&"door_open", _way() / _wall.x)
+
+
 ## Only the lock's own lights of a state: lamp and seam. The room's light stays whose it is (a passage's, on the way in).
 func put_light(s: Dictionary) -> void:
 	var red := float(s["red"])
@@ -173,6 +193,12 @@ func put_light(s: Dictionary) -> void:
 ## The light the room has at rest (the passage's last `set_room_energy`): `put` takes its share of it.
 func hold_light() -> void:
 	_energy = float(_mat.get_shader_parameter(&"energy"))
+
+
+## Another light for the room of this lock than every fight's: its colour, and how many times as bright.
+func light_room(colour: Color, times: float) -> void:
+	_mat.set_shader_parameter(&"tint", colour)
+	_energy *= times
 
 
 ## How many bars still lie across the door.
@@ -225,6 +251,7 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_bare(true)
 	_mat.set_shader_parameter(&"locked", true)
 	_door_was = int(_mat.get_shader_parameter(&"door"))
+	_mat.set_shader_parameter(&"tint", Color(float(_cfg["room"][0]), float(_cfg["room"][1]), float(_cfg["room"][2])))  # the corporation's colour, as on its front
 	_mat.set_shader_parameter(&"door", 1)  # a rack's roll shutter has no seam to break at
 	_mat.set_shader_parameter(&"print_tex", load(String(_cfg["print"])))
 	_mat.set_shader_parameter(&"print_size", Vector2(float(_cfg["print_px"][0]), float(_cfg["print_px"][1])) * _px)
@@ -234,6 +261,7 @@ func _build(view: StreetRouteView, stand: Dictionary, bars: int) -> void:
 	_mat.set_shader_parameter(&"bar_rim", float(_cfg["bar_rim"]))
 	_energy = float(_mat.get_shader_parameter(&"energy"))
 	if _hall != null:
+		_hall.has_lock = true
 		_hall.add_child(self)
 	else:
 		view.rig.view.add_to_layer(&"props", self)
@@ -288,6 +316,8 @@ func _seat(n: Node3D) -> void:
 	for m in n.get_children():
 		if m is MeshInstance3D and (m as MeshInstance3D).material_override == _mat:
 			(m as MeshInstance3D).set_instance_shader_parameter(&"seat", position + (n.position if n != self else Vector3.ZERO))
+		elif m is MeshInstance3D and (m as MeshInstance3D) in _faces:
+			(m as MeshInstance3D).set_instance_shader_parameter(&"seat", position + n.position + (m as MeshInstance3D).position)
 
 
 ## The back wall's own colour at the floor (as `StreetRoomKit.build_mesh` has it), read from its mesh.
@@ -329,6 +359,11 @@ func _leaf(side: float, wall: Color, near: float) -> void:
 	m.visible = false
 	leaf.add_child(m)
 	_faces.append(m)
+	if _hall != null:
+		for one: StringName in [&"window_mid", &"window_half", &"window_oval"]:
+			var is_now: Variant = _mat.get_shader_parameter(one)
+			if is_now != null:
+				mat.set_shader_parameter(one, is_now)
 
 
 ## The ring's frame: thin steel with small bolts and four lugs. `rooms.lock.frame` false leaves it to a fight screen that brings its own.
@@ -362,18 +397,15 @@ func _half_face(side: float) -> ArrayMesh:
 	return mesh
 
 
-## The room's own things stand along its side walls, out of the way of the door: cabinets with their small lights, a duct, cables.
+## The things along its side walls, out of the way of the door: what was done here (`RoomStory`), and a duct under the ceiling.
 func _dress(depth: float) -> void:
 	var kit := LockKit.new()
 	var prop := _rgb(StreetRouteConfigData.shipped().rooms["prop"])
 	var solid := StreetRoomKit.Surface.PROP
+	var is_node: Dictionary = _view.data.rooms().get(room, {}) if _view != null else {}
+	RoomStory.lay(kit, _hall.kind if _hall != null else String(is_node.get("kind", "")), _hall.is_elite() if _hall != null else bool(is_node.get("elite", false)), _wall, depth, prop)
 	for side: float in [-1.0, 1.0]:
-		for i in 3:
-			var tall := _wall.y * (0.46 + 0.09 * posmod(i * 2 + (1 if side > 0.0 else 0), 3))
-			var z := depth * (0.16 + 0.24 * i)
-			kit.box(Vector3(side * _wall.x * 0.465, tall * 0.5, z), Vector3(_wall.x * 0.07, tall, depth * 0.17), prop, solid)
 		kit.box(Vector3(side * _wall.x * 0.44, _wall.y * 0.90, depth * 0.5), Vector3(_wall.x * 0.07, _wall.y * 0.07, depth), prop, solid)
-		kit.box(Vector3(side * _wall.x * 0.485, _wall.y * 0.45, 0.05), Vector3(0.05, _wall.y * 0.9, 0.05), prop, solid)
 	_mesh(kit, self)
 
 

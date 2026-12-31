@@ -1,0 +1,279 @@
+extends GutTest
+## The run at their HQ on THE GENOME CORE (storyboard H1b) in the real game (`BGame`, `BStage`): every room of the street the rules give has its window, a
+## choice shows all its rooms, the boss's powers light and name their lengths, one goes in at a window, and before the crown the last room shuts.
+
+const GAME := preload("res://scenes/b/b_game.tscn")
+
+var _game: BGame = null
+
+
+func before_each() -> void:
+	RunWorld.forced = true
+	AudioDirector.muted = true
+	BJumpDriver.enable()
+	_game = GAME.instantiate()
+	_game.autosave = false
+	var screen: Control = add_child_autofree(Control.new())
+	screen.size = Vector2(1280, 720)
+	screen.add_child(_game)
+	_game.gs = ClimbStand.campaign()
+
+
+func after_each() -> void:
+	RunWorld.forced = false
+	AudioDirector.muted = false
+	World.of_session().drop_street()
+
+
+func after_all() -> void:
+	World.of_session().get_parent().free()  # it must not stay open without its meshes: the next script gets a new one
+	CityMeshes.of_session().close()
+
+
+## The run stands before the choice after `steps` rooms.
+func _stand_after(steps: int) -> HelixRouteView:
+	ClimbStand.put(_game.gs, steps)
+	_game.stage.leave()
+	_game.refresh()
+	await BoundedWait.until(get_tree(), func() -> bool: return _game.stage.view != null and _game.stage.view.rig.is_prepared(), 60.0)
+	return _game.stage.view as HelixRouteView
+
+
+func _options() -> Array:
+	return _game.stage.run.options
+
+
+## How many rooms lie before the crown.
+func _last() -> int:
+	return _game.gs.c.street.depth - 1
+
+
+func _boss(out: Array) -> HqFacts:
+	var f := HqFacts.new()
+	for i in HelixPowers.LENGTHS:
+		f.powers.append({"name": "P%d" % i, "out": i in out})
+	return f
+
+
+func test_every_room_of_the_run_has_its_window_and_every_choice_is_in_the_picture() -> void:
+	var view := await _stand_after(0)
+	assert_not_null(view, "the run at their HQ climbs the Core")
+	assert_null(_game.view, "no page lies over it")
+	var climb := view.climb()
+	assert_eq(climb.error, "")
+	assert_eq(climb.rooms().size(), _game.gs.c.street.nodes().size())
+	var rig := view.rig as HelixRouteRig
+	assert_eq(rig.halls.size(), climb.rooms().size() - 1, "a hall for every room but the crown")
+	for id: String in [""] + climb.rooms().keys():
+		var options: Array = climb.run_graph["edges"].filter(func(e: Dictionary) -> bool: return e["a"] == id).map(func(e: Dictionary) -> String: return e["b"]) if id != "" else _options()
+		if options.is_empty():
+			continue
+		var stand := EyePose.seeing(climb.decision_state(id, options)["stand"])
+		rig.stand_at(stand)
+		for o: String in options:
+			var w: Transform3D = climb.rooms()[o]["window"]
+			assert_gt((stand.eye - w.origin * rig.world.look.metre).dot(w.basis.z), 0.0, "%s from %s: its window looks at us" % [o, id])
+			assert_gt(EyePose.seeing(climb.overview_state()["stand"]).way.dot(stand.way), 0.8, "the overview is on the same side")
+			assert_true(view.overlay.usable.has_point(rig.room_box_px(o).get_center()), "%s from %s is in the free part of the picture" % [o, id])
+
+
+func test_fewer_rungs_have_their_places_too_and_too_many_say_so() -> void:
+	var view := await _stand_after(1)
+	var graph := {"nodes": [], "edges": [], "layers": 7}
+	for l in range(1, 8):
+		for i in 1 if l in [1, 7] else 2:
+			graph["nodes"].append({"id": "L%dN%d" % [l, i], "layer": l, "index": i, "type": "router", "elite": false})
+	var few := HelixRouteData.of_ladder((view.rig as HelixRouteRig).world, graph, "solace")
+	assert_eq(few.error, "")
+	assert_eq(few.floor_of(2), 3, "the lowest bridge")
+	assert_eq(few.floor_of(5), 24, "the highest bridge")
+	graph["layers"] = 20
+	assert_ne(HelixRouteData.of_ladder((view.rig as HelixRouteRig).world, graph, "solace").error, "")
+
+
+func test_a_power_that_burns_is_red_where_we_climb_and_one_that_is_out_is_dark() -> void:
+	var view := await _stand_after(5)
+	assert_eq(view.powers.facts.powers.size(), HelixPowers.LENGTHS, "the campaign itself says what the boss has")
+	var places := {}
+	for i in range(CityViewModel.HOME, CityViewModel.THEIRS + 1):
+		places[i] = {"name": "P%d" % i, "at": Vector2(i, 0)}
+	assert_eq(view.powers.facts.powers.map(func(p: Dictionary) -> bool: return not p["out"]), CityCampaign.of(_game.gs, places).model.powers, "as the city shows them")
+	view.tell(_boss([0, 1, 4]))
+	var core := World.of_session().core
+	var here := view.powers.length_at(float(view.climb().rooms()[_options()[0]]["floor"]))
+	assert_true(view.powers.burns(here))
+	var mat := core.materials()[0]
+	assert_eq(Array(mat.get_shader_parameter(&"levels")), [0.0, 0.0, 1.0, 1.0, 0.0])
+	assert_eq(Array(mat.get_shader_parameter(&"alarm")).map(func(a: float) -> bool: return a > 0.0), range(5).map(func(i: int) -> bool: return i == here))
+	view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	assert_eq(Array(mat.get_shader_parameter(&"alarm")), [0.0, 0.0, 1.0, 1.0, 0.0], "from afar all that burn")
+
+
+func test_from_afar_only_what_was_walked_what_is_on_offer_and_the_last_room_have_stickers() -> void:
+	var view := await _stand_after(4)
+	var run := _game.stage.run
+	assert_false(view.climb().rooms().keys().any(view.overlay.is_dot), "none at a choice")
+	view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	for id: String in view.climb().rooms():
+		assert_eq(view.overlay.is_dot(id), not (id in run.visited or id in run.options or view.climb().is_crown(id)), id)
+	view._set_hover(run.options[0])
+	assert_false(view.climb().rooms().keys().any(view.overlay.is_dot), "all of them while something is pointed at")
+
+
+func test_in_at_a_window_the_hall_is_the_fights_place() -> void:
+	var view := await _stand_after(0)
+	var id := String(_options().filter(func(o: String) -> bool: return view.climb().rooms()[o]["kind"] == RoomMaterial.FIGHT_KIND)[0])
+	view.select(id)
+	view.press_escape()
+	view.select(id)
+	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_NETRUN, "let go of, it takes two presses again")
+	view.select(id)
+	assert_true(_game.view is FwFightScreen)
+	assert_eq(view.room_now(), (view.rig as HelixRouteRig).halls[id])
+
+
+func test_a_room_with_a_lock_stays_bare_of_its_own_things_and_the_lock_tells_a_story() -> void:
+	var hall := WorldRoom.alone(RoomMaterial.FIGHT_KIND, false, "solace")
+	add_child_autofree(hall)
+	var full := hall.hall.mesh.get_faces().size()
+	var lock := RoomLock.hang_in(hall, 16.0 / 9.0, false)
+	var bare := hall.hall.mesh.get_faces().size()
+	assert_lt(bare, full)
+	hall.set_bare(false)  # the camera's hall is opened anew while the lock hangs in it
+	assert_eq(hall.hall.mesh.get_faces().size(), bare)
+	lock.take_down()
+	assert_eq(hall.hall.mesh.get_faces().size(), full, "its things are back when the lock has gone")
+	var seen: Array[int] = []
+	for of: Array in [["router", false], ["router", true], ["server_rack", false]]:
+		var kit := LockKit.new()
+		RoomStory.lay(kit, of[0], of[1], Vector2(3.66, 3.56), 2.6, Color.WHITE)
+		var n := kit.commit().get_faces().size()
+		assert_does_not_have(seen, n, "every kind of room has its own")
+		seen.append(n)
+
+
+func test_before_the_crown_the_last_room_shuts_and_its_lock_is_the_fights() -> void:
+	var view := await _stand_after(_last())
+	var crown := String(_options()[0])
+	assert_true(view.climb().is_crown(crown))
+	assert_eq(view._words.says(crown), HelixRouteView.BOSS)
+	for id: String in view.climb().rooms():
+		assert_ne(view._words.says(id), "TARGET", "a rack on the way is not what we came for")
+	assert_null(view.last_room)
+	view.select(crown)
+	view.memo.go_in.pressed.emit()
+	assert_true(_game.view is FwFightScreen)
+	assert_not_null(view.last_room)
+	assert_true(view.last_room.visible)
+	var stand := HqPose.last(HqEdge.LOOK.room_before)
+	assert_almost_eq(EyePose.seeing(World.of_session().shown()).eye, stand.eye * World.of_session().look.metre, Vector3.ONE * 0.05, "group \"end\" goes on from here")
+	assert_same(_game.stage.lock, view.last_room.lock)
+	_game.apply_intent(BJumpDriver.DEV_LOSE)
+	for i in 400:
+		if _game.gs.c.screen != BCampaignState.SCREEN_FIGHT:
+			break
+		_game.apply_intent(BJumpDriver.MOVE_CONTINUE)
+	assert_ne(_game.gs.c.screen, BCampaignState.SCREEN_FIGHT, "a lost last fight goes on to its page")
+	assert_true(_game.view != null or _game.ending.stage != null, "its page, or the end of the run in the picture")
+
+
+func test_out_of_the_last_room_again_it_is_gone() -> void:
+	var view := await _stand_after(_last())
+	view.passage_begin(_options()[0], true, {"ring": true})
+	view.passage_camera(1.0)
+	view.passage_end()
+	assert_not_null(view.last_room, "the fight is in it")
+	view.passage_end_street()
+	assert_null(view.last_room)
+
+
+func test_the_bloom_climbs_the_strands_as_far_as_it_is_told() -> void:
+	var view := await _stand_after(5)
+	var climb := view.climb()
+	view.ground().show_bloom(3.5, 1, 1.0)
+	var up: Vector3 = World.of_session().core.materials()[0].get_shader_parameter(&"bloom_up")
+	assert_almost_eq(up.x, (climb.height_of(3.0) + climb.height_of(4.0)) * 0.5, 0.01)
+	assert_gt(up.z, 0.0)
+
+
+func test_the_bosss_memo_lies_beside_the_crown_while_it_is_picked() -> void:
+	var view := await _stand_after(_last())
+	var crown := String(_options()[0])
+	view.tell(_boss([0, 3]))
+	assert_null(view.memo)
+	view.select(crown)
+	assert_not_null(view.memo)
+	assert_eq(view.memo.body.get_child(0).name, &"Power4", "the highest length on top")
+	assert_eq(range(HelixPowers.LENGTHS).filter(view.memo.burns), [1, 2, 4])
+	assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(view.memo.position, view.memo.size)))
+	assert_true(view.memo.is_in_group(MotionSkip.GROUP), "a press lays it down at once")
+	view.memo.back.pressed.emit()
+	assert_null(view.memo)
+	assert_eq(view.selected_id, "")
+	view.select(crown)
+	watch_signals(view)
+	view.memo.go_in.pressed.emit()
+	assert_signal_emitted_with_parameters(view, "node_confirmed", [crown])
+
+
+func test_the_first_choice_is_seen_from_the_street_and_the_next_from_higher_up() -> void:
+	var view := await _stand_after(0)
+	var climb := view.climb()
+	var first := EyePose.seeing(climb.decision_state("", _options())["stand"])
+	assert_true((view.rig as HelixRouteRig).on_street, "its houses are in the picture")
+	view = await _stand_after(1)
+	assert_gt(EyePose.seeing(climb.decision_state(_game.stage.run.current, _options())["stand"]).eye.y, first.eye.y)
+
+
+func test_the_core_is_glass_only_while_a_run_climbs_it_and_its_low_rooms_wait_for_the_street() -> void:
+	var view := await _stand_after(1)
+	var core := World.of_session().core
+	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 1.0)
+	var rig := view.rig as HelixRouteRig
+	var signs := rig._signs.duplicate()
+	assert_gt(signs.size(), 0, "Solace's name stands on its towers")
+	var climb := view.climb()
+	assert_true(climb.is_low(""))
+	assert_true(climb.is_low(_game.stage.run.current))
+	assert_false(climb.is_low(str((_game.gs.c.street.layers[climb.rungs - 1][0] as StreetNodeState).id)), "from high up the street is not near")
+	view.rig.free()
+	assert_eq(core.materials()[0].get_shader_parameter(&"glass"), 0.0, "the city has its own look again")
+	await get_tree().process_frame
+	assert_false(signs.any(is_instance_valid), "and no sign of the climb is left in it")
+
+
+func test_a_line_stops_where_a_bridge_hides_it() -> void:
+	var view := await _stand_after(1)
+	var rig := view.rig as HelixRouteRig
+	var core := rig.climb().core
+	var metre := World.of_session().look.metre
+	var floor := float(rig.climb().bridges()[0])
+	var mid := (core.strand(floor, 0) + core.strand(floor, 1)) * 0.5 * metre + Vector3.UP * metre
+	var eye := World.of_session().camera.transform().origin
+	assert_true(rig.behind_bridge(eye.lerp(mid, 1.3)), "behind it")
+	assert_false(rig.behind_bridge(eye.lerp(mid, 0.8)), "before it")
+
+
+func test_four_rooms_of_a_step_are_two_windows_on_each_strand_with_a_bridge_to_the_next_step() -> void:
+	assert_eq([0, 1, 2, 3].map(func(i: int) -> Vector2i: return HelixRouteData.place_in_step(i, 4)), [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(0, 1)])
+	assert_eq([0, 1].map(func(i: int) -> Vector2i: return HelixRouteData.place_in_step(i, 2)), [Vector2i(1, 0), Vector2i(0, 0)])
+	var counts := [3, 4, 4, 3, 4, 2, 4, 3, 4, 1]
+	var nodes: Array = []
+	var edges: Array = []
+	for l in counts.size():
+		for i: int in counts[l]:
+			nodes.append({"id": "%d_%d" % [l + 1, i], "layer": l + 1, "index": i, "type": "router", "elite": false})
+			for j: int in counts[l + 1] if l + 1 < counts.size() else 0:
+				edges.append({"a": "%d_%d" % [l + 1, i], "b": "%d_%d" % [l + 2, j]})
+	var climb := HelixRouteData.of_ladder(World.of_session(), {"nodes": nodes, "edges": edges, "layers": 10}, "solace")
+	assert_eq(climb.error, "")
+	assert_true(climb.paired)
+	assert_false(climb.is_gate("1_0"), "its first rooms are windows")
+	assert_true(climb.is_crown("10_0"))
+	var spots := {}
+	for id: String in climb.rooms():
+		spots[(climb.rooms()[id]["window"] as Transform3D).origin.snappedf(0.1)] = true
+		if not climb.is_crown(id):
+			assert_false(int(climb.rooms()[id]["floor"]) in climb.bridges(), "%s is on no bridge's floor" % id)
+	assert_eq(spots.size(), nodes.size(), "no two rooms share a window")
+	assert_eq(range(1, 10).map(climb.floor_of), [1, 4, 7, 10, 13, 16, 19, 22, 25])

@@ -183,7 +183,7 @@ func shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
 func set_bulk(share: float) -> void:
 	_bulk = share
 	for q: Dictionary in _fires.values():
-		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"], q["plumes"], q["columns"]]:
+		for m: ShaderMaterial in [q["mat"], q["smoke"], q["scorch"], q["plumes"], q["columns"], (q["band"] as RaidBoardFireBand).material_override]:
 			m.set_shader_parameter(&"bulk", share)
 		if q.has("car"):
 			(q["car"] as Node3D).scale = Vector3.ONE * look.car_long * look.metre * BURNING * share
@@ -239,7 +239,7 @@ func _goes_up(q: Dictionary, foam: Dictionary) -> void:
 	var at: Vector2 = foam["from"]
 	q["boom"] = Vector3(at.x, at.y, takes("FIRE", at.distance_to(q["from"])))
 	var boom := Vector4(at.x * look.metre, at.y * look.metre, look.boom_wide * look.metre, q["boom"].z)
-	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"]]:
+	for m: ShaderMaterial in [q["mat"], foam["mat"], q["columns"], q["plumes"], (q["band"] as RaidBoardFireBand).material_override]:
 		m.set_shader_parameter(&"boom", boom)
 	for m: ShaderMaterial in [q["mat"], foam["mat"]]:
 		m.set_shader_parameter(&"peak", _peak())
@@ -259,7 +259,7 @@ func ends_at(at: Vector2, wait: float) -> void:
 			continue
 		q["last"] = Vector3(at.x, at.y, float(q["age"]) + wait)
 		var last := Vector4(at.x * look.metre, at.y * look.metre, look.number(&"LAST_WIDE") * look.metre, q["last"].z)
-		for m: Variant in [q["mat"], q["foam"]]:
+		for m: Variant in [q["mat"], q["foam"], (q["band"] as RaidBoardFireBand).material_override]:
 			if is_instance_valid(m):
 				(m as ShaderMaterial).set_shader_parameter(&"last", last)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"last_blast", look.number(&"LAST_HIGH"))
@@ -361,7 +361,7 @@ func _points(area: Array, step: float) -> PackedVector2Array:
 		var s: Dictionary = model.data["streets"][i]
 		if area.has(float(s["a"])) == area.has(float(s["b"])):
 			continue
-		var line := model.course(i)
+		var line := model.course(i).duplicate()  # the course belongs to the city
 		if area.has(float(s["b"])):
 			line.reverse()
 		var gone := 0.0
@@ -644,6 +644,8 @@ func _light_up(z: Dictionary, jump: bool) -> Dictionary:
 	q["road"] = hearths
 	_scorch(q, hearths if z.has("spot") else _points(z["area"], CHAR_STEP), from)
 	_smoke(q, z, from)
+	q["band"] = RaidBoardFireBand.new(look, [] as Array[PackedVector2Array] if z.has("spot") else RaidBoardFireBand.lines_of(model, z["area"], look.number(&"PAST_CORNER")), from, func(far: float) -> float: return takes("FIRE", far))
+	(q["node"] as Node).add_child(q["band"])
 	if jump:
 		q["age"] = ALL
 	return q
@@ -906,7 +908,7 @@ func _sweep(delta: float) -> void:
 			if all == _foams:
 				mat.set_shader_parameter(&"pull", pull)
 			if q.has("smoke"):
-				for m: ShaderMaterial in [q["smoke"], q["plumes"], q["columns"], q["under"]["mat"]] + ([] if q["dying"] else [q["scorch"]]):
+				for m: ShaderMaterial in [q["smoke"], q["plumes"], q["columns"], q["under"]["mat"], (q["band"] as RaidBoardFireBand).material_override] + ([] if q["dying"] else [q["scorch"]]):
 					m.set_shader_parameter(&"front", q["age"])
 					m.set_shader_parameter(&"out_share", 1.0 - clampf(float(q["left"]) / GONE, 0.0, 1.0))
 			if q.get("burnt", -1.0) >= 0.0:

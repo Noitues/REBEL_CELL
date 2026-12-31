@@ -256,4 +256,5 @@ func _box_way(e: int) -> Basis:
 func advance(delta: float) -> void:
 	for e: int in down:
 		_fall(e, delta)
+		RaidBoardParts.light_edge((down[e]["node"] as MeshInstance3D).material_override, look.border, _props.low, RaidBoardParts.ROUND, look.box_size.x * look.metre)
 	_shades()

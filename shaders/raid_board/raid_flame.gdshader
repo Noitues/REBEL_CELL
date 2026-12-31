@@ -20,6 +20,7 @@ uniform float over = 0.7; // up close it is drawn this far before what stands th
 uniform vec2 car_flare = vec2(1.7, 0.95); // the flames behind the car as it goes up: so much higher, for so long
 uniform vec3 car = vec3(0.0); // where it stands (world x, z), 1: there is one, and all of its fire is of its size
 uniform float front = 0.0;
+uniform float from_far = 0.55; // on the map the street burns as one band (raid_band.gdshader): only low tongues stand on it
 uniform float bulk = 1.0; // of its size on the map
 uniform float out_share = 0.0;
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
@@ -69,7 +70,7 @@ void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec2 own = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
 	float mass = rb_hash(vec2(seed * 91.0, 9.0)), vary = fract(mass * 37.0);
-	vec2 from_above = own * bulk * step(seed, bulk + 0.05) * mix(1.0, 1.35, step(0.5, mass)) * (1.0 + 0.55 * (1.0 - smoothstep(0.5, 1.4, past)));
+	vec2 from_above = own * bulk * step(seed, bulk + 0.05) * mix(1.0, 1.35, step(0.5, mass)) * (1.0 + 0.55 * (1.0 - smoothstep(0.5, 1.4, past))) * from_far;
 	float down = past < flare.y ? mix(1.0, flare_low, smoothstep(flare.x, flare.y, past)) : mix(flare_low, flare_rest, smoothstep(flare.y, flare.z, past));
 	vec2 there = own * near_size.x * mix(0.85, 1.2, vary) * step(0.2, mass);
 	if (mass > 1.0 - near_size.z) there *= vec2(1.0, near_size.y) * mix(1.0, 1.25, vary); // a few tall tongues out of the low bed

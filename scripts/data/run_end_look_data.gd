@@ -136,6 +136,9 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var word_under_px := 76.0
 ## The word falls out of the picture in this long as the camera goes up to the city (s).
 @export var word_off_s := 0.4
+## A page comes over the street: seconds until photo and word have made room, and how much darker the street is under it.
+@export var aside_s := 0.55
+@export_range(0.0, 1.0) var aside_dark := 0.34
 ## How far a landing knocks the picture (px at 1080) and for how long (s).
 @export var knock_px := 4.0
 @export var knock_s := 0.12
@@ -176,6 +179,14 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var last_halo := 0.16
 
 static var _shipped: RunEndLookData = null
+
+@export_group("The safety net")
+## Photo and word slip so far down (share of the height) and tilt so much (degrees) before the photo is pulled back up; it goes past its place by
+## about `pull_over` of that way. The size of the word at rest.
+@export var slip_deep := 0.42
+@export var slip_tilt := 9.0
+@export var pull_over := 0.16
+@export var caught_px := 44.0
 
 
 ## The shipped look (loaded once, then cached).

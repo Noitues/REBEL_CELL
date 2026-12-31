@@ -172,6 +172,7 @@ static func home_from_end(screen: Control, end: HqCaseFile, city: TitleCity, cha
 	end.propagate_call(&"set_mouse_filter", [Control.MOUSE_FILTER_IGNORE])
 	end.reparent(b)
 	b._end = end
+	b._to_title = true
 	b._change(change, b._file_goes)
 	b._picture.modulate = b._world.modulate
 	return true

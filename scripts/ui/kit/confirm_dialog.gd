@@ -22,6 +22,8 @@ var panel: HudDialogPanel
 var _box: VBoxContainer
 var _room: MarginContainer
 var _field: LineEdit = null
+## What the panel is made of as it comes in.
+var enters := PageTransition.Look.GLASS
 
 ## The dialog's width and the question's width at text scale 1.0 (px).
 const DIALOG_W := 560.0
@@ -58,7 +60,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	custom_minimum_size = Vector2(DIALOG_W * minf(s, MAX_SCALE), 0)
 
 	TextDb.shown_as_given(self)
-	panel = HudDialogPanel.new(tr(title), destructive)
+	panel = _make_panel(tr(title), destructive)
 	add_child(panel)
 	panel.custom_minimum_size.x = custom_minimum_size.x  # W0 SCREENSFIX: the panel is as wide as the dialog, so centering the dialog centers the panel
 	panel.resized.connect(func() -> void: size = panel.size)  # the dialog is as big as its panel
@@ -117,6 +119,11 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	pad.custom_minimum_size = Vector2(0, roundi(UiTheme.SP_M * s))
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(pad)
+
+
+## What the question lies on.
+func _make_panel(title: String, destructive: bool) -> HudDialogPanel:
+	return HudDialogPanel.new(title, destructive)
 
 
 ## A vinyl sticker answer with its caption under it (no system word: the caption is the
@@ -373,7 +380,7 @@ func _ready() -> void:
 	panel.z_index = 1  # (a top-level scrim can still draw late: the panel is drawn over it)
 	PageTransition.open_modal(self)
 	# The panel drops in (Animation pass ANIM-6); a press during the drop completes it.
-	PageTransition.enter(panel, PageTransition.Look.GLASS)
+	PageTransition.enter(panel, enters)
 	# A-077: the hovered (grown, tilted) stickers stay inside the inner frame: measured once the layout is in.
 	for i in FIT_PASSES:
 		await get_tree().process_frame

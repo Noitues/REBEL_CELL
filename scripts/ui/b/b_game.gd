@@ -4,7 +4,7 @@ extends Control
 ## the session's screen, applies the views' intents to the session (rule 4: views never change state) and words
 ## every refusal through BWords. Top bar: save / load (BCampaignSave), seeded restart of a fight, the session log (dev
 ## panel with a raw move line), MENU. S8b's standalone screens are mounted (S8a2): the end screen on the session's end
-## screen (`mounts`), the HQ workshop / recruit as an overlay opened from the map (`open_hq`), the menu as an overlay
+## screen (`mounts`), HQ as an overlay opened from the map (`open_hq`), the menu as an overlay
 ## (`open_menu`). S8c: the raid screens (briefing, raid, aftermath) are BRaidView, four steps.
 
 ## Emitted after every applied intent (tests and the capture tool wait on it): the move and the session's answer.
@@ -37,7 +37,7 @@ const FW_FLAG := "--fw"
 ## FWB32: the dev flag that starts new campaigns on the Takeover netrun fight, for comparison (`godot --path . -- --takeover`).
 const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
-const HQ_PATH := "res://scenes/b/b_hq.tscn"
+const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
@@ -80,6 +80,7 @@ static func warm_covers() -> int:
 	var look: NotebookLook = NotebookLook.shared()
 	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, BHqScreen.DOOR_COVER)
+	n += int((_res(HQ_PATH) as GDScript).call("warm"))
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
 	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
 	return n
@@ -154,6 +155,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 
 ## The World behind a run (slice 1 of the join).
 var stage: BStage = null
+## How a run ends in the picture, up to the city.
+var ending: BRunEnd = null
 
 
 func _ready() -> void:
@@ -171,6 +174,15 @@ func _ready() -> void:
 	stage.page_due.connect(_lay_page)
 	stage.page_leaves.connect(_page_leaves)
 	stage.stands.connect(refresh)
+	ending = BRunEnd.new()
+	ending.intent.connect(func(m: String) -> void: apply_intent(m))
+	ending.over.connect(refresh)
+	ending.bar.connect(_on_stage_ui)
+	ending.fell.connect(func() -> void:
+		if view != null:
+			BView.bury(view)
+		view = null
+		_view_script = null)
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
@@ -190,6 +202,7 @@ func _ready() -> void:
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
+	add_child(ending)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -772,7 +785,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
 		fit_under_bar(_body, _view_script != TITLE_VIEW and _view_script != BCityPage and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
 		if overlay != null and is_instance_valid(overlay):
-			fit_under_bar(overlay, true)
+			fit_under_bar(overlay, not overlay.has_meta("whole_screen"))
 
 
 ## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
@@ -792,7 +805,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 		var op: BOperativeState = g.ss.runner()
 		items.append([TextDb.mark("OPERATIVE"), str(int(run["hp"])), "/%d" % int(run["max"]),
 			(TranslationServer.translate("%s: operative integrity %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
-		caps.append([0, (op.cs if op != null else TranslationServer.translate("RUN")).to_upper(), TranslationServer.translate("The runner on this netrun.")])
+		caps.append([0, (op.cs if op != null else "NETRUN").to_upper(), TranslationServer.translate("The runner on this netrun.")])
 	if run.is_empty():  # M4FIX: one health number per mode: a netrun shows only the operative's integrity, HQ integrity belongs to the map and raids
 		items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
@@ -800,7 +813,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
 	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
 	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
-		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
+		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((" %d more are unbanked until the netrun ends." % unb) if unb > 0 else ""), "banked"])
 	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.roster_cap(),
 		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
 	var dim: Array[StringName] = []
@@ -873,7 +886,20 @@ func refresh() -> void:
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
-	if stage.show_run(gs):
+	if ending.takes(gs, stage, view):
+		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
+			view = null
+			_view_script = null
+		_frame_page(ending.pays_out())
+		_refresh_log()
+		return
+	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
+		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
+			move_child(ending, _body.get_index())
+			_frame_page(true)
+		elif not on_city:
+			ending.drop()
+	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
@@ -894,6 +920,11 @@ func refresh() -> void:
 		return
 	if sc != _view_script:
 		_set_view(sc)
+		if view is BCityPage:
+			(view as BCityPage).brings = ending.hand_over(stage)
+			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
+		if view is BNetrunRewardView and ending.lies_under():
+			ending.lay_loot(view as BNetrunRewardView)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
@@ -1049,16 +1080,17 @@ func _show_mounted(screen: String) -> void:
 		view.call("setup", gs)
 
 
-## Opens the HQ workshop / recruit (S8b `BHqScreen`) over the shown screen; its moves go through the session and
-## come back to it as `show_result`; it closes on BACK or when a move leaves the map (a raid opened, say).
+## Opens HQ, the table of notebooks (HqTable), over the whole of the shown screen; its moves go through the session and
+## come back to it as `show_result`; it closes on Esc or when a move leaves the map (a raid opened, say).
 func open_hq() -> void:
 	if gs == null:
 		return
 	_close_overlay()
-	var hq: Control = (_res(HQ_PATH) as PackedScene).instantiate()
+	var hq := (_res(HQ_PATH) as GDScript).new() as Control
 	hq.name = "HqOverlay"
-	_open_overlay(hq)
 	hq.call("setup", gs)
+	hq.set_meta("whole_screen", true)
+	_open_overlay(hq, false)
 	hq.connect("intent", func(m: String) -> void:
 		var sc: String = gs.c.screen
 		var r: Dictionary = apply_intent(m)
@@ -1069,7 +1101,13 @@ func open_hq() -> void:
 		else:
 			hq.call("show_result", m, r))
 	hq.connect("closed", _close_overlay)
-	hq.connect("tab_requested", open_workshop)
+
+
+## The city map's MARKET door: HQ, with WAR CHEST taken up and open at its ARMORY.
+func open_market() -> void:
+	open_hq()
+	if overlay != null:
+		overlay.call("to_market")  # by name: this script is loaded before the screens' looks are
 
 
 ## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_WEAPONS / TAB_TALENTS / TAB_DOSSIER) over the
@@ -1154,7 +1192,7 @@ func _set_view(sc: Script) -> void:
 		if view.has_signal("hq_requested"):
 			view.connect("hq_requested", open_hq)
 		if view.has_signal("workshop_requested"):
-			view.connect("workshop_requested", open_workshop)
+			view.connect("workshop_requested", open_market.unbind(1))
 		if view is BCityPage:
 			(view as BCityPage).network_requested.connect(open_network)
 			(view as BCityPage).raid_requested.connect(_take_raid)
