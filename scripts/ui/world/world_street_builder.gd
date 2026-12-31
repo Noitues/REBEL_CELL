@@ -110,7 +110,9 @@ func begin(p_street: WorldStreetPlan, art_seed: int, look: WorldLookData, kinds:
 		specs = StreetR2Signs.make(plan, measure))
 	for file in _kit_files():
 		var path := StreetR2Props.KIT_DIR + file + ".glb"
-		if ResourceLoader.load_threaded_request(path) == OK:
+		if not CityMeshes.on_threads():
+			_models.append(load(path))
+		elif ResourceLoader.load_threaded_request(path) == OK:
 			_loads.append(path)
 
 
