@@ -1984,6 +1984,14 @@
 		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_b_save_ahead.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_bag.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
 		}
 	}
 }
