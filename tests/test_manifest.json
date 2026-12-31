@@ -1,6 +1,10 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, importer = the Campaign B importer (tools/import_b, runs in the full suite and with --tier importer), deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+		"res://tests/unit/test_b_city_page.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_life4_traffic.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -881,6 +885,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_levels.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_save.gd": {
 			"seconds": 300.0,
 			"tier": "full"
@@ -923,10 +931,6 @@
 		},
 		"res://tests/unit/test_b7_end_screen.gd": {
 			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_s8b_menu_flow.gd": {
-			"seconds": 10.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_hq_platter.gd": {
@@ -1541,10 +1545,6 @@
 			"seconds": 35.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_phb4_dock_tabs.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_ptt1_wheel_geom.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -1865,6 +1865,14 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_panels_port_rules.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_panels_port.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_panels_pages.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1905,6 +1913,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_answer.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_campaign.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
@@ -1928,6 +1940,10 @@
 		"res://tests/unit/test_raid_left.gd": {
 			"seconds": 55.0,
 			"tier": "full"
+		},
+		"res://tests/unit/test_picture_quality.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
 		}
 	}
 }

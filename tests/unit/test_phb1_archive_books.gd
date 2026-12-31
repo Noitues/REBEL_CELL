@@ -1,7 +1,6 @@
 extends GutTest
 ## PHB1 (designer 2026-11-28): the ARCHIVE's seen / owned marks and incident reports (BArchiveLog: derived from the campaign, raise
-## only, saved and merged back), the dossier's masking of an unmet entry and its look-up page, the dock's open / close and the
-## right-click tag.
+## only, saved and merged back), the dossier's masking of an unmet entry and its look-up page and the right-click tag.
 
 
 func _session() -> BCampaignSession:
@@ -94,51 +93,4 @@ func test_the_dossier_hides_an_unmet_entry_and_looks_one_up() -> void:
 	for k in BDossierScreen.KINDS:
 		assert_gt(d.rows(k).size(), 0, k + " has entries")
 	await wait_frames(2)
-	BView.free_buried()
-
-
-func test_the_dock_opens_and_closes_a_book_and_looks_up() -> void:
-	var g: BCampaignSession = _session()
-	var host := Control.new()
-	host.size = Vector2(1280, 720)
-	add_child_autofree(host)
-	var books := BHudBooks.new()
-	host.add_child(books)
-	books.set_session(g)
-	assert_true(books.visible)
-	assert_true(books.open_roster(), "ROSTER opens")
-	assert_eq(books.open_id, BHudBooks.ROSTER)
-	assert_false(books.open_archive(), "one book at a time")
-	books.close_now()
-	assert_eq(books.open_id, &"")
-	assert_true(books.lookup(BDossierScreen.KIND_STICKERS, String(g.c.crew[0].deck[0].k)), "a look-up opens the ARCHIVE")
-	assert_eq(books.open_id, BHudBooks.ARCHIVE)
-	assert_eq(books.dossier.kind, BDossierScreen.KIND_STICKERS)
-	books.close_now()
-	books.set_session(null)
-	assert_false(books.visible, "no campaign, no books")
-	assert_false(books.open_roster())
-	await wait_frames(2)
-	BView.free_buried()
-
-
-## PT5a: each open book wears a CLOSE sticker that closes it.
-func test_an_open_book_has_a_close_sticker_that_closes_it() -> void:
-	var g: BCampaignSession = _session()
-	var host := Control.new()
-	host.size = Vector2(1280, 720)
-	add_child_autofree(host)
-	var books := BHudBooks.new()
-	host.add_child(books)
-	books.set_session(g)
-	for which in [BHudBooks.ROSTER, BHudBooks.ARCHIVE]:
-		assert_true(books.open_roster() if which == BHudBooks.ROSTER else books.open_archive())
-		await wait_frames(2)
-		books.complete_motion()
-		var cs: Node = books.get_node_or_null("CloseSticker")
-		assert_not_null(cs, "%s wears a CLOSE sticker" % which)
-		(cs as VerbSticker).pressed.emit()
-		books.complete_motion()
-		assert_eq(books.open_id, &"", "CLOSE shuts the %s" % which)
-		assert_null(books.get_node_or_null("CloseSticker"))
 	BView.free_buried()

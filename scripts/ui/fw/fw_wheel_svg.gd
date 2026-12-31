@@ -318,6 +318,8 @@ static func _hub(m: Dictionary, cx: float, cy: float, r: float) -> String:
 		var y0: float = cy + sin(t) * (r - 4)
 		var ln: float = 10 + rr.next() * 26
 		s += "<path d=\"M%s,%s L%s,%s\" stroke=\"#050407\" stroke-width=\"%s\" stroke-linecap=\"round\"/>" % [f1(x0), f1(y0), f1(cx + cos(t) * (r + ln)), f1(cy + sin(t) * (r + ln)), f1(3 + rr.next() * 4)]
+	if bool(m.get("bare_hub", false)):  # a lost fight: nobody counts any more (LockLosing)
+		return s
 	s += _splat(cx, cy, r * 0.9, ["#ff3fc0", "#1fe0ff", "#c6ff2e", "#ffd21f"], rr, 22)
 	s += tx(cx, cy - 38, "TURN %d" % int(m.get("turn", 1)), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"], "ls": 2})
 	s += tx(cx - 24, cy + 12, str(int(m.get("ours_owned", 0))), {"f": fonts["FSTEN"], "w": 900, "fs": 50, "c": wv["you"], "st": wv["ink"], "sw": 6})

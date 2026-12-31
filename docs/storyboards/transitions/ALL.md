@@ -5,7 +5,7 @@ Made from `tools/transition_lab/all_transitions.json` by `tools/transition_lab/a
 
 **Film one:** `bash tools/cloud/render.sh <out.avi> 12 res://tools/transition_lab/all_transitions.tscn -- --play <id> --quit [--version "<version>"]`; on the designer's computer the same scene and arguments behind `python tools/run_windowed.py --log <file> --`.
 
-In the game 12, lab only 70, missing 28. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
+In the game 16, lab only 70, missing 24. "In the game": the game plays it today. "Lab only": built, not joined to the game. "Missing": not built on this branch; where it can be played all the same, it shows what stands there today.
 
 ## Title and doors
 | Id | What | State | Versions | Note |
@@ -99,10 +99,10 @@ In the game 12, lab only 70, missing 28. "In the game": the game plays it today.
 ## Panels, always within reach
 | Id | What | State | Versions | Note |
 |---|---|---|---|---|
-| P1 | Pause, options, codex | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 5 of the join. |
-| PA | A panel opens | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 2 of the join. |
-| PB | From one panel to another | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 2 of the join. |
-| PC | A panel closes | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 2 of the join. |
+| P1 | Pause, options, codex | in the game | in a fight |  |
+| PA | A panel opens | in the game | in a fight |  |
+| PB | From one panel to another | in the game | in a fight |  |
+| PC | A panel closes | in the game | in a fight |  |
 | PR | Panels in the middle of a raid | lab only | now |  |
 | PW | HQ in the middle of the dive into a street | missing | nothing to play | Its scene played the old game, which is gone; it comes back with slice 5 of the join. |
 
@@ -185,10 +185,6 @@ In the game 12, lab only 70, missing 28. "In the game": the game plays it today.
 - **E1f A run's end as one flight, from the fight's last turn to the city**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
 - **F8 Raid in the middle of a run**: dropped with the old rules
 - **H2 Gate to boss: the boss in his phases**: Its scene played the old game, which is gone; the fight in their HQ comes with slice 3 of the join.
-- **P1 Pause, options, codex**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
-- **PA A panel opens**: Its scene played the old game, which is gone; it comes back with slice 2 of the join.
-- **PB From one panel to another**: Its scene played the old game, which is gone; it comes back with slice 2 of the join.
-- **PC A panel closes**: Its scene played the old game, which is gone; it comes back with slice 2 of the join.
 - **PW HQ in the middle of the dive into a street**: Its scene played the old game, which is gone; it comes back with slice 5 of the join.
 - **K7 ROADBLOCK FOR GOOD**: its own beats are not built here yet: plays the plain version
 - **K9 SPILL**: its own beats are not built here yet: plays the plain version

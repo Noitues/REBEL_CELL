@@ -139,13 +139,18 @@ func _sorted_wedges() -> Array:
 
 ## The sticker polygon of wedge `w` in this control's coordinates (the die-cut edge), empty without a platter.
 func sticker_polygon(w: int) -> PackedVector2Array:
-	if platter == null or platter.wedge_count() <= 0 or platter.look == null:
+	return sector_of(platter, size, w)
+
+
+## The same for a wheel of `on` drawn into a control of `box` px.
+static func sector_of(on: HqPlatter, box: Vector2, w: int) -> PackedVector2Array:
+	if on == null or on.wedge_count() <= 0 or on.look == null:
 		return PackedVector2Array()
-	var side: float = minf(size.x, size.y)
-	var span: float = 360.0 / float(platter.wedge_count())
-	var r0: float = platter.look.r_in * side * 0.5
-	var r1: float = platter.look.r_out * side * 0.5
-	return HqStickerKit.sector(size * 0.5, r0, r1, platter.wedge_deg(w), span, HqStickerKit.W_ARC_STEPS)
+	var side: float = minf(box.x, box.y)
+	var span: float = 360.0 / float(on.wedge_count())
+	var r0: float = on.look.r_in * side * 0.5
+	var r1: float = on.look.r_out * side * 0.5
+	return HqStickerKit.sector(box * 0.5, r0, r1, on.wedge_deg(w), span, HqStickerKit.W_ARC_STEPS)
 
 
 func _point(deg: float, share: float, side: float) -> Vector2:

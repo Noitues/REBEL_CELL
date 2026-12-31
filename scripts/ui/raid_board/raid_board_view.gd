@@ -557,7 +557,10 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at() + marks.sticker_round(_trap), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0), _stand_of(q))
+	var off := marks.held_at() + marks.sticker_round(_trap)
+	for t: Dictionary in marks.frame().get("traps", []):  # the ones that only lie there too
+		off.append_array(marks.sticker_round(int(t["corner"])))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], off, Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0), _stand_of(q))
 
 
 ## How the camera stands for look `q`: turned to the side its part asks for.
@@ -1255,7 +1258,7 @@ func _tell_map(p: Vector2) -> void:
 	var u := marks.unit_at(p) if marks.hands.held == "" else {}
 	if not u.is_empty():
 		var q := model.book.of("units", String(u["kind"]))
-		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+		tip.tell(on, tr(String(q.get("name", ""))), unit_words(u), true)
 		return
 	if marks.pointed["what"] == "site":
 		var site: Dictionary = model.data["sites"][int(marks.pointed["id"])]
@@ -1267,6 +1270,21 @@ func _tell_map(p: Vector2) -> void:
 		tip.tell(on, tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
 		return
 	tip.drop()
+
+
+## What pointing at unit `u` tells: on the map who stands on its corner, that it walks the wrong way, and what its kind does.
+func unit_words(u: Dictionary) -> String:
+	var lines := PackedStringArray()
+	var here := marks.heaps.who(int(u["corner"]))
+	if stage.near() < 0.5 and (here.size() > 1 or int(here.get(u["kind"], 0)) > 1):
+		var each := PackedStringArray()
+		for kind: String in here:
+			each.append("%dx %s" % [here[kind], tr(String(model.book.of("units", kind).get("name", "")))])
+		lines.append(", ".join(each))
+	if marks.turned_round(u):
+		lines.append("Walks the wrong way.")
+	lines.append(tr(String(model.book.of("units", String(u["kind"])).get("says", ""))))
+	return "\n".join(lines)
 
 
 ## Which combos are on the page at frame `i`: those of raids before, and those landed so far.
@@ -1350,9 +1368,11 @@ func press(p: Vector2) -> bool:
 
 ## What a click on screen pixel `p` is meant for while something still plays: a trap that can go off, or a place for what is in hand.
 func wanted(p: Vector2) -> Dictionary:
-	if _waits or marks.missing.has(RaidBoardMarks.PIECES):
+	if _waits:
 		return RaidBoardHands.NOTHING
 	var at := marks.hands.aim(p)
+	if marks.missing.has(RaidBoardMarks.PIECES) and at["what"] != "corner":  # the traps lie there from the start, the rest is not drawn yet
+		return RaidBoardHands.NOTHING
 	var springs: bool = marks.hands.move(at).get("do", "") in ["spring", "again"]
 	return at if springs or (marks.hands.held != "" and at["what"] != "") else RaidBoardHands.NOTHING
 

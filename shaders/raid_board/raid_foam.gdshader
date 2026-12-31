@@ -25,6 +25,8 @@ uniform float knee = 0.2; // how high it stands round a tall one (share of its r
 uniform float low_knee = 0.14; // and round what is low
 uniform float low_hollow = 2.3; // so much wider is the hollow there
 uniform float round_as = 0.8; // 0: lumps as they were cut, 1: bubbles
+uniform float froth_size = 0.5; // small bubbles up close: the room of one (world units), and how big a lump must be to have them
+uniform float froth_from = 0.55;
 uniform float lump = 0.5; // the size of its lumps up close, over what `bulk` makes of them
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
@@ -33,8 +35,9 @@ uniform float last_runs = 0.55; // seconds the last of a flashover takes to its 
 uniform float white = 0.15; // it is white so near to where it goes up (share of how far that reaches), nowhere else
 uniform float over = 8.0; // it swells over the edges of the low roofs beside it (world units towards the camera)
 varying float seed;
-varying float flat_one; // 1: a sheet or tongue of it, that has no line of its own
+varying float flat_one; // 1: a sheet of it, that has no line of its own
 varying float away;
+varying float big; // how big this lump is (world units)
 varying float heart; // 1: right where that went up, for a blink: white
 varying float blaze; // 1: in the flash of a flashover
 varying float heat; // 0 whole, 1 eaten
@@ -50,6 +53,20 @@ varying vec3 round_way;
 // How high the whole of it lies at world point `p`: hills wider than any one lump.
 float swell(vec2 p) {
 	return rb_noise(p * 0.17 + 3.0) * 0.7 + rb_noise(p * 0.42 + 8.0) * 0.3;
+}
+
+// Small bubbles on a lump at `p` (its way out, in bubbles): the way out of the nearest one (x, y, z) and how far out on it (w; over 1: none there).
+vec4 froth(vec3 p) {
+	vec4 best = vec4(0.0, 1.0, 0.0, 2.0);
+	vec3 first = floor(p - 0.5);
+	for (int i = 0; i < 8; i++) {
+		vec3 cell = first + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1));
+		float a = rb_hash(cell.xy + cell.z * 17.3), b = rb_hash(cell.yz + cell.x * 11.9 + 5.0), c = rb_hash(cell.zx + cell.y * 13.7 + 9.0);
+		vec3 off = p - cell - 0.3 - 0.4 * vec3(a, b, c);
+		float d = length(off) / mix(0.28, 0.62, fract(a * 7.0 + b));
+		if (d < best.w) best = vec4(off, d);
+	}
+	return best;
 }
 
 void vertex() {
@@ -74,14 +91,10 @@ void vertex() {
 	bite = burnt < 0.0 ? -1.0 : eaten;
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs
 	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * length(VERTEX), 0.35);
-	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * 0.94, round_as * (1.0 - flat_one)); // bubbles are round: no stone's corners in their outline
+	VERTEX = mix(VERTEX, normalize(vec3(UV, UV2.x)) * 0.94, max(round_as, flat_one)); // foam is round everywhere, sheets of it too: no corners in its outline
 	float least = mix(1.0, lump, close * (1.0 - flat_one));
 	VERTEX *= pow(bulk, 0.5) * least * max(0.0, grown * (1.0 - melt) * (1.0 - mix(1.0, 0.75, bulk * bulk) * smoothstep(0.3, 1.0, heat)));
-	float lengthy = length(MODEL_MATRIX[0].xyz) / length(MODEL_MATRIX[2].xyz);
-	if (lengthy > 1.6) { // a tongue: thick at the root, thrown out long, then pulled back
-		VERTEX.yz *= mix(1.2, 0.34, smoothstep(-0.35, 0.5, VERTEX.x / max(0.001, pow(bulk, 0.5) * least * grown)));
-		VERTEX.x *= mix(1.5, 0.72, smoothstep(0.2, 1.1, ran));
-	}
+	big = length(MODEL_MATRIX[0].xyz) * pow(bulk, 0.5) * least;
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	at.y = foot.y * mix(1.0, 0.7, close) + (at.y - foot.y);
 	at.y *= mix(1.0, 0.55 + 0.95 * swell(at.xz), close);
@@ -122,13 +135,24 @@ void fragment() {
 	float e = 0.9, here = swell(at.xz);
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
 	vec3 own_way = normalize(mix(way, normalize(round_way), mix(0.5, 0.86, close)));
-	float lit = dot(normalize(mix(own_way, hill, 0.18 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
-	vec3 held = lit > 0.58 ? vec3(1.22, 1.24, 1.2) : (lit > 0.12 ? vec3(0.46, 0.66, 0.66) : vec3(0.13, 0.25, 0.3));
+	float wet = close * (1.0 - step(0.0, bite)); // what does not burn has no facets up close: it is round, and small bubbles sit on it
+	vec3 ball = normalize(round_way);
+	own_way = normalize(mix(own_way, ball + 0.2 * (rb_noise(at.xz * 2.6 + at.y * 2.0) - 0.5), wet));
+	vec4 small = wet > 0.5 && flat_one < 0.5 && big > froth_from ? froth(ball * big / froth_size + seed * 23.0) : vec4(0.0, 1.0, 0.0, 2.0);
+	vec3 sun = normalize(vec3(-0.5, 0.75, 0.42));
+	float lit = dot(normalize(mix(own_way, hill, 0.18 * close)), sun), under = lit;
+	if (small.w < 1.0) { // a bubble stands out of its lump: at most one tone darker than that, or it would be a hole
+		own_way = normalize(ball * 0.75 + normalize(small.xyz) * small.w);
+		lit = max(dot(own_way, sun), under > 0.58 ? 0.2 : under - 0.3);
+	}
+	vec3 held = lit > 0.58 ? vec3(1.22, 1.24, 1.2) : (lit > 0.12 ? (small.w < 1.0 ? vec3(0.66, 0.86, 0.86) : vec3(0.46, 0.66, 0.66)) : vec3(0.13, 0.25, 0.3));
 	vec3 col = tone * mix(lit > 0.66 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
-	col *= mix(0.8 + 0.4 * each, 0.9 + 0.2 * each, close); // no two facets alike, some of them cream
-	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each));
-	if (dot(normalize(round_way), normalize(vec3(-0.42, 0.86, 0.3))) > 0.955 && flat_one < 0.5) col = mix(col, vec3(1.35, 1.4, 1.38), close); // a wet glint on every bubble
+	col *= mix(0.8 + 0.4 * each, mix(0.9 + 0.2 * each, 0.95 + 0.1 * fract(seed * 7.0), wet), close); // no two facets alike, some of them cream
+	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each) * (1.0 - wet));
+	if (small.w > 0.9 && small.w < 1.0 && lit < 0.58) col *= 0.82; // a soft fold on its far side
+	if (wet > 0.5 && under < 0.3 && small.w > 1.0 && rb_noise(at.xz * 1.5 + 21.0) * 0.6 + rb_noise(at.xz * 3.1 + at.y) * 0.4 > 0.54) col = ink * 1.3; // holes between the heaps
+	if (dot(own_way, normalize(vec3(-0.42, 0.86, 0.3))) > 0.955 && flat_one < 0.5) col = mix(col, vec3(1.35, 1.4, 1.38), close); // a wet glint on every bubble
 	float low = smoothstep(0.5, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, mix(0.5, 0.85, close), low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), max(step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4, mix(0.5, 0.15, close) * step(0.55, low)));

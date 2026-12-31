@@ -17,6 +17,7 @@ var _at := Vector2.INF
 var _pick := 1.0
 var _picked_at := Vector2.INF
 var _going: Dictionary = {}  # site -> {t: seconds since the sign set off (less than 0: not yet), from: px, takes: seconds it is on its way}
+var _leans: Dictionary = {}  # site -> how far its light leans aside (radians)
 var _sunk: Dictionary = {}  # site -> how far its light is down while its person is in hand
 var _gifts: Array[Dictionary] = []  # {kind, from: px, t}
 var _ghosts: Array[Dictionary] = []  # posts at the edge of the map that are not there any more: {i, at, who}
@@ -77,8 +78,33 @@ func light_of(who: String) -> Vector2:
 		if q["who"] == who:
 			var k := view.marks.k()
 			var scale := view.look.beacon_px * k / 100.0
-			return q["at"] - Vector2(0, view.look.site_px * k * 0.6 + (RaidBeaconLayer.PAD_PX.y - (RaidBoardBeacon.SIGN_TOP + RaidBoardBeacon.CONE_TOP) * 0.5) * scale)
+			return _sign_at(q["at"] - Vector2(0, view.look.site_px * k * 0.6), scale, _leans.get(q["i"], 0.0))
 	return Vector2.INF
+
+
+## Where the sign of the light over `foot` is (px) when it leans by `lean` (radians).
+func _sign_at(foot: Vector2, scale: float, lean: float) -> Vector2:
+	return foot + Vector2(0, -(RaidBeaconLayer.PAD_PX.y - (RaidBoardBeacon.SIGN_TOP + RaidBoardBeacon.CONE_TOP) * 0.5) * scale).rotated(lean)
+
+
+## How far the light over `at` has to lean so that its sign is not on the way they take: not at all, to the right, to the left.
+func _wants_lean(at: Vector2) -> float:
+	var k := view.marks.k()
+	var foot := at - Vector2(0, view.look.site_px * k * 0.6)
+	var lean := deg_to_rad(_n(&"POST_LEAN"))
+	for a: float in [0.0, lean, -lean]:
+		if view.marks.route.off(_sign_at(foot, view.look.beacon_px * k / 100.0, a)) >= _n(&"POST_LEAN_CLEAR") * k:
+			return a
+	return 0.0
+
+
+func _lean_all(delta: float) -> void:
+	if view.stage.near() > 0.5:
+		return  # the way is not seen down there
+	for q in _posts():
+		if q["who"] != "":
+			var wants := _wants_lean(q["at"])
+			_leans[q["i"]] = wants if Settings.reduce_motion or not _leans.has(q["i"]) else move_toward(_leans[q["i"]], wants, deg_to_rad(_n(&"POST_LEAN")) * delta / _n(&"POST_LEAN_SECONDS"))
 
 
 func takes(what: StringName) -> bool:
@@ -174,6 +200,7 @@ func advance(delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
 	_see_hand(delta)
+	_lean_all(delta)
 	for who: String in _flashes.keys():
 		_flashes[who] = float(_flashes[who]) + delta
 		if float(_flashes[who]) >= (_n(&"POWER_STILL") if Settings.reduce_motion else _n(&"POWER_FLASH") + _n(&"POWER_FADES")):
@@ -325,12 +352,16 @@ func _person(on: Control, q: Dictionary, r: float, beat: float, alpha: float) ->
 	if rise <= 0.0:  # they are in hand: the post is theirs, but empty
 		_empty(on, q["at"], r, false, alpha)
 		return
-	RaidBoardBeacon.light(on, tex, at, scale, RaidBeaconLayer.frame_at(view.marks._t), rise, flare, alpha)
+	var lean: float = _leans.get(q["i"], 0.0)
+	on.draw_set_transform(at, lean)
+	RaidBoardBeacon.light(on, tex, Vector2.ZERO, scale, RaidBeaconLayer.frame_at(view.marks._t), rise, flare, alpha)
 	if _flashes.has(q["who"]):
 		var up := 1.0 if Settings.reduce_motion else clampf(float(_flashes[q["who"]]) / _n(&"POWER_FLASH"), 0.0, 1.0)
-		RaidBoardBeacon.answer(on, at, scale, up, _fades(q["who"]), Palette.class_accent(view.look.beacon_hue.get(StringName(cls), &"")))
+		RaidBoardBeacon.answer(on, Vector2.ZERO, scale, up, _fades(q["who"]), Palette.class_accent(view.look.beacon_hue.get(StringName(cls), &"")))
+	on.draw_set_transform(Vector2.ZERO)
 	if tag > 0.0:
-		view.marks._name(at + Vector2(view.look.site_px * 1.35 * view.marks.k() + 22 * view.marks.k(), -RaidBeaconLayer.FRAME_PX.y * scale * 0.45), q["who"], Color(view.look.border, tag * alpha))
+		var beside := maxf(0.0, _sign_at(at, scale, lean).x - at.x)
+		view.marks._name(at + Vector2(beside, 0) + Vector2(view.look.site_px * 1.35 * view.marks.k() + 22 * view.marks.k(), -RaidBeaconLayer.FRAME_PX.y * scale * 0.45), q["who"], Color(view.look.border, tag * alpha))
 
 
 ## How much of the answer of `who` is still seen.
