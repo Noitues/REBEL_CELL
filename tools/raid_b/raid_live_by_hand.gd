@@ -7,10 +7,13 @@ extends "res://tools/raid_board_lab/raid_by_hand.gd"
 const RAIDS := "res://tests/fixtures/raid_b/raids/"
 const RULES := preload("res://content/config/raid_b.tres")
 
+const HURRY := 12.0
 var _live := RaidLive.new()
 var _judge := RaidBJudge.new()
 ## The moves it is to play (RaidWinner); empty: those of the plain player.
 var _script: Array[Dictionary] = []
+## The first so many moves go by quickly (`--hurry=57`), for a film of what comes then.
+var _hurry := 0
 ## How often the rules said no.
 var _nos := 0
 
@@ -77,6 +80,7 @@ func _play() -> void:
 
 
 func _wish(refused: Array[Dictionary]) -> Dictionary:
+	Engine.time_scale = HURRY if _live.moves.size() < _hurry else 1.0
 	if _live.moves.size() >= _script.size() or not refused.is_empty():
 		return RaidLivePlayer.next(_live, refused)
 	var move := _script[_live.moves.size()]

@@ -182,6 +182,8 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
 	assert_eq(page.round.view.model.raid["way"], way, "the same one as before DEFEND")
+	assert_true(page.raid.trip.coming.hand.said, "the city has said it: its line goes solid, no other is drawn")
+	assert_eq(page.raid.trip.coming.hand._lines[0].at(0.0), RaidLine.even(way), "and lies in the streets from the start")
 	raid.trip.coming.to_the_posts.emit()
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)

@@ -22,6 +22,8 @@ uniform float neon_share = 0.34; // roofs with a neon edge, in the close look
 uniform vec3 ink : source_color = vec3(0.012, 0.012, 0.03);
 uniform float facet = 21.0;
 varying vec3 at;
+uniform vec4 shows[12]; // units where they are drawn (world x, z, reach): no house between them and the camera stays up
+const float GIVES = 9.0; // metres on which a house sinks as one of them comes behind it
 varying vec3 out_dir;
 varying vec3 light;
 varying float up;
@@ -45,8 +47,18 @@ void vertex() {
 		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre), o = open_at.xy - CUSTOM1.xy;
 		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
 		sunk = step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
-		VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	}
+	if (low > 0.0 && CUSTOM1.z > 0.0) { // the same for every unit, softly: they walk
+		vec3 eye = INV_VIEW_MATRIX[2].xyz;
+		vec2 back = -eye.xz / eye.y * max(0.0, CUSTOM1.w - cut * metre);
+		for (int i = 0; i < 12; i++) {
+			vec2 o = shows[i].xy - CUSTOM1.xy;
+			float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
+			float reach = shows[i].z + CUSTOM1.z * 0.62;
+			sunk = max(sunk, (1.0 - smoothstep(reach, reach + GIVES * metre, distance(o, back * along))) * step(0.12, along) * step(0.0001, shows[i].z) * low);
+		}
+	}
+	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.09), sunk);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_dir = NORMAL;
 	from_mid = vec3((at.xz - CUSTOM1.xy) / metre, CUSTOM1.z / metre);
