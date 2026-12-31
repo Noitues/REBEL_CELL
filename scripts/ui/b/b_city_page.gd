@@ -128,7 +128,7 @@ func _open_person(person: int, level: bool) -> void:
 	LevelWay.open(round.view, person, facts.people[person], level)
 
 
-## The city says to the panels that it has the screen. The panels hear of the campaign from `BGame` alone: what the city says of itself is taken back.
+## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
 func _no_tabs() -> void:
 	var p := WorldPanels.place()
 	while p != null and is_ancestor_of(p.node):
