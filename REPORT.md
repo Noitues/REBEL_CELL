@@ -1,5 +1,19 @@
 # Report of group runend (newest first)
 
+## Report 11: buying before a raid is there; the full check so far
+
+**Buying before a raid** is on `claude/helper-runend` at 53adc9571c. Film `films/port_buy.mp4`, picture `films/port_buy.jpg`.
+
+- FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price. "2 OF 3" and "1 OF 2" over them; grey, the price struck out and NOT ENOUGH CREDITS when it is too dear. No other words.
+- A bought piece flies to the upper right, on the very place the raid's own hand has for it. A press there gives it back for what it cost.
+- Bought and given back pieces are inputs of the campaign, so a save keeps them.
+- Tests on this hash: test_b_city_page 11, 0 failing. Before the last small change also test_city_view 19 and test_raid_b_bag 4, 0 failing. The full check of this hash has NOT been run.
+- Not seen yet: the pile going down with the camera to the posts. That needs cityraid's way into the raid, on their branch; the two lines they need are with them.
+
+**Saves read ahead (your ruling A):** `BSaveAhead` is there and tested (3, 0 failing), not joined to the title. Doors is changing the title and the loading right now, so I sent them the three places to call it and touch neither.
+
+**The full check of 16ba4eb0d** (batch 25 merged): parse, smoke, import, validate and the changed tests (59) are clean; the first of eight batches has 146 tests, 0 failing. Seven run on. I report the word when they are through, at once if one is red.
+
 ## 2026-12-31, 10: 7c887ed7e was RED. On batch 25 now: 16ba4eb0d, its check is running
 
 - **The word on 7c887ed7e: red**, by two tests: `test_the_climb` (my run's end took a fight lost on the climb; city's `at_their_hq` line mends it) and `test_tools1_bot` (only in the long run, alone it passed; your batch 24 gives the bot's raid its own seed and stops it at a lost campaign). The rest of that run did not finish: one test process was killed for lack of memory, one ran into the one hour limit. No other test had failed up to there.
