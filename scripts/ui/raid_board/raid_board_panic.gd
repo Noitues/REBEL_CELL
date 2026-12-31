@@ -23,6 +23,8 @@ func opening(_model: RaidBoardModel) -> void:
 
 
 func _rest() -> void:
+	if _t < INF:
+		view.stage.stickers.away = false
 	_t = INF
 	_who.clear()
 	_pair.clear()
@@ -44,6 +46,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	if _who.is_empty():
 		return
 	_t = 0.0
+	view.stage.stickers.away = true
 	var least := _n(&"BUMP_MOST")
 	for i in _who.size():
 		for j in range(i + 1, _who.size()):

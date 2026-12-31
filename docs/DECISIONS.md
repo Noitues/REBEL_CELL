@@ -50,6 +50,8 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 ### 2026-12-31 - Acting in five close shots of the raid board (storyboard group "firstnight")
 - The name lands on the worst moment, and that moment throws light. MUTINY: they shoot at their own commander, which rears back; nobody is destroyed, as the rules have it. BLIND PANIC: two run into each other, others shoot into the air, one loop is round all. BOOMERANG: they skid into the foam inside one lit line; the trap's sticker and the beads stay away until the camera leaves. STAMPEDE: the street bursts as they break loose. MARKET DAY: one last car shuts the jam and knocks back who stands there. All of it is view only.
 - A shot's light is steady while it lasts, so that nothing flashes. After a press none of it plays.
+- A unit that is turned round keeps its hollow symbol, but the symbol glows: a bright rim round lit red (`raid_body.gdshader`), also while the city round it is dimmed.
+- No trap sticker lies in the picture during BLIND PANIC and MUTINY (`RaidBoardFlatStickers.away`). BOOMERANG has a hand-drawn loop as the others have. In MARKET DAY no bulb hangs before who is struck, and the car it is thrown against is spun round, its bonnet up.
 - New in `RaidBoardLookData`: `shot_color`. The other numbers are in `content/config/raid_shots/voice.tres` and `above.tres`.
 
 ### 2026-11-17 — Art lane B, B-108 item 1: the raid view's stop seam (art/b108-lane-b)

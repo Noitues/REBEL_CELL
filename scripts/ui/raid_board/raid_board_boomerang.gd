@@ -1,16 +1,15 @@
 class_name RaidBoardBoomerang
 extends RaidBoardPart
 ## Package 5 of the raid board, BOOMERANG: on a step they run back into a trap of ours. It bursts before the first of them: they skid into the foam, lean
-## back against it and are held as they lean. A line of light runs from the trap up the street, round behind the last of them and back to it: that is the
-## combo's loop. Trap sticker and beads are away meanwhile; the trap is ready again as the camera leaves.
+## back against it and are held as they lean. A loop with the trap's light under it is drawn round trap, street and all of
+## them in one go. Trap sticker and beads are away meanwhile; the trap is ready again as the camera leaves.
 ## Its lists and times are in content/config/raid_shots/voice.tres. View only.
 
 const KEY := "boomerang"
-## The line is made of so many points along each side of the street, and round its end.
-const SIDE_POINTS := 24
-const END_POINTS := 12
+## How its loop is drawn by hand (PencilShapes.hand_circle).
+const SEED := 5
 ## The light under it: how wide (px at 1080p) and how strong each of its bands is; its head is so much brighter.
-const GLOW: Array[Vector2] = [Vector2(64.0, 0.13), Vector2(38.0, 0.22), Vector2(18.0, 0.5)]
+const GLOW: Array[Vector2] = [Vector2(56.0, 0.1), Vector2(30.0, 0.18)]
 const HEAD := 20.0
 ## It keeps so far (px) from the edge of the picture.
 const EDGE := 12.0
@@ -199,44 +198,40 @@ func stands(units: Dictionary, _delta: float) -> void:
 
 ## What the name stands over: the line.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
-	return _round() if _t < INF and _way.size() > 1 else PackedVector2Array()
+	var out := curve() if _t < INF else PackedVector2Array()
+	for i in out.size():
+		out[i] = view.stage.city_point(out[i])
+	return out
 
 
-## The line of light (city metres): from the trap up one side of the street, round behind the last of them, and down the other side.
-func _round() -> PackedVector2Array:
+## The loop (px), drawn by hand: long as the street from the trap to behind the last of them, leaning with it, its ends crossing. It does not leave the picture.
+func curve() -> PackedVector2Array:
+	if _way.size() < 2:
+		return PackedVector2Array()
 	var far := 0.0
+	var body := view.stage.px(view.look.body_high * view.stage.bulk)
+	var pts := PackedVector2Array()
 	for id: int in _slides:
 		if view.marks.spots().has(id):
 			far = maxf(far, (view.marks.spots()[id] as Vector2).distance_to(_way[0]))
-	var wide := _n(&"ARC_WIDE")
-	var to := minf(far + _n(&"ARC_BEHIND"), _n(&"ARC_LONG"))
-	var ahead := (_way[1] - _way[0]).normalized()
-	var out := PackedVector2Array()
-	for k in END_POINTS:  # from before the trap to one side
-		out.append(_way[0] + (-ahead * wide).rotated(PI * 0.5 * k / END_POINTS))
-	for k in SIDE_POINTS:
-		out.append(_beside(to * k / (SIDE_POINTS - 1), wide))
-	for k in range(1, END_POINTS * 2):
-		out.append(RaidBoardMarks.along(_way, to) + (ahead.orthogonal() * wide).rotated(PI * k / (END_POINTS * 2)))
-	for k in range(SIDE_POINTS - 1, -1, -1):
-		out.append(_beside(to * k / (SIDE_POINTS - 1), -wide))
-	for k in range(1, END_POINTS + 1):
-		out.append(_way[0] + (-ahead.orthogonal() * wide).rotated(PI * 0.5 * k / END_POINTS))
-	return out
-
-
-## The point `far` along their street and `aside` of its middle.
-func _beside(far: float, aside: float) -> Vector2:
-	return RaidBoardMarks.along(_way, far) + (_way[1] - _way[0]).normalized().orthogonal() * aside
-
-
-## The same in the picture (px): it does not leave it.
-func curve() -> PackedVector2Array:
-	var out := _round() if _way.size() > 1 else PackedVector2Array()
+			for q in RaidBoardMarks.LOOP_CLEARS:
+				pts.append(view.stage.pixel(view.marks.spots()[id]) + q * body)
+	var ends := [view.stage.pixel(_way[0]), view.stage.pixel(RaidBoardMarks.along(_way, minf(far + _n(&"ARC_BEHIND"), _n(&"ARC_LONG"))))]
+	var lean := ((ends[1] as Vector2) - (ends[0] as Vector2)).angle() + _n(&"ARC_LEANS")
+	pts.append_array(PackedVector2Array(ends))
+	for i in pts.size():
+		pts[i] = pts[i].rotated(-lean)
+	var box := PencilShapes.bounds(pts)
+	var half := (box.size * 0.5 * _n(&"ARC_ROOM")).max(Vector2.ONE * view.stage.px(_n(&"ARC_WIDE")))
+	var mid := box.get_center().rotated(lean)
 	var room := Rect2(Vector2.ZERO, view.stage.size).grow_individual(-EDGE, -RaidBoardMarks.TOP_BAR * view.stage.size.y / 1080.0, -EDGE, -EDGE)
-	for k in out.size():
-		out[k] = view.stage.pixel(out[k]).clamp(room.position, room.end)
-	return out
+	var line := PencilShapes.hand_circle(mid, half, SEED, -1.0, lean)
+	var all := PencilShapes.bounds(line)
+	var fits := minf(1.0, minf(room.size.x / all.size.x, room.size.y / all.size.y))
+	var to := (mid + (all.get_center() - mid) * fits).clamp(room.position + all.size * fits * 0.5, room.end - all.size * fits * 0.5)
+	for i in line.size():
+		line[i] = to + (line[i] - all.get_center()) * fits
+	return line
 
 
 func pencils(call: PencilSet) -> void:

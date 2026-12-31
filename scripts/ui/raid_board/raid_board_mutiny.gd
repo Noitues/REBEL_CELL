@@ -34,6 +34,8 @@ func opening(_model: RaidBoardModel) -> void:
 
 
 func _end() -> void:
+	if _t < INF:
+		view.stage.stickers.away = false
 	_t = INF
 	_points = INF
 	_star = -1
@@ -107,6 +109,7 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_end()
 		return
 	_t = 0.0
+	view.stage.stickers.away = view.at_event()
 	_points = points
 	for i in _near.size():
 		_hears[_near[i]] = _n(&"BACK_FIRST") + i * _n(&"BACK_APART")

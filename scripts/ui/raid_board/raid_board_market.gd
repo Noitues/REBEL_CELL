@@ -23,6 +23,17 @@ const LAST_SPINS := 0.9
 const LAST_NEAR := 0.85
 ## The lane it comes by (share of a street's half), that nobody of the jam stands in.
 const LANE_AT := 0.45
+## The bonnet of the car it strikes: how large its slab is (of the slab's size, in car lengths), how long that makes it, and where it hangs. A taxi is a car whose number is in TAXI, as in raid_car.gdshader. And so many splinters fly from each car.
+const BONNET := Vector3(0.25, 0.42, 0.08)
+const BONNET_LONG := 0.32
+const HINGE := Vector3(0.0, 0.2, 0.2)
+const TAXI := Vector2(0.24, 0.42)
+const GLASS := 22
+const BONNET_LIGHT := 1.9
+const BAY := Vector3(0.32, 0.01, 0.2)
+## Cars are drawn so far (world units) towards the camera (RaidBoardJam): what is fixed to one goes with it.
+const CAR_OVER := 0.4
+const BONNET_OVER := 3.0
 
 var _t := INF  # seconds since the trap went off; INF: none is on
 var _starts := 0.0  # when the lights leave the stall
@@ -45,6 +56,9 @@ var _slams := INF  # when the last car strikes
 var _slammed := false
 var _last_way := PackedVector2Array()  # the way it comes (city)
 var _last: MultiMeshInstance3D
+var _wreck: Dictionary = {}  # the car of the jam it is thrown against: mm, i, from: how it stood, stands: how it does now, way: where it is pushed, side: how it is spun
+var _bonnet: MeshInstance3D
+var _bay: MeshInstance3D  # what is black under it
 
 
 func _n(key: StringName) -> float:
@@ -75,6 +89,12 @@ func _clear() -> void:
 	if _last != null:
 		_last.queue_free()
 	_last = null
+	if _bonnet != null:
+		_bonnet.queue_free()
+		_bay.queue_free()
+	_bonnet = null
+	_bay = null
+	_wreck = {}
 	view.stage.lamps.erase(&"stall")
 	view.stage.lamps.erase(&"last")
 
@@ -322,24 +342,96 @@ func _send_last(now: Dictionary) -> void:
 	mat.render_priority = RaidBoardProps.ORDER
 	mat.set_shader_parameter(&"hazard", view.look.jam)
 	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
-	mat.set_shader_parameter(&"over", 0.4)
+	mat.set_shader_parameter(&"over", CAR_OVER)
 	_last.material_override = mat
 	_last.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
 	_last.visible = false
 	view.stage.add_to_city(_last)
+	_find_wreck(spot)
 
 
 ## The lane it comes by is the gap the jam has left.
 func _clear_lane() -> void:
 	for q: Dictionary in view.stage.props.jam.piles.values():
-		var mm := (q["node"] as MultiMeshInstance3D).multimesh
-		for i in mm.instance_count:
-			var at := mm.get_instance_transform(i).origin / view.look.metre
-			for k in _last_way.size() - 1:
-				if Geometry2D.get_closest_point_to_segment(Vector2(at.x, at.z), _last_way[k], _last_way[k + 1]).distance_to(Vector2(at.x, at.z)) < _n(&"LAST_ROOM"):
-					var was := mm.get_instance_custom_data(i)
-					was.a = 1.0
-					mm.set_instance_custom_data(i, was)
+		for i in (q["spots"] as Array).size():
+			if _in_lane(q["spots"][i][0]):
+				(q["node"] as MultiMeshInstance3D).multimesh.set_instance_custom_data(i, RaidBoardJam.told(q["spots"][i], i, true))
+
+
+func _in_lane(at: Vector2) -> bool:
+	for k in _last_way.size() - 1:
+		if Geometry2D.get_closest_point_to_segment(at, _last_way[k], _last_way[k + 1]).distance_to(at) < _n(&"LAST_ROOM"):
+			return true
+	return false
+
+
+## The car of the jam that stands nearest to who is struck, on the side it is thrown to: it takes the blow too, and its bonnet springs up.
+func _find_wreck(spot: Vector2) -> void:
+	var to := (spot - _last_way[-1]).normalized()
+	var least := INF
+	for q: Dictionary in view.stage.props.jam.piles.values():
+		for i in (q["spots"] as Array).size():
+			var car: Array = q["spots"][i]
+			var far := (car[0] as Vector2).distance_to(spot)
+			if float(car[3]) > 1.0 and not _in_lane(car[0]) and ((car[0] as Vector2) - spot).dot(to) > 0.0 and far < least - 0.01:
+				least = far
+				_wreck = {"mm": (q["node"] as MultiMeshInstance3D).multimesh, "i": i, "from": view.stage.props.jam.stands(car), "way": to}
+	if _wreck.is_empty():
+		return
+	var turned := (_wreck["from"] as Transform3D).basis.z  # it is spun the way that shows us its bonnet
+	var lowest := -INF
+	for side: float in [-1.0, 1.0]:
+		var nose := turned.rotated(Vector3.UP, side * _n(&"WRECK_TURNS"))
+		var high := view.stage.pixel(spot + Vector2(nose.x, nose.z)).y
+		if high > lowest:
+			lowest = high
+			_wreck["side"] = side
+	_bonnet = MeshInstance3D.new()
+	_bonnet.mesh = RaidBoardDebris.mesh_of(RaidBoardDebris.SLABS[0])
+	var skin := RaidBoardParts.skin(view.look.car_long * view.look.low_bulk * view.look.metre * BONNET.x, RaidBoardProps.ORDER, true)
+	var kind := fposmod(RaidBoardEffects.luck(int(_wreck["i"]) + 7) * 13.7, 1.0)
+	var tone := (view.look.lamp if kind > TAXI.x and kind < TAXI.y else view.look.pavement).srgb_to_linear() * BONNET_LIGHT
+	skin.set_shader_parameter(&"paint_all", Vector3(tone.r, tone.g, tone.b))
+	for m: ShaderMaterial in [skin, skin.next_pass]:
+		var key := &"line" if m == skin else &"width"
+		m.set_shader_parameter(key, float(m.get_shader_parameter(key)) * 0.4)
+	_bonnet.material_override = skin
+	_bonnet.visible = false
+	view.stage.add_to_city(_bonnet)
+	_bay = MeshInstance3D.new()
+	var hole := BoxMesh.new()
+	hole.size = BAY
+	_bay.mesh = hole
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	black.albedo_color = Palette.VINYL_INK
+	black.render_priority = RaidBoardProps.ORDER + 1
+	_bay.material_override = black
+	_bay.visible = false
+	view.stage.add_to_city(_bay)
+
+
+## The struck car `after` seconds after the blow: pushed, turned and tipped over its wheels, its bonnet up.
+func _shake_wreck(after: float) -> void:
+	if _wreck.is_empty():
+		return
+	var hit := 1.0 - exp(-after * 9.0)
+	var from: Transform3D = _wreck["from"]
+	var way: Vector2 = (_wreck["way"] as Vector2) * _n(&"WRECK_SHOVED") * hit * view.look.metre
+	var ahead := from.basis.z.normalized()
+	var side: float = _wreck["side"]
+	var tips := _n(&"WRECK_TIPS") * hit + 0.14 * exp(-after * 3.5) * sin(after * 15.0) * hit
+	var stands := Transform3D(Basis(Vector3.UP, side * _n(&"WRECK_TURNS") * hit) * Basis(ahead, side * tips) * from.basis, from.origin + Vector3(way.x, 0.7 * tips * view.look.metre * view.look.car_long * view.look.low_bulk * 0.5, way.y))
+	(_wreck["mm"] as MultiMesh).set_instance_transform(_wreck["i"], stands)
+	_wreck["stands"] = stands
+	_bonnet.visible = view.stage.near() > 0.5
+	var size := view.stage.props.bulk
+	_bonnet.transform = stands * Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, -_n(&"BONNET_UP") * (hit + 0.25 * exp(-after * 4.0) * sin(after * 18.0))), HINGE) * Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled_local(BONNET), Vector3(0.0, 0.0, BONNET_LONG * 0.5))
+	_bonnet.position += view.stage.figures.facing.z * BONNET_OVER
+	_bay.visible = _bonnet.visible
+	_bay.transform = stands * Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * Transform3D(Basis.IDENTITY, HINGE + Vector3(0.0, 0.0, BAY.z * 0.6))
+	_bay.position += view.stage.figures.facing.z * BONNET_OVER * 0.9
 
 
 ## How far (0 to 1) the last car has come: faster and faster.
@@ -359,6 +451,8 @@ func _drive_last() -> void:
 	way -= d * _n(&"LAST_BACK") * (1.0 - exp(-after * 9.0))
 	d = d.rotated(LAST_SPINS * (0.35 * smoothstep(0.8, 1.0, came) + 0.65 * (1.0 - exp(-after * 8.0))))
 	_last.multimesh.set_instance_transform(0, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * view.look.car_long * view.look.metre), view.stage.props.world(way, 1.4)))
+	if came >= 1.0:
+		_shake_wreck(after)
 	if came > 0.0 and view.stage.near() > 0.5 and _t < FULL:
 		var nose := view.stage.props.world(way + d * view.look.car_long * view.look.low_bulk * 0.6)
 		view.stage.lamps[&"last"] = Vector4(nose.x, nose.z, _n(&"LAST_REACH") * view.look.metre, _n(&"LAST_LIGHT") * lerpf(1.0, 0.6, smoothstep(0.0, 0.8, after)))
@@ -369,6 +463,11 @@ func _drive_last() -> void:
 		debris.flash(at, _n(&"LAST_FLASH"), view.look.lamp)
 		debris.sparks(at, FLUNG * 2, Vector3(d.x, 0.0, d.y))
 		debris.dust(at, _n(&"LAST_DUST"))
+		debris.glass(at + Vector3.UP * view.look.car_long * view.look.low_bulk * view.look.metre * 0.3, GLASS, Vector3(d.x, 0.0, d.y))
+		if not _wreck.is_empty():
+			var there: Vector3 = (_wreck["from"] as Transform3D).origin
+			debris.glass(there + Vector3.UP * view.look.car_long * view.look.low_bulk * view.look.metre * 0.3, GLASS, Vector3(d.x, 0.0, d.y))
+			debris.sparks(there, FLUNG, Vector3(d.x, 0.0, d.y))
 
 
 ## Who stands there sees it come, throws up its arm, and is knocked back against the others.
@@ -535,7 +634,12 @@ func _light() -> void:
 	while _n(&"BULB_STEP") * px * every < _n(&"BULB_APART") and every < 16.0:
 		every *= 2.0
 	var near := view.stage.near()
+	var feet := Vector4.ZERO
+	if near > 0.5 and _stuck >= 0 and _t < FULL and view.stage.figures._states.has(_stuck):
+		var at := view.stage.props.world(view.stage.figures._states[_stuck]["at"])
+		feet = Vector4(at.x, at.y, at.z, view.look.body_high * view.stage.bulk * view.look.metre)
 	for mat in _mats:
+		mat.set_shader_parameter(&"clear_of", feet)
 		mat.set_shader_parameter(&"front", _front)
 		mat.set_shader_parameter(&"every", every)
 		mat.set_shader_parameter(&"size", maxf(_n(&"BULB_BIG"), _n(&"BULB_LEAST") * view.stage.size.y / 1080.0 / px) * view.look.metre)

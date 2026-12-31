@@ -247,5 +247,8 @@ func test_the_last_car_of_market_day_strikes_as_the_name_comes_and_not_after_a_p
 		else:
 			assert_almost_eq(named, struck, 0.15, "the name lands on it")
 			assert_gt(back, 3.0, "who stands there is knocked back")
+			assert_false(market._wreck.is_empty(), "a car of the jam takes the blow too")
+			var stands: Transform3D = market._wreck["stands"]
+			assert_gt(stands.basis.z.angle_to((market._wreck["from"] as Transform3D).basis.z), 0.5, "and stands crooked")
 		simulate(view, 100, 0.05)
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")

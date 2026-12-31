@@ -686,6 +686,7 @@ func test_in_a_blind_panic_two_collide_under_the_name_and_others_shoot_into_the_
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
 			shots = shots or view.stage.gunfire.on()
+			assert_false(view.stage.stickers.visible, "no sticker lies before them")
 			if pressed and shots:
 				view.finish()
 		assert_true(shots)
@@ -695,6 +696,7 @@ func test_in_a_blind_panic_two_collide_under_the_name_and_others_shoot_into_the_
 		simulate(view, 40, 0.05)
 		assert_false(view.stage.gunfire.on(), "nobody shoots on the map")
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays")
+		assert_false(view.stage.stickers.away, "and the stickers may lie there again")
 
 
 func test_the_street_lights_up_where_the_crowd_breaks_loose() -> void:
