@@ -883,14 +883,21 @@ func _to_the_end(jump: bool) -> void:
 	var at_once := jump or Settings.reduce_motion
 	var takes := look.report_seconds
 	for p in _parts:
-		if p.ending_seconds(_frame) >= 0.0:
-			takes = p.ending_seconds(_frame)
+		var its := p.ending_seconds(_frame)
+		if its >= 0.0:
+			takes = its
 	_report_in = 0.0 if at_once else takes
 	_ending_due = true
 	if at_once:
 		_end(true)
 	if _report_in <= 0.0:
 		_report(at_once)
+
+
+## The camera is so many times as fast on the way it goes now.
+func hurry(pace: float) -> void:
+	_in_takes /= pace
+	_pan_takes /= pace
 
 
 ## How it ended is shown, once the camera is at the door.
