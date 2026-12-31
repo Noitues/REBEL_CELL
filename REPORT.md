@@ -1,5 +1,30 @@
 # Report: city (newest first)
 
+# A COLOUR BELONGS TO AN OWNER: 2c3e772d8
+
+New pairs in `films/pairs/`, before = d2247e70a, 1920x1080, no captions.
+
+- **Pink:** our home's quarter only, brighter than the rest of ours. Findable at once in 4 and 5.
+- **Ours:** amber, gold, warm white, told apart by brightness and grain.
+- **SOLACE:** green, whole, round the tower. Its light gets weaker with its lost powers, but the green has no gaps.
+- **Nobody's:** fine dim windows, few signs, single lit towers. No quarter in one colour. On the map no red roof lamps and no red tail lights: red is danger only.
+- **Late:** only the ground outside is darker; the marker sits at the tower's foot with its light on it; the camera is back just enough that the tower is clear of the Heat bar.
+- **After a win:** the new place keeps a warmer edge until the next win or a loss.
+- **Raid announced:** their start is clear of DEFEND (the camera now takes it in as soon as the rules have found it). A thinner red line leads from SOLACE HQ, round our ground, to that start. That line is a picture, not a rule: the raid still starts where the rules say. The ground outside is a step darker.
+- **HQ hurt:** disc nearer, on the inland side, short line. The HQ button is scorched but readable.
+
+**One more fault, found by runend, fixed:** the preview of a raid that a run would bring drew a way from SOLACE HQ that the rules did not know; the real one could come from elsewhere. Now it rings the place and draws no way (`raid_preview_after.jpg`).
+
+**Tests:** on 8a74cbf17 (all the colours) 74 scripts chosen by the change against hub 1a3cbdab0: 715 tests, 0 failing, 9 pending. After that came only the preview fix, 2c3e772d8: the 8 scripts round it pass, the wide run was not repeated. Fast tier and full suite: not run, for your gate.
+
+**Cost** (software renderer, both states twice in turn): the city takes about 16 % more a picture than the old state 9f936b9b1; before the colours it was about 13 %.
+
+**Title and street** are as before. **Raid map:** our ground there is amber and gold now as well.
+
+**Not looked at in motion:** the glow of a new place joining, the ending after SOLACE falls, the end of a campaign.
+
+**For the merge:** runend's 9d888d998 touches `b_city_page.gd` and `city_hand.gd` too; I have not merged it.
+
 # ALL FIVE POINTS DONE: d2247e70a
 
 New pairs in `films/pairs/`, before = 9f936b9b1, 1920x1080, no captions. Hub 1a3cbdab0 is merged in, its `ChoiceMark` is used.
