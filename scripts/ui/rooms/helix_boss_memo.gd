@@ -13,11 +13,15 @@ const BODY_INK := Palette.PAPER_TYPE_INK
 var facts: HqFacts
 var breach: StickerButton
 var back: StickerButton
+var _tween: Tween = null
+var _goal := 0.0
+var _going := false
 
 
 func _init(p_facts: HqFacts, p_corp: String, p_colour: Color, p_letterhead: String = "") -> void:
 	super(p_corp, p_colour, 1.0, p_letterhead)
 	name = "BossMemo"
+	MotionSkip.register_passive(self)
 	facts = p_facts
 	head_word = "RE: %s" % (facts.boss.to_upper() if facts.boss != "" else "THE CROWN")
 	var look := HelixBossMemo.look()
@@ -87,20 +91,35 @@ func _draw_row(on: Control, i: int) -> void:
 ## Lays the sheet on the page, from the right.
 func come(page: Vector2) -> void:
 	size = get_combined_minimum_size()
-	var at := Vector2(page.x - size.x - float(look()["right"]), page.y * float(look()["y"]) - size.y * 0.5)
-	position = at
-	if Motion.animating():
-		position.x = page.x + 20.0
-		create_tween().tween_property(self, "position", at, float(look()["seconds"])).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	position = Vector2(page.x + size.x * 0.05, page.y * float(look()["y"]) - size.y * 0.5)
+	_goal = page.x - size.x - float(look()["right"])
+	_tween = Motion.run(&"boss_memo_in", self, ^"position:x", _goal)
 
 
 ## Somebody pulls it away again; it frees itself.
 func go(page: Vector2) -> void:
 	breach.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not Motion.animating():
+	_going = true
+	_goal = page.x + size.x * 0.05
+	_tween = Motion.run(&"boss_memo_out", self, ^"position:x", _goal)
+	if _tween == null:
 		queue_free()
+	else:
+		_tween.finished.connect(queue_free)
+
+
+## MotionSkip: the sheet is on its way.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## MotionSkip: it lies there, or is gone, at once.
+func complete_motion() -> void:
+	if not motion_running():
 		return
-	var t := create_tween()
-	t.tween_property(self, "position:x", page.x + 20.0, float(look()["seconds"])).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	t.tween_callback(queue_free)
+	_tween.kill()
+	_tween = null
+	position.x = _goal
+	if _going:
+		queue_free()

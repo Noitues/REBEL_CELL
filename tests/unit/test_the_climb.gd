@@ -160,6 +160,7 @@ func test_the_bosss_memo_lies_beside_the_crown_while_it_is_picked() -> void:
 	assert_eq(view.memo.body.get_child(0).name, &"Power4", "the highest length on top")
 	assert_eq(range(HelixPowers.LENGTHS).filter(view.memo.burns), [1, 2, 4])
 	assert_true(Rect2(Vector2.ZERO, view.size).encloses(Rect2(view.memo.position, view.memo.size)))
+	assert_true(view.memo.is_in_group(MotionSkip.GROUP), "a press lays it down at once")
 	view.memo.back.pressed.emit()
 	assert_null(view.memo)
 	assert_eq(view.selected_id, "")

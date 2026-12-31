@@ -126,6 +126,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"focus_scale", &"button_refused", &"modal_in", &"modal_out",
 	# The panels always within reach (PanelLayer): one opens, turns over to another, closes.
 	&"panel_open", &"panel_switch", &"panel_close",
+	# H1b THE CLIMB: the stolen memo about the boss, laid beside the crown and pulled away.
+	&"boss_memo_in", &"boss_memo_out",
 	# ART-10 4C (ART_BIBLE v2 4.13, round 33 ui_chrome): the title's SIMULATE glitch and neon
 	# sign loops, the ON AIR ticker.
 	&"title_glitch_burst", &"title_sign_flicker", &"on_air_ticker",
