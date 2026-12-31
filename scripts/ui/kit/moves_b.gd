@@ -95,8 +95,9 @@ static func _title(game: BGame) -> Dictionary:
 		return {"screen": "title", "waiting": "loading"}
 	var moves: Array = []
 	var start := func(a: Dictionary) -> String:
-		v.call("press_new")
-		v.call("start_campaign", int(a.get("seed", SEEDS[0])))
+		if String(v.get("page_name")) != BTitleView.NEW:
+			v.call("press_new")
+		_start_there(v, int(a.get("seed", SEEDS[0])))
 		return ""
 	moves.append(GameMoves.mv("new_campaign", "NEW CAMPAIGN (pick a seed)", start, [GameMoves.arg("seed", _pairs(SEEDS, "seed "), SEEDS[0])]))
 	var summary: Dictionary = v.get("summary") if v.get("summary") is Dictionary else {}
@@ -104,6 +105,14 @@ static func _title(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("continue", "CONTINUE the saved campaign", func(_a: Dictionary) -> String:
 			return "" if bool(v.call("press_continue")) else "There is no saved campaign to continue."))
 	return {"screen": "title", "moves": moves}
+
+
+## Presses START once the page of the new campaign is there: the camera may still be on its way to it.
+static func _start_there(v: Control, p_seed: int) -> void:
+	while is_instance_valid(v) and v.is_inside_tree() and String(v.get("page_name")) != BTitleView.NEW:
+		await v.get_tree().process_frame
+	if is_instance_valid(v) and v.is_inside_tree():
+		v.call("start_campaign", p_seed)
 
 
 static func _pairs(values: Array, prefix: String) -> Array:

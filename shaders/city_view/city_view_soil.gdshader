@@ -12,7 +12,10 @@ bool inland(vec2 p) {
 	return cv_beside(p) + cv_beside(p + a) * cv_beside(p - a) + cv_beside(p + b) * cv_beside(p - b) > 0.5;
 }
 
+varying flat float warm;
+
 void vertex() {
+	warm = cv_warm();
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -43,8 +46,9 @@ void fragment() {
 	else if (UV2.x > 2.5 || sea) { // what stands on the bank lies in the water, drawn long towards the eye
 		vec2 to_eye = normalize(vec2(-1.0, 1.0));
 		float along = dot(m, to_eye), across = dot(m, vec2(to_eye.y, -to_eye.x));
-		float slab = floor(across / 11.0), band = rb_noise(vec2(slab * 3.7, along * 0.012 + time * 0.03)), near = 0.0;
+		float slab = floor(across / 11.0), band = rb_noise(vec2(slab * 3.7, along * 0.012 + time * 0.03)), near = 0.0, theirs = 0.0;
 		for (int i = 1; i < 9; i++) near = max(near, cv_state(at.xz - to_eye * float(i) * (sea ? 7.0 : 5.0)).x * (1.0 - float(i) * 0.11));
+		if (bank_life > 0.0 && band > 0.55) for (int i = 1; i < 5; i++) theirs = max(theirs, cv_beside(at.xz - to_eye * float(i) * (sea ? 14.0 : 8.0)) * (1.0 - float(i) * 0.2));
 		if (sea) near *= near * 0.75;
 		// slow swell, and the net of light on it: two folded noises that slide over each other
 		vec2 bend = vec2(rb_noise(m * 0.004 + time * 0.02), rb_noise(m * 0.004 + 40.0 - time * 0.017)) * 2.4;
@@ -53,8 +57,18 @@ void fragment() {
 		col = mix(vec3(0.002, 0.007, 0.016), vec3(0.004, 0.027, 0.041), smoothstep(0.35, 0.75, broad));
 		col += vec3(0.008, 0.055, 0.068) * (0.85 * smoothstep(0.03, 0.0, net) + 0.55 * smoothstep(0.16, 0.0, net) * step(0.3, rb_noise(m * 0.05 + time * 0.1))) * smoothstep(0.45, 0.75, broad);
 		col += cv_tube(at.xz - to_eye * 20.0, rb_hash(vec2(slab, 5.0))) * step(sea ? 0.66 : 0.6, band) * step(0.25, fract(along / 9.0 + band * 3.0)) * near * 0.6;
+		col *= 1.0 + water_life;
+		if (theirs > 0.0) { // theirs lie in it too: cold, thinner, green before their tower
+			vec2 bank = at.xz - to_eye * 24.0;
+			vec3 cool = mix(rb_hash(vec2(slab, 8.0)) > 0.8 ? vec3(0.62, 0.36, 0.15) : vec3(0.16, 0.5, 0.56), CV_CORE, min(1.0, cv_core(bank) * 1.6)) + cv_neon(bank);
+			col += cool * step(0.35, fract(along / 9.0 + band * 3.0)) * theirs * (1.0 - 0.8 * near) * bank_life * (1.0 - cv_cut(at.xz));
+		}
 	}
-	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.5, state.z * (1.0 - spot));
+	if (UV2.x < 2.5 && !sea) {
+		col *= mix(1.0, 0.5, state.z * (1.0 - spot));
+		col += (CV_CORE * cv_core(at.xz) * 0.05 + cv_neon(at.xz) * 0.06 * cv_beside(at.xz)) * (1.0 - power);
+		col = col * (1.0 + 0.8 * warm * power) + cv_glow(at.xz, warm) * 0.05;
+	}
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);
 	col = cv_haze(col * (1.0 + 0.8 * state.w * step(home_light.w, 0.0)), 1.0 - SCREEN_UV.y, at.xz);
 	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7 + cv_alarm(at.xz, col, 0.8);

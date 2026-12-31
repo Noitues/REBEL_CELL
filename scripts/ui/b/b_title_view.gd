@@ -60,6 +60,8 @@ var _confirm: ConfirmDialog = null
 var _bridge: RunBridge = null
 ## The slot of the campaign that is chosen or taken up now (-1: none).
 var _for := -1
+## The page of choices is still to open: it does once, though both its time and the end of the flight ask for it.
+var _choices_due := false
 
 
 ## Builds the title for game root `g`.
@@ -287,6 +289,7 @@ func choose_campaign(which: int) -> void:
 	if _busy():
 		return
 	_for = which
+	_choices_due = true
 	if city == null:
 		_open_choices()
 		return
@@ -301,8 +304,9 @@ func choose_campaign(which: int) -> void:
 
 
 func _open_choices() -> void:
-	if _for < 0 or page_name == NEW:
+	if _for < 0 or not _choices_due:
 		return
+	_choices_due = false
 	choices = CampaignPage.new(game.fresh_seed())
 	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
 	choices.back_pressed.connect(show_main)

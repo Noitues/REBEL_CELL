@@ -133,6 +133,51 @@ vec3 cv_alarm(vec2 p, vec3 col, float face) {
 	return alarm_tint * (0.22 + min(dot(col, vec3(1.0)), 0.6)) * face * k * alarm.w;
 }
 
+// The night beyond our ground. All of it is a step below what is ours, and cold.
+uniform vec4 core_quarter = vec4(0.0); // the light round their tower: x, z, reach, strength (as far as its powers burn)
+uniform float neon_life = 0.0; // a few quarters of theirs that burn in neon
+uniform float traffic_life = 0.0; // their main streets
+uniform float bank_life = 0.0; // their lights in the water
+uniform float their_blocks = 0.0; // how far their windows keep together: blocks lit, blocks dark (0: an even grain)
+uniform float guide_life = 0.0; // the few main roads that lead the eye
+uniform float water_life = 0.0; // how much of the night's light the water holds
+uniform float our_gain = 1.0; // our ground, as the brightest of all
+uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
+const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
+
+// How strong the light of their tower is at `p`: four steps with a torn edge.
+float cv_core(vec2 p) {
+	if (core_quarter.w <= 0.0) return 0.0;
+	float r = distance(p, core_quarter.xy) / core_quarter.z * (0.7 + 0.6 * rb_noise(p * 0.045 + 3.0));
+	return (r < 0.22 ? 1.0 : (r < 0.45 ? 0.6 : (r < 0.72 ? 0.32 : (r < 1.0 ? 0.13 : 0.0)))) * core_quarter.w * (1.0 - cv_cut(p));
+}
+
+// How many of its windows burn on their ground, against an even grain: a third fewer in all, but together.
+float cv_blocks(vec2 p) {
+	float n = rb_noise(p * 0.017 + 71.0) * 0.72 + rb_noise(p * 0.05 + 17.0) * 0.28;
+	return mix(1.0, n > 0.56 ? 1.45 : (n > 0.5 ? 0.35 : 0.03), their_blocks);
+}
+
+// The neon of a quarter: nothing in most, violet, blue or teal in a few.
+vec3 cv_neon(vec2 p) {
+	if (neon_life <= 0.0) return vec3(0.0);
+	float n = rb_noise(p * 0.0125 + 311.0) + (rb_noise(p * 0.09) - 0.5) * 0.16, h = rb_noise(p * 0.006 + 57.0);
+	float k = n > 0.72 ? 1.0 : (n > 0.65 ? 0.45 : 0.0);
+	return (h < 0.42 ? vec3(0.08, 0.32, 1.0) : (h < 0.58 ? vec3(0.42, 0.14, 1.0) : vec3(0.02, 0.72, 0.78))) * k * neon_life * (1.0 - cv_cut(p));
+}
+
+// How far our HQ's own ground is lit: one number for the whole picture, for the vertex stage.
+float cv_warm() {
+	return our_glow.w <= 0.0 ? 0.0 : our_glow.w * cv_state(our_glow.xy).x;
+}
+
+// The warmth of our ground on what stands round it.
+vec3 cv_glow(vec2 p, float warm) {
+	if (warm <= 0.0) return vec3(0.0);
+	float r = distance(p, our_glow.xy) / our_glow.z * (0.75 + 0.5 * rb_noise(p * 0.06 + 13.0));
+	return vec3(1.0, 0.46, 0.13) * (r < 0.3 ? 1.0 : (r < 0.55 ? 0.5 : (r < 0.8 ? 0.22 : (r < 1.0 ? 0.08 : 0.0)))) * warm;
+}
+
 // What lies far off is paler and bluer, in four steps with a torn edge: the night's haze. `up` = 0 to 1 up the screen.
 vec3 cv_haze(vec3 col, float up, vec2 p) {
 	float far = floor(clamp((up - 0.5) * 2.0 + (rb_noise(p * 0.02) - 0.5) * 0.3, 0.0, 1.0) * 4.0) / 4.0;

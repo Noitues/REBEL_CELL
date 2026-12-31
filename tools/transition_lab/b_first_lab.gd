@@ -1,7 +1,7 @@
 extends Control
 ## Films the start of the joined game, with saves of its own and only what a player can press: from the title by START through the first night to the first
 ## run, and practice there and back.
-##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first | later | practice | leave | dark
+##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/b_first_lab.tscn -- first [skip] [next] | later | practice | leave | dark
 ## `later`: another campaign is saved already, the night is short. `leave`: practice is left in the middle. `dark`: the lights of QUIT, without the end of the program.
 
 const DIR := "user://first_lab"
@@ -68,7 +68,34 @@ func _first() -> void:
 	await _wait(LOOK * 1.5)
 	view.go()
 	await _until(func() -> bool: return _page() == null)
-	await _wait(LOOK * 3.0)
+	await _until(func() -> bool: return game.view is FwFightScreen and not game.stage.moving())
+	await _wait(LOOK * 1.5)
+	if "skip" in OS.get_cmdline_user_args():
+		game.apply_intent(StreetSession.MOVE_SKIP)
+	else:
+		for i in TURNS:
+			if game.gs.ss.fw.is_over():
+				break
+			await _turn(game.view as FwFightScreen, game.gs.ss.fw)
+		await _wait(LOOK * 1.5)
+		print("first fight: ", game.gs.ss.fw.outcome())
+		game.apply_intent(FwStreetAdapter.MOVE_CONTINUE)
+	await _until(func() -> bool: return game.view == null and not game.stage.moving())
+	await _wait(LOOK * 2.0)
+	var next: String = game.stage.run.options[0]
+	game.stage.view.select(next)
+	await _wait(LOOK)
+	game.stage.view.confirm()
+	await _until(func() -> bool: return game.view is FwFightScreen and not game.stage.moving())
+	if "next" in OS.get_cmdline_user_args():  # and the first fight of the run's own
+		for i in TURNS:
+			if game.gs.ss.fw.is_over():
+				break
+			await _turn(game.view as FwFightScreen, game.gs.ss.fw)
+		await _wait(LOOK * 1.5)
+		print("next fight: ", game.gs.ss.fw.outcome())
+		game.apply_intent(FwStreetAdapter.MOVE_CONTINUE)
+		await _wait(LOOK * 3.0)
 
 
 func _practice(leaves: bool) -> void:
@@ -79,7 +106,7 @@ func _practice(leaves: bool) -> void:
 	for i in 1 if leaves else TURNS:
 		if page.fight.is_over():
 			break
-		await _turn(page)
+		await _turn(page.screen, page.fight)
 	await _wait(LOOK * 2.0)
 	print("practice: ", page.fight.outcome(), " in turn ", page.fight.state.turn)
 	page.screen.intent.emit(StreetSession.MOVE_SKIP if leaves else FwStreetAdapter.MOVE_CONTINUE)
@@ -87,25 +114,25 @@ func _practice(leaves: bool) -> void:
 
 
 ## The turn as the guide wants it, else the first cards that can be played.
-func _turn(page: BPracticePage) -> void:
-	var s := page.fight.state
+func _turn(screen: FwFightScreen, fight: FwStreetAdapter) -> void:
+	var s := fight.state
 	for i in CARDS:
-		var step := FwGuide.step(s, page.fight.content)
+		var step := FwGuide.step(s, fight.content)
 		if not step.is_empty() and String(step["do"]) == FwGuideData.STEP_SEND:
 			break
-		var m := _any(page) if step.is_empty() else FwStreetAdapter.play_move(s.hand.find(String(step["k"])), int(step["i"]))
+		var m := _any(screen) if step.is_empty() else FwStreetAdapter.play_move(s.hand.find(String(step["k"])), int(step["i"]))
 		if m == "":
 			break
-		page.screen.intent.emit(m)
+		screen.intent.emit(m)
 		await _wait(LOOK * 0.7)
-	page.screen.view.send_it_pressed.emit()
+	screen.view.send_it_pressed.emit()
 	await get_tree().process_frame
-	await _until(func() -> bool: return not page.screen.view.is_playing())
+	await _until(func() -> bool: return not screen.view.is_playing())
 	await _wait(LOOK * 0.7)
 
 
-func _any(page: BPracticePage) -> String:
-	var ctl := page.screen.controller
+func _any(screen: FwFightScreen) -> String:
+	var ctl := screen.controller
 	for h in ctl.state.hand.size():
 		if not ctl.playable(h):
 			continue

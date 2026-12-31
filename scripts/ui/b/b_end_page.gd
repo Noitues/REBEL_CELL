@@ -26,13 +26,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## The campaign that is over; once.
-func setup(session: BCampaignSession) -> void:
+## The campaign that is over; once. `before`: what its end has shown already (`BCampaignEnd.hand_over`), or null.
+func setup(session: BCampaignSession, before: Control = null) -> void:
 	if view != null:
 		return
 	gs = session
 	var places := TitleCity.places((load(TitleCityLook.CONFIG_PATH) as TitleCityLook).places)
 	view = CampaignEndView.new()
+	view.before = before
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(view)
 	view.main_menu_pressed.connect(title_pressed.emit)
@@ -57,7 +58,7 @@ func photos(shot: Image, points: Array) -> Array[Dictionary]:
 		all = Rect2(p["at"], Vector2.ZERO) if home == Vector2.INF and all == Rect2() else all.expand(p["at"])
 		if p["home"]:
 			home = p["at"]
-	var ours := {"caption": "HOME SERVER - %d/%d" % [file.home_now, file.home_max]}
+	var ours := {"caption": "HQ %d/%d" % [file.home_now, file.home_max]}
 	if file.won:
 		ours = {"caption": "%s - OFFLINE" % file.boss_name, "subject": PortraitArt.enemy_subject(StringName(file.boss_name.to_lower()), file.boss_name, file.corporation_id, true)}
 	elif shot != null and home != Vector2.INF:

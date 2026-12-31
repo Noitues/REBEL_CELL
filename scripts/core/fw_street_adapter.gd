@@ -210,6 +210,11 @@ static func integrity_in(hp: int, p_max: int, p_scale: int) -> int:
 	return mini(p_scale, ceili(float(hp) * float(p_scale) / float(p_max)))
 
 
+## What one point of the health of street `s` is in the integrity the fight and the runner's card count, for what is shown.
+static func integrity_per_health(s: StreetState) -> float:
+	return float(FwSeamConfigData.shipped().integrity_scale) / float(maxi(s.max_hp, 1)) if s != null else 1.0
+
+
 ## The run health after a fight that left integrity `integ_out` (started from `hp` of `p_max`, scale `p_scale`).
 static func hp_out(hp: int, p_max: int, p_scale: int, integ_out: int) -> int:
 	if integ_out <= 0:

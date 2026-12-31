@@ -94,3 +94,14 @@ func test_overthrow_starts_the_seed_that_is_chosen() -> void:
 	t.choices.city_seed.step(SEED - 1 - t.choices.city_seed.index)
 	t.choices.start.pressed.emit()
 	assert_eq(game.gs.c.seed, SEED)
+
+
+func test_the_page_of_choices_opens_once() -> void:
+	var t := game.view as BTitleView
+	t.press_new()
+	t._leave()  # START pressed while the camera is still landing
+	t._open_choices()  # and now it lands
+	assert_eq(t.page_name, BTitleView.FLIGHT, "it does not come back over the campaign that begins")
+	t.show_main()
+	t.press_new()
+	assert_eq(t.page_name, BTitleView.NEW, "the next time it opens again")

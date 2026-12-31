@@ -1,6 +1,6 @@
 # The port's ends, shown our way
 
-Read in `port-campaign-b` f5b1b990b. Adapter and test: `docs/handoff/ends_port/`. Our pictures, playing two real campaigns of the port: `stills/port_ends.jpg`; to play them:
+Read in `port-campaign-b` f5b1b990b. Adapter and test are in the game: `EndCampaign` (`scripts/ui/hq_edge/`), `BCrewBook`, `test_end_campaign.gd`; mounted by `BCampaignEnd` (H3, H5) and `BEndPage` (H6). Our pictures, playing two real campaigns of the port: `stills/port_ends.jpg`; to play them:
 `end_lab.tscn -- --edge=port_up` (`port_up_again`, `port_won`, `port_file_won`, `port_file_lost`).
 
 ## Every end, and what shows it
@@ -10,11 +10,11 @@ Read in `port-campaign-b` f5b1b990b. Adapter and test: `docs/handoff/ends_port/`
 | Somebody goes to their HQ | `site:HQ@OP`; `street.site_id` is `HQ` | H1: long the first time, short after that |
 | The boss is beaten: **WON** | `end_kind` `won` | H3, then H6 won, then H7 |
 | Lost to the boss, somebody is left: **THROWN_BACK**, no end | `reward` with `offer.boss` | run's end DOWN in the last room; then the retry raid on our HQ comes at once |
-| The same, but the safety net catches them (once) | also `offer.saved`; `EndCampaign.net_caught(gs)`, true after an ordinary run too | nobody falls: DOWN, with the photo pulled back up (to be built with runend) |
+| The same, but the safety net catches them (once) | also `offer.saved`, true after an ordinary run too | nobody falls: DOWN, with the photo pulled back up (`RunEndStage.NET`) |
 | The last one falls, on a run or at the boss: **NOBODY_LEFT** | `end_kind` `cell` | DOWN, H5 nobody left, H6 lost |
 | Our HQ falls in a raid: **HQ_FELL** | `end_kind` `hq` | `HqLost`, then H6 lost |
 | The attack fails and that alone ends it: **REPELLED** | `end_kind` `boss` | only with lever `boss1Camp` 0, so only old saves: H6 lost, nothing before it |
-| We stop | NEW CAMPAIGN chosen over a running one; the port's ABANDON does nothing | after the port's own confirmation: H5 WE STOP and H6 stopped, short, and the title goes on from it without a cut. No new button |
+| We stop | RESTART CAMPAIGN in the pause, confirmed there: the only way to a new campaign over a running one | H5 WE STOP on the way up (`RunBridge.up`): our people leave, our lights go out, the new campaign's ground comes on under the same camera. No file, no new button |
 
 ## The boss's powers are our five lengths, one to one
 

@@ -269,7 +269,7 @@ func rows(k: String) -> Array:
 				if c.junk:
 					continue
 				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": c.kind.to_upper(),
-					"text": TextDb.t(c, "text_base"), "rarity": c.rarity})
+					"text": BCardText.of(c), "rarity": c.rarity})
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]

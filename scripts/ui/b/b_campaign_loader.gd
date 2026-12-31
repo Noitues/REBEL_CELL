@@ -33,7 +33,7 @@ func ask_saved(path: String) -> String:
 	var text := FileAccess.get_file_as_string(path)
 	var d: Variant = BCampaignSave.from_text(text)
 	var of := int((d as Dictionary).get("seed", 0)) if d is Dictionary and BCampaignSave.why_not(d).is_empty() else 0
-	return _ask({"key": "%s %s %s" % [LOAD, path, text.md5_text()], "kind": LOAD, "seed": of, "save": d})
+	return _ask({"key": "%s %s %s" % [LOAD, path, text.md5_text()], "kind": LOAD, "seed": of, "save": d, "path": path})
 
 
 ## True when `key` can be taken.

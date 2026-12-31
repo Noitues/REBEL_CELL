@@ -2,6 +2,33 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `668d65554`: the exported game runs; uniques and healing tell the truth (base: hub batch 28 `1df95d010`)
+**Please look at first**
+- **One test is red until your `Png16` move is in:** `test_export_no_tools_reads` names exactly that class and nothing else. With the file moved to `scripts/city3d/` (tried, not committed) it is green, and the game was exported that way. Everything else that `check.py pre` chose is green.
+- **Batch 30 is read and comes next.** This was nearly done when it arrived, so I closed it first.
+
+**1. The export: two programs built here with the official templates**, Linux 301 MB, Windows 337 MB (built, not started: no Windows here; and built before the last fixes). The Linux one ran from an empty folder: title, new campaign, crew, guided fight, street, a won fight, its reward, the next street. No script error.
+
+| Found | Who sees it | Now |
+|---|---|---|
+| `Png16` in `tools/` | nothing starts | yours, in 29 |
+| **1,327 pictures of the fight's kit** (boss paper, fight header, guide, weapon cards, talent wheel) were read as raw files; an exported game has only the imported ones | **every exported game, silently without them** | `FwKit.load_png` takes the imported picture; the same pixels |
+| START in the 0.9 s before the camera lands: the page came back with another seed, and one had to press again | any quick player, from source too | counts at once |
+| The fonts' licences did not go along, though they ask for it | nobody, but it is a duty | in all three presets, which are now equal |
+| The dev list of boss scenarios reads `tools/` | the dev menu only: an empty list | left, listed in the test |
+
+- The test now catches classes as well as paths, differing presets, and kit pictures that would not look the same.
+- `scripts/dev/export_smoke.tscn` says ok, but the finished program ignores a scene on its command line: start it with `godot --main-pack`.
+- Not tried: a raid, HQ, the shop and saving in the exported game; macOS; a real graphics card (drawn in software here).
+
+**2. The playtest bridge** could no longer start a campaign in a window: it pressed START before the page was there. Mended. Still open, for runend: it does not know TO THE CITY on the picture after a lost run and offers the city's moves underneath, after which the next fight never comes. A person just clicks.
+
+**3. Uniques** show the four-wedge fight's own card, rule and COST in the POWER pick, shop, deck page and archive (`BCardText.of`, `UniqueCard`); all 14 checked by test and by eye.
+
+**4. Healing:** `StreetSession.heal_gives(n)` = what the bar goes up by, for every health value, in 1,194 checks. MED PATCH, SERVER RACK, first aid and events use it. Fight had already put them on the right scale; I changed one line in each. Rooms still ahead keep the usual number. ARMOR, KILL and Black market: my readings are with fight.
+
+**My mistake:** when merging batch 28 I committed `b_campaign_loader.gd` with conflict marks in it (`470dc0baa`); `6f9265730` has it right. Of the two ways to keep a copy of an old raid save I kept mine: it copies when the campaign is opened, not when the title only looks at it.
+
 ## `8a564d7b8`: the city is kept on disk; which words promise health that does nothing; the spender for everybody
 **Please look at first**
 - **The MAINFRAME sells stickers that do nothing.** The four-wedge fight takes from the old deck only the uniques; the shop's three stickers (309 for sale in 15 campaigns played by the bot, no unique among them) and the POWER pick after a tier 3 vault are the old fight's. The money is gone and no fight changes. By reading, the same holds for upgrading an old sticker. This is a bigger empty promise than health. My proposal: both offer what a won fight offers (`FwLoot`). Whose is it: fight's or run's?
