@@ -1,0 +1,19 @@
+{
+ "rest": {
+  "shadow": "shadow"
+ },
+ "hover": {
+  "lift_px": 7,
+  "shadow": "shadow_lift"
+ },
+ "selected": {
+  "lift_px": 7,
+  "shadow": "shadow_lift",
+  "outline": "glow tinted #d4ff00 (acid, the CELL_ACID of the combat UI) on the die-cut rim"
+ },
+ "poor": {
+  "fill": "grey-violet: g = luma; c = 0.55 g + 0.15 c",
+  "strip": "hazard/tile.png strip, ink Anton 14 'NEED n CREDITS', rotated -6, centred (89,130)"
+ },
+ "note": "no dark panel behind any state; the sticker sits on the workshop backdrop with its own shadow"
+}

@@ -1,0 +1,459 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=25 format=3]
+
+; FX3-C holo_glitch: option A (scan wipe + B's blocks) per event; fade_share = the clean end state's share; colour alpha = the corp wash
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 12
+size_px = 6.0
+spread_px = 30.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.2
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="fb1"]
+script = ExtResource("1_fx")
+kind = &"holo_bits"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 9
+size_px = 14.0
+spread_px = 0.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+fade_share = 0.0
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_take_corp"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 140.0
+hitstop_ms = 60.0
+impact_ms = 140.0
+settle_ms = 160.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 3.0
+shake_hz = 30.0
+shake_decay = 24.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("fb1")])
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 250.0
+anchor = &"at"
+count = 0
+size_px = 6.0
+spread_px = 24.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 0.6)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_corp_special_flash"
+budget_motion = &"psa1_flash"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 50.0
+hitstop_ms = 50.0
+impact_ms = 70.0
+settle_ms = 80.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 4.0
+shake_hz = 30.0
+shake_decay = 24.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f3")])
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 200.0
+anchor = &"at"
+count = 0
+size_px = 5.0
+spread_px = 18.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 0.6)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.5
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_corp_special_other"
+budget_motion = &"psa1_flash"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 40.0
+hitstop_ms = 0.0
+impact_ms = 90.0
+settle_ms = 70.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f5")])
+
+[sub_resource type="Resource" id="f7"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 150.0
+anchor = &"at"
+count = 0
+size_px = 4.0
+spread_px = 8.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.33
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_intent_reveal"
+budget_motion = &"intent_flip"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 70.0
+settle_ms = 50.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f7")])
+
+[sub_resource type="Resource" id="f9"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 6.0
+spread_px = 20.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.33
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_shield_wall"
+budget_motion = &"psa1_shield"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 60.0
+hitstop_ms = 0.0
+impact_ms = 140.0
+settle_ms = 100.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f9")])
+
+[sub_resource type="Resource" id="f11"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 8.0
+spread_px = 24.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.33
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_corp_plate"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 50.0
+hitstop_ms = 0.0
+impact_ms = 160.0
+settle_ms = 90.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f11")])
+
+[sub_resource type="Resource" id="f13"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 250.0
+anchor = &"at"
+count = 0
+size_px = 16.0
+spread_px = 40.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_screen_enter_raid"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 160.0
+settle_ms = 60.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f13")])
+
+[sub_resource type="Resource" id="f15"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 250.0
+anchor = &"at"
+count = 0
+size_px = 16.0
+spread_px = 40.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e16"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_screen_leave_raid"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 160.0
+settle_ms = 60.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f15")])
+
+[sub_resource type="Resource" id="f17"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 300.0
+anchor = &"at"
+count = 0
+size_px = 8.0
+spread_px = 24.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.33
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e18"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_hq_open"
+budget_motion = &"psa1_take"
+overlap_motion = &""
+tier = &"fx_beat"
+anticipation_ms = 40.0
+hitstop_ms = 0.0
+impact_ms = 160.0
+settle_ms = 100.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f17")])
+
+[sub_resource type="Resource" id="f19"]
+script = ExtResource("1_fx")
+kind = &"holo_scan"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 150.0
+anchor = &"at"
+count = 0
+size_px = 16.0
+spread_px = 30.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+fade_share = 0.27
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("2_ev")
+id = &"holo_glitch_loading_done"
+budget_motion = &"intent_flip"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 20.0
+hitstop_ms = 0.0
+impact_ms = 90.0
+settle_ms = 40.0
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f19")])
+
+[resource]
+script = ExtResource("3_fam")
+family = &"holo_glitch"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e2"), SubResource("e4"), SubResource("e6"), SubResource("e8"), SubResource("e10"), SubResource("e12"), SubResource("e14"), SubResource("e16"), SubResource("e18"), SubResource("e20")])

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Jammer Rig"
+abbr = "JAM"
+type_tags = PackedStringArray("TECH")
+rarity = "uncommon"
+cost = 3
+shots = -1
+damage = -1
+reach = 1
+roles = PackedStringArray("SLOW")
+starter_bias_classes = PackedStringArray("HACKER")
+text = "Jams 2 units in reach: they skip that tick's move."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 2
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = "reach2"
+star3_rider_text = "+2 reach"
+star4_rider_id = "static"
+star4_rider_text = "★4 STATIC: every unit it jams also takes 2 (ignores armor); partners: BLACKOUT, OVERRIDE, a Coil."
+ops = {
+"base": [],
+"star3": [{
+"field": "rng",
+"mode": "add",
+"n": 2,
+"op": "r_act"
+}],
+"star4": [{
+"field": "jam_dmg",
+"if": {
+"c": "r_has",
+"field": "jam"
+},
+"mode": "add",
+"n": {
+"lv": "s4JamDmg"
+},
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+fire_pattern = PackedStringArray("TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("JAMMED")
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_jammer"
+proto_id = "JAMMER"

@@ -92,11 +92,19 @@ const BAND_LOOKS := 4
 @export_group("Street traffic (round 24 layer 1)")
 ## Avenues carrying cars: the least mean traffic, the gap (BU), the height (BU), the dot and
 ## streak sizes (BU), the night head / tail colours.
-@export var street_min_traffic: float = 0.3
+@export var street_min_traffic: float = 0.2
 @export var street_gap: float = 9.0
+## LIFE4 (designer 2026-11-24, the city looks alive everywhere): the netrun street shows the sky-lane cars and the street cars (the street cars off the
+## section's cut foreground, CityMotionLayers.set_street_cut); the title's whole-city pose keeps the street and sky-lane cars in its life scene.
+@export var netrun_traffic: bool = true
+## LIFE4: the street cars stop this many times the flatten cut's depth in front of the netrun frontage (1 = the cut itself, 0 = the line; more = cars on the road in front).
+@export var netrun_cut_scale: float = 3.0
+@export var title_traffic: bool = true
 ## A street car's place in its slot wanders by up to this share of a gap.
 @export var street_jitter: float = 0.3
 @export var street_height: float = 0.5
+## G1 round 9: a street car lane runs only along runs of at least this many contiguous street lots of an avenue.
+@export var street_run_min_lots: int = 3
 @export var street_dot: float = 0.55
 @export var street_streak: float = 2.4
 @export var street_head: Color = Color(1.0, 0.93, 0.78)

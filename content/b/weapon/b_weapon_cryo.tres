@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Cryo Projector"
+abbr = "CRY"
+type_tags = PackedStringArray("TECH")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 2
+reach = 2
+roles = PackedStringArray("SLOW")
+starter_bias_classes = PackedStringArray()
+text = "CRYO round: a hit unit is SLOWED; a second hit on a SLOWED unit FREEZES it (it cannot move)."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = false
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = ""
+star4_rider_text = ""
+ops = {
+"base": [{
+"field": "slow_ticks",
+"mode": "set",
+"n": {
+"lv": "slowTicks"
+},
+"op": "r_act"
+}, {
+"field": "freeze_ticks",
+"if": {
+"c": "r_unit_state",
+"tag": "SLOWED"
+},
+"mode": "set",
+"n": {
+"lv": "frzTicks"
+},
+"op": "r_act"
+}, {
+"field": "held",
+"if": {
+"c": "r_unit_state",
+"tag": "FROZEN"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}],
+"star3": [],
+"star4": []
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("TECH")
+damage_type = "CRYO"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray("FAST")
+applies = PackedStringArray("SLOWED", "FROZEN")
+n6 = true
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = true
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_cryo"
+proto_id = "CRYO"

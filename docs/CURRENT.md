@@ -66,7 +66,7 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Netrun: GRID VIEW | The camera rises from the street to the city view (YOUR RUN, the site, our HQ) and dives back on BACK TO THE STREET, a click or Esc; no page, no cut | 31 Dec | `scripts/ui/world/`, `city_view/` | in the game |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 31 Dec | `EndWorld`, `city_view` | in the game, won and lost, no cut; only the HQ's event and the campaign's end page still fade in |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
-| The end of a campaign: the light, the case file, back to the title (H6, H7) | One camera from where it stands over the whole city; the file comes down; MAIN MENU / NEW CAMPAIGN fly home. The title keeps the light until another campaign is saved. H3 and H5 are not mounted yet | 31 Dec | `scripts/ui/campaign_end/campaign_end_view.gd`, `scripts/ui/title/title_city.gd` | in the game |
+| The end of a campaign: the light, the case file, back to the title (H6, H7) | One camera from where it stands over the whole city; the file comes down; MAIN MENU / NEW CAMPAIGN fly home. The title keeps the light until another campaign is saved. H3 and H5 are not mounted yet | 31 Dec | `scripts/ui/campaign_end/campaign_end_view.gd`, `scripts/ui/title/title_city.gd` | built and played in the old game; being mounted in the joined one (slice 5) |
 | Words | A site we won is **TAKEN**, a runner lost in a netrun is **DOWN** (designer). A person caught in a raid is CAUGHT, a place we lose is LOST (orchestrator, so that TAKEN is only ever ours) | 30 Dec | | confirmed |
 | Pause, HQ, crew | Always within reach, except on the title | 30 Dec | `storyboards/PROGRAM.md` | confirmed |
 | PAUSE, HQ and CREW buttons | `WorldPanels`: one row of tabs and one notebook over every place; each place tells it what it is (`WorldPanels.here`). No screen draws its own | 30 Dec | `scripts/ui/panels/` | in the game; the notebook's look is a stand-in until `port-campaign-b` |
@@ -137,6 +137,7 @@ Nothing is open now.
 - Memory of the graphics card, measured on a software driver with Vulkan, so a guide: World about 420 MB at 1080p and 1.1 GB at 4K, raid about 390 MB and 1.1 GB. **Speed is unknown until it is measured on a real card** (`tools/transition_lab/world_lab.tscn -- --measure`).
 - Frame cost on a real graphics card: the command stands beside the table in `storyboards/transitions/city_built.md`. Nobody has measured it yet.
 - The whole test suite once on this branch before anything goes to `main`.
+- `test_city_pg2` compares with digests pinned on Windows and is red on Linux, in `port-campaign-b` alone too. The pinned values stay (orchestrator, 31 December). `test_playtest_tools` needs a Windows library.
 
 ## When the designer's branches arrive
 - [ ] Look at size first; read single files, do not fetch `art-pass` whole (over 2.7 GB).

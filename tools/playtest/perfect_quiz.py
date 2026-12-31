@@ -1,4 +1,6 @@
-"""Perfect-legibility quiz (doc 05 §11): can a player tell from the screen where their pointer lands?
+"""PF1 (2026-11-01): WHEEL GAME (v1) ONLY; no v2 path calls this (game v2 has no Perfect).
+
+Perfect-legibility quiz (doc 05 §11): can a player tell from the screen where their pointer lands?
 
     python tools/playtest/perfect_quiz.py --session .playtest_sessions/PB-013/nullpoint
 

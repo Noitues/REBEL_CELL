@@ -1,0 +1,1127 @@
+{
+ "note": "NF8 wheel status stickers (2026-12-09), the wedge_st look: statusWV from wv1 wv1_lib.js, nothing redefined. Filled (black face, hot-red rim, white glyph) = harms: CORRODE (and VIRUS / JAM / MARK); hollow (white face, cyan glyph; print style: cyan outline) = helps: THORNS, CHARGED. Every svg is centred on the sticker centre; box_px is the svg size, sticker_size_px the face. Placement: see port README (NF8). Text stays <text> in the svgs; items for Godot: parts[].attrs (count: x, y, font size, family, fill).",
+ "stickers": [
+  {
+   "name": "CORRODE_slap_n2",
+   "kind": "CORRODE",
+   "count": 2,
+   "style": "slap",
+   "harm_filled": true,
+   "glyph_colour": "#b052ff",
+   "family": "VIRUS",
+   "svg": "refs/vector/wheel/stickers/CORRODE_slap_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CORRODE_slap_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(3.5)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CORRODE_slap_n2/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CORRODE_slap_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/CORRODE_slap_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#fff",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CORRODE_slap_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "THORNS_slap_n1",
+   "kind": "THORNS",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/THORNS_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/THORNS_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(-4.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/THORNS_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/THORNS_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/THORNS_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/THORNS_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "CHARGED_slap_nocount",
+   "kind": "CHARGED",
+   "count": null,
+   "style": "slap",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/CHARGED_slap_nocount.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CHARGED_slap_nocount.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(1.7)",
+   "box_px": [
+    82,
+    78
+   ],
+   "sticker_size_px": [
+    46,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_nocount/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_nocount/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(0.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_nocount/icon.svg"
+    }
+   ]
+  },
+  {
+   "name": "CHARGED_slap_n1",
+   "kind": "CHARGED",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/CHARGED_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CHARGED_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(1.7)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "CORRODE_print_n2",
+   "kind": "CORRODE",
+   "count": 2,
+   "style": "print",
+   "harm_filled": true,
+   "glyph_colour": "#b052ff",
+   "family": "VIRUS",
+   "svg": "refs/vector/wheel/stickers/CORRODE_print_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CORRODE_print_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CORRODE_print_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/CORRODE_print_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#ff8091",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CORRODE_print_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "THORNS_print_n1",
+   "kind": "THORNS",
+   "count": 1,
+   "style": "print",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/THORNS_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/THORNS_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/THORNS_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/THORNS_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/THORNS_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "CHARGED_print_nocount",
+   "kind": "CHARGED",
+   "count": null,
+   "style": "print",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/CHARGED_print_nocount.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CHARGED_print_nocount.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    82,
+    78
+   ],
+   "sticker_size_px": [
+    46,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_print_nocount/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(0.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/CHARGED_print_nocount/icon.svg"
+    }
+   ]
+  },
+  {
+   "name": "CHARGED_print_n1",
+   "kind": "CHARGED",
+   "count": 1,
+   "style": "print",
+   "harm_filled": false,
+   "svg": "refs/vector/wheel/stickers/CHARGED_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/CHARGED_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/CHARGED_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/CHARGED_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "VIRUS_slap_n1",
+   "kind": "VIRUS",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": true,
+   "glyph_colour": "#b052ff",
+   "family": "VIRUS",
+   "svg": "refs/vector/wheel/stickers/VIRUS_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/VIRUS_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(-4.1)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/VIRUS_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/VIRUS_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.440)",
+     "file": "refs/vector/wheel/stickers/VIRUS_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#fff",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/VIRUS_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "VIRUS_print_n1",
+   "kind": "VIRUS",
+   "count": 1,
+   "style": "print",
+   "harm_filled": true,
+   "glyph_colour": "#b052ff",
+   "family": "VIRUS",
+   "svg": "refs/vector/wheel/stickers/VIRUS_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/VIRUS_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/VIRUS_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.440)",
+     "file": "refs/vector/wheel/stickers/VIRUS_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#ff8091",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/VIRUS_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "WEAKENED_slap_n2",
+   "kind": "WEAKENED",
+   "count": 2,
+   "style": "slap",
+   "harm_filled": true,
+   "glyph_colour": "#1fe0ff",
+   "family": "JAM",
+   "svg": "refs/vector/wheel/stickers/WEAKENED_slap_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/WEAKENED_slap_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(4.8)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/WEAKENED_slap_n2/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/WEAKENED_slap_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/WEAKENED_slap_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#fff",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/WEAKENED_slap_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "TOXIN_slap_n1",
+   "kind": "TOXIN",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": true,
+   "glyph_colour": "#34f5a0",
+   "family": "DRAIN",
+   "svg": "refs/vector/wheel/stickers/TOXIN_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/TOXIN_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(-1.9)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/TOXIN_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/TOXIN_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/TOXIN_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#fff",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/TOXIN_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "EXPOSED_slap_n1",
+   "kind": "EXPOSED",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": true,
+   "glyph_colour": "#ff7f9f",
+   "family": "MARK",
+   "svg": "refs/vector/wheel/stickers/EXPOSED_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/EXPOSED_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(3.9)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/EXPOSED_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/EXPOSED_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/EXPOSED_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#fff",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/EXPOSED_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "WEAKENED_print_n2",
+   "kind": "WEAKENED",
+   "count": 2,
+   "style": "print",
+   "harm_filled": true,
+   "glyph_colour": "#1fe0ff",
+   "family": "JAM",
+   "svg": "refs/vector/wheel/stickers/WEAKENED_print_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/WEAKENED_print_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/WEAKENED_print_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/WEAKENED_print_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#ff8091",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/WEAKENED_print_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "TOXIN_print_n1",
+   "kind": "TOXIN",
+   "count": 1,
+   "style": "print",
+   "harm_filled": true,
+   "glyph_colour": "#34f5a0",
+   "family": "DRAIN",
+   "svg": "refs/vector/wheel/stickers/TOXIN_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/TOXIN_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/TOXIN_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/TOXIN_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#ff8091",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/TOXIN_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "EXPOSED_print_n1",
+   "kind": "EXPOSED",
+   "count": 1,
+   "style": "print",
+   "harm_filled": true,
+   "glyph_colour": "#ff7f9f",
+   "family": "MARK",
+   "svg": "refs/vector/wheel/stickers/EXPOSED_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/EXPOSED_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/EXPOSED_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/EXPOSED_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#ff8091",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/EXPOSED_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/count.svg"
+    }
+   ]
+  }
+ ],
+ "note_nf9": "NF9 (2026-12-09): WEAKENED (glyph = its card N slot, JAM colour), TOXIN (DRAIN colour, a stand-in in port_params), EXPOSED (MARK colour): harms, so filled (black face, hot-red rim; print: dark red face) with the glyph filled in its family colour and the white stack number. Same files as above (svg, role parts, png 2x).",
+ "note_nf10": "NF10 (2026-12-09, designer 1A): the harm (filled) stickers draw the icon in the family colour: VIRUS #b052ff, CORRODE = VIRUS family #b052ff, WEAKENED = JAM #1fe0ff, TOXIN = DRAIN #34f5a0 (stand-in), EXPOSED = MARK family in the lighter tint #ff7f9f (MARK red #ff2a5f mixed 40 % with white; it would melt into the hot-red rim). These five sticker entries (slap and print) replace the NF8 / NF9 ones; the white stack number, faces, rims and tilt are unchanged."
+}

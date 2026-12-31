@@ -1,0 +1,1421 @@
+{
+ "note": "PK2 card vectors. Full SVG = the generator's card (288 x 288, transparent, 1x). Per-card layers.json: roles, files, z_runs, items (kind, args, 2D matrix in card px = title transform), die_cut_paths. Text stays <text> (Godot's SVG importer drops text: draw titles / numbers from items).",
+ "cards": [
+  {
+   "id": "DRAIN",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/DRAIN/layers.json"
+  },
+  {
+   "id": "VIRUS",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/VIRUS/layers.json"
+  },
+  {
+   "id": "JAM",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/JAM/layers.json"
+  },
+  {
+   "id": "MARK",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/MARK/layers.json"
+  },
+  {
+   "id": "REFLECT",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/REFLECT/layers.json"
+  },
+  {
+   "id": "RECYCLE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/RECYCLE/layers.json"
+  },
+  {
+   "id": "PROBE",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/PROBE/layers.json"
+  },
+  {
+   "id": "DEEPSCAN",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/DEEPSCAN/layers.json"
+  },
+  {
+   "id": "TURRET",
+   "family": "CHANGE-WEDGE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/TURRET/layers.json"
+  },
+  {
+   "id": "MEDIC",
+   "family": "CHANGE-WEDGE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/MEDIC/layers.json"
+  },
+  {
+   "id": "WALLMODE",
+   "family": "CHANGE-WEDGE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/WALLMODE/layers.json"
+  },
+  {
+   "id": "SIGMODE",
+   "family": "CHANGE-WEDGE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SIGMODE/layers.json"
+  },
+  {
+   "id": "KILLLIST",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/KILLLIST/layers.json"
+  },
+  {
+   "id": "PAINT",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/PAINT/layers.json"
+  },
+  {
+   "id": "EXECUTE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/EXECUTE/layers.json"
+  },
+  {
+   "id": "OVERCLOCK",
+   "family": "UNIQUE",
+   "decomposed": false,
+   "roles": [
+    "emblems",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/OVERCLOCK/layers.json"
+  },
+  {
+   "id": "DELAY",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DELAY/layers.json"
+  },
+  {
+   "id": "SALVO",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SALVO/layers.json"
+  },
+  {
+   "id": "BELT",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/BELT/layers.json"
+  },
+  {
+   "id": "MOMENTUM",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/MOMENTUM/layers.json"
+  },
+  {
+   "id": "RAMPAGE",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/RAMPAGE/layers.json"
+  },
+  {
+   "id": "BLAST",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/BLAST/layers.json"
+  },
+  {
+   "id": "FEEDBACK",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/FEEDBACK/layers.json"
+  },
+  {
+   "id": "RANGE",
+   "family": "UNIQUE",
+   "decomposed": false,
+   "roles": [
+    "emblems",
+    "art_items",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/RANGE/layers.json"
+  },
+  {
+   "id": "WIDEBAND",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/WIDEBAND/layers.json"
+  },
+  {
+   "id": "BREACH",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/BREACH/layers.json"
+  },
+  {
+   "id": "SPOILS",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SPOILS/layers.json"
+  },
+  {
+   "id": "EXPOSED",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/EXPOSED/layers.json"
+  },
+  {
+   "id": "COUNTER",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/COUNTER/layers.json"
+  },
+  {
+   "id": "BLACKOUT",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/BLACKOUT/layers.json"
+  },
+  {
+   "id": "SCRAMBLE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/SCRAMBLE/layers.json"
+  },
+  {
+   "id": "BATTERY",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/BATTERY/layers.json"
+  },
+  {
+   "id": "SURGE",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SURGE/layers.json"
+  },
+  {
+   "id": "CAPACITOR",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/CAPACITOR/layers.json"
+  },
+  {
+   "id": "OVERDRIVE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/OVERDRIVE/layers.json"
+  },
+  {
+   "id": "HARDWIRE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/HARDWIRE/layers.json"
+  },
+  {
+   "id": "CASCADE",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/CASCADE/layers.json"
+  },
+  {
+   "id": "CARRIER",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/CARRIER/layers.json"
+  },
+  {
+   "id": "AIM",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/AIM/layers.json"
+  },
+  {
+   "id": "LOCKON",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/LOCKON/layers.json"
+  },
+  {
+   "id": "FOCUS",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/FOCUS/layers.json"
+  },
+  {
+   "id": "PAYLOAD",
+   "family": "NOW",
+   "decomposed": false,
+   "roles": [
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/PAYLOAD/layers.json"
+  },
+  {
+   "id": "INCUBATE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/INCUBATE/layers.json"
+  },
+  {
+   "id": "AMPLIFIER",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/AMPLIFIER/layers.json"
+  },
+  {
+   "id": "BOMB",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "icons",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/BOMB/layers.json"
+  },
+  {
+   "id": "DETONATE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DETONATE/layers.json"
+  },
+  {
+   "id": "DEADLINE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DEADLINE/layers.json"
+  },
+  {
+   "id": "FORTIFY",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/FORTIFY/layers.json"
+  },
+  {
+   "id": "BULWARK",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/BULWARK/layers.json"
+  },
+  {
+   "id": "SOLDER",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/SOLDER/layers.json"
+  },
+  {
+   "id": "LIFELINE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/LIFELINE/layers.json"
+  },
+  {
+   "id": "BOOTSTRAP",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/BOOTSTRAP/layers.json"
+  },
+  {
+   "id": "FIRENOW",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/FIRENOW/layers.json"
+  },
+  {
+   "id": "SPIKE",
+   "family": "NOW",
+   "decomposed": false,
+   "roles": [
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SPIKE/layers.json"
+  },
+  {
+   "id": "FIRESTORM",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/FIRESTORM/layers.json"
+  },
+  {
+   "id": "NUDGE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/NUDGE/layers.json"
+  },
+  {
+   "id": "ANCHOR",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/ANCHOR/layers.json"
+  },
+  {
+   "id": "HAYWIRE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/HAYWIRE/layers.json"
+  },
+  {
+   "id": "PUPPET",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/PUPPET/layers.json"
+  },
+  {
+   "id": "TRIAGE",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/TRIAGE/layers.json"
+  },
+  {
+   "id": "AMP",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/AMP/layers.json"
+  },
+  {
+   "id": "ALL",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/ALL/layers.json"
+  },
+  {
+   "id": "FOLLOWUP",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "numbers",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/FOLLOWUP/layers.json"
+  },
+  {
+   "id": "HOT",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/HOT/layers.json"
+  },
+  {
+   "id": "OVERDRAW",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "numbers",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/OVERDRAW/layers.json"
+  },
+  {
+   "id": "KWALL",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/KWALL/layers.json"
+  },
+  {
+   "id": "ULINE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/ULINE/layers.json"
+  },
+  {
+   "id": "DEADHAND",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DEADHAND/layers.json"
+  },
+  {
+   "id": "DEADAIR",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DEADAIR/layers.json"
+  },
+  {
+   "id": "DOUBLETAP",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/DOUBLETAP/layers.json"
+  },
+  {
+   "id": "ECHO",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/ECHO/layers.json"
+  },
+  {
+   "id": "FIRSTSTRIKE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/FIRSTSTRIKE/layers.json"
+  },
+  {
+   "id": "NEXUS",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/NEXUS/layers.json"
+  },
+  {
+   "id": "MASTERKEY",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "icons",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/MASTERKEY/layers.json"
+  },
+  {
+   "id": "BRAND",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/BRAND/layers.json"
+  },
+  {
+   "id": "PLAGUEHEART",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/PLAGUEHEART/layers.json"
+  },
+  {
+   "id": "TSUITE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/TSUITE/layers.json"
+  },
+  {
+   "id": "WILDFIRE",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "numbers",
+    "icons",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/WILDFIRE/layers.json"
+  },
+  {
+   "id": "TWINSOUL",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/TWINSOUL/layers.json"
+  },
+  {
+   "id": "GLITCH",
+   "family": "NOW",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "art_items",
+    "title",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/GLITCH/layers.json"
+  },
+  {
+   "id": "WEAKENED",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/WEAKENED/layers.json"
+  },
+  {
+   "id": "TOXIN",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/TOXIN/layers.json"
+  },
+  {
+   "id": "EXPLOIT",
+   "family": "UNIQUE",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "art_items",
+    "halftone",
+    "numbers",
+    "icons",
+    "title",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/EXPLOIT/layers.json"
+  },
+  {
+   "id": "SIDEEFFECT",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "numbers",
+    "title"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/SIDEEFFECT/layers.json"
+  },
+  {
+   "id": "SHORTCIRCUIT",
+   "family": "POWER",
+   "decomposed": true,
+   "roles": [
+    "shadow",
+    "die_cut",
+    "sticker_body",
+    "halftone",
+    "icons",
+    "title",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/SHORTCIRCUIT/layers.json"
+  },
+  {
+   "id": "CORRODE",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/CORRODE/layers.json"
+  },
+  {
+   "id": "THORNS",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/THORNS/layers.json"
+  }
+ ]
+}

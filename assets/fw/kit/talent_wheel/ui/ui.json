@@ -1,0 +1,2507 @@
+{
+ "version": "nf37",
+ "units": "png px = 2x game px, as the wheel pngs; every position / size below is in png px unless it says game",
+ "recipes": {
+  "tint": {
+   "how": "fill png: R = t (position on the family's 3-stop palette), G = mottle m (0..1); colour = lerp3(palette, t) * (0.86 + 0.28 * m); alpha = png alpha. Same maths as pal_field() of the wheel fills.",
+   "palette": {
+    "ATTACK": [
+     [
+      255.0,
+      122.94,
+      155.8
+     ],
+     [
+      255.0,
+      42.0,
+      95.0
+     ],
+     [
+      229.5,
+      37.8,
+      85.5
+     ]
+    ],
+    "DEFEND": [
+     [
+      116.12,
+      235.78,
+      255.0
+     ],
+     [
+      31.0,
+      224.0,
+      255.0
+     ],
+     [
+      27.9,
+      201.6,
+      229.5
+     ]
+    ],
+    "HEAL": [
+     [
+      129.14,
+      248.8,
+      196.1
+     ],
+     [
+      52.0,
+      245.0,
+      160.0
+     ],
+     [
+      46.8,
+      220.5,
+      144.0
+     ]
+    ],
+    "STATUS": [
+     [
+      206.02,
+      147.74,
+      255.0
+     ],
+     [
+      176.0,
+      82.0,
+      255.0
+     ],
+     [
+      158.4,
+      73.8,
+      229.5
+     ]
+    ]
+   }
+  },
+  "layers_order": [
+   "rim (shadow + paper)",
+   "fill (tinted)",
+   "name png / picto stencil",
+   "ink (cut line)",
+   "tape (MAJOR only, last)"
+  ]
+ },
+ "tray": {
+  "name_nine_patch": {
+   "size": [
+    207,
+    105
+   ],
+   "rim": "tray/name_rim.png",
+   "fill": "tray/name_fill.png",
+   "ink": "tray/name_ink.png",
+   "m_rect": [
+    13,
+    14,
+    176,
+    72
+   ],
+   "ext": [
+    13,
+    14,
+    18,
+    19
+   ],
+   "margins": [
+    39,
+    40,
+    44,
+    45
+   ]
+  },
+  "picto_sticker": {
+   "size": [
+    114,
+    114
+   ],
+   "rim": "tray/picto_sticker_rim.png",
+   "fill": "tray/picto_sticker_fill.png",
+   "ink": "tray/picto_sticker_ink.png",
+   "m_rect": [
+    13,
+    12,
+    84,
+    84
+   ],
+   "ext": [
+    13,
+    12,
+    17,
+    18
+   ]
+  },
+  "tape": {
+   "png": "tray/tape.png",
+   "size": [
+    78,
+    28
+   ]
+  },
+  "names": {
+   "AFTER": {
+    "png": "tray/names/AFTER.png",
+    "w": 309,
+    "h": 54,
+    "anchor": [
+     153,
+     25
+    ],
+    "lines": [
+     "AFTERSHOCK"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     294,
+     38
+    ],
+    "major_sticker": [
+     378,
+     74
+    ],
+    "minor_sticker": [
+     420,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "AP": {
+    "png": "tray/names/AP.png",
+    "w": 176,
+    "h": 87,
+    "anchor": [
+     87,
+     42
+    ],
+    "lines": [
+     "AP",
+     "ROUNDS"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     161,
+     71
+    ],
+    "major_sticker": [
+     245,
+     107
+    ],
+    "minor_sticker": [
+     287,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "BADW": {
+    "png": "tray/names/BADW.png",
+    "w": 184,
+    "h": 87,
+    "anchor": [
+     90,
+     42
+    ],
+    "lines": [
+     "BAD",
+     "WIRING"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     168,
+     71
+    ],
+    "major_sticker": [
+     252,
+     107
+    ],
+    "minor_sticker": [
+     294,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "BANK": {
+    "png": "tray/names/BANK.png",
+    "w": 200,
+    "h": 53,
+    "anchor": [
+     98,
+     25
+    ],
+    "lines": [
+     "BANKER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     184,
+     38
+    ],
+    "major_sticker": [
+     268,
+     74
+    ],
+    "minor_sticker": [
+     310,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "CHAINB": {
+    "png": "tray/names/CHAINB.png",
+    "w": 155,
+    "h": 87,
+    "anchor": [
+     75,
+     42
+    ],
+    "lines": [
+     "CHAIN",
+     "BLAST"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     138,
+     71
+    ],
+    "major_sticker": [
+     222,
+     107
+    ],
+    "minor_sticker": [
+     264,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "COMBO": {
+    "png": "tray/names/COMBO.png",
+    "w": 177,
+    "h": 87,
+    "anchor": [
+     87,
+     42
+    ],
+    "lines": [
+     "CHAIN",
+     "RUNNER"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     161,
+     71
+    ],
+    "major_sticker": [
+     245,
+     107
+    ],
+    "minor_sticker": [
+     287,
+     111
+    ],
+    "family": "HEAL"
+   },
+   "CQB": {
+    "png": "tray/names/CQB.png",
+    "w": 224,
+    "h": 86,
+    "anchor": [
+     111,
+     41
+    ],
+    "lines": [
+     "CLOSE",
+     "QUARTERS"
+    ],
+    "badge": false,
+    "cap_px": 32,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     209,
+     70
+    ],
+    "major_sticker": [
+     293,
+     106
+    ],
+    "minor_sticker": [
+     335,
+     110
+    ],
+    "family": "ATTACK"
+   },
+   "CT_CQB": {
+    "png": "tray/names/CT_CQB.png",
+    "w": 269,
+    "h": 106,
+    "anchor": [
+     133,
+     56
+    ],
+    "lines": [
+     "CLOSE",
+     "QUARTERS"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     254,
+     99
+    ],
+    "major_sticker": [
+     338,
+     135
+    ],
+    "minor_sticker": [
+     380,
+     139
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      101.0,
+      14.8
+     ],
+     "d": 51,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_HAGGLE": {
+    "png": "tray/names/CT_HAGGLE.png",
+    "w": 281,
+    "h": 72,
+    "anchor": [
+     139,
+     39
+    ],
+    "lines": [
+     "HAGGLER"
+    ],
+    "badge": true,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     266,
+     66
+    ],
+    "major_sticker": [
+     350,
+     102
+    ],
+    "minor_sticker": [
+     392,
+     106
+    ],
+    "family": "HEAL",
+    "badge_sticker": {
+     "centre": [
+      104.0,
+      -5.0
+     ],
+     "d": 57,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_OVERSEER": {
+    "png": "tray/names/CT_OVERSEER.png",
+    "w": 289,
+    "h": 72,
+    "anchor": [
+     144,
+     39
+    ],
+    "lines": [
+     "OVERSEER"
+    ],
+    "badge": true,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     273,
+     66
+    ],
+    "major_sticker": [
+     357,
+     102
+    ],
+    "minor_sticker": [
+     399,
+     106
+    ],
+    "family": "HEAL",
+    "badge_sticker": {
+     "centre": [
+      107.0,
+      -5.0
+     ],
+     "d": 57,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_RANGEFINDER": {
+    "png": "tray/names/CT_RANGEFINDER.png",
+    "w": 207,
+    "h": 106,
+    "anchor": [
+     102,
+     56
+    ],
+    "lines": [
+     "RANGE",
+     "FINDER"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     192,
+     99
+    ],
+    "major_sticker": [
+     276,
+     135
+    ],
+    "minor_sticker": [
+     318,
+     139
+    ],
+    "family": "STATUS",
+    "badge_sticker": {
+     "centre": [
+      70.1,
+      15.1
+     ],
+     "d": 51,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_SHRAPNEL": {
+    "png": "tray/names/CT_SHRAPNEL.png",
+    "w": 298,
+    "h": 71,
+    "anchor": [
+     148,
+     39
+    ],
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "badge": true,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     283,
+     65
+    ],
+    "major_sticker": [
+     367,
+     101
+    ],
+    "minor_sticker": [
+     409,
+     105
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      112.1,
+      -5.5
+     ],
+     "d": 57,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_STATIC": {
+    "png": "tray/names/CT_STATIC.png",
+    "w": 194,
+    "h": 105,
+    "anchor": [
+     96,
+     55
+    ],
+    "lines": [
+     "STATIC",
+     "BURST"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     179,
+     98
+    ],
+    "major_sticker": [
+     263,
+     134
+    ],
+    "minor_sticker": [
+     305,
+     138
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      63.0,
+      15.1
+     ],
+     "d": 51,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_SWARMTAC": {
+    "png": "tray/names/CT_SWARMTAC.png",
+    "w": 234,
+    "h": 106,
+    "anchor": [
+     116,
+     56
+    ],
+    "lines": [
+     "SWARM",
+     "TACTICS"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     219,
+     99
+    ],
+    "major_sticker": [
+     303,
+     135
+    ],
+    "minor_sticker": [
+     345,
+     139
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      83.4,
+      15.3
+     ],
+     "d": 50,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_VETHANDS": {
+    "png": "tray/names/CT_VETHANDS.png",
+    "w": 193,
+    "h": 105,
+    "anchor": [
+     95,
+     55
+    ],
+    "lines": [
+     "VETERAN",
+     "HANDS"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     178,
+     98
+    ],
+    "major_sticker": [
+     262,
+     134
+    ],
+    "minor_sticker": [
+     304,
+     138
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      64.0,
+      15.9
+     ],
+     "d": 49,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_W_DEADSHOT": {
+    "png": "tray/names/CT_W_DEADSHOT.png",
+    "w": 304,
+    "h": 72,
+    "anchor": [
+     151,
+     39
+    ],
+    "lines": [
+     "DEADSHOT"
+    ],
+    "badge": true,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     289,
+     66
+    ],
+    "major_sticker": [
+     373,
+     102
+    ],
+    "minor_sticker": [
+     415,
+     106
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      115.0,
+      -5.1
+     ],
+     "d": 57,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_W_FOREMAN": {
+    "png": "tray/names/CT_W_FOREMAN.png",
+    "w": 286,
+    "h": 72,
+    "anchor": [
+     142,
+     39
+    ],
+    "lines": [
+     "FOREMAN"
+    ],
+    "badge": true,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     271,
+     66
+    ],
+    "major_sticker": [
+     355,
+     102
+    ],
+    "minor_sticker": [
+     397,
+     106
+    ],
+    "family": "DEFEND",
+    "badge_sticker": {
+     "centre": [
+      106.0,
+      -5.0
+     ],
+     "d": 57,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_W_GHOST": {
+    "png": "tray/names/CT_W_GHOST.png",
+    "w": 168,
+    "h": 106,
+    "anchor": [
+     83,
+     56
+    ],
+    "lines": [
+     "GHOST",
+     "HAND"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     153,
+     99
+    ],
+    "major_sticker": [
+     237,
+     135
+    ],
+    "minor_sticker": [
+     279,
+     139
+    ],
+    "family": "DEFEND",
+    "badge_sticker": {
+     "centre": [
+      50.6,
+      15.4
+     ],
+     "d": 50,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "CT_W_WRECK": {
+    "png": "tray/names/CT_W_WRECK.png",
+    "w": 244,
+    "h": 106,
+    "anchor": [
+     120,
+     56
+    ],
+    "lines": [
+     "WRECKING",
+     "CREW"
+    ],
+    "badge": true,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     228,
+     99
+    ],
+    "major_sticker": [
+     312,
+     135
+    ],
+    "minor_sticker": [
+     354,
+     139
+    ],
+    "family": "ATTACK",
+    "badge_sticker": {
+     "centre": [
+      56.0,
+      15.3
+     ],
+     "d": 51,
+     "note": "png px, centre relative to the anchor; baked into the png (nothing to draw)"
+    }
+   },
+   "DEEP": {
+    "png": "tray/names/DEEP.png",
+    "w": 242,
+    "h": 54,
+    "anchor": [
+     119,
+     25
+    ],
+    "lines": [
+     "DEEP CUT"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     225,
+     38
+    ],
+    "major_sticker": [
+     309,
+     74
+    ],
+    "minor_sticker": [
+     351,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "DMG": {
+    "png": "tray/names/DMG.png",
+    "w": 196,
+    "h": 86,
+    "anchor": [
+     96,
+     41
+    ],
+    "lines": [
+     "HOLLOW",
+     "POINTS"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     180,
+     71
+    ],
+    "major_sticker": [
+     264,
+     107
+    ],
+    "minor_sticker": [
+     306,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "EXEC": {
+    "png": "tray/names/EXEC.png",
+    "w": 322,
+    "h": 54,
+    "anchor": [
+     160,
+     25
+    ],
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     307,
+     38
+    ],
+    "major_sticker": [
+     391,
+     74
+    ],
+    "minor_sticker": [
+     433,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "FAR": {
+    "png": "tray/names/FAR.png",
+    "w": 237,
+    "h": 54,
+    "anchor": [
+     117,
+     25
+    ],
+    "lines": [
+     "FAR EDGE"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     221,
+     38
+    ],
+    "major_sticker": [
+     305,
+     74
+    ],
+    "minor_sticker": [
+     347,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "FORT": {
+    "png": "tray/names/FORT.png",
+    "w": 253,
+    "h": 54,
+    "anchor": [
+     125,
+     25
+    ],
+    "lines": [
+     "FORTIFIER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     237,
+     38
+    ],
+    "major_sticker": [
+     321,
+     74
+    ],
+    "minor_sticker": [
+     363,
+     82
+    ],
+    "family": "DEFEND"
+   },
+   "FRESH": {
+    "png": "tray/names/FRESH.png",
+    "w": 195,
+    "h": 87,
+    "anchor": [
+     95,
+     42
+    ],
+    "lines": [
+     "FRESH",
+     "RECRUIT"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     178,
+     71
+    ],
+    "major_sticker": [
+     262,
+     107
+    ],
+    "minor_sticker": [
+     304,
+     111
+    ],
+    "family": "DEFEND"
+   },
+   "HAGGLE": {
+    "png": "tray/names/HAGGLE.png",
+    "w": 231,
+    "h": 53,
+    "anchor": [
+     114,
+     24
+    ],
+    "lines": [
+     "HAGGLER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     215,
+     38
+    ],
+    "major_sticker": [
+     299,
+     74
+    ],
+    "minor_sticker": [
+     341,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "HANDOFF": {
+    "png": "tray/names/HANDOFF.png",
+    "w": 225,
+    "h": 52,
+    "anchor": [
+     111,
+     24
+    ],
+    "lines": [
+     "HANDOFF"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     209,
+     38
+    ],
+    "major_sticker": [
+     293,
+     74
+    ],
+    "minor_sticker": [
+     335,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "HEAD": {
+    "png": "tray/names/HEAD.png",
+    "w": 309,
+    "h": 53,
+    "anchor": [
+     153,
+     24
+    ],
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     293,
+     38
+    ],
+    "major_sticker": [
+     377,
+     74
+    ],
+    "minor_sticker": [
+     419,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "HOLSTER": {
+    "png": "tray/names/HOLSTER.png",
+    "w": 197,
+    "h": 87,
+    "anchor": [
+     97,
+     42
+    ],
+    "lines": [
+     "SECOND",
+     "HOLSTER"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     181,
+     71
+    ],
+    "major_sticker": [
+     265,
+     107
+    ],
+    "minor_sticker": [
+     307,
+     111
+    ],
+    "family": "HEAL"
+   },
+   "LEARN": {
+    "png": "tray/names/LEARN.png",
+    "w": 200,
+    "h": 87,
+    "anchor": [
+     98,
+     42
+    ],
+    "lines": [
+     "FAST",
+     "LEARNER"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     184,
+     71
+    ],
+    "major_sticker": [
+     268,
+     107
+    ],
+    "minor_sticker": [
+     310,
+     111
+    ],
+    "family": "HEAL"
+   },
+   "MENDER": {
+    "png": "tray/names/MENDER.png",
+    "w": 199,
+    "h": 52,
+    "anchor": [
+     98,
+     24
+    ],
+    "lines": [
+     "MENDER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     183,
+     38
+    ],
+    "major_sticker": [
+     267,
+     74
+    ],
+    "minor_sticker": [
+     309,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "NECRO": {
+    "png": "tray/names/NECRO.png",
+    "w": 240,
+    "h": 53,
+    "anchor": [
+     118,
+     24
+    ],
+    "lines": [
+     "NECROSIS"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     224,
+     38
+    ],
+    "major_sticker": [
+     308,
+     74
+    ],
+    "minor_sticker": [
+     350,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "OVERRIDE": {
+    "png": "tray/names/OVERRIDE.png",
+    "w": 237,
+    "h": 54,
+    "anchor": [
+     117,
+     25
+    ],
+    "lines": [
+     "OVERRIDE"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     222,
+     38
+    ],
+    "major_sticker": [
+     306,
+     74
+    ],
+    "minor_sticker": [
+     348,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "OVERSEER": {
+    "png": "tray/names/OVERSEER.png",
+    "w": 239,
+    "h": 54,
+    "anchor": [
+     118,
+     25
+    ],
+    "lines": [
+     "OVERSEER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     223,
+     38
+    ],
+    "major_sticker": [
+     307,
+     74
+    ],
+    "minor_sticker": [
+     349,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "PACK": {
+    "png": "tray/names/PACK.png",
+    "w": 248,
+    "h": 54,
+    "anchor": [
+     122,
+     25
+    ],
+    "lines": [
+     "PACK RAT"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     231,
+     38
+    ],
+    "major_sticker": [
+     315,
+     74
+    ],
+    "minor_sticker": [
+     357,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "PIERCE": {
+    "png": "tray/names/PIERCE.png",
+    "w": 347,
+    "h": 46,
+    "anchor": [
+     172,
+     21
+    ],
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "badge": false,
+    "cap_px": 30,
+    "rule": "one long word, cap 30.3",
+    "text_wh": [
+     330,
+     30
+    ],
+    "major_sticker": [
+     414,
+     74
+    ],
+    "minor_sticker": [
+     456,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "QUICK": {
+    "png": "tray/names/QUICK.png",
+    "w": 150,
+    "h": 88,
+    "anchor": [
+     73,
+     43
+    ],
+    "lines": [
+     "QUICK",
+     "DRAW"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     134,
+     71
+    ],
+    "major_sticker": [
+     218,
+     107
+    ],
+    "minor_sticker": [
+     260,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "RANGEFINDER": {
+    "png": "tray/names/RANGEFINDER.png",
+    "w": 163,
+    "h": 88,
+    "anchor": [
+     80,
+     42
+    ],
+    "lines": [
+     "RANGE",
+     "FINDER"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     147,
+     72
+    ],
+    "major_sticker": [
+     231,
+     108
+    ],
+    "minor_sticker": [
+     273,
+     112
+    ],
+    "family": "STATUS"
+   },
+   "REACH": {
+    "png": "tray/names/REACH.png",
+    "w": 258,
+    "h": 53,
+    "anchor": [
+     128,
+     25
+    ],
+    "lines": [
+     "LONG ARM"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     242,
+     38
+    ],
+    "major_sticker": [
+     326,
+     74
+    ],
+    "minor_sticker": [
+     368,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "REDLINE": {
+    "png": "tray/names/REDLINE.png",
+    "w": 227,
+    "h": 53,
+    "anchor": [
+     112,
+     25
+    ],
+    "lines": [
+     "RED LINE"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     211,
+     38
+    ],
+    "major_sticker": [
+     295,
+     74
+    ],
+    "minor_sticker": [
+     337,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "REFIT": {
+    "png": "tray/names/REFIT.png",
+    "w": 141,
+    "h": 86,
+    "anchor": [
+     68,
+     41
+    ],
+    "lines": [
+     "FIELD",
+     "REFIT"
+    ],
+    "badge": false,
+    "cap_px": 32,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     124,
+     70
+    ],
+    "major_sticker": [
+     212,
+     106
+    ],
+    "minor_sticker": [
+     250,
+     110
+    ],
+    "family": "STATUS"
+   },
+   "RESON": {
+    "png": "tray/names/RESON.png",
+    "w": 278,
+    "h": 54,
+    "anchor": [
+     137,
+     25
+    ],
+    "lines": [
+     "RESONANCE"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     262,
+     38
+    ],
+    "major_sticker": [
+     346,
+     74
+    ],
+    "minor_sticker": [
+     388,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "RETOOL": {
+    "png": "tray/names/RETOOL.png",
+    "w": 191,
+    "h": 53,
+    "anchor": [
+     94,
+     25
+    ],
+    "lines": [
+     "RETOOL"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     176,
+     38
+    ],
+    "major_sticker": [
+     260,
+     74
+    ],
+    "minor_sticker": [
+     302,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "SCOPE": {
+    "png": "tray/names/SCOPE.png",
+    "w": 134,
+    "h": 88,
+    "anchor": [
+     65,
+     42
+    ],
+    "lines": [
+     "LONG",
+     "SHOT"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     118,
+     72
+    ],
+    "major_sticker": [
+     212,
+     108
+    ],
+    "minor_sticker": [
+     244,
+     112
+    ],
+    "family": "STATUS"
+   },
+   "SHORTF": {
+    "png": "tray/names/SHORTF.png",
+    "w": 151,
+    "h": 86,
+    "anchor": [
+     73,
+     41
+    ],
+    "lines": [
+     "SHORT",
+     "FUSE"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     134,
+     70
+    ],
+    "major_sticker": [
+     218,
+     106
+    ],
+    "minor_sticker": [
+     260,
+     110
+    ],
+    "family": "ATTACK"
+   },
+   "SHOT": {
+    "png": "tray/names/SHOT.png",
+    "w": 144,
+    "h": 86,
+    "anchor": [
+     71,
+     42
+    ],
+    "lines": [
+     "EXTRA",
+     "MAG"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     129,
+     71
+    ],
+    "major_sticker": [
+     213,
+     107
+    ],
+    "minor_sticker": [
+     255,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "SHRAPNEL": {
+    "png": "tray/names/SHRAPNEL.png",
+    "w": 241,
+    "h": 54,
+    "anchor": [
+     119,
+     25
+    ],
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     225,
+     38
+    ],
+    "major_sticker": [
+     309,
+     74
+    ],
+    "minor_sticker": [
+     351,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "SIGNAL": {
+    "png": "tray/names/SIGNAL.png",
+    "w": 173,
+    "h": 87,
+    "anchor": [
+     85,
+     42
+    ],
+    "lines": [
+     "SIGNAL",
+     "BOOST"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     156,
+     71
+    ],
+    "major_sticker": [
+     240,
+     107
+    ],
+    "minor_sticker": [
+     282,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "SKEET": {
+    "png": "tray/names/SKEET.png",
+    "w": 172,
+    "h": 54,
+    "anchor": [
+     84,
+     25
+    ],
+    "lines": [
+     "SKEET"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     155,
+     38
+    ],
+    "major_sticker": [
+     239,
+     74
+    ],
+    "minor_sticker": [
+     281,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "STAR": {
+    "png": "tray/names/STAR.png",
+    "w": 161,
+    "h": 87,
+    "anchor": [
+     79,
+     42
+    ],
+    "lines": [
+     "STAR",
+     "POWER"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     145,
+     71
+    ],
+    "major_sticker": [
+     229,
+     107
+    ],
+    "minor_sticker": [
+     271,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "STATIC": {
+    "png": "tray/names/STATIC.png",
+    "w": 160,
+    "h": 87,
+    "anchor": [
+     79,
+     42
+    ],
+    "lines": [
+     "STATIC",
+     "BURST"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     143,
+     71
+    ],
+    "major_sticker": [
+     227,
+     107
+    ],
+    "minor_sticker": [
+     269,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "STEADY": {
+    "png": "tray/names/STEADY.png",
+    "w": 183,
+    "h": 53,
+    "anchor": [
+     90,
+     25
+    ],
+    "lines": [
+     "STEADY"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     167,
+     38
+    ],
+    "major_sticker": [
+     251,
+     74
+    ],
+    "minor_sticker": [
+     293,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "SWARMTAC": {
+    "png": "tray/names/SWARMTAC.png",
+    "w": 189,
+    "h": 87,
+    "anchor": [
+     93,
+     42
+    ],
+    "lines": [
+     "SWARM",
+     "TACTICS"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     174,
+     71
+    ],
+    "major_sticker": [
+     258,
+     107
+    ],
+    "minor_sticker": [
+     300,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "TANK": {
+    "png": "tray/names/TANK.png",
+    "w": 173,
+    "h": 87,
+    "anchor": [
+     85,
+     42
+    ],
+    "lines": [
+     "TANK",
+     "BUSTER"
+    ],
+    "badge": false,
+    "cap_px": 33,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     157,
+     71
+    ],
+    "major_sticker": [
+     241,
+     107
+    ],
+    "minor_sticker": [
+     283,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "TRAINER": {
+    "png": "tray/names/TRAINER.png",
+    "w": 216,
+    "h": 54,
+    "anchor": [
+     106,
+     25
+    ],
+    "lines": [
+     "TRAINER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     200,
+     38
+    ],
+    "major_sticker": [
+     284,
+     74
+    ],
+    "minor_sticker": [
+     326,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "TRANSF": {
+    "png": "tray/names/TRANSF.png",
+    "w": 327,
+    "h": 54,
+    "anchor": [
+     162,
+     25
+    ],
+    "lines": [
+     "TRANSFUSION"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one long word, cap 38.0",
+    "text_wh": [
+     312,
+     38
+    ],
+    "major_sticker": [
+     396,
+     74
+    ],
+    "minor_sticker": [
+     438,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "VETHANDS": {
+    "png": "tray/names/VETHANDS.png",
+    "w": 195,
+    "h": 87,
+    "anchor": [
+     96,
+     42
+    ],
+    "lines": [
+     "VETERAN",
+     "HANDS"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     179,
+     71
+    ],
+    "major_sticker": [
+     263,
+     107
+    ],
+    "minor_sticker": [
+     305,
+     111
+    ],
+    "family": "ATTACK"
+   },
+   "WARM": {
+    "png": "tray/names/WARM.png",
+    "w": 173,
+    "h": 86,
+    "anchor": [
+     85,
+     41
+    ],
+    "lines": [
+     "WARM",
+     "BARREL"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     157,
+     71
+    ],
+    "major_sticker": [
+     241,
+     107
+    ],
+    "minor_sticker": [
+     283,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "W_ACID": {
+    "png": "tray/names/W_ACID.png",
+    "w": 252,
+    "h": 53,
+    "anchor": [
+     124,
+     25
+    ],
+    "lines": [
+     "ACID TIPS"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     236,
+     38
+    ],
+    "major_sticker": [
+     320,
+     74
+    ],
+    "minor_sticker": [
+     362,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "W_DEADSHOT": {
+    "png": "tray/names/W_DEADSHOT.png",
+    "w": 259,
+    "h": 54,
+    "anchor": [
+     127,
+     25
+    ],
+    "lines": [
+     "DEADSHOT"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     242,
+     38
+    ],
+    "major_sticker": [
+     326,
+     74
+    ],
+    "minor_sticker": [
+     368,
+     82
+    ],
+    "family": "ATTACK"
+   },
+   "W_EDGE": {
+    "png": "tray/names/W_EDGE.png",
+    "w": 146,
+    "h": 86,
+    "anchor": [
+     71,
+     41
+    ],
+    "lines": [
+     "SHARP",
+     "EDGE"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     130,
+     70
+    ],
+    "major_sticker": [
+     214,
+     106
+    ],
+    "minor_sticker": [
+     256,
+     110
+    ],
+    "family": "ATTACK"
+   },
+   "W_FOREMAN": {
+    "png": "tray/names/W_FOREMAN.png",
+    "w": 236,
+    "h": 54,
+    "anchor": [
+     116,
+     25
+    ],
+    "lines": [
+     "FOREMAN"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     220,
+     38
+    ],
+    "major_sticker": [
+     304,
+     74
+    ],
+    "minor_sticker": [
+     346,
+     82
+    ],
+    "family": "DEFEND"
+   },
+   "W_FUSE": {
+    "png": "tray/names/W_FUSE.png",
+    "w": 151,
+    "h": 86,
+    "anchor": [
+     73,
+     41
+    ],
+    "lines": [
+     "SHORT",
+     "FUSE"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     134,
+     70
+    ],
+    "major_sticker": [
+     218,
+     106
+    ],
+    "minor_sticker": [
+     260,
+     110
+    ],
+    "family": "ATTACK"
+   },
+   "W_GHOST": {
+    "png": "tray/names/W_GHOST.png",
+    "w": 160,
+    "h": 86,
+    "anchor": [
+     78,
+     41
+    ],
+    "lines": [
+     "GHOST",
+     "HAND"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     143,
+     70
+    ],
+    "major_sticker": [
+     227,
+     106
+    ],
+    "minor_sticker": [
+     269,
+     110
+    ],
+    "family": "DEFEND"
+   },
+   "W_PATCH": {
+    "png": "tray/names/W_PATCH.png",
+    "w": 146,
+    "h": 86,
+    "anchor": [
+     71,
+     42
+    ],
+    "lines": [
+     "PATCH",
+     "KIT"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     130,
+     71
+    ],
+    "major_sticker": [
+     214,
+     107
+    ],
+    "minor_sticker": [
+     256,
+     111
+    ],
+    "family": "DEFEND"
+   },
+   "W_RELAY": {
+    "png": "tray/names/W_RELAY.png",
+    "w": 160,
+    "h": 53,
+    "anchor": [
+     78,
+     25
+    ],
+    "lines": [
+     "RELAY"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     144,
+     38
+    ],
+    "major_sticker": [
+     228,
+     74
+    ],
+    "minor_sticker": [
+     270,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "W_RIG": {
+    "png": "tray/names/W_RIG.png",
+    "w": 106,
+    "h": 54,
+    "anchor": [
+     51,
+     25
+    ],
+    "lines": [
+     "RIG"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     90,
+     38
+    ],
+    "major_sticker": [
+     212,
+     74
+    ],
+    "minor_sticker": [
+     232,
+     82
+    ],
+    "family": "DEFEND"
+   },
+   "W_SANDBAG": {
+    "png": "tray/names/W_SANDBAG.png",
+    "w": 263,
+    "h": 54,
+    "anchor": [
+     130,
+     25
+    ],
+    "lines": [
+     "SANDBAGS"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     247,
+     38
+    ],
+    "major_sticker": [
+     331,
+     74
+    ],
+    "minor_sticker": [
+     373,
+     82
+    ],
+    "family": "DEFEND"
+   },
+   "W_SPIKE": {
+    "png": "tray/names/W_SPIKE.png",
+    "w": 146,
+    "h": 87,
+    "anchor": [
+     71,
+     42
+    ],
+    "lines": [
+     "JAM",
+     "SPIKE"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     130,
+     71
+    ],
+    "major_sticker": [
+     214,
+     107
+    ],
+    "minor_sticker": [
+     256,
+     111
+    ],
+    "family": "STATUS"
+   },
+   "W_TILL": {
+    "png": "tray/names/W_TILL.png",
+    "w": 126,
+    "h": 54,
+    "anchor": [
+     62,
+     25
+    ],
+    "lines": [
+     "TILL"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     111,
+     38
+    ],
+    "major_sticker": [
+     212,
+     74
+    ],
+    "minor_sticker": [
+     237,
+     82
+    ],
+    "family": "HEAL"
+   },
+   "W_TRACER": {
+    "png": "tray/names/W_TRACER.png",
+    "w": 190,
+    "h": 54,
+    "anchor": [
+     93,
+     25
+    ],
+    "lines": [
+     "TRACER"
+    ],
+    "badge": false,
+    "cap_px": 38,
+    "rule": "one line, cap 38",
+    "text_wh": [
+     174,
+     38
+    ],
+    "major_sticker": [
+     258,
+     74
+    ],
+    "minor_sticker": [
+     300,
+     82
+    ],
+    "family": "STATUS"
+   },
+   "W_TRIGGER": {
+    "png": "tray/names/W_TRIGGER.png",
+    "w": 198,
+    "h": 87,
+    "anchor": [
+     97,
+     42
+    ],
+    "lines": [
+     "HAIR",
+     "TRIGGER"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     182,
+     71
+    ],
+    "major_sticker": [
+     266,
+     107
+    ],
+    "minor_sticker": [
+     308,
+     111
+    ],
+    "family": "HEAL"
+   },
+   "W_WRECK": {
+    "png": "tray/names/W_WRECK.png",
+    "w": 242,
+    "h": 87,
+    "anchor": [
+     119,
+     42
+    ],
+    "lines": [
+     "WRECKING",
+     "CREW"
+    ],
+    "badge": false,
+    "cap_px": 34,
+    "rule": "two lines, cap 34",
+    "text_wh": [
+     226,
+     71
+    ],
+    "major_sticker": [
+     310,
+     107
+    ],
+    "minor_sticker": [
+     352,
+     111
+    ],
+    "family": "ATTACK"
+   }
+  },
+  "name_rule": {
+   "text": "Name text is the marker line. Cap height is never below 30 png px (15 game px at 1x). 1) One line at cap 38 if the text is <= 252 px wide. 2) Else, a name with a space goes on TWO stacked lines (split at the space that balances the lines), cap 34; the sticker grows taller (text height + 38) and is no wider than its widest line + 58. 3) Else (one long word, e.g. OVERPENETRATION) one line, cap = min(38, 330 / aspect), >= 30; the sticker widens to fit. The sticker is never narrower than 212 (MAJOR name) / 232 (MINOR) and never shrinks the text to fit.",
+   "cap_t": 38,
+   "cap_two_lines": 34,
+   "cap_min": 30,
+   "one_line_max_text_w": 252,
+   "one_word_max_text_w": 330,
+   "major_min": [
+    212,
+    74
+   ],
+   "minor_min": [
+    232,
+    82
+   ]
+  },
+  "major": {
+   "name_sticker": "name_nine_patch at names[pid].major_sticker (body w, h)",
+   "text_zone_x": [
+    44,
+    -24
+   ],
+   "picto_sticker_body": 84,
+   "picto_tilt_deg": 7,
+   "picto_scale_rel_lobe": 0.36,
+   "join_overlap": 21,
+   "join_overlap_note": "the picto sticker sits ON TOP of the name sticker: its body overlaps the name body by 21 px (25% of its 84 px width), it may cover the first letter edge slightly; the text zone starts 44 px in",
+   "picto_dy": -5,
+   "tape_angle_deg": -22,
+   "tape_dy_from_name_top": 12,
+   "tape_note": "one strip centred on the join, 12 px below the name sticker's top edge, so it crosses from the picto sticker onto the name sticker"
+  },
+  "minor": {
+   "name_sticker": "name_nine_patch at names[pid].minor_sticker",
+   "picto_centre_x": 46,
+   "picto_scale_rel_lobe": 0.3,
+   "text_zone_x": [
+    88,
+    -22
+   ]
+  },
+  "tray_scale": 0.8,
+  "tray_gap": 26,
+  "tray_tilts_deg": [
+   1.6,
+   -1.4,
+   1.2,
+   -1.8
+  ]
+ },
+ "drag": {
+  "stencil_card": {
+   "png": "drag/stencil_card.png",
+   "ticks": "drag/ticks.png",
+   "size": [
+    293,
+    255
+   ]
+  },
+  "major": {
+   "card_rot_deg": -5,
+   "card_offset_from_slot_centroid": [
+    36,
+    10
+   ],
+   "hole_picto_scale_rel_lobe": 0.78,
+   "hole_offset": [
+    0,
+    6
+   ],
+   "hole_shader": [
+    "m = (picto png alpha >= 128), scaled to the picto scale above and centred at card centre + hole_offset (png px)",
+    "hole = step(0.4, gaussian(m, sigma 0.8))  (1 = cut away)",
+    "card.a *= 1 - hole",
+    "cut-edge shade: ring = clamp(dilate(hole, 3 px) - hole, 0, 1); card.rgb *= 1 - 0.35 * gaussian(ring, 0.8)  (only where the card is)",
+    "below the holes the wheel shows through; the target slot's family fill at 0.80 is drawn under the holes as the preview"
+   ],
+   "drop_shadow": {
+    "colour": [
+     20,
+     18,
+     26
+    ],
+    "offset": [
+     8,
+     6
+    ],
+    "blur_sigma": 4.0,
+    "alpha": 0.38,
+    "source": "card silhouette WITHOUT holes"
+   },
+   "layers": [
+    "drop shadow",
+    "preview fill under the holes (0.80)",
+    "stencil_card with holes + cut-edge shade",
+    "ticks"
+   ],
+   "baked_example": {
+    "png": "drag/example_cut_AP.png",
+    "note": "AP ROUNDS cut by the recipe above, no rotation, no drop shadow, ticks on: the expected output of the hole shader for one talent (reference only; the port cuts at runtime)"
+   }
+  },
+  "minor": {
+   "scale": 1.35,
+   "rot_deg": -4,
+   "offset_from_slot_centroid": [
+    -30,
+    14
+   ],
+   "drop_shadow": {
+    "colour": [
+     20,
+     18,
+     26
+    ],
+    "offset": [
+     9,
+     12
+    ],
+    "blur_sigma": 5.0,
+    "alpha": 0.35
+   }
+  }
+ },
+ "highlight": {
+  "streak_tile": {
+   "png": "highlight/highlight_streak.png",
+   "size": [
+    256,
+    256
+   ]
+  },
+  "colour": "#D4FF00",
+  "colour_rgb": [
+   212,
+   255,
+   0
+  ],
+  "blend": "multiply (out = dst * (1 - a + a * colour / 255))",
+  "hash": "u(slot_id, k) = (crc32(utf8(slot_id + ':' + k)) % 10007) / 10007.0 ; k is an integer; no RNG state",
+  "angle_deg": {
+   "range": [
+    28,
+    62
+   ],
+   "from": "28 + 34 * u(0); sign = -1 if u(1) < 0.5 else +1; angle = sign * that (stroke direction d = (cos, sin), y down; n = (-d.y, d.x))"
+  },
+  "width": {
+   "range": [
+    30,
+    38
+   ],
+   "from": "30 + 8 * u(2)",
+   "per_stroke_jitter": "0.85 + 0.30 * u(20 + 10 i + 0)"
+  },
+  "pitch": "0.88 * width (stroke i centre offset o_i = lo + u(3) * pitch + i * pitch, lo = min of the slot's extent along n - 10, hi = max + 10; strokes while o < hi)",
+  "stroke_extent": "[t0, t1] = extent of the slot polygon along the line at offset o (min / max t of the line inside the slot, centroid origin); a line that misses the slot, or is inside by < 6 samples (of 700 over [-700, 700] px), is skipped",
+  "short_stop": {
+   "every": 5,
+   "phase": 3,
+   "rule": "stroke index i with i % 5 == 3 stops short: t1 = t0 + (t1 - t0) * (0.35 + 0.20 * u(20 + 10 i + 1))"
+  },
+  "overshoot_px": {
+   "range": [
+    0,
+    24
+   ],
+   "t0": "t0 -= 24 * u(20 + 10 i + 2)",
+   "t1": "t1 += 24 * u(20 + 10 i + 3)"
+  },
+  "zigzag": "odd i: swap t0, t1 (alternating draw direction)",
+  "wobble": {
+   "points": 14,
+   "rule": "p_j = centre(t_j) + n * (A * sin(2 pi (f * j / 13 + ph))), A = 3 + 3 * u(20 + 10 i + 4), f = 0.7 + 0.8 * u(20 + 10 i + 5), ph = u(20 + 10 i + 6)"
+  },
+  "stroke_draw": "polyline through the 14 points, width = stroke width, round caps, soft edge: a = smoothstep(0.4, 0.62, gaussian(mask, 2.2) + (streak(x, y, offset u(20 + 10 i + 7)) - 0.5) * 0.25)",
+  "alpha": {
+   "range": [
+    0.62,
+    0.78
+   ],
+   "from": "0.62 + 0.16 * u(20 + 10 i + 8) ; times (0.82 + 0.18 * streak(x', y', offset u(20 + 10 i + 9)))",
+   "streak_lookup": "streak(x, y) = tile[(y + 256 * off) mod 256 along the stroke, (x_across) mod 256] : tile x = across the stroke, y = along; sample with the stroke-local coordinates (along, across) in png px"
+  },
+  "invalid_slots": "no strokes"
+ },
+ "nf37_note": "NF37: the baked tray names are the content names; a cross-trained copy carries the badge sticker after its name (in the png). Text zone = text + badge. Name rule numbers otherwise as NF32."
+}

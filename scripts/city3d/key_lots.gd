@@ -17,7 +17,7 @@ extends RefCounted
 
 ## The Exploit types in key order, and their names (the contract's names).
 const ORDER: Array[int] = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
-const NAMES := {RC.ExploitType.INTEL: "intel", RC.ExploitType.BREACH: "breach", RC.ExploitType.VIRUS: "virus"}
+const NAMES := ExploitNames.NAMES
 ## CityA2Builder's lot kinds this reads (the values of K_STREET and K_WATER).
 const STREET := 1
 const WATER := 4

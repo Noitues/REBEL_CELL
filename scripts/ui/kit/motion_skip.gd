@@ -82,6 +82,10 @@ const GROUP := &"motion_skip_helpers"
 const FOCUS_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 ## The group every open PauseMenu is in (presses belong to it while it is open).
 const PAUSE_GROUP := &"pause_menu"
+## I1 (PB-V2-003 B1/B2/B7): the group of custom-drawn controls that take a click themselves (the SET dial, the wheel, the route
+## page's rooms). They are not Buttons, so a click on one used to be consumed by any motion running (a typing subtitle, the
+## ambient Vinyl) and did nothing: a quarter of the route page's clicks. A press on one works the screen (`works_ui`).
+const CLICK_GROUP := &"motion_skip_clickers"
 ## What a helper does with a press while its motion plays (`verdict`).
 enum Verdict { IGNORE, PASS, CONSUME }
 
@@ -240,9 +244,24 @@ static func works_ui(event: InputEvent, node: Node, keep: Array = []) -> bool:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		b = button_at(vp, mb.global_position, mb.button_index)
+		if b == null and mb.button_index == MOUSE_BUTTON_LEFT and on_clicker(vp, mb.global_position):
+			# MO1: a clicker inside a kept node (the Waves wheel under its END TURN replay) is kept like a button.
+			return not kept(vp.gui_get_hovered_control(), keep)
 	elif event.is_action(&"ui_accept"):
 		b = usable_button(vp.gui_get_focus_owner())
 	return b != null and not kept(b, keep)
+
+
+## I1: true when the control hovered at `at` (or one it sits in) is in `CLICK_GROUP` and holds the point.
+static func on_clicker(vp: Viewport, at: Vector2) -> bool:
+	var n: Node = vp.gui_get_hovered_control()
+	if n == null or not is_instance_valid(n) or not (n as Control).is_visible_in_tree() 			or not (n as Control).get_global_rect().has_point(at):
+		return false
+	while n != null and n is Control:
+		if n.is_in_group(CLICK_GROUP):
+			return true
+		n = n.get_parent()
+	return false
 
 
 ## True when `b` is one of `keep` or inside one of them.

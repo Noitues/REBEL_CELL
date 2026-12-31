@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="BStatusData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_status_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BRITTLE"
+holder = "seg"
+side = "debuff"
+icon = "BRT"
+text = "Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left."
+ops = {
+"base": [{
+"on": "hit.overkill",
+"op": "trigger",
+"then": [{
+"n": {
+"count": "overkill"
+},
+"op": "hit",
+"sel": "self_corp_nb_lowest",
+"src": "tether"
+}]
+}]
+}
+levers = PackedStringArray()
+duration_rule = "decay"
+init_lever = ""
+init_text = false
+runner_debuff = false
+state_id = "WEAKENED"
+state_holder = "THEIRS"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "EQUAL_TO",
+"trigger": "ON_TAKE",
+"verb": "DAMAGE"
+}
+id = &"b_status_brittle"
+proto_id = "BRITTLE"

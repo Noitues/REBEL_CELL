@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FwFamilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_family_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+cls = "FIXER"
+counter_enemy = ""
+display_name = "DRAIN"
+grow = PackedStringArray("OVERDRAW", "TRIAGE", "LIFELINE", "TOXIN")
+id = &"fw_family_drain"
+idea = "the action goes to the other side"
+proto_id = "drain"
+signature = "DRAIN"

@@ -1,0 +1,408 @@
+{
+ "T1 start": {
+  "n": {
+   "N": 120,
+   "N-": 120,
+   "E": 120,
+   "K": 120,
+   "R": 120
+  },
+  "tag": "m1",
+  "tier": 1,
+  "runhp": 30,
+  "N": 3.96,
+  "Nm": 2.36,
+  "normal": 2.89,
+  "normal_pct": 9.6,
+  "E": 4.92,
+  "R": 7.74,
+  "nojack": {
+   "survive": 84.0,
+   "clear": 84.0,
+   "extract": 0.0,
+   "died": 16.0,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 7,
+    "E": 19,
+    "K": 16,
+    "F": 118
+   },
+   "fights": 5.39,
+   "ci_surv": [
+    76.0,
+    89.0
+   ]
+  },
+  "jack": {
+   "survive": 87.0,
+   "clear": 80.4,
+   "extract": 6.6,
+   "died": 13.0,
+   "leave_K": 3.7,
+   "leave_L6": 2.9,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 4,
+    "E": 17,
+    "K": 16,
+    "F": 93
+   },
+   "fights": 5.3,
+   "ci_surv": [
+    85.7,
+    90.3
+   ]
+  }
+ },
+ "T2 start": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "s2t2",
+  "tier": 2,
+  "runhp": 30,
+  "N": 6.53,
+  "Nm": 4.09,
+  "normal": 4.9,
+  "normal_pct": 16.3,
+  "E": 5.37,
+  "R": 8.29,
+  "nojack": {
+   "survive": 74.2,
+   "clear": 74.2,
+   "extract": 0.0,
+   "died": 25.8,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 53,
+    "E": 44,
+    "K": 23,
+    "F": 138
+   },
+   "fights": 4.89,
+   "ci_surv": [
+    68.7,
+    80.0
+   ]
+  },
+  "jack": {
+   "survive": 79.8,
+   "clear": 68.3,
+   "extract": 11.5,
+   "died": 20.2,
+   "leave_K": 5.4,
+   "leave_L6": 6.1,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 51,
+    "E": 44,
+    "K": 23,
+    "F": 84
+   },
+   "fights": 4.74,
+   "ci_surv": [
+    75.3,
+    85.7
+   ]
+  }
+ },
+ "T3 start": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "s3t3",
+  "tier": 3,
+  "runhp": 30,
+  "N": 11.72,
+  "Nm": 6.57,
+  "normal": 8.29,
+  "normal_pct": 27.6,
+  "E": 7.88,
+  "R": 12.41,
+  "nojack": {
+   "survive": 40.8,
+   "clear": 40.8,
+   "extract": 0.0,
+   "died": 59.2,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 144,
+    "E": 163,
+    "K": 49,
+    "F": 236
+   },
+   "fights": 4.02,
+   "ci_surv": [
+    32.7,
+    48.3
+   ]
+  },
+  "jack": {
+   "survive": 53.2,
+   "clear": 36.7,
+   "extract": 16.5,
+   "died": 46.8,
+   "leave_K": 6.7,
+   "leave_L6": 9.8,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 139,
+    "E": 153,
+    "K": 49,
+    "F": 127
+   },
+   "fights": 3.82,
+   "ci_surv": [
+    47.3,
+    59.3
+   ]
+  }
+ },
+ "T4 start": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "s4t4",
+  "tier": 4,
+  "runhp": 30,
+  "N": 16.01,
+  "Nm": 10.56,
+  "normal": 12.38,
+  "normal_pct": 41.3,
+  "E": 11.51,
+  "R": 16.73,
+  "nojack": {
+   "survive": 15.2,
+   "clear": 15.2,
+   "extract": 0.0,
+   "died": 84.8,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 357,
+    "E": 224,
+    "K": 77,
+    "F": 190
+   },
+   "fights": 3.17,
+   "ci_surv": [
+    10.7,
+    18.3
+   ]
+  },
+  "jack": {
+   "survive": 25.5,
+   "clear": 12.6,
+   "extract": 12.9,
+   "died": 74.5,
+   "leave_K": 4.7,
+   "leave_L6": 8.2,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 344,
+    "E": 215,
+    "K": 77,
+    "F": 109
+   },
+   "fights": 3.03,
+   "ci_surv": [
+    20.0,
+    31.7
+   ]
+  }
+ },
+ "T2 veteran (1 chip, 1 soak, HP 31)": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "v2t2",
+  "tier": 2,
+  "runhp": 31,
+  "N": 4.93,
+  "Nm": 3.23,
+  "normal": 3.8,
+  "normal_pct": 12.7,
+  "E": 3.65,
+  "R": 5.31,
+  "nojack": {
+   "survive": 81.2,
+   "clear": 81.2,
+   "extract": 0.0,
+   "died": 18.8,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 33,
+    "E": 43,
+    "K": 18,
+    "F": 94
+   },
+   "fights": 5.82,
+   "ci_surv": [
+    77.3,
+    87.7
+   ]
+  },
+  "jack": {
+   "survive": 87.4,
+   "clear": 73.8,
+   "extract": 13.6,
+   "died": 12.6,
+   "leave_K": 4.5,
+   "leave_L6": 9.1,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 28,
+    "E": 37,
+    "K": 18,
+    "F": 43
+   },
+   "fights": 5.65,
+   "ci_surv": [
+    84.7,
+    92.7
+   ]
+  }
+ },
+ "T3 veteran (2 chips, 1 soak, HP 32)": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "v3t3",
+  "tier": 3,
+  "runhp": 32,
+  "N": 6.85,
+  "Nm": 3.09,
+  "normal": 4.34,
+  "normal_pct": 14.5,
+  "E": 4.82,
+  "R": 6.8,
+  "nojack": {
+   "survive": 77.9,
+   "clear": 77.9,
+   "extract": 0.0,
+   "died": 22.1,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 22,
+    "E": 32,
+    "K": 23,
+    "F": 144
+   },
+   "fights": 5.38,
+   "ci_surv": [
+    74.0,
+    81.7
+   ]
+  },
+  "jack": {
+   "survive": 83.6,
+   "clear": 69.8,
+   "extract": 13.8,
+   "died": 16.4,
+   "leave_K": 5.1,
+   "leave_L6": 8.7,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 18,
+    "E": 30,
+    "K": 23,
+    "F": 93
+   },
+   "fights": 5.21,
+   "ci_surv": [
+    80.7,
+    89.0
+   ]
+  }
+ },
+ "T4 veteran (3 chips, 2 soaks, HP 33)": {
+  "n": {
+   "N": 81,
+   "N-": 81,
+   "E": 51,
+   "K": 51,
+   "R": 51
+  },
+  "tag": "v4t4",
+  "tier": 4,
+  "runhp": 33,
+  "N": 7.52,
+  "Nm": 3.23,
+  "normal": 4.66,
+  "normal_pct": 15.5,
+  "E": 4.53,
+  "R": 8.25,
+  "nojack": {
+   "survive": 77.8,
+   "clear": 77.8,
+   "extract": 0.0,
+   "died": 22.2,
+   "leave_K": 0.0,
+   "leave_L6": 0.0,
+   "ghost_clear": null,
+   "deaths": {
+    "R": 25,
+    "E": 37,
+    "K": 13,
+    "F": 147
+   },
+   "fights": 5.33,
+   "ci_surv": [
+    68.7,
+    82.0
+   ]
+  },
+  "jack": {
+   "survive": 82.9,
+   "clear": 71.0,
+   "extract": 11.9,
+   "died": 17.1,
+   "leave_K": 4.1,
+   "leave_L6": 7.8,
+   "ghost_clear": 0,
+   "deaths": {
+    "R": 24,
+    "E": 35,
+    "K": 13,
+    "F": 99
+   },
+   "fights": 5.18,
+   "ci_surv": [
+    73.3,
+    87.0
+   ]
+  }
+ }
+}

@@ -1,12 +1,17 @@
 # 05 — Claude playtesters (black-box, full campaigns, many at once)
 
+> **G5c note (2026-11-21):** the game is now Campaign B (Takeover fights, an 8-node street, grid raids; `docs/GDD.md` v3). Every
+> mention below of the Waves fight, the Tide raid, rings, the tower, the Adjuster or `--game v2` is the history of the retired v2
+> build and its tester roster (section 14 and the v2 report template). The harness mechanics (screenshots, named controls,
+> batches, reports) still apply; point a roster at the current game and its screens before the next batch.
+
 A **Claude playtester** plays REBEL_CELL the way a person does: it looks at screenshots and uses
 the mouse and keyboard, from NEW CAMPAIGN to the won / lost end screen. It never reads code,
 scenes, content, the GDD or any design doc, and nothing in the game is instrumented for it. Each
 tester is rolled with a **skill tier**, a **persona**, a **focus** and **quirks**, so a batch
 plays differently and reports from different angles, in the studio feedback format
 (`templates/CLAUDE_PLAYTEST_FEEDBACK.md`; motion testers: `templates/CLAUDE_MOTION_FEEDBACK.md`).
-A batch rolls up into one page.
+A batch rolls up into one page. Testing the v2 build (Waves): `--game v2`, §14.
 
 It complements the Human Playtest gate (doc 04); it does not replace it. Audio, drag-and-drop
 feel and "does it look right" stay with the designer and the art-direction session.
@@ -40,6 +45,59 @@ drops a click after that is a harness artifact until a flow test reproduces it; 
 mouse before filing a game bug. Remaining known limit: dialogs over a `GlassScrim` can still lose
 posted clicks (use Esc, or the keyboard answers the dialog offers).
 
+### Game moves, not input (GA1, designer ruling 2026-11-01)
+
+Ruling: "Remove the click and keyboard altogether from the playtesters. They should just invoke function calls to progress and
+take action. Separate the gameplay from the interactibility." Testers judge GAMEPLAY (rules, choices, pacing, feel, readability
+of what the screen shows); interactivity (clicks, keys, hit areas, covering, focus) is checked by our own tools only
+(`check_all_clicks.py`, `check_keys.py`, the flow tests), never by testers. So:
+- `blackbox.py moves` prints every legal game move on the screen: a stable id (from model ids, never a label), the screen's own
+  words, each argument's legal values (and its default), the number the screen previews (an END TURN row's next-turn line), or
+  "the screen is waiting" (a raid playout, a transition). `blackbox.py act ID [NAME=VALUE ...]` makes the move through the
+  screen's own intent (the function its buttons and keys call: Signal Up, Call Down), waits for the screen to settle, and answers
+  the screen it led to, REFUSED (the game's reason) or NOTHING CHANGED. Every input command (`actions`, `do`, `click`, `move`,
+  `drag`, `scroll`, `key`, `type`) needs `--raw-input`, which only our probes pass.
+- The harness's tester decision has only `act` (id + args) and `wait`, plus `zoom`; each step's message carries a "Moves now"
+  block. The motion tester's burst keys off `act_now` (the answer comes on the next frame, the burst starts with the motion).
+- Game side: `GameMoves` (`scripts/ui/kit/game_moves.gd`) finds the screen (an open confirm, the pause menu, the tide raid, the
+  fight, the netrun page, the HQ, the title) and its provider (`moves_*.gd`) lists the moves from the model (WavesSession,
+  NetrunSession, CampaignRules, TideRaidFlow). PlaytestBridge ops: `moves`, `act`, `act_now` (testers), `scan`, `do` (probes).
+- A listed move that did nothing is now a real gameplay bug, reproducible by replaying the session's `act` lines (`actions.log`);
+  the findings template has no unconfirmed-input class. The v2 roster drops the keyboard-first persona and every quirk, bio or
+  focus about input or controls (readability of what is shown stays).
+- Coverage without an LLM: `python tools/playtest/check_moves.py` walks the title through a whole netrun with game moves only
+  (MovesWalk, seeded) and prints screen -> moves -> acted -> changed -> dead (exit 1 on a dead screen or a move that changed
+  nothing); `tests/unit/test_ga1_game_moves.gd` is the same walk plus an event, the queued tide raid and preview == result.
+
+### Action mode (A1, designer 2026-10-30; testers' path until GA1, now our probes' only)
+
+Haiku testers' aim errors (scaled screenshots, tiny chips) drowned real findings (PB-V2-003); I1 measured that the controls and
+the harness are fine. So a tester reads the board from screenshots and presses controls by name: `blackbox.py actions` prints what
+can be pressed on this screen (`id  kind  the words printed on it`, plus `[cannot press: <the reason the game printed>]`) and
+`blackbox.py do ID` runs the control's own activation path (a Button's `pressed`, a custom control's click handler: the SET chips,
+the route rooms, the Tide cards, the HQ map nodes) exactly as a click would, then reports whether the screen visibly reacted.
+`click`, `move` and `drag` are refused unless `--raw-input` is given; keys, `type`, `scroll` and `shot` are unchanged. The harness
+(`harness.py`) is in action mode by default: each step's message carries a "Pressable now" block, the decision schema has a `do`
+action instead of the pointer actions, and `--raw-input` brings the old mouse schema back. The game side is
+`scripts/ui/kit/playtest_bridge.gd`: it exists only when `REBEL_PLAYTEST_ACTIONS` is set (`blackbox.py start` sets it to
+`<session>/bridge`; a normal run never has it), talks through three files in that folder (`command.json`, `result.json`,
+`actions.json`) and no network. Ids are the printed words plus an occurrence number, and hold still while a screen stays the same.
+A control covered by a modal is listed as not pressable ("covered by ..."). Actions replace many failed clicks, so sessions should
+get shorter. Black-box rule unchanged: the words are what is ON SCREEN; testers still never read code or docs.
+
+### Click coverage (`tools/playtest/check_all_clicks.py`): the mouse path, tested without an LLM
+
+```bash
+python tools/playtest/check_all_clicks.py [--only title,hq,fight] [--list] [--keep <dir>]   # about 20 minutes, all screens
+```
+For each main screen (title, setup, HQ with its three tabs, the route window, the Waves fight plain / with a card armed / with a SET
+picked, loot, the Mainframe shop, the raid PLAN / FORECAST / RESPONSE, run end, pause) `tools/playtest/click_coverage.tscn` mounts the
+screen, the bridge lists its controls, and the script REAL-clicks each enabled control's centre through `blackbox.py` (the posted
+messages a tester's `click` sends), then asks the bridge whether the screen reacted (text, a button state, a custom control's own
+state, or the list of controls changed). No reaction twice (the second after a pause, so a motion that eats a press is not blamed)
+is DEAD. It prints controls / clicked / reacted / dead / disabled per screen and exits 1 on a dead enabled control. A control that
+reacts by quitting the game is reported as EXIT, not dead. Run it from a worktree, never the main checkout; it needs an imported project.
+
 ## 2. Tiers, personas, focuses, quirks (`tools/playtest/personas.json`)
 
 **The skill tier is the main axis**: random, blind play does not get far, so how well a tester
@@ -53,10 +111,12 @@ plays, and how much it already knows, is what changes what it can reach and repo
 
 Coaching lives in `personas.json` (`tiers.<tier>.coaching`); close-ups are full-resolution crops
 of the wheel areas (`WHEEL_REGIONS` in harness.py) added to the stronger model's view on combat
-decisions. Testers log every fight as `FIGHT won|lost turns=N hp_lost=N perfects=N`, and
-`_BATCH.md` gets a combat-skill table from those lines. The designer, playing for Perfects, takes
-almost no damage over 4–5 netruns, so deaths and "too hard" from testers that do not align well are
-**tester skill-limited**, and the findings synthesis labels them so.
+decisions. Testers log every fight as `FIGHT won|lost turns=N hp_lost=N` (PF1, 2026-11-01: game v2 has no Perfect; a
+`perfects=N` suffix from older notes is accepted and ignored), and `_BATCH.md` gets a combat-skill table (fights, won,
+turns, HP lost) from those lines. A designer who plays the offered best line (the `WavesBot` greedy line) takes little
+damage, so deaths and "too hard" from testers that end the turn early or skip the preview's best line are
+**tester skill-limited**, and the findings synthesis labels them so. Perfect, the wheel-precision tier, is v1 only
+(`perfect_quiz.py`, `parity.py`, `audit_summary.py`, the `--probe-perfect` mode, now removed, were its tools).
 
 "Decision screens" = rewards, shops, map and Site choices, events, raid setup, HQ; the harness
 escalates them itself from the actor's `kind` label, plus any screen the actor flags, plus any
@@ -311,3 +371,55 @@ For a playtest plan's step table (PT-003 first) a script, not a tester, drives t
    (haiku vision), JSON verdict PASS / FAIL / PARTIAL, then `docs/playtest/claude/steps/PT-003_steps.md` with the PT feedback block.
    `report` re-ingests the stored results without an API call.
 The judge's verdict is evidence; motion steps need the designer's eyes. No unit tests (tools, rule 6).
+
+## 14. Game v2 (Shifting Waves, Tide raids): `--game v2` (port slice S8)
+
+The tooling targets two games. **`main` is the default and unchanged**; `--game v2` (on `roll_testers.py`, `run_batch.py`,
+`harness.py`) switches one batch to the v2 build. `tools/playtest/games.py` holds the profile; the batch's game is written to
+`batch.json`, so `run_batch.py --resume` and the harness follow it. Nothing else changes: same black-box rule (testers never read
+code or docs), same tiers, escalation, budget and judging.
+
+**Launch a v2 batch** (the build is the `game-v2` branch; the title starts a v2 campaign only once S7's campaign path is in):
+
+```
+python tools/playtest/run_batch.py --batch PB-V2-001 --game v2 --build game-v2 --mix novice=2,intermediate=2 --budget 20
+python tools/playtest/run_batch.py --batch PB-V2-001 --resume          # follows the game in batch.json
+python tools/playtest/roll_testers.py --batch PB-V2-001 --game v2 --build game-v2 --count 2    # the agent path (§4)
+```
+
+What `--game v2` changes:
+
+| Part | v2 |
+|---|---|
+| Roster (`personas.json` `games.v2`) | tier coaching rewritten (read the rings and the printed steps, SET, Trigger, rewind with Z; no wheels) and no wheel close-ups; focus `wheel_combat` is replaced by `waves_combat`; `raids` and `campaign_layer` are reworded (Tide raid, HQ step); the UNDO quirks say Z / rewind |
+| Brief | build line `game-v2 @ sha`; one line naming what the screen shows (Waves, tower, slice, ring, Trigger, SET, Adjuster, RAM, Heat, Tide raid, sentry, HOLD, SHIFT, JAM, DOSE, INFECTED, Bug card, Mainframe, Server Rack, REST, jack out): names only, no rules |
+| Report template | `templates/CLAUDE_PLAYTEST_FEEDBACK_V2.md` (the checklist below; the SUMMARY keys are unchanged, so `aggregate.py` reads both) |
+| Harness rules | no SEND IT wording; the fight keys are given (below); the shared playbook is not loaded (it was learned on the wheel game; v2 fills its own later); fight lines read `FIGHT won|lost turns=N hp_lost=N` (no Perfects, PF1) |
+| Routes | `v2_` names, build-independent keyboard routes in `routes/_keys/` (below) |
+| Replay audit, state tester | wheel only (the Perfect probe is removed, PF1); not run for v2 (the v2 bot netrun is `WavesBot` in the GUT suite) |
+
+**Fight keys (GDD 9.5):** 1-9 pick a card, Tab and Shift+Tab cycle targets, Enter plays, Space ends the turn, Z undoes one play,
+Shift+Z or Backspace rewinds the turn, Esc disarms. **No key yet:** the SET step buttons and tapping a slice to soak (mouse only);
+dialogs take Tab or the arrows, Enter and Esc. A `keyboard_only` tester lists every action without a key.
+
+**Routes** (`tools/playtest/routes/_keys/`, found by name for any build, no checkpoint frames, so the art never breaks them):
+`v2_new_campaign` (title, new v2 Solace campaign, HQ), `v2_to_netrun` (adds the jack-in: the route window), `v2_continue`.
+Their coordinates are the main build's title / setup / HQ positions and are **provisional until S7 lands the v2 campaign path**;
+re-check with `python tools/playtest/routes.py test --name v2_to_netrun` and fix the JSON by hand. From the route window on a tester
+plays: route window (Adjuster flags, final Rack danger label), Waves fights, REST, Mainframe, final Rack, jack out, the story raid
+after netrun 1 (PLAN: place sentries; RESPONSE: HOLD / SHIFT / JAM; resolve), the HQ step (repair, CLEAN, COOL, recruit, install,
+station), the next launch. The raid and HQ steps wait for S7.
+
+**Scripted steps:** `tools/playtest/steps/v2_steps.tscn` (same shape as §13; headless it writes facts only, windowed it adds shots):
+`godot --headless --path . res://tools/playtest/steps/v2_steps.tscn -- --out=<abs dir>` runs N1 route window, N2 first Waves fight,
+N3 a card by keys (1, Tab, Enter), N4 rewind and end turn, N5 the fight out with the bot. H1 (HQ), R1 (raid) and H2 (HQ step) are
+SKIP until S7 (then set `WAIT_FOR_S7` false and fill them in).
+
+**v2 checklist (what the report template asks):** Waves fights (board readable, preview equals result, rewind and SET feel safe,
+brace and soak, the Adjuster's lash, stars and the lineup strip); Tide raids (PLAN, RESPONSE HOLD / SHIFT / JAM, resolve, outcome
+tier HOLDS / SITES LOST / DAMAGED / BREACHED, why a Site went DOWN or TAKEN); INFECTED, DOSE and Bug cards (where one came from,
+what a DOSE does, what a Bug cost); the HQ step; Heat; actions with no key.
+
+**Persona notes for v2:** `optimizer` checks the end-turn preview against what landed; `keyboard_only` lists SET, soak and raid
+placement if they have no key; `story_fan` and the `story_world` focus read the Solace and Tide text; `casual_evening` and
+`genre_newcomer` report which of the names above they never understood. Novices get no coaching and no playbook.

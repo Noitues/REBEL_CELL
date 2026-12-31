@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="BEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_event_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+label = "Sealed crate"
+tiers = [1, 2, 3, "HQ"]
+weight = 4
+pick = "RANDOM"
+event_kind = "UNKNOWN"
+requires = {}
+once = false
+new_1201 = true
+options = [{
+"cost": {
+"n": 3,
+"verb": "CREDITS"
+},
+"fallback": [{
+"n": 9,
+"verb": "CREDITS"
+}],
+"id": "pry",
+"label": "Pry it open",
+"loss": [],
+"needs": [],
+"outcomes": [{
+"gain": [{
+"n": 9,
+"verb": "CREDITS"
+}],
+"w": 5
+}, {
+"gain": [{
+"n": 1,
+"verb": "UPGRADE_RANDOM"
+}],
+"w": 3
+}, {
+"gain": [{
+"lever": "shopHeatDown",
+"verb": "HEAT_DOWN"
+}],
+"w": 2
+}, {
+"gain": [{
+"n": 1,
+"verb": "IMPLANT"
+}],
+"w": 1
+}]
+}, {
+"cost": {
+"verb": "NONE"
+},
+"gain": [],
+"id": "leave",
+"label": "Move on",
+"loss": [],
+"needs": []
+}]
+id = &"b_event_ev_crate"
+proto_id = "EV_CRATE"

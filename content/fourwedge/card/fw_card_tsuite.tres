@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "TARGETING SUITE"
+exhaust = false
+face = {
+"attack": "",
+"defend": "",
+"duration": "",
+"heal": "",
+"line": "LANDS UNDER NEEDLE: 2 DMG",
+"multiplier": "",
+"rewrites": "",
+"status": "",
+"timing": ""
+}
+family = "AIM"
+id = &"fw_card_tsuite"
+is_status = false
+kind = "KIND_POWER"
+only_on = ""
+plays_as = "power"
+proto_id = "TSUITE"
+rarity = "Q"
+readings = PackedStringArray()
+rule_text = "Each time the wheel turns (also by NUDGE), every corp wedge that lands under a needle takes 2 (block does not stop it). COST: When played, your weakest wedge loses 2 health (never below 1)."
+tags = PackedStringArray()
+target = "TG_NO_TARGET"

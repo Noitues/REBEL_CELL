@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BProtocolData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_protocol_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+hp = 2
+glyph = "C"
+fire_text = "Fires for you: draw 2 payloads."
+protocol_name = "LOCKOUT"
+protocol_text = "You draw 1 fewer payload next turn."
+ops = {
+"fire": [{
+"n": 2,
+"op": "draw",
+"when": "now_or_next"
+}],
+"passive": [],
+"proto": [{
+"n": {
+"cfg": "pro.cache"
+},
+"op": "rule_mod",
+"rule": "draw_pen_next"
+}]
+}
+raid_role = "+1 starting energy or a trap"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ENEMY_ACTS",
+"verb": "MODIFY_RULE"
+}
+id = &"b_protocol_cache"
+proto_id = "CACHE"

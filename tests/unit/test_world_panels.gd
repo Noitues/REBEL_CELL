@@ -16,7 +16,6 @@ func before_each() -> void:
 	RunManager.scene_switching_enabled = false
 	RunManager.delete_save()
 	RunManager.reset()
-	RunManager.new_campaign(1)
 
 
 func after_all() -> void:
@@ -118,7 +117,7 @@ func test_a_place_in_a_viewport_of_its_own_has_them_there() -> void:
 
 
 func test_the_title_has_none() -> void:
-	var title: Node = add_child_autofree(load(RunManager.TITLE_SCENE).instantiate())
+	var title: Node = add_child_autofree(load("res://scenes/b/b_game.tscn").instantiate())
 	await get_tree().process_frame
 	assert_null(WorldPanels.place())
 	title.queue_free()

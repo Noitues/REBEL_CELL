@@ -1,0 +1,125 @@
+{
+ "id": "FIRENOW",
+ "family": "NOW",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 1,
+   "file": "refs/vector/cards/FIRENOW/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 1,
+   "file": "refs/vector/cards/FIRENOW/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 1,
+   "file": "refs/vector/cards/FIRENOW/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 1,
+   "file": "refs/vector/cards/FIRENOW/halftone.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/FIRENOW/title.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 4,
+   "file": "refs/vector/cards/FIRENOW/numbers.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 1
+  },
+  {
+   "role": "die_cut",
+   "leaves": 1
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "title",
+   "args": {
+    "text": "FIRE NOW",
+    "fs": 41.00946372239748,
+    "col": "#e4ff1a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    231.6928
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-68,-86 L0,-28 L68,-86 M-68,-18 L0,40 L68,-18",
+   "stroke_width": 60.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/FIRENOW.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

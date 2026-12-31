@@ -18,6 +18,12 @@ var distance: float = 2600.0
 ## `ortho` stays the view's width (BU) at the target's depth: the eye stands `eye_distance()`
 ## back from the target, so the target plane frames as the orthographic view would.
 var fov_deg: float = 0.0
+## ART zoom rules: the vertical lens shift of a perspective view (share of the frame height the frustum is raised, so the horizon sits at 0.5 + shift) and its near plane (BU; 0 = the view default). 0 = the camera as before.
+var shift_y: float = 0.0
+var near_bu: float = 0.0
+## A-203 drone feed: the camera's roll about its view direction (degrees; 0 = level, every view but the raid
+## feed). Projection, picking and the Camera3D transform all roll with it.
+var roll_deg: float = 0.0
 
 
 ## A camera from the config for view `view_name` ("grid", "raid", "netrun", "close").
@@ -53,7 +59,12 @@ func forward() -> Vector3:
 ## Screen right in world space.
 func right() -> Vector3:
 	var yw := deg_to_rad(yaw_deg)
-	return Vector3(sin(yw), 0.0, cos(yw))
+	var r0 := Vector3(sin(yw), 0.0, cos(yw))
+	if roll_deg == 0.0:
+		return r0
+	var u0: Vector3 = r0.cross(forward())
+	var a := deg_to_rad(roll_deg)
+	return r0 * cos(a) + u0 * sin(a)
 
 
 ## Screen up in world space.
@@ -98,7 +109,7 @@ func project(w: Vector3) -> Vector2:
 		xc *= e / z
 		yc *= e / z
 	var oh := ortho * viewport.y / viewport.x
-	return Vector2((xc / ortho + 0.5) * viewport.x, (0.5 - yc / oh) * viewport.y)
+	return Vector2((xc / ortho + 0.5) * viewport.x, (0.5 - yc / oh + (shift_y if perspective() else 0.0)) * viewport.y)
 
 
 ## The world point at height `height` under screen pixel `p` (ground picking).
@@ -115,7 +126,7 @@ func unproject(p: Vector2, height: float = 0.0) -> Vector3:
 func ray_origin(p: Vector2) -> Vector3:
 	var oh := ortho * viewport.y / viewport.x
 	var xc := (p.x / viewport.x - 0.5) * ortho
-	var yc := (0.5 - p.y / viewport.y) * oh
+	var yc := (0.5 + (shift_y if perspective() else 0.0) - p.y / viewport.y) * oh
 	return target + right() * xc + up() * yc
 
 
@@ -167,6 +178,10 @@ func copy() -> CityIsoCamera:
 	c.target = target
 	c.ortho = ortho
 	c.fov_deg = fov_deg
+	c.shift_y = shift_y
+	c.near_bu = near_bu
+	c.roll_deg = roll_deg
+	c.roll_deg = roll_deg
 	return c
 
 

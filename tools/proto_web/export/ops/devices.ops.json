@@ -1,0 +1,315 @@
+{
+ "note": "Device ops (slice S1x): rule_mod rules switch the engine branch, r_aura carries reach / mend numbers.",
+ "devices": {
+  "BARRICADE": {
+   "engine": [
+    "DEV.BARRICADE; round setup L2472 wall; opCalc L2369 cover armor"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_wall",
+     "n": {
+      "lv": "devBarHp"
+     }
+    },
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_cover_armor",
+     "n": {
+      "lv": "barArmor"
+     }
+    }
+   ],
+   "text_levers": [
+    "GAP",
+    "barArmor",
+    "barArmorReach",
+    "barGap",
+    "devBarHp"
+   ]
+  },
+  "MINE": {
+   "engine": [
+    "DEV.MINE; move L2550 mine"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_mine",
+     "n": {
+      "lv": "devMineDmg"
+     }
+    }
+   ],
+   "text_levers": [
+    "devMineDmg",
+    "devMineSplash",
+    "mineSplashR",
+    "tarMul"
+   ]
+  },
+  "TAR": {
+   "engine": [
+    "DEV.TAR; move L2551 tar"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_tar",
+     "n": {
+      "lv": "tarTurns"
+     }
+    }
+   ],
+   "text_levers": [
+    "tarMul",
+    "tarTurns"
+   ]
+  },
+  "SHOCK": {
+   "engine": [
+    "DEV.SHOCK; move L2552 shock"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_shock",
+     "n": {
+      "lv": "devShockDmg"
+     }
+    }
+   ],
+   "text_levers": [
+    "devShockDmg",
+    "tarMul"
+   ]
+  },
+  "DECOY": {
+   "engine": [
+    "DEV.DECOY; rangedPhase L2514-2515 decoy takes the shot"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_decoy",
+     "n": {
+      "lv": "decoyTake"
+     }
+    }
+   ],
+   "text_levers": [
+    "decoyTake",
+    "snipeReach",
+    "wreckReach"
+   ]
+  },
+  "BEACON": {
+   "engine": [
+    "DEV.BEACON; dmgOf L2501 beacon damage; opCalc L2364 reach"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_beacon",
+     "n": {
+      "lv": "devBeaconDmg"
+     }
+    },
+    {
+     "op": "r_aura",
+     "to": "ops",
+     "radius": {
+      "lv": "beaconReach"
+     },
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": {
+      "lv": "beaconRng"
+     }
+    }
+   ],
+   "text_levers": [
+    "beaconReach",
+    "beaconRng",
+    "devBeaconDmg"
+   ]
+  },
+  "SENTRY": {
+   "engine": [
+    "DEV.SENTRY; round setup L2479 sentry act"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_sentry",
+     "n": {
+      "lv": "devSentryDmg"
+     }
+    }
+   ],
+   "text_levers": [
+    "devSentryDmg",
+    "devTinkSentry",
+    "sentryReach"
+   ]
+  },
+  "MAST": {
+   "engine": [
+    "DEV.MAST; opCalc L2365"
+   ],
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "ops",
+     "radius": {
+      "lv": "mastReach"
+     },
+     "field": "reach_bonus",
+     "mode": "add",
+     "n": {
+      "lv": "mastRng"
+     }
+    }
+   ],
+   "text_levers": [
+    "mastReach",
+    "mastRng"
+   ]
+  },
+  "DRONE": {
+   "engine": [
+    "DEV.DRONE; round setup L2477 drone mend"
+   ],
+   "ops": [
+    {
+     "op": "r_aura",
+     "to": "walls",
+     "radius": {
+      "lv": "droneReach"
+     },
+     "field": "wall_mend",
+     "mode": "add",
+     "n": {
+      "lv": "droneMend"
+     }
+    }
+   ],
+   "text_levers": [
+    "droneMend",
+    "droneReach"
+   ]
+  },
+  "LURE": {
+   "engine": [
+    "DEV.LURE; move L2553 lure"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_lure",
+     "n": {
+      "lv": "lureTurns"
+     }
+    }
+   ],
+   "text_levers": [
+    "lureReach",
+    "lureTake",
+    "lureTurns"
+   ]
+  },
+  "GATE": {
+   "engine": [
+    "DEV.GATE; move L2554-2555 gate"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_dev_gate",
+     "n": 1
+    }
+   ]
+  }
+ },
+ "link_effects": {
+  "FIXER+GUNNER": {
+   "engine": [
+    "LINKFX L1799; wind: kill L2488 / opCalc L2367"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "wind"
+    }
+   ]
+  },
+  "FIXER+HACKER": {
+   "engine": [
+    "LINKFX L1799; opCalc L2369 armor"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "armor"
+    }
+   ]
+  },
+  "FIXER+SAPPER": {
+   "engine": [
+    "LINKFX L1799; dugBase L2368"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "dug"
+    }
+   ]
+  },
+  "GUNNER+HACKER": {
+   "engine": [
+    "LINKFX L1799; dmgOf L2501 focus"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "focus"
+    }
+   ]
+  },
+  "GUNNER+SAPPER": {
+   "engine": [
+    "LINKFX L1799; dmgOf L2501 first"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "first"
+    }
+   ]
+  },
+  "HACKER+SAPPER": {
+   "engine": [
+    "LINKFX L1799; opCalc L2367 reach"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_link",
+     "n": 1,
+     "tag": "reach"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "GUNNER"
+plan = "Take a segment, then everything gets stronger: every takeover this turn feeds the next payload."
+weak = "Slow starts; FIREBREAK caps a long chain of payloads."
+counter = "firebreak"
+capstone = "RAMPAGE"
+answers = PackedStringArray("SALVO", "LOCKON", "CROSSFIRE")
+cards = PackedStringArray("BREACH", "FOLLOWUP", "DAISY", "MOMENTUM", "RICOCHET", "SNOWBALL", "RAMPAGE", "OPPORTUNIST", "DOMINO", "WARPATH", "SLEDGE", "FRACTURE")
+imps = PackedStringArray("CHAINRX", "HOTSTREAK", "HAIRTRIGGER", "MOMCELL", "HOLLOWPOINT")
+payoff = PackedStringArray("DOMINO", "RICOCHET", "RAMPAGE")
+scaling = PackedStringArray("WARPATH", "SNOWBALL", "MOMENTUM")
+setup = PackedStringArray("OPPORTUNIST", "FOLLOWUP", "DAISY")
+tal = PackedStringArray("COMBO")
+v18b_cards = PackedStringArray("OPPORTUNIST", "DOMINO", "WARPATH", "SLEDGE")
+implant_up_text = "start with FOCUS 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "FOCUS"
+}]
+}
+id = &"b_build_chain"
+proto_id = "CHAIN"

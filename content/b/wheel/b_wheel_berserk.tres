@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BERSERKER [counters: POWER]"
+layout = "TURRET:4,NODE:4,RELAY:1,ICE:1,CACHE:1,SPAWNER:1"
+layout_counts = {
+"CACHE": 1,
+"ICE": 1,
+"NODE": 4,
+"RELAY": 1,
+"SPAWNER": 1,
+"TURRET": 4
+}
+plan_id = "berserk"
+plan_steps = PackedStringArray("ch", "st1", "st2")
+wall_rule = ""
+wall_param = 0
+seal_rule = "hit"
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray()
+is_counter_wheel = false
+is_new_kind = true
+crush_type = "crush"
+hp = -1
+counters = "POWER"
+how = "Play POWERs late or few, kill the wheel fast, or reset ENRAGE with FACTORY RESET."
+how_to_beat = []
+wst = PackedStringArray("ENRAGE")
+rule = "ENRAGE: every POWER you play gives the corp +1 protocol damage for the rest of the fight (shown on the wheel). Plan: charge, strike, big strike."
+cnt = {}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_berserk"
+proto_id = "berserk"

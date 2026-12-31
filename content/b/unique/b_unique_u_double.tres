@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DOUBLE TAP"
+build = "DELAY"
+class_id = "SAPPER"
+cost_kind = "esc"
+cost_n = 1
+cost_status = ""
+cost_card = ""
+cost_text = "the corp escalation starts 1 turn earlier in every fight"
+effect_text = ""
+ops = {
+"power": [{
+"n": 2,
+"op": "rule_mod",
+"rule": "charge_repeat"
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. COST: the corp escalation starts 1 turn earlier in every fight."
+text_up1 = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. Costs 1. COST: the corp escalation starts 1 turn earlier in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_double"
+proto_id = "U_DOUBLE"

@@ -1,0 +1,22 @@
+B_pick_plan432         careful  loss   9.6 win  90.4 stall   0.0 att 19.4 med 18 noRc 14.6 fast 11 runs  20.7 raids  5.9 hh/raid 0.63 D 2.10 R 5.29
+B_pick_plan432         plan     loss  14.1 win  85.6 stall   0.3 att 25.1 med 23 noRc 17.9 fast 12 runs  26.9 raids  8.8 hh/raid 0.73 D 3.12 R 7.91
+B_pick_plan432         hungry   loss  16.7 win  83.0 stall   0.3 att 24.9 med 24 noRc 17.7 fast 12 runs  26.7 raids  8.9 hh/raid 0.73 D 3.08 R 7.95
+C_pick_sp25            careful  loss   7.7 win  92.2 stall   0.0 att 19.6 med 18 noRc 14.7 fast 11 runs  20.7 raids  5.9 hh/raid 0.63 D 2.07 R 5.27
+C_pick_sp25            plan     loss  10.3 win  89.0 stall   0.7 att 25.7 med 24 noRc 18.3 fast 12 runs  27.4 raids  8.9 hh/raid 0.73 D 3.13 R 7.99
+C_pick_sp25            hungry   loss  12.6 win  87.0 stall   0.4 att 25.5 med 24 noRc 18.1 fast 12 runs  27.0 raids  8.9 hh/raid 0.73 D 3.04 R 7.99
+A_m3plan_fixed         careful  loss  13.9 win  85.3 stall   0.9 att 29.2 med 26 noRc 21.9 fast 17 runs  30.8 raids  8.6 hh/raid 0.72 D 3.37 R 7.96
+A_m3plan_fixed         plan     loss  16.3 win  80.3 stall   3.5 att 40.1 med 34 noRc 28.8 fast 20 runs  41.2 raids 12.7 hh/raid 0.80 D 4.86 R 11.90
+A_m3plan_fixed         hungry   loss  19.7 win  77.3 stall   3.0 att 39.9 med 33 noRc 28.5 fast 20 runs  40.6 raids 12.7 hh/raid 0.79 D 4.79 R 11.88
+D_pick_sp75            careful  loss  11.4 win  88.6 stall   0.0 att 19.5 med 18 noRc 14.7 fast 11 runs  20.8 raids  6.0 hh/raid 0.63 D 2.16 R 5.32
+D_pick_sp75            plan     loss  16.2 win  83.4 stall   0.4 att 24.6 med 23 noRc 17.6 fast 12 runs  26.5 raids  8.7 hh/raid 0.72 D 3.08 R 7.75
+D_pick_sp75            hungry   loss  19.9 win  79.9 stall   0.2 att 24.4 med 23 noRc 17.4 fast 12 runs  26.2 raids  8.7 hh/raid 0.72 D 3.02 R 7.77
+E_pick_nobreach_r10    careful  loss   7.7 win  92.2 stall   0.0 att 19.6 med 18 noRc 14.7 fast 11 runs  20.7 raids  5.9 hh/raid 0.63 D 2.07 R 5.27
+E_pick_nobreach_r10    plan     loss  10.3 win  89.0 stall   0.7 att 25.7 med 24 noRc 18.3 fast 12 runs  27.4 raids  8.9 hh/raid 0.73 D 3.13 R 7.99
+E_pick_nobreach_r10    hungry   loss  12.6 win  87.0 stall   0.4 att 25.5 med 24 noRc 18.1 fast 12 runs  27.0 raids  8.9 hh/raid 0.73 D 3.04 R 7.99
+F_speed331_needed      careful  loss   2.5 win  97.5 stall   0.0 att 11.3 med 11 noRc 11.0 fast 8 runs  11.7 raids  4.5 hh/raid 0.56 D 1.38 R 0.29
+F_speed331_needed      plan     loss   2.7 win  97.2 stall   0.1 att 12.0 med 11 noRc 11.7 fast 8 runs  12.5 raids  5.9 hh/raid 0.64 D 1.73 R 0.37
+F_speed331_needed      hungry   loss   3.9 win  96.1 stall   0.0 att 11.8 med 11 noRc 11.5 fast 8 runs  12.4 raids  6.0 hh/raid 0.64 D 1.73 R 0.38
+G_pick_r8              careful  loss   5.4 win  94.6 stall   0.0 att 19.8 med 18 noRc 14.8 fast 11 runs  20.6 raids  5.9 hh/raid 0.62 D 2.04 R 5.24
+G_pick_r8              plan     loss   6.4 win  93.0 stall   0.6 att 26.1 med 24 noRc 18.5 fast 12 runs  27.2 raids  8.8 hh/raid 0.73 D 3.02 R 7.95
+G_pick_r8              hungry   loss   8.1 win  91.5 stall   0.4 att 25.8 med 24 noRc 18.2 fast 12 runs  26.8 raids  8.8 hh/raid 0.72 D 2.95 R 7.96
+done 171s

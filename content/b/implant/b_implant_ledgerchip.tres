@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "LEDGER CHIP"
+rarity = "uncommon"
+price_credits = 28
+text = "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY)."
+plus = "+1 energy on the first turn (ENERGY bonus)"
+spike = false
+build = "ENERGY"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"if": {
+"c": "energy_zero"
+},
+"on": "end.pre",
+"op": "trigger",
+"prio": 3,
+"then": [{
+"n": 1,
+"op": "energy",
+"when": "next"
+}]
+}]
+}
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 14
+carrier = "ONE_OPERATIVE"
+price_base = 14
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("ENERGY")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+}
+id = &"b_implant_ledgerchip"
+proto_id = "LEDGERCHIP"

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 1
+cost_x = false
+display_name = "CASCADE"
+exhaust = false
+face = {
+"attack": "+1",
+"defend": "+1",
+"duration": "",
+"heal": "+1",
+"line": "CARRIES ON",
+"multiplier": "",
+"rewrites": "",
+"status": "+1",
+"timing": ""
+}
+family = "FOLLOW-UP"
+id = &"fw_card_cascade"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "CASCADE"
+rarity = "C"
+readings = PackedStringArray("overkill", "pass on", "pass on", "pass on")
+rule_text = "+1, and what a target does not need moves to the next one."
+tags = PackedStringArray("CHAIN")
+target = "TG_OWN_WEDGE"

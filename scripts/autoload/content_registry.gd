@@ -127,21 +127,10 @@ func validate() -> PackedStringArray:
 	errors.append_array(_errors)
 	if config == null:
 		errors.append("No CampaignConfigData found (expected %s)." % CONFIG_PATH)
-	var min_exploits: int = config.min_exploits_for_breach if config != null else 3
 	for res in _resources:
 		if not res.has_method("validate"):
 			continue
-		# StoryPathData.validate() needs the breach minimum; the others default it.
-		# EnemyData.validate() reads the per-class phase counts (plan 2 N3).
-		var problems: Variant
-		if res is StoryPathData:
-			problems = res.validate(min_exploits)
-		elif res is EnemyData or res is ClassData:
-			problems = res.validate(config)  # N12: ClassData reads the operative slice cap
-		elif res is EffectData and config != null:
-			problems = res.validate(config.status_stack_cap)  # N8: stacks above the cap
-		else:
-			problems = res.validate()
+		var problems: Variant = res.validate()
 		for p in problems:
 			errors.append("%s: %s" % [_describe(res), String(p)])
 	return errors
@@ -213,8 +202,11 @@ func _collect_resource_paths(root: String) -> PackedStringArray:
 		var full := root.path_join(name)
 		if dir.current_is_dir():
 			paths.append_array(_collect_resource_paths(full))
-		elif RESOURCE_EXTENSIONS.has(name.get_extension()):
-			paths.append(full)
+		else:
+			## An exported build lists a remapped resource as `<file>.tres.remap`: load it by its source name.
+			var listed: String = name.trim_suffix(".remap")
+			if RESOURCE_EXTENSIONS.has(listed.get_extension()):
+				paths.append(root.path_join(listed))
 		name = dir.get_next()
 	dir.list_dir_end()
 	paths.sort()

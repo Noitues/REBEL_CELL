@@ -1,0 +1,231 @@
+{
+ "note": "Draft rock-paper-scissors chart (first draft, designer to confirm): unit id (units.json) -> the role (roles.json) that counters it. Data only: no rule reads it yet (the bench and the view text use it); 'any' = no counter needed. alt_role = a second role that also answers it.",
+ "counters": [
+  {
+   "unit": "A",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "shield pool: KINETIC 1 for 1, ENERGY twice over, PIERCE passes",
+   "answered_by_family": [
+    "MARK"
+   ],
+   "answered_by_damage_type": [
+    "SONIC",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "PIERCE",
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "B",
+   "counter_role": "SLOW",
+   "alt_role": "BOMBARD",
+   "why": "2 cells a tick: tar / jams / block stop it mid-step",
+   "answered_by_family": [
+    "JAM",
+    "BLAST"
+   ],
+   "answered_by_damage_type": [
+    "CRYO",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "D",
+   "counter_role": "BOMBARD",
+   "alt_role": null,
+   "why": "swarm, flies over BLOCK / TAR / MINE",
+   "answered_by_family": [
+    "BLAST"
+   ],
+   "answered_by_damage_type": [
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "EXPLOSIVE",
+    "SPLIT",
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "E",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "suppresses TECH first",
+   "answered_by_family": [
+    "MARK"
+   ],
+   "answered_by_damage_type": [
+    "SONIC",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "EXPLOSIVE",
+    "SPLIT",
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "F",
+   "counter_role": "SUPPORT",
+   "alt_role": null,
+   "why": "walks in from behind",
+   "answered_by_family": [
+    "DRAW"
+   ],
+   "answered_by_damage_type": [
+    "KINETIC",
+    "BURN",
+    "SONIC"
+   ],
+   "answered_by_damage_tag": []
+  },
+  {
+   "unit": "H",
+   "counter_role": "SHRED",
+   "alt_role": null,
+   "why": "armor 1, resists SNIPE until exposed",
+   "answered_by_family": [
+    "VIRUS"
+   ],
+   "answered_by_damage_type": [
+    "KINETIC",
+    "ENERGY",
+    "BURN"
+   ],
+   "answered_by_damage_tag": [
+    "AP"
+   ]
+  },
+  {
+   "unit": "K",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "moves every 2nd step",
+   "answered_by_family": [
+    "MARK"
+   ],
+   "answered_by_damage_type": [
+    "ENERGY",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "AP",
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "M",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "kill early; punishes clumping",
+   "answered_by_family": [
+    "MARK"
+   ],
+   "answered_by_damage_type": [
+    "SONIC",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "N",
+   "counter_role": "BOMBARD",
+   "alt_role": null,
+   "why": "a pack of bodies: splash and mines",
+   "answered_by_family": [
+    "BLAST"
+   ],
+   "answered_by_damage_type": [
+    "SONIC",
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "EXPLOSIVE",
+    "CHAIN",
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "R",
+   "counter_role": "SHRED",
+   "alt_role": null,
+   "why": "armor 2, resists SNIPE until exposed",
+   "answered_by_family": [
+    "VIRUS"
+   ],
+   "answered_by_damage_type": [
+    "KINETIC",
+    "ENERGY",
+    "BURN"
+   ],
+   "answered_by_damage_tag": [
+    "AP"
+   ]
+  },
+  {
+   "unit": "S",
+   "counter_role": "SUPPORT",
+   "alt_role": "DECOY",
+   "why": "pins the nearest operator",
+   "answered_by_family": [
+    "DRAW"
+   ],
+   "answered_by_damage_type": [
+    "KINETIC",
+    "BURN",
+    "SONIC"
+   ],
+   "answered_by_damage_tag": []
+  },
+  {
+   "unit": "T",
+   "counter_role": "any",
+   "alt_role": null,
+   "why": "no resistance",
+   "answered_by_family": [],
+   "answered_by_damage_type": [
+    "KINETIC",
+    "BURN"
+   ],
+   "answered_by_damage_tag": []
+  },
+  {
+   "unit": "W",
+   "counter_role": "BLOCK",
+   "alt_role": "MEND",
+   "why": "smashes devices",
+   "answered_by_family": [
+    "REFLECT"
+   ],
+   "answered_by_damage_type": [
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "DISRUPT"
+   ]
+  },
+  {
+   "unit": "Z",
+   "counter_role": "SUPPORT",
+   "alt_role": null,
+   "why": "hidden until near an operative or a BEACON",
+   "answered_by_family": [
+    "DRAW"
+   ],
+   "answered_by_damage_type": [
+    "VIRUS"
+   ],
+   "answered_by_damage_tag": [
+    "DISRUPT"
+   ]
+  }
+ ]
+}

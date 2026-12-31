@@ -121,6 +121,7 @@ func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 	row.position = Vector2(10, p_size.y - BUTTON_ROW_HEIGHT + 2)
 	add_child(row)
 	next_button = Button.new()
+	next_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	next_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # its words translate in _show (once)
 	next_button.text = tr("Next")
 	next_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
@@ -130,6 +131,7 @@ func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 		next_button.add_theme_color_override(state_color, HudSkin.TERMINAL_HI)
 	row.add_child(next_button)
 	skip_button = Button.new()
+	skip_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	skip_button.text = tr("Skip tutorial")
 	skip_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
@@ -276,7 +278,7 @@ func _render() -> void:
 	var reason := tr("More on the next page: press NEXT.") if more else (tr("Press NEXT to go on.") if String(s["until"]) == "" else tr("Do it in the fight to go on (or press NEXT)."))
 	if is_last:  # C-2: the button says FINISH on the last page, so the line says FINISH
 		reason = tr("Press FINISH to close the tutorial.") if String(s["until"]) == "" else tr("Do it in the fight to finish (or press FINISH).")
-	next_button.tooltip_text = UiTip.fold(reason)
+	UiTip.note(next_button, UiTip.fold(reason))
 	note.append(head)
 	if _compact:
 		note.label.append_text(all[page])  # M14 12Q-MENUS: the last line has no line break after it

@@ -1,0 +1,651 @@
+{
+ "size_px": 160,
+ "draw_size_arg": 110,
+ "note": "picto9(key,0,0,110) centred, transparent",
+ "pictos": [
+  {
+   "key": "AIMAT",
+   "nm": "AIM AT",
+   "d": "reach goes to the wedge under the needle",
+   "cat": "ATTACK",
+   "t": "new"
+  },
+  {
+   "key": "ALLFOES",
+   "nm": "ALL FOES / ALL YOURS",
+   "d": "circle cut in 6 slices",
+   "cat": "ATTACK",
+   "t": "ruled"
+  },
+  {
+   "key": "ARROWR",
+   "nm": "BECOMES",
+   "d": "right arrow",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "BLOCKHEALS",
+   "nm": "BLOCK HEALS",
+   "d": "shield with a heart",
+   "cat": "DEFEND",
+   "t": "redone"
+  },
+  {
+   "key": "BOLT",
+   "nm": "ENERGY",
+   "d": "bolt",
+   "cat": "HEAL",
+   "t": "proposal"
+  },
+  {
+   "key": "BOUNCE",
+   "nm": "BOUNCE",
+   "d": "bouncing-ball parabola",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "BUOY",
+   "nm": "SURVIVES",
+   "d": "life ring",
+   "cat": "HEAL",
+   "t": "proposal"
+  },
+  {
+   "key": "BURST",
+   "nm": "DMG / HITS",
+   "d": "impact burst",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "CLEANSE",
+   "nm": "CLEANSE",
+   "d": "four-point sparkle",
+   "cat": "HEAL",
+   "t": "redone"
+  },
+  {
+   "key": "CLOCK",
+   "nm": "LATE / WAIT",
+   "d": "clock",
+   "cat": "STATUS",
+   "t": "proposal"
+  },
+  {
+   "key": "CORP",
+   "nm": "CORP (building)",
+   "d": "office building, default (ref_corp_building)",
+   "cat": "ATTACK",
+   "t": "option"
+  },
+  {
+   "key": "CORPW",
+   "nm": "CORP WEDGE",
+   "d": "grey wedge + building",
+   "cat": "ATTACK",
+   "t": "new"
+  },
+  {
+   "key": "CURS",
+   "nm": "CURRENT TURN (stencil)",
+   "d": "= the NOW symbol",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "CWEDGE",
+   "nm": "CHANGE WEDGE",
+   "d": "mini wedge of the change-wedge cards",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "CWSTAY20",
+   "nm": "MODE STAYS",
+   "d": "mini wedge + stop hand, one token",
+   "cat": "STATUS",
+   "t": "composite"
+  },
+  {
+   "key": "DOWN",
+   "nm": "DEBUFF",
+   "d": "single down arrow (was CURRENT TURN)",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "DRAW",
+   "nm": "DRAW",
+   "d": "card outline with a plus",
+   "cat": "DEFEND",
+   "t": "ruled"
+  },
+  {
+   "key": "EYE",
+   "nm": "SEE SPIN / SEE",
+   "d": "eye",
+   "cat": "STATUS",
+   "t": "proposal"
+  },
+  {
+   "key": "FAN",
+   "nm": "REACH",
+   "d": "fan",
+   "cat": "HEAL",
+   "t": "proposal"
+  },
+  {
+   "key": "FF_A",
+   "nm": "FEEDBACK A",
+   "d": "tower stabs tower (corp on corp)",
+   "cat": "ATTACK",
+   "t": "option"
+  },
+  {
+   "key": "FF_B",
+   "nm": "FEEDBACK B",
+   "d": "sword stuck in a corp tower",
+   "cat": "ATTACK",
+   "t": "option"
+  },
+  {
+   "key": "FF_C",
+   "nm": "FEEDBACK C",
+   "d": "corp sword bent back into its own tower",
+   "cat": "ATTACK",
+   "t": "option"
+  },
+  {
+   "key": "FLAG",
+   "nm": "TAKE / TAKEN",
+   "d": "flag",
+   "cat": "HEAL",
+   "t": "proposal"
+  },
+  {
+   "key": "HASBLOCK",
+   "nm": "HAS BLOCK",
+   "d": "shield",
+   "cat": "DEFEND",
+   "t": "ruled"
+  },
+  {
+   "key": "HAYW",
+   "nm": "HAYWIRE A",
+   "d": "question mark in a target reticle",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "HAYWA",
+   "nm": "HAYWIRE A",
+   "d": "question mark in a target reticle",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "HAYWB",
+   "nm": "HAYWIRE B",
+   "d": "dizzy spiral + stars (confused)",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "HAYWC",
+   "nm": "HAYWIRE C",
+   "d": "question mark, wobble lines",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "HEALSELF",
+   "nm": "HEAL SELF",
+   "d": "heart",
+   "cat": "HEAL",
+   "t": "ruled"
+  },
+  {
+   "key": "HEART",
+   "nm": "HEALTH",
+   "d": "heart (EXECUTE: under 3 health)",
+   "cat": "HEAL",
+   "t": "new"
+  },
+  {
+   "key": "HURTFOES",
+   "nm": "HURT FOES",
+   "d": "sword",
+   "cat": "HEAL",
+   "t": "ruled"
+  },
+  {
+   "key": "IMMUNE",
+   "nm": "IMMUNE",
+   "d": "no sign (circle + slash)",
+   "cat": "DEFEND",
+   "t": "ruled"
+  },
+  {
+   "key": "INTEG",
+   "nm": "INTEGRITY SHIELD",
+   "d": "shield with the rebel fist, no number",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "IRON20",
+   "nm": "SOLDER",
+   "d": "soldering iron, bead on the tip",
+   "cat": "STATUS",
+   "t": "NEW"
+  },
+  {
+   "key": "JAM",
+   "nm": "JAM",
+   "d": "audio mute",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "LOOP",
+   "nm": "AGAIN",
+   "d": "circle arrow",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "MARK",
+   "nm": "MARK",
+   "d": "crosshair",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "MIRROR",
+   "nm": "MIRROR",
+   "d": "hits the wall and goes back the way it came (REFLECT status)",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "MOVE",
+   "nm": "MOVE",
+   "d": "two-way arrow",
+   "cat": "STATUS",
+   "t": "redone"
+  },
+  {
+   "key": "NEEDLE",
+   "nm": "NEEDLE",
+   "d": "rim arc + needle outside",
+   "cat": "ATTACK",
+   "t": "redrawn"
+  },
+  {
+   "key": "NEXTS",
+   "nm": "NEXT TURN (stencil)",
+   "d": ">>",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "NO",
+   "nm": "IMMUNE",
+   "d": "no sign (circle + slash)",
+   "cat": "DEFEND",
+   "t": "ruled"
+  },
+  {
+   "key": "NOSPIN",
+   "nm": "NO SPIN",
+   "d": "the wheel, padlocked",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "NOW",
+   "nm": "NOW / ACTS NOW",
+   "d": "double chevron",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "NOWS",
+   "nm": "NOW (stencil)",
+   "d": "down double chevron, in-face twin of the NOW mark",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "NUDGE",
+   "nm": "NUDGE",
+   "d": "the wheel, an arrow turning it (pairs with NO SPIN)",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "OFF_ATTACK",
+   "nm": "ATTACK DISABLED",
+   "d": "same wedge, greyed",
+   "cat": "ATTACK",
+   "t": "redrawn"
+  },
+  {
+   "key": "OFF_DEFEND",
+   "nm": "DEFEND DISABLED",
+   "d": "same wedge, greyed",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "OFF_HEAL",
+   "nm": "HEAL DISABLED",
+   "d": "same wedge, greyed",
+   "cat": "HEAL",
+   "t": "redrawn"
+  },
+  {
+   "key": "OFF_STATUS",
+   "nm": "STATUS DISABLED",
+   "d": "same wedge, greyed",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "ORB",
+   "nm": "STATUS",
+   "d": "spiked orb (the clover leaf)",
+   "cat": "STATUS",
+   "t": "kept"
+  },
+  {
+   "key": "PERBREAK",
+   "nm": "PER BREAK",
+   "d": "cracked shield",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "PIN",
+   "nm": "STAYS",
+   "d": "plain stop hand (ruled)",
+   "cat": "HEAL",
+   "t": "ruled"
+  },
+  {
+   "key": "PINLED",
+   "nm": "STAYS (signal)",
+   "d": "same hand, LED dots of the walk signal",
+   "cat": "HEAL",
+   "t": "variant"
+  },
+  {
+   "key": "PLAYS",
+   "nm": "PLAYER ACT (stencil)",
+   "d": ">",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "PLAYW",
+   "nm": "PLAYER WEDGE",
+   "d": "blue wedge + the new rebel fist",
+   "cat": "DEFEND",
+   "t": "new"
+  },
+  {
+   "key": "POWERS",
+   "nm": "POWERS",
+   "d": "power symbol: your power cards (NF1, ECHO CHAMBER)",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "PSHIELD",
+   "nm": "+ SHIELD (block into the hit)",
+   "d": "plus beside the shield (REFLECT attack)",
+   "cat": "DEFEND",
+   "t": "new"
+  },
+  {
+   "key": "PSPIKE",
+   "nm": "+ SPIKE (per hit)",
+   "d": "plus beside the spike star",
+   "cat": "ATTACK",
+   "t": "redrawn"
+  },
+  {
+   "key": "PSWORD",
+   "nm": "+ SWORD (per hit)",
+   "d": "plus beside the sword, no joining line",
+   "cat": "ATTACK",
+   "t": "redrawn"
+  },
+  {
+   "key": "RANGECARD",
+   "nm": "RANGE (card shape)",
+   "d": "left panel tallest, right smallest",
+   "cat": "HEAL",
+   "t": "redrawn"
+  },
+  {
+   "key": "REBEL",
+   "nm": "PLAYER (rebel fist)",
+   "d": "ref_rebel_fist: knuckle blocks, thumb, wrist",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "SAMESTATUS",
+   "nm": "SAME STATUS",
+   "d": "equals sign",
+   "cat": "STATUS",
+   "t": "ruled"
+  },
+  {
+   "key": "SPILL",
+   "nm": "SPILL",
+   "d": "ref_spill: can on its side, wavy puddle",
+   "cat": "HEAL",
+   "t": "redrawn"
+  },
+  {
+   "key": "SPILL20",
+   "nm": "SPILL (option)",
+   "d": "bold tipped can, one drop, flat puddle",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPILLA",
+   "nm": "SPILL A",
+   "d": "over-full cup, drop over the rim",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPILLB",
+   "nm": "SPILL B",
+   "d": "drop splashing into droplets",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPILLC",
+   "nm": "SPILL C",
+   "d": "drop running off a ledge",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPILLD",
+   "nm": "SPILL D",
+   "d": "cup on its side, puddle, drip falling",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPILLE",
+   "nm": "SPILL E",
+   "d": "cup tipping, stream, drop falling",
+   "cat": "HEAL",
+   "t": "option"
+  },
+  {
+   "key": "SPREAD",
+   "nm": "SPREADS / CARRIES ON",
+   "d": "origin dot branching to both neighbours (D, reworked)",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "SPREADA",
+   "nm": "SPREADS A",
+   "d": "ripple rings",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "SPREADB",
+   "nm": "SPREADS B",
+   "d": "domino tip",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "SPREADC",
+   "nm": "SPREADS C",
+   "d": "chain link",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "SPREADD",
+   "nm": "SPREADS D",
+   "d": "wedge branching to its neighbours",
+   "cat": "STATUS",
+   "t": "option"
+  },
+  {
+   "key": "STILLHURT",
+   "nm": "WOUNDED / STILL HURT",
+   "d": "drop (same icon for both)",
+   "cat": "ATTACK",
+   "t": "ruled"
+  },
+  {
+   "key": "TARGET",
+   "nm": "TARGETS",
+   "d": "bullseye: X targets Y (FEEDBACK)",
+   "cat": "ATTACK",
+   "t": "new"
+  },
+  {
+   "key": "TOATTACK",
+   "nm": "TURNS INTO ATTACK",
+   "d": "arrow + sword",
+   "cat": "ATTACK",
+   "t": "proposal"
+  },
+  {
+   "key": "TODEFEND",
+   "nm": "TURNS INTO DEFEND",
+   "d": "arrow + shield",
+   "cat": "DEFEND",
+   "t": "proposal"
+  },
+  {
+   "key": "TOHEAL",
+   "nm": "TURNS INTO HEAL",
+   "d": "arrow + heart",
+   "cat": "HEAL",
+   "t": "proposal"
+  },
+  {
+   "key": "TOSTATUS",
+   "nm": "TURNS INTO STATUS",
+   "d": "arrow + virus",
+   "cat": "STATUS",
+   "t": "proposal"
+  },
+  {
+   "key": "TOXIN",
+   "nm": "TOXIN",
+   "d": "poison flask with a skull (NF1, TOXIN)",
+   "cat": "HEAL",
+   "t": "new"
+  },
+  {
+   "key": "TO_ATTACK",
+   "nm": "TURNS INTO ATTACK",
+   "d": "wedge in that colour + its icon",
+   "cat": "ATTACK",
+   "t": "redrawn"
+  },
+  {
+   "key": "TO_DEFEND",
+   "nm": "TURNS INTO DEFEND",
+   "d": "wedge in that colour + its icon",
+   "cat": "DEFEND",
+   "t": "redrawn"
+  },
+  {
+   "key": "TO_HEAL",
+   "nm": "TURNS INTO HEAL",
+   "d": "wedge in that colour + its icon",
+   "cat": "HEAL",
+   "t": "redrawn"
+  },
+  {
+   "key": "TO_STATUS",
+   "nm": "TURNS INTO STATUS",
+   "d": "wedge in that colour + its icon",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "TURN_NEXT",
+   "nm": "NEXT TURN",
+   "d": "the page behind, arrow = the next turn",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "TURN_NOW",
+   "nm": "CURRENT TURN",
+   "d": "calendar page, dot = this turn",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
+   "key": "UP",
+   "nm": "BUFF",
+   "d": "up arrow",
+   "cat": "DEFEND",
+   "t": "proposal"
+  },
+  {
+   "key": "UTURN",
+   "nm": "RETURN",
+   "d": "u-turn arrow",
+   "cat": "DEFEND",
+   "t": "proposal"
+  },
+  {
+   "key": "VIRUS",
+   "nm": "VIRUS",
+   "d": "biohazard",
+   "cat": "STATUS",
+   "t": "redrawn"
+  },
+  {
+   "key": "WOUNDED",
+   "nm": "WOUNDED / STILL HURT",
+   "d": "drop (same icon for both)",
+   "cat": "ATTACK",
+   "t": "ruled"
+  }
+ ]
+}
