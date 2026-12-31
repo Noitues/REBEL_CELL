@@ -21901,3 +21901,16 @@ Open questions for the designer:
 - On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
 - How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
 - The same map of quarters is read by the raid's board (walls cb6478dff, orchestrator: one source for both views): `quarter_map`, `rb_lively`, `rb_block_lit` and the quarters' colours stand in `raid_board.gdshaderinc`, the city view takes them from there (`cv_...`). On the map a district of ours keeps to its one hue; world's second, neon colour shows from low down only.
+
+### The last fight stays lit; no blank blocks; a lighter overview (group rooms, 2026-12-31)
+- The way into the last fight is every fight's (`in_fight`), not an elite's: no heartbeat in the dark (the user's rule: no black anywhere). Its ring hangs on the
+  two halves of the door before the camera is there; it never did, because it was painted before the last room had its lock. ELITES still have their dark heartbeat
+  (storyboard c1, `in_elite.dark`): open question for the designer.
+- A mass of the city that is seen from so near that a pixel is under 2.6 m of its wall gets a front (`wl_front`): plaster between piers, ledges, framed windows, ink
+  at its edges, and people at home though the quarter is unlit.
+- What the wet street mirrors is drawn only while it is wet and the eye below `mirrors_to` (450 m), its cars below `cars_to` (700 m); above, the light of the
+  traffic stands for them. 150 000 triangles fewer in the climb's overview.
+- The far city's masses are cut into tiles of 1000 m (`CityFar.masses`, `CityViewMesher.mass_tiles`): what is behind the camera is not worked on. `CityFar.mass`
+  puts them together for whoever has to look at each.
+- From 650 to 780 m up (`WorldLookData.houses_to`) the houses round the street go back to masses: in the climb's overview they were specks and cost most. The test
+  that asked for them there was changed on purpose. Overview: 178 000 triangles instead of 559 000.

@@ -58,6 +58,9 @@ var signs: Array[Dictionary] = []
 var light := WorldStreetLight.new()
 ## That as a picture, once all stands.
 var thrown: Texture2D
+var _mirrors: Array[GeometryInstance3D] = []  # what the wet ground shows of the street
+var _mirrors_on := true
+var _cars_on := true
 
 
 ## Starts on the fronts of `p_street` with a run of `look.run_steps` steps; `work` builds them piece by piece, `raise` at once.
@@ -658,6 +661,17 @@ func on_house(uid: String, key: StringName, value: Variant, but: Array[Node]) ->
 			(n as GeometryInstance3D).set_instance_shader_parameter(key, value)
 
 
+## Whether what the wet ground mirrors is drawn, and whether the cars are. A dry street hides the one, and from far off the light of the traffic stands for the other.
+func show_seen(mirrors: bool, cars: bool) -> void:
+	if mirrors == _mirrors_on and cars == _cars_on:
+		return
+	_mirrors_on = mirrors
+	_cars_on = cars
+	for n in _mirrors:
+		n.visible = mirrors and (cars or n.name != &"Wet_Cars")
+	(root.get_node(^"Cars") as Node3D).visible = cars
+
+
 ## What stands on `hold` a second time under the ground, for the wet street.
 func _mirror(hold: Node3D) -> void:
 	for n: Node in hold.get_children():
@@ -665,6 +679,7 @@ func _mirror(hold: Node3D) -> void:
 			continue
 		var twin := n.duplicate() as GeometryInstance3D
 		twin.name = "Wet_" + n.name
+		_mirrors.append(twin)
 		twin.custom_aabb = AABB(Vector3(-500, -60, -500), Vector3(1000, 120, 1000))
 		hold.add_child(twin)
 		twin.set_instance_shader_parameter(&"mirror", 1.0)
