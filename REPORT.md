@@ -1,5 +1,28 @@
 # Reports of group "doors" (newest first)
 
+# doors: batch 30 played by the mouse, and left from every page — be831311b (31 Dec, 21:15 UTC)
+
+On hub 3aed80c93. For batch 31: this hash. New switch `--everywhere`: it goes home to the title once from every kind of page it meets, continues, and compares
+the campaign and the signs on show. 21 runs, about 8000 presses.
+
+**Found and mended**
+- **A raid left in the middle was an engine error each time** (every one of the four runs that did it; the player sees nothing of it): the ribbons of fire of BACKFIRE had gone before
+  their owner. One line in `raid_board_backfire.gd` (cityraid's), test red without and green with it.
+
+**Left for the title and continued, the same campaign and the same page each time**: city map, before a raid (DEFEND), street, room choice over the city, fight, loot, loot after a lost fight,
+event, store, page after a netrun, a new operative, **the raid upgrade sheet over the city** (left once; it lies there again), and a raid. No page came back empty.
+
+**As you said, still so in 30**: a raid left in the middle begins again before its first step (4 of 4).
+
+**The new pages**: upgrades were picked and pieces bought with the mouse, stores and loot pages used as before. No crash, no freeze, nobody stuck, no sign covered, cut off or outside.
+**Picture check in a window**, three short runs on 30 (raid, store, last boss, CREW, HQ table; 120 presses): nothing found.
+
+**Not looked at**: leaving from the page of a campaign's end (it is over there), and the upgrade sheet and the end in a window.
+
+**Checks**: the tests that touch what changed against 3aed80c93: 4 scripts, 37 tests, 0 failing. Not the full suite.
+
+Next: batch 31 when you name its hash, first of all a raid that is left and goes on. Nothing of mine is open.
+
 # doors: the picture check for raid, street and loot — 36ee491cc (31 Dec, 19:50 UTC)
 
 For batch 30: this hash. Against 54db77f26 only the tool changed.
