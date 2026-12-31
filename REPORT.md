@@ -1,5 +1,17 @@
 # Reports of the raid-clock helper, newest first
 
+## 2026-12-31, 18:20: four grey stills staged anew
+
+`films/round5/grey2/`: `03a 03b 04a 04b 05a 05b 07a 07b`, file names say nothing.
+- **03**: the trench is as deep as a wheel, with a cut edge, the road and its lane marks bare in it, the front wheel in the foam at its end.
+- **04**: the wheel is in the post in a; in b the bike lies against the counter under the awning's fallen corner. Black line and long plate are out.
+- **05**: two machines only. Both torches cross and pass each other, the street lamp hangs dead from its wire, the shot ends on the victim.
+- **07**: two carts with awning, wares, wheels; the cable goes round the leg and is taut from cart to leg, nothing before the leg.
+
+**The consequence helper is pushed, WIP** (`60c9ea051` and before): dent on the hull, one plate, sparks in a narrow fan, the body goes back and leans; the symbol is never touched. Own tests pass; the whole raid set has not run on it yet. answer knows how to call it. I asked hold for a strip without foam; no answer yet.
+
+Building now: 06 MUTINY, 01 CRUSH, 02 ROADBLOCK, in this order.
+
 ## 2026-12-31, 17:30: grey stills of all seven, for the critics
 
 `films/round5/grey/`, 1280x720, `NNa` left (just before the name), `NNb` right (with it). Real machines, real camera angle, no city, no effect. Red = the symbol, always on. Made by `tools/raid_board_lab/raid_grey.tscn`, so every place in them can be moved in a minute.
