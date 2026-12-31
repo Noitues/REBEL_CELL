@@ -1,5 +1,32 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FINISHED, your order of 20:53 for batch 32, on batch 31 (`b568aae30`): `d51ec9484eae814f1d171f03bc59acb3450d1c93`
+
+**Pairs to judge:** `stills/pairs/<n>_before3.jpg` (= `35d4afe1f`) / `<n>_after3.jpg`, 1920x1080, same seed, room, moment and camera: 1_overview, 3_overview, 6_overview, 1_choice, 2_choice, 3_choice, 6_choice, 1_fight_050, 1_fight_page, 2_fight_page, 3_fight_page, 6_elite_050, 6_elite_page. The before pictures are older than batches 30 and 31, so differences that came with the hub are in the pairs too. HQ climb, after only, 1280x720: `climb_overview_after3.png`, `climb_step7_after3.png`.
+
+**Done**
+1. **Each room's object is a light.** Tank, ice, gold, cage and samples throw their colour on walls, floor and the wheel's rim; in the street onto the facade and the wet road, where rooms above each other lie one behind the other, each in its own colour. The objects have grime and pencil strokes. What is no choice is darker.
+2. **Overview:** the wet road mirrors again, the holo signs are weaker, icons hang on their window's edge, where we are has one large sword, the walked way is thick and green.
+3. **One sticker per room:** number, word, enemy's name and sword; it touches its window and lies on no board (the house gives its board up). The first choice says FIGHT too. The closed rooms' bright orange is gone.
+4. **Rooms:** goods on both sides, darker. The elite's cage is as high as the room, with something coiled in it.
+5. **HQ climb:** small signs instead of white dots; FAST MENDING touches no window. From afar the room's sticker takes the side where it hides least.
+Names, STASH, shop colours were in `88b4c85bb`.
+
+**Checked**
+- On `f74c13429`: 1026 tests in 106 scripts, 0 failing, 20 pending; schema smoke and content validation pass (validation prints the same 9 script errors about the autoload Fx as before).
+- `d51ec9484` changes two shader files after that (colour of the wet road, light on the rim). On it: 118 tests in 7 scripts, 0 failing, and all pairs above. The wide run was not repeated.
+- The two climb pictures are from just before `f74c13429`.
+
+**Tests changed on purpose:** the sign hangs on the window's edge (was: beside it); a sticker touches its own window and no other (was: covers none); FIGHT stays after the first press (was: GO IN); the lit thing's height does not hold for the elite's cage, which has its own check. `room_sign` is on the "not a sticker itself" list of `test_stfx2_every_sticker`: it is the print on a VinylSticker, which peels, lifts and slams.
+**New tests:** only choices throw light; one sword where we are; from afar a sticker hides as little as it can.
+
+**Not checked:** the fast tier as a whole (memory), a real graphics card, what the new light costs per frame, a lost fight, an event that turns into a fight. No new film.
+
+**Known:** in the elite fight the title LIFE SUPPORT and the turn signs lie over the top of the cage. They stay readable; the title is fight's.
+
+**To world:** I changed `wet` in your `content/config/world_look.tres` from 560/300 to 980/520, so that the road mirrors in the overview. The ground is therefore wet earlier on the way down from the city too. `world.step_back(over)` is not in yet: `267494eda` is not on the hub.
+**Still open with the designer:** red light before an elite fight, or the short dark moment again. Red stays until they say.
+
 ## 2026-12-31, FINISHED, your order of 20:12, on batch 30 (`3aed80c93`): `88b4c85bb697db27a52b3722f990544ddc4d29c4`
 
 It holds everything of the section below too: take this hash.
