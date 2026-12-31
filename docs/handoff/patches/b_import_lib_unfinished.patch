@@ -1,0 +1,17 @@
+diff --git a/tools/import_b/b_import_lib.gd b/tools/import_b/b_import_lib.gd
+index 1f68aefc6..d60c33d5e 100644
+--- a/tools/import_b/b_import_lib.gd
++++ b/tools/import_b/b_import_lib.gd
+@@ -1454,8 +1454,9 @@ static func summary_of_written(content_dir: String, config_dir: String) -> Dicti
+ 		var res2: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+ 		var lines2: PackedStringArray = PackedStringArray()
+ 		if res2 != null and res2 is BContent:
+-			var protos: Dictionary = res2.get_script().get_script_constant_map()["PROTO_IDS"]
++			var protos: Dictionary = res2.get("PROTO_IDS") if res2.get_script().get_script_constant_map().has("PROTO_IDS") == false else res2.get_script().get_script_constant_map()["PROTO_IDS"]
+ 			for fname in protos.keys():
+-				lines2.append("%s\t%s\t%s" % [protos[fname], fname, canon(res2.get(String(fname)))])
+-		out["%s_config" % cfg] = {"count": lines2.size(), "hash": "\n".join(lines2).sha256_text()}
++				lines2.append("%s	%s	%s" % [protos[fname], fname, canon(res2.get(String(fname)))])
++		out["%s_config" % cfg] = {"count": lines2.size(), "hash": "
++".join(lines2).sha256_text()}
+ 	return out
