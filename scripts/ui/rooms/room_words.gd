@@ -6,9 +6,9 @@ extends Control
 const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
 const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
 ## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
-const LETTERS := 21
+const LETTERS := 28
 const LEAN := -3.0
-const AIR := 1.0
+const AIR := 1.3
 const PAGE_H := 720.0
 
 var _overlay: StreetRouteOverlay = null
