@@ -238,7 +238,7 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		lock.add_child(ring)
 		lock.face = ring.get_texture()
 	var begun: Array[String] = []
-	for id: String in fw.state.hand:
+	for id: String in fw.state.hand + fw.state.draw_pile:  # the cards of the next turns too
 		if not FwCardView.has_art(id) or id in begun:
 			continue
 		begun.append(id)

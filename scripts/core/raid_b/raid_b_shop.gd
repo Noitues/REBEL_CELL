@@ -49,6 +49,12 @@ static func unbuy(data: RaidBAfterData, stand: RaidBStand, kind: String) -> int:
 	return price(data, stand, kind)
 
 
+## Gives the raid that begins now what is in the bag. Until then buying changes nothing of the raid that was found.
+static func hand_over(stand: RaidBStand, order: RaidBOrder) -> void:
+	order.bought_blocks = stand.bag_blocks
+	order.bought_traps = stand.bag_traps.duplicate()
+
+
 static func _bought(stand: RaidBStand, kind: String) -> int:
 	return stand.bought_blocks if kind == ROADBLOCK else stand.bought_traps
 

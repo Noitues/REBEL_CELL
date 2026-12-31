@@ -258,9 +258,9 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	view.show_frame(i)
 	view.settle()
 	assert_eq(view.stage.bits.flying(), 0, "they stand until the container is down")
-	view.marks._process(view.look.drop_seconds * 0.98)
+	view.marks._process(view.stage.props.boxes.takes * 0.98)
 	assert_eq(view.stage.bits.flying(), 0, "and are seen under it to the last")
-	view.marks._process(view.look.drop_seconds * 0.03)
+	view.marks._process(view.stage.props.boxes.takes * 0.03)
 	for q in had + 20:  # who stands streets away breaks after them, one by one
 		view.marks._process(view.look.number(&"DROP_NEXT"))
 	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")

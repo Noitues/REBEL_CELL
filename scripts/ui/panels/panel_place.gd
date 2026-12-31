@@ -21,6 +21,8 @@ var leave := Callable()
 var session := Callable()
 ## `func(move: String) -> void`: a page asks for a move of the campaign; the page reads the campaign again after it.
 var act := Callable()
+## `func() -> void`: HQ is a place of its own here (the table of notebooks), which its tab and key open in place of the ARCHIVE. Never taken from the place below.
+var hq := Callable()
 ## `func(op_id: int) -> void`: lays out that person's deck, for which the panel closes. Left empty where no deck can be laid out.
 var show_deck := Callable()
 ## `func(at: Vector2) -> PackedStringArray`: the ARCHIVE's [kind, id] of what lies under the pointer, empty for nothing.

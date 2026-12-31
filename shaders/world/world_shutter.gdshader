@@ -19,7 +19,7 @@ void vertex() {
 
 void fragment() {
 	float lit = ws_lit(ws_uv(at.xz).x);
-	if (at.y * 10.0 > lit || UV.y < up || ws_hole(at)) discard;
+	if (at.y * 10.0 > lit || UV.y < up || ws_hole(at, CAMERA_POSITION_WORLD)) discard;
 	vec2 p = vec2(UV.x, UV.y - up) * wide; // it hangs: the slats go up with it
 	float px = max(fwidth(p.y), 0.0001), fine = 1.0 - smoothstep(0.03, 0.09, px);
 	float s = fract(p.y / 0.15), row = floor(p.y / 0.15);

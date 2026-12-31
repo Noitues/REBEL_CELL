@@ -130,6 +130,12 @@ func open(id: StringName, at: Variant = null) -> void:
 	if Fx.transitioning():
 		wanted = id
 		return
+	if id == &"hq" and at == null and WorldPanels.place().hq.is_valid():
+		var hq := WorldPanels.place().hq
+		if standing():
+			close_now()
+		hq.call()
+		return
 	var from_game := not standing()
 	if from_game:
 		_stop_game()
