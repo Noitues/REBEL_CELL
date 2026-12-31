@@ -869,7 +869,8 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
-func test_step_is_there_again_as_soon_as_all_is_told() -> void:
+## STEP is gone while the camera is down; once the name stands a press anywhere goes on; with the map it is there again.
+func test_step_is_gone_at_an_event_and_a_press_anywhere_goes_on() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
 	view.show_frame(i - 1, true)
@@ -880,9 +881,19 @@ func test_step_is_there_again_as_soon_as_all_is_told() -> void:
 	assert_true(view.cues.running(), "and the rest still plays")
 	_run_on(view, view.look.go_back + 0.1)
 	assert_true(view.cues.running())
-	assert_false(view._go_dim)
-	view.go.pressed.emit()
+	assert_eq(view.go.modulate.a, 0.0, "no ghost of STEP in the picture")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_IGNORE, "nor anything to hit there")
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = view.go.get_global_rect().get_center()
+	view._gui_input(press)
 	assert_signal_emit_count(view, "go_pressed", 1, "one press goes on")
+	view.go.pressed.emit()
+	assert_signal_emit_count(view, "go_pressed", 2, "and so does the key")
+	_run_on(view, 12.0, func() -> bool: return not view.is_down() and view.go.modulate.a >= 1.0)
+	assert_eq(view.go.modulate.a, 1.0, "it is back with the map")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP)
 
 
 func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:

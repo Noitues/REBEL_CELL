@@ -11,7 +11,7 @@ const STEPS := 48
 const MARKS: Array[StringName] = [&"shadow", &"tape", &"slide", &"unfold", &"pop", &"twos", &"flicker", &"glass", &"park", &"spine", &"owner", &"soak"]
 const PANEL_EVENTS: Array[StringName] = [&"toast_note", &"hq_result_toast", &"menu_toggle", &"menu_open", &"map_door", &"work_order_unfold",
 	&"rows_rise_in", &"map_beacon_pop", &"sign_warmup", &"glass_panel"]
-const BOOK_EVENTS: Array[StringName] = [&"roster", &"slap_stack", &"archive_door", &"page_turn", &"archive_tab", &"sheet_back"]
+const BOOK_EVENTS: Array[StringName] = [&"roster", &"slap_stack", &"archive_door", &"page_turn", &"archive_tab", &"sheet_back", &"table"]
 const MOMENT_EVENTS: Array[StringName] = [&"combat_loss", &"raid_held", &"raid_lost", &"level_up", &"campaign_end"]
 
 

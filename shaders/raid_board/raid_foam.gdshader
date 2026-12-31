@@ -25,8 +25,7 @@ uniform float knee = 0.2; // how high it stands round a tall one (share of its r
 uniform float low_knee = 0.14; // and round what is low
 uniform float low_hollow = 2.3; // so much wider is the hollow there
 uniform float round_as = 0.8; // 0: lumps as they were cut, 1: bubbles
-uniform float froth_size = 0.5; // small bubbles up close: the room of one (world units), and how big a lump must be to have them
-uniform float froth_from = 0.55;
+uniform float froth_from = 0.55; // up close a lump smaller than this (world units) is a round bubble, a greater one has facets
 uniform float lump = 0.5; // the size of its lumps up close, over what `bulk` makes of them
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
@@ -53,20 +52,6 @@ varying vec3 round_way;
 // How high the whole of it lies at world point `p`: hills wider than any one lump.
 float swell(vec2 p) {
 	return rb_noise(p * 0.17 + 3.0) * 0.7 + rb_noise(p * 0.42 + 8.0) * 0.3;
-}
-
-// Small bubbles on a lump at `p` (its way out, in bubbles): the way out of the nearest one (x, y, z) and how far out on it (w; over 1: none there).
-vec4 froth(vec3 p) {
-	vec4 best = vec4(0.0, 1.0, 0.0, 2.0);
-	vec3 first = floor(p - 0.5);
-	for (int i = 0; i < 8; i++) {
-		vec3 cell = first + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1));
-		float a = rb_hash(cell.xy + cell.z * 17.3), b = rb_hash(cell.yz + cell.x * 11.9 + 5.0), c = rb_hash(cell.zx + cell.y * 13.7 + 9.0);
-		vec3 off = p - cell - 0.3 - 0.4 * vec3(a, b, c);
-		float d = length(off) / mix(0.28, 0.62, fract(a * 7.0 + b));
-		if (d < best.w) best = vec4(off, d);
-	}
-	return best;
 }
 
 void vertex() {
@@ -135,24 +120,18 @@ void fragment() {
 	float e = 0.9, here = swell(at.xz);
 	vec3 hill = normalize(vec3(here - swell(at.xz + vec2(e, 0.0)), 0.16, here - swell(at.xz + vec2(0.0, e))));
 	vec3 own_way = normalize(mix(way, normalize(round_way), mix(0.5, 0.86, close)));
-	float wet = close * (1.0 - step(0.0, bite)); // what does not burn has no facets up close: it is round, and small bubbles sit on it
+	float wet = close * (1.0 - step(0.0, bite)), small_one = 1.0 - smoothstep(froth_from * 0.7, froth_from, big); // up close, as long as it does not burn
 	vec3 ball = normalize(round_way);
-	own_way = normalize(mix(own_way, ball + 0.2 * (rb_noise(at.xz * 2.6 + at.y * 2.0) - 0.5), wet));
-	vec4 small = wet > 0.5 && flat_one < 0.5 && big > froth_from ? froth(ball * big / froth_size + seed * 23.0) : vec4(0.0, 1.0, 0.0, 2.0);
-	vec3 sun = normalize(vec3(-0.5, 0.75, 0.42));
-	float lit = dot(normalize(mix(own_way, hill, 0.18 * close)), sun), under = lit;
-	if (small.w < 1.0) { // a bubble stands out of its lump: at most one tone darker than that, or it would be a hole
-		own_way = normalize(ball * 0.75 + normalize(small.xyz) * small.w);
-		lit = max(dot(own_way, sun), under > 0.58 ? 0.2 : under - 0.3);
-	}
-	vec3 held = lit > 0.58 ? vec3(1.22, 1.24, 1.2) : (lit > 0.12 ? (small.w < 1.0 ? vec3(0.66, 0.86, 0.86) : vec3(0.46, 0.66, 0.66)) : vec3(0.13, 0.25, 0.3));
+	own_way = normalize(mix(own_way, ball, wet * small_one)); // the great heads keep their facets, the froth between them is round
+	float lit = dot(normalize(mix(own_way, hill, 0.18 * close)), normalize(vec3(-0.5, 0.75, 0.42)));
+	float bright = mix(0.58, 0.7, wet * (1.0 - small_one)); // a great head has more shade than froth has
+	vec3 held = lit > bright ? vec3(1.22, 1.24, 1.2) : (lit > mix(0.12, 0.3, wet * (1.0 - small_one)) ? vec3(0.46, 0.66, 0.66) : vec3(0.13, 0.25, 0.3));
 	vec3 col = tone * mix(lit > 0.66 ? vec3(1.08, 1.06, 1.02) : (lit > 0.42 ? vec3(0.4, 0.57, 0.57) : (lit > 0.0 ? vec3(0.1, 0.2, 0.25) : vec3(0.04, 0.09, 0.13))), held, close);
 	float each = fract(seed * 7.0 + dot(floor(way * 9.0), vec3(3.17, 5.71, 2.37)));
-	col *= mix(0.8 + 0.4 * each, mix(0.9 + 0.2 * each, 0.95 + 0.1 * fract(seed * 7.0), wet), close); // no two facets alike, some of them cream
-	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each) * (1.0 - wet));
-	if (small.w > 0.9 && small.w < 1.0 && lit < 0.58) col *= 0.82; // a soft fold on its far side
-	if (wet > 0.5 && under < 0.3 && small.w > 1.0 && rb_noise(at.xz * 1.5 + 21.0) * 0.6 + rb_noise(at.xz * 3.1 + at.y) * 0.4 > 0.54) col = ink * 1.3; // holes between the heaps
-	if (dot(own_way, normalize(vec3(-0.42, 0.86, 0.3))) > 0.955 && flat_one < 0.5) col = mix(col, vec3(1.35, 1.4, 1.38), close); // a wet glint on every bubble
+	col *= mix(0.8 + 0.4 * each, mix(0.9 + 0.2 * each, 0.95 + 0.1 * fract(seed * 7.0), wet * small_one), close); // no two facets alike, some of them cream
+	col = mix(col, col * vec3(1.03, 1.0, 0.96), step(0.72, each) * (1.0 - wet * small_one));
+	if (wet > 0.5 && lit < 0.2 && rb_noise(at.xz * 1.5 + 21.0) * 0.6 + rb_noise(at.xz * 3.1 + at.y) * 0.4 > 0.54) col = ink * 1.3; // holes between the heaps
+	if (dot(ball, normalize(vec3(-0.42, 0.86, 0.3))) > 0.955 && flat_one < 0.5) col = mix(col, vec3(1.35, 1.4, 1.38), close * mix(1.0, step(0.5, small_one), wet)); // a wet glint on every small bubble
 	float low = smoothstep(0.5, 0.0, at.y); // it clings to the street, and is grey there
 	col *= mix(1.0, mix(0.5, 0.85, close), low);
 	col = mix(col, stain * (lit > 0.28 ? 0.6 : 0.25), max(step(0.72, rb_noise(at.xz * 1.1 + at.y * 1.3)) * 0.4, mix(0.5, 0.15, close) * step(0.55, low)));
@@ -185,7 +164,7 @@ void fragment() {
 		if (ragged < share * 0.9 - 0.15) { col = cut > 0.55 ? vec3(0.95, 0.22, 0.02) : (cut > 0.1 ? vec3(0.4, 0.06, 0.01) : vec3(0.1, 0.02, 0.012)); shone = 1.0; }
 	}
 	vec3 fold = mix(ink, col * 0.3, 0.25 * close); // lump against lump is a fold, no outline
-	col = mix(fold, col, smoothstep(0.13, 0.2, 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
+	col = mix(fold, col, smoothstep(0.13, mix(0.2, 0.3, wet), 0.5 * flat_one + dot(normalize(round_way), normalize(INV_VIEW_MATRIX[2].xyz))));
 	float glows = blaze > 0.0 || heat > 0.01 && own_heat < 0.62 ? 1.0 : 0.8 * shone; // what glows is as bright far off, and beside a quiet city
 	col += rb_fire(at.xz, rc_time(TIME)) * mix(0.3, 0.05, close) * step(-0.15, lit) * (1.0 - glows);
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, away);
@@ -194,6 +173,6 @@ void fragment() {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}
 	col *= near + (each - 0.5) * 0.5 < 1.05 ? mix(0.36, 0.72, close) : (near + (each - 0.5) * 0.6 < 1.5 ? mix(0.66, 0.88, close) : 1.0);
-	ALBEDO = col * mix(0.9, 1.0, young) * mix(rb_hush(at.xz), 1.0, glows) * mix(1.0, 0.45, rb_dark(at.xz));
+	ALBEDO = col * mix(0.9, 1.0, young) * mix(rb_hush(at.xz), 1.0, glows) * mix(1.0, 0.45, rb_dark(at.xz)) * rb_dropped(at.xz);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls
 }

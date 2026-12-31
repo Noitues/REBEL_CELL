@@ -237,7 +237,7 @@ const ZONES := 3
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
 @export var arrow_step: float = 30.0
-@export var arrow_big: float = 22.0
+@export var arrow_big: float = 16.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
 @export var stone: Color = Color("#7d8296")
