@@ -332,8 +332,10 @@ func _clear() -> void:
 func _on_shield(e: InputEvent) -> void:
 	if view.held or not e is InputEventMouseButton or not (e as InputEventMouseButton).pressed:
 		return
+	var left := (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var meant := view.wanted((e as InputEventMouseButton).position) if left else RaidBoardHands.NOTHING
 	pressed()
-	if (e as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
+	if not left:
 		return
 	for c in _sliding():  # somebody who knows what they want takes it with the same click
 		for b: BaseButton in c.find_children("*", "BaseButton", true, false):
@@ -342,6 +344,7 @@ func _on_shield(e: InputEvent) -> void:
 					b.set_pressed_no_signal(not b.button_pressed)
 				b.pressed.emit()
 				return
+	view.take(meant)
 
 
 func _n(key: StringName) -> float:

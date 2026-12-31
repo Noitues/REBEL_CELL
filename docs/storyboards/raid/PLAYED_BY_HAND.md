@@ -22,7 +22,7 @@ Films `bh2_<raid>.mp4` on `claude/helper-cityraid-films`, on the hub of batch 16
 | 13 | Gone. Up close the ring goes round the machine, and it goes with the press. | hand 23-26 |
 | 14 | Gone. Whoever is not hit stands beside the container. | first 16.8 |
 | 15 | Gone. What decides a raid is seen from close, then the camera goes straight to the door. | two 13-18 |
-| 16 | Gone. Two large signs: KEEP and what it is; else LET GO. No order, hand or crew. | two 28-31, stay 21-22 |
+| 16 | Gone. Two large signs: KEEP and what it is; else KEEP NOTHING. No order, hand or crew. | two 28-31, stay 21-22 |
 | 18, 19 | Gone. Below the card, beside the list. | hand 13.5, 4.1 |
 
 Found and mended in this round: after the last event the camera went over the map to the door; REROUTE stayed in hand after STEP and kept the board

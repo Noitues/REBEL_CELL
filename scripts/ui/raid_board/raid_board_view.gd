@@ -145,7 +145,7 @@ func _init(p_look: RaidBoardLookData = LOOK) -> void:
 	for c: Control in [page, tip]:  # what is told over the board goes on while the board is held
 		c.process_mode = Node.PROCESS_MODE_ALWAYS
 	join(RaidBoardEndings.new())
-	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new()]:
+	for part: RaidBoardPart in [RaidBoardHold.new(), RaidBoardRams.new(), RaidBoardGates.new(), RaidBoardRough.new(), RaidBoardBridge.new(), RaidBoardOpening.new(), RaidBoardRound.new(), RaidBoardPlacing.new(), RaidBoardPosting.new(), RaidBoardRigs.new(), RaidBoardAsh.new(), RaidBoardPowers.new(), RaidBoardVoice.new(), RaidBoardDark.new(), RaidBoardBoomerang.new(), RaidBoardMutiny.new(), RaidBoardBlast.new(), RaidBoardBusy.new(), RaidBoardBackfire.new(), RaidBoardSpill.new(), RaidBoardForGood.new(), RaidBoardMarket.new()]:
 		join(part)
 	marks.raid_over.connect(_over)
 
@@ -553,7 +553,7 @@ func _area_of(q: Dictionary) -> Rect2:
 	if q.get("look", "") == "same":
 		return Rect2(_close.get_center() - _close.size * float(q["share"]) * 0.5, _close.size * float(q["share"]))
 	var pts := _points_of(q.get("look", "event"))
-	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at(), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
+	return _event_rect if pts.is_empty() else stage.area_round(pts, q["wide"], q["at"], marks.held_at() + marks.sticker_round(_trap), Rect2(go.position, go.size).grow(look.go_clear * size.y / 1080.0))
 
 
 ## The city points of look `what`; several, joined with "+".
@@ -987,7 +987,7 @@ func _put(jump: bool, may_wait: bool = false) -> void:
 		var on := marks.carried
 		_hold("" if jump else _next_in_hand())
 		_carries = on if marks.hands.held != "" else Vector2.INF
-	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "LET GO", "kept": "NEXT"} # TR
+	var words := {"plan": "START", "run": "STEP", "done": "NEXT", "gain": "SKIP", "gained": "NEXT", "keep": "KEEP NOTHING", "kept": "NEXT"} # TR
 	_say_go(words.get(_frame["phase"], "START"))
 	go.visible = words.has(_frame["phase"]) and not _frame["phase"] == "done" and _lets_next(phase)  # before the marks: at the end of a raid they call the report, which shows it
 	var before := marks.frame() if not marks.frame().is_empty() and _shown == model else {}
@@ -1325,6 +1325,25 @@ func press(p: Vector2) -> bool:
 	return true
 
 
+## What a click on screen pixel `p` is meant for while something still plays: a trap that can go off, or a place for what is in hand.
+func wanted(p: Vector2) -> Dictionary:
+	if _waits or marks.missing.has(RaidBoardMarks.PIECES):
+		return RaidBoardHands.NOTHING
+	var at := marks.hands.aim(p)
+	var springs: bool = marks.hands.move(at).get("do", "") in ["spring", "again"]
+	return at if springs or (marks.hands.held != "" and at["what"] != "") else RaidBoardHands.NOTHING
+
+
+## All that played is there now: the same click takes what it was meant for (`wanted`), wherever that is on the screen by now.
+func take(meant: Dictionary) -> void:
+	if meant["what"] == "":
+		return
+	var p := marks.spot_of(meant)
+	var at := marks.hands.aim(p)
+	if at["what"] == meant["what"] and int(at["id"]) == int(meant["id"]):
+		press(p)
+
+
 func _gui_input(e: InputEvent) -> void:
 	if model == null or held:
 		return
@@ -1339,15 +1358,18 @@ func _gui_input(e: InputEvent) -> void:
 	if b == null:
 		return
 	if b.button_index == MOUSE_BUTTON_LEFT:
+		var meant := wanted(b.position) if b.pressed else RaidBoardHands.NOTHING
 		if not b.pressed:
 			_drag = Vector2.INF
 		elif _part_pressed():
-			pass
+			take(meant)
 		elif _lands_in > 0.0:
 			land()
 			marks.finish()
+			take(meant)
 		elif _scene and (cues.running() or _waits):
 			finish()
+			take(meant)
 		elif not press(b.position) and marks.hands.held == "":
 			if _combo_open and at_event():
 				_leave(look.zoom_seconds)

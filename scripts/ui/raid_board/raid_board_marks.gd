@@ -87,6 +87,8 @@ const ASIDE_TURNS := 8
 const TOP_BAR := 80.0
 ## Metres a machine keeps from the edge of the highway over its street.
 const UNDER_DECK := 32.0
+## How far the corner of a sticker on the road is from its middle, in its width.
+const STICKER_END := 0.65
 const RAM_RUN := 0.3
 ## How fast the blow of a ram passes, in runs.
 const RAM_KICK := 6.0
@@ -440,6 +442,16 @@ func held_at() -> PackedVector2Array:
 				continue
 			var here: bool = stage.near() >= 0.5 and _spots.has(id) and stands.get(id, -1) == n
 			out.append(_spots[id] if here else out_from_under(stage.model.corners[n], n))
+	return out
+
+
+## The ends of the sticker that lies on corner `n` (city points), none without a corner: whatever stands in front of the picture keeps off them.
+func sticker_round(n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if n >= 0:
+		var yaw := deg_to_rad(look.yaw_deg + look.low_turn)
+		for i in 4:
+			out.append(model.corners[n] + Vector2(sin(yaw), cos(yaw)).rotated(PI * (0.5 * i + 0.25) - look.flat_turn) * look.flat_sticker * STICKER_END)
 	return out
 
 

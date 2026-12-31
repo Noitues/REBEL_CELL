@@ -8,7 +8,7 @@ extends Control
 signal pointed_at(i: int)
 ## The player keeps play `i`.
 signal chosen(i: int)
-## All stickers lie there: LET GO may come.
+## All stickers lie there: KEEP NOTHING may come.
 signal dealt
 ## What was kept stands there, or nothing was: it goes on.
 signal over

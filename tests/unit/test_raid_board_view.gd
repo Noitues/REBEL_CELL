@@ -393,7 +393,7 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "keep")
 	view.show_frame(i, true)
 	assert_null(view.report.paper, "the report has been read")
-	assert_eq(view.go.text, "LET GO")
+	assert_eq(view.go.text, "KEEP NOTHING")
 	for c: Control in [view._paper, view._hand, view.crew]:
 		assert_false(c.visible, "%s has nothing to do here" % c.name)
 	watch_signals(view)
@@ -858,6 +858,44 @@ func test_the_camera_goes_down_on_the_press_that_springs_the_trap() -> void:
 	assert_false(view.stage.stickers._lie.has(n), "and it is off the road")
 	_run_on(view, 1.0, func() -> bool: return view.stage.near() >= 1.0)
 	assert_false((view.stage._meshes["plan"] as Node3D).visible, "no blueprint in the picture")
+
+
+func test_a_click_that_ends_what_plays_takes_the_trap_it_is_on() -> void:
+	var view := _open("two")
+	view.show_frame(1, true)
+	view.show_frame(2)
+	view._process(0.05)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var trap := RaidBoardHands.target("corner", int(view.model.frames[2]["reaches"][0]["trap"]))
+	click.position = view.marks.spot_of(trap)
+	watch_signals(view)
+	view._gui_input(click)
+	assert_signal_emitted_with_parameters(view, "played", [{"do": "spring", "trap": int(trap["id"])}])
+
+
+func test_a_click_on_the_street_only_ends_what_plays() -> void:
+	var view := _open("two")
+	view.show_frame(1, true)
+	view.show_frame(2)
+	view._process(0.05)
+	assert_eq(view.wanted(Vector2(4, 4)), RaidBoardHands.NOTHING)
+	watch_signals(view)
+	view.take(RaidBoardHands.NOTHING)
+	assert_signal_not_emitted(view, "played")
+
+
+func test_the_sticker_that_is_sprung_keeps_off_step() -> void:
+	for wide: float in [1280.0, 1920.0]:
+		var view := _open("first")
+		view.size = Vector2(wide, wide * 9.0 / 16.0)
+		view.show_frame(32, true)
+		view.show_frame(33)
+		_run_on(view, 3.0, func() -> bool: return view._in >= 1.0)
+		var step := Rect2(view.go.position, view.go.size)
+		for p in view.marks.sticker_round(view._trap):
+			assert_false(step.has_point(view.stage.pixel(p)), "at %d" % wide)
 
 
 func test_step_puts_reroute_back_on_its_card() -> void:

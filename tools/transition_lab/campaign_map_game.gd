@@ -3,6 +3,7 @@ extends "res://tools/transition_lab/doors_today.gd"
 ##   --edge=MAP: title, CONTINUE, city, place, person, JACK IN, street     --edge=HOME: the run is over, TO THE CITY, the news, QUIT, title
 ##   --edge=PAGES: the city, NETWORK, TO THE CITY, the market, a raid at hand
 ##   --edge=LEFT: a run is left in its street and taken up again, then it is lost
+##   --edge=START: title, OVERTHROW, the page of choices, START, the city
 ##   bash tools/cloud/render.sh out.avi 20 res://tools/transition_lab/campaign_map_game.tscn -- --edge=MAP
 
 const THINKS := 0.9
@@ -137,3 +138,16 @@ func _back() -> void:
 			_say("QUIT TO MAIN MENU")
 			hq._settings_panel.quit_to_title.emit()
 			t = await _arrived(RunManager.TITLE_SCENE, 3.0)
+
+
+## A new campaign from the title: the camera goes from their Core to the city view.
+func _start() -> void:
+	var t: Node = await _title()
+	_say("OVERTHROW")
+	t.choose_campaign(SLOT)
+	while t.panel_name != "new":
+		await get_tree().process_frame
+	await _stay(2.0)
+	_say("START")
+	(t.find_child("CampaignPage", true, false) as CampaignPage).start.pressed.emit()
+	await _arrived(RunManager.HQ_SCENE, 5.0)
