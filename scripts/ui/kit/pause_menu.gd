@@ -71,7 +71,7 @@ func _init() -> void:
 	_leave.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_leave.position = look.again_at - look.leave_at  # on top of the page until something can be started again
 	right.add_child(_leave)
-	PauseSpread.head(_leave, "LEAVE", look.leave_at, look.head_px)
+	PauseSpread.pen(_leave, "LEAVE", look.leave_at, look.head_px)  # one marker a spread, on PAUSED
 	_row(_leave, "QuitMain", "QUIT TO MAIN MENU", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows, KEY_M, quit_to_main)
 	var quit := _row(_leave, "Quit", "QUIT TO DESKTOP", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows + Vector2(0, look.row_step), KEY_Q, confirm_quit)
 	_aside(quit, "Come back soon")
@@ -109,10 +109,11 @@ func _row(page: Control, p_name: String, word: String, fill: VerbSticker.Fill, p
 
 
 ## A few words in pen to the right of a sticker's key.
-func _aside(b: VerbSticker, words: String) -> void:
+func _aside(b: VerbSticker, words: String, ink: Color = Palette.NO_TINT) -> void:
 	var key := b.get_node(KeyBind.HINT_NAME) as Label
 	var room := key.get_combined_minimum_size()
-	var l := PauseSpread.pen(key, words, Vector2.ZERO, look.aside_px)
+	var l := NotebookPieces.pen(words, look.aside_px, 0.0, ink)
+	key.add_child(l)
 	l.position = Vector2(room.x + look.aside_gap, (room.y - l.size.y) * 0.5)
 
 
@@ -129,19 +130,33 @@ func _relabel() -> void:
 
 ## The red warning under the row; it shows after the first press.
 var _restart_note: Label
+## What the row does and what it costs, until then.
+var _restart_says: Label
 
 
 ## Puts RESTART THE CAMPAIGN on top of the right page. It wants two presses: the first shows its red note.
 func offer_restart() -> void:
 	_leave.position = Vector2.ZERO
-	PauseSpread.head(_panel.right_page, "START AGAIN", look.again_at, look.head_px)
+	PauseSpread.pen(_panel.right_page, "START AGAIN", look.again_at, look.head_px)
 	var b := _row(_panel.right_page, "RestartCampaign", "RESTART THE CAMPAIGN", VerbSticker.Fill.WHITE, look.row_px, look.again_rows, KEY_S, _press_restart)
-	_aside(b, "same seed")
-	_restart_note = NotebookPieces.pen("Press again: this campaign is gone then", look.warn_px, 0.0, NotebookLook.shared().red_pen)
+	var under := Control.new()  # the one sticker here that cannot be taken back
+	under.name = "RedStroke"
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.position = b.position + Vector2(-look.stroke_out, b.size.y + look.stroke_down)
+	under.draw.connect(func() -> void:
+		var wide := b.size.x + look.stroke_out * 2.0
+		var line := PackedVector2Array()
+		for i in 13:
+			line.append(Vector2(wide * i / 12.0, sin(i * 0.55) * look.stroke_bend - look.stroke_bend * i / 12.0))
+		under.draw_polyline(line, NotebookLook.shared().red_pen, look.stroke_px, true))
+	_panel.right_page.add_child(under)
+	_restart_note = NotebookPieces.pen("Press again: this campaign is lost.", look.warn_px, 0.0, NotebookLook.shared().red_pen)
 	_restart_note.name = "RestartCampaignNote"
 	_restart_note.position = b.position + look.warn_at
 	_restart_note.visible = false
 	_panel.right_page.add_child(_restart_note)
+	_restart_says = PauseSpread.pen(_panel.right_page, "Same seed, from the start. This campaign is lost.", _restart_note.position + Vector2(0, look.stroke_down), look.aside_px)
+	_restart_says.name = "RestartCampaignSays"
 
 
 ## Tapes the photos of `crew` ([{"cls", "cs"}]) along the foot of the right page.
@@ -149,7 +164,7 @@ func put_crew(crew: Array[Dictionary]) -> void:
 	if crew.is_empty():
 		return
 	var page := _panel.right_page
-	PauseSpread.head(page, "OUR CELL", look.crew_at, look.head_px)
+	PauseSpread.pen(page, "OUR CELL", look.crew_at, look.head_px)
 	var wide := minf(look.crew_photo, (page.size.x - look.crew_photos.x * 2.0 + look.crew_gap) / crew.size() - look.crew_gap)
 	for i in crew.size():
 		var cs := String(crew[i]["cs"])
@@ -159,10 +174,17 @@ func put_crew(crew: Array[Dictionary]) -> void:
 		page.add_child(ph)
 
 
+## Call Down: the last places the cell took (TakenTicket.taken), along the foot of the left page, across from our people.
+func put_taken(taken: Array[Dictionary]) -> void:
+	PauseSpread.pen(_panel.left_page, "TAKEN SO FAR", look.taken_at, look.head_px)
+	TakenTicket.lay(_panel.left_page, taken, look.taken, look.taken_places)
+
+
 func _press_restart() -> void:
 	if _restart_note.visible:
 		restart_campaign_pressed.emit()
 	_restart_note.visible = true
+	_restart_says.visible = false
 
 
 # --- leaving -----------------------------------------------------------------------------------

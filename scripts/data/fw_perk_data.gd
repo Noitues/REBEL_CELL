@@ -6,6 +6,7 @@ extends FwContentData
 
 const STATE_FIGHT: String = "FIGHT"
 const STATE_INPUT: String = "INPUT"
+const STATE_DROP: String = "DROP"
 const KINDS: PackedStringArray = ["SIGNATURE", "MAJOR", "MINOR", "IMPLANT", "UNIQUE", "CROSS_TRAINED"]
 
 ## The Campaign B id (the export's id of an implant row without the "I_").

@@ -8,15 +8,10 @@ const ALL := Rect2(CityBlockMap.FROM, CityBlockMap.FROM, CityBlockMap.WIDE, City
 var city: RaidBoardCity
 ## The masses, in tiles.
 var masses: Array[ArrayMesh] = []
-## All of them as one mesh, for who has to look at each: put together anew for whoever asks.
-var mass: ArrayMesh:
-	get:
-		var out := ArrayMesh.new()
-		for t in masses:
-			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(0), [], {}, t.surface_get_format(0))
-		return out
 var soil: ArrayMesh
 var road: ArrayMesh
+## What stands on the blocks without a house (CityYards.boxes).
+var yards: Array[Array] = []
 var blocks: CityBlockMap
 var quarters: CityQuarters
 
@@ -32,7 +27,9 @@ static func build(p_city: RaidBoardCity, look: RaidBoardLookData) -> CityFar:
 	bare.city = p_city
 	bare.data = {"blocks": nobodys(p_city), "streets": [], "targets": [], "box": [0, 0, 0, 0]}
 	out.soil = RaidBoardMesher.new(look).ground(bare, ALL)
-	out.masses = CityViewMesher.new(look.metre).mass_tiles(p_city, out.blocks, guides)
+	var mesher := CityViewMesher.new(look.metre)
+	out.masses = mesher.mass_tiles(p_city, out.blocks, guides)
+	out.yards = CityYards.boxes(p_city, mesher.bare)
 	out.road = CityViewMesher.new(look.metre).streets(p_city, look.deck_height, guides)
 	return out
 
@@ -42,4 +39,12 @@ static func nobodys(city: RaidBoardCity) -> Array:
 	var out := []
 	out.resize(city.blocks.size())
 	out.fill(0)
+	return out
+
+
+## All masses as one mesh, for who has to look at each: put together anew for whoever asks. No variable: `CityShelf` keeps those.
+func whole_mass() -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for t in masses:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t.surface_get_arrays(0), [], {}, t.surface_get_format(0))
 	return out

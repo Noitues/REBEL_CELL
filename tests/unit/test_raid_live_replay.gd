@@ -111,6 +111,7 @@ static func _bare(f: Dictionary) -> Dictionary:
 		for k: String in GONE if u["out"] else []:
 			u.erase(k)
 	(out.get("result", {}) as Dictionary).erase("combos")  # the report's lines on them are ours alone, see `named`
+	out.erase("trap_corners")  # not in the browser; test_raid_last_hand asks the rules
 	return out
 
 

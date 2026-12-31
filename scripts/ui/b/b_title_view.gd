@@ -39,6 +39,8 @@ const LEAVE_SECONDS := 0.15
 ## A city that has been on the page for so long is built in advance.
 const SEED_RESTS := 0.6
 
+## The campaigns that could not be taken up, slot -> why: their paper says it.
+var refused: Dictionary[int, String] = {}
 var game: BGame = null
 ## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
 var summary: Dictionary = {}
@@ -60,6 +62,8 @@ var _confirm: ConfirmDialog = null
 var _bridge: RunBridge = null
 ## The slot of the campaign that is chosen or taken up now (-1: none).
 var _for := -1
+## The page of choices is still to open: it does once, though both its time and the end of the flight ask for it.
+var _choices_due := false
 
 
 ## Builds the title for game root `g`.
@@ -196,10 +200,13 @@ func show_main() -> void:
 
 
 func show_slots() -> void:
-	if _busy():
-		return
+	if not _busy():
+		_open_slots()
+
+
+func _open_slots() -> void:
 	var old := game.slots.take_over()
-	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS)
+	var all := SlotsPage.new(game.slots, old == BSaveSlots.Old.WAITS, refused)
 	all.load_pressed.connect(load_slot)
 	all.delete_pressed.connect(confirm_delete)
 	all.new_pressed.connect(choose_campaign)
@@ -212,15 +219,19 @@ func _titled(word: String, content: Control) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override(&"separation", PAGE_BOX_GAP)
+	box.add_child(_title_sticker(word))
+	box.add_child(content)
+	return box
+
+
+func _title_sticker(word: String) -> VerbSticker:
 	var s := VerbSticker.new(word, VerbSticker.Fill.YELLOW, TITLE_STICKER_PX, TITLE_STICKER_TILT, VerbSticker.title_art(word))
 	s.pre_translated = true
 	s.name = "TitleSticker"
 	s.focus_mode = Control.FOCUS_NONE
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	box.add_child(s)
-	box.add_child(content)
-	return box
+	return s
 
 
 ## Asks, then the campaign in `which` is gone for good.
@@ -230,6 +241,7 @@ func confirm_delete(which: int) -> void:
 	var d := NoteConfirm.new("Delete the campaign in slot %d?" % which, "DELETE", "KEEP IT", "It cannot be brought back.", true)
 	_ask(d, func() -> void:
 		game.slots.delete(which)
+		refused.erase(which)
 		if which == slot or slot == 0:
 			slot = game.running_slot()
 			summary = game.slots.summary(slot) if slot > 0 else {}
@@ -287,6 +299,7 @@ func choose_campaign(which: int) -> void:
 	if _busy():
 		return
 	_for = which
+	_choices_due = true
 	if city == null:
 		_open_choices()
 		return
@@ -301,9 +314,10 @@ func choose_campaign(which: int) -> void:
 
 
 func _open_choices() -> void:
-	if _for < 0 or page_name == NEW:
+	if _for < 0 or not _choices_due:
 		return
-	choices = CampaignPage.new(game.fresh_seed())
+	_choices_due = false
+	choices = CampaignPage.new(game.fresh_seed(), _first_ever())
 	choices.start_pressed.connect(func(plan: Dictionary) -> void: start_campaign(int(plan["seed"])))
 	choices.back_pressed.connect(show_main)
 	var rests := Timer.new()  # a city that is only leafed past is not built
@@ -312,8 +326,9 @@ func _open_choices() -> void:
 	rests.timeout.connect(_ask_chosen)
 	choices.add_child(rests)
 	choices.city_seed.changed.connect(func(_i: int) -> void: rests.start())
-	choices.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_set_page(_titled("NEW CAMPAIGN", choices), NEW)
+	choices.add_child(_title_sticker("NEW CAMPAIGN"))
+	_set_page(choices, NEW)
+	choices.enter()
 	_ask_chosen()
 
 
@@ -361,6 +376,10 @@ func _begin(verb: VerbSticker, which: int, key: String, fresh: bool) -> void:
 	while not game.loader.has(key):
 		await game.loader.made
 	var why := game.take_campaign(game.loader.take(key), _path(which), fresh)
+	if why != "" and which > 0:
+		refused[which] = why
+		_open_slots()
+		return
 	if why != "":
 		show_main()
 		game.show_refusal(why)
@@ -406,10 +425,14 @@ func _open_end() -> void:
 
 ## The page is out of the way at once, and nothing on it can be pressed any more.
 func _leave() -> void:
+	var starts := page_name == NEW and page == choices
 	_scrim.hide()  # its shadows go with it
 	page_name = FLIGHT
 	ticker.visible = false
-	LeavingPage.start(page, LEAVE_SECONDS)
+	if starts:
+		choices.leave()
+	else:
+		LeavingPage.start(page, LEAVE_SECONDS)
 
 
 ## The game ends (`Fx.lights_out`): it is the city that goes dark. False: no city here.

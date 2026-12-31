@@ -583,7 +583,7 @@ func slams(delta: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for id: int in _states:
 		var st: Dictionary = _states[id]
-		if st["name"] == "" or float(st["since"]) >= RaidBoardActs.ALL * 0.5:
+		if st.get("name", "") == "" or float(st["since"]) >= RaidBoardActs.ALL * 0.5:
 			continue
 		var at := float(RaidBoardActs.of(st["name"]).get("slams", INF))
 		if float(st["since"]) >= at and float(st["since"]) - delta < at:

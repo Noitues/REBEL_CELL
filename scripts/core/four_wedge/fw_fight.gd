@@ -25,7 +25,7 @@ const DIGEST_FIELDS: int = 28
 
 
 ## A new fight (ENGINE_ORDER A). `deck` = the card ids, `mode` = "" / "core" / "block", `integ` < 0 = the mode's default. `opt` = the v20
-## fight inputs (ENGINE_ORDER G): "perks" (ids; only rows whose state is FIGHT are held), "holster" (SECOND HOLSTER's card), "en_bonus" (DEEP WELL); v22 (I9) "corp_hp_bonus" and "enrage_shift" (an elite: more corp health, earlier enrage).
+## fight inputs (ENGINE_ORDER G): "perks" (ids; only rows whose state is FIGHT are held), "holster" (SECOND HOLSTER's card), "en_bonus" (DEEP WELL); v22 (I9) "corp_hp_bonus" and "enrage_shift" (an elite: more corp health, earlier enrage; below 0: less, later).
 static func new_fight(content: FwContent, enemy_id: String, seed_value: int, family: String, deck: PackedStringArray, mode: String = "", integ: int = -1, opt: Dictionary = {}) -> FwState:
 	var cfg: FwConfigData = content.cfg
 	var e: FwEnemyData = content.enemies[enemy_id]
@@ -42,8 +42,8 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	s.rng = FwRng.seeded(s.seed_value, cfg)
 	s.energy = cfg.energy
 	s.mode = mode
-	s.corp_hp_bonus = maxi(0, int(opt.get("corp_hp_bonus", 0)))
-	s.enrage_shift = maxi(0, int(opt.get("enrage_shift", 0)))
+	s.corp_hp_bonus = maxi(1 - e.wedge_hp, int(opt.get("corp_hp_bonus", 0)))
+	s.enrage_shift = int(opt.get("enrage_shift", 0))
 	s.integrity = integ if integ >= 0 else (cfg.integrity if mode == FwState.MODE_CORE else cfg.int_hp)
 	s.integrity_shields = cfg.int_block
 	# v21: the uniques in the deck turn their "deck" costs on (UQ_<card> among the held perks)

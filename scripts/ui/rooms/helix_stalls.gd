@@ -19,13 +19,13 @@ func _init(core: GenomeCore, metre: float) -> void:
 	_out.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for one: Array in look["at"]:
 		var light := RoomMaterial.rgb(look["lights"][int(one[4])])
-		var place := Transform3D(Basis(Vector3.UP, deg_to_rad(float(one[2]))), Vector3(one[0], 0.0, one[1]))
+		var place := Transform3D(Basis(Vector3.UP, deg_to_rad(float(one[2]))), Vector3(one[0], 0.0, one[1]) * GenomeCore.grown())
 		_stall(place, light, look, at.size())
 		var board := HelixSign.on_mast(String(one[3]), light, look)
 		board.position = place * board.position
 		board.rotation.y = deg_to_rad(float(look["board_turn"]))
 		add_child(board)
-		at.append(Vector2(one[0], one[1]))
+		at.append(Vector2(one[0], one[1]) * GenomeCore.grown())
 		lights.append(light)
 	var body := MeshInstance3D.new()
 	body.mesh = _out.commit()

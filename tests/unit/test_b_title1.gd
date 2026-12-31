@@ -94,3 +94,27 @@ func test_overthrow_starts_the_seed_that_is_chosen() -> void:
 	t.choices.city_seed.step(SEED - 1 - t.choices.city_seed.index)
 	t.choices.start.pressed.emit()
 	assert_eq(game.gs.c.seed, SEED)
+
+
+func test_a_campaign_that_cannot_be_taken_up_says_why_on_its_own_paper() -> void:
+	var t := game.view as BTitleView
+	t.refused[2] = "This save cannot be loaded."
+	t.show_slots()
+	var page := t.find_child("SlotsPage", true, false) as SlotsPage
+	var said := page.files.map(func(f: SlotFile) -> String: return String(f.summary.get("unreadable", "")))
+	assert_eq(said[1], "This save cannot be loaded.")
+	assert_eq(said[0], "")
+	assert_null(page.files[1].load_button, "it cannot be pressed again")
+	assert_not_null(page.files[1].delete_button)
+	assert_eq((page.files[1].find_child("Says", true, false) as Label).text, "This save cannot be loaded.")
+
+
+func test_the_page_of_choices_opens_once() -> void:
+	var t := game.view as BTitleView
+	t.press_new()
+	t._leave()  # START pressed while the camera is still landing
+	t._open_choices()  # and now it lands
+	assert_eq(t.page_name, BTitleView.FLIGHT, "it does not come back over the campaign that begins")
+	t.show_main()
+	t.press_new()
+	assert_eq(t.page_name, BTitleView.NEW, "the next time it opens again")

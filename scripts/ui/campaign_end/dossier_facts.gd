@@ -24,6 +24,7 @@ var cell_number: int = 0
 var runs_started: int = 0
 var runs_completed: int = 0
 var deaths: int = 0
+## Raids that got them nothing, and the others.
 var raids_won: int = 0
 var raids_lost: int = 0
 var exploits_held: int = 0

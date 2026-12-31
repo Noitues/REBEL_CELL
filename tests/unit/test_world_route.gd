@@ -346,3 +346,59 @@ func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
 			assert_true(p.x <= 40.1 or p.x >= 59.9, "and not on the board")
 	assert_gt(_view.ground().boards_px().size(), 3, "the street has such boards")
 	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")
+
+
+func test_the_whole_run_in_one_picture_every_sign_left_of_its_open_window() -> void:
+	var small := _view.overlay.sticker_radius()
+	_view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	for i in 80:
+		_view.rig._process(0.1)
+	var r := _view.overlay.sticker_radius()
+	assert_almost_eq(r, small * float(StreetRouteConfigData.shipped().world["overview_signs"]), 0.1)
+	for id: String in _view.data.rooms():
+		var at := _view.overlay.sticker_pos(id)
+		assert_true(Rect2(Vector2.ZERO, _view.size).grow(-r).has_point(at), "%s is in the picture" % id)
+		var window := Rect2(_view.rig.room_corners_px(id)[0], Vector2.ZERO)
+		for p in _view.rig.room_corners_px(id):
+			window = window.expand(p)
+		assert_lte(at.x + r, window.position.x, "%s stands beside its window, not over it" % id)
+		assert_almost_eq(at.x + r, window.position.x, 8.0, "and close to it")
+		if not id in ["L1_0", "L2_0", "L2_1", "L2_2"]:
+			assert_true(id in _view.ground().shown_too, "%s can still be reached: its shutter is up" % id)
+	for step: Array in [["L3_0", "L3_1"], ["L3_1", "L3_2"]]:
+		assert_gt(_view.overlay.sticker_pos(step[0]).distance_to(_view.overlay.sticker_pos(step[1])), r * 1.9, "signs over each other do not hide each other")
+	_view.set_base_view(StreetRouteRules.View.DECISION)
+	for i in 80:
+		_view.rig._process(0.1)
+	assert_almost_eq(_view.overlay.sticker_radius(), small, 0.1)
+	assert_eq(_view.ground().shown_too.size(), 0, "and down again")
+
+
+func test_a_word_lies_beside_its_window_and_on_no_other() -> void:
+	for view: StreetRouteRules.View in [StreetRouteRules.View.DECISION, StreetRouteRules.View.OVERVIEW]:
+		_view.set_base_view(view)
+		for i in 80:
+			_view.rig._process(0.1)
+		var words := _view.overlay.get_node(^"RoomWords") as RoomWords
+		words._process(0.0)
+		var said := 0
+		for id: String in _view.run_state()["options"]:
+			var word := words._words[id] as VinylSticker
+			if word.modulate.a < 0.5:
+				continue
+			said += 1
+			var box := words._box(id, words._sides[id], words.scale.x)
+			for other: String in _view.data.rooms():
+				assert_false(_view.rig.room_box_px(other).intersects(box), "%s's word covers nothing of %s" % [id, other])
+		if view == StreetRouteRules.View.DECISION:
+			assert_eq(said, _view.run_state()["options"].size(), "in the street every choice says its word")
+	_view.set_base_view(StreetRouteRules.View.DECISION)
+	for i in 80:
+		_view.rig._process(0.1)
+
+
+func test_the_sky_behind_the_street_lives_and_goes_with_the_page() -> void:
+	var sky := _view.ground().sky
+	assert_true(is_instance_valid(sky))
+	assert_gt(sky.get_child_count(), 3, "lanes and holo signs")
+	assert_gt((sky.get_node(^"Lanes") as MultiMeshInstance3D).multimesh.instance_count, 50)

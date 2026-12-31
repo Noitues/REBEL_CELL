@@ -15,6 +15,10 @@ CREAM = (248, 245, 234)
 
 # kind colours = the street room glow colours (street_route.tres rooms.colors), so the sticker and its room are one thing
 KIND = {
+    "router": dict(acc=(96, 236, 255), field=(10, 44, 60), hi=(20, 90, 110), mid=(36, 150, 196)),
+    "elite": dict(acc=(255, 140, 38), field=(80, 26, 6), hi=(160, 60, 14), mid=(206, 58, 22)),
+    "terminal": dict(acc=(120, 255, 160), field=(6, 52, 28), hi=(20, 110, 60), mid=(48, 196, 104)),
+    "shop": dict(acc=(86, 150, 255), field=(14, 34, 96), hi=(30, 70, 160), mid=(40, 88, 214)),
     "rest": dict(acc=(191, 115, 255), field=(46, 28, 76), hi=(86, 52, 132), mid=(150, 92, 214)),
     "workshop": dict(acc=(255, 209, 77), field=(72, 52, 14), hi=(122, 92, 28), mid=(214, 168, 46)),
     "cache": dict(acc=(255, 140, 120), field=(60, 8, 18), hi=(220, 80, 96), mid=(210, 44, 64)),  # brick crimson (round 2: off FIGHT cyan)
@@ -262,12 +266,76 @@ def c_cache():
 
 
 
+# The four kinds round 37 had on discs (FIGHT, ELITE, EVENT, SHOP), as slap-tags too: no disc, the glyph is the sticker (designer: no black circles).
+def c_router():
+    k = KIND["router"]
+    d = Doc(name="C_router")
+    f = lambda p: shift(rot(p, 40), 65, 65)
+    blade = f([(-10, 18), (-10, -36), (0, -53), (10, -36), (10, 18)])
+    guard = f(rrect(0, 20, 48, 12, 5, 5))
+    grip = f(rrect(0, 37, 13, 28, 4, 5))
+    knob = f(circle_pts(0, 51, 9, 20))
+    d.group([blade, guard, grip, knob], k["acc"], INK, 3.0, extra_levels=LV)
+    d.poly(f([(0, 14), (0, -50), (10, -36), (10, 14)]), k["mid"])
+    d.poly(guard, CREAM)
+    d.poly(guard, None, INK, 2.0)
+    d.poly(grip, k["mid"])
+    for y in (30, 38):
+        d.poly(f(rrect(0, y, 13, 3, 1, 3)), INK)
+    d.poly(knob, CREAM)
+    d.poly(knob, None, INK, 2.0)
+    return d
+
+
+def c_elite():
+    k = KIND["elite"]
+    d = Doc(name="C_elite")
+    star = []
+    for i in range(20):
+        a = math.radians(-90 + i * 18)
+        r = (52 if i % 4 == 0 else 36) if i % 2 == 0 else 20
+        star.append((65 + r * math.cos(a), 65 + r * math.sin(a)))
+    d.group([star], k["acc"], INK, 3.0, extra_levels=LV)
+    d.poly(circle_pts(65, 65, 20, 40), k["mid"])
+    d.poly(circle_pts(65, 65, 16, 40), CREAM)
+    d.poly(circle_pts(65, 65, 16, 40), None, INK, 2.4)
+    d.poly([(69, 50), (56, 67), (64, 67), (61, 80), (74, 62), (66, 62)], INK)
+    return d
+
+
+def c_terminal():
+    k = KIND["terminal"]
+    d = Doc(name="C_terminal")
+    case = rrect(65, 50, 84, 58, 8, 6)
+    neck = rrect(65, 88, 18, 26, 2, 3)
+    foot = rrect(65, 104, 54, 11, 4, 4)
+    d.group([case, neck, foot], k["mid"], INK, 3.0, extra_levels=LV)
+    d.poly(rrect(65, 50, 68, 42, 4, 5), INK)
+    d.poly(rrect(65, 50, 64, 38, 3, 5), k["field"])
+    d.line([(42, 40), (54, 50), (42, 60)], k["acc"], 7)
+    d.poly(rrect(74, 61, 24, 7, 1, 3), k["acc"])
+    return d
+
+
+def c_shop():
+    k = KIND["shop"]
+    d = Doc(name="C_shop")
+    bag = [(34, 48), (96, 48), (103, 110), (27, 110)]
+    hoop = [(44, 50)] + arc(65, 38, 21, 180, 360, 16) + [(86, 50), (77, 50)] + arc(65, 38, 12, 360, 180, 16) + [(53, 50)]
+    d.group([bag, hoop], k["acc"], INK, 3.0, extra_levels=LV)
+    d.poly([(34, 48), (96, 48), (97, 58), (33, 58)], k["mid"])
+    d.line([(48, 100), (48, 72), (65, 89), (82, 72), (82, 100)], INK, 13)
+    d.line([(48, 99), (48, 74), (65, 90), (82, 74), (82, 99)], CREAM, 8)
+    return d
+
+
 MAKERS = {
+    ("C", "router"): c_router, ("C", "elite"): c_elite, ("C", "terminal"): c_terminal, ("C", "shop"): c_shop,
     ("A", "rest"): a_rest, ("A", "workshop"): a_workshop, ("A", "cache"): a_cache,
     ("B", "rest"): b_rest, ("B", "workshop"): b_workshop, ("B", "cache"): b_cache,
     ("C", "rest"): c_rest, ("C", "workshop"): c_workshop, ("C", "cache"): c_cache,
 }
-KINDS = ("rest", "workshop", "cache")
+KINDS = ("rest", "workshop", "cache", "router", "elite", "terminal", "shop")
 
 
 def make(direction, kind):

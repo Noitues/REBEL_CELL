@@ -210,7 +210,6 @@ func test_the_site_photo_is_cut_round_the_mark_and_stays_in_the_picture() -> voi
 func test_healing_is_told_in_the_integrity_the_fight_counts() -> void:
 	var s := StreetState.new()
 	s.max_hp = 30
-	var one := FwStreetAdapter.integrity_per_health(s)
-	assert_almost_eq(one, FwSeamConfigData.shipped().integrity_scale / 30.0, 0.0001)
-	assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}, one), "heal %d" % roundi(6 * one))
-	assert_eq(BEventPage.effect_text({"verb": "CREDITS", "n": 6}, one), "+$6")
+	assert_almost_eq(FwStreetAdapter.integrity_per_health(s), FwSeamConfigData.shipped().integrity_scale / 30.0, 0.0001)
+	assert_eq(BEventPage.effect_text({"verb": "HEAL", "n": 6}), "heal 6", "on the street: test_health_counts")
+	assert_eq(BEventPage.effect_text({"verb": "CREDITS", "n": 6}), "+$6")

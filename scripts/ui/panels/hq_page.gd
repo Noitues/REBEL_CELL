@@ -8,6 +8,8 @@ const OURS := 0
 const RAID := 1
 const WHEEL_AT := Vector2(356, 292)
 const WHEEL_R := 184.0
+## The campaign's health in the corner beside its wheel, from the middle.
+const HEALTH_AT := Vector2(-256, -170)
 const BOSS := Rect2(102, 506, 508, 184)
 ## The light left on the other offers while one hangs at the pointer.
 const OFFER_REST := 0.6
@@ -69,6 +71,9 @@ func _build() -> void:
 # --- the cover ---------------------------------------------------------------------------------
 
 func _the_wheel() -> void:
+	if not facts.root.is_empty():
+		_the_campaigns_wheel()
+		return
 	wheel = RootWheel.new(facts.health, facts.wedges, WHEEL_R)
 	wheel.position = WHEEL_AT - wheel.size * 0.5
 	wheel.open = facts.root_open
@@ -82,6 +87,21 @@ func _the_wheel() -> void:
 		var t := target(Rect2(spot - Vector2(r, r), Vector2(r, r) * 2.0), q, first, Callable(), _lift.bind(q, i) if facts.may_move else Callable())
 		if facts.may_move:
 			_peels(t, r)
+
+
+## /root as the campaign has it; what each doctrine does is said on asking.
+func _the_campaigns_wheel() -> void:
+	var w := HqWheel.new()
+	w.size = Vector2.ONE * WHEEL_R * 2.0
+	w.position = WHEEL_AT - w.size * 0.5
+	first.add_child(w)
+	w.show_state(facts.root["doc"], facts.root["dmg"], facts.root["combos"], facts.root["wedges"])
+	for i in w.wedge_of.size():
+		var told: Dictionary = facts.root["says"].get(w.wedge_of[i], {})
+		if not told.is_empty():
+			var at := WHEEL_AT + Vector2.UP.rotated(w.turn_of(i)) * w.radius() * RootWheel.SIGN_AT
+			target(Rect2(at - Vector2.ONE * WHEEL_R * RootWheel.SIGN_R, Vector2.ONE * WHEEL_R * RootWheel.SIGN_R * 2.0), {"sign": {}, "name": told["name"], "says": told["says"]}, first)
+	title("HQ %s" % facts.root["health"], WHEEL_AT + HEALTH_AT, first, 26)
 
 
 ## A sticker that can be taken: a corner comes off under the pointer.

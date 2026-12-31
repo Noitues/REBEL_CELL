@@ -1,6 +1,6 @@
 class_name RoomWords
 extends Control
-## What a room is, in a word at its window (FIGHT, SHOP, EVENT): kit stickers beside the room's own sign, for every room that can be chosen and for the one
+## What a room is, in a word at its window (FIGHT, SHOP, EVENT): kit stickers beside its frame, never over what stands in it, for every room that can be chosen and for the one
 ## pointed at. The window under a word is what is pressed: its corner peels when the room is hovered, it slams when the room is taken.
 
 const WORDS := {"rack": "TARGET", "event": "EVENT", "fight": "FIGHT", "elite": "ELITE", "shop": "SHOP"}
@@ -8,14 +8,17 @@ const RACK := "RACK"
 ## What a room says once it is chosen: the next press goes in.
 const GO := "GO IN"
 const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED, "rack": VinylSticker.Fill.RED, "shop": VinylSticker.Fill.YELLOW}
-## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
+## Lettering at 1280x720 (px), its lean, and the air to the window, sign or number beside it in letters.
 const LETTERS := 28
 const LEAN := -3.0
 ## A word's height with its paper, in letters; where rooms stand closer than that (the whole street) all words are smaller, not under `LEAST`.
 const TALL := 1.5
 const LEAST := 0.5
-const AIR := 1.3
-const AIR_TARGET := StreetRouteOverlay.TARGET_SHARE + 0.25  # past the pencil's ring
+## And none is larger than this while the whole run is seen.
+const AFAR := 0.62
+const AIR := 0.22
+## Past the pencil's ring round the last room, in widths of its window.
+const AIR_TARGET := (StreetRouteOverlay.LOOP_AIR - 1.0) * 0.5
 const PAGE_H := 720.0
 
 ## Rooms that say something of their own: id -> word.
@@ -23,6 +26,8 @@ var own: Dictionary[String, String] = {}
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
 var _hot := ""
+## Which side of its window each word is on: 1 right, -1 left.
+var _sides: Dictionary[String, float] = {}
 
 
 func _init(overlay: StreetRouteOverlay) -> void:
@@ -73,13 +78,17 @@ func _process(_delta: float) -> void:
 		(_words[id] as Control).visible = id in now
 	var k := _room_for(now)
 	scale = Vector2.ONE * k
+	var seen: Array[String] = []
 	for id in now:
-		var at := _overlay.sticker_pos(id) / k
 		var s := _word(id)
-		s.visible = at.is_finite()
+		s.visible = _overlay.sticker_pos(id).is_finite()
 		if s.visible:
-			var r := _overlay.sticker_radius() / k
-			s.place_center((at + Vector2(r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5, 0.0)).round())
+			seen.append(id)
+	var fits := _choose_sides(seen, k)
+	for id in seen:
+		var s: VinylSticker = _words[id]
+		s.place_center((_box(id, float(_sides[id]), k).get_center() / k).round())
+		s.modulate.a = 1.0 if _overlay.lit_all or id == _overlay.focus or id in fits else 1.0 - _overlay.spread  # over the whole run a word without room is not said
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
@@ -88,11 +97,52 @@ func _process(_delta: float) -> void:
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
 
 
+## Where the word of room `id` lies on `side` of its window, words `k` large (px).
+func _box(id: String, side: float, k: float) -> Rect2:
+	var window := _overlay.rig.room_box_px(id)
+	var word := (_words[id] as VinylSticker).body_rect.size * k
+	var air := LETTERS * _overlay.size.y / PAGE_H * AIR
+	if _overlay.kind_name(id) == "rack":
+		air += window.size.x * AIR_TARGET
+	var edge := window.end.x + air if side > 0.0 else _overlay.sign_box(id).position.x - air - word.x
+	return Rect2(Vector2(edge, window.get_center().y - word.y * 0.5), word)
+
+
+## Puts the words of `ids` on that side of their windows where more of them lie on no other window, sign or board, right before left; one that has no room
+## there goes to the other. The rooms whose word has room. While the camera moves they stay where they are.
+func _choose_sides(ids: Array[String], k: float) -> Array[String]:
+	var taken: Array[Rect2] = []
+	for id: String in _overlay.data.rooms():
+		var window := _overlay.rig.room_box_px(id)
+		if window.has_area() and window.position.is_finite():
+			taken.append(window)
+			taken.append(_overlay.sign_box(id))
+	if _overlay.covers.is_valid() and _overlay.spread < 0.5:  # from afar a word may lie on a board
+		for board: PackedVector2Array in _overlay.covers.call():
+			taken.append(StreetRouteOverlay._box_of(board))
+	var free := {}
+	var count := {1.0: 0, -1.0: 0}
+	var page := Rect2(Vector2.ZERO, _overlay.size)
+	for id in ids:
+		for side: float in [1.0, -1.0]:
+			var box := _box(id, side, k)
+			free[[id, side]] = page.encloses(box) and not taken.any(func(r: Rect2) -> bool: return r.intersects(box))
+			count[side] += int(free[[id, side]])
+	var best := 1.0 if count[1.0] >= count[-1.0] else -1.0
+	var out: Array[String] = []
+	for id in ids:
+		if not (_overlay.rig.moving() and _sides.has(id)):
+			_sides[id] = -best if free[[id, -best]] and not free[[id, best]] else best
+		if free[[id, _sides[id]]]:
+			out.append(id)
+	return out
+
+
 ## How large the words of the rooms `ids` can be so that no two of one house touch.
 func _room_for(ids: Array[String]) -> float:
 	var tall := LETTERS * _overlay.size.y / PAGE_H * TALL
 	var beside := _overlay.sticker_radius() * 3.0
-	var out := 1.0
+	var out := lerpf(1.0, AFAR, _overlay.spread)
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
 			var by := _overlay.sticker_pos(ids[i]) - _overlay.sticker_pos(ids[j])

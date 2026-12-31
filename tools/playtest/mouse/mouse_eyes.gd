@@ -18,6 +18,9 @@ var raid := 0
 var _names := PlaytestBridge.new()
 var _box := Rect2()
 var _shift := Vector2.ZERO
+## The raid's board as it stood when it was last asked, and its answers: asking takes long.
+var _raid_stands: Array = []
+var _raid_there: Dictionary = {}
 
 
 func done() -> void:
@@ -159,6 +162,19 @@ func _raid(v: RaidBoardView) -> void:
 	if v.model == null or v.held or v.marks.frame().is_empty():
 		return
 	raid = v.marks.frame().hash()
+	var last := v.model.corners.size() - 1
+	var stands := [raid, v.marks.hands.held, v.marks.hands.from, v.marks.hands.person, v.marks._at(0), v.marks._at(last), _box]
+	if stands != _raid_stands:
+		_raid_stands = stands
+		var t := Time.get_ticks_usec()
+		_raid_there = _raid_places(v)
+		if OS.has_environment("MOUSE_TIMES"):
+			print("     the raid's net took %d ms" % ((Time.get_ticks_usec() - t) / 1000))
+	for what: String in _raid_there:
+		_place(what, v, _raid_there[what], "raid %s" % v.marks.frame()["phase"])
+
+
+func _raid_places(v: RaidBoardView) -> Dictionary:
 	var tries: Array[Vector2] = []
 	var data := v.model.data
 	for i in v.model.corners.size():
@@ -182,8 +198,7 @@ func _raid(v: RaidBoardView) -> void:
 			if not there.has(what):
 				there[what] = [] as Array[Vector2]
 			(there[what] as Array[Vector2]).append(p)
-	for what: String in there:
-		_place(what, v, there[what], "raid %s" % v.marks.frame()["phase"])
+	return there
 
 
 ## The plays that can be kept after a raid; they hear the mouse before every control does.

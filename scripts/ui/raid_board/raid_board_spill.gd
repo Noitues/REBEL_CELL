@@ -241,6 +241,9 @@ func advance(delta: float) -> void:
 	var at := _lay.at(t, _run["to"], _run["way"])
 	var along := Vector3(_run["way"].x, 0.0, _run["way"].y)
 	var debris := view.stage.props.debris
+	if view.stage.near() > 0.01 and _once("room"):  # no parked car stands where it slides and lies
+		var road: Array[PackedVector2Array] = [PackedVector2Array([_lay.at(0.0, _run["to"], _run["way"]), _run["wall"]])]
+		view.stage.props.clear_ways(road, _high() * _n(&"SPILL_ROOM"), false)
 	if t >= 0.0 and _once("brakes"):
 		debris.dust(_world(at), RaidBoardMarks.CREEP_DUST * 2.0)
 	if t >= _lay.down() and _once("down"):

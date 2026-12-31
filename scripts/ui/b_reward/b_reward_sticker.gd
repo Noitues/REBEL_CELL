@@ -25,6 +25,7 @@ const COMPACT_W := 110.0
 const FW_FACE_SHARE := 1.25
 ## FWB15b: the four-wedge card behind `k` (null for a Takeover card) and its baked kit face (null until baked).
 var fw_data: FwCardData = null
+var _face_of := ""
 var fw_face: Texture2D = null
 
 
@@ -66,6 +67,10 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	d = data
 	if d == null and FwContent.shared().cards.has(key):
 		fw_data = FwContent.shared().cards[key] as FwCardData
+		_face_of = key
+	elif d != null and d.unique and UniqueCard.card_of(key) != "":  # the fight's own card, with its own cost
+		_face_of = UniqueCard.card_of(key)
+		fw_data = FwContent.shared().cards[_face_of] as FwCardData
 	size = p_size
 	custom_minimum_size = p_size
 	flat = true
@@ -108,7 +113,7 @@ func _ready() -> void:
 
 ## FWB15b: bakes the kit face of a four-wedge card (cached by id, shared with the fight hand) and redraws.
 func _bake_fw_face() -> void:
-	var tex: Texture2D = await FwCardView.baked_texture(self, k)
+	var tex: Texture2D = await FwCardView.baked_texture(self, _face_of)
 	if tex == null or not is_inside_tree():
 		return
 	fw_face = tex

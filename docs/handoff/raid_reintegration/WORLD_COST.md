@@ -1,8 +1,28 @@
 # What the World costs to draw (group "world", 2026-12-31)
 
-Nobody has measured the World on a real graphics card yet. What can be counted is counted here. `tools/transition_lab/world_cost.tscn` counts it again on any
+What can be counted without a graphics card is counted here; the first measurement on a real one comes first. `tools/transition_lab/world_cost.tscn` counts it again on any
 computer: on a real card it prints that card's milliseconds in the last column (options in the head of `world_cost.gd`; run it through
 `tools/run_windowed.py`).
+
+## On a real card (`card_minute`, batch 29, 2026-12-31)
+
+A middling card, a processor with six cores, no limit on pictures a second, window 1280 x 720, smooth edges 4x, a minute each:
+
+| | a second | usual ms | slow ms | longest ms | jerks (over 33 ms) | card, 3D ms | draws | video MB |
+|---|---|---|---|---|---|---|---|---|
+| city | 438.6 | 1.8 | 6.9 | 5147.6 | 30 | 1.2 | 410 | 294 |
+| street | 421.0 | 1.9 | 4.4 | 112.0 | 129 | 1.0 | 915 | 414 |
+| fight | 471.2 | 2.0 | 3.5 | 34.2 | 1 | 0.5 | 1032 | 799 |
+| raid | 61.3 | 18.0 | 23.8 | 109.3 | 10 | 4.9 | 948 | 908 |
+
+- **The card has room everywhere**: no picture quality has to go. The raid is slow on the processor.
+- **The city's jerks were our own warming up.** `FirstUses` drew each pair of shader and mesh once, and what is drawn before its program is there makes the
+  picture wait for the card's driver. Seen here with empty caches: 25 such pictures in the city, the longest 3.8 s. And the engine built the wrong programs ahead:
+  it asks the project's row for smooth edges (off), not the view (4x), so every program was built once for nothing and once more while the picture waited.
+  Now the row says what the player chose (`PictureQuality.put`) and the pairs hang there hidden. Programs of the 3D picture that had to be waited for, from the
+  start to the raid board, empty caches: **83 before, 0 now**. (22 of the 2D pages are left; the engine makes none of those ahead.)
+- **The street's jerks are not explained yet.** Here nothing comes twice a second in it: our scripts take 1 ms in every picture, no program is built, no memory
+  comes or goes, no thread works beside it. `card_minute.txt` says since then for every jerk when it came and where its time went.
 
 ## Measure it on your own card
 
@@ -49,7 +69,7 @@ faster), and how many shaders were drawn for the first time in it. `stage_lab.ts
 What keeps it so:
 
 - **While the title stands** (`BGame._warm_screens`, `RunWorld.prepare`, `open_ahead`): the far city is built in the pool, `FirstUses` compiles the shaders and
-  draws each once with each layout of mesh it meets, one piece in a picture; then the World is opened and drawn once, unseen. Whoever presses before it is
+  hangs each up once, hidden, with each layout of mesh it meets, so that the driver builds its program in the background; then the World is opened and drawn once, unseen. Whoever presses before it is
   done waits as before.
 - **A new shader or a new layout of mesh in the World**: `FrameWatch` prints "new in the picture" with its name and number. Put both into `FirstUses.DRAWN`.
 - **The wheel's paint** is made in the pool by `FwWedgeStore`: the first ring while the camera flies in, the rings of a turn while it plays. The pixels are the old

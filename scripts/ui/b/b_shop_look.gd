@@ -182,7 +182,7 @@ static func bin_button(b: Button) -> void:
 
 ## The holographic LEAVE / THE MAINFRAME sticker (the concept's LEAVE).
 static func leave_sticker() -> HoloSticker:
-	return HoloSticker.new("LEAVE", "THE MAINFRAME", 1.0)
+	return HoloSticker.new("LEAVE", "", 1.0)
 
 
 ## LEAVE's pink chevron (the concept's leave_sticker arrow); pressed it leaves too. No focus of its own.

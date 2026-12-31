@@ -67,6 +67,7 @@ void fragment() {
 		yard += vec3(0.17, 0.15, 0.1) * park * bay * step(mod(m.y, 48.0), 22.0) * step(0.34, rb_noise(m * 0.9));
 		col = mix(col, yard, stuff);
 	}
+	if (UV2.x < 2.5) col = mix(rb_floor(col, at.xz, rc_time(TIME)), col, stuff);
 	float torch = rb_torch(at.xz);
 	vec2 edge = rb_dark_edge(at.xz) * stuff;
 	col = rb_night(col, rb_dark(at.xz) * stuff) * (1.0 + 1.5 * edge.x) + vec3(0.10, 0.22, 0.34) * edge.y;
