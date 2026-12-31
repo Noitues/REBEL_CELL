@@ -1,5 +1,25 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CITY UNDER THE CLIMB, and your four points of 10:43
+
+**Take `36cdd21b6`** on `claude/helper-rooms` (on top of `1607165f8`).
+**Sheets:** `stills/rooms_climb_city.jpg` (second choice, fifth choice, overview; before on the left), `stills/rooms_paths_behind_signs.jpg` (three streets). **Film:** `films/rooms_climb_city.mp4`.
+
+1. **No green boxes near the Core.** The street's real houses now stand round it at every height, in the overview too: floors of windows of true size, inked edges, roof things, boards, pink and warm among the green. Beyond that ring the cheap far city stays; at the second choice single flat blocks with big squares can still be seen behind it. The street's haze, which made the city grey from up there, clears while a run climbs, in 1.6 seconds and not at once: the climb begins in the last picture of the way there.
+2. **Overview:** white and red traffic on the avenue past the square and on the roads that run at the foot. The camera looks down a little more steeply, or the houses hid every road. From some sides one street leads clearly to the foot, from others only pieces of two or three are seen between the houses.
+3. **The figure right of CAPSULES' door:** yes, it was one. It is only in the "before" half of fight's picture; it went with `aba8a25cd` and is not in their "after" nor in mine. A test now looks for people by name in the street's kit. The street's steam is broader and thinner too, because a narrow column could look like somebody.
+4. **24 H:** the path goes on BEHIND a sign that hangs over the road, as it does behind the Core's bridges. Moving the signs was worse: they left the picture.
+
+**Mended on the way:** a view of the climb that was cleared away late took the glass and the light in the windows from the next one. And the street's dark paving had covered the river when seen from high up.
+
+**Cost of the climb**, before -> after, same machine in turns, no graphics card, mean of two runs each (overview: eight): first choice 447 -> 465 ms, second 419 -> 472, fifth 475 -> 548, eighth 394 -> 325, **overview 365 -> 555 (half as much again)**. Triangles in the overview 0.29 -> 0.56 million. Measured before the avenue's traffic went in; one run each since then: second 450, fifth 542, overview 595 and 615. On a real card not measured. `climb_lab --time=9` measures it.
+
+**Tests:** wide run on `9fa5ba003` against 561ea7fa9: 733 tests, **1 failing**, 10 pending. The one was the sorting check: it did not know the frame times in my own lab tool. They are numbers, so I put them on its list beside those of `world_cost`; that is all `36cdd21b6` adds, and there that check and the schema smoke test pass. I did not repeat the wide run for that line. One test changed on purpose: it said the street is not near from high up; now it is in every picture of the climb.
+
+**For the others:** `world.gd`, `world_shaders.gd`, `world_house/low/street/sink.gdshaderinc`, `world_road.gdshader` and `street_route_overlay.gd` are touched; outside the climb only the paving far from the street, the steam and the paths behind signs should look different. I did not look at the title, the city and the way to their HQ again.
+
+**Seen in the film, not from this change:** before the boss the room goes dark for a fifth of a second and the fight is there at once. It was so in the last film too. Is it meant so, or shall I or fight make it a lit change?
+
 ## 2026-12-31, THE CLIMB IN THE STREET'S LIGHT
 
 **Take `1607165f8`** on `claude/helper-rooms` (on top of `aba8a25cd`).
