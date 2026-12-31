@@ -21141,3 +21141,12 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
 
 - `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
+
+## 2026-12-31 - The join: `port-campaign-b` is the game, our World is how it is shown (orchestrator's assignment; step 0)
+
+- Merged f5b1b990b into the hub. The rules of the fight, the netrun, the HQ, the rewards and the campaign are the port's. The old game (its scenes, `RunManager.new_campaign`,
+  the old HQ, title and netrun scenes) is gone. Our stages, panels, city and labs are in the tree and are hung into the port's game slice by slice: `docs/handoff/raid_reintegration/JOIN_PLAN.md`.
+- One fixed city for every campaign (seed 1). The raid becomes the browser's J2.12; the port's own raid stays playable until then.
+- FOCUS1 holds for our screens too: no control takes keyboard focus. At the end of a run Enter and space press the one button there is through a shortcut.
+- Six stickers of ours do not wear the port's `StickerFx` yet (`JOIN_PENDING` in `test_stfx2_every_sticker.gd`: tabs, offers, the sticker in the hand, /root's wheel, the loot sheet,
+  the street's overlay). Their look was approved on plates, so they are not changed here. The list may only shrink.

@@ -36,7 +36,7 @@ func _frames(n: int) -> void:
 func _picks() -> PackedStringArray:
 	var C = game.gs.K
 	var keys: Array = C.cards.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var out := PackedStringArray()
 	for t in TIERS:
 		for key in keys:
