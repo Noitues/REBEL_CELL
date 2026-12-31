@@ -6,6 +6,8 @@ extends RaidBoardPart
 
 const BRANCHES := 3
 const JAGS := 6
+## Ends the key of a sticker that is drawn smaller.
+const SMALL := " small"
 ## The spark and the arc have another shape so many times a second.
 const FLICKERS := 24.0
 ## Heights over the street of what runs down it, and of the cutters (own heights).
@@ -21,6 +23,7 @@ var _run: Dictionary = {}  # what is on: {frame, us: ids, saved: id -> corner of
 var _t := -1.0  # seconds since the other trap went off, less than 0 before
 var _works := 0.0  # seconds they have been seen at it
 var _bitten: Dictionary = {}  # corner -> how the bitten sticker there is drawn, until it is whole again
+var _whole: Array[int] = []  # corners whose sticker is whole again, still smaller than usual
 var _done: Dictionary = {}
 var _over := false
 var _kept: Dictionary = {}  # unit id -> metres it keeps off the trap
@@ -49,11 +52,13 @@ func leave(phase: StringName) -> void:
 func finishes() -> void:
 	_over = true
 	_heal()
+	_grow()
 	trails.clear()
 
 
 func _clear() -> void:
 	_heal()
+	_grow()
 	_run = {}
 	_t = -1.0
 	_works = 0.0
@@ -144,8 +149,10 @@ func cue(q: Dictionary) -> void:
 ## How the traps they cut look by now (package 4 draws the bites).
 func _note_bites() -> void:
 	for n: int in _run.get("saved", {}).values():
-		if view.stage.stickers.own.has(n):
-			_bitten[n] = view.stage.stickers.own[n]
+		var bite: Dictionary = view.stage.stickers.own.get(n, {})
+		if not bite.is_empty() and not String(bite["key"]).ends_with(SMALL):
+			_bitten[n] = {"key": bite["key"] + SMALL, "draw": func(on: Control, at: Vector2, r: float) -> void: (bite["draw"] as Callable).call(on, at, r * _n(&"BUSY_SMALL"))}
+			view.stage.stickers.own[n] = _bitten[n]
 
 
 ## The other trap goes off.
@@ -259,11 +266,29 @@ func advance(delta: float) -> void:
 			view.stage.stickers.glint(_run["saved"][id])
 
 
-## The trap they cut is whole again.
+## The trap they cut is whole again. It stays small while this is on: who was on it is what this is about.
 func _heal() -> void:
 	for n: int in _bitten:
-		view.stage.stickers.own.erase(n)
+		_whole.append(n)
+		view.stage.stickers.own[n] = {"key": SMALL, "draw": func(on: Control, at: Vector2, r: float) -> void:
+			var kind := _kind_at(n)
+			RaidBoardGlyphs.trap_sticker(on, kind, at, r * _n(&"BUSY_SMALL"), view.look.trap_color(kind))}
 	_bitten.clear()
+
+
+## It is as large as every other one again.
+func _grow() -> void:
+	for n in _whole:
+		if String((view.stage.stickers.own.get(n, {}) as Dictionary).get("key", "")) == SMALL:
+			view.stage.stickers.own.erase(n)
+	_whole.clear()
+
+
+func _kind_at(n: int) -> String:
+	for t: Dictionary in view.marks.frame()["traps"]:
+		if int(t["corner"]) == n:
+			return t["kind"]
+	return "JAM"
 
 
 func _blue() -> Color:
