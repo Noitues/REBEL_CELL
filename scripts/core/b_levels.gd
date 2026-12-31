@@ -12,7 +12,7 @@ const WHY := "level_refused"
 const SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF]
 const SALT_LEVEL := 0x1E7E1
 
-var cfg := BCellConfigData.shipped()
+var cfg := BLevelsConfigData.shipped()
 var _w: WeakRef
 
 

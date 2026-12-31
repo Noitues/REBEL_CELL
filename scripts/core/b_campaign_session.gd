@@ -91,6 +91,8 @@ var armory: BCampaignArmory = null
 var merge: BCampaignMerge = null
 ## PCW1: /root wedge damage, the doctrine stickers and milestones, the BENCH talents.
 var cell: BCellDoctrine = null
+## The levels a won netrun gives and the player hands out (J2.12).
+var levels: BLevels = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
@@ -139,6 +141,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
 	g.cell = BCellDoctrine.make(g)
+	g.levels = BLevels.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -729,6 +732,8 @@ func move0(m: String) -> Dictionary:
 		return cell.move(b)
 	if a == MEND_MOVE and DOC_SCREENS.has(c.screen):
 		return cell.mend(b)
+	if a == BLevels.MOVE and cell.on() and BLevels.SCREENS.has(c.screen):
+		return levels.move(b)
 	if a == TAL_MOVE and WS_SCREENS.has(c.screen):
 		return raid.tal_move(b)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
@@ -1473,6 +1478,8 @@ func _after_street(kind: String) -> void:
 	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
 	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
 	if rewarded:
+		if cell.on():
+			levels.won()
 		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
@@ -1791,6 +1798,7 @@ func digest() -> Dictionary:
 		"last": c.last.get("outcome") if not c.last.is_empty() else null}
 	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
 		out["cell"] = cell.digest()
+		out["levels"] = c.levels
 	if not c.boss_retry.is_empty():  # SY34: absent until the first boss loss (every golden reads boss1Camp 0)
 		var br: Dictionary = c.boss_retry.duplicate()
 		out["boss_retry"] = br
