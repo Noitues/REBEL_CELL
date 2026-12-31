@@ -163,3 +163,44 @@ func _built(kind: String) -> Dictionary:
 	for part: Node3D in model.get_children():
 		out[String(part.name)] = part.position
 	return out
+
+
+func test_what_a_part_asks_of_troopers_no_two_of_three_do_alike() -> void:
+	for does: String in ["ABOUT", "LISTENS", "LOOKS", "DAZZLED", "STUMBLES", "STUCK", "KNEELS", "THROWN", "JAM"]:
+		var seen := {}
+		for id in 3:
+			var key := RaidBoardActs.named("TROOPER", does, id)
+			seen[key] = true
+			assert_eq(RaidBoardActs.pose(key, 0.3, {}, id), RaidBoardActs.pose(key, 0.3, {}, id), "the same moment, the same pose")
+		assert_eq(seen.size(), 3, does)
+	for kind in KINDS:
+		for does: String in ["ABOUT", "LOOKS", "DAZZLED", "STUMBLES", "THROWN", "PUSHES"]:
+			assert_ne(RaidBoardActs.named(kind, does), "", "%s has a way to do %s" % [kind, does])
+
+
+func test_limbs_hold_together_in_whatever_a_part_asks() -> void:
+	var rest := _built("TROOPER")
+	for key: String in RaidBoardActsPlay.ACTS:
+		if not key.begins_with("TROOPER"):
+			continue
+		for n in 30:
+			var at := RaidBoardRig.solve("TROOPER", rest, RaidBoardPoses.rest().merged({"plays": 1.0, "t": n * 0.1}, true), RaidBoardActs.pose(key, n * 0.1, {}, 1), 0.4, 1)
+			for i in 2:
+				var knee: Vector3 = rest["shin%d" % i]
+				assert_almost_eq(((at["leg%d" % i] as Transform3D) * (knee - (rest["leg%d" % i] as Vector3))).distance_to((at["shin%d" % i] as Transform3D).origin), 0.0, 0.001, "%s leg %d" % [key, i])
+				assert_gt(((at["shin%d" % i] as Transform3D) * ((RaidBoardRig.FEET["TROOPER"][i] as Vector3) - knee)).y, -0.03, "%s foot %d at %d" % [key, i, n])
+
+
+func test_what_a_part_asks_is_done_and_a_hold_goes_first() -> void:
+	Settings.reduce_motion = false
+	var f := _figures()
+	var q := {"unit": {"id": 1, "kind": "TROOPER", "hold": 0, "by": "", "dark": false, "back": 0}, "at": AT, "tint": Color.RED, "look": Vector2.RIGHT, "does": "KNEELS", "since": 1.0}
+	for i in 20:
+		f.place({1: q}, 1.0, 0.05)
+	assert_lt((f._states[1]["play"]["hip"] as Vector3).y, -0.3, "it is down on a knee")
+	q["unit"]["hold"] = 2
+	q["unit"]["by"] = "FOAM"
+	for i in 20:
+		f.place({1: q}, 1.0, 0.05)
+	assert_eq(f._states[1]["does"], "", "the foam has it now")
+	assert_eq(f._states[1]["play"], {})

@@ -96,6 +96,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var card_size: Vector2 = Vector2(100, 124)
 @export var tabs_at: Vector2 = Vector2(40, 516)
 @export var tabs_px: int = 24
+## In the campaign: HQ and MARKET (their left end, px, on their middle line) and the foot of the credits right of them.
+@export var doors_at: Vector2 = Vector2(34, 538)
+@export var doors_gap: float = 8.0
+@export var credits_at: Vector2 = Vector2(236, 548)
 ## The line that says what to do, the first time: from the upper right corner of the last photo; its letters.
 @export var hint_at: Vector2 = Vector2(26, 44)
 @export var hint_px: int = 26
@@ -120,7 +124,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The game's own stickers, NETWORK and over it what cannot wait: lower right corner, the gap between them.
 @export var network_at: Vector2 = Vector2(1256, 540)
 @export var network_gap: float = 14.0
-## MENU while the panels' tabs are not there: its upper left corner.
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0
@@ -168,7 +171,7 @@ func validate() -> Array[String]:
 		var v: Vector2 = get(key)
 		if v.y <= v.x:
 			out.append("%s: must end after it starts" % key)
-	for key in ["network_at", "to_city_at"]:
+	for key in ["network_at", "to_city_at", "doors_at", "credits_at"]:
 		if not Rect2(0, 0, 1280, 720).has_point(get(key)):
 			out.append("%s: must lie on the screen" % key)
 	if heat_bar.end.x > 915.0:

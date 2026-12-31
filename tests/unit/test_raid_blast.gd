@@ -430,6 +430,40 @@ func test_backfire_throws_them_off_a_roadblock_that_stands() -> void:
 		assert_signal_emit_count(view, "played_out", 1)
 
 
+## The picture before the name: roadblock, truck and car in one line across the picture, large, and the car's fire goes from one to the other.
+func test_before_its_name_a_backfire_shoots_from_the_car_under_the_truck() -> void:
+	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
+		var view := _view("backfire", 7)
+		view.event.force = length
+		var part: RaidBoardBackfire = _part(view, RaidBoardBackfire)
+		view.show_frame(8)
+		assert_ne(_run_until(view, func() -> bool: return part._t > part._blast() - 0.1), -1.0)
+		assert_gt(view.marks._word_wait, 0.0, "no name yet")
+		assert_true(part.jet.has("0"), "it shoots")
+		assert_gt(view.stage.figures.glow_at.w, 0.0, "and lights the truck")
+		var room := Rect2(Vector2.ZERO, view.size)
+		var wall := view.stage.pixel(part._run["wall"])
+		var truck := view.stage.pixel(view.stage.figures._states[2]["at"])
+		var car := view.stage.pixel(part._run["car"])
+		for p: Vector2 in [wall, truck, car, view.stage.pixel(part._run["ends"])]:
+			assert_true(room.has_point(p), "all of it is in the picture")
+		assert_lt(absf(angle_difference((truck - wall).angle(), (car - truck).angle())), 0.2, "in one line")
+		assert_lt(absf(sin((car - wall).angle())), 0.5, "across the picture")
+		assert_gt(absf(car.x - wall.x), view.size.x * 0.3, "large")
+		var tail := (view.stage.figures._bodies[2].get_node("Model") as Node3D).global_transform.basis.z
+		assert_lt(tail.y, 0.0, "its tail goes up")
+		_run_until(view, func() -> bool: return part._t > part._blast() + 0.03)
+		assert_lt((view.stage.figures._bodies[2].get_node("Model") as Node3D).global_transform.basis.z.y, 0.0, "it flies from there, it does not drop first")
+		_run_until(view, func() -> bool: return part._t > part._rests())
+		assert_false(part.jet.has("0"), "it is over with the blast")
+		_run_until(view, func() -> bool: return view.marks._named != null and view.marks._named.visible)
+		var loop: Rect2 = view.marks._loops_of(view.marks._circled())[0]
+		assert_true(loop.has_point(view.stage.pixel(part._run["car"])), "the loop holds the car too")
+		assert_true(room.encloses(loop))
+		assert_true(view.stage.figures._bodies.has(2), "digits come after the name")
+		assert_false(loop.has_point(view.stage.pixel(view.stage.figures._states[3]["at"])), "the second one is not in the way")
+
+
 # --- SPILL ----------------------------------------------------------------------------------
 
 ## Wheels to the camera and saddle away it would look as if it stood: it always falls the other way.

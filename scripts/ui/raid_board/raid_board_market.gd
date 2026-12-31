@@ -13,28 +13,15 @@ const STRIPES := 9
 const POLE := 0.07
 const CRATE := 0.42
 const COUNTER := 0.62
+## How far its cloth hangs down while it is shut (radians).
+const SHUT := 1.35
+## It stands on its feet until the market has it: what a jam does to a machine by itself, that a car strikes, is not for this one.
+const UPRIGHT := {"hip": Vector3.ZERO, "turn": Vector3.ZERO, "whole": Vector3.ZERO, "head": Vector3.ZERO, "lead": Vector3.ZERO, "rear": Vector3.ZERO, "gun": Vector3.ZERO, "shield": 0.0,
+	"away": 0.0, "lean": 0.0, "tip": 0.0, "slide": 0.0, "retreat": 0.0, "neck": 0.0, "feet": 0.0, "loose": 0.0, "shake": 0.0, "face": 0.0}
 ## The bulbs under its awning.
 const HUNG := 8
 const HUNG_BIG := 0.1
 const FLUNG := 14
-const ALONG := 24
-## The last car: how far (metres) it comes from, how far round (radians) it is flung as it strikes, and who it strikes stands this far (car lengths) from its middle.
-const LAST_FROM := 150.0
-const LAST_SPINS := 0.9
-const LAST_NEAR := 0.85
-## The lane it comes by (share of a street's half), that nobody of the jam stands in.
-const LANE_AT := 0.45
-## The bonnet of the car it strikes: how large its slab is (of the slab's size, in car lengths), how long that makes it, and where it hangs. A taxi is a car whose number is in TAXI, as in raid_car.gdshader. And so many splinters fly from each car.
-const BONNET := Vector3(0.25, 0.42, 0.08)
-const BONNET_LONG := 0.32
-const HINGE := Vector3(0.0, 0.2, 0.2)
-const TAXI := Vector2(0.24, 0.42)
-const GLASS := 22
-const BONNET_LIGHT := 1.9
-const BAY := Vector3(0.32, 0.01, 0.2)
-## Cars are drawn so far (world units) towards the camera (RaidBoardJam): what is fixed to one goes with it.
-const CAR_OVER := 0.4
-const BONNET_OVER := 3.0
 
 var _t := INF  # seconds since the trap went off; INF: none is on
 var _starts := 0.0  # when the lights leave the stall
@@ -48,20 +35,18 @@ var _stall := Vector2.INF
 var _flung: Dictionary = {}  # corner -> true: the foam has come there
 var _kind := ""
 var _lights: Node3D
-var _crowd: RaidBoardPassers
-var _booths: Array[MeshInstance3D] = []  # more stalls by the road, and in their "far" when the lights are there
 var _mats: Array[ShaderMaterial] = []
 var _goes := -1.0  # seconds the star is going out; less than 0: it is not
 var _piles: Array[int] = []  # corners with cars of ours
 var _mesh: ArrayMesh
+var _cloth: ArrayMesh
 var _stuck := -1  # who stands nearest to the stall
-var _slams := INF  # when the last car strikes
+var _slams := INF  # when the strings snap tight round it
 var _slammed := false
-var _last_way := PackedVector2Array()  # the way it comes (city)
-var _last: MultiMeshInstance3D
-var _wreck: Dictionary = {}  # the car of the jam it is thrown against: mm, i, from: how it stood, stands: how it does now, way: where it is pushed, side: how it is spun
-var _bonnet: MeshInstance3D
-var _bay: MeshInstance3D  # what is black under it
+var _bazaar: RaidBoardBazaar  # what springs open round it
+var _awning: MeshInstance3D  # of the stall: down until it springs open
+var _dims := -1.0  # seconds the lights round it are going out; less than 0: they are not
+var _comes := 0.0  # seconds it has marched towards where it is caught
 
 
 func _n(key: StringName) -> float:
@@ -76,12 +61,6 @@ func _clear() -> void:
 	if _lights != null:
 		_lights.queue_free()
 	_lights = null
-	if _crowd != null:
-		_crowd.queue_free()
-	_crowd = null
-	for booth in _booths:
-		booth.queue_free()
-	_booths.clear()
 	_mats.clear()
 	_t = INF
 	_goes = -1.0
@@ -95,17 +74,10 @@ func _clear() -> void:
 	_stuck = -1
 	_slams = INF
 	_slammed = false
-	if _last != null:
-		_last.queue_free()
-	_last = null
-	if _bonnet != null:
-		_bonnet.queue_free()
-		_bay.queue_free()
-	_bonnet = null
-	_bay = null
-	_wreck = {}
+	_end_bazaar()
+	_dims = -1.0
+	_comes = 0.0
 	view.stage.lamps.erase(&"stall")
-	view.stage.lamps.erase(&"last")
 
 
 ## The combo of frame `now`, empty when it has none.
@@ -179,7 +151,13 @@ func _dress(now: Dictionary) -> void:
 			continue
 		if _mesh == null:
 			_mesh = _build()
+			_cloth = _build_cloth()
 		node.mesh = _mesh
+		_awning = MeshInstance3D.new()
+		_awning.mesh = _cloth
+		_awning.material_override = node.material_override
+		_awning.position = Vector3(0.0, STALL.y, -STALL.z * 0.6)
+		node.add_child(_awning)
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"wear", _n(&"STALL_WEAR"))
 		(node.material_override as ShaderMaterial).set_shader_parameter(&"blink", 0.0)
 
@@ -188,7 +166,6 @@ func _build() -> ArrayMesh:
 	var look := view.look
 	var parts := RaidBoardParts.new(1.0)
 	var wood := look.rust.lerp(look.pavement, 0.25)
-	var cloth: Array[Color] = [Palette.STICKER_DIE_CUT, look.rust.lightened(0.12)]
 	var w := STALL.x * 0.5
 	var d := STALL.z * 0.5
 	parts.box(Vector3(0, COUNTER * 0.5, 0), Vector3(STALL.x * 0.86, COUNTER, STALL.z * 0.5), wood.darkened(0.35))
@@ -202,16 +179,23 @@ func _build() -> ArrayMesh:
 		parts.box(Vector3(x, COUNTER + CRATE * 0.7, 0.02), Vector3(CRATE * 0.8, CRATE * 0.2, CRATE * 0.8), look.bins[i % look.bins.size()].lightened(0.3))
 	for q: Vector3 in [Vector3(-w * 0.62, 0, d * 1.25), Vector3(-w * 0.2, 0, d * 1.4), Vector3(w * 0.55, 0, d * 1.3)]:  # crates before it
 		parts.box(q + Vector3.UP * CRATE * 0.5, Vector3.ONE * CRATE, wood.darkened(0.1), Vector3(0, q.x, 0))
-	var wide := STALL.x * 1.08 / STRIPES
-	for i in STRIPES:
-		var x := (i - (STRIPES - 1) * 0.5) * wide
-		parts.box(Vector3(x, STALL.y + 0.1, 0.0), Vector3(wide, 0.07, STALL.z * 1.5), cloth[i % 2], Vector3(0.32, 0, 0))
-		parts.box(Vector3(x, STALL.y - 0.26, STALL.z * 0.71), Vector3(wide, 0.24, 0.05), cloth[i % 2])
 	var warm := look.lamp
 	warm.a = RaidBoardParts.LAMP
 	for i in HUNG:
 		var s := (i + 0.5) / HUNG
 		parts.box(Vector3(lerpf(-w, w, s), STALL.y - 0.5 - 0.12 * sin(PI * s), STALL.z * 0.74), Vector3.ONE * HUNG_BIG, warm, Vector3(0.6, 0.7, 0))
+	return parts.commit()
+
+
+## Its striped cloth, that hangs on its back edge.
+func _build_cloth() -> ArrayMesh:
+	var parts := RaidBoardParts.new(1.0)
+	var cloth: Array[Color] = [Palette.STICKER_DIE_CUT, view.look.rust.lightened(0.12)]
+	var wide := STALL.x * 1.08 / STRIPES
+	for i in STRIPES:
+		var x := (i - (STRIPES - 1) * 0.5) * wide
+		parts.box(Vector3(x, 0.1, STALL.z * 0.6), Vector3(wide, 0.07, STALL.z * 1.5), cloth[i % 2], Vector3(0.32, 0, 0))
+		parts.box(Vector3(x, -0.26, STALL.z * 1.31), Vector3(wide, 0.24, 0.05), cloth[i % 2])
 	return parts.commit()
 
 
@@ -230,9 +214,36 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	return out
 
 
-## "ahead": the stall and who is stuck nearest to it.
+## "ahead": the stall and who is stuck nearest to it, or will be.
 func points(what: String) -> PackedVector2Array:
-	return PackedVector2Array([_stall, view.marks.spots()[_stuck]]) if what == "ahead" and _t < INF and view.marks.spots().has(_stuck) else PackedVector2Array()
+	if what != "ahead" or _t == INF and of(view.marks.coming()).is_empty():
+		return PackedVector2Array()
+	if _t == INF:
+		_know_who()
+	return _both() if view.marks.spots().has(_stuck) else PackedVector2Array()
+
+
+## The stall and who it has, whole: as city points that lie behind what stands there and beside it.
+func _both() -> PackedVector2Array:
+	var facing := view.stage.figures.facing
+	var right := Vector2(facing.x.x, facing.x.z).normalized()
+	var near := Vector2(facing.z.x, facing.z.z).normalized()
+	var spot := _spot()
+	var behind := 1.0 / tan(deg_to_rad(view.look.low_pitch))
+	var tall := view.look.body_high * view.look.low_bulk
+	var stall := STALL * view.look.wall_high * view.look.low_bulk
+	return PackedVector2Array([_stall - right * stall.x * 0.5, _stall + right * stall.x * 0.5, _stall - near * stall.y * behind, _stall + near * (stall.z + _n(&"LOOP_BELOW")),
+		spot - right * tall * 0.4, spot + right * tall * 0.4, spot - near * tall * 1.1 * behind])
+
+
+## They stand aslant in the picture, and so does the line round them.
+func loop_leans() -> bool:
+	return _stuck >= 0 and _t < INF
+
+
+## The name is on who is caught, not on the stall.
+func named_over(combo: Dictionary) -> Vector2:
+	return _spot() if combo["word"] == WORD and view.marks.spots().has(_stuck) else Vector2.INF
 
 
 func loop_round(combo: Dictionary) -> PackedVector2Array:
@@ -245,7 +256,9 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	if c.is_empty():
 		_stays(now)
 		return
+	var came := _comes
 	_clear()
+	_comes = came
 	var n := int(c["corner"])
 	var e := stall_of(view.model, now, n)
 	if e < 0:
@@ -267,13 +280,10 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 	IdSort.sort_ids(caught)
 	var way := star(view.model, e, area, caught)
 	_hang(way["streets"])
-	_find_stuck(now)
-	_loop = PackedVector2Array([_stall, view.marks.spots()[_stuck], view.stage.city_point(view.stage.pixel(view.marks.spots()[_stuck]) + Vector2.UP * view.stage.px(view.look.body_high * view.look.low_bulk))]) if _stuck >= 0 else looks("victim", now)
-	var mid := PencilShapes.bounds(_loop).get_center()
-	for i in _loop.size():  # a round line through the outermost would cross them
-		_loop[i] = mid + (_loop[i] - mid) * _n(&"LOOP_WIDE")
-	var at_once := jump or before.is_empty() or Settings.reduce_motion or not view.at_event()
 	_t = 0.0
+	_find_stuck(now)
+	_loop = PackedVector2Array([_stall.lerp(_spot(), _n(&"LOOP_SHORT")), _spot()]) if _stuck >= 0 else looks("victim", now)
+	var at_once := jump or before.is_empty() or Settings.reduce_motion or not view.at_event()
 	_starts = view.stage.props.jam.contact() + _n(&"LIGHTS_AFTER") if _kind == "JAM" else _n(&"LIGHTS_AFTER")
 	var most := 1.0
 	for q in caught:
@@ -286,64 +296,11 @@ func shown(before: Dictionary, now: Dictionary, jump: bool) -> void:
 		_t = FULL
 	else:
 		_catch(now)
-		_send_last(now)
-		if _last != null:
-			_slams = _lights_there() + _n(&"LAST_AFTER")
-	_fill(now)
+		_raise()
 	_follow(at_once)
 	_front = FULL if at_once else -1.0
 	_clear_round_stall()
 	_light()
-
-
-## The market fills the road round who is stuck: more stalls at its sides and a crowd of light between them, but for the lane the last car comes by.
-func _fill(now: Dictionary) -> void:
-	if _stuck < 0 or not view.marks.spots().has(_stuck):
-		return
-	var n := int(RaidBoardRams.unit_of(now, _stuck)["corner"])
-	var high := view.look.body_high * view.look.low_bulk
-	var keeps: Array[Vector3] = [Vector3(_stall.x, _stall.y, high * 0.8)]
-	for u: Dictionary in now["units"]:
-		if not u["out"] and view.marks.spots().has(int(u["id"])):
-			var at: Vector2 = view.marks.spots()[int(u["id"])]
-			keeps.append(Vector3(at.x, at.y, high * _n(&"CROWD_ROOM")))
-	for k in ALONG if _last_way.size() > 1 else 0:
-		var p := RaidBoardMarks.along(_last_way, PencilShapes.length_of(_last_way) * k / float(ALONG - 1))
-		keeps.append(Vector3(p.x, p.y, _n(&"LAST_ROOM") * 1.7))
-	var lines: Array[PackedVector2Array] = []
-	for s in (view.model.data["streets"] as Array).size():
-		var q: Dictionary = view.model.data["streets"][s]
-		if (int(q["a"]) == n or int(q["b"]) == n) and q["kind"] != "tunnel":
-			var line := view.model.course(s).duplicate()
-			if int(q["b"]) == n:
-				line.reverse()
-			lines.append(line)
-	var half := view.look.road_half * _n(&"BULB_ASIDE")
-	var stalls := RaidBoardPassers.places(lines, _stall, half, _n(&"BOOTHS_FAR"), half * 1.9, keeps)
-	stalls = stalls.filter(func(q: Vector3) -> bool: return _beside(Vector2(q.x, q.y), high * _n(&"BOOTH_ROOM")))
-	if _mesh == null:
-		_mesh = _build()
-	for q in stalls.slice(0, int(_n(&"BOOTHS"))):
-		var booth := MeshInstance3D.new()
-		booth.mesh = _mesh
-		booth.material_override = RaidBoardParts.skin(high * _n(&"BOOTH_HIGH") * view.look.metre, RaidBoardProps.ORDER, true)
-		var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
-		booth.transform = Transform3D(Basis(Vector3.UP, atan2(-cos(eye), sin(eye)) + 0.5 * (RaidBoardEffects.luck(_booths.size() + 3) - 0.5)).scaled(Vector3.ONE * high * _n(&"BOOTH_HIGH") * view.look.metre), view.stage.props.world(Vector2(q.x, q.y), RaidBoardFigures.ROAD))
-		booth.set_meta(&"far", q.z)
-		booth.visible = false
-		view.stage.add_to_city(booth)
-		_booths.append(booth)
-		keeps.append(Vector3(q.x, q.y, high * _n(&"BOOTH_HIGH") * 1.2))
-	_crowd = RaidBoardPassers.new(view.look, RaidBoardPassers.places(lines, _stall, half, _n(&"CROWD_FAR"), _n(&"CROWD_APART"), keeps), high * _n(&"CROWD_HIGH"))
-	view.stage.add_to_city(_crowd)
-
-
-## Whether a stall at `p` leaves `room` metres round who is stuck, and does not stand before it in the picture.
-func _beside(p: Vector2, room: float) -> bool:
-	var spot: Vector2 = view.marks.spots()[_stuck]
-	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
-	var off := p - spot
-	return off.length() > room and (off.dot(Vector2(-cos(eye), sin(eye))) < 0.0 or absf(off.dot(Vector2(sin(eye), cos(eye)))) > room * 1.5)
 
 
 ## Who that is held stands nearest to the stall, of two as near the lower id.
@@ -354,203 +311,120 @@ func _find_stuck(now: Dictionary) -> void:
 		var id := int(u["id"])
 		if int(u["hold"]) <= 0 or u["out"] or not view.marks.spots().has(id):
 			continue
-		var far := (view.marks.spots()[id] as Vector2).distance_to(_stall)
+		var at: Vector2 = view.marks.spots()[id] if _t < INF else view.model.corners[int(u["corner"])]
+		var far := at.distance_to(_stall)
 		if far < least - 0.01 or (absf(far - least) <= 0.01 and id < _stuck):
 			least = far
 			_stuck = id
 
 
-## One more car comes down a street that meets there, the one that is seen best, and shuts the last gap.
-func _send_last(now: Dictionary) -> void:
-	if _stuck < 0 or _kind != "JAM":
+## The stands and strings that will close round it, folded away yet.
+func _raise() -> void:
+	if _stuck < 0:
 		return
-	var n := int(RaidBoardRams.unit_of(now, _stuck)["corner"])
-	var spot: Vector2 = view.marks.spots()[_stuck]
-	var best := -INF
-	for s in (view.model.data["streets"] as Array).size():
-		var q: Dictionary = view.model.data["streets"][s]
-		if (int(q["a"]) != n and int(q["b"]) != n) or q["kind"] == "tunnel":
-			continue
-		var line := view.model.course(s).duplicate()
-		if int(q["b"]) == n:
-			line.reverse()
-		var out := (PencilShapes.trim(line, 0.0, 30.0)[-1] - line[0]).normalized()
-		var clear := absf(view.stage.pixel(line[0] + out).x - view.stage.pixel(line[0]).x) + (view.stage.pixel(line[0] + out).y - view.stage.pixel(line[0]).y) * 1.5
-		if out.dot((_stall - line[0]).normalized()) < 0.8 and clear > best + 0.001:
-			best = clear
-			var aside := out.orthogonal() * view.look.road_lane * LANE_AT
-			if view.stage.pixel(line[0] + aside).y < view.stage.pixel(line[0]).y:
-				aside = -aside  # the lane that is seen before the other
-			_last_way = PencilShapes.trim(line, 0.0, minf(LAST_FROM, PencilShapes.length_of(line)))
-			for k in _last_way.size():
-				_last_way[k] += aside
-			_last_way[0] = spot + (out * 2.0 + aside.normalized()).normalized() * view.look.car_long * view.look.low_bulk * LAST_NEAR
-	if _last_way.size() < 2:
+	var facing := view.stage.figures.facing
+	_bazaar = RaidBoardBazaar.new()
+	_bazaar.raise(view.look, view.marks.spots()[_stuck], _stall, view.look.body_high * view.stage.figures.bulk, Vector2(facing.x.x, facing.x.z).normalized(), Vector2(facing.z.x, facing.z.z).normalized())
+	view.stage.add_to_city(_bazaar)
+	_slams = _starts + _bazaar.snaps()
+
+
+## Who stands nearest marches up the road before the trap goes off, in sight of the dark stall; then the market closes round it.
+func stands(units: Dictionary, delta: float) -> void:
+	if Settings.reduce_motion or not view.at_event():
 		return
-	_last_way.reverse()
-	_clear_lane()
-	_last = MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = RaidBoardDebris.mesh_of(RaidBoardJam.SEDAN)
-	GlLight.fill(mm, 1)
-	var paint := Palette.CLEAR
-	paint.g = _n(&"LAST_PAINT")
-	mm.set_instance_custom_data(0, paint)
-	_last.multimesh = mm
-	var mat := ShaderMaterial.new()
-	mat.shader = RaidBoardJam.CAR
-	mat.render_priority = RaidBoardProps.ORDER
-	mat.set_shader_parameter(&"hazard", view.look.jam)
-	mat.set_shader_parameter(&"age", RaidBoardProps.ALL)
-	mat.set_shader_parameter(&"over", CAR_OVER)
-	_last.material_override = mat
-	_last.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
-	_last.visible = false
-	view.stage.add_to_city(_last)
-	_find_wreck(spot)
-
-
-## The lane it comes by is the gap the jam has left.
-func _clear_lane() -> void:
-	for q: Dictionary in view.stage.props.jam.piles.values():
-		for i in (q["spots"] as Array).size():
-			if _in_lane(q["spots"][i][0]):
-				(q["node"] as MultiMeshInstance3D).multimesh.set_instance_custom_data(i, RaidBoardJam.told(q["spots"][i], i, true))
-
-
-func _in_lane(at: Vector2) -> bool:
-	for k in _last_way.size() - 1:
-		if Geometry2D.get_closest_point_to_segment(at, _last_way[k], _last_way[k + 1]).distance_to(at) < _n(&"LAST_ROOM"):
-			return true
-	return false
-
-
-## The car of the jam that stands nearest to who is struck, on the side it is thrown to: it takes the blow too, and its bonnet springs up.
-func _find_wreck(spot: Vector2) -> void:
-	var to := (spot - _last_way[-1]).normalized()
-	var least := INF
-	for q: Dictionary in view.stage.props.jam.piles.values():
-		for i in (q["spots"] as Array).size():
-			var car: Array = q["spots"][i]
-			var far := (car[0] as Vector2).distance_to(spot)
-			if float(car[3]) > 1.0 and not _in_lane(car[0]) and ((car[0] as Vector2) - spot).dot(to) > 0.0 and far < least - 0.01:
-				least = far
-				_wreck = {"mm": (q["node"] as MultiMeshInstance3D).multimesh, "i": i, "from": view.stage.props.jam.stands(car), "way": to}
-	if _wreck.is_empty():
+	if _t == INF and _is_due():
+		_know_who()
+	if not units.has(_stuck) or _t >= FULL and _t < INF or _t == INF and not _is_due():
 		return
-	var turned := (_wreck["from"] as Transform3D).basis.z  # it is spun the way that shows us its bonnet
-	var lowest := -INF
-	for side: float in [-1.0, 1.0]:
-		var nose := turned.rotated(Vector3.UP, side * _n(&"WRECK_TURNS"))
-		var high := view.stage.pixel(spot + Vector2(nose.x, nose.z)).y
-		if high > lowest:
-			lowest = high
-			_wreck["side"] = side
-	_bonnet = MeshInstance3D.new()
-	_bonnet.mesh = RaidBoardDebris.mesh_of(RaidBoardDebris.SLABS[0])
-	var skin := RaidBoardParts.skin(view.look.car_long * view.look.low_bulk * view.look.metre * BONNET.x, RaidBoardProps.ORDER, true)
-	var kind := fposmod(RaidBoardEffects.luck(int(_wreck["i"]) + 7) * 13.7, 1.0)
-	var tone := (view.look.lamp if kind > TAXI.x and kind < TAXI.y else view.look.pavement).srgb_to_linear() * BONNET_LIGHT
-	skin.set_shader_parameter(&"paint_all", Vector3(tone.r, tone.g, tone.b))
-	for m: ShaderMaterial in [skin, skin.next_pass]:
-		var key := &"line" if m == skin else &"width"
-		m.set_shader_parameter(key, float(m.get_shader_parameter(key)) * 0.4)
-	_bonnet.material_override = skin
-	_bonnet.visible = false
-	view.stage.add_to_city(_bonnet)
-	_bay = MeshInstance3D.new()
-	var hole := BoxMesh.new()
-	hole.size = BAY
-	_bay.mesh = hole
-	var black := StandardMaterial3D.new()
-	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	black.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	black.albedo_color = Palette.VINYL_INK
-	black.render_priority = RaidBoardProps.ORDER + 1
-	_bay.material_override = black
-	_bay.visible = false
-	view.stage.add_to_city(_bay)
+	_comes += delta
+	view.stage.figures.knocks.erase(_stuck)  # no car strikes it: the market does
+	if _t == INF or _t < _starts:
+		_marches(units[_stuck])
+	elif _bazaar != null:
+		_struggles(units[_stuck])
 
 
-## The struck car `after` seconds after the blow: pushed, turned and tipped over its wheels, its bonnet up.
-func _shake_wreck(after: float) -> void:
-	if _wreck.is_empty():
-		return
-	var hit := 1.0 - exp(-after * 9.0)
-	var from: Transform3D = _wreck["from"]
-	var way: Vector2 = (_wreck["way"] as Vector2) * _n(&"WRECK_SHOVED") * hit * view.look.metre
-	var ahead := from.basis.z.normalized()
-	var side: float = _wreck["side"]
-	var tips := _n(&"WRECK_TIPS") * hit + 0.14 * exp(-after * 3.5) * sin(after * 15.0) * hit
-	var stands := Transform3D(Basis(Vector3.UP, side * _n(&"WRECK_TURNS") * hit) * Basis(ahead, side * tips) * from.basis, from.origin + Vector3(way.x, 0.7 * tips * view.look.metre * view.look.car_long * view.look.low_bulk * 0.5, way.y))
-	(_wreck["mm"] as MultiMesh).set_instance_transform(_wreck["i"], stands)
-	_wreck["stands"] = stands
-	_bonnet.visible = view.stage.near() > 0.5
-	var size := view.stage.props.bulk
-	_bonnet.transform = stands * Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, -_n(&"BONNET_UP") * (hit + 0.25 * exp(-after * 4.0) * sin(after * 18.0))), HINGE) * Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled_local(BONNET), Vector3(0.0, 0.0, BONNET_LONG * 0.5))
-	_bonnet.position += view.stage.figures.facing.z * BONNET_OVER
-	_bay.visible = _bonnet.visible
-	_bay.transform = stands * Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO) * Transform3D(Basis.IDENTITY, HINGE + Vector3(0.0, 0.0, BAY.z * 0.6))
-	_bay.position += view.stage.figures.facing.z * BONNET_OVER * 0.9
+## The stall and who it will have, before the frame is on the board.
+func _know_who() -> void:
+	var due := view.marks.coming()
+	var e := stall_of(view.model, due, int(of(due)["corner"]))
+	if e >= 0:
+		_stall = view.model.middle(e)[0]
+		_find_stuck(due)
 
 
-## How far (0 to 1) the last car has come: faster and faster.
-func _last_came() -> float:
-	return pow(clampf(1.0 - (_slams - _t) / _n(&"LAST_TAKES"), 0.0, 1.0), 1.4) if _slams < INF else 0.0
+## Where in the street who is stuck will stand: until the camera is down its place is still the one it has on the map.
+func _spot() -> Vector2:
+	if _t < INF:
+		return view.marks.spots()[_stuck]
+	return view.model.corners[int(RaidBoardRams.unit_of(view.marks.coming(), _stuck)["corner"])]
 
 
-func _drive_last() -> void:
-	if _last == null:
-		return
-	var came := _last_came()
-	_last.visible = came > 0.0 and view.stage.near() > 0.5
-	(_last.material_override as ShaderMaterial).set_shader_parameter(&"bulk", view.stage.props.bulk)
-	var after := maxf(0.0, _t - _slams)
-	var way := RaidBoardMarks.along(_last_way, PencilShapes.length_of(_last_way) * came)
-	var d := (way - RaidBoardMarks.along(_last_way, PencilShapes.length_of(_last_way) * maxf(0.0, came - 0.05))).normalized()
-	way -= d * _n(&"LAST_BACK") * (1.0 - exp(-after * 9.0))
-	d = d.rotated(LAST_SPINS * (0.35 * smoothstep(0.8, 1.0, came) + 0.65 * (1.0 - exp(-after * 8.0))))
-	_last.multimesh.set_instance_transform(0, Transform3D(Basis(Vector3(d.y, 0, -d.x), Vector3.UP, Vector3(d.x, 0, d.y)).scaled(Vector3.ONE * view.look.car_long * view.look.metre), view.stage.props.world(way, 1.4)))
-	if came >= 1.0:
-		_shake_wreck(after)
-	if came > 0.0 and view.stage.near() > 0.5 and _t < FULL:
-		var nose := view.stage.props.world(way + d * view.look.car_long * view.look.low_bulk * 0.6)
-		view.stage.lamps[&"last"] = Vector4(nose.x, nose.z, _n(&"LAST_REACH") * view.look.metre, _n(&"LAST_LIGHT") * lerpf(1.0, 0.6, smoothstep(0.0, 0.8, after)))
-	if came >= 1.0 and not _slammed and _t < FULL:  # after a press it just stands there
-		_slammed = true
-		var at := view.stage.props.world(_last_way[-1])
-		var debris := view.stage.props.debris
-		debris.flash(at, _n(&"LAST_FLASH"), view.look.lamp)
-		debris.sparks(at, FLUNG * 2, Vector3(d.x, 0.0, d.y))
-		debris.dust(at, _n(&"LAST_DUST"))
-		debris.glass(at + Vector3.UP * view.look.car_long * view.look.low_bulk * view.look.metre * 0.3, GLASS, Vector3(d.x, 0.0, d.y))
-		if not _wreck.is_empty():
-			var there: Vector3 = (_wreck["from"] as Transform3D).origin
-			debris.glass(there + Vector3.UP * view.look.car_long * view.look.low_bulk * view.look.metre * 0.3, GLASS, Vector3(d.x, 0.0, d.y))
-			debris.sparks(there, FLUNG, Vector3(d.x, 0.0, d.y))
+## Whether the camera is at one that has not gone off yet.
+func _is_due() -> bool:
+	return view.at_event() and not Settings.reduce_motion and not of(view.marks.coming()).is_empty()
 
 
-## Who stands there sees it come, throws up its arm, and is knocked back against the others.
-func stands(units: Dictionary, _delta: float) -> void:
-	if _last == null or not units.has(_stuck) or _t >= FULL:
-		return
-	var came := _last_came()
-	if came <= 0.0:
-		return
-	var q: Dictionary = units[_stuck]
-	var spot: Vector2 = view.marks.spots().get(_stuck, q["at"])
-	var to := (_last_way[-1] - spot).normalized()
-	var after := maxf(0.0, _t - _slams)
-	var hit := (1.0 - exp(-after * 12.0)) * lerpf(0.65, 1.0, exp(-after * 1.5))
-	var sees := smoothstep(0.1, 0.5, came)
-	q["look"] = to
+## So far it is still from where it is caught, and looks about, its rifle down.
+func _marches(q: Dictionary) -> void:
+	var left := 1.0 - clampf(_comes / _n(&"MARCH_TAKES"), 0.0, 1.0)
+	q["at"] = (q["at"] as Vector2) - (q["look"] as Vector2) * _n(&"MARCH_FROM") * left
+	q["pose"] = UPRIGHT.merged({"gun": Vector3(0.35, 0.0, 0.0), "head": Vector3(0.0, sin(_comes * 5.0) * 0.6, 0.0)}, true)
+
+
+## It throws its arm before its eyes as the strings come, turns to each stand that springs open and is bumped off by it to the next, its rifle up; then
+## the strings pull it to the stall by the chest, and it strains against them.
+func _struggles(q: Dictionary) -> void:
+	var since := _t - _starts
+	var spot: Vector2 = q["at"]
+	var to := (_stall - spot).normalized()
+	var by := Vector2.ZERO
+	var jolt := 0.0
+	for i in _bazaar.sides.size():
+		var since_it := since - _bazaar.opens(i)
+		if since_it < 0.0:
+			break
+		to = _bazaar.sides[i]
+		jolt = (1.0 - exp(-since_it * 22.0)) * exp(-since_it * 4.5)
+		by -= to * _n(&"STAND_BUMPS") * jolt
+	var after := _t - _slams
+	var hit := 1.0 - exp(-maxf(0.0, after) * 16.0)
+	var pull := (_stall - spot).normalized()
+	by += pull * _n(&"SNAP_SHOVES") * hit * lerpf(0.55, 1.0, exp(-maxf(0.0, after) * 3.0))
+	var strains := hit * sin(after * 9.0) * exp(-maxf(0.0, after) * 0.8)
+	var sees := smoothstep(0.0, 0.15, since) * (1.0 - smoothstep(0.35, 0.6, since))
+	var up := smoothstep(0.4, 0.65, since) * (1.0 - hit)
+	q["at"] = spot + by
+	q["look"] = to if after < 0.0 else Vector2(view.stage.figures.facing.z.x, view.stage.figures.facing.z.z).normalized()  # we see what it is tied by
 	q["aims"] = true
-	q["at"] = spot - to * _n(&"LAST_SHOVES") * (1.0 - exp(-after * 9.0))
-	view.marks.crept_to(_stuck, (q["at"] as Vector2) - spot)
-	q["pose"] = {"shield": sees, "whole": Vector3(-0.5 * hit, 0.0, 0.15 * hit), "turn": Vector3(-0.15 * sees - 0.3 * hit, 0.3 * hit, 0.0), "hip": Vector3(0.0, -0.08 * sees, -0.08 * hit), "gun": Vector3(-1.1 * hit, 0.4 * sees, 0.0),
-		"lead": Vector3(0.08, 0.2, 0.25) * hit, "rear": Vector3(0.1, 0.0, -0.16) * sees, "head": Vector3(-0.2 * hit, 0.0, 0.0)}
+	q["white"] = after >= 0.0 and after < view.look.hit_hold
+	q["pose"] = UPRIGHT.merged({"shield": maxf(sees, 0.5 * hit), "gun": Vector3(-0.55 * up + 0.5 * hit, 0.0, 0.0), "head": Vector3(-0.25 * hit, 0.5 * sin(since * 11.0) * up, 0.0),
+		"whole": Vector3(-0.12 * hit, 0.0, 0.2 * jolt * (1.0 if to.x > 0.0 else -1.0) + 0.09 * strains), "turn": Vector3(-0.2 * jolt - 0.2 * hit, 0.22 * strains, 0.0),
+		"hip": Vector3(0.0, -0.08 * jolt - 0.07 * hit, 0.0), "lead": Vector3(0.05, 0.06, 0.16) * jolt, "rear": Vector3(0.08, 0.0, -0.14) * hit}, true)
+	_bazaar.follows(spot + by)
+
+
+## The stall is dark and shut until its strings set off; then its cloth springs open.
+func _open_stall() -> void:
+	if not is_instance_valid(_awning):
+		return
+	var since := FULL
+	if _t < INF:
+		since = _t - _starts if _t < FULL else FULL
+	elif _is_due():
+		since = -1.0
+	_awning.rotation.x = lerpf(SHUT, 0.0, RaidBoardBazaar.sprung(since / _n(&"STAND_TAKES")))
+	var mat := _awning.material_override as ShaderMaterial
+	mat.set_shader_parameter(&"dark", 0.0 if since > 0.0 else 1.0)
+	mat.set_shader_parameter(&"dim", 1.0 if since > 0.0 else _n(&"STALL_DARK"))
+	mat.set_shader_parameter(&"flash", 1.0 if since > 0.0 and since < view.look.hit_hold else 0.0)
+
+
+## The lights round it go out, one by one.
+func cue(q: Dictionary) -> void:
+	if q["what"] == "market_out" and _bazaar != null and _dims < 0.0:
+		_dims = 0.0
 
 
 ## Those one block further are caught as the lights come to them, one after another.
@@ -583,16 +457,21 @@ func _follow(at_once: bool) -> void:
 		_piles.append(n)
 
 
-## No car of the jam stands in the stall.
+## No car of the jam stands in the stall, or where its stands will, or drives through them to its place.
 func _clear_round_stall() -> void:
 	for q: Dictionary in view.stage.props.jam.piles.values():
 		var mm := (q["node"] as MultiMeshInstance3D).multimesh
 		for i in mm.instance_count:
-			var at := mm.get_instance_transform(i).origin / view.look.metre
-			if Vector2(at.x, at.z).distance_to(_stall) < _n(&"STALL_ROOM"):
+			var at: Vector2 = q["spots"][i][0]
+			var from := at - (q["spots"][i][1] as Vector2) * _n(&"CAR_COMES") if _bazaar != null else at
+			if _far_from(_stall, from, at) < _n(&"STALL_ROOM") or _bazaar != null and _far_from(view.marks.spots()[_stuck], from, at) < _n(&"BAZAAR_ROOM"):
 				var was := mm.get_instance_custom_data(i)
 				was.a = 1.0
 				mm.set_instance_custom_data(i, was)
+
+
+static func _far_from(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
 
 
 ## A step later: the star stands as long as one of them is held.
@@ -602,6 +481,7 @@ func _stays(now: Dictionary) -> void:
 	var held := (now["units"] as Array).any(func(u: Dictionary) -> bool: return _us.has(u["id"]) and int(u["hold"]) > 0 and not u["out"])
 	_t = FULL
 	_front = FULL
+	_end_bazaar()
 	if held:
 		for n in _piles:
 			if view.stage.props.jam.piles.has(n):
@@ -620,6 +500,8 @@ func _hang(streets: Array) -> void:
 	var idx := PackedInt32Array()
 	var line := PackedVector3Array()
 	var line2 := PackedVector2Array()
+	var line_uv := PackedVector2Array()
+	var line_way := PackedVector3Array()
 	var span := _n(&"BULB_SPAN")
 	var step := _n(&"BULB_STEP")
 	for q: Array in streets:
@@ -650,10 +532,12 @@ func _hang(streets: Array) -> void:
 				uv.append(corner)
 				uv2.append(far)
 			idx.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
-			if last != Vector3.INF:  # a flat band, that is seen from everywhere above it
-				var thick := Vector3(0.0, _n(&"WIRE_WIDE") * look.metre, 0.0)
-				line.append_array([last, place, place + thick, last, place + thick, last + thick])
-				for corner in 6:
+			if last != Vector3.INF:
+				var along := (place - last).normalized()
+				for k6: int in [0, 1, 2, 0, 2, 3]:  # a band that turns to us
+					line.append(last if k6 < 2 else place)
+					line_way.append(along)
+					line_uv.append(Vector2(-1.0 if k6 == 0 or k6 == 3 else 1.0, 0.0))
 					line2.append(far)
 			last = place
 			i += 1
@@ -667,8 +551,10 @@ func _hang(streets: Array) -> void:
 		a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = line if wire else at
 		a[Mesh.ARRAY_TEX_UV2] = line2 if wire else uv2
-		if not wire:
-			a[Mesh.ARRAY_TEX_UV] = uv
+		a[Mesh.ARRAY_TEX_UV] = line_uv if wire else uv
+		if wire:
+			a[Mesh.ARRAY_NORMAL] = line_way
+		else:
 			a[Mesh.ARRAY_INDEX] = idx
 		if (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
 			continue
@@ -709,11 +595,6 @@ func _light() -> void:
 		mat.set_shader_parameter(&"size", maxf(_n(&"BULB_BIG"), _n(&"BULB_LEAST") * view.stage.size.y / 1080.0 / px) * view.look.metre)
 		mat.set_shader_parameter(&"over", lerpf(_n(&"BULB_OVER"), 0.0, near))
 		mat.set_shader_parameter(&"gone", clampf(_goes / _n(&"LIGHTS_GO"), 0.0, 1.0) if _goes >= 0.0 else 0.0)
-	var out := clampf(_goes / _n(&"LIGHTS_GO"), 0.0, 1.0) if _goes >= 0.0 else 0.0
-	if _crowd != null:
-		_crowd.show_at(_front, 0.0 if Settings.reduce_motion else minf(_t, FULL), out, near)
-	for booth in _booths:
-		booth.visible = near > 0.5 and _front >= float(booth.get_meta(&"far")) and out < 0.5
 	for node in _lights.get_children():
 		if node.get_meta(&"wire"):
 			(node as Node3D).visible = near > 0.5
@@ -722,7 +603,7 @@ func _light() -> void:
 func facts() -> Dictionary:
 	if _t >= FULL or _corners.is_empty():
 		return {}
-	return {"settled": (_slams if _last != null else _lights_there() + _n(&"LIGHTS_REST")) - _t}
+	return {"settled": (_slams if _bazaar != null else _lights_there() + _n(&"LIGHTS_REST")) - _t}
 
 
 ## When the lights have reached the last of them.
@@ -734,6 +615,7 @@ func _lights_there() -> float:
 
 
 func advance(delta: float) -> void:
+	_open_stall()
 	if _t == INF:
 		return
 	if view.at_event() and _stall != Vector2.INF:  # its bulbs shine on the street that is jammed before it
@@ -741,10 +623,10 @@ func advance(delta: float) -> void:
 		view.stage.lamps[&"stall"] = Vector4(at.x, at.z, _n(&"STALL_REACH") * view.look.metre, _n(&"STALL_LIGHT") * smoothstep(0.5, 1.0, view.stage.near()) * smoothstep(0.0, 0.4, _t - _starts))
 	elif view.stage.near() <= 0.01:
 		view.stage.lamps.erase(&"stall")
-		view.stage.lamps.erase(&"last")
-	_drive_last()
+		_end_bazaar()
 	if _t < FULL:
 		_t += delta
+		_play(delta)
 		_front = (_t - _starts) * _speed if _t > _starts else -1.0
 		for n: int in _corners:
 			if _t >= float(_corners[n]) and not _flung.has(n):
@@ -763,14 +645,49 @@ func advance(delta: float) -> void:
 	_light()
 
 
+## The strings and stands as they are now, and what each throws up.
+func _play(delta: float) -> void:
+	if _bazaar == null:
+		return
+	if _dims >= 0.0:
+		_dims += delta
+	var gone := clampf(_dims / _n(&"BAZAAR_GOES"), 0.0, 1.0)
+	var since := _t - _starts
+	_bazaar.play(since if view.stage.near() > 0.3 else 0.0, gone)
+	var spot: Vector2 = view.marks.spots()[_stuck]
+	for i in _bazaar.sides.size():
+		if since >= _bazaar.opens(i) and since - delta < _bazaar.opens(i):
+			view.stage.props.debris.dust(view.stage.props.world(spot + _bazaar.sides[i] * _n(&"BAZAAR_ROUND")), _n(&"STAND_DUST"))
+	var there := view.stage.props.world(spot)
+	view.stage.lamps[&"bazaar"] = Vector4(there.x, there.z, _n(&"BAZAAR_REACH") * view.look.metre, _n(&"BAZAAR_LIGHT") * smoothstep(0.0, 0.3, since) * (1.0 - gone))
+	var facing := view.stage.figures.facing
+	var before := there + facing.z * _n(&"BAZAAR_BEFORE") * view.look.metre  # the stands light it from below and before
+	view.stage.figures.glow_at = Vector4(before.x, before.y, before.z, _n(&"BAZAAR_REACH") * view.look.metre)
+	view.stage.figures.glow_color = view.look.lamp * _n(&"BAZAAR_GLOW") * smoothstep(0.0, 0.3, since) * (1.0 - gone)
+	if _t >= _slams and not _slammed:
+		_slammed = true
+		view.stage.strike(spot, _n(&"SNAP_REACH"), Palette.CELL_PINK, _n(&"SNAP_LIGHT"))
+		view.stage.props.debris.sparks(there + Vector3.UP * view.look.body_high * view.stage.figures.bulk * view.look.metre * 0.5, FLUNG * 2, Vector3.ZERO)
+
+
 ## All of it has happened: the lights are at the ends of their streets, the cars stand.
 func finishes() -> void:
 	if _t >= FULL:
 		return
 	_t = FULL
 	_front = FULL
+	_end_bazaar()
 	for n in _piles:
 		if view.stage.props.jam.piles.has(n):
 			view.stage.props.jam.piles[n]["age"] = RaidBoardProps.ALL
 			view.stage.props.jam.piles[n]["front"] = RaidBoardProps.ALL
 	_light()
+
+
+## The stands are away: on the map there is only the star of lights.
+func _end_bazaar() -> void:
+	if _bazaar != null:
+		_bazaar.queue_free()
+		view.stage.figures.glow_at = Vector4.ZERO
+	_bazaar = null
+	view.stage.lamps.erase(&"bazaar")

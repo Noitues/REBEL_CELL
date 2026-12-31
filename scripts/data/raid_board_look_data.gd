@@ -215,6 +215,8 @@ const ZONES := 3
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
 ## How far a torch reaches in a blackout (metres).
 @export var torch_far: float = 165.0
+## What the shops shine in, on the side of a unit that is turned to them.
+@export var tubes: Array[Color] = [Color("#ff2f8e"), Color("#2dffa0"), Color("#ff2f8e")]
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
@@ -238,7 +240,7 @@ const ZONES := 3
 ## The lights blink while it runs: once every so many metres of its way.
 @export var dark_blink: float = 260.0
 ## FALSE ORDERS' arrows on the street: metres between them, their size.
-@export var arrow_step: float = 30.0
+@export var arrow_step: float = 22.0
 @export var arrow_big: float = 16.0
 ## A roadblock as a barricade (metres high), the seconds between two hits of a ram, how many pieces it bursts into.
 @export var wall_high: float = 34.0
@@ -299,8 +301,8 @@ const ZONES := 3
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
 ## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
-@export var heed_reach: float = 210.0
-@export_range(0.0, 1.0) var heed_least: float = 0.45
+@export var heed_reach: float = 170.0
+@export_range(0.0, 1.0) var heed_least: float = 0.26
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
@@ -332,6 +334,14 @@ const ZONES := 3
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
+## A piece worth a look pulses: by this share of its size, so many times a second.
+@export var hint_grows: float = 0.22
+@export var hint_beats: float = 1.1
+## A few marker words at a place: how large (px at 1080), how long they stand (seconds, and more for each letter), and how long they take to go.
+@export var words_px: float = 38.0
+@export var words_seconds: float = 1.6
+@export var words_letter_seconds: float = 0.045
+@export var words_fade_seconds: float = 0.35
 @export var peel_seconds: float = 0.32
 ## A hit: how long its light stands before the effect runs (seconds), how long it all takes, how wide the light falls (metres), how far
 ## it knocks the camera (px at 1080).

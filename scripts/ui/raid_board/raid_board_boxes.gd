@@ -30,12 +30,36 @@ var down: Dictionary = {}
 var _props: RaidBoardProps
 var _model: RaidBoardModel
 var _shaded := false
+## Seconds from when one is sent for until it is down, the last of them with its shadow opening before it is seen; how much dust it makes (1: as up close).
+var takes := 0.0
+var _opens := 0.0
+var _hangs := 0.0  # on its hook over them, before it falls
+var _puff := 1.0
+## Whether the containers are looked at from close by: on the map a sign lies in their place (RaidBoardSites).
+var seen := true
 
 
 func _init(p_look: RaidBoardLookData, p_props: RaidBoardProps) -> void:
 	look = p_look
 	_props = p_props
 	name = "Boxes"
+	at_leisure()
+
+
+## The next ones come down as the camera sees them from close by.
+func at_leisure() -> void:
+	takes = look.drop_seconds
+	_opens = look.number(&"DROP_SHADE")
+	_hangs = look.number(&"DROP_HANGS")
+	_puff = 1.0
+
+
+## The next ones come down on the map: in `seconds`, the shadow opening for `opens` of them, with `puff` of the dust.
+func on_the_map(seconds: float, opens: float, puff: float) -> void:
+	takes = seconds
+	_opens = opens
+	_hangs = 0.0
+	_puff = puff
 
 
 func open(p_model: RaidBoardModel) -> void:
@@ -54,7 +78,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 		there[e] = true
 		if down.has(e):
 			continue
-		down[e] = {"spot": RaidBoardDrops.spot(_model, e, look.number(&"DROP_IN")), "node": _container(e), "bars": RaidBoardDrops.bars(_model, e), "way": RaidBoardDrops.way(_model, e, look.number(&"DROP_IN")), "t": 0.0 if jump else look.drop_seconds + look.drop_next * late}
+		down[e] = {"spot": RaidBoardDrops.spot(_model, e, look.number(&"DROP_IN")), "node": _container(e), "bars": RaidBoardDrops.bars(_model, e), "way": RaidBoardDrops.way(_model, e, look.number(&"DROP_IN")), "t": 0.0 if jump else takes + look.drop_next * late}
 		late += 1
 		down[e]["hook"] = RaidBoardHook.new(look)
 		add_child(down[e]["hook"])
@@ -119,12 +143,11 @@ func at(e: int) -> Vector3:
 ## How high (metres) a container is `t` seconds before it is down: it comes in from above, hangs over them on its hook, and is let go.
 func _height(t: float) -> float:
 	var falls := look.number(&"DROP_FALLS")
-	var hangs := look.number(&"DROP_HANGS")
 	var over := look.number(&"DROP_OVER")
 	if t <= falls:
 		var gone := 1.0 - clampf(t / falls, 0.0, 1.0)
 		return over * (1.0 - gone * gone)
-	return over + (look.drop_high - over) * pow(clampf((t - falls - hangs) / look.number(&"DROP_COMES"), 0.0, 1.0), 2.0)
+	return over + (look.drop_high - over) * pow(clampf((t - falls - _hangs) / look.number(&"DROP_COMES"), 0.0, 1.0), 2.0)
 
 
 ## Container `e` comes. First its shadow is there, and grows; it comes through the top of the picture, hangs, falls, bounces once and throws up stones.
@@ -136,7 +159,7 @@ func _fall(e: int, delta: float) -> void:
 	var up := clampf(t / look.number(&"DROP_FALLS"), 0.0, 1.0)
 	var node: Node3D = q["node"]
 	var hop := clampf(-t / HOP, 0.0, 1.0)
-	node.visible = t < look.number(&"DROP_FALLS") + look.number(&"DROP_HANGS") + look.number(&"DROP_COMES")
+	node.visible = seen and t < look.number(&"DROP_FALLS") + _hangs + look.number(&"DROP_COMES")
 	var tilt := Basis(Vector3(1.0, 0.0, 0.5).normalized(), look.box_tilt * (hop if up <= 0.0 else -0.6 * (1.0 - up)))
 	var lies := _box_way(e)
 	var props_up := 0.0
@@ -169,7 +192,7 @@ func _fall(e: int, delta: float) -> void:
 		_props.debris.crack(e, middle, false)
 		_props.debris.flash(middle, 1.0)
 		_props.debris.throw(at(e), look.chunks, "BOX")
-		_props.debris.dust(at(e))
+		_props.debris.dust(at(e), _puff)
 
 
 ## The shadows of what still falls lie on the street and on all that stands in it: they open before a container is seen (rb_dropped in
@@ -179,7 +202,7 @@ func _shades() -> void:
 	var ways := PackedVector4Array()
 	for e: int in down:
 		var t: float = down[e]["t"]
-		var there := 1.0 - clampf((t - look.number(&"DROP_FALLS") - look.number(&"DROP_HANGS")) / look.number(&"DROP_SHADE"), 0.0, 1.0)
+		var there := 1.0 - clampf((t - look.number(&"DROP_FALLS") - _hangs) / _opens, 0.0, 1.0)
 		if t <= 0.0 or there <= 0.0 or boxes.size() == SHADES:
 			continue
 		var half := _size(down[e]) * lerpf(look.number(&"DROP_SHADE_FROM"), 1.0, smoothstep(0.0, 1.0, there)) * 0.5

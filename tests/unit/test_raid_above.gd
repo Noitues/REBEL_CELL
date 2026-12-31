@@ -275,36 +275,60 @@ func test_the_shadow_of_a_container_lies_on_what_is_under_it_until_it_is_down() 
 	assert_eq((road.get_shader_parameter(&"drop_way") as PackedVector4Array)[0].z, 0.0, "it stands")
 
 
-func test_the_last_car_of_market_day_strikes_as_the_name_comes_and_not_after_a_press() -> void:
-	for pressed: bool in [false, true]:
+## The market closes round whoever stands nearest to the stall: it is in the picture with it from the start, every stand has sprung open before the strings
+## snap tight, that is seen before the name comes, and nothing of it stays on the map. A press ends it at once.
+func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> void:
+	for how: String in ["first", "later", "press"]:
 		var view := _open("marketday", 4)
-		view.event.force = RaidBoardEvent.Length.FIRST
+		view.event.force = RaidBoardEvent.Length.LATER if how == "later" else RaidBoardEvent.Length.FIRST
 		view.show_frame(5)
 		var market: RaidBoardMarket = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardMarket)[0]
-		var struck := INF
+		var snapped := INF
 		var named := INF
-		var back := 0.0
+		var least := INF
 		var t := 0.0
+		var together := false
+		var early := 0
 		while view.at_event() and t < 9.0:
 			simulate(view, 1, 0.02)
 			t += 0.02
+			if view.stage.near() > 0.99 and market._t < 0.1:
+				var room := Rect2(Vector2.ZERO, view.size)
+				together = room.has_point(view.stage.pixel(market._stall)) and room.has_point(view.stage.pixel(market._spot()))
+			if market._bazaar != null:
+				assert_lt(market._bazaar.opens(market._bazaar.sides.size() - 1), market._bazaar.snaps())
+				for side in market._bazaar.sides:
+					least = minf(least, (market._spot() + side * view.look.number(&"BAZAAR_ROUND")).distance_to(market._stall))
+				if market._bazaar != null and market._t < market._starts and market._bazaar.visible:
+					early += 1
+				if market._bazaar != null and market._t < 0.2:
+					for q: Dictionary in view.stage.props.jam.piles.values():
+						var mm := (q["node"] as MultiMeshInstance3D).multimesh
+						for i in mm.instance_count:
+							if mm.get_instance_custom_data(i).a < 0.5:
+								var place: Vector2 = q["spots"][i][0]
+								for back: float in [0.0, 20.0, 40.0, 60.0, 80.0]:
+									if (place - (q["spots"][i][1] as Vector2) * back).distance_to(market._stall) < view.look.number(&"STALL_ROOM"):
+										fail_test("a car drives through the stall")
+				if market._t < market._slams and view.at_event() and view.stage.figures._states.has(market._stuck):
+					assert_eq(float(view.stage.figures._states[market._stuck]["hit"]), 0.0, "nothing strikes it before the market does")
+				if how == "press" and market._t > market._starts:
+					view.finish()
 			if market._slammed:
-				struck = minf(struck, t)
-				back = maxf(back, (view.stage.figures._states[market._stuck]["at"] as Vector2).distance_to(view.marks.spots()[market._stuck]))
+				snapped = minf(snapped, t)
 			if view.marks.named() and view.marks._word_wait <= 0.0:
 				named = minf(named, t)
-			if pressed and market._last != null and not market._slammed and market._last_came() > 0.0:
-				view.finish()
-		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it strikes one that is stuck")
-		if pressed:
-			assert_eq(struck, INF, "a press ends it at once")
+		assert_eq(early, 0, "%s: no stand is there before the stall springs open" % how)
+		assert_true(together, "%s: the stall and who it will have are in one picture" % how)
+		assert_gt(int(RaidBoardRams.unit_of(view.marks.frame(), market._stuck)["hold"]), 0, "it has one that is held")
+		assert_gte(least, view.look.number(&"BAZAAR_CLEAR"), "no stand in the stall")
+		if how == "press":
+			assert_eq(snapped, INF, "a press ends it at once")
 		else:
-			assert_almost_eq(named, struck, 0.15, "the name lands on it")
-			assert_gt(back, 3.0, "who stands there is knocked back")
-			assert_false(market._wreck.is_empty(), "a car of the jam takes the blow too")
-			var stands: Transform3D = market._wreck["stands"]
-			assert_gt(stands.basis.z.angle_to((market._wreck["from"] as Transform3D).basis.z), 0.5, "and stands crooked")
+			assert_gt(named, snapped + 0.15, "%s: it is caught, then it is named" % how)
 		simulate(view, 100, 0.05)
+		assert_null(market._bazaar, "%s: the stands are away" % how)
+		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")
 
 
@@ -335,12 +359,168 @@ func test_a_container_hangs_before_it_falls() -> void:
 		assert_false((q["hook"] as RaidBoardHook).visible, "and it is gone")
 
 
-## The crowd of a market leaves room round everybody and keeps to its streets.
-func test_the_crowd_stands_round_who_is_stuck() -> void:
-	var lines: Array[PackedVector2Array] = [PackedVector2Array([Vector2.ZERO, Vector2(200, 0)]), PackedVector2Array([Vector2.ZERO, Vector2(0, 200)])]
-	var spots := RaidBoardPassers.places(lines, Vector2(-50, 0), 20.0, 70.0, 7.0, [Vector3(30, 0, 12)] as Array[Vector3])
-	assert_gt(spots.size(), 40)
-	assert_eq(spots, RaidBoardPassers.places(lines, Vector2(-50, 0), 20.0, 70.0, 7.0, [Vector3(30, 0, 12)] as Array[Vector3]), "always the same")
-	for q in spots:
-		assert_gte(Vector2(q.x, q.y).distance_to(Vector2(30, 0)), 12.0)
-		assert_true(absf(q.x) < 27.0 or absf(q.y) < 27.0)
+func test_the_yard_answers_first_then_its_container_comes_down_on_the_map() -> void:
+	for how: String in ["plays", "press", "reduce"]:
+		Settings.reduce_motion = how == "reduce"
+		var view := _open("site_freight", 3)
+		var sites: RaidBoardSites = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardSites)[0]
+		var boxes := view.stage.props.boxes
+		view.show_frame(4)
+		assert_false(view.at_event(), "it stays on the map")
+		assert_eq(RaidBoardSites.site_of(view.model, view.model.frames[4], "container", Vector2.ZERO), 3, "CRANE YARD")
+		if how == "plays":
+			assert_gt(view.marks.beat_of(3) + float(view.marks._beats.has(3)), 0.0)
+			var took := 0.0
+			var down := INF
+			var broke := INF
+			while view.cues.running() and took < 3.0:
+				simulate(view, 1, 0.02)
+				took += 0.02
+				if float(boxes.down[38]["t"]) <= 0.0:
+					down = minf(down, took)
+				if view.marks._doomed.is_empty():
+					broke = minf(broke, took)
+				assert_eq(view.stage.near(), 0.0)
+			assert_almost_eq(down, 0.7, 0.05)
+			assert_almost_eq(broke, 0.7, 0.05, "who is under it breaks at the blow")
+			assert_almost_eq(took, 1.3, 0.06)
+		elif how == "press":
+			simulate(view, 5, 0.02)
+			assert_true(view._part_pressed(), "the press was for it")
+			simulate(view, 1, 0.02)
+			assert_false(view.cues.running())
+			assert_lte(float(boxes.down[38]["t"]), 0.0, "it lies there")
+			assert_true(view.marks._doomed.is_empty())
+			assert_false(view._part_pressed(), "the next one is not")
+		else:
+			assert_lte(float(boxes.down[38]["t"]), 0.0, "it lies there")
+			assert_true(sites._lit.has(3), "its marker is lit")
+			simulate(view, 25, 0.02)
+			assert_true(sites._lit.is_empty())
+	Settings.reduce_motion = false
+
+
+func test_a_container_from_an_overpass_has_the_overpass_as_its_marker() -> void:
+	var view := _open("grid", 4)
+	var model := view.model
+	assert_eq(RaidBoardSites.overpass_of(model, model.frames[4], model.frames[5]), 7)
+	assert_true(RaidBoardDrops.has_left(model, 47), "somebody is left at that corner")
+	view.event.off = true
+	view.show_frame(5)
+	assert_eq(view.marks._beats.size(), 0, "no yard answers")
+	var sites: RaidBoardSites = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardSites)[0]
+	assert_eq(sites._feature, 7)
+	assert_gt(sites._place(47)[0].distance_to(view.stage.pixel(model.corners[RaidBoardDrops.end_of(model, 47)])), view.look.unit_px * view.marks.k(), "clear of them")
+	assert_eq(RaidBoardSites.overpass_of(_model("site_freight"), _model("site_freight").frames[3], _model("site_freight").frames[4]), -1)
+
+
+func test_the_boat_takes_its_evidence_when_the_new_group_stands() -> void:
+	for how: String in ["plays", "press", "next", "reduce", "jump"]:
+		Settings.reduce_motion = how == "reduce"
+		var view := _open("site_harbor", 4)
+		var boat: RaidBoardBoat = view._parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardBoat)[0]
+		view.show_frame(5, how == "jump")
+		if how in ["reduce", "jump"]:
+			assert_eq(view.fuse._left, 29, "%s: it is gone at once" % how)
+			assert_eq(boat._t, INF)
+			continue
+		assert_eq(view.fuse._left, 31, "one sheet burned with the step, two lie there still")
+		var waited := 0.0
+		while boat._t < 0.0 and waited < 5.0:
+			simulate(view, 1, 0.02)
+			waited += 0.02
+		assert_false(view.cues.running(), "the end of the round has been told")
+		assert_false(view.marks.walking(), "the new group stands")
+		assert_true(view.go.visible, "nothing waits for the boat")
+		assert_gt(PencilShapes.length_of(boat._way), 0.0)
+		if how == "plays":
+			var counted := INF
+			var took := 0.0
+			while boat._t != INF and took < 3.0:
+				simulate(view, 1, 0.02)
+				took += 0.02
+				if view.fuse._left == 29:
+					counted = minf(counted, took)
+			assert_almost_eq(counted, 0.4, 0.05)
+			assert_almost_eq(took, 1.1, 0.05)
+		elif how == "press":
+			assert_false(boat.pressed(), "the press was meant for something else")
+		else:
+			view.show_frame(6)
+			assert_eq(boat._t, INF)
+			continue
+		assert_eq(view.fuse._left, 29, how)
+	Settings.reduce_motion = false
+
+
+func test_the_boat_goes_along_the_river_where_it_is_seen() -> void:
+	var bend := RaidBoardBoat.middle_of(PackedVector2Array([Vector2(0, 0), Vector2(0, 100), Vector2(0, 200), Vector2(40, 200), Vector2(40, 100), Vector2(40, 0)]))
+	for p in bend:
+		assert_almost_eq(p.x, 20.0, 0.01)
+	var line := PackedVector2Array([Vector2(0, 0), Vector2(600, 0)])
+	var is_free := func(p: Vector2) -> bool: return p.x > 90.0 and p.x < 500.0
+	var way := RaidBoardBoat.stretch(line, Vector2(200, 50), 100.0, 250.0, is_free)
+	assert_almost_eq(way[0].x, 200.0, RaidBoardBoat.PIECE)
+	assert_gt(way[-1].x, 400.0, "the longer way")
+	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 450.0, 900.0, is_free).is_empty(), "too short")
+	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 10.0, 900.0, func(_p: Vector2) -> bool: return false).is_empty())
+
+
+func test_a_stall_stands_first_and_then_stops_the_nearest_first() -> void:
+	for how: String in ["plays", "still"]:
+		Settings.reduce_motion = how == "still"
+		var view := _open("site_market", 3)
+		var stall: RaidBoardStall = view.marks.parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardStall)[0]
+		view.show_frame(4)
+		var now: Dictionary = view.model.frames[4]
+		assert_eq(RaidBoardStall.fresh(view.model.frames[3], now), [113] as Array[int])
+		if how == "still":
+			assert_eq(stall.met(now["units"][0]), INF, "all of it at once")
+			continue
+		assert_eq(view.marks._beats.size(), 1, "the MARKET answers")
+		assert_eq(stall._us.size(), 4)
+		var look := view.look
+		var late: Array = stall._us.values()
+		assert_almost_eq(float(late.min()), look.number(&"STALL_BEADS"), 0.001)
+		assert_lt(float(late.max()) + look.number(&"HOLD_BEAD_COMES"), 0.9, "all of it in 0.9 s")
+		for u: Dictionary in now["units"]:
+			if stall._us.has(int(u["id"])):
+				assert_lt(view.marks.since(u), 0.0, "no beads yet")
+		simulate(view, 50, 0.02)
+		for u: Dictionary in now["units"]:
+			if stall._us.has(int(u["id"])):
+				assert_gt(view.marks.since(u), 0.0)
+	Settings.reduce_motion = false
+
+
+func test_the_traps_of_a_mast_come_to_hand_as_a_planning_starts() -> void:
+	var before := {"phase": "run", "round": 0, "extras": {"radio": {"left": 1}}}
+	var now := {"phase": "plan", "round": 1, "extras": {"radio": {"left": 3}}}
+	assert_true(RaidBoardRadio.starts(before, now))
+	assert_false(RaidBoardRadio.starts(now, now), "a move in the same planning")
+	assert_eq(RaidBoardRadio.left_in({"phase": "plan"}), 0, "a frame that says nothing of it")
+	var view := _open("works", 0)
+	var radio: RaidBoardRadio = view.marks.parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardRadio)[0]
+	assert_eq(RaidBoardRadio.masts(view.model, view.model.frames[0]), [3] as Array[int], "FLINT is at one, nobody at the other")
+	assert_eq(radio.cards.left, 2)
+	assert_true(radio.cards.visible)
+	var was: Dictionary = view.model.frames[0].duplicate(true)
+	was["phase"] = "run"
+	was["extras"]["radio"]["left"] = 0
+	radio.shown(was, was, true)
+	assert_false(radio.cards.visible)
+	radio.shown(was, view.model.frames[0], false)
+	assert_true(radio.cards.coming(), "they are on their way")
+	var took := 0.0
+	while radio.cards.coming() and took < 3.0:
+		radio.advance(0.02)
+		took += 0.02
+	assert_lt(took, 0.8)
+	radio.shown(was, view.model.frames[0], true)
+	assert_false(radio.cards.coming(), "a jump: they lie there")
+
+
+func test_whom_a_stall_brings_down_in_a_combo_is_left_to_its_scene() -> void:
+	var model := _model("spill")
+	assert_eq(RaidBoardStall.fresh(model.frames[7], model.frames[8]), [36] as Array[int])
+	assert_false(RaidBoardStall.stopped(model, model.frames[7], model.frames[8], [36]).has(25), "the bike of SPILL")

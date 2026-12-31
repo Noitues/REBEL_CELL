@@ -82,7 +82,9 @@ static func _add_near(s: RaidBState, out: Array[RaidBStop]) -> void:
 		return
 	t.near_at = at
 	t.near_twice = again
-	out.append(RaidBStop.at_corner(What.NEAR, s.map.exit, "%s You have %s." % [_close(s, u), " and ".join(tools)]))
+	var close := _close(s)
+	out.append(RaidBStop.at_corner(What.NEAR, s.map.exit, "%s You have %s." % [_close_words(s, u, close), " and ".join(tools)]))
+	out[-1].units = _numbers(close)
 
 
 ## The roadblock tools that would still hold up the first unit.
@@ -103,8 +105,12 @@ static func _tools(s: RaidBState, u: RaidBUnit) -> PackedStringArray:
 
 
 ## Who is near the site: all of them, not only the first.
-static func _close(s: RaidBState, u: RaidBUnit) -> String:
-	var l: Array[RaidBUnit] = s.on_map().filter(func(q: RaidBUnit) -> bool: return not q.back and _blocks_left(s, q) <= s.rules.near_site)
+static func _close(s: RaidBState) -> Array[RaidBUnit]:
+	return s.on_map().filter(func(q: RaidBUnit) -> bool: return not q.back and _blocks_left(s, q) <= s.rules.near_site)
+
+
+## The same in words; `u`: the first of them.
+static func _close_words(s: RaidBState, u: RaidBUnit, l: Array[RaidBUnit]) -> String:
 	var far := 0
 	var breaks := 0
 	for q in l:
@@ -141,7 +147,11 @@ static func _add_move(s: RaidBState, out: Array[RaidBStop]) -> void:
 	if q.x < 0:
 		return
 	s.notes.move_round = s.round
-	out.append(RaidBStop.at_corner(What.MOVE, q.y, "A roadblock you may move would send %s a long way round now." % (RaidBNames.people(q.z) if q.z > 1 else "the first one")))
+	var turned := _turned(s, q.z, q.w)
+	out.append(RaidBStop.at_corner(What.MOVE, q.y, "A roadblock you may move would send %s a long way round now." % (RaidBNames.people(turned.size()) if turned.size() > 1 else "the first one")))
+	out[-1].block = q.z
+	out[-1].block_to = q.w
+	out[-1].units = _numbers(turned if turned.size() > 1 else _first_at(s, q.y))
 
 
 ## A container of the FREIGHT YARD in place of a roadblock, once a raid.
@@ -156,22 +166,22 @@ static func _add_swap(s: RaidBState, out: Array[RaidBStop]) -> void:
 
 
 ## What `find` has now, if it is not worth as much after the next step; x is its worth, -1: nothing.
-static func _at_peak(s: RaidBState, find: Callable) -> Vector3i:
-	var q: Vector3i = find.call(s)
+static func _at_peak(s: RaidBState, find: Callable) -> Vector4i:
+	var q: Vector4i = find.call(s)
 	if q.x < 0:
 		return q
 	var c := s.copy()
 	RaidBWalk.advance(c)
 	if c.round == s.round and find.call(c).x >= q.x:
-		return Vector3i(-1, 0, 0)
+		return Vector4i(-1, 0, 0, 0)
 	return q
 
 
-## The move worth stopping for, on the next streets of the first unit and of the biggest crowd: steps the crowd loses, a corner, how many turn round.
-static func _big_move(s: RaidBState) -> Vector3i:
+## The move worth stopping for, on the next streets of the first unit and of the biggest crowd: steps the crowd loses, a corner, the roadblock, its new street.
+static func _big_move(s: RaidBState) -> Vector4i:
 	var r := s.rules
 	var m := s.map
-	var best := Vector3i(-1, 0, 0)
+	var best := Vector4i(-1, 0, 0, 0)
 	if s.moved >= RaidBPlacing.moves(s):
 		return best
 	var mine := Array(s.blocks).filter(func(e: int) -> bool: return not m.steel[e])
@@ -215,13 +225,37 @@ static func _big_move(s: RaidBState) -> Vector3i:
 			if turned < r.round_units and RaidBWatch.soonest(c, after) - value < r.move_first:
 				continue
 			if sum > best.x:
-				best = Vector3i(sum, first.corner if first != null and first.corner >= 0 else big.corner, turned)
+				best = Vector4i(sum, first.corner if first != null and first.corner >= 0 else big.corner, k, e)
 	return best
 
 
-## A container that may only shut a street once a roadblock is taken away, where that costs the first one much: steps, street.
-static func _big_swap(s: RaidBState) -> Vector3i:
-	var best := Vector3i(-1, 0, 0)
+## Who turns round when the roadblock of street `e` moves to street `to`.
+static func _turned(s: RaidBState, e: int, to: int) -> Array[RaidBUnit]:
+	var c := s.copy()
+	RaidBPlacing.drive(c, e, to)
+	var before := RaidBAhead.arrivals(s)
+	var after := RaidBAhead.arrivals(c)
+	return s.walking().filter(func(u: RaidBUnit) -> bool: return RaidBWatch.later(before, after, u.id) >= s.rules.round_steps)
+
+
+## The first one, who stands on corner `n`.
+static func _first_at(s: RaidBState, n: int) -> Array[RaidBUnit]:
+	var first := RaidBCards.first(s)
+	if first != null and first.corner == n:
+		return [first]
+	return s.on_map().filter(func(u: RaidBUnit) -> bool: return u.corner == n and not u.back).slice(0, 1)
+
+
+static func _numbers(list: Array[RaidBUnit]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for u in list:
+		out.append(u.id)
+	return out
+
+
+## A container that may only shut a street once a roadblock is taken away, where that costs the first one much: steps, street, that roadblock.
+static func _big_swap(s: RaidBState) -> Vector4i:
+	var best := Vector4i(-1, 0, 0, 0)
 	var u := RaidBCards.first(s)
 	if s.yard < 1 or not _goes_on(u):
 		return best
@@ -234,7 +268,7 @@ static func _big_swap(s: RaidBState) -> Vector3i:
 			RaidBSpring.spring(c, RaidBUse.yard(e, off))
 			var v := RaidBAhead.prospect(c).value - value
 			if v >= s.rules.swap and v > best.x:
-				best = Vector3i(v, e, off)
+				best = Vector4i(v, e, off, 0)
 	return best
 
 
@@ -254,6 +288,7 @@ static func _add_voice(s: RaidBState, out: Array[RaidBStop]) -> void:
 		told.append(u.id)
 	s.notes.freed = told
 	out.push_front(RaidBStop.at_corner(What.VOICE, by.corner, "The %s frees %s next step." % [RaidBNames.unit(by), RaidBNames.units(freed)]))
+	out[0].units = _numbers(freed)
 
 
 ## Somebody walks into the site with the next step while something could still be used.
@@ -266,14 +301,15 @@ static func _add_door(s: RaidBState, out: Array[RaidBStop]) -> void:
 	var c := s.copy()
 	c.stone = true
 	RaidBWalk.advance(c)
-	var who: RaidBUnit = null
+	var inside: Array[RaidBUnit] = []
 	for u in c.on_map():
 		if RaidBWalk.in_place(s.map, u):
-			who = s.units[u.id]
-			break
-	if who == null:
+			inside.append(s.units[u.id])
+	if inside.is_empty():
 		return
+	var who := inside[0]
 	var left := PackedStringArray()
+	var pieces: Array[RaidBUse] = []
 	for w in RaidBWatch.all(s):
 		if RaidBTargets.why(s, w.use) != "":
 			continue
@@ -281,6 +317,7 @@ static func _add_door(s: RaidBState, out: Array[RaidBStop]) -> void:
 		RaidBSpring.spring(q, w.use)
 		if RaidBAhead.prospect(q).value > value:
 			left.append(RaidBNames.piece(s, w.use))
+			pieces.append(w.use)
 	if not s.card_played and Array(s.cards).any(func(k: String) -> bool:
 		var q := s.copy()
 		return k == "OVERCLOCK" or RaidBCards.burn(q, k) == "" and RaidBAhead.prospect(q).value > value):
@@ -290,6 +327,8 @@ static func _add_door(s: RaidBState, out: Array[RaidBStop]) -> void:
 	s.notes.door_step = s.steps
 	var where := "" if not s.is_last() else "to the %s" % RaidBNames.goal(s, who)
 	out.push_front(RaidBStop.at_corner(What.DOOR, s.map.exit, "%s walks in%s next step. You have %s." % [RaidBNames.unit(who), where, ", ".join(left)]))
+	out[0].units = _numbers(inside.filter(func(u: RaidBUnit) -> bool: return not RaidBWalk.in_place(s.map, u)))
+	out[0].pieces = pieces
 
 
 ## What happened by itself in this step: a place fell, a combo, the wired trap, a truck at a roadblock.

@@ -47,7 +47,7 @@ const WEAPON_POST := Vector2(147.0, 76.0)
 ## The post-it of one or two weapons, which have the row to themselves, and its letters; the one that says what they carry, beside the photo.
 const WEAPON_LARGE := Vector2(222.0, 124.0)
 const WEAPON_LARGE_PX := 26
-const CARRY_POST := Vector2(196.0, 118.0)
+const CARRY_POST := Vector2(196.0, 64.0)
 const CARRY_AT := Vector2(296.0, 262.0)
 const WEAPONS_Y := 440.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)

@@ -5,6 +5,7 @@ extends RefCounted
 const _LISTS: Array[StringName] = [
 	&"own", &"bag", &"bricks", &"brick_at", &"blocks", &"traps", &"gates", &"placed_blocks", &"placed_traps",
 	&"hand_blocks", &"hand_traps", &"outside", &"radio", &"twins", &"wires",
+	&"spare_blocks", &"spare_traps", &"hired",
 ]
 
 var _was: Dictionary[StringName, Variant] = {}

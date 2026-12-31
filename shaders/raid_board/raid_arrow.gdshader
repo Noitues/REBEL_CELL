@@ -18,9 +18,10 @@ void vertex() {
 void fragment() {
 	if (UV.x > written) discard;
 	float wave = fract(UV.x / 170.0 - rc_time(TIME) * 1.3);
-	ALBEDO = tone * tone * mix(0.95, 1.9, step(0.7, wave)); // lit, not painted
+	float street = 1.0 - step(30.0, over);
+	ALBEDO = mix(tone * tone * mix(0.95, 1.9, step(0.7, wave)), tone * mix(1.7, 3.0, step(0.6, wave)), street) + street * 0.12 * step(0.7, wave); // lit, not painted
 	float grit = rb_cloud(at.xz * 1.6);
 	float torn = rb_noise(at.xz * vec2(5.0, 1.3)) * 0.6 + rb_noise(at.xz * 9.0) * 0.4; // light thrown on rough, wet asphalt: it breaks up
 	float bars = step(0.3, fract((at.x + at.z) * 1.7)); // thrown in lines, as every sign of ours is
-	ALPHA = mix(0.6, 1.0, step(0.55, wave)) * mix(bars * (0.62 + 0.3 * step(0.4, torn)) * (0.75 + 0.25 * step(0.55, grit)), 1.0, step(30.0, over));
+	ALPHA = mix(mix(0.6, 1.0, step(0.55, wave)), 1.0, street) * mix(bars * (0.8 + 0.2 * step(0.4, torn)) * (0.88 + 0.12 * step(0.55, grit)), 1.0, step(30.0, over));
 }
