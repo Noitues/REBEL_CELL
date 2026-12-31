@@ -13,6 +13,7 @@ const FROZEN_PROTO_DIRS: Array[String] = ["res://tools/proto_combat", "res://too
 ## "file name:variable" pairs proven to hold ints, floats, Vector2i, paths or Strings only.
 const ALLOWED: Array[String] = [
 	"city_a2_raster.gd:xs", "city_a2_probe.gd:tp", "city_a2_probe.gd:ts", "na23_lab.gd:tops",  # CITY-A2: scanline x / timings / frontage heights (floats)
+	"b_city_store.gd:files", "b_city_store.gd:below",  # PackedStringArray: names of files and folders
 	"netrun_art_layout.gd:members",  # NA-21: int part indices
 	"content_registry.gd:paths", "save_service.gd:out", "city_mesh_kit.gd:keys",
 	"waves_action.gd:soak", "waves_resolver.gd:out", "waves_fight.gd:want", "waves_bot.gd:q",  # v2 port: PackedInt32Array indices (numeric) / PackedStringArray state keys (text)
