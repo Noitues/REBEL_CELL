@@ -22122,3 +22122,7 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 
 ## 2026-12-31: A raid left in the middle resumes where it was left (orchestrator)
 - TECH_SPEC says so, and else a raid could be tried again for ever. Today it starts over at DEFEND; the raid's moves go into the campaign's save. Comes after batch 29.
+
+## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
+- "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
+- So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
