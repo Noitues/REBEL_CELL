@@ -21,12 +21,11 @@ static func share(c: Control) -> float:
 	var before := await _taken(vp)
 	if not is_instance_valid(c):
 		return -1.0
-	var was := c.modulate
-	c.modulate.a = 0.0
+	RenderingServer.canvas_item_set_visible(c.get_canvas_item(), false)  # there and not on the node: many set their own light in every frame
 	var without := await _taken(vp)
 	if not is_instance_valid(c):
 		return -1.0
-	c.modulate = was
+	RenderingServer.canvas_item_set_visible(c.get_canvas_item(), c.visible)
 	var after := await _taken(vp)
 	var still := 0
 	var its := 0

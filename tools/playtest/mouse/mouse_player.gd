@@ -467,6 +467,11 @@ func _look_at_pictures(seen: Array[Dictionary]) -> void:
 		var key := _eyes._key(c)
 		if c.disabled or _shown.has("dead " + key) or not c.is_visible_in_tree() or _eyes.found.any(func(f: Dictionary) -> bool: return is_instance_valid(f["on"]) and (f["on"] == c or (f["on"] as Node).is_ancestor_of(c))):
 			continue
+		if not _shown.has("maybe " + key):
+			_shown["maybe " + key] = step
+			continue  # it may be on its way out: the next look tells
+		if int(_shown["maybe " + key]) == step:
+			continue
 		_shown["dead " + key] = true
 		_point(_box(c).get_center())
 		var top := get_viewport().gui_get_hovered_control()
