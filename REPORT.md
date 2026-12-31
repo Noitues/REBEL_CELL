@@ -1,5 +1,25 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, FOUR ROOMS IN A STEP: it can be read, sketch stills for your review
+
+**`ee70d15a`** on `claude/helper-rooms`. Wide run on exactly this commit: 1354 tests, 0 failing, 63 pending; schema smoke test passed.
+**Stills:** `stills/rooms_H1b_four_1_first_step.jpg` (four first rooms), `stills/rooms_H1b_four_2_higher.jpg` (two on offer, one over the bridge).
+
+**One change to your proposal:** the two windows of a tower are one above the other, on neighbouring floors, not side by side at one height. Side by
+side each would be half as wide and turned away from us. The model fits exactly: its bridges are three floors apart, so a step has two floors, a bridge
+lies between every two steps, and there is room for nine steps and the crown, the port's ten. A way to the other tower goes over that bridge.
+
+- Rooms, links and choices are the graph's, unchanged. A step's first half stands left, the rest right, counted from the foot up.
+- More than nine steps under the crown would not fit; the climb then says so (`error`).
+- **Calmer lines:** seams down a third, the Core's own DNA windows dimmed, rooms on offer about 2.5 times as bright as the others.
+
+**What these stills are not:** the port's real run. The graph is one I made in its shape (4,4,4,3,4,2,4,3,4 rooms, then the boss) in my own scene
+(`climb_lab --rows=...`). `BStage` is not connected yet, and in the overview up to 34 stickers stand close together; with the port's 24 to 28 it is a
+little better, but I have not judged it.
+
+**Question to you:** may I connect it like this, on the joined tree once its hash is here, handing over in `BStage._open`?
+Until then I go on with the thing with a story for each kind of room.
+
 ## 2026-12-31, THE CLIMB in motion
 
 **`e401b92c`** on `claude/helper-rooms`. Wide run on exactly this commit: 1353 tests, 0 failing, 63 pending; schema smoke test passed.
