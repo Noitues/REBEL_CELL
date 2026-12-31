@@ -1,5 +1,38 @@
 # Report of group runend (newest first)
 
+## Report 18: the way into a run, its weakest joins mended; the playtest bridge; on batch 29
+
+`claude/helper-runend` is at **5a468f4c85**, with your batch 29 (1a3cbdab0) merged in. When hold's script has a hash, I run it first and merge after.
+
+**Checks.** On the merged tree parse is clean and these pass: test_b_run_end 11 tests, test_b_city_page 13, test_b_stage 15, test_tools2_move_coverage 2, test_suite_integrity 8; 0 failing. The wide check of this hash is starting now; its result comes in the next report. `test_playtest_tools` cannot pass on this machine: it needs Windows (`ctypes.windll`).
+
+**The way in, joint by joint** (first run, FOG HARBOR, seed 2; the times are the same before and after):
+
+| Part | Time |
+|---|---|
+| JACK IN until the street's page is up | 6.5 s (later runs: 3.0 s of dive) |
+| ENTER until the fight's page is up | 2.0 s, without rooms' 0.3 s less |
+
+There is no cut in it. Mended:
+
+1. **The runner stayed behind.** The photo faded out as the dive began, and a card stood in the street. Now the photo comes down with the camera and lands in that card.
+2. **The chosen place went dark on the way**, so one fell into any part of the city. Now it stays lit until the street's lights take over.
+3. **NETWORK lay on CRANE YARD's coin** once FOG HARBOR was chosen, and that place could not be pressed. Now it goes up until it lies on no coin that can be taken.
+4. **The runner's card blinked out** for about 0.2 s as the fight's page came in. Now it stands until the page is whole.
+
+**Pairs, 1920x1080, same state and frame** (`films/way_in_*_before.jpg` and `_after.jpg`): `1_network`, `2_way_down_high`, `3_way_down_low`, `4_before_the_street`, `5_runners_card`. The last pair is one frame apart, because the way down ends one frame later at 12 fps; both show the page at the same strength. The film is `films/port_way_in.mp4`.
+
+**The playtest bridge.** While a run's end is in the picture, a tester is offered only what is seen: `to_the_city`, or `continue` at the lost fight. With the report over it, the report's own moves. Three of the run-end tests now go on through that list. I have not played a whole run through the harness.
+
+**Under our mark:** what was taken goes below it now, the mark stays free: `films/port_won_implant.mp4`, filmed anew at 43b7f39359. Its before / after pair follows.
+
+**Files of others I changed:** city's `city_view.gd`, `city_view_look_data.gd` and `b_city_page.gd`, and `world/city_run_way.gd`. City is told. Nothing of rooms.
+
+**Seen and left alone:**
+- With a place chosen, PUT SOMEONE ON A PLACE runs over RAVEN MAST's coin (city is told).
+- From about 1.2 to 1.6 s after ENTER the camera rests before the open store, with a slice of the ring already showing at its left. Rooms are told; their 0.3 s may have dealt with it.
+- The three equal windows at the first choice: rooms do them next.
+
 ## Report 17: wide check of 8d1709373b; one red test that is panels', for 29
 
 `claude/helper-runend` is at **2944d190f0**: what was taken goes round **under** our mark now. test_b_run_end 11 tests, 0 failing; not filmed yet.
