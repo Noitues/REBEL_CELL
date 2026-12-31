@@ -1,5 +1,18 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## ENGLISH AND KEYBOARD ONLY, PREPARED: ad81cdb95, only tools/cleanup/ is new on top of f014b351e
+The change itself is not committed. BY_HAND.md has the order of steps, the list for a hand and the count; english_keyboard.py does the rest (edits.py names what goes).
+- IT TOUCHES 237 files and takes 13 out: 1500 texts put where a call stood, 56 members and 131 exact edits (settings, options, glyphs, prompts, tests). The script takes under a minute.
+- LEFT FOR A HAND: 91 comments that still speak of pads or translation, the merge driver for strings.csv, docs, a look at the screens. I think an hour is enough.
+- THE CONTENT CHANGES TOO: 34 files, mostly payload -> sticker, health -> Integrity. Until now only strings.csv knew these words; now the importer writes them. Import check passes.
+- TWO THINGS YOU DID NOT NAME go with it: the Steam Deck's own first-start settings (text 1.2, city quality), as it is a pad machine; and the focus marks A-219 had left without a use.
+- TRIED on a throw-away tree with the fast tier: 3957 tests, 3 failing. One was a gap in the script (test_motion), mended, and that test passes now. The other two, test_city_pg2 and test_playtest_tools (needs Windows), fail in this container without the change too. The fast tier was not run again as a whole after the mend, only the five scripts it could touch.
+- The runner names four by_mouse leaks (shared_transitions, proto_hybrid, proto_combat, proto_lanewheel); they are there without the change. Not mended.
+- NOT LOOKED AT: title, tutorial, fights, raid. Only three options tabs, which are right.
+- Do it after everybody has joined: whatever is written after today with tr() is found by the script, but edits.py tells you where moved code no longer fits.
+
+NEXT: nothing left on my list. I wait for your word.
+
 ## TO JOIN: FOAM, BOOMERANG, CAR FIRE, FLASHOVER, POWER: f014b351e, with the hub's batch 26 (814cab38e) and walls af65b7e81 merged in
 Your orders of 08:22 and 08:36 for the raid are done. The clean-up script (no gamepad, English only) comes next, in its own report.
 - FOAM alone, 3.1 s: close on whom it catches, the foam climbs the legs, they pull harder. Film: c_foam.
