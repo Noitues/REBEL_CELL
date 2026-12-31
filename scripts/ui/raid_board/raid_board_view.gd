@@ -613,7 +613,7 @@ func _middle_of(what: String) -> Vector2:
 
 
 ## Whether the player has seen what the event is about, though it still plays: its name is there, or, when it has none, it has reached all it
-## catches. Then STEP is there again, and a press goes on.
+## catches. Then a press goes on; STEP itself is seen again when the camera leaves the street.
 func told() -> bool:
 	if not _scene or _waits:
 		return false
@@ -943,11 +943,11 @@ func _move_camera(delta: float) -> void:
 	stage.push(_seen(), smoothstep(0.0, 1.0, _in))
 
 
-## STEP rests while a frame plays, and is slapped on again when it is the player's turn.
+## STEP rests while a frame plays, down in the street to its end, and is slapped on again when it is the player's turn.
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and not told()
+	var plays: bool = _frame["phase"] == "run" and (cues.running() or _waits) and (at_event() or not told())
 	_rests = 0.0 if plays else _rests + delta
 	var dim := plays or _go_dim and _rests < look.go_back
 	if _go_dim and not dim:

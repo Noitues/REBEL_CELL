@@ -865,7 +865,8 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_signal_emitted(view, "go_pressed")
 
 
-func test_step_is_there_again_as_soon_as_all_is_told() -> void:
+## STEP is not shown while the camera is down in the street (DECISIONS.md, 2026-12-31, "one fire for every fire"); a press goes on all the same.
+func test_a_press_goes_on_as_soon_as_all_is_told_and_step_waits_for_the_map() -> void:
 	var view := _open("turn")
 	var i := _frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty())
 	view.show_frame(i - 1, true)
@@ -876,7 +877,8 @@ func test_step_is_there_again_as_soon_as_all_is_told() -> void:
 	assert_true(view.cues.running(), "and the rest still plays")
 	_run_on(view, view.look.go_back + 0.1)
 	assert_true(view.cues.running())
-	assert_false(view._go_dim)
+	assert_true(view._go_dim, "no STEP over the close picture")
+	assert_almost_eq(view.go.modulate.a, 0.0, 0.01)
 	view.go.pressed.emit()
 	assert_signal_emit_count(view, "go_pressed", 1, "one press goes on")
 
