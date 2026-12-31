@@ -194,7 +194,7 @@ func headline() -> String:
 func subline() -> String:
 	var c: BCampaignState = gs.c
 	if c.result == "won":
-		return "%d of %d hacks extracted. The corp HQ street was breached at Heat %d." % [c.hacks.size(), gs.cr.hacks.size(), c.heat]
+		return "%d of %d hacks extracted. The corp HQ street was breached at Heat %d." % [c.hacks.size(), gs.hacks_about().size(), c.heat]
 	match c.end_kind:
 		"hq":
 			if c.raids.is_empty():
@@ -666,7 +666,7 @@ func _build_heat() -> void:
 func _build_hacks() -> void:
 	var c: BCampaignState = gs.c
 	var box := _field(7, F_HACKS, "HACKS EXTRACTED")
-	var list: Array = gs.cr.hacks
+	var list: Array = gs.hacks_about()
 	for i in list.size():
 		var id: String = String((list[i] as Dictionary)["id"])
 		var got: bool = c.hacks.has(id)

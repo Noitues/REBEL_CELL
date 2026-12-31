@@ -29,6 +29,7 @@ const FACADE_SIZE := Vector2(950, 535)
 const SHEET_SIZE := Vector2(212, 212)
 const SHEET_PITCH := 242.0
 const SHEET_X := 23.0
+const SPRAY_LIT := 1.75  ## a rarity's spray is mixed for white paper: on the dark board so much lighter
 const SHEET_TOP := 50.0
 const SHEET_COLUMNS := 3
 const TAG_FOOT := Vector2(0.24, 0.93)
@@ -104,6 +105,9 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 		var card := BRewardSticker.new().setup(k, 0, _face(k), SHEET_SIZE)
 		card.name = "Sheet_" + k
 		card.position = Vector2(SHEET_X + i * SHEET_PITCH, SHEET_TOP)
+		if card.halo_layer != null:
+			card.halo_layer.self_modulate = Palette.NO_TINT * SPRAY_LIT
+			card.halo_layer.self_modulate.a = 1.0
 		board.add_child(card)
 		var tag := _take_tag("buy", k, "TAKE", gs.ss.sticker_price(k), why, i)
 		tag.hang_at(card.position + SHEET_SIZE * TAG_FOOT)

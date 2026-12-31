@@ -13,6 +13,10 @@ const PEN_CTX_MARK := "forecast_pen"
 const PEN_CTX_STRIKE := "forecast_strike"
 ## Flattening step for the strokes (frame px), about the kit pen.json's sampling.
 const FLATTEN_PX := 3.0
+## In the fight (a model that is "quiet") the pen is a finer one than the kit's.
+const QUIET_K := 0.6
+const NEW_PX := 44.0  ## the new number, where the old one stood
+const TO_COME_PX := 40.0  ## a status on its way: its picture alone
 
 
 ## {svg: penLayer fragment, strokes: [pen.json strokes], glyphs: the glyph icons alone (a fragment)}. `marks` = false draws the arches
@@ -33,12 +37,22 @@ static func build(m: Dictionary, marks: bool = true) -> Dictionary:
 	return acc
 
 
+## The forecast changes the health or the owner of wedge `i`: the pencil writes its number anew.
+static func changes(m: Dictionary, i: int) -> bool:
+	if not m.has("reach") or not m.has("forecast") or not bool(m.get("pen_marks", true)):
+		return false
+	var w: Dictionary = m["wedges"][i]
+	var n: Dictionary = m["forecast"]["wedges"][i]
+	return String(w["side"]) != String(n["side"]) or int(w["hp"]) != int(n["hp"])
+
+
 # ---------- arches (wv3.js forecastArches3 + archSvg3 at p = 1) ----------
 
 static func _arches(m: Dictionary, acc: Dictionary) -> void:
 	var g: Dictionary = FwWheelSvg.glyphs()
 	var wv: Dictionary = g["WV"]
-	var pen_w: float = float(g["SA"]["penW"])
+	var quiet := bool(m.get("quiet", false))
+	var pen_w: float = float(g["SA"]["penW"]) * (QUIET_K if quiet else 1.0)
 	var geo: Dictionary = m.get("geometry", {})
 	var r0: float = float(geo.get("R0", 146))
 	var ws: Array = m.get("wedges", [])
@@ -53,7 +67,7 @@ static func _arches(m: Dictionary, acc: Dictionary) -> void:
 			var b: float = a + (fposmod(fposmod(bt - a, 360.0) + 540.0, 360.0) - 180.0)
 			if bool(it["help"]):
 				var gv: int = int((it["gain"] as Dictionary).get(j, 0))
-				if gv == 0:
+				if gv == 0 or quiet:  # the new health counts it in
 					continue
 				var sd: float = -1.0 if b < a else 1.0
 				var p: Vector2 = _pt(geo, r0 - 24, b - sd * 7)
@@ -70,7 +84,7 @@ static func _arches(m: Dictionary, acc: Dictionary) -> void:
 			_path(acc, _pts_d(pts), col, w, PEN_CTX_ARCH, i, pts)
 			var ah: Array[Vector2] = _arrow(pts, 15.0 if bool(it["heavy"]) else 12.0)
 			_path(acc, "M%s,%s L%s,%s L%s,%s" % [FwWheelSvg.f1(ah[0].x), FwWheelSvg.f1(ah[0].y), FwWheelSvg.f1(ah[1].x), FwWheelSvg.f1(ah[1].y),
-				FwWheelSvg.f1(ah[2].x), FwWheelSvg.f1(ah[2].y)], col, maxf(3.4, w), PEN_CTX_ARCH, i, ah)
+				FwWheelSvg.f1(ah[2].x), FwWheelSvg.f1(ah[2].y)], col, w if quiet else maxf(3.4, w), PEN_CTX_ARCH, i, ah)
 
 
 ## The forecast arch from wedge angle a to b (archPts3): a shallow quadratic inside the inner rim, or a rim-hugging bulge past 75 degrees.
@@ -137,9 +151,13 @@ static func _marks(m: Dictionary, w: Dictionary, acc: Dictionary, strike: Dictio
 		var gain: String = side1 if flip else (_other(side0) if hp1 < hp0 else side0)
 		var pc: String = String(wv["you"] if gain == "ours" else wv["corp"])
 		var sp: Array[Vector2] = [Vector2(hpp.x - 18, hpp.y + 10), Vector2(hpp.x + 18, hpp.y - 10)]
+		var quiet := bool(m.get("quiet", false))
+		if quiet:
+			var op: Vector2 = _pt(geo, float(ra["hp"]), a + FwWheelSvg.OLD_DEG)
+			sp = [op + Vector2(-13.0, 7.0), op + Vector2(13.0, -7.0)]
 		_path(strike, "M%s,%s L%s,%s" % [FwWheelSvg.f1(sp[0].x), FwWheelSvg.f1(sp[0].y), FwWheelSvg.f1(sp[1].x), FwWheelSvg.f1(sp[1].y)],
-			pc, pen_w * 0.8, PEN_CTX_STRIKE, i, sp)
-		var pp: Vector2 = _pt(geo, float(ra["hp"]) + 4, a + 9)
+			pc, pen_w * 0.8 * (QUIET_K if quiet else 1.0), PEN_CTX_STRIKE, i, sp)
+		var pp: Vector2 = hpp if quiet else _pt(geo, float(ra["hp"]) + 4, a + 9)
 		if flip:
 			var cx: float = float(geo.get("cx", 960))
 			var cy: float = float(geo.get("cy", 468))
@@ -147,7 +165,7 @@ static func _marks(m: Dictionary, w: Dictionary, acc: Dictionary, strike: Dictio
 				_sector_pts(geo, a - 15.6, a + 15.6, r0 - 4, r1 + 6))
 			var tp: Vector2 = _pt(geo, float(ra["icon"]) + 22 if cs.size() > 0 else float(ra["st"]) + 20, a)
 			_text(acc, tp.x, tp.y + 14, "TAKE" if side1 == "ours" else "LOSE", pc, 38, -8.0, "middle", PEN_CTX_MARK, i)
-		_text(acc, pp.x, pp.y + 13, str(hp1), pc, 38, 0.0, "middle", PEN_CTX_MARK, i)
+		_text(acc, pp.x, pp.y + (NEW_PX * 0.36 if quiet else 13.0), str(hp1), pc, NEW_PX if quiet else 38.0, 0.0, "middle", PEN_CTX_MARK, i)
 	if flip:
 		return
 	var spots: Array[Vector2] = []
@@ -159,6 +177,14 @@ static func _marks(m: Dictionary, w: Dictionary, acc: Dictionary, strike: Dictio
 		var b0: int = int((w["statuses"] as Dictionary).get(k, 0))
 		var b1: int = int((n["statuses"] as Dictionary).get(k, 0))
 		if b1 <= b0:
+			continue
+		if bool(m.get("quiet", false)):  # its picture, if it is not on the wedge yet; how many, the right button says
+			if b0 == 0:
+				var at: Vector2 = _pt(geo, float(ra["st"]), a + (((cs.size() - 1) / 2.0 + 1 + mm) * 13 if cs.size() > 0 else mm * 13.0))
+				var soon: String = FwWheelSvg.glyph(String(g["SGLY"][k]), at.x, at.y, TO_COME_PX, String(wv["you"] if _other(side0) == "ours" else wv["corp"]), String(wv["ink"]), false)
+				acc["svg"] = String(acc["svg"]) + soon
+				acc["glyphs"] = String(acc["glyphs"]) + soon
+				mm += 1
 			continue
 		var pc2: String = String(wv["you"] if _other(side0) == "ours" else wv["corp"])
 		var ex: int = -1

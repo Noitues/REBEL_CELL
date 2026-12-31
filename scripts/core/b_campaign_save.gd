@@ -76,7 +76,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
 		"netrunFight": gs.netrun_fight, "raidUpgrades": 1 if gs.old_raid_out else 0, "signatureDraft": 1 if gs.draft_signature else 0, "guidedFirst": 1 if gs.guided_first else 0,
-		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from}
+		"shopGoods": gs.fw_goods_from, "raidsFrom": gs.raids_from, "powerHack": 1 if gs.power_hack else 0}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -143,6 +143,7 @@ static func _load(d: Variant, K: TakeoverContent, RK: RaidContent, city_maker: C
 	gs.guided_first = int(d.get("guidedFirst", 0)) == 1  # FWB36: a save without the key had no guided fight
 	gs.old_raid_out = int(d["version"]) >= 15 and int(d.get("raidUpgrades", 0)) == 1
 	gs.fw_goods_from = goods_from
+	gs.deal_power_hack(int(d.get("powerHack", 1)) == 1)  # a save without the key had it
 	gs.c.fw_goods = false
 	gs.goods_step()
 	gs.raids_from = int(d["raidsFrom"]) if d.has("raidsFrom") else BCampaignSession.NEVER  # NEVER: without signatures and with the browser's evidence

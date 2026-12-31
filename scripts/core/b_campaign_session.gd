@@ -174,6 +174,8 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	C.credits = g.K.lv("creditsStart")
 	C.screen = BCampaignState.SCREEN_OPS
 	g.gen_city()
+	if g.fw_goods_from == 0:  # nobody in the four-wedge fight reads it
+		g.deal_power_hack(false)
 	if p_city_maker.is_valid() and g.city_cfg.city_mode:
 		C.city_mode = true
 		C.city_seed = RngStreams.city_seed_for(C.seed)
@@ -280,6 +282,9 @@ var guided_done: bool = false
 ## From which input on the street's shop sells for the four-wedge deck (`FwSeamConfigData.shop_goods`): 0 in a new campaign, later in one begun before
 ## there was such a shop (what was played before replays by the old rules), NEVER: not at all.
 var fw_goods_from: int = 0
+## The hack that gives a POWER card lies at a site of this campaign (campaigns begun before it was taken off the list).
+var power_hack: bool = true
+var _power_site: String = ""  ## where it was dealt, "" when at none
 const NEVER := -1
 ## From this input on raids are made as today (`BCampaignState.raids_now`): 0 for a new campaign; for one that was saved before, what it had played by then.
 var raids_from: int = 0
@@ -713,6 +718,27 @@ func inject_raid(rec: Dictionary) -> void:
 	log.append({"n": inputs.size(), "move": "bot:raid_setup", "ok": true, "screen": c.screen})
 
 
+## With `on` the POWER hack lies where the city dealt it, else that site gives no hack. Draws nothing.
+func deal_power_hack(on: bool) -> void:
+	power_hack = on
+	var power := StreetSession.hack_of(StreetSession.HACK_POWER)
+	var at: int = Array(cr.hacks).find_custom(func(h: Dictionary) -> bool: return String(h["id"]) == power)
+	for s in c.sites:
+		if s["hack"] != null and int(s["hack"]) == at:
+			_power_site = String(s["id"])
+		if String(s["id"]) == _power_site:
+			s["hack"] = at if on else null
+
+
+## The hacks there are to find in this campaign, each {id, name, text}.
+func hacks_about() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for h: Dictionary in cr.hacks:
+		if power_hack or String(h["id"]) != StreetSession.hack_of(StreetSession.HACK_POWER):
+			out.append(h)
+	return out
+
+
 func _goods_start() -> void:
 	c.fw_goods = false
 	fw_goods_from = inputs.size() if fw_perks() and FwSeamConfigData.shipped().shop_goods else NEVER
@@ -770,6 +796,7 @@ func restart() -> Variant:
 	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight, fw_goods_from == 0)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
 	g2.old_raid_out = old_raid_out
+	g2.deal_power_hack(power_hack)
 	g2.fw_goods_from = mini(fw_goods_from, restart_at)
 	g2.c.fw_goods = false
 	g2.goods_step()

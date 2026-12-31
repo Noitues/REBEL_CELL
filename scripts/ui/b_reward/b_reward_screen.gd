@@ -380,7 +380,7 @@ func skip_mode() -> bool:
 	return not all_resolved()
 
 
-## PTR1 RW11: SKIP: every reward still unresolved is skipped (picks already selected stay); the sticker then reads CONTINUE.
+## PTR1 RW11: SKIP: every reward still unresolved is skipped (picks already selected stay).
 func skip_rest() -> bool:
 	var o: StreetOfferState = gs.c.offer if gs != null else null
 	if o == null or _flying or all_resolved():
@@ -395,12 +395,10 @@ func skip_rest() -> bool:
 	return true
 
 
-## The foot sticker and [SPACE]: SKIP the rest while something is unresolved, else send the picks (CONTINUE).
+## The foot sticker and [SPACE]: sends the picks; what is still open is skipped (the sticker says SKIP then, else CONTINUE).
 func _press_continue() -> void:
-	if skip_mode():
-		skip_rest()
-	else:
-		confirm()
+	skip_rest()
+	confirm()
 
 
 ## HOOK (art's AcidHalo.frame_on): the control the single halo frames now (the selected pick), null when none.
@@ -864,22 +862,36 @@ func _build_print(y: float) -> float:
 	return y
 
 
-## The log of the fight just won, only what there is to tell: credits stolen, integrity lost, Heat raised. Returns the y under it.
+## The credits the last fight brought. While the page tells them they are its one figure for credits (BGame leaves out what the cell has).
+static func stolen(c: BCampaignState) -> int:
+	return int(c.last.get("credWin", 0)) + int(c.last.get("credFast", 0)) + int(c.last.get("credOver", 0))
+
+
+## What the fight took, one small line in the pencil's hand: its turns, and the health it cost.
+static func told_fight(turns: int, lost: int) -> String:
+	var say := "won in %d %s" % [turns, "turn" if turns == 1 else "turns"]
+	return say if lost <= 0 else say + ", %d health lost" % lost
+
+
+## The log of the fight just won, only what there is to tell: what it took, credits stolen, Heat raised. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var lost: int = maxi(0, _integrity(int(s.hp_at.get(n.layer, s.hp))) - _integrity(s.hp)) if n != null else 0
-	var stolen: int = int(rec.get("credWin", 0)) + int(rec.get("credFast", 0)) + int(rec.get("credOver", 0))
 	var rows: Array[Array] = []  # [row id, what, the value, the value's ink]
-	if stolen > 0:
-		rows.append(["stolen", "credits stolen", "+$%d" % stolen, Palette.CELL_ACID])
-	if lost > 0:
-		rows.append(["integrity", "integrity lost", "-%d" % lost, Palette.HARM_INK])
+	if stolen(c) > 0:
+		rows.append(["stolen", "credits stolen", "+$%d" % stolen(c), Palette.CELL_ACID])
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", "heat raised", ContentText.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
+	if c.fturns > 0:
+		var took: Label = BNotebookLook.small(told_fight(c.fturns, lost), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+		took.name = "Took"
+		took.position = Vector2(BNotebookLook.LEFT_X, y)
+		_left.add_child(took)
+		y += HLOG_STEP
 	for r in rows:
 		var row := Control.new()
 		row.name = "Log_" + String(r[0])

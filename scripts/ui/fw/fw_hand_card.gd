@@ -84,6 +84,7 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 func _fade_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = FADE_SHADER
+	m.set_shader_parameter(&"red", Palette.PENCIL_THREAT)
 	return m
 
 
