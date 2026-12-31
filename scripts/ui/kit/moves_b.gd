@@ -161,10 +161,9 @@ static func _map(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
 			v.emit_signal("hq_requested")
 			return ""))
-		for tab in BWorkshopScreen.TABS:
-			moves.append(GameMoves.mv("open_" + tab, "HQ " + tab.to_upper(), func(_a: Dictionary) -> String:
-				v.emit_signal("workshop_requested", tab)
-				return ""))
+		moves.append(GameMoves.mv("open_market", "MARKET (WAR CHEST, its ARMORY)", func(_a: Dictionary) -> String:
+			v.emit_signal("workshop_requested", BWorkshopScreen.TAB_WEAPONS)
+			return ""))
 	if moves.is_empty():
 		return {"screen": "map", "waiting": "no site can be run and no cell can move"}
 	return {"screen": "map", "moves": moves}

@@ -1018,6 +1018,13 @@ func open_hq() -> void:
 	hq.connect("closed", _close_overlay)
 
 
+## The city map's MARKET door: HQ, with WAR CHEST taken up and open at its ARMORY.
+func open_market() -> void:
+	open_hq()
+	if overlay != null:
+		overlay.call("to_market")  # by name: this script is loaded before the screens' looks are
+
+
 ## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_WEAPONS / TAB_TALENTS / TAB_DOSSIER) over the
 ## shown screen (the map: its CREW / MARKET doors). Its moves go through the session and come back to it as
 ## `show_result`; a sibling tab opens that screen, the DEFENSE door the HQ upgrades (`open_hq`), ESC closes; a move that
@@ -1100,7 +1107,7 @@ func _set_view(sc: Script) -> void:
 		if view.has_signal("hq_requested"):
 			view.connect("hq_requested", open_hq)
 		if view.has_signal("workshop_requested"):
-			view.connect("workshop_requested", open_workshop)
+			view.connect("workshop_requested", open_market.unbind(1))
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)
 
