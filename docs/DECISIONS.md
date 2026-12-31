@@ -21539,7 +21539,6 @@ Open questions for the designer:
 - Our HQ holds in every raid that came for it and left something of it, not only in the last one (`RaidLiveAfter.holds`): it is shown hurt, by its share of the floors, and gets our sticker. Before, any HQ that lost health was shown going dark and falling apart.
 - When somebody stayed and is caught, the catch keeps its 0.9 s and all round it goes faster (`person_pace`: twice at first, five times once a report has been seen; the camera's ways and the offers never more than twice, so that nothing looks cut).
 - A play that may stay lies as near to its place as nothing covers it: not under the evidence bar, NEXT, a site's sign or a person. A thin line leads back to its place.
-- Their order in the city blacks out the same groups as the board will.
 - Their report ends with one line for each named combo and how often it was made (`RaidBTally`).
 - The stops near the site, at its door, for a roadblock to move and for somebody who is freed ring whom they are about; no word goes with them.
 
