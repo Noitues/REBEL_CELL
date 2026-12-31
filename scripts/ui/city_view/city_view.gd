@@ -63,6 +63,7 @@ var _cut_at := Vector3.ZERO  # where the camera stood when the dashes were laid
 var _tip := ""
 var _tip_at := Vector2.ZERO
 var _dirty := true
+var _beat := 0.0
 
 
 ## `ground`: the city it is drawn on, when somebody else holds it (the World); else it brings its own.
@@ -302,7 +303,7 @@ func _light() -> void:
 		if id == marks.hot:
 			k = look.lamp_hot
 		moves.go("lamp%d" % id, k, 0.1)
-	var dark := look.raid_dark if not _raid().is_empty() else 0.0
+	var dark := look.raid_dark if not _raid().is_empty() else look.finale_dark if model.finale() else 0.0
 	moves.go("dark", maxf(dark, look.market_dark if choice.market else 0.0), look.dark_seconds)
 	_dirty = true
 
@@ -338,6 +339,17 @@ func _process(dt: float) -> void:
 	if moves.step(dt) or _dirty or hand.held != NOBODY:
 		_dirty = false
 		_apply()
+	_flicker(dt)
+
+
+## Our HQ is nearly down: its sign turns red and pink again and again, slower than the flash limit; with reduced motion it is red.
+func _flicker(dt: float) -> void:
+	var low := marks.health <= look.home_low
+	_beat = fmod(_beat + dt, look.home_flicker.x + look.home_flicker.y) if low and not _instant() else 0.0
+	var red := low and _beat < look.home_flicker.x
+	if red != marks.home_red:
+		marks.home_red = red
+		marks.queue_redraw()
 
 
 ## Draws all as `moves` and `choice` stand.
@@ -437,7 +449,7 @@ func _lamps() -> void:
 	var out := []
 	for id in model.places():
 		var p := stage.at(id)
-		out.append(Vector4(p.x, p.y, look.lamp_reach, (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * lamp_share))
+		out.append(Vector4(p.x, p.y, look.lamp_reach * (look.finale_reach if id == CityViewModel.THEIRS else 1.0), (moves.at("lamp%d" % id) + look.call_light * moves.at("call%d" % id)) * moves.at("come%d" % id, 1.0) * lamp_share))
 	stage.set_spots(out)
 
 
@@ -497,7 +509,7 @@ func _draw_plan() -> void:
 	if choice.market and hand.hot >= 0 and hand.hot < model.goods.size() and not hand.goods[hand.hot].shut:
 		if model.goods[hand.hot]["do"] == "repair":
 			_pencil.circle("aim", marks.px(CityViewModel.HOME) + Vector2(0, 8), Vector2(58, 44), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
-		else:
+		elif model.goods[hand.hot]["do"] == "recruit":
 			_pencil.circle("aim", hand._tab(0).get_center(), Vector2(30, 19), GreasePencilMark.Ink.PLAN, 3, PencilSet.AUTO, true)
 	if marks.why.size() == 2:  # why the photo pointed at is locked: dashes to the next raid on the Heat line
 		_pencil.stroke("why", _dashed(marks.why[0], marks.why[1]), GreasePencilMark.Ink.PLAN, 1.0, 0.0, false, 7, false)
@@ -743,7 +755,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var used := true
 	match k.keycode:
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 			var slot := k.keycode - KEY_1
 			if choice.market:
 				_buy(slot)

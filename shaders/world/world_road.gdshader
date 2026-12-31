@@ -8,6 +8,11 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform float kerb = 10.0;
 uniform float wall = 15.0;
+uniform sampler2D wall_light : filter_linear, repeat_disable, hint_default_black; // see world_skin
+uniform float shop_throw = 0.5;
+uniform float shop_reach = 19.0;
+uniform float car_long = 10.5;
+uniform vec3 lead = vec3(0.0); // see world_low: x = how strongly its traffic shines from afar
 varying vec3 at;
 
 void vertex() {
@@ -47,20 +52,31 @@ void fragment() {
 	float pool = length(l * vec2(1.0, 1.5));
 	col += ws_night(vec3(1.0, 0.72, 0.42), 0.0) * ws_fallen(s.x) * (pool < 5.0 ? 0.055 : (pool < 10.0 ? 0.022 : 0.0));
 	col = wb_ground(col, vec2(s.x, wall - s.y), max(w.x, w.y));
-	// traffic: long lights that pass, tail lights one way and head lights the other
-	for (int i = 0; i < 6; i++) {
-		float lane = 7.0 - float(i) * 3.6 - (i > 2 ? 2.0 : 0.0), dir = i % 2 == 0 ? 1.0 : -1.0;
-		float run = s.x * dir - rc_time(TIME) * (30.0 + 9.0 * ws_hash(vec2(float(i), 4.0))), cell = floor(run / 88.0), f = run - cell * 88.0;
-		float seed = ws_hash(vec2(cell, float(i))), here = step(0.2, seed), off = abs(s.y - lane);
-		vec3 lamp = dir > 0.0 ? vec3(1.0, 0.24, 0.13) : (seed > 0.75 ? vec3(0.72, 1.0, 0.45) : vec3(1.0, 0.86, 0.55));
-		float body = here * step(8.0, f) * step(f, 8.0 + 34.0 * seed);
-		col = mix(col, lamp * 1.15, body * (1.0 - smoothstep(0.32, 0.32 + w.y, off)));
-		col += lamp * 0.05 * body * step(off, 1.7);
+	// what the shops and signs throw lies long on the wet ground, in stripes towards the eye, brighter where water stands
+	float away = (wall - s.y) / shop_reach;
+	if (away < 1.0) {
+		vec3 shine = texture(wall_light, vec2((s.x + ripple * 3.0) / 1024.0 + 0.5, 4.0 / 128.0)).rgb;
+		float stripe = 0.55 + 0.45 * step(0.42, ws_noise(vec2(s.x * 0.8, s.y * 0.05)));
+		col += shine * shine * 2.0 * ws_fallen(s.x) * floor((1.0 - away) * (1.0 - away) * 7.0 + 0.6) / 7.0 * stripe * mix(0.35, 1.0, puddle) * shop_throw * (1.0 - street_dark);
+	}
+	// traffic: a car's light on the ground, tail lights behind the one way and head lights before the other (the cars: world_car)
+	for (int i = 0; i < WS_LANES; i++) {
+		vec3 lane = ws_lane(i);
+		float off = abs(s.y - lane.x);
+		if (off > 2.2) continue;
+		float run = s.x * lane.y - rc_time(TIME) * lane.z, cell = floor(run / WS_CELL), f = run - cell * WS_CELL;
+		vec3 car = ws_car(cell, i);
+		float along = lane.y > 0.0 ? car.x - f : f - car.x - car_long; // metres behind it, or before it
+		if (car.z < 0.5 || along < 0.0 || along > car.y) continue;
+		vec3 lamp = lane.y > 0.0 ? vec3(1.0, 0.12, 0.1) : vec3(1.0, 0.86, 0.58);
+		float fade = floor((1.0 - along / car.y) * 5.0 + 0.9) / 5.0;
+		col += lamp * fade * ((abs(off - 1.1) < 0.35 ? 0.9 : 0.0) + (off < 1.9 ? 0.16 : 0.0)) * mix(0.6, 1.0, puddle);
 	}
 	// its rim is the city's own ground: no edge to be seen while it grows, nor at its near side
 	vec2 m = at.xz * 10.0, tile = abs(fract(m / 9.0) - 0.5) * 9.0;
 	vec3 ground = vec3(0.012, 0.012, 0.02) * (0.65 + 0.7 * ws_noise(m * 0.06)) * (0.85 + 0.3 * step(0.5, ws_hash(floor(m / 9.0)))) * (1.0 - 0.5 * smoothstep(4.2, 4.5, max(tile.x, tile.y)));
 	col = mix(ground, col, smoothstep(0.0, 90.0, ahead) * smoothstep(0.0, 60.0, s.y + street_near));
 	ALBEDO = ws_haze(col * ws_power(at.xz), VERTEX.z, 0.0);
+	if (lead.x > 0.0) ALBEDO += ws_stream(s, rc_time(TIME), w.x) * lead.x * 0.5;
 	ALPHA = 1.0;
 }

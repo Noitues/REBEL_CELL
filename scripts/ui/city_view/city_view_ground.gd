@@ -12,6 +12,8 @@ const LAMPS := 8
 const FIRES := 12
 ## Into how many equal shares of its ground a district is cut for its front.
 const SHARES := 20
+## A front that has left its district behind (metres).
+const FAR := 1e7
 
 var look: CityViewLookData
 var camera := CityIsoCamera.new()
@@ -22,11 +24,21 @@ var _mats: Array[ShaderMaterial] = []
 
 var _smoke := MultiMeshInstance3D.new()
 var _sites: Dictionary = {}
+var _pins: PackedVector2Array = []
 var _map: Image
 var _map_from := 0.0
 var _map_wide := 1.0
+## Every fourth point of the district map (metres), by the district it is in.
+var _ground: Dictionary[int, Array] = {}
+## The same, only where houses are.
+var _built: Dictionary[int, Array] = {}
 var _fronts := PackedVector4Array()
+var _quarters := PackedVector4Array()
 var _reach: Dictionary = {}
+## How much of a map the picture is (`set_on_map`).
+var map_share := 0.0
+## The border of our ground.
+var outline: CityOutline
 ## Their HQ.
 var tower: GenomeCore
 
@@ -68,7 +80,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 	camera.viewport = screen
 	CityMeshes.of_session().open(path, RaidBoardView.LOOK)
 	var far := CityMeshes.of_session().borrow_far()
-	var meshes := {"soil": far.soil, "road": far.road, "mass": far.mass}
+	var meshes := {"soil": far.soil, "road": far.road}
 	_map = map.get_image()
 	_map_from = from
 	_map_wide = to - from
@@ -79,15 +91,28 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		m.set_shader_parameter(&"map_from", from * look.metre)
 		m.set_shader_parameter(&"map_wide", (to - from) * look.metre)
 		m.set_shader_parameter(&"metre", look.metre)
+		m.set_shader_parameter(&"quarter_map", far.quarters.texture())
+		m.set_shader_parameter(&"quarter_at", Vector2(CityBlockMap.FROM, CityBlockMap.WIDE) * look.metre)
 		_mats.append(m)
 		var node := MeshInstance3D.new()
 		node.name = key.capitalize()
-		node.mesh = meshes[key]
+		node.mesh = meshes.get(key)
 		node.material_override = m
 		_view.add_child(node)
+		if key == "mass":
+			for tile in far.masses:
+				var part := MeshInstance3D.new()
+				part.mesh = tile
+				part.material_override = m
+				node.add_child(part)
 	_all(&"their_life", look.their_life)
 	for key: StringName in [&"neon_life", &"traffic_life", &"bank_life", &"their_blocks", &"guide_life", &"water_life", &"our_gain"]:
 		_all(key, look.get(key))
+	_quarters = _hues()
+	_all(&"our_quarters", _quarters)
+	_all(&"quarter_ink", look.quarter_ink * look.metre)
+	outline = CityOutline.new(_map, from, to, far.blocks)
+	set_on_map(1.0)
 	_all(&"front_wide", look.front_edge * look.metre)
 	_all(&"front_cluster", look.front_cluster * look.metre)
 	_all(&"front_late", look.front_late)
@@ -110,7 +135,16 @@ func set_places(model: CityViewModel) -> void:
 	var small := 1.0 - clampf((model.ours.size() - 1.0) / (look.our_glow_until - 1.0), 0.0, 1.0)
 	var home := self.at(CityViewModel.HOME) * look.metre
 	_all(&"our_glow", Vector4(home.x, home.y, look.our_glow.x * look.metre, look.our_glow.y * small))
+	for id in _quarters.size():
+		_quarters[id].w = 1.0 if id in model.scars else 0.0
+	_all(&"our_quarters", _quarters)
 	tower.position = Vector3(self.at(CityViewModel.THEIRS).x, 0, self.at(CityViewModel.THEIRS).y) * look.metre
+	var pins: PackedVector2Array = []  # round every place the city is quiet: its pin has to read
+	for id: int in _sites:
+		pins.append(self.at(id))
+	if pins != _pins:
+		_pins = pins
+		_all(&"quarter_map", CityMeshes.of_session().borrow_far().quarters.texture(pins, look.calm_reach))
 	var at: Array[Vector3] = []  # x, z in metres, how thick
 	for id in model.fires:
 		for i in 3:
@@ -128,6 +162,21 @@ func set_places(model: CityViewModel) -> void:
 		var k := lerpf(0.6, 1.0, RaidBoardEffects.luck(i + 17)) * (1.5 if at[i].z > 0.9 else 1.0)
 		_smoke.multimesh.set_instance_transform(i, Transform3D(face.scaled(Vector3.ONE * k), Vector3(at[i].x, 40.0, at[i].y) * look.metre))
 		_smoke.multimesh.set_instance_custom_data(i, Color(RaidBoardEffects.luck(i + 3), at[i].z, 0, 0))
+
+
+## How much of what only the map shows is there: our quarters' hues, the line round our ground, the scars (0 to 1).
+func set_on_map(share: float) -> void:
+	map_share = share
+	_all(&"on_map", share)
+
+
+## The hue of each district as light.
+func _hues() -> PackedVector4Array:
+	var out := PackedVector4Array()
+	for hue in CityHues.pick(_map, MOST, look.our_hues.size()):
+		var c := look.our_hues[hue].srgb_to_linear()
+		out.append(Vector4(c.r, c.g, c.b, 0.0))
+	return out
 
 
 ## The city is drawn at the window's own pixels, not at the size it is laid out in.
@@ -173,14 +222,24 @@ func set_home_light(metres: float, strength: float) -> void:
 ## the houses, a cluster at a time. Less share: it runs back. `wakes`: the same front, without the heat, turns shut ground into theirs.
 func set_front(id: int, from: Vector2, share: float, wakes: bool = false) -> void:
 	var behind := look.front_edge * (1.5 + look.front_late)  # so that the last houses are lit at the end
-	var far := 1e6 if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
+	var far := FAR * look.metre if share >= 1.0 else (reach(id, from, share) + behind * share) * look.metre if share > 0.0 else 0.0
 	run_front(id, from, far / look.metre, wakes)
+
+
+## No front is still on its way over district `id`: all of it is as it will be.
+func is_run_out(id: int) -> bool:
+	return _fronts[id].w != 1.0 or _fronts[id].z >= FAR * look.metre
 
 
 ## The same, the front `metres` from where it started: districts that share a front share the number.
 func run_front(id: int, from: Vector2, metres: float, wakes: bool = false) -> void:
 	_fronts[id] = Vector4(from.x * look.metre, from.y * look.metre, metres * look.metre, 2.0 if wakes else 1.0)
 	_all(&"fronts", _fronts)
+
+
+## Whether anything of district `id` is lit by a front that has run there.
+func has_front(id: int) -> bool:
+	return _fronts[id].w == 1.0 and _fronts[id].z > 0.0
 
 
 ## One front over many districts: the power of all `ids` has come `metres` far from `from`. `rest`: also over the ground that is nobody's (the whole city is won);
@@ -222,14 +281,11 @@ func set_tower(bars: Array[bool], gate: float) -> void:
 func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 	var key := Vector3(id, from.x, from.y)
 	if not _reach.has(key):
-		var all: Array[float] = []
-		var step := _map_wide / _map.get_width()
-		for y in range(0, _map.get_height(), 4):
-			for x in range(0, _map.get_width(), 4):
-				var c := _map.get_pixel(x, y)
-				if c.g > 0.5 and roundi(c.r * 255.0) == id + 1:  # where houses are
-					all.append(from.distance_to(Vector2(_map_from + x * step, _map_from + y * step)))
-		IdSort.sort_ids(all)
+		_read_map()
+		var all := PackedFloat32Array()
+		for q: Vector2 in _built.get(id, []):
+			all.append(from.distance_to(q))
+		all.sort()  # numbers, no ids
 		var cuts := PackedFloat32Array()
 		for i in SHARES + 1:
 			cuts.append(0.0 if i == 0 or all.is_empty() else all[(all.size() - 1) * i / SHARES])
@@ -241,14 +297,28 @@ func reach(id: int, from: Vector2, share: float = 1.0) -> float:
 
 ## The spot of district `id` (metres) that is nearest to `p`.
 func edge_towards(id: int, p: Vector2) -> Vector2:
+	_read_map()
 	var best := at(id)
+	var least := p.distance_squared_to(best)
+	for q: Vector2 in _ground.get(id, []):
+		if p.distance_squared_to(q) < least:
+			least = p.distance_squared_to(q)
+			best = q
+	return best
+
+
+func _read_map() -> void:
+	if not _ground.is_empty():
+		return
 	var step := _map_wide / _map.get_width()
 	for y in range(0, _map.get_height(), 4):
 		for x in range(0, _map.get_width(), 4):
-			var q := Vector2(_map_from + x * step, _map_from + y * step)
-			if p.distance_squared_to(q) < p.distance_squared_to(best) and roundi(_map.get_pixel(x, y).r * 255.0) == id + 1:
-				best = q
-	return best
+			var c := _map.get_pixel(x, y)
+			var whose := roundi(c.r * 255.0) - 1
+			var here := Vector2(_map_from + x * step, _map_from + y * step)
+			(_ground.get_or_add(whose, []) as Array).append(here)
+			if c.g > 0.5:
+				(_built.get_or_add(whose, []) as Array).append(here)
 
 
 ## Light on places: `spots` = (x, z in metres, reach in metres, strength), at most LAMPS.

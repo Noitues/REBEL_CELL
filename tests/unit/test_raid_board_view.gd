@@ -16,6 +16,8 @@ func test_a_recorded_raid_plays_through_on_the_board() -> void:
 func test_every_street_of_the_raid_is_on_the_free_part_of_the_screen() -> void:
 	for raid: String in ["first", "middle", "last"]:
 		var view := _open(raid)
+		view.framing.whole = true  # as the wheel does; what the raid is about has a nearer picture (test below)
+		view.show_frame(0, true)
 		var k := SCREEN.y / 1080.0
 		var s := view.look.safe * k
 		var room := Rect2(s.x, s.y, SCREEN.x - s.x - s.z, SCREEN.y - s.y - s.w).grow(1.0)
@@ -281,3 +283,45 @@ func test_a_name_keeps_out_of_the_panels() -> void:
 	for q in marks.keep_clear:
 		assert_false(marks.heaps.name_box(at, target["name"]).intersects(q), "it stands clear")
 	assert_eq(marks.keep_clear.size(), 5, "three panels, the cards to burn and this one")
+
+
+func test_the_picture_from_above_keeps_the_raid_in_it_and_only_draws_nearer_when_it_is_worth_it() -> void:
+	var view := _open("first")
+	var room: Rect2 = view.stage.room().grow(1.0)
+	var wide := INF
+	for i in range(1, view.model.frames.size()):
+		var f: Dictionary = view.model.frames[i]
+		if not f["phase"] in ["plan", "run"]:
+			continue
+		view.show_frame(i, true)
+		for p in RaidBoardFraming.points(view.model, f, view.marks.to_come(f)):
+			if not room.has_point(view.stage.pixel(p)):
+				fail_test("frame %d: %s is not in the picture" % [i, p])
+				return
+		wide = minf(wide, view.stage.home_wide())
+	assert_lt(wide, view.look.frame_least * 1.6, "they come near, and so does the camera")
+	assert_gte(wide, view.look.frame_least - 1.0, "never so near that it says nothing")
+	view.look_closer(view.size * 0.5, false)
+	view._process(view.look.frame_seconds)
+	assert_almost_eq(view.stage.zoom(), 1.0, 0.001, "a turn of the wheel shows the whole raid")
+
+
+func test_next_can_be_pressed_after_every_end_of_a_raid() -> void:
+	for raid: String in ["first", "last", "late"]:
+		var view := _open(raid)
+		var done := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
+		view.show_frame(done - 1, true)
+		view.show_frame(done)
+		var there := await BoundedWait.until(get_tree(), func() -> bool: return view.phase == RaidBoardPart.REPORT and view.go.visible and view.go.modulate.a > 0.9, 60.0)
+		assert_true(there, "%s: NEXT is there and can be seen" % raid)
+		assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "%s: and takes the press" % raid)
+
+
+func test_step_is_there_while_a_combo_is_set_up() -> void:
+	var view := _open("wipeout")
+	view.show_frame(7, true)
+	view.show_frame(8)  # foam, and another trap that is ready lies in it
+	var open_ := await BoundedWait.until(get_tree(), func() -> bool: return view._combo_open, 20.0)
+	assert_true(open_, "the camera stays down for the second one")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.go.is_visible_in_tree() and view.go.modulate.a > 0.6, 5.0), "and STEP can be seen")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")

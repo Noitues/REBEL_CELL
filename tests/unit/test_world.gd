@@ -138,9 +138,13 @@ func test_a_mixed_pose_is_the_same_both_ways() -> void:
 
 func test_shaders_have_every_place_to_add_to() -> void:
 	WorldShaders.missing.clear()
-	for part: String in ["mass", "soil", "road", "house"]:
+	var parts: Array[String] = ["mass", "soil", "road", "house"]
+	for key: String in RaidBoardStage.SHADERS:
+		parts.append("raid_" + key)
+	for part in parts:
 		assert_not_null(WorldShaders.of(part))
 	assert_eq(WorldShaders.missing, [] as Array[String])
+	assert_false(WorldShaders.of("raid_building").code.get_slice("void fragment() {", 1).contains("discard"), "a house of the raid is left out by its corners, never pixel by pixel")
 
 
 func test_city_view_runs_on_the_world() -> void:
@@ -317,6 +321,10 @@ func test_windows_stand_in_rows_and_keep_clear() -> void:
 	for w in one.list:
 		assert_false((w["rect"] as Rect2).intersects(keep[0]), "none over a room")
 		assert_true(Rect2(0.0, 1.9, 9.0, 12.1).encloses(w["rect"]), "all on the wall, over the shop")
+	for i in one.list.size():
+		for j in i:
+			assert_false((one.list[i]["rect"] as Rect2).intersects(one.list[j]["rect"]), "none over another")
+	assert_gt(one.list.map(func(w: Dictionary) -> int: return w["inside"]).reduce(func(a: Dictionary, k: int) -> Dictionary: return a.merged({k: 1}), {}).size(), 3, "they live differently")
 	assert_false(one.stairs.intersects(keep[0]))
 	assert_eq(WorldStreetWindows.of(house, 7, 1.9, look, keep).list, one.list, "the same house has the same windows")
 
@@ -341,6 +349,37 @@ func test_every_front_of_a_run_has_a_sign_and_no_room_is_behind_one() -> void:
 	for s: Dictionary in fronts.plan["signs"]:
 		if s["kind"] == WorldStreetSigns.KIND:
 			assert_false(fronts._on_room(s), "%s hangs before a room" % s["id"])
+
+
+func test_boards_hang_over_the_road_and_before_no_room() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	var fronts := _world.street.fronts
+	assert_gt(int(fronts.summary.get("hanging", 0)), 5, "along the whole run")
+	var last := -INF
+	for s: Dictionary in WorldStreetSigns.hanging_free(fronts.plan, [], _world.numbers.hang_gap / WorldStreetPlan.BU, Vector2.ZERO):
+		assert_false(fronts._on_room(s), "%s hangs before a room" % s["id"])
+		assert_gte(float(s["u0"]) - last, _world.numbers.hang_gap / WorldStreetPlan.BU, "each has its own place")
+		last = s["u0"]
+
+
+func test_nobody_stands_in_the_street() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	for n in _world.street.find_children("*", "", true, false):
+		var said := (String(n.name) + (((n as GeometryInstance3D).material_override as ShaderMaterial).shader.resource_path if n is GeometryInstance3D and (n as GeometryInstance3D).material_override is ShaderMaterial else "")).to_lower()
+		for word: String in ["people", "person", "figure", "crowd", "pedestrian"]:
+			assert_false(said.contains(word), "%s: no people anywhere in art" % n.name)
+	assert_false(FileAccess.file_exists("res://shaders/world/world_people.gdshader"))
+
+
+func test_the_cars_drive_where_the_road_has_their_light() -> void:
+	var code := FileAccess.get_file_as_string("res://shaders/world/world_street.gdshaderinc")
+	assert_string_contains(code, "const int WS_LANES = %d;" % WorldStreetBuilder.LANES)
+	assert_string_contains(code, "vec3(2.6 - float(i) * 4.4 - (i > 1 ? 1.4 : 0.0)", "as WorldStreetBuilder._lane_at")
+	assert_almost_eq(WorldStreetBuilder._lane_at(3), 2.6 - 13.2 - 1.4, 0.001)
 
 
 func test_light_is_a_pool() -> void:

@@ -284,6 +284,15 @@ func _tab(k: int) -> Rect2:
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
 
 
+## Where the row over the hand ends: right edge, middle.
+func row_end() -> Vector2:
+	var wide := Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	if only_people:  # the page's own doors stand in the row, the credits beside them
+		return Vector2(look.credits_at.x + wide, look.doors_at.y)
+	var last := _tab(1)
+	return Vector2(last.end.x + 28.0 + wide, last.get_center().y)
+
+
 func _draw() -> void:
 	if model == null:
 		return
@@ -331,16 +340,31 @@ func hinting() -> bool:
 			and model.raid.is_empty() and not model.places().is_empty()
 
 
-## The line in marker beside the photos, underlined, with an arrow up to the city.
+## Where the arrow of the hint, which begins at `from`, ends: at the edge of the disc of the nearest place that can be taken and lies ahead of it.
+func hint_tip(from: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for id in model.places():
+		var c := marks.spot(id)
+		if c.x > from.x + look.coin * 2.0 and (best == Vector2.INF or c.distance_to(from) < best.distance_to(from)):
+			best = c
+	if best == Vector2.INF:
+		return from + Vector2(50, -48)
+	return best.move_toward(from + Vector2(20, 14), look.coin + 12.0)
+
+
+## The line in marker beside the photos, underlined, with an arrow to a place.
 func _hint(at: Vector2) -> void:
 	var font := Palette.hand()
 	var wide := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
 	draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
 	draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
-	var tip := at + Vector2(wide + 58.0, -48.0)
+	var from := at + Vector2(wide + 8.0, 6)
+	var tip := hint_tip(from)
+	var bend := PencilShapes.chaikin(PackedVector2Array([at + Vector2(0, 9), from, from + Vector2((tip.x - from.x) * 0.55, 4.0), tip]))
+	var back := (bend[-2] - tip).normalized() * 19.0
 	for w: Array in [[9.0, Palette.VINYL_EXTRUDE], [4.0, Palette.STICKER_SAFE]]:
-		draw_polyline(PackedVector2Array([at + Vector2(0, 9), at + Vector2(wide + 8.0, 6), at + Vector2(wide + 38.0, -12), tip]), w[1], w[0], true)
-		draw_polyline(PackedVector2Array([tip + Vector2(-17, 7), tip, tip + Vector2(1, 19)]), w[1], w[0], true)
+		draw_polyline(bend, w[1], w[0], true)
+		draw_polyline(PackedVector2Array([tip + back.rotated(0.6), tip, tip + back.rotated(-0.6)]), w[1], w[0], true)
 
 
 func _slot(r: Rect2, sign_name: String) -> void:

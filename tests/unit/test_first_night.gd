@@ -91,14 +91,14 @@ func test_later_campaigns_are_short() -> void:
 	assert_lt(_night._length(), 2.0)
 
 
-func test_start_leads_into_it_only_when_it_is_switched_on() -> void:
-	FirstNight.expect(true)
+func test_start_leads_into_it_only_for_a_campaign_that_waits() -> void:
+	FirstNight.forget()
 	_city()
-	assert_null(_view.get_parent().get_node_or_null("FirstNight"), "switched off: the map opens as ever")
+	assert_null(FirstNight.under_way(_view.get_parent()), "no new campaign: the map opens as ever")
 	FirstNight.forced = true
 	FirstNight.expect(true)
 	_city()
-	_night = _view.get_parent().get_node_or_null("FirstNight")
+	_night = FirstNight.under_way(_view.get_parent())
 	assert_not_null(_night, "the map of a new campaign begins with it")
 	autofree(_night)
 	await wait_process_frames(3)

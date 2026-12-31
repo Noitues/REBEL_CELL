@@ -2,8 +2,8 @@ extends Control
 ## What the World costs, stand by stand: draw calls, triangles, memory, layers of paint over one another, and the time of a frame against the city view's.
 ## The table of docs/handoff/raid_reintegration/WORLD_COST.md comes from here.
 ##   python3 tools/run_windowed.py --log <file> -- --resolution 1280x720 res://tools/transition_lab/world_cost.tscn -- [--out=<dir>] [--only=city,run] [--parts=8] [--turns=3]
-##   --card: only the times, on a real card, in a text file to send (`CARD_FILE`, in the project's folder); less than two minutes. The command for it is in
-##   WORLD_COST.md.
+##   --card: first the flights are played and their longest frames kept (`CardFlights`), then only the times, on a real card, in a text file to send
+##   (`CARD_FILE`, in the project's folder); about four minutes. The command for it is in WORLD_COST.md.
 ##   --still: moving light stands, for pictures to compare     --quick: no times
 ##   --edges=4x|2x|off --picture=100|85|70: as in the graphics settings
 ##   --out: a picture of every stand     --parts: the greatest pieces of each stand by name
@@ -42,6 +42,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	if arg.has("card") and CardFlights.told.is_empty():  # they come first: nothing has been drawn yet, as when the game is opened
+		get_tree().root.add_child(CardFlights.new())
+		return
 	if arg.has("still"):  # nothing moves by itself: two pictures can be laid over one another
 		RenderingServer.global_shader_parameter_set(Fx.REDUCE_GLOBAL, 1.0)
 	world.lend(self)
@@ -87,6 +90,8 @@ func _card() -> void:
 	PictureQuality.put(world._view, &"4x", &"100")
 	out.append("")
 	out.append(_memory())
+	out.append("")
+	out.append_array(CardFlights.told)
 	var file := FileAccess.open(CARD_FILE, FileAccess.WRITE)
 	file.store_string("\n".join(out) + "\n")
 	file.close()
@@ -162,10 +167,13 @@ func _without(whole: float) -> void:
 		if top.get_parent().name == "Fronts":
 			top = top.get_parent()
 		parts[top] = true
-	for n: Node3D in parts:
-		if n.visible:
+	for of: Variant in parts:
+		if is_instance_valid(of) and (of as Node3D).visible:
+			var n := of as Node3D
 			n.visible = false
 			var ms := whole - await _best_ms()
+			if not is_instance_valid(n):
+				continue
 			n.visible = true
 			if ms > whole * 0.03:
 				said.append("%s %.0f" % [n.name, ms])
@@ -255,8 +263,9 @@ func _layers() -> Vector3:
 			hidden.append(g)
 			g.visible = false
 	var solid := await _painted()
-	for g in hidden:
-		g.visible = true
+	for i in hidden.size():
+		if is_instance_valid(hidden[i]):  # a mark can be gone by now
+			hidden[i].visible = true
 	return Vector3(all.x, all.x - solid.x, all.y)
 
 

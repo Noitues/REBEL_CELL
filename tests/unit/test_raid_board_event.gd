@@ -120,7 +120,7 @@ func test_the_raid_is_entered_from_the_map() -> void:
 	assert_true(RaidBoardMarks.ROUTES in view.marks.missing and RaidBoardMarks.PIECES in view.marks.missing, "first the city, with only the raided site marked")
 	view._process(view.look.arrive_seconds)
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 	assert_eq(view.marks.modulate.a, 1.0)
 
 
@@ -440,7 +440,7 @@ func test_with_reduced_motion_a_frame_is_there_at_once_and_plays_out_too() -> vo
 	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty()))
 	assert_eq(_held_by(view, 0), "FIRE")
 	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 	_run_on(view, view.look.tick_seconds + 0.1)
 	assert_signal_emit_count(view, "played_out", 1)
 	Settings.reduce_motion = was

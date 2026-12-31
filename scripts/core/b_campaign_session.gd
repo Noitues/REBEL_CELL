@@ -83,6 +83,9 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
 ## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
 func fw_perks() -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
+## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
+## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
+var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -96,6 +99,8 @@ var levels: BLevels = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
+## Who was ever in the cell, who won what, who fell where. Derived and swept as `archive` is.
+var crew_book: BCrewBook = BCrewBook.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -309,6 +314,19 @@ func run_health() -> Dictionary:
 		return {"hp": maxi(ss.fw.state.integrity, 0), "max": ss.fw.scale}
 	var scale: int = (ss.fw_seam if ss != null and ss.fw_seam != null else FwSeamConfigData.shipped()).integrity_scale
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
+
+
+## The losses that cost the runner nothing: what is left of them in a fight, else what the next fight begins with (FwFight.new_fight).
+func free_losses() -> int:
+	if ss == null or c.street == null:
+		return 0
+	if ss.fw != null and ss.fw.state != null:
+		return ss.fw.state.integrity_shields
+	var content: FwContent = ss.fw_content if ss.fw_content != null else FwContent.shared()
+	var op: BOperativeState = ss.runner()
+	var seam: FwSeamConfigData = ss.fw_seam if ss.fw_seam != null else FwSeamConfigData.shipped()
+	var perks: Array = FwStreetAdapter.loadout(op, c.run_imps(op.id, K.lv("scope2") != 0), 0, seam, content, FwCampaignMapData.shipped(), c.seed)["perks"] if op != null else []
+	return content.cfg.int_block + (FwPerks.n1(content, "I_BALLAST") if perks.has("I_BALLAST") else 0)
 
 
 ## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.
@@ -604,6 +622,7 @@ func move(m: String) -> Dictionary:
 	var r: Dictionary = move0(m)
 	cell_step()
 	archive.sweep(self)
+	crew_book.sweep(self)
 	if c.lost_ops.size() > lost0:
 		for o in crew0:
 			if not c.crew.has(o):
@@ -739,6 +758,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBFought.MOVE and c.screen == BCampaignState.SCREEN_BRIEF:
 		var why := RaidBFought.take(self, RaidBFought.moves_of(b))
 		return _ok() if why == "" else _no(why)
+	if a == RaidBBag.BUY or a == RaidBBag.BACK:
+		var no := RaidBBag.move(self, a, b)
+		return _ok() if no == "" else _no(no)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):

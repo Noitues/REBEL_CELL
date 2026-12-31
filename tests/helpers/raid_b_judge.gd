@@ -4,6 +4,7 @@ extends RefCounted
 ## difference is. Used by the test on the committed set and by tools/raid_b/compare_raid.gd on any other.
 
 const RULES := preload("res://content/config/raid_b.tres")
+const AFTER: RaidBAfterData = preload("res://content/config/raid_b_after.tres")
 const NONE := RaidBMap.NONE
 
 var ground: RaidBGround
@@ -104,6 +105,31 @@ func play(path: String) -> void:
 				return
 		raid.state.report = null
 		raid.state.worked = []
+	_play_again(f, raid.state)
+
+
+## The same moves as a save brings them (`RaidBState.again`): the same raid in the end, and the same plays to keep.
+func _play_again(f: Dictionary, s: RaidBState) -> void:
+	var raid := RaidB.open(order_of(f), ground, RULES)
+	var list: Array = f["moves"]
+	for i in list.size():
+		raid.state.again = i < list.size() - 1
+		var events: Array[Dictionary] = []
+		move(raid, list[i], events)
+	var want := RaidBTold.of(s)
+	var have := RaidBTold.of(raid.state)
+	want.erase("plays")
+	have.erase("plays")
+	if _differs(f["name"], "played again", want, have):
+		return
+	var kinds: Array[String] = [AFTER.leaves_door]
+	kinds.append_array(AFTER.leaves.values())
+	RaidBAfter.count(AFTER, raid.state, kinds)
+	_differs(f["name"], "played again", {"best": _best(s)}, {"best": _best(raid.state)})
+
+
+static func _best(s: RaidBState) -> Array:
+	return RaidBAfter.best_of(AFTER, s).map(func(o: RaidBOffer) -> Array: return [o.kind, o.score, o.story, o.corner, o.street, o.next])
 
 
 ## Fields that changed; null: gone.

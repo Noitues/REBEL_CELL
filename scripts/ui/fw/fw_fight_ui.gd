@@ -10,6 +10,8 @@ const PAD := 14
 const AA_PX := 1.0
 const NF45 := "fight_ui/nf45/"   ## FWB48: the art-pass kit refs/fight_ui (NF45): png layers (@2x) + its json
 const NF45_JSON := "fight_ui/nf45/fight_ui_nf45.json"
+const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
+const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
 const SMALL_FAMILY := "Oxanium"   ## FREE LOSSES and ENERGY n / m, as the designer's kit has them; a variable font
 const BEZIER_STEPS := 14
 
@@ -116,6 +118,40 @@ static func draw_inked(ci: CanvasItem, poly: PackedVector2Array, fill: Color, in
 	ci.draw_colored_polygon(poly, fill)
 
 
+## A plate text at the baseline of its row in the kit (`row` as in fight_ui.json; an empty one gives a bare label).
+static func plate_label(row: Dictionary) -> Label:
+	var l := Label.new()
+	if row.is_empty():
+		return l
+	var px: int = int(row["size"])
+	var fv: Font = font(String(row["family"]), int(row["weight"]), roundi(float(row["spacing"]) * PLATE_TEXT_SS))
+	l.add_theme_font_override("font", fv)
+	l.add_theme_font_size_override("font_size", px * PLATE_TEXT_SS)
+	l.add_theme_color_override("font_color", FwKit.col(String(row["fill"])))
+	if row.has("stroke"):
+		l.add_theme_color_override("font_outline_color", FwKit.col(String(row["stroke"])))
+		l.add_theme_constant_override("outline_size", roundi(float(row["stroke_w"]) * PLATE_TEXT_SS))
+	l.scale = Vector2.ONE / float(PLATE_TEXT_SS)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var at: Vector2 = vec(row["at"])
+	var top: float = at.y - fv.get_ascent(px * PLATE_TEXT_SS) / float(PLATE_TEXT_SS)
+	if String(row["anchor"]) == "middle":
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(PLATE_TEXT_BOX * PLATE_TEXT_SS, 0.0)
+		l.position = Vector2(at.x - PLATE_TEXT_BOX * 0.5, top)
+	else:
+		l.position = Vector2(at.x, top)
+	return l
+
+
+## The OPERATIVE panel's paper (frame px).
+static func operative_rect() -> Rect2:
+	var out := Rect2()
+	for p: Array in data().get("operative", {}).get("shadow_quad", []):
+		out = Rect2(vec(p), Vector2.ZERO) if out == Rect2() else out.expand(vec(p))
+	return out
+
+
 ## The operative's heart, centred on `at` (frame px).
 static func draw_heart(ci: CanvasItem, at: Vector2) -> void:
 	var h: Dictionary = data().get("operative", {}).get("heart", {})
@@ -163,18 +199,22 @@ static func draw_pips(ci: CanvasItem, have: int, total: int) -> void:
 			ci.draw_arc(c, float(e["r"]), 0.0, TAU, 32, col, float(e["w"]), true)
 
 
-## Signed distance (px, negative inside) of `p` to a convex quad.
-static func quad_dist(q: PackedVector2Array, p: Vector2) -> float:
+## The outward normals of the sides of a convex quad, side i from corner i.
+static func quad_normals(q: PackedVector2Array) -> PackedVector2Array:
 	var area: float = 0.0
 	for i in q.size():
 		area += q[i].cross(q[(i + 1) % q.size()])
 	var sgn: float = 1.0 if area > 0.0 else -1.0
-	var d: float = -INF
+	var out := PackedVector2Array()
 	for i in q.size():
-		var a: Vector2 = q[i]
-		var e: Vector2 = q[(i + 1) % q.size()] - a
-		d = maxf(d, (p - a).dot(Vector2(e.y, -e.x).normalized() * sgn))
-	return d
+		var e: Vector2 = q[(i + 1) % q.size()] - q[i]
+		out.append(Vector2(e.y, -e.x).normalized() * sgn)
+	return out
+
+
+## Signed distance (px, negative inside) of `p` to a convex quad with `normals` (`quad_normals`).
+static func quad_dist(q: PackedVector2Array, normals: PackedVector2Array, p: Vector2) -> float:
+	return maxf(maxf((p - q[0]).dot(normals[0]), (p - q[1]).dot(normals[1])), maxf((p - q[2]).dot(normals[2]), (p - q[3]).dot(normals[3])))
 
 
 static func _over(dst: Color, src: Color) -> Color:
@@ -247,11 +287,13 @@ static func operative_look() -> Dictionary:
 	var img := Image.create(rb.size.x, rb.size.y, false, Image.FORMAT_RGBA8)
 	var paper: Color = FwKit.col(String(o["paper"]))
 	var dark: Color = FwKit.col(String(o["panel"]))
+	var rim_n := quad_normals(rim)
+	var field_n := quad_normals(field)
 	for y in rb.size.y:
 		for x in rb.size.x:
 			var p: Vector2 = Vector2(rb.position) + Vector2(x + 0.5, y + 0.5)
-			var px: Color = Color(paper, clampf(0.5 - quad_dist(rim, p) / AA_PX, 0.0, 1.0))
-			var a: float = clampf(0.5 - quad_dist(field, p) / AA_PX, 0.0, 1.0)
+			var px: Color = Color(paper, clampf(0.5 - quad_dist(rim, rim_n, p) / AA_PX, 0.0, 1.0))
+			var a: float = clampf(0.5 - quad_dist(field, field_n, p) / AA_PX, 0.0, 1.0)
 			if a > 0.0:
 				px = _over(px, Color(dark, a))
 			if px.a > 0.0:

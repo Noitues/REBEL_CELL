@@ -5,6 +5,7 @@ extends RefCounted
 ## Moves no credits itself: whoever has them pays `price` and gets what `unbuy` returns.
 
 const ROADBLOCK := "WALL"
+const WHY_POOR := "Not enough credits."
 
 
 ## What the next piece of this kind costs.
@@ -20,7 +21,7 @@ static func why(data: RaidBAfterData, stand: RaidBStand, kind: String, credits: 
 	var most := _terms(data, kind).z
 	if (stand.bag_blocks if kind == ROADBLOCK else stand.bag_traps.size()) >= most:
 		return "No more than %d for one raid." % most
-	return "Not enough credits." if credits < price(data, stand, kind) else ""
+	return WHY_POOR if credits < price(data, stand, kind) else ""
 
 
 ## Puts one in the bag. Ask `why` first, and take `price` before.

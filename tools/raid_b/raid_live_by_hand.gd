@@ -9,6 +9,8 @@ const RULES := preload("res://content/config/raid_b.tres")
 
 var _live := RaidLive.new()
 var _judge := RaidBJudge.new()
+## The moves it is to play (RaidWinner); empty: those of the plain player.
+var _script: Array[Dictionary] = []
 ## How often the rules said no.
 var _nos := 0
 
@@ -54,7 +56,7 @@ func _play() -> void:
 		while _live.is_busy() or _live.is_running():
 			await get_tree().process_frame
 		_frame = _live.model.frames.size() - 1
-		var move := RaidLivePlayer.next(_live, refused)
+		var move := _wish(refused)
 		if move.is_empty():
 			break
 		var was := _frame
@@ -72,6 +74,13 @@ func _play() -> void:
 			continue
 		stuck = stuck + 1 if _live.model.frames.size() - 1 == was and not _live.is_running() else 0
 	_say("STUCK" if stuck > 0 else "OVER: %d of %d left" % [_live.raid.state.evidence, _live.raid.state.start])
+
+
+func _wish(refused: Array[Dictionary]) -> Dictionary:
+	if _live.moves.size() >= _script.size() or not refused.is_empty():
+		return RaidLivePlayer.next(_live, refused)
+	var move := _script[_live.moves.size()]
+	return {"do": "go"} if move["do"] in ["start", "step"] else move
 
 
 func _do(move: Dictionary, moved: Callable) -> void:

@@ -160,7 +160,7 @@ func show_section(sec: String) -> bool:
 
 ## PHB1 right-click look-up: opens the FILES page of entry `id` of kind `k` with its rule laid on a post-it. False when it has none.
 func open_entry(k: String, id: String) -> bool:
-	if not KINDS.has(k):
+	if not kinds().has(k):
 		return false
 	var rs: Array = rows(k)
 	for i in rs.size():
@@ -187,9 +187,16 @@ func status_of(k: String, id: String) -> int:
 	return gs.archive.status(k, id)
 
 
+## The kinds that have a page: without the old raid's two once it is out.
+func kinds() -> Array[String]:
+	if gs == null or not gs.old_raid_out:
+		return KINDS
+	return KINDS.filter(func(k: String) -> bool: return k != KIND_TRAITS and k != KIND_WEAPONS)
+
+
 ## Shows kind `k` (tests and the tabs); false when it is not one of KINDS.
 func show_kind(k: String) -> bool:
-	if not KINDS.has(k):
+	if not kinds().has(k):
 		return false
 	var dir: int = -1 if KINDS.find(k) > KINDS.find(kind) else 1
 	var same: bool = k == kind
@@ -232,7 +239,7 @@ func rows(k: String) -> Array:
 				var tag: String = TalentWheel.tag_of(String(id), gs.RK)
 				var fam: String = talent_family(String(id), tag)
 				out.append({"id": id, "name": TextDb.t(t, "display_name"), "family": fam, "tag": tag,
-					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TextDb.t(t, "text")})
+					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TalentW2Text.words(String(id), t)})
 			# the wheel kit's own talents (AFTERSHOCK, BAD WIRING ...) that no raid talent file carries: name, family and rule from the kit
 			var have: Dictionary = {}
 			for r0 in out:
@@ -242,7 +249,10 @@ func rows(k: String) -> Array:
 					continue
 				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
 				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
-					"kind": tr("ANY CLASS"), "text": String(kt.get("rule", ""))})
+					"kind": tr("ANY CLASS"), "text": _kit_rule(key, kt)})
+			if gs.old_raid_out:
+				var silent := (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).talents_out
+				out = out.filter(func(r: Dictionary) -> bool: return not silent.has(String(r["id"]).trim_prefix("b_talent_").to_upper()))
 			out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				var fa: int = FAMILY_ORDER.find(String(a["family"]))
 				var fb: int = FAMILY_ORDER.find(String(b["family"]))
@@ -434,7 +444,7 @@ func _lift_sticker() -> void:
 
 func _build_page(p: Control) -> void:
 	var x: float = TABS_AT.x
-	for k in KINDS:
+	for k in kinds():
 		if section != SEC_FILES:
 			break
 		var on: bool = k == kind
@@ -821,7 +831,10 @@ func _cell_pages() -> void:
 		if String(s.get("state", "")) == "claimed":
 			claimed += 1
 	var ry: float = PAGE_PAD.y + HEAD_H
-	for ln in [tr("SLAP STACK: %d stickers") % stack, tr("ARMORY: %d weapons") % weapons, tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
+	ry = _line(rp, tr("SLAP STACK: %d stickers") % stack, ry)
+	if not gs.old_raid_out:
+		ry = _line(rp, tr("ARMORY: %d weapons") % weapons, ry)
+	for ln in [tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
 			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
 		ry = _line(rp, String(ln), ry)
 	_cell_wide(rp, ry + 10.0)
@@ -863,11 +876,17 @@ func _cell_wide(rp: Control, y0: float) -> void:
 			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
 	for o in c.crew:
 		for t in o.tal:
-			var bt: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(t))
+			var bt: String = BHqLook.bench_text(gs.cell.bench_of(t))
 			if bt != "":
 				var tal: BTalentData = gs.RK.talents.get(t, null)
 				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t
 				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + tr("ACTIVE") + ")"], x, y, lw)
+
+
+## The rule of a talent only the wheel's kit knows, with what it does in a raid.
+func _kit_rule(key: String, kit: Dictionary) -> String:
+	var words: String = TalentW2Text.text(key)
+	return words if words != "" else String(kit.get("rule", ""))
 
 
 ## A pen line at (x, y) `w` wide; returns the y under it.

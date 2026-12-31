@@ -169,6 +169,7 @@ talents = [ExtResource("200"), ExtResource("201"), ExtResource("202"), ExtResour
 minors = Dictionary[String, String]({"SHOT": "JAM", "W_TRACER": "JAM", "SIGNAL": "JAM", "W_SPIKE": "FOAM", "W_EDGE": "FOAM", "STEADY": "FOAM", "DEEP": "FOAM", "W_ACID": "FIRE", "W_FUSE": "FIRE", "REDLINE": "FIRE", "SHORTF": "FIRE", "STAR": "DARK", "SKEET": "DARK", "DMG": "DARK", "W_PATCH": "TRUCK", "W_SANDBAG": "TRUCK", "TANK": "TRUCK", "REACH": "DMZ", "W_RIG": "TRUCK", "FRESH": "DARK", "FAR": "JAM", "RETOOL": "FIRE", "W_RELAY": "DMZ", "W_TRIGGER": "DMZ", "W_TILL": "DMZ"})
 minor_more = Dictionary[String, int]({"JAM": 5, "FOAM": 5, "FIRE": 6, "DARK": 5, "TRUCK": 3, "DMZ": 3})
 minor_texts = Dictionary[String, String]({"JAM": "JAM holds {n} steps longer here.", "FOAM": "FOAM holds {n} steps longer here.", "FIRE": "CAR FIRE burns {n} steps longer here.", "DARK": "BLACKOUT lasts {n} steps longer here.", "TRUCK": "A truck needs {n} steps longer for a roadblock here.", "DMZ": "{n} more pieces may go in the DMZ here."})
+crew_texts = Dictionary[String, String]({"PACK": "One more card is dealt for each raid."})
 deadshot = 3
 range_finder = 1
 range_part = 2

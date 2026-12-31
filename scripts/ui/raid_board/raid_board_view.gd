@@ -96,6 +96,7 @@ var stamps: Array[RaidLostStamp] = []
 var _leaving := -1.0  # seconds since the board is left; INF: it is; less than 0: it is not
 var _report_in := INF  # seconds until the report on the raid comes
 var _arrived := 1.0  # how far the way in from the map is done
+var framing: RaidBoardFraming  # what the picture from above is about
 var _zoom := -1  # the step of look_steps the player looks at, -1 = not looking
 var _door := false  # the camera is at the site, where the raid ends
 var _drag := Vector2.INF  # where the player holds the map
@@ -184,6 +185,7 @@ func open(p_model: RaidBoardModel, at: int = 0, arrive: bool = false, seen: Arra
 	marks.own_pyre = not _taken(RaidBoardPart.PYRE)  # after `opening`: whether a part can depends on the raid
 	marks.own_plays = not _taken(RaidBoardPart.KEEP)
 	stage.show_raid(model, size, near)
+	framing = RaidBoardFraming.new(look, stage)
 	for p in _parts:
 		p.built(stage)
 	_build_hud()
@@ -256,6 +258,18 @@ func leave_board() -> void:
 ## The part of the city (metres) the camera is on when it is close.
 func closest() -> Rect2:
 	return _close
+
+
+## What stands between the camera and `at` (city metres) sinks to its foot while the camera is close; INF: nothing does.
+func open_on(at: Vector2) -> void:
+	_open_on = at
+
+
+## The camera, close already, comes closer: `share` of the picture `area` (metres) is left.
+func come_closer(area: Rect2, share: float) -> void:
+	_close = Rect2(area.get_center() - area.size * share * 0.5, area.size * share)
+	_was = _close
+	stage.push(_close, _in)
 
 
 ## Whether the board is just being left.
@@ -377,6 +391,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 	_index = clampi(i, 0, model.frames.size() - 1)
 	_frame = model.frames[_index]
 	_know(i, jump)
+	_frame_map(jump)
 	pick.clear()
 	_over_waits = false
 	_stop()
@@ -421,7 +436,7 @@ func show_frame(i: int, jump: bool = false) -> void:
 		event.took(q, _frame)
 		marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not jump:
-		if at_event() and _combo_open and not _frame["did"] in ["step", "trap_sprung"]:  # it waited for the second trap, and the player does something else
+		if at_event() and _combo_open and (not _frame["did"] in ["step", "trap_sprung"] or _frame["phase"] == "plan"):  # it waited for the second trap, and the player does something else, or a round begins
 			_leave(look.zoom_seconds)
 		var down := _event and _goal > 0.0
 		if down and _stay == INF:  # the list that would have sent the camera back is over
@@ -762,12 +777,27 @@ func _go_close(area: Rect2, event: bool = true) -> void:
 	_stands(Vector2.ZERO)
 
 
+## The picture from above goes where the frame at hand wants it (RaidBoardFraming).
+func _frame_map(jump: bool = false) -> void:
+	framing.heed(model, _frame, marks.to_come(_frame), jump)
+	if not framing.moves() and _in < 1.0 and _arrived >= 1.0:
+		stage.push(_seen(), smoothstep(0.0, 1.0, _in))
+
+
 ## The player looks closer at the city under screen pixel `p`, or back at the whole raid.
 func look_closer(p: Vector2, closer: bool) -> void:
 	finish(false)
 	_stop()
 	settle()
 	var to := _zoom + (1 if closer else -1)
+	if _zoom < 0 and _goal <= 0.0 and framing.whole != not closer:  # over the map: the whole raid, and back
+		framing.whole = not closer
+		_frame_map()
+		return
+	while closer and to < look.look_steps.size() and look.look_steps[to] > stage.home_wide() * look.look_worth:
+		to += 1
+	if not closer and to >= 0 and look.look_steps[to] > stage.home_wide() * look.look_worth:
+		to = -1
 	if to >= look.look_steps.size():
 		return
 	_zoom = maxi(-1, to)
@@ -916,7 +946,7 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	if leaving():
 		_go_from_board(delta)
-	marks.still = _in == _goal and _pan >= 1.0
+	marks.still = _in == _goal and _pan >= 1.0 and not framing.moves()
 	_play(delta)
 
 
@@ -948,7 +978,10 @@ func _move_camera(delta: float) -> void:
 			_wipes -= delta
 			if _wipes <= 0.0:
 				_leave(look.zoom_seconds)
+	var framed := framing.advance(delta)
 	if _in == _goal and _pan >= 1.0:
+		if framed and _in < 1.0:
+			stage.push(_seen(), 0.0)
 		if _in <= 0.0 and _event:
 			_event = false
 			stage.stickers.only.clear()
@@ -971,8 +1004,9 @@ func is_down() -> bool:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_down() else Control.MOUSE_FILTER_STOP
-	if is_down():
+	var gone := is_down() and not _door and not _combo_open  # at the door it is NEXT, and it comes when all is told; over a combo that is set up there is a choice
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if gone else Control.MOUSE_FILTER_STOP
+	if gone:
 		_rests = 0.0
 		_go_dim = true
 		go.modulate.a = 0.0 if Settings.reduce_motion else move_toward(go.modulate.a, 0.0, delta / look.go_fade)
@@ -986,7 +1020,7 @@ func _dim_go(delta: float) -> void:
 			go.slap()
 	_go_dim = dim
 	if dim:
-		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 else look.go_rest, delta / look.go_fade)  # none down in the street
+		go.modulate.a = move_toward(go.modulate.a, 0.0 if _event and _goal > 0.0 and not _door and not _combo_open else look.go_rest, delta / look.go_fade)  # none down in the street
 
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.

@@ -131,7 +131,7 @@ func test_who_holds_the_site_is_asked_at_the_door() -> void:
 	var door := view.stage.pixel(view.model.target_at(0))
 	assert_gt(door.x, view.report.paper.get_global_rect().end.x, "the report is beside the site")
 	view.show_frame(0, true)
-	assert_eq(view.stage.zoom(), 1.0, "and back at the whole raid")
+	assert_eq(view.stage.nearer(), 1.0, "and back at the whole raid")
 
 
 func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
@@ -158,15 +158,15 @@ func test_the_map_is_zoomed_in_steps_and_pulled_along() -> void:
 	for i in view.look.look_steps.size():
 		view.look_closer(on, true)
 		view._process(view.look.zoom_seconds)
-		assert_gt(view.stage.zoom(), before)
-		before = view.stage.zoom()
+		assert_gt(view.stage.nearer(), before)
+		before = view.stage.nearer()
 	var at := view.stage.city_point(Vector2(640, 360))
 	view.drag(Vector2(-50, 0))
 	assert_almost_eq(view.stage.city_point(Vector2(590, 360)), at, Vector2.ONE, "the ground stays under the pointer")
 	for i in view.look.look_steps.size():
 		view.look_closer(on, false)
 		view._process(view.look.zoom_seconds)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 
 
 func test_an_upgrade_is_picked_and_an_old_one_goes_when_there_is_no_room() -> void:

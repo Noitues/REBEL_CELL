@@ -81,3 +81,9 @@ Film: branch `claude/helper-firstnight-films`, `films/A6.mp4`. Lab: `practice_la
 - **The tag** SIMULATE hangs at px (400, 32), beside the enemy's name, not in the corner: the name has that place.
 - **The fight in the film is the stand-in** (a recorded turn, six and six, and a painted "all twelve"). MUST 4 and MUST 5 wait for the real fight; the lessons' words are in the code (`LESSONS`), `lesson(key, at)` writes one.
 - Joined behind a switch (`on` in `practice_look.tres`, off): SIMULATE flies home, then opens the tutorial; the title after it flies back. Focus on OVERTHROW (BREACH when a campaign runs) is the start page's to set on `home`.
+
+## 11. In the game (slice 5). Where it differs, this counts
+Film: `films/practice.mp4`. Lab: `b_first_lab.tscn -- practice|leave`.
+- It is a line in MORE ("Practice", P), not a verb: SIMULATE is off the title (A-217). The tag says PRACTICE.
+- The fight is the rules' guided fight with its own words. MUST 4 (nothing counts) holds because there is no campaign session at all.
+- There is no focus on the title any more (A-219), so none is set on OVERTHROW; the two verbs are slapped on again instead.

@@ -442,7 +442,7 @@ func _extend_city(cfg: CityConfig) -> bool:
 	for k in keys:
 		recs.append(CityModel.recorder(city.city_seed))
 		rects.append(Rect2i(k * cfg.chunk_lots, Vector2i(cfg.chunk_lots, cfg.chunk_lots)))
-	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: recs[i].record(rects[i]), keys.size(), -1, true, "BackdropCity")
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: FirstRun.run(&"city record", func(k: int) -> void: recs[k].record(rects[k]), i), keys.size(), -1, true, "BackdropCity")
 	_ext_job = {"task": task, "recs": recs, "rects": rects, "keys": keys, "base": base}
 	return true
 
