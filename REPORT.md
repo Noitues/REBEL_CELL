@@ -1,6 +1,21 @@
 # Reports of group "answer", newest first
 
-## MARKET DAY, sheet of stills: `films/market_day_sheet.jpg`. NOT finished yet, work in progress `395de1218`
+## 31 Dec, MARKET DAY is finished: take `ecc789457` (claude/helper-answer)
+
+- **Film:** `films/market_day.mp4`, 24 frames a second, the first time and then the later, shorter version. **New sheet:** `films/market_day_sheet.jpg` (replaces the first one).
+- **Your three points:**
+  - The loop is whole in the picture, the name over him.
+  - All lamps round him go out one by one, then the dark carts and stands fold away. The stall and the star of lights down the streets stay lit, as on the map.
+  - The two cars belonged to the jam and drove straight through the stall. Cars whose way in crosses the stall or the market are now left out; a test looks for cars in the stall.
+- **Also changed since the first sheet:** he no longer drops to his knees when the jam closes, he stays on his feet until the market has him.
+- **Walls' coloured edge light: not in.** It is on their branch, not in the hub. Once you have merged both, it should fall on him by itself, as it is in the shader of all machines. `raid_body.gdshader` has a small change of mine too (`dark`: lamps off), so expect to merge that file. I have not tried the two together.
+- **Checks:** all raid tests 503, 502 passing, 0 failing, 1 pending. Pre-check against the hub `814cab38e`: 50 tests, 0 failing. Visual lint and suite integrity pass. Not run: the wide selection and the full suite.
+- **Hub `814cab38e` is merged in.** Three conflicts in wording and one test list entry, your side kept.
+- **CURRENT.md:** no row changed. DECISIONS.md and `docs/storyboards/raid/market_day.md` are up to date.
+
+I am free.
+
+## MARKET DAY, sheet of stills: `films/market_day_sheet.jpg`. the first sheet, replaced since; work in progress `395de1218`
 
 Left to right, top to bottom: (1) he marches in, the stall beside him is dark; (2) it springs open, bulbs on wires cross the road; (3) carts, stands and crates on every side, he is bumped from one to the next; (4a) the strings snap tight and pull him to the stall: the hit; (4b) 0.3 s later the name over him, the loop round both; (5) the lights go out one by one.
 
