@@ -26,9 +26,11 @@ Correction for city's README: the five bars on the tower **do** have a meaning i
 
 ## Who owns the pages
 
-- **The talent wheel is the port's page** (`TalentPickPanel`, in panels' CREW), as the orchestrator sees it too. Our answer opens it from the photo and closes it back to the photo.
+- **The talent wheel is the port's page** (`TalentPickPanel`, in panels' CREW), as the orchestrator sees it too. Agreed with panels (31 Dec): they give CREW opened at one person with the pick open, where the photo
+  stands on it, and signals for picked and closed. Our answer opens it from the photo and closes it back to the photo.
   Our `LevelChoice` keeps the photo's way there and back; its own page, slap and notes go. The port lets the player put the stickers on the wheel, so it is no single press.
 - **`/root` is the port's page on its HQ screen** (`doc:pick:N@W`: a sticker, then its wedge). Our `RootChoice` keeps the way from the sign to it and back.
+  **Nobody mounts that screen yet:** it is a place opened from the city map, so not one of the panels. Panels would take it if it is given to them.
 - **City** owns `CityCampaign`; `CityAnswer.city` only adds to it (tier, powers, choices, waiting raid). City may take those lines in, then ours go.
 - **City** asks "stay or move in" at the place just won, as they propose. The answer ends before it.
 - **Fight** calls three things from `BStage`, below.
