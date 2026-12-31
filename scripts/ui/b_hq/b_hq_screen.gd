@@ -28,8 +28,9 @@ extends Control
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
 signal intent(move: String)
-## A doctrine was put on a wedge of /root and the rules took it: the move.
-signal picked(move: String)
+## Offer `n` of the waiting doctrines goes on `wedge` of /root and the rules will take it. Said just before the move is sent, so what stands is
+## still the old wheel. The sticker was held at `from` (screen px), `radius` from its middle to its edge.
+signal picked(n: int, wedge: int, from: Vector2, radius: float)
 ## The player leaves the HQ (the flow goes back to the map / the screen it came from).
 signal closed()
 ## A door to a sibling screen was pressed (BWorkshopScreen.TAB_DOSSIER): BGame opens it.
@@ -348,6 +349,10 @@ var _body: Control = null
 var _slots: Dictionary = {}
 var _wires: HqCircuitWires = null
 var _disk: Control = null
+## root_rect: whether the page that stands is laid out, and where the wheel stood on the page before.
+var _root_laid: bool = false
+var _root_was := Rect2()
+var _root_shown: bool = true
 var _note: Label = null
 
 
@@ -364,13 +369,51 @@ func show_result(move: String, r: Dictionary) -> void:
 	note_refused = not bool(r.get("ok", false))
 	note = BHqWhy.text(r) if note_refused else BHqWhy.tr_fmt(TextDb.mark("Done: %s."), [_move_words(move)])
 	refresh()
-	if not note_refused and move.begins_with("doc:pick:"):
-		picked.emit(move)
 
 
-## Where /root stands on the screen (its turned disc, without the panels round it); empty before the first `refresh`.
+## Where /root stands on the screen (its disc, without the panels round it). Right at any moment: while a redrawn page is not laid out
+## yet it is where the wheel stood before. Empty before the first page.
 func root_rect() -> Rect2:
-	return platter_slot.get_global_rect() if is_instance_valid(platter_slot) and platter_slot.is_inside_tree() else Rect2()
+	return platter_slot.get_global_rect() if _root_laid and is_instance_valid(platter_slot) and platter_slot.is_inside_tree() else _root_was
+
+
+## The die-cut edge of wedge `w` of /root on the screen; empty when there is no such wedge.
+func wedge_outline(w: int) -> PackedVector2Array:
+	var layer := _doctrine_layer()
+	if layer == null or w < 0 or w >= layer.platter.wedge_count():
+		return PackedVector2Array()
+	var r := root_rect()
+	return Transform2D(0.0, r.size / PLATTER_SIZE, 0.0, r.position) * RootDoctrineLayer.sector_of(layer.platter, PLATTER_SIZE, w)
+
+
+## The middle of wedge `w` of /root on the screen: half way out, on its middle line.
+func wedge_middle(w: int) -> Vector2:
+	var r := root_rect()
+	var layer := _doctrine_layer()
+	if layer == null:
+		return r.get_center()
+	var out := (layer.platter.look.r_in + layer.platter.look.r_out) * 0.5 * r.size.x * 0.5
+	return r.get_center() + Vector2.UP.rotated(deg_to_rad(layer.platter.wedge_deg(w))) * out
+
+
+## /root once more as a plain picture that takes no press: the disc as it stands now with the stickers `doc` (wedge -> doctrine id) on it.
+## The caller adds, places (`root_rect`) and frees it.
+func root_picture(doc: Dictionary) -> Control:
+	var out := Control.new()
+	out.name = "RootPicture"
+	out.size = PLATTER_SIZE
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_put_platter(out)
+	(out.get_child(0) as HqPlatter).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_show_platter(out, gs.c.hq_hp, gs.c.hq_max, doc)
+	return out
+
+
+## Shows or hides the page's own wheel, also through a redraw. Hidden, it takes no press.
+func root_visible(on: bool) -> void:
+	_root_shown = on
+	if is_instance_valid(platter_slot):
+		platter_slot.visible = on
 
 
 func _ready() -> void:
@@ -387,6 +430,8 @@ func _ready() -> void:
 
 ## Rebuilds every control from the session.
 func refresh() -> void:
+	_root_was = root_rect()
+	_root_laid = false
 	BView.clear(self)
 	buttons.clear()
 	if gs == null:
@@ -1295,6 +1340,7 @@ func _build_root(col: VBoxContainer) -> void:
 		var k: float = clampf(minf(stage.size.x / STAGE_SIZE.x, stage.size.y / STAGE_SIZE.y), 1.0, DISK_GROW_MAX)
 		disk.scale = Vector2(k, k)
 		disk.position = ((stage.size - STAGE_SIZE * k) * 0.5).floor()
+		_root_laid = _body.size.x > 0.0
 		_layout.call_deferred())
 	platter_slot = Control.new()
 	platter_slot.name = "PlatterSlot"
@@ -1302,6 +1348,7 @@ func _build_root(col: VBoxContainer) -> void:
 	platter_slot.size = PLATTER_SIZE
 	platter_slot.position = (STAGE_SIZE - PLATTER_SIZE) * 0.5
 	platter_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	platter_slot.visible = _root_shown
 	disk.add_child(platter_slot)
 	_mount_platter(c.hq_hp, c.hq_max)
 	# A-198: no CORRUPTED tapes (the pink glitch says it); A-200: the NEXT wedge in a bracket in the frames' language
@@ -1505,22 +1552,37 @@ func _bay(built: bool, kind: StringName) -> Control:
 ## marked when the HQ is damaged (REPAIR fixes it).
 func _mount_platter(p_integrity: int, p_max: int) -> void:
 	if platter_slot.get_child_count() == 0:
-		var pl := HqPlatter.new()
-		pl.name = "Platter"
-		pl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		pl.custom_minimum_size = Vector2.ZERO
-		platter_slot.add_child(pl)
-		# A-198: the damaged arc faces REPAIR (a view rotation of the sector layout)
-		pl.set_facing(NEXT_FACE_DEG)
+		_put_platter(platter_slot)
+		var pl := platter_slot.get_child(0) as HqPlatter
 		# PCW1: the wedges answer clicks (aim REPAIR at a cracked wedge, or put the picked doctrine on a free one)
 		pl.set_pickable(true)
 		pl.wedge_pressed.connect(_on_wedge)
-		var layer := RootDoctrineLayer.new()
-		layer.name = "DoctrineLayer"
-		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-		layer.platter = pl
-		platter_slot.add_child(layer)
-	var p := platter_slot.get_child(0) as HqPlatter
+	_show_platter(platter_slot, p_integrity, p_max, gs.c.doc if gs != null else {})
+
+
+## The disc and the layer of its stickers, put into `into`.
+func _put_platter(into: Control) -> void:
+	var pl := HqPlatter.new()
+	pl.name = "Platter"
+	pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pl.custom_minimum_size = Vector2.ZERO
+	into.add_child(pl)
+	# A-198: the damaged arc faces REPAIR (a view rotation of the sector layout)
+	pl.set_facing(NEXT_FACE_DEG)
+	var layer := RootDoctrineLayer.new()
+	layer.name = "DoctrineLayer"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.platter = pl
+	into.add_child(layer)
+
+
+func _doctrine_layer() -> RootDoctrineLayer:
+	return platter_slot.get_node_or_null("DoctrineLayer") as RootDoctrineLayer if is_instance_valid(platter_slot) else null
+
+
+## The state on the disc in `into`, with the stickers `doc`.
+func _show_platter(into: Control, p_integrity: int, p_max: int, doc: Dictionary) -> void:
+	var p := into.get_child(0) as HqPlatter
 	if gs == null or gs.cell == null or gs.c.root_dmg.size() != gs.c.hq_max - gs.c.hq_hp:
 		# a state the rules have not synced (a test fixture setting integrity by hand): the counted layout
 		p.show_integrity(p_integrity, p_max, p_integrity < p_max)
@@ -1530,7 +1592,9 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 	if not c.root_dmg.has(repair_aim):
 		repair_aim = c.root_dmg[0] if not c.root_dmg.is_empty() else -1
 	p.show_wedges(c.root_dmg, p_max, repair_aim)
-	(platter_slot.get_node("DoctrineLayer") as RootDoctrineLayer).show_doctrine(c.doc, c.root_dmg, c.doc_combos, -1)
+	# a combo's seam only where both its stickers are
+	var combos := c.doc_combos.filter(func(cb: Dictionary) -> bool: return (cb["wedges"] as Array).all(func(w: int) -> bool: return doc.has(w)))
+	(into.get_node("DoctrineLayer") as RootDoctrineLayer).show_doctrine(doc, c.root_dmg, combos, -1)
 
 
 ## PCW1: a /root wedge was clicked: with a doctrine pick chosen, a free wedge takes it (`doc:pick:N@W`); a cracked wedge becomes the one
@@ -1539,6 +1603,10 @@ func _on_wedge(w: int) -> void:
 	var c: BCampaignState = gs.c
 	if doc_sel >= 0 and doc_sel < c.doc_offer.size() and not c.doc.has(w):
 		var mv: String = "doc:pick:%d@%d" % [doc_sel, w]
+		var held := buttons.get("doc:pick:%d" % doc_sel) as Control
+		if held != null and gs.cell.why(mv.trim_prefix("doc:")).is_empty():
+			var at := held.get_global_rect()
+			picked.emit(doc_sel, w, at.get_center(), minf(at.size.x, at.size.y) * 0.5)
 		doc_sel = -1
 		intent.emit(mv)
 		return
