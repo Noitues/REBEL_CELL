@@ -27,6 +27,8 @@ static var forced := false
 ## The run that is open, as the city stood when somebody went: it outlives this page.
 static var _run: CityAnswer
 
+## The last picture of the run that is over: the city takes its photo and Heat line over.
+var brings: RunEndStage = null
 var round: CityRound
 var facts: CityCampaign
 var _away := false
@@ -69,6 +71,19 @@ static func remember(rules: BCampaignSession) -> void:
 		_run = CityAnswer.leaving(rules, _places(), _way)
 
 
+## What waits at `site` is chosen on its page: at our HQ, or a talent at somebody's photo.
+func _waits(site: int) -> void:
+	if site == CityViewModel.HOME:
+		hq_requested.emit()
+	else:
+		workshop_requested.emit(BWorkshopScreen.TAB_TALENTS)
+
+
+## The city as it stood when the open run began; null when that is not known.
+static func stood() -> CityViewModel:
+	return _run.before.model if _run != null else null
+
+
 func _init() -> void:
 	name = "BCityPage"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,7 +94,7 @@ func _init() -> void:
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
 	round.view.bought.connect(func(_kind: String) -> void: intent.emit(REPAIR))
-	round.view.home_pressed.connect(hq_requested.emit)
+	round.view.waiting_pressed.connect(_waits)
 	round.view.person_opened.connect(func(_i: int) -> void: workshop_requested.emit(BWorkshopScreen.TAB_TALENTS))
 	add_child(round)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -145,6 +160,10 @@ func _open() -> void:
 	var stands := world.shown()
 	round.view.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], facts.model if turn == null else turn.before)
 	if turn == null:
+		if brings != null:
+			brings.leave(1.0)
+			brings.queue_free()
+			brings = null
 		_deal()
 		return
 	_telling = true
@@ -152,7 +171,8 @@ func _open() -> void:
 	if stands != null:
 		world.show_from(stands)
 	round.view.answer(turn)
-	round.view.take_over(null)
+	round.view.take_over(brings)
+	brings = null
 	round.view.play()
 
 

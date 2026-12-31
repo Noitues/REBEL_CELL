@@ -70,14 +70,15 @@ func show_run(gs: BCampaignSession) -> bool:
 	return true
 
 
-## The run is over or put away: the street goes.
-func leave() -> void:
+## The run is over or put away: the street goes, or (`stays`) it is left for a camera that still looks at it.
+func leave(stays: bool = false) -> void:
 	_drop_passage()
 	_shut()
 	if view != null:
 		view.queue_free()
 		view = null
-		World.of_session().drop_street()
+		if not stays:
+			World.of_session().drop_street()
 	run = null
 	_key = ""
 	_in_room = false
@@ -87,6 +88,11 @@ func leave() -> void:
 func stage_fight(fight: FwFightScreen) -> void:
 	fight.view.wheel.clear = true
 	_wheel = fight.view.wheel.state
+
+
+## The lost fight has fallen: its lock on the door goes with it.
+func lock_falls() -> void:
+	_shut()
 
 
 ## True once the room's lock has been broken.

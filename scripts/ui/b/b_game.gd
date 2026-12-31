@@ -155,6 +155,8 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 
 ## The World behind a run (slice 1 of the join).
 var stage: BStage = null
+## How a run ends in the picture, up to the city.
+var ending: BRunEnd = null
 var _quit_dialog: ConfirmDialog = null
 
 
@@ -173,6 +175,14 @@ func _ready() -> void:
 	stage.page_due.connect(_lay_page)
 	stage.page_leaves.connect(_page_leaves)
 	stage.stands.connect(refresh)
+	ending = BRunEnd.new()
+	ending.intent.connect(func(m: String) -> void: apply_intent(m))
+	ending.over.connect(refresh)
+	ending.fell.connect(func() -> void:
+		if view != null:
+			BView.bury(view)
+		view = null
+		_view_script = null)
 	stage.page_fades.connect(func(k: float) -> void:
 		if view != null:
 			view.modulate.a = k)
@@ -193,6 +203,7 @@ func _ready() -> void:
 	_build_top()
 	_build_log()
 	_build_books()
+	add_child(ending)
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -843,7 +854,20 @@ func refresh() -> void:
 	var on_city: bool = _city_or(view_of(c.screen)) == BCityPage
 	_ground.visible = not on_city
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END and not on_city)
-	if stage.show_run(gs):
+	if ending.takes(gs, stage, view):
+		if is_instance_valid(view) and ending.is_ancestor_of(view):  # it drops away there
+			view = null
+			_view_script = null
+		_frame_page(false)
+		_refresh_log()
+		return
+	if ending.stage != null:  # the run is told: what comes now lies over it or takes it over
+		if ending.lies_under() and c.screen == BCampaignState.SCREEN_NRWARD:
+			move_child(ending, _body.get_index())
+			_frame_page(true)
+		elif not on_city:
+			ending.drop()
+	if ending.stage == null and stage.show_run(gs):
 		_drop_street_bg()
 		_frame_page(not view is FwFightScreen)  # a won fight keeps the whole picture until its page has faded off the lock
 		_refresh_log()
@@ -864,6 +888,9 @@ func refresh() -> void:
 		return
 	if sc != _view_script:
 		_set_view(sc)
+		if view is BCityPage:
+			(view as BCityPage).brings = ending.hand_over(stage)
+			(view as BCityPage).round.view.answered.connect(ending.let_go, CONNECT_ONE_SHOT)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):

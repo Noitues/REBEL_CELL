@@ -94,7 +94,9 @@ func test_who_is_lost_stays_in_the_picture_and_who_was_caught_by_the_net_does_no
 	before_each()
 	t = _lost("A1", true).turn(_places)
 	assert_false(t.lost)
-	assert_eq(t.site, CityViewModel.NOWHERE, "nothing was taken")
+	assert_true(t.caught)
+	assert_false(t.won(), "nothing was taken")
+	assert_eq(t.site, CityCampaign.place_of("A1").x, "they come from there")
 	assert_eq(_kinds(t).filter(func(k: int) -> bool: return k != CityNewsItem.Kind.HEAT and k != CityNewsItem.Kind.RAID), [])
 
 
@@ -120,16 +122,20 @@ func test_a_third_tier_place_switches_off_the_ability_its_own_fight_reads() -> v
 	var held := TakeoverBoss1.held_ids(_g.c.sites, _g.K, BCampaignSession.TIERS)
 	for i in t.after.powers.size():
 		assert_eq(t.after.powers[i], not held.has(CityAnswer.abilities()[i]["site"]), "as the boss's fight will have it")
-	assert_true(CityNewsItem.Kind.GROUND in _kinds(t))
+	assert_true(t.site in t.before.ours, "the street's first stretch was ours already: its ground is no news")
 	assert_true(CityNewsItem.Kind.POWER in _kinds(t))
 
 
-func test_the_second_stretch_of_a_street_is_news_like_the_first() -> void:
+## A place that is ours stays lit: its next stretch adds nothing dark first (designer: lime for good).
+func test_the_second_stretch_of_a_street_leaves_it_ours() -> void:
 	_take("A1")
 	_take("A2")
 	_g.c.stn_at[_g.c.crew[0].id] = "A2"
 	assert_eq(CityCampaign.place_of("A3").x, CityCampaign.place_of("A2").x)
-	assert_true(CityNewsItem.Kind.GROUND in _kinds(_won("A3").turn(_places)))
+	var t := _won("A3").turn(_places)
+	assert_true(t.won())
+	assert_true(t.site in t.before.ours)
+	assert_true(t.site in t.after.ours)
 
 
 func test_their_hq_opens_with_the_last_hack() -> void:
