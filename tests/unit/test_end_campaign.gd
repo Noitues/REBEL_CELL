@@ -104,7 +104,7 @@ func test_one_falls_up_there_and_then_our_hq() -> void:
 	var d := EndCampaign.file(gs, _places())
 	assert_eq([d.won, d.home_now, d.deaths], [false, 0, 1])
 	assert_gt(d.raids_lost, 0)
-	assert_eq(d.closed_by, "home server BREACHED")
+	assert_eq(d.closed_by, "HQ LOST")
 	var page := BEndScreen.new()
 	page.gs = gs
 	assert_eq(d.raid_log.map(func(r: Dictionary) -> String: return r["words"]), page.raid_rows().map(func(r: Dictionary) -> String: return r["word"]))

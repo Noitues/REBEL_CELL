@@ -156,9 +156,28 @@ func _show(t: float) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if snow != null and not motion_running() and _t >= length() and Motion.animating() and not MotionSkip.pause_open(self):
+	if not motion_running() and _t >= length() and Motion.animating() and not MotionSkip.pause_open(self):
 		_late += minf(delta, STEP_MOST)
-		snow.seek(_t + _late)
+		if snow != null:
+			snow.seek(_t + _late)
+		_stir()
+
+
+## The wind over the roofs gets under the loose papers, one after another.
+func _stir() -> void:
+	for i in file.notes.size():
+		file.notes[i].rotation_degrees = file.notes[i].tilt + LOOK.stir_note * _wind(i)
+	if end == End.WON:
+		var loose: Array[LooseSheet] = [_report]
+		loose.append_array(_beside)
+		for i in loose.size():
+			loose[i].rotation_degrees = loose[i].turn + LOOK.stir_sheet * _wind(i)
+
+
+## Gusts, -1 to 1, that reach paper `i` a little later than the one before; none at the start.
+func _wind(i: int) -> float:
+	var t := maxf(_late - i * 0.35, 0.0)
+	return sin(t * 2.6) * maxf(0.0, sin(t * 0.7))
 
 
 ## A flat line of dust that runs out from under the folder as it lands.

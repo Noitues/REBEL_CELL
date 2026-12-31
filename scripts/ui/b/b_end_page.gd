@@ -58,7 +58,7 @@ func photos(shot: Image, points: Array) -> Array[Dictionary]:
 		all = Rect2(p["at"], Vector2.ZERO) if home == Vector2.INF and all == Rect2() else all.expand(p["at"])
 		if p["home"]:
 			home = p["at"]
-	var ours := {"caption": "HOME SERVER - %d/%d" % [file.home_now, file.home_max]}
+	var ours := {"caption": "HQ %d/%d" % [file.home_now, file.home_max]}
 	if file.won:
 		ours = {"caption": "%s - OFFLINE" % file.boss_name, "subject": PortraitArt.enemy_subject(StringName(file.boss_name.to_lower()), file.boss_name, file.corporation_id, true)}
 	elif shot != null and home != Vector2.INF:

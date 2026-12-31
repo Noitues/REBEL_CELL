@@ -7,7 +7,7 @@ extends RefCounted
 ## the old rule (lever boss1Camp at 0).
 enum At { GOES_ON, THROWN_BACK, WON, NOBODY_LEFT, HQ_FELL, REPELLED }
 
-const CLOSED_BY := {At.NOBODY_LEFT: "no operative left", At.HQ_FELL: "home server BREACHED", At.REPELLED: "attack REPELLED"}
+const CLOSED_BY := {At.NOBODY_LEFT: "no operative left", At.HQ_FELL: "HQ LOST", At.REPELLED: "attack REPELLED"}
 const ENDS := {"won": At.WON, "cell": At.NOBODY_LEFT, "hq": At.HQ_FELL, "boss": At.REPELLED}
 
 
@@ -136,7 +136,7 @@ static func file(gs: BCampaignSession, places: Dictionary) -> DossierFacts:
 static func _raid_words(r: Dictionary, purge: int) -> String:
 	var words := "HELD"
 	if r["grade"] == BCampaignRaid.GRADE_REACHED:
-		words = "HQ BREACHED, HELD"
+		words = "HQ HIT, HELD"
 	elif r["grade"] == BCampaignRaid.GRADE_OVERRUN:
 		words = "OVERRUN, HQ LOST" if int(r["hqAfter"]) <= 0 else "OVERRUN, CELL SURVIVED"
 	return ("PURGE: " if int(r["heat"]) >= purge else "") + words

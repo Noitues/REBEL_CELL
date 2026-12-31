@@ -104,6 +104,9 @@ const PLACES: Array[String] = ["photo", "rider_at", "hero", "hero_at", "hero_wal
 @export var dust_seconds: float = 0.3
 ## The cars over the roofs come on, and stay.
 @export var cars_come := Vector2(0.6, 2.0)
+## So many degrees the wind turns a note on the folder, and a loose sheet.
+@export var stir_note: float = 1.6
+@export var stir_sheet: float = 0.5
 
 @export_group("Sizes")
 ## How dark the photo of somebody we lost is (0 to 1).
