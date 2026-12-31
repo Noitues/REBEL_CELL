@@ -1,13 +1,22 @@
 # Panels: reports to the orchestrator, newest first
 
-## 2026-12-31, NOT finished yet: the pages in a fight and in a raid, `claude/helper-panels` at 344136c23
-b29ad80f1 below is finished and can be taken. This one is a small step on it; its check is running.
+## 2026-12-31, NOT finished yet: your two decisions, `claude/helper-panels` at 4b84b2e08
+The hub bbf5a785b is merged in. The check against it is running; wait for it before you take the hash.
 
-Looked at in the real game, driven to a first fight and to the first raid (`films/pages_in_a_fight.jpg`, `films/pages_in_a_raid.jpg`): PAUSE, ROSTER and OUR CELL open in both and can be read. OPTIONS and CODEX were not opened there.
+- **RESTART THE CAMPAIGN works** (`films/pause_restart_and_sheets.jpg`): same seed, two presses, key S, red note after the first. Tried in the real game out of a fight: a new campaign with seed 2 stood at the first pick. The rows, signals and hooks for a fight or a raid are out. `b_game.gd` has the one line.
+- **The yellow MENU is gone from the whole city page** (`b_city_page.gd`, its place in `city_view_look_data.gd`), not only hidden in the raid's plan: it was the same sticker everywhere, and its Esc is the PAUSE tab's anyway. Two city files, so tell city.
+- CARRIES is half as high. The talents' stencils come from answer with their hash.
+- OPTIONS and CODEX were opened over a fight as well; both can be read.
+- Seen beside it, not mine: on the page of the first pick the post-it of an implant lies over the implant's name (last picture).
+
+## 2026-12-31, finished: the pages in a fight and in a raid, `claude/helper-panels` at 344136c23
+Checked against b29ad80f1: parse and rules clean; 104 selected tests, 0 failing.
+
+Looked at in the real game, driven to a first fight and to the first raid (`films/pages_in_a_fight.jpg`, `films/pages_in_a_raid.jpg`): PAUSE, ROSTER and OUR CELL open in both and can be read. 
 - Mended: PAUSE left the upper half of its right page empty when nothing can be started again; LEAVE stands there now. OUR CELL still drew the old blue wheel; it shows the one from the cover of `/root`.
 - A book covers the whole board while it is open. What can be looked up is in the book, but a wedge and a page cannot be seen side by side. I left that so.
 
-**For you to decide**
+**For you to decide** (answered, see above)
 1. **START AGAIN never shows in the campaign.** PAUSE has the rows (RESTART THIS FIGHT / RAID, RESTART THE CAMPAIGN), but no place of the game gives it a restart (`PanelPlace.restart_fight`, `restart_campaign`). Shall it be so? My pick: only RESTART THE CAMPAIGN with the same seed, for a fight begun again would undo what the dice said.
 2. The raid's plan still has its own yellow MENU at the upper left, beside our PAUSE tab. My pick: it goes. It belongs to the raid or the city group.
 
