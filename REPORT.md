@@ -2,7 +2,35 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
-## 26. For batch 30: city, clock, hold and cityraid are merged in: work `94b0908a0`
+## 27. The pairs for the blind judges, and the plan for points 1 to 4: work `c730dd3a9`
+
+**For batch 30 take `c730dd3a9`.** On top of the merges of report 26 it has two small changes: `MAP_LEFT` is gone into `map_round` (now 0.1), and STEP is pink in the last turn again. After the first 45 tests passed, after the second 39 and then the scripts it touches again; the 493 were run on the merge itself (`94b0908a0`).
+
+**The pairs:** `films/pairs/map_1_a.jpg`, `map_1_b.jpg` (while we plan), `map_2_a`, `map_2_b` (first turn, third step), `map_3_a`, `map_3_b` (last turn, sixth step). Same raid, moment and camera, 1920x1080. The newer ones are from `9287953d4`, before STEP went back to pink, so in pair 3 it is still red there: please tell the judges not to count that, or I render that one again.
+
+What I see in the newer ones myself: the hearts run into the lower edge of the picture; in the first turn Ozzy's hologram stands on a roadblock; two points sit so tight on their signs that they are hard to see. All of it belongs to points 1 and 5.
+
+### The plan, to be critiqued before I build: `films/plan_map_last_turn.jpg`
+
+A sketch pasted over the still of the last turn, not a picture from the game. The roofs in it are only painted blocks.
+
+1. **The site.** Its ring stands free. Under it, always under it, one dark plate with the name and five hearts, 1.5 times as large. If the site is near the lower edge, its sign goes up from its corner on a short stem until the plate fits. The person is always opposite, above the ring, smaller than now. Roadblocks near it move along their own street until they are clear of ring, plate and person.
+   Hearts: whole and red while the site can still lose them, green once they are safe, broken only when they are lost. Today a heart looks broken from the start.
+2. **The last turn.** Everything but the way, the site, the units and what can be touched goes grey and darker. The red disc is gone; the real roofs round the site are lit red, fading outward. LAST TURN once in red pencil beside the plate.
+3. **When.** A small pencil tick across the red way for each step of the unit that acts next, where that step ends. No numbers. The two longer strokes at the corners go: they stood for the end of a turn, and nobody read them so.
+4. **Lines.** Bright cyan only on the streets where somebody walks in the next step; all others in play at half. Where the way passes our HQ it goes round the pink house in a small bow. (In the sketch the last turn has taken the colour out of the lines; the bright ones would stay cyan.)
+
+**What I would like the critics to answer:**
+- Person above and plate below: does it still read when the way comes in from above?
+- Is the grey city of the last turn alarming, or only dull?
+- Can one see that the ticks are steps, or do they look like barriers?
+
+Until they have, I build nothing of 1 to 4.
+
+### KEY, not for critics
+Before (`1df95d010`): `map_1_b`, `map_2_a`, `map_3_b`. After: `map_1_a`, `map_2_b`, `map_3_a`.
+
+## 26. For batch 30: city, clock, hold and cityraid are merged in: work `c730dd3a9`
 
 Merged in your order: city `ce65cc13b`, clock `5b37e62ac` (its branch has gone on to `c73ee00b3`, that is not in), hold `e94ab9e01`, cityraid `6d7158b19`. The four points of report 25 are in it too.
 
