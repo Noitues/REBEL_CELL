@@ -346,3 +346,28 @@ func test_a_path_goes_on_behind_a_board_that_hangs_before_it() -> void:
 			assert_true(p.x <= 40.1 or p.x >= 59.9, "and not on the board")
 	assert_gt(_view.ground().boards_px().size(), 3, "the street has such boards")
 	assert_true(_view.overlay.covers.is_valid(), "and the paths know them")
+
+
+func test_the_whole_run_in_one_picture_large_signs_in_turn_beside_open_windows() -> void:
+	var small := _view.overlay.sticker_radius()
+	_view.set_base_view(StreetRouteRules.View.OVERVIEW)
+	for i in 80:
+		_view.rig._process(0.1)
+	var r := _view.overlay.sticker_radius()
+	assert_almost_eq(r, small * float(StreetRouteConfigData.shipped().world["overview_signs"]), 0.1)
+	for id: String in _view.data.rooms():
+		var at := _view.overlay.sticker_pos(id)
+		assert_true(Rect2(Vector2.ZERO, _view.size).grow(-r).has_point(at), "%s is in the picture" % id)
+		var window := Rect2(_view.rig.room_corners_px(id)[0], Vector2.ZERO)
+		for p in _view.rig.room_corners_px(id):
+			window = window.expand(p)
+		assert_true(window.grow(r).has_point(at) and not window.has_point(at), "%s touches its window and does not cover its middle" % id)
+		if not id in ["L1_0", "L2_0", "L2_1", "L2_2"]:
+			assert_true(id in _view.ground().shown_too, "%s can still be reached: its shutter is up" % id)
+	for step: Array in [["L3_0", "L3_1"], ["L3_1", "L3_2"]]:
+		assert_gt(_view.overlay.sticker_pos(step[0]).distance_to(_view.overlay.sticker_pos(step[1])), r * 2.0, "signs over each other stand on two sides")
+	_view.set_base_view(StreetRouteRules.View.DECISION)
+	for i in 80:
+		_view.rig._process(0.1)
+	assert_almost_eq(_view.overlay.sticker_radius(), small, 0.1)
+	assert_eq(_view.ground().shown_too.size(), 0, "and down again")
