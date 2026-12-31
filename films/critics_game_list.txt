@@ -1,0 +1,27 @@
+01  title
+02  options
+03  a new campaign
+04  first operative
+05  city, first evening
+06  jack in
+07  street, choosing
+08  street, overview
+09  a room
+10  fight
+11  victory
+12  reward
+13  shop
+14  stash
+15  way out
+16  what the run brought
+17  city after a win
+18  crew
+19  talents
+20  HQ
+21  HQ, /root
+22  pause
+23  raid announced
+24  raid, planning
+25  raid, a combo
+26  raid, its end
+27  the campaign's file

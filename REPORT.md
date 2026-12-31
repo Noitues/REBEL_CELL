@@ -1,5 +1,32 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31: THE WHOLE GAME FOR THE CRITICS, taken on batch 27 (8a4df26e3) with `claude/helper-panels` at 264b88cf2
+All on this branch:
+- `films/critics_game_01.jpg` to `films/critics_game_27.jpg`: 1920x1080, in the order a player meets them.
+- `films/critics_game_sheet_1.jpg` (01 to 14), `films/critics_game_sheet_2.jpg` (15 to 27): numbers only, no words. These two and the stills are for the critics.
+- `films/critics_game_list.txt`: what each number shows. **Ours, not for them.**
+
+Changed for 27: the pilot goes through the new title, the page of a new campaign (new picture 03) and the first night. Two chapters that started at the same moment could take the same virtual screen, and then one of them never began: mended.
+The pictures were taken in three calls because of that, not in one; from the next round on it is one call.
+The selected tests against 8a4df26e3 are running while you read this; the result comes in the next commit here. Nothing in the game changed but the picked card in `sticker_fx.gd` (below).
+
+**What is ugly to my own eye, worst first** (of 27; the title and the campaign's file, the two worst this morning, are now among the best)
+1. **The cyan top bar of the port** (04, 07, 08, 12 to 16): neon boxes over a night city and paper. City, fight, raid and end have other bars or none. In 15 it cuts through the Heat line of the city behind it. It is in eight pictures of 27: the most cohesion for the least work.
+2. **13, the shop** is still the port's page: violet pegboard, cyan terminal, blurred bars, a third of the picture an empty desk. No other room looks like it.
+3. **16, what the run brought:** the green post-it lies over SUSPECTED CONSPIRATORS, "10 CR" touches "NEW", "CR" where the rule is a red "$", the place is called THE SITE, the left sheet is half empty.
+4. **The same person has two faces.** Ozzy has a mohawk on a beige photo in the city, on the way out and before the raid (05, 15, 17, 23) and is bald on violet at the first pick and in CREW (04, 18, 19).
+5. **14, the stash, and 12, the reward,** float over a blurred picture instead of lying in their room; the small cyan strip with the layer belongs to the port's bar.
+6. **05, 17, 23, the city from high up:** an even speckle, no quarter or main road stands out. After 01, 03 and 27, which show the same city so well, it is the biggest drop between two pictures.
+7. **05, the first evening:** three hands write at once (END THERE, START HERE, PUT SOMEONE ON A PLACE), an arrowhead covers FOG HARBOR and END THERE touches SOLACE HQ.
+8. **08, the overview:** the rooms take a fifth of the height. DECISION and OVERVIEW are small, and in 07 a car stands behind them.
+9. **10, the fight:** dark smudges behind some numbers on painted wedges look like dirt; the key at the top right and the small labels are too small at 1080p.
+10. **11, VICTORY** covers the wheel that was won, and CONTINUE lies on its numbers.
+11. **24, planning:** the crew at the lower left is a terminal list, everything else there is paper and stickers; all cyan streets weigh the same.
+12. **17:** "$46" stands beside MOVE IN like its price.
+13. **01:** the neon sign and the cyan radio line are the only things on the title that are neither city nor paper.
+14. **27:** CASE CLOSED covers three lines of the report and AT LARGE two more; the PAUSE, HQ and CREW tabs still hang over a campaign that is over.
+15. **Mine:** 18 has two empty frames and an empty lower third, 22 and 21's right page much empty paper. I can take these next, and the tabs of 27.
+
 ## 2026-12-31, finished: THE WHOLE GAME AS ONE SHEET, `claude/helper-panels` at 8d37ac033
 Your hub 814cab38e is merged in (batch 27 was not on it yet). Pictures of today: `films/critics_game_sheet_1.jpg`, `films/critics_game_sheet_2.jpg`. **These are a trial, not for the critics:** the real ones come when you tell me 27 is out.
 
