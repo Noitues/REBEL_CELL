@@ -10,7 +10,7 @@ const RULES: RaidBData = preload("res://content/config/raid_b.tres")
 const CLOSED: Array[String] = ["works", "dead"]
 
 var model: RaidBoardModel
-## Per street of the raid: how much light it has. 0: none of ours or theirs uses it, 1: they walk it, more: the last one before the site.
+## Per street of the raid: how much light it has. 0: none of ours or theirs uses it, 1: somebody walks it in the next step.
 var light := PackedFloat32Array()
 ## Unit id -> streets to the site it goes for (INF: it has no way).
 var far: Dictionary[int, float] = {}
@@ -47,8 +47,9 @@ func _init(p_model: RaidBoardModel) -> void:
 				_back[way[1]].append([i, way[0]])
 
 
-## Works out `light` and `far` for frame `f`. `turning`, `ours`, `site`: the light of a street off their way, of one with a piece of ours, of the last one.
-func see(f: Dictionary, turning: float, ours: float, site: float) -> void:
+## Works out `light` and `far` for frame `f`. `way`, `turning`, `ours`: the light of a street on their way, of one off it, of one with a piece
+## of ours. The street from each of them to its next stop has all of it.
+func see(f: Dictionary, way: float, turning: float, ours: float) -> void:
 	light.fill(0.0)
 	far.clear()
 	if f.is_empty():
@@ -69,18 +70,27 @@ func see(f: Dictionary, turning: float, ours: float, site: float) -> void:
 			var n := int(model.data["joins"][int(g) - 1])
 			if not starts.has(n):
 				starts.append(n)
-	for way: Array in f["routes"]:  # the way of the first one is the rules' own word
-		_walk(way, turning, site if not way.is_empty() and ends.has(int(way[-1])) else 1.0)
+	for q: Array in f["routes"]:  # the way of the first one is the rules' own word
+		_walk(q, way, turning)
 	IdSort.sort_ids(starts)
 	for n in starts:
-		_walk(_way(n, ends, f), turning, site)
+		_walk(_way(n, ends, f), way, turning)
 	for t: Dictionary in f["traps"]:
 		_round(int(t["corner"]), ours)
 	for key: String in ["roadblocks", "containers"]:
 		for e: float in f[key]:
 			_shine(int(e), ours)
-	for goal in ends:
-		_round(goal, 1.0)
+	for u: Dictionary in f["units"]:
+		if not u["out"] and int(u["corner"]) >= 0 and int(u["hold"]) <= 0:
+			_shine(_next_street(u, ends, f), 1.0)
+
+
+## The street unit `u` takes next; -1: none. While we plan nobody has said it yet: then the first one of its way.
+func _next_street(u: Dictionary, ends: Array[int], f: Dictionary) -> int:
+	if int(u["next"]) >= 0:
+		return model.street_between(int(u["corner"]), int(u["next"]))
+	var way := _way(int(u["corner"]), ends, f) if f["phase"] == "plan" else []
+	return model.street_between(int(way[0]), int(way[1])) if way.size() > 1 else -1
 
 
 ## How far (0 to 1) unit `id` hangs behind the first of them: 1 is a whole turn's walk or more.
@@ -96,29 +106,6 @@ func lag(id: int, first: int) -> float:
 func turn_long(n: int) -> float:
 	var clock := RULES.last_clock if model.data.get("last", false) else RULES.clock
 	return clock[mini(n, clock.size() - 1)]
-
-
-## Where on `way` (corners) a turn ends for who walks it from its beginning, in frame `f`: how many corners on. None in the last turn of a raid: it has no end
-## but the site.
-func turns_on(way: Array, f: Dictionary) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	var turn := int(f["round"])
-	var began := int(f["step"])
-	for q: Dictionary in model.frames:
-		if int(q["round"]) == turn:
-			began = mini(began, int(q["step"]))
-	var left := turn_long(turn) - (int(f["step"]) - began)
-	var walked := 0.0
-	for k in range(1, way.size()):
-		if turn >= (model.data["joins"] as Array).size():
-			break
-		var e := model.street_between(int(way[k - 1]), int(way[k]))
-		walked += _cost[e] if e >= 0 else 1.0
-		if walked >= left and k < way.size() - 1:
-			out.append(k)
-			turn += 1
-			left = walked + turn_long(turn)
-	return out
 
 
 func _goals(f: Dictionary) -> Array[int]:
@@ -176,9 +163,9 @@ func _way(n: int, ends: Array[int], f: Dictionary) -> Array:
 	return out
 
 
-func _walk(way: Array, turning: float, last: float) -> void:
+func _walk(way: Array, much: float, turning: float) -> void:
 	for k in range(1, way.size()):
-		_shine(model.street_between(int(way[k - 1]), int(way[k])), last if k == way.size() - 1 else 1.0)
+		_shine(model.street_between(int(way[k - 1]), int(way[k])), much)
 		_round(int(way[k - 1]), turning)
 
 

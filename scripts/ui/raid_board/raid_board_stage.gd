@@ -71,6 +71,8 @@ var _ways_share := 0.0
 var _ways_least := 0.0
 ## Which streets of the raid somebody uses.
 var in_use: RaidBoardInUse
+## So much less light the city under the map has now: they are in their last turn.
+var dusk := 0.0
 var _used: Dictionary = {}  # the frame `in_use` has seen
 var _floor: RaidBoardFloor  # the light on the city under the map
 var _shine := PackedFloat32Array()  # per street: the light it has now
@@ -802,8 +804,12 @@ func set_light(f: Dictionary) -> void:
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f
-		in_use.see(f, look.use_turning, look.use_ours, look.use_site)
-		_floor.see(in_use.light, model.last_stand(f))
+		in_use.see(f, look.use_way, look.use_turning, look.use_ours)
+		var last := model.last_stand(f)
+		_floor.see(in_use.light, last)
+		dusk = look.floor_last if not last.is_empty() else 0.0
+		_all(&"floor_last", dusk)
+		aimed.emit()
 		if opened or Settings.reduce_motion:
 			_turn_light(1.0)
 	_all(&"use_share", 1.0 - _ways_share)  # with a piece in hand the turn is about where it may go

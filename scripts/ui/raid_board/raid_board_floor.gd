@@ -43,7 +43,7 @@ func see(light: PackedFloat32Array, corners: Array[int]) -> void:
 	_alarm.resize(CELLS * CELLS)
 	var step := minf(box.size.x, box.size.y) / CELLS
 	for e in light.size():
-		if light[e] < 1.0:
+		if light[e] <= 0.0:
 			continue
 		var line := _model.course(e)
 		for i in range(1, line.size()):

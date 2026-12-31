@@ -30,7 +30,12 @@ const NAME_AT := 1.75
 ## And off the last of their way: so far back from the site (in the size of its sign).
 const WAY_CLEAR := 7.0
 ## The hearts under it are so far apart (px).
-const LIFE := 24.0
+const LIFE := 36.0
+## The plate with the name and the hearts of the site they come for: it stands so far under the sign (in the site's size), has so much room round them (px), and
+## stays so far from the picture's edge.
+const PLATE_AT := 1.85
+const PLATE_PAD := Vector2(10, 5)
+const PLATE_EDGE := 6.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
 ## The sides of a site its name may stand on, the first one first.
@@ -219,7 +224,7 @@ static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
 	var sites: Array = marks.model.data["sites"]
 	for i in sites.size():
 		if RaidBoardModel.who_at(marks.frame(), i) != "":
-			var foot := marks.foot_of(i, marks.stage.pixel(Vector2(sites[i]["x"], sites[i]["y"])))
+			var foot := marks.foot_of(i, marks.site_pixel(i))
 			var scale := marks.look.beacon_px * marks.k()
 			var lean := float(marks.lamp_leans.get(i, 0.0))
 			var beside := 0.0
@@ -412,9 +417,9 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	return out
 
 
-## Where the name of a site they are after is written on the map (px), its sign at `at`.
+## Where the name of a site they are after is written on the map (px), its sign at `at`: the plate of the one the raid is about always under it.
 func name_box(at: Vector2, text: String) -> Rect2:
-	return _name_on(at, text, names.get(text, Vector2.DOWN))
+	return _plate_on(at, text) if life_px(text) > 0.0 else _name_on(at, text, names.get(text, Vector2.DOWN))
 
 
 ## How high the row of hearts under the name of site `text` is (px), as far apart as they stand: only the one the raid is about has it.
@@ -426,17 +431,25 @@ func life_px(text: String) -> float:
 func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 	var r := _marks.look.site_px * _marks.k() * _marks.look.site_big
 	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
-	wide.y += life_px(text)
-	wide.x = maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS)
-	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * (NAME_AT * r + life_px(text) * 0.5))
+	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
 	return Rect2(mid - wide * 0.5, wide)
 
 
-## Every name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
+## The plate of site `text` under its sign at `at` (px).
+func _plate_on(at: Vector2, text: String) -> Rect2:
+	var k := _marks.k()
+	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * k))
+	var room := Vector2(maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS), wide.y + life_px(text)) + PLATE_PAD * 2.0 * k
+	return Rect2(at + Vector2(-room.x * 0.5, PLATE_AT * _marks.look.site_px * _marks.look.site_big * k), room)
+
+
+## Every other name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
 func _set_names(things: Array[Rect2]) -> void:
 	var room := Rect2(Vector2.ZERO, _marks.size)
 	for t in (_marks.model.data["targets"] as Array).size():
 		var g: Dictionary = _marks.model.data["targets"][t]
+		if life_px(g["name"]) > 0.0:
+			continue
 		var at := _marks.target_pixel(t)
 		var least := INF
 		for way: Vector2 in NAME_WAYS:

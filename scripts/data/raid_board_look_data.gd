@@ -301,11 +301,11 @@ const ZONES := 3
 @export var event_most: Vector2 = Vector2(105, 80)
 ## So far apart when a crowd turns round.
 @export var turn_most: Vector2 = Vector2(150, 110)
-## On the map a street is in play or it is not: those they walk and those with a piece of ours shine (use_turning, a turning off their way, and use_site, the
-## last one before the site, can have a light of their own), and change over so many seconds; the others keep heed_least of their line.
+## On the map a street is in play or it is not. All light has the one somebody walks in the next step; so much every other on their way, a turning off it, one
+## with a piece of ours. They change over so many seconds; the others keep heed_least of their line.
+@export_range(0.0, 1.0) var use_way: float = 0.3
 @export_range(0.0, 1.0) var use_turning: float = 0.0
-@export_range(0.0, 1.0) var use_ours: float = 1.0
-@export_range(1.0, 2.0) var use_site: float = 1.0
+@export_range(0.0, 1.0) var use_ours: float = 0.3
 @export var use_seconds: float = 0.35
 @export_range(0.0, 1.0) var heed_least: float = 0.15
 ## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
@@ -395,7 +395,9 @@ const ZONES := 3
 ## how far each reaches (metres), and how much of the red comes and goes.
 @export_range(0.0, 1.0) var floor_quiet: float = 0.7
 @export var floor_ours: float = 2.2
-@export var floor_alarm: float = 3.0
+@export var floor_alarm: float = 4.5
+## In their last turn the city has so much less light, and keeps its colours.
+@export_range(0.0, 1.0) var floor_last: float = 0.35
 @export var floor_quiet_reach: float = 90.0
 @export var floor_ours_reach: float = 210.0
 @export var floor_alarm_reach: float = 460.0
@@ -403,9 +405,8 @@ const ZONES := 3
 @export var trap_px: float = 19.0
 @export var slot_px: float = 9.0
 @export var site_px: float = 24.0
-## The site they come for is so many times as large, and whoever holds it stands so far beside it (in its radius).
+## The site they come for is so many times as large.
 @export var site_big: float = 1.8
-@export var site_beside: float = 2.15
 @export var beacon_px: float = 74.0
 @export var barrier_px: float = 40.0
 ## Seconds a unit takes to walk one step, and a combo's name stays: the first time in a campaign, later, again in the same raid.

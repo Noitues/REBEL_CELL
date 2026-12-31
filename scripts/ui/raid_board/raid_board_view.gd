@@ -1122,6 +1122,7 @@ func land() -> void:
 
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
+	fuse.lost = model.lost(_frame).has((model.data["targets"] as Array).size() - 1)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
 	for kind: String in cards:

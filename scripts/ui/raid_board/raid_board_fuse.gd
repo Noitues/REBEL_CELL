@@ -27,6 +27,11 @@ const FLARE_BANDS := 3
 const SPARK_TO := Vector2(-46, -16)
 const SPARK_FALL := 60.0
 
+## The site they came for has fallen: what is not saved is broken. Until then every heart is whole.
+var lost := false:
+	set(on):
+		lost = on
+		queue_redraw()
 var _left := 0
 var _all := 1
 var _marks: Array = []
@@ -170,11 +175,11 @@ func _draw() -> void:
 		var saved := _left <= int(_marks[i])
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.VINYL_EXTRUDE, 4.0)
 		draw_line(Vector2(mx, -4), Vector2(mx, HEIGHT + 4), Palette.GAIN if saved else Palette.HARM, 2.0)
-		RaidBoardGlyphs.heart(self, Vector2(mx, HEIGHT + HEART * (NEXT_AT if i == next else 1.4)), HEART * (NEXT if i == next else 1.0), Palette.GAIN if saved else Palette.HARM, saved)
+		RaidBoardGlyphs.heart(self, Vector2(mx, HEIGHT + HEART * (NEXT_AT if i == next else 1.4)), HEART * (NEXT if i == next else 1.0), Palette.GAIN if saved else Palette.HARM, saved or not lost)
 	if _filled < 1.0:
 		return
 	var last := next == RaidBoardMarks.HEARTS and _left > 0
-	RaidBoardGlyphs.heart(self, Vector2(bar.end.x - HEART, HEIGHT + HEART * (NEXT_AT if last else 1.4)), HEART * (NEXT if last else 1.0), Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0)
+	RaidBoardGlyphs.heart(self, Vector2(bar.end.x - HEART, HEIGHT + HEART * (NEXT_AT if last else 1.4)), HEART * (NEXT if last else 1.0), Palette.GAIN if _left <= 0 else Palette.HARM, _left <= 0 or not lost)
 	if _shown > 0.0 and (_shown < _all or _lit):
 		var up := maxf(0.0, 1.0 - _flare / FLARE_SECONDS)
 		if up > 0.0:

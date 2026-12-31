@@ -355,6 +355,7 @@ vec3 rb_quarter_stone(vec2 p, float one) {
 uniform sampler2D floor_map : filter_linear, repeat_disable;
 uniform vec4 floor_box = vec4(0.0); // where it lies: x, z, how far (world units; z 0: there is none)
 uniform vec4 floor_strong = vec4(0.0); // how dark it is by a street in play, how light by us, how red at the end, and how that beats
+uniform float floor_last = 0.0; // so much less light all of it has in their last turn
 uniform vec3 floor_ours : source_color = vec3(0.78, 1.0, 0.1);
 uniform vec3 floor_alarm : source_color = vec3(1.0, 0.27, 0.2);
 
@@ -367,9 +368,9 @@ float rb_hues(vec2 p) {
 vec3 rb_floor(vec3 col, vec2 p, float time) {
 	if (floor_box.z <= 0.0) return col;
 	vec3 f = texture(floor_map, (p - floor_box.xy) / floor_box.zw).rgb;
-	float tone = dot(col, vec3(0.3, 0.5, 0.2));
-	col *= 1.0 - floor_strong.x * f.r * (1.0 - f.g);
-	return col + (floor_ours * f.g * floor_strong.y + floor_alarm * f.b * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.012 + tone * 2.0);
+	float tone = dot(col, vec3(0.3, 0.5, 0.2)), red = f.b * (1.0 - 0.8 * f.r); // clear of the streets in play: their pencil is red too
+	col *= (1.0 - floor_strong.x * f.r * (1.0 - f.g)) * (1.0 - floor_last);
+	return col + (floor_ours * f.g * (1.0 - min(f.b * 1.6, 1.0)) * floor_strong.y + floor_alarm * red * floor_strong.z * (1.0 - floor_strong.w * (0.5 + 0.5 * cos(time * 4.2)))) * (0.004 + tone * 2.4);
 }
 
 // From above the lights of a city stand together: a few lively blocks, and dark between them.

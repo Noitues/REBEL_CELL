@@ -1,10 +1,10 @@
 extends GutTest
-## Which streets of a raid somebody uses, how far the units are behind one another, where a turn ends on their way, and how the crew stands to the raid.
+## Which streets of a raid somebody uses, how far the units are behind one another, and how the crew stands to the raid.
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const TURNING := 0.4
 const OURS := 0.6
-const SITE := 1.7
+const WAY := 0.75
 const RAIDS: Array[String] = ["late", "turn", "wall", "busy", "panic"]
 
 
@@ -21,23 +21,33 @@ func _model(raid: String) -> RaidBoardModel:
 
 func _seen(m: RaidBoardModel, f: Dictionary) -> RaidBoardInUse:
 	var u := RaidBoardInUse.new(m)
-	u.see(f, TURNING, OURS, SITE)
+	u.see(f, WAY, TURNING, OURS)
 	return u
 
 
-func test_the_way_shines_and_its_last_street_most() -> void:
+## All light has the street somebody walks in the next step; the rest of their way so much less.
+func test_the_next_street_of_each_shines_and_the_rest_of_the_way_less() -> void:
+	var bright := 0
+	var half := 0
 	for raid in RAIDS:
 		var m := _model(raid)
 		for f: Dictionary in m.frames:
 			var u := _seen(m, f)
+			var next := {}
+			for q: Dictionary in f["units"]:
+				if not q["out"] and int(q["corner"]) >= 0 and int(q["hold"]) <= 0:
+					next[u._next_street(q, u._goals(f), f)] = true
+			for e in u.light.size():
+				assert_eq(u.light[e] == 1.0, next.has(e), "%s: street %d" % [raid, e])
+				bright += int(u.light[e] == 1.0)
 			for way: Array in f["routes"]:
 				for k in range(1, way.size()):
 					var e := m.street_between(int(way[k - 1]), int(way[k]))
 					if e >= 0:
-						assert_gte(u.light[e], 1.0, "%s: a street they walk" % raid)
-				var last := m.street_between(int(way[-2]), int(way[-1])) if way.size() > 1 else -1
-				if last >= 0 and u._goals(f).has(int(way[-1])):
-					assert_almost_eq(u.light[last], SITE, 0.001, "%s: the last before the site" % raid)
+						assert_gte(u.light[e], WAY, "%s: a street on their way" % raid)
+						half += int(u.light[e] < 1.0)
+	assert_gt(bright, 50)
+	assert_gt(half, 50)
 
 
 func test_a_street_nobody_uses_stays_dim() -> void:
@@ -76,21 +86,6 @@ func test_the_first_is_not_behind_and_nobody_more_than_all() -> void:
 		most = maxf(most, u.lag(id, first))
 	assert_gt(most, 0.5, "the tail is far behind")
 	assert_eq(u.lag(-7, first), 1.0, "who has no way is last")
-
-
-func test_a_turn_ends_on_the_way_where_the_clock_does() -> void:
-	var m := _model("late")
-	var f: Dictionary = m.frames[6]
-	var u := _seen(m, f)
-	var way: Array = f["routes"][0]
-	var ends := u.turns_on(way, f)
-	assert_lte(ends.size(), (m.data["joins"] as Array).size() - int(f["round"]), "none in the last turn")
-	for i in ends.size():
-		assert_between(ends[i], 1, way.size() - 2, "on the way, not at its end")
-		assert_gt(ends[i], ends[i - 1] if i > 0 else 0)
-	var last := f.duplicate()
-	last["round"] = (m.data["joins"] as Array).size()
-	assert_eq(u.turns_on(way, last).size(), 0)
 
 
 func test_the_same_frame_gives_the_same_light() -> void:
