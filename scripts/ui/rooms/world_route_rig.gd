@@ -56,6 +56,10 @@ func _process(delta: float) -> void:
 	if shutters != null:
 		shutters.roll(minf(delta, LONGEST_FRAME), _instant())
 		bloom.creep(minf(delta, LONGEST_FRAME), _instant())
+		var fronts := world.street.fronts if world.street != null else null
+		var back := float(asks)
+		if fronts != null and fronts.back() != back:
+			fronts.windows_back(back if _instant() else move_toward(fronts.back(), back, minf(delta, LONGEST_FRAME) / world.numbers.window_back_seconds))
 	if moving():
 		_gone += delta / _lasts
 		if _gone >= 1.0:
@@ -136,6 +140,26 @@ func open_hall(id: String) -> WorldRoom:
 	return hall
 
 
+## What this page hung in the street stays when the page goes, for a camera that still looks at it: the hall, the shutters, the Bloom. The caller calls
+## what it gets here once nobody sees the street any more.
+func leave_standing() -> Callable:
+	var kept := [hall, shutters, bloom, world.street]
+	hall = null
+	_hall_id = ""
+	shutters = null
+	bloom = null
+	return _take_down.bind(kept)
+
+
+static func _take_down(kept: Array) -> void:
+	if is_instance_valid(kept[0]):
+		(kept[0] as WorldRoom).leave()
+	if kept[1] != null:
+		(kept[1] as WorldShutters).clear()
+	if kept[2] != null and is_instance_valid(kept[3]):
+		(kept[2] as WorldBloom).clear()
+
+
 ## The hall goes; its bay is on the front again.
 func close_hall() -> void:
 	if is_instance_valid(hall):
@@ -179,6 +203,8 @@ func set_room_drain(id: String, k: float) -> void:
 	_show_room(id)
 
 
+## A choice is open: the street's ordinary windows stand back behind the rooms.
+var asks := false
 var _doors: Dictionary = {}
 var _drain := 0.0
 

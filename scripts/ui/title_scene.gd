@@ -128,7 +128,7 @@ func _ready() -> void:
 	if TitleCity.takes() and not CyberdeckBackground.city_2d_demo(OS.get_cmdline_user_args()):
 		city = TitleCity.new()
 		_bridge = RunBridge.under_way()
-		city.open(self, null, _bridge != null)
+		city.open(self, _bridge.model if _bridge != null else null, _bridge != null)
 		if _bridge != null:
 			_bridge.give(city)
 		if PracticeFlight.is_on():
@@ -237,6 +237,8 @@ func _ready() -> void:
 		show_stats()
 	else:
 		show_main()
+	if NoVulkanLine.due():
+		add_child(NoVulkanLine.new())
 	add_to_group(Fx.LIGHTS)
 	FirstNight.waits = false
 	if city != null:
@@ -1109,6 +1111,14 @@ func new_in_slot(slot: String) -> void:
 
 ## The HQ scene, without a word of loading: the page goes, `verb` (null: none) is used up, and what is left stands still until the HQ has drawn itself.
 func _to_hq(verb: VerbSticker) -> void:
+	if city != null and CityCampaignMap.is_on() and RunBridge.to_city(self, city, CityCampaignMap.now().model):
+		panel_name = "flight"
+		if verb != null:
+			StickerUsed.play(self, verb)
+		ticker.visible = false
+		sub_foot.visible = false
+		_leave(_panel)
+		return
 	panel_name = "flight"
 	var used := StickerUsed.play(self, verb) if verb != null else null
 	ticker.visible = false
@@ -1141,7 +1151,7 @@ func put_out(done: Callable) -> bool:
 	ticker.visible = false
 	sub_foot.visible = false
 	_leave(_panel)
-	LightsOut.start(self, city.look.quit_seconds, city.look.quit_says_at, city.go_dark, done)
+	LightsOut.start(self, city.look.quit_seconds, city.go_dark, done)
 	return true
 
 
@@ -1193,12 +1203,19 @@ func _open_choices() -> void:
 	RunManager.warm(RunManager.HQ_SCENE)
 
 
+func _exit_tree() -> void:
+	if city != null and RunBridge.under_way() == null and is_instance_valid(city.world):
+		city.world.glow_front(true)  # a flight does it when it has landed
+
+
 ## The campaign of `plan` (CampaignPage.plan) begins, in the slot that was chosen.
 func start_campaign(plan: Dictionary) -> void:
 	if panel_name != "new":
 		return
 	FirstNight.expect(RunManager.profile.campaigns_started == 0)
 	Fx.hold_saved(true)  # not into the picture that is held
+	if city != null:
+		city.world.drop_fronts(HqFacts.everywhere())  # the last light that ran through the city was the ended campaign's
 	RunManager.new_campaign(plan["seed"], plan["corporation"], plan["ice"], plan["home"], plan["runner"])
 	_to_hq((_panel.find_child("CampaignPage", true, false) as CampaignPage).start)
 

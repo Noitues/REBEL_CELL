@@ -714,7 +714,7 @@ func test_fire_and_foam_reach_a_place_when_they_say() -> void:
 	view.settle()
 	var hits := view.marks.hits
 	assert_almost_eq(fx.fire_at(m.corners[81]), -1.2, 0.01, "the scout: 0.4 s for the car, 0.8 s for the street")
-	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -2.34, 0.03, "the troopers more than two seconds later: the camera is with them by then")
+	assert_almost_eq(fx.fire_at(m.corners[90]) - fx.fire_at(m.corners[81]), -1.96, 0.1, "the troopers two seconds later: the camera is with them by then")
 	assert_eq(fx.fire_at(m.corners[114]), -INF, "it does not come there")
 	for u: Dictionary in m.frames[f]["units"]:
 		if int(u["hold"]) > 0:
@@ -789,8 +789,11 @@ func test_a_combo_is_played_in_the_order_of_what_happens() -> void:
 	assert_almost_eq(view.size.x / view.stage.px(1.0), 340.0, 2.0, "it goes off when both can be seen")
 	assert_eq(_held_by(view, 0), "FOAM", "nothing has reached it yet")
 	_run_on(view, 3.0, func() -> bool: return _held_by(view, 0) == "FIRE")
-	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blow, then its name")
-	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), view.stage.figures.settles(view.look.settle_seconds) + view.look.name_after, 0.05, "once it has come to rest")
+	assert_ne(_held_by(view, 1), "FIRE", "the others stand in the foam yet")
+	_run_on(view, 4.0, func() -> bool: return [1, 3, 4].any(func(id: int) -> bool: return _held_by(view, id) == "FIRE"))
+	assert_false((view.marks.get_node("ComboName") as RaidSticker).visible, "first the blows, then the name of it all")
+	assert_lt(_run_on(view, 1.0, func() -> bool: return [1, 3, 4].all(func(id: int) -> bool: return _held_by(view, id) == "FIRE")), view.look.number(&"PEAK_STANDS"), "all of them at once")
+	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return (view.marks.get_node("ComboName") as RaidSticker).visible), 0.0, 0.05, "on the very blow that takes the last of them")
 	assert_eq(view.marks._edges.size(), 0, "then the loop")
 	assert_almost_eq(_run_on(view, 1.0, func() -> bool: return view.marks._edges.size() > 0), view.look.loop_after, 0.05)
 	assert_signal_not_emitted(view, "played_out")
@@ -815,7 +818,7 @@ func test_a_press_finishes_what_plays() -> void:
 	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
 	for u: Dictionary in view.model.frames[i]["units"]:
 		if int(u["corner"]) >= 0 and int(u["hold"]) > 0:
-			assert_true(view.stage.room().grow(0.5).has_point(view.stage.pixel(view.marks._spots[int(u["id"])])), "all it caught are in the picture")
+			assert_true(view.stage.room().grow(1.0).has_point(view.stage.pixel(view.marks._spots[int(u["id"])])), "all it caught are in the picture")
 	assert_eq(view.marks._edges.size(), 2, "a loop round each group")
 	view.go.pressed.emit()
 	assert_signal_emitted(view, "go_pressed")

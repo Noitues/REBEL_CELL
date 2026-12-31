@@ -46,7 +46,10 @@ const CLEAR := {"SCOUT": 0.82, "TROOPER": 0.3, "BIKE": 0.6, "TRUCK": 0.9, "COMMA
 const SUNK_LOW := 0.06
 const ORDER := 6
 ## Where flames cling to a unit (shares of its height).
-const BURNS: Array[Vector3] = [Vector3(-0.3, 0.62, 0.15), Vector3(0.28, 0.4, 0.2), Vector3(0.05, 0.05, 0.3), Vector3(-0.2, 0.1, 0.25)]
+const BURNS: Array[Vector3] = [Vector3(-0.27, 1.05, 0.0), Vector3(0.29, 0.98, 0.0), Vector3(0.2, 0.12, 0.2), Vector3(-0.22, 0.08, 0.2)]
+## They are drawn so far before it (world units), and are so wide and high (its heights).
+const BURNS_BEFORE := 1.2
+const BURN_SIZE := Vector2(0.24, 0.36)
 ## A low machine has them lower.
 const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
@@ -56,6 +59,8 @@ const HIT := 0.45
 const START := 0.12
 ## Radians a second it turns; which way (from straight at the camera) one faces that has not gone anywhere yet.
 const TURN := 9.0
+## Those of a kind this near to each other (metres) stand together.
+const TOGETHER := 150.0
 const UNDER_BOX := 4
 const AT_REST := 0.6
 ## Seconds an act takes to have a unit, or to leave it to itself.
@@ -76,6 +81,8 @@ const FUME_BULK := 0.7
 ## It rises behind what burns: its symbol stays in sight.
 const FUME_FROM := Vector2(0.75, -0.6)
 
+## Units whose wreck stands there once a container is on them: nothing of the figure is seen under it.
+var wrecks: Array[int] = []
 var look: RaidBoardLookData
 ## The highways over the streets (city metres).
 var decks: Array[PackedVector2Array] = []
@@ -147,7 +154,7 @@ func settles(otherwise: float) -> float:
 			first = id
 	if first < 0 or Settings.reduce_motion or not _states.has(first):
 		return otherwise
-	return RaidBoardActs.settles(RaidBoardActs.named(_states[first]["kind"], knocks[first]["by"], first), first, otherwise)
+	return RaidBoardActs.settles(RaidBoardActs.named(_states[first]["kind"], knocks[first]["by"], _rank(first)), first, otherwise)
 
 
 ## How far down the picture (city metres) from where unit `id` stands its feet end: what is told under it goes there.
@@ -160,7 +167,7 @@ func any_in(area: Rect2) -> bool:
 	return _bodies.values().any(func(b: Node3D) -> bool: return area.has_point(Vector2(b.global_position.x, b.global_position.z) / look.metre))
 
 
-## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall}) at `near` (0 = symbols on the map, 1 = models).
+## Shows `units` (id -> {unit, at: city metres, tint, look: the way it goes, ram: 1 as it strikes a wall, runs: 1 as it runs for its life, presses: it stands against what is before it}) at `near` (0 = symbols on the map, 1 = models).
 func place(units: Dictionary, near: float, delta: float) -> void:
 	if not Settings.reduce_effects:
 		_t += delta
@@ -205,7 +212,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"hot", 1.0 if not free and u["by"] == "FIRE" and int(u["hold"]) > 0 else 0.0)
 		mat.set_shader_parameter(&"dim", lerpf(look.dark_body, 1.0, maxf(_shone_on(q["at"], shine), float(q.get("lit", 0.0)))) if u["dark"] else 1.0)
 		if st["soot"] > 0.0:
-			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot, st["soot"]))
+			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
 		var over := _deck_by(q["at"]) if low > 0.5 else Vector4.ZERO
@@ -280,7 +287,7 @@ func break_up(id: int, kind: String, tint: Color, flat: float = 1.0, falls: Dict
 		spots.append({"at": at, "color": tint if paint.a > 0.1 and paint.a < 0.9 else Color(paint, 1.0), "after": after, "way": thrown})
 	bits.burst(spots, look.model_bit_high * look.body_high * bulk * look.metre, look.body_high * bulk * look.metre * (RING_FAR if falls.has("ring") else 0.6), falls.get("lasts", look.bit_seconds), 0.0 if falls.has("ring") else 1.0)
 	(b.get_node("Pool") as Node3D).visible = false
-	_breaking.append({"body": b, "mat": _states[id]["mat"], "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
+	_breaking.append({"body": b, "mat": _states[id]["mat"], "id": id, "age": 0.0, "boxed": flat < 1.0, "from": b.position, "slides": slides, "takes": takes, "white": look.break_flash if falls.is_empty() else 0.0})
 	if not falls.is_empty():
 		for m: ShaderMaterial in [_states[id]["mat"], (_states[id]["mat"] as ShaderMaterial).next_pass]:
 			m.set_shader_parameter(&"gone_way", Vector4(goes.basis.x.x, goes.basis.y.x, goes.basis.z.x, goes.origin.x))
@@ -297,7 +304,7 @@ func _come_apart(delta: float) -> void:
 		body.position = q["from"] + (q["slides"] as Vector3) * _slid(share)
 		var mat: ShaderMaterial = q["mat"]
 		mat.set_shader_parameter(&"flash", 1.0 if q["age"] < q["white"] and not q["boxed"] else 0.0)
-		if q["boxed"] and q["age"] > UNDER_FOR:  # it is all under the container now
+		if q["boxed"] and (q["age"] > UNDER_FOR or wrecks.has(q["id"])):  # it is all under the container now
 			body.visible = false
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"gone", share)
@@ -336,18 +343,19 @@ func _live(id: int, q: Dictionary, delta: float) -> Dictionary:
 		st["yaw"] = _yaw(q, st["yaw"])
 		return st
 	var stops: bool = st["go"] > 0.5 and went <= 0.01 and low > 0.5 and delta > 0.0
-	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * float(RaidBoardPoses.GAIT_LONG[kind])) * TAU, TAU * 1000.0)
+	st["gait"] = fmod(st["gait"] + went / (look.body_high * bulk * RaidBoardPoses.long(kind, st)) * TAU, TAU * 1000.0)
 	st["go"] = move_toward(st["go"], 1.0 if went > 0.01 and float(q.get("ram", 0.0)) <= 0.0 else 0.0, delta / START)
 	st["ram"] = q.get("ram", 0.0)
+	st["run"] = move_toward(st.get("run", 0.0), q.get("runs", 0.0), delta / START)
 	st["t"] = _t + id * 1.9
 	_act(id, q, st, held, went > 0.01, stops, delta)
 	var goal := _yaw(q, st["way"])
 	st["way"] = goal
-	if went <= 0.01 and q["unit"]["kind"] == "TROOPER":  # who stands looks about, more or less to us: from there it has two legs
+	if went <= 0.01 and q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who stands looks about, more or less to us: from there it has two legs
 		goal = wrapf(goal, -PI, PI) * lerpf(1.0, STAND_TURN, low) + STAND_ASIDE * low * [1.0, -1.0, 0.35][floori(RaidBoardEffects.luck(id + 17) * 3.0) % 3]
 	if q["unit"]["kind"] == "TROOPER":  # no two look quite the same way
 		goal += (RaidBoardEffects.luck(id + 61) - 0.5) * LOOK_APART
-	if q["unit"]["kind"] == "TROOPER":  # who walks across the picture is half turned to us, or its far leg is lost behind it
+	if q["unit"]["kind"] == "TROOPER" and not q.has("presses"):  # who walks across the picture is half turned to us, or its far leg is lost behind it
 		var side := wrapf(goal, -PI, PI)
 		goal = side * lerpf(1.0, lerpf(WALK_TURN, 1.0, smoothstep(1.3, 2.9, absf(side))), low)
 	st["yaw"] = rotate_toward(st["yaw"], goal, delta * TURN)
@@ -365,7 +373,7 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 	st["hit"] = move_toward(st["hit"], 0.0, delta / HIT)
 	if knocks.has(id):
 		var k: Dictionary = knocks[id]
-		var act := RaidBoardActs.named(kind, k["by"], id) if held > 0.0 else ""
+		var act := RaidBoardActs.named(kind, k["by"], _rank(id)) if held > 0.0 else ""
 		var waits: bool = float(k["after"]) > 0.0
 		if waits:
 			k["after"] = float(k["after"]) - delta
@@ -405,9 +413,31 @@ func _act(id: int, q: Dictionary, st: Dictionary, held: float, walks: bool, stop
 		st["soot"] = move_toward(st["soot"], 1.0, delta / SOOT_SECONDS) if float(st["since"]) < RaidBoardActs.ALL * 0.5 else 1.0
 
 
+## Which of its kind unit `id` is among those that stand together, by their ids: no two of three do the same.
+func _rank(id: int) -> int:
+	var n := 0
+	for other: int in _states:
+		if other < id and _states[other]["kind"] == _states[id]["kind"] and (_states[other]["at"] as Vector2).distance_to(_states[id]["at"]) < TOGETHER:
+			n += 1
+	return n
+
+
+## Where (city metres) a machine came down on its knee in the last `delta` seconds.
+func slams(delta: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for id: int in _states:
+		var st: Dictionary = _states[id]
+		if st["name"] == "" or float(st["since"]) >= RaidBoardActs.ALL * 0.5:
+			continue
+		var at := float(RaidBoardActs.of(st["name"]).get("slams", INF))
+		if float(st["since"]) >= at and float(st["since"]) - delta < at:
+			out.append(st["at"])
+	return out
+
+
 ## The act of a unit of `kind` that `by` holds: any hold has one.
 func _holds(kind: String, by: String, id: int) -> String:
-	var own := RaidBoardActs.named(kind, by, id) if by != "" else ""
+	var own := RaidBoardActs.named(kind, by, _rank(id)) if by != "" else ""
 	return own if own != "" else RaidBoardActs.HELD
 
 
@@ -475,11 +505,11 @@ func _alight(b: Node3D, id: int, on: bool, tall: float) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = card
-	mm.instance_count = BURNS.size()
+	GlLight.fill(mm, BURNS.size())
 	var from := 0.0  # it burns at once
 	for i in BURNS.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.3, 0.42 - 0.05 * i, 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
-		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, 0.0))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(BURN_SIZE.x, BURN_SIZE.y * (1.0 - 0.12 * i), 1.0)), BURNS[i] * Vector3(1.0, tall, 1.0)))
+		mm.set_instance_custom_data(i, Color(from, RaidBoardEffects.luck(i + id * 7) * 0.5, BURNS_BEFORE))
 	fire = MultiMeshInstance3D.new()
 	fire.name = "Flames"
 	fire.multimesh = mm
@@ -505,7 +535,7 @@ func _fume(b: Node3D, on: bool, tall: float, at_once: bool, delta: float) -> voi
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = card
-		mm.instance_count = FUMES
+		GlLight.fill(mm, FUMES)
 		for i in FUMES:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3((RaidBoardEffects.luck(i + 3) - 0.5) * 0.35, FUME_FROM.x * tall, FUME_FROM.y)))
 			mm.set_instance_custom_data(i, Color(FUMES_AFTER, RaidBoardEffects.luck(i + 17), float(i) / FUMES, FUME_HIGH * look.body_high * bulk * look.metre))

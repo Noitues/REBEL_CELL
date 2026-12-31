@@ -28,7 +28,7 @@ const HELD_STEP := 1.6
 const COMBO_R := 54.0
 ## A loop round one machine, in shares of its height.
 const RING_R := 0.95
-## No loop comes nearer to the picture's edge than this (px).
+## The loop of a whole event comes no nearer to the picture's edge than this (px); one round those who stand there leaves the picture with them.
 const RING_EDGE := 12.0
 ## A fire at a site wants a lot this wide each way (metres), and is looked for in so many directions; houses further off than this are not asked.
 const LOT := 11.0
@@ -446,6 +446,11 @@ func held_at() -> PackedVector2Array:
 ## Seconds since the frame's effect reached unit `u`, negative while it is on its way there; INF when nothing new comes to it.
 func since(u: Dictionary) -> float:
 	var id := int(u["id"])
+	if _was.has(id) and is_same(_due, _now):
+		for p in parts:
+			var met := p.met(u)
+			if met != INF:
+				return met
 	if not caught.has(id) or not _was.has(id) or not is_same(_due, _now):
 		return INF
 	var at: Vector2 = _spots.get(id, model.corners[int(u["corner"])])
@@ -569,6 +574,11 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
+const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
+const LOOP_ROOM := 1.05
+## It is so much flatter than they stand: there is more room beside them than below.
+const LOOP_FLAT := 1.3
 ## Up close its word stands this far (of its own height) above the loop's edge: no head is under it.
 const CLEAR_OF_THEM := 1.35
 ## Or this far (of its own width) beside it.
@@ -594,9 +604,10 @@ func _put_name() -> void:
 		at.y = loop.end.y + _named.size.y * 0.3
 	var room := stage.room()
 	var goes := at - _named.size * Vector2(0.5, CLEAR_OF_THEM if stage.near() > 0.5 else 0.8)
-	if stage.near() > 0.5 and goes.y < bar:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
+	var over := bar + _named.size.y - loop.position.y  # so far it would lie on its loop
+	if stage.near() > 0.5 and over > 0.0:  # no room above its loop: it goes beside it as the picture moves, not onto who is in it
 		var beside := loop.end.x + _named.size.x * BESIDE if loop.get_center().x < room.get_center().x else loop.position.x - _named.size.x * (1.0 + BESIDE)
-		goes.x = lerpf(goes.x, beside, smoothstep(0.0, 0.5, (bar - goes.y) / _named.size.y))
+		goes.x = lerpf(goes.x, beside, smoothstep(0.1, 0.6, over / _named.size.y))
 	var stays := goes.clamp(Vector2(room.position.x, bar), (room.end - _named.size).max(room.position))
 	if _named.visible and -_word_wait >= name_seconds and absf(goes.x - stays.x) > _named.size.x * 0.5:
 		_drop_name()  # it has been read, and what it names leaves the picture: it does not slide along the edge
@@ -667,10 +678,12 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 	var due := PackedFloat32Array()
 	var ids := PackedInt32Array()
 	var pts := _met_by(c)
+	var seen := PackedVector2Array()
 	for n in pts.size():
 		var ring := Rect2(pts[n] - Vector2(r, r * 0.8), Vector2(r, r * 0.8) * 2.0)
 		if not stage.room().grow(r).has_point(pts[n]):
 			continue  # the camera is not on that one
+		seen.append(pts[n])
 		var joined := false
 		for i in out.size():
 			if out[i].intersects(ring):
@@ -682,10 +695,12 @@ func _loops_of(c: Dictionary) -> Array[Rect2]:
 			out.append(ring)
 			due.append(_met_since[n])
 			ids.append(n)
-	for i in out.size():
-		out[i] = out[i].intersection(Rect2(Vector2.ZERO, size).grow(-RING_EDGE))
 	if out.is_empty():
 		out.append(whole)
+	elif out.size() == 1 and seen.size() > 1:  # all who are in the picture stand together
+		out = [_clear_of(seen).intersection(stage.room())]
+		_loop_since = due
+		_loop_ids = ids
 	else:
 		_loop_since = due
 		_loop_ids = ids
@@ -700,11 +715,31 @@ func _loop_of(c: Dictionary) -> Rect2:
 		pts.append(place)
 	var box := PencilShapes.bounds(pts)
 	var half := box.size * 0.58 + Vector2.ONE * COMBO_R * k()
-	if stage.near() >= 0.5:  # whole machines, not their middles
-		half = half.max(box.size * 0.5 + Vector2.ONE * stage.px(look.body_high * stage.bulk))
+	if stage.near() >= 0.5:  # whole machines, not their middles, and what hangs under them: its line crosses no head and no foot
+		if pts.size() > 1:  # those on a street the container shut: round the whole of it too
+			return _clear_of(pts).intersection(stage.room()) if int(c["street"]) < 0 else _clear_of(pts).merge(Rect2(box.get_center() - half, half * 2.0)).intersection(stage.room())
+		else:
+			half = half.max(Vector2.ONE * stage.px(look.body_high * stage.bulk))
 	if int(c["street"]) >= 0:  # round the whole container
 		half = half.max(Vector2(1.0, 0.8) * stage.px(look.box_size.x * stage.bulk * 0.95))
 	return Rect2(box.get_center() - half, half * 2.0).intersection(stage.room())
+
+
+## A rectangle (px) round the machines whose chests are at `pts`: the round line in it goes clear of all of them.
+func _clear_of(pts: PackedVector2Array) -> Rect2:
+	var body := stage.px(look.body_high * stage.bulk)
+	var edge := PackedVector2Array()
+	for p in pts:
+		for q: Vector2 in LOOP_CLEARS:
+			edge.append(p + q * body)
+	var box := PencilShapes.bounds(edge)
+	var mid := box.get_center()
+	var half := box.size * Vector2(LOOP_FLAT, 1.0) * 0.5
+	var out := 0.0
+	for p in edge:
+		out = maxf(out, ((p - mid) / half).length())
+	half *= out * LOOP_ROOM
+	return Rect2(mid - half, half * 2.0)
 
 
 ## The combo that is circled: the one that is named (a loop without a name says nothing).
@@ -745,7 +780,8 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		_doom_far(box)
 
 
-## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen.
+## Whom the container of street `e` puts out streets away breaks after those under it, the nearest first, and only as the map is seen; when nobody
+## is under it the picture shows them.
 func _doom_far(e: int) -> void:
 	var under := RaidBoardDrops.under(model, e)
 	var at := RaidBoardDrops.spot(model, e, look.number(&"DROP_IN"))
@@ -755,7 +791,7 @@ func _doom_far(e: int) -> void:
 		var to_b := (b["from"] as Vector2).distance_to(at)
 		return int(a["unit"]["id"]) < int(b["unit"]["id"]) if is_equal_approx(to_a, to_b) else to_a < to_b)
 	for i in far.size():
-		far[i]["far"] = true
+		far[i]["far"] = not under.is_empty()
 		far[i]["boxed"] = false
 		far[i]["hit"] = float(far[i]["hit"]) + look.number(&"DROP_NEXT") * (i + 1)
 

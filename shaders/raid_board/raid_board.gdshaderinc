@@ -93,6 +93,18 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
 }
 
+// That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).
+vec3 rb_on_wall(vec3 f) {
+	float much = f.r / max(fire_color.r, 0.001);
+	return fire_color * (much > 0.9 ? 0.9 : (much > 0.5 ? 0.6 : (much > 0.2 ? 0.3 : 0.0)));
+}
+
+// Colour `c` of a wall in that light: its lamps and windows go down in it, orange and no paler.
+vec3 rb_by_fire(vec3 c, vec3 f) {
+	float much = clamp(f.r / max(fire_color.r, 0.001) * 1.4, 0.0, 1.0);
+	return min(c, mix(max(c, vec3(0.0)), vec3(0.62, 0.27, 0.075), much));
+}
+
 // The middle of the crooked facet that `p` lies in, of facets about 1 wide.
 vec2 rb_facet(vec2 p, float salt) {
 	vec2 cell = floor(p), best = p;
@@ -143,6 +155,14 @@ vec3 rb_cap(vec3 c, float most) {
 
 vec3 rb_linear(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(2.2)); // at an edge a tone can come in below 0, and one bad pixel blooms white
+}
+
+// A 0 (`one` = 0) or a 1 that fills the square `p` (0 to 1): 1 on its strokes.
+float rb_digit(vec2 p, float one) {
+	vec2 d = abs(p - 0.5);
+	float ring = step(max(d.x * 1.35, d.y), 0.42) * (1.0 - step(max(d.x * 2.6, d.y * 1.5), 0.36));
+	float bar = max(step(d.x, 0.11) * step(d.y, 0.42), step(d.x, 0.26) * step(0.1, p.y) * step(p.y, 0.24));
+	return mix(ring, bar, one);
 }
 
 // When (0 to 1) the spot `p` of a figure 1 high comes off as it breaks up: along `way` (dot(xyz, p) + w runs from 0 to 1), in blocks.
