@@ -1,5 +1,17 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2026-12-31, finished: `claude/helper-panels` at b261c9100
+Precommit against 77b3c6603: parse and content checks clean, 46 selected tests, 0 failing. No full run.
+
+- **Stencil sheet, for your review:** `docs/storyboards/port_panels/doctrine_stencils.jpg`, all twelve large and at 40 px. Five new, LEAK as the drop alone. Not wired.
+- **Look file for step 1:** `content/config/hq_table_look.tres` (`HqTableLook`). Nothing in the game reads it yet; the still is drawn from it.
+- **Still redrawn:** the desk's light is down to a half, the four titles are read first.
+- **PAUSE:** the two restart rows are agreed with doors and noted in `PORT_PANELS.md`.
+
+**Waiting for:** fight's merge (`claude/helper-fight` was at 3f2e72808 when I looked).
+
+**Question:** twelve doctrines, six paint colours in the still, so each comes twice. My pick: keep six, the stencil tells them apart.
+
 ## 2026-12-31, finished: `claude/helper-panels` at 77efd2130
 Documents and one picture since ef782022c; no game code changed, no tests run.
 
