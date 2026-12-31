@@ -955,8 +955,9 @@ func is_down() -> bool:
 func _dim_go(delta: float) -> void:
 	if go == null or not go.visible:
 		return
-	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_down() else Control.MOUSE_FILTER_STOP
-	if is_down():
+	var gone := is_down() and not _door  # at the door it is NEXT, on their report
+	go.mouse_filter = Control.MOUSE_FILTER_IGNORE if gone else Control.MOUSE_FILTER_STOP
+	if gone:
 		_rests = 0.0
 		_go_dim = true
 		go.modulate.a = 0.0 if Settings.reduce_motion else move_toward(go.modulate.a, 0.0, delta / look.go_fade)
