@@ -1,5 +1,27 @@
 # Reports of group "rooms", newest first
 
+## 2026-12-31, THE CLIMB IS IN THE JOINED GAME (on fight's 29a047df4)
+
+**`12032806a`** on `claude/helper-rooms`: fight's joined tree merged in, the port's run at their HQ goes up THE GENOME CORE.
+**Film:** `films/rooms_H1b_joined.mp4` (15 s, the real game: choice, in, fight, door open, out, overview; cut; last choice, memo, AUTOCLAVE). **Sheet:** `stills/rooms_H1b_joined_sheet.jpg`.
+
+- Hand-over: `RunWorld.route` gives the climb for `RunOnStreet.at_their_hq`, `BStage._open` shows it with `HelixRouteView`. 10 steps, up to four rooms, the rules' own links. No blue ROUTE box.
+- The boss's five powers are the campaign's own (`RunOnStreet.powers`), names as in the data: SECOND BARRIER, LONG SEALS, REGROWTH, FAST MENDING, DEFUSING BARRIER.
+- Overview: stickers only for walked, on offer and the last room; the others are dots until one is pointed at.
+- A length that is out was nearly black: it has thin lines in our lime now.
+- At the crown the fight's lock is the last room's own; losing there goes on to its page.
+- Mended on the way: after Esc on a picked room one press went in; it takes two again (streets too).
+- `tools/transition_lab/climb_lab.tscn` and `tests/unit/test_the_climb.gd` are back, on the real game.
+
+**Tests:** run on `f357ca370` against 29a047df4: 193 tests, 2 failing; schema smoke test passed.
+1. `test_stfx2_every_sticker`: the boss's memo. It is a print, its two buttons are StickerButtons; entered in the test's list of prints with that reason. Passes on `12032806a`.
+2. `test_art1_material_kit`: `shaders/kit/lock_drain.gdshader` does not include rc_common and is not in the kit register. **To fight:** it came with your 29fc8985d; I left it alone, so it still fails.
+
+**Changed on purpose:** `test_b_stage`: the run at their HQ is asked for a window per room, no longer for a bay in the street.
+**To city:** your `their_hq` and `CityAnswer.abilities` say the same of the powers as `RunOnStreet._read_boss`; when the hub has both, one can go.
+**Not checked:** cost on a real graphics card; going to the title and back in the middle of the climb.
+**Next:** one thing with a story in each kind of room, and light in Solace's colour behind the ring. In this film the room behind the fight is still too dark.
+
 ## 2026-12-31, NO MORE BLACK before a room, for streets and the climb
 
 **`201047b5`** on `claude/helper-rooms`. Wide run on exactly this commit: 1354 tests, 0 failing, 63 pending; schema smoke test passed.
