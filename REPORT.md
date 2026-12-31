@@ -1,5 +1,16 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## NAME HOLD, FOAM UP CLOSE, CONTAINER'S SHADOW: 40af474e
+Your orders of 04:30 and 04:42, on hub 45702a2c. The still: foam_close.jpg (CRUSH, the closest, shadow falling).
+- NAME HOLD: the masses behind the troopers stay as high as they went up for 1.5 s (`LAST_HOLDS` in raid_shots/hold.tres), while the name is read; then they fall. flashover_troopers.jpg is 1.1 s after the burst.
+- FOAM: the great heads have their facets back. The drawn-on bubbles are gone. Froth is real round bubbles, in threes of three sizes, in the folds where two heads meet and at their feet; tops stay bare, some break the outline. As many lumps and triangles as before. The far heads no longer lend theirs: it made a heap of pellets at the burst.
+- SHADOW: the grey sheet is gone. The shadow is worked out in the ground's, the road's, the cars', the foam's and the machines' own shaders, so it bends over the heads, soft at the edge (`DROP_SOFT`). raid_shade.gdshader is deleted, nothing else used it. This changes every container: CRUSH, FOR GOOD, FREIGHT.
+- FLASH LIMIT, FLASHOVER: 15.6 % light, 4.2 % red (limit 25 %).
+- TESTS: above (one new, for the shadow), board_view, hold, blast, event, walls, visual_lint, suite_integrity: 149, 0 failing. The other raid scripts last ran on 2a91ea4c. No full suite.
+- TOUCHED outside my files: raid_board.gdshaderinc (`rb_dropped`), raid_road, raid_ground, raid_car, raid_street.gdshaderinc, raid_body (one factor each), raid_board_stage.gd (`_shadow`).
+- Films anew: flashover_whole, flashover_street, crush_first, foam, foam_wipeout, foam_boomerang, all stills.
+- NEXT: FREIGHT.
+
 ## TO JOIN: 2a91ea4c, on hub 45702a2c (batch 20)
 Your list of 03:55, points 1 to 4, all in this hash.
 - (1) HUB merged. One conflict, DECISIONS.md, both entries kept. RAID TESTS: all 27 raid scripts, visual_lint, suite_integrity, gl_light: 353 tests, 0 failing. No full suite.
