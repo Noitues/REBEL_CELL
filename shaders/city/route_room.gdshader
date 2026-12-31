@@ -42,6 +42,7 @@ uniform vec3 lamp_tint : source_color = vec3(1.0);
 // Its middle and half its size, the mesh's own axes; 0 = no window.
 uniform vec3 window_mid = vec3(0.0);
 uniform vec2 window_half = vec2(0.0);
+uniform bool window_oval = false;
 // A room at rest (`passages.common.hall.at_rest`): one light of its own at `glow_at` (the mesh's own axes) in one colour, in hard bands `glow_reach` BU wide;
 // and an opening through its back wall: `gate` (left, foot, right, head from the wall's middle, BU), `gate_wall` thick. Behind it lies `view_tex`, `view_deep`
 // behind the wall and `view_half` large (`gate_kind` 1), or a store lit in `store_light` (2). `gate_bars` = panes across and up.
@@ -223,7 +224,8 @@ void fragment() {
 	int surf = int(face.x + 0.5);
 	if (window_half.x > 0.0 && v_eye.z > window_mid.z && v_l.z < window_mid.z - 0.03) {
 		vec2 through = mix(v_eye, v_l, (v_eye.z - window_mid.z) / (v_eye.z - v_l.z)).xy - window_mid.xy;
-		if (abs(through.x) > window_half.x || abs(through.y) > window_half.y) {
+		vec2 share = abs(through) / window_half;
+		if (window_oval ? dot(share, share) > 1.0 : max(share.x, share.y) > 1.0) {
 			discard;
 		}
 	}

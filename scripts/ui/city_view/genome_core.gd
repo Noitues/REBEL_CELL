@@ -10,11 +10,30 @@ const POWERS := 5
 ## Where it stands in the browser city (metres: east, south).
 const SITE := Vector2(-3141, -950)
 ## What the model's materials are to the shader: 0 stone, 1 tube, 2 window, 3 dark metal.
+## The model's own measures (`hq_preset.py`: plate units; `UNIT` is one of them in the model's file): two tubes `TUBE` thick round one axis, `STRAND` from it;
+## a floor is `FLOOR` high and `TWIST` degrees on from the one below, the first at `START`; a floor's window is a level oval, `WINDOW` half its size, its middle
+## `WINDOW_UP` over the slab, `WINDOW_OUT` before the tube's middle, and turned `WINDOW_TURN` degrees from the floor's front to the other tube.
+const UNIT := 0.2375
+const SLAB := 2.35125  # the model's own height of floor 0
+const FLOORS := 27
+const TUBE := 10.0
+const STRAND := 40.0
+const FLOOR := 12.5
+const TWIST := 360.0 / 27.0
+const START := 90.0
+const WINDOW := Vector2(9.397, 4.2)
+const WINDOW_UP := 5.4
+const WINDOW_OUT := 3.12
+const WINDOW_TURN := 55.0
+## The most rooms a run has in it.
+const MOST_ROOMS := 24
 const KINDS := {"hq_sx_neon": 1, "hq_sx_win": 2, "hq_sx_office": 2, "hq_sx_metal": 3, "hq_sx_glass": 3}
 
 var look: GenomeCoreLookData
 var _metre := 0.1
 var _high := 0.0
+var _unit := 1.0  # metres of a plate unit
+var _slab := 0.0  # metres above the ground: floor 0
 var _levels := PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])
 var _ours := Vector2.ZERO  # how far our light has climbed the strands, and the bridges
 var _mats: Array[ShaderMaterial] = []
@@ -94,6 +113,54 @@ func set_alarm(shares: Array[float]) -> void:
 		m.set_shader_parameter(&"alarm", list)
 
 
+## Metres of one plate unit of the model.
+func unit() -> float:
+	return _unit
+
+
+## The middle of tube `t` (0, 1) at `floor` (a fraction: between two), `up` plate units over the slab, metres of the city.
+func strand(floor: float, t: int, up := 0.0) -> Vector3:
+	var f := floor + up / FLOOR
+	return Vector3(SITE.x, _slab + f * FLOOR * _unit, SITE.y) + _out(START + TWIST * f + 180.0 * t) * STRAND * _unit
+
+
+## Which way the front of `floor` looks: both its windows are seen from there.
+func front(floor: float) -> Vector3:
+	return _out(START + TWIST * floor + 90.0)
+
+
+## The window of tube `t` at `floor` (a fraction: where one would be between two), metres of the city: its middle, x along it, y up, z out of it.
+func window(floor: float, t: int) -> Transform3D:
+	var out := _out(START + TWIST * (floor + WINDOW_UP / FLOOR) + 90.0 + WINDOW_TURN * (1.0 if t == 0 else -1.0))
+	return Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), strand(floor, t, WINDOW_UP) + out * WINDOW_OUT * _unit)
+
+
+static func _out(degrees: float) -> Vector3:
+	var a := deg_to_rad(degrees)
+	return Vector3(sin(a), 0, -cos(a))
+
+
+## Rooms of a run stand open in it: `windows` (metres, x along, y up, z out, the middle of each), half the size of each and how deep its room goes (x, y, z;
+## metres), and whether it is an oval. What the Core has there makes room, seen through that window. None: it is whole.
+func open_rooms(windows: Array[Transform3D], sizes: PackedVector3Array, ovals: Array[bool]) -> void:
+	var into: Array[Projection] = []
+	var half := PackedVector4Array()
+	for i in mini(windows.size(), MOST_ROOMS):
+		into.append(Projection(Transform3D(windows[i].basis, windows[i].origin * _metre).affine_inverse()))
+		half.append(Vector4(sizes[i].x, sizes[i].y, sizes[i].z, 0.0) * _metre + Vector4(0, 0, 0, 1.0 if ovals[i] else 0.0))
+	for m in _mats:
+		m.set_shader_parameter(&"rooms", into.size())
+		if not into.is_empty():
+			m.set_shader_parameter(&"room_into", into)
+			m.set_shader_parameter(&"room_half", half)
+
+
+## THE BLOOM climbs its strands: its front stands `high` metres above the ground, `full` metres below it all is overgrown; `strength` 0: there is none.
+func set_bloom(high: float, full: float, strength: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter(&"bloom_up", Vector3(high, full, strength))
+
+
 ## How far its gate is open, 0 to 1.
 func set_gate(open: float) -> void:
 	for m in _mats:
@@ -159,6 +226,8 @@ func _add_helix() -> void:
 		box = box.merge(m.get_aabb())
 	var k := look.wide * _metre / maxf(box.size.x, box.size.z)
 	_high = box.size.y * k / _metre
+	_unit = UNIT * k / _metre
+	_slab = look.plinth.y + (SLAB - box.position.y) * k / _metre
 	helix.scale = Vector3.ONE * k
 	helix.position.y = look.plinth.y * _metre - box.position.y * k
 	for m: MeshInstance3D in parts:

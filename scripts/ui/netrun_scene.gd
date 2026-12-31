@@ -1213,6 +1213,9 @@ func _wait_street_ready() -> void:
 	while left > 0 and street_view != null and is_instance_valid(street_view) and street_view.rig != null and not street_view.rig.is_prepared():
 		left -= 1
 		await get_tree().process_frame
+	if _signs_held:
+		_signs_held = false
+		_share_signs(1.0)
 
 
 ## The most frames a street view's city is waited for before the zoom or the jack-out goes on without it.
@@ -2119,7 +2122,7 @@ func _street_map_ok(s: NetrunSession) -> bool:
 ## The route of `s` on its ground: the World's street, or the old city's (`StreetRouteConfigData.world.on`; also when it does not fit the World's).
 func _route_of(s: NetrunSession) -> StreetRouteData:
 	if RunWorld.is_on():
-		var there := RunWorld.route(s, RunManager.corporation, size)
+		var there: WorldRouteData = RunWorld.climb(s, RunManager.corporation, size) if HqLadderWords.is_ladder(s) and RunManager.corporation.id == &"solace" else RunWorld.route(s, RunManager.corporation, size)
 		if there.error == "":
 			return there
 		push_warning("NetrunScene: the run does not stand in the World (%s); the old street." % there.error)
@@ -2127,6 +2130,8 @@ func _route_of(s: NetrunSession) -> StreetRouteData:
 
 
 func _new_street() -> StreetRouteView:
+	if _street_data is HelixRouteData:
+		return HelixRouteView.new()
 	return WorldRouteView.new() if _street_data is WorldRouteData else StreetRouteView.new()
 
 
@@ -2176,7 +2181,7 @@ func _show_street_map(s: NetrunSession) -> void:
 	if HqLadderWords.is_ladder(s):
 		var ladder_key := Label.new()
 		ladder_key.name = "LadderKey"
-		ladder_key.text = tr(LADDER_KEY)
+		ladder_key.text = CORE_KEY if _street_data is HelixRouteData else tr(LADDER_KEY)
 		ladder_key.autowrap_mode = TextServer.AUTOWRAP_WORD
 		ladder_key.custom_minimum_size.x = 260.0
 		ladder_key.add_theme_font_override("font", Palette.mono())
@@ -2257,8 +2262,33 @@ func _show_street_map(s: NetrunSession) -> void:
 	_prebake_backdrops.call_deferred()
 
 
+## The World's street is not built yet: nothing lies on it or beside it until it stands (`_wait_street_ready`).
+var _signs_held := false
+
+
+func _share_signs(share: float) -> void:
+	if street_view is WorldRouteView and is_instance_valid(street_view):
+		(street_view as WorldRouteView).fade_signs(share)
+	_set_entry_ui(share)
+
+
+## The signs come in once the street stands.
+func _signs_when_ready() -> void:
+	await _wait_street_ready()
+	if Motion.animating() and is_inside_tree():
+		create_tween().tween_method(_share_signs, 0.0, 1.0, SIGNS_S)
+
+
+const SIGNS_S := 0.2
+
+
 ## What plays over a street page that has just come up: the run's entry, or the way down from the Grid.
 func _play_street_arrival() -> void:
+	_signs_held = street_view is WorldRouteView and not street_view.rig.is_prepared()
+	if _signs_held:
+		_share_signs(0.0)
+		if not _entry_wanted and not _zoom_in_wanted:
+			_signs_when_ready()
 	if _entry_wanted:
 		_play_entry_when_ready()
 	elif _zoom_in_wanted:
@@ -2267,6 +2297,8 @@ func _play_street_arrival() -> void:
 
 
 const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
+## The same on THE GENOME CORE, where the way across is a bridge one sees.
+const CORE_KEY := "UP: same tower, next rung.  ACROSS (over the bridge): the other tower's next rung, at extra Bloom pace (free with the Breach key)."
 const LADDER_KEY_TIP := "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves." # TR
 
 
@@ -2276,6 +2308,7 @@ func _apply_ladder_marks(s: NetrunSession) -> void:
 		return
 	var ov := street_view.overlay
 	ov.across_keys = HqLadderWords.across_keys(s.run.map)
+	ov.arched = not street_view is HelixRouteView
 	ov.kind_overrides = HqLadderWords.kind_overrides(s.run.map)
 	ov.mark_dirty()
 

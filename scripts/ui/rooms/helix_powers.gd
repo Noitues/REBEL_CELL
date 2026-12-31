@@ -1,0 +1,125 @@
+class_name HelixPowers
+extends Control
+## The boss's five powers on the climb (docs/storyboards/transitions/H1b_the_climb.md, shots 6 and 7): the five lengths of THE GENOME CORE. The length we
+## climb in has its name beside it; does it still burn, it stutters and goes to alarm red. From afar (OVERVIEW) all five have theirs, and what we have put out
+## has our cross beside it. It is told the facts and changes none; without any (`facts` empty) the Core shines as ever. View only.
+
+const LENGTHS := 5
+const FADE_S := 0.2
+
+var rig: HelixRouteRig
+var facts: HqFacts = null
+var _pencil: PencilSet = null
+var _here := -1
+var _all := false
+var _since := 0.0
+
+
+func _init(p_rig: HelixRouteRig) -> void:
+	name = "Powers"
+	rig = p_rig
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	_pencil = PencilSet.under(self)
+	rig.pose_changed.connect(lay)
+
+
+## The next choice is on `floor` of the Core (-1: none); `all`: the whole Core is in the picture.
+func look_at(floor: float, all: bool) -> void:
+	var i := -1 if floor < 0.0 or not _known() else length_at(floor)
+	if i == _here and all == _all:
+		return
+	_here = i
+	_all = all
+	_since = 0.0 if Motion.animating() else INF
+	set_process(true)
+	lay()
+
+
+## The length (0 the lowest) that `floor` is in.
+func length_at(floor: float) -> int:
+	var core := rig.climb().core
+	var up := core.strand(floor, 0, GenomeCore.WINDOW_UP).y
+	for i in LENGTHS:
+		if up < core.length_of(i).y:
+			return i
+	return LENGTHS - 1
+
+
+## Whether power `i` still burns.
+func burns(i: int) -> bool:
+	return not facts.powers[i].get("out", false)
+
+
+func _known() -> bool:
+	return facts != null and facts.powers.size() == LENGTHS
+
+
+func _process(delta: float) -> void:
+	_since += delta
+	lay()
+	if _since > maxf(_look()["stutter"], FADE_S):
+		set_process(false)
+
+
+func _exit_tree() -> void:
+	if _known() and is_instance_valid(rig.world) and is_instance_valid(rig.world.core):
+		rig.world.core.set_levels([1.0, 1.0, 1.0, 1.0, 1.0])
+		rig.world.core.set_alarm([0.0, 0.0, 0.0, 0.0, 0.0])
+
+
+static func _look() -> Dictionary:
+	return HelixRouteData.helix()["powers"]
+
+
+## Lays light, names and strikes for the camera as it stands.
+func lay() -> void:
+	if not _known() or _pencil == null or not rig.is_prepared():
+		return
+	var levels: Array[float] = []
+	var alarm: Array[float] = []
+	_pencil.begin()
+	for i in LENGTHS:
+		var seen := _all or i == _here
+		levels.append(_level(i, seen))
+		alarm.append(1.0 if seen and burns(i) else 0.0)
+		if seen and visible:
+			_name(i)
+	_pencil.end()
+	rig.world.core.set_levels(levels)
+	rig.world.core.set_alarm(alarm)
+
+
+func _level(i: int, seen: bool) -> float:
+	if not burns(i):
+		return 0.0
+	if not seen or _since >= float(_look()["stutter"]):
+		return 1.0
+	var k := 1.0 - _since / float(_look()["stutter"])
+	return lerpf(1.0, float(_look()["flare"]), k) * (0.25 if k > 0.55 and k < 0.72 else 1.0)
+
+
+func _name(i: int) -> void:
+	var core := rig.climb().core
+	var l := core.length_of(i)
+	var side := rig.world.camera.right() * core.look.wide * float(_look()["beside"])
+	var foot := Vector3(GenomeCore.SITE.x, 0.0, GenomeCore.SITE.y)
+	var at := _px(foot + Vector3.UP * (l.x + l.y) * 0.5 + side)
+	if not at.is_finite():
+		return
+	var free: Array = _look()["free"]
+	var text := String(facts.powers[i].get("name", ""))
+	var half := PencilSet.word_size(text, UiTheme.HEADING) * 0.5
+	at = at.clamp(Vector2(free[0], free[1]) * size + half + Vector2(half.y * 2.0, 0.0), Vector2(free[2], free[3]) * size - half)
+	var k := clampf(_since / FADE_S, 0.0, 1.0)
+	_pencil.word("power%d" % i, text, at, UiTheme.HEADING, GreasePencilMark.Ink.THREAT if burns(i) else GreasePencilMark.Ink.PLAN, 1.0, k, 0.0, 0.04)
+	if not burns(i):
+		var r := half.y * 0.55
+		_pencil.cross("out%d" % i, Rect2(at - Vector2(half.x + r * 3.2, r), Vector2.ONE * r * 2.0), GreasePencilMark.Ink.PLAN)
+
+
+func _px(metres: Vector3) -> Vector2:
+	var p := metres * rig.world.look.metre
+	return rig.to_screen([p.x, p.y, p.z])
