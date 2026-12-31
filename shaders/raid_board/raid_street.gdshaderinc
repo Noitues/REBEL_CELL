@@ -72,7 +72,7 @@ void fragment() {
 			col = vec3(0.004, 0.008, 0.016) + vec3(0.1, 0.13, 0.17) * bit;
 			a = 1.0 - stuff;
 		}
-		col *= mix(1.0, 0.85, dark); // a plan needs no power
+		col *= mix(1.0, 0.5, dark) * (1.0 + 1.2 * rb_dark_edge(at.xz).x); // its street flares up and is out, the plan of it stays
 		if (plan_out.w > 0.0) { // and is a street of the city again: the light of its shops, its cars
 			float gone = smoothstep(plan_out.z - plan_out.w, plan_out.z, distance(at.xz, plan_out.xy));
 			vec3 hue = rb_noise(at.xz * 0.05 + 21.0) > 0.54 ? vec3(0.95, 0.1, 0.42) : vec3(0.95, 0.42, 0.12);

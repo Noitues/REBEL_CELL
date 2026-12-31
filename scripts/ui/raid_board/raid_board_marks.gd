@@ -2406,6 +2406,8 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 		u = _was.get(id, u)
 	if not RaidBoardHeaps.is_mark(big):  # a small mark stays in its row, also when it cuts a trap
 		at += told.get("by", Vector2.ZERO)
+		if told.has("torch"):
+			RaidBoardDark.cone(_icons, at, told["torch"], look)
 	if id == first and stage.near() < 0.5:  # it is the nearest to the site
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)

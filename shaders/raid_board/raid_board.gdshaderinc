@@ -14,6 +14,15 @@ float rb_hash(vec2 p) {
 
 // A blackout that is still running: its edge is a hard line, and what it takes next flares up once.
 uniform float dark_runs = 0.0;
+// On the map a blackout takes whole blocks (a spot with w over 1.5): how large they are.
+uniform float dark_block = 3.0;
+
+// How far `p` is from the middle of blackout `i`, as its edge counts it.
+float rb_far(vec2 p, int i) {
+	if (dark_spots[i].w < 1.5) return distance(p, dark_spots[i].xy);
+	vec2 block = floor(p / dark_block);
+	return distance((block + 0.5) * dark_block, dark_spots[i].xy) + (rb_hash(block) - 0.5) * dark_block * 0.8;
+}
 
 // Whether the pixel at `p` (FRAGCOORD.xy) of a thing that is `seen` (0 not at all, 1 whole) is left out: a fine grid that closes.
 bool rb_unseen(vec2 p, float seen) {
@@ -27,7 +36,7 @@ bool rb_unseen(vec2 p, float seen) {
 float rb_dark(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
-		if (dark_spots[i].w > 0.0) d = max(d, dark_spots[i].w * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), distance(p, dark_spots[i].xy))));
+		if (dark_spots[i].w > 0.0) d = max(d, min(dark_spots[i].w, 1.0) * (1.0 - smoothstep(dark_spots[i].z * mix(0.8, 0.985, dark_runs), dark_spots[i].z * mix(1.15, 1.0, dark_runs), rb_far(p, i))));
 	}
 	return d;
 }
@@ -37,7 +46,7 @@ float rb_out(vec2 p, float low) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
 		float r = dark_spots[i].z * (1.0 + 0.08 * low);
-		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)), r));
+		if (dark_spots[i].w > 0.0) d = max(d, min(1.0, dark_spots[i].w * 1.6) * step(rb_far(p, i) + (dark_spots[i].w > 1.5 ? 0.0 : 6.0 * rb_hash(floor(p / 5.0))), r));
 	}
 	return d;
 }
@@ -47,8 +56,9 @@ vec2 rb_dark_edge(vec2 p) {
 	vec2 e = vec2(0.0);
 	for (int i = 0; i < SPOTS; i++) {
 		if (dark_spots[i].w > 0.0) {
-			float far = distance(p, dark_spots[i].xy) - dark_spots[i].z;
-			e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
+			float far = rb_far(p, i) - dark_spots[i].z;
+			if (dark_spots[i].w > 1.5) e.x = max(e.x, step(0.0, far) * step(far, dark_block * 1.5)); // the whole block flares
+			else e = max(e, vec2(step(0.0, far) * (far < 3.0 ? 1.0 : (far < 7.0 ? 0.6 : (far < 12.0 ? 0.3 : 0.0))), step(abs(far), 0.16)));
 		}
 	}
 	return e * dark_runs;
@@ -58,7 +68,7 @@ float rb_dying(vec2 p) {
 	float d = 0.0;
 	for (int i = 0; i < SPOTS; i++) {
 		if (dark_spots[i].w > 0.0) {
-			float far = distance(p, dark_spots[i].xy) + 6.0 * rb_hash(floor(p / 5.0)) - dark_spots[i].z;
+			float far = rb_far(p, i) + 6.0 * rb_hash(floor(p / 5.0)) - dark_spots[i].z;
 			d = max(d, step(0.0, far) * step(far, 5.0));
 		}
 	}
