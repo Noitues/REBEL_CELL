@@ -876,7 +876,7 @@ func _build_hacker_log(y0: float) -> float:
 ## The deck as a kraft pocket: "13 + 1 = 14" (the picked cards counted); the terminal's "16 cards" and its upgrade chip.
 func _build_pocket(k: StringName) -> void:
 	var op: BOperativeState = _runner()
-	var n: int = op.deck.size() if op != null else 0
+	var n: int = FwStreetAdapter.shown_deck(gs.c, op).size()
 	var o: StreetOfferState = gs.c.offer
 	var p := Control.new()
 	p.name = "Deck"
@@ -969,11 +969,11 @@ func _build_pocket(k: StringName) -> void:
 	if op != null:  # art r4: the deck's own cards stand in the pocket (front of the deck first)
 		var keys := PackedStringArray()
 		var kinds := PackedStringArray()
-		for cs in op.deck:
+		for cs in FwStreetAdapter.shown_deck(gs.c, op):
 			if keys.size() >= NotebookLook.shared().peek_count:
 				break
-			var cd: BCardData = gs.K.card(cs.k)
-			keys.append(cs.k)
+			var cd: BCardData = null if gs.c.fw_goods else gs.K.card(cs["k"])
+			keys.append(cs["k"])
 			kinds.append(cd.kind if cd != null else "")
 		_pocket.set_peeks(keys, kinds)
 	_pocket.position = Vector2(0, p.size.y - _pocket.size.y)
@@ -1009,11 +1009,7 @@ func close_stack() -> void:
 
 
 func _build_stack_sheet(op: BOperativeState, book: NotebookBook) -> void:
-	var pairs: Array = []
-	if op != null:
-		for cs in op.deck:
-			pairs.append({"k": cs.k, "up": cs.up})
-	var ents: Array[Dictionary] = StickerSheet.group(pairs, func(k: String) -> BCardData: return gs.K.card(k))
+	var ents: Array[Dictionary] = StickerSheet.of_deck(gs, op)
 	# PHB3: two equal pages of the book itself (no loose sheet over it); `_stack_page` counts spreads
 	var sides: Array[StickerSheet] = []
 	for side in 2:
@@ -1512,7 +1508,8 @@ func _build_terminal() -> void:
 	scene.add_child(anchor)
 	_anchors["deck"] = anchor
 	_stash_chip(box, o)
-	_stash_page(box)
+	if not c.fw_goods:
+		_stash_page(box)
 	if s.hp < s.max_hp:
 		_stash_kit(box, s)  # offered only when hurt (the rules refuse it at full health)
 	if sel_term == "upgrade":

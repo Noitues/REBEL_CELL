@@ -26,7 +26,7 @@ const ARROW_SIZE := Vector2(44, 26)
 var look: NotebookLook = NotebookLook.shared()
 ## The page's title (written at its top centre).
 var title: String = ""
-## The stickers: [{"k": content key, "up": upgrade, "d": BCardData, "count": copies}] in the order shown.
+## The stickers: [{"k": content key, "up": upgrade, "d": BCardData or FwCardData, "count": copies}] in the order shown.
 var entries: Array[Dictionary] = []
 var page: int = 0
 ## PHB3: one page of an open spread (the book's own paper under it): no paper, shadow or rules of its own, one column, five rows; the
@@ -153,7 +153,7 @@ func _build() -> void:
 		var rules := Label.new()
 		rules.name = "Rules_%s" % String(e["k"])
 		rules.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rules.text = card_text(e["d"] as BCardData, int(e["up"]))
+		rules.text = card_text(e["d"], int(e["up"]))
 		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules.position = at + Vector2(tx, 0.0)
 		rules.size = Vector2(maxf(0.0, cell.x - tx), look.sheet_sticker_box.y)
@@ -218,8 +218,14 @@ func cell_origin(i: int) -> Vector2:
 	return Vector2(MARGIN_X + float(i % cols) * c.x, HEAD_H + float(i / cols) * c.y)
 
 
+## The entries of `op`'s deck, the one the fights are played with.
+static func of_deck(gs: BCampaignSession, op: BOperativeState) -> Array[Dictionary]:
+	var fw := FwContent.shared().cards if gs.c.fw_goods else {}
+	return group(FwStreetAdapter.shown_deck(gs.c, op), func(k: String) -> Resource: return fw[k] if gs.c.fw_goods else gs.K.card(k))
+
+
 ## Groups `cards` ([{"k", "up"}], one per copy) into sheet entries: one per (key, upgrade) with its copy count, ordered by key
-## then upgrade (deterministic). `lookup` maps a key to its BCardData; a key it cannot find is left out.
+## then upgrade (deterministic). `lookup` maps a key to its BCardData or FwCardData; a key it cannot find is left out.
 static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 	var counts: Dictionary = {}
 	for c in cards:
@@ -230,14 +236,16 @@ static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id in ids:
 		var parts: PackedStringArray = String(id).split("|")
-		var d: BCardData = lookup.call(parts[0]) as BCardData
+		var d: Resource = lookup.call(parts[0])
 		if d != null:
 			out.append({"k": parts[0], "up": int(parts[1]), "d": d, "count": int(counts[id])})
 	return out
 
 
 ## A sticker's full rules text at upgrade `up` (the words the page is for).
-static func card_text(d: BCardData, up: int) -> String:
+static func card_text(d: Resource, up: int) -> String:
+	if d is FwCardData:
+		return FwCardWords.of(d as FwCardData)
 	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
 
 

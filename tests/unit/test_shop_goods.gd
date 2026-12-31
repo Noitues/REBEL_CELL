@@ -19,10 +19,7 @@ func after_each() -> void:
 
 ## A campaign that stands in its next shop, every fight on the way won; `old`: begun before there was such a shop.
 func _in_a_shop(old := false) -> BCampaignSession:
-	var gs := BCampaignSession.new_campaign(SEED)
-	if old:
-		gs.fw_goods_from = BCampaignSession.NEVER
-		gs.c.fw_goods = false
+	var gs := BCampaignSession.new_campaign(SEED, null, null, Callable(), true, "", not old)
 	_go_on(gs)
 	return gs
 
@@ -74,9 +71,159 @@ func test_what_no_fight_knows_is_not_sold() -> void:
 	gs.c.imps.append("ETCHING")
 	var card := str(gs.ss.runner().deck[0].id)
 	var was := JSON.stringify(gs.ss.digest())
-	for m: String in ["upgrade:" + card, "transform:" + card, "remove:" + card, "impup:ETCHING"]:
+	for m: String in ["upgrade:" + card, "transform:" + card, "impup:ETCHING"]:
 		assert_eq(gs.move(m)["why"], StreetSession.WHY_NOT_OFFERED, m)
 	assert_eq(JSON.stringify(gs.ss.digest()), was)
+
+
+func test_only_what_was_won_can_be_removed_or_sold() -> void:
+	var gs := _in_a_shop()
+	var op := gs.ss.runner()
+	op.fw_cards = PackedStringArray(["RANGE", "SPIKE", "RANGE"])
+	var began := FwStreetAdapter.deck_of(op, gs.c.seed).size() - 3
+	gs.c.credits = 0
+	gs.c.street.unb_credits = PriceRules.remove_price(op, gs.K)
+	assert_eq(gs.move("remove:3")["why"], StreetSession.WHY_NO_CARD)
+	assert_true(gs.move("remove:0")["ok"])
+	assert_eq(op.fw_cards, PackedStringArray(["SPIKE", "RANGE"]))
+	assert_eq(gs.c.purse(), 0)
+	assert_eq(gs.move("remove:0")["why"], StreetSession.WHY_CREDITS)
+	var sell: Dictionary = (gs.K.events["EV_BLACK_MARKET"] as BEventData).option("sell")
+	assert_eq(EventRules.choices(gs.ss, sell).size(), 2)
+	EventRules.apply(gs.ss, sell, "1")
+	assert_eq(op.fw_cards, PackedStringArray(["SPIKE"]))
+	assert_eq(gs.c.purse(), 5)
+	EventRules.apply(gs.ss, sell, "0")
+	assert_ne(EventRules.why(gs.ss, sell, "0"), "", "the deck it began with is not for sale")
+	assert_eq(FwStreetAdapter.deck_of(op, gs.c.seed).size(), began)
+
+
+func test_a_sticker_before_the_first_room_and_the_black_markets_are_for_the_fight() -> void:
+	var gs := _in_a_shop()
+	var pool := FwLootConfigData.shipped().pool(FwContent.shared())
+	gs.ss.supply_offer(gs.ss.runner())
+	assert_eq(gs.c.offer.cards.size(), 3)
+	for k in gs.c.offer.cards:
+		assert_true(pool.has(k), k)
+	gs.c.doc_fx[BCellDoctrineData.FX_REWARD_CARDS] = 1
+	gs.c.credits = 50
+	assert_true(gs.move("reroll")["ok"])
+	assert_eq(gs.c.offer.cards.size(), 4, "OPEN SOURCE: one more")
+	var k := gs.c.offer.cards[3]
+	assert_true(gs.move("card:" + k)["ok"])
+	assert_eq(gs.c.op(gs.c.street.op).fw_cards[-1], k)
+
+
+func test_nothing_is_upgraded_anywhere() -> void:
+	var gs := _in_a_shop()
+	gs.c.offer = StreetOfferState.new()
+	gs.c.street.hp = gs.c.street.max_hp
+	assert_true(gs.ss.stash_leave_why().is_empty(), "a stash without its UPGRADE can be left")
+	assert_false(gs.ss.stash_upgrade_why("").is_empty())
+	var pry: Dictionary = (gs.K.events["EV_CRATE"] as BEventData).option("pry")
+	for o: Dictionary in EventRules.preview(gs.ss, pry)["outcomes"]:
+		for g: Dictionary in o["gain"]:
+			assert_ne(g["verb"], EventRules.V_UPGRADE_RANDOM)
+	gs.c.credits = 1000
+	gs.c.imps.append("ETCHING")
+	for i in 60:
+		var before := gs.c.purse()
+		var got: Array = EventRules.apply(gs.ss, pry, "")["gain"]
+		assert_eq(got.size(), 1)
+		if got[0]["verb"] == EventRules.V_CREDITS:
+			assert_eq(gs.c.purse(), before - 3 + 9)
+		gs.roll_netrun_reward()
+		assert_false(gs.c.nr.any(func(e: Dictionary) -> bool: return e["kind"] == "impup"))
+	assert_true(gs.ss.runner().deck.all(func(x: TakeoverCardState) -> bool: return x.up == 0))
+
+
+func test_an_implant_without_a_rule_is_never_offered() -> void:
+	assert_true(FwStreetAdapter.is_dropped("REGULATOR"))
+	assert_false(FwStreetAdapter.is_dropped("ETCHING"))
+	var gs := _in_a_shop()
+	assert_false(RewardRules.roll_imps(gs.c, 999, gs.K).has("REGULATOR"))
+	gs.c.fw_goods = false
+	assert_true(RewardRules.roll_imps(gs.c, 999, gs.K).has("REGULATOR"), "in the old fight it has one")
+
+
+## The last rack of a tier 3 street gives its four-wedge offer like any other, and by the old rule a unique, whose card the fights are then played with.
+func test_the_last_rack_of_a_tier_3_street() -> void:
+	var gs := _in_a_shop()
+	var d := BJumpDriver.new()
+	d.gs = gs
+	for i in MOST_MOVES:
+		var n := gs.c.street.node(gs.c.street.cur)
+		if gs.c.screen == BCampaignState.SCREEN_FIGHT and n.type == StreetNodeState.T_RACK and n.layer == gs.c.street.depth:
+			break
+		gs.move("leave" if gs.c.screen == BCampaignState.SCREEN_SAFE else d.next_move(BJumpDriver.HQ_READY))
+	gs.c.street.d_st = 3
+	gs.c.uq_force = true
+	var last := gs.c.street.node(gs.c.street.cur)
+	var deck := gs.ss.runner().deck.size()
+	while gs.c.screen == BCampaignState.SCREEN_FIGHT:
+		gs.move(d.next_move(BJumpDriver.HQ_READY))
+	var o := gs.c.offer
+	assert_eq(last.type, StreetNodeState.T_RACK)
+	assert_false(o.power_pick)
+	assert_false(o.loot.is_empty())
+	assert_eq(o.cards.size(), 3)
+	assert_eq((o.uq["opts"] as Array).size(), 3)
+	var u := String(o.uq["opts"][0])
+	var op := gs.c.op(o.for_op)
+	assert_true(gs.move("uniq:" + u)["ok"])
+	assert_eq(gs.c.uq_found, u)
+	assert_eq(op.deck.size(), deck + 1)
+	assert_true(FwStreetAdapter.deck_of(op, gs.c.seed).has((FwContent.shared().perks[u] as FwPerkData).card))
+	assert_true(RewardRules.unique_roll(gs.c, op, "another", gs.K).is_empty(), "one in a campaign")
+
+
+func test_what_the_hacks_stole_weakens_the_hq_boss() -> void:
+	var gs := _in_a_shop()
+	var n := StreetNodeState.new()
+	n.id = 9001
+	n.type = StreetNodeState.T_BOSS
+	n.layer = gs.c.street.depth
+	gs.ss.start_fight(n)
+	var plain := gs.ss.fw.state
+	gs.c.hacks = PackedStringArray(["ARMOR", "KILL"])
+	gs.ss.start_fight(n)
+	var s := gs.ss.fw.state
+	assert_eq(plain.wedges.size(), s.wedges.size())
+	for i in s.wedges.size():
+		var a: FwWedge = plain.wedges[i]
+		var b: FwWedge = s.wedges[i]
+		assert_eq(b.hp, a.hp - (gs.K.lv("hackBossHp") if a.o == FwFight.OWNER_CORP else 0), "wedge %d" % i)
+	var c := gs.ss.fw.content
+	var from: int = (c.enemies[s.enemy_id] as FwEnemyData).enrage_from
+	s.turn = from + gs.K.lv("hackEsc") - 1
+	assert_eq(FwFight.enrage_of(c, s), 0)
+	s.turn += 1
+	assert_eq(FwFight.enrage_of(c, s), 1)
+	gs.c.fw_goods = false
+	gs.ss.start_fight(n)
+	assert_eq(gs.ss.fw.state.corp_hp_bonus, 0, "a campaign from before keeps the boss it had")
+
+
+func test_every_sticker_has_its_words() -> void:
+	for id: String in FwContent.shared().cards:
+		assert_ne(FwCardWords.of(FwContent.shared().cards[id]), "", id)
+
+
+## Every page that shows a deck asks for this one.
+func test_the_deck_that_is_shown_is_the_deck_of_the_fight() -> void:
+	var gs := _in_a_shop()
+	var op := gs.ss.runner()
+	op.fw_cards = PackedStringArray(["RANGE", "WILDFIRE"])
+	var shown := FwStreetAdapter.shown_deck(gs.c, op).map(func(x: Dictionary) -> String: return x["k"])
+	assert_eq(PackedStringArray(shown), FwStreetAdapter.deck_of(op, gs.c.seed))
+	var n := 0
+	for e in StickerSheet.of_deck(gs, op):
+		assert_true(e["d"] is FwCardData)
+		assert_ne(StickerSheet.card_text(e["d"], 0), "", e["k"])
+		n += int(e["count"])
+	assert_eq(n, shown.size())
+	gs.archive.sweep(gs)
+	assert_eq(gs.archive.status(BArchiveLog.K_STICKERS, "WILDFIRE"), BArchiveLog.OWNED)
 
 
 func test_the_goods_are_the_richer_row_and_every_sticker_weighs_the_same() -> void:

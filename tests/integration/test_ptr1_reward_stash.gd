@@ -135,7 +135,12 @@ func test_ptd1_stash_is_a_box_scene_with_the_same_options() -> void:
 	assert_not_null(v.find_child("StashFloor", true, false), "a floor tile")
 	assert_not_null(v.find_child("StashBox", true, false), "the box")
 	assert_not_null(v.find_child("ChipPile", true, false), "the pile")
-	assert_not_null(v.find_child("TornPage", true, false), "the torn page")
+	assert_null(v.find_child("TornPage", true, false), "no fight knows an upgraded sticker: none here")
+	assert_false(v.items.has("upgrade"))
+	gs.c.fw_goods = false
+	game.refresh()
+	v = game.view as BRewardScreen
+	assert_not_null(v.find_child("TornPage", true, false), "the torn page, for the old deck")
 	var up: Button = v.items.get("upgrade") as Button
 	assert_not_null(up, "the UPGRADE sticker's page is a choice")
 	up.mouse_entered.emit()
