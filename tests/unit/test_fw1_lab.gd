@@ -129,23 +129,26 @@ func test_wedge_bake_runs_only_when_a_wedge_changes() -> void:
 	assert_eq(next.baked_count(), ours)
 
 
-## A spin moves every wedge: the same type at the same place has the same paint, whichever wedge it is; a drip knows its wedge.
-func test_the_paint_belongs_to_the_place() -> void:
+## A spin moves every wedge: each takes its own paint along, turned with it, and nothing is painted again; a drip knows its wedge.
+func test_the_paint_travels_with_its_wedge() -> void:
 	var v := FwWheelView.new()
 	add_child_autofree(v)
 	assert_true(v.build("idle"))
 	var ours: Array = v.state["wedges"].filter(func(w: Dictionary) -> bool: return String(w["side"]) == "ours")
 	assert_gt(ours.size(), 1)
-	ours[1]["type"] = ours[0]["type"]
-	v._assemble_wedges()
 	var painted: int = FwWedgePaint.bake_count
 	var tex: Texture2D = v._bakes[int(ours[0]["index"])]["tex"]
+	var other: Texture2D = v._bakes[int(ours[1]["index"])]["tex"]
+	assert_eq(v._bakes[int(ours[0]["index"])]["turn"], Transform2D.IDENTITY)
 	var at: float = ours[0]["angle_deg"]
 	ours[0]["angle_deg"] = ours[1]["angle_deg"]
 	ours[1]["angle_deg"] = at
 	v._assemble_wedges()
 	assert_eq(FwWedgePaint.bake_count, painted, "nothing is painted again")
-	assert_eq(v._bakes[int(ours[1]["index"])]["tex"], tex)
+	assert_eq(v._bakes[int(ours[0]["index"])]["tex"], tex)
+	assert_eq(v._bakes[int(ours[1]["index"])]["tex"], other)
+	var turned: float = rad_to_deg((v._bakes[int(ours[0]["index"])]["turn"] as Transform2D).get_rotation())
+	assert_almost_eq(wrapf(turned - (float(ours[0]["angle_deg"]) - at), -180.0, 180.0), 0.0, 0.01, "as far as the wedge has gone")
 	for w: Dictionary in ours:
 		assert_true(v.drips().any(func(d: Dictionary) -> bool: return int(d["wedge"]) == int(w["index"])))
 
