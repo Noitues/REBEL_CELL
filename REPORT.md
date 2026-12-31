@@ -1,0 +1,14 @@
+# Reports of group city, newest first
+
+## 31 Dec, 00:45 UTC: finished hash cf7afb49 (claude/helper-city)
+The city is the campaign's map in the real game, `city_view.on` = true. In it: hub ae68bcf9, doors 577ba6bb, raidend 023fe33a.
+- **Before/after of the first map:** `films/city_life_before_after.jpg` (left before, right now; top first round, bottom mid campaign). Measured on a patch that is not ours: 28 to 39, 36 to 45 (of 255). One number: `their_life`.
+- **Films:** `campaign_map`, `campaign_home` new, with the lit city; `campaign_left`, `campaign_pages` older.
+- **A tide raid waits:** nobody can be sent, no JACK IN is offered, DEFEND opens the raid (tested). Any other refused JACK IN shows its reason as a note over the city.
+- **What NETWORK still holds:** `docs/CURRENT.md`.
+- **Tests:** 1923 run, 2 failing. `test_art11_campaign_end` line 304 fails on the hub too. `test_art9_4a_shop` passes alone, failed after others with "Parameter material is null" in the dummy renderer; not checked on the hub.
+- **Headless** the city counts as off: the older HQ tests test the old page. The city is covered by `test_city_campaign`, `test_city_campaign_map`, `test_title_and_city` and the films. So no `refused` switch was needed.
+- **Files of other groups touched:** hq_scene, netrun_scene, run_world; run_bridge, title_city, title_scene; run_end_stage, end_world; world.gd, world_house.gdshaderinc, world_lab.
+- **Not done:** raids keep their old pages and city; the boss run its old covers.
+
+Next: `CityCampaign` from `port-campaign-b`, by fight's JOIN_PLAN.
