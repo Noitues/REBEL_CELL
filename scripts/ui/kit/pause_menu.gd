@@ -36,6 +36,9 @@ const PEEL_ROOM := 5.0
 static func book_size() -> Vector2:
 	return NotebookLook.shared().book_rect.size
 
+## The two ways out, under START AGAIN when there is that.
+var _leave: Control
+
 
 func _init() -> void:
 	custom_minimum_size = book_size()
@@ -63,9 +66,15 @@ func _init() -> void:
 	PauseSpread.pen(left, "Down with the Oligarchy!", look.motto_at, look.pen_px)
 	_row(left, "Options", "OPTIONS", VerbSticker.Fill.WHITE, look.place_px, look.options_at, KEY_O, show_options)
 	_row(left, "Codex", "CODEX", VerbSticker.Fill.WHITE, look.place_px, look.codex_at, KEY_X, show_codex)
-	PauseSpread.head(right, "LEAVE", look.leave_at, look.head_px)
-	_row(right, "QuitMain", "QUIT TO MAIN MENU", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows, KEY_M, quit_to_main)
-	var quit := _row(right, "Quit", "QUIT TO DESKTOP", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows + Vector2(0, look.row_step), KEY_Q, confirm_quit)
+	_leave = Control.new()
+	_leave.name = "Leave"
+	_leave.size = right.size
+	_leave.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_leave.position = look.again_at - look.leave_at  # on top of the page until something can be started again
+	right.add_child(_leave)
+	PauseSpread.head(_leave, "LEAVE", look.leave_at, look.head_px)
+	_row(_leave, "QuitMain", "QUIT TO MAIN MENU", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows, KEY_M, quit_to_main)
+	var quit := _row(_leave, "Quit", "QUIT TO DESKTOP", VerbSticker.Fill.WHITE, look.row_px, look.leave_rows + Vector2(0, look.row_step), KEY_Q, confirm_quit)
 	_aside(quit, "Come back soon")
 
 
@@ -130,6 +139,7 @@ var _restart_armed := -1
 func offer_restarts(word: String, campaign: bool) -> void:
 	if word == "" and not campaign:
 		return
+	_leave.position = Vector2.ZERO
 	PauseSpread.head(_panel.right_page, "START AGAIN", look.again_at, look.head_px)
 	if word != "":
 		_restart_row("RestartFight", "RESTART THIS %s" % word, KEY_G, restart_fight_pressed)
