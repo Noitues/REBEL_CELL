@@ -15,7 +15,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_font_override(&"font", Palette.pencil())
 	add_theme_color_override(&"font_outline_color", Palette.VINYL_EXTRUDE)
-	add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+	add_theme_color_override(&"font_shadow_color", Palette.CLEAR)
 	hide()
 
 
