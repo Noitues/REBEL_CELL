@@ -1,5 +1,37 @@
 # Reports of group "doors" (newest first)
 
+# doors: for batch 27 — finished hash 96e4d0f27 (31 Dec, 11:40 UTC)
+
+One branch with everything you named: hub 814cab38e, panels 3067e4b2b, firstnight 768a3d86e.
+
+**Wide run** (cba46215a against the hub, 2 shards, complete, no crash): 180 scripts, 1311 tests, 1 failing, 3 pending.
+The one was `test_tools2_move_coverage`: panels took the old HQ screen away, and the test did not look where a talent is taken now
+(`TalentPickPanel.move_text`; the move itself was never missing). Mended in 96e4d0f27, that test is green. After it I ran this test only, not the
+wide run again: the commit changes nothing but the test file.
+
+**Your points**
+1. `test_import_b`: green. The importer's extra fields are out again, the levels have a file of their own. This takes back what my last report said
+   about the importer. The bare sort (`end_campaign.gd:79`) sorts whole numbers (`Array[int]`), so it stands in the test's list of proven ones.
+2. firstnight's hooks aa8326802: yes, taken as they are, `title_city.gd` too. START to the first operative's page is filmed, without a cut.
+3. SEED only on the new campaign's page. NEVER SLEEP hangs under the sign, clear of its edge and of CONTINUE's line.
+4. RESTART FIGHT and RESTART RAID are out; only the campaign, same seed.
+5. First operative: the implant's name stands on the post-it only, START has panels' strip.
+
+**runend's BSaveAhead is not needed**: `BCampaignLoader` already reads the save CONTINUE would open on a thread as soon as the title stands, and
+the way in covers the wait if somebody is quicker. I told runend. What is left is making the replay itself cheaper (helper 1).
+
+**Also mended**: `test_ptt2_wheel2_view` failed only after other scripts. A notebook closed at once left a deferred lambda behind
+(`b_roster_book.gd`). Shown by running the same 24 scripts in the same order: red without the change, green with it.
+
+**Small change in end's file**: `campaign_end_view.gd`, `is_up` and `told` are public now.
+
+**Seen in the films, not mine to change**: on the end page the three tabs (PAUSE, HQ, CREW) lie over the case file's own tab.
+
+**Open**: H1, H3, H5, NEW CAMPAIGN over a running one, and resume (end). A4 waits for the campaign rules.
+
+Films (`films/`): `s5_new` (START, first night, first operative), `s5_run`, `s5_city`, `s5_room` (CONTINUE and home again), `s5_slots`, `s5_lost`,
+`s5_won`, `s5_next` (from a lost end to a new campaign), `s5_again` (restart the campaign). Pictures: `s5_title.jpg`, `s5_first_operative.jpg`.
+
 ## 31 Dec, 08:25 UTC: slice 5 (title and doors) stands on hub bbf5a785b: `claude/helper-doors` = b3d3fdf4c
 
 **Not finished checking:** the wide test run on this hash is going now; its result comes here next. The tests of title, doors, slots, city page and pause pass.
