@@ -13,20 +13,23 @@ const ROUNDS := 2
 const ROUND := 1.3
 const HANGS := 2.2
 const TILE := 1.15
-## Two kinds side by side are so far apart (in their radius), unless the next heap is nearer than this: then they are a fan too.
+## Kinds side by side are so far apart (in their radius), beads under them further; so much stays free between them and the next heap, and heaps
+## higher or lower than this are not beside them.
 const SIDE_STEP := 2.3
-const TIGHT := 5.2
-## In a fan each lies before the one behind it, to its lower left: the lower right of every one is free for its number. The commander lies further
-## before them. The more they are the smaller, between these two.
-const FAN_STEP := Vector2(-1.25, 1.25)
-const STAR_STEP := 1.4
-const FAN_WIDE := 2.7
-const FAN_SMALL := 0.8
-const FAN_LEAST := 0.6
-## Beads hang under held ones: they are so many times as far apart.
 const HELD_STEP := 1.6
+const SPACE := 0.4
+const BESIDE := 2.8
+## Without that room one kind keeps its size and the others are marks so large in a row under it, so far apart (in their own radius), the row so
+## far below its middle, further under beads (in the radius of a symbol).
+const MARK := 0.56
+const MARK_STEP := 2.6
+const MARK_AT := 2.25
+const MARK_HELD_AT := 2.9
 ## The COMMANDER is so many times as large as the others.
 const STAR_BIG := 1.33
+## And takes so many times their width, its row of marks so many times as low.
+const STAR_WIDE := 1.55
+const STAR_AT := 1.2
 ## Where the number of a symbol sits (in its radius), and how large its disc is (in the size of the figure).
 const COUNT_AT := Vector2(1.05, 0.95)
 const COUNT_BIG := 0.68
@@ -84,8 +87,8 @@ func walker(a: int, b: int, share: float) -> Vector2:
 
 
 ## The heap of each corner of `units`: [[unit, how many, where it is drawn from the heap's middle (px), how large, [those units]], ...], the last
-## one on top. Equal ones are one symbol with a number. Two kinds stand side by side where there is room; more are a fan, a bit smaller, the
-## COMMANDER before all of them. Of each at least two thirds are free, and its middle.
+## one on top. Equal ones are one symbol with a number. Kinds stand side by side where there is room beside the next heaps. Where there is none
+## the weightiest (the COMMANDER before all) keeps its size and its number, and the others are small marks in a row under it, without one.
 static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 	var stacks := {}  # corner -> {look key: [units]}
 	for u: Dictionary in units:
@@ -96,38 +99,77 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 		if not (stacks[c] as Dictionary).has(key):
 			stacks[c][key] = []
 		(stacks[c][key] as Array).append(u)
+	var r := marks.look.unit_px * marks.k()
+	var wide := {}  # corner -> half of what its kinds take side by side (px)
+	for c: int in stacks:
+		wide[c] = _half(stacks[c]) * r
 	var out := {}
 	for c: int in stacks:
-		var others: Array = []
-		var stars: Array = []
-		for q: Array in (stacks[c] as Dictionary).values():
-			(stars if q[0]["kind"] == "COMMANDER" else others).append(q)
-		var n := others.size() + stars.size()
-		var held := (others + stars).any(func(q: Array) -> bool: return int(q[0]["hold"]) > 0)
-		var r := marks.look.unit_px * marks.k()
-		var fan := n > 2 or n == 2 and _next_to(marks, c, stacks) < TIGHT * r
-		var small := 1.0 if n <= 2 else clampf(FAN_WIDE / n, FAN_LEAST, FAN_SMALL)
-		var step := (FAN_STEP * Vector2(1.0, HELD_STEP if held else 1.0) if fan else Vector2(SIDE_STEP * (HELD_STEP if held else 1.0), 0.0)) * r * small
-		var at := Vector2.ZERO
+		var l: Array = (stacks[c] as Dictionary).values()
+		l.sort_custom(func(a: Array, b: Array) -> bool: return _before(marks, a, b))
 		var heap: Array = []
-		for q: Array in others + stars:
-			var star: bool = q[0]["kind"] == "COMMANDER"
-			if not heap.is_empty():
-				at += step * (STAR_STEP if star else 1.0)
-			heap.append([q[0], q.size(), at, small * (STAR_BIG if star else 1.0), q])
-		for q: Array in heap:
-			q[2] -= at * 0.5
+		if l.size() == 1 or _room(marks, c, wide, r):
+			var x: float = -wide[c]
+			for i in range(l.size() - 1, -1, -1):  # the weightiest is drawn last
+				var half := _half_of(l[i]) * r
+				heap.append([l[i][0], l[i].size(), Vector2(x + half, 0.0), STAR_BIG if l[i][0]["kind"] == "COMMANDER" else 1.0, l[i]])
+				x += half * 2.0
+		else:
+			var y := (MARK_HELD_AT if int(l[0][0]["hold"]) > 0 else MARK_AT) * r * (STAR_AT if l[0][0]["kind"] == "COMMANDER" else 1.0)
+			for i in range(1, l.size()):
+				heap.append([l[i][0], l[i].size(), Vector2((i - l.size() * 0.5) * MARK_STEP * MARK * r, y), MARK, l[i]])
+			heap.append([l[0][0], l[0].size(), Vector2.ZERO, STAR_BIG if l[0][0]["kind"] == "COMMANDER" else 1.0, l[0]])
 		out[c] = heap
 	return out
 
 
-## How far (px) the next corner with a heap is from corner `c`.
-static func _next_to(marks: RaidBoardMarks, c: int, stacks: Dictionary) -> float:
-	var out := INF
-	for o: int in stacks:
-		if o != c:
-			out = minf(out, marks._at(o).distance_to(marks._at(c)))
+## Whether of two kinds on a corner `a` is the weightier: the COMMANDER, then by their girth, then the more of them, then who still comes at you.
+static func _before(marks: RaidBoardMarks, a: Array, b: Array) -> bool:
+	var of := func(q: Array) -> Array:
+		return [int(q[0]["kind"] == "COMMANDER"), float(marks.look.girth.get(StringName(q[0]["kind"]), 1.0)), q.size(), int(not marks.turned_round(q[0])), -int(q[0]["id"])]
+	var x: Array = of.call(a)
+	var y: Array = of.call(b)
+	for i in x.size():
+		if x[i] != y[i]:
+			return x[i] > y[i]
+	return false
+
+
+## Half of the width one symbol takes beside others, and all kinds of a corner side by side (in the radius of a symbol).
+static func _half_of(q: Array) -> float:
+	return SIDE_STEP * 0.5 * (HELD_STEP if int(q[0]["hold"]) > 0 else 1.0) * (STAR_WIDE if q[0]["kind"] == "COMMANDER" else 1.0)
+
+
+static func _half(kinds: Dictionary) -> float:
+	var out := 0.0
+	for q: Array in kinds.values():
+		out += _half_of(q)
 	return out
+
+
+## Whether the kinds of corner `c` have room side by side: the next heaps left and right are far enough off, even when theirs stand like that too.
+static func _room(marks: RaidBoardMarks, c: int, wide: Dictionary, r: float) -> bool:
+	for o: int in wide:
+		var off := (marks._at(o) - marks._at(c)).abs()
+		if o != c and off.y < BESIDE * r and off.x < float(wide[c]) + float(wide[o]) + SPACE * r:
+			return false
+	return true
+
+
+## Who is on corner `n`, all of them: kind -> how many, the weightiest first.
+func who(n: int) -> Dictionary:
+	var here: Array = (_marks.frame().get("units", []) as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) == n)
+	var heap: Array = laid(_marks, here).get(n, [])
+	heap.sort_custom(func(a: Array, b: Array) -> bool: return _before(_marks, a[4], b[4]))
+	var out := {}
+	for q: Array in heap:
+		out[q[0]["kind"]] = int(out.get(q[0]["kind"], 0)) + int(q[1])
+	return out
+
+
+## Whether what is drawn `big` large is only a mark: no number, no beads, no arrow.
+static func is_mark(big: float) -> bool:
+	return big < 0.75
 
 
 ## Lays out all `units` of the frame at hand, and knows from then on where each one's symbol is in its heap.
@@ -231,9 +273,9 @@ func _boxes(heap: Array) -> Array[Rect2]:
 	for q: Array in heap:
 		var big: float = r * q[3]
 		var box := _square(q[2], big * ROUND)
-		if int(q[0]["hold"]) > 0:
+		if int(q[0]["hold"]) > 0 and not is_mark(q[3]):
 			box.end.y = q[2].y + big * HANGS
-		if int(q[1]) > 1:
+		if int(q[1]) > 1 and not is_mark(q[3]):
 			box = box.expand(q[2] + COUNT_AT * big + Vector2.ONE * r * 0.6)
 		out.append(box)
 	return out

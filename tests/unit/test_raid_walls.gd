@@ -465,7 +465,7 @@ func test_a_crowd_can_be_read() -> void:
 			var stars: Array = (laid[c] as Array).filter(func(q: Array) -> bool: return q[0]["kind"] == "COMMANDER")
 			if not stars.is_empty():
 				assert_eq((laid[c] as Array)[-1][0]["kind"], "COMMANDER", "on top")
-				assert_almost_eq(float(stars[0][3]), RaidBoardHeaps.STAR_BIG * (float(laid[c][0][3]) if laid[c].size() > 1 else 1.0), 0.01)
+				assert_almost_eq(float(stars[0][3]), RaidBoardHeaps.STAR_BIG, 0.01)
 				var star: Vector2 = marks.heaps.at(c) + stars[0][2]
 				assert_eq(marks.unit_at(star).get("kind", ""), "COMMANDER", "and pointing at it finds it")
 		for a in drawn.size():
@@ -485,8 +485,38 @@ func test_a_crowd_can_be_read() -> void:
 						middle = false
 			assert_gte(free / float(all), 0.66, "frame %d: %s on corner %d is %d %% free" % [i, drawn[a][3], drawn[a][4], 100 * free / all])
 			assert_true(middle, "frame %d: the middle of %s on corner %d is free" % [i, drawn[a][3], drawn[a][4]])
-			if int(drawn[a][5]) > 1:
+			if int(drawn[a][5]) > 1 and not RaidBoardHeaps.is_mark(drawn[a][2] / r):
 				var number: Vector2 = drawn[a][1] + RaidBoardHeaps.COUNT_AT * float(drawn[a][2])
 				for b in drawn.size():
 					if b != a:
 						assert_gt(number.distance_to(drawn[b][1]), float(drawn[b][2]) * 0.9, "frame %d: the number of %s on corner %d is its own" % [i, drawn[a][3], drawn[a][4]])
+
+
+## Where there is no room the weightiest kind of a corner keeps its size and the others are marks under it; where there is, all stand side by side
+## as large as ever. Pointing at one tells how many of each kind are there, and of who was turned round that it walks the wrong way.
+func test_a_heap_without_room_is_one_symbol_and_pointing_tells_the_rest() -> void:
+	var view := _view("late", 64)
+	view.event.off = true
+	view.show_frame(65, true)
+	view.marks._process(0.05)
+	var units: Array = (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
+	var laid := RaidBoardHeaps.laid(view.marks, units)
+	var tight := 0
+	for c: int in laid:
+		var heap: Array = laid[c]
+		var small := heap.filter(func(q: Array) -> bool: return RaidBoardHeaps.is_mark(q[3]))
+		assert_true(small.is_empty() or small.size() == heap.size() - 1, "all but one, or none")
+		if small.is_empty():
+			continue
+		tight += 1
+		var first: Dictionary = heap[-1][0]
+		for q: Array in small:
+			assert_true(first["kind"] == "COMMANDER" or view.look.girth[StringName(first["kind"])] >= view.look.girth[StringName(q[0]["kind"])], "the weightiest is the large one")
+		var words := view.unit_words(first)
+		for kind: String in view.marks.heaps.who(c):
+			var n := units.filter(func(u: Dictionary) -> bool: return int(u["corner"]) == c and u["kind"] == kind).size()
+			assert_string_contains(words, "%dx %s" % [n, view.model.book.of("units", kind)["name"]])
+	assert_gt(tight, 1)
+	assert_true(units.any(func(u: Dictionary) -> bool: return view.marks.turned_round(u)))
+	for u: Dictionary in units:
+		assert_eq(view.unit_words(u).contains("Walks the wrong way."), int(u["back"]) > 0)
