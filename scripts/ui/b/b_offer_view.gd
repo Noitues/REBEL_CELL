@@ -158,8 +158,8 @@ func _counter_box(host: Control, o: StreetOfferState) -> void:
 	host.add_child(box)
 	var hit := Control.new()
 	hit.name = "BoxHit"
-	hit.position = box.position
-	hit.size = Vector2(BStashLook.BOX_SIZE.x * BOX_SCALE, BStashLook.BOX_SIZE.y * BOX_SCALE)
+	hit.size = BStashLook.BOX_SIZE * BOX_SCALE
+	hit.position = BOX_AT - hit.size * 0.5  # the box shrinks about its middle: its own position is not its corner
 	hit.mouse_filter = Control.MOUSE_FILTER_PASS
 	hit.mouse_entered.connect(func() -> void: BStashLook.hover(hit, PackedStringArray()))
 	hit.mouse_exited.connect(func() -> void: BStashLook.unhover(hit))

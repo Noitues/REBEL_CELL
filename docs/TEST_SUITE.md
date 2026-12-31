@@ -32,7 +32,8 @@ CLAUDE.md (rule 6) and TECH_SPEC 9; this page is about running the tests.
 ## Played by the mouse alone
 
 `python tools/playtest/play_by_mouse.py` plays whole campaigns with nothing but real mouse presses on what is on the screen: signs, cards, photos, the
-places of the city, the street, the ring and the raid. The seed chooses, so the same run gives the same presses. Headless, about four presses a second.
+places of the city, the street, the ring and the raid. The seed chooses; a repeated run is
+nearly the same, not always (what is loaded beside the game takes its own time), so keep the save of a find. Headless, about four presses a second.
 
 - `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
   `--steps`, `--jobs` (two on a small machine), `--window` for pictures of what is found (slow).
