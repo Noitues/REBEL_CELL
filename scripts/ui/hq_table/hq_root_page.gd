@@ -1,0 +1,190 @@
+class_name HqRootPage
+extends HqTablePage
+## /root open on the table of HQ: the wheel with REPAIR under it on the left; on the right the doctrines on offer, torn pieces of the wheel, or, when
+## none waits, what those on the wheel do. A piece is picked up, then a free place on the wheel pressed.
+
+## See HqTable.picked.
+signal picked(n: int, wedge: int, from: Vector2, radius: float)
+
+const LOOK := HqTable.LOOK
+
+var wheel := HqWheel.new()
+## The offers as they lie on the page, each with its number in the campaign's offer.
+var pieces: Dictionary = {}
+## The offer that is picked up, -1 for none.
+var held := -1
+var repair: VerbSticker
+var _right := Control.new()
+var _left := Control.new()
+
+
+func lay() -> void:
+	book = NotebookBook.new(0.0, true)
+	book.position = ((LOOK.area - book.size) * 0.5).floor()
+	add_child(book)
+	book.left_page.add_child(_left)
+	book.right_page.add_child(_right)
+	var page := book.left_page.size
+	var r := page.x * LOOK.open_wheel
+	wheel.size = Vector2(r, r) * 2.0
+	wheel.position = Vector2(page.x * 0.5, page.y * LOOK.open_wheel_down) - Vector2(r, r)
+	wheel.pickable = true
+	wheel.wedge_pressed.connect(_on_wedge)
+	wheel.pointed.connect(_tell)
+	book.left_page.add_child(wheel)
+	again()
+
+
+func again() -> void:
+	var c := gs.c
+	wheel.show_state(c.doc, c.root_dmg, c.doc_combos, c.hq_max)
+	if held >= c.doc_offer.size():
+		held = -1
+	if not c.root_dmg.has(wheel.aim) or not _can_aim():
+		wheel.aim = -1
+	for of: Control in [_left, _right]:
+		for n in of.get_children():
+			of.remove_child(n)
+			n.queue_free()
+	pieces.clear()
+	_repair_row()
+	if c.doc_offer.is_empty():
+		_ours()
+	else:
+		_offers()
+
+
+## The order the offers lie in: two of one colour never side by side when another order avoids it.
+static func apart(ids: PackedStringArray) -> Array[int]:
+	var out: Array[int] = []
+	var left := range(ids.size())
+	while not left.is_empty():
+		var next: int = left[0]
+		for i: int in left:
+			if out.is_empty():
+				# the colour that comes twice goes first
+				if _twice(ids, i) and not _twice(ids, next):
+					next = i
+			elif _paint(ids[i]) != _paint(ids[out[-1]]):
+				next = i
+				break
+		out.append(next)
+		left.erase(next)
+	return out
+
+
+static func _paint(id: String) -> String:
+	return String(LOOK.paint_of.get(HqStickerKit.motif_key(id), id))
+
+
+static func _twice(ids: PackedStringArray, i: int) -> bool:
+	for j in ids.size():
+		if j != i and _paint(ids[j]) == _paint(ids[i]):
+			return true
+	return false
+
+
+## Whether the player may say which wedge is mended.
+func _can_aim() -> bool:
+	return gs.c.mend_q > 0 or gs.cell.aim_on()
+
+
+## REPAIR and its price; while a MENDER's repair waits it costs nothing and is the only one offered.
+func _repair_row() -> void:
+	var free := gs.c.mend_q > 0 and not gs.c.root_dmg.is_empty()
+	var aim := str(wheel.aim) if wheel.aim >= 0 else ""
+	var why := {} if free else gs.ws_why("repair", aim)
+	repair = BVerb.sticker("MEND" if free else "REPAIR", VerbSticker.Fill.PINK, float(LOOK.name_px), 0.0)
+	repair.name = "Repair"
+	var page := book.left_page.size
+	BVerb.seat(repair, Vector2(page.x * 0.5, page.y * LOOK.open_repair_down) - LOOK.repair * 0.5, LOOK.repair)
+	repair.disabled = not why.is_empty()
+	UiTip.note(repair, "" if why.is_empty() else BHqWhy.text(why))
+	var move := "ws:repair" if aim == "" else "ws:repair:" + aim
+	if free:
+		move = "mend:%d" % (wheel.aim if wheel.aim >= 0 else gs.c.root_dmg[0])
+	repair.set_meta(&"move", move)
+	repair.pressed.connect(intent.emit.bind(move))
+	_left.add_child(repair)
+	BCostPen.attach(_left, BCostPen.credit_text(0 if free else gs.ws_cost("repair")), repair.position + repair.size * 0.5 + LOOK.price_from, 0.0, GreasePencilMark.Ink.CREDIT)
+
+
+func _offers() -> void:
+	_head("PICK A DOCTRINE")
+	var row := 0
+	for n in apart(gs.c.doc_offer):
+		var id := gs.c.doc_offer[n]
+		var p := HqPiece.new(id, LOOK.piece, true)
+		p.name = "Offer%d" % n
+		p.pressed.connect(_take.bind(n))
+		pieces[n] = p
+		_row(p, id, row, LOOK.row_offer, "")
+		row += 1
+	if held >= 0:
+		(pieces[held] as HqPiece).take(true)
+
+
+func _ours() -> void:
+	_head("DOCTRINE")
+	if gs.c.doc.is_empty():
+		var none := NotebookPieces.pen("None yet", LOOK.name_px)
+		none.position = LOOK.rows_at
+		_right.add_child(none)
+	var row := 0
+	for w in wheel.wedge_of:
+		if gs.c.doc.has(w):
+			_row(HqPiece.new(String(gs.c.doc[w]), LOOK.piece_ours, false), String(gs.c.doc[w]), row, LOOK.row_ours, "OFF UNTIL MENDED" if gs.c.root_dmg.has(w) else "")
+			row += 1
+
+
+## One doctrine: its piece, its name and what it does.
+func _row(p: HqPiece, id: String, row: int, high: float, state: String) -> void:
+	var d := BCellDoctrine.doc_of(id)
+	p.position = LOOK.rows_at + Vector2(0, row * high)
+	p.rotation_degrees = LOOK.piece_turns[row % LOOK.piece_turns.size()]
+	_right.add_child(p)
+	var x := p.position.x + p.size.x + LOOK.words_gap
+	var wide := book.right_page.size.x - x - LOOK.words_gap
+	var called := NotebookPieces.pen(d.display_name, LOOK.name_px, wide)
+	var rule := NotebookPieces.pen(gs.cell.text_of(d) if state == "" else state, LOOK.rule_px, wide)
+	called.position = Vector2(x, p.position.y + maxf(0.0, (p.size.y - called.size.y - rule.size.y) * 0.5))
+	rule.position = called.position + Vector2(0, called.size.y)
+	_right.add_child(called)
+	_right.add_child(rule)
+
+
+func _head(words: String) -> void:
+	var head := NotebookPieces.pen(words, LOOK.head_px)
+	head.name = "Header"
+	head.position = LOOK.head_at
+	var line := NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
+	line.position = head.position + Vector2(-8.0, head.size.y * 0.15)
+	_right.add_child(line)
+	_right.add_child(head)
+
+
+func _take(n: int) -> void:
+	if held >= 0:
+		(pieces[held] as HqPiece).take(false)
+	held = -1 if held == n else n
+	if held >= 0:
+		(pieces[held] as HqPiece).take(true)
+
+
+func _on_wedge(w: int) -> void:
+	if held >= 0 and not gs.c.doc.has(w):
+		var move := "pick:%d@%d" % [held, w]
+		if gs.cell.why(move).is_empty():
+			var p := pieces[held] as HqPiece
+			picked.emit(held, w, p.get_global_transform() * (p.size * 0.5), minf(p.size.x, p.size.y) * 0.5)
+		held = -1
+		intent.emit("doc:" + move)
+	elif gs.c.root_dmg.has(w) and _can_aim():
+		wheel.aim = -1 if wheel.aim == w else w
+		again()
+
+
+## The pointer on a wedge says what lies there.
+func _tell(w: int) -> void:
+	var d := BCellDoctrine.doc_of(String(gs.c.doc.get(w, "")))
+	wheel.tooltip_text = "" if d == null else "%s\n%s" % [d.display_name, gs.cell.text_of(d)]
