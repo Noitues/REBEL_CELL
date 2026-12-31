@@ -82,3 +82,59 @@ func test_go_again_stops_them_and_nothing_starts_them_by_itself() -> void:
 		await get_tree().process_frame
 	assert_false(_live.is_running())
 	assert_eq(_live.raid.state.steps, at, "they stand")
+
+
+## Sent off, with the first piece they could reach: the raid is at its first step.
+func _walk() -> void:
+	for i in MOST_MOVES:
+		if _live.raid.state.phase == RaidBState.Phase.RUN:
+			return
+		_live.play(RaidLivePlayer.next(_live))
+		await _settled()
+
+
+func test_step_takes_one_step() -> void:
+	await _walk()
+	var at := _live.raid.state.steps
+	_live.play({"do": "step"})
+	assert_false(_live.is_running())
+	await _settled()
+	for i in 30:
+		_view.finish()
+		await get_tree().process_frame
+	assert_eq(_live.raid.state.steps, at + 1, "one, and they stand")
+
+
+func test_a_press_of_the_mouse_stops_them_and_the_button_under_it_does_not_start_them_again() -> void:
+	await _walk()
+	_live.play({"do": "go"})
+	assert_true(_live.is_running())
+	_live.press(true)
+	assert_false(_live.is_running(), "pressed anywhere")
+	var at := _live.raid.state.steps
+	_live.play({"do": "go"})
+	assert_false(_live.is_running(), "let go on RUN")
+	await _settled()
+	assert_lte(_live.raid.state.steps, at)
+	_live.press(true)
+	_live.play({"do": "go"})
+	assert_true(_live.is_running(), "the next press on RUN sets them off")
+
+
+func test_why_they_stopped_and_why_not_is_told_until_the_next_move() -> void:
+	_live.play({"do": "wall", "street": 0})
+	assert_true(_live.hud.words.visible, "why not")
+	assert_eq(_live.hud.words.title, RaidLiveHud.REFUSED)
+	await _walk()
+	assert_ne(_live.hud.words.title, RaidLiveHud.REFUSED, "the next move wipes it")
+	for i in MOST_MOVES:
+		_live.play({"do": "go"})
+		await _settled()
+		if _live.hud._stop != null or _live.hud.words.title == RaidLiveHud.STOP:
+			break
+	for i in PATIENCE:
+		if _live.hud._stop == null:
+			break
+		_view.finish()
+		await get_tree().process_frame
+	assert_eq(_live.hud.words.title, RaidLiveHud.STOP)
