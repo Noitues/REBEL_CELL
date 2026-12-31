@@ -102,7 +102,7 @@ func _add(what: float, at: Vector2, out: Vector2, half: float, high: Vector2, id
 	for uv: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
 		_verts.append(Vector3(at.x, UP, at.y) * look.metre)
 		_normals.append(Vector3(out.x, 0.0, out.y))
-		_colors.append(Color(Color.WHITE, cut))
+		_colors.append(Color(Palette.NO_TINT, cut))
 		_uv.append(uv)
 		_uv2.append(id)
 		_what.append_array([what, half, high.x, high.y])
