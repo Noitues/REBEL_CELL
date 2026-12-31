@@ -746,7 +746,7 @@ func _shone_on(at: Vector2, shine: PackedVector4Array) -> float:
 
 ## In a BLACKOUT they go by torchlight, on the street the way they look: the street itself draws it.
 func _torch(q: Dictionary, near: float) -> void:
-	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and near > 0.5 and torches.size() < 12:
+	if q["unit"]["dark"] and q["look"] != Vector2.ZERO and q.get("torch", q["look"]) != Vector2.ZERO and near > 0.5 and torches.size() < 12:
 		var d: Vector2 = (q.get("torch", q["look"]) as Vector2).rotated(sin(_t * 1.7 + int(q["unit"]["id"])) * 0.22 * (1.0 - float(q.get("lit", 0.0))))
 		torches.append(Vector4(q["at"].x * look.metre, q["at"].y * look.metre, d.x, d.y))
 

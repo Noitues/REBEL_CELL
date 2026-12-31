@@ -52,11 +52,11 @@ func raise(look: RaidBoardLookData, jam: RaidBoardJam, at: Vector2, way: Vector2
 	var long := look.car_long * look.low_bulk
 	var beams := SurfaceTool.new()
 	beams.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_beams = _light(1)
-	_hot = _light(2)
+	_beams = light(1)
+	_hot = light(2)
 	_hot.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	_hot.billboard_keep_scale = true
-	var star := _star()
+	var star := star()
 	for i in spots.size():
 		var d: Vector2 = spots[i][1]
 		var nose: Vector2 = (spots[i][0] as Vector2) + d * long * LAMP.z
@@ -137,7 +137,7 @@ func _at(p: Vector2, high: float) -> Vector3:
 
 
 ## A star, 1 from its middle to its points; every other one is shorter.
-func _star() -> ArrayMesh:
+static func star() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rim := PackedVector3Array()
@@ -167,7 +167,8 @@ func _beam(st: SurfaceTool, lamp: Vector2, d: Vector2, long: float) -> void:
 		st.add_vertex(q[0])
 
 
-func _light(over: int) -> StandardMaterial3D:
+## A light that hides nothing, `over` those that stand in the street.
+static func light(over: int) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

@@ -12,9 +12,9 @@ const FACTS: Array[String] = ["called", "there", "sprung", "contact", "last", "s
 const DOES: Array[String] = ["look", "spring", "name", "hush", "leave", "out", "part"]
 ## The event as the board frames it by itself; whom it caught first; the trap; the two of them; all it caught; where it happens; what did it (the
 ## trap that went off, else that place); the nearest one on its way to the trap, when it is not far. Several, joined with "+", are seen together.
-## "same": the middle stays, `share` of what is in the picture is seen. "victim", "maker": what a part says (RaidBoardPart.looks). "ahead": where those who run will be, "squad": those next to the sign that turns them, "press": a crowd and what it stands against (RaidBoardPart.points). With "behind" the camera stands behind them (RaidBoardPart.behind).
+## "same": the middle stays, `share` of what is in the picture is seen. "victim", "maker": what a part says (RaidBoardPart.looks). "ahead": where those who run will be, "squad": those next to the sign that turns them, "press": a crowd and what it stands against, "box": what blows before one of them, "gropes": that one, "pinch": one between two cars (RaidBoardPart.points). With "behind" the camera stands behind them (RaidBoardPart.behind).
 ## A look with "stand": Vector2(turned by, lower by) (degrees) is seen from there, not from where the camera stands else.
-const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "rest", "place", "cause", "near", "same", "victim", "maker", "ahead", "squad", "press"]
+const LOOKS: Array[String] = ["event", "held", "trap", "both", "all", "rest", "place", "cause", "near", "same", "victim", "maker", "ahead", "squad", "press", "box", "gropes", "pinch"]
 ## A name never comes before what it names has come to rest.
 const NAMED_AFTER: Array[String] = ["settled", "last", "turned", "landed", "walked"]
 const EASES: Array[String] = ["both", "in", "out", "line"]

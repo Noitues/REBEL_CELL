@@ -1,6 +1,14 @@
 # BLACKOUT
 Drawn: `trap_dark.jpg`. Facts: `raid_dark.json` frames 0-3. Metres = picture width.
 
+## 0. As built from close (31 Dec 2026)
+It is about **one** of them (`RaidBoardDark.subject`): the nearest trooper to the power box, else the nearest of all. It stands foremost at its corner, facing the box; the camera looks over the box into its face, 22 degrees from the side.
+1. The box blows before it: a hard cold light by fits and starts, an arm before its eyes, a step back. The street behind it goes out house by house.
+2. Black for 0.3 s. The camera creeps in on that one, in one move, no cut.
+3. **Its torch is the first to come on, and swings into our eyes** (`RaidBoardTorches`: a star that grows as it turns to us, a beam before it). Then those of the others, one after another. Bent low, a hand before it, it feels its way a step toward us.
+
+3.7 s the first time in a raid, 2.9 s later. Shots 1 to 5 below are replaced by this; the map version (second trap of a turn, or nobody near the box) is as below.
+
 ## 1. Idea
 We take the city away from them. Block after block goes out, last of all the lamp over their heads; then small torches come on, and they are only a few lights in our dark. The player feels the city on their side.
 
