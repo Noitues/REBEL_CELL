@@ -7,7 +7,8 @@ Your rulings 1 and 2 are built, for the joined tree: `BLevels` in `docs/handoff/
 
 - One pool, the player says whom, on the map or at the briefing. `levels_won` 1 and `level_max` 5 are in `b_cell_config.tres`.
 - **For the designer:** the port's wheel is full at level 4, so level 5 replaces stickers. And the bench talent that gives XP has no use any more.
-- **Still running:** the port's own fast tests with the rule in. The result comes here.
+- **The port's own tests with the rule in:** the 34 scripts nearest to it (campaign, save, raid and street goldens, talents): 303 tests, 1 failing. The failure is the port's own:
+  `tools/b_capture/rar4_capture.gd` sorts ids with a bare `keys.sort()` (`test_no_bare_id_sort`), untouched by me. For fight, when the tree is joined. The whole fast tier did not finish here: out of memory.
 
 **Agreed:** city took the boss's five bars, repairs and the raid that is due into `CityCampaign` (8ac0adca7). Panels mounts the talent wheel and the HQ screen and gives me the hooks. raidend knows that its raid gives no level.
 **Asked of fight, no answer yet:** where `BLevels` sits, and who applies the patch. Default: I do, as my first commit on the joined tree.
