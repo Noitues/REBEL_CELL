@@ -256,7 +256,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"strike", strike)
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
-		var shop := _shop_by(id, st, int(u["corner"]) if u.has("corner") else id, delta)
+		var shop := _shop_by(id, st, int(u["corner"]) if u.has("corner") else id, u["dark"], delta)
 		mat.set_shader_parameter(&"shop", shop)
 		if glows:
 			mat.set_shader_parameter(&"door_at", glow_at)
@@ -620,11 +620,11 @@ func _yaw(q: Dictionary, was: float) -> float:
 	return was if d == Vector2.ZERO else Vector3(d.x, 0, d.y).signed_angle_to(facing.x.cross(Vector3.UP), Vector3.DOWN)
 
 
-## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; down in the street only. It changes slowly as they walk on.
-func _shop_by(id: int, st: Dictionary, corner: int, delta: float) -> Vector4:
+## The light of the shops beside unit `id` at corner `corner`: its colour, and from which side it comes; down in the street only, and none in a BLACKOUT. It changes slowly as they walk on.
+func _shop_by(id: int, st: Dictionary, corner: int, dark: bool, delta: float) -> Vector4:
 	var by := corner if corner >= 0 else id
 	var tone: Color = look.tubes[floori(RaidBoardEffects.luck(by * 7 + 3) * look.tubes.size()) % look.tubes.size()].srgb_to_linear()
-	var to := Vector4(tone.r, tone.g, tone.b, 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
+	var to := Vector4(tone.r, tone.g, tone.b, 0.0 if dark else 1.0 if RaidBoardEffects.luck(by * 11 + 5) > 0.5 else -1.0)
 	st["shop"] = (st["shop"] as Vector4).lerp(to, 1.0 if st["new"] else 1.0 - exp(-delta * SHOP_FAST)) if st.has("shop") else to
 	var on: Vector4 = st["shop"]
 	return Vector4(on.x, on.y, on.z, on.w * low)
