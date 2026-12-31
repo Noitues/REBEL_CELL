@@ -43,7 +43,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	assert_eq(same, 69, "from the first post to the end")
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
 	var named: Array = live.model.frames[-1]["result"]["combos"]
-	assert_eq(named.map(func(q: Dictionary) -> Array: return [q["word"], q["times"]]), RaidBTally.of(RULES, live.raid.state.combos).map(func(t: RaidBTally) -> Array: return [t.combo.title, t.times]), "their report names every combo")
+	assert_eq(named.map(func(q: Dictionary) -> Array: return [q["word"], int(q["times"])]), RaidBTally.of(RULES, live.raid.state.combos).map(func(t: RaidBTally) -> Array: return [t.combo.title, t.times]), "their report names every combo")
 	assert_gt(named.size(), 0)
 	live.play({"do": "step"})
 	await BoundedWait.until(get_tree(), func() -> bool: return live.model.frames.size() > same, PATIENCE)
