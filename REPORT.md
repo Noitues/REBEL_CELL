@@ -1,5 +1,31 @@
 # Report of group runend (newest first)
 
+## Report 16: the way out of a won run, its three weakest places mended
+
+`claude/helper-runend` is at **8d1709373b**, with panels 13299781a5 merged in (portraits, their finished report). Hub 28 is not in it: I wait for your 29.
+
+I went through a won run picture by picture, from TAKEN to the city at rest. It is one take without a cut. The three weakest places:
+
+1. **TAKEN had no moment of its own.** The report covered it about 0.7 s after it landed, and half of a TO THE CITY came up that nobody could ever press. Now no verb comes when a report follows, and the picture stands 0.7 s longer (`RunEndLookData.page_after`). A press goes on at once.
+2. **What was taken went nowhere.** It fell out of the picture with the papers. Now its chip, note or photo comes off the sheet, stops beside the runner's photo and slips behind it, and they go home together (`TakenPiece`). With SKIP nothing comes along.
+3. **The city's news stumbled.** The names of the places flashed up, vanished and came back; then nothing happened for some 2 s before TIER 2 OPEN, because that wait was made for places that light up and here none did. Now the names come once, after the camera's last move. A tier that brings no new place in reach is told at once, and its word hangs clear of the names.
+
+Two small ones with them: the +$ stands over the money, where BACK TO HQ covered it before; and the report's photo of the site no longer has a strip of the runner's photo at its edge.
+
+**Films, each with its sheet (.jpg):**
+
+- `films/port_won_implant.mp4`: the new implant is taken. All of the above is in it.
+- `films/port_won_operative.mp4`: the new operative is taken. Filmed one step earlier: TIER 2 OPEN still lies over PEPPER MARKET there.
+- `films/port_lost_face.mp4`: a lost run with the new portraits. Filmed before these changes, which do not touch it.
+
+**Files of others I changed:** `answer_view.gd`, `opening.gd`, `city_hand.gd`, `city_news.gd` and their two look data (the city's news); `b_netrun_reward_view.gd` (panels: one new function, `piece_of`). Both groups are told.
+
+**One thing I left:** on its way the piece passes over our mark on the house for about half a second. If that bothers you, it can go below the mark (`RunEndLookData`, `piece_*`).
+
+**Checks on 8d1709373b:** parse of the whole tree clean, smoke and content clean. test_b_run_end 11, test_city_answer 11, test_city_news 11, test_b_city_page 12, test_suite_integrity 8 tests, 0 failing. The wide check runs now; its result comes in the next report. The one for 44e3a656bc is done: 398 tests, 0 failing, 1 pending.
+
+**Next:** that result, then your 29.
+
 ## Report 15: nobody left, with the run's own picture AND the photos of all the lost; who is down has no post
 
 `claude/helper-runend` is at **44e3a656bc**.
