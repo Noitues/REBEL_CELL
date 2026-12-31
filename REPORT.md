@@ -1,5 +1,24 @@
 # Report of group runend (newest first)
 
+## Report 21: on batch 30, the waits shortened; wide check running, do not merge yet
+
+`claude/helper-runend` is at **139b8077ac**: batch 30 (3aed80c93) merged in, the mends of Report 20, and your shorter waits. **The wide check against 3aed80c93 is running now, and the evening is filmed again after it.** The hash for 31 comes with that result.
+
+Measured on film (12 fps, a later run) at 451e1bcefe, one step before this hash:
+
+| Joint | Your limit | Before | Measured |
+|---|---|---|---|
+| last pick -> report | 3.5 | 5.2 | 3.0 |
+| report -> city, all told | 3.5 | 5.1 to 5.5 | 3.4; with a tier's word 3.7 |
+| pick -> street | 1.4 | 2.0 | 1.5 |
+
+Two of these were still over your limit, so 139b8077ac makes the news and the pick a little faster, and gives TAKEN 0.2 s more to be read. By its numbers all three are now inside; the film will show it.
+
+- MOVE IN can be answered earlier than the table says: it is there as soon as the camera rests, while the news goes on.
+- The campaign's first run keeps its length, but not the pick: that is faster from the first fight on.
+- A tier that brings new places, and their HQ opening, keep their time. Such a run takes longer than 3.5 s.
+- The mends of Report 20 show in the new film: no jump after KEEP, no false way, the small photo at its place. On batch 30 the KEEP stickers no longer lie under the bar (#2 of the table is done).
+
 ## Report 20: one whole evening walked, joint by joint; three faults mended
 
 `claude/helper-runend` is at **9d888d9987**, still on batch 29: batch 30 was not on the hub when I looked.
