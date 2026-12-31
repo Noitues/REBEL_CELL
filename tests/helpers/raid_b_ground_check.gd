@@ -13,6 +13,8 @@ var wrong: PackedStringArray = []
 var asked: int = 0
 var slowest: float = 0.0
 var searching: float = 0.0
+## Tells the time in microseconds, for the tool that measures; a test measures nothing.
+var clock: Callable = func() -> int: return 0
 
 
 func _init() -> void:
@@ -58,9 +60,9 @@ func _raid(name: String, w: RaidBWorld, q: Dictionary) -> void:
 	var aim := int(q["aim"])
 	if not held.is_empty():
 		_same(name + " aim", ground.draw_site(w, held, s, _ints(q["among"])), aim)
-	var before := Time.get_ticks_usec()
+	var before: int = clock.call()
 	var found := search.find(w, held, open, s, aim, int(q["kind"]) == 3, lasting)
-	var took := (Time.get_ticks_usec() - before) / 1000.0
+	var took := (int(clock.call()) - before) / 1000.0
 	slowest = maxf(slowest, took)
 	searching += took
 	var f: Dictionary = q["found"]

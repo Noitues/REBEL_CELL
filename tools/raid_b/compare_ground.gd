@@ -6,6 +6,7 @@ extends SceneTree
 func _init() -> void:
 	var began := Time.get_ticks_msec()
 	var check := RaidBGroundCheck.new()
+	check.clock = Time.get_ticks_usec
 	print("city made in %d ms" % (Time.get_ticks_msec() - began))
 	var f := RaidBGroundCheck.read(OS.get_cmdline_user_args()[0])
 	var raids := 0
