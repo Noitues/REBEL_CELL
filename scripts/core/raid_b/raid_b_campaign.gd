@@ -1,7 +1,7 @@
 class_name RaidBCampaign
 extends RefCounted
-## The campaign as it is played (`BCampaignState`), told to the raid: how it stands now, as `RaidBNext` needs it. It reads the campaign and changes
-## nothing of it. What only the raids know (what still stands in the streets, whom they came for, how many there were) comes from the stand
+## The campaign as it is played (`BCampaignState`), told to the raid: how it stands now, as `RaidBNext` needs it (`stand`), and what
+## a finished raid did to it (`take`). What only the raids know (what still stands in the streets, whom they came for, how many there were) comes from the stand
 ## that the raid before left.
 
 const CLAIMED := "claimed"
@@ -72,3 +72,41 @@ func held(c: BCampaignState, before: PackedInt32Array = []) -> PackedInt32Array:
 ## `hp` of `most` in hundredths; what is left of our HQ is never told as nothing.
 static func share(hp: int, most: int) -> int:
 	return ceili(clampi(hp, 0, most) * float(WHOLE) / maxi(1, most))
+
+
+## The campaign of `gs` after a raid that found it as `before` and left it as `after`: ground, people, credits, our HQ, and the end when that is lost or
+## nobody is left. What only the raids know is kept in `BCampaignState.raid_b`. Heat stays: a raid of this kind moves none.
+func take(gs: BCampaignSession, before: RaidBStand, after: RaidBAftermath) -> void:
+	var c := gs.c
+	for site: Dictionary in c.sites:
+		if String(site["id"]) != BCampaignState.HQ and String(site["state"]) == CLAIMED and after.lost.has(int(district_of.call(String(site["id"])))):
+			gs.raid._take(site, false)
+	for sign in after.people:
+		_lose(gs, sign)
+	c.credits += after.credits
+	var most := maxi(1, c.hq_max)
+	if after.is_over():
+		c.hq_hp = 0
+	else:
+		c.hq_hp = clampi(c.hq_hp + roundi((after.stand.hq - before.hq) * most / float(WHOLE)), 1, most)
+	gs.raid.stn_after_raid()
+	c.raid_b = after.stand.copy()
+	if after.is_over() or c.crew.is_empty():
+		c.result = "lost"
+		c.end_kind = "hq" if after.is_over() else "cell"
+		c.screen = BCampaignState.SCREEN_END
+
+
+## Whoever has this call sign is gone, as after a lost run: their weapons stay with us, their class can come again.
+func _lose(gs: BCampaignSession, sign: String) -> void:
+	var c := gs.c
+	for o in c.crew:
+		if o.cs != sign:
+			continue
+		StreetSession.stash_locker(c, gs.K, gs.RK, o)
+		c.crew.erase(o)
+		c.bench.erase(o.id)
+		if c.ops.has(o.cls):
+			c.ops.remove_at(c.ops.find(o.cls))
+		c.lost_ops.append(sign)
+		return
