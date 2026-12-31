@@ -23,11 +23,11 @@ Films, each with its sheet (.jpg):
 **Two things to know**
 
 - The merge commit 573cf62bf8 has git's default message without the attribution lines. It was pushed before I noticed, and I do not rewrite a pushed branch.
-- Seen, not touched: in `port_core_up` a level sign pops onto the crossed photo as the city takes over. A dead runner has no level to choose. I have not looked into where it comes from; it may be the lab's campaign. I look at it next.
+- **Corrected:** an earlier version of this report spoke of a level sign on the crossed photo in `port_core_up`. It is no level sign: it is the sign of the place the runner was posted at, which the city draws on everybody in the hand who has a post. It appears as the city takes the photo over. The small crossed photo at that place in the overview belongs to the same design and stays until the loss is told. I changed neither. If you do not want them on somebody who is dead, that is a small change in city's `city_hand.gd`; say so and I or city make it.
 
 **Passed on:** raidend wants old raid saves opened with `BOldRaidSave.open`. That belongs into doors' `BCampaignLoader` now; I told both.
 
-**Next:** that level sign. WON and LOST wait for panels' one source of portraits.
+**Next:** WON and LOST wait for panels' one source of portraits.
 
 ## Report 13: reading saves ahead is doors' work, mine is out
 
