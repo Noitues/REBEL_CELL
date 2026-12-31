@@ -235,3 +235,33 @@ func test_a_new_campaign_says_once_that_somebody_is_put_on_a_place() -> void:
 	await wait_until(func() -> bool: return _page() != null and _page().asking(), 10.0)
 	_page().sign_of(&"back").pressed.emit()
 	assert_false(_page().round.view.hand.hinting(), "and it is known from then on")
+
+
+func test_pieces_for_the_raid_are_bought_from_the_hand_and_given_back_from_the_pile() -> void:
+	var g := _game.gs
+	g.c.credits = 100
+	g.heat_add(g.K.lv(g.cr.heat_mark_levers[0]))
+	g.maybe_raid()
+	_game.refresh()
+	var view := _page().round.view
+	var pile := _page()._pieces
+	assert_false(view.choice.market, "first the people")
+	_page().sign_of(&"pieces").pressed.emit()
+	assert_true(view.choice.market)
+	assert_eq(view.model.goods.size(), 1 + RaidBData.TRAPS.size())
+	var cost := RaidBBag.price(g, RaidBShop.ROADBLOCK)
+	view._buy(0)
+	assert_eq(RaidBBag.count(g, RaidBShop.ROADBLOCK), 1)
+	assert_eq(g.c.credits, 100 - cost)
+	assert_true(view.choice.market, "the hand stays open")
+	assert_true(pile.card_of(RaidBShop.ROADBLOCK).visible)
+	assert_false(pile.card_of("JAM").visible)
+	g.c.credits = 0
+	_game.refresh()
+	view._buy(1)
+	assert_eq(RaidBBag.count(g, "JAM"), 0, "grey: not enough credits")
+	pile.card_of(RaidBShop.ROADBLOCK).pressed.emit()
+	assert_eq(g.c.credits, cost)
+	assert_false(pile.card_of(RaidBShop.ROADBLOCK).visible)
+	_page().sign_of(&"pieces").pressed.emit()
+	assert_false(view.choice.market)

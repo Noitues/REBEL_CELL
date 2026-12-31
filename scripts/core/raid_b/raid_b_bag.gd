@@ -24,6 +24,17 @@ static func count(gs: BCampaignSession, kind: String) -> int:
 	return s.bag_blocks if kind == RaidBShop.ROADBLOCK else s.bag_traps.count(kind)
 
 
+## How many of its sort are bought: any trap counts with any other.
+static func count_of_sort(gs: BCampaignSession, kind: String) -> int:
+	var s := _stand(gs)
+	return s.bag_blocks if kind == RaidBShop.ROADBLOCK else s.bag_traps.size()
+
+
+## So many of its sort can be bought for one raid.
+static func most(kind: String) -> int:
+	return (_numbers().roadblock if kind == RaidBShop.ROADBLOCK else _numbers().trap).z
+
+
 static func price(gs: BCampaignSession, kind: String) -> int:
 	return RaidBShop.price(_numbers(), _stand(gs), kind)
 
