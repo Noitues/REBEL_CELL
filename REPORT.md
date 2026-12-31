@@ -1,5 +1,31 @@
 # Report: city (newest first)
 
+# NEON BACK, OURS DEEPER: d0f1a5f2d
+
+Your six points on top of 2c3e772d8. Pairs in `films/pairs/`, 1920x1080, no captions. Before = the five stills taken at 8a74cbf17; 2c3e772d8 after it changed only the raid preview, which none of the five shows.
+
+1. **Nobody's ground:** small clusters of blue and violet windows and signs, a house or a corner each, never a quarter. No pink, gold, green or red there. Late and during a raid the ground outside is darkened less than before.
+2. **Ours:** amber, gold, a dark bronze (new) and warm white, darker between the houses. With four tones no two quarters side by side share one (tested on the one city). When a raid is announced our ground is a step darker too.
+3. **Places one can take:** broader white edge than any other disc. The yellow itself is unchanged.
+4. **After a win:** a bright edge round the new place, and a stronger glow inside it. Not shown while a raid is announced or SOLACE HQ can be attacked: then that one thing counts.
+5. **HQ hurt:** disc further off the quarter, health strip about a third smaller, our ground beside the fire a band darker.
+6. **Late:** the disc hangs beside the tower's foot, its light lies on the foot.
+7. **Raid's line:** the first stretch is thicker and stronger.
+
+**For your critic, where I am least sure:**
+- In 3 the raided place is one of the warm white quarters. It is dimmed, but it is still the palest thing on our ground; the red ring reads clearly on it to my eye.
+- In 5 amber and bronze are the closest two tones.
+
+**Tests:** 74 scripts chosen by the change against hub 1a3cbdab0: 716 tests, 0 failing, 9 pending. One test changed: it allowed one short border with the same tone on both sides (three tones); it now allows none. Fast tier and full suite: not run, for your gate.
+
+**Cost** (software renderer, both states twice in turn): 688 / 704 ms a picture against 605 / 643 ms for 9f936b9b1, about 12 % more. The runs scatter by several per cent, so read it as "no dearer than the last round", not as a gain.
+
+**Looked at as well:** title, street from low, raid map: no script or shader errors. New stills of title and raid map are in `films/pairs/`.
+
+**Not looked at in motion:** the glow of a new place joining, the ending after SOLACE falls, the end of a campaign.
+
+**Merge:** hub 31 not merged yet, I wait for its name. runend's 9d888d998 is not in here.
+
 # A COLOUR BELONGS TO AN OWNER: 2c3e772d8
 
 New pairs in `films/pairs/`, before = d2247e70a, 1920x1080, no captions.
