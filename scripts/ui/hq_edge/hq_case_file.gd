@@ -2,14 +2,14 @@ class_name HqCaseFile
 extends HqEdge
 ## H6, the case file over the city seen from afar. Lost: their folder comes down on our dark city, is opened and stamped (`AuditDossier`,
 ## today's file). Stopped: the same, from below, for we lay it there ourselves. Won: nobody files anything any more, the Core
-## empties its papers over our lights, the report about us lands loose and torn, and we close the case. The same facts in all three.
+## empties its papers over our lights, the report about us lands loose and torn, and the city says whose it is: their stamp stays the only word on their paper. The same facts in all three.
 
 signal main_menu_pressed
 signal new_campaign_pressed
 
 enum End { WON, LOST, STOPPED }
 
-const CLOSED := "CASE CLOSED" # TR
+const OURS := "OURS"
 const DROP := 760.0
 
 var end := End.LOST
@@ -20,7 +20,7 @@ var cars: SkyCars
 var leaving: Control
 var _report: LooseSheet
 var _beside: Array[LooseSheet] = []
-var _closed: VinylSticker
+var _ours: VinylSticker
 var _buttons: Array[VinylButton] = []
 var _dust: Control
 var _late := 0.0  # seconds since it came to rest: papers still fall
@@ -91,7 +91,7 @@ func _loosen() -> void:
 	add_child(_report)
 	file.case_stamp.get_parent().remove_child(file.case_stamp)
 	_report.add_child(file.case_stamp)
-	_closed = _word(tr(CLOSED), VinylSticker.Fill.YELLOW, LOOK.word_px * 1.15, LOOK.case_closed_at, -6.0)
+	_ours = _word(OURS, VinylSticker.Fill.YELLOW, LOOK.ours_px, LOOK.ours_at, -6.0)
 	_knocks = [Vector2(LOOK.sheet_lands.y, LOOK.knock_px * 0.6), Vector2(LOOK.sticker_slap.y, LOOK.knock_px * 0.8)]
 
 
@@ -142,7 +142,7 @@ func _show(t: float) -> void:
 		snow.seek(t + _late)
 		_report.land(part(t, LOOK.sheet_lands), 1.0, Vector2(-180, -520))
 		world.modulate = Palette.NO_TINT.darkened(LOOK.under_sheets * part(t, LOOK.sheet_lands))
-		_slap(_closed, part(t, LOOK.sticker_slap))
+		_slap(_ours, part(t, LOOK.sticker_slap))
 		for i in _beside.size():
 			_beside[i].land(part(t, LOOK.rest_lands - Vector2.ONE * 0.08 * i), 0.0, Vector2(-160, 60))
 	else:

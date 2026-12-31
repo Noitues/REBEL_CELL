@@ -368,7 +368,7 @@ func _build_personnel() -> void:
 		names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(names)
 		var alive: bool = r["alive"]
-		var head := _typed("%s  R%d" % [String(r["name"]).to_upper(), int(r["rank"])], FIELD_PX, true)
+		var head := _typed("%s  LV%d" % [String(r["name"]).to_upper(), int(r["rank"])], FIELD_PX, true)
 		head.name = "Name"
 		if not alive:
 			head.draw.connect(_strike.bind(head))

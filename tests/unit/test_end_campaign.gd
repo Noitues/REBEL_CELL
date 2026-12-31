@@ -158,6 +158,10 @@ func test_the_file_says_what_the_campaign_says() -> void:
 		var caught := d.crew.filter(func(r: Dictionary) -> bool: return r.get("caught", false)).size()
 		assert_eq(d.at_large(), page.crew_alive() - caught)
 		assert_eq(d.crew.size(), page.personnel().size())
+		for r in d.crew:
+			for o in gs.c.crew:
+				if o.cs == r["name"]:
+					assert_eq([r["class_name"], r["rank"]], [o.cls.capitalize(), o.lv], "%s is what the roster says" % o.cs)
 		assert_eq([d.held, d.taken], [page.territory().values().count("CELL"), page.territory().values().count("RETAKEN")])
 		assert_eq(d.raids_won + d.raids_lost, page.raid_rows().size())
 		assert_eq([d.heat, d.exploits_held], [gs.c.heat, gs.c.hacks.size()])
