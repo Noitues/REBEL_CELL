@@ -339,3 +339,57 @@ func test_the_boat_goes_along_the_river_where_it_is_seen() -> void:
 	assert_gt(way[-1].x, 400.0, "the longer way")
 	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 450.0, 900.0, is_free).is_empty(), "too short")
 	assert_true(RaidBoardBoat.stretch(line, Vector2.ZERO, 10.0, 900.0, func(_p: Vector2) -> bool: return false).is_empty())
+
+
+func test_a_stall_stands_first_and_then_stops_the_nearest_first() -> void:
+	for how: String in ["plays", "still"]:
+		Settings.reduce_motion = how == "still"
+		var view := _open("site_market", 3)
+		var stall: RaidBoardStall = view.marks.parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardStall)[0]
+		view.show_frame(4)
+		var now: Dictionary = view.model.frames[4]
+		assert_eq(RaidBoardStall.fresh(view.model.frames[3], now), [113] as Array[int])
+		if how == "still":
+			assert_eq(stall.met(now["units"][0]), INF, "all of it at once")
+			continue
+		assert_eq(view.marks._beats.size(), 1, "the MARKET answers")
+		assert_eq(stall._us.size(), 4)
+		var look := view.look
+		var late: Array = stall._us.values()
+		assert_almost_eq(float(late.min()), look.number(&"STALL_BEADS"), 0.001)
+		assert_lt(float(late.max()) + look.number(&"HOLD_BEAD_COMES"), 0.9, "all of it in 0.9 s")
+		for u: Dictionary in now["units"]:
+			if stall._us.has(int(u["id"])):
+				assert_lt(view.marks.since(u), 0.0, "no beads yet")
+		simulate(view, 50, 0.02)
+		for u: Dictionary in now["units"]:
+			if stall._us.has(int(u["id"])):
+				assert_gt(view.marks.since(u), 0.0)
+	Settings.reduce_motion = false
+
+
+func test_the_traps_of_a_mast_come_to_hand_as_a_planning_starts() -> void:
+	var before := {"phase": "run", "round": 0, "extras": {"radio": {"left": 1}}}
+	var now := {"phase": "plan", "round": 1, "extras": {"radio": {"left": 3}}}
+	assert_true(RaidBoardRadio.starts(before, now))
+	assert_false(RaidBoardRadio.starts(now, now), "a move in the same planning")
+	assert_eq(RaidBoardRadio.left_in({"phase": "plan"}), 0, "a frame that says nothing of it")
+	var view := _open("works", 0)
+	var radio: RaidBoardRadio = view.marks.parts.filter(func(p: RaidBoardPart) -> bool: return p is RaidBoardRadio)[0]
+	assert_eq(RaidBoardRadio.masts(view.model, view.model.frames[0]), [3] as Array[int], "FLINT is at one, nobody at the other")
+	assert_eq(radio.cards.left, 2)
+	assert_true(radio.cards.visible)
+	var was: Dictionary = view.model.frames[0].duplicate(true)
+	was["phase"] = "run"
+	was["extras"]["radio"]["left"] = 0
+	radio.shown(was, was, true)
+	assert_false(radio.cards.visible)
+	radio.shown(was, view.model.frames[0], false)
+	assert_true(radio.cards.coming(), "they are on their way")
+	var took := 0.0
+	while radio.cards.coming() and took < 3.0:
+		radio.advance(0.02)
+		took += 0.02
+	assert_lt(took, 0.8)
+	radio.shown(was, view.model.frames[0], true)
+	assert_false(radio.cards.coming(), "a jump: they lie there")

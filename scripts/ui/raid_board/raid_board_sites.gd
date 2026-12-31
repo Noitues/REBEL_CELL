@@ -6,6 +6,7 @@ extends RaidBoardPart
 ## container that lies in a street is drawn here on the map. Its numbers are in content/config/raid_shots/above.tres.
 
 const CONTAINER := "container"
+const STALL := "stall"
 const DROP := &"CONTAINER"
 ## The beam is so wide at the crane (share of its width in the street), and turns in from so far (radians).
 const BEAM_FROM := 0.12
@@ -75,6 +76,8 @@ func shows(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	var boxes := view.stage.props.boxes
 	boxes.at_leisure()
 	var e := RaidBoardMarks.fresh_box(before, frame)
+	if not jump and not view.at_event():
+		_answers(before, frame)
 	if jump or e < 0 or view.at_event():
 		return
 	var at := RaidBoardDrops.spot(view.model, e, _n(&"DROP_IN"))
@@ -93,6 +96,17 @@ func shows(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	_street = e
 	boxes.on_the_map(_n(&"MAP_DROP"), _n(&"MAP_DROP") - _n(&"DROP_FALLS") - view.look.beat_seconds, _n(&"MAP_DUST"))
 	view.cues.begin(view.look.list(DROP))
+
+
+## The markers of what else sites of ours do in `frame`: a stall of the MARKET, the traps of a RADIO MAST as planning starts.
+func _answers(before: Dictionary, frame: Dictionary) -> void:
+	for e in RaidBoardStall.fresh(before, frame):
+		var i := site_of(view.model, frame, STALL, view.model.middle(e)[0])
+		if i >= 0:
+			_beat(i)
+	if RaidBoardRadio.starts(before, frame):
+		for i in RaidBoardRadio.masts(view.model, frame):
+			_beat(i)
 
 
 ## The marker of site `i` answers.
