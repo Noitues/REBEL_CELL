@@ -334,7 +334,7 @@ const ZONES := 3
 @export var hint_grows: float = 0.22
 @export var hint_beats: float = 1.1
 ## A few marker words at a place: how large (px at 1080), how long they stand (seconds, and more for each letter), and how long they take to go.
-@export var words_px: float = 30.0
+@export var words_px: float = 38.0
 @export var words_seconds: float = 1.6
 @export var words_letter_seconds: float = 0.045
 @export var words_fade_seconds: float = 0.35

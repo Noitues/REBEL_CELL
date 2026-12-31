@@ -69,6 +69,8 @@ func _written(words: String, p_title: String) -> Control:
 		l.add_theme_font_override(&"font", line[1])
 		l.add_theme_font_size_override(&"font_size", roundi(line[2] * k))
 		l.add_theme_color_override(&"font_color", NOTE.note_ink)
+		l.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+		l.add_theme_constant_override(&"outline_size", 0)
 		box.add_child(l)
 	return box
 

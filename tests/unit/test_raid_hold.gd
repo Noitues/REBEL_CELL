@@ -141,7 +141,7 @@ func test_a_jam_turns_green_then_red_as_the_cars_touch() -> void:
 
 
 func test_a_press_ends_a_trap_as_it_is_without_the_film() -> void:
-	for q: Array in [["drop", 1], ["jamheld", 3], ["middle", 31]]:
+	for q: Array in [["drop", 1], ["jamheld", 3], ["middle", 46]]:
 		var view := _open(q[0], q[1])
 		view.event.off = false
 		view.show_frame(int(q[1]) + 1)

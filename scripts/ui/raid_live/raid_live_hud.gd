@@ -38,7 +38,7 @@ func _on_stopped(list: Array[RaidBStop]) -> void:
 
 func _on_refused(why: String) -> void:
 	_stop = null
-	words.write(get_local_mouse_position(), why.trim_suffix("."), Palette.PENCIL_THREAT)
+	words.write(get_local_mouse_position(), why.trim_suffix("."), Palette.PENCIL_PLAN)
 
 
 func _tell() -> void:

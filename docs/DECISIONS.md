@@ -21406,6 +21406,15 @@ Open questions for the designer:
 
 - Taken over from the port's end page into the file: what closed the campaign, the raids one by one, who was caught at our HQ, "last seen", and after a win a heart and "for NAME" at our dead. The last also shows in today's game; the others need facts only the port has.
 
+## The raid of the campaign on the city (2026-12-31)
+
+- DEFEND on the city's page plays the raid that waits (`RaidOfCampaign`): the board is played by the rules, and at the end the campaign gets one input, `raid_b:` and what the player did. The old raid's pages are no longer reached from the city.
+- The raid's words are content now: `content/config/raid_board_book.json`, the same as the browser's (`tools/raid_board_lab/fixtures/book.json`).
+- No forecast and no outcome in words (orchestrator, on the designer's ruling "no hints in the raid"): when they stop because a piece of ours could act, the piece pulses and those in its reach are ringed. Written are only what changed (TRUCK BROKE THROUGH) and why a move is refused, one marker line that goes by itself. What is pointed at is explained on a post-it, no blue box on the board.
+- A trap has a close picture only when somebody stands in it.
+- The yellow ring goes round all that is on a corner and lies under the symbols.
+- Open: the rules also stop them when they are close to the site, at its door, or when a commander frees somebody. No piece belongs to these stops, so nothing is shown yet.
+
 ## 2026-12-31 - The raid board on live rules: STEP, stops and words (group "cityraid")
 - STEP is one step. Held down they walk on until the rules say something is worth a stop (`RaidB.outlook`), and stop there; there is no RUN button beside it. In a live raid these stops count, not the board's own guess from the recordings (`RaidBoardRound.ruled`).
 - START takes the first step by itself only when nothing can be done before it; else STEP waits for the player.
