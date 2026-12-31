@@ -2,6 +2,27 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 22. The map again: your three points, and the pictures from the real game
+
+Work branch `claude/helper-raid-walls`, HEAD `d4ee28c97`. It sits on `cb6478dff`; nothing new is merged.
+
+**For the blind critics:** `films/critics_map_sheet.jpg` (planning, mid-raid, last turn, no captions) and the same three singly, `films/critics_map_1.jpg` to `_3.jpg`, 1920x1080. They come from the joined game: a campaign with four sites, then the raid of the third Heat mark, played by the plain test player. One campaign, one raid.
+
+**Your three points**
+1. Stickers on the photos are soft squares on a light ground: class in a pale tone of its colour, post on paper, lime at the raided site. No circles left.
+2. The tail keeps its size (0.8) but is only 10% darker instead of 42%.
+3. Main roads and highways under the map have 22% of the light they had.
+
+**Two things the real game showed that the lab does not**
+- The World's own city beyond the raid's quarters was brighter than the map, at both edges. It now has 25% of its light while the map is shown and is unchanged down in the street (one line in `world_raid.gd`: **that is World's file, please tell its owner**).
+- The largest, glowing sign and the red way could belong to two different units. The sign went by shortest distance, the way by who arrives first (the rules' answer, which counts speed and what lies in the way). The sign now follows the rules too. An older test of mine said "shortest distance"; I changed it to the new meaning, and it still checks the distance where no way is drawn.
+
+**City, before and after the five formulas moved:** equal. The city view with a raid at hand, two pictures at 1280x720, old city shaders against mine: 0 pixels differ. Not compared against city's newer `ddaaea53a`.
+
+**DECISIONS.md:** the look numbers are in, one line.
+
+**Tests:** the full raid, world and city regression on `201b5ef31` ran 410 of 410 with one failure, the test named above. After changing that test, its whole script passed (33 of 33); no game code changed after the regression. Not run: full suite, schema smoke test, content validation. Cost on a real graphics card not measured.
+
 ## 21. The map: who comes, by which streets, and the same city under it
 
 Work branch `claude/helper-raid-walls`, HEAD `cb6478dff` (city's `87eb7a85f` is merged in). Regression on the commit before it, `ed72658c2`: 409 of 409, bad 0 (654 s). The last commit only changes where the crew's faces come from; the raid view, walls, clock and parts tests ran on it: 143 of 143, bad 0.
