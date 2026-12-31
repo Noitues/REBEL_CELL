@@ -1,0 +1,104 @@
+extends GutTest
+## With the switch of the raid upgrades on (`BCampaignSession.old_raid_out`), nothing that only served the old raid is shown or offered. Off, as
+## shipped, all is as it was.
+
+const DATA := preload("res://content/config/raid_b_after.tres")
+const SEEDS := 12
+
+
+func _campaign(out: bool, seed_number: int = 2) -> BCampaignSession:
+	var gs := BCampaignSession.new_campaign(seed_number)
+	gs.netrun_fight = FwSeamConfigData.FIGHT_FOUR_WEDGE
+	gs.old_raid_out = out
+	return gs
+
+
+func _crewed(out: bool, seed_number: int = 2) -> BCampaignSession:
+	var gs := _campaign(out, seed_number)
+	gs.move("op:GUNNER")
+	gs.move("op:FIXER")
+	gs.move("start")
+	return gs
+
+
+## Every word written below `from`.
+func _words(from: Node) -> String:
+	var out := PackedStringArray()
+	for l: Label in from.find_children("*", "Label", true, false):
+		out.append(l.text)
+	return "\n".join(out)
+
+
+func test_the_talents_left_out_are_those_that_do_nothing() -> void:
+	var map := FwCampaignMapData.shipped()
+	var fights := FwContent.shared()
+	var pays: Dictionary = (load("res://content/config/b_cell_config.tres") as BCellConfigData).bench_talents
+	var silent := PackedStringArray()
+	for id: String in TalentWheel2.cfg().w2_talents:
+		var row: FwPerkData = fights.perks[map.talents[id]]
+		var in_fight := row.state == FwPerkData.STATE_FIGHT or row.kind == "SIGNATURE" or not row.adds_card.is_empty()
+		# on the bench: credits and repairs count, experience no longer gives a level (`BLevels`)
+		var on_bench := String((pays.get(id, {}) as Dictionary).get("effect", "")) in [BCellConfigData.BENCH_CREDITS, BCellConfigData.BENCH_REPAIR]
+		if not in_fight and not on_bench and TalentW2Text.raid(id).is_empty():
+			silent.append(id)
+	silent.sort()
+	assert_eq(silent, DATA.talents_out)
+
+
+func test_the_draws_stay_and_only_silent_talents_go() -> void:
+	var gone := 0
+	for n in SEEDS:
+		var was := _crewed(false, n + 1)
+		var now := _crewed(true, n + 1)
+		assert_eq(now.c.orng.get_state(), was.c.orng.get_state(), "the same dice for the crew")
+		for i in was.c.crew.size():
+			var id := was.c.crew[i].id
+			assert_eq(now.c.crew[i].traits, was.c.crew[i].traits, "traits are drawn as before")
+			for level in range(1, 5):
+				was.c.crew[i].lv = level
+				now.c.crew[i].lv = level
+				var before := was.levels.offer(id)
+				var after := now.levels.offer(id)
+				assert_eq(after.size(), before.size())
+				var names := after.map(func(e: Dictionary) -> String: return e["k"])
+				for silent in DATA.talents_out:
+					assert_false(names.has(silent))
+					gone += 1 if before.any(func(e: Dictionary) -> bool: return e["k"] == silent) else 0
+	assert_gt(gone, 0, "the switch had something to take away")
+
+
+func test_the_pages_say_nothing_of_traits_and_weapons() -> void:
+	for out: bool in [false, true]:
+		var gs := _campaign(out)
+		var first: BOperativeState = gs.c.cand[0]
+		var trait_word: String = TextDb.t(gs.RK.traits[first.traits[0]], "display_name").to_upper()
+		var weapon_word: String = TextDb.t(gs.RK.weapons[first.starters[0]], "display_name").to_upper()
+		var start: BStartPairs = add_child_autofree(BStartPairs.new().setup(gs))
+		assert_eq(_words(start).contains(trait_word), not out, "START: " + trait_word)
+		assert_eq(_words(start).contains(weapon_word), not out, "START: " + weapon_word)
+		gs = _crewed(out)
+		var book: BRosterBook = add_child_autofree(BRosterBook.new())
+		book.setup(gs)
+		assert_eq(_words(book).contains("TRAITS"), not out, "ROSTER, the crew")
+		book.open_op(gs.c.crew[0].id)
+		assert_eq(book.find_children("Tag", "", true, false).size() > 0, not out, "ROSTER, their traits")
+		assert_eq(_words(book).contains("WEAPONS"), not out, "ROSTER, their weapons")
+		var archive: BDossierScreen = add_child_autofree(BDossierScreen.new())
+		archive.embedded = true
+		archive.gs = gs
+		archive.refresh()
+		for kind: String in [BDossierScreen.KIND_TRAITS, BDossierScreen.KIND_WEAPONS]:
+			assert_eq(archive.find_child("Kind_" + kind.to_upper(), true, false) != null, not out, "ARCHIVE " + kind)
+			assert_eq(archive.show_kind(kind), not out)
+		assert_eq(archive.open_entry(BDossierScreen.KIND_WEAPONS, gs.RK.weapons.keys()[0]), not out)
+		var silent := archive.rows(BDossierScreen.KIND_TALENTS).filter(func(r: Dictionary) -> bool: return String(r["name"]) in ["FAST LEARNER", "TRAINER"])
+		assert_eq(silent.size(), 0 if out else 2, "ARCHIVE, talents")
+		archive.show_section(BDossierScreen.SEC_CELL)
+		assert_eq(_words(archive).contains("ARMORY"), not out)
+
+
+func test_the_classes_say_what_they_bring_to_the_raid_of_today() -> void:
+	var rules: RaidBData = load(RaidBData.CONFIG_PATH)
+	for cls: BClassData in TakeoverContent.shared().classes.values():
+		for trap in rules.class_of(cls.proto_id).brings:
+			assert_string_contains(cls.raid_role_text, String(rules.trap_titles[trap]).trim_suffix("S"))

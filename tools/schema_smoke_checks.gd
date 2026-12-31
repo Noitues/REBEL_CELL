@@ -2294,8 +2294,10 @@ func _run_end_look() -> int:
 		fails += 1
 	var bad := RunEndLookData.new()
 	bad.times = {"taken": {"photo": [1.0, 0.5]}}
-	print("Run end look, bad values (expect 3): ", bad.validate().size())
-	if bad.validate().size() != 3:
+	bad.core_low = Vector2(1.5, 60.0)
+	bad.core_lens = 0.0
+	print("Run end look, bad values (expect 5): ", bad.validate().size())
+	if bad.validate().size() != 5:
 		fails += 1
 	return fails
 
@@ -2479,8 +2481,11 @@ func _raid_b_after() -> int:
 	bad.plays = 0
 	bad.trap = Vector3i(0, 10, 2)
 	bad.on_corner = PackedStringArray(["TOWER"])
-	print("After the raid, bad values (expect 3): ", bad.validate().size())
-	if bad.validate().size() != 3:
+	bad.carried = 0
+	bad.site_picks = PackedInt32Array()
+	bad.upgrade_class = {"NOTHING": "FIXER"}
+	print("After the raid, bad values (expect 6): ", bad.validate().size())
+	if bad.validate().size() != 6:
 		fails += 1
 	return fails
 
@@ -2497,12 +2502,13 @@ func _raid_b() -> int:
 	bad.wall_worth = 0
 	bad.troopers = PackedInt32Array([3])
 	bad.trap_reach = {"JAM": 0}
+	bad.crew_texts = {"PACK": ""}
 	var nobody := RaidBClassData.new()
 	var nothing := RaidBComboData.new()
 	nothing.n = PackedInt32Array([1, 2])
 	var idle := RaidBTalentData.new()
 	idle.kind = "TRUCK"
-	print("The slow-burn raid, bad values (expect 8, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
-	if bad.validate().size() != 8 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
+	print("The slow-burn raid, bad values (expect 9, 2, 2, 2): ", bad.validate().size(), ", ", nobody.validate().size(), ", ", nothing.validate().size(), ", ", idle.validate().size())
+	if bad.validate().size() != 9 or nobody.validate().size() != 2 or nothing.validate().size() != 2 or idle.validate().size() != 2:
 		fails += 1
 	return fails

@@ -37,18 +37,22 @@ func _load_brief(file: String, ri: int) -> void:
 	_load_at(file, at + 1, BCampaignState.SCREEN_BRIEF)
 
 
-## A golden campaign replayed up to move `stop` (not applied), saved, and loaded through the top bar's LOAD button.
+## A golden campaign replayed up to move `stop` (not applied), saved, and loaded through the top bar's LOAD button (in a raid: shown as it is).
 func _load_at(file: String, stop: int, screen: String) -> void:
 	var r: Dictionary = Golden.replay(file, [], stop)
 	assert_eq(String(r["diff"]), "", "%s replays to move %d" % [file, stop])
 	var gs: BCampaignSession = r["session"]
 	assert_eq(gs.c.screen, screen, "the golden stops on the %s screen" % screen)
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	f.store_string(BCampaignSave.to_text(BCampaignSave.save(gs)))
-	f.close()
-	var load_b: Button = game.find_child("Menu_LOAD", true, false)
-	load_b.pressed.emit()
-	assert_eq(game.gs.c.screen, screen, "LOAD opens the %s screen" % screen)
+	if BOldRaidSave.is_inside(gs):  # LOAD leaves an old raid (test_old_raid_save.gd): its screen is shown without it
+		game.gs = gs
+		game.refresh()
+	else:
+		var f := FileAccess.open(SAVE, FileAccess.WRITE)
+		f.store_string(BCampaignSave.to_text(BCampaignSave.save(gs)))
+		f.close()
+		var load_b: Button = game.find_child("Menu_LOAD", true, false)
+		load_b.pressed.emit()
+	assert_eq(game.gs.c.screen, screen, "the %s screen is open" % screen)
 	assert_true(game.view is BRaidView, "the %s screen is the raid view" % screen)
 
 

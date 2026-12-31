@@ -1957,6 +1957,10 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_b_run_end_at_hq.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_b_run_end.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
@@ -1971,6 +1975,22 @@
 		},
 		"res://tests/unit/test_raid_live_replay.gd": {
 			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_talent_raid_words.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_upgrades.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_old_raid_save.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_old_raid_out.gd": {
+			"seconds": 15.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_after.gd": {
@@ -2027,6 +2047,14 @@
 		},
 		"res://tests/unit/test_end_to_title.gd": {
 			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_run.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_b_campaign_end.gd": {
+			"seconds": 25.0,
 			"tier": "fast"
 		}
 	}
