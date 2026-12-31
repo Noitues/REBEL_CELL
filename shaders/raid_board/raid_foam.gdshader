@@ -13,6 +13,8 @@ uniform float bulk = 1.0; // of its size on the map
 uniform float burnt = -1.0;
 uniform float melt = 0.0;
 uniform vec4 stands[12]; // units (world x, z, reach): it is trodden down and grey round them
+uniform vec4 last = vec4(0.0); // the same of the last it takes
+uniform vec2 peak = vec2(0.3, 0.52); // seconds a flashover stands at its height, and until it has fallen from it
 uniform vec4 boom = vec4(0.0); // a flashover: where (world x, z), how far round (0 = none), seconds since the fire began
 uniform vec3 burst = vec3(0.0, 0.0, 0.0001); // where it burst (world x, z) and how far round that its crown jumps
 uniform float metre = 0.1; // world units
@@ -55,8 +57,12 @@ void vertex() {
 	float grown = ran <= 0.0 ? 0.0 : 1.0 - exp(-8.0 * ran) * cos(13.0 * ran); // out, once too far, and back
 	young = 1.0 - smoothstep(0.1, 0.75, ran);
 	float far = distance(foot.xz, boom.xy), blow = boom.w + 0.15 * far / max(boom.z, 0.001);
-	float eaten = burnt < 0.0 ? -1.0 : burnt - (far < boom.z ? min(INSTANCE_CUSTOM.z, blow) : INSTANCE_CUSTOM.z);
-	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(0.11, 0.22, burnt - blow) : 0.0; // it runs along the foam
+	float far_last = distance(foot.xz, last.xy), blow_last = last.w + 0.12 * far_last / max(last.z, 0.001), comes = INSTANCE_CUSTOM.z;
+	if (far < boom.z) comes = min(comes, blow);
+	if (far_last < last.z) comes = min(comes, blow_last);
+	float eaten = burnt < 0.0 ? -1.0 : burnt - comes;
+	blaze = far < boom.z && burnt > blow ? 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow) : 0.0;
+	if (far_last < last.z && burnt > blow_last) blaze = max(blaze, 1.0 - smoothstep(peak.x * 0.7, peak.x, burnt - blow_last)); // it runs along the foam
 	heart = blaze > 0.0 && burnt - blow < 0.1 && far < boom.z * 0.17 ? 1.0 : 0.0;
 	heat = eaten <= 0.0 ? 0.0 : clamp(eaten / 0.75, 0.0, 1.0);
 	ahead = eaten >= 0.0 || burnt < 0.0 ? 1000.0 : -eaten * 150.0; // metres, as fast as it mostly runs

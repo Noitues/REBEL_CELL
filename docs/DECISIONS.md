@@ -10750,6 +10750,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - Every one of those streets holds the longest run the rules make (seven steps, four rooms above each other); `tools/world/make_city_layer.gd` takes no other, `test_world.gd` checks it. In the run's own strip nothing of the far city stands.
 - The houses of a run's street have windows in rows, a fire escape and more signs of their own (`WorldStreetWindows`, numbers in `world_look.tres`); the street rules' loose lit tiles and lit-room props are left out there, and walls keep a little light everywhere.
 - 1701 houses of the city file stand outside all its blocks, most of them at the water, and no view drew them. `WorldCityLayerData.shore` gives them blocks of their own (on the drawing's copy; the file and the rules' city stay as they are); the raid counts these as nobody's. What is still empty ground there gets sheds, containers and cranes (`WorldHarbour`), slabs, lanes and a lit quay.
+- Every far mass stands on its own block's ground (`CityBlockMap.own_middle`), and a block's edge belongs to it: a mass whose middle fell on nobody's ground stayed in a raid as a black hollow house.
+- While a choice is open the street's ordinary windows stand back (`world_look.tres` `window_back`: light, warmth). A room's lit back wall is before the panels of its front (`ROOM_BACK`), which hid it at some houses.
 - On the way down the eye lies down earlier (`WorldPose.LIES`), houses without power have a few lit windows also from close, and the street's wet ground comes only when the city's roads there are as dark (`world_look.tres` `wet`), without an edge.
 - `test_whole_loop.gd` runs the lab of the whole loop from the city on to its end in one `World`.
 - A pencil mark fades with the page it is on (`marker_stroke.gdshader` keeps its parents' modulate), and `CityView.end_motion()` takes away stickers that were coming off.
@@ -10797,6 +10799,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `RaidEndLookData` has new times for these four (`hq_rings`, `hq_digit`, `late_*`, `fell_*`, `leave_*`); `hq_over` is 3.4 s. Checked in its `validate()`. No rule changed: who comes late, what fell and what is lost is the raid's own data.
 - `RaidOverRecord` (`scripts/ui/raid_board/raid_over_record.gd`) is all the city gets to know of a raid; `RaidBoardView.leave_board()` makes it and `left` hands it over.
 - The fallen HQ's walls stay, black: the campaign's end starts from that picture. After it nothing is pressed, the end goes on by itself.
+- A board is left where its ending stands: after the last raid at the house, else over the map, where it was chosen what is kept. The camera no longer goes up to the map only to come down again; `RaidOver` takes the mark over from `RaidOverRecord.marks` (`under`, `half`). New in `RaidOverLook`: `up`, `up_things`.
 - `HqLost` takes it from there up to the stand of the case file (H6) in one move; its times are `lost_*` in `RaidEndLookData`.
 
 - `burned` of a place in a raid's result (answered): its blocks are nobody's ground after the raid instead of the corp's. It says nothing of the evidence; cross or loop goes by whether anything was found.
@@ -10844,6 +10847,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - CASE CLOSED stays (`AuditDossier.stamped`) until the cover falls over it, then hits the shut cover and goes with it. **Mended:** a press that ended H6 early left its notes and its stamp in the wrong places.
 
 
+
 ## 2026-12-30 - The rooms at rest are places of their own (storyboard group "rooms")
 - Asked by the orchestrator: a netrun must not get duller by moving into the World. The shop's hall opens on the old page's back alley (`MainframeFacade` itself, live: sign, rain, takeover), its parts where the page had them, never by day.
   The cache has an open safe lit in our yellow and OURS NOW on its wall; the rest room a lamp, a mattress, a chair and a window on the city (`assets/backdrops/netrun/window_city.jpg`, taken from the World by `tools/transition_lab/window_city_bake.tscn`).
@@ -10871,6 +10875,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The test that every tooltip is marked for translation is gone (`test_anim_r5_combat.gd`). The list of words is still exported until the one clean-up, because another test compares it.
 
 
+
 ## 2026-12-30 - The raid board's hand (package 2, group cityraid)
 - A piece in hand lies on its card or at the pointer with a corner up; the streets that may take it shine, all else and the panels step back (`view.hushed`). A place it may not go to gets the slash, no sign that says why.
 - A person in hand is a plate without light. A post at the map's edge keeps its place while it goes out. After the last person the hand wakes card by card and START comes last.
@@ -10880,6 +10885,8 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - ROAD SPIKES lie until each hold is over. ACCELERANT hangs a bead under the flame for each step it still burns double.
 - `corp_paper.gdshader` has `dim`: the order steps back with the other panels. The pencil has one ring at a time on the raid board: the last one goes at once.
 - Powers: the light of whoever does it answers first (0.12 s, their row in the list with it), then the piece moves. The FIXER's spanner turns, a fresh sticker slaps, the badge flies back to the light and the other badges go. The GUNNER's light answers when the frame says who moved the roadblock, not with the lift.
+
+- F6 at NEXT: the report goes down and every panel over its nearest edge in 0.25 s while the camera already moves (`RaidOverLook.papers`); reduced motion: at once.
 
 
 ## 2026-12-30 - Runs are played in the World (storyboard group "rooms")
@@ -10928,6 +10935,7 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - `CityRound.raid_on` does not leave the board when our HQ has fallen: `hq_fell` comes with the camera still at the black door, and `close_file(facts, file)` plays `HqLost` and H6 from there. H4 is left out (orchestrator).
 - Labs of the whole end in one take: `end_to_title.tscn` (won), `lost_to_title.tscn` (lost).
 
+
 ## 2026-12-30 - The event page lies over the World's street (storyboard group "rooms")
 
 - A run in the World: entering a terminal, the camera stays where it is, the street gives up its light but for the event's room (`passages.in_page`), the page lies over it.
@@ -10944,6 +10952,15 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The panel layer hangs itself up a moment later for a scene that asks in its own `_ready` (`WorldPanels.here`, `arriving`): its parent takes no child then.
 
 - The same for a page that was asked for early (`RunManager.warm`): `change_scene` asks for its state until it is there. Counted from a cold start before the mending of the street: 4 of 11 CONTINUEs stopped for good; after it 0 of 8.
+
+## 2026-12-30 - A street never waits on the main thread for a model that still loads (orchestrator)
+
+- CONTINUE into an open run could stop the game for good: `WorldStreetBuilder` asked for its lamps and furniture before they had been loaded, and that load may need the thread that waits. `waits()` now asks for the rules and the models, `raise()` waits by asking, and a street that is thrown away early leaves what still loads to a later one.
+
+## 2026-12-30 - The browser's rules lie in this repository as the reference for the port (orchestrator)
+
+- `tools/proto_web/joined2/`, the parts of `raid_mock_slowburn13/` it needs, and `docs/design/raid_breach/RAID_RULES.md` are copies of the designer's branch at ed8da4f0. Nobody edits them here; a new build replaces them whole.
+- The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
 
 ## 2026-12-30 - The city on a computer without Vulkan (group "end", orchestrator's order)
 - On OpenGL Godot hands colour inputs over in sRGB and wants ALBEDO and the sky in sRGB; our shaders reckon in linear light, so the city was nearly black. `GlLight.all` (called by `Settings` before the first scene) adds the conversion to the text of our 3D shaders, only when `gl_compatibility` runs. With Vulkan no shader is touched.
