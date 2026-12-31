@@ -24,17 +24,16 @@ const B_SECTIONS := ["Video", "Audio", "Controls", "Effects"] # TR
 ## OPTS1: the keys Campaign B reads (it reads raw keycodes, not InputMap actions, so the list is read-only):
 ## [what it does, the key as shown, the KEY_ constant, the file that handles it].
 const B_KEYS := [
-	["Play a card", "1-9", "KEY_1", "scripts/ui/b/b_fight_view.gd"], # TR
-	["SEND IT", "Space", "KEY_SPACE", "scripts/ui/b/b_fight_view.gd"], # TR
-	["Undo", "Z", "KEY_Z", "scripts/ui/b/b_fight_view.gd"], # TR
-	["Menu / put a card back", "Esc", "KEY_ESCAPE", "scripts/ui/b/b_fight_view.gd"], # TR
-	["Go (street)", "Enter", "KEY_ENTER", "scripts/ui/b/b_street_view.gd"], # TR
-	["Grid view (street)", "G", "KEY_G", "scripts/ui/b/b_street_view.gd"], # TR
-	["Pan the raid city", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["Raid look-through (hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["Raid execution view", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"], # TR
-	["HQ", "H", "KEY_H", "scripts/autoload/settings.gd"],
-	["CREW", "C", "KEY_C", "scripts/autoload/settings.gd"],
+	["Play a card", "1-9", "KEY_1", "scripts/ui/fw/fw_fight_view.gd"],
+	["SEND IT", "Enter", "KEY_ENTER", "scripts/ui/fw/fw_fight_view.gd"],
+	["Put a card back / PAUSE", "Esc", "KEY_ESCAPE", "scripts/ui/fw/fw_fight_view.gd"],
+	["Go (street)", "Enter", "KEY_ENTER", "scripts/ui/street_route_view.gd"],
+	["The whole street", "Z", "KEY_Z", "scripts/ui/street_route_view.gd"],
+	["Undo (raid)", "Z", "KEY_Z", "scripts/ui/raid/b_raid_view.gd"],
+	["Move over the city (raid)", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"],
+	["Look through (raid, hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"],
+	["City or hologram (raid)", "V", "KEY_V", "scripts/ui/raid/b_raid_view.gd"],
+	["HQ and CREW", "H, C", "KEY_H", "scripts/autoload/settings.gd"],
 ]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR
 	&"end_turn": "End turn", &"rewind": "Rewind", &"toggle_ring": "Nudge ring (outer / inner)", # TR
