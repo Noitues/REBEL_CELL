@@ -387,8 +387,10 @@ const ZONES := 3
 @export_range(0.0, 1.0) var map_light: float = 0.5
 ## Its main roads and highways have so much of that once more: only the blueprint and their way lead.
 @export_range(0.0, 1.0) var map_roads: float = 0.22
-## In the World: the city round the raid's own quarters.
-@export_range(0.0, 1.0) var map_round: float = 0.25
+## In the World: the city round the raid's own quarters. Our own are the brightest of all.
+@export_range(0.0, 1.0) var map_round: float = 0.7
+## So much of the roofs' own colours is seen under the map, away from the streets in play.
+@export_range(0.0, 1.0) var map_hues: float = 1.0
 ## Under the map the city is so much darker along the streets in play, so much lighter round our places and so much redder round the site in their last turn;
 ## how far each reaches (metres), and how much of the red comes and goes.
 @export_range(0.0, 1.0) var floor_quiet: float = 0.7

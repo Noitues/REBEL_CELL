@@ -274,6 +274,14 @@ void fragment() {
 			float w = max(fwidth(from_mid.x), 0.5), r = length(from_mid.xy);
 			if (r < 30.0 && from_mid.z > 85.0) from_up = mix(roof * 0.7, (floor_box.z > 0.0 ? vec3(0.1, 0.14, 0.2) : vec3(0.9, 0.35, 0.08)) * burns * map_light, abs(r - 24.0) < 1.8 || (abs(q.x - 7.0) < 1.6 && q.y < 11.0) || (q.y < 1.6 && q.x < 7.0) ? 0.6 : 0.0);
 		}
+		float hues = rb_hues(at.xz) * (1.0 - ours);
+		if (hues > 0.0) { // away from the streets in play the roofs have their blues, the pools of light on them, and a tube here and there
+			float block = floor(rb_noise(house * 0.11 + 70.0) * 4.0) / 3.0, crest = rb_hash(vec2(UV2.x, 13.0));
+			vec3 felt = mix(vec3(0.008, 0.0155, 0.03), vec3(0.021, 0.0365, 0.066), block) * (0.85 + 0.3 * step(0.5, one));
+			if (UV2.y < 0.75) from_up += felt * hues * (out_dir.x < -0.5 ? 0.62 : (out_dir.z > 0.0 ? 0.42 : 0.3));
+			else from_up += (felt + rb_pool(house) * 0.55 * burns) * hues;
+			if (UV2.y > 2.5 && UV2.y < 3.5) from_up += (crest < 0.45 ? vec3(0.85, 0.12, 0.5) : (crest < 0.7 ? vec3(0.95, 0.45, 0.1) : vec3(0.2, 0.3, 0.9))) * step(1.0 - 0.1 * step(0.5, smoothstep(0.5, 0.75, rb_noise(house * 0.06 + 40.0))) - 0.03, two) * 0.6 * hues * burns;
+		}
 		from_up = rb_floor(from_up, at.xz, rc_time(TIME));
 		col = mix(from_up, col, stuff);
 	}

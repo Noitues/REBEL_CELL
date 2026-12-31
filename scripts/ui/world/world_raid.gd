@@ -11,8 +11,6 @@ const TURN := 800.0
 const FULL := 9000.0
 ## The city round a raid has so much of its light when one is down in the street; on the map it is `map_round` of the look.
 const ROUND := 0.85
-## So much of `map_round` stays: our own quarters are the brightest of the city, and on the map nothing beside the raid may be brighter than it.
-const MAP_LEFT := 0.4
 
 var stage: RaidBoardStage
 var _world: World
@@ -88,7 +86,7 @@ func _drop() -> void:
 
 func _follow() -> void:
 	_world.show_from(CityPose.of(stage.camera))
-	_give(&"raid_round", lerpf(stage.look.map_round * MAP_LEFT, ROUND, stage.near()))
+	_give(&"raid_round", lerpf(stage.look.map_round, ROUND, stage.near()))
 
 
 func _mats() -> Array[ShaderMaterial]:

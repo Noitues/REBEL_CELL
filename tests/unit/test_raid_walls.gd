@@ -356,6 +356,22 @@ func test_a_bridge_stands_up_for_two_steps_and_lies_down_again() -> void:
 	assert_eq(bridge.left(75), 1)
 
 
+## For a moment a leaf of a rising bridge is seen from its edge and has no area: the engine could not draw it, so it is left out.
+func test_a_leaf_seen_from_its_edge_is_left_out() -> void:
+	var on := Control.new()
+	add_child_autofree(on)
+	var drawn := [0]
+	on.draw.connect(func() -> void:
+		for q: Vector2 in [Vector2(33, 0.86), Vector2(38, 0.809), Vector2(61, 0.665), Vector2(76, 0.624)]:  # which way the street goes (degrees), how far up
+			for long: float in [26.0, 40.0]:
+				RaidBoardWallMarks.bridge(on, Vector2(823.4, 411.7), Vector2.RIGHT.rotated(TAU * q.x / 360.0), long, q.y, Palette.PAPER, Palette.INK, Palette.GAIN, 1.0)
+		drawn[0] += 1)
+	on.queue_redraw()
+	await wait_process_frames(2)
+	assert_gt(drawn[0], 0)
+	assert_engine_error_count(0)
+
+
 ## A full map: no sign of a bridge, a container or a site, and no trap at the end of a short street, hides a roadblock.
 func test_nothing_hides_a_roadblock_on_the_map() -> void:
 	var under := 0

@@ -368,6 +368,12 @@ uniform vec4 floor_strong = vec4(0.0); // how dark it is by a street in play, ho
 uniform vec3 floor_ours : source_color = vec3(0.78, 1.0, 0.1);
 uniform vec3 floor_alarm : source_color = vec3(1.0, 0.27, 0.2);
 
+// So much of the roofs' own colour is seen under the map at `p`: least by the streets in play.
+uniform float map_hues = 1.0;
+float rb_hues(vec2 p) {
+	return floor_box.z <= 0.0 ? 0.0 : map_hues * (1.0 - texture(floor_map, (p - floor_box.xy) / floor_box.zw).r);
+}
+
 vec3 rb_floor(vec3 col, vec2 p, float time) {
 	if (floor_box.z <= 0.0) return col;
 	vec3 f = texture(floor_map, (p - floor_box.xy) / floor_box.zw).rgb;

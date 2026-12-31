@@ -9,8 +9,6 @@ extends Button
 
 const PINK := &"pink"
 const YELLOW := &"yellow"
-## Now or never.
-const RED := &"red"
 ## A way to somewhere else, not the page's verb.
 const WHITE := &"white"
 ## Room round the body (px) so the die-cut never touches the button's edge.
@@ -40,7 +38,7 @@ func _init(p_text: String = "", p_step: int = UiTheme.HEADING, p_fill: StringNam
 	vinyl = VinylSticker.new()
 	vinyl.name = "Vinyl"
 	vinyl.shape = VinylSticker.Shape.WORD
-	vinyl.fill = {YELLOW: VinylSticker.Fill.YELLOW, RED: VinylSticker.Fill.RED, WHITE: VinylSticker.Fill.WHITE}.get(p_fill, VinylSticker.Fill.PINK)
+	vinyl.fill = {YELLOW: VinylSticker.Fill.YELLOW, WHITE: VinylSticker.Fill.WHITE}.get(p_fill, VinylSticker.Fill.PINK)
 	vinyl.font_step = p_step
 	vinyl.tilt_deg = p_tilt
 	vinyl.rotation_degrees = p_tilt
