@@ -25,6 +25,11 @@ var passage: RoomPassage = null
 ## The lock on the door of the room of a fight, and its opening while and after that is won.
 var lock: RoomLock = null
 var opening: LockOpening = null
+## What a lost fight leaves on the door: the ring, all of it theirs, and an empty hub.
+var losing: LockLosing = null
+## `func(gs: BCampaignSession) -> RunEndStage`: makes the picture a run ends with, already played, when its fight was just lost; null: the page of the screen comes
+## instead. Empty until the run's end is joined (slice 5).
+var end_of_run := Callable()
 ## The run as it was shown last; null in no run.
 var run: RunOnStreet = null
 
@@ -167,11 +172,13 @@ func _to_room(gs: BCampaignSession) -> void:
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
 	elif moving() and passage.way == RoomPassage.Way.IN:
 		pass  # its page comes with the camera, as it is then
-	elif opening != null and opening.playing:
-		pass  # its page lies over the open store
-	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null \
-			and not (gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST):
-		_open_lock()
+	elif opening != null and opening.playing or losing != null:
+		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
+	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
+		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
+			_lose(gs)
+		else:
+			_open_lock()
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -204,11 +211,28 @@ func _open_lock() -> void:
 	opening.start(lock, _wheel)
 
 
+## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
+func _lose(gs: BCampaignSession) -> void:
+	losing = LockLosing.new()
+	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
+	add_child(losing)
+	var end: RunEndStage = end_of_run.call(gs) if end_of_run.is_valid() else null
+	if end == null:
+		losing.drained.connect(func() -> void: page_due.emit())
+	else:
+		end.photo_due.connect(func() -> void: end.lay_fight(losing, losing.picture(), losing.hub_box()))
+		end.fell.connect(_shut)
+	losing.start(lock, _wheel)
+
+
 ## The lock and what is left of the ring go.
 func _shut() -> void:
 	if opening != null:
 		opening.queue_free()
 		opening = null
+	if losing != null:
+		losing.queue_free()
+		losing = null
 	if is_instance_valid(lock):
 		lock.take_down()
 	lock = null
