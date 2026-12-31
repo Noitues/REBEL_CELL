@@ -2,6 +2,45 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 17. All five points are done: work `af65b7e81`. For clock: the poses are there
+
+Branch `claude/helper-raid-walls`, on top of hub `561ea7fa9`.
+
+| Point | Commit | What |
+|---|---|---|
+| 1 Acting and value | `b0f6855e5` | Poses to call by name; shop neon falls on one side of every body, the other side is dark; dark wet road under them |
+| 2 FALSE ORDERS, JAM | `c86a0796c`, `af65b7e81` | The sign flashes, all listen, turn about together, march off along bright arrows. JAM: one pushes a car, one bangs on it. `af65b7e81` puts JAM back to the 3.0 s of its board |
+| 3 BLIND PANIC, MUTINY | `90cea305d` | One line of shots from a muzzle into a comrade, who is thrown back; the truck is out of the loop. MUTINY: plates fly off the commander, the loop goes round both |
+| 4 Stickers | `90cea305d` | In every close look only the stickers of the event itself are seen |
+| 5 Map | `4f7433d11` | A street with a roadblock is dark; foam and chained wrecks are about half as large again; the orange cards stand small and whole at the lower edge and grow when pointed at |
+
+Pictures: `films/round17_poses.jpg`, `films/round17_combos.jpg` (FALSE ORDERS, JAM, BLIND PANIC, MUTINY, one row each), `films/round17_map.jpg`. They name the combos: not for the critics. The JAM row was taken before its length went back to 3.0 s.
+
+**For clock, how to call a pose.** In a part's `stands(units, delta)`:
+
+```
+units[id]["does"] = "DAZZLED"   # which pose
+units[id]["since"] = seconds    # since it began
+units[id]["from"] = city_point  # optional: where the blow or light comes from
+```
+
+- Names: `ABOUT`, `LISTENS`, `LOOKS`, `DAZZLED`, `STUMBLES`, `STUCK`, `KNEELS`, `THROWN` (three variants each), `PUSHES` (two), `BANGS`. The variant follows from the unit's id.
+- Machines other than troopers have `ABOUT`, `LOOKS`, `DAZZLED`, `STUMBLES`, `THROWN`, `PUSHES`.
+- Optional: `in_step = true` (all set off with the same foot), `aims = true` (faces exactly `look`).
+- A hold by foam, fire or a jam goes first. A `pose` set by a part switches off the default stance.
+- They are in `raid_board_acts_play.gd`.
+
+**Decided by me, say so if you want it otherwise:** a closed street is dark on both sides of its roadblock, not only beyond it, because they come from both sides. A truck can still ram through; only the drawing changed.
+
+**Tests:** every raid test script has passed, but not in one clean run. In the full raid run two scripts (`raid_blast`, `raid_board_view`) hit the time limit while I was rendering beside it, and `raid_hold` found that my JAM was 0.5 s too long. That is mended, and the three passed when run again. The other scripts did not run again after that last change, which only touches JAM's two times. Full suite, schema smoke test and content validation: not run.
+
+**Found, not mine:** `test_the_other_traps_leave_their_objects_and_a_rammed_wall_goes` fails when it runs alone and passes with its whole file. It does the same with the raid scripts, shaders and settings of `f4a16e582`, before this work. I left it.
+
+**Still open:**
+- I looked again only at the four combos above, BLACKOUT and the map. The other combos have the new stances and neon too, but I have not looked at them.
+- The burnt cars and embers on the map (left picture, beside HEX) are as small as before; only foam and the chained wrecks grew.
+- The critics' sheets are not made again. Say so, then I shuffle new letters.
+
 ## 16. The sheets are here, and they show the hub `561ea7fa9`: the critics can start
 
 Your last message and report 15 crossed. The nineteen `films/critics3_*.jpg` of commit `9694e3757` hold for hub `561ea7fa9` + `a83ccaa7a`: I merged the two and compared the result with the tree the sheets come from. All of firstnight and clock is in both. In the raid's scripts, shaders and shot settings only three colour constants are written otherwise, with the same effect (`Color.WHITE` is `Palette.NO_TINT` now, and the like). So I did not render again, and the letters stay those of report 15: new, in a new order, seen by nobody yet as far as I know. Say so if a critic has already seen them, then I shuffle once more.
