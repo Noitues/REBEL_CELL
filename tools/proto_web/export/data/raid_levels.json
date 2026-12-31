@@ -1,0 +1,111 @@
+{
+ "note": "Raid length and strength by Heat. Unit health scales by heatPctOf(heat) (raidHp25..100); waves = AM.FIGHTS letters (T B H R D S W M F E = unit ids).",
+ "levers": {
+  "doctrineFrom": "easy",
+  "heat50Hp": 1,
+  "heat75Pct": 40,
+  "heatRaidPct0": -15,
+  "heatRaidPct1": -10,
+  "heatRaidPct2": -5,
+  "heatRaidPct3": 0,
+  "heatRaidPct4": 8,
+  "heatRaidPct5": 16,
+  "purgePct": 500,
+  "raidCounterFrom": 2,
+  "raidCounterPct": 50,
+  "raidCreditsKeep": 1,
+  "raidHp100": 48,
+  "raidHp25": 100,
+  "raidHp50": 92,
+  "raidHp75": 75,
+  "raidJamCap": 1,
+  "raidKeepMax": 0,
+  "raidRounds": 4,
+  "raidRounds2": 6,
+  "raidTakeBack": 1,
+  "raidTarCap": 1,
+  "raidWallErode": 2,
+  "raidWallErodeFrom": 3
+ },
+ "raid_levers": {
+  "ROUNDS": 5,
+  "TICKS": 8,
+  "stepTicks": 2,
+  "GAP": 2,
+  "FRONTDEAD": 0,
+  "WALLSUM": 1,
+  "CORE": 8,
+  "START": 7,
+  "INCOME": 5,
+  "ENTRY": 4,
+  "REROLL": 2,
+  "ARMORY": 8,
+  "SHOP": 5,
+  "HPT": 8,
+  "HPB": 7,
+  "HPH": 18,
+  "HPD": 5,
+  "HPR": 11,
+  "HPA": 10,
+  "HPZ": 8,
+  "HPK": 16,
+  "HPN": 3,
+  "HPS": 7,
+  "HPW": 12,
+  "HPM": 10,
+  "HPF": 6,
+  "HPE": 8
+ },
+ "heat_hp_pct_samples": {
+  "0": -15,
+  "10": -12,
+  "25": -9,
+  "26": -8,
+  "50": -2,
+  "51": -2,
+  "75": 6,
+  "76": 6,
+  "100": 16
+ },
+ "fights": {
+  "easy": {
+   "hp": 260,
+   "nm": "Easy",
+   "waves": [
+    "TTTTBTTB",
+    "TTBBDTTBT",
+    "TTTHHBBDTT",
+    "TTBBHHDTTB",
+    "TTTTHHHBBDDT"
+   ]
+  },
+  "hard": {
+   "hp": 640,
+   "nm": "Hard",
+   "waves": [
+    "TTTTBTTBTTBTTBB",
+    "TTBBDTTBTTHBTTBH",
+    "TTTHHBBDTTTBHTTBB",
+    "TTBBHHHDTTBBTHTTBH",
+    "TTTTHHHHBBDDTTBHHTTBH"
+   ]
+  },
+  "medium": {
+   "hp": 400,
+   "nm": "Medium",
+   "waves": [
+    "TTTTBTTBTT",
+    "TTBBDTTBTTH",
+    "TTTHHBBDTTTB",
+    "TTBBHHHDTTBBT",
+    "TTTTHHHHBBDDTTB"
+   ]
+  }
+ },
+ "raid_heats": [
+  25,
+  50,
+  75,
+  100
+ ]
+}

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHORT FUSE"
+text = "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2)."
+class_id = ""
+ops = {
+"base": [{
+"field": "splash_add",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tier = "MINOR"
+tag = "BOMBARD"
+new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
+text_old = ""
+retired_wheel2 = false
+id = &"b_talent_w_fuse"
+proto_id = "W_FUSE"

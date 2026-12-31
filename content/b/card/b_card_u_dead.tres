@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEAD HAND"
+cost = 1
+cost_up1 = 0
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "unique"
+kind = "POWER"
+exhaust = true
+junk = false
+unique = true
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = false
+in_pool = false
+builds = PackedStringArray()
+builds_v18 = PackedStringArray()
+price_credits = 8
+text_base = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. COST: playing it costs you 1 health."
+text_up1 = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. Costs 0. COST: playing it costs you 1 health."
+text_up2 = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. Costs 0. COST: playing it costs you 1 health. ++: draw a payload."
+has_ok_rule = true
+has_why = false
+nm = "DEAD HAND"
+ops = {
+"base": [{
+"id": "U_DEAD",
+"op": "power"
+}],
+"up1": [{
+"id": "U_DEAD",
+"op": "power"
+}],
+"up2": [{
+"id": "U_DEAD",
+"op": "power"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {
+"build": "CLASS",
+"class": "SAPPER",
+"cost": {
+"k": "playhp",
+"n": 1,
+"tx": "playing it costs you 1 health"
+}
+}
+rarity5 = "UNIQUE"
+tag_class = "SAPPER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
+id = &"b_card_u_dead"
+proto_id = "U_DEAD"

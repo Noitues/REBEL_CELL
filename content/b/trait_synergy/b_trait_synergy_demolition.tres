@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BTraitSynergyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_synergy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+weapon_group = "EXPLOSIVE"
+trait_id = "DEMO"
+text = "Splash and blasts deal ×2 and also hit the node behind."
+short_text = "splash x2, also hits the node behind"
+ops = {
+"base": [{
+"field": "splash_mul",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "splash_behind",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "blast",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "mul",
+"n": 2,
+"op": "r_act"
+}, {
+"field": "blast_radius",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "max",
+"n": 2,
+"op": "r_act"
+}]
+}
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_synergy_demolition"
+proto_id = "DEMOLITION"

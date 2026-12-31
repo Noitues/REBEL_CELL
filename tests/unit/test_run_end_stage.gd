@@ -1,120 +1,20 @@
 extends GutTest
-## How a run ends (storyboards D3 DOWN, D4 TAKEN): the flow of each ending from the rules' outcome to the verb that goes home,
-## and the rule that a played edge, a skipped one and one under reduce effects all land on the same picture.
-
-const NETRUN := "res://scenes/netrun_map/netrun_scene.tscn"
+## How a run ends (storyboards D3 DOWN, D4 TAKEN), the picture alone (its way through the campaign: `test_b_run_end.gd`): the rule that a played edge, a skipped one and one under reduce effects all land on the same picture.
 
 
 func before_each() -> void:
 	Motion.force_live = false
 	AudioDirector.muted = true
-	RunManager.save_slot = "gut_run_end_stage"
-	RunManager.scene_switching_enabled = false
-	RunManager.delete_save()
-	RunManager.reset()
 
 
 func after_each() -> void:
 	Motion.force_live = false
-	Fx._set_jacking(false)
-	Dialogue.clear()
 	AudioDirector.muted = false
-	RunManager.delete_save()
-	DirAccess.remove_absolute(RunManager.profile_path())
-	RunManager.save_slot = RunManager.DEFAULT_SLOT
-	RunManager.reset()
-	RunManager.scene_switching_enabled = true
 
 
 func _frames(n: int = 3) -> void:
 	for i in n:
 		await get_tree().process_frame
-
-
-func _netrun() -> Control:
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = Vector2(1280, 720)
-	var net: Control = load(NETRUN).instantiate()
-	holder.add_child(net)
-	net.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	net.new_campaign(1)
-	net.start_run(1)
-	await _frames()
-	return net
-
-
-func _ended(kind: String) -> Control:
-	var net := await _netrun()
-	DemoSetup.walk(RunManager.netrun, RunManager.netrun.run.map.layer_count())
-	assert_eq(RunManager.netrun.run.current_node_id, RunManager.netrun.run.map.final_node_id(), "the run stands at its TARGET")
-	DemoSetup.end_run(RunManager.netrun, kind)
-	net._show_current()
-	await BoundedWait.until(get_tree(), func() -> bool: return net.run_end != null, 20.0)  # its street stands first
-	await _frames()
-	return net
-
-
-## A lost runner's photo is dim and crossed out; one who came home keeps theirs whole.
-func _check_print(stage: RunEndStage, crossed: bool) -> void:
-	assert_eq(stage.photo.crossed, 1.0 if crossed else 0.0, "%s: the photo is %s" % [stage.edge, "crossed out" if crossed else "whole"])
-
-
-func test_a_won_run_says_taken_and_goes_home() -> void:
-	var net := await _ended("completed")
-	var stage: RunEndStage = net.run_end
-	assert_eq(stage.edge, RunEndStage.TAKEN)
-	assert_true(stage.word.visible and stage.photo.visible and stage.verb.visible, "the end state shows at once without motion")
-	assert_eq(stage.photo.caption, RunManager.netrun.run.operative.name, "the photo is the runner's")
-	assert_eq(stage.photo.class_id, RunManager.netrun.run.operative.class_id, "and their class's face")
-	_check_print(stage, false)
-	assert_false(stage.waiting(), "nothing to wait for")
-	var place := stage.place as EndWorld
-	assert_not_null(place, "it is seen in the run's street")
-	if place != null:
-		var room: Dictionary = net.street_view.data.rooms()[String(RunManager.netrun.run.current_node_id)]
-		assert_eq(place.room_id, String(room["bay"]), "the room is the run's own, also when the street stands one behind")
-		assert_false(place.house.is_empty(), "so the house that changes hands is found")
-	assert_false(stage.verb.disabled)
-	stage.verb.grab_focus()
-	assert_false(stage.verb.sticker.focus_halo, "no outline on a sticker, its corner peels")
-	stage.verb.pressed.emit()
-	await _frames()
-	assert_null(RunManager.netrun, "TO THE CITY leaves the run")
-
-
-func test_a_run_lost_outside_a_fight_says_down_without_a_wait() -> void:
-	var net := await _ended("died")
-	var stage: RunEndStage = net.run_end
-	assert_eq(stage.edge, RunEndStage.DOWN_STREET)
-	_check_print(stage, true)
-	assert_false(stage.waiting())
-	assert_true(stage.verb.visible)
-	assert_string_contains(stage.photo.tooltip_text, RunManager.netrun.run.operative.name, "the numbers are on hover over the photo")
-
-
-func test_a_lost_fight_waits_then_falls() -> void:
-	var net := await _netrun()
-	net.enter_node(RunManager.netrun.available_nodes()[0])
-	await BoundedWait.until(get_tree(), func() -> bool: return net.combat_scene != null, 5.0)
-	net._demo_combat_end("lose")
-	await BoundedWait.until(get_tree(), func() -> bool: return net.run_end != null, 8.0)
-	var stage: RunEndStage = net.run_end
-	assert_not_null(stage, "the lost fight brings the stage up")
-	if stage == null:
-		return
-	assert_eq(stage.edge, RunEndStage.DOWN)
-	assert_true(stage.waiting(), "the player reads the lost fight")
-	assert_not_null(net.combat_scene, "the fight still stands")
-	_check_print(stage, false)  # not before the player has read the fight
-	assert_false(net.combat_scene.continue_shown(), "the fight offers the dead no next step")
-	assert_false(stage.verb.visible)
-	stage.go_on()
-	await _frames()
-	assert_false(stage.waiting())
-	assert_null(net.combat_scene, "the fight is gone")
-	assert_true(stage.verb.visible, "and the way home is there")
-	assert_eq(Dialogue.default_owner(), stage, "what is said stands under the Heat line")
-	_check_print(stage, true)
 
 
 func test_played_and_skipped_end_the_same() -> void:

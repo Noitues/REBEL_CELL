@@ -13,6 +13,15 @@ const LUMA := Vector3(0.2126, 0.7152, 0.0722)
 @export_group("Tiers")
 ## Per city quality tier (CityConfig.tier_for): the 3D city (true) or the 2D fallback (false).
 @export var city_tiers: Array[bool] = [false, true, true]
+## PERF2 (designer 2026-11-23: "making the title screen city a screen capture image of a built city instead of built in real
+## time"): a picture of this look's live city (tools/b_capture/bake_backdrop_city.tscn renders it at BAKE_SIZE), drawn under the
+## blur in place of a live CityView3D: no city is built behind the menu. Null: the live city.
+@export var baked: Texture2D = null
+## PERF3 (designer 2026-11-23: "make the city alive animations a shader maybe, so the title screen stays animated"): the baked
+## city's moving lights (its cars, sky lanes, billboards, aviation lights and neon, moved by their own shaders) as a scene the
+## backdrop renders in a small viewport of the baked picture's size and adds over the picture (the same bake makes both). Null:
+## the picture stays still.
+@export var life: PackedScene = null
 
 @export_group("Framing")
 ## The corp whose HQ stands in the frame when no campaign has been played (round 33: Halcyon).
@@ -23,6 +32,9 @@ const LUMA := Vector3(0.2126, 0.7152, 0.0722)
 @export var lift: float = 20.0
 ## Where the HQ's point lands (share of the view: x from the left, y from the top).
 @export var anchor: Vector2 = Vector2(0.86, 0.64)
+## The camera's yaw (degrees) for this backdrop; below 0 the city's own (CityConfig.yaw_deg). Designer 2026-11-23: the title
+## frames the HQ with more city than park in view, from whichever side shows it.
+@export var yaw_deg: float = -1.0
 
 @export_group("Tilt-shift blur")
 ## Blur radius (px at `ref_height` px of view height; round 33: GaussianBlur 5 at 1080).

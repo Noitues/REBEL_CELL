@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_enemy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Scrap Swarm"
+body = "ROBOT"
+speed = "NORMAL"
+layer = "GROUND"
+reach = "MELEE"
+approach = "DIRECT"
+entry = "FRONT"
+focus = "OBJECTIVE"
+group = "SWARM"
+armor = 0
+shield = 0
+hp = 3
+id = &"b_enemy_n"
+proto_id = "N"

@@ -25,8 +25,12 @@ func _init() -> void:
 
 
 ## The rate (seconds of layer time per second) of `layer`.
+## Round 2 deterministic capture (CityView3D.set_zoom_freeze): every layer stands still, the street cars included.
+static var frozen: bool = false
+
+
 static func rate(cfg: CityMotionConfigData, layer: int, paused: bool, reduce_motion: bool, live: bool) -> float:
-	if paused or not live:
+	if paused or not live or frozen:
 		return 0.0
 	if reduce_motion:
 		return cfg.reduce_motion_street_rate if layer == Layer.STREET_CARS and cfg != null else 0.0
@@ -54,6 +58,9 @@ static func street_streaks(reduce_motion: bool) -> bool:
 ## Advances every layer by `delta`; a layer that is not live goes back to its end state
 ## (time 0). `live` and `rates` are per layer.
 func advance(delta: float, rates: PackedFloat64Array, live: Array[bool]) -> void:
+	if frozen:
+		times.fill(0.0)  # the deterministic capture: every layer sits at its start state, whatever the frames it saw while loading
+		return
 	for k in COUNT:
 		if not live[k]:
 			times[k] = 0.0

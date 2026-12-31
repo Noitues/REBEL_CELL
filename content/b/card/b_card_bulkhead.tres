@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "BULKHEAD"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "ours"
+archetype = "control"
+archetype_name = "Control"
+rarity = "common"
+kind = "BLOCK"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("FIXER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("BLOCK")
+builds_v18 = PackedStringArray("BLOCK")
+price_credits = 8
+text_base = "Raise a WALL between this segment and the next one of yours (right side first, else left): corp protocols cannot reach across it at the next END TURN (NODE reach) and a WAVE stops at it. +2 integrity to this segment. Partners: GUARD, BASTION, SANCTUARY."
+text_up1 = "Raise a WALL between this segment and the next one of yours (right side first, else left): corp protocols cannot reach across it at the next END TURN (NODE reach) and a WAVE stops at it. +4 integrity to this segment. Also GUARD this segment. Partners: GUARD, BASTION, SANCTUARY."
+text_up2 = "Raise a WALL between this segment and the next one of yours (right side first, else left): corp protocols cannot reach across it at the next END TURN (NODE reach) and a WAVE stops at it. +4 integrity to this segment. Also GUARD this segment. Partners: GUARD, BASTION, SANCTUARY. ++: +2 integrity to the target."
+has_ok_rule = true
+has_why = false
+nm = "BULKHEAD"
+ops = {
+"base": [{
+"mode": "beside_target",
+"n": 1,
+"op": "wall_own"
+}, {
+"n": 2,
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 0,
+"op": "guard",
+"sel": "target"
+}],
+"up1": [{
+"mode": "beside_target",
+"n": 1,
+"op": "wall_own"
+}, {
+"n": 4,
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "target"
+}],
+"up2": [{
+"mode": "beside_target",
+"n": 1,
+"op": "wall_own"
+}, {
+"n": 4,
+"op": "heal",
+"sel": "target"
+}, {
+"mode": "add",
+"n": 1,
+"op": "guard",
+"sel": "target"
+}, {
+"n": {
+"lv": "up2Plate"
+},
+"op": "heal",
+"sel": "target"
+}]
+}
+ops_ok = [[{
+"c": "seg_wall_bound_free"
+}], [{
+"c": "seg_wall_bound_free"
+}], [{
+"c": "seg_wall_bound_free"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "plate"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("REFLECT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "PLACE"
+}
+id = &"b_card_bulkhead"
+proto_id = "BULKHEAD"

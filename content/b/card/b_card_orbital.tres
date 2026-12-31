@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "ORBITAL STRIKE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "rare"
+kind = "POS"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray()
+neutral = true
+in_pool = true
+builds = PackedStringArray("POINTER")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "4 damage to every corp segment a pointer will land on after this END TURN's spin (area). NUDGE, CALIBRATE and REVERSE choose where."
+text_up1 = "4 damage to every corp segment a pointer will land on after this END TURN's spin (area). Costs 1. NUDGE, CALIBRATE and REVERSE choose where."
+text_up2 = "4 damage to every corp segment a pointer will land on after this END TURN's spin (area). Costs 1. NUDGE, CALIBRATE and REVERSE choose where. ++: draw a payload."
+has_ok_rule = false
+has_why = false
+nm = "ORBITAL STRIKE"
+ops = {
+"base": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}],
+"up1": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}],
+"up2": [{
+"n": {
+"lv": "posOrbDmg"
+},
+"op": "hit",
+"sel": "corp_ptr_lands"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = []
+ops_power = []
+ops_tags = PackedStringArray("aoe")
+tags = PackedStringArray("aoe")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+card_kind = "POS"
+keywords = PackedStringArray("AREA")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("AIM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_orbital"
+proto_id = "ORBITAL"

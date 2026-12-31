@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_weapon_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Crossroads Cannon"
+abbr = "XRD"
+type_tags = PackedStringArray("HEAVY")
+rarity = "uncommon"
+cost = 3
+shots = 1
+damage = 2
+reach = 3
+roles = PackedStringArray("SNIPE")
+starter_bias_classes = PackedStringArray()
+text = "1 shot at reach 3; +3 damage to a unit standing on a CROSSING cell. Put it where the paths meet. Build: NEST, KILLZONE."
+wall = 0
+pay = 0
+blast = 0
+vs_jam = false
+xb = true
+splash = false
+jam = 0
+ap = false
+shape = ""
+big = false
+rare = false
+slick = 0
+spikes = 0
+star3_rider_id = ""
+star3_rider_text = ""
+star4_rider_id = "crosssplash"
+star4_rider_text = "★4 PILEUP: a shot at a unit on a crossing hits every unit on that crossing."
+ops = {
+"base": [{
+"field": "cross_dmg",
+"mode": "set",
+"n": {
+"lv": "xBonus"
+},
+"op": "r_act"
+}],
+"star3": [],
+"star4": [{
+"field": "cross_splash",
+"mode": "set",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "MID"
+strong_vs = PackedStringArray("SLOW")
+applies = PackedStringArray()
+n6 = false
+disrupt = false
+corrupt = false
+pline = false
+aura = false
+cryo = false
+trap = false
+jump = false
+ramp = false
+n6b = false
+split = false
+orbit = false
+tdmg = 0
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_weapon_cross"
+proto_id = "CROSS"

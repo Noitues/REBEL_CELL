@@ -1,0 +1,261 @@
+{
+ "id": "MOMENTUM",
+ "family": "POWER",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 2,
+   "file": "refs/vector/cards/MOMENTUM/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2,
+   "file": "refs/vector/cards/MOMENTUM/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2,
+   "file": "refs/vector/cards/MOMENTUM/sticker_body.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 2,
+   "file": "refs/vector/cards/MOMENTUM/halftone.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 3,
+   "file": "refs/vector/cards/MOMENTUM/icons.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 6,
+   "file": "refs/vector/cards/MOMENTUM/numbers.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/MOMENTUM/title.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 2
+  },
+  {
+   "role": "die_cut",
+   "leaves": 2
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "icons",
+   "leaves": 1
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 2
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "#FOLLOW-UP:"
+    ],
+    "x": 0,
+    "y": -19.549999999999997,
+    "s": 53.68
+   },
+   "matrix": [
+    0.8221,
+    0,
+    0,
+    0.8221,
+    144.7975,
+    138.6772
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "word",
+   "args": {
+    "text": "FOLLOW-UP:",
+    "x": 0,
+    "y": -19.549999999999997,
+    "fs": 32.208
+   },
+   "matrix": [
+    0.8221,
+    0,
+    0,
+    0.8221,
+    144.7975,
+    138.6772
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "tokrow",
+   "args": {
+    "tokens": [
+     "~\u00d72",
+     "\u00d73"
+    ],
+    "x": 0,
+    "y": 47.55,
+    "s": 53.68
+   },
+   "matrix": [
+    0.8221,
+    0,
+    0,
+    0.8221,
+    144.7975,
+    138.6772
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "\u00d72",
+    "x": -38.32752,
+    "y": 47.55,
+    "w": 59.048,
+    "h": 55.827200000000005,
+    "style": "sten",
+    "col": "#1fe0ff"
+   },
+   "matrix": [
+    0.8221,
+    0,
+    0,
+    0.8221,
+    144.7975,
+    138.6772
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "\u00d73",
+    "x": 38.32752,
+    "y": 47.55,
+    "w": 59.048,
+    "h": 55.827200000000005,
+    "style": "sten",
+    "col": "#1fe0ff"
+   },
+   "matrix": [
+    0.8221,
+    0,
+    0,
+    0.8221,
+    144.7975,
+    138.6772
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "MOMENTUM",
+    "fs": 37.5,
+    "col": "#ff9a1f",
+    "rot": -14,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    242.332
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "1",
+    "x": -158,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M51.9,-77.1 A98,98 0 1 1 -51.9,-77.1",
+   "stroke_width": 46.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  },
+  {
+   "d": "M0,-126 V-50",
+   "stroke_width": 50.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.806,
+    0,
+    0,
+    0.806,
+    144,
+    144
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/MOMENTUM.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}

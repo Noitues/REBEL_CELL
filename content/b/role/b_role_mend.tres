@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BRoleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_role_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+icon = "✚"
+text = "keeps blocks standing (repair drone, mender)"
+ops = {
+"base": []
+}
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
+id = &"b_role_mend"
+proto_id = "MEND"

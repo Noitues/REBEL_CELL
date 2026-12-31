@@ -17,6 +17,8 @@ func _init() -> void:
 	errors.append_array(LandmarkAssetChecks.errors(_corporation_ids(registry)))
 	errors.append_array(RoofPropAssetChecks.errors())  # ART-5 5e
 	errors.append_array(_letterhead_errors(registry))  # M14 FOLLOW-UP
+	errors.append_array(_opening_errors())  # SY4b: the opening rule over every fight sequence
+	errors.append_array(TagVocab.check_all())  # SY18: closed tag vocabulary, an unknown tag on any row is an error
 	for e in errors:
 		printerr("  - ", e)
 	print("Content: %d resources, %d ids, config %s, motion %s." % [
@@ -26,6 +28,37 @@ func _init() -> void:
 	print("CONTENT VALIDATION: ", "PASS" if errors.is_empty() else "FAIL (%d)" % errors.size())
 	registry.free()
 	quit(0 if errors.is_empty() else 1)
+
+
+## SY4b (designer 2026-11-15, PORT_SPEC 16): the opening rule over every fight sequence. (1) The prototype's check
+## (sequence_check.json rows: every wheel x strength row x boss variant over its start states and seeds) must report no
+## row above openMaxLoss and no broken start segment. (2) The port replays the opening of every wheel x row x boss
+## variant for every class (the first start state and Heat of the check, openSeeds seeds) with its own guard and start
+## table (TakeoverOpening); each violation is an error that names the sequence and why it breaks the rule.
+func _opening_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	var K := TakeoverContent.shared()
+	var mx: int = K.lv("openMaxLoss")
+	errors.append_array(BTakeoverRulesData.open_start_errors(K.rules.open_start))
+	if K.rules.open_check_rows.is_empty() or K.rules.open_check.is_empty():
+		errors.append("Opening rule: the prototype's sequence check (sequence_check rows / check) is missing.")
+		return errors
+	# SY17 (V59b): the opening rule binds every row again (t2Ctr / t2Pro do not apply on turn 1).
+	# SY35 (CORPACT): the export's rows are computed at corpAllAct 1 (98 violations, reported to the designer, not tuned, not relaxed): they are
+	# logged here; the port's own check below runs pinned at corpAllAct 0 and stays strict.
+	var export_violations: Array = TakeoverOpening.violations(K.rules.open_check_rows, mx)
+	print("Opening rule (prototype rows, corpAllAct 1): %d violations reported, not tuned." % export_violations.size())
+	K = K.with_levers({"corpAllAct": 0})
+	var sp: Dictionary = K.rules.open_check
+	var opts := {"states": [sp["states"][0]], "heats": [sp["heats"][0]], "seeds": int(sp["seeds"]) if TakeoverOpening.planned(K) else K.lv("openSeeds")}
+	var chk: Dictionary = TakeoverOpening.check(K, RaidContent.shared(), opts)
+	for v in chk["violations"]:
+		errors.append("Opening rule: " + String(v["text"]))
+	var cases: int = 0
+	for r in chk["rows"]:
+		cases += int(r["cases"])
+	print("Opening rule: %d sequences checked (%d cases), %d violations." % [chk["rows"].size(), cases, chk["violations"].size()])
+	return errors
 
 
 ## M14 FOLLOW-UP (art director, 2026-10-11): every shipped corporation letters its paper with

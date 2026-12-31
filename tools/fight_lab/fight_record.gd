@@ -46,3 +46,9 @@ func _init(file: String, number: int) -> void:
 				var key := "to" if list == "targets" else "id"
 				x[key] = place_of[int(x[key])]
 		acts.append(d)
+
+
+## The number of turns in the recording `file`.
+static func turns_of(file: String) -> int:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/fight_lab/fixtures/%s.json" % file))
+	return (all["turns"] as Array).size()

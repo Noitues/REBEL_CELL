@@ -1,9 +1,9 @@
 extends Control
-## The whole game once round in the one `World`, without a loading screen or a cut: title, city, a run (street, rooms, street), the city, a raid, the city.
+## The whole game once round in the one `World`, without a loading screen or a cut: city, a run (street, rooms, street), the city, a raid, the city.
 ## Every page is the real one; the campaign is the city view's small one, the run a map of its own, the raid a recording. Not joined to the rules.
 ##   bash tools/cloud/render.sh <out.avi> 20 res://tools/transition_lab/whole_loop.tscn -- --auto   (pressed by itself, for a film)
 ##   ... whole_loop.tscn                                                                            (by hand; in a room and in the raid any click goes on)
-##   --from=title|city|run|raid: where it begins
+##   --from=city|run|raid: where it begins. The title comes back into it with the new game's own (slice 5 of the join).
 
 ## A part of the loop is reached (for the flow test).
 signal reached(part: String)
@@ -31,7 +31,7 @@ var world := World.of_session()
 var city: CityView
 var auto := false
 ## Where it begins (`--from`).
-var from := "title"
+var from := "city"
 
 
 func _ready() -> void:
@@ -44,10 +44,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	world.lend(self)
 	CityMeshes.of_session().open(CityLabCampaign.CITY, RaidBoardView.LOOK)
-	if from == "title":
-		await _title()
-	else:
-		_open_city(from == "raid")
+	_open_city(from == "raid")
 	if from != "raid":
 		await _run()
 	await _raid()
@@ -56,34 +53,6 @@ func _ready() -> void:
 	if auto and get_tree().current_scene == self:
 		await _wait(1.5)
 		get_tree().quit()
-
-
-# --- Title ------------------------------------------------------------------------------------
-
-func _title() -> void:
-	var title := (load("res://scenes/menu/title_scene.tscn") as PackedScene).instantiate() as Control
-	_add(title)
-	var stand: TitleCity = title.get("city")
-	var before := _before()  # the campaign that is saved: its ground is what stays lit above
-	stand._model = before
-	world.set_places(before)
-	stand.rest = _rest_of(before)
-	var go: VerbSticker = (title.get("verbs") as Array[VerbSticker])[0]
-	go.disabled = false  # there is a campaign to go on with
-	for c in go.pressed.get_connections():
-		go.pressed.disconnect(c["callable"])
-	print("TITLE")
-	came_to("TITLE")
-	if auto:
-		_after(2.0, go.pressed.emit)
-	await go.pressed
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	create_tween().tween_property(title, "modulate:a", 0.0, 0.3)
-	await CameraRun.start(self, stand.to_rest(), stand.show_from).ended
-	_open_city(false)
-	city.modulate.a = 0.0
-	create_tween().tween_property(city, "modulate:a", 1.0, 0.25)
-	title.queue_free()
 
 
 # --- City -------------------------------------------------------------------------------------

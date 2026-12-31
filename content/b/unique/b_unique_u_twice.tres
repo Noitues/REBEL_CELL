@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "TWIN SOUL"
+build = "DRAW"
+class_id = "HACKER"
+cost_kind = "start"
+cost_n = 1
+cost_status = "TRACED"
+cost_card = ""
+cost_text = "you start every fight TRACED (the first segment the corp takes costs double health)"
+effect_text = "hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free)."
+ops = {
+"power": [{
+"n": {
+"lv": "uHand"
+},
+"op": "rule_mod",
+"rule": "hand_size_set"
+}, {
+"cost_min": 1,
+"free": true,
+"max_turn": {
+"lv": "uTwiceMax"
+},
+"op": "replay_card",
+"skip_kinds": ["POWER"]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_twice"
+proto_id = "U_TWICE"

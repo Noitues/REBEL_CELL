@@ -1,0 +1,13 @@
+{
+ "note": "Who a card may be played on (FW.canPlay is the rule).",
+ "targets": {
+  "TG_OWN_WEDGE": "one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice",
+  "TG_CORP_WEDGE": "any corp wedge",
+  "TG_THREAT_WEDGE": "a corp wedge under a needle",
+  "TG_NEAR_NEEDLE": "any wedge one step from a needle (NUDGE turns the wheel so it is under it)",
+  "TG_HAYWIRE_WEDGE": "a corp wedge with HAYWIRE > 0",
+  "TG_WEAK_CORP_WEDGE": "a corp wedge with health below CFG.execHp (EXECUTE)",
+  "TG_ANY_WEDGE": "the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)",
+  "TG_NO_TARGET": "no wedge (index -1). A power already in play cannot be played again"
+ }
+}

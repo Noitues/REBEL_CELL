@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CityZonesConfigData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_zones_config_data.gd" id="1_h4n7m"]
+
+[ext_resource type="Resource" path="res://content/config/city/city_scale.tres" id="9_pg0sc"]
+
+[resource]
+script = ExtResource("1_h4n7m")
+scale = ExtResource("9_pg0sc")
+cbd_r_m = 600.0
+cbd_hq_r_m = 600.0
+station_r_m = 500.0
+arterial_depth_blocks = 1
+commercial_road_classes = PackedStringArray("arterial")
+low_from_m = 5500.0
+industrial_kinds = PackedStringArray("industrial")
+informal_kinds = PackedStringArray("informal")
+station_kinds = PackedStringArray("rail", "metro", "hub")
+transit_cap_m = 2000.0
+low_kinds = PackedStringArray("suburb")
+precinct_blocks_min = 2
+precinct_blocks_max = 3
+use_mix = {
+&"cbd": Vector4(0.65, 0.1, 0.25, 0),
+&"civic": Vector4(0.7, 0.2, 0.1, 0),
+&"commercial": Vector4(0.35, 0.25, 0.4, 0),
+&"industrial": Vector4(0.1, 0, 0, 0.9),
+&"informal": Vector4(0, 0.1, 0.9, 0),
+&"mixed": Vector4(0.2, 0.15, 0.65, 0),
+&"port": Vector4(0, 0, 0, 1),
+&"residential_low": Vector4(0.02, 0.08, 0.9, 0),
+&"residential_mid": Vector4(0.03, 0.07, 0.9, 0),
+&"transport": Vector4(0.3, 0.3, 0, 0.4)
+}
+open_fill = true
+open_lot_share = 0.0
+open_underground_kinds = Array[StringName]([&"parking", &"plaza"])
+open_underground_share = 0.5
+open_lot_weights = {
+&"monument": 0.15,
+&"park": 0.35,
+&"parking": 0.3,
+&"plaza": 0.2
+}

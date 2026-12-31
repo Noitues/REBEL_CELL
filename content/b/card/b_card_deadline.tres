@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEADLINE"
+cost = 2
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "virus"
+archetype_name = "Virus"
+rarity = "rare"
+kind = "DELAY"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DELAY")
+builds_v18 = PackedStringArray()
+price_credits = 18
+text_base = "Every DELAYED charge you have goes off NOW (a TIME BOMB hits its segment and the neighbors, a TIME LOCK mends yours)."
+text_up1 = "Every DELAYED charge you have goes off NOW (a TIME BOMB hits its segment and the neighbors, a TIME LOCK mends yours). Costs 1."
+text_up2 = "Every DELAYED charge you have goes off NOW (a TIME BOMB hits its segment and the neighbors, a TIME LOCK mends yours). Costs 1. ++: +1 virus on the target (or on each infected segment)."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"op": "charges_detonate"
+}],
+"up1": [{
+"op": "charges_detonate"
+}],
+"up2": [{
+"op": "charges_detonate"
+}, {
+"args": {
+"n": 1
+},
+"id": "rider_virus",
+"op": "named"
+}]
+}
+ops_ok = [[{
+"c": "has_charges"
+}], [{
+"c": "has_charges"
+}], [{
+"c": "has_charges"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = ""
+up2_rider = "vir"
+unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("DELAY")
+tag_hook = {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_deadline"
+proto_id = "DEADLINE"

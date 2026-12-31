@@ -1,0 +1,12 @@
+{
+ "note": "Junk rules as operations (slice S1b part 2). The junk cards' own play ops are [] in cards.ops.json (HANDSHAKE: play costs 1, no effect, exhausted: card data). These rows are what a junk card does while it sits in your hand. Selector 'self' = the junk card; cards with tag answer (SWEEP, DEFRAG, RECYCLE) are exempt where the text says so. engine = the page places replaced.",
+ "junk": {
+  "BURN": {"ops": [{"op": "trigger", "on": "end.health", "prio": 0, "then": [{"op": "health_mod", "mode": "add", "n": {"lv": "burnHp"}}]}], "engine": ["healthTick L1192 (+burnHp per BURN in hand, before TRACED doubles)"]},
+  "DEADCODE": {"ops": [], "engine": ["playable L1140 (junk && !pl: refused)"], "note": "fills a hand slot, nothing else"},
+  "GLITCH": {"ops": [{"op": "trigger", "on": "end.clean", "then": [{"op": "junk_exhaust", "n": 1, "all": false}]}], "engine": ["endTurn L1243 (GLITCH goes to exh, not discard)"], "note": "junk_exhaust here exhausts this card (self)"},
+  "FORM": {"ops": [{"op": "trigger", "on": "end.clean", "then": [{"op": "junk_exhaust", "n": 1, "all": false}]}], "engine": ["endTurn (FORM goes to exh, not discard, like GLITCH)"], "note": "BOSS4 fight-only junk (new_1201): joins the hand before the draw while PAPERWORK is live; junk_exhaust here exhausts this card (self)"},
+  "HANDSHAKE": {"ops": [{"op": "play_lock", "except_tag": "answer"}], "engine": ["playable L1140", "why L1142 (refusal text: data why)"]},
+  "LEAK": {"ops": [{"op": "trigger", "on": "end.hand", "then": [{"op": "spend_hp", "sel": "ours_weakest_any", "skip_sealed": true, "hp_over": {"lv": "leakFloor"}, "keep": {"lv": "leakFloor"}, "max": {"lv": "leakDmg"}}]}], "engine": ["resolve L1204-1205 (per LEAK: your weakest unsealed segment above leakFloor loses leakDmg, floor leakFloor)"]},
+  "TOLL": {"ops": [{"op": "cost_mod", "which": "all_but_answers", "add": 1, "per_copy_in_hand": true, "cap_total": {"lv": "tollMax"}}], "engine": ["cost0 L1134 (min(tollMax, TOLLs in hand), answers not taxed)"]}
+ }
+}

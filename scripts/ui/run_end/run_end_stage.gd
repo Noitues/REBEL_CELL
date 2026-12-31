@@ -202,6 +202,15 @@ func leave(k: float) -> void:
 		place.leave(k)
 
 
+## Enter and space press the one button there is (no control takes focus: FOCUS1).
+static func _accept() -> Shortcut:
+	var key := InputEventAction.new()
+	key.action = &"ui_accept"
+	var out := Shortcut.new()
+	out.events = [key]
+	return out
+
+
 ## Goes on under `parent`, with all its lights: the next screen takes it along.
 func carry_to(parent: Node) -> void:
 	var there := place as EndWorld
@@ -210,15 +219,6 @@ func carry_to(parent: Node) -> void:
 	reparent(parent)
 	if there != null:
 		there.carried = false
-
-
-## Enter and space press the one button there is (no control takes focus: FOCUS1).
-static func _accept() -> Shortcut:
-	var key := InputEventAction.new()
-	key.action = &"ui_accept"
-	var out := Shortcut.new()
-	out.events = [key]
-	return out
 
 
 ## The city takes the photo and the Heat line over, now and where they are: returns the photo's middle (px), its size as a `CityHandPhoto` and its tilt.
@@ -426,14 +426,12 @@ func _build_words() -> void:
 	verb = VinylButton.new(VERB, VinylSticker.Fill.PINK, UiTheme.TITLE)
 	verb.name = "ToTheCity"
 	verb.shortcut = _accept()
-	verb.sticker.outlined = false
 	verb.pressed.connect(_leave_by_verb)
 	add_child(verb)
 	verb.sticker.fit_fold_room(verb.sticker.text)  # (in the tree only) its corner lifts under the focus: never over a letter
 	_go = VinylButton.new(VERB_WAIT, VinylSticker.Fill.WHITE, UiTheme.HEADING)
 	_go.name = "GoOn"
 	_go.visible = false
-	_go.sticker.outlined = false
 	_go.shortcut = _accept()
 	_go.pressed.connect(go_on)
 	add_child(_go)

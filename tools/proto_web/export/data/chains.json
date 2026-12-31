@@ -1,0 +1,257 @@
+{
+ "note": "A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",
+ "chains": [
+  {
+   "id": "BLOCK + MEND",
+   "need": [
+    [
+     "BLOCK"
+    ],
+    [
+     "MEND"
+    ]
+   ],
+   "text": "A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor).",
+   "fn": "$fn:AM.CHAINS.BLOCK + MEND.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_block_mend",
+      "n": {
+       "lv": "chCounter"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ECON + COMBO",
+   "need": [
+    [
+     "ECON"
+    ],
+    [
+     "SLOW",
+     "BLOCK",
+     "SNIPE",
+     "BOMBARD",
+     "SHRED",
+     "REDIRECT",
+     "MEND",
+     "TRAP",
+     "RATE"
+    ]
+   ],
+   "text": "A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits.",
+   "fn": "$fn:AM.CHAINS.ECON + COMBO.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_econ_combo",
+      "n": {
+       "lv": "chEconPay"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HELD + BOMBARD",
+   "need": [
+    [
+     "SLOW",
+     "BLOCK",
+     "REDIRECT"
+    ],
+    [
+     "BOMBARD"
+    ]
+   ],
+   "text": "A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3).",
+   "fn": "$fn:AM.CHAINS.HELD + BOMBARD.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_held_bombard",
+      "n": {
+       "lv": "chHeldMul"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "PIN + SNIPE",
+   "need": [
+    [
+     "SLOW",
+     "BLOCK",
+     "REDIRECT"
+    ],
+    [
+     "SNIPE"
+    ]
+   ],
+   "text": "A SNIPE hit on the HELD front unit of a path deals +6. A Heavy resists SNIPE (-1) until it is exposed or stripped.",
+   "fn": "$fn:AM.CHAINS.PIN + SNIPE.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_pin_snipe",
+      "n": {
+       "lv": "chPin"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REDIRECT + HELD",
+   "need": [
+    [
+     "REDIRECT"
+    ],
+    [
+     "BOMBARD",
+     "SNIPE",
+     "BLOCK"
+    ]
+   ],
+   "text": "A unit sent onto another path by a Gate loses 1 move, so it is HELD on the longer way (the chains above then apply).",
+   "fn": "$fn:AM.CHAINS.REDIRECT + HELD.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_redirect_held",
+      "n": {
+       "lv": "chRedirSlow"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHRED + ANY",
+   "need": [
+    [
+     "SHRED"
+    ],
+    [
+     "SNIPE",
+     "BOMBARD",
+     "SLOW",
+     "BLOCK",
+     "DAMAGE",
+     "TRAP",
+     "RATE"
+    ]
+   ],
+   "text": "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it.",
+   "fn": "$fn:AM.CHAINS.SHRED + ANY.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_shred_any",
+      "n": {
+       "lv": "chExposePct"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SUPPORT + REACH",
+   "need": [
+    [
+     "SUPPORT"
+    ],
+    [
+     "SNIPE",
+     "BOMBARD"
+    ]
+   ],
+   "text": "A SNIPE or BOMBARD weapon whose reach (from a Spotter, Uplink, Beacon or Relay Mast) covers 2 paths it could not cover without it deals +1 a hit.",
+   "fn": "$fn:AM.CHAINS.SUPPORT + REACH.tx",
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_support_reach",
+      "n": {
+       "lv": "chSupDmg"
+      }
+     }
+    ]
+   },
+   "object_type": "CHAIN_SEAM",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

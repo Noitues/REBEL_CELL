@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FwCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_card_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+converts_to = ""
+cost = 0
+cost_x = true
+display_name = "SURGE X"
+exhaust = false
+face = {
+"attack": "+X",
+"defend": "+X",
+"duration": "",
+"heal": "+X",
+"line": "SPENDS ALL ENERGY",
+"multiplier": "",
+"rewrites": "",
+"status": "+X",
+"timing": ""
+}
+family = "ENERGY"
+id = &"fw_card_surge"
+is_status = false
+kind = "KIND_BUFF"
+only_on = ""
+plays_as = "buff"
+proto_id = "SURGE"
+rarity = "U"
+readings = PackedStringArray()
+rule_text = "Spends all your energy: +1 per energy."
+tags = PackedStringArray()
+target = "TG_OWN_WEDGE"

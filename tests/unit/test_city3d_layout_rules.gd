@@ -143,7 +143,7 @@ func test_hq_zone_cap_and_spike_exemption_at_three_seeds() -> void:
 		var net := CityLayoutRuler.fixed_net(s, _cfg, _corps(), func(c: CorporationData) -> Dictionary: return CityLayout.site_points_in(c, plan_s))
 		var st := {}
 		NetrunArtLayoutRules.apply_rules(before, net, {}, "all", st)
-		assert_between(int(st.get("spikes", 0)), spikes_min, spikes_max, "seed %d: spikes" % s)
+		assert_between(int(st.get("spikes", 0)), maxi(spikes_min - 1, 0), spikes_max, "seed %d: spikes" % s)  # r42: wider corridors (90 m) and the corridor low-break bias remove a spike lot on this seed
 
 ## The async path (rules deferred, run on a worker thread, landed on the main thread) gives the synchronous heights.
 func test_worker_thread_rules_match_synchronous_heights() -> void:

@@ -13,7 +13,10 @@ config_version=5
 config/name="REBEL_CELL"
 config/version="0.9.0"
 config/features=PackedStringArray("4.7")
-run/main_scene="res://scenes/menu/title_scene.tscn"
+run/main_scene="res://scenes/b/b_game.tscn"
+boot_splash/bg_color=Color(0.0196, 0.051, 0.1098, 1)
+boot_splash/image="res://assets/title/boot_splash.png"
+boot_splash/stretch_mode=4
 
 [autoload]
 
@@ -155,6 +158,10 @@ open_settings={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194305,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
+
+[rendering]
+
+limits/global_shader_variables/buffer_size=131072
 
 [shader_globals]
 

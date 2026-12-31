@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "DEADHAND"
+cls = "SAPPER"
+cost_line = "When played, your weakest wedge loses 2 health (never below 1)."
+cost_when = "play"
+display_name = "DEAD HAND"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_dead"
+kind = "UNIQUE"
+line = "When the corp takes a wedge of yours, the corp wedges on both sides of it take 3 first (block does not stop it)."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_DEAD"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

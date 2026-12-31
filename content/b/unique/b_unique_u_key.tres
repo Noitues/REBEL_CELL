@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="BUniqueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_unique_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "MASTER KEY"
+build = "CLASS"
+class_id = "HACKER"
+cost_kind = "start"
+cost_n = 2
+cost_status = "FRAGILE"
+cost_card = ""
+cost_text = "you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)"
+effect_text = "SPLICE takes a corp segment of any integrity, costs 0 and draws 1."
+ops = {
+"power": [{
+"op": "rule_mod",
+"rule": "splice_any_hp",
+"tag": "splice"
+}, {
+"op": "cost_mod",
+"set": 0,
+"tag": "splice",
+"which": "tag"
+}, {
+"if": {
+"c": "card_has_tag",
+"tag": "splice"
+},
+"on": "play.after",
+"op": "trigger",
+"then": [{
+"n": {
+"lv": "uKeyDraw"
+},
+"op": "draw"
+}, {
+"n": {
+"lv": "uKeyEn"
+},
+"op": "energy",
+"when": "now"
+}]
+}]
+}
+text_base = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
+text_up1 = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. Costs 0. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
+id = &"b_unique_u_key"
+proto_id = "U_KEY"

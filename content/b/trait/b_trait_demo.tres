@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BTraitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_trait_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEMO"
+text = "Barricades from its weapons +3 hp; splash and blasts +1 damage."
+signature_for = PackedStringArray("FIXER", "SAPPER")
+ops = {
+"base": [{
+"field": "wall",
+"if": {
+"c": "r_has",
+"field": "wall"
+},
+"mode": "add",
+"n": 3,
+"op": "r_act"
+}, {
+"field": "blast",
+"if": {
+"c": "r_has",
+"field": "blast"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}, {
+"field": "splash_add",
+"if": {
+"c": "r_has",
+"field": "splash"
+},
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_trait_demo"
+proto_id = "DEMO"

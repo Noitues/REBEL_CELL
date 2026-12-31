@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BDeviceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_device_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Sentry"
+abbr = "SEN"
+color = "#9be564"
+cost_lever = "dcSentry"
+hp_lever = "devHp"
+job = "a gun beside the road"
+rar = 2
+text = "Stands BESIDE the road. Fires one shot of 2 a tick at the unit nearest the Safehouse within 2 cells of it, on ANY path, all raid, no operator needed. It does not need ammo, but Wreckers smash it. A TINKER next to it adds 1 damage; a Beacon adds its damage too."
+roles = PackedStringArray("SNIPE")
+signature_for_classes = PackedStringArray()
+ops = {
+"base": [{
+"n": {
+"lv": "devSentryDmg"
+},
+"op": "rule_mod",
+"rule": "r_dev_sentry"
+}]
+}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = "KINETIC"
+strong_vs = PackedStringArray("FLANK")
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("MARK")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+id = &"b_device_sentry"
+proto_id = "SENTRY"

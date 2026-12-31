@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BModData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_mod_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Long Barrel"
+cost = 2
+rar = 1
+text = "+1 reach (any shooting or jamming weapon). Partners: NEST, LOCKDOWN."
+ops = {
+"base": [{
+"field": "rng",
+"mode": "add",
+"n": 1,
+"op": "r_act"
+}]
+}
+rarity5 = "COMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray("DRAW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+id = &"b_mod_reach"
+proto_id = "REACH"

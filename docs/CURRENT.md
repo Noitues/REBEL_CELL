@@ -136,6 +136,7 @@ Nothing is open now.
 - Memory of the graphics card, measured on a software driver with Vulkan, so a guide: World about 420 MB at 1080p and 1.1 GB at 4K, raid about 390 MB and 1.1 GB. **Speed is unknown until it is measured on a real card** (`tools/transition_lab/world_lab.tscn -- --measure`).
 - Frame cost on a real graphics card: the command stands beside the table in `storyboards/transitions/city_built.md`. Nobody has measured it yet.
 - The whole test suite once on this branch before anything goes to `main`.
+- `test_city_pg2` compares with digests pinned on Windows and is red on Linux, in `port-campaign-b` alone too. The pinned values stay (orchestrator, 31 December). `test_playtest_tools` needs a Windows library.
 
 ## When the designer's branches arrive
 - [ ] Look at size first; read single files, do not fetch `art-pass` whole (over 2.7 GB).

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BWheelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_wheel_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "THROTTLE [counters: DRAW]"
+layout = "CACHE:2,NODE:3,TURRET:3,ICE:1,RELAY:1,FIREWALL:1"
+layout_counts = {
+"CACHE": 2,
+"FIREWALL": 1,
+"ICE": 1,
+"NODE": 3,
+"RELAY": 1,
+"TURRET": 3
+}
+plan_id = ""
+plan_steps = PackedStringArray()
+wall_rule = ""
+wall_param = 0
+seal_rule = ""
+seal_param = 0
+rule_fixed = 0
+beaten_by_builds = PackedStringArray("DRAW")
+is_counter_wheel = true
+is_new_kind = false
+crush_type = ""
+hp = 0
+counters = "DRAW"
+how = ""
+how_to_beat = [{
+"answers": ["OVERLOAD", "SHRAPNEL", "SPLICE"],
+"build": "DRAW",
+"weak": "Cycling does no damage by itself; THROTTLE limits draws."
+}]
+wst = PackedStringArray()
+rule = "THROTTLE: while any corp CACHE stands, your payloads draw at most 1 payloads a turn in total. Take the CACHEs (2 integrity) first."
+cnt = {
+"k": "throttle"
+}
+retake = ""
+reboot_type = ""
+sig_plan = false
+spins_back = false
+brood = false
+id = &"b_wheel_throttle"
+proto_id = "throttle"

@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SHOCKWAVE"
+cost = 2
+cost_up1 = 2
+cost_up2 = 1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "uncommon"
+kind = "SPLASH"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("SAPPER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("SPLASH")
+builds_v18 = PackedStringArray("SPLASH")
+price_credits = 12
+text_base = "Every corp segment takes 1 damage plus 1 for each EXPOSED turn on it (area). Partners: EXPOSE, OPEN WIDE, FEINT."
+text_up1 = "Every corp segment takes 2 damage plus 1 for each EXPOSED turn on it (area). Partners: EXPOSE, OPEN WIDE, FEINT."
+text_up2 = "Every corp segment takes 2 damage plus 1 for each EXPOSED turn on it (area). Partners: EXPOSE, OPEN WIDE, FEINT. ++: costs 1."
+has_ok_rule = true
+has_why = false
+nm = ""
+ops = {
+"base": [{
+"n": {
+"sum": [{
+"add": 0,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up1": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}],
+"up2": [{
+"n": {
+"sum": [{
+"add": 1,
+"lv": "b18Shock"
+}, {
+"count": "seg_exposed"
+}]
+},
+"op": "hit",
+"sel": "corp_all"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}], [{
+"c": "exists",
+"sel": "corp_all"
+}]]
+ops_power = []
+ops_tags = PackedStringArray("aoe")
+tags = PackedStringArray("aoe")
+ops_tgt_hp_max = []
+why = ""
+up2_rider = ""
+unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray("AREA")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_shockwave"
+proto_id = "SHOCKWAVE"
