@@ -22,6 +22,7 @@ uniform vec4 crossing; // a JAM's: world x, z, how far its road is wet, and whet
 uniform vec2 signal; // where its traffic light begins in the wet (metres from the middle, to the right and towards the camera)
 uniform vec3 signal_tone : source_color = vec3(0.0); // what it shows
 uniform float signal_lit = 0.0; // 0: it is out
+uniform float lamp_high = 24.0; // metres
 uniform vec4 stands[12]; // units (world x, z, reach): no lamp post hides one
 varying vec3 at;
 
@@ -62,6 +63,9 @@ void fragment() {
 		for (int i = 0; i < 12; i++) {
 			if (stands[i].z <= 0.0) continue;
 			vec3 q = at - eye * ((at.y - stands[i].z * 0.55) / eye.y); // where this point is seen against a unit
+			vec2 foot = UV * metre - eye.xz * (-stands[i].z * 0.55 / eye.y), head = foot - eye.xz * (lamp_high * metre / eye.y); // and where all of its post is
+			vec2 up = head - foot;
+			if (distance(foot + up * clamp(dot(stands[i].xy - foot, up) / dot(up, up), 0.0, 1.0), stands[i].xy) < stands[i].z * 0.85) discard; // no stump of it is left in the foam
 			if (at.y > stands[i].z * 0.55 && distance(q.xz, stands[i].xy) < stands[i].z * 0.85) discard;
 		}
 	}

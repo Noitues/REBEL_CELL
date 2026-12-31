@@ -145,6 +145,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"far_tone", look.asphalt)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"road_half", look.road_lane)
 	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"lamp_step", look.lamp_step)
+	(_mats["road"] as ShaderMaterial).set_shader_parameter(&"lamp_high", look.lamp_high)
 	for key: String in ["street", "plan"]:
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"asphalt", look.asphalt)
 		(_mats[key] as ShaderMaterial).set_shader_parameter(&"plan_fill", look.plan_fill)
