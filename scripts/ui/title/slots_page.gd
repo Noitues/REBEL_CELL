@@ -7,7 +7,7 @@ signal delete_pressed(slot: int)
 signal new_pressed(slot: int)
 signal back_pressed
 
-const WAITS := "A CAMPAIGN SAVED BEFORE THE SLOTS WAITS: IT TAKES THE NEXT FREE ONE."
+const WAITS := "A campaign saved before the slots waits: it takes the next free one."
 
 var files: Array[SlotFile] = []
 
@@ -17,14 +17,10 @@ func _init(slots: BSaveSlots, old_waits: bool) -> void:
 	add_theme_constant_override(&"separation", UiTheme.SP_M)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var all := range(1, BSaveSlots.COUNT + 1)
-	var filed := all.filter(func(slot: int) -> bool: return not slots.is_free(slot)).size()
-	var win := CrtWindow.new("CAMPAIGN SLOTS  //  %d OF %d FILED" % [filed, BSaveSlots.COUNT])
-	win.name = "Slots"
-	add_child(win)
 	var row := HBoxContainer.new()
 	row.name = "Files"
 	row.add_theme_constant_override(&"separation", UiTheme.GUTTER)
-	win.body.add_child(row)
+	add_child(row)
 	for slot: int in all:
 		var f := SlotFile.new(slot, slots.summary(slot))
 		f.load_pressed.connect(load_pressed.emit)
@@ -33,13 +29,19 @@ func _init(slots: BSaveSlots, old_waits: bool) -> void:
 		row.add_child(f)
 		files.append(f)
 	if old_waits:
-		var l := Chrome.caps_label(WAITS, UiTheme.CAPTION, Palette.TEXT_MID)
+		var l := NotebookPieces.pen(WAITS, TitlePaper.WORD_PX, 0.0, Palette.PAPER)
 		l.name = "OldSave"
-		win.body.add_child(l)
-	var back := Button.new()
+		add_child(l)
+	var back := SlotsPage.marker("BACK")
 	back.name = "Back"
-	back.text = "BACK"
-	back.theme_type_variation = &"MenuItem"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(back_pressed.emit)
 	add_child(back)
+
+
+## Words in marker on the night that can be pressed: they light up under the pointer.
+static func marker(words: String) -> Button:
+	var b := TitlePaper.line(words)
+	for ink: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		b.add_theme_color_override(ink, Palette.PAPER)
+	return b

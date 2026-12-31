@@ -21268,3 +21268,13 @@ Ruled by the orchestrator, 2026-12-31:
 - `CityViewModel`: `power_names` (default: J2.12's five) and `asked` in `crew` (they stand at the place just won and are asked whether they stay: no padlock). `CityHandPhoto` reads `asked`.
 - A level that can go to anybody shows its chevrons on every photo in the hand. Only the sign is pressed (`AnswerView.level_pressed`); a press on the photo still takes it up to be sent.
 - What waits to be chosen is read from the facts each time the view gets new ones, so a loaded game shows it too.
+
+## 2026-12-31 - The title is the port's menu, with three slots (storyboard group "doors", slice 5; orchestrator)
+
+- **Slots:** `campaign_b_1.save` to `_3.save`, each in the port's own format (`BSaveSlots`). The single `campaign_b.save` of before goes into the first free slot once and is never deleted; with all slots taken it waits, and the slots page says so.
+- **Words and paper:** the sticker is the button. BREACH says CONTINUE beside it, OVERTHROW says NEW CAMPAIGN, both in marker. MORE, the campaign saved last and the choice of the city are pages of the cell's notebook (`TitlePaper`, cobalt pen, highlighter under the pointer). No terminal frame is left on the title.
+- **No cut:** START, CONTINUE, MAIN MENU and RESTART CAMPAIGN are flights (`RunBridge`). The page that asks for the first operative lies over the city, not over the painted safehouse, because title, page and map are one picture then.
+- **No wait over the roofs:** the street of a run that is open is built while the player looks at the title.
+- **The end of a campaign** (screen `end`) is `CampaignEndView` with the adapter `EndCampaign`; the port's own end page stays for a computer that cannot draw the city. NEW CAMPAIGN on the file takes the next free slot, or its own when there is none.
+- **RESTART FIGHT / RAID / CAMPAIGN** are set by `BGame` and keep the slot. The campaign that starts again has the same seed.
+- **Open for the designer:** may the first pick lie over the live city, as it does now?

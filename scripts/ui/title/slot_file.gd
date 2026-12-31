@@ -58,10 +58,8 @@ func _init(p_slot: int, p_summary: Dictionary) -> void:
 	add_child(foot)
 	if summary.is_empty():
 		_say("NO CAMPAIGN FILED HERE YET.", Palette.TEXT_MID)
-		new_button = Button.new()
+		new_button = SlotsPage.marker("NEW CAMPAIGN")
 		new_button.name = "New"
-		new_button.text = "NEW CAMPAIGN"
-		new_button.theme_type_variation = &"MenuItem"
 		new_button.pressed.connect(func() -> void: new_pressed.emit(slot))
 		foot.add_child(new_button)
 		return

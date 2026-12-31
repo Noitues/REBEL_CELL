@@ -174,11 +174,12 @@ func test_breach_goes_down_into_the_run_that_is_open_and_the_way_home_ends_at_th
 	assert_eq(_text(game.gs), text, "exactly as it was saved")
 	assert_not_null(game.stage.view, "in its street")
 	assert_eq(game.save_path, game.slots.path_of(3))
+	var street := _world().street
 	game._to_title()
 	assert_not_null(RunBridge.under_way(), "by a flight, not by a cut")
 	await _landed()
 	assert_true(_world().shown().same_as(_title().city.title))
-	assert_null(_world().street, "nobody sees the street any more")
+	assert_false(is_instance_valid(street), "the street it came from is gone")
 	assert_null(game.gs)
 	assert_eq(_read(3), text)
 
@@ -277,3 +278,20 @@ func test_a_fight_and_the_campaign_can_be_started_again_from_the_pause() -> void
 	assert_eq(game.save_path, game.slots.path_of(1), "in its own slot")
 	assert_null(_world().street)
 	assert_almost_eq(_world().shown().pitch, _world().look.pitch_deg, 0.01, "the camera went up to the city with it")
+
+
+func test_the_street_breach_goes_down_to_is_built_under_the_title() -> void:
+	_put(1, _at(BCampaignState.SCREEN_NETRUN))
+	_start()
+	assert_not_null(_world().street, "it is on its way before anybody presses")
+	assert_true(_world().shown().same_as(_title().city.title), "the camera does not move for it")
+	var street := _world().street
+	_title().press_continue()
+	await _landed()
+	assert_same(_world().street, street, "the same one is gone down to")
+
+
+func test_every_sticker_says_in_plain_words_what_it_does() -> void:
+	var says: Array = _title().page.find_children("Word", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_eq(says, ["CONTINUE", "NEW CAMPAIGN"])
+	assert_eq(_title().find_children("*", "CrtWindow", true, false).size(), 0, "no frame is left on the title")

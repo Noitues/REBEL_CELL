@@ -41,6 +41,12 @@ func has(key: String) -> bool:
 	return key != "" and _there.get("key", "") == key
 
 
+## The campaign `key` as it waits here; null when it is not there or could not be loaded. Only to be read.
+func look_at(key: String) -> BCampaignSession:
+	var out: Variant = (_there["out"] as Dictionary).get("gs") if has(key) else null
+	return out if out is BCampaignSession else null
+
+
 ## The campaign `key`, handed over once: a `BCampaignSession`, or why it could not be loaded ({why, text}); null when it is not there.
 func take(key: String) -> Variant:
 	if not has(key):

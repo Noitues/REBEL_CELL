@@ -4,7 +4,6 @@ extends Control
 ## one), the MORE list, the PROFILE of that campaign, the ON AIR ticker, over the World under the Core (`TitleCity`). It leaves by a flight only: to the
 ## city view, down into the street of the run that is open, over to the Core for a new campaign. It touches no session itself; `BGame` does.
 
-const LINE_PAD := 5.0
 const LOOK := preload("res://content/config/b_title_look.tres")
 const VERB_BREACH := &"breach"
 const VERB_OVERTHROW := &"overthrow"
@@ -18,13 +17,14 @@ const PAGE_MARGIN := Vector2(40, 22)
 const GAP_SIGN := 4
 const MORE_W := 300.0
 const PROFILE_W := 290.0
-const MORE_STEP := UiTheme.BODY
-const MORE_ROW_SEP := -4
-const HINT_GAP := 12.0
-const KEY_HINT_OFFSET := -8
 const FOOT_GAP := 6.0
-const PROFILE_H_GAP := 28
-const PROFILE_V_GAP := 4
+const PROFILE_H_GAP := 14
+const MORE_LIES := 4411
+const PROFILE_LIES := 4417
+## What each sticker does, in plain words.
+const SAYS := {&"breach": "CONTINUE", &"overthrow": "NEW CAMPAIGN"}
+const SAYS_PX := 24
+const SAYS_GAP := -4
 const PLAN_SEPARATION := 8
 const PAGE_BOX_GAP := 6
 const VERB_PX := 36.0
@@ -34,7 +34,6 @@ const TITLE_STICKER_TILT := -3.0
 const MOTTO_TILT := 3.0
 ## The menu goes so fast (seconds) when the camera leaves the title.
 const LEAVE_SECONDS := 0.15
-const SCRIM_PANELS: Array[String] = ["TerminalWindow"]
 
 var game: BGame = null
 ## What BREACH goes on with (`BSaveSlots.summary`; {}: nothing).
@@ -88,9 +87,24 @@ func setup(g: BGame) -> void:
 	add_to_group(Fx.LIGHTS)
 	show_main()
 	if not summary.is_empty():
-		game.loader.ask_saved(_path(slot))  # BREACH does not wait for it
+		game.loader.made.connect(_ready_street)
+		_ready_street(game.loader.ask_saved(_path(slot)))  # BREACH does not wait for it
 	if city != null and (Motion.animating() or _bridge != null and _bridge.again >= 0):
 		_after_city()
+
+
+## The street of the run that BREACH goes down into is built while the player looks at the title: otherwise the camera has to wait over the roofs for it.
+func _ready_street(key: String) -> void:
+	var bridge := RunBridge.under_way()
+	if bridge != null and bridge.is_inside_tree() and page_name != FLIGHT:  # the street it comes from goes first
+		bridge.tree_exited.connect(_ready_street.bind(key), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	var gs := game.loader.look_at(key)
+	if city == null or gs == null or page_name == FLIGHT or not gs.c.screen in BCampaignSession.STREET_SCREENS or not is_inside_tree():
+		return
+	var run := RunOnStreet.of(gs)
+	if RunBridge.takes(run):
+		RunWorld.route(run, get_viewport_rect().size)
 
 
 func _open_city() -> void:
@@ -160,7 +174,6 @@ func _set_page(p: Control, called: StringName) -> void:
 	_margin.add_child(p)
 	ticker.visible = called == MAIN
 	_scrim.show()
-	UiScrimPools.mark_panels_in(p, SCRIM_PANELS, false)
 	if called == SLOTS:
 		UiScrimPools.mark_panel(p, true, false)
 	UiSpillShadows.mark_verb_stickers_in(p)
@@ -334,6 +347,7 @@ func _set_off(from: Vector2) -> void:
 	var run := RunOnStreet.of(game.gs) if game.gs.c.screen in BCampaignSession.STREET_SCREENS else null
 	if run != null and RunBridge.down(self, city, from, run, game.refresh, game.stage.is_ready):
 		return
+	city.world.drop_street()  # one that was made ready for another campaign
 	if game.gs.c.screen == BCampaignState.SCREEN_END:
 		if RunBridge.across(self, _open_end):
 			return
@@ -450,16 +464,14 @@ func _build_verbs(rows: Control) -> void:
 		var slot := v.get_parent() as Control
 		slot.custom_minimum_size = Vector2(w, h)
 		v.position = Vector2(0, (h - v.size.y) * 0.5)
-		var sl := slot.get_node_or_null("SaveLine") as Label
-		if sl != null:
-			# beside the sticker, centered on its row: the rows keep the plate's pitch, so a line under it would sit on OVERTHROW
-			sl.position = Vector2(w + UiTheme.SP_M, (h - sl.get_combined_minimum_size().y) * 0.5)
+		var says := slot.get_node("Says") as Control  # beside it: the rows keep the plate's pitch, so words under it would lie on the next sticker
+		says.position = Vector2(w + UiTheme.SP_M, (h - says.get_combined_minimum_size().y) * 0.5)
 
 
-## The save line under BREACH: "SLOT 1 // Solace // FIGHTS 3 // HEAT 40" (the save's own digest).
+## The campaign BREACH goes on with, in a few words.
 func _continue_line() -> String:
-	var corp := String((load("res://content/config/b_city_config.tres") as BCityConfigData).corp)
-	return " // ".join(PackedStringArray(["slot %d" % maxi(1, slot), corp, "fights %d" % int(summary["fights"]), "Heat %d" % int(summary["heat"])]))
+	var where := "slot %d,  " % slot if slot > 0 else ""
+	return where + "%d fights,  Heat %d" % [int(summary["fights"]), int(summary["heat"])]
 
 
 ## One numbered verb row: the sticker alone (it takes focus). `line` is the small save line under it ("" = none).
@@ -482,106 +494,67 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(s)
-	if line != "":
-		var l := Label.new()
-		l.name = "SaveLine"
-		l.text = line
-		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_override("font", Palette.body())
-		l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		l.add_theme_color_override("font_color", Palette.TEXT_HI)
-		var plate: GlassPanel = BHqLook.glass(BHqLook.cyan(), GlassPanel.FILL, LINE_PAD)  # CO2-b6: a kit chip, not a floating plain line
-		l.add_theme_stylebox_override("normal", plate)
-		slot.add_child(l)
+	slot.add_child(_says(id, line))
 	row.add_child(slot)
 	rows.add_child(row)
 	verbs[id] = s
 	return s
 
 
-## MORE: the rest of the menu with its key hints. A row with no screen behind it in Campaign B shows disabled, with no hint.
-func _more_window() -> CrtWindow:
-	var more := CrtWindow.new(tr("MORE"))
+## What the sticker does, in marker beside it, and `line` small under it ("": nothing).
+func _says(id: StringName, line: String) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = "Says"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", SAYS_GAP)
+	var ink := Palette.PAPER if line != "" or id != VERB_BREACH else Palette.TEXT_LO
+	for it: Array in [[SAYS[id], SAYS_PX, "Word"], [line, TitlePaper.SMALL_PX, "SaveLine"]]:
+		if it[0] == "":
+			continue
+		var l := NotebookPieces.pen(it[0], it[1], 0.0, ink)
+		l.name = it[2]
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		Chrome.keyline(l)
+		box.add_child(l)
+	return box
+
+
+## MORE: the rest of the menu on a page of the notebook, each line with its key.
+func _more_window() -> TitlePaper:
+	var more := TitlePaper.new("MORE", MORE_W, MORE_LIES)
 	more.name = "More"
-	more.tag_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "dev")
-	more.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	more.custom_minimum_size.x = MORE_W
-	var box := more.body
-	box.name = "MoreList"
-	box.add_theme_constant_override("separation", MORE_ROW_SEP)
+	more.body.name = "MoreList"
 	if not game.own_file():
-		_row(box, &"slots", "Campaign slots", show_slots, "C", "The three campaigns: start, load or delete.")
-	_row(box, &"logs", "Open log folder", open_logs, "L", "The session logs, one file for each campaign.")
-	_row(box, &"options", tr("Options"), show_options, "O", tr("Video, sound, keys, effects."))
-	_row(box, &"quit", tr("Quit"), confirm_quit, tr("ESC"), tr("Leave REBEL_CELL (asks first)."))
-	MenuMotion.attach(box)
+		_row(more.body, &"slots", "Campaign slots", show_slots, "C", "The three campaigns: start, load or delete.")
+	_row(more.body, &"logs", "Open log folder", open_logs, "L", "The session logs, one file for each campaign.")
+	_row(more.body, &"options", "Options", show_options, "O", "Video, sound, keys, effects.")
+	_row(more.body, &"quit", "Quit", confirm_quit, "ESC", "Leave REBEL_CELL (asks first).")
 	return more
 
 
-## One MORE line: CAPS words, the key hint at the right. No `on_pressed` = disabled, and no hint.
-func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint: String, tip: String) -> void:
-	var b := Button.new()
+func _row(box: Control, id: StringName, text: String, on_pressed: Callable, key: String, tip: String) -> void:
+	var b := TitlePaper.line(text, key)
 	b.name = String(id).capitalize()
-	b.text = text.to_upper()
-	b.custom_minimum_size = Vector2(MORE_W * 0.5, 0)
-	b.theme_type_variation = &"MenuItem"
-	b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())  # A-217: focus is the peel curl only, no lime box
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override(&"font", Chrome.caps_font(MORE_STEP))
-	b.add_theme_font_size_override(&"font_size", Chrome.px(MORE_STEP))
-	b.add_theme_color_override(&"font_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_focus_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_disabled_color", Palette.TEXT_LO)
-	b.add_theme_icon_override(&"icon", ImageTexture.new())
-	b.set_meta(UiFocus.META_NO_SCALE, true)
-	if on_pressed.is_valid():
-		b.pressed.connect(on_pressed)
-		UiTip.note(b, UiTip.fold(tip))
-		var h: Control = InputPrompt.make_plate("[%s]" % hint)  # CO2-b7: the HUD's bordered key chip
-		h.name = "KeyHint"
-		h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE)
-		h.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		h.offset_right = KEY_HINT_OFFSET
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(h)
-		# The line keeps room for its key hint: the words never run under it.
-		var f := b.get_theme_font(&"font")
-		var sb := b.get_theme_stylebox(&"normal")
-		var words := f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Chrome.px(MORE_STEP)).x
-		b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(words + sb.get_margin(SIDE_LEFT) + h.get_combined_minimum_size().x + HINT_GAP - h.offset_right))
-	else:
-		b.disabled = true
+	b.pressed.connect(on_pressed)
+	UiTip.note(b, UiTip.fold(tip))
 	box.add_child(b)
 	more_rows[id] = b
 
 
-## The saved campaign at a glance: numbers read from the save's digest, in the terminal mono. Shown only with a save.
-func _profile_window() -> CrtWindow:
-	var win := CrtWindow.new(tr("PROFILE // THE CELL"))
+## The saved campaign at a glance, out of the save's own digest. Only with a save.
+func _profile_window() -> TitlePaper:
+	var win := TitlePaper.new("THE CELL", PROFILE_W, PROFILE_LIES)
 	win.name = "ProfileTags"
-	win.custom_minimum_size.x = PROFILE_W
 	var grid := GridContainer.new()
 	grid.name = "Tags"
-	grid.columns = 2
+	grid.columns = 4
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grid.add_theme_constant_override("h_separation", PROFILE_H_GAP)
-	grid.add_theme_constant_override("v_separation", PROFILE_V_GAP)
-	var items := [[tr("SEED"), str(int(summary["seed"]))], [tr("CLAIMED"), str(int(summary["claimed"]))],
-		[tr("FIGHTS"), str(int(summary["fights"]))], [tr("RAIDS"), str(int(summary["raids"]))],
-		[tr("CREW"), str(int(summary["crew"]))], [tr("HQ"), "%d / %d" % [int(summary["hq"]), int(summary["hq_max"])]]]
-	for it in items:
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 0)
-		var cap := Chrome.caps_label(String(it[0]), UiTheme.CAPTION, Palette.TEXT_MID)
-		cap.name = "Caption"
-		cell.add_child(cap)
-		var value := Chrome.caps_label(String(it[1]), UiTheme.TITLE, Palette.TEXT_HI)
-		value.name = "Value"
-		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		cell.add_child(value)
-		grid.add_child(cell)
+	grid.add_theme_constant_override("v_separation", 0)
+	for it: Array in [["Seed", summary["seed"]], ["Sites", summary["claimed"]], ["Fights", summary["fights"]], ["Raids", summary["raids"]],
+			["Crew", summary["crew"]], ["HQ", "%d / %d" % [int(summary["hq"]), int(summary["hq_max"])]]]:
+		grid.add_child(TitlePaper.pen(it[0], TitlePaper.SMALL_PX, true))
+		grid.add_child(TitlePaper.pen(it[1] if it[1] is String else str(int(it[1])), TitlePaper.WORD_PX))
 	win.body.add_child(grid)
 	return win
 
