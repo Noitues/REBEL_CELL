@@ -2,6 +2,39 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## `a9180cccb`: batch 30, raid upgrades in, weapons and traits out, health words gone (base: hub batch 29 `1a3cbdab0`)
+**Please look at first**
+- **Every page before and after:** `docs/storyboards/raid/gains.md`, pictures in `gains/`, 1920x1080, same campaign, no captions, ready for the critics.
+- **Four defaults of mine, in DECISIONS, not ruled by the designer:** the pick before the first raid is asked only after the first run (the browser asks at once); TAKE NONE is allowed; the ARMORY sells pieces before a raid is called too; who has no room chooses what goes.
+- Tests: 621 in 88 scripts, 0 failing (all scripts that make a city campaign, open these pages or load a save, and all goldens). Not the whole fast tier.
+
+**What changed for a new campaign.** `upgrades_won` is on. One of three upgrades: before the first raid, for a tier 2 or 3 site, for a very good raid. The sheet lies over the city and nothing else can be pressed under it; clicked through in the running game. Nothing sells or pays a weapon, device, slot, INVENTORY, DEPOT or VAULT; FAST LEARNER and TRAINER are not offered.
+**An old save** (format 14 or less) opens unchanged, with its weapons and its Armory, and stays so when saved again. `test_raid_b_upgrades` holds both, `test_raid_gain_sheet` the pages.
+**Health:** HP is gone from ROSTER and from the class line in the ARCHIVE. OVERVOLT has no health sentence on any page. ECHO CHAMBER, FIRST STRIKE and heals were right already.
+**BENCH / FIELD stays:** who is benched is not in the raid, helps in fights and pays through BENCH talents.
+**Panels' question, by name:** BARRICADE, MINE, TAR, SHOCK FENCE, DECOY, BEACON, SENTRY, INVENTORY, DEPOT, VAULT: no effect anywhere but in the old raid. All out. REPAIR HQ and DEFLECT HEAT work and stay. Panels has the same answer; ROSTER's cells and the first operative's page needed nothing.
+
+**Easier or harder? A little easier.** So far 40 of 100 seeds, each played with the switch on and off (80 campaigns; the rest is running and will be added here). Every fight is won for the bot, every raid is the best of 40 tries by rule.
+
+| | on | off |
+|---|---|---|
+| Campaigns won | 40 of 40 | 40 of 40 |
+| Raids held (all burned) | 11 of 92 | 7 of 95 |
+| First raid: two thirds or more burned | 36 of 40 | 33 of 40 |
+| First raid / second raid: evidence left | 8.2 / 73.0 | 10.9 / 76.6 |
+| HQ left at the end, of 20 | 11.4 | 10.2 |
+
+- **"Campaign won" says nothing here:** with fights won for it the bot always gets there.
+- **The second raid was never held, nor two thirds burned, with or without upgrades.** The bot meets it with a full crew of four, but with 270 to 400 credits unspent: it buys no pieces. Whether pieces turn it is the next thing I measure.
+
+**Open**
+- The sheet's rank II words lose their subject: LIGHTS OUT says only "They last longer or reach further still." They come from the raid's word book. I left them.
+- STICKY's card has a round black badge (a bomb): older than this batch, but the designer wants no black circles.
+- The ARCHIVE has no file UPGRADES yet.
+- Every weapon still is drawn when somebody is made, unseen: else the dice of the crew would move.
+- The exported game's whole raid and run: world has offered to play it and I agreed. My walk is `tools/playtest/exported_walk.py`.
+- hold's clean-up script: no hash seen yet, so not run.
+
 ## `668d65554`: the exported game runs; uniques and healing tell the truth (base: hub batch 28 `1df95d010`)
 **Please look at first**
 - **One test is red until your `Png16` move is in:** `test_export_no_tools_reads` names exactly that class and nothing else. With the file moved to `scripts/city3d/` (tried, not committed) it is green, and the game was exported that way. Everything else that `check.py pre` chose is green.

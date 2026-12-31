@@ -198,6 +198,12 @@ func _ground() -> void:
 			model.near.append(place)
 	for place in lies:
 		IdSort.sort_ids(lies[place])
+	if not _rules.c.raids.is_empty():
+		for id: String in _rules.c.raids.back().get("sitesLost", []):
+			var place := place_of(id).x
+			if place in model.gone and not place in model.scars:
+				model.scars.append(place)
+	IdSort.sort_ids(model.scars)
 	for place in model.gone:  # one of its sites is lost: the place is
 		model.ours.erase(place)
 	IdSort.sort_ids(model.ours)

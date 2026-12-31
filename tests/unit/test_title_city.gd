@@ -96,7 +96,10 @@ func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 	assert_eq(c.world.core.strength(), 0.0, "the Core is out first")
 	var ours := c.world.reach(CityViewModel.HOME, c.world.at(CityViewModel.HOME)) * c.world.look.metre
 	assert_gt(c.world._fronts[CityViewModel.HOME].z, ours * 0.5, "ours still burns")
+	var wall := c.world.build_house().materials[0]
+	assert_eq(float(wall.get_shader_parameter(&"lights_out")), 0.0, "and so our wall stands in its light")
 	c.go_dark(1.0)
+	assert_eq(float(wall.get_shader_parameter(&"lights_out")), 1.0, "our own wall is as dark as those beside it")
 	for id: int in _campaign.sites:
 		assert_eq(c.world._fronts[id].z, 0.0, "%d is out" % id)
 

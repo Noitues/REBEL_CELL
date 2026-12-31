@@ -78,9 +78,15 @@ extends Resource
 ## The rows on the right page: where they start, how far apart they are, the piece, and the words beside it.
 @export var rows_at := Vector2(34, 92)
 @export var row_offer := 158.0
+## Those on the wheel share the page: a row is at least and at most so high, its piece so much of it.
 @export var row_ours := 84.0
+@export var row_ours_most := 150.0
+@export_range(0.0, 1.0) var piece_ours := 0.86
 @export var piece := Vector2(140, 140)
-@export var piece_ours := Vector2(72, 72)
+## What brings the next one: under them, from the foot of the page up.
+@export var next_px := 18
+@export var next_row := 30.0
+@export var next_foot := 24.0
 @export var piece_turns := PackedFloat32Array([-5.0, 3.0, -2.0, 4.0, -4.0, 2.0])
 @export var words_gap := 18.0
 @export var name_px := 22
@@ -120,6 +126,16 @@ extends Resource
 @export var offer_price := Vector2(0.72, 0.8)
 @export var offer_step := Vector2(152, 122)
 @export_range(0.0, 1.0) var sold_ink := 0.45
+## The pieces for one raid: how much larger than in the raid's hand, how far apart the cards lie, where the price stands from a card's corner, and how far over the page's foot the numbers start.
+@export var piece_grow := 1.45
+@export var piece_step := Vector2(148, 194)
+@export var piece_price := Vector2(46, 150)
+@export var pieces_foot := 118.0
+## The raid upgrades we carry: from one to the next, and where their words start.
+@export var upgrade_row := 124.0
+@export var upgrade_words := 72.0
+## How far words keep from the page's outer edge.
+@export var page_edge := 52.0
 
 @export_group("Desk")
 ## Ruled 1 December, calmer since 31 December: what is left of the tags' colour and light, how much near-white lies over them, how much darker the corners are.
@@ -145,7 +161,7 @@ extends Resource
 @export var pen_px := 4.0
 
 @export_group("Strips")
-## The label-maker strips with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
+## The pieces of paper tape with the numbers: where the row starts, the gap, the height, the letters, and how askew each lies.
 @export var strips_at := Vector2(18, 12)
 @export var strip_gap := 14.0
 ## Beside an open book they stand one below the other: where, how far apart, and how large.

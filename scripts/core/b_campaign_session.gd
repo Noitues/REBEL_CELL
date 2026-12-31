@@ -23,6 +23,10 @@ const WHY_NO_ADVANCE := "no_advance"
 const WHY_CREDITS := "not_enough_credits"
 const WHY_CREW_FULL := "crew_full"
 const WHY_BENCH := "bench_refused"
+## What the workshop sells for the old raid alone, and the pool of a won netrun that is a raid weapon (`old_raid_out`).
+const WS_OLD_RAID: Array[String] = ["slot", "inv", "dev", "order", "depot", "vault"]
+const POOL_WEAPON := "wpn"
+const RULE_OLD_RAID := "old_raid"
 const WHY_NOT_OFFERED := "not_offered"
 const WHY_STATION := "station_refused"
 const WHY_PICK := "pick_two"
@@ -87,9 +91,10 @@ func fw_perks() -> bool:
 var fw_seam: FwSeamConfigData = null
 ## Opened elsewhere than it was saved, for it was saved in a raid of the old kind (`BOldRaidSave`). Never saved.
 var left_old_raid: bool = false
-## What only served the old raid is left out: no page shows traits or raid weapons, talents that do nothing any more are not offered. The same
-## switch as raid upgrades, off until the designer says yes. When it goes on, the save has to say it (format 15): it changes what is offered.
-var old_raid_out: bool = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
+## What only served the old raid is left out, and raid upgrades are won in its place (`RaidBGains`): no page shows traits or raid weapons, nothing sells or
+## pays them, talents that do nothing any more are not offered. Set by `RaidBAfterData.upgrades_won` for a campaign in the city that begins now; the save says
+## it (format 15), and an older one is played on as it was.
+var old_raid_out: bool = false
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -164,6 +169,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.city_seed = RngStreams.city_seed_for(C.seed)
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
+		g.old_raid_out = (load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData).upgrades_won
 	C.junk_glitch = g.cc.junk_glitch  # V58c: the fights of this session play its junkGlitch (apply_levers keeps it in step)
 	g.sync_talent_levers()
 	if g.paired():
@@ -711,6 +717,7 @@ func restart() -> Variant:
 		return _no("no_restart_point", {"screen": c.screen})
 	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
+	g2.old_raid_out = old_raid_out
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)
@@ -780,6 +787,9 @@ func move0(m: String) -> Dictionary:
 	if a == RaidBBag.BUY or a == RaidBBag.BACK:
 		var no := RaidBBag.move(self, a, b)
 		return _ok() if no == "" else _no(no)
+	if a == RaidBGains.MOVE:
+		var not_taken := RaidBGains.move(self, b)
+		return _ok() if not_taken == "" else _no(not_taken)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
 	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):
@@ -849,13 +859,17 @@ func holster_move(b: String) -> Dictionary:
 	return _ok()
 
 
+## The deck `op` brings into a four-wedge fight, without what implants add.
+func fw_deck(op: BOperativeState) -> PackedStringArray:
+	return FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), c.seed)["deck"]
+
+
 ## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
 ## unique cards) without the dead card (rarity J), sorted by id, each once.
 func fw_holster_keys(op: BOperativeState) -> Array:
 	var content: FwContent = FwContent.shared()
-	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
 	var seen: Dictionary = {}
-	for k in lo["deck"]:
+	for k in fw_deck(op):
 		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
 		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
 			seen[String(k)] = true
@@ -910,6 +924,7 @@ func _ops_move(a: String, b: String) -> Dictionary:
 					give_imp(c.cand_imp[ci])  # PRS1: the paired implant joins the cell
 		c.cand.clear()
 		c.cand_imp = PackedStringArray()
+		RaidBGains.begun(self)
 		to_city(false)
 		return _ok()
 	return _no(WHY_PICK if a == "start" else WHY_UNKNOWN)
@@ -1087,6 +1102,8 @@ func _lack(cost: int) -> Dictionary:
 
 ## Page `wsWhy(C, w, x)`: {} = the workshop buy is legal.
 func ws_why(w: String, x: String) -> Dictionary:
+	if old_raid_out and WS_OLD_RAID.has(w):
+		return _no(WHY_WS, {"rule": RULE_OLD_RAID, "item": w})
 	var u: Dictionary = c.up
 	match w:
 		"slot":
@@ -1525,6 +1542,7 @@ func _after_street(kind: String) -> void:
 	if rewarded:
 		if cell.on():
 			levels.won()
+		RaidBGains.won_site(self, int(s["tier"]))
 		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
@@ -1560,6 +1578,8 @@ func _open_nr() -> void:
 func roll_netrun_reward() -> void:
 	var entries: Array = []
 	for pool in sc.reward_pools:
+		if old_raid_out and pool == POOL_WEAPON:
+			continue
 		var e: Dictionary = _nr_entry(String(pool))
 		if not e.is_empty():
 			entries.append(e)
@@ -1618,6 +1638,8 @@ func _nr_entry(pool: String) -> Dictionary:
 			var items: Array = []
 			for it in sc.reward_upgrades:
 				var item: String = String(it)
+				if old_raid_out and WS_OLD_RAID.has(item):
+					continue
 				if item == "slot":
 					for o in c.crew:
 						var arg: String = "slot:%d" % o.id
@@ -1844,6 +1866,8 @@ func digest() -> Dictionary:
 	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
 		out["cell"] = cell.digest()
 		out["levels"] = c.levels
+	if old_raid_out:
+		out["raid_up"] = [Array(c.raid_b.upgrades), c.raid_wins.owed, Array(c.raid_wins.offer), c.raid_wins.dealt] if c.raid_wins != null else []
 	if not c.boss_retry.is_empty():  # SY34: absent until the first boss loss (every golden reads boss1Camp 0)
 		var br: Dictionary = c.boss_retry.duplicate()
 		out["boss_retry"] = br

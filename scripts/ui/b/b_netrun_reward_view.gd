@@ -44,7 +44,11 @@ const BAR_H := 13.0
 const REPORT_PAPER := Palette.PAPER
 const CORP_INK := Palette.HQ_SLATE
 const REDACT := Palette.INK
-const STAMP_INK := Palette.NET_CYAN
+## The seal's radius and the rule under the letterhead; the letters and the dark rim of what we have.
+const SEAL_R := 22.0
+const RULE_PX := 2.0
+const PURSE_PX := 24
+const PURSE_RIM := 7
 ## PTT2: the MENDER pick panel's inset and lift (px).
 const MENDER_INSET := 16.0
 const MENDER_LIFT := 24.0
@@ -172,14 +176,10 @@ func _bar(w: float) -> ColorRect:
 	return b
 
 
-## The name of the site just taken (the street's site), or a plain word.
+## The name of the site just taken, or a plain word. The street itself is gone from the campaign by now.
 func _site_name() -> String:
-	var c: BCampaignState = gs.c
-	if c.street != null:
-		var nm: String = String(c.site(String(c.street.site_id)).get("name", ""))
-		if nm != "":
-			return nm.to_upper()
-	return tr("THE SITE")
+	var called := String(gs.c.site(gs.crew_book.last_site()).get("name", ""))
+	return called.to_upper() if called != "" else "THE SITE"
 
 
 ## LEFT: the corporation's incident report, then the cell's intercepted ledger (credits, crew) and the way out (SKIP; the sells of a
@@ -187,23 +187,28 @@ func _site_name() -> String:
 func _report(pg: Control) -> void:
 	var c: BCampaignState = gs.c
 	var w: float = pg.size.x - PAD.x * 2.0
-	# the letterhead: the corporation's band with a mark and its division, the report's number line
+	# the letterhead of the one enemy: seal, name and division in its own green, as on the raid's order and in the file at the end
+	var corp := load("res://content/corporations/%s.tres" % c.corp.to_lower()) as CorporationData
+	var style := CorpHouseStyle.of(corp.id)
+	var green := style.color().darkened(AuditDossier.LETTERHEAD_DARKEN)
 	var band := Control.new()
 	band.name = "Letterhead"
 	band.size = Vector2(pg.size.x, BAND_H)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.draw.connect(func() -> void:
-		band.draw_rect(Rect2(Vector2.ZERO, band.size), CORP_INK)
-		var m := Vector2(PAD.x + 14.0, band.size.y * 0.5)
-		band.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -14), m + Vector2(14, 0), m + Vector2(0, 14), m + Vector2(-14, 0)]), STAMP_INK)
-		band.draw_circle(m, 5.0, REPORT_PAPER))
+		CorpSeal.draw_seal(band, Vector2(PAD.x + SEAL_R, BAND_H * 0.5 + 4.0), SEAL_R, corp.id, green, style.name_shown(corp.display_name))
+		band.draw_rect(Rect2(PAD.x, BAND_H + 4.0, w, RULE_PX), green))
 	pg.add_child(band)
-	var corp: Label = BRewardLook.text(tr("CORPORATE SECURITY DIVISION"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), REPORT_PAPER)
-	corp.name = "CorpName"
-	corp.position = Vector2(PAD.x + 40.0, BAND_H * 0.5 - corp.size.y * 0.5)
-	band.add_child(corp)
+	var from: Label = BRewardLook.text(corp.letterhead_name, Palette.body_medium(), UiTheme.font_px(UiTheme.TITLE), green)
+	from.name = "CorpName"
+	from.position = Vector2(PAD.x + SEAL_R * 2.0 + 14.0, 6.0)
+	band.add_child(from)
+	var office: Label = BRewardLook.text(style.division, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.END_TYPE_SOFT)
+	office.name = "Division"
+	office.position = Vector2(from.position.x, from.position.y + from.get_combined_minimum_size().y - 4.0)
+	band.add_child(office)
 	var y: float = BAND_H + 16.0
-	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w, STAMP_INK)
+	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w)
 	head.name = "ReportHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
@@ -227,11 +232,17 @@ func _report(pg: Control) -> void:
 			y += BAR_H + 8.0
 	# the cell's intercepted ledger, in the same typed hand
 	y += 10.0
-	var ledger: Label = _typed("%s: $%d  %s %d / %d" % [tr("INTERCEPTED LEDGER"), c.credits, tr("CREW"), c.crew.size(), gs.roster_cap()],
-		MONO_PX, w, CORP_INK.lightened(0.2))
+	var ledger: Label = _typed("INTERCEPTED LEDGER: CREW %d / %d" % [c.crew.size(), gs.roster_cap()], MONO_PX, w, CORP_INK.lightened(0.2))
 	ledger.name = "Ledger"
 	ledger.position = Vector2(PAD.x, y)
 	pg.add_child(ledger)
+	# what the cell has: the same lime on the same dark body as on the city
+	var purse: Label = BRewardLook.text(BCostPen.credit_text(c.credits), Palette.display(), PURSE_PX, Palette.CELL_ACID)
+	purse.add_theme_color_override(&"font_outline_color", Palette.VINYL_EXTRUDE)
+	purse.add_theme_constant_override(&"outline_size", PURSE_RIM)
+	purse.name = "Purse"
+	purse.position = Vector2(pg.size.x - PAD.x - purse.get_combined_minimum_size().x, y + (ledger.size.y - purse.get_combined_minimum_size().y) * 0.5)
+	pg.add_child(purse)
 	y += ledger.size.y + 8.0
 	if c.crew.size() >= gs.roster_cap():
 		# PRS2: the roster is full: a new operative needs a place, so the page offers to sell one (the offer itself stays)
@@ -274,6 +285,10 @@ func _goods(pg: Control) -> void:
 	head.name = "GoodsHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
+	var one: Label = NotebookPieces.pen("TAKE ONE", PEN_PX + 2)
+	one.name = "TakeOne"
+	one.position = Vector2(pg.size.x - PAD.x - one.size.x, y + (head.size.y - one.size.y) * 0.5)
+	pg.add_child(one)
 	y += head.size.y + 10.0
 	for i in offers.size():
 		if String((offers[i] as Dictionary)["kind"]) != "op":
@@ -339,8 +354,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var says := chip.find_child(ImplantChipDress.POST_NAME, true, false) as Control
 			if says != null:
 				h = maxf(h, chip.position.y + says.position.y + says.size.y + NOTE_FREE)
-			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")
-			sub = TextDb.t(d, "display_name").to_upper()
+			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")  # its note already names it
 		"wpn":
 			var w: BWeaponData = gs.RK.weapons[id]
 			var note: Control = NotebookPieces.post_it(TextDb.t(w, "display_name").to_upper(), NOTE_SIZE, i + 1, -2.0 + i, PEN_PX)
@@ -351,7 +365,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
 			row.add_child(note2)
-			title = tr("UPGRADE")  # the post-it already says which
+			title = "FOR OUR HQ" if id == "repair" else tr("UPGRADE")  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
 	if kind == "op":
 		tx = PHOTO_W + 28.0
@@ -384,6 +398,12 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 	BVerb.seat(take, Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5, (row.size.y - TAKE_SLOT.y) * 0.5), TAKE_SLOT)
 	row.add_child(take)
 	return h
+
+
+## The taped piece of offer `i` on the sheet; null: it is not there.
+func piece_of(i: int) -> Control:
+	var row := find_child("Offer_%d" % i, true, false)
+	return row.get_child(0) as Control if row != null else null
 
 
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).

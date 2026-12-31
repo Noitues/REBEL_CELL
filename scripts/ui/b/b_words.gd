@@ -30,6 +30,7 @@ static func why(r: Dictionary) -> String:
 				"nothing_to_offer": return "Nothing is left to learn."
 		"workshop_refused":
 			match String(r.get("rule", "")):
+				"old_raid": return "Nothing in a raid needs it any more."
 				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))
 				"net_ready": return _t(TranslationServer.translate("The safety net is ready."))
 				"hq_full": return _t(TranslationServer.translate("HQ is at full integrity."))

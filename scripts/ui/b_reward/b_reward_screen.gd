@@ -99,6 +99,8 @@ const CONFIRM_STICKER_PLUS := 6.0
 const STASH_AT := Vector2(262.0, 78.0)
 ## PHB2 (designer 2026-11-29, B): the box drawn this many times larger about its centre, 1.15 (its chip, page, kit and tag ride with it).
 const STASH_SCALE := 1.15
+## Dark rim of the key hint over the street (px).
+const KEY_RIM := 6
 ## TAKE IT (and LEAVE, STASH_LEAVE_OFF from it) stands beside the box.
 const STASH_TAKE_AT := Vector2(966.0, 372.0)
 ## PHB2: and nudged this much (frame px) so the box clears the HUD strip and the screen edge.
@@ -587,8 +589,10 @@ func _rebuild() -> void:
 		return
 	var scrim := GlassScrim.full_screen()
 	var won := not kind() in [K_TERMINAL, K_LOST]
-	scrim.dim_alpha = BRewardLook.STORE_DIM if won else BRewardLook.BACKDROP_DIM
-	scrim.blur_px = BRewardLook.STORE_BLUR if won else -1.0
+	# An event is a paper over the street (C4): the street gave up its light but for the event's own window, and that is to be seen.
+	var over_street: bool = kind() == K_TERMINAL and bool(get_meta(&"room_behind", false))
+	scrim.dim_alpha = BRewardLook.STORE_DIM if won else BRewardLook.EVENT_DIM if over_street else BRewardLook.BACKDROP_DIM
+	scrim.blur_px = BRewardLook.STORE_BLUR if won else BRewardLook.EVENT_BLUR if over_street else -1.0
 	scrim.sync()
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP  # the street behind takes no picks
 	add_child(scrim)
@@ -756,6 +760,9 @@ func _build_confirm(k: StringName) -> void:
 	_confirm = b
 	var key := BRewardLook.text("[%s]" % tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
 	key.name = "SpaceHint"
+	if k == K_TERMINAL:  # a lit shop front may stand behind it
+		key.add_theme_color_override(&"font_outline_color", Palette.INK)
+		key.add_theme_constant_override(&"outline_size", KEY_RIM)
 	key.position = b.position + Vector2((b.size.x - key.get_minimum_size().x) * 0.5, b.size.y + 2.0)
 	_page.add_child(key)
 
@@ -802,7 +809,7 @@ func _build_hacker_log(y0: float) -> float:
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var lost: int = maxi(0, _integrity(int(s.hp_at.get(n.layer, s.hp))) - _integrity(s.hp)) if n != null else 0
-	var stolen: int = int(rec.get("credFast", 0))
+	var stolen: int = int(rec.get("credFast", 0)) + int(rec.get("credOver", 0)) + int(rec.get("credWin", 0))
 	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
 		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
 		["turns", tr("turns to win"), str(int(rec.get("turns", 0))), Palette.INK],
@@ -1284,7 +1291,7 @@ func _build_reward(k: StringName) -> void:
 	if o.supply:
 		var supply: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs
 		note = supply if note == "" else supply + "  -  " + note
-	_page_head(pg, tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
+	_page_head(pg, "TAKE ONE" if pages.has(P_CARDS) else tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
 		_build_reroll(pg, o)

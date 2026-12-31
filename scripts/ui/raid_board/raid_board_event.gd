@@ -71,7 +71,7 @@ static func names(p_look: RaidBoardLookData, now: Dictionary) -> Array[Dictionar
 ## What frame `now` is about, as it follows on `before`; empty when it is a plain step. what: NAME, TRAP, WALL or BOX; name: the combo's, or the
 ## trap's kind; length: FIRST in a campaign, LATER, AGAIN in this raid; dives: whether the camera goes down for it; list: the cue list; trap: the
 ## corner whose trap went off, -1; corner: that, or the one a combo is at; street: that of the container or the wall, -1; place: where it is; cause: what did it.
-## A named combo goes before everything. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
+## A named combo goes before everything. A trap that catches nobody has the camera only the first time. Without a name only the first trap or broken wall of a turn has the camera, and none after a name; the last event of a raid always has it.
 func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if off or before.is_empty() or _model == null:
 		return {}
@@ -123,8 +123,8 @@ func of(before: Dictionary, now: Dictionary) -> Dictionary:
 	if force >= 0 and q["what"] != BOX:
 		q["length"] = force
 	q["dives"] = q["length"] != Length.AGAIN and (q["what"] == NAME or _spent != int(now["round"]) or now["phase"] == "done")
-	if q["what"] == TRAP and not _has_somebody(q, now):
-		q["dives"] = false  # nobody to look at
+	if q["what"] == TRAP and (RaidBoardShy.who(_model, before, trap, 1).is_empty() if q["name"] == RaidBoardShy.KIND else not _has_somebody(q, now)):
+		q["dives"] = false  # nobody to look at; a fire's people are those who come to it
 	if q["what"] == TRAP and q["name"] == &"DARK" and _far_from(before, now, trap) > look.number(&"BOX_NEAR"):
 		q["dives"] = false  # no picture has both the power box and one it takes the light from: that is told on the map
 	q["list"] = _list_of(q, before, now)

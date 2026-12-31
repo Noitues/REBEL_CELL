@@ -63,6 +63,8 @@ func _ready() -> void:
 	for i in 4:
 		var s := HqStrip.new()
 		s.rotation_degrees = LOOK.strip_turns[i]
+		s.ink = [Palette.HEAT_B, Palette.STICKER_FILL_PINK[1], Palette.CELL_ACID, Palette.CLEAR][i]
+		s.rimmed = i == 2  # our lime needs the dark round it
 		strips.append(s)
 		add_child(s)
 	for i in 4:
@@ -85,7 +87,7 @@ func _ready() -> void:
 ## Reads the campaign again: the strips, the wheel on /root, the open page.
 func refresh() -> void:
 	var c := gs.c
-	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "CREDITS %d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
+	var now: Array[String] = ["HEAT %d" % c.heat, "HQ %d/%d" % [c.hq_hp, c.hq_max], "$%d" % c.credits, "CREW %d/%d" % [c.crew.size(), gs.roster_cap()]]
 	for i in strips.size():
 		strips[i].say(now[i])
 	_lay_strips(false)
@@ -113,7 +115,7 @@ func pick(place: int, at_leaf: int = 0) -> bool:
 
 ## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
 func to_market() -> void:
-	pick(CHEST, HqChestPage.ARMORY)
+	pick(CHEST, HqChestPage.leaves_of(gs).size() - 1)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
@@ -210,7 +212,8 @@ func back() -> void:
 func _beside(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		back()
+		if moving() or page == null or not page.paper().has_point(click.position):  # a press on the open book's own paper is no press beside it
+			back()
 
 
 var _sliding: Tween

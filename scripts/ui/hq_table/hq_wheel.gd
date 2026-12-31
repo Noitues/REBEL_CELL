@@ -10,6 +10,8 @@ const MARBLE_SEED := 7
 const LINE := 2.0
 const RIM := 5.0
 const HUB_WORD := "DOCTRINE"
+## The light of the free places while a piece is in hand, a share of the one under the pointer.
+const FREE_LIGHT := 0.45
 ## Its width at most, a share of the hub.
 const HUB_WIDE := 0.84
 const APART := "These two do not work together here"
@@ -164,6 +166,8 @@ func _draw() -> void:
 		uv.append(Vector2(0.5, 0.5) + p * 0.42)
 	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
 	for p in wedge_of.size():
+		if p != hot and pickable and brush.a > 0.0 and not doc.has(wedge_of[p]):  # a piece in hand: where it can go is lit
+			draw_colored_polygon(outline(p), Color(brush, LOOK.glow * FREE_LIGHT))
 		if p == hot and pickable:
 			draw_colored_polygon(outline(p), Color(LOOK.wheel_paper, 0.22) if brush.a == 0.0 else Color(brush, LOOK.glow))
 		draw_line(c, c + Vector2.UP.rotated(p * span()) * r, LOOK.wheel_line, LINE if touching(posmod(p - 1, wedge_of.size())) else LINE * 3.0, true)
