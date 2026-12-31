@@ -37,13 +37,6 @@ func _use(g: BCampaignSession) -> void:
 	game.refresh()
 
 
-func _door(n: String) -> BWorkshopScreen:
-	var b: Button = game.view.find_child(n, true, false)
-	assert_not_null(b, "the map's %s door" % n)
-	b.pressed.emit()
-	return game.overlay as BWorkshopScreen
-
-
 ## The sticker that sends `m` now (null when the screen shows none).
 func _sticker(s: BWorkshopScreen, m: String) -> Button:
 	var b: Variant = s.buttons.get(m)
@@ -93,8 +86,9 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 func test_weapons_buy_sold_slot_and_merge_words() -> void:
 	_map_game(4)
 	var g: BCampaignSession = game.gs
-	var s := _door("DoorMarket") as BWeaponsScreen
-	assert_not_null(s, "MARKET opens the Weapons screen")
+	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)  # no door leads here any more: MARKET opens WAR CHEST (test_hq_table)
+	var s := game.overlay as BWeaponsScreen
+	assert_not_null(s, "the Weapons screen")
 	var S: Dictionary = s.shown_station()
 	assert_false(S.is_empty(), "the HQ station has an armory")
 	assert_eq(String(S["id"]), BCampaignArmory.HQ)

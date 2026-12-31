@@ -64,7 +64,7 @@ func _ready() -> void:
 		add_child(s)
 	for i in 4:
 		var b := HqRootBook.new() if i == ROOT else HqClosedBook.new(i)
-		b.pressed.connect(pick.bind(i))
+		b.pressed.connect(func() -> void: pick(i))
 		books.append(b)
 	for i in LOOK.stack:
 		add_child(books[i])
@@ -89,8 +89,8 @@ func refresh() -> void:
 		page.again()
 
 
-## Takes book `place` from the table and opens it. False when one is picked already.
-func pick(place: int) -> bool:
+## Takes book `place` from the table and opens it, at its leaf `at_leaf`. False when one is picked already.
+func pick(place: int, at_leaf: int = 0) -> bool:
 	if picked_place >= 0:
 		return false
 	picked_place = place
@@ -98,9 +98,16 @@ func pick(place: int) -> bool:
 	b.set_hot(false)
 	move_child(b, -1)
 	_make_page()
+	if page is HqLeavesPage:
+		(page as HqLeavesPage).turn(at_leaf)
 	_light(true)
 	_slide(b, LOOK.open_at - b.size * 0.5, 0.0, _open)
 	return true
+
+
+## Call Down: the way in from the city map's MARKET door, WAR CHEST at its ARMORY.
+func to_market() -> void:
+	pick(CHEST, HqChestPage.ARMORY)
 
 
 ## Opens book `place` at once, whatever is open now (a tester's move, GameMoves).
