@@ -116,9 +116,6 @@ const PATH := "res://content/config/run_end_look.tres"
 @export var world_high := 0.8
 ## We stopped: the ground of the next campaign comes on in so many seconds.
 @export var new_ground: float = 1.4
-## Lost in the last room of their HQ (`EndCrown`): the camera goes back from it so far, and so high (metres), with this lens.
-@export var crown_back := Vector2(300.0, 50.0)
-@export var crown_lens: float = 64.0
 @export var world_down_at := Vector2(0.22, 0.53)
 @export var world_taken_at := Vector2(0.36, 0.53)
 ## What our door lamp throws on the front we took, and how high it hangs (metres).
