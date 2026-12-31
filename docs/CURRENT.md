@@ -34,15 +34,15 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | How we move between modes | **No cuts.** One camera in one real city, from the title to the raid | 30 Dec | `storyboards/PROGRAM.md` (four rulings), `briefs/world.md` | confirmed |
 | The one world | `World`: one node, one camera, title to street; every screen moves onto it | 30 Dec | `storyboards/WORLD.md` 5, `scripts/ui/world/` | confirmed |
 | Bar for polish | The netrun plates: street, HQ, city night | 30 Dec | `storyboards/plates/street_*`, `solace_hq_*`, `city_night`, `netrun_entry_sheet` | confirmed |
-| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b`, designer's computer | confirmed |
+| Fight screen | The spray-painted four-wedge ring | 30 Dec | plates `fight_*.jpg`; built in Godot on `port-campaign-b` (`scenes/fw/fw_fight.tscn`), on GitHub since 30 Dec, being joined | confirmed |
 | The one place behind every screen | `World` (`scripts/ui/world/`): the browser's city, one camera from the title to the street. No screen builds a city of its own | 30 Dec | `storyboards/WORLD.md` | in the labs, all of it in one go (`tools/transition_lab/whole_loop.tscn`); in the game the title stands in it, the other screens move over one at a time |
 | Their HQ as a building | `GenomeCore`, one double helix for title, city, street and end; five lengths = the boss's five powers | 30 Dec | `scripts/ui/city_view/genome_core.gd` | confirmed |
 | Where the fight stands | The ring is the lock on the room's back door: seen from the street, entered by the window, splits open when won | 30 Dec | boards `fight_rest`, `fight_start_won_lost` (branch `claude/helper-fight`) | orchestrator, shown to the designer |
-| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b`, designer's computer; stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
+| CREW, HQ, archive panels | **Composition notebook** | 30 Dec | `briefs/notebook.md`, plates `notebook_*.jpg`; built on `port-campaign-b` (`scripts/ui/b_hq/`), on GitHub since 30 Dec, being joined; until then a stand-in here with exchangeable pieces (`NotebookLook`) | confirmed |
 | `/root` wheel | DV8: torn paper wedges, spray and stencil on the marbled cover | early Dec | plate `notebook_root_wheel.jpg` | log |
 | Talent wheel | NF18 **Look B**, then its spray refined to NF21 C (NF22 kit), one family colour per talent | 10 Dec | plate `notebook_talent_wheel.jpg` (Look B, before the refined spray) | log |
 | Implants | 63 green chip stickers (NF42) | 12 Dec | plate `notebook_implant_stickers.jpg` | log |
-| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass`, designer's computer | log |
+| Every sticker, everywhere | Hover: a corner peels. Pick and move: it lifts. Drop: slams down and dissolves into bits. **No acid green or other outline** | 11 Dec | `docs/STANDING_RULES.md` on `art-pass` | log |
 | Rarity | Colour of a spray halo behind the sticker, one size: uncommon dark blue, rare ochre, epic maroon, unique ink black. No word tags | 12 Dec | log only | log |
 | NULL wedge | Muted grey violet spray, circle and slash (NF23 A) | 10 Dec | plate `fight_null_wedge.jpg` | log |
 | Boss panel in a fight | A stolen corporate memo, large; an ability switched off by our sites is a black bar (NF41) | 11 Dec | log only | log |
@@ -56,8 +56,10 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | Raid: camera after a trap | It stays while the second half of a combo is in reach, both traps in the picture; empty ground, the wheel or another move leaves | 30 Dec | `raid_board_view.gd`, `raid_shots/hold.tres` | orchestrator |
 | Raid: FALSE ORDERS and BLACKOUT | Their loudspeakers say the wrong way; a district's lamps go out house by house | 30 Dec | `raid_board_voice.gd`, `raid_board_dark.gd` | orchestrator, shown to the designer |
 | Title | The city itself, no picture: from there the camera goes down (CONTINUE) or a new campaign begins, without a LOADING page | 30 Dec | `scripts/ui/world/`, `title_city` | in the game |
-| City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the labs |
-| City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `tools/transition_lab/` | in the labs |
+| City between runs | One calm height, our ground lit, their towers in beams; the helix counts what is left of the boss from above | 30 Dec | `scripts/ui/city_view/`, `storyboards/transitions/city_built.md` | in the game |
+| City: a round of the campaign | Every crew's result is told on the city itself, one after the other, no report page | 30 Dec | `city_round.gd`, `storyboards/transitions/city_campaign.md` | in the game |
+| City: the campaign's map | The city between runs IS the map: CONTINUE, a place, a person, JACK IN, home again, quit, all in one camera. Switch `city_view_look.tres`, `on`. **Still only on the old page behind NETWORK (to be closed next):** claiming a site and its node type, repair / upgrade / PATROL; stationing people, DEFENSE and the armory; recruiting another class, boosts, unlocks, ring segments; SCRUB and the Heat terminal; DAEMONS; Exploits held; work order, map key, ON AIR. Raid setup and raids keep their old pages (DEFEND) | 30 Dec | `city_campaign.gd`, `city_campaign_map.gd`, `storyboards/transitions/city_campaign.md` | in the game |
+| City: ground that is not ours | Not dark: cold teal-white windows, cold side streets, few small signs (`their_life`); all that is warm is ours | 30 Dec | `shaders/city_view/` | orchestrator, from the designer's words |
 | Netrun rooms | Real rooms in the houses of the street, their light on the walls and the wet road; a terminal's event stands over the same street with its room live on the CAM | 30 Dec | `scripts/ui/rooms/world_room.gd`, `world_route_view.gd`; `world.on` in `content/config/street_route.tres` | **in the game** (switched on 30 Dec) |
 | How a run ends | In the street, up to the city in one flight (D3, D4); the photo comes down on the site (E1, E2) | 30 Dec | `EndWorld`, `city_view` | in the labs |
 | Raids at their HQ, end of a campaign | Up the helix, one length per power of the boss, **from the foot up: FEED, SHORT, MORE, SHIELD, DEEP**; H1, H3, H6 | 30 Dec | `scripts/ui/hq_edge/`, `scripts/ui/city_view/genome_core.gd`, `scripts/ui/world/` | in the labs |
@@ -78,9 +80,11 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 | `main` | The Godot game before the browser rules | 26 Oct. **Old rules** |
 | `claude/great-hopper-hlkzqz` | This work: raid look, transitions, storyboards | current, PR #1 |
 | `claude/helper-*` | Parts of this work, joined one by one | current |
-| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **designer's computer only**; newest known 14 Dec |
-| `art-pass` | The art kit, plates, standing rules, approved plates | GitHub has **17 Nov**; newer on the designer's computer |
-| `art/fw1`, `art/wv1`, `port-b/s8f` | Art and port branches named in the log | designer's computer only |
+| `port-campaign-b` | Godot with the four-wedge fight, notebook panels, campaign rules | **on GitHub since 30 Dec** (f5b1b990b, nothing half done); takes the old game out and brings its own (`scenes/b/b_game.tscn`); being joined, led by `claude/helper-fight` |
+| `port-b/s8f` | Player text, the street staged as one run | on GitHub (b25b7027b); already inside `port-campaign-b` |
+| `art-pass` | Art session: art kit, plates, briefs, standing rules, mailbox | on GitHub (396bd811, 30 Dec); never fetch it whole (2.7 GB). Its `docs/APPROVED_PLATES.md` and `DESIGN_PILLARS.md` are drafts, not confirmed |
+| `vertical-slice-wip` | Session tools, onboarding, a review of 2 Nov; no game rules | on GitHub (cf3837f6), not joined |
+| `art/fw1`, `art/wv1` | Named in the log | not in the clone we asked (31 Dec) |
 | `claude/recursing-bhabha-971500` | The browser build: raid rules (Slow Burn 13 as changed by J2.12), joined campaign | on GitHub since 30 Dec (ed8da4f0); the designer has not judged version 13 or the joined campaign yet |
 
 ## Retired: do not use as a guide
