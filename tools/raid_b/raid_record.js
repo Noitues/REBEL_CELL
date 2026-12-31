@@ -1,0 +1,95 @@
+// The judge of the raid's port: plays raids with the browser's own rules and bots and writes, move by move, what the raid then is,
+// to hold the game's rules (scripts/core/raid_b) against. Nothing in the browser build is changed.
+// Usage: node tools/raid_b/raid_record.js <out folder> [--campaigns 1-4] [--alone 1-4] [--only <name>[,<name>]]
+//   --campaigns: every raid of these campaigns, their netruns counted as won: lasting works, locked posts, talents, the last raid.
+//   --alone: for each of these seeds the four kinds of raid by themselves, with upgrades and talents dealt by the seed; the seed settles who plays: one of the browser's two bots, or dice.
+// One file a raid, <name>.json:
+//   {name, bot, seed, opts: what newRaid is given (base: its streets), first: the raid before the first move, moves: [[move, ...arguments]],
+//    then: for each move {no: why it was refused, if it was, was: the fields it changed, asks: [[question, ...arguments, answer]]}}
+// A field is what `told` below says; a unit is a field of its own (u0, u1 ...). null: the field is gone. Names, reports and other words are left out,
+// but for the reasons in `asks`. Moves the bot only tried and took back are left out too; that the rest gives the same raid is checked here.
+'use strict';
+const fs = require('fs'), path = require('path'), web = path.join(__dirname, '../proto_web/joined2');
+const A = require(path.join(web, 'node_api.js')), G = A.core(), S = G.S, GR = S.GROW, W = S.G, B = require(path.join(web, 'raid_bot.js')), K = require(path.join(web, 'camp_bot.js'))(G, B);
+const arg = (k, none) => { const i = process.argv.indexOf('--' + k); return i < 0 ? none : process.argv[i + 1]; }, span = x => { if (!x) return []; const [a, b] = x.split('-').map(Number), l = []; for (let i = a; i <= (b || a); i++) l.push(i); return l; };
+const OUT = process.argv[2], ONLY = (arg('only', '') || '').split(',').filter(x => x);
+
+const MOVES = ['guard', 'post', 'block', 'trap', 'undo', 'twin', 'wire', 'gate', 'aim', 'start', 'step', 'fire', 'sacrifice', 'drive', 'rearm', 'rewire', 'retool', 'stay', 'spring', 'settle']; // the last two: how the bots set off two pieces at once
+const own = {}; MOVES.forEach(k => { own[k] = S[k]; });
+/** Left out: what is only words, a cache, the bots' or the same all raid long. */
+const NOT = new Set(['units', 'undo', 'streets', 'said', 'works', 'lk', 'acts', 'talents', 'packs', 'seed', 'world', 'power', 'places', 'old', 'aims', 'c8', 'way8', 'wasOpen', 'lines', 'small', 'was', 'late', 'told', 'seen', 'off', 'blind', 'ghost', 'stone', 'early', 'more', 'given', 'raid', 'hard', 'hq']);
+/** A list of whole numbers as its length and one number, as in ground_fixture.js. */
+const sum = l => { let h = 7; for (const v of l) h = (h * 31 + v + 11) % 2147483647; return [l.length, h]; };
+/** A value with its keys in order, with no empty fields; a trail as `sum` of its corners from now back. */
+function plain(v, k) {
+  if (v === undefined || v === null) return null; if (k === 'trail' || k === 'tr') { const l = []; for (let t = v; t; t = t.p) l.push(t.n); return sum(l); }
+  if (v instanceof Set) return [...v].sort((a, b) => a - b); if (Array.isArray(v) || ArrayBuffer.isView(v)) return Array.from(v, x => plain(x)); if (typeof v !== 'object') { if (typeof v === 'number' && !Number.isInteger(v)) throw new Error('not whole: ' + k + ' ' + v); return v; }
+  const o = {}; Object.keys(v).sort().forEach(q => { const x = plain(v[q], q); if (x !== null) o[q] = x; }); return o;
+}
+/** What a raid is now: {field: value}. lines: per talent the corners where it works; plays: what each act bought, with no words; ahead: when each unit gets there and when all is burned, if nothing more is done. */
+function told(s) {
+  const o = {}; Object.keys(s).sort().forEach(k => { if (!NOT.has(k)) o[k] = plain(s[k], k); }); s.units.forEach(u => { o['u' + u.id] = plain(u); });
+  const on = m => m ? Object.fromEntries(Object.keys(m).sort().map(k => [k, Array.from(m[k]).map((v, n) => v ? [n, +v] : null).filter(x => x)])) : null; o.lines = on(s.lines); o.small = on(s.small);
+  o.plays = s.acts.map(a => plain(Object.assign({}, a, { name: undefined }))); if (s.phase !== 'done' && s.phase !== 'crew') { const p = S.prospect(s); o.ahead = { at: plain(S.arrivals(s)), eta: p.eta, falls: p.falls.map(x => x === undefined ? -1 : x), val: p.val, burns: S.burnTime(s) }; } else o.ahead = null; return o;
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const change = (a, b) => { const o = {}; [...new Set(Object.keys(a).concat(Object.keys(b)))].sort().forEach(k => { if (!same(a[k], b[k])) o[k] = b[k] === undefined ? null : b[k]; }); return o; };
+
+/** Questions about places drawn by dice of their own: whether a piece may go there and why not. */
+function asks(s, r) {
+  if (s.phase !== 'plan' && s.phase !== 'run') return []; const m = S.mapOf(s), of = l => l[Math.floor(r() * l.length)], n = of(m.nodes).i, e = of(m.edges).i, kind = of(S.KINDS), o = [['noTrap', n, kind, S.noTrap(s, n, kind)], ['canBlock', e, S.canBlock(s, e)], ['kitAt', n, kind, S.kitAt(s, n, kind)]];
+  if (s.phase === 'run') { S.ready(s).forEach(x => o.push(['why', x, S.why(s, x), S.affected(s, x).map(u => u.id)])); if (s.sites.FREIGHT) o.push(['why', { yard: e }, S.why(s, { yard: e }), []]); if (s.blocks.length) o.push(['noMove', of(s.blocks), '']); const q = o[o.length - 1]; if (q[0] === 'noMove') q[2] = S.noMove(s, q[1]); } return o;
+}
+
+/** Plays raid s with that bot; its moves on the raid itself, without those it took back. */
+function movesOf(s, play) {
+  const l = []; MOVES.forEach(k => { S[k] = (...a) => { const real = a[0] === s, keep = real ? JSON.parse(JSON.stringify(a.slice(1).filter(x => typeof x !== 'function'))) : null, was = real ? s.undo.length : 0, out = own[k](...a); if (real && !(typeof out === 'string' && out) && !(out && out.err)) { if (k === 'undo') l.pop(); else l.push([k].concat(keep)); } return out; }; });
+  try { play(); } finally { MOVES.forEach(k => { S[k] = own[k]; }); } return l;
+}
+/** The raid played again from its moves, written down. */
+function record(name, bot, seed, opts, moves, end) {
+  const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), then = []; let was = told(s); const first = was;
+  moves.forEach(([k, ...a]) => { const no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: asks(s, r) }; if (typeof no === 'string' && no) o.no = no; then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
+  const base = Object.assign({}, copy.base || {}, { corners: s.streets.corners }), text = JSON.stringify({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
+}
+/** A player that plays by dice alone: any move there is, on any place there is. For what the bots never do: gates, REROUTE, a HAGGLER, the cards. */
+function dicePlay(s, seed) {
+  const r = W.rng(seed * 53 + 7), of = l => l[Math.floor(r() * l.length)], m = S.mapOf(s), near = () => { const u = of(S.live(s)); return u ? of(S.route(s, u).slice(0, 12)) : of(m.nodes).i; }, street = () => { const n = near(), l = of(m.adj[n]); return l ? l.e : 0; };
+  const place = () => { const x = r(); if (x < 0.4) S.block(s, street()); else if (x < 0.85) S.trap(s, near(), of(S.KINDS)); else if (x < 0.9 && s.traps.length) S.twin(s, of(s.traps).n); else if (x < 0.93 && s.traps.length) S.wire(s, of(s.traps).n); else if (x < 0.96 && s.gates.length) S.gate(s, of(of(s.gates).es)); else if (s.traps.length) { const t = of(s.traps), l = S.sides(s, t.n); if (l.length) S.aim(s, t.n, of(l)); } };
+  const act = () => {
+    const x = r(), ready = S.ready(s).filter(q => !S.why(s, q)); if (x < 0.4) { if (ready.length) S.fire(s, of(ready)); } else if (x < 0.5) place(); else if (x < 0.6 && s.blocks.length) S.drive(s, of(s.blocks), street()); else if (x < 0.65 && s.gates.length) S.gate(s, of(of(s.gates).es));
+    else if (x < 0.72 && s.fired.length) S.rearm(s, of(s.fired).n); else if (x < 0.8 && s.traps.length) S.rewire(s, of(s.traps).n, near()); else if (x < 0.84 && s.traps.length) S.retool(s, of(s.traps).n, of(S.KINDS)); else if (x < 0.88 && s.cards.length) S.sacrifice(s, of(s.cards)); else if (s.yard > 0) { const e = street(), w = S.why(s, { yard: e }), off = /^Choose/.test(w) ? of(S.openers(s, e)) : undefined; if (!w || off !== undefined) S.fire(s, off === undefined ? { yard: e } : { yard: e, off }); }
+  };
+  for (let g = 0; g < 400 && s.phase !== 'done'; g++) {
+    if (s.phase === 'crew') { const p = s.places.filter(q => !S.staffed(s, q.d)), q = s.crew.filter(x => s.at[x.sign] === undefined); if (p.length && q.length) S.post(s, (s.goals && p.find(x => x.must) || p[0]).d, of(q).sign); else S.guard(s, of(s.crew).sign); if (r() < 0.2) S.post(s, of(s.places).d); continue; }
+    if (s.phase === 'stay') { S.stay(s, r() < 0.4); continue; } if (s.phase === 'plan') { for (let k = 0; k < 14; k++) place(); if (r() < 0.3) S.undo(s); S.start(s); continue; }
+    for (let k = 0; k < 3 && s.phase === 'run'; k++) if (r() < 0.45) act(); if (s.phase === 'run') S.step(s);
+  } if (s.phase !== 'done') throw new Error('it does not end: ' + s.phase);
+}
+const all = [], playing = (which, s, seed) => () => which === 'dice' ? dicePlay(s, seed) : B.play(which, s, seed, { quick: which === 'careful', tries: 1 });
+const BOTS = ['plain', 'careful', 'dice'];
+function one(name, bot, seed, opts, s, play) { if (ONLY.length && !ONLY.includes(name)) { play(); return; } const moves = movesOf(s, play); all.push(record(name, bot, seed, opts, moves, told(s))); }
+
+/** Raids by themselves, as bal.js raids: what somebody has by then, dealt by the seed; every seed another bot. */
+const HAVE = [[1, 1, 0], [3, 2, 1], [5, 3, 2], [6, 3, 4]];
+function alone(seed) {
+  for (let raid = 0; raid < 3; raid++) {
+    const r = W.rng(seed * 57 + raid), [powers, sigs, majors] = HAVE[raid], power = W.deal(S.POWERS, 4, r).concat(W.deal(S.POWERS, 4, r)).slice(0, powers), crew = [0, 1, 2].map(k => ({ sign: S.signOf(seed, k), kind: S.CLASSES[(seed + k) % 4] })), talents = {}; crew.forEach((x, k) => { talents[x.sign] = k < sigs ? W.deal(GR.SIGS.filter(i => GR.LINES_OF[i].cls === x.kind), 1, r) : []; });
+    for (let i = 0; i < majors; i++) { const x = crew[i % 3]; talents[x.sign].push(W.deal(GR.MAJORS_OF[x.kind].filter(k => !talents[x.sign].includes(k)), 1, r)[0]); } crew.forEach(x => talents[x.sign].push(W.deal(GR.MINOR, 1, r)[0]));
+    const w = W.worldOf(seed), sd = S.raidSeed(seed, raid), more = w.districts.map(d => d.i).filter(d => d !== w.home && !w.start.includes(d) && w.districts[d].next.some(i => w.start.includes(i))), held = w.start.concat(W.deal(more, raid, r)), target = W.drawSite(w, held, sd), base = W.drawBase(w, held, [], sd, target, { lasting: [] }), opts = { raid, hard: seed % 3 > 0 && raid > 0, power, world: seed, held, target, base, crew, talents, more: GR.WAVE.EVIDENCE[raid] }, bot = BOTS[(seed + raid) % 3], s = S.newRaid(sd, opts);
+    one('alone_' + seed + '_' + raid, bot, sd, opts, s, playing(bot, s, seed));
+  }
+}
+/** Every raid of a campaign; the netruns are won with an average haul. */
+function campaign(seed) {
+  const g = new A.Game({ seed }), j = g.j, c = j.c, make = S.newRaid; G.game = j; let n = 0, guard = 0;
+  while (G.phase() !== 'end' && guard++ < 300 && n < 7) {
+    const p = G.phase(); if (p === 'net') { const r = g.apply({ type: 'skip' }); if (!r.ok) throw new Error('skip: ' + r.why); continue; } if (p !== 'raid') { K.step(); continue; }
+    let at = null; S.newRaid = (sd, o) => { at = [sd, o]; return make(sd, o); }; G.again(); S.newRaid = make; const bot = BOTS[(seed + n) % 3]; one('campaign_' + seed + '_' + n, bot, at[0], at[1], c.s, playing(bot, c.s, seed * 10 + n)); n++; const no = S.closeRaid(c); if (no) throw new Error('close: ' + no);
+  }
+}
+fs.mkdirSync(OUT, { recursive: true }); span(arg('campaigns')).forEach(campaign); span(arg('alone')).forEach(alone);
+// what was met: what no raid here shows is not compared
+const met = {}, see = (k, x) => { met[k] = met[k] || {}; met[k][x] = (met[k][x] || 0) + 1; }; all.forEach(q => { const s = q.s; see('raid', s.raid + (s.hard ? ' hard' : '')); see('bot', q.bot); (s.combo || []).forEach(c => see('combo', c.kind)); s.power.forEach(k => see('upgrade', k)); Object.values(s.talents || {}).flat().forEach(k => see('talent', k)); Object.keys(s.sites).forEach(k => see('site', k)); s.crew.forEach(x => see('class', x.kind)); see('end', s.result.clean ? 'clean' : s.result.stayed ? 'stayed' : 'left'); s.gone.forEach(k => see('card', k)); });
+all.forEach(q => JSON.parse(fs.readFileSync(path.join(OUT, q.name + '.json'))).moves.forEach(m => see('move', m[0])));
+const none = (k, l) => l.filter(x => !(met[k] || {})[x]).join(' ') || '-'; console.log(all.length + ' raids, ' + all.reduce((v, q) => v + q.moves, 0) + ' moves, ' + Math.round(all.reduce((v, q) => v + q.size, 0) / 1024) + ' KB'); console.log(JSON.stringify(met)); console.log('never: combos ' + none('combo', S.COMBOS || Object.keys(S.COMBO)) + ' | upgrades ' + none('upgrade', S.POWERS) + ' | talents ' + none('talent', GR.SIGS.concat(GR.MAJORS)) + ' | sites ' + none('site', S.SITES || Object.keys(S.SITE)) + ' | cards ' + none('card', Object.keys(S.CARDS)) + ' | moves ' + none('move', MOVES.filter(k => k !== 'undo')));
