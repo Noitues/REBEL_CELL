@@ -53,6 +53,8 @@ const FREE := Vector2(40.0, 52.0)
 const FREE_GAP := 10.0
 ## The tickets of what was taken: right of the page's red line, at the foot, and how many places the empty page keeps for them.
 const DEEDS_X := 18.0
+## The room of the leaves' stickers over it on the table of HQ.
+const LEAVES_H := 46.0
 const DEEDS_FOOT_X := 48.0
 const DEEDS_FREE := 6
 const TALLY_TOP := 24.0
@@ -96,6 +98,8 @@ const REDACTED_AT := 0.5
 var own_scrim: bool = true
 ## The Slap Stack can be laid out from here.
 var decks: bool = true
+## The book lies on the table of HQ: its leaves' stickers stand at the head of the right page, and the table has its own BACK.
+var on_table: bool = false
 ## The leaf of those who did not come back is open instead of the crew's.
 var lost_leaf: bool = false
 var gs: BCampaignSession = null
@@ -250,14 +254,15 @@ func _crew_pages() -> void:
 			var origin := Vector2(x0 + (n % cols) * room.x, top + (n / cols) * room.y)
 			pg.add_child(_crew_cell(crew[i], origin, room))
 			i += 1
-	for n in slots - crew.size():
+	for n in mini(1, slots - crew.size()):  # one dashed place says that somebody may still come
 		var frame := DashedFrame.new(FREE)
 		frame.name = "Empty_%d" % n
 		var foot := _book.right_page.size - PAGE_PAD - FREE
-		frame.position = foot - Vector2((slots - crew.size() - 1 - n) * (FREE.x + FREE_GAP), 0)
+		frame.position = foot
 		_book.right_page.add_child(frame)
 	_deeds(crew.size(), per_page)
-	_back_sticker(false)
+	if not on_table:
+		_back_sticker(false)
 	if not gs.archive.lost.is_empty():
 		var b: VerbSticker = BVerb.sticker("LOST", VerbSticker.Fill.WHITE, 15.0, 0.0)
 		b.name = "LostSticker"
@@ -275,10 +280,11 @@ func _deeds(people: int, per_page: int) -> void:
 	if people > per_page:
 		var y := page.size.y - PAGE_PAD.y - one.y
 		var n := TakenTicket.lay(_book.left_page, taken, Rect2(page.size.x - DEEDS_X - one.x, y, one.x, one.y))
-		TakenTicket.lay(page, taken.slice(n), Rect2(DEEDS_FOOT_X, y, page.size.x - DEEDS_FOOT_X - (FREE.x + FREE_GAP) * maxi(0, gs.roster_cap() - people) - PAGE_PAD.x, one.y))
+		TakenTicket.lay(page, taken.slice(n), Rect2(DEEDS_FOOT_X, y, page.size.x - DEEDS_FOOT_X - (FREE.x + FREE_GAP) * clampi(gs.roster_cap() - people, 0, 1) - PAGE_PAD.x, one.y))
 		return
-	_heading(page, "TAKEN SO FAR")
-	var top := PAGE_PAD.y + HEAD_H + CREW_TOP
+	var down := LEAVES_H if on_table else 0.0
+	_heading(page, "TAKEN SO FAR", down)
+	var top := PAGE_PAD.y + HEAD_H + CREW_TOP + down
 	var x := PAGE_PAD.x + DEEDS_X
 	var foot := page.size.y - PAGE_PAD.y - FREE.y - FREE_GAP
 	TakenTicket.lay(page, taken, Rect2(x, top, page.size.x - PAGE_PAD.x - x, foot - top), DEEDS_FREE)
@@ -358,10 +364,10 @@ func _lost_cell(e: Dictionary, origin: Vector2) -> Control:
 
 
 ## The word at the top of page `pg`, on a swipe of the highlighter.
-func _heading(pg: Control, words: String) -> void:
+func _heading(pg: Control, words: String, down := 0.0) -> void:
 	var head: Label = NotebookPieces.pen(words, 26)
 	head.name = "Header"
-	head.position = PAGE_PAD
+	head.position = PAGE_PAD + Vector2(0, down)
 	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
 	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
 	pg.add_child(sw)
