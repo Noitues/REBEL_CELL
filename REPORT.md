@@ -2,6 +2,21 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 8. Which heap? The fan or the small marks: work `6c4460e0`
+
+Our messages crossed. You approved the fan (`c1129bfd`); before that you had asked for my heap, and I read that only afterwards, so it is built now too, as **one commit of its own** (`6c4460e0`) on top of the fan.
+
+**Please choose:** `films/crowd_58_`, `64_`, `65_`, `66_1280_before_fan_marks.jpg` and `58_`, `65_1920_before_fan_marks.jpg`: before | fan | small marks. **I advise the small marks:** one large symbol and one number per corner, and no symbol lies over another. What it costs: how many the small ones are is only told when you point.
+I go on from `6c4460e0`. If you want the fan, say so and I take the commit back.
+
+- **Without room:** the weightiest kind in full size with its own number, the others as small marks without one. The commander always is the large one. Weightiest = by girth (truck, trooper, scout, bike), then the more of them. **With room:** side by side, three and more too.
+- **Pointing** tells who is there ("1x COMMANDER, 1x TROOPER, 1x BIKE") and "Walks the wrong way.": `films/crowd_pointing.jpg`.
+- **Weak:** small marks have no beads and no arrow, so that one of them is held is not to be seen. A small mark can lie on the head of a crew beacon (frame 66, HEX).
+
+**Tests:** raid regression, 325 of 325. Not run: full suite, schema smoke test, content validation.
+
+Next: the violet arrows, STEP, and the critics' five points.
+
 ## 7. A crowd can be read; turned round is hollow: work `c1129bfd`
 
 Your picks (1) to (3), built. They answer report 6; its proposal is void.
