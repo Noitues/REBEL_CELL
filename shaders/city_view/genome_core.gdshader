@@ -282,8 +282,9 @@ void fragment() {
 		}
 		if (at.y > foot + 0.02 && kind != 4) col += vec3(1.0, 0.55, 0.2) * gate * (1.0 - smoothstep(0.0, 6.0, at.y - foot)) * 0.8;
 	}
+	// The crown burns on whatever is out: the boss is still up there.
 	if (glass > 0.0 && kind != 4 && at.y > foot + 0.02 && climbs <= 0.0)
-		col = mix(col, near_look(at, normalize(way), normalize(at - CAMERA_POSITION_WORLD), SOLACE, on, more, bridge, above > high * 0.93 && kind != 1, alarm[int(n)], in_it, fifth), glass);
+		col = mix(col, near_look(at, normalize(way), normalize(at - CAMERA_POSITION_WORLD), SOLACE, above > high * 0.93 ? 1.0 : on, above > high * 0.93 ? burns : more, bridge, above > high * 0.93 && kind != 1, alarm[int(n)], in_it, fifth), glass);
 	vec3 cold = vec3(0.17, 0.19, 0.23) * (way.x < -0.35 ? 1.0 : 0.6);
 	vec3 seen = mix(cold, max(col, tube * more * far_fill), on) * (1.0 - between);
 	if (kind != 4) col = mix(col, seen, far * step(foot + 0.02, at.y));
