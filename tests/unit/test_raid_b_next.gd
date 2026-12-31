@@ -86,3 +86,24 @@ func test_the_raid_it_draws_up_can_be_fought() -> void:
 	var raid := RaidB.open(RaidBNext.new(ground).order(w, s, 0, false), ground, load(RaidBData.CONFIG_PATH))
 	assert_gt(raid.state.units.size(), 0)
 	assert_gt(raid.state.evidence, 0)
+
+
+func test_the_raid_is_given_what_we_have() -> void:
+	var next := RaidBNext.new(_ground())
+	var w := next.ground.the_city()
+	var s := _stand(w)
+	var trap := RaidBTrap.new()
+	trap.kind = "JAM"
+	s.standing_blocks = PackedInt32Array([12])
+	s.standing_traps.append(trap)
+	s.talents = {"NULL": PackedStringArray(["FOREMAN"])}
+	s.early = true
+	var o := next.order(w, s, 0, false)
+	assert_eq(o.standing_blocks, s.standing_blocks)
+	assert_eq(o.standing_traps, s.standing_traps)
+	assert_eq(o.talents, s.talents)
+	assert_true(o.early)
+	var c := s.copy()
+	c.standing_traps.clear()
+	c.talents.clear()
+	assert_eq(s.standing_traps.size() + s.talents.size(), 2, "a copy is its own")
