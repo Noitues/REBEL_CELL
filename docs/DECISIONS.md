@@ -21933,3 +21933,9 @@ Open questions for the designer:
 - Where no city stands (only without a renderer, so in tests) the brief is a stand-in page. The game does not decide a raid by itself there.
 - The two bots that play a campaign through the listed moves let the rules play an old raid; the listing says "the raid waits in the city".
 - The options no longer list the old screens' keys (Z, W A S D, Tab, V in a raid).
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
+- A raid is announced on the city: the pencil draws their way, stops short of the ring round the place they want, and red light flares there once (`CityViewLookData.alarm_*`, `CityView._alarm`), once for each raid. Its name stands under the ring, as in the raid's own picture after DEFEND. Reduce motion: no flare, the end picture.
+- Pieces for the raid that waits are bought and given back as inputs of the campaign (`raid_buy:`, `raid_back:`, `RaidBBag`), only while it waits. They reach the raid with
+  `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
+- Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
+  stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.

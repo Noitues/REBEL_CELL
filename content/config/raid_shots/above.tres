@@ -6,7 +6,7 @@
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
 &"CRUSH": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.55},
+{"on": "called", "do": "look", "look": "place", "wide": 142.0, "at": Vector2(0.5, 0.73), "to": 0.55},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.5, "do": "name"},
 {"on": "landed", "after": 0.5, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
@@ -15,7 +15,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.55, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD": [
-{"on": "called", "do": "look", "look": "place", "wide": 140.0, "at": Vector2(0.56, 0.68), "to": 0.55},
+{"on": "called", "do": "look", "look": "place", "wide": 152.0, "at": Vector2(0.56, 0.75), "to": 0.55},
 {"on": "called", "after": 0.36, "do": "spring"},
 {"on": "landed", "after": 0.6, "do": "name"},
 {"on": "landed", "after": 0.6, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -24,7 +24,7 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.3, "do": "out"}
 ],
 &"ROADBLOCK FOR GOOD_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 140.0, "at": Vector2(0.56, 0.68), "to": 0.4},
+{"on": "called", "do": "look", "look": "place", "wide": 152.0, "at": Vector2(0.56, 0.75), "to": 0.4},
 {"on": "called", "after": 0.26, "do": "spring"},
 {"on": "landed", "after": 0.42, "do": "name"},
 {"on": "landed", "after": 0.42, "do": "hush", "look": "place", "by": 0.32, "round": 50.0},
@@ -40,13 +40,13 @@ lists = Dictionary[StringName, Array]({
 {"on": "landed", "after": 2.4, "do": "out"}
 ],
 &"CRUSH_LATER": [
-{"on": "called", "do": "look", "look": "place", "wide": 116.0, "at": Vector2(0.5, 0.64), "to": 0.4},
+{"on": "called", "do": "look", "look": "place", "wide": 142.0, "at": Vector2(0.5, 0.73), "to": 0.4},
 {"on": "there", "do": "spring"},
 {"on": "landed", "after": 0.4, "do": "name"},
 {"on": "landed", "after": 0.4, "do": "hush", "look": "place", "by": 0.32, "round": 46.0},
-{"on": "landed", "after": 2.3, "do": "hush", "by": 0.0},
-{"on": "landed", "after": 2.3, "do": "leave", "to": 0.5},
-{"on": "landed", "after": 2.3, "do": "out"}
+{"on": "landed", "after": 1.8, "do": "hush", "by": 0.0},
+{"on": "landed", "after": 1.8, "do": "leave", "to": 0.5},
+{"on": "landed", "after": 1.8, "do": "out"}
 ],
 &"CONTAINER": [
 {"on": "called", "after": 1.3, "do": "out"}
@@ -80,12 +80,15 @@ numbers = Dictionary[StringName, float]({
 &"DROP_LOOP": 1.22,
 &"DROP_NEXT": 0.1,
 &"DROP_HUDDLE": 0.5,
-&"DROP_FALLS": 0.3,
+&"DROP_FALLS": 0.16,
+&"DROP_HANGS": 0.55,
+&"DROP_COMES": 0.22,
+&"DROP_OVER": 28.0,
 &"DROP_LIES": 1.75,
 &"DROP_LIGHT": 75.0,
 &"DROP_SPARKS": 26.0,
 &"DROP_PRESSES": 0.06,
-&"DROP_SHADE": 0.55,
+&"DROP_SHADE": 0.24,
 &"DROP_SHADE_FROM": 0.3,
 &"DROP_DARK": 0.62,
 &"DROP_SOFT": 3.5,
@@ -133,7 +136,7 @@ numbers = Dictionary[StringName, float]({
 &"LIGHTS_REST": 0.2,
 &"LIGHTS_GO": 0.4,
 &"LIGHTS_MOST": 600.0,
-&"BULB_STEP": 7.0,
+&"BULB_STEP": 5.0,
 &"BULB_SPAN": 42.0,
 &"BULB_HIGH": 19.0,
 &"BULB_SAG": 5.0,
@@ -167,7 +170,7 @@ numbers = Dictionary[StringName, float]({
 &"BELT_WIDE": 0.34,
 &"BAZAAR_CLOTH": 0.35,
 &"BAZAAR_FAN": 5.0,
-&"LOOP_SHORT": 0.16,"LOOP_SHORT": 0.16,
+&"LOOP_SHORT": 0.16,
 &"LOOP_BELOW": 7.0,
 &"CAR_COMES": 90.0,
 &"CART_ROLLS": 0.28,

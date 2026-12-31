@@ -25,7 +25,7 @@ const SHUT_DUST := 0.35
 signal drops(boxes: PackedVector4Array, ways: PackedVector4Array)
 
 var look: RaidBoardLookData
-## Street -> {node, t: seconds until it is down, less than 0 when it is, shade, bars: it lies across, wreck: of the truck under it}.
+## Street -> {node, hook: what it hangs on before it is let go, t: seconds until it is down, less than 0 when it is, shade, bars: it lies across, wreck: of the truck under it}.
 var down: Dictionary = {}
 var _props: RaidBoardProps
 var _model: RaidBoardModel
@@ -33,6 +33,7 @@ var _shaded := false
 ## Seconds from when one is sent for until it is down, the last of them with its shadow opening before it is seen; how much dust it makes (1: as up close).
 var takes := 0.0
 var _opens := 0.0
+var _hangs := 0.0  # on its hook over them, before it falls
 var _puff := 1.0
 ## Whether the containers are looked at from close by: on the map a sign lies in their place (RaidBoardSites).
 var seen := true
@@ -49,6 +50,7 @@ func _init(p_look: RaidBoardLookData, p_props: RaidBoardProps) -> void:
 func at_leisure() -> void:
 	takes = look.drop_seconds
 	_opens = look.number(&"DROP_SHADE")
+	_hangs = look.number(&"DROP_HANGS")
 	_puff = 1.0
 
 
@@ -56,6 +58,7 @@ func at_leisure() -> void:
 func on_the_map(seconds: float, opens: float, puff: float) -> void:
 	takes = seconds
 	_opens = opens
+	_hangs = 0.0
 	_puff = puff
 
 
@@ -77,6 +80,8 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 			continue
 		down[e] = {"spot": RaidBoardDrops.spot(_model, e, look.number(&"DROP_IN")), "node": _container(e), "bars": RaidBoardDrops.bars(_model, e), "way": RaidBoardDrops.way(_model, e, look.number(&"DROP_IN")), "t": 0.0 if jump else takes + look.drop_next * late}
 		late += 1
+		down[e]["hook"] = RaidBoardHook.new(look)
+		add_child(down[e]["hook"])
 		if down[e]["bars"]:
 			down[e]["wreck"] = RaidBoardWreck.new(look)
 			add_child(down[e]["wreck"])
@@ -87,6 +92,7 @@ func show_frame(f: Dictionary, jump: bool) -> void:
 	for e: int in down.keys():
 		if not there.has(e):
 			(down[e]["node"] as Node).queue_free()
+			(down[e]["hook"] as Node).queue_free()
 			if down[e].has("wreck"):
 				(down[e]["wreck"] as Node).queue_free()
 			_lift_shade(down[e])
@@ -134,7 +140,17 @@ func at(e: int) -> Vector3:
 	return _props.world(spot(e)) + _props.ahead()
 
 
-## Container `e` falls on. First only its shadow is there, and grows; then it comes through the top of the picture, bounces once and throws up stones.
+## How high (metres) a container is `t` seconds before it is down: it comes in from above, hangs over them on its hook, and is let go.
+func _height(t: float) -> float:
+	var falls := look.number(&"DROP_FALLS")
+	var over := look.number(&"DROP_OVER")
+	if t <= falls:
+		var gone := 1.0 - clampf(t / falls, 0.0, 1.0)
+		return over * (1.0 - gone * gone)
+	return over + (look.drop_high - over) * pow(clampf((t - falls - _hangs) / look.number(&"DROP_COMES"), 0.0, 1.0), 2.0)
+
+
+## Container `e` comes. First its shadow is there, and grows; it comes through the top of the picture, hangs, falls, bounces once and throws up stones.
 func _fall(e: int, delta: float) -> void:
 	var q: Dictionary = down[e]
 	var was: float = q["t"]
@@ -143,8 +159,8 @@ func _fall(e: int, delta: float) -> void:
 	var up := clampf(t / look.number(&"DROP_FALLS"), 0.0, 1.0)
 	var node: Node3D = q["node"]
 	var hop := clampf(-t / HOP, 0.0, 1.0)
-	node.visible = seen and up < 1.0
-	var tilt := Basis(Vector3(1.0, 0.0, 0.5).normalized(), look.box_tilt * (hop if up <= 0.0 else -0.6))
+	node.visible = seen and t < look.number(&"DROP_FALLS") + _hangs + look.number(&"DROP_COMES")
+	var tilt := Basis(Vector3(1.0, 0.0, 0.5).normalized(), look.box_tilt * (hop if up <= 0.0 else -0.6 * (1.0 - up)))
 	var lies := _box_way(e)
 	var props_up := 0.0
 	if q["bars"]:
@@ -159,8 +175,17 @@ func _fall(e: int, delta: float) -> void:
 		var wreck: RaidBoardWreck = q["wreck"]
 		wreck.stand(_props.world(truck_at(e)) + _props.ahead(), q["way"], _props.bulk, up <= 0.0)
 		wreck.dying(-t)
+		if up > 0.0:
+			tilt = Basis(lies.z.normalized(), PROPPED * (1.0 - up))
+			props_up *= 1.0 - up
 	node.basis = (tilt * lies * Basis.from_scale(Vector3(_longer(q), 1.0, 1.0))).scaled(Vector3.ONE * look.box_size.y * _props.bulk * look.metre)
-	node.position = at(e) + Vector3.UP * look.metre * (look.drop_high * (1.0 - (1.0 - up) * (1.0 - up)) + HOP_HIGH * sin(PI * hop) + props_up - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
+	node.position = at(e) + Vector3.UP * look.metre * (_height(t) + HOP_HIGH * sin(PI * hop) + props_up - look.box_size.y * _props.bulk * look.box_sunk * float(up <= 0.0))
+	var hook: RaidBoardHook = q["hook"]
+	if node.visible and _props.low > 0.5 and not Settings.reduce_motion:
+		var half := Vector3(look.box_size.x * _longer(q), look.box_size.y, look.box_size.z) * 0.5 * _props.bulk * look.metre
+		hook.hold(node.position + Vector3.UP * half.y * 2.0, lies.x.normalized() * half.x, lies.z.normalized() * half.z, look.number(&"DROP_FALLS") - t if up < 1.0 else -1.0)
+	else:
+		hook.visible = false
 	_shade(e, q)
 	if was > 0.0 and up <= 0.0:
 		var middle := _props.world(spot(e))
@@ -177,7 +202,7 @@ func _shades() -> void:
 	var ways := PackedVector4Array()
 	for e: int in down:
 		var t: float = down[e]["t"]
-		var there := 1.0 - clampf((t - look.number(&"DROP_FALLS")) / _opens, 0.0, 1.0)
+		var there := 1.0 - clampf((t - look.number(&"DROP_FALLS") - _hangs) / _opens, 0.0, 1.0)
 		if t <= 0.0 or there <= 0.0 or boxes.size() == SHADES:
 			continue
 		var half := _size(down[e]) * lerpf(look.number(&"DROP_SHADE_FROM"), 1.0, smoothstep(0.0, 1.0, there)) * 0.5

@@ -1,6 +1,6 @@
 class_name RaidBoardWreck
 extends Node3D
-## A truck with a container on its bonnet: the cab is pressed down, its front wheels stand out. Its lamps and its sign blink for a while, then they are dead. It stays with the
+## A truck with a container on its bonnet: the cab is pressed down, its front wheels stand out. Its lamps and its sign go down in steps, then they are dead for good. It stays with the
 ## container that bars its street. On the map the bar says it all, so there it is not seen. View only.
 
 const TRUCK := preload("res://assets/raid/units/truck.glb")
@@ -9,9 +9,10 @@ const BEHIND := 1.0
 ## Its cab begins between these places along it (own heights, the front is 0.8), is this high still, and its wheels stand out so far.
 const CAB := Vector2(-0.05, 0.3)
 const PRESSED := 0.4
-## Its sign goes out so many seconds after the blow; before that it is on and off so often a second.
+## Its sign goes out so many seconds after the blow; before that it dims in so many steps, by so much.
 const DIES_AFTER := 1.9
-const BLINKS := 1.4
+const STEPS := 4.0
+const DIMS := 0.6
 const SPLAY := 0.13
 const WEAR := 0.9
 ## It is there while the things of the raid are smaller than this share of their size on the map.
@@ -52,7 +53,7 @@ func stand(at: Vector3, way: Vector2, bulk: float, there: bool) -> void:
 ## It has been under the container for `seconds`: how much of its lamps and its sign is still on.
 func dying(seconds: float) -> void:
 	var on := seconds < DIES_AFTER and not Settings.reduce_motion and not Settings.reduce_effects
-	_mat.set_shader_parameter(&"sign_color", look.enemy if on and fposmod(seconds * BLINKS, 1.0) < 0.62 else Palette.VINYL_INK)
+	_mat.set_shader_parameter(&"sign_color", look.enemy.darkened(DIMS * floorf(STEPS * maxf(0.0, seconds) / DIES_AFTER) / STEPS) if on else Palette.VINYL_INK)
 	_mat.set_shader_parameter(&"blink", 1.0 if on else 0.0)
 
 

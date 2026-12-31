@@ -93,7 +93,7 @@ func test_when_one_picture_cannot_hold_them_the_map_shows_it() -> void:
 	assert_false(RaidBoardDrops.fits(drop, 48, 14.0, 200.0))
 
 
-## Two of them stay in sight, half under it, until the name has been read; then they go to digits.
+## All three stay in sight, half under it, the big one too, until the name has been read; then they go to digits.
 func test_who_is_crushed_is_seen_until_the_name_was_read() -> void:
 	for length: RaidBoardEvent.Length in [RaidBoardEvent.Length.FIRST, RaidBoardEvent.Length.LATER]:
 		var view := RaidBoardView.new()
@@ -108,7 +108,7 @@ func test_who_is_crushed_is_seen_until_the_name_was_read() -> void:
 			_play(view, 0.05)
 			if view.marks._named != null and view.marks._named.visible:
 				break
-		assert_eq(figures._pinned.size(), 2, "the name lands on them")
+		assert_eq(figures._pinned.size(), 3, "the name lands on them, nobody has vanished")
 		for q in figures._pinned:
 			assert_true((q["body"] as Node3D).visible)
 			assert_true([7, 8, 9].has(q["id"]))
@@ -330,6 +330,33 @@ func test_the_market_closes_round_one_before_the_name_and_leaves_nothing() -> vo
 		assert_null(market._bazaar, "%s: the stands are away" % how)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_eq(view.stage.lamps.size(), 0, "no light of it stays on the map")
+
+
+## A container comes, hangs over them on its hook, and is let go; from high up on the map and with less motion no hook is seen.
+func test_a_container_hangs_before_it_falls() -> void:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(_model("crush"), 7)
+	view.show_frame(8)
+	var hung := 0
+	var highest := 0.0
+	for i in 200:
+		simulate(view, 1, 0.02)
+		for q: Dictionary in view.stage.props.boxes.down.values():
+			var t: float = q["t"]
+			var falls := view.look.number(&"DROP_FALLS")
+			if t > falls and t < falls + view.look.number(&"DROP_HANGS") and view.stage.near() > 0.5:
+				hung += 1
+				highest = maxf(highest, (q["node"] as Node3D).position.y / view.look.metre)
+				assert_true((q["hook"] as RaidBoardHook).visible)
+	assert_gt(hung, 15, "long enough to be seen")
+	assert_almost_eq(highest, view.look.number(&"DROP_OVER"), 6.0)
+	for i in 100:
+		_play(view, 0.05)
+	for q: Dictionary in view.stage.props.boxes.down.values():
+		assert_false((q["hook"] as RaidBoardHook).visible, "and it is gone")
 
 
 func test_the_yard_answers_first_then_its_container_comes_down_on_the_map() -> void:
