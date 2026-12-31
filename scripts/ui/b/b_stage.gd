@@ -237,11 +237,15 @@ func _bake_hand(gs: BCampaignSession) -> void:
 		var ring := RingPicture.of(FwWheelModel.from_fight(fw.state, fw.content), "door")
 		lock.add_child(ring)
 		lock.face = ring.get_texture()
+	var begun: Array[String] = []
 	for id: String in fw.state.hand:
+		if not FwCardView.has_art(id) or id in begun:
+			continue
+		begun.append(id)
+		FwCardView.baked_texture(self, id)  # not waited for: a card takes several frames, and all are there before the page is
+		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		if FwCardView.has_art(id):
-			await FwCardView.baked_texture(self, id)
 
 
 func _hang_lock(way: String) -> void:

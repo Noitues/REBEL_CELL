@@ -335,7 +335,9 @@ func _send_last(now: Dictionary) -> void:
 	mm.use_custom_data = true
 	mm.mesh = RaidBoardDebris.mesh_of(RaidBoardJam.SEDAN)
 	GlLight.fill(mm, 1)
-	mm.set_instance_custom_data(0, Color(0, _n(&"LAST_PAINT"), 0, 0))
+	var paint := Palette.CLEAR
+	paint.g = _n(&"LAST_PAINT")
+	mm.set_instance_custom_data(0, paint)
 	_last.multimesh = mm
 	var mat := ShaderMaterial.new()
 	mat.shader = RaidBoardJam.CAR

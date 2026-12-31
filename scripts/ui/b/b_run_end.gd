@@ -63,7 +63,7 @@ func takes(gs: BCampaignSession, room: BStage, page: Control) -> bool:
 		if _loot != null and not _holds and gs.c.screen != BCampaignState.SCREEN_NRWARD:
 			_loot_goes()
 		return _holds
-	if not on or room.view == null or room.run == null or not room.view.rig.is_prepared():
+	if not on or room.view == null or room.run == null or room.run.at_their_hq or not room.view.rig.is_prepared():
 		return false  # their HQ has no street, or the game was loaded here: the page says it
 	_edge = edge_of(gs, room)
 	if _edge == &"":
