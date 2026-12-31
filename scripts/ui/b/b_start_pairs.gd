@@ -155,7 +155,7 @@ func _small(o: BOperativeState) -> Array[String]:
 
 
 func _word(d: Resource) -> String:
-	return TextDb.t(d, "display_name") if d != null else "?"
+	return ContentText.t(d, "display_name") if d != null else "?"
 
 
 func _trait_word(k: String) -> String:

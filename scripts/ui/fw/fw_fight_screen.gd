@@ -47,7 +47,7 @@ func _ready() -> void:
 	view.frame.add_child(guide)
 	guide.skip_pressed.connect(_on_skip)
 	if bound:
-		view.end_button.text = TextDb.mark("CONTINUE")
+		view.end_button.text = "CONTINUE"
 		view.end_button.refit()
 	else:
 		new_fight()
@@ -137,7 +137,7 @@ func hud_data() -> Dictionary:
 	var hand: Array = []
 	for h in s.hand.size():
 		var card: FwCardData = c.cards[s.hand[h]]
-		hand.append({"id": s.hand[h], "name": TextDb.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
+		hand.append({"id": s.hand[h], "name": ContentText.t(card, "display_name"), "cost": controller.cost_of(h), "kind": card.kind,
 			"readings": Array(card.readings), "playable": controller.playable(h)})
 	var legal: Array[int] = []
 	for slot: int in controller.legal_slots(controller.picked):
@@ -145,7 +145,7 @@ func hud_data() -> Dictionary:
 	if picked_assist != "":
 		legal.assign(FwBossModel.legal_positions(s, c, picked_assist))
 	var sig: String = e.signature_status if e != null else ""
-	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
+	return {"enemy_name": ContentText.t(e, "display_name") if e != null else s.enemy_id,
 		"turn": s.turn, "corp_wedges": s.owned("C"), "enemy_sig": sig,
 		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
 		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),

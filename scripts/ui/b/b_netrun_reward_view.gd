@@ -208,16 +208,16 @@ func _report(pg: Control) -> void:
 	office.position = Vector2(from.position.x, from.position.y + from.get_combined_minimum_size().y - 4.0)
 	band.add_child(office)
 	var y: float = BAND_H + 16.0
-	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w)
+	var head: Label = _typed("INCIDENT REPORT // CONFIDENTIAL", MONO_PX + 2, w)
 	head.name = "ReportHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
 	y += head.size.y + 10.0
 	var lines: Array[String] = [
-		tr("SUBJECT: unauthorized incursion, %s.") % _site_name(),
-		tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
-		tr("Everything of value in the building has been taken. The inventory is attached."),
-		tr("The persons named in the attached list are suspected conspirators. Treat them as hostile."),
+		"SUBJECT: unauthorized incursion, %s." % _site_name(),
+		"The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold.",
+		"Everything of value in the building has been taken. The inventory is attached.",
+		"The persons named in the attached list are suspected conspirators. Treat them as hostile.",
 	]
 	for n in lines.size():
 		var l: Label = _typed(lines[n], MONO_PX, w)
@@ -246,7 +246,7 @@ func _report(pg: Control) -> void:
 	y += ledger.size.y + 8.0
 	if c.crew.size() >= gs.roster_cap():
 		# PRS2: the roster is full: a new operative needs a place, so the page offers to sell one (the offer itself stays)
-		var full: Label = _typed(tr("ROSTER FULL. Sell an operative to make room, or skip."), MONO_PX, w, CORP_INK)
+		var full: Label = _typed("ROSTER FULL. Sell an operative to make room, or skip.", MONO_PX, w, CORP_INK)
 		full.name = "RosterFull"
 		full.position = Vector2(PAD.x, y)
 		pg.add_child(full)
@@ -254,7 +254,7 @@ func _report(pg: Control) -> void:
 		var col_w: float = w * 0.5
 		for n in c.crew.size():
 			var o: BOperativeState = c.crew[n]
-			var sell: VerbSticker = BVerb.sticker("%s +$%d" % [tr("SELL %s") % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SELL_PX)
+			var sell: VerbSticker = BVerb.sticker("%s +$%d" % ["SELL %s" % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SELL_PX)
 			sell.name = "Move_sell_%d" % o.id
 			sell.set_meta("move", "sell:%d" % o.id)
 			var sm: String = "sell:%d" % o.id
@@ -269,7 +269,7 @@ func _report(pg: Control) -> void:
 		photo.position = pg.size - PAD - shown
 		photo.rotation_degrees = SITE_TILT
 		pg.add_child(photo)
-	var skip: VerbSticker = BVerb.sticker(tr("SKIP"), VerbSticker.Fill.WHITE, SKIP_PX)
+	var skip: VerbSticker = BVerb.sticker("SKIP", VerbSticker.Fill.WHITE, SKIP_PX)
 	skip.name = "Move_nr_skip"
 	skip.set_meta("move", "nr:skip")
 	skip.pressed.connect(func() -> void: intent.emit("nr:skip"))
@@ -281,7 +281,7 @@ func _report(pg: Control) -> void:
 func _goods(pg: Control) -> void:
 	var offers: Array = gs.c.nr
 	var y: float = PAD.y
-	var head: Label = BRewardLook.text(tr("STOLEN GOODS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	var head: Label = BRewardLook.text("STOLEN GOODS", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	head.name = "GoodsHeader"
 	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
@@ -294,7 +294,7 @@ func _goods(pg: Control) -> void:
 		if String((offers[i] as Dictionary)["kind"]) != "op":
 			y += _row(pg, i, offers[i], y, ROW_H)
 	y += 6.0
-	var ch: Label = BRewardLook.text(tr("SUSPECTED CONSPIRATORS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	var ch: Label = BRewardLook.text("SUSPECTED CONSPIRATORS", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	ch.name = "ConspiratorsHeader"
 	ch.position = Vector2(PAD.x, y)
 	pg.add_child(ch)
@@ -307,11 +307,11 @@ func _goods(pg: Control) -> void:
 	if not lk.is_empty():
 		var rt: Dictionary = lk.get("route", {})
 		var src: String = String(rt.get("sourceId", rt.get("target", "?")))
-		var words: String = tr("LEAK: the next raid comes from %s") % src
+		var words: String = "LEAK: the next raid comes from %s" % src
 		if bool(lk.get("early", false)):  # SV1 (SY29): the raid at the next Heat mark, read before it is queued
-			words = tr("LEAK: the raid at Heat %d comes from %s") % [int(lk.get("mark", 0)), src]
+			words = "LEAK: the raid at Heat %d comes from %s" % [int(lk.get("mark", 0)), src]
 		elif not bool(lk["queued"]):
-			words = tr("LEAK: no raid queued yet")
+			words = "LEAK: no raid queued yet"
 		var ll: Label = BRewardLook.text(words, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.NET_CYAN.darkened(0.45))
 		ll.name = "LeakLine"
 		ll.position = Vector2(PAD.x, y + 6.0)
@@ -344,8 +344,8 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var ph: Control = NotebookPieces.photo(o.cls, o.cs, o.cs.to_upper(), PHOTO_W, i, -2.0 + i * 2.0)
 			ph.position = Vector2(8.0, 0.0)
 			row.add_child(ph)
-			title = tr("NEW OPERATIVE")
-			sub = TextDb.t(gs.K.classes[o.cls], "display_name").to_upper()
+			title = "NEW OPERATIVE"
+			sub = ContentText.t(gs.K.classes[o.cls], "display_name").to_upper()
 		"imp", "impup":
 			var d: BImplantData = gs.K.implants[id]
 			var chip: Control = NotebookPieces.implant(d, CHIP_DIE, i)
@@ -354,18 +354,18 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var says := chip.find_child(ImplantChipDress.POST_NAME, true, false) as Control
 			if says != null:
 				h = maxf(h, chip.position.y + says.position.y + says.size.y + NOTE_FREE)
-			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")  # its note already names it
+			title = "NEW IMPLANT" if kind == "imp" else "IMPLANT UPGRADE"  # its note already names it
 		"wpn":
 			var w: BWeaponData = gs.RK.weapons[id]
-			var note: Control = NotebookPieces.post_it(TextDb.t(w, "display_name").to_upper(), NOTE_SIZE, i + 1, -2.0 + i, PEN_PX)
+			var note: Control = NotebookPieces.post_it(ContentText.t(w, "display_name").to_upper(), NOTE_SIZE, i + 1, -2.0 + i, PEN_PX)
 			note.position = Vector2(8.0, 10.0)
 			row.add_child(note)
-			title = tr("RAID WEAPON")  # the post-it already names it
+			title = "RAID WEAPON"  # the post-it already names it
 		_:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
 			row.add_child(note2)
-			title = tr("UPGRADE")  # the post-it already says which
+			title = "UPGRADE"  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
 	if kind == "op":
 		tx = PHOTO_W + 28.0
@@ -386,13 +386,13 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		pr.name = "Price"
 		pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)
 		row.add_child(pr)
-	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
+	var take: VerbSticker = BVerb.sticker("TAKE", VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)
 	take.lock_outside = true
 	take.disabled = gs.c.credits < price or (kind == "op" and gs.c.crew.size() >= gs.roster_cap())
 	if take.disabled:
-		UiTip.note(take, tr("Roster full: sell an operative.") if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else tr("Not enough credits."))
+		UiTip.note(take, "Roster full: sell an operative." if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else "Not enough credits.")
 	var mv: String = "nr:take:%d" % i
 	take.pressed.connect(func() -> void: intent.emit(mv))
 	BVerb.seat(take, Vector2(row.size.x - TAKE_SLOT.x + PAD.x * 0.5, (row.size.y - TAKE_SLOT.y) * 0.5), TAKE_SLOT)
@@ -410,14 +410,14 @@ func piece_of(i: int) -> Control:
 func _upgrade_word(id: String) -> String:
 	if id.begins_with("slot:"):
 		var o: BOperativeState = gs.c.op(int(id.substr(5)))
-		return "%s: %s" % [tr("EXTRA WEAPON SLOT"), o.cs.to_upper() if o != null else "?"]
+		return "%s: %s" % ["EXTRA WEAPON SLOT", o.cs.to_upper() if o != null else "?"]
 	match id:
 		"inv":
-			return tr("MORE WEAPON STORAGE")
+			return "MORE WEAPON STORAGE"
 		"depot":
-			return tr("RAID SHOP DEPOT SLOT")
+			return "RAID SHOP DEPOT SLOT"
 		"vault":
-			return tr("VAULT")
+			return "VAULT"
 		"repair":
-			return tr("REPAIR THE HQ")
+			return "REPAIR THE HQ"
 	return id.to_upper()

@@ -12,11 +12,11 @@ const PAD := 14.0
 const CREST := 64.0
 const ROW_GLYPH := 22.0
 ## The ranks a boss row shows (keys).
-const RANK_WORDS := {"boss": "HQ BOSS", "mini": "MINI BOSS", "elite": "ELITE"} # TR
-const HEADER := "INTERCEPTED  //  %s  //  CORP FILE" # TR
-const BOSSES := "BOSSES ON FILE" # TR
-const NONE_YET := "No boss of theirs met yet." # TR
-const HQ_LINE := "HQ: %s" # TR
+const RANK_WORDS := {"boss": "HQ BOSS", "mini": "MINI BOSS", "elite": "ELITE"}
+const HEADER := "INTERCEPTED  //  %s  //  CORP FILE"
+const BOSSES := "BOSSES ON FILE"
+const NONE_YET := "No boss of theirs met yet."
+const HQ_LINE := "HQ: %s"
 
 var corporation: StringName = &""
 var holo: DecryptedHoloPanel
@@ -52,13 +52,13 @@ func _init(corp_id: StringName = &"", words: String = "", bosses: Array = []) ->
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(body)
 	var corp := RunManager.lookup().get_content(corp_id) as CorporationData
-	var corp_name := TextDb.t(corp, "display_name") if corp != null else String(corp_id)
+	var corp_name := ContentText.t(corp, "display_name") if corp != null else String(corp_id)
 	# Art director (B5 fix 5): the DECRYPTED stamp sits in the header's right corner (always on screen at 720, the
 	# card may scroll); the header's words keep clear of its slot.
 	var head_row := HBoxContainer.new()
 	head_row.name = "HeaderRow"
 	head_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var header := _label(tr(HEADER) % corp_name.to_upper(), Chrome.caps_font(UiTheme.LABEL), UiTheme.LABEL, DecryptedHoloPanel.ink(_tint), "Header")
+	var header := _label(String(HEADER) % corp_name.to_upper(), Chrome.caps_font(UiTheme.LABEL), UiTheme.LABEL, DecryptedHoloPanel.ink(_tint), "Header")
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head_row.add_child(header)
@@ -84,7 +84,7 @@ func _init(corp_id: StringName = &"", words: String = "", bosses: Array = []) ->
 	words_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words_box.add_child(_label(corp_name.to_upper(), Palette.display(), UiTheme.HEADING, Palette.TEXT_HI, "Name"))
 	if corp != null and corp.final_boss != null:
-		words_box.add_child(_label(tr(HQ_LINE) % TextDb.t(corp.final_boss, "display_name"), Palette.mono(), UiTheme.CAPTION, DecryptedHoloPanel.ink(_tint), "Hq"))
+		words_box.add_child(_label(String(HQ_LINE) % ContentText.t(corp.final_boss, "display_name"), Palette.mono(), UiTheme.CAPTION, DecryptedHoloPanel.ink(_tint), "Hq"))
 	words_box.add_child(_label(words, Palette.body(), UiTheme.BODY, Palette.TEXT_HI, "Words"))
 	top.add_child(words_box)
 	body.add_child(top)
@@ -93,9 +93,9 @@ func _init(corp_id: StringName = &"", words: String = "", bosses: Array = []) ->
 	rule.custom_minimum_size.y = 1
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(rule)
-	body.add_child(_label(tr(BOSSES), Chrome.caps_font(UiTheme.CAPTION), UiTheme.CAPTION, DecryptedHoloPanel.ink(_tint), "BossesHead"))
+	body.add_child(_label(String(BOSSES), Chrome.caps_font(UiTheme.CAPTION), UiTheme.CAPTION, DecryptedHoloPanel.ink(_tint), "BossesHead"))
 	if bosses.is_empty():
-		body.add_child(_label(tr(NONE_YET), Palette.body(), UiTheme.BODY, Palette.TEXT_MID, "NoBoss"))
+		body.add_child(_label(String(NONE_YET), Palette.body(), UiTheme.BODY, Palette.TEXT_MID, "NoBoss"))
 	for b in bosses:
 		body.add_child(_boss_row(b as Dictionary))
 
@@ -119,7 +119,7 @@ func _boss_row(b: Dictionary) -> HBoxContainer:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override(&"separation", 0)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var head := _label("%s   %s" % [String(b.get("title", "")).to_upper(), tr(String(RANK_WORDS.get(b.get("rank", ""), ""))).to_upper()],
+	var head := _label("%s   %s" % [String(b.get("title", "")).to_upper(), String(RANK_WORDS.get(b.get("rank", ""), "")).to_upper()],
 		Palette.body_medium(), UiTheme.BODY, Palette.TEXT_HI, "BossName")
 	words.add_child(head)
 	words.add_child(_label(String(b.get("text", "")).get_slice("\n", 0), Palette.body(), UiTheme.CAPTION, Palette.TEXT_MID, "BossWords"))
@@ -131,7 +131,6 @@ func _label(words: String, font: Font, step: int, col: Color, node_name: String)
 	var l := Label.new()
 	l.name = node_name
 	l.text = words
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	l.add_theme_font_override(&"font", font)
 	l.add_theme_font_size_override(&"font_size", UiTheme.font_px(step))
 	l.add_theme_color_override(&"font_color", col)

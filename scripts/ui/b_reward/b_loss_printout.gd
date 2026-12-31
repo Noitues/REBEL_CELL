@@ -34,47 +34,47 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 	var mono: Font = Palette.paper() if Palette.paper() != null else Palette.mono()
 	var x0: float = BRewardLook.HOLE_INSET * 2.0 + UiTheme.SP_S
 	var y: float = UiTheme.SP_L
-	_line(tr("%s  //  SECURITY OPS  //  INTRUSION TRACE") % c.corp.to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
+	_line("%s  //  SECURITY OPS  //  INTRUSION TRACE" % c.corp.to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		ink, Vector2(x0, y))
 	y += UiTheme.SP_L
-	var title: String = tr("OPERATIVE EXTRACTED") if saved else tr("OPERATIVE LOST")
+	var title: String = "OPERATIVE EXTRACTED" if saved else "OPERATIVE LOST"
 	_line(title, Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), ink, Vector2(x0, y)).name = "Title"
 	y += UiTheme.font_px(UiTheme.DISPLAY) + UiTheme.SP_M
 	var op: BOperativeState = c.op(s.op) if s != null else null
 	var cs: String = op.cs if op != null else (c.lost_ops[c.lost_ops.size() - 1] if not c.lost_ops.is_empty() else "?")
 	var px: int = UiTheme.font_px(UiTheme.BODY)
-	var rows: Array = [[tr("OPERATIVE"), cs, ink]]
+	var rows: Array = [["OPERATIVE", cs, ink]]
 	if saved:
-		rows.append([tr("STATUS"), tr("lives (back to HQ)"), green])
+		rows.append(["STATUS", "lives (back to HQ)", green])
 	else:
-		rows.append([tr("STATUS"), tr("FLATLINED, for good"), ink])
+		rows.append(["STATUS", "FLATLINED, for good", ink])
 	if s != null:
-		rows.append([tr("SITE"), "%s  T%d" % [s.name, s.d_st], ink])
+		rows.append(["SITE", "%s  T%d" % [s.name, s.d_st], ink])
 	for r in rows:
 		_row(String(r[0]), String(r[1]), r[2], mono, px, x0, y)
 		y += ROW_H
 	y += UiTheme.SP_S
-	_line("LOST WITH THE NETRUN" if saved else tr("LOST WITH THE OPERATIVE"), Palette.mono(), px, ink, Vector2(x0, y))
+	_line("LOST WITH THE NETRUN" if saved else "LOST WITH THE OPERATIVE", Palette.mono(), px, ink, Vector2(x0, y))
 	y += ROW_H + 2.0
 	var lost: Array = []
-	lost.append([tr("DECK"), tr("as at the last bank") if saved else tr("the whole deck"), ink])
-	lost.append([tr("UNBANKED CR"), tr("%d lost") % (s.lost_cr if s != null else 0), ink])
-	lost.append([tr("RAID ASSETS"), tr("unbanked lost"), ink])
+	lost.append(["DECK", "as at the last bank" if saved else "the whole deck", ink])
+	lost.append(["UNBANKED CR", "%d lost" % (s.lost_cr if s != null else 0), ink])
+	lost.append(["RAID ASSETS", "unbanked lost", ink])
 	var heat: int = int(c.last.get("heat", 0))
 	if heat > 0:
-		lost.append([tr("HEAT"), "+%d" % heat, Palette.HEAT_FLAGGED])
+		lost.append(["HEAT", "+%d" % heat, Palette.HEAT_FLAGGED])
 	if saved:
-		lost.append([tr("SAFETY NET"), tr("used (once)"), ink])
+		lost.append(["SAFETY NET", "used (once)", ink])
 	for r in lost:
 		_row(String(r[0]), String(r[1]), r[2], mono, px, x0, y)
 		y += ROW_H
 	y += UiTheme.SP_S
-	_line(tr("banked credits and assets: safe at HQ"), mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y))
+	_line("banked credits and assets: safe at HQ", mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y))
 	if c.offer != null and c.offer.boss:  # SY34: a lost AUTOCLAVE fight
 		y += ROW_H
-		_line(tr("AUTOCLAVE HOLDS. The retry raid on the HQ is coming.") if saved else tr("AUTOCLAVE HOLDS. The runner is lost; the retry raid on the HQ is coming."),
+		_line("AUTOCLAVE HOLDS. The retry raid on the HQ is coming." if saved else "AUTOCLAVE HOLDS. The runner is lost; the retry raid on the HQ is coming.",
 			mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y)).name = "BossLossLine"
-	_stamp = BRewardLook.stamp(tr("SAFETY NET USED") if saved else tr("TRACE BURNED"), green if saved else ink,
+	_stamp = BRewardLook.stamp("SAFETY NET USED" if saved else "TRACE BURNED", green if saved else ink,
 		UiTheme.font_px(UiTheme.HEADING), -6.0 if not saved else -4.0)
 	y += UiTheme.SP_L + UiTheme.SP_S
 	size = Vector2(PAPER_SIZE.x, minf(PAPER_SIZE.y, y + _stamp.size.y + UiTheme.SP_L * 2.0))

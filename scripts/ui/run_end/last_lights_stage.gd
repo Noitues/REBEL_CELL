@@ -12,7 +12,7 @@ const STOP := &"stop"
 ## So many discs, one in the other, make the soft light round our last lamp.
 const RINGS := 24
 ## What the lock says after NOBODY LEFT (`RansomLock.reason`): no server fell.
-const REASON := "nobody is left to answer." # TR
+const REASON := "nobody is left to answer."
 
 var edge: StringName = LAST
 var row: PeopleRow = null

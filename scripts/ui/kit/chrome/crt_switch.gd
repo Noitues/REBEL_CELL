@@ -68,7 +68,7 @@ func _settings_changed() -> void:
 
 ## The setting's name (CAPS) and what it does, from `text` ("Name (what it does)").
 func parts() -> PackedStringArray:
-	var t := tr(text) if can_auto_translate() else text
+	var t := text
 	var at := t.find(" (")
 	if at < 0:
 		return PackedStringArray([t.to_upper(), ""])
@@ -209,7 +209,7 @@ func _draw_pill(pill: Rect2, on: bool, dim: bool) -> void:
 	draw_circle(Vector2(kx, pill.position.y + rad), kr, Palette.TEXT_HI)
 	var f := Palette.mono()
 	var cp := Chrome.px(UiTheme.CAPTION)
-	var word := tr("ON") if on else tr("OFF")
+	var word := "ON" if on else "OFF"
 	var tx := pill.position.x + rad * 0.5 if on else pill.position.x + rad * 2.0
 	HighContrast.draw_text(self, f, Vector2(tx, pill.position.y + (pill.size.y + f.get_ascent(cp) - f.get_descent(cp)) * 0.5), word, HORIZONTAL_ALIGNMENT_LEFT, pill.size.x - rad * 2.2, cp,
 		Palette.GLYPH_INK if on else cyan)

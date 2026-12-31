@@ -940,7 +940,7 @@ func _draw_mark_stamp(ci: CanvasItem, m: Dictionary, grow: float, alpha: float, 
 	var at: Vector2 = m["at"]
 	var c := grid_to_local(at.x + 0.5, at.y + 0.5)
 	var col: Color = m["color"]
-	var word := CityMapOverlay.tr_word(String(m["word"]))
+	var word := String(m["word"])
 	var spot := at_spot if at_spot.has_area() else stamp_rect(m)
 	var anchor := spot.get_center()
 	var edge := c + (anchor - c).normalized() * Vector2(TILE_A, TILE_B).length() * MARK_RADIUS * 0.5 if anchor != c else c
@@ -961,7 +961,7 @@ func stamp_rect(m: Dictionary, placed: Array[Rect2] = []) -> Rect2:
 	var k := 1.0 / maxf(0.001, scale.x)
 	var fs := maxi(1, roundi(MARK_FONT * Settings.text_scale * k))
 	var font := Palette.display()
-	var word := CityMapOverlay.tr_word(String(m["word"]))
+	var word := String(m["word"])
 	var size := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs) + Vector2(MARK_PAD, MARK_PAD) * 2.0 * k
 	var at: Vector2 = m["at"]
 	var c := grid_to_local(at.x + 0.5, at.y + 0.5)

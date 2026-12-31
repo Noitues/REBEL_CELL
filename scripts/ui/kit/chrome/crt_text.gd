@@ -64,7 +64,7 @@ func heading(text: String) -> void:
 func fill_codex() -> void:
 	var entries := Codex.entries(RunManager.lookup(), RunManager.profile)
 	for section in entries:
-		heading(tr(section))
+		heading(String(section))
 		for item in entries[section]:
 			append("[b]%s[/b]  %s" % [item["title"], String(item["text"]).get_slice("\n", 0)])
 

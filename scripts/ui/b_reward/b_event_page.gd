@@ -52,23 +52,23 @@ func open_choice(oid: String) -> void:
 ## The page's own words for the cost of an option.
 static func price_text(cost: Dictionary) -> String:
 	match String(cost.get("verb", "NONE")):
-		"CREDITS": return TranslationServer.translate("$%d") % int(cost.get("n", 0))
-		"LOSE_CARD": return TranslationServer.translate("lose a card")
-	return TranslationServer.translate("$0")
+		"CREDITS": return "$%d" % int(cost.get("n", 0))
+		"LOSE_CARD": return "lose a card"
+	return "$0"
 
 
 ## One effect {verb, n} in a few words; `health` is what one point of the street's health is in the integrity the player sees.
 static func effect_text(f: Dictionary, health: float = 1.0) -> String:
 	var n: int = int(f.get("n", 0))
 	match String(f.get("verb", "")):
-		"CREDITS": return TranslationServer.translate("+$%d") % n
-		"HEAT_UP": return TranslationServer.translate("Heat +%d") % n
-		"HEAT_DOWN": return TranslationServer.translate("Heat -%d") % n
-		"HEAL": return TranslationServer.translate("heal %d") % roundi(n * health)
-		"IMPLANT": return TranslationServer.translate("an implant")
-		"UPGRADE_CARD": return TranslationServer.translate("upgrade a card")
-		"UPGRADE_RANDOM": return TranslationServer.translate("upgrade a random card")
-		"CARD_OFFER": return TranslationServer.translate("pick a card")
+		"CREDITS": return "+$%d" % n
+		"HEAT_UP": return "Heat +%d" % n
+		"HEAT_DOWN": return "Heat -%d" % n
+		"HEAL": return "heal %d" % roundi(n * health)
+		"IMPLANT": return "an implant"
+		"UPGRADE_CARD": return "upgrade a card"
+		"UPGRADE_RANDOM": return "upgrade a random card"
+		"CARD_OFFER": return "pick a card"
 	return ""
 
 
@@ -84,7 +84,7 @@ static func effects_text(pv: Dictionary, health: float = 1.0) -> String:
 			for f in (q as Dictionary)["gain"]:
 				g.append(effect_text(f, health))
 			alts.append(" ".join(g))
-		out.append(TranslationServer.translate("one of %s") % " / ".join(alts))
+		out.append("one of %s" % " / ".join(alts))
 	else:
 		for g in pv.get("gain", []):
 			out.append(effect_text(g, health))
@@ -109,7 +109,7 @@ func why_words(opt: Dictionary) -> String:
 	var cost: Dictionary = opt["cost"]
 	if String(cost.get("verb", "")) == "CREDITS" and ss.c.purse() < EventRules.n_of(cost, ss.K):
 		return BWords.why({"why": "not_enough_credits", "need": EventRules.n_of(cost, ss.K), "have": ss.c.purse()})
-	return tr("Not available right now.")
+	return "Not available right now."
 
 
 func _is_legal(opt: Dictionary) -> bool:
@@ -137,7 +137,7 @@ func _build() -> void:
 	add_child(sheet)
 	var head := Label.new()
 	head.name = "Head"
-	head.text = TextDb.t(ev, "label").to_upper()
+	head.text = ContentText.t(ev, "label").to_upper()
 	head.add_theme_font_override("font", Palette.display())
 	head.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HEADING))
 	head.add_theme_color_override("font_color", Palette.INK)

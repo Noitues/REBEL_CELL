@@ -44,7 +44,7 @@ var disabled: bool = false:
 		copy_button.disabled = v
 
 
-func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "Copy") -> void: # TR
+func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "Copy") -> void:
 	add_theme_constant_override("separation", UiTheme.SP_XS)
 	field = LineEdit.new()
 	field.focus_mode = Control.FOCUS_CLICK  # A-219: no UI focus (a text field takes the keys a click gives it)
@@ -100,7 +100,7 @@ func says_copied() -> bool:
 
 ## D1: the copy button reads COPIED for COPIED_SECONDS, so the player can tell the copy happened.
 func _show_copied() -> void:
-	copy_button.text = tr("COPIED")
+	copy_button.text = "COPIED"
 	_copied_tag += 1
 	if not is_inside_tree():
 		return

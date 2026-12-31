@@ -278,5 +278,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# While the menu is open no hotkey reaches the game behind it (Space ending a turn,
 	# 1-9 entering a map node): it is the last child, so it sees unhandled input first.
-	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+	if event is InputEventKey:
 		get_viewport().set_input_as_handled()

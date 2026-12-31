@@ -180,7 +180,7 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 		_sel = ""
 	if _filter != FILTER_ALL and not _kinds().has(_filter):
 		_filter = FILTER_ALL
-	var board: Control = BShopLook.pegboard(BOARD, tr("PAYLOADS"))
+	var board: Control = BShopLook.pegboard(BOARD, "STICKERS")
 	board.name = "SeamPegboard"
 	add_child(board)
 	_arming = _keep_arm and _book_open
@@ -233,9 +233,9 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 ## deck roll: the next un-upgraded sticker picked is upgraded at once (`upgrade:ID`). Refused (dimmed, with the reason on
 ## hover) when the deck has no un-upgraded sticker or the purse is short.
 func _upgrade_sticker(board: Control, op: BOperativeState) -> void:
-	board.add_child(BShopLook.header_tag(tr("UPGRADE"), Vector2(UPG_AT.x, UPG_AT.y)))
+	board.add_child(BShopLook.header_tag("UPGRADE", Vector2(UPG_AT.x, UPG_AT.y)))
 	var why: Dictionary = gs.ss.upgrade_sticker_why()
-	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE, UPG_PX)
+	var b: VerbSticker = BVerb.sticker("UPGRADE", VerbSticker.Fill.BLUE, UPG_PX)
 	b.name = "Move_upgrade"
 	b.set_meta("move", "upgrade")
 	b.set_meta(SLOT_META, SHEET_SIZE)
@@ -293,7 +293,7 @@ func _plain_key(ck: String) -> bool:
 ## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb alone. The price hangs beside it on a kraft tag
 ## (`_price_tag`): a value that changes is never on a sticker (FOCUS1, the kit's KraftTag).
 func _issue_button(w: String, x: String, width: float, why: Dictionary, verb: String = "") -> Button:
-	var word: String = verb if verb != "" else tr("ISSUE")
+	var word: String = verb if verb != "" else "ISSUE"
 	var b: VerbSticker = BVerb.sticker(word, VerbSticker.Fill.YELLOW)
 	b.name = "Move_%s_%s" % [w, x] if x != "" else "Move_" + w
 	b.set_meta("move", "%s:%s" % [w, x] if x != "" else w)
@@ -308,7 +308,7 @@ func _issue_button(w: String, x: String, width: float, why: Dictionary, verb: St
 ## when the credits refuse it. Seeded by the offer's index, so the same offer always hangs the same way.
 func _price_tag(price: int, free: bool, why: Dictionary, index: int) -> KraftTag:
 	var state: KraftTag.State = KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK
-	return KraftTag.new((tr("$%d") % (0 if free else price)).to_upper(), index, state)
+	return KraftTag.new(("$%d" % (0 if free else price)).to_upper(), index, state)
 
 
 ## Hangs `tag` from `foot` (the item's foot, the tag's body ending at its x), on `host`.
@@ -425,7 +425,7 @@ func _counter_kit(host: Control) -> void:
 
 ## The med-patch roll: the heart on its dispenser, +N run health, your health, what the next patches add, PATCH.
 func _patch_roll(board: Control, o: StreetOfferState) -> void:
-	board.add_child(BShopLook.header_tag(tr("MED PATCH"), Vector2(IMP_X, PATCH_TOP - UiTheme.SP_XL)))
+	board.add_child(BShopLook.header_tag("MED PATCH", Vector2(IMP_X, PATCH_TOP - UiTheme.SP_XL)))
 	var health: Dictionary = gs.run_health()
 	var heart := Control.new()
 	heart.name = "PatchHeart"
@@ -435,17 +435,17 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	heart.draw.connect(func() -> void: BShopLook.draw_heart(heart, Rect2(Vector2.ZERO, heart.size)))
 	board.add_child(heart)
 	var tx: float = IMP_X + HEART_PX + UiTheme.SP_S
-	var head := BRewardLook.text(tr("+%d RUN HEALTH") % _patch_gives(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	var head := BRewardLook.text("+%d INTEGRITY" % _patch_gives(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
 	head.position = Vector2(tx, PATCH_TOP)
 	board.add_child(head)
 	var step: int = PriceRules.patch_price(o.patches + 1, gs.K) - PriceRules.patch_price(o.patches, gs.K)
-	var info := BRewardLook.text(tr("you %d/%d") % [health["hp"], health["max"]] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
+	var info := BRewardLook.text("you %d/%d" % [health["hp"], health["max"]] + "\n" + "+$%d each patch" % step, Palette.mono(),
 		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
 	board.add_child(info)
 	var why: Dictionary = gs.ss.shop_why("patch", "")
 	var tag: KraftTag = _price_tag(PriceRules.patch_price(o.patches, gs.K), false, why, o.buy.size() + 1)
-	var b: Button = _issue_button("patch", "", IMP_W - tag.size.x - UiTheme.SP_S, why, tr("PATCH"))
+	var b: Button = _issue_button("patch", "", IMP_W - tag.size.x - UiTheme.SP_S, why, "PATCH")
 	_seat(b, Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L))
 	board.add_child(b)
 	_hang(board, tag, Vector2(IMP_X + IMP_W, PATCH_TOP + HEART_PX + UiTheme.SP_L - UiTheme.SP_S))  # beside the button: below it the deck panel covers the board
@@ -461,7 +461,7 @@ func _patch_gives() -> int:
 func _need(why: Dictionary) -> String:
 	if String(why.get("why", "")) != StreetSession.WHY_CREDITS:
 		return ""
-	return tr("Need %d Credits") % int(why.get("price", 0))
+	return "Need %d Credits" % int(why.get("price", 0))
 
 
 # ---------------------------------------------------------------- the clerk's window
@@ -481,27 +481,27 @@ func _read_of(w: String, x: String) -> Dictionary:
 			var d: BCardData = K.card(x)
 			if d == null:
 				return {}
-			var text: String = BCardText.plain(TextDb.t(d, "text_base"), BCardText.glossary())
+			var text: String = BCardText.plain(ContentText.t(d, "text_base"), BCardText.glossary())
 			return {"name": card_name(x), "sub": d.kind, "text": text, "price": PriceRules.hag(gs.c, PriceRules.card_price(x, K)), "free": _free,
 				"need": _need(gs.ss.shop_why("buy", x))}
 		"buyimp":
 			var di: BImplantData = K.implants.get(x) as BImplantData
 			if di == null:
 				return {}
-			return {"name": implant_name(x), "sub": "%s . %s" % [di.rarity, di.build], "text": TextDb.t(di, TakeoverTrig2.text_field(di, K)),
+			return {"name": implant_name(x), "sub": "%s . %s" % [di.rarity, di.build], "text": ContentText.t(di, TakeoverTrig2.text_field(di, K)),
 				"price": PriceRules.hag(gs.c, PriceRules.implant_price(x, K)), "free": false, "need": _need(gs.ss.shop_why("buyimp", x))}
 		"impup":
 			var du: BImplantData = K.implants.get(x) as BImplantData
 			if du == null:
 				return {}
-			return {"name": implant_name(x), "sub": tr("upgrade"), "text": TextDb.t(du, "plus"),
+			return {"name": implant_name(x), "sub": "upgrade", "text": ContentText.t(du, "plus"),
 				"price": PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, K)), "free": false, "need": _need(gs.ss.shop_why("impup", x))}
 		"upgrade":
-			return {"name": tr("UPGRADE"), "sub": tr("sticker on sticker"), "text": tr("Slap it on any un-upgraded sticker of your deck; it upgrades at once."),
+			return {"name": "UPGRADE", "sub": "sticker on sticker", "text": "Slap it on any un-upgraded sticker of your deck; it upgrades at once.",
 				"price": PriceRules.hag(gs.c, PriceRules.upgrade_sticker_price(gs.ss.runner(), K)), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
 		"patch":
-			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [gs.run_health()["hp"], gs.run_health()["max"]],
-				"text": tr("+%d RUN HEALTH") % _patch_gives(), "price": PriceRules.patch_price(gs.c.offer.patches, K),
+			return {"name": "MED PATCH", "sub": "you %d/%d" % [gs.run_health()["hp"], gs.run_health()["max"]],
+				"text": "+%d INTEGRITY" % _patch_gives(), "price": PriceRules.patch_price(gs.c.offer.patches, K),
 				"free": false, "need": _need(gs.ss.shop_why("patch", ""))}
 	return {}
 
@@ -557,7 +557,7 @@ func _clerk(o: StreetOfferState) -> void:
 	add_child(p)
 	var cy: Color = BHqLook.cyan()
 	var capt: int = UiTheme.font_px(UiTheme.CAPTION)
-	var head := BRewardLook.text("> " + tr("MAINFRAME // CLERK"), Palette.mono(), capt, cy)
+	var head := BRewardLook.text("> " + "MAINFRAME // CLERK", Palette.mono(), capt, cy)
 	head.position = Vector2(FACE_X, UiTheme.SP_S)
 	p.add_child(head)
 	var offer := Control.new()
@@ -576,7 +576,7 @@ func _clerk(o: StreetOfferState) -> void:
 	p.add_child(_read_box)
 	_read_idle = offer
 	# PTU1 MF5: the "1 FREE MOVE" header left with the rule; the window still says PAY AT THE WINDOW (the head row, right)
-	var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.mono(), capt, cy)
+	var t2 := BRewardLook.text("PAY AT THE WINDOW", Palette.mono(), capt, cy)
 	t2.name = "PayAtWindow"
 	t2.position = Vector2(CLERK.size.x - FACE_X - t2.get_minimum_size().x, UiTheme.SP_S)
 	p.add_child(t2)
@@ -588,7 +588,7 @@ func _clerk(o: StreetOfferState) -> void:
 	rule.size = Vector2(CLERK.size.x - FACE_X * 2.0, 1)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(rule)
-	var uh := BRewardLook.text(tr("UPGRADE YOUR IMPLANTS"), Palette.mono(), capt, cy)
+	var uh := BRewardLook.text("UPGRADE YOUR IMPLANTS", Palette.mono(), capt, cy)
 	uh.position = Vector2(FACE_X, UP_RULE_Y + UiTheme.SP_XS)
 	p.add_child(uh)
 	var sc := ScrollContainer.new()
@@ -613,7 +613,7 @@ func _up_row(k: String, w: float) -> Control:
 	var row := Control.new()
 	row.name = "UpRow_" + k
 	row.custom_minimum_size = Vector2(w, UP_ROW_H)
-	UiTip.note(row, TextDb.t(d, "plus") if d != null else k)
+	UiTip.note(row, ContentText.t(d, "plus") if d != null else k)
 	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
 	var die := Control.new()
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -627,7 +627,7 @@ func _up_row(k: String, w: float) -> Control:
 	nm.position = Vector2(tx, 0)
 	row.add_child(nm)
 	var carrier: String = BCarrierLine.owned(gs, k)  # AV1 (SV1): the carrier under the bonus
-	var bonus := BRewardLook.text((TextDb.t(d, "plus") if d != null else "") + ("\n" + carrier if carrier != "" else ""), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
+	var bonus := BRewardLook.text((ContentText.t(d, "plus") if d != null else "") + ("\n" + carrier if carrier != "" else ""), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
 	# CO2-b2: the bonus wraps whole in the room left of the button (it ran under the price tag); the row grows to fit
 	var bw: float = w - tx - UP_BTN_W - UiTheme.SP_S
 	var bpx: int = UiTheme.font_px(UiTheme.CAPTION)
@@ -638,9 +638,9 @@ func _up_row(k: String, w: float) -> Control:
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_TEXT_Y + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
 	# CO2-b7: the verb is the sticker, its price a kraft tag beside it (a value that changes never sits on a sticker)
-	var tag := KraftTag.new((tr("$%d") % PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, gs.K))).to_upper(), absi(k.hash()),
+	var tag := KraftTag.new(("$%d" % PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, gs.K))).to_upper(), absi(k.hash()),
 		KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK)
-	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.YELLOW, UP_PX)
+	var b: VerbSticker = BVerb.sticker("UPGRADE", VerbSticker.Fill.YELLOW, UP_PX)
 	b.name = "Move_impup_" + k
 	b.set_meta("move", "impup:" + k)
 	BVerb.seat(b, Vector2(w - UP_BTN_W, 0), Vector2(UP_BTN_W - tag.size.x - UiTheme.SP_M, UP_ROW_H - UiTheme.SP_XS))
@@ -737,14 +737,14 @@ func _book(op: BOperativeState) -> void:
 	page.size = BOOK.size - Vector2.ONE * BOOK_INSET * 2.0
 	page.add_theme_stylebox_override("panel", BRewardLook.box(look.paper, Palette.KRAFT_FIBRE, 1.0, 3))
 	cover.add_child(page)
-	page.add_child(BShopLook.header_tag(tr("SLAP STACK"), Vector2(UiTheme.SP_M, UiTheme.SP_XS)))
+	page.add_child(BShopLook.header_tag("SLAP STACK", Vector2(UiTheme.SP_M, UiTheme.SP_XS)))
 	if _arming:  # the armed UPGRADE says what the next press does
-		var hint := BRewardLook.text(tr("Pick a sticker to slap the UPGRADE on"), Palette.hand(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+		var hint := BRewardLook.text("Pick a sticker to slap the UPGRADE on", Palette.hand(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 		hint.name = "ArmedHint"
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hint.position = Vector2(HINT_X, UiTheme.SP_S)
 		page.add_child(hint)
-	var close: VerbSticker = BVerb.sticker(tr("CLOSE"), VerbSticker.Fill.BLUE)
+	var close: VerbSticker = BVerb.sticker("CLOSE", VerbSticker.Fill.BLUE)
 	close.name = "BookClose"
 	BVerb.seat(close, Vector2(ROLL.end.x - CLOSE_SLOT.x, UiTheme.SP_XS), CLOSE_SLOT)
 	close.pressed.connect(_close_book)
@@ -755,7 +755,7 @@ func _book(op: BOperativeState) -> void:
 	tabs.append_array(_kinds())
 	tabs.reverse()
 	for kind in tabs:
-		var word: String = tr("ALL") if kind == FILTER_ALL else kind
+		var word: String = "ALL" if kind == FILTER_ALL else kind
 		var tb := Button.new()
 		tb.name = "Tab_" + ("ALL" if kind == FILTER_ALL else kind)
 		tb.toggle_mode = true
@@ -857,7 +857,7 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 		cell.add_child(n)
 	var why_t: Dictionary = gs.ss.shop_why("transform", str(ids[0]))
 	if String(why_t.get("why", "")) in [StreetSession.WHY_NO_TRANSFORM, StreetSession.WHY_UNIQUE]:
-		var nt := BRewardLook.text(tr("no target"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
+		var nt := BRewardLook.text("no target", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
 		nt.name = "NoTarget"
 		nt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nt.position = Vector2((CELL.x - nt.get_minimum_size().x) * 0.5, CELL.y - nt.get_minimum_size().y)
@@ -918,15 +918,15 @@ func _fill_strip() -> void:
 	nm.name = "StripName"
 	nm.position = Vector2(STRIP_STICKER.x + STRIP_NAME_X, 0)
 	_strip.add_child(nm)
-	var sub := BRewardLook.text(tr("x%d . acts on one copy") % ids.size(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	var sub := BRewardLook.text("x%d . acts on one copy" % ids.size(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
 	sub.position = Vector2(nm.position.x, nm.position.y + nm.get_minimum_size().y)
 	_strip.add_child(sub)
 	var x: float = STRIP_BTN_X
 	var bw: float = (_strip.size.x - x - UiTheme.SP_S * 2.0) / 2.0  # PTU1 MF5: the UPGRADE sticker is the one way to upgrade here
 	var id: String = str(card.id)
 	var rows: Array = [
-		["remove", tr("REMOVE"), PriceRules.hag(gs.c, PriceRules.remove_price(op, gs.K)), true, BRewardLook.PINK],
-		["transform", tr("TRANSFORM"), PriceRules.hag(gs.c, PriceRules.transform_price(op, gs.K)), false, Palette.NEON_VIOLET]]
+		["remove", "REMOVE", PriceRules.hag(gs.c, PriceRules.remove_price(op, gs.K)), true, BRewardLook.PINK],
+		["transform", "TRANSFORM", PriceRules.hag(gs.c, PriceRules.transform_price(op, gs.K)), false, Palette.NEON_VIOLET]]
 	for r in rows:
 		var b: Button = _service(String(r[0]), id, String(r[1]), int(r[2]), bool(r[3]), r[4] as Color, bw)
 		_seat(b, Vector2(x, (_strip.size.y - STRIP_BTN_H) * 0.5))

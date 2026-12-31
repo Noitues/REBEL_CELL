@@ -169,23 +169,6 @@ func test_the_hub_has_no_corp_spin_and_no_turn_pen_word() -> void:
 
 # ---- GL1
 
-func test_the_operatives_health_is_called_integrity_in_player_text() -> void:
-	assert_eq(TextDb.integrity_word("RUN HP"), "INTEGRITY")
-	assert_eq(TextDb.integrity_word("%s: run health %d / %d"), "%s: Integrity %d / %d")
-	assert_eq(TextDb.integrity_word("+%d HP barricade at a claimed site"), "+%d HP barricade at a claimed site", "barricade hit points keep HP")
-	var f := FileAccess.open("res://assets/text/strings.csv", FileAccess.READ)
-	assert_not_null(f)
-	if f == null:
-		return
-	f.get_csv_line()
-	var hits: Array[String] = []
-	while not f.eof_reached():
-		var line := f.get_csv_line()
-		if line.size() > 1 and (line[1].to_lower().contains("run health") or line[1].to_lower().contains("run hp")):
-			hits.append(line[0])
-	assert_eq(hits, [] as Array[String], "the English column says Integrity, never run health")
-
-
 # ---- PN2
 
 func test_the_slap_stack_x2_counts_stay_black() -> void:

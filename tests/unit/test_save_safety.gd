@@ -93,7 +93,7 @@ func _disk_ok() -> void:
 
 
 func _asks_unsaved(menu: PauseMenu) -> bool:
-	return (menu.exit_dialog.find_child("Question", true, false) as Label).text == tr("NOT SAVED. TRY AGAIN")
+	return (menu.exit_dialog.find_child("Question", true, false) as Label).text == "NOT SAVED. TRY AGAIN"
 
 
 func test_a_save_keeps_the_one_before_it() -> void:
@@ -175,7 +175,7 @@ func test_a_failed_save_is_said_and_quitting_is_refused() -> void:
 	_full_disk()
 	assert_false(RunManager.quit_game(), "the game stays")
 	await wait_until(func() -> bool: return Fx.saved_showing(), 2.0)
-	assert_string_contains(Fx.saved_label.text, tr("NOT SAVED"))
+	assert_string_contains(Fx.saved_label.text, "NOT SAVED")
 	assert_true(RunManager.quit_game(true), "unless told to go anyway")
 	_disk_ok()
 	assert_true(RunManager.quit_game(), "it works again")
@@ -185,7 +185,7 @@ func test_a_save_that_works_does_not_hide_the_one_that_failed() -> void:
 	SignalBus.save_failed.emit("x", ERR_FILE_CANT_WRITE)
 	SignalBus.save_completed.emit("y")
 	await wait_until(func() -> bool: return Fx.saved_showing(), 2.0)
-	assert_string_contains(Fx.saved_label.text, tr("NOT SAVED"))
+	assert_string_contains(Fx.saved_label.text, "NOT SAVED")
 
 
 func test_the_pause_menu_asks_before_it_leaves_unsaved() -> void:

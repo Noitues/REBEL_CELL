@@ -225,7 +225,7 @@ static func _fw_fight(game: BGame) -> Dictionary:
 		var card: FwCardData = a.content.cards[s.hand[h]]
 		if forced and not FwGuide.allows_play(s, a.content, String(s.hand[h]), i):
 			continue  # FWB36: a forced step lists only the move the guide asks for (any other press only pulses the arrow)
-		var nm: String = TextDb.t(card, "display_name")
+		var nm: String = ContentText.t(card, "display_name")
 		var on: String = ""
 		if i >= 0:
 			var w: FwWedge = s.wedges[i]
@@ -265,7 +265,7 @@ static func _takeover_fight(game: BGame) -> Dictionary:
 		if not fs.why_not(cs).is_empty():
 			continue
 		var d: BCardData = fs.C.card(cs.k)
-		var nm: String = TextDb.t(d, "display_name")
+		var nm: String = ContentText.t(d, "display_name")
 		var cost: String = "cost %d" % fs.card_cost(cs)
 		if TakeoverSession.TARGETED.has(d.target):
 			for i in fs.s.segs.size():
@@ -322,7 +322,7 @@ static func _reward(game: BGame) -> Dictionary:
 
 static func _card_name(gs: BCampaignSession, k: String) -> String:
 	var d: BCardData = gs.K.card(k)
-	return TextDb.t(d, "display_name") if d != null else k
+	return ContentText.t(d, "display_name") if d != null else k
 
 
 static func _shop(game: BGame) -> Dictionary:

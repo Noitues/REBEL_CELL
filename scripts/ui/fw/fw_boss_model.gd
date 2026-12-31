@@ -3,7 +3,7 @@ extends RefCounted
 ## FWB37 (engine v26): what the fight screen shows of the HQ boss and the bench assists, read from the core (FwBoss / FwState) and nothing else:
 ## the assist buttons (class, uses left, the rule's line, why one cannot go now), the wheel positions an assist may go on, the boss panel
 ## (phase, barriers, seal length, the quarantine plan, the abilities and whether a held site switched each off) and the marks drawn on the wheel
-## (barriers, outlined and sealed wedges, SAPPER charges). Pure reads, no Node. The player's words are TextDb literals below; a test checks they
+## (barriers, outlined and sealed wedges, SAPPER charges). Pure reads, no Node. The player's words are the literals below; a test checks they
 ## are the export's words (data/boss.json), so the English the page wrote and the English on screen are one.
 
 const CLASSES: Array[String] = ["FIXER", "GUNNER", "HACKER", "SAPPER"]
@@ -65,9 +65,9 @@ static func boss_panel(s: FwState, c: FwContent) -> Dictionary:
 	var clocks := PackedStringArray()
 	for bar in FwBoss.bars(s, c):
 		clocks.append(str(12 if bar == 0 else bar))
-	var lines: Array[String] = [TextDb.mark("BARRIERS AT %s O'CLOCK") % " · ".join(clocks), TextDb.mark("A SEAL LASTS %d TURNS") % life]
+	var lines: Array[String] = ["BARRIERS AT %s O'CLOCK" % " · ".join(clocks), "A SEAL LASTS %d TURNS" % life]
 	if ph >= 2:
-		lines.append(TextDb.mark("SEALED CORP WEDGES MEND %d A TURN") % (int(b["mend"]) * (1 if off.has("MEND") else 2)))
+		lines.append("SEALED CORP WEDGES MEND %d A TURN" % (int(b["mend"]) * (1 if off.has("MEND") else 2)))
 	var plan: Array = FwBoss.boss_plan(s, c, PLAN_ROWS)
 	var rows := PackedStringArray()
 	var plan_clock: Array = []
@@ -89,18 +89,18 @@ static func boss_panel(s: FwState, c: FwContent) -> Dictionary:
 	for id in ABILITIES:
 		abil.append({"id": id, "name": ability_name(id), "on": not off.has(id), "line": ability_line(id), "site": String(site_of.get(id, ""))})
 	# FWB46: the same numbers as numbers, for the boss document (phase, barrier clock numbers, seal length, mend boxes, plan rows).
-	return {"title": TextDb.mark("PHASE %d OF 3") % ph, "lines": lines, "plan": "\n".join(rows), "abilities": abil,
+	return {"title": "PHASE %d OF 3" % ph, "lines": lines, "plan": "\n".join(rows), "abilities": abil,
 		"phase": ph, "bars": bar_clock, "life": life, "mend": (int(b["mend"]) * (1 if off.has("MEND") else 2)) if ph >= 2 else 0, "plan_rows": plan_clock}
 
 
 static func _plan_label(row: int) -> String:
 	match row:
 		0:
-			return TextDb.mark("SEALING NOW")
+			return "SEALING NOW"
 		1:
-			return TextDb.mark("THEN")
+			return "THEN"
 		_:
-			return TextDb.mark("AFTER")
+			return "AFTER"
 
 
 ## A wheel position as the clock number the player reads (0 is 12).
@@ -128,81 +128,81 @@ static func marks(s: FwState, c: FwContent) -> Dictionary:
 static func refusal_words(key: String) -> String:
 	match key:
 		"used":
-			return TextDb.mark("Already used this fight.")
+			return "Already used this fight."
 		"guided":
-			return TextDb.mark("Follow the arrow first.")
+			return "Follow the arrow first."
 		"over":
-			return TextDb.mark("The fight is over.")
+			return "The fight is over."
 		"sealed":
-			return TextDb.mark("That wedge is sealed: nothing can touch it.")
+			return "That wedge is sealed: nothing can touch it."
 		"side_corp":
-			return TextDb.mark("This assist goes on a corp wedge.")
+			return "This assist goes on a corp wedge."
 		"side_yours":
-			return TextDb.mark("This assist goes on a wedge of yours.")
+			return "This assist goes on a wedge of yours."
 		"charged":
-			return TextDb.mark("That wedge already holds a charge.")
+			return "That wedge already holds a charge."
 		"immune":
-			return TextDb.mark("That wedge cannot be jammed.")
+			return "That wedge cannot be jammed."
 		"no_wedge":
-			return TextDb.mark("No wedge can take it right now.")
+			return "No wedge can take it right now."
 		"pick":
-			return TextDb.mark("Pick a wedge for it.")
+			return "Pick a wedge for it."
 	return ""
 
 
 static func ability_name(id: String) -> String:
 	match id:
 		"SECOND":
-			return TextDb.mark("SECOND BARRIER")
+			return "SECOND BARRIER"
 		"LONG":
-			return TextDb.mark("LONG SEALS")
+			return "LONG SEALS"
 		"REGROW":
-			return TextDb.mark("REGROWTH")
+			return "REGROWTH"
 		"MEND":
-			return TextDb.mark("FAST MENDING")
+			return "FAST MENDING"
 		"DEFUSE":
-			return TextDb.mark("DEFUSING BARRIER")
+			return "DEFUSING BARRIER"
 	return id
 
 
 static func ability_line(id: String) -> String:
 	match id:
 		"SECOND":
-			return TextDb.mark("the 9 o'clock barrier is up from the start")
+			return "the 9 o'clock barrier is up from the start"
 		"LONG":
-			return TextDb.mark("seals last one turn longer")
+			return "seals last one turn longer"
 		"REGROW":
-			return TextDb.mark("a cleansed corp wedge regains half its health")
+			return "a cleansed corp wedge regains half its health"
 		"MEND":
-			return TextDb.mark("sealed corp wedges mend twice as fast")
+			return "sealed corp wedges mend twice as fast"
 		"DEFUSE":
-			return TextDb.mark("a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge")
+			return "a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge"
 	return ""
 
 
 static func assist_name(cls: String) -> String:
 	match cls:
 		"GUNNER":
-			return TextDb.mark("GUNNER")
+			return "GUNNER"
 		"SAPPER":
-			return TextDb.mark("SAPPER")
+			return "SAPPER"
 		"HACKER":
-			return TextDb.mark("HACKER")
+			return "HACKER"
 		"FIXER":
-			return TextDb.mark("FIXER")
+			return "FIXER"
 	return cls
 
 
 static func line_of(cls: String) -> String:
 	match cls:
 		"GUNNER":
-			return TextDb.mark("4 damage to a corp wedge (block first)")
+			return "4 damage to a corp wedge (block first)"
 		"SAPPER":
-			return TextDb.mark("a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)")
+			return "a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)"
 		"HACKER":
-			return TextDb.mark("JAM 2 on a corp wedge")
+			return "JAM 2 on a corp wedge"
 		"FIXER":
-			return TextDb.mark("4 block on a wedge of yours, kept through the corp's turn")
+			return "4 block on a wedge of yours, kept through the corp's turn"
 	return ""
 
 

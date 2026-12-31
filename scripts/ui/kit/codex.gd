@@ -43,15 +43,15 @@ const LEXICON := {
 	"Weight": "Heavy freight resists nudges; some slices add resistance as they hit.",
 	"Mirror": "A copy of one of your own operatives. You will know it when you meet it.",
 	# Plan 2 B-CODEX: the combat words the Codex never defined (PB-PT-003b C3). Drafted from GDD 2.1-2.7, 4.3, 11.1.
-	"Nudge": "Moves one ring one tick (Q/E). The first nudge each turn is free, then each costs 1 RAM. Each tick is absorbed by 1 resistance.", # TR
-	"Free nudge": "One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.", # TR
-	"Tick": "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.", # TR
-	"RAM": "Combat energy. Gain +4 each turn, max 12. Spent on cards, extra nudges (1 each) and respins (4). Drains stop at 0; there is no RAM debt.", # TR
-	"Null": "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.", # TR
-	"Resistance": "Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely.", # TR
-	"Blocked": "An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).", # TR
-	"Guard": "Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.", # TR
-	"Heat thresholds": "MINOR every 10, MAJOR at 25/50/75, PURGE at 100. Bands: COOL, NOTICED, FLAGGED, HUNTED, PURGE. Events fire once, on first crossing. Modifiers apply while Heat is at or above the threshold.", # TR
+	"Nudge": "Moves one ring one tick (Q/E). The first nudge each turn is free, then each costs 1 RAM. Each tick is absorbed by 1 resistance.",
+	"Free nudge": "One nudge per turn costs no RAM. It refreshes at the start of every turn. Extra nudges cost 1 RAM each.",
+	"Tick": "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.",
+	"RAM": "Combat energy. Gain +4 each turn, max 12. Spent on cards, extra nudges (1 each) and respins (4). Drains stop at 0; there is no RAM debt.",
+	"Null": "The empty slice. Landing on it is the only miss, since there is no miss tier. Fault Tolerance, Cold Exit and CORRUPTED react to it.",
+	"Resistance": "Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely.",
+	"Blocked": "An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).",
+	"Guard": "Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.",
+	"Heat thresholds": "MINOR every 10, MAJOR at 25/50/75, PURGE at 100. Bands: COOL, NOTICED, FLAGGED, HUNTED, PURGE. Events fire once, on first crossing. Modifiers apply while Heat is at or above the threshold.",
 }
 
 
@@ -78,7 +78,7 @@ static func with_status_defs(text: String) -> String:
 ## `hub` (a class's hub core id) and `id` (the content id of a card, Firmware, Daemon, ring
 ## segment, enemy, node, defense asset or threat).
 static func entries(lookup: ContentLookup, _profile: ProfileState = null) -> Dictionary:
-	var out := {"Slices": [], "Statuses & precision": [], "Corporations": [], "Lexicon": []} # TR
+	var out := {"Slices": [], "Statuses & precision": [], "Corporations": [], "Lexicon": []}
 	for id in lookup.ids_of_class(&"CorporationData"):
 		var corp := lookup.get_content(id) as CorporationData
 		out["Corporations"].append({"title": corp.display_name, "text": corp.description, "corporation": corp.id})
@@ -123,7 +123,7 @@ static func search(all: Dictionary, query: String) -> Array:
 
 
 ## HQ-B (Q8): the Codex's STORY section's key (a translation key).
-const STORY := "Story" # TR
+const STORY := "Story"
 
 
 ## HQ-B (Q8): the Codex's story entries. G5B: the old campaign's story beats retired with it; none until Campaign B has some.

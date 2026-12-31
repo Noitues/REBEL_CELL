@@ -5,10 +5,10 @@ extends Control
 ## Where a place is drawn that lies behind the eye, down in the street: off the screen.
 const BEHIND := Vector2.ONE * -1e4
 const INKED := 3.0
-const TIER := "TIER %d" # TR
-const THEIR_HQ := "SOLACE HQ" # TR
+const TIER := "TIER %d"
+const THEIR_HQ := "SOLACE HQ"
 const LOST := "LOST"
-const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"} # TR
+const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"}
 
 var stage: CityViewGround
 var look: CityViewLookData
@@ -106,7 +106,7 @@ func _draw() -> void:
 		return
 	_border()
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
-		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_big, Palette.TEXT_HI)
+		words(self, String(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_big, Palette.TEXT_HI)
 	for id in model.places():
 		if id in loses:
 			continue
@@ -125,7 +125,7 @@ func _draw() -> void:
 	for id in far():  # nobody can go there yet: no sign until it is pointed at, and then it says why
 		if id == hot_far and not (id == CityViewModel.THEIRS or id in model.ours or id in model.gone or id == picked):
 			_coin(id, px(id), look.coin_ours, Palette.DISABLED)
-			words(self, tr(model.sites[id]["name"]), px(id) + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_MID)
+			words(self, String(model.sites[id]["name"]), px(id) + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_MID)
 			words(self, model.far[id], px(id) + Vector2(look.coin_ours + 12.0, 18.0), look.text_small, Palette.STICKER_SAFE)
 	for id in model.places():
 		var c := spot(id)
@@ -142,18 +142,18 @@ func _draw() -> void:
 		else:
 			_coin(id, c, (look.finale_coin if id == CityViewModel.THEIRS else look.coin) * (0.8 if back else 1.0) * _here(id) * (1.0 + look.call_grows * moves.at("call%d" % id)), Palette.STICKER_SAFE.darkened(0.35 if back and id != hot else 0.0))
 		if held and id == hot and id != picked:  # the photo hides what is beside the coin
-			words(self, tr(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
+			words(self, String(model.sites[id]["name"]), c + Vector2(0, -look.coin - 22.0), look.text_big, Palette.STICKER_SAFE, true)
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			if _here(id) >= 1.0:
 				_label(id, c)
 	if hit != CityViewModel.NOWHERE:  # what they would come for: under the ring, their arrow comes from the side
-		words(self, tr(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
+		words(self, String(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
 		if not model.free.has(id) or _here(id) <= 0.0:
 			_coin(id, c, look.coin_ours, Palette.SIGN_RED.darkened(0.45))  # the view crosses it out in pencil
 			if picked == CityViewModel.NOWHERE:
-				words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_HI)
+				words(self, String(model.sites[id]["name"]), c + Vector2(look.coin_ours + 12.0, 0), look.text_name, Palette.TEXT_HI)
 				words(self, LOST, c + Vector2(look.coin_ours + 12.0, 20.0), look.text_name, Palette.SIGN_RED)
 	if picked != CityViewModel.NOWHERE:
 		_gives(px(picked) + gives_at + (_aside() * moves.at("aside") if gives_at == look.gives_at else Vector2.ZERO))
@@ -194,10 +194,10 @@ func _here(id: int) -> float:
 
 func _label(id: int, c: Vector2) -> void:
 	if id == CityViewModel.THEIRS:
-		words(self, tr(THEIR_HQ), c + Vector2(look.finale_coin + 14.0, look.finale_text * 0.36), look.finale_text, Palette.STICKER_SAFE)
+		words(self, String(THEIR_HQ), c + Vector2(look.finale_coin + 14.0, look.finale_text * 0.36), look.finale_text, Palette.STICKER_SAFE)
 		return
-	words(self, tr(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
-	words(self, tr(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 21.0), look.text_name, Palette.STICKER_SAFE)
+	words(self, String(model.sites[id]["name"]), c + Vector2(look.coin + 10.0, 2.0), look.text_name, Palette.TEXT_HI)
+	words(self, String(TIER) % int(model.free[id]["tier"]), c + Vector2(look.coin + 10.0, 21.0), look.text_name, Palette.STICKER_SAFE)
 	if model.free[id].has("power"):  # known from the start: which power of the boss it takes
 		CityPowerSign.paint(self, int(model.free[id]["power"]), c + Vector2(look.coin + 76.0, 14.0), 8.0)
 
@@ -264,7 +264,7 @@ func _gives(at: Vector2) -> void:
 		var c := at + Vector2((i - (gives.size() - 1) * 0.5) * look.gives_gap, 10.0 * (1.0 - share))
 		var kind := String(gives[i])
 		draw_circle(c, 17.0 * lerpf(1.25, 1.0, share), Palette.VINYL_EXTRUDE, true, -1.0, true)
-		var word := tr(String(GIFTS.get(kind, model.sites[picked].get("gives", ""))))
+		var word := String(GIFTS.get(kind, model.sites[picked].get("gives", "")))
 		words(self, word, c + Vector2(0, 32), look.text_small, Palette.CELL_ACID, true)
 		match kind:
 			"place":

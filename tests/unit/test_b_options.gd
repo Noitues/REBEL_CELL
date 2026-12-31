@@ -20,20 +20,19 @@ func _panel() -> SettingsPanel:
 	return p
 
 
-func test_b_mode_has_four_tabs_and_the_old_panel_keeps_its_five() -> void:
+func test_b_mode_has_four_tabs_and_the_old_panel_keeps_its_own() -> void:
 	var p := _panel()
 	assert_eq(p.sections(), ["Video", "Audio", "Controls", "Effects"])
 	assert_eq(p.section, "Video")
 	var old := SettingsPanel.new()
 	add_child_autofree(old)
-	assert_eq(old.sections().size(), 5, "main's panel is unchanged")
+	assert_eq(old.sections().size(), 4, "main's panel is unchanged")
 
 
 func test_b_mode_shows_none_of_the_dropped_rows() -> void:
 	var p := _panel()
-	var dropped: Array = [p.scale_slider, p.colorblind_tiles, p.resolve_tiles, p.glyph_option, p.subtitles_check, p.typing_check,
-		p.assist_check, p.glitch_preview, p.heat_glitch_check, p.high_contrast_check, p.skin_option, p.legend_check, p.log_check,
-		p.language_option]
+	var dropped: Array = [p.scale_slider, p.colorblind_tiles, p.resolve_tiles, p.subtitles_check, p.typing_check,
+		p.assist_check, p.glitch_preview, p.heat_glitch_check, p.high_contrast_check, p.skin_option, p.legend_check, p.log_check]
 	for tab in p.sections():
 		p.show_section(tab)
 		for w in dropped:
@@ -90,5 +89,5 @@ func test_every_shown_key_is_one_campaign_b_handles() -> void:
 
 func test_title_more_window_lists_only_rows_with_a_screen() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/ui/b/b_title_view.gd")
-	for word in ["Campaign slots", "Codex", "Stats"]:
-		assert_false(src.contains('tr("%s")' % word), "%s has no row" % word)
+	for word in ["Codex", "Stats"]:
+		assert_false(src.contains('"%s"' % word), "%s has no row" % word)

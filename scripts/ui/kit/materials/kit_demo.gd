@@ -32,7 +32,7 @@ static func play(id: StringName, host: Control) -> float:
 			# SC7a: the fight's hand page (HandPage) flips; its still is a plain paper image here.
 			var page := HandPage.new()
 			page.position = DEMO_ANCHOR - HandPage.BOARD_SIZE * 0.5
-			page.heading = "PAYLOADS"
+			page.heading = "STICKERS"
 			host.add_child(page)
 			var still := Image.create(int(HandPage.BOARD_SIZE.x), int(HandPage.BOARD_SIZE.y), false, Image.FORMAT_RGBA8)
 			still.fill(NotebookLook.shared().paper)

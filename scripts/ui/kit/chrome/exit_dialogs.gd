@@ -14,14 +14,14 @@ extends RefCounted
 ## Heat, and the banked Schematics that stay.
 static func abandon_run(p: Dictionary) -> AbandonDialog:
 	var who := String(p.get("operative", ""))
-	var costs: Array = [[TextDb.mark("Cycles"), int(p.get("cycles", 0))], [TextDb.mark("Cards added"), int(p.get("cards_added", 0))],
-		[TextDb.mark("Firmware"), int(p.get("firmware", 0))], [TextDb.mark("Daemons"), int(p.get("daemons", 0))],
-		[TextDb.mark("Assets"), int(p.get("assets", 0))], [TextDb.mark("Rank"), int(p.get("rank", 0))]]
-	var heat := tr_word("HEAT  %s   (operative death, tier %d)") % [TextDb.signed(int(p.get("heat", 0))), int(p.get("tier", 1))]
-	var kept := tr_word("Schematics already banked at a Server Rack stay banked.")
-	var d := AbandonDialog.new(tr_word("Abandon the run?"), TextDb.mark("BURN IT"), TextDb.mark("ABANDON RUN"),
-		tr_word("%s is lost for good, with everything unbanked:") % who, costs, heat, kept,
-		tr_word("abandon, lose %s [hold ENTER]") % who, TextDb.mark("keep running [ESC]"))
+	var costs: Array = [["Cycles", int(p.get("cycles", 0))], ["Cards added", int(p.get("cards_added", 0))],
+		["Firmware", int(p.get("firmware", 0))], ["Daemons", int(p.get("daemons", 0))],
+		["Assets", int(p.get("assets", 0))], ["Rank", int(p.get("rank", 0))]]
+	var heat := "HEAT  %s   (operative death, tier %d)" % [ContentText.signed(int(p.get("heat", 0))), int(p.get("tier", 1))]
+	var kept := "Schematics already banked at a Server Rack stay banked."
+	var d := AbandonDialog.new("Abandon the run?", "BURN IT", "ABANDON RUN",
+		"%s is lost for good, with everything unbanked:" % who, costs, heat, kept,
+		"abandon, lose %s [hold ENTER]" % who, "keep running [ESC]")
 	d.name = "AbandonRun"
 	d.require_hold()
 	return d
@@ -31,13 +31,13 @@ static func abandon_run(p: Dictionary) -> AbandonDialog:
 ## living operatives, Schematics, claimed Sites, Heat, ICE); it counts as a lost campaign; the
 ## profile's stats and achievements stay. `corporation` is the corporation's shown name.
 static func abandon_campaign(p: Dictionary, corporation: String) -> AbandonDialog:
-	var costs: Array = [[TextDb.mark("Runs"), int(p.get("runs", 0))], [TextDb.mark("Operatives"), int(p.get("operatives", 0))],
-		[TextDb.mark("Schematics"), int(p.get("schematics", 0))], [TextDb.mark("Sites"), int(p.get("sites", 0))],
-		[TextDb.mark("Heat"), int(p.get("heat", 0))], [TextDb.mark("ICE"), int(p.get("ice", 0))]]
-	var d := AbandonDialog.new(tr_word("Abandon the campaign?"), TextDb.mark("BURN IT"), TextDb.mark("ABANDON CAMPAIGN"),
-		tr_word("The campaign against %s ends here, with everything in it:") % corporation, costs,
-		tr_word("It counts as a lost campaign."), tr_word("Your stats and achievements stay."),
-		tr_word("abandon the campaign [hold ENTER]"), TextDb.mark("keep fighting [ESC]"))
+	var costs: Array = [["Runs", int(p.get("runs", 0))], ["Operatives", int(p.get("operatives", 0))],
+		["Schematics", int(p.get("schematics", 0))], ["Sites", int(p.get("sites", 0))],
+		["Heat", int(p.get("heat", 0))], ["ICE", int(p.get("ice", 0))]]
+	var d := AbandonDialog.new("Abandon the campaign?", "BURN IT", "ABANDON CAMPAIGN",
+		"The campaign against %s ends here, with everything in it:" % corporation, costs,
+		"It counts as a lost campaign.", "Your stats and achievements stay.",
+		"abandon the campaign [hold ENTER]", "keep fighting [ESC]")
 	d.name = "AbandonCampaign"
 	d.require_hold()
 	return d
@@ -59,8 +59,3 @@ static func not_saved() -> ConfirmDialog:
 	d.name = "NotSaved"
 	return d
 
-
-## `key` through the TranslationServer once (static code has no Node.tr; export_text reads
-## `tr_word("...")` literals as keys, as CityMapOverlay's).
-static func tr_word(key: String) -> String:
-	return String(TranslationServer.translate(key))
