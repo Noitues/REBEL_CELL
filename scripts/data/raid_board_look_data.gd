@@ -212,7 +212,7 @@ const ZONES := 3
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
-## The same of a unit our orders have turned round: it takes their violet with it.
+## The same of a unit our orders have turned round: only the edge of its symbol is lit.
 @export_range(0.0, 1.0) var pool_turned: float = 0.3
 ## The object a trap leaves at its corner (metres high, and how far beside the way it stands).
 @export var prop_high: float = 120.0

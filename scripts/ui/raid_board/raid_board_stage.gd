@@ -12,6 +12,8 @@ signal frozen(on: bool)
 const SPOTS := 12
 ## As many places can make the streets round them shine.
 const HEEDS := 24
+## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
+const GATE_SEEN := 0.5
 const AIR := preload("res://shaders/raid_board/raid_air.gdshader")
 const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
@@ -510,6 +512,7 @@ func unhush() -> void:
 
 
 func _process(delta: float) -> void:
+	works.seen = smoothstep(0.0, GATE_SEEN, near())
 	works.advance(delta)
 	if _hush_kept:
 		var share := 1.0 if Settings.reduce_motion else 1.0 - exp(-delta * HUSH_FOLLOW / look.hush_in)
