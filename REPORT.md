@@ -2,6 +2,18 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 15. The sheets once more, with the new stagings: ready for the critics
+
+`films/critics3_A.jpg` to `critics3_S.jpg` are replaced, same shape: A to Q one moment each in six stills, R planning, S the map. **New letters in a new order**, no moment kept the letter it had in report 14. Only the sheets with this commit are valid; pictures of the earlier rounds (`critics_*`, `critics2_*`) still lie in the same folder, so please give the critics the nineteen files and not the folder.
+
+**The tree:** hub `bbf5a785b` + firstnight `0d4068160` + clock `bf0e7715` + my `a83ccaa7a`, all from one throw-away merge, first length. It is not pushed. Conflicts as you said: both tests in `test_raid_above`, both sides in `raid_board_figures.gd` and `raid_board_stage.gd`. It compiled and rendered without script errors; I ran no tests on it.
+
+I has no map after: another moment follows at once there. The food stall is still in SPILL (its still 2).
+
+### KEY, not for critics
+
+A BLIND PANIC, B FOAM, C BOOMERANG, D BLACKOUT, E STAMPEDE, F MUTINY, G SPILL, H MARKET DAY, I WIPEOUT, J FLASHOVER, K ROADBLOCK FOR GOOD, L CRUSH, M FALSE ORDERS, N BUSY HANDS, O BACKFIRE, P JAM, Q CAR FIRE; R planning, S the map.
+
 ## 14. Sheets for the third blind reading, on the hub `6e97064a9`: work `a83ccaa7a`
 
 **The sheets:** `films/critics3_A.jpg` to `critics3_Q.jpg`, one moment each, six numbered stills in order (A1 to A6): the map before, four close, the map after. C has no map after: another moment follows at once there. `critics3_R.jpg` is planning (R1 posting the crew, R2 the plan begins, R3 the plan is laid), `critics3_S.jpg` the map of three full raids. File names and pictures carry only letters.
@@ -17,7 +29,7 @@ The person who owns this project has agreed to reports being written here. Criti
 
 **Tests:** raid regression on the merged hub, tests 322 of 322, bad 0, 494 s. Not run: full suite, schema smoke test, content validation.
 
-### KEY, not for critics
+### KEY, not for critics (OLD, void: see report 15)
 
 A BACKFIRE, B FALSE ORDERS, C WIPEOUT, D ROADBLOCK FOR GOOD, E MUTINY, F MARKET DAY, G JAM, H STAMPEDE, I BLACKOUT, J CRUSH, K BOOMERANG, L BLIND PANIC, M FOAM, N CAR FIRE, O BUSY HANDS, P FLASHOVER, Q SPILL; R planning, S the map.
 
@@ -157,7 +169,7 @@ You told me to rest on the raid's look, so I have not started. What I would do:
 
 I change nothing more on the raid's look until then.
 
-### KEY, not for critics
+### KEY, not for critics (OLD, void: see report 15)
 A BACKFIRE, B FALSE ORDERS, C WIPEOUT, D ROADBLOCK FOR GOOD, E MUTINY, F MARKET DAY, G JAM, H STAMPEDE, I BLACKOUT, J CRUSH, K BOOMERANG, L BLIND PANIC, M FOAM, N CAR FIRE, O BUSY HANDS
 
 ## 4. Heaps make way, the gate, the fullest map: work `bb9206a5`
