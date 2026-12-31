@@ -191,6 +191,9 @@ func test_a_move_made_on_the_crew_page_is_made_and_the_page_reads_again() -> voi
 	assert_eq(g.crew_why("bench", str(id)), {}, "the campaign takes it")
 	layer.open(&"crew")
 	assert_eq(_roster().find_children("SmallWheel", "", true, false).size(), g.c.crew.size(), "everybody's wheel in small")
+	for pencil: TalentPencil in _roster().find_children("TalentPencil", "", true, false):
+		assert_ne(pencil.next_place, "", "the place the next level fills is marked")
+		assert_eq(pencil.marked, "", "no level waits")
 	assert_eq(_roster().find_children("Empty_*", "", true, false).size(), g.roster_cap() - g.c.crew.size(), "and the places still free")
 	(_roster().find_child("Move_bench_%d" % id, true, false) as VerbSticker).pressed.emit()
 	assert_true(g.is_benched(id))

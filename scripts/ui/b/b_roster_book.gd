@@ -427,6 +427,10 @@ func _carried(cell: Control, o: BOperativeState, y: float) -> float:
 		wheel.position = Vector2(0.0, y)
 		wheel.size = Vector2.ONE * wide
 		cell.add_child(wheel.setup(gs.RK, gs.raid.op_seen(o), TalentWheelView.Mode.VIEW))
+		if wheel.is_w2():
+			var pencil := TalentPencil.new(wheel, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty())
+			wheel.add_child(pencil)
+			pencil.small = true
 	for i in chips.size():
 		var chip := Control.new()
 		chip.name = "Chip_" + chips[i].id

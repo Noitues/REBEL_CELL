@@ -78,6 +78,8 @@ func test_the_reward_page_plays_take_and_skip() -> void:
 		game.view.emit_signal("intent", m)
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_NRWARD, "a claimed netrun ends on the reward page")
 	assert_true(game.view is BNetrunRewardView, "the notebook reward page is shown")
+	var site := String(game.gs.c.site(game.gs.crew_book.last_site())["name"]).to_upper()
+	assert_string_contains((game.view.find_child("ReportLine_0", true, false) as Label).text, site, "the report names the place")
 	var skip: Button = _button_for(game.view, "nr:skip")
 	assert_not_null(skip, "SKIP")
 	var rich: int = 0

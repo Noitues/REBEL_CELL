@@ -172,14 +172,10 @@ func _bar(w: float) -> ColorRect:
 	return b
 
 
-## The name of the site just taken (the street's site), or a plain word.
+## The name of the site just taken, or a plain word. The street itself is gone from the campaign by now.
 func _site_name() -> String:
-	var c: BCampaignState = gs.c
-	if c.street != null:
-		var nm: String = String(c.site(String(c.street.site_id)).get("name", ""))
-		if nm != "":
-			return nm.to_upper()
-	return tr("THE SITE")
+	var called := String(gs.c.site(gs.crew_book.last_site()).get("name", ""))
+	return called.to_upper() if called != "" else "THE SITE"
 
 
 ## LEFT: the corporation's incident report, then the cell's intercepted ledger (credits, crew) and the way out (SKIP; the sells of a
@@ -227,11 +223,15 @@ func _report(pg: Control) -> void:
 			y += BAR_H + 8.0
 	# the cell's intercepted ledger, in the same typed hand
 	y += 10.0
-	var ledger: Label = _typed("%s: $%d  %s %d / %d" % [tr("INTERCEPTED LEDGER"), c.credits, tr("CREW"), c.crew.size(), gs.roster_cap()],
-		MONO_PX, w, CORP_INK.lightened(0.2))
+	var ledger: Label = _typed("INTERCEPTED LEDGER: CREW %d / %d" % [c.crew.size(), gs.roster_cap()], MONO_PX, w, CORP_INK.lightened(0.2))
 	ledger.name = "Ledger"
 	ledger.position = Vector2(PAD.x, y)
 	pg.add_child(ledger)
+	# what the cell has, in its own hand and its own lime
+	var purse: Label = BRewardLook.text(BCostPen.credit_text(c.credits), Palette.pencil(), PRICE_PX, NotebookLook.shared().turf_paper_ink)
+	purse.name = "Purse"
+	purse.position = Vector2(pg.size.x - PAD.x - purse.get_combined_minimum_size().x, y + (ledger.size.y - purse.get_combined_minimum_size().y) * 0.5)
+	pg.add_child(purse)
 	y += ledger.size.y + 8.0
 	if c.crew.size() >= gs.roster_cap():
 		# PRS2: the roster is full: a new operative needs a place, so the page offers to sell one (the offer itself stays)
@@ -339,8 +339,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 			var says := chip.find_child(ImplantChipDress.POST_NAME, true, false) as Control
 			if says != null:
 				h = maxf(h, chip.position.y + says.position.y + says.size.y + NOTE_FREE)
-			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")
-			sub = TextDb.t(d, "display_name").to_upper()
+			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")  # its note already names it
 		"wpn":
 			var w: BWeaponData = gs.RK.weapons[id]
 			var note: Control = NotebookPieces.post_it(TextDb.t(w, "display_name").to_upper(), NOTE_SIZE, i + 1, -2.0 + i, PEN_PX)
