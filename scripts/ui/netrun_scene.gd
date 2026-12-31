@@ -1096,10 +1096,11 @@ func finish_run() -> void:
 		return
 	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
 	var street_back := false
-	if CityCampaignMap.is_on() and run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld and RunBridge.across(self, RunManager.HQ_SCENE, run_end):
-		# The campaign's map is this city: it takes over from the run's last picture and goes up itself.
+	if CityCampaignMap.is_on() and run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld and RunBridge.under_way() == null:
+		# The campaign's map is this city: it takes over from the run's last picture and goes up itself. This page is out of the tree with the call.
 		if street_view is WorldRouteView:
 			(run_end.place as EndWorld).stands_with = (street_view as WorldRouteView).ground().leave_standing()
+		RunBridge.across(self, RunManager.HQ_SCENE, run_end)
 		run_end = null
 		RunManager.clear_run()
 		if not RunManager.scene_switching_enabled:

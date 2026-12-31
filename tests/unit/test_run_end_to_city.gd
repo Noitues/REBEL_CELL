@@ -21,11 +21,11 @@ func before_each() -> void:
 	var before := CityCampaignMap.now()
 	RunManager.start_run()
 	CityRunMemory.keep(RunManager.netrun, before)
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = SCREEN
 	_scene = load(NETRUN).instantiate()
-	holder.add_child(_scene)
-	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	get_tree().root.add_child(_scene)
+	get_tree().current_scene = _scene  # as in the game: the change of scene takes it out of the tree at once
+	_scene.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_scene.size = SCREEN
 	await BoundedWait.until(get_tree(), func() -> bool: return _scene.street_view != null and _scene.street_view.rig.is_prepared(), 60.0)
 
 
@@ -82,10 +82,12 @@ func test_a_won_run_goes_up_to_the_city_that_tells_it() -> void:
 	var done := RunManager.campaign.runs_completed
 	var stage: RunEndStage = _scene.run_end
 	var place_of_end := stage.place as EndWorld
+	var ground := (_scene.street_view as WorldRouteView).ground()
 	var hung := (_scene.street_view as WorldRouteView).ground().shutters
 	assert_not_null(hung)
 	_press()
-	assert_null((_scene.street_view as WorldRouteView).ground().shutters, "the page has nothing to take down when it goes")
+	assert_null(ground.shutters, "the page has nothing to take down when it goes")
+	assert_false(hung._nodes.is_empty(), "and took nothing down")
 	assert_true(place_of_end.stands_with.is_valid(), "its room and shutters stand as long as the last picture does")
 	assert_true((_saved()["run"] as Dictionary).is_empty(), "the run is over in the save, before the climb")
 	assert_eq(int(_saved()["campaign"]["runs_completed"]), done)
@@ -148,7 +150,9 @@ func test_an_owed_event_waits_for_the_flight_from_the_title() -> void:
 	RunManager.clear_run()
 	RunManager.campaign.venue_event_due = TerminalEventData.Venue.HQ_VIEW
 	var city := TitleCity.new()
-	city.open(_scene.get_parent())
+	var host: Control = add_child_autofree(Control.new())
+	host.size = SCREEN
+	city.open(host)
 	RunManager.scene_switching_enabled = true
 	assert_true(RunBridge.to_city(_scene, city, CityCampaignMap.now().model))
 	assert_not_null(await _next(RunManager.NETRUN_SCENE), "CONTINUE never ends on a picture nobody takes away")
