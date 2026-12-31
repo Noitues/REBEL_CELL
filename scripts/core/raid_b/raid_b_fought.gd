@@ -57,7 +57,8 @@ static func take(gs: BCampaignSession, moves: Array[Dictionary]) -> String:
 		return WHY_NOT_OVER
 	var numbers := load(RaidBAfterData.CONFIG_PATH) as RaidBAfterData
 	var after := RaidBAfter.close(next, numbers, now.stand, raid.state, now.is_extra)
-	if not after.is_over():
+	# with nothing kept and no wreck there is nothing that could stay: then nobody need ask what the raid after this one would be like
+	if not after.is_over() and (not after.wrecks.is_empty() or moves.any(func(q: Dictionary) -> bool: return q["do"] == KEEP)):
 		var then := reads.following(gs, last)
 		var following := next.order(w, after.stand, then.kind, then.hard)
 		if following != null:

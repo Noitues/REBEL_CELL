@@ -110,23 +110,48 @@ static func share(hp: int, most: int) -> int:
 ## nobody is left. What only the raids know is kept in `BCampaignState.raid_b`. Heat stays: a raid of this kind moves none.
 func take(gs: BCampaignSession, before: RaidBStand, after: RaidBAftermath) -> void:
 	var c := gs.c
+	var gone: Array[String] = []
 	for site: Dictionary in c.sites:
 		if String(site["id"]) != BCampaignState.HQ and String(site["state"]) == CLAIMED and after.lost.has(int(district_of.call(String(site["id"])))):
 			gs.raid._take(site, false)
+			gone.append(String(site["id"]))
 	for sign in after.people:
 		_lose(gs, sign)
 	c.credits += after.credits
 	var most := maxi(1, c.hq_max)
+	var hp := c.hq_hp
 	if after.is_over():
 		c.hq_hp = 0
 	else:
 		c.hq_hp = clampi(c.hq_hp + roundi((after.stand.hq - before.hq) * most / float(WHOLE)), 1, most)
 	gs.raid.stn_after_raid()
 	c.raid_b = after.stand.copy()
+	_record(gs, after, hp, gone, before.held.has(after.site))
 	if after.is_over() or c.crew.is_empty():
 		c.result = "lost"
 		c.end_kind = "hq" if after.is_over() else "cell"
 		c.screen = BCampaignState.SCREEN_END
+
+
+## The raid in the campaign's list of raids, with what the armory, the end page and the log read of it, and what every raid does to our doctrines.
+## `hp`: our HQ before it; `gone`: the sites it took; `for_site`: they came for a site, not for our HQ.
+func _record(gs: BCampaignSession, after: RaidBAftermath, hp: int, gone: Array[String], for_site: bool) -> void:
+	var c := gs.c
+	var grade := grade_of(after)
+	var rec := {"dist": c.rctx.get("name", ""), "thr": c.rctx.get("thr", 0), "st": c.rctx.get("st", 1), "purge": c.rctx.get("purge", false), "grade": grade, "heat": c.heat,
+		"heatAfter": c.heat, "dh": 0, "hq0": hp, "hqDmg": maxi(0, hp - c.hq_hp), "hqAfter": c.hq_hp, "taken": null if gone.is_empty() else gone[0], "retaken": null,
+		"sitesLost": gone, "credNow": c.credits}
+	var there: Array = c.crew.filter(func(o: BOperativeState) -> bool: return not c.bench.has(o.id)).map(func(o: BOperativeState) -> int: return o.id)
+	rec["cell"] = gs.cell.after_raid(for_site, grade == BCampaignRaid.GRADE_HELD, not gone.is_empty(), {}, there)
+	c.raids.append(rec)
+	c.done.append({"st": rec["st"], "name": rec["dist"], "grade": grade})
+
+
+## Held: all evidence burned in time (the site they came for is lost in every raid, so that says nothing). Overrun: our HQ fell. Else they got what they came for.
+static func grade_of(after: RaidBAftermath) -> String:
+	if after.is_over():
+		return BCampaignRaid.GRADE_OVERRUN
+	return BCampaignRaid.GRADE_HELD if after.result.clean else BCampaignRaid.GRADE_REACHED
 
 
 ## Whoever has this call sign is gone, as after a lost run: their weapons stay with us, their class can come again.

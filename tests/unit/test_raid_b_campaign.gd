@@ -92,6 +92,7 @@ func test_the_raid_that_comes_can_be_fought() -> void:
 ## A raid that ended like this, on `s`.
 func _after(s: RaidBStand, hq: int, lost: Array, people: Array) -> RaidBAftermath:
 	var out := RaidBAftermath.new()
+	out.result = RaidBResult.new()
 	out.stand = s.copy()
 	out.stand.hq = hq
 	out.stand.raids += 1
