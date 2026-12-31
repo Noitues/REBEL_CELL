@@ -32,7 +32,7 @@ func test_it_ends_and_leaves_nothing_behind() -> void:
 	while not first.step() and steps < MOST:
 		steps += 1
 		most = maxi(most, view.get_child_count())
-		OS.delay_msec(1)
+		await get_tree().process_frame
 	assert_lt(steps, MOST, "it came to an end")
 	assert_gt(most, 0, "it drew")
 	await wait_process_frames(2)

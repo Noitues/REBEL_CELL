@@ -21291,3 +21291,10 @@ Ruled by the orchestrator, 2026-12-31:
 - Not in it yet, because `RaidBOrder` has no place for them: pieces that still stand from earlier raids (`standing`), talents, and the upgrade that shows a later group early.
 
 - The exit leak that failed test runs at random: a street thrown away while its models still loaded left them to a later street, and at the quit there is none. `WorldStreetBuilder.take_late` takes them when the root leaves the tree; `RunManager` does the same with a scene that was warmed and never opened.
+
+## No stutter in the flights (group world, 2026-12-31)
+
+- What a run needs for the first time is done while the title stands, unseen: the far city, the first drawing of every shader, the opening of the World. It costs memory from the title on that a run would take anyway.
+- The wheel's wedges are painted in the pool, ahead where the next ring is known. Same pixels as before (compared by hash: 48 wedges, 740 layers of card faces); only the time changed.
+- Card faces may come some pictures later than the page when somebody is very fast; until then the plain plate stands, as it did before.
+- `stage_lab` lets the title stand until all that is done when it counts frames (`--frames`, `--title`).
