@@ -21324,5 +21324,6 @@ Ruled by the orchestrator, 2026-12-31:
 
 - "Smooth edges" and "3D picture" stand on the Video page of the port's options, and RESET puts them back.
 - Nothing lies on a street that is not built yet: its frames come in over 0.2 s once it stands (`BStage`).
-- The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map with its bridges, while the port's HQ run is a street like every other. Its test and its lab played the old run and are left out.
+- The climb of the run at their HQ (`HelixRouteData`, `HelixRouteView`) is in the tree, but nothing calls it: it was made for the old ladder's map of two strands and one first room, while the port's HQ run is a street of 10 steps with up to four rooms each. Its test and its lab played the old run and are left out.
 - `RunBridge.home_from_end` takes the change to the title as a Callable, like the other ways; slice 5 gives it one. `test_end_to_title.gd` played the old scenes and is left out.
+- The run at their HQ is played on the World like the others, on the street at their gate, with the houses the way there shows (`HqEdge.ART`). Until now it still came up on the port's own street screen.

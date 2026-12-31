@@ -19,7 +19,8 @@ static func is_on() -> bool:
 static func route(run: RunOnStreet, size: Vector2) -> WorldRouteData:
 	var world := World.of_session()
 	_open(world, size)
-	world.prepare_street(run.place.x, hash(run.site), WorldRouteData.kinds_of(run.graph), run.place.y)
+	var art := HqEdge.ART if run.at_their_hq else hash(run.site)  # the way to their gate shows the same houses
+	world.prepare_street(run.place.x, art, WorldRouteData.kinds_of(run.graph), run.place.y)
 	return WorldRouteData.of_graph(world, run.place.x, run.graph, run.corp, run.place.y)
 
 
