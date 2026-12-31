@@ -21897,3 +21897,6 @@ Open questions for the designer:
 - In the last room of their HQ the fight's own ring says that we are in it (`BStage`): it is no hall of the street, and every refresh had gone into it anew and lost the ring.
 - Nobody left: the campaign's end (`CampaignEndView.take_over`) goes on from the picture of the run that ended it. Word, photo and Heat line fall off, and street or Core stay as the run
   saw them until the camera is over the whole city. Where that end cannot be drawn the port's own page comes as before.
+## Raid board: BACKFIRE is one shot in one line (2026-12-31)
+- Seen from the side: roadblock, truck, car. The car shoots a jet of fire under the truck while it still shoves and lifts it by its tail (0.8 s); that is the picture before the name. The truck is thrown back on to the car: name on it, loop round both, digits after.
+- The second truck waits farther back, so that it covers nothing.
