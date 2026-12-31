@@ -853,3 +853,19 @@ func test_a_blackout_is_about_one_whose_torch_shines_at_us() -> void:
 		assert_null(dark._lamps)
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO)
 		assert_false(view.stage.lamps.has(&"box"))
+
+
+func test_the_machines_are_lit_by_what_burns() -> void:
+	var view := _view("boomerang", 7)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.show_frame(8)
+	simulate(view, 80, 0.02)
+	view.stage.lamps[&"test"] = Vector4(1.0, 2.0, 30.0, 1.0)
+	view.stage.set_light(view.marks.frame())
+	simulate(view, 1, 0.02)
+	var fires: PackedVector4Array = (view.stage._mats["road"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+	assert_gt(fires[0].w, 0.0, "it burns")
+	assert_false(view.stage.figures._states.is_empty())
+	for id: int in view.stage.figures._states:
+		var on: Variant = (view.stage.figures._states[id]["mat"] as ShaderMaterial).get_shader_parameter(&"fire_spots")
+		assert_eq(on, fires, "on the machines as on the street")

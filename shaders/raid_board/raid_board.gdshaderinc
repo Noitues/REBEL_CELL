@@ -118,11 +118,17 @@ vec3 rb_fire(vec2 p, float time) {
 
 // Ground of colour `c` at `p` with a fire by it: the night goes, and its light comes, yellow at the flames, orange, a dark red, broken as the street breaks it.
 vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
-	float f = 0.0, torn = 0.86 + 0.28 * rb_noise(p * 0.7);
+	float f = 0.0, reach = 0.0, torn = 0.86 + 0.28 * rb_noise(p * 0.7);
 	for (int i = 0; i < SPOTS; i++) {
-		if (fire_spots[i].w > 0.0) f = max(f, fire_spots[i].w * exp(-3.2 * pow(distance(p, fire_spots[i].xy) * torn / fire_spots[i].z, 2.0)) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
+		if (fire_spots[i].w <= 0.0) continue;
+		vec2 o = p - fire_spots[i].xy;
+		float far = length(o) / fire_spots[i].z, along = dot(o, eye);
+		f = max(f, fire_spots[i].w * exp(-3.2 * far * far * torn * torn) * (0.92 + 0.08 * sin(time * 9.0 + float(i) * 2.1)));
+		reach = max(reach, fire_spots[i].w * exp(-0.7 * length(vec2(dot(o, vec2(-eye.y, eye.x)), along * (along > 0.0 ? 0.35 : 1.0))) / fire_spots[i].z)); // in the wet it is seen much farther
 	}
-	f += (rb_broken(p, eye, wet) - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
+	float broken = rb_broken(p, eye, wet);
+	f = max(f, 0.85 * wet * reach * smoothstep(0.46, 0.6, broken)); // but only in streaks
+	f += (broken - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
 	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
 	vec3 lit = mix(vec3(1.7, 0.42, 0.15), vec3(4.2, 1.15, 0.16), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
 	return mix(c, c * 0.3 + grey * lit, smoothstep(0.08, 0.2, f));
@@ -151,6 +157,17 @@ vec3 rb_fire_on(vec3 at, vec3 way, float time) {
 	}
 	f = f > 0.42 ? max(f, 0.7) : (f > 0.13 ? 0.34 : 0.0); // near, far, and the night
 	return fire_color * min(f, 1.6) * (0.9 + 0.1 * sin(time * 9.0));
+}
+
+// And on the edges of who stands by it, farther than it lights the rest. `edge`: 0 where a face looks at the camera, 1 where it turns away.
+vec3 rb_fire_rim(vec3 at, vec3 way, float edge, float time) {
+	float f = 0.0;
+	for (int i = 0; i < SPOTS; i++) {
+		if (fire_spots[i].w <= 0.0) continue;
+		vec2 to = fire_spots[i].xy - at.xz;
+		f = max(f, fire_spots[i].w * exp(-0.45 * length(to) / fire_spots[i].z) * step(-0.1, dot(way, normalize(vec3(to.x, 0.12 * length(to), to.y)))));
+	}
+	return fire_color * vec3(1.0, 0.8, 0.5) * step(0.34, edge) * (f > 0.45 ? 1.0 : (f > 0.12 ? 0.6 : 0.0)) * (0.92 + 0.08 * sin(time * 9.0));
 }
 
 // That light as a house takes it: orange in three bands, never so bright that a wall outshines who burns before it (`f`: rb_fire_on).

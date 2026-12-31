@@ -49,5 +49,5 @@ void fragment() {
 	col += rb_struck(vec3(at.x, 1.0, at.y), way) * 0.22;
 	float thick = smoothstep(0.02, 0.5, left) * smoothstep(0.1, 0.65, length(from_mid)); // thin at its edge, and never before what was hit
 	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
-	ALPHA = thick > 0.66 ? 0.82 : (thick > 0.3 ? 0.6 : (thick > 0.08 ? 0.34 : 0.0)); // in three steps, as thin paint lies
+	ALPHA = thick > 0.6 ? 0.9 : (thick > 0.26 ? 0.7 : (thick > 0.06 ? 0.4 : 0.0)); // in three steps, as thin paint lies
 }

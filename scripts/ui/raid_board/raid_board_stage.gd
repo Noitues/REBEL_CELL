@@ -797,7 +797,8 @@ func plan_within(at: Vector2, reach: float, soft: float) -> void:
 func set_light(f: Dictionary) -> void:
 	_all(&"dark_spots", _spots(f.get("dark", [])))
 	_all(&"dark_runs", 0.0 if props.dark_told.is_empty() else 1.0)
-	_all(&"fire_spots", _glow(f.get("fires", [])))
+	figures.fires = _glow(f.get("fires", []))
+	_all(&"fire_spots", figures.fires)
 	if not is_same(f, _used) and not f.is_empty():
 		var opened := _used.is_empty()
 		_used = f

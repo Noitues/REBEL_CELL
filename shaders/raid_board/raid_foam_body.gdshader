@@ -150,7 +150,7 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	float grain = rb_noise(lies * 0.8) - 0.5;
 	lit += grain * 0.03;
-	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.46 ? vec3(0.76, 0.88, 0.89) : (lit > 0.08 ? vec3(0.4, 0.57, 0.61) : vec3(0.17, 0.29, 0.35)))); // three flat tones, and the dark under a lip
+	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.46 ? vec3(0.9, 0.98, 0.98) : (lit > 0.16 ? vec3(0.52, 0.68, 0.71) : vec3(0.17, 0.29, 0.35)))); // three flat tones, and the dark under a lip
 	// its skin: small bubbles, seen where the light turns
 	float pore = length(off) / r;
 	bool froth = relief(mid * cell, close).x < 0.42 || own < 0.1; // it gathers in the folds

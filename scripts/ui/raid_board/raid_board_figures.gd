@@ -126,6 +126,7 @@ const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
 var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
 var strike_color := Palette.NO_TINT
+var fires := PackedVector4Array()  # what burns near them, as the street has it (RaidBoardStage.set_light)
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
 ## A light in the street that falls on all of them: world x, y, z, how far it reaches (0: none), and its colour. Whoever sets it takes it away.
@@ -259,6 +260,7 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 		mat.set_shader_parameter(&"hollow", 1.0 if q.get("hollow", false) else 0.0)
 		mat.set_shader_parameter(&"fire_color", look.fire)
 		mat.set_shader_parameter(&"lamp_at", _lamp_by(q["at"]))
+		mat.set_shader_parameter(&"fire_spots", fires)
 		mat.set_shader_parameter(&"strike", strike)
 		mat.set_shader_parameter(&"strike_color", strike_color)
 		mat.set_shader_parameter(&"lamp_color", look.lamp)
@@ -397,6 +399,7 @@ func _unpin() -> void:
 func _let_go(delta: float) -> void:
 	for q in _pinned:
 		q["t"] = float(q["t"]) - delta
+		(q["mat"] as ShaderMaterial).set_shader_parameter(&"fire_spots", fires)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike", strike)
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"strike_color", strike_color)
 		if float(q["t"]) <= 0.0:
