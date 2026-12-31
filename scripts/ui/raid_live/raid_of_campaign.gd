@@ -5,6 +5,8 @@ extends Control
 
 ## The campaign's move for a raid that is over: "raid_b:" and what was done in it (RaidBInput) as JSON.
 signal intent(id: String)
+## Its streets are found: `line` has their way now.
+signal known
 ## The city is the player's again, or, `lost`, the campaign is over with our HQ.
 signal ended(lost: bool)
 
@@ -28,9 +30,9 @@ func _init(page: BCityPage) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_page = page
 	gs = page.gs
-	set_process(false)
 	waits = _reads.waiting(gs, GROUND.last_kind)
 	if waits == null:
+		set_process(false)
 		return
 	var ground := RaidBFought.ground()
 	_scout = RaidBScout.new(ground, ground.the_city())
@@ -46,31 +48,48 @@ static func _map() -> RaidBoardCity:
 ## The player takes it up: it is announced as soon as its streets are found.
 func play() -> void:
 	_goes = true
-	set_process(true)
-
-
-func _process(_delta: float) -> void:
-	if _goes and _scout.ready():
-		_goes = false
-		set_process(false)
+	if trip != null:
 		_announce()
 
 
-func _announce() -> void:
+## Where they go, and once that is found by which way, as the map shows a raid (CityViewModel.raid).
+func line() -> Dictionary:
+	return trip.line() if trip != null else {"to": to_of(gs), "way": PackedVector2Array()}
+
+
+## The place the next raid on the campaign of `session` comes for.
+static func to_of(session: BCampaignSession) -> int:
+	var ground := RaidBFought.ground()
+	return RaidBNext.new(ground).aim(ground.the_city(), RaidBCampaign.in_the_city().stand(session.c, session.c.raid_b))
+
+
+func _process(_delta: float) -> void:
+	if _scout.ready():
+		set_process(false)
+		_prepare()
+
+
+func _prepare() -> void:
 	var order := _scout.order()
 	if order == null:
 		push_error("RaidOfCampaign: no way leads to us")
 		ended.emit(false)
 		return
 	RaidBShop.hand_over(waits.stand, order)
-	var model := _page.round.view.model
 	trip = RaidFromCity.new(_page.round, _city_after)
 	add_child(trip)
+	trip.prepare(_scout.next.ground, order, RULES, waits.stand, _comes, _map(), RaidBoardBook.read(BOOK), [], waits.is_extra)
+	known.emit()
+	if _goes:
+		_announce()
+
+
+func _announce() -> void:
+	var model := _page.round.view.model
 	trip.over.connect(_over)
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
 	_page.round.hq_fell.connect(func(_r: RaidOverRecord) -> void: ended.emit(true), CONNECT_ONE_SHOT)
-	trip.announce(_scout.next.ground, order, RULES, waits.stand, _comes, model, _map(), RaidBoardBook.read(BOOK), model.heat, gs.c.raid_b == null,
-		CityViewModel.NOWHERE, [], waits.is_extra)
+	trip.play(model, model.heat, gs.c.raid_b == null)
 
 
 ## [kind, hard] of the raid after this one.

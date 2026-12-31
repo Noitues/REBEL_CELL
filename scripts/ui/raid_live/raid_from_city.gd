@@ -20,6 +20,8 @@ var _round: CityRound
 var _city_after: Callable
 var _id := ""
 var _site := 0
+var _sites: Array[int] = []
+var _ways: Array[PackedVector2Array] = []
 
 
 func _init(round_: CityRound, city_after: Callable) -> void:
@@ -32,10 +34,16 @@ func _init(round_: CityRound, city_after: Callable) -> void:
 	live.left.connect(_leave)
 
 
-## The raid of `order` is announced. `stand`: the campaign it was made from; `comes`: see RaidLiveAfter; `city`: how the map shows the
-## campaign now; `heat`: before what brought the raid; `first`: the campaign's first; `won`: what a run has just won, if it brought it.
+## `prepare` and `play` in one.
 func announce(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: RaidBStand, comes: Callable, city: CityViewModel, map: RaidBoardCity, book: RaidBoardBook,
 		heat: float, first: bool, won: int = CityViewModel.NOWHERE, known: PackedStringArray = [], extra: bool = false) -> void:
+	prepare(ground, order, rules, stand, comes, map, book, known, extra)
+	play(city, heat, first, won)
+
+
+## Makes the raid of `order`, before anything of it is shown. `stand`: the campaign it was made from; `comes`: see RaidLiveAfter.
+func prepare(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: RaidBStand, comes: Callable, map: RaidBoardCity, book: RaidBoardBook,
+		known: PackedStringArray = [], extra: bool = false) -> void:
 	live.after = RaidLiveAfter.new(ground, stand, comes, extra)
 	live.prepare(RaidB.open(order, ground, rules), map, book, known)
 	var model := live.model
@@ -44,14 +52,26 @@ func announce(ground: RaidBGround, order: RaidBOrder, rules: RaidBData, stand: R
 	var sites: Array[int] = []
 	for g: Dictionary in model.data["targets"]:
 		sites.append(int(g["id"]))
+	_sites = sites
 	_site = sites.back()
-	var ways: Array[PackedVector2Array] = []
+	_ways = []
 	for way: Array in model.frames[0]["routes"]:
-		ways.append(model.path(way))
+		_ways.append(model.path(way))
+
+
+## Where they go and how, as the map shows a raid (CityViewModel.raid).
+func line() -> Dictionary:
+	return {"to": _site, "way": _ways.back() if _ways.size() == _sites.size() else PackedVector2Array()}
+
+
+## The prepared raid is announced. `city`: how the map shows the campaign now; `heat`: before what brought the raid; `first`: the campaign's first;
+## `won`: what a run has just won, if it brought it.
+func play(city: CityViewModel, heat: float, first: bool, won: int = CityViewModel.NOWHERE) -> void:
+	var model := live.model
 	coming = RaidAtHandCity.new(_round.view)
 	add_child(coming)
 	coming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	coming.set_raid(city, model.corners[int(model.data["entry"])], sites, ways, _paper(model))
+	coming.set_raid(city, model.corners[int(model.data["entry"])], _sites, _ways, _paper(model))
 	coming.ready_to_go.connect(ready_to_go.emit)
 	coming.to_the_posts.connect(_down, CONNECT_ONE_SHOT)
 	coming.play(first, heat, won)

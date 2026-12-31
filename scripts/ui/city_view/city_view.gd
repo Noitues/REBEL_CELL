@@ -310,6 +310,13 @@ func _raid() -> Dictionary:
 	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
 
 
+## The way of the raid at hand is known now: it is drawn from its start.
+func draw_way_again() -> void:
+	_route_of = CityViewModel.NOWHERE
+	moves.put("raid", 0.0)
+	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
+
+
 ## Somebody else draws the raid at hand: its way, its ring, the name.
 func _told() -> bool:
 	return model != null and model.raid.get("told", false)

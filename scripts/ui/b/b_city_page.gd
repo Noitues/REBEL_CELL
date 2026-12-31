@@ -166,7 +166,7 @@ func _rebuild() -> void:
 	if _away or gs.c.screen == BCampaignState.SCREEN_END:
 		return
 	var before := facts
-	facts = facts_of(gs)
+	facts = _facts()
 	if before == null:
 		_open()
 	elif not _telling:
@@ -204,6 +204,19 @@ func _open() -> void:
 	round.view.play()
 
 
+## Campaign and raid as they are now. The way of a raid is the one its rules have found; until then none is drawn.
+func _facts() -> CityCampaign:
+	var out := facts_of(gs)
+	if not out.model.raid.is_empty():
+		out.model.raid = raid.line() if raid != null and raid.waits != null else {"to": RaidOfCampaign.to_of(gs), "way": PackedVector2Array()}
+	return out
+
+
+func _raid_known() -> void:
+	facts.model.raid = raid.line()
+	round.view.draw_way_again()
+
+
 ## The raid at hand has the city from now on: what else is open goes, and the page keeps the screen until it is told (`raid_done`).
 func play_raid() -> void:
 	if _away or raid == null or raid.waits == null:
@@ -221,7 +234,7 @@ func _raid_over(lost: bool) -> void:
 	if not lost:
 		raid.queue_free()
 		raid = null
-		facts = facts_of(gs)
+		facts = _facts()
 		round.view.show_model(facts.model)
 		_deal()
 	raid_done.emit()
@@ -232,7 +245,7 @@ func _told() -> void:
 		return
 	_telling = false
 	telling.emit(false)
-	facts = facts_of(gs)
+	facts = _facts()
 	round.view.show_model(facts.model)
 	_deal()
 
@@ -323,6 +336,7 @@ func _deal() -> void:
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		if raid == null:
 			raid = RaidOfCampaign.new(self)
+			raid.known.connect(_raid_known)
 			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
 		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
