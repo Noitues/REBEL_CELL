@@ -86,16 +86,16 @@ static func family_of(id: String, res: Resource) -> String:
 	return String(entry(id).get("family", DEVICE_FAMILY))
 
 
-## The family's player word (strings.csv).
+## The family's player word.
 static func family_word(f: String) -> String:
 	match f:
-		"TECH": return TranslationServer.translate("TECH")
-		"HEAVY": return TranslationServer.translate("HEAVY")
-		"AUTO": return TranslationServer.translate("AUTO")
-		"SILENT": return TranslationServer.translate("SILENT")
-		"EXPLOSIVE": return TranslationServer.translate("EXPLOSIVE")
-		"BUILD": return TranslationServer.translate("BUILD")
-	return TranslationServer.translate("DEVICE")
+		"TECH": return "TECH"
+		"HEAVY": return "HEAVY"
+		"AUTO": return "AUTO"
+		"SILENT": return "SILENT"
+		"EXPLOSIVE": return "EXPLOSIVE"
+		"BUILD": return "BUILD"
+	return "DEVICE"
 
 
 ## The rarity pips (1 COMMON, 2 UNCOMMON, 3 RARE) of a weapon's `rarity` word or a device's `rar` number.

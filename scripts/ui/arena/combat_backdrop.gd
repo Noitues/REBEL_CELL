@@ -318,7 +318,7 @@ func _place_ours() -> void:
 	if show:
 		var k := size.y / DESIGN_HEIGHT
 		var s := k / maxf(Settings.text_scale, 0.01) * _ours_k
-		_ours.text = tr("OURS NOW") if ours_taken else tr("CLEARED")
+		_ours.text = "OURS NOW" if ours_taken else "CLEARED"
 		_ours.scale = Vector2(s, s)
 		_ours.rotation = OURS_NOW_TILT
 		var px := UiTheme.font_px(OURS_NOW_PX) * s

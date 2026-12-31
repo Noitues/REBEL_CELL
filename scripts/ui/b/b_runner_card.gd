@@ -28,7 +28,7 @@ func _ready() -> void:
 	_plate = FwOperativePlate.new()
 	_plate.size = FwFightView.FRAME
 	add_child(_plate)
-	for row: Array in [["title", TextDb.mark("OPERATIVE")], ["free", TextDb.mark("FREE LOSSES")]]:
+	for row: Array in [["title", "OPERATIVE"], ["free", "FREE LOSSES"]]:
 		var l := FwFightUi.plate_label(op.get(row[0], {}))
 		l.text = row[1]
 		_plate.add_child(l)

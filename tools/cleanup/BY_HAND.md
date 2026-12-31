@@ -1,5 +1,11 @@
 # English and keyboard only: how it is done, and what a hand does
 
+## A branch with open work, to take the change over
+1. Commit or put away what is open. Merge the hub up to batch 29 (1a3cbdab0) first, if it is not in yet.
+2. `git checkout <the clean-up's hash> -- tools/cleanup`, then `python3 tools/cleanup/english_keyboard.py --write`, look at `tools/cleanup/LEFT.md`, commit.
+3. `git merge <the clean-up's hash>`. In a file both changed, keep your own side's work; `strings.csv` stays deleted.
+4. New work: words plainly in the code, no `tr()`, no pad.
+
 The designer ruled: no gamepad, no language but English. This folder takes both out in one change. It is not used by the game and goes with the change.
 
 ## In this order

@@ -652,7 +652,7 @@ func _point(i: int) -> void:
 		return
 	var q := view.model.book.of("works", String(spoils.plays[i]["kind"]))
 	var half := Vector2.ONE * LOOK.keep_px
-	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), tr(String(q.get("name", ""))), tr(String(q.get("says", ""))), true)
+	view.tip.tell(Rect2(spoils.seat(i) - half, half * 2.0), String(q.get("name", "")), String(q.get("says", "")), true)
 
 
 func _go_on() -> void:

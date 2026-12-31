@@ -41,7 +41,7 @@ func leave() -> void:
 	var plan := EdgePlan.new(&"lab_down", cover, carried())
 	plan.without = [_menu, photo] as Array[CanvasItem]
 	plan.sheet = _sheet
-	plan.says = tr("campaign 1")  # TR
+	plan.says = "campaign 1"
 	plan.carry[1].lands_turned(-4.0)
 	if cover != EdgePlan.Cover.STILL:
 		_menu.visible = false

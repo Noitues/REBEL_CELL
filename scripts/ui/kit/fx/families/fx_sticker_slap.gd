@@ -13,7 +13,7 @@ extends RefCounted
 ## crystallize into clear glass with a slight sheen that sweeps once and is gone, then the sticker drops on
 ## (`ss_crystal`; the drop's `start` holds it back until the glass is set). Context adds poly (the wedge) and center.
 ## Plans come from FxKit.plan (tier caps, budget fit); the player draws the family's kinds and hands the kit's own to
-## FxDrawKit. Pure and seeded (ctx.seed). Context (host-local px): seed, at (where it lands), size, label (translated),
+## FxDrawKit. Pure and seeded (ctx.seed). Context (host-local px): seed, at (where it lands), size, label,
 ## poly_color (the owner's colour: the sticker's body), accent (optional: the owner's colour for the lines), paint
 ## (optional: the owner's real sticker), budget, shake.
 ## The body fields of each event are read per kind: reach_px = the lift (share of size), knock = the squash (share).

@@ -17,8 +17,7 @@ extends Control
 ## headless or switched off, and ends with any press another helper takes: MotionSkip
 ## passive): `slap` (APPEAR), `peel` (EXIT), `dissolve` (a temporary word into bits),
 ## `sweep` (the one gloss sweep), the idle corner flutter, and the states REST / HOVER /
-## PRESSED / DISABLED. A view; it never changes game state. The per-locale baked atlas of
-## sticker words is ART-4/10's; this is the runtime sticker.
+## PRESSED / DISABLED. A view; it never changes game state.
 
 signal motion_finished(kind: StringName)
 

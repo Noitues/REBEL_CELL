@@ -183,9 +183,9 @@ func letterhead_text() -> String:
 	return letterhead_name if letterhead_name != "" else corp_name
 
 
-## M14 FOLLOW-UP: corporation `corp`'s letterhead name in capitals (its TextDb key), "" for none.
+## M14 FOLLOW-UP: corporation `corp`'s letterhead name in capitals, "" for none.
 static func letterhead_of(corp: Resource) -> String:
-	return TextDb.t(corp, "letterhead_name").to_upper() if corp != null else ""
+	return ContentText.t(corp, "letterhead_name").to_upper() if corp != null else ""
 
 
 ## BIG-TEXT b (4a): the corp name as the letterhead draws it: {"px": int, "lines": PackedStringArray}.

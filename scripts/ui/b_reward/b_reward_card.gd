@@ -5,7 +5,7 @@ extends Button
 ## card's archetype; POWER cards gold with a gold keyline),
 ## the effect text from content, the rarity pips. Hover and selected lift it with the lime keyline. A press only selects
 ## (the page's CONTINUE / TAKE IT sends the move). `mini` draws the small tile (the TERMINAL upgrade rows, the UNIQUE pick).
-## View only: everything drawn is read from content (BCardData through TextDb).
+## View only: everything drawn is read from content (BCardData).
 
 ## The card's content key, its upgrade level and its data (read only).
 var k: String = ""
@@ -76,7 +76,7 @@ func _lifted() -> bool:
 func _effect() -> String:
 	if d == null:
 		return k
-	return BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
+	return BCardText.plain(ContentText.t(d, ["text_base", "text_up1", "text_up2"][clampi(up, 0, 2)]), BCardText.glossary())
 
 
 ## The rules text drawn on the face: the full text, but on a small (shop) card without its "Partners: ..." sentence (SC4f;
@@ -91,14 +91,14 @@ func _face_text() -> String:
 
 
 func _name() -> String:
-	return (TextDb.t(d, "display_name") if d != null else k) + "+".repeat(up)
+	return (ContentText.t(d, "display_name") if d != null else k) + "+".repeat(up)
 
 
 func _band() -> String:
 	if d == null:
 		return ""
 	if d.kind == "POWER":
-		return tr("POWER")
+		return "POWER"
 	return (d.archetype_name if d.archetype_name != "" else d.kind).to_upper()
 
 

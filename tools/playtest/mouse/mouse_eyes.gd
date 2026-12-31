@@ -269,6 +269,6 @@ static func is_cut(c: Control) -> bool:
 	if not bool(c.get("clip_text")) and int(c.get("text_overrun_behavior")) == TextServer.OVERRUN_NO_TRIMMING:
 		return false
 	var wide := 0.0
-	for line in c.atr(text).split("\n"):
+	for line in String(text).split("\n"):
 		wide = maxf(wide, c.get_theme_font(&"font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size(&"font_size")).x)
 	return wide > c.size.x + 1.0

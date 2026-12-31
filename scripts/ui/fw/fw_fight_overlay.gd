@@ -109,11 +109,11 @@ func _draw_boss_marks(wv: Dictionary) -> void:
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], corp, OUTLINE_BOSS_PX, DASH_PX)
 	for p: int in charge.keys():
-		_tag(font, _mid(p, 0.88), TextDb.mark("CHARGE %d") % int(charge[p]), ink, you_colour(wv))
+		_tag(font, _mid(p, 0.88), "CHARGE %d" % int(charge[p]), ink, you_colour(wv))
 	for b: int in bars:
 		_draw_barrier(b, md["barrier"], ink)
 	for p: int in sealed.keys():
-		_draw_seal_tag(_mid(p, 0.5), TextDb.mark("SEALED %d") % int(sealed[p]), md["sealed"]["tag"])
+		_draw_seal_tag(_mid(p, 0.5), "SEALED %d" % int(sealed[p]), md["sealed"]["tag"])
 
 
 ## One barrier: a dark underlay (so the wheel's art under it does not show), the cyan rule tiled along the boundary, and the tag kept upright beyond the rim.
@@ -137,7 +137,7 @@ func _draw_barrier(b: int, d: Dictionary, ink: Color) -> void:
 	var tt: Texture2D = FwNf44.tex(MARKS, "barrier_tag")
 	_draw_tag_art(tt, tg["nine_slice_margin"], at, size)
 	var t: Dictionary = tg["text"]
-	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), TextDb.mark("BARRIER"), t, FwNf44.colour(t["colour"]))
+	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), "BARRIER", t, FwNf44.colour(t["colour"]))
 
 
 func _draw_seal_tag(at: Vector2, word: String, tg: Dictionary) -> void:

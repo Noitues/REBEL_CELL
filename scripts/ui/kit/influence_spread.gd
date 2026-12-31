@@ -96,10 +96,10 @@ static func marks(old_inf: Dictionary, new_inf: Dictionary) -> Array[Dictionary]
 
 
 ## The marks' words (translation keys).
-const MARK_CLAIMED := "CLAIMED" # TR
-const MARK_CLEARED := "CLEARED" # TR
-const MARK_TAKEN := "TAKEN" # TR
-const MARK_DOWN := "DOWN" # TR
+const MARK_CLAIMED := "CLAIMED"
+const MARK_CLEARED := "CLEARED"
+const MARK_TAKEN := "TAKEN"
+const MARK_DOWN := "DOWN"
 
 
 ## Deterministic 0-1 jitter of lot `lot` (whole blocks turn together). The shader uses

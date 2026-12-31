@@ -117,15 +117,7 @@ func _label(parent: Node, text: String, pos: Vector2, fs: int, col: Color, font:
 
 
 func _implant_names() -> Array[String]:
-	var out: Array[String] = []
-	var f := FileAccess.open("res://assets/text/strings.csv", FileAccess.READ)
-	if f == null:
-		return ["ACID TIP", "ANTIBODY", "AUTO-DOC", "AUTOLOADER", "BACKDOOR", "BLAST DOORS"]
-	while not f.eof_reached():
-		var row: PackedStringArray = f.get_csv_line()
-		if row.size() >= 2 and row[0].begins_with("BImplantData.b_implant_") and row[0].ends_with(".display_name"):
-			out.append(row[1])
-	return out
+	return ["ACID TIP", "ANTIBODY", "AUTO-DOC", "AUTOLOADER", "BACKDOOR", "BLAST DOORS"]
 
 
 ## An open book: a dark board, two lined pages, the cloth spine. Returns [left page, right page].

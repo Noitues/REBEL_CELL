@@ -52,8 +52,8 @@ static func tags(d: BImplantData) -> PackedStringArray:
 static func description(d: BImplantData) -> String:
 	if d == null:
 		return ""
-	var txt: String = TextDb.t(d, TakeoverTrig2.text_field(d, TakeoverContent.shared()))
-	var nm: String = TextDb.t(d, "display_name")
+	var txt: String = ContentText.t(d, TakeoverTrig2.text_field(d, TakeoverContent.shared()))
+	var nm: String = ContentText.t(d, "display_name")
 	if nm != "" and txt.to_lower().begins_with(nm.to_lower() + ":"):
 		return txt.substr(nm.length() + 1).strip_edges()
 	return txt
@@ -75,7 +75,7 @@ static func note_text(d: BImplantData, named: bool = true) -> String:
 		return ""
 	if not named:
 		return description(d)
-	return "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), description(d)]
+	return "%s\n%s" % [ContentText.t(d, "display_name").to_upper(), description(d)]
 
 
 ## Dresses `host` (the control that draws the chip) for implant `d`, the chip drawn in `chip` (host px). Replaces an

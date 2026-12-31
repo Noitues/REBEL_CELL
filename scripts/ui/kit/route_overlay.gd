@@ -219,4 +219,4 @@ static func target_loop(at: Vector2, rr: float, seed: int) -> Array[PackedVector
 
 
 ## The TARGET's word.
-const TARGET_WORD := "TARGET" # TR
+const TARGET_WORD := "TARGET"

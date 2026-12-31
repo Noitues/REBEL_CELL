@@ -38,7 +38,7 @@ func _init(p_kind: String, p_name: String, p_tone: Color) -> void:
 	_tone = p_tone
 	name = "Card_" + p_kind
 	_word = p_name  # drawn, not the button's text: it would widen the card
-	accessibility_name = tr(p_name)
+	accessibility_name = String(p_name)
 	flat = true
 	set_process(false)
 	toggle_mode = true
@@ -120,9 +120,9 @@ func _draw() -> void:
 	var font := Palette.display()
 	var px := UiTheme.font_px(UiTheme.LABEL)
 	var room := size.x - BORDER * 4.0
-	while px > UiTheme.CAPTION and font.get_string_size(tr(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+	while px > UiTheme.CAPTION and font.get_string_size(String(_word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
 		px -= 1
-	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), tr(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
+	draw_string(font, box.position + Vector2(BORDER * 2, NAME_Y), String(_word), HORIZONTAL_ALIGNMENT_CENTER, room, px, Palette.TEXT_HI if not off else Palette.TEXT_LO)
 	if _count < 1:  # none left: that is why it is grey
 		draw_string(font, box.position + Vector2(BORDER * 2, size.y - BORDER * 2), "0", HORIZONTAL_ALIGNMENT_CENTER, room, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
 	for i in _count:

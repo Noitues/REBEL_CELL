@@ -1007,7 +1007,7 @@ func pencil_words() -> Array[Dictionary]:
 	var px: int = look.map_pencil_px
 	for s in stops:
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
-			var word: String = tr("retake: tier easier")
+			var word: String = "retake: tier easier"
 			var half: float = PencilSet.word_size(word, px).x * 0.5
 			out.append({"key": "retake_%s" % String(s["id"]), "text": word,
 				"c": Vector2(s["c"]) - Vector2(float(s["r_px"]) + look.stop_chip_lift + half, 0.0)})  # left of the ring
@@ -1015,7 +1015,7 @@ func pencil_words() -> Array[Dictionary]:
 		var f: Dictionary = falls[i]
 		var a: Vector2 = f["from"]
 		var b: Vector2 = f["to"]
-		var word: String = tr("%s falls back") % String(f["cs"])
+		var word: String = "%s falls back" % String(f["cs"])
 		var half: float = PencilSet.word_size(word, px).x * 0.5
 		var side: Vector2 = (b - a).orthogonal().normalized() if b != a else Vector2.RIGHT
 		out.append({"key": "falls_%d" % i, "text": word, "c": _falls_mid(a, b) + side * (half + look.stop_chip_lift)})
@@ -1222,10 +1222,10 @@ func label_word(s: Dictionary) -> String:
 	if compact_plan():
 		# RS1b pass 5: the stop fought is the TARGET (named); the next stop is THEN alone (the banner names it)
 		if String(s["state"]) == RaidStopMarks.CUR:
-			return tr(String(WORDS[RaidStopMarks.TARGET])) + " " + String(s["id"])
-		return tr(String(WORDS[RaidStopMarks.THEN]))
+			return String(WORDS[RaidStopMarks.TARGET]) + " " + String(s["id"])
+		return String(WORDS[RaidStopMarks.THEN])
 	var id: String = RaidStopMarks.label(s)
-	var word: String = tr(String(WORDS.get(id, id.to_upper())))
+	var word: String = String(WORDS.get(id, id.to_upper()))
 	if name_stops and not bool(s["hq"]) and String(s["state"]) in [RaidStopMarks.CUR, RaidStopMarks.NEXT]:
 		word += " " + String(s["id"])
 	return word

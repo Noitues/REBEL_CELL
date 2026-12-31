@@ -20,14 +20,14 @@ from gd_text import Code, drop_lines, drop_member, quoted, spans
 ROOT = Path(__file__).resolve().parents[2]
 CSV = "assets/text/strings.csv"
 #: Calls whose one argument is a word to translate.
-CALL = re.compile(r"(?<![A-Za-z0-9_.])((?:TranslationServer\.translate|TextDb\.mark|(?:CityMapOverlay\.|ExitDialogs\.)?tr_word|atr|tr)|TextDb\.(?:ui_text|ui|t|voice|signed))\(")
+CALL = re.compile(r"(?<![A-Za-z0-9_.])((?:TranslationServer\.translate|TextDb\.mark|(?:CityMapOverlay\.|ExitDialogs\.)?tr_word|(?:[a-z_]\w*\.)?a?tr)|TextDb\.(?:ui_text|ui|t|voice|signed))\(")
 #: One-line statements that only say how a node translates itself.
 NODE_LINE = re.compile(r"^\t+(?:[\w.()\[\]$\"/ ]*\.)?(?:tooltip_)?auto_translate_mode = [\w.]+(\s+#.*)?$|^\t+TextDb\.(shown_as_given|translates_itself)\([^#]*\)(\s+#.*)?$")
 MARK = re.compile(r"\s*# TR\s*$")
 #: Said in passing in a comment: "(already translated)", "(a key, translated where drawn)".
 ASIDE = re.compile(r" \((?:(?:a key|both|already|untranslated|which|the caller's),? )*(?:un)?translated(?: (?:here|where drawn|where it is set|where they are set|when drawn|once|when it translates|unless given|once where drawn))?(?:; H24| \(H24\))?\)")
 #: What is left after all that and has to be looked at.
-REST_WORDS = re.compile(r"TranslationServer|TextDb\b|auto_translate|pseudoloc|strings\.(?:csv|en)|(?<![\w.])a?tr\(|\b(?:map|call)\(tr\)|\btr_word\b|\blocale\b")
+REST_WORDS = re.compile(r"TranslationServer|TextDb\b|auto_translate|pseudoloc|strings\.(?:csv|en)|(?<!\w)a?tr\(|\b(?:map|call)\(tr\)|\btr_word\b|\blocale\b")
 REST_PAD = re.compile(r"InputEventJoypad|JOY_|[Jj]oypad|[Gg]amepad|pad_active|PadGlyph|PadPrompts|glyph_set(?!_v3)|D-pad|\bLB\b|\bRB\b|\bjoy_|for_input\(|\b_PAD\b|PAD_WORDS|_TIP_PAD|ALL_PAD|[Pp]ad (?:player|button|prompt|press)")
 
 

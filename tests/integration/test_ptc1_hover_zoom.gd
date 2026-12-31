@@ -88,7 +88,7 @@ func test_map_has_no_jack_in_sticker_and_the_hover_wears_a_pen() -> void:
 	assert_not_null(pen, "the hover pen is its own set")
 	assert_not_null(pen.mark("hover_loop"), "a loop round the site")
 	assert_not_null(pen.word_of("hover_word"), "'Jack in' written")
-	assert_eq(pen.word_of("hover_word").text, tr("Jack in"))
+	assert_eq(pen.word_of("hover_word").text, "Jack in")
 	assert_not_null(pen.mark("hover_arrow"), "an arrow from the words to the loop")
 	v._hover_to("")
 	assert_null(pen.mark("hover_loop"), "unhover wipes the pen")
@@ -113,7 +113,7 @@ func test_the_runners_deck_opens_from_the_crew_choice_and_back_returns() -> void
 	var v := game.view as MapView
 	var tab: ClosedNotebook = v.find_child("RosterNotebook", true, false) as ClosedNotebook  # PTN1 CY8
 	assert_not_null(tab, "the ROSTER notebook on the crew choice")
-	assert_eq(tab.title, tr("ROSTER"))
+	assert_eq(tab.title, "ROSTER")
 	tab.pressed.emit()  # PNA1 NB5: the notebook opens the roster; its SLAP STACK sticker opens the runner's deck
 	assert_true(v.roster_open)
 	var rb: BRosterBook = v.find_child("RosterBook", true, false) as BRosterBook
@@ -228,7 +228,7 @@ func test_the_implant_post_it_names_the_implant_once_and_holds_its_text() -> voi
 	var d: BImplantData = load("res://content/b/implant/b_implant_gyrostab.tres") as BImplantData
 	assert_not_null(d)
 	var txt: String = ImplantChipDress.note_text(d)
-	assert_eq(txt.to_lower().count(TextDb.t(d, "display_name").to_lower()), 1, "the name once: %s" % txt)
+	assert_eq(txt.to_lower().count(ContentText.t(d, "display_name").to_lower()), 1, "the name once: %s" % txt)
 	var host := Control.new()
 	host.size = Vector2(120, 120)
 	add_child_autofree(host)

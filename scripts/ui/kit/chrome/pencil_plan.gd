@@ -45,7 +45,6 @@ func _init(p_rows: Control = null) -> void:
 	rows = p_rows
 	name = "PencilPlan"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_tex = load(ART) as Texture2D
 	custom_minimum_size = Vector2(_tex.get_size().x * art_scale(), 0.0) if _tex != null else Vector2.ZERO
 	if _tex != null:

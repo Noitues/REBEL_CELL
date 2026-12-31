@@ -27,7 +27,7 @@ func _init(p_text: String = "", p_fill: VinylSticker.Fill = VinylSticker.Fill.PI
 		add_theme_color_override(key, Palette.AUTO)  # the sticker draws its own words
 	sticker = VinylSticker.new()
 	sticker.name = "Sticker"
-	sticker.text = tr(p_text).to_upper()
+	sticker.text = String(p_text).to_upper()
 	sticker.fill = p_fill
 	sticker.font_step = p_step
 	add_child(sticker)

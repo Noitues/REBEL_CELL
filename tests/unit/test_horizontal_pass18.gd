@@ -1,6 +1,6 @@
 extends GutTest
-## Horizontal pass 18 fixes (GAP_ANALYSIS H18; v2 port S10: the wheel combat tests are gone): Reset to defaults
-## keeps the pad buttons; subtitles follow the text scale.
+## Horizontal pass 18 fixes (GAP_ANALYSIS H18; v2 port S10: the wheel combat tests are gone):
+## subtitles follow the text scale.
 
 var _text_scale_before: float = 1.0
 
@@ -17,20 +17,6 @@ func after_each() -> void:
 func _frames(n: int = 3) -> void:
 	for i in n:
 		await get_tree().process_frame
-
-
-func _has_pad(action: StringName) -> bool:
-	for ev in InputMap.action_get_events(action):
-		if ev is InputEventJoypadButton:
-			return true
-	return false
-
-
-func test_reset_to_defaults_keeps_the_pad_buttons() -> void:
-	Settings.reset_keybinds()
-	for action in Settings.CONTROLLER_BINDS:
-		if InputMap.has_action(action):
-			assert_true(_has_pad(action), "%s keeps its pad button after a reset" % action)
 
 
 func test_subtitles_follow_the_text_scale() -> void:

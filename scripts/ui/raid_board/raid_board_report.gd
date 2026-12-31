@@ -28,18 +28,18 @@ const ARC := 90.0
 const LINES := 4
 ## Where the sheets come from when nobody says: the middle of the top edge, where the bar is (px under it).
 const BAR_LOW := 34.0
-const TITLE := "RAID REPORT" # TR
+const TITLE := "RAID REPORT"
 ## TAKEN is only ever ours, for a site we won: what they get is LOST, whom they get is CAUGHT (CURRENT.md).
-const LOST_WORD := "LOST" # TR
-const CAUGHT := "CAUGHT" # TR
-const BURNED := "ALL BURNED" # TR
-const HOLDS := "CELL HOLDS" # TR
-const HELD_OUT := "HELD OUT" # TR
-const BEHIND := "STAYED BEHIND" # TR
-const NOTHING_LEFT := "0% LEFT" # TR
+const LOST_WORD := "LOST"
+const CAUGHT := "CAUGHT"
+const BURNED := "ALL BURNED"
+const HOLDS := "CELL HOLDS"
+const HELD_OUT := "HELD OUT"
+const BEHIND := "STAYED BEHIND"
+const NOTHING_LEFT := "0% LEFT"
 ## How often a combo was made.
 const TIMES := "×%d"
-const BACK := "%s (%d%% WON BACK)" # TR
+const BACK := "%s (%d%% WON BACK)"
 
 var paper: RaidPaper
 var sticker: RaidSticker
@@ -125,7 +125,7 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	_clean = result["clean"]
 	var holds: bool = result.get("holds", false)
 	var ours := _clean or holds
-	paper = RaidPaper.new(corporation, tr(TITLE), "" if ours else LOST_WORD)
+	paper = RaidPaper.new(corporation, String(TITLE), "" if ours else LOST_WORD)
 	paper.custom_minimum_size = Vector2(LOOK.report_wide, 0)
 	paper.row_high = LOOK.report_row
 	paper.row_label_px = LOOK.report_label_px
@@ -142,7 +142,7 @@ func open(corporation: StringName, site: String, result: Dictionary, at: Vector2
 	add_child(paper)
 	paper.paper.resized.connect(_show)  # the panel puts its stamp back to its own place then
 	if ours:
-		sticker = RaidSticker.new(tr(HOLDS if holds else BURNED), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
+		sticker = RaidSticker.new(String(HOLDS if holds else BURNED), UiTheme.DISPLAY, RaidSticker.YELLOW, STICKER_TILT).stamp_only()
 		add_child(sticker)
 	_dark.show()
 	_age = INF if jump or Settings.reduce_motion else 0.0
@@ -180,28 +180,28 @@ func _input(event: InputEvent) -> void:
 
 ## Its rows, in the order they always have. What the HQ has lost or won is what it had before against what it has now.
 func _tell(result: Dictionary, targets: Array) -> void:
-	_evidence = _row(tr("EVIDENCE FOUND"), str(_found), _clean, LOOK.report_up) # TR
+	_evidence = _row("EVIDENCE FOUND", str(_found), _clean, LOOK.report_up)
 	var hq: Dictionary = result.get("hq", {})
 	var back := int(result["back"])
 	var change := int(hq["after"]) - int(hq["before"]) if not hq.is_empty() else back - int(result["share"])
-	var label := tr("CELL HQ") # TR
+	var label := "CELL HQ"
 	if back > 0 and int(result["share"]) > 0:
-		label = tr(BACK) % [label, back]
-	var value := "%+d%%" % change if change != 0 else tr("NO DAMAGE") # TR
+		label = String(BACK) % [label, back]
+	var value := "%+d%%" % change if change != 0 else "NO DAMAGE"
 	if not hq.is_empty() and int(hq["after"]) <= 0:
-		value = tr(NOTHING_LEFT)
+		value = String(NOTHING_LEFT)
 		change = -1
 	_row(label, value, change >= 0, LOOK.report_cost)
 	var then := LOOK.report_cost + LOOK.report_next_row
 	var people: Array = result.get("people", [])
 	for q: Dictionary in people:  # all of them are lost to us
-		_photo(_row(q["who"], tr(CAUGHT if q["gone"] else BEHIND), false, then), q["who"])
+		_photo(_row(q["who"], String(CAUGHT if q["gone"] else BEHIND), false, then), q["who"])
 	if people.is_empty() and String(result["who"]) != "":
 		var out: bool = result["gone"] or result["stayed"]
-		_photo(_row(result["who"], tr(CAUGHT) if out else tr("GOT AWAY"), not out, then), result["who"]) # TR
+		_photo(_row(result["who"], String(CAUGHT) if out else "GOT AWAY", not out, then), result["who"])
 	for q: Dictionary in result.get("places", []):
 		if q["name"] in targets:
-			_row(q["name"], tr(LOST_WORD) if q["taken"] else tr(HELD_OUT), not q["taken"], then)
+			_row(q["name"], String(LOST_WORD) if q["taken"] else String(HELD_OUT), not q["taken"], then)
 	for q: Dictionary in result.get("combos", []):  # what we did to them, by its name
 		_row(q["word"], TIMES % int(q["times"]), true, then)
 

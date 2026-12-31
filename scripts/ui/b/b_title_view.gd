@@ -432,7 +432,7 @@ func live_more_rows() -> PackedStringArray:
 
 ## The ON AIR words: the radio's tag, then the first lines of its voice set (flavor from content, Solace's pirate radio).
 func _ticker_words() -> PackedStringArray:
-	var words := PackedStringArray([tr(LOOK.ticker_tag)])
+	var words := PackedStringArray([String(LOOK.ticker_tag)])
 	var set := load(LOOK.ticker_set) as LineSetData
 	if set != null:
 		for i in mini(LOOK.ticker_lines, set.lines.size()):
@@ -452,7 +452,7 @@ func _build_page() -> Control:
 	sign.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(sign)
 	# The motto in grease pencil across the sign's lower right corner (round 33); it takes no room of its own.
-	var motto := PencilWords.new(tr("NEVER SLEEP"), MOTTO_TILT, true, PencilWords.MOTTO_ART)
+	var motto := PencilWords.new("NEVER SLEEP", MOTTO_TILT, true, PencilWords.MOTTO_ART)
 	motto.name = "Motto"
 	motto.position = PencilWords.motto_at() + MOTTO_BY
 	motto.size = motto.get_combined_minimum_size()
@@ -521,7 +521,7 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	# A disabled verb is the kit's grey vinyl (no baked art, so no glitch burst); a live one takes its configured baked art.
 	var word: String = LOOK.verb_word(id)
 	var art: String = String(LOOK.verb_art.get(id, "")) if live else ""
-	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
+	var s := VerbSticker.new(String(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
 	s.pre_translated = true
 	s.fist_at = fist if live else -1
 	UiTip.note(s, UiTip.fold(tip))
@@ -552,7 +552,6 @@ func _says(id: StringName, line: String, live: bool) -> VBoxContainer:
 			continue
 		var l := NotebookPieces.pen(it[0], it[1], 0.0, ink)
 		l.name = it[2]
-		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		Chrome.keyline(l)
 		box.add_child(l)
 	return box
@@ -605,7 +604,7 @@ func _foot() -> HBoxContainer:
 	var foot := HBoxContainer.new()
 	foot.name = "Foot"
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var build := Chrome.caps_label(tr("REBEL_CELL v%s // cell uplink") % ProjectSettings.get_setting("application/config/version", "dev"), UiTheme.CAPTION, Palette.TEXT_LO)
+	var build := Chrome.caps_label("REBEL_CELL v%s // cell uplink" % ProjectSettings.get_setting("application/config/version", "dev"), UiTheme.CAPTION, Palette.TEXT_LO)
 	build.name = "Build"
 	Chrome.keyline(build)  # the foot line sits over the world: the ink keyline
 	build.size_flags_horizontal = Control.SIZE_EXPAND_FILL
