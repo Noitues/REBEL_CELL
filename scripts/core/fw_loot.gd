@@ -20,11 +20,11 @@ static func rarity_of(bd: Dictionary, x: float) -> String:
 	return FwLootConfigData.RARITIES[0]
 
 
-## The offer of an `enemy_id` fight (`elite`: an elite or rack node): up to loot.offer_n distinct card ids, in draw order.
-static func roll_offer(rng: ProtoRng, loot: FwLootConfigData, content: FwContent, enemy_id: String, elite: bool) -> PackedStringArray:
+## The offer of an `enemy_id` fight (`elite`: an elite or rack node): up to loot.offer_n + `more` distinct card ids, in draw order.
+static func roll_offer(rng: ProtoRng, loot: FwLootConfigData, content: FwContent, enemy_id: String, elite: bool, more: int = 0) -> PackedStringArray:
 	var pool: Array = loot.pool(content)
 	var out: Array = []
-	while out.size() < loot.offer_n and _slot(rng, loot, content, pool, enemy_id, elite, out):
+	while out.size() < loot.offer_n + more and _slot(rng, loot, content, pool, enemy_id, elite, out):
 		pass
 	return PackedStringArray(out)
 

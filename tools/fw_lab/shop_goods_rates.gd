@@ -37,11 +37,8 @@ func _initialize() -> void:
 
 
 func _begun(n: int, new: bool) -> BCampaignSession:
-	var gs := BCampaignSession.new_campaign(n)
+	var gs := BCampaignSession.new_campaign(n, null, null, Callable(), true, "", new)
 	gs.guided_first = false
-	if not new:
-		gs.fw_goods_from = BCampaignSession.NEVER
-		gs.c.fw_goods = false
 	return gs
 
 

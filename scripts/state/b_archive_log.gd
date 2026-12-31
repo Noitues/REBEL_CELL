@@ -102,8 +102,8 @@ func sweep(gs: BCampaignSession) -> void:
 			mark(K_TRAITS, t, OWNED)
 		for t in o.tal:
 			mark(K_TALENTS, t, OWNED)
-		for cs in o.deck:
-			mark(K_STICKERS, cs.k, OWNED)
+		for cs in FwStreetAdapter.shown_deck(c, o):
+			mark(K_STICKERS, String(cs["k"]), OWNED)
 		for w in o.starters:
 			mark(K_WEAPONS, w, OWNED)
 		for e in o.keep:

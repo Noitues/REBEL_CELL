@@ -126,10 +126,12 @@ static func n_of(f: Dictionary, K: TakeoverContent) -> int:
 	return int(f.get("n", 0))
 
 
-## The runner's cards that can be sold: not a unique, and only while the deck holds more than SELL_DECK_MIN cards.
+## The runner's cards that can be sold: what it has won for the four-wedge deck; of the old deck not a unique, and only while the deck holds more than SELL_DECK_MIN cards.
 static func sellable(ss: StreetSession) -> Array:
 	var out: Array = []
 	var op: BOperativeState = ss.runner()
+	if op != null and ss.c.fw_goods:
+		return ss.won_stickers(op)
 	if op == null or op.deck.size() <= SELL_DECK_MIN:
 		return out
 	for x in op.deck:
@@ -159,7 +161,7 @@ static func need(ss: StreetSession, t: String) -> bool:
 	return false
 
 
-static func _pool(ss: StreetSession, opt: Dictionary) -> Array:
+static func choices(ss: StreetSession, opt: Dictionary) -> Array:
 	if String((opt["cost"] as Dictionary).get("verb", "")) == V_LOSE_CARD:
 		return sellable(ss)
 	return ss.upgrade_targets(ss.runner())
@@ -177,7 +179,7 @@ static func why(ss: StreetSession, opt: Dictionary, arg: String) -> String:
 		if arg == "":
 			return "Pick a card."
 		var ok: bool = false
-		for x in _pool(ss, opt):
+		for x in choices(ss, opt):
 			if str((x as TakeoverCardState).id) == arg:
 				ok = true
 		if not ok:
@@ -192,7 +194,10 @@ static func preview(ss: StreetSession, opt: Dictionary) -> Dictionary:
 	if opt.has("outcomes"):
 		var oc: Array = []
 		for q in opt["outcomes"]:
-			oc.append({"w": int(q["w"]), "gain": _fx(q["gain"], ss.K)})
+			var gain: Array = q["gain"]
+			if ss.c.fw_goods and gain.any(func(f: Dictionary) -> bool: return String(f["verb"]) == V_UPGRADE_RANDOM):
+				gain = opt.get("fallback", [])  # nothing can be upgraded: this is what it gives
+			oc.append({"w": int(q["w"]), "gain": _fx(gain, ss.K)})
 		out["outcomes"] = oc
 		out["fallback"] = _fx(opt.get("fallback", []), ss.K)
 	else:
@@ -220,7 +225,10 @@ static func apply(ss: StreetSession, opt: Dictionary, arg: String) -> Dictionary
 		var op: BOperativeState = ss.runner()
 		for x in sellable(ss):
 			if str((x as TakeoverCardState).id) == arg:
-				op.deck.erase(x)
+				if c.fw_goods:
+					op.fw_cards.remove_at(int(arg))
+				else:
+					op.deck.erase(x)
 				break
 		res["cost"]["id"] = int(arg)
 	for l in opt.get("loss", []):
@@ -305,7 +313,7 @@ static func legal_ids(ss: StreetSession) -> PackedStringArray:
 			out.append("ev:" + LEAVE)
 		elif String(opt.get("choose", "")) == CHOOSE_CARD:
 			var seen: Dictionary = {}
-			for x in _pool(ss, opt):
+			for x in choices(ss, opt):
 				var cs: TakeoverCardState = x
 				var key: String = "%s/%d" % [cs.k, cs.up]
 				if seen.has(key):
