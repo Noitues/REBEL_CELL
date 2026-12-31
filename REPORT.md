@@ -2,7 +2,37 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: Loading a save with ten late raids; the GDD's raid chapter
+
+**Green hash: `903eb5771`**, with hub `561ea7fa9` (batch 25) and helper-runend `d4efbc68f` merged. The commit after it is only this report.
+
+**Checked:** parse, smoke and validate pass; 182 tests run, one failing: `test_city_pg2` (building heights). It fails the same way on the hub alone (`561ea7fa9`), so it is not from here, but somebody should look. The whole fast tier was **not** run to its end: pre-commit gave up after 570 s, and with two processes 72 of 471 scripts took 20 minutes in this container. I ran all raid rules (short and long), save, campaign, run end, levels, live raid and the integrity tests instead.
+
+**Loading** (`time_replay.gd`, ten late raids, this container):
+
+| | before | now |
+|---|---|---|
+| nothing kept | 2.6 to 3.0 s | 0.6 s |
+| the best play kept after each | 5.9 s | 1.1 to 1.3 s |
+
+- A raid of a save is played without reports, and nobody asks before each step whether it is decided already. What a play cost them is counted only for the kinds the player kept (`RaidBState.again`).
+- The districts of the one city were drawn again for every raid (about 45 ms each). Now once (`RaidBFought.city`).
+- The search for raid 4's streets drops a try as soon as the first group does not fit; the dice are thrown as before. 164 recorded questions, 0 differ.
+- **The same result:** the raid tests now play every recorded raid a second time as a save does, and want the same end and the same best plays.
+- **Not covered by the table:** its bot makes 20 to 42 moves a raid. Seven recorded raids of 72 to 126 moves, which is nearer to a person, take 0.09 to 0.17 s each for their moves alone. By that, ten such raids come to about 2 s, and about 3.5 s with a play kept after each: an estimate, not measured as a save. In two of the seven, keeping a STEEL GATE would cost about 2 s more, because the look ahead must follow the crowd for 250 steps. runend's reading ahead on the title (`78ea0ad3f`) covers this; I have not merged it.
+
+**GDD** (please read chapter 7, 1.3, 3.1 to 3.4, 11, 13): the raid is J2.13's with what the port added. DECISIONS has one entry. For you to check:
+- `DECISIONS` of 2026-12-29 says GDD 7 stays until the designer adopts the browser's raid. I took their ruling of the same day (the old raid retires for it) as that; the GDD says they have not played it in the game.
+- RAID_RULES.md has older numbers in places (STAY BEHIND 8% and 4%, evidence without `wave_evidence`). The GDD has those of the data.
+- After a clean raid 4 the browser's rule gives 0 kept plays, the port's `keeps` makes it 1. The GDD says one after every raid.
+- **Open for the designer:** the new raid knows no weapons, so 5.3 and the Armory have no use in it. Listed in GDD 13.
+- The lists A.8 to A.10 are generated and still those of the old raid; the appendix says so now.
+
 ## 2026-12-31: RUN's stops say whom they are about (asked for by cityraid)
+
+**Green hash for batch 25: `452c0bf0d`** (in place of `ddc310e0c` below), hub `bbf5a785b` merged. cityraid has the names.
+
+**The search for RUN's stops** stays as it is. In the 13 longest recorded raids it takes 0.13 s a step on average and 1.1 s at most; the worst ever seen is 6 s, once, in a late campaign raid. I tried ending the second search early: no gain, since nearly all the time goes into steps where nothing is found. Going further would mean leaving something out of the search, and then RUN would stop elsewhere than in the browser. I need nothing decided; tell me what you want next.
 
 `RaidBStop.units` is filled for NEAR (all who are close), MOVE (who would turn round), VOICE (who is freed) and DOOR (who walks in). New beside it: MOVE has `block` and `block_to` (the roadblock and its new street), DOOR has `pieces` (what would still win a step). `use` stays empty for these four. When RUN stops, where, and the words are as before. Checked on 188 such stops in the 56 recorded raids; the judge asks for it in every raid from now on.
 

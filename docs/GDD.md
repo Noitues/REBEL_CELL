@@ -1,10 +1,10 @@
 # REBEL_CELL — Game Design Document (v3)
 
 **Genre:** Cyberpunk roguelite deckbuilder: Takeover fights on a 12-segment wheel, an 8-node street per netrun, a
-guerrilla campaign that claims city sites, and grid raids that defend them.
+guerrilla campaign that claims city sites, and raids in which evidence must burn before the corp gets in.
 **Engine:** Godot 4.7 · **Platform:** PC (mouse + keyboard, text 1.0)
-**Status:** v3, written 2026-11-21 (slice G5c) from the Campaign B port. The raid rules and the raid screen are
-**provisional**: the designer has not approved them (PORT_SPEC section 10, item 1). Fights were played on a phone on
+**Status:** v3, written 2026-11-21 (slice G5c) from the Campaign B port. **Raids** (chapter 7, rewritten
+2026-12-31) are the browser build's; the port's grid raid is retired. The designer has not played them in the game yet. Fights were played on a phone on
 2026-11-13 ("fine"). No human has played a full campaign since the prototype's V15.
 
 **Where the rules come from.** Rules text is written from `tools/proto_web/export/ENGINE_ORDER.md` (the order of
@@ -21,7 +21,7 @@ at `docs/design/v2/GDD_v2_archived.md`. Port decisions: `docs/design/campaign_b/
 
 ### 1.1 Pitch
 A cell of runners wages a guerrilla war on a corporation. **Netruns** take territory: each one is a run through a
-site's network, and a won netrun claims the site. The corp answers with **raids** to retake what you hold. Claim three
+site's network, and a won netrun claims the site. The corp answers with **raids** on what you hold. Claim three
 of the five tier 3 sites, extract their hacks, and the Corp HQ opens; beat its boss to win.
 
 ### 1.2 Design pillars
@@ -34,7 +34,7 @@ of the five tier 3 sites, extract their hacks, and the Corp HQ opens; beat its b
 
 ### 1.3 Structure
 campaign > site > netrun (the street, 8 layers of nodes) > fight (Takeover); raids on claimed sites run beside the
-campaign. Heat links them: netruns raise it, raids vent it.
+campaign. Heat links them: netruns raise it, and its marks call the raids.
 
 ---
 
@@ -132,25 +132,25 @@ does to each segment, in order, and the health, owned and thrown-out totals. Wha
 ## 3. Campaign
 
 ### 3.1 The city and its sites
-A seed builds the city: 5 chains of 3 tiers of sites (tier 1 open; each won site opens the next tier of its chain),
+A seed fills the city: 5 chains of 3 tiers of sites (tier 1 open; each won site opens the next tier of its chain),
 your HQ and the Corp HQ to the east. Our HQ is next to every tier 1 site and the Corp HQ is next to every tier 3 site.
-A site is in one state: open (corp-held), claimed (yours), contested (a raid front reached it undefended), or taken (the
-corp retook it; a short street reclaims it).
+A site is in one state: open (corp-held), claimed (yours), or taken (lost in a raid; a short street reclaims it). Every
+campaign is played on the same drawn city, where each site has its fixed place.
 
 ### 3.2 Win and lose
 Extract `hacksNeeded` (3) tier 3 hacks (a tier 3 site gives its hack when claimed) and the Corp HQ street opens (10
-layers, ending in its boss). Beating the boss wins the campaign. You lose when HQ integrity reaches 0, when the boss
-fight is lost, or when you have no operative left.
+layers, ending in its boss). Beating the boss wins the campaign. You lose when HQ integrity reaches 0 or
+when you have no operative left. A boss fight lost costs the runner and calls raid 4 (7.1); after it the boss can be tried again.
 
 ### 3.3 Heat
 Heat is the campaign-wide pressure. Clearing sites, extracting hacks, elites and remote runs raise it (`heatHack`,
-`heatElite`, `remoteHeat`, ...); a held raid vents it. Crossing 25, 50, 75 and 100 (`heatRaid1/2/3`, `heatPurge`) queues a
-raid. From the second mark every street fight gets more corp integrity (`heat50Hp`); from the third, raid strength
-rises (`heat75Pct`). Heat shows in the world (9.4).
+`heatElite`, `remoteHeat`, ...); a raid does not change it. Crossing 25, 50, 75 and 100 (`heatRaid1/2/3`, `heatPurge`)
+calls a raid, each stronger than the one before (7.1). From the second mark every street fight gets more corp integrity
+(`heat50Hp`). Heat shows in the world (9.4).
 
 ### 3.4 HQ integrity
-Our HQ has an integrity bar (max 20). Only a raid whose front reaches HQ damages it (7.6). One raid takes at most
-`hqRaidCapPct` (20) of the maximum. Integrity 0 is a lost campaign.
+Our HQ has an integrity bar (max 20). Only evidence left at the end of a raid damages it: up to 10, 30, 60 and 100% of
+the maximum in raids 1 to 4 (7.2). Integrity 0 is a lost campaign.
 
 ### 3.5 Stationing and netruns
 - Each operative is **stationed** at HQ or at a claimed site (`stationCap` 1 operative per site, HQ unlimited). A new
@@ -245,55 +245,136 @@ A.2, A.3, A.11.
 
 ---
 
-## 7. Raids (PROVISIONAL, not designer-approved)
+## 7. Raids
 
-### 7.1 When
-A raid is queued when Heat crosses a mark (25 / 50 / 75 / 100). There is **no raid inside a street**: a threshold
-crossed mid-street stays queued and fires when the street ends (after the claim and the advance choice).
+The corp breaks into one of our sites, and we buy time in the streets until the evidence there has burned. The rules
+are the browser build's (J2.13), ported step for step; every table and text in full: `docs/design/raid_breach/RAID_RULES.md`
+(where its numbers differ, the data holds). Numbers: `content/config/raid_b.tres`, `raid_b_after.tres`, `raid_b_ground.tres`.
+The designer has not played the raid in the game yet.
 
-### 7.2 Target and route
-Target: the claimed site with the most launches since the last raid (ties: smaller site id), else the latest claimed
-site, else HQ. The route is the target, then the claimed sites on its shortest street path to HQ (at most
-`routeMaxStops` in all), then HQ. Heat 100 is a normal, stronger raid (`routeRule` 1): there is no recall.
+### 7.1 When, and which
+- A raid is called when Heat crosses a mark: 25, 50, 75 and 100 bring raids 1 to 4. There is **no raid inside a
+  street**: it waits until the street ends (after the claim and the advance choice).
+- After a **fight lost against the boss** raid 4 comes again, however high the Heat is. Each further raid 4 has
+  `late_evidence` (12) more to burn.
+- Raids 1 to 3 come for one site: one we hold that they have not come for yet, more often one with a long border.
+  Raid 4 comes for **two of our sites, then our HQ**. Holding nothing, our HQ is what they want. Only raid 4 is HARD.
+- Site, streets and column are drawn from the campaign's seed and the ground we hold, never from what we bring.
 
-### 7.3 Layout and rounds
-A stop is a small fight on a street layout: a cross of lanes of `siteRaidRadius` cells meeting on the site, a core cell
-behind it, `siteRaidRounds` (3) rounds of the first waves, thinned and weakened by tier (`siteRaidWavePct<tier>`,
-`siteRaidHp<tier>`). A layout is legal only if the validator accepts it. A raid on a layout of the library
-(Appendix A.10, used by scenarios and reference crews) has `ROUNDS` (5) rounds of `TICKS` (8) ticks.
+### 7.2 What is at stake
+- **In raids 1 to 3 the site they come for is lost, however well we do,** in raid 4 every place they
+  reach. What we save is our HQ: evidence that has not burned when they arrive costs it health (3.4). All burned: nothing.
+- Each step burns 1 evidence; in raid 4 1 for each of the three places that still stands. To burn: `evidence` +
+  `wave_evidence` (45, 106, 124, 222 for raids 1 to 4) and `per_block` (2) for each block of their way outside our ground.
+- The cost falls along the marks `bands` (66, 75, 83, 92% burned), straight between them, from the raid's full price
+  `full` (10, 30, 60, 100% of the HQ's health) through 75, 50, 25 and 10% of it to 0.
 
-### 7.4 The briefing
-The briefing sets each defense slot's kind (a slot off its own kind costs after `slotFree`), may **evacuate** the target
-(the site is lost, no fight, the operative returns to HQ) and brings credits. Operatives fight where they are stationed:
-the target's operative defends, operatives at claimed neighbors **support** (docked on sockets within their reach; a
-supporter's weapon deals reduced damage `dockSupPct` and may be replaced by the defender's weapon), the rest sit out. A
-raid with no operative runs with slots only.
+### 7.3 Ground, posts and what is in hand
+- **Ground:** blocks are ours, DMZ (they touch ours) or the corp's. Pieces go on our ground, `outside` (2) a raid in the DMZ.
+- **Posts:** whoever is stationed at a site we hold is posted there; the others are posted before the first piece is
+  placed. One of them holds the site they come for. A site gives its ability only with somebody there (at most two of a kind count):
 
-### 7.5 A round (8 ticks)
-1. The round's wave enters the corp list; units enter staggered along their lanes.
-2. For each tick: ranged corp units shoot first (a DECOY takes the shot if in reach); every operative weapon, turret
-   and sentry acts in spot order, each shot picking the nearest live unit in reach; corp units move every `stepTicks`
-   ticks (a wall stops them and takes their smash pressure; devices on a cell trigger: MINE, TAR, SHOCK, LURE, GATE,
-   CLAYMORE); a unit reaching the end breaches the core.
-3. Walls take pressure, menders heal, the frame is recorded.
-4. Round end: the front moves, kills pay credits and XP, devices overrun by the front are lost, a claimed site the front
-   reached with no defender is contested, then income, interest and the next shop.
-Weapons, mods, devices, emplacements, traits, talents, roles and chains are in Appendix A.8, A.9 and A.11. The raid
-forecast is the same round resolver run on a copy: it equals the real round.
+| Site | With somebody there |
+|---|---|
+| FREIGHT YARD | Once a raid a container on any street near the site: one unit out, the street shut. |
+| HARBOR | A boat takes 2 evidence away whenever a new group comes; bridges can be raised every round. |
+| MARKET | One free roadblock a round, thrown up right at them: whoever stands beside it is held 3 steps. |
+| POWER STATION | Every trap lasts 1 step longer (FALSE ORDERS: 1 block further). |
+| GARAGE | One more roadblock a round, one more may move, and a truck needs 2 steps longer for any. |
+| RADIO MAST | 2 more traps a round for the DMZ, and traps there do not count. |
 
-### 7.6 Aftermath
-- A site stop that falls (the target is contested or its core breached) retakes the site: it becomes **taken**, its
-  operative falls back to HQ. The raid carries its surviving units (and a share of the breachers) on to the next stop.
-- HQ integrity is damaged **only by units that reached HQ** at the HQ stop: `routeHqDmg` per unit, capped (3.4). A raid
-  that held at its first stop never touches HQ.
-- A held raid vents Heat, pays `creditsClean` and offers relics; a raid with any fallen stop is graded overrun (Heat
-  vents as an overrun raid, no relic). Credits and XP are kept at each stop.
-- Retake: contested sites become taken (`retakeMax` per raid, `retakeHeat` Heat). Take-back: the last claimed site on
-  the route is retaken when a raid reaches HQ (`raidTakeBack`).
+- **The crew brings the traps,** for the whole raid. In raids 1 to 3 the ability works for whoever holds the site, in
+  raid 4 for everybody at one of the three places, in the streets round it; there each one's traps go only in those streets.
 
-### 7.7 Readability (binding for the screen)
-A raid must be readable on a phone-sized screen: the designer will not judge the rules until the screen is readable
-(PORT_SPEC section 7.3, ruling 2026-11-13).
+| Class | Brings | Ability |
+|---|---|---|
+| SAPPER | FOAM, CAR FIRE, 1 roadblock | One more roadblock a round. |
+| GUNNER | 2 JAM | One more roadblock may move a round. |
+| HACKER | FALSE ORDERS, BLACKOUT | One more FALSE ORDERS and one more piece in the DMZ. |
+| FIXER | a copy of a trap the others bring | Once a raid a sprung trap is ready again. |
+
+- **Roadblocks:** `roadblocks` (2) come each round, at most `roadblocks_held` (3) wait in hand.
+- **Talents** work in the streets of the district where their owner is posted, and in the DMZ beside it.
+- **Cards:** from raid 2 on three are dealt and one may be burned while they walk, then it is gone for the campaign: ROAD
+  SPIKES (all held 3 steps), FALSE ALARM (all but trucks back 3 blocks), ACCELERANT (5 steps burn double), REROUTE (move 2
+  traps), KILL SWITCH (the first unit is out).
+- **Bought for one raid,** each dearer than the last: up to 3 roadblocks (8 credits, +4) and 2 traps (20, +10). The rules
+  have it; no page sells them yet.
+
+### 7.4 A raid
+Three groups come, each at its own gate. Before each one time stands still and we **plan**; then we press RUN and they walk.
+- **Planning:** roadblocks on streets, traps on corners (one a corner, none on a site), at least 2 blocks from every unit.
+  They must keep a way through, trucks too. A piece of this planning can be taken back.
+- **While they walk:** spring a trap, a container or a bridge at any time; once a round place a held roadblock and a held
+  trap, and move a roadblock up to 4 blocks.
+- **The next group** comes when somebody crosses the round's line (and we had a piece to use on them) or after `clock`
+  (10) steps, in raid 4 after `last_clock` (7) or as soon as the place it was sent to has fallen.
+- **RUN stops** only when there is something to do: a piece that would catch somebody or is at its best, a trap about to be
+  cut, somebody about to reach a site, a new round, a question. It never stops without a reason.
+- **The end:** they stand in the site (in raid 4 in our HQ), or all has burned. When nobody can be there in time any
+  more, the rest burns at once.
+
+| Unit | What it does |
+|---|---|
+| SCOUT | Stops at a trap and cuts it in 3 steps. |
+| TROOPER | No tricks. |
+| RAM TRUCK | Smashes a roadblock in 2 steps, for all behind it. No alleys. |
+| BIKE | 2 blocks a step; stops at a trap. |
+| COMMANDER | Units within 3 blocks of it shake off a hold after 1 step and never walk back, until it is held itself. |
+
+They always take the quickest way; ties go to the lower corner number, then the lower street number.
+
+### 7.5 Pieces and combos
+Nothing we place kills. It delays them or turns them back; only a container or two pieces together take a unit out.
+
+| Piece | What it does |
+|---|---|
+| ROADBLOCK | Everybody but a truck goes round it. |
+| JAM | Holds everybody on its corner 2 steps and shuts it. A bike twice as long. |
+| FOAM | Holds everybody on its corner and those beside it 3 steps. A truck twice as long. |
+| FALSE ORDERS | Everybody on its corner walks 3 blocks back. |
+| CAR FIRE | Shuts its corner 3 steps, for whoever is not there yet. |
+| BLACKOUT | 2 blocks round, for 3 steps, they walk every other step only; a scout finds nothing. |
+| Container, bridge | On the map. The container takes one unit out and shuts its street for good; a raised bridge is shut 2 steps. |
+
+30 **combos** work from the start (`content/raid_b/combo_*.tres`); 12 have a name on the board, such as WIPEOUT (FOAM
+on a bike: it is out), STAMPEDE (FALSE ORDERS with the way ahead shut: twice as far) or CRUSH (a container on those
+held: all of them out). The **upgrades** (four at most, ranks I to III) are in the rules, but nothing in the campaign gives one yet.
+
+### 7.6 Stay behind
+When they stand at a site with evidence left, whoever holds it is asked: get out, or stay. Staying burns `stay` (10%)
+of all evidence at once, and they are **caught**: gone for good. It is asked only when it would change what we lose.
+In raid 4 it is asked at every place that falls; whoever gets out goes on to our HQ and helps there. Whoever holds our
+HQ in raid 4 is caught, too, when under 66% has burned.
+
+### 7.7 After a raid
+- The site (in raid 4 each that fell) is **lost**, with its ability and everything of ours on its ground.
+  If all has burned, its blocks are left as DMZ, and the next site we take beside them brings them back.
+- HQ health is taken (3.4). A clean raid 4 gives `clean_back` (5%) back. Heat does not change.
+- Roadblocks and unsprung traps on ground we keep are still there next time. What was bought is gone.
+- **Keep one:** one of the raid's up to three best plays may stay in its streets for the rest of the campaign, where it
+  happened or at another place that takes it. Or none stays. Only places in the streets of that raid are offered.
+
+| A play with | Leaves |
+|---|---|
+| a container, CAR FIRE | DEAD END: this street and the one beside it are walled up. |
+| FALSE ORDERS | ONE WAY: up to 4 streets in a row cannot be walked from one end. |
+| JAM, FOAM | RUBBLE: each street at this corner takes 3 steps. |
+| BLACKOUT | GRIDLOCK: this corner and those beside it, 4 at most, hold them 2 steps. |
+| a roadblock put up or moved while they walk, a gate, a bridge | STEEL GATE over our border: shut, it opens and shuts once a round. |
+
+- A container on a truck leaves its WRECK in the street for good. No work may leave them without a way; what stands on
+  lost ground is lost.
+
+### 7.8 What the screen says (binding)
+- The raid is played on the one city. No forecast and no outcome is told before a click, and no hint at a combo.
+- Said is **why something may not be done**, and whom a trap would leave out, as a mark on the unit.
+- After the raid the last sheet tells what burned, what was lost and which combos there were, one line each.
+
+### 7.9 The campaign's side
+A finished raid is one input of the campaign: the list of what the player did in it. The campaign plays it again
+itself and takes over the result (`RaidBFought`), so a save stays a seed and its moves. The port's earlier grid raid
+(rounds of 8 ticks, weapons, routes) is retired; its code stays for the golden runs, its lists are A.8 to A.10.
 
 ---
 
@@ -333,7 +414,7 @@ Story beats, voice and Terminal events are kept from the earlier design where th
 - The art pass owns the look. `docs/STYLE_GUIDE.md` and `docs/ART_BIBLE.md` carry a banner: their combat and raid
   sections describe retired screens until the designer approves the picks in `docs/design/campaign_b/ART_CANDIDATES.md`.
 - **9.1 Fight readability:** the exact forecast, unusable cards red with the reason, no hidden information.
-- **9.2 Raid readability:** see 7.7.
+- **9.2 Raid readability:** see 7.8.
 - **9.3 Heat feedback:** Heat shows in the world (alarm beacons, then searchlights, then police lights as bands rise;
   distortion pulses when a mark is crossed), never as a HUD tint. A full-screen glitch is an Options extra, off by default.
 - **9.4 Input:** hover for previews and right-click to inspect; Space ends the turn, Z or Ctrl+Z undoes, number keys play
@@ -347,7 +428,7 @@ after gameplay is final.
 ---
 
 ## 11. Economy & balancing
-- **Credits** are the one currency. Sources: fights, banked streets, held raids, kills in raids. Sinks: shop prices (4.6),
+- **Credits** are the one currency. Sources: fights, banked streets, a HAGGLER's traps in a raid. Sinks: shop prices (4.6),
   recruits, restation, weapon purchases and the star 4 fee.
 - **Tuning method.** Reference decks per tier (`ref_decks`) and reference crews (`ref_crews`) are the target; strength
   rows are tier-only. Tune the data, never the code, and never off a player's build.
@@ -361,7 +442,8 @@ Data driven, three layers (data, pure rules, views); `ProtoRng` streams; a close
 
 ## 13. Open items
 The designer's open questions live in `docs/DECISIONS.md` ("Open questions for the designer") and PORT_SPEC section 10.
-Those that touch this document: the raid verdict (item 1), whether losing a site to a retake should bite harder (item 2),
+Those that touch this document: the designer's verdict on the raid once it is played in the game; what gives the raid's
+upgrades; what weapons and the Armory (5.3) are for, since the new raid knows no weapons;
 the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
 code disagreements logged under G5C.
 
@@ -369,7 +451,7 @@ code disagreements logged under G5C.
 
 ## Appendix: content lists (generated)
 
-Generated from `tools/proto_web/export/data/*.json` (build `v50-2 (2026-11-16)`), the same data the importer (`tools/import_b/import_b.gd`) turns into `content/b/`, whose counts and hash `check_import.gd` verifies against it. Never edit by hand: change the data and regenerate. Names are the game words of `docs/design/campaign_b/NAME_MAP.md`.
+Generated from `tools/proto_web/export/data/*.json` (build `v50-2 (2026-11-16)`), the same data the importer (`tools/import_b/import_b.gd`) turns into `content/b/`, whose counts and hash `check_import.gd` verifies against it. Never edit by hand: change the data and regenerate. Names are the game words of `docs/design/campaign_b/NAME_MAP.md`. **A.8 to A.10 list the retired grid raid,** as do the raid halves of the texts in A.11.
 
 ### A.1 Cards (180)
 
