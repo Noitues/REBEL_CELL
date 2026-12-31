@@ -10980,3 +10980,10 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - The raid's core is ported from J2.12 now. J2.13 changes the raid in two places only (pieces bought with credits, HAGGLER): both come in as a difference when it is pushed.
 
 - **GRID VIEW out of a run's street is the World's own city view, only looked at (2026-12-30, group "rooms", asked for by the orchestrator).** `RunCityLook`: the one camera goes up out of the street (`World.ascend`) to city's `CityView` with the campaign as it is; the run's own place is picked and says YOUR RUN; there are no photos, no JACK IN, and nothing can be chosen. A press, Esc, Z, Enter, Space or Backspace dives back (`down_again`) to the very stand, view and chosen room it left. The street stays built below. The run's bar and PAUSE / HQ / CREW stay. The old Grid page (`_grid_zoomed`) is only reached from the old street and the transit page now; it goes with them. Another window size gives the street back at once. Numbers: `street_route.tres` world `here_at`, `back_at`.
+
+## 2026-12-30 - The city on a computer without Vulkan (group "end", orchestrator's order)
+- On OpenGL Godot hands colour inputs over in sRGB and wants ALBEDO and the sky in sRGB; our shaders reckon in linear light, so the city was nearly black. `GlLight.all` (called by `Settings` before the first scene) adds the conversion to the text of our 3D shaders, only when `gl_compatibility` runs. With Vulkan no shader is touched.
+- Found by folder (`shaders/world`, `city_view`, `raid_board`, `run_end`) plus two named files; `test_gl_light.gd` fails for a 3D shader used in `scripts/ui` that is in neither. The old city's shaders stay as they are.
+- A MultiMesh with custom data and no colours is black on OpenGL (the raid's parked cars): `GlLight.fill` sets the count and gives white there.
+- `NoVulkanLine`: one line on the title, only on OpenGL, gone with the first key or click.
+- `RaidFxLayer` and `assets/raid/bits/bits.png` stay: the raid playouts of HQ and of a run still make that layer (`RaidPlayoutPanel.attach_fx`). They go with the old raid.

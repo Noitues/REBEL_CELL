@@ -65,7 +65,7 @@ static func of(part: String) -> Shader:
 
 
 static func _with(shader: Shader, vertex: String, fragment: String, after: String) -> Shader:
-	var code := shader.code
+	var code := GlLight.source(shader)
 	var folder := shader.resource_path.get_base_dir()
 	if vertex == HOUSE:  # it needs the districts too
 		code = _swap(code, "#include \"raid_board.gdshaderinc\"", "#include \"res://shaders/city_view/city_view.gdshaderinc\"", shader)
@@ -83,7 +83,7 @@ static func _with(shader: Shader, vertex: String, fragment: String, after: Strin
 		code = _swap(code, "void vertex() {\n", "varying flat float ws_number;\nvoid vertex() {\n\tws_number = UV2.x;\n", shader)
 	var end := code.rfind("}")
 	var out := Shader.new()
-	out.code = code.substr(0, end) + after + code.substr(end)
+	out.code = GlLight.fit(code.substr(0, end) + after + code.substr(end), folder)
 	return out
 
 

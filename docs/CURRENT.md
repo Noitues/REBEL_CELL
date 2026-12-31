@@ -127,7 +127,8 @@ Certainty: **confirmed** = the designer's own words, or read in the build. **log
 Nothing is open now.
 
 ## Before a release
-- A computer without Vulkan falls back to OpenGL and shows a **black city**. Either say so at the start, or make the city draw there.
+- A computer without Vulkan falls back to OpenGL. The new city (title, city view, streets, rooms, Core, raid) is drawn there nearly as with Vulkan (`GlLight`; a little less bloom), and the title says so in one line. The old city has no ink lines there. Seen on a software driver only, never on a real card.
+- Memory of the graphics card, measured on a software driver with Vulkan, so a guide: World about 420 MB at 1080p and 1.1 GB at 4K, raid about 390 MB and 1.1 GB. **Speed is unknown until it is measured on a real card** (`tools/transition_lab/world_lab.tscn -- --measure`).
 - Frame cost on a real graphics card: the command stands beside the table in `storyboards/transitions/city_built.md`. Nobody has measured it yet.
 - The whole test suite once on this branch before anything goes to `main`.
 
