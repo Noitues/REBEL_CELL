@@ -22,8 +22,10 @@ const KEPT := 10
 const LEAVES := 70
 ## Presses in a store before it thinks of leaving: LEAVE hangs there all the time.
 const LINGERS := 30
-## Presses in a raid before it goes home from there, when it goes home from everywhere; from any other page it goes at once.
-const STAYS := 12
+## The save as it was before the press that ended the campaign (or before the last one), to come to the end again: `--save`.
+const BEFORE_THE_END := "before_the_end.save"
+## Seconds until the board of a raid that was left has to be there again.
+const BOARD_COMES := 30.0
 ## A fight that is helped is won for the player after this many turns (chance does not win many).
 const HELP_AFTER := 3
 
@@ -66,6 +68,8 @@ var _in_page := 0  # presses in the open notebook: it gets enough of reading
 var back := 0
 ## It goes home once from every kind of page.
 var everywhere := false
+## In a window: the picture before every press is kept.
+var pictures := false
 var pages: Dictionary = {}  # kind of page -> how often it was left from there
 var _signs: Array = []  # what could be pressed on the page itself, at the last look
 var _was_there: Array = []  # ... when it was left
@@ -73,6 +77,10 @@ var _home := 0
 var _came := 0  # the press that brought it to this screen
 var _left := ""  # the campaign as it was left for the title
 var _fought := false  # it was left in the middle of a raid
+var _inner := RegEx.create_from_string("[A-Z0-9]+_[A-Z0-9_]+|<null>|%[sd]")  # a name of ours that no player should read
+var _raid_was := ""
+var _phase_was := &""
+var _frames_were := 0
 var _raid := 0
 var _pressed := ""
 var _turns := 0
@@ -114,6 +122,20 @@ func _board() -> RaidBoardView:
 		if n.is_visible_in_tree() and n.model != null:
 			return n
 	return null
+
+
+## The raid on the board as the rules have it: what was done, and the picture it stands at. "" = there is none.
+func _raid_now() -> String:
+	var page := game.view as BCityPage
+	if _board() == null or page == null or page.raid == null or page.raid.trip == null:
+		return ""
+	var live := page.raid.trip.live
+	return "%s | %s" % [JSON.stringify(live.moves), JSON.stringify(live.model.frames[-1])]
+
+
+## The picture that was left had not come up to the last move yet (PAUSE stops the board at once): the moves are the same, and it is there now.
+func _was_behind() -> bool:
+	return _raid_now().get_slice(" | ", 0) == _raid_was.get_slice(" | ", 0) and (game.view as BCityPage).raid.trip.live.model.frames.size() > _frames_were
 
 
 func _campaign() -> String:
@@ -168,12 +190,19 @@ func play() -> void:
 				_helps = rng.randf() < helped
 			_place = at
 			if _left != "" and not at.begins_with("title"):
+				if _fought:  # it is made again before the board comes
+					var from := Time.get_ticks_msec()
+					while _board() == null and Time.get_ticks_msec() - from < BOARD_COMES * 1000.0:
+						await _wait(LOOKS)
+					print("RAID %s after %.1f real s, left in %s with %d moves" % ["CAME BACK" if _board() != null else "STAYED AWAY", (Time.get_ticks_msec() - from) / 1000.0, _phase_was, _raid_was.get_slice(" | ", 0).count("\"do\"")])
 				back += 1
 				var now := _campaign()
 				if now != _left:
 					_find("NOT THE SAME", "the campaign that comes back is not the one that was left: %s" % _differs(_left, now), at)
 				if _fought and _board() == null:
 					_find("BEGUN AGAIN", "the raid that was left in the middle waits before its first step", at, "raid")
+				elif _fought and _raid_now() != _raid_was and not _was_behind():
+					_find("ANOTHER RAID", "the raid that goes on is not the one that was left: %s" % _differs(_raid_was, _raid_now()), at)
 				_left = ""
 				var signs := seen.filter(func(f: Dictionary) -> bool: return f["button"] and not f["on"] is PanelTabs).map(func(f: Dictionary) -> String: return f["key"])
 				var gone := _was_there.filter(func(k: String) -> bool: return not signs.has(k))
@@ -268,7 +297,7 @@ func _page() -> String:
 	var c := game.gs.c if game.gs != null else null
 	var sort := String(c.offer.kind) if c != null and c.offer != null else ""
 	var script := game.view.get_script() as Script if is_instance_valid(game.view) else null
-	return "%s %s %s%s" % [c.screen if c != null else "", sort, script.get_global_name() if script != null else &"", " raid" if _board() != null else (" gain" if _gains() else "")]
+	return "%s %s %s%s" % [c.screen if c != null else "", sort, script.get_global_name() if script != null else &"", " raid %s" % _board().phase if _board() != null else (" gain" if _gains() else "")]
 
 
 ## The sheet of raid upgrades lies over the city.
@@ -281,7 +310,9 @@ func _goes_home() -> bool:
 	if _over or game.gs == null:
 		return false
 	if everywhere:
-		return int(pages.get(_page(), 1)) == 0 and (_board() == null or step - _came >= STAYS)
+		if _board() != null and _board().phase == RaidBoardPart.PLAN and _raid_now().begins_with("[] ") and step - _came < LINGERS:
+			return false  # something has to lie there first
+		return int(pages.get(_page(), 1)) == 0
 	return step - _home > LEAVES and not ((brisk or _told.has("raid")) and _board() != null)
 
 
@@ -393,6 +424,10 @@ func _press_one(seen: Array[Dictionary]) -> bool:
 
 func _do(f: Dictionary, at: Vector2) -> void:
 	step += 1
+	if out != "" and not _over and not _place.begins_with("title") and FileAccess.file_exists(game.slots.path_of(1)):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(game.slots.path_of(1)), out.path_join(BEFORE_THE_END))
+	if pictures and out != "" and DisplayServer.get_name() != "headless":
+		get_viewport().get_texture().get_image().save_png(out.path_join("press_%03d.png" % step))
 	_in_page = _in_page + 1 if _front() != null else 0
 	if _in_page == 0:
 		_since += 1  # reading is no standstill
@@ -403,7 +438,10 @@ func _do(f: Dictionary, at: Vector2) -> void:
 		_home = step
 		_was_there = _signs
 		pages[_page()] = int(pages.get(_page(), 0)) + 1
-		_fought = _board() != null
+		_fought = _board() != null and not game.gs.raid_left.is_empty()  # before the posts are the player's nothing is kept, and nothing lost
+		_raid_was = _raid_now()
+		_phase_was = _board().phase if _board() != null else &""
+		_frames_were = _board().model.frames.size() if _board() != null else 0
 		_left = _campaign()
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
@@ -459,6 +497,8 @@ func _check(seen: Array[Dictionary]) -> void:
 	for c in _eyes.words:
 		if is_instance_valid(c) and MouseEyes.is_cut(c):
 			now["CUT OFF|%s" % _eyes._key(c)] = "\"%s\" in %d px" % [c.get("text"), c.size.x]
+		if is_instance_valid(c) and _inner.search(String(c.get("text"))) != null:
+			now["INNER NAME|%s" % _eyes._key(c)] = "\"%s\"" % c.get("text")
 	var state := "%s:%s" % [_place, ",".join(seen.map(func(f: Dictionary) -> String: return f["key"] if not f["board"] else ""))]
 	if not _swept.has(state):
 		_swept[state] = true
