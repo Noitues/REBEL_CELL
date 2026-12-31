@@ -1,5 +1,15 @@
 # Reports of group "end", newest first
 
+## 2026-12-31, finished: `c18ee0360` on claude/helper-end (first part of slice 5)
+- **Our folder now says what the port's end page said better:** what closed the campaign, the raids one by one (a sheet of its own), CAPTURED for who was at our HQ, "last seen" for the others, and after a win a pink heart and "for NAME" at our dead. Picture: `films/port_file_lines.jpg` (on the right I set one of the crew to dead, as nobody fell in the won campaign I recorded).
+- **Seen in today's game:** only the heart. The other lines need facts only the port has.
+- **Different from the port:** somebody caught is no longer counted in "still at large".
+- **Tests:** adapter in the port's tree 10 of 10, its raid words checked against the port's own page. Selection against my last push: 134 tests, 0 failing, 2 pending (put-off text sizes), but the runner says **FAILED**, twice, because of 4 to 6 objects leaked at exit.
+- **That leak is not from this change:** I ran the four scripts of that shard side by side: 8 of 19 runs leak without my change, 9 of 14 with it. Alone they do not. Scripts: `test_parity_endings`, `test_m14_12q_words`, `test_city_round`, `test_file_leaves`. The objects have a reference count of 0, so perhaps a thread still at work when the game quits; I have not found which. **It can turn your gate red at random.**
+- **City has answered:** they fill the five lengths from `EndCampaign.powers` once both are in one tree, and show a length lighting up again. Nothing for me to do.
+- **Runend:** no answer yet about DOWN with the photo pulled back up. I do not build it meanwhile.
+- **Fight's tree** (c9ce90689) has neither the hub's batches 12 to 17 nor `BStage`. The rest of slice 5 (the ends put up in the game, NEW CAMPAIGN over a running one, resume) starts when slice 1 is on it.
+
 ## 2026-12-31, finished: `d851319cf` on claude/helper-end
 - **The file leaves out what the campaign does not keep:** schematics, "down", ICE and annex B are gone for a port campaign; today's game still prints them. Your three rulings are in PORT_ENDS.md and DECISIONS.md. Tests: 116 selected against my last push, 0 failing, 0 pending; the adapter's test in the port's tree 10 of 10.
 - **Asked, answers awaited in their REPORT.md:** city about the five lengths (they fill them from `EndCampaign.powers`; who shows a length lighting up again), runend about DOWN with the photo pulled back up and the camera table.
