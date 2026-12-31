@@ -29,6 +29,22 @@ CLAUDE.md (rule 6) and TECH_SPEC 9; this page is about running the tests.
 - The suite always runs headless (`--headless --audio-driver Dummy`): no window, no
   sound, nothing that can take focus.
 
+## Played by the mouse alone
+
+`python tools/playtest/play_by_mouse.py` plays whole campaigns with nothing but real mouse presses on what is on the screen: signs, cards, photos, the
+places of the city, the street, the ring and the raid. The seed chooses, so the same run gives the same presses. Headless, about four presses a second.
+
+- `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
+  `--steps`, `--jobs` (two on a small machine), `--window` for pictures of what is found (slow).
+- It tells STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
+  left in the middle starts over), COVERED, OUTSIDE and CUT OFF, each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- To repeat a find from its save: `res://tools/playtest/mouse/mouse_play.tscn -- --save=<file> --seed=N --steps=20 --out=<folder>`. When it hangs,
+  `kill -SEGV` makes Godot print the GDScript backtrace.
+- What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
+- A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; tier full).
+
 ## Windowed checks (quiet)
 
 Headless has no renderer, so anything that must draw (Movie Maker captures, the

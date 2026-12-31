@@ -7,6 +7,8 @@ extends GutTest
 
 const SEED := 2
 const MAX_MOVES := 2000
+## Moves of a fight that are looked at.
+const LOOKS := 40
 const GAME_SCENE := "res://scenes/b/b_game.tscn"
 const SAVE := "user://gut_fwb9.save"
 
@@ -197,3 +199,29 @@ func test_the_street_opens_the_four_wedge_scene_and_continue_returns_to_the_stre
 	assert_null(game.gs.ss.fw if game.gs.ss != null else null, "the fight was handed back")
 	assert_ne(game.gs.c.screen, BCampaignState.SCREEN_FIGHT)
 	assert_false(game.view is FwFightScreen, "the street's next screen replaced the fight scene")
+
+
+## A card and SEND IT skip what the campaign reads after every other move (`BCampaignSession.move`): reading it anyway finds nothing new.
+func test_nothing_outside_the_fight_changes_while_it_is_fought() -> void:
+	var d := BJumpDriver.new()
+	BJumpDriver.enable()
+	d.gs = BCampaignSession.new_campaign(SEED)
+	var gs: BCampaignSession = d.gs
+	var told := func() -> String:
+		return var_to_str([gs.c.doc_fx, gs.c.doc_combos, gs.c.doc_ms, gs.c.root_dmg, gs.archive.to_dict(), gs.crew_book.people, gs.crew_book.won_by, gs.digest()])
+	var looked := 0
+	for i in MAX_MOVES:
+		if gs.c.screen == BCampaignState.SCREEN_END or looked == LOOKS:
+			break
+		var m := next_move(d)
+		if m == "":
+			break
+		gs.move(m)
+		if FwStreetAdapter.is_move(m):
+			var before: String = told.call()
+			gs.cell_step()
+			gs.archive.sweep(gs)
+			gs.crew_book.sweep(gs)
+			assert_eq(told.call(), before, "after %s, move %d" % [m, i])
+			looked += 1
+	assert_eq(looked, LOOKS)

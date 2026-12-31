@@ -3,7 +3,9 @@ extends RaidBoardPart
 ## Package 7 of the raid board, what puts a unit out by itself: WIPEOUT (docs/storyboards/raid/wipeout.md), a BIKE that meets foam goes over its
 ## front wheel, comes down beyond it and leaves its 0s and 1s along the road. View only; its clock runs from the cue "bolt".
 
-const TRAIL_POINTS := 14
+const TRACK_POINTS := 14
+const TRACK_HIGH := 0.35
+const TRACK_LEFT := 0.3
 ## Something so near to the trap (metres) is in its own knock; farther off the foam knocks once more as it gets there.
 const AT_TRAP := 45.0
 ## So far beside the first the next one comes down (metres).
@@ -20,7 +22,6 @@ var trails := RaidBoardTrails.new()
 var _tumble: RaidBoardTumble
 var _run: Dictionary = {}  # what is on: {frame, us: ids, the nearest first, from: id -> city point, way: id -> the way it goes, meets: id -> second the foam has it, trap}
 var _t := 0.0
-var _bases: Dictionary = {}  # unit id -> where its model stands, without what the tumble does (world)
 var _done: Dictionary = {}  # what has happened: "id met", "id down"
 var _over := false  # somebody pressed: all of it has
 
@@ -57,7 +58,6 @@ func finishes() -> void:
 
 func _clear() -> void:
 	_run = {}
-	_bases.clear()
 	_done.clear()
 	_over = false
 	trails.clear()
@@ -235,24 +235,28 @@ func advance(delta: float) -> void:
 			stage.props.debris.sparks(at, int(_n(&"WIPE_SPARKS")), along)
 			stage.props.debris.flash(at, LANDS_WIDE, view.look.lamp)
 			stage.strike(_end_of(_run, id) - way * _tumble.slide * _high(), _n(&"WIPE_LIGHT"), view.look.lamp, _n(&"STRIKE_FADES"))
-		_draw_rings(id, _t - meets)
+		_draw_track(id, _t - meets)
 
 
 func _world(p: Vector2) -> Vector3:
 	return Vector3(p.x, 0.0, p.y) * view.look.metre
 
 
-## The two red arcs its rings leave in the air.
-func _draw_rings(id: int, t: float) -> void:
-	var body: Node3D = view.stage.figures._bodies.get(id)
-	if body != null and t < _tumble.lands():
-		var high := view.look.body_high * view.stage.bulk * view.look.metre
-		var way: Vector2 = _run["way"][id]
-		_bases[id] = Transform3D(Basis(Vector3.UP, atan2(way.x, way.y)).scaled(Vector3.ONE * high), body.position)
-	if not _bases.has(id):
-		return
-	for i in RaidBoardTumble.RINGS.size():
-		var pts := _tumble.trail(i, t, _n(&"WIPE_TRAIL"), TRAIL_POINTS)
-		for k in pts.size():
-			pts[k] = _bases[id] * pts[k]
-		trails.draw("%d %d" % [id, i], pts, _n(&"WIPE_TRAIL_WIDE") * _high() * view.look.metre, view.look.enemy, view.stage.figures.facing.z)
+## The black track of its locked wheels on the road: up to where the foam has it, until the foam lies on it; then the furrow through the foam where it slides on its side.
+func _draw_track(id: int, t: float) -> void:
+	var way: Vector2 = _run["way"][id]
+	var from: Vector2 = _run["from"][id] - way * _high() * _n(&"WIPE_SKID")
+	var head := from.lerp(_met_at(_run, id) + way * _high() * RaidBoardTumble.AXLE.z, smoothstep(0.0, 1.0, clampf(t / _n(&"WIPE_BOLTS") + 1.0, 0.0, 1.0)))
+	var lands := _tumble.lands()
+	if t >= lands:
+		var gone := 1.0 - pow(1.0 - clampf((t - lands) / _tumble.slides, 0.0, 1.0), 2.0)
+		from = _end_of(_run, id) - way * _tumble.slide * _high()
+		head = from + way * _tumble.slide * _high() * gone
+	var seen := (t < TRACK_LEFT or t > lands) and head.distance_to(from) > 1.0
+	for i in 2:
+		var pts := PackedVector3Array()
+		for k in TRACK_POINTS if seen else 0:
+			var back := k / float(TRACK_POINTS - 1)
+			var weaves := sin(back * PI * 1.5 + i * 0.5) * _high() * 0.07 + (i - 0.5) * _high() * (0.4 if t >= lands else 0.0)
+			pts.append(_world(head.lerp(from, back) + way.orthogonal() * weaves) + Vector3.UP * (TRACK_HIGH if t < lands else _n(&"WIPE_FURROW") * _high() * view.look.metre))
+		trails.draw("%d %d" % [id, i], pts, _n(&"WIPE_SKID_WIDE") * _high() * view.look.metre, Palette.INK, Vector3.UP)

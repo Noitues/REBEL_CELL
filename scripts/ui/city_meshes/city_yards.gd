@@ -5,6 +5,8 @@ extends RefCounted
 
 ## A yard is laid out in fields this big (metres), with lanes between.
 const FIELD := Vector2(170, 120)
+## The kind of field that is a long shed (`_field`).
+const SHED := 0.5
 const LANE := 26.0
 ## From a block's edge (the middle of its street) to its first field.
 const EDGE := 22.0
@@ -96,6 +98,8 @@ static func _yard(block: PackedVector2Array, n: int, edge: float, out: Array[Arr
 		if dug:
 			_put(out, at.call(pit.get_center()), 0.0, Vector3(PIT.x, 0.6, PIT.y), WorldHarbour.Kind.PIT, _luck(n, 0, 2), turn)
 			_crane(out, at.call(pit.get_center() + PIT * Vector2(0.5, -0.5) + Vector2(12, 0)), 84.0, _luck(n, 0, 3), turn)
+		var before := out.size()
+		var widest := Rect2()
 		var many := Vector2i((box.size / FIELD).floor()).max(Vector2i.ONE)
 		var step := box.size / Vector2(many)
 		for v in many.y:
@@ -109,12 +113,15 @@ static func _yard(block: PackedVector2Array, n: int, edge: float, out: Array[Arr
 						break
 					field = Rect2(field.get_center() - field.size * 0.36, field.size * 0.72)
 				if inside.call(field) and not (dug and field.intersects(pit)):
-					_field(out, field, at, n, salt, turn)
+					_field(out, field, at, n, _luck(n, salt, 6), salt, turn)
+					if field.get_area() > widest.get_area():
+						widest = field
+		if not dug and widest.has_area() and out.slice(before).all(func(one: Array) -> bool: return one[2] == WorldHarbour.Kind.POOL):
+			_field(out, widest, at, n, SHED, 0, turn)  # a yard is never quite empty
 
 
-## What stands on one field.
-static func _field(out: Array[Array], field: Rect2, at: Callable, n: int, salt: int, turn: float) -> void:
-	var kind := _luck(n, salt, 6)
+## What stands on one field, `kind` from 0 to 1.
+static func _field(out: Array[Array], field: Rect2, at: Callable, n: int, kind: float, salt: int, turn: float) -> void:
 	var luck := _luck(n, salt, 7)
 	var mid := field.get_center()
 	if kind < 0.34:  # rows of containers, two to four high

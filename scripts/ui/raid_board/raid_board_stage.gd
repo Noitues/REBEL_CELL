@@ -352,6 +352,16 @@ func stand_in(spots: Array, tall: Array = []) -> void:
 	props.keep_off(out)
 
 
+## No house stands between the camera and the units drawn at `spots` (city metres): it sinks as one comes behind it.
+func keep_in_sight(spots: Array[Vector2]) -> void:
+	var out := PackedVector4Array()
+	for p in spots.slice(0, SPOTS):
+		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
+	while out.size() < SPOTS:
+		out.append(Vector4.ZERO)
+	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"shows", out)
+
+
 func set_torches(torches: PackedVector4Array) -> void:
 	torches.resize(mini(torches.size(), SPOTS))
 	while torches.size() < SPOTS:

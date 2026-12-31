@@ -537,4 +537,4 @@ func number(key: StringName) -> float:
 ## STEP while a frame plays (share of its strength), how fast it goes there (seconds), and how long nothing plays before it is slapped on again.
 @export_range(0.0, 1.0) var go_rest: float = 0.35
 @export var go_fade: float = 0.15
-@export var go_back: float = 0.2
+@export var go_back: float = 0.05

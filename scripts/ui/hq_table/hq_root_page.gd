@@ -132,11 +132,50 @@ func _ours() -> void:
 		var none := NotebookPieces.pen("None yet", LOOK.name_px)
 		none.position = LOOK.rows_at
 		_right.add_child(none)
+	var top := _next()
+	var high := clampf((top - LOOK.rows_at.y) / maxf(1.0, gs.c.doc.size()), LOOK.row_ours, LOOK.row_ours_most)
 	var row := 0
 	for w in wheel.wedge_of:
 		if gs.c.doc.has(w):
-			_row(HqPiece.new(String(gs.c.doc[w]), LOOK.piece_ours, false), String(gs.c.doc[w]), row, LOOK.row_ours, "OFF UNTIL MENDED" if gs.c.root_dmg.has(w) else "")
+			_row(HqPiece.new(String(gs.c.doc[w]), Vector2.ONE * high * LOOK.piece_ours, false), String(gs.c.doc[w]), row, high,
+					"OFF UNTIL MENDED" if gs.c.root_dmg.has(w) else "")
 			row += 1
+
+
+## What the cell still has to do for another doctrine, at the foot of the page; where it starts.
+func _next() -> float:
+	var open: Array[String] = []
+	for m in gs.cell.cfg.milestones:
+		if not gs.c.doc_ms.has(m):
+			open.append(_deed(m))
+	var y := book.right_page.size.y - LOOK.next_foot - (open.size() + 1) * LOOK.next_row
+	if open.is_empty() or gs.c.doc.size() >= gs.cell.cfg.slots_max:
+		return book.right_page.size.y - LOOK.next_foot
+	open.push_front("ANOTHER ONE FOR")
+	for i in open.size():
+		var l := NotebookPieces.pen(open[i], LOOK.next_px, 0.0, NotebookLook.shared().grey_pen if i == 0 else Palette.NO_TINT)
+		l.name = "Next%d" % i
+		l.position = Vector2(LOOK.rows_at.x, y + i * LOOK.next_row)
+		_right.add_child(l)
+	return y
+
+
+## Milestone `m` ("kind:n", BCellConfigData) in words, with how far the cell is.
+func _deed(m: String) -> String:
+	var n := int(m.get_slice(":", 1))
+	match m.get_slice(":", 0):
+		BCellConfigData.MS_TIER:
+			return "a site of tier %d" % n
+		BCellConfigData.MS_HELD:
+			return _so_far("a raid held off", "%d raids held off", gs.c.doc_held, n)
+		BCellConfigData.MS_HACK:
+			return _so_far("a hack brought home", "%d hacks brought home", gs.c.hacks.size(), n)
+		_:
+			return _so_far("a netrun won", "%d netruns won", gs.c.doc_runs, n)
+
+
+static func _so_far(one: String, many: String, done: int, n: int) -> String:
+	return one if n == 1 else (many % n) + "  (%d so far)" % done
 
 
 ## One doctrine: its piece, its name and what it does.
@@ -153,6 +192,19 @@ func _row(p: HqPiece, id: String, row: int, high: float, state: String) -> void:
 	rule.position = called.position + Vector2(0, called.size.y)
 	_right.add_child(called)
 	_right.add_child(rule)
+	if p.fx != null:
+		_right.add_child(_press_on(p, Rect2(called.position, Vector2(wide, called.size.y + rule.size.y))))
+
+
+## The words beside a piece are pressed like the piece itself.
+func _press_on(p: HqPiece, at: Rect2) -> Control:
+	var out := Control.new()
+	out.name = "Words" + p.name
+	out.position = at.position
+	out.size = at.size
+	out.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	out.gui_input.connect(p.take_press)
+	return out
 
 
 func _head(words: String) -> void:

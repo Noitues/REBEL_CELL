@@ -38,7 +38,7 @@ static var _shipped: StreetRouteConfigData = null
 ## whole length) and its keyframes in seconds, each a span [from, to] or a moment. `common` holds what they share: the camera's
 ## lead (the room is centred by this share of the way), the power cut left during the push, the light a room keeps behind its page,
 ## and from where to where on the way out (share of nearness) what we left in the room goes.
-## `stays` (`in_page`, an event in the World): the camera does not go in, the page lies over the street.
+## `stays` (`in_page`, an event in the World): the camera does not go in, the page lies over the street; it only moves along until the room's middle is at `room_at` (shares of the picture), beside the page.
 @export var passages: Dictionary = {}
 ## The route on the World's street (`WorldRouteView`): `on` (the run's page stands on it, not on the old city), `city`, `districts`, `map` (the browser's city, its places, whose ground is whose),
 ## `decision_up` (metres above the ground the choice looks at), `overview_least`, `decision_least` (least

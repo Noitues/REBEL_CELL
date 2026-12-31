@@ -311,6 +311,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.arrows.stands.clear()
+	stage.props.arrows.more = not beads.power_for(RaidBoardVoice.ORDERS, f).is_empty()
 	for u: Dictionary in f["units"]:
 		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
@@ -2289,6 +2290,17 @@ func _clear_ways() -> void:
 	stage.props.clear_ways(ways, look.body_high * look.low_bulk * ROOM_MADE_BY, stage.near() < 0.01)
 
 
+## Where the units in the picture are drawn (city metres), from the street; none from above.
+func _drawn(out: Dictionary) -> Array[Vector2]:
+	var all: Array[Vector2] = []
+	if stage.near() > 0.0:
+		var seen := stage.room().grow(stage.px(look.body_high * stage.bulk))
+		for q: Dictionary in out.values():
+			if seen.has_point(stage.pixel(q["at"])):
+				all.append(q["at"])
+	return all
+
+
 ## City points in the picture where foam, flames and lamp posts make room: the units, those who are about to be out, the containers.
 func _in_the_way() -> Array:
 	var all: Array = stage.props.boxes.ground() + _doomed.map(func(q: Dictionary) -> Vector2: return q["from"]) + _spots.values()
@@ -2382,6 +2394,7 @@ func _stand(delta: float) -> void:
 	shine.append_array(stage.props.headlights())
 	stage.set_torches(shine)
 	stage.stand_in(_in_the_way() if stage.near() > 0.5 else [], _tall())
+	stage.keep_in_sight(_drawn(out))
 
 
 ## The way `way` for one who stands at `from` and will stand at `to`: beside its corners, and never back to a corner it has passed.

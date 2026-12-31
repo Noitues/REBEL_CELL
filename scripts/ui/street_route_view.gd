@@ -553,6 +553,11 @@ func passage_power_now() -> float:
 	return _hover_k if _pass_room != "" else 0.0
 
 
+## The passage's room in `k` times the light `passage_light` gave it, over what a room may have else. Only a hall of the World can.
+func passage_shine(_k: float) -> void:
+	pass
+
+
 ## The passage's room answers: `k` times its resting light.
 func passage_light(k: float) -> void:
 	rig.set_room_energy(_pass_room, _room_energy(_pass_room) * k)

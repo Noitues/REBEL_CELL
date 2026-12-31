@@ -168,3 +168,40 @@ static func raid_move(gs: BCampaignSession) -> String:
 			if RaidPlacement.why_dev(s, k, int(d["id"]), cell) == null:
 				return "dplace:%d@%d" % [int(d["id"]), cell]
 	return "round" if BCampaignRaid.can_start(s) else ""
+
+
+## Plays an old raid by the rules alone, from its brief through every stop back to the map (it has no screen: the city shows today's raids): a talent,
+## each weapon and device on its first place, then the rounds. `each` hears the screen after every move. False: a move was refused, or `most` moves were not enough.
+static func play_old_raid(gs: BCampaignSession, each: Callable = Callable(), most: int = 2000) -> bool:
+	for i in most:
+		var m := ""
+		if gs.c.screen == BCampaignState.SCREEN_RAID:
+			m = _old_raid_move(gs)
+		elif gs.c.screen in [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER]:
+			m = next_move(gs)
+		else:
+			return true
+		if m == "" or not bool(gs.move(m).get("ok", false)):
+			return false
+		if each.is_valid():
+			each.call(gs.c.screen)
+	return false
+
+
+static func _old_raid_move(gs: BCampaignSession) -> String:
+	var s: BRaidState = gs.c.rs
+	if s.d.get("result") != null:
+		return "continue"
+	for o in s.d["ops"]:
+		if not (o.get("offers", []) as Array).is_empty():
+			return "talent:%d@0" % int(o["id"])
+	for w in s.d["wpns"]:
+		if w.get("sock") == null:
+			for cell in s.grid.cells.size():
+				if RaidDock.why_dock(s, gs.RK, int(w["id"]), cell).is_empty():
+					return "dock:%d@%d" % [int(w["id"]), cell]
+	for d in s.d["dinv"]:
+		for cell in s.grid.cells.size():
+			if RaidPlacement.why_dev(s, gs.RK, int(d["id"]), cell) == null:
+				return "dplace:%d@%d" % [int(d["id"]), cell]
+	return "round"

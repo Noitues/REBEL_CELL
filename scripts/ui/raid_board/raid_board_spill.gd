@@ -1,27 +1,33 @@
 class_name RaidBoardSpill
 extends RaidBoardPart
-## SPILL (docs/storyboards/raid/spill.md), package 7 of the raid board: a roadblock comes down just ahead of a BIKE at full speed. The camera sees the
-## roadblock, runs up the street to the bike, and that goes down on its side and slides until it lies, stuck but whole; those behind it brake. It
-## lies there for as long as it is held. View only; its clock runs from the cue "spill".
+## SPILL (docs/storyboards/raid/spill.md), package 7 of the raid board: a roadblock comes down just ahead of a BIKE at full speed. The camera stands
+## over the wet road before the roadblock; the bike comes into the picture, goes down on its side and slides up to the roadblock, where it lies, stuck but
+## whole; those behind it brake. It lies there for as long as it is held. View only; its clock runs from the cue "spill".
 
 const KIND := "BIKE"
 ## It is seen from so far off (metres), at most.
 const COMES := 130.0
 const SKID_POINTS := 16
 const SKID_HIGH := 0.35
-## The wet it slips on, a dark sheet and the lamps in it: so far aside (own heights), from and to which share of the way, how wide. The sheet is two: widest in the middle, and it runs out at both ends.
-const SHINES: Array[Array] = [[0.0, 0.5, 1.0, 1.15], [0.0, 0.0, 0.5, 1.15], [0.26, 0.05, 0.55, 0.06], [-0.24, 0.2, 0.8, 0.08], [0.16, 0.45, 0.95, 0.05]]
+## The wet it slips on: a sheet in two halves, widest in the middle, and the long neon of the street upside down in it. Of the sheet: from and to which share
+## of the way, how wide (own heights). Of the neon: at which share, how far aside, how long and how wide, its colour (`_neon`).
+const WET: Array[Vector3] = [Vector3(0.5, 1.0, 1.5), Vector3(0.0, 0.5, 1.5)]
+const SHINES: Array[Array] = [[0.05, 0.1, 0.8, 0.09, 0], [0.16, -0.1, 1.1, 0.16, 1], [0.27, 0.12, 1.2, 0.07, 2], [0.38, 0.0, 1.35, 0.2, 0], [0.5, -0.08, 1.3, 0.08, 3], [0.6, 0.1, 1.3, 0.17, 1],
+		[0.72, 0.0, 1.15, 0.07, 2], [0.83, -0.05, 0.95, 0.13, 0], [0.94, 0.05, 0.6, 0.07, 3]]
 ## Seconds between two showers of sparks under it.
 const SPARKS_EVERY := 0.07
+const HITS := 0.5
+const CRATES := 7
 ## Whoever brakes behind it dips so fast again.
 const NODS := 6.0
 const WHEELS := {"spin": 18.0}
 ## Its headlamp is so far before its middle (own heights).
 const LAMP := 0.6
 
+var _wet: RaidBoardWet
 var skids := RaidBoardTrails.new()
 var _lay: RaidBoardLaydown
-var _run: Dictionary = {}  # what is on: {frame, id: the bike, to: where it will lie (city), way: the way it goes, bend: where the camera turns, waits: unit id -> second it is held}
+var _run: Dictionary = {}  # what is on: {frame, id: the bike, to: where it will lie (city), way: the way it goes, wall: the middle of the roadblock, comes: metres it has before it, waits: unit id -> second it is held}
 var _t := 0.0
 var _aim := 0.0  # the second it brakes
 var _sparked := 0.0
@@ -47,6 +53,7 @@ func opening(_model: RaidBoardModel) -> void:
 	_lies.clear()
 	_hows.clear()
 	skids.clear()
+	_dry()
 
 
 func leave(phase: StringName) -> void:
@@ -102,11 +109,10 @@ func _plan(frame: Dictionary) -> Dictionary:
 	var n := int(best["corner"])
 	var front := fronts[0] if fronts[0].far_to(n) <= fronts[1].far_to(n) else fronts[1]
 	var near := int(wall["a"]) if front == fronts[0] else int(wall["b"])
-	var line := RaidBoardBusy.street(view.model, front, near, n) if near != n else PackedVector2Array([view.model.corners[n]])
-	line.insert(0, mid)  # from the roadblock to the bike
-	var last := line[line.size() - 1]
-	var to := view.marks.out_from_under(last, n)
-	var q := {"frame": frame, "id": int(best["id"]), "to": to, "way": (line[line.size() - 2] - last).normalized(), "bend": _bend(line), "waits": {}}
+	var corner := view.model.corners[near]  # it comes round this one, up to the roadblock
+	var way := (mid - corner).normalized()
+	var to := mid - way * _high() * _n(&"SPILL_GAP")
+	var q := {"frame": frame, "id": int(best["id"]), "to": to, "way": way, "wall": mid, "comes": clampf((to - corner).dot(way), _lay.far, COMES), "waits": {}}
 	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
 	q["how"] = RaidBoardLaydown.fallen(q["way"], Vector2(-cos(eye), sin(eye)))
 	var others: Array[Array] = []
@@ -120,26 +126,12 @@ func _plan(frame: Dictionary) -> Dictionary:
 	return q
 
 
-## The point of `line` that is farthest off the straight one between its ends; where it is straight, its middle.
-static func _bend(line: PackedVector2Array) -> Vector2:
-	var a := line[0]
-	var b := line[line.size() - 1]
-	var out := a.lerp(b, 0.5)
-	var most := 20.0
-	for p in line:
-		var off := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
-		if off > most:
-			most = off
-			out = p
-	return out
-
-
-## "victim": the bike and its slide; "maker": where the street turns on the way to it.
+## "victim": the bike, its slide and the roadblock.
 func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	var q := _run if not _run.is_empty() else _plan(frame)
-	if q.is_empty() or not what in ["victim", "maker"]:
+	if q.is_empty() or what != "victim":
 		return PackedVector2Array()
-	return PackedVector2Array([q["bend"]]) if what == "maker" else PackedVector2Array([q["to"], q["to"] - q["way"] * _lay.far])
+	return PackedVector2Array([q["wall"], q["to"], q["to"] - q["way"] * _lay.far])
 
 
 ## Cue {do: "part", what: "spill", aim: seconds until the bike brakes}.
@@ -174,8 +166,8 @@ func facts() -> Dictionary:
 func loop_round(combo: Dictionary) -> PackedVector2Array:
 	if _run.is_empty() or combo["word"] != "SPILL":
 		return PackedVector2Array()
-	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies
-	return PackedVector2Array([at, at - _run["way"] * _lay.far * _n(&"SPILL_LOOP")])
+	var at := view.stage.city_point(view.stage.pixel(_run["to"]) + Vector2.UP * view.stage.px(_high()) * _n(&"SPILL_RISEN"))  # round the bike as it lies and what it lies before
+	return PackedVector2Array([at - _run["way"] * _high() * _n(&"SPILL_LOOP"), view.stage.city_point(view.stage.pixel(_run["wall"]) + Vector2.UP * view.stage.px(_high()) * 0.3)])
 
 
 func shown(_before: Dictionary, frame: Dictionary, jump: bool) -> void:
@@ -188,8 +180,9 @@ func shown(_before: Dictionary, frame: Dictionary, jump: bool) -> void:
 	for id: int in _lies.keys():
 		if held.has(id):
 			continue
+		_dry()
 		skids.draw("%d" % id, PackedVector3Array(), 0.0, Palette.INK, Vector3.UP)
-		for i in SHINES.size():
+		for i in WET.size():
 			skids.draw("%d slick" % id if i == 0 else "%d slick %d" % [id, i], PackedVector3Array(), 0.0, Palette.INK, Vector3.UP)
 		if jump or Settings.reduce_motion:
 			_lies.erase(id)
@@ -220,7 +213,7 @@ func stands(units: Dictionary, _delta: float) -> void:
 			continue
 		var t := _t - _aim if not _over else _lay.stops()
 		q["look"] = _run["way"]
-		q["at"] = _lay.at(maxf(t, -COMES / _lay.speed()), _run["to"], _run["way"])
+		q["at"] = _lay.at(maxf(t, (_lay.far - float(_run["comes"])) / _lay.speed()), _run["to"], _run["way"])
 		q["place"] = _lay.place(t, 0.0, _run["how"])
 		view.marks.spots()[id] = q["at"]  # its beads are there
 		if t < _lay.down():
@@ -231,6 +224,8 @@ func stands(units: Dictionary, _delta: float) -> void:
 
 func advance(delta: float) -> void:
 	skids.visible = view.stage.near() > 0.3
+	if _wet != null:
+		_wet.visible = skids.visible
 	for id: int in _lies.keys():
 		if float(_lies[id]) >= 0.0:
 			_lies[id] = float(_lies[id]) + delta
@@ -251,6 +246,10 @@ func advance(delta: float) -> void:
 	if t >= _lay.down() and _once("down"):
 		view.marks.hits.knock(Vector2(0.4, 1.0), _n(&"SPILL_KNOCK"))
 		view.stage.strike(at, _n(&"SPILL_LIGHT"), view.look.lamp, _n(&"STRIKE_FADES"))
+	if t >= _lay.stops() and _once("hits"):  # up against the roadblock
+		view.marks.hits.knock(_run["way"], _n(&"SPILL_KNOCK") * 1.4)
+		debris.flash(_world(_run["wall"] - _run["way"] * _high() * 0.3), HITS, view.look.impact)
+		debris.throw(_world(_run["wall"]), CRATES, "RAM", along)
 	if t >= _lay.down() and t < _lay.stops() - SPARKS_EVERY and t - _sparked >= SPARKS_EVERY:
 		_sparked = t
 		debris.sparks(_world(at), int(_n(&"SPILL_SPARKS")), along)
@@ -269,20 +268,40 @@ func _draw_skid(t: float) -> void:
 
 ## What it slips on: the wet of the road shines all along the way it slides, before it gets there.
 func _draw_slick() -> void:
-	var first := "%d slick" % int(_run["id"])
-	if skids.has(first):
+	var id := int(_run["id"])
+	if _wet != null or Settings.reduce_motion or Settings.reduce_effects:
 		return
 	var high := _high() * view.look.metre
-	for i in SHINES.size():
+	var over: Vector2 = (_run["way"] as Vector2).orthogonal() * _high()
+	for i in WET.size():
 		var pts := PackedVector3Array()
 		for k in SKID_POINTS:
-			var share := k / float(SKID_POINTS - 1)
+			var share := lerpf(WET[i].x, WET[i].y, k / float(SKID_POINTS - 1))
 			if i == 1:
-				share = 1.0 - share  # from the middle back
-			var p := _lay.at(_lay.stops() * share, _run["to"], _run["way"]) + (_run["way"] as Vector2).orthogonal() * _high() * (float(SHINES[i][0]) + 0.05 * (RaidBoardEffects.luck(k + i * 7) - 0.5))
-			if share >= float(SHINES[i][1]) and share <= float(SHINES[i][2]):
-				pts.append(_world(p) + Vector3.UP * SKID_HIGH * (0.5 if i < 2 else 0.7))
-		skids.draw(first if i == 0 else "%s %d" % [first, i], pts, float(SHINES[i][3]) * high, view.look.asphalt.lerp(view.look.trap_color("FOAM"), 0.13) if i < 2 else view.look.lamp.darkened(0.25), Vector3.UP)
+				share = WET[i].y - share  # from the middle back
+			pts.append(_world(_lay.at(_lay.stops() * share, _run["to"], _run["way"]) + over * 0.12 * (RaidBoardEffects.luck(k + i * 7) - 0.5)) + Vector3.UP * SKID_HIGH * 0.3)
+		skids.draw("%d slick" % id if i == 0 else "%d slick %d" % [id, i], pts, WET[i].z * high, view.look.asphalt.lerp(view.look.trap_color("FOAM"), 0.22), Vector3.UP)
+	var eye := deg_to_rad(view.look.yaw_deg + view.look.low_turn)
+	var down := Vector2(-cos(eye), sin(eye)) * _high()  # what shines in the wet runs to the camera
+	var columns: Array[Dictionary] = []
+	for q in SHINES:
+		var top := _lay.at(_lay.stops() * float(q[0]), _run["to"], _run["way"]) + over * float(q[1]) - down * float(q[2]) * 0.5
+		columns.append({"at": top, "long": float(q[2]) * _high(), "wide": float(q[3]) * _high(), "tone": _neon(int(q[4]))})
+	_dry()
+	_wet = RaidBoardWet.new(view.look, columns, down.normalized(), _high(), view.look.asphalt)
+	_wet.position.y = SKID_HIGH * 0.5
+	view.stage.add_to_city(_wet)
+
+
+func _dry() -> void:
+	if _wet != null:
+		_wet.queue_free()
+	_wet = null
+
+
+func _neon(i: int) -> Color:
+	var tones: Array[Color] = [Palette.NEON_TUBE, view.look.trap_color("FOAM"), view.look.lamp, view.look.border]
+	return tones[i]
 
 
 ## True the first time it is asked for `what`.

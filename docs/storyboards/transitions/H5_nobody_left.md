@@ -3,7 +3,7 @@ Drawn: `H5_nobody_left.jpg`, top NOBODY LEFT, below WE STOP. 6.0 s and 5.0 s, on
 
 ## 1. Idea
 **NOBODY LEFT:** the last face falls, and we see that every frame is empty. The corp has not beaten the wall; there is nobody behind it.
-**WE STOP:** our own hand on the switch. Nobody dies; we turn our lights off and leave.
+**WE STOP:** our own hand on the switch. Nobody dies; our faces stay until the last light, are turned down, and we put it out.
 
 ## 2. From and to
 | | NOBODY LEFT | WE STOP |
@@ -28,13 +28,13 @@ Drawn: `H5_nobody_left.jpg`, top NOBODY LEFT, below WE STOP. 6.0 s and 5.0 s, on
 | 5 | 4.0-5.4 | Our ground goes dark block by block, outside in; the HQ last | still | runs inwards to the HQ | lit to black | none | | theirs unchanged |
 | 6 | 5.4-6.0 | HQ window out; 0.3 s black ground; the photos drop off the lower edge | still | HQ | darkest city | none | | all; H4 begins |
 
-**WE STOP**
+**WE STOP** (new since 31 Dec: the living used to walk out before the lights went, and what was left was a dark map; no file comes, another campaign follows at once)
 | # | Time | What happens | Camera | Eye | Light | Effects | Marks | Quiet |
 |---|---|---|---|---|---|---|---|---|
 | 7 | 0.0-0.4 | Menu snaps shut, city as it was | city pose, still | HQ | our ground lit | none | verb and marks go | city |
-| 8 | 0.4-1.6 | The living go off to the left, whole, in colour, one after another | still | with them | | none | | ground |
-| 9 | 1.6-3.8 | Our ground goes dark as in 5, slower | still | inwards to the HQ | lit to black | none | | rest |
-| 10 | 3.8-5.0 | HQ window stays 0.6 s alone, then out. Paper comes up from below | still | HQ, then paper | | none | file | all |
+| 8 | 0.1-0.9 | The living rise out of the city's hand from where they lie (from a street: from below), whole, in colour, one after another, and stay | still | along the row | | none | names | ground |
+| 9 | 1.1-3.0 | Our ground goes dark as in 5, slower | still | inwards to the HQ | lit to black | none | | rest |
+| 10 | 3.0-5.1 | Only the HQ window burns. By its light the photos are turned face down one after another; then it goes out; then they are taken off | still | row, then HQ | darkest | none | | all |
 
 Whole and in colour = alive, as in D4 OUT. No red, no bits, no lock: nobody beat us. The file keeps its own words.
 
@@ -61,7 +61,7 @@ Until the city view stands: built and filmed in the lab on `fixtures/city.json`;
 ## 8. Checks
 1. Stopped at 2.0 s: how many of us are left? (none)
 2. At 5.0 s: whose lights are going out? (ours)
-3. WE STOP at 1.2 s: are these people dead? (no)
+3. WE STOP at 2.0 s: are these people dead? (no)
 4. After WE STOP: who ended it? (we did)
 
 ## 9. Test entry

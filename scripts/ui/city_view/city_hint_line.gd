@@ -4,7 +4,7 @@ extends RefCounted
 
 ## How far the line may stand higher (or lower) than where it belongs, the nearest first, and how far its arrow may swing out to one side.
 const LIFTS: Array[float] = [0.0, -34.0, 30.0, -68.0, -102.0, -136.0]
-const BENDS: Array[float] = [0.0, 45.0, -45.0, 90.0, -90.0, 140.0, -140.0]
+const BENDS: Array[float] = [0.0, 45.0, -45.0, 90.0, -90.0, 140.0, -140.0, 200.0]
 ## The writing is so high above its line and so deep below it; the arrow begins so far behind it.
 const HIGH := 30.0
 const DEEP := 14.0
@@ -16,18 +16,21 @@ const CLEAR := 7.0
 ## `goals` are the coins that can be pointed at, `coins` all there are, `radius` how large one is; `names`: what is written beside them, kept clear of while it can be.
 static func lay(at: Vector2, wide: float, goals: Array[Vector2], coins: Array[Vector2], radius: float, names: Array[Rect2] = []) -> PackedVector2Array:
 	for strict: bool in [true, false]:
+		var kept: Array[Rect2] = []
+		if strict:
+			kept = names
 		for lift in LIFTS:
 			var here := at + Vector2(0, lift)
 			var text := Rect2(here.x, here.y - HIGH, wide, HIGH + DEEP)
-			if coins.any(func(c: Vector2) -> bool: return c.distance_to(c.clamp(text.position, text.end)) < radius + CLEAR) or strict and names.any(func(n: Rect2) -> bool: return n.intersects(text)):
+			if coins.any(func(c: Vector2) -> bool: return c.distance_to(c.clamp(text.position, text.end)) < radius + CLEAR) or kept.any(func(n: Rect2) -> bool: return n.intersects(text)):
 				continue
 			var from := here + Vector2(wide + GAP, 6)
-			var near := goals.filter(func(c: Vector2) -> bool: return c.x > from.x + radius * 2.0)
+			var near := goals.filter(func(c: Vector2) -> bool: return goals.size() == 1 or c.x > from.x + radius * 2.0)  # the only one is pointed at wherever it lies
 			near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(from) < b.distance_to(from))
 			for goal: Vector2 in near:
 				for bend in BENDS:
 					var way := _way(from, goal, bend, radius)
-					if _free(way, goal, coins, radius, names if strict else [] as Array[Rect2]):
+					if _free(way, goal, coins, radius, kept, text):
 						return PackedVector2Array([here, here + Vector2(0, 9)]) + way
 	return PackedVector2Array()
 
@@ -38,11 +41,13 @@ static func _way(from: Vector2, goal: Vector2, bend: float, radius: float) -> Pa
 	return PencilShapes.chaikin(PackedVector2Array([from, mid, goal.move_toward(mid, radius + 12.0)]))
 
 
-static func _free(way: PackedVector2Array, goal: Vector2, coins: Array[Vector2], radius: float, names: Array[Rect2]) -> bool:
+static func _free(way: PackedVector2Array, goal: Vector2, coins: Array[Vector2], radius: float, names: Array[Rect2], text: Rect2) -> bool:
 	for i in way.size() - 1:
 		for c in coins:
 			if c != goal and c.distance_to(Geometry2D.get_closest_point_to_segment(c, way[i], way[i + 1])) < radius + CLEAR:
 				return false
+		if text.has_point(way[i + 1]) or text.has_point(way[i].lerp(way[i + 1], 0.5)):
+			return false
 		for n in names:
 			if n.has_point(way[i]) or n.has_point(way[i].lerp(way[i + 1], 0.5)):
 				return false
