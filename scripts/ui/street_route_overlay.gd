@@ -12,7 +12,9 @@ const ART_OF := {"router": "router", "terminal": "terminal", "mainframe": "shop"
 const WORD_TARGET := "TARGET"
 const TARGET_SHARE := 1.75
 const TARGET_SQUASH := 0.86
-const TARGET_FONT := 20
+const TARGET_FONT := 40
+## The TARGET's word and arrow lie over lit walls: their dark rim is so much wider.
+const TARGET_RIM := 4.0
 ## How finely (px) a line is asked where something hides it.
 const HIDE_STEP_PX := 4.0
 ## Share of the TARGET word's width kept free round it by the safe-frame test (its -0.12 rad tilt, the pencil wobble).
@@ -81,6 +83,8 @@ var target_word := Vector2(TARGET_FONT, -0.12)
 var target_left := false
 ## Whether a point of the World (a link's path) is hidden behind something, so that the line is not drawn there; none: never.
 var behind := Callable()
+## Gives what hangs before the paths, as outlines in px: a line goes on behind them. None: nothing does.
+var covers := Callable()
 var _arrow_on := false
 var _arrow_k := 0.0
 var _share := 1.0
@@ -116,11 +120,13 @@ func _ready() -> void:
 	_arrow_mark.ink = GreasePencilMark.Ink.THREAT
 	_arrow_mark.seed = ARROW_SEED
 	_arrow_mark.auto_write = false
+	_arrow_mark.rim = TARGET_RIM
 	add_child(_arrow_mark)
 	_arrow_word = GreasePencilWord.new()
 	_arrow_word.name = "ArrowWord"
 	_arrow_word.ink = GreasePencilMark.Ink.THREAT
 	_arrow_word.auto_write = false
+	_arrow_word.rim = TARGET_RIM
 	add_child(_arrow_word)
 	_arrow_mark.visible = false
 	_arrow_word.visible = false
@@ -385,6 +391,7 @@ func _collect_links(kk: float, r: float) -> Array:
 		var st := StreetRouteRules.link_state(data.run_graph, String(e["a"]), String(e["b"]), cur, state["visited"], state["options"])
 		keyed.append([order[st], "%s>%s" % [e["a"], e["b"]], st, e])
 	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else IdSort.less(a[1], b[1]))
+	var before: Array = covers.call() if covers.is_valid() else []
 	for row: Array in keyed:
 		var e: Dictionary = row[3]
 		var st: String = row[2]
@@ -427,7 +434,8 @@ func _collect_links(kk: float, r: float) -> Array:
 			for part in _seen_parts(e["path"], rs):
 				out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
 			continue
-		out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(_wobbled(rs, String(row[1]), wob), r + pad, blocks)})
+		for part in _uncovered(_wobbled(rs, String(row[1]), wob), before):
+			out.append({"key": row[1], "state": st, "style": style, "color": col, "runs": _runs_clear(part, r + pad, blocks)})
 	return out
 
 
@@ -481,6 +489,21 @@ static func _arched(pts: PackedVector2Array) -> PackedVector2Array:
 		var t := float(i) / float(n - 1)
 		out.append(from + chord * t + norm * lift * sin(PI * t))
 	return out
+
+
+## The parts of the line `pts` (px) that lie in none of the outlines `before`.
+static func _uncovered(pts: PackedVector2Array, before: Array) -> Array[PackedVector2Array]:
+	if before.is_empty():
+		return [pts]
+	var out: Array[PackedVector2Array] = []
+	var parts: Array[PackedVector2Array] = [pts]
+	for area: PackedVector2Array in before:
+		out = []
+		for part in parts:
+			if part.size() > 1:
+				out.append_array(Geometry2D.clip_polyline_with_polygon(part, area))
+		parts = out
+	return parts
 
 
 ## The parts of the line `pts` (px) that nothing of the World hides (`behind`), `path` being its points there.
@@ -802,7 +825,7 @@ func _lay_target() -> void:
 			var place := StreetRouteRules.target_word_place(c, rr, wsz, wsz.x * TARGET_WORD_PAD, Rect2(Vector2.ZERO, Vector2(minf(usable.size.x, c.x + rr) if target_left else usable.size.x, usable.size.y)))
 			var base: Vector2 = place["baseline"]
 			var wc := PencilSet.centre_of(base, tword, tf, wk, target_word.y)
-			_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y)
+			_pencil.word("target_word", tword, wc, tf, GreasePencilMark.Ink.THREAT, wk, PencilSet.AUTO, 0.0, target_word.y).rim = TARGET_RIM
 	_pencil.end()
 	_lay_arrow(tid, kk)
 

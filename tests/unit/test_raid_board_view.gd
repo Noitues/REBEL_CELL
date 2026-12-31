@@ -1111,3 +1111,13 @@ func test_next_can_be_pressed_after_every_end_of_a_raid() -> void:
 		var there := await BoundedWait.until(get_tree(), func() -> bool: return view.phase == RaidBoardPart.REPORT and view.go.visible and view.go.modulate.a > 0.9, 60.0)
 		assert_true(there, "%s: NEXT is there and can be seen" % raid)
 		assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "%s: and takes the press" % raid)
+
+
+func test_step_is_there_while_a_combo_is_set_up() -> void:
+	var view := _open("wipeout")
+	view.show_frame(7, true)
+	view.show_frame(8)  # foam, and another trap that is ready lies in it
+	var open_ := await BoundedWait.until(get_tree(), func() -> bool: return view._combo_open, 20.0)
+	assert_true(open_, "the camera stays down for the second one")
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return view.go.is_visible_in_tree() and view.go.modulate.a > 0.6, 5.0), "and STEP can be seen")
+	assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "and pressed")
