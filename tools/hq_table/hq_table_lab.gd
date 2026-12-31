@@ -1,6 +1,6 @@
 extends Control
 ## Lab for HQ as a table of notebooks (docs/storyboards/HQ_TABLE.md): a campaign on the map, the table over it, one book opened and put back.
-##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3, -1: none] [--leaf=0..2] [--crew=CLASS,CLASS] [--stay]
+##   bash tools/cloud/render.sh out.avi 30 res://tools/hq_table/hq_table_lab.tscn -- [--book=0..3, -1: none] [--leaf=0..2] [--crew=CLASS,CLASS] [--open: one person] [--stay]
 
 const SEED := 2
 const READ_S := 1.4
@@ -13,11 +13,13 @@ func _ready() -> void:
 	var stay := false
 	var leaf := 0
 	var crew := ""
+	var open := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--book="):
 			place = int(a.trim_prefix("--book="))
 		if a.begins_with("--leaf="):
 			leaf = int(a.trim_prefix("--leaf="))
+		open = open or a == "--open"
 		if a.begins_with("--crew="):
 			crew = a.trim_prefix("--crew=")
 		stay = stay or a == "--stay"
@@ -33,6 +35,7 @@ func _ready() -> void:
 	g.c.root_dmg = [3, 12] as Array[int]
 	g.c.doc_runs = 5
 	g.c.credits = 200
+	g.c.levels = 1
 	for i in range(1, 4):
 		g.c.sites[i]["state"] = "claimed"
 	g.c.safety_net = false
@@ -57,6 +60,8 @@ func _ready() -> void:
 		if place == HqTable.CHEST:
 			((table.page as HqLeavesPage).leaves[2] as HqChestArmory).index = 0
 		(table.page as HqLeavesPage).turn(leaf)
+		if open:
+			(table.page as HqRosterPage).roster.open_op(g.c.crew[0].id)
 		await _wait(READ_S)
 		g.c.credits -= 18
 		table.refresh()

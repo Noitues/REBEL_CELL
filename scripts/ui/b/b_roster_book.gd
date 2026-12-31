@@ -14,6 +14,8 @@ signal laid
 signal closed
 signal deck_requested(op_id: int)
 signal picked(op_id: int)
+## The level waiting for the open person is to be given (`open_pick`).
+signal pick_asked
 ## PRS2: a crew move the player asked for (`bench:ID`, `field:ID`, `sell:ID`); the map view passes it up.
 signal intent(move: String)
 
@@ -33,6 +35,8 @@ const MATE_VERB_PX := 17.0
 const MATE_VERB_H := 46.0
 const MATE_PX := 15
 const MATE_FOOT := 62.0
+## LEVEL UP on a person's right page (px).
+const LEVEL := Vector2(130.0, 44.0)
 const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
@@ -544,11 +548,39 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
 	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
-	if not o.offers.is_empty():  # a level-up waits: the pick is made in the raid's plan or its aftermath
-		var n: Label = NotebookPieces.pen(BHqWhy.tr_fmt(TextDb.mark("%d talent offers wait for the next raid's aftermath."), [o.offers.size()]), 14, R.size.x - PAGE_PAD.x * 2.0)
-		n.name = "OffersWait"
-		n.position = Vector2(PAGE_PAD.x, R.size.y - n.size.y - 10.0)
-		R.add_child(n)
+	_level_sticker(o, R)
+
+
+## LEVEL UP: opens the pick of the level that waits for `o` (BLevels: an offer left from a raid, else one of the cell's pool); grey with the reason.
+func _level_sticker(o: BOperativeState, page: Control) -> void:
+	var b := BVerb.sticker("LEVEL UP", VerbSticker.Fill.YELLOW, MATE_VERB_PX, 0.0)
+	b.name = "LevelSticker"
+	var no := level_why(o)
+	b.lock_outside = true
+	b.disabled = not no.is_empty()
+	b.pressed.connect(pick_asked.emit)
+	BVerb.seat(b, Vector2(page.size.x - PAGE_PAD.x - LEVEL.x, PAGE_PAD.y), LEVEL)
+	page.add_child(b)
+	UiTip.note(b, BHqWhy.text(no) if b.disabled else "%d to give" % maxi(gs.c.levels, o.offers.size()))
+
+
+## Why `o` cannot be given a level now, {}: they can. The port's own aftermath page still takes the offers its raid left.
+func level_why(o: BOperativeState) -> Dictionary:
+	if gs.c.screen == BCampaignState.SCREEN_AFTER and not o.offers.is_empty():
+		return {}
+	return gs.levels.why(o.id)
+
+
+## Lays the level that waits for the open person over the page (TalentPickPanel); `send` gets the move. False when nobody is open or nothing waits.
+func open_pick(send: Callable) -> bool:
+	var o := gs.c.op(op_id)
+	if o == null or not gs.wheel_on() or not level_why(o).is_empty():
+		return false
+	var seen: Dictionary = gs.raid.op_seen(o)
+	seen["offers"] = [gs.levels.offer(o.id)]
+	TalentPickPanel.open(self, gs.RK, seen, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+			TalentWheel.sheet_full_of(gs.cc), send)
+	return true
 
 
 ## The talent circuit's groups for `o`: one hub for the class's own talents, one for the any-class ones the operative has (and the

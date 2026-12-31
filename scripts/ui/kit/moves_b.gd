@@ -18,10 +18,10 @@ const SEEDS: Array = [2, 7, 11]
 ## `test_tools2_move_coverage` scans the screens' scripts for the heads they emit and fails on one that is not named here.
 const HEADS: Dictionary = {
 	"advance": "map: advance:yes / advance:no", "assist": "takeover fight: assist:OID@WEDGE", "continue": "fight, reward, raid, aftermath",
-	"dev": "dev", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
+	"dev": "dev", "doc": "HQ: doc_pick / doc_move", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
 	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
 	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
-	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath: talent:OP@I", "undo": "fight, raid",
+	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath, a level of the pool on map / brief / HQ: talent:OP@I", "undo": "fight, raid",
 	"upgrade": "shop, event, HQ: upgrade:CARD",
 }
 
@@ -459,6 +459,14 @@ static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
 					var nm: String = "%s %s" % [a.to_upper(), o.cs]
 					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
 						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+	for o in c.crew:
+		if not gs.wheel_on() or not gs.levels.why(o.id).is_empty():
+			continue
+		var offer := gs.levels.offer(o.id)
+		for i in offer.size():
+			var lm := "talent:%d@%d" % [o.id, i]
+			var gives := ", ".join(PackedStringArray(TalentWheel.stickers(offer[i])))
+			moves.append(GameMoves.mv(lm, "LEVEL UP %s: %s" % [o.cs, gives], func(_x: Dictionary) -> String: return send.call(lm)))
 	if BCampaignSession.DOC_SCREENS.has(c.screen) and gs.cell.on():
 		if not c.doc_offer.is_empty():
 			var picks: Array = []
