@@ -31,7 +31,9 @@ var look: BOpsLook = BOpsLook.shared()
 func _rebuild() -> void:
 	clear(self)
 	var c: BCampaignState = gs.c
-	if look.backdrop_texture != null:
+	if TitleCity.stands():  # nothing is cut between the title, this page and the map
+		World.of_session().lend(self)
+	elif look.backdrop_texture != null:
 		var bg := TextureRect.new()  # OP2: the blurred, vignetted safehouse plate (art's A4), not flat navy
 		bg.name = "Backdrop"
 		bg.texture = look.backdrop_texture

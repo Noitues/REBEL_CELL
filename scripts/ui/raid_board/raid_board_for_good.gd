@@ -68,7 +68,7 @@ func shown(before: Dictionary, frame: Dictionary, jump: bool) -> void:
 		view.stage.figures.pressed_for = view.look.number(&"DROP_LIES")
 		if e < 0:
 			_pin_two(before, fell)
-	if jump or not view.at_event() or before.is_empty() or RaidBoardMarks.fresh_box(before, frame) < 0:
+	if jump or not view.at_event() or view._what.is_empty() or before.is_empty() or RaidBoardMarks.fresh_box(before, frame) < 0:
 		return
 	for q: Dictionary in view.look.list(view._what["list"]):
 		if q["do"] == "leave":

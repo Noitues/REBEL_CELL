@@ -1,7 +1,7 @@
 extends Node
 ## WS1 / WS2 capture: the workshop weapon cards for the parity sheet. Part A: the kit's golden cards (8 at rest) and the six frame cards (selected, rest,
 ## hover, poor) rendered one by one on a transparent 202x252 viewport, the kit's prices on them (the kit's compositor draws its own), the numbers from
-## the game's content. Part B: the real WEAPONS screen at 1280x720 (HQ market, the shown offers at the campaign's prices, one credit short of the dearest).
+## the game's content. Part B: the ARMORY of HQ at 1280x720 (the market, the shown offers at the campaign's prices, one credit short of the dearest).
 ## Run through tools/run_windowed.py, never a bare windowed godot (muted):
 ##   python tools/run_windowed.py --log <log> -- --resolution 1280x720 res://tools/fw_lab/ws1_cards_capture.tscn -- --out=D:/rc_tmp/ws2/cap
 
@@ -91,7 +91,7 @@ func _screen() -> void:
 	for p in (of["wp"] as Array) + (of["dp"] as Array):
 		top = maxi(top, int(p))
 	g.c.credits = maxi(top - 1, 0)
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
+	game.open_market()
 	await _frames(SCREEN_SETTLE)
 	get_viewport().get_texture().get_image().save_png("%s/weapons_screen.png" % out_dir)
 	print("ws1_cards_capture: weapons screen, credits ", g.c.credits)

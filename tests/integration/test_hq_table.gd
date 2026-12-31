@@ -21,6 +21,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Settings.by_mouse = false  # the clicks set it
 	BView.free_buried()
 
 
@@ -95,6 +96,8 @@ func test_the_strips_and_the_wheel_say_what_the_campaign_says() -> void:
 
 
 func test_every_doctrine_has_its_paint_and_stencil() -> void:
+	for paint: String in HqTable.LOOK.paint_of.values():
+		assert_true(HqTable.LOOK.paint_glow.has(paint), "%s glows" % paint)
 	for id: String in BCellDoctrine.ids():
 		assert_true(HqTable.LOOK.paint_of.has(HqStickerKit.motif_key(id)), id)
 		assert_not_null(HqWheel.paint_of(id), id)
@@ -123,9 +126,11 @@ func test_a_doctrine_is_put_on_and_a_wedge_mended() -> void:
 	var from := piece.get_global_transform() * (piece.size * 0.5)
 	_click(from)
 	assert_eq(page.held, 1)
+	assert_eq(page.wheel.brush, HqTable.LOOK.paint_glow[HqRootPage._paint(id)], "a free place glows in the colour of the piece")
 	assert_true(Geometry2D.is_point_in_polygon(table.wedge_middle(2), table.wedge_outline(2)))
 	_click(table.wedge_middle(2))
 	assert_eq(g.c.doc.get(2), id, "it lies where it was put")
+	assert_eq((table.page as HqRootPage).wheel.brush.a, 0.0, "nothing is held any more")
 	assert_signal_emitted(table, "picked")
 	var said: Array = get_signal_parameters(table, "picked")
 	assert_eq([said[0], said[1]], [1, 2])
@@ -199,6 +204,23 @@ func test_the_war_chest_sells_what_the_neon_screen_sells() -> void:
 	chest.turn(0)
 	for m: String in shop.buttons:
 		assert_true((shop.buttons[m] as VerbSticker).disabled, m + ": no money")
+
+
+func test_a_price_is_the_one_the_move_charges() -> void:
+	g.c.doc = {0: "b_cell_doctrine_black_budget"}
+	g.cell.refresh()
+	g.c.credits = 1000
+	assert_lt(g.ws_cost("inv"), g.K.lv("buyInv"), "BLACK BUDGET lowers it")
+	table.pick(HqTable.CHEST)
+	await _settled()
+	var shop := (table.page as HqChestPage).leaves[0]
+	for k: String in ["inv", "depot", "vault"]:
+		var cost := g.ws_cost(k)
+		var said := table.page.find_children("*", "GreasePencilWord", true, false).map(func(n: Node) -> String: return (n as GreasePencilWord).text)
+		assert_has(said, BCostPen.credit_text(cost), "the price of %s is on the page" % k)
+		var had := g.c.credits
+		_buys(shop, "ws:" + k)
+		assert_eq(had - g.c.credits, cost, k)
 
 
 func _buys(leaf: HqLeaf, move: String) -> void:

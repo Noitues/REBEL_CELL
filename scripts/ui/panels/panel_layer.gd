@@ -130,6 +130,12 @@ func open(id: StringName, at: Variant = null) -> void:
 	if Fx.transitioning():
 		wanted = id
 		return
+	if id == &"hq" and at == null and WorldPanels.place().hq.is_valid():
+		var hq := WorldPanels.place().hq
+		if standing():
+			close_now()
+		hq.call()
+		return
 	var from_game := not standing()
 	if from_game:
 		_stop_game()
@@ -227,12 +233,10 @@ func _make(id: StringName) -> PanelPage:
 			close_now()
 			if leave.is_valid():
 				leave.call())
-		var here := WorldPanels.place()
-		var fight := here.restart_fight if here != null else Callable()
 		var campaign := WorldPanels.first_of(&"restart_campaign")
-		p.menu.restart_fight_pressed.connect(_leave_by.bind(fight))
-		p.menu.restart_campaign_pressed.connect(_leave_by.bind(campaign))
-		p.menu.offer_restarts(here.restart_word if fight.is_valid() else "", campaign.is_valid())
+		if campaign.is_valid():
+			p.menu.offer_restart()
+			p.menu.restart_campaign_pressed.connect(_leave_by.bind(campaign))
 		p.menu.save_first = WorldPanels.first_of(&"save")
 		p.at = WorldPanels.first_of(&"pause_at")
 		return p

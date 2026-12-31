@@ -4,6 +4,7 @@ extends RefCounted
 ## difference is. Used by the test on the committed set and by tools/raid_b/compare_raid.gd on any other.
 
 const RULES := preload("res://content/config/raid_b.tres")
+const AFTER: RaidBAfterData = preload("res://content/config/raid_b_after.tres")
 const NONE := RaidBMap.NONE
 
 var ground: RaidBGround
@@ -84,6 +85,9 @@ func play(path: String) -> void:
 			longest = maxf(longest, time)
 			stopping += time
 			stopped += 1
+			if stops.any(func(w: RaidBStop) -> bool: return w.units.is_empty() and w.what in [RaidBStop.What.NEAR, RaidBStop.What.MOVE, RaidBStop.What.VOICE, RaidBStop.What.DOOR]):
+				wrong.append("%s, %s: a stop does not say whom it is about" % [f["name"], place])
+				return
 			if _differs(f["name"], place + " stops", {"l": then["stops"]}, {"l": RaidBTold.stops(stops)}):
 				return
 		if f.get("words", false) and (_differs(f["name"], place + " words", {"l": then.get("say")}, {"l": RaidBTold.report(raid.state.report)}) or _differs(f["name"], place + " talents", {"l": then.get("works")}, {"l": RaidBTold.worked(raid.state.worked)})):
@@ -101,6 +105,31 @@ func play(path: String) -> void:
 				return
 		raid.state.report = null
 		raid.state.worked = []
+	_play_again(f, raid.state)
+
+
+## The same moves as a save brings them (`RaidBState.again`): the same raid in the end, and the same plays to keep.
+func _play_again(f: Dictionary, s: RaidBState) -> void:
+	var raid := RaidB.open(order_of(f), ground, RULES)
+	var list: Array = f["moves"]
+	for i in list.size():
+		raid.state.again = i < list.size() - 1
+		var events: Array[Dictionary] = []
+		move(raid, list[i], events)
+	var want := RaidBTold.of(s)
+	var have := RaidBTold.of(raid.state)
+	want.erase("plays")
+	have.erase("plays")
+	if _differs(f["name"], "played again", want, have):
+		return
+	var kinds: Array[String] = [AFTER.leaves_door]
+	kinds.append_array(AFTER.leaves.values())
+	RaidBAfter.count(AFTER, raid.state, kinds)
+	_differs(f["name"], "played again", {"best": _best(s)}, {"best": _best(raid.state)})
+
+
+static func _best(s: RaidBState) -> Array:
+	return RaidBAfter.best_of(AFTER, s).map(func(o: RaidBOffer) -> Array: return [o.kind, o.score, o.story, o.corner, o.street, o.next])
 
 
 ## Fields that changed; null: gone.
@@ -149,6 +178,10 @@ func order_of(f: Dictionary) -> RaidBOrder:
 	o.more = int(given.get("more", 0))
 	o.burned = PackedStringArray(given.get("gone", []))
 	o.dealt = int(given.get("dealt", 0))
+	var bought: Variant = given.get("bought")
+	if bought is Dictionary:
+		o.bought_blocks = int(bought["blocks"])
+		o.bought_traps = PackedStringArray(bought["traps"])
 	o.early = given.get("early", false)
 	return o
 
@@ -201,8 +234,6 @@ func move(raid: RaidB, m: Array, events: Array[Dictionary]) -> String:
 			return raid.rearm(int(m[1]))
 		"rewire":
 			return raid.rewire(int(m[1]), int(m[2]))
-		"retool":
-			return raid.retool(int(m[1]), m[2])
 		"fire":
 			return raid.fire(_use(m[1]))
 		"sacrifice":
@@ -246,6 +277,30 @@ func _answer(raid: RaidB, q: Array) -> String:
 			if not q[1].has("yard") and ids != want:
 				return "reaches %s, not %s" % [ids, want]
 			return raid.why(_use(q[1]))
+	return _warning(raid.state, q)
+
+
+## What the board asks before a click.
+func _warning(s: RaidBState, q: Array) -> String:
+	match q[0]:
+		"shorter":
+			return str(RaidBWarnings.shorter(s, int(q[1]), int(q[2])).map(func(v: Vector2i) -> Array: return [v.x, v.y]))
+		"missed":
+			return str(Array(RaidBWarnings.missed(s, int(q[1]), int(q[2]))))
+		"missedShut":
+			return str(Array(RaidBWarnings.missed_shut(s, int(q[1]))))
+		"partners":
+			var p := RaidBPartners.of(s, q[1], int(q[2]), 3)
+			var names := Array(p.combos)
+			names.sort()
+			return str([Array(p.corners), Array(p.streets), names])
+		"silenced":
+			var u := RaidBWarnings.silenced(s, int(q[1]))
+			return str(u.id if u != null else -1)
+		"lasts":
+			return RaidBTrapWords.on_corner(s, int(q[1]))
+		"tally":
+			return str(RaidBTally.of(s.rules, s.combos).map(func(l: RaidBTally) -> Array: return [l.combo.id, l.times, s.combos.find(l.best)]))
 	return "no such question: %s" % q[0]
 
 

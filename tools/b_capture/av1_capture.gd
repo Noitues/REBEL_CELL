@@ -12,7 +12,6 @@ const SETTLE := 8
 const CITY_WAIT_CAP := 1800
 const DOC_SUPPLY := "b_cell_doctrine_supply_lines"
 const DOC_EARLY := "b_cell_doctrine_early_warning"
-const DOC_BLACK := "b_cell_doctrine_black_budget"
 const LEVERS := {"wheelRule": 1, "wheel2": 1, "assist2": 1, "scope2": 1, "implPrice2": 1}
 
 var out_dir: String = "user://av1_capture"
@@ -224,17 +223,6 @@ func _run() -> void:
 		_show(gr)
 		await _wait_city()
 		await _shot("4  raid planning: talent panels at the top of the info (%s)" % gr.c.screen)
-	# 5 the doctrine page (the milestone pick) over the HQ
-	var gd: BCampaignSession = _reach(func(d: BJumpDriver) -> bool: return d.is_state(BJumpDriver.HQ_READY), BJumpDriver.HQ_READY, {}, false)
-	if gd != null:
-		gd.c.doc_offer = PackedStringArray(["b_cell_doctrine_early_warning", "b_cell_doctrine_supply_lines", "b_cell_doctrine_deep_bench"])
-		game.visible = false
-		var hq5 := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-		_page(hq5)
-		hq5.setup(gd)
-		await _frames(30)
-		await _shot("5  doctrine page: pick a doctrine")
-		_close_page()
 	# 6 the shop: an implant chip with its carrier
 	var gs6: BCampaignSession = _reach(func(d: BJumpDriver) -> bool: return d.gs.c.screen == BCampaignState.SCREEN_SAFE and d.gs.c.offer != null \
 		and d.gs.c.offer.imp_sale != "", BJumpDriver.NETRUN_BOSS, {}, false)
@@ -255,22 +243,6 @@ func _run() -> void:
 		_show(g8)
 		await _wait_city()
 		await _shot("8  raid card: EARLY WARNING (to round N)")
-	# 9 the HQ price pills (BLACK BUDGET) and 10 the HQ picker panel
-	var gh: BCampaignSession = _reach(func(d: BJumpDriver) -> bool: return d.is_state(BJumpDriver.HQ_READY), BJumpDriver.HQ_READY, {0: DOC_BLACK}, false)
-	if gh != null:
-		gh.c.credits = 900
-		game.visible = false
-		var hq9 := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-		_page(hq9)
-		hq9.setup(gh)
-		await _frames(30)
-		await _shot("9  HQ price pills: the price the move charges (BLACK BUDGET)")
-		(gh.c.crew[0] as BOperativeState).wheel = _wheel("CQB", [TalentWheel2.HOLSTER], [])
-		gh.c.root_dmg = [1, 3]
-		gh.c.mend_q = 1
-		hq9.refresh()
-		await _frames(30)
-		await _shot("10  HQ picker panel: SECOND HOLSTER + MENDER (clear of the crew)")
 	_close_page()
 	var sheet: Image = await _make_sheet()
 	sheet.save_png(out_dir.path_join("sheet.png"))

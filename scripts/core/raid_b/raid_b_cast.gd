@@ -179,24 +179,28 @@ func _catch(s: RaidBState, t: RaidBTrap, all: Array[RaidBUnit], scout: RaidBUnit
 		goes = RaidBTurning.movable(s, on, t.kind == "ORDERS")
 		if t.kind == "ORDERS" and RaidBTalents.at(s, "SWARMTAC", t.corner):
 			goes = _swarm(s, goes)
+	# as in the browser: whom VETERAN HANDS adds and PINNED holds anyway is told twice
 	for u in all:
-		if u == scout:
-			_put(u, 0, "BUSY", "", true)
-			continue
-		if not on.has(u) or only != null and u != only and corners.has(u.corner):
-			continue
-		var w: RaidBWider = by.get(u.id)
-		var via := w.combo if w != null else ""
-		var more := w.more if w != null else 0
-		if t.kind == "ORDERS":
-			if not u.ram and goes.has(u):
-				_order_back(s, t, u, via, more, side if corners.has(u.corner) else RaidBMap.NONE)
-		elif door:
-			var far := mini(throw_limit(s, u), RaidBTurning.door_back(s) * (s.rules.deadshot if u == only else 1) + more)
-			if goes.has(u) and u.back < far:
-				_put(u, far, "", via)
-		else:
-			_hold(s, t, u, via, more, s.rules.deadshot if u == only else 1)
+		for k in maxi(on.count(u), 1 if u == scout else 0):
+			if u == scout:
+				_put(u, 0, "BUSY", "", true)
+			elif only == null or u == only or not corners.has(u.corner):
+				_reach(s, t, u, by.get(u.id), side, door, goes, s.rules.deadshot if u == only else 1)
+
+
+## What one of those it catches gets of it. `w`: the combo that reaches them, if they stand beyond its corners.
+func _reach(s: RaidBState, t: RaidBTrap, u: RaidBUnit, w: RaidBWider, side: int, door: bool, goes: Array[RaidBUnit], times: int) -> void:
+	var via := w.combo if w != null else ""
+	var more := w.more if w != null else 0
+	if t.kind == "ORDERS":
+		if not u.ram and goes.has(u):
+			_order_back(s, t, u, via, more, side if corners.has(u.corner) else RaidBMap.NONE)
+	elif door:
+		var far := mini(throw_limit(s, u), RaidBTurning.door_back(s) * times + more)
+		if goes.has(u) and u.back < far:
+			_put(u, far, "", via)
+	else:
+		_hold(s, t, u, via, more, times)
 
 
 ## Whom talents add: VETERAN HANDS the rest of a group with its last one, EXPOSED LINES everybody held where it works.

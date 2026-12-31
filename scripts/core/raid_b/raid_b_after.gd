@@ -33,12 +33,24 @@ static func close(next: RaidBNext, data: RaidBAfterData, stand: RaidBStand, s: R
 		then.late += 1
 	elif is_extra:
 		then.extra += 1
+	out.credits = s.haggled
 	then.locks = {}
 	then.bag_blocks = 0
 	then.bag_traps = PackedStringArray()
 	if then.hq > 0:
 		then.wanted = next.aim(w, then)
 	return out
+
+
+## Counts the plays that would leave a work of one of these `kinds`: a raid that was played again (`RaidBInput.replay`) left that for later.
+static func count(data: RaidBAfterData, s: RaidBState, kinds: Array[String]) -> void:
+	for p in s.plays:
+		if p.piece in data.leaves and kinds.has(_kind(data, p)):
+			RaidBPlaying.count_later(s.rules, p)
+
+
+static func _kind(data: RaidBAfterData, p: RaidBPlay) -> String:
+	return data.leaves_door if p.piece == "JAM" and p.door else data.leaves[p.piece]
 
 
 ## The plays of a raid that cost them something, best first.
@@ -49,7 +61,7 @@ static func best_of(data: RaidBAfterData, s: RaidBState) -> Array[RaidBOffer]:
 			continue
 		var o := RaidBOffer.new()
 		o.play = p
-		o.kind = data.leaves_door if p.piece == "JAM" and p.door else data.leaves[p.piece]
+		o.kind = _kind(data, p)
 		o.score = p.lost + data.play_out * p.out
 		o.number = out.size()
 		o.title = ("%s and " % _piece(data, s.rules, p.helper, p.helper_who) if p.helper != "" else "") + _piece(data, s.rules, p.piece, p.who)
@@ -83,7 +95,7 @@ static func _lose_ground(out: RaidBAftermath, w: RaidBWorld, s: RaidBState) -> v
 			then.open.append(d)
 
 
-## Roadblocks and traps nobody used, on ground we keep: those in the streets of this raid, and older ones elsewhere.
+## Roadblocks and traps nobody used, on ground we keep: those in the streets of this raid, and older ones elsewhere. What was bought for the raid is gone.
 static func _leave_pieces(then: RaidBStand, hold: RaidBHold, s: RaidBState) -> void:
 	var m := s.map
 	var blocks := PackedInt32Array()
@@ -91,12 +103,12 @@ static func _leave_pieces(then: RaidBStand, hold: RaidBHold, s: RaidBState) -> v
 		if not m.city_street.has(e):
 			blocks.append(e)
 	for e in s.blocks:
-		if not m.steel[e]:
+		if not m.steel[e] and not s.hired.has(e):
 			blocks.append(m.city_street[e])
 	then.standing_blocks = PackedInt32Array(Array(blocks).filter(func(e: int) -> bool: return hold.streets[e] == RaidBHold.YOURS))
 	var traps: Array[RaidBTrap] = then.standing_traps.filter(func(t: RaidBTrap) -> bool: return not m.city_corner.has(t.corner))
 	for t in s.traps:
-		if t.sprung:
+		if t.sprung or t.bought:
 			continue
 		var lies := RaidBTrap.new()
 		lies.corner = m.city_corner[t.corner]

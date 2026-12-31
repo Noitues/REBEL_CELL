@@ -385,7 +385,7 @@ BCellDoctrineData.b_cell_doctrine_discipline.display_name,CELL DISCIPLINE
 BCellDoctrineData.b_cell_doctrine_discipline.text,"After a raid, each benched operative gains half the XP of the best active one."
 BCellDoctrineData.b_cell_doctrine_discipline.text_old,"After a raid, each benched operative gains half the XP of the best active one."
 BCellDoctrineData.b_cell_doctrine_early_warning.display_name,EARLY WARNING
-BCellDoctrineData.b_cell_doctrine_early_warning.text,The raid's wave preview shows one round further ahead.
+BCellDoctrineData.b_cell_doctrine_early_warning.text,A raid shows all its groups from the start.
 BCellDoctrineData.b_cell_doctrine_entrench.display_name,ENTRENCH
 BCellDoctrineData.b_cell_doctrine_entrench.text,Stationing or moving an operative between sites is free.
 BCellDoctrineData.b_cell_doctrine_entrench.text_old,DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).

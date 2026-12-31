@@ -38,7 +38,7 @@ void fragment() {
 		vec2 q = fract(m / vec2(31.0, 27.0)) - 0.5; // lamps in the yards
 		col += vec3(1.0, 0.55, 0.2) * step(length(q * vec2(31.0, 27.0)), 4.0) * step(0.7, rb_hash(floor(m / vec2(31.0, 27.0)))) * power * 0.7;
 	}
-	col = mix(col, vec3(0.5, 0.38, 0.19), spot * 0.85);
+	col = mix(col, vec3(0.075, 0.055, 0.04), spot * 0.85);
 	if (UV2.x > 3.5) col = mix(vec3(0.03, 0.04, 0.07), vec3(0.8, 0.42, 0.14), power * step(0.4, fract((m.x + m.y) / 34.0)));
 	else if (UV2.x > 2.5 || sea) { // what stands on the bank lies in the water, drawn long towards the eye
 		vec2 to_eye = normalize(vec2(-1.0, 1.0));
@@ -57,5 +57,5 @@ void fragment() {
 	if (UV2.x < 2.5 && !sea) col *= mix(1.0, 0.5, state.z * (1.0 - spot));
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);
 	col = cv_haze(col * (1.0 + 0.8 * state.w * step(home_light.w, 0.0)), 1.0 - SCREEN_UV.y, at.xz);
-	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7;
+	ALBEDO = col * (1.0 - cv_hush(at.xz, spot)) + rb_fire(at.xz, time) * 0.7 + cv_alarm(at.xz, col, 0.8);
 }

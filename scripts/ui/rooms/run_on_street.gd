@@ -50,7 +50,7 @@ static func of(s: BCampaignSession) -> RunOnStreet:
 			r.options.append(str(n.id))
 	for o in s.c.crew:
 		if o.id == st.op:
-			r.who = {"class_id": StringName(o.cls.to_lower()), "name": o.cs}
+			r.who = {"class_id": BHqLook.CLASS_BUST.get(o.cls, &""), "name": o.cs}
 	if st.boss:
 		r._read_boss(s)
 	return r

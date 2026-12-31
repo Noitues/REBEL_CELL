@@ -38,7 +38,7 @@ const UNKNOWN_WORD_A := 0.85
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
 ## PCW1: the OUR CELL doctrine wheel's side (px, at most).
-const CELL_WHEEL_PX := 184.0
+const CELL_WHEEL_PX := 224.0
 const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
@@ -827,7 +827,7 @@ func _cell_pages() -> void:
 	_cell_wide(rp, ry + 10.0)
 
 
-## PCW1 OUR CELL cell-wide: the doctrine wheel (/root as at HQ: stickers, combos, cracked wedges grayed; read only), the doctrine
+## PCW1 OUR CELL cell-wide: the wheel of /root as on its cover (HqWheel; read only), the doctrine
 ## lines and the crew's BENCH talents (lit while the operative sits on the bench).
 func _cell_wide(rp: Control, y0: float) -> void:
 	var c: BCampaignState = gs.c
@@ -842,25 +842,12 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	if not on:
 		return
 	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0)
-	var wheel := Control.new()
+	var wheel := HqWheel.new()  # as painted on the cover of /root
 	wheel.name = "CellWheel"
 	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 22.0)
 	wheel.size = Vector2(side, side)
-	wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rp.add_child(wheel)
-	var pl := HqPlatter.new()
-	pl.name = "Platter"
-	pl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pl.custom_minimum_size = Vector2.ZERO
-	wheel.clip_contents = false
-	wheel.add_child(pl)
-	pl.show_wedges(c.root_dmg, c.hq_max, -1)
-	var layer := RootDoctrineLayer.new()
-	layer.name = "DoctrineLayer"
-	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.platter = pl
-	wheel.add_child(layer)
-	layer.show_doctrine(c.doc, c.root_dmg, c.doc_combos)
+	wheel.show_state(c.doc, c.root_dmg, c.doc_combos, c.hq_max)
 	var x: float = PAGE_PAD.x + 16.0 + side
 	var lw: float = rp.size.x - x - PAGE_PAD.x
 	var y: float = y0 + LINE_PX + 4.0
@@ -876,7 +863,7 @@ func _cell_wide(rp: Control, y0: float) -> void:
 			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
 	for o in c.crew:
 		for t in o.tal:
-			var bt: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(t))
+			var bt: String = BHqLook.bench_text(gs.cell.bench_of(t))
 			if bt != "":
 				var tal: BTalentData = gs.RK.talents.get(t, null)
 				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t

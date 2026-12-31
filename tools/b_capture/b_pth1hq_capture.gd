@@ -51,12 +51,6 @@ func _session(hp: int) -> BCampaignSession:
 func _run() -> void:
 	var g := _session(1000)
 	g.c.hq_hp = g.c.hq_max - DAMAGE
-	var hq: Control = (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate()
-	add_child(hq)
-	hq.call("setup", g)
-	await _shot("hq")
-	await _shot("hq_b", RAIN_GAP)
-	_clear()
 	var d := BDossierScreen.new()
 	add_child(d)
 	d.setup(g)

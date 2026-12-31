@@ -40,7 +40,7 @@ static func block(s: RaidBState, e: int) -> String:
 	var thrown := run and s.market > 0
 	var play := RaidBPlaying.new(s, "the MARKET" if thrown else "a held ROADBLOCK", "WALL", RaidBMap.NONE, e) if run else null
 	var pass_by := passing(s, e) if run else ([] as Array[RaidBPassing])
-	if run and not s.quiet:
+	if run and not s.quiet and not s.again:
 		play.nearly(RaidBMisses.of_block(s, e, pass_by))
 	if thrown:
 		s.thrown = _with(s.thrown, e, false)
@@ -64,6 +64,9 @@ static func block(s: RaidBState, e: int) -> String:
 		at[e] = place
 		s.brick_at = at
 	else:
+		if s.spare_blocks >= s.hand_blocks:
+			s.spare_blocks -= 1
+			s.hired = _with(s.hired, e, false)
 		s.hand_blocks -= 1
 	if s.map.lane[e] != RaidBHold.YOURS:
 		s.outside += 1
@@ -138,6 +141,8 @@ static func drive(s: RaidBState, e: int, to: int) -> String:
 	if s.map.lane[to] != RaidBHold.YOURS:
 		s.outside += 1
 	s.moved += 1
+	if s.hired.has(e):
+		s.hired = PackedInt32Array(Array(s.hired).map(func(x: int) -> int: return to if x == e else x))
 	if gunner != "":
 		var gunned := s.gunned.duplicate()
 		gunned.append(gunner)
@@ -300,6 +305,9 @@ static func _take_back(s: RaidBState, e: int) -> String:
 		s.brick_at = at
 	else:
 		s.hand_blocks += 1
+		if s.hired.has(e):
+			s.spare_blocks += 1
+			s.hired = _without(s.hired, e)
 	if s.map.lane[e] != RaidBHold.YOURS:
 		s.outside -= 1
 	return ""

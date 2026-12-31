@@ -11,28 +11,29 @@ var _field: RaidBField
 var _corners: Dictionary[int, int]
 var _streets: Dictionary[int, int]
 var _bike: bool
-## Blocks of walking until everything is open again.
+## Blocks of walking until everything is open again, and those already walked, from when `_kept` was made.
 var _until: int = 0
-var _known: PackedInt32Array = []
+var _from: int = 0
+var _kept: RaidBDetours
 
 
 func _init(s: RaidBState, key: int) -> void:
 	_map = s.map
 	_field = s.map.field(s, key)
-	_corners = s.shut_corners
-	_streets = s.shut_streets
 	_bike = key % 3 == 2
-	for n in _corners:
-		_until = maxi(_until, _corners[n])
-	for e in _streets:
-		_until = maxi(_until, _streets[e])
-	_until *= 2 if _bike else 1
-	if _until:
-		_known.resize(_map.city_corner.size() * (_until + 1))
+	if s.shut_corners.is_empty() and s.shut_streets.is_empty():
+		return
+	var pace := 2 if _bike else 1
+	_kept = _field.detours(s, pace)
+	_from = _kept.age(s) * pace
+	_corners = _kept.corners
+	_streets = _kept.streets
+	_until = _kept.until
 
 
-## Where to go on from corner `n`, `t` blocks of walking from now: an entry of `map.by` and `map.to`, or WAIT. Of equally quick ways: the usual one, then waiting, then round.
-func next(n: int, t: int = 0) -> int:
+## Where to go on from corner `n`, `blocks` of walking from now: an entry of `map.by` and `map.to`, or WAIT. Of equally quick ways: the usual one, then waiting, then round.
+func next(n: int, blocks: int = 0) -> int:
+	var t := _from + blocks
 	if t >= _until:
 		return _field.next(n)
 	if n == _field.goal:
@@ -70,8 +71,8 @@ func _look(n: int, t: int) -> int:
 	if t >= _until or n == _field.goal:
 		return d[n]
 	var k := n * _until + t
-	if _known[k]:
-		return _known[k] - 1
+	if _kept.known[k]:
+		return _kept.known[k] - 1
 	var v := FAR + _until
 	var usual := _field.next(n)
 	if usual >= 0 and _open(usual, t):
@@ -85,5 +86,5 @@ func _look(n: int, t: int) -> int:
 				v = mini(v, q + _look(_map.to[i], t + q))
 		if d[n] + 1 < v:
 			v = mini(v, _look(n, t + 1) + 1)
-	_known[k] = v + 1
+	_kept.known[k] = v + 1
 	return v

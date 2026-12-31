@@ -4,7 +4,6 @@ extends Control
 ## that is not in it: on its way, beside the place picked, at the place they hold.
 
 const CREW := "CREW"
-const HQ := "HQ"
 const MARKET := "MARKET" # TR
 ## How far below its place a card waits that is not in the hand (px).
 const UNDER := 170.0
@@ -27,10 +26,8 @@ var hot := -1
 var hot_posted := -1
 var refused := -1
 var money := 0
-## The two words are doors of the campaign, HQ and MARKET, and the hand is always the people. Else they turn the hand over, CREW and MARKET.
-var doors := false
-## The door pointed at (-1: none).
-var hot_door := -1
+## The hand is always the people: what is bought is bought elsewhere, and only the credits stand here. Else two words turn it over, CREW and MARKET.
+var only_people := false
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
 ## What the run that is told now has changed of it: it stands beside the number.
@@ -270,47 +267,39 @@ func photo_at(p: Vector2) -> int:
 	return -1
 
 
-## The word at px `p`: 0 CREW or HQ, 1 MARKET, -1 none.
+## The word at px `p`: 0 CREW, 1 MARKET, -1 none.
 func tab_at(p: Vector2) -> int:
+	if only_people:
+		return -1
 	for k in 2:
 		if _tab(k).grow(6.0).has_point(p):
 			return k
 	return -1
 
 
-func _words() -> Array[String]:
-	return [HQ if doors else CREW, tr(MARKET)]
-
-
 func _tab(k: int) -> Rect2:
 	var font := Palette.display()
-	var first := font.get_string_size(_words()[0], HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	var first := font.get_string_size(CREW, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	var wide := first if k == 0 else font.get_string_size(tr(MARKET), HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 	return Rect2(look.tabs_at + Vector2(0.0 if k == 0 else first + 24.0, 0), Vector2(wide, look.tabs_px + 9.0))
+
+
+## Where the row over the hand ends: right edge, middle.
+func row_end() -> Vector2:
+	var wide := Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+	if only_people:  # the page's own doors stand in the row, the credits beside them
+		return Vector2(look.credits_at.x + wide, look.doors_at.y)
+	var last := _tab(1)
+	return Vector2(last.end.x + 28.0 + wide, last.get_center().y)
 
 
 func _draw() -> void:
 	if model == null:
 		return
-	var on := moves.at("tab")
-	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
-	var sum := "$%d" % money
-	var wide := Palette.display().get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
-	room.size.x += 18.0 + wide
-	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
-	for k in 2:
-		var r := _tab(k)
-		var lit := doors or (k == 1) == choice.market
-		CityViewSigns.words(self, _words()[k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if lit else Palette.TEXT_LO)
-	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
-	if doors and hot_door >= 0:
-		line = _tab(hot_door)
-	if not doors or hot_door >= 0:
-		draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), Vector2(line.size.x, 3)), Palette.CELL_PINK)
-	var at := _tab(1).end + Vector2(18, -8)
-	CityViewSigns.words(self, sum, at, look.tabs_px, Palette.CELL_ACID)
-	if earned != 0:
-		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(wide + 22.0, 0), look.tabs_px, Palette.STICKER_SAFE)
+	if only_people:
+		_credits(look.credits_at)
+	else:
+		_words()
 	var in_hand := model.in_hand()
 	if hinting():
 		_hint(look.hand_at + Vector2((in_hand.size() - 1) * look.hand_step + look.card_size.x, 0) + look.hint_at)
@@ -318,6 +307,31 @@ func _draw() -> void:
 		var i := in_hand[s]
 		if not choice.market and (i == held or (i == choice.person and choice.site != CityViewModel.NOWHERE)):
 			_slot(Rect2(look.hand_at + Vector2(s * look.hand_step, 0), look.card_size), model.crew[i]["sign"])
+
+
+## CREW and MARKET, a line under the one that is up, and the credits.
+func _words() -> void:
+	var on := moves.at("tab")
+	var room := _tab(0).merge(_tab(1)).grow_individual(10, 6, 10, 6)
+	room.size.x += 18.0 + _wide()
+	draw_rect(room, Color(Palette.VINYL_EXTRUDE, 0.85))
+	for k in 2:
+		var r := _tab(k)
+		CityViewSigns.words(self, [CREW, tr(MARKET)][k], r.position + Vector2(0, look.tabs_px + 1.0), look.tabs_px, Palette.TEXT_HI if (k == 1) == choice.market else Palette.TEXT_LO)
+	var line := Rect2(_tab(0).position.lerp(_tab(1).position, on), Vector2(lerpf(_tab(0).size.x, _tab(1).size.x, on), 3))
+	draw_rect(Rect2(line.position + Vector2(0, look.tabs_px + 6.0), line.size), Palette.CELL_PINK)
+	_credits(_tab(1).end + Vector2(18, -8))
+
+
+func _wide() -> float:
+	return Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
+
+
+## The credits, and beside them what just came or went.
+func _credits(at: Vector2) -> void:
+	CityViewSigns.words(self, "$%d" % money, at, look.tabs_px, Palette.CELL_ACID)
+	if earned != 0:
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(_wide() + 22.0, 0), look.tabs_px, Palette.STICKER_SAFE)
 
 
 ## Nobody is chosen yet, and somebody has to be told that this is how it goes.

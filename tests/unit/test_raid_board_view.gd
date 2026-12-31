@@ -48,6 +48,8 @@ func test_a_recorded_raid_plays_through_on_the_board() -> void:
 func test_every_street_of_the_raid_is_on_the_free_part_of_the_screen() -> void:
 	for raid: String in ["first", "middle", "last"]:
 		var view := _open(raid)
+		view.framing.whole = true  # as the wheel does; what the raid is about has a nearer picture (test below)
+		view.show_frame(0, true)
 		var k := SCREEN.y / 1080.0
 		var s := view.look.safe * k
 		var room := Rect2(s.x, s.y, SCREEN.x - s.x - s.z, SCREEN.y - s.y - s.w).grow(1.0)
@@ -258,9 +260,9 @@ func test_a_unit_that_is_out_breaks_into_digits() -> void:
 	view.show_frame(i)
 	view.settle()
 	assert_eq(view.stage.bits.flying(), 0, "they stand until the container is down")
-	view.marks._process(view.look.drop_seconds * 0.98)
+	view.marks._process(view.stage.props.boxes.takes * 0.98)
 	assert_eq(view.stage.bits.flying(), 0, "and are seen under it to the last")
-	view.marks._process(view.look.drop_seconds * 0.03)
+	view.marks._process(view.stage.props.boxes.takes * 0.03)
 	for q in had + 20:  # who stands streets away breaks after them, one by one
 		view.marks._process(view.look.number(&"DROP_NEXT"))
 	assert_eq(view.stage.bits.flying(), int(out_in.call(view.model.frames[i])) - had, "a burst for each")
@@ -430,7 +432,7 @@ func test_who_holds_the_site_is_asked_at_the_door() -> void:
 	var door := view.stage.pixel(view.model.target_at(0))
 	assert_gt(door.x, view.report.paper.get_global_rect().end.x, "the report is beside the site")
 	view.show_frame(0, true)
-	assert_eq(view.stage.zoom(), 1.0, "and back at the whole raid")
+	assert_eq(view.stage.nearer(), 1.0, "and back at the whole raid")
 
 
 func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
@@ -459,7 +461,7 @@ func test_the_raid_is_entered_from_the_map() -> void:
 	assert_true(RaidBoardMarks.ROUTES in view.marks.missing and RaidBoardMarks.PIECES in view.marks.missing, "first the city, with only the raided site marked")
 	view._process(view.look.arrive_seconds)
 	assert_almost_eq(view.stage.camera.yaw_deg, view.look.yaw_deg, 0.01)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 	assert_eq(view.marks.modulate.a, 1.0)
 
 
@@ -483,15 +485,15 @@ func test_the_map_is_zoomed_in_steps_and_pulled_along() -> void:
 	for i in view.look.look_steps.size():
 		view.look_closer(on, true)
 		view._process(view.look.zoom_seconds)
-		assert_gt(view.stage.zoom(), before)
-		before = view.stage.zoom()
+		assert_gt(view.stage.nearer(), before)
+		before = view.stage.nearer()
 	var at := view.stage.city_point(Vector2(640, 360))
 	view.drag(Vector2(-50, 0))
 	assert_almost_eq(view.stage.city_point(Vector2(590, 360)), at, Vector2.ONE, "the ground stays under the pointer")
 	for i in view.look.look_steps.size():
 		view.look_closer(on, false)
 		view._process(view.look.zoom_seconds)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 
 
 func test_an_upgrade_is_picked_and_an_old_one_goes_when_there_is_no_room() -> void:
@@ -1059,7 +1061,39 @@ func test_with_reduced_motion_a_frame_is_there_at_once_and_plays_out_too() -> vo
 	view.show_frame(_frame_with(view.model, func(f: Dictionary) -> bool: return not (f["combos"] as Array).is_empty()))
 	assert_eq(_held_by(view, 0), "FIRE")
 	assert_true((view.marks.get_node("ComboName") as RaidSticker).visible)
-	assert_eq(view.stage.zoom(), 1.0)
+	assert_eq(view.stage.nearer(), 1.0)
 	_run_on(view, view.look.tick_seconds + 0.1)
 	assert_signal_emit_count(view, "played_out", 1)
 	Settings.reduce_motion = was
+
+
+func test_the_picture_from_above_keeps_the_raid_in_it_and_only_draws_nearer_when_it_is_worth_it() -> void:
+	var view := _open("first")
+	var room: Rect2 = view.stage.room().grow(1.0)
+	var wide := INF
+	for i in range(1, view.model.frames.size()):
+		var f: Dictionary = view.model.frames[i]
+		if not f["phase"] in ["plan", "run"]:
+			continue
+		view.show_frame(i, true)
+		for p in RaidBoardFraming.points(view.model, f, view.marks.to_come(f)):
+			if not room.has_point(view.stage.pixel(p)):
+				fail_test("frame %d: %s is not in the picture" % [i, p])
+				return
+		wide = minf(wide, view.stage.home_wide())
+	assert_lt(wide, view.look.frame_least * 1.6, "they come near, and so does the camera")
+	assert_gte(wide, view.look.frame_least - 1.0, "never so near that it says nothing")
+	view.look_closer(view.size * 0.5, false)
+	view._process(view.look.frame_seconds)
+	assert_almost_eq(view.stage.zoom(), 1.0, 0.001, "a turn of the wheel shows the whole raid")
+
+
+func test_next_can_be_pressed_after_every_end_of_a_raid() -> void:
+	for raid: String in ["first", "last", "late"]:
+		var view := _open(raid)
+		var done := _frame_with(view.model, func(f: Dictionary) -> bool: return f["phase"] == "done")
+		view.show_frame(done - 1, true)
+		view.show_frame(done)
+		var there := await BoundedWait.until(get_tree(), func() -> bool: return view.phase == RaidBoardPart.REPORT and view.go.visible and view.go.modulate.a > 0.9, 60.0)
+		assert_true(there, "%s: NEXT is there and can be seen" % raid)
+		assert_eq(view.go.mouse_filter, Control.MOUSE_FILTER_STOP, "%s: and takes the press" % raid)

@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1")
+on = true
+eye_back = 7.485
+eye_up = 1.818

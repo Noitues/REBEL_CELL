@@ -47,7 +47,7 @@ const WEAPON_POST := Vector2(147.0, 76.0)
 ## The post-it of one or two weapons, which have the row to themselves, and its letters; the one that says what they carry, beside the photo.
 const WEAPON_LARGE := Vector2(222.0, 124.0)
 const WEAPON_LARGE_PX := 26
-const CARRY_POST := Vector2(196.0, 118.0)
+const CARRY_POST := Vector2(196.0, 64.0)
 const CARRY_AT := Vector2(296.0, 262.0)
 const WEAPONS_Y := 440.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
@@ -99,9 +99,13 @@ func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
 
 
 func _ready() -> void:
-	(func() -> void:
-		if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:  # PHB1: a book closed at once (or under a focus-disabled parent) never takes focus
-			grab_focus()).call_deferred()
+	_take_focus.call_deferred()
+
+
+## PHB1: a book closed at once (or under a focus-disabled parent) never takes focus. A method: the engine drops its call with the book, a lambda's it reports.
+func _take_focus() -> void:
+	if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:
+		grab_focus()
 
 
 func _notification(what: int) -> void:
@@ -560,6 +564,8 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
 	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
+	if wv.is_w2():
+		wv.add_child(TalentPencil.new(wv, gs.levels.offer(o.id), o.lv, gs.levels.cfg.level_max, level_why(o).is_empty()))
 	_level_sticker(o, R)
 
 
@@ -610,7 +616,7 @@ func circuit_groups(o: BOperativeState) -> Array:
 		var t: BTalentData = gs.RK.talents[id]
 		var taken: bool = o.tal.has(String(id))
 		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
-		var bench: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
+		var bench: String = BHqLook.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
 		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text") + ("\n" + bench if bench != "" else ""),
 			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:

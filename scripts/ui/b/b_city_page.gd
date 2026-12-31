@@ -8,6 +8,8 @@ signal in_street
 signal network_requested
 ## The raid at hand is to be played.
 signal raid_requested
+## A raid is over and told: the screen of the rules may come.
+signal raid_done
 signal workshop_requested(tab: String)
 signal hq_requested
 ## The city tells what a run has brought (`on`), and is done with it.
@@ -16,11 +18,13 @@ signal telling(on: bool)
 const NETWORK := "NETWORK"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
-const STARTS_HERE := "RUNS START HERE."
-const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
+const STARTS_HERE := "RUNS START HERE"
 const BACK_TO := "BACK TO %s"
+const FOR_THIS_RAID := "FOR THIS RAID"
+const CREW := "CREW"
 const HINT := "PUT SOMEONE ON A PLACE"
 const OURS := "HQ"
+const MARKET := "MARKET"
 
 ## Tests and labs: the city is the map whatever the look data says.
 static var forced := false
@@ -32,6 +36,8 @@ var brings: RunEndStage = null
 var round: CityRound
 var facts: CityCampaign
 var _away := false
+## The raid that waits, from when it is known until it is over.
+var raid: RaidOfCampaign
 var _telling := false
 ## The city is about to be the player's again: what is open says so.
 var _calls := true
@@ -41,6 +47,7 @@ var _approach: HqApproach
 var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
 var _cover := Control.new()
+var _pieces: RaidPieces
 var _signs: Dictionary[StringName, RaidSticker] = {}
 
 
@@ -52,6 +59,8 @@ static func is_on() -> bool:
 ## Campaign `rules` as the city shows it.
 static func facts_of(rules: BCampaignSession) -> CityCampaign:
 	var out := CityAnswer.city(rules, _places(), _way)
+	if rules.c.screen == BCampaignState.SCREEN_BRIEF:  # the hand sells what a raid needs
+		out.model.goods = RaidPieces.goods(rules)
 	var asks := out.asks()
 	if not asks.is_empty():  # they stand at the place until it is said where they stay
 		out.model.crew[asks["person"]]["site"] = asks["place"]
@@ -94,12 +103,8 @@ func _init() -> void:
 	round.stand_of = _stand
 	round.in_street.connect(_arrived)
 	round.free.connect(_told)
-	round.view.hand.doors = true
-	round.view.door_pressed.connect(func(door: int) -> void:
-		if door == 0:
-			hq_requested.emit()
-		else:
-			workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS))
+	round.view.hand.only_people = true
+	round.view.market_pressed.connect(_to_market)
 	round.view.waiting_pressed.connect(func(site: int) -> void:
 		if site == CityViewModel.HOME:
 			hq_requested.emit()
@@ -108,6 +113,13 @@ func _init() -> void:
 	round.view.level_pressed.connect(_open_person.bind(true))
 	round.view.person_opened.connect(_open_person.bind(false))
 	add_child(round)
+	_pieces = RaidPieces.new(round.view)
+	_pieces.intent.connect(intent.emit)
+	round.view.bought.connect(func(what: String) -> void:
+		_pieces.fly(what)
+		intent.emit(what))
+	add_child(_pieces)
+	_pieces.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cover.hide()
 	add_child(_cover)
@@ -126,6 +138,10 @@ func _init() -> void:
 ## CREW at `person` of the model; `level`: with the level that waits laid open.
 func _open_person(person: int, level: bool) -> void:
 	LevelWay.open(round.view, person, facts.people[person], level)
+
+
+func _to_market() -> void:
+	workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 
 
 ## The city view says to the panels that it has the screen, with facts of J2.12: here the game itself says it, with those of this campaign.
@@ -162,7 +178,7 @@ func _rebuild() -> void:
 	if _away or gs.c.screen == BCampaignState.SCREEN_END:
 		return
 	var before := facts
-	facts = facts_of(gs)
+	facts = _facts()
 	if before == null:
 		_open()
 	elif not _telling:
@@ -186,7 +202,11 @@ func _open() -> void:
 			brings.leave(1.0)
 			brings.queue_free()
 			brings = null
-		_deal()
+		var night := FirstNight.under_way(round)
+		if night != null and night.motion_running():
+			night.ended.connect(func(_skipped: bool) -> void: _deal(), CONNECT_ONE_SHOT)
+		else:
+			_deal()
 		return
 	_telling = true
 	telling.emit(true)
@@ -200,10 +220,50 @@ func _open() -> void:
 	round.view.play()
 
 
+## Campaign and raid as they are now. The way of a raid is the one its rules have found; until then none is drawn.
+func _facts() -> CityCampaign:
+	var out := facts_of(gs)
+	if not out.model.raid.is_empty():
+		out.model.raid = raid.line() if raid != null and raid.waits != null else {"to": RaidOfCampaign.to_of(gs), "way": PackedVector2Array()}
+	return out
+
+
+func _raid_known() -> void:
+	facts.model.raid = raid.line()
+	round.view.draw_way_again()
+
+
+## The raid at hand has the city from now on: what else is open goes, and the page keeps the screen until it is told (`raid_done`).
+func play_raid() -> void:
+	if _away or raid == null or raid.waits == null:
+		return
+	_away = true
+	_deal()
+	round.view.signs.hide()  # whose level waits is no matter of the raid
+	raid.intent.connect(intent.emit)
+	raid.ended.connect(_raid_over, CONNECT_ONE_SHOT)
+	raid.play()
+
+
+func _raid_over(lost: bool) -> void:
+	_away = false
+	round.view.signs.show()
+	_calls = true
+	if not lost:
+		raid.queue_free()
+		raid = null
+		facts = _facts()
+		round.view.show_model(facts.model)
+		_deal()
+	raid_done.emit()
+
+
 func _told() -> void:
+	if raid != null and _away:
+		return
 	_telling = false
 	telling.emit(false)
-	facts = facts_of(gs)
+	facts = _facts()
 	round.view.show_model(facts.model)
 	_deal()
 
@@ -266,12 +326,18 @@ func _arrived(_site: int, _person: int) -> void:
 
 # --- The stickers ---------------------------------------------------------------------------------
 
-## What can be pressed besides the city itself: NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
+## What can be pressed besides the city itself: HQ and MARKET over the hand, NETWORK in the corner, over it the raid at hand; at the place just won the question where its runner stays.
 func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
 	_says.hide()
+	round.view.marks.loses = []
+	var buys := gs.c.screen == BCampaignState.SCREEN_BRIEF and not _away and not _telling
+	if not buys:
+		round.view.show_market(false)
+	_pieces.visible = gs.c.screen == BCampaignState.SCREEN_BRIEF
+	_pieces.show_pile(gs, buys)
 	round.view.hand.hint = HINT if gs.streets_started == 0 and facts.model.ours.size() == 1 else ""
 	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
 	if _away or _telling:
@@ -285,10 +351,30 @@ func _deal() -> void:
 		round.view.call_out()
 	_calls = false
 	var net := _sticker(&"network", NETWORK, RaidSticker.YELLOW, -2.0, network_requested.emit)
-	net.position = look.network_at - net.size
-	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
+	var raided := gs.c.screen == BCampaignState.SCREEN_BRIEF
+	var corner := look.raid_at if raided else look.network_at  # their way may begin at the edge, where NETWORK hangs else
+	net.position = corner - net.size
+	var at := look.doors_at
+	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
+		s.position = at - Vector2(0, s.size.y * 0.5)
+		at.x += s.size.x + look.doors_gap
+	if raided:
+		if raid == null:
+			raid = RaidOfCampaign.new(self)
+			raid.known.connect(_raid_known)
+			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit)
-		raid.position = look.network_at - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		raid.position = corner - Vector2(raid.size.x, net.size.y + look.network_gap + raid.size.y)
+		_pieces_sign()
+
+
+## The sign beside MARKET: the hand holds what can be bought for this raid, or the people again.
+func _pieces_sign() -> void:
+	var on := round.view.choice.market
+	var s := _sticker(&"pieces", CREW if on else FOR_THIS_RAID, RaidSticker.YELLOW, 1.5, func() -> void:
+		round.view.show_market(not on)
+		_deal())
+	s.position = round.view.hand.row_end() + Vector2(round.view.look.pieces_gap, -s.size.y * 0.5)
 
 
 func _ask(asks: Dictionary) -> void:
@@ -296,13 +382,18 @@ func _ask(asks: Dictionary) -> void:
 	var home := OURS if from == CityViewModel.HOME else String(facts.model.sites[from]["name"])
 	if asks["can"]:
 		_sticker(&"move_in", MOVE_IN, RaidSticker.PINK, -2.0, _answer.bind(true))
-		var lost := facts.lost_by_moving().map(facts.name_of)
-		_says.text = STARTS_HERE if lost.is_empty() else OUT_OF_REACH % ", ".join(lost)
+		_says.text = STARTS_HERE
 		_says.reset_size()
-		sign_of(&"move_in").mouse_entered.connect(_says.show)
-		sign_of(&"move_in").mouse_exited.connect(_says.hide)
+		sign_of(&"move_in").mouse_entered.connect(_foretell.bind(true))
+		sign_of(&"move_in").mouse_exited.connect(_foretell.bind(false))
 	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, _answer.bind(false))
 	_put_answers()
+
+
+## What MOVE IN would do, while it is pointed at: the words, and the lamps that go out.
+func _foretell(on: bool) -> void:
+	_says.visible = on
+	round.view.marks.loses = facts.lost_by_moving() if on else ([] as Array[int])
 
 
 ## An answer while the city still tells ends the news first.

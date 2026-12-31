@@ -66,6 +66,12 @@ var talented: bool = false
 var hand_blocks: int = 0
 var hand_traps: int = 0
 var kit: Dictionary[String, int] = {}
+## Of what was bought: roadblocks and traps still in the hand, and the streets where a bought roadblock stands.
+var spare_blocks: int = 0
+var spare_traps: Dictionary[String, int] = {}
+var hired: PackedInt32Array = []
+## Credits a HAGGLER has earned; paid when the raid is over.
+var haggled: int = 0
 var bag: Array[RaidBPiece] = []
 ## In the streets.
 var blocks: PackedInt32Array = []:
@@ -149,6 +155,8 @@ var result: RaidBResult = null
 var notes := RaidBNotes.new()
 ## Only in a copy that looks ahead: no combos are noted; the places of the last raid stand whatever happens.
 var quiet: bool = false
+## This raid was played before and its next move is known (`RaidBInput.replay`): no reports, nobody asks whether it is decided already, and what a play bought is only counted on demand (`RaidBPlaying.count_later`). What happens is the same.
+var again: bool = false
 var stone: bool = false
 ## The ways as the streets stand, by RaidBUnit.way_key; made anew when a roadblock, a container or a site changes.
 var fields: Dictionary[int, RaidBField] = {}
@@ -194,6 +202,10 @@ func copy() -> RaidBState:
 	c.hand_blocks = hand_blocks
 	c.hand_traps = hand_traps
 	c.kit = kit.duplicate()
+	c.spare_blocks = spare_blocks
+	c.spare_traps = spare_traps
+	c.hired = hired
+	c.haggled = haggled
 	c.bag = bag
 	c.blocks = blocks
 	c.traps = traps

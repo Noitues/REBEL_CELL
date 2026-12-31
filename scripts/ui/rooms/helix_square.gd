@@ -32,7 +32,7 @@ func _planter(b: Basis, at: Vector3, look: Dictionary) -> void:
 	var s := Vector3(look["trough"][0], look["trough"][1], look["trough"][2])
 	var stone := RoomMaterial.rgb(look["stone"])
 	_box(b, at + Vector3.UP * s.y * 0.5, s, stone)
-	_box(b, at + Vector3.UP * 0.2, Vector3(s.x + 0.5, 0.4, s.z + 0.5), Color(1.0, 1.0, 1.0, 0.0))
+	_box(b, at + Vector3.UP * 0.2, Vector3(s.x + 0.5, 0.4, s.z + 0.5), Color(Palette.NO_TINT, 0.0))
 	var bush := float(look["bush"])
 	for i in LEAVES.size():
 		var l: Array = LEAVES[i]
@@ -50,7 +50,7 @@ func _planter(b: Basis, at: Vector3, look: Dictionary) -> void:
 func _light(b: Basis, at: Vector3, look: Dictionary) -> void:
 	var high := float(look["post"])
 	_box(b, at + Vector3.UP * high * 0.5, Vector3(0.5, high, 0.5), RoomMaterial.rgb(look["stone"]))
-	_box(b, at + Vector3.UP * (high + 0.35), Vector3(0.8, 0.7, 0.8), Color(1.0, 1.0, 1.0, 0.0))
+	_box(b, at + Vector3.UP * (high + 0.35), Vector3(0.8, 0.7, 0.8), Color(Palette.NO_TINT, 0.0))
 
 
 func _box(b: Basis, at: Vector3, size: Vector3, tone: Color) -> void:

@@ -9,6 +9,10 @@ const RULES := preload("res://content/config/raid_b.tres")
 
 var _live := RaidLive.new()
 var _judge := RaidBJudge.new()
+## The moves it is to play (RaidWinner); empty: those of the plain player.
+var _script: Array[Dictionary] = []
+## How often the rules said no.
+var _nos := 0
 
 
 func _ready() -> void:
@@ -28,41 +32,55 @@ func _ready() -> void:
 	add_child(_live)
 	await get_tree().process_frame
 	var path := DIR + "order_late.json" if raid == "late" else RAIDS + raid + ".json"
-	var refused: Array[Dictionary] = []
-	var no := [0]
-	_live.refused.connect(func(why: String) -> void:
-		no[0] += 1
-		_say("REFUSED: " + why))
+	_live.refused.connect(_on_refused)
 	_live.stopped.connect(func(l: Array[RaidBStop]) -> void: _say("STOP: " + l[0].text))
 	_live.reported.connect(func(r: RaidBReport) -> void: _say("REPORT: " + r.line))
 	_live.open(RaidB.open(_judge.order_of(JSON.parse_string(FileAccess.get_file_as_string(path))), _judge.ground, RULES), _view, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
 	_say("open %s" % raid)
+	await _play()
+	await _wait(12.0)
+	print("BY HAND DONE %.1f" % _t)
+	get_tree().quit()
+
+
+func _on_refused(why: String) -> void:
+	_nos += 1
+	_say("REFUSED: " + why)
+
+
+## The raid on the board, from the first post until nothing more can happen.
+func _play() -> void:
+	var refused: Array[Dictionary] = []
 	var stuck := 0
 	while _live.raid.state.phase != RaidBState.Phase.DONE and stuck < 3:
 		while _live.is_busy() or _live.is_running():
 			await get_tree().process_frame
 		_frame = _live.model.frames.size() - 1
-		var move := RaidLivePlayer.next(_live, refused)
+		var move := _wish(refused)
 		if move.is_empty():
 			break
 		var was := _frame
-		var nos: int = no[0]
+		var nos: int = _nos
 		await _wait(THINKS)
 		_say("%s" % move)
-		await _do(move, func() -> bool: return no[0] != nos or _live.is_running() or _live.is_busy() or _live.model.frames.size() - 1 != was)
+		await _do(move, func() -> bool: return _nos != nos or _live.is_running() or _live.is_busy() or _live.model.frames.size() - 1 != was)
 		await get_tree().process_frame
 		while _live.is_busy():
 			await get_tree().process_frame
-		if no[0] != nos:
+		if _nos != nos:
 			refused.append(move)
 			await _wait(1.5)  # it reads why not
 			_view._hold("")
 			continue
 		stuck = stuck + 1 if _live.model.frames.size() - 1 == was and not _live.is_running() else 0
 	_say("STUCK" if stuck > 0 else "OVER: %d of %d left" % [_live.raid.state.evidence, _live.raid.state.start])
-	await _wait(12.0)
-	print("BY HAND DONE %.1f" % _t)
-	get_tree().quit()
+
+
+func _wish(refused: Array[Dictionary]) -> Dictionary:
+	if _live.moves.size() >= _script.size() or not refused.is_empty():
+		return RaidLivePlayer.next(_live, refused)
+	var move := _script[_live.moves.size()]
+	return {"do": "go"} if move["do"] in ["start", "step"] else move
 
 
 func _do(move: Dictionary, moved: Callable) -> void:

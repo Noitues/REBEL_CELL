@@ -257,6 +257,49 @@ func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:
 	assert_eq(_campaign.model().powers, [false, true, true, true, true] as Array[bool])
 
 
+func test_an_announced_raid_flares_red_on_the_place_they_want_once() -> void:
+	var view := _open()
+	_campaign.raid_due = true
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	assert_eq(view.moves.at("alarm"), 0.0, "headless: only the end picture")
+	_campaign.raid_due = false
+	view.show_model(_campaign.model())
+	view._process(0.0)
+	Motion.force_live = true
+	_campaign.raid_due = true
+	view.show_model(_campaign.model())
+	var most := 0.0
+	for i in 80:
+		view._process(0.05)
+		most = maxf(most, view.moves.at("alarm"))
+		if view.marks.hit == CityViewModel.NOWHERE:
+			assert_eq(view.moves.at("alarm"), 0.0, "not before their way is drawn")
+	assert_almost_eq(most, 1.0, 0.1)
+	assert_eq(view.moves.at("alarm"), 0.0)
+	view.show_model(_campaign.model())
+	for i in 40:
+		view._process(0.05)
+		assert_eq(view.moves.at("alarm"), 0.0, "the same raid is announced once")
+
+
+func test_their_way_ends_outside_the_ring_even_when_the_streets_lead_round_the_place() -> void:
+	var view := _open()
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	var way: PackedVector2Array = m.raid["way"]
+	var on := view.stage.at(int(m.raid["to"]))
+	way.append_array([on, on + Vector2(120, 60)])
+	m.raid["way"] = way
+	view.show_model(m)
+	view._process(0.0)
+	var sign_at := view.marks.px(int(m.raid["to"]))
+	assert_eq(view._cut_at, view._pose)
+	for dash in view._dashes:
+		for p in dash:
+			assert_gt(p.distance_to(sign_at), 36.0)
+
+
 func test_a_raid_that_another_tells_is_not_drawn_twice_and_its_start_is_in_the_picture() -> void:
 	var view := _open(27)
 	_campaign.raid_due = true

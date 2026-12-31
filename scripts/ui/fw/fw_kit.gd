@@ -319,8 +319,9 @@ static func halftone_texture(rel: String) -> Texture2D:
 		var dot_r: float = float(pm.get_string(8))
 		var base := Color(pm.get_string(5))
 		var dot := Color(pm.get_string(9))
-		for y in img.get_height():
-			for x in img.get_width():
+		var used: Rect2i = img.get_used_rect()
+		for y in range(used.position.y, used.end.y):
+			for x in range(used.position.x, used.end.x):
 				var cov: float = img.get_pixel(x, y).a
 				if cov <= 0.0:
 					continue
@@ -394,8 +395,9 @@ static func dotted_layer(rel: String) -> Texture2D:
 		var dot_r: float = float(pm.get_string(8))
 		var base := Color(pm.get_string(5))
 		var dot := Color(pm.get_string(9))
-		for y in wi.get_height():
-			for x in wi.get_width():
+		var used: Rect2i = wi.get_used_rect()  # white where the pattern is: outside it both are empty
+		for y in range(used.position.y, used.end.y):
+			for x in range(used.position.x, used.end.x):
 				var pw: Color = wi.get_pixel(x, y)
 				var pk: Color = wo.get_pixel(x, y)
 				var cov: float = ((pw.r - pk.r) + (pw.g - pk.g) + (pw.b - pk.b)) / 3.0
