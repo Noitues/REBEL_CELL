@@ -63,12 +63,13 @@ This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and s
 
 ## As built (slice 2, 2026-12-31)
 - **CREW** is `PanelRosterPage` round `BRosterBook`, **HQ** is `PanelArchivePage` round `BDossierScreen` at OUR CELL. Both read `PanelPlace.session`; a move goes to `PanelPlace.act`. Without a session (raid board, labs) the old pages stand.
-- `BGame._tell_panels` says the mode at every refresh. `BHudBooks` and `BMenuScreen` are no longer made by the game; their files and tests are still there.
+- `BGame._tell_panels` says the mode at every refresh. `BHudBooks` and `BMenuScreen` are gone, with their tests.
 - Leaving through PAUSE saves first (`PanelPlace.save`); when that fails it says so and asks again, for the title as for the desktop.
 - **Mended:** BENCH and SELL are grey where the campaign refuses them (`crew_why`); who is out reads OUT with the fight's own HP; everybody else on the same scale; Slap Stack only on the map; ENEMIES lists the machines of the four-wedge fight and fills as they are met; a right-click on a wedge of theirs opens its page; looking at a person writes nothing to them; post-it words 15 px (one long name 14 in the ROSTER: Micro-Missile Pod); cream tape; no weapon stickers in the ARCHIVE.
 - **LOST** is a leaf of the ROSTER once somebody is lost: `BArchiveLog.lost` keeps the person, the street and the machine. It is in the save, not in the digest; an old save's replay finds them again.
 - **The boss's paper** is the last entry of INCIDENT REPORTS (`FwBossDoc`): live in the boss's fight, else as that fight would begin with the sites held now.
-- **Not done: the HQ screen's prices in paper ink.** `docs/STANDING_RULES.md` has the designer's own rule (25 Nov): credit costs in red grease pen with a $, on every screen. Asked in the report.
+- **The HQ screen's prices stay red** (`docs/STANDING_RULES.md`, the designer's own rule; ruled again 2026-12-31).
+- A locked BENCH or SELL has its padlock on the corner, clear of the word (`VerbSticker.lock_outside`).
 
 ## What `art-pass` adds (6f2961bc, its `docs/DECISIONS.md`)
 - **HQ is a table of notebooks** (designer, 1 Dec): "HQ direction: the notebook table", in place of the neon HQ. Closed books fanned on a dark desk covered in stickers and graffiti; the picked one slides to the centre and opens. `/root` in front, with ROSTER, ARCHIVE and WAR CHEST (workshop, inventory, depot, vault, repair, deflect heat). No later word on it was found up to 12 Dec. **The port does not have it** (picture 13 is the neon HQ), and only the briefs (`docs/handoff/art_dv5/briefs/DV10` to `DV14`) are on the branch, no pictures. Ruled 2026-12-31: the neon HQ through the join, the table right after it. Plan and still: `HQ_TABLE.md`. The raid's HOLO / CITY gets another free key, shown on its button; C stays CREW.
@@ -76,8 +77,12 @@ This is slice 2 of the join plan (`JOIN_PLAN.md` on `claude/helper-fight`) and s
 - **The boss's paper is ready:** `FwBossDoc` (kit `assets/fw/kit/boss_doc/`, icons for the bosses' powers) is in the port and draws the paper with its redaction bars. The ARCHIVE page should use it, so `panel_memo` can go.
 - **The safety net** belongs in the ROSTER (designer, 1 Dec).
 
-## After slice 2: the port's HQ screen (orchestrator, 2026-12-31)
-Panels owns `BHqScreen` too: a place opened from the city map, mounted like the books. For the answer group, both it and the talent wheel page get a call that says where `/root` or the person's photo stands, and signals for picked and closed. The port takes `talent:` only in the raid and its aftermath; a ruling for the map is asked for, until then the page only shows the offer there.
+## The port's HQ screen and the talent wheel, for the answer group (2026-12-31)
+Panels owns `BHqScreen` too: a place opened from the city map, until the table of notebooks takes its place. It stays the game's overlay; the row of tabs lies above it.
+
+**`BHqScreen`** (screen px): `root_rect()`, `wedge_middle(w)`, `wedge_outline(w)`; `root_picture(doc)` is the wheel as a plain picture with those stickers; `root_visible(on)` hides the page's own wheel through a redraw, and hidden it takes no press. Signal `picked(n, wedge, from, radius)` comes just before the move is sent, only for a pick the rules will take; then `closed`.
+
+**The talent wheel** is CREW at one person: `WorldPanels.layer().open(&"crew", {"op": id, "pick": true})`. `(layer.page() as PanelRosterPage).photo_rect()` says where their photo stands. The layer's `picked(&"talent", id, move)` comes once the rules took it, before the page is drawn anew; `closed` when the page has gone. `open_pick()` lays the offer open later. It shows what waits in `offers`; a level still in the pool (`gs.levels.offer`) follows once the answer group's branch is in.
 
 ## Two rows for PAUSE, once the port's campaign is in (agreed with doors, 2026-12-31)
 RESTART THIS FIGHT / RAID and RESTART THE CAMPAIGN (SAME SEED), two presses each. `PauseMenu` owns the rows and sends `restart_fight_pressed` and `restart_campaign_pressed`; doors does what follows. A place says through `PanelPlace`, beside `leave`, whether it can start again and which word it is; otherwise there is no row. SAVE and LOAD of the port's menu are not taken.

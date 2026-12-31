@@ -7,6 +7,8 @@ extends Control
 signal done
 ## It asks for another panel, `at` as in PanelLayer.open.
 signal turn(id: StringName, at: Variant)
+## One of the offers was taken: what for (PanelFacts.choice's "of" and "at") and its id.
+signal picked(of: StringName, at: Variant, id: String)
 
 var first := Control.new()
 var rest := Control.new()

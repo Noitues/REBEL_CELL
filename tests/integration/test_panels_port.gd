@@ -288,3 +288,34 @@ func test_pause_offers_to_start_again_only_where_the_place_can() -> void:
 	fight.pressed.emit()
 	assert_eq(did, ["raid"] as Array[String])
 	assert_eq(WorldPanels.layer().current, &"", "the panel is gone")
+
+
+## For the city's answer: CREW at one person with the pick of their level open, where their photo stands, and what was picked.
+func test_crew_opens_at_a_person_with_their_level_waiting() -> void:
+	var g := await _to(BCampaignState.SCREEN_BRIEF)
+	g.c.screen = BCampaignState.SCREEN_AFTER  # where the rules take a level today
+	g.c.after = {"relicTaken": true, "relics": []}
+	game.refresh()
+	var o: BOperativeState = g.c.crew[0]
+	var rec: Dictionary = g.raid.op_seen(o)
+	assert_false(WorldPanels.layer().standing())
+	WorldPanels.layer().open(&"crew", {"op": o.id, "pick": true})
+	WorldPanels.layer().finish()
+	var page := WorldPanels.layer().page() as PanelRosterPage
+	assert_false(page.asks(), "no level waits: the page alone")
+	assert_true(Rect2(0, 0, 1280, 720).encloses(page.photo_rect()) and page.photo_rect().has_area(), "the photo stands at %s" % page.photo_rect())
+	var id := ""
+	for k: String in g.RK.talents:
+		var t: BTalentData = g.RK.talents[k]
+		if t.class_id.to_upper() == o.cls.to_upper() and TalentWheel.tier_of(k, g.RK) == BTalentData.TIER_SIGNATURE:
+			id = k
+	assert_ne(id, "", "a signature to offer")
+	o.offers = [[{"k": id, "core": true}]]
+	o.wheel = {}
+	assert_true(page.open_pick())
+	assert_true(page.asks(), "the pick is answered first")
+	watch_signals(WorldPanels.layer())
+	var pick := page.book.get_node("TalentPickPanel") as TalentPickPanel
+	pick.intent.emit(pick.move_text())
+	assert_signal_emitted_with_parameters(WorldPanels.layer(), "picked", [&"talent", o.id, "talent:%d@0" % o.id])
+	assert_true(o.offers.is_empty())

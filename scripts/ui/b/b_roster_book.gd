@@ -346,6 +346,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
 	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
 	sw.set_meta("move", swm)
+	sw.lock_outside = true
 	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
 	sw.pressed.connect(func() -> void: intent.emit(swm))
 	BVerb.seat(sw, Vector2(0.0, y), Vector2(58.0, 34.0))
@@ -354,6 +355,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	sl.name = "Move_sell_%d" % o.id
 	var slm: String = "sell:%d" % o.id
 	sl.set_meta("move", slm)
+	sl.lock_outside = true
 	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
 	var who: String = o.cs.to_upper()
 	var price: int = gs.sell_price(o)
@@ -466,6 +468,12 @@ func _spread(o: BOperativeState) -> void:
 		R.add_child(circuit.setup(circuit_groups(o)))
 		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## Where the photo of the person whose spread is open stands on the screen; empty in the crew's list.
+func photo_rect() -> Rect2:
+	var ph := _book.left_page.get_node_or_null("BigPhoto") as Control if _book != null and is_instance_valid(_book) else null
+	return ph.get_global_rect() if ph != null else Rect2()
 
 
 ## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.

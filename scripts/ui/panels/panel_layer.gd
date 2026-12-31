@@ -148,8 +148,8 @@ func open(id: StringName, at: Variant = null) -> void:
 	var mode := _held.mode
 	if _page is PanelSheet:
 		(_page as PanelSheet).start = at
-		(_page as PanelSheet).picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
 		(_page as PanelSheet).moved.connect(func(a: int, b: int) -> void: moved.emit(a, b))
+	_page.picked.connect(func(of: StringName, where: Variant, what: String) -> void: picked.emit(of, where, what))
 	_page.done.connect(close)
 	_page.turn.connect(open, CONNECT_DEFERRED)  # the page that asks is gone by then
 	if _page is PanelBookPage:
