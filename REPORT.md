@@ -1,5 +1,26 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
+## TO JOIN: FOAM, BOOMERANG, CAR FIRE, FLASHOVER, POWER: f014b351e, with the hub's batch 26 (814cab38e) and walls af65b7e81 merged in
+Your orders of 08:22 and 08:36 for the raid are done. The clean-up script (no gamepad, English only) comes next, in its own report.
+- FOAM alone, 3.1 s: close on whom it catches, the foam climbs the legs, they pull harder. Film: c_foam.
+- BOOMERANG: the trap flashes, they turn about (walls' ABOUT), run in, foam bursts round each of them, its sticker lies there again. Film: c_boom.
+- CAR FIRE alone, 3.2 s first, 2.5 later: whose next corner it is comes up, stops, shields himself (walls' DAZZLED), backs off, in the fire's light. Nobody on the way there: it stays on the map. Film: c_fire.
+- FLASHOVER: one camera line from start to end, the scout stays in the picture. Film: c_flash.
+- FALSE ORDERS with POWER: its extra arrow comes last and lights up; on the map it is a second small arrow before each symbol that was turned. clock left this to me. Film: c_power.
+- BURNT HOUSE filmed again: burnt_house.
+
+RULES THAT MET
+- cityraid's "no close look without somebody in it" stands for every trap but CAR FIRE: a fire shuts an empty corner, so it asks who comes to it (RaidBoardShy.who). cityraid knows.
+- FOAM keeps its own pose for those it holds, not STUCK.
+
+CHECKS
+- All raid scripts, visual_lint, suite_integrity on the merged tree: 559 tests, 0 failing, 1 pending. The by_mouse leak is gone with batch 26. No full suite, frame time not measured.
+- Flash limit (25 %): the highest is FLASHOVER with 7.8 %; the others are under 2 %. c_foam, c_flash and c_power were filmed before the two merges; c_fire and c_boom after them.
+- DECISIONS: "Raid board: who a trap is about is in its picture".
+
+TOUCHED outside my files: raid_board_view.gd (RaidBoardShy after RaidBoardBoomerang), raid_board_marks.gd, raid_board_event.gd, raid_board_beads.gd, raid_board_voice.gd, raid_board_arrows.gd, raid_arrow.gdshader, shared.tres (FLASHOVER's two looks), test_raid_voice.gd.
+In the merge I took the hub's and walls' lines everywhere but in the places above.
+
 ## TO JOIN: THE SITES, FOAM TOUCH-UPS, BURNT HOUSE: 858c18f93, on hub bbf5a785 (batch 24)
 FREIGHT, OVERPASS, HARBOR, what was left of MARKET, RADIO. Package 6 is through but for POWER (package 5) and GARAGE (walls).
 - FREIGHT and OVERPASS (3f5423b1), 1.33 s: marker beats, crane light turns, shadow opens, container lands at 0.7, dust, digits. Stays on the map in every mode. Films: freight, overpass.
