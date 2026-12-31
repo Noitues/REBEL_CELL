@@ -446,7 +446,8 @@ func _put_work() -> void:
 	var chest := figures.chest(id)
 	work.cutter.visible = false
 	if near and chest != Vector3.INF:
-		var into := _world(there + out * _high() * 0.2, BOX_MIDDLE)
+		var into := _world(there + out * _high() * _n(&"BUSY_TOOL_FRONT"), BOX_MIDDLE)
+		chest += Vector3(out.x, 0.0, out.y) * _high() * _n(&"BUSY_TOOL_FRONT") * view.look.metre  # before its body, not in it
 		RaidBoardWork.hold(work.cutter, into + (chest - into).normalized() * high * RaidBoardWork.LONG * 0.95, into, high)
 	var by: int = _run.get("by", -1)
 	work.second.visible = false

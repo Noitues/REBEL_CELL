@@ -9,8 +9,8 @@ const DEEP := 0.36
 const WALL := 0.05
 const DOOR_OPEN := 2.6
 ## The cutter: how long it is and how thick its grips are (heights of who holds it).
-const LONG := 0.6
-const GRIP := 0.085
+const LONG := 0.72
+const GRIP := 0.05
 
 var boxes: Array[ArrayMesh] = []  # its door to the left, to the right
 var box := MeshInstance3D.new()
@@ -61,10 +61,11 @@ func _cabinet(look: RaidBoardLookData, side: float) -> ArrayMesh:
 ## The cutter, its blades to +z: yellow grips, steel blades.
 func _tool(look: RaidBoardLookData) -> ArrayMesh:
 	var parts := RaidBoardParts.new(1.0)
-	for side: float in [-1.0, 1.0]:
-		parts.box(Vector3(side * 0.085, 0, LONG * 0.26), Vector3(GRIP, GRIP, LONG * 0.55), Palette.PENCIL_PLAN, Vector3(0, -side * 0.2, 0))
-		parts.box(Vector3(side * 0.035, 0, LONG * 0.76), Vector3(GRIP * 0.9, GRIP * 0.7, LONG * 0.4), look.pavement.lightened(0.6), Vector3(0, side * 0.24, 0))
-	parts.box(Vector3(0, 0, LONG * 0.54), Vector3(GRIP * 2.0, GRIP * 1.2, GRIP * 1.4), Palette.VINYL_INK)
+	for side: float in [-1.0, 1.0]:  # spread like the grips of a bolt cutter, its jaws open
+		parts.box(Vector3(side * 0.12, 0, LONG * 0.28), Vector3(GRIP, GRIP, LONG * 0.58), Palette.PENCIL_PLAN, Vector3(0, -side * 0.36, 0))
+		parts.box(Vector3(side * 0.05, 0, LONG * 0.68), Vector3(GRIP * 1.5, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT, Vector3(0, side * 0.42, 0))
+		parts.box(Vector3(side * 0.06, 0, LONG * 0.87), Vector3(GRIP * 1.2, GRIP * 1.1, LONG * 0.22), Palette.STICKER_DIE_CUT, Vector3(0, -side * 0.38, 0))
+	parts.box(Vector3(0, 0, LONG * 0.57), Vector3(GRIP * 2.4, GRIP * 1.6, GRIP * 1.8), Palette.VINYL_INK)
 	return parts.commit()
 
 
