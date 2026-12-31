@@ -172,6 +172,8 @@ func _to_room(gs: BCampaignSession) -> void:
 	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null \
 			and not (gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST):
 		_open_lock()
+		if gs.c.offer != null and not gs.c.offer.loot.is_empty():
+			_bake_faces(Array(gs.c.offer.cards))  # while the lock opens
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -185,7 +187,13 @@ func _bake_hand(gs: BCampaignSession) -> void:
 	if fw == null:
 		return
 	FwWedgeStore.ahead([FwWheelModel.from_fight(fw.state, fw.content)])  # and the ring's paint
-	for id: String in fw.state.hand:
+	await _bake_faces(fw.state.hand)
+	if is_inside_tree():
+		FwFightUi.operative_look()
+
+
+func _bake_faces(ids: Array) -> void:
+	for id: String in ids:
 		if not is_inside_tree():
 			return
 		if FwCardView.has_art(id):

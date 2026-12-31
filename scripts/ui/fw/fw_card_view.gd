@@ -18,6 +18,11 @@ const BAKE_SPRAY_WAIT := 30
 
 static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
+## So much of a frame goes into the layers of new faces (µs), the last one may run over.
+const LAYERS_US := 5000
+static var _made_in := -1
+static var _made_us := 0
+
 var card_id: String = ""
 var layout: Dictionary = {}
 var _elements: Array = []
@@ -122,12 +127,26 @@ func _draw() -> void:
 		if order.rfind(role) != i:
 			continue
 		var rel: String = _role_rel(role)
-		var tex: Texture2D = FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
+		var tex: Texture2D = layer_texture(role)
 		if tex != null:
 			draw_texture(tex, Vector2.ZERO)
 		FwSvgText.draw_items(self, FwSvgText.items_at(rel))
 	if _spray != null and _spray.is_ready():
 		draw_texture(_spray.texture(), Vector2.ZERO)
+
+
+## The picture of one role; made at its first use, then kept (FwKit).
+func layer_texture(role: String) -> Texture2D:
+	var rel: String = _role_rel(role)
+	return FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
+
+
+## One more layer may be made in this frame: the faces of a hand or a reward share the time of a frame.
+static func _has_time() -> bool:
+	if Engine.get_process_frames() != _made_in:
+		_made_in = Engine.get_process_frames()
+		_made_us = 0
+	return _made_us < LAYERS_US
 
 
 ## CRASH1: true while the bake's host, viewport and view are all alive and in the tree (any of them can be freed during an await).
@@ -173,6 +192,16 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	if not _bake_alive(host, sv, view):
 		_bake_drop(sv)
 		return null
+	if DisplayServer.get_name() != "headless":
+		for role: String in view.z_roles():  # one after the other, before the view draws them all at once
+			while not _has_time():
+				await tree.process_frame
+				if not _bake_alive(host, sv, view):
+					_bake_drop(sv)
+					return null
+			var from := Time.get_ticks_usec()
+			view.layer_texture(role)
+			_made_us += Time.get_ticks_usec() - from
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in BAKE_SETTLE_FRAMES:
 		await tree.process_frame
