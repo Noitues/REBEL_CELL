@@ -54,6 +54,9 @@ uniform vec3 glow_col : source_color = vec3(1.0);
 uniform float glow_k = 0.0;
 uniform float glow_reach = 2.0;
 uniform float glow_rest = 0.2;
+uniform vec3 glow_b_at = vec3(0.0); // a second light of another colour (the shop's); how strong, how far
+uniform vec3 glow_b_col : source_color = vec3(1.0);
+uniform vec2 glow_b = vec2(0.0, 1.0);
 uniform int gate_kind = 0;
 uniform vec4 gate = vec4(0.0);
 uniform float gate_wall = 0.16;
@@ -104,6 +107,8 @@ varying flat vec4 face;
 varying vec3 v_w;
 // Where a mesh that hangs in the hall stands, in the hall's own axes (`RoomLock`): the hall's lamp and window are counted in them.
 instance uniform vec3 seat = vec3(0.0);
+// How much of its light a mesh gives: the things beside a wheel stand back while it is fought at (`RoomLock.quiet`).
+instance uniform float given = 1.0;
 varying vec3 v_l;
 varying flat vec3 v_eye;
 varying flat float v_bu;
@@ -301,7 +306,7 @@ void fragment() {
 		vec2 e = min(uv, size - uv);
 		float rim = 1.0 - smoothstep(0.008, 0.008 + px, min(e.x, e.y));
 		c *= 1.25 + 0.5 * step(0.3, f.y) * step(f.y, 0.75);
-		c *= mix(1.0, 0.75 + 0.25 * step(0.4, fract(uv.y * 22.0)), fine);
+		c *= mix(1.0, 0.75 + 0.25 * step(0.4, fract(uv.y * 22.0)), fine * step(size.x, 8.5)); // glass and what is wet has none (`RoomStory.NO_RIM`)
 		c = mix(c, ink, rim * fine);
 	} else if (surf == 4) {
 		// A prop: dark metal with facets, a lit top edge, panel cuts, small lights, grime.
@@ -538,6 +543,10 @@ void fragment() {
 			float band = d < 0.30 ? 1.0 : (d < 0.55 ? 0.68 : (d < 0.85 ? 0.44 : glow_rest));
 			vec3 mine = surf == 5 ? c : (surf == 8 ? c * glow_col * 2.0 : mix(vec3(grey), c, 0.25) * glow_col * 2.0);
 			lit = surf == 5 ? mine : mine * band * glow_k;
+			if (glow_b.x > 0.0 && surf != 5) {
+				float db = length((v_l - glow_b_at) * vec3(1.0, 1.0, 0.7)) / glow_b.y + (rcl_vnoise2(v_l.xy * 2.6 + v_l.z + 9.0) - 0.5) * 0.14;
+				lit += (surf == 8 ? c : mix(vec3(grey), c, 0.25)) * glow_b_col * 2.0 * glow_b.x * (db < 0.30 ? 1.0 : (db < 0.55 ? 0.62 : (db < 0.85 ? 0.32 : 0.0)));
+			}
 		}
 		// the lamp itself: a short tube in a dark tray
 		if (surf == 0 && lamp_gain > 0.0) {
@@ -551,7 +560,7 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	c *= energy * tint;
+	c *= energy * tint * given;
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
 		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));

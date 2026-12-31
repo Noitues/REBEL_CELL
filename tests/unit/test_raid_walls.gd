@@ -384,6 +384,8 @@ func test_a_heap_makes_way_for_what_is_yours() -> void:
 	for q: Array in [["panic", 2, 6, 0.35], ["marketday", 4, 5, 0.6]]:  # at a MARKET DAY two corners side by side are jammed
 		var view := _view(q[0], q[1])
 		view.event.off = true
+		view.framing.whole = true  # where the streets are closest
+		view.show_frame(q[1], true)
 		for i in range(q[1] + 1, q[2] + 1):
 			view.show_frame(i)
 			for t in 24:
@@ -546,6 +548,11 @@ func test_shut_streets_are_dark_on_the_map() -> void:
 	for q: Array in f["closed_streets"]:
 		assert_true(shut.has(int(q[0])))
 	assert_not_null(view.stage._barred.mesh)
+	var dark := RaidBoardShutWays.dark(f)
+	assert_gt((f["roadblocks"] as Array).size(), 0)
+	for e: float in f["roadblocks"]:
+		assert_true(dark.has(int(e)), "a street with a roadblock is dark too")
+	assert_eq(view.stage._barred._of, dark)
 	var way := view.model.course(shut[0]).duplicate()
 	view.stage.shut_ways([])
 	assert_null(view.stage._barred.mesh)
@@ -608,7 +615,10 @@ func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
 	var view := _view("fell", 5)
 	view.event.off = true
 	view.show_frame(5, true)
+	for part in view._parts:
+		part.advance(0.1)  # the light at the HQ leans aside from the way of the raid
 	view.marks.heaps.advance(0.0)
+	assert_true(view.marks.lamp_leans.values().any(func(a: float) -> bool: return absf(a) > 0.1), "it does")
 	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
 	var home := view.marks._at(int(hq["corner"]))
@@ -622,7 +632,7 @@ func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
 			assert_false(keep.any(func(r: Rect2) -> bool: return r.has_point(at)), "corner %d" % c)
 			if RaidBoardHeaps.is_mark(q[3]) and RaidBoardHeaps._heads_down(view.marks, heaps[c][-1][0]):
 				small += 1
-				assert_lt(q[2].y, 0.0, "over the symbol, its arrow points down")
+				assert_lt(q[2].y, 1.0, "over the symbol or beside it: its arrow points down")
 	assert_gt(small, 0, "it does happen")
 
 

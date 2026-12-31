@@ -5,6 +5,7 @@
 //   --campaigns: every raid of these campaigns, their netruns counted as won: lasting works, locked posts, talents, the last raid.
 //   --aimed: tries these seeds until every combo of --want (HIJACK,WRONGWAY,MUD) has come up three times, with dice that look for it: what dice alone never do. Only raids that show one are written.
 //   --skilled: tries these seeds until every talent of --skill (all) has mattered three times: the whole crew has it, and dice lay its trap round their posts and set it off when that comes out otherwise than without the talent.
+//   --warn: also what the page asks before a click (whose way gets shorter, what nobody would pass any more, what a piece combines with ...).
 //   --early: the upgrade EARLY, which only changes the picture (with --board).
 //   --alone: for each of these seeds the four kinds of raid by themselves, with upgrades and talents dealt by the seed; the seed settles who plays: one of the browser's two bots, or dice.
 //   --board: also what the board draws after each move, by the functions of tools/raid_board_lab/export_fixtures.js: `ground` and `frame` of a raid's file. Large, so in no slice's set by itself.
@@ -47,6 +48,15 @@ function asks(s, r) {
   if (s.phase === 'run') { S.ready(s).forEach(x => o.push(['why', x, S.why(s, x), [...new Set(S.affected(s, x).map(u => u.id))]])); if (s.sites.FREIGHT) o.push(['why', { yard: e }, S.why(s, { yard: e }), []]); if (s.blocks.length) o.push(['noMove', of(s.blocks), '']); const q = o[o.length - 1]; if (q[0] === 'noMove') q[2] = S.noMove(s, q[1]); } return o;
 }
 
+/** What the page asks before a click, with dice of their own. */
+function warns(s, r) {
+  if (s.phase !== 'plan' && s.phase !== 'run') return []; const m = S.mapOf(s), of = l => l[Math.floor(r() * l.length)], u = of(s.units.filter(q => !q.out).concat(null)), way = u ? S.route(s, u) : [], i = Math.floor(r() * (way.length - 1)), on = way.length > 1 && r() < 0.7 ? m.adj[way[i]].find(l => l.to === way[i + 1]).e : of(m.edges).i, from = s.blocks.length && r() < 0.5 ? of(s.blocks) : undefined, free = !s.blocks.includes(on) || on === from, piece = of(S.KINDS.concat('BOX', 'WALL')), n = of(m.nodes).i, o = [];
+  if (free) o.push(['shorter', on, from === undefined ? -1 : from, S.shorter(s, on, from).map(q => [q.u.id, q.by])], ['missed', on, from === undefined ? -1 : from, S.missed(s, { street: on, from })]); if (!s.shut.includes(on)) o.push(['missedShut', on, S.missed(s, { yard: on })]);
+  const P = S.partners(s, piece, [m.nodes[n].x, m.nodes[n].y], 3); o.push(['partners', piece, n, [P.traps, P.streets, P.kinds.filter(S.isNamed).sort()]]);
+  s.traps.forEach(t => { const c = S.silenced(s, t.n); o.push(['silenced', t.n, c ? c.id : -1], ['lasts', t.n, [S.lastsSay(s, t.n).trim(), S.notSay(s, t.kind)].filter(x => x).join(' ')]); });
+  if ((s.combo || []).length) o.push(['tally', S.tally(s.combo).map(q => [q.kind, q.times, s.combo.indexOf(q.best)])]); return o;
+}
+
 /** Plays raid s with that bot; its moves on the raid itself, without those it took back and those it was refused. all: with them, for the dice. */
 function movesOf(s, play, all) {
   const l = []; MOVES.forEach(k => { S[k] = (...a) => { const real = a[0] === s, keep = real ? JSON.parse(JSON.stringify(a.slice(1).filter(x => typeof x !== 'function'))) : null, was = real ? s.undo.length : 0, out = own[k](...a); if (real && all) l.push([k].concat(keep)); else if (real && !(typeof out === 'string' && out) && !(out && out.err)) { if (k === 'undo') l.pop(); else l.push([k].concat(keep)); } return out; }; });
@@ -81,8 +91,8 @@ function shot(s, k, ev, had) { const l = ['step', 'stay'].includes(k) ? ev : (s.
 /** The raid played again from its moves, written down. */
 function record(name, bot, seed, opts, moves, end) {
   if (process.argv.includes('--early')) opts = Object.assign({}, opts, { early: true });
-  const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), then = []; let was = told(s); const first = was, land = BOARD && landOf(s); let seen = BOARD && shot(s, '', [], 1e9);const frame0 = seen;
-  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, had = (s.combo || []).length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; else if (no && no.err) o.no = no.err; if (SLICE > 8 && s.phase === 'run' || SLICE > 8 && ['step', 'stay'].includes(k)) o.stops = stops(s, k, no); if (SLICE > 9) words(o, s, k, no); if (BOARD) { const f = shot(s, k, k === 'step' ? no : !asked ? [] : s.late || [], had); o.frame = change(seen, f); seen = f; } then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
+  const copy = JSON.parse(JSON.stringify(opts)), s = S.newRaid(seed, JSON.parse(JSON.stringify(opts))), r = W.rng(seed * 97 + 31), r2 = W.rng(seed * 89 + 7), then = []; let was = told(s); const first = was, land = BOARD && landOf(s); let seen = BOARD && shot(s, '', [], 1e9);const frame0 = seen;
+  moves.forEach(([k, ...a]) => { const asked = k === 'stay' && s.asks.length, had = (s.combo || []).length, no = own[k](s, ...a), now = told(s), o = { was: change(was, now), asks: SLICE < 3 ? [] : asks(s, r).concat(process.argv.includes('--warn') ? warns(s, r2) : []) }; if (k === 'step') o.ev = no.filter(e => e.type !== 'combo').map(e => plain(e)); else if (k === 'stay') o.ev = !asked ? [] : (s.late || []).filter(e => e.type !== 'combo').map(e => plain(e)); if (typeof no === 'string' && no) o.no = no; else if (no && no.err) o.no = no.err; if (SLICE > 8 && s.phase === 'run' || SLICE > 8 && ['step', 'stay'].includes(k)) o.stops = stops(s, k, no); if (SLICE > 9) words(o, s, k, no); if (BOARD) { const f = shot(s, k, k === 'step' ? no : !asked ? [] : s.late || [], had); o.frame = change(seen, f); seen = f; } then.push(o); was = now; }); if (!same(was, end)) throw new Error(name + ': played again it is another raid: ' + JSON.stringify(change(was, end)).slice(0, 600));
   const { lasting, held, open, world, map, ...base } = s.streets, text = JSON.stringify(Object.assign({ name, bot, seed, opts: Object.assign(copy, { base }), first, moves, then }, SLICE > 9 ? { words: true } : {}, BOARD ? { ground: land, frame: frame0 } : {})); fs.writeFileSync(path.join(OUT, name + '.json'), text.replace(/\{"was"/g, '\n{"was"') + '\n'); return { name, bot, moves: moves.length, size: text.length, s };
 }
 /** What is given to a raid of this slice: no more than is ported by then. */

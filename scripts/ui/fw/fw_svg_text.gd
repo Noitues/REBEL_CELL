@@ -97,8 +97,8 @@ static func draw_role(ci: CanvasItem, still: String, role: String, skip: Callabl
 		draw_item(ci, it)
 
 
-## Draws one parsed item.
-static func draw_item(ci: CanvasItem, it: Dictionary) -> void:
+## Draws one parsed item, `base` = where the whole picture is drawn.
+static func draw_item(ci: CanvasItem, it: Dictionary, base: Transform2D = Transform2D.IDENTITY) -> void:
 	var font: Font = FwKit.font_for(String(it["family"]), int(it["weight"]), roundi(float(it["spacing"])))
 	if font == null:
 		return
@@ -111,7 +111,7 @@ static func draw_item(ci: CanvasItem, it: Dictionary) -> void:
 			x0 = -w * 0.5
 		"end":
 			x0 = -w
-	ci.draw_set_transform_matrix(it["xf"])
+	ci.draw_set_transform_matrix(base * (it["xf"] as Transform2D))
 	var pos := Vector2(float(it["x"]) + x0, float(it["y"]))
 	var fill: Color = _colour(String(it["fill"]), float(it["opacity"]))
 	var stroke_w: float = float(it["stroke_w"])

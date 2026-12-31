@@ -267,28 +267,21 @@ func test_the_archives_post_its_are_readable_and_stand_two_by_two() -> void:
 			assert_gte(px, 15, "%s can be read" % r["name"])
 
 
-func test_pause_offers_to_start_again_only_where_the_place_can() -> void:
-	await _to(BCampaignState.SCREEN_MAP)
+func test_pause_starts_the_campaign_again_with_its_seed() -> void:
+	var g := await _to(BCampaignState.SCREEN_MAP)
+	var seed_was: int = g.c.seed
 	WorldPanels.layer().open(&"pause")
-	assert_null(WorldPanels.layer().pause_menu.find_child("RestartFight", true, false), "the place cannot: no row")
-	WorldPanels.layer().close_now()
-	var did: Array[String] = []
-	WorldPanels.place().restart_fight = func() -> void: did.append("raid")
-	WorldPanels.place().restart_word = "RAID"
-	WorldPanels.place().restart_campaign = func() -> void: did.append("campaign")
-	WorldPanels.layer().open(&"pause")
-	var menu := WorldPanels.layer().pause_menu
-	var fight := menu.find_child("RestartFight", true, false) as BaseButton
-	var campaign := menu.find_child("RestartCampaign", true, false) as BaseButton
-	fight.pressed.emit()
-	campaign.pressed.emit()
-	assert_eq(did, [] as Array[String], "one press each does nothing")
-	assert_eq((menu.find_child("RestartFightNote", true, false) as CanvasItem).modulate.a, 0.0, "the other row's press takes the first back")
-	assert_eq((menu.find_child("RestartCampaignNote", true, false) as CanvasItem).modulate.a, 1.0)
-	fight.pressed.emit()
-	fight.pressed.emit()
-	assert_eq(did, ["raid"] as Array[String])
+	var again := WorldPanels.layer().pause_menu.find_child("RestartCampaign", true, false) as BaseButton
+	var note := WorldPanels.layer().pause_menu.find_child("RestartCampaignNote", true, false) as CanvasItem
+	assert_false(note.visible)
+	again.pressed.emit()
+	assert_true(note.visible, "the first press only warns")
+	assert_same(game.gs, g)
+	again.pressed.emit()
 	assert_eq(WorldPanels.layer().current, &"", "the panel is gone")
+	assert_not_same(game.gs, g, "a new campaign")
+	assert_eq(game.gs.c.seed, seed_was)
+	assert_eq(game.gs.inputs.size(), 0, "from its beginning")
 
 
 ## For the city's answer: CREW at one person with the pick of their level open, where their photo stands, and what was picked.
@@ -333,6 +326,14 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	var page := WorldPanels.layer().page() as PanelRosterPage
 	var up := page.book.find_child("LevelSticker", true, false) as VerbSticker
 	assert_false(up.disabled)
+	var pencil := page.book.find_child("TalentPencil", true, false) as TalentPencil
+	var seen: Array = []
+	for ids: Array in pencil.talents.values():
+		seen.append_array(ids)
+	assert_eq(seen, g.levels.offer(o.id).map(func(e: Dictionary) -> String: return e["k"]), "each talent of the offer once, in pencil")
+	for id: String in seen:
+		assert_not_null(TalentWheelLook.stencil(id), "%s has its stencil" % id)
+	assert_true(pencil.talents.has(pencil.marked), "the mark stands where the level goes")
 	up.pressed.emit()
 	var pick := page.book.get_node_or_null("TalentPickPanel") as TalentPickPanel
 	assert_not_null(pick, "the pick lies over the page")
@@ -345,6 +346,7 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	await wait_process_frames(2)
 	up = page.book.find_child("LevelSticker", true, false) as VerbSticker
 	assert_true(up.disabled, "none left")
+	assert_eq((page.book.find_child("TalentPencil", true, false) as TalentPencil).marked, "", "no level, no mark")
 	assert_eq(BHqWhy.text(g.levels.why(o.id)), "No level to give: a won run brings one.")
 	WorldPanels.layer().close_now()
 	g.c.levels = 1

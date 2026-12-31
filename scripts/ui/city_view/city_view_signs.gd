@@ -32,6 +32,11 @@ var why := PackedVector2Array()
 var held := false
 ## Places that can be taken but are not shown yet (the first night lights them one after another).
 var veiled: Array[int] = []
+## Places whose lamp would go out by what is pointed at (MOVE IN): shown as they would be.
+var loses: Array[int] = []:
+	set(v):
+		loses = v
+		queue_redraw()
 ## HQ health as shown: a tenth that was bought is still in the air.
 var health := 10
 
@@ -94,13 +99,15 @@ func _draw() -> void:
 	if not model.open and picked == CityViewModel.NOWHERE:  # else a picked place's own name may stand there
 		words(self, tr(THEIR_HQ), px(CityViewModel.THEIRS) + Vector2(24, -2), look.text_name, Palette.TEXT_MID)
 	for id in model.places():
+		if id in loses:
+			continue
 		_beam(px(id), moves.at("lamp%d" % id) * _here(id))
 	for id: int in posts:  # which place a photo belongs to
 		draw_line(px(id), posts[id], Palette.VINYL_EXTRUDE, 9.0, true)
 		draw_line(px(id), posts[id], Palette.STICKER_DIE_CUT, 4.0, true)
 	for id in model.ours:
 		if id != CityViewModel.HOME and px(id).y > look.heat_bar.end.y + 34.0:  # the Heat line stays clear
-			_coin(id, px(id), look.coin_ours, Palette.CELL_ACID)
+			_coin(id, px(id), look.coin_ours * (1.0 + (look.call_grows * moves.at("alarm") if id == hit else 0.0)), Palette.CELL_ACID)
 	if not hq_away:
 		_home(px(CityViewModel.HOME))
 	for id in far():  # its lamp is out, and it says why
@@ -114,6 +121,9 @@ func _draw() -> void:
 		var c := px(id)
 		if _here(id) <= 0.0:
 			continue
+		if id in loses:
+			_coin(id, c, look.coin_ours, Palette.DISABLED)
+			continue
 		if id != picked and id == hot:
 			draw_arc(c, look.coin + 9.0, 0, TAU, 40, Palette.STICKER_SAFE, 3.0, true)
 		var back := picked != CityViewModel.NOWHERE and id != picked
@@ -126,8 +136,8 @@ func _draw() -> void:
 		elif (picked == CityViewModel.NOWHERE and id != leaving) or (id == hot and id != picked):
 			if _here(id) >= 1.0:
 				_label(id, c)
-	if hit != CityViewModel.NOWHERE:  # what they would come for
-		words(self, tr(model.sites[hit]["name"]), px(hit) + Vector2(look.coin_ours + 30.0, -10.0), look.text_name, Palette.TEXT_HI)
+	if hit != CityViewModel.NOWHERE:  # what they would come for: under the ring, their arrow comes from the side
+		words(self, tr(model.sites[hit]["name"]), px(hit) + look.wanted_at, look.text_name, Palette.TEXT_HI, true)
 	for id in model.gone:  # it was ours: no power, no colour
 		var c := px(id)
 		if not model.free.has(id) or _here(id) <= 0.0:
@@ -262,7 +272,7 @@ func _home(at: Vector2) -> void:
 
 ## The light a place stands in, from above: two hard bands.
 func _beam(at: Vector2, strength: float) -> void:
-	if strength <= 0.0 or not get_viewport_rect().grow(look.lamp_reach).has_point(at):  # so far off that a polygon cannot be told from a line
+	if strength <= 0.0 or not _seen(at):
 		return
 	for q: Vector3 in [Vector3(40, 22, 0.2), Vector3(24, 12, 0.24)]:
 		var c := Color(Palette.STICKER_SAFE.lightened(0.45), q.z * strength)

@@ -74,12 +74,16 @@ bool in_room(vec3 p, vec3 eye) {
 	for (int i = 0; i < rooms; i++) {
 		vec3 q = (room_into[i] * vec4(p, 1.0)).xyz;
 		vec4 h = room_half[i];
-		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 0.5) continue;
+		if (abs(q.y) > h.x || abs(q.x) > h.x * 1.6 || q.z < -h.z || q.z > h.x * 2.0) continue;
 		vec3 e = (room_into[i] * vec4(eye, 1.0)).xyz;
 		vec2 w = q.xy;
 		if (q.z < 0.0) {
 			if (e.z <= 0.0) return true; // the eye is in the room
 			w = mix(q.xy, e.xy, q.z / (q.z - e.z));
+		} else if (e.z > q.z) {
+			w = mix(e.xy, q.xy, e.z / (e.z - q.z)); // stone that juts out before the window: one looks and flies in through it
+		} else {
+			continue;
 		}
 		w /= h.xy;
 		if (h.w > 0.5 ? dot(w, w) < 1.0 : max(abs(w.x), abs(w.y)) < 1.0) return true;
@@ -198,7 +202,7 @@ vec3 wet_ground(vec3 p, vec3 d, float lit, vec3 light) {
 			vec2 o = q - middle - vec2(sin(a), -cos(a)) * helix.z * (s == 0 ? 1.0 : -1.0);
 			float side = abs(dot(o, across) + torn), deep = abs(dot(o, flat_r));
 			float hit = (1.0 - smoothstep(1.1, 2.6, side)) * (1.0 - smoothstep(3.0, 16.0, deep));
-			sum = max(sum, mix(light, ICE, step(side, 0.5) * 0.7) * floor(hit * 4.0 + 0.6) / 4.0 * power * (1.0 - float(i) * 0.045));
+			sum = max(sum, mix(mix(LIME * 0.7, light, power), ICE, step(side, 0.5) * 0.7 * power) * floor(hit * 4.0 + 0.6) / 4.0 * mix(0.8, 1.0, power) * (1.0 - float(i) * 0.045));
 		}
 	}
 	float puddle = 0.35 + 0.65 * step(0.42, ws_noise(p.xz * 0.55 + 20.0));
@@ -297,15 +301,17 @@ void fragment() {
 		vec3 glow = mix(mix(vec3(0.16, 1.0, 0.62), vec3(1.0, 0.07, 0.05), alarm[0]), vec3(1.0, 0.62, 0.16), taken);
 		vec2 p = (at.xz - middle) / metre;
 		vec4 own = kind == 4 ? COLOR : vec4(0.13, 0.15, 0.165, 1.0);
-		glow = mix(glow, mix(SOLACE, glow, taken), glass);
-		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, max(taken, min(levels[0], 1.0)), glow);
+		float lamps_on = max(taken, min(levels[0], 1.0)); // while a run climbs here its square is lit whatever burns above: ours where theirs is out
+		glow = mix(glow, mix(mix(LIME, SOLACE, min(levels[0], 1.0)), glow, taken), glass);
+		lamps_on = max(lamps_on, glass);
+		col = deck(p, own.rgb, 1.0 - own.a, tone, ground && own.g > 0.12 && own.g < 0.24, lamps_on, glow);
 	}
 	if (glass > 0.0 && ground && (kind == 4 || at.y < foot + 0.02) && ours.x <= 0.0) {
 		float first = min(levels[0], 1.0);
 		col += glass * wet_ground(at, normalize(at - CAMERA_POSITION_WORLD), 0.62, SOLACE);
 		for (int t = 0; t < 2; t++) { // and what falls down round their feet
 			float d = distance(at.xz, middle + vec2(sin(helix.x), -cos(helix.x)) * helix.z * (t == 0 ? 1.0 : -1.0));
-			col += glass * first * SOLACE * (d < 3.4 ? 0.30 : (d < 5.4 ? 0.14 : (d < 9.0 ? 0.05 : 0.0)));
+			col += glass * mix(LIME * 0.7, SOLACE, first) * (d < 3.4 ? 0.30 : (d < 5.4 ? 0.14 : (d < 9.0 ? 0.05 : 0.0)));
 		}
 	}
 	if (bloom_up.z > 0.0 && kind != 4) {

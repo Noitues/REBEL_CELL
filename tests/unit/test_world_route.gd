@@ -174,12 +174,9 @@ func test_a_room_at_rest_shows_its_own_place_through_its_wall() -> void:
 	for kind: String in rest:
 		var hall := WorldRoom.behind(_world.street, "r2_1", kind, false, "solace")
 		assert_not_null(hall, kind)
-		hall.show_alley("a visit", Vector2(1280, 720), Vector2i(1280, 720))
-		assert_eq(hall.alley != null, kind == "mainframe", "only the shop has the alley: " + kind)
-		if hall.alley != null:
-			# The page finds the sign where the old shop page has it.
-			assert_almost_eq(hall.alley.alley.plate_rect().position.x, MainframeFacade.PLATE.position.x, 1.0)
-			assert_ne(hall.alley.alley.state, &"day", "the World stands at night")
+		hall.show_sign("a visit", Vector2i(1280, 720))
+		assert_eq(hall.sign != null, kind == "mainframe", "only the shop has the sign: " + kind)
+		assert_eq(hall.get_node_or_null(^"Shop") != null, kind == "mainframe")
 		var word: RoomPicture = null
 		for c in hall.get_children():
 			word = c if c.name == &"Word" else word
@@ -252,6 +249,19 @@ func test_every_room_to_choose_says_what_it_is() -> void:
 	assert_false(_view.overlay.target_said, "the last room cannot be chosen yet: the pencil says it")
 	assert_eq(RoomWords.word_of("fight"), "FIGHT")
 	assert_eq(RoomWords.word_of("rest"), "REST")
+
+
+func test_words_shrink_where_the_rooms_stand_close() -> void:
+	var words := _view.overlay.get_node(^"RoomWords") as RoomWords
+	assert_eq(words._room_for([] as Array[String]), 1.0)
+	var ids: Array[String] = []
+	for id: String in _view.run_state()["options"]:
+		if _view.overlay.sticker_pos(id).is_finite():
+			ids.append(id)
+	var k := words._room_for(ids)
+	assert_between(k, RoomWords.LEAST, 1.0)
+	if not ids.is_empty():
+		assert_eq(words._room_for([ids[0], ids[0]] as Array[String]), RoomWords.LEAST, "two rooms in one place: as small as words get")
 
 
 func test_every_campaign_site_has_a_stretch_of_street_of_its_own() -> void:

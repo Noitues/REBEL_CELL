@@ -17,8 +17,8 @@ const PATH := "res://content/config/pause_look.tres"
 ## The two heads, the rows under each and how far apart the rows are.
 @export var again_at := Vector2(56, 18)
 @export var again_rows := Vector2(44, 74)
-@export var leave_at := Vector2(56, 338)
-@export var leave_rows := Vector2(44, 394)
+@export var leave_at := Vector2(56, 226)
+@export var leave_rows := Vector2(44, 282)
 @export var row_step := 112.0
 @export var row_px := 31.0
 @export var row_tilt := -1.0

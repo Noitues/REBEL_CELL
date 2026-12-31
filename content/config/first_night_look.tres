@@ -4,3 +4,5 @@
 
 [resource]
 script = ExtResource("1")
+on = true
+start_word_at = Vector2(212, 54)

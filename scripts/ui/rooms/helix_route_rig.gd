@@ -13,6 +13,7 @@ signal left_standing
 var halls: Dictionary[String, WorldRoom] = {}
 ## The run begins before the gate: the street that runs at it is in the picture and has to stand first.
 var on_street := false
+var _square: HelixSquare
 var _glow: HelixGlow = null
 var _pane: MeshInstance3D = null
 var _signs: Array[HelixSign] = []
@@ -47,6 +48,8 @@ func _raise() -> void:
 	var metre := world.look.metre
 	_glow = HelixGlow.new(world.core, metre)
 	world.add_place(_glow)
+	_square = HelixSquare.new(world.core, metre)
+	world.add_place(_square)
 	_hang_signs()
 	_close_crown()
 	for id: String in room_ids():
@@ -66,6 +69,7 @@ func _raise() -> void:
 	_windows.halls = halls.duplicate()
 	_windows.glow = _glow
 	_windows.signs = _signs.duplicate()
+	_windows.square = _square
 	_windows.look(_hall_id)
 	for id: String in _light:
 		_show_room(id)
@@ -187,11 +191,11 @@ func _show_room(id: String) -> void:
 	halls[id].set_door(room_door_of(id))
 
 
-## How much brighter than in a street a room is from out here; one with a lit view behind it (the shop's) has light enough of its own.
+## How much brighter than in a street a room is from out here; the shop's sign has light enough of its own.
 func _shine_of(id: String) -> float:
 	var on := HelixRouteData.helix()
 	var k := float(on["offered"] if id in _offered else on["shine"])
-	return k * float(on["view"]) if halls[id].alley != null else k
+	return k * float(on["view"]) if halls[id].rest.has("shop") else k
 
 
 func set_room_bare(id: String, bare: bool) -> void:

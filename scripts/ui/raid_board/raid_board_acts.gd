@@ -15,7 +15,7 @@ extends RefCounted
 ##   or      acts that others of its kind do instead: they take turns by their number
 ##   late    up to so many seconds later for this one or that one, after the blow
 
-const TABLE: Array[Dictionary] = [RaidBoardActsHold.ACTS]
+const TABLE: Array[Dictionary] = [RaidBoardActsHold.ACTS, RaidBoardActsPlay.ACTS]
 ## Acts of any kind: it stops; what held it lets go; it goes on.
 const STOP := "STOP"
 const FREE := "FREE"
@@ -137,6 +137,15 @@ static func blend(a: Dictionary, b: Dictionary, share: float) -> Dictionary:
 			out[c] = (a.get(c, Vector3.ZERO) as Vector3).lerp(b.get(c, Vector3.ZERO), share)
 		else:
 			out[c] = lerpf(a.get(c, 0.0), b.get(c, 0.0), share)
+	return out
+
+
+## Pose `more` on top of pose `a`.
+static func both(a: Dictionary, more: Dictionary) -> Dictionary:
+	if more.is_empty():
+		return a
+	var out := a.duplicate()
+	_add(out, more, 1.0)
 	return out
 
 

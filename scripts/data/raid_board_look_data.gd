@@ -90,10 +90,11 @@ const ZONES := 3
 @export var tier_back: float = 7.0
 @export var tier_high: Vector2 = Vector2(7, 16)
 @export var tier_least: float = 24.0
-@export var detail_far: float = 350.0
+## So far (metres) round the raid the city is built with all its houses: beyond the panels on both sides.
+@export var detail_far: float = 860.0
 @export var shadow: Vector2 = Vector2(0.75, -0.4)
 ## How much of its light the city keeps far from the raid's streets, and over how many metres it falls to that.
-@export_range(0.0, 1.0) var far_light: float = 0.22
+@export_range(0.0, 1.0) var far_light: float = 0.7
 @export var far_fall: float = 800.0
 
 @export_group("Blueprint")
@@ -215,6 +216,8 @@ const ZONES := 3
 ## The light a unit's machine throws on the street, in its corporation's vehicle colour (ART_BIBLE 2.4), and how wide.
 ## How far a torch reaches in a blackout (metres).
 @export var torch_far: float = 165.0
+## What the shops shine in, on the side of a unit that is turned to them.
+@export var tubes: Array[Color] = [Color("#ff2f8e"), Color("#2dffa0"), Color("#ff2f8e")]
 @export var pool_color: Color = Color(0.42, 1.0, 0.16)
 @export var pool_wide: float = 92.0
 @export_range(0.0, 1.0) var pool_strength: float = 0.05
@@ -301,6 +304,15 @@ const ZONES := 3
 ## On the map the streets this near (metres) to a unit, a trap or the site they go for shine; the others keep this share of their line.
 @export var heed_reach: float = 210.0
 @export_range(0.0, 1.0) var heed_least: float = 0.45
+## From above the picture keeps this air (px at 1080: left, top, right, bottom) round what the raid is about beside the panels, for the signs over and
+## the names under a corner; it is at least `frame_least` metres wide there; it goes nearer only when that shows `frame_slack` less of the city; and
+## it takes its time (seconds).
+@export var frame_air: Vector4 = Vector4(70, 120, 70, 70)
+@export var frame_least: float = 1300.0
+@export_range(0.0, 1.0) var frame_slack: float = 0.12
+@export var frame_seconds: float = 1.6
+## A step of the player's looks is only taken when it is narrower than this share of the picture from above.
+@export_range(0.0, 1.0) var look_worth: float = 0.8
 ## How wide (metres) what the player looks at is, a step of the wheel each.
 @export var look_steps: PackedFloat32Array = [1100.0, 560.0, 200.0]
 ## Down in the street: the camera sinks and turns when what it shows is narrower than y metres, and is all the way down at x.
@@ -332,6 +344,14 @@ const ZONES := 3
 @export var near_zoom: Vector2 = Vector2(1.35, 2.1)
 ## Seconds a sticker takes to slap down, and to peel off when it is sprung.
 @export var slap_seconds: float = 0.22
+## A piece worth a look pulses: by this share of its size, so many times a second.
+@export var hint_grows: float = 0.22
+@export var hint_beats: float = 1.1
+## A few marker words at a place: how large (px at 1080), how long they stand (seconds, and more for each letter), and how long they take to go.
+@export var words_px: float = 38.0
+@export var words_seconds: float = 1.6
+@export var words_letter_seconds: float = 0.045
+@export var words_fade_seconds: float = 0.35
 @export var peel_seconds: float = 0.32
 ## A hit: how long its light stands before the effect runs (seconds), how long it all takes, how wide the light falls (metres), how far
 ## it knocks the camera (px at 1080).

@@ -73,6 +73,8 @@ const CONFIG_PATH := "res://content/config/practice_look.tres"
 ## Where the tag hangs while we practise (its middle), and its share of the sticker's size.
 @export var tag_at: Vector2 = Vector2(400, 32)
 @export var tag_size: float = 0.5
+## Seconds in which the fight is laid over the room, and goes.
+@export var deal_seconds: float = 0.25
 
 
 ## What is wrong with it, by name (empty: nothing).

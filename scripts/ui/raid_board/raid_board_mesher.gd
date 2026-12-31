@@ -434,7 +434,7 @@ func _fill(model: RaidBoardModel, detail: Rect2, stand: Array[Array]) -> Array[A
 				for y in floori(box.size.y / step.y):
 					n += 1
 					var spot := turned * (box.position + (Vector2(x, y) + Vector2.ONE * 0.5) * step)
-					if RaidBoardEffects.luck(n) < (look.fill_open if part == 0 else look.yard_open) or not _near.has(Vector2i((spot / CELL).floor())):  # the rest is never seen from close
+					if RaidBoardEffects.luck(n) < (look.fill_open if part == 0 else look.yard_open) or (part == 1 and not _near.has(Vector2i((spot / CELL).floor()))):  # what yards hold is never seen from close
 						continue
 					var size := step * (0.82 + 0.16 * RaidBoardEffects.luck(n + 17))
 					var foot := turned * PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
@@ -799,6 +799,7 @@ func _post(foot: Vector2, d: Vector2, out: Vector2, reach: Vector2, low: float, 
 	_box(ring, low, high, Palette.VINYL_INK, 0.0, 0.0, 0.0)
 	for v in range(from, _verts.size()):
 		_uv2[v] = Vector2(kind, 0)
+		_uv[v] = foot  # all of a lamp goes when it would hide a unit
 
 
 ## The shadow a building `up` metres high casts on the ground: its foot swept along the light.

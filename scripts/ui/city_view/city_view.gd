@@ -16,8 +16,8 @@ signal site_picked(site: int)
 signal pulled_out(person: int)
 ## A photo that is already chosen was clicked again: the crew panel's file.
 signal person_opened(person: int)
-## HQ (0) or MARKET (1) beside the hand was pressed (`CityHand.doors`).
-signal door_pressed(door: int)
+## The market is asked for, which is not in the hand (`CityHand.only_people`).
+signal market_pressed
 
 const GO := "JACK IN" # TR
 const PULL_OUT := "PULL OUT  +%d HEAT" # TR
@@ -58,6 +58,8 @@ var _wakes: Dictionary = {}  # district -> where its waking starts (metres)
 var _down_at := Vector2.ZERO
 var _route_of := CityViewModel.NOWHERE
 var _dashes: Array[PackedVector2Array] = []
+var _alarmed := CityViewModel.NOWHERE  # the place whose raid has been announced
+var _cut_at := Vector3.ZERO  # where the camera stood when the dashes were laid
 var _tip := ""
 var _tip_at := Vector2.ZERO
 var _dirty := true
@@ -310,6 +312,13 @@ func _raid() -> Dictionary:
 	return model.raid if not model.raid.is_empty() else model.raid_of(choice.site)
 
 
+## The way of the raid at hand is known now: it is drawn from its start.
+func draw_way_again() -> void:
+	_route_of = CityViewModel.NOWHERE
+	moves.put("raid", 0.0)
+	moves.go("raid", 1.0, look.raid_after.y - look.raid_after.x)
+
+
 ## Somebody else draws the raid at hand: its way, its ring, the name.
 func _told() -> bool:
 	return model != null and model.raid.get("told", false)
@@ -374,6 +383,7 @@ func _apply() -> void:
 		verb.position = look.verb_at - Vector2(verb.size.x, verb.size.y * 0.5)
 		verb.slap()
 	marks.hit = int(_raid().get("to", CityViewModel.NOWHERE)) if moves.at("raid") >= 1.0 and not _told() else CityViewModel.NOWHERE
+	_alarm()
 	marks.held = hand.held != NOBODY
 	if moves.at("leaving") <= 0.0:
 		marks.leaving = CityViewModel.NOWHERE
@@ -390,6 +400,19 @@ func _apply() -> void:
 	marks.queue_redraw()
 	_draw_plan()
 	_over.queue_redraw()
+
+
+## Red light flares on the place they want, once for a raid: when the pencil has drawn their way to it.
+func _alarm() -> void:
+	if model.raid.is_empty():
+		_alarmed = CityViewModel.NOWHERE
+		moves.put("alarm", 0.0)
+	elif _alarmed != int(model.raid["to"]) and marks.hit == int(model.raid["to"]) and not (model.raid.get("way", PackedVector2Array()) as PackedVector2Array).is_empty():
+		_alarmed = marks.hit
+		if not _instant():
+			moves.go("alarm", 1.0, look.alarm_seconds * 0.25)
+			moves.then("alarm", 0.0, look.alarm_seconds * 0.75)
+	stage.set_alarm(_alarmed, look.alarm_light * moves.at("alarm"))
 
 
 ## What is open flares once, from our HQ outward: here somebody can go now.
@@ -459,9 +482,10 @@ func _draw_plan() -> void:
 	var raid := _raid() if not _told() else {}
 	var share := moves.at("raid")
 	if not raid.is_empty() and share > 0.0:
-		if _route_of != int(raid["to"]):
+		if _route_of != int(raid["to"]) or _cut_at != _pose:  # it lies on the ground, also while the camera moves
+			_cut_at = _pose
 			_route_of = int(raid["to"])
-			_dashes = _cut(raid.get("way", PackedVector2Array()))
+			_dashes = _cut(raid.get("way", PackedVector2Array()), marks.px(_route_of))
 		var n := ceili(share * _dashes.size())
 		for i in n:
 			var dash: Array[PackedVector2Array] = [_dashes[i]]
@@ -494,20 +518,19 @@ func _dashed(a: Vector2, b: Vector2) -> Array[PackedVector2Array]:
 	return out
 
 
-## The raid's way (metres) as dashes on the screen, from where it comes into sight to just short of its target.
-func _cut(way: PackedVector2Array) -> Array[PackedVector2Array]:
+## The raid's way (metres) as dashes on the screen, from where it comes into sight to just short of the sign at `end`: the streets lead round it.
+func _cut(way: PackedVector2Array, end: Vector2) -> Array[PackedVector2Array]:
 	var pts := PackedVector2Array()
 	var seen := Rect2(Vector2.ZERO, size).grow(-26.0)
 	for p in way:
 		var q := stage.pixel(p)
+		if pts.size() > 1 and q.distance_to(end) < look.way_short:
+			break
 		if (pts.is_empty() and seen.has_point(q)) or (not pts.is_empty() and q.distance_to(pts[-1]) > look.dash.y):
 			pts.append(q)
 	var out: Array[PackedVector2Array] = []
 	if pts.size() < 2:
 		return out
-	var end := stage.pixel(way[-1])
-	while pts.size() > 2 and pts[-1].distance_to(end) < 36.0:
-		pts.remove_at(pts.size() - 1)
 	pts = PencilShapes.chaikin(pts)
 	var dash := PackedVector2Array([pts[0]])
 	var run := 0.0
@@ -612,7 +635,6 @@ func _point(e: InputEventMouseMotion) -> void:
 		var posted := hand.photo_at(e.position)
 		hand.hot_posted = posted if posted >= 0 and posted != choice.person else -1
 		hand.hot = hand.slot_at(e.position)
-		hand.hot_door = hand.tab_at(e.position)
 		_tip = ""
 		if hand.hot_posted >= 0 and pulling == NOBODY:
 			var r := hand.photos[hand.hot_posted].area()
@@ -631,10 +653,7 @@ func _press(at: Vector2) -> void:
 	hand.pointer = at
 	var tab := hand.tab_at(at)
 	if tab >= 0:
-		if hand.doors:
-			door_pressed.emit(tab)
-		else:
-			show_market(tab == 1)
+		show_market(tab == 1)
 		return
 	var slot := hand.slot_at(at)
 	if slot >= 0:
@@ -737,8 +756,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_BACKSPACE:
 			undo()
 		KEY_TAB:
-			if hand.doors:
-				door_pressed.emit(1)
+			if hand.only_people:
+				market_pressed.emit()
 			else:
 				show_market(not choice.market)
 		KEY_LEFT, KEY_RIGHT:

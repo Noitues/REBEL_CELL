@@ -1,26 +1,25 @@
 class_name RoomPicture
 extends SubViewport
-## A flat picture that a hall of the World shows in its back wall (`WorldRoom`, `route_room.gdshader`): the shop's back alley with its live MAINFRAME
-## sign and its rain, seen through the opening, or a word of ours in grease pencil on the plates. A child of its hall, gone with it. View only.
+## A flat picture that a hall of the World shows on its back wall (`WorldRoom`, `route_room.gdshader`): the shop's MAINFRAME sign in light, or a word of ours
+## in grease pencil on the plates. A child of its hall, gone with it. View only.
 
-## The alley in it, null in a written word.
-var alley: MainframeFacade = null
+## The sign in it, null in a written word.
+var sign: MainframeSign = null
 
 
-## The back alley, laid out like a page `page` large (the canvas' own pixels) and drawn `pixels` large. `key` = the visit: which of its nights.
-static func of_alley(key: String, page: Vector2, pixels: Vector2i) -> RoomPicture:
+## The shop's sign, lit, its plate `high` px high. `key` = the visit: which of its takeovers it would play.
+static func of_sign(key: String, high: int) -> RoomPicture:
 	var out := RoomPicture.new()
-	out.name = "Alley"
-	out.size = pixels.max(Vector2i.ONE)
-	out.size_2d_override = Vector2i(page)
-	out.size_2d_override_stretch = true
-	out.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	# The World stands at night: never the alley by day.
-	var state := MainframeFacade.state_for(key)
-	out.alley = MainframeFacade.new(&"night" if state == &"day" else state)
-	out.alley.sign.sequence_index = absi(key.hash()) % MainframeSign.SEQUENCE_ORDER.size()
-	out.alley.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	out.add_child(out.alley)
+	out.name = "Sign"
+	var plate := MainframeSign.plate_rect()
+	out.size = Vector2i(roundi(plate.size.x * high / plate.size.y), high)
+	out.sign = MainframeSign.new()
+	out.sign.sequence_index = absi(key.hash()) % MainframeSign.SEQUENCE_ORDER.size()
+	out.add_child(out.sign)
+	out.sign.ready.connect(func() -> void:  # once it is in the tree, or it takes its own least size again
+		out.sign.custom_minimum_size = Vector2.ZERO
+		out.sign.fit_plate(Rect2(Vector2.ZERO, out.size))
+		out.sign.settle())
 	return out
 
 

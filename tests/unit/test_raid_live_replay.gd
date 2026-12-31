@@ -3,12 +3,11 @@ extends GutTest
 
 const DIR := "res://tools/raid_board_lab/fixtures/"
 const RULES := preload("res://content/config/raid_b.tres")
-const PATIENCE := 900
-## The frames after the raid belong to the campaign, not to the raid's rules.
+const NUMBERS := preload("res://content/config/raid_b_after.tres")
+## Seconds of game time a wait for the rules may take (see test_raid_live).
+const PATIENCE := 120.0
 ## What the recording still says of a unit that is out, and the rules clear: nobody draws it.
 const GONE := ["hold", "by", "back", "way_back"]
-## What the campaign adds to the result when the raid is closed (closeRaid): not the raid's rules.
-const CLOSED := ["hq", "lost_upgrade", "people", "places", "holds"]
 const AFTER := ["gain", "gained", "keep", "kept"]
 
 
@@ -21,6 +20,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 	var live: RaidLive = add_child_autofree(RaidLive.new())
 	var refused: PackedStringArray = []
 	live.refused.connect(func(why: String) -> void: refused.append(why))
+	live.after = RaidLiveAfter.new(judge.ground, _stand(judge.order_of(order)), func(_s: RaidBStand) -> Array: return [2, true])
 	live.open(RaidB.open(judge.order_of(order), judge.ground, RULES), view, RaidBoardCity.read(DIR + "city.json"), RaidBoardBook.read(DIR + "book.json"))
 	for k: String in ["corners", "streets", "sites", "targets", "places", "features", "joins", "crew", "evidence"]:
 		assert_eq(_text(live.model.data[k]), _text(told[k]), "the ground: %s" % k)
@@ -32,10 +32,7 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 		if i > 0:
 			var move := RaidMoves.between(frames[i - 1], frames[i])
 			live.play(move)
-			for n in PATIENCE:
-				if not live.is_busy():
-					break
-				await get_tree().process_frame
+			await BoundedWait.until(get_tree(), func() -> bool: return not live.is_busy(), PATIENCE)
 			if not refused.is_empty() or live.model.frames.size() != i + 1:
 				fail_test("frame %d, %s: %s, %d frames" % [i, move, refused, live.model.frames.size()])
 				return
@@ -46,6 +43,48 @@ func test_the_late_raid_is_the_same_by_the_rules() -> void:
 		same += 1
 	assert_eq(same, 69, "from the first post to the end")
 	assert_eq(live.raid.state.phase, RaidBState.Phase.DONE)
+	live.play({"do": "step"})
+	await BoundedWait.until(get_tree(), func() -> bool: return live.model.frames.size() > same, PATIENCE)
+	var plays: Array = live.model.frames[-1].get("keep", [])
+	var foam := plays.find_custom(func(q: Dictionary) -> bool: return q["piece"] == "FOAM")
+	assert_eq(_text(plays[foam] if foam >= 0 else null), _text(frames[same]["keep"][0]), "FUSE's FOAM may stay where it lay")
+	watch_signals(live)
+	live.play({"do": "keep", "play": foam})
+	assert_eq(live.after.aftermath.stand.lasting.back()["kind"], "RUBBLE", "and it stays")
+	assert_eq(live.model.frames[-1]["phase"], "kept")
+	live.play({"do": "step"})
+	await get_tree().process_frame
+	assert_signal_emitted(live, "left", "one is all this raid allows")
+	assert_eq(live.moves.size(), same, "all the player did, in order")
+	assert_eq(live.moves[-1]["do"], "keep")
+	var again := RaidB.open(judge.order_of(order), judge.ground, RULES)
+	var kept: Array[Dictionary] = []
+	kept.assign(JSON.parse_string(JSON.stringify(live.moves)))
+	assert_eq(RaidBInput.replay(again, kept), "", "the saved moves alone")
+	assert_eq(again.state.phase, RaidBState.Phase.DONE)
+	RaidBAfter.count(NUMBERS, again.state, Array(NUMBERS.titles.keys(), TYPE_STRING, &"", null))
+	assert_gt(_plays(live.raid.state)[4].size(), 0, "there are plays to compare")
+	assert_eq(_plays(again.state), _plays(live.raid.state), "give the same raid again, without board and looks ahead")
+
+
+## How the raid ended and what every act of ours bought that may leave something; a raid of a save notes no others, and counts these when asked. What an act gained us (`bought`) is only for the live report.
+static func _plays(s: RaidBState) -> Array:
+	return [s.evidence, s.steps, s.result.cost, s.combos.size(), s.plays.filter(func(p: RaidBPlay) -> bool: return NUMBERS.leaves.has(p.piece)).map(func(p: RaidBPlay) -> Array: return [p.piece, p.corner, p.street, p.lost, p.out, p.crowd, p.units])]
+
+
+## The campaign the raid was made from, as far as the recording says.
+static func _stand(o: RaidBOrder) -> RaidBStand:
+	var s := RaidBStand.new()
+	s.held = o.held
+	s.open = o.open
+	s.wanted = o.streets.target
+	s.raids = o.raid
+	s.lasting = o.lasting
+	s.crew = o.crew
+	s.upgrades = o.upgrades
+	s.hq = o.hq
+	s.campaign_seed = o.world.seed_number
+	return s
 
 
 ## The fields in which two frames are not the same, with both values.
@@ -68,8 +107,6 @@ static func _bare(f: Dictionary) -> Dictionary:
 	for u: Dictionary in out["units"]:
 		for k: String in GONE if u["out"] else []:
 			u.erase(k)
-	for k: String in CLOSED:
-		(out["result"] as Dictionary).erase(k)
 	return out
 
 

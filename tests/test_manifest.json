@@ -1,6 +1,10 @@
 {
 	"about": "Measured seconds per test script (median of runs) for tools/run_tests.py shard balancing, and each script's tier: fast = the iteration tier, full = only in the full suite, importer = the Campaign B importer (tools/import_b, runs in the full suite and with --tier importer), deferred = text scale > 1.0 / high contrast / gamepad / colour-blind scripts, skipped by every default run (run_tests.py --tier deferred runs only them). Every test script is listed exactly once (test_suite_integrity.gd). See docs/TEST_SUITE.md.",
 	"scripts": {
+		"res://tests/integration/test_b_run_end_at_hq.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_city_page.gd": {
 			"seconds": 12.0,
 			"tier": "fast"
@@ -549,6 +553,10 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fw_wheel_parts.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb6_wheel_svg.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
@@ -925,24 +933,8 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_s8b_hq_flow.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_b7_end_screen.gd": {
 			"seconds": 30.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_platter.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_circuit_wires.gd": {
-			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_b_hq_integrity_art.gd": {
-			"seconds": 10.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_dock.gd": {
@@ -1549,14 +1541,6 @@
 			"seconds": 2.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_hq1_circuit_router.gd": {
-			"seconds": 5.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_hq4_right_stack.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_pz2l4_netrun_look.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1773,6 +1757,18 @@
 			"seconds": 11.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_fw_wedge_store.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_first_uses.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_no_stutter.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_world.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
@@ -1865,7 +1861,15 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_panels_port_rules.gd": {
+			"seconds": 12.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_hq_table.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_panels_port.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
 		},
@@ -1934,7 +1938,7 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_raid.gd": {
-			"seconds": 4.0,
+			"seconds": 75.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_left.gd": {
@@ -1957,10 +1961,6 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_b_run_end_at_hq.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
 		"res://tests/integration/test_b_run_end.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
@@ -1981,24 +1981,48 @@
 			"seconds": 25.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_b_bag.gd": {
-			"seconds": 20.0,
+		"res://tests/unit/test_raid_b_campaign.gd": {
+			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_b_raid_long.gd": {
+			"seconds": 160.0,
+			"tier": "full"
+		},
+		"res://tests/unit/test_raid_b_warnings.gd": {
+			"seconds": 4.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_b_fought.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_raid_b_campaign.gd": {
+		"res://tests/unit/test_raid_from_city.gd": {
 			"seconds": 25.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_panels_port_rules.gd": {
-			"seconds": 12.0,
+		"res://tests/unit/test_raid_b_bag.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
-		"res://tests/integration/test_panels_port.gd": {
+		"res://tests/unit/test_b_doors.gd": {
 			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_first_start.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_b_save_slots.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_campaign.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_end_to_title.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		}
 	}

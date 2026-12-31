@@ -1,6 +1,6 @@
 class_name RaidBoardShutWays
 extends MeshInstance3D
-## The streets of the blueprint nobody gets through, shut in this raid: they lose their light, only a broken line is left between two crossings.
+## The streets of the blueprint that are closed in this raid: they lose their light, only a broken line is left between two crossings.
 
 var _of: Array[int] = []
 
@@ -22,6 +22,17 @@ static func of(f: Dictionary) -> Array[int]:
 	for q: Array in f.get("closed_streets", []):
 		if not out.has(int(q[0])):
 			out.append(int(q[0]))
+	IdSort.sort_ids(out)
+	return out
+
+
+## The streets of frame `f` that are drawn dark: those nobody gets through, and those with a roadblock in them that stands. A truck may still ram
+## that one; the line tells where the way is not free.
+static func dark(f: Dictionary) -> Array[int]:
+	var out := of(f)
+	for e: float in f.get("roadblocks", []):
+		if not out.has(int(e)):
+			out.append(int(e))
 	IdSort.sort_ids(out)
 	return out
 

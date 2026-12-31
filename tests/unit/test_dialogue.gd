@@ -32,6 +32,12 @@ func test_every_site_raid_and_threshold_has_a_line() -> void:
 	assert_not_null(Dialogue.line("dj"))
 
 
+func test_an_abandoned_campaign_has_lines_against_every_corporation() -> void:
+	for corp: StringName in [&"solace", &"meridian", &"halcyon", &"orbital"]:
+		for key in ["stopped", "stopped_whole"]:
+			assert_not_null(Dialogue.line(key, RC.Voice.DISPATCH, corp), "%s for %s" % [key, corp])
+
+
 func test_line_choice_is_deterministic_and_salted() -> void:
 	var a := Dialogue.line("bark:perfect", RC.Voice.STREET_MERC, &"", &"breaker", 1)
 	var b := Dialogue.line("bark:perfect", RC.Voice.STREET_MERC, &"", &"breaker", 1)

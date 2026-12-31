@@ -48,6 +48,12 @@ const LOOK_ON := 9.0
 ## A name keeps this far under the top bar.
 const NAME_CLEAR := 26.0
 ## Who was turned round runs so far (metres) at once, at so many metres a second, each so many seconds after the one before.
+## The ring round a trap or a site, in its own sizes; how far a unit's symbol reaches with its edge (its own radii); how much a ring has to be larger than
+## a square to go round its corners, and the air between (px at 1080).
+const TRAP_RING := 1.7
+const UNIT_EDGE := 1.3
+const ROUND_CORNERS := 1.2
+const RING_AIR := 4.0
 ## At the end their symbols step back this far on the map: the site is what counts then.
 const AFTERWARDS := 0.35
 ## Up close a sprung sticker flies off from there beside it (its radii), so much further by the time it is gone.
@@ -129,6 +135,8 @@ var carried := Vector2.INF
 var still := true
 ## Whom the event at hand catches, or is about to (unit ids), the first one first.
 var caught: Array[int] = []
+## The piece of ours that is worth a look now (`hint`), as `pointed`.
+var hinted: Dictionary = {}
 ## What a part has not put on the board yet (ROUTES, RINGS, PLACES, PIECES, POSTS): it is not there for anybody.
 var missing: Array[StringName] = []
 ## Unit id -> the share of its size its symbol has on the map; who is not in it is as large as ever.
@@ -146,6 +154,8 @@ var _looped := 0  # how many units have a loop round them, or are due one
 var _went := false  # somebody walks, or walked, in this frame
 var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds since that unit was reached
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
+## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
+var lamp_leans: Dictionary = {}
 var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
 var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark under it
 var _now: Dictionary = {}
@@ -186,6 +196,7 @@ var _over := Control.new()
 var _icons := Control.new()
 ## A combo's circle and word: over the units it caught.
 var _call: PencilSet
+var _rings: PencilSet  # round who and what a piece of ours is about: under the symbols, so none is crossed out by it
 ## The pencil line of their way in; the beads that count how long they are held.
 var route: RaidBoardRoute
 var beads: RaidBoardBeads
@@ -233,6 +244,7 @@ func _init(p_look: RaidBoardLookData, p_stage: RaidBoardStage) -> void:
 	add_child(_under)
 	_pencil = PencilSet.under(self)
 	add_child(_over)
+	_rings = PencilSet.under(self)
 	add_child(_icons)
 	hits = RaidBoardHits.new(look, stage)
 	add_child(hits)
@@ -260,7 +272,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	_now = f
 	_late = {}
 	_walk_each = 0.0
-	rings = _rings_of(f)
+	rings = to_come(f)
 	_walks.clear()
 	_cleared = false
 	_walked = 1.0
@@ -306,7 +318,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.works.show_frame(f, jump or Settings.reduce_motion)
 	heaps.turn(jump)
 	stage.set_light(f)
-	stage.shut_ways(RaidBoardShutWays.of(f))
+	stage.shut_ways(RaidBoardShutWays.dark(f))
 	first = _nearest(f)
 	_charges.clear()
 	if hits.striking():
@@ -823,7 +835,7 @@ func _doom(before: Dictionary, f: Dictionary) -> void:
 		var from := model.corners[int(stood[id]["corner"])]
 		if stage.near() > 0.5:
 			from = _spots.get(id, from)
-		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": look.drop_seconds if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
+		_doomed.append({"unit": stood[id], "from": from, "to": from, "t": 0.0, "hit": stage.props.boxes.takes if box >= 0 else 0.0, "boxed": box >= 0, "far": false})
 		if box < 0 and stage.near() > 0.5:
 			for p in parts:
 				var falls := p.falls(stood[id], f)
@@ -889,7 +901,11 @@ func _break(q: Dictionary) -> void:
 	if stage.near() > 0.5 and stage.figures.break_up(int(u["id"]), u["kind"], _tint(u), look.crushed if q["boxed"] else 1.0, q.get("falls", {})):
 		return
 	var r := look.unit_px * k() / stage.px(1.0) * look.metre
-	stage.bits.burst(stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"])), r * look.symbol_bit_high, r * look.symbol_bit_far)
+	var spots := stage.bits.of_symbol(u["kind"], _world(q["to"]), r, stage.figures.facing, _tint(u), int(u["id"]))
+	if q["boxed"]:  # out from under it, all at the blow
+		for spot in spots:
+			spot["after"] = 0.0
+	stage.bits.burst(spots, r * look.symbol_bit_high, r * look.symbol_bit_far * (look.number(&"MAP_BITS_FAR") if q["boxed"] else 1.0))
 
 
 func _world(p: Vector2) -> Vector3:
@@ -1042,7 +1058,7 @@ func ring_at(g: int) -> Vector2:
 
 
 ## The groups that are still to come and that the player knows of.
-func _rings_of(f: Dictionary) -> Array[int]:
+func to_come(f: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	var known: Array = f.get("groups_known", [])
 	for u: Dictionary in f["units"]:
@@ -1157,6 +1173,7 @@ func lay() -> void:
 func _lay_pencil() -> void:
 	_pencil.begin()
 	_call.begin()
+	_rings.begin()
 	if _now["phase"] != "done" and not missing.has(ROUTES):
 		route.write(_pencil)
 	for g in rings if not missing.has(RINGS) else [] as Array[int]:
@@ -1183,22 +1200,30 @@ func _lay_pencil() -> void:
 	var here := "%s%d" % [pointed["what"], int(pointed["id"])]
 	if here != _hot:  # one ring at a time: the last one is gone at once
 		_hot = here
-		_call.drop("hot")
+		_rings.drop("hot")
 		_call.drop("bad")
 	if pointed["what"] != "":
 		var at := spot_of(pointed)
 		if pointed["ok"]:
-			_call.circle("hot", at, Vector2.ONE * (look.site_px if pointed["what"] == "site" else look.trap_px) * 1.7 * k(), GreasePencilMark.Ink.PLAN, 5)
+			if pointed["what"] == "corner" and stage.near() < 0.5:
+				_ring_corner("hot", int(pointed["id"]), 5, look.trap_px * TRAP_RING)
+			else:
+				_rings.circle("hot", at, Vector2.ONE * (look.site_px if pointed["what"] == "site" else look.trap_px) * TRAP_RING * k(), GreasePencilMark.Ink.PLAN, 5)
 			_ring_units(pointed["us"])
 		else:
 			var r := look.trap_px * BAD_R * k()
 			_slash("bad", at, r)
+	elif not hinted.is_empty():
+		_ring_units(hinted["us"])
+		if hinted["what"] != "corner":  # no sticker of ours lies there to pulse
+			_rings.circle("hot", spot_of(hinted), Vector2.ONE * look.trap_px * TRAP_RING * k(), GreasePencilMark.Ink.PLAN, 5)
 	if struck != "":
 		for i in (model.data["sites"] as Array).size():
 			if RaidBoardModel.who_at(_now, i) == struck:
 				_slash("struck", _held_at(i) - Vector2(0, look.beacon_px * k()), look.beacon_px * 0.45 * k())
 	_pencil.end()
 	_call.end()
+	_rings.end()
 
 
 ## Where whoever holds site `i` stands (px): over its sign, or up close on the roof of its house.
@@ -1217,14 +1242,50 @@ func _slash(key: String, at: Vector2, r: float) -> void:
 ## A pencil ring round every place where units of `us` stand: whom the piece would catch.
 func _ring_units(us: Array) -> void:
 	var done := {}
+	var ids: Array[int] = []
+	ids.assign(us)  # a recording has floats, the rules have whole numbers
 	for u: Dictionary in _now["units"]:
 		var n := int(u["corner"])
-		if us.has(u["id"]) and stage.near() > 0.5:  # up close each stands by itself, beside its corner
+		if not ids.has(int(u["id"])):
+			continue
+		if stage.near() > 0.5:  # up close each stands by itself, beside its corner
 			if _spots.has(int(u["id"])):
-				_call.circle("us_%d" % int(u["id"]), stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)), Vector2.ONE * stage.px(look.body_high * stage.bulk * 0.7), GreasePencilMark.Ink.PLAN, n)
-		elif us.has(u["id"]) and n >= 0 and not done.has(n):
+				_rings.circle("us_%d" % int(u["id"]), stage.pixel(_spots[int(u["id"])]) - Vector2(0, stage.px(look.body_high * stage.bulk * 0.4)), Vector2.ONE * stage.px(look.body_high * stage.bulk * 0.7), GreasePencilMark.Ink.PLAN, n)
+		elif n >= 0 and not done.has(n):
 			done[n] = true
-			_call.circle("us%d" % n, _at(n), Vector2.ONE * look.unit_px * 2.0 * k(), GreasePencilMark.Ink.PLAN, n)
+			_ring_corner("us%d" % n, n, n, 0.0)
+
+
+## A pencil ring round the outside of all that lies and stands on corner `n`, and at least `least` (px at 1080) from its middle.
+func _ring_corner(key: String, n: int, seed: int, least: float) -> void:
+	var at := _at(n)
+	var box := Rect2(at, Vector2.ZERO).grow(least * k())
+	var full := least > 0.0
+	for u: Dictionary in _now["units"]:
+		if u["out"] or int(u["corner"]) != n:
+			continue
+		var slot := heaps.slot(int(u["id"]), 1.0)
+		var it := Rect2(heaps.at(n) + Vector2(slot.x, slot.y), Vector2.ZERO).grow(look.unit_px * UNIT_EDGE * slot.z * k())
+		box = box.merge(it) if full else it
+		full = true
+	if (_now["traps"] as Array).any(func(t: Dictionary) -> bool: return int(t["corner"]) == n):
+		box = box.merge(Rect2(at, Vector2.ZERO).grow(look.trap_px * RaidBoardHeaps.TILE * k()))
+	var half := box.size * 0.5
+	_rings.circle(key, box.get_center(), (half * lerpf(1.0, ROUND_CORNERS, clampf(minf(half.x, half.y) / maxf(half.x, half.y), 0.0, 1.0))).max(Vector2.ONE * look.unit_px * k()) + Vector2.ONE * RING_AIR * k(), GreasePencilMark.Ink.PLAN, seed)
+
+
+## The piece at `t` (a target with the ids in its reach as `us`) is worth a look now: it pulses, and those in its reach have the light they have
+## when it is pointed at. Empty: none is.
+func hint(t: Dictionary) -> void:
+	hinted = t
+	_lay_pencil()
+
+
+## How much larger the piece at `what` `id` is drawn now.
+func _pulse(what: String, id: int) -> float:
+	if hinted.is_empty() or hinted["what"] != what or int(hinted["id"]) != id:
+		return 1.0
+	return 1.0 + look.hint_grows * (0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU * look.hint_beats))
 
 
 ## The screen pixel of target `t` (RaidBoardHands.aim).
@@ -1621,7 +1682,7 @@ func _draw_over() -> void:
 		var down := clampf(float(_slaps.get(int(t["corner"]), look.slap_seconds)) / look.slap_seconds, 0.0, 1.0)
 		if armed.has(int(t["corner"])):
 			_armed(at, look.trap_px * s)
-		var big := lerpf(SLAP_FROM, 1.0, down * down)
+		var big := lerpf(SLAP_FROM, 1.0, down * down) * _pulse("corner", int(t["corner"]))
 		var lifted := hands.held == RaidBoardHands.REROUTE and hands.from == int(t["corner"])
 		if t["wired"] and rigs:
 			_wire(at, look.trap_px * s)
@@ -2334,7 +2395,8 @@ func _unit(u: Dictionary, at: Vector2, big: float) -> void:
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(id, u)
-	at += told.get("by", Vector2.ZERO)
+	if not RaidBoardHeaps.is_mark(big):  # a small mark stays in its row, also when it cuts a trap
+		at += told.get("by", Vector2.ZERO)
 	if id == first and stage.near() < 0.5:  # it is the nearest to the site
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
 		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)

@@ -24,9 +24,15 @@ uniform mat4 street_hole = mat4(1.0);
 uniform vec4 hole_half = vec4(0.0); // half the window (x, y), half the hall behind the wall (x, y); all 0 = no hole
 uniform vec3 hole_deep = vec3(0.0); // from where before the window, through the wall to here, to the hall's end (z)
 
-bool ws_hole(vec3 world) {
+// `eye`: the camera. From outside the wall is away only where one looks through the window: the hall behind is wider than it.
+bool ws_hole(vec3 world, vec3 eye) {
 	if (hole_half.x <= 0.0) return false;
 	vec3 p = (street_hole * vec4(world, 1.0)).xyz;
+	vec3 e = (street_hole * vec4(eye, 1.0)).xyz;
+	if (e.z > 0.0 && p.z < 0.0) {
+		vec2 q = mix(e, p, e.z / (e.z - p.z)).xy;
+		if (abs(q.x) > hole_half.x || abs(q.y) > hole_half.y) return false;
+	}
 	vec2 h = p.z > hole_deep.y ? hole_half.xy : hole_half.zw;
 	return p.z < hole_deep.x && p.z > hole_deep.z && abs(p.x) < h.x && abs(p.y) < h.y;
 }
@@ -67,4 +73,17 @@ float ws_noise(vec2 p) {
 
 vec3 ws_hue(float h) { // the light a house stands in
 	return h < 0.34 ? vec3(0.62, 0.1, 0.5) : (h < 0.64 ? vec3(0.36, 0.22, 0.78) : (h < 0.82 ? vec3(0.09, 0.33, 0.42) : vec3(0.62, 0.24, 0.12)));
+}
+
+// The lanes of the road, the far ones to the right and the near ones back: metres from the middle, the way (1 or -1), metres a second.
+const int WS_LANES = 5;
+const float WS_CELL = 88.0; // metres a car has to itself
+vec3 ws_lane(int i) {
+	return vec3(2.6 - float(i) * 4.4 - (i > 1 ? 1.4 : 0.0), i < 2 ? 1.0 : -1.0, 16.0 + 7.0 * ws_hash(vec2(float(i), 4.0)));
+}
+
+// The car of cell `cell` in lane `i`: how far into its cell its lamps begin (metres), how long their light is, whether there is one.
+vec3 ws_car(float cell, int i) {
+	float seed = ws_hash(vec2(cell, float(i)));
+	return vec3(10.0 + 30.0 * fract(seed * 17.0), 12.0 + 22.0 * seed, step(0.45, seed));
 }

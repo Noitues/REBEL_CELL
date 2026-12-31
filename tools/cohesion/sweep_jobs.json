@@ -50,12 +50,6 @@
    {"glob": "09_advance_stay_go.png", "area": "city", "screen": "map_advance", "skip": "city view (procgen stack sha pending)"},
    {"glob": "*.png", "area": "hq", "screen": "hq_workshop"}
   ]},
- {"id": "sc6b", "project": "{ROOT}", "timeout": 600,
-  "args": ["res://tools/b_capture/b_sc6b_capture.tscn", "--", "--out={RAW}"],
-  "shots": [
-   {"glob": "after_annotated.png", "area": "dev", "screen": "hq_hub", "skip": "capture-tool callouts, not a game frame"},
-   {"glob": "*.png", "area": "hq", "screen": "hq_hub"}
-  ]},
  {"id": "sc3", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_sc3_capture.tscn", "--", "--out={RAW}", "--seed=7"],
   "shots": [

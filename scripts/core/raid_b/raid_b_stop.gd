@@ -15,9 +15,15 @@ var street: int = NONE
 var place: int = NONE
 var combo: RaidBCombo = null
 var text: String = ""
+## MOVE: the roadblock to move, and the street where it would turn them round.
+var block: int = NONE
+var block_to: int = NONE
+## DOOR: the pieces that would still win a step; a card may do so too.
+var pieces: Array[RaidBUse] = []
 
-## A piece: whom it reaches now, whom no longer after the next step; whether it reaches fewer then; a trap that sends them back: somebody is there or comes with the next step; the scout cuts it with the next step; it is at its best.
+## Whom it is about, by number: whom a piece reaches now; NEAR: those close to the site; MOVE: who would turn round; VOICE: who is freed; DOOR: who walks in. Empty for the rest.
 var units: PackedInt32Array = []
+## A piece: whom it reaches no longer after the next step; whether it reaches fewer then; a trap that sends them back: somebody is there or comes with the next step; the scout cuts it with the next step; it is at its best.
 var leaves: PackedInt32Array = []
 var less: bool = false
 var near: bool = true

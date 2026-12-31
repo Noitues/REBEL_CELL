@@ -9,6 +9,7 @@ extends RefCounted
 ##   t     seconds, for what it does while it stands. act 0 to 1: an act has it, and it does nothing of its own.
 ##   hit   1 at the moment a trap without an act of its own catches it, falling to 0; by = the piece: a jam pitches it forward, orders spin it
 ##         round, the dark makes it duck.
+##   plays its legs do what an act asked for says (RaidBoardActsPlay), 0 to 1; minds: so does the rest of it.
 ##   spun  radians its wheels have turned by themselves.
 ##   ram   1 as it strikes a wall, falling to 0.
 
@@ -92,7 +93,7 @@ static func part(kind: String, part: String, s: Dictionary) -> Transform3D:
 	if part.begins_with("wheel"):
 		return _at(Vector3(s["gait"] * GAIT_LONG[kind] / TAU / WHEEL_R[kind] + (s["spun"] if part == "wheel1" or kind == "TRUCK" else 0.0), 0, 0))
 	var t: float = s["t"]
-	var still: float = (1.0 - s["go"]) * (1.0 - s["act"])
+	var still: float = (1.0 - s["go"]) * (1.0 - s["act"]) * (1.0 - float(s.get("minds", 0.0)))
 	match part:
 		"body":
 			if kind == "SCOUT":  # two legs at a time come down and take its weight, and it rolls over them
