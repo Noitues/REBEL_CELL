@@ -107,3 +107,14 @@ func test_a_campaign_that_cannot_be_taken_up_says_why_on_its_own_paper() -> void
 	assert_null(page.files[1].load_button, "it cannot be pressed again")
 	assert_not_null(page.files[1].delete_button)
 	assert_eq((page.files[1].find_child("Says", true, false) as Label).text, "This save cannot be loaded.")
+
+
+func test_the_page_of_choices_opens_once() -> void:
+	var t := game.view as BTitleView
+	t.press_new()
+	t._leave()  # START pressed while the camera is still landing
+	t._open_choices()  # and now it lands
+	assert_eq(t.page_name, BTitleView.FLIGHT, "it does not come back over the campaign that begins")
+	t.show_main()
+	t.press_new()
+	assert_eq(t.page_name, BTitleView.NEW, "the next time it opens again")

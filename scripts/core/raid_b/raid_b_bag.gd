@@ -1,7 +1,7 @@
 class_name RaidBBag
 extends RefCounted
-## The pieces bought for the raid that waits, as inputs of the campaign: `BUY` or `BACK`, a colon and the kind of piece (`RaidBShop`). While the raid waits
-## any of them can be given back for what it cost; when it is over they are gone.
+## The pieces bought for the next raid, as inputs of the campaign: `BUY` or `BACK`, a colon and the kind of piece (`RaidBShop`). Until it begins any of them
+## can be given back for what it cost; when it is over they are gone. With `BCampaignSession.old_raid_out` our ARMORY sells them before a raid is called too.
 
 const BUY := "raid_buy"
 const BACK := "raid_back"
@@ -39,16 +39,21 @@ static func price(gs: BCampaignSession, kind: String) -> int:
 	return RaidBShop.price(_numbers(), _stand(gs), kind)
 
 
+## Whether pieces can be bought and given back now.
+static func is_open(gs: BCampaignSession) -> bool:
+	return gs.c.screen == BCampaignState.SCREEN_BRIEF or gs.old_raid_out and gs.c.screen == BCampaignState.SCREEN_MAP
+
+
 ## Why it cannot be bought now, or "".
 static func why(gs: BCampaignSession, kind: String) -> String:
-	if gs.c.screen != BCampaignState.SCREEN_BRIEF:
+	if not is_open(gs):
 		return WHY_NONE
 	return RaidBShop.why(_numbers(), _stand(gs), kind, gs.c.credits)
 
 
 ## Does the move `what` (`BUY` or `BACK`). Returns why not, or "".
 static func move(gs: BCampaignSession, what: String, kind: String) -> String:
-	if gs.c.screen != BCampaignState.SCREEN_BRIEF:
+	if not is_open(gs):
 		return WHY_NONE
 	if what == BACK:
 		if count(gs, kind) == 0:

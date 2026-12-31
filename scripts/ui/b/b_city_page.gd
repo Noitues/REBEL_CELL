@@ -46,6 +46,8 @@ var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
 var _cover := Control.new()
 var _pieces: RaidPieces
+## Raid upgrades are being chosen (null: none is due).
+var gains: RaidGainSheet
 var _signs: Dictionary[StringName, RaidSticker] = {}
 
 
@@ -355,6 +357,12 @@ func _deal() -> void:
 	if not asks.is_empty():
 		_ask(asks)
 		return
+	if gs.c.screen == BCampaignState.SCREEN_BRIEF and raid == null:
+		raid = RaidOfCampaign.new(self)
+		raid.known.connect(_raid_known)
+		add_child(raid)
+	if _gain():
+		return
 	if _calls:
 		round.view.call_out()
 	_calls = false
@@ -364,13 +372,25 @@ func _deal() -> void:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
-		if raid == null:
-			raid = RaidOfCampaign.new(self)
-			raid.known.connect(_raid_known)
-			add_child(raid)
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
 		raid.position = look.raid_at - raid.size
 		_pieces_sign()
+
+
+## Raid upgrades come before anything else of the city. Returns whether they are being chosen.
+func _gain() -> bool:
+	if gains == null and RaidGainSheet.due(gs):
+		gains = RaidGainSheet.new(gs)
+		gains.intent.connect(intent.emit)
+		gains.done.connect(func() -> void:
+			gains.queue_free()
+			gains = null
+			hears(true)
+			_deal())
+		add_child(gains)
+		gains.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hears(false)
+	return gains != null
 
 
 ## The sign beside MARKET: the hand holds what can be bought for this raid, or the people again.

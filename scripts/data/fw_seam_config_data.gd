@@ -43,6 +43,9 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 ## FWB36 (engine v25, designer default 2026-12-10): 1 = the first street of every new four-wedge campaign opens with the guided fight
 ## (an extra fight before its first room, with a SKIP button, no reward, the run untouched); 0 = none. Takeover mode has none either way.
 @export var guided_first: int = 1
+## The street's shop sells stickers of the four-wedge deck (`BOperativeState.fw_cards`), rolled as a fight's are, and nothing for the deck of the old
+## fight: no upgrade, no change, no removal, no implant upgrade. False: the shop as it was, for the old deck.
+@export var shop_goods: bool = true
 ## FWB37 (engine v26, designer 2026-12-10): the enemy of the HQ boss node (a four-wedge enemy with a `boss` rule set); the held tier 3 sites and the
 ## benched operatives' classes go in as the fight's inputs `held` and `bench`.
 @export var boss_enemy: String = "autoclave"
