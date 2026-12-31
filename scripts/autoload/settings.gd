@@ -1,6 +1,6 @@
 extends Node
 ## Settings autoload: accessibility (GDD 9.6, STYLE_GUIDE 6), display, audio, key
-## bindings, language and onboarding flags, persisted to user://settings.json. Views
+## bindings and onboarding flags, persisted to user://settings.json. Views
 ## read these and listen to `changed`; nothing here touches game state.
 
 signal changed
@@ -598,9 +598,7 @@ func save_settings() -> Error:
 
 func load_settings() -> void:
 	if not FileAccess.file_exists(path):
-		# A first run (W9, §5.4). Test runs keep the plain defaults unless a probe is
-		# injected, so the suite never depends on the machine it runs on.
-		return
+		return  # a first run: the plain defaults
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary:
 		from_dict(parsed)
