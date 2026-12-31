@@ -5054,18 +5054,18 @@ tier = 4
 [sub_resource type="Resource" id="m_room_in_fight"]
 script = ExtResource("1_entry")
 id = &"room_in_fight"
-duration = 1.9
+duration = 1.6
 delay = 0.0
 ease = 2
 trans = 1
 amplitude = 0.0
 tier = 4
 
-; C1: into an elite fight: the same way in, the light goes out, its wheel stands there alone
+; C1: into an elite fight: the same way in, the room's light beats red once, then its wheel stands there
 [sub_resource type="Resource" id="m_room_in_elite"]
 script = ExtResource("1_entry")
 id = &"room_in_elite"
-duration = 2.3
+duration = 2.0
 delay = 0.0
 ease = 2
 trans = 1
@@ -5076,7 +5076,7 @@ tier = 4
 [sub_resource type="Resource" id="m_room_in_rack"]
 script = ExtResource("1_entry")
 id = &"room_in_rack"
-duration = 2.0
+duration = 1.7
 delay = 0.0
 ease = 2
 trans = 1

@@ -17,6 +17,8 @@ const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const FILE := "01_seed2_won.json"
 const SAVE := "user://gut_campaign_mouse_b.save"
 
+const OLD_RAID: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
+
 var game: BGame = null
 ## Moves with no enabled control on the shown screen: "index move (screen)".
 var dead: PackedStringArray = []
@@ -70,12 +72,6 @@ func _press(m: String) -> bool:
 		_stale = false
 	var v: Control = game.view
 	var sc: String = game.gs.c.screen
-	# A finished round's playback is closed with DONE before the next planning move (view only).
-	if v is BRaidView and (v as BRaidView).step() == BRaidView.STEP_PLAYBACK:
-		var done: Button = (v as BRaidView).buttons.get("Primary")
-		if done == null:
-			return false
-		done.pressed.emit()
 	if sc == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
 		var rest: String = m.substr(5)
 		var hi: int = int(rest.get_slice("@", 0))
@@ -106,14 +102,7 @@ func _press(m: String) -> bool:
 	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
 		v.call("click_room", int(m.substr(3)))
 		return true
-	if sc == BCampaignState.SCREEN_BRIEF and m.begins_with("deploy:"):
-		var bring: SpinBox = (v as BRaidView).buttons.get("Bring")
-		if bring == null:
-			return false
-		bring.value = int(m.substr(7))
 	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
-	if v is BOfferView:
-		(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its UPGRADE / REMOVE / TRANSFORM
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
 		if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
@@ -178,7 +167,6 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var pressed: int = 0
 	var fight_kinds: Dictionary = {}
 	var fight_start: bool = true
-	var routes: int = 0
 	var later_stops: int = 0
 	for i in moves.size():
 		var m: String = String(moves[i])
@@ -198,6 +186,8 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 		var via_view: bool = true
 		if m.begins_with("recruit:"):
 			via_view = false  # M11HQ: recruiting is a netrun-complete reward; the page-rule golden's hire has no HQ control
+		if sc0 in OLD_RAID:
+			via_view = false  # an old raid has no screen: the rules play it, the city shows today's
 		if sc0 == BCampaignState.SCREEN_FIGHT and m != "continue" and not fight_start and fight_kinds.has(kind):
 			via_view = false
 		if via_view:
@@ -224,17 +214,9 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 			if sc1 == BCampaignState.SCREEN_BRIEF:
 				ri += 1
 				bi = 0
-				# v47: a fallen stop's continue opens the next stop's briefing (pressed on screen like every move)
+				# v47: a fallen stop's continue opens the next stop's briefing
 				if int(game.gs.c.rctx.get("stopIdx", 0)) > 0:
 					later_stops += 1
-				# RC1b: a road raid's briefing draws its whole route on the real city.
-				var rv := game.view as BRaidView
-				if rv != null and game.gs.c.rctx.get("sr") == null:
-					if _stale:
-						game.refresh()
-						_stale = false
-					if rv.route_lots().size() > 1 and rv.route_px.size() > 1:
-						routes += 1
 	if _stale:
 		game.refresh()
 	gut.p("%s: %d moves pressed on screen, %d fight moves direct; screens %s; transitions %s" % [FILE, pressed,
@@ -249,13 +231,12 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	gut.p("orphans after the campaign: %d" % Node.get_orphan_node_ids().size())
 	assert_eq(dead, PackedStringArray(), "every move had its control on screen")
 	assert_eq(ri + 1, raids.size(), "every raid of the golden briefed")
-	gut.p("road raid briefings with the route line on the city: %d (v47: campaign raids are routed site raids)" % routes)
-	gut.p("later route stops briefed and fought by mouse: %d" % later_stops)
-	assert_gt(later_stops, 0, "a multi-stop raid is played through by mouse (v47 routes)")
+	gut.p("later route stops briefed and fought: %d" % later_stops)
+	assert_gt(later_stops, 0, "a multi-stop raid is played through (v47 routes)")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_END, "the campaign ends")
 	assert_true(game.view is BEndScreen, "the end screen is shown")
 	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT,
-			BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]:
+			BCampaignState.SCREEN_REWARD]:
 		assert_true(screens.has(sc), "a move pressed on the %s screen" % sc)
 
 

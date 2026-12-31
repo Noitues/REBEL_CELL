@@ -264,7 +264,7 @@ func _move(what: String, share: float) -> void:
 		"crew":
 			var off := pow(1.0 - share, 2.0)
 			for c: Control in _sliding():
-				var by := -RaidBoardCrew.ROW.x - RaidBoardView.EDGE * 2.0 if c == view.crew else view.size.x - view._hand_x() + RaidBoardView.EDGE
+				var by: float = -view.crew.covers().x - RaidBoardView.EDGE * 2.0 if c == view.crew else view.size.x - view._hand_x() + RaidBoardView.EDGE
 				c.position = (_homes[c] as Vector2) + Vector2(by * off, 0)
 
 

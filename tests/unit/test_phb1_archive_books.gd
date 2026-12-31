@@ -24,8 +24,8 @@ func test_the_crew_is_owned_and_an_unmet_implant_is_unknown() -> void:
 	var g: BCampaignSession = _session()
 	for o in g.c.crew:
 		assert_eq(g.archive.status(BArchiveLog.K_OPERATIVES, o.cls), BArchiveLog.OWNED, "a crew member's class is owned")
-		for cs in o.deck:
-			assert_eq(g.archive.status(BArchiveLog.K_STICKERS, cs.k), BArchiveLog.OWNED, "a sticker of the deck is owned")
+		for cs in FwStreetAdapter.shown_deck(g.c, o):
+			assert_eq(g.archive.status(BArchiveLog.K_STICKERS, cs["k"]), BArchiveLog.OWNED, "a sticker of the deck is owned")
 	assert_ne(_unmet_implant(g), "", "some implant was never met")
 
 

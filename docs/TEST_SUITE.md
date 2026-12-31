@@ -29,6 +29,26 @@ CLAUDE.md (rule 6) and TECH_SPEC 9; this page is about running the tests.
 - The suite always runs headless (`--headless --audio-driver Dummy`): no window, no
   sound, nothing that can take focus.
 
+## Played by the mouse alone
+
+`python tools/playtest/play_by_mouse.py` plays whole campaigns with nothing but real mouse presses on what is on the screen: signs, cards, photos, the
+places of the city, the street, the ring and the raid. The seed chooses; a repeated run is
+nearly the same, not always (what is loaded beside the game takes its own time), so keep the save of a find. Headless, about four presses a second.
+
+- `--runs 1,2,3:raid_incoming,4:hq_ready` seeds, each with where it begins (`map`, `netrun`, `fight`, `raid_incoming`, `netrun_boss`, `campaign_boss`, `hq_ready`);
+  `--steps`, `--jobs` (two on a small machine), `--brisk` looks into few pages, `--campaigns 2` begins a new one after an end, `--save <file>` goes on from a save.
+- `--window` (about five presses a minute without a graphics card): a picture of each find; NOT SEEN is a sign that takes presses and is not in the picture (it is taken
+  away for a frame and nothing changes), NO SIGN is one that looks like a sign and takes none (headings come up here too: look at the picture).
+- NO ANSWER, at the end of a log: pressed more than once, and never was anything different.
+- It tells STUCK, NOT FINISHED (a crash or a hang), NOT THE SAME (left for the title and continued: the campaign is another), ERROR, BEGUN AGAIN (a raid
+  left in the middle starts over), COVERED, OUTSIDE and CUT OFF, each with the seed, the press and the last ten presses, in `<out>/FINDINGS.md`. Exit code 1 for the first four.
+- To repeat a find from its save: `res://tools/playtest/mouse/mouse_play.tscn -- --save=<file> --seed=N --steps=20 --out=<folder>`. A run that did not
+  finish leaves its save in its folder, and one that stands still for 150 s says FROZEN with the script's backtrace.
+- What it does not see: whether a picture is right, and what only the keyboard does. Most fights are won for it after three turns (`--helped`), since chance does not win many.
+- A new board that finds its places itself (no buttons) has to be told to `MouseEyes`, else nothing on it is ever pressed.
+
+The short version is a test: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; tier full).
+
 ## Windowed checks (quiet)
 
 Headless has no renderer, so anything that must draw (Movie Maker captures, the

@@ -14,7 +14,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 @export var site_names: Dictionary[String, String] = {}
 @export var site_words: Dictionary[String, PackedStringArray] = {}
 ## The cards, in the order they are dealt from; what cards and traps are called.
-@export var cards: PackedStringArray = []
+@export var cards: PackedStringArray = PackedStringArray()
 @export var card_titles: Dictionary[String, String] = {}
 @export var trap_titles: Dictionary[String, String] = {}
 ## The upgrade that makes each trap last longer or reach further, and what that is called.
@@ -23,16 +23,16 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 @export_group("Evidence")
 ## Evidence to burn, more in a HARD raid, more for every block they walk before our border.
-@export var evidence: PackedInt32Array = []
-@export var hard_evidence: PackedInt32Array = []
+@export var evidence: PackedInt32Array = PackedInt32Array()
+@export var hard_evidence: PackedInt32Array = PackedInt32Array()
 @export var per_block: int = 2
 ## The last raid has its own numbers in `last_...`.
 @export var last_evidence: int = 172
 ## Shares burned that begin the four bands; what each mark of the bar costs, in percent of `full`, from nothing burned to all of it.
-@export var bands: PackedFloat64Array = []
-@export var band_cost: PackedInt32Array = []
+@export var bands: PackedFloat64Array = PackedFloat64Array()
+@export var band_cost: PackedInt32Array = PackedInt32Array()
 ## Health our HQ loses at most.
-@export var full: PackedInt32Array = []
+@export var full: PackedInt32Array = PackedInt32Array()
 ## Health back for a HARD raid with all burned.
 @export var clean_back: int = 5
 ## The share of all evidence that staying behind burns, in every raid (designer 2026-12-25; the browser's raid_rules.js alone has other numbers, joined.js sets this one).
@@ -40,22 +40,22 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 @export_group("The column")
 ## Troopers of the first group; of the two later ones, in every raid but the last.
-@export var troopers: PackedInt32Array = []
-@export var late: PackedInt32Array = []
+@export var troopers: PackedInt32Array = PackedInt32Array()
+@export var late: PackedInt32Array = PackedInt32Array()
 ## Specials more (trucks and bikes), and more of them in a HARD raid.
-@export var extra: PackedInt32Array = []
-@export var hard_extra: PackedInt32Array = []
+@export var extra: PackedInt32Array = PackedInt32Array()
+@export var hard_extra: PackedInt32Array = PackedInt32Array()
 ## Since the campaign was joined: troopers more in every group, and specials more.
-@export var wave_troopers: PackedInt32Array = []
-@export var wave_specials: PackedInt32Array = []
+@export var wave_troopers: PackedInt32Array = PackedInt32Array()
+@export var wave_specials: PackedInt32Array = PackedInt32Array()
 @export var last_troopers: int = 5
 @export var last_late: Array[Vector2i] = []
 @export var last_extra: int = 4
 ## Corners between one unit and the next: one of these.
-@export var gaps: PackedInt32Array = []
+@export var gaps: PackedInt32Array = PackedInt32Array()
 ## Steps after which the second and the third group come at the latest.
-@export var clock: PackedInt32Array = []
-@export var last_clock: PackedInt32Array = []
+@export var clock: PackedInt32Array = PackedInt32Array()
+@export var last_clock: PackedInt32Array = PackedInt32Array()
 ## A commander's voice reaches so many blocks.
 @export var command: int = 3
 ## Steps a truck needs for a roadblock, more for each GARAGE of ours, and for a STEEL GATE. Steps RUBBLE takes everybody, and a GRIDLOCK.
@@ -69,7 +69,7 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 
 @export_group("What we bring")
 ## So many of the crew bring one trap more of their own.
-@export var more_traps: PackedInt32Array = []
+@export var more_traps: PackedInt32Array = PackedInt32Array()
 @export var cards_dealt: int = 3
 ## Roadblocks a planning brings, and how many of them can be held.
 @export var roadblocks: int = 2
@@ -159,11 +159,11 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 ## An array has one number a rank. LOOSE BARRICADES: moves more a round, how far, how long they hold whoever stands beside them. LAST MINUTE: roadblocks while we plan.
 @export var loose: int = 3
 @export var loose_far: int = 6
-@export var loose_hold: PackedInt32Array = []
+@export var loose_hold: PackedInt32Array = PackedInt32Array()
 @export var minute_blocks: int = 3
 ## LAST MINUTE: roadblocks more a round, traps more a raid.
 @export var minute_more: int = 1
-@export var minute_traps: PackedInt32Array = []
+@export var minute_traps: PackedInt32Array = PackedInt32Array()
 ## Ranks an upgrade has. Traps the family upgrades add: the first of these the crew brings. HEAVY LIFT: containers more.
 @export var ranks: int = 3
 @export var family_gives: Dictionary[String, PackedStringArray] = {}
@@ -171,16 +171,16 @@ const TRAPS: Array[String] = ["JAM", "FOAM", "ORDERS", "FIRE", "DARK"]
 ## LONG NIGHT: blocks, steps, every so-manieth step lost. BONFIRE: blocks, steps more. REVOLVING DOOR: steps it turns, blocks it turns them back. PASS IT ON: blocks more. STICKY: steps more, and for a FLYTRAP. DOUBLE UP: traps a round. TRIPWIRES: steps until the trap is set again.
 @export var night_reach: int = 6
 @export var night_length: int = 10
-@export var night_every: PackedInt32Array = []
+@export var night_every: PackedInt32Array = PackedInt32Array()
 @export var bonfire_reach: int = 1
-@export var bonfire_length: PackedInt32Array = []
+@export var bonfire_length: PackedInt32Array = PackedInt32Array()
 @export var door: int = 6
-@export var door_back: PackedInt32Array = []
-@export var pass_on: PackedInt32Array = []
-@export var sticky: PackedInt32Array = []
+@export var door_back: PackedInt32Array = PackedInt32Array()
+@export var pass_on: PackedInt32Array = PackedInt32Array()
+@export var sticky: PackedInt32Array = PackedInt32Array()
 @export var sticky_fly: int = 2
-@export var twins: PackedInt32Array = []
-@export var wire_cool: PackedInt32Array = []
+@export var twins: PackedInt32Array = PackedInt32Array()
+@export var wire_cool: PackedInt32Array = PackedInt32Array()
 
 @export_group("What RUN stops for")
 ## So many on one street in reach of the FREIGHT YARD; so many more than it was told before. Up to a few units a piece would do nothing for are no stop.

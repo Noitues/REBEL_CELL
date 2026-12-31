@@ -105,11 +105,18 @@ static func col(hex: String) -> Color:
 ## no globalize_path). Null when the file is missing or not a PNG.
 static func load_png(path: String) -> Image:
 	if not FileAccess.file_exists(path):
-		return null
+		return imported(path)
 	var img := Image.new()
 	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
 		return null
 	return img
+
+
+## The picture at `path` as the engine imported it: an exported game has no other for a PNG that is not imported as "keep". The kit's are imported
+## without loss. Null when there is none.
+static func imported(path: String) -> Image:
+	var tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return tex.get_image() if tex != null else null
 
 
 ## A texture from a kit PNG (read as a raw image, so no import step is needed).

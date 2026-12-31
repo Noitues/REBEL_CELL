@@ -403,7 +403,10 @@ func _let_go(delta: float) -> void:
 		if float(q["t"]) <= 0.0:
 			_bodies[q["id"]] = q["body"]
 			_states[q["id"]] = {"mat": q["mat"]}
-			break_up(q["id"], q["kind"], q["tint"])
+			if not break_up(q["id"], q["kind"], q["tint"]):  # back on the map nobody sees it: it is simply gone
+				_bodies.erase(q["id"])
+				_states.erase(q["id"])
+				(q["body"] as Node).queue_free()
 	_pinned = _pinned.filter(func(q: Dictionary) -> bool: return float(q["t"]) > 0.0)
 
 

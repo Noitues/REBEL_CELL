@@ -119,7 +119,7 @@ func _last_lights(gs: BCampaignSession, room: BStage, run_end: BRunEnd) -> void:
 	add_child(lights)
 	lights.setup(LastLightsStage.LAST, LastGround.new(World.of_session(), BCityPage.facts_of(gs).model, RunEndLookData.shipped()), EndCampaign.lost(gs))
 	if told != null:  # its house keeps the light it has as long as the camera sees it
-		told.hand_over()
+		told.hand_over(false)
 		told.carry_to(lights)
 		lights.move_child(told, 0)
 	lights.rested.connect(func() -> void:

@@ -12,7 +12,12 @@ const WAVES := Vector2(390.0, 1050.0)
 const ROUTE_GRAIN := 0.6
 ## How far round a model (share of its height) the pencil keeps off.
 const MODEL_R := 0.62
-const HEAD := 20.0
+const HEAD := 28.0
+## Its last piece runs straight at the sign, from so far off its ring (in HEAD); its point stays so far off the sign (in its ring).
+const RUN_IN := 2.4
+const OFF_RING := 1.3
+## Half the stroke across it where a turn ends (px).
+const TURN_R := 17.0
 
 var look: RaidBoardLookData
 ## How far a part has all of them written (0 to 1); less than 0: they write themselves.
@@ -144,10 +149,13 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 		from = _marks.stage.px(look.body_high * _marks.stage.bulk * 0.7)
 	else:
 		walked = lerpf(_length(way, gone), _length(way, ahead), _marks.walk_share())
+	var on_map := _marks.stage.near() <= 0.5
 	var px := _pixels(way)
-	var stop := look.site_px * 2.4 * _marks.k()
+	if on_map:
+		px = at_sign(px, int(way[-1]))
+	var stop := 0.0 if on_map else look.site_px * (look.site_big * RaidBoardMarks.CROSS_R * 1.3 + 0.6) * _marks.k()
 	var total := PencilShapes.length_of(px)
-	if total - walked <= stop * 2.0:
+	if total - walked <= stop + HEAD * 1.5 * _marks.k():
 		return
 	var shaft := by_hand(PencilShapes.trim(px, minf(from, (total - stop) * 0.5), total - stop), i)
 	var long := PencilShapes.length_of(shaft)
@@ -166,12 +174,14 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 		if kept.x > 1:
 			strokes.push_front(PencilShapes.trim(shaft, 0.0, here.x))
 		_lay(pencil, "route%d_new" % i, fresh, i, clampf((t - look.route_wipe - pause) / look.route_write, 0.0, 1.0))
-		var opx := _pixels(old)
+		var opx := at_sign(_pixels(old), int(old[-1])) if on_map else _pixels(old)
 		var olong := PencilShapes.length_of(opx) - stop
-		if olong > stop and not q["whole"]:
+		if olong > maxf(stop, HEAD * _marks.k()) and not q["whole"]:
 			var before := by_hand(PencilShapes.trim(opx, 0.0, olong), i)
 			var there := _middle(old, kept, olong) * PencilShapes.length_of(before)
 			_lay(pencil, "route%d_old" % i, [PencilShapes.trim(before, there.x, there.y)] as Array[PackedVector2Array], i, 1.0, clampf(t / look.route_wipe, 0.0, 1.0))
+	if _marks.stage.near() <= 0.5 and _next_in <= 0.0 and old.is_empty():
+		_write_turns(pencil, i, way.slice(ahead), walked)
 	if strokes.is_empty():
 		return
 	var line := _lay(pencil, "route%d" % i, strokes, i, drawn if drawn >= 0.0 else (1.0 if q["whole"] else PencilSet.AUTO))
@@ -180,6 +190,17 @@ func _write(pencil: PencilSet, i: int, q: Dictionary) -> void:
 
 ## From where to where (shares of its first `long` px) route `way` is not what the other one is: past the `kept.x` corners they share at the
 ## start, before the `kept.y` at the end.
+## A short stroke across way `i` wherever a turn ends for who walks it: as many as they still need turns, less one.
+func _write_turns(pencil: PencilSet, i: int, way: Array, walked: float) -> void:
+	if walked > 0.0 and _marks.walking():
+		return  # they come with the next frame
+	for k in _marks.stage.in_use.turns_on(way, _marks.frame()):
+		var n := int(way[k])
+		var at := _marks.stage.pixel(_marks.model.corners[n])
+		var on := (_marks.stage.pixel(_marks.model.corners[int(way[k + 1])]) - _marks.stage.pixel(_marks.model.corners[int(way[k - 1])])).normalized().orthogonal() * TURN_R * _marks.k()
+		pencil.stroke("turn%d_%d" % [i, n], [PackedVector2Array([at - on, at + on])] as Array[PackedVector2Array], GreasePencilMark.Ink.THREAT, 1.0, 0.0, false, i + n)
+
+
 func _middle(way: Array, kept: Vector2i, long: float) -> Vector2:
 	return (Vector2(_length(way, maxi(0, kept.x - 1)), _length(way, way.size() - maxi(1, kept.y))) / long).clamp(Vector2.ZERO, Vector2.ONE)
 
@@ -197,13 +218,51 @@ func _sent_back(n: int) -> bool:
 	return (_marks.frame()["units"] as Array).any(func(u: Dictionary) -> bool: return int(u["corner"]) == n and not u["out"] and int(u["back"]) > 0)
 
 
+## The way `px`, that goes to corner `n`, up to the ring of the site there: past a round bend it runs straight at the sign, however short its last street is.
+## Without a target there it is as it was; one that begins at the ring has no length.
+func at_sign(px: PackedVector2Array, n: int) -> PackedVector2Array:
+	var targets: Array = _marks.model.data["targets"]
+	for t in targets.size():
+		if int(targets[t]["corner"]) != n or px.size() < 2:
+			continue
+		var mid := _marks.target_pixel(t)
+		var ring := look.site_px * look.site_big * RaidBoardMarks.CROSS_R * OFF_RING * _marks.k()
+		var from := ring + HEAD * RUN_IN * _marks.k()
+		var last := px.size() - 1
+		while last > 0 and px[last].distance_to(mid) <= from:
+			last -= 1
+		var out := px.slice(0, last + 1)
+		if last < px.size() - 1 and px[last].distance_to(mid) > from:
+			var share := Geometry2D.segment_intersects_circle(px[last], px[last + 1], mid, from)
+			if share > 0.0:
+				out.append(px[last].lerp(px[last + 1], share))
+		var enter := out[-1]
+		if enter.distance_to(mid) > ring:
+			out.append(mid + (enter - mid).normalized() * ring)
+		return out
+	return px
+
+
 ## How far (px) `p` is from the nearest way they still have before them on the map; INF without one.
 func off(p: Vector2) -> float:
 	var out := INF
 	for q in _lines:
-		var px := _pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"])))
+		var px := at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1)
 		for i in range(1, px.size()):
 			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, px[i - 1], px[i])))
+	return out
+
+
+## The last of each way they still have before them, on the map, as places (px) nothing should be written on: `far` px back from its end, each `half` wide.
+func ends(far: float, half: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for q in _lines:
+		var px := at_sign(_pixels((q["way"] as Array).slice(int(q["gone"]) + int(q["passes"]))), int((q["way"] as Array).back()) if not (q["way"] as Array).is_empty() else -1)
+		var long := PencilShapes.length_of(px)
+		var d := 0.0
+		while px.size() > 1 and d < minf(far, long):
+			out.append(Rect2(RaidBoardMarks.along(px, long - d), Vector2.ZERO).grow(half))
+			d += half * 2.0
 	return out
 
 

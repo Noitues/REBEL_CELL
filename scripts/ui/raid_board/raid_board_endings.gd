@@ -25,6 +25,7 @@ var _late := 0.0  # what the person's end takes before the rest begins
 var _thrown := 0  # bursts of digits so far from the HQ
 var _person_gone := false
 var _told := false
+var _lasts_for := 0.0  # seconds it is shown how the raid ended
 var _told_live := false  # it was played, not just shown
 var _dealt := false
 var _fresh := false  # stickers are to be dealt once the camera is over the map
@@ -176,6 +177,9 @@ func arrived(phase: StringName) -> void:
 
 
 func leave(phase: StringName) -> void:
+	if phase == REPORT and _age != INF:  # the player goes on
+		_age = INF
+		_show()
 	if phase in [GAIN, REPORT] and _lots.has(_target):
 		view.stage.quiet((_lots[_target] as RaidBoardLot).middle(), LOOK.door_quiet, 0.0)
 
@@ -211,7 +215,16 @@ func ending_seconds(frame: Dictionary) -> float:
 	if not houses.has(_target):
 		return -1.0
 	var way := maxf((1.0 - view._in) * view._in_takes, (1.0 - view._pan) * view._pan_takes)
-	return way + _begin(frame["result"])
+	_lasts_for = _begin(frame["result"])
+	if hq_gone(_result):  # no report comes: the campaign's end does
+		return way + _lasts_for
+	var told := LOOK.report_told / (LOOK.report_again if _seen_before() else 1.0)
+	return way + maxf(LOOK.report_soonest, _lasts_for - told)
+
+
+## Whether the player has had their report before: then it is told faster.
+func _seen_before() -> bool:
+	return int(view.model.data.get("raid", 1)) > 1
 
 
 ## Sets what is told with `result`; returns how long it takes until the report.
@@ -242,21 +255,6 @@ func _pick_runners(units: Array) -> void:
 		_runners.append({"id": int(u["id"]), "from": (view.model.corners[int(u["came"])] - view.model.corners[int(u["corner"])]).limit_length(LOOK.late_from)})
 
 
-## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
-func _run_up() -> Vector2:
-	var spots := view.marks.spots()
-	var sum := Vector2.ZERO
-	var n := 0
-	for r in _runners:
-		if not spots.has(r["id"]):
-			continue
-		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
-		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
-			sum += mid
-			n += 1
-	return sum / n if n > 0 else Vector2.INF
-
-
 ## Those who are not at our HQ when it falls: nobody stops them any more, and the nearest come and stand round it.
 func _pick_round(units: Array) -> void:
 	_round.clear()
@@ -282,6 +280,21 @@ func _come_round(units: Dictionary) -> void:
 		var on := 1.0 - (1.0 - run) * (1.0 - run)
 		units[q["id"]]["at"] = (q["from"] as Vector2).lerp(q["to"], on)
 		units[q["id"]]["look"] = -out if run >= 0.9 else ((q["to"] as Vector2) - (q["from"] as Vector2)).normalized()
+
+
+## The middle of the street the first of them runs up, with those who run beside it; INF: nobody comes, or their places are not known yet.
+func _run_up() -> Vector2:
+	var spots := view.marks.spots()
+	var sum := Vector2.ZERO
+	var n := 0
+	for r in _runners:
+		if not spots.has(r["id"]):
+			continue
+		var mid: Vector2 = spots[r["id"]] + (r["from"] as Vector2) * 0.5
+		if n == 0 or mid.distance_to(sum / n) < LOOK.late_open * 2.0:
+			sum += mid
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
 
 
 func stands(units: Dictionary, _delta: float) -> void:
@@ -329,7 +342,7 @@ func _end(frame: Dictionary, jump: bool) -> void:
 
 ## MotionSkip: true while it is shown how it ended.
 func motion_running() -> bool:
-	return view != null and (view.phase == ENDING and _age != INF or view.leaving())
+	return view != null and (_age != INF and (view.phase == ENDING or view.phase == REPORT and not _told) or view.leaving())
 
 
 ## MotionSkip: all of it has happened, and their report lies there.
@@ -339,7 +352,9 @@ func complete_motion() -> void:
 	elif motion_running():
 		_age = INF
 		_show()
+		_mark()
 		view.tell_now()
+		view.report.complete_motion()
 
 
 func _input(event: InputEvent) -> void:
@@ -351,8 +366,10 @@ func advance(delta: float) -> void:
 	if view.phase in [DOOR, ENDING] and comes_late(view._frame["result"]):  # they find their places on the way down
 		view.sink_before(_run_up(), LOOK.late_open)
 	_tell_fallen(delta)
-	if view.phase == ENDING and _age != INF:
+	if _age != INF and view.phase in [ENDING, REPORT]:
 		_age += delta
+		if view.phase == REPORT and _age >= _lasts_for:
+			_age = INF
 		_show()
 	if view.stage.near() > 0.5 and houses.has(_target):
 		(houses[_target] as RaidBoardHouse).shine_on(view.stage.figures)
@@ -562,7 +579,8 @@ func _on_screen(house: RaidBoardHouse) -> Rect2:
 func _report(jump: bool) -> void:
 	if not takes(REPORT):
 		return
-	_age = INF
+	if jump or hq_gone(_result):
+		_age = INF
 	_show()
 	_mark()
 	_told = jump or Settings.reduce_motion or hq_gone(_result)
@@ -573,7 +591,7 @@ func _report(jump: bool) -> void:
 		return
 	var r := view.report
 	var names: Array = (view.model.data["targets"] as Array).map(func(g: Dictionary) -> String: return g["name"])
-	r.again = int(view.model.data.get("raid", 1)) > 1
+	r.again = _seen_before()
 	r.house = _on_screen(houses[_target])
 	r.lit = r.house.get_center()
 	r.sheets_from = view.fuse.position + Vector2(view.fuse.size.x * 0.5, BAR_FOOT)

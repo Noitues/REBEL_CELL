@@ -1,6 +1,7 @@
 // The far city seen from low down (the title, the way over the roofs): what is a tint from above is windows, shops, wet asphalt and cars here.
 // `low_eye`: 0 from above, 1 low. Comes after city_view.gdshaderinc and genome_core_glow.gdshaderinc.
 uniform float low_eye = 0.0;
+uniform float low_fronts = 0.0; // 1 when the camera stands down in a street: every mass seen from near has a front there
 uniform vec3 lead = vec3(0.0); // while a run climbs the Core: how strong the traffic of the streets that run at it shines from afar, how far beside it one may pass, how far out they shine (world units)
 
 // How much a road at `p`, `along` its length there (any unit), is one that runs at the Core.
@@ -26,13 +27,37 @@ float wl_core(vec2 p) {
 	return smoothstep(0.12, 0.5, 1.0 - distance(p, core_at.xy) / max(core_at.z, 0.001)) * step(0.001, core_at.w) * (1.0 - core_ours.x);
 }
 
+// Where masses get a front: in the ring round the Core, and everywhere from down in a street. Not on the skyline of the title: those are dark towers.
+float wl_fronts(vec2 p) {
+	return max(low_fronts, 1.0 - smoothstep(0.8, 1.2, distance(p, core_at.xy) / max(core_at.z, 0.001)));
+}
+
 float wl_cross(vec2 p, float arm) { // Solace's sign
 	vec2 q = abs(p);
 	return step(max(q.x, q.y), arm) * step(min(q.x, q.y), arm * 0.3);
 }
 
+// How near a mass is seen, by the metres a pixel is wide: 1 = its wall needs a front like the houses beside it.
+float wl_near(vec2 uv) {
+	return smoothstep(2.6, 1.5, max(fwidth(uv.x), fwidth(uv.y)));
+}
+
+// The front of a mass that is seen from near: plaster in two tones between piers, a ledge over every few floors, frames round the windows, ink at its edges.
+vec3 wl_front(vec3 wall_col, vec2 uv, vec2 size, float seed, float core) {
+	float px = max(fwidth(uv.x), 0.01), py = max(fwidth(uv.y), 0.01), tone = rb_hash(vec2(seed, 19.0));
+	vec3 c = mix(mix(vec3(0.030, 0.034, 0.052), vec3(0.052, 0.036, 0.034), step(0.5, tone)), mix(vec3(0.020, 0.058, 0.052), vec3(0.030, 0.046, 0.050), step(0.6, tone)), core);
+	c = c + wall_col * 0.25;
+	float bay = 4.0 * (7.0 + 3.0 * rb_hash(vec2(seed, 71.0))), high = 44.0; // four windows, four floors
+	float pier = cv_in(fract(uv.x / bay + 0.05), 0.0, 0.1, px / bay), ledge = cv_in(fract(uv.y / high), 0.0, 0.055, py / high), under = cv_in(fract(uv.y / high), 0.055, 0.1, py / high);
+	c *= 0.86 + 0.28 * rb_hash(floor(vec2(uv.x / bay + 0.05, uv.y / high)) + seed);
+	c *= 0.93 + 0.14 * step(0.5, rb_hash(floor(uv / vec2(4.0, 2.2)) + seed)); // blocks of plaster
+	c = mix(c, c * 1.5, max(pier, ledge)) * (1.0 - 0.45 * under);
+	float edge = min(min(uv.x, size.x - uv.x), size.y - uv.y);
+	return c * mix(0.25, 1.0, smoothstep(0.35, 0.35 + px, edge));
+}
+
 // A wall or roof. `uv` metres along and up, `size` the wall's, `mid` metres from the house's middle, `street` the light it stands in.
-vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, float seed, bool roof, vec3 street, float power, float core) {
+vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, float seed, bool roof, vec3 street, float power, float core, float fronted) {
 	if (low_eye <= 0.0) return col;
 	vec3 teal = vec3(0.3, 1.0, 0.72), now = col;
 	float one = rb_hash(vec2(seed, 71.0)), two = rb_hash(vec2(seed, 83.0));
@@ -44,8 +69,19 @@ vec3 wl_house(vec3 col, vec2 uv, vec2 size, vec2 mid, float wide, float wl_up, f
 		lamp = mix(lamp, mix(teal, vec3(0.85, 1.0, 0.95), step(0.6, kind)), core * step(0.3, kind));
 		now *= mix(0.3, 1.0, smoothstep(30.0, 46.0, wl_up)); // the street's light is no paint on the wall
 		now += street * 0.13 * power * smoothstep(34.0, 6.0, wl_up);
-		now *= 1.0 - 0.55 * pane * (1.0 - lit);
-		now += lamp * pane * lit * (0.4 + 0.45 * rb_hash(cell + seed * 3.0)) * power;
+		float close = wl_near(uv) * step(11.0, wl_up) * fronted;
+		if (close > 0.0) {
+			now = mix(now, wl_front(now, uv, size, seed, core) + street * 0.13 * power * smoothstep(34.0, 6.0, wl_up), close);
+			float frame = cv_in(f.x, 0.14, 0.86, px.x) * cv_in(f.y, 0.22, 0.86, px.y) - pane, bars = max(cv_in(f.x, 0.47, 0.53, px.x), cv_in(f.y, 0.52, 0.57, px.y));
+			lit = max(lit, step(0.62, h) * step(0.5, close)); // more is at home than one sees from afar
+			now *= 1.0 - 0.7 * frame * close;
+			pane *= 1.0 - 0.8 * bars * close;
+			float blind = step(0.55, rb_hash(cell * 2.3 + seed)) * step(0.55, f.y);
+			lamp *= 1.0 - 0.45 * blind * close;
+			now = mix(now, vec3(0.012, 0.022, 0.034) + 0.02 * step(fract(f.x * 0.8 + f.y * 0.6), 0.3), pane * (1.0 - lit) * close); // dark glass
+		}
+		now *= 1.0 - 0.55 * pane * (1.0 - lit) * (1.0 - close);
+		now += lamp * pane * lit * (0.4 + 0.45 * rb_hash(cell + seed * 3.0)) * max(power, 0.9 * close); // where nobody pays for the street somebody is at home
 		if (wl_up < 9.0) { // shops
 			float bay = floor(uv.x / 13.0), open = step(0.35, rb_hash(vec2(bay, seed)));
 			now += mix(street, vec3(1.0, 0.75, 0.45), 0.5 * rb_hash(vec2(bay, seed + 3.0))) * open * cv_in(fract(uv.x / 13.0), 0.08, 0.92, fwidth(uv.x) / 13.0) * step(wl_up, 7.5) * 0.85 * power;

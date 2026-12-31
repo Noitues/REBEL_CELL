@@ -2,10 +2,11 @@ extends GutTest
 ## TOOLS2 (alpha audit S7): a seeded bot plays one Campaign B campaign through GameMoves alone (the listing the black-box testers read;
 ## `run` = the move's own call), headless, with frames awaited between moves (FWERR1), in the order the brief names: the title, the start
 ## pick, the guided first fight (its forced steps), a street, the management moves (bench, field, a doctrine pick, a weapon merge, a sell),
-## a raid (brief, plan, playback, aftermath), and the HQ boss fight to the end (a win or a loss). The bot never reads the session to choose;
+## a raid (it has no screen: the listing says so and the rules play it), and the HQ boss fight to the end (a win or a loss). The bot never reads the session to choose;
 ## it sees ids, names and the listing's read-only `state`. The test fixtures (credits, spare weapons, a doctrine offer) are set up through
 ## the state objects the way a jump start does, never through a move.
 
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const SCENE := "res://scenes/b/b_game.tscn"
 const SEED := 2
 const BOT_SEED := 20261211
@@ -14,14 +15,12 @@ const MAX_WAIT := 400
 const WAIT_S := 0.05
 const MOVE_FRAMES := 2
 const PLAYS_PER_TURN := 12
-const PLAN_MOVES := 4
 const STREET_MOVES := 700
-const RAID_MOVES := 1200
 const BOSS_MOVES := 900
 const PILOT_GUARD := 3000
 ## Ids the bot never picks on its own (doors, menus, management moves it does on purpose).
 const SKIP_PREFIX: Array[String] = ["menu", "open_", "back", "drop", "lift", "close_menu", "undo", "to_title", "new_campaign", "continue_save",
-	"tab:", "sell:", "bench:", "field:", "doc_", "mend:", "lmerge:", "arm:", "ws:", "shop:", "fwholster:", "skip", "recruit:"]
+	"tab:", "sell:", "bench:", "field:", "doc_", "mend:", "raid_buy:", "raid_back:", "ws:", "shop:", "fwholster:", "skip", "recruit:"]
 
 var game: BGame = null
 var rng := RandomNumberGenerator.new()
@@ -108,11 +107,6 @@ func _pick(listing: Dictionary, counters: Dictionary) -> Dictionary:
 			for m in ok:
 				if String(m["id"]) == want:
 					return m
-	if scr == "raid_plan" and int(counters["raid_plan"]) > PLAN_MOVES:
-		counters["raid_plan"] = 0
-		for m in moves:
-			if String(m["id"]) in ["send_it", "continue"]:
-				return m
 	if scr == "map":
 		var sites: Array = ok.filter(func(m: Dictionary) -> bool: return String(m["id"]).begins_with("site:"))
 		if not sites.is_empty():
@@ -130,6 +124,10 @@ func _play_until(stop: Callable, cap: int, counters: Dictionary) -> bool:
 		seen[scr] = int(seen.get(scr, 0)) + 1
 		if stop.call(listing):
 			return true
+		if scr == "raid":
+			assert_true(Driver.play_old_raid(game.gs), "a raid on the way played back to the map")
+			game.refresh()
+			continue
 		if listing.has("waiting"):
 			waits += 1
 			if waits > MAX_WAIT:
@@ -201,17 +199,17 @@ func _manage() -> void:
 		_note("doc_pick")
 	else:
 		gut.p("TOOLS2: the doctrine is off in this campaign (no doc_pick listed)")
-	# a weapon merge in WAR CHEST, behind the MARKET door
+	# a piece for the next raid in WAR CHEST, behind the MARKET door
 	assert_eq(await _act("open_market"), "", "WAR CHEST opens")
 	var table := game.overlay as HqTable
-	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.ARMORY], "at its ARMORY")
+	assert_eq([table.picked_place, (table.page as HqLeavesPage).leaf], [HqTable.CHEST, HqChestPage.leaves_of(table.gs).size() - 1], "at its ARMORY")
 	listing = _listing()
 	assert_eq(String(listing["screen"]), "hq")
-	var merge: String = _first(listing, "lmerge:")
-	assert_ne(merge, "", "it lists a locker merge")
-	if merge != "":
-		assert_eq(await _act(merge), "", "the merge runs")
-		_note("lmerge")
+	var piece: String = _first(listing, RaidBBag.BUY + ":")
+	assert_ne(piece, "", "it lists a piece for the next raid")
+	if piece != "":
+		assert_eq(await _act(piece), "", "it is bought")
+		_note(RaidBBag.BUY)
 	assert_eq(await _act("back"), "")
 	# a sell
 	listing = _listing()
@@ -239,6 +237,10 @@ func _pilot_to(d: BJumpDriver, state: String, hook: Callable) -> bool:
 		var listing: Dictionary = _listing()
 		var scr: String = String(listing["screen"])
 		seen[scr] = int(seen.get(scr, 0)) + 1
+		if scr == "raid" and state != BJumpDriver.RAID_INCOMING:  # another raid on the way: it has no screen, the rules play it
+			assert_true(Driver.play_old_raid(game.gs), "a raid on the way played back to the map")
+			game.refresh()
+			continue
 		if listing.has("waiting"):
 			await BoundedWait.until(get_tree(), func() -> bool: return not _listing().has("waiting"), WAIT_S * 20.0)  # a loader thread needs real time, not only frames
 			continue
@@ -318,12 +320,14 @@ func test_a_seeded_bot_plays_the_campaign_from_title_to_the_hq_boss() -> void:
 			return bool(await _nr_hook(l))
 		return false
 	assert_true(await _pilot_to(d, BJumpDriver.RAID_INCOMING, hook), "reached a raid briefing: %s" % d.failure)
-	# the raid: the listing bot plays it back to the map
+	# the raid: the city's own board plays today's raids; an old one is played by the rules
 	phase = "raid"
-	var raid_back: bool = await _play_until(func(l: Dictionary) -> bool: return String(l.get("screen", "")) == "map", RAID_MOVES, counters)
-	assert_true(raid_back, "the raid played back to the map")
-	for must in ["raid_brief", "raid_plan", "raid_after"]:
-		assert_true(seen.has(must), "met the %s screen: %s" % [must, str(seen)])
+	var waits: Dictionary = _listing()
+	assert_eq(String(waits["screen"]), "raid", "the listing names the raid")
+	assert_ne(String(waits.get("waiting", "")), "", "and says that it is waited for")
+	assert_true(Driver.play_old_raid(game.gs), "the raid played back to the map")
+	game.refresh()
+	assert_eq(String(_listing()["screen"]), "map")
 	# the HQ boss: the pilot takes the cell to it, the listing bot fights it to the end
 	phase = "boss"
 	assert_true(await _pilot_to(d, BJumpDriver.CAMPAIGN_BOSS, hook), "reached the HQ boss: %s" % d.failure)
@@ -347,6 +351,6 @@ func test_the_management_moves_are_listed_and_run() -> void:
 	assert_eq(await _act("new_campaign", {"seed": SEED}), "")
 	assert_true(await _play_until(func(l: Dictionary) -> bool: return String(l.get("screen", "")) == "map", 60, counters), "the start pick reached the map")
 	await _manage()
-	for must in ["bench", "field", "lmerge", "sell"]:
+	for must in ["bench", "field", RaidBBag.BUY, "sell"]:
 		assert_gt(int(kinds.get(must, 0)), 0, "ran %s" % must)
 	gut.p("TOOLS2 management: %s" % str(kinds))

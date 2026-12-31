@@ -52,6 +52,11 @@ func set_light(share: float) -> void:
 	set_room(_room_k)
 
 
+## The lights go out for good: with no light in the street the walls are as black as those beside them. 0: they stand in the city's light, 1: in none.
+func set_dark(share: float) -> void:
+	_skin.set_shader_parameter(&"lights_out", share)
+
+
 ## How bright the room is (it falls when the ring is what counts).
 func set_room(level: float) -> void:
 	_room_k = level

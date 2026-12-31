@@ -41,6 +41,7 @@ var player: FwSenditPlayer = null
 var _outcome: String = ""
 ## A card or a helper waits for its wedge.
 var _in_hand := false
+var _who: Label = null  ## the runner's name on the plate
 var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guided fight (SEND IT is not a legal press then)
 var hand_box: HBoxContainer = null
 var send_button: FwSendSticker = null
@@ -129,6 +130,11 @@ func _label(key: String, parent: Node, fs: int, colour: Color, family: String = 
 	return l
 
 
+## The plate says who fights, as the crew calls them (empty: OPERATIVE).
+func show_name(who: String) -> void:
+	_who.text = who.to_upper() if who != "" else "OPERATIVE"
+
+
 ## FWB47: a label for one of the plate's texts (a kit row: family, weight, size, spacing, at = baseline point, anchor, fill, optional stroke).
 ## Drawn at 2x and scaled back so a fractional letter spacing and the baseline land where the svg has them.
 func _plate_text(key: String, parent: Node, row: Dictionary) -> Label:
@@ -158,7 +164,8 @@ func _build_panels() -> void:
 	plate_node.name = "OperativePlate"
 	plate_node.size = FRAME
 	frame.add_child(plate_node)
-	_plate_text("OperativeTitle", frame, op.get("title", {})).text = TextDb.mark("OPERATIVE")
+	_who = _plate_text("OperativeTitle", frame, op.get("title", {}))
+	show_name("")
 	_plate_text("Integrity", frame, op.get("value", {}))
 	_plate_text("FreeLosses", frame, op.get("free", {})).text = TextDb.mark("FREE LOSSES")
 	_plate_text("HandTitle", frame, en.get("hand", {})).text = TextDb.mark("HAND")

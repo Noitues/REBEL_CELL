@@ -26,6 +26,21 @@ const PULSE := 2.4
 ## The unit nearest to the site breathes so slowly (seconds), and grows by so much of its size.
 const FIRST_BEAT := 1.8
 const FIRST_GROWS := 0.1
+## The crosshair on the site (its radii); in the last turn it beats so fast (radians a second), and rings come in on it from so far.
+const CROSS_R := 1.34
+## A sign off its corner: at most so far (in its ring), tried in so many steps and ways; a bar keeps so much of its length from it.
+const MOST_OFF := 1.6
+const OFF_STEPS := 8
+const OFF_WAYS := 16
+const BAR_ROOM := 0.35
+## Its stem, so wide at the sign (in its size).
+const STEM := 0.34
+## So far (in its ring) from the site no sign of the city's stands on the red way.
+const RUNS_IN := 2.2
+const LAST_PULSE := 5.0
+const LAST_RING := 2.6
+## So many hearts a raid can cost.
+const HEARTS := 5
 ## While the raid still runs the cross on a lost site is so much smaller: it strikes out the site, not who stands beside it.
 const LOST_RUNS := 0.62
 const ROW_OF := 3
@@ -80,6 +95,8 @@ const NEAR_PACE := 1.8
 const FLAT := 0.22
 ## How far past the end of a roadblock the sign of a feature in its street is (px at 1080p, to its middle).
 const PAST_BAR := 15.0
+## What the city has of its own shows on their way, and this near to the pointer (px).
+const FEATURE_NEAR := 90.0
 ## A roadblock that a site covers is tried every so many metres along its street, and lies so far from its ends at least.
 const BAR_STEP := 12.0
 ## A sticker comes down from this many times its size; a mark grows by this power of the camera's zoom.
@@ -156,6 +173,13 @@ var _met_since := PackedFloat32Array()  # for each point of `_met_by`: seconds s
 var _loop_since := PackedFloat32Array()  # for each loop of `_loops_of`: since the last in it was
 ## Site -> how far the light of its crew leans aside from the way of the raid (radians), once it has come to rest.
 var lamp_leans: Dictionary = {}
+var _moved: Dictionary = {}  # site -> how far its sign stands off its corner (px), in frame `_moved_by`, with the map so large
+var _moved_by: Dictionary = {}
+var _moved_k := 0.0
+var _sides: Dictionary = {}  # site -> how far from its sign its light stands (px at 1080p)
+var _sided: Dictionary = {}  # the frame that is for
+## Where the pointer is (px).
+var pointer := Vector2.INF
 var _leans: Dictionary = {}  # the last loop round machines: its box, half its axes (px) and how it leans
 var _edges: Dictionary = {}  # key of a combo's loop -> its line (px): the dark under it
 var _now: Dictionary = {}
@@ -619,6 +643,8 @@ func _name_combo(jump: bool) -> void:
 		_named.slap()
 
 
+## A leaning loop the picture's edge cuts leans on, smaller, as long as so much of it is left.
+const LOOP_CUT := 0.8
 ## What of a machine its loop goes round up close, from its chest (its own heights): head and shoulders, feet, the beads under it. And so much wider.
 const LOOP_CLEARS: Array[Vector2] = [Vector2(-0.28, -0.62), Vector2(0.28, -0.62), Vector2(-0.4, 0.5), Vector2(0.4, 0.5), Vector2(-0.25, 0.98), Vector2(0.25, 0.98)]
 const LOOP_ROOM := 1.05
@@ -813,10 +839,14 @@ func _clear_of(pts: PackedVector2Array) -> Rect2:
 	return _leans["box"]
 
 
-## The round line in loop `box` (px): the one that leans with those in it, as long as nothing cut its rectangle.
+## The round line in loop `box` (px): the one that leans with those in it, as long as the picture's edge left it `LOOP_CUT` of its rectangle.
 func _loop_line(box: Rect2, seed: int) -> PackedVector2Array:
 	if not _leans.is_empty() and box.is_equal_approx(_leans["box"]):
 		return PencilShapes.hand_circle(box.get_center(), _leans["half"], seed, -1.0, _leans["angle"])
+	if not _leans.is_empty() and box.is_equal_approx((_leans["box"] as Rect2).intersection(stage.room())):  # cut a little: it leans still, so much smaller
+		var left := box.size / (_leans["box"] as Rect2).size
+		if minf(left.x, left.y) > LOOP_CUT:
+			return PencilShapes.hand_circle(box.get_center(), (_leans["half"] as Vector2) * minf(left.x, left.y), seed, -1.0, _leans["angle"])
 	return PencilShapes.hand_circle(box.get_center(), box.size * 0.5, seed)
 
 
@@ -985,6 +1015,124 @@ func _waits(target: int) -> bool:
 ## The marks on what is lost are laid anew: one that waited has been told.
 func lay_again() -> void:
 	_lay_pencil()
+
+
+## How large the sign of site `i` (in the raid's `sites`) is on the map (px, half): the one they come for is the large one, until it is lost or all is over.
+func site_r(i: int) -> float:
+	return look.site_px * k() * (look.site_big if aimed_at(i) >= 0 and not _over_now and not _lost.has(aimed_at(i)) else 1.0)
+
+
+## Which of their targets site `i` is, -1: none.
+func aimed_at(i: int) -> int:
+	var q: Dictionary = model.data["sites"][i]
+	for t in (model.data["targets"] as Array).size():
+		if model.target_at(t).is_equal_approx(Vector2(q["x"], q["y"])):
+			return t
+	return -1
+
+
+## How far (px, half) the sign of site `i` reaches with the ring of those who come for it.
+func ring_r(i: int) -> float:
+	var r := site_r(i)
+	return r * CROSS_R if r > look.site_px * k() * 1.01 else r
+
+
+## So far (px) from its corner the sign of the site they come for stands on the map: off a roadblock whose street is too short to lie clear of it. A stem
+## leads back to the corner.
+func off_corner(i: int) -> Vector2:
+	if stage.near() >= 0.5 or _now["phase"] in ["crew", "done"] or _over_now or site_r(i) <= look.site_px * k() * 1.01:
+		return Vector2.ZERO
+	if not is_same(_moved_by, _now) or _moved_k != stage.px(100.0):
+		_moved_by = _now
+		_moved_k = stage.px(100.0)
+		_moved.clear()
+	if not _moved.has(i):
+		_moved[i] = _make_way(i)
+	return (_moved[i] as Vector2) * (1.0 - stage.near() * 2.0)
+
+
+func _make_way(i: int) -> Vector2:
+	var q: Dictionary = model.data["sites"][i]
+	var at := stage.pixel(Vector2(q["x"], q["y"]))
+	var ring := ring_r(i)
+	var clear := ring + look.barrier_px * BAR_ROOM * k()
+	var bars: Array[Vector2] = []
+	for e: float in _now["roadblocks"]:
+		var bar := bar_at(int(e))[0]
+		if bar.distance_to(at) < clear * 2.0 + ring * MOST_OFF:
+			bars.append(bar)
+	if bars.all(func(b: Vector2) -> bool: return b.distance_to(at) >= clear):
+		return Vector2.ZERO
+	var others: Array[Vector2] = []
+	for u: Dictionary in _now["units"]:
+		if not u["out"] and int(u["corner"]) >= 0:
+			others.append(_at(int(u["corner"])))
+	for t: Dictionary in _now["traps"]:
+		others.append(_at(int(t["corner"])))
+	var room := Rect2(Vector2.ZERO, size).grow(-ring)
+	var out := Vector2.ZERO
+	var least := INF
+	for far in range(1, OFF_STEPS + 1):
+		for turn in OFF_WAYS:
+			var by := Vector2.RIGHT.rotated(TAU * turn / OFF_WAYS) * ring * MOST_OFF * far / OFF_STEPS
+			var costs := by.length()
+			for b in bars:
+				costs += maxf(0.0, clear - b.distance_to(at + by)) * 6.0
+			for o in others:
+				costs += maxf(0.0, ring - o.distance_to(at + by)) * 2.0
+			if not room.has_point(at + by) or keep_clear.any(func(p: Rect2) -> bool: return p.grow(ring).has_point(at + by)):
+				costs += ring * 3.0
+			if costs < least - 0.5:
+				least = costs
+				out = by
+	return out
+
+
+## Where the sign of target `t` (in the raid's `targets`) is on the screen.
+func target_pixel(t: int) -> Vector2:
+	for i in (model.data["sites"] as Array).size():
+		if aimed_at(i) == t:
+			return site_pixel(i)
+	return _at(int(model.data["targets"][t]["corner"]))
+
+
+## Where the light of whoever holds site `i` stands, its sign at `at` (px): on it; by the one they come for beside it or over it, where they and
+## their way leave it most room.
+func foot_of(i: int, at: Vector2) -> Vector2:
+	var r := site_r(i)
+	if aimed_at(i) < 0 or _over_now or _now["phase"] == "crew" or stage.near() > 0.5:
+		return at - Vector2(0, look.site_px * k() * 0.6)
+	if not is_same(_sided, _now):
+		_sided = _now
+		_sides.clear()
+	var tall := look.beacon_px * k()
+	if not _sides.has(i):
+		var most := -INF
+		for by: Vector2 in [Vector2(look.site_beside * r + tall * 0.3, r * 0.5), Vector2(-look.site_beside * r - tall * 0.3, r * 0.5), Vector2(0, -r * CROSS_R * 1.35)]:
+			var foot := at + by
+			var box := Rect2(foot - Vector2(tall * 0.4, tall * 1.5), Vector2(tall * 0.8, tall * 1.75))
+			var free := tall * 2.0
+			for p: Vector2 in [foot, foot - Vector2(0, tall * 0.6), foot - Vector2(0, tall * 1.2)]:
+				free = minf(free, route.off(p))
+				for e: float in _now["roadblocks"]:
+					free = minf(free, bar_at(int(e))[0].distance_to(p))
+				for u: Dictionary in _now["units"]:
+					if not u["out"] and int(u["corner"]) >= 0:
+						free = minf(free, _at(int(u["corner"])).distance_to(p))
+			if not Rect2(Vector2.ZERO, size).encloses(box) or keep_clear.any(func(q: Rect2) -> bool: return q.intersects(box)):
+				free -= tall * 4.0
+			if free > most + 1.0:
+				most = free
+				_sides[i] = by / k()
+	return at + (_sides[i] as Vector2) * k()
+
+
+## Where the name of whoever holds site `i` is written, their light at `foot` (px) and its sign so far (px) to the right of it: beside the light, under it by the
+## large site.
+func tag_of(i: int, foot: Vector2, beside: float) -> Vector2:
+	if aimed_at(i) >= 0 and foot.y > site_pixel(i).y:
+		return foot + Vector2(0, UiTheme.font_px(UiTheme.LABEL) * 0.75 * k())
+	return foot + Vector2(beside + (look.site_px * 1.35 + 22.0) * k(), -RaidBeaconLayer.FRAME_PX.y / 100.0 * look.beacon_px * k() * 0.45)
 
 
 ## How large the mark on a site is on the map (px, half): their cross, or our loop.
@@ -1220,7 +1368,7 @@ func _lay_pencil() -> void:
 			if pointed["what"] == "corner" and stage.near() < 0.5:
 				_ring_corner("hot", int(pointed["id"]), 5, look.trap_px * TRAP_RING)
 			else:
-				_rings.circle("hot", at, Vector2.ONE * (look.site_px if pointed["what"] == "site" else look.trap_px) * TRAP_RING * k(), GreasePencilMark.Ink.PLAN, 5)
+				_rings.circle("hot", at, Vector2.ONE * (site_r(int(pointed["id"])) if pointed["what"] == "site" else look.trap_px * k()) * TRAP_RING, GreasePencilMark.Ink.PLAN, 5)
 			_ring_units(pointed["us"])
 		else:
 			var r := look.trap_px * BAD_R * k()
@@ -1320,7 +1468,7 @@ func site_pixel(i: int) -> Vector2:
 	var sites: Array = model.data["sites"]
 	var at := stage.pixel(Vector2(sites[i]["x"], sites[i]["y"]))
 	if _now["phase"] != "crew":
-		return at
+		return at + off_corner(i)
 	var s := k()
 	var room := Rect2(Vector2(look.safe.x, look.safe.y) * s, size - Vector2(look.safe.x + look.safe.z, look.safe.y + look.safe.w) * s).grow(EDGE_OUT * s)
 	if room.has_point(at):
@@ -1570,6 +1718,14 @@ func _crowded(at: Vector2) -> bool:
 	return false
 
 
+## Whether `at` (px) is where the red way runs in on the site they come for: its point stands alone there.
+func _at_the_ring(at: Vector2) -> bool:
+	for i in (model.data["sites"] as Array).size():
+		if aimed_at(i) >= 0 and site_pixel(i).distance_to(at) < ring_r(i) * RUNS_IN:
+			return true
+	return false
+
+
 ## Where the sign of feature `i` is (px): in the middle of its street, or beside the roadblock that lies there.
 func feature_at(i: int) -> Vector2:
 	var street := int(model.data["features"][i]["street"])
@@ -1605,11 +1761,12 @@ func bar_at(e: int) -> Array[Vector2]:
 	return [at, (stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
 
 
-## How far pixel `p` is from the nearest site.
+## How far pixel `p` is from the nearest site, a large one as if it were one of the others.
 func off_sites(p: Vector2) -> float:
 	var out := INF
-	for q: Dictionary in model.data["sites"]:
-		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p))
+	for i in (model.data["sites"] as Array).size():
+		var q: Dictionary = model.data["sites"][i]
+		out = minf(out, stage.pixel(Vector2(q["x"], q["y"])).distance_to(p) - ring_r(i) + look.site_px * k())
 	return out
 
 
@@ -1658,6 +1815,10 @@ func _draw_over() -> void:
 	var used: Array = _now["used"]
 	var live := {}  # features that would catch somebody
 	var armed := {}  # and traps
+	var on_way := {}  # streets of the ways that are drawn
+	for way: Array in _now["routes"]:
+		for i in range(1, way.size()):
+			on_way[model.street_between(int(way[i - 1]), int(way[i]))] = true
 	for q: Dictionary in _now["reaches"] if _walked >= 1.0 else []:  # only once they stand
 		if q.has("feature"):
 			live[int(q["feature"])] = true
@@ -1670,8 +1831,8 @@ func _draw_over() -> void:
 		if f["type"] == "BRIDGE" and _taken(RaidBoardPart.BRIDGES):
 			continue
 		var at := feature_at(i)
-		if _crowded(at) and not live.has(i):
-			continue
+		if at.distance_to(pointer) > FEATURE_NEAR * s and (not on_way.has(int(f["street"])) or (_crowded(at) or _at_the_ring(at)) and not live.has(i)):
+			continue  # it says something only where they walk, and to whoever looks for it
 		if live.has(i):
 			_armed(at, 14.0 * s)
 		RaidBoardGlyphs.feature(_over, f["type"], at, 11.0 * s, look.plan_line, used.has(float(i)) or _crowded(at))
@@ -1823,14 +1984,14 @@ func _sites() -> void:
 	for i in sites.size():
 		var q: Dictionary = sites[i]
 		var beat := 1.0 + beat_of(i)
-		var r := still_r * beat
+		var r := (site_r(i) if stage.near() <= 0.5 else still_r) * beat
 		var who := RaidBoardModel.who_at(_now, i)
 		var city_at := Vector2(q["x"], q["y"])
 		var post := (model.data["places"] as Array).any(func(p: Dictionary) -> bool: return int(p["site"]) == i)
 		if missing.has(PIECES) and not targets.has(city_at):
 			continue
 		var crewing: bool = _now["phase"] == "crew" and post and not missing.has(POSTS)
-		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift()
+		var at := site_pixel(i) if crewing else stage.pixel(city_at if not _over_now or stage.effects.pyre == Vector2.INF or not targets.has(city_at) else stage.effects.pyre) + _lift() + off_corner(i)
 		var aimed := targets.has(city_at)
 		if with_house.has(city_at) and stage.near() > 0.5:
 			var roof := stage.camera.project(with_house[city_at]["roof"])
@@ -1850,18 +2011,22 @@ func _sites() -> void:
 		var lost: bool = targets.get(city_at, false)
 		if who != "" and not (aimed and (lost or _over_now)):
 			if own_posts:
-				_beacon(at - Vector2(0, r * 0.6), who, beat)
+				_beacon(foot_of(i, at), who, beat)
 		elif crewing and own_posts:
 			_empty_post(at, r)
+		if not crewing and off_corner(i) != Vector2.ZERO:
+			_stem(at, at - off_corner(i), r)
 		_over.draw_circle(at + Vector2(0, 4) * k(), r, Palette.VINYL_EXTRUDE, true, -1.0, true)
 		_over.draw_circle(at, r, Palette.STICKER_DIE_CUT, true, -1.0, true)
 		_over.draw_circle(at, r * 0.86, Palette.DISABLED if lost or (_over_now and aimed and stage.near() > 0.5) else (Palette.CELL_PINK if q["kind"] == "HQ" else look.border), true, -1.0, true)
 		RaidBoardGlyphs.site(_over, q["kind"], at, r * 0.56, Palette.VINYL_INK)
 		if aimed:
 			if not lost and not _over_now:
-				_crosshair(at, r * 1.55 * float(crosses.get(which[city_at], 1.0)))
+				_crosshair(at, r * CROSS_R * float(crosses.get(which[city_at], 1.0)), stage.near() < 0.5 and not model.last_stand(_now).is_empty())
 		if (aimed or crewing) and not (_over_now and stage.near() > 0.5):  # there the report names it
-			_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center(), q["name"], Palette.TEXT_HI)
+			_name(at + Vector2(0, r * 3.9) if _over_now else heaps.name_box(at, q["name"]).get_center() - Vector2(0, heaps.life_px(q["name"]) * 0.5), q["name"], Palette.TEXT_HI)
+			if not _over_now and heaps.life_px(q["name"]) > 0.0:
+				_life(heaps.name_box(at, q["name"]))
 
 
 ## An open lot beside corner `n`, for a fire: off the raid's streets and clear of every house, on the far side if there is one there. Else the corner.
@@ -1894,10 +2059,34 @@ func _empty_post(at: Vector2, r: float) -> void:
 	_over.draw_colored_polygon(PackedVector2Array([at, at + Vector2(-0.8, -2.4) * r, at + Vector2(0.8, -2.4) * r]), Color(look.border, 0.16))
 
 
+## The life of the site in `box` (px) under its name: a heart for each they can take, whole when it is safe; the next one to save is the large one.
+func _life(box: Rect2) -> void:
+	var saved := model.band(int(_now["evidence"]))
+	var step := heaps.life_px(model.data["targets"].back()["name"])
+	for i in HEARTS:
+		var at := Vector2(box.get_center().x + (i - (HEARTS - 1) * 0.5) * step, box.end.y - step * 0.4)
+		RaidBoardGlyphs.heart(_over, at, step * (0.52 if i == saved else 0.4), Palette.GAIN if i < saved else Palette.HARM, i < saved)
+
+
 ## The TARGET mark (A-161): a red crosshair.
-func _crosshair(at: Vector2, r: float) -> void:
-	var w := 4.0 * k()
+## The stem of a sign of size `r` at `at` that stands off its corner `to` (px).
+func _stem(at: Vector2, to: Vector2, r: float) -> void:
+	var side := (to - at).normalized().orthogonal() * r * STEM
+	for p: Array in [[Palette.VINYL_EXTRUDE, 5.0], [Palette.STICKER_DIE_CUT, 2.5]]:
+		var wide := 1.0 + float(p[1]) * k() / side.length()
+		_over.draw_colored_polygon(PackedVector2Array([at + side * wide, at - side * wide, to]), p[0])
+		_over.draw_circle(to, (4.0 + float(p[1])) * k(), p[0], true, -1.0, true)
+	_over.draw_circle(to, 4.0 * k(), look.enemy, true, -1.0, true)
+
+
+func _crosshair(at: Vector2, r: float, last: bool = false) -> void:
+	var w := (6.0 if last else 4.0) * k()
 	var beat := 0.0 if Settings.reduce_motion else sin(_t * PULSE) * 2.0 * k()
+	if last:  # now or never: it beats, and rings run in on it
+		beat = 0.0 if Settings.reduce_motion else pow(0.5 + 0.5 * sin(_t * LAST_PULSE), 3.0) * r * 0.12
+		for i in 2:
+			var share := 0.35 + 0.4 * i if Settings.reduce_motion else fposmod(_t * LAST_PULSE / TAU + i * 0.5, 1.0)
+			_over.draw_arc(at, r * lerpf(LAST_RING, 1.1, share), 0.0, TAU, 48, Color(Palette.PENCIL_THREAT, share * 0.8), 5.0 * k(), true)
 	for pass_color: Array in [[Palette.VINYL_EXTRUDE, w * 2.0], [Palette.PENCIL_THREAT, w]]:
 		for i in 4:
 			var a := TAU * i / 4.0
@@ -1963,17 +2152,12 @@ func _units() -> void:
 			loose.append(told.has("at"))
 	at = _aside(at, look.unit_px * STACK_STEP * k(), loose)
 	for i in shown.size():
-		_unit(shown[i][0], at[i], shown[i][2])
-	beads.ticked.clear()
-	for i in shown.size():
-		if RaidBoardHeaps.is_mark(shown[i][2]):
-			continue
 		var mates := PackedVector2Array()  # who else stands at its corner
 		var others := PackedVector2Array()  # and at the next ones
 		for j in shown.size():
 			if j != i and not RaidBoardHeaps.is_mark(shown[j][2]):
 				(mates if int(shown[j][0]["corner"]) == int(shown[i][0]["corner"]) else others).append(at[j])
-		_next(shown[i][0], at[i], shown[i][2], mates, others)
+		_unit(shown[i][0], at[i], shown[i][2], mates, others)
 	for i in shown.size():
 		if int(shown[i][1]) > 1 and not RaidBoardHeaps.is_mark(shown[i][2]):
 			_count(shown[i][0], at[i], shown[i][1], shown[i][2])
@@ -2011,6 +2195,13 @@ func _walker(u: Dictionary) -> void:
 
 ## The unit of frame `f` that has the shortest way to a site they are after and still stands (-1: nobody). Who walks the wrong way does not count.
 func _nearest(f: Dictionary) -> int:
+	if not (f["routes"] as Array).is_empty() and not (f["routes"][0] as Array).is_empty():  # the rules' word: who is there first, the one whose way is drawn
+		var lead := -1
+		for u: Dictionary in f["units"]:
+			if not u["out"] and int(u["back"]) <= 0 and int(u["corner"]) == int(f["routes"][0][0]) and (lead < 0 or int(u["id"]) < lead):
+				lead = int(u["id"])
+		if lead >= 0:
+			return lead
 	var shut := RaidBoardShutWays.of(f)
 	var out := -1
 	var least := INF
@@ -2033,7 +2224,14 @@ func _nearest(f: Dictionary) -> int:
 
 ## The colour of a unit's symbol: the enemy's red, only dimmer in the dark.
 func _tint(u: Dictionary) -> Color:
-	return look.enemy.darkened(0.12) if u["dark"] and int(u["back"]) <= 0 and stage.near() < 0.5 else look.enemy
+	if stage.near() >= 0.5:
+		return look.enemy
+	return look.enemy.darkened(maxf(0.12 if u["dark"] and int(u["back"]) <= 0 else 0.0, 0.0 if int(u["id"]) == first else look.tail_dark))
+
+
+## How large the symbol of `u` is drawn on the map: the first of them is large, the rest small. A part may ask for its own size on top.
+func _size_of(u: Dictionary) -> float:
+	return float(sizes.get(int(u["id"]), 1.0)) * (look.tail_size if int(u["id"]) != first else look.front_size / (RaidBoardHeaps.STAR_BIG if u["kind"] == "COMMANDER" else 1.0) ** 0.7)
 
 
 ## Whether unit `u` is seen turned round and walks the wrong way: its symbol is hollow. Whoever has not heard the order yet is not.
@@ -2411,45 +2609,43 @@ func held(u: Dictionary) -> Dictionary:
 	return _was[int(u["id"])] if since(u) < 0.0 else u
 
 
-func _unit(u: Dictionary, at: Vector2, big: float) -> void:
+## Draws unit `u` at `at` (px), `big` large, with the point of where it goes next, clear of `mates` and `others` (px).
+func _unit(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array = PackedVector2Array(), others: PackedVector2Array = PackedVector2Array()) -> void:
 	var id := int(u["id"])
-	var r := look.unit_px * k() * big * float(sizes.get(id, 1.0))
+	var r := look.unit_px * k() * big * _size_of(u)
 	if r < 1.0:  # nothing to see yet
 		return
 	var told := _told(u)
 	if told.get("before", false):
 		u = _was.get(id, u)
-	if not RaidBoardHeaps.is_mark(big):  # a small mark stays in its row, also when it cuts a trap
+	var small := RaidBoardHeaps.is_mark(big)
+	if not small:  # a small mark stays in its row, also when it cuts a trap
 		at += told.get("by", Vector2.ZERO)
 		if told.has("torch"):
 			RaidBoardDark.cone(_icons, at, told["torch"], look)
-	if id == first and stage.near() < 0.5:  # it is the nearest to the site
+	if id == first:  # it is the first at the site: the only one that shines
 		var beat := 0.5 if Settings.reduce_motion else 0.5 - 0.5 * cos(_t * TAU / FIRST_BEAT)
-		_icons.draw_circle(at, r * lerpf(1.6, 2.9, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
-		r *= 1.0 + FIRST_GROWS * beat
-	for i in 3:  # each symbol is a lamp: it glows on the map too
-		_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(_tint(u), 0.07 + 0.03 * i), true, -1.0, true)
-	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if RaidBoardHeaps.is_mark(big) and int(held(u)["hold"]) > 0 else Palette.CLEAR)
-	if not RaidBoardHeaps.is_mark(big):
+		if stage.near() < 0.5:
+			_icons.draw_circle(at, r * lerpf(1.6, 2.6, beat), Color(look.enemy, lerpf(0.42, 0.12, beat)), true, -1.0, true)
+			r *= 1.0 + FIRST_GROWS * beat
+		for i in 3:
+			_icons.draw_circle(at, r * (2.3 - i * 0.4), Color(look.enemy, 0.07 + 0.03 * i), true, -1.0, true)
+	var point := PackedVector2Array() if small else beads.point(u, at, r, mates, others)
+	beads.again(_icons, u, point, r, others, Palette.STICKER_DIE_CUT if turned_round(u) else _tint(u))
+	RaidBoardGlyphs.unit(_icons, u["kind"], at, r * (1.0 + JOLT * hits.jolt(id)), Palette.STICKER_DIE_CUT if hits.white(id) else _tint(u), turned_round(u) and not hits.white(id), beads.color_of(held(u)) if small and int(held(u)["hold"]) > 0 else Palette.CLEAR, point)
+	if not small:
 		beads.below(_icons, u, at, r)
 
 
-## Where unit `u` at `at` (px), `big` large, goes next: over the street, outside of all `mates` (px) at its corner, before the `others`.
-func _next(u: Dictionary, at: Vector2, big: float, mates: PackedVector2Array, others: PackedVector2Array) -> void:
-	var told := _told(u)
-	if told.get("before", false):
-		u = _was.get(int(u["id"]), u)
-	beads.next(_icons, u, at + told.get("by", Vector2.ZERO), look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0)), mates, others)
-
-
-## How many symbol `u` at `at` (px) stands for, `big` large: on its lower right, with the edge of its own colour.
+## How many symbol `u` at `at` (px) stands for, `big` large: a large figure on a slip of paper at its upper right.
 func _count(u: Dictionary, at: Vector2, count: int, big: float) -> void:
-	var r := look.unit_px * k() * big * float(sizes.get(int(u["id"]), 1.0))
+	var r := look.unit_px * k() * big * _size_of(u)
 	var font := Palette.display()
-	var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k())
+	var px := roundi(UiTheme.font_px(UiTheme.LABEL) * k() * look.count_size)
 	var by: Vector2 = _told(u).get("by", Vector2.ZERO)
 	var mid := at + by + RaidBoardHeaps.COUNT_AT * r
-	var p := mid + Vector2(-font.get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, font.get_ascent(px) * 0.42)
-	_icons.draw_circle(mid, px * RaidBoardHeaps.COUNT_BIG, _tint(u), true, -1.0, true)
-	_icons.draw_circle(mid, px * RaidBoardHeaps.COUNT_BIG - 1.6 * k(), Palette.VINYL_INK, true, -1.0, true)
-	_icons.draw_string(font, p, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI)
+	var wide := font.get_string_size(str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var half := Vector2(maxf(wide * 0.5 + px * 0.16, px * RaidBoardHeaps.COUNT_BIG.x), px * RaidBoardHeaps.COUNT_BIG.y)
+	_icons.draw_rect(Rect2(mid - half, half * 2.0).grow(2.0 * k()), Palette.VINYL_EXTRUDE)
+	_icons.draw_rect(Rect2(mid - half, half * 2.0), Palette.STICKER_DIE_CUT)
+	_icons.draw_string(font, mid + Vector2(-wide * 0.5, font.get_ascent(px) * 0.4), str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.VINYL_INK)

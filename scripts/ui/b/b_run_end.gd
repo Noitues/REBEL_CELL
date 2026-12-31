@@ -150,6 +150,24 @@ func drop() -> void:
 		stage = null
 
 
+## The campaign is left: nothing of the run's end stays, wherever it was. What comes next may be another campaign.
+func forget() -> void:
+	if _loot != null:
+		if is_instance_valid(_loot.page) and is_ancestor_of(_loot.page):
+			_loot.page.queue_free()
+		_loot.queue_free()
+		_loot = null
+	if stage != null:
+		stage.queue_free()
+		stage = null
+	_sheet = null
+	_site = null
+	_holds = false
+	_pays = false
+	_lost_page = false
+	let_go()
+
+
 func _begin(gs: BCampaignSession, room: BStage) -> void:
 	var before := BCityPage.stood()
 	var c := gs.c
@@ -165,6 +183,7 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 		_sheet.reparent(stage)
 	stage.setup(_edge, _place(room), {"class_id": room.run.who.get("class_id", &""), "id": StringName(String(room.run.who.get("name", ""))), "name": room.run.who.get("name", "")},
 		{"from": mini(from, c.heat), "to": c.heat, "max": gs.K.lv("heatMax"), "marks": before.lines if before != null else ([] as Array[int])}, c.corp, _sheet)
+	stage.page_next = _pays
 	WorldPanels.left(stage)  # PAUSE, HQ and CREW stay the game's own: it knows this campaign and where it stands
 	stage.verb_pressed.connect(_go_on)
 	stage.rested.connect(_rested)
@@ -187,6 +206,7 @@ func _place(room: BStage) -> EndPlace:
 	if view is HelixRouteView:
 		view.stand_behind(view.modulate.r)
 		view.ground().set_room_walked(room.run.current, 0.0)
+		(view as HelixRouteView).powers.hide()  # what the boss has left is no news any more
 		var core := EndCore.new(view.ground().world, view.room_now(), (view as HelixRouteView).last_room)
 		core.lift = EndWorld.fight_lifts(view)
 		return core
@@ -205,7 +225,6 @@ func _place(room: BStage) -> EndPlace:
 func _rested() -> void:
 	if _pays:
 		_site = _shoot()
-		stage.verb.hide()
 		_holds = false
 		over.emit.call_deferred()
 
@@ -220,7 +239,8 @@ func _shoot() -> Texture2D:
 	if seen == null or seen.is_empty():
 		return null
 	var k := Vector2(seen.get_size()) / on
-	var part := SitePhoto.cut(mark, Rect2(0.0, on.y * HEAT_LINE, on.x, on.y * (1.0 - HEAT_LINE)), BNetrunRewardView.SITE_SIZE)
+	var free := stage.beside_photo(Rect2(0.0, on.y * HEAT_LINE, on.x, on.y * (1.0 - HEAT_LINE)), mark)
+	var part := SitePhoto.cut(mark, free, BNetrunRewardView.SITE_SIZE)
 	return ImageTexture.create_from_image(seen.get_region(Rect2i(part.position * k, part.size * k)))
 
 

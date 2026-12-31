@@ -46,7 +46,7 @@ static func operative_subject(class_id: StringName, operative_id: StringName = &
 	var subj := {"kind": Kind.OPERATIVE, "key": key, "tint": OPERATIVE_TINTS[absi(hash(key)) % OPERATIVE_TINTS.size()], "name": display_name}
 	if PortraitBust.has_class(class_id):
 		subj["class_id"] = class_id
-		subj["variant"] = PortraitBust.variant_for(class_id, operative_id)
+		subj["variant"] = PersonFace.variant(class_id, String(operative_id))
 		subj["tint"] = Palette.class_accent(class_id)
 	return subj
 

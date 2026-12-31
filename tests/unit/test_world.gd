@@ -138,9 +138,13 @@ func test_a_mixed_pose_is_the_same_both_ways() -> void:
 
 func test_shaders_have_every_place_to_add_to() -> void:
 	WorldShaders.missing.clear()
-	for part: String in ["mass", "soil", "road", "house"]:
+	var parts: Array[String] = ["mass", "soil", "road", "house"]
+	for key: String in RaidBoardStage.SHADERS:
+		parts.append("raid_" + key)
+	for part in parts:
 		assert_not_null(WorldShaders.of(part))
 	assert_eq(WorldShaders.missing, [] as Array[String])
+	assert_false(WorldShaders.of("raid_building").code.get_slice("void fragment() {", 1).contains("discard"), "a house of the raid is left out by its corners, never pixel by pixel")
 
 
 func test_city_view_runs_on_the_world() -> void:

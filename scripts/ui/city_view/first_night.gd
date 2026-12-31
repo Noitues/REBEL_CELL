@@ -430,10 +430,7 @@ func _draw() -> void:
 	var home := _stage.pixel(_home) if _stage != null else Vector2.ZERO
 	var seat := home + Vector2(24, -22)
 	if _view != null and (part == Part.CHOICE or (part == Part.NIGHT and _t >= _path.seconds())):  # here you may choose
-		draw_circle(seat, 15.0, Palette.STICKER_DIE_CUT, true, -1.0, true)
-		draw_circle(seat, 12.0, Palette.VINYL_EXTRUDE, true, -1.0, true)
-		for y: float in [-2.0, 5.0]:
-			draw_polyline(PackedVector2Array([seat + Vector2(-6, y + 2), seat + Vector2(0, y - 4), seat + Vector2(6, y + 2)]), Palette.CELL_ACID, 3.0, true)
+		ChoiceMark.draw(self, seat)
 	if part != Part.MORNING:
 		return
 	var out := _gone(look.ring)

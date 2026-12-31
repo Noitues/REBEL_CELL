@@ -164,6 +164,8 @@ func test_a_press_while_the_taken_card_flies_lands_it_and_does_no_more() -> void
 	assert_eq(_layer.current, &"hq", "the page stays open")
 	assert_true(MotionSkip.opens_panel(_esc()))
 	assert_true(_layer.tabs.is_in_group(MotionSkip.PANEL_STICKERS), "a tab is no press on what plays")
+	for i in PanelTabs.IDS.size():
+		assert_true(Rect2(Vector2.ZERO, PanelLayer.LOOK.tabs_at.size).encloses(_layer.tabs.tab_rect(i)), "whole, not cut by the edge")
 
 
 func _esc() -> InputEventKey:
@@ -258,3 +260,45 @@ func test_the_offer_in_the_hand_stays_lit_and_the_others_step_back() -> void:
 	page._put_back()
 	assert_eq(all.map(func(o: PanelOffer) -> bool: return o.lifted or o.modulate.v < 1.0), [false, false, false])
 	FIXTURE.waits = &""
+
+
+func test_what_the_cell_took_lies_in_the_roster_as_tickets() -> void:
+	var gs := BCampaignSession.new_campaign(2)
+	gs.move("op:" + gs.c.cand[0].cls)
+	gs.move("start")
+	var who := gs.c.crew[0]
+	var n := 0
+	for id: String in ["A1", "B1", "C1"]:
+		n += 1
+		var s := gs.c.site(id)
+		s["state"] = "claimed" if id != "B1" else "taken"
+		s["claimedAt"] = n
+		gs.crew_book.won_by[id] = who.id
+	gs.c.doc_runs = 7
+	var taken := TakenTicket.taken(gs)
+	assert_eq(taken.map(func(f: Dictionary) -> String: return f["id"]), ["C1", "B1", "A1"], "the newest first")
+	assert_eq(taken.map(func(f: Dictionary) -> bool: return f["ours"]), [true, false, true], "one they have back says so")
+	for f in taken:
+		assert_eq(f["cs"], who.cs.to_upper())
+		assert_eq(f["name"], String((BCityPage.places()[CityCampaign.place_of(f["id"]).x] as Dictionary)["name"]).to_upper(), "called as on the city")
+	var book := BRosterBook.new()
+	add_child_autofree(book)
+	book.setup(gs)
+	assert_eq(book.find_children("Ticket_*", "", true, false).size(), 3)
+	assert_eq(book.find_children("Untaken_*", "", true, false).size(), BRosterBook.DEEDS_FREE - 3)
+	gs.c.stn_at[who.id] = "A1"
+	assert_eq(book.where_words(who), "AT " + String(taken[2]["name"]), "and so is a post")
+	assert_eq((book.find_child("Tally_NETRUNS", true, false) as TallyRow).count, 7)
+	for k: String in ["GUNNER", "HACKER"]:
+		gs.add_op(k, gs.roll_set(PackedStringArray([k]))[0])
+	book.setup(gs)
+	await wait_process_frames(2)
+	assert_eq(book.find_children("Crew_*", "", true, false).size(), 3)
+	assert_gt(book.find_children("Ticket_*", "", true, false).size(), 0, "with people on both pages they lie along the foot")
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	menu.put_taken(taken)
+	await wait_process_frames(2)
+	for t: Control in menu.find_children("Ticket_*", "", true, false):
+		for b in menu._stickers:
+			assert_false(t.get_global_rect().intersects(b.get_global_rect()), "%s lies on no sticker" % t.name)

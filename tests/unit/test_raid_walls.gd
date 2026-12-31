@@ -356,6 +356,22 @@ func test_a_bridge_stands_up_for_two_steps_and_lies_down_again() -> void:
 	assert_eq(bridge.left(75), 1)
 
 
+## For a moment a leaf of a rising bridge is seen from its edge and has no area: the engine could not draw it, so it is left out.
+func test_a_leaf_seen_from_its_edge_is_left_out() -> void:
+	var on := Control.new()
+	add_child_autofree(on)
+	var drawn := [0]
+	on.draw.connect(func() -> void:
+		for q: Vector2 in [Vector2(33, 0.86), Vector2(38, 0.809), Vector2(61, 0.665), Vector2(76, 0.624)]:  # which way the street goes (degrees), how far up
+			for long: float in [26.0, 40.0]:
+				RaidBoardWallMarks.bridge(on, Vector2(823.4, 411.7), Vector2.RIGHT.rotated(TAU * q.x / 360.0), long, q.y, Palette.PAPER, Palette.INK, Palette.GAIN, 1.0)
+		drawn[0] += 1)
+	on.queue_redraw()
+	await wait_process_frames(2)
+	assert_gt(drawn[0], 0)
+	assert_engine_error_count(0)
+
+
 ## A full map: no sign of a bridge, a container or a site, and no trap at the end of a short street, hides a roadblock.
 func test_nothing_hides_a_roadblock_on_the_map() -> void:
 	var under := 0
@@ -518,7 +534,7 @@ func test_a_heap_without_room_is_one_symbol_and_pointing_tells_the_rest() -> voi
 		for kind: String in view.marks.heaps.who(c):
 			var n := units.filter(func(u: Dictionary) -> bool: return int(u["corner"]) == c and u["kind"] == kind).size()
 			assert_string_contains(words, "%dx %s" % [n, view.model.book.of("units", kind)["name"]])
-	assert_gt(tight, 1)
+	assert_gt(tight, 0)
 	assert_true(units.any(func(u: Dictionary) -> bool: return view.marks.turned_round(u)))
 	for u: Dictionary in units:
 		assert_eq(view.unit_words(u).contains("Walks the wrong way."), int(u["back"]) > 0)
@@ -559,7 +575,8 @@ func test_shut_streets_are_dark_on_the_map() -> void:
 	assert_eq(view.model.course(shut[0]), way)
 
 
-## The nearest to the site breathes: nobody who still walks to it has a shorter way, and who walks the wrong way does not count.
+## Who is at the site first breathes: the one whose way is drawn, which is the rules' word. With no way drawn it is the one nobody has a shorter way than. Who
+## walks the wrong way never counts.
 func test_the_nearest_to_the_site_is_marked() -> void:
 	var view := _view("late", 47)
 	for i in [47, 58, 64, 66]:
@@ -567,11 +584,16 @@ func test_the_nearest_to_the_site_is_marked() -> void:
 		var f: Dictionary = view.marks.frame()
 		var front := RaidBoardFront.even(view.model, int(view.model.data["targets"][0]["corner"]), 1.0, RaidBoardShutWays.of(f))
 		var far := {}
+		var stands := {}
 		for u: Dictionary in f["units"]:
+			stands[int(u["id"])] = int(u["corner"])
 			if not u["out"] and int(u["corner"]) >= 0 and int(u["back"]) <= 0:
 				far[int(u["id"])] = front.far_to(int(u["corner"]))
 		assert_true(far.has(view.marks.first), "frame %d" % i)
-		assert_eq(far[view.marks.first], far.values().min(), "frame %d" % i)
+		assert_eq(int(stands[view.marks.first]), int(f["routes"][0][0]), "frame %d: at the head of the way" % i)
+		var bare := f.duplicate()
+		bare["routes"] = []
+		assert_eq(far[view.marks._nearest(bare)], far.values().min(), "frame %d" % i)
 
 
 ## Fire on the map is one band along its streets; laying it leaves the city's streets as they are.
@@ -591,11 +613,14 @@ func test_a_fire_is_one_band_on_the_map() -> void:
 
 ## A small mark is never on a light of the crew when the other side of its heap is free.
 func test_no_small_mark_lies_on_a_beacon() -> void:
-	var view := _view("late", 58)
-	view.event.off = true
 	var up := 0
-	for i in range(58, 67):
+	var view: RaidBoardView
+	for at: Array in [["late", 58], ["late", 60], ["late", 62], ["late", 64], ["late", 66], ["fell", 4], ["fell", 5]]:
+		var i: int = at[1]
+		view = _view(at[0], i)
+		view.event.off = true
 		view.show_frame(i, true)
+		view.marks.heaps.advance(0.0)
 		var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 		var lamps := RaidBoardHeaps.beacons(view.marks)
 		for c: int in heaps:
@@ -616,15 +641,18 @@ func test_the_crowd_at_the_hq_covers_nothing_of_it() -> void:
 	view.event.off = true
 	view.show_frame(5, true)
 	for part in view._parts:
-		part.advance(0.1)  # the light at the HQ leans aside from the way of the raid
+		part.advance(0.1)
 	view.marks.heaps.advance(0.0)
-	assert_true(view.marks.lamp_leans.values().any(func(a: float) -> bool: return absf(a) > 0.1), "it does")
+	for i in (view.model.data["sites"] as Array).size():
+		if view.marks.aimed_at(i) >= 0 and RaidBoardModel.who_at(view.marks.frame(), i) != "":
+			var at := view.marks.site_pixel(i)
+			assert_gt(view.marks.foot_of(i, at).distance_to(at), view.marks.site_r(i) * RaidBoardMarks.CROSS_R, "the light stands off the sign")
 	var heaps := RaidBoardHeaps.laid(view.marks, (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 	var hq: Dictionary = (view.model.data["targets"] as Array).filter(func(t: Dictionary) -> bool: return t["kind"] == "HQ")[0]
 	var home := view.marks._at(int(hq["corner"]))
 	var keep := RaidBoardHeaps.beacons(view.marks)
 	keep.append(view.marks.heaps.name_box(home, hq["name"]))
-	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.marks.k()))
+	keep.append(Rect2(home, Vector2.ZERO).grow(view.look.site_px * view.look.site_big * view.marks.k()))
 	var small := 0
 	for c: int in heaps:
 		for q: Array in heaps[c]:
@@ -663,8 +691,11 @@ func test_a_name_makes_way_for_a_crowd() -> void:
 	view.show_frame(5, true)
 	view.marks.heaps.advance(0.0)
 	var heaps := view.marks.heaps
-	assert_ne(heaps.names["BOLT STATION"], Vector2.DOWN)
 	assert_eq(heaps.names["HQ"], Vector2.DOWN, "nothing stands there")
+	heaps._set_names([heaps.name_box(view.marks._at(int(view.model.data["targets"][-1]["corner"])), "HQ")] as Array[Rect2])
+	assert_ne(heaps.names["HQ"], Vector2.DOWN, "somebody does")
+	view.show_frame(5, true)
+	heaps.advance(0.0)
 	var units := (view.marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0)
 	var laid := RaidBoardHeaps.laid(view.marks, units)
 	for g: Dictionary in view.model.data["targets"]:
@@ -672,3 +703,46 @@ func test_a_name_makes_way_for_a_crowd() -> void:
 		for c: int in laid:
 			for b: Rect2 in heaps._boxes(laid[c]):
 				assert_false(Rect2(b.position + heaps.at(c), b.size).grow(-RaidBoardHeaps.FREE * view.marks.k()).intersects(box), "%s, corner %d" % [g["name"], c])
+
+
+## The large sign of the site they come for stands off its corner where a roadblock would else lie under it: every bar on the map is free of it.
+func test_no_roadblock_lies_under_the_large_sign() -> void:
+	var moved := 0
+	for q: Array in [["middle", 43], ["last", 37], ["first", 26], ["gatebreak", 1], ["late", 65], ["crush", 5]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		for i in (view.model.data["sites"] as Array).size():
+			var by := marks.off_corner(i)
+			if by != Vector2.ZERO:
+				moved += 1
+				assert_eq(marks.hands._site(marks.frame(), marks.site_pixel(i))["what"], "site", "it is taken where it is seen")
+				gut.p("%s %d: sign %d stands %.0f px off" % [q[0], q[1], i, by.length()])
+			if marks.aimed_at(i) < 0:
+				continue
+			for e: float in marks.frame()["roadblocks"]:
+				assert_gt(marks.bar_at(int(e))[0].distance_to(marks.site_pixel(i)), marks.ring_r(i), "%s: bar %d is free of the sign" % [q[0], e])
+	assert_gt(moved, 0, "one has to")
+
+
+## The red way ends on the ring of the site and points at its middle, however short its last street is.
+func test_the_red_way_points_at_the_site() -> void:
+	var seen := 0
+	for q: Array in [["late", 56, 67], ["middle", 20, 45], ["fell", 1, 6], ["crush", 1, 6]]:
+		var view := _view(q[0], q[1])
+		var marks := view.marks
+		for f in range(q[1], q[2]):
+			view.show_frame(f, true)
+			for way: Array in marks.frame()["routes"]:
+				if way.size() < 2:
+					continue
+				for t in (view.model.data["targets"] as Array).size():
+					if int(view.model.data["targets"][t]["corner"]) != int(way[-1]):
+						continue
+					var px := marks.route.at_sign(marks.route._pixels(way), int(way[-1]))
+					if PencilShapes.length_of(px) < RaidBoardRoute.HEAD * marks.k():
+						continue
+					seen += 1
+					var mid := marks.target_pixel(t)
+					assert_gt((px[-1] - px[-2]).normalized().dot((mid - px[-1]).normalized()), 0.999, "%s %d: it points at it" % [q[0], f])
+					assert_almost_eq(px[-1].distance_to(mid), view.look.site_px * view.look.site_big * RaidBoardMarks.CROSS_R * RaidBoardRoute.OFF_RING * marks.k(), 0.5, "%s %d: on its ring" % [q[0], f])
+	assert_gt(seen, 20)

@@ -133,6 +133,7 @@ func test_assist_raid_0_has_no_raid_bench_and_1_is_g3() -> void:
 func test_a_save_says_both_levers_and_a_format_10_save_migrates() -> void:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
+	g.old_raid_out = false  # as a save before format 15 was played
 	var sv: Dictionary = BCampaignSave.save(g)
 	assert_eq([int(sv["version"]), int(sv["assistRaid"]), int(sv["implFree2"])], [BCampaignSave.VERSION, 0, 1], "the current format says assistRaid and implFree2")
 	var old: Dictionary = sv.duplicate(true)

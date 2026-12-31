@@ -89,12 +89,21 @@ func _go_on() -> void:
 			return
 		_now = _next
 		_next = {}
-		var of := BGame.city_seed_of(int(_now["seed"]))
-		if of != 0:
-			CityView3D.prefetch_model(CityView3D.CONFIG, of)
+		var asked := BGame.city_seed_of(int(_now["seed"]))
+		if asked != 0:
+			if BCitySource.store == null:
+				BCitySource.store = BCityStore.new()
+			_now["look"] = WorkerThreadPool.add_task(_look.bind(_now, asked), true, "City on disk")
 	if not _now.has("task"):
 		var of := BGame.city_seed_of(int(_now["seed"]))
-		if of != 0:
+		if _now.has("look"):
+			if not WorkerThreadPool.is_task_completed(int(_now["look"])):
+				return
+			WorkerThreadPool.wait_for_task_completion(int(_now["look"]))
+			_now.erase("look")
+			if not _now["at_hand"]:
+				CityView3D.prefetch_model(CityView3D.CONFIG, of)
+		if of != 0 and not _now["at_hand"]:
 			CityView3D.advance_model_job(CityView3D.CONFIG, of)
 			if CityView3D.model_job_running(CityView3D.CONFIG, of):
 				if _next.is_empty():
@@ -111,9 +120,15 @@ func _go_on() -> void:
 
 
 func _exit_tree() -> void:
-	if _now.has("task"):
-		WorkerThreadPool.wait_for_task_completion(int(_now["task"]))
+	for task: String in ["look", "task"]:
+		if _now.has(task):
+			WorkerThreadPool.wait_for_task_completion(int(_now[task]))
 	_now = {}
+
+
+## On the worker: the city's model is built only when its data is not kept from an earlier time.
+func _look(job: Dictionary, city_seed: int) -> void:
+	job["at_hand"] = BCitySource.is_at_hand(city_seed)
 
 
 ## On the worker: rules and their data only, no node.
@@ -125,7 +140,4 @@ func _work(job: Dictionary) -> void:
 		BGame.warm_routes(gs)
 	else:
 		gs = BOldRaidSave.open(job["save"], null, null, BCitySource.maker())
-		# one that opens elsewhere than it was saved keeps its file as it is, as a copy: the next move writes over it
-		if gs is BCampaignSession and (gs as BCampaignSession).inputs.size() != (job["save"]["inputs"] as Array).size() and not BSaveFile.keep_copy(job["path"]):
-			gs = {"why": "copy", "text": "This save cannot be loaded."}
 	job["out"]["gs"] = gs

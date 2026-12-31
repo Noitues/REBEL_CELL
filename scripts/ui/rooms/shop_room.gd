@@ -33,10 +33,9 @@ static func mesh(look: Dictionary, size: Vector2, across: float, eye: float) -> 
 	return s._kit.commit()
 
 
-## Page px of the shop (`BOfferView`) as shares of the whole picture: the page lies under the run's bar.
+## Page px of the shop (`BOfferView`) as shares of the whole picture: a page of a netrun has all of it.
 static func share(px: Vector2) -> Vector2:
-	var k := (WorldRoom.PAGE.y - BGame.BODY_TOP) / WorldRoom.PAGE.y
-	return (px * k + Vector2(0.0, BGame.BODY_TOP)) / WorldRoom.PAGE
+	return px / WorldRoom.PAGE
 
 
 ## Where `px` of the page is `z` before the back wall.
@@ -60,10 +59,9 @@ func _board() -> void:
 	var r := BOfferView.BOARD
 	_box(r.grow(6.0), 0.0, 0.03, _tone("steel"), PROP)
 	_box(r, 0.03, 0.05, _tone("board"), CLOTH)
-	for row in BOfferView.SHEET_ROWS:
-		for i in 4:
-			var hook := r.position + Vector2(BOfferView.SHEET_X + i * BOfferView.SHEET_PITCH + BOfferView.SHEET_SIZE.x * 0.5, BOfferView.SHEET_TOP + row * BOfferView.SHEET_ROW_PITCH)
-			_box(Rect2(hook - Vector2(2.0, 14.0), Vector2(4.0, 14.0)), 0.05, 0.12, _tone("steel") * 6.0, PROP)
+	for i in BOfferView.SHEET_COLUMNS:
+		var hook := r.position + Vector2(BOfferView.SHEET_X + i * BOfferView.SHEET_PITCH + BOfferView.SHEET_SIZE.x * 0.5, BOfferView.SHEET_TOP)
+		_box(Rect2(hook - Vector2(2.0, 14.0), Vector2(4.0, 14.0)), 0.05, 0.12, _tone("steel") * 6.0, PROP)
 	_box(Rect2(r.position.x + 40.0, r.position.y - 16.0, r.size.x - 80.0, 6.0), 0.04, 0.10, _tone("pink"), LIT)
 
 

@@ -47,7 +47,7 @@ var clear := false:
 ## Loads the still's state and bakes the paint and drips. Returns false when the kit has no such still.
 func build(p_still: String) -> bool:
 	still_name = p_still
-	state = FwKit.still_state(p_still)
+	state = FwKit.still_state(p_still).duplicate(true)  # its own: the kit keeps the one it read
 	if state.is_empty():
 		return false
 	return _build_from_state()
