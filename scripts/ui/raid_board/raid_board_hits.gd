@@ -116,7 +116,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 	for q in between(before, now):
 		var box: bool = q["kind"] == "BOX"
 		var at: Vector2 = model.corners[int(q["corner"])] if int(q["corner"]) >= 0 else (RaidBoardDrops.spot(model, int(q["street"]), stage.look.number(&"DROP_IN")) if box else model.middle(int(q["street"]))[0])
-		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -look.drop_seconds if box else (-ram_after if q["kind"] == "WALL" else (-walk if q.has("ran_in") else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0)))})
+		_list.append({"kind": q["kind"], "at": at, "corner": q["corner"], "t": -stage.props.boxes.takes if box else (-ram_after if q["kind"] == "WALL" else (-walk if q.has("ran_in") else (-stage.props.jam.contact() if q["kind"] == "JAM" else 0.0)))})
 		if q["kind"] in ["WALL", "BOX"]:
 			stage.quiet(at, look.effect_radius * 1.6)
 		if q["kind"] == "FOAM" and not q.has("ran_in"):

@@ -9,12 +9,12 @@ static func on(gs: BCampaignSession) -> bool:
 	return gs != null and gs.c != null and (gs.cc.scope2 != 0 or not gs.c.imp_own.is_empty())
 
 
-## "active when <operative> runs the street" for an implant the cell owns; "" otherwise.
+## "works for <operative>" for an implant the cell owns; "" otherwise.
 static func owned(gs: BCampaignSession, id: String) -> String:
 	if not on(gs) or not gs.c.imps.has(id):
 		return ""
 	var o: BOperativeState = gs.c.op(gs.c.carrier_of(id))
-	return "" if o == null else TranslationServer.translate("active when %s runs the street") % o.cs
+	return "" if o == null else "works for %s" % o.cs
 
 
 ## The same line for an implant on offer (the operative who would carry it: BCampaignState.pick_carrier).
@@ -22,7 +22,7 @@ static func offered(gs: BCampaignSession) -> String:
 	if not on(gs):
 		return ""
 	var o: BOperativeState = gs.c.op(gs.c.pick_carrier())
-	return "" if o == null else TranslationServer.translate("active when %s runs the street") % o.cs
+	return "" if o == null else "works for %s" % o.cs
 
 
 ## "CARRIES: A, B" for operative `op_id` (the implant names, in the cell's order); "" when it carries none or carriers are not recorded.

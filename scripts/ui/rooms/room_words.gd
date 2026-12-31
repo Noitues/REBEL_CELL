@@ -9,6 +9,9 @@ const FILLS := {"fight": VinylSticker.Fill.PINK, "elite": VinylSticker.Fill.RED,
 ## Lettering at 1280x720 (px), its lean, and the air to the sign beside it in radii of that sign.
 const LETTERS := 28
 const LEAN := -3.0
+## A word's height with its paper, in letters; where rooms stand closer than that (the whole street) all words are smaller, not under `LEAST`.
+const TALL := 1.5
+const LEAST := 0.5
 const AIR := 1.3
 const AIR_TARGET := StreetRouteOverlay.TARGET_SHARE + 0.25  # past the pencil's ring
 const PAGE_H := 720.0
@@ -64,12 +67,14 @@ func _process(_delta: float) -> void:
 	_overlay.target_said = now.any(func(id: String) -> bool: return _overlay.kind_name(id) == "rack")
 	for id: String in _words.keys():
 		(_words[id] as Control).visible = id in now
+	var k := _room_for(now)
+	scale = Vector2.ONE * k
 	for id in now:
-		var at := _overlay.sticker_pos(id)
+		var at := _overlay.sticker_pos(id) / k
 		var s := _word(id)
 		s.visible = at.is_finite()
 		if s.visible:
-			var r := _overlay.sticker_radius()
+			var r := _overlay.sticker_radius() / k
 			s.place_center((at + Vector2(r * (AIR_TARGET if _overlay.kind_name(id) == "rack" else AIR) + s.body_rect.size.x * 0.5, 0.0)).round())
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
@@ -77,6 +82,19 @@ func _process(_delta: float) -> void:
 		_hot = _overlay.focus
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
+
+
+## How large the words of the rooms `ids` can be so that no two of one house touch.
+func _room_for(ids: Array[String]) -> float:
+	var tall := LETTERS * _overlay.size.y / PAGE_H * TALL
+	var beside := _overlay.sticker_radius() * 3.0
+	var out := 1.0
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			var by := _overlay.sticker_pos(ids[i]) - _overlay.sticker_pos(ids[j])
+			if by.is_finite() and absf(by.x) < beside:
+				out = minf(out, absf(by.y) / tall)
+	return maxf(out, LEAST)
 
 
 func _word(id: String) -> VinylSticker:

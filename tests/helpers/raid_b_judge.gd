@@ -84,6 +84,9 @@ func play(path: String) -> void:
 			longest = maxf(longest, time)
 			stopping += time
 			stopped += 1
+			if stops.any(func(w: RaidBStop) -> bool: return w.units.is_empty() and w.what in [RaidBStop.What.NEAR, RaidBStop.What.MOVE, RaidBStop.What.VOICE, RaidBStop.What.DOOR]):
+				wrong.append("%s, %s: a stop does not say whom it is about" % [f["name"], place])
+				return
 			if _differs(f["name"], place + " stops", {"l": then["stops"]}, {"l": RaidBTold.stops(stops)}):
 				return
 		if f.get("words", false) and (_differs(f["name"], place + " words", {"l": then.get("say")}, {"l": RaidBTold.report(raid.state.report)}) or _differs(f["name"], place + " talents", {"l": then.get("works")}, {"l": RaidBTold.worked(raid.state.worked)})):
@@ -248,6 +251,30 @@ func _answer(raid: RaidB, q: Array) -> String:
 			if not q[1].has("yard") and ids != want:
 				return "reaches %s, not %s" % [ids, want]
 			return raid.why(_use(q[1]))
+	return _warning(raid.state, q)
+
+
+## What the board asks before a click.
+func _warning(s: RaidBState, q: Array) -> String:
+	match q[0]:
+		"shorter":
+			return str(RaidBWarnings.shorter(s, int(q[1]), int(q[2])).map(func(v: Vector2i) -> Array: return [v.x, v.y]))
+		"missed":
+			return str(Array(RaidBWarnings.missed(s, int(q[1]), int(q[2]))))
+		"missedShut":
+			return str(Array(RaidBWarnings.missed_shut(s, int(q[1]))))
+		"partners":
+			var p := RaidBPartners.of(s, q[1], int(q[2]), 3)
+			var names := Array(p.combos)
+			names.sort()
+			return str([Array(p.corners), Array(p.streets), names])
+		"silenced":
+			var u := RaidBWarnings.silenced(s, int(q[1]))
+			return str(u.id if u != null else -1)
+		"lasts":
+			return RaidBTrapWords.on_corner(s, int(q[1]))
+		"tally":
+			return str(RaidBTally.of(s.rules, s.combos).map(func(l: RaidBTally) -> Array: return [l.combo.id, l.times, s.combos.find(l.best)]))
 	return "no such question: %s" % q[0]
 
 

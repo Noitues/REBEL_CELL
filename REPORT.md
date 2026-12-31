@@ -2,19 +2,58 @@
 
 This file lies on `claude/helper-1`, not on a films branch: this session may push to `claude/helper-1` only. Films go to the designer directly.
 
+## 2026-12-31: RUN's stops say whom they are about (asked for by cityraid)
+
+`RaidBStop.units` is filled for NEAR (all who are close), MOVE (who would turn round), VOICE (who is freed) and DOOR (who walks in). New beside it: MOVE has `block` and `block_to` (the roadblock and its new street), DOOR has `pieces` (what would still win a step). `use` stays empty for these four. When RUN stops, where, and the words are as before. Checked on 188 such stops in the 56 recorded raids; the judge asks for it in every raid from now on.
+
+## 2026-12-31: What the board says before a click (RAID_RULES 12.2)
+
+**Green hash for batch 25: `ddc310e0c`**, with the hub as it was at `bbf5a785b` (batch 24, so `6e97064a9` too) merged. The commit after it is only this report. Pre-commit against the hub: 96 tests, one failing (my new number sort was not on the list of allowed ones); listed since, that test passes. Only the test list conflicted.
+
+All in the core, nothing on the board yet; **cityraid** can call these on `raid.state`, they change nothing:
+
+| Before | Call | Answer |
+|---|---|---|
+| placing or moving a roadblock | `RaidBWarnings.of_block(s, street, from)` | "TROOPER 9: 11 shorter. Nobody would pass any more: FOAM." or ""; `shorter` and `missed` give the same as numbers, for marks |
+| a container, a bridge | `RaidBWarnings.of_shut(s, street)`, `missed_shut` | the same for traps nobody would pass |
+| springing a trap that would turn nobody back | `RaidBWarnings.silenced(s, corner)` | the commander they hear, or null |
+| hovering a trap | `RaidBTrapWords.on_corner(s, corner)` | how long it lasts there and what makes it so, and whom it does nothing to |
+| a piece in hand | `RaidBPartners.of(s, piece, corner, most)` | the nearest corners and streets it would make a combo with, and which |
+| the last sheet | `RaidBTally.of(s.rules, s.combos)` | one line a named combo, the best first (words: `RaidBTales.combo`) |
+
+Why a piece may not go somewhere, and who a trap leaves out, were there already (`no_block`, `no_trap`, `why`, `spared`).
+
+**Against the browser:** 106 raids, 9,483 moves, every question asked after every move with dice of its own: 0 differ. Two of the raids stay as fixtures. `raid_record.js` asks them with `--warn`.
+
+**Schema:** one number more in `raid_b.tres`, `wall_worth` 10 (the order of the combos on the last sheet).
+
+**Two sentences of the page are still only there:** how many roadblocks in hand belong to which site or ground, and "this one waits for the next planning". They change no rule; the numbers are in the state. Otherwise every chapter of RAID_RULES that is a rule is in the core.
+
+What I would do next unless you say otherwise: help cityraid put these on the board, or make the search for RUN's stops faster still (up to 6 s at the worst stop of a late raid; it runs beside the game).
+
 ## 2026-12-31: J2.13 is in the port
+
+**Green hash: `3598bb8bc`** (hub batch 23 merged). The commit after it is only this report.
 
 - **The browser copy** under `tools/proto_web/joined2` is J2.13 (`d996593dc`), in one commit of its own, exactly their files.
 - **In the rules now:** pieces bought for one raid (used after everything else, marked so that they do not stay), HAGGLER's 4 credits for each trap that springs, their new refusal words, evidence 64 and 50 for the third and last raid. Turning a trap into another kind (`retool`) is gone.
 - **Against the browser J2.13, after every move:** 292 raids, 26,246 moves, 0 differ in the end. 71 of them are raids of whole campaigns. The board's picture was compared in 7 raids, 622 pictures, 0 differ. All raids in the tests are recorded anew: 54 now, with one for HAGGLER.
 - **One raid differed at first:** VETERAN HANDS adds a unit that PINNED holds already, and the browser then writes that unit down twice in the combo. It changes nothing in play. The port now does the same.
 - **Not in yet:** the new texts for the cards, the combo families and "how long does this trap work". They belong to the words before a click (12.2), which are not ported.
-- **Checks:** pre-commit is red for one test, `test_anim_r6_rules` (`Settings.by_mouse`), which the hub brought along and still has. cityraid knows.
+- **Checks:** see below.
 - **With the others:** runend fills in what was bought, leaves it out of what stays and pays HAGGLER's credits. cityraid replayed a recorded raid of 69 pictures through the live board and found the rules right.
 
-**Questions for you**
-1. The unit listed twice (above): mend it in both, or leave it?
-2. The slowest search for RUN's stops took 26 s in one step, with six programs running beside it (245 ms on average in campaigns). The picture does not stop, but RUN would wait. I look into that next, before the words of 12.2, unless you say otherwise.
+**Question for you:** The unit listed twice (above): mend it in both, or leave it?
+
+**Much faster in full raids (the commit after J2.13):** in late raids with 27 of them, one search for RUN's stops took up to 17 s (26 with other programs beside it), and RUN would have waited for it. The ways round shut corners were worked out afresh at every step, though the corners only count down. Now they are kept (`RaidBDetours`), and a step with a shut corner takes 0.3 ms instead of 15. 279 raids, 25,058 moves compared again, 0 differ. The worst step I still know takes about 4 s (19 roadblocks, so very many moves to try), another about 2 s (a real endless loop of FALSE ORDERS). On average it is well under 0.2 s, on a worker.
+
+**The selected tests of J2.13:** 194 of 196 pass. The two others are `Settings.by_mouse` and `test_raid_live` (a folded corner without area, `raid_board_hand_marks.gd`), both in cityraid's hands. Pre-commit stops at the first of them, so I ran the selected tests by themselves. cityraid has mended both since. The fold is not on the hub yet, so I took their `raid_board_hand_marks.gd` over word for word.
+
+**Checks of this branch after the merge:** pre-commit green (344 tests, 0 failing). The wider selection had one failure, the fold; with their fix in, the board's and the live raid's tests pass.
+
+**Merged:** the joined game and batch 23 of the hub (`61e6c9cd4`). Only the test list conflicted; every entry of yours and mine is in it. **My branch can join as it is:** nothing in the game calls the raid's rules yet.
+
+**Tests:** the recorded raids took 4 minutes in one script. The 13 longest have their own now (`test_raid_b_raid_long`, full tier); the other 41 stay in the fast tier (about 80 s).
 
 ## 2026-12-31: state of the port of the raid's rules (you asked for it)
 

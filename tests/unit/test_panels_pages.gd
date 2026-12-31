@@ -23,7 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Settings.by_mouse = false
+	Settings.by_mouse = false  # the clicks set it
 	_layer.close_now()
 	_host.free()
 	RunManager.delete_save()

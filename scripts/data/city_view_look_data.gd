@@ -126,7 +126,6 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## The same corner while a raid is at hand: nobody is sent then, and the place of JACK IN is free.
 @export var raid_at: Vector2 = Vector2(1256, 700)
 @export var network_gap: float = 14.0
-## MENU while the panels' tabs are not there: its upper left corner.
 ## Where a runner stays who has just won: the right edge and middle of the first answer from the middle of the place, and the gap to the next below it.
 @export var stay_at: Vector2 = Vector2(-44, -20)
 @export var stay_gap: float = 8.0

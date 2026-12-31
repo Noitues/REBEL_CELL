@@ -133,12 +133,12 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 	l.position = Vector2(POST_PAD + tuck_x, POST_PAD + tuck_y)
 	# PTC1: the note's height is measured at the text's own wrap width (a wrapped label's minimum size lagged, and the text ran
 	# past the paper)
-	var inner_w: float = w - POST_PAD * 2.0 - tuck_x
+	var inner_w: float = floorf(w - POST_PAD * 2.0 - tuck_x)  # a label wraps at whole pixels
 	var th: float = Palette.hand().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, px, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y  # the flags the label wraps with (AUTOWRAP_WORD_SMART)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_constant_override(&"line_spacing", 0)  # POLISH1 M10: the measure above has no leading, so the label is as tall as it measured
 	l.size = Vector2(inner_w, th)
-	th = maxf(th, l.get_minimum_size().y)  # POLISH1 M10: and never shorter than the label itself says it needs
+	th = maxf(th, float(l.get_line_count() * l.get_line_height()))  # POLISH1 M10: and never shorter than its own lines (its minimum size is of another width)
 	l.size = Vector2(inner_w, th)
 	l.custom_minimum_size = l.size
 	var h: float = th + POST_PAD * 2.0 + tuck_y

@@ -288,6 +288,7 @@ func _tell_panels() -> void:
 	p.hq = _toggle_table if view is BCityPage and gs.c.adv.is_empty() and _city_or(view_of(gs.c.screen)) == BCityPage else Callable()
 	p.save = func() -> bool: return not autosave or save_game(true)
 	p.leave = _to_title
+	p.restart_campaign = func() -> void: new_campaign(gs.c.seed)
 	p.show_deck = _show_deck if gs.c.screen == BCampaignState.SCREEN_MAP and not mounts.has(gs.c.screen) else Callable()
 
 

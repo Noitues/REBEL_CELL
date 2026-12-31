@@ -31,6 +31,7 @@ func after_all() -> void:
 
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
+	game.autosave = false  # a campaign under the prototype's rules is nobody's save: the game cannot replay it
 	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(_save))
 	game.gs = ld
 	game.refresh()
