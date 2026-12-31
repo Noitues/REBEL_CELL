@@ -1,5 +1,17 @@
 # Report of group runend (newest first)
 
+## Report 22: 139b8077ac for batch 32, wide check green
+
+**139b8077ac against 3aed80c93 (batch 30):** parse, smoke and content clean; the quick step 54 tests, then 332 tests in 8 batches; 0 failing, 0 pending. It can go into 32. It stays on batch 30, as you said.
+
+**What is in it:** batch 30, the four mends of Report 20 (KEEP without a jump, no false way in the news, the small photo and the lost place's sign), the shorter waits of Report 21, and the lab.
+
+**For your join:**
+- `answer_view.gd`, `b_reward_screen.gd` (two lines) and `b_city_page.gd` (three lines) are files other groups work in too. The group "the city answers" and fight are told.
+- city has changed `CityView.draw_way_again` on its branch: it moves the camera when a raid's way becomes known. I have not seen the two together. I look at that joint once 32 is out.
+
+**Still open:** the film of the final numbers is rendering. 139b8077ac only changes five numbers after the last film, so the times inside your limits are by calculation until then.
+
 ## Report 21: on batch 30, the waits shortened; wide check running, do not merge yet
 
 `claude/helper-runend` is at **139b8077ac**: batch 30 (3aed80c93) merged in, the mends of Report 20, and your shorter waits. **The wide check against 3aed80c93 is running now, and the evening is filmed again after it.** The hash for 31 comes with that result.
