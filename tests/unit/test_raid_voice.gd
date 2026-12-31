@@ -484,10 +484,9 @@ func test_a_boomerang_strikes_at_the_first_foot_and_its_sticker_comes_back() -> 
 			if int(RaidBoardRams.unit_of(view.marks.frame(), id)["corner"]) == int(raid[2]):
 				assert_gt(((view.marks.spots()[id] as Vector2) - trap).dot(from - trap), 0.0, "caught on the side they came from")
 				assert_lt(_off_road(view, view.marks.spots()[id]), 9.0, "and in the street")
-		assert_true(view.stage.stickers.own.has(raid[2]), "it is away as long as they are looked at")
+		assert_false(view.stage.stickers.own.has(raid[2]), "its sticker lies there again, with them")
 		assert_true(part.takes(RaidBoardPart.BEADS), "and so are the beads")
 		simulate(view, 120, 0.02)
-		assert_false(view.stage.stickers.own.has(raid[2]), "and lies there again")
 		assert_eq(view.stage.figures.glow_at, Vector4.ZERO, "its light is out")
 		assert_true((view.marks.frame()["traps"] as Array).any(func(q: Dictionary) -> bool: return int(q["corner"]) == int(raid[2])))
 

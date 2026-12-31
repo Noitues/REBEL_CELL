@@ -311,6 +311,7 @@ func show_frame(p_model: RaidBoardModel, f: Dictionary, jump: bool = false) -> v
 	stage.effects.show_frame(f, jump)
 	stage.figures.decks = model.city.decks
 	stage.props.arrows.stands.clear()
+	stage.props.arrows.more = not beads.power_for(RaidBoardVoice.ORDERS, f).is_empty()
 	for u: Dictionary in f["units"]:
 		if int(u["back"]) > 0 and int(u["corner"]) >= 0:
 			stage.props.arrows.stands[int(u["id"])] = out_from_under(model.corners[int(u["corner"])], int(u["corner"]))
