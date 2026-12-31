@@ -21825,3 +21825,8 @@ Open questions for the designer:
   rules finish it, an unanswered relic is not taken, a level that waits stays with its operative (CREW). Orchestrator's order; `BOldRaidSave`, used by CONTINUE.
 - **The player's file is kept** as `<save>.old_raid` beside it, never over another copy. If the copy cannot be written, the save is not opened and nothing is lost.
 - **The rules of the old raid stay** while saves with old raids in them are to open: a save is its moves, played again. Only its screens can go.
+
+## Raid board: STAMPEDE shows what they run from (2026-12-31)
+- Before its name stands one picture: the crowd in a knot right before the last cars of the jam, all headlights of the jam full in its faces, everyone looking into them. Then they run; the name is on the last one, which fell, and the loop holds the lamps and it. No digits: a STAMPEDE destroys nobody.
+- The first cars of the jam are turned with their noses to the crowd for as long as the camera is down (`RaidBoardGlare`); the jam's own cars there are hidden and come back.
+- The camera looks across the shut street, from the side from which they run towards it. `RaidBoardVoice.across` is gone.
