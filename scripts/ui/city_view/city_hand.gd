@@ -28,6 +28,8 @@ var refused := -1
 var money := 0
 ## The hand is always the people: what is bought is bought elsewhere, and only the credits stand here. Else two words turn it over, CREW and MARKET.
 var only_people := false
+## Where the hint's arrow ends beside the place that is chosen (px).
+const HINT_AT_PLACE := Vector2(-30, 26)
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
 ## What the run that is told now has changed of it: it stands beside the number.
@@ -340,13 +342,13 @@ func hinting() -> bool:
 			and model.raid.is_empty() and not model.places().is_empty()
 
 
-## The line in marker beside the photos, underlined, with an arrow up to the city.
+## The line in marker beside the photos, underlined, with an arrow up to the city: to the place, once one is chosen.
 func _hint(at: Vector2) -> void:
 	var font := Palette.hand()
 	var wide := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px).x
 	draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, 8, Palette.VINYL_EXTRUDE)
 	draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, look.hint_px, Palette.STICKER_SAFE)
-	var tip := at + Vector2(wide + 58.0, -48.0)
+	var tip := at + Vector2(wide + 58.0, -48.0) if choice.site == CityViewModel.NOWHERE else marks.px(choice.site) + HINT_AT_PLACE
 	for w: Array in [[9.0, Palette.VINYL_EXTRUDE], [4.0, Palette.STICKER_SAFE]]:
 		draw_polyline(PackedVector2Array([at + Vector2(0, 9), at + Vector2(wide + 8.0, 6), at + Vector2(wide + 38.0, -12), tip]), w[1], w[0], true)
 		draw_polyline(PackedVector2Array([tip + Vector2(-17, 7), tip, tip + Vector2(1, 19)]), w[1], w[0], true)

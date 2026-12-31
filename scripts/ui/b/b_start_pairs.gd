@@ -84,7 +84,7 @@ func _sheet(i: int) -> Control:
 	slot.name = "Pair_" + o.cls
 	slot.custom_minimum_size = SHEET
 	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP
 	slot.pivot_offset = SHEET * 0.5
 	slot.rotation_degrees = TILTS[i % TILTS.size()]
 	if on:
@@ -127,6 +127,12 @@ func _sheet(i: int) -> Control:
 	b.name = "Move_" + move.replace(":", "_")
 	b.set_meta("move", move)
 	b.pressed.connect(func() -> void: intent.emit(move))
+	if not on:  # the whole sheet picks, not only its sticker
+		slot.gui_input.connect(func(e: InputEvent) -> void:
+			var press := e as InputEventMouseButton
+			if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+				slot.accept_event()
+				intent.emit(move))
 	BVerb.seat(b, Vector2(SHEET.x - PICK_W, SHEET.y - 72.0), Vector2(PICK_W, 52.0))
 	slot.add_child(b)
 	return slot
