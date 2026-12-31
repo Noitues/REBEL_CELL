@@ -508,7 +508,8 @@ func draws(layer: StringName, on: Control) -> void:
 			_draw_driven(on, share, full)
 	for e: float in _now["roadblocks"]:
 		var street := int(e)
-		if hot != not rammers(_now, street).is_empty():
+		var tight := covered(street)
+		if hot != (tight or not rammers(_now, street).is_empty()):
 			continue
 		if view.stage.works.is_gate(street) or (view.marks.hands.held == RaidBoardHands.DRIVE and view.marks.hands.from == street):
 			continue
@@ -522,16 +523,27 @@ func draws(layer: StringName, on: Control) -> void:
 			left = left_of(_before, street, full)
 		elif _t < _n(&"NUDGE") and left < left_of(_before, street, full):
 			at[0] += _on_screen_at(street, _way_at(_now, street)) * _n(&"NUDGE_PX") * k * sin(PI * (_t / _n(&"NUDGE") - 0.4) / 0.6)
-		if has_garage():
+		if has_garage() and not tight:
 			RaidBoardWallMarks.wreck(on, at[0], at[1] * _behind(street), view.look.barrier_px * k * share * 0.42, view.look.barrier_px * k * share, k * share)
 		RaidBoardWallMarks.bar(on, at[0], at[1], view.look.barrier_px * k * share * lerpf(RaidBoardMarks.SLAP_FROM, 1.0, down * down), left, maxi(full, left), color, k * share)
 
 
+## Whether street `e` is so short on the map that the tile of a trap at its end, or the sign of a site, would cover its bar: the bar then lies
+## over it.
+func covered(e: int) -> bool:
+	var at := _place(e)[0]
+	if view.marks.off_sites(at) < (view.look.site_px + view.look.barrier_px * 0.2) * view.marks.k():
+		return true
+	var street: Dictionary = view.model.data["streets"][e]
+	for t: Dictionary in _now["traps"]:
+		if int(t["corner"]) in [int(street["a"]), int(street["b"])] and view.stage.pixel(view.model.corners[int(t["corner"])]).distance_to(at) < (view.look.trap_px + view.look.barrier_px * 0.2) * view.marks.k():
+			return true
+	return false
+
+
 ## Where the bar of street `e` is on the screen, and the way its street runs there.
 func _place(e: int) -> Array[Vector2]:
-	var m := view.model.middle(e)
-	var at := view.stage.pixel(m[0])
-	return [at, (view.stage.pixel(m[0] + m[1] * 10.0) - at).normalized()]
+	return view.marks.bar_at(e)
 
 
 func _on_screen_at(e: int, way: Vector2) -> Vector2:
