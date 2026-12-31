@@ -38,8 +38,8 @@ lists = Dictionary[StringName, Array]({
 {"on": "called", "do": "look", "look": "victim+maker", "wide": 180.0, "at": Vector2(0.46, 0.76), "to": 0.6},
 {"on": "there", "do": "spring"},
 {"on": "sprung", "after": 0.2, "do": "hush", "look": "trap", "by": 0.2, "round": 80.0},
-{"on": "sprung", "after": 2.3, "do": "leave", "to": 0.6},
-{"on": "sprung", "after": 2.3, "do": "out"}
+{"on": "sprung", "after": 1.8, "do": "leave", "to": 0.6},
+{"on": "sprung", "after": 1.8, "do": "out"}
 ],
 &"JAM_LATER": [
 {"on": "called", "do": "look", "look": "victim+maker", "wide": 180.0, "at": Vector2(0.46, 0.76), "to": 0.5},
