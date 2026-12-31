@@ -1,5 +1,24 @@
 # Report: fight (newest first)
 
+## 2026-12-31, latest: `8f652c681` (take this one): your four points, and health told in one scale
+
+About 100 related scripts green, compile check clean, no full run. Picture: `films/netrun_round2.jpg` (left before, right now; last picture: the shop's window without implants).
+
+1. **Incident report.** Prices are red $6; TAKE and SKIP are the size of the stash's TAKE IT; a new operative has no price. On the empty half of the left sheet the photo of the site is clipped: it is the street itself, taken when TAKEN comes to rest, as a grey print in which only our lime mark keeps its colour. A save loaded on that page has no street, so it shows another street with the mark sprayed over it.
+2. **Shop.** With no implant to upgrade, the implant for sale fills the clerk's window: chip, large note, ISSUE and price. The box itself stays on the counter below, so that there are not two.
+3. **Street.** One white sticker with its key names the other view: OVERVIEW [Z], from there STREET [Z]. The key has always been Z, so I left it; DECISION is gone from the screen.
+4. **TARGET** has a dark rim four times as wide, word and arrow, in street and overview.
+
+**Health.** What is shown now counts in the fight's integrity everywhere: the log's INTEGRITY LOST (it told twice too much), rack and terminal, an event's heal, the med patch. The rules heal the right share, so no rule is touched. Prices of events and of a sale are $ too. Still counted out of 30, because the texts come from the export: two uniques ("your max health is 3 / 4 lower on every street") and the campaign's "+8 operative health on the HQ street". For the crew page's health line I found no source, so I have not checked it.
+
+**The black room was the film, not the game.** The first film ran without Vulkan. With `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` the way city, street, fight, reward, TAKEN, city is right from end to end and the log has no error. Nothing to check on the designer's machine for that.
+
+**Other groups' files, small additions:** runend's `end_place`, `end_world`, `run_end_stage` (`mark_box()`: where our mark is) and `house_ours` (it keeps the mark); `grease_pencil_mark` / `_word` (`rim`).
+
+**The port's raid screens:** read. I delete the 31 scripts with their labs and look-only tests on your word, after raidend's change on load.
+
+Open: the shop's back room and the event's room wait for rooms' 554a1556d in the hub.
+
 ## 2026-12-31, later: `b89f1ecdb` = `74e3d841b` + one colour from the Palette (take this one)
 
 Lint test green. I have read your three messages of 09:18, 09:37 and 09:47. My `74e3d841b` touches `fw_fight_ui.gd`, `fw_fight_view.gd` and nothing else near world's eight: the labels' making moved from `FwFightView._plate_text` to `FwFightUi.plate_label`, so that the runner's card uses the same. If world's `fw_fight_ui.gd` conflicts, keep both. I keep off the eight until batch 27.
