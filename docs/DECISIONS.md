@@ -21975,3 +21975,10 @@ Open questions for the designer:
 ### The raid's map (orchestrator's order after the blind critics' 6.6 / 6.5, 2026-12-31)
 
 - Look numbers of the raid's map (`RaidBoardLookData`, no rule reads them): `use_turning`, `use_ours`, `use_site`, `use_seconds`, `unused_dark` (streets somebody uses shine, the rest steps back), `front_size`, `tail_size`, `tail_dark` (the first of them is largest), `map_light`, `map_roads`, `map_round` (the city under and round the map); `heed_reach` is gone.
+
+### The way out of a won run (orchestrator's order, 2026-12-31)
+- TAKEN is a picture of its own: with a report to come there is no TO THE CITY that could not be pressed, and the street stands a moment (`RunEndLookData.page_after`) before the papers come.
+- What was taken from the report does not go down with the papers: its chip, note or photo stops beside the runner's photo and slips behind it (`TakenPiece`), so it goes home with them. SKIP: nothing. Any press ends it.
+- The report's photo of the site ends where the runner's photo begins.
+- A tier that opens without a new place in reach is told at once (`CityNewsLookData.tier_alone`, `OpeningLookData.word_alone`) and its word hangs above the places that can be reached. The names of the places come once, after the camera's last move.
+- What a run brought in credits stands over the number, not beside it, where the answers MOVE IN and BACK hang.

@@ -400,6 +400,12 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 	return h
 
 
+## The taped piece of offer `i` on the sheet; null: it is not there.
+func piece_of(i: int) -> Control:
+	var row := find_child("Offer_%d" % i, true, false)
+	return row.get_child(0) as Control if row != null else null
+
+
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).
 func _upgrade_word(id: String) -> String:
 	if id.begins_with("slot:"):

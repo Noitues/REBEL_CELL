@@ -37,7 +37,8 @@ var doors := false:
 		queue_redraw()
 ## What to do, said to somebody who has never done it ("": nothing).
 var hint := ""
-## What the run that is told now has changed of it: it stands beside the number.
+## What the run that is told now has changed of it: it stands over the number, so many of its lines higher.
+const EARNED_UP := 1.25
 var earned := 0
 var _stand: Array[String] = []
 var _from: Array[Vector4] = []
@@ -350,11 +351,11 @@ func _wide() -> float:
 	return Palette.display().get_string_size("$%d" % money, HORIZONTAL_ALIGNMENT_LEFT, -1, look.tabs_px).x
 
 
-## The credits, and beside them what just came or went.
+## The credits, and over them what just came or went: beside them hang the answers of a run.
 func _credits(at: Vector2) -> void:
 	CityViewSigns.words(self, "$%d" % money, at, look.tabs_px, Palette.CELL_ACID)
 	if earned != 0:
-		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at + Vector2(_wide() + 22.0, 0), look.tabs_px, Palette.STICKER_SAFE)
+		CityViewSigns.words(self, "%s$%d" % ["+" if earned > 0 else "-", absi(earned)], at - Vector2(0, look.tabs_px * EARNED_UP), look.tabs_px, Palette.STICKER_SAFE)
 
 
 ## Nobody is chosen yet, and somebody has to be told that this is how it goes.
