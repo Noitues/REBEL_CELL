@@ -22040,3 +22040,7 @@ Asked for by the orchestrator: a still of the strongest moment of JAM, BLACKOUT,
 - **ARROWS_LONG 270 to 290:** the arrows of FALSE ORDERS are 286 m long since the close view behind the squad; with 270 the last was never written before POWER added its own.
 
 **Open question for the designer:** may a unit stand large over the map for a moment, as KILL SWITCH does it now, or should the map show signs only? Default: yes, only where a card ends somebody.
+
+## 2026-12-31: The designer's two answers, health and the old raid's gear
+- **Health stays 15 of 15 for every runner.** `health_counts` stays off. Every line that promises different health goes: class pages, OVERVOLT, the max-health lines of ECHO CHAMBER and FIRST STRIKE. They show what the four-wedge fight charges. A heal shows the number it gives on the bar's scale. Classes differ by their cards and talents.
+- **Weapons and traits go; raid upgrades that are won take their place** (`upgrades_won` on for new campaigns). One upgrade of three for a tier 2 or 3 site or a very good raid. The Armory sells roadblocks and traps for a single raid. Talents that work in fights stay; FAST LEARNER and TRAINER are no longer offered. Old saves stay as they are, and one switch undoes it.
