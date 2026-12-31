@@ -35,7 +35,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	WorldPanels.here(self, &"city")
+	WorldPanels.here(self, &"over")
 
 
 ## Opens on the city as `model` has it, with its size already given; the camera stays where it is until `go`. `facts`, `p_told`: see `HqCaseFile`. `prints`:
