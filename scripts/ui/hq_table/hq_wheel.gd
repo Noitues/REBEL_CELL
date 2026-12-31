@@ -13,7 +13,9 @@ const HUB_WORD := "DOCTRINE"
 ## The light of the free places while a piece is in hand, a share of the one under the pointer.
 const FREE_LIGHT := 0.45
 ## Its width at most, a share of the hub.
-const HUB_WIDE := 0.84
+const HUB_WIDE := 0.76
+## The painted word hangs over to the right by this share of its size.
+const HUB_LEAN := 0.1
 const APART := "These two do not work together here"
 
 signal wedge_pressed(wedge: int)
@@ -232,21 +234,11 @@ func _seam(of: Array, c: Vector2, r: float) -> void:
 	draw_line(c + v * r * LOOK.hub, c + v * r, LOOK.wheel_paper, 4.0, true)
 
 
+## The hub is paper with the word in ink, open and on the closed cover: never a black disc.
 func _hub(c: Vector2, r: float) -> void:
-	if on_paper:  # the word in ink on the paper, no disc
-		draw_circle(c, r, LOOK.wheel_paper, true, -1.0, true)
-		draw_arc(c, r, 0.0, TAU, 48, NotebookLook.shared().grey_pen, 1.6, true)
-		_hub_word(c, r, LOOK.wheel_ink)
-		return
-	var ring := PackedVector2Array()  # on the cover the marble goes through, no disc
-	var uv := PackedVector2Array()
-	for i in 48:
-		var p := Vector2.from_angle(TAU * i / 48.0)
-		ring.append(c + p * r)
-		uv.append(Vector2(0.5, 0.5) + p * 0.42 * LOOK.hub)
-	draw_colored_polygon(ring, LOOK.wheel_marble, uv, NotebookCover.marble_texture(MARBLE_SEED))
-	draw_arc(c, r, 0.0, TAU, 48, LOOK.wheel_line, LINE, true)
-	_hub_word(c, r, Palette.PAPER)
+	draw_circle(c, r, LOOK.wheel_paper, true, -1.0, true)
+	draw_arc(c, r, 0.0, TAU, 48, NotebookLook.shared().grey_pen, 1.6, true)
+	_hub_word(c, r, LOOK.wheel_ink)
 
 
 func _hub_word(c: Vector2, r: float, ink: Color) -> void:
@@ -255,5 +247,5 @@ func _hub_word(c: Vector2, r: float, ink: Color) -> void:
 	if wide > r * 2.0 * HUB_WIDE:
 		px = floori(px * r * 2.0 * HUB_WIDE / wide)
 		wide = r * 2.0 * HUB_WIDE
-	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, ink, ink)
+	GraffitiPaint.paint(self, c + Vector2(-wide * 0.5 - px * HUB_LEAN, px * 0.36), HUB_WORD, px, -1, 2, GraffitiPaint.Style.SPRAY, ink, ink)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

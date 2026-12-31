@@ -22303,7 +22303,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 ## 2026-12-31: One pen line where something is closed or unknown (orchestrator, after blind critics)
 - The critics chose the new panels in all seven pairs, with one remark: "the winners gained beauty and lost meaning". Where something is closed or unknown, 2 to 6 words in pen; nothing where it is plain.
 - Built in WAR CHEST, ARCHIVE, DOCTRINE and PAUSE. The short words of the raid upgrades (`patch_says`) are ours, from the raid's own rules; the whole rule stays under the mouse.
-- The closed cover of `/root` has no black disc either: the marble goes through under DOCTRINE (orchestrator; no black circles is the designer's rule).
+- The closed cover of `/root` has a paper hub too, DOCTRINE in ink (orchestrator: the designer's standing rule "no black circles anywhere" outranks the approved still).
 ## 2026-12-31: The table of notebooks is wood, with our symbols carved into it (designer)
 - "Table should be wood. Let's also have some etching/carving in the wood to match some of our symbols. Make them straight lines only like someone carved with a knife."
 - So wood is final; the steel and the black version go. Only our own symbols, no letters; straight cuts without a single curve; they are quiet and cannot be pressed. Comes with batch 31.
