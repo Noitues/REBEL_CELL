@@ -25,7 +25,7 @@
 **Not checked:** the stories in a street run, an elite's room that is not the boss's, cost on a real graphics card, the title and back in mid-climb.
 
 **As planned, unchanged:** a shop is entered like a fight's room; an event stays a paper over the picture (C4). It has no room to be seen, so it has no story of its own. An earlier version of this entry asked about this; the question is withdrawn.
-**Next, without waiting:** on the way out a dark piece of the strand fills the picture for a moment; then batch 23 when its hash comes.
+**Next:** batch 23 when its hash comes. The dark tenth of a second on the way out is the wall round the window we leave by; it stays.
 
 ## 2026-12-31, THE CLIMB IS IN THE JOINED GAME (on fight's 29a047df4)
 
