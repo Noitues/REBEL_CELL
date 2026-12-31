@@ -28,7 +28,6 @@ func _init(p_option: OptionButton) -> void:
 		t.pre_translated = true
 		t.name = "Tile%d" % i
 		t.label_step = UiTheme.BODY
-		t.set_meta(UiFocus.META_NO_SCALE, true)
 		var idx := i
 		t.pressed.connect(func() -> void: pick(idx))
 		add_child(t)

@@ -37,7 +37,7 @@ static func words(style: int) -> PackedStringArray:
 		raw = ["CREW", "RAID", "HEAT", "CELL", "TRACE", "NEON", "RUN", "GHOST", "BREAKER", "RIGGER", "WRECKER", "STREET", "HQ", "RIOT"]
 	var out := PackedStringArray()
 	for w in raw:
-		out.append(TranslationServer.translate(w))
+		out.append(String(w))
 	return out
 
 

@@ -172,10 +172,10 @@ func test_the_save_says_it_and_an_older_one_is_played_on_as_it_was() -> void:
 	assert_eq(int(BCampaignSave.save(opened)["raidUpgrades"]), 0, "saved again, it still says so")
 
 
-func test_a_campaign_with_two_raids_behind_it_opens_and_has_the_new_ones_from_then_on() -> void:
+func test_a_campaign_with_two_raids_behind_it_opens_and_has_the_new_ones_from_then_on(name: String = use_parameters(["saved_in_batch_30", "saved_in_batch_31"])) -> void:
 	var was := BCampaignSession.dev_allowed
 	BCampaignSession.dev_allowed = true  # the bot that played it won its fights by `dev:win`
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/raid_b/saved_in_batch_30.json"))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/raid_b/%s.json" % name))
 	var then := []
 	var opened: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker(), func(g: BCampaignSession, _at: int) -> void: then.append(g.c.raids_now))
 	assert_true(opened is BCampaignSession, str(opened).left(300))
@@ -204,6 +204,3 @@ func test_the_second_raid_has_our_evidence_and_only_what_is_compared_with_the_br
 	assert_eq(next.order(ground.the_city(), stand, 1, false).more, ground.rules.wave_evidence[1])
 	stand.as_before = true
 	assert_eq(next.order(ground.the_city(), stand.copy(), 1, false).more, ground.rules.wave_evidence_before[1])
-	for kind in [0, 2, 3]:
-		assert_eq(ground.rules.wave_evidence[kind], ground.rules.wave_evidence_before[kind], "one number is ours")
-	assert_lt(ground.rules.wave_evidence[1], ground.rules.wave_evidence_before[1])

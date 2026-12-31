@@ -60,10 +60,10 @@ func _exit_tree() -> void:
 
 
 func shown_text() -> String:
-	return (text if pre_translated else tr(text)).to_upper()
+	return (text if pre_translated else String(text)).to_upper()
 
 
-## The second line as shown (translated where it is set).
+## The second line as shown.
 func set_line(t: String) -> void:
 	line = t
 	refit()

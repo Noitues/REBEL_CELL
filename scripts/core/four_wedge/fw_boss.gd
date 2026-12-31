@@ -190,7 +190,7 @@ static func can_assist(s: FwState, c: FwContent, cls: String, slot: int) -> bool
 	return not (cls == "HACKER" and bool(w.res.get(FwResolver.JAM, false)))
 
 
-## The words of why `cls` cannot assist `slot` right now ("" when it can): a strings.csv key suffix, for the fight view.
+## The words of why `cls` cannot assist `slot` right now ("" when it can): a key for the fight view.
 static func refusal(s: FwState, c: FwContent, cls: String, slot: int) -> String:
 	if can_assist(s, c, cls, slot):
 		return ""

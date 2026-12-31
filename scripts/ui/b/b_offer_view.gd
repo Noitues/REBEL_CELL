@@ -232,7 +232,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			if gs.c.fw_goods:
 				var f: FwCardData = gs.ss.four_wedge().cards[x]
 				return {"title": f.display_name.to_upper(), "text": FwCardWords.of(f), "foot": ""}
-			return {"title": card_name(x).to_upper(), "text": BCardText.plain(gs.K.card(x).text_base, BCardText.glossary()), "foot": ""}
+			return {"title": card_name(x).to_upper(), "text": BCardText.of(gs.K.card(x)), "foot": ""}
 		"patch":
 			var now := gs.run_health()
 			return {"title": "MED PATCH", "text": "+%d RUN HEALTH" % _patch_gives(), "foot": "you %d/%d" % [now["hp"], now["max"]]}

@@ -160,7 +160,7 @@ static func beats_of(before: TakeoverState, trace: Array, after: TakeoverState, 
 			g_now[i] = maxi(0, v - 1)
 			var bk: Dictionary = _beat(K_BLOCK, -1, i, v, {"guard": maxi(0, v - 1)})
 			bk["id"] = DefaceMarks.ST_BLOCK
-			bk["word"] = TranslationServer.translate("BLOCK")
+			bk["word"] = "BLOCK"
 			phase.append(bk)
 	# statuses and gains the trace does not carry, each after the last entry of the wedge acting on it
 	var extra: Array[Dictionary] = []
@@ -175,18 +175,18 @@ static func beats_of(before: TakeoverState, trace: Array, after: TakeoverState, 
 				continue
 			var sb: Dictionary = _beat(K_STATUS, src, i, v1, {"st": [String(key), v1]})
 			sb["id"] = String(key)
-			sb["word"] = TextDb.t(d, "display_name")
+			sb["word"] = ContentText.t(d, "display_name")
 			extra.append(sb)
 		if after.marks.has(i) and not before.marks.has(i):
 			var mb: Dictionary = _beat(K_STATUS, src, i, 1, {"mark": true})
 			mb["id"] = DefaceMarks.ST_MARK
-			mb["word"] = TranslationServer.translate("MARK")
+			mb["word"] = "MARK"
 			extra.append(mb)
 		var g1: int = int(after.guard.get(i, 0))
 		if g1 > int(g_now.get(i, 0)):
 			var gb2: Dictionary = _beat(K_STATUS, src, i, g1, {"guard": g1})
 			gb2["id"] = DefaceMarks.ST_BLOCK
-			gb2["word"] = TranslationServer.translate("BLOCK")
+			gb2["word"] = "BLOCK"
 			extra.append(gb2)
 	var rkeys: Array = after.rs.keys()
 	IdSort.sort_ids(rkeys)
@@ -273,7 +273,7 @@ static func _stop_beats(ev: TakeoverEvent, C: TakeoverContent) -> Array[Dictiona
 			TakeoverEvent.STOP_EXPIRE:
 				b = _beat(K_EXPIRE, -1, int(st["seg"]), 0, {})
 				var d: BStatusData = C.statuses.get(String(st["id"]), null) if C != null else null
-				b["word"] = TextDb.t(d, "display_name") if d != null else String(st["id"])
+				b["word"] = ContentText.t(d, "display_name") if d != null else String(st["id"])
 			_:
 				b = _beat(K_STOP, -1, int(st["seg"]), int(st["amount"]), {"why": kd})
 				b["word"] = _stop_word(kd, int(st["amount"]))
@@ -289,10 +289,10 @@ static func _stop_word(kd: String, amount: int) -> String:
 		TakeoverEvent.STOP_DOUBLE:
 			return FxWords.twice()
 		TakeoverEvent.STOP_BULWARK:
-			return TranslationServer.translate("BULWARK")
+			return "BULWARK"
 		TakeoverEvent.STOP_FIREWALL:
-			return "%s -%d" % [TranslationServer.translate("FIREWALL"), amount]
-	return TranslationServer.translate("SEALED")
+			return "%s -%d" % ["FIREWALL", amount]
+	return "SEALED"
 
 
 static func _extras_left(out: Array[Dictionary], extra: Array[Dictionary]) -> void:
@@ -333,7 +333,7 @@ static func _trace_beat(e: Dictionary, k: int) -> Dictionary:
 	b["k"] = k
 	if kind == K_STATUS:
 		b["id"] = DefaceMarks.ST_VIRUS
-		b["word"] = TranslationServer.translate("VIRUS")
+		b["word"] = "VIRUS"
 	return b
 
 
@@ -546,7 +546,7 @@ func _fx3c_start() -> void:
 				# drops (the corp's colour: the event's own)
 				var tape: Vector2 = ctx.get("size", Vector2(66, 30))
 				ctx["size"] = Vector2(maxf(tape.x, 66.0), maxf(tape.y, 30.0))
-				ctx["label"] = TranslationServer.translate("SHIELD")
+				ctx["label"] = "SHIELD"
 				fp = FxStickerSlap.play(ctx, self, false, &"shield")
 			K_HEALTH:
 				ctx["at"] = center

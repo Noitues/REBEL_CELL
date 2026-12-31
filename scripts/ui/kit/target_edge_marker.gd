@@ -110,7 +110,6 @@ func _init() -> void:
 	add_child(_hit)
 	_chip = Label.new()
 	_chip.name = "Chip"
-	_chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chip.add_theme_font_override("font", Palette.mono())
 	_chip.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
@@ -121,8 +120,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_word.text = CityMapOverlay.tr_word("TARGET")
-	_hit.tooltip_text = CityMapOverlay.tr_word("Central Server: the corporation's core")
+	_word.text = "TARGET"
+	_hit.tooltip_text = "Central Server: the corporation's core"
 
 
 ## True while the arrow shows (the target is off this area).

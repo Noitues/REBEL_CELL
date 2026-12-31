@@ -9,7 +9,7 @@ extends RefCounted
 ## {ok: false, why: <code>, ...details} (PORT_SPEC 13.2: a refused intent always says why).
 ## The claim, the city and the raid that may follow belong to slice S7 / S6: the street ends with `over` set.
 
-## Refusal codes (the screen words them through TextDb).
+## Refusal codes (the screen words them).
 ## SY11 (V56 raised bossHpBase 3 -> 10): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at
 ## the old value (export README: replay env `bossHpBase:3`), so under proto_replay the HQ boss keeps it. The live game reads the lever.
 const PROTO_REPLAY_BOSS_HP_BASE := 3

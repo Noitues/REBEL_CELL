@@ -1,16 +1,19 @@
 class_name RaidBoardWet
 extends MeshInstance3D
-## The neon of the street upside down in the wet of the road: each colour a column of flat rungs, wide and close at first, then narrow and far apart, as
-## water breaks it. One mesh; it lies on the road and never moves. View only.
+## The neon of the street upside down in the wet of the road: each colour a bundle of long thin streaks that run to the camera, broken, with soft ends.
+## One mesh; it lies on the road and never moves. View only.
 
-const RUNGS := 8
-## How thick a rung is at the top of its column, of how wide it is; the points of its outline (of half its width, of half its thickness).
-const THICK := 0.055
-const OUTLINE: Array[Vector2] = [Vector2(-1, 0), Vector2(-0.72, 0.8), Vector2(0.1, 1), Vector2(0.8, 0.7), Vector2(1, 0), Vector2(0.65, -0.8), Vector2(-0.2, -1), Vector2(-0.8, -0.7)]
+const STREAKS := 6
+## How long a streak is (shares of its column), how wide (of the column's width), and how much of it shows in its middle.
+const LONG := Vector2(0.22, 0.55)
+const THIN := Vector2(0.1, 0.28)
+const SHOWS := Vector2(0.35, 0.85)
+## So much of a streak from each end is soft.
+const SOFT := 0.35
 
 
 ## `columns`: {at: city point of its top, long, wide: metres, tone}; `down` = the way (city) a column runs, to the camera; `fades` = what it fades into.
-func _init(look: RaidBoardLookData, columns: Array[Dictionary], down: Vector2, thick: float, fades: Color) -> void:
+func _init(look: RaidBoardLookData, columns: Array[Dictionary], down: Vector2, fades: Color) -> void:
 	name = "Wet"
 	var at := PackedVector3Array()
 	var tones := PackedColorArray()
@@ -18,18 +21,24 @@ func _init(look: RaidBoardLookData, columns: Array[Dictionary], down: Vector2, t
 	var side := down.orthogonal()
 	for i in columns.size():
 		var q := columns[i]
-		for k in RUNGS:
-			var share := pow((k + 0.5) / RUNGS, 1.25)
-			var mid: Vector2 = q["at"] + down * float(q["long"]) * share + side * float(q["wide"]) * 0.7 * (RaidBoardEffects.luck(i * 5 + k * 3) - 0.5)
-			var half := float(q["wide"]) * lerpf(1.0, 0.45, share) * lerpf(0.7, 1.25, RaidBoardEffects.luck(i * 17 + k))
+		for k in STREAKS:
+			var long := float(q["long"]) * lerpf(LONG.x, LONG.y, RaidBoardEffects.luck(i * 7 + k))
+			var from := (float(q["long"]) - long) * RaidBoardEffects.luck(i * 5 + k * 3)
+			var at_side := side * float(q["wide"]) * (RaidBoardEffects.luck(i * 17 + k * 2) - 0.5) * 2.0
+			var half := side * float(q["wide"]) * lerpf(THIN.x, THIN.y, RaidBoardEffects.luck(i * 11 + k))
+			var tone := (q["tone"] as Color).lerp(fades, 0.3 * from / float(q["long"]))
 			var first := at.size()
-			var tone := (q["tone"] as Color).lerp(fades, lerpf(0.15, 0.75, share))
-			for p in OUTLINE:
-				var on := mid + side * p.x * half + down * p.y * thick * THICK * lerpf(1.0, 0.55, share)
-				at.append(Vector3(on.x, 0.0, on.y) * look.metre)
-				tones.append(tone)
-			for n in OUTLINE.size() - 2:
-				idx.append_array([first, first + n + 1, first + n + 2])
+			for step: float in [0.0, SOFT, 1.0 - SOFT, 1.0]:
+				var mid: Vector2 = q["at"] + at_side + down * (from + long * step)
+				var shows := lerpf(SHOWS.x, SHOWS.y, RaidBoardEffects.luck(i + k * 13)) if step > 0.0 and step < 1.0 else 0.0
+				for p: float in [-1.0, 0.0, 1.0]:
+					var on := mid + half * p
+					at.append(Vector3(on.x, 0.0, on.y) * look.metre)
+					tones.append(Color(tone, shows * (1.0 - absf(p))))
+			for n in 3:
+				for m in 2:
+					var c := first + n * 3 + m
+					idx.append_array([c, c + 1, c + 3, c + 1, c + 4, c + 3])
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = at
@@ -43,5 +52,6 @@ func _init(look: RaidBoardLookData, columns: Array[Dictionary], down: Vector2, t
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.render_priority = RaidBoardTrails.ORDER + 1
 	material_override = mat

@@ -172,6 +172,18 @@ func test_nothing_leads_from_the_city_to_the_old_map() -> void:
 		assert_ne((word as RaidSticker).text, "NETWORK")
 
 
+func test_the_news_of_a_raid_draw_no_way_before_the_rules_have_found_one() -> void:
+	_send()
+	await wait_until(func() -> bool: return not _game.view is BCityPage, 10.0)
+	_game.gs.c.heat = _game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]) - 1
+	Motion.force_live = true
+	_win()
+	var turn := _page().round.view.case
+	assert_not_null(turn, "the city tells the run")
+	assert_ne(int(turn.after.raid.get("to", CityViewModel.NOWHERE)), CityViewModel.NOWHERE, "and the raid it brings")
+	assert_eq(turn.after.raid["way"], PackedVector2Array(), "but not how they come")
+
+
 func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	_game.gs.heat_add(_game.gs.K.lv(_game.gs.cr.heat_mark_levers[0]))
 	_game.gs.maybe_raid()

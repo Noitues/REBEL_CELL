@@ -236,3 +236,43 @@ func test_only_what_is_there_stands_in_the_wet() -> void:
 
 func test_where_no_raid_is_no_street_is_wet() -> void:
 	assert_null(CityNear.of_spot(SITE, 60.0, _look, _holder.borrow_far()).mirrors)
+
+
+func test_no_block_is_left_bare_and_a_yard_stands_beside_the_streets() -> void:
+	var far := _holder.borrow_far()
+	var whole := CityYards.empty(far.city)
+	assert_gt(whole.size(), 50, "the city has blocks without a house")
+	assert_true(far.yards == CityYards.boxes(far.city, _pieces(far)), "the same city gives the same yards")
+	var held := {}
+	for box: Array in far.yards:
+		held[far.blocks.block_at(Vector2((box[0] as Vector3).x, (box[0] as Vector3).z))] = true
+	var bare := 0
+	for b in whole:
+		bare += int(not held.has(b) and absf(CityViewMesher._area(far.city.blocks[b])) > 20000.0)
+	assert_lt(bare, whole.size() / 20, "something stands on them")
+	var kinds := {}
+	for box: Array in far.yards:
+		kinds[box[2]] = true
+	for kind: int in WorldHarbour.Kind.values():
+		assert_true(kinds.has(kind), "kind %d is there" % kind)
+
+
+func test_the_high_houses_keep_together() -> void:
+	var apart := 0
+	var near := 0
+	for tile in _holder.borrow_far().masses:
+		var c1: PackedFloat32Array = tile.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM1]
+		for i in range(0, c1.size(), 4):
+			if c1[i + 3] < CityViewMesher.TOWER:
+				continue
+			var mid := Vector2(c1[i], c1[i + 1]) / _look.metre
+			var close := CityViewMesher.SKYLINES.any(func(p: Vector2) -> bool: return p.distance_to(mid) < CityViewMesher.SKYLINE * 1.3)
+			near += int(close)
+			apart += int(not close)
+	assert_gt(near, apart, "a few clusters, few elsewhere")
+
+
+func _pieces(far: CityFar) -> Array[PackedVector2Array]:
+	var mesher := CityViewMesher.new(_look.metre)
+	mesher.masses(far.city, far.blocks)
+	return mesher.bare

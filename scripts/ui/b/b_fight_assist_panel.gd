@@ -39,20 +39,20 @@ static func line_of(a: Dictionary, as_cfg: Dictionary) -> String:
 	var t: String = ""
 	match String(a["cls"]):
 		BenchAssist.CLS_SAPPER:
-			t = TranslationServer.translate("Plants a TIME BOMB on a corp wedge.")
+			t = "Plants a TIME BOMB on a corp wedge."
 		BenchAssist.CLS_HACKER:
-			t = TranslationServer.translate("Scrambles a corp wedge: it skips its protocol this END TURN.")
+			t = "Scrambles a corp wedge: it skips its protocol this END TURN."
 		BenchAssist.CLS_GUNNER:
-			t = TranslationServer.translate("Hits a corp wedge for %d.") % int(as_cfg["hit"])
+			t = "Hits a corp wedge for %d." % int(as_cfg["hit"])
 		_:
-			t = TranslationServer.translate("Puts %d GUARD on a wedge of yours.") % int(as_cfg["guard"])
+			t = "Puts %d GUARD on a wedge of yours." % int(as_cfg["guard"])
 	var rid: Array = a.get("rid", [])
 	if rid.has(BenchAssist.RIDER_MENDER):
-		t += " " + TranslationServer.translate("Mends %d on your weakest wedge.") % int(as_cfg["mend"])
+		t += " " + "Mends %d on your weakest wedge." % int(as_cfg["mend"])
 	if rid.has(BenchAssist.RIDER_BANK):
-		t += " " + TranslationServer.translate("Your next sticker is free.")
+		t += " " + "Your next sticker is free."
 	if rid.has(BenchAssist.RIDER_LEARN):
-		t += " " + TranslationServer.translate("Draws %d.") % int(as_cfg["draw"])
+		t += " " + "Draws %d." % int(as_cfg["draw"])
 	return t
 
 
@@ -66,20 +66,20 @@ static func short_of(a: Dictionary, as_cfg: Dictionary) -> String:
 	var t: String = ""
 	match String(a["cls"]):
 		BenchAssist.CLS_SAPPER:
-			t = TranslationServer.translate("Time bomb on a corp wedge")
+			t = "Time bomb on a corp wedge"
 		BenchAssist.CLS_HACKER:
-			t = TranslationServer.translate("Scramble a corp wedge")
+			t = "Scramble a corp wedge"
 		BenchAssist.CLS_GUNNER:
-			t = TranslationServer.translate("Hit a corp wedge for %d") % int(as_cfg["hit"])
+			t = "Hit a corp wedge for %d" % int(as_cfg["hit"])
 		_:
-			t = TranslationServer.translate("%d GUARD on your wedge") % int(as_cfg["guard"])
+			t = "%d GUARD on your wedge" % int(as_cfg["guard"])
 	var rid: Array = a.get("rid", [])
 	if rid.has(BenchAssist.RIDER_MENDER):
-		t += TranslationServer.translate(", mend")
+		t += ", mend"
 	if rid.has(BenchAssist.RIDER_BANK):
-		t += TranslationServer.translate(", free sticker")
+		t += ", free sticker"
 	if rid.has(BenchAssist.RIDER_LEARN):
-		t += TranslationServer.translate(", draw")
+		t += ", draw"
 	return t
 
 
@@ -87,15 +87,15 @@ static func short_of(a: Dictionary, as_cfg: Dictionary) -> String:
 static func why_text(code: String) -> String:
 	match code:
 		TakeoverAssist.WHY_USED:
-			return TranslationServer.translate("Used up this fight.")
+			return "Used up this fight."
 		TakeoverAssist.WHY_NOT_PLAY:
-			return TranslationServer.translate("Only while you are playing.")
+			return "Only while you are playing."
 		TakeoverAssist.WHY_OVER:
-			return TranslationServer.translate("The fight is over.")
+			return "The fight is over."
 		TakeoverAssist.WHY_NO_TARGET:
-			return TranslationServer.translate("No wedge to use it on.")
+			return "No wedge to use it on."
 		_:
-			return TranslationServer.translate("Not available.")
+			return "Not available."
 
 
 ## The forecast line of assist `oid` on wedge `i` (the same functions as the real move), "" when it is refused.
@@ -105,9 +105,9 @@ static func forecast_line(s: TakeoverState, k: TakeoverContent, oid: int, i: int
 		return ""
 	var took: int = (f["ev"] as TakeoverEvent).took.size()
 	var end: Dictionary = f["end"]
-	var head: String = TranslationServer.translate("Takes %d wedge now.") % took if took == 1 \
-		else TranslationServer.translate("Takes %d wedges now.") % took
-	return head + " " + TranslationServer.translate("Then END TURN: %d taken, %d health lost.") % [int(end["taken"]), int(end["lost"])]
+	var head: String = "Takes %d wedge now." % took if took == 1 \
+		else "Takes %d wedges now." % took
+	return head + " " + "Then END TURN: %d taken, %d health lost." % [int(end["taken"]), int(end["lost"])]
 
 
 ## Call Down: builds the panel from fight `s`. Returns self (check `data(s)` first: no bench, no panel).
@@ -116,7 +116,7 @@ func setup(s: TakeoverState, k: TakeoverContent) -> BFightAssistPanel:
 	_c = k
 	name = "AssistList"
 	add_theme_constant_override("separation", 3)
-	add_child(_label(TranslationServer.translate("BENCH ASSISTS"), YELLOW))
+	add_child(_label("BENCH ASSISTS", YELLOW))
 	for r in data(s):
 		var row: Dictionary = r
 		var oid: int = int(row["oid"])
@@ -140,7 +140,7 @@ func setup(s: TakeoverState, k: TakeoverContent) -> BFightAssistPanel:
 			var b := Button.new()
 			b.name = "Assist_%d_%d" % [oid, wi]
 			b.text = str(wi)
-			b.tooltip_text = TranslationServer.translate("Use on wedge %d") % wi
+			b.tooltip_text = "Use on wedge %d" % wi
 			b.add_theme_font_size_override("font_size", TEXT_PX)
 			b.custom_minimum_size = Vector2(28.0, 22.0)
 			GlassPanel.style_chip(b)  # CO1: a kit glass chip, never the stock Godot button

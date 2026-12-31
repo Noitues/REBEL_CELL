@@ -83,14 +83,14 @@ func _cover(title: String, style: int, lines: PackedStringArray) -> void:
 
 func _run() -> void:
 	var g := _session()
-	_cover(tr("ROSTER"), NotebookCoverArt.STYLE_ROSTER, PackedStringArray([tr("CELL . CREW LOG"), tr("OPERATIVES"), "%d / %d" % [g.c.crew.size(), g.K.lv("crewPlaces")]]))
+	_cover("ROSTER", NotebookCoverArt.STYLE_ROSTER, PackedStringArray(["CELL . CREW LOG", "OPERATIVES", "%d / %d" % [g.c.crew.size(), g.K.lv("crewPlaces")]]))
 	await _shot("cover_roster")
 	_clear()
-	_cover(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, PackedStringArray([tr("CELL . FIELD ARCHIVE"), tr("STICKERS . IMPLANTS"), tr("OPERATIVES . TALENTS")]))
+	_cover("ARCHIVE", NotebookCoverArt.STYLE_ARCHIVE, PackedStringArray(["CELL . FIELD ARCHIVE", "STICKERS . IMPLANTS", "OPERATIVES . TALENTS"]))
 	await _shot("cover_archive")
 	_clear()
 	var small: Control = _desk()
-	var mini := ClosedNotebook.new(tr("ROSTER"))
+	var mini := ClosedNotebook.new("ROSTER")
 	mini.position = Vector2(100, 100)
 	small.add_child(mini)
 	await _shot("cover_small")

@@ -17,7 +17,7 @@ var from_side := Vector2.DOWN
 var carry: Array[EdgeCarry] = []
 ## True: once the new screen shows, a press only ends the edge and does nothing else (for edges of 2 s and more).
 var keep_press := false
-## The line in terminal type while the new screen builds (translated). Empty: none.
+## The line in terminal type while the new screen builds. Empty: none.
 var says := ""
 ## True: the line stands there from the first still frame (a load known to be long); false: only after `EdgeLook.says_after`.
 var says_at_once := false

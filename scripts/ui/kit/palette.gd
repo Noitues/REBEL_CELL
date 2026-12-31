@@ -370,22 +370,22 @@ const SLICE_GLYPHS := {
 	RC.SliceType.NULL: "✕",
 }
 const SLICE_NAMES := {
-	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVFL", RC.SliceType.DEFRAG: "BLCK", RC.SliceType.DETOUR: "SBOX", # TR
-	RC.SliceType.SANDBOX: "SHLD", RC.SliceType.TROJAN: "TRJN", RC.SliceType.HOTFIX: "HFIX", RC.SliceType.INFECT: "INFC", # TR
-	RC.SliceType.NULL: "NULL", # TR
+	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVFL", RC.SliceType.DEFRAG: "BLCK", RC.SliceType.DETOUR: "SBOX",
+	RC.SliceType.SANDBOX: "SHLD", RC.SliceType.TROJAN: "TRJN", RC.SliceType.HOTFIX: "HFIX", RC.SliceType.INFECT: "INFC",
+	RC.SliceType.NULL: "NULL",
 }
 ## Whole words for the tags over the spinners (H21: new players read DEF / AFL / BLK as
 ## noise).
 const SLICE_WORDS := {
-	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVERFLOW", RC.SliceType.DEFRAG: "BLOCK", RC.SliceType.DETOUR: "SANDBOX", # TR
-	RC.SliceType.SANDBOX: "SHIELD", RC.SliceType.TROJAN: "TROJAN", RC.SliceType.HOTFIX: "HOTFIX", RC.SliceType.INFECT: "INFECT", # TR
-	RC.SliceType.NULL: "NULL", # TR
+	RC.SliceType.SHIM: "SHIM", RC.SliceType.OVERFLOW: "OVERFLOW", RC.SliceType.DEFRAG: "BLOCK", RC.SliceType.DETOUR: "SANDBOX",
+	RC.SliceType.SANDBOX: "SHIELD", RC.SliceType.TROJAN: "TROJAN", RC.SliceType.HOTFIX: "HOTFIX", RC.SliceType.INFECT: "INFECT",
+	RC.SliceType.NULL: "NULL",
 }
 ## A corporation's own word for a program on its wheels (DECISIONS "Designer rulings: names
 ## for M14", D3 / D4): Meridian's OVERFLOW shows as AIRMAIL, Solace's HOTFIX as GROWTH.
 const CORP_SLICE_WORDS := {
-	&"meridian": {RC.SliceType.OVERFLOW: "AIRMAIL"}, # TR
-	&"solace": {RC.SliceType.HOTFIX: "GROWTH"}, # TR
+	&"meridian": {RC.SliceType.OVERFLOW: "AIRMAIL"},
+	&"solace": {RC.SliceType.HOTFIX: "GROWTH"},
 }
 
 
@@ -396,13 +396,13 @@ static func slice_word(type: int, corporation_id: StringName = &"") -> String:
 	return String(own.get(type, SLICE_WORDS.get(type, "?")))
 
 
-const STATUS_WORDS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CORRUPTED", RC.Status.OVERCLOCKED: "OVERCLOCKED", RC.Status.ENCRYPTED: "ENCRYPTED", RC.Status.PARASITE: "PARASITE", RC.Status.OUTPUT_DOWN: "OUTPUT DOWN", RC.Status.TIER_DOWN: "TIER DOWN"} # TR
+const STATUS_WORDS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CORRUPTED", RC.Status.OVERCLOCKED: "OVERCLOCKED", RC.Status.ENCRYPTED: "ENCRYPTED", RC.Status.PARASITE: "PARASITE", RC.Status.OUTPUT_DOWN: "OUTPUT DOWN", RC.Status.TIER_DOWN: "TIER DOWN"}
 ## How well a needle lands, in plain words.
-const TIER_WORDS := {RC.PrecisionTier.PERFECT: "perfect aim", RC.PrecisionTier.GOOD: "good aim", RC.PrecisionTier.WEAK: "half power"} # TR
+const TIER_WORDS := {RC.PrecisionTier.PERFECT: "perfect aim", RC.PrecisionTier.GOOD: "good aim", RC.PrecisionTier.WEAK: "half power"}
 ## A glyph and tag for every status, also readable without colour.
 const STATUS_GLYPHS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "☠", RC.Status.OVERCLOCKED: "⚡", RC.Status.ENCRYPTED: "⌗", RC.Status.PARASITE: "✺", RC.Status.OUTPUT_DOWN: "▼", RC.Status.TIER_DOWN: "▽"}
 const STATUS_TAGS := {RC.Status.NONE: "", RC.Status.CORRUPTED: "CRPT", RC.Status.OVERCLOCKED: "OVCL", RC.Status.ENCRYPTED: "ENC", RC.Status.PARASITE: "PRST", RC.Status.OUTPUT_DOWN: "ODWN", RC.Status.TIER_DOWN: "TDWN"}
-const TIER_NAMES := {RC.PrecisionTier.PERFECT: "PERFECT", RC.PrecisionTier.GOOD: "GOOD", RC.PrecisionTier.WEAK: "WEAK"} # TR
+const TIER_NAMES := {RC.PrecisionTier.PERFECT: "PERFECT", RC.PrecisionTier.GOOD: "GOOD", RC.PrecisionTier.WEAK: "WEAK"}
 
 ## Corporation glow colour (each corporation has its own; see STYLE_GUIDE).
 static func corp_color(corporation_id: StringName) -> Color:

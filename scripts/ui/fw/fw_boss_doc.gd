@@ -51,25 +51,25 @@ static func rot_deg() -> float:
 	return -float(params()["panel"]["rot_deg_ccw"])
 
 
-## The words printed on the paper (boss_doc.json `words`), each through its strings.csv key.
+## The words printed on the paper (boss_doc.json `words`).
 static func word(t: String) -> String:
 	match t:
 		"FIG 1":
-			return TextDb.mark("FIG 1")
+			return "FIG 1"
 		"FIG 2":
-			return TextDb.mark("FIG 2")
+			return "FIG 2"
 		"FIG 3":
-			return TextDb.mark("FIG 3")
+			return "FIG 3"
 		"SEAL":
-			return TextDb.mark("SEAL")
+			return "SEAL"
 		"MEND":
-			return TextDb.mark("MEND")
+			return "MEND"
 		"NOW":
-			return TextDb.mark("NOW")
+			return "NOW"
 		"THEN":
-			return TextDb.mark("THEN")
+			return "THEN"
 		"AFTER":
-			return TextDb.mark("AFTER")
+			return "AFTER"
 	return t
 
 

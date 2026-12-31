@@ -48,6 +48,7 @@ var _props_of: WorldStreetProps
 var _room_look: Dictionary = {}
 var _room_lit: ShaderMaterial
 var _window_lit: ShaderMaterial
+var _over := 0.0
 var _back := 0.0
 var _small := {}  # boards that throw a small light: the run's rooms shine more
 ## The run's rooms: id (r<step>_<lane>) -> its node.
@@ -441,8 +442,25 @@ func _toned(own: Color, s: Dictionary, words: String) -> Color:
 ## The ordinary windows stand back (`share` 0 to 1) behind the run's rooms.
 func windows_back(share: float) -> void:
 	_back = share
+	_dim()
+
+
+## The whole run is in the picture by `share`: every window and shop of the street that is none of its rooms loses more of its light.
+func stand_over(share: float) -> void:
+	_over = share
+	_dim()
+
+
+## How far it is.
+func over() -> float:
+	return _over
+
+
+func _dim() -> void:
+	var told: Dictionary = StreetRouteConfigData.shipped().world
 	if _window_lit != null:
-		_window_lit.set_shader_parameter(&"stand_back", _look.window_back * share)
+		_window_lit.set_shader_parameter(&"stand_back", (_look.window_back * _back).lerp(Vector2(told["overview_back"][0], told["overview_back"][1]), _over))
+	mats.give(&"shops_back", float(told["overview_shops"]) * _over)
 
 
 ## How far they stand back.
@@ -469,7 +487,7 @@ func _windows(r: Dictionary) -> void:
 		return
 	if _window_lit == null:
 		_window_lit = mats.other(WINDOW)
-		windows_back(_back)
+		_dim()
 	var node := MeshInstance3D.new()
 	node.name = "windows"
 	node.mesh = mesh
@@ -622,10 +640,13 @@ func _room(id: String) -> void:
 		(q["back"] as Array).append([p[0], float(p[1]) - ROOM_BACK, p[2]])
 	var told: Dictionary = _kinds.get(id, {})
 	var kind := String(told.get("kind", KINDS[int(r["column"]) % KINDS.size()]))
-	var c: Array = _room_look["colors"][kind]
+	var what := RoomWhat.of_room(told.merged({"kind": kind}, true))
+	var c: Color = RoomMaterial.rgb(_room_look["colors"][kind]) if what == null else what.key
 	var node := MeshInstance3D.new()
 	node.name = "room_" + id
-	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), Color(c[0], c[1], c[2]), _room_look)
+	node.mesh = StreetRoomKit.build_mesh(q, kind, bool(told.get("elite", false)), c, _room_look, true, what != null)
+	if what != null:
+		RoomWindow.add(node.mesh, q, what, RoomMaterial.rgb(_room_look["prop"]))
 	node.material_override = _room_lit
 	(_holders[r["bld_uid"]] as Node3D).add_child(node)
 	rooms[id] = node

@@ -168,10 +168,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_no_tabs()
+	_scorch()
 	if _telling and _signs.is_empty() and round.view.stands() and not facts.asks().is_empty():
 		_ask(facts.asks())  # with the photo at its place, not when all else is told
 	if sign_of(&"back") != null:
 		_put_answers()
+
+
+## While our HQ burns so does the word that leads into it: scorched, and lit by the same fire in the same beat as its sign on the map.
+func _scorch() -> void:
+	var door := sign_of(&"hq")
+	if door != null:
+		var marks := round.view.marks
+		door.vinyl.scorch(round.view.look.door_soot if marks.hurt() else 0.0, round.view.look.door_lit if marks.home_red else round.view.look.door_burnt)
 
 
 ## Something else lies over the city (HQ) and has the keys, or is gone.
@@ -202,6 +211,8 @@ func _open() -> void:
 	var turn: CityTurn = null
 	if _run != null and _run.of_campaign(gs) and _run.ready():
 		turn = _run.turn(places(), _way)
+		if not turn.after.raid.is_empty():  # which place they want is known; how they come its rules have still to find (`_facts`)
+			turn.after.raid["way"] = PackedVector2Array()
 	_run = null
 	var world := World.of_session()
 	var stands := world.shown()
@@ -223,6 +234,7 @@ func _open() -> void:
 	round.view.sleep()
 	if stands != null:
 		world.show_from(stands)
+	round.view.again = gs.streets_started > 1
 	round.view.answer(turn)
 	round.view.take_over(brings)
 	brings = null

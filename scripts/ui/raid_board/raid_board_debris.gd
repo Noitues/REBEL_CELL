@@ -6,7 +6,6 @@ extends Node3D
 const DUST := preload("res://shaders/raid_board/raid_dust.gdshader")
 const RING := preload("res://shaders/raid_board/raid_ring.gdshader")
 const CRACK := preload("res://shaders/raid_board/raid_crack.gdshader")
-const FOAM := preload("res://shaders/raid_board/raid_foam.gdshader")
 const LUMPS: Array[PackedScene] = [preload("res://assets/raid/props/lump0.glb"), preload("res://assets/raid/props/lump1.glb"), preload("res://assets/raid/props/lump2.glb")]
 const SLABS: Array[PackedScene] = [preload("res://assets/raid/props/slab0.glb"), preload("res://assets/raid/props/slab1.glb"), preload("res://assets/raid/props/slab2.glb")]
 const BROKEN: Array[PackedScene] = [preload("res://assets/raid/props/broken0.glb"), preload("res://assets/raid/props/broken1.glb"), preload("res://assets/raid/props/broken2.glb")]
@@ -24,8 +23,6 @@ const DUST_ORDER := 12
 const LIE := 4.0
 ## Seconds foam that was flung about is seen.
 const FLUNG := 0.8
-## It is as bright as foam so many seconds old.
-const FRESH := 0.3
 ## And flies so many times as far as a stone.
 const FOAM_FAR := 3.0
 ## Burning bits of it fly farther, and look as foam does so many seconds after fire took it (least, most).
@@ -148,19 +145,18 @@ func throw(at: Vector3, count: int, kind: String, along: Vector3 = Vector3.ZERO)
 		var half := kind == "WALL" and i < HALVES
 		var slab := kind in ["WALL", "BOX"] and i % (3 if kind == "WALL" else 2) == 0
 		var b := MeshInstance3D.new()
-		b.mesh = mesh_of(BROKEN[i % 3] if half else LUMPS[i % 3] if kind in ["FOAM", "EMBERS"] else SLABS[(i / 2) % 3])
-		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (1.6 if kind == "FOAM" else 1.2 if kind == "EMBERS" else 1.0))
+		b.mesh = RaidBoardFoam.ball() if kind in ["FOAM", "EMBERS"] else mesh_of(BROKEN[i % 3] if half else SLABS[(i / 2) % 3])
+		var size := look.wall_high * bulk * look.metre * ((0.62 if kind == "WALL" else 0.44) if slab else lerpf(0.1, 0.24, pow(RaidBoardEffects.luck(i + 3), 2.0)) * (0.9 if kind == "FOAM" else 0.7 if kind == "EMBERS" else 1.0))
 		if half:
 			size = look.wall_high * bulk * look.metre
 		if kind in ["FOAM", "EMBERS"]:
 			var foam := ShaderMaterial.new()
-			foam.shader = FOAM
+			foam.shader = RaidBoardFoam.DROP
 			foam.render_priority = ORDER
-			foam.set_shader_parameter(&"front", FRESH)
-			foam.set_shader_parameter(&"burst", Vector3(at.x, at.z, 1.0))
+			foam.set_shader_parameter(&"loose", 1.0)
 			foam.set_shader_parameter(&"tone", look.foam_body)
 			if kind == "EMBERS":
-				foam.set_shader_parameter(&"burnt", lerpf(EMBER_AGES.x, EMBER_AGES.y, RaidBoardEffects.luck(i + 9)))
+				foam.set_shader_parameter(&"ember", lerpf(EMBER_AGES.x, EMBER_AGES.y, RaidBoardEffects.luck(i + 9)))
 			b.material_override = foam
 		else:
 			b.material_override = _thin(RaidBoardParts.skin(size, ORDER, true), size)
@@ -195,8 +191,8 @@ func _thin(mat: ShaderMaterial, size: float) -> ShaderMaterial:
 	return mat
 
 
-## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units.
-func plate(at: Vector3, along: Vector3, big: float) -> void:
+## A plate of a machine's armour is torn off at world point `at` and flies `along`, turning over: worn ivory, `big` world units; `up`: so many times as high as one that bursts off by itself.
+func plate(at: Vector3, along: Vector3, big: float, up: float = 1.0) -> void:
 	if Settings.reduce_effects:
 		return
 	var b := MeshInstance3D.new()
@@ -208,11 +204,11 @@ func plate(at: Vector3, along: Vector3, big: float) -> void:
 	b.rotation = Vector3(0.6, 0.4, 0.2)
 	b.scale = Vector3(1.0, 0.6, 1.0) * big
 	add_child(b)
-	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
+	_stones.append({"node": b, "v": along * PLATE_FAR * bulk + Vector3.UP * PLATE_UP * up * bulk, "spin": Vector3(5.0, 3.0, 7.0), "t": 0.0, "size": big, "rest": 0.24, "floor": 0.0})
 
 
-## `count` sparks fly from world point `at`, most of them `along`.
-func sparks(at: Vector3, count: int, along: Vector3) -> void:
+## `count` sparks fly from world point `at`, most of them `along`, the less `fan` is the closer.
+func sparks(at: Vector3, count: int, along: Vector3, fan: float = 2.4) -> void:
 	if Settings.reduce_effects:
 		return
 	var tones: Array[StandardMaterial3D] = []
@@ -229,7 +225,7 @@ func sparks(at: Vector3, count: int, along: Vector3) -> void:
 		var b := MeshInstance3D.new()
 		b.mesh = bar
 		b.material_override = tones[i % tones.size()]
-		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * 2.4).normalized()
+		var way := (along + Vector3(RaidBoardEffects.luck(i) - 0.5, 0.0, RaidBoardEffects.luck(i + 31) - 0.5) * fan).normalized()
 		var v := way * lerpf(40.0, 95.0, RaidBoardEffects.luck(i + 7)) * bulk + Vector3.UP * lerpf(20.0, 70.0, RaidBoardEffects.luck(i + 13)) * bulk
 		b.basis = Basis.looking_at(v.normalized())
 		b.position = at + Vector3.UP * 0.6

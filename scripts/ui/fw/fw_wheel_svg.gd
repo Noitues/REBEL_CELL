@@ -39,6 +39,14 @@ static var _g: Dictionary = {}
 static var _re_fff: RegEx = null
 static var _re_olfill: RegEx = null
 static var _re_olstroke: RegEx = null
+## A live wheel ("quiet"): the number of a wedge of theirs that waits (it acts under a needle only) at half strength, the box and the lettering of its health (and those of the kit's
+## stills), how far the red stroke over a jammed picture reaches (share of the picture's size).
+const WAITS := "#7b8389"
+const HP_BOX := Vector2(50, 44)
+const HP_PX := 40.0
+const HP_BOX_KIT := Vector2(42, 36)
+const HP_PX_KIT := 28.0
+const STRIKE := 0.36
 
 
 ## The generator's data tables (glyph fragments, palette, fonts, filter defs).
@@ -166,6 +174,8 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var flipped: bool = bool(w.get("just_taken", false))
 	var jam: bool = acts == 0 or flipped
 	var nul: bool = t == FwResolver.NULL_TYPE   # NF24: no value and no zz on a NULL wedge, its icon in the NULL ink
+	var quiet: bool = bool(m.get("quiet", false))
+	var struck := quiet and jam and not flipped and not nul and int((w.get("statuses", {}) as Dictionary).get("JAM", 0)) > 0
 	var val: String = ""
 	if not jam:
 		val = ("" if _idle(m, w) else "×2") if t == "STATUS" else str(int(w.get("value", 0)))
@@ -184,7 +194,7 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		ink_s += spray14("ic2%d" % i, cat_icon(t, ip.x, ip.y, isz, NULL_INK if nul else ("#3a3a44" if jam else ink), ink, true))
 		if val != "":
 			ink_s += spray14("v2%d" % i, tx(vp.x, vp.y + 22, val, {"f": fonts["FSTEN"], "w": 900, "fs": 64, "c": "#fff", "st": ink, "sw": 10}))
-		if jam and not flipped and not nul:
+		if jam and not flipped and not nul and not struck:
 			ink_s += tx(vp.x, vp.y + 12, "zz", {"f": fonts["FPEN"], "fs": 32, "c": "#fff", "st": ink, "sw": 6})
 		ink_s += tx(hp_p.x, hp_p.y + 14, str(int(w["hp"])), {"f": fonts["FSTEN"], "w": 900, "fs": 42, "c": "#fff", "st": ink, "sw": 8})
 		pen = pen_d(_loop(hp_p.x, hp_p.y + 1, 20, 24, FwRng8.keyed("wv1lp%d" % i)), ink, 3.6)
@@ -200,21 +210,31 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		ink_s += "<g opacity=\".7\">%s</g>" % cat_icon(t, ip.x + 3, ip.y + 3, isz, "#000", "#000", true)
 		ink_s += cat_icon(t, ip.x, ip.y, isz, "#8d9aa5" if jam else cat, "#000", true)
 		if val != "":
-			ink_s += tx(vp.x, vp.y + 18, val, {"f": fonts["FMONO"], "w": 700, "fs": 52, "c": "#eef6fb"})
+			ink_s += tx(vp.x, vp.y + 18, val, {"f": fonts["FMONO"], "w": 700, "fs": 52, "c": WAITS if quiet and not bool(w.get("under_needle", false)) else "#eef6fb"})
 		var lp: Vector2 = _p(cx, cy, float(ra["icon"]) + 38, a + 9.6)
-		ink_s += tx(lp.x, lp.y + 4, String(g["TSHORT"][t]), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"] if jam else cat, "ls": 1.5})
-		if jam:
+		if not quiet:
+			ink_s += tx(lp.x, lp.y + 4, String(g["TSHORT"][t]), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"] if jam else cat, "ls": 1.5})
+		if jam and not quiet:  # its icon is grey
 			ink_s += tx(ip.x, ip.y + 5, "JAMMED", {"f": fonts["FMONO"], "w": 700, "fs": 13, "c": "#9aa6b4", "ls": 1.5, "st": wv["plate"], "sw": 5})
-		ink_s += "<rect x=\"%s\" y=\"%s\" width=\"42\" height=\"36\" rx=\"2\" fill=\"#071016\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [f1(hp_p.x - 21), f1(hp_p.y - 18), hair]
-		ink_s += tx(hp_p.x, hp_p.y + 10, str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": 28, "c": "#eef6fb"})
+		var hb := HP_BOX if quiet else HP_BOX_KIT
+		var hs := HP_PX if quiet else HP_PX_KIT
+		ink_s += "<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"2\" fill=\"#071016\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [f1(hp_p.x - hb.x * 0.5), f1(hp_p.y - hb.y * 0.5), js(hb.x), js(hb.y), hair]
+		ink_s += tx(hp_p.x, hp_p.y + roundf(hs * 0.36), str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": hs, "c": "#eef6fb"})
+	if struck:  # it cannot act: its picture is struck through, the turns that lasts beside it
+		var d := Vector2(isz, isz) * STRIKE  # across the sword
+		for ink_w: Array in [[ink, 15.0], [String(wv["bad"]), 9.0]]:
+			ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(ip.x - d.x), f1(ip.y - d.y), f1(ip.x + d.x), f1(ip.y + d.y), ink_w[0], js(ink_w[1])]
+		ink_s += tx(vp.x, vp.y + 14, str(int((w["statuses"] as Dictionary)["JAM"])), {"f": fonts["FMONO"], "w": 700, "fs": 40, "c": "#ff8091", "st": ink, "sw": 8})
 	# stickers: status chips at RA.st, buff tags on the rim
 	var st := ""
 	var places: Array[Dictionary] = [{"role": "ink", "at": ip, "r": isz * 0.5, "turns": false}, {"role": "ink", "at": hp_p, "r": 26.0, "turns": false}]
-	if ours or val != "":
+	if ours or val != "" or struck:
 		places.append({"role": "ink", "at": vp, "r": 30.0, "turns": false})
-	if not ours:
+	if not ours and not quiet:
 		places.append({"role": "ink", "at": _p(cx, cy, float(ra["icon"]) + 38, a + 9.6), "r": 16.0, "turns": false})
 	var cs: Array = chips(w)
+	if struck:
+		cs = cs.filter(func(c: Array) -> bool: return String(c[0]) != "JAM" or bool(c[2]))
 	for mi in cs.size():
 		var c: Array = cs[mi]
 		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1, a, chip_layout)
@@ -227,7 +247,8 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var bs: Array = []
 	for b in w.get("buffs", []) as Array:
 		if not FwPlay.MODE_SD.has(String(b)):   # FWB15b (designer G7, icon only): a mode card shows as the wedge's type icon, never as a tag with its id
-			bs.append(b)
+			if ours or not quiet or bool(w.get("under_needle", false)):  # else under the mouse (FwWheelModel.hidden_tags)
+				bs.append(b)
 	if not ours and bool(w.get("under_needle", false)) and not jam and String(m.get("corp_signature", "")) != "":
 		bs.append(String(m["corp_signature"]) + "*")
 	for mi in bs.size():
@@ -236,6 +257,8 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var sig: bool = b.ends_with("*")
 		places.append({"role": "st", "at": bp, "r": 22.0, "turns": false})
 		st += buff_tag(bp.x, bp.y, b.left(-1) if sig else b, not ours, "A2%db%d" % [i, mi], sig)
+	if bool(m.get("bare", false)):
+		return {"places": [], "wedge_paper": "<g>%s</g>" % paper}
 	var out: Dictionary = {"places": places}
 	for pair: Array in [["wedge_paper", paper], ["wedge_ink", ink_s], ["wedge_inkPen", pen], ["wedge_st", st]]:
 		if String(pair[1]) != "":
@@ -329,7 +352,8 @@ static func _hub(m: Dictionary, cx: float, cy: float, r: float) -> String:
 	if bool(m.get("bare_hub", false)):  # a lost fight: nobody counts any more (LockLosing)
 		return s
 	s += _splat(cx, cy, r * 0.9, ["#ff3fc0", "#1fe0ff", "#c6ff2e", "#ffd21f"], rr, 22)
-	s += tx(cx, cy - 38, "TURN %d" % int(m.get("turn", 1)), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"], "ls": 2})
+	if not bool(m.get("quiet", false)):  # the calendar says it
+		s += tx(cx, cy - 38, "TURN %d" % int(m.get("turn", 1)), {"f": fonts["FMONO"], "w": 600, "fs": 12, "c": wv["dim"], "ls": 2})
 	s += tx(cx - 24, cy + 12, str(int(m.get("ours_owned", 0))), {"f": fonts["FSTEN"], "w": 900, "fs": 50, "c": wv["you"], "st": wv["ink"], "sw": 6})
 	s += tx(cx, cy + 8, ":", {"f": fonts["FUI"], "w": 800, "fs": 30, "c": wv["dim"]})
 	s += tx(cx + 24, cy + 12, str(int(m.get("corp_owned", 0))), {"f": fonts["FMONO"], "w": 700, "fs": 40, "c": wv["corp"]})
@@ -358,8 +382,12 @@ static func _needles(m: Dictionary, cx: float, cy: float, r1: float, wv: Diction
 		var top: bool = q == 0
 		var lx: float = p.x + 80 if top else p.x + side * 58
 		var ly: float = p.y - 40 if top else p.y + 36
+		if bool(m.get("bare", false)):
+			continue
 		if not corp:
 			s += tx(lx, ly, "×2", {"f": fonts["FSTEN"], "w": 900, "fs": 30, "c": wv["you"], "st": wv["ink"], "sw": 6})
+		elif bool(m.get("quiet", false)):
+			pass  # the needle's red is the threat
 		elif acts == 0:
 			s += tx(lx, ly, "JAMMED", {"f": fonts["FMONO"], "w": 700, "fs": 13, "c": wv["dim"], "ls": 1.5})
 		else:

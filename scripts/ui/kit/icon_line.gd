@@ -13,7 +13,7 @@ const ITEM_GAP := 12.0
 ## The line's lettering as a share of the button's.
 const FONT_SHARE := 0.85
 
-## The words before the numbers (translated).
+## The words before the numbers.
 var lead: String = ""
 ## [{kind: StringName, text: String}] drawn in order after the lead.
 var items: Array[Dictionary] = []
