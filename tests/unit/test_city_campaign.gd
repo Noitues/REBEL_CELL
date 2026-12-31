@@ -138,3 +138,24 @@ func test_reading_changes_nothing() -> void:
 	var before := JSON.stringify(_g.digest())
 	_now()
 	assert_eq(JSON.stringify(_g.digest()), before)
+
+
+func test_two_posts_reach_different_places_and_each_says_why() -> void:
+	var g := _g
+	if g.c.crew.size() < 2:
+		g.add_op(g.c.crew[0].cls, g.c.crew[0])
+	_win("A1")
+	g.c.stn_at[g.c.crew[0].id] = "A1"
+	var now := _now()
+	var far := 0
+	for place in now.model.places():
+		for i in now.people.size():
+			var why := now.why_not(place, i)
+			assert_eq(now.model.too_far(i, place) == "", why.is_empty())
+			if not why.is_empty():
+				far += 1
+				var choice := CityViewChoice.new()
+				choice.pick(now.model, place)
+				assert_false(choice.send(now.model, i), "not sent where the rules refuse")
+	assert_gt(far, 0)
+	assert_eq(now.model.post_of(0), CityCampaign.place_of("A1").x)

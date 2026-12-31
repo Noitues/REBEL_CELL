@@ -41,6 +41,9 @@ const CONFIG_PATH := "res://content/config/city_news_look.tres"
 ## The photo of who did not come back gets this small (a share of a card in the hand) in this share of the flight: it crosses our lit city
 ## and must not hide it.
 @export var photo_lost_size: float = 0.75
+## Where the photo hangs over the street when no picture of the run's end hung it up: its middle (px) and size, clear of the light that runs through the middle.
+@export var wall_at: Vector2 = Vector2(1130, 560)
+@export var wall_size: float = 1.0
 @export var photo_shrinks: float = 0.3
 ## A lost block's last light: once the picture is `dying_from` metres wide (before that the block lies below its edge) it goes off, on, off ... at these seconds and stays off. Then its lamp comes on.
 @export var dying_from: float = 1200.0

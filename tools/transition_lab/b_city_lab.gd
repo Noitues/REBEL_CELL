@@ -49,12 +49,21 @@ func _round(moves_in: bool) -> void:
 	_win()
 	await _wait(LOOK)
 	game.apply_intent("nr:skip")
-	await _until(func() -> bool: return _page() != null and (_page().asking() or _page().sign_of(&"network") != null))
+	await _until(func() -> bool: return _page() != null and (_page().sign_of(&"back") != null or _page().sign_of(&"network") != null))
 	await _wait(LOOK * 2.0)
-	if _page().asking():
+	if _page().sign_of(&"back") != null:
+		await _until(_page().asking)
+		if moves_in:
+			_page().sign_of(&"move_in").mouse_entered.emit()
+			await _wait(LOOK * 2.0)
 		var answer := _page().sign_of(&"move_in") if moves_in else _page().sign_of(&"back")
 		answer.pressed.emit()
 	await _wait(LOOK * 1.5)
+	if _page() != null and not _page().facts.model.far.is_empty():
+		var e := InputEventMouseMotion.new()
+		e.position = _page().round.view.marks.px(_page().round.view.marks.far()[0])
+		_page().round.view._point(e)
+		await _wait(LOOK * 1.5)
 	if _page() != null and _page().sign_of(&"raid") != null:
 		game.gs.move("dev:calm")
 		game.refresh()

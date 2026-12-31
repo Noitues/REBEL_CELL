@@ -16,6 +16,8 @@ const NETWORK := "NETWORK"
 const MENU := "MENU"
 const DEFEND := "DEFEND"
 const MOVE_IN := "MOVE IN"
+const STARTS_HERE := "RUNS START HERE."
+const OUT_OF_REACH := "RUNS START HERE. OUT OF REACH: %s"
 const BACK_TO := "BACK TO %s"
 const REPAIR := "ws:repair"
 const OURS := "HQ"
@@ -29,6 +31,8 @@ var round: CityRound
 var facts: CityCampaign
 var _away := false
 var _telling := false
+## What MOVE IN changes, while it is pointed at.
+var _says := Label.new()
 ## Over the city while a question is open: the rules take nothing else.
 var _cover := Control.new()
 var _signs: Dictionary[StringName, RaidSticker] = {}
@@ -82,6 +86,14 @@ func _init() -> void:
 	_cover.hide()
 	add_child(_cover)
 	_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_says.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_says.add_theme_font_override(&"font", Palette.display())
+	_says.add_theme_font_size_override(&"font_size", round.view.look.text_name)
+	_says.add_theme_color_override(&"font_color", Palette.STICKER_SAFE)
+	_says.add_theme_color_override(&"font_outline_color", Palette.VINYL_EXTRUDE)
+	_says.add_theme_constant_override(&"outline_size", 7)
+	_says.hide()
+	add_child(_says)
 	round.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
@@ -99,7 +111,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_no_tabs()
-	if asking():
+	if _telling and _signs.is_empty() and round.view.stands() and not facts.asks().is_empty():
+		_ask(facts.asks())  # with the photo at its place, not when all else is told
+	if sign_of(&"back") != null:
 		_put_answers()
 
 
@@ -191,6 +205,7 @@ func _deal() -> void:
 	for s: RaidSticker in _signs.values():
 		s.queue_free()
 	_signs.clear()
+	_says.hide()
 	_cover.visible = not _away and not _telling and not facts.asks().is_empty()
 	if _away or _telling:
 		return
@@ -216,9 +231,21 @@ func _ask(asks: Dictionary) -> void:
 	var from := int(asks["from"])
 	var home := OURS if from == CityViewModel.HOME else String(facts.model.sites[from]["name"])
 	if asks["can"]:
-		_sticker(&"move_in", MOVE_IN, RaidSticker.PINK, -2.0, func() -> void: intent.emit(CityCampaign.answer_move(true)))
-	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, func() -> void: intent.emit(CityCampaign.answer_move(false)))
+		_sticker(&"move_in", MOVE_IN, RaidSticker.PINK, -2.0, _answer.bind(true))
+		var lost := facts.lost_by_moving().map(facts.name_of)
+		_says.text = STARTS_HERE if lost.is_empty() else OUT_OF_REACH % ", ".join(lost)
+		_says.reset_size()
+		sign_of(&"move_in").mouse_entered.connect(_says.show)
+		sign_of(&"move_in").mouse_exited.connect(_says.hide)
+	_sticker(&"back", BACK_TO % home, RaidSticker.YELLOW, 1.5, _answer.bind(false))
 	_put_answers()
+
+
+## An answer while the city still tells ends the news first.
+func _answer(moves_in: bool) -> void:
+	if _telling:
+		round.view.end_news()
+	intent.emit(CityCampaign.answer_move(moves_in))
 
 
 ## The answers hang at the place just won, away from the photo, while the camera comes to rest.
@@ -230,6 +257,9 @@ func _put_answers() -> void:
 		if s != null:
 			s.position = (at - Vector2(s.size.x, s.size.y * 0.5)).clamp(Vector2.ZERO, size - s.size)
 			at.y += s.size.y + look.stay_gap
+	var first := sign_of(&"move_in")
+	if first != null:
+		_says.position = (first.position - Vector2(0, _says.size.y + look.stay_gap)).clamp(Vector2.ZERO, size - _says.size)
 
 
 func _sticker(id: StringName, word: String, fill: StringName, tilt: float, pressed: Callable) -> RaidSticker:

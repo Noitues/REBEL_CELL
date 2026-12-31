@@ -24,6 +24,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	BCityPage.forced = false
+	Motion.force_live = false
 
 
 func after_all() -> void:
@@ -95,11 +96,22 @@ func test_a_won_run_is_told_and_then_it_is_asked_where_the_runner_stays() -> voi
 	assert_true(_page().asking(), "the city waits for the answer")
 	assert_null(_page().sign_of(&"network"))
 	assert_not_null(_page().sign_of(&"back"))
+	var out := _page().facts.lost_by_moving()
+	assert_gt(out.size(), 0, "who moves in starts from there")
+	for place in out:
+		assert_true(_page().facts.name_of(place) in _page()._says.text)
 	_page().sign_of(&"move_in").pressed.emit()
 	assert_eq(_game.gs.c.adv, {})
 	assert_false(_page().asking())
 	assert_eq(CityCampaign.post_of(_game.gs.c.station_of(_game.gs.c.crew[0].id)), won)
 	assert_not_null(_page().sign_of(&"network"))
+	var model := _page().round.view.model
+	for place in out:
+		assert_false(place in model.places())
+		assert_eq(model.far[place], "TOO FAR FROM %s" % _page().facts.name_of(won))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_page().round.view.hand.pins[0].visible, "pinned at their post")
 	assert_gt(_page().round.view.model.places().size(), 0)
 	assert_eq(_page().round.view.model.at_hand().size(), 1, "who moved in can be sent from there")
 	assert_true(_page().round.view.hand.photos.size() > 0)
@@ -133,3 +145,25 @@ func test_a_repair_is_bought_by_the_rules() -> void:
 	_page().round.view.bought.emit("repair")
 	assert_gt(_game.gs.c.hq_hp, hp)
 	assert_eq(_page().round.view.model.money, _game.gs.c.credits)
+
+
+func test_the_question_comes_with_the_photo_and_an_answer_ends_the_news() -> void:
+	_send()
+	for i in 600:
+		if _page() == null:
+			break
+		await get_tree().process_frame
+	Motion.force_live = true
+	_win()
+	var view := _page().round.view
+	assert_null(_page().sign_of(&"move_in"), "still on the way up")
+	view.clock = view.way_seconds() + 0.01
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_page()._telling, "the city has more to tell")
+	assert_not_null(_page().sign_of(&"move_in"))
+	_page().sign_of(&"back").pressed.emit()
+	Motion.force_live = false
+	assert_eq(_game.gs.c.adv, {})
+	assert_false(_page()._telling)
+	assert_false(_page().asking())

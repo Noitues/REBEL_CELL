@@ -21170,6 +21170,8 @@ Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe 
   run is told when the map comes back, after its reward page.
 - After a won run the city asks MOVE IN or BACK TO the runner's post, at the place just won (`advance:yes|no`). Until then nothing else can be pressed, as in the rules.
 - A raid that was called stands in the city as DEFEND; the press opens the port's own raid page.
+- Reach is told by the rules' own answer: an open place nobody can go to has a grey coin and says from where it is too far; MOVE IN says that runs start there and what falls out of
+  reach. Somebody who cannot reach the picked place is not sent. A small photo hangs at a post, and the photo in the hand carries that place's sign.
 - What the city has no sign for yet (moving somebody to another post, the HQ's rooms) is behind NETWORK: the port's own map, with TO THE CITY back.
 - MENU is a sticker here until the panels know this campaign (slice 2). The run at Solace's own HQ has no street in the World yet: the port's page comes at once.
 - **Open for the designer:** may somebody who is posted at a site be sent from there? We follow the port (yes, from their post). The browser's J2.12 locks them until the raid is over.
