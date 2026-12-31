@@ -15,6 +15,10 @@ Second set (1920x1080; before = hub 1df95d010, after = 983131548):
 - jam_2_stuck: x = after, y = before
 - kill_switch_1_hit: x = before, y = after
 - kill_switch_2_falls: x = after, y = before
+
+Third set (before = hub 9cb1183fc, after = 983131548):
+
+- blackout_3_torch: x = after, y = before
 - false_alarm_1_light: x = before, y = after
 - false_alarm_2_they_turn: x = after, y = before
 - false_alarm_film: x = after, y = before

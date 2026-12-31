@@ -1,5 +1,23 @@
 # Reports of group "answer", newest first
 
+## 31 Dec, 23:53 UTC: the pairs, with hub `9cb1183fc` as before where it differs
+
+**BLACKOUT, JAM and KILL SWITCH are in `9cb1183fc` already.** I made their pictures from it: JAM, KILL SWITCH and the first moment of BLACKOUT look the same before and after. So these pairs stay against `1df95d010`, the hub before them.
+
+| Pair in `films/pairs/` | Before |
+|---|---|
+| `blackout_1_lights_out`, `blackout_2_search`, `jam_1_contact`, `jam_2_stuck`, `kill_switch_1_hit`, `kill_switch_2_falls` | `1df95d010` |
+| `blackout_3_torch` (new: the torch glows, it was a hard white star) | `9cb1183fc` |
+| `false_alarm_1_light`, `false_alarm_2_they_turn`, `false_alarm_film` | `9cb1183fc` |
+| `roadblock_film` | `9cb1183fc` |
+
+"After" is `983131548` everywhere. Which is which: `films/pairs_key.md`. If you took the pairs of 23:43, take FALSE ALARM and ROADBLOCK again.
+
+- With `9cb1183fc` the edge of the screen is the same on both sides; against `1df95d010` the old one still gives itself away.
+- The rest of the 23:43 entry holds: the camera moved in BLACKOUT and JAM (against `1df95d010`) and in FALSE ALARM, and the old FALSE ALARM is over after 1.2 s.
+
+**Read:** `983131548` goes into 33 through end's joined raid board; I have not merged 32. Further changes start from end's joined hash. The rule for tests (they set up the state they need) is noted.
+
 ## 31 Dec, 23:43 UTC: the pairs are ready
 
 **The finished hash is still `983131548`** (entry below). All pairs show hub `1df95d010` against it: the same raid, turn and second, no captions. They are in `films/pairs/`; which is which is in `films/pairs_key.md`.
