@@ -1433,8 +1433,8 @@ func _work(kind: String, on: int, from: int = -1, open: bool = false) -> void:
 		"RUBBLE":
 			var m := model.middle(on)
 			for i in 5:
-				var at := stage.pixel(m[0] + m[1] * (i - 2) * 13.0) + Vector2(RaidBoardEffects.luck(i) - 0.5, RaidBoardEffects.luck(i + 9) - 0.5) * 12.0 * s
-				var r := (4.0 + 3.0 * RaidBoardEffects.luck(i + 4)) * s
+				var at := stage.pixel(m[0] + m[1] * (i - 2) * 17.0) + Vector2(RaidBoardEffects.luck(i) - 0.5, RaidBoardEffects.luck(i + 9) - 0.5) * 14.0 * s
+				var r := (7.0 + 4.0 * RaidBoardEffects.luck(i + 4)) * s
 				var stone := PackedVector2Array([at + Vector2(-r, r * 0.6), at + Vector2(-r * 0.4, -r), at + Vector2(r, -r * 0.4), at + Vector2(r * 0.7, r * 0.8)])
 				RaidBoardGlyphs.outline(_under, stone, Palette.VINYL_EXTRUDE, 3.0 * s)
 				_under.draw_colored_polygon(stone, look.stone)

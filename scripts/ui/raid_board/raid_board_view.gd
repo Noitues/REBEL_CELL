@@ -577,6 +577,8 @@ func _area_of(q: Dictionary) -> Rect2:
 func _stand_of(q: Dictionary) -> Vector2:
 	var stand: Vector2 = q.get("stand", Vector2.ZERO)
 	for p in _parts:
+		if q.has("behind") and p.behind() != INF:
+			return Vector2(p.behind(), stand.y)
 		if stand.x != 0.0 and p.turns() != 0:
 			return Vector2(stand.x * p.turns(), stand.y)
 	return stand

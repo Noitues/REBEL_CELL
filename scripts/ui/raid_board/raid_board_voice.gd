@@ -179,9 +179,15 @@ func looks(what: String, frame: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
 
 
-## "ahead": where the crowd will be when half its run is over.
+## "squad": the two next to the sign of FALSE ORDERS. "ahead": where the crowd will be when half its run is over.
 func points(what: String) -> PackedVector2Array:
 	var out := PackedVector2Array()
+	if what == "squad":
+		var at := view.marks.held_at()
+		for u in _squad():
+			var i := view.marks.caught.find(int(u["id"]))
+			if i >= 0 and i < at.size():
+				out.append(at[i])
 	if what == "ahead" and not _pack.is_empty():
 		for id in _pack:
 			out.append(_on_way(_run_way, (_file[id] as Vector2) + Vector2(_n(&"RUN_SEEN"), 0.0)))
@@ -196,6 +202,36 @@ func turns() -> int:
 	var first := RaidBoardRams.unit_of(now, packs(view.model, now)[0][0])
 	var back: Array = first.get("way_back", [])
 	return across(view.model.corners[int(back[0]) if not back.is_empty() else int(first["came"])] - view.model.corners[int(first["corner"])], view.look)
+
+
+## The camera stands so that a squad which turns about marches away from it, a little to one side: their backs are seen, and the road before them.
+func behind() -> float:
+	var us := _squad()
+	if us.is_empty():
+		return INF
+	var u := us[0]
+	var back: Array = u.get("way_back", [])
+	var path := view.model.path([int(u["corner"]), int(back[0]) if not back.is_empty() else int(u["came"])])
+	if path.size() < 2:
+		return INF
+	var way := path[-1] - path[0]
+	var turn := wrapf(rad_to_deg(atan2(-way.y, way.x)) - view.look.yaw_deg - view.look.low_turn, -180.0, 180.0)
+	turn -= signf(turn) * _n(&"BEHIND_ASIDE")
+	return clampf(turn, -_n(&"BEHIND_MOST"), _n(&"BEHIND_MOST"))
+
+
+## The two of those the order at hand reaches who stand nearest to its sign, the nearest first, as they are in the frame it brings.
+func _squad() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var at := int(view.what().get("corner", -1))
+	if at < 0:
+		return out
+	var now := view.marks.coming()
+	for id in in_turn(view.model, now, at, view.marks.caught):
+		var u := RaidBoardRams.unit_of(now, id)
+		if int(u["back"]) > 0 and int(u["corner"]) >= 0 and out.size() < int(_n(&"SQUAD")):
+			out.append(u)
+	return out
 
 
 ## To which side (1, -1) the camera turns from where it stands in the street, so that `way` runs more across the picture.
@@ -324,7 +360,7 @@ func advance(delta: float) -> void:
 		_signals(first)
 	if not _pack.is_empty() and view.at_event():
 		_break_loose()
-	view.stage.props.arrows.written = _n(&"ARROWS_LONG") * clampf((_t - first - _turn() + _n(&"TURN_ABOUT") * 0.5) / _n(&"ARROWS_WRITE"), 0.0, 1.0)
+	view.stage.props.arrows.written = _n(&"ARROWS_LONG") * clampf((_t - first - (0.0 if _sign >= 0 else _turn() - _n(&"TURN_ABOUT") * 0.5)) / _n(&"ARROWS_WRITE"), 0.0, 1.0)  # the sign writes them while they turn
 	if _t > turned() + _n(&"ARROWS_WRITE") + (RaidBoardMarks.CREEP / _n(&"WALK_OFF") if _pack.is_empty() else _n(&"RUN_TAKES")):
 		finishes()
 
@@ -343,7 +379,7 @@ func _signals(until: float) -> void:
 		if at != Vector3.INF:
 			view.stage.props.debris.flash(at, _n(&"SIGN_FLASH"), view.look.orders)
 	var lit := 0.0 if since < 0.0 else exp(-since * _n(&"SIGN_FALLS")) + 0.35 * (1.0 - smoothstep(until, until + 1.0, _t))
-	view.stage.props.told["ORDERS%d" % _sign] = {"big": _n(&"SIGN_BIG"), "flash": clampf(lit * 0.8, 0.0, 1.0)}
+	view.stage.props.told["ORDERS%d" % _sign] = {"big": _n(&"SIGN_BIG"), "kerb": _n(&"SIGN_KERB"), "flash": clampf(lit * 0.8, 0.0, 1.0)}
 
 
 ## Unit `id` in the drill: it stands the way it went and listens, turns about with the others, and is off.
@@ -353,12 +389,13 @@ func _drill(id: int, q: Dictionary) -> void:
 	q["aims"] = true
 	if heard < 0.0:
 		q["does"] = "LISTENS"
+		q["from"] = view.model.corners[_sign]
 		q["since"] = _t - _n(&"LISTENS_LATE") * RaidBoardEffects.luck(id + 13)
 		return
+	q["in_step"] = true
 	if heard < turn * 1.4:
 		q["does"] = "ABOUT"
 		q["since"] = heard * _n(&"ABOUT_FAST")
-		q["in_step"] = true
 	if _ahead.has(id) and (q["look"] as Vector2) != Vector2.ZERO:
 		var was: float = (_ahead[id] as Vector2).angle()
 		var goes := wrapf((q["look"] as Vector2).angle() - was, -PI, PI)
