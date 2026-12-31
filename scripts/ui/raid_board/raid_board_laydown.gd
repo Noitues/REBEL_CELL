@@ -5,7 +5,7 @@ extends RefCounted
 ## its model is built (it faces +z, the street is at 0); seconds count from the moment it brakes.
 
 const MIDDLE := RaidBoardTumble.MIDDLE
-const LIES_HIGH := RaidBoardTumble.LIES_HIGH
+const LIES_HIGH := 0.22
 ## How far (radians) its front dips, its back steps out while it brakes, it is turned as it lies, and lies over.
 const DIPS := 0.2
 const STEPS_OUT := 0.4
