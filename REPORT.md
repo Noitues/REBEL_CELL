@@ -1,3 +1,17 @@
+# f894d0a48: FINISHED (31 December) - L5, L6, L7
+
+On top of e5e9d4491 (approved). Based on hub batch 18.
+
+- **L5:** the crew's light leans 28 degrees aside when the route runs under its sign, and stands straight again when the route turns away. The route is unbroken.
+- **L6:** the ring of the next group moves off a roadblock right beside its corner; the number is free. The corner is then at the ring's edge.
+- **L7:** the sticker of a trap that is only laid keeps off STEP (ed832be0d).
+- Film `bh3_l5_l6.mp4`, picture `l5_l6.png`, film `bh3_l7.mp4`.
+- **Tests:** 17 scripts (264 tests), 0 failing; schema smoke passes. The full suite was not run.
+
+**Still open:** L4, with your ruling (round the outside of everything on the corner, under the symbols). It waits until the size of Walls' symbols is settled; Walls tells me. World's hash I merge when it is on the hub.
+
+---
+
 # ed832be0d: FINISHED (31 December)
 
 (It replaces e5e9d4491, which was finished too: one small mend more.)
