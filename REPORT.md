@@ -1,12 +1,18 @@
 # Reports of the helper for packages 4 and 6 (newest first)
 
-## CLEAN-UP READY TO TAKE, TESTS STILL RUNNING: 545dca6da (on the hub's batch 29, 1a3cbdab0, and nothing else of mine in it)
+## THE CLEAN-UP'S FAST TIER, ALL FOUR QUARTERS: 545dca6da, nothing broken by it
+2 tests fail, and both fail here without the change too: test_city_pg2 (the city's fingerprints) and test_playtest_tools (its Python tools do not import here).
+- Quarter 1: half of it, 59 scripts, was killed by my own pictures taking the memory beside it. The runner then ran those 59 one by one: all pass. The other half: 579 tests, 0 failing.
+- Quarter 2: 1000 tests, 1 failing (test_city_pg2). Quarter 3: 837, 1 failing (test_playtest_tools). Quarter 4: 1006, 0 failing. 11 pending in all.
+- Exact: quarter 1 began on 1ab8085bf; 545dca6da came a minute later and differs from it by one comment in settings.gd.
+- STILL NOT DONE: I have not looked at the screens after the clean-up (title, options, fight, raid).
+
+## CLEAN-UP READY TO TAKE (tests: above): 545dca6da (on the hub's batch 29, 1a3cbdab0, and nothing else of mine in it)
 HOW THE OTHERS TAKE IT, one line: `git merge 1a3cbdab0; git checkout 545dca6da -- tools/cleanup; python3 tools/cleanup/english_keyboard.py --write; git add -A; git commit -m "English and keyboard only: the script"; git merge 545dca6da` (after each merge: conflicts solved and committed first; LEFT.md must be empty but for its heading).
 - Tried on my own branch, with the raid pictures and the new foam in it: the script left nothing for a hand, the last merge had no conflict.
 - Commits: the script's (542e92c70), the importer's content (5941980af), by hand (3ff4f4d4c and after), an old settings file with language and pad loads, with a test.
 - The script was mended once more: it missed `card.tr(...)`.
 - Import, content import and its check, smoke, content check: pass (smoke and content check print the same 9 script errors as without the change).
-- NOT YET: the whole fast tier, all four quarters, is running now; the result comes here. I have not looked at the screens again.
 - Leave tools/cleanup until every branch has run it.
 
 ## FOR CLOCK: the foam with carve: 1ccac8503
