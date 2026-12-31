@@ -102,6 +102,7 @@ func test_the_lights_go_out_from_the_core_to_our_feet() -> void:
 
 func test_the_game_ends_once_in_the_dark_and_at_once_on_a_press() -> void:
 	Motion.force_live = true
+	await wait_process_frames(2)  # the long frame of the test before is over: the end has a longest time
 	for press: bool in [false, true]:
 		var screen: Control = add_child_autofree(Control.new())
 		var ended := [0]

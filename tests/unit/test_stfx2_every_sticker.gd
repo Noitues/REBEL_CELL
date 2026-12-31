@@ -12,7 +12,8 @@ const CONVERTED: Array[String] = [
 
 ## STFX3: verb / holo / vinyl stickers wear the kit peel through the VinylSticker they hold (its own fold, grow and lift are gone).
 const VIA_VINYL: Array[String] = ["res://scripts/ui/kit/chrome/verb_sticker.gd", "res://scripts/ui/kit/holo_sticker.gd", "res://scripts/ui/campaign_end/vinyl_button.gd",
-	"res://scripts/ui/kit/send_it_sticker.gd", "res://scripts/ui/kit/materials/system_word_sticker.gd", "res://scripts/ui/kit/site_marker_view.gd"]
+	"res://scripts/ui/kit/send_it_sticker.gd", "res://scripts/ui/kit/materials/system_word_sticker.gd", "res://scripts/ui/kit/site_marker_view.gd",
+	"res://scripts/ui/campaign_end/corp_down_poster.gd", "res://scripts/ui/campaign_end/audit_dossier.gd", "res://scripts/ui/campaign_end/ransom_lock.gd"]
 
 ## STFX4: the OPEN list is empty. Every sticker-like script is converted (CONVERTED / VIA_VINYL / wears a StickerFx), a documented NOT_STICKER or
 ## RAID_PENDING. Art-pass rule (2026-12-12): a die-cut sticker with a white paper rim, slapped on, peels even on a plate or panel; plates,
@@ -46,11 +47,19 @@ const NOT_STICKER: Array[String] = [
 	"fx_draw_kit", "fx_sticker_slap",  # effect kits drawn by FxPlayer: the slap is the landing motion (its INK outline is gone)
 	"title_sticker_canvas",  # the baker canvas of tools/art/title_sticker_baker; the title words are baked textures
 	"nb_tab_dock",
+	"defence_card_face",  # the print on a card; the die-cut body round it is a VinylSticker
+	"panel_sheet",  # the open book of a panel, a page
+	"liner_panel",  # the liner the stickers lie on
 	"sticker_fx",  # the kit itself
 ]
 
 ## The raid is being redesigned: not touched (STFX4).
-const RAID_PENDING: Array[String] = ["raid_crew_look", "raid_facts_look"]
+const RAID_PENDING: Array[String] = ["raid_crew_look", "raid_facts_look",
+	"raid_combo_sticker", "raid_upgrade_sticker", "raid_board_spoils", "raid_board_pick", "raid_board_report"]   # our board: it gets the rules of J2.12
+
+## Came in with the join and do not wear the fx yet. Each goes when the port's books move into our panels (JOIN_PLAN slice 2) or gets
+## the fx there. The list may only shrink.
+const JOIN_PENDING: Array[String] = ["panel_tabs", "panel_offer", "sticker_hand", "root_wheel", "loot_sheet", "street_route_overlay"]
 
 
 func _scripts(dir: String, out: Array[String]) -> void:
@@ -70,7 +79,8 @@ func test_every_sticker_script_has_the_fx_or_is_on_the_open_list() -> void:
 		var head: String = "\n".join(t.split("\n").slice(0, 14)).to_lower()
 		if not (head.contains("sticker") and t.contains("func _draw") and t.contains("class_name")):
 			continue
-		if t.contains("StickerFx") or (VIA_VINYL.has(p) and t.contains("VinylSticker")) or NOT_STICKER.has(p.get_file().get_basename()) or RAID_PENDING.has(p.get_file().get_basename()):
+		if t.contains("StickerFx") or (VIA_VINYL.has(p) and t.contains("VinylSticker")) or NOT_STICKER.has(p.get_file().get_basename()) or RAID_PENDING.has(p.get_file().get_basename()) \
+				or JOIN_PENDING.has(p.get_file().get_basename()):
 			continue
 		stray.append(p)
 	assert_eq(stray, [] as Array[String], "a new sticker needs a StickerFx (hover peel, lift, slam + dissolve; never an outline)")
