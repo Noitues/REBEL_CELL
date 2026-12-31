@@ -221,6 +221,11 @@ func step_aside(k: float) -> void:
 	gauge.modulate.a = _k(&"heat") * (1.0 - k)
 
 
+## Where our mark is on the house just taken (px of this stage); empty without one.
+func mark_box() -> Rect2:
+	return place.mark_box()
+
+
 ## The stage goes with the way back to the city, 0 .. 1: its photo and words fade, the street gets its own light back.
 func leave(k: float) -> void:
 	modulate.a = 1.0 - k

@@ -96,13 +96,13 @@ func test_the_look_has_no_red() -> void:
 func test_slap_stack_opens_and_closes() -> void:
 	var view: BOfferView = _shop_view()
 	await get_tree().process_frame
-	assert_not_null(view.find_child("SlapStackNotebook", true, false), "the closed notebook stands on the counter")
+	assert_not_null(view.find_child("SlapStackNotebook", true, false), "the notebook lies open on the counter")
 	assert_null(view.find_child("DeckRoll", true, false), "no deck strip until it is opened")
 	assert_null(view.find_child("SlapStack", true, false))
-	(view.find_child("SlapStackNotebook", true, false) as ClosedNotebook).pressed.emit()
+	(view.find_child("SlapStackNotebook", true, false) as ShopC2OpenBook).pressed.emit()
 	assert_not_null(view.find_child("SlapStack", true, false), "the open notebook")
 	assert_not_null(view.find_child("DeckRoll", true, false), "the deck pages")
-	assert_null(view.find_child("SlapStackNotebook", true, false), "the closed notebook is the open one")
+	assert_null(view.find_child("SlapStackNotebook", true, false), "the one on the counter is the large one")
 	(view.find_child("BookClose", true, false) as BaseButton).pressed.emit()
 	assert_null(view.find_child("SlapStack", true, false), "CLOSE returns to the pegboard")
 	assert_not_null(view.find_child("SlapStackNotebook", true, false))
@@ -152,7 +152,7 @@ func test_implant_in_a_box_in_the_clerk_window() -> void:
 	var imp: String = view.gs.c.offer.imp_sale
 	if imp != "":
 		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its ISSUE")
-		assert_not_null(box.find_child("ImplantChip", true, false), "the chip on top")
+		assert_not_null(view.get_node(^"SeamCounter").find_child("ImplantChip", true, false), "the chip on top of the box on the counter")
 	view.call("_set_arming", true)
 	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")
 	assert_true(view.get("_arming"), "and the UPGRADE stays armed")
@@ -165,9 +165,8 @@ func test_the_implants_note_lies_on_nothing_it_explains() -> void:
 	IdSort.sort_ids(ids)
 	assert_not_null(view.find_child(ImplantChipDress.POST_NAME, true, false), "the note hangs in the shop")
 	for id in ids:
-		for at: Vector2 in [BOfferView.NOTE_AT, BOfferView.NOTE_COUNTER]:
-			var note: Control = autofree(ImplantChipDress.loose_note(view.gs.K.implants[id], at, BOfferView.NOTE_W))
-			var r := Rect2(at, note.size)
-			assert_false(r.intersects(Rect2(clerk.position, clerk.size)), "%s: clear of the clerk's list" % id)
-			assert_lt(r.end.x, BOfferView.BOARD.position.x + BOfferView.UPG_AT.x if at == BOfferView.NOTE_AT else BOfferView.LEAVE_AT.x, String(id))
-			assert_lt(r.end.y, BOfferView.COUNTER.position.y if at == BOfferView.NOTE_AT else BOfferView.COUNTER.end.y, "%s: whole" % id)
+		var note: Control = autofree(ImplantChipDress.loose_note(view.gs.K.implants[id], BOfferView.NOTE_AT, BOfferView.NOTE_W))
+		var r := Rect2(BOfferView.BOX_AREA.position + BOfferView.NOTE_AT, note.size)
+		assert_gte(BOfferView.NOTE_AT.x, BOfferView.BOX_COL_W, "%s: clear of its name and price" % id)
+		assert_lt(r.end.y, BOfferView.UP_RULE_Y, "%s: clear of the clerk's list" % id)
+		assert_lt(r.end.x, clerk.size.x, String(id))

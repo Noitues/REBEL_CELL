@@ -50,7 +50,11 @@ func test_the_start_pick_is_three_pairs_and_one_pick_starts() -> void:
 	for o in game.gs.c.cand:
 		assert_not_null(_button_for(game.view, "op:" + o.cls), "a PICK sticker for %s" % o.cls)
 	var pick: String = game.gs.c.cand[2].cls
+	_button_for(game.view, "op:" + game.gs.c.cand[1].cls).pressed.emit()
 	_button_for(game.view, "op:" + pick).pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(Array(game.gs.c.pick), [pick], "another PICK takes the place of the first")
+	assert_not_null(game.view.find_child("DeckRow", true, false), "the cards they bring lie on the right page")
 	start = _button_for(game.view, "start")
 	assert_false(start.disabled, "one pick arms START")
 	start.pressed.emit()
@@ -74,6 +78,8 @@ func test_the_reward_page_plays_take_and_skip() -> void:
 		game.view.emit_signal("intent", m)
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_NRWARD, "a claimed netrun ends on the reward page")
 	assert_true(game.view is BNetrunRewardView, "the notebook reward page is shown")
+	var site := String(game.gs.c.site(game.gs.crew_book.last_site())["name"]).to_upper()
+	assert_string_contains((game.view.find_child("ReportLine_0", true, false) as Label).text, site, "the report names the place")
 	var skip: Button = _button_for(game.view, "nr:skip")
 	assert_not_null(skip, "SKIP")
 	var rich: int = 0

@@ -4,7 +4,7 @@ extends Control
 
 const TITLE := "res://tools/transition_lab/shared_title.tscn"
 const CITY := "res://tools/transition_lab/shared_city.tscn"
-const PHOTO: Texture2D = preload("res://assets/portraits/busts_breaker.png")
+static var PHOTO: Texture2D = PersonFace.bust(&"GUNNER", "Vex").atlas
 ## Metres to the city's units.
 const M := 0.1
 const HQ := Vector3(373, 0, -296) * M

@@ -3,8 +3,10 @@ extends StreetRouteView
 ## The run's street page over the `World` (docs/storyboards/WORLD.md): one camera from room to street to room, no swap. The player's rules (choice, number
 ## keys, Z, Esc, pencil, arrow, power cut) are `StreetRouteView`'s own; here is only where the camera stands and what a room is.
 
-const TOGGLE_PX := 13.0
-const TOGGLE_OFF := 0.5
+const TOGGLE_PX := 24.0
+const TOGGLE_KEY := "[Z]"
+## The house does not stand quite square to the picture: so often is the step beside a page corrected.
+const BESIDE_STEPS := 4
 
 var _street_stand: WorldPose = null
 var _room_stand: WorldPose = null
@@ -27,16 +29,26 @@ func _refresh_tags() -> void:
 	overlay.tags = {}
 
 
-## Two small words of the kit in the corner: the one on show is whole.
+## One sticker of the kit in the corner names the other view, its key beside it.
 func _toggle_word(word: String) -> Button:
-	return VerbSticker.new(word, VerbSticker.Fill.WHITE, TOGGLE_PX, 0.0)
+	return VerbSticker.new("STREET" if word == "DECISION" else word, VerbSticker.Fill.WHITE, TOGGLE_PX, -2.0)
+
+
+func _build_toggle() -> void:
+	super()
+	var box := _toggle_box as HBoxContainer
+	box.alignment = BoxContainer.ALIGNMENT_END
+	var key := BRewardLook.text(TOGGLE_KEY, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	key.name = "ToggleKey"
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(key)
 
 
 func _sync_toggle() -> void:
 	super()
 	if _toggle_dec != null and _toggle_ov != null:
-		_toggle_dec.modulate.a = 1.0 if _toggle_dec.button_pressed else TOGGLE_OFF
-		_toggle_ov.modulate.a = 1.0 if _toggle_ov.button_pressed else TOGGLE_OFF
+		_toggle_dec.visible = not _toggle_dec.button_pressed
+		_toggle_ov.visible = not _toggle_ov.button_pressed
 
 
 func _make_rig() -> RouteRig:
@@ -94,8 +106,8 @@ func _keep_street_stand(way_in: bool) -> void:
 
 func _find_inside(stand: Dictionary) -> void:
 	if bool(stand.get("stays", false)):
-		_room_stand = _street_stand
-		_window_stand = _street_stand
+		_room_stand = _beside(_street_stand, Vector2(stand["room_at"]["x"], stand["room_at"]["y"]))
+		_window_stand = _room_stand
 		return
 	var hall := ground().open_hall(_pass_room)
 	if hall == null:
@@ -106,6 +118,19 @@ func _find_inside(stand: Dictionary) -> void:
 	hall.show_sign("%s %s" % [ground().data.corp_id, _pass_room], Vector2i((size * get_viewport().get_final_transform().get_scale()).round()))
 	_window_stand = hall.window_pose(aspect, float(hall.look["air"]))
 	_room_stand = hall.ring_pose(aspect) if stand.has("ring") else hall.whole_pose(aspect)
+
+
+## The stand in the street that shows what `from` shows, moved along so that the passage's room has its middle at `at` (shares of the picture): the page over the
+## street does not hide the window it tells of. The camera is where it was afterwards.
+func _beside(from: WorldPose, at: Vector2) -> WorldPose:
+	var out := from
+	for i in BESIDE_STEPS:
+		ground().stand_at(out)
+		var off := (room_uv(_pass_room) - at) * size
+		var cam := ground().world.camera
+		out = WorldPose.new(out.target + (cam.right() * off.x - cam.up() * off.y) * out.wide / size.x, out.yaw, out.pitch, out.wide, out.lens)
+	ground().stand_at(from)
+	return out
 
 
 func _stand_inside() -> void:

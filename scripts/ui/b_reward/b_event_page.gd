@@ -52,19 +52,19 @@ func open_choice(oid: String) -> void:
 ## The page's own words for the cost of an option.
 static func price_text(cost: Dictionary) -> String:
 	match String(cost.get("verb", "NONE")):
-		"CREDITS": return TranslationServer.translate("%dc") % int(cost.get("n", 0))
+		"CREDITS": return TranslationServer.translate("$%d") % int(cost.get("n", 0))
 		"LOSE_CARD": return TranslationServer.translate("lose a card")
-	return TranslationServer.translate("free")
+	return TranslationServer.translate("$0")
 
 
-## One effect {verb, n} in a few words.
-static func effect_text(f: Dictionary) -> String:
+## One effect {verb, n} in a few words; `health` is what one point of the street's health is in the integrity the player sees.
+static func effect_text(f: Dictionary, health: float = 1.0) -> String:
 	var n: int = int(f.get("n", 0))
 	match String(f.get("verb", "")):
-		"CREDITS": return TranslationServer.translate("+%dc") % n
+		"CREDITS": return TranslationServer.translate("+$%d") % n
 		"HEAT_UP": return TranslationServer.translate("Heat +%d") % n
 		"HEAT_DOWN": return TranslationServer.translate("Heat -%d") % n
-		"HEAL": return TranslationServer.translate("heal %d") % n
+		"HEAL": return TranslationServer.translate("heal %d") % roundi(n * health)
 		"IMPLANT": return TranslationServer.translate("an implant")
 		"UPGRADE_CARD": return TranslationServer.translate("upgrade a card")
 		"UPGRADE_RANDOM": return TranslationServer.translate("upgrade a random card")
@@ -73,21 +73,21 @@ static func effect_text(f: Dictionary) -> String:
 
 
 ## The effects of a preview as short words: loss then gain (a RANDOM option: "one of a / b").
-static func effects_text(pv: Dictionary) -> String:
+static func effects_text(pv: Dictionary, health: float = 1.0) -> String:
 	var out := PackedStringArray()
 	for l in pv.get("loss", []):
-		out.append(effect_text(l))
+		out.append(effect_text(l, health))
 	if pv.has("outcomes"):
 		var alts := PackedStringArray()
 		for q in pv["outcomes"]:
 			var g := PackedStringArray()
 			for f in (q as Dictionary)["gain"]:
-				g.append(effect_text(f))
+				g.append(effect_text(f, health))
 			alts.append(" ".join(g))
 		out.append(TranslationServer.translate("one of %s") % " / ".join(alts))
 	else:
 		for g in pv.get("gain", []):
-			out.append(effect_text(g))
+			out.append(effect_text(g, health))
 	return ", ".join(out)
 
 
@@ -97,7 +97,7 @@ func line_of(opt: Dictionary) -> String:
 	var s: String = "%s . %s" % [String(opt["label"]), price_text(pv["cost"])]
 	if ev.event_kind == "UNKNOWN" or String(opt["id"]) == EventRules.LEAVE:
 		return s if String(opt["id"]) != EventRules.LEAVE else String(opt["label"])
-	var fx: String = effects_text(pv)
+	var fx: String = effects_text(pv, FwStreetAdapter.integrity_per_health(ss.c.street))
 	return s if fx == "" else "%s -> %s" % [s, fx]
 
 

@@ -367,6 +367,12 @@ const PATH := "res://content/config/notebook_look.tres"
 @export_range(0.0, 1.0) var pencil_share_middle := 0.44
 @export_range(0.0, 1.0) var pencil_share_large := 0.62
 @export var pencil_mark_out := 50.0
+## The same on a wheel in small: how dark the stencils, how hard the pen, how large the choice mark, and what a free place and the next one lie on.
+@export_range(0.0, 1.0) var pencil_small := 0.75
+@export var pencil_small_press := 2.6
+@export var pencil_small_mark := 0.8
+@export var highlight_free: Color
+@export var highlight_next: Color
 
 static var _shared: NotebookLook = null
 

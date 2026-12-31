@@ -36,7 +36,7 @@ func build(who: String, price: int) -> void:
 	scrim.color = Color(Palette.SHADOW, SCRIM_A)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(scrim)
-	var note: Control = NotebookPieces.post_it(tr("Sell %s for %d CR?") % [who, price], NOTE, NOTE_INK, NOTE_TILT, NOTE_PX)
+	var note: Control = NotebookPieces.post_it("Sell %s for $%d?" % [who, price], NOTE, NOTE_INK, NOTE_TILT, NOTE_PX)
 	note.name = "Note"
 	note.set_anchors_preset(Control.PRESET_CENTER)
 	note.position = -NOTE * 0.5

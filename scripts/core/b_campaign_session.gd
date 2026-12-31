@@ -313,6 +313,19 @@ func run_health() -> Dictionary:
 	return {"hp": FwStreetAdapter.integrity_in(c.street.hp, c.street.max_hp, scale), "max": scale}
 
 
+## The losses that cost the runner nothing: what is left of them in a fight, else what the next fight begins with (FwFight.new_fight).
+func free_losses() -> int:
+	if ss == null or c.street == null:
+		return 0
+	if ss.fw != null and ss.fw.state != null:
+		return ss.fw.state.integrity_shields
+	var content: FwContent = ss.fw_content if ss.fw_content != null else FwContent.shared()
+	var op: BOperativeState = ss.runner()
+	var seam: FwSeamConfigData = ss.fw_seam if ss.fw_seam != null else FwSeamConfigData.shipped()
+	var perks: Array = FwStreetAdapter.loadout(op, c.run_imps(op.id, K.lv("scope2") != 0), 0, seam, content, FwCampaignMapData.shipped(), c.seed)["perks"] if op != null else []
+	return content.cfg.int_block + (FwPerks.n1(content, "I_BALLAST") if perks.has("I_BALLAST") else 0)
+
+
 ## The deck's family of the fight `boss_state` lays out; the paper shows nothing of it.
 const BOSS_PAPER_FAMILY := "virus"
 
@@ -814,13 +827,17 @@ func holster_move(b: String) -> Dictionary:
 	return _ok()
 
 
+## The deck `op` brings into a four-wedge fight, without what implants add.
+func fw_deck(op: BOperativeState) -> PackedStringArray:
+	return FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), c.seed)["deck"]
+
+
 ## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
 ## unique cards) without the dead card (rarity J), sorted by id, each once.
 func fw_holster_keys(op: BOperativeState) -> Array:
 	var content: FwContent = FwContent.shared()
-	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
 	var seen: Dictionary = {}
-	for k in lo["deck"]:
+	for k in fw_deck(op):
 		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
 		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
 			seen[String(k)] = true

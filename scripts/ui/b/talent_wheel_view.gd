@@ -796,6 +796,16 @@ func middle_of(slot_id: String) -> Vector2:
 	return _c + Vector2(float(at[0]), float(at[1])) * game_px()
 
 
+## The outline of place `c` (a cell of the wheel), on this control.
+func place_shape(c: int) -> PackedVector2Array:
+	return _slot_shape(c)
+
+
+## How dark the ballpoint lines are, 1: as the kit has them. A wheel in small needs more, or its lines fade away.
+func press_pen(k: float) -> void:
+	(_ink_node.material as ShaderMaterial).set_shader_parameter("press", k)
+
+
 ## How many px one px of the kit's drawing takes here.
 func game_px() -> float:
 	return _k / TalentWheelLook.GAME_PER_REF
