@@ -163,12 +163,16 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_not_null(_page(), "the city, not the raid's page")
 	assert_eq(_page().round.view.model.places(), [] as Array[int])
 	assert_false(_page().round.view.model.raid.is_empty())
+	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return _page().raid.trip != null, 60.0), "its streets are found")
+	var way: PackedVector2Array = _page().round.view.model.raid["way"]
+	assert_gt(way.size(), 2, "the map shows the way they really take")
 	var page := _page()
 	page.sign_of(&"raid").pressed.emit()
 	assert_true(page.holds(), "the raid has the city")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
+	assert_eq(page.round.view.model.raid["way"], way, "the same one as before DEFEND")
 	raid.trip.coming.to_the_posts.emit()
 	var home := [false]
 	page.raid_done.connect(func() -> void: home[0] = true)
