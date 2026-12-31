@@ -15,7 +15,7 @@ var pieces: Dictionary = {}
 var held := -1:
 	set(n):
 		held = n
-		wheel.brush = Color.TRANSPARENT if n < 0 else LOOK.paint_glow.get(_paint(gs.c.doc_offer[n]), Color.TRANSPARENT)
+		wheel.brush = Palette.CLEAR if n < 0 else LOOK.paint_glow.get(_paint(gs.c.doc_offer[n]), Palette.CLEAR)
 var repair: VerbSticker
 var _right := Control.new()
 var _left := Control.new()

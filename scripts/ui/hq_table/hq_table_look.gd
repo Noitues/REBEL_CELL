@@ -43,8 +43,7 @@ extends Resource
 @export var paint_of := {"discipline": "blue", "ghost": "violet", "hardline": "amber", "leak": "teal", "open_source": "lime", "scorched": "orange",
 	"entrench": "blue", "early_warning": "violet", "supply_lines": "amber", "black_budget": "teal", "deep_bench": "lime", "safehouse": "orange"}
 ## What a free place glows in under the pointer while a piece is held: the colour of its paint, and how strongly.
-@export var paint_glow := {"blue": Color("4c8df0"), "violet": Color("8f4fe6"), "amber": Color("f2bd42"), "teal": Color("2fb8b4"), "lime": Color("99d632"),
-	"orange": Color("e8873c")}
+@export var paint_glow: Dictionary[String, Color] = {}
 @export_range(0.0, 1.0) var glow := 0.62
 ## How many places the painted wheel has.
 @export var wheel_places := 8
