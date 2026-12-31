@@ -253,6 +253,11 @@ func keeps_clear() -> Array[Vector2]:
 		return out
 	var at: Vector2 = view.marks.spots()[_star]
 	var side := _seen_along(_ahead.get(_star, Vector2.RIGHT)).orthogonal() * view.look.body_high * view.look.low_bulk
+	var duel := _duel(view.marks.frame())
+	if not duel.is_empty():
+		out.append_array([duel["from"], (duel["from"] as Vector2).lerp(at, 0.35), (duel["from"] as Vector2).lerp(at, 0.65)])
+	for share: float in [0.6, 1.3, 2.0]:  # it is thrown back
+		out.append(at + (duel.get("way", Vector2.ZERO) as Vector2) * share * view.look.body_high * view.look.low_bulk)
 	for share: float in [-1.4, -0.7, 0.7]:
 		out.append(at + side * share)
 		out.append(at - side * share)
@@ -314,6 +319,7 @@ func _turns_on(id: int, q: Dictionary, since: float) -> void:
 	q["look"] = (star + (view.marks._crept.get(_star, Vector2.ZERO) as Vector2) - at).normalized()
 	q["torch"] = q["look"]
 	q["lit"] = 1.0
+	q["tint"] = view.look.orders  # it is ours now
 	view.marks.crept_to(id, at - spot)
 	var ran := (since - _n(&"BACK_TURN")) / _n(&"CHARGE_TAKES")
 	q["aims"] = true
@@ -374,5 +380,6 @@ func _acts(q: Dictionary) -> void:
 		var blink := floori((_t - float(_hears[_star])) / _n(&"BLINK"))
 		if view.at_event() and blink >= 0 and blink < BLINKS and blink % 2 == 1:
 			q["hollow"] = false
-	q["pose"] = {"lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
+	var sinks := 0.0 if _t == INF or _near.is_empty() else smoothstep(0.0, _n(&"LOOKS_TAKES"), _t - float(_hears[_near[0]]))  # its own gun shoots at nobody
+	q["pose"] = {"gun": Vector3(_n(&"GUN_SINKS") * sinks, 0.0, 0.0), "lead": Vector3(0.0, _n(&"POINT_UP"), _n(&"POINT_ON")) * up, "fore": Vector3(0.12, _n(&"REAR_UP"), _n(&"REAR_ON")) * back,
 		"hip": Vector3(0.0, 0.04 * up + 0.1 * back, 0.05 * up - 0.16 * back), "turn": Vector3(-0.08 * up - _n(&"REAR_TIP") * back, 0.0, 0.0)}

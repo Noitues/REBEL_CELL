@@ -17,6 +17,12 @@ const SPRING := 0.35
 ## the other stands on the far side, behind.
 const PULLS: Array[float] = [0.49, 0.54, 0.98, 0.04]
 const LOOKS_ON: Array[float] = [0.9, 0.6]
+## And a third closes in where there is room left.
+const COMES_TOO: Array[float] = [0.72, 0.8, 0.68, 0.1]
+## The cable goes on up and round its body: so many turns, so wide (own heights), with so many bulbs.
+const BODY_TURNS := 2
+const ROUND_BODY := 0.3
+const ON_BODY := 14
 const WHEEL := 0.26
 const HANDLE := Vector3(0.5, 0.05, 0.05)
 ## Bulbs on each string from the stall, and on the cable, which goes so many turns round the leg, so wide and so far apart (own heights), in so many pieces a turn.
@@ -43,6 +49,7 @@ var _bulbs: MultiMesh
 var _wires: MultiMesh
 var _cable: MultiMesh  # pale: it is seen on the wet road
 var _tied := Vector3.INF  # where the leg is it goes round (world)
+var _body := Vector3.INF  # and its chest
 var _pull := Vector2.RIGHT
 var _spot := Vector2.ZERO
 var _high := 0.0
@@ -61,13 +68,13 @@ func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float
 	_spot = spot
 	_high = high
 	_from = stall
-	var cloths: Array[Color] = [Palette.CELL_PINK, look.lamp]
-	for from: Array[float] in [PULLS, LOOKS_ON]:
+	var cloths: Array[Color] = [Palette.CELL_PINK, look.lamp, look.border]
+	for from: Array[float] in [PULLS, LOOKS_ON, COMES_TOO]:
 		for turn in from:
 			var way := right * cos(TAU * turn) + near * sin(TAU * turn)
 			var at := spot + way * _n(&"BAZAAR_ROUND")
-			if at.distance_to(stall) < _n(&"BAZAAR_CLEAR") or (not sides.is_empty() and way.dot(sides[0]) > 0.0):
-				continue  # the stall itself stands there, or the other cart
+			if at.distance_to(stall) < _n(&"BAZAAR_CLEAR") or (sides.size() == 1 and way.dot(sides[0]) > 0.0) or (sides.size() == 2 and maxf(way.dot(sides[0]), way.dot(sides[1])) > 0.55):
+				continue  # the stall itself stands there, or another cart
 			var i := sides.size()
 			sides.append(way)
 			_stands.append(_stand(at, near.rotated((0.5 - RaidBoardEffects.luck(i + 5)) * 0.5), cloths[i], i))
@@ -77,9 +84,9 @@ func raise(p_look: RaidBoardLookData, spot: Vector2, stall: Vector2, high: float
 	var tall := _n(&"BAZAAR_HIGH")
 	for i in range(1, sides.size()):  # none before the machine
 		_strings.append({"a": _up(stall, _n(&"BAZAAR_FROM")), "b": _up(_stands[i]["at"], tall), "from": 0.0, "takes": _n(&"STRING_SHOOTS"), "sag": 0.09, "late": 0.0, "tone": i})
-	_bulbs = _many(_bulb_mesh(), _strings.size() * ON_STRING + ON_CABLE, true)
+	_bulbs = _many(_bulb_mesh(), _strings.size() * ON_STRING + ON_CABLE + ON_BODY, true)
 	_wires = _many(_wire_mesh(Palette.VINYL_INK), _strings.size() * ON_STRING, false)
-	_cable = _many(_wire_mesh(Palette.STICKER_DIE_CUT), 1 + TURNS * PIECES, false)
+	_cable = _many(_wire_mesh(Palette.STICKER_DIE_CUT), 1 + (TURNS + BODY_TURNS) * PIECES, false)
 	for i in _bulbs.instance_count:
 		var tone := int(_strings[floori(float(i) / ON_STRING)]["tone"]) if i < _strings.size() * ON_STRING else i % 2
 		_bulbs.set_instance_color(i, cloths[tone].lerp(Palette.NO_TINT, 0.35))
@@ -149,7 +156,7 @@ func _tie(t: float, n: int, lit: float, there: bool) -> void:
 	var throws := (t - snaps() + _n(&"SNAP_TAKES")) / _n(&"SNAP_TAKES")
 	for i in _cable.instance_count:
 		_cable.set_instance_transform(i, _nowhere())
-	for i in ON_CABLE:
+	for i in ON_CABLE + ON_BODY:
 		_bulbs.set_instance_transform(n + i, _nowhere())
 	if _tied == Vector3.INF or _stands.is_empty() or throws <= 0.0 or not there:
 		return
@@ -171,6 +178,26 @@ func _tie(t: float, n: int, lit: float, there: bool) -> void:
 			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), from.lerp(to, (i + 0.7) / (ON_CABLE + 0.4)) - Vector3.UP * HUNG * 1.5 * look.metre))
 
 
+	_wind(t, n + ON_CABLE, lit)
+
+
+## The lights are wound round its body too, after its leg.
+func _wind(t: float, n: int, lit: float) -> void:
+	var share := clampf((t - snaps() + _n(&"SNAP_TAKES") * 0.4) / (_n(&"SNAP_TAKES") * 0.8), 0.0, 1.0)
+	if _body == Vector3.INF or share <= 0.0:
+		return
+	var high := _high * look.metre
+	var count := BODY_TURNS * PIECES
+	var on := func(k: float) -> Vector3:
+		var turn := TAU * k / PIECES
+		return _body + Vector3(cos(turn), 0.0, sin(turn)) * ROUND_BODY * high + Vector3.UP * (k / count - 0.75) * 0.3 * high
+	for k in roundi(share * count):
+		_wire(_cable, 1 + TURNS * PIECES + k, on.call(k), on.call(k + 1.0), CABLE)
+	for i in ON_BODY:
+		if (i + 0.5) / ON_BODY < share and float(i) / ON_BODY < lit:
+			_bulbs.set_instance_transform(n + i, Transform3D(Basis.from_scale(Vector3.ONE * _n(&"BAZAAR_BULB") * look.metre), on.call((i + 0.5) / ON_BODY * count) - Vector3.UP * HUNG * look.metre))
+
+
 ## Piece `i` of `mm` goes from `a` to `b` (world), `thick` metres.
 func _wire(mm: MultiMesh, i: int, a: Vector3, b: Vector3, thick: float) -> void:
 	if a.distance_squared_to(b) < 0.000001:
@@ -180,9 +207,10 @@ func _wire(mm: MultiMesh, i: int, a: Vector3, b: Vector3, thick: float) -> void:
 	mm.set_instance_transform(i, Transform3D(Basis(side * thick * look.metre, side.cross(along) * thick * look.metre, b - a), (a + b) * 0.5))
 
 
-## The leg it goes round is at world point `at` now.
-func ties(at: Vector3) -> void:
+## The leg it goes round is at world point `at` now, and its chest at `chest`.
+func ties(at: Vector3, chest: Vector3) -> void:
 	_tied = at
+	_body = chest
 
 
 ## Where the cart that pulls stands (city metres).

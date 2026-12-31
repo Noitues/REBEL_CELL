@@ -407,7 +407,7 @@ func _struggles(q: Dictionary) -> void:
 	q["pose"] = UPRIGHT.merged({"gun": Vector3(-0.45 * sees - 0.3 * tight, 0.0, 0.0), "head": Vector3(0.35 * tight * (1.0 - down) - 0.2 * down, 0.5 * side * sees + 0.45 * side * tight, 0.0),
 		"turn": Vector3(0.12 * tight, 0.0, side * (_n(&"KNEE_TIPS") * down + 0.06 * strains) - side * 0.08 * tight * (1.0 - down)), "hip": Vector3(side * 0.08 * down, -_n(&"KNEE_LOW") * down - 0.03 * tight, 0.0),
 		"stands": tight, "lead": tied if leads else other, "rear": other if leads else tied}, true)
-	_bazaar.ties(view.stage.figures.ankle(_stuck, int(side > 0.0)))
+	_bazaar.ties(view.stage.figures.ankle(_stuck, int(side > 0.0)), view.stage.figures.chest(_stuck))
 
 
 ## The stall is dark and shut until its strings set off; then its cloth springs open.
@@ -596,6 +596,7 @@ func _light() -> void:
 	for mat in _mats:
 		mat.set_shader_parameter(&"clear_of", feet)
 		mat.set_shader_parameter(&"front", _front)
+		mat.set_shader_parameter(&"faint", _n(&"BULB_FAINT") if _bazaar != null else 0.0)
 		mat.set_shader_parameter(&"every", every)
 		mat.set_shader_parameter(&"size", maxf(_n(&"BULB_BIG"), _n(&"BULB_LEAST") * view.stage.size.y / 1080.0 / px) * view.look.metre)
 		mat.set_shader_parameter(&"over", lerpf(_n(&"BULB_OVER"), 0.0, near))

@@ -261,9 +261,13 @@ func advance(delta: float) -> void:
 			_done["%d stuck" % id] = true
 			var hub := _world(_end_of(_run, id) + way * RaidBoardTumble.AXLE.z * _high()) + Vector3.UP * RaidBoardTumble.AXLE.y * _high() * view.look.metre
 			view.marks.hits.knock(way, _n(&"WIPE_LANDS") / (1.0 + (_run["us"] as Array).find(id)))
-			stage.props.debris.flash(hub, _n(&"WIPE_FLASH"), view.look.impact)
 			stage.props.debris.throw(hub, LUMPS, "FOAM", along)
-			stage.figures.hit(id, hub, -along, 0.8, false)
+		if _t >= meets + maxf(_tumble.sticks(), _tumble.up() - _n(&"WIPE_LIT")) and not _done.has("%d lit" % id):  # the light of the blow, young enough to stay under the name
+			_done["%d lit" % id] = true
+			var wheel := _world(_end_of(_run, id) + way * RaidBoardTumble.AXLE.z * _high()) + Vector3.UP * RaidBoardTumble.AXLE.y * _high() * view.look.metre
+			var to: Vector3 = stage.figures.facing.z
+			stage.props.debris.flash(wheel + (along * 0.42 + to * 0.9) * _high() * view.look.metre, _n(&"WIPE_FLASH"), view.look.impact, to)
+			stage.figures.hit(id, wheel, -along, 0.8, false)
 
 
 func _world(p: Vector2) -> Vector3:

@@ -267,8 +267,8 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	var sees := smoothstep(_n(&"SEES_AFTER"), _n(&"SEES_AFTER") + _n(&"SEES_TAKES"), since)
 	q["torch"] = Vector2.from_angle(lerp_angle(past.angle(), way.angle(), sees)).rotated(_whirl(id, _t) * 0.3 * (1.0 - smoothstep(-0.3, 0.0, since)))
 	var up := smoothstep(-0.35, -0.1, since)
-	var kick := exp(-maxf(0.0, since) * 7.0) if since >= 0.0 else 0.0
-	var shies := smoothstep(0.15, 0.6, since)
+	var shies := smoothstep(0.0, 0.45, since - _n(&"SHOT_LASTS"))
+	var kick := maxf(exp(-maxf(0.0, since) * 7.0), 0.4 - 0.4 * shies) if since >= 0.0 else 0.0
 	q["pose"] = {"stands": up, "gun": Vector3(-_n(&"AIM_UP") - 0.35 * kick + 0.5 * shies, -_n(&"AIM_ROUND"), 0.0) * up, "hip": Vector3(0.0, -0.14, 0.02 - 0.12 * kick - 0.08 * shies) * up,
 		"turn": Vector3(_n(&"AIM_BENT") - 0.3 * kick - 0.3 * shies, 0.0, 0.0) * up, "lead": Vector3(0.06, 0.0, 0.26) * up, "rear": Vector3(0.08, 0.0, -0.3) * up, "head": Vector3(0.1 - 0.2 * shies, 0.0, 0.0) * up}
 	var left := _n(&"SHOT_LASTS") - since
@@ -282,7 +282,6 @@ func _shoots(id: int, q: Dictionary, spot: Vector2, duels: Dictionary) -> void:
 	view.stage.gunfire.shoot(id, from, on, left, high * _n(&"SHOT_STAR"), view.stage.figures.facing, true, high * _n(&"SHOT_ENDS"))
 	if not _hit:
 		_hit = true
-		view.stage.props.debris.flash(on, _n(&"PANIC_FLASH"), view.look.shot_color)
 		view.stage.props.debris.sparks(on, SPARKS, (from - on).normalized(), _n(&"SPARK_FAN"))
 
 
