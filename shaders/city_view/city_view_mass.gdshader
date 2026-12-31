@@ -51,7 +51,7 @@ void fragment() {
 	vec3 cold_one = cv_cold(lights.y, 0.0), cold_two = cv_cold(lights.y, 1.0);
 	// what it is built of
 	vec3 stone = rb_quarter_stone(house.xy, one);
-	stone = mix(stone, our_hue.rgb * (0.14 + 0.22 * lively), 0.85 * on_map);
+	stone = mix(stone, (vec3(0.036, 0.019, 0.042) + our_hue.rgb * 0.075) * (1.0 + 1.0 * lively), 0.92 * on_map); // a warm shadow under the hue: the light carries it, not the paint
 	stone *= 0.3 * (0.82 + 0.36 * floor(two * 3.0) / 2.0);
 	vec3 cold = vec3(0.0028, 0.004, 0.0092) * (0.55 + 0.9 * floor(two * 3.0) / 2.0);
 	cold = mix(cold, vec3(0.0110, 0.0138, 0.0262) * (0.8 + 0.4 * floor(two * 3.0) / 2.0), on_map); // from above no plane of theirs is black
@@ -75,7 +75,7 @@ void fragment() {
 		// windows: a grain, two pixels each, thick on the high houses and in the lively quarters
 		vec2 pitch = vec2(15.0, 13.0), w = vec2(px, py) / pitch;
 		float mine = rb_hash(floor(UV / pitch) * 1.7 + seed), side = left > 0.5 ? 1.0 : 0.7;
-		vec3 lamp = (mine > 0.86 ? neon * 1.1 : (mine > 0.4 ? mix(warm + vec3(0.0, 0.16, 0.12), warm * 1.25, on_map) : vec3(1.0, 0.76, 0.42))) * side;
+		vec3 lamp = (mine > 0.86 ? neon * 1.1 : (mine > 0.4 ? mix(warm + vec3(0.0, 0.16, 0.12), warm * 1.25, on_map) : mix(vec3(1.0, 0.76, 0.42), warm + 0.1, on_map))) * side;
 		col += lamp * cv_grain(UV / pitch, (0.04 + 0.08 * high + 0.12 * from_low + 0.55 * lively) * loud, seed, w) * lit * 1.25; // the main roads carry the light, not the windows
 		float few = cv_grain(UV / pitch, mix((0.018 + 0.05 * max(high, great) + 0.16 * from_low + (0.12 + 0.36 * life) * lively) * loud, (0.1 + 0.12 * max(mid, great) + 0.05 * lively + (0.07 + 0.07 * lively) * life) * their_block, on_map), seed, w);
 		if (on_map > 0.0) { // seen from above a lit floor is a band of light, not a row of dots
@@ -115,7 +115,7 @@ void fragment() {
 			float reach = 38.0;
 			float glow = up < reach * 0.42 ? 1.0 : (up < reach ? 0.3 : 0.0);
 			glow *= 0.95;
-			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * (0.1 + 0.9 * lively) * (left > 0.5 ? 0.85 : 0.6);
+			col += mix(street, mix(vec3(1.0, 0.5, 0.18), warm, on_map) * 0.8, 1.0 - 0.75 * heart) * glow * power * max(0.1 + 0.9 * lively, 0.62 * on_map) * (1.0 + 0.45 * on_map) * (left > 0.5 ? 0.85 : 0.6);
 		}
 		// a tall sign down a wall
 		float where = wall.x * (0.2 + 0.6 * three), wide = max(5.0, px * 1.3);
@@ -176,7 +176,7 @@ void fragment() {
 	col = col * (1.0 + 0.75 * evening * power) * mix(1.0, our_gain, power * on_map) + vec3(0.2, 0.1, 0.035) * guide * power * (left > 0.5 || roof ? 1.0 : 0.4) + our_shine * (roof ? 0.045 : (left > 0.5 ? 0.09 : 0.035)) * (0.6 + 0.4 * one);
 	col *= 1.0 + 0.8 * state.w;
 	if (great > 0.5) col += our_hue.rgb * power * on_map * (roof ? 0.05 : (left > 0.5 ? 0.11 : 0.05) + 1.3 * cv_in(top - up, 0.0, 9.0, fwidth(up)));
-	col = cv_scar(col, house.xy + vec2(up * 0.02), our_hue.w * on_map, roof ? 0.8 : (left > 0.5 ? 1.0 : 0.5));
+	col = cv_scar(col, house.xy + vec2(up * 0.02), our_hue.w, roof ? 0.8 : (left > 0.5 ? 1.0 : 0.5));
 	col *= 1.0 - 0.8 * cv_ink(at.xz, power);
 	if (!roof) col += cv_hot(at.xz) * 0.22 * step(up, 14.0);
 	col = cv_home(at.xz, col, (roof ? 1.0 : (left > 0.5 ? 0.8 : 0.45)), up);

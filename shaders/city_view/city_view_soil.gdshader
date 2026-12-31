@@ -72,7 +72,7 @@ void fragment() {
 		col = col * (1.0 + 0.8 * evening * power) + cv_glow(at.xz, evening) * 0.05;
 	}
 	if (!sea && UV2.x < 2.5) {
-		col = cv_scar(col, at.xz, cv_quarter(at.xz).w * on_map, 0.7);
+		col = cv_scar(col, at.xz, cv_quarter(at.xz).w, 0.7);
 		col *= 1.0 - 0.8 * cv_ink(at.xz, power);
 	}
 	if (!sea) col = cv_home(at.xz, col + cv_hot(at.xz) * 0.12 * step(home_light.w, 0.0), 0.8, 0.0);

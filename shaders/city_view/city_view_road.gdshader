@@ -24,7 +24,7 @@ void fragment() {
 	vec4 quarter = cv_quarter(at.xz);
 	vec3 cold = cv_cold(pair, 0.0), warm = mix(cv_warm(pair), quarter.rgb, on_map), hue = mix(warm, cv_neon(pair), big > 0.5 ? 0.0 : 0.6 * step(0.5, lively) * (1.0 - on_map));
 	hue = mix(hue, vec3(1.0, 0.5, 0.17), 0.6 * big);
-	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : 0.04 + 1.5 * lively; // the main roads are the rivers, all others creeks
+	float strong = big > 0.5 ? mix(2.2, 3.1, smoothstep(1.0, 4.0, pixel)) : max(0.04 + 1.5 * lively, 0.8 * on_map); // the main roads are the rivers, all others creeks
 	float busy = step(0.66, rb_noise(at.xz * 0.055 + 3.0)) * step(0.75, lively); // the busiest crossings: so bright that they bloom
 	strong *= 1.0 + 0.7 * busy;
 	strong *= mix(1.0, 0.8, big * on_map);
@@ -69,7 +69,7 @@ void fragment() {
 	col += (CV_CORE * cv_core(at.xz) * 0.3 + cv_night_neon(at.xz) * 0.42 * cv_beside(at.xz)) * night;
 	col = col * (1.0 + 0.5 * evening * power) + cv_glow(at.xz, evening) * 0.16;
 	col *= 1.0 + 0.8 * state.w;
-	col = cv_scar(col, at.xz, quarter.w * on_map, 1.0);
+	col = cv_scar(col, at.xz, quarter.w, 1.0);
 	col *= 1.0 - 0.8 * cv_ink(at.xz, state.x);
 	col += cv_hot(at.xz) * step(y, 0.8);
 	col = cv_home(at.xz, col, 1.2, 0.0);

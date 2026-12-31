@@ -308,7 +308,7 @@ func test_the_light_of_the_city_tells_how_the_campaign_stands() -> void:
 	m.ours.assign([CityViewModel.HOME])
 	ground.set_places(m)
 	assert_almost_eq(told.call(&"our_glow"), view.look.our_glow.y, 0.001, "the first evening is the warmest")
-	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + 2, "and not hidden by smoke")
+	assert_eq(ground._smoke.multimesh.instance_count, m.fires.size() * 3 + m.scars.size() + 2, "and not hidden by smoke")
 	m.ours.assign(range(view.look.our_glow_until))
 	ground.set_places(m)
 	assert_eq(told.call(&"our_glow"), 0.0)
@@ -421,12 +421,27 @@ func test_one_closed_line_runs_round_our_ground_and_stays_on_land() -> void:
 func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_lost() -> void:
 	var view := _open()
 	var ground := view.stage
-	for y in range(8, 1024, 8):
-		for x in range(8, 1024, 8):
-			var a := CityHues.district(ground._map, x, y)
-			var b := CityHues.district(ground._map, x - 8, y)
-			if a != b and a >= 0 and b >= 0 and a < 15 and b < 15 and ground._quarters[a] == ground._quarters[b]:
-				fail_test("%d and %d have one hue" % [a, b])
+	var beside := CityHues.borders(ground._map)
+	var same := 0
+	var all := 0
+	var pairs := 0
+	for pair in beside:
+		if pair.x > CityViewModel.THEIRS or pair.y > CityViewModel.THEIRS or pair.x >= 15:
+			continue
+		all += beside[pair]
+		if ground._quarters[pair.x] == ground._quarters[pair.y]:
+			pairs += 1
+			same += beside[pair]
+	assert_lte(pairs, 1, "three hues are too few for this city by one short border")
+	assert_lt(same, all / 50, "and it is a short one")
+	var picture := CityHues.picture(ground.look.our_hues, CityViewGround.MOST).get_image()
+	assert_eq(CityHues.at(1.0), Vector2(ground._map_from, ground._map_wide), "it lies over the same square")
+	for y in range(6, CityHues.WIDE, 12):  # the street and the raid's board read the same hue there
+		for x in range(6, CityHues.WIDE, 12):
+			var id := CityHues.district(ground._map, x * 4 + 2, y * 4 + 2)
+			var c := picture.get_pixel(x, y).srgb_to_linear()
+			if id >= 0 and id < 15 and Vector3(c.r, c.g, c.b).distance_to(Vector3(ground._quarters[id].x, ground._quarters[id].y, ground._quarters[id].z)) > 0.02:
+				fail_test("district %d has another hue in the street" % id)
 				return
 	var m := _campaign.model()
 	m.scars.assign([GARAGE])

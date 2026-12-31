@@ -107,23 +107,28 @@ float cv_calm(vec2 p) {
 	return 1.0 - texture(quarter_map, (p - quarter_at.x) / quarter_at.y).a;
 }
 
-// The number a quarter's colours come from: its district's, or its own on nobody's ground.
+uniform vec4 our_quarters[32]; // per district: the hue its lights keep to, 1 = just lost: a scar
+
+// The number a quarter's colours come from: 2 and its district's, or its own, below 1, on nobody's ground.
 float cv_pair(vec2 p) {
 	int id = cv_id(p);
-	return id >= 0 ? fract(float(id) * 0.618 + 0.1) : rb_quarter_number(p);
+	return id >= 0 ? 2.0 + float(id) : rb_quarter_number(p);
 }
 
-// Ours: a warm light and a neon one.
+// Ours: the hue of its district, on the map, in the street and on the raid's board alike; and the one accent.
 vec3 cv_warm(float pair) {
+	if (pair > 1.5) return our_quarters[int(pair - 1.5)].rgb;
 	return rb_quarter_warm(pair);
 }
 
 vec3 cv_neon(float pair) {
+	if (pair > 1.5) return RB_ACCENT;
 	return rb_quarter_glow(pair);
 }
 
 // Theirs: two cold ones.
 vec3 cv_cold(float pair, float second) {
+	if (pair > 1.5) pair = fract((pair - 2.0) * 0.618 + 0.1);
 	if (second < 0.5) return pair < 0.4 ? vec3(0.06, 0.72, 0.62) : (pair < 0.65 ? vec3(0.13, 0.42, 0.95) : (pair < 0.85 ? vec3(0.1, 0.68, 0.36) : vec3(0.34, 0.24, 0.9)));
 	return pair < 0.4 ? vec3(0.45, 0.82, 0.95) : (pair < 0.65 ? vec3(0.5, 0.2, 0.85) : (pair < 0.85 ? vec3(0.1, 0.72, 0.85) : vec3(0.08, 0.78, 0.66)));
 }
@@ -177,7 +182,6 @@ uniform float water_life = 0.0; // how much of the night's light the water holds
 uniform float our_gain = 1.0; // our ground, as the brightest of all
 // Our ground on the map: only there (`on_map`, 0 to 1), the streets and the title keep their own light.
 uniform float on_map = 0.0;
-uniform vec4 our_quarters[32]; // per district: the hue its lights keep to, 1 = just lost: a scar
 uniform float quarter_ink = 1.6; // half the ink between two of them
 uniform vec4 our_glow = vec4(0.0); // the warmth round our HQ while our ground is small: x, z, reach, strength
 const vec3 CV_CORE = vec3(0.36, 0.95, 0.66);
@@ -222,12 +226,14 @@ float cv_ink(vec2 p, float power) {
 	return 0.0;
 }
 
-// Ground they have just burnt: charred, dark red, with a few embers.
+// Ground they have just burnt: charcoal, hatched where the fire ran, its ink edges still seen, a few embers. It is in the ground, not over the picture.
 vec3 cv_scar(vec3 col, vec2 p, float scar, float face) {
 	if (scar <= 0.0) return col;
-	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4;
-	vec3 burnt = col * 0.3 + vec3(0.13, 0.007, 0.006) * face * (n > 0.6 ? 0.85 : (n > 0.45 ? 0.4 : 0.14));
-	return mix(col, burnt + vec3(0.8, 0.07, 0.02) * face * step(abs(n - 0.6), 0.012), scar); // it still glows along the edges of what burnt
+	float n = rb_noise(p * 0.09 + 5.0) * 0.6 + rb_noise(p * 0.33) * 0.4, run = (p.x - p.y * 0.3) / 7.5 + (rb_noise(p * 0.05 + 21.0) - 0.5) * 0.9, line = abs(fract(run) - 0.5);
+	float was = dot(col, vec3(0.3, 0.5, 0.2));
+	vec3 burnt = vec3(0.029, 0.027, 0.030) * face * (n > 0.55 ? 1.35 : (n > 0.42 ? 1.0 : 0.7)) + vec3(0.9, 0.95, 1.05) * min(was, 0.06) * 0.3;
+	burnt *= 1.0 - 0.82 * step(line, 0.1 + 0.16 * n) * step(0.4, rb_noise(p * 0.07 + vec2(floor(run) * 3.1, 7.0)) + 0.15); // hatched, with gaps
+	return mix(col, burnt + vec3(0.95, 0.2, 0.03) * step(line, 0.07) * step(0.86, rb_hash(floor(p / 0.55))), scar);
 }
 
 // The neon of a quarter: nothing in most, violet, blue or teal in a few.
@@ -238,7 +244,7 @@ vec3 cv_night_neon(vec2 p) {
 
 // How far our HQ's own ground is lit: one number for the whole picture, for the vertex stage.
 float cv_evening() {
-	return our_glow.w <= 0.0 ? 0.0 : our_glow.w * cv_state(our_glow.xy).x;
+	return our_glow.w <= 0.0 ? 0.0 : our_glow.w * cv_state(our_glow.xy).x * on_map;
 }
 
 // The warmth of our ground on what stands round it.
@@ -273,5 +279,6 @@ vec3 cv_lamp(vec2 cell, float seed) {
 
 // The colour of the tubes at `p`: the quarter's neon, its warm light in one house of three; one house in ten has its own.
 vec3 cv_tube(vec2 p, float own) {
-	return rb_pair_tube(cv_pair(p), own);
+	float pair = cv_pair(p);
+	return pair > 1.5 ? (own > 0.93 ? RB_ACCENT : cv_warm(pair)) : rb_pair_tube(pair, own);
 }

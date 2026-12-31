@@ -21928,3 +21928,11 @@ Open questions for the designer:
 - On the map their windows burn only in the hearts of quarters (`cv_heart`), as bands of lit floors and not as dots; between two hearts are clean planes two steps above black. Each heart has the light of its shops (`cv_shops`): cold ones, one in four low sodium.
 - The 141 blocks of the city without a house, and the bare pieces of others, are yards now (`CityYards`): rows of containers, sheds, half-built houses, cranes, pits, floodlights. The same in the map, the title and the street. Masses and their hand-over to near houses are as they were.
 - High houses keep together in four clusters (`CityViewMesher.SKYLINES`), elsewhere a mass is at most 50 m high. One cluster stands beside the way from our HQ to Solace, so the title keeps its skyline.
+
+### 2026-12-31: our colours and the lost land, second and third of the critics' points (city)
+
+- Our ground keeps to three hues (`CityViewLookData.our_hues`): amber, hot pink, gold. No red and no khaki on it: red is danger and loss. A violet-pink tube is the one accent, small and seldom (`RB_ACCENT`). Walls are a warm shadow a third darker than before; streets, shop fronts and lamps carry the light.
+- Three hues cannot keep all neighbours apart in this city; `CityHues.pick` finds the way with the shortest border that has one hue on both sides (HQ and RAVEN MAST or PISTON GARAGE and SILK MARKET, whichever it meets first). There is ink between them.
+- One hue for a district everywhere: map (`our_quarters`), street and title (`cv_warm`, `cv_tube`), raid board (`hue_map`, made by `CityHues.picture`).
+- Lost land is charcoal, hatched where the fire ran, a few embers, one column of smoke. The hatching lies in the ground (soil, streets, masses), so it stays on the way down.
+- The evening light round our HQ (`our_glow`) belongs to the map alone (found by world: it had browned the title's towers).

@@ -149,6 +149,8 @@ func set_places(model: CityViewModel) -> void:
 	for id in model.fires:
 		for i in 3:
 			at.append(Vector3(self.at(id).x + 70.0 * (i - 1), self.at(id).y + 50.0 * (i % 2), 1.0))
+	for id in model.scars:  # one column over what they have just burnt
+		at.append(Vector3(self.at(id).x, self.at(id).y, 1.0))
 	for i in mini(look.smokes, model.ours.size() * 2):  # a small ground is not hidden by its smoke
 		if not model.ours.is_empty():
 			var p := self.at(model.ours[i % model.ours.size()])

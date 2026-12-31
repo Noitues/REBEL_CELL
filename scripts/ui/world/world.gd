@@ -441,7 +441,7 @@ func _hand_map() -> Vector4:
 func _house_like(like: ShaderMaterial) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WorldShaders.of("house")
-	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at"]:
+	for key: StringName in [&"district_map", &"map_from", &"map_wide", &"front_wide", &"quarter_map", &"quarter_at", &"our_quarters"]:
 		m.set_shader_parameter(key, like.get_shader_parameter(key))
 	for key: String in ["rust", "neon", "warm", "cool"]:
 		if RaidBoardView.LOOK.get(key) != null:
