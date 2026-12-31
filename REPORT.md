@@ -1,5 +1,28 @@
 # Reports of group "end", newest first
 
+## db1f7109c: FINISHED (on hub 40d1ec4f8), the papers after batch 30
+
+**Checked against helper-1's ad45e938e (their batch 30), not the joined batch: that is not out yet.** I look once more when it is.
+
+I had the bot play six whole campaigns by the new rules (three won, three lost), put every line of the file beside the rules, and filmed one won and one lost end there. True as they were: crew, class, level, runs of each, who is dead or caught, sites, HQ, heat, how it was closed. Not true, or not the game's word any more:
+
+| It said | Why it was wrong | Now |
+|---|---|---|
+| "HQ HIT, HELD" for a raid | in the raid on the city that grade means they found evidence; our HQ may not have been hit | EVIDENCE FOUND, and ", HQ -4" only if it was; else NOTHING FOUND |
+| "PURGE:" before every raid at heat 100 | the rules know no PURGE any more, the file guessed it from the heat | only if the rules say so: today never |
+| "raids 3 (2 clean, 1 damaged)" | counted raids that found evidence as clean | "3 (2 without result)", or "none" |
+| NETWORK AT CLOSURE, "NODES AT THE END" | NETWORK is gone, and they are sites everywhere else | SITES AT CLOSURE, SITES AT THE END |
+| "exploits" | HQ and city say hack | hacks |
+| "AT LARGE (reserve)" | whoever is at home and not benched stands in the raid | AT LARGE |
+| "1 operatives lost" | grammar | "1 of the crew lost" |
+
+Nothing on the papers spoke of weapons, traits or upgrades. **I did not add the upgrades:** what they know of us can stay short. Say so if you want a line.
+
+- Stills `papers_won.jpg`, `papers_lost.jpg`; films `papers_won.mp4`, `papers_lost.mp4` (2 pictures a second: for reading the papers, not for judging motion). The campaign of the won film had no raids, so the raid lines with evidence are held by a test, not filmed.
+- The old end page of the port (`b_end_screen.gd`) still writes PURGE. No player sees it; left alone. The test that compares the two now leaves that word out.
+
+**Tests**: test_end_campaign 11 (one new), test_hq_edges 15, test_b_campaign_end 7, test_b7_end_screen 15, test_suite_integrity 8 on db1f7109c; the first three and test_file_leaves 6 also on batch 30's rules. All pass, no script errors in the films. No wide run.
+
 ## e82a00ce3: FINISHED (on ed37a918f, with hub 1df95d010)
 
 - **"We stop" begins at once.** The photos lie in the city's hand and rise from exactly there, larger, into the row: nobody is gone in between. The 2.5 s were a camera trip from the city's stand to the same stand; it is left out when the camera stands there already. If it stands elsewhere the photos wait in their places until it has arrived; I have not filmed that case. From a climb they come from below, as before (filmed again, no errors).
