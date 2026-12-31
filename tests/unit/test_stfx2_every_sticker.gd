@@ -29,6 +29,7 @@ const NOT_STICKER: Array[String] = [
 	"hand_page",  # the notebook page the payload stickers sit on (the stickers are FwHandCard / BRewardSticker)
 	"shop_c2_roll", "shop_c2_strip",  # the sticker roll's backing paper and the action strip: paper with tape
 	"talent_pick_panel",  # the level-up panel; its stickers are TalentOfferTile / TalentWheelView (fx)
+	"raid_board_run_on",  # the printed double arrow on the STEP sticker: the sticker under it is a RaidSticker
 	"raid_board_crew",  # photographs, as on the city; the two small signs are printed on them
 	"deck_pocket",  # a kraft library pocket glued into the page
 	"fw_card_view",  # FW2 lab card face from the SVG layers (the live card is FwHandCard)
