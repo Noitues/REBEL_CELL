@@ -2,6 +2,19 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 10. Small marks, finished: work `c3022db4`
+
+One commit on top of report 9.
+
+- **A held small mark** has an edge in the colour of what holds it (`films/marks_held_1280_enlarged.jpg`, three times enlarged from 1280). I chose the edge over dimming, because hollow already means "walks the wrong way".
+- **No small mark on a crew beacon:** the row goes above its heap (`films/marks_beacon_1280_before_after.jpg`). If both sides are taken by beacons it stays below.
+- **Arrows** no longer touch the next symbol in a row; at a slant they still can. This settles the first weak point of report 9; its queue pictures and the film are made anew.
+- cityraid has been told the sizes; what I called undecided there, fan or marks, is settled by your word.
+
+**Tests:** raid regression, tests 341 of 341, bad 2, 386 s. The failure is again `world_cost.gd` from the hub. Not run: full suite, schema smoke test, content validation.
+
+**Waiting for you:** the blind sheets (critics3), once hold's fire is on the hub.
+
 ## 9. The critics' five points, violet arrows, STEP: work `688384fb` (hub `45702a2c` is merged)
 
 **Two commits:** `e6d82016` has the violet arrows and STEP, `688384fb` the five points. Pictures: before | after, each at 1280 and 1920.
