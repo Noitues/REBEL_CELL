@@ -1,5 +1,42 @@
 # Reports of group "doors" (newest first)
 
+# doors: the mouse that plays, ready to join — d53945a68 (31 Dec)
+
+Stands on hub 1df95d010 (batch 28 and the HQ table's BACK).
+
+**The tool**: `python3 tools/playtest/play_by_mouse.py --runs 1,2,3:raid_incoming,4:hq_ready --steps 400 --jobs 2`. Described in `docs/TEST_SUITE.md`,
+rules that came out of it in `docs/DECISIONS.md`. The seed gives the same presses again. It also goes home to the title now and then, presses BREACH
+and compares the campaign: 39 times in the last long batch, always the same campaign.
+**The short version is a test**: `tests/integration/test_play_by_mouse.gd` (one run left and continued, one raid; about 3 minutes, tier full).
+
+**What was played**: about 25 long runs of 300 to 1000 presses: from the title, raids, HQ, the last boss. Won, lost and unfinished ones. Before the merge,
+the last eight runs had no crash, no hang and nobody stuck. Not played: a picture check (`--window` exists, never tried), the shop on purpose, NEW CAMPAIGN after an end in long runs.
+
+**Found, worst first**
+| | What the player meets | Whose | State |
+|---|---|---|---|
+| 1 | The street: no room can be chosen with the mouse | doors | mended 50f624820 (you have it) |
+| 2 | **The run at their HQ freezes for minutes** (3 of 6 runs from `hq_ready`): a pencil line that ends a million px away was searched px by px | world, rooms (`street_route_overlay.gd`) | mended a499e26b5, test |
+| 3 | **The game crashes** on CONTINUE after a reward when cards and implant are both skipped: one press sends two moves, the second freed the button | doors (`BView.bury`) | mended c10ef515e, 5c8643b6a, test |
+| 4 | After DEFEND a press on the calling place opens the HQ table over the raid's announcement: no way on | doors, cityraid | mended a4547f458, test |
+| 5 | A raid that takes the last of the crew: script error, no way back | cityraid (`raid_over.gd`) | mended 6b771e1b7, test |
+| 6 | The HQ table could be opened over a raid by its tab, and could not be left from the NETWORK map | doors, panels | mended bcecb865a, 6b771e1b7, tests |
+| 7 | **A raid left in the middle for the title starts over after CONTINUE**, at DEFEND. TECH_SPEC says a raid resumes where it was left | cityraid, raidend | **open**, too large for me to do in passing |
+| 8 | TO THE CITY lies over the HQ table's archive | doors | mended c10ef515e, test |
+| 9 | Left for the title from the NETWORK map, TO THE CITY hangs over the title; a press on it broke the way back in | doors | mended d53945a68, test |
+| 10 | The page of combos in a raid closes only beside the sheet | cityraid | open, theirs |
+| 11 | Over a campaign's raid PAUSE, HQ and CREW show the campaign's facts, not the raid's: `RaidPanels.mount` is called in tests and labs only | cityraid, panels | open |
+
+**Question to you** (nothing waits for it): 7, is it meant? A raid that starts over can be tried again as often as one likes. If it should resume, the raid's
+steps have to go into the save.
+
+**Checks**: the tests that touch what changed against hub 1df95d010, in the copy, 2 shards: 81 scripts, 563 tests, 0 failing, 1 pending. Not the full suite.
+The long runs above were before the merge with batch 28; on the merged state only the short version and three brisk runs have played. Long runs on it start now,
+their findings come here next.
+
+**For others**: `LevelWay` (city) gives the photo back in the moment it ends, not a frame later. end's line for SCREEN_END and their `run_bridge.gd`, raidend's
+`b_campaign_loader.gd` (8a564d7b8) and firstnight da775d08b are not in this hash; no objection to any of them.
+
 # doors: the mouse that plays, first find — 50f624820 (31 Dec)
 
 **In the street no room can be chosen with the mouse** (in 27 and 28 too): the empty page frame of `BGame` lies over the street and takes every press.
