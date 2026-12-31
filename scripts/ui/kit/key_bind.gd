@@ -15,7 +15,7 @@ const FIGHT_KEYS: Array[int] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7,
 	KEY_TAB, KEY_ENTER, KEY_SPACE, KEY_BACKSPACE, KEY_ESCAPE]
 
 ## PHB2: the HUD notebook dock's keys (V = ARCHIVE, R = ROSTER) work on every screen, so a screen's control is never bound to them.
-const BOOK_KEYS: Array[int] = [KEY_V, KEY_R]
+const BOOK_KEYS: Array[int] = [KEY_V, KEY_R, KEY_H, KEY_C]
 
 var _controls: Array[Control] = []
 ## When set and false, the binder rests (a modal page is open over its screen).

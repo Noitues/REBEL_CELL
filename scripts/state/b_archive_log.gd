@@ -24,6 +24,8 @@ const K_UNITS := "units"
 var marks: Dictionary = {}
 ## The incident reports in the order the netruns were completed: [{n, site, name}] (n: 1-based, site: the site id, name: its name).
 var reports: Array[Dictionary] = []
+## Those who did not come back, in order: [{op (BOperativeState.digest), starters, place (the street's name), enemy (the fight's enemy id, "" = none)}].
+var lost: Array[Dictionary] = []
 
 
 static func key(kind: String, id: String) -> String:
@@ -60,6 +62,32 @@ func add_report(site_id: String, site_name: String) -> void:
 		if String(r["site"]) == site_id:
 			return
 	reports.append({"n": reports.size() + 1, "site": site_id, "name": site_name})
+
+
+## Where whoever is out stands now, for `add_lost`: asked before a move, because a lost street is gone after it.
+func whereabouts(gs: BCampaignSession) -> Dictionary:
+	if gs.c.street == null:
+		return {}
+	return {"place": gs.c.street.name, "enemy": gs.ss.fw.enemy_id if gs.ss != null and gs.ss.fw != null else ""}
+
+
+## Keeps the person `o`, who did not come back from `fell` (`whereabouts`); once each.
+func add_lost(o: BOperativeState, fell: Dictionary) -> void:
+	_keep_lost({"op": o.digest(), "starters": Array(o.starters), "place": String(fell.get("place", "")), "enemy": String(fell.get("enemy", ""))})
+
+
+func _keep_lost(e: Dictionary) -> void:
+	for l in lost:
+		if int((l["op"] as Dictionary)["id"]) == int((e["op"] as Dictionary)["id"]):
+			return
+	lost.append(e)
+
+
+## The lost person of entry `e`, to be shown.
+static func person_of(e: Dictionary) -> BOperativeState:
+	var o := BOperativeState.from_digest(e["op"])
+	o.starters = PackedStringArray(e.get("starters", []))
+	return o
 
 
 ## Marks what the campaign holds (OWNED) and what it has shown (SEEN): the crew's classes, traits, talents, deck stickers, weapons;
@@ -110,6 +138,8 @@ func sweep(gs: BCampaignSession) -> void:
 		for seg in c.fight.segs:
 			if seg.owner == TakeoverSegmentState.OWNER_CORP:
 				mark(K_ENEMIES, seg.type, SEEN)
+	if gs.ss != null and gs.ss.fw != null:
+		mark(K_ENEMIES, gs.ss.fw.enemy_id, SEEN)
 	if c.rs != null:
 		var us: Variant = c.rs.d.get("units")
 		if us is Array:
@@ -126,7 +156,7 @@ func _seen_op(o: BOperativeState) -> void:
 
 ## The snapshot for the save (a plain JSON-able Dictionary).
 func to_dict() -> Dictionary:
-	return {"marks": marks.duplicate(), "reports": reports.duplicate(true)}
+	return {"marks": marks.duplicate(), "reports": reports.duplicate(true), "lost": lost.duplicate(true)}
 
 
 ## Merges a saved snapshot (the raise-only rule: nothing a replay found is lost; an old save has none).
@@ -144,3 +174,8 @@ func merge_dict(d: Variant) -> void:
 		for r in rs:
 			if r is Dictionary and (r as Dictionary).has("site"):
 				add_report(String((r as Dictionary)["site"]), String((r as Dictionary).get("name", "")))
+	var ls: Variant = (d as Dictionary).get("lost")
+	if ls is Array:
+		for e in ls:
+			if e is Dictionary and (e as Dictionary).get("op") is Dictionary:
+				_keep_lost(e)

@@ -108,7 +108,9 @@ func _grab() -> void:
 
 ## The real opened notebook (ROSTER or ARCHIVE) as the game shows it, over the backdrop `nm`; its rect (1280 x 720 px) is kept.
 func _open_shot(nm: String, roster: bool) -> void:
-	var b: BHudBooks = game.books
+	var b := BHudBooks.new()  # the game has no dock any more: PAUSE, HQ and CREW hang in the bar (WorldPanels)
+	game.add_child(b)
+	b.set_session(game.gs)
 	b.visible = true
 	var ok: bool = b.open_roster() if roster else b.open_archive()
 	if not ok:
@@ -142,8 +144,6 @@ func _backdrop(nm: String) -> void:
 		if game.view == null or not game.view.has_method("city_built") or bool(game.view.call("city_built")):
 			break
 		await get_tree().process_frame
-	if game.books != null:
-		game.books.visible = false  # the dock kit replaces the parked books
 	await _frames(CITY_SETTLE)
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + ".png"))
 	print("dock3: backdrop ", nm)
