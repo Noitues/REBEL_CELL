@@ -327,6 +327,13 @@ static func _slid(share: float) -> float:
 	return 1.0 - pow(1.0 - share, 2.0)
 
 
+## The shadow of what falls on them (raid_board_boxes.gd).
+func shadow(boxes: PackedVector4Array, ways: PackedVector4Array) -> void:
+	for st: Dictionary in _states.values():
+		(st["mat"] as ShaderMaterial).set_shader_parameter(&"drop_box", boxes)
+		(st["mat"] as ShaderMaterial).set_shader_parameter(&"drop_way", ways)
+
+
 ## Whoever slides and comes apart has done so.
 func fallen() -> void:
 	for q in _breaking:

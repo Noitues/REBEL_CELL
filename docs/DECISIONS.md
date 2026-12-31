@@ -35,8 +35,8 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 ## Implementation decisions
 
 ### 2026-12-31 — Raid board: foam that reads as foam
-- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close small bubbles are drawn onto the great heads by the shader and its shadows are round; far heads lend half of theirs to those at the burst (`LENT`), the number of lumps is the same. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
-- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before.
+- Foam is round bubbles in clusters on greater heads, pale mint on top; at its edges round flat lobes thin out and single bubbles lie beyond them, nothing pointed. Up close the great heads have facets, and small round bubbles sit in threes in the folds between them and at their feet; their open tops stay bare. One mesh and one shader for FOAM, WIPEOUT, CRUSH, BOOMERANG and FLASHOVER.
+- It comes up to the hips of what is tall (trooper, commander) and stays low and wide open round everything else, or it would bury them (`foam_knee`, `foam_hollow`; low ones: `raid_foam.gdshader`). A container presses it down as it lands (`DROP_PRESSES` in `raid_shots/above.tres`), not before. Its shadow lies on the street, the foam and the machines themselves (`rb_dropped` in `raid_board.gdshaderinc`), no sheet in the air.
 - Whoever lies pressed flat beside a container is seen for 0.2 s before the digits fly (`RaidBoardFigures.SEEN_FOR`).
 - Flashes are measured with `tools/raid_board_lab/flash_limit.py FILM` (WCAG 2.3.1), the same for every sequence.
 - CAR FIRE alone still shows nobody in flames: by the rules it burns nobody (`storyboards/raid/trap_fire.md`).
@@ -44,7 +44,7 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 ### 2026-12-31 — Raid board: one fire for every fire
 - `raid_flame.gdshader`: a card is a clump of six to nine narrow torn tongues, one tall, two or three middling, the rest low, that lean with the wind on a skirt of little ones. Three hard bands and no line: hot yellow at the roots, saturated orange, red-orange tips. Up close every fourth hearth of a street is a mass, no two in a row as high (`MASS_STEPS`): one great clump, two middling ones and small ones before their feet; between masses it is low and the street is seen (`FLAME_GREAT`, `FLAME_MIDDLE`, `FLAME_SMALL` in `raid_shots/hold.tres`); the others are drawn on the map only.
 - Foam that burns catches along a torn edge, then is orange, facet by facet in three values with soot and glowing cracks, then a crust of dark red and black; its skin on the street is black.
-- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68).
+- Smoke over a burning street is black, its underside orange, and rises whether or not a unit is in the picture. The wet road mirrors the fire in broken streaks. The city beside a FLASHOVER goes darker (`raid_shots/shared.tres`: hush 0.76 and 0.68). The last burst stays as high as it went up until its name is read (`LAST_HOLDS`).
 - The car of a CAR FIRE burns out of its bonnet and windows; the street before it burns low, so that the car is seen. Fire climbs a unit from one leg to one shoulder.
 - The car of a CAR FIRE stands on its corner up close before it burns, its sticker before it. STEP is not shown while the camera is down in the street. A loop round several machines leans as they stand.
 
