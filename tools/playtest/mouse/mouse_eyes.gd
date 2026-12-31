@@ -257,6 +257,8 @@ func _search(c: Control, area: Rect2, under: Callable) -> void:
 
 ## The words of `c` do not fit into it: what is missing is cut off. Only where the control cuts.
 static func is_cut(c: Control) -> bool:
+	if c is VerbSticker:
+		return false  # it draws its word itself, at its own size
 	var text: String = c.get("text") if c.get("text") is String else ""
 	if text == "" or not c.get("text_overrun_behavior") is int:
 		return false

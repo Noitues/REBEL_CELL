@@ -176,8 +176,13 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	var way: PackedVector2Array = _page().round.view.model.raid["way"]
 	assert_gt(way.size(), 2, "the map shows the way they really take")
 	var page := _page()
+	assert_true(WorldPanels.place().hq.is_valid(), "HQ is the table before it")
 	page.sign_of(&"raid").pressed.emit()
 	assert_true(page.holds(), "the raid has the city")
+	assert_false(WorldPanels.place().hq.is_valid(), "no table and no MARKET over a raid")
+	page.round.view.waiting_pressed.emit(CityViewModel.HOME)
+	page.round.view.market_pressed.emit()
+	assert_null(_game.overlay, "not from the map either")
 	assert_null(page.sign_of(&"raid"), "and nothing else can be pressed")
 	var raid := page.raid
 	assert_true(await BoundedWait.until(get_tree(), func() -> bool: return raid.trip != null and raid.trip.coming != null, 60.0), "it is announced")
@@ -198,6 +203,7 @@ func test_a_raid_that_was_called_is_played_from_the_city_and_back() -> void:
 	assert_true(await BoundedWait.until(get_tree(), over, 120.0), "the city is the player's again")
 	assert_false(page.holds())
 	assert_eq(_game.gs.c.screen, BCampaignState.SCREEN_MAP, "and the raid is over for the rules")
+	assert_true(WorldPanels.place().hq.is_valid(), "the table is there again")
 	assert_not_null(_game.gs.c.raid_b, "what still stands in the streets is kept")
 	assert_eq(page.facts.model.raid, {}, "none waits")
 	assert_not_null(page.sign_of(&"network"))

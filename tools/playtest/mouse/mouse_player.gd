@@ -47,6 +47,7 @@ var _swept: Dictionary = {}
 var _place := ""
 var _in_page := 0  # presses in the open notebook: it gets enough of reading
 var _raid := 0
+var _pressed := ""
 var _turns := 0
 var _helps := false
 var _at := Vector2(640, 400)
@@ -188,7 +189,7 @@ func _worth(f: Dictionary) -> float:
 	if f["on"] is PanelTabs:
 		w = 0.3 if _front() == null else 0.6 * _in_page
 	elif f["board"]:
-		w = 2.5
+		w = 8.0 if f["key"] == _pressed else 4.0  # a room is chosen with one press and entered with the next
 	elif f["on"] is FwHandCard:
 		var s := game.view as FwFightScreen
 		w = 3.0 if s != null and s.controller != null and s.controller.picked < 0 and s.controller.playable((f["on"] as FwHandCard).index) else 0.05
@@ -203,7 +204,7 @@ func _worth(f: Dictionary) -> float:
 	elif not f["button"]:
 		w = 0.2 if _front() == null else 0.6
 	elif ONWARD.any(func(o: String) -> bool: return says.contains(o)):
-		w = 2.5 if _since < STUCK_AFTER / 2 else 6.0
+		w = 4.0 if _since < STUCK_AFTER / 2 else 8.0
 	elif SELDOM.any(func(o: String) -> bool: return says.contains(o)):
 		w = 0.12 * (1.0 + _since)
 	return w / (1.0 + 2.0 * float(_tried.get(f["key"], 0)))
@@ -243,7 +244,7 @@ func _on_a_page(top: Control, c: Control) -> bool:
 	var n: Node = top
 	while n != null and not n.is_ancestor_of(c):
 		var page := n as Control
-		if page != null and page.mouse_filter == Control.MOUSE_FILTER_STOP and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
+		if page != null and (page == top or page.mouse_filter == Control.MOUSE_FILTER_STOP) and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
 			return true
 		n = n.get_parent()
 	return false
@@ -276,6 +277,7 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	if _in_page == 0:
 		_since += 1  # reading is no standstill
 	_tried[f["key"]] = int(_tried.get(f["key"], 0)) + 1
+	_pressed = f["key"]
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]
 	if OS.has_environment("MOUSE_TIMES"):

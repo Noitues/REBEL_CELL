@@ -106,6 +106,8 @@ func _init() -> void:
 	round.view.hand.only_people = true
 	round.view.market_pressed.connect(_to_market)
 	round.view.waiting_pressed.connect(func(site: int) -> void:
+		if _away:
+			return  # a raid or a run has the screen, though its places can still be pressed
 		if site == CityViewModel.HOME:
 			hq_requested.emit()
 		else:
@@ -137,10 +139,14 @@ func _init() -> void:
 
 ## CREW at `person` of the model; `level`: with the level that waits laid open.
 func _open_person(person: int, level: bool) -> void:
+	if _away:
+		return
 	LevelWay.open(round.view, person, facts.people[person], level)
 
 
 func _to_market() -> void:
+	if _away:
+		return
 	workshop_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 
 
