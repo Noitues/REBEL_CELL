@@ -235,8 +235,6 @@ func _begin(way: String) -> void:
 		ui_changed.emit(1.0))
 	add_child(passage)
 	passage.start(view, run.current, way)
-	if passage != null:  # else it was over at once
-		WorldPanels.left(passage)  # PAUSE, HQ and CREW have nothing of this game to say before slice 2; the bar has its own
 
 
 func _on_page_due() -> void:
