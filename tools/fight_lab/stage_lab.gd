@@ -14,6 +14,8 @@ const OPENS: Array[float] = [0.05, 0.3, 0.6, 0.72, 0.85, 1.05]
 const JUST_BEFORE := 0.02
 const WAY_OUT: Array[float] = [0.05, 0.2, 0.35, 0.5, 0.65]
 
+const TITLE_MS := 90000
+
 var _args := {}
 var _game: BGame
 var _pilot: BJumpDriver
@@ -32,14 +34,18 @@ func _ready() -> void:
 	AudioDirector.muted = true
 	BJumpDriver.enable()
 	FrameWatch.start(get_tree())
-	FrameWatch.part("the game comes")
+	FrameWatch.part("the title")
 	_game = GAME.instantiate()
 	_game.autosave = false
 	add_child(_game)
+	if FrameWatch.is_on() or _args.has("title"):
+		await _title_stands()
 	_pilot = BJumpDriver.new()
 	var to := BJumpDriver.NETRUN_BOSS if _args.has("boss") else ""
 	_pilot.gs = BJumpDriver.reach(to) if to != "" else BCampaignSession.new_campaign(int(_args.get("seed", "2")), null, null, Callable(), true)
 	_pass_over(int(_args.get("run", "0")), to != "")
+	await get_tree().process_frame  # what came before is not the game's
+	FrameWatch.part("the game comes")
 	_game.gs = _pilot.gs
 	_game.refresh()
 	while _game.stage.view == null or not _game.stage.view.rig.is_prepared() or _game.stage.moving():
@@ -58,6 +64,14 @@ func _ready() -> void:
 
 func _done() -> void:
 	get_tree().quit()
+
+
+## As long as a player needs to read the title: what is prepared under it gets done (`RunWorld.prepare`).
+func _title_stands() -> void:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < TITLE_MS and not (CityMeshes.of_session().is_far_ready() and World.of_session().is_warm()):
+		await get_tree().process_frame
+	print("TITLE stood %.1f s, far %s, warm %s" % [(Time.get_ticks_msec() - from) / 1000.0, CityMeshes.of_session().is_far_ready(), World.of_session().is_warm()])
 
 
 ## Plays on without pictures to the street of run `n`.

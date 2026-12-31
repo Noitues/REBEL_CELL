@@ -65,6 +65,7 @@ var _power := POWER_ALL  # metres round the street's site that have light
 ## What is done while the camera stands, so that it does not have to be done in a flight. Null: all done, or there is no screen.
 var _first: FirstUses = FirstUses.new(_view) if DisplayServer.get_name() != "headless" else null
 var _stood: WorldPose
+var _early := false  # it may be done before the city is open, too
 var _turned := 0.0  # degrees the picture has turned while the street was waited for
 
 
@@ -107,6 +108,7 @@ func open(path: String, map: Texture2D, from: float, to: float, screen: Vector2)
 		return
 	super(path, map, from, to, screen)
 	_open = true
+	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_path = path
 	self_modulate.a = 0.0  # what is in the picture before it was drawn once is not ours
 	RenderingServer.frame_post_draw.connect(_drawn_once, CONNECT_ONE_SHOT)
@@ -326,8 +328,23 @@ func _down(p: WorldPose, goal: WorldPose) -> void:
 	show_from(p)
 
 
+## Does what it can before it is open, under a screen that stands: the first uses of its shaders. Nobody sees it.
+func warm_up() -> void:
+	_early = _first != null and not _open
+
+
+## Nothing is left of what is done once while the camera stands, or before.
+func is_warm() -> bool:
+	return _first == null
+
+
 func _process(delta: float) -> void:
 	if not _open:
+		if _early:
+			_early = not _first.step()
+			if not _early:
+				_first = null
+			_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _early else SubViewport.UPDATE_WHEN_VISIBLE
 		return
 	if _home_house != null and _home != Vector2.INF and CityMeshes.of_session().is_home_ready(_home) and not _view.has_node("Home"):
 		_house_warming()

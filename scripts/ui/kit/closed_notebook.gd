@@ -61,6 +61,13 @@ static func prewarm(p_title: String, p_style: int, p_size: Vector2, p_lines: boo
 	return NotebookCover.prewarm(seed_n, body, 1.0, 1.4 if big else 1.0)
 
 
+## What this book's first drawing would paint, in pieces: call one in each frame while something else is shown.
+func warm_steps() -> Array[Callable]:
+	var seed_n: int = cover_seed if cover_seed >= 0 else NotebookCover.seed_for(title, style == NotebookCoverArt.STYLE_ARCHIVE)
+	var body := Vector2(size.x - look.closed_spine_w * NotebookCover.SPINE_WIDEN_K, size.y)
+	return NotebookCover.prewarm_steps(seed_n, body, NbMotifs.screen_scale(self), 1.4 if shows_lines() else 1.0)
+
+
 ## Resizes the book (px) and its title scale (the pivot follows).
 func fit(p_size: Vector2, p_word_scale: float) -> void:
 	size = p_size

@@ -735,13 +735,20 @@ static func generate(ci: CanvasItem, rect: Rect2, p_seed: int, label_h_mul: floa
 ## NB1h: paints (and caches) every motif texture of the cover of (`p_seed`, `p_size`) for an on-screen scale `screen_scale`, so the
 ## first draw finds them warm (call while loading). Returns the number of motifs. Pure apart from the NbMotifs cache.
 static func prewarm(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, label_h_mul: float = 1.0) -> int:
-	var n: int = 0
+	var steps := prewarm_steps(p_seed, p_size, screen_scale, label_h_mul)
+	for step in steps:
+		step.call()
+	return steps.size()
+
+
+## The same in pieces, one for each motif, for a screen that stands.
+static func prewarm_steps(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, label_h_mul: float = 1.0) -> Array[Callable]:
+	var out: Array[Callable] = []
 	for e in layout(p_seed, p_size, true, label_h_mul):
 		if e["kind"] == &"motif":
 			var s: float = e["s"]
-			NbMotifs.texture(int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]), e.get("hero", false))
-			n += 1
-	return n
+			out.append(NbMotifs.texture.bind(int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]), e.get("hero", false)))
+	return out
 
 
 ## Paints `elems` (a layout of `p_seed` for a front of `p_size`) with the top-left at `origin`: scuffs, then every piece.

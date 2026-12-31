@@ -97,6 +97,10 @@ func _warm_screens() -> void:
 	for p: String in paths:
 		if not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_request(p)
+	RunWorld.prepare()
+	for step in books.dock.cover.warm_steps():  # at the size and scale it has here: `warm_covers` knows neither
+		step.call()
+		await get_tree().process_frame
 
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and

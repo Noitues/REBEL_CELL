@@ -47,6 +47,11 @@ static func start(tree: SceneTree, always: bool = false) -> void:
 	tree.root.add_child.call_deferred(_now)
 
 
+## The frames are counted.
+static func is_on() -> bool:
+	return _now != null
+
+
 ## What follows belongs to `called`.
 static func part(called: String) -> void:
 	if _now != null:
