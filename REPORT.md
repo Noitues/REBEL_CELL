@@ -54,6 +54,16 @@ On batch 25 (561ea7fa9), with cityraid 66c545ac3 (the map shows the way a raid r
 **Merge note:** `raid_board_for_good.gd`: your new block kept, with cityraid's guard `view._what.is_empty()` in the condition after it.
 
 The films of the entry below still show this state's row and doors.
+# FOR BATCH 26: TAKE 2882cc454, NOT 8b31adc74
+
+**Correction:** 8b31adc74 was not green. test_visual_lint_static was red (two `Color.TRANSPARENT` in raid_board_tip.gd and raid_board_words.gd, from cityraid's merge). A selection by diff did not pick that test, so my wide run had not shown it. Mended, both take `Palette.CLEAR`; cityraid is told.
+
+**New in 2882cc454,** both seen in the film `films/city_raid_way.mp4` (9 s):
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner, where JACK IN is else. NETWORK had covered the place their way starts from.
+- The sign of a waiting level is away while a raid runs. It had stood loose over the city and over the raid board.
+- The red way starts at SILK MARKET before and after DEFEND. **Still open, cityraid's:** before it is a wavy line, after DEFEND that is wiped and drawn again as an arc.
+
+**Tests:** 13 scripts, 111 tests, 0 failing: city page, raid from the city, city view, level way, panels' raid, and the 8 that scan the sources (lints, tokens, sorts). The wide run of the entry below stands on 34b9eb590; it was not repeated for this small change. Full suite not run.
 ## 31 Dec, 06:35: A WHOLE ROUND WITHOUT A CUT
 
 **`6eb7bfa85`** on `claude/helper-city`: hub e6828fa4b, runend abb1f997e and fight 6c65c9687 are merged in.
