@@ -1,8 +1,8 @@
 # Reports of group city, newest first
 
 ## 31 Dec: film of the port's campaign on the city (c4bbe3ee9, claude/helper-city)
-**`films/port_rounds.mp4`**, 51 s: the first three runs of seed 2 (Raven Mast, Iron Yard, Iron Yard again deeper), crew growing after each, and the raid that the third run was said to bring stands at the place shown. The facts are the port's own: its bot played by the rules and what the city was told was recorded; the fights are left out. It is a lab scene (`port_rounds_lab.tscn`), not the joined game.
-- **To see in it:** on the third way up (about second 45) see-through brown columns cross the picture for a moment, in the second stretch of Iron Yard. They look like something of the street close to the camera; I have not found out what. For world, or for me when the join is there.
+**`films/port_rounds.mp4`**, 50 s: the first three runs of seed 2 (Raven Mast, Iron Yard, Iron Yard again deeper), crew growing after each, and the raid that the third run was said to bring stands at the place shown. The facts are the port's own: its bot played by the rules and what the city was told was recorded; the fights are left out. It is a lab scene (`port_rounds_lab.tscn`), not the joined game.
+- **Correction:** this report was up for about a quarter of an hour before the film was, and spoke of brown columns on the third way up. They are the smoke over our own ground; the camera rises close past it, and for a moment it looks like flat shapes. Small; world may want to fade it near the camera.
 - fight and rooms have been told about the street table. The posts question is open in DECISIONS.
 - cf7afb49 stays the hash to join; what came after it is only the handoff folder, this lab and two notes.
 
