@@ -67,23 +67,6 @@ func _at(m: String, nth: int = 0) -> int:
 func _run() -> void:
 	var g: BCampaignSession = Golden.replay(FILE, [], _at("recruit:"))["session"]
 	await _show(g)
-	# Weapons: the STASH at HQ, a weapon picked; can't afford; bought (sold card, the locker / slot)
-	g = Golden.replay(FILE, [], _at("recruit:", 1))["session"]
-	await _show(g)
-	g.c.credits = maxi(g.c.credits, 40)
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
-	await _shot("04_weapons")
-	var ws := game.overlay as BWeaponsScreen
-	var S: Dictionary = ws.shown_station()
-	if not S.is_empty():
-		var m: String = "arm:w:%s:%d@%d" % [String(S["id"]), ws.index, ws.buyer_op(S).id]
-		var b: Variant = ws.buttons.get(m)
-		if b is Button:
-			(b as Button).pressed.emit()
-			await _shot("05_weapons_bought_sold")
-	g.c.credits = 0
-	(game.overlay as BWorkshopScreen).refresh()
-	await _shot("06_weapons_cant_afford")
 	# Talents: on the map (the dossier, no pick waiting or a pick waiting greyed), then at an aftermath with a pick
 	g = Golden.replay(FILE, [], _at("recruit:", 1))["session"]
 	await _show(g)

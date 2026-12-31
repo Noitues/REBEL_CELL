@@ -66,83 +66,11 @@ func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
 	crew.pressed.emit()
 	assert_true(game.overlay is HqTable, "CREW opens HQ (its ROSTER sells and benches)")
 	assert_null(game.overlay.find_child("Door_RECRUIT", true, false), "no RECRUIT door on the HQ")
-	assert_eq(BWorkshopScreen.TABS, [BWorkshopScreen.TAB_WEAPONS, BWorkshopScreen.TAB_DOSSIER] as Array[String], "the workshop tabs: WEAPONS and the DOSSIER")
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
-	var ws := game.overlay as BWorkshopScreen
-	assert_null(ws.find_child("Tab_RECRUIT", true, false), "no RECRUIT tab")
-	assert_null(ws.find_child("Tab_TALENTS", true, false), "the TALENTS tab is the DOSSIER now")
-	var door: Button = ws.find_child("Door_CREW", true, false)
-	door.pressed.emit()
-	assert_true(game.overlay is HqTable, "the workshop's CREW door leads to the HQ too")
 	game.open_workshop("recruit")
-	assert_false(game.overlay.find_child("EmptyBoard", true, false) != null, "no empty-offer board from a stale tab id")
+	assert_true(game.overlay is BDossierScreen, "a stale tab id opens the archive book")
 	assert_null(game.overlay.find_child("EmptyStamp", true, false), "no NO OFFER stamp anywhere")
-	# the one DOSSIER: the HQ's ARCHIVE door and the workshop's DOSSIER tab open the same screen
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
-	(game.overlay.find_child("Tab_DOSSIER", true, false) as Button).pressed.emit()
-	assert_true(game.overlay is BDossierScreen, "the DOSSIER tab opens the archive book")
-
-
-func test_weapons_buy_sold_slot_and_merge_words() -> void:
-	_map_game(4)
-	var g: BCampaignSession = game.gs
-	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)  # no door leads here any more: MARKET opens WAR CHEST (test_hq_table)
-	var s := game.overlay as BWeaponsScreen
-	assert_not_null(s, "the Weapons screen")
-	var S: Dictionary = s.shown_station()
-	assert_false(S.is_empty(), "the HQ station has an armory")
-	assert_eq(String(S["id"]), BCampaignArmory.HQ)
-	var chip: Button = s.find_child("Station_HQ", true, false)
-	assert_not_null(chip, "the STASH chip")
-	assert_eq(chip.text, tr("STASH"), "the HQ station's stock is the STASH (designer 2026-11-16)")
-	assert_eq(s.kind, BCampaignArmory.KIND_W, "a weapon offer is picked first")
-	var sticker: FwWeaponCard = s.find_child("Offer_*", true, false) as FwWeaponCard
-	assert_not_null(sticker, "WS1: each offer is a die-cut sticker card (kind silhouette, glyph, family chip with its rarity pips)")
-	assert_ne(String(sticker.shown()["kind"]), "", "WS1: the sticker has its kit kind")
-	assert_gt(int(sticker.shown()["pips"]), 0, "WS1: the chip carries the rarity pips")
-	assert_false(BHqLook.missing_glyphs(g.RK).has("weapon:RAIL"), "RAIL has a pictogram in the raid look's set")
-	assert_eq(BHqLook.missing_glyphs(g.RK), [] as Array[String], "SC3b (art/glyphs-hq): every weapon and device has its pictogram")
-	var o: BOperativeState = s.buyer_op(S)
-	var m: String = "arm:w:HQ:%d@%d" % [s.index, o.id]
-	g.c.credits = 0
-	s.refresh()
-	_refused_like_preview(s, m, g.armory.why(BCampaignArmory.KIND_W, "HQ", s.index, o.id))
-	g.c.credits = 999
-	s = game.overlay as BWeaponsScreen
-	s.refresh()
-	await get_tree().process_frame
-	_inside(_sticker(s, m), "BUY")
-	var k0: int = o.keep.size()
-	_sticker(s, m).pressed.emit()
-	s = game.overlay as BWeaponsScreen
-	assert_false(s.note_refused, "bought: %s" % s.note)
-	assert_true(o.keep.size() == k0 + 1 or not g.merge.on(), "the weapon goes to the buyer's slots or locker")
-	# the same offer again: sold, greyed with the rules' reason
-	assert_true(s.select_move(m), "the sold card can still be picked")
-	_refused_like_preview(s, m, g.armory.why(BCampaignArmory.KIND_W, "HQ", s.index, o.id))
-	# +SLOT: the workshop's weapon slot, preview == result
-	s = game.overlay as BWeaponsScreen
-	var sm: String = "ws:slot:%d" % o.id
-	var sb: Button = _sticker(s, sm)
-	assert_not_null(sb, "+SLOT on the buyer's row")
-	var sw: Dictionary = g.ws_why("slot", str(o.id))
-	var r: Dictionary = game.apply_intent(sm)
-	assert_eq(bool(r["ok"]), sw.is_empty(), "+SLOT: preview %s, result %s" % [sw, r])
-	# merges: every chip on the roster is a legal merge now
-	s = game.overlay as BWeaponsScreen
-	for mv in s.buttons.keys():
-		if String(mv).begins_with("lmerge:"):
-			assert_true(g.merge.why(int(String(mv).get_slice(":", 1)), String(mv).get_slice(":", 2), int(String(mv).get_slice(":", 3))).is_empty(),
-				"%s is legal" % mv)
-	# a device offer goes to the STASH's stock
-	for i in (g.armory.offers("HQ")["d"] as Array).size():
-		assert_true(s.select_move("arm:d:HQ:%d" % i))
-		s = game.overlay as BWeaponsScreen
-		assert_not_null(_sticker(s, "arm:d:HQ:%d" % i), "BUY for device %d" % i)
-		break
-	# the DEFENSE door opens the HQ upgrades
-	(s.find_child("Door_DEFENSE", true, false) as Button).pressed.emit()
-	assert_true(game.overlay is HqTable, "DEFENSE opens the HQ upgrades")
+	(game.overlay as BWorkshopScreen).tab_requested.emit(BWorkshopScreen.TAB_WEAPONS)
+	assert_true(game.overlay is HqTable, "MARKET leads to the ARMORY of HQ")
 
 
 func test_talents_dossier_and_a_pick_at_the_aftermath() -> void:

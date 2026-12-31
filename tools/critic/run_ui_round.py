@@ -34,7 +34,6 @@ TOOLS: dict[str, str] = {
     "sc3": "res://tools/b_capture/b_sc3_capture.tscn",
     "sc2": "res://tools/b_capture/b_sc2_capture.tscn",
     "g3": "res://tools/b_capture/b_g3_capture.tscn",
-    "hq": "res://tools/critic/critic_hq_capture.tscn",
     "sc1": "res://tools/b_capture/b_sc1_capture.tscn",
     "look": "res://tools/b_capture/b_look_capture.tscn",
     "sc3b": "res://tools/b_capture/b_sc3b_capture.tscn",

@@ -435,10 +435,7 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 	moves.append(GameMoves.mv("open_hq", "DEFENSE (the HQ upgrades)", func(_a: Dictionary) -> String:
 		ov.emit_signal("defense_requested")
 		return ""))
-	if tab == BWorkshopScreen.TAB_WEAPONS:
-		moves.append_array(_weapons(game, send))
-	else:
-		moves.append_array(_mgmt(game, send))
+	moves.append_array(_mgmt(game, send))
 	return {"screen": "workshop_" + tab if tab != "" else "workshop", "moves": moves}
 
 
