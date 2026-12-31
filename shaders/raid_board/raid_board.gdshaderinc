@@ -227,17 +227,6 @@ vec3 rb_neon(float h) {
 	return h < 0.27 ? vec3(1.0, 0.03, 0.3) : (h < 0.52 ? vec3(0.03, 0.9, 0.42) : (h < 0.76 ? vec3(0.03, 0.62, 1.0) : (h < 0.93 ? vec3(1.0, 0.42, 0.04) : vec3(0.5, 0.95, 0.04))));
 }
 
-// What the signs higher up throw on the wet ground at `m` (metres), `g` = the way to the camera: long broken streaks towards it, each in one colour.
-vec3 rb_streaks(vec2 m, vec2 g) {
-	vec2 q = vec2(dot(m, vec2(g.y, -g.x)), dot(m, g));
-	q.x += 2.2 * (rb_noise(vec2(q.x * 0.1, q.y * 0.35)) - 0.5);
-	float n = floor(q.x / 13.0), piece = floor(q.y / 70.0 + rb_hash(vec2(n, 2.0))), one = rb_hash(vec2(n, piece + 5.0));
-	float along = fract(q.y / 70.0 + rb_hash(vec2(n, 2.0))), across = abs(fract(q.x / 13.0) - 0.5);
-	float wave = rb_noise(vec2(n * 3.0 + q.x * 0.05, q.y * 1.1)); // the rain breaks them across
-	float lies = step(0.4, one) * step(across, 0.09 + 0.1 * wave) * step(0.3, wave) * (along < 0.35 ? 1.0 : (along < 0.65 ? 0.5 : (along < 0.85 ? 0.22 : 0.0)));
-	return rb_neon(rb_hash(vec2(n + 7.0, piece))) * lies;
-}
-
 // A night picture has no white ground: light adds up, but never past what a lamp can do.
 vec3 rb_cap(vec3 c, float most) {
 	float l = max(c.r, max(c.g, c.b));
@@ -293,4 +282,14 @@ vec3 rb_quarter(vec3 ground, vec2 p, float unlit) {
 // Soft clouds, 0 to 1.
 float rb_cloud(vec2 p) {
 	return rb_noise(p) * 0.5 + rb_noise(p * 2.1 + 7.3) * 0.27 + rb_noise(p * 4.3 + 2.9) * 0.15 + rb_noise(p * 8.7) * 0.08;
+}
+
+// How deep the roadway lies at `m` (metres), 0 to 1.
+float rb_level(vec2 m) {
+	return rb_cloud(m * 0.05) + 0.08 * (rb_cloud(m * 0.21 + 3.0) - 0.5);
+}
+
+// 1 where it is under water.
+float rb_wet(vec2 m) {
+	return step(0.5, rb_level(m));
 }

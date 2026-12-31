@@ -19,6 +19,7 @@ const SHADERS := {
 	"ground": preload("res://shaders/raid_board/raid_ground.gdshader"), "building": preload("res://shaders/raid_board/raid_building.gdshader"),
 	"shadow": preload("res://shaders/raid_board/raid_shadow.gdshader"), "street": preload("res://shaders/raid_board/raid_street.gdshader"),
 	"plan": preload("res://shaders/raid_board/raid_plan.gdshader"), "road": preload("res://shaders/raid_board/raid_road.gdshader"),
+	"mirror": preload("res://shaders/raid_board/raid_mirror.gdshader"),
 }
 ## Camera width used to measure the raid before it is fitted.
 const MEASURE := 1000.0
@@ -125,6 +126,11 @@ func _init(p_look: RaidBoardLookData) -> void:
 		_view.add_child(node)
 		_meshes[key] = node
 	(_mats["shadow"] as ShaderMaterial).render_priority = -1
+	var mirror := _mats["mirror"] as ShaderMaterial
+	mirror.render_priority = -2  # under every shadow and all that lies on the street
+	mirror.set_shader_parameter(&"metre", look.metre)
+	mirror.set_shader_parameter(&"road_half", look.road_lane)
+	mirror.set_shader_parameter(&"walk_half", look.road_half)
 	_all(&"torch_far", look.torch_far * look.metre)
 	(_mats["plan"] as ShaderMaterial).render_priority = 1
 	effects = RaidBoardEffects.new(look)
@@ -186,7 +192,7 @@ func show_raid(p_model: RaidBoardModel, screen: Vector2, near: CityNear = null) 
 		near.hang(houses, _mats["building"])  # in tiles: what is out of the picture is not drawn
 		mesher.lamps = near.lamps
 		mesher.yard_cars = near.yard_cars
-		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads}
+		var made := {"ground": near.ground, "shadow": near.shades, "street": near.streets, "plan": near.plan, "road": near.roads, "mirror": near.mirrors}
 		for key: String in made:
 			(_meshes[key] as MeshInstance3D).mesh = made[key]
 	else:
@@ -219,6 +225,7 @@ func _build(mesher: RaidBoardMesher, area: Rect2) -> void:
 	(_meshes["street"] as MeshInstance3D).mesh = mesher.streets(model, area)
 	(_meshes["plan"] as MeshInstance3D).mesh = mesher.plan(model, area)
 	(_meshes["road"] as MeshInstance3D).mesh = mesher.roads(model)
+	(_meshes["mirror"] as MeshInstance3D).mesh = mesher.mirrors.mesh()
 
 
 ## All that stands in this city hangs under `place` from now on, in another view with a camera of its own that follows `aimed`; the stage itself draws
