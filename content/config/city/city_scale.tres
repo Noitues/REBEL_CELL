@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CityScaleConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_scale_config_data.gd" id="1_pg0sc"]
+
+[resource]
+script = ExtResource("1_pg0sc")
+m_per_bu = 1.667
+plan_scale = 0.5
+plan_m_per_lot = 121.212
+legacy_lot_bu = 6.0
+stack_block_m = 50
+stack_height_k = 3.2

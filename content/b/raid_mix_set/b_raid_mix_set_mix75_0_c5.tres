@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BRaidMixSetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_raid_mix_set_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+heat_tier = 75
+set_index = 0
+units = PackedStringArray("H", "B", "Z")
+replaces = [{
+"at": 2,
+"from": "S",
+"to": "Z"
+}]
+id = &"b_raid_mix_set_mix75_0_c5"
+proto_id = "mix75_0_c5"

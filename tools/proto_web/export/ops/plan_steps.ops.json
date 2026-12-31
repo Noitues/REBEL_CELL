@@ -1,0 +1,42 @@
+{
+ "note": "Plan steps (the corp's END TURN plan, A3.11 seqRun L905-926) as operations (slice S1b part 2). Each step id of plans.json (SQ) maps its fx list to ops in fx order; the strength-row bonuses seqPlus / seqHp are fight-config values. variants = the boss variants of seqStepAt L898-903 (cfg.pv letters, several stack, appended in letter order) and the signature step; each appends ops to the step on the turns its 'every' allows. A JAMmed END TURN skips the whole step (seqRun L905).",
+ "steps": {
+  "bn": {"ops": [{"op": "junk_in", "card": "BURN", "n": 2}]},
+  "ca": {"ops": [{"op": "aim", "kind": "crush"}], "engine": ["crushPick L874"]},
+  "ch": {"ops": [], "note": "CHARGE: no fx branch in seqRun ('winds up'): a telegraph step only"},
+  "cr": {"ops": [{"op": "aim_land", "kind": "crush", "n": {"cfg": "crushDmg"}, "pen": {"lv": "crushPen"}}]},
+  "dc": {"ops": [{"op": "junk_in", "card": "DEADCODE", "n": {"lv": "junkDead"}}]},
+  "fr2": {"ops": [{"op": "status", "sel": "runner", "st": "FRAGILE", "n": 2}, {"op": "retake", "sel": "ours_weakest_any", "hp_max": {"lv": "seqRetakeHp"}}]},
+  "frg": {"ops": [{"op": "status", "sel": "runner", "st": "FRAGILE", "n": 2}]},
+  "gl": {"ops": [{"op": "junk_in", "card": "GLITCH", "n": 2}]},
+  "hs": {"ops": [{"op": "junk_in", "card": "HANDSHAKE", "n": {"lv": "junkHand"}}]},
+  "lk": {"ops": [{"op": "junk_in", "card": "LEAK", "n": {"lv": "junkLeak"}}]},
+  "pg": {"ops": [{"op": "purge_marks", "charges": true}]},
+  "rt": {"ops": [{"op": "retake", "sel": "ours_weakest_any", "hp_max": {"lv": "seqRetakeHp"}}]},
+  "sh": {"ops": [{"op": "heal", "sel": "corp_all", "n": {"lv": "seqShield", "mul": 1, "add": {"cfg": "seqHp"}}}]},
+  "sig": {"ops": [{"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 2, "add": {"cfg": "seqPlus"}}, "src": "protocol"}, {"op": "status", "sel": "runner", "st": "TRACED", "n": 1}]},
+  "sl": {"ops": [{"op": "seal_corp"}], "engine": ["sealPick L853", "sealSet"]},
+  "sls": {"ops": [{"op": "seal_corp"}, {"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 1, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "st1": {"ops": [{"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 1, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "st2": {"ops": [{"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 2, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "st3": {"ops": [{"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 3, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "stat": {"ops": [{"op": "status", "sel": "runner", "st": "STATIC", "n": 2}]},
+  "stt": {"ops": [{"op": "status", "sel": "runner", "st": "STATIC", "n": 2}, {"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 1, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "tcs": {"ops": [{"op": "status", "sel": "runner", "st": "TRACED", "n": 1}, {"op": "hit", "sel": "ours_weakest_any", "n": {"lv": "seqStrike", "mul": 1, "add": {"cfg": "seqPlus"}}, "src": "protocol"}]},
+  "thr": {"ops": [{"op": "status", "sel": "runner", "st": "THROTTLED", "n": 1}]},
+  "tl": {"ops": [{"op": "junk_in", "card": "TOLL", "n": {"lv": "junkToll"}}]},
+  "trc": {"ops": [{"op": "status", "sel": "runner", "st": "TRACED", "n": 1}]},
+  "wa": {"ops": [{"op": "aim", "kind": "wave"}], "engine": ["wavePick", "wavePath L877"]},
+  "wl": {"ops": [{"op": "wall_corp", "rule": "plan"}], "engine": ["wallPick L841"]},
+  "wv": {"ops": [{"op": "aim_land", "kind": "wave", "pen": {"lv": "wavePen"}}], "engine": ["wavePath L877"]}
+ },
+ "variants": {
+  "sig": {"name": "SIGNATURE", "every": 3, "append_step": "sig", "engine": ["seqStepAt L899 (cfg.sig && t % 3 === 0)"]},
+  "a": {"name": "STERILIZE", "every": 1, "ops": [{"op": "scrub", "n": {"lv": "purgeAN"}}], "engine": ["seqStepAt L900", "scrubVirus L928"]},
+  "b": {"name": "STERILIZE ALL", "every": {"lv": "purgeBEvery"}, "ops": [{"op": "scrub", "all": true}], "engine": ["seqStepAt L900"]},
+  "c": {"name": "AUTOCLAVE C", "every": 0, "ops": [{"op": "fight_flag", "flag": "boss_scrub_fw"}, {"op": "start_mod", "field": "corp_layout_fw", "n": {"lv": "purgeCFw"}}], "engine": ["fightCfg L789 (layoutOv FIREWALLs)", "resolve A3.5 scrubC after the ticks"], "text_levers": ["purgeCShield"]},
+  "d": {"name": "DEFUSE", "every": {"lv": "defEvery"}, "ops": [{"op": "defuse", "n": {"lv": "defN"}}], "engine": ["seqStepAt L901", "chargesTick L1235 (s.defNow before the countdown)"]},
+  "e": {"name": "COMPARTMENTS", "every": {"lv": "compEvery"}, "if": {"c": "step_has_wall", "n": 0}, "ops": [{"op": "wall_corp", "rule": "split", "n": {"lv": "compN"}}], "engine": ["seqStepAt L902 (only when the step has no wall)", "wallPick L841 split"]},
+  "f": {"name": "BAFFLE", "every": 0, "ops": [{"op": "fight_flag", "flag": "boss_damp"}, {"op": "damage_mod", "stage": "hitmods_pre", "src": "area", "sel": "corp_damped", "pct": {"lv": "dampPct", "mul": -1}, "round": "none", "min1": true}, {"op": "start_mod", "field": "corp_layout_fw", "n": {"lv": "dampFw"}}], "engine": ["hitMods L745 (s.aoe && pv f && damped: ceil(d*(100-dampPct)/100), min 1)", "fightCfg L789"]}
+ }
+}

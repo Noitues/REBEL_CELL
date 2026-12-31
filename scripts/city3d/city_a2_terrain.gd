@@ -29,6 +29,10 @@ var fine: PackedFloat32Array = PackedFloat32Array()
 var coarse_rect: Rect2i = Rect2i()
 var step: int = 1
 var coarse: PackedFloat32Array = PackedFloat32Array()
+## COV2 (designer 2026-11-23, "Something is broken with the river and terrain height mapping"): true when the land runs level up
+## to the river (`city_a2_river_bed`): the beach falls to the sea and lakes only, a river lot's corners keep the bank's height and the
+## view draws the river in a bed `CityConfig.river_wall_h` under the bank (CityWater) instead of at sea level in a canyon.
+var river_bed: bool = false
 ## 1 where a coarse corner is in the sea or a lake.
 var coarse_water: PackedByteArray = PackedByteArray()
 ## The mountain term (BU, before the beach) on the coarse grid: the fine grid reads it bilinearly.
@@ -45,6 +49,11 @@ var _ras: CityA2Raster = null
 var _cw: int = 0
 var _ch: int = 0
 var _fw: int = 0
+## PLINTH PAD: the level pad's centre (lots), flat radius, blend width (lots) and height (BU); radius 0 = none.
+var _pad_at: Vector2 = Vector2.ZERO
+var _pad_r: float = 0.0
+var _pad_b: float = 0.0
+var _pad_h: float = 0.0
 
 
 ## The terrain of raster `ras` (its plan, metres per lot and water) with config `cfg`'s numbers; heights in BU of `lot_bu`.
@@ -63,11 +72,52 @@ static func make(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 	t._coarse(ras, cfg, lot_bu)
 	t.fine_rect = ras.rect
 	t._fine(ras, cfg, lot_bu)
+	if cfg.city_sol_pad.x > 0.0:
+		var d := _solace_district(ras, cfg)
+		if not d.is_empty():
+			t._pad_at = ras.lot_of(d["hq"])
+			t._pad_h = t._land_at(t._pad_at.x, t._pad_at.y)
+			t._pad_r = cfg.city_sol_pad.x
+			t._pad_b = maxf(cfg.city_sol_pad.y, 0.0)
 	return t
 
 
+## PLINTH PAD: Solace's A2 district (CitySolaceDistrict.TERR through `city_a2_territories`), or {} when none.
+static func _solace_district(ras: CityA2Raster, cfg: CampaignConfigData) -> Dictionary:
+	var ds: Array = cfg.city_a2_territories.keys()
+	IdSort.sort_ids(ds)
+	for k: Variant in ds:
+		if StringName(String(cfg.city_a2_territories[k])) == CitySolaceDistrict.TERR:
+			return ras.a2.district(StringName(String(k)))
+	return {}
+
+
 ## The ground (BU) at lot point (x, y).
+## Round 35: true when lot (x, y) is a plan river cell or touches one (within `reach` lots) in the A2 raster; false outside the raster or without one.
+func near_plan_river(x: int, y: int, reach: int = 1) -> bool:
+	if _ras == null:
+		return false
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			if _ras.rect.has_point(Vector2i(x + di, y + dj)) and _ras.is_river(x + di, y + dj):
+				return true
+	return false
+
+
 func height_at(x: float, y: float) -> float:
+	var h := _land_at(x, y)
+	if _pad_r <= 0.0:
+		return h
+	var dd := Vector2(x, y).distance_to(_pad_at)
+	if dd <= _pad_r:
+		return _pad_h
+	if dd >= _pad_r + _pad_b:
+		return h
+	return lerpf(_pad_h, h, _smooth(dd - _pad_r, 0.0, _pad_b))
+
+
+## The land (BU) at lot point (x, y) before the PLINTH PAD.
+func _land_at(x: float, y: float) -> float:
 	var c := _bilerp(coarse, _cw, coarse_rect.position, step, x, y)
 	if x < fine_rect.position.x or y < fine_rect.position.y or x > fine_rect.end.x or y > fine_rect.end.y:
 		return c
@@ -78,8 +128,61 @@ func height_at(x: float, y: float) -> float:
 	return lerpf(c, f, _smooth(e, 0.0, _blend))
 
 
+var _slope_rect: Rect2i = Rect2i()
+var _slope_memo: PackedFloat64Array = PackedFloat64Array()
+var _slope_mutex: Mutex = Mutex.new()
+
+
+## PG4p: `slope_at(i + 0.5, j + 0.5)` of every lot (i, j) of `r`, row by row (the value is the same call's result). The cell-centre
+## slope is the central difference of ground heights on the half-lattice, so each of those heights is evaluated once and shared by the
+## two cells it borders; the field is kept for the last rect asked (PG2's density field and PG3's streets read the same one).
+func lot_slopes(r: Rect2i) -> PackedFloat64Array:
+	_slope_mutex.lock()
+	if _slope_rect == r and not _slope_memo.is_empty():
+		var kept := _slope_memo
+		_slope_mutex.unlock()
+		return kept
+	var w := r.size.x
+	var h := r.size.y
+	var hx := PackedFloat64Array()  # height_at(r.x + i, r.y + j + 0.5), i in 0..w, j in 0..h-1
+	hx.resize((w + 1) * h)
+	for j in h:
+		var y := float(r.position.y + j) + 0.5
+		for i in w + 1:
+			hx[j * (w + 1) + i] = height_at(float(r.position.x + i), y)
+	var hy := PackedFloat64Array()  # height_at(r.x + i + 0.5, r.y + j), i in 0..w-1, j in 0..h
+	hy.resize(w * (h + 1))
+	for j in h + 1:
+		var yy := float(r.position.y + j)
+		for i in w:
+			hy[j * w + i] = height_at(float(r.position.x + i) + 0.5, yy)
+	var out := PackedFloat64Array()
+	out.resize(w * h)
+	for j in h:
+		for i in w:
+			var gx := hx[j * (w + 1) + i + 1] - hx[j * (w + 1) + i]
+			var gy := hy[(j + 1) * w + i] - hy[j * w + i]
+			out[j * w + i] = Vector2(gx, gy).length() / _lot_bu
+	_slope_rect = r
+	_slope_memo = out
+	_slope_mutex.unlock()
+	return out
+
+
 ## The ground's slope (BU per BU) at lot point (x, y): central differences half a lot apart.
 func slope_at(x: float, y: float) -> float:
+	# PG4p: a lot-centre query reads the field `lot_slopes` made (the same value) when there is one.
+	var fx := x - 0.5
+	var fy := y - 0.5
+	var li := floori(fx)
+	var lj := floori(fy)
+	if fx == float(li) and fy == float(lj):
+		_slope_mutex.lock()
+		if not _slope_memo.is_empty() and _slope_rect.has_point(Vector2i(li, lj)):
+			var sv := _slope_memo[(lj - _slope_rect.position.y) * _slope_rect.size.x + (li - _slope_rect.position.x)]
+			_slope_mutex.unlock()
+			return sv
+		_slope_mutex.unlock()
 	var gx := height_at(x + 0.5, y) - height_at(x - 0.5, y)
 	var gy := height_at(x, y + 0.5) - height_at(x, y - 0.5)
 	return Vector2(gx, gy).length() / _lot_bu
@@ -114,6 +217,11 @@ func is_water_at(x: float, y: float) -> bool:
 	return coarse_water[j * _cw + i] != 0
 
 
+## True when lot (i, j) of the raster is river water (not the bay).
+func is_river_lot(i: int, j: int) -> bool:
+	return _ras != null and _ras.rect.has_point(Vector2i(i, j)) and _ras.is_river(i, j)
+
+
 ## The A2 road class over lot (i, j) (&"" = none / a local street).
 func road_class(i: int, j: int) -> StringName:
 	if _ras == null:
@@ -138,7 +246,9 @@ func cell_ground(cell: Rect2i) -> float:
 ## The ground heights of the lot corners of `r` (lots), row by row ((size.x + 1) x (size.y + 1)), rounded to `decimals`.
 func corner_grid(r: Rect2i, decimals: int) -> Array:
 	var out: Array = []
-	var k := pow(10.0, decimals)
+	var k := 1.0
+	for _d in decimals:
+		k *= 10.0
 	for j in range(r.position.y, r.end.y + 1):
 		var row: Array = []
 		for i in range(r.position.x, r.end.x + 1):
@@ -149,7 +259,9 @@ func corner_grid(r: Rect2i, decimals: int) -> Array:
 
 ## LOOK L5: the signed lot depth of `ras` (clamped to +-(r + 1) lots) blurred at each fine-grid corner by a separable
 ## tent of radius `r` lots, less a half lot so 0 falls on the shore line (empty when r <= 0).
-static func _shore_field(ras: CityA2Raster, r: float) -> PackedFloat32Array:
+## COV2: `sea_only` reads `ras.sea_depth` (a river lot counts as land: the river bed, not a beach).
+static func _shore_field(ras: CityA2Raster, r: float, sea_only: bool = false) -> PackedFloat32Array:
+	var dep := ras.sea_depth if sea_only else ras.depth
 	var out := PackedFloat32Array()
 	if r <= 0.0:
 		return out
@@ -170,7 +282,7 @@ static func _shore_field(ras: CityA2Raster, r: float) -> PackedFloat32Array:
 				if wt <= 0.0:
 					continue
 				var x := clampi(qx, 0, w - 1)
-				s += wt * clampf(ras.depth[j * w + x], -lim, lim)
+				s += wt * clampf(dep[j * w + x], -lim, lim)
 				sw += wt
 			row[j * (w + 1) + i] = s / sw if sw > 0.0 else 0.0
 	out.resize((w + 1) * (h + 1))
@@ -221,7 +333,7 @@ static func _relief(cfg: CampaignConfigData, x: float, y: float) -> float:
 		var n := _hnoise(RELIEF_SALT + o, x / cl[o], y / cl[o])
 		var rd := 1.0 - absf(2.0 * n - 1.0)
 		r += rd * rd * ws[o] if o > 0 else rd * ws[o]
-	return r * rl.x
+	return r * cfg.bu(rl.x)
 
 
 ## LOOK L5: the sea cliff (BU) at A2 point `m` (metres), `dw` lots from the water and `dout` lots past the outer ring.
@@ -230,7 +342,7 @@ static func _cliff(cfg: CampaignConfigData, m: Vector2, dw: float, dout: float) 
 		return 0.0
 	var cs := cfg.city_a2_cliff_shore
 	var west := 1.0 - _smooth(m.x, cfg.city_a2_cliff_x.x, cfg.city_a2_cliff_x.y)
-	return cfg.city_a2_cliff * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
+	return cfg.bu(cfg.city_a2_cliff) * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
 
 
 static func _hash(s: int, i: int, j: int) -> float:
@@ -268,7 +380,8 @@ static func _hills(ras: CityA2Raster, p: Vector2, k_bu: float) -> float:
 		var r := float(hl["rotation"])
 		var u := dx * cos(r) + dy * sin(r)
 		var v := -dx * sin(r) + dy * cos(r)
-		h += float(hl["height"]) * k_bu * exp(-0.5 * (u * u / (s.x * s.x) + v * v / (s.y * s.y)))
+		# DetMath, not exp: the terrain may be built on a worker thread, where exp's last bits differ
+		h += float(hl["height"]) * k_bu * DetMath.exp_f(-0.5 * (u * u / (s.x * s.x) + v * v / (s.y * s.y)))
 	return h
 
 
@@ -388,8 +501,8 @@ func _coarse(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 			var na := _vnoise(lat[0], lw[0], x / cells[0], y / cells[0]) * 0.65 + _vnoise(lat[1], lw[1], x / cells[1], y / cells[1]) * 0.35
 			var rid := 1.0 - absf(2.0 * _vnoise(lat[2], lw[2], x / cells[2], y / cells[2]) - 1.0)
 			var d := d_out[k] * step
-			var mt := cfg.city_a2_foot_h * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
-				+ cfg.city_a2_mountain_h * pow(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
+			var mt := cfg.bu(cfg.city_a2_foot_h) * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
+				+ cfg.bu(cfg.city_a2_mountain_h) * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
 			mt += _relief(cfg, x, y) * _smooth(d, cfg.city_a2_relief_from.x, cfg.city_a2_relief_from.y)
 			mt *= 1.0 + edge.x * _smooth(d, edge.y, edge.z)  # the far horizon ridge
 			mt *= _smooth(d_w[k] * step, cfg.city_a2_mountain_shore.x, cfg.city_a2_mountain_shore.y)
@@ -406,7 +519,9 @@ func _fine(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 	var fh := fine_rect.size.y + 1
 	fine.resize(_fw * fh)
 	var k_bu := lot_bu / ras.metres_per_lot * cfg.city_a2_hill_exag
-	var sm := _shore_field(ras, cfg.city_a2_coast_smooth)
+	river_bed = cfg.city_a2_river_bed
+	var dep := ras.sea_depth if river_bed else ras.depth
+	var sm := _shore_field(ras, cfg.city_a2_coast_smooth, river_bed)
 	for j in fh:
 		for i in _fw:
 			var p := Vector2i(fine_rect.position.x + i, fine_rect.position.y + j)
@@ -418,7 +533,7 @@ func _fine(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 				near = sm[j * _fw + i]
 			else:
 				for q: Vector2i in [p, p - Vector2i(1, 0), p - Vector2i(0, 1), p - Vector2i(1, 1)]:
-					near = minf(near, float(ras.depth[ras.index(q.x, q.y)]))
+					near = minf(near, float(dep[ras.index(q.x, q.y)]))
 			if near <= 0.0:
 				fine[j * _fw + i] = 0.0
 				continue

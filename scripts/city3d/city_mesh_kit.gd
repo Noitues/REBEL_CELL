@@ -11,6 +11,13 @@ extends RefCounted
 ## UV = the wall's start corner (unit footprint x/z), UV2 = the wall's edge vector.
 
 const ROOF := 1.0
+## The facet mesh pushes interior wall points along the wall normal by `facet_normal_jitter` times this, in unit footprint space.
+const NORMAL_JITTER_SCALE := 0.1
+
+
+## How far (BU) a wall's facet points can stand out of its plane: the unit-space normal jitter times the wall's depth (`depth` BU, the footprint's extent across it).
+static func wall_bulge(cfg: CityConfig, depth: float) -> float:
+	return cfg.facet_normal_jitter * NORMAL_JITTER_SCALE * depth
 
 
 ## Integer hash to 0-1 (the city's view hash; NeonCity._h style).
@@ -173,6 +180,11 @@ static func families(cfg: CityConfig, d: CityDistrict) -> Dictionary:
 static func base_color(cfg: CityConfig, pr: Dictionary) -> Color:
 	var key := absi(int(pr["key"]))
 	var terr: StringName = pr["terr"]
+	var ident := CityCorpIdentity.palette(terr)  # PROCGEN S9.1: a corporation with an identity table takes its palette whole
+	if not ident.is_empty():
+		var ic: Color = ident[key % ident.size()]
+		var ig := 1.0 + cfg.facade_value_jitter * (hash01(key, DAY_MAT_SEED + 2) * 2.0 - 1.0)
+		return Color(ic.r * ig, ic.g * ig, ic.b * ig)
 	if not cfg.district_mats.is_empty():
 		var mats: Array = cfg.district_mats.get(String(terr), cfg.district_mats.get("", []))
 		if not mats.is_empty():
@@ -231,31 +243,98 @@ static func ground_mesh_of(cfg: CityConfig, area: Rect2, plazas: Array, streets:
 
 
 ## CITY-A2 step 2: the ground of lots `r` on `terrain`: one asphalt quad per lot at its corners' heights (so the ground,
-## the streets and the plazas follow the hills and stay one surface), then plazas and street lots over them.
-static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain) -> ArrayMesh:
+## the streets and the plazas follow the hills and stay one surface), then plazas and street lots over them. `sink`: lot -> BU the lot's asphalt is lowered (CityParkKit.ground_sink).
+static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain, sink: Dictionary = {}) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var added := 0
 	for j in range(r.position.y, r.end.y):
 		for i in range(r.position.x, r.end.x):
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
-			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 					and terrain.height_at(i, j + 1) <= 0.0:
+			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 and terrain.height_at(i, j + 1) <= 0.0:
 				continue
-			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02)
+			# COV2: a river lot in its bed has no floor at the bank's height (the river is drawn `river_wall_h` under it, CityWater)
+			if terrain.river_bed and terrain.is_river_lot(i, j):
+				continue
+			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02 - float(sink.get(Vector2i(i, j), 0.0)))  # round 43: `sink` (lot -> BU) puts a lawn lot's asphalt under its lawn
+			added += 1
 	for p: Dictionary in plazas:
 		_lot_quad_on(st, cfg, terrain, p["lot"], 0.005, cfg.plaza.lerp(Palette.corp_color(p["terr"]), 0.12))
+		added += 1
+	var street_lots := {}
+	for s0: Dictionary in streets:
+		street_lots[s0["lot"]] = true
 	for s: Dictionary in streets:
+		# G1 round 9: a street lot over river water is a bridge: a stone deck just over the water with a parapet along its open sides.
+		var rl: Vector2i = s["lot"]
+		if terrain.is_river_lot(rl.x, rl.y):
+			_deck_on(st, cfg, terrain, s, street_lots)
+			added += 1
+			continue
 		# Designer 2026-10-20 (the dark steps along the ring road): a lot under a raised deck (CityA2Features) keeps its
 		# ground, not a street square, so the deck's smooth line is the road.
 		var sl: Vector2i = s["lot"]
 		if cfg.ground_deck_classes.has(terrain.road_class(sl.x, sl.y)):
 			continue
 		_lot_quad_on(st, cfg, terrain, sl, 0.01, cfg.street)
+		added += 1
+	if added == 0:
+		return MeshBlueprint.of([])  # SurfaceTool.commit_to_arrays reports an error on an empty surface
 	# LOOK L5 (designer 2026-10-20, "the stepped ground edge"): shared corners weld, so the slope shades smooth rather
 	# than as each lot's two flat triangles (the shore's sawtooth).
 	if cfg.ground_smooth_normals:
 		st.index()
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## The ground of `ground_blueprint_on` as a mesh (main thread).
+static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: Array, terrain: CityA2Terrain, sink: Dictionary = {}) -> ArrayMesh:
+	return ground_blueprint_on(cfg, r, plazas, streets, terrain, sink).to_mesh()
+
+
+## G1 round 9: the deck of bridge lot `s` (a street lot over river water): top at river_wall_h + river_deck_h, sides down into the water, and a parapet along each open
+## lateral side (the neighbour across is river water that is not itself a street lot).
+static func _deck_on(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, s: Dictionary, street_lots: Dictionary) -> void:
+	var l: Vector2i = s["lot"]
+	# COV2: over a river in its bed the deck rides the banks' level (the lot's mean corner ground) instead of sea level
+	var g := 0.0
+	if terrain.river_bed:
+		g = (terrain.height_at(l.x, l.y) + terrain.height_at(l.x + 1, l.y) + terrain.height_at(l.x + 1, l.y + 1) + terrain.height_at(l.x, l.y + 1)) * 0.25 			- cfg.river_wall_h
+	var y1 := g + cfg.river_wall_h + cfg.river_deck_h
+	var lo := Vector2(l)
+	_prism(st, cfg, [lo, lo + Vector2(1, 0), lo + Vector2(1, 1), lo + Vector2(0, 1)], g - cfg.seawall_drop, y1, cfg.street)
+	var ai: bool = s["along_i"]
+	var aj: bool = s["along_j"]
+	if ai == aj:
+		return
+	var w := cfg.river_rail_w_bu / cfg.lot_bu
+	for sd in [-1, 1]:
+		var n := l + (Vector2i(sd, 0) if ai else Vector2i(0, sd))
+		if street_lots.has(n) or not terrain.is_river_lot(n.x, n.y):
+			continue
+		var e0 := lo + (Vector2(1.0 if sd > 0 else 0.0, 0.0) if ai else Vector2(0.0, 1.0 if sd > 0 else 0.0))
+		var e1 := e0 + (Vector2(0, 1) if ai else Vector2(1, 0))
+		var inward := Vector2(-sd, 0) if ai else Vector2(0, -sd)
+		_prism(st, cfg, [e0, e1, e1 + inward * w, e0 + inward * w], y1 - 0.02, y1 + cfg.river_rail_h, cfg.river_rail_color)
+
+
+## A prism on the lot-space quad `q` from y0 to y1 (BU): a top and four sides, the sides drawn from both faces.
+static func _prism(st: SurfaceTool, cfg: CityConfig, q: Array, y0: float, y1: float, col: Color) -> void:
+	var lo: Array[Vector3] = []
+	var hi: Array[Vector3] = []
+	for c: Vector2 in q:
+		lo.append(CityIsoCamera.lot_to_world(cfg, c, y0))
+		hi.append(CityIsoCamera.lot_to_world(cfg, c, y1))
+	_quad(st, hi[0], hi[1], hi[2], hi[3], col)
+	for k in 4:
+		var k2 := (k + 1) % 4
+		for tri: Array in [[lo[k], lo[k2], hi[k2]], [lo[k], hi[k2], hi[k]], [lo[k], hi[k2], lo[k2]], [lo[k], hi[k], hi[k2]]]:
+			for p: Vector3 in tri:
+				st.set_color(col)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(p)
+
 
 
 ## CITY-A2 step 2 / r2: the land past the city, one surface with the chunks' ground: a quad per lot over the raster
@@ -263,7 +342,8 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 ## corners), a quad per coarse cell past it; a quad with a land corner only, at its corners' heights (the sea mesh covers
 ## the water corners at sea level). The fine / coarse boundary lies where the heights are the coarse grid's own, so the
 ## two meet without a crack.
-static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> ArrayMesh:
+## (As a MeshBlueprint: plain arrays a worker thread builds; `land_mesh` makes the mesh, on the main thread.)
+static func land_blueprint(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var s := terrain.step
@@ -288,15 +368,42 @@ static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> 
 	if cfg.ground_smooth_normals:
 		st.index()
 	st.generate_normals()
-	return st.commit()
+	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## The land mesh of `land_blueprint` (main thread; null when there is no land).
+static func land_mesh(cfg: CityConfig, terrain: CityA2Terrain, hole: Rect2i) -> ArrayMesh:
+	var b := land_blueprint(cfg, terrain, hole)
+	return b.to_mesh() if b != null else null
+
+
+## G1: the terrain height at lattice corner (x, y) for the VISUAL ground only: the beach (corners under `beach_bu`) is smoothed by a 5x5 binomial over the neighbours, so the
+## shoreline contour (where the ground meets the sea plane) is a smooth curve instead of the lot-stepped staircase. Corners at or above `beach_bu` keep the terrain's own height,
+## so building bases and the ownership / water mask (which read terrain.height_at) are untouched.
+static func shore_h(cfg: CityConfig, terrain: CityA2Terrain, x: int, y: int) -> float:
+	var h := terrain.height_at(x, y)
+	if not cfg.shore_smooth_on or h >= cfg.shore_beach_bu:
+		return h
+	var acc := 0.0
+	var ws := 0.0
+	const W: Array[float] = [1.0, 4.0, 6.0, 4.0, 1.0]
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var w: float = W[dx + 2] * W[dy + 2]
+			acc += w * minf(terrain.height_at(x + dx, y + dy), cfg.shore_beach_bu)
+			ws += w
+	var sm := acc / ws
+	# Never raise a corner above the land that is really there, never sink real land (h >= 0) under the sea plane.
+	return minf(sm, cfg.shore_beach_bu) if h < 0.0 else maxf(sm, minf(h, 0.0))
 
 
 static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, cell: Rect2i) -> bool:
 	var q: Array[Vector3] = []
 	var land := false
 	for c: Vector2i in [cell.position, Vector2i(cell.end.x, cell.position.y), cell.end, Vector2i(cell.position.x, cell.end.y)]:
-		var h := terrain.height_at(c.x, c.y)
-		land = land or h > 0.0
+		var h := shore_h(cfg, terrain, c.x, c.y)
+		# Which cells are land is the terrain's own answer (the water mask is untouched); only the heights are smoothed.
+		land = land or terrain.height_at(c.x, c.y) > 0.0
 		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), h - 0.02))
 	if land:
 		_quad_c(st, q, _land_cols(cfg, terrain, cell))
@@ -307,7 +414,7 @@ static func _land_quad(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain,
 static func _lot_quad_land(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, cell: Rect2i, y: float) -> void:
 	var q: Array[Vector3] = []
 	for c: Vector2i in [cell.position, Vector2i(cell.end.x, cell.position.y), cell.end, Vector2i(cell.position.x, cell.end.y)]:
-		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), terrain.height_at(c.x, c.y) + y))
+		q.append(CityIsoCamera.lot_to_world(cfg, Vector2(c), shore_h(cfg, terrain, c.x, c.y) + y))
 	_quad_c(st, q, _land_cols(cfg, terrain, cell))
 
 
@@ -354,7 +461,7 @@ static func lane_mesh(cfg: CityConfig, d: CityDistrict) -> ArrayMesh:
 
 ## ART-5 5a: lane glow strips of street lots `streets` (one chunk's).
 ## CITY-A2 step 2: with `terrain`, each strip's corners stand on the ground under them.
-static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> ArrayMesh:
+static func lane_blueprint_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> MeshBlueprint:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u := cfg.lot_bu
@@ -369,13 +476,21 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 		var wa := CityIsoCamera.lot_to_world(cfg, a)
 		var wb := CityIsoCamera.lot_to_world(cfg, b)
 		var col: Color = s["col"]
+		if cfg.traffic_corp_colour_on:
+			col = cfg.traffic_lane_neutral * cfg.traffic_lane_neutral_gain  # art variant: the street lots carry no colour of their own
 		var tr: float = s["traffic"]
 		var strokes := 7 + int(tr * 23.0)
 		var half := (1.5 + strokes * 0.42) / cfg.lane_bed_px * u
 		var dir := (wb - wa).normalized()
 		var nrm := Vector3(-dir.z, 0, dir.x)
 		var bed := col * (cfg.lane_glow_base + tr * cfg.lane_glow_traffic)
-		_strip_on(st, cfg, terrain, wa - dir * 0.3, wb + dir * 0.3, nrm, half + 0.5, 0.02, bed)
+		var deck := 0.0
+		var bridge := terrain != null and terrain.is_river_lot(l.x, l.y)
+		if bridge:
+			deck = cfg.river_wall_h + cfg.river_deck_h
+			bed *= 0.35
+			half = minf(half, cfg.lot_bu * 0.3)
+		_strip_on(st, cfg, terrain, wa - dir * 0.3, wb + dir * 0.3, nrm, half + 0.5, 0.02 + deck, bed)
 		any = true
 		var nl := mini(strokes, 3 + int(tr * 9.0))
 		for k in nl:
@@ -383,8 +498,14 @@ static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain
 			var lane := t * half * 0.8 + (hash01(l.x * 7919 + l.y, k, 3) - 0.5) * 0.25
 			var al := 0.55 + 0.35 * hash01(l.x, l.y * 31 + k, 4) + tr * 0.15
 			var c2 := Color(minf(1.0, col.r * al), minf(1.0, col.g * al), minf(1.0, col.b * al))
-			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04, c2)
-	return st.commit() if any else null
+			_strip_on(st, cfg, terrain, wa + nrm * lane - dir * 0.35, wb + nrm * lane + dir * 0.35, nrm, cfg.lane_stroke_bu * 0.5, 0.04 + deck, c2 * (0.5 if bridge else 1.0))
+	return MeshBlueprint.of(st.commit_to_arrays()) if any else null
+
+
+## The lane strips of `lane_blueprint_of` as a mesh (main thread; null when there are none).
+static func lane_mesh_of(cfg: CityConfig, streets: Array, terrain: CityA2Terrain = null) -> ArrayMesh:
+	var b := lane_blueprint_of(cfg, streets, terrain)
+	return b.to_mesh() if b != null else null
 
 
 ## Car part ids (CUSTOM0.x): body, lane-colour light, headlight, tail light.
@@ -505,6 +626,8 @@ static func lod_rows(cfg: CityConfig, hc: int, lod: int) -> int:
 static func family_mesh(cfg: CityConfig, key: int, lod: int) -> ArrayMesh:
 	if CitySolaceKit.is_kit_key(key):
 		return CitySolaceKit.mesh(cfg, key, lod)
+	if CityShapeKit.is_shape_key(key):
+		return CityShapeKit.mesh(cfg, key, lod)
 	var sides := key / 16
 	var hc := key % 16
 	var rows := lod_rows(cfg, hc, lod)
@@ -512,7 +635,7 @@ static func family_mesh(cfg: CityConfig, key: int, lod: int) -> ArrayMesh:
 	var k := "%d|%d|%d|%d|%s" % [key, lod, rows, cols, cfg.resource_path]
 	if not _unit_cache.has(k):
 		var jit := cfg.facet_jitter if rows > 1 else 0.0
-		_unit_cache[k] = unit_prism(sides, rows, cols, jit, cfg.facet_normal_jitter * 0.1 if rows > 1 else 0.0, key)
+		_unit_cache[k] = unit_prism(sides, rows, cols, jit, cfg.facet_normal_jitter * NORMAL_JITTER_SCALE if rows > 1 else 0.0, key)
 	return _unit_cache[k]
 
 
@@ -524,7 +647,8 @@ static func families_of(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedI
 	for n in idx:
 		var key := CitySolaceKit.family_key(cfg, prisms[n], city_seed) if city_seed >= 0 else -1
 		if key < 0:
-			key = family_of(cfg, prisms[n])
+			var sh := CityShapeKit.pick(cfg, prisms[n])
+			key = family_of(cfg, prisms[n]) if sh.is_empty() else CityShapeKit.key_of(int(sh["kind"]), int(sh["roof"]), height_class(cfg, float(prisms[n]["h"])))
 		# Packed arrays are values: append through the dictionary, never a cast copy.
 		if not out.has(key):
 			out[key] = PackedInt32Array()
@@ -567,31 +691,137 @@ const TERR_CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orb
 ## The MultiMesh buffer of prisms `idx` (TRANSFORM_3D + colours + custom data):
 ## transform rows, COLOR = base colour, INSTANCE_CUSTOM = (taper, trim ink slot or 0,
 ## seed, crest).
-static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color]) -> PackedFloat32Array:
+static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1, art_look: bool = true, facade_index: bool = false) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(idx.size() * INSTANCE_FLOATS)
 	var o := 0
 	for n in idx:
 		var pr := prisms[n]
-		var t := instance_transform(pr["poly"], pr["y0"], pr["h"])
+		var poly: PackedVector2Array = pr["poly"]
+		var sh := {} if city_seed >= 0 and CitySolaceKit.family_key(cfg, pr, city_seed) >= 0 else CityShapeKit.pick(cfg, pr)
+		if not sh.is_empty() and int(sh["rot"]) > 0:
+			var q := PackedVector2Array()
+			for ci in 4:
+				q.append(poly[(ci + int(sh["rot"])) % 4])
+			poly = q
+		var t := instance_transform(poly, pr["y0"], pr["h"])
 		var b := t.basis
 		var vals := [b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z]
 		for v: float in vals:
 			buf[o] = v
 			o += 1
 		var col := base_color(cfg, pr)
+		var terr_idx := TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1
+		var kind := 0
+		if city_seed >= 0 and cfg.corp_color_on and art_look:
+			kind = int(CityCorpColor.kinds.get(int(pr["key"]), 0))
+		var dt: Variant = cfg.district_tints.get(String(pr.get("terr", &"")))
+		if kind > 0:
+			# Round 27: a dark body (a per-building value in `corp_body_value`) with a slight tint toward the corporation's light colour.
+			var cc := CityCorpColor.color_of(cfg, kind)
+			var fam := cfg.r6_families[int(hash01(int(pr["key"]), 9233, 2) * float(cfg.r6_families.size())) % cfg.r6_families.size()]
+			var vv := lerpf(cfg.r6_value.x, cfg.r6_value.y, hash01(int(pr["key"]), 9231, 1))
+			col = (fam * vv).lerp(Color(cc.r, cc.g, cc.b) * 0.55 * vv, cfg.corp_body_tint)
+		elif dt != null:
+			var dcol: Color = dt
+			col = col.lerp(Color(dcol.r, dcol.g, dcol.b), cfg.district_tint_k)
+		if kind == 0 and String(pr.get("terr", &"")) == "solace":
+			col = col.lerp(cfg.solace_campus_tint, cfg.solace_campus_tint_k) * cfg.solace_body_dark
+		var tn: Variant = CityNeonKit.body_tints.get(int(pr["key"]))
+		if tn != null and kind == 0:
+			var tcol: Color = tn
+			col = col.lerp(Color(tcol.r, tcol.g, tcol.b), cfg.neon_body_tint * tcol.a) * (1.0 - cfg.neon_body_dark * tcol.a)
 		buf[o] = col.r
 		buf[o + 1] = col.g
 		buf[o + 2] = col.b
-		buf[o + 3] = 1.0 - float(TERR_CORPS.find(StringName(pr.get("terr", &""))) + 1) / 8.0
+		buf[o + 3] = CityCorpColor.pack(terr_idx, kind)
 		o += 4
 		var key_i := int(pr["key"])
 		var trim := 0.0
 		if float(pr["taper"]) > 0.05 and hash01(key_i, 42, 1) < cfg.roof_trim_share:
 			trim = float(ink_slot(inks, pr["ink"]))
 		buf[o] = float(pr["taper"])
-		buf[o + 1] = trim
+		# A-186: with `facade_index` (prisms = the city model's own, so `n` indexes FacadeRules.specs) the facade spec index
+		# rides over the trim ink (FacadeRules.pack_index); other prism lists (infill, labs) keep the trim alone.
+		buf[o + 1] = FacadeRules.pack_index(trim, n) if facade_index else trim
 		buf[o + 2] = hash01(key_i, 43, 2)
 		buf[o + 3] = 0.0
 		o += 4
 	return buf
+
+## PERF1: a quad's two triangles (corner indices 0..3) and its corner UVs, in the order the SurfaceTool passes used.
+const QUAD_TRIS: PackedInt32Array = [0, 1, 2, 0, 2, 3]
+
+
+## PERF2: the surface arrays of `parts` (Mesh.ARRAY_* sets of one primitive, as add_surface_from_arrays takes them) as one set: every
+## array appended in order, the indices offset by the vertices before them. [] when the sets differ in which arrays they hold, an
+## index array is missing in some, a custom array or bones are used, or no set has a vertex.
+static func concat_arrays(parts: Array) -> Array:
+	var live: Array = []
+	for a: Array in parts:
+		if a.size() > Mesh.ARRAY_VERTEX and a[Mesh.ARRAY_VERTEX] != null and not (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			live.append(a)
+	if live.is_empty():
+		return []
+	var first: Array = live[0]
+	for a: Array in live:
+		if a.size() != first.size():
+			return []
+		for i in a.size():
+			if (a[i] == null) != (first[i] == null):
+				return []
+	for i in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		if i < first.size() and first[i] != null:
+			return []
+	var out: Array = []
+	out.resize(first.size())
+	var base := 0
+	for a: Array in live:
+		var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for i in a.size():
+			if a[i] == null:
+				continue
+			if i == Mesh.ARRAY_INDEX:
+				var idx: PackedInt32Array = a[i]
+				var shifted := idx.duplicate()
+				if base != 0:
+					for j in shifted.size():
+						shifted[j] += base
+				out[i] = shifted if out[i] == null else (out[i] as PackedInt32Array) + shifted
+			else:
+				out[i] = a[i].duplicate() if out[i] == null else out[i] + a[i]
+		base += nv
+	return out
+const QUAD_UVS: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+
+
+## PERF1: a non-indexed triangle mesh from packed vertices, colours and two UV sets (normals up), as SurfaceTool.commit made it;
+## null when there are no vertices.
+static func tri_mesh(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVector2Array, u2: PackedVector2Array) -> ArrayMesh:
+	return mesh_of_arrays(tri_arrays(vs, cs, u1, u2))
+
+
+## PERF3: tri_mesh's surface arrays ([] when there is no vertex): a worker builds them, the main thread makes the mesh.
+static func tri_arrays(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVector2Array, u2: PackedVector2Array) -> Array:
+	if vs.is_empty():
+		return []
+	var nr := PackedVector3Array()
+	nr.resize(vs.size())
+	nr.fill(Vector3.UP)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = nr
+	arr[Mesh.ARRAY_COLOR] = cs
+	arr[Mesh.ARRAY_TEX_UV] = u1
+	arr[Mesh.ARRAY_TEX_UV2] = u2
+	return arr
+
+
+## PERF3: a one-surface triangle mesh of `arr` (null for []).
+static func mesh_of_arrays(arr: Array) -> ArrayMesh:
+	if arr.is_empty():
+		return null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m

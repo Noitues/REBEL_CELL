@@ -12,7 +12,6 @@ const WORLD := "res://tools/raid_board_lab/fixtures/world_1.json"
 const BOSSES := {"autoclave": "AUTOCLAVE", "bloom": "THE BLOOM", "triage": "TRIAGE", "consent": "INFORMED CONSENT", "helix": "HELIX"}
 ## The fight lab's screen stands in for the fight's: its last picture of this recorded fight, all twelve wedges ours.
 const FIGHT := "solace_boss"
-const Fight := preload("res://tools/fight_lab/fight_room.gd")
 
 var world := World.of_session()
 var campaign := CityLabCampaign.new()
@@ -83,8 +82,8 @@ func _h3_last() -> void:
 
 func _won(f: HqFacts) -> void:
 	var e := HqWon.new()
-	var take := FightTake.new(FightRecord.new(FIGHT, Fight._turns(FIGHT)))
-	var end := Fight._ours_all(take.at(take.send + FightTake.PRESS + take.acting_s() + FightTake.REST * 0.9))
+	var take := FightTake.new(FightRecord.new(FIGHT, FightRecord.turns_of(FIGHT)))
+	var end := FightTake.all_ours(take.at(take.send + FightTake.PRESS + take.acting_s() + FightTake.REST * 0.9))
 	for w: Dictionary in end["wedges"]:
 		w["us"] = true
 		w["asleep"] = false

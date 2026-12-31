@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_enemy_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Heavy"
+body = "INFANTRY"
+speed = "NORMAL"
+layer = "GROUND"
+reach = "MELEE"
+approach = "DIRECT"
+entry = "FRONT"
+focus = "OBJECTIVE"
+group = "SOLO"
+armor = 1
+shield = 0
+hp = 18
+id = &"b_enemy_h"
+proto_id = "H"

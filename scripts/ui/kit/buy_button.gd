@@ -57,12 +57,8 @@ func _init(p_host: ZineCard = null, p_verb: String = "BUY") -> void:
 	pressed.connect(_press_host)
 	if host != null:
 		host.resized.connect(refit)
-		host.focus_entered.connect(refit)
-		host.focus_exited.connect(refit)
 		host.mouse_entered.connect(func() -> void: _hot = true; queue_redraw(); flap(true))
 		host.mouse_exited.connect(func() -> void: _hot = false; queue_redraw(); flap(false))
-		host.focus_entered.connect(flap.bind(true))
-		host.focus_exited.connect(flap.bind(false))
 	Settings.hints_changed.connect(refit)
 
 
@@ -89,9 +85,7 @@ func label_text() -> String:
 
 ## The pad button that buys (shown while the item has focus and a pad is in use).
 func pad_key() -> String:
-	if not Settings.pad_active or host == null or not host.has_focus():
-		return ""
-	return Settings.key_text(&"ui_accept")
+	return ""  # A-219: no focus, so no pad key on the focused item
 
 
 func _scale() -> float:
@@ -142,7 +136,7 @@ func _fit() -> void:
 			pivot_offset = size * 0.5
 			rotation = float(host.get_meta(TAG_TURN, 0.0))
 		disabled = host.disabled
-		tooltip_text = host.tooltip_text
+		UiTip.note(self, UiTip.noted(host))
 
 
 ## The width the sticker needs at lettering `fs`.
@@ -190,6 +184,15 @@ func refit() -> void:
 		host.queue_redraw()  # its text keeps clear of the sticker's height (H24 S10)
 
 
+## STFX4: not a sticker (a CRT plate / a kraft price tag): StickerButton's peel is off.
+func _fx_hover(_on: bool) -> void:
+	pass
+
+
+func _fx_lift(_on: bool) -> void:
+	pass
+
+
 func _press_host() -> void:
 	if host != null and not host.disabled:
 		host.pressed.emit()
@@ -205,8 +208,6 @@ func _draw() -> void:
 	var rr := Rect2(Vector2.ZERO, size)
 	var off := disabled or (host != null and host.disabled)
 	var left := rr.size.y * TAG_LEFT_K
-	if _hot and not off:
-		draw_rect(rr.grow(3), Color(Palette.CELL_ACID, 0.55))
 	# the string it hangs on (shop.tag_on)
 	draw_line(Vector2(left * 0.25, rr.size.y * 0.5), Vector2(-left * 0.3, -rr.size.y * 0.6), Color(Palette.PAPER, 0.85), 1.2 * s, true)
 	MainframeArt.draw_h3(self, "tag_short" if off else "tag", rr, TAG_LEFT_PX, TAG_RIGHT_PX)

@@ -24,7 +24,10 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import games  # noqa: E402
+
+ROOT =Path(__file__).resolve().parent.parent.parent
 TOOLS = ROOT / "tools" / "playtest"
 SESSIONS = ROOT / ".playtest_sessions"
 # Per tier: wall-clock minutes and the dollar cap of one tester (the harness stops at either).
@@ -87,7 +90,9 @@ def running_harnesses(batch: str) -> dict[str, int]:
 
 
 def roll(a) -> None:
-    base = [sys.executable, str(TOOLS / "roll_testers.py"), "--batch", a.batch]
+    base = [sys.executable, str(TOOLS / "roll_testers.py"), "--batch", a.batch, "--game", a.game]
+    if a.build:
+        base += ["--build", a.build]
     if a.mix:
         subprocess.run(base + ["--mix", a.mix, "--seed", str(a.seed)], check=True)
     if a.motion:
@@ -108,31 +113,35 @@ def parse_kv(spec: str) -> dict[str, str]:
     return out
 
 
-def start_for(t: dict, build: str | None, starts: dict[str, str] | None = None) -> tuple[str, str]:
+def start_for(t: dict, build: str | None, starts: dict[str, str] | None = None, game: str = games.DEFAULT_GAME) -> tuple[str, str]:
     """(route, start_save) for a tester; ('', '') means it plays everything from the title.
     `starts` (gate profiles) maps a tier, a persona id or 'default' to: title | route:NAME | save:SPEC | auto.
-    A route or save that is not recorded for this build falls back to the title. build=None skips that check (dry run)."""
+    A route or save that is not recorded for this build falls back to the title. build=None skips that check (dry run).
+    `game` v2: route names get the `v2_` prefix (keyboard routes, build-independent) and there is no save library yet,
+    so a `save:` start plays the netrun route instead."""
     sys.path.insert(0, str(TOOLS))
     import routes
     import streamline
 
+    v2 = game != games.V1_GAME
+    to_netrun, cont = games.route_name("to_netrun", game), games.route_name("continue", game)
     spec = (starts or {}).get(t.get("persona", "")) or (starts or {}).get(t["tier"]) or (starts or {}).get("default") or "auto"
     if spec == "title":
         return "", ""
     if spec.startswith("route:"):
-        name = spec[6:]
+        name = games.route_name(spec[6:], game)
         return (name, "") if build is None or routes.load(name, build) else ("", "")
     if spec.startswith("save:"):
-        if build is None or (streamline.pick_save(build, spec[5:]) and routes.load("continue", build)):
-            return "continue", spec[5:]
-        return ("to_netrun", "") if routes.load("to_netrun", build) else ("", "")
+        if not v2 and (build is None or (streamline.pick_save(build, spec[5:]) and routes.load(cont, build))):
+            return cont, spec[5:]
+        return (to_netrun, "") if build is None or routes.load(to_netrun, build) else ("", "")
     if t["tier"] == "novice" or t["focus"] in streamline.FULL_FOCUSES:
         return "", ""
-    spec = LATE_FOCUSES.get(t["focus"])
-    if spec and streamline.pick_save(build, spec) and routes.load("continue", build):
-        return "continue", spec
-    if routes.load("to_netrun", build):
-        return "to_netrun", ""
+    spec = None if v2 else LATE_FOCUSES.get(t["focus"])
+    if spec and streamline.pick_save(build, spec) and routes.load(cont, build):
+        return cont, spec
+    if routes.load(to_netrun, build):
+        return to_netrun, ""
     return "", ""
 
 
@@ -146,7 +155,8 @@ def parse_limits(spec: str) -> dict[str, tuple[int, float]]:
 
 
 def plan_for(testers: list[dict], build: str | None, sessions: Path | None = None, minutes_override: int = 0,
-             starts: dict[str, str] | None = None, limits: dict[str, tuple[int, float]] | None = None) -> list[dict]:
+             starts: dict[str, str] | None = None, limits: dict[str, tuple[int, float]] | None = None,
+             game: str = games.DEFAULT_GAME) -> list[dict]:
     out = []
     for t in testers:
         session = (sessions / t["handle"]) if sessions else Path(t["handle"])
@@ -155,8 +165,8 @@ def plan_for(testers: list[dict], build: str | None, sessions: Path | None = Non
         if minutes_override:  # a shorter box gets a proportionally smaller cap
             cap = round(cap * minutes_override / minutes, 2)
             minutes = minutes_override
-        route, save = start_for(t, build, starts)
-        out.append({"handle": t["handle"], "kind": kind, "minutes": minutes, "cap": cap, "session": session,
+        route, save = start_for(t, build, starts, game)
+        out.append({"handle": t["handle"], "game": game, "kind": kind, "minutes": minutes, "cap": cap, "session": session,
                     "route": route, "save": save, "tier": t["tier"], "focus": t["focus"], "persona": t.get("persona", ""),
                     "done": (session / "session_end.json").exists()})
     # With the automatic start someone always plays the opening; an explicit start is taken as asked.
@@ -168,12 +178,14 @@ def plan_for(testers: list[dict], build: str | None, sessions: Path | None = Non
 def plan(batch: str, minutes_override: int = 0, starts: dict[str, str] | None = None,
          limits: dict[str, tuple[int, float]] | None = None) -> list[dict]:
     m = json.loads((SESSIONS / batch / "batch.json").read_text(encoding="utf-8"))
-    return plan_for(m["testers"], m["build"], SESSIONS / batch, minutes_override, starts, limits)
+    return plan_for(m["testers"], m["build"], SESSIONS / batch, minutes_override, starts, limits, m.get("game", games.DEFAULT_GAME))
 
 
 def launch(t: dict) -> subprocess.Popen:
     cmd = [sys.executable, "-u", str(TOOLS / "harness.py"), "--brief", str(t["session"] / "brief.md"),
            "--minutes", str(t["minutes"]), "--max-usd", str(t["cap"]), "--defer"]
+    if t.get("game", games.DEFAULT_GAME) != games.DEFAULT_GAME:
+        cmd += ["--game", t["game"]]
     if t["kind"] == "motion":
         cmd.append("--motion")
     if t.get("combat_escalation"):
@@ -192,6 +204,11 @@ def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--batch", required=True)
+    ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
+                    help="which game the batch targets (default b: Campaign B). v2: `--game v2 --build game-v2` (tools/playtest/games.py); "
+                         "ignored with --resume, which follows the game the batch was rolled for")
+    ap.add_argument("--build", default="", help="REF the shared game copy is pointed at before rolling (roll_testers --build), "
+                    "e.g. game-v2; empty = the copy as it is")
     ap.add_argument("--mix", default="", help="e.g. novice=3,intermediate=3,expert=1")
     ap.add_argument("--motion", type=int, default=0, help="motion testers to add")
     ap.add_argument("--seed", type=int, default=int(time.time()) % 100000)
@@ -251,13 +268,7 @@ def main() -> int:
             time.sleep(20)  # stagger the game launches
         time.sleep(15)
 
-    for t in plan(a.batch):  # ground truth for combat skill: rebuild every fight from its replay
-        replays = t["session"] / "game" / "saves" / "replays"
-        if replays.is_dir():
-            with open(t["session"] / "replay_audit.log", "w", encoding="utf-8") as f:
-                subprocess.run(["godot", "--headless", "--path", str(ROOT), "-s", "tools/agent/replay_audit.gd", "--",
-                                "in=%s" % replays.resolve().as_posix(), "out=%s" % (t["session"] / "replay_audit.jsonl").resolve().as_posix(),
-                                "tag=%s/%s" % (a.batch, t["handle"])], stdout=f, stderr=subprocess.STDOUT, timeout=900)
+    # v2 port S10: the wheel's fight replays and their audit (tools/agent/replay_audit.gd) are gone with the wheel.
     played = sum(1 for t in plan(a.batch) if t["done"])
     log(a.batch, "play finished: %d session(s), spend $%.2f; judging" % (played, spent(a.batch)))
     if played == 0:

@@ -1,0 +1,28 @@
+{
+ "note": "Defense slots on claimed sites: initSlots / slotCfg / supplyOf / refreshSlots / retakeRisk (code_only campaign.*).",
+ "levers": {
+  "buySlot": 30,
+  "buySlotMax": 2,
+  "buySlotStep": 15,
+  "cellSlots": 6,
+  "reclaimDepth": 3,
+  "slotRule": 1,
+  "slotShare": 0
+ },
+ "slot_kinds": [
+  "TURRET",
+  "FIREWALL",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE"
+ ],
+ "slot_text": {
+  "CACHE": "+2 credits in round 1 (does not guard the site)",
+  "FIREWALL": "a barricade on the site cell; the site is lost once it falls",
+  "NODE": "see one more round of reinforcements (does not guard the site)",
+  "RELAY": "a free shop reroll every round (does not guard the site)",
+  "SPAWNER": "strikes the toughest unit of the biggest wave (does not guard the site)",
+  "TURRET": "a gun beside the site (reach 2); it holds the site until the front is 2 cells past it"
+ }
+}

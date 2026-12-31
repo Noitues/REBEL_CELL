@@ -1,0 +1,1076 @@
+{
+ "note": "duration_rule: decay = loses 1 per tick/turn (see statusEnd in ENGINE_ORDER.md). DEBUFFS = the runner-side debuffs.",
+ "debuffs": [
+  "TRACED",
+  "THROTTLED",
+  "STATIC",
+  "FRAGILE",
+  "JAMMED"
+ ],
+ "statuses": [
+  {
+   "id": "ADAPT",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ADP",
+   "name": "ADAPT",
+   "text": "The wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage.",
+   "text_fn": "$fn:TK.ST.ADAPT.tx",
+   "levers": [
+    "stAdaptCut"
+   ],
+   "init": "",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_corp",
+      "src": "dominant_prev",
+      "add": {
+       "lv": "stAdaptCut",
+       "mul": -1
+      },
+      "min1": true
+     }
+    ]
+   },
+   "state_id": "RESISTANT",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ANTIVIRUS",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ANV",
+   "name": "ANTIVIRUS",
+   "text": "A virus tick on this wheel deals at most 1.",
+   "text_fn": "$fn:TK.ST.ANTIVIRUS.tx",
+   "levers": [
+    "stAntivirus"
+   ],
+   "init": {
+    "lv": "stAntivirus"
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "virus_tick",
+      "src": "virus",
+      "cap": {
+       "lv": "stAntivirus"
+      }
+     }
+    ]
+   },
+   "state_id": "RESISTANT",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BRITTLE",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "BRT",
+   "name": "BRITTLE",
+   "text": "Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.BRITTLE.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.overkill",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self_corp_nb_lowest",
+        "n": {
+         "count": "overkill"
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "WEAKENED",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "CORRODE",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "perm",
+   "icon": "COR",
+   "name": "CORRODE",
+   "text": "Loses 1 integrity per stack at every END TURN (ignores shields) until it is taken.",
+   "text_fn": "$fn:TK.ST.CORRODE.tx",
+   "levers": [
+    "stCorrode"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.ticks",
+      "prio": 2,
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self",
+        "n": {
+         "count": "status_stacks",
+         "st": "CORRODE",
+         "sel": "self",
+         "mul": {
+          "lv": "stCorrode"
+         }
+        },
+        "src": "tick"
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "CORRODE",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "ENRAGE",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "ENR",
+   "name": "ENRAGE",
+   "text": "The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far.",
+   "text_fn": "$fn:TK.ST.ENRAGE.tx",
+   "levers": [
+    "stEnrage"
+   ],
+   "init": 0,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "power_played",
+      "then": [
+       {
+        "op": "status",
+        "sel": "wheel",
+        "st": "ENRAGE",
+        "n": {
+         "lv": "stEnrage"
+        }
+       }
+      ]
+     },
+     {
+      "op": "damage_mod",
+      "stage": "hit0_protocol",
+      "src": "protocol",
+      "add": {
+       "count": "status_stacks",
+       "st": "ENRAGE",
+       "sel": "wheel"
+      }
+     }
+    ]
+   },
+   "state_id": "EMPOWERED",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "EXPOSED",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "EXP",
+   "name": "EXPOSED",
+   "text": "Takes +50% damage from your payloads and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.",
+   "text_fn": "$fn:TK.ST.EXPOSED.tx",
+   "levers": [
+    "stExposedPct"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "prio": 4,
+      "pct": {
+       "lv": "stExposedPct"
+      },
+      "round": "up",
+      "if": {
+       "c": "seg_has_status",
+       "st": "EXPOSED"
+      }
+     },
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "area",
+      "prio": 4,
+      "pct": {
+       "lv": "stExposedPct"
+      },
+      "round": "up",
+      "if": {
+       "c": "seg_has_status",
+       "st": "EXPOSED"
+      }
+     }
+    ]
+   },
+   "state_id": "EXPOSED",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "FOCUS",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "FOC",
+   "name": "FOCUS",
+   "text": "+1 damage on every payload hit per stack, for the rest of the fight.",
+   "text_fn": "$fn:TK.ST.FOCUS.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "prio": 3,
+      "add": {
+       "count": "status_stacks",
+       "st": "FOCUS",
+       "sel": "runner"
+      }
+     }
+    ]
+   },
+   "state_id": "EMPOWERED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "FRAGILE",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "FRG",
+   "name": "FRAGILE",
+   "text": "Segments you take enter with 1 less integrity (at least 1). Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.FRAGILE.tx",
+   "levers": [
+    "stFragile"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "take_hp_add",
+      "n": {
+       "lv": "stFragile",
+       "mul": -1
+      }
+     }
+    ]
+   },
+   "state_id": "EXPOSED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HARDEN",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "HRD",
+   "name": "HARDEN",
+   "text": "Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN.",
+   "text_fn": "$fn:TK.ST.HARDEN.tx",
+   "levers": [
+    "stHarden"
+   ],
+   "init": {
+    "lv": "stHarden"
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 1,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "corp_unhit_turn",
+        "n": {
+         "count": "status_stacks",
+         "st": "HARDEN",
+         "sel": "wheel"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "JAMMED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "JMD",
+   "name": "JAMMED HAND",
+   "text": "You draw 1 fewer payload next turn per stack.",
+   "text_fn": "$fn:TK.ST.JAMMED.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.energy",
+      "then": [
+       {
+        "op": "rule_mod",
+        "rule": "draw_pen_next",
+        "n": {
+         "count": "status_stacks",
+         "st": "JAMMED",
+         "sel": "runner"
+        }
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "JAMMED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "JAMMED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "PLATING",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "PLT",
+   "name": "PLATING",
+   "text": "Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours.",
+   "text_fn": "$fn:TK.ST.PLATING.tx",
+   "levers": [
+    "stPlating"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 2,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_all",
+        "n": {
+         "count": "status_stacks",
+         "st": "PLATING",
+         "sel": "runner",
+         "mul": {
+          "lv": "stPlating"
+         }
+        },
+        "if": {
+         "c": "seg_fresh_free"
+        }
+       }
+      ]
+     },
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "PLATING",
+        "n": -1
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "PWALL",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "PWL",
+   "name": "YOUR WALL",
+   "text": "A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach).",
+   "text_fn": "$fn:TK.ST.PWALL.tx",
+   "levers": [],
+   "init": 0,
+   "ops": {
+    "base": [
+     {
+      "op": "barrier",
+      "for": "corp",
+      "blocks": [
+       "protocol_reach"
+      ],
+      "turns": 1
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "YOURS",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REBOOT",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "count",
+   "icon": "RBT",
+   "name": "REBOOT",
+   "text": "A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1).",
+   "text_fn": "$fn:TK.ST.REBOOT.tx",
+   "levers": [
+    "stRebootTurns"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.status",
+      "prio": 3,
+      "if": {
+       "c": "seg_fresh_free"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "self",
+        "st": "REBOOT",
+        "n": -1
+       },
+       {
+        "op": "branch",
+        "if": {
+         "c": "seg_status_le",
+         "st": "REBOOT",
+         "n": 0
+        },
+        "then": [
+         {
+          "op": "branch",
+          "if": {
+           "c": "seg_both_nb_ours"
+          },
+          "then": [
+           {
+            "op": "status_set",
+            "sel": "self",
+            "st": "REBOOT",
+            "n": 1
+           }
+          ],
+          "else": [
+           {
+            "op": "retake",
+            "sel": "self"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "CHARGED",
+   "state_holder": "YOURS",
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [
+     "IF_POSITION",
+     "IF_LOW"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REBOOTW",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "RBW",
+   "name": "REBOOT",
+   "text": "A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours.",
+   "text_fn": "$fn:TK.ST.REBOOTW.tx",
+   "levers": [
+    "stRebootTurns"
+   ],
+   "init": {
+    "lv": "stRebootTurns"
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "if": {
+       "c": "seg_rebootable"
+      },
+      "then": [
+       {
+        "op": "status_set",
+        "sel": "taken",
+        "st": "REBOOT",
+        "n": {
+         "count": "status_stacks",
+         "st": "REBOOTW",
+         "sel": "wheel"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "CHARGED",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "SEALED",
+   "holder": "seg",
+   "side": "buff",
+   "duration_rule": "seal",
+   "icon": "SEL",
+   "name": "SEALED (quarantined)",
+   "text": "Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after.",
+   "text_fn": "$fn:TK.ST.SEALED.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "immune",
+      "to": [
+       "damage",
+       "status",
+       "take",
+       "target",
+       "protocol",
+       "counter",
+       "tick",
+       "expire",
+       "reseal"
+      ]
+     }
+    ]
+   },
+   "state_id": "SEALED",
+   "state_holder": "YOURS",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHROUD",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "used",
+   "icon": "SHR",
+   "name": "SHROUD",
+   "text": "The next health you would lose is prevented, 1 per stack.",
+   "text_fn": "$fn:TK.ST.SHROUD.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 3,
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "absorb",
+        "n": {
+         "count": "status_stacks",
+         "st": "SHROUD",
+         "sel": "runner"
+        },
+        "consume": true
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "STATIC",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "STA",
+   "name": "STATIC",
+   "text": "Your payload damage is 25% lower (rounded up, never below 1). Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.STATIC.tx",
+   "levers": [
+    "stStaticPct"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "prio": 4,
+      "pct": {
+       "lv": "stStaticPct",
+       "mul": -1
+      },
+      "round": "up",
+      "min1": true,
+      "if": {
+       "c": "runner_has_status",
+       "st": "STATIC"
+      }
+     }
+    ]
+   },
+   "state_id": "WEAKENED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "STUN",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "STN",
+   "name": "STUN",
+   "text": "Its next protocol does not run. It cannot be stunned again for 1 END TURN after that.",
+   "text_fn": "$fn:TK.ST.STUN.tx",
+   "levers": [
+    "stStunCd"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "proto.run",
+      "prio": 3,
+      "then": [
+       {
+        "op": "cancel",
+        "what": "protocol"
+       },
+       {
+        "op": "status_set",
+        "sel": "self",
+        "st": "STUN",
+        "n": 0,
+        "keep": true
+       },
+       {
+        "op": "status_set",
+        "sel": "self",
+        "st": "STUNCD",
+        "n": {
+         "lv": "stStunCd"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "STUN",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_ENEMY_ACTS",
+    "filters": [],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TEMPO",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "TMP",
+   "name": "TEMPO",
+   "text": "The first payload each turn costs 1 less.",
+   "text_fn": "$fn:TK.ST.TEMPO.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "first_in_turn",
+      "add": -1,
+      "floor": 0
+     }
+    ]
+   },
+   "state_id": "HASTED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TETHER",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "TET",
+   "name": "TETHER",
+   "text": "When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left.",
+   "text_fn": "$fn:TK.ST.TETHER.tx",
+   "levers": [
+    "stTetherLink"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.taken",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "self_link",
+        "reach": {
+         "lv": "stTetherLink"
+        },
+        "n": {
+         "count": "hit_dmg"
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "MARKED",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "THORNS",
+   "holder": "runner",
+   "side": "buff",
+   "duration_rule": "perm",
+   "icon": "THN",
+   "name": "THORNS",
+   "text": "A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it).",
+   "text_fn": "$fn:TK.ST.THORNS.tx",
+   "levers": [
+    "stThorns"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "hit.protocol_on_ours",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "attacker",
+        "n": {
+         "count": "status_stacks",
+         "st": "THORNS",
+         "sel": "runner",
+         "mul": {
+          "lv": "stThorns"
+         }
+        },
+        "src": "tether"
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "THROTTLED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "THR",
+   "name": "THROTTLED",
+   "text": "You have 1 less energy next turn per stack.",
+   "text_fn": "$fn:TK.ST.THROTTLED.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.energy",
+      "then": [
+       {
+        "op": "rule_mod",
+        "rule": "energy_pen_next",
+        "n": {
+         "count": "status_stacks",
+         "st": "THROTTLED",
+         "sel": "runner"
+        }
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "THROTTLED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "DRAINED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
+   }
+  },
+  {
+   "id": "TRACED",
+   "holder": "runner",
+   "side": "debuff",
+   "duration_rule": "used",
+   "icon": "TRC",
+   "name": "TRACED",
+   "text": "The next health you lose is doubled, then this clears.",
+   "text_fn": "$fn:TK.ST.TRACED.tx",
+   "levers": [],
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 1,
+      "if": {
+       "c": "prev_gt0"
+      },
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "double"
+       },
+       {
+        "op": "status_set",
+        "sel": "runner",
+        "st": "TRACED",
+        "n": 0
+       }
+      ]
+     }
+    ]
+   },
+   "state_id": "MARKED",
+   "state_holder": "YOU",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WALL",
+   "holder": "wheel",
+   "side": "buff",
+   "icon": "WAL",
+   "name": "WALL",
+   "text": "A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly.",
+   "text_fn": "$fn:TK.ST.WALL.tx",
+   "levers": [],
+   "init": 0,
+   "ops": {
+    "base": [
+     {
+      "op": "barrier",
+      "for": "runner",
+      "blocks": [
+       "spread",
+       "splash",
+       "carry",
+       "tether"
+      ],
+      "turns": 1
+     }
+    ]
+   },
+   "state_id": "GUARDED",
+   "state_holder": "CORP",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WEAKENED",
+   "holder": "seg",
+   "side": "debuff",
+   "duration_rule": "decay",
+   "icon": "WK",
+   "name": "WEAKENED",
+   "text": "Its protocol deals 1 less damage. Stacks = turns left; loses 1 each END TURN.",
+   "text_fn": "$fn:TK.ST.WEAKENED.tx",
+   "levers": [
+    "stWeakDmg"
+   ],
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "proto_out",
+      "src": "protocol",
+      "sel": "self",
+      "add": {
+       "lv": "stWeakDmg",
+       "mul": -1
+      }
+     }
+    ]
+   },
+   "state_id": "WEAKENED",
+   "state_holder": "THEIRS",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

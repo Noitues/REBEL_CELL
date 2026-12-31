@@ -23,13 +23,17 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import random
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import games  # noqa: E402
+
+ROOT =Path(__file__).resolve().parent.parent.parent
+BUILD = Path(os.environ["REBEL_PLAYTEST_BUILD"]) if os.environ.get("REBEL_PLAYTEST_BUILD") else ROOT / ".claude" / "worktrees" / "playtest-build"  # PTB1: same switch as harness.py
 SESSIONS = ROOT / ".playtest_sessions"
 REPORTS = ROOT / "docs" / "playtest" / "claude"
 ROSTER = ROOT / "tools" / "playtest" / "personas.json"
@@ -104,7 +108,8 @@ def pick(rng: random.Random, items: list[dict], wanted: str | None) -> dict:
 
 
 def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list[str],
-               sha: str, session: Path, report: Path, hours: float) -> str:
+               sha: str, session: Path, report: Path, hours: float, game: str = games.DEFAULT_GAME,
+               vocab: list[str] | None = None) -> str:
     bb = "python %s --session %s" % (BLACKBOX.as_posix(), session.as_posix())
     settings = "; ".join(focus["settings"]) if focus["settings"] else "leave every option at its default"
     q = "\n".join("- %s" % x for x in quirks)
@@ -112,13 +117,23 @@ def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list
     tutorial = ("Take the tutorial first (TUTORIAL on the title screen), then start a new campaign."
                 if persona["tutorial"] == "take" else
                 "Skip the tutorial: go straight to NEW CAMPAIGN (you may open it later if you are lost).")
+    if not games.GAMES[game].get("has_tutorial", True):
+        tutorial = "This build has no tutorial: start with NEW CAMPAIGN and learn the game by playing it."
+    elif "tutorial_take" in games.GAMES[game]:  # PTB1: Campaign B's guidance is the first fight, not a title entry
+        tutorial = "Start with NEW CAMPAIGN. " + games.GAMES[game]["tutorial_take" if persona["tutorial"] == "take" else "tutorial_skip"]
     tier = persona["tier"]
+    template = games.template_path(game)
+    build_name = games.GAMES[game]["build_name"]
+    words = ""
+    if vocab:  # names of things on the screen, for the report: never rules (the tester stays black-box)
+        words = ("\n- Names you will see on the screen (use them in the report when you meet them): "
+                 + ", ".join(vocab) + ". What they do, you learn from the game.")
     return f"""# Playtester brief — {handle} ({batch})
 
 You are **{handle}**, a human playtester. You have never seen this game's code, design
-documents or files and you never will: you only see the screen and use the mouse and
-keyboard. Your agent rules (`.claude/agents/playtester.md`) say how; this brief says who
-you are and what to play.
+documents or files and you never will: you only see the screen and choose game moves
+(no mouse, no keyboard). Your agent rules (`.claude/agents/playtester.md`) say how; this
+brief says who you are and what to play.
 
 ## Who you are: {persona['label']}
 Skill tier: {tier}
@@ -138,8 +153,8 @@ Focus questions to answer in section 5 of the report:
 {fq}
 
 ## What to play
-- The game is REBEL_CELL, build `main @ {sha[:8]}`, a cyberpunk roguelite deckbuilder.
-  That sentence is all you know about it; learn the rest from the game.
+- The game is REBEL_CELL, build `{build_name} @ {sha[:8]}`, a cyberpunk roguelite deckbuilder.
+  That sentence is all you know about it; learn the rest from the game.{words}
 - Settings before you start: {settings}.
 - {tutorial}
 - Play **one full campaign from NEW CAMPAIGN to its end screen: won, lost, or truly stuck**.
@@ -147,26 +162,28 @@ Focus questions to answer in section 5 of the report:
 - Time box: {hours:g} hours of wall-clock play. If it runs out, use the in-game Quit (the
   game saves), and report INCOMPLETE with how far you got.
 
-## Your tools (Bash, exactly these; coordinates are pixels of the 1280x720 screenshot)
+## Your tools (Bash, exactly these)
 ```
 {bb} start --private-copy --project {BUILD.as_posix()}
-{bb} shot [--grid]            # look (add --grid when you need coordinates)
-{bb} move X Y                 # hover (tooltips)
-{bb} click X Y [--right] [--double]
-{bb} key NAME [NAME ...]      # e.g. space, esc, enter, tab, q, e, z, ctrl+z, x
-{bb} type "text"
-{bb} scroll X Y N             # N>0 up, N<0 down
-{bb} wait SECONDS             # let animations/raid playouts run (max 30 per call)
+{bb} shot                     # look
+{bb} moves                    # every move you can make on this screen: id, the screen's words, [arguments], (preview)
+{bb} act ID [NAME=VALUE ...]  # make that move (a move with arguments takes one of each listed value)
+{bb} wait SECONDS             # a screen that says it is waiting (raid playouts, transitions); max 30 per call
 {bb} status                   # running? minutes since start, shot count
 {bb} stop                     # only at the very end
 ```
-Every action prints the path of a fresh screenshot: Read it to see the result.
+Every `act` prints what happened and the path of a fresh screenshot: Read it to see the result.
+
+Game moves (designer ruling 2026-11-01): the screenshot shows you the board (cards, numbers, rings, rooms); `moves` is every
+move you can make, in the screen's own words, and `act ID` makes it through the game's own rules. Run `moves` after every
+screen change. There is no mouse and no keyboard: clicks, keys and hit areas are tested separately, so never report them. A
+listed move that answers NOTHING CHANGED is a real game bug.
 
 ## Your files
 - Session folder: `{session.as_posix()}` (shots/, actions.log, godot.log).
 - Journal (your memory, keep it current): `{(session / 'journal.md').as_posix()}`
 - Report (the deliverable): `{report.as_posix()}`, from the template
-  `{TEMPLATE.relative_to(ROOT).as_posix()}`.
+  `{template.relative_to(ROOT).as_posix()}`.
 """
 
 
@@ -182,6 +199,9 @@ def main() -> int:
     ap.add_argument("--hours", type=float, default=4.0, help="wall-clock time box per tester")
     ap.add_argument("--build", metavar="REF", help="point the shared game copy at REF and import it first")
     ap.add_argument("--godot", default="godot")
+    ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
+                    help="which game the batch targets: b (Campaign B, default) or v2 (point --build at game-v2); sets the roster "
+                         "overlay, vocabulary, report template and route names (tools/playtest/games.py)")
     a = ap.parse_args()
 
     if a.build:
@@ -192,7 +212,9 @@ def main() -> int:
 
     seed = a.seed if a.seed is not None else int(dt.datetime.now().timestamp())
     rng = random.Random("%s/%d" % (a.batch, seed))
-    roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    raw_roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    roster = games.apply_roster(raw_roster, a.game)
+    vocab = games.vocabulary(raw_roster, a.game)
     handles = list(roster["handles"])
     rng.shuffle(handles)
     batch_dir = SESSIONS / a.batch
@@ -230,7 +252,7 @@ def main() -> int:
         report = REPORTS / a.batch / ("%s.md" % handle)
         report.parent.mkdir(parents=True, exist_ok=True)
         brief = session / "brief.md"
-        brief.write_text(brief_text(a.batch, handle, persona, focus, quirks, sha, session, report, a.hours),
+        brief.write_text(brief_text(a.batch, handle, persona, focus, quirks, sha, session, report, a.hours, a.game, vocab),
                          encoding="utf-8")
         manifest.append({"handle": handle, "persona": persona["id"], "tier": persona["tier"], "focus": focus["id"],
                          "quirks": quirks, "brief": brief.as_posix(), "report": report.as_posix()})
@@ -239,7 +261,7 @@ def main() -> int:
     earlier = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else {}
     rolls = earlier.get("rolls", []) + [{"seed": seed, "mix": a.mix or "", "count": a.count,
                                          "rolled": dt.datetime.now().isoformat(timespec="seconds")}]
-    mf.write_text(json.dumps({"batch": a.batch, "build": sha, "rolls": rolls,
+    mf.write_text(json.dumps({"batch": a.batch, "build": sha, "game": a.game, "rolls": rolls,
                               "testers": earlier.get("testers", []) + manifest}, indent=1), encoding="utf-8")
     print("seed: %d | build: %s | %d tester(s) in %s" % (seed, sha[:8], a.count, batch_dir.as_posix()))
     return 0

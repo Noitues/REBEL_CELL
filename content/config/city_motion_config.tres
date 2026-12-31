@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_cfg")
+aviation_count = 0

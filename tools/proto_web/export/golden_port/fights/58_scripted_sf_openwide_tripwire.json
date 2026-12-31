@@ -1,0 +1,78 @@
+{
+ "kind": "fight",
+ "id": "sf-openwide-tripwire",
+ "scenario": null,
+ "name": "sf-openwide-tripwire",
+ "spec": {
+  "arch": "firewall",
+  "cls": "SAPPER",
+  "deck": [
+   "OPENWIDE",
+   "TRIPWIRE",
+   "EXPOSE",
+   "PROBE",
+   "HIJACK"
+  ],
+  "implants": [],
+  "kind": "fight",
+  "level": 3,
+  "seed": 7108,
+  "tier": 2
+ },
+ "driver": {
+  "scripted": true,
+  "script": [
+   "p:OPENWIDE",
+   "end",
+   "p:TRIPWIRE",
+   "turns:4"
+  ],
+  "purpose": "OPENWIDE, TRIPWIRE"
+ },
+ "rng": {
+  "streams": [
+   "fight",
+   "fight spin (per turn)",
+   "fight escalation order"
+  ],
+  "seeds": {
+   "fight_seed": 504523679,
+   "fight_state_at_start": -1188807834
+  }
+ },
+ "moves": [
+  "play:0",
+  "end",
+  "play:1",
+  "play:0@1",
+  "play:0@1",
+  "end",
+  "continue"
+ ],
+ "coverage_tags": [
+  "arch:firewall",
+  "card:EXPOSE",
+  "card:OPENWIDE",
+  "card:PROBE",
+  "card:TRIPWIRE",
+  "out:won",
+  "seg:CACHE",
+  "seg:FIREWALL",
+  "seg:ICE",
+  "seg:NODE",
+  "seg:RELAY",
+  "seg:TURRET",
+  "st:EXPOSED",
+  "up:base"
+ ],
+ "known_defects": [],
+ "steps": [
+  {"move":"play:0","forecast":null,"digest":{"screen":"fight","turn":1,"rot":0,"energy":1,"phase":"play","outcome":"","health":[34,34],"segments":["u:NODE:7:0:","c:FIREWALL:7:0:EXPOSED=2","c:NODE:7:0:EXPOSED=2","c:FIREWALL:7:0:EXPOSED=2","c:NODE:7:0:EXPOSED=2","c:ICE:9:0:EXPOSED=2","c:TURRET:8:0:EXPOSED=2","c:CACHE:5:0:EXPOSED=2","c:RELAY:7:0:EXPOSED=2","c:NODE:7:0:EXPOSED=2","c:FIREWALL:7:0:EXPOSED=2","c:TURRET:8:0:EXPOSED=2"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":["22:TRIPWIRE","23:EXPOSE","24:PROBE","25:HIJACK"],"draw_pile":[],"discard_pile":[21],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — END TURN: owned 1→1, health 34→34 (no segment of yours is retaken, no trace)","digest":{"screen":"fight","turn":2,"rot":2,"energy":3,"phase":"play","outcome":"","health":[34,34],"segments":["u:NODE:1:0:","c:FIREWALL:7:0:EXPOSED=1","c:NODE:9:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:ICE:9:0:EXPOSED=1","c:TURRET:8:0:EXPOSED=1","c:CACHE:5:0:EXPOSED=1","c:RELAY:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:TURRET:9:0:EXPOSED=1"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":["23:EXPOSE","22:TRIPWIRE","24:PROBE","21:OPENWIDE","25:HIJACK"],"draw_pile":[],"discard_pile":[],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:1","forecast":null,"digest":{"screen":"fight","turn":2,"rot":2,"energy":1,"phase":"play","outcome":"","health":[34,34],"segments":["u:NODE:1:0:","c:FIREWALL:7:0:EXPOSED=1","c:NODE:9:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:ICE:9:0:EXPOSED=1","c:TURRET:8:0:EXPOSED=1","c:CACHE:5:0:EXPOSED=1","c:RELAY:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:TURRET:9:0:EXPOSED=1"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":["23:EXPOSE","24:PROBE","21:OPENWIDE","25:HIJACK"],"draw_pile":[],"discard_pile":[22],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[{"i":1,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":2,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":3,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":4,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":5,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":6,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":7,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":8,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":9,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":10,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":11,"left":1,"dmg":8,"sp":0,"k":"bomb"}],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@1","forecast":null,"digest":{"screen":"fight","turn":2,"rot":2,"energy":0,"phase":"play","outcome":"","health":[34,34],"segments":["u:NODE:1:0:","c:FIREWALL:7:0:EXPOSED=3","c:NODE:9:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:ICE:9:0:EXPOSED=1","c:TURRET:8:0:EXPOSED=1","c:CACHE:5:0:EXPOSED=1","c:RELAY:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:TURRET:9:0:EXPOSED=1"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":["24:PROBE","21:OPENWIDE","25:HIJACK"],"draw_pile":[],"discard_pile":[22,23],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[{"i":1,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":2,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":3,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":4,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":5,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":6,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":7,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":8,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":9,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":10,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":11,"left":1,"dmg":8,"sp":0,"k":"bomb"}],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"play:0@1","forecast":null,"digest":{"screen":"fight","turn":2,"rot":2,"energy":0,"phase":"play","outcome":"","health":[34,34],"segments":["u:NODE:1:0:","c:FIREWALL:7:0:EXPOSED=4","c:NODE:9:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:ICE:9:0:EXPOSED=1","c:TURRET:8:0:EXPOSED=1","c:CACHE:5:0:EXPOSED=1","c:RELAY:7:0:EXPOSED=1","c:NODE:8:0:EXPOSED=1","c:FIREWALL:7:0:EXPOSED=1","c:TURRET:9:0:EXPOSED=1"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":["21:OPENWIDE","25:HIJACK"],"draw_pile":[],"discard_pile":[22,23,24],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[{"i":1,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":2,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":3,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":4,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":5,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":6,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":7,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":8,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":9,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":10,"left":1,"dmg":8,"sp":0,"k":"bomb"},{"i":11,"left":1,"dmg":8,"sp":0,"k":"bomb"}],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"end","forecast":"end — END TURN: owned 1→12 WIN, health 34→34 (no segment of yours is retaken, no trace)","digest":{"screen":"fight","turn":3,"rot":0,"energy":3,"phase":"play","outcome":"won","health":[34,34],"segments":["u:NODE:1:0:","u:FIREWALL:2:0:","u:NODE:2:0:","u:FIREWALL:2:0:","u:NODE:2:0:","u:ICE:2:0:","u:TURRET:2:0:","u:CACHE:2:0:","u:RELAY:2:0:","u:NODE:2:0:","u:FIREWALL:2:0:","u:TURRET:2:0:"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":[],"draw_pile":[],"discard_pile":[22,23,24,21,25],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}},
+  {"move":"continue","forecast":null,"digest":{"screen":"reward","heat":0,"hq":[20,20],"credits":0,"step":0,"result":null,"end_kind":null,"safety_net":true,"imps":[],"hacks":[],"kit":{},"ops_unlocked":["SAPPER","GUNNER"],"lost_ops":[],"crew":[{"cs":"Fuse","cls":"SAPPER","lv":3,"xp":19,"traits":["GHOST","MASTER"],"tal":[],"deck":{"n":5,"h":"debead09"}},{"cs":"Rook","cls":"GUNNER","lv":1,"xp":0,"traits":["COOLHAND","INVESTOR"],"tal":[],"deck":{"n":10,"h":"b98ceb84"}}],"sites":"A1:open:0,A2:locked:0,A3:open:0,B1:open:0,B2:locked:0,B3:locked:0,C1:open:0,C2:locked:0,C3:locked:0,D1:open:0,D2:locked:0,D3:locked:0,E1:open:0,E2:locked:0,E3:locked:0,HQ:locked:0","fights_n":2,"raids_n":0,"moves":7,"stations":{"at":{"1":"HQ","2":"HQ"},"last":1,"paid":0,"launches":{},"regroup":[],"adv":null,"n":{"advance":0,"evac":0,"fallback":0,"launch":1,"moveCr":0,"moveFree":0,"moveHeat":0,"remote":0}},"last":"won","last_fight":{"screen":"fight","turn":3,"rot":0,"energy":3,"phase":"play","outcome":"won","health":[34,34],"segments":["u:NODE:1:0:","u:FIREWALL:2:0:","u:NODE:2:0:","u:FIREWALL:2:0:","u:NODE:2:0:","u:ICE:2:0:","u:TURRET:2:0:","u:CACHE:2:0:","u:RELAY:2:0:","u:NODE:2:0:","u:FIREWALL:2:0:","u:TURRET:2:0:"],"pointers":[0,4,8],"intent":[2,-2,3,2,3,-2,1,2],"intent2":[0,0,0,0,0,0,0,0],"hand":[],"draw_pile":[],"discard_pile":[22,23,24,21,25],"exhaust_pile":[],"runner_status":{},"corp_status":{},"marks":{},"charges":[],"walls":[],"player_walls":[],"sealed":[],"disarm":[],"perm_disarm":[],"plan_step":null,"chain":0,"esc_steps":0,"powers":{}}}}
+ ]
+}

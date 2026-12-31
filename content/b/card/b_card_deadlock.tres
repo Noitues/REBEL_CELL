@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="BCardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_card_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "DEADLOCK"
+cost = 1
+cost_up1 = 1
+cost_up2 = -1
+cost_x = false
+cost_x_up1 = false
+target = "none"
+archetype = "chain"
+archetype_name = "Fire"
+rarity = "common"
+kind = "DISABLE"
+exhaust = false
+junk = false
+unique = false
+one_per_cell = false
+inn = false
+classes = PackedStringArray("HACKER")
+neutral = false
+in_pool = true
+builds = PackedStringArray("DISABLE")
+builds_v18 = PackedStringArray("DISABLE")
+price_credits = 8
+text_base = "3 damage to every corp segment whose protocol is switched off this END TURN (scrambled, disarmed, stunned, or all of them under JAM). Partners: SCRAMBLE, SHOCK, JAM, DISARM."
+text_up1 = "4 damage to every corp segment whose protocol is switched off this END TURN (scrambled, disarmed, stunned, or all of them under JAM). Partners: SCRAMBLE, SHOCK, JAM, DISARM."
+text_up2 = "4 damage to every corp segment whose protocol is switched off this END TURN (scrambled, disarmed, stunned, or all of them under JAM). Partners: SCRAMBLE, SHOCK, JAM, DISARM. ++: draw a payload."
+has_ok_rule = true
+has_why = true
+nm = ""
+ops = {
+"base": [{
+"n": {
+"add": 0,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}],
+"up1": [{
+"n": {
+"add": 1,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}],
+"up2": [{
+"n": {
+"add": 1,
+"lv": "b18Deadlock"
+},
+"op": "hit",
+"sel": "corp_switched_off"
+}, {
+"n": 1,
+"op": "draw"
+}]
+}
+ops_ok = [[{
+"c": "exists",
+"sel": "corp_switched_off"
+}], [{
+"c": "exists",
+"sel": "corp_switched_off"
+}], [{
+"c": "exists",
+"sel": "corp_switched_off"
+}]]
+ops_power = []
+ops_tags = PackedStringArray()
+tags = PackedStringArray()
+ops_tgt_hp_max = []
+why = "no corp segment is switched off this END TURN (SCRAMBLE, DISARM, SHOCK or JAM first)"
+up2_rider = "draw"
+unique_def = {}
+rarity5 = "COMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
+id = &"b_card_deadlock"
+proto_id = "DEADLOCK"

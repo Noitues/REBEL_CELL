@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="DefaceLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b/deface_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vinyl_ours = Color(0.831373, 1, 0, 1)
+vinyl_dot = Color(0.639216, 0.8, 0, 1)
+enamel_corp = Color(0.180392, 0.211765, 0.25098, 1)
+enamel_bevel = Color(0.278431, 0.321569, 0.368627, 1)
+enamel_rim = Color(0.184314, 0.639216, 0.603922, 1)
+enamel_lid = Color(0.105882, 0.12549, 0.152941, 1)
+enamel_steel = Color(0.603922, 0.65098, 0.698039, 1)
+steel_px = 9.0
+dot_step = 14.0
+dot_px = 1.6
+die_cut = Color(0.984314, 0.972549, 0.94902, 1)
+keyline = Color(0.0431373, 0.0431373, 0.0627451, 1)
+keyline_px = 2.0
+engraved = Color(0.784314, 0.823529, 0.862745, 1)
+ink_on_vinyl = Color(0.164706, 0.101961, 0.133333, 1)
+die_cut_share = 0.14
+die_cut_max = 12.0
+status_px = 14
+status_inset = 20.0
+status_colors = {
+"BLOCK": Color(0.239216, 0.482353, 1, 1),
+"BOMB": Color(0.603922, 0.627451, 0.666667, 1),
+"LOCK": Color(0.239216, 0.482353, 1, 1),
+"MARK": Color(1, 0.415686, 0.239216, 1),
+"SEALED": Color(0.239216, 0.482353, 1, 1),
+"SHROUD": Color(0.435294, 0.847059, 1, 1),
+"STUN": Color(1, 0.886275, 0, 1),
+"TRACED": Color(1, 0.603922, 0.180392, 1),
+"VIRUS": Color(0.298039, 0.85098, 0.392157, 1)
+}
+status_buff = Color(0.239216, 0.482353, 1, 1)
+status_debuff = Color(1, 0.239216, 0.658824, 1)
+value_modes = {
+"": "stacks",
+"count": "turns",
+"decay": "turns",
+"perm": "stacks",
+"seal": "turns",
+"used": "stacks"
+}
+value_mode_ids = {
+"MARK": "none",
+"STUNCD": "none",
+"TRACED": "none"
+}
+value_gap = 8.0
+plank_size = Vector2(64, 14)
+plank_color = Color(1, 0.239216, 0.658824, 1)
+tilt_max_deg = 8.0
+gloss_alpha = 0.22
+gloss_share = 0.38
+kind_shapes = {
+"ATTACK": "burst",
+"BLOCK": "shield",
+"CHAIN": "wriggle",
+"DELAY": "bomb",
+"FIRE": "burst",
+"POS": "spin",
+"SPLASH": "burst",
+"VIRUS": "wriggle"
+}
+kind_colors = {
+"ATTACK": Color(1, 0.239216, 0.658824, 1),
+"BLOCK": Color(0.361, 0.58, 0.957, 1),
+"CHAIN": Color(0.298039, 0.85098, 0.392157, 1),
+"DELAY": Color(0.603922, 0.627451, 0.666667, 1),
+"DISABLE": Color(0.690196, 0.486275, 1, 1),
+"DRAW": Color(1, 0.886275, 0, 1),
+"ENERGY": Color(1, 0.886275, 0, 1),
+"FIRE": Color(1, 0.239216, 0.658824, 1),
+"MARK": Color(1, 0.415686, 0.239216, 1),
+"POS": Color(0.706, 0.675, 0.988, 1),
+"POWER": Color(1, 0.603922, 0.180392, 1),
+"SPLASH": Color(1, 0.239216, 0.658824, 1),
+"VIRUS": Color(0.298039, 0.85098, 0.392157, 1)
+}
+kind_default = Color(0.690196, 0.486275, 1, 1)
+plate_aimed = Color(0.184314, 0.827451, 0.768627, 1)
+plate_free = Color(0.72549, 0.635294, 1, 1)
+cost_dot = Color(1, 0.886275, 0, 1)
+cost_dot_off = Color(0.541176, 0.560784, 0.6, 1)
+cost_dot_px = 13.0
+name_px = 22
+plate_px = 12
+key_px = 12
+disabled_alpha = 0.8
+held_at = Vector2(850, 96)
+held_lift = 8.0
+peel_curl = 0.22
+bob_px = 2.0
+bob_period = 2.4
+slap_squash = Vector2(1.13, 0.86)
+pencil_step = 18
+pencil_num_step = 15
+cost_pen_step = 30
+cost_pen_color = Color(0.121569, 0.309804, 0.74902, 1)
+pencil_big_step = 30
+mark_radius = 150.0
+mark_arrow_px = 18.0
+loop_radius = 48.0
+loop_refused_alpha = 0.4
+backdrop_dim = 0.78
+glass_alpha = 0.94
+glyph_px = 26.0
+glyph_in = 20.0
+rim_notch_deg = 3.0
+armed_tick_share = 0.6
+armed_tick_in = 10.0
+armed_tick_px = 5.0
+acting_outline = Color(1, 0.239216, 0.658824, 1)
+acting_outline_px = 5.0
+acting_outline_grow = 5.0
+pick_radius = 52.0
+slash_radius = 50.0
+step_circle_px = 19.0
+step_stagger = 22.0
+win_ring_pad = 26.0
+replay_step_s = 0.7
+bits_color = Color(0.184314, 0.827451, 0.768627, 1)
+bits_count = 14
+bits_px = Vector2i(19, 25)
+bits_hot_s = 0.08
+hub_health_r = 62.0
+hub_ram_r = 41.0
+hub_ring_gap_deg = 3.0
+stamp_px = 34
+stamp_win = Color(1, 0.886275, 0, 1)
+stamp_loss = Color(1, 0.109804, 0.172549, 1)

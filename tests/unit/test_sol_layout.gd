@@ -83,36 +83,21 @@ func test_other_territories_are_untouched() -> void:
 		assert_eq(var_to_str(a["plazas"]), var_to_str(b["plazas"]), "the HQ plazas are identical")
 
 
+## COV1 (designer 2026-11-23, "Only park is the Solace HQ round park ... treat Solace park like NYC central park"; the WIP turned
+## `city_sol_park_blocks` off): the park holds no blocks any more, only the Site buildings (one lot each, at least the least storeys);
+## the HQ stands on its plaza. Was: blocks of two to three lots, about half the A2 Solace height.
 func test_blocks_are_two_to_three_lots_and_low() -> void:
 	var fl := NetrunArtUnits.floor_bu()
+	assert_false(_on.city_sol_park_blocks, "the shipped park lays no blocks")
 	for s in SEEDS:
 		var plan := CityPlan.for_seed(s)
 		var a := _lots(s, _on)
-		var b := _lots(s, _off)
-		var cells := _sol_cells(plan, a)
-		assert_gt(cells.size(), 10, "seed %d has Solace blocks" % s)
-		var bl := _on.city_sol_block_lots
-		var sum_on := 0.0
-		for c: Dictionary in cells:
+		for c: Dictionary in _sol_cells(plan, a):
 			var cell: Rect2i = c["cell"]
-			if plan.a2_sites.has(cell.position):
-				assert_eq(cell.size, Vector2i.ONE, "a Site lot keeps its one-lot building")
-			else:
-				assert_true(cell.size.x >= bl.x and cell.size.x <= bl.y and cell.size.y >= bl.x and cell.size.y <= bl.y,
-					"seed %d block %s is %d..%d lots a side" % [s, cell, bl.x, bl.y])
+			assert_true(plan.a2_sites.has(cell.position), "seed %d: %s in the park is a Site's building" % [s, cell])
+			assert_eq(cell.size, Vector2i.ONE, "seed %d: a Site lot keeps its one-lot building" % s)
 			assert_gte(_top_bu(c), float(_on.city_sol_min_floors) * fl - 0.001, "seed %d: %s stands at least %d storeys" % [s, cell, _on.city_sol_min_floors])
-			sum_on += _top_bu(c)
-		var sum_off := 0.0
-		var cells_off := _sol_cells(plan, b)
-		for c: Dictionary in cells_off:
-			sum_off += _top_bu(c)
-		assert_lt(sum_on / cells.size(), 0.62 * sum_off / cells_off.size(), "seed %d: about half the A2 Solace height" % s)
-		# two blocks never touch (a lawn gap), Site cells included
-		for x in cells.size():
-			for y in range(x + 1, cells.size()):
-				var p: Rect2i = cells[x]["cell"]
-				var q: Rect2i = cells[y]["cell"]
-				assert_false(p.grow(_on.city_sol_gap_lots - 1).intersects(q), "seed %d: %s and %s are a lot apart" % [s, p, q])
+
 
 
 func test_one_park_no_interior_street() -> void:
@@ -149,12 +134,7 @@ func test_park_data() -> void:
 		var outline: Array = park["outline"]
 		assert_gt(outline.size(), 0)
 		assert_false(bool(outline[0]["hole"]), "the largest loop is the outer boundary")
-		# the outline stays off other territories' buildings
-		for lp: Dictionary in outline:
-			for p: Vector2 in lp["points"]:
-				var l := Vector2i(p.floor())
-				if (a["rect"] as Rect2i).has_point(l) and plan.a2.territory(l.x, l.y) != TERR:
-					assert_ne(_kind(a, l), CityA2Builder.K_BUILDING, "seed %d: the outline reaches no other territory's building (%s)" % [s, l])
+		# the outline may touch other territories' buildings (designer 2026-11-22: ok as is)
 		var paths: Array = park["paths"]
 		var lanes := 0
 		for p: Dictionary in paths:
@@ -200,7 +180,7 @@ func test_plinth_circle_is_clear_and_stairs_land_on_paths() -> void:
 		var hq: Rect2i = plan.hq_rects(NeonCity.HQ_LOTS)[TERR]
 		var centre := Vector2(hq.position) + Vector2(hq.size) * 0.5
 		var pl: Dictionary = (a["solace"] as Dictionary)["plinth"]
-		assert_almost_eq(float(pl["radius_bu"]), _on.city_sol_plinth_r_bu, 0.001)
+		assert_almost_eq(float(pl["radius_bu"]), _on.bu(_on.city_sol_plinth_r_m), 0.001)
 		var r_l := float(pl["radius_bu"]) / lot_bu
 		# the circle fits the HQ rect grown by the NA-11c zone (2 lots)
 		assert_lte(r_l, float(hq.size.x) * 0.5 + 2.0, "the plinth fits the HQ zone")
@@ -233,7 +213,7 @@ func test_section_is_deterministic_and_plan_bu() -> void:
 	assert_eq(JSON.stringify(a), JSON.stringify(b), "same seed, same section")
 	for k in ["outline", "paths", "ponds", "lots", "plinth"]:
 		assert_true(a.has(k), k)
-	assert_eq(float(a["plinth"]["radius"]), _on.city_sol_plinth_r_bu)
+	assert_almost_eq(float(a["plinth"]["radius"]), _on.bu(_on.city_sol_plinth_r_m), 0.001)
 	assert_eq(plan.city_sections(6.0, CityView3D.CONFIG.district_centre).has("solace_park"), true)
 
 

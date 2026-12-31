@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BBuildData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_build_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+class_id = "FIXER"
+plan = "Play powers early and let them run the fight."
+weak = "Weak opening turns; a NULL FIELD turns powers off."
+counter = "null"
+capstone = "CONVERGENCE"
+answers = PackedStringArray("SCRAMBLE", "OVERLOAD", "BLACKOUT")
+cards = PackedStringArray("FOOTHOLD", "TWIN", "SLIPSTREAM", "SYSCALL", "FEEDBACK", "CONVERGENCE", "CATALYST", "OVERWATCH", "TEMPOENGINE", "METRONOME")
+imps = PackedStringArray("POWERCELL", "OVERSEER", "THORNCOAT")
+payoff = PackedStringArray("CONVERGENCE")
+scaling = PackedStringArray("CATALYST", "OVERWATCH", "FEEDBACK", "FOOTHOLD", "TWIN", "SLIPSTREAM")
+setup = PackedStringArray("SYSCALL")
+tal = PackedStringArray()
+v18b_cards = PackedStringArray("CATALYST", "OVERWATCH", "TEMPOENGINE")
+implant_up_text = "start with SHROUD 1"
+implant_up_ops = {
+"base": [{
+"n": 1,
+"op": "start_status",
+"sel": "runner",
+"st": "SHROUD"
+}]
+}
+id = &"b_build_power"
+proto_id = "POWER"

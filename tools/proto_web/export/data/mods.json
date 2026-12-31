@@ -1,0 +1,425 @@
+{
+ "note": "A mod fits a shooting weapon (REACH: also jamming). Price modCostS. Fit / strip: fitMod / stripMod.",
+ "mods": [
+  {
+   "id": "ANTIAIR",
+   "cost": 2,
+   "n": "Flak Rounds",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.ANTIAIR.tx",
+    "text": "+2 damage on flying and fast units. Partners: WIDE, BANK (cheap shots), a swarm answer."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "skeet_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [
+    "FAST",
+    "FLYING"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "ANTIARM",
+   "cost": 3,
+   "n": "Tungsten Rounds",
+   "rar": 2,
+   "tx": {
+    "$fn": "$fn:AM.MODS.ANTIARM.tx",
+    "text": "+2 damage on Heavies and Riots. Partners: WIDE vs Armored, BRAWLER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "tank_dmg",
+      "mode": "add",
+      "n": 2
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [
+    "ARMOR"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BELT",
+   "cost": 2,
+   "n": "Belt Feed",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.BELT.tx",
+    "text": "+1 shot a tick (every cheap automatic weapon gains most). Partners: WIDE (one on each weapon), VOLLEY, AKIMBO, BANK."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shots",
+      "mode": "add",
+      "n": {
+       "lv": "mdBelt"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CHOKE",
+   "cost": 3,
+   "n": "Chokepoint Sights",
+   "rar": 2,
+   "tx": {
+    "$fn": "$fn:AM.MODS.CHOKE.tx",
+    "text": "+1 damage a hit while its operator stands within 1 cell of a crossing or chokepoint (the grid pays). Partners: FORTRESS, BRAWLER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdChoke"
+      },
+      "if": {
+       "c": "r_near_x"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_RANGE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "HOT",
+   "cost": 3,
+   "n": "Hot Load",
+   "rar": 2,
+   "tx": {
+    "$fn": "$fn:AM.MODS.HOT.tx",
+    "text": "+1 damage a hit: twice an SMG or Drone shot, so armor 1 stops nothing. Partners: WIDE (many weapons, one mod each), BULLET HOSE, SCRAPPER."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdHot"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "OPENER",
+   "cost": 4,
+   "n": "Hair Trigger",
+   "rar": 3,
+   "tx": {
+    "$fn": "$fn:AM.MODS.OPENER.tx",
+    "text": "Its first shot each round deals ×2. Partners: TALL, NEST (one big opening shot), COOL HAND."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "opener_mul",
+      "mode": "set",
+      "n": {
+       "lv": "mdOpenMul"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [
+    "MARK"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "REACH",
+   "cost": 2,
+   "n": "Long Barrel",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.REACH.tx",
+    "text": "+1 reach (any shooting or jamming weapon). Partners: NEST, LOCKDOWN."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 1
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [
+    "DRAW"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SHRED",
+   "cost": 3,
+   "n": "Shred Rounds",
+   "rar": 2,
+   "tx": {
+    "$fn": "$fn:AM.MODS.SHRED.tx",
+    "text": "Each hit strips 1 armor from the unit for the round (the next shot from anyone does more). Partners: WIDE, LOCKDOWN."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shred",
+      "mode": "max",
+      "n": {
+       "lv": "mdShred"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "VIRUS"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [
+    "EXPOSED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SLOW",
+   "cost": 2,
+   "n": "Sticky Rounds",
+   "rar": 1,
+   "tx": {
+    "$fn": "$fn:AM.MODS.SLOW.tx",
+    "text": "Every unit it hits skips its next 1 move. Partners: SHOCK, MINE, a TAR pile-up; KILLZONE."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "max",
+      "n": {
+       "lv": "mdSlow"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [
+    "JAM"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SOLO",
+   "cost": 4,
+   "n": "Lone Wolf Rig",
+   "rar": 3,
+   "tx": {
+    "$fn": "$fn:AM.MODS.SOLO.tx",
+    "text": "+2 damage a hit while no other operator stands within 2 cells. Partners: NEST, the LONER trait."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "dmg",
+      "mode": "add",
+      "n": {
+       "lv": "mdSolo"
+      },
+      "if": {
+       "c": "r_alone"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "SPLASH",
+   "cost": 4,
+   "n": "Scatter Round",
+   "rar": 3,
+   "tx": {
+    "$fn": "$fn:AM.MODS.SPLASH.tx",
+    "text": "Its shots become a splash on the target cell (a splash weapon gets +1 splash damage). Partners: KILLZONE, WIDE, RESONANCE."
+   },
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "splash_add",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [
+    "BLAST"
+   ],
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  }
+ ]
+}

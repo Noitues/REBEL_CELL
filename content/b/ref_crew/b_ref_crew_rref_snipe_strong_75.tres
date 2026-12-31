@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="BRefCrewData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_ref_crew_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "Reference crew: SNIPE kill box, STRONG, Heat 75"
+crew_kind = "raid"
+group = "rref"
+text = "A mended wall holds the front unit; two snipers kill the pinned front, the dying unit staggers the file. Chain: PIN + SNIPE (+ BLOCK + MEND). STRONG: Fixer BAR*3, Gunner RAIL*4+OPENER, Gunner MRK*3+REACH; devices DRONE, SENTRY, TAR; bag BELT; 1 raid credits left. Budget assumed 40 credits put into the crew by this raid."
+spec = {
+"bag": ["BELT"],
+"crew": [{
+"cls": "FIXER",
+"lv": 3,
+"talents": ["MENDER", "DMG"],
+"weapons": [{
+"k": "BARRIER",
+"st": 3
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["MENDER", "W_SANDBAG", "W_ACID", "", "", "", "", "", ""]
+}
+}, {
+"cls": "GUNNER",
+"lv": 3,
+"talents": ["DMG", "SHOT"],
+"weapons": [{
+"k": "RAIL",
+"mod": "OPENER",
+"st": 4
+}],
+"wheel": {
+"core": "VETHANDS",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}, {
+"cls": "GUNNER",
+"lv": 3,
+"talents": ["SCOPE", "DMG"],
+"weapons": [{
+"k": "MARKS",
+"mod": "REACH",
+"st": 3
+}],
+"wheel": {
+"core": "VETHANDS",
+"seg": ["SCOPE", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
+}],
+"devices": ["DRONE", "SENTRY", "TAR"],
+"doctrine": "STANDARD",
+"heat": 75,
+"kind": "raid",
+"layout": "cross4",
+"raidCredits": 1,
+"seed": 830
+}
+id = &"b_ref_crew_rref_snipe_strong_75"
+proto_id = "rref-snipe-strong-75"

@@ -1,0 +1,1574 @@
+{
+ "note": "Campaign B operation vocabulary (slice S1b). The closed set every ops file may name; export_proto.js and the Godot importer reject anything else. Prose: docs/design/campaign_b/OPERATIONS.md. Param types: amt (see amt_forms), int, bool, enum:<list> (a list name of this file or literal values), sel (selectors), cond (conditions), st (status id), kind (card kind), type (segment type), card (card id), ops (nested op list), list:<type>, dict. A param written as a 2- or 3-element array of numbers / booleans / amt objects is per tier [base, +, ++] (++ defaults to +). Every op may also carry the op_mods; every op with a sel param (and every condition with sel) may carry the sel_params. hook = when the op runs (ENGINE_ORDER section). rng = stream and draws.",
+ "amt_forms": {
+  "int": "a literal number",
+  "tier": "[base, up1] or [base, up1, up2]: one value per tier",
+  "lever": "{\"lv\": <lever id>, \"add\": amt?, \"mul\": amt?}: lever value (levers.json default) * mul + add",
+  "count": "{\"count\": <count id>, \"mul\": amt?, \"add\": amt?, \"div\": int?, \"cap_n\": amt?, \"cap\": amt?, \"floor0\": bool?}: floor(min(count, cap_n) / div) * mul + add, then min(cap) (cap_n caps the count itself: SOFTSPOT)",
+  "sum": "{\"sum\": [amt, ...], \"cap\": amt?}",
+  "if": "{\"if\": cond, \"then\": amt, \"else\": amt}",
+  "cfg": "{\"cfg\": <cfg_values id>, \"mul\": amt?, \"add\": amt?}: a fight-config value (fightCfg / the strength row), read live"
+ },
+ "counts": [
+  "drawn_this_turn",
+  "discard_size",
+  "marks_held",
+  "owned",
+  "owned_minus_1",
+  "taken_this_turn",
+  "seg_stack_sum",
+  "seg_virus",
+  "seg_corrode",
+  "seg_exposed",
+  "hand_size",
+  "hand_room",
+  "guns_owned",
+  "disabled_n",
+  "x",
+  "ptrs_near_target",
+  "owned_spawner_cache",
+  "prev",
+  "powers_in_play",
+  "other_powers",
+  "cards_played_turn",
+  "energy_left",
+  "target_hp",
+  "marks_held_corp",
+  "status_stacks",
+  "overkill",
+  "hit_dmg",
+  "energy_unspent",
+  "takes_in_fight",
+  "takes_in_turn",
+  "virus_on_seg",
+  "r_auto_ops_near",
+  "r_star_above_1"
+ ],
+ "selectors": {
+  "target": "the aimed segment",
+  "target_and_corp_nb": "target, then its corp neighbors not across a wall (nbx 'p'); neighbors listed before the hit",
+  "target_corp_nb": "corp neighbors of the target, not across a wall (nbx 'p')",
+  "target_nb_corp_raw": "corp neighbors of the target by adjacency only (nb, walls ignored)",
+  "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
+  "target_nb_unmarked": "corp neighbors of the target (TAG +: nb, HUNTER: nbx 'p'; param wall=true for nbx)",
+  "corp_all": "every corp segment, index order",
+  "corp_adj_ours": "corp segments next to one of yours",
+  "corp_marked": "MARKED corp segments, index order",
+  "corp_infected": "corp segments with virus >= 1 (snapshot before the op)",
+  "corp_with_bomb": "corp segments carrying one of your TIME BOMB charges",
+  "corp_exposed_no_charge": "EXPOSED corp segments without a charge",
+  "corp_hit_this_turn": "corp segments damaged this turn (s.hitT)",
+  "corp_ptr_now": "corp segments under a pointer now (ptrCorp)",
+  "corp_ptr_lands": "corp segments a pointer lands on after this END TURN's spin (pointerLands)",
+  "corp_switched_off": "corp segments whose protocol is off this END TURN (switchedOff: JAM = all of them, unless param no_jam)",
+  "corp_next_to_gun": "corp segments next to one of your TURRET / NODE",
+  "corp_lost_hp": "corp segments with less integrity than at the op's snapshot (param snap = op index)",
+  "corp_strongest": "corp segments by integrity desc, then index; param n",
+  "corp_weakest": "corp segments by integrity asc, then index; params n, unmarked (bool)",
+  "corp_with_status": "corp segments with status st > 0",
+  "corp_with_charge_none_adj": "the target and its corp neighbors without a charge",
+  "ours_all": "every segment of yours",
+  "ours_weakest": "your segment with the least integrity (first lowest index)",
+  "ours_weakest_unguarded": "your unguarded segments by integrity asc, then index; param n",
+  "ours_touching_corp": "your segments with a corp neighbor",
+  "ours_type": "your segments of the types in param types",
+  "runner": "the runner (runner statuses)",
+  "it": "inside a branch with sel: the current segment of that selector (snapshotted list, each re-checked owner corp)",
+  "corp_marked_any": "any mark held (Object.keys(s.marks)), index order; entries not owned by the corp are skipped",
+  "own_bound_free": "boundaries between two of your segments without a PWALL",
+  "target_corp_nb_post": "corp neighbors of the target (nbx 'p') read after the op before it",
+  "corp_infected_snap": "the corp_infected list of the first op of this card",
+  "self": "the segment that holds the status / runs the protocol / fires (the hook's segment)",
+  "self_and_corp_nb": "the hook's segment and its corp neighbors (nb), self first",
+  "self_corp_nb": "corp neighbors of the hook's segment (nb, walls ignored unless wall=true)",
+  "self_ours_nb": "your segments next to the hook's segment (nb)",
+  "self_ours_nb_open": "your segments next to the hook's segment that are not PS-sealed (ICE INFECT)",
+  "self_ours_within": "your segments within param reach of the hook's segment (withinx 'c': walls stop it)",
+  "self_foe_reach": "the other side's segments in the hook segment's reach (reachOf: nb, + uFireRange with U_FIRE)",
+  "self_own_nb": "the hook segment's own-side neighbors (nb)",
+  "self_corp_nb_lowest": "the lowest-index live corp neighbor of the hook's segment (nbx 'p'; BRITTLE carry)",
+  "self_link": "the corp segment param n places round the wheel from the hook's segment, live, not across a WALL (TETHER)",
+  "self_ours_nb_weakest": "your weakest live neighbor of the hook's segment with integrity <= hp_max (lower index on a tie)",
+  "attacker": "the corp segment whose protocol made the hooked hit (ev.act.i)",
+  "taken": "the segment the hook just took / lost",
+  "corp_unhit_turn": "corp segments not damaged this turn (s.hitT), index order",
+  "ours_weakest_any": "your weakest segment (integrity asc, then index), SEALED skipped when param skip_sealed, only those above param hp_over when given",
+  "ours_nb_of_corp": "corp segments next to one of yours, with the summed damage per target (counterattack)",
+  "corp_fw_nb": "corp segments next to a live corp FIREWALL (the FIREWALL shield)",
+  "corp_damped": "corp segments the BAFFLE variant damps (damped())",
+  "wheel": "the corp wheel (wheel statuses: cs)"
+ },
+ "conditions": [
+  "seg_taken_now",
+  "seg_landing",
+  "seg_guarded",
+  "seg_has_status",
+  "seg_infected_or_marked",
+  "seg_both_nb_ours",
+  "seg_hp_le",
+  "seg_owner_corp",
+  "seg_marked",
+  "seg_unmarked",
+  "seg_no_charge",
+  "seg_opposite_corp",
+  "seg_type_in",
+  "seg_not_scrambled",
+  "seg_not_lockon",
+  "seg_unguarded",
+  "seg_no_cm",
+  "seg_not_psealed",
+  "seg_armed_type_free",
+  "seg_wall_bound_free",
+  "seg_stun_free",
+  "seg_infected",
+  "seg_spill_ok",
+  "taken_gt0",
+  "card_took",
+  "chain_active",
+  "played_kind",
+  "exists",
+  "flag_unset",
+  "power_absent",
+  "ptr_lands_ours",
+  "has_junk",
+  "has_charges",
+  "charge_left_gt1",
+  "runner_debuffed_or_our_virus",
+  "wheel_enrage_or_adapt",
+  "nth_in_turn",
+  "nth_in_fight",
+  "played_turn_ge",
+  "card_is",
+  "card_is_not",
+  "always",
+  "never",
+  "seg_adj_ours",
+  "seg_next_to_gun",
+  "seg_owner_us",
+  "seg_stack_sum_gt0",
+  "prev_gt0",
+  "runner_has_status",
+  "wheel_has_status",
+  "seg_overkill",
+  "src_is",
+  "card_kind_is",
+  "card_has_tag",
+  "card_cost_ge",
+  "card_targets_corp",
+  "card_archetype",
+  "first_in_turn",
+  "seg_fired_twice",
+  "first_in_fight",
+  "nth_take_turn",
+  "nth_take_fight",
+  "energy_zero",
+  "seg_fresh_free",
+  "phase_is",
+  "seg_virus_ge",
+  "hand_has_card",
+  "card_is_answer",
+  "seg_rebootable",
+  "seg_ptr_fresh_free",
+  "step_has_wall",
+  "turn_mod",
+  "never_nested",
+  "seg_status_le",
+  "r_tag",
+  "r_has",
+  "r_alone",
+  "r_near_x",
+  "r_home",
+  "r_solo_weapon",
+  "r_unit_state"
+ ],
+ "ops": {
+  "hit": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "src": "enum:card,virus,area,protocol,counter,tick,tether,plan,cm,plain",
+    "nb_sel": "sel",
+    "nb_n": "amt",
+    "ignore_block": "bool",
+    "no_jam": "bool",
+    "live_if": "cond",
+    "wall": "bool",
+    "no_fire_out": "bool"
+   },
+   "hook": "card play (A2.4) or the hook of the enclosing trigger",
+   "rng": "none",
+   "desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); no_fire_out: a fire hit (src plain) that takes no fire_out modifiers (CORE: page fire L1126 hits for 1, aut is only in the NODE / TURRET branches); no_jam: selector corp_switched_off without the JAM clause (U_DISABLE); live_if: a segment condition re-checked as the hit reaches each listed segment (GUNLINE, DOMINO: a segment taken by an earlier hit of the op counts), the fight-wide counts of n read once before the first; src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect"
+  },
+  "status": {
+   "params": {
+    "sel": "sel",
+    "st": "st",
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "giveSt: add n stacks of st (runner or segment; LENS / ANTIBODY hooks apply)"
+  },
+  "stack_mul": {
+   "params": {
+    "sel": "sel",
+    "sts": "list:st",
+    "mul": "int",
+    "virus_if": "st"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "multiply existing stacks (CASCADE); virus_if: +1 virus on segments that had that status"
+  },
+  "virus": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "mode": "enum:add,double,seed1,add_up_to_own,remove"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "virus on segments: add n; double; seed1 = set 1 where 0; add_up_to_own = add min(n, own virus)"
+  },
+  "virus_spread": {
+   "params": {
+    "n": "amt",
+    "from": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "every listed infected corp segment gives n virus to each corp neighbor (nbx 'p'); list snapshotted first"
+  },
+  "virus_purge_hit": {
+   "params": {
+    "sel": "sel",
+    "per": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "remove all virus from the segment, then hit it for per x removed (src virus)"
+  },
+  "heal": {
+   "params": {
+    "sel": "sel",
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "+n integrity"
+  },
+  "clear_virus": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "virus = 0"
+  },
+  "clear_debuffs": {
+   "params": {
+    "n": "int",
+    "our_virus": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "remove runner debuffs (statuses.json debuffs order); n 0 = all, else the first n present; our_virus clears virus on your segments"
+  },
+  "runner_heal": {
+   "params": {
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "runner health + n x cardHeal, capped at max (only when cardHeal > 0)"
+  },
+  "draw": {
+   "params": {
+    "n": "amt",
+    "ctrl": "bool",
+    "nudge": "bool",
+    "when": "enum:now,now_or_next"
+   },
+   "hook": "play",
+   "rng": "fight stream: one shuffle of the discard (sorted by card id) when the draw pile empties",
+   "desc": "drawN; ctrl adds ctrlDraw (CONTROL build bonus); nudge marks a NUDGE draw (GYROSTAB hook); when now_or_next: drawN in play, bonusD at END TURN (your CACHE fire)"
+  },
+  "draw_to": {
+   "params": {
+    "n": "amt"
+   },
+   "hook": "play",
+   "rng": "as draw",
+   "desc": "draw until the hand holds n"
+  },
+  "draw_until_kind": {
+   "params": {
+    "max": "amt",
+    "kind": "kind"
+   },
+   "hook": "play",
+   "rng": "as draw",
+   "desc": "draw one at a time up to max, stop after drawing a card of kind or when nothing is drawn"
+  },
+  "energy": {
+   "params": {
+    "n": "amt",
+    "when": "enum:now,next,now_or_next"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "now: s.en += n; next: bonusE += n; now_or_next = now in the play phase, bonusE at END TURN (your SPAWNER fire)"
+  },
+  "guard": {
+   "params": {
+    "sel": "sel",
+    "n": "amt",
+    "mode": "enum:add,set",
+    "imp_bonus": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "GUARD hits on the segment; imp_bonus lets guard-bonus hooks (BLASTDOORS) add"
+  },
+  "fire": {
+   "params": {
+    "sel": "sel",
+    "times": "amt",
+    "order": "enum:index,round_robin",
+    "spike": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "the segment fires for you (E2 fire); repeats re-check ownership; sel snapshotted first; order round_robin cycles the list (SUPPRESSION); spike = a one-off fire whose hits do not chain into another fire (LIVE WIRE, DEAD MAN'S SWITCH: spikeFire)"
+  },
+  "lockon": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; fires at END TURN A3.12",
+   "rng": "none",
+   "desc": "add to s.lockon (skips those already locked)"
+  },
+  "charge": {
+   "params": {
+    "sel": "sel",
+    "kind": "enum:bomb,lock",
+    "delay": "amt",
+    "fixed": "bool",
+    "dmg": "amt",
+    "splash": "amt",
+    "hp": "amt",
+    "skip_charged": "bool"
+   },
+   "hook": "play; ticks A3.6",
+   "rng": "none",
+   "desc": "push a DELAYED charge; delay through delayOf (FUSEWIRE hook) unless fixed"
+  },
+  "charges_detonate": {
+   "params": {},
+   "hook": "play",
+   "rng": "none",
+   "desc": "every charge goes off now (fireCharges), list emptied first"
+  },
+  "charges_advance": {
+   "params": {
+    "n": "amt",
+    "floor": "int"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "left = max(floor, left - n)"
+  },
+  "mark": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "mark()"
+  },
+  "unmark": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "clear marks (all when sel corp_marked)"
+  },
+  "take": {
+   "params": {
+    "sel": "sel",
+    "energy": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "flip the segment to you whatever its integrity; + energy now"
+  },
+  "power": {
+   "params": {
+    "id": "enum:powers"
+   },
+   "hook": "play; behavior in the powers table",
+   "rng": "none",
+   "desc": "s.powers[id] = 1; the power's own trigger / modifier rows say what it does"
+  },
+  "turn_flag": {
+   "params": {
+    "flag": "enum:blackout,jam,rev,stall,bulwark,countermeasure",
+    "n": "amt",
+    "sel": "sel"
+   },
+   "hook": "play; read at END TURN; cleared A3.15",
+   "rng": "none",
+   "desc": "a this-END-TURN switch; bulwark n = cfg.bulwark x n; countermeasure n on the target"
+  },
+  "scramble": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "add to s.scram"
+  },
+  "disarm_type": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "disarm the type of the target"
+  },
+  "nudge": {
+   "params": {
+    "n": "amt",
+    "snap_ok": "bool"
+   },
+   "hook": "play; read at A3.8",
+   "rng": "none",
+   "desc": "spin +/- n in the chosen direction; snap_ok lets nudge hooks (LONGNUDGE, SNAPNUDGE) change it"
+  },
+  "wall_own": {
+   "params": {
+    "mode": "enum:beside_target,lowest",
+    "n": "amt"
+   },
+   "hook": "play; read A3.8-13",
+   "rng": "none",
+   "desc": "PWALL bars between two of your segments"
+  },
+  "seal_own": {
+   "params": {
+    "sel": "sel",
+    "pay": "amt",
+    "pay_n": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "sealMine; pay = energy per absorbed hit (x sealPay), up to pay_n hits"
+  },
+  "wheel_status_reset": {
+   "params": {
+    "sts": "list:st"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "ENRAGE to 0, ADAPT forgets"
+  },
+  "junk_exhaust": {
+   "params": {
+    "n": "amt",
+    "all": "bool",
+    "energy_each": "amt",
+    "self": "bool"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "exhaust junk from hand, worst first (junk.json order); result = count"
+  },
+  "shuffle_discard": {
+   "params": {},
+   "hook": "play",
+   "rng": "fight stream: one shuffle of the draw pile followed by the discard sorted by id (only the discard is sorted)",
+   "desc": "RECURSION"
+  },
+  "spend_hp": {
+   "params": {
+    "sel": "sel",
+    "keep": "amt",
+    "max": "amt"
+   },
+   "hook": "play",
+   "rng": "none",
+   "desc": "take min(max, hp - keep) integrity from the segment; result = spent"
+  },
+  "branch": {
+   "params": {
+    "if": "cond",
+    "then": "ops",
+    "else": "ops",
+    "sel": "sel"
+   },
+   "hook": "as parent",
+   "rng": "none",
+   "desc": "conditional op list; with sel: run then / else once per selected segment (selector 'it' inside)"
+  },
+  "trigger": {
+   "params": {
+    "on": "enum:hooks",
+    "if": "cond",
+    "every": "amt",
+    "once": "enum:none,turn,fight,end_turn",
+    "then": "ops",
+    "prio": "int"
+   },
+   "hook": "param on",
+   "rng": "as the ops",
+   "desc": "run ops when the hook fires (powers, implants, uniques, build riders); prio orders rows on the same hook (prototype code order)"
+  },
+  "damage_mod": {
+   "params": {
+    "stage": "enum:hitmods_pre,hitmods_card,hitmods_area,gun_first,hit0_protocol,hit0_shield,hit0_ours,hit0_corp,virus_tick,corrode_tick,fire_out,proto_out,charge_out",
+    "src": "enum:card,area,virus,protocol,counter,any,fire_card,hostile,dominant_prev,charge,tether",
+    "add": "amt",
+    "pct": "amt",
+    "per_stack": "st",
+    "if": "cond",
+    "min1": "bool",
+    "round": "enum:up,none",
+    "cap": "amt",
+    "sel": "sel",
+    "prio": "int"
+   },
+   "hook": "hit() E1 at stage",
+   "rng": "none",
+   "desc": "add or percent change to a hit, in E1 order; cap = the hit deals at most cap (ANTIVIRUS); sel = only hits on these segments"
+  },
+  "start_status": {
+   "params": {
+    "sel": "sel",
+    "st": "st",
+    "n": "amt",
+    "mode": "enum:add,set"
+   },
+   "hook": "newFight A1.6",
+   "rng": "none",
+   "desc": "a status at fight start (runner or every corp segment)"
+  },
+  "start_mod": {
+   "params": {
+    "field": "enum:hand,energy_turn1,energy_turn,counter,esc_from,opening_draw,corp_hp,draw_pen,virus_dmg,free_per_turn,chain_energy,corp_layout_fw",
+    "n": "amt",
+    "mode": "enum:add,set",
+    "per": "enum:none,holder"
+   },
+   "hook": "fightCfg / newFight",
+   "rng": "none",
+   "desc": "a fight-config number changed by content; per holder = once per crew operative holding the talent"
+  },
+  "named": {
+   "params": {
+    "id": "enum:named_ops",
+    "args": "dict"
+   },
+   "hook": "per named op",
+   "rng": "per named op",
+   "desc": "a behavior that fits no shared op; each listed in named_ops with its reason"
+  },
+  "retake": {
+   "params": {
+    "sel": "sel"
+   },
+   "hook": "as parent (protocol, plan step, REBOOT tick)",
+   "rng": "none",
+   "desc": "the corp takes the selected segment of yours back whatever its integrity (flip): it does nothing until the next END TURN; records the cause"
+  },
+  "cancel": {
+   "params": {
+    "what": "enum:protocol,status_land,draw,hit"
+   },
+   "hook": "inside a trigger on the event it cancels",
+   "rng": "none",
+   "desc": "the hooked event does not happen (STUN / SCRAMBLE / SEALED skip a protocol; ANTIBODY refuses a status; FILTER refuses a drawn junk card)"
+  },
+  "status_set": {
+   "params": {
+    "sel": "sel",
+    "st": "st",
+    "n": "amt",
+    "keep": "bool"
+   },
+   "hook": "as parent",
+   "rng": "none",
+   "desc": "set the stacks of st to n (0 removes, unless keep: the status stays at 0 as the page's STUN does; STUN -> STUNCD, TRACED cleared after doubling, REBOOT waits at 1)"
+  },
+  "status_extend": {
+   "params": {
+    "sts": "list:st",
+    "n": "amt",
+    "side": "enum:corp,runner,any"
+   },
+   "hook": "give_status",
+   "rng": "none",
+   "desc": "a status of sts given by you to that side lands with n more stacks (LENS)"
+  },
+  "cost_mod": {
+   "params": {
+    "which": "enum:first_in_turn,kind,tag,all_but_answers,first_while_zd",
+    "kind": "kind",
+    "tag": "str",
+    "add": "amt",
+    "set": "amt",
+    "floor": "int",
+    "cap_total": "amt",
+    "per_copy_in_hand": "bool"
+   },
+   "hook": "cost0 (A2.2)",
+   "rng": "none",
+   "desc": "change a card's cost: add (negative = cheaper) or set, floor 0; per_copy_in_hand multiplies add by the copies of the holder junk card in hand, capped by cap_total (TOLL)"
+  },
+  "rule_mod": {
+   "params": {
+    "rule": "enum:rules",
+    "n": "amt",
+    "tag": "str",
+    "kind": "kind",
+    "types": "list:type",
+    "sts": "list:st"
+   },
+   "hook": "per rule (the rules table)",
+   "rng": "none",
+   "desc": "change one named engine rule number (the rules table lists each with its engine place); content supplies the number, the engine owns the rule"
+  },
+  "barrier": {
+   "params": {
+    "blocks": "list:enum:spread,splash,carry,tether,area,protocol_reach,wave",
+    "for": "enum:runner,corp",
+    "turns": "int"
+   },
+   "hook": "read wherever a crossing is tested (wlBlocked / nbx 'p' / withinx)",
+   "rng": "none",
+   "desc": "a bar between two neighboring segments: the listed crossings do not pass it for the given side's turn (WALL, PWALL)"
+  },
+  "immune": {
+   "params": {
+    "to": "list:enum:damage,status,take,target,protocol,counter,tick,expire,reseal"
+   },
+   "hook": "isSealed / isPS checks",
+   "rng": "none",
+   "desc": "the holder is immune to the listed things while the status lasts (SEALED)"
+  },
+  "replay_card": {
+   "params": {
+    "max_turn": "amt",
+    "times": "amt",
+    "cost_min": "int",
+    "skip_kinds": "list:kind",
+    "free": "bool"
+   },
+   "hook": "play.after",
+   "rng": "as the card",
+   "desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE); times = repeat it n times in a row, each only while its corp target is alive (TWIN BREACH, via a trigger with once turn and card_is)"
+  },
+  "junk_in": {
+   "params": {
+    "card": "card",
+    "n": "amt"
+   },
+   "hook": "plan step (A3.11)",
+   "rng": "fight stream: one shuffle of the draw pile after the cards are added (junkIn)",
+   "desc": "n junk cards (ids 9001..) appended to the draw pile, then the pile is shuffled"
+  },
+  "aim": {
+   "params": {
+    "kind": "enum:crush,wave"
+   },
+   "hook": "plan step",
+   "rng": "none",
+   "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)"
+  },
+  "aim_land": {
+   "params": {
+    "kind": "enum:crush,wave",
+    "n": "amt",
+    "pen": "amt"
+   },
+   "hook": "plan step",
+   "rng": "none",
+   "desc": "the locked CRUSH hits for n ignoring GUARD / BULWARK, or the WAVE runs its path (wavePath); each segment it takes costs pen health (ev.crushPen)"
+  },
+  "wall_corp": {
+   "params": {
+    "rule": "enum:plan,split",
+    "n": "amt"
+   },
+   "hook": "plan step",
+   "rng": "none",
+   "desc": "the corp raises WALL bars (wallPick; split = n walls cutting the corp segments into equal groups, CAISSON)"
+  },
+  "seal_corp": {
+   "params": {},
+   "hook": "plan step",
+   "rng": "none",
+   "desc": "the corp SEALs the segments sealPick chooses, for your next turn"
+  },
+  "scrub": {
+   "params": {
+    "n": "amt",
+    "all": "bool"
+   },
+   "hook": "plan step (after the A3.5 ticks)",
+   "rng": "none",
+   "desc": "remove up to n virus (all = every virus) from every corp segment (scrubVirus)"
+  },
+  "defuse": {
+   "params": {
+    "n": "amt"
+   },
+   "hook": "end.pre_charges (before A3.6)",
+   "rng": "none",
+   "desc": "remove n of your TIME BOMB charges, oldest first, before charges tick (DEMINER)"
+  },
+  "purge_marks": {
+   "params": {
+    "charges": "bool"
+   },
+   "hook": "plan step",
+   "rng": "none",
+   "desc": "clear every mark (and every charge when charges)"
+  },
+  "mark_spread": {
+   "params": {},
+   "hook": "end.pre",
+   "rng": "none",
+   "desc": "each mark held (index order snapshot) marks its corp neighbors (nbx 'p') that are unmarked (U_MARK)"
+  },
+  "fight_flag": {
+   "params": {
+    "flag": "enum:flags"
+   },
+   "hook": "fightCfg / newFight",
+   "rng": "none",
+   "desc": "a yes / no fight rule switched on by content (the flags table)"
+  },
+  "health_mod": {
+   "params": {
+    "mode": "enum:add,double,absorb",
+    "n": "amt",
+    "consume": "bool"
+   },
+   "hook": "end.health (healthTick A5, in trigger prio order)",
+   "rng": "none",
+   "desc": "change this END TURN's health cost: add n, double it, or absorb up to n (consume = the stacks absorbed are used up)"
+  },
+  "play_lock": {
+   "params": {
+    "except_tag": "str"
+   },
+   "hook": "play.before (playable / why)",
+   "rng": "none",
+   "desc": "while the holder card is in hand, no other card can be played except cards with except_tag (HANDSHAKE)"
+  },
+  "r_act": {
+   "params": {
+    "field": "enum:raid_fields",
+    "mode": "enum:set,add,max,mul",
+    "n": "amt",
+    "if": "cond"
+   },
+   "hook": "wCalc / opCalc (the field's own hook reads it)",
+   "rng": "none",
+   "desc": "set / add / max / multiply one field of the act (or the operator calc for scope op fields); n = 1 for a flag"
+  },
+  "r_aura": {
+   "params": {
+    "to": "enum:ops,ops_other,all_ops,walls,devices,acts_auto",
+    "radius": "amt",
+    "field": "enum:raid_fields",
+    "mode": "enum:set,add,max,mul",
+    "n": "amt",
+    "if": "cond"
+   },
+   "hook": "opCalc (ops) / resolveRound setup L2469-2479 (walls, devices)",
+   "rng": "none",
+   "desc": "change a field of every target within radius (Chebyshev from the holder's spot or the device cell); all_ops ignores radius"
+  },
+  "r_wave": {
+   "params": {
+    "from": "enum:T,B,H,R,D,S,W,M,F,E",
+    "to": "str",
+    "every": "int",
+    "at": "int"
+   },
+   "hook": "doctrineWave L2031 (makeRaid)",
+   "rng": "none",
+   "desc": "rewrite wave letters: letter from at index i with i % every == at (every 1 = all) becomes the string to (one or more unit letters)"
+  },
+  "r_wave_append": {
+   "params": {
+    "to": "str"
+   },
+   "hook": "doctrineWave L2031",
+   "rng": "none",
+   "desc": "append unit letters to every wave string"
+  }
+ },
+ "hooks": [
+  "play.after",
+  "take",
+  "take_first_turn",
+  "lose_seg",
+  "guard_block",
+  "power_played",
+  "card_played",
+  "draw_junk",
+  "fight.start",
+  "turn.start",
+  "end.pre",
+  "end.energy_left",
+  "end.marks",
+  "end.after_ticks",
+  "end.draw",
+  "give_status",
+  "draw_card",
+  "proto.run",
+  "fire.ours",
+  "pointer.lands_corp",
+  "assist.used",
+  "reward.skip",
+  "pointer.lands_ours",
+  "hit.after",
+  "hit.overkill",
+  "hit.taken",
+  "hit.protocol_on_ours",
+  "area_hit",
+  "end.ticks",
+  "end.pre_charges",
+  "charge.set",
+  "charge.detonate",
+  "end.status",
+  "end.hand",
+  "end.clean",
+  "end.health",
+  "turn.energy",
+  "take_virus",
+  "play.before",
+  "r.round_start",
+  "r.tick_start",
+  "r.shot",
+  "r.hit",
+  "r.kill",
+  "r.move",
+  "r.wall_press",
+  "r.wall_break",
+  "r.tick_end",
+  "r.round_end",
+  "r.aftermath"
+ ],
+ "named_ops": {
+  "triage_block": {
+   "params": {},
+   "reason": "BOSS3 (v76-1): the fight-only TRIAGE card on a wedge of yours: block the patient heading for it (s.b3.blk) and count one triage card played (s.b3.tri); the HQ damage is dealt at END TURN by the boss's own step (ENGINE_ORDER.md section AM), so a generic damage op does not fit",
+   "replaces": [
+    "TK.CARDS.TRIAGE.fn"
+   ]
+  },
+  "bastion": {
+   "params": {
+    "per": "amt",
+    "max": "amt",
+    "guard_mul": "int"
+   },
+   "reason": "one N = min(max, owned x per), doubled with GUARD, used twice (heal target, hit corp neighbors raw nb): a shared N across two ops has no generic form",
+   "replaces": [
+    "TK.CARDS.BASTION.fn"
+   ]
+  },
+  "detonate_marks": {
+   "params": {
+    "dmg": "amt",
+    "splash": "amt"
+   },
+   "reason": "clears all marks first, then per mark (index order, owner corp and hp > 0): hit dmg, then splash to its corp neighbors (nbx 'p'); interleaved hits per mark",
+   "replaces": [
+    "TK.CARDS.DETONATE.fn"
+   ]
+  },
+  "kill_list": {
+   "params": {
+    "hp": "amt",
+    "dmg": "amt",
+    "refund": "amt"
+   },
+   "reason": "clears all marks, then per mark in index order take-or-hit with refund; a per-element branch over a cleared list",
+   "replaces": [
+    "TK.CARDS.KILLLIST.fn"
+   ]
+  },
+  "syn_block_hp": {
+   "params": {
+    "sel": "sel"
+   },
+   "reason": "build synergy cfg.synBlockHp (BLOCK class rider) added to the selected segments when > 0; the amount is a fight-config value set by the build, not the card",
+   "replaces": [
+    "part of TK.CARDS.GUARD.fn",
+    "part of TK.CARDS.BULWARK.fn"
+   ]
+  },
+  "virus_seed_nb": {
+   "params": {
+    "from": "sel",
+    "n": "int"
+   },
+   "reason": "PANDEMIC second half: each corp neighbor (nbx 'p') of the snapshotted infected list with 0 virus gets exactly n (set, not add)",
+   "replaces": [
+    "part of TK.CARDS.PANDEMIC.fn"
+   ]
+  },
+  "rider_virus": {
+   "params": {
+    "n": "int"
+   },
+   "reason": "the ++ rider 'vir': +n virus on the target, or on each infected corp segment for an untargeted card (up2Run)",
+   "replaces": [
+    "up2Run vir branch"
+   ]
+  }
+ },
+ "cfg_values": {
+  "pro.turret": "strength row protocol damage of a corp TURRET (cfg.pro.turret)",
+  "pro.node": "corp NODE damage (cfg.pro.node)",
+  "pro.reach": "corp NODE reach (cfg.pro.reach)",
+  "pro.ice": "virus a corp ICE puts on each adjacent segment of yours (cfg.pro.ice)",
+  "pro.relay": "integrity a corp RELAY gives each corp neighbor (cfg.pro.relay)",
+  "pro.spawn": "SPAWNER retake integrity cap (cfg.pro.spawn)",
+  "pro.spawnDmg": "SPAWNER damage (cfg.pro.spawnDmg)",
+  "pro.cache": "CACHE draw penalty (cfg.pro.cache)",
+  "pro.fw": "FIREWALL integrity to corp neighbors (cfg.pro.fw)",
+  "turretDmg": "your TURRET's fire damage (cfg.turretDmg)",
+  "nodeDmg": "your NODE's fire damage (cfg.nodeDmg)",
+  "virusDmg": "a virus tick on a corp segment (cfg.virusDmg)",
+  "seqPlus": "plan strike bonus of the strength row (cfg.seqPlus)",
+  "seqHp": "plan shield bonus of the strength row (cfg.seqHp)",
+  "crushDmg": "CRUSH damage (cfg.crushDmg)",
+  "retake.hp": "wheel RETAKE integrity cap (cfg.retake.hp)",
+  "guardRefund": "GUARD refund energy (cfg.guardRefund)",
+  "primed": "PRIMED draw count (cfg.sp.primed)",
+  "counter": "counterattack damage (cfg.counter)"
+ },
+ "op_mods": {
+  "if": "cond: the op runs only when it holds",
+  "if_tier": "per-tier bool: the op runs only on the tiers marked true (TAG +: marks the raw neighbors too)",
+  "note": "free text, ignored"
+ },
+ "sel_params": {
+  "n_sel": "amt: how many segments the selector picks, in its order (BARRICADE, DEEPSCAN, DOSSIER, PROFILE)",
+  "unmarked": "bool: only unmarked segments",
+  "types": "list:type: only these segment types",
+  "st": "st: the status a status selector / condition reads",
+  "wall": "bool: neighbors not across a WALL (nbx)",
+  "hp_max": "amt: only segments with this much integrity or less",
+  "reach": "amt: distance for a within selector",
+  "snap": "bool or int: true = the list is snapshotted before the op; an int = compare with the snapshot taken at that op index",
+  "order": "enum:index,round_robin: the order a multi-fire walks the list",
+  "skip_sealed": "bool: SEALED segments are skipped (LEAK)",
+  "hp_over": "amt: only segments with more integrity than this (LEAK: a segment at the floor is passed over)"
+ },
+ "cond_params": [
+  "c",
+  "if",
+  "sel",
+  "st",
+  "types",
+  "unmarked",
+  "id",
+  "flag",
+  "n",
+  "or_virus",
+  "kind",
+  "or_chain_free",
+  "or_kind",
+  "of",
+  "tag",
+  "side",
+  "arch",
+  "field"
+ ],
+ "count_params": [
+  "count",
+  "mul",
+  "add",
+  "div",
+  "cap_n",
+  "cap",
+  "floor0",
+  "sel",
+  "st",
+  "radius"
+ ],
+ "rules": {
+  "guard_keep": "U_BLOCK: GUARD is not reset at END TURN, kept up to n per segment (resolve A3.15 keepGuard L1233, L1482)",
+  "guard_extra": "GUARD cards set n more hits (BLASTDOORS: guard fn L469 / tx L536)",
+  "chain_keep": "CHAIN is not reset at END TURN, kept up to n (endTurn L1244)",
+  "reach_add": "your NODE / TURRET also hit segments n away either side (reachOf L1116)",
+  "pointer_fire_times": "a pointer on your segment fires it n times (firePointers L1185)",
+  "charge_repeat": "every DELAYED charge goes off n times (fireCharges L1238)",
+  "power_mul": "every POWER's numbers x n (echo() L515)",
+  "marks_kept": "marks used up by a card are restored after it (play L1155 mk0 / afterPlay L1495)",
+  "splice_any_hp": "cards with tag splice take any integrity (canTarget L1138)",
+  "tag_target_virus": "cards with tag backdoor_ok may target any corp segment with virus (canTarget L1138)",
+  "hand_size_set": "hand size is n (draw L1035)",
+  "hand_add": "hand size + n (fightCfg L788)",
+  "energy_turn_add": "energy every turn + n (endTurn L1243; fightCfg L788)",
+  "energy_carry": "up to n unspent energy carries to the next turn (endTurn L1243)",
+  "free_cap_off": "the free-card limit is gone (fightCfg L788 freePerTurn = 0)",
+  "take_hp_add": "a segment you take enters with n more integrity, at least 1 (flip L1046)",
+  "draw_pen_next": "you draw n fewer next turn (s.drawPen)",
+  "energy_pen_next": "you have n less energy next turn",
+  "nudge_size": "NUDGE shifts the spin by n (nudge)",
+  "nudge_snap": "NUDGE snaps to the next stop that arms a type no pointer arms now (nudgeInfo)",
+  "delay_add": "DELAYED charges you place go off n END TURNs later (delayOf L504; negative = sooner)",
+  "charge_dmg_add": "DELAYED charges deal n more damage or integrity (fireCharges L1237)",
+  "ghost_pointer": "an extra pointer at GHOST that fires only your segments (firePointers L1186)",
+  "start_owned_opposite": "you also start owning the segment opposite your beachhead, at flipHp (newFight L1027)",
+  "esc_from_add": "corp escalation starts n turns later (fightCfg0 L795)",
+  "counter_add": "counterattack + n (fightCfg L788)",
+  "chain_energy_add": "+ n energy per segment you take (fightCfg0 L793 chainEnergy)",
+  "psealed_immune": "PWALL / PS seal (isPS): your sealed segment absorbs hostile hits and pays (hit0 L1075)",
+  "first_junk_exhaust": "the first junk card you draw each fight is exhausted and replaced (draw1 L1033)",
+  "status_block": "the statuses in sts never land on you (giveSt L971)",
+  "r_dev_wall": "BARRICADE: a wall of the device hp on its cell (L2472)",
+  "r_dev_cover_armor": "BARRICADE: +barArmor suppression armor to operators within barArmorReach (opCalc L2369)",
+  "r_dev_mine": "MINE: on a ground step, devMineDmg (+devTinkMine) x tarMul, ignores armor; splash devMineSplash within mineSplashR (x chHeldMul on held); one use (L2550)",
+  "r_dev_tar": "TAR: on a ground step, slow tarTurns (+devTinkTar) up to tarCap a round; tarred x tarMul on the next device (L2551)",
+  "r_dev_shock": "SHOCK: on a ground step, devShockDmg (+devTinkShock) x tarMul (L2552)",
+  "r_dev_decoy": "DECOY: ranged units within their reach shoot it first, decoyTake a shot (TINKER: the first free) (rangedPhase L2514-2515)",
+  "r_dev_beacon": "BEACON: +devBeaconDmg a hit (dmgOf L2501) and +beaconRng reach (opCalc L2364) within beaconReach",
+  "r_dev_sentry": "SENTRY: an act of 1 shot, devSentryDmg (+devTinkSentry), reach sentryReach, snipe (L2479)",
+  "r_dev_mast": "MAST: +mastRng reach within mastReach (opCalc L2365)",
+  "r_dev_drone": "DRONE: walls within droneReach mend +droneMend a tick (L2477)",
+  "r_dev_lure": "LURE: first step within lureReach: slow lureTurns, the lure loses lureTake (L2553)",
+  "r_dev_gate": "GATE: a ground unit stepping on it moves to the crossing path with the most cells left; chain REDIRECT (L2554-2555)",
+  "r_link": "LINKFX pair bonus to operators within linkReach (opCalc L2367, linksOf; k reach / first / focus / armor / dug / wind)",
+  "r_unit_air": "flies over walls, road devices, lure, gate and claymore (L2543-2556)",
+  "r_unit_flank": "enters flankBack cells before the end at flankTick, walks back, never breaches (L2462-2464, L2539)",
+  "r_unit_wreck": "smashes one device within wreckReach for wreckDmg instead of moving (L2540)",
+  "r_unit_ranged": "shoots at tick start with reach / suppression by kind snipe / mortar / emp / flank (rangedPhase L2514-2520)",
+  "r_unit_armor": "armor (dmgOf L2504)",
+  "r_unit_shield": "SHIELD n: a pool that absorbs hits before hp; PIERCE passes it, SONIC / DISRUPT break it, ENERGY removes shEnergyMul points a damage point; no regrow (hit: shAbs)",
+  "r_unit_stealth": "STEALTH: hidden (no weapon or jam targets it) until within n cells of an operative (SPOTTER + stealthSpot) or a BEACON, or hit (inR, tick start reveal)",
+  "r_unit_slow": "SLOW: moves on every n-th step it would move (move)",
+  "r_unit_swarm": "SWARM: one wave entry brings n bodies (round setup)",
+  "r_ch_held_bombard": "HELD + BOMBARD: x chHeldMul, + chBunch per other held unit on the cell (cap chBunchMax) (dmgOf L2498, L2503; mine L2550)",
+  "r_ch_block_mend": "BLOCK + MEND: chCounter on a smasher; mend + chMendPer per presser (cap chMendCap) (L2544, L2559)",
+  "r_ch_pin_snipe": "PIN + SNIPE: +chPin, ramp chRamp (cap chRampMax), chPinPct of hp0, chPinAp, chBox, Heavy resist chSnipeResist, stagger chStagger x chStaggerN, carry chCarry (dmgOf L2496-2497, kill L2485-2486)",
+  "r_ch_shred_any": "SHRED + ANY: exposed +chExposePct% from other sources, chExposeSpread (dmgOf L2499, hit L2508)",
+  "r_ch_redirect_held": "REDIRECT + HELD: chRedirSlow, +chRedirPct% (L2500, L2555)",
+  "r_ch_support_reach": "SUPPORT + REACH: chSupDmg, chSupPct, chSupOut (wCalc L2444-2445, dmgOf L2494-2495)",
+  "r_ch_econ_combo": "ECON + COMBO: +chEconPay on a kill of a chain-touched unit by an ECON act (kill L2488)",
+  "r_asset_turret": "TURRET emplacement: an act of 1 shot of TURD, reach turretReach (L2478)",
+  "r_asset_reroll": "RELAY: free shop rerolls per round (L2592 freeRR)",
+  "r_asset_peek": "NODE: one more round of reinforcements shown",
+  "r_asset_strike": "SPAWNER: the toughest unit of the biggest wave is struck (x.cut)",
+  "r_asset_credits": "CACHE: +n credits in round 1",
+  "r_asset_barricade": "FIREWALL: one BARRICADE device (devBarHp) in the inventory",
+  "r_xp_mul": "LEARN: XP x n (L2576)",
+  "r_xp_team": "TRAINER: every fielded operator +trainerXp a round (L2576)",
+  "r_interest_cap": "BANK (once per crew) +bankInt, INVESTOR +investorInt each (imaxOf L2451)",
+  "r_shop_discount": "HAGGLE: shop prices -n, at least 1 (haggle, modCostS L2341)",
+  "r_keep_extra": "PACK: one more kept weapon (keptOf L2334)",
+  "r_extra_trait": "CROSS: learn one more trait (rollOffer / pickTalent L2328)"
+ },
+ "flags": [
+  "shield_aoe",
+  "seq_on",
+  "boss_damp",
+  "boss_scrub_fw"
+ ],
+ "hook_doc": {
+  "play.before": "A2.1-2: before the card pays (playable / why)",
+  "play.after": "A2.4 afterPlay, after the card's ops",
+  "take": "flip to you (flip L1043-1054)",
+  "take_first_turn": "the first take this turn",
+  "take_virus": "flip to you of a segment that had virus (flip L1053)",
+  "lose_seg": "flip of one of yours to the corp (flip L1043-1046)",
+  "guard_block": "a GUARD absorbs a hit (hit0 L1080)",
+  "power_played": "a POWER card resolved (A2.5)",
+  "card_played": "any card resolved (A2.5)",
+  "draw_junk": "a junk card drawn",
+  "draw_card": "draw1 pops a card (L1033)",
+  "give_status": "giveSt (L971)",
+  "fight.start": "newFight A1.6 / startImps L1468",
+  "turn.start": "start of your turn (after endTurn's draw)",
+  "turn.energy": "endTurn energy line (L1243)",
+  "end.pre": "A3.1 preResolve (L1475-1480)",
+  "end.energy_left": "A3.4 unspent energy",
+  "end.marks": "A3.4 TRACKER mark ticks (resolve L1206)",
+  "end.ticks": "A3.5 virus / CORRODE ticks (resolve L1207-1208)",
+  "end.pre_charges": "A3.6 before chargesTick (DEFUSE)",
+  "charge.set": "TS-B (chargeState 1): a delayed charge is set on a wedge (chargeSet): the class and implant cut of its turns (template ON_CHARGE_SET)",
+  "charge.detonate": "TS-B (chargeState 1): a charge goes off (fireCharges A3.6): the implant bonus of its value (template ON_DETONATE)",
+  "end.after_ticks": "after A3.5-6",
+  "assist.used": "a bench assist is used in a street fight (assist(); PGA2 Q3, template ON_ASSIST_USED, now a NETRUN trigger)",
+  "reward.skip": "a payload reward is skipped on a street (trigSkip; PGA2 Q3, template ON_REWARD, now also a NETRUN street trigger)",
+  "pointer.lands_corp": "A3.8 a pointer lands on a corp segment (firePointers L1184)",
+  "pointer.lands_ours": "A3.8 a pointer lands on your segment (firePointers L1185)",
+  "proto.run": "E2 proto() before the type effect (L1092)",
+  "fire.ours": "E2 fire() for your segment (L1117)",
+  "hit.after": "E1 after hit0 (hit L1071)",
+  "hit.overkill": "E1 hit0 when integrity went below 0 (L1084)",
+  "hit.taken": "E1 hit0 after g.hp -= d on a corp segment (L1083)",
+  "hit.protocol_on_ours": "E1 hit0: a corp protocol hit one of yours (L1085)",
+  "area_hit": "E1 hit: an area hit that did damage (L1071)",
+  "end.status": "A3.15 statusEnd (L980-988)",
+  "end.hand": "endTurn: cards in hand at END TURN (resolve L1204 LEAK, healthTick L1192 BURN)",
+  "end.clean": "A3.15 clean-up / endTurn discard (L1233, L1243)",
+  "end.health": "A3.16 healthTick (L1190-1198)",
+  "end.draw": "endTurn draw (L1244)",
+  "r.round_start": "resolveRound setup L2462-2479 (waves in, acts, walls, auras)",
+  "r.tick_start": "rangedPhase L2514-2520",
+  "r.shot": "the act loop L2523-2536 (per shot: target, dmgOf, hit)",
+  "r.hit": "hit L2505-2512",
+  "r.kill": "kill L2485-2488",
+  "r.move": "corp movement L2538-2556 (per unit step: walls, road devices, lure, gate, claymore)",
+  "r.wall_press": "L2543-2547 (a unit held at a wall)",
+  "r.wall_break": "L2557-2558 (pressure, erosion, blasts)",
+  "r.tick_end": "L2559 (mends)",
+  "r.round_end": "L2562-2592 (fronts, credits, XP, devices overrun, contest, relocation, interest, shop)",
+  "r.aftermath": "campaign.aftermath (ENGINE_ORDER C4)"
+ },
+ "internal_statuses": {
+  "STUNCD": "STUN cooldown counter on a segment (proto L1094; decays at statusEnd L987)"
+ },
+ "raid_fields": {
+  "shots": {
+   "scope": "act",
+   "hook": "r.shot (tick loop L2525)",
+   "engine": "wCalc L2379 r.shots"
+  },
+  "dmg": {
+   "scope": "act",
+   "hook": "r.shot dmgOf L2491",
+   "engine": "wCalc L2379 r.dmg"
+  },
+  "rng": {
+   "scope": "act",
+   "hook": "inR L2459",
+   "engine": "wCalc L2379 / L2381 r.rng"
+  },
+  "reach_bonus": {
+   "scope": "op",
+   "hook": "opCalc L2361 rb",
+   "engine": "opCalc rb (STEADY, LONG ARM, SPOTTER, UPLINK, BEACON, MAST, SHARED REACH)"
+  },
+  "armor_sup": {
+   "scope": "op",
+   "hook": "rangedPhase L2519",
+   "engine": "opCalc L2369 armor (DUG IN, LINK, BARRICADE COVER, STOIC)"
+  },
+  "slots": {
+   "scope": "op",
+   "hook": "slots L2232",
+   "engine": "TWOGUN, HOLSTER"
+  },
+  "star_add": {
+   "scope": "act",
+   "hook": "wCalc L2372 st",
+   "engine": "STAR POWER (+1), MASTER (+masterStars while one weapon)"
+  },
+  "t1extra": {
+   "scope": "act",
+   "hook": "tick loop reps L2523",
+   "engine": "OVERCLOCK, QUICK"
+  },
+  "hose": {
+   "scope": "act",
+   "hook": "tick loop reps L2523",
+   "engine": "BULLET HOSE, SMG s3"
+  },
+  "ap": {
+   "scope": "act",
+   "hook": "dmgOf armor L2504",
+   "engine": "wCalc L2379 / riders"
+  },
+  "big": {
+   "scope": "act",
+   "hook": "target sort L2528",
+   "engine": "LONG"
+  },
+  "cool": {
+   "scope": "act",
+   "hook": "first shot x2 + toughest L2526-2528, dmgOf L2502",
+   "engine": "COOLHAND"
+  },
+  "pointman": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (+n on the lead)",
+   "engine": "POINTMAN"
+  },
+  "near_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492-2493 (within 1 cell)",
+   "engine": "BRAWLER (+1), CQB (+cqbDmg)"
+  },
+  "tank_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (+n on Heavy H and Riot R)",
+   "engine": "TANK talent +2, ANTIARM mod +2"
+  },
+  "skeet_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (+n on Bike B and Drone D)",
+   "engine": "SKEET talent +2, ANTIAIR mod +2"
+  },
+  "far_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (scope: distance >= longShotMin)",
+   "engine": "SCOPE"
+  },
+  "vs_jam_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (override)",
+   "engine": "OVERRIDE"
+  },
+  "vs_hurt_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2492 (combo) / L2501 (focus)",
+   "engine": "COMBO, LINK focus"
+  },
+  "vs_held_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2493 (opp: jammed / slowed / held; vsHeld: held at a wall)",
+   "engine": "OPPORTUNIST, NAIL s4 pin"
+  },
+  "cross_dmg": {
+   "scope": "act",
+   "hook": "dmgOf L2493 (xb: target on a crossing)",
+   "engine": "CROSS (xBonus)"
+  },
+  "silent_mul": {
+   "scope": "act",
+   "hook": "dmgOf L2502 (x on a unit not hurt)",
+   "engine": "SILENT tag 2, PHANTOM 3, PISTOL s4 +1"
+  },
+  "breacher": {
+   "scope": "act",
+   "hook": "dmgOf L2503-2504 (x2 + ap within 1, HEAVY)",
+   "engine": "BREACHER"
+  },
+  "blackout": {
+   "scope": "act",
+   "hook": "dmgOf L2503 (x2 on jammed)",
+   "engine": "BLACKOUT (team)"
+  },
+  "vs_jam_mul": {
+   "scope": "act",
+   "hook": "dmgOf L2503 (vsJam x vsJamX)",
+   "engine": "COIL 2, COIL s4 3"
+  },
+  "opener_mul": {
+   "scope": "act",
+   "hook": "dmgOf L2503 / L2533 (first shot each round)",
+   "engine": "OPENER (mdOpenMul)"
+  },
+  "splash": {
+   "scope": "act",
+   "hook": "splash branch L2529-2530",
+   "engine": "GL, FLAMER, SLICK, MORTAR, FLAK, SPLASH mod, SHOTGUN s4"
+  },
+  "splash_add": {
+   "scope": "act",
+   "hook": "L2527 / L2530 sAdd",
+   "engine": "DEMO +1, SHRAPNEL, SPLASH mod +1"
+  },
+  "splash_mul": {
+   "scope": "act",
+   "hook": "L2530 sMul",
+   "engine": "DEMOLITION x2"
+  },
+  "splash_behind": {
+   "scope": "act",
+   "hook": "L2529 behind",
+   "engine": "DEMOLITION, MORTAR syn, s3 wide, FLAK s4"
+  },
+  "splash_ahead": {
+   "scope": "act",
+   "hook": "L2529 ahead",
+   "engine": "MORTAR syn, s3 wide, FLAK s4"
+  },
+  "splash_radius": {
+   "scope": "act",
+   "hook": "L2529 sR (8 cells around)",
+   "engine": "GL s4 cluster, MORTAR s4"
+  },
+  "cross_splash": {
+   "scope": "act",
+   "hook": "L2529 xSplash",
+   "engine": "CROSS s4"
+  },
+  "reson": {
+   "scope": "act",
+   "hook": "L2530 +1 per other unit (cap resonMax)",
+   "engine": "RESON"
+  },
+  "slick": {
+   "scope": "act",
+   "hook": "L2530 / L2531 slow on hit",
+   "engine": "SLICK, SLOW mod, FLAMER s4 (max), SLICK s4 (add)"
+  },
+  "pierce_line": {
+   "scope": "act",
+   "hook": "L2532 pline",
+   "engine": "MARKS s4"
+  },
+  "pierce_behind": {
+   "scope": "act",
+   "hook": "L2534 (1 to the cell behind)",
+   "engine": "PIERCE talent"
+  },
+  "knock": {
+   "scope": "act",
+   "hook": "r.kill L2535 (lead unit back 2)",
+   "engine": "KNOCKBACK"
+  },
+  "chain": {
+   "scope": "act",
+   "hook": "r.kill L2536 (HEAVY kill: another shot)",
+   "engine": "DEADEYE, RAIL / BLADE s3, RAIL s4"
+  },
+  "chain_any": {
+   "scope": "act",
+   "hook": "r.kill L2536",
+   "engine": "SMG s4"
+  },
+  "chain_max": {
+   "scope": "act",
+   "hook": "r.kill L2536 (default 3)",
+   "engine": "s4Chain"
+  },
+  "pay": {
+   "scope": "act",
+   "hook": "r.kill L2488 credits",
+   "engine": "BOUNTYG (row pay), BOUNTYG s4"
+  },
+  "kill_pay": {
+   "scope": "act",
+   "hook": "r.kill L2488 (bounty 3 / scrap scrapPay / scav 1, first match)",
+   "engine": "BOUNTY, SCRAPPER, SCAVENGER"
+  },
+  "head_pay": {
+   "scope": "act",
+   "hook": "r.kill L2488 (+2 once a round)",
+   "engine": "HEAD"
+  },
+  "wired_hits": {
+   "scope": "act",
+   "hook": "hit L2510 (jam on hit)",
+   "engine": "WIRED (non-jam weapons), COIL s3, PULSE s4"
+  },
+  "exec": {
+   "scope": "act",
+   "hook": "hit L2511 (hp <= 2 -> 0)",
+   "engine": "EXEC"
+  },
+  "shred": {
+   "scope": "act",
+   "hook": "hit L2508 (armor strip, max)",
+   "engine": "LANCE s4, SHRED mod"
+  },
+  "jam": {
+   "scope": "act",
+   "hook": "jam branch L2524",
+   "engine": "JAMMER row jam x st, WIRED +1, SIGNAL +1"
+  },
+  "jam_dmg": {
+   "scope": "act",
+   "hook": "L2524 static",
+   "engine": "JAMMER s4, STATIC talent"
+  },
+  "unpin": {
+   "scope": "act",
+   "hook": "suppression skip L2524 / L2526",
+   "engine": "DRONES s4"
+  },
+  "band_pct": {
+   "scope": "act",
+   "hook": "hit L2506 (SHORT / LONG band percent)",
+   "engine": "wCalc L2379, class SHORT / LONG / TECH, RANGEFINDER and LONG s4 floor 0"
+  },
+  "wall": {
+   "scope": "act",
+   "hook": "walls setup L2470",
+   "engine": "row wall x st, DEMO +3, KILL BOX x2, class BUILD"
+  },
+  "spikes": {
+   "scope": "act",
+   "hook": "r.wall_press L2545",
+   "engine": "row spikes x st, KILL BOX 2, BARRIER s3 s3Spikes (max)"
+  },
+  "blast": {
+   "scope": "act",
+   "hook": "r.wall_break L2558",
+   "engine": "CHARGE row blast x st, DEMO +1, DEMOLITION x2, SHRAPNEL"
+  },
+  "blast_radius": {
+   "scope": "act",
+   "hook": "L2558 blastR",
+   "engine": "CHARGE s4 2, DEMOLITION deep 2"
+  },
+  "reflect": {
+   "scope": "act",
+   "hook": "r.wall_press L2547",
+   "engine": "BARRIER s4"
+  },
+  "crowd": {
+   "scope": "act",
+   "hook": "r.wall_press L2546",
+   "engine": "WIRE s4"
+  },
+  "wall_mend": {
+   "scope": "act",
+   "hook": "r.tick_end walls L2559",
+   "engine": "BULWARK s4 (max), MENDER (max), DRONE (add)"
+  },
+  "wall_hp": {
+   "scope": "wall",
+   "hook": "walls setup L2474",
+   "engine": "FORT +3 within 1"
+  },
+  "tinker": {
+   "scope": "device",
+   "hook": "tink L2465 (device bonuses)",
+   "engine": "TINKER, OVERSEER"
+  },
+  "shape": {
+   "scope": "act",
+   "hook": "inShape L1989 (n 1 = row, 2 = diamond)",
+   "engine": "row (LANEG, PULSE), diamond (MORTAR)"
+  },
+  "vol_shots": {
+   "scope": "act",
+   "hook": "wCalc L2379 vol",
+   "engine": "VOLLEY: +volleyShots for self and adjacent AUTO acts"
+  },
+  "akimbo": {
+   "scope": "act",
+   "hook": "wCalc L2379 shots x2, dmg +akimboDmg",
+   "engine": "AKIMBO"
+  },
+  "nogo_ok": {
+   "scope": "op",
+   "hook": "spotFree (placement)",
+   "engine": "GHOST; PHANTOM front node"
+  },
+  "sup_order_last": {
+   "scope": "op",
+   "hook": "rangedPhase L2516 gh",
+   "engine": "GHOST picked last"
+  },
+  "disrupt_ticks": {
+   "scope": "act",
+   "hook": "hit(): a ROBOT or VEHICLE hit gets u.dis (DISRUPTED)",
+   "engine": "EMP (C6)"
+  },
+  "corrupt_ticks": {
+   "scope": "act",
+   "hook": "hit(): u.cor (CORRUPTED), tick-start DOT, spread in kill()",
+   "engine": "WORMP (C6)"
+  },
+  "corrupt_dot": {
+   "scope": "act",
+   "hook": "tick-start DOT of CORRUPTED (VIRUS type, no armor step, x star)",
+   "engine": "WORMP (C6)"
+  },
+  "pierce_shield": {
+   "scope": "act",
+   "hook": "shAbs: PIERCE passes the shield pool (the weapon's WDT damage tag)",
+   "engine": "GAUSS (C6)"
+  },
+  "aura": {
+   "scope": "act",
+   "hook": "act loop: hits every visible unit in reach, no aim",
+   "engine": "SONIC (C6)"
+  },
+  "stun_ticks": {
+   "scope": "act",
+   "hook": "aura hit: a RANGED unit gets u.stn (STUNNED: no move, no ranged fire)",
+   "engine": "SONIC (C6)"
+  },
+  "slow_ticks": {
+   "scope": "act",
+   "hook": "hit(): a hit unit gets u.cry (SLOWED: moves every slowEvery-th step)",
+   "engine": "CRYO (C6)"
+  },
+  "freeze_ticks": {
+   "scope": "act",
+   "hook": "hit(): a unit hit while SLOWED gets u.frz (FROZEN: no move)",
+   "engine": "CRYO (C6)"
+  },
+  "trap_uses": {
+   "scope": "act",
+   "hook": "setup: a TRAP on the weapon's wall cell; move step: fires once for each unit that steps onto it",
+   "engine": "THERM (C6)"
+  },
+  "trap_burn_dot": {
+   "scope": "act",
+   "hook": "tick-start DOT of BURNING (BURN type, no armor step, x star)",
+   "engine": "THERM (C6)"
+  },
+  "burn_ticks": {
+   "scope": "act",
+   "hook": "a unit stepping onto the trap gets u.brn for this many ticks",
+   "engine": "THERM (C6)"
+  },
+  "arc_jumps": {
+   "scope": "act",
+   "hook": "shot loop: other units each shot also hits, nearest first",
+   "engine": "TESLA (C6)"
+  },
+  "arc_range": {
+   "scope": "act",
+   "hook": "cells from the shot's target an arc can reach",
+   "engine": "TESLA (C6)"
+  },
+  "ramp_step": {
+   "scope": "act",
+   "hook": "dmgOf: extra damage for each earlier hit on the same unit this round",
+   "engine": "PRISM (C6)"
+  },
+  "ramp_max": {
+   "scope": "act",
+   "hook": "dmgOf: most ramp steps counted",
+   "engine": "PRISM (C6)"
+  },
+  "held": {
+   "scope": "act",
+   "hook": "heldU: DISRUPTED, STUNNED and FROZEN units count as HELD for the HELD chains",
+   "engine": "EMP, SONIC, CRYO (C6)"
+  },
+  "corrupt_spread": {
+   "scope": "act",
+   "hook": "kill(): a CORRUPTED unit that dies passes the corruption to the nearest unit within corSpreadR cells",
+   "engine": "WORMP (C6)"
+  },
+  "corrupt_spread_r": {
+   "scope": "act",
+   "hook": "cells a dying CORRUPTED unit can pass the corruption",
+   "engine": "WORMP (C6)"
+  },
+  "split_missiles": {
+   "scope": "act",
+   "hook": "act loop: one salvo of this many missiles, each on a different visible unit in reach, nearest first (ties by unit id); a spare missile is lost",
+   "engine": "POD (C6b)"
+  },
+  "orbit_delay": {
+   "scope": "act",
+   "hook": "act loop: marks a cell; the strike lands this many ticks later (s.orb, carried across a round end), hits the cell and orbit_radius cells around it",
+   "engine": "ORBIT (C6b)"
+  },
+  "orbit_radius": {
+   "scope": "act",
+   "hook": "orbStrikes: cells around the marked cell the strike also hits (Chebyshev, any path)",
+   "engine": "ORBIT (C6b)"
+  }
+ }
+}

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = "GLITCH"
+campaign_b_id = ""
+card = "KWALL"
+cls = "FIXER"
+cost_line = "A dead card GLITCH (costs 1, does nothing) joins your deck."
+cost_when = "deck"
+display_name = "KINETIC WALL"
+family = "block"
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_block"
+kind = "UNIQUE"
+line = "A corp hit that your block stops completely is dealt back in full to the wedge that made it."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_BLOCK"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

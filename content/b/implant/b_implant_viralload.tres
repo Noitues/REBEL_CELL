@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BImplantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_implant_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "VIRAL LOAD"
+rarity = "common"
+price_credits = 27
+text = "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus."
+plus = "every corp segment starts with 1 virus (VIRUS bonus)"
+spike = false
+build = "VIRUS"
+new_1130 = false
+fw_only = false
+ops = {
+"base": [{
+"on": "take_virus",
+"op": "trigger",
+"then": [{
+"mode": "add",
+"n": 1,
+"op": "virus",
+"sel": "self_corp_nb"
+}]
+}]
+}
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+trigger = ""
+text_old = ""
+price_credits_old = 10
+carrier = "ONE_OPERATIVE"
+price_base = 10
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("VIRUS")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "APPLY"
+}
+id = &"b_implant_viralload"
+proto_id = "VIRALLOAD"

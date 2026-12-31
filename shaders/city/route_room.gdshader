@@ -14,6 +14,9 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
+// Art lane B: a colour multiplier on the lit surface (the chosen room's look on the netrun street: warm in the combat pose, our
+// colour when won; BStreetMotion). White = none.
+uniform vec3 tint : source_color = vec3(1.0);
 uniform bool id_mode = false;
 uniform vec3 id_color = vec3(0.0);
 // The back wall: 0 = a plain wall, 1 = a door of two leaves, 2 = a roll shutter.
@@ -515,7 +518,7 @@ void fragment() {
 	c = open.a > 0.5 ? open.rgb : c;
 	// Behind a fight the room gives up part of its colour.
 	c = mix(c, vec3(rcl_luma(c)), drain);
-	c *= energy;
+	c *= energy * tint;
 	if (pool_k > 0.0) {
 		vec2 q = (FRAGCOORD.xy - vec2(VIEWPORT_SIZE.x * 0.5, VIEWPORT_SIZE.y * pool.x)) / (VIEWPORT_SIZE.y * pool.y);
 		c *= 1.0 - pool_k * pool.z * (1.0 - smoothstep(pool.w, 1.0, length(q)));
