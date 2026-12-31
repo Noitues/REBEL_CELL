@@ -21,13 +21,13 @@ func _init(at: int = 1) -> void:
 	name = "CampaignPage"
 	add_theme_constant_override(&"separation", UiTheme.SP_M)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var win := TitlePaper.new("WHICH CITY", 0.0, LIES)
+	var win := TitlePaper.new("SEED", 0.0, LIES)
 	win.name = "Choices"
 	add_child(win)
 	var seeds: Array[Dictionary] = []
 	for i in SEEDS:
 		seeds.append({"name": str(i + 1), "tip": "The seed builds the campaign's city and runs: the same seed gives the same campaign. Share it with a friend to play the same city."})
-	city_seed = _row(win, "Seed", "Seed", seeds, clampi(at, 1, SEEDS) - 1)
+	city_seed = _row(win, "Seed", "", seeds, clampi(at, 1, SEEDS) - 1)
 	var foot := HBoxContainer.new()
 	foot.name = "Foot"
 	foot.add_theme_constant_override(&"separation", UiTheme.SP_L)
