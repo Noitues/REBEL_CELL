@@ -2,6 +2,33 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the key to the letters of the third reading.
 
+## 20. The road again: only real lights stand in the wet
+
+Work branch `claude/helper-raid-walls`, HEAD `c8264b10a`. Regression on this tree: 367 of 367, bad 0 (679 s), one run; it now includes `test_world` and `test_city_meshes`.
+
+Pictures: `films/round20_road_six.jpg` (the same six, same order as the right column of `round19_road_before_after.jpg`), `films/round20_road_close.jpg` (two details at full size).
+
+**Gone:** the loose upright streaks; the row of shop colours each street made up for itself; the lamp images and lamp pools where no lamp was put up; the coloured puddles in yards and under houses taken out of the way.
+
+**Now:** the mesher notes every shop bay, sign, roof board and lamp by a raid street as it builds it (`RaidBoardMirrors`), and `raid_mirror.gdshader` lays each on the ground towards the camera.
+- Place and height are the real ones. A shop starts at its own wall; a sign that hangs at 13 m starts further out, as it does in a mirror.
+- The colour comes from the same two numbers the house itself is drawn with (house, bay), so the two cannot differ.
+- Ripples break it across. It fades over 8 m past the light's own height: about 20 m for a shop, 20 m for a lamp, further out for high signs.
+- Strongest in puddles, weaker on dry asphalt, pavement and yards.
+- No light from a shut shop, in a BLACKOUT, by a fire, from a house that is taken out of the way, or from a front that looks away from us.
+- Where no light is, the wet road is dark with a faint blue rim of sky.
+
+The roads are darker and quieter than in round 19, and BUSY HANDS and the crossing in STAMPEDE have little colour, because few lit fronts face them. That is what "fewer and true" gives. More colour there would need more shops or signs in the city itself.
+
+Things to know:
+- Lights further than 60 m behind a street's pavement (signs 24 m), or hanging above 30 m, are left out: `mirror_shop`, `mirror_sign`, `mirror_high` in the look data (three new exported numbers, not in DECISIONS.md: that file is not mine to write).
+- The lights that stand on their heads do not know who stands before them: a unit covers its own ground, but throws no gap into a reflection.
+- Two new tests: every lamp has exactly one image, and every shop image lies on a wall of its own house, in the bay whose number it has.
+- The shaders also compile in the form the World gives them in the game; I have not looked at a raid there. The cost on a real graphics card is not measured. Full suite, schema smoke test and content validation not run.
+- `round19_orders_then_boomerang.mp4` and `round19_all_combos.jpg` still show the old road.
+
+Waiting for: your word that clock, hold and answer have reported, for the critics' sheets with new letters.
+
 ## 19. FALSE ORDERS turns 60 degrees at most; light on the road for all combos
 
 Work branch `claude/helper-raid-walls`, HEAD `a8d7400f4`. Raid regression on this tree: 337 of 337, bad 0 (532 s), one run.
