@@ -21982,3 +21982,11 @@ Open questions for the designer:
 - The report's photo of the site ends where the runner's photo begins.
 - A tier that opens without a new place in reach is told at once (`CityNewsLookData.tier_alone`, `OpeningLookData.word_alone`) and its word hangs above the places that can be reached. The names of the places come once, after the camera's last move.
 - What a run brought in credits stands over the number, not beside it, where the answers MOVE IN and BACK hang.
+- The World's own worker tasks go through end's `FirstRun`: the wedges, the near quarters (near, home, spot: the same lines), the far city, the street's plan.
+- rooms' rule that a street's near side goes down only when the camera looks across it holds for a level eye. From 10 to 20 degrees down it goes down anyway (`WorldLookData.bow_steep`): on the way up it hid the street just taken.
+- On the way down the street's light climbs 12 m for each it runs along (`World.STEEP`, before 0.3): houses light up whole, one after another, instead of a strip of all of them. Near houses carry their quarter's two colours like the far ones, and the quiet ground round a place (made for its pin) wakes as the eye comes near (`wh_wakes`).
+- How fast the game runs on a player's computer: one command, four views, a minute each, one text file (`CardMinute`, docs/handoff/raid_reintegration/CARD_MINUTE.md).
+
+### 2026-12-31: the raid board costs what the street costs (world)
+- What stands on roofs and hangs on walls is a mesh of its own beside each tile of houses (`CityNear.fittings`), drawn from `stuff` 0.1 on, where its shader begins to show it.
+- Inside the World a billboard before what happens goes as a whole, by where its house stands, and is no longer cut along a circle.

@@ -125,3 +125,40 @@ In this order. None of it is measured on a card; it is what the counts point to.
 4. **Memory**: about 300 MB at the most at 1280 x 720. No worry on a card with 2 GB; the least sure on a laptop whose graphics share the computer's memory.
 
 I would not worry about lights and shadows (none), see-through layers (1.5 at the most), the World's own 10 to 250 draws, or half a million triangles.
+
+## The city lit by district (2026-12-31)
+
+`world_lab --measure`, llvmpipe, 1280 x 720, ms a picture, one run each; two runs of the same state differ by up to about 10 %. Draws, triangles and memory are the same.
+
+| stand | before | now |
+|---|---|---|
+| city | 399 | 358 |
+| the Core from the city | 334 | 315 |
+| down, 2.5 s | 276 | 253 |
+| down, 4.0 s | 569 | 568 |
+| down, 5.2 s | 667 | 623 |
+| the street | 598 | 563 |
+
+So it is not dearer. The first version was (city 465): it went through 32 places for every point. The quiet round a place is now in the quarters' map.
+That map (208 x 208) takes 58 ms in the pool once, and 0.3 ms on the main thread when the places change. THE CLIMB's own stands were not measured.
+
+With rooms' living windows and the near side left standing (d08ad75e3): city 352, down 4.0 s 617, down 5.2 s 660, the street 582 ms; 40 to 50 more draws and about
+120,000 more triangles from 4.0 s down to the street. `bow_steep` came after this measurement.
+
+## The raid board (2026-12-31)
+
+Milliseconds a picture without a graphics card (1280 x 720, 4x); single runs move by 10 to 20 %, so read them against the city of the same run.
+
+| | city | map (planning) | closest look | table |
+|---|---|---|---|---|
+| before (with walls c8264b10a) | 385 | 931 | 302 | houses 572, smooth edges 134, city's ground 53, shadows 45 |
+| 1. fittings in meshes of their own | 402 | 624 | 337 | houses 262, smooth edges 269, city's ground 104, city's masses 90, mirrors 53 |
+| 2. nothing thrown away pixel by pixel, no mirrors on the map | 394 | 499 | 293 | not taken again |
+
+1. `CityNear.fittings`: rails, stairs, tanks and machines were 546,000 of the houses' 777,000 triangles of the whole quarter. From above the shader threw every
+   pixel of them away. `CityNear.fit` hides them exactly as long as it does; the same for the street and our own HQ.
+2. `WorldShaders.RAID_LEFT_OUT`: what is left out of a raid's house is known at its corners. With a `discard` the depth pass works out every wall once more.
+3. The mirrors are hidden below the `stuff` from which their shader shows them.
+
+`card_minute` at 10 s each: raid 962 -> 527, street 471 -> 478, city 387 -> 400, fight 250 -> 245.
+Rain, units and ink were not dear enough to be told from the noise. What is left on the map: smooth edges, the houses' pixels, the city's ground under it.

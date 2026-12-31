@@ -541,6 +541,10 @@ func _levels() -> void:
 	_ink_mat.set_shader_parameter(&"eye", camera.eye_distance())
 	_home_house.set_shader_parameter(&"stuff", deep)
 	_house.set_shader_parameter(&"stuff", falls(wide, numbers.stuff))
+	if _home_node != null:
+		CityNear.fit(_home_node, deep)
+	if street != null and street.houses != null:
+		CityNear.fit(street.houses, falls(wide, numbers.stuff))
 	if _home != Vector2.INF:
 		var eye := _eye.position.y / look.metre if _pose.lens > 0.0 else INF
 		var share := 1.0 if eye <= numbers.home_eye.y else (0.0 if eye >= numbers.home_eye.x else falls(eye, numbers.home_eye))
