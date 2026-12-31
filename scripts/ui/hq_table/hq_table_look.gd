@@ -115,17 +115,39 @@ extends Resource
 @export var chest_row_device := 76.0
 @export var chest_row_hq := 104.0
 @export var crew_row := 96.0
-## Between two people, or two places, on the ROSTER's leaf POSTS.
-@export var post_row := 62.0
-## Our people on POSTS: how many beside each other, the photo's width, from one to the next, how askew.
-@export var posts_across := 3
-@export var post_photo := 92.0
-@export var post_step := Vector2(140, 178)
-## How high somebody is with name and place, in photo widths, and the room under that; a place's name on the right page is at most so wide.
+## Our people on POSTS: how wide a photo is with one, two and three beside each other, how high somebody is with name and place in photo widths, and the
+## room under that.
+@export var post_photos := PackedFloat32Array([232.0, 164.0, 114.0])
 @export var post_high := 1.66
 @export var post_under := 24.0
-@export var post_name_wide := 168.0
-@export var post_heat_left := 0.9
+## The places on POSTS: a ticket's left end and width, how high it is at most, the room under it; so many rows are filled with places to take next.
+@export var post_card_x := 26.0
+@export var post_card_wide := 478.0
+@export var post_card := 94.0
+@export var post_gap := 9.0
+@export var post_rows := 5
+## In a ticket: the stub with the sign, the room beside words, where the photos of those there start, how wide, how high in widths, as a share of the
+## ticket, how many at most and from one to the next; the size of a small sign.
+@export var post_stub := 62.0
+@export var post_pad := 10.0
+@export var post_face_x := 296.0
+@export var post_face_low_x := 264.0
+@export var post_face := 58.0
+@export var post_face_tall := 1.14
+@export var post_face_high := 0.74
+@export var post_faces := 4
+@export var post_face_step := 16.0
+@export var post_sign := 8.0
+## In a ticket: the middle of its stickers, how far HEAT and GO stand apart in ticket heights, and, in one lower than `post_low`, beside each other in px;
+## what it costs, or why nobody can go, from the middle of GO.
+@export var post_buy_x := 422.0
+@export var post_buy_apart := 0.46
+@export var post_low := 70.0
+@export var post_beside := Vector2(-58, 10)
+@export var post_price := 50.0
+## What a place does in a raid with somebody there, by its kind (the raid's own rules, `docs/GDD.md` 7.3), and what is said of our HQ.
+@export var post_says: Dictionary[String, String] = {}
+@export var post_runs := "RUN"
 @export var post_turns := PackedFloat32Array([-2.0, 1.4, -0.8, 2.2])
 @export var chest_buy_x := 360.0
 @export var chest_icon := Vector2(44, 44)
