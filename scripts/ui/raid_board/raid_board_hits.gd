@@ -26,6 +26,8 @@ const FLARE_WIDE := 1.1
 const FLARE_LIGHT := 0.8
 ## How far any light starts from white, and that of fire: it stays yellow.
 const BLINK := 0.5
+## The dust where a machine comes down on its knee, in shares of a container's.
+const SLAM_DUST := 0.3
 ## In a flashover: how hard the camera is knocked (times a fire's), its light (on the map; from the street, where it lies over all that is drawn), the size of its flash, how far that light starts from white, how far (metres) it reaches from where the
 ## foam burst, and the bits of foam it throws.
 const BOOM_KNOCK := 1.7
@@ -139,7 +141,7 @@ func strike(p_model: RaidBoardModel, before: Dictionary, now: Dictionary, walk: 
 		var groups := lit.keys()
 		groups.sort_custom(func(a: int, b: int) -> bool: return lit[a] < lit[b] or (lit[a] == lit[b] and a < b))
 		for i in groups.size():
-			_flares.append({"at": model.corners[groups[i]], "t": -float(lit[groups[i]]), "corner": groups[i], "ids": (q["us"] as Array).filter(func(id: int) -> bool: return stands[id] == groups[i]), "share": FLARE_KNOCKS[mini(i, FLARE_KNOCKS.size() - 1)]})
+			_flares.append({"at": model.corners[groups[i]], "t": -float(lit[groups[i]]), "corner": groups[i], "ids": (q["us"] as Array).filter(func(id: int) -> bool: return stands[id] == groups[i]), "share": FLARE_KNOCKS[mini(i, FLARE_KNOCKS.size() - 1)], "last": i > 0 and i == groups.size() - 1, "spots": {}})
 
 
 ## Unit `id`, which one of these is on its way to, stands at city point `at`: there it is in `wait` seconds.
@@ -154,6 +156,17 @@ func meet(id: int, wait: float, at: Vector2) -> void:
 		if ids.has(id) and ids.all(func(other: int) -> bool: return float(_reached[other]) <= -wait):  # the first of its group
 			q["t"] = -wait
 			q["at"] = at
+			if q["last"]:  # it takes all of them at once
+				stage.effects.ends_at(at, wait)
+		if q["last"] and ids.has(id):
+			q["spots"][id] = at
+			for other: int in q["spots"]:
+				var due := -stage.effects.fire_at(q["spots"][other])
+				if due == INF:
+					continue
+				_reached[other] = -due
+				if stage.figures.knocks.has(other):
+					stage.figures.knocks[other]["after"] = due
 
 
 ## Something else than a trap knocks the camera now: `way` it goes first (1 long), `share` of a trap's knock.
@@ -201,6 +214,8 @@ func white(id: int) -> bool:
 func advance(delta: float) -> void:
 	for id: int in _reached:
 		_reached[id] += delta
+	for at in stage.figures.slams(delta):
+		stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, SLAM_DUST)
 	if _list.is_empty() and _flares.is_empty() and _knocks.is_empty():
 		return
 	kick = Vector2.ZERO
@@ -212,7 +227,7 @@ func advance(delta: float) -> void:
 			stage.props.debris.sparks(there, roundi(FLARE_SPARKS * float(q["share"])), Vector3.ZERO)
 			var goes_up := stage.effects.booms(q["at"], BOOM_NEAR)
 			stage.props.debris.flash(there, BOOM_WIDE if goes_up else FLARE_WIDE * float(q["share"]), look.fire)
-			if goes_up:
+			if goes_up:  # the last of them hits as hard as the first
 				q["boom"] = true
 				q["share"] = BOOM_KNOCK
 				stage.props.debris.ring(there, look.boom_ring * look.metre, look.lamp)

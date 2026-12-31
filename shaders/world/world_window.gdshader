@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // COLOR.rgb = its light, COLOR.a = how lit it is; UV over the window, UV2 = (its luck, how much wider than high).
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/world/world_street.gdshaderinc"
+uniform vec2 stand_back = vec2(0.0); // while the run asks where to go: what they lose of their light, and of their warmth, so that its rooms come first
 uniform vec3 our_light : source_color = vec3(1.0, 0.62, 0.26);
 instance uniform float mirror = 0.0;
 instance uniform float dark = 0.0; // see ws_night
@@ -30,7 +31,7 @@ void fragment() {
 	float thing = fract(luck * 31.0), who = step(abs(f.x - 0.2 - 0.6 * thing), 0.075) * step(f.y, 0.55) + step(length((f - vec2(0.2 + 0.6 * thing, 0.61)) * vec2(UV2.y, 1.0)), 0.075);
 	tone *= 1.0 - 0.75 * clamp(who, 0.0, 1.0) * step(0.66, fract(luck * 17.0)) * (1.0 - blind);
 	tone *= 1.0 - 0.5 * step(f.y, 0.1 + 0.22 * step(0.5, fract(f.x * 2.3 + luck * 5.0)));
-	vec3 light = COLOR.rgb * tone;
+	vec3 light = mix(COLOR.rgb, vec3(dot(COLOR.rgb, vec3(0.333))), stand_back.y) * tone * (1.0 - stand_back.x);
 	// without light: the sky in the glass
 	vec3 glass = vec3(0.016, 0.022, 0.043) * (1.0 + 1.1 * step(0.5, fract((f.x * UV2.y - f.y) * 0.7 + luck)));
 	vec3 col = mix(glass, light, COLOR.a);
