@@ -1,0 +1,139 @@
+extends "res://tools/transition_lab/doors_today.gd"
+## Films the city as the campaign's map in the real game (`CityCampaignMap`), with the real scenes, rules and scene changes, in a private slot.
+##   --edge=MAP: title, CONTINUE, city, place, person, JACK IN, street     --edge=HOME: the run is over, TO THE CITY, the news, QUIT, title
+##   --edge=PAGES: the city, NETWORK, TO THE CITY, the market, a raid at hand
+##   --edge=LEFT: a run is left in its street and taken up again, then it is lost
+##   bash tools/cloud/render.sh out.avi 20 res://tools/transition_lab/campaign_map_game.tscn -- --edge=MAP
+
+const THINKS := 0.9
+
+
+func _hq_scene() -> Node:
+	return await _arrived(RunManager.HQ_SCENE, 0.0)
+
+
+func _choose(hq: Node, stay: float = THINKS) -> void:
+	var view: CityView = hq.city_map.round.view
+	view.pick_site(view.model.places()[0])
+	_say("a place")
+	await _stay(stay)
+	view.send_person(view.model.at_hand()[0])
+	_say("a person")
+	await _stay(stay)
+
+
+func _map() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.reset()
+	var t: Node = await _title(1.0)
+	_say("CONTINUE")
+	t.load_slot(SLOT)
+	var hq := await _hq_scene()
+	await _stay(1.2)
+	await _choose(hq)
+	_say("JACK IN")
+	hq.city_map.round.view.go()
+	await _arrived(RunManager.NETRUN_SCENE, 3.0)
+
+
+func _home() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	var hq: Node = await _open(RunManager.HQ_SCENE)
+	await _stay(0.5)
+	await _choose(hq, 0.3)
+	hq.city_map.round.view.go()
+	var net := await _arrived(RunManager.NETRUN_SCENE, 0.8)
+	_say("the run is won")
+	hq = await _end_run(net, "completed", 0)
+	_say("told")
+	await _stay(1.2)
+	hq.open_settings()
+	await _stay(0.6)
+	_say("QUIT TO MAIN MENU")
+	hq._settings_panel.quit_to_title.emit()
+	await _arrived(RunManager.TITLE_SCENE, 4.0)
+
+
+## The open run ends by the session's own ending after `rooms` rooms (0: all) and its verb is pressed; the city has told it when this is over.
+func _end_run(net: Node, kind: String, rooms: int) -> Node:
+	var s := RunManager.netrun
+	DemoSetup.walk(s, rooms if rooms > 0 else s.run.map.layer_count())
+	DemoSetup.end_run(s, kind)
+	net._report(s.last_events)
+	net._show_current()
+	while net.run_end == null or net.run_end.motion_running() or net.run_end.verb.disabled or not net.run_end.verb.visible:
+		await get_tree().process_frame
+		if net.run_end != null and net.run_end.waiting():
+			net.run_end.go_on()
+	await _stay(0.8)
+	_say("TO THE CITY")
+	net.run_end.verb.pressed.emit()
+	var hq := await _hq_scene()
+	await hq.city_map.round.free
+	return hq
+
+
+func _left() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.start_run()
+	RunManager.autosave()
+	var net: Node = await _open(RunManager.NETRUN_SCENE)
+	await _stay(1.5)
+	_say("SAVE & QUIT")
+	net.save_and_quit()
+	var hq := await _hq_scene()
+	await hq.city_map.round.free
+	await _stay(1.0)
+	_say("BACK TO THE RUN")
+	hq._urgent_in_city()
+	net = await _arrived(RunManager.NETRUN_SCENE, 0.8)
+	_say("the run is lost")
+	await _end_run(net, "died", 3)
+	_say("told")
+	await _stay(1.2)
+
+
+func _pages() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	DemoSetup.set_schematics(RunManager.campaign, 200)
+	var hq: Node = await _open(RunManager.HQ_SCENE)
+	await _stay(1.0)
+	hq.city_map.round.view.show_market(true)
+	await _stay(0.8)
+	hq._buy_in_city("recruit")
+	await _stay(1.0)
+	_say("NETWORK")
+	hq.open_network()
+	await _stay(1.2)
+	_say("TO THE CITY")
+	hq.close_network()
+	await _stay(0.8)
+	CampaignRules.queue_raid(RunManager.campaign, RunManager.corporation, RC.RaidTriggerSource.STORY, &"", "lab")
+	hq.show_city()
+	await _stay(1.2)
+	_say("DEFEND")
+	hq._urgent_in_city()
+	await _stay(1.2)
+
+
+## Title, CONTINUE, the city, QUIT, title, CONTINUE again.
+func _back() -> void:
+	CityCampaignMap.forced = true
+	_save(false)
+	RunManager.reset()
+	var t: Node = await _title(1.0)
+	for i in 2:
+		_say("CONTINUE")
+		t.load_slot(SLOT)
+		var hq := await _hq_scene()
+		await _stay(1.6)
+		if i == 0:
+			hq.open_settings()
+			await _stay(0.6)
+			_say("QUIT TO MAIN MENU")
+			hq._settings_panel.quit_to_title.emit()
+			t = await _arrived(RunManager.TITLE_SCENE, 3.0)

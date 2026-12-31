@@ -285,6 +285,8 @@ func _ready() -> void:
 				_demo_combat_end(a.trim_prefix("--demo-end="))  # ANIM-R5 combat: win / lose
 		return
 	if RunManager.has_active_run():
+		if CityCampaignMap.is_on():
+			CityRunMemory.keep(RunManager.netrun, CityCampaignMap.now())
 		_back_here = RunWorld.is_on() and not _entry_wanted
 		if not _back_here or not await _resume_in_room():
 			_show_current()
@@ -1094,6 +1096,13 @@ func finish_run() -> void:
 		return
 	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
 	var street_back := false
+	if CityCampaignMap.is_on() and run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld and RunBridge.across(self, RunManager.HQ_SCENE, run_end):
+		# The campaign's map is this city: it takes over from the run's last picture and goes up itself.
+		run_end = null
+		RunManager.clear_run()
+		if not RunManager.scene_switching_enabled:
+			_show_start()
+		return
 	if run_end != null and is_instance_valid(run_end) and run_end.place is EndWorld:
 		# The one city: up out of the street, the photo and the Heat line stay with us.
 		await RunWorld.up().ended
@@ -1129,9 +1138,13 @@ func _on_run_abandoned(events: Array[Dictionary]) -> void:
 	_show_current()
 
 
-## QUIT TO MAIN MENU: from the run's street in the World the camera flies home (`RunBridge`); from anywhere else the title comes as before.
+## QUIT TO MAIN MENU: from the run's street in the World, a room or a fight in it, the camera flies home (`RunBridge`); from anywhere else the title comes as before.
 func _to_title() -> void:
-	if RunManager.scene_change_pending() or passage == null and combat_scene == null and RunBridge.home(self, street_view):
+	if RunManager.scene_change_pending():
+		return
+	if RunBridge.home(self, street_alive()):
+		if passage != null:
+			passage.stop_here()
 		return
 	RunManager.go_to_title()
 
@@ -1143,6 +1156,8 @@ func save_and_quit() -> void:
 	_log.append_text(tr("Saved.") + "\n")
 	# NA-25: leaving from the street page plays the entry backwards (the dive back to the HQ page), then the HQ.
 	var street_back := false
+	if CityCampaignMap.is_on() and street_view is WorldRouteView and passage == null and combat_scene == null and RunBridge.across(self, RunManager.HQ_SCENE):
+		return
 	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
 		await play_entry(true)
 		street_back = true
@@ -2027,6 +2042,9 @@ var _zoom_in_wanted := false
 
 ## NA-25b (D6): the street's GRID VIEW zooms out by playing the dive backwards to the Grid's framing, then shows the Grid page.
 func _zoom_out_to_grid() -> void:
+	if street_view is WorldRouteView and is_instance_valid(street_view):
+		look_at_city()
+		return
 	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
 		await play_entry(true, EntryBeats.ZOOM_BEATS)
 		_set_entry_ui(1.0)
@@ -2034,6 +2052,32 @@ func _zoom_out_to_grid() -> void:
 			return
 	_grid_zoomed = true
 	_show_map()
+
+
+## GRID VIEW while it is open: the World's city, only looked at.
+var city_look: RunCityLook = null
+
+
+## Up out of the World's street to the city view, and back to the same choice at a press. The run and its page stay as they are.
+func look_at_city() -> void:
+	if city_look != null or passage != null or street_view.entry_active or not street_view.rig.is_prepared():
+		return
+	var street := street_view as WorldRouteView
+	street.leave_for_city()
+	city_look = RunCityLook.new(street.ground().world)
+	add_child(city_look)
+	move_child(city_look, scrim.get_index() + 1)  # under the bar and the page
+	city_look.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	city_look.faded.connect(func(share: float) -> void:
+		street.fade_signs(share)
+		_set_entry_ui(share)
+		_panel_host.visible = share > 0.0)
+	city_look.left.connect(func() -> void:
+		city_look = null
+		_panel_host.visible = true
+		_set_entry_ui(1.0)
+		street.back_from_city())
+	city_look.open(CityCampaignMap.now(), CityCampaign.place_of(RunManager.corporation, RunManager.netrun.run.site_id))
 
 
 ## NA-25: the first entry plays once the street's city is drawn (the jack's cover waits for it: `arrival_ready`), so no beat of the dive
