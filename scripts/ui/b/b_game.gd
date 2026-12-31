@@ -405,7 +405,7 @@ func _exit_tree() -> void:
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
 		_kept_map = null
-	BView.free_buried(true)
+	BView.leave_buried()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:

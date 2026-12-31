@@ -29,6 +29,8 @@ var ear := ErrorEar.new()
 var findings: Array[Dictionary] = []
 var steps_most := 400
 var helped := 0.85
+## Looks into few pages and leaves them at once: the short version.
+var brisk := false
 var out := ""
 var looked := 0  # microseconds spent looking
 ## Pressed before anything else: the way into the save that was laid ready.
@@ -52,6 +54,7 @@ var _in_page := 0  # presses in the open notebook: it gets enough of reading
 var back := 0
 var _home := 0
 var _left := ""  # the campaign as it was left for the title
+var _fought := false  # it was left in the middle of a raid
 var _raid := 0
 var _pressed := ""
 var _turns := 0
@@ -85,6 +88,14 @@ func _on_applied(move: String, answer: Dictionary) -> void:
 		_turns += 1
 	print("    -> %s" % move)
 	_last.append("    -> %s" % move)
+
+
+## The board of the raid on show.
+func _board() -> RaidBoardView:
+	for n: RaidBoardView in game.find_children("*", "RaidBoardView", true, false):
+		if n.is_visible_in_tree() and n.model != null:
+			return n
+	return null
 
 
 func _campaign() -> String:
@@ -138,6 +149,8 @@ func play() -> void:
 				var now := _campaign()
 				if now != _left:
 					_find("NOT THE SAME", "the campaign that comes back is not the one that was left: %s" % _differs(_left, now), at)
+				if _fought and _board() == null:
+					_find("BEGUN AGAIN", "the raid that was left in the middle waits before its first step", at, "raid")
 				_left = ""
 		if _eyes.raid != _raid:
 			_raid = _eyes.raid
@@ -204,9 +217,24 @@ func _rest() -> Array[Dictionary]:
 
 ## How much it likes to press `f`.
 func _worth(f: Dictionary) -> float:
+	var likes := _likes(f)
+	if brisk and likes < 100.0:
+		var says := String(f["words"]).to_lower()
+		if _front() != null:  # out of the page again, sooner or later
+			return likes * (12.0 if says.contains("back") or says.contains("resume") or says.contains("main menu") else 1.0)
+		if f["on"] is PanelTabs and says.contains("pause") and step - _home > LEAVES and ends.is_empty() and _board() == null:
+			return 40.0  # it is time to go home
+		if f["on"] is PanelTabs or f["on"] is RaidBoardPageTab:
+			return likes * 0.2
+		if f["on"].name == &"Go":  # STEP and START of a raid
+			return likes * 4.0
+	return likes
+
+
+func _likes(f: Dictionary) -> float:
 	var says := String(f["words"]).to_lower()
 	if says.contains("main menu"):
-		return 6.0 if step - _home > LEAVES and ends.is_empty() else 0.0
+		return 6.0 if step - _home > LEAVES and ends.is_empty() and not (brisk and _board() != null) else 0.0
 	if NEVER.any(func(w: String) -> bool: return says.contains(w)):
 		return 0.0
 	var w := 1.0
@@ -272,6 +300,8 @@ func _on_a_page(top: Control, c: Control) -> bool:
 	var n: Node = top
 	while n != null and not n.is_ancestor_of(c):
 		var page := n as Control
+		if page != null and String(page.name).ends_with("Picker"):
+			return true  # a sheet that is meant to lie over what opened it
 		if page != null and (page == top or page.mouse_filter == Control.MOUSE_FILTER_STOP) and (page.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, page.size)).get_area() >= most:
 			return true
 		n = n.get_parent()
@@ -308,6 +338,7 @@ func _do(f: Dictionary, at: Vector2) -> void:
 	_pressed = f["key"]
 	if String(f["words"]).to_lower().contains("main menu"):
 		_home = step
+		_fought = _board() != null
 		_left = _campaign()
 	been[_place] = int(been.get(_place, 0)) + 1
 	var line := "%4d %7.1fs %-14s %s at %d, %d" % [step, clock, _place, f["key"], at.x, at.y]

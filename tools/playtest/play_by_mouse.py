@@ -73,7 +73,7 @@ def report(all_runs: list[dict], out: Path) -> None:
             if key not in merged:
                 merged[key] = dict(f, run=r["run"], runs=[])
             merged[key]["runs"].append(r["run"])
-    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "COVERED", "OUTSIDE", "CUT OFF"]
+    order = ["NOT FINISHED", "STUCK", "NOT THE SAME", "ERROR", "BEGUN AGAIN", "COVERED", "OUTSIDE", "CUT OFF"]
     text = ["# Played by the mouse alone", "", "| Run | Presses | Moves | Continued | Ended | Where |", "|---|---|---|---|---|---|"]
     for r in all_runs:
         been = ", ".join(f"{k} {v}" for k, v in sorted(r["been"].items(), key=lambda q: -q[1]))

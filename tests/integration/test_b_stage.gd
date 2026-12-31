@@ -158,6 +158,11 @@ func test_a_button_outlives_its_own_press() -> void:
 	await get_tree().process_frame
 	_game.apply_intent("no move at all")
 	assert_false(is_instance_valid(b), "the next press frees it")
+	var many := Node.new()
+	BView.bury(many)
+	for i in BView.MOVES_OF_A_PRESS + 1:
+		_game.apply_intent("no move at all")
+	assert_false(is_instance_valid(many), "moves without a frame between them pile nothing up")
 
 
 func test_a_run_is_taken_up_again_in_its_room() -> void:

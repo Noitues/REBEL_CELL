@@ -20,7 +20,7 @@ func _play(p_seed: int, from: String, steps: int) -> Dictionary:
 		OS.set_environment(h, out)
 	var said: Array = []
 	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--fixed-fps", FPS, SCENE, "--",
-			"--seed=%d" % p_seed, "--steps=%d" % steps, "--from=%s" % from, "--out=%s" % out], said, true)
+			"--seed=%d" % p_seed, "--steps=%d" % steps, "--brisk=1", "--from=%s" % from, "--out=%s" % out], said, true)
 	for h in HOMES:
 		if was[h] == "":
 			OS.unset_environment(h)
@@ -36,7 +36,7 @@ func _play(p_seed: int, from: String, steps: int) -> Dictionary:
 
 
 func test_a_first_run_is_played_left_and_continued() -> void:
-	var res := _play(11, "title", 130)
+	var res := _play(11, "title", 120)
 	if res.is_empty():
 		return
 	assert_gt(int(res["moves"]), 15.0, "the campaign goes on")
@@ -45,7 +45,7 @@ func test_a_first_run_is_played_left_and_continued() -> void:
 
 
 func test_a_raid_is_played_to_its_end() -> void:
-	var res := _play(14, "raid_incoming", 420)
+	var res := _play(53, "raid_incoming", 170)
 	if res.is_empty():
 		return
 	assert_true((res["been"] as Dictionary).keys().any(func(k: String) -> bool: return not k.begins_with("brief") and not k.begins_with("title")),

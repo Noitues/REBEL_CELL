@@ -21772,3 +21772,11 @@ Open questions for the designer:
   `RaidBShop.hand_over` and are gone when it is over; what they cost goes on rising through the campaign, as in the browser.
 - Where they are bought: on the city while the raid waits. FOR THIS RAID beside MARKET turns the hand from the people to a roadblock and the five traps, each with its price; over them
   stands how many of how many, and NOT ENOUGH CREDITS when that greys one. What is bought lies at the upper right, on the very places of the raid's own hand; a press there gives it back.
+
+## The mouse that plays (31 Dec, doors)
+- 2,000 tests send moves to the rules or signals to the signs; none pressed the screen. `tools/playtest/play_by_mouse.py` does nothing else (docs/TEST_SUITE.md). What it found first and what became the rule:
+- An empty frame over the World takes no mouse (`BGame._frame_takes_mouse`): in the street no room could be chosen but with the keys.
+- One press may send two moves. What a move buries is freed from the next frame on (`BView.free_buried(true)`), never in the frame of the press: CONTINUE with cards and implant skipped crashed.
+- What hides a link in the street is looked for only in sight, however far the link goes (`StreetRouteOverlay._dark_in_sight`): the run at their HQ stood still for minutes.
+- The HQ tab is the table's wherever the table can be opened, the NETWORK map too, and never while a raid or a flight has the screen; then the city under it opens neither HQ nor MARKET. TO THE CITY goes while the table lies there.
+- Whoever is not in the crew any more after a raid was taken (`RaidOver._then`).
