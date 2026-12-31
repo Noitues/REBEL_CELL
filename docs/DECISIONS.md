@@ -21680,3 +21680,4 @@ Open questions for the designer (answered for now by the orchestrator, the desig
 - **Loading:** a raid of a save is played again (`RaidBState.again`) without reports, and nobody asks before every step whether it is decided; what a play cost them is counted only for the kinds
   that stayed. `RaidBJudge` plays every recorded raid both ways and wants the same end and the same plays. The districts of the one city are drawn once (`RaidBFought.city`), and the search for
   raid 4's streets drops a try as soon as the first group does not fit. Ten late raids (`time_replay.gd`): 0.6 s with nothing kept (it was 2.6 to 3), 1.1 to 1.3 s with a play kept after each (it was 5.9).
+- While a raid is at hand DEFEND and NETWORK hang in the lowest corner of the city (`CityViewLookData.raid_at`), where JACK IN is else: their way may begin at the edge of the picture. The signs of waiting levels are away while a raid runs.
