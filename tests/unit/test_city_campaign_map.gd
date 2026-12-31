@@ -75,8 +75,12 @@ func test_a_purchase_is_the_rules_own_and_a_raid_at_hand_opens_its_setup() -> vo
 	assert_false(RunManager.campaign.pending_raids.is_empty())
 	_hq.show_city()
 	assert_true(_hq.city_map.round.view.model.places().is_empty())
+	var home_all := RunManager.launch_error(RunManager.campaign.roster[0].id, RunManager.launchable_sites()[0].id)
+	assert_true(RunManager.corporation.uses_tide(), "a campaign whose raids are tide raids")
+	assert_eq(home_all, CampaignRules.TIDE_RAID_WAITS)
+	assert_eq(_hq.city_map._word, CityCampaignMap.DEFEND, "the raid can always be started")
 	_hq.city_map.urgent_pressed.emit()
-	assert_string_starts_with(_hq.panel_name, "raid")
+	assert_eq(_hq.panel_name, "raid_tide", "DEFEND starts the tide raid that keeps everybody at home")
 	assert_null(_hq.city_map)
 
 
@@ -84,7 +88,14 @@ func test_a_run_from_the_city_and_back() -> void:
 	await _open()
 	var map: CityCampaignMap = _hq.city_map
 	var view := map.round.view
-	var place: int = view.model.places()[0]
+	var place := CityViewModel.NOWHERE
+	var stretch := 0
+	for p: int in view.model.places():
+		var its := RunWorld.place_of(RunManager.corporation, map.facts.runs[p]).y
+		if place == CityViewModel.NOWHERE or its > stretch:
+			place = p
+			stretch = its
+	assert_gt(stretch, 0, "a site that does not take the first street of its place")
 	watch_signals(map)
 	assert_true(view.pick_site(place))
 	assert_true(view.send_person(0))
@@ -94,7 +105,8 @@ func test_a_run_from_the_city_and_back() -> void:
 	assert_eq(s.run.site_id, map.facts.runs[place])
 	assert_eq(s.run.operative.id, map.facts.people[0])
 	assert_true(CityRunMemory.knows(s))
-	assert_true(view.world().has_street(place))
+	assert_true(view.world().has_street(place, stretch), "the street of the run itself, still there on arrival")
+	assert_false(view.world().street.kinds.is_empty(), "with the run's rooms in it")
 	await get_tree().process_frame
 	assert_signal_emitted(map, "in_street")
 	assert_true(view.world().shown().same_as(_hq._stand_of_run()), "where the run's page will have its camera")
@@ -110,7 +122,7 @@ func test_a_run_from_the_city_and_back() -> void:
 	assert_has(turn.after.ours, place)
 	map.tell(turn, null)
 	assert_eq(view.model.heat, RunManager.campaign.heat)
-	assert_false(view.world().has_street(place), "the city is the player's again")
+	assert_null(view.world().street, "the city is the player's again")
 
 
 func test_who_may_not_go_stays() -> void:
@@ -123,3 +135,7 @@ func test_who_may_not_go_stays() -> void:
 	map.round.view.go()
 	assert_eq(RunManager.netrun, run, "one run at a time")
 	assert_true(map.round.view.visible)
+	var note := _hq.get_node_or_null(ToastNote.NODE_NAME) as ToastNote
+	assert_not_null(note, "and is told why")
+	assert_ne(note.label.text, "")
+	assert_gt(note.get_index(), map.get_index(), "over the city")

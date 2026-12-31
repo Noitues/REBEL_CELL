@@ -57,6 +57,7 @@ func open(screen: Control, model: CityViewModel = null, stay: bool = false) -> v
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.places))
 	world.open(look.city, load(look.districts) as Texture2D, d["from"], d["to"], screen.size)
 	take(model)
+	world.end_of_lights(0.0)  # a campaign that was lost put them out
 	show_from(now)
 
 
@@ -72,7 +73,6 @@ func take(model: CityViewModel) -> void:
 	world.keep_home(world.at(CityViewModel.HOME))
 	world.finish_home()
 	world.set_spots([])
-	world.end_of_lights(0.0)
 	world.glow_front(false)  # the light follows the camera; that is not power that comes
 	var stood := world.shown()
 	var r := world.rest(_model)  # it moves the camera to measure

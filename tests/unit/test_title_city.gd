@@ -171,10 +171,14 @@ func test_a_new_campaign_clears_the_last_light_of_the_one_before() -> void:
 	world.set_wide_front(HqFacts.everywhere(), Vector2.ZERO, 0.0)  # an ended campaign's: nothing burns
 	t.choose_campaign(SLOT)
 	await BoundedWait.until(get_tree(), func() -> bool: return t.panel_name == "new", 10.0)
-	world.set_wide_front(HqFacts.everywhere(), Vector2.ZERO, 0.0)
+	var dead := Vector2(12345.0, 0.0)
+	world.set_wide_front(HqFacts.everywhere(), dead, 0.0)
 	var page: CampaignPage = t._panel.find_child("CampaignPage", true, false)
 	t.start_campaign(page.plan())
-	assert_true(Array(world._fronts).all(func(f: Vector4) -> bool: return f == Vector4.ZERO), "no front is left in any district")
+	# the flight to the city view has laid the new campaign's own by now: what matters is that none is the old one's
+	assert_false(Array(world._fronts).any(func(f: Vector4) -> bool: return is_equal_approx(f.x, dead.x * world.look.metre)), "no front of the ended campaign is left in any district")
+	assert_eq(world._mats[0].get_shader_parameter(&"front_rest"), Vector4.ZERO, "nor over nobody's ground")
+	await BoundedWait.until(get_tree(), func() -> bool: return RunBridge.under_way() == null, 10.0)
 	assert_not_null(RunManager.campaign)
 
 

@@ -1,7 +1,8 @@
 # The city view as the campaign's map in the real game
 
-Switch: `on` in `content/config/city_view_look.tres` (off as shipped). Off: the old HQ page, unchanged. On: runs are played on the World too
-(`RunWorld.is_on`). Tests and labs: `CityCampaignMap.forced`.
+Switch: `on` in `content/config/city_view_look.tres` (on). Off: the old HQ page, unchanged. On: runs are played on the World too
+(`RunWorld.is_on`). Labs and tests:
+`CityCampaignMap.forced`; without a real picture (headless) the old page opens, so the older tests still test that page.
 
 ## Parts
 | Part | Does |
@@ -51,4 +52,7 @@ NETWORK is the whole old page with TO THE CITY on it. What is done there stays t
 - Who has too low a Rank for a place is told on JACK IN, not before.
 - The boss run and its way home have the old covers.
 
-Films: `campaign_map.mp4`, `campaign_home.mp4`, `campaign_pages.mp4`. Lab: `tools/transition_lab/campaign_map_game.tscn`.
+A place that shares its site with others has up to three streets: the map asks for the run's own stretch (`RunWorld.place_of`), else the street is torn down
+under the arriving camera.
+
+Films: `campaign_map.mp4`, `campaign_home.mp4`, `campaign_left.mp4`, `campaign_pages.mp4`. Lab: `tools/transition_lab/campaign_map_game.tscn`.
