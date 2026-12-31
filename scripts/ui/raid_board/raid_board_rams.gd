@@ -519,7 +519,7 @@ func draws(layer: StringName, on: Control) -> void:
 		if since < 0.0:
 			continue
 		var down := clampf(since / view.look.slap_seconds, 0.0, 1.0)
-		var at := _place(street)
+		var at := _place(street).duplicate()  # what is kept stays where it is: only this picture's bar gives
 		var left := left_of(_now, street, full)
 		if _t < _n(&"NUDGE") * 0.4 and not _before.is_empty():
 			left = left_of(_before, street, full)

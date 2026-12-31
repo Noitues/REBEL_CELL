@@ -40,6 +40,7 @@ func on(model: RaidBoardModel, stage: RaidBoardStage, look: RaidBoardLookData, k
 func at(e: int) -> Array[Vector2]:
 	if not _bars.has(e):
 		_bars[e] = _find(e)
+		_bars[e].make_read_only()
 	return _bars[e]
 
 

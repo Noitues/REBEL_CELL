@@ -379,6 +379,7 @@ func test_a_roadblock_comes_down_with_weight_and_leaves_nothing() -> void:
 		view.marks._process(0.03)
 		most = maxf(most, (slam._rams().nudges.get(slam._e, Vector2.ZERO) as Vector2).length())
 	assert_gt(most, 0.0, "it gives")
+	assert_true(view.marks.bar_at(RaidBoardSlam.came(view.model.frames[4], view.model.frames[5])).is_read_only(), "where it lies is kept: no picture may push it on")
 	assert_eq(slam._e, -1)
 	assert_true(slam._rams().nudges.is_empty())
 	assert_false(view.marks.route.moving(), "the new line is there")
