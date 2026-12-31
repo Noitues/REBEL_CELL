@@ -3,8 +3,8 @@ extends Control
 ## torn paper and spray of the fight's wedges, sticker words. Nothing here is a rule and nothing is wired.
 
 const S := Vector2(1280, 720)
-const FAN := Vector2(640, 800)
-const BOOK := Vector2(292, 408)
+const LOOK: HqTableLook = preload("res://content/config/hq_table_look.tres")
+const ST := preload("res://tools/b_capture/doctrine_stencils.gd")
 const HUES := {
 	"doc_blue": ["#2f7be8", "#4cc3ff", "#6a5cf0", "#22e0d0"], "doc_violet": ["#8a4be0", "#b070ff", "#4c6cf0", "#ff6ad0"],
 	"doc_amber": ["#f2b021", "#ffd84a", "#ff8a2a", "#c8e04a"], "doc_teal": ["#1fb9b4", "#38e0e8", "#3a8cf0", "#7af0a0"],
@@ -13,7 +13,6 @@ const DOCS := [["doc_blue", "discipline"], ["doc_violet", "ghost"], ["doc_amber"
 	["doc_orange", "scorched"]]
 
 const FACES := ["drone_eye", "binary_eye", "eye", "skull", "cyborg_skull", "rig_skull", "gargoyle_bot", "robot", "mech", "goggles", "astro_helmet", "wanted_poster", "spray_stencil"]
-const BOX := Vector2(204, 84)
 
 var _wedges: Array[Dictionary] = []
 
@@ -53,7 +52,7 @@ class Book extends Control:
 		draw_texture_rect(load(look.cloth_path), Rect2(0, 0, spine, size.y), true, Color(look.closed_spine, 0.6))
 		if plain:
 			wheel()
-		var label := Rect2(Vector2(spine + (body.x - BOX.x) * 0.5, 26), BOX)
+		var label := Rect2(Vector2(spine + (body.x - LOOK.box.x) * 0.5, LOOK.box_down), LOOK.box)
 		for g: Array in [[look.cover_glow_b, look.cover_glow_px * 1.6, 0.7], [look.cover_glow, look.cover_glow_px, 0.75]]:
 			var b := StyleBoxFlat.new()
 			b.bg_color = look.paper
@@ -63,11 +62,11 @@ class Book extends Control:
 			b.set_border_width_all(2)
 			b.border_color = look.cover_glow
 			draw_style_box(b, label)
-		var px := 46 if climb == 0.0 else 36
+		var px := LOOK.title_px if climb == 0.0 else roundi(LOOK.title_px * LOOK.climb_letters)
 		var ww := NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		if ww > BOX.x * 0.86:
-			px = floori(px * BOX.x * 0.86 / ww)
-			ww = BOX.x * 0.86
+		if ww > LOOK.box.x * 0.86:
+			px = floori(px * LOOK.box.x * 0.86 / ww)
+			ww = LOOK.box.x * 0.86
 		var xf := Transform2D(deg_to_rad(-climb), label.get_center())
 		GraffitiPaint.paint(self, Vector2(-ww * 0.47, px * 0.36), title, px, -1, 3, GraffitiPaint.Style.FULL, GraffitiTitle.COLOR_TOP, GraffitiTitle.COLOR_BOTTOM, xf)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -115,8 +114,8 @@ class RootBook extends Book:
 
 	func wheel() -> void:
 		var spine := NotebookLook.shared().closed_spine_w * NotebookCover.SPINE_WIDEN_K
-		var c := Vector2(spine + (size.x - spine) * 0.5, size.y * 0.605)
-		var r := (size.x - spine) * 0.44
+		var c := Vector2(spine + (size.x - spine) * 0.5, size.y * LOOK.wheel_down)
+		var r := (size.x - spine) * LOOK.wheel_radius
 		draw_circle(c, r + 5, Color(0.93, 0.92, 0.88))
 		draw_circle(c, r + 2.5, Color(0.06, 0.06, 0.08))
 		draw_circle(c, r, Color(0.06, 0.06, 0.08, 1))
@@ -138,17 +137,14 @@ class RootBook extends Book:
 				draw_circle(q["pos"], q["r"], Color(q["col"], q["a"]))
 			draw_texture(w["tex"], Vector2(w["off"]))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			var m := r * 0.33
-			var at := c + Vector2.from_angle(deg_to_rad(w["deg"])) * r * 0.69
-			if w["doc"] == "leak":
-				var drop := PackedVector2Array()
-				for q in 28:
-					var a := TAU * q / 28.0
-					drop.append(at + Vector2(sin(a) * pow(sin(a * 0.5), 1.4) * 0.62, -cos(a) * 0.56) * m)
-				draw_colored_polygon(drop, Color(0.03, 0.03, 0.05))
+			var m := r * LOOK.stencil
+			var at := c + Vector2.from_angle(deg_to_rad(w["deg"])) * r * LOOK.stencil_out
+			var sq := Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m))
+			if ST.has_key(w["doc"]):
+				ST.paint(self, w["doc"], sq, Color(0.03, 0.03, 0.05, 0.94))
 				continue
 			HqStickerKit.motif(self, w["doc"], Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), Color(0.03, 0.03, 0.05), Color(0.03, 0.03, 0.05), 0.94)
-		var hub := r * 0.37
+		var hub := r * LOOK.hub
 		draw_circle(c, hub, Color(0.03, 0.03, 0.05))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 12
@@ -156,7 +152,7 @@ class RootBook extends Book:
 			var d := Vector2.from_angle(rng.randf() * TAU)
 			draw_circle(c + d * hub * (0.92 + rng.randf() * rng.randf() * 0.4), 0.7 + rng.randf() * 2.2, Color(0.03, 0.03, 0.05))
 		var word := "DOCTRINE"
-		var px := 21
+		var px := LOOK.hub_px
 		var ww := NotebookPieces.graffiti_font().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		GraffitiPaint.paint(self, c + Vector2(-ww * 0.47, px * 0.36), word, px, -1, 2, GraffitiPaint.Style.SPRAY, Color.WHITE, Color.WHITE)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -170,20 +166,19 @@ class Tape extends Control:
 		draw_rect(Rect2(Vector2(2, 4), size), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(Vector2.ZERO, size), Color("16161a"))
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), Color("e9e6dc", 0.75), false, 1.5)
-		draw_string(Palette.display(), Vector2(12, size.y * 0.5 + 9), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("f2efe6"))
+		draw_string(Palette.display(), Vector2(12, size.y * 0.5 + 9), word, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.strip_px, Color("f2efe6"))
 
 
-func _book(title: String, cover: int, deg: float, far: float, climb: float = 0.0) -> void:
-	var b := Book.new()
-	b.title = title
+func _book(i: int, cover: int, b: Book) -> void:
+	b.title = LOOK.titles[i]
 	b.cover = cover
-	b.climb = climb
-	if title == "WAR CHEST":
+	b.climb = LOOK.climbs[i]
+	if i == 3:
 		b.may = faceless
-	b.size = BOOK
-	b.pivot_offset = BOOK * 0.5
-	b.position = FAN + Vector2(0, -far).rotated(deg_to_rad(deg)) - BOOK * 0.5
-	b.rotation_degrees = deg
+	b.size = LOOK.sizes[i]
+	b.pivot_offset = b.size * 0.5
+	b.position = LOOK.places[i] - b.size * 0.5
+	b.rotation_degrees = LOOK.turns[i]
 	add_child(b)
 
 
@@ -210,12 +205,9 @@ func _ready() -> void:
 	wash.size = S
 	var sm := ShaderMaterial.new()
 	sm.shader = Shader.new()
-	sm.shader.code = "shader_type canvas_item; uniform sampler2D s : hint_screen_texture; void fragment(){ vec3 c = texture(s, SCREEN_UV).rgb; float g = dot(c, vec3(.3,.59,.11)); c = mix(vec3(g), c, .75) * .8; c = mix(c, vec3(.93,.92,.9), .24); float v = length((UV - .5) * vec2(1.2, 1.0)) * 1.3; c *= (1. - .2 * smoothstep(.3, .9, v)); COLOR = vec4(c * float(DARK), 1.); }".replace("float(DARK)", OS.get_environment("DESK") if OS.get_environment("DESK") != "" else "1.0")
+	sm.shader.code = "shader_type canvas_item; uniform sampler2D s : hint_screen_texture; void fragment(){ vec3 c = texture(s, SCREEN_UV).rgb; float g = dot(c, vec3(.3,.59,.11)); c = mix(vec3(g), c, COL) * LIGHT; c = mix(c, vec3(.93,.92,.9), WASH); float v = length((UV - .5) * vec2(1.2, 1.0)) * 1.3; c *= (1. - CORNERS * smoothstep(.3, .9, v)); COLOR = vec4(c * float(DARK), 1.); }".replace("float(DARK)", "%.3f" % LOOK.desk_level).replace("COL)", "%.3f)" % LOOK.desk_colour).replace("LIGHT", "%.3f" % LOOK.desk_light).replace("WASH", "%.3f" % LOOK.desk_wash).replace("CORNERS", "%.3f" % LOOK.desk_corners)
 	wash.material = sm
 	add_child(wash)
-	_book("ARCHIVE", NotebookCover.seed_for("ARCHIVE", true), 0.0, 530.0)
-	_book("ROSTER", NotebookCover.seed_for("ROSTER", false), -37.0, 462.0)
-	_book("WAR CHEST", NotebookCover.seed_for("WAR CHEST", false), 37.0, 462.0, 12.0)
 	var i := 0
 	for d: Array in DOCS:
 		var deg := -90.0 + 22.5 + i * 45.0
@@ -223,22 +215,22 @@ func _ready() -> void:
 		_wedges.append({"tex": ImageTexture.create_from_image(bk["image"]), "off": bk["off"], "deg": deg, "type": d[0], "doc": d[1]})
 		i += 1
 	var root := RootBook.new()
-	root.size = BOOK * 1.06
 	root.wedges = _wedges
-	root.position = Vector2(640, 494) - root.size * 0.5
-	add_child(root)
+	for b in LOOK.stack:
+		_book(b, 7 if b == 0 else NotebookCover.seed_for(LOOK.titles[b], b == 2), root if b == 0 else Book.new())
 	var rep := BVerb.sticker("REPAIR", VerbSticker.Fill.PINK, 24.0, 0.0)
-	BVerb.seat(rep, root.position + Vector2(root.size.x - 118, root.size.y - 46), Vector2(112, 38))
+	BVerb.seat(rep, root.position + root.size - LOOK.repair_in - LOOK.repair * 0.5, LOOK.repair)
 	add_child(rep)
 	rep.set_process(false)
-	var x := 18.0
-	for w: Array in [["HEAT 9", -1.0], ["HQ 20/20", 0.8], ["CREDITS 56", -0.6], ["CREW 4/6", 1.0]]:
+	var x := LOOK.strips_at.x
+	var words := ["HEAT 9", "HQ 20/20", "CREDITS 56", "CREW 4/6"]
+	for k in words.size():
 		var t := Tape.new()
-		t.word = w[0]
-		t.size = Vector2(Palette.display().get_string_size(w[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 24, 38)
-		t.position = Vector2(x, 12)
-		t.rotation_degrees = w[1]
-		x += t.size.x + 14
+		t.word = words[k]
+		t.size = Vector2(Palette.display().get_string_size(t.word, HORIZONTAL_ALIGNMENT_LEFT, -1, LOOK.strip_px).x + 24, LOOK.strip_high)
+		t.position = Vector2(x, LOOK.strips_at.y)
+		t.rotation_degrees = LOOK.strip_turns[k]
+		x += t.size.x + LOOK.strip_gap
 		add_child(t)
 	for f in 8:
 		await get_tree().process_frame

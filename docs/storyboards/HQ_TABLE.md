@@ -24,7 +24,7 @@ The still is drawn by the engine from the port's own kit: its covers, marble, fi
 
 No new rule and no new move: every press is one the neon screen sends today, and what is refused is grey with its reason (`BHqWhy`).
 
-**Has no book yet:** weapon order, weapon slots and the weapons screen. They were not on the designer's table. My pick: a spread of WAR CHEST, on post-its, because weapon stickers are out.
+Weapons (order, slots, the weapons screen) are a spread of WAR CHEST, on post-its, no weapon stickers (orchestrator, 31 Dec).
 
 ## How it plays
 1. From the city map the camera comes down on our HQ; the desk lies under it. The way in and out belongs to the city group.
@@ -43,7 +43,16 @@ No new rule and no new move: every press is one the neon screen sends today, and
 
 The desk is baked once into a picture when HQ opens: drawn live it is several hundred pieces.
 
+## Look file (there)
+`content/config/hq_table_look.tres` (`HqTableLook`): places, turns and sizes of the books, title box, wheel, REPAIR, desk, strips. The still is drawn from it. The desk's light is down to a half (`desk_level`), so the four titles are read first. `lift`, `lift_grow`, `open_at` and `desk_open` are first guesses until step 1 moves.
+
+## Stencils (for review, not wired)
+![all twelve](port_panels/doctrine_stencils.jpg)
+
+Six are the kit's, LEAK is the drop alone (DV8), five are new: beacon, parachute crate, closed case, long bench, house with a keyhole. Source: `port_panels/doctrine_stencils.gd.txt`.
+
+## Ruled on 31 Dec
+The wheel shows the doctrine places; health is the strip HQ 20/20 plus cracks in the paint. The port's numbers stay as they are.
+
 ## Open
-1. The port's `/root` has 20 wedges for health with 6 places for doctrines; the painted wheel has 8. My pick: the painted wheel shows the doctrine places, and health is the strip HQ 20/20 plus cracks in the paint.
-2. Weapons: a spread of WAR CHEST, or their own book?
-3. A stencil of our own for doctrines without one in the kit (12 doctrines, 7 stencils). The drop for LEAK is drawn in the still as ruled (DV8).
+The still and the sheet use six paint colours, so each comes twice among twelve doctrines. My pick: keep six and let the stencil tell them apart. No colour is written in the doctrines' content.
