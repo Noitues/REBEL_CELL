@@ -1,5 +1,15 @@
 # Report of group runend (newest first)
 
+## 2026-12-31, 6: the raid goes back into the campaign, raidend's J2.13 merged. `claude/helper-runend` 343b20ca9 (no precommit of it yet)
+
+- **The way back:** `RaidBCampaign.take`: sites, people, credits, our HQ, the campaign's end. Heat stays, as in the browser.
+- **Bought pieces and HAGGLER:** raidend's c99d63a1c is merged. The raid gets the bag when it begins (`RaidBShop.hand_over`), so buying does not make it look for its streets again. A bought piece never stays. My own number 4 is gone.
+- **Tests:** parse check of the whole tree clean, import and smoke test 0; `run_tests:` test_raid_b_after 5, test_raid_b_next 7, test_raid_b_campaign 8, test_suite_integrity 8, test_no_bare_id_sort 2, test_b_campaign_save 10: all 0 failing (the save test before the merge).
+- **Your two answers** stand in DECISIONS, marked as yours for now. Checked in the code: only runs raise Heat, or moving somebody to a site already won. So no raid comes before the first run.
+- **KEEP IT HERE, please object if you want it otherwise:** cityraid's board can show it already (up to three stickers, the work at its place, KEEP NOTHING, before the camera goes back). So they show it, I keep the rules, and I build no second one.
+- **Open:** a raid's moves must become inputs of the session, because a save is replayed. Told to cityraid; I build the session's side when their raid runs in the game.
+- **294dc0838:** its precommit still runs. The film of the loot waits for it.
+
 ## 2026-12-31, 5: the loot over the street. `claude/helper-runend` d7302a439 (NOT to be taken yet)
 
 **Precommit of 294dc0838: late, by my mistake.** I edited the loot page in the same tree while the check was running on it, so that run proves nothing and I stopped it. A new one runs on the untouched 294dc0838 (base 29a047df4) since about 05:45Z; nobody edits there. Please wait with 294dc0838 until its line is here.
