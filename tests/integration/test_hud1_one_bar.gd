@@ -65,9 +65,20 @@ func _tag(bar: HudBar, tag_name: String) -> Array:
 	return []
 
 
+## A netrun has no bar: the runner's card stands there, with the session's numbers; in the four-wedge fight, the fight's own.
+func _check_card(where: String) -> void:
+	assert_false(game.hud.visible, "%s: no bar in a netrun" % where)
+	assert_eq(game.card.visible, not game.view is FwFightScreen, "%s: the runner's card" % where)
+	assert_eq((game.card.find_child("Integrity", true, false) as Label).text, str(int(game.gs.run_health()["hp"])), "%s: integrity" % where)
+	assert_eq([game.card._credits, game.card._loose], [game.gs.c.credits, game.gs.c.street.unb_credits], "%s: credits" % where)
+
+
 ## Asserts the bar of the shown screen: visible, the Heat gauge shows the session's Heat, each fact present with the session's value.
 func _check(where: String) -> void:
 	var c: BCampaignState = game.gs.c
+	if c.street != null and c.screen != BCampaignState.SCREEN_END:
+		_check_card(where)
+		return
 	var bar: HudBar = _bar()
 	assert_true(bar.is_visible_in_tree(), "%s: the HUD bar is visible" % where)
 	assert_true(bar.heat_gauge.visible, "%s: the Heat gauge shows" % where)
@@ -77,18 +88,10 @@ func _check(where: String) -> void:
 	assert_eq(String(_tag(bar, "CREDITS")[1]), str(c.credits), "%s: banked credits" % where)
 	assert_eq(String(_tag(bar, "CREW")[1]), str(c.crew.size()), "%s: crew alive" % where)
 	assert_eq(String(_tag(bar, "CREW")[2]), "/%d" % game.gs.K.lv("crewPlaces"), "%s: crew places" % where)
-	if c.street != null and c.screen != BCampaignState.SCREEN_END:
-		var run: Array = _tag(bar, "OPERATIVE")
-		assert_false(run.is_empty(), "%s: a run shows the operative's integrity" % where)
-		assert_true(_tag(bar, "HQ").is_empty(), "%s: a netrun shows no HQ integrity" % where)
-		var want: Dictionary = BGame.run_health(game.gs)
-		assert_eq(String(run[1]), str(int(want["hp"])), "%s: run health" % where)
-		assert_eq(String(_tag(bar, "CREDITS")[2]), ("+%d" % c.street.unb_credits) if c.street.unb_credits > 0 else "", "%s: unbanked credits" % where)
-	else:
-		assert_true(_tag(bar, "OPERATIVE").is_empty(), "%s: no operative block outside a run" % where)
-		assert_false(_tag(bar, "HQ").is_empty(), "%s: HQ integrity outside a run" % where)
-		assert_eq(String(_tag(bar, "HQ")[1]), str(c.hq_hp), "%s: HQ integrity" % where)
-		assert_eq(String(_tag(bar, "HQ")[2]), "/%d" % c.hq_max, "%s: HQ max" % where)
+	assert_true(_tag(bar, "OPERATIVE").is_empty(), "%s: no operative block outside a run" % where)
+	assert_false(_tag(bar, "HQ").is_empty(), "%s: HQ integrity outside a run" % where)
+	assert_eq(String(_tag(bar, "HQ")[1]), str(c.hq_hp), "%s: HQ integrity" % where)
+	assert_eq(String(_tag(bar, "HQ")[2]), "/%d" % c.hq_max, "%s: HQ max" % where)
 	for d in DUPLICATES:
 		assert_null(game.find_child(d, true, false), "%s: no %s of the screen's own" % [where, d])
 

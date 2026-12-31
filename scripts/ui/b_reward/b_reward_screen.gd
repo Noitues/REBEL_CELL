@@ -43,8 +43,6 @@ const K_LOST := &"lost"
 ## The frame at 1280 x 720 (the frames at 1920 x 1080 scaled by 2/3; the notebook is full bleed under the HUD).
 const REF_W := 1280.0
 const REF_H := 720.0
-const TAPE := Rect2(12, 8, 690, 50)
-const CRUMB := Rect2(712, 20, 554, 28)
 ## The right page's program stickers: the box (the fight hand's is 152 x 92), the column width, the stickers' top, the
 ## column height and where the hover-only Partners line sits in a column.
 const FIGHT := preload("res://scripts/ui/b/b_fight_view.gd")
@@ -71,14 +69,12 @@ const REROLL_LOOP := 14.0
 const BOOK_MIN_H := 360.0
 const BOOK_PAD := 56.0
 ## The reward's book lies in the middle, this much larger where there is room for it: between the crumb and the button, and this far from the sides.
-const BOOK_GROW := 1.33
+const BOOK_GROW := 1.0
 const BOOK_ROOM := Vector2(56.0, 606.0)
 const BOOK_SIDE := 14.0
 ## PTR1 RW5: the hacker's log: the entries' top and their step.
 const HLOG_Y := 166.0
 const HLOG_STEP := 38.0
-## SC5g: the location strip behind the crumb.
-const CRUMB_PAD := 10.0
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
 const LOG_Y := 118.0
 const POCKET := Rect2(97, 190, 260, 160)
@@ -93,8 +89,8 @@ const CHECK_STEP := 28.0
 ## The confirm control at the book's foot right (with its [SPACE] hint under it).
 const CONFIRM_AT := Vector2(1046, 640)
 const CONFIRM_SIZE := Vector2(212, 56)
-## SLV1: the stash's LEAVE sticker sits left of TAKE IT (offset from CONFIRM_AT), shown only when StreetSession.stash_leave_why() is {}.
-const STASH_LEAVE_OFF := Vector2(-236.0, 0.0)
+## SLV1: the stash's LEAVE sticker sits under TAKE IT (offset from it), shown only when StreetSession.stash_leave_why() is {}.
+const STASH_LEAVE_OFF := Vector2(0.0, 84.0)
 ## CO2-b5: the confirm sticker's lettering is the old plate word's size plus this (px), the sticker being the page's verb.
 const CONFIRM_STICKER_PLUS := 6.0
 ## PTD1 ST2: the stash scene. The box's corner (frame px), the deck anchor's size; in the box's
@@ -103,6 +99,8 @@ const CONFIRM_STICKER_PLUS := 6.0
 const STASH_AT := Vector2(262.0, 78.0)
 ## PHB2 (designer 2026-11-29, B): the box drawn this many times larger about its centre, 1.15 (its chip, page, kit and tag ride with it).
 const STASH_SCALE := 1.15
+## TAKE IT (and LEAVE, STASH_LEAVE_OFF from it) stands beside the box.
+const STASH_TAKE_AT := Vector2(966.0, 372.0)
 ## PHB2: and nudged this much (frame px) so the box clears the HUD strip and the screen edge.
 const STASH_SHIFT := Vector2(40.0, 30.0)
 const STASH_ANCHOR := 40.0
@@ -588,7 +586,9 @@ func _rebuild() -> void:
 	if c.offer == null:
 		return
 	var scrim := GlassScrim.full_screen()
-	scrim.dim_alpha = BRewardLook.BACKDROP_DIM
+	var won := not kind() in [K_TERMINAL, K_LOST]
+	scrim.dim_alpha = BRewardLook.STORE_DIM if won else BRewardLook.BACKDROP_DIM
+	scrim.blur_px = BRewardLook.STORE_BLUR if won else -1.0
 	scrim.sync()
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP  # the street behind takes no picks
 	add_child(scrim)
@@ -603,8 +603,6 @@ func _rebuild() -> void:
 	elif k == K_TERMINAL:
 		_left = null  # PTD1 ST2: the stash is its own scene, not on the notebook
 		_right = null
-		_build_pending_note()
-		_build_crumb(k)
 		_build_terminal()
 		_dress_notebook()
 	else:
@@ -623,8 +621,6 @@ func _rebuild() -> void:
 		if _stack_open:  # PHB3: the deck is an open spread of two equal pages; the reward page is not laid under it
 			_left.visible = false
 			_right.visible = false
-		_build_pending_note()
-		_build_crumb(k)
 		if k == K_TERMINAL:
 			_build_terminal()
 		else:
@@ -722,63 +718,6 @@ func _runner() -> BOperativeState:
 	return gs.ss.runner()
 
 
-## The Heat the street end will add and its reason ([amount, caption]): a rack's claim, or the fight's strength.
-func _pending_heat(k: StringName) -> Array:
-	var c: BCampaignState = gs.c
-	if k == K_TERMINAL:
-		return [0, ""]
-	if k == K_RACK_FINAL:
-		var site: Dictionary = c.site(String(c.district.get("site", "")))
-		if not site.is_empty():
-			return [gs.clear_heat(site), tr("the claim's Heat")]
-		return [0, ""]
-	return [int(c.last.get("heat", 0)), tr("elite-strength fight")]
-
-
-## HUD1: the run facts (run health, credits, Heat) are the HUD bar's. What stays here is what only this page knows: the Heat
-## the street end will add ("HEAT +n pending - why"), a note under the HUD bar's left edge; nothing when the Heat is not changing.
-func _build_pending_note() -> void:
-	var pend: Array = _pending_heat(kind())
-	var amount: int = int(pend[0])
-	if amount == 0:
-		return
-	var why := BRewardLook.text(tr("HEAT %s pending  -  %s") % [TextDb.signed(amount), String(pend[1])], Palette.mono(),
-		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
-	why.name = "HeatWhy"
-	var tape := Panel.new()
-	tape.name = "PendingHeat"
-	tape.position = TAPE.position
-	tape.size = Vector2(why.get_minimum_size().x + UiTheme.SP_M * 2.0, TAPE.size.y * 0.5)
-	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tape.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
-	_page.add_child(tape)
-	why.position = Vector2(UiTheme.SP_M, (tape.size.y - why.get_minimum_size().y) * 0.5)
-	tape.add_child(why)
-
-
-func _build_crumb(k: StringName) -> void:
-	var s: StreetState = gs.c.street
-	var n: StreetNodeState = s.node(s.cur) if s.cur >= 0 else null
-	var t: String = "%s  //  T%d" % [s.name.to_upper(), s.d_st]
-	if n != null and k == K_TERMINAL:
-		t += "  //  " + BWords.node_word(n.type) + "  " + (tr("LAYER %d OF %d") % [n.layer, s.depth])
-	elif n != null:
-		t += "  //  " + (tr("%s  LAYER %d OF %d") % [BWords.node_word(n.type), n.layer, s.depth])
-	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), HudSkin.TERMINAL_TEXT)
-	l.name = "Crumb"
-	var strip := Control.new()  # CO2-b6: the kit's terminal plate (cyan edge, chamfer) in place of the plain tab rect
-	strip.name = "CrumbStrip"
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.draw.connect(func() -> void: HudSkin.draw_terminal_panel(strip, Rect2(Vector2.ZERO, strip.size)))
-	var w: float = minf(CRUMB.size.x, l.get_minimum_size().x + CRUMB_PAD * 2.0)
-	strip.position = Vector2(CRUMB.end.x - w, CRUMB.position.y)
-	strip.size = Vector2(w, CRUMB.size.y)
-	_page.add_child(strip)
-	l.position = Vector2(CRUMB_PAD, (CRUMB.size.y - l.get_minimum_size().y) * 0.5)
-	l.size = Vector2(w - CRUMB_PAD * 2.0, l.get_minimum_size().y)
-	strip.add_child(l)
-
-
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
 	var word: String = tr("CONTINUE")
@@ -799,6 +738,8 @@ func _build_confirm(k: StringName) -> void:
 	var home: Vector2 = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
 	if _book != null:
 		home = _confirm_at()
+	if k == K_TERMINAL:
+		home = STASH_TAKE_AT
 	if k == K_LOST and _printout != null:
 		home = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)
@@ -1523,7 +1464,7 @@ func _build_terminal() -> void:
 		var lv: VerbSticker = BVerb.sticker(tr("LEAVE"), VerbSticker.Fill.WHITE, float(UiTheme.font_px(UiTheme.HEADING)))
 		lv.name = "Move_leave"
 		lv.set_meta("move", "leave")
-		lv.position = CONFIRM_AT + STASH_LEAVE_OFF + (CONFIRM_SIZE - lv.size) * 0.5
+		lv.position = STASH_TAKE_AT + STASH_LEAVE_OFF + (CONFIRM_SIZE - lv.size) * 0.5
 		lv.pressed.connect(_press_leave)
 		scene.add_child(lv)
 		items["leave"] = lv

@@ -18,6 +18,8 @@ const ROW_H := 108.0
 const OP_ROW_H := 150.0
 const PHOTO_W := 96.0
 const CHIP_DIE := 58.0
+## Free paper under an implant's note.
+const NOTE_FREE := 14.0
 const NOTE_SIZE := Vector2(190.0, 84.0)
 const TEXT_X := 226.0
 const PEN_PX := 16
@@ -247,8 +249,7 @@ func _goods(pg: Control) -> void:
 	y += head.size.y + 10.0
 	for i in offers.size():
 		if String((offers[i] as Dictionary)["kind"]) != "op":
-			_row(pg, i, offers[i], y, ROW_H)
-			y += ROW_H
+			y += _row(pg, i, offers[i], y, ROW_H)
 	y += 6.0
 	var ch: Label = BRewardLook.text(tr("SUSPECTED CONSPIRATORS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	ch.name = "ConspiratorsHeader"
@@ -257,8 +258,7 @@ func _goods(pg: Control) -> void:
 	y += ch.size.y + 8.0
 	for i in offers.size():
 		if String((offers[i] as Dictionary)["kind"]) == "op":
-			_row(pg, i, offers[i], y, OP_ROW_H)
-			y += OP_ROW_H
+			y += _row(pg, i, offers[i], y, OP_ROW_H)
 	# PCW1 LEAK (doctrine combo): where the next raid comes from
 	var lk: Dictionary = gs.cell.leak_route() if gs.cell != null else {}
 	if not lk.is_empty():
@@ -282,8 +282,9 @@ func _ask_sell(who: String, price: int, move: String) -> void:
 	BSellConfirm.open(self, who, price).accepted.connect(func() -> void: intent.emit(move))
 
 
-## One offer (number `i` of the offer list) on the right sheet at `y`: its taped piece, its words, its price and TAKE.
-func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
+## One offer (number `i` of the offer list) on the right sheet at `y`: its taped piece, its words, its price and TAKE. Returns
+## how high it is: `h`, or more where an implant's note needs it.
+func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 	var row := Control.new()
 	row.name = "Offer_%d" % i
 	row.position = Vector2(PAD.x, y)
@@ -307,6 +308,9 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
 			var chip: Control = NotebookPieces.implant(d, CHIP_DIE, i)
 			chip.position = Vector2(8.0, 12.0)
 			row.add_child(chip)
+			var says := chip.find_child(ImplantChipDress.POST_NAME, true, false) as Control
+			if says != null:
+				h = maxf(h, chip.position.y + says.position.y + says.size.y + NOTE_FREE)
 			title = tr("NEW IMPLANT") if kind == "imp" else tr("IMPLANT UPGRADE")
 			sub = TextDb.t(d, "display_name").to_upper()
 		"wpn":
@@ -349,6 +353,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
 	take.pressed.connect(func() -> void: intent.emit(mv))
 	BVerb.seat(take, Vector2(row.size.x - 100.0, row.size.y * 0.5 - 20.0), Vector2(110.0, 46.0))
 	row.add_child(take)
+	return h
 
 
 ## The words of a workshop upgrade id (`slot:OPID`, inv, depot, vault, repair).

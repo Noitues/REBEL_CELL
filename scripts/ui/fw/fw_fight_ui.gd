@@ -10,6 +10,8 @@ const PAD := 14
 const AA_PX := 1.0
 const NF45 := "fight_ui/nf45/"   ## FWB48: the art-pass kit refs/fight_ui (NF45): png layers (@2x) + its json
 const NF45_JSON := "fight_ui/nf45/fight_ui_nf45.json"
+const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
+const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
 const SMALL_FAMILY := "Oxanium"   ## FREE LOSSES and ENERGY n / m, as the designer's kit has them; a variable font
 const BEZIER_STEPS := 14
 
@@ -114,6 +116,40 @@ static func draw_inked(ci: CanvasItem, poly: PackedVector2Array, fill: Color, in
 	for ring: PackedVector2Array in Geometry2D.offset_polygon(poly, grow, Geometry2D.JOIN_ROUND):
 		ci.draw_colored_polygon(ring, ink)
 	ci.draw_colored_polygon(poly, fill)
+
+
+## A plate text at the baseline of its row in the kit (`row` as in fight_ui.json; an empty one gives a bare label).
+static func plate_label(row: Dictionary) -> Label:
+	var l := Label.new()
+	if row.is_empty():
+		return l
+	var px: int = int(row["size"])
+	var fv: Font = font(String(row["family"]), int(row["weight"]), roundi(float(row["spacing"]) * PLATE_TEXT_SS))
+	l.add_theme_font_override("font", fv)
+	l.add_theme_font_size_override("font_size", px * PLATE_TEXT_SS)
+	l.add_theme_color_override("font_color", FwKit.col(String(row["fill"])))
+	if row.has("stroke"):
+		l.add_theme_color_override("font_outline_color", FwKit.col(String(row["stroke"])))
+		l.add_theme_constant_override("outline_size", roundi(float(row["stroke_w"]) * PLATE_TEXT_SS))
+	l.scale = Vector2.ONE / float(PLATE_TEXT_SS)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var at: Vector2 = vec(row["at"])
+	var top: float = at.y - fv.get_ascent(px * PLATE_TEXT_SS) / float(PLATE_TEXT_SS)
+	if String(row["anchor"]) == "middle":
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(PLATE_TEXT_BOX * PLATE_TEXT_SS, 0.0)
+		l.position = Vector2(at.x - PLATE_TEXT_BOX * 0.5, top)
+	else:
+		l.position = Vector2(at.x, top)
+	return l
+
+
+## The OPERATIVE panel's paper (frame px).
+static func operative_rect() -> Rect2:
+	var out := Rect2()
+	for p: Array in data().get("operative", {}).get("shadow_quad", []):
+		out = Rect2(vec(p), Vector2.ZERO) if out == Rect2() else out.expand(vec(p))
+	return out
 
 
 ## The operative's heart, centred on `at` (frame px).

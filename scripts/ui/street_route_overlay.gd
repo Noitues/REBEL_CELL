@@ -12,7 +12,7 @@ const ART_OF := {"router": "router", "terminal": "terminal", "mainframe": "shop"
 const WORD_TARGET := "TARGET"
 const TARGET_SHARE := 1.75
 const TARGET_SQUASH := 0.86
-const TARGET_FONT := 20
+const TARGET_FONT := 40
 ## How finely (px) a line is asked where something hides it.
 const HIDE_STEP_PX := 4.0
 ## Share of the TARGET word's width kept free round it by the safe-frame test (its -0.12 rad tilt, the pencil wobble).

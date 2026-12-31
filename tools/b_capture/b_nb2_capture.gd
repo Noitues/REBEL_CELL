@@ -51,7 +51,7 @@ func _run() -> void:
 	arch_door.fit(BHqScreen.DOOR_COVER, BHqScreen.DOOR_COVER_WORD)
 	await _shot(arch_door, "archive_door")
 	var shop := ClosedNotebook.new(tr("SLAP STACK"))
-	shop.fit(BOfferView.BOOK_SIZE, BOfferView.BOOK_WORD)
+	shop.fit(Vector2(360, 222), 2.6)
 	await _shot(shop, "slap_shop")
 	var fight := ClosedNotebook.new(tr("SLAP STACK"))
 	fight.fit(BGame.fight_cover_size(), 1.0)

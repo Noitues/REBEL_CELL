@@ -21560,3 +21560,9 @@ Open questions for the designer:
 ### A turning wheel carries what stands on it (city's find, orchestrator's order, 2026-12-31)
 
 - In a spin every icon, number, label, chip and tag goes with its wedge and stays upright (`FwWheelParts`: each has its own piece of the finished layers); chips along the rim turn with it, hub and needles stand. Before, numbers stood still and jumped at the end. A standing wheel is drawn as before. Check: `tools/fight_lab/spin_lab.tscn`.
+
+### A netrun without the blue bar (orchestrator's order, 2026-12-31)
+
+- In a netrun and at its end the bar is gone, and every page has the whole picture. The runner's card of the fight stands at the fight's place in the lower left on every other page (`BRunnerCard`): integrity, free losses, and the credits beside it in the city's lime; what is not banked yet stands small behind them. Heat is told on the city and in the run's end, the crew in its book. The reward's two small lines (place, pending Heat) are gone.
+- Reward: the book at its own size, the open store lit behind it. Stash: TAKE IT beside the box. Overview: TARGET twice as large.
+- Shop's counter: the SLAP STACK lies open on it with the deck's stickers (a press brings it up), the box of parts and the first-aid kit stand there; the implant's note is in the clerk's window beside its name. The med patch counts in the integrity of the runner's card (was the street's own 30).
