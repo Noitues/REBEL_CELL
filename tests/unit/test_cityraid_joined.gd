@@ -18,6 +18,11 @@ func after_each() -> void:
 	Motion.force_live = false
 
 
+func after_all() -> void:
+	CityMeshes.of_session().close()  # its threads are done before the program ends
+	await get_tree().process_frame
+
+
 func _facts(heat: int, ours: Array[int], free: Array[int], at: int, lost: bool = false) -> CityViewModel:
 	_campaign.heat = heat
 	_campaign.ours = ours
@@ -203,7 +208,6 @@ func test_from_the_house_the_way_back_starts_where_the_ending_stood() -> void:
 	var board := RaidBoardView.new()
 	add_child_autofree(board)
 	board.size = city.size
-	board.join(RaidBoardEndings.new())
 	board.open(raid, 0)
 	board.show_frame(raid.frames.size() - 1, true)
 	CityMeshes.of_session().prepare_near("held", raid)

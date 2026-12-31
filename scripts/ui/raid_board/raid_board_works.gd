@@ -40,6 +40,14 @@ var bulk := 1.0:
 			if c.has_meta("high"):  # on the map they lean to the camera, before the city; from close they stand on the road
 				(c as Node3D).basis = props.over_street(int(c.get_meta("street"))) * Basis.from_scale(_size(c, float(c.get_meta("high"))))
 				(c as Node3D).position = props.at_street(int(c.get_meta("street")))
+## How much of a gate is seen (0 to 1): on the map its symbol stands for it, the steel comes as the camera goes down.
+var seen := 1.0:
+	set(v):
+		if v == seen:
+			return
+		seen = v
+		for q: Dictionary in _gates.values():
+			_show(q)
 var props: RaidBoardProps
 var _model: RaidBoardModel
 var _gates: Dictionary = {}  # street -> {frame, leaves, open: 0 to 1, from, want, t: seconds since it was told to move, takes, bent: 0 to 1, blow: way (city), torn, piece: the leaf that was torn off, falls: seconds since the plough lost it}
@@ -174,6 +182,7 @@ func tear(e: int, blow: Vector2) -> void:
 		var piece := _node(RaidBoardDebris.mesh_of(LEAF), look.gate_high)
 		add_child(piece)
 		q["piece"] = piece
+		_show(q)
 	q["falls"] = FALLS
 	var way: Vector2 = q["blow"] if q["blow"] != Vector2.ZERO else _model.middle(e)[1]
 	carry(e, _model.middle(e)[0] + way * look.gate_high * bulk * 0.8, way)
@@ -218,6 +227,15 @@ func _whole(q: Dictionary) -> void:
 		q["piece"] = null
 
 
+func _show(q: Dictionary) -> void:
+	for n: MeshInstance3D in [q["frame"], q["leaves"][0], q["leaves"][1], q["piece"]]:
+		if n == null:
+			continue
+		n.layers = 1 if seen > 0.0 else 0  # whether it is `visible` says whether the leaf is there
+		for m: ShaderMaterial in [n.material_override, n.material_override.next_pass]:
+			m.set_shader_parameter(&"seen", seen)
+
+
 ## The models are 1 high: they stand `high` metres in street `e`.
 func _put(mesh: Mesh, e: int, high: float) -> MeshInstance3D:
 	var node := _node(mesh, high)
@@ -260,6 +278,7 @@ func _gate(e: int) -> void:
 		frame.add_child(n)
 		leaves.append(n)
 	_gates[e] = {"frame": frame, "leaves": leaves, "open": 0.0, "from": 0.0, "want": 0.0, "t": INF, "wait": 0.0, "takes": 1.0, "bent": 0.0, "blow": Vector2.ZERO, "torn": false, "piece": null, "falls": -1.0, "at": Vector2.ZERO, "way": Vector2.RIGHT}
+	_show(_gates[e])
 
 
 ## Stones all along street `e`: they slow whoever goes there.

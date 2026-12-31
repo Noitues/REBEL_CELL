@@ -1,6 +1,6 @@
 // Plays raids of the browser build with its own rules and writes what a raid board has to draw, frame by frame.
 //   node tools/raid_board_lab/export_fixtures.js <folder with the browser build's .js files> <output folder> [raids | turn | dark | orders | wall | cut | drop | found | burned | spoils | stay | hand | extras | works | book
-//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gateplan | gatebreak | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
+//   | fell | held | hq0 | hqfalls | moved | two | jamheld | gatecrowd | gateplan | gatebreak | full | grid | world | backfire | boomerang | busy | crush | good | marketday | mutiny | panic | spill
 //   | stampede | wipeout | site_freight | site_harbor | site_market
 //   | card_spike | card_ghost | card_overclock | card_rewire | card_kill]
 //   world: world_1.json, the districts of one campaign. id = the rules' number, blocks = indices into city.json's blocks, takes = what of the boss a won tier 3 site switches off, tier 0 = no netrun there.
@@ -484,6 +484,23 @@ Object.keys(COMBOS).forEach(K => {
   const [seed, raid, r, keep] = a, s = setUp(seed, 'raid2', raid), q = s && aim(s, K, r); if (!q) return console.log(name, 'nothing');
   const from = Math.max(0, q.at - keep); moment(name, s, seed, q.f.slice(from), q.at - from);
 });
+
+/** The fullest map: they still run from a BLIND PANIC as the next group comes, and in that planning a trap of every kind is laid on the ways of all, and roadblocks. */
+if (wants('full')) (() => {
+  const KINDS = ['FOAM', 'JAM', 'FIRE', 'DARK', 'ORDERS'], out = s => s.units.filter(u => !u.out && u.n >= 0); let best = null;
+  for (const raid of [2, 1]) for (let seed = 1; seed <= 12; seed++) for (let r = 1; r <= 4; r++) {
+    let s, q; try { s = setUp(seed, 'raid2', raid); q = s && aim(s, 'PANIC', r); } catch (e) { continue; } if (!q || s.phase !== 'plan') continue;
+    const f = q.f, shot = (ev, d) => f.push(frame(s, ev, d)), had = f.length - 1, turned = out(s).filter(u => f[had].units.some(x => x.id === u.id && x.back > 0)).length; if (!turned) continue;
+    const stock = kit({ FOAM: 2, JAM: 2, FIRE: 2, DARK: 2, ORDERS: 2 }); Object.assign(s.kit, stock); if (s.bag) s.bag = [].concat(...KINDS.map(k => [1, 2].map(() => ({ kind: k, who: s.crew[0].sign }))));
+    const ways = out(s).map(u => S.route(s, u)).filter(w => w && w.length > 2); let n = 0;
+    for (let i = 1; i < 14 && n < 10; i++) for (const w of ways) { if (n >= 10 || i >= w.length - 1) continue; const k = KINDS[n % 5]; if (s.kit[k] > 0 && !S.trap(s, w[i], k)) { n++; shot(null, 'trap'); } }
+    for (let k = 0; k < 8; k++) { const b = S.bestStreet(s), e = b && (b.street !== undefined ? b.street : b.e); if (e === undefined || e === null || e < 0 || S.block(s, e)) break; shot(null, 'roadblock'); }
+    const at = f.length - 1, z = f[at], kinds = new Set(z.traps.map(t => t.kind)).size; if (S.start(s)) continue; shot(null, 'start'); for (let k = 0; k < 4 && s.phase === 'run'; k++) shot(S.step(s), 'step');
+    const v = kinds * 1000 + z.traps.length * 20 + z.roadblocks.length * 20 + out(s).length * 5 + z.dark.length * 30 + (s.hard ? 200 : 0); if (!best || v > best.v) best = { v, s, seed, f: f.slice(Math.max(0, q.at - 1)), at, raid, r, kinds, turned };
+  }
+  if (!best) return console.log('full nothing'); const at = best.f.findIndex((q, i) => q.phase === 'plan' && best.f[i + 1] && best.f[i + 1].did === 'start'); moment('full', best.s, best.seed, best.f, at);
+  const z = best.f[at]; console.log('  full: seed', best.seed, 'raid', best.raid, 'draw', best.r, 'turn', at, 'kinds', best.kinds, 'traps', z.traps.map(t => t.kind).join(' '), 'roadblocks', z.roadblocks.length, 'dark', z.dark.length, 'units', z.units.filter(u => !u.out).length, 'turned', best.turned, best.f.map(q => q.did + ':' + q.phase[0]).join(' '));
+})();
 
 /** The raids, as [seed, jump, raid], that have each kind of site with somebody on it. */
 function withSite(kind) {

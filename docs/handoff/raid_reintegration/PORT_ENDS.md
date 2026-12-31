@@ -10,7 +10,7 @@ Read in `port-campaign-b` f5b1b990b. Adapter and test: `docs/handoff/ends_port/`
 | Somebody goes to their HQ | `site:HQ@OP`; `street.site_id` is `HQ` | H1: long the first time, short after that |
 | The boss is beaten: **WON** | `end_kind` `won` | H3, then H6 won, then H7 |
 | Lost to the boss, somebody is left: **THROWN_BACK**, no end | `reward` with `offer.boss` | run's end DOWN in the last room; then the retry raid on our HQ comes at once |
-| The same, but the safety net catches them (once) | also `offer.saved` | nobody falls: DOWN, with the photo pulled back up (to be built with runend) |
+| The same, but the safety net catches them (once) | also `offer.saved`; `EndCampaign.net_caught(gs)`, true after an ordinary run too | nobody falls: DOWN, with the photo pulled back up (to be built with runend) |
 | The last one falls, on a run or at the boss: **NOBODY_LEFT** | `end_kind` `cell` | DOWN, H5 nobody left, H6 lost |
 | Our HQ falls in a raid: **HQ_FELL** | `end_kind` `hq` | `HqLost`, then H6 lost |
 | The attack fails and that alone ends it: **REPELLED** | `end_kind` `boss` | only with lever `boss1Camp` 0, so only old saves: H6 lost, nothing before it |
@@ -55,14 +55,14 @@ but stays on the length they put out.
 |---|---|
 | Cause of the end in one line (`headline`) | **stays**: our STATUS says "home server BREACHED" even when nobody was left |
 | Fates: CAPTURED for who was at our HQ when it fell, "last seen" for the others | **stays** |
-| Raids one by one, with their Heat | **stays**, in place of the line "raids" |
+| Raids one by one, with their Heat | **stays**, on a sheet of its own under the crew's; the report keeps the line with their number |
 | Sites by chain and tier | **stays** as "held, taken" |
-| After a win: a heart and "for ..." by each of our dead | **stays**, pencilled in the file |
+| After a win: a heart and "for ..." by each of our dead | **stays**, in our marker in the file |
 | NEW CAMPAIGN with the next seed, MAIN MENU | **stays**, on our two stickers |
 | Desk, HUD bar, crumb, dial, survey photo, carbons, routing slip, THE CITY IS OURS, WE GOT OUT | **goes**: the World, H3 and the stamp show it |
 
 From our own file schematics, "down", ANNEX B (ICE, earlier campaigns) and the note's "flag ICE" are left out when the campaign has no such fact (`DossierFacts.NOT_KEPT`): **built**.
-The lines that come in from the port's page are not built yet; they come in slice 5.
+The lines from the port's page are **built** too, but for NEW CAMPAIGN with the next seed, which is the port's own move (slice 5). Somebody caught is not counted in "still at large" (the port counts them).
 
 ## Rewards: who holds the camera
 

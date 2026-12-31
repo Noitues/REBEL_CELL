@@ -19,12 +19,19 @@ signal stands
 
 ## The pages whose things stay lying in the room when we leave it.
 const LEFT_IN_ROOM: Array[String] = [BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE]
+## The signs of the street come in once it stands (s).
+const SIGNS_S := 0.2
 
 var view: WorldRouteView = null
 var passage: RoomPassage = null
 ## The lock on the door of the room of a fight, and its opening while and after that is won.
 var lock: RoomLock = null
 var opening: LockOpening = null
+## What a lost fight leaves on the door: the ring, all of it theirs, and an empty hub.
+var losing: LockLosing = null
+## `func(gs: BCampaignSession) -> RunEndStage`: makes the picture a run ends with, already played, when its fight was just lost; null: the page of the screen comes
+## instead. Empty until the run's end is joined (slice 5).
+var end_of_run := Callable()
 ## The run as it was shown last; null in no run.
 var run: RunOnStreet = null
 
@@ -119,11 +126,17 @@ func _open(now: RunOnStreet, key: String) -> bool:
 	view.node_selected.connect(_on_selected)
 	view.node_confirmed.connect(_go)
 	view.ready_to_show.connect(_stands)
+	if not view.rig.is_prepared():
+		view.fade_signs(0.0)  # no frames and no pencil on bare walls
 	return true
 
 
 ## The street stands now: a run that was taken up again in a room goes in there.
 func _stands() -> void:
+	if Motion.animating() and run != null and not run.in_room:
+		view.create_tween().tween_method(view.fade_signs, 0.0, 1.0, SIGNS_S)
+	else:
+		view.fade_signs(1.0)
 	if run != null and run.in_room and not _in_room:
 		stands.emit()
 
@@ -172,11 +185,13 @@ func _to_room(gs: BCampaignSession) -> void:
 		_begin("in_fight")  # a terminal's page turned into a fight: now the camera goes in
 	elif moving() and passage.way == RoomPassage.Way.IN:
 		pass  # its page comes with the camera, as it is then
-	elif opening != null and opening.playing:
-		pass  # its page lies over the open store
-	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null \
-			and not (gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST):
-		_open_lock()
+	elif opening != null and opening.playing or losing != null:
+		pass  # its page lies over the open store; a lost fight's comes when all of the ring is theirs
+	elif _left_screen == BCampaignState.SCREEN_FIGHT and _screen == BCampaignState.SCREEN_REWARD and lock != null:
+		if gs.c.offer != null and gs.c.offer.kind == StreetOfferState.K_LOST:
+			_lose(gs)
+		else:
+			_open_lock()
 	else:
 		if fight and is_open():
 			_shut()  # the next one waits in the same room
@@ -209,11 +224,28 @@ func _open_lock() -> void:
 	opening.start(lock, _wheel)
 
 
+## What was ours on the ring goes, the room turns dark, the door stays shut. Then the run's end has the picture, if there is one, else the page of the screen.
+func _lose(gs: BCampaignSession) -> void:
+	losing = LockLosing.new()
+	losing.page_fades.connect(func(k: float) -> void: page_fades.emit(k))
+	add_child(losing)
+	var end: RunEndStage = end_of_run.call(gs) if end_of_run.is_valid() else null
+	if end == null:
+		losing.drained.connect(func() -> void: page_due.emit())
+	else:
+		end.photo_due.connect(func() -> void: end.lay_fight(losing, losing.picture(), losing.hub_box()))
+		end.fell.connect(_shut)
+	losing.start(lock, _wheel)
+
+
 ## The lock and what is left of the ring go.
 func _shut() -> void:
 	if opening != null:
 		opening.queue_free()
 		opening = null
+	if losing != null:
+		losing.queue_free()
+		losing = null
 	if is_instance_valid(lock):
 		lock.take_down()
 	lock = null

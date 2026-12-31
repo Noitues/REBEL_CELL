@@ -1,0 +1,261 @@
+class_name RaidB
+extends RefCounted
+## A slow-burn raid being played: the one door to its rules for everybody outside. A move changes `state` and returns ""
+## when it is done, or why not; a question changes nothing. Same order and same moves: same raid. Nothing in it is chance
+## once it is made. Looking ahead (`ahead`) can take many milliseconds: ask on a copy, off the main thread.
+
+const NOT_NOW := RaidBCrew.NOT_NOW
+const Phase := RaidBState.Phase
+
+var state: RaidBState
+
+
+## A new raid, before anybody is posted.
+static func open(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidB:
+	var raid := RaidB.new()
+	raid.state = _made(order, ground, rules)
+	return raid
+
+
+## Who holds the site under attack, in the last raid our HQ.
+func guard(sign: String) -> String:
+	return RaidBCrew.guard(state, sign)
+
+
+## Posts somebody at district `d`; `sign` "": the first one free, or takes away who is there.
+func post(d: int, sign: String = "") -> String:
+	return RaidBCrew.post(state, d, sign)
+
+
+## They walk again.
+func start() -> String:
+	if state.phase != Phase.PLAN:
+		return NOT_NOW
+	state.phase = Phase.RUN
+	state.touched = false
+	_settle()
+	return ""
+
+
+## One step: evidence burns, everybody walks. When a round begins, time stops for the next planning. Returns what happened: {type, ...}.
+func step() -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var s := state
+	if s.phase != Phase.RUN:
+		return events
+	var was := s.round
+	s.steps += 1
+	s.evidence = maxi(0, s.evidence - (2 if s.fast > 0 else 1) * s.burning())
+	s.fast = maxi(0, s.fast - 1)
+	RaidBWalk.advance(s, events)
+	var boat := mini(s.evidence, s.rules.boat * int(s.sites.get("HARBOR", 0)))
+	if s.round > was and boat > 0:
+		s.evidence -= boat
+		events.append({"type": "boat", "by": boat})
+	if s.evidence <= 0:
+		_over(false)
+		events.append({"type": "clean"})
+		return events
+	var asks: Array[RaidBAsk] = []
+	for e in events:
+		if e["type"] == "fell" and e["who"] != "":
+			asks.append(RaidBAsk.new(e["i"], e["who"], e["lost"]))
+	s.asks = asks
+	if not asks.is_empty():
+		s.asked_round = was
+		s.phase = Phase.STAY
+		events.append({"type": "stay"})
+		return events
+	_onwards(events, was)
+	return events
+
+
+## The answer when they stand at the site: `yes` burns more at once, and whoever holds it is caught. In the last raid the same is asked for every site that falls, and the raid goes on: `events` takes what follows then.
+func stay(yes: bool, events: Array[Dictionary] = []) -> String:
+	var s := state
+	if s.phase != Phase.STAY:
+		return NOT_NOW
+	if s.asks.is_empty():
+		if yes:
+			s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
+		_over(yes)
+		return ""
+	var a := s.asks[0]
+	s.asks = s.asks.slice(1)
+	var q := s.person(a.who)
+	if yes and q != null:
+		_leave_behind(q, a.place)
+		if not s.evidence:
+			s.asks = []
+			_over(false)
+			return ""
+	if s.asks.is_empty():
+		s.phase = Phase.RUN
+		_onwards(events, s.asked_round)
+	return ""
+
+
+## Steps until each unit reaches the site if nothing more is done, by its number; -1: never.
+func reach() -> PackedInt32Array:
+	return RaidBAhead.arrivals(state)
+
+
+## How the raid stands if nothing more is done.
+func ahead() -> RaidBProspect:
+	return RaidBAhead.prospect(state)
+
+
+## What would happen with this much evidence left.
+func fate(left: int) -> RaidBResult:
+	return RaidBFate.of(state, left)
+
+
+static func _made(order: RaidBOrder, ground: RaidBGround, rules: RaidBData) -> RaidBState:
+	var s := RaidBState.new()
+	var streets := order.streets
+	s.order = order
+	s.rules = rules
+	s.map = RaidBMap.new(ground.city, ground.hold(order.world, order.held, order.open), streets, order.lasting)
+	s.crew = RaidBColumn.pack(rules, order.crew, order.seed_number, order.raid)
+	var wanted := streets.pair.duplicate()
+	wanted.append(streets.target if not streets.last else order.world.home)
+	for d in wanted:
+		s.posts.append(RaidBPost.new(d, "" if d == order.world.home else order.world.districts[d].kind, true))
+	for d in order.held:
+		if not wanted.has(d):
+			s.posts.append(RaidBPost.new(d, order.world.districts[d].kind, false))
+	for i in streets.pair.size():
+		s.goals.append(RaidBGoal.new(s.map.goals[i], streets.pair[i], order.world.districts[streets.pair[i]].kind))
+	s.due = PackedInt32Array([(rules.last_clock if streets.last else rules.clock)[0], RaidBMap.FAR])
+	s.wires = 1 if s.has_upgrade("WIRES") else 0
+	s.cards_burned = order.burned
+	if order.raid > 0:
+		var left: Array = Array(rules.cards).filter(func(k: String) -> bool: return not order.burned.has(k))
+		s.cards = PackedStringArray(RaidBDice.new(order.seed_number * 43 + 3).deal(left, rules.cards_dealt + order.dealt))
+	_line_up(s)
+	s.start = RaidBFate.evidence(s)
+	s.evidence = s.start
+	for e in s.map.steel.size():
+		if s.map.steel[e]:
+			s.blocks.append(e)
+	for es in s.map.leaves:
+		s.gates.append(RaidBGate.new(es, false, rules.gate_opens, rules.gate_shuts))
+	for q in s.crew:
+		var d: int = order.locks.get(q.sign, RaidBMap.NONE)
+		if s.posts.any(func(p: RaidBPost) -> bool: return p.district == d) and s.posted(d).is_empty():
+			s.locks[q.sign] = d
+			s.at[q.sign] = d
+	RaidBCrew.outfit(s)
+	if order.who != "":
+		RaidBCrew.guard(s, order.who)
+	elif not s.locks.is_empty():
+		RaidBCrew.fill(s)
+	elif s.crew.is_empty():
+		s.phase = Phase.PLAN # nobody is left to hold it
+	return s
+
+
+## The column at its gate: the first group with a gap between one and the next, the later ones behind their own gates.
+static func _line_up(s: RaidBState) -> void:
+	var o := s.order
+	var m := s.map
+	var column := RaidBColumn.draw(s.rules, o.seed_number, o.raid, o.hard, o.streets.last)
+	var gap := RaidBDice.new(o.seed_number * 31 + 1)
+	var all: Dictionary[String, int] = {}
+	var count: Dictionary[String, int] = {}
+	for c in column:
+		all[c[0]] = int(all.get(c[0], 0)) + 1
+	var behind := 0
+	var is_first := true
+	for c in column:
+		var u := RaidBUnit.new()
+		var kind: String = c[0]
+		count[kind] = int(count.get(kind, 0)) + 1
+		u.id = s.units.size()
+		u.kind = RaidBUnit.NAMES.find(kind) as RaidBUnit.Kind
+		u.number = count[kind] if all[kind] > 1 else 0
+		u.group = c[1]
+		u.door = m.joins[u.group - 1] if u.group else m.entry
+		if not m.aims.is_empty():
+			u.goal = m.aims[u.group]
+		if not u.group:
+			if not is_first:
+				behind += s.rules.gaps[gap.below(s.rules.gaps.size())]
+			is_first = false
+			u.wait = behind
+			if not behind:
+				u.corner = m.entry
+				u.trail = RaidBTrail.new(m.entry)
+		s.units.append(u)
+
+
+## The end of a step, after the questions of the places that fell in it. `was`: the round before it.
+func _onwards(events: Array[Dictionary], was: int) -> void:
+	var s := state
+	for u in s.units:
+		if not RaidBWalk.arrived(s.map, u):
+			continue
+		if RaidBFate.may_stay(s):
+			s.phase = Phase.STAY
+			events.append({"type": "stay"})
+		else:
+			_over(false)
+		events.append({"type": "site"})
+		return
+	if _settle():
+		events.append({"type": "safe"})
+		return
+	if s.round > was:
+		events.append({"type": "line", "round": s.round})
+		_mark()
+		RaidBCrew.supply(s)
+		s.phase = Phase.PLAN
+
+
+## They are too late: nobody can be there in time any more, even if nothing more is done. All burns, and the raid is over at once.
+func _settle() -> bool:
+	var s := state
+	if s.phase != Phase.RUN or not RaidBAhead.prospect(s).safe:
+		return false
+	s.safe = true
+	s.steps += RaidBAhead.burn_time(s)
+	s.evidence = 0
+	_over(false)
+	return true
+
+
+func _over(stayed: bool) -> void:
+	var s := state
+	s.phase = Phase.DONE
+	_mark()
+	var holder := s.person(s.who)
+	if stayed and s.is_last() and holder != null:
+		s.stayed = s.stayed + ([RaidBLeft.new(holder, s.goals.size())] as Array[RaidBLeft])
+	var r := RaidBFate.of_staying(s, s.evidence) if stayed else RaidBFate.of(s, s.evidence)
+	r.clean = s.evidence <= 0
+	r.late = s.safe
+	r.stayed = stayed
+	s.result = r
+
+
+## Somebody stays behind at place `i` of the last raid.
+func _leave_behind(q: RaidBPerson, i: int) -> void:
+	var s := state
+	s.stayed = s.stayed + ([RaidBLeft.new(q, i)] as Array[RaidBLeft])
+	var bricks := s.bricks.duplicate()
+	bricks[i] = 0
+	s.bricks = bricks
+	s.crew = s.crew.filter(func(x: RaidBPerson) -> bool: return x != q)
+	if s.who == q.sign:
+		s.who = ""
+		for x in s.crew:
+			if RaidBCrew.place_of(s, x) == s.goals.size():
+				s.who = x.sign
+				break
+	s.evidence = maxi(0, s.evidence - RaidBFate.stay_burns(s))
+
+
+func _mark() -> void:
+	var marks := state.marks.duplicate()
+	marks.append(state.steps)
+	state.marks = marks

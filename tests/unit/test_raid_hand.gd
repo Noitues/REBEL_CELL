@@ -61,9 +61,29 @@ func test_a_piece_in_hand_lights_where_it_may_go_and_goes_down_with_a_corner_up(
 	assert_eq(placing.curl_of("s13"), 0.0, "flat while it slaps down")
 	view._process(view.look.slap_seconds + _n(&"CURL_UP"))
 	assert_almost_eq(placing.curl_of("s13"), _n(&"CURL"), 0.001)
-	assert_eq(view.stage._ways_share, 0.0, "the streets rest again")
+	assert_eq(view.marks.hands.held, RaidBoardHands.WALL, "there is another one: it is in hand")
+	assert_eq(view.stage._ways_share, 1.0)
+	assert_eq(view.marks.hands.move(view.marks.hands.aim(place)), {"do": "take_back", "street": 13}, "a click on the one that lies there takes it off")
 	assert_eq(placing._flights, [] as Array[Dictionary], "it went on the map, not back")
+	view._hold("")
+	view._process(_n(&"LIT"))
+	assert_eq(view.stage._ways_share, 0.0, "put away: the streets rest again")
 	assert_true(RaidBoardPlacing.placed(view.model.frames[10]).is_empty(), "after START nothing can be taken off")
+
+
+func test_the_last_one_leaves_the_hand_empty_and_so_does_start() -> void:
+	var view := _view("first", 0)
+	view._hold(RaidBoardHands.WALL)
+	for i in range(1, 4):
+		view.show_frame(i)
+		view.land()
+		assert_eq(view.marks.hands.held, RaidBoardHands.WALL)
+	view.show_frame(4)
+	view.land()
+	assert_eq(view.marks.hands.held, "", "the fourth was the last")
+	view._hold("DARK")
+	view.show_frame(8)
+	assert_eq(view.marks.hands.held, "", "START")
 
 
 func test_the_line_answers_after_the_slap_and_a_piece_taken_off_flies_to_its_card() -> void:

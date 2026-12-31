@@ -38,6 +38,8 @@ const FW_FLAG := "--fw"
 const TAKEOVER_FLAG := "--takeover"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 const HQ_PATH := "res://scripts/ui/hq_table/hq_table.gd"
+## The way between the city map and HQ (`RootWay`); loaded late like HQ itself.
+const ROOT_WAY_PATH := "res://scripts/ui/city_view/root_way.gd"
 const END_PATH := "res://scenes/b/b_end.tscn"
 ## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
 const WARM_DELAY_S := 0.5
@@ -1062,7 +1064,7 @@ func open_hq() -> void:
 	hq.set_meta("whole_screen", true)
 	_open_overlay(hq, false)
 	if view is BCityPage:
-		RootWay.over(hq as HqTable, (view as BCityPage).round.view)
+		(_res(ROOT_WAY_PATH) as GDScript).call("over", hq, (view as BCityPage).round.view)
 	hq.connect("intent", func(m: String) -> void:
 		var sc: String = gs.c.screen
 		var r: Dictionary = apply_intent(m)
