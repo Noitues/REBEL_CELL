@@ -16,6 +16,8 @@ extends Control
 
 ## The placement (PLACE) changed: a sticker laid, lifted or swapped.
 signal placement_changed
+## The pointer is on the sticker of this talent, on the wheel or in the tray; "": it left it.
+signal pointed(id: String)
 
 enum Mode { VIEW, PLACE }
 
@@ -281,6 +283,8 @@ func _add_hit(h: TalentWheelHit, id: String) -> void:
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
 	if id != "":
 		ArchiveLookup.tag(h, ArchiveLookup.TALENTS, id)
+		h.mouse_entered.connect(pointed.emit.bind(id))
+		h.mouse_exited.connect(pointed.emit.bind(""))
 	h.gui_input.connect(_hit_input.bind(h))
 	add_child(h)
 	_hits.append(h)
@@ -506,7 +510,8 @@ func _draw() -> void:
 		return
 	var w: Dictionary = preview_wheel()
 	var lit: Array[int] = targets()
-	if mode == Mode.PLACE and held == TalentWheelGeom.NONE and not entry.is_empty() and not bool(entry.get("core", false)):
+	if mode == Mode.PLACE and held == TalentWheelGeom.NONE and not entry.is_empty() and not bool(entry.get("core", false)) \
+			and not (is_w2() and TalentWheel2.placement(rec["wheel"], "").is_empty()):  # a full one stays readable until a sticker is in hand
 		for c in (w["seg"] as Array).size():  # nothing in hand: the ring the sheet fills is marked
 			if _target_ok(c) and not placed.has(c):
 				lit.append(c)

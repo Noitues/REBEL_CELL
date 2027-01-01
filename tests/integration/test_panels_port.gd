@@ -375,6 +375,9 @@ func test_a_level_of_the_pool_is_given_on_the_crew_page() -> void:
 	up.pressed.emit()
 	var pick := page.book.get_node_or_null("TalentPickPanel") as TalentPickPanel
 	assert_not_null(pick, "the pick lies over the page")
+	page.book._show_rule("", "A note", Vector2.ZERO, page.book._book.left_page)
+	await _frames(1)
+	assert_eq(page.book.find_children("RulePostIt*", "", true, false).size(), 0, "no note of the page under it covers it")
 	assert_eq(pick.entries(), g.levels.offer(o.id), "what the rules offer")
 	pick.select(0)
 	pick.wheel.place_in_order()

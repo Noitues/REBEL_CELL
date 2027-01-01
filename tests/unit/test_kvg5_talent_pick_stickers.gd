@@ -1,6 +1,6 @@
 extends GutTest
-## KVG5: the level-up talent pick on the NF32 tray stickers. The offer tiles carry one drawn sticker per talent of the entry, and no verb
-## sticker of the panel has its word covered by the disabled lock badge (CONFIRM is greyed until the placement is whole).
+## KVG5: the level-up talent pick on the NF32 tray stickers. The offer tiles carry one drawn sticker per talent of the entry, the
+## chosen entry lies on the wheel at once, and no word of the page is cut.
 
 var K: RaidContent = null
 
@@ -76,3 +76,34 @@ func test_with_a_full_wheel_every_verb_is_still_in_the_picture() -> void:
 		assert_not_null(b, n)
 		if b != null:
 			assert_true(Rect2(0, 0, 1280, 720).encloses(b.get_global_rect()), "%s %s" % [n, b.get_global_rect()])
+
+
+func test_what_is_chosen_lies_on_the_wheel_and_can_be_confirmed() -> void:
+	var p := _panel()
+	assert_eq(p.find_children("PenCircle", "", true, false).size(), 1, "our pen goes round the chosen set")
+	assert_ne(p.move_text(), "", "its free places are filled")
+	assert_false((p.find_child("ConfirmSticker", true, false) as VerbSticker).disabled)
+	assert_false((p.find_child("InOrderSticker", true, false) as Control).visible, "nothing is left to lay")
+	p.wheel._drop(p.wheel.placed[1], TalentWheelHit.TRAY)
+	assert_eq(p.move_text(), "", "one is lifted off again")
+	assert_true((p.find_child("InOrderSticker", true, false) as Control).visible)
+	var full := _panel(true)
+	assert_eq(full.move_text(), "", "no room: the player says which ones go")
+	assert_true((full.find_child("ConfirmSticker", true, false) as VerbSticker).disabled)
+
+
+func test_the_words_of_every_talent_stand_on_the_page_whole() -> void:
+	var p := _panel(true)
+	assert_eq(p.find_children("*", "ScrollContainer", true, false).size(), 0)
+	for id: String in TalentWheel2.cfg().w2_talents:
+		p.tell(id)
+		var words := p.find_child("TalentWords", true, false) as Label
+		assert_true(p.words_high(words.text, words.get_theme_font_size("font_size")) <= words.size.y, id)
+	p.tell("")
+	assert_eq(p.told, String(p.entries()[0]["k"]), "no pointer: the chosen set's first")
+	var tile := p.find_child("Offer_1", true, false) as TalentOfferTile
+	var to := InputEventMouseMotion.new()
+	to.position = tile._pos[2].get_center()
+	tile._gui_input(to)
+	assert_eq(p.told, tile.ids[2], "the one under the pointer")
+

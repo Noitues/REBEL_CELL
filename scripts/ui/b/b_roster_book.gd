@@ -797,6 +797,7 @@ func open_pick(send: Callable) -> bool:
 	var o := gs.c.op(op_id)
 	if o == null or not gs.wheel_on() or not level_why(o).is_empty():
 		return false
+	_show_rule("", "", Vector2.ZERO, _book.left_page)  # no note of this page lies over the pick
 	var seen: Dictionary = gs.raid.op_seen(o)
 	seen["offers"] = [gs.levels.offer(o.id)]
 	TalentPickPanel.open(self, gs.RK, seen, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
@@ -875,7 +876,7 @@ func _show_rule(head: String, tip: String, at: Vector2, host: Control) -> void:
 	if _rule != null:
 		_rule.queue_free()
 		_rule = null
-	if tip == "":
+	if tip == "" or has_node("TalentPickPanel"):
 		return
 	var text: String = (head + "\n" + tip) if head != "" else tip
 	var px: int = NotebookLook.shared().note_px
