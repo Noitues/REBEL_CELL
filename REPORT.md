@@ -1,5 +1,42 @@
 # Reports of group "end", newest first
 
+## FINISHED, take it for 33: `eb87ef0fc` on `claude/helper-end`
+
+Hub 1ed323f75 + answer 0b18b513f + hold add5c252b + clock 0e4c89d37 + walls 7284e792e + the cut in the processor's work. answer, clock, walls and hold can start their next round on it.
+
+**Tests.** The raid set ran once on the full join: all passed except three scripts (`test_raid_from_city`, `test_raid_board_event`, `test_raid_by_hand`). One was an error of the join (mended), one looked for the sparks in their old place, and in one the test hand clicked the middle of a street where the roadblock no longer lies. All three pass now. After that the precommit run: parse, schema and content clean, 328 tests, 0 failing. After the last small change only `test_raid_voice` and `test_raid_board_event` ran again (pass). Not run on the join: the full suite and the end tests (those come with the papers).
+
+**Table**, own work in ms per picture, in a window: usual / 1 in 100 / longest. The first two columns are on one base (132eba053, without and with my work). The third is the full join just before the headlight change below. There is no "without" for it, as walls' branch already has my work in it.
+
+| | without | with | full join |
+|---|---|---|---|
+| map at rest | 16.6 / 18.4 / 18.4 | 5.2 / 7.3 / 7.3 | 4.8 / 6.8 / 6.8 |
+| planning | 11.0 / 12.6 / 12.6 | 4.1 / 5.6 / 5.6 | 3.8 / 5.2 / 5.2 |
+| close | 18.9 / 27.7 / 27.7 | 9.7 / 14.2 / 14.2 | 8.6 / 10.4 / 10.4 |
+| a turn plays | 24.5 / 37.8 / 37.8 | 8.6 / 12.1 / 12.1 | 8.2 / 13.1 / 13.1 |
+| WIPEOUT | 19.4 / 29.9 / 116 | 9.0 / 16.6 / 33 | 8.5 / 15.9 / 31 |
+| a container drops | 43.9 / 222 / 316 | 10.8 / 26.5 / 47 | 10.9 / 27.2 / 45 |
+
+Your third is reached on the map, in a turn and for the container; planning is just short of it. **Close down in the street and in WIPEOUT it is a little under half, not a third.**
+
+**Same picture.** On 132eba053, old against new: 0 pixels differ in WIPEOUT, in the container, in BUSY HANDS and in WIPEOUT with reduced motion. On the full join, everything drawn anew against only what moves: 0 pixels differ in WIPEOUT, in the container and with reduced motion. Blackout, the full board and BLIND PANIC were not compared that way; I stopped that run for the films. Foam worked out in a thread gives the same body (new test).
+
+**Flash, hold's measure, 24 pictures a second, light, limit 25 %.** Red is 4.8 % at most (BACKFIRE).
+
+| CRUSH | FOR GOOD | WIPEOUT | SPILL | BACKFIRE | STAMPEDE | BOOMERANG | BLIND PANIC | MUTINY | BUSY HANDS | MARKET DAY | FLASHOVER |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 16.2 | 0.6 | 19.7 | 20.9 | 7.8 | **25.4, now 12.5** | 0.4 | 16.2 | 5.1 | 3.0 | 16.4 | 9.2 |
+
+STAMPEDE was over by a real flash: the jam's headlights blinked twice right after the camera's dive. **They blink once now** (one line in answer's `raid_board_voice.gd`, in DECISIONS). WIPEOUT and SPILL are higher than in clock's own table (11.3 and 5.5); I did not look for the reason.
+
+**Stills:** `films/twelve/all_twelve.jpg`, and each one alone under its name beside it. I looked at all twelve at small size: name, loop and contact are there in each. Two things to see, both left alone: **BOOMERANG's loop is about twice as thick as the others** (it is so in hold's and clock's versions too), and in **SPILL the three dots lie on the loop's line**.
+
+**The counts up to 10 in the hand** are mended: see the entry below.
+
+**What else changed in others' files, for their next round:** `RaidBoardHands.count` (cityraid: a card says what is in hand, not the mast's pool); answer's `_torn` is only asked when there is more than one wrong route; `raid_by_hand.gd` clicks where the roadblock lies (`marks.bar_at`).
+
+Next for me: the papers at the won and lost end, on this base, with the end tests.
+
 ## Where I stand (03:15 UTC): all five joined, tests green; still to come: flash and stills of the twelve, final times
 
 `572d8da33` on `claude/helper-end` = hub 1ed323f75 + answer 0b18b513f + hold add5c252b + clock 0e4c89d37 + walls 7284e792e + my cost work. **Not the final hash yet**, about an hour and a half of runs to go.
