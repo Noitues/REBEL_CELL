@@ -432,6 +432,8 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 		if ground._quarters[pair.x] == ground._quarters[pair.y]:
 			pairs += 1
 			same += beside[pair]
+	for id in range(1, 15):
+		assert_ne(ground._quarters[id], ground._quarters[CityViewModel.HOME], "the pink is our home's alone: %d" % id)
 	assert_lte(pairs, 1, "three hues are too few for this city by one short border")
 	assert_lt(same, all / 50, "and it is a short one")
 	var picture := CityHues.picture(ground.look.our_hues, CityViewGround.MOST).get_image()
@@ -452,6 +454,48 @@ func test_quarters_beside_each_other_differ_and_a_scar_lies_on_what_was_just_los
 	assert_eq(ground._quarters[GARAGE].w, 0.0)
 
 
+func test_a_raid_is_seen_to_come_from_their_hq_round_our_ground() -> void:
+	var view := _open()
+	_campaign.raid_due = true
+	var m := _campaign.model()
+	assert_eq(view._lead(PackedVector2Array()), [] as Array[PackedVector2Array], "nothing is known yet")
+	view.show_model(m)
+	assert_eq(view._lead(PackedVector2Array([view.stage.at(CityViewModel.THEIRS), view.stage.at(GARAGE)])), [] as Array[PackedVector2Array], "it starts there: no other line")
+	var start := view.stage.at(GARAGE) + Vector2(900, -900)
+	assert_gt(view._lead(PackedVector2Array([start, view.stage.at(GARAGE)])).size(), 5)
+	var ours := 0
+	for p in view._lead_way:
+		ours += 1 if view.stage.whose(p) in m.ours else 0
+	assert_lt(ours, view._lead_way.size() / 10, "it keeps off our ground")
+	assert_eq(view._lead_way[-1], start)
+
+
+func test_the_place_won_last_keeps_a_warm_edge_until_something_is_lost() -> void:
+	var view := _open()
+	var ground := view.stage
+	var m := _campaign.model()
+	m.fresh = GARAGE
+	ground.set_places(m)
+	assert_eq((ground._mats[0].get_shader_parameter(&"fresh") as Vector4).x, float(GARAGE))
+	m.fresh = CityViewModel.NOWHERE
+	ground.set_places(m)
+	assert_lt((ground._mats[0].get_shader_parameter(&"fresh") as Vector4).x, 0.0)
+
+
+func test_a_raid_a_place_would_bring_is_ringed_without_a_way_nobody_knows_and_the_camera_still_leans_in() -> void:
+	var view := _open()
+	var m := _campaign.model()
+	var id: int = m.places()[0]
+	m.free[id]["raid"] = {"to": id, "way": PackedVector2Array()}
+	view.show_model(m)
+	view.pick_site(id)
+	view.end_motion()
+	view._process(0.0)
+	assert_eq(view.marks.hit, id, "the ring")
+	assert_eq(view._dashes, [] as Array[PackedVector2Array])
+	assert_lt(view._pose.z, view._rest.z, "nothing else has to be seen")
+
+
 ## Their HQ can be taken: its disc is the largest, can be pressed, and all else is darker.
 func test_the_way_to_their_hq_leads_the_picture() -> void:
 	var view := _open()
@@ -460,13 +504,14 @@ func test_the_way_to_their_hq_leads_the_picture() -> void:
 	m.free[CityViewModel.THEIRS] = {"tier": 4, "heat": 0, "gives": [], "raid": {}}
 	view.show_model(m)
 	view.end_motion()
-	assert_almost_eq(view.moves.at("dark"), view.look.finale_dark, 0.001)
+	assert_almost_eq(view.moves.at("outside"), view.look.finale_outside, 0.001, "what is not ours is darker")
+	assert_gt(view.look.finale_outside, 0.0)
 	assert_gt(view.look.finale_coin, view.look.coin)
 	assert_eq(view.marks.free_at(view.marks.spot(CityViewModel.THEIRS), 5.0), CityViewModel.THEIRS)
 	m.free.erase(CityViewModel.THEIRS)
 	view.show_model(m)
 	view.end_motion()
-	assert_eq(view.moves.at("dark"), 0.0)
+	assert_eq(view.moves.at("outside"), 0.0)
 
 
 func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_with_reduced_motion() -> void:

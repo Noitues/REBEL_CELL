@@ -31,6 +31,8 @@ const EDGE := 18.0
 const PAPER_W := 196.0
 const FUSE_W := 560.0
 const HAND_GAP := 9
+## So many cards to burn can lie at the lower edge.
+const BURN_MOST := 3
 ## An upgrade you carry, beside the map (px).
 const CARRIED := 40.0
 const CARRIED_GAP := 6
@@ -109,6 +111,8 @@ var phase := &""
 var held := false
 var _parts: Array[RaidBoardPart] = []
 var _shown: RaidBoardModel  # the raid the marks have shown a frame of
+var _dimmed := -1.0  # how light the order is drawn
+var _stirred := &""  # the phase the map was stirred for last
 var _rested := false  # the camera has come to rest in this phase
 var _over_waits := false  # the raid is over, and its last event is still seen
 var _ending_due := false  # the raid is over; how it ended is shown once the camera is there
@@ -478,6 +482,7 @@ func _begin(q: Dictionary, area: Rect2) -> void:
 	_waits = true
 	marks.point_at(RaidBoardHands.NOTHING)  # the press is made: whom it would catch is seen now
 	marks.expect(marks.frame(), _frame)
+	stage.effects.expect(_frame)
 	marks.drop_combo()
 	marks.name_seconds = look.name_seconds[int(q["length"])]
 	if not list.any(func(c: Dictionary) -> bool: return c["do"] == "hush"):
@@ -883,14 +888,21 @@ func _to_the_end(jump: bool) -> void:
 	var at_once := jump or Settings.reduce_motion
 	var takes := look.report_seconds
 	for p in _parts:
-		if p.ending_seconds(_frame) >= 0.0:
-			takes = p.ending_seconds(_frame)
+		var its := p.ending_seconds(_frame)
+		if its >= 0.0:
+			takes = its
 	_report_in = 0.0 if at_once else takes
 	_ending_due = true
 	if at_once:
 		_end(true)
 	if _report_in <= 0.0:
 		_report(at_once)
+
+
+## The camera is so many times as fast on the way it goes now.
+func hurry(pace: float) -> void:
+	_in_takes /= pace
+	_pan_takes /= pace
 
 
 ## How it ended is shown, once the camera is at the door.
@@ -956,6 +968,9 @@ func _process(delta: float) -> void:
 	_move_camera(delta)
 	if leaving():
 		_go_from_board(delta)
+	if cues.running() or _waits or _scene or _lands_in > 0.0 or phase != _stirred or leaving():
+		_stirred = phase
+		marks.stir()
 	marks.still = _in == _goal and _pan >= 1.0 and not framing.moves()
 	_play(delta)
 
@@ -1035,10 +1050,13 @@ func _dim_go(delta: float) -> void:
 
 ## The order and the candle rest dimmer than the board, and light up under the pointer.
 func _light_panels(delta: float) -> void:
+	var mouse := get_global_mouse_position()
 	for c: Control in [_paper, fuse]:
-		var to := 1.0 if c.get_global_rect().has_point(get_global_mouse_position()) else look.rest_light * hushed
+		var to := 1.0 if c.get_global_rect().has_point(mouse) else look.rest_light * hushed
 		c.modulate.v = move_toward(c.modulate.v, to, delta * 4.0)
-	_paper.paper.dim(_paper.modulate.v)
+	if _paper.modulate.v != _dimmed:
+		_dimmed = _paper.modulate.v
+		_paper.paper.dim(_dimmed)
 	if not _go_dim:
 		go.modulate.a = move_toward(go.modulate.a, 1.0 if go.is_hovered() or marks.hands.held != "" else maxf(hushed, look.go_rest), delta * 4.0)
 
@@ -1123,6 +1141,7 @@ func land() -> void:
 
 func _lay_down(jump: bool) -> void:
 	marks.show_frame(model, _frame, jump)
+	fuse.lost = model.lost(_frame).has((model.data["targets"] as Array).size() - 1)
 	fuse.show_evidence(int(_frame["evidence"]), int(model.data["evidence"]), model.data["bands"], look.rush_seconds if not jump and not Settings.reduce_motion and (_frame["result"] as Dictionary).get("late", false) else 0.0)
 	_column.show_units(_frame["units"], int(_frame["round"]), 0.0 if jump or Settings.reduce_motion else marks.hits.due())
 	for kind: String in cards:
@@ -1267,6 +1286,8 @@ func _build_hud() -> void:
 func _keep_clear() -> void:
 	marks.keep_clear = [Rect2(fuse.position, fuse.size), Rect2(_hand_at, Vector2(RaidBoardCard.SIZE.x * 2 + HAND_GAP, RaidBoardCard.SIZE.y * 3 + HAND_GAP * 2)),
 		Rect2(0, 0, PAPER_W + EDGE * 2, size.y)]
+	var most := BURN_MOST * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
+	marks.later = Rect2((size.x - most) * 0.5, size.y - RaidBurnRow.OUT.z, most, RaidBurnRow.OUT.z)
 	var wide := burn.cards.size() * (RaidBurnCard.SIZE.x + RaidBurnRow.GAP)
 	if wide > 0.0:
 		marks.keep_clear.append(Rect2((size.x - wide) * 0.5, size.y - RaidBurnRow.OUT.z, wide, RaidBurnRow.OUT.z))

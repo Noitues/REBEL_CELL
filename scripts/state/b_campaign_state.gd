@@ -38,6 +38,9 @@ var w2: int = 0
 var fw_perks: bool = false
 ## The street's shop sells for the four-wedge deck (set by BCampaignSession.sell_four_wedge; a replay says from which input on).
 var fw_goods: bool = false
+## Raids are made as today: signatures count in them and the second one has our own evidence. Off while a save replays what was played before that
+## (`BCampaignSession.raids_from`).
+var raids_now: bool = true
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true

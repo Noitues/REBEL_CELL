@@ -123,11 +123,13 @@ func _init(p_text: String = "SEND IT", p_hint: String = "", p_color: Color = Hud
 		resized.connect(_place_art)
 
 
-## The kit sticker's fill for this button's paint: yellow for the safe choice, white for a
+## The kit sticker's fill for this button's paint: yellow to take, white for the safe answer and a
 ## lost fight's JACK OUT, else the Cell's pink.
 func kit_fill() -> VinylSticker.Fill:
 	if paint == HudSkin.VINYL_YELLOW:
 		return VinylSticker.Fill.YELLOW
+	if paint == HudSkin.VINYL_SAFE:
+		return VinylSticker.Fill.WHITE
 	if paint == Palette.PAPER:
 		return VinylSticker.Fill.WHITE
 	return VinylSticker.Fill.PINK

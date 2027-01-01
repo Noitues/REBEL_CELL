@@ -18,6 +18,7 @@ import numpy as np
 WIDE, HIGH = 256, 144
 WINDOW_WIDE, WINDOW_HIGH = 341 / 1024, 256 / 768
 MOST = 25.0
+SOFT = 40.0
 
 
 def read(film: str) -> tuple[np.ndarray, float]:
@@ -46,6 +47,21 @@ def turns(value: np.ndarray, least: float, dark_under: float) -> np.ndarray:
     return out
 
 
+def soften(linear: np.ndarray, share: float) -> np.ndarray:
+    """The picture as means over squares 1/`share` of its width wide, round every point (0: as it is). Light is averaged as light."""
+    if share <= 0.0:
+        return linear
+    half = max(1, round(WIDE / share / 2.0))
+    for axis in (1, 2):
+        long = linear.shape[axis]
+        edge = [(0, 0)] * linear.ndim
+        edge[axis] = (half + 1, half)
+        total = np.cumsum(np.pad(linear, edge, mode="edge"), axis, dtype=np.float64)
+        ends = np.arange(long) + 2 * half + 1
+        linear = ((np.take(total, ends, axis) - np.take(total, ends - 2 * half - 1, axis)) / (2 * half + 1)).astype(np.float32)
+    return linear
+
+
 def worst(turned: np.ndarray, rate: float) -> tuple[float, float]:
     """The largest share (%) of a window with more than three flashes in one second, and the second it starts at."""
     span, high, wide = max(1, round(rate)), round(HIGH * WINDOW_HIGH), round(WIDE * WINDOW_WIDE)
@@ -63,11 +79,14 @@ def worst(turned: np.ndarray, rate: float) -> tuple[float, float]:
 def main() -> int:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("films", nargs="+")
+    args.add_argument("--soft", type=float, default=SOFT, help="soften the picture to 1/N of its width before counting: detail that a moving camera drags by falls away, a surface that flashes stays (0: count it as it is)")
+    args.add_argument("--since", type=float, default=0.0, help="count only from this second on")
     args.add_argument("--steps", action="store_true", help="list the frames in which over 5 %% of the picture changes")
     given = args.parse_args()
     failed = False
     for film in given.films:
         linear, rate = read(film)
+        linear = soften(linear[round(given.since * rate):], given.soft)
         light = linear @ np.array([0.2126, 0.7152, 0.0722])
         saturated = linear[..., 0] / np.maximum(linear.sum(-1), 1e-6) >= 0.8
         red = np.maximum(0.0, (linear[..., 0] - linear[..., 1] - linear[..., 2]) * 320.0) * saturated

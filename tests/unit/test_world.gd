@@ -260,6 +260,27 @@ func test_street_goes_dark_but_for_one_front_and_one_sign() -> void:
 	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0, "the city is lit again")
 
 
+func test_the_city_behind_the_street_steps_back_and_the_street_does_not() -> void:
+	_open()
+	_world.prepare_street(SITE, 7)
+	_world.street.finish()
+	_world._joined()
+	_world.show_from(_world.street_pose(0.0))
+	_world.step_back(1.0)
+	var dark := float(_world._house.get_shader_parameter(&"street_dark"))
+	assert_almost_eq(lerpf(1.0, World.NIGHT, dark), 1.0 - _world.numbers.steps_back, 0.001, "so much of its light is left")
+	for m in _world.street.mats:
+		assert_eq(float(m.get_shader_parameter(&"street_dark") if m.get_shader_parameter(&"street_dark") != null else 0.0), 0.0, "our street keeps its light")
+	_world.set_dark(1.0)
+	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 1.0, "out is out")
+	_world.set_dark(0.0)
+	_world.stand(_world.rest(_campaign.model()))
+	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0, "over the city it is back by itself")
+	_world.show_from(_world.street_pose(0.0))
+	_world.step_back(0.0)
+	assert_eq(_world._house.get_shader_parameter(&"street_dark"), 0.0)
+
+
 func test_a_room_opens_in_its_house_and_the_run_says_what_stands_where() -> void:
 	_open()
 	_world.prepare_street(SITE, 7, {"r0_0": {"kind": "terminal"}, "r2_1": {"kind": "router", "elite": true}})

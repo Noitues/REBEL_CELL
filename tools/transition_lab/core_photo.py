@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-CROP = (520, 0, 1600, 1026)  # of 1920 x 1080: the bend with its windows, night on the left
+CROP = (480, 30, 1560, 1056)  # of 1920 x 1080: both strands and their bend, so that it is seen to be the tower
 SIZE = (760, 722)
 SEED = 30
 INK, PAPER = np.array([30, 28, 34.0]), np.array([232, 226, 212.0])  # no black, no white: a copy that has been handled

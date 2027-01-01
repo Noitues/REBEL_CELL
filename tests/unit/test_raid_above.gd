@@ -120,6 +120,38 @@ func test_who_is_crushed_is_seen_until_the_name_was_read() -> void:
 		assert_true(view.at_event() or length == RaidBoardEvent.Length.LATER)
 
 
+## It strikes with one end, stands steep on them so that both blows are seen, and only then falls over them.
+func test_a_container_stands_steep_on_whom_it_strikes_and_then_falls_over_them() -> void:
+	var view := RaidBoardView.new()
+	add_child_autofree(view)
+	view.size = Vector2(1280, 720)
+	view.event.force = RaidBoardEvent.Length.FIRST
+	view.open(_model("crush"), 7)
+	view.show_frame(8)
+	var box: Dictionary = {}
+	var steep := 0
+	var stood := {}
+	for i in 300:
+		simulate(view, 1, 0.02)
+		box = view.stage.props.boxes.down.get(11, {})
+		if box.is_empty() or float(box["t"]) > 0.0 or view.stage.near() < 0.99:
+			continue
+		var up := (box["node"] as Node3D).basis.orthonormalized().y.dot(Vector3.UP)
+		var late := -float(box["t"])
+		if late < RaidBoardBoxes.FALLS_OVER.x:
+			assert_lt(up, 0.86, "it stands steep on them")
+			steep += 1
+			for q in view.stage.figures._pinned:
+				stood[q["id"]] = (q["body"] as Node3D).global_basis.y.length()
+		elif late > RaidBoardBoxes.FALLS_OVER.y + 0.05:
+			assert_gt(up, 0.9, "it lies on them")
+			break
+	assert_gt(steep, 10)
+	assert_eq(stood.size(), 3)
+	assert_eq(view.stage.figures.blows._dents.keys(), [8], "the big one beside it bears the mark of its end")
+	assert_lt((view.stage.figures._pinned.filter(func(q: Dictionary) -> bool: return q["id"] == 8)[0]["body"] as Node3D).global_basis.y.length(), stood[8], "and is pressed down")
+
+
 func test_a_press_leaves_nobody_under_the_container() -> void:
 	var view := RaidBoardView.new()
 	add_child_autofree(view)
@@ -177,6 +209,35 @@ func test_the_truck_stops_where_the_container_comes_down_and_its_wreck_stands_th
 	var wreck: Node3D = boxes.down[29]["wreck"]
 	assert_true(wreck.visible)
 	assert_almost_eq(Vector2(wreck.position.x, wreck.position.z) / view.look.metre, boxes.truck_at(29), Vector2.ONE)
+
+
+## Its tail is up first, and only as it comes half down the bonnet folds and the container is pushed the rest of the way; on the map it lies as it was meant to.
+func test_the_truck_drives_into_the_container_and_pushes_it() -> void:
+	assert_eq(RaidBoardWreck.tail(0.0), 0.0)
+	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.REARS), RaidBoardWreck.TAIL, 0.001)
+	assert_lt(RaidBoardWreck.folded(RaidBoardWreck.DROPS), 0.3)
+	assert_almost_eq(RaidBoardWreck.tail(RaidBoardWreck.CRASHES + 1.0), RaidBoardWreck.TAIL * RaidBoardWreck.STAYS, 0.001, "it stays tilted: its nose is under the container")
+	assert_eq(RaidBoardWreck.folded(RaidBoardWreck.CRASHES), 1.0)
+	assert_gt(RaidBoardWreck.pushes(INF), RaidBoardWreck.pushes(RaidBoardWreck.DROPS))
+	var view := _good(2)
+	view.show_frame(3)
+	var boxes := view.stage.props.boxes
+	var lay := INF
+	var pushed := 0.0
+	for i in 150:
+		_play(view, 0.05)
+		if not boxes.down.has(29):
+			continue
+		var node: Node3D = boxes.down[29]["node"]
+		var far := (Vector2(node.position.x, node.position.z) / view.look.metre).dot(boxes.down[29]["way"])
+		var t := float(boxes.down[29]["t"])
+		if view.stage.near() >= 0.999 and t <= 0.0 and t > -RaidBoardWreck.RAMS:
+			lay = far
+		elif pushed == 0.0 and view.stage.near() >= 0.999 and t < -RaidBoardWreck.CRASHES:  # the first look at it: later the camera is leaving
+			pushed = far - lay
+	assert_almost_eq(pushed, RaidBoardWreck.pushes(INF) * view.look.body_high * view.look.low_bulk, 1.0)
+	assert_eq(view.stage.near(), 0.0)
+	assert_false((boxes.down[29]["scrapes"] as Node3D).visible, "on the map nothing of it is seen")
 
 
 func test_the_red_line_changes_once_the_map_is_seen() -> void:
@@ -352,7 +413,8 @@ func test_a_container_hangs_before_it_falls() -> void:
 				highest = maxf(highest, (q["node"] as Node3D).position.y / view.look.metre)
 				assert_true((q["hook"] as RaidBoardHook).visible)
 	assert_gt(hung, 15, "long enough to be seen")
-	assert_almost_eq(highest, view.look.number(&"DROP_OVER"), 6.0)
+	var on := RaidBoardBoxes.CAUGHT.x * view.look.body_high * view.look.low_bulk - view.look.box_size.y * view.look.low_bulk * 0.5  # so high it strikes them
+	assert_almost_eq(highest, view.look.number(&"DROP_OVER") + on, 6.0)
 	for i in 100:
 		_play(view, 0.05)
 	for q: Dictionary in view.stage.props.boxes.down.values():

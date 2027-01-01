@@ -495,7 +495,6 @@ func _verbs(o: BOperativeState, line: Rect2, benched: bool) -> Control:
 		var b: VerbSticker = part[0]
 		b.name = "Move_" + String(part[1]).replace(":", "_")
 		b.set_meta("move", part[1])
-		b.lock_outside = true
 		b.disabled = not gs.crew_why(String(part[1]).get_slice(":", 0), str(o.id)).is_empty()
 		BVerb.seat(b, part[2], one)
 		box.add_child(b)
@@ -770,7 +769,6 @@ func _level_sticker(o: BOperativeState, page: Control) -> void:
 	var b := BVerb.sticker("LEVEL UP", VerbSticker.Fill.YELLOW, MATE_VERB_PX, 0.0)
 	b.name = "LevelSticker"
 	var no := level_why(o)
-	b.lock_outside = true
 	b.disabled = not no.is_empty()
 	b.pressed.connect(pick_asked.emit)
 	BVerb.seat(b, Vector2(page.size.x - PAGE_PAD.x - LEVEL.x, PAGE_PAD.y), LEVEL)

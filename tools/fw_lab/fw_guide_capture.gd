@@ -37,6 +37,9 @@ func _ready() -> void:
 	await _shot(dir, "step4")
 	ctl.send_it()
 	await _shot(dir, "free_play")
+	while _screen.guide.more:
+		_screen.guide.next.pressed.emit()
+	await _shot(dir, "free_play_mouse")
 	ctl.pick(s.hand.find("RANGE"))
 	await _shot(dir, "free_play_range")
 	ctl.pick(-1)

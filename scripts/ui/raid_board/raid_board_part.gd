@@ -148,6 +148,11 @@ func behind() -> float:
 	return INF
 
 
+## City points a lamp post may not stand before, besides where the units are.
+func keeps_clear() -> Array[Vector2]:
+	return []
+
+
 ## What the loop of combo `combo` goes round down in the street (city points), when that is not the units that are still there.
 func loop_round(_combo: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
@@ -198,6 +203,13 @@ func draws(_layer: StringName, _on: Control) -> void:
 	pass
 
 
+## When what it draws on layer `layer` is drawn anew (RaidBoardLayer): BEATS, for as long as it is there and moves by itself; SETTLES, only while something
+## happens on the map (`RaidBoardMarks.stir`): for some seconds after a frame, a phase or a cue, and when the pointer or the hand does something; STILL, for a
+## part that knows that nothing of its own moves just now: only when the frame, the camera or the hand is another.
+func beats(_layer: StringName) -> int:
+	return RaidBoardLayer.SETTLES
+
+
 ## Lays marks of its own in yellow grease pencil, each time the marks lay theirs.
 func pencils(_call: PencilSet) -> void:
 	pass
@@ -245,7 +257,7 @@ func door(_target: int) -> Dictionary:
 
 ## Unit `id` from its feet to its head and `wide` of its height to each side (city), where it is seen now: for a loop that is to hold all of it.
 func all_of(id: int, wide: float = 0.6) -> PackedVector2Array:
-	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2)
+	var at: Vector2 = (view.marks.spots()[id] as Vector2) + (view.marks._crept.get(id, Vector2.ZERO) as Vector2) + view.stage.figures.blows.given(id)
 	var eye := view.stage.figures.facing.z
 	var high := view.look.body_high * view.stage.bulk
 	var side := Vector2(view.stage.figures.facing.x.x, view.stage.figures.facing.x.z) * high * wide

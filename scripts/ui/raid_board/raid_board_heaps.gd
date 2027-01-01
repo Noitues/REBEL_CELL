@@ -9,6 +9,11 @@ const MOST := 0.45
 const STEP := 6.0
 ## They look round so many times: one that went aside gives the next one room.
 const ROUNDS := 2
+## A street's bends are made up for in so many tries.
+const BENDS := 3
+## Of its room a symbol leaves so much free (in its radius); two that touch go apart by so much at most.
+const SLACK := 0.2
+const PARTS := 1.6
 ## How large a symbol is to its neighbours, how far what hangs under a held one reaches, and what lies on a tile's rim (shares of their radius).
 const ROUND := 1.3
 const HANGS := 2.2
@@ -30,7 +35,12 @@ const NAME_AT := 1.75
 ## And off the last of their way: so far back from the site (in the size of its sign).
 const WAY_CLEAR := 7.0
 ## The hearts under it are so far apart (px).
-const LIFE := 24.0
+const LIFE := 36.0
+## The plate with the name and the hearts of the site they come for: it stands so far under the sign (in the site's size), has so much room round them (px), and
+## stays so far from the picture's edge.
+const PLATE_AT := 1.85
+const PLATE_PAD := Vector2(10, 5)
+const PLATE_EDGE := 6.0
 ## A name under a panel cannot be read at all: that counts so many times.
 const PANELS := 10.0
 ## The sides of a site its name may stand on, the first one first.
@@ -40,6 +50,11 @@ const NAME_WAYS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Ve
 const LAMP := Vector2(0.8, 1.75)
 ## The COMMANDER is so many times as large as the others.
 const STAR_BIG := 1.33
+## A symbol that stands for more than one is so many times as large, where it has room.
+const MORE_BIG := 1.22
+## Where a second kind may stand beside the first, whole, when the street has no room: so far apart (in the radius of each), the first free one.
+const BESIDE := 1.4
+const BESIDE_WAYS: Array[Vector2] = [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]
 ## And takes so many times their length of a street, its row of marks so many times as low.
 const STAR_LONG := 1.45
 const STAR_AT := 1.2
@@ -60,6 +75,10 @@ const KNOT := 1.4
 var goes: Dictionary = {}
 ## Corners where even that is not enough for kinds side by side.
 var tight: Dictionary = {}
+## Corners where a symbol for more than one is no larger than the others: there is no room.
+var plain: Dictionary = {}
+## The corners where even that hides something of yours: the first of them is no larger than the others there.
+var cramped: Dictionary[int, bool] = {}
 ## Name of a site they are after -> the side of its sign it is written on.
 var names: Dictionary = {}
 var _from: Dictionary = {}  # the same as the frame came
@@ -67,6 +86,10 @@ var _slots: Dictionary = {}  # id -> where its symbol is from the middle of its 
 var _had: Dictionary = {}  # the same in the frame before
 var _t := INF
 var _known: Array = []  # what `goes` was worked out for
+var _laid: Dictionary = {}  # as it was laid last: in which picture, with the camera where, for which frame
+var _laid_in := -1
+var _laid_with := -1
+var _laid_for: Dictionary = {}
 var _marks: RaidBoardMarks
 
 
@@ -82,8 +105,11 @@ func turn(jump: bool) -> void:
 	_known.clear()
 
 
-func advance(delta: float) -> void:
+## `rests`: nothing has moved on the map since the picture before.
+func advance(delta: float, rests: bool = false) -> void:
 	_t += delta
+	if rests and _t > TAKES + delta and _laid_with == _marks.stage.camera.version:
+		return
 	_settle()
 	lay((_marks.frame().get("units", []) as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0))
 
@@ -131,12 +157,19 @@ static func laid(marks: RaidBoardMarks, units: Array) -> Dictionary:
 		boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	for c: int in stacks:
 		if (kinds[c] as Array).size() > 1 and (marks.heaps.tight.has(c) or not _room(c, boxes)):
-			out[c] = _pile(marks, c, kinds[c], r)
+			var beside := _beside(marks, c, kinds[c], r, boxes)
+			out[c] = beside if not beside.is_empty() else _pile(marks, c, kinds[c], r)
+			boxes[c] = marks.heaps._boxes(out[c]).map(func(q: Rect2) -> Rect2: return Rect2(q.position + marks._at(c), q.size))
 	return out
 
 
-static func _big(q: Array) -> float:
-	return STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0
+## How much more than an ordinary symbol the kind `q` of corner `c` takes of its street.
+static func _long(marks: RaidBoardMarks, c: int, q: Array) -> float:
+	return maxf(1.0, _big(marks, c, q) * marks._size_of(q[0]) / (STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0))
+
+
+static func _big(marks: RaidBoardMarks, c: int, q: Array) -> float:
+	return (STAR_BIG if q[0]["kind"] == "COMMANDER" else 1.0) * (MORE_BIG if q.size() > 1 and not marks.heaps.plain.has(c) else 1.0)
 
 
 ## The kinds `l` of corner `c` one behind another along the street the first of them came by.
@@ -149,8 +182,12 @@ static func _file(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	var far := 0.0
 	for i in l.size():
 		if i > 0:
-			far += (_half_of(l[i - 1]) + _half_of(l[i])) * r
-		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(l[i]), l[i]])
+			var need := (_half_of(l[i - 1]) * _long(marks, c, l[i - 1]) + _half_of(l[i]) * _long(marks, c, l[i])) * r
+			var last: Vector2 = out[0][2]
+			far += need
+			for bend in BENDS:  # round a corner of the street they are nearer to each other than along it
+				far += maxf(0.0, need - _on(line, far).distance_to(last))
+		out.push_front([l[i][0], l[i].size(), Vector2.ZERO if i == 0 else _on(line, far), _big(marks, c, l[i]), l[i]])
 	return out
 
 
@@ -182,6 +219,36 @@ static func _back(marks: RaidBoardMarks, c: int, u: Dictionary) -> PackedVector2
 	return best
 
 
+## Two kinds `l` of corner `c` side by side, the second one as large as ever, at the first place that is free of the other heaps (`boxes`: corner -> where they
+## are, px), of what is yours and of the first one's way on. Empty: there is none, or there are more of them.
+static func _beside(marks: RaidBoardMarks, c: int, l: Array, r: float, boxes: Dictionary) -> Array:
+	if l.size() != 2:
+		return []
+	var ahead := Vector2.ZERO
+	if int(l[0][0]["next"]) >= 0:
+		ahead = marks._at(c).direction_to(marks._at(int(l[0][0]["next"]))) * (-1.0 if int(l[0][0]["back"]) > 0 else 1.0)
+	var taken := marks.heaps.ours()
+	for t in (marks.model.data["targets"] as Array).size():
+		taken.append(marks.heaps.name_box(marks.target_pixel(t), marks.model.data["targets"][t]["name"]))
+	for i in (marks.model.data["sites"] as Array).size():
+		taken.append(_square(marks.site_pixel(i), marks.ring_r(i)))
+	for o: int in boxes:
+		if o != c:
+			taken.append_array(boxes[o])
+	for way in BESIDE_WAYS:
+		if way.dot(ahead) > DOWN:
+			continue
+		var first := _big(marks, c, l[0]) * marks._size_of(l[0][0]) * (HELD_STEP if way == Vector2.DOWN and int(l[0][0]["hold"]) > 0 else 1.0)
+		var far := BESIDE * r * (first + _big(marks, c, l[1]) * marks._size_of(l[1][0]))
+		var second := [l[1][0], l[1].size(), way * far, _big(marks, c, l[1]), l[1]]
+		var free := func(b: Rect2) -> bool:
+			var box := Rect2(b.position + marks._at(c), b.size)
+			return Rect2(Vector2.ZERO, marks.size).encloses(box) and not taken.any(func(q: Rect2) -> bool: return q.intersects(box))
+		if marks.heaps._boxes([second]).all(free):
+			return [second, [l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]]]
+	return []
+
+
 ## The kinds `l` of corner `c` where they have no room: the first as large as ever, the others small.
 static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 	var heap: Array = []
@@ -200,7 +267,7 @@ static func _pile(marks: RaidBoardMarks, c: int, l: Array, r: float) -> Array:
 			first_at = Vector2(MARK_BESIDE * star * r, 0.0)  # or beside it
 	for i in range(1, l.size()):
 		heap.append([l[i][0], l[i].size(), first_at + Vector2((i - 1) * MARK_STEP * MARK * r, 0.0), MARK, l[i]])
-	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(l[0]), l[0]])
+	heap.append([l[0][0], l[0].size(), Vector2.ZERO, _big(marks, c, l[0]), l[0]])
 	return heap
 
 
@@ -219,7 +286,7 @@ static func beacons(marks: RaidBoardMarks) -> Array[Rect2]:
 	var sites: Array = marks.model.data["sites"]
 	for i in sites.size():
 		if RaidBoardModel.who_at(marks.frame(), i) != "":
-			var foot := marks.foot_of(i, marks.stage.pixel(Vector2(sites[i]["x"], sites[i]["y"])))
+			var foot := marks.foot_of(i, marks.site_pixel(i))
 			var scale := marks.look.beacon_px * marks.k()
 			var lean := float(marks.lamp_leans.get(i, 0.0))
 			var beside := 0.0
@@ -280,12 +347,21 @@ static func is_mark(big: float) -> bool:
 ## Lays out all `units` of the frame at hand, and knows from then on where each one's symbol is in its heap.
 func lay(units: Array) -> Dictionary:
 	var out := laid(_marks, units)
+	_laid = out
+	_laid_in = Engine.get_process_frames()
+	_laid_with = _marks.stage.camera.version
+	_laid_for = _marks.frame()
 	_slots.clear()
 	for c: int in out:
 		for q: Array in out[c]:
 			for u: Dictionary in q[4]:
 				_slots[int(u["id"])] = Vector3(q[2].x, q[2].y, q[3])
 	return out
+
+
+## The same for the picture at hand, laid once.
+func lay_once(units: Array) -> Dictionary:
+	return _laid if _laid_in == Engine.get_process_frames() and _laid_with == _marks.stage.camera.version and is_same(_laid_for, _marks.frame()) else lay(units)
 
 
 ## Where unit `id`, `share` of its way done, is drawn from its place on the street (px), and how large (z): it leaves its place in the heap it
@@ -344,6 +420,8 @@ func _settle() -> void:
 	goes = {}
 	var units := (_marks.frame()["units"] as Array).filter(func(u: Dictionary) -> bool: return not u["out"] and int(u["corner"]) >= 0 and not _marks._told(u).has("at"))
 	tight.clear()
+	plain.clear()
+	cramped.clear()
 	var heaps := laid(_marks, units)
 	var order := heaps.keys()
 	IdSort.sort_ids(order)
@@ -360,9 +438,14 @@ func _settle() -> void:
 	for c: int in order:  # with its kinds side by side it still covers something: then as one symbol with marks
 		if (heaps[c] as Array).size() > 1 and float(left[c]) > FREE * _marks.k():
 			tight[c] = true
-	if not tight.is_empty():
+		if float(left[c]) > FREE * _marks.k():
+			plain[c] = true
+			if _cover(_boxes(heaps[c]), _lies(c), mine) > FREE * _marks.k():
+				cramped[c] = true
+	if not tight.is_empty() or not plain.is_empty():
 		heaps = laid(_marks, units)
 		_place(heaps, order, mine)
+	_part(heaps, order, mine)
 	for c: int in order:  # where a heap still lies on a name, the name makes way
 		var mid := _marks.stage.pixel(_marks.model.corners[c] + (goes.get(c, Vector2.ZERO) as Vector2))
 		for box in _boxes(heaps[c]):
@@ -397,6 +480,63 @@ func _place(heaps: Dictionary, order: Array, mine: Array[Rect2]) -> Dictionary:
 	return left
 
 
+## Two heaps that still touch go apart, the lighter one, a little and in any direction: no symbol lies on another.
+func _part(heaps: Dictionary, order: Array, mine: Array[Rect2]) -> void:
+	var r := _marks.look.unit_px * _marks.k()
+	var one := _marks.stage.pixel(Vector2.ONE * 100.0) - _marks.stage.pixel(Vector2.ZERO)  # px of 100 metres
+	var sizes := {}
+	var by := {}
+	for c: int in order:
+		sizes[c] = _boxes(heaps[c]).map(func(b: Rect2) -> Rect2: return b.grow(-minf(r * SLACK, minf(b.size.x, b.size.y) * 0.25)))
+		by[c] = Vector2.ZERO
+	for turn in ROUNDS * 2:
+		for i in order.size():
+			for j in range(i + 1, order.size()):
+				var a: int = order[i]
+				var b: int = order[j]
+				var goer := b if _before(_marks, heaps[a][-1][4], heaps[b][-1][4]) else a
+				var stays := a if goer == b else b
+				var ways := _apart(sizes[goer], _lies(goer) + (by[goer] as Vector2), sizes[stays], _lies(stays) + (by[stays] as Vector2))
+				if ways.is_empty():
+					continue
+				var tries := [[goer, ways[0]], [goer, ways[1]], [stays, -ways[0]], [stays, -ways[1]]]
+				var least := INF
+				var best := []
+				for q: Array in tries:  # the first way that lays nothing on what is yours
+					var there := ((by[q[0]] as Vector2) + (q[1] as Vector2)).limit_length(r * PARTS)
+					var costs := _cover(sizes[q[0]], _lies(q[0]) + there, mine)
+					if costs < least - 0.5:
+						least = costs
+						best = [q[0], there]
+				by[best[0]] = best[1]
+	for c: int in order:
+		if by[c] != Vector2.ZERO:
+			goes[c] = (goes.get(c, Vector2.ZERO) as Vector2) + (by[c] as Vector2) / one * 100.0
+
+
+## The two ways (px: across and up or down, the shorter one first) that bring the symbols `a`, their middle at `at`, off the symbols `b` at `other`; none: they do not touch.
+static func _apart(a: Array, at: Vector2, b: Array, other: Vector2) -> Array[Vector2]:
+	var far := Vector2.ZERO
+	var way := Vector2.ZERO
+	for p: Rect2 in a:
+		for q: Rect2 in b:
+			var over := Rect2(p.position + at, p.size).intersection(Rect2(q.position + other, q.size)).size
+			if over.x > 0.0 and over.y > 0.0 and over.length() > far.length():
+				far = over
+				way = (p.get_center() + at) - (q.get_center() + other)
+	if far == Vector2.ZERO:
+		return []
+	var out: Array[Vector2] = [Vector2(far.x * (1.0 if way.x >= 0.0 else -1.0), 0.0), Vector2(0.0, far.y * (1.0 if way.y >= 0.0 else -1.0))]
+	if far.y < far.x:
+		out.reverse()
+	return out
+
+
+## Where the heap of corner `n` will stand (px), wherever it is on its way there.
+func _lies(n: int) -> Vector2:
+	return _marks.stage.pixel(_marks.model.corners[n] + (goes.get(n, Vector2.ZERO) as Vector2))
+
+
 ## The other heaps, the sites and the signs of features, as they lie now (px).
 func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	var out: Array[Rect2] = []
@@ -412,9 +552,9 @@ func _others(c: int, order: Array, sizes: Dictionary) -> Array[Rect2]:
 	return out
 
 
-## Where the name of a site they are after is written on the map (px), its sign at `at`.
+## Where the name of a site they are after is written on the map (px), its sign at `at`: the plate of the one the raid is about always under it.
 func name_box(at: Vector2, text: String) -> Rect2:
-	return _name_on(at, text, names.get(text, Vector2.DOWN))
+	return _plate_on(at, text) if life_px(text) > 0.0 else _name_on(at, text, names.get(text, Vector2.DOWN))
 
 
 ## How high the row of hearts under the name of site `text` is (px), as far apart as they stand: only the one the raid is about has it.
@@ -426,17 +566,25 @@ func life_px(text: String) -> float:
 func _name_on(at: Vector2, text: String, way: Vector2) -> Rect2:
 	var r := _marks.look.site_px * _marks.k() * _marks.look.site_big
 	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * _marks.k()))
-	wide.y += life_px(text)
-	wide.x = maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS)
-	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * (NAME_AT * r + life_px(text) * 0.5))
+	var mid := at + Vector2(way.x * (NAME_AT * r + wide.x * 0.5), way.y * NAME_AT * r)
 	return Rect2(mid - wide * 0.5, wide)
 
 
-## Every name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
+## The plate of site `text` under its sign at `at` (px).
+func _plate_on(at: Vector2, text: String) -> Rect2:
+	var k := _marks.k()
+	var wide := Palette.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(UiTheme.font_px(UiTheme.LABEL) * k))
+	var room := Vector2(maxf(wide.x, life_px(text) * RaidBoardMarks.HEARTS), wide.y + life_px(text)) + PLATE_PAD * 2.0 * k
+	return Rect2(at + Vector2(-room.x * 0.5, PLATE_AT * _marks.look.site_px * _marks.look.site_big * k), room)
+
+
+## Every other name goes to the side of its site where it lies on least of `things` (px): under it, unless another side is freer.
 func _set_names(things: Array[Rect2]) -> void:
 	var room := Rect2(Vector2.ZERO, _marks.size)
 	for t in (_marks.model.data["targets"] as Array).size():
 		var g: Dictionary = _marks.model.data["targets"][t]
+		if life_px(g["name"]) > 0.0:
+			continue
 		var at := _marks.target_pixel(t)
 		var least := INF
 		for way: Vector2 in NAME_WAYS:
@@ -452,13 +600,13 @@ func _boxes(heap: Array) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var r := _marks.look.unit_px * _marks.k()
 	for q: Array in heap:
-		var big: float = r * q[3]
+		var big: float = r * q[3] * _marks._size_of(q[0])
 		var box := _square(q[2], big * ROUND)
 		if int(q[0]["hold"]) > 0 and not is_mark(q[3]):
 			box.end.y = q[2].y + big * HANGS
-		if int(q[1]) > 1 and not is_mark(q[3]):
-			box = box.expand(q[2] + COUNT_AT * big + Vector2(1, -1) * r * 0.6)
 		out.append(box)
+		if int(q[1]) > 1 and not is_mark(q[3]):  # its number has a box of its own: between the two there is room
+			out.append(_square(q[2] + COUNT_AT * big, r * 0.6))
 	return out
 
 

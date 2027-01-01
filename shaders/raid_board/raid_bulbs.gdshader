@@ -11,6 +11,7 @@ uniform float thick = 0.02; // half of it (world units)
 uniform float over = 0.0; // low roofs beside the street do not hide it (world units towards the camera)
 uniform float gone = 0.0;
 uniform vec3 tone : source_color = vec3(1.0, 0.8, 0.5);
+uniform float faint = 0.0; // so much darker while a tighter string is what is looked at
 uniform vec4 clear_of = vec4(0.0); // nothing hangs before who stands here: its feet (world), w = how tall it is (0: nobody)
 varying vec2 bulb;
 varying float fresh;
@@ -38,6 +39,6 @@ void fragment() {
 	bool socket = abs(UV.x) < 0.26 && UV.y > 0.5;
 	float r = length((UV + vec2(0.0, 0.16)) * vec2(1.5, 1.25));
 	if (wire < 0.5 && !socket && r > 1.0) discard;
-	ALBEDO = wire > 0.5 || socket ? vec3(0.01, 0.01, 0.02) : (r < 0.55 ? mix(tone, vec3(1.0), 0.45) * 2.4 : tone * vec3(1.5, 1.05, 0.6) * mix(1.4, 2.0, fresh));
+	ALBEDO = wire > 0.5 || socket ? vec3(0.01, 0.01, 0.02) : (r < 0.55 ? mix(tone, vec3(1.0), 0.45) * 2.4 : tone * vec3(1.5, 1.05, 0.6) * mix(1.4, 2.0, fresh)) * (1.0 - faint);
 	ALPHA = wire > 0.5 ? 1.0 - gone : 1.0;
 }

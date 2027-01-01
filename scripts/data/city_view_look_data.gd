@@ -19,6 +19,8 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var least_wide: float = 7600.0
 ## Room their HQ's tower needs above its foot (px).
 @export var tower_room: float = 126.0
+## The same once it can be taken: a little higher up, so that all of it is clear.
+@export var finale_room: float = 152.0
 ## With a raid at hand: room under the place they start from and under the wanted one, for their signs (px).
 @export var raid_room: Vector2 = Vector2(24, 60)
 ## PICKED: closer by this share, the place this share of the way to that px.
@@ -45,16 +47,23 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export_range(0.0, 3.0) var water_life: float = 1.1
 ## Our own ground against all that: the brightest.
 @export_range(1.0, 2.0) var our_gain: float = 1.5
-## On the map each of our quarters keeps to one of these hues, never the same as beside it; so wide (metres) is half the ink between two of them.
-@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff8c1a"), Color("#ffd35c")])
+## On the map each of our quarters keeps to one of these hues, never the same as beside it: the first is our HQ's and nobody else's, the others are one warm family; so wide (metres) is half the ink between two of them.
+@export var our_hues: PackedColorArray = PackedColorArray([Color("#ff3f97"), Color("#ff861a"), Color("#ffb53c"), Color("#ffd79c")])
 @export var quarter_ink: float = 16.0
+## Our HQ's own quarter is so much brighter than the rest of ours, once there is more of it.
+@export_range(1.0, 2.5) var home_gain: float = 1.6
 ## The line of light round all that is ours: its width (px) and that of its glow, how strong the glow.
 @export var our_line: Vector2 = Vector2(2.0, 7.0)
 @export_range(0.0, 1.0) var our_line_glow: float = 0.22
-## Their HQ can be taken: how much darker all the rest is while it waits; its disc (px) and where that hangs from the tower's foot; its name.
-@export_range(0.0, 1.0) var finale_dark: float = 0.25
+## Their HQ can be taken: its disc (px) and where that hangs from the tower's foot; the light it throws on that foot (two discs, px, and how strong); its name.
+## How much darker only the ground is that is not ours, while their HQ waits and while a raid is at hand.
+@export_range(0.0, 1.0) var finale_outside: float = 0.45
+@export_range(0.0, 1.0) var raid_outside: float = 0.4
+## The place won last keeps a warmer edge until the next one: so wide (metres), so strong.
+@export var fresh_edge: Vector2 = Vector2(170, 2.6)
 @export var finale_coin: float = 33.0
-@export var finale_at: Vector2 = Vector2(66, 6)
+@export var finale_at: Vector2 = Vector2(0, 30)
+@export var finale_light: Vector3 = Vector3(56, 84, 0.16)
 @export var finale_text: int = 30
 ## How far its light lies on the ground against a lamp's.
 @export var finale_reach: float = 1.9
@@ -109,10 +118,10 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 ## Then it burns: how far round it all has gone out (metres), how large its smoke is, and how far its sign stands off it (px), so that the fire is seen.
 @export var home_burnt: float = 260.0
 @export var home_smoke: float = 2.7
-@export var home_lift: Vector2 = Vector2(-84, -50)
+@export var home_lift: Vector2 = Vector2(54, -14)
 ## The word HQ while it burns: scorched, and in the light of the fire, by turns.
-@export_range(0.0, 1.0) var door_soot: float = 0.45
-@export var door_burnt: Color = Color("#a08c84")
+@export_range(0.0, 1.0) var door_soot: float = 0.3
+@export var door_burnt: Color = Color("#e0c8b8")
 @export var door_lit: Color = Color("#ffa050")
 @export var home_flicker: Vector2 = Vector2(0.42, 0.26)
 ## How near the pointer must come to a place, and how near a photo must be let go to it.
@@ -130,6 +139,11 @@ const CONFIG_PATH := "res://content/config/city_view_look.tres"
 @export var way_short: float = 58.0
 ## A raid drawn on the map: dash and gap.
 @export var dash: Vector2 = Vector2(15, 18)
+## From their HQ to where they start, when that is so far off it (metres): a thinner line, so wide (px), so strong.
+@export var lead_from: float = 700.0
+@export var lead_line: Vector2 = Vector2(3.0, 0.75)
+## It keeps so far off the way they take from there (metres).
+@export var lead_clear: float = 350.0
 
 @export_group("Text and photos")
 ## The four sizes of words (px): what is said beside, names, what matters most now, the Heat itself.

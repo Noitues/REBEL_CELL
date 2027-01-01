@@ -173,6 +173,7 @@ func _begin(gs: BCampaignSession, room: BStage) -> void:
 	var c := gs.c
 	var from := before.heat if before != null else c.heat
 	stage = RunEndStage.new()
+	stage.again = gs.streets_started > 1
 	add_child(stage)
 	if _edge == RunEndStage.TAKEN and room.lock != null:
 		room.lock.on_glass = false  # the camera leaves by the window: the ring is on the door

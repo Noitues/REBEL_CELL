@@ -3,6 +3,7 @@ render_mode unshaded, cull_front, shadows_disabled, depth_draw_always;
 // The ink line round a small figure: its own parts, grown and turned inside out, so every piece is lined where it stands before another. UV and UV2.x = the way out at a corner.
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "raid_board.gdshaderinc"
+#include "raid_dent.gdshaderinc"
 uniform float width = 0.16;
 uniform float back = 0.15; // a little behind the figure (world units)
 uniform float seen = 1.0;
@@ -21,7 +22,7 @@ uniform vec3 ink : source_color = vec3(0.01, 0.01, 0.03);
 void vertex() {
 	fig = whole > 0.5 ? (from_world * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz : VERTEX;
 	up = fig.y;
-	VERTEX += vec3(UV, UV2.x) * width;
+	VERTEX += vec3(UV, UV2.x) * width + inverse(mat3(MODEL_MATRIX)) * rb_pushed((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX -= inverse(mat3(MODEL_MATRIX)) * INV_VIEW_MATRIX[2].xyz * back;
 }

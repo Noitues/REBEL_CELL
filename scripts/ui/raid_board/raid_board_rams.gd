@@ -492,6 +492,14 @@ func _on_screen(corner: int, way: Vector2) -> Vector2:
 	return (view.stage.pixel(at + way * 10.0) - view.stage.pixel(at)).normalized()
 
 
+## The bars lie still once they are down and no one runs at them.
+func beats(_layer: StringName) -> int:
+	var down := _n(&"NUDGE") + _n(&"WALL_DRIVE") + view.look.slap_seconds
+	for e: int in _fresh:
+		down = maxf(down, float(_fresh[e]) + view.look.slap_seconds)
+	return RaidBoardLayer.STILL if _t > down and _ram == INF and _broken.is_empty() else RaidBoardLayer.SETTLES
+
+
 ## The bars: under the sites and traps, but one that is rammed over them, for it is what matters just now.
 func draws(layer: StringName, on: Control) -> void:
 	var hot := layer == &"over"

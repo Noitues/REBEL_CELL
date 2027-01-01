@@ -8,6 +8,7 @@ uniform float low = 0.0;
 uniform float stuff = 0.0; // down in the street the blueprint gives way to the road itself
 uniform sampler2D in_use : filter_nearest, repeat_disable; // per street of the raid: 0 nobody uses it, 1 they walk it, more: the last one before the site
 uniform float use_share = 1.0;
+uniform float plan_bed = 1.0; // the plan's band is so many times as wide as its line: the dark bed under it
 uniform float map_light = 0.5; // so much of the city view's light
 uniform float map_roads = 0.22; // and a main road or highway so much of that: it does not lead here
 uniform float heed_least = 0.42;
@@ -68,18 +69,23 @@ void fragment() {
 	} else {
 		float used = UV2.y < 1.0 ? 0.0 : texelFetch(in_use, ivec2(int(UV2.y) - 1, 0), 0).r * use_share, strong = max(used - 1.0, 0.0);
 		used = min(used, 1.0);
+		y *= plan_bed;
+		aa *= plan_bed;
 		float own = max(COLOR.a, 0.75 * used); // whose ground it is matters less than who uses it
 		float heed = mix(heed_least, 1.0, used), full = smoothstep(0.24, 0.6, heed);
 		y /= mix(0.5, 1.0, full); // what nobody uses is a thin line
 		aa /= mix(0.5, 1.0, full);
 		float rail = smoothstep(0.78 - aa, 0.78, y) * (1.0 - smoothstep(1.0 - aa, 1.0, y));
-		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y);
-		col = vec3(0.007, 0.075, 0.12) * heed + line * (rail * own * 3.0 * heed + tick * 0.12 * full) + (line * 0.16 + vec3(0.9, 1.0, 1.0) * rail * 0.9) * strong;
+		float tick = (1.0 - smoothstep(0.8, 1.6, abs(fract(UV.x / 40.0) - 0.5) * 40.0)) * step(0.52, y) * step(y, 1.0);
+		col = vec3(0.007, 0.075, 0.12) * heed * (y < 1.0 ? 1.0 : 0.15) + line * (rail * own * 3.0 * heed + tick * 0.12 * full) + (line * 0.16 + vec3(0.9, 1.0, 1.0) * rail * 0.9) * strong;
 		a = max(0.9, rail) * mix(0.6, 1.0, full) * (1.0 - stuff) + rail * stuff * 0.03;
-		if (kind != PLAN_BARRED) a *= 1.0 - smoothstep(1.0 - aa * 0.5, 1.0 + aa * 0.5, y);
+		if (kind != PLAN_BARRED) {
+			float end = mix(1.0, plan_bed, step(0.01, used));
+			a *= 1.0 - smoothstep(end - aa * 0.5, end, y);
+		}
 		if (kind == PLAN_SHUT || kind == PLAN_BARRED) { // nobody gets through: the street is broken to pieces, each a little out of line
 			float piece = floor(UV.x / 21.0), f = fract(UV.x / 21.0), jag = 0.1 * step(0.5, fract(UV.y * 2.1 + rb_hash(vec2(piece, 2.0))));
-			float b = abs(UV.y - (rb_hash(vec2(piece, 7.0)) - 0.5) * 0.7), whole = step(0.12 + jag, f) * step(f, 0.86 - jag) * step(b, 0.62), edge = max(step(0.46, b), max(step(f, 0.2 + jag), step(0.78 - jag, f)));
+			float b = abs(UV.y * plan_bed - (rb_hash(vec2(piece, 7.0)) - 0.5) * 0.7), whole = step(0.12 + jag, f) * step(f, 0.86 - jag) * step(b, 0.62), edge = max(step(0.46, b), max(step(f, 0.2 + jag), step(0.78 - jag, f)));
 			col = vec3(0.003, 0.005, 0.01) + whole * mix(vec3(0.03, 0.036, 0.05), vec3(0.2, 0.24, 0.3), edge);
 			a = 1.0 - stuff;
 		}

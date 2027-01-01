@@ -35,6 +35,7 @@ const ALLOWED: Array[String] = [
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"raid_board_marks.gd:ids", "raid_board_view.gd:met",  # raid board: unit ids (ints); [int, metres, int id, place] rows, decided by the id at the latest
 	"raid_b_ground.gd:next", "raid_b_ground.gd:ring", "raid_b_ground.gd:l", "raid_b_city.gd:l", "raid_b_city.gd:next", "raid_b_tiers.gd:l",  # slow-burn raid: city numbers (ints), or rows of numbers that end with one
+	"raid_cost.gd:sorted", "raid_cost.gd:_handed",  # milliseconds (floats)
 	"raid_b_build.gd:near",  # the same: corners at a corner (PackedInt32Array)
 	"raid_b_draw.gd:out", "raid_b_draw.gd:gates", "raid_b_draw.gd:works",  # the same: streets and corners
 	"city_view_ground.gd:all", "world_cost.gd:took",  # metres, milliseconds (floats)

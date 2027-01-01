@@ -146,8 +146,8 @@ const PERK_ROWS={
   REFIT:["FIELD REFIT","MAJOR","FIGHT",1,"A corp wedge whose type you change stays changed for its next turn too.","ON_PLAY","IF_FAMILY","MODIFY_RULE",""],
   BADW:["BAD WIRING","MAJOR","FIGHT",0,"The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.","ON_APPLY","IF_COUNT","SPREAD",""],
   /* minors */
-  SHOT:["EXTRA MAG","MINOR","FIGHT",1,"The signature's number is +1 (see sig_number).","ON_FIGHT_START","IF_FAMILY","MODIFY_RULE",""],
-  REACH:["LONG ARM","MINOR","FIGHT",1,"The signature's reach is +1 (see sig_reach).","ON_FIGHT_START","IF_FAMILY","MODIFY_RULE",""],
+  SHOT:["EXTRA MAG","MINOR","FIGHT",1,"Your signature's number is 1 higher.","ON_FIGHT_START","IF_FAMILY","MODIFY_RULE",""],
+  REACH:["LONG ARM","MINOR","FIGHT",1,"Your signature reaches 1 further.","ON_FIGHT_START","IF_FAMILY","MODIFY_RULE",""],
   W_ACID:["ACID","MINOR","FIGHT",1,"A corp wedge the signature's wedge lands on gets 1 VIRUS.","ON_HIT","IF_FAMILY","APPLY",""],
   W_TRACER:["TRACER","MINOR","FIGHT",1,"A corp wedge the signature's wedge lands on gets 1 MARK.","ON_HIT","IF_FAMILY","APPLY",""],
   W_SPIKE:["SPIKE","MINOR","FIGHT",1,"A corp wedge the signature's wedge lands on gets 1 WEAKENED.","ON_HIT","IF_FAMILY","APPLY",""],
@@ -175,7 +175,7 @@ const PERK_ROWS={
   /* implants (I_ + the Campaign B id) */
   I_BLASTDOORS:["BLAST DOORS","IMPLANT","FIGHT",1,"Your DEFEND wedges give 1 more block.","ON_FIRE","IF_SEGMENT_TYPE","BLOCK",""],
   I_BUFFERED:["BUFFERED CACHE","IMPLANT","FIGHT",1,"The 4th card you play each turn draws 1.","ON_PLAY","IF_COUNT","DRAW","",4],
-  I_DOSSIERCHIP:["DOSSIER CHIP","IMPLANT","FIGHT",1,"The first corp wedge under a needle each fight gets 1 MARK (checked at the fight's start and each time the wheel turns; several: the first clockwise from the top needle).","ON_POINTER_LANDS","IF_COUNT","APPLY",""],
+  I_DOSSIERCHIP:["DOSSIER CHIP","IMPLANT","FIGHT",1,"The first corp wedge under a needle each fight gets 1 MARK.","ON_POINTER_LANDS","IF_COUNT","APPLY",""],
   I_FAILSAFE:["FAILSAFE","IMPLANT","FIGHT",1,"Enrage starts 1 turn later.","ON_FIGHT_START","","MODIFY_RULE",""],
   I_GHOSTPTR:["GHOST POINTER","IMPLANT","FIGHT",2,"A fourth needle at position 2 that counts only for your wedges.","ON_FIGHT_START","IF_SCOPE","MODIFY_RULE",""],
   I_GYROSTAB:["GYRO STABILIZER","IMPLANT","FIGHT",1,"NUDGE draws 1.","ON_PLAY","IF_FAMILY","DRAW",""],
@@ -183,7 +183,7 @@ const PERK_ROWS={
   I_HOTSTREAK:["HOT STREAK","IMPLANT","FIGHT",2,"The 3rd wedge you take in one turn: +2 energy and +2 cards next turn.","ON_TAKE","IF_COUNT","GAIN","",3],
   I_IRONHIDE:["IRON HIDE","IMPLANT","FIGHT",3,"Every wedge of yours starts the fight with 3 block that stays through the first corp turn; your hand is 1 smaller.","ON_FIGHT_START","","BLOCK","",1],
   I_LEDGERCHIP:["LEDGER CHIP","IMPLANT","FIGHT",1,"End a turn with 0 energy: +1 energy next turn.","ON_TURN_END","IF_COUNT","GAIN",""],
-  I_LIVEWIRE:["LIVE WIRE","IMPLANT","FIGHT",1,"The first wedge you take each turn acts at once (as the power card BREACH does for every wedge).","ON_TAKE","IF_COUNT","REPEAT",""],
+  I_LIVEWIRE:["LIVE WIRE","IMPLANT","FIGHT",1,"The first wedge you take each turn acts at once.","ON_TAKE","IF_COUNT","REPEAT",""],
   I_LONGNUDGE:["LONG NUDGE","IMPLANT","FIGHT",2,"NUDGE can turn the wheel up to 2 steps.","ON_FIGHT_START","","MODIFY_RULE",""],
   I_MARKSMAN:["MARKSMAN CHIP","IMPLANT","FIGHT",1,"Your hits deal +1 to MARKED wedges.","ON_HIT","IF_TARGET_STATE","DAMAGE",""],
   I_NEURAL:["NEURAL CACHE","IMPLANT","FIGHT",1,"Hand +1.","ON_FIGHT_START","","MODIFY_RULE",""],
@@ -220,7 +220,7 @@ const PERK_ROWS={
   I_DEMOLITIONS:["DEMOLITIONS","IMPLANT","FIGHT",0,"Your late actions cannot be jammed (the JAM stays on the wedge).","ON_DETONATE","","PREVENT",""],
   I_LENS:["EXPOSURE LENS","IMPLANT","FIGHT",1,"The first status you apply each turn also lands (1) on every other corp wedge under a needle.","ON_APPLY","IF_COUNT","SPREAD",""],
   I_VIRALLOAD:["VIRAL LOAD","IMPLANT","FIGHT",0,"A wedge you take that had VIRUS arrives with that much block.","ON_TAKE","IF_TARGET_STATE","BLOCK","EQUAL_TO"],
-  I_DEEPWELL:["DEEP WELL","IMPLANT","INPUT",2,"Skip a card reward: the next fight starts with +2 energy (fight input: enBonus).","ON_REWARD","","GAIN",""],
+  I_DEEPWELL:["DEEP WELL","IMPLANT","INPUT",2,"Skip a card reward: the next fight starts with +2 energy.","ON_REWARD","","GAIN",""],
   /* v24: the five that waited, with their new lines (REGULATOR stays dropped) */
   I_DEADMAN:["DEAD MAN'S SWITCH","IMPLANT","FIGHT",2,"The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.","ON_LOSE","IF_COUNT","APPLY",""],
   I_FILTER:["TRASH FILTER","IMPLANT","FIGHT",1,"The first GLITCH you draw each fight is exhausted and you draw another card.","ON_DRAW","IF_COUNT","PREVENT",""],

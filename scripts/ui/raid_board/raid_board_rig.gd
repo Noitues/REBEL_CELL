@@ -15,6 +15,7 @@ extends RefCounted
 ##   retreat the rear foot goes so far from the danger               shield the free arm before the face (share)
 ##   free    the other hand lets go of the rifle (share) and goes to `hand`, a place on its trunk as it is built (x: its left)
 ##   gun     the arm with the rifle, or a truck's plough, turns so   whip   the aerial does
+##   stands  the feet of a trooper stand where the pose says, not where its walk has them (share)
 ##   shake   it trembles so much (radians)                           spin   its wheels turn so fast by themselves (radians a second)
 
 ## Where the feet (or ankles) of who has legs are, in the order of its legs.
@@ -128,7 +129,7 @@ static func _free_arm(out: Dictionary, trunk: Transform3D, rest: Dictionary, s: 
 static func _legs(out: Dictionary, kind: String, hips: Transform3D, rest: Dictionary, s: Dictionary, pose: Dictionary, off: Vector3, lead: int) -> void:
 	var feet: Array = FEET[kind]
 	var loose := float(pose.get("loose", 0.0))
-	var act := maxf(s.get("act", 0.0), s.get("plays", 0.0))
+	var act := maxf(maxf(s.get("act", 0.0), s.get("plays", 0.0)), float(pose.get("stands", 0.0)))
 	for i in feet.size():
 		var thigh := "leg%d" % i
 		var shin := "shin%d" % i
