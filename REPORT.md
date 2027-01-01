@@ -1,5 +1,38 @@
 # Report: city (newest first)
 
+# 35, THE MAP IN THE LATER GAME: dfc9db5c1 (base 0ba4a5a98)
+
+Pairs: `films/pairs/35_<point>_before.png` / `_after.png`, same campaign, 1920x1080. Before = untouched 0ba4a5a98. The camera rests differently in some: that is point 7.
+
+| | now |
+|---|---|
+| 2 | Three red rings before DEFEND, HQ's largest. A thin dashed line each, apart, over no name and not over HQ. The same lines stay after DEFEND in place of the fat arrows. The order says RAID ORDER and all three names, HQ last. |
+| 5 | Slash and LOST only where nobody can take it now. What can be won back is an open place with WAS OURS. |
+| 6 | Hollow thin yellow ring, no beam. Pointed at or pressed: name, tier, FROM <place>, pencil line from there. No run. |
+| 7 | The map moves, and widens if that is not enough, until no place lies under the photos, the row over them or the raid's verb. |
+| 10 | Both answers beside the place just won, its name free, RUNS START HERE over no name. No ring until it is answered. |
+| 23 | TO THE POSTS covers no name. The map's cards count the whole stock the board begins with. Only what was bought can be given back. |
+| 25 | Prices in red grease pencil with a $. |
+
+**What you should know**
+- **The three lines are a sketch.** Start and goals are the rules' own; the way between is the map's, along the streets. Who walks where is seen on the board.
+- **FROM can name a lost place.** COIL STATION says FROM ANCHOR HARBOR, because only that lost place touches it.
+- **While a raid waits, every lost place is crossed out**, because nothing can be taken then.
+- **A raid on one place keeps its fat arrow** after DEFEND. In pair 23 it passes over a small photo, as before.
+- **The board can say 1 more than the map:** in the last raid JAM 0 on the map, 1 on the board. That is the free trap of our RADIO MAST, which the board counts on top; the stock is the same.
+- **Your point 10 turned an older rule round:** the raid was told as news before the question. Now it is not; `test_city_answer` says so. What opened with the run still stays untold until the raid is over.
+- **Answers at 10 stand above the photo with a gap:** the nearer sides would cover a sign or a name.
+
+**Files of other groups I changed** (raid board: none): `raid_live/raid_of_campaign.gd`, `raid_from_city.gd`, new `raid_ways.gd`; `transition/raid_at_hand_city.gd`, `_look.gd`, `_view.gd`, `raid_line.gd`; `core/raid_b/raid_b_order.gd` (a copy function), `core/city_news.gd`, `state/city_shown.gd`.
+
+**Checks**
+- New `test_city_later.gd`: 9 tests, every point; it sets its campaign up itself. Point 25's only checks the ink. Three older tests changed to the new rulings (`test_b_city_page`, `test_city_campaign`, `test_city_answer`).
+- 52 scripts chosen by the change: 504 tests, 0 failing. After that run only `test_city_later` itself changed: 9 of 9.
+- Time, headless: placing the camera up to 6 ms, counting the hand up to 10 ms, the three lines 38 ms once. Frame cost on a graphics card: not measured.
+- The five earlier map states looked at again: in order. Not run: fast tier, full suite, the won ending.
+
+**Yours to decide:** nothing blocks. If the map should count the RADIO MAST's free trap too, say so.
+
 # FOR 34: dbed4231d (hub 33, 4e4bc53d4, merged into 0b9e6fe86)
 
 - **Merge:** no conflicts. Against hub 33 my branch changes 11 files: the won city in gold, the camera, its tests and one entry in DECISIONS.md.
