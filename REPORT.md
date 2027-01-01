@@ -1,9 +1,50 @@
-> **One question, please answer first (31 December, while I build your list).** The designer ruled on 29 December: no hints in the raid. DECISIONS reads it as: words come at the spot in two cases only, why they stopped and why the rules refused a move. Three of your lines would be hints in the raid:
-> - point 3: "What doesn't burn, they find." (the first raid, once)
-> - point 6: "Place people and cards, then START."
-> - point 8: "Rubble: a free roadblock next raid"
->
-> I build the label EVIDENCE at the bar, which is a name and not a hint, and **leave these three lines out** until you say that the ruling allows them. Everything else on your list is being built now on `b568aae30`.
+# Your list for the first hour, built on batch 32
+
+**Tip: `a5c5605ad`** (hub `9cb1183fc` is merged into it). It is joined in batch 33. No question is open from me. Your answer about the three lines in the raid is followed: pictures only, no sentence.
+
+Eleven pairs, 1920x1080, same moves in both (the two raid pairs come from the board's lab): `films/start/list/<name>_before.png` and `_after.png`. "Before" is plain hub 32. Most fights were won with a lab key and Heat was raised once by hand, so this says nothing about how hard the game is.
+
+| # | Now | Pair |
+|---|---|---|
+| 1 | Checked on 32: the words of the card pointed at stand above REROLL | none, it is in 32 |
+| 2 | The first choice offers only upgrades that one plain sentence explains (`first_words` in `raid_b_after.tres`), and says that sentence. Later choices as before | `2_first_upgrades` |
+| 3 | EVIDENCE under the number at the bar | `3_6_raid` |
+| 4 | One of the stolen goods never costs more than the cell has; when all are dearer, the cheapest goes for what there is | none: in both plays the run could pay. By test only |
+| 5 | With one thing in the box, it is chosen and TAKE IT is on | `5_stash` |
+| 6 | START is white and the cards that can be taken carry the ChoiceMark, until something is placed; START turns pink as soon as the pointer has been there | `3_6_raid` |
+| 7 | The guided fight begins with 15, practice too | `7_12_guided_fight` |
+| 8 | RUBBLE and GRIDLOCK carry one of theirs with a bead for every step they are held. **Not the roadblock's sticker, as you wrote**: by the rules rubble gives no roadblock, it holds everybody 3 steps (gridlock 2) | `8_keep` |
+| 9 | A place that was never ours says in one line what it brings | `9_first_place` |
+| 10 | STOLEN GOODS and FOR THIS RAID: grey, not struck | none: nothing was too dear. Not seen in a picture |
+| 11 | ELITE: "Harder. More credits and an implant.", until one was fought | `11_13_elite` |
+| 12 | The top needle's ×2 stands beside the needle; the words at a room move down below PAUSE, HQ, CREW | `7_12_guided_fight`, `11_13_elite` |
+| 13 | TARGET keeps clear of lit signs and of the words at the rooms; the arrows from our house and the line PUT SOMEONE ON A PLACE keep clear of names | `13_first_places`, `11_13_elite` |
+| 14 | No ring on the counter's box; SURGE X in plain words after the rule | `14_shop` |
+| 15 | Done in 32 | none |
+| 16 | PAUSE alone before the first operative is chosen | `16_first_operative` |
+| 17 | DECK for SLAP STACK; NODE 1 ROUTER, SERVER RACK > BANK and the elite pool line are out | `17_reward` |
+| new | The guide's note lifts and takes a press only while another line follows | test only, not looked at in the game |
+
+2, 4 and 7 hold for campaigns that begin now. The save says so (`plainStart`); older saves are played on as they were.
+
+## What is not done, and what I found
+- **The game crashes when it is closed on the reward page after a fight** ("double free or corruption"). Plain hub 32 does it too, with and without pointing at a card, every time I tried from a saved campaign on that page. Seen in the lab that plays the joined game (`b_hour_lab`), not tried with QUIT. Found and mended by doors since (a static held the running campaign), in 33; I have not checked that.
+- In the shop an implant that is too dear is still struck: that price is fight's.
+- The shop's and an elite's **window** can still lie partly under PAUSE, HQ and CREW. Only their words keep clear; the camera would have to stand lower.
+- All new words are proposals.
+
+## Checks
+Long selection against `9cb1183fc`: 1879 tests, 2 failing, 3 pending; parse, smoke and content exit 0; lints 18, 0 failing. Both failures were mine and are mended:
+- the ×2 had moved on the kit's plate too; it moves only in a live wheel now
+- `room_words.gd` was not on the sticker test's list. It draws a handwritten line now; its stickers are the kit's `VinylSticker`, so it went on the list `VIA_VINYL`
+
+After that, those two and their neighbours: 48 tests, 0 failing. **The long selection was not run again on the tip.**
+
+`docs/CURRENT.md`: two rows changed, "What a campaign gives" and "The guided first fight". `docs/DECISIONS.md`: one entry, 31 December. New test: `tests/unit/test_plain_start.gd`.
+
+Files of others that I touched: city (`city_campaign`, `city_good`, `city_hint_line`, `city_view_signs`, `first_night`, `raid_pieces`), raid (`raid_board_view`, `_fuse`, `_card`, `_spoils`, `_pick`, `raid_upgrade_sticker`), rooms (`room_words`, `run_on_street`, `world_route_rig`, `world_route_view`, `street_route_overlay`, `b_offer_view`, `b_reward_screen`), fight (`fw_wheel_svg`, `fw_card_words`), panels (`world_panels`), world (`world_street_builder`), end (`raid_b_gains`, `raid_b_upgrades`).
+
+---
 
 # The first hour again: Ursa, on batch 30
 
