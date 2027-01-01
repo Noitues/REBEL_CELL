@@ -77,6 +77,9 @@ func prepare(p_raid: RaidB, city: RaidBoardCity, book: RaidBoardBook, known: Pac
 	_then_asked = false
 	_has_left = false
 	var data := _picture.ground(raid.state, raid.hold(), known)
+	data["bound"] = {}
+	for sign in raid.state.locks:
+		data["bound"][sign] = RaidBCrew.bound(raid.state, sign)
 	data["frames"] = [_frame_of(raid.state, _picture)]
 	model = RaidBoardModel.of(as_read(data), city, book)
 
@@ -213,6 +216,8 @@ func play(move: Dictionary) -> void:
 	if q.is_empty():
 		return
 	if q[1] != "":
+		if move["do"] == "post":
+			view.put_back()
 		refused.emit(q[1])
 		return
 	moves.append(move)
