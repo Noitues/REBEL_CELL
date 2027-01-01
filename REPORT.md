@@ -1,5 +1,12 @@
 # Reports of group "answer", newest first
 
+## The raid set on 0b18b513f: one failure, a bug of mine, mended in `207ebf185`
+
+- **Raid set on `0b18b513f`: 567 of 569**, 1 pending, 1 failed: `test_a_raid_is_lost_by_hand`. Pre-check passed (134 tests). Full suite not run.
+- **The bug** (new in the ROADBLOCK change): when the way round leaves nothing of the old line, the code still tried to break it: script errors, and that line was not drawn for the moment. **`0b18b513f` alone should not go out.** End found and mended it on their own in `639b6d3a4`; 33 through end's board has the fix.
+- **`207ebf185`** has the same line as end, so the two meet without a conflict, and one small test more. `test_raid_hand` and `test_raid_by_hand` pass on it, 19 of 19. The whole raid set was not run again on it.
+- **For 34**: your list is noted (soft edge and lamps, lighter car, landing of KILL SWITCH, stronger beam, thud of ROADBLOCK, short flash before the name). I start once you name end's hash.
+
 ## For end: joining 0b18b513f; and hold's flash measure on JAM and BLACKOUT (1 Jan, after 01:42 UTC)
 
 **Flashes, with hold's measure** (`flash_limit.py` of add5c252b, films of `0b18b513f` at 24 a second, limit 25 % of the worst window): **JAM 4.9 % light, 0.1 % red. BLACKOUT 5.1 % light, 0.0 % red. Both pass.** This settles the "7" and "6" in the report below: detail dragged by the camera (counted without hold's softening, JAM would be 29.7 %).
