@@ -58,6 +58,8 @@ void fragment() {
 	col += rb_struck(vec3(at.x, 1.0, at.y), way) * 0.22;
 	if (length(from_mid) < open_mid * (0.7 + 0.6 * rb_noise(p * 2.0 + seed * 3.0))) discard; // never before what was hit
 	if (left < 0.028) col *= 0.4; // inked where it ends
-	ALBEDO = (col + rb_fire(at, rc_time(TIME)) * 0.4) * mix(1.0, 0.45, rb_dark(at));
+	vec3 fire = rb_fire(at, rc_time(TIME)); // in a fire it is soot
+	col *= mix(vec3(1.0), vec3(0.34, 0.25, 0.21), clamp(dot(fire, vec3(0.8)), 0.0, 1.0));
+	ALBEDO = (col + fire * 0.22) * mix(1.0, 0.45, rb_dark(at));
 	ALPHA = 1.0;
 }

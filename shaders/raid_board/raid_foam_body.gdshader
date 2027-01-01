@@ -31,7 +31,7 @@ uniform vec3 burst = vec3(0.0, 0.0, 0.0001); // where it burst (world x, z) and 
 uniform float crown = 0.0; // so high (world units)
 uniform vec2 shut = vec2(0.2, 0.6); // from when to when it closes round the legs of what stands in it
 uniform float hollow = 0.6;
-uniform vec2 mound = vec2(0.31, 0.27); // so high (shares of its reach) it is pushed up round a tall machine and a low one
+uniform vec2 mound = vec2(0.31, 0.19); // so high (shares of its reach) it is pushed up round a tall machine and a low one
 uniform float heaped = 1.1; // so much higher it stands behind a machine, pressed up against it (share of its height)
 uniform float knee = 0.2; // how high it stands round a tall one (share of its reach)
 uniform float low_knee = 0.27; // and round what is low
@@ -71,7 +71,8 @@ float height(vec2 m, float aside, float near) {
 	vec4 own = relief(m, near);
 	vec2 q = inside(m, aside, near, own.z);
 	float x = clamp(q.x / 0.42, 0.0, 1.0), rise = sqrt(1.0 - (1.0 - x) * (1.0 - x)); // a wet edge is round and steep
-	return rise * (0.62 + 0.5 * own.w) * (0.1 + 0.6 * own.x + 0.33 * mix(0.5, smoothstep(0.0, 0.55, own.y), near)) * (1.0 + lip * q.y);
+	float heaps_up = (0.62 + 0.5 * own.w) * (0.1 + 0.6 * own.x + 0.33 * mix(0.5, smoothstep(0.0, 0.55, own.y), near));
+	return rise * mix(heaps_up, 0.3 + 0.12 * own.y, 0.85 * min(q.y, 1.0)) * (1.0 + lip * q.y); // beside a way it was pushed together: low and even, no peaks
 }
 
 // When fire takes the place at `p` (seconds since it began), x; y: how far a flashover there blazes, z: whether that is its white middle.

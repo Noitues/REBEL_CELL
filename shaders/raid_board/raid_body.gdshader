@@ -110,7 +110,10 @@ void fragment() {
 		paint += bare * lamp_color * lamp_at.w * (1.0 - rb_dark(at.xz)) * (to_lamp > 0.6 ? 0.48 : (to_lamp > 0.2 ? 0.2 : 0.0));
 		vec3 flames = rb_fire_on(at, way, rc_time(TIME)), all_round = rb_fire(at.xz, rc_time(TIME));
 		paint *= mix(vec3(1.0), vec3(0.4, 0.46, 0.62), clamp(dot(all_round, vec3(1.2)), 0.0, 1.0) * (1.0 - 0.75 * hot) * step(dot(flames, vec3(1.0)), 0.01)); // beside a fire what it does not reach is dark and stays cold
-		paint += min((bare + 0.05) * flames * 3.0, vec3(0.95, 0.5, 0.17) * (0.55 + bare)) + (bare * 1.6 + 0.4) * rb_fire_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))), rc_time(TIME)) * (1.0 - hot);
+		float by_it = flames.r / max(fire_color.r, 0.001); // in three steps: who stands at the back gets little of it
+		flames *= by_it > 0.9 ? 1.0 : (by_it > 0.5 ? 0.6 : 0.5);
+		paint *= mix(vec3(1.0), vec3(0.5, 0.42, 0.36), clamp(by_it, 0.0, 1.0)); // the night's own light goes under in it: orange, never white
+		paint += min((bare + 0.05) * flames * 2.4, vec3(0.8, 0.41, 0.13) * (0.5 + bare)) + (bare * 1.2 + 0.3) * rb_fire_rim(at, way, 1.0 - abs(dot(way, normalize(INV_VIEW_MATRIX[2].xyz))), rc_time(TIME)) * (1.0 - hot);
 		if (door_at.w > 0.0) {
 			vec3 to = door_at.xyz - at;
 			float near = 1.0 - length(to.xz) / door_at.w, face = dot(way, normalize(to));

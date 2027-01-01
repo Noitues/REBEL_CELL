@@ -49,7 +49,7 @@ void vertex() {
 
 void fragment() {
 	if (cooled >= 1.0) discard;
-	if (along < 0.8 && fract(along * (1.6 + 2.0 * fract(own * 5.0)) + own * 9.0 + age * 7.0) > 0.66) discard; // it flickers: a broken line
+	if (along < 0.9 && rb_noise(vec2(along * 7.0 + own * 40.0 + age * 9.0, own * 90.0)) > 0.5) discard; // it flickers: a broken line
 	float heat = along * 0.7 + 0.45 - cooled * 0.85; // hottest at its head, and as it leaves
 	ALBEDO = heat > 0.82 ? mix(tone, vec3(1.0), 0.6) * 2.2 : (heat > 0.5 ? tone * vec3(1.5, 1.15, 0.6) : (heat > 0.2 ? ember * 1.15 : ember * vec3(0.5, 0.3, 0.3)));
 	ALPHA = 1.0; // drawn over the blueprint, as all that flies

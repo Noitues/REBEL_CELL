@@ -22553,11 +22553,6 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
 - Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
 
-## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
-- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
-- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
-- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
-
 ## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
 Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
 - **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
@@ -22565,3 +22560,10 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **KILL SWITCH**: bolt, visor, knees, ground, and only then 0s and 1s. The large machine gets smaller rather than hide a sign, a site or a trap.
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
+
+## 2027-01-01: What holds touches what it holds (group hold, for batch 33; orchestrator's order after the blind pairs: "contact")
+- **Foam** climbs over legs and lower bodies with a torn, inked edge, and is pushed up behind who stands in it; no sign is covered. Between its lumps it is open, wet and dark. Of it a tenth stays on a machine where a way was cleared, nothing on one a container fell on or that burns.
+- **Fire** blackens who stands in it from the feet up, and that stays. Its light on metal has a ceiling (no head burns out); what it does not reach stays cold; who stands by it throws a shadow away from it. Burning foam goes dull gold, then orange; what has burnt is ash, not tar.
+- **Dust** is opaque and low, a heap of hard shapes from the point of contact; all round a container that came down it bursts from under the edges. Sparks are thinner and broken.
+- **Under a name** stands what the blow did: `debris.splash` throws foam up, which does not sink while the name stands; `figures.hit(..., burns)` leaves a scorched hole. The flash belongs before the name.
+- A house that sank because someone stands behind it has no reflection on the wet street any more (it looked like a house one can see through).

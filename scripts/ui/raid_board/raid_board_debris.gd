@@ -44,7 +44,7 @@ const SPLINTERING := 0.3
 const SPARK := preload("res://shaders/raid_board/raid_spark.gdshader")
 ## Seconds the longest spark flies, how wide one is, how far and how high they are thrown (world units, a second; least and most), at full size.
 const SPARKING := 0.95
-const SPARK_WIDE := 0.34
+const SPARK_WIDE := 0.24
 const SPARK_FAR := Vector2(18.0, 150.0)
 const SPARK_UP := Vector2(12.0, 95.0)
 ## Bends of one's arc.
