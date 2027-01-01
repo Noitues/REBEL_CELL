@@ -1,3 +1,23 @@
+# THE HASH FOR 35: 9121ec94f (last round; hub 34, 79815c8e0, is merged in)
+
+**Pairs** (`pairs/`, 1280x720, 24 frames a second): all twelve new sides are fresh from 9121ec94f; old sides as before (b45dd7fcc; 447c6a4dd for the three CAR FIRE ones). `roadblock_for_good` is not taken again (e6a8d111a). `one_hand/`: five new sides, taken just before the last change to the foam, which those pages do not show.
+1. **Limbs** sink in as in b45dd7fcc. In burning_1, who waits for the blow shows thighs and no feet: they end dark, in a dent as wide as the stance, with the lip round it; foam drags up in a few tongues. No cuffs there. Looked at side by side with the old: burning_1, foam_2, foam_boomerang_1.
+2. **dust_crush:** old inked dust; sparks longer and all one way; the star beside the container's edge, over the crushed machine.
+3. **Wall:** the old separate lumps with ink, under the new star and sparks. The straight cut was the edge of a cloud's card: each cloud now ends inside its own.
+4. **Stamps:** uneven ink and gaps, 3.2 to 3.3 : 1 on paper. SKIP and KEEP NOTHING 54 (were 45), white. A combo's name keeps clear of raised arms: BOOMERANG hangs beside the loop, lower.
+
+**Weak points I see:**
+- The dent and the lip are plain round the tall machines; round the scout in foam_2 they are faint, and the tip of its front leg still has white foam on it inside an ink line, as in the old one.
+- foam_boomerang_1: the limbs there are as in the old picture; I added nothing round them but the wider dent.
+- burning_1: the left trooper still shows hardly any leg (its gun hides it).
+- dust_crush: the star lies over part of the crushed machine's sign.
+
+**Flash** (light / red, limit 25 %, on 9121ec94f): FOAM 1.2 / 0, FLASHOVER 9.6 / 1.8, CAR FIRE 4.3 / 0.5, CRUSH 12.5 / 0.1, BOOMERANG 0.3 / 0, wall rammed 0.1 / 0.
+**Tests:** on 9121ec94f: raid_hold, raid_foam, raid_board_event, raid_look, raid_above, suite_integrity: 100 tests, 0 failing. The wider set of 17 scripts (364 tests, 0 failing) ran with hub 34 merged, before the last change to legs and dent (figures, two body shaders, foam shader, hold.tres). Not the full suite.
+**For clock:** in your `raid_board_boxes.gd` `_fall_on` I changed three lines: where the flash goes, and way and spread of the two sparks. `raid_spark` has a longer tail everywhere (0.09 s, was 0.055). No call changed.
+**Joiner's files touched:** `raid_board_figures.gd` (legs in foam), `raid_board_marks.gd` (`_clear_of_arms`), `raid_board_view.gd` (`WAY_SIZE`), `raid_board_stage.gd` (merge only: one conflict, both constants kept).
+**Not done:** frame time on a graphics card (none here). PRACTICE and BACK on the combos page still not seen.
+
 # CONTACT, third round, and ONE HAND in the raid, finished: e6a8d111a
 
 ## CONTACT: your six points (51231decd)
