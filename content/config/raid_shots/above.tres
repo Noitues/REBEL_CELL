@@ -54,7 +54,7 @@ lists = Dictionary[StringName, Array]({
 &"MARKET DAY": [
 {"on": "called", "do": "look", "look": "ahead", "wide": 104.0, "at": Vector2(0.58, 0.62), "to": 0.55},
 {"on": "there", "after": 0.4, "do": "spring"},
-{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 116.0, "at": Vector2(0.48, 0.66), "to": 0.55},
+{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 110.0, "at": Vector2(0.5, 0.67), "to": 0.55},
 {"on": "settled", "after": 0.20, "do": "hush", "look": "caught", "by": 0.3, "round": 48.0},
 {"on": "settled", "after": 0.05, "do": "name"},
 {"on": "settled", "after": 1.5, "do": "part", "what": "market_out"},
@@ -65,7 +65,7 @@ lists = Dictionary[StringName, Array]({
 &"MARKET DAY_LATER": [
 {"on": "called", "do": "look", "look": "ahead", "wide": 104.0, "at": Vector2(0.58, 0.62), "to": 0.55},
 {"on": "there", "after": 0.05, "do": "spring"},
-{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 116.0, "at": Vector2(0.48, 0.66), "to": 0.55},
+{"on": "settled", "after": -0.95, "do": "look", "look": "caught", "wide": 110.0, "at": Vector2(0.5, 0.67), "to": 0.55},
 {"on": "settled", "after": 0.15, "do": "hush", "look": "caught", "by": 0.3, "round": 48.0},
 {"on": "settled", "after": 0.05, "do": "name"},
 {"on": "settled", "after": 0.6, "do": "part", "what": "market_out"},
