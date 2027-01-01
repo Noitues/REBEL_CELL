@@ -129,7 +129,9 @@ void fragment() {
 			vec3 in_line = (1.0 - smoothstep(wide, wide + px, far.xyz)) * clamp(wide / px * 1.6, 0.25, 1.0);
 			paint *= 1.0 - 0.92 * max(in_line.x, max(in_line.y, in_line.z));
 		}
-		vec2 dent = rb_dent(hull, fine.x);
+		vec2 dent = creased > 0.0 ? vec2(0.0) : rb_dent(hull, fine.x);
+		vec2 fold = creased > 0.0 ? rb_creased(hull) : vec2(0.0);
+		if (fold.x > 0.0) paint = fold.y < 0.08 ? bare * 1.9 + 0.08 : (fold.y < 0.5 ? bare * 0.3 : bare * 0.85); // a bright edge, a dark side, a lit side
 		if (dent.x > 0.0) { // crumpled: flat dark facets, round them a bright bent rim; for a moment the metal glows
 			vec3 bent = bare * (0.12 + 0.5 * step(0.55, fine.x) + 0.25 * step(0.5, big.x)) + 0.012;
 			paint = dent.x < 0.2 ? bare * 1.5 + 0.06 : bent * smoothstep(0.0, 0.08, fine.y);

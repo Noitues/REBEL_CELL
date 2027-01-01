@@ -354,6 +354,7 @@ func _dent(q: Dictionary, to: Basis) -> void:
 	for m: ShaderMaterial in [node.material_override, (node.material_override as ShaderMaterial).next_pass]:
 		m.set_shader_parameter(&"dents", where)
 		m.set_shader_parameter(&"dent_ways", ways)
+		m.set_shader_parameter(&"creased", 1.0)
 
 
 ## What container `q` hangs on, until it is let go.

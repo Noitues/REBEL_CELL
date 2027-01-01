@@ -23,6 +23,19 @@ vec2 rb_dent(vec3 p, float rough) {
 	return most;
 }
 
+// A container's sheet is folded in straight, sharp creases: x = how far inside `p` lies (0: outside), y = on which fold (0 to 1).
+uniform float creased = 0.0;
+vec2 rb_creased(vec3 p) {
+	vec2 most = vec2(0.0);
+	for (int i = 0; i < DENTS; i++) {
+		if (dents[i].w <= 0.0) continue;
+		vec3 d = (p - dents[i].xyz) / dents[i].w;
+		float s = 1.0 - max(max(abs(dot(d, vec3(0.8, 0.36, -0.48))), abs(dot(d, vec3(-0.6, 0.48, -0.64)))), abs(dot(d, vec3(0.0, 0.8, 0.6)))) * 1.25;
+		if (s > most.x) most = vec2(s, fract(dot(d, vec3(0.8, 0.36, -0.48)) * 1.6 + 0.3));
+	}
+	return most;
+}
+
 // How deep in the soot round a burned hole `p` lies (0: outside, 1: its middle).
 uniform float burn_wide = 2.0; // the soot reaches so far (shares of the dent)
 float rb_burned(vec3 p, float rough) {
