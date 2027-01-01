@@ -92,6 +92,11 @@ func carve(key: StringName, from: Vector2, to: Vector2, wide: float) -> void:
 	_cut()
 
 
+## Whether one of those ways is where city point `p` is, or within `near` metres of it.
+func bare_at(p: Vector2, near: float = 0.0) -> bool:
+	return _ways.values().any(func(w: Array) -> bool: return Geometry2D.get_closest_point_to_segment(p, w[0], w[1]).distance_to(p) < float(w[2]) * 0.5 + near)
+
+
 ## Takes a way through it back.
 func carve_none(key: StringName) -> void:
 	if _ways.erase(key):

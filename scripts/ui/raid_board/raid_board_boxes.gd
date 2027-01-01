@@ -233,6 +233,8 @@ func _fall(e: int, delta: float) -> void:
 		_props.debris.flash(middle, 1.0)
 		_props.debris.throw(at(e), look.chunks, "BOX")
 		_props.debris.dust(at(e), _puff)
+		if _props.low > 0.5:
+			_ring(e, q)
 
 
 ## The truck strikes the side of container `q` with `force`: bits burst out to both sides of its nose, and its side is pushed in.
@@ -312,6 +314,14 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 		_props.debris.crack(e, middle, false)
 		_props.debris.throw(at(e) - to.z * _size(q).y * 0.7, look.chunks / 2, "BOX", -to.z)
 		_props.debris.dust(at(e) - to.z * _size(q).y * 0.8, OVER_DUST)  # behind it: nothing hides where it lies on them
+		_ring(e, q)
+
+
+## It was heavy: dust bursts out from under all its edges.
+func _ring(e: int, q: Dictionary) -> void:
+	var lies := (q["node"] as Node3D).basis.orthonormalized()
+	var flat := func(v: Vector3) -> Vector3: return Vector3(v.x, 0.0, v.z).normalized()
+	_props.debris.rim(_props.world(spot(e)), flat.call(lies.x) * _size(q).x * 0.5, flat.call(lies.z) * _size(q).y * 0.5)
 
 
 ## What container `q` hangs on, until it is let go.

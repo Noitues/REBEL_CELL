@@ -44,7 +44,7 @@ const SPLINTERING := 0.3
 const SPARK := preload("res://shaders/raid_board/raid_spark.gdshader")
 ## Seconds the longest spark flies, how wide one is, how far and how high they are thrown (world units, a second; least and most), at full size.
 const SPARKING := 0.95
-const SPARK_WIDE := 0.5
+const SPARK_WIDE := 0.34
 const SPARK_FAR := Vector2(18.0, 150.0)
 const SPARK_UP := Vector2(12.0, 95.0)
 ## Bends of one's arc.
@@ -66,6 +66,7 @@ var _clouds: Array[Dictionary] = []  # {node, mat, t}
 var _flashes: Array[Dictionary] = []  # the same
 var _showers: Array[Dictionary] = []  # of sparks, the same
 var _stones: Array[Dictionary] = []  # {node, v, spin, t, size, rest: where its middle lies, floor: the street, as high as it was thrown from}
+var _splashes: Array[RaidBoardSplash] = []
 var _cracks: Dictionary = {}  # key -> {node, mat, t}
 
 
@@ -81,6 +82,7 @@ func clear() -> void:
 	_flashes.clear()
 	_showers.clear()
 	_stones.clear()
+	_splashes.clear()
 	_cracks.clear()
 
 
@@ -95,6 +97,18 @@ static func mesh_of(scene: PackedScene) -> Mesh:
 
 ## Dust rolls out from world point `at`; `share` = how much of a container's; of another `tone` it is smoke.
 func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> void:
+	_cloud(at, share, tone, Vector3.ZERO, Vector3.ZERO)
+
+
+## Dust bursts out all round something that came down flat at world point `at`, from under its edges: it reaches `long` and `deep` from its middle.
+func rim(at: Vector3, long: Vector3, deep: Vector3) -> void:
+	_cloud(at, 1.0, look.dust_color, long, deep)
+
+
+func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3) -> void:
+	var flat := long != Vector3.ZERO
+	var wide := look.dust_wide * bulk * share * look.metre * (look.number(&"RIM_WIDE") if flat else 1.0)
+	var big := look.dust_wide * bulk * look.metre * sqrt(share) * (look.number(&"RIM_BIG") if flat else 1.0)
 	var card := QuadMesh.new()
 	card.size = Vector2.ONE
 	var mm := MultiMesh.new()
@@ -104,13 +118,20 @@ func dust(at: Vector3, share: float = 1.0, tone: Color = look.dust_color) -> voi
 	GlLight.fill(mm, roundi(look.dust_clouds * share))
 	for i in mm.instance_count:
 		var way := Vector2.RIGHT.rotated(TAU * i / mm.instance_count + RaidBoardEffects.luck(i)) * lerpf(0.35, 1.0, sqrt(RaidBoardEffects.luck(i + 50)))
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(way.x, 0, way.y) * look.dust_wide * bulk * share * look.metre * 0.3))
-		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), look.dust_wide * bulk * look.metre * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130)) * sqrt(share)))
+		var from := Vector3(way.x, 0, way.y) * wide * 0.3
+		if flat:  # on its edge, and away from it
+			var on := way / maxf(absf(way.x), absf(way.y))
+			from = long * on.x + deep * on.y
+			way = Vector2(from.x, from.z).normalized() * lerpf(0.5, 1.0, RaidBoardEffects.luck(i + 50))
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + from))
+		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), big * lerpf(0.5, 0.95, RaidBoardEffects.luck(i + 130))))
 	var mat := ShaderMaterial.new()
 	mat.shader = DUST
 	mat.render_priority = DUST_ORDER
 	mat.set_shader_parameter(&"tone", tone)
-	mat.set_shader_parameter(&"wide", look.dust_wide * bulk * share * look.metre)
+	mat.set_shader_parameter(&"wide", wide)
+	if flat:
+		mat.set_shader_parameter(&"open_mid", 0.0)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
@@ -137,6 +158,17 @@ func flash(at: Vector3, share: float, tone: Color = look.impact) -> void:
 	add_child(node)
 	_flashes.append({"node": node, "mat": mat, "t": 0.0})
 	lit.emit(at, FLASH_LIGHT * bulk * share, tone, FLASHING)
+
+
+## Foam is thrown up at world point `at` (on the street), where something runs into it or falls on it `along` (zero: straight down), `share` of a
+## machine's height wide and high; it leaps at once, stands `stays` seconds and sinks. With `stays` as long as the name it stands under the name.
+func splash(at: Vector3, share: float, along: Vector3 = Vector3.ZERO, stays: float = look.number(&"SPLASH_STAYS")) -> void:
+	if Settings.reduce_effects:
+		return
+	var crown := RaidBoardSplash.new(look, look.body_high * bulk * look.metre * share, along, stays)
+	crown.position = at
+	add_child(crown)
+	_splashes.append(crown)
 
 
 ## A push of air runs out over the street from world point `at`, `wide` world units far: a ring of dust.
@@ -318,6 +350,10 @@ func heal(key: int) -> void:
 
 
 func advance(delta: float) -> void:
+	for crown in _splashes.duplicate():
+		if not crown.advance(delta):
+			_splashes.erase(crown)
+			crown.queue_free()
 	for q in _flashes:
 		q["t"] += delta
 		(q["mat"] as ShaderMaterial).set_shader_parameter(&"age", float(q["t"]) / FLASHING)

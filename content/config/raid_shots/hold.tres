@@ -5,6 +5,12 @@
 ; JAM from close. PINCH_FACED: metres a trooper may stand further off than the nearest and still be the one; PINCH_FACES: degrees the camera looks into its face; PINCH_HIGH, PINCH_ROOM: what is in the picture round it.
 ; PINCH_BEHIND, PINCH_BEFORE: metres from it to each bumper; PINCH_SECOND: the car before it touches so much later; they come from PINCH_FROM metres in PINCH_COMES seconds, turned by PINCH_SKEW, and jerk PINCH_JERK metres; no other car within PINCH_CLEAR of their lengths; PINCH_PAINT which paint.
 ; PINCH_LAMP, PINCH_LIGHT, PINCH_REACH, PINCH_LIT_HIGH: their headlights and that light on it; PINCH_SEES: it sees them so long before; PINCH_SHOVES: metres it is pushed; PINCH_FALLS: seconds until it is up and beats; PINCH_DUST.
+; CLINGS and CLINGS_SCOUT, _TRUCK, _BIKE: so high (shares of its height) the foam hangs on a machine that stands in it, there CLINGS_AFTER seconds after it came, gone CLINGS_BURNS after fire took it, and only CLINGS_BARE of it where a way was cleared
+; SOOT_HIGH: so high fire blackens who stands in it, within SOOT_AFTER seconds
+; FIRE_SHADE_LONG, _WIDE: the shadow of who stands by a fire, in shares of the room it takes and of its height; FIRE_SHADE_LEAST: none where less of its light comes
+; RIM_WIDE, RIM_BIG: how far the dust round something heavy that came down rolls and how big its clouds are (shares of other dust)
+; SPLASH_*: foam thrown up by what runs into it: how high at most towards the camera (share), drops, seconds it leaps, stands and sinks
+; BURN_WIDE: soot round a hole that a shot burned (shares of the dent)
 [resource]
 script = ExtResource("1")
 lists = Dictionary[StringName, Array]({
@@ -60,6 +66,26 @@ lists = Dictionary[StringName, Array]({
 ]
 })
 numbers = Dictionary[StringName, float]({
+&"CLINGS": 0.38,
+&"CLINGS_SCOUT": 0.3,
+&"CLINGS_TRUCK": 0.24,
+&"CLINGS_BIKE": 0.3,
+&"CLINGS_AFTER": 0.45,
+&"CLINGS_BURNS": 0.5,
+&"CLINGS_BARE": 0.1,
+&"SOOT_HIGH": 0.4,
+&"SOOT_AFTER": 0.7,
+&"FIRE_SHADE_LEAST": 0.16,
+&"FIRE_SHADE_LONG": 2.1,
+&"FIRE_SHADE_WIDE": 0.2,
+&"RIM_WIDE": 0.3,
+&"RIM_BIG": 0.5,
+&"SPLASH_OPEN": 0.3,
+&"SPLASH_DROPS": 16.0,
+&"SPLASH_LEAPS": 0.16,
+&"SPLASH_STAYS": 2.2,
+&"SPLASH_SINKS": 0.9,
+&"BURN_WIDE": 2.0,
 &"SHY_MOST": 3.0,
 &"SHY_FROM": 64.0,
 &"SHY_DEEP": 32.0,

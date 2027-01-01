@@ -23,8 +23,8 @@ func clear() -> void:
 
 
 ## Unit `id`, whose model is `model`, is hit at world point `at` on the way `way` (world), `force` 0 to 1. `gives`: its body goes that way too.
-## `flies`: the way what comes off it goes, when that is another: who runs into something loses its plates forward.
-func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO) -> void:
+## `flies`: the way what comes off it goes, when that is another: who runs into something loses its plates forward. `burns`: a shot did it, it leaves a hole with soot round it.
+func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO, burns: bool = false) -> void:
 	if Settings.reduce_effects or way.length() < 0.001:
 		return
 	var along := way.normalized()
@@ -32,7 +32,7 @@ func strike(id: int, model: Node3D, at: Vector3, way: Vector3, force: float, giv
 	if not _dents.has(id):
 		_dents[id] = []
 	var had: Array = _dents[id]
-	had.append({"at": _on_hull(model, own * at), "way": (own.basis * along).normalized(), "t": 0.0, "force": force})
+	had.append({"at": _on_hull(model, own * at), "way": (own.basis * along).normalized(), "t": 0.0, "force": force, "burns": burns})
 	if had.size() > DENTS:
 		had.pop_front()
 	if gives:
@@ -109,12 +109,13 @@ func paint(id: int, model: Node3D, mat: ShaderMaterial) -> void:
 		var p := stands * (q["at"] as Vector3)
 		var way := (stands.basis * (q["way"] as Vector3)).normalized() * _high() * look.number(&"BLOW_DEEP") * float(q["force"])
 		at.append(Vector4(p.x, p.y, p.z, _high() * look.number(&"BLOW_DENT") * lerpf(0.7, 1.0, q["force"])))
-		ways.append(Vector4(way.x, way.y, way.z, 1.0 - smoothstep(0.0, look.number(&"BLOW_GLOWS"), q["t"])))
+		ways.append(Vector4(way.x, way.y, way.z, 1.0 - smoothstep(0.0, look.number(&"BLOW_GLOWS"), q["t"]) + (2.0 if q["burns"] else 0.0)))
 	at.resize(DENTS)
 	ways.resize(DENTS)
 	for m: ShaderMaterial in [mat, mat.next_pass]:
 		m.set_shader_parameter(&"dents", at)
 		m.set_shader_parameter(&"dent_ways", ways)
+		m.set_shader_parameter(&"burn_wide", look.number(&"BURN_WIDE"))
 	if _dents.has(id):
 		mat.set_meta(&"dents", true)
 	else:

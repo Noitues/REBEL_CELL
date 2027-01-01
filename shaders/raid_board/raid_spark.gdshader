@@ -13,6 +13,7 @@ uniform vec3 tone : source_color = vec3(1.0, 0.8, 0.5);
 uniform vec3 ember : source_color = vec3(1.0, 0.35, 0.05);
 varying float cooled;
 varying float along;
+varying flat float own;
 
 // Where a spark thrown at `v` from `high` over the street is after `t` seconds.
 vec3 flown(vec3 v, float high, float t) {
@@ -40,6 +41,7 @@ void vertex() {
 	vec3 way = next - p + v * 0.0001, eye = INV_VIEW_MATRIX[2].xyz;
 	cooled = age / mine;
 	along = UV.x;
+	own = INSTANCE_CUSTOM.w;
 	float thick = wide * pow(UV.x, 0.8) * (1.0 - 0.7 * smoothstep(0.9, 1.0, UV.x)) * (1.0 - smoothstep(0.55, 1.0, cooled)) * (0.6 + 0.8 * fract(INSTANCE_CUSTOM.w * 13.0));
 	p += vec3(from.x, 0.15, from.z) + normalize(cross(way, eye)) * (UV.y - 0.5) * thick;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
@@ -47,6 +49,7 @@ void vertex() {
 
 void fragment() {
 	if (cooled >= 1.0) discard;
+	if (along < 0.8 && fract(along * (1.6 + 2.0 * fract(own * 5.0)) + own * 9.0 + age * 7.0) > 0.66) discard; // it flickers: a broken line
 	float heat = along * 0.7 + 0.45 - cooled * 0.85; // hottest at its head, and as it leaves
 	ALBEDO = heat > 0.82 ? mix(tone, vec3(1.0), 0.6) * 2.2 : (heat > 0.5 ? tone * vec3(1.5, 1.15, 0.6) : (heat > 0.2 ? ember * 1.15 : ember * vec3(0.5, 0.3, 0.3)));
 	ALPHA = 1.0; // drawn over the blueprint, as all that flies

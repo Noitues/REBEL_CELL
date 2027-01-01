@@ -31,9 +31,11 @@ uniform vec3 burst = vec3(0.0, 0.0, 0.0001); // where it burst (world x, z) and 
 uniform float crown = 0.0; // so high (world units)
 uniform vec2 shut = vec2(0.2, 0.6); // from when to when it closes round the legs of what stands in it
 uniform float hollow = 0.6;
+uniform vec2 mound = vec2(0.31, 0.27); // so high (shares of its reach) it is pushed up round a tall machine and a low one
+uniform float heaped = 1.1; // so much higher it stands behind a machine, pressed up against it (share of its height)
 uniform float knee = 0.2; // how high it stands round a tall one (share of its reach)
-uniform float low_knee = 0.14; // and round what is low
-uniform float low_hollow = 2.3; // so much wider is the hollow there
+uniform float low_knee = 0.27; // and round what is low
+uniform float low_hollow = 1.8; // so much wider is the hollow there
 uniform float glow_far = 20.0; // metres before the fire that glow
 uniform vec3 pulled = vec3(0.0, 0.0, 0.0001); // where a unit pulls at it, and how far round
 uniform float pull = 0.0;
@@ -69,7 +71,7 @@ float height(vec2 m, float aside, float near) {
 	vec4 own = relief(m, near);
 	vec2 q = inside(m, aside, near, own.z);
 	float x = clamp(q.x / 0.42, 0.0, 1.0), rise = sqrt(1.0 - (1.0 - x) * (1.0 - x)); // a wet edge is round and steep
-	return rise * (0.62 + 0.5 * own.w) * (0.12 + 0.74 * own.x + 0.17 * own.y) * (1.0 + lip * q.y);
+	return rise * (0.62 + 0.5 * own.w) * (0.1 + 0.6 * own.x + 0.33 * mix(0.5, smoothstep(0.0, 0.55, own.y), near)) * (1.0 + lip * q.y);
 }
 
 // When fire takes the place at `p` (seconds since it began), x; y: how far a flashover there blazes, z: whether that is its white middle.
@@ -111,7 +113,14 @@ void vertex() {
 	at.y *= 1.0 + 1.6 * drawn;
 	shuts = mix(1.9, 1.0, smoothstep(shut.x, shut.y, front)) * hollow;
 	vec2 eye = normalize(INV_VIEW_MATRIX[2].xz);
-	float open_most = 1.0, clear = 1.0;
+	float open_most = 1.0, clear = 1.0, pushed_up = 0.0;
+	float behind = 0.0;
+	for (int i = 0; i < 12; i++) {
+		if (stands[i].z <= 0.0) continue;
+		vec2 o = at.xz - stands[i].xy;
+		behind = max(behind, exp(-2.2 * pow(length(o + eye * stands[i].z * 1.3) / stands[i].z, 2.0)));
+	}
+	at.y *= 1.0 + heaped * behind * close * smoothstep(0.1, 0.5, ran);
 	for (int i = 0; i < 12; i++) { // a machine in it stands in a hollow that is open to the camera: it is seen from the knees up
 		if (stands[i].z <= 0.0) continue;
 		vec2 o = at.xz - stands[i].xy;
@@ -119,9 +128,12 @@ void vertex() {
 		float room = smoothstep(1.0, 1.9, length(o - eye * before * 0.5) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 		float most = stands[i].z * mix(low_knee, knee, stands[i].w);
 		at.y = mix(most * at.y / (max(at.y, 0.0) + most), at.y, room);
+		float off = length(o) / stands[i].z;
+		pushed_up = max(pushed_up, stands[i].z * mix(mound.y, mound.x, stands[i].w) * close * exp(-1.1 * off * off));
 		open_most = min(open_most, room);
 		clear = min(clear, smoothstep(0.5, 0.85, length(o) / stands[i].z));
 	}
+	at.y += pushed_up * smoothstep(0.0, 0.25, h) * (0.55 + 0.75 * relief(lies, 1.0).y) * smoothstep(shut.x * 0.5, shut.y, front) * (1.0 - smoothstep(0.0, 0.5, eaten));
 	at.y += crown * in_crown * in_crown * min(h, 1.0) * (0.6 + 0.4 * rb_noise(lies * 0.1)) * 2.0 * t * (1.0 - t) * (dot(home, eye) < 0.0 ? 0.25 : 1.0) * clear; // first it goes up, behind what stands there and not before it
 	at.y += 0.12;
 	vec4 seen = VIEW_MATRIX * vec4(at, 1.0);
@@ -150,7 +162,11 @@ void fragment() {
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42)));
 	float grain = rb_noise(lies * 0.8) - 0.5;
 	lit += grain * 0.03;
-	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.46 ? vec3(0.9, 0.98, 0.98) : (lit > 0.16 ? vec3(0.52, 0.68, 0.71) : vec3(0.17, 0.29, 0.35)))); // three flat tones, and the dark under a lip
+	vec3 col = tone * (lit > 0.8 ? vec3(1.16, 1.16, 1.12) : (lit > 0.52 ? vec3(0.76, 0.87, 0.89) : (lit > 0.2 ? vec3(0.37, 0.52, 0.57) : vec3(0.1, 0.18, 0.23)))); // three flat tones, and the dark under a lip
+	// between the lumps it is open: wet and dark, its edge drawn in ink
+	vec4 heap = relief(lies, close);
+	float gap = min(heap.y * 1.1, heap.x - 0.06) + grain * 0.06 + 0.25 * (1.0 - smoothstep(0.05, 0.3, ran)); // fresh foam has none yet
+	if (close > 0.5 && !bubble && gap < 0.26) col = gap < 0.1 ? tone * vec3(0.13, 0.22, 0.26) : (gap < 0.17 ? ink * 0.6 : tone * vec3(0.3, 0.45, 0.5));
 	// its skin: small bubbles, seen where the light turns
 	float pore = length(off) / r;
 	bool froth = relief(mid * cell, close).x < 0.42 || own < 0.1; // it gathers in the folds
@@ -162,7 +178,7 @@ void fragment() {
 	col *= dirt > 0.66 && lit < 0.8 ? vec3(0.82, 0.8, 0.76) : vec3(1.0);
 	float beside = dot(way.xz, normalize(INV_VIEW_MATRIX[0].xz)); // the street's tubes on its flanks
 	col += (beside > 0.0 ? vec3(1.0, 0.2, 0.3) : rb_neon(0.6)) * 0.16 * step(0.42, abs(beside)) * step(0.45, rb_noise(p * 0.12 + 5.0)) * (1.0 - rb_dark(p));
-	float young = 1.0 - smoothstep(0.1, 0.6, ran);
+	float young = 1.0 - smoothstep(0.05, 0.4, ran);
 	col = mix(col, tone * (lit > 0.6 ? 1.15 : (lit > 0.2 ? 0.7 : 0.34)), young * 0.7); // fresh foam is wet and bright
 	// fire
 	float glows = 0.0;
@@ -178,7 +194,9 @@ void fragment() {
 			float hole = (tongue - 0.16) / mix(0.12, 0.66, heat); // less than 1: open
 			vec3 crust = lit > 0.6 ? vec3(0.5, 0.075, 0.01) : (lit > 0.2 ? vec3(0.19, 0.03, 0.012) : vec3(0.05, 0.016, 0.014));
 			crust = mix(crust, vec3(0.045, 0.026, 0.024), smoothstep(0.55, 0.9, heat));
-			col = hole < 0.9 ? vec3(0.016, 0.01, 0.012) : (hole < 1.0 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.42, 0.06, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
+			float ash = rb_noise(lies * 1.1 + 31.0), lives = step(0.75 * smoothstep(0.35, 0.85, heat), rb_noise(lies * 0.3 + 17.0)); // what has burnt is dull and flaky, and glows on only here and there
+			crust = mix(crust, ash > 0.62 ? vec3(0.15, 0.125, 0.115) : (ash > 0.4 ? vec3(0.075, 0.058, 0.052) : vec3(0.03, 0.022, 0.02)), smoothstep(0.5, 0.8, heat));
+			col = hole < 0.9 ? (ash > 0.55 ? vec3(0.05, 0.036, 0.032) : vec3(0.02, 0.014, 0.014)) : (hole < 1.0 && lives > 0.5 ? mix(vec3(1.3, 0.5, 0.05), vec3(0.42, 0.06, 0.01), smoothstep(0.3, 0.95, heat)) : crust);
 			if (heat > 0.93 && hole < 0.62) discard;
 			float hot = q.y > 0.0 ? 0.05 : 0.055;
 			if (eaten < hot * 3.4) col = lit > 0.45 ? vec3(1.3, 0.56, 0.06) : vec3(0.85, 0.2, 0.014);
@@ -186,8 +204,12 @@ void fragment() {
 			if (q.y > 0.0 && eaten >= hot) col = hole < 0.9 ? vec3(0.4, 0.07, 0.01) : (lit > 0.6 ? vec3(1.3, 0.6, 0.07) : (lit > 0.25 ? vec3(0.95, 0.25, 0.018) : vec3(0.4, 0.06, 0.01)));
 			if (q.z > 0.5) col = lit > 0.45 ? vec3(1.6, 1.5, 1.15) : (lit > 0.0 ? vec3(1.05, 0.84, 0.36) : vec3(0.9, 0.42, 0.06));
 			glows = 1.0 - smoothstep(0.5, 0.9, heat);
-		} else if (ahead < glow_far) { // its light on what is next
-			float share = 1.0 - max(ahead, 0.0) / glow_far;
+		} else if (ahead < glow_far * 1.7) { // its light on what is next: first a dull gold, then orange
+			float share = 1.0 - max(ahead, 0.0) / glow_far, warm = 1.0 - max(ahead, 0.0) / (glow_far * 1.7);
+			if (ragged * 0.8 < warm) {
+				col *= ragged < warm * 0.7 ? vec3(1.1, 0.62, 0.3) : vec3(1.05, 0.84, 0.62);
+				glows = 0.4;
+			}
 			if (lit < 0.3 + 0.9 * share && ragged < share * 0.9) {
 				col = lit > 0.55 ? vec3(1.1, 0.42, 0.06) : (lit > 0.2 ? vec3(0.6, 0.12, 0.014) : vec3(0.17, 0.03, 0.012));
 				glows = 0.8;
@@ -200,7 +222,7 @@ void fragment() {
 	for (int i = 0; i < 12; i++) {
 		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}
-	col *= near + grain * 0.4 < 1.0 ? 0.6 : (near + grain * 0.5 < 1.4 ? 0.82 : 1.0);
+	if (near + grain * 0.5 < 1.35) col *= near + grain * 0.5 < 0.9 ? vec3(0.42, 0.5, 0.54) : vec3(0.68, 0.74, 0.77); // pressed in by who stands there, in its shadow
 	col += tone * rb_struck(at, way) * 0.5;
 	ALBEDO = col * mix(rb_hush(p), 1.0, glows) * mix(1.0, 0.45, rb_dark(p)) * rb_dropped(p);
 	ALPHA = 1.0; // drawn after the blueprint, which shows through walls

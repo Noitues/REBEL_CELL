@@ -59,6 +59,8 @@ const BURNS_BEFORE := 1.2
 const BURN_SIZE := Vector2(0.24, 0.36)
 ## A low machine has them lower.
 ## Foam comes up to the hips of these; round the others it stays low, or it would bury them.
+## How high the foam clings to each (numbers in raid_shots/hold.tres).
+const CLINGS := {"SCOUT": &"CLINGS_SCOUT", "TRUCK": &"CLINGS_TRUCK", "BIKE": &"CLINGS_BIKE"}
 const TALL: Array[String] = ["TROOPER", "COMMANDER"]
 const BURNS_AT := {"SCOUT": 0.3, "BIKE": 0.6, "TROOPER": 0.7}
 ## How far a model leans back to the camera (0 upright, 1 flat to it); its light leans the rest.
@@ -130,6 +132,8 @@ const SHONE_WIDE := 0.3
 ## Where torches shine now: world x, z and the way, each.
 var strike := Vector4.ZERO  # the light of a hit (RaidBoardStage.strike)
 var strike_color := Palette.NO_TINT
+## Tells for a city point how much (0 to 1) the foam and the soot of a fire are on who stands there (RaidBoardEffects.touch).
+var touched: Callable
 var fires := PackedVector4Array()  # what burns near them, as the street has it (RaidBoardStage.set_light)
 var torches: PackedVector4Array = []
 var knocks: Dictionary = {}
@@ -296,6 +300,13 @@ func place(units: Dictionary, near: float, delta: float) -> void:
 			mat.set_shader_parameter(&"paint_all", Palette.NO_TINT.lerp(look.soot.darkened(look.number(&"SOOT_DARK")).lerp(look.soot_stain, float(q.get("charred", 0.0))), st["soot"]))
 			mat.set_shader_parameter(&"stain", look.soot_first.lerp(look.soot_stain, st["soot"]))
 			mat.set_shader_parameter(&"wear", lerpf(WEAR, SOOT_WEAR, st["soot"]))
+		var on_it: Vector2 = touched.call(q["at"]) if touched.is_valid() and low > 0.5 and not free else Vector2.ZERO
+		if u["by"] == "FIRE" and int(u["hold"]) > 0 and not free:  # who burns has no foam on any more
+			on_it = Vector2(0.0, maxf(on_it.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(st["since"]))) if low > 0.5 else 0.0)
+		st["charred"] = maxf(st.get("charred", 0.0), on_it.y)
+		mat.set_shader_parameter(&"foamed", on_it.x * look.number(CLINGS.get(u["kind"], &"CLINGS")))
+		mat.set_shader_parameter(&"charred", float(st["charred"]) * look.number(&"SOOT_HIGH"))
+		mat.set_shader_parameter(&"foam_tone", look.foam_body)
 		var over: Vector4 = _where(st, "deck", q["at"], _deck_by) if low > 0.5 else Vector4.ZERO
 		for m: ShaderMaterial in [mat, mat.next_pass]:
 			m.set_shader_parameter(&"deck", over)
@@ -399,6 +410,7 @@ func _pin(id: int, kind: String, tint: Color) -> void:
 		m.set_shader_parameter(&"sunk", -100.0)
 	mat.set_shader_parameter(&"blink", 1.0)
 	mat.set_shader_parameter(&"flash", 0.0)
+	mat.set_shader_parameter(&"foamed", 0.0)  # the blow shook it off
 	mat.set_shader_parameter(&"sign_color", tint)
 	_pinned.append({"body": b, "id": id, "kind": kind, "tint": tint, "mat": mat, "t": pressed_for, "pin": p, "age": 0.0})
 	pins.erase(id)
@@ -640,9 +652,9 @@ func slams(delta: float) -> PackedVector2Array:
 
 
 ## Unit `id` is hit at world point `at` on the way `way`: a dent, a plate of its armour, and it gives way (RaidBoardBlows.strike).
-func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO) -> void:
+func hit(id: int, at: Vector3, way: Vector3, force: float, gives: bool = true, flies: Vector3 = Vector3.ZERO, burns: bool = false) -> void:
 	if _bodies.has(id):
-		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies)
+		blows.strike(id, _bodies[id].get_node("Model"), at, way, force, gives, flies, burns)
 
 
 ## The act of a unit of `kind` that `by` holds: any hold has one.

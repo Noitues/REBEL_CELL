@@ -8,6 +8,8 @@ render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_nev
 #include "raid_board.gdshaderinc"
 const float POOL = 0.0, SHOP = 1.0, SIGN = 2.0, LAMP = 3.0;
 const float CUT_MOST = 200.0;
+const float GIVES = 9.0;
+uniform vec4 shows[12]; // units where they are drawn: the houses before them have sunk
 uniform float stuff = 0.0; // 0 the map, 1 down in the street
 uniform float metre = 0.1;
 uniform float road_half = 18.0;
@@ -38,6 +40,14 @@ void vertex() {
 		float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0);
 		lit *= 1.0 - step(distance(o, back * along), open_at.z + CUSTOM1.z * 0.62) * step(0.12, along) * open_at.w;
 	}
+	if (CUSTOM1.z > 0.0) { // and one that sank because a unit came behind it, as in raid_building.gdshader
+		vec2 back = -e.xz / e.y * max(0.0, CUSTOM1.w - COLOR.a * CUT_MOST * metre);
+		for (int i = 0; i < 12; i++) {
+			vec2 o = shows[i].xy - CUSTOM1.xy;
+			float along = clamp(dot(o, back) / max(dot(back, back), 0.0001), 0.0, 1.0), reach = shows[i].z + CUSTOM1.z * 0.62;
+			lit *= 1.0 - (1.0 - smoothstep(reach, reach + GIVES * metre, distance(o, back * along))) * step(0.12, along) * step(0.0001, shows[i].z) * stuff;
+		}
+	}
 	if (what.x == SIGN) {
 		if (hush.w > 0.02 && distance(p.xz, hush.xy) < hush.z * 0.6) lit = 0.0; // as in raid_building.gdshader: none before what happens
 		tone = mix(rb_neon(rb_hash(vec2(UV2.x, 27.0))), vec3(1.0), 0.12);
@@ -57,7 +67,7 @@ void vertex() {
 		p.xz += (right * UV.x * (what.x == LAMP ? 1.6 : max(1.4, what.y * abs(dot(d, right)) + 0.4)) + view_way * gone) * metre;
 	}
 	what.zw *= lean;
-	if (lit <= 0.0) p = vec3(0.0, -1000.0, 0.0);
+	if (lit <= 0.01) p = vec3(0.0, -1000.0, 0.0);
 	at = p;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(p, 1.0)).xyz;
 }
