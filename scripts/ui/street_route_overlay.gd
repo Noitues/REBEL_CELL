@@ -955,7 +955,9 @@ func _clear_of_rooms(mark: Rect2, upright: bool) -> Vector2:
 	for id: String in data.rooms():
 		var window := rig.room_box_px(id)
 		if not (state["options"] as Array).has(id) and window.has_area() and window.position.is_finite():
-			shut.append(window.grow(-mark.size.x * SHUT_EDGE))
+			var edge := mark.size.x * SHUT_EDGE
+			if minf(window.size.x, window.size.y) > edge * 2.0:  # from afar it is all edge
+				shut.append(window.grow(-edge))
 	for from: Callable in [covers, signs]:
 		if from.is_valid():
 			for board: PackedVector2Array in from.call():
