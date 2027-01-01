@@ -47,7 +47,8 @@ const LAST_RING := 1.7
 ## What stands beside it then, how large, how far from its plate (px), how it leans.
 const LAST_WORD := "LAST TURN" # TR
 const LAST_STEP := 46
-const LAST_GAP := 0.0
+## So far under the bar and its hearts (px at 1080).
+const LAST_GAP := 8.0
 const LAST_TILT := -0.06
 ## So many hearts a raid can cost; each so large (its share of the room it has).
 const HEARTS := 5
@@ -1491,17 +1492,17 @@ func lay() -> void:
 		_icons.queue_redraw()
 
 
-## LAST TURN in red pencil at the top, before the count of the pages.
+## LAST TURN in red pencil at the top, under the burned end of the pages.
 func _lay_last() -> void:
 	if stage.near() >= 0.5 or model.last_stand(_now).is_empty() or missing.has(ROUTES) or keep_clear.is_empty():
 		return
 	_pencil.word("last", LAST_WORD, last_at(), LAST_STEP, GreasePencilMark.Ink.THREAT, k(), PencilSet.AUTO, 0.0, LAST_TILT, true)
 
 
-## The middle (px) of that word: left of the bar, which is the first of the panels.
+## The middle (px) of that word: under the bar, which is the first of the panels. Beside it there is no room, their paper lies there.
 func last_at() -> Vector2:
 	var bar := keep_clear[0]
-	return Vector2(bar.position.x - LAST_GAP * k() - PencilSet.word_size(LAST_WORD, LAST_STEP).x * 0.5 * k(), bar.position.y + RaidBoardFuse.HEIGHT * 0.5 * k())
+	return Vector2(bar.position.x + RaidBoardFuse.NUMBER_ROOM, bar.end.y) + (PencilSet.word_size(LAST_WORD, LAST_STEP) * 0.5 + Vector2(0.0, LAST_GAP)) * k()
 
 
 func _lay_pencil() -> void:

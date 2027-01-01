@@ -399,6 +399,7 @@ func _deal() -> void:
 	for s: RaidSticker in [_sticker(&"hq", OURS, RaidSticker.WHITE, -2.0, hq_requested.emit), _sticker(&"market", MARKET, RaidSticker.WHITE, 1.5, _to_market)]:
 		s.position = at - Vector2(0, s.size.y * 0.5)
 		at.x += s.size.x + look.doors_gap
+	round.view.marks.doors = sign_of(&"hq").get_rect().merge(sign_of(&"market").get_rect()).expand(round.view.hand.row_end())
 	if gs.c.screen == BCampaignState.SCREEN_BRIEF:
 		var raid := _sticker(&"raid", DEFEND, RaidSticker.PINK, 2.0, raid_requested.emit, UiTheme.DISPLAY)
 		raid.position = look.raid_at - raid.size

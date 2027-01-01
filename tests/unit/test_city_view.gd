@@ -604,6 +604,17 @@ func test_our_hq_nearly_down_flickers_red_below_the_flash_limit_and_is_steady_wi
 	assert_eq(view.look.validate(), [] as Array[String])
 
 
+## What a place brings is said in a line under its signs; at the lower left the stickers over the hand lie there.
+func test_the_line_under_a_places_signs_never_lies_under_the_stickers_over_the_hand() -> void:
+	var signs := _open().marks
+	signs.doors = Rect2(50, 536, 215, 40)
+	var free := signs.note_room("3 hacks open their HQ", Vector2(700, 300))
+	assert_almost_eq(free.get_center().x, 700.0, 0.5, "in the middle of the signs")
+	var low := signs.note_room("3 hacks open their HQ", Vector2(300, 488))
+	assert_false(low.intersects(signs.doors))
+	assert_gt(low.position.x, signs.doors.end.x)
+
+
 func test_the_hint_points_at_a_place_and_crosses_no_coin() -> void:
 	var view := _open()
 	var look := view.look

@@ -84,12 +84,19 @@ func show_frame(model: RaidBoardModel, f: Dictionary, held: String = "") -> void
 		b.disabled = f["phase"] != "crew" and not (b.get_meta("bound") and f["phase"] == "plan")  # who is bound says so at START too
 		b.set_meta("kind", model.data["sites"][site]["kind"] if site >= 0 else "")
 		b.set_meta("is", stands(model, f, sign, site))
+		b.set_meta("awaited", awaited(model, f, sign, site, held))
 		b.queue_redraw()
 
 
 ## Why `sign` can go to no other post; "" when they can.
 static func bound(model: RaidBoardModel, sign: String) -> String:
 	return (model.data.get("bound", {}) as Dictionary).get(sign, "")
+
+
+## Whether the board waits for `sign` to be put on a post: until then there is no START and no card to take. They carry the sign of a choice, as the
+## cards do at START; not while somebody is in hand.
+static func awaited(model: RaidBoardModel, f: Dictionary, sign: String, site: int, held: String) -> bool:
+	return f["phase"] == "crew" and site < 0 and held == "" and bound(model, sign) == ""
 
 
 ## How `sign` stands to this raid in frame `f`, posted at site `site` (-1: nowhere).
@@ -137,6 +144,8 @@ func _draw_photo(b: Button, q: Dictionary) -> void:
 		var at := Vector2(all.end.x - STICKER_AT.x, all.position.y + STICKER_AT.y)
 		_sticker(b, at, look.border if state == Is.HERE else Palette.PAPER)
 		RaidBoardGlyphs.site(b, kind, at, STICKER * 0.62, Palette.VINYL_INK)
+	elif b.get_meta("awaited", false):
+		ChoiceMark.draw(b, Vector2(all.end.x - STICKER_AT.x, all.position.y + STICKER_AT.y), RaidBoardCard.MARK_K)
 
 
 func _sticker(b: Button, at: Vector2, tone: Color) -> void:

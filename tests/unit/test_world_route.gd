@@ -327,6 +327,45 @@ func test_the_word_target_lies_on_no_room_one_can_choose() -> void:
 	assert_false(rooms.any(func(b: Rect2) -> bool: return b.intersects(Rect2(mark.position + by, mark.size))))
 
 
+func test_the_word_target_leaves_a_shut_window_too_where_it_can() -> void:
+	var ink: StreetRouteOverlay = _view.overlay
+	var shut: Array[Rect2] = []
+	for id: String in ink.data.rooms():
+		var window := _view.rig.room_box_px(id)
+		if not (ink.state["options"] as Array).has(id) and window.position.is_finite() and ink.usable.encloses(window):
+			shut.append(window)
+	assert_gt(shut.size(), 0, "one is in sight, else this proves nothing")
+	var mark := Rect2(shut[0].get_center() - Vector2(40, 20), Vector2(80, 40))
+	var by := ink._clear_of_rooms(mark, true)
+	assert_false(shut.any(func(b: Rect2) -> bool: return b.grow(-mark.size.x * StreetRouteOverlay.SHUT_EDGE).intersects(Rect2(mark.position + by, mark.size))))
+	assert_lte(absf(by.y), mark.size.y * 0.25 * StreetRouteOverlay.SHUT_TRIES * 0.5, "and stays near")
+
+
+func test_the_street_rises_until_the_rooms_on_offer_are_below_the_signs_at_the_top() -> void:
+	var data := _view.data as WorldRouteData
+	var options: Array = ["L3_0", "L3_1", "L3_2"]
+	var line := float(WorldRouteData._look()["decision_top"]) * _view.size.y
+	assert_gt(line, PanelLayer.LOOK.tabs_at.end.y, "the line is under PAUSE, HQ and CREW")
+	var low := data._stand(options, float(WorldRouteData._look()["decision_least"]))
+	low.target.y *= 0.25
+	_view.ground().stand_at(low)
+	assert_lt(_top(options), line, "they stand under the signs, else this proves nothing")
+	data._lift(low, options)
+	_view.ground().stand_at(low)
+	assert_almost_eq(_top(options), line, 1.5)
+	var up := low.target.y
+	low.target.y += 5.0
+	data._lift(low, options)
+	assert_almost_eq(low.target.y, up + 5.0, 0.001, "where they are clear nothing moves")
+
+
+func _top(ids: Array) -> float:
+	var out := INF
+	for id: String in ids:
+		out = minf(out, _view.rig.room_box_px(id).position.y)
+	return out
+
+
 func test_one_sticker_names_the_other_view() -> void:
 	var to_street := _view.find_child("ToggleDecision", true, false) as Button
 	var to_overview := _view.find_child("ToggleOverview", true, false) as Button

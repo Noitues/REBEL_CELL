@@ -5,6 +5,8 @@ extends StreetRouteData
 ## Its points are world points as [x, y, z]; a room's `front` and `back` are the kit's (BU along the street, into the house, up).
 
 const LINK_POINTS := 12
+## How often a stand is raised towards its height: the lens shows what is nearer larger, so one step is not quite enough.
+const LIFTS := 4
 
 var site := 0
 ## Which of the streets that share the place.
@@ -116,13 +118,32 @@ func decision_state(current: String, options: Array) -> Dictionary:
 	var key := "dec|%s|%s" % [current, ",".join(PackedStringArray(options))]
 	if not _states.has(key):
 		var ids: Array = ([current] if current != "" else []) + options
-		_states[key] = {"stand": _stand(ids if not ids.is_empty() else rooms().keys(), float(_look()["decision_least"])), "rec": {}, "ids": ids}
+		var stand := _stand(ids if not ids.is_empty() else rooms().keys(), float(_look()["decision_least"]))
+		_lift(stand, options)
+		_states[key] = {"stand": stand, "rec": {}, "ids": ids}
 	return _states[key]
+
+
+## Raises `stand` until the windows of the rooms `ids` are below PAUSE, HQ and CREW (`decision_top`, a share of the picture's height); where they are, it stays low.
+func _lift(stand: WorldPose, ids: Array) -> void:
+	var cam := CityIsoCamera.new()
+	cam.viewport = Vector2(_aspect, 1.0)
+	for i in LIFTS:
+		stand.put(cam)
+		var top := INF
+		for id: String in ids:
+			for p: Vector3 in rooms()[id]["corners"]:
+				top = minf(top, cam.project(p).y)
+		var short := float(_look()["decision_top"]) - top
+		if not is_finite(top) or i == 0 and short <= 0.0:
+			return
+		stand.target.y += short * stand.wide / _aspect / cam.up().y
 
 
 ## That, leaning a little to `node`.
 func hover_state(dec: Dictionary, node: String) -> Dictionary:
 	var to := _stand([node], float(_look()["decision_least"]) * 0.8)
+	to.target.y = maxf(to.target.y, (dec["stand"] as WorldPose).target.y)  # or the lean would take it under the signs again
 	return {"stand": (dec["stand"] as WorldPose).mix(to, float(_look()["hover_lean"])), "rec": {}}
 
 

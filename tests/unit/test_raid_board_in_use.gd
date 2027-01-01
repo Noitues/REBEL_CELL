@@ -114,6 +114,21 @@ func test_how_the_crew_stands_to_the_raid() -> void:
 	assert_eq(RaidBoardCrew.stands(m, f, "RELAY", here), RaidBoardCrew.Is.DOWN)
 
 
+## Two people and one post: there is no START and no card to take before one of them was put there. Who is free says so, until somebody is in hand.
+func test_who_the_board_waits_for_carries_the_sign_of_a_choice() -> void:
+	var m := _model("late")
+	var f: Dictionary = m.frames[6].duplicate(true)
+	f["phase"] = "crew"
+	assert_true(RaidBoardCrew.awaited(m, f, "RELAY", -1, ""))
+	assert_false(RaidBoardCrew.awaited(m, f, "RELAY", 0, ""), "who has a post")
+	assert_false(RaidBoardCrew.awaited(m, f, "RELAY", -1, "RELAY"), "in hand: now it is the sites' turn")
+	m.data["bound"] = {"RELAY": "holds another"}
+	assert_false(RaidBoardCrew.awaited(m, f, "RELAY", -1, ""), "who is bound cannot be sent")
+	m.data["bound"] = {}
+	f["phase"] = "plan"
+	assert_false(RaidBoardCrew.awaited(m, f, "RELAY", -1, ""), "the posts are settled")
+
+
 func test_a_container_on_a_bend_lies_across_its_street_too() -> void:
 	var m := _model("late")
 	for e in m.data["streets"].size():

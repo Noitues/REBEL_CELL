@@ -8,6 +8,7 @@ const INKED := 3.0
 const TIER := "TIER %d"
 const THEIR_HQ := "SOLACE HQ"
 const LOST := "LOST"
+const NOTE_GAP := 8.0
 const GIFTS := {"level": "LEVEL UP", "upgrade": "UPGRADE", "boss": "BOSS LOSES"}
 
 var stage: CityViewGround
@@ -22,6 +23,8 @@ var hit := CityViewModel.NOWHERE
 var hot_far := CityViewModel.NOWHERE
 ## Where the signs of what the picked place gives stand from its coin.
 var gives_at := Vector2.ZERO
+## The stickers over the hand, HQ and MARKET with the credits (px): no line is written under them.
+var doors := Rect2()
 ## Our HQ's coin and health are left out: another group shows the house itself on its way (G2).
 var hq_away := false
 ## The place whose name on its sticker is just peeling off.
@@ -321,10 +324,19 @@ func _gives(at: Vector2) -> void:
 				CityPowerSign.paint(self, int(model.free[picked]["power"]), c, 13.0, true)
 	var note := String(model.sites[picked].get("note", ""))
 	if note != "" and moves.at("gift0") >= 1.0:  # by hand, under the row, as long as such a place was never ours
-		var wide := Palette.hand().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
-		var from := at + Vector2(-wide * 0.5, 32.0 + look.text_name * 1.5)
+		var room := note_room(note, at)
+		var from := Vector2(room.position.x, room.end.y)
 		draw_string_outline(Palette.hand(), from, note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, 7, Palette.VINYL_EXTRUDE)
 		draw_string(Palette.hand(), from, note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name, Palette.STICKER_SAFE)
+
+
+## Where the line under the signs at `at` is written (px): in their middle, or right of the stickers over the hand where it would lie under them.
+func note_room(note: String, at: Vector2) -> Rect2:
+	var wide := Palette.hand().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, look.text_name).x
+	var out := Rect2(at + Vector2(-wide * 0.5, 32.0 + look.text_name * 0.5), Vector2(wide, look.text_name))
+	if out.grow(NOTE_GAP).intersects(doors):
+		out.position.x = doors.end.x + NOTE_GAP
+	return out
 
 
 ## Our HQ: a pink house, its health as blocks under it.

@@ -1263,6 +1263,7 @@ func _build_hud() -> void:
 	for c: Array in CARDS:
 		var card := RaidBoardCard.new(c[0], c[1], look.border if c[0] == "WALL" else look.trap_color(c[0]))
 		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
+		card.gui_input.connect(_drag_card.bind(card))
 		cards[c[0]] = card
 		_explain(card, String(c[1]), String((model.data.get("trap_words", {}) as Dictionary).get(c[0], WALL_SAYS if c[0] == "WALL" else "")))
 		hand.add_child(card)
@@ -1282,6 +1283,7 @@ func _build_hud() -> void:
 	for q: Array in EXTRAS:
 		var card := RaidBoardCard.new(q[0], q[1], look.piece_color(q[0]))
 		card.pressed.connect(func() -> void: _hold(card.kind if card.button_pressed else ""))
+		card.gui_input.connect(_drag_card.bind(card))
 		extra_cards[q[0]] = card
 		var words := String(model.book.of(q[3], q[4]).get("says", "")) if q[3] != "upgrades" else model.book.upgrade_words(q[4], RaidBoardBook.rank_in(model.data.get("carried", []), q[4]))
 		_explain(card, String(q[1]), words)
@@ -1375,6 +1377,7 @@ func _tell(on: Control, title: String, words: String) -> void:
 		tip.drop()
 	else:
 		tip.clear = Rect2(fuse.position, fuse.size)
+		tip.signs = Rect2(PanelLayer.LOOK.tabs_at.position - global_position, PanelLayer.LOOK.tabs_at.size)
 		var at := Rect2(on.global_position - global_position, on.size)
 		if on.get_parent() == crew:  # beside all the photos, so that it lies on none
 			at.position.x = crew.position.x
@@ -1481,6 +1484,18 @@ func carry(p: Vector2) -> void:
 	marks.carried = p if marks.hands.held != "" else Vector2.INF
 	marks.point_at(marks.hands.aim(p))
 	_tell_map(p)
+
+
+## A piece is dragged too, as cards are in a fight: it is in hand from the press on, and let go over the board it goes there. Where it may not, it stays in hand.
+func _drag_card(e: InputEvent, card: RaidBoardCard) -> void:
+	var mouse := e as InputEventMouse
+	if mouse == null or held or marks.hands.held != card.kind:
+		return
+	var p := get_global_transform().affine_inverse() * (card.get_global_transform() * mouse.position)
+	if e is InputEventMouseMotion and mouse.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		carry(p)
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not e.is_pressed() and not Rect2(Vector2.ZERO, card.size).has_point(mouse.position):
+		press(p)
 
 
 ## A click on screen pixel `p`: false when there is nothing to do there.

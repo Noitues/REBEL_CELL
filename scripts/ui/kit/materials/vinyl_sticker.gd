@@ -368,6 +368,7 @@ func _rebuild() -> void:
 	if not _built:
 		return
 	if fx != null:  # the art changes: the overlay is made again at the next hover
+		fx.set_process(false)  # or its last step, later in this picture, hides the sticker once more
 		fx.queue_free()
 		fx = null
 		self_modulate.a = 1.0  # a lifted overlay had hidden the sticker: with it gone nobody else would show it again

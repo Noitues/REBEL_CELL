@@ -803,7 +803,7 @@ func test_a_dot_marks_each_stop() -> void:
 	assert_gt(bare, 10, "most corners have none")
 
 
-## LAST TURN is said once, in their last turn alone, at the top before the count: under no panel, far from the site; the city has less light then.
+## LAST TURN is said once, in their last turn alone, at the top beneath the pages: under no panel, far from the site; the city has less light then.
 func test_the_last_turn_is_said_at_the_top() -> void:
 	var view := _view("late", 6)
 	assert_true(view.model.last_stand(view.marks.frame()).is_empty())
@@ -815,9 +815,9 @@ func test_the_last_turn_is_said_at_the_top() -> void:
 		var half := PencilSet.word_size(RaidBoardMarks.LAST_WORD, RaidBoardMarks.LAST_STEP) * view.marks.k() * 0.5
 		var word := Rect2(view.marks.last_at(), Vector2.ZERO).grow_individual(half.x, half.y, half.x, half.y)
 		assert_true(Rect2(Vector2.ZERO, view.size).encloses(word))
-		for p in view.marks.keep_clear.slice(0, 2):
+		for p in view.marks.keep_clear:
 			assert_false(p.intersects(word), "not under a panel")
-		assert_gt(view.marks.last_at().x - half.x, RaidBoardView.PAPER_W * view.marks.k(), "beside their paper")
+		assert_false(Rect2(view._paper.position, view._paper.size).intersects(word), "nor under their paper")
 
 
 ## A heart in the bar is whole until the site has fallen.

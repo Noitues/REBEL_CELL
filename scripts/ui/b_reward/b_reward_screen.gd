@@ -75,6 +75,8 @@ const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
 ## One implant alone has its note beside it, so wide: the page stays low.
 const IMP_NOTE_W := 190.0
+## So much further right its note lies, so that the ring round a chosen implant crosses no word.
+const IMP_NOTE_CLEAR := 26.0
 ## PTD1 RW14: the grease-pen OR between the implant options (its height as a share of the chip, its pen step).
 const IMP_OR_DY := 0.35
 const IMP_OR_STEP := 22
@@ -594,6 +596,12 @@ func _only_thing() -> String:
 	return there[0] if there.size() == 1 else ""
 
 
+## An elite's one implant is chosen from the start too, or SKIP after the card was chosen threw it away unseen; a press takes it back. "" where there are two.
+func _only_implant() -> String:
+	var o := gs.c.offer
+	return o.imps[0] if o != null and gs.c.fw_goods and o.imps.size() == 1 and not o.imp_taken else ""
+
+
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
 func _press_leave() -> void:
 	sel_term = "leave"
@@ -627,7 +635,7 @@ func _rebuild() -> void:
 		_flights.clear()
 		_sent = false
 		sel_card = ""
-		sel_imp = ""
+		sel_imp = _only_implant()
 		sel_uq = ""
 		sel_term = _only_thing()
 		sel_upg = 0
@@ -1480,6 +1488,9 @@ func _implant_chip(id: String, px: float, on: bool, beside: float = 0.0) -> Butt
 	b.tooltip_text = carrier_line(id)
 	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, beside, beside > 0.0, 0.0, true, 0.0,
 		true)  # PTD1 RW14: a brief note, sized to its text
+	var note := face.get_node_or_null(ImplantChipDress.POST_NAME) as Control
+	if note != null and beside > 0.0:
+		note.position.x += IMP_NOTE_CLEAR
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())
