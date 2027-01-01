@@ -1,5 +1,22 @@
 # Reports of group "rooms", newest first
 
+## 2027-01-01, FINISHED for batch 34: six of the seven points and the climb's lines: `cb5da225342cc4bf5887e912b76af18b430db9ae` (built on `2569e84e8`)
+
+1. **Signs of life.** Each ordinary enemy has one moving thing: FIREBREAK's iris opens and shuts, INTAKE's coil turns and its eye lights, a crack in SEPSIS's large egg opens and shuts, PURGE's ice grows, the syringes empty and fill. In the street's windows, the hall and the fight. Still when effects are reduced. `stills/b34_signs_of_life.png`: six moments, 0.8 s apart.
+2. **Hues.** FIREBREAK's room is violet, its iris stays orange. Green, blue, gold, violet, pink for the five. Two rooms with the SAME enemy in one choice still look alike (climb, step 0: INTAKE twice). `b34_choice.png`, `b34_firebreak_fight.png`
+3. **Elite.** Bars a little over half as thick; the cool side is a dark bluish red. `b34_elite.png`
+4. **INTAKE DAEMON.** The coil is light, its tank darker.
+5. **SEPSIS in the fight.** The eggs keep 22 % of their light instead of 50 while the wheel is played, the eggs on the shelves have half. `b34_sepsis_fight.png`
+6. **Overview.** Rooms behind us have no icon, walked or not; only the line stays. The room we stand in keeps its mark. `b34_overview.png`
+7. **The x2 at the top needle: NOT checked.** It is still cut in my pictures, because fight's repair is not on my branch. I look at it when you name hub 33.
+
+**The climb's white lines** are three times as thick as before (1.7 instead of 0.55 of the street's).
+
+**A mistake in my last report:** I said no room shows its object twice. In `2569e84e8`, which is in 33, INTAKE DAEMON 3 at step 0 still does: the copy behind the window, and the real one at the window's edge. Fixed here: while the copy stands there the real one is away. If 33 is still open, this is the commit that mends it.
+
+**Checked:** 1147 tests in 118 scripts, 0 failing, 20 pending; schema smoke and content validation pass, on this hash. Two new tests (something moves in every ordinary enemy and stays in its place; behind us only the line), one made stricter (once, never twice). One test helper now also counts the moving parts.
+**Not checked:** a real graphics card, draw calls (each fight hall has one more mesh), the movement as a film (I looked at stills).
+
 ## 2027-01-01, FINISHED, the climb and a lost fight looked at (your note of 01:48): `2569e84e81d464f4c740ecba4afb11a0077c32c2`, please join it in 33
 
 **The climb was not right.** In two of the three first choices (and in FIREBREAK, a RACK and an EVENT higher up) the window did not show who waits: there one looks into the rooms from the side and saw only a side wall. Now every window of the three choices I looked at shows it: `stills/climb_step0_after4.png`, `climb_step3_after4.png`, `climb_step7_after4.png` (1280x720).
