@@ -165,7 +165,7 @@ static func _marks(m: Dictionary, w: Dictionary, acc: Dictionary, strike: Dictio
 				_sector_pts(geo, a - 15.6, a + 15.6, r0 - 4, r1 + 6))
 			var tp: Vector2 = _pt(geo, float(ra["icon"]) + 22 if cs.size() > 0 else float(ra["st"]) + 20, a)
 			_text(acc, tp.x, tp.y + 14, "TAKE" if side1 == "ours" else "LOSE", pc, 38, -8.0, "middle", PEN_CTX_MARK, i)
-		_text(acc, pp.x, pp.y + (NEW_PX * 0.36 if quiet else 13.0), str(hp1), pc, NEW_PX if quiet else 38.0, 0.0, "middle", PEN_CTX_MARK, i)
+		_text(acc, pp.x, pp.y + (NEW_PX * 0.36 if quiet else 13.0), str(hp1), pc, NEW_PX if quiet else 38.0, 0.0, "middle", PEN_CTX_MARK, i, String(wv["paper"]) if quiet and side1 == "ours" and gain != "ours" else "")
 	if flip:
 		return
 	var spots: Array[Vector2] = []
@@ -181,7 +181,7 @@ static func _marks(m: Dictionary, w: Dictionary, acc: Dictionary, strike: Dictio
 		if bool(m.get("quiet", false)):  # its picture, if it is not on the wedge yet; how many, the right button says
 			if b0 == 0:
 				var at: Vector2 = _pt(geo, float(ra["st"]), a + (((cs.size() - 1) / 2.0 + 1 + mm) * 13 if cs.size() > 0 else mm * 13.0))
-				var soon: String = FwWheelSvg.glyph(String(g["SGLY"][k]), at.x, at.y, TO_COME_PX, String(wv["you"] if _other(side0) == "ours" else wv["corp"]), String(wv["ink"]), false)
+				var soon: String = FwWheelSvg.glyph(String(g["SGLY"][k]), at.x, at.y, TO_COME_PX, String(wv["you"] if _other(side0) == "ours" else wv["corp"]), String(wv["paper"] if side0 == "ours" else wv["ink"]), false)
 				acc["svg"] = String(acc["svg"]) + soon
 				acc["glyphs"] = String(acc["glyphs"]) + soon
 				mm += 1
@@ -216,8 +216,8 @@ static func _path(acc: Dictionary, d: String, col: String, w: float, ctx: String
 		"subpaths": [_flatten(pts)], "width": w, "colour": col, "dash": null})
 
 
-static func _text(acc: Dictionary, x: float, y: float, t: String, col: String, fs: float, rot: float, anc: String, ctx: String, wedge: int) -> void:
-	var ink: String = String(FwWheelSvg.glyphs()["WV"]["ink"])
+static func _text(acc: Dictionary, x: float, y: float, t: String, col: String, fs: float, rot: float, anc: String, ctx: String, wedge: int, rim: String = "") -> void:
+	var ink: String = rim if rim != "" else String(FwWheelSvg.glyphs()["WV"]["ink"])
 	var fpen: String = String(FwWheelSvg.glyphs()["FONTS"]["FPEN"])
 	acc["svg"] = String(acc["svg"]) + ("<text x=\"%s\" y=\"%s\" text-anchor=\"%s\" font-family=\"%s\" font-size=\"%s\" fill=\"%s\" stroke=\"%s\" stroke-width=\"%s\" paint-order=\"stroke\" stroke-linejoin=\"round\" transform=\"rotate(%s %s %s)\">%s</text>" % [
 		FwWheelSvg.f1(x), FwWheelSvg.f1(y), anc, fpen.replace("\"", "&quot;"), FwWheelSvg.js(fs), col, ink, FwWheelSvg.fx(fs * 0.18, 1),

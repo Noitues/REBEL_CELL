@@ -187,7 +187,7 @@ func test_a_live_wheel_writes_only_what_is_needed() -> void:
 		s.wedges[waits].st["JAM"] = turns
 		gen = FwWheelSvg.layers(FwWheelModel.from_fight(s, c))
 		var ink := String(gen["wedge_ink_%02d" % waits])
-		assert_eq(ink.count(red), 1 + turns, "a jammed picture is struck through, a stroke under it for each turn")
+		assert_eq(ink.count(red), 1 + (turns if turns > 1 else 0), "a jammed picture is struck through, a stroke under it for each turn from two on")
 		assert_false(ink.contains("JAMMED"))
 		assert_false(String(gen.get("wedge_st_%02d" % waits, "")).contains(">%d<" % turns), "no chip and no figure")
 

@@ -867,12 +867,6 @@ static func stolen(c: BCampaignState) -> int:
 	return int(c.last.get("credWin", 0)) + int(c.last.get("credFast", 0)) + int(c.last.get("credOver", 0))
 
 
-## What the fight took, one small line in the pencil's hand: its turns, and the health it cost.
-static func told_fight(turns: int, lost: int) -> String:
-	var say := "won in %d %s" % [turns, "turn" if turns == 1 else "turns"]
-	return say if lost <= 0 else say + ", %d health lost" % lost
-
-
 ## The log of the fight just won, only what there is to tell: what it took, credits stolen, Heat raised. Returns the y under it.
 func _build_hacker_log(y0: float) -> float:
 	var c: BCampaignState = gs.c
@@ -886,8 +880,8 @@ func _build_hacker_log(y0: float) -> float:
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", "heat raised", ContentText.signed(int(rec["heat"])), Palette.HARM_INK])
 	var y: float = y0
-	if c.fturns > 0:
-		var took: Label = BNotebookLook.small(told_fight(c.fturns, lost), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	if lost > 0:
+		var took: Label = BNotebookLook.small("%d health lost" % lost, UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 		took.name = "Took"
 		took.position = Vector2(BNotebookLook.LEFT_X, y)
 		_left.add_child(took)

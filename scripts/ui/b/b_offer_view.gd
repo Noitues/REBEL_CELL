@@ -29,6 +29,8 @@ const FACADE_SIZE := Vector2(950, 535)
 const SHEET_SIZE := Vector2(212, 212)
 const SHEET_PITCH := 242.0
 const SHEET_X := 23.0
+const TOO_DEAR := 0.4  ## so bright is what cannot be bought: one sees at once what can
+const TOO_DEAR_TAG := 0.62  ## and its tag, whose price is still read
 const SPRAY_LIT := 1.75  ## a rarity's spray is mixed for white paper: on the dark board so much lighter
 const SHEET_TOP := 50.0
 const SHEET_COLUMNS := 3
@@ -106,10 +108,11 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 		card.name = "Sheet_" + k
 		card.position = Vector2(SHEET_X + i * SHEET_PITCH, SHEET_TOP)
 		if card.halo_layer != null:
-			card.halo_layer.self_modulate = Palette.NO_TINT * SPRAY_LIT
-			card.halo_layer.self_modulate.a = 1.0
+			card.halo_layer.self_modulate = dimmed(SPRAY_LIT)
 		board.add_child(card)
 		var tag := _take_tag("buy", k, "TAKE", gs.ss.sticker_price(k), why, i)
+		if not why.is_empty():
+			card.modulate = dimmed(TOO_DEAR)
 		tag.hang_at(card.position + SHEET_SIZE * TAG_FOOT)
 		board.add_child(tag)
 		if why.is_empty():
@@ -123,12 +126,21 @@ func _face(k: String) -> BCardData:
 	return null if gs.c.fw_goods else gs.K.card(k)
 
 
+## A ware out of reach stands in the dark: seen through, the layers of a sticker would show.
+static func dimmed(k: float) -> Color:
+	var c: Color = Palette.NO_TINT * k
+	c.a = 1.0
+	return c
+
+
 ## The price tag of ware `x` (move `w` or `w:x`) that is its button.
 func _take_tag(w: String, x: String, word: String, price: int, why: Dictionary, index: int) -> BTakeTag:
 	var t := BTakeTag.new(word, price, why, index)
 	var move := w if x == "" else w + ":" + x
 	t.name = "Move_" + move.replace(":", "_")
 	t.set_meta("move", move)
+	if not why.is_empty():
+		t.modulate = dimmed(TOO_DEAR_TAG)
 	t.pressed.connect(func() -> void: intent.emit(move))
 	return t
 
@@ -256,6 +268,7 @@ func _clerk(o: StreetOfferState) -> void:
 	var stock: Array[Dictionary] = []
 	if o.imp_sale != "":
 		var s := _ware("buyimp", o.imp_sale)
+		s["dark"] = not gs.ss.shop_why("buyimp", o.imp_sale).is_empty()
 		s["button"] = _take_tag("buyimp", o.imp_sale, "TAKE", PriceRules.hag(gs.c, PriceRules.implant_price(o.imp_sale, gs.K)), gs.ss.shop_why("buyimp", o.imp_sale), o.buy.size())
 		stock.append(s)
 	for k in gs.c.imps:

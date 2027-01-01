@@ -241,12 +241,12 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 			ink_s += tx(old_p.x, old_p.y + OLD_PX * 0.36, str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": OLD_PX, "c": "#eef6fb"})
 		else:
 			ink_s += tx(hp_p.x, hp_p.y + roundf(hs * 0.36), str(int(w["hp"])), {"f": fonts["FMONO"], "w": 700, "fs": hs, "c": "#eef6fb"})
-	if struck:  # it cannot act: its picture is struck through, and under it one stroke for each turn of it
+	if struck:  # it cannot act: its picture is struck through, and under it one stroke for each turn of it, from two on
 		var d := Vector2(isz, isz) * STRIKE  # across the sword
 		for ink_w: Array in [[ink, STRIKE_INK], [String(wv["bad"]), STRIKE_PX]]:
 			ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(ip.x - d.x), f1(ip.y - d.y), f1(ip.x + d.x), f1(ip.y + d.y), ink_w[0], js(ink_w[1])]
 		var turns := int((w["statuses"] as Dictionary)["JAM"])
-		for q in turns:
+		for q in (turns if turns > 1 else 0):  # one alone reads as a 1
 			var foot := ip + Vector2((q - (turns - 1) * 0.5) * TALLY_GAP, isz * 0.5 + TALLY.y * 0.6)
 			for ink_w: Array in [[ink, STRIKE_INK], [String(wv["bad"]), STRIKE_PX]]:
 				ink_s += "<path d=\"M%s,%s L%s,%s\" stroke=\"%s\" stroke-width=\"%s\" stroke-linecap=\"round\" fill=\"none\"/>" % [f1(foot.x - TALLY.x * 0.25), f1(foot.y), f1(foot.x + TALLY.x * 0.25), f1(foot.y - TALLY.y), ink_w[0], js(ink_w[1])]
