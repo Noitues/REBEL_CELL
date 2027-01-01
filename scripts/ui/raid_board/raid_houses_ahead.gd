@@ -1,7 +1,7 @@
 class_name RaidHousesAhead
 extends RefCounted
 ## The houses of a raid's sites and where they stand, made one piece after the other while the city is still in the picture: all at once they are most of
-## what opening a board takes. After them what the first truck in a container needs. `RaidBoardEndings` puts them up; what is not made by then it asks for at once. The same raid gives the same houses,
+## what opening a board takes. `RaidBoardEndings` puts them up; what is not made by then it asks for at once. The same raid gives the same houses,
 ## made ahead or not.
 
 var _model: RaidBoardModel
@@ -32,7 +32,7 @@ func step() -> bool:
 		if _lots[i] != null and not _houses.has(i):
 			_houses[i] = _built(i)
 			return false
-	return RaidBoardWreck.fold_next()
+	return true
 
 
 ## Whether this is for `model`.

@@ -48,8 +48,9 @@ var _node := MeshInstance3D.new()
 func _init(p_look: RaidBoardLookData) -> void:
 	look = p_look
 	name = "Wreck"
-	while not fold_next():
-		pass
+	if _meshes.is_empty():
+		for i in FOLDS:
+			_meshes.append(_folded(i / float(FOLDS - 1)))
 	_node.mesh = _meshes[FOLDS - 1]
 	var mat := RaidBoardParts.skin(look.body_high * look.metre, RaidBoardProps.ORDER, true)
 	mat.set_shader_parameter(&"wear", WEAR)
@@ -58,13 +59,6 @@ func _init(p_look: RaidBoardLookData) -> void:
 	_node.material_override = mat
 	_mat = mat
 	add_child(_node)
-
-
-## Makes the next step in which a bonnet folds: all trucks share them. True when all are there.
-static func fold_next() -> bool:
-	if _meshes.size() < FOLDS:
-		_meshes.append(_folded(_meshes.size() / float(FOLDS - 1)))
-	return _meshes.size() == FOLDS
 
 
 ## It stands at `at` (world) with its nose along `way`, at `bulk` of its size; `there`: the container is on it.
