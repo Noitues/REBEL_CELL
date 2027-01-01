@@ -392,7 +392,7 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> float:
 		row.add_child(t2)
 		sub_h = t2.size.y
 	var price: int = int(e["price"])
-	if price > 0:
+	if price > 0 or kind == "op":  # somebody who costs nothing says $0
 		var pr: Label = BRewardLook.text(BCostPen.credit_text(price), Palette.pencil(), PRICE_PX, Palette.PENCIL_THREAT)
 		pr.name = "Price"
 		pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 2.0)

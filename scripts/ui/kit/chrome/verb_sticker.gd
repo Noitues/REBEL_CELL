@@ -189,6 +189,7 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	art_key = p_art
 	_load_art()
 	fill = p_fill
+	ambient_sweep = p_fill != Fill.WHITE  # a way out never shines: a coloured stripe across a word reads as struck out
 	base_size = p_size
 	tilt = p_tilt
 	flat = true

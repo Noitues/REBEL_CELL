@@ -248,6 +248,9 @@ func test_a_locked_photo_says_until_when_and_leaves_its_place_free() -> void:
 	e.position = photo.get_center()
 	view._gui_input(e)
 	assert_eq(view._tip, String(CityView.LOCKED))
+	view.model.free[11] = (view.model.free[view.model.places()[0]] as Dictionary).duplicate(true)  # a deeper site there
+	view.hand.arrange()
+	assert_lt(view.hand.photos[1].area().end.x, view.marks.px(11).x + view.look.coin, "a name beside the sign wins: the photo is on the other side")
 
 
 func test_only_a_tier_3_place_takes_a_power_and_says_which() -> void:

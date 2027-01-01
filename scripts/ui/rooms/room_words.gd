@@ -24,6 +24,10 @@ const PAGE_H := 720.0
 const NOTE := 0.62
 const NOTE_AIR := 0.25
 const RIM := 7
+## The sign of a choice on a room that is chosen: its size, how much larger it beats, and a beat's seconds.
+const ASK := 1.15
+const ASK_BEAT := 0.22
+const ASK_S := 0.9
 
 ## Rooms that say something of their own: id -> word.
 var own: Dictionary[String, String] = {}
@@ -31,6 +35,10 @@ var own: Dictionary[String, String] = {}
 var notes: Dictionary[String, String] = {}
 ## Who waits in a room: id -> name (`WorldRouteView.name_enemies`).
 var names: Dictionary[String, String] = {}
+## A chosen room asks for its second press.
+var asks := false
+var _ask: Control = null
+var _ask_t := 0.0
 var _overlay: StreetRouteOverlay = null
 var _words: Dictionary = {}
 var _signs: Dictionary[String, RoomSign] = {}
@@ -43,6 +51,13 @@ func _init(overlay: StreetRouteOverlay) -> void:
 	name = "RoomWords"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay = overlay
+	_ask = Control.new()
+	_ask.name = "Ask"
+	_ask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ask.z_index = 1
+	_ask.hide()
+	_ask.draw.connect(func() -> void: ChoiceMark.draw(_ask, Vector2.ZERO, ASK * _overlay.size.y / PAGE_H))
+	add_child(_ask)
 
 
 ## The word for a room of `kind` (the overlay's kinds).
@@ -75,7 +90,7 @@ func take(id: String) -> void:
 		(_words[id] as VinylSticker).slam()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _overlay == null or _overlay.data == null or not is_instance_valid(_overlay.rig) or _overlay.intro or not is_visible_in_tree():
 		visible = _overlay != null and not _overlay.intro
 		return
@@ -107,6 +122,7 @@ func _process(_delta: float) -> void:
 				said.append(Rect2(line.position * k, line.size * k))
 	_overlay.wear(worn)
 	_overlay.keep_clear_of(said)
+	_ask_on(seen, delta)
 	if _hot != _overlay.focus:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.REST)
@@ -114,6 +130,19 @@ func _process(_delta: float) -> void:
 		if _words.has(_hot):
 			(_words[_hot] as VinylSticker).set_state(VinylSticker.State.HOVER)
 	queue_redraw()
+
+
+## The sign stands on that upper corner of the chosen room's sticker which is away from its window.
+func _ask_on(seen: Array[String], delta: float) -> void:
+	var id := _overlay.selected
+	_ask.visible = asks and id in seen and _words[id].modulate.a > 0.5
+	if not _ask.visible:
+		_ask_t = 0.0
+		return
+	var box: Rect2 = (_words[id] as VinylSticker).get_transform() * (_words[id] as VinylSticker).body_rect
+	_ask.position = Vector2(box.end.x if float(_sides.get(id, 1.0)) > 0.0 else box.position.x, box.position.y)
+	_ask_t += delta
+	_ask.scale = Vector2.ONE * (1.0 + (ASK_BEAT * maxf(0.0, sin(_ask_t / ASK_S * TAU)) if Motion.animating() else 0.0))
 
 
 ## The lines under the words of rooms new to the player; none over the whole run.
