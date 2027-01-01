@@ -1,5 +1,17 @@
 # Panels: reports to the orchestrator, newest first
 
+## 2027-01-01, finished: the notebooks in the later game: `claude/helper-panels` at e487e38bc
+Base 0ba4a5a98. Pairs in `films/pairs/later_*`, same campaign and state, set up by hand.
+- **13, the level page** is an open notebook. Left the three sets with our pen round the chosen one, under them all the words of the talent under the pointer, no scrolling. Right the wheel. LATER (and DISCARD) left at the foot, CONFIRM right. The white stubs are gone, and no note of the page below can lie over it. **Changed on my own account:** the chosen set lies in its free places at once, each new one outlined, and can still be dragged; CONFIRM is ready without IN ORDER. On a full wheel nothing is laid: the player says which ones go (`later_level_full_wheel_after.jpg`).
+- **14, POSTS:** what a place does is one short whole line. RUN is gone. Whoever ran last has one paper strip at their name: RAN LAST, STAYS, or RAN LAST: ONLY HQ while the way home is open. The refused places then have no GO at all, and no "full" either.
+- **15, levels:** "3 levels to give" at the head of ROSTER, "3 to give" beside LEVEL UP. The sign on every wheel opens that person's pick. Not done: a number on the small sign of the CREW tab.
+- **12, DEFLECT:** the strokes run on a line to 100, so 65 is shorter than 70; the next raid's line says RAID AT 75.
+- **24:** "+3" in pen after the last ticket, in PAUSE and ROSTER.
+
+Checks: precommit, full, against the base: 247 tests, 0 failing, 1 pending (I did not look which). Each point has a test. The panels chapter of the real game ran through without script errors; it opens neither POSTS nor the level page. The level page opened from a photo on the map is covered by `test_level_way`, not by a picture. No full suite.
+Touched outside my files: `talent_wheel_view.gd` (a signal for the sticker under the pointer; a full wheel is no longer scribbled over), and `reason_slip` named on the list in `test_stfx2_every_sticker.gd` of things that are no stickers.
+Older pairs of POSTS, PAUSE, ROSTER and WORKSHOP left the folder for these. I am free.
+
 ## 2026-12-31, finished: the mend on POSTS: `claude/helper-panels` at 781dda64f
 **Take 781dda64f for batch 33, not dac4ca4ab.** Only your two points changed:
 - A place of ours with nobody in it: name, sign and words black, only the photo dashed. Its stub has no lime: that shows that nobody is there. Grey is left for what is not ours yet and for "full".
