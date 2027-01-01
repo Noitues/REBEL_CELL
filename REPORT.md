@@ -1,5 +1,11 @@
 # Reports of the raid-clock helper, newest first
 
+## Later lengths measured at `0e4c89d37`: both under the limit
+
+hold's measure, 24 pictures a second, limit 25 %: MUTINY later 3.4 % light, 0.1 % red. MARKET DAY later 15.4 % light, 0.0 % red. No change to the code. The short "again" length is not measured: the combo film tool does not know it.
+
+Noted for 34: BLIND PANIC's hole and MUTINY's burn stay machine: torn metal, glowing edge, sparks; nothing like a wound. I wait for the joined hash.
+
 ## After 33: two real flashes found and mended, finished at `0e4c89d37`; and what will stand under each name
 
 **`0e4c89d37`** = `b3c8f83d5` plus two commits. Whole raid set on it: 717 tests, 0 failing, 1 pending. It changes only MUTINY and MARKET DAY. Whether `end` takes it into the joined state now or with 34 is your call; if not, MUTINY flickers in 33.
