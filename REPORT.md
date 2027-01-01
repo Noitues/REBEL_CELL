@@ -1,3 +1,18 @@
+# 086eeca94: FINISHED (1 January) - who is bound to a post stays there; for batch 33
+
+One commit, on doors' 77bced6a3 (hub 1ed323f75) merged with my 3d5d2b6c5. **So it brings 3d5d2b6c5 (the campaign remembers what its raids have shown) along; that was not in the hub yet.**
+
+- **Bound:** they cannot be picked up. A press writes "Nell stays at the PISTON GARAGE until this raid is over" beside their photo, in the rules' own words, and START stays. Their photo lies turned away from the start, as for anybody posted elsewhere.
+- **A post refuses:** whoever is in the hand falls back to where they were; the reason is written as before.
+- **Empty ground:** a press puts back who is in the hand. Cards stay in the hand as before.
+- **About START:** I did not see it go by picking somebody up. In the two saved raids with bound people that I opened, START is there when all are bound, and comes only after the last free person has a post when one is free. That second part is the rule and I left it. If doors still sees it go, I need the save.
+
+**Touched outside my files:** `raid_b_crew.gd` (helper 1): the sentence has its own function `bound`; no rule changed. Nothing in _route, _figures, _stage.
+
+**Tests:** 31 scripts, 274 tests, 1 failing: my new one, which looked for START before it had come. Mended in the test; that script then 8 tests, 0 failing. Full suite not run. Not looked at in a picture.
+
+---
+
 # 3d5d2b6c5: FINISHED (31 December) - the campaign remembers what its raids have shown; on hub 32 (9cb1183fc)
 
 **Runend's 36784a73b is merged in** (one commit): it opened the way for the list, I fill it. One conflict, in `raid_live.gd`, kept from both sides. If you join theirs separately, nothing meets.
