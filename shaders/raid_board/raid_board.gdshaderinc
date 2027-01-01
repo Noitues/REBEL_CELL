@@ -166,10 +166,12 @@ vec3 rb_burning(vec3 c, vec2 p, vec2 eye, float wet, float time) {
 	reach *= 1.0 - shade;
 	c *= 1.0 - 0.45 * shade;
 	float broken = rb_broken(p, eye, wet);
-	f = max(f, 0.85 * wet * reach * smoothstep(0.46, 0.6, broken)); // but only in streaks
+	float streak = 0.85 * wet * reach * smoothstep(0.46, 0.6, broken); // but only in streaks
+	float far_wet = smoothstep(0.0, 0.08, streak - f); // far from it only the wet shows it: a grey brown, for dull red on the ground reads as blood
+	f = max(f, streak);
 	f += (broken - 0.5) * mix(0.2, 0.5, wet) * smoothstep(0.06, 0.3, f); // the wet draws it out, the rough scatters it: no bands
 	float grey = min(dot(c, vec3(0.3, 0.5, 0.2)), 0.16);
-	vec3 lit = mix(vec3(1.7, 0.42, 0.15), vec3(4.2, 1.15, 0.16), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
+	vec3 lit = mix(mix(vec3(1.7, 0.42, 0.15), vec3(0.95, 0.68, 0.46), far_wet), mix(vec3(4.2, 1.15, 0.16), vec3(1.9, 1.15, 0.6), far_wet), smoothstep(0.28, 0.42, f)) + vec3(3.3, 1.75, 0.34) * smoothstep(0.58, 0.68, f);
 	return mix(c, c * 0.3 + grey * lit, smoothstep(0.08, 0.2, f));
 }
 
