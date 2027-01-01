@@ -22536,6 +22536,12 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
 
+## 2027-01-01: What holds, last round for batch 35
+- **Dust** is the old one with its ink line and separate lumps after all (flat without ink read as a smear); no cloud is cut straight at its side.
+- **Limbs in foam** sink in again, nobody stands on it in cuffs. Who only stands in it while a blow is on its way shows its thighs and no feet (SEAT, SEAT_SUNK, SEAT_DRAGS in hold.tres); the dent round a tall machine is as wide as its stance, with its lip.
+- **CRUSH:** the star beside the container's edge; sparks longer, all one way.
+- **Print** takes its ink unevenly, with gaps. SKIP and KEEP NOTHING are 54, between a page's ways and its act. A combo's name keeps clear of raised arms and then hangs lower, clear of the evidence.
+
 ## 2027-01-01: What holds, third round (blind round: 8 of 12)
 - **Dust** has its old flat look again, without an ink line; round a burst roadblock it wraps the bumper. The star stands before everything, where the bumper meets the wall, and sparks fly on ahead of the blow. Where it burns no dust rises.
 - **Burnt ground** is the old fine char; a few cracks glow. No plates.

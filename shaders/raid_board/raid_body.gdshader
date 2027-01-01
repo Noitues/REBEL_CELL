@@ -19,6 +19,7 @@ uniform float foamed = 0.0; // so high (shares of its height) the foam clings to
 uniform vec3 foam_tone : source_color = vec3(0.82, 0.97, 0.93);
 uniform float charred = 0.0; // so high fire has left soot on it
 uniform float sunk = -100.0; // what stands in the foam does not show
+uniform float seat = 0.0; // whom foam holds is drawn so much nearer (world units): its thighs show, down to where they go in
 uniform float blink = 0.0; // its lamps blink
 uniform float dark = 0.0; // 1: its lamps are off
 uniform mat4 from_world = mat4(1.0); // world -> the figure as it stands, for what stands in the foam
@@ -56,10 +57,7 @@ void vertex() {
 	up = fig.y;
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	far = CUSTOM0 / vec4(vec3(high), 1.0);
-	VERTEX += inverse(mat3(MODEL_MATRIX)) * pushed;
-	vec4 place = VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
-	place.z += rb_limb_over(foamed);
-	POSITION = PROJECTION_MATRIX * place;
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * (pushed + INV_VIEW_MATRIX[2].xyz * seat);
 }
 
 vec3 hash3(vec3 p) {
@@ -81,21 +79,18 @@ vec2 patches(vec3 p) {
 }
 
 // Paint `c` with the foam that clings there: lumps that climb higher on what looks up, torn and inked where they end, wet metal over them.
-vec3 clung(vec3 c, vec3 eye) {
+vec3 clung(vec3 c) {
 	vec2 lump = patches(own * vec3(11.0, 9.0, 11.0) + 1.3);
 	float top = foamed * (0.45 + 0.8 * rb_noise(own.xz * 6.0 + own.y * 2.0) + 0.35 * lump.x + 0.25 * step(0.55, way.y));
 	float over = up - top, thin = max(0.015, fwidth(up) * 2.0);
 	if (over > thin) return over < thin + 0.07 * lump.x ? c * 0.5 : c;
 	if (over > 0.0) return foam_tone * vec3(0.05, 0.1, 0.13);
 	float lit = dot(way, normalize(vec3(-0.5, 0.75, 0.42))) + (lump.x - 0.5) * 0.5;
-	if (over > -0.05 - 0.04 * lump.x) return foam_tone * (way.y > -0.2 ? vec3(1.2, 1.2, 1.17) : vec3(0.5, 0.64, 0.68)); // the lip it has pushed up round itself
-	if (over > -0.09 - 0.05 * lump.x) return foam_tone * vec3(0.3, 0.44, 0.49); // and that one's shadow
-	if (abs(dot(way, eye)) < 0.3) return foam_tone * vec3(0.42, 0.57, 0.62); // the limb under it: a soft edge
-	return foam_tone * (lit > 0.55 ? vec3(1.12, 1.12, 1.1) : (lit > 0.05 ? vec3(0.66, 0.79, 0.82) : vec3(0.27, 0.41, 0.46)));
+	return foam_tone * (lit > 0.55 ? vec3(1.12, 1.12, 1.1) : (lit > 0.05 ? vec3(0.66, 0.79, 0.82) : vec3(0.27, 0.41, 0.46))) * (over > -0.03 ? 0.8 : 1.0);
 }
 
 void fragment() {
-	if (up < rb_limb_ends(sunk, foamed) || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
+	if (up < sunk || (seen < 1.0 && rb_unseen(FRAGCOORD.xy, seen)) || rb_decked(at, deck, deck_size.x, deck_size.y)) discard;
 	float left = rb_left(fig, gone_way) - gone;
 	if (gone > 0.0 && left < 0.0) discard;
 	vec3 col;
@@ -166,7 +161,7 @@ void fragment() {
 		}
 		vec3 tube = rb_neon(side > 0.0 ? 0.1 : 0.6) * (1.0 - abs(shop.w));
 		paint += tube * (0.03 + min(bare, vec3(0.12)) * 0.55) * step(0.52, abs(side)) * step(way.y, 0.6) * (0.35 + 0.65 * step(0.5, edge)) * 0.6 * neon * (1.0 - rb_dark(at.xz)) * (1.0 - hot);
-		if (foamed > 0.0) paint = clung(paint, normalize(INV_VIEW_MATRIX[2].xyz));
+		if (foamed > 0.0) paint = clung(paint) * (up < sunk + 0.05 ? 0.42 : 1.0);
 		col = mix(paint, paint * 0.95 + bare * 0.06 + vec3(1.0, 0.56, 0.2) * 0.7 * smoothstep(0.5, 0.75, edge) * step(-0.2, -way.y) + fire_color * (0.05 + 0.08 * sin(rc_time(TIME) * 11.0 + at.x)) * max(0.2, -way.y + 0.8), hot);
 		vec3 eye = INV_VIEW_MATRIX[2].xyz;
 		vec3 beyond = normalize(vec3(-eye.x, 0.55 * length(eye.xz), -eye.z)); // who burns has the fire behind it: a warm rim on what looks away from us

@@ -31,6 +31,7 @@ uniform vec3 burst = vec3(0.0, 0.0, 0.0001); // where it burst (world x, z) and 
 uniform float crown = 0.0; // so high (world units)
 uniform vec2 shut = vec2(0.2, 0.6); // from when to when it closes round the legs of what stands in it
 uniform float hollow = 0.6;
+uniform float stance = 1.9; // so much wider is the dent of a tall one than deep: its legs stand apart
 uniform vec2 mound = vec2(0.31, 0.19); // so high (shares of its reach) it is pushed up round a tall machine and a low one
 uniform float heaped = 1.1; // so much higher it stands behind a machine, pressed up against it (share of its height)
 uniform float knee = 0.2; // how high it stands round a tall one (share of its reach)
@@ -230,7 +231,10 @@ void fragment() {
 	float near = 9.0, out_there = smoothstep(18.0, 62.0, UV.y);
 	col *= mix(vec3(1.0), vec3(0.74, 0.85, 0.88), floor(out_there * 3.0 + 0.5) / 3.0 * (1.0 - 0.6 * young) * (1.0 - glows)); // brightest where it burst
 	for (int i = 0; i < 12; i++) {
-		if (stands[i].z > 0.0) near = min(near, distance(at.xz, stands[i].xy) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
+		if (stands[i].z <= 0.0) continue;
+		vec2 o = at.xz - stands[i].xy, across = normalize(INV_VIEW_MATRIX[0].xz);
+		o -= across * dot(o, across) * (1.0 - 1.0 / mix(1.0, stance, stands[i].w)); // a tall one stands with its legs apart: each goes in there
+		near = min(near, length(o) / (stands[i].z * shuts * mix(low_hollow, 1.0, stands[i].w)));
 	}
 	if (near + grain * 0.5 < 1.35) col *= near + grain * 0.5 < 0.9 ? vec3(0.42, 0.5, 0.54) : vec3(0.68, 0.74, 0.77); // pressed in by who stands there, in its shadow
 	else if (near + grain * 0.6 < 1.62 && lit > 0.2 && glows <= 0.0) col = mix(col, tone * 1.16, 0.6); // and the lip it has pushed up

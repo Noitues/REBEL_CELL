@@ -314,9 +314,9 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 	if not q.has("scraped") and shut > 0.0:  # its edge scrapes over their armour
 		q["scraped"] = true
 		var edge := node.position - to.x * _size(q).x * 0.4 + to.z * _size(q).y * 0.5 + Vector3.UP * high * 0.25
-		_props.debris.flash(edge + _props.facing.z * high * 1.6 - _props.facing.y * high * 0.5, SCRAPES_ON, look.impact, _props.facing.z)
-		_props.debris.sparks(edge, SPARKS_ON, to.z - to.x * 0.4, 1.0)
-		_props.debris.sparks(edge + to.z * _size(q).y * 0.3, SPARKS_ON / 2, to.z, 0.6)
+		_props.debris.flash(edge + _props.facing.z * high * 1.6 - _props.facing.y * high * 0.5 + to.z * high * 0.2, SCRAPES_ON, look.impact, _props.facing.z)
+		_props.debris.sparks(edge, SPARKS_ON, to.z - to.x * 0.4, 0.45)  # one way, all of them
+		_props.debris.sparks(edge + to.z * _size(q).y * 0.3, SPARKS_ON / 2, to.z - to.x * 0.4, 0.3)
 	if not q.has("fallen") and shut >= 1.0:
 		q["fallen"] = true
 		var middle := _props.world(spot(e))

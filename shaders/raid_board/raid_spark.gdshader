@@ -8,7 +8,7 @@ uniform float age = 0.0; // seconds
 uniform float life = 0.8; // the longest one's
 uniform float fall = 260.0; // world units a second, each second
 uniform float wide = 0.2; // world units
-uniform float tail = 0.055; // seconds of its way that shine
+uniform float tail = 0.09; // seconds of its way that shine
 uniform vec3 tone : source_color = vec3(1.0, 0.8, 0.5);
 uniform vec3 ember : source_color = vec3(1.0, 0.35, 0.05);
 varying float cooled;
