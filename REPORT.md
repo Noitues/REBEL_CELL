@@ -2,6 +2,29 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 32. Your six small things on end's joined board: work `c6b44f722`
+
+Starts from end's `132eba053` (hub, answer, hold, walls, speed; its message says WIP, and it was their newest when I finished). One file had a real conflict, where roadblocks lie; I kept end's version and moved my clearance into it.
+
+Pairs, before and after: `films/pairs/small_1_*`, `small_2_*`, `small_3_*`. One more: `films/map_small_last_turn_later.jpg`.
+
+1. **Red route:** 1.6 times as wide, dark edge, larger head and dots. The streets under it and beside it are dimmer.
+2. **The site's sign** stands clear of all roadblocks in these stills, crosshair included, with the pointer to its corner. It may go up to one and a half of its widths. If it has to move, it also keeps streets free where a roadblock may still come. The route's head stops before a roadblock.
+3. **The plate** keeps 18 px to the cards in the hand.
+4. **LAST TURN** is half as large again and bolder, same place.
+5. **Crowds:** no sign lies on another. They stand beside each other or carry a number. A test checks every fourth frame of six raids. Where the large first sign would hide a piece of ours, it is drawn no larger than the others.
+6. **Colour:** away from the game the city keeps 0.8 of its colour (was 0.45). To keep that from going muddy I also gave it a little light, 0.38 instead of 0.33. That is more than you asked for; it is one number, `floor_away`.
+
+**What I see myself:** in the last turn the rings that run in on the site pass over the end of the nearest roadblock. In the crowd round the COMMANDER the signs stand close, the white edges nearly touch.
+
+**For end:** `test_no_bare_sort_on_id_arrays` fails on your `tools/raid_board_lab/raid_cost.gd` (two bare `.sort()`). I left your file alone. I changed your `test_raid_board_bars.gd` in one line: its own calculation has the new clearance too.
+
+**For whoever joined the hand:** since the join the cards in my stills count up to 10 (JAM, FOAM, CAR FIRE, BLACKOUT); before it they were at 1 to 3 at the same moments. I have not looked into why. It may be my capture tool.
+
+**Checks on `c6b44f722`:** raid, world and city regression: 541 of 542, the one failure is the one above. Joined game played through for the stills: no script error. Not run: the pre-commit check, the full suite, the content validation. Signs in motion not watched, real graphics card not measured. Finding the sign's place looks at more places than before, once a raid; I have not measured how long that takes.
+
+**KEY, not for critics:** before (`eff451274`) = small_1_b, small_2_a, small_3_b. After = small_1_a, small_2_b, small_3_a. The card counts differ between the two, see above.
+
 ## 31. Chevrons, light that follows the game and your five points: work `eff451274`, for batch 32
 
 On hub `3aed80c93` (merged in plainly). Three pairs: `films/pairs/light_1_*`, `light_2_*`, `light_3_*`.
