@@ -58,6 +58,16 @@ addons/gut/             GUT 9.x
 | `Fx` | Screen effects (respecting reduce-effects and the flash limiter) |
 | `Dialogue` | Speaker names and corporation / class lines |
 
+### The start
+The main scene is `scenes/b/start.tscn` (`GameStart`): it shows the living city from the title's stand and reads `b_game.tscn`, that is the whole game, on a
+thread; then `BGame` takes over and the World stays as it is. The game's content (`ContentRegistry`) is read on a thread after that, or when somebody asks.
+- **A class named in code is read together with everything it names.** So what the autoloads, `World`, `TitleCity` and `GameStart` name is read before the first
+  picture. They ask for the rest by name: `ScriptKind.is_a(node, &"HudBar")` instead of `is`, `load(PATH)` instead of `Class.new()`, `ExitJobs.add` for what has to
+  end before the program does, constants both sides need in a small file of their own (`RaidBoardShaders`, `CityLuck`, `OpenModals`, `BSlotFiles`).
+- `World.street`, `.raid` and `.hall` are therefore typed `Node3D`; give a local variable its type by hand (`var plan: WorldStreetPlan = world.street.plan`).
+- `tests/unit/test_start_is_small.gd` counts those lines and says by which way a heavy class came in.
+- Times stand in the log after `START`. `-- --at-once` starts without the city before the game, for comparison.
+
 ## 4. Randomness
 - One campaign seed. Core code receives the RNG it needs as a parameter; it never calls global `randi()` / `randf()`.
   Stream state is saved with the campaign (the Campaign B streams below).

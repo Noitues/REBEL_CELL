@@ -22470,3 +22470,9 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **No sentences as hints in the raid** (designer's ruling of 29 December, confirmed against three lines the orchestrator had ordered by mistake): the bar gets its name, EVIDENCE, and signs, nothing else (batch 33).
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
+
+### 2027-01-01: The start shows the city first and reads the game on a thread (ordered by the orchestrator, built by "world")
+- New main scene `scenes/b/start.tscn`. Before the first picture 37,000 lines are read instead of 247,000; how, and the rule that keeps it so: TECH_SPEC, "The start".
+- The content is no longer read in `ContentRegistry._ready`, but after the title's city or when first asked for.
+- Measured without a card, exported: the city after 4.1 s instead of 9.7; the title's words after 17.4 s instead of 9.7, because drawing and reading share the
+  processor there. **Open until a real card has been measured:** whether the words come later there too. Back to the old start: `run/main_scene` in project.godot.

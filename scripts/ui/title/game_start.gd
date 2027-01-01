@@ -16,6 +16,7 @@ const SHARE := 0.25
 
 var city: TitleCity
 var _reads := false
+var _leaves := false  # the window was closed
 var _last := 0  # microseconds: when the last picture was begun
 static var _said := {}
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_last = Time.get_ticks_usec()
 	_reads = ResourceLoader.load_threaded_request(GAME) == OK
 	if _reads:
+		get_tree().auto_accept_quit = false
 		set_process(true)
 	else:
 		_go_on()
@@ -78,13 +80,19 @@ static func _say(what: String) -> void:
 
 func _go_on() -> void:
 	var game := (ResourceLoader.load_threaded_get(GAME) if _reads else load(GAME)) as PackedScene
+	if _reads:
+		get_tree().auto_accept_quit = true
 	_reads = false
+	if _leaves:
+		get_tree().quit()
+		return
 	get_tree().change_scene_to_packed(game)
 	ContentRegistry.ahead()  # the title does without it, a campaign does not
 
 
-## The window is closed before the game is there: the reading has to end first, or the engine goes down under its own thread.
-func _exit_tree() -> void:
-	if _reads:
-		_reads = false
-		ResourceLoader.load_threaded_get(GAME)
+## The window is closed before the game is there: it goes at once, the program ends when the reading does. Ended under it, the engine reports every
+## file that was still open as broken; waited for while it closes, the reading never ends.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _reads:
+		_leaves = true
+		get_window().mode = Window.MODE_MINIMIZED
