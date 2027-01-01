@@ -2,6 +2,16 @@
 
 The person who owns this project has agreed to reports being written here. Critics: do not read this file, it holds the keys to the letters.
 
+## 34. The five small points, on end's finished board: work `28b56a595`
+
+End told me their joined board is finished, `eb87ef0fc`; that is merged in here, without conflicts. This replaces the hash in report 33; the five points themselves are as described there. If you meant another hash, tell me and I merge that.
+
+**Checks on `28b56a595`:** raid, world and city regression 549 of 549. Joined game played through: no script error. Not run: the pre-commit check, the full suite, the content validation. Signs in motion not watched; no real graphics card measured.
+
+Stills taken again on it, same names, 1920x1080: `films/map_34_planning.jpg`, `map_34_first_turn.jpg`, `map_34_last_turn.jpg`, `map_34_last_turn_later.jpg`. The cards count 1 to 3 again: end found that the card showed the mast's shared free traps as its own number, and fixed it.
+
+One thing to judge in the last turn: Ozzy's light stands between the two JAM stickers and crosses the cyan street there. It covers nothing you named, but it is further from the site than before.
+
 ## 33. Your five small points for 34: work `c8009ecc2`, built ahead on end's unfinished board
 
 You have not named end's finished hash yet, so this stands on their `639b6d3a4` (WIP). When you name it I merge that in; it should be a small step. Nothing here is meant for 33.
