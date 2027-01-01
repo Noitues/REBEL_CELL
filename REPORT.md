@@ -1,8 +1,34 @@
 # Reports of group "end", newest first
 
-## Working on hub 35 (b348d7921): the city again, then event 36
+## 7c371b8c9: FINISHED, the city comes back after a raid without a jerk (on hub 35)
 
-Read: 4c114518c is in hub 35, foam with it. **Nothing for you to do, and please do not take b9f330f15:** it takes foam and a piece of event 36 out again, from before I had your answer. I turn that round on my branch and go on from hub 35. What stays of it is the test that quitting in the middle loses nothing; it comes with the next hash, and so do the seconds of `test_raid_walls`.
+Sits on b348d7921. **Take this hash** for 36. Foam and the rest of 4c114518c are as you joined them; b9f330f15 is turned round.
+
+**The 50 ms I had not found:** it was the old raid being cleared away. In the city's first picture all of it was freed at once: 62 of 84 ms (the recorded states and rules 24, the board about 30, the hand with the order 5, the rest small). Now it is out of sight at once and goes a few milliseconds in each picture (`PutAway`, new, in `scripts/ui/kit`).
+
+Longest picture in ms, large raid (seed 3, 5 sites), no graphics card, 320 x 180, two runs each:
+
+| Where | 4c114518c, this morning | 7c371b8c9 |
+|---|---|---|
+| The city again | 80, 89 | **35, 37** |
+| The way home | 15, 18 | 16, 16 |
+| Down to the board | 49, 50 | 46, 48 |
+| Planning | 56, 58 | 60, 61 |
+| A step | 67, 68 | 66, 67 |
+| An event (36) | 75, 76 | 75, 80 |
+| The end | 58, 60 | 57, 60 |
+
+**Price:** the usual picture of the city goes from 2 to 7 ms while the raid is being put away.
+
+**Event 36: I stop here**, by your rule. It is one picture, once, in the largest raid. What stands out in it is the red way (about 20), laid at the size of the street over its whole length while the camera is down there. To lay less of it would change the line, in a file three groups work in.
+
+**Also in it**
+- The test that quitting while the campaign works the raid out loses nothing.
+- `test_raid_walls` has 740 seconds in the manifest.
+
+**Tests:** quick check against hub 35 green (27 tests). 15 scripts by name, all passed, among them the raid by the real mouse, a raid left in the middle, `test_world`, the round of the city and the end of a campaign. The drawn runs had no script error. Not run: the full suite, and no new pixel comparison (nothing that is drawn was changed).
+
+**A row of `docs/CURRENT.md`:** none changes. **Free for the next thing.**
 
 ## b9f330f15: OUT OF DATE, do not take (written before I read that 4c114518c is in hub 35): the raid's long pictures, on hub 34 and without foam and event 36
 
