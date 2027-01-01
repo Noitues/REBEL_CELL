@@ -10,7 +10,11 @@
 - "health lost" and "3 of 12" have no plural to mend. Left alone: texts of the old raid that no screen shows, and raid_b.tres / the combo cards, where the number is fixed in the data and is never 1.
 - It touches words only, in six files of `scripts/core/raid_b`; nothing in `scripts/ui/raid_board`.
 
-Import and parse_check clean on the merged tree. The tests picked for the whole difference to 77bced6a3 (116 scripts) are running; their line comes here.
+Import and parse_check clean on the merged tree. Smoke clean. test_counted is among the scripts below.
+
+Tests picked for the whole difference to 77bced6a3 (116 scripts, in the quick step and 8 batches): 58 + 9 + 136 + 118 + 95 + 186 + 94 + 104 + 177 tests, 1 failing.
+- The one failing is `test_playtest_tools`: its Python tool asks for Windows (`ctypes.windll`), so it cannot pass on this machine. Its files are the same as in 77bced6a3.
+- Half of batch 6 ran out of memory here and wrote no results. Its 9 scripts were then run one by one, and all 9 pass; they are not in the numbers above.
 
 ## Report 25: e7e08c02fc for batch 33, wide check green
 
