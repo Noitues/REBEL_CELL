@@ -22596,7 +22596,7 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 
 ## 2027-01-01: Nothing of a raid waits for one thread for long (group end)
 - What the campaign makes of a raid (`RaidBVerdict`) is worked out beside the picture while the board still shows how it ended; the campaign's move takes it over if it is about the very same moves, else it works it out at once as before. The result is the same either way. Nothing of it is saved.
-- The houses of the sites are made one a picture while the order lies over the city (`RaidHousesAhead`), with the folded bonnets of a truck in a container. The board is set up in one picture and the map begins to tip in the next. After a raid the board is put away in one picture and the raid itself in the next.
+- The houses of the sites are made one a picture while the order lies over the city (`RaidHousesAhead`), with the folded bonnets of a truck in a container. The board is set up in one picture and the map begins to tip in the next.
 - START no longer works out what the best roadblock of a planning would have gained: nothing of a roadblock stays after a raid, so nobody read it. `RaidB.start()` still does for whoever compares with the browser build.
 - The board waits a picture or two for foam that is still being shaped beside the picture, instead of shaping it a second time at once.
 - The first music makes the other pages' beds beside the picture as well.
