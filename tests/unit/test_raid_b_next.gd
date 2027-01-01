@@ -140,6 +140,6 @@ func test_only_our_second_raid_has_less_evidence_than_the_browsers() -> void:
 	var ours := RaidBNextCheck.RULES.wave_evidence
 	for kind in ours.size():
 		if kind == 1:
-			assert_lt(ours[kind], RaidBNextCheck.BROWSER_EVIDENCE[kind], "the second raid is easier")
+			assert_lt(ours[kind], RaidBNextCheck.RULES.wave_evidence_before[kind], "the second raid is easier")
 		else:
-			assert_eq(ours[kind], RaidBNextCheck.BROWSER_EVIDENCE[kind], "kind %d" % kind)
+			assert_eq(ours[kind], RaidBNextCheck.RULES.wave_evidence_before[kind], "kind %d" % kind)
