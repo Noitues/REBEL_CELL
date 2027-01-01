@@ -1,5 +1,21 @@
 # World: reports (newest first)
 
+## a7b0d471a - FINISHED, for batch 34: the start on hub 33 (4e4bc53d4) (2027-01-01)
+
+The old start is the default. The cuts are in, the new start is behind `city_first` / `-- --on-a-thread`, and `python tools/start_minute.py` is ready for the designer.
+
+- **Merging hub 33:** one conflict, `city_view_ground.gd` (your `_thick` kept, it asks `CityLuck` now). The `Node3D` types broke one line, in `test_world_route.gd`; mended. After that
+  every script parses, and `test_start_is_small` still passes.
+- **Fast tier in parts, 3 at a time: 503 scripts, 501 pass.** `test_city_pg2` and `test_playtest_tools` fail, the same two that failed on untouched 9cb1183fc in this container.
+  I did not run them on untouched 4e4bc53d4.
+- **Started for real, both ways:** the title stands, and 75 s later the five other pages I asked about are loaded, no errors.
+- **You may see red lines in `start_minute.log`** ("Could not resolve external class member", `b_end.tscn`): the measuring ends the game one second after the words, while it is still
+  loading its other pages. They do not come when the game is left running. `start_minute.txt` is not touched by it.
+- **start_minute here:** 6 min 25 s, longer than yesterday's 3:44. This container is slower today: yesterday's c7504bd44 takes as long on it (old way 31.9 s; merged 30.2 and 30.7).
+  Without a card: city 18 s sooner, words 29 s later. The two-minute limit on the designer's computer is still a guess, and Windows is untried.
+
+**Not checked:** the full tier, `whole_loop`, a Windows export, a real card.
+
 ## c7504bd44 - your points 2 and 3 are ready; still on hub 32, NOT the hash to join (2027-01-01)
 
 Waiting for the name of hub 33; then I merge it, mend the types and run the fast tier in parts. That hash is the one for 34.
