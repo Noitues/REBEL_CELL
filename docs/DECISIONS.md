@@ -22479,3 +22479,7 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **No sentences as hints in the raid** (designer's ruling of 29 December, confirmed against three lines the orchestrator had ordered by mistake): the bar gets its name, EVIDENCE, and signs, nothing else (batch 33).
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
+
+## 2026-12-31: A change of the rules is tried on real saves (orchestrator, for everybody; helper 1)
+- Whoever changes a rule or a number of the raid or the fight tries the real saves of the batches before (`tests/fixtures/raid_b/saved_in_batch_*.json`) and adds one: `tools/raid_b/record_save.gd`. The 2026-10-05 ruling (saves need not be compatible) stays for a new save format; it is no leave to close them by accident.
+- `test_saves_go_on` finds every campaign save under `tests/fixtures`, opens it as the game does, makes one more move, and saves and opens it again. A save older than format 7 has to be refused as too old.
