@@ -121,6 +121,8 @@ var inputs: Array = []
 ## The waiting raid as far as the player has come in it, when they left it in the middle (`RaidLive.left_off`): {"moves": the moves as JSON, "asked"}; empty:
 ## not begun. No input of the campaign: that is the whole raid, once it is over.
 var raid_left: Dictionary = {}
+## What comes of a raid that is over and not yet handed over, worked out beside the picture (`RaidBFought.look_ahead`); null: nobody asked. Never saved.
+var raid_beside: RaidBAside = null
 ## The combos and kinds of traps its raids have shown: later they are shown shorter. Pictures only: no rule reads it, and it is no part of the digest.
 var raid_seen: Array[String] = []
 ## The session log (PORT_SPEC 13): one plain record per input {n, move, ok, why, screen, heat, credits, hq, raids},

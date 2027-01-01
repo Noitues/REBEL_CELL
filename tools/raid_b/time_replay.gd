@@ -62,7 +62,7 @@ func _kept(g: BCampaignSession, next: RaidBNext, raid: RaidB, now: RaidBWaiting,
 	var then := reads.following(g, next.rules.last_kind)
 	var order := next.order(next.ground.the_city(), after.stand, then.kind, then.hard)
 	var keep := RaidBKeep.new(next.ground, numbers, raid.state.rules, after, order, 0, raid.state.map)
-	return [] if keep.offers.is_empty() else [{"do": RaidBFought.KEEP, "work": keep.offers[0].at}]
+	return [] if keep.offers.is_empty() else [{"do": RaidBVerdict.KEEP, "work": keep.offers[0].at}]
 
 
 ## The sites are ours again, our HQ is whole, and the last kind of raid is called.

@@ -22,6 +22,7 @@ const BOOK := RaidBoardBook.PATH
 
 var gs: BCampaignSession
 var trip: RaidFromCity
+var _looked_at := -1  # with so many moves the campaign was asked what comes of it
 var waits: RaidBWaiting
 var _page: BCityPage
 var _panels: RaidPanels
@@ -133,6 +134,8 @@ func _announce() -> void:
 	trip.over.connect(_over)
 	trip.at_the_posts.connect(_at_the_posts)
 	trip.live.noted.connect(func() -> void: noted.emit(trip.live.left_off()))
+	trip.live.noted.connect(_look_ahead)
+	trip.live.finished.connect(_look_ahead)
 	trip.seen = gs.raid_seen.duplicate()
 	trip.live.saw.connect(saw.emit)
 	_page.round.free.connect(ended.emit.bind(false), CONNECT_ONE_SHOT)
@@ -148,7 +151,15 @@ func _at_the_posts() -> void:
 	var book := trip.live.model.book
 	_panels = RaidPanels.mount(trip, trip.board, func(_mode: StringName) -> PanelFacts: return RaidPanelFacts.of(gs, _page.facts, book))
 	noted.emit(trip.live.left_off())
+	_look_ahead()
 	at_the_posts.emit()
+
+
+## The raid is over while its board still stands: the campaign works out meanwhile what comes of it.
+func _look_ahead() -> void:
+	if trip.live.raid.state.phase == RaidBState.Phase.DONE and trip.live.moves.size() != _looked_at:
+		_looked_at = trip.live.moves.size()
+		RaidBFought.look_ahead(gs, RaidBFought.moves_of(JSON.stringify(trip.live.moves)))  # as they will be handed over
 
 
 ## [kind, hard] of the raid after this one.

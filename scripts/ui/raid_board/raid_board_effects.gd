@@ -438,13 +438,24 @@ func _swarm(mesh: Mesh, shader: Shader, count: int, over: int = OVER) -> Diction
 	return {"node": node, "mm": mm, "mat": mat, "age": 0.0, "dying": false, "left": GONE}
 
 
-## Frame `f` will be shown soon: works out beside the picture what takes long.
+## Frame `f` will be shown soon: works out beside the picture what takes long. Whether it is there: `is_ready`.
 func expect(f: Dictionary) -> void:
+	if (f["foams"] as Array).any(func(z: Dictionary) -> bool: return not _foams.has(int(z["at"])) and _is_shaped(z)):
+		return  # asked already
 	_forget()
 	for z: Dictionary in f["foams"]:
 		if not _foams.has(int(z["at"])) and _shapes.is_empty():
 			var shape := RaidBoardFoamShape.new(look, model.corners[int(z["at"])], _points(z["area"], look.foam_step), func(far: float) -> float: return takes("FOAM", far))
 			_shapes = {"at": z["at"], "area": z["area"], "shape": shape, "task": WorkerThreadPool.add_task(shape.make, true, "Foam of a raid")}
+
+
+## Whether nothing is being worked out for a frame to come.
+func is_ready() -> bool:
+	return _shapes.is_empty() or _shapes.has("foam")
+
+
+func _is_shaped(z: Dictionary) -> bool:
+	return not _shapes.is_empty() and _shapes["at"] == z["at"] and _shapes["area"] == z["area"]
 
 
 ## The foam that was worked out ahead becomes a body, in a picture in which nothing else happens.
@@ -459,7 +470,7 @@ func _foam_of(shape: RaidBoardFoamShape) -> RaidBoardFoam:
 
 ## The foam that was got ready for `z`, null: none.
 func _ready_for(z: Dictionary) -> RaidBoardFoam:
-	if _shapes.is_empty() or _shapes["at"] != z["at"] or _shapes["area"] != z["area"]:
+	if not _is_shaped(z):
 		return null
 	WorkerThreadPool.wait_for_task_completion(_shapes["task"])
 	var foam: RaidBoardFoam = _shapes.get("foam", null)

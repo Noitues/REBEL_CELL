@@ -145,3 +145,28 @@ func test_a_raid_is_held_when_everything_was_burned() -> void:
 	assert_eq(RaidBCampaign.grade_of(after), BCampaignRaid.GRADE_HELD, "the site is lost in every raid")
 	after.stand.hq = 0
 	assert_eq(RaidBCampaign.grade_of(after), BCampaignRaid.GRADE_OVERRUN)
+
+
+func test_worked_out_beside_the_picture_it_is_the_same_campaign() -> void:
+	var played := _played()
+	var moves := RaidBFought.moves_of(JSON.stringify(played[1]))
+	var was := _told(_g)
+	RaidBFought.look_ahead(_g, moves)
+	assert_eq(_told(_g), was, "asking changes nothing")
+	var ahead := _g.raid_beside
+	assert_true(ahead.is_busy())
+	assert_true(_g.move(_as_move(played[1]))["ok"])
+	assert_false(ahead.is_busy(), "the answer was taken")
+	assert_null(_g.raid_beside)
+	var plain := _campaign()
+	assert_true(plain.move(_as_move(played[1]))["ok"])
+	assert_eq(_told(_g), _told(plain))
+
+
+func test_what_was_worked_out_for_other_moves_does_not_count() -> void:
+	var played := _played()
+	RaidBFought.look_ahead(_g, RaidBFought.moves_of(JSON.stringify(played[1].slice(0, -1))))
+	assert_true(_g.move(_as_move(played[1]))["ok"], "not the answer to the raid that was not over")
+	var plain := _campaign()
+	plain.move(_as_move(played[1]))
+	assert_eq(_told(_g), _told(plain))
