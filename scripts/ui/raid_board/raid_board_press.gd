@@ -48,7 +48,8 @@ func shown(_before: Dictionary, frame: Dictionary, _jump: bool) -> void:
 		if not ready.any(func(q: Dictionary) -> bool: return int(q["trap"]) == corner):
 			corner = -1
 			press.wipe()
-	elif learns and not ready.is_empty():
+			view.event.learn(PRESS)
+	elif learns and not view.event.seen.has(PRESS) and not ready.is_empty():
 		learns = false
 		corner = int(ready[0]["trap"])
 		_at = Vector2.INF

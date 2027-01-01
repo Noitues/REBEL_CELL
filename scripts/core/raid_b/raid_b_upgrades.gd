@@ -35,9 +35,10 @@ func won_site(wins: RaidBWins, tier: int) -> void:
 
 
 ## Lays out what there is to choose from, when a pick is due and nothing lies there yet. Returns whether there is anything.
-func deal(stand: RaidBStand, wins: RaidBWins) -> bool:
+## `plain`: only what a campaign may open with (`RaidBAfterData.first_words`).
+func deal(stand: RaidBStand, wins: RaidBWins, plain: bool = false) -> bool:
 	if wins.owed > 0 and wins.offer.is_empty():
-		wins.offer = _drawn(stand, RaidBDice.new(stand.campaign_seed * 53 + wins.kind * 11 + wins.dealt * 3 + 7))
+		wins.offer = _drawn(stand, RaidBDice.new(stand.campaign_seed * 53 + wins.kind * 11 + wins.dealt * 3 + 7), plain)
 		wins.dealt += 1
 	return not wins.offer.is_empty()
 
@@ -75,8 +76,8 @@ func _owe(wins: RaidBWins, picks: int) -> void:
 
 
 ## One we do not have and one we have, if there are such, and the rest from both.
-func _drawn(stand: RaidBStand, dice: RaidBDice) -> PackedStringArray:
-	var fresh := Array(data.upgrades).filter(func(k: String) -> bool: return not stand.upgrades.has(k) and _useful(k, stand.crew))
+func _drawn(stand: RaidBStand, dice: RaidBDice, plain: bool) -> PackedStringArray:
+	var fresh := Array(data.upgrades).filter(func(k: String) -> bool: return not stand.upgrades.has(k) and _useful(k, stand.crew) and (not plain or data.first_words.has(k)))
 	var more := kinds(stand).filter(func(k: String) -> bool: return stand.upgrades.count(k) < rules.ranks)
 	fresh = dice.deal(fresh, fresh.size())
 	more = dice.deal(more, more.size())

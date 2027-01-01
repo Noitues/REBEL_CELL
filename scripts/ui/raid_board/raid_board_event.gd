@@ -3,6 +3,9 @@ extends RefCounted
 ## What of a frame is an event: whether the camera goes down for it, which cue list it plays, what the camera frames, and who has priority when
 ## several things happen at once. Rules only, no node and no camera: the view asks, and does it.
 
+## Something was shown for the first time in this campaign; `all`: what it has seen by now.
+signal learned(all: Array[String])
+
 ## A combo's close look may be this much wider: it is about more than one of them.
 ## A list of this end is for a container that puts out only those who stand streets away.
 const FAR := "_FAR"
@@ -174,8 +177,22 @@ func took(q: Dictionary, now: Dictionary) -> void:
 		_told[q["name"]] = true
 	if q["what"] != CARD and (q["dives"] or q["what"] == NAME):
 		_spent = int(now["round"])
-	if String(q["name"]) != "" and not seen.has(String(q["name"])):
-		seen.append(String(q["name"]))
+	learn(String(q["name"]))
+
+
+## `what` has been shown in this campaign from now on.
+func learn(what: String) -> void:
+	if what != "" and not seen.has(what):
+		seen.append(what)
+		learned.emit(seen.duplicate())
+
+
+## A raid that was left goes on after `frames`: the names they had are names this raid has shown.
+func tell_again(frames: Array) -> void:
+	for f: Dictionary in frames:
+		var named := names(look, f)
+		if not named.is_empty():
+			_told[StringName(named[0]["word"])] = true
 
 
 ## The cue list of event `q`: NAME, NAME_LATER or NAME_AGAIN (the longer one when there is no shorter), KIND_ALONE for a trap that catches nobody, TRAP for what has none of its own.

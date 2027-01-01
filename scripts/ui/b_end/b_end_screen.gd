@@ -194,7 +194,7 @@ func headline() -> String:
 func subline() -> String:
 	var c: BCampaignState = gs.c
 	if c.result == "won":
-		return "%d of %d hacks extracted. The corp HQ street was breached at Heat %d." % [c.hacks.size(), gs.cr.hacks.size(), c.heat]
+		return "%d of %d hacks extracted. The corp HQ street was breached at Heat %d." % [c.hacks.size(), gs.hacks_about().size(), c.heat]
 	match c.end_kind:
 		"hq":
 			if c.raids.is_empty():
@@ -643,7 +643,7 @@ func _build_territory() -> void:
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == "RETAKEN" else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
 			anchors["cell_" + String(s["id"])] = cell
-	territory_legend = _lbl(box, "CELL %d    RETAKEN %d    - %d    (%d sites)" % [held, retaken, total - held - retaken, total],
+	territory_legend = _lbl(box, "CELL %d    RETAKEN %d    - %d    (%s)" % [held, retaken, total - held - retaken, Counted.of(total, "site")],
 		Vector2(12, F_TERR.size.y - 34), 20, Palette.body(), Palette.END_TYPE_SOFT)
 
 
@@ -666,7 +666,7 @@ func _build_heat() -> void:
 func _build_hacks() -> void:
 	var c: BCampaignState = gs.c
 	var box := _field(7, F_HACKS, "HACKS EXTRACTED")
-	var list: Array = gs.cr.hacks
+	var list: Array = gs.hacks_about()
 	for i in list.size():
 		var id: String = String((list[i] as Dictionary)["id"])
 		var got: bool = c.hacks.has(id)
@@ -686,7 +686,7 @@ func _build_hacks() -> void:
 		_lbl(row, String((list[i] as Dictionary)["name"]).to_upper(), Vector2(28, 0), 20, Palette.paper_bold() if got else Palette.paper(), Palette.END_TYPE_INK if got else Palette.END_TYPE_SOFT)
 		anchors["hack_%d" % i] = row
 	hacks_head = _lbl(box, "%d/%d" % [c.hacks.size(), list.size()], Vector2(F_HACKS.size.x - 140, 52), 48, Palette.paper_bold(), Palette.END_TYPE_INK, 130, HORIZONTAL_ALIGNMENT_RIGHT)
-	hacks_unlock = _lbl(box, "the corp HQ unlocks at %d hacks" % gs.K.lv("hacksNeeded"), Vector2(F_HACKS.size.x - 160, 112), 15, Palette.body(), Palette.END_TYPE_SOFT, 150, HORIZONTAL_ALIGNMENT_RIGHT)
+	hacks_unlock = _lbl(box, "the corp HQ unlocks at %s" % Counted.of(gs.K.lv("hacksNeeded"), "hack"), Vector2(F_HACKS.size.x - 160, 112), 15, Palette.body(), Palette.END_TYPE_SOFT, 150, HORIZONTAL_ALIGNMENT_RIGHT)
 	hacks_unlock.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hacks_unlock.custom_minimum_size.x = 150.0
 	hacks_unlock.size = Vector2(150, 50)

@@ -168,6 +168,7 @@ func test_the_last_rack_of_a_tier_3_street() -> void:
 	assert_false(o.loot.is_empty())
 	assert_eq(o.cards.size(), 3)
 	assert_eq((o.uq["opts"] as Array).size(), 3)
+	_the_fullest_page_is_in_the_picture(gs)
 	var u := String(o.uq["opts"][0])
 	var op := gs.c.op(o.for_op)
 	assert_true(gs.move("uniq:" + u)["ok"])
@@ -175,6 +176,32 @@ func test_the_last_rack_of_a_tier_3_street() -> void:
 	assert_eq(op.deck.size(), deck + 1)
 	assert_true(FwStreetAdapter.deck_of(op, gs.c.seed).has((FwContent.shared().perks[u] as FwPerkData).card))
 	assert_true(RewardRules.unique_roll(gs.c, op, "another", gs.K).is_empty(), "one in a campaign")
+
+
+## Programs, an implant and uniques on one page: everything with its own name and words, and in the picture.
+func _the_fullest_page_is_in_the_picture(gs: BCampaignSession) -> void:
+	var o := gs.c.offer
+	var none := o.imps
+	o.imps = PackedStringArray(["ACIDTIP"])
+	var page := BRewardScreen.new()
+	page.size = Vector2(1280, 720)
+	add_child_autofree(page)
+	page.refresh(gs)
+	_look_over(page, o)
+	o.imps = none
+
+
+func _look_over(page: BRewardScreen, o: StreetOfferState) -> void:
+	var book := page.find_child("NotebookBook", true, false) as Control
+	var told := page.find_child("Told", true, false) as Label
+	var picture := Rect2(Vector2.ZERO, page.size)
+	assert_true(picture.encloses((page.find_child("Move_reroll", true, false) as Control).get_global_rect()), "REROLL is in the picture")
+	for u: String in o.uq["opts"]:
+		var st := page.items["uniq:" + u] as BRewardSticker
+		assert_not_null(st.fw_data, u + " has the face of its card")
+		st.mouse_entered.emit()
+		assert_ne(told.text, "", u + " says what it does")
+		assert_lte(told.get_global_rect().position.y + told.get_minimum_size().y, book.get_global_rect().end.y - 12.0, u + ": its words are on the page")
 
 
 func test_what_the_hacks_stole_weakens_the_hq_boss() -> void:
@@ -310,3 +337,20 @@ func test_the_old_fight_keeps_the_old_shop() -> void:
 	assert_true(gs.c.fw_goods)
 	gs.netrun_fight = FwSeamConfigData.FIGHT_TAKEOVER
 	assert_false(gs.c.fw_goods)
+
+
+func test_the_hack_for_a_power_card_is_at_no_site_and_an_older_save_keeps_it() -> void:
+	var power := StreetSession.hack_of(StreetSession.HACK_POWER)
+	var gs := BCampaignSession.new_campaign(3)
+	var at := func(g: BCampaignSession) -> Array: return g.c.sites.filter(func(s: Dictionary) -> bool: return s["hack"] != null).map(
+			func(s: Dictionary) -> String: return String(g.cr.hacks[int(s["hack"])]["id"]))
+	assert_false(at.call(gs).has(power))
+	assert_gte(at.call(gs).size(), gs.K.lv("hacksNeeded"), "enough are left for their HQ")
+	assert_eq(gs.hacks_about().size(), gs.cr.hacks.size() - 1)
+	var old := BCampaignSession.new_campaign(3)
+	old.deal_power_hack(true)
+	assert_true(at.call(old).has(power))
+	var d := BCampaignSave.save(old)
+	d.erase("powerHack")
+	assert_true(_loaded(d).power_hack)
+	assert_false(_loaded(BCampaignSave.save(gs)).power_hack)

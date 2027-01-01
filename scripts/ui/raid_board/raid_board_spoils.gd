@@ -22,6 +22,12 @@ const RING_GROWS := 0.85
 ## What a press on a sticker does, over the name of what it leaves.
 const DO := "KEEP"
 const DUST_LUMPS := 11
+## Works that hold whoever comes through: their sign carries one of them with a bead for every step, as on the board. Where it is and how large, in the sticker's
+## radius.
+const HELD_AT := Vector2(0.95, -0.72)
+const HELD_R := 0.34
+const BEAD_R := 0.13
+const RULES: RaidBData = preload("res://content/config/raid_b.tres")
 ## From what size a sticker comes down, and how large it is while it is pointed at.
 const LAND_FROM := 1.7
 const POINTED := 1.12
@@ -323,11 +329,29 @@ func _draw_face(c: Control, i: int) -> void:
 	var r := LOOK.keep_px
 	if piece == "" or not bool(c.get_meta(&"front", true)):
 		RaidBoardGlyphs.work(c, plays[i]["kind"], Vector2.ZERO, r, _look.border)
+		_draw_held(c, plays[i]["kind"])
 		_draw_words(c, i)
 	elif piece in BARRIERS:
 		RaidBoardGlyphs.barrier(c, Vector2.ZERO, Vector2.DOWN, r * WIDE, _look.border)
 	else:
 		RaidBoardGlyphs.trap_sticker(c, piece, Vector2.ZERO, r, _look.piece_color(piece))
+
+
+## What it does to them: one of theirs, and under it a bead for every step it stands there longer.
+func _draw_held(c: Control, kind: String) -> void:
+	var steps: int = {"RUBBLE": RULES.rubble, "GRID": RULES.gridlock}.get(kind, 0)
+	if steps == 0:
+		return
+	var r := LOOK.keep_px
+	var at := HELD_AT * r
+	RaidBoardGlyphs.unit(c, "TROOPER", at, r * HELD_R, _look.enemy)
+	var low := at + Vector2(0, r * (HELD_R + BEAD_R * 2.2))
+	var end := Vector2((steps - 1) * BEAD_R * 1.3 * r, 0)
+	c.draw_line(low - end, low + end, Palette.VINYL_INK, BEAD_R * 3.4 * r)
+	for side: float in [-1.0, 1.0]:
+		c.draw_circle(low + end * side, BEAD_R * 1.7 * r, Palette.VINYL_INK, true, -1.0, true)
+	for i in steps:
+		c.draw_circle(low - end + Vector2(i * BEAD_R * 2.6 * r, 0), BEAD_R * r, Palette.NOTE_YELLOW, true, -1.0, true)
 
 
 ## Under it: that it is kept, and what it is.

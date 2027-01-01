@@ -15,7 +15,7 @@ static func place(s: RaidBState, i: int) -> String:
 
 ## So many steps, in words.
 static func steps(n: int) -> String:
-	return "1 step" if n == 1 else "%d steps" % n
+	return Counted.of(n, "step")
 
 
 ## What the site of district `d` is called: LANTERN MARKET, or HQ. Read from the city, so a save holds nothing of it.
@@ -37,12 +37,12 @@ static func site(rules: RaidBData, world: RaidBWorld, d: int) -> String:
 
 ## So many blocks, in words.
 static func blocks(n: int) -> String:
-	return "1 block" if n == 1 else "%d blocks" % n
+	return Counted.of(n, "block")
 
 
 ## So many units, in words.
 static func people(n: int) -> String:
-	return "1 unit" if n == 1 else "%d units" % n
+	return Counted.of(n, "unit")
 
 
 ## One unit: BIKE 2.

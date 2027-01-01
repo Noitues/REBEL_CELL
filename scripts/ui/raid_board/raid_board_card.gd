@@ -3,6 +3,9 @@ extends Button
 ## A piece in hand as a small vinyl card: its glyph, its name, how many are left. Pressing it takes it in hand. The last one gone it peels off, and its
 ## outline stays.
 
+## The sign on a card while nothing has been placed: so far in from its corner (px), and its size.
+const MARK_IN := 6.0
+const MARK_K := 1.0
 const SIZE := Vector2(86, 92)
 const RADIUS := 9
 const BORDER := 3
@@ -35,6 +38,12 @@ var _landing := 0  # so many of the last ones are on their way in
 var _off := INF  # seconds since it began to peel off
 var _was := 0  # how many it said then
 var _since := 0.0  # seconds since the first of them came
+## Nothing has been placed yet: it carries the sign of a choice.
+var awaited := false:
+	set(on):
+		if on != awaited:
+			awaited = on
+			queue_redraw()
 ## Grey although it can be pressed: the hand wakes card by card.
 var asleep := false:
 	set(on):
@@ -136,6 +145,8 @@ func _draw() -> void:
 		lift -= sin(clampf(landed(_count - _landing), 0.0, 1.0) * PI) * PIP_HOP
 	var off := (disabled or asleep) and not (_gift > 0.0 and (_landing == 0 or landed(_count - _landing) > 0.0))
 	_sticker(_count, off, lift)
+	if awaited and not off:
+		ChoiceMark.draw(self, Vector2(size.x - MARK_IN, MARK_IN + lift), MARK_K)
 
 
 ## What is left where the card was: its outline, the corner it was peeled off by folded over.

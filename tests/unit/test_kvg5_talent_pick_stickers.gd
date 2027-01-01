@@ -9,7 +9,7 @@ func before_all() -> void:
 	K = RaidContent.shared()
 
 
-func _panel() -> TalentPickPanel:
+func _panel(full := false) -> TalentPickPanel:
 	var C: BTalentWheelConfigData = TalentWheel2.cfg()
 	var majors: Array = []
 	var minors: Array = []
@@ -25,6 +25,11 @@ func _panel() -> TalentPickPanel:
 	IdSort.sort_ids(minors)
 	var rec: Dictionary = {"id": 1, "cs": "T-1", "cls": "GUNNER", "lv": 3, "xp": 0, "traits": [], "tal": [],
 		"offers": [[{"k": majors[0], "m": [minors[0], minors[1]], "ring": 0}]], "wheel": TalentWheel2.empty()}
+	if full:  # three to choose from, and no room on the wheel
+		rec["offers"] = [range(3).map(func(i: int) -> Dictionary: return {"k": majors[i], "m": [minors[0], minors[1]], "ring": 0})]
+		var seg: Array = rec["wheel"]["seg"]
+		for i in seg.size():
+			seg[i] = minors[i % minors.size()]
 	var host := Control.new()
 	host.size = Vector2(1280.0, 720.0)
 	add_child_autofree(host)
@@ -59,3 +64,15 @@ func test_a_locked_sticker_says_why_under_it() -> void:
 		BVerb.lock(s, "")
 		assert_true(not s.disabled and s.why == "")
 	assert_eq(fills, {VerbSticker.Fill.PINK: 44.0, VerbSticker.Fill.YELLOW: 30.0, VerbSticker.Fill.WHITE: 18.0})
+
+
+
+func test_with_a_full_wheel_every_verb_is_still_in_the_picture() -> void:
+	var p := _panel(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for n: String in ["InOrderSticker", "ConfirmSticker", "DiscardSticker", "LaterSticker"]:
+		var b := p.find_child(n, true, false) as Control
+		assert_not_null(b, n)
+		if b != null:
+			assert_true(Rect2(0, 0, 1280, 720).encloses(b.get_global_rect()), "%s %s" % [n, b.get_global_rect()])

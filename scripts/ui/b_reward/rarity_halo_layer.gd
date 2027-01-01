@@ -7,6 +7,8 @@ var tier: String = ""
 var card_id: String = ""
 ## The sticker box the halo is sized by (the sticker's rect; a loot face: its silhouette's bbox), centred on this control's centre.
 var box: Vector2 = Vector2.ZERO
+## The share of its picture's width that the spray fills.
+const SPRAYED := 0.9
 ## Slot cap A: distance to the neighbour's midline on each side in page px (< 0 = no neighbour, free).
 var cap_left: float = -1.0
 var cap_right: float = -1.0
@@ -58,14 +60,23 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+## The size of its picture: narrower beside a neighbour (cut at the middle between two it had straight edges).
+func spray_size() -> Vector2:
+	var sz: Vector2 = RarityHalo.canvas_px(box)
+	for room: float in [cap_left, cap_right]:
+		if room >= 0.0:
+			sz.x = minf(sz.x, room * 2.0 / SPRAYED)
+	return sz
+
+
 func _draw() -> void:
 	if not visible or box.x <= 0.0:
 		return
-	var tex: Texture2D = RarityHalo.texture(tier, card_id, box, cap_left, cap_right)
+	var tex: Texture2D = RarityHalo.texture(tier, card_id, box)
 	if tex == null:
 		return
 	var p: Dictionary = current_pose()
-	var sz: Vector2 = RarityHalo.canvas_px(box)
+	var sz := spray_size()
 	draw_set_transform(size * 0.5, 0.0, Vector2.ONE * float(p["scale"]))
 	var tint: Color = Palette.NO_TINT
 	tint.a = float(p["alpha"])

@@ -16,6 +16,7 @@ const NO_RIM := Vector2(9.0, 9.0)
 ## and its row of small legs. Nothing of a human shape.
 const COILS := 1.65
 const LINKS := 34
+const WORM_LONG := 1.25  ## how much higher than broad it lies
 const CURL := Vector2(0.58, 0.16)
 ## How high the glass of the burst tank still stands, corner by corner, in shares of its height.
 const SHARDS: Array[float] = [0.10, 0.30, 0.16, 0.44, 0.24, 0.62, 0.30, 0.52, 0.18, 0.36, 0.08, 0.20]
@@ -24,14 +25,33 @@ const SPLINTER: Array[float] = [0.36, 0.62, 0.64, 1.22]
 ## How broad the light on a broken edge is, BU.
 const RIM := 0.055
 ## CUSTOM0.w of what shines of a room's one lit thing: `route_room.gdshader` gives it neither the room's tint nor the dark of a fight.
-const HERO := 12.0
+const TANK_LIGHT := 0.55  ## the liquid round a tank's tenant: darker than the tenant
+const COIL_TURNS := 0.30  ## how far what lies coiled up turns to each side, radians
+const ICE_GROWS := 0.26  ## how much higher than they stand the crystals of a locker grow
+const CRACK: Array[float] = [-0.10, 0.16, -0.06, 0.22, 0.02, 0.18]  ## a crack down an egg: where it turns, shares of the egg's half width
+const HERO := LockKit.ALIVE
 ## That thing in the hall, in shares of the back wall: its middle beside the ring, how high it stands, its size. There no word, icon or button of a fight lies on it.
 const HERO_AT := Vector2(0.390, 0.330)
 const HERO_SIZE := Vector2(0.225, 0.290)
+## A cage is as high as its room: its foot, its size.
+const CAGE_AT := Vector2(0.375, 0.015)
+const CAGE_SIZE := Vector2(0.250, 0.965)
+## The goods stand on the lit thing's side as well, behind it: this much of the depth further back, in this much of their tone; not what lies lower than this (BU).
+const GOODS_BACK := 0.23
+const GOODS_LIGHT := 0.45
+const GOODS_LOW := 0.06
+const GOODS_FRONT := 0.21  ## and no further out than this (share of the depth): there the lit thing stands
 ## And behind its window in the street: how far from the middle, how high, and how broad it may be for its height.
 const PANE_AT := 0.16
 const PANE_HIGH := 0.90
 const PANE_WIDE := 1.15
+## The light in a cage: from, to (shares of its height), how strong. And the eyes of what is in it: [across from its middle, up, size] in shares of the cage.
+const CAGE_LIGHT: Array = [[0.0, 0.16, 0.80], [0.16, 0.40, 0.50], [0.40, 0.74, 0.32], [0.74, 1.0, 0.16]]
+const CAGE_EYES: Array = [[-0.21, 0.665, 0.12], [0.08, 0.685, 0.16], [-0.05, 0.615, 0.06], [0.25, 0.64, 0.07]]
+## What sits in it: how much of the cage's height it may fill, how high it may be for the cage's breadth, and where its middle is.
+const CAGE_HOLDS := 0.94
+const CAGE_LONG := 1.9
+const CAGE_MID := 0.47
 ## Where it went: wet marks on the floor from the tank to the door, [x, z, size] (x and z in shares of half the wall and of the depth).
 const TRACKS: Array = [[-0.50, 0.50, 0.15], [-0.40, 0.36, 0.12], [-0.30, 0.42, 0.11], [-0.21, 0.27, 0.10], [-0.12, 0.32, 0.09], [-0.05, 0.16, 0.08]]
 
@@ -47,25 +67,38 @@ var _egg: Color
 var _key: Color
 var _layout := 0
 var _what := RoomWhat.TANKS
+var _form := &""
+var _body: Color
 var _mark := 0.0  # what is drawn now is part of the lit thing (`HERO`)
 
 
 ## Lays the things of a room that is `what` into `kit`; `wall` the back wall's size, `depth` how far the things may stand from it, `prop` the metal of the rooms.
-## Its second layout has everything on the other side, and something else is broken.
-static func lay(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop: Color) -> void:
+## Its second layout has everything on the other side, and something else is broken. `thing`: what the room is known by comes into this kit instead.
+static func lay(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop: Color, thing: LockKit = null) -> void:
 	var s := _new(kit, what, wall, depth, prop)
 	var from := kit.count()
-	var foot := Vector3(HERO_AT.x * wall.x, HERO_AT.y * wall.y, depth * 0.30)
-	kit.box(foot * Vector3(1.0, 0.5, 1.0), Vector3(HERO_SIZE.x * wall.x, foot.y, depth * 0.16), prop, PROP)
-	s._hero(foot, HERO_SIZE.x * wall.x, HERO_SIZE.y * wall.y)
+	var caged := what.what == RoomWhat.CAGE
+	var at := CAGE_AT if caged else HERO_AT
+	var size := (CAGE_SIZE if caged else HERO_SIZE) * wall
+	var foot := Vector3(at.x * wall.x, at.y * wall.y, depth * 0.30)
+	kit.box(foot * Vector3(1.0, 0.5, 1.0), Vector3(size.x, foot.y, depth * 0.16), prop, PROP)
+	if thing != null:
+		s._kit = thing
+	s._hero(foot, size.x, size.y)
+	s._kit = kit
+	var goods := kit.count()
 	match what.what:
 		RoomWhat.SAMPLES: s._samples()
 		RoomWhat.CAGE: s._cage()
 		RoomWhat.LOCKERS: s._lockers()
 		RoomWhat.EGGS: s._eggs()
 		_: s._tanks()
+	if not caged:
+		kit.again(goods, kit.count(), depth * GOODS_BACK, GOODS_LIGHT, GOODS_LOW, depth * GOODS_FRONT)
 	if what.layout == 1:
 		kit.mirror(from)
+		if thing != null:
+			thing.mirror(0)
 
 
 ## The one lit thing of a room that is `what`, as its window shows it from the street: the same as in the hall, on the same side.
@@ -79,17 +112,24 @@ static func show_in_window(kit: LockKit, what: RoomWhat, wall: Vector2, depth: f
 		kit.mirror(from)
 
 
+## That thing alone, before nothing, its foot in the origin.
+static func show_alone(kit: LockKit, what: RoomWhat, wide: float, high: float, prop: Color) -> void:
+	_new(kit, what, Vector2(wide, high), wide, prop)._hero(Vector3.ZERO, wide, high)
+
+
 static func _new(kit: LockKit, what: RoomWhat, wall: Vector2, depth: float, prop: Color) -> RoomStory:
 	var s := RoomStory.new()
 	s._layout = what.layout
 	s._what = what.what
 	s._key = what.key
+	s._form = what.form
+	s._body = what.body
 	var look: Dictionary = StreetRouteConfigData.shipped().rooms["lock"]["story"]
 	s._kit = kit
 	s._wall = wall
 	s._depth = depth
 	s._prop = prop
-	s._glow = RoomMaterial.rgb(look["glow"])
+	s._glow = what.key if what.what == RoomWhat.TANKS else RoomMaterial.rgb(look["glow"])
 	s._cloth = RoomMaterial.rgb(look["cloth"])
 	s._strap = RoomMaterial.rgb(look["strap"])
 	s._frost = RoomMaterial.rgb(look["frost"])
@@ -103,9 +143,9 @@ func _spot(side: float, out: float, z: float) -> Vector3:
 
 
 func _tanks() -> void:
-	var r := _wall.x * 0.095
+	var r := _wall.x * 0.072  # beside the wheel, not over it, from the moment the door is shut
 	var tall := _wall.y * 0.70
-	var gone := _spot(-1.0, r * 1.15, _depth * 0.30)
+	var gone := _spot(-1.0, r * 1.05, _depth * 0.30)
 	_tank_ends(gone, r, tall)
 	_burst(gone, r * 0.92, r * 0.5, tall)
 	_pool(gone + Vector3(r * 0.5, 0.012, r * 0.9), r * 2.0, _glow)
@@ -151,21 +191,22 @@ func _ice(mid: Vector3, wide: float, high: float, tone: float) -> void:
 
 
 ## The specimen round `mid`, flat before the glass's light: thick at its head outside, thin at its tail inside, which hangs loose.
-func _worm(mid: Vector3, r: float) -> void:
+func _worm(mid: Vector3, r: float, long: float = WORM_LONG, skin: Color = _glow * 0.20) -> void:
+	var from := _kit.count()
 	var dark := _glow * 0.16  # never black: a hard dark shape on light is the loudest thing in a room
 	var rim := _glow.lerp(Palette.NO_TINT, 0.4) * 1.1  # the light that comes round it
 	var was := PackedVector3Array()
 	for i in LINKS + 1:
 		var k := float(i) / LINKS
 		var a := PI * 0.80 - k * TAU * COILS
-		var out := Vector3(cos(a), sin(a) * 1.25, 0.0)
+		var out := Vector3(cos(a), sin(a) * long, 0.0)
 		var on := mid + out * r * CURL.x * (1.0 - 0.72 * k)
 		var thick := r * CURL.y * (1.0 - 0.75 * k) * (0.7 + 0.3 * minf(1.0, k * 9.0))
 		var edge := PackedVector3Array([on - out * thick, on + out * thick])
 		if i > 0:
 			var near := Vector3(0.0, 0.0, 0.006)
 			_flat([was[0], was[1], edge[1], edge[0]], dark)
-			_flat([was[0] + near, was[0].lerp(was[1], 0.42) + near, edge[0].lerp(edge[1], 0.42) + near, edge[0] + near], _glow * (0.20 if i % 3 != 0 else 0.13))  # its belly, in rings
+			_flat([was[0] + near, was[0].lerp(was[1], 0.42) + near, edge[0].lerp(edge[1], 0.42) + near, edge[0] + near], skin * (1.0 if i % 3 != 0 else 0.65))  # its belly, in rings
 			_flat([was[0].lerp(was[1], 0.86) + near, was[1] + near, edge[1] + near, edge[0].lerp(edge[1], 0.86) + near], rim)
 			if i % 2 == 0 and k < 0.62:
 				_flat([was[1], was[1].lerp(edge[1], 0.5) + out * thick * 0.9, edge[1], edge[1]], dark)  # a spine
@@ -176,7 +217,11 @@ func _worm(mid: Vector3, r: float) -> void:
 			_flat([edge[0], on + jaw * 0.5, on - out * thick * 0.6 + jaw * 1.3, on - out * thick * 0.6 + jaw * 1.3], dark)
 		was = edge
 	var head := PI * 0.80 - 0.05 * TAU * COILS
-	_kit.box(mid + Vector3(cos(head), sin(head) * 1.25, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), Vector3(r * 0.11, r * 0.07, 0.01), Palette.NOIR_WIN_WARM_HI * 1.3, LIT)
+	var turns := func(p: Vector3) -> Vector2: return Vector2((mid.y - p.y) / long, (p.x - mid.x) * long) * COIL_TURNS
+	_kit.stir(from, LockKit.Life.SWAYS, turns)
+	from = _kit.count()
+	_flat(_square(mid + Vector3(cos(head), sin(head) * long, 0.0) * r * CURL.x + Vector3(0.0, 0.0, 0.02), r * 0.15, r * 0.10), Palette.NOIR_WIN_WARM_HI * 1.6)
+	_kit.stir(from, LockKit.Life.SWAYS_AND_GLOWS, turns)
 
 
 func _flat(q: Array, tone: Color) -> void:
@@ -318,7 +363,7 @@ func _eggs() -> void:
 		var hatched := row != 3 - _layout
 		for i in 3:
 			var foot := at + Vector3((i - 1.0) * wide * 0.29, row * high + 0.08, deep * 0.22)
-			_one_egg(foot, wide * 0.135, high * 0.66, hatched, row * 3 + i, 0.55)
+			_one_egg(foot, wide * 0.135, high * 0.66, hatched, row * 3 + i, 0.26)
 	var edge := _spot(-1.0, wide * 0.5, _depth * 0.24 + deep * 0.5 + 0.03) + Vector3.UP * (high * (1 + _layout) + 0.02)
 	for i in 5:  # it ran down over the shelf below
 		var x := (i / 4.0 - 0.5) * wide * 0.8
@@ -351,6 +396,7 @@ func _one_egg(foot: Vector3, r: float, tall: float, open: bool, n: int, lit: flo
 		if a > 0.45 and a < 0.85:  # it is wet
 			_flat([foot + Vector3(-p * 0.80, a * tall, 0.006), foot + Vector3(-p * 0.62, a * tall, 0.006), foot + Vector3(-q * 0.62, b * tall, 0.006), foot + Vector3(-q * 0.80, b * tall, 0.006)], _egg.lerp(Palette.NO_TINT, 0.55))
 		_flat([foot + Vector3(p * 0.62, a * tall, 0.004), foot + Vector3(p, a * tall, 0.004), foot + Vector3(q, b * tall, 0.004), foot + Vector3(q * 0.62, b * tall, 0.004)], skin * 0.62)
+	var from := _kit.count()
 	for i in 7:  # curled up in it
 		var a := TAU * (0.12 + 0.62 * i / 7.0) + n
 		var b := TAU * (0.12 + 0.62 * (i + 1) / 7.0) + n
@@ -359,6 +405,9 @@ func _one_egg(foot: Vector3, r: float, tall: float, open: bool, n: int, lit: flo
 		var q := Vector3(cos(b) * r, sin(b) * tall * 0.36, 0.0) * 0.62
 		var thin := 0.42 + 0.06 * i
 		_flat([mid + p * thin, mid + p, mid + q, mid + q * (thin + 0.06)], _egg * 0.16)
+	if _mark == HERO:
+		var on := foot + Vector3(-r * 0.08, tall * 0.42, 0.0)
+		_kit.stir(from, LockKit.Life.SWAYS, func(p: Vector3) -> Vector2: return Vector2((on.y - p.y) * r / (tall * 0.36), (p.x - on.x) * tall * 0.36 / r) * COIL_TURNS)
 
 
 ## How broad an egg is at height `k` of it (0 to 1).
@@ -371,12 +420,18 @@ func _egg_wide(k: float) -> float:
 ## What the room is known by, `wide` and `high` over `foot`: the same behind its window and in its hall.
 func _hero(foot: Vector3, wide: float, high: float) -> void:
 	_mark = HERO
-	match _what:
-		RoomWhat.SAMPLES: _hero_samples(foot, wide, high)
-		RoomWhat.CAGE: _hero_cage(foot, wide, high)
-		RoomWhat.LOCKERS: _hero_locker(foot, wide, high)
-		RoomWhat.EGGS: _hero_eggs(foot, wide, high)
-		_: _hero_tank(foot, wide, high)
+	var from := _kit.count()
+	if _what == RoomWhat.CAGE:
+		_hero_cage(foot, wide, high)
+	elif _form != &"":
+		RoomFoe.draw(_kit, _form, foot, wide, high, _body, HERO)
+	elif _what == RoomWhat.LOCKERS:
+		_hero_locker(foot, wide, high)
+	elif _what == RoomWhat.EGGS:
+		_hero_eggs(foot, wide, high)
+	else:
+		_hero_tank(foot, wide, high)
+	_kit.lay_over(from, HERO, foot, wide, high)
 	_mark = 0.0
 
 
@@ -386,9 +441,9 @@ func _hero_tank(foot: Vector3, wide: float, high: float) -> void:
 	var tall := high - r * 0.45
 	_tank_ends(foot, r, tall)
 	for i in ROUND:
-		_side(foot, r * 0.92, i, r * 0.5, tall, tall, _glow)
+		_side(foot, r * 0.92, i, r * 0.5, tall, tall, _glow * TANK_LIGHT)
 	_liquid(foot, r * 0.92, r * 0.5, tall)
-	_worm(foot + Vector3(-r * 0.05, r * 0.5 + (tall - r * 0.5) * 0.48, r * 0.97), r * 1.12)
+	_worm(foot + Vector3(-r * 0.05, r * 0.5 + (tall - r * 0.5) * 0.48, r * 0.97), r * 1.12, WORM_LONG, _glow.lerp(Palette.NO_TINT, 0.45))
 
 
 ## Three golden pods on a lit shelf, the middle one the largest, one of the small ones hatched.
@@ -399,6 +454,24 @@ func _hero_eggs(foot: Vector3, wide: float, high: float) -> void:
 	for i: int in [0, 2, 1]:
 		var small := i != 1
 		_one_egg(foot + Vector3((i - 1.0) * wide * 0.33, up, 0.02 if small else 0.06), wide * (0.155 if small else 0.205), (high - up) * (0.66 if small else 0.98), i == 2, i, 1.35)
+	_crack(foot + Vector3(0.0, up, 0.09), wide * 0.205, (high - up) * 0.98)
+
+
+## A crack down the egg on `foot`: light comes out of it, and it opens and shuts.
+func _crack(foot: Vector3, r: float, tall: float) -> void:
+	for pass_ in 2:
+		for i in CRACK.size() - 1:
+			var ends: Array[Vector3] = []
+			for k: int in [i, i + 1]:
+				var half := r * 0.07 * (1.0 - absf(k / (CRACK.size() - 1.0) * 2.0 - 1.0)) * (1.0 if pass_ == 0 else 0.45)
+				var on := foot + Vector3(CRACK[k] * r, tall * lerpf(0.90, 0.34, k / (CRACK.size() - 1.0)), 0.004 * pass_)
+				ends.append_array([on - Vector3(half, 0.0, 0.0), on + Vector3(half, 0.0, 0.0)])
+			var from := _kit.count()
+			_flat([ends[0], ends[1], ends[3], ends[2]], _egg.lerp(Palette.NO_TINT, 0.75) * 1.3 if pass_ == 1 else _egg * 0.14)
+			_kit.stir(from, LockKit.Life.SHUTS, func(p: Vector3) -> Vector2:
+				var k := clampf((0.90 - (p.y - foot.y) / tall) / 0.56, 0.0, 1.0) * (CRACK.size() - 1.0)
+				var line := lerpf(CRACK[floori(k)], CRACK[ceili(k)], k - floorf(k)) * r
+				return Vector2((p.x - foot.x - line) * 2.2, 0.0))
 
 
 ## A cold locker, its door wide open: crystals have grown in it, ice hangs from its edge.
@@ -419,15 +492,19 @@ func _hero_locker(foot: Vector3, wide: float, high: float) -> void:
 		var left := at + Vector3(-b + lean, t * 0.72, 0.0)
 		var right := at + Vector3(b + lean, t * 0.66, 0.0)
 		var rib := at + Vector3(-b * 0.15 + lean, t * 0.62, 0.0)
+		var root := _kit.count()
 		_flat([at + Vector3(-b * 0.7, 0.0, 0.0), at + Vector3(-b * 0.1, 0.0, 0.0), rib, left], white)
 		_flat([at + Vector3(-b * 0.1, 0.0, 0.0), at + Vector3(b * 0.7, 0.0, 0.0), right, rib], _frost * 0.42)
 		_flat([left, rib, tip, tip], white * 0.82)
 		_flat([rib, right, tip, tip], _frost * 0.58)
+		_kit.stir(root, LockKit.Life.GROWS, func(p: Vector3) -> Vector2: return Vector2(lean, t) * ICE_GROWS * clampf((p.y - at.y) / t, 0.0, 1.0))
 	for k in 6:
 		var x := (k / 5.0 - 0.5) * w * 0.88
 		var from := mid + Vector3(x, high * 0.46, 0.05)
 		var long := high * (0.07 + 0.20 * SHARDS[k + 2])
+		var root := _kit.count()
 		_flat([from + Vector3(0.0, -long, 0.0), from + Vector3(0.0, -long, 0.0), from + Vector3(w * 0.06, 0.0, 0.0), from - Vector3(w * 0.06, 0.0, 0.0)], white)
+		_kit.stir(root, LockKit.Life.GROWS if k % 2 == 0 else LockKit.Life.GROWS_LATER, func(p: Vector3) -> Vector2: return Vector2(0.0, (p.y - from.y) * 0.7))
 	# the door stands open to the wall's side, its inside takes the light
 	var hinge := mid + Vector3(wide * 0.36, -high * 0.5, 0.06)
 	var out := Vector3(wide * 0.26, -high * 0.03, 0.10)
@@ -437,54 +514,46 @@ func _hero_locker(foot: Vector3, wide: float, high: float) -> void:
 	_flat([hinge + out * 0.93, hinge + out, hinge + out + top * 1.04, hinge + out * 0.93 + top * 1.035], white * 0.8)
 
 
-## A cage bent open from inside; the wall behind it is torn too.
+## A cage as high as its place, and what is in it fills it: it has bent the bars out, and it looks at us.
 func _hero_cage(foot: Vector3, wide: float, high: float) -> void:
-	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.05), wide, high), _key * 0.80)
-	_flat(_square(foot + Vector3(0.0, high * 0.5, -0.045), wide * 0.72, high * 0.80), _key * 1.25)
-	_breach(foot + Vector3(wide * 0.02, high * 0.50, -0.03), wide * 0.27, high * 0.33)
-	for y: float in [0.03, 0.97]:
-		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, high * 0.08, 0.12), _prop * 1.6, PROP)
+	for band: Array in CAGE_LIGHT:  # lit from below: the words of a fight lie over its upper end
+		_flat(_square(foot + Vector3(0.0, high * (float(band[0]) + float(band[1])) * 0.5, -0.05), wide, high * (float(band[1]) - float(band[0]))), _key * float(band[2]))
+	if _form != &"":
+		var tall := minf(high * CAGE_HOLDS, wide * CAGE_LONG)
+		RoomFoe.draw(_kit, _form, foot + Vector3(0.0, high * CAGE_MID - tall * 0.5, -0.04), wide * 0.92, tall, _body, HERO)
+	else:
+		_coiled(foot, wide, high)
+	for y: float in [0.015, 0.985]:
+		_kit.box(foot + Vector3.UP * y * high, Vector3(wide * 1.06, minf(high * 0.05, wide * 0.10), 0.16), _prop * 1.6, PROP)
 	for i in 7:
-		var bend: float = [-0.02, -0.07, -0.17, 0.0, 0.17, 0.07, 0.02][i] * wide
-		var at := foot + Vector3((i / 6.0 - 0.5) * wide * 0.94, 0.0, 0.04)
-		if i == 3:
-			_beam(at, 0.0, high * 0.20, wide * 0.06, wide)
-			_beam(at, high * 0.82, high * 0.95, 0.0, wide)
+		var bend: float = [-0.02, -0.06, -0.15, 0.0, 0.15, 0.06, 0.02][i] * wide
+		var at := foot + Vector3((i / 6.0 - 0.5) * wide * 0.94, 0.0, 0.07)
+		if i == 3:  # this one is broken
+			_beam(at, 0.0, high * 0.16, wide * 0.08, wide)
+			_beam(at, high * 0.80, high * 0.97, 0.0, wide)
 			continue
-		_beam(at, 0.0, high * 0.5, bend, wide)
-		_beam(at + Vector3(bend, 0.0, 0.0), high * 0.5, high * 0.95, -bend, wide)
+		_beam(at, 0.0, high * 0.46, bend, wide)
+		_beam(at + Vector3(bend, 0.0, 0.0), high * 0.46, high * 0.97, -bend, wide)
 
 
-## A rack of glowing samples, two of them gone.
-func _hero_samples(foot: Vector3, wide: float, high: float) -> void:
-	_kit.box(foot + Vector3(0.0, high * 0.5, -0.08), Vector3(wide, high, 0.12), _prop, PROP)
-	for row in 3:
-		_kit.box(foot + Vector3(0.0, high * (0.03 + row * 0.32), 0.05), Vector3(wide, high * 0.05, 0.14), _prop * 1.8, PROP)
-		for col in 5:
-			var mid := foot + Vector3((col - 2.0) * wide * 0.185, high * (0.19 + row * 0.32), 0.02)
-			if (col + row * 4) % 7 == 3:
-				continue
-			_flat(_square(mid, wide * 0.115, high * 0.23), _key * (0.75 + 0.35 * ((col * 5 + row * 3) % 4) / 3.0))
-			_flat(_square(mid + Vector3(-wide * 0.03, 0.0, 0.004), wide * 0.02, high * 0.19), _key.lerp(Palette.NO_TINT, 0.7) * 1.2)
-			_flat(_square(mid + Vector3(0.0, high * 0.105, 0.006), wide * 0.115, high * 0.03), _key.lerp(Palette.NO_TINT, 0.4))
+## LIFE SUPPORT: it lies coiled up on itself and looks at us.
+func _coiled(foot: Vector3, wide: float, high: float) -> void:
+	var own := _glow
+	_glow = _body
+	_worm(foot + Vector3(0.0, high * 0.47, 0.0), wide * 0.80, minf(high / wide * 0.66, 1.75))
+	_glow = own
+	for e: Array in CAGE_EYES:
+		var at := foot + Vector3(float(e[0]) * wide, float(e[1]) * high, 0.05)
+		var s := float(e[2]) * wide
+		_flat([at + Vector3(-s, s * 0.35, 0.0), at + Vector3(0.0, -s * 0.45, 0.0), at + Vector3(s, 0.0, 0.0), at + Vector3(0.0, s * 0.5, 0.0)], Palette.NOIR_WIN_WARM_HI * 1.3)
+		_flat([at + Vector3(-s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.12, -s * 0.38, 0.005), at + Vector3(s * 0.10, s * 0.44, 0.005), at + Vector3(-s * 0.10, s * 0.44, 0.005)], _key * 0.10)
 
 
 ## A thick dark bar with light on one edge, from `low` to `high`, its top `lean` to the right of its foot; `wide` the thing it is of.
 func _beam(at: Vector3, low: float, high: float, lean: float, wide: float) -> void:
-	var w := wide * 0.024
+	var w := wide * 0.008
 	_flat([at + Vector3(-w, low, 0), at + Vector3(w, low, 0), at + Vector3(w + lean, high, 0), at + Vector3(-w + lean, high, 0)], _prop * 0.6)
 	_flat([at + Vector3(w * 0.5, low, 0.004), at + Vector3(w, low, 0.004), at + Vector3(w + lean, high, 0.004), at + Vector3(w * 0.5 + lean, high, 0.004)], _key.lerp(Palette.NO_TINT, 0.3))
-
-
-## A hole torn into a wall round `mid`: a jagged rim that glows, and it is dark behind it.
-func _breach(mid: Vector3, wide: float, high: float) -> void:
-	for ring: Array in [[1.0, _key.lerp(Palette.NO_TINT, 0.25), 0.0], [0.84, _key * 0.10, 0.006]]:
-		for i in ROUND:
-			var q := [mid + Vector3(0.0, 0.0, ring[2])]
-			for n: int in [i, i + 1]:
-				var a := TAU * n / ROUND
-				q.append(mid + Vector3(cos(a) * wide, sin(a) * high, 0.0) * float(ring[0]) * (0.72 + 0.62 * SHARDS[n % ROUND]) + Vector3(0.0, 0.0, ring[2]))
-			_flat([q[0], q[1], q[2], q[2]], ring[1])
 
 
 func _cage() -> void:

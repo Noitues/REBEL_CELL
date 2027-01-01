@@ -48,7 +48,7 @@ func test_the_state_matches_its_meaning() -> void:
 
 func test_dev_moves_are_refused_outside_a_jump() -> void:
 	var gs := BCampaignSession.new_campaign(2)
-	for m in ["dev:win", "dev:calm", "dev:heat:5"]:
+	for m in ["dev:win", "dev:calm", "dev:heat:5", "dev:hq:1", "dev:crew:3"]:
 		var r: Dictionary = gs.move(m)
 		assert_false(bool(r["ok"]), "%s refused with the gate off" % m)
 		assert_eq(String(r["why"]), BCampaignSession.WHY_DEV)
@@ -69,6 +69,22 @@ func test_a_jump_save_loads_through_its_text_only_with_the_gate_on() -> void:
 	BCampaignSession.dev_allowed = false
 	var refused: Variant = BCampaignSave.load_save(BCampaignSave.from_text(txt))
 	assert_true(refused is Dictionary and String(refused["why"]) == BCampaignSave.WHY_DEV, "a normal run refuses the jump save: %s" % str(refused))
+
+
+func test_numbers_set_by_dev_moves_are_in_the_save() -> void:
+	var d := BJumpDriver.new()
+	var gs: BCampaignSession = d.run(BJumpDriver.RAID_INCOMING)
+	assert_not_null(gs, d.failure)
+	if gs == null:
+		return
+	for want: int in [3, 1, 2]:
+		assert_true(bool(gs.move("dev:crew:%d" % want)["ok"]))
+		assert_eq(gs.c.crew.size(), want)
+		assert_eq(gs.c.ops.size(), want, "nobody's class is left behind")
+	assert_true(bool(gs.move("dev:hq:1")["ok"]))
+	assert_eq(gs.c.hq_hp, 1)
+	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(gs))))
+	assert_true(ld is BCampaignSession, "it replays: %s" % str(ld))
 
 
 func test_a_normal_save_has_no_dev_mark() -> void:

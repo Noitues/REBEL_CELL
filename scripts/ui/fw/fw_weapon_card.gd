@@ -76,7 +76,7 @@ func setup(p_id: String, res: Resource, cfg: BRaidConfigData, p_title: String, p
 	price = p_price
 	price_text = "$%d" % p_price
 	need = p_need
-	need_text = ("Need %d Credits" % p_need).to_upper() if p_need > 0 else ""
+	need_text = ("Need %s" % Counted.of(p_need, "Credit")).to_upper() if p_need > 0 else ""
 	selected = p_selected
 	rarity_pips = FwWeaponCardModel.pips_of(res)
 	help_text = p_help

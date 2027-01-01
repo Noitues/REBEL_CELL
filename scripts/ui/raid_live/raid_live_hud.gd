@@ -25,6 +25,7 @@ func _init(live: RaidLive, view: RaidBoardView) -> void:
 		_view.marks.hint({})
 		words.wipe())
 	view.played_out.connect(_tell)
+	view.stays.connect(_on_stays)
 
 
 func _process(_delta: float) -> void:
@@ -39,6 +40,12 @@ func _on_stopped(list: Array[RaidBStop]) -> void:
 func _on_refused(why: String) -> void:
 	_stop = null
 	words.write(get_local_mouse_position(), why.trim_suffix("."), Palette.PENCIL_PLAN)
+
+
+## Who was pressed is bound to their post: beside their photo.
+func _on_stays(why: String, at: Vector2) -> void:
+	_stop = null
+	words.write(at, why.trim_suffix("."), Palette.PENCIL_PLAN)
 
 
 func _tell() -> void:
