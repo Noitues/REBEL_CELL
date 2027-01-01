@@ -22636,3 +22636,17 @@ A campaign in its middle, set up by state: a tier 3 run, the third raid, the las
 - CREW, HQ and PAUSE opened with the mouse hear their stickers: only the release of the press that opened them is kept back.
 - On the city map HQ and MARKET hear only what is pressed on the sticker as drawn. Their buttons reached down over the level signs of the first two photos.
 - When Heat has passed every line the map announces no raid: neither RAID AT 100 nor BRINGS A RAID. After the last raid only a lost boss fight brings one, and that one is said when it is at hand.
+
+## 2027-01-01: SKIP takes nothing, and seven more small untruths (firstnight)
+
+From the list of the later evening on batch 35, and from the ends of the campaign played by hand. View only, no rule touched.
+
+- Reward page: nothing is chosen beforehand. SKIP (white) stands there only while nothing is chosen and then takes nothing; else CONTINUE. An implant is taken like a sticker. Where something else is chosen and a row is still open, the beating sign of a choice stands in the margin before its word (`ChoiceAsk`). The rule that an elite's only implant comes along by itself stays in the campaign's moves; the page no longer uses it.
+- BENCH ASSIST: each class says what it does under its name: "4 block that stays", "4 damage", "6 damage past block", "jams a corp wedge", numbers from the config. With nowhere to go: "no wedge for it now". No tooltip there any more.
+- An empty stash: a note NOTHING FOR US, and LEAVE where TAKE IT would be.
+- REPAIR THE HQ among the stolen goods says what it gives ("+1"): what the lever holds, at most what is missing.
+- Raid report: NEXT lies over the dark of the street.
+- Their HQ: TARGET is written once. While the arrow at the edge says it, the ring and its word rest.
+- After the boss the door opened with the ring as it stood when the last turn was laid (11 : 1). It now opens with the one the player left (12 : 0).
+
+New words, all proposals: NOTHING FOR US, the four lines of BENCH ASSIST, "no wedge for it now".
