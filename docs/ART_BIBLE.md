@@ -243,8 +243,9 @@ Heat is never green. On maps the world Heat tint is `HEAT_B` #CE5412.
 - **Focus:** lime #D4FF00 corner brackets, 3 px thick, 7 px outside the element
   (`StyleBoxBrackets`). A focused sticker gets a lime die-cut halo instead. A focused menu line also
   gets a `>` caret. Lime is therefore never ON or selected; ON/selected are cyan fills plus a word.
-- **Two-sticker choice:** yellow (#FFEE60 → #FFB60E) = the safe or back-out choice (CANCEL,
-  default focus); pink = the committing verb. Grey vinyl is only the disabled state.
+- **What a sticker button is for says its colour** (`BVerb.button`): pink = the page's act, at most one per page; yellow
+  (#FFEE60 → #FFB60E) = takes or picks one of several; white = everything else, and the safe answer of a dialog (KEEP, CANCEL).
+  Grey vinyl is only the locked state, with the reason on a paper strip under it (`BVerb.lock`): no lock, no circle.
 - **One sticker verb per screen.** Screen titles are yellow stickers so they never compete with
   the pink verb.
 
