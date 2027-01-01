@@ -32,6 +32,8 @@ const GO := 0.4
 const DUST_AT := 0.08
 ## Dust that is thrown one way is spread so wide (radians).
 const DUST_FAN := 2.3
+## Dust round something that came down starts so far out (shares of its half): it lies on what it hit, and would hide what is under its edge.
+const RIM_OUT := 1.3
 ## What is left of a roadblock lies this much longer.
 const STAY := 4.0
 const CRACKING := 0.12
@@ -128,7 +130,7 @@ func _cloud(at: Vector3, share: float, tone: Color, long: Vector3, deep: Vector3
 			from = Vector3(way.x, 0, way.y) * wide * 0.3
 		if flat:  # on its edge, and away from it
 			var on := way / maxf(absf(way.x), absf(way.y))
-			from = long * on.x + deep * on.y
+			from = (long * on.x + deep * on.y) * RIM_OUT
 			way = Vector2(from.x, from.z).normalized() * lerpf(0.5, 1.0, RaidBoardEffects.luck(i + 50))
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + from))
 		mm.set_instance_custom_data(i, Color(way.x, way.y, RaidBoardEffects.luck(i + 90), big * lerpf(0.3, 1.15, pow(RaidBoardEffects.luck(i + 130), 1.5))))

@@ -328,9 +328,11 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 
 ## It was heavy: dust bursts out from under all its edges.
 func _ring(e: int, q: Dictionary) -> void:
-	var lies := (q["node"] as Node3D).basis.orthonormalized()
+	var node: Node3D = q["node"]
+	var lies := node.basis.orthonormalized()
+	var under := Vector3(node.position.x, _props.world(spot(e)).y, node.position.z)  # where it lies now: it slides off what it hit
 	var flat := func(v: Vector3) -> Vector3: return Vector3(v.x, 0.0, v.z).normalized()
-	_props.debris.rim(_props.world(spot(e)), flat.call(lies.x) * _size(q).x * 0.5, flat.call(lies.z) * _size(q).y * 0.5)
+	_props.debris.rim(under, flat.call(lies.x) * _size(q).x * 0.5, flat.call(lies.z) * _size(q).y * 0.5)
 
 
 ## What container `q` hangs on, until it is let go.
