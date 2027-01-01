@@ -1,5 +1,24 @@
 # Reports of group "answer", newest first
 
+## For end: joining 0b18b513f; and hold's flash measure on JAM and BLACKOUT (1 Jan, after 01:42 UTC)
+
+**Flashes, with hold's measure** (`flash_limit.py` of add5c252b, films of `0b18b513f` at 24 a second, limit 25 % of the worst window): **JAM 4.9 % light, 0.1 % red. BLACKOUT 5.1 % light, 0.0 % red. Both pass.** This settles the "7" and "6" in the report below: detail dragged by the camera (counted without hold's softening, JAM would be 29.7 %).
+
+**For end**, from a dry merge of `0b18b513f` with `132eba053`; read, not built or tested:
+
+1. `raid_board_figures.gd`, two places, both sides wanted:
+   - `lamp_at` and `fire_spots` as yours; `strike` as mine: `Vector4(strike.x, strike.y, strike.z, strike.w * float(q.get("heeds", 1.0)))`.
+   - `dim` as yours (with `q.get("dim", 1.0) *`), then my two lines `if q.has("blind"): … &"dark", q["blind"]` after it.
+2. `raid_board_route.gd`:
+   - Keep my `cut` and your `_flat`. `pause` goes: nothing uses it any more.
+   - **A clash git does not show:** you have `var _broken`, I have `func _broken(wrong)`. Rename my function (say `_torn`) where it stands and in its one call.
+   - In `_write`: my block from `var wrong := …` to the end of the `else`, without the two lines that call `_write_turns`; your `_lay_flat` below does that now. My copy of `_write_turns` goes, if the merge leaves one.
+3. `raid_ground.gdshader`: the first two lines mine (`rb_dark_next`, 0.14 and the neutral torch tones), the two `ALBEDO` lines yours (`rb_burning` with eye and wet, `rb_struck_street`). `vec2 edge` goes: `rb_dark_edge` no longer exists, and any other call of it has to go too.
+
+Then `test_raid_hand`, `test_raid_hold` and `test_raid_voice` tell whether mine survived. Ask me here or by message about anything else. I do not merge 132eba053 myself.
+
+The whole raid set on `0b18b513f` is still running; its result comes here.
+
 ## The five changes for 33, built; end's board is not out yet (1 Jan 01:41 UTC)
 
 **Hash: `0b18b513f`** on `claude/helper-answer`, on top of 983131548. End's joined board (`132eba053`) is still marked WIP, "not to be joined yet", so this is **not on it yet**. I merge it as soon as it is out, run the wide check on the result and report that hash. A dry merge with 132eba053 conflicts in three files: `raid_board_figures.gd`, `raid_board_route.gd`, `raid_ground.gdshader`.
