@@ -855,7 +855,7 @@ func _turn_light(step: float) -> void:
 		return
 	for i in _shine.size():
 		_shine[i] = move_toward(_shine[i], in_use.light[i], step)
-		_shine_image.set_pixel(i, 0, Color(_shine[i] * look.use_all, 0, 0))
+		_shine_image.set_pixel(i, 0, Color(_shine[i], 0, 0))
 	_shine_map.update(_shine_image)
 
 

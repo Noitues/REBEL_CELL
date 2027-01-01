@@ -117,7 +117,7 @@ func draws(layer: StringName, on: Control) -> void:
 	for t: Dictionary in _now["traps"]:
 		if not t.get("free", false):
 			continue
-		var at := view.stage.pixel(view.model.corners[int(t["corner"])]) + AT * r
+		var at := view.marks.fan.at(int(t["corner"])) + AT * r
 		var plate := Rect2(at - Vector2.ONE * r * PLATE, Vector2.ONE * r * PLATE * 2.0)
 		on.draw_rect(plate.grow(r * 0.1), Palette.STICKER_DIE_CUT)
 		on.draw_rect(plate, view.look.border)
