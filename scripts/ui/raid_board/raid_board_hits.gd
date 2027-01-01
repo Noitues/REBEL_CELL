@@ -215,7 +215,8 @@ func advance(delta: float) -> void:
 	for id: int in _reached:
 		_reached[id] += delta
 	for at in stage.figures.slams(delta):
-		stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, SLAM_DUST)
+		if stage.effects.fire_at(at) == -INF:  # where it burns there is no dust left to rise
+			stage.props.debris.dust(Vector3(at.x, 0.0, at.y) * look.metre, SLAM_DUST)
 	if _list.is_empty() and _flares.is_empty() and _knocks.is_empty():
 		return
 	kick = Vector2.ZERO

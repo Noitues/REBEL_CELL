@@ -187,6 +187,7 @@ func test_a_play_of_the_raid_is_kept_on_the_map() -> void:
 	view.show_frame(i, true)
 	assert_null(view.report.paper, "the report has been read")
 	assert_eq(view.go.text, "KEEP NOTHING")
+	assert_eq(view.go.fill, RaidSticker.WHITE, "it takes nothing: white (ONE HAND)")
 	for c: Control in [view._paper, view._hand, view.crew]:
 		assert_false(c.visible, "%s has nothing to do here" % c.name)
 	watch_signals(view)

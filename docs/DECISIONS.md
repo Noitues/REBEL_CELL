@@ -22415,6 +22415,22 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - **Flash limit is measured at 24 pictures a second or more** from now on; at 12 it misses quick changes. FLASHOVER is over it by that measure and is looked at for batch 33.
 - **Tests set up the state they need; no test relies on a bot playing well** (designer, 2026-12-31). A test that needs a won raid, a late campaign or a hurt HQ makes that state (seed, saved state, few or much evidence) and goes straight to what it checks. Runs of a whole campaign by a bot say one thing only: how well that bot plays through the campaign. First done in `test_raid_by_hand` (8 evidence = won, 150 = lost, `--evidence=` in `game_raid_by_hand`).
 
+## 2026-12-31: ONE HAND, the shared buttons (orchestrator said yes to all four of ONE_HAND.md section 5)
+- A button's look comes from what it is for: `BVerb.button(word, use, in_row)`; three fills, three sizes (66 / 45 / 27 at 1080).
+- The safe answer of a dialog is **white**, no longer yellow (ART_BIBLE 2.10 changed). LEAVE loses its rainbow. ISSUE becomes TAKE.
+- A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
+- Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
+
+## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
+- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
+- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
+- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
+## 2026-12-31: The raid's foam, sparks, dust and light come up to its fire (orchestrator, after two blind critics)
+- Foam is one body with a relief (`RaidBoardFoam`, `raid_foam_body.gdshader`, relief drawn by `tools/art/raid_foam_heaps.py`): torn wet edge with bubbles, a crest and spray where it comes; fire runs through it as a white-hot line and leaves torn dark tongues, no round holes. `stage.effects.carve(key, from, to, wide)` lets something go through it.
+- Sparks start where something was struck, fly an arc, bend, bounce twice and go out (`raid_spark.gdshader`, one mesh for all). They and every flash light the machines round them (`RaidBoardDebris.lit`), unless a greater light does.
+- Dust is thin, dark at its foot, torn, lit by the shops beside it, and never before what was hit.
+- Light on the street is broken by the wet asphalt and drawn out towards the camera; on a machine it comes round the edges. The machines had never had the fires at all (`fire_spots` went to the city only); now they do.
+- BOOMERANG: the trap's own sticker comes back only as the camera leaves; a bent violet arrow on the foam says that they were sent back. FLASHOVER: the camera stays a little farther off, so that the loop crosses nobody.
 ### 2027-01-01: The start shows the city first and reads the game on a thread (ordered by the orchestrator, built by "world")
 - New main scene `scenes/b/start.tscn`. Before the first picture 37,000 lines are read instead of 247,000; how, and the rule that keeps it so: TECH_SPEC, "The start".
 - The content is no longer read in `ContentRegistry._ready`, but after the title's city or when first asked for.
@@ -22512,11 +22528,6 @@ Found by raidend, checked with `godot --export-pack` and the pack played beside 
 - A locked sticker is grey with its word readable, the reason on a paper strip under it: `BVerb.lock(sticker, "$6 SHORT")`. The lock in its black circle is gone from every VerbSticker; `lock_outside` is gone with it.
 - Stamps are print: `RubberStamp`, which was there already. Each page changes its own places (ONE_HAND.md section 4).
 
-## 2027-01-01: the flash measure looks at surfaces, not at detail a moving camera drags by (orchestrator's rule, proved first)
-- The same moments filmed at 24 pictures a second with the camera moving and held still (`raid_shot_film.tscn --hold=SECOND`): FLASHOVER 68.4 % and 2.8 %, FOAM 25.1 % and 0.1 % (8.6 % held from a later moment). What went over the limit was the camera's travel, not light that flashes.
-- `flash_limit.py` therefore softens the picture to 1/40 of its width before it counts (`--soft`, 0 = as before). The limit stays 25 %, for light and for red. `test_flash_limit.py` shows that real flashes just over the limit, weak ones and ones on a surface full of detail are still found.
-- Measure films of 24 pictures a second or more; at 12 the same scene gives far less.
-
 ## 2027-01-01: Five raid moments after the blind pairs (group answer, for batch 33)
 Ordered by the orchestrator from the blind comparison; the pictures are described in `docs/storyboards/raid/` (`trap_dark`, `trap_jam`, `burn_card`, `false_alarm`, `roadblock`).
 - **BLACKOUT**: whole houses go dark, from close and on the map; the blue ring is gone in both. On the map the houses beside the dark have all their lights on: that is its reach. Lamps sit on heads and shine where these look.
@@ -22525,6 +22536,35 @@ Ordered by the orchestrator from the blind comparison; the pictures are describe
 - **FALSE ALARM**: each turns when the beam touches it; afterwards every sign that was fooled flips on the map.
 - **ROADBLOCK set down**: the red line breaks in the picture in which it lands, and the way round is written at once. Found on the way: a roadblock slid along its street after it had landed (shared array, in 983131548); fixed in f0b4e6a22.
 
+## 2027-01-01: What holds, last round for batch 35
+- **Dust** is the old one with its ink line and separate lumps after all (flat without ink read as a smear); no cloud is cut straight at its side.
+- **Limbs in foam** sink in again, nobody stands on it in cuffs. Who only stands in it while a blow is on its way shows its thighs and no feet (SEAT, SEAT_SUNK, SEAT_DRAGS in hold.tres); the dent round a tall machine is as wide as its stance, with its lip.
+- **CRUSH:** a small star beside the container's edge; sparks longer, all one way along that edge: neither lies over the commander's sign.
+- **Who turns round in foam** (BOOMERANG) shows all of itself (SEAT_TURNED): no limb lies apart where nobody was hit.
+- **Shop signs** are no longer mirrored in the puddle under a machine: dull pink there read as blood.
+- **Print** takes its ink unevenly, with gaps. SKIP and KEEP NOTHING are 54, between a page's ways and its act. A combo's name keeps clear of raised arms and then hangs lower, clear of the evidence.
+
+## 2027-01-01: What holds, third round (blind round: 8 of 12)
+- **Dust** has its old flat look again, without an ink line; round a burst roadblock it wraps the bumper. The star stands before everything, where the bumper meets the wall, and sparks fly on ahead of the blow. Where it burns no dust rises.
+- **Burnt ground** is the old fine char; a few cracks glow. No plates.
+- **On a cut house** tank, hut and fans come down with the roof, whole, and go. Its awnings stay: without them the tube over its shop hung in the air (ROADBLOCK FOR GOOD).
+- **Foam:** hollows are teal, never black; fewer loose beads. Who stands in it keeps its foam until the blow has come (it was gone as soon as the blow was on its way, and the walker floated).
+- **CAR FIRE** lights who stands by it more strongly; plates and ink stay.
+
+## 2027-01-01: ONE HAND in the raid's own pages (group hold, batch 34)
+- **What happened is print, not vinyl:** a combo's name, CELL HOLDS / ALL BURNED and PRACTICE are `RaidPrint` (one ink in a frame, `RubberStamp`'s lettering). It comes down and goes like a `RaidSticker`. Over the city it has a dark ground and full ink, worn only at its edge; on paper the ink is our green.
+- **Buttons:** GET OUT (the safe answer), BACK, SKIP and KEEP NOTHING are white, the last three in the size for going; pink stays for START, STEP, NEXT and STAY.
+- **No lock in a black circle** is left in the kit: `KitState.draw_frame` and `StickerButton` draw a locked thing grey, nothing more; a reason goes on `BVerb.lock`'s strip.
+- A stamp's wear belongs to the stamp (`rubber_stamp.gdshader` reads its own place, not the screen's), so it does not swim when the stamp moves.
+
+## 2027-01-01: What holds touches what it holds (group hold, for batch 33; orchestrator's order after the blind pairs: "contact")
+- **Foam** climbs over legs and lower bodies with a torn, inked edge, and is pushed up behind who stands in it; no sign is covered. Between its lumps it is open, wet and dark. Of it a tenth stays on a machine where a way was cleared, nothing on one a container fell on or that burns.
+- **Fire** blackens who stands in it from the feet up, and that stays. Its light on metal has a ceiling (no head burns out); what it does not reach stays cold; who stands by it throws a shadow away from it. Burning foam goes dull gold, then orange; what has burnt is ash, not tar.
+- **Dust** is opaque and low, a heap of hard shapes from the point of contact; all round a container that came down it bursts from under the edges. Sparks are thinner and broken.
+- **Under a name** stands what the blow did: `debris.splash` throws foam up, which does not sink while the name stands; `figures.hit(..., burns)` leaves a scorched hole. The flash belongs before the name.
+- **A house before who matters is cut down, not taken away** (second round, batch 34): only as far as it must be, and never below six metres, its lit shop front; that hides pavement, not road. It has a dark roof with an edge, its tube runs along the cut, and the wet gives back what is left of it. `raid_foot.gdshaderinc` is that rule for walls and reflection alike; before, the wall went and its glow stayed.
+- **Limbs in foam** show as swellings with a lip and a shadow; the whole figure is drawn a little nearer, its ink too, so that nothing of it stands apart. Away from a machine foam lies in broad planes.
+- What has burnt breaks into plates that glow in their cracks. Dust of a ram is thrown ahead of the bumper, its sparks fly back.
 ## 2027-01-01: What the raid board costs the processor (orchestrator's order, for batch 33)
 - **Marks on the map are drawn again only when they changed.** `RaidBoardLayer` keeps each on a sheet of its own: STILL (laid again only as another), SETTLES (while something happens), BEATS (always). A part that moves by itself while all else rests says so with `beats(layer)`, or calls `marks.stir(seconds)` when it begins. Without a word it is drawn while something happens and rests after it.
 - **A part draws on what it is handed** (`on`), never on the layer itself.

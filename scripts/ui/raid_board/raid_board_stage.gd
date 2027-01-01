@@ -10,6 +10,8 @@ signal aimed
 signal frozen(on: bool)
 
 const SPOTS := RaidBoardShaders.SPOTS
+## So many shadows a fire throws at once (raid_board.gdshaderinc).
+const FIRE_SHADES := 8
 ## As many places can make the streets round them shine.
 ## The steel of a gate is all there when the camera is so near (near()); its symbol goes there too.
 const GATE_SEEN := 0.5
@@ -79,6 +81,7 @@ var _shine_map: ImageTexture
 ## How far down in the street the camera is: 0 above the map, 1 all the way; and what things are of their size there.
 var low := 0.0
 var _sunk := Vector3.ZERO
+var _fire_shaded := false
 ## The room of the screen the raid keeps to (px at 1080p): less than all of it while panels stand there.
 var safe := Vector4.ZERO
 var bulk := 1.0
@@ -156,6 +159,7 @@ func _init(p_look: RaidBoardLookData) -> void:
 	figures = RaidBoardFigures.new(look)
 	bits = RaidBoardBits.new(look)
 	figures.bits = bits
+	figures.touched = effects.touch
 	figures.pulled.connect(effects.tug)  # JOIN (acts): the foam stretches as one pulls at it
 	_view.add_child(figures)
 	figures.blows.debris = props.debris
@@ -362,6 +366,7 @@ func stand_in(spots: Array, tall: Array = [], bare: Array = []) -> void:
 	var out := _standing(spots, tall)
 	effects.stand_in(out, near() > 0.5)
 	props.keep_off(out)
+	_shade_by_fire(out if near() > 0.5 else PackedVector4Array())
 
 
 func _standing(spots: Array, tall: Array) -> PackedVector4Array:
@@ -373,6 +378,30 @@ func _standing(spots: Array, tall: Array) -> PackedVector4Array:
 	return out
 
 
+## Who of `stands` (world x, z, reach) is near a fire throws a shadow on the street, away from the one that lights them most.
+func _shade_by_fire(stands: PackedVector4Array) -> void:
+	var out := PackedVector4Array()
+	for s in stands:
+		var most := look.number(&"FIRE_SHADE_LEAST")
+		var away := Vector2.ZERO
+		for f in figures.fires:
+			var off := Vector2(s.x - f.x, s.y - f.y)
+			var lit := f.w * exp(-off.length() / maxf(f.z, 0.001)) if s.z > 0.0 and f.w > 0.0 else 0.0
+			if lit > most and off.length() > s.z * 0.3:
+				most = lit
+				away = off.normalized()
+		if away != Vector2.ZERO and out.size() < FIRE_SHADES:
+			var far := away * s.z * look.number(&"FIRE_SHADE_LONG")
+			out.append(Vector4(s.x, s.y, s.x + far.x, s.y + far.y))
+	if out.is_empty() and not _fire_shaded:
+		return
+	_fire_shaded = not out.is_empty()
+	out.resize(FIRE_SHADES)
+	for what: String in ["road", "ground"]:
+		(_mats[what] as ShaderMaterial).set_shader_parameter(&"fire_shades", out)
+		(_mats[what] as ShaderMaterial).set_shader_parameter(&"fire_shade_wide", look.body_high * bulk * look.metre * look.number(&"FIRE_SHADE_WIDE") if _fire_shaded else 0.0)
+
+
 ## No house stands between the camera and the units drawn at `spots` (city metres): it sinks as one comes behind it.
 func keep_in_sight(spots: Array[Vector2]) -> void:
 	var out := PackedVector4Array()
@@ -380,7 +409,8 @@ func keep_in_sight(spots: Array[Vector2]) -> void:
 		out.append(Vector4(p.x * look.metre, p.y * look.metre, look.body_high * bulk * look.metre * 0.75, 0.0))
 	while out.size() < SPOTS:
 		out.append(Vector4.ZERO)
-	(_mats["building"] as ShaderMaterial).set_shader_parameter(&"shows", out)
+	for what: String in ["building", "mirror"]:  # a house that sank leaves no light in the wet
+		(_mats[what] as ShaderMaterial).set_shader_parameter(&"shows", out)
 
 
 ## The torches of the units in a blackout: world x, z and the way they shine, each.

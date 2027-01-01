@@ -123,6 +123,8 @@ var _when := 0  # of the frame shown
 var _looked := false  # units are looked at from the street
 var _smokes := 1.0  # how much of the columns is there
 var _parked: Dictionary = {}  # corner -> the car that waits there
+var _touches: Dictionary = {}  # city point -> [what foam, what fire comes there: [it, after so many seconds]], as long as `_touches_of` are there
+var _touches_of: Array = []
 var _tug := INF  # seconds since a unit pulled at the foam
 
 
@@ -386,6 +388,41 @@ func foam_at(p: Vector2) -> float:
 	return _since(_foams, "FOAM", p)
 
 
+## How much (0 to 1) of who stands at city point `p` the foam has reached, x, until fire eats it there; and y: how much soot a fire there has left.
+func touch(p: Vector2) -> Vector2:
+	if _foams.is_empty() and _fires.is_empty():
+		return Vector2.ZERO
+	var which := [_foams.keys(), _fires.keys()]
+	if which != _touches_of:
+		_touches_of = which
+		_touches.clear()
+	if not _touches.has(p):
+		_touches[p] = [_reached_by(_foams, "FOAM", p), _reached_by(_fires, "FIRE", p)]
+	var out := Vector2.ZERO
+	for w: Array in _touches[p][0]:
+		var q: Dictionary = w[0]
+		var here := smoothstep(0.0, look.number(&"CLINGS_AFTER"), float(q["age"]) - float(w[1]))
+		if float(q["burnt"]) >= 0.0:
+			here *= 1.0 - smoothstep(0.0, look.number(&"CLINGS_BURNS"), float(q["burnt"]) - takes("FIRE", p.distance_to(q["fire"])))
+		elif q["dying"]:
+			here *= clampf(float(q["left"]) / GONE, 0.0, 1.0)
+		if (q["node"] as RaidBoardFoam).bare_at(p, look.body_high * _bulk * 0.5):  # blown or driven away there: a little still hangs on
+			here *= look.number(&"CLINGS_BARE")
+		out.x = maxf(out.x, here)
+	for w: Array in _touches[p][1]:
+		out.y = maxf(out.y, smoothstep(0.0, look.number(&"SOOT_AFTER"), float(w[0]["age"]) - float(w[1])))
+	return out
+
+
+## [what, seconds it takes there] for each of `all` that comes to city point `p`.
+func _reached_by(all: Dictionary, kind: String, p: Vector2) -> Array:
+	var out := []
+	for q: Dictionary in all.values():
+		if Array(q["road"]).any(func(on: Vector2) -> bool: return on.distance_to(p) <= THERE):
+			out.append([q, takes(kind, p.distance_to(q["from"]))])
+	return out
+
+
 func _since(all: Dictionary, kind: String, p: Vector2) -> float:
 	var best := -INF
 	for q: Dictionary in all.values():
@@ -493,6 +530,7 @@ func _spill(z: Dictionary, jump: bool) -> Dictionary:
 ## The fire that began at `from` runs through foam `q`.
 func _burn(q: Dictionary, from: Vector2) -> void:
 	var foam: RaidBoardFoam = q["node"]
+	q["fire"] = from
 	foam.burn(from, func(far: float) -> float: return takes("FIRE", far) - (CAR_CLEAR if far < look.car_long * 0.5 else 0.0))
 	q["burnt"] = 0.0
 	q["eater"] = from

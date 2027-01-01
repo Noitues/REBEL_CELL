@@ -9,7 +9,7 @@ const UNDER := preload("res://shaders/raid_board/raid_pool.gdshader")
 const SHADES := 2
 const SPARKS_ON := 14
 const HIT_DUST := 0.18  # where a truck strikes it
-const SCRAPES_ON := 0.55  # the light where one comes to lie on machines
+const SCRAPES_ON := 0.28  # the light where one comes to lie on machines
 ## A container's one bounce: seconds, metres.
 const HOP := 0.16
 const HOP_HIGH := 2.5
@@ -235,6 +235,8 @@ func _fall(e: int, delta: float) -> void:
 		_props.debris.flash(middle, 1.0)
 		_props.debris.throw(at(e), look.chunks, "BOX")
 		_props.debris.dust(at(e), _puff)
+		if _props.low > 0.5:
+			_ring(e, q)
 
 
 ## The truck strikes the side of container `q` with `force`: bits burst out to both sides of its nose, and its side is pushed in.
@@ -313,14 +315,23 @@ func _fall_on(e: int, q: Dictionary, t: float, up: float) -> void:
 		q["scraped"] = true
 		var edge := node.position - to.x * _size(q).x * 0.4 + to.z * _size(q).y * 0.5 + Vector3.UP * high * 0.25
 		_props.debris.flash(edge + _props.facing.z * high * 1.6 - _props.facing.y * high * 0.5, SCRAPES_ON, look.impact, _props.facing.z)
-		_props.debris.sparks(edge, SPARKS_ON, to.z - to.x * 0.4, 1.0)
-		_props.debris.sparks(edge + to.z * _size(q).y * 0.3, SPARKS_ON / 2, to.z, 0.6)
+		_props.debris.sparks(edge, SPARKS_ON + SPARKS_ON / 2, -to.x, 0.4)  # one way, off along the edge: not over the sign of whom it lies on
 	if not q.has("fallen") and shut >= 1.0:
 		q["fallen"] = true
 		var middle := _props.world(spot(e))
 		_props.debris.crack(e, middle, false)
 		_props.debris.throw(at(e) - to.z * _size(q).y * 0.7, look.chunks / 2, "BOX", -to.z)
 		_props.debris.dust(at(e) - to.z * _size(q).y * 0.8, OVER_DUST)  # behind it: nothing hides where it lies on them
+		_ring(e, q)
+
+
+## It was heavy: dust bursts out from under all its edges.
+func _ring(e: int, q: Dictionary) -> void:
+	var node: Node3D = q["node"]
+	var lies := node.basis.orthonormalized()
+	var under := Vector3(node.position.x, _props.world(spot(e)).y, node.position.z)  # where it lies now: it slides off what it hit
+	var flat := func(v: Vector3) -> Vector3: return Vector3(v.x, 0.0, v.z).normalized()
+	_props.debris.rim(under, flat.call(lies.x) * _size(q).x * 0.5, flat.call(lies.z) * _size(q).y * 0.5)
 
 
 ## What container `q` hangs on, until it is let go.
