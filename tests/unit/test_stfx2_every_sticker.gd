@@ -59,6 +59,7 @@ const NOT_STICKER: Array[String] = [
 	"title_paper",  # a page of the notebook on the title; no sticker on it
 	"slot_file",  # a campaign's folder on the title; LOAD and DELETE on it are VerbStickers (fx)
 	"liner_panel",  # the liner the stickers lie on
+	"reason_slip",  # the paper strip with a reason, where no sticker stands: nothing to press
 	"sticker_fx",  # the kit itself
 ]
 
